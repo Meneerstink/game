@@ -49,6 +49,7 @@ import java.time.format.DateTimeFormatter
  * content set on the live server while every trace is captured, and writes one verdict per entry:
  *
  *   sweep weapons [from] [count] [pvp]   every wieldable weapon: equip, attack a dummy (or a second bot with pvp), then its special
+ *                                        'spec' = only weapons with a special attack (OPERATIE FINAL soort 3: max hit normal vs special)
  *   sweep spells                         every combat spell cast on the dummy (infinite runes, the spell's own book)
  *   sweep familiars [from] [count]       every pouch: summon, follow (bot walks away), special move on the dummy or instant, dismiss
  *   sweep npcs [from] [count] [name]     every combat npc type: it attacks, is hit (block), dies - attack/block/death anim and sounds
@@ -137,13 +138,15 @@ object Sweeps {
         counts: MutableMap<String, Int>,
     ) {
         val pvp = args.any { it.equals("pvp", true) }
+        val specOnly = args.any { it.equals("spec", true) }
         val from = args.getOrNull(0)?.toIntOrNull() ?: 0
         val count = args.getOrNull(1)?.toIntOrNull() ?: Int.MAX_VALUE
         val target: gg.rsmod.game.model.entity.Pawn = if (pvp) bot(world, base.transform(1, 0), "Sweeptarget") else dummy(world, base.transform(1, 0))
         val weapons =
             (0 until world.definitions.getCount(ItemDef::class.java)).mapNotNull { id ->
                 val def = runCatching { world.definitions.getNullable(ItemDef::class.java, id) }.getOrNull() ?: return@mapNotNull null
-                if (def.equipSlot != 3 || def.noted || def.isPlaceholder || def.name.isBlank() || def.name == "null") null else def
+                if (def.equipSlot != 3 || def.noted || def.isPlaceholder || def.name.isBlank() || def.name == "null") null
+                else if (specOnly && !SpecialAttacks.hasSpecialAttack(def.id)) null else def
             }.drop(from).take(count)
         report += "weapons: ${weapons.size} (from index $from)${if (pvp) " vs a player" else " vs npc $DUMMY_NPC"}"
         for ((n, def) in weapons.withIndex()) {
