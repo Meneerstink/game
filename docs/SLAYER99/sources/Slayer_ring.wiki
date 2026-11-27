@@ -1,0 +1,235 @@
+{{External|rs=Ring of slaying}}
+{{Infobox Item
+|defver = 8
+|version1 = (1)
+|version2 = (2)
+|version3 = (3)
+|version4 = (4)
+|version5 = (5)
+|version6 = (6)
+|version7 = (7)
+|version8 = (8)
+|name1 = Slayer ring (1)
+|name2 = Slayer ring (2)
+|name3 = Slayer ring (3)
+|name4 = Slayer ring (4)
+|name5 = Slayer ring (5)
+|name6 = Slayer ring (6)
+|name7 = Slayer ring (7)
+|name8 = Slayer ring (8)
+|image = [[File:Slayer ring.png]]
+|release = [[6 January]] [[2014]]
+|update = Second Slayer Batch: The Helm
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = Yes
+|stackable = No
+|noteable = No
+|options = Wear, Rub, Teleport, Check, Drop
+|wornoptions = Check, Teleport, Master, Partner, Log
+|examine = A beautifully mounted Slayer gem.
+|value1 = 930
+|value2 = 940
+|value3 = 950
+|value4 = 960
+|value5 = 970
+|value6 = 980
+|value7 = 990
+|value8 = 1000
+|weight = 0.010
+|id1 = 11873
+|id2 = 11872
+|id3 = 11871
+|id4 = 11870
+|id5 = 11869
+|id6 = 11868
+|id7 = 11867
+|id8 = 11866
+}}
+[[File:Slayer ring detail.png|left|140px]]
+The '''Slayer ring''' (or '''Ring of slaying''') can be used to teleport players to various locations related to [[Slayer]].
+
+Players can purchase Slayer rings from Slayer masters for 75 [[Slayer reward point]]s each under the [[Slayer Rewards#Buy|"Buy" menu]] of the Slayer Rewards shop. Alternatively, they can purchase the ''Ring bling'' [[Slayer Rewards#Unlock|unlock]] for a one-time cost of 150 points, giving them the permanent ability to craft slayer rings. Making a slayer ring requires level 75 [[Crafting]]. Players must bring an [[enchanted gem]], a [[gold bar]], and a [[ring mould]] to a [[furnace]] to make the ring. This yields 15 Crafting experience, the same as an ordinary [[gold ring]].
+
+Each ring has 8 charges when crafted for teleportation. When they are all depleted, the ring crumbles, leaving an [[enchanted gem]] behind. Charges can be transferred between rings by using them on each other or by decanting them via [[Murky Matt (runes)|Murky Matt]]. When decanting, the enchanted gems from the empty rings are not left behind. Casting [[High Level Alchemy]] on a slayer ring produces 600 coins at full (8) charge, dropping by 6 coins per charge expended.
+
+Unlike most teleports, which stop working above level 20 Wilderness, the Slayer ring is among the [[Wilderness#Member teleportation up to level 30 Wilderness|few items]] whose teleports '''can still be used up to level 30 Wilderness.'''
+
+The slayer ring also allows players to contact the most advanced [[Slayer Master|Slayer master]] they are eligible to receive tasks from, consuming no charges. However, players '''cannot''' be assigned tasks, spend [[Slayer reward point|slayer reward points]] or purchase [[Slayer Equipment (shop)|slayer equipment]] from a master when contacting them this way.
+
+The [[slayer ring (eternal)]] is an upgraded version of the Slayer ring, made with an [[eternal gem]] instead of an enchanted gem. It has identical functions but provides unlimited teleport charges.
+
+==Combat stats==
+{{Infobox Bonuses
+|version1 = (1)
+|version2 = (2)
+|version3 = (3)
+|version4 = (4)
+|version5 = (5)
+|version6 = (6)
+|version7 = (7)
+|version8 = (8)
+|astab = 0
+|aslash = 0
+|acrush = 0
+|amagic = 0
+|arange = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|drange = 0
+|str = 0
+|rstr = 0
+|mdmg = 0
+|prayer = 0
+|slot = ring
+}}
+
+==Creation==
+{{Recipe
+|skill1 = Crafting
+|skill1lvl = 75
+|skill1boostable =yes 
+|skill1exp = 15
+|notes = {{SCP|Slayer}} Unlocked [[Ring bling]] at a [[Slayer master]]
+|members = Yes
+|ticks = 3
+|tools = Ring mould
+|facilities = Furnace
+|mat1 = Enchanted gem
+|mat1cost = 1
+|mat2 = Gold bar
+|output1 = Slayer ring
+|output1cost = No
+}}
+
+==Teleports==
+The ring will teleport players to any of the locations displayed below. Each teleport consumes one charge from the ring.
+
+{|class="wikitable"
+|-
+!colspan=2|Location
+!Destination
+!Requirements
+!Notes
+|-
+|[[Stronghold Slayer Cave]]
+|{{Map|x=2431|y=3422|r=3|mtype=square|width=200|height=200|mapID=-1|group=table}}
+|Outside the cave, close to [[Nieve]]/[[Steve]].
+|None
+|Close to a [[bank]].
+|-
+|[[Slayer Tower]]
+|{{Map|x=3421|y=3537|r=3|mtype=square|width=200|height=200|mapID=-1|group=table}}
+|Ground floor, just inside the entrance.
+|[[Priest in Peril]]
+|Can be used for easy access to [[Canifis]].
+|-
+|[[Fremennik Slayer Dungeon]]
+|{{Map|x=2802|y=9999|r=3|mtype=square|width=200|height=200|mapID=-1|group=table}}
+|Just inside the entrance.
+|None
+|One of the fastest ways to a [[fairy ring]], behind the [[quest point cape]] and [[Teleport to House]] (with a fairy ring in a [[Teleport space]]).
+|-
+|[[Tarn's Lair]]
+|{{Map|x=3185|y=4601|r=3|mtype=square|width=200|height=200|mapID=-1|group=table}}
+|Empty room before the [[Terror dog]]s' chamber.
+|[[Haunted Mine]]
+|Can be used to skip a large portion of the [[Lair of Tarn Razorlor]] miniquest.
+|-
+|[[Dark Beast]]s
+|{{Map|x=2028|y=4636|r=3|mtype=square|width=200|height=200|mapID=-1|group=table}}
+|Dark Beasts' chamber in the [[Mourner Tunnels]].
+|[[Mourning's End Part II]]
+|Can be used to access the Mourner Tunnels without [[Mourner]] clothing.
+|-
+|[[Wyrmscraig Cavern]]
+|{{Map|x=2581|y=8633|r=3|mtype=square|width=200|height=200|mapID=-1|group=table}}
+|Northern end of the cavern, not far from [[Mortimer]].
+|[[Fallen From Grace]]
+|Located near the entrance leading to the [[Mad Angel]].
+|}
+
+===Price per teleport===
+Because the high alchemy value is similar regardless of the number of charges, some of the cost of usage can be reclaimed by alching when one charge remains.
+
+{| class="wikitable align-center-1"
+! colspan="2" |Item
+!Ring Cost
+!Cost Per Teleport
+!Cost if Alching<ref group="n">Assuming a [[staff of fire]] or variant is used.</ref>
+|-
+|{{plinkp|Slayer ring}}||Slayer ring (8)
+|{{Coins|{{GEP|Gold bar}} + 1}}
+|{{Coins|(- {{GEP|Gold bar}} + 1) / 8 round 0}}
+|{{Coins|(558 - ({{GEP|Gold bar}} + 1 + {{GEP|Nature rune}})) / 7 round 0}}
+|}
+<references group="n" />
+
+==Shop locations==
+{{Store locations list|Slayer ring (8)}}
+
+==Used in recommended equipment==
+{{Used in recommended equipment|Slayer ring}}
+
+==Gallery==
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Slayer ring detail (historical).png|center|300x150px]]
+|[[File:Slayer ring detail.png|center|300x150px]]
+|-
+|[[File:Slayer ring (historical).png|center]]
+|[[File:Slayer ring.png|center]]
+|-
+|6 January 2014 –<br/>9 April 2025
+|9 April 2025 –<br/>present
+|}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 29 July 2026
+|update = Wyrmscraig Is Out Today!
+|poll = Wyrmscraig Unique Rewards
+|change = [[Wyrmscraig Cavern]] was added as a teleport option with the release of the island.
+}}
+{{Subject changes
+|date = 7 May 2025
+|update = More Poll 84 & Yama Prep
+|change = Slayer ring (1) no longer gets duplicated while teleporting if the teleport cannot be completed.
+}}
+{{Subject changes
+|date = 9 April 2025
+|update = Farming & Autocast QoL Improvements
+|change = The item's [[inventory]] icon is now centered.
+}}
+{{Subject changes
+|date = 27 September 2018
+|update = Decanting, Withdraw X, and Bucket Packs
+|change = A "Check" option while the item is stored in the bank was added.
+}}
+{{Subject changes
+|date = 31 August 2017
+|update = Fossil Island Kudos Display, the Champion's Cape, and much more.
+|change = Partially charged versions of the item could now be turned into bank placeholders.
+}}
+{{Subject changes
+|date = 6 March 2014
+|update = Teletabs, Clues and Poll 17
+|poll = Old School feature poll 16
+|change = The Slayer ring now offers a teleport to the [[Dark Beast]] tunnels, after [[Mourning's End Part II]] is complete.
+}}
+{{Subject changes
+|date = 23 January 2014
+|update = Slayer Cave & High Risk Worlds
+|change = The Slayer Ring can now teleport players to the [[Stronghold Slayer Cave]].
+}}
+{{Subject changes footer}}
+
+{{Rings}}
+{{Slayer equipment}}
+{{Teleportation items}}
+
+[[Category:Items with charges]]

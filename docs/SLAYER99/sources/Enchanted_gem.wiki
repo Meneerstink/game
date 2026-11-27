@@ -1,0 +1,91 @@
+{{External|rs}}
+{{Infobox Item
+|name = Enchanted gem
+|image = [[File:Enchanted gem.png]]
+|release = [[26 January]] [[2005]]
+|update = Slayer Skill
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = No
+|stackable = No
+|noteable = No
+|options = Activate, Check, Partner, Log, Drop
+|examine = I can contact the Slayer Masters with this.
+|value = 1
+|weight = 0.002
+|id = 4155
+}}
+[[File:Enchanted gem detail.png|left|150px]]
+The '''enchanted gem''' is an item used in the [[Slayer]] skill. They are sold by all [[Slayer Master]]s for one [[coin]]. These allow a player to contact the Slayer Master that has assigned them their current [[Slayer task]], where they can ask for tips, ask who the master is and where they are located, and check how many monsters they still have left to kill for their task. However, it will not allow players to ask [[Slayer master]]s for new Slayer tasks.
+
+Players who have unlocked the "Ring bling" ability for 150 [[Slayer reward points]] can craft these gems into [[slayer ring]]s at 75 [[Crafting]]. Players who have unlocked the "Malevolent masquerade" ability for 400 Slayer reward points can craft this gem along with other components into a [[Slayer helmet]] at 55 Crafting.
+
+The enchanted gem also has a right-click option within the "Log" menu to bring up a log recording every kill of most Slayer monsters the player has killed. Once a player reaches 65,535 kills for a particular monster, the log will say "Lots!" for that monster's entry.
+[[File:Slayer Kill Log.png|thumb|left|The Slayer Kill Log.]]
+
+==Products==
+One enchanted gem can also be used during the [[Wanted!]] quest to make a [[commorb]], along with 1 [[law rune]] and 1 [[molten glass]].
+{{Uses material list|Enchanted gem}}
+
+==Shop locations==
+{{Store locations list|Enchanted gem}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 11 September 2024
+|update = Araxxor CAs, Poll 82 Updates & More!
+|change = Wyrms are once again visible in the slayer log.
+}}
+{{Subject changes
+|date = 28 August 2024
+|update = Araxxor
+|change = With the addition of [[araxytes]], [[wyrms]] were pushed down the list and became obscured from view within the slayer log interface.
+}}
+{{Subject changes
+|date = 5 January 2022
+|update = Nex: The Fifth General
+|change = The Slayer Gem and related items can now tell you your current task streak even when you don't have a task.
+}}
+{{Subject changes
+|date = 7 April 2021
+|update = Collection Log Improvements and The Last of Poll 74
+|change = Boss and Slayer kill logs no longer output code debugging messages when opened.
+}}
+{{Subject changes
+|date = 27 September 2018
+|update = Decanting, Withdraw X, and Bucket Packs
+|change = All items which have right-click uses within the bank, such as "Empty" for various bags, now also have these uses within deposit boxes.
+}}
+{{Subject changes
+|date = 30 November 2017
+|update = Buffs, Deadman and Mythical Cape Designs
+|change = The Slayer gem will now log kills of Revenants.
+}}
+{{Subject changes
+|date = 1 December 2016
+|update = Ballista Rework & QOL
+|change = The Slayer Log now displays the number beside "Lots!"
+}}
+{{Subject changes
+|date = 7 May 2015
+|update = Slayer Partners & Teleports
+|change = The "Partner" option was added.
+}}
+{{Subject changes
+|date = 12 December 2013
+|update = First Slayer Batch
+|poll = Content Poll 13: Slayer & Christmas
+|change = The Slayer gem now keeps a log of every Slayer monster the player has killed (since this update), accessed via a right-click option on the gem.
+}}
+{{Subject changes
+|date = 9 May 2013
+|update = Patch Notes (9 May 2013)
+|poll = Old School feature poll 3 – April 2013
+|change = The Slayer gem now has a right-click option for checking your progress.
+}}
+{{Subject changes footer}}
+
+{{Slayer equipment}}
+{{Gems}}

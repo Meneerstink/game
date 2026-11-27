@@ -1,0 +1,493 @@
+{{External|rs=Slayer points}}
+{{Infobox Currency
+|name = Slayer reward points
+|release = [[12 December]] [[2013]]
+|update = First Slayer Batch
+|aka = Slayer points
+|members = Yes
+}}
+'''Slayer reward points''' are rewarded after every completed [[Slayer task]], from every [[Slayer Master]] except [[Turael]] and [[Spria]]. The higher level the Slayer Master, the more points are received. Additionally, except for [[Mortimer]], bonus points are awarded after every 10th, 50th, 100th, 250th, and 1,000th completed task. For example, completing 20 tasks in a row awards bonus points on both the 10th and the 20th consecutive tasks. Slayer reward points can be traded in to any Slayer Master for various [[Slayer Rewards|rewards]].
+[[File:Slayer reward points (Tasks) interface.png|thumb|250px|Players can cancel or block tasks at the cost of slayer reward points.]]
+A total of 11,580 points are required in order to obtain all the rewards and blocks at least once. Using a base of 15 points, approximately 461 sequential tasks are required. Excluding the [[slayer helmet]] recolours reduces this to 3,580 points, or around 250 tasks.
+
+==Obtaining points==
+With an exception of the one-time reward for completing the quest [[A Porcine of Interest]], the only way to obtain Slayer points is through completing Slayer assignments. Slayer points are not awarded for the first four tasks a player completes but are rewarded for their fifth and further tasks.
+
+===Assignments===
+If attempting to gain points quickly, players are advised to use [[Turael]] or [[Spria]] for the first nine Slayer tasks and then any Slayer Master that gives decent tasks for the player's [[combat level]]. Notably, [[Konar quo Maten]] gives more slayer reward points than [[Duradel]] as her tasks are required to be completed in a specified location, with [[Krystilia]]'s Wilderness-only tasks rewarding the most points (at the cost of having a separate task streak from normal Slayer masters).
+
+If a player is unsure of their current streak progress, they may simply select the "Check" option on their [[enchanted gem]] or [[Slayer helmet]]. Alternatively, when asking [[Turael]] or [[Aya]] in [[Burthorpe]] for a new assignment, they will tell the player how far into their streak they are, but only if the current assignment is not one that they would ordinarily give. '''Do not''' confirm the dialogue, as this will give players a new task from them and reset your task streak.
+
+Bonus points are gained at regular intervals, giving a certain number more than the Slayer Master's regular points. Players are recommended to use the Slayer Master having the highest requirements they meet once they approach the final task, due to the large increase in Slayer points given:
+
+*5x points every 10th task
+*15x points every 50th task
+*25x points every 100th task
+*35x points every 250th task
+*50x points every 1,000th task
+Taking these bonus points into account over the course of a 1000 task streak, the average point gain per task equals 1.775x the base points. For example, Krystilia gives 25 points per task. After completing 1000 of her tasks in a row, a total of 44,375 points are earned, or an average of 44.375 points per task. The fact that the first 5 completed tasks will not grant any slayer points is not taken into account here.
+
+{|class="wikitable" style="text-align:center;"
+![[Slayer Master]]
+!Points per task
+!Points per 10th
+!Points per 50th
+!Points per 100th
+!Points per 250th
+!Points per 1,000th
+!Notes
+|-
+|[[Turael]] / [[Aya]] / [[Spria]]
+|0
+|0
+|0
+|0
+|0
+|0
+|Turael and Spria have the same tasks list, apart from Spria assigning [[Sourhog|Sourhogs]] after completing [[A Porcine of Interest]]. Players can talk to Turael (but not Spria) to change a more difficult task to a new task assigned by Turael. '''This will reset the player's task streak to zero''', and the player will have to complete four more tasks to begin earning points again. Tasks assigned by Turael/Spria give no points but '''do''' contribute to the four needed to start gaining points.
+|-
+|[[Mazchna]] /
+[[Achtryn]]
+|6
+|30
+|90
+|150
+|210
+|300
+|Mazchna's tasks are relatively easy and short.
+|-
+|[[Vannaka]]
+|8
+|40
+|120
+|200
+|280
+|400
+|A mid-level Slayer Master requiring combat level 40. Vannaka can assign some difficult monsters, such as [[Abyssal demon|Abyssal demons]], and commonly assigns tasks of length 60 to 120.
+|-
+|[[Chaeldar]]
+|10
+|50
+|150
+|250
+|350
+|500
+|A mid-to-high-level Slayer Master requiring combat level 70. Commonly assigns tasks of length 110 to 170.
+|-
+|[[Nieve]] / [[Steve]]
+|12<br/>(15)<ref name="Western Diary" group="n">Completion of the [[Western Provinces Diary#Elite|Elite]] [[Western Provinces Diary]] increases the Slayer reward points to match those of [[Duradel]].</ref>
+|60<br/>(75)<ref name="Western Diary" group="n" />
+|180<br/>(225)<ref name="Western Diary" group="n" />
+|300<br/>(375)<ref name="Western Diary" group="n" />
+|420<br/>(525)<ref name="Western Diary" group="n" />
+|600<br/>(750)<ref name="Western Diary" group="n" />
+|A high-level Slayer Master requiring combat level 85. May assign strong monsters such as [[Dragon (race)#Metal dragons|Metal dragons]].
+|-
+|[[Duradel]] / [[Kuradal]]
+|15
+|75
+|225
+|375
+|525
+|750
+|Requires combat level 100 and Slayer level 50. Duradel assigns very similar tasks to Nieve, but in slightly higher quantities.
+|-
+|[[Konar quo Maten]]
+|18
+(20)<ref name="Kourend Diary" group="n">Completion of the [[Kourend & Kebos Diary#Elite|Elite]] [[Kourend & Kebos Diary]] increases the Slayer reward points obtained.</ref>
+|90
+(100)<ref name="Kourend Diary" group="n" />
+|270
+(300)<ref name="Kourend Diary" group="n" />
+|450
+(500)<ref name="Kourend Diary" group="n" />
+|630
+(700)<ref name="Kourend Diary" group="n" />
+|900
+(1,000)<ref name="Kourend Diary" group="n" />
+|Requires combat level 75. Konar's tasks offer the most points outside of the [[Wilderness]], but her tasks can '''only''' be completed by killing monsters in the location she specifies.
+|-
+|[[Krystilia]]
+|25
+|125
+|375
+|625
+|875
+|1,250
+|Krystilia's tasks can '''only''' be completed by killing monsters within the [[Wilderness]]. She has no combat level requirement, and may assign difficult monsters to all players regardless of their level. Assignments from her have a '''separate task completion counter''' from standard assignments, however players cannot receive a new task from Krystilia if they currently have an incomplete task from a standard Slayer Master.
+|-
+|[[Mortimer]]
+|0-40
+|0-40
+|0-40
+|0-40
+|0-40
+|0-40
+|Completion of a task assigned by Mortimer '''will not''' grant any Slayer points, unless a task with the slayer points modifier is chosen. Points granted by the modifier varies, being between 5 and 40 points, with higher level monsters offering more points. This amount is not increased by milestones, and tasks from him do not contribute towards the task completion counter at other Slayer Masters.
+|}
+<references group="n" />
+
+==Point boosting==
+The fastest way to gain [[Slayer]] reward points is generally to use [[Slayer Master|Masters]] who assign weaker enemies in smaller numbers. The process revolves around completing simple tasks as quickly as possible, only using higher tier Masters for "milestone tasks" (e.g., every 10th or 50th task). This allows the player to minimise the time taken between milestone tasks (which award disproportionately high reward point values as shown above). [[Turael]] and [[Mazchna]] are used for this purpose.
+
+When boosting with Turael or Mazchna, the player should seek to [[Slayer_Rewards#Tasks|block]] tasks that are slow or tedious. [[Expeditious bracelet]]s should be equipped at all times. It is best to seek out the lowest level variant of your assigned monster, ideally in large and tightly packed numbers. A [[dwarf multicannon]] is '''strongly recommended'''; multi-combat zones generally offer the fastest completion rates but the cannon can still greatly speed up tasks in single-way combat areas. Players with 67 [[Magic]] should use the [[Lunar spellbook]] for [[Astral Contact]] to eliminate downtime between tasks.
+
+As discussed above, due to the separate task completion counter for [[Wilderness]] Slayer, when boosting with this method, milestone tasks cannot be completed with [[Krystilia]]. [[Konar quo Maten]] is generally the best Slayer Master to use for milestone tasks if the player is eligible to receive tasks from her.
+
+While these methods are capable of producing the fastest Slayer reward point rates, they are generally not recommended for players seeking the fastest Slayer [[Experience]] rates.
+
+=== Turael boosting ===
+Completing nine tasks with [[Turael]] followed by a tenth task with [[Konar quo Maten]], or another master that gives a large number of reward points, is a popular strategy for fast points. For example, if you have a streak of 53, complete six additional tasks with Turael, then receive your 60th task from Konar.
+
+{| class="wikitable"
+|+Turael task completion tips
+!Monster
+!Area
+!Notes
+!Transportation
+|-
+|[[Banshees]]
+|[[Slayer Tower]]
+|Requires earmuffs or slayer helmet
+|[[Slayer ring#Teleports|Slayer ring: Tower]]
+|-
+|[[Slayer task/Bats|Bats]]: [[Giant bat]]
+|Near the [[Limestone Mine]] or in the [[Taverley Dungeon]]
+|Cannonable (single way combat)
+|[[Digsite pendant]]; [[Ring of the elements|Ring of Elements]] ([[Ring of the elements#Teleportation options|Earth Altar]]); [[Taverley teleport]], [[Balloon transport system]] via [[Castle Wars]] ([[Ring of dueling]])
+|-
+|[[Bears]]
+|Ardougne Mine
+|Cannonable
+|[[Quest point cape]] or [[Fairy ring]] {{Fairycode|BLR}}, Ardougne Teleport
+|-
+|[[Slayer task/Birds|Birds]]: [[Chicken]]
+|[[Gordon and Mary's farm]] in Kebos, [[Fred's farm]] in Lumbridge, or [[Alice's farm]] in Morytania
+|Cannonable
+|[[Skills necklace]] (Farming Guild), [[Cowbell amulet]], [[Ectophial]]
+|-
+|[[Cave Bug]]
+|[[Lumbridge Swamp Caves]] or [[Dorgesh-Kaan South Dungeon]]
+|Requires light source. Few spawns, so run around the cave and kill bugs, bewaring [[Wall beast|Wall beasts]].
+|[[Ring of the elements]] to the [[Water Altar]], [[Fairy rings|Fairy ring]] to [[Zanaris]] and exit to the swamp; [[Necklace of passage]] to the [[Wizards' Tower|Wizards' Tower.]]
+15 spawns, [[Fairy ring]] {{Fairycode|AJQ}} to reach the caves, low levels are in the north. Faster than Lumbridge swamp caves.
+|-
+|[[Cave Crawlers]]
+|[[Fremennik Slayer Dungeon]] or [[Dorgesh-Kaan South Dungeon]]
+|Poisonous. Not cannonable.
+|[[Slayer ring#Teleports|Slayer ring: Fremennik Slayer Dungeon]], [[Fairy ring]] {{Fairycode|AJQ}} to reach the caves, west side.
+|-
+|[[Cave Slime]]
+|[[Lumbridge Swamp Caves]] or [[Dorgesh-Kaan South Dungeon]]
+|Poisonous. Requires light source.
+|[[Ring of the elements]] to the [[Water Altar]], [[Fairy rings|Fairy ring]] to [[Zanaris]] and exit to the swamp; [[Necklace of passage]] to the [[Wizards' Tower|Wizards' Tower.]]<br/>
+[[Fairy ring]] {{Fairycode|AJQ}} to reach the caves, low levels are in the north.
+|-
+|[[Cows]]
+|[[Lumbridge cow field]]
+|Cannonable
+|[[Cowbell amulet]]
+|-
+|[[Crawling Hand]]
+|[[Slayer Tower]]
+|Not cannonable.
+|[[Slayer ring#Teleports|Slayer ring: Tower]]
+|-
+|[[Desert Lizard]]
+|[[Kharidian Desert]]
+|Cannonable. Needs [[Ice cooler]] to kill.
+|[[Nardah teleport]], [[Fairy ring]] {{Fairycode|DLQ}} then run north.
+|-
+|[[Slayer task/Dogs|Dogs]]: [[Jackal]]
+|[[Kharidian Desert]]
+|Cannonable
+|[[Nardah teleport]], [[Fairy ring]] {{Fairycode|DLQ}} then run west/south-west.
+|-
+|[[Dwarf]]
+|[[White Wolf Tunnel]]
+|Cannonable
+|[[Taverley teleport]]
+|-
+|[[Ghost]]
+|[[Catacombs of Kourend]] or [[Taverley Dungeon]]
+|Cannonable (single way combat)
+|[[Xeric's talisman]] (heart) or [[Kourend Castle Teleport]]
+|-
+|[[Goblin]]
+|[[Lumbridge]]
+|Cannonable
+|[[Cowbell amulet]]
+|-
+|[[Icefiend]]
+|[[Ice Mountain]]
+|Cannonable
+|[[Lassar Teleport]], run from [[Monastery]] via [[Combat bracelet]]
+|-
+|[[Kalphite Worker]]
+|[[Kalphite Cave]] or [[Kalphite Lair]]
+|Cannonable.
+|[[Fairy ring]] {{Fairycode|BIQ}}, [[Desert amulet 4]], [[Amulet of glory|Glory]] to [[Shantay Pass]] or Carpet from Pollnivneach
+|-
+|[[Minotaur]]
+|[[Stronghold of Security]]
+|Cannonable.
+|[[Skull sceptre (i)]] or [[Amulet of glory]] to [[Edgeville]]
+|-
+|[[Monkey_(monster)|Monkeys]]
+|[[Karamja]] or [[Ardougne Zoo]]
+|Cannonable, singles combat.
+|[[Fairy ring]] {{Fairycode|CKR}} (Tai Bwo/Shilo) or [[Ardougne cloak]].
+|-
+|[[Slayer task/Rats|Rats]]
+|West of [[Lumbridge Castle]], [[Varrock Sewers]], or [[West Ardougne]]
+|Cannonable
+|[[Lumbridge Teleport]], [[Varrock Teleport]], [[West Ardougne Teleport]] 
+|-
+|[[Scorpion]]
+|[[Al Kharid mine]] or basement of the [[Legends' Guild]]
+|Cannonable
+|[[Ring of dueling]] or [[Quest point cape]] or [[Fairy ring]] {{Fairycode|BLR}}.
+|-
+|[[Skeleton]]
+|[[Edgeville Dungeon]] or [[Digsite Dungeon|Digsite Zarosian Temple.]]
+|Cannonable. At Edgeville, can place cannon west then kill the eastern skeletons for quicker kills.
+|[[Paddewwa teleport (tablet)]]; [[Digsite pendant]]
+|-
+|[[Spider]]: [[Giant spider]]
+|[[Lumbridge]] near [[H.A.M. Hideout]], [[Dareeyak]] (Wilderness)
+|Cannonable
+|[[Lumbridge Teleport]], [[Dareeyak teleport (tablet)]]
+|-
+|[[Wolf]]
+|[[Stronghold of Security]] or [[White Wolf Mountain]]
+|Cannonable
+|[[Skull sceptre (i)]] or [[Gnome glider]] via [[Ring of dueling]]
+|-
+|[[Zombie|Zombies]]
+|[[Undead cow]] & [[Undead chicken|undead chickens]] west of the [[Ectofuntus]]
+|Cannonable
+|[[Ectophial]], [[Fairy ring]] {{Fairycode|ALQ}}
+|}
+
+=== Mazchna boosting ===
+[[Mazchna]] is a viable alternative to [[Turael]] for quick tasks. While his task list and kill count ranges may lead to slightly longer task completion times, this may be offset due to Mazchna tasks rewarding six reward points. Players might consider incorporating Mazchna into every 10th task while Turael boosting, using [[Konar quo Maten]] only for every 50th task: This will yield 120 extra reward points every 50 tasks at the cost of four slightly longer tasks in every fifty. Alternatively, it may be worthwhile to avoid Turael entirely, instead completing 49 Mazchna tasks in a row followed by every 50th task with Konar. This will yield 660 total reward points from a 50 task streak, with Mazchna tasks generally being completable within a few minutes if playing efficiently.
+
+{| class="wikitable"
+|+Mazchna task completion tips
+!Monster
+!Area
+!Notes
+!Transportation
+|-
+|[[Banshee]]
+|[[Slayer Tower]]
+|Require [[earmuffs]] or a [[Slayer helmet]] to kill. Not cannonable; single-way combat.
+|[[Slayer ring#Teleports|Slayer ring: Tower]] or [[fairy ring]] {{Fairycode|CKS}}
+|-
+|[[Bat]]
+|Near the [[Limestone Mine]]
+|Cannonable.
+|[[Digsite pendant]] or [[Ring of the elements|Ring of Elements]] ([[Ring of the elements#Teleportation options|Earth Altar]])
+|-
+|[[Bears]]
+|Ardougne Mine
+|Cannonable
+|[[Quest point cape]] or [[Fairy ring]] {{Fairycode|BLR}}, Ardougne Teleport
+|-
+|[[Catablepon]]
+|[[Stronghold of Security]]
+|Cannonable; considering using magic due to their poor magic defence and ability to drain melee skills.
+|[[Skull sceptre (i)]]
+|-
+|[[Cave Bug]]
+|[[Lumbridge Swamp Caves]] or [[Dorgesh-Kaan South Dungeon]]
+|Requires a [[light source]]. Not cannonable; single-way combat.
+|[[Ring of the elements]] to the [[Water Altar]], [[Fairy rings|Fairy ring]] to [[Zanaris]] and exit to the swamp;
+[[Fairy ring]] {{Fairycode|AJQ}}
+|-
+|[[Cave Crawler]]
+|[[Fremennik Slayer Dungeon]] or [[Dorgesh-Kaan South Dungeon]]
+|Poisonous. Not cannonable; single-way combat.
+|[[Slayer ring#Teleports|Slayer ring: Fremennik Slayer Dungeon]], [[Fairy ring]] {{Fairycode|AJR}};
+[[Fairy ring]] {{Fairycode|AJQ}}
+|-
+|[[Cave slime|Cave Slime]] 
+|[[Lumbridge Swamp Caves]] or [[Dorgesh-Kaan South Dungeon]]
+|Poisonous. Requires a [[light source]]. Not cannonable; single-way combat.
+|[[Ring of the elements]] to the [[Water Altar]], [[Fairy rings|Fairy ring]] to [[Zanaris]] and exit to the swamp;
+[[Fairy ring]] {{Fairycode|AJQ}}
+|-
+|[[Cockatrice]]
+|[[Fremennik Slayer Dungeon]]
+|Requires [[mirror shield]] or [[V's shield]]. Not cannonable; single-way combat.
+|[[Slayer ring#Teleports|Slayer ring: Fremennik Slayer Dungeon]], [[Fairy ring]] {{Fairycode|AJR}}
+|-
+|[[Crab]]: [[Sand crab]]
+|[[Avium Savannah]]
+|Not cannonable; multi-combat.
+|[[Fairy ring]] {{Fairycode|AJP}}, go south to the coast
+|-
+|[[Crawling Hand]]
+|[[Slayer Tower]]
+|Not cannonable; single-way combat.
+|[[Slayer ring#Teleports|Slayer ring: Tower]], [[Fairy ring]] {{Fairycode|CKS}}
+|-
+|[[Slayer task/Dogs|Dog]]: [[Jackal]]
+|[[Kharidian Desert]]
+|Cannonable.
+|[[Nardah teleport]], [[Fairy ring]] {{Fairycode|DLQ}} then run west/south-west.
+|-
+|[[Flesh Crawler]]
+|[[Stronghold of Security]]
+|Cannonable; considering using magic due to their poor magic defence and ability to drain melee skills.
+|[[Skull sceptre (i)]]
+|-
+|[[Ghost]]
+|[[Catacombs of Kourend]]
+|Not cannonable; multi-combat.
+|[[Xeric's talisman]] (Xeric's Heart) or [[Kourend Castle Teleport]]
+|-
+|[[Ghoul]]
+|[[Salve Graveyard]]
+|Not cannonable; single-way combat.
+|[[Salve Graveyard Teleport]], [[Fairy ring]] {{Fairycode|CKS}}
+|-
+|[[Hill Giant]]
+|[[Giant Pit]]
+|Cannonable; single-way combat. You can [[safespot]] between the wooden barricades along the walls so that your cannon will target multiple enemies.
+|[[Fairy ring]] {{Fairycode|DJR}}
+|-
+|[[Hobgoblin]]
+|[[Hobgoblin Peninsula]]
+|Cannonable; single-way combat.
+|[[Fairy ring]] {{Fairycode|AIQ}}, [[Skills necklace]] to [[Crafting Guild]]
+|-
+|[[Ice Warrior]]
+|[[Asgarnian Ice Dungeon]]
+|Cannonable; single-way combat.
+|[[Giantsoul amulet]] or [[Fairy ring]] {{Fairycode|AIQ}}
+|-
+|[[Kalphite Worker|Kalphite]]
+|[[Kalphite Cave]] or [[Kalphite Lair]]
+|Cannonable; multi-combat.
+|[[Fairy ring]] {{Fairycode|BIQ}}, [[Amulet of glory]] ([[Al Kharid]]) to [[Shantay Pass]], [[magic carpet]] from Pollnivneach
+|-
+|[[Killerwatt]]
+|[[Killerwatt Plane]] via [[Draynor Manor]]
+|[[Insulated boots]] highly recommended. Not cannonable.
+Consider blocking: They take a while to get to and are more tedious to fight than Mazchna's other options.
+|[[Draynor Manor Teleport]], [[Amulet of glory]] to [[Draynor Village]]
+|-
+|[[Lizard]]: [[Sulphur Lizard]]
+|[[Karuulm Slayer Dungeon]]
+|Require [[boots of stone]] to enter. Cannonable; single-way combat. Recommended over desert lizards due to higher density and not requiring [[ice coolers]] to kill.
+|[[Rada's Blessing|Rada's Blessing 3]], [[Fairy ring]] {{Fairycode|CIR}}
+|-
+|[[Mogre]]
+|[[Mudskipper Point]]
+|Require [[fishing explosives]] to kill. Not cannonable; single-way combat.
+Consider blocking: This is a slow and tedious task.
+|[[Fairy ring]] {{Fairycode|AIQ}}
+|-
+|[[Pyrefiend]]
+|[[Isle of Souls]]
+|Cannonable; single-way combat.
+|[[Fairy ring]] {{Fairycode|BJP}}
+|-
+|[[Rockslug]]
+|[[Fremennik Slayer Dungeon]]
+|Require a [[bag of salt]] to kill. Not cannonable; single-way combat.
+|[[Slayer ring#Teleports|Slayer ring: Fremennik Slayer Dungeon]], [[Fairy ring]] {{Fairycode|AJR}}
+|-
+|[[Scorpion]]
+|[[Avium Savannah]], South-west of [[Stonecutter Outpost]]
+|Cannonable; multi-combat.
+|[[Quetzal whistle]] (Colossal Wyrm Remains), [[Fairy ring]] {{Fairycode|AJP}}.
+|-
+|[[Shade]]
+|[[Mort'ton]]
+|Cannonable; single-way combat.
+Consider blocking: This has a higher average kill count than any other Mazchna task.
+|[[Morytania legs 3]], [[Minigame Teleport]] to [[Shades of Mort'ton]]
+|-
+|[[Skeleton]]
+|[[Edgeville Dungeon]] or [[Digsite Dungeon|Digsite Zarosian Temple.]]
+|Cannonable. At Edgeville, can place cannon west then kill the eastern skeletons for quicker kills.
+|[[Fairy ring]] {{Fairycode|DKR}};
+[[Paddewwa teleport (tablet)]], [[Digsite pendant]]
+|-
+|[[Vampyre]]
+|West of [[Burgh de Rott]]
+|Cannonable; single-way combat.
+|[[Morytania legs 3]], [[Minigame Teleport]] to [[Shades of Mort'ton]]
+|-
+|[[Wall Beast]]
+|[[Lumbridge Swamp Caves]]
+|Requires a [[light source]] and [[spiny helmet]] or [[Slayer helmet]]. Not cannonable; single-way combat.
+Consider blocking: This is generally a slow and tedious task.
+|[[Ring of the elements]] to the [[Water Altar]], [[Fairy rings|Fairy ring]] to [[Zanaris]] and exit to the swamp
+|-
+|[[Wolf]]
+|[[Stronghold of Security]] or [[White Wolf Mountain]]
+|Cannonable
+|[[Skull sceptre (i)]];
+[[Gnome glider]] via [[royal seed pod]] or [[ring of dueling]]
+|-
+|[[Zombie|Zombies]]
+|[[Undead cow]] & [[Undead chicken|undead chickens]] west of the [[Ectofuntus]]
+|Cannonable
+|[[Ectophial]], [[Fairy ring]] {{Fairycode|ALQ}}
+|}
+
+=== Combining Turael boosting to skip at Krystilia ===
+A task from Krystilia that is changed by Turael will only reset your Wilderness Slayer task streak. Combining this with Turael boosting can be efficient for Ironmen looking for Revenant tasks to receive a wilderness weapon or kill the wilderness bosses on-task who drop the Voidwaker pieces.
+
+==Rewards==
+{{main|Slayer Rewards}}
+Slayer reward points can be spent to extend or block tasks, to purchase items useful for [[Slayer task]]s, and on several unlocks such as automatic finishing blows, crafting [[Slayer equipment]], and unlocking new tasks.
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 27 August 2025
+|update = Summer Sweep Up Slayer & More
+|poll = 
+|change = Buffed slayer points for Mazchna and Vannaka.
+}}
+{{Subject changes
+|date = 1 March 2023
+|update = Theatre of Blood: Entry Mode Improvements
+|change = Players with a slayer task streak of 16,000 will no longer receive the max amount of slayer points for every task (i.e. every task after their 16,000th acted as if the player had completed their 1,000th task, every task).
+}}
+{{Subject changes
+|date = 4 May 2017
+|update = Skotos & Dark Claws
+|poll = Old School Content Poll 51: Slayer & Dungeons
+|change = * The Dark Mantle unlock can be purchased from [[Slayer Master]]s for 1000 Slayer Points for the ability to make a purple skotizo-themed slayer helmet cosmetic upgrade by using dark claws on a slayer helmet or slayer helmet (i).
+* The 'Ring bling' Slayer reward can be purchased from a Slayer Master for 300 reward points to be able to make a Slayer ring.
+}}
+{{Subject changes
+|date = 13 April 2017
+|update = Wilderness Slayer
+|poll = Old School Content Poll 51: Slayer & Dungeons
+|change = More bonus slayer point milestones were added:
+* 25x points every 100th task
+* 35x points every 250th task
+* 50x points every 1,000th task
+}}
+{{Subject changes
+|date = 5 March 2015
+|update = Achievement Diaries
+|poll = Old School Achievement Diary Rewards Poll
+|change = Players now receive the same number of slayer points from Nieve as [[Duradel]] if they have completed the [[Elite Western Provinces Diary]].
+}}
+{{Subject changes
+|date = 12 December 2013
+|update = First Slayer Batch
+|poll = Content Poll 13: Slayer & Christmas
+|change = The slayer reward point system is released.
+}}
+{{Subject changes footer}}
+
+{{Currencies}}
+{{Slayer equipment}}

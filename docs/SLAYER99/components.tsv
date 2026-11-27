@@ -1,0 +1,25 @@
+component	status	priority	evidence
+Master access	FOUT	P1	Spria/Lapalok unbound; Nieve/Steve absent from local cache; Sumona/Kuradal have empty task tables
+Normal kill matching	FOUT	P1	bulk combat definitions carry no assignment; only explicit slayerAssignment equality counts
+Kill owner	WERKT/TE-CONTROLEREN	P1	slayer.plugin selects damageMap.getMostDamage, requires KILLER_ATTR
+Normal points	FOUT	P1	Turael 1 instead of 0; Mazchna 2 instead of 6; Vannaka 4 instead of 8; pays before fifth task
+Streak milestones	FOUT	P1	normal completion only implements 10/50, missing 100/250/1000
+Wilderness tasks	WERKT/TE-CONTROLEREN	P1	Krystilia.matches requires player and npc in Wilderness outside Ferox
+Wilderness streak	WERKT/TE-CONTROLEREN	P1	Krystilia.points has fifth-task gate and 10/50/100/250/1000
+Duplicate final kill	WERKT/TE-CONTROLEREN	P0	handleDecrease guards amount>0 and clears consumed slot; must regression-test
+Get-task race	FOUT	P0	giveTask suspends during choices without rechecking the current task before assignment/payment
+Cancel	WERKT/TE-CONTROLEREN	P0	30 points, existing task required; test insufficient points/double click
+Block	FOUT	P1	one global list with 5 slots and fixed price 100, no quest-point gates
+Unlock rewards	MIST	P1	only 5 unlocks in baked rewards interface; helmet and superiors unavailable
+Extend rewards	FOUT	P1	only Krystilia applies extensions; ordinary masters ignore them
+Shop full inventory	WERKT/TE-CONTROLEREN	P0	new rewards buy inserts all-or-nothing before points; legacy dart-rune purchase needs review
+Helmet crafting	FOUT	P1	55 Crafting present, Malevolent masquerade unlock explicitly bypassed
+Helmet disassembly	WERKT/TE-CONTROLEREN	P0	slot ownership and inventory capacity checked; test conservation
+Melee helm bonus	WERKT/TE-CONTROLEREN	P1	TargetModifiers 7/6 task check; bulk variants currently fail
+Imbued helm bonus	WERKT/TE-CONTROLEREN	P1	TargetModifiers 1.15 ranged/magic; same variant gap
+NPC Slayer levels	WERKT/TE-CONTROLEREN	P1	Combat.slayerLevelTooLow shared guard; bulk slayer_req plus explicit defs
+Equipment protection	FOUT	P1	existing earmuffs/nose peg/face mask hooks; V shield and finisher families need checking
+Enchanted gem	FOUT	P1	Activate/Kills-left only; all master location replies incorrectly say Burthorpe
+Slayer ring	FOUT	P0	teleport deferred callback mutates item using stale interacting slot/id without ownership check
+Superiors	MIST	P1	no Bigger and Badder state or spawn lifecycle; asset availability must be measured
+Diary events	WERKT/TE-CONTROLEREN	P1	assignment events emitted for masters; preserve DiaryItems.slayerTowerFactor

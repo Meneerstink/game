@@ -1,0 +1,288 @@
+{{otheruses|information about the various tools and weapons used when fighting Slayer monsters|the slayer equipment shop operated by Slayer Masters|Slayer Equipment (shop)|gear suggestions for general slayer tasks|Slayer training#Equipment}}
+'''Slayer equipment''' refers to various tools and weapons used when fighting [[Slayer monsters]]. When [[Slayer|slaying]] monsters, it is often required to use a specific piece of equipment to protect oneself from negative effects or to finish off a monster at low health. All [[Slayer master]]s run a [[Slayer Equipment (shop)|Slayer Equipment]] shop, selling the same items at the same price.
+<onlyinclude>
+{| class="wikitable sortable align-center-1 align-center-2"
+|+ '''Slayer equipment'''
+|-
+! {{SCP|Slayer}} Level
+! colspan="2" | Item
+! class="unsortable" | Cost from Slayer Equipment shop /<br/>Other methods of obtaining
+! class="unsortable" | Use(s)
+|-
+| 1
+| {{plinkt|Enchanted gem}}
+| 1 coin
+|
+* Contacting Slayer masters
+* Checking how many kills are left for the assigned task
+* Making [[Slayer ring]]s (with 75 [[Crafting]] and after unlocking the Ring Bling perk for 150 [[Slayer reward point]]s)
+|-
+| 1
+| {{plinkt|Expeditious bracelet}}
+| Cast [[Lvl-1 Enchant]] on an [[opal bracelet]]
+|
+* Provides a 25% chance for a monster killed to count as two kills toward the player's slayer assignment
+* Has 30 charges
+* Has no stats
+|-
+| 1
+| {{plinkt|Bracelet of slaughter}}
+| Cast [[Lvl-3 Enchant]] on a [[topaz bracelet]]
+|
+* Provides a 25% chance for a slayer assignment kill to not count as a kill towards it, but still giving slayer experience
+* Has 30 charges
+* Has no stats
+|-
+| 1
+| {{plinkt|Black mask}}
+| Dropped by [[cave horror]]s
+|
+* Gives a +16.67% [[Attack]] and [[Strength]] boost against the player's Slayer assignment
+* Has [[Defence]] bonuses equal to that of a [[black med helm]]
+* Requires 10 Defence, 20 Strength, and 40 [[Combat level|Combat]] to wear
+|-
+| 1
+| {{plinkt|Black mask (i)}}
+| Imbued version of the Black mask, made with one of the following:
+
+* 1,250,000 points at the [[Nightmare Zone]]
+* 500 [[Zeal Tokens]] at [[Soul Wars]]
+* [[Scroll of Imbuing]] from the [[Emir's Arena]]
+|
+* Provides an additional +15% [[Ranged]] accuracy and strength and +15% [[Magic]] accuracy and damage boost against the player's Slayer assignment
+* Requires 10 Defence, 20 Strength, and 40 Combat to wear
+|-
+| 1
+| {{plinkp|Slayer helmet}} {{plinkp|Slayer helmet (i)}}
+| [[Slayer helmet]] ([[Slayer helmet (i)|imbued]])
+| Free, after purchasing the ability to make it for 400 [[Slayer reward points]]
+|
+* Crafted from a [[spiny helmet]], a [[facemask]], a pair of [[earmuffs]], a [[nosepeg]], an uncharged [[black mask]], and an [[enchanted gem]] with 55 [[Crafting]], plus a pair of [[reinforced goggles]] if [[A Porcine of Interest]] has been completed
+* Provides the protection of its component pieces, the +16.67% Attack and Strength boost of an uncharged black mask, and Defence bonuses equal to that of a [[rune full helm]]
+* Can also be imbued if the black mask used to make it hasn't already been imbued, giving +15% bonuses to Ranged and Magic
+* Requires 10 Defence to wear{{fact|Need verification as to whether or not Strength and Combat levels are required as well}}
+|-
+| 1
+| {{plinkt|Spiny helmet}}
+| 650 coins
+|
+* Protecting against [[Wall beast]]s
+* Has [[Defence]] bonuses equal to that of a [[steel full helm]]
+* Requires 5 Defence to equip
+|-
+| 1
+| {{plinkt|Reinforced goggles}}
+|
+* Free from [[Spria]], after partial completion of [[A Porcine of Interest]]
+* 100 coins, after the completion of A Porcine of Interest
+| 
+* Protecting against [[Sourhog|Sourhogs']] attacks
+* Has no stats
+|-
+| 1
+| {{plinkt|Granite boots}}
+| Dropped by [[wyverns]] in the [[Wyvern Cave]]
+|
+* Protecting from the extreme heat of the floor of the [[Karuulm Slayer Dungeon]]
+* Increased [[Melee]] and [[Defence]] bonuses compared to [[boots of stone]], superior to [[rune boots]]
+* Requires 50 Defence and [[Strength]] to wear
+|-
+| 1
+| {{plinkt|Shayzien armour|pic=Shayzien body (5)}}
+| Dropped by soldiers at the [[Combat Ring (Shayzien)|Combat Ring]] in the [[Shayzien Encampment]]
+|
+* Protecting from the poison attack of the [[lizardman shaman]]s
+* Tier 5 armour has [[Defence]] bonuses between [[steel armour]] and [[black armour]]
+* Requires 20 Defence to wear
+|-
+| 10<ref name=":0">Although the Facemask requires level 10 Slayer to equip, the player cannot hurt Dust devils until level 65 Slayer. Similarly, the Witchwood icon can be equipped at level 35 Slayer, but players cannot harm Cave horrors until level 58 Slayer. What's more odd is that the Nose peg can't be worn until 60 Slayer, but the Slayer helmet, which contains a Nose peg, can be worn at any level, as long as the person has sufficient Slayer reward points to buy the ability.</ref>
+| {{plinkt|Facemask}}
+| 200 coins
+|
+* Protecting against the environment within the [[Smoke Dungeon]], and against [[Dust devil]]s' attacks
+* Has no stats
+|-
+| 15
+| {{plinkt|Earmuffs}}
+| 200 coins
+|
+* Protecting against [[Banshee]]s
+* Has no stats
+|-
+| 20<ref name=":1">Cannot be equipped and thus do not have a Slayer level requirement to use, but are only useful at these levels, as that is the level their respective monsters require.</ref>
+| {{plinkt|Bag of salt}}
+| 10 coins each
+| Finishing off [[Rock slug]]s (one per slug)
+|-
+| 22<ref name=":1" />
+| {{plinkt|Ice cooler}}
+| 1 coin each
+| Finishing off [[Desert lizard]]s (one per lizard)
+|-
+| 25
+| {{plinkt|Mirror shield}}
+| 5000 coins
+|
+* Protecting against [[Basilisk]]s and [[Cockatrice]]
+* Requires 20 Defence to wield
+|-
+| 32<ref name=":1" />
+| {{plinkt|Fishing explosive}}
+| 60 coins
+|
+* Luring [[Mogre]]s
+* Instantly awakening the [[Kraken]] boss
+|-
+| 33
+| {{plinkp|Lit bug lantern}}||[[Unlit bug lantern]]
+| 130 coins
+|
+* Harming [[Harpie Bug Swarm]]s
+* Equipped in shield slot, '''must be lit''' to work
+* Requires 33 [[Firemaking]] to light
+* Has no stats
+|-
+| 35<ref name=":0" />
+| {{plinkt|Witchwood icon}}
+| 900 coins
+| Protecting against [[Cave horror]]s
+|-
+| 37
+| {{plinkt|Insulated boots}}
+| 200 coins
+|
+* Protecting against [[Killerwatt]]s
+* Mitigating [[Rune Dragon]]s' Electricity special attack.
+|-
+| 39
+| {{plinkt|Slayer bell}}
+| 150 coins
+| Luring [[Molanisk]]s
+|-
+| 42
+| {{plinkt|Slayer gloves}}
+| 200 coins
+| Protecting against [[Fever spider]]s
+|-
+| 44
+| {{plinkt|Boots of stone}}
+| 200 coins
+| Protecting from the extreme heat of the floor of the [[Karuulm Slayer Dungeon]]
+|-
+| 44
+| {{plinkt|Boots of Brimstone}}
+| Using a [[drake's claw]] on a pair of [[boots of stone]]
+|
+* Protecting from the extreme heat of the floor of the [[Karuulm Slayer Dungeon]]
+* Increased [[Defence]], [[Ranged]], and [[Magic]] bonuses compared to [[boots of stone]], superior to [[Snakeskin boots|snakeskin]] or [[mystic boots]]
+* Requires 70 Defence, Ranged, and Magic to wear
+|-
+|51
+| {{plinkt|Tortugan shield}}
+| 2,500 coins ([[Elder Blunn's Spear and Shield Stall]])
+|
+* Protection from [[Dire gryphon|Dire]] and [[Shellbane gryphon|Shellbane gryphon's]] devastating attacks
+|-
+| 55
+| {{plinkt|Leaf-bladed spear}}
+| 31,000 coins
+|
+* Killing [[turoth]] and [[kurask]]
+* Requires 50 Attack to wield
+|-
+| 55
+| {{plinkt|Leaf-bladed sword}}
+| Dropped by [[turoth]] and [[kurask]]
+|
+* Killing [[turoth]] and [[kurask]]
+* Requires 50 Attack to wield
+|-
+| 55
+| {{plinkt|Leaf-bladed battleaxe}}
+| Dropped by [[kurask]]
+|
+* Killing [[turoth]] and [[kurask]]
+* 17.5% damage buff compared to leaf-bladed spear or sword
+* Requires 65 Attack to wield
+|-
+| 55
+| {{plinkt|Slayer's staff}}
+| 21,000 coins
+| 
+* Allowing the use of the [[Magic Dart]] spell to kill turoth and kurask
+* Requires 50 [[Magic]] to wield
+|-
+| 55
+| {{plinkt|Slayer's staff (e)}}
+| Using a [[Slayer's enchantment]] on a Slayer's staff
+| 
+* Has increased power when casting Magic Dart compared to the regular Slayer's staff when used against Slayer monsters
+* Has 2,500 charges
+* Requires 75 [[Magic]] to wield
+|-
+| 55
+| {{plinkt|Broad arrows}}
+|
+* 60 coins each
+* 250 arrows for 35 Slayer reward points
+| Killing [[turoth]] and [[kurask]]
+|-
+| 55
+| {{plinkt|Broad bolts}}
+| 250 bolts for 35 Slayer reward points
+| Killing [[turoth]] and [[kurask]]
+|-
+| 55
+| {{plinkt|Broad arrowheads}}
+| 55 coins
+| Fletching broad arrows, after purchasing the ability to do so, with 52 [[Fletching]]
+|-
+| 55
+| {{plinkt|Unfinished broad bolts}}
+| 55 coins
+| Fletching broad-tipped bolts, after purchasing the ability to do so, with 55 [[Fletching]]
+|-
+| 55
+| {{plinkt|Broad arrowhead pack}}
+| 5500 coins
+| A pack containing 100 broad arrowheads
+|-
+| 55
+| {{plinkt|Unfinished broad bolt pack}}
+| 5500 coins
+| A pack containing 100 unfinished broad bolts
+|-
+| 56<ref name=":1" />
+| {{plinkt|Crystal chime}}
+| Using a [[crystal chime seed]] on a [[singing bowl]]
+| Killing [[Warped Terrorbird]]s and [[Warped Tortoise]]s
+|-
+| 57
+| {{plinkt|Fungicide spray}}
+| 300 coins
+| Finishing off [[Mutated Zygomite]]s (10 per refill)
+|-
+| 57<ref name=":1" />
+| {{plinkt|Fungicide}}
+| 10 coins each
+| Refilling Fungicide spray
+|-
+| 60<ref name=":0" />
+| {{plinkt|Nose peg}}
+| 200 coins
+| Protecting against [[Aberrant spectre]]s
+|-
+| 75<ref name=":1" />
+| {{plinkt|Rock hammer}}
+| 500 coins
+| Finishing off [[Gargoyle]]s (this item is not equipable)
+|-
+| 75<ref name=":1" />
+| {{plinkt|Rock thrownhammer}}
+| 200 coins
+| Finishing off [[Gargoyle]]s (one per gargoyle - this item is not equipable)
+|}
+<references/></onlyinclude>
+
+{{Slayer equipment}}
+{{Skilling outfits}}

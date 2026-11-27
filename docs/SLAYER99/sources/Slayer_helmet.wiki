@@ -1,0 +1,301 @@
+{{External|rs}}
+{{Otheruses|the regular slayer helmet|the imbued version|Slayer helmet (i)}}
+{{Infobox Item
+|name = Slayer helmet
+|image = [[File:Slayer helmet.png]]
+|release = [[6 January]] [[2014]]
+|update = Second Slayer Batch: The Helm
+|aka = Slayer helm
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = Yes
+|stackable = No
+|noteable = No
+|options = Wear, Check, Disassemble, Drop
+|wornoptions = Check, Partner, Log
+|examine = You don't want to wear it inside-out.
+|value = 40000
+|weight = 2.267
+|id = 11864
+|leagueRegion = Morytania
+}}
+[[File:Slayer helmet detail.png|left|140px]]
+[[File:Slayer helmet chathead.png|left]]
+A '''Slayer helmet''' is a piece of headgear made by combining a [[nose peg]], [[facemask]], [[earmuffs]], [[spiny helmet]], [[enchanted gem]], and a [[black mask]] together. [[Reinforced goggles]] are additionally required only if the quest [[A Porcine of Interest]] is completed. The helmet can be created by players with level 55 [[Crafting]] ([[boosts]] work) and who have unlocked the "Malevolent masquerade" ability for 400 [[Slayer reward points]]. It requires 10 [[Defence]] to equip. Despite the helmet requiring a [[nose peg]], which requires 60 [[Slayer]] to equip, the Slayer helmet requires no particular Slayer level to wear.
+
+The helmet has the same defensive bonuses as a [[rune full helm]]. Additionally, while worn, the helmet provides the special effects of all of the Slayer equipment from which it was made. It will prevent infection from [[Nex]]'s virus attack, and can be used as [[warm clothing]] for [[Wintertodt]].
+
+When worn on a [[Slayer task|Slayer assignment]], the helmet provides an [[Attack]] and [[Strength]] boost of 16.67% (from the [[black mask]] used to make it) against monsters assigned as the player's Slayer task.{{CiteTwitter|author=Mod Ash|url=https://twitter.com/JagexAsh/status/689105142382198784|date=18 January 2016|archiveurl=https://reldo.runescape.wiki/i/108599|archivedate=26 May 2020|name=scuffedBuff}} This does '''not''' stack with the boosts given by the [[Salve amulet]] or its [[Salve amulet (e)|enchanted]]/[[Salve amulet(ei)|imbued]] variants against undead Slayer assignments. It '''does''' however stack with the 20% damage boost of a [[berserker necklace]] when using [[obsidian weapons]]. The helmet can be [[Slayer helmet (i)|imbued]] through [[Soul Wars]], the [[Nightmare Zone]], or [[Emir's Arena]] (with a [[scroll of imbuing]]) to provide a 15% boost to [[Ranged]] and [[Magic]] damage and accuracy as well, as detailed below.
+
+A lone exception to the boost application are the Awakened variants of [[Vardorvis]], [[Duke Sucellus]], [[The Leviathan]], and [[The Whisperer]] if assigned them as a slayer task. Additionally, the Slayer helmet's accuracy and damage bonuses do not apply to monsters outside of the designated assigned area (applicable when receiving tasks from [[Krystilia]] or [[Konar quo Maten]]), even if the monster type matches the task.
+
+When killed by another player, and the helmet is not one of the items protected on death, the Slayer helmet is converted to a black mask and dropped for that player.{{CiteGeneral|format=Reddit|url=https://www.reddit.com/r/2007scape/comments/4okkhf/dev_blog_pvp_poh_rooms/d4dcjst|author=Mod Ronan|accessdate=24 August 2018|date=June 17 2016|title=Dev Blog: PvP & POH Rooms}}
+
+==Combat stats==
+{{Infobox Bonuses
+|astab = 0
+|aslash = 0
+|acrush = 0
+|amagic = -6
+|arange = -2
+|dstab = +30
+|dslash = +32
+|dcrush = +27
+|dmagic = -1
+|drange = +30
+|str = 0
+|rstr = 0
+|mdmg = 0
+|prayer = 0
+|slot = head
+|image = [[File:Slayer helmet equipped.png|130px]]
+|altimage = [[File:Slayer helmet equipped female.png|130px]]
+}}
+
+==Comparison with the Salve amulet==
+For players with [[undead]] Slayer assignments, the boosts given by the [[Salve amulet]] and its variants do '''not''' stack with the effects of a Slayer helmet. If a player owns the [[Salve amulet (e)|enchanted]] or [[Salve amulet(ei)|enchanted-imbued Salve amulet]], it may be worth it to switch to another helmet and wear the amulet instead, since the amulet gives a 20% accuracy and damage bonus, as opposed to the 16.67% [[Melee]], 15% [[Magic]], and 15% [[Ranged]] accuracy and damage bonus the helmet grants.
+
+However, this 3.33 - 5% margin from the Salve amulet may be less damage overall than if the player were to wear a different amulet with the Slayer helmet, as most helmets provide less offensive bonuses than comparable amulets. For example, the [[amulet of torture]] provides +10 Strength bonus, whereas a [[helm of Neitiznot]] only provides +3. Overall, the torture and Slayer helmet combination provides more damage output than a Salve amulet and helm of Neitiznot. This is also the case for the [[Amulet of fury|amulets of fury]] and [[amulet of glory|glory]], as well as the [[necklace of anguish]] and [[occult necklace]] for Ranged and Magic respectively.
+
+Notably, the bonuses of the Salve amulet and its variants do stack with [[Void Knight equipment]]. This means that above certain levels, the Void set and Salve amulet have a greater damage output than a Slayer helmet and a torture/anguish/occult neckpiece at places such as [[ankou]] or [[Vorkath]]. This is not practical for [[aberrant spectre]]s though, which will drain stats without a [[nose peg]] or Slayer helmet.
+
+==Comparison with the Black Mask==
+Comparison with the black mask, which shares the 16.67% boost to [[Attack]] and [[Strength]] against monsters on a task:
+{{Infotable Bonuses|Black mask#Uncharged|Slayer helmet|nototals=yes}}
+
+Both items can be [[Slayer helmet (i)|imbued]]. While the slayer helmet generally outperforms the black mask, the difference in weight still makes the black mask useful against monsters such as [[gryphon]]s.
+
+==Creation==
+{{Recipe
+|skill1 = Crafting
+|skill1lvl = 55
+|skill1boostable = yes
+|skill1exp = 0
+|notes = {{SCP|Slayer}} Unlocked [[Malevolent masquerade]] from a [[Slayer master]]
+|members = Yes
+|ticks = 0
+|mat1 = Black mask
+|mat2 = Earmuffs
+|mat3 = Facemask
+|mat4 = Nose peg
+|mat5 = Spiny helmet
+|mat6 = Enchanted gem
+|mat6cost = 1
+|mat7=Reinforced goggles
+|mat7cost=100
+|mat7itemnote = Only required after completion of [[A Porcine of Interest]]
+|output1 = Slayer helmet
+|output1cost = No
+}}
+
+The items used to assemble the Slayer helmet give the following perks:
+*A [[black mask]], which provides a 16.67%{{NamedRef|scuffedBuff}} boost to [[melee]] damage and accuracy against the player's current [[Slayer task]]. Note that if a black mask with charges is used to make a Slayer helmet, the mask will lose all of its charges.
+**A [[black mask (i)]] can also be used, which provides an additional 15% boost to [[Ranged]] and [[Magic]] accuracy and damage. This will create a [[Slayer helmet (i)]] instead.
+*A pair of [[earmuffs]], which deafens the screams of [[banshee]]s.
+*A [[facemask]], which allows the player to breathe in the [[Smoke Dungeon]] and [[Smoke Devil Dungeon]], prevents [[Dust devil|Dust devils]] and [[Smoke devil|Smoke devils]] from decreasing the player's stats, prevents infection from [[Nex|Nex's]] virus attack, and reduces the damage [[Poison gas cloud|poison gas clouds]] inflict on players while mining [[Volcanic sulphur (rock)|volcanic sulphur deposits]] in the [[Lovakengj]] [[sulphur mine]].
+*A [[nose peg]], which blocks the stench of [[aberrant spectre]]s.
+*A [[spiny helmet]], which protects the player from [[wall beast]]s when traversing the [[Lumbridge Swamp Caves]].
+*An [[enchanted gem]], which allows the player to contact their Slayer master to ask for tips or check their kills on their assignment. Players can right click the helmet to get the same options as right-clicking an enchanted gem, including checking their task progress and their Slayer monster kill log. An [[eternal gem]] cannot be used.
+*A pair of [[reinforced goggles]] (after completion of A Porcine of Interest), which allows players to fight [[Sourhog|Sourhogs]].
+
+The helmet is assembled by using any component on another while all components are present in the player's inventory. The helmet can be disassembled with a right-click option, turning it back into its component items.
+
+==Upgrading==
+Players can attach a pair of [[reinforced goggles]] to a Slayer helmet to gain its benefits. If players already own a Slayer helmet upon completion of the quest [[A Porcine of Interest]], the goggles' benefits are automatically added to the helmet.
+
+At the cost of 1,250,000 [[Nightmare Zone]] reward points or 625,000 with the [[Combat_Achievements/Hard|hard tier]] of [[Combat Achievements]], 500 [[Soul Wars]] Zeal Tokens, or a [[Scroll of imbuing]], the Slayer helmet can be upgraded to a [[Slayer helmet (i)]], adding a 15% damage and accuracy boost to both [[Magic]] and [[Ranged]]. The Slayer helmet (i) also has a +10 magic defence bonus, a +3 magic attack bonus and a +3 ranged attack bonus.
+
+Upon completion of the [[hard Kourend & Kebos Diary]], players can speak to [[Captain Cleive]] to teach them how to use a Slayer helmet in place of a Shayzien helm when fighting [[lizardman shaman]]s. The player must have obtained the [[Shayzien helm (5)]] before being able to do it.
+
+===Cosmetics===
+A variety of recolours can be purchased from Slayer masters. Along with their respective item, most cost 1,000 [[Slayer reward point]]s, however some helmets requiring [[Leagues|League]] item only require 200. Each recolour ability is purchased separately, meaning 8,400 Slayer reward points are required to fully access all the recolours, provided the player has the items readily available. Players can disassemble the recoloured helmet to retrieve the items back. All recolours have the same stats and bonuses as the original Slayer helmet and are thus purely cosmetic.
+
+With the elite tier or above of [[Combat Achievements]] claimed, players may recolour their helm with the visage of certain bosses by bringing a Slayer helmet to [[Ghommal]]. The list of recolours offered by Ghommal depends on the tier of rewards claimed. Players may freely change this recolour at any time by speaking with Ghommal, or remove the recolour by disassembling the helm, upon which the un-coloured version will be returned.
+
+The variants that can be created are as follows:
+{| class="wikitable lighttable align-center-1"
+! colspan="2" rowspan="2" |Upgraded item
+! colspan="3" |Requirements
+|-
+!Unlock
+!Item
+!Point cost
+|-
+|{{plinkt|Araxyte slayer helmet}}
+|[[Slayer Rewards#Cosmetics|Eye see you]]
+|{{plink|Araxyte head|txt=Araxyte head}}
+|1,000
+|-
+|{{plinkt|Black slayer helmet}}
+|[[King black bonnet]]
+|{{plink|Kbd heads|txt=King Black Dragon heads}}
+|1,000
+|-
+|{{plinkt|Green slayer helmet}}
+|[[Kalphite khat]]
+|{{plink|Kq head|txt=Kalphite Queen head}}
+|1,000
+|-
+|{{plinkt|Hooded slayer helmet}}
+|[[Slayer Rewards#Cosmetics|Absolutely Slayin']]
+|{{plink|Slayer hood|txt=Slayer hood}}
+|1,000
+|-
+|{{plinkt|Hydra slayer helmet}}
+|[[Use more head]]
+|{{plink|Alchemical hydra heads}}
+|1,000
+|-
+|{{plinkt|Oathplate slayer helmet}}
+|[[Oath Breaker]]
+|{{plink|Demonic quill}}
+|200
+|-
+|{{plinkt|Purple slayer helmet}}
+|[[Dark Mantle]]
+|{{plink|Dark claw}}
+|1,000
+|-
+|{{plinkt|Radiant slayer helmet}}{{Refn|Requires an [[oathplate slayer helmet]] and 2,500 [[aether rune]]s.|group="n"}}
+|[[Oath Breaker]]
+|{{plink|Purifying sigil}}
+|200
+|-
+|{{plinkt|Red slayer helmet}}
+|[[Unholy helmet]]
+|{{plink|Abyssal head|txt=Abyssal demon head}}
+|1,000
+|-
+|{{plinkt|Turquoise slayer helmet}}
+|[[Undead Head]]
+|{{plink|Vorkath's head}}
+|1,000
+|-
+|{{plinkt|Twisted slayer helmet}}
+|[[Twisted Vision]]
+|{{plink|Twisted horns}}
+|200
+|-
+! colspan="2" |Upgraded item
+! colspan="3" |Tier claimed
+|-
+|{{plinkt|Tztok slayer helmet}}
+| colspan="3"|{{plink|Elite Combat Achievements|pic=Ghommal's hilt 4}}
+|-
+|{{plinkt|Vampyric slayer helmet}}
+| colspan="3"|{{plink|Master Combat Achievements|pic=Ghommal's hilt 5}}
+|-
+|{{plinkt|Tzkal slayer helmet}}
+| colspan="3"|{{plink|Grandmaster Combat Achievements|pic=Ghommal's hilt 6}}
+|}
+
+;Notes
+<references group="n" />
+
+==Products==
+{{Uses material list|Slayer helmet}}
+
+==Treasure Trails==
+{{EmoteClue}}
+
+==Used in recommended equipment==
+{{Used in recommended equipment|Slayer helmet (i)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 15 January 2025
+|update = Leagues V: Raging Echos Rewards Are Here
+|change = The Slayer helmet can now be used as [[warm clothing]] for [[Wintertodt]].
+}}
+{{Subject changes
+|date = 30 August 2023
+|update = Poll 80 ToA Changes & DMM Tweaks
+|change = All slayer helmet variations now correctly show as lost on [[death]] in the [[Items Kept on Death]] interface.
+}}
+{{Subject changes
+|date = 21 June 2023
+|update = More Poll 79 Changes
+|poll = Old School Content Poll 79: Quality of Life
+|change = Wearing a slayer helmet will now prevent players from becoming infected by a player infected from Nex's choke attack.
+}}
+{{Subject changes
+|date = 13 September 2018
+|update = Left Click Range Cooking, Slayer Helm Recolour and Player Survey
+|poll = Old School Content Poll 58: More QoL and a Quest
+|change = The slayer helmet received a [[graphical updates|graphical update]].
+}}
+{{Subject changes
+|date = 5 April 2018
+|update = F2P PvP world & World Rota
+|change = The size of the Slayer helmet has been reduced on female characters to better match their usual proportions. 
+}}
+{{Subject changes
+|date = 11 May 2017
+|update = Skillcape Perk Improvements
+|change = Recoloured Slayer helms can now be imbued at Nightmare Zone without needing to be dismantled first.
+}}
+{{Subject changes 
+|date = 26 May 2016
+|update = Maniacal Monkey Hunting
+|change = The item's inventory sprite was adjusted with the release of recoloured helmets.
+}}
+{{Subject changes
+|date = 11 February 2016
+|update = Tournament Stats & Skilling QoL
+|change = The "Check" option was added, allowing players to see their current Slayer task.
+}}
+{{Subject changes
+|date = 8 October 2015
+|update = Smoke Battlestaff Buff
+|change = The message shown when trying to create a slayer helm{{sic}} now correctly refers to the enchanted gem, rather than the slayer gem.
+}}
+{{Subject changes
+|date = 16 July 2015
+|update = Duel Arena Rework
+|change = The slayer helm{{sic}} now connects to a female character's neck line.
+}}
+{{Subject changes
+|date = 20 February 2014
+|update = Happy Birthday!
+|change = The slayer helm's{{sic}} chathead model has had a green tint removed from its jaw.
+}}
+{{Subject changes
+|date = 16 January 2014
+|update = Patch Notes (16 January 2014)
+|change = The item's value was increased from 1 to 40,000.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Slayer helmet (v1) detail.png|center|300x150px]]
+|[[File:Slayer helmet (v2) detail.png|center|300x150px]]
+|[[File:Slayer helmet (v3) detail.png|center|300x150px]]
+|[[File:Slayer helmet detail.png|center|300x150px]]
+|-
+|[[File:Slayer helmet v1.png|center]]
+|[[File:Slayer helmet v2.png|center]]
+|[[File:Slayer helmet v3.png|center]]
+|[[File:Slayer helmet.png|center]]
+|-
+|6 January 2014 –<br/>20 February 2014
+|20 February 2014 –<br/>26 May 2016
+|26 May 2016 –<br/>13 September 2018
+|13 September 2018 –<br/>present
+|}
+
+==Trivia==
+*The Slayer helmet was the first item to conform (either by remodelling or conversion [unclear from source]) to the ''Old School'' model format (from a later undefined format) and to be introduced to the game.{{CiteTwitter|author=Mod Ash|url=https://twitter.com/JagexAsh/status/392403275292483586|date=21 October 2013|archiveurl=https://reldo.runescape.wiki/i/100976|archivedate=10 January 2014}}
+*Despite the fact that [[reinforced goggles]] are added as a component of the Slayer helmet after completion of [[A Porcine of Interest]], neither the player model nor the chathead model reflect this, as they both display open eye sockets in the helmet.
+*The Slayer helmet's examine text is identical to the Spiny helmet.
+
+==References==
+{{Reflist}}
+
+{{Slayer equipment}}
+{{Nightmare Zone}}
+{{Melee headgear}}
+
+[[Category:Warm clothing]]
