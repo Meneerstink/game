@@ -1,0 +1,32 @@
+{{External|rs}}
+{{Infobox Item
+|name = Ice cooler
+|image = [[File:Ice cooler.png]]
+|release = [[24 October]] [[2005]]
+|update = Mogres, Lizards, Pet Fish, Potions and Potatoes!
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = No
+|stackable = Yes
+|noteable = No
+|options = Drop
+|examine = Contains ice-cold water.
+|value = 1
+|weight = 0.000
+|id = 6696
+}}
+[[File:Ice cooler detail.png|left|130px]]
+'''Ice coolers''' can be purchased from any [[Slayer master]], and are used to finish off [[Desert Lizard|desert lizards]] that have less than 5 [[Hitpoints]]. When used, the lizard shudders  and collapses from the freezing water, consuming the ice cooler. Using an ice cooler on a desert lizard with 5 or more Hitpoints has no effect but will still consume an ice cooler. It is recommended to bring an excess due to the possibility of wasting coolers.
+
+They can also be used to craft [[Fish crate (empty)|empty fish crates]], used in [[Sailing]] [[deep sea trawling]].
+
+[[Sulphur Lizard]]s and [[Grimy Lizard]]s '''do not''' require ice coolers to finish off.
+
+==Products==
+{{Uses material list|Ice cooler}}
+
+==Shop locations==
+{{Store locations list|Ice cooler}}
+
+{{Slayer equipment}}

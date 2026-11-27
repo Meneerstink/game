@@ -88,21 +88,11 @@ ids.forEach {
             assignment = SlayerAssignment.ROCK_SLUG
             experience = 27.0
             level = 20
-            deathBlowLifepoints = 50
+            deathBlowLifepoints = 40
         }
     }
 
     on_item_on_npc(item = Items.BAG_OF_SALT, npc = it) {
-        val npc = player.getInteractingNpc()
-        if (npc.getCombatTarget() == player) {
-            player.inventory.remove(Items.BAG_OF_SALT, amount = 1)
-            if (npc.getCurrentLifepoints() > npc.combatDef.deathBlowLifepoints) {
-                player.filterableMessage("Your bag of salt is ineffective. The rockslug is not weak enough.")
-                return@on_item_on_npc
-            }
-            npc.setCurrentLifepoints(0)
-            npc.executePlugin(NpcDeathAction.deathPlugin)
-            player.filterableMessage("The rockslug shrivels up and dies.")
-        }
+        gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.finish(player, player.getInteractingNpc())
     }
 }

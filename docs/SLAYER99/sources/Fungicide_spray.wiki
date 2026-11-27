@@ -1,0 +1,95 @@
+{{External|rs}}
+{{Infobox Item
+|version1 = 10
+|version2 = 9
+|version3 = 8
+|version4 = 7
+|version5 = 6
+|version6 = 5
+|version7 = 4
+|version8 = 3
+|version9 = 2
+|version10 = 1
+|version11 = 0
+|bucketname1 = 10
+|bucketname2 = 9
+|bucketname3 = 8
+|bucketname4 = 7
+|bucketname5 = 6
+|bucketname6 = 5
+|bucketname7 = 4
+|bucketname8 = 3
+|bucketname9 = 2
+|bucketname10 = 1
+|bucketname11 = (empty)
+|name1 = Fungicide spray 10
+|name2 = Fungicide spray 9
+|name3 = Fungicide spray 8
+|name4 = Fungicide spray 7
+|name5 = Fungicide spray 6
+|name6 = Fungicide spray 5
+|name7 = Fungicide spray 4
+|name8 = Fungicide spray 3
+|name9 = Fungicide spray 2
+|name10 = Fungicide spray 1
+|name11 = Fungicide spray 0
+|image = [[File:Fungicide spray.png]]
+|release = [[7 March]] [[2006]]
+|update = Canoeing, Zygomites and a Mole!
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = No
+|stackable = No
+|noteable = No
+|options = Drop
+|examine = Pumps fungicide.
+|value1 = 300
+|value2 = 1
+|value3 = 1
+|value4 = 1
+|value5 = 1
+|value6 = 1
+|value7 = 1
+|value8 = 1
+|value9 = 1
+|value10 = 1
+|value11 = 1
+|weight = 2.000
+|id1 = 7421
+|id2 = 7422
+|id3 = 7423
+|id4 = 7424
+|id5 = 7425
+|id6 = 7426
+|id7 = 7427
+|id8 = 7428
+|id9 = 7429
+|id10 = 7430
+|id11 = 7431
+}}
+[[File:Fungicide spray detail.png|left|130px]]
+'''Fungicide spray''' is a [[Slayer equipment]] used to fight [[Mutated Zygomite]]s throughout [[Zanaris]] as well as [[Ancient Zygomite]]s on [[Fossil Island]]. When the mutated zygomite has 8 or less hitpoints, using the fungicide spray on the monster will kill it. It is impossible to kill mutated zygomites without fungicide spray, as the player always hits zeros when the zygomite's health gets down to 0.
+
+The fungicide has ten charges when new, after which a [[Fungicide|refill]] must be placed in it to continue using. The refill gives the fungicide spray 10 more charges, with 10 being the maximum amount of charges that can be held at one time. It is purchasable from any [[Slayer Master]] for 300 coins, with refills costing 10 coins. Somewhat ironically, fungicide spray refills are a common drop from Zygomites despite fungicide spray being the item used to kill them. However, fungicide spray is required in the first place to kill them so getting a refill saves the inventory space one would need to carry the extra sprays.
+
+Fungicide spray cannot be sold back to any Slayer Master once bought, so players are advised only to buy as many as needed. Zygomites often drop refills, so it might not always be necessary to buy a charge for every zygomite that needs to be killed. The Slayer Master [[Chaeldar]] is located close to where the Zygomites are, allowing players to easily buy more refills while training if they run out.
+
+
+
+==Shop locations==
+{{Store locations list|Fungicide spray}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 10 March 2016
+|update = Custom Nightmare Zone Rumbles
+|poll = 
+|change = The auto-kill feature for Mutated Zygomites now prioritises Fungicide spray with the lowest amount of charges.
+}}
+{{Subject changes footer}}
+
+{{Slayer equipment}}
+
+[[Category:Items with charges]]

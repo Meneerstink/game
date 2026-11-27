@@ -1,0 +1,58 @@
+{{External|rs}}
+{{Infobox Item
+|name = Mirror shield
+|image = [[File:Mirror shield.png]]
+|release = [[26 January]] [[2005]]
+|update = Slayer Skill
+|members = Yes
+|quest = No
+|tradeable = Yes
+|equipable = Yes
+|stackable = No
+|noteable = Yes
+|options = Wield, Drop
+|examine = I can just about see things in this shield's reflection.
+|value = 5000
+|weight = 2.267
+|exchange = Yes
+|id = 4156
+}}
+[[File:Mirror shield detail.png|left|180px]]
+A '''mirror shield''' is a piece of [[slayer equipment]] used for fighting the [[Cockatrice]] and [[Basilisk]] Slayer monsters, requiring 25 [[Slayer]] and 20 [[Defence]] to wield. When fighting these monsters, the shield must be equipped, or else the player's stats will be drastically reduced. It can be bought from any [[Slayer Master]], or by trading with another player.
+
+The mirror shield possesses [[Iron kiteshield|iron-tier]] stats, but with an emphasis on [[Slash bonus|Slash]] and [[Magic]] defence and no negative bonuses. Its +5 bonus in [[Magic defence]] makes the shield useful not only against Cockatrices and Basilisks, but as a magic-defence alternative to [[elemental shield]]s (except against [[wyverns]]) if players haven't finished the quest [[Elemental Workshop I]].
+
+[[V's shield]], which is obtainable after [[The Fremennik Exiles]] is completed, is a strict upgrade to the shield, as it retains the same ability and has higher defensive bonuses.
+
+==Combat stats==
+{{Infobox Bonuses
+|astab = 0
+|aslash = 0
+|acrush = 0
+|amagic = 0
+|arange = 0
+|dstab = +10
+|dslash = +15
+|dcrush = +5
+|dmagic = +5
+|drange = +10
+|str = 0
+|rstr = 0
+|mdmg = 0
+|prayer = 0
+|slot = shield
+|image = [[File:Mirror shield equipped.png|180px]]
+|altimage = [[File:Mirror shield equipped female.png|170px]]
+}}
+
+==Shop locations==
+{{Store locations list|Mirror shield}}
+
+==Used in recommended equipment==
+{{Used in recommended equipment|Mirror shield}}
+
+==Trivia==
+*The shield's image moves with the camera's angle to appear like a reflection when either equipped or dropped on the ground, but the shield shows the same image no matter where it is at. The shield appears to resemble the [[Fremennik Slayer Dungeon]] walls, the only place it was required on release.
+
+{{Slayer equipment}}
+[[Category:Shields]]

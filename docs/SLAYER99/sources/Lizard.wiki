@@ -1,0 +1,170 @@
+{{External|rs}}
+{{otheruses|def=no|other uses|Lizard (disambiguation)}}
+{{HasTask|Lizards}}
+{{Infobox Monster
+|name = Lizard
+|image = [[File:Lizard.png|280px]]
+|release = [[24 October]] [[2005]]
+|update = Mogres, Lizards, Pet Fish, Potions and Potatoes!
+|members = Yes
+|combat = 42
+|size = 3
+|examine = Run away, it's massive!
+|xpbonus = 0
+|max hit = 5
+|aggressive = Yes
+|poisonous = No
+|attack style = [[Crush]]
+|attack speed = 4
+|respawn = 25
+|slaylvl = 22
+|slayxp = 40
+|cat = Lizards
+|assignedby = turael,spria,mazchna
+|hitpoints = 40
+|att = 38
+|str = 36
+|def = 35
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 5
+|dslash = 15
+|dcrush = 15
+|dmagic = 0
+|dlight = 5
+|dstandard = 5
+|dheavy = 5
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = No
+|immunethrall = No
+|id = 458
+}}
+[[File:Desert Lizard icon.png|left]]
+'''Lizards''' (''Lacertilia giganteus'') are [[Slayer monsters]] found in the [[Kharidian Desert]] that require level 22 [[Slayer]] to kill. [[Ice cooler]]s, which can be bought from any [[Slayer master]], are required to kill them. The cooler will be consumed, so multiple coolers are necessary for slayer trips.
+
+They can be killed in place of [[Small Lizard|small lizards]] or [[Desert Lizard|desert lizards]] on a [[Slayer task]], and are found within the same area as the desert lizards. They will provide more experience on a task than desert lizards.
+
+Players can kill [[Sulphur Lizard|sulphur]] or [[Grimy Lizard|grimy lizards]] as an alternative to desert lizards, provided they have 44 Slayer. Additionally, these types of lizards do not require [[ice cooler]]s to finish off.
+
+==Locations==
+{{LocTableHead}}
+{{LocLine
+|name = Lizard
+|location = [[Kharidian Desert]] ({{Fairycode|DLQ}})
+|levels = 42
+|members = Yes
+|mapID = 0
+|plane = 0
+|x:3387,y:3068|x:3441,y:3061|x:3445,y:3034|x:3404,y:3062|x:3387,y:3017
+|mtype = pin
+|leagueRegion = desert
+}}
+{{LocTableBottom}}
+
+==Slayer strategy==
+
+
+[[Ice cooler|Ice coolers]] must be used on them when they reach low health in order to kill them. If an ice cooler is accidentally used when the desert lizard has more than 4 Hitpoints, it will still be used up but have no effect. Ice coolers are [[Stackable items|stackable]], therefore it's recommended to bring spares. Alternatively, '[[Reptile freezer]]' can be bought from a Slayer master for 10 [[Slayer reward point]]s, which makes your character use ice coolers automatically.
+
+[[Waterskin]]s (and a means of filling them, such as a Knife for cutting cacti or [[Humidify]]) should be brought to avoid dying in the desert due to [[desert heat|heat]]. [[Desert clothing]] may be useful if you can afford to fight without decent armour. [[Magic]] attacks appear to be effective, particularly [[fire spells]], although melee works well enough.
+
+These lizards should be killed for the most experience, as they have more hitpoints. There are two that spawn due north-east of the {{fairycode|dlq}} fairy ring, almost at the edge of the map. They are each near 4 '''[[Kharidian cactus|Kharidian cacti]]'''. You can kill the first lizard, slash a cactus with knife, move to the second, kill lizard, slash cactus, repeat as needed. If you keep rolling a ''"You fail to cut the cactus correctly and it gives no water this time''", the closest water source is back through Shantay Pass to the Palace. If you run from the Lizards spawn to Shantay Pass, one waterskin will be consumed in the process, so make sure you have some left for the trek. Lizards drop [[big bones]], so more [[experience]] in Slayer, [[combat]], and [[Prayer]] is gained than with the smaller lizards. On the other hand, killing the smaller lizards allows you to complete your task more quickly. A cactus may be used to [[safespot]] a Lizard for Range and Magic attacks.
+
+'''Note:''' Players on a lizards Slayer task who wish to avoid the Kharidian Desert can kill [[sulphur lizard]]s in [[Mount Karuulm]] instead. These lizards ''don't'' require ice coolers to finish off. In addition, sulphur lizards require level 44 Slayer to kill.
+
+==Drops==
+{{DropLogProject|kills=155803}}
+
+{{Average drop value|mobname=lizard|round=yes}}
+<!-- Note: drops are identical to [[desert lizard]] other than tertiary and big bones -->
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Big bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Armour===
+{{DropsTableHead}}
+{{DropsLine|name=Mystic gloves (light)|quantity=1|rarity=1/512|raritynotes={{CiteForum|author=Envision|url=https://reldo.runescape.wiki/i/108912|title=Drop Rates V2|postdate=29 July 2014|notes=Envision: "Mystic (black/gold) 1/512"}}}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Fire rune|quantity=5|rarity=30/128}}
+{{DropsLine|name=Fire rune|quantity=42|rarity=14/128|raritynotes={{Refn|group=d|There is a 4/128 chance to drop by themselves, plus a 10/128 chance to drop together with a herb.}}}}
+{{DropsLine|name=Nature rune|quantity=5|rarity=4/128}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|10/128}} ''Any time a herb is dropped, 42 fire runes are also dropped.''
+{{DropsTableHead}}
+{{HerbDropLines|10/128}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{GeneralSeedDropTableInfo|9/128}} ''Any time a seed is dropped, an energy potion(3) is also dropped.''
+{{DropsTableHead}}
+{{GeneralSeedDropLines|9/128|42}}
+{{DropsTableBottom}}
+
+===Ores and bars===
+{{DropsTableHead}}
+{{DropsLine|name=Iron ore|quantity=1|rarity=22/128}}
+{{DropsLine|name=Tin ore|quantity=1|rarity=4/128}}
+{{DropsLine|name=Copper ore|quantity=1|rarity=3/128}}
+{{DropsLine|name=Silver ore|quantity=1|rarity=3/128}}
+{{DropsLine|name=Silver bar|quantity=1|rarity=2/128}}
+{{DropsLine|name=Mithril ore|quantity=1|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Kebab|quantity=1|rarity=13/128}}
+{{DropsLine|name=Energy potion(2)|quantity=6 (noted)|rarity=13/128}}
+{{DropsLine|name=Energy potion(3)|quantity=1|rarity=13/128|raritynotes={{Refn|group=d|There is a 4/128 chance to drop by themselves, plus a 9/128 chance to drop together with a seed.}}}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|6/128|rolls=1.33|naturetalisman=yes|override=There is a 4/128 chance to roll the [[gem drop table]] table once and a 2/128 chance to roll it twice, for an overall 6/128 chance to roll on average {{#expr:(1*4 + 2*2)/(4 + 2) round 1}} times.}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Desert lizard bone|quantity=1|rarity=Always|raritynotes=<ref group=d>Desert lizard bones are only dropped during [[Rag and Bone Man II]].</ref>|gemw=No}}
+{{DropsLine|name=Long bone|quantity=1|rarity=1/400|gemw=No}}
+{{DropsLine|name=Curved bone|quantity=1|rarity=1/5012.5|gemw=No}}
+{{DropsTableBottom}}
+
+==Collection log==
+Lizards have a single [[collection log]] item.
+{{Sync}}
+{{Collection log list|cname1=Mystic gloves (light)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 19 August 2026
+|update = Summer Sweep Up - Hunter & Skilling
+|change = Lizards now commonly drop [[energy potion]]s, with six noted 2-dose potions replacing drops of one [[coal]], and one 3-dose potion replacing drops of two [[waterskin (0)]] (including the waterskins that dropped alongside herbs).
+}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Vannaka and Chaeldar no longer assign players Lizard tasks.
+}}
+{{Subject changes
+|date = 31 January 2024
+|update = Scurrius & DT2 Combat Achievements
+|change = The range of [[aggressiveness]] of lizards has been slightly increased.
+}}
+{{Subject changes footer}}
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}

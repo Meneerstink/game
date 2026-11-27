@@ -1,0 +1,310 @@
+{{Multi Infobox
+|text1 = NMZ
+|item1 =
+{{Infobox Item
+|version1 = Uncharged
+|version2 = (1)
+|version3 = (2)
+|version4 = (3)
+|version5 = (4)
+|version6 = (5)
+|version7 = (6)
+|version8 = (7)
+|version9 = (8)
+|version10 = (9)
+|version11 = (10)
+|name1 = Black mask (i)
+|name2 = Black mask (1) (i)
+|name3 = Black mask (2) (i)
+|name4 = Black mask (3) (i)
+|name5 = Black mask (4) (i)
+|name6 = Black mask (5) (i)
+|name7 = Black mask (6) (i)
+|name8 = Black mask (7) (i)
+|name9 = Black mask (8) (i)
+|name10 = Black mask (9) (i)
+|name11 = Black mask (10) (i)
+|image = [[File:Black mask (i).png]]
+|release = [[26 September]] [[2013]]
+|update = Nightmare Zone rewards
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = Yes
+|stackable = No
+|noteable = No
+|options = Wear, Uncharge, Drop
+|examine1 = An inert-seeming cave horror mask.
+|examine2 = A magic cave horror mask.
+|examine3 = A magic cave horror mask.
+|examine4 = A magic cave horror mask.
+|examine5 = A magic cave horror mask.
+|examine6 = A magic cave horror mask.
+|examine7 = A magic cave horror mask.
+|examine8 = A magic cave horror mask.
+|examine9 = A magic cave horror mask.
+|examine10 = A magic cave horror mask.
+|examine11 = A magic cave horror mask.
+|value = 3000
+|weight = 10.000
+|id1 = 11784
+|id2 = 11783
+|id3 = 11782
+|id4 = 11781
+|id5 = 11780
+|id6 = 11779
+|id7 = 11778
+|id8 = 11777
+|id9 = 11776
+|id10 = 11775
+|id11 = 11774
+|leagueRegion = Morytania&Kandarin,Morytania&Misthalin
+}}
+|text2 = Soul Wars
+|item2 =
+{{Infobox Item
+|version1 = Uncharged
+|version2 = (1)
+|version3 = (2)
+|version4 = (3)
+|version5 = (4)
+|version6 = (5)
+|version7 = (6)
+|version8 = (7)
+|version9 = (8)
+|version10 = (9)
+|version11 = (10)
+|name1 = Black mask (i)
+|name2 = Black mask (1) (i)
+|name3 = Black mask (2) (i)
+|name4 = Black mask (3) (i)
+|name5 = Black mask (4) (i)
+|name6 = Black mask (5) (i)
+|name7 = Black mask (6) (i)
+|name8 = Black mask (7) (i)
+|name9 = Black mask (8) (i)
+|name10 = Black mask (9) (i)
+|name11 = Black mask (10) (i)
+|image = [[File:Black mask (i).png]]
+|release = [[6 January]] [[2021]]
+|update = Soul Wars And 20th Anniversary Event
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = Yes
+|stackable = No
+|noteable = No
+|options = Wear, Uncharge, Drop
+|examine1 = An inert-seeming cave horror mask.
+|examine2 = A magic cave horror mask.
+|examine3 = A magic cave horror mask.
+|examine4 = A magic cave horror mask.
+|examine5 = A magic cave horror mask.
+|examine6 = A magic cave horror mask.
+|examine7 = A magic cave horror mask.
+|examine8 = A magic cave horror mask.
+|examine9 = A magic cave horror mask.
+|examine10 = A magic cave horror mask.
+|examine11 = A magic cave horror mask.
+|value = 3000
+|weight = 10.000
+|id1 = 25276
+|id2 = 25275
+|id3 = 25274
+|id4 = 25273
+|id5 = 25272
+|id6 = 25271
+|id7 = 25270
+|id8 = 25269
+|id9 = 25268
+|id10 = 25267
+|id11 = 25266
+|leagueRegion = Morytania&Kandarin,Morytania&Misthalin
+}}
+|text3 = Emir's Arena
+|item3 =
+{{Infobox Item
+|version1 = Uncharged
+|version2 = (1)
+|version3 = (2)
+|version4 = (3)
+|version5 = (4)
+|version6 = (5)
+|version7 = (6)
+|version8 = (7)
+|version9 = (8)
+|version10 = (9)
+|version11 = (10)
+|name1 = Black mask (i)
+|name2 = Black mask (1) (i)
+|name3 = Black mask (2) (i)
+|name4 = Black mask (3) (i)
+|name5 = Black mask (4) (i)
+|name6 = Black mask (5) (i)
+|name7 = Black mask (6) (i)
+|name8 = Black mask (7) (i)
+|name9 = Black mask (8) (i)
+|name10 = Black mask (9) (i)
+|name11 = Black mask (10) (i)
+|image = [[File:Black mask (i).png]]
+|release = [[6 July]] [[2022]]
+|update = PvP Arena: Soft Launch
+|members = Yes
+|quest = No
+|tradeable = No
+|equipable = Yes
+|stackable = No
+|noteable = No
+|options = Wear, Uncharge, Drop
+|examine1 = An inert-seeming cave horror mask.
+|examine2 = A magic cave horror mask.
+|examine3 = A magic cave horror mask.
+|examine4 = A magic cave horror mask.
+|examine5 = A magic cave horror mask.
+|examine6 = A magic cave horror mask.
+|examine7 = A magic cave horror mask.
+|examine8 = A magic cave horror mask.
+|examine9 = A magic cave horror mask.
+|examine10 = A magic cave horror mask.
+|examine11 = A magic cave horror mask.
+|value = 3000
+|weight = 10.000
+|id1 = 26781
+|id2 = 26780
+|id3 = 26779
+|id4 = 26778
+|id5 = 26777
+|id6 = 26776
+|id7 = 26775
+|id8 = 26774
+|id9 = 26773
+|id10 = 26772
+|id11 = 26771
+|leagueRegion = Morytania&Kandarin,Morytania&Misthalin
+}}
+}}
+[[File:Black mask (i) detail.png|left|130px]]
+[[File:Black mask (i) chathead.png|left]]
+The '''black mask (i)''' is an upgraded version of the [[black mask]]. It requires 20 [[Strength]], 10 [[Defence]], and 40 [[Combat]] to equip. It can be imbued as a reward from the [[Nightmare Zone]], costing 1,250,000 reward points or 625,000 with the [[Combat_Achievements/Hard|hard tier]] of [[Combat Achievements]], at [[Soul Wars]] for 500 [[Zeal Tokens]], or by using a [[scroll of imbuing]] purchased from the [[Emir's Arena]]. The imbued black mask can also be used to create an [[Slayer helmet (i)|imbued Slayer helmet]].
+
+This version of the black mask provides the original bonus:
+
+*16.67%{{CiteTwitter|author=Mod Ash|url=https://twitter.com/JagexAsh/status/689105142382198784|date=18 January 2016|archiveurl=https://reldo.runescape.wiki/i/108599|archivedate=26 May 2020|quote=7/6.}} bonus to [[Melee]] accuracy and [[Strength]] on Slayer targets.
+
+Plus the addition of:
+*15% bonus to [[Ranged]] accuracy and Strength.
+*15% bonus to [[Magic]] accuracy '''and''' Magic damage.
+*Getting rid of the -3 Magic and -1 Ranged attack penalties from the regular black mask.
+
+If lost on death in [[PvP]] situations, the mask will '''lose''' its imbued status, but the player will be reimbursed the [[Nightmare Zone points]], [[Zeal Tokens]] or [[Scroll of imbuing]] to imbue it again.
+
+When this item is imbued at [[Nightmare Zone]] and subsequently uncharged, it will refund 100% of the cost. 1,250,000 reward points by default and 625,000 when the [[Combat_Achievements/Hard|hard tier]] of [[Combat Achievements]] are complete.
+
+==Combat stats==
+{{Infobox Bonuses
+|version1 = Uncharged
+|version2 = (1)
+|version3 = (2)
+|version4 = (3)
+|version5 = (4)
+|version6 = (5)
+|version7 = (6)
+|version8 = (7)
+|version9 = (8)
+|version10 = (9)
+|version11 = (10)
+|astab = 0
+|aslash = 0
+|acrush = 0
+|amagic = 0
+|arange = 0
+|dstab = +9
+|dslash = +10
+|dcrush = +8
+|dmagic = -1
+|drange = +9
+|str = 0
+|rstr = 0
+|mdmg = 0
+|prayer = 0
+|slot = head
+|image = [[File:Black mask equipped male.png|140px]]
+|altimage = [[File:Black mask equipped female.png|140px]]
+}}
+
+==Creation==
+{{Switch infobox
+|text1 = Nightmare Zone
+|item1 = {{Recipe
+|members = Yes
+|ticks = 1
+|facilities = Dom Onion's Reward Shop
+|mat1 = Black mask
+|mat2 = Nightmare Zone points
+|mat2quantity = 1250000
+|mat2pic = Minigame map icon
+|mat2cost = {{Average drop value|mob=herb box|raw=y}} / 9500
+|mat2itemnote = Value based on the expected average value of spending Nightmare Zone points on [[herb box]]es.
+|output1 = Black mask (i)
+|output1cost = no
+|output1subtxt = Nightmare Zone
+}}
+|text2 = Soul Wars
+|item2 = {{Recipe
+|members = Yes
+|ticks = 1
+|facilities = Soul Wars Reward Shop
+|mat1 = Black mask
+|mat2 = Zeal Tokens
+|mat2quantity = 500
+|mat2pic = Minigame map icon
+|mat2cost = {{Average drop value|mob=spoils of war|raw=y}} / 30
+|mat2itemnote = Value based on the expected average value of spending [[Soul Wars]] [[Zeal Tokens]] on [[spoils of war]].
+|output1 = Black mask (i)
+|output1cost = no
+|output1subtxt = Soul Wars
+}}
+|text3 = Emir's Arena
+|item3 = {{Recipe
+|members = Yes
+|ticks = 1
+|mat1 = Black mask
+|mat2 = Scroll of Imbuing
+|mat2cost = No
+|mat2itemnote = When uncharged, the [[scroll of imbuing]] is returned.
+|output1 = Black mask (i)
+|output1cost = no
+|output1subtxt = Emir's Arena
+}}
+}}
+
+==Products==
+{{Uses material list|Black mask (i)}}
+
+==Used in recommended equipment==
+{{Used in recommended equipment|Black mask (i)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 10 April 2024
+|update = Undead Pirates, Colosseum Changes & more!
+|poll = Undead Pirates Rewards & More
+|change =
+* Manually uncharging the Black mask  (i) will refund 100% of the points/zeal, up from 80%
+* Dying with the Black mask (i) that is lost on death will now refund either the points or the Imbue Scroll used to create it.
+}}
+{{Subject changes
+|date = 20 February 2014
+|update = Happy Birthday!
+|poll = Old School feature poll 16
+|change = The [[Slayer helmet (i)]] and all versions of the black mask (i) now offer a 15% damage boost to Magic damage against your assigned Slayer target, like they already do for melee and Ranging.
+}}
+{{Subject changes footer}}
+
+==References==
+{{Reflist}}
+
+{{Slayer equipment}}
+{{Nightmare Zone}}
+{{Soul Wars}}

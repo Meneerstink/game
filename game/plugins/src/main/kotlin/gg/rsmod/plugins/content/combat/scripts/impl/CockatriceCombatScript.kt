@@ -35,7 +35,7 @@ object CockatriceCombatScript : CombatScript() {
                 npc.prepareAttack(CombatClass.MELEE, StyleType.STAB, WeaponStyle.NONE)
                 if (target is Player) {
                     val player = target
-                    if (!player.hasEquipped(EquipmentType.SHIELD, Items.MIRROR_SHIELD)) {
+                    if (!gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.mirror(player)) {
                         npc.animate(npc.combatDef.attackAnimation)
                         npc.dealHit(target = player, maxHit = 11.0, landHit = true, delay = 1, hitType = HitType.MELEE)
                         skills.forEach {

@@ -1,0 +1,30 @@
+{{External|rs}}
+{{otheruses|the slayer item|the quest item|pile of salt}}
+{{Infobox Item
+|name = Bag of salt
+|image = [[File:Bag of salt.png]]
+|release = [[26 January]] [[2005]]
+|update = Slayer Skill
+|members = Yes
+|quest = No
+|tradeable = Yes
+|equipable = No
+|stackable = Yes
+|noteable = No
+|options = Drop
+|examine = A bag of salt.
+|value = 10
+|weight = 0.000
+|exchange = Yes
+|id = 4161
+}}
+[[File:Bag of salt detail.png|left|100px]]
+'''Bags of salt''' can be purchased from any [[Slayer Master]], and are used to finish off [[rockslug]]s that have less than 5 [[Hitpoints]]. When used, the rockslug shrivels up and dies, consuming the bag of salt. Using a bag of salt on a rockslug with 5 or more Hitpoints has no effect but will still consume a bag of salt.
+
+A bag (or [[Pile of salt|pile]]) of salt is required during [[Icthlarin's Little Helper]].
+
+==Shop locations==
+{{Store locations list|Bag of salt}}
+
+{{Slayer equipment}}
+{{Icthlarin's Little Helper}}

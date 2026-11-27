@@ -498,7 +498,7 @@ object Combat {
     fun slayerLevelTooLow(
         player: Player,
         npc: Npc,
-    ): Boolean = npc.combatDef.slayerReq > player.skills.getMaxLevel(Skills.SLAYER)
+    ): Boolean = gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.requiredLevel(npc) > player.skills.getCurrentLevel(Skills.SLAYER)
 
     const val SLAYER_LEVEL_MESSAGE = "You need a higher Slayer level to know how to wound this monster."
 
@@ -506,6 +506,11 @@ object Combat {
         pawn: Pawn,
         target: Pawn,
     ): Boolean {
+        // Temporary Slayer boosts can expire during a fight; the same requirement applies on every combat cycle.
+        if (pawn is Player && target is Npc && slayerLevelTooLow(pawn, target)) {
+            pawn.message(SLAYER_LEVEL_MESSAGE)
+            return false
+        }
         if (target.attr[gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.THRALL] == true) return false
         // An npc locked with damage immunity (a burrowed Giant Mole, a shielded Pest Control portal, a quest boss's shown-only last form)
         // cannot be engaged: only the Player branch below asked the lock, so a click still started a fight (run 4: Koschei's fourth form).

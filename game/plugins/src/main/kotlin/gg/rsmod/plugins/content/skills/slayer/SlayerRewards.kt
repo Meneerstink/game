@@ -10,6 +10,10 @@ import gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable
 object SlayerRewards {
     data class Unlock(val name: String, val cost: Int, val key: AttributeKey<Boolean>, val canDisable: Boolean = false, val freeToggle: Boolean = false)
     val unlocks = listOf(
+        Unlock("Gargoyle Smasher", 120, SlayerTaskTable.unlockKey("Gargoyle Smasher")),
+        Unlock("Slug Salter", 10, SlayerTaskTable.unlockKey("Slug Salter")),
+        Unlock("Reptile Freezer", 10, SlayerTaskTable.unlockKey("Reptile Freezer")),
+        Unlock("'Shroom Sprayer", 110, SlayerTaskTable.unlockKey("'Shroom Sprayer")),
         Unlock("Malevolent Masquerade", 400, SLAYER_HELM_CREATION),
         Unlock("Ring Bling", 150, CRAFT_ROS),
         Unlock("Broader Fletching", 300, BROAD_FLETCHING),

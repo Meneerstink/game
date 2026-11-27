@@ -1,0 +1,193 @@
+{{External|rs=Rock slug}}
+{{otheruses|the slayer monster|the superior variant|Giant rockslug}}
+{{Infobox Monster
+|version1 = Adult
+|version2 = Baby
+|name = Rockslug
+|image1 = [[File:Rockslug.png|250x250px]]
+|image2 = [[File:Rockslug (baby).png|250x250px]]
+|release1 = [[26 January]] [[2005]]
+|release2 = [[14 March]] [[2005]]
+|update1 = Slayer Skill
+|update2 = Lumbridge Swamp Caves
+|members = Yes
+|combat = 29
+|size = 1
+|examine = The slime of evil.
+|xpbonus = 0
+|max hit = 4
+|aggressive = No
+|poisonous = No
+|attack style = [[Crush]]
+|attack speed = 4
+|respawn = 15
+|slaylvl = 20
+|slayxp = 27
+|cat = Rockslugs
+|assignedby = mazchna,mortimer
+|hitpoints = 27
+|att = 22
+|str = 27
+|def = 27
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|elementalweaknesstype = Earth
+|elementalweaknesspercent = 25
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = No
+|immunethrall = No
+|id1 = 421,14423
+|id2 = 422
+|leagueRegion1 = Fremennik,Varlamore
+|leagueRegion2 = Misthalin
+}}
+[[File:Rockslug icon.png|left]]
+'''Rockslugs''' are [[Slayer monsters]] that require level 20 [[Slayer]] to kill. A [[bag of salt]] must be used on it when it has 4 or less [[Hitpoints]] to finish it off. If used on a rockslug with 5 or more Hitpoints, the bag will be consumed but have no effect. If a rockslug's health is reduced to 1 but a bag of salt is not used on it, the rockslug will stop retaliating and wander off. 
+
+Players can buy the "[[Slayer Rewards#Unlock|Slug salter]]" perk from a [[Slayer Master]] for 10 [[Slayer reward point|Slayer points]], which will automatically salt the rockslug when it falls below 4 Hitpoints, provided that the player has a bag of salt in their inventory. Alternatively, a [[brine sabre]] can be used to kill them without the need for bags of salt.
+
+They are rarely killed due to their mediocre drops, which consists of low level [[ores]] and [[seeds]]. They may rarely drop the [[mystic gloves (light)]].
+
+==Locations==
+{{LocTableHead}}
+{{LocLine
+|name = Rockslug
+|location = [[Dorgesh-Kaan South Dungeon]] ({{Fairycode|ajq}})
+|levels = 29
+|members = Yes
+|mapID = 10045
+|x:2729,y:5223
+|mtype = pin
+|leagueRegion = misthalin
+}}
+{{LocLine
+|name = Rockslug
+|location = [[Fremennik Slayer Dungeon]] ({{Fairycode|ajr}})
+|levels = 29
+|members = Yes
+|mapID = 17
+|x:2793,y:10016|x:2795,y:10017|x:2798,y:10018|x:2800,y:10020|x:2801,y:10015|x:2803,y:10017|x:2804,y:10019
+|mtype = pin
+|leagueRegion = fremennik
+}}
+{{LocLine
+|name = Rockslug
+|location = [[Lumbridge Swamp Caves]]
+|levels = 29
+|members = Yes
+|mapID = 12
+|plane = 0
+|x:3222,y:9571|x:3225,y:9577|x:3225,y:9583|x:3222,y:9580|x:3226,y:9573
+|mtype = pin
+|leagueRegion = misthalin
+}}
+{{LocLine
+|name = Rockslug
+|location = [[Tonali Cavern]]
+|levels = 29
+|members = Yes
+|mapID = -1
+|plane = 1 
+|x:1321,y:9382|x:1323,y:9382|x:1322,y:9380|x:1324,y:9379|x:1322,y:9377|x:1323,y:9377
+|leagueRegion = varlamore
+}}
+{{LocLine
+|name = Rockslug
+|location = [[Ynysdail Cavern]]
+|levels = 29
+|members = Yes
+|mapID = -1
+|zoom = 3.0
+|x:2261,y:9901|x:2261,y:9908|x:2262,y:9905|x:2263,y:9913|x:2264,y:9902|x:2268,y:9901|x:2269,y:9913|x:2271,y:9904
+|leagueRegion = N/A
+}}
+{{LocTableBottom}}
+
+==Drops==
+{{DropLogProject|kills=475942}}
+
+{{Average drop value}}
+
+===Armour===
+{{DropsTableHead}}
+{{DropsLine|name=Mystic gloves (light)|quantity=1|rarity=1/512}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Earth rune|quantity=5|rarity=30/128}}
+{{DropsLine|name=Earth rune|quantity=42|rarity=4/128}}
+{{DropsLine|name=Chaos rune|quantity=2|rarity=4/128}}
+{{DropsTableBottom}}
+
+===Ores and bars===
+{{DropsTableHead}}
+{{DropsLine|name=Coal|quantity=1|rarity=13/128}}
+{{DropsLine|name=Iron ore|quantity=1|rarity=22/128}}
+{{DropsLine|name=Bronze bar|quantity=1|rarity=2/128}}
+{{DropsLine|name=Iron bar|quantity=1|rarity=3/128}}
+{{DropsLine|name=Copper ore|quantity=1|rarity=3/128}}
+{{DropsLine|name=Tin ore|quantity=1|rarity=8/128}}
+{{DropsLine|name=Mithril ore|quantity=1|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{GeneralSeedDropTableInfo|9/128}}
+{{DropsTableHead}}
+{{GeneralSeedDropLines|9/128|29}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Dwarven stout|quantity=1|rarity=13/128}}
+{{DropsLine|name=Hammer|quantity=1|rarity=10/128}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|6/128|chaostalisman=yes|naturetalisman=yes}}
+
+==Collection log==
+Rockslugs have a single [[collection log]] item.
+{{Sync}}
+{{Collection log list|cname1=Mystic gloves (light)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = Rockslugs now have a 25% [[elemental weakness]] to [[earth spells]].
+}}
+{{Subject changes
+|date = 27 August 2025
+|update = Summer Sweep Up Slayer & More
+|change = The cost of Slug Salter was reduced from 80 to 10 points.
+}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Vannaka and Chaeldar no longer assign players Rockslug tasks.
+}}
+{{Subject changes footer}}
+
+==Trivia==
+* According to the config name of the lighter green version, <code>slayer_rockslug_baby</code>, it is a baby rockslug.
+
+{{Slayer monsters}}
+{{Dorgesh-Kaan South Dungeon}}
+{{Fremennik Slayer Dungeon}}
+{{Lumbridge Swamp Caves}}
