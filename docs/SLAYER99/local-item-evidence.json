@@ -1,0 +1,375 @@
+{
+  "items": [
+    {
+      "id": 4155,
+      "name": "Enchanted gem",
+      "inventory": [
+        "Activate",
+        "Kills-left",
+        null,
+        null,
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "1264": "Kills-left",
+        "1397": 1
+      }
+    },
+    {
+      "id": 8901,
+      "name": "Black mask (10)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8903,
+      "name": "Black mask (9)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8905,
+      "name": "Black mask (8)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8907,
+      "name": "Black mask (7)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8909,
+      "name": "Black mask (6)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8911,
+      "name": "Black mask (5)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8913,
+      "name": "Black mask (4)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8915,
+      "name": "Black mask (3)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8917,
+      "name": "Black mask (2)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8919,
+      "name": "Black mask (1)",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        "Remove-charge",
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 8921,
+      "name": "Black mask",
+      "inventory": [
+        null,
+        "Wear",
+        null,
+        null,
+        null
+      ],
+      "worn": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "749": 2,
+        "750": 20,
+        "751": 1,
+        "752": 10,
+        "761": 40,
+        "625": 1
+      }
+    },
+    {
+      "id": 13281,
+      "name": "Ring of slaying (8)",
+      "inventory": [
+        null,
+        "Wear",
+        "Kills-left",
+        "Rub",
+        null
+      ],
+      "worn": [
+        "Rub",
+        "Kills-left",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "params": {
+        "528": "Rub",
+        "529": "Kills-left",
+        "1265": "Kills-left"
+      }
+    }
+  ],
+  "decode_errors": 710
+}

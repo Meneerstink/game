@@ -306,6 +306,7 @@ object FightCaves {
         val player = session.player
         val world = player.world
         val wave = session.wave
+        if (!defeatedJad) gg.rsmod.plugins.content.skills.slayer.SlayerJad.failed(player)
         session.npcs.forEach { if (it.isSpawned()) world.remove(it) }
         session.npcs.clear()
         player.attr.remove(WAVE_ATTR)

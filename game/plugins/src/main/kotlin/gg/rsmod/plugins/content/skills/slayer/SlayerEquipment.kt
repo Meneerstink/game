@@ -110,7 +110,8 @@ object SlayerEquipment {
         return when (style) {
             CombatClass.MELEE -> wornName(player, EquipmentType.WEAPON) in setOf("leaf-bladed spear", "leaf-bladed sword", "leaf-bladed battleaxe", "leaf-bladed battle-axe")
             CombatClass.MAGIC -> spellId == CombatSpell.MAGIC_DART.uniqueId || player.attr[Combat.CASTING_SPELL] == CombatSpell.MAGIC_DART
-            CombatClass.RANGED -> gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.fired(player)?.item?.id in
+            CombatClass.RANGED -> (gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.fired(player)?.item?.id
+                ?: gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.spentThisCycle(player)) in
                 setOf(Items.BROAD_ARROW, Items.BROADTIPPED_BOLTS, Items.AMETHYST_BROAD_BOLTS)
             else -> false
         }

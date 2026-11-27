@@ -86,9 +86,16 @@ object TargetModifiers {
 
     const val IMBUED_SLAYER_HELMET_BOOST = 1.15
 
+    private fun headName(player: Player): String = player.getEquipment(EquipmentType.HEAD)?.getDef(player.world.definitions)?.name?.lowercase().orEmpty()
+    private fun slayerHelmetByName(player: Player): Boolean = headName(player).contains("slayer helmet")
+    private fun imbuedSlayerHeadByName(player: Player): Boolean {
+        val name = headName(player)
+        return name.contains("(i)") && (name.contains("slayer helmet") || name.startsWith("black mask"))
+    }
+
     /** True while [player] wears an imbued Slayer helmet AND [target] matches their current Slayer task. */
     fun hasImbuedSlayerHelmetTaskBoost(player: Player, target: Pawn): Boolean =
-        isCurrentSlayerTask(player, target) && player.hasEquipped(EquipmentType.HEAD, *IMBUED_SLAYER_HELMETS)
+        isCurrentSlayerTask(player, target) && (player.hasEquipped(EquipmentType.HEAD, *IMBUED_SLAYER_HELMETS) || imbuedSlayerHeadByName(player))
 
     /**
      * PROJECT48 DMM-ITEMS (OSRS Wiki Salve amulet(i)/(ei), Slayer helmet (i)): the imbued bonus of Ranged and Magic. Salve (i) = 16.67% ranged and
@@ -164,7 +171,7 @@ object TargetModifiers {
             isUndead(target) && player.hasEquipped(EquipmentType.AMULET, Items.SALVE_AMULET, SALVE_I) -> 7.0 / 6.0
             isUndead(target) && player.hasEquipped(EquipmentType.AMULET, Items.SALVE_AMULET_E, SALVE_EI) -> 1.2
             isCurrentSlayerTask(player, target) &&
-                player.hasEquipped(EquipmentType.HEAD, *BLACK_MASKS, *SLAYER_HELMETS) -> 7.0 / 6.0
+                (player.hasEquipped(EquipmentType.HEAD, *BLACK_MASKS, *SLAYER_HELMETS) || slayerHelmetByName(player) || imbuedSlayerHeadByName(player)) -> 7.0 / 6.0
             else -> 1.0
         }
 

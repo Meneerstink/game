@@ -24,7 +24,7 @@ world.definitions.getAll(NpcDef::class.java).values.filterIsInstance<NpcDef>().f
 (Items.FUNGICIDE_SPRAY_9..Items.FUNGICIDE_SPRAY_0).forEach { spray ->
     on_item_on_item(item1 = spray, item2 = Items.FUNGICIDE) {
         if (player.inventory.contains(spray) && player.inventory.remove(Items.FUNGICIDE, 1, assureFullRemoval = true).hasSucceeded()) {
-            val slot = player.inventory.getItemIndex(spray)
+            val slot = player.inventory.getItemIndex(spray, skipAttrItems = false)
             player.inventory[slot] = Item(Items.FUNGICIDE_SPRAY_10)
             player.message("You refill the fungicide spray.")
         }

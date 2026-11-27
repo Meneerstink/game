@@ -32,6 +32,13 @@ private val SALAMANDER_AMMO = arrayOf(Items.SWAMP_TAR)
  */
 object RangedAmmo {
     data class Fired(val item: Item, val fromQuiver: Boolean)
+    private data class Spent(val item: Int, val weapon: Int?, val cycle: Int)
+    private val LAST_SPENT = gg.rsmod.game.model.attr.AttributeKey<Spent>(resetOnDeath = true)
+
+    /** The last arrow/bolt may already be removed before dealHit checks Slayer weapon immunity. */
+    fun spentThisCycle(player: Player): Int? = player.attr[LAST_SPENT]?.takeIf {
+        it.cycle == player.world.currentCycle && it.weapon == player.getEquipment(EquipmentType.WEAPON)?.id
+    }?.item
 
     /** Ammo item ids the wielded weapon accepts, or null when the weapon has no ammo list. */
     fun validAmmo(weaponId: Int?): Array<Int>? =
@@ -80,6 +87,7 @@ object RangedAmmo {
         fired: Fired,
         amount: Int = 1,
     ) {
+        player.attr[LAST_SPENT] = Spent(fired.item.id, player.getEquipment(EquipmentType.WEAPON)?.id, player.world.currentCycle)
         if (fired.fromQuiver) DizanasQuiver.removeStored(player, amount) else player.equipment.remove(fired.item.id, amount)
     }
 

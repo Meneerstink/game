@@ -177,6 +177,9 @@ class RangedCombatFormulaTests {
         }
         head?.let { equipment[EquipmentType.HEAD.id] = Item(it) }
         every { player.equipment } returns equipment
+        every { player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, any()) } answers {
+            gg.rsmod.game.fs.def.ItemDef(secondArg())
+        }
 
         every { player.attr } returns AttributeMap()
 

@@ -35,7 +35,10 @@ compile(tests,out/'test',[str(out/'main'),testdir]+jars)
 classes = []
 for p in tests:
     package_name = next(s.split()[1] for s in p.read_text().splitlines() if s.startswith('package '))
-    classes.append(package_name+'.'+p.stem)
+    if p.stem.endswith('HandlersTests'):
+        print('Script handler test is compile-checked here and runs only in targeted Gradle: '+p.stem,flush=True)
+    else:
+        classes.append(package_name+'.'+p.stem)
 cp = [str(out/'test'),str(out/'main'),str(root/'game/plugins/src/main/resources'),testdir]+jars
 javafile = out / 'junit.java.args'
 javafile.write_text('\n'.join('"'+a.replace('\\','/')+'"' for a in ['-Xmx2g','-cp',os.pathsep.join(cp),'org.junit.runner.JUnitCore']+classes))

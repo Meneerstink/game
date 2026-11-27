@@ -1,0 +1,93 @@
+[
+  {
+    "name": "gg.rsmod.plugins.content.combat.formula.GoldenCombatVectorsTests",
+    "tests": "14",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:34"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.combat.formula.MagicCombatFormulaTests",
+    "tests": "16",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:40"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.combat.formula.RangedCombatFormulaTests",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:43"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.combat.formula.TargetModifiersTests",
+    "tests": "18",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:45"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.diaries.DiariesTests",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:46"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.inter.slayer.SlayerRewardsTests",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:49"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.items.SlayerHelmetAuditTests",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:33:50"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.skills.slayer.KrystiliaTests",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:34:03"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.skills.slayer.LarransChestsTests",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:34:05"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.skills.slayer.SlayerBossTasksTests",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:34:05"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.skills.slayer.SlayerRewardsTransactionsTests",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:34:06"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.skills.slayer.SlayersStaffETests",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:34:06"
+  },
+  {
+    "name": "gg.rsmod.plugins.content.skills.slayer.SlayerTaskTableTests",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T23:34:06"
+  }
+]

@@ -92,6 +92,21 @@ class SlayerEquipmentTests {
         }
     }
 
+    @Test fun `the final broad arrow still wounds Kurask but its snapshot cannot be reused next tick`() {
+        N11Fixture().use { f ->
+            val n = npc(f, "Kurask")
+            equip(f, EquipmentType.WEAPON, Items.MAGIC_SHORTBOW, "Magic shortbow")
+            f.equipment[EquipmentType.AMMO.id] = Item(Items.BROAD_ARROW)
+            every { f.world.currentCycle } returns 100
+            val ammo = gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.Fired(Item(Items.BROAD_ARROW), false)
+            gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.consume(f.player, ammo)
+            assertNull(f.equipment[EquipmentType.AMMO.id])
+            assertTrue(SlayerEquipment.canDamage(f.player, n, CombatClass.RANGED))
+            every { f.world.currentCycle } returns 101
+            assertFalse(SlayerEquipment.canDamage(f.player, n, CombatClass.RANGED))
+        }
+    }
+
     @Test fun `salt and coolers are consumed too early and a completed finishing blow cannot consume twice`() {
         N11Fixture().use { f ->
             f.inventory.add(Items.BAG_OF_SALT, 2)

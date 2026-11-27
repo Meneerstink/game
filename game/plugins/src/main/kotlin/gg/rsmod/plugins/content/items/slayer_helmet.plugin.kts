@@ -10,8 +10,8 @@ import gg.rsmod.game.fs.def.ItemDef
  * right-click option, turning it back into its component items", "if a black mask with charges is used to make a Slayer helmet, the
  * mask will lose all of its charges".
  *
- * ADAPTED: the "Malevolent masquerade" unlock (400 Slayer reward points) is not enforced - this server has no Slayer reward shop to
- * buy it from yet (recorded as a dependency, not invented here). The 667-only Full slayer helmet (Slayer helmet + hexcrest + focus
+ * SLAYER-99: Malevolent masquerade (400 points) is checked again when committing the assembly.
+ * The 667-only Full slayer helmet (Slayer helmet + hexcrest + focus
  * sight) follows the same two rules: any component on another, Disassemble returns the component items.
  */
 val BLACK_MASKS =
@@ -44,6 +44,10 @@ fun assembleHelmet(player: Player) {
 }
 
 fun assembleFullHelmet(player: Player) {
+    if (player.attr[gg.rsmod.game.model.attr.SLAYER_HELM_CREATION] != true) {
+        player.message("You need to unlock Malevolent Masquerade from a Slayer Master first.")
+        return
+    }
     if (FULL_HELMET_PARTS.any { !player.inventory.contains(it) }) {
         player.message("You need a Slayer helmet, a hexcrest and a focus sight to make a full Slayer helmet.")
         return
@@ -65,13 +69,23 @@ fun disassemble(
 ) {
     val slot = player.getInteractingItemSlot()
     if (player.inventory[slot]?.id != helmet) return
+    val returnedParts = if (helmet == 25484) {
+        val mask = world.definitions.getAll(ItemDef::class.java).values.filterIsInstance<ItemDef>()
+            .singleOrNull { it.name.equals("Black mask (i)", true) }
+        if (mask == null) {
+            // Do not silently destroy the imbue when its return item has not been imported.
+            player.message("That imbued helmet cannot currently be disassembled.")
+            return
+        }
+        HELMET_PARTS + mask.id
+    } else parts
     // The helmet's own slot is freed by the removal.
-    if (player.inventory.freeSlotCount + 1 < parts.size) {
+    if (player.inventory.freeSlotCount + 1 < returnedParts.size) {
         player.message("You don't have enough inventory space to do that.")
         return
     }
     player.inventory[slot] = null
-    parts.forEach { player.inventory.add(it, 1) }
+    returnedParts.forEach { player.inventory.add(it, 1) }
     player.message("You disassemble your Slayer helmet.")
 }
 
@@ -90,7 +104,7 @@ helmetComponents.forEachIndexed { i, first ->
 FULL_HELMET_PARTS.forEachIndexed { i, first ->
     FULL_HELMET_PARTS.drop(i + 1).forEach { second ->
         gg.rsmod.plugins.content.items.combine.AttachConfirm.route(first, second, Items.FULL_SLAYER_HELMET) { p ->
-            FULL_HELMET_PARTS.all { p.inventory.contains(it) } && p.skills.getCurrentLevel(Skills.CRAFTING) >= CRAFTING_LEVEL
+            p.attr[gg.rsmod.game.model.attr.SLAYER_HELM_CREATION] == true && FULL_HELMET_PARTS.all { p.inventory.contains(it) } && p.skills.getCurrentLevel(Skills.CRAFTING) >= CRAFTING_LEVEL
         }
         on_item_on_item(item1 = first, item2 = second) { assembleFullHelmet(player) }
     }
@@ -110,7 +124,7 @@ val SLAYER_HELMET_VARIANTS =
         Items.SLAYER_HELMET to SLAYER_HELMET_PARTS,
         Items.SLAYER_HELMET_E to SLAYER_HELMET_PARTS,
         Items.SLAYER_HELMET_CHARGED to SLAYER_HELMET_PARTS,
-        // PROJECT48 DMM-ITEMS: Slayer helmet (i) (25484, cache menu Wear/Check/Disassemble); disassembling loses the imbue like the (e) enchantment.
+        // PROJECT48 DMM-ITEMS: preserve the imbue; refuse safely if the matching black mask is unavailable.
         25484 to SLAYER_HELMET_PARTS,
         Items.FULL_SLAYER_HELMET to FULL_SLAYER_HELMET_PARTS,
         Items.FULL_SLAYER_HELMET_E to FULL_SLAYER_HELMET_PARTS,
@@ -156,9 +170,9 @@ SLAYER_HELMET_VARIANTS.forEach { (helmet, parts) ->
     // N537 stap 3a (census 25-11): the OSRS Slayer helmet (i) lists Partner and Log worn, both dead. This server has no slayer
     // partner and no slayer kill log; ADAPTED: Log shows the current task (as Check), Partner says so.
     if (hasMenu(helmet, "Log", worn = true)) {
-        on_equipment_option(item = helmet, option = "Log") { player.getSlayerKillsRemaining() }
+        on_equipment_option(item = helmet, option = "Log") { gg.rsmod.plugins.content.skills.slayer.SlayerLog.show(player) }
     }
     if (hasMenu(helmet, "Partner", worn = true)) {
-        on_equipment_option(item = helmet, option = "Partner") { player.message("Slayer partners are not available on this world.") }
+        on_equipment_option(item = helmet, option = "Partner") { gg.rsmod.plugins.content.skills.slayer.SlayerPartners.menu(player) }
     }
 }

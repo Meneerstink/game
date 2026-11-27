@@ -20,10 +20,11 @@ object SlayerRewardsMenu {
                 }
                 if (tab == 2) { SlayerRewardsUi.open(player, SlayerRewardsUi.TAB_BUY); return@queue }
                 if (tab == 3) {
-                    when (options("View current task and blocks", "Store current task", "Unstore / swap task", "Back", title = "Tasks")) {
+                    when (options("View current task and blocks", "Store current task", "Unstore / swap task", "Manage blocked tasks", "Back", title = "Tasks")) {
                         1 -> { SlayerRewardsBridge.openAssignment?.invoke(player); return@queue }
                         2 -> player.message(if (SlayerStorage.store(player)) "Your task has been stored." else "You need Task Storage, an active task and an empty storage slot.")
                         3 -> player.message(if (SlayerStorage.retrieve(player)) "Your stored task has been retrieved or swapped." else "You do not have a stored task.")
+                        4 -> manageBlocks(this)
                         else -> tab = -1
                     }
                     continue
@@ -58,6 +59,22 @@ object SlayerRewardsMenu {
                 }
                 if (!changed) player.message("This reward is already active, permanent, or you do not meet its requirements.")
             }
+        }
+    }
+
+    private suspend fun manageBlocks(q: gg.rsmod.game.model.queue.QueueTask) = with(q) {
+        var page = 0
+        while (true) {
+            val blocked = SlayerBlocks.tasks(player, SlayerBlocks.master(player))
+            if (blocked.isEmpty()) { player.message("This master has no blocked tasks."); return@with }
+            val pageCount = (blocked.size + 2) / 3
+            page = page.coerceIn(0, pageCount - 1)
+            val visible = blocked.drop(page * 3).take(3)
+            val selected = options(*(visible + listOf("Next page", "Back")).toTypedArray(), title = "Blocked tasks ${page + 1}/$pageCount")
+            if (selected == visible.size + 1) { page = (page + 1) % pageCount; continue }
+            if (selected !in 1..visible.size) return@with
+            val task = visible[selected - 1]
+            if (options("Unblock", "Cancel", title = task) == 1) SlayerBlocks.tasks(player, SlayerBlocks.master(player)).remove(task)
         }
     }
 }

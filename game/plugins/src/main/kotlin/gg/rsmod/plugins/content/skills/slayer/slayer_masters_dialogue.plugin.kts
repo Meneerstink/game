@@ -135,6 +135,7 @@ suspend fun giveTask(
     slayerMaster: SlayerMaster,
 ) {
     val player = it.player
+    if (!player.attr.has(SLAYER_ASSIGNMENT) && !SlayerPartners.prepare(it)) return
 
     if (player.attr[SlayerBossTasks.PENDING] == true) {
         val boss = SlayerBossTasks.current(player) ?: return
@@ -223,9 +224,19 @@ suspend fun giveTask(
             }
             return
         }
+        val jad = selectedAssignment.assignment == gg.rsmod.game.model.combat.SlayerAssignment.TZHAAR &&
+            !player.attr.has(SlayerPartners.PARTNER) && it.options("TzHaar", "One TzTok-Jad", title = "Would you prefer to fight TzTok-Jad?") == 2
         if (!SlayerTasks.assign(player, slayerMaster, selectedAssignment, world.random(amount), if (chosen != null) SLAUGHTER_COST else 0)) return
+        if (jad) {
+            player.attr[SlayerJad.ACTIVE] = true
+            player.attr[SLAYER_AMOUNT] = 1
+            player.message("Defeat one TzTok-Jad in the Fight Cave. Leaving or dying cancels this task for free.")
+        }
         if (chosen != null) player.message("You pay $SLAUGHTER_COST Slayer points to choose your own task.")
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "slayer_task:${slayerMaster.name.lowercase()}") // DIARIES-OSRS Varrock medium 9 (Vannaka)
+        SlayerPartners.companion(player)?.takeIf { it.attr[SLAYER_ASSIGNMENT] == player.attr[SLAYER_ASSIGNMENT] }?.let { partner ->
+            gg.rsmod.plugins.content.diaries.Diaries.event(partner, "slayer_task:${slayerMaster.name.lowercase()}")
+        }
 
         if (!player.attr.has(STARTED_SLAYER)) {
             player.inventory.add(Item(Items.ENCHANTED_GEM))

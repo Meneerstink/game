@@ -127,6 +127,7 @@ object KrystiliaDialogue {
     }
 
     suspend fun assignment(q: QueueTask, id: Int) = with(q) {
+        if (!player.attr.has(SLAYER_ASSIGNMENT) && !SlayerPartners.prepare(q)) return@with
         val current = player.getSlayerAssignment()
         if (current != null) {
             val remaining = player.attr[SLAYER_AMOUNT] ?: 0

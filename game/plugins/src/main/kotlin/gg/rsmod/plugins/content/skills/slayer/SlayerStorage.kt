@@ -21,6 +21,7 @@ object SlayerStorage {
         player.attr[MASTER] = master
         player.attr[WILDERNESS] = player.attr[Krystilia.TASK] == true
         player.attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT, Krystilia.TASK)
+        SlayerPartners.clearTask(player)
         return true
     }
 
@@ -35,6 +36,7 @@ object SlayerStorage {
         val currentMaster = player.attr[SLAYER_MASTER]
         val currentWild = player.attr[Krystilia.TASK] == true
         if (current != null && (currentAmount <= 0 || currentMaster == null)) return false
+        SlayerPartners.clearTask(player)
         player.attr[SLAYER_ASSIGNMENT] = name
         player.attr[SLAYER_AMOUNT] = amount
         player.attr[SLAYER_MASTER] = master

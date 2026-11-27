@@ -35,12 +35,14 @@ object SlayerTasks {
         if (task.assignment.identifier in SlayerBlocks.tasks(player, master.id) ||
             task.requirement.any { !it.hasRequirement(player) } || task.questRequirement?.hasRequirement(player) == false) return false
         if (amount !in SlayerTaskTable.amount(player, task, master)) return false
+        if (!SlayerPartners.canAssign(player, task)) return false
         if (cost > 0 && !player.subtractSlayerPoints(cost)) return false
         player.attr.remove(Krystilia.TASK)
         player.attr[SLAYER_ASSIGNMENT] = task.assignment.identifier
         player.attr[SLAYER_PREVIOUS_TASK] = task.assignment.identifier
         player.attr[SLAYER_AMOUNT] = amount
         player.attr[SLAYER_MASTER] = master.id
+        SlayerPartners.copyAssignment(player)
         return true
     }
 }
