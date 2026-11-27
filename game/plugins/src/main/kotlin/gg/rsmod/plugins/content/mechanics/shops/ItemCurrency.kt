@@ -265,17 +265,39 @@ open class ItemCurrency(
         unnoted: Int,
         stock: Int,
     ): Int {
-        val offered = shopItem?.buyPrice ?: getBuyPrice(stock, world, unnoted)
-        val sells = if (shopItem != null) sellPriceOf(world, shopItem) else sellPriceOf(world, ShopItem(unnoted, amount = 0))
+        val offered = shopItem?.buyPrice ?: genericBuyPrice(world, unnoted, stock)
+        val sells =if (shopItem != null) sellPriceOf(world, shopItem) else sellPriceOf(world, ShopItem(unnoted, amount = 0))
         return minOf(offered, sells - 1)
+    }
+
+    /**
+     * GE-GENERAL-STORE-LOOP (OPERATIE FINAL econscan 28-11, P0): the general-store formula below pays 40 % of the 667 cache value,
+     * which is often far above the OSRS price the Grand Exchange house sells at (Red cape: house 98 coins, every general store
+     * 24,000; 136 items). Same rule as N191 for high alchemy: a coin shop values a tradeable item at most at its GE price
+     * ([GePrice.unit]), so buying from the house and selling to any shop never pays. Authored [ShopItem.buyPrice]s stay (the house
+     * ask is already held above them, [gg.rsmod.plugins.content.mechanics.exchange.GeHousePricing]).
+     */
+    private fun genericBuyPrice(
+        world: World,
+        item: Int,
+        stock: Int,
+    ): Int {
+        if (currencyItem != gg.rsmod.plugins.api.cfg.Items.COINS_995) return getBuyPrice(stock, world, item)
+        val def = world.definitions.getNullable(ItemDef::class.java, item) ?: return getBuyPrice(stock, world, item)
+        val ge = if (def.tradeable) gg.rsmod.plugins.content.mechanics.exchange.GePrice.unit(world, item) else 0
+        return buyPriceForValue(if (ge > 0) minOf(def.cost, ge) else def.cost, stock)
     }
 
     override fun getBuyPrice(
         stock: Int,
         world: World,
         item: Int,
+    ): Int = buyPriceForValue(world.definitions.get(ItemDef::class.java, item).cost, stock)
+
+    private fun buyPriceForValue(
+        value: Int,
+        stock: Int,
     ): Int {
-        val value = world.definitions.get(ItemDef::class.java, item).cost
         val firstItemSellPriceFactor = 0.4
         val sellPriceDecreasePerItem = 0.03
         val maxNumItemsBeforePriceDecrease = 10

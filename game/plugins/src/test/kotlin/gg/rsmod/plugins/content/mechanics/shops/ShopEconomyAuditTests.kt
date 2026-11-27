@@ -80,6 +80,24 @@ class ShopEconomyAuditTests {
     }
 
     @Test
+    fun `a general store never pays more than the GE price for a tradeable item`() {
+        // GE-GENERAL-STORE-LOOP (econscan 28-11): Red cape cache 60,000 / GE 98 -> a general store paid 24,000. Now 0.4 * min(cost, GE).
+        val coins = ItemCurrency(COINS, "coin", "coins")
+        val oldCost = bodyDef.cost
+        try {
+            bodyDef.cost = 60_000
+            val ge = gg.rsmod.plugins.content.mechanics.exchange.GePrice.unit(world, BODY)
+            val pays = coins.buyPriceOf(world, null, BODY, 0)
+            assertEquals((minOf(60_000, if (ge > 0) ge else 60_000) * 0.4).toInt(), pays, "GE $ge")
+            if (ge > 0) assertTrue(pays < ge, "a general store pays less than the house sells for (GE $ge, pays $pays)")
+            // Other currencies keep the cache formula (tickets have no GE price).
+            assertEquals(24_000, ItemCurrency(TICKETS, "ticket", "tickets").getBuyPrice(0, world, BODY))
+        } finally {
+            bodyDef.cost = oldCost
+        }
+    }
+
+    @Test
     fun `a coin shop never sells below the high alchemy value`() {
         val coins = ItemCurrency(COINS, "coin", "coins")
         // N191 (owner 2026-10-22): high alchemy pays at most the GE price, so the floor is ceil(0.6 * cost) capped at that price.

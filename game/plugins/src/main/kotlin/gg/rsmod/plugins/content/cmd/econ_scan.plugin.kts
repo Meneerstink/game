@@ -1,0 +1,108 @@
+package gg.rsmod.plugins.content.cmd
+
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.shop.PurchasePolicy
+import gg.rsmod.game.model.shop.ShopItem
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.magic.alchemy.Alchemy
+import gg.rsmod.plugins.content.mechanics.exchange.GePrice
+import gg.rsmod.plugins.content.mechanics.exchange.GeHousePricing
+import gg.rsmod.plugins.content.mechanics.exchange.GeTax
+import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
+import gg.rsmod.plugins.content.mechanics.shops.ItemCurrency
+
+/**
+ * OPERATIE FINAL soort 4 (LANCERING-TESTPLAN): ECONOMIE-REKENSOM. Command port only: `econscan` -> C:/RSPS/bugs/econ-<stamp>.txt.
+ *
+ * For every item, with the real price functions the game charges and pays (no own formula):
+ *  - where a player can GET one for coins: the cheapest coin shop that stocks it ([ItemCurrency.sellPriceOf]) and the
+ *    Grand Exchange house ask ([GrandExchangeService.houseQuote]);
+ *  - where a player can TURN one into coins: the best coin shop that buys it ([ItemCurrency.buyPriceOf] with the shop's
+ *    [PurchasePolicy]: a general store buys any item), the house bid minus the GE fee, and high alchemy ([Alchemy.coins]).
+ * A loop = get-price < turn-price (coins out of nothing, repeatable). Lines `LOOP <profit/unit> ...`, biggest first.
+ * Also: `SHOPFREE` (a coin shop item for 0) and `UNTRADEABLE-SELL` (a shop pays coins for an untradeable item - only a loop when
+ * the item can be had for free/repeatedly, so judged by hand).
+ */
+gg.rsmod.game.CommandServerCommands.handlers["econscan"] = { w, _ ->
+    val defs = w.definitions
+    val ge = w.getService<gg.rsmod.game.service.Service>(GrandExchangeService::class.java) as? GrandExchangeService
+    val shops = GeHousePricing.allShops(w).filter { (it.currency as? ItemCurrency)?.currencyItem == Items.COINS_995 }
+    // Get: cheapest coin shop per unnoted item (regular stock only) + which shop.
+    val getShop = HashMap<Int, Pair<Int, String>>()
+    for (shop in shops) {
+        val cur = shop.currency as ItemCurrency
+        for (si in shop.items) {
+            if (si == null || si.temporary || si.amount <= 0) continue
+            val def = defs.getNullable(ItemDef::class.java, si.item) ?: continue
+            val id = if (def.noted) def.noteLinkId else def.id
+            val price = cur.sellPriceOf(w, si)
+            if (price <= 0) continue
+            val old = getShop[id]
+            if (old == null || price < old.first) getShop[id] = price to shop.name
+        }
+    }
+    val generalShops = shops.filter { it.purchasePolicy == PurchasePolicy.BUY_ALL || it.purchasePolicy == PurchasePolicy.BUY_TRADEABLES }
+    val stockBuyers = HashMap<Int, MutableList<Pair<gg.rsmod.game.model.shop.Shop, ShopItem>>>()
+    for (shop in shops) {
+        if (shop.purchasePolicy == PurchasePolicy.BUY_NONE) continue
+        for (si in shop.items) if (si != null && !si.temporary) stockBuyers.getOrPut(si.item) { ArrayList() } += shop to si
+    }
+    val loops = ArrayList<Pair<Long, String>>()
+    val untradeable = ArrayList<Pair<Int, String>>()
+    var checked = 0
+    for (id in defs.getAllKeys(ItemDef::class.java)) {
+        val def = defs.getNullable(ItemDef::class.java, id) ?: continue
+        if (def.noted || id == Items.COINS_995 || def.name.isNullOrBlank() || def.name == "null") continue
+        checked++
+        // Turn into coins: best shop.
+        var bestSell = 0
+        var bestSellWhere = "-"
+        for (shop in generalShops) {
+            if (shop.purchasePolicy == PurchasePolicy.BUY_TRADEABLES && !def.tradeable) continue
+            if (shop.items.any { it?.item == id }) continue // handled as a stock buyer below
+            val p = (shop.currency as ItemCurrency).buyPriceOf(w, null, id, 0)
+            if (p > bestSell) { bestSell = p; bestSellWhere = "shop '${shop.name}' (${shop.purchasePolicy})" }
+        }
+        stockBuyers[id]?.forEach { (shop, si) ->
+            val p = (shop.currency as ItemCurrency).buyPriceOf(w, si, id, si.amount)
+            if (p > bestSell) { bestSell = p; bestSellWhere = "shop '${shop.name}' (stock)" }
+        }
+        if (!def.tradeable) {
+            if (bestSell > 0) untradeable += bestSell to "UNTRADEABLE-SELL $bestSell\t$id '${def.name}'\t$bestSellWhere"
+            continue
+        }
+        val quote = ge?.houseQuote(id)
+        val geUnit = GePrice.unit(w, id)
+        val houseNet = quote?.let { it.bid - (if (GeTax.exempt(def)) 0 else GeTax.perItem(it.bid)) } ?: 0
+        val alch = Alchemy.coins(def, true, geUnit)
+        val turn = listOf(bestSell to bestSellWhere, houseNet to "GE house bid-fee", alch to "high alchemy")
+        // Get: cheapest source.
+        val gets = ArrayList<Pair<Int, String>>()
+        getShop[id]?.let { gets += it.first to "shop '${it.second}'" }
+        quote?.let { if (it.ask > 0) gets += it.ask to "GE house ask" }
+        val cheapest = gets.minByOrNull { it.first } ?: continue
+        for ((t, where) in turn) {
+            if (t > cheapest.first && !(where.startsWith("GE house") && cheapest.second.startsWith("GE house"))) {
+                val profit = (t - cheapest.first).toLong()
+                loops += profit to "LOOP $profit/stuk\t$id '${def.name}'\tkoop ${cheapest.first} (${cheapest.second}) -> ${t} ($where)\tcache=${def.cost} ge=$geUnit"
+            }
+        }
+    }
+    for (shop in shops) for (si in shop.items) {
+        if (si == null || si.temporary || si.amount <= 0) continue
+        if ((shop.currency as ItemCurrency).sellPriceOf(w, si) <= 0 && si.sellPrice != null) continue
+        if ((shop.currency as ItemCurrency).sellPriceOf(w, si) == 0) loops += 0L to "SHOPFREE\t${si.item}\tshop '${shop.name}'"
+    }
+    loops.sortByDescending { it.first }
+    untradeable.sortByDescending { it.first }
+    val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
+    val f = java.io.File("C:/RSPS/bugs/econ-$stamp.txt")
+    val lines = ArrayList<String>()
+    lines += "ECONSCAN $stamp - items $checked, coin shops ${shops.size} (general ${generalShops.size}), GE ${if (ge != null) "ja" else "NEE"}"
+    lines += "LOOPS ${loops.count { it.second.startsWith("LOOP") }} | SHOPFREE ${loops.count { it.second.startsWith("SHOPFREE") }} | UNTRADEABLE-SELL ${untradeable.size}"
+    lines += loops.map { it.second }
+    lines += untradeable.map { it.second }
+    f.parentFile.mkdirs()
+    f.writeText(lines.joinToString("\n") + "\n")
+    "${lines[0]} | ${lines[1]} -> $f"
+}
