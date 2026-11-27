@@ -118,5 +118,4 @@ enum class SlayerAssignment(
     WILDERNESS_BOSSES_DEMI_BOSSES("Wilderness bosses / demi-bosses"),
 
     // SLAYER-99: identifiers from pinned OSRS task tables (existing saves keep their old identifiers).
-    AVIANSIE("Aviansie"),
 }

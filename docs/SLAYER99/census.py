@@ -27,7 +27,7 @@ def plain(text):
 def norm(name):
     name = name.lower().replace('nechryael', 'nechryael').replace('nechryarch', 'nechryarch')
     name = re.sub(r'[^a-z0-9]', '', name)
-    if name.endswith('ies'): return name[:-3] + 'y'
+    if name.endswith('jellies'): return name[:-7] + 'jelly'
     for plural, singular in [('wolves','wolf'),('elves','elf'),('dwarves','dwarf')]:
         if name.endswith(plural): return name[:-len(plural)] + singular
     return name.removesuffix('s')

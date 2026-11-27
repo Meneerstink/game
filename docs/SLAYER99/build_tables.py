@@ -15,6 +15,8 @@ rows = json.loads((SOURCES.parent / 'tasks.json').read_text(encoding='utf-8'))
 npcs = json.loads((SOURCES.parent / 'local-npcs.json').read_text(encoding='utf-8'))
 enum_file = ROOT / 'game/src/main/kotlin/gg/rsmod/game/model/combat/SlayerAssignment.kt'
 enum_text = enum_file.read_text()
+declared = re.findall(r'(\w+)\("([^"]+)"\)', enum_text)
+assert len({k for k,v in declared}) == len(declared), 'duplicate SlayerAssignment enum entry'
 enums = {norm(v): k for k, v in re.findall(r'(\w+)\("([^"]+)"\)', enum_text)}
 enums.update({norm('Lizards'): 'DESERT_LIZARD', norm('Ankou'): 'ANKOU', norm('Bloodveld'): 'BLOODVELD'})
 quest_text = (ROOT / 'game/plugins/src/main/kotlin/gg/rsmod/plugins/content/quests/QuestList.kt').read_text()
@@ -40,7 +42,7 @@ for t in rows:
     if key not in enums:
         enum = re.sub(r'[^A-Z0-9]+', '_', t['name'].upper()).strip('_')
         enums[key] = enum
-        new[enum] = t['name']
+        if enum not in {k for k,v in declared}: new[enum] = t['name']
     enum = enums[key]
     candidates = set(norm(x.split('/')[-1]) for x in t['alternatives'] + global_alts.get(key, [])) | {key}
     # Lizards have local native desert/small variants; named in the Wiki category.
