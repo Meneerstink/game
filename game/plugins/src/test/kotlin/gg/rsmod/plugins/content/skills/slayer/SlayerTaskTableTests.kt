@@ -32,6 +32,7 @@ class SlayerTaskTableTests {
 
     @Test fun `a bulk definition and exact alternatives count without assigning an unrelated dragon`() {
         fun npc(name: String) = mockk<Npc>().also {
+            every { it.id } returns 1
             every { it.def } returns NpcDef(1).apply { this.name = name }
             every { it.combatDef } returns NpcCombatDef.DEFAULT
         }
@@ -40,6 +41,8 @@ class SlayerTaskTableTests {
         assertFalse(SlayerTaskTable.matches(SlayerAssignment.BLACK_DRAGON, npc("Lava dragon")))
         assertFalse(SlayerTaskTable.matches(SlayerAssignment.BLACK_DRAGON, npc("Revenant dragon")))
         assertFalse(SlayerTaskTable.matches(SlayerAssignment.BIRD, npc("Chicken pet")))
+        assertTrue(SlayerTaskTable.matches(SlayerAssignment.JELLY, npc("Jelly")))
+        assertTrue(SlayerTaskTable.matches(SlayerAssignment.TZHAAR, npc("TzHaar-Ket")))
     }
 
     @Test fun `assignment commit rejects second request and preserves the first count and points`() {

@@ -41,4 +41,15 @@ object SlayerBlocks {
 
     fun slots(player: Player): Int = (QuestStatus.points(player) / 50).coerceIn(0, 7) +
         if (Diaries.hasClaimed(player, Diaries.Diary.LUMBRIDGE, Diaries.Tier.ELITE)) 1 else 0
+
+    fun blockCurrent(player: Player, id: Int = master(player)): Boolean {
+        val task = player.getSlayerAssignment() ?: return false
+        val assignedBy = player.attr[SLAYER_MASTER] ?: return false
+        if (group(id) != group(assignedBy) || SlayerBossTasks.current(player) != null) return false
+        val blocked = tasks(player, id)
+        if (task.identifier in blocked || blocked.size >= slots(player) || !player.subtractSlayerPoints(cost(id))) return false
+        blocked.add(task.identifier)
+        player.removeSlayerAssignment()
+        return true
+    }
 }

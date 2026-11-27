@@ -61,6 +61,10 @@ object SlayerRewardsUi {
     // ---- open / draw ----
     fun open(player: Player, tab: Int = TAB_UNLOCK, masterId: Int? = null) {
         if (masterId != null) player.attr[gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.REWARD_MASTER] = masterId
+        if (tab == TAB_UNLOCK || tab == TAB_EXTEND) {
+            SlayerRewardsMenu.open(player, if (tab == TAB_UNLOCK) -1 else TAB_EXTEND)
+            return
+        }
         player.openInterface(T.INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(T.INTERFACE_ID, gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.CLOSE, -1..-1, EVENTS_OP1)
         T.TAB_NAMES.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.TAB_FIRST + 2 * it, -1..-1, EVENTS_OP1) }
@@ -83,9 +87,13 @@ object SlayerRewardsUi {
     }
 
     fun selectTab(player: Player, tab: Int) {
+        if (tab == TAB_UNLOCK || tab == TAB_EXTEND) {
+            SlayerRewardsMenu.open(player, tab)
+            return
+        }
         if (tab == TAB_TASKS) {
             // The OSRS Tasks tab is a later step: the 667 assignment screen keeps Cancel / Block working.
-            openAssignment(player)
+            SlayerRewardsMenu.open(player, TAB_TASKS)
             return
         }
         player.attr[TAB] = tab
@@ -255,6 +263,12 @@ object SlayerRewardsUi {
     private fun confirm(player: Player) {
         val pending = player.attr[PENDING] ?: return back(player)
         player.attr.remove(PENDING)
+        val alreadyApplied = when (pending.kind) {
+            Kind.UNLOCK -> unlocked(player, T.UNLOCKS[pending.index])
+            Kind.EXTEND -> extended(player, T.EXTENDS[pending.index])
+            else -> false
+        }
+        if (alreadyApplied) return back(player)
         if (pending.cost > 0 && !player.subtractSlayerPoints(pending.cost)) {
             player.message("You need ${pending.cost} points to unlock this.")
             return back(player)
@@ -286,6 +300,10 @@ object SlayerRewardsUi {
             1 -> showInfo(player, item)
             10 -> player.message(player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.item).examine ?: name)
             in 2..5 -> {
+                if (item.item == gg.rsmod.plugins.api.cfg.Items.RUNE_POUCH && gg.rsmod.plugins.content.magic.RunePouch.ownsPouch(player)) {
+                    player.message("You already own a rune pouch.")
+                    return
+                }
                 if (item.singleOnly && option != 2) return
                 val wanted = intArrayOf(1, 5, 10, 50)[option - 2]
                 var bought = 0

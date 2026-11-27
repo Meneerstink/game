@@ -1,0 +1,185 @@
+{{External|rs}}
+{{HasTask|Basilisks}}
+{{Otheruses|def=no|the superior variant|Monstrous basilisk|other basilisks|basilisk (disambiguation)}}
+{{Infobox Monster
+|name = Basilisk
+|image = [[File:Basilisk.png|280px]]
+|release = [[26 January]] [[2005]]
+|update = Slayer Skill
+|members = Yes
+|combat = 61
+|size = 2
+|examine = The eyes of evil.
+|xpbonus = 0
+|max hit = 5
+|aggressive = No
+|poisonous = No
+|attack style = [[Slash]]
+|attack speed = 4
+|respawn = 15
+|slaylvl = 40
+|slayxp = 75
+|cat = Basilisks
+|assignedby = vannaka,chaeldar,konar,nieve,duradel, Mortimer
+|hitpoints = 75
+|att = 30
+|str = 45
+|def = 75
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 20
+|dslash = 20
+|dcrush = 0
+|dmagic = 20
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|elementalweaknesstype = Earth
+|elementalweaknesspercent = 40
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = No
+|immunethrall = No
+|id = 417
+}}
+[[File:Basilisk icon.png|left]]
+A '''basilisk''' is a [[Slayer]] monster that requires a Slayer level of 40 to kill. Like [[cockatrice]], players must equip a [[mirror shield]] or [[V's shield]] when fighting these monsters. Players require a [[Defence]] level of 20 in order to receive basilisks as a [[Slayer task]], as this is required to wield the shield. To get a basilisk task from [[Duradel]], [[Nieve]], or [[Konar]], players must have also purchased the "Basilocked" [[Slayer Rewards|slayer reward]], costing 80 points. Basilisks have below-average accuracy for their level, but have high Defence. They are weak to crush attacks, so weapons such as the [[zombie axe]] and the [[dragon mace]] are unusually strong if using melee. The dragon mace is generally around the same damage per second as the [[dragon scimitar]], while the zombie axe deals approximately 7% more damage per second than either.
+
+Without the mirror shield, the player's combat stats will be greatly reduced with each hit. The [[Protect from Melee]] prayer can be used against the damage, but the stats will still be lowered.
+
+Basilisks frequently drop [[nature runes]], so it can be useful to bring a [[staff of fire]] or [[fire runes]] in order to use [[High Level Alchemy]] on their frequent metal armour and weapon drops.
+
+These can be [[safespot]]ted from the southern entrance to their area in the [[Fremennik Slayer Dungeon]], by using the south-east wall to stop their movement. This does not remove the need for a mirror shield, as their drain attack is ranged. Other safespots are available using the rocks on either side of the room, getting the Basilisk stuck on the other side of the rocks/pebble. Note that players cannot set up a [[dwarf multicannon]] within the dungeon.
+
+==Locations==
+{{LocTableHead}}
+{{LocLine
+|name = Basilisk
+|location = [[Fremennik Slayer Dungeon]] ({{Fairycode|ajr}})
+|levels = 61
+|members = Yes
+|mapID = 17
+|plane = 0
+|x:2738,y:10008|x:2740,y:10003|x:2740,y:10014|x:2742,y:10008|x:2743,y:10018|x:2745,y:10002|x:2746,y:10006|x:2746,y:10015
+|mtype = pin
+|leagueRegion = Fremennik
+}}
+{{LocLine
+|name = Basilisk
+|location = [[Jormungand's Prison]]
+|levels = 61
+|members = Yes
+|mapID = -1
+|plane = 0
+|x:2459,y:10398|x:2459,y:10403|x:2461,y:10407|x:2463,y:10399|x:2464,y:10403|x:2467,y:10398|x:2475,y:10403|x:2478,y:10408|x:2480,y:10401|x:2481,y:10405|x:2482,y:10410|x:2485,y:10406
+|mtype = pin
+|leagueRegion = Fremennik
+}}
+{{LocTableBottom}}
+
+==Drops==
+{{DropLogProject|kills=48470}}
+
+{| class="wikitable"
+! rowspan="2" |[[Konar quo Maten|Konar]] task
+! colspan="2" |Average drop value
+|-
+![[Grand Exchange|GE]]
+![[High Level Alchemy|HA]]
+|-
+|{{No}}
+|{{Coins|{{Average drop value|raw=y}}}}
+|{{Coins|{{Average drop value|alch=yes|raw=y}}}}
+|-
+|{{Yes}}
+|{{Coins|{{Average drop value|mob=Basilisk|brimstone=yes|raw=y}}}}
+|{{Coins|{{Average drop value|mob=Basilisk|brimstone=yes|alch=yes|raw=y}}}}
+|}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Mithril axe|quantity=1|rarity=3/128}}
+{{DropsLine|name=Mithril spear|quantity=1|rarity=2/128}}
+{{DropsLine|name=Steel battleaxe|quantity=1|rarity=3/128}}
+{{DropsLine|name=Adamant full helm|quantity=1|rarity=1/128}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=1/128}}
+{{DropsLine|name=Rune dagger|quantity=1|rarity=1/128}}
+{{DropsLine|name=Mystic hat (light)|quantity=1|rarity=1/512}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Water rune|quantity=75|rarity=8/128}}
+{{DropsLine|name=Nature rune|quantity=15|rarity=5/128}}
+{{DropsLine|name=Law rune|quantity=3|rarity=3/128}}
+{{DropsLine|name=Nature rune|quantity=37|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|35/128}}
+{{DropsTableHead}}
+{{HerbDropLines|35/128}}
+{{DropsTableBottom}}
+
+===Materials===
+{{DropsTableHead}}
+{{DropsLine|name=Adamantite ore|quantity=1|rarity=3/128}}
+{{DropsTableBottom}}
+
+===Coins===
+''The overall chance of rolling a coin drop is 57/128 with an average value of {{Coins|102}}.''
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=44|rarity=29/128|gemw=No}}
+{{DropsLine|name=Coins|quantity=200|rarity=17/128|gemw=No}}
+{{DropsLine|name=Coins|quantity=132|rarity=5/128|gemw=No}}
+{{DropsLine|name=Coins|quantity=11|rarity=5/128|gemw=No}}
+{{DropsLine|name=Coins|quantity=440|rarity=1/128|gemw=No}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/128|chaostalisman=yes}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Clue scroll (elite)|quantity=1|rarity=Always|raritynotes=<ref name=elite group=d>The elite clue scroll and casket are only dropped when completing an [[Treasure Trails/Full guide/Elite#Cryptic clues|elite cryptic clue]] asking you to kill a Basilisk.</ref>|gemw=No|bucket=No}}
+{{DropsLine|name=Reward casket (elite)|quantity=1|rarity=Always|raritynotes=<ref name=elite group=d />|gemw=No}}
+{{DropsLine|name=Basilisk bone|quantity=1|rarity=Always|raritynotes=<ref group=d>Basilisk bones are only dropped during [[Rag and Bone Man II]].</ref>|gemw=No}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity={{Brimstone rarity|61|bonus=yes}}|raritynotes=<ref group=d>Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].</ref>|gemw=No|leagueRegion=Fremennik&Kourend}}
+{{DropsLine|name=Basilisk head|quantity=1|rarity=1/2000|gemw=No}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+==Collection log==
+Basilisks have 2 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Basilisk head|cname2=Mystic hat (light)}}
+
+==Treasure Trails ==
+*{{CrypticNPC|Killing a basilisk|elite|Reflection is the weakness for these eyes of evil.}} A [[basilisk knight]] may also be killed for this step.
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = Basilisks now have a 40% elemental weakness to [[earth spells]].
+}}
+{{Subject changes footer}}
+
+==Trivia==
+*An [[Basilisk (unused)|unused version of the basilisk]] exists that is slightly smaller than normal. This variant cannot be found anywhere in-game.
+
+{{Slayer monsters}}
+{{The Fremennik Exiles}}
+{{Fremennik Slayer Dungeon}}

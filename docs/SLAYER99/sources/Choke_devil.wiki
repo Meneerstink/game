@@ -1,0 +1,161 @@
+{{external|rs=Dust devil (elite)}}
+{{Infobox Monster
+|name = Choke devil
+|image = [[File:Choke devil.png|130px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 264
+|size = 2
+|examine = Hold your breath!
+|xpbonus = 0
+|max hit = 24
+|aggressive = No
+|poisonous = No
+|attack style = [[Ranged melee]]
+|attack speed = 4
+|slaylvl = 65
+|slayxp = 3000
+|cat = Dust Devils
+|assignedby = vannaka,chaeldar,konar,nieve,duradel, Mortimer
+|hitpoints = 300
+|att = 260
+|str = 230
+|def = 120
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|elementalweaknesstype = Air
+|elementalweaknesspercent = 25
+|poisonresistance = 100
+|venomresistance = 100
+|immunecannon = No
+|immunethrall = No
+|dropversion = Wilderness Slayer Cave superior
+|id = 7404
+|leagueRegion = Desert,Kourend, Wilderness
+}}
+[[File:Dust devil icon.png|left]]
+The '''choke devil''' is a [[superior]] variant of the [[dust devil]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]]. Like their standard variant, a [[facemask]], [[Slayer helmet]], or [[Slayer helmet (i)]] is required to safely engage them, otherwise the player will take rapid damage and have their stats drained.
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=784134}}
+
+{{AverageSuperiorDrop|65|mobname=choke devil}}
+
+{{Average drop value|brimstone=yes}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Adamant axe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Rune dagger|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Red d'hide vambraces|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Black d'hide vambraces|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Air battlestaff|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Earth battlestaff|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Mystic air staff|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Mystic earth staff|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Dragon dagger|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Dust battlestaff|quantity=1|rarity=1/4000|raritynotes={{CiteTwitter|author=Mod Ash|url=https://twitter.com/JagexAsh/status/1111198573289451520|date=28 March 2019|archiveurl=https://reldo.runescape.wiki/i/104665|archivedate=26 May 2020|quote=No, it's 1/4k. Cheers.}}|rolls=3}}
+{{DropsLine|name=Dragon chainbody|quantity=1|rarity=1/32768|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes and ammunition===
+{{DropsTableHead}}
+{{DropsLine|name=Dust rune|quantity=200|rarity=10/128|rolls=3}}
+{{DropsLine|name=Earth rune|quantity=300|rarity=10/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=300|rarity=10/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=50|rarity=1/128|rolls=3}}
+{{DropsLine|name=Chaos rune|quantity=80|rarity=7/128|rolls=3}}
+{{DropsLine|name=Rune arrow|quantity=12|rarity=5/128|rolls=3}}
+{{DropsLine|name=Soul rune|quantity=20|rarity=4/128|rolls=3}}
+{{DropsLine|name=Soul rune|quantity=50|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|8/128}}
+{{DropsTableHead}}
+{{HerbDropLines|8/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=2000-4000|rarity=32/128|gemw=No|rolls=3}}
+{{DropsLine|name=Ugthanki kebab|quantity=4|rarity=2/128|rolls=3}}
+{{DropsLine|name=Mithril bar|quantity=10 (noted)|rarity=3/128|rolls=3}}
+{{DropsLine|name=Adamantite bar|quantity=4 (noted)|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|8/128|naturetalisman=yes|rolls=3}}
+
+===Catacombs tertiary===
+{{CatacombsDropTable|hitpoints=300|superior=yes|catacombsonly=yes|leagueRegion=Kourend}}
+
+===Wilderness Slayer Cave tertiary===
+{{WildernessSlayerDropTable|combat=264|hitpoints=300|slayerbonus=yes|revenant=yes|superior=yes|dropversion=Wilderness Slayer Cave superior}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|65}}
+
+==Collection log==
+Choke devils have 9 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Ancient shard|cname2=Dark totem base|cname3=Dark totem middle|cname4=Dark totem top|cname5=Dust battlestaff|cname6=Dragon chainbody|cname7=Mist battlestaff|cname8=Eternal gem|cname9=Imbued heart}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = Choke devils now have a 25% [[elemental weakness]] to [[wind spells]].
+}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The choke devil was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Choke devil v1.png|center|300x150px]]
+|[[File:Choke devil.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

@@ -1,0 +1,146 @@
+{{external|rs=Cave horror (elite)}}
+{{Infobox Monster
+|name = Cave abomination
+|image = [[File:Cave abomination.png|200px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 206
+|size = 2
+|examine = An extremely dangerous, emaciated ape like creature with beady red eyes.
+|xpbonus = 0
+|max hit = 24
+|aggressive = No
+|poisonous = No
+|attack style = [[Magical melee]]
+|attack speed = 4
+|slaylvl = 58
+|slayxp = 1300
+|cat = Cave Horrors
+|assignedby = chaeldar,nieve,duradel, Mortimer
+|hitpoints = 130
+|att = 230
+|str = 195
+|def = 142
+|mage = 230
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|id = 7401
+|leagueRegion = Morytania
+}}
+[[File:Cave horror icon.png|left]]
+The '''cave abomination''' is a [[superior]] variant of the [[cave horror]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]].
+
+Like regular cave horrors, it has a special attack which always deals damage equal to 10% of the player's base Hitpoints level, rounded down, and it can be nullified by wearing a [[witchwood icon]] or praying [[Protect from Melee]].
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=332479}}
+
+{{AverageSuperiorDrop|58|mobname=cave abomination}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Big bones|quantity=1|rarity=Always}}
+{{DropsLine|name=Ensouled horror head|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Mithril axe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Rune dagger|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Adamant full helm|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Black mask (10)|quantity=1|rarity=1/512|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Nature rune|quantity=6|rarity=6/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=4|rarity=5/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=3|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|13/128}}
+{{DropsTableHead}}
+{{HerbDropLines|13/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{RareSeedDropTableInfo|18/128}} {{AllotmentSeedDropTableInfo|15/128}}
+{{DropsTableHead}}
+{{RareSeedDropLines|18/128|rolls=3}}
+{{AllotmentSeedDropLines|15/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=44|rarity=28/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=132|rarity=12/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=440|rarity=1/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Limpwurt root|quantity=1|rarity=7/128|rolls=3}}
+{{DropsLine|name=Teak logs|quantity=4 (noted)|rarity=7/128|rolls=3}}
+{{DropsLine|name=Mahogany logs|quantity=2|rarity=3/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/128|naturetalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Cave horror bone|quantity=1|rarity=Always|raritynotes=<ref group=d>Cave horror bones are only dropped during [[Rag and Bone Man III]].</ref>|gemw=No}}
+{{DropsLineClue|type=hard|rarity=10/128}}
+{{DropsLine|name=Long bone|quantity=1|rarity=1/400|gemw=No}}
+{{DropsLine|name=Curved bone|quantity=1|rarity=1/5012.5|gemw=No}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|58}}
+
+==Collection log==
+Cave abominations have 5 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Black mask (10)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The cave abomination was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Cave abomination v1.png|center|300x150px]]
+|[[File:Cave abomination.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

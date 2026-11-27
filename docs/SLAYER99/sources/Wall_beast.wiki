@@ -1,0 +1,174 @@
+{{External|rs}}
+{{HasTask|Wall beast}}
+{{Infobox Monster
+|version1 = Beast
+|version2 = Hole
+|name1 = Wall beast
+|name2 = Hole in the wall
+|image1 = [[File:Wall beast.png|180px]]
+|image2 = [[File:Hole in the wall.png|180px]]
+|release = [[14 March]] [[2005]]
+|update = Lumbridge Swamp Caves
+|members = Yes
+|combat = 49
+|size = 1
+|examine1 = A big, scary hand!
+|examine2 = What could be hiding in that crack in the wall?
+|xpbonus = 0
+|max hit = 4 ([[Melee]]), 18 (without [[Spiny helmet]])
+|aggressive = Yes
+|poisonous = No
+|attack style = [[Crush]]
+|attack speed = 4
+|slaylvl = 35
+|slayxp = 105
+|cat = Wall Beasts
+|assignedby = mazchna
+|hitpoints = 105
+|att = 30
+|str = 30
+|def = 16
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|immunecannon = No
+|immunethrall = No
+|id1 = 476
+|id2 = 475
+}}
+[[File:Wall beast icon.png|left]]
+A '''wall beast''' is a [[Slayer]] monster that requires level 35 Slayer to kill. A [[spiny helmet]] or [[Slayer helmet]] is required to start fighting one; without these helmets, a player will be grabbed and hurt without a chance to retaliate. When their initial grab is repelled with either helmet, the message {{Mes|Your helmet repels the wall beast!}} will be displayed. Players will not be assigned these as a [[Slayer task|task]] until they reach level 5 [[Defence]], as it is required to wear the spiny helmet. This monster is not very popular, due to the fact that its drops are poor with the exception of the [[mystic hat (light)]]. It is found only in the [[Lumbridge Swamp Caves]]. A [[Light sources|light source]] is required, as is a [[rope]] if the caves have not been visited before.  
+
+This creature is infamous for surprising (and sometimes killing) low-level players who are traversing through the Lumbridge Swamp Caves. Wall beasts can be avoided with the [[run trick]]: click on the tile just before the hole then click beyond the hole, thus skipping over the tile directly in front of the hole. Wall beasts can be a good source of [[Grimy guam leaf|guam leaf]] as it is the only [[herb]] they drop.
+
+==Strategy==
+The spiny helmet is only required to initiate combat with a wall beast. Once it has started attacking normally, it can no longer grab the player's head, allowing a [[black mask]] to be used.
+
+The best location to slay these is in the south-west corner of the dungeon where there are two spawns located close to one another. It is easy and effective to simply run back and forth between each spawn after completing a kill, as killing one wall beast will respawn the others. In addition, the beast located immediately by the entrance can be forced to respawn by exiting and re-entering the dungeon, making it an effective choice as well. 
+
+Alternatively, if a player begins an uninterruptible animation during the death animation of the wall beast, it will respawn instantly after the animation completes. Some examples are:
+* Performing any [[Cape of Accomplishment]] emote.
+* Stroking your [[pet cat]] or pet Dog.
+* Preaching with a [[god book]] or [[Book of Egg]]
+
+A light source is required to fight wall beasts. A [[bullseye lantern]] is optimal, as an open light source (such as a candle or a torch) can ignite dangerous swamp gas, resulting in an explosion which deals heavy damage and extinguishes the light source. Having the [[Fire of Eternal Light]] lit in the Lumbridge Swamp Caves makes an additional light source unnecessary. Players may also wish to bring an [[antipoison]] in case they accidentally attack a [[cave slime]] or a [[cave crawler]], which are [[Poison|poisonous]].
+
+==Locations==
+{{LocTableHead}}
+{{LocLine
+|name = Wall beast
+|location = [[Lumbridge Swamp Caves]]
+|levels = 49
+|members = Yes
+|mapID = 12
+|plane=0
+|x:3161,y:9547|x:3162,y:9574|x:3164,y:9556|x:3198,y:9554|x:3198,y:9572|x:3215,y:9560|x:3216,y:9588
+|mtype = pin
+|leagueRegion = Misthalin
+}}
+{{LocTableBottom}}
+
+==Drops==
+{{DropLogProject|kills=483999}}
+
+{{Average drop value}}
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Air rune|quantity=3|rarity=3/128}}
+{{DropsLine|name=Cosmic rune|quantity=2|rarity=3/128}}
+{{DropsLine|name=Chaos rune|quantity=3|rarity=2/128}}
+{{DropsLine|name=Chaos rune|quantity=7|rarity=1/128}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Bronze med helm|quantity=1|rarity=2/128}}
+{{DropsLine|name=Bronze full helm|quantity=1|rarity=2/128}}
+{{DropsLine|name=Iron med helm|quantity=1|rarity=8/128}}
+{{DropsLine|name=Steel med helm|quantity=1|rarity=7/128}}
+{{DropsLine|name=Steel full helm|quantity=1|rarity=4/128}}
+{{DropsLine|name=Mithril med helm|quantity=1|rarity=1/128}}
+{{DropsLine|name=Mithril full helm|quantity=1|rarity=1/128}}
+{{DropsLine|name=Adamant med helm|quantity=1|rarity=1/128}}
+{{DropsLine|name=Mystic hat (light)|quantity=1|rarity=1/512}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{DropsTableHead}}
+{{DropsLine|name=Grimy guam leaf|quantity=1|rarity=32/128}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=15|rarity=10/128}}
+{{DropsLine|name=Tinderbox|quantity=1|rarity=21/128}}
+{{DropsLine|name=Lantern lens|quantity=1|rarity=12/128}}
+{{DropsLine|name=Unlit torch|quantity=1|rarity=9/128}}
+{{DropsLine|name=Eye of newt|quantity=1|rarity=1/128}}
+{{DropsLine|name=Bullseye lantern (unf)|quantity=1|rarity=5/128}}
+{{DropsLine|name=Nothing|rarity=3/128}}
+{{DropsTableBottom}}
+
+==Collection log==
+Wall beasts have a single [[collection log]] item.
+{{Sync}}
+{{Collection log list|cname1=Mystic hat (light)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Vannaka no longer assigns players Wall beast tasks.
+}}
+
+{{Subject changes
+|change = Duradel no longer assigns players Wall beast tasks.
+|date = 10 September 2015
+|update = Slayer Assignment Rework
+}}
+{{Subject changes
+|date = 20 March 2007
+|update = Dorgesh-Kaan
+|change = The NPC was renamed from "Wall Beast" to "Wall beast".
+}}
+
+{{Subject changes
+|daterange = 26 April –<br/>6 June 2005
+|change = The skill guide icon was adjusted slightly.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Swamp wallbeast detail (historical).png|center|300x150px]]
+|[[File:Wall beast icon detail.png|center|300x150px]]
+|-
+|[[File:Swamp wallbeast (historical).png|center]]
+|[[File:Wall beast icon.png|center]]
+|-
+|14 March 2005 –<br/>April-June 2005
+|April-June 2005 –<br/>present
+|}
+
+==Trivia==
+[[File:Postbag from the Hedge - Sawdust, Wallbeasts and Kebabs!.jpg|right|200px|thumb|A full body view of the wall beast, shown in [[Postbag from the Hedge]].]]
+*A full body view of the wall beast was once featured in [[Postbag from the Hedge]].
+*A [[Wall-Beast Decoration|wall-beast decoration]] could be seen as decoration during the [[2022 Halloween event|2022]], [[2023 Halloween event|2023]], [[2024 Halloween event|2024]], and [[2026 Halloween event|2026]] [[Halloween event|Halloween events]].
+
+{{Slayer monsters}}
+{{Lumbridge Swamp Caves}}

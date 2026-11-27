@@ -26,7 +26,11 @@ def plain(text):
 
 def norm(name):
     name = name.lower().replace('nechryael', 'nechryael').replace('nechryarch', 'nechryarch')
-    return re.sub(r'[^a-z0-9]', '', name).removesuffix('s')
+    name = re.sub(r'[^a-z0-9]', '', name)
+    if name.endswith('ies'): return name[:-3] + 'y'
+    for plural, singular in [('wolves','wolf'),('elves','elf'),('dwarves','dwarf')]:
+        if name.endswith(plural): return name[:-len(plural)] + singular
+    return name.removesuffix('s')
 
 
 def table(master):

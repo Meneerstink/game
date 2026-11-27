@@ -73,7 +73,6 @@ MAZCHNA	SCORPION	30	50	7		1	7			complete	and		Mazchna_Slayer_assignments
 MAZCHNA	SHADE	30	70	8		1	30			complete	and		Mazchna_Slayer_assignments
 MAZCHNA	SKELETON	30	50	7		1	15			complete	and		Mazchna_Slayer_assignments
 MAZCHNA	VAMPYRES	10	20	6	200-250	1	35		Priest in Peril	complete	and		Mazchna_Slayer_assignments
-MAZCHNA	WALL_BEASTS	10	20	7		35	30	DEFENCE=5		complete	and		Mazchna_Slayer_assignments
 MAZCHNA	WOLF	30	50	7		1	20			complete	and		Mazchna_Slayer_assignments
 MAZCHNA	ZOMBIE	30	50	7		1	10			complete	and		Mazchna_Slayer_assignments
 VANNAKA	ABERRANT_SPECTRE	40	90	8	200-250	60	65		Priest in Peril	complete	and		Vannaka
@@ -114,10 +113,10 @@ VANNAKA	SEA_SNAKES	40	90	6		40	50		Royal Trouble	complete	and		Vannaka
 VANNAKA	SHADE	40	90	8		1	30			complete	and		Vannaka
 VANNAKA	SHADOW_WARRIORS	30	80	8		1	60		Legends' Quest	complete	and		Vannaka
 VANNAKA	SPIRITUAL_CREATURE	40	90	8	181-250	63	60		Death Plateau	complete	or		Vannaka
-VANNAKA	TERROR_DOGS	20	45	6		40	60		Haunted Mine	complete	and		Vannaka
 VANNAKA	TROLLS	40	90	7		1	60			complete	and		Vannaka
 VANNAKA	TUROTH	30	90	8		55	60			complete	and		Vannaka
 VANNAKA	VAMPYRES	10	20	7	200-250	1	35		Priest in Peril	complete	and		Vannaka
+VANNAKA	WEREWOLVES	30	60	7		1	60		Priest in Peril	complete	and		Vannaka
 CHAELDAR	ABERRANT_SPECTRE	70	130	8	200-250	60	65		Priest in Peril	complete	and		Chaeldar
 CHAELDAR	ABYSSAL_DEMON	70	130	12	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Chaeldar
 CHAELDAR	AVIANSIE	70	130	9	130-250	1	0			complete	and	Watch the Birdie	Chaeldar
@@ -141,7 +140,6 @@ CHAELDAR	JUNGLE_HORRORS	70	130	10		1	65		Cabin Fever	complete	and		Chaeldar
 CHAELDAR	KALPHITE	70	130	11		1	15			complete	and		Chaeldar
 CHAELDAR	KURASK	70	130	12		70	65			complete	and		Chaeldar
 CHAELDAR	LESSER_DEMON	70	130	9		1	60			complete	and		Chaeldar
-CHAELDAR	MUTATED_ZYGOMITES	8	15	7		57	60		Lost City	complete	and		Chaeldar
 CHAELDAR	NECHRYAEL	70	130	12	200-250	80	85		Priest in Peril	complete	and		Chaeldar
 CHAELDAR	SHADOW_WARRIORS	70	130	8		1	60		Legends' Quest	complete	and		Chaeldar
 CHAELDAR	SKELETAL_WYVERNS	10	20	7	50-70	72	70		Elemental Workshop I	complete	and		Chaeldar
@@ -153,7 +151,6 @@ CHAELDAR	VAMPYRES	80	100	6	200-250	1	0			complete	and		Chaeldar
 NIEVE	ABERRANT_SPECTRE	120	185	6	200-250	60	65		Priest in Peril	complete	and		Nieve_Slayer_assignments
 NIEVE	ABYSSAL_DEMON	120	185	9	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Nieve_Slayer_assignments
 NIEVE	ANKOU	50	90	5	91-150	1	40			complete	and		Nieve_Slayer_assignments
-NIEVE	ARAXYTES	40	60	8	200-250	92	0		Priest in Peril	complete	and		Nieve_Slayer_assignments
 NIEVE	AVIANSIE	120	185	6	200-250	1	0			complete	and	Watch the Birdie	Nieve_Slayer_assignments
 NIEVE	BASILISKS	120	185	6	200-250	40	0			complete	and	Basilocked	Nieve_Slayer_assignments
 NIEVE	BLACK_DEMON	120	185	9	200-250	1	80			complete	and		Nieve_Slayer_assignments
@@ -173,12 +170,9 @@ NIEVE	HELLHOUNDS	120	185	8		1	75			complete	and		Nieve_Slayer_assignments
 NIEVE	KALPHITE	120	185	9		1	15			complete	and		Nieve_Slayer_assignments
 NIEVE	KURASK	120	185	3		70	65			complete	and		Nieve_Slayer_assignments
 NIEVE	METAL_DRAGONS	30	40	12	150-200	1	85		Dragon Slayer	started	and		Nieve_Slayer_assignments
-NIEVE	MUTATED_ZYGOMITES	10	25	2		57	60		Lost City	complete	and		Nieve_Slayer_assignments
 NIEVE	NECHRYAEL	110	170	7	200-250	80	85		Priest in Peril	complete	and		Nieve_Slayer_assignments
 NIEVE	RED_DRAGONS	30	80	5		1	68		Dragon Slayer	started	and	Seeing Red	Nieve_Slayer_assignments
-NIEVE	SCABARITES	30	60	4	130-170	1	85		Contact!	started	and		Nieve_Slayer_assignments
 NIEVE	SKELETAL_WYVERNS	5	15	5	50-70	72	70		Elemental Workshop I	complete	and		Nieve_Slayer_assignments
-NIEVE	SMOKE_DEVILS	120	185	7		93	85			complete	and		Nieve_Slayer_assignments
 NIEVE	SPIRITUAL_CREATURE	120	185	6	181-250	63	60		Death Plateau	complete	or		Nieve_Slayer_assignments
 NIEVE	SUQAHS	120	185	8	186-250	1	85		Lunar Diplomacy	started	and		Nieve_Slayer_assignments
 NIEVE	TROLLS	120	185	6		1	60			complete	and		Nieve_Slayer_assignments
@@ -188,7 +182,6 @@ NIEVE	VAMPYRES	110	170	6	200-250	1	0			complete	and	Actual Vampyre Slayer	Nieve_
 DURADEL	ABERRANT_SPECTRE	130	200	7	200-250	60	65		Priest in Peril	complete	and		Duradel_Slayer_assignments
 DURADEL	ABYSSAL_DEMON	130	200	12	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Duradel_Slayer_assignments
 DURADEL	ANKOU	50	80	5	91-150	1	40			complete	and		Duradel_Slayer_assignments
-DURADEL	ARAXYTES	60	80	10	200-250	92	0		Priest in Peril	complete	and		Duradel_Slayer_assignments
 DURADEL	AVIANSIE	120	200	8	200-250	1	0			complete	and	Watch the Birdie	Duradel_Slayer_assignments
 DURADEL	BASILISKS	130	200	7	200-250	40	0			complete	and	Basilocked	Duradel_Slayer_assignments
 DURADEL	BLACK_DEMON	130	200	8	200-250	1	80			complete	and		Duradel_Slayer_assignments
@@ -207,11 +200,9 @@ DURADEL	HELLHOUNDS	130	200	10		1	75			complete	and		Duradel_Slayer_assignments
 DURADEL	KALPHITE	130	200	9		1	15			complete	and		Duradel_Slayer_assignments
 DURADEL	KURASK	130	200	4		70	65			complete	and		Duradel_Slayer_assignments
 DURADEL	METAL_DRAGONS	35	45	14	150-200	1	85		Dragon Slayer	started	and		Duradel_Slayer_assignments
-DURADEL	MUTATED_ZYGOMITES	20	30	2		57	60		Lost City	complete	and		Duradel_Slayer_assignments
 DURADEL	NECHRYAEL	130	200	9	200-250	80	85		Priest in Peril	complete	and		Duradel_Slayer_assignments
 DURADEL	RED_DRAGONS	30	65	8		1	68		Dragon Slayer	started	and	Seeing Red	Duradel_Slayer_assignments
 DURADEL	SKELETAL_WYVERNS	20	40	7	50-70	72	70		Elemental Workshop I	complete	and		Duradel_Slayer_assignments
-DURADEL	SMOKE_DEVILS	130	200	9		93	85			complete	and		Duradel_Slayer_assignments
 DURADEL	SPIRITUAL_CREATURE	130	200	7	181-250	63	60		Death Plateau	complete	or		Duradel_Slayer_assignments
 DURADEL	SUQAHS	60	90	8	186-250	1	85		Lunar Diplomacy	started	and		Duradel_Slayer_assignments
 DURADEL	TROLLS	130	200	6		1	60			complete	and		Duradel_Slayer_assignments

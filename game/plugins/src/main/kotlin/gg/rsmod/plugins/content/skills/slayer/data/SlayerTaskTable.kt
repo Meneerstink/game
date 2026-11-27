@@ -10,6 +10,7 @@ import gg.rsmod.plugins.content.quests.QuestList
 import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.skills.slayer.Krystilia
 import gg.rsmod.plugins.content.skills.slayer.SlayerBlocks
+import gg.rsmod.plugins.content.skills.slayer.SlayerBossTasks
 import gg.rsmod.plugins.content.skills.slayer.getSlayerAssignment
 
 /** Values from the revision-pinned Wiki tables in docs/SLAYER99/sources. No cache or monster stat writes. */
@@ -36,9 +37,17 @@ object SlayerTaskTable {
 
     fun forName(name: String): List<Assignment> = tables[name.uppercase()].orEmpty()
 
-    fun forMaster(master: SlayerMaster): List<Assignment>? = when (master) {
-        SlayerMaster.KURADAL, SlayerMaster.LAPALOK -> tables["DURADEL"]
-        else -> tables[master.name]
+    private val bossCategory by lazy { Assignment(SlayerAssignment.BOSS, 3..35, weight = 12.0,
+        requirement = listOf(object : Requirement {
+            override fun hasRequirement(player: Player): Boolean = SlayerBossTasks.eligible(player).isNotEmpty()
+        })) }
+
+    fun forMaster(master: SlayerMaster): List<Assignment>? {
+        val base = when (master) {
+            SlayerMaster.KURADAL, SlayerMaster.LAPALOK -> tables["DURADEL"]
+            else -> tables[master.name]
+        } ?: return null
+        return if (master in listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL)) base + bossCategory else base
     }
 
     fun eligible(player: Player, master: SlayerMaster): List<Assignment> =
@@ -52,8 +61,10 @@ object SlayerTaskTable {
         else assignment.amount.takeUnless { it == 0..0 } ?: master.defaultAmount
 
     /** Exact category membership, including bulk definitions without a single primary assignment. */
-    fun matches(assignment: SlayerAssignment, npc: Npc): Boolean =
-        npc.combatDef.slayerAssignment == assignment || npc.def.name.lowercase() in variants[assignment].orEmpty()
+    fun matches(assignment: SlayerAssignment, npc: Npc): Boolean {
+        if (gg.rsmod.plugins.content.skills.summoning.FamiliarAudio.isFamiliarNpc(npc.id)) return false
+        return npc.combatDef.slayerAssignment == assignment || npc.def.name.lowercase() in variants[assignment].orEmpty() || SlayerBossTasks.matches(assignment, npc)
+    }
 
     fun matches(player: Player, npc: Npc): Boolean {
         if ((player.attr[SLAYER_AMOUNT] ?: 0) <= 0) return false

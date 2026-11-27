@@ -1,0 +1,242 @@
+{{External|rs=Nechryael (elite)}}
+{{Infobox Monster
+|name = Nechryarch
+|image = [[File:Nechryarch.png|145px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 300
+|size = 2
+|examine = The arch demon of death.
+|attributes = demon
+|xpbonus = 2.5
+|max hit = 27
+|aggressive = No
+|poisonous = No
+|attack style = [[Crush]]
+|attack speed = 4
+|slaylvl = 80
+|slayxp = 3280
+|cat = Nechryael
+|assignedby = vannaka,chaeldar,konar,nieve,duradel, Mortimer
+|hitpoints = 320
+|att = 310
+|str = 260
+|def = 140
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 30
+|dslash = 30
+|dcrush = 30
+|dmagic = 0
+|dlight = 30
+|dstandard = 30
+|dheavy = 30
+|poisonresistance = 100
+|venomresistance = 100
+|dropversion = Normal,Greater,Wilderness Slayer Cave
+|id = 7411
+|leagueRegion = Kourend, Morytania, Tirannwn, Wilderness
+}}
+[[File:Nechryael icon.png|left]]
+The '''nechryarch''' is a [[superior]] variant of [[nechryael]] and [[greater nechryael]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point]]s from any [[Slayer master]].
+
+Like nechryael, nechryarch can summon minions to assist it in battle. It will summon 3 [[chaotic death spawn]]s, with each one attacking with magic, ranged and melee. These spawns hit harder, but their attacks can be successfully prayed against. Like normal death spawns, [[Single-way_combat#(Chaotic)_death_spawns|they ignore combat restrictions]]. As players will be subjected to all three forms of combat with very high damage, a common tactic is to run away from the spawns until they lose interest and repeat until the nechryarch dies. Alternatively, they can be killed with [[area-of-effect]] attacks in the [[Catacombs of Kourend]].
+
+Like their standard counterparts, the chaotic death spawns will not be summoned if the nechryarch is unable to attack the player back (such as when being [[safespot]]ted).
+
+The [[Slayer Tower]] Basement has many tables which makes safespotting the nechryarch very easy and makes slaying them a lot safer. Even if meleeing the Nechryael it is worth bringing a range weapon or runes for a magic spell to kill any nechryarch that spawn.
+
+Once the nechryarch dies, the most recent set of chaotic death spawns they summoned will immediately despawn. Any other sets will despawn in a short period of time.
+
+==Drops (nechryael & Iorwerth Dungeon)==
+{{DropLogProject|kills=387181}}
+
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+The average Nechryarch kill, not including crystal shards, is worth {{Coins|{{#expr:{{Average drop value|Nechryarch#Normal|raw=y}} round 0}}}}. Excluding the superior unique table, the average kill is worth {{Coins|{{#expr:{{Average drop value|Nechryarch#Normal|raw=y}} - {{GEP|Mist battlestaff|1 / 126}} - {{GEP|Dust battlestaff|1 / 126}} - {{GEP|Eternal gem |1 / 440}} - {{GEP|Imbued heart|1 / 440}} round 0}}}}. The following items are dropped wherever [[nechryael]] can be found, as well as in the [[Iorwerth Dungeon]], which also has [[greater nechryael]].
+
+===100%===
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLine|name=Malicious ashes|quantity=1|rarity=Always}}
+{{DropsLine|name=Crystal shard|quantity=6-10|rarity=Always|raritynotes={{Refn|group=d|Crystal shards are only dropped by those found in the [[Iorwerth Dungeon]].}}|gemw=no}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Kourend}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLine|name=Adamant platelegs|quantity=1|rarity=4/116|rolls=3}}
+{{DropsLine|name=Rune 2h sword|quantity=1|rarity=4/116|rolls=3}}
+{{DropsLine|name=Rune full helm|quantity=1|rarity=3/116|rolls=3}}
+{{DropsLine|name=Adamant kiteshield|quantity=1|rarity=2/116|rolls=3}}
+{{DropsLine|name=Rune boots|quantity=1|rarity=1/116|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLine|name=Chaos rune|quantity=37|rarity=8/116|rolls=3}}
+{{DropsLine|name=Death rune|quantity=5|rarity=6/116|rolls=3}}
+{{DropsLine|name=Death rune|quantity=10|rarity=6/116|rolls=3}}
+{{DropsLine|name=Law rune|quantity=25-35|rarity=5/116|rolls=3}}
+{{DropsLine|name=Blood rune|quantity=15-20|rarity=4/116|rolls=3}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{RareSeedDropTableInfo|18/116}} ''Two random seeds are dropped at a time. Limpwurt seeds are an independent drop from the seed drop table.''
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLine|name=Limpwurt seed|quantity=1|rarity=6/116|rolls=3}}
+{{RareSeedDropLines|18/116|1-2|OverrideSnapeQuantity=3-6|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLine|name=Coins|quantity=1000-1499|rarity=13/116|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=1500-2000|rarity=10.5/116|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=2500-2999|rarity=6/116|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=3000-3500|rarity=3/116|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=500-999|rarity=2.5/116|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=5000|rarity=1/116|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLine|name=Soft clay|quantity=25 (noted)|rarity=4/116|rolls=3}}
+{{DropsLine|name=Tuna|quantity=1|rarity=3/116|rolls=3}}
+{{DropsTableBottom}}
+
+===Rare and Gem drop table===
+{{RareDropTable|1/116|5/116|naturetalisman=yes|rolls=3|dropversion=Normal}}
+
+===Tertiary===
+{{DropsTableHead|dropversion=Normal}}
+{{DropsLineClue|type=hard|rarity=10/128|raritynotes={{CiteTwitter|author=Mod Tide|url=https://twitter.com/JagexTide/status/1131933683714330624|date=24 May 2019|archiveurl=https://reldo.runescape.wiki/i/106558|archivedate=24 May 2019|quote=I know its been a while since the clue expansion but here is the information on clue scroll drop rates and loot chances! If anything changes I will keep you posted.|name=Clue rates tweet}}}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|80|dropversion=Normal}}
+
+==Drops (greater nechryael)==
+{{DropLogProject|kills=5350}}
+
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+The average Nechryarch kill, is worth {{Coins|{{#expr:{{Average drop value|Nechryarch#Greater|raw=y}} round 0}}}}. Excluding the superior unique table, the average kill is worth {{Coins|{{#expr:{{Average drop value|Nechryarch#Greater|raw=y}} - {{GEP|Mist battlestaff|1 / 126}} - {{GEP|Dust battlestaff|1 / 126}} - {{GEP|Eternal gem |1 / 440}} - {{GEP|Imbued heart|1 / 440}} round 0}}}}. The following items are dropped wherever [[greater nechryael]] can be found, excluding the [[Iorwerth Dungeon]].
+
+===100%===
+{{DropsTableHead|dropversion=Greater}}
+{{DropsLine|name=Malicious ashes|quantity=1|rarity=Always}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Kourend}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead|dropversion=Greater}}
+{{DropsLine|name=Adamant kiteshield|quantity=1|rarity=7/128|rolls=3}}
+{{DropsLine|name=Rune axe|quantity=1|rarity=7/128|rolls=3}}
+{{DropsLine|name=Rune sq shield|quantity=1|rarity=7/128|rolls=3}}
+{{DropsLine|name=Adamant battleaxe|quantity=1|rarity=5/128|rolls=3}}
+{{DropsLine|name=Rune med helm|quantity=1|rarity=4/128|rolls=3}}
+{{DropsLine|name=Rune full helm|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Mystic air staff|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Rune boots|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune chainbody|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead|dropversion=Greater}}
+{{DropsLine|name=Death rune|quantity=23|rarity=12/128|rolls=3}}
+{{DropsLine|name=Blood rune|quantity=20|rarity=10/128|rolls=3}}
+{{DropsLine|name=Chaos rune|quantity=50|rarity=10/128|rolls=3}}
+{{DropsLine|name=Air rune|quantity=150|rarity=6/128|rolls=3}}
+{{DropsLine|name=Soul rune|quantity=25|rarity=5/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|7/128}}
+{{DropsTableHead|dropversion=Greater}}
+{{HerbDropLines|7/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{RareSeedDropTableInfo|5/128|override=There is a 5/128 chance of rolling the [[rare seed drop table]]. The seed table is rolled twice, dropping two random seeds.}}
+{{DropsTableHead|dropversion=Greater}}
+{{RareSeedDropLines|5/128|1-2|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead|dropversion=Greater}}
+{{DropsLine|name=Lobster|quantity=1|rarity=10/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=2000-2500|rarity=8/128|gemw=No|rolls=3}}
+{{DropsLine|name=Gold bar|quantity=5 (noted)|rarity=7/128|rolls=3}}
+{{DropsLine|name=Tuna|quantity=2|rarity=6/128|rolls=3}}
+{{DropsLine|name=Wine of Zamorak|quantity=3 (noted)|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|3/128|naturetalisman=yes|rolls=3|dropversion=Greater}}
+
+===Tertiary===
+{{DropsTableHead|dropversion=Greater}}
+{{DropsLineClue|type=hard|rarity=1/128|raritynotes={{CiteTwitter|author=Mod Tide|url=https://twitter.com/JagexTide/status/1131933683714330624|date=24 May 2019|archiveurl=https://reldo.runescape.wiki/i/106558|archivedate=24 May 2019|quote=I know its been a while since the clue expansion but here is the information on clue scroll drop rates and loot chances! If anything changes I will keep you posted.|name=Clue rates tweet}}}}
+{{DropsTableBottom}}
+
+===Catacombs tertiary===
+{{CatacombsDropTable|hitpoints=320|superior=yes|catacombsonly=yes|dropversion=Greater|leagueRegion=Kourend}}
+
+===Wilderness Slayer Cave tertiary===
+{{WildernessSlayerDropTable|combat=300|hitpoints=320|slayerbonus=yes|revenant=yes|superior=yes|dropversion=Wilderness Slayer Cave}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|80|dropversion=Greater}}
+
+==Collection log==
+Nechryarch have 9 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Rune boots|cname6=Ancient shard|cname7=Dark totem base|cname8=Dark totem middle|cname9=Dark totem top}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 11 September 2024
+|update = Araxxor CAs, Poll 82 Updates & More!
+|change = The amount of [[crystal shard]]s dropped by superior slayer monsters in the [[Iorwerth Dungeon]] has increased from 1 to 6-10.
+}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The nechryarch was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Nechryarch v1.png|center|300x150px]]
+|[[File:Nechryarch.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==Trivia==
+* Their in-game models resemble and they use the same animations as [[giants]], similarly to [[abhorrent spectre]]s. Likewise, when idle (not moving) they remain completely static.
+* They are the only superior slayer monster that spawns for both their normal and stronger counterparts, although they do have different drop tables depending on which variant was killed.
+* Although the nechryarchs cannot be attacked by the other players, their chaotic death spawns can be fought by anyone.
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}
+{{Demons}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

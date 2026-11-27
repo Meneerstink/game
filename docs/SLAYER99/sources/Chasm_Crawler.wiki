@@ -1,0 +1,155 @@
+{{HasTask|Cave crawlers}}
+{{Infobox Monster
+|version1 = Standard
+|version2 = Icy
+|name = Chasm Crawler
+|image1 = [[File:Chasm Crawler.png|230px]]
+|image2 = [[File:Chasm Crawler (icy).png|230px]]
+|release1 = [[15 September]] [[2016]]
+|release2 = [[25 September]] [[2024]]
+|update1 = Superior Slayer Encounters
+|update2 = Varlamore: The Rising Darkness is OUT NOW
+|members = Yes
+|combat = 68
+|size = 3
+|examine = A dangerous looking beast.
+|xpbonus = 0
+|max hit = 7
+|aggressive = No
+|poisonous = Yes (12)
+|attack style = [[Stab]]
+|attack speed = 4
+|slaylvl = 10
+|slayxp = 600
+|cat = Cave Crawlers
+|assignedby = turael,spria,mazchna, Mortimer
+|hitpoints = 60
+|att = 64
+|str = 59
+|def = 55
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 41
+|dslash = 43
+|dcrush = 23
+|dmagic = 24
+|dlight = 40
+|dstandard = 20
+|dheavy = 40
+|elementalweaknesstype1 = 
+|elementalweaknesstype2 = Fire
+|elementalweaknesspercent1 = 
+|elementalweaknesspercent2 = 50
+|poisonresistance = 100
+|venomresistance = 100
+|immunecannon1 = No
+|immunecannon2 = Yes
+|id1 = 7389
+|id2 = 14031
+|leagueRegion1 = Misthalin, Fremennik
+|leagueRegion2 = Varlamore
+}}
+The '''chasm crawler''' is a [[superior]] variant of the [[cave crawler]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]].
+
+The chasm crawler has a strong poison, starting at 12 damage.
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table.''
+
+{{DropLogProject|kills=80500}}
+
+{{AverageSuperiorDrop|10|mobname=chasm crawler}}
+
+===Armour===
+{{DropsTableHead}}
+{{DropsLine|name=Bronze boots|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Nature rune|quantity=3|rarity=6/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=12|rarity=5/128|rolls=3}}
+{{DropsLine|name=Earth rune|quantity=9|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{AllotmentSeedDropTableInfo|26/128}}
+{{DropsTableHead}}
+{{AllotmentSeedDropLines|26/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|22/128}}
+{{DropsTableHead}}
+{{HerbDropLines|22/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=29|rarity=3/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=10|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Nothing|rarity=28/128|rolls=3}}
+{{DropsLine|name=Energy potion(3)|quantity=1|rarity=13/128|rolls=3}}
+{{DropsLine|name=Energy potion(4)|quantity=1|rarity=5/128|rolls=3}}
+{{DropsLine|name=White berries|quantity=1|rarity=5/128|rolls=3}}
+{{DropsLine|name=Vial of water|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Unicorn horn dust|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Eye of newt|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Red spiders' eggs|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Limpwurt root|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Snape grass|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|1/128|chaostalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Tooth half of key (moon key)|quantity=1|rarity=1/729|raritynotes=<ref name=tapoyauik group=d> Only dropped by those found in the [[Ruins of Tapoyauik]].</ref>|gemw=No|leagueRegion=Varlamore}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|10}}
+
+==Collection log==
+Chasm crawlers have 5 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Bronze boots}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 19 August 2026
+|update = Summer Sweep Up - Hunter & Skilling
+|change = Cave crawlers now commonly drop [[energy potion]]s. To accommodate this, vials of water now drop at 3/128 (down from 13/128), and drops of 3 coins (5/128) and 8 coins (3/128) are removed.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The chasm crawler was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Chasm Crawler v1.png|center|300x150px]]
+|[[File:Chasm Crawler.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

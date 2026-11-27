@@ -12,6 +12,12 @@ import gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable
 
 /** Shared assignment commit, also used after a suspended cape/sigil dialogue. World-thread transactions never suspend. */
 object SlayerTasks {
+    fun cancel(player: Player): Boolean {
+        if (!player.attr.has(SLAYER_ASSIGNMENT) || !player.subtractSlayerPoints(30)) return false
+        player.removeSlayerAssignment()
+        return true
+    }
+
     fun canUse(player: Player, master: SlayerMaster): Boolean {
         if (player.skills.getMaxLevel(Skills.SLAYER) < master.reqSlayerLevel) return false
         if (player.combatLevel < master.requiredCombatLevel && !SkillcapePerks.worn(player, Skillcapes.SLAYER)) return false

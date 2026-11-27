@@ -1,0 +1,152 @@
+{{otheruses|the [[superior]] variant of [[jellies]]|the [[superior]] variant of [[warped jellies]]|Vitreous warped Jelly}}
+{{HasTask|Jellies}}
+{{Infobox Monster
+|name = Vitreous Jelly
+|image = [[File:Vitreous Jelly.png|260px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 206
+|size = 2
+|examine = I don't think you're ready for this jelly.
+|xpbonus = 0
+|max hit = 17
+|aggressive = No
+|poisonous = No
+|attack style = [[Magical melee]]
+|attack speed = 4
+|slaylvl = 52
+|slayxp = 1900
+|cat = Jellies
+|assignedby = vannaka,chaeldar,konar, Mortimer
+|hitpoints = 190
+|att = 170
+|str = 150
+|def = 220
+|mage = 150
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|elementalweaknesstype = Earth
+|elementalweaknesspercent = 30
+|poisonresistance = 100
+|venomresistance = 100
+|dropversion = Wilderness Slayer Cave superior
+|id = 7399
+|leagueRegion = Fremennik, Wilderness
+}}
+The '''vitreous jelly''' is a [[superior]] variant of the [[jelly]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]].
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=237836}}
+
+{{AverageSuperiorDrop|52|mobname=vitreous jelly}}
+
+{{Average drop value|brimstone=yes}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Fremennik&Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Steel battleaxe|quantity=1|rarity=11/128|rolls=3}}
+{{DropsLine|name=Steel 2h sword|quantity=1|rarity=7/128|rolls=3}}
+{{DropsLine|name=Steel axe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Mithril boots|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune full helm|quantity=1|rarity=1/128|raritynotes={{CiteTwitter|author=Mod Ash|url=https://twitter.com/JagexAsh/status/686843730532372480|date=12 January 2016|archiveurl=https://reldo.runescape.wiki/i/105171|archivedate=26 May 2019|quote=It's 1/128, so that's quite unlucky.}}|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+''The overall chance of rolling a coin drop is 88/128 with an average value of {{Coins|96}}.''
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=102|rarity=39/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=44|rarity=30/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=220|rarity=10/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=11|rarity=7/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=460|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Chaos rune|quantity=15|rarity=5/128|rolls=3}}
+{{DropsLine|name=Death rune|quantity=5|rarity=3/128|rolls=3}}
+{{DropsLine|name=Gold bar|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Thread|quantity=10|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|4/128|chaostalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLineClue|type=hard|rarity=10/128|raritynotes={{CiteForum|author=Envision|url=https://reldo.runescape.wiki/i/108912|title=Drop Rates V2|postdate=29 July 2014|name=drop}}{{CiteGeneral|url=http://services.runescape.com/m=news/superior-slayer-encounters?oldschool=1|title=Update: Superior Slayer Encounters|author=Jagex|accessdate=2019-03-10|name=drop2}}}}
+{{DropsTableBottom}}
+
+===Wilderness Slayer Cave tertiary===
+{{WildernessSlayerDropTable|combat=206|hitpoints=190|slayerbonus=yes|revenant=yes|superior=yes|dropversion=Wilderness Slayer Cave superior}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|52}}
+
+==Collection log==
+Vitreous Jellies have 5 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Mithril boots}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = Vitreous jellies now have a 30% [[elemental weakness]] to [[earth spells]].
+}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The vitreous jelly was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Jelly.png|center|300x150px]]
+|[[File:Vitreous Jelly.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==Trivia==
+*The examine text is a reference to the same lyric in the song {{Wp|Bootylicious}} by {{Wp|Destiny's Child}}.
+*While ordinary jellies in the Wilderness Slayer Cave drop coins only 1000 at a time, Vitreous Jellies spawning in the same location receive no such change.
+*The design of the Vitreous Jelly is similar to a ''gelatinous cube'', a classic Dungeons and Dragons monster.
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

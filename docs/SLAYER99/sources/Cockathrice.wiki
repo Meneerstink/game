@@ -1,0 +1,148 @@
+{{Infobox Monster
+|name = Cockathrice
+|image = [[File:Cockathrice.png|200px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 89
+|size = 3
+|examine = Careful where he puts that beak!
+|xpbonus = 0
+|max hit = 9
+|aggressive = No
+|poisonous = No
+|attack style = [[Stab]]
+|attack speed = 4
+|slaylvl = 25
+|slayxp = 950
+|cat = Cockatrice
+|assignedby = mazchna,vannaka, Mortimer
+|hitpoints = 95
+|att = 63
+|str = 78
+|def = 78
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 20
+|dslash = 20
+|dcrush = 0
+|dmagic = 20
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|id = 7393
+|leagueRegion = Fremennik, Varlamore
+}}
+The '''cockathrice''' is a [[Superior slayer monster|superior]] variant of the [[cockatrice]] and [[moonlight cockatrice]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]]. Like their standard variant, a [[mirror shield]] or [[V's shield]] is required to safely engage them, as otherwise the player will take rapid damage and have their stats drained.
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=63641}}
+
+{{AverageSuperiorDrop|25|mobname=cockathrice}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Iron shortsword|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Steel dagger|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Iron boots|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Iron javelin|quantity=5|rarity=1/128|rolls=3}}
+{{DropsLine|name=Steel longsword|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Mystic boots (light)|quantity=1|rarity=1/512|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Nature rune|quantity=2|rarity=6/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=4|rarity=4/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=6|rarity=2/128|rolls=3}}
+{{DropsLine|name=Law rune|quantity=2|rarity=3/128|rolls=3}}
+{{DropsLine|name=Water rune|quantity=2|rarity=2/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=7|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|10/128}}
+{{DropsTableHead}}
+{{HerbDropLines|10/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{GeneralSeedDropTableInfo|18/128}}
+{{DropsTableHead}}
+{{GeneralSeedDropLines|18/128|89|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=15|rarity=16/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=28|rarity=12/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=62|rarity=4/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Limpwurt root|quantity=1|rarity=21/128|rolls=3}}
+{{DropsLine|name=Energy potion(2)|quantity=1|rarity=12/128|rolls=3}}
+{{DropsLine|name=Energy potion(4)|quantity=1|rarity=4/128|rolls=3}}
+{{DropsLine|name=Nothing|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|2/128|chaostalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLineClue|type=medium|rarity=10/128}}
+{{DropsLine|name=Cockatrice head|quantity=1|rarity=1/1000|gemw=No}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|25}}
+
+==Collection log==
+Cockathrices have 7 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Cockatrice head|cname6=Mystic boots (light)|cname7=Iron boots}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 19 August 2026
+|update = Summer Sweep Up - Hunter & Skilling
+|change = Drops of 5 coins (12/128), 42 coins (3/128), and 1 coin (1/128) have been replaced by energy potion(2) at 12/128 and energy potion(4) at 4/128.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The cockathrice was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Cockatrice.png|center|300x150px]]
+|[[File:Cockathrice.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

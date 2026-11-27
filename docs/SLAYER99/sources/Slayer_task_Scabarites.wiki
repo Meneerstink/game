@@ -1,0 +1,153 @@
+{{Infobox Slayer
+|name = Scabarites
+|skillreq = None
+|combatreq = {{SCP|Combat|85}}
+|otherreq = Partial completion of [[Contact!]]
+|nieve = 30-60, (130-170)
+|id = No
+}}
+Scabarites refers to any of the minions of Scabaras. They are fairly strong monsters that can hit rather hard. To receive them as a Slayer assignment, players must have completed most of the [[Contact!]] quest.
+
+When given Scabarites as a [[Slayer task]], only [[small scarab]]s, [[scarab swarm]]s, [[locust rider]]s, and [[Scarab Mage|scarab mage]]s will count, along with the [[Giant Scarab]] in [[Nightmare Zone]].
+
+==Slayer strategy==
+===Low level===
+The safest and fastest way to complete a scabarite task is to kill [[small scarab]]s in the [[Uzer Mastaba]], which requires partial completion of [[The Curse of Arrav]]. Small scarabs have only 40 [[Hitpoints]]; their low [[Defence]] level and non-existent [[Strength]] level makes them fast to kill and easy to defend against. However, they do not drop anything when killed.
+
+===Travel to Sophanem===
+* If you have completed [[Icthlarin's Little Helper]], the [[magic carpet]] system can be used to travel to [[Sophanem]] from southern [[Pollnivneach]]
+** Getting to [[Pollnivneach]] can be done by magic carpet or a teleport to [[POH portal]] from a [[Construct. cape|Construction cape]], a [[Teleport to house (redirected)|redirected teleport to house]], or [[Teleport to house]].
+** Travelling from [[Nardah]] to [[Sophanem]] can be done by magic carpet to [[Pollnivneach]] or running south-west.
+* [[Pharaoh's sceptre]] will teleport you directly inside the [[Pyramid Plunder]] minigame, with the [[Jalsavrah Pyramid|Jalsavrah]] option.
+* [[Fairy ring]] code {{Fairycode|AKP}} is just south of Sophanem and becomes accessible once players access the necropolis during [[Beneath Cursed Sands]]. It requires 62 [[Agility]] to cross the river shortcut.
+* [[Fairy ring]] code {{Fairycode|DLQ}} is some distance away, north of [[Nardah]], but is an option if none of the above are available.
+
+===Sustainable Setup===
+[[File:Sophanem dungeon map.png|thumb|A map of the Sophanem Dungeon. Note the location of the scarab mages and locust riders.]]
+A good and sustainable setup is to use full [[Guthan the Infested's equipment|Guthan's]] equipment to kill [[locust rider]]s in the [[Sophanem Dungeon]]. Use [[Protect from Missiles]] in the downtime between healing with Guthan's or food. They use [[ranged]] attacks that '''''can hit over 20''''' on lower- and mid-levelled players. With this setup, you fight one locust rider at a time; they respawn rapidly. Locust riders frequently drop 2,000 [[coins]] and noted items. They will occasionally drop un-noted [[bass]] for longer sustainability. 
+
+While slower to kill, these Scabarites are located close to the dungeon entrance - just to the west - making it easy to [[bank]] up the ladder and restore [[Prayer]] points in [[Sophanem]]. This also makes it easy to stay in one spot and avoid other aggressive enemies and traps. Another alternative is to use [[Protect from Magic]] and fight [[scarab mage]]s, also near the dungeon entrance. 
+
+'''Be mindful of the floor trap at the entrance of this level.''' Make sure to bring a [[lantern]] or another [[light source]]. '''Bring a tinderbox in-case your light source is extinguished, as well as an emergency teleport.'''
+
+=== '''Simple Setup''' ===
+Recommended Item: Kandarin headgear 1+ or other unextinguishable light source
+
+A simple way to deal with this task without a [[dwarf multicannon]] or Barrows, is to head to the north-west side of the [[Sophanem Dungeon]] maze, where 2 [[scarab mage]]s spawn. Because this spot is close to the entrance of the maze, which contains a bank and an [[altar]], it is possible to complete the task using minimal supplies. The mages attack very slowly, allowing for easy prayer flicking. Sometimes the mages will also waste an attack either extinguishing your light, or summoning a [[scarab swarm]] (which also count for the task). Additionally the mages also drop cooked bass, and noted raw lobsters, and respawn relatively quickly, allowing for alternating kills between the two close spawns.
+
+===Fastest Experience===
+A fast, but more dangerous method, is to to use the [[dwarf multicannon]] and melee in the [[Sophanem Dungeon]] lower floors. Bring [[Prayer potion]]s and high-healing [[food]] such as [[shark]]. After banking at [[Sophanem]], go down the ladder and head west past the [[scarab mage]]s. Deactivate the nearby trap and go down the ladder (labelled "2" on the above map). Run to the north-west ladder ("1") and go up. Run as far south as possible and take the ladder to the west ("7").
+
+Set the cannon up in the middle of the room and pray [[Protect from Missiles]] since the [[locust rider]]s hit quite often. With this method, Scabarite tasks take minimal time. '''It is recommended to keep HP 50+ and manually target the scarab mages.''' Alternatively, you could place your cannon and walk back up the stairs and keep going back and forth to add more [[cannonball]]s. This lengthens the amount of time it takes to complete the task but lowers your time on the dangerous dungeon floor.
+
+==Slayer Unlocks==
+{{Main|Slayer reward point}}
+{|class="wikitable sortable lighttable align-left-2 align-left-4" style="text-align:center;"
+!colspan="2"| Unlock
+!Points cost
+!Notes
+|-
+|[[File:Locust rider icon.png|link=]]
+|Get scabaright on it
+|50
+|Number of [[scabarite]]s assigned is increased to 130-170.
+|}
+
+==Monster Variants==
+{|class = "wikitable sortable"
+!Monster
+!Combat level
+!Slayer XP
+!Locations
+!Notes
+|-
+|[[Scarab Mage]]
+|93
+|51.2
+|[[Sophanem Dungeon]]
+|
+|-
+|[[Locust rider]]
+|98
+|92.5
+|[[Sophanem Dungeon]]
+|
+|-
+|[[Scarab swarm]]
+|98
+|1
+|[[Sophanem Dungeon]]
+|Not recommended
+|-
+|[[Small scarab]]
+|41
+|40
+|[[Uzer Mastaba]]
+|Requires partial completion of [[The Curse of Arrav]].
+|-
+|[[Giant Scarab]]
+|191 (normal), 316 (hard)
+|137 (normal), 280.5 (hard)
+|[[Nightmare Zone]]
+|
+|-
+|}
+
+==Location Comparison==
+{|class = "wikitable sortable align-center-3"
+!Location
+!Maplink
+!Amount
+!Multicombat
+!Cannonable
+!Safespottable
+!Notes
+|-
+|[[Sophanem Dungeon]] (cavern level)
+|{{Map|type=maplink
+|name = Locust rider
+|location = [[Sophanem Dungeon]] (cavern level)
+|ptype = monster
+|levels = 98, 106
+|mapID = -1
+|2377,4259|2378,4231|2378,4270|2384,4248|2384,4259|2388,4255|2394,4240|2395,4270|2399,4259|2400,4237|2403,4252|2406,4240|2408,4260|2410,4231|2412,4270|2414,4245|2374,4272|2376,4254|2380,4243|2387,4251|2388,4260|2391,4276|2398,4241|2400,4269|2403,4262|2407,4274|2409,4242|2377,4271|2379,4234|2380,4256|2383,4230|2386,4252|2386,4281|2390,4235|2392,4273|2400,4256|2401,4240|2402,4233|2404,4249|2405,4260|2407,4243|2413,4232|2413,4273|2420,4263|2421,4248
+|mtype = pin
+}}
+|27 [[locust rider]]s,  18 [[Scarab Mage|scarab mage]]s
+|{{Yes}}
+|{{Yes}}
+|{{No}}
+|
+|-
+|[[Sophanem Dungeon]] (maze level)
+|{{Map|type=maplink
+|name = Locust rider
+|location = [[Sophanem Dungeon]] (maze level)
+|ptype = monster
+|levels = 98
+|mapID = -1
+|plane = 2
+|2140,4392|2147,4356|2124,4404|2125,4388|2125,4411|2127,4370|2137,4372|2144,4392|2149,4411|2153,4392|2156,4357|2159,4362
+|mtype = pin
+}}
+|2 [[locust rider]]s,  10 [[Scarab Mage|scarab mage]]s
+|{{Yes}}
+|{{No}}
+|{{No}}
+|-
+|[[Uzer Mastaba]]
+|{{Map|type=maplink
+|name = Small scarab
+|location = [[Uzer Mastaba]] - lower level
+|ptype = monster
+|levels = 41
+|mapID = -1
+|plane = 0
+|x:3889,y:4724|x:3886,y:4721|x:3888,y:4721|x:3891,y:4686|x:3889,y:4683|x:3861,y:4695|x:3862,y:4692|x:3861,y:4687|x:3866,y:4693|x:3867,y:4690|x:3869,y:4687|x:3865,y:4688|x:3872,y:4683|x:3871,y:4682|x:3875,y:4682|x:3877,y:4691|x:3889,y:4683|x:3879,y:4687|x:3880,y:4688|mtype = pin
+}}
+|19 [[small scarab]]s
+|{{No}}
+|{{No}}
+|{{No}}
+|
+|}

@@ -1,0 +1,137 @@
+{{HasTask|Crawling hands}}
+{{Infobox Monster
+|name = Crushing hand
+|image = [[File:Crushing hand.png|250px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 45
+|size = 3
+|examine = That is quite some-thing.
+|attributes = undead
+|xpbonus = 0
+|max hit = 5
+|aggressive = No
+|poisonous = No
+|attack style = [[Crush]]
+|attack speed = 4
+|slaylvl = 5
+|slayxp = 550
+|cat = Crawling Hands
+|assignedby = turael,spria,mazchna, Mortimer
+|hitpoints = 55
+|att = 45
+|str = 42
+|def = 14
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|id = 7388
+|leagueRegion = Morytania
+}}
+The '''crushing hand''' is a [[superior]] variant of the [[crawling hand]]. It has a chance of spawning after killing a crawling hand if you have purchased the unlock ''Bigger and Badder'' for 50 [[Slayer reward point]]s from any [[Slayer master]].
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior Slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=65536}}
+
+{{AverageSuperiorDrop|5|mobname=crushing hand}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Gloves===
+{{DropsTableHead}}
+{{DropsLine|name=Leather gloves|quantity=1|rarity=21/128|rolls=3}}
+{{DropsLine|name=Purple gloves|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Yellow gloves|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Red gloves|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Teal gloves|quantity=1|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Jewellery===
+{{DropsTableHead}}
+{{DropsLine|name=Gold ring|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Sapphire ring|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Emerald ring|quantity=1|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Nothing|rarity=53/128|rolls=3}}
+{{DropsLine|name=Coins|quantity=8|rarity=24/128|rolls=3}}
+{{DropsLine|name=Energy potion(4)|quantity=1|rarity=13/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|2/128|naturetalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Crawling hand bone|quantity=1|rarity=Always|raritynotes=<ref group=d>Crawling hand bones are only dropped during [[Rag and Bone Man III]].</ref>|gemw=No}}
+{{DropsLine|name=Crawling hand (item)|quantity=1|rarity=1/500|raritynotes={{CiteForum|author=Envision|url=https://reldo.runescape.wiki/i/108912|title=Drop Rates V2|postdate=22 April 2014}}|gemw=No}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|5}}
+
+==Collection log==
+Crushing hands have 5 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Crawling hand}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 16 September 2026
+|update = Summer Sweep-Up Pet Improvements & More
+|change = Energy potion(2) are no longer dropped. 8 coins are back to dropping at a rate of 24/128. The drop rate of energy potion(4) has been reduced from 22/128 to 13/128.
+}}
+{{Subject changes
+|date = 19 August 2026
+|update = Summer Sweep Up - Hunter & Skilling
+|change = Crawling hands now commonly drop [[energy potions]]. Energy potion(2) replaces drops of 8 coins (24/128), and energy potion(4) replaces 5 coins (22/128).
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The crushing hand was given a [[graphical update]] to be more distinguishable from their regular variants.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Crawling Hand.png|center|300x150px]]
+|[[File:Crushing hand.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==Trivia==
+*The examine text is likely a reference to "Thing", a crawling hand from the series ''{{wp|The Addams Family}}''.
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

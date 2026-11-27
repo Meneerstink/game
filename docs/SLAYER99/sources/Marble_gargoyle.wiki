@@ -1,0 +1,189 @@
+{{HasTask|Gargoyles}}
+{{Infobox Monster
+|name = Marble gargoyle
+|image = [[File:Marble gargoyle.png|300px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 349
+|size = 3
+|examine = Am I losing my marbles?
+|attributes = Golem
+|xpbonus = 2.5
+|max hit = 26 (melee)
+30 (ranged)
+38 (special)
+|aggressive = No
+|poisonous = No
+|attack style = [[Slash]], [[Ranged]], [[Magic]] (special)
+|attack speed = 4
+|slaylvl = 75
+|slayxp = 2768
+|cat = Gargoyles
+|assignedby = vannaka,chaeldar,konar,nieve,duradel, Mortimer
+|hitpoints = 270
+|att = 230
+|str = 250
+|def = 190
+|mage = 1
+|range = 220
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 20
+|dstab = 50
+|dslash = 50
+|dcrush = 0
+|dmagic = 50
+|dlight = 50
+|dstandard = 50
+|dheavy = 50
+|elementalweaknesstype = Earth
+|elementalweaknesspercent = 40
+|poisonresistance = 100
+|venomresistance = 100
+|id = 7407,7408
+|leagueRegion = Morytania
+}}
+[[File:Gargoyle icon.png|left]]
+The '''marble gargoyle''' is a [[superior]] variant of the [[gargoyle]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point]]s from any [[Slayer master]].
+
+Unlike most other superior monsters, marble gargoyles use two combat styles: melee and ranged. Both its standard attacks can hit very high, though they are somewhat inaccurate. Players should [[Protect from Missiles]] to take the least damage unless wearing equipment with high ranged defence. Attacking from a distance with Protect from Missiles and a magic or ranged weapon negates all damage, excluding the special attack. 
+
+In combat, the marble gargoyle will occasionally launch a grey ball towards the player. If hit by the projectile (magic), it will inflict up to 38 damage and [[Freeze|immobilise]] the player for a few seconds. The message box states "''You have been trapped in stone!''" when this occurs. Players are able to avoid this attack by moving at least one [[Game square|tile]] away from their original position once the projectile is launched. It is possible for nearby gargoyles to attack the player until the marble gargoyle uses melee or ranged.
+
+[[File:Marble gargoyle special attack.png|thumb|right|250px|A marble gargoyle fires its special attack.]]
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|jagex=yes}}{{CiteTwitter|author=Mod Ash|url=https://twitter.com/JagexAsh/status/1006920421080518657|date=13 June 2018|archiveurl=https://reldo.runescape.wiki/i/101420|archivedate=26 May 2020|quote=[https://pbs.twimg.com/media/DflMyA6X4AEtgvu.jpg:large]|name=twitter}}
+
+{{AverageSuperiorDrop|75|mobname=marble gargoyle}}
+
+{{Average drop value|mobname=marble gargoyle|brimstone=yes}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Morytania&Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Pre-roll===
+{{DropsTableHead}}
+{{DropsLine|name=Granite maul|quantity=1|rarity=1/256|rolls=3}}
+{{DropsLine|name=Mystic robe top (dark)|quantity=1|rarity=1/512|rolls=3}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Adamant platelegs|quantity=1|rarity=4/128|rolls=3}}
+{{DropsLine|name=Rune full helm|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Rune 2h sword|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Adamant boots|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune battleaxe|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune platelegs|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Fire rune|quantity=75|rarity=10/128|rolls=3}}
+{{DropsLine|name=Chaos rune|quantity=30|rarity=8/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=150|rarity=6/128|rolls=3}}
+{{DropsLine|name=Death rune|quantity=15|rarity=5/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Materials===
+{{DropsTableHead}}
+{{DropsLine|name=Gold ore|quantity=10-20 (noted)|rarity=10/128|rolls=3}}
+{{DropsLine|name=Pure essence|quantity=150 (noted)|rarity=6/128|rolls=3}}
+{{DropsLine|name=Steel bar|quantity=15 (noted)|rarity=6/128|rolls=3}}
+{{DropsLine|name=Gold bar|quantity=10-15 (noted)|rarity=3/128|rolls=3}}
+{{DropsLine|name=Mithril bar|quantity=15 (noted)|rarity=2/128|rolls=3}}
+{{DropsLine|name=Runite ore|quantity=1|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=400-800|rarity=28/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=500-1000|rarity=20/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=10000|rarity=5/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/128|naturetalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLineClue|type=hard|rarity=10/128}}
+{{DropsLine|name=Brittle key|quantity=1|rarity=1/150|raritynotes=<ref group='d'>Brittle keys are only dropped if the player has not unlocked the roof access, does not have one in their bank or inventory, and has gargoyles as their current [[Slayer task]].</ref>|gemw=No}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|75}}
+
+==Collection log==
+Marble gargoyles have 7 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Granite maul|cname6=Mystic robe top (dark)|cname7=Adamant boots}}
+
+==Concept art==
+<gallery>
+Marble gargoyle model.gif
+Marble gargoyle model 2.gif
+</gallery>
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 27 August 2025
+|update = Summer Sweep Up Slayer & More
+|change = Marble gargoyles are now vulnerable to [[golembane weapons]].
+}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = Marble gargoyles now have a 40% [[elemental weakness]] to [[earth spells]].
+}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes
+|date = 1 November 2017
+|update = King of the Skill, Grotesque Guardians Changes and QoL
+|poll = Old School Content Poll 55: Grotesque Guardians, etc.
+|change = The marble gargoyle was given another graphical update, and also had the appearance of its binding projectile changed from two squiggly purple lines (resembling a [[Monk of Zamorak]]'s Magic attack) to a large grey ball.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The marble gargoyle was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Marble gargoyle v1.png|center|300x150px]]
+|[[File:Marble gargoyle v2.png|center|300x150px]]
+|[[File:Marble gargoyle.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>1 November 2017
+|1 November 2017 –<br/>present
+|}
+
+==Trivia==
+* Unlike other superior foes, the marble gargoyle has a higher [[combat level]] than its boss variant, the [[Grotesque Guardians]], despite being much easier to kill. This is due to the boss's hitpoint reduction in a later update.
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

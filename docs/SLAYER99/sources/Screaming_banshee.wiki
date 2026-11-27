@@ -1,0 +1,152 @@
+{{HasTask|Banshees}}
+{{Infobox Monster
+|name = Screaming banshee
+|image = [[File:Screaming banshee.png|180px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 70
+|size = 3
+|examine = Scream if you want to go faster.
+|attributes = undead, spectral
+|xpbonus = 0
+|max hit = 7
+|aggressive = No
+|poisonous = No
+|attack style = [[Magical melee]]
+|attack speed = 4
+|slaylvl = 15
+|slayxp = 610
+|cat = Banshees
+|assignedby = turael,spria,mazchna, Mortimer
+|hitpoints = 61
+|att = 65
+|str = 61
+|def = 56
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 13
+|dslash = 13
+|dcrush = 13
+|dmagic = 0
+|dlight = 13
+|dstandard = 13
+|dheavy = 13
+|elementalweaknesstype = Air
+|elementalweaknesspercent = 40
+|poisonresistance = 100
+|venomresistance = 100
+|id = 7390
+|leagueRegion = Morytania
+}}
+[[File:Banshee icon.png|left]]
+The '''screaming banshee''' is a [[superior]] variant of the [[banshee]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]].
+
+==Prayer info==
+{{Prayer info
+|name = Screaming banshee
+|level = 40
+|xp = 12.2
+|type = spectral
+}}
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=64500}}
+
+{{AverageSuperiorDrop|15|mobname=screaming banshee}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Iron mace|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Iron dagger|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Iron kiteshield|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Mystic gloves (dark)|quantity=1|rarity=1/512|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Air rune|quantity=3|rarity=3/128|rolls=3}}
+{{DropsLine|name=Cosmic rune|quantity=2|rarity=3/128|rolls=3}}
+{{DropsLine|name=Chaos rune|quantity=3|rarity=2/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=7|rarity=1/128|rolls=3}}
+{{DropsLine|name=Chaos rune|quantity=7|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|34/128}}
+{{DropsTableHead}}
+{{HerbDropLines|34/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=26|rarity=8/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=35|rarity=8/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Pure essence|quantity=13 (noted)|rarity=22/128|rolls=3}}
+{{DropsLine|name=Energy potion(4)|quantity=2 (noted)|rarity=21/128|rolls=3}}
+{{DropsLine|name=Energy potion(2)|quantity=1|rarity=10/128|rolls=3}}
+{{DropsLine|name=Fishing bait|quantity=7|rarity=5/128|rolls=3}}
+{{DropsLine|name=Eye of newt|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Iron ore|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|2/128|naturetalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLineClue|type=easy|rarity=10/128}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|15}}
+
+==Collection log==
+Screaming banshees have 5 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Mystic gloves (dark)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 19 August 2026
+|update = Summer Sweep Up - Hunter & Skilling
+|change = Banshees now drop [[energy potion]]s, with energy potion(2) replacing drops of 13 coins, and two noted energy potion(4) replacing drops of 15 fishing bait.
+}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = Screaming banshees now have a 40% elemental weakness to [[air spells]].
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The screaming banshee was given a [[graphical update]] to be more distinguishable from their regular variants.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Banshee.png|center|300x150px]]
+|[[File:Screaming banshee.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

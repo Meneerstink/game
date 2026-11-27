@@ -136,6 +136,13 @@ suspend fun giveTask(
 ) {
     val player = it.player
 
+    if (player.attr[SlayerBossTasks.PENDING] == true) {
+        val boss = SlayerBossTasks.current(player) ?: return
+        val amount = it.inputInt("How many ${boss.assignment.identifier} would you like to slay? (${boss.amount.first}-${boss.amount.last})")
+        if (SlayerBossTasks.finish(player, amount)) player.message("Your task is to kill $amount ${boss.assignment.identifier}.")
+        return
+    }
+
     if (player.attr.has(SLAYER_ASSIGNMENT)) {
         if (slayerMaster == SlayerMaster.TURAEL && SlayerMaster.getMaster(player.attr[SLAYER_MASTER] ?: -1) != SlayerMaster.SPRIA &&
             SlayerMaster.getMaster(player.attr[SLAYER_MASTER] ?: -1) != SlayerMaster.TURAEL &&
@@ -204,6 +211,18 @@ suspend fun giveTask(
             }
 
         val amount = SlayerTaskTable.amount(player, selectedAssignment, slayerMaster)
+        if (selectedAssignment.assignment == gg.rsmod.game.model.combat.SlayerAssignment.BOSS) {
+            val bosses = SlayerBossTasks.eligible(player)
+            if (bosses.isEmpty()) return
+            val boss = bosses[world.random(bosses.size - 1)]
+            if (!SlayerBossTasks.reserve(player, slayerMaster, boss, if (chosen != null) SLAUGHTER_COST else 0)) return
+            val count = it.inputInt("How many ${boss.assignment.identifier} would you like to slay? (${boss.amount.first}-${boss.amount.last})")
+            if (SlayerBossTasks.finish(player, count)) {
+                gg.rsmod.plugins.content.diaries.Diaries.event(player, "slayer_task:${slayerMaster.name.lowercase()}")
+                player.message("Your task is to kill $count ${boss.assignment.identifier}.")
+            }
+            return
+        }
         if (!SlayerTasks.assign(player, slayerMaster, selectedAssignment, world.random(amount), if (chosen != null) SLAUGHTER_COST else 0)) return
         if (chosen != null) player.message("You pay $SLAUGHTER_COST Slayer points to choose your own task.")
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "slayer_task:${slayerMaster.name.lowercase()}") // DIARIES-OSRS Varrock medium 9 (Vannaka)

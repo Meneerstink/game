@@ -1,0 +1,151 @@
+{{HasTask|Basilisks}}
+{{Confuse|Monstrous Basilisk (The Fremennik Exiles)}}
+{{Infobox Monster
+|name = Monstrous basilisk
+|image = [[File:Monstrous basilisk.png|280px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 135
+|size = 3
+|examine = Let's hope I have some phoenix tears.
+|xpbonus = 0
+|max hit = 11
+|aggressive = No
+|poisonous = No
+|attack style = [[Slash]]
+|attack speed = 4
+|slaylvl = 40
+|slayxp = 1700
+|cat = Basilisks
+|assignedby = vannaka,chaeldar,konar,nieve,duradel, Mortimer
+|hitpoints = 170
+|att = 88
+|str = 98
+|def = 130
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 35
+|dslash = 35
+|dcrush = 0
+|dmagic = 35
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|id = 7395
+|leagueRegion = Fremennik
+}}
+The '''monstrous basilisk''' is a [[superior]] variant of the [[basilisk]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point]]s from any [[Slayer master]]. Like their standard variant, a [[mirror shield]] or [[V's shield]] is required to safely engage them, as otherwise the player will take rapid damage and have their stats drained.
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=48470}}
+
+{{AverageSuperiorDrop|40|mobname=monstrous basilisk}}
+
+{{Average drop value|brimstone=yes}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Fremennik&Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Mithril axe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Mithril spear|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Steel battleaxe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Adamant full helm|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune dagger|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Mystic hat (light)|quantity=1|rarity=1/512|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Water rune|quantity=75|rarity=8/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=15|rarity=5/128|rolls=3}}
+{{DropsLine|name=Law rune|quantity=3|rarity=3/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=37|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|35/128}}
+{{DropsTableHead}}
+{{HerbDropLines|35/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Materials===
+{{DropsTableHead}}
+{{DropsLine|name=Adamantite ore|quantity=1|rarity=3/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+''The overall chance of rolling a coin drop is 57/128 with an average value of {{Coins|102}}.''
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=44|rarity=29/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=200|rarity=17/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=132|rarity=5/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=11|rarity=5/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=440|rarity=1/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/128|chaostalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Basilisk bone|quantity=1|rarity=Always|raritynotes=<ref group=d>Basilisks bone are only dropped during [[Rag and Bone Man II]].</ref>|gemw=No}}
+{{DropsLine|name=Basilisk head|quantity=1|rarity=1/2000|gemw=No}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|40}}
+
+==Collection log==
+Monstrous basilisks have 6 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Basilisk head|cname6=Mystic hat (light)}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The monstrous basilisk was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Monstrous basilisk v1.png|center|300x150px]]
+|[[File:Monstrous basilisk.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==Trivia==
+*The monster's examine text is a reference to the ''{{wp|Harry Potter}}'' series, in which phoenix tears are one of the only cures for a basilisk's powerful venom. However, basilisks in ''[[Old School RuneScape]]'' aren't venomous.
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

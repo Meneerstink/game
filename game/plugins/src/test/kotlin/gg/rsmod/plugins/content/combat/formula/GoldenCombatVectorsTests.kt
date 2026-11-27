@@ -451,6 +451,7 @@ class GoldenCombatVectorsTests {
         }
         if (slayerAssignment != null) {
             attr[SLAYER_ASSIGNMENT] = slayerAssignment.identifier
+            attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT] = 1
         }
         every { player.attr } returns attr
 

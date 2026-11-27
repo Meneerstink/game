@@ -215,6 +215,7 @@ class TargetModifiersTests {
         val attr = AttributeMap()
         if (assignment != null) {
             attr[SLAYER_ASSIGNMENT] = assignment.identifier
+            attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT] = 1
         }
         every { player.attr } returns attr
         return player

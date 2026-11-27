@@ -6,6 +6,9 @@ package gg.rsmod.game.model.combat
 enum class SlayerAssignment(
     val identifier: String,
 ) {
+    KING_BLACK_DRAGON("King Black Dragon"), KALPHITE_QUEEN("Kalphite Queen"), DAGANNOTH_KINGS("Dagannoth Kings"),
+    GIANT_MOLE("Giant Mole"), COMMANDER_ZILYANA("Commander Zilyana"), GENERAL_GRAARDOR("General Graardor"),
+    KRIL_TSUTSAROTH("K'ril Tsutsaroth"), KREEARRA("Kree'arra"), BARROWS_BROTHERS("Barrows brothers"),
     ANKOU("Ankous"),
     ABERRANT_SPECTRE("Aberrant spectres"),
     ABYSSAL_DEMON("Abyssal Demons"),
@@ -113,4 +116,7 @@ enum class SlayerAssignment(
     SUQAHS("Suqahs"),
     WATERFIENDS("Waterfiends"),
     WILDERNESS_BOSSES_DEMI_BOSSES("Wilderness bosses / demi-bosses"),
+
+    // SLAYER-99: identifiers from pinned OSRS task tables (existing saves keep their old identifiers).
+    AVIANSIE("Aviansie"),
 }

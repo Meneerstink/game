@@ -1,0 +1,178 @@
+{{external|rs=Abyssal demon (elite)}}
+{{HasTask|Abyssal demons}}
+{{Infobox Monster
+|name = Greater abyssal demon
+|image = [[File:Greater abyssal demon.png|200px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 342
+|size = 1
+|examine = A greater denizen of the Abyss.
+|attributes = demon
+|xpbonus = 5
+|max hit = 27
+|aggressive = No
+|poisonous = No
+|attack style = [[Stab]]
+|attack speed = 4
+|slaylvl = 85
+|slayxp = 4200
+|cat = Abyssal Demons
+|assignedby = vannaka,chaeldar,konar,nieve,duradel, Mortimer
+|hitpoints = 400
+|att = 300
+|str = 260
+|def = 240
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 50
+|dslash = 50
+|dcrush = 50
+|dmagic = 0
+|dlight = 50
+|dstandard = 50
+|dheavy = 50
+|poisonresistance = 100
+|venomresistance = 100
+|dropversion = Wilderness Slayer Cave superior
+|id = 7410
+|leagueRegion = General, Kourend, Morytania, Wilderness
+}}
+[[File:Abyssal demon icon.png|left]]
+The '''greater abyssal demon''' is a [[superior]] variant of the [[abyssal demon]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point|Slayer reward points]] from any [[Slayer master]].
+
+Periodically, the greater abyssal demon will teleport around the player four times, increasing its attack speed to 1 (0.6 seconds) for the duration of the teleport. Each of these attacks will always land as a [[successful hit]] that is very likely to deal over 20 damage, which can quickly kill a player if they are not paying attention. Using [[Protect from Melee]] will prevent damage. The demon will only use this attack when in melee range, and it unlike its lesser brethren, does not teleport itself or the player outside of this attack.
+
+Like all demons, the greater abyssal demon is weak against [[demonbane weapons]].
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=1142066}}
+
+{{AverageSuperiorDrop|85|mobname=greater abyssal demon}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Abyssal ashes|quantity=1|rarity=Always}}
+{{DropsLine|name=Ensouled abyssal head|quantity=1|rarity=Always}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Black shortsword|quantity=1|rarity=4/128|rolls=3}}
+{{DropsLine|name=Steel battleaxe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Black axe|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune chainbody|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune med helm|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Abyssal whip|quantity=1|rarity=1/512|rolls=3|raritynotes={{CiteForum|author=Envision|url=https://reldo.runescape.wiki/i/108912|title=Drop Rates V2|postdate=22 April 2014|name=drop}}}}
+{{DropsLine|name=Abyssal dagger|quantity=1|rarity=1/32000|rolls=3|raritynotes={{CiteGeneral|url=http://services.runescape.com/m=news/item-incinerator?oldschool=1|title=Update: Item Incinerator|author=Jagex|accessdate=2019-03-10}}}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|19/128}}
+{{DropsTableHead}}
+{{HerbDropLines|19/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+''The overall chance of rolling a coin drop is 58/128 with an average value of {{Coins|130}}.''
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=132|rarity=35/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=220|rarity=9/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=30|rarity=7/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=44|rarity=6/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=460|rarity=1/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead}}
+{{DropsLine|name=Air rune|quantity=50|rarity=8/128|rolls=3}}
+{{DropsLine|name=Chaos rune|quantity=10|rarity=6/128|rolls=3}}
+{{DropsLine|name=Pure essence|quantity=60 (noted)|rarity=5/128|rolls=3}}
+{{DropsLine|name=Blood rune|quantity=7|rarity=4/128|rolls=3}}
+{{DropsLine|name=Lobster|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Adamantite bar|quantity=1|rarity=2/128|rolls=3}}
+{{DropsLine|name=Law rune|quantity=3|rarity=1/128|rolls=3}}
+{{DropsLine|name=Cosmic talisman|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Chaos talisman|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Defence potion(3)|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Rare and Gem drop table===
+{{RareDropTable|2/128|5/128|naturetalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLineClue|type=hard|rarity=10/128|raritynotes={{NamedRef|drop}}{{CiteGeneral|url=http://services.runescape.com/m=news/superior-slayer-encounters?oldschool=1|title=Update: Superior Slayer Encounters|author=Jagex|accessdate=2019-03-10|name=drop2}}}}
+{{DropsLineClue|type=elite|rarity=1/120|raritynotes={{NamedRef|drop}}{{NamedRef|drop2}}}}
+{{DropsLine|name=Abyssal head|quantity=1|rarity=1/6000|raritynotes={{NamedRef|drop}}|gemw=No}}
+{{DropsTableBottom}}
+
+===Catacombs tertiary===
+{{CatacombsDropTable|hitpoints=400|superior=yes|catacombsonly=yes|leagueRegion=Kourend}}
+
+===Wilderness Slayer Cave tertiary===
+{{WildernessSlayerDropTable|combat=342|hitpoints=400|slayerbonus=yes|revenant=yes|superior=yes|dropversion=Wilderness Slayer Cave superior}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|85}}
+
+==Collection log==
+Abyssal demons have 11 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Abyssal whip|cname2=Abyssal dagger|cname3=Abyssal head|cname4=Ancient shard|cname5=Dark totem base|cname6=Dark totem middle|cname7=Dark totem top|cname8=Mist battlestaff|cname9=Dust battlestaff|cname10=Eternal gem|cname11=Imbued heart}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes
+|daterange = 4 June –<br/>10 November 2021
+|change = The word "abyss" in its examine text was changed to "Abyss."
+}}
+{{Subject changes
+|date = 16 June 2021
+|update = A Kingdom Divided
+|poll = A Kingdom Divided
+|change = Greater abyssal demons now drop [[abyssal ashes]] in place of regular ashes.
+}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The greater abyssal demon was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Greater abyssal demon v1.png|center|300x150px]]
+|[[File:Greater abyssal demon.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==Trivia==
+*The graphical update to the greater abyssal demons made them smaller than normal abyssal demons.
+
+==References==
+{{Reflist}}
+{{Slayer monsters}}
+{{Demons}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

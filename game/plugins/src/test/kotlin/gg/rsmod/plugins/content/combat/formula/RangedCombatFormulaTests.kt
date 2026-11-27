@@ -95,6 +95,7 @@ class RangedCombatFormulaTests {
             AttributeMap().also {
                 it[gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT] =
                     gg.rsmod.game.model.combat.SlayerAssignment.BANSHEE.identifier
+                it[gg.rsmod.game.model.attr.SLAYER_AMOUNT] = 1
             }
         val hit = RangedCombatFormula.getMaxHit(player, onTask, 1.0, 1.0)
         // effectiveLevel = 107; max = ⌊0.5 + 107 × 84 / 640⌋ = 14, unchanged by the plain mask.

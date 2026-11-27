@@ -135,30 +135,10 @@ fun blockTask(
     player: Player,
     task: String,
 ) {
-    initBlockedTasks(player)
-    val rewardMaster = SlayerBlocks.master(player)
-    val blockedTasks = SlayerBlocks.tasks(player, rewardMaster)
-    val cost = SlayerBlocks.cost(rewardMaster)
-
-    if (player.attr[SLAYER_ASSIGNMENT] != task || player.attr[SLAYER_MASTER] != gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.getMaster(rewardMaster)?.id && player.attr[SLAYER_MASTER] != rewardMaster) {
-        player.message("You can only block this task with the master who assigned it.")
+    if (player.attr[SLAYER_ASSIGNMENT] != task || !SlayerBlocks.blockCurrent(player)) {
+        player.message("You need an eligible current task from this master, a free block slot and enough Slayer points.")
         return
     }
-    if (blockedTasks.size >= SlayerBlocks.slots(player)) {
-        player.message("You need more quest points to block another task.")
-        return
-    }
-    if (blockedTasks.contains(task)) {
-        player.message("You have already blocked the task: $task.")
-        return
-    }
-    if (!player.subtractSlayerPoints(cost)) {
-        player.message("You need $cost slayer points to block a task.")
-        return
-    }
-
-    blockedTasks.add(task)
-    player.removeSlayerAssignment()
     player.message("You have blocked the task: $task.")
     refreshPoints(player, ASSIGNMENT_INTERFACE)
     refreshBlockedTasks(player)
@@ -327,7 +307,7 @@ val abilities =
         74 to Ability(74, 400, QUICK_BLOWS),
         75 to Ability(75, 2000, ICE_STRYKER_NO_CAPE),
         76 to Ability(76, 300, BROAD_FLETCHING),
-        77 to Ability(77, 300, CRAFT_ROS),
+        77 to Ability(77, 150, CRAFT_ROS),
         78 to Ability(78, 400, SLAYER_HELM_CREATION),
     )
 
@@ -416,8 +396,7 @@ fun cancelSlayerTask(player: Player) {
         player.message("You need 30 points to cancel your current mission.")
         return
     }
-    if (player.attr.has(SLAYER_ASSIGNMENT) && player.subtractSlayerPoints(30)) {
-        player.removeSlayerAssignment()
+    if (gg.rsmod.plugins.content.skills.slayer.SlayerTasks.cancel(player)) {
         refreshPoints(player, ASSIGNMENT_INTERFACE)
         refreshBlockedTasks(player)
     } else {

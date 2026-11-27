@@ -20,7 +20,7 @@ enums.update({norm('Lizards'): 'DESERT_LIZARD', norm('Ankou'): 'ANKOU', norm('Bl
 quest_text = (ROOT / 'game/plugins/src/main/kotlin/gg/rsmod/plugins/content/quests/QuestList.kt').read_text()
 quests = set(re.findall(r'QuestListEntry\(\d+, "([^"]+)"', quest_text))
 aliases = {'Dragon Slayer I':'Dragon Slayer', 'Desert Treasure I':'Desert Treasure', "Mourning's End Part II":"Mourning's Ends Part II", 'Fairytale II - Cure a Queen':'Fairy Tale II - Cure a Queen'}
-parked = {'Drakes','Wyrms','Lizardmen','Lesser Nagua','Custodian stalker','Gryphons','Aquanites','Frost dragons','Warped creatures','Fossil Island Wyverns'}
+parked = {'Drakes','Wyrms','Lizardmen','Lesser Nagua','Custodian stalker','Gryphons','Aquanites','Frost dragons','Warped creatures','Fossil Island Wyverns','Araxytes','Smoke devils','Smoke Devils','Mutated zygomites','Mutated Zygomites','Scabarites','Terror dogs','Wall beasts'}
 unlocks = {'Aviansie':'Watch the Birdie','Basilisks':'Basilocked','Red dragons':'Seeing Red','TzHaar':'Hot Stuff','Vampyres':'Actual Vampyre Slayer'}
 
 # Global task list carries the complete list of named alternatives and superiors.
@@ -45,6 +45,8 @@ for t in rows:
     candidates = set(norm(x.split('/')[-1]) for x in t['alternatives'] + global_alts.get(key, [])) | {key}
     # Lizards have local native desert/small variants; named in the Wiki category.
     if enum == 'DESERT_LIZARD': candidates |= {norm(x) for x in ['Desert lizard','Small lizard','Lizard']}
+    if enum == 'WEREWOLVES': candidates.add(norm('Werewolf'))
+    if enum == 'TZHAAR': candidates = {norm(x) for x in ['TzHaar-Hur','TzHaar-Mej','TzHaar-Xil','TzHaar-Ket']}
     found = {v['name'].lower() for v in npcs.values() if norm(v['name']) in candidates and 'Attack' in v['ops']}
     names.setdefault(enum, set()).update(found)
 
@@ -93,3 +95,17 @@ with (base / 'variants.tsv').open('w',encoding='utf-8',newline='') as f:
 with (SOURCES.parent / 'excluded-tasks.tsv').open('w',encoding='utf-8',newline='') as f:
     w=csv.writer(f,delimiter='\t'); w.writerow(['master','task','reason']); w.writerows(excluded)
 print('accepted',len(accepted),'excluded',len(excluded),'variant categories',sum(bool(v) for v in names.values()))
+
+extensions = []
+text = (SOURCES / 'Slayer_Rewards.wiki').read_text(encoding='utf-8').split('===Extend===')[1].split('===Buy===')[0]
+supported = {r[1] for r in accepted} | {r['enum'] for r in rows if r['master']=='Krystilia'}
+for block in text.split('\n|-')[1:]:
+    cells = [s[1:].strip() for s in block.splitlines() if s.startswith('|') and not s.startswith(('|-', '|}'))]
+    if len(cells)<5:continue
+    category = next((enums.get(norm(n)) for n in links(cells[4]) if enums.get(norm(n)) in supported),None)
+    cost = re.fullmatch(r'\d+',cells[2])
+    if category and cost:
+        extensions.append([category,cells[1],int(cells[2]),'true' if '{{Yes' in cells[3] else 'false'])
+with (base/'extends.tsv').open('w',encoding='utf-8',newline='') as f:
+    w=csv.writer(f,delimiter='\t');w.writerow(['assignment','name','cost','free_toggle']);w.writerows(extensions)
+print('extensions',len(extensions))

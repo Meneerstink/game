@@ -1,0 +1,146 @@
+{{external|rs=Infernal Mage (elite)}}
+{{HasTask|Infernal Mages}}
+{{Infobox Monster
+|name = Malevolent Mage
+|image = [[File:Malevolent Mage.png|150px]]
+|release = [[15 September]] [[2016]]
+|update = Superior Slayer Encounters
+|members = Yes
+|combat = 162
+|size = 2
+|examine = The evil that men do lives on and on.
+|xpbonus = 0
+|max hit = 20
+|aggressive = No
+|poisonous = No
+|attack style = [[Magic]]
+|attack speed = 4
+|slaylvl = 45
+|slayxp = 1750
+|cat = Infernal Mages
+|assignedby = vannaka, Mortimer
+|hitpoints = 175
+|att = 1
+|str = 1
+|def = 135
+|mage = 175
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 0
+|dcrush = 0
+|dmagic = 75
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|immuneburn = Immune to weak burns
+|id = 7396
+|leagueRegion = Morytania
+}}
+The '''malevolent mage''' is a [[superior]] variant of the [[infernal mage]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point]]s from any [[Slayer master]].
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=31289}}
+
+{{AverageSuperiorDrop|45|mobname=malevolent mage}}
+
+===Pre-roll===
+{{DropsTableHead}}
+{{DropsLine|name=Lava battlestaff|quantity=1|rarity=1/1000|rolls=3}}
+{{DropsLine|name=Mystic boots (dark)|quantity=1|rarity=1/512|raritynotes={{NamedRef|Drop Rates V2}}|rolls=3}}
+{{DropsLine|name=Mystic hat (dark)|quantity=1|rarity=1/512|raritynotes={{CiteForum|author=Envision|url=https://reldo.runescape.wiki/i/108912|title=Drop Rates V2|postdate=22 April 2014|name=Drop Rates V2}}|rolls=3}}
+{{DropsTableBottom}}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Staves===
+{{DropsTableHead}}
+{{DropsLine|name=Staff|quantity=1|rarity=8/128|rolls=3}}
+{{DropsLine|name=Staff of fire|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Elemental runes===
+{{DropsTableHead}}
+{{DropsLine|name=Earth rune|quantity=10|rarity=6/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=10|rarity=6/128|rolls=3}}
+{{DropsLine|name=Earth rune|quantity=36|rarity=4/128|rolls=3}}
+{{DropsLine|name=Air rune|quantity=10|rarity=3/128|rolls=3}}
+{{DropsLine|name=Water rune|quantity=10|rarity=3/128|rolls=3}}
+{{DropsLine|name=Air rune|quantity=18|rarity=2/128|rolls=3}}
+{{DropsLine|name=Water rune|quantity=18|rarity=2/128|rolls=3}}
+{{DropsLine|name=Earth rune|quantity=18|rarity=2/128|rolls=3}}
+{{DropsLine|name=Fire rune|quantity=18|rarity=2/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Catalytic runes===
+{{DropsTableHead}}
+{{DropsLine|name=Mind rune|quantity=18|rarity=2/128|rolls=3}}
+{{DropsLine|name=Body rune|quantity=18|rarity=2/128|rolls=3}}
+{{DropsLine|name=Blood rune|quantity=4|rarity=2/128|rolls=3}}
+{{DropsLine|name=Death rune|quantity=7|rarity=18/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+''The overall chance of rolling a coin drop is 44/128 with an average value of {{Coins|4}}.''
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=1|rarity=19/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=2|rarity=14/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=4|rarity=8/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=29|rarity=3/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Nothing===
+{{DropsTableHead}}
+{{DropsLine|name=Nothing|quantity=1|rarity=1/8|rolls=3}}
+{{DropsTableBottom}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Fire ruby|quantity=1|rarity=1/64|rolls=3}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|45}}
+
+==Collection log==
+Malevolent Mages have 7 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Mystic boots (dark)|cname6=Mystic hat (dark)|cname7=Fire ruby}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 23 February 2017
+|update = Shift-Click Drop & QoL
+|poll = Old School Content Poll 50: Models, Anims and More
+|change = The malevolent mage was given a [[graphical update]] to be more distinguishable from their regular variant.
+}}
+{{Subject changes footer}}
+
+===Gallery (historical)===
+{|style="text-align: center" cellpadding="15"
+|[[File:Infernal Mage.png|center|300x150px]]
+|[[File:Malevolent Mage.png|center|300x150px]]
+|-
+|15 September 2016 –<br/>23 February 2017
+|23 February 2017 –<br/>present
+|}
+
+==Trivia==
+*The examine text refers to the song "The Evil That Men Do" by Iron Maiden.
+
+{{Slayer monsters}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

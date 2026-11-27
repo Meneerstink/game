@@ -1,0 +1,231 @@
+{{External|rs}}
+{{Otheruses|the Slayer monster|the superior variant|Spiked Turoth}}
+{{HasTask|Turoth}}
+{{Infobox Monster
+|version1 = Baby
+|version2 = Child
+|version3 = Mum
+|version4 = Dad
+|name = Turoth
+|image1 = [[File:Turoth (lv 83).png|200px]]
+|image2 = [[File:Turoth (lv 85).png|225px]]
+|image3 = [[File:Turoth (lv 87).png|250px]]
+|image4 = [[File:Turoth (lv 89).png|275px]]
+|release = [[26 January]] [[2005]]
+|update = Slayer Skill
+|members = Yes
+|combat1 = 83
+|combat2 = 85
+|combat3 = 87
+|combat4 = 89
+|size1 = 1
+|size2 = 1
+|size3 = 2
+|size4 = 2
+|examine1 = It's one small leg short!
+|examine2 = It's one leg short!
+|examine3 = She's one leg short!
+|examine4 = He's one big leg short!
+|attributes = leafy
+|xpbonus = 0
+|max hit1 = 9
+|max hit2 = 9
+|max hit3 = 10
+|max hit4 = 10
+|aggressive = No
+|poisonous = No
+|attack style = [[Stab]]
+|attack speed = 4
+|respawn = 15
+|slaylvl = 55
+|slayxp1 = 76
+|slayxp2 = 77
+|slayxp3 = 79
+|slayxp4 = 81
+|cat = Turoth
+|assignedby = vannaka,chaeldar,konar,nieve, Mortimer
+|hitpoints1 = 76
+|hitpoints2 = 77
+|hitpoints3 = 79
+|hitpoints4 = 81
+|att1 = 53
+|att2 = 54
+|att3 = 56
+|att4 = 58
+|str1 = 83
+|str2 = 84
+|str3 = 86
+|str4 = 88
+|def1 = 83
+|def2 = 84
+|def3 = 86
+|def4 = 88
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 20
+|dcrush = 20
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = Yes
+|immunethrall = Yes
+|id1 = 430
+|id2 = 429
+|id3 = 428
+|id4 = 427
+}}
+[[File:Turoth icon.png|left]]
+'''Turoth''' are [[Slayer monsters]] that require a [[Slayer]] level of 55 to kill. They are melee based, and as such [[Protect from Melee]] will negate all of their damage. They drop [[herbs]] and [[seeds]] commonly, though not as frequently as [[aberrant spectre]]s, as well as frequent [[nature rune]]s. In addition, they also drop the [[leaf-bladed sword]] and [[necklace of fangs]].
+
+Turoth, like [[kurask]], can only be damaged with [[leaf-bladed weapons]], [[broad arrows]] and [[broad bolts]], or the [[Magic Dart]] spell due to their thick hides.{{CiteNPC|npc=Slayer Master|quote=Turoth are large vicious creatures with thick hides. You'll need a Leaf-Tipped Spear, Sword or Battle-axe, Broad Arrows, or a Magic Dart to harm them.|loc=|notes=|name=}} Turoth are immune to other types of attacks, thereby establishing hidden skill requirements to kill them (particularly for [[ironmen]]). This also means the [[Dwarf Multicannon|dwarf multicannon]] is ineffective, and cannot be placed in this area. Though most of the means available for attacking them cannot inflict poison, it is still possible to inflict [[venom]] by using either a [[serpentine helm]] or a [[toxic staff of the dead]] with [[Magic dart|Magic Dart]].
+
+Although turoth are invulnerable to any damage from the [[eldritch Nightmare staff]], [[Saradomin godsword]], and [[toxic blowpipe]] special attacks, they will still heal the player as if it would have dealt damage, making them useful as special attack weapons during extended trips. The [[ancient mace]] special attack also restores [[Prayer point]]s equal to the damage that would have been dealt. [[Guthan the Infested's equipment|Guthan's equipment's]] set effect does '''not''' work.
+
+The majority of the Turoth in the [[Fremennik Slayer Dungeon]] are level 83 and 85, along with three level 87s, and one level 89.
+
+==Location==
+{{LocTableHead}}
+{{LocLine
+|name = Turoth
+|location = [[Fremennik Slayer Dungeon]] ({{Fairycode|ajr}})
+|levels = 83, 85, 87, 89
+|members = Yes
+|mapID = 17
+|plane = 0
+|x:2717,y:10007|x:2718,y:10006|x:2718,y:10008|x:2719,y:10011|x:2720,y:10003|x:2721,y:10003|x:2721,y:10009|x:2721,y:10014|x:2722,y:10008|x:2723,y:9994|x:2723,y:10002|x:2723,y:10010|x:2724,y:9996|x:2724,y:10013|x:2725,y:9995|x:2725,y:10012|x:2726,y:10010|x:2726,y:10013|x:2727,y:9995|x:2727,y:10011|x:2728,y:9996|x:2728,y:9997
+|mtype = pin
+|leagueRegion = Fremennik
+}}
+{{LocTableBottom}}
+[[Slayer ring]]s offer immediate access to [[Fremennik Slayer Dungeon]]. For those without access to Slayer rings, a [[fairy ring]] (code: {{Fairycode|AJR}}) is conveniently located outside the dungeon. Other alternatives include the [[Enchanted lyre|lyre]], [[Fremennik sea boots]] and [[Teleport to House]] if the player's [[player-owned house|house]] is located in [[Rellekka]]. Players who are unable to use any of these options can use a [[Camelot teleport]] and make a long run north/north-west towards Rellekka and then east after passing the second bridge. Alternatively, players may teleport to Lunar Isle without a [[Seal of Passage]] and talk to an NPC to be kicked off the island to Rellekka; they may also teleport to [[Waterbirth Island]] and take the boat to Rellekka.
+
+==Drops==
+{{DropLogProject|kills=1788457}}
+
+{| class="wikitable"
+! rowspan="2" |[[Konar quo Maten|Konar]] task
+! colspan="2" |Average drop value
+|-
+![[Grand Exchange|GE]]
+![[High Level Alchemy|HA]]
+|-
+|{{No}}
+|{{Coins|{{Average drop value|raw=y}}}}
+|{{Coins|{{Average drop value|alch=yes|raw=y}}}}
+|-
+|{{Yes}}
+|{{Coins|{{Average drop value|brimstone=yes|raw=y}}}}
+|{{Coins|{{Average drop value|brimstone=yes|alch=yes|raw=y}}}}
+|}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Pre-roll===
+{{DropsTableHead}}
+{{DropsLine|name=Leaf-bladed sword|quantity=1|rarity=1/500}}
+{{DropsLine|name=Mystic robe bottom (light)|quantity=1|rarity=1/512}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Steel platelegs|quantity=1|rarity=7/129}}
+{{DropsLine|name=Mithril axe|quantity=1|rarity=3/129}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=1/129}}
+{{DropsLine|name=Adamant full helm|quantity=1|rarity=1/129}}
+{{DropsLine|name=Rune dagger|quantity=1|rarity=1/129}}
+{{DropsLine|name=Necklace of Fangs|quantity=1|rarity=1/129}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Law rune|quantity=3|rarity=6/129}}
+{{DropsLine|name=Nature rune|quantity=15|rarity=5/129}}
+{{DropsLine|name=Nature rune|quantity=37|rarity=1/129}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|override=There is a 31/129 chance to access the [[herb drop table]]. If accessed, it is rolled an average of {{#expr:(1*15 + 2*10 + 3*6)/(15 + 10 + 6) round 1}} times &ndash; 15/31 chance to roll once, 10/31 to roll twice, and 6/31 to roll three times. Each kill gives an average of {{#expr:1*15/129 + 2*10/129 + 3*6/129 round 3}} herbs.}}
+{{DropsTableHead}}
+{{HerbDropLines|31/129|rolls=1.7}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{RareSeedDropTableInfo|18/129}}
+{{DropsTableHead}}
+{{RareSeedDropLines|18/129}}
+{{DropsTableBottom}}
+
+===Materials===
+{{DropsTableHead}}
+{{DropsLine|name=Limpwurt root|quantity=1|rarity=7/129}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=44|rarity=29/129|gemw=No}}
+{{DropsLine|name=Coins|quantity=132|rarity=12/129|gemw=No}}
+{{DropsLine|name=Coins|quantity=440|rarity=1/129|gemw=No}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/129|chaostalisman=yes}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Turoth leg|quantity=1|rarity=Always|raritynotes=<ref group=d>Turoth legs are only dropped during [[Rag and Bone Man III]].</ref>|gemw=No}}
+{{DropsLineClue|type=hard|rarity=1/128}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity={{Brimstone rarity|83|bonus=yes}}|raritynotes=<ref group=d>Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].</ref><ref group=d>Brimstone key rarities for levels 83, 85, 87, and 89 are 1/125, 1/116, 1/106, and 1/99 respectively.</ref>|altrarity={{Brimstone rarity|89|bonus=yes}}|altraritydash=yes|gemw=No|leagueRegion=Fremennik&Kourend}}
+{{DropsTableBottom}}
+
+==Collection log==
+Turoth have 3 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Leaf-bladed sword|cname2=Mystic robe bottom (light)|cname3=Necklace of Fangs}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 2 September 2026
+|update = Summer Sweep Up Miscellaneous
+|change = Turoths now drop the [[necklace of fangs]].
+}}
+{{Subject changes
+|date = 11 June 2025
+|update = Misc Galore & Yama Tweaks
+|change = [[Thrall]]s will no longer deal damage to turoths.
+}}
+{{Subject changes
+|date = 23 January 2014
+|update = Slayer Cave & High Risk Worlds
+|poll = Content Poll 13: Slayer & Christmas
+|change = [[Kurasks]] and turoths now drop the [[leaf-bladed sword]].
+}}
+{{Subject changes
+|change = Duradel no longer assigns players Turoth tasks.
+|date = 10 September 2015
+|update = Slayer Assignment Rework
+}}
+{{Subject changes footer}}
+
+==Trivia==
+* The four variants of turoth are defined by their names in the game's source code: <code>slayer_turoth_dad</code>, <code>slayer_turoth_mum</code>, <code>slayer_turoth_child</code>, and <code>slayer_turoth_baby</code>.
+* Although not found anywhere in game, level 86 and level 88 [[Turoth (unused)|versions]] of turoth exist in the game's data files. They are coloured white and brown instead of pink.
+
+==References==
+{{Reflist}}
+
+{{Slayer monsters}}
+{{Fremennik Slayer Dungeon}}

@@ -24,6 +24,10 @@ val FULL_HELMET_PARTS = listOf(Items.SLAYER_HELMET, Items.HEXCREST, Items.FOCUS_
 val CRAFTING_LEVEL = 55
 
 fun assembleHelmet(player: Player) {
+    if (player.attr[gg.rsmod.game.model.attr.SLAYER_HELM_CREATION] != true) {
+        player.message("You need to unlock Malevolent Masquerade from a Slayer Master first.")
+        return
+    }
     val mask = BLACK_MASKS.firstOrNull { player.inventory.contains(it) }
     if (mask == null || HELMET_PARTS.any { !player.inventory.contains(it) }) {
         player.message("You need a nose peg, facemask, earmuffs, spiny helmet, enchanted gem and a black mask to make a Slayer helmet.")
@@ -78,7 +82,7 @@ helmetComponents.forEachIndexed { i, first ->
         if (first in BLACK_MASKS && second in BLACK_MASKS) return@forEach
         // N444: asked first (Disassemble takes it apart again), only once every part and the level are there.
         gg.rsmod.plugins.content.items.combine.AttachConfirm.route(first, second, Items.SLAYER_HELMET) { p ->
-            BLACK_MASKS.any { p.inventory.contains(it) } && HELMET_PARTS.all { p.inventory.contains(it) } && p.skills.getCurrentLevel(Skills.CRAFTING) >= CRAFTING_LEVEL
+            p.attr[gg.rsmod.game.model.attr.SLAYER_HELM_CREATION] == true && BLACK_MASKS.any { p.inventory.contains(it) } && HELMET_PARTS.all { p.inventory.contains(it) } && p.skills.getCurrentLevel(Skills.CRAFTING) >= CRAFTING_LEVEL
         }
         on_item_on_item(item1 = first, item2 = second) { assembleHelmet(player) }
     }

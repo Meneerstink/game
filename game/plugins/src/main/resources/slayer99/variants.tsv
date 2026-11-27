@@ -35,7 +35,7 @@ DESERT_LIZARD	desert lizard|lizard|small lizard|sulphur lizard
 DOG	guard dog|jackal|temple guardian|wild dog
 DRAKES	drake
 DUST_DEVIL	dust devil
-DWARF	black guard|chaos dwarf|dwarf gang member
+DWARF	black guard|chaos dwarf|dwarf|dwarf gang member
 EARTH_WARRIOR	earth warrior
 ELVES	elf warrior|mourner
 ENT	ent
@@ -57,7 +57,7 @@ ICEFIEND	icefiend
 ICE_GIANT	ice giant
 ICE_WARRIOR	ice warrior|icelord
 INFERNAL_MAGE	infernal mage
-JELLY	vitreous warped jelly
+JELLY	jelly|vitreous warped jelly
 JUNGLE_HORRORS	jungle horror
 KALPHITE	kalphite guardian|kalphite queen|kalphite soldier|kalphite worker
 KILLERWATTS	killerwatt
@@ -97,10 +97,11 @@ SUQAHS	suqah
 TERROR_DOGS	terror dog
 TROLLS	arrg|dad|ice troll|ice troll female|ice troll grunt|ice troll king|ice troll male|ice troll runt|mountain troll|river troll|troll|troll general
 TUROTH	turoth
-TZHAAR	tztok-jad
+TZHAAR	tzhaar-hur|tzhaar-ket|tzhaar-mej|tzhaar-xil
 VAMPYRES	vampyre|vampyre juvinate|vyrewatch
 WALL_BEASTS	wall beast
 WARPED_CREATURES	warped terrorbird|warped tortoise
+WEREWOLVES	werewolf
 WILDERNESS_BOSSES_DEMI_BOSSES	artio|callisto
-WOLF	big wolf|desert wolf|dire wolf|ice wolf|jungle wolf|white wolf
+WOLF	big wolf|desert wolf|dire wolf|ice wolf|jungle wolf|white wolf|wolf
 ZOMBIE	armoured zombie|monkey zombie|undead chicken|undead cow|undead one|zogre|zombie|zombie pirate|zombie rat
