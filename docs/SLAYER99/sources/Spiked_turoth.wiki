@@ -1,1 +1,150 @@
-#REDIRECT [[Spiked Turoth]]
+{{HasTask|Turoth}}
+{{Infobox Monster
+|name = Spiked Turoth
+|image = [[File:Spiked Turoth.png|250px]]
+|release = [[23 July]] [[2020]]
+|update = Poll 71 and Ferox Enclave Updates
+|members = Yes
+|combat = 244
+|size = 3
+|examine = He's one huge leg short!
+|attributes = leafy
+|xpbonus = 
+|max hit = 29
+|aggressive = No
+|poisonous = No
+|attack style = [[Stab]]
+|attack speed = 4
+|slaylvl = 55
+|slayxp = 1998
+|cat = Turoth
+|assignedby = vannaka,chaeldar,konar,nieve, Mortimer
+|hitpoints = 195
+|att = 204
+|str = 280
+|def = 154
+|mage = 1
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 0
+|dslash = 40
+|dcrush = 40
+|dmagic = 0
+|dlight = 0
+|dstandard = 0
+|dheavy = 0
+|poisonresistance = 100
+|venomresistance = 100
+|id = 10397
+|leagueRegion = Fremennik
+}}
+The '''spiked turoth''' is a [[superior]] variant of the [[turoth]]. It has a chance of spawning after purchasing the unlock ''Bigger and Badder'' for 50 [[Slayer reward point]]s from any [[Slayer master]].
+
+==Drops==
+''In addition to 100% drops and tertiary drops, superior slayer monsters will always roll 3 additional items, of which only 1 roll may be from the superior unique table. The other rolls are performed on the regular counterpart's table; their displayed drop chances represent a single roll.''
+
+{{DropLogProject|kills=340641}}
+
+{{AverageSuperiorDrop|55|mobname=spiked turoth}}
+
+{| class="wikitable"
+! rowspan="2" |[[Konar quo Maten|Konar]] task
+! colspan="2" |Average drop value
+|-
+![[Grand Exchange|GE]]
+![[High Level Alchemy|HA]]
+|-
+|{{No}}
+|{{Coins|{{Average drop value|raw=y}}}}
+|{{Coins|{{Average drop value|alch=yes|raw=y}}}}
+|-
+|{{Yes}}
+|{{Coins|{{Average drop value|brimstone=yes|raw=y}}}}
+|{{Coins|{{Average drop value|brimstone=yes|alch=yes|raw=y}}}}
+|}
+
+===100%===
+{{DropsTableHead}}
+{{DropsLine|name=Bones|quantity=1|rarity=Always}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity=Always|raritynotes={{Refn|Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].|group=d}}|gemw=No|leagueRegion=Fremennik&Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+===Weapons and armour===
+{{DropsTableHead}}
+{{DropsLine|name=Steel platelegs|quantity=1|rarity=7/128|rolls=3}}
+{{DropsLine|name=Mithril axe|quantity=1|rarity=3/128|rolls=3}}
+{{DropsLine|name=Mithril kiteshield|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Adamant full helm|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Rune dagger|quantity=1|rarity=1/128|rolls=3}}
+{{DropsLine|name=Leaf-bladed sword|quantity=1|rarity=1/500|rolls=3}}
+{{DropsLine|name=Mystic robe bottom (light)|quantity=1|rarity=1/512|rolls=3}}
+{{DropsLine|name=Necklace of Fangs|quantity=1|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead}}
+{{DropsLine|name=Law rune|quantity=3|rarity=6/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=15|rarity=5/128|rolls=3}}
+{{DropsLine|name=Nature rune|quantity=37|rarity=1/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{HerbDropTableInfo|override=There is a 31/128 chance of rolling the [[herb drop table]]. When the drop table is rolled, there is a 15/31 chance of dropping 1 herb, 10/31 chance of dropping 2 herbs, and a 6/31 chance of dropping 3 herbs, leading to an average of 1.71 herbs per roll.}}
+{{DropsTableHead}}
+{{HerbDropLines|31/128|1-3|rolls=3}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{RareSeedDropTableInfo|18/128}}
+{{DropsTableHead}}
+{{RareSeedDropLines|18/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Materials===
+{{DropsTableHead}}
+{{DropsLine|name=Limpwurt root|quantity=1|rarity=7/128|rolls=3}}
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead}}
+{{DropsLine|name=Coins|quantity=44|rarity=29/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=132|rarity=12/128|gemw=No|rolls=3}}
+{{DropsLine|name=Coins|quantity=440|rarity=1/128|gemw=No|rolls=3}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/128|chaostalisman=yes|rolls=3}}
+
+===Tertiary===
+{{DropsTableHead}}
+{{DropsLine|name=Turoth leg|quantity=1|rarity=Always|raritynotes=<ref group=d>Turoth legs are only dropped during [[Rag and Bone Man III]].</ref>|gemw=No}}
+{{DropsLineClue|type=hard|rarity=10/128}}
+{{DropsTableBottom}}
+
+===Superior Slayer tertiary===
+{{SuperiorDropTable|55}}
+
+==Collection log==
+Spiked Turoths have 7 [[collection log]] items.
+{{Sync}}
+{{Collection log list|cname1=Mist battlestaff|cname2=Dust battlestaff|cname3=Eternal gem|cname4=Imbued heart|cname5=Leaf-bladed sword|cname6=Mystic robe bottom (light)|cname7=Necklace of Fangs}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 8 May 2024
+|update = Project Rebalance: Skilling & Poll 81 MTA Changes
+|change = Superior slayer monsters are now guaranteed to drop brimstone keys when on a task from Konar.
+}}
+{{Subject changes footer}}
+
+{{Slayer monsters}}
+{{Fremennik Slayer Dungeon}}
+[[Category:Slayer monsters that can only be fought on task]]
+[[Category:Monsters that take priority in combat]]

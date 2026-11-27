@@ -14,7 +14,10 @@ jars = [str(package / p) for p in manifest['jars']]
 testdir = str(package / manifest['tests'][':game:plugins'])
 out = root / 'build/slayer99-check'
 out.mkdir(parents=True, exist_ok=True)
-changed = subprocess.check_output(['git','diff','--name-only','1fa6ea99b'],cwd=root,text=True).splitlines()
+census = subprocess.check_output(['git','log','-1','--format=%H','--grep=SLAYER-99 part 1:'],cwd=root,text=True).strip()
+if not census:
+    raise RuntimeError('Cannot locate the census checkpoint')
+changed = subprocess.check_output(['git','diff','--name-only',census],cwd=root,text=True).splitlines()
 changed += subprocess.check_output(['git','ls-files','--others','--exclude-standard'],cwd=root,text=True).splitlines()
 main = [root/p for p in sorted(set(changed)) if p.endswith('.kt') and '/src/main/' in p]
 tests = [root/p for p in sorted(set(changed)) if p.endswith('Tests.kt') and '/src/test/' in p]

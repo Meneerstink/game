@@ -9,6 +9,7 @@ object SlayerStorage {
     private val AMOUNT = AttributeKey<Int>(persistenceKey = "slayer_stored_amount")
     private val MASTER = AttributeKey<Int>(persistenceKey = "slayer_stored_master")
     private val WILDERNESS = AttributeKey<Boolean>(persistenceKey = "slayer_stored_wilderness")
+    private val JAD = AttributeKey<Boolean>(persistenceKey = "slayer_stored_jad")
 
     fun store(player: Player): Boolean {
         if (player.attr[gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.unlockKey("Task Storage")] != true) return false
@@ -20,7 +21,8 @@ object SlayerStorage {
         player.attr[AMOUNT] = amount
         player.attr[MASTER] = master
         player.attr[WILDERNESS] = player.attr[Krystilia.TASK] == true
-        player.attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT, Krystilia.TASK)
+        player.attr[JAD] = SlayerJad.active(player)
+        player.attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT, Krystilia.TASK, SlayerJad.ACTIVE)
         SlayerPartners.clearTask(player)
         return true
     }
@@ -31,22 +33,26 @@ object SlayerStorage {
         val master = player.attr[MASTER] ?: return false
         if (amount <= 0) return false
         val wild = player.attr[WILDERNESS] == true
+        val jad = player.attr[JAD] == true
         val current = player.attr[SLAYER_ASSIGNMENT]
         val currentAmount = player.attr[SLAYER_AMOUNT] ?: 0
         val currentMaster = player.attr[SLAYER_MASTER]
         val currentWild = player.attr[Krystilia.TASK] == true
+        val currentJad = SlayerJad.active(player)
         if (current != null && (currentAmount <= 0 || currentMaster == null)) return false
         SlayerPartners.clearTask(player)
         player.attr[SLAYER_ASSIGNMENT] = name
         player.attr[SLAYER_AMOUNT] = amount
         player.attr[SLAYER_MASTER] = master
         if (wild) player.attr[Krystilia.TASK] = true else player.attr.remove(Krystilia.TASK)
+        if (jad) player.attr[SlayerJad.ACTIVE] = true else player.attr.remove(SlayerJad.ACTIVE)
         if (current != null) {
             player.attr[NAME] = current
             player.attr[AMOUNT] = currentAmount
             player.attr[MASTER] = currentMaster!!
             player.attr[WILDERNESS] = currentWild
-        } else player.attr.remove(NAME, AMOUNT, MASTER, WILDERNESS)
+            player.attr[JAD] = currentJad
+        } else player.attr.remove(NAME, AMOUNT, MASTER, WILDERNESS, JAD)
         return true
     }
 }

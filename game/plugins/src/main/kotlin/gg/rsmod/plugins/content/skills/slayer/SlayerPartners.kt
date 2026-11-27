@@ -19,7 +19,7 @@ object SlayerPartners {
 
     fun companion(player: Player): Player? {
         val name = player.attr[PARTNER] ?: return null
-        return player.world.players.firstOrNull { it.username.equals(name, true) && it.attr[PARTNER].equals(player.username, true) }
+        return player.world.players.firstOrNull { it.isOnline && it.username.equals(name, true) && it.attr[PARTNER].equals(player.username, true) }
     }
     fun link(player: Player, other: Player): Boolean {
         if (!player.isOnline || !other.isOnline) return false

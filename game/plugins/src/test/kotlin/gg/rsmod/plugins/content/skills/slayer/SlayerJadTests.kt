@@ -19,6 +19,23 @@ class SlayerJadTests {
         f.attrs[SLAYER_AMOUNT] = 1
         f.attrs[SlayerJad.ACTIVE] = true
     }
+    @Test fun `storing and swapping a Jad task preserves its type without marking the other task as Jad`() {
+        N11Fixture().use { f ->
+            task(f)
+            f.attrs[SLAYER_MASTER] = gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.DURADEL.id
+            f.attrs[SlayerTaskTable.unlockKey("Task Storage")] = true
+            assertTrue(SlayerStorage.store(f.player))
+            assertFalse(SlayerJad.active(f.player))
+            f.attrs[SLAYER_ASSIGNMENT] = SlayerAssignment.TZHAAR.identifier
+            f.attrs[SLAYER_AMOUNT] = 100
+            assertTrue(SlayerStorage.retrieve(f.player))
+            assertTrue(SlayerJad.active(f.player))
+            assertEquals(1, f.attrs[SLAYER_AMOUNT])
+            assertTrue(SlayerStorage.retrieve(f.player))
+            assertFalse(SlayerJad.active(f.player))
+            assertEquals(100, f.attrs[SLAYER_AMOUNT])
+        }
+    }
     @Test fun `only the assigned players Fight Cave monsters count and ordinary TzHaar do not`() {
         mockkObject(FightCaves)
         try {

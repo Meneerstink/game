@@ -6,7 +6,7 @@ import urllib.request
 from pathlib import Path
 
 folder = Path(__file__).resolve().parent / 'sources'
-titles = ['Insatiable Bloodveld', 'Spiked turoth', 'King kurask', 'Lizard', "V\'s shield", 'Zygomite', 'Temporary skill boost/Slayer', 'Black mask (i)', 'TzTok-Jad', 'Nieve', 'Steve']
+titles = ['Insatiable Bloodveld', 'Spiked Turoth', 'King kurask', 'Lizard', "V\'s shield", 'Zygomite', 'Temporary skill boost/Slayer', 'Black mask (i)', 'TzTok-Jad', 'Nieve', 'Steve']
 
 def read(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'rsps-research-bot/1.0'}), timeout=40) as response:
