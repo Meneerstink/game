@@ -1,0 +1,306 @@
+[[File:Araxxor.png|thumb|[[Araxxor]], a Slayer boss only killable while on an [[Slayer task/Araxytes|Araxyte task]] or when directly assigned.]]
+
+'''Boss Slayer''' refers to killing bosses on [[Slayer]] task. Players who have [[Slayer Rewards#Unlock|unlocked]] the ''Like a boss'' ability via spending 200 [[Slayer reward points]] can be assigned various [[boss]]es by [[Konar quo Maten|Konar]], [[Nieve]]/[[Steve]], [[Duradel]]/[[Kuradal]], or [[Krystilia]]. These [[Slayer master]]s can assign a boss for which the player meets the below requirements, regardless of the player's [[combat level]]. This allows players to benefit from a [[black mask]] or [[Slayer helmet]] (or their imbued variants), making boss slayer more lucrative. However, players will not be eligible for many speed-based [[Combat Achievements]] while on a task and Slayer equipment has no effect on the awakened versions of the [[Desert Treasure II - The Fallen Empire|Desert Treasure II]] bosses.
+
+==Overview==
+Boss slayer will not account for any blocked or toggled off tasks, as it is a separate task compared to general monsters. For example, players can still be assigned [[Kree'arra]] even if they do not have [[aviansie]]s toggled on, as long as they have access to God Wars Dungeon. Substitutes are accepted for a few boss tasks, if they have one; if assigned a [[Vet'ion]] task, players may alternatively kill [[Calvar'ion]] in his place.  
+
+Konar is a unique exception to boss assignments; while the [[deranged archaeologist]] is an acceptable substitute for the [[crazy archaeologist]], this does not apply to her tasks. She can also assign Wilderness bosses even though her general tasks will never send players there. She can also assign [[Araxxor]] despite not offering [[araxyte]]s and is the only one who can assign the [[Alchemical Hydra]] boss task.
+
+[[Krystilia]] will only roll boss tasks in the Wilderness, barring the [[King Black Dragon]] as his lair is not considered part of it.
+
+After determining the boss, the Slayer Master will ask the player to select the amount that they want to kill for their assignment. For most boss tasks, the player can select anywhere from 3–35 kills. The maximum assignment can be increased by completing [[Combat Achievement]] tiers, with each tier adding +5 to the cap (+6 for Barrows), up to 65 at Grandmaster tier. For a [[Barrows]] task, the player can instead select anywhere from 3–36 kills. Each Combat Achievement tier adds +6 to the cap, up to 72 at Grandmaster tier.
+
+If the player is assigned a boss task but cancels out of the dialogue, the Slayer master will remind the player of it before asking how much they would like to kill. 
+
+Upon finishing a boss task, the player will get an additional 5,000 Slayer experience regardless of task length. If the effect of a [[slayer cape]] activates for a boss task, it is possible for the player to be assigned a different boss.
+
+If players do not wish to kill the boss they have been assigned, they can pay 30 [[Slayer reward point]]s to skip the task as with regular tasks or use [[Turael]]/[[Aya]] to reset their streak and receive a new task. The only way to "block" a boss is by toggling the ability off, though this '''does not''' refund points, and the 200 point cost must be paid again to toggle it back on.
+
+[[Duradel]]/[[Kuradal]] has a [[Slayer task#Task weighing|task weighting]] of 12 for boss Slayer tasks, whereas [[Konar quo Maten|Konar]], [[Nieve]]/[[Steve]], and [[Krystilia]] each have a task weighting of 8. Each boss in the list is equally likely to be assigned if a boss task is given.
+
+==Assignable bosses==
+Only the following bosses can be directly assigned as a Slayer task:
+{| class="wikitable sortable lighttable"
+!colspan=2|Boss
+!Location
+!Slayer level
+!Other requirements
+|-
+|{{ilinkt|Abyssal Sire|pic=Abyssal orphan}}
+|[[Abyssal Nexus]]
+|{{SCP|Slayer|85}}
+|{{SCP|Quest}} [[Enter the Abyss]]<br/>or partial completion of {{SCP|Quest}} [[Fairytale II - Cure a Queen]]
+|-
+|{{ilinkt|Alchemical Hydra|pic=Ikkle Hydra (serpentine)}}
+|[[Mount Karuulm Dungeon]]
+|{{SCP|Slayer|95}}
+|{{NA}}
+|-
+|{{ilinkt|Araxxor|pic=Nid}}
+|[[Morytania Spider Cave]]
+|{{SCP|Slayer|92}}
+|{{SCP|Quest}} [[Priest in Peril]]{{Efn|Unlike the Barrows brothers, is possible for Araxxor to be incorrectly assigned as a boss task without completion of Priest in Peril. This may involve the [[Slayer Partner]] system; exact conditions are unknown.}}
+|-
+|{{ilinkt|Barrows brothers|pic=Verac's helm}}<br/><sub>(not [[Barrows chest|chests]])</sub>
+|[[Morytania]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Priest in Peril]]
+|-
+|{{ilinkt|Callisto|pic=Callisto cub}}<br/><sub>([[Artio]] can be killed instead)</sub>
+|[[Callisto's Den]] 
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Cerberus|pic=Hellpuppy}}
+|[[Cerberus' Lair]]
+|{{SCP|Slayer|91}}
+|{{NA}}
+|-
+|{{ilinkt|Chaos Elemental|pic=Pet chaos elemental}}
+|[[Wilderness]]
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Chaos Fanatic|pic=Ancient staff}}
+|[[Wilderness]]
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Commander Zilyana|pic=Pet Zilyana}}
+|[[God Wars Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}}[[Death Plateau]]
+{{SCP|Agility|70}}
+|-
+|{{ilinkt|Crazy archaeologist|pic=Fedora}}<br/><sub>([[Deranged archaeologist]] can be killed instead)</sub>
+|[[Wilderness]] 
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Dagannoth Kings|pic=Pet Dagannoth Prime}}
+|[[Waterbirth Island]]
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Duke Sucellus|pic=Baron}}
+|[[Ghorrock Prison]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Desert Treasure II - The Fallen Empire]]
+|-
+|{{ilinkt|General Graardor|pic=Pet General Graardor}}
+|[[God Wars Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Death Plateau]]
+{{SCP|Strength|70}}
+|-
+|{{ilinkt|Giant Mole|pic=Baby Mole}}
+|[[Mole Lair]]
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Grotesque Guardians|pic=Noon}}
+|[[Morytania Slayer Tower]]
+|{{SCP|Slayer|75}}
+|{{SCP|Quest}} [[Priest in Peril]]<br/>[[Brittle key]] to access the roof of the [[Slayer Tower]]
+|-
+|{{ilinkt|K'ril Tsutsaroth|pic=Pet K'ril Tsutsaroth}}
+|[[God Wars Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Death Plateau]]<br />{{SCP|Hitpoints|70}}, and {{SCP|Strength|60}} or {{SCP|Agility|60}} to access the [[God Wars Dungeon]]
+|-
+|{{ilinkt|Kalphite Queen|pic=Kalphite Princess}}
+|[[Kalphite Lair]]
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|King Black Dragon|pic=Prince Black Dragon}}
+|[[King Black Dragon's Lair]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Dragon Slayer I]]
+|-
+|{{ilinkt|Kraken|pic=Pet Kraken}}
+|[[Kraken Cove]]
+|{{SCP|Slayer|87}}
+|{{NA}}
+|-
+|{{ilinkt|Kree'arra|pic=Pet Kree'arra}}
+|[[God Wars Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Death Plateau]]<br />{{SCP|Ranged|70}}, and {{SCP|Strength|60}} or {{SCP|Agility|60}} to access the [[God Wars Dungeon]]
+|-
+|{{ilinkt|The Leviathan|pic=Lil'viathan}}
+|[[The Scar]]
+|{{SCP|Slayer|1}}
+|[[Desert Treasure II - The Fallen Empire]]
+|-
+|{{ilinkt|Maggot King|pic=Maggot marquess}}
+|[[Vampyrium]]
+|{{SCP|Slayer|74}}
+|[[The Blood Moon Rises]]
+|-
+|{{ilinkt|Phantom Muspah|pic=Muphin (ranged)}}
+|[[Ghorrock Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Secrets of the North]]
+|-
+|{{ilinkt|Sarachnis|pic=Sraracha}}
+|[[Forthos Dungeon]]
+|{{SCP|Slayer|1}}
+|Having accessed [[Great Kourend]] by boat
+|-
+|{{ilinkt|Scorpia|pic=Scorpia's offspring}}
+|[[Scorpion Pit]]
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Shellbane gryphon|pic=Gull (pet)}}
+|[[Shellbane Gryphon Cave]]
+|{{SCP|Slayer|51}}
+|{{SCP|Quest}} [[Troubled Tortugans]]
+|-
+|{{ilinkt|Thermonuclear smoke devil|pic=Pet Smoke Devil}}
+|[[Smoke Devil Dungeon]]
+|{{SCP|Slayer|93}}
+|{{NA}}
+|-
+|{{ilinkt|Vardorvis|pic=Butch}}
+|[[The Stranglewood]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Desert Treasure II - The Fallen Empire]]
+|-
+|{{ilinkt|Venenatis|pic=Venenatis spiderling}}<br/><sub>([[Spindel]] may be killed instead)</sub>
+|[[Silk Chasm]] 
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Vet'ion|pic=Vet'ion Jr.}}
+<sub>([[Calvar'ion]] may be killed instead)</sub>
+|[[Vet'ion's Rest]] 
+|{{SCP|Slayer|1}}
+|{{NA}}
+|-
+|{{ilinkt|Vorkath|pic=Vorki}}
+|[[Ungael]]
+|{{SCP|Slayer|18}}
+|{{SCP|Quest}} [[Dragon Slayer II]]
+|-
+|{{ilinkt|The Whisperer|pic=Wisp}}
+|[[Lassar Undercity]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Desert Treasure II - The Fallen Empire]]
+|-
+|{{ilinkt|Zulrah|pic=Pet Snakeling}}
+|[[Poison Waste]]
+|{{SCP|Slayer|1}}
+|{{SCP|Quest}} [[Regicide]]
+|}
+{{Notelist}}
+
+== Unassignable bosses ==
+These bosses cannot be assigned as a boss task, however, some may still be slain in place of related regular monsters on a normal Slayer task - even without the ''Like a boss'' unlock. 
+{| class="wikitable sortable lighttable"
+!Boss
+!Location
+!Slayer
+!Combat
+!Task
+!Quest requirements
+|-
+|[[Scurrius]]
+|[[Varrock Sewers]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|1}}
+|[[Slayer task/Rats|Rats]]
+|{{NA}}
+|-
+|[[Brutus]]<br/><sub>(not [[Demonic Brutus]])</sub>
+|[[Lumbridge cow field]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|1}}
+|[[Slayer task/Cows|Cows]]
+|[[The Ides of Milk]]
+|-
+|[[Obor]]
+|[[Edgeville Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|25}}
+|[[Slayer task/Hill giants|Hill Giants]]
+|{{NA}}
+|-
+|[[Bryophyta]]
+|[[Varrock Sewers]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|40}}
+|[[Slayer task/Moss giants|Moss Giants]]
+|{{NA}}
+|-
+|[[Eldric the Ice King]]
+|[[Asgarnia Ice Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|50}}
+|[[Slayer task/Ice giants|Ice Giants]]
+|{{NA}}
+|-
+|[[Branda the Fire Queen]]
+|[[Asgarnia Ice Dungeon]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|65}}
+|[[Slayer task/Fire giants|Fire Giants]]
+|{{NA}}
+|-
+|[[Skotizo]]
+|[[Catacombs of Kourend]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|70}}
+|[[Slayer task/Black demons|Black Demons]] or [[Slayer task/Greater demons|Greater Demons]]
+|{{NA}}
+|-
+|[[Amoxliatl]]
+|[[Ruins of Tapoyauik]]
+|{{SCP|Slayer|48}}
+|{{SCP|Combat|70}}
+|[[Slayer task/Lesser Nagua|Lesser Naguas]]
+|[[The Heart of Darkness]]
+|-
+|[[TzTok-Jad]]
+|[[Fight Caves]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|70}}
+|[[Slayer task/TzHaar|TzHaar]]
+|{{NA}}
+|-
+|[[TzKal-Zuk]]
+|[[Inferno]]
+|{{SCP|Slayer|1}}
+|{{SCP|Combat|70}}
+|[[Slayer task/TzHaar|TzHaar]] (with one previous TzKal-Zuk kill)
+|{{NA}}
+|}
+
+The remaining bosses can never be slain as part of any Slayer task. This list includes:
+* [[Corporeal Beast]]
+* [[Crystalline Hunllef]] / [[Corrupted Hunllef]]
+* [[Demonic Brutus]]
+* [[Doom of Mokhaiotl]]
+* [[The Hueycoatl]]
+* [[The Mimic]]
+* [[Mad Angel]]
+* [[Moons of Peril]]
+* [[Nex]]
+* [[The Nightmare]]
+* [[Sol Heredit]]
+* [[Yama]]
+* All [[raids]]
+* All [[skilling boss]]es
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 31 August 2017
+|update = Fossil Island Kudos Display, the Champion's Cape, and much more.
+|change = If you get Barrows Brothers as a Slayer boss assignment, you can now choose a total of 36, rather than the previous 35, so that you can do it via full Barrows runs.
+}}
+{{Subject changes footer}}
+
+{{Slayer Master}}

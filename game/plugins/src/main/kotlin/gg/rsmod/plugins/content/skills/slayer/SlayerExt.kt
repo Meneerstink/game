@@ -40,7 +40,7 @@ fun Player.getSlayerAssignment(): SlayerAssignment? {
 fun Player.handleDecrease(npc: Npc) {
     if (!npc.combatDef.completesEncounter) return
     if ((attr[SLAYER_AMOUNT] ?: 0) <= 0) return
-    if (attr[Krystilia.TASK] == true && !Krystilia.matches(this, npc)) return
+    if (!gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.matches(this, npc)) return
     // N522 nachtrun deel 3: Larran's key on a Krystilia task kill, before the count goes down (the last kill of the task counts too).
     if (attr[Krystilia.TASK] == true) LarransChests.rollKey(this, npc)
     // N570: Slayer's enchantment, Krystilia's second unusual loot (not tied to Larran's switch).
@@ -68,12 +68,7 @@ fun Player.handleDecrease(npc: Npc) {
         val getMaster = SlayerMaster.getMaster(slayerMasterId)
         if (getMaster != null) {
             // Determine the amount of slayer points to award
-            val pointsAmount =
-                when {
-                    consecutiveTasks % 50 == 0 -> getMaster.getPoints50()
-                    consecutiveTasks % 10 == 0 -> getMaster.getPoints10()
-                    else -> getMaster.getPoints()
-                }
+            val pointsAmount = getMaster.pointsAt(consecutiveTasks)
 
             // Add the slayer points to the player
             addSlayerPoints(pointsAmount)

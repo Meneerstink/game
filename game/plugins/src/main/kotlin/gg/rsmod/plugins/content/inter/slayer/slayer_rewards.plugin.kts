@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.inter.slayer
 import gg.rsmod.game.model.attr.*
 import gg.rsmod.plugins.content.skills.slayer.getSlayerAssignment
 import gg.rsmod.plugins.content.skills.slayer.removeSlayerAssignment
+import gg.rsmod.plugins.content.skills.slayer.SlayerBlocks
 
 /**
  * @author Harley <github.com/HarleyGilpin>
@@ -14,7 +15,7 @@ val ASSIGNMENT_INTERFACE = 161
 
 // Every Slayer master (one list: SlayerMaster), not only the first three.
 val masters =
-    (gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.values().map { it.id } + 7779 + listOfNotNull(gg.rsmod.plugins.content.skills.slayer.Krystilia.npcId(world))).filter { id ->
+    (gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.npcIds + listOfNotNull(gg.rsmod.plugins.content.skills.slayer.Krystilia.npcId(world))).filter { id ->
         world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, id).options.any { it.equals("rewards", ignoreCase = true) }
     }
 
@@ -24,7 +25,7 @@ val masters =
 masters.forEach {
     on_npc_option(npc = it, option = "rewards") {
         // N522 2e (owner 2026-11-05): the OSRS Slayer Rewards screen; its Tasks tab hands over to the 667 assignment screen below.
-        SlayerRewardsUi.open(player)
+        SlayerRewardsUi.open(player, masterId = it)
     }
 }
 
@@ -76,10 +77,7 @@ fun getSlayerPointsText(player: Player): String = player.attr[SLAYER_POINTS]?.fo
 
 // Function to initialize the blocked tasks list if it's not present
 fun initBlockedTasks(player: Player) {
-    if (!player.attr.has(BLOCKED_TASKS)) {
-        // Initialize with an empty list
-        player.attr[BLOCKED_TASKS] = mutableListOf()
-    }
+    SlayerBlocks.migrate(player)
 }
 
 fun refreshBlockedTasks(player: Player) {
@@ -110,7 +108,7 @@ fun refreshBlockedTasks(player: Player) {
 
     // Initialize blocked tasks list if it doesn't exist
     initBlockedTasks(player)
-    val blockedTasks = player.attr[BLOCKED_TASKS] ?: mutableListOf()
+    val blockedTasks = SlayerBlocks.tasks(player, SlayerBlocks.master(player))
 
     // Define the component IDs for the text fields corresponding to the blocked task slots
     val textComponentIds = arrayOf(36, 30, 31, 32, 33)
@@ -138,24 +136,29 @@ fun blockTask(
     task: String,
 ) {
     initBlockedTasks(player)
-    val blockedTasks = player.attr[BLOCKED_TASKS]!!
+    val rewardMaster = SlayerBlocks.master(player)
+    val blockedTasks = SlayerBlocks.tasks(player, rewardMaster)
+    val cost = SlayerBlocks.cost(rewardMaster)
 
-    if (blockedTasks.size >= 5) {
-        player.message("You cannot block more than 5 tasks.")
+    if (player.attr[SLAYER_ASSIGNMENT] != task || player.attr[SLAYER_MASTER] != gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.getMaster(rewardMaster)?.id && player.attr[SLAYER_MASTER] != rewardMaster) {
+        player.message("You can only block this task with the master who assigned it.")
+        return
+    }
+    if (blockedTasks.size >= SlayerBlocks.slots(player)) {
+        player.message("You need more quest points to block another task.")
         return
     }
     if (blockedTasks.contains(task)) {
         player.message("You have already blocked the task: $task.")
         return
     }
-    if (player.getSlayerPointsCount() < 100) {
-        player.message("You need 100 slayer points to block a task.")
+    if (!player.subtractSlayerPoints(cost)) {
+        player.message("You need $cost slayer points to block a task.")
         return
     }
 
     blockedTasks.add(task)
     player.removeSlayerAssignment()
-    player.subtractSlayerPoints(100)
     player.message("You have blocked the task: $task.")
     refreshPoints(player, ASSIGNMENT_INTERFACE)
     refreshBlockedTasks(player)
@@ -167,7 +170,7 @@ fun unblockTask(
     index: Int,
 ) {
     initBlockedTasks(player)
-    val blockedTasks = player.attr[BLOCKED_TASKS]!!
+    val blockedTasks = SlayerBlocks.tasks(player, SlayerBlocks.master(player))
 
     if (index in blockedTasks.indices) {
         val unblockedTask = blockedTasks.removeAt(index)
@@ -413,9 +416,8 @@ fun cancelSlayerTask(player: Player) {
         player.message("You need 30 points to cancel your current mission.")
         return
     }
-    if (player.getSlayerPointsCount() >= 30 && player.attr.has(SLAYER_ASSIGNMENT)) {
+    if (player.attr.has(SLAYER_ASSIGNMENT) && player.subtractSlayerPoints(30)) {
         player.removeSlayerAssignment()
-        player.subtractSlayerPoints(30)
         refreshPoints(player, ASSIGNMENT_INTERFACE)
         refreshBlockedTasks(player)
     } else {

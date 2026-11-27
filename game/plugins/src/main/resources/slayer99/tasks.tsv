@@ -1,0 +1,219 @@
+master	assignment	min	max	weight	extended	slayer	combat	skills	quests	quest_mode	quest_op	unlock	source
+TURAEL	BANSHEE	15	30	8		15	20		Priest in Peril	complete	and		Turael_Slayer_assignments
+TURAEL	BAT	15	30	7		1	5			complete	and		Turael_Slayer_assignments
+TURAEL	BEAR	10	20	7		1	13			complete	and		Turael_Slayer_assignments
+TURAEL	BIRD	15	30	6		1	0			complete	and		Turael_Slayer_assignments
+TURAEL	CAVE_BUG	10	30	8		7	0			complete	and		Turael_Slayer_assignments
+TURAEL	CAVE_CRAWLER	15	30	8		10	10			complete	and		Turael_Slayer_assignments
+TURAEL	CAVE_SLIME	10	20	8		17	15			complete	and		Turael_Slayer_assignments
+TURAEL	COW	15	30	8		1	0			complete	and		Turael_Slayer_assignments
+TURAEL	CRAWLING_HAND	15	30	8		5	0		Priest in Peril	complete	and		Turael_Slayer_assignments
+TURAEL	DOG	15	30	7		1	15			complete	and		Turael_Slayer_assignments
+TURAEL	DWARF	10	25	7		1	6			complete	and		Turael_Slayer_assignments
+TURAEL	GHOST	15	30	7		1	13			complete	and		Turael_Slayer_assignments
+TURAEL	GOBLIN	15	30	7		1	0			complete	and		Turael_Slayer_assignments
+TURAEL	ICEFIEND	15	20	8		1	20			complete	and		Turael_Slayer_assignments
+TURAEL	KALPHITE	15	30	6		1	15			complete	and		Turael_Slayer_assignments
+TURAEL	DESERT_LIZARD	15	30	8		22	0			complete	and		Turael_Slayer_assignments
+TURAEL	MINOTAUR	10	20	7		1	7			complete	and		Turael_Slayer_assignments
+TURAEL	MONKEY	15	30	6		1	0			complete	and		Turael_Slayer_assignments
+TURAEL	RATS	15	30	7		47	0			complete	and		Turael_Slayer_assignments
+TURAEL	SCORPION	15	30	7		1	7			complete	and		Turael_Slayer_assignments
+TURAEL	SKELETON	15	30	7		1	15			complete	and		Turael_Slayer_assignments
+TURAEL	SPIDER	15	30	6		1	0			complete	and		Turael_Slayer_assignments
+TURAEL	WOLF	15	30	7		1	20			complete	and		Turael_Slayer_assignments
+TURAEL	ZOMBIE	15	30	7		1	10			complete	and		Turael_Slayer_assignments
+SPRIA	BANSHEE	15	30	8		15	20		Priest in Peril	complete	and		Spria
+SPRIA	BAT	15	30	7		1	5			complete	and		Spria
+SPRIA	BEAR	10	20	7		1	13			complete	and		Spria
+SPRIA	BIRD	15	30	6		1	0			complete	and		Spria
+SPRIA	CAVE_BUG	10	30	8		7	0			complete	and		Spria
+SPRIA	CAVE_CRAWLER	15	30	8		10	10			complete	and		Spria
+SPRIA	CAVE_SLIME	10	20	8		17	15			complete	and		Spria
+SPRIA	COW	15	30	8		1	0			complete	and		Spria
+SPRIA	CRAWLING_HAND	15	30	8		5	0		Priest in Peril	complete	and		Spria
+SPRIA	DOG	15	30	7		1	15			complete	and		Spria
+SPRIA	DWARF	10	25	7		1	6			complete	and		Spria
+SPRIA	GHOST	15	30	7		1	13			complete	and		Spria
+SPRIA	GOBLIN	15	30	7		1	0			complete	and		Spria
+SPRIA	ICEFIEND	15	20	8		1	20			complete	and		Spria
+SPRIA	KALPHITE	15	30	6		1	15			complete	and		Spria
+SPRIA	DESERT_LIZARD	15	30	8		22	0			complete	and		Spria
+SPRIA	MINOTAUR	10	20	7		1	7			complete	and		Spria
+SPRIA	MONKEY	15	30	6		1	0			complete	and		Spria
+SPRIA	RATS	15	30	7		1	0			complete	and		Spria
+SPRIA	SCORPION	15	30	7		1	7			complete	and		Spria
+SPRIA	SKELETON	15	30	7		1	15			complete	and		Spria
+SPRIA	SPIDER	15	30	6		1	0			complete	and		Spria
+SPRIA	WOLF	15	30	7		1	20			complete	and		Spria
+SPRIA	ZOMBIE	15	30	7		1	10			complete	and		Spria
+MAZCHNA	BANSHEE	30	50	8		15	20		Priest in Peril	complete	and		Mazchna_Slayer_assignments
+MAZCHNA	BAT	30	50	7		1	5			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	BEAR	30	50	6		1	13			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	CATABLEPON	20	30	8		1	35			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	CAVE_BUG	10	20	8		7	0			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	CAVE_CRAWLER	30	50	8		10	10			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	CAVE_SLIME	10	20	8		17	15			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	COCKATRICE	30	50	8		25	25	DEFENCE=20		complete	and		Mazchna_Slayer_assignments
+MAZCHNA	CRABS	30	50	8		1	0			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	CRAWLING_HAND	30	50	8		5	0		Priest in Peril	complete	and		Mazchna_Slayer_assignments
+MAZCHNA	DOG	30	50	7		1	15			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	FLESH_CRAWLER	15	25	7		1	15			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	GHOST	30	50	7		1	13			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	GHOUL	10	20	7		1	25		Priest in Peril	complete	and		Mazchna_Slayer_assignments
+MAZCHNA	HILL_GIANT	30	50	7		1	25			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	HOBGOBLINS	30	50	7		1	20			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	ICE_WARRIOR	40	50	7		1	45			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	KALPHITE	30	50	6		1	15			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	KILLERWATTS	30	50	6		37	50		Ernest the Chicken	complete	and		Mazchna_Slayer_assignments
+MAZCHNA	DESERT_LIZARD	30	50	8		22	0			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	PYREFIEND	30	50	8		30	25			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	ROCK_SLUG	30	50	8		20	20			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	SCORPION	30	50	7		1	7			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	SHADE	30	70	8		1	30			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	SKELETON	30	50	7		1	15			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	VAMPYRES	10	20	6	200-250	1	35		Priest in Peril	complete	and		Mazchna_Slayer_assignments
+MAZCHNA	WALL_BEASTS	10	20	7		35	30	DEFENCE=5		complete	and		Mazchna_Slayer_assignments
+MAZCHNA	WOLF	30	50	7		1	20			complete	and		Mazchna_Slayer_assignments
+MAZCHNA	ZOMBIE	30	50	7		1	10			complete	and		Mazchna_Slayer_assignments
+VANNAKA	ABERRANT_SPECTRE	40	90	8	200-250	60	65		Priest in Peril	complete	and		Vannaka
+VANNAKA	ABYSSAL_DEMON	40	90	5	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Vannaka
+VANNAKA	ANKOU	25	35	8	91-150	1	40			complete	and		Vannaka
+VANNAKA	BASILISKS	40	90	8	200-250	40	40	DEFENCE=20		complete	and		Vannaka
+VANNAKA	BLOODVELD	40	90	8	200-250	50	50		Priest in Peril	complete	and		Vannaka
+VANNAKA	BLUE_DRAGONS	40	90	7		1	65		Dragon Slayer	started	and		Vannaka
+VANNAKA	BRINE_RATS	40	90	7		47	45		Olaf's Quest	complete	and		Vannaka
+VANNAKA	CRABS	40	90	8		1	0			complete	and		Vannaka
+VANNAKA	CROCODILES	40	90	6		1	50			complete	and		Vannaka
+VANNAKA	DAGANNOTH	40	90	7		1	75		Horror from the Deep	complete	and		Vannaka
+VANNAKA	DUST_DEVIL	40	90	8	200-250	65	70		Desert Treasure	started	and		Vannaka
+VANNAKA	ELVES	30	70	7		1	70		Regicide	complete	and		Vannaka
+VANNAKA	FEVER_SPIDERS	30	90	7		42	40		Rum Deal	started	and		Vannaka
+VANNAKA	FIRE_GIANT	40	90	7		1	65			complete	and		Vannaka
+VANNAKA	GARGOYLE	40	90	5	200-250	75	80		Priest in Peril	complete	and		Vannaka
+VANNAKA	GHOUL	10	40	7		1	25		Priest in Peril	complete	and		Vannaka
+VANNAKA	HARPIE_BUG_SWARMS	40	90	8		33	45	FIREMAKING=33		complete	and		Vannaka
+VANNAKA	HELLHOUNDS	30	60	7		1	75			complete	and		Vannaka
+VANNAKA	HILL_GIANT	40	90	7		1	25			complete	and		Vannaka
+VANNAKA	HOBGOBLINS	40	90	7		1	20			complete	and		Vannaka
+VANNAKA	ICE_GIANT	30	80	7		1	50			complete	and		Vannaka
+VANNAKA	ICE_WARRIOR	40	90	7		1	45			complete	and		Vannaka
+VANNAKA	INFERNAL_MAGE	40	90	8		45	40		Priest in Peril	complete	and		Vannaka
+VANNAKA	JELLY	40	90	8		52	57			complete	and		Vannaka
+VANNAKA	JUNGLE_HORRORS	40	90	8		1	65		Cabin Fever	complete	and		Vannaka
+VANNAKA	KALPHITE	40	90	7		1	15			complete	and		Vannaka
+VANNAKA	KURASK	40	90	7		70	65			complete	and		Vannaka
+VANNAKA	LESSER_DEMON	40	90	7		1	60			complete	and		Vannaka
+VANNAKA	MOLANISKS	40	50	7		39	50		Death to the Dorgeshuun	complete	and		Vannaka
+VANNAKA	MOSS_GIANT	40	90	7		1	40			complete	and		Vannaka
+VANNAKA	NECHRYAEL	40	90	5	200-250	80	85		Priest in Peril	complete	and		Vannaka
+VANNAKA	OGRES	40	90	7		1	40			complete	and		Vannaka
+VANNAKA	OTHERWORLDLY_BEINGS	40	90	8		1	40		Lost City	complete	and		Vannaka
+VANNAKA	PYREFIEND	40	90	8		30	25			complete	and		Vannaka
+VANNAKA	SEA_SNAKES	40	90	6		40	50		Royal Trouble	complete	and		Vannaka
+VANNAKA	SHADE	40	90	8		1	30			complete	and		Vannaka
+VANNAKA	SHADOW_WARRIORS	30	80	8		1	60		Legends' Quest	complete	and		Vannaka
+VANNAKA	SPIRITUAL_CREATURE	40	90	8	181-250	63	60		Death Plateau	complete	or		Vannaka
+VANNAKA	TERROR_DOGS	20	45	6		40	60		Haunted Mine	complete	and		Vannaka
+VANNAKA	TROLLS	40	90	7		1	60			complete	and		Vannaka
+VANNAKA	TUROTH	30	90	8		55	60			complete	and		Vannaka
+VANNAKA	VAMPYRES	10	20	7	200-250	1	35		Priest in Peril	complete	and		Vannaka
+CHAELDAR	ABERRANT_SPECTRE	70	130	8	200-250	60	65		Priest in Peril	complete	and		Chaeldar
+CHAELDAR	ABYSSAL_DEMON	70	130	12	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Chaeldar
+CHAELDAR	AVIANSIE	70	130	9	130-250	1	0			complete	and	Watch the Birdie	Chaeldar
+CHAELDAR	BASILISKS	70	130	7	200-250	40	40	DEFENCE=20		complete	and		Chaeldar
+CHAELDAR	BLACK_DEMON	70	130	10	200-250	1	80			complete	and		Chaeldar
+CHAELDAR	BLOODVELD	70	130	8	200-250	50	50		Priest in Peril	complete	and		Chaeldar
+CHAELDAR	BLUE_DRAGONS	70	130	8		1	65		Dragon Slayer	started	and		Chaeldar
+CHAELDAR	BRINE_RATS	70	130	7		47	45		Olaf's Quest	complete	and		Chaeldar
+CHAELDAR	CAVE_HORRORS	70	130	10	200-250	58	85		Cabin Fever	complete	and		Chaeldar
+CHAELDAR	CRABS	70	130	8		1	0			complete	and		Chaeldar
+CHAELDAR	DAGANNOTH	70	130	11		1	75		Horror from the Deep	complete	and		Chaeldar
+CHAELDAR	DUST_DEVIL	70	130	9	200-250	65	70		Desert Treasure	started	and		Chaeldar
+CHAELDAR	ELVES	70	130	8		1	70		Regicide	complete	and		Chaeldar
+CHAELDAR	FEVER_SPIDERS	70	130	7		42	40		Rum Deal	started	and		Chaeldar
+CHAELDAR	FIRE_GIANT	70	130	12		1	65			complete	and		Chaeldar
+CHAELDAR	GARGOYLE	70	130	11	200-250	75	80		Priest in Peril	complete	and		Chaeldar
+CHAELDAR	GREATER_DEMON	70	130	9	200-250	1	70			complete	and		Chaeldar
+CHAELDAR	HELLHOUNDS	70	130	9		1	75			complete	and		Chaeldar
+CHAELDAR	JELLY	70	130	10		52	57			complete	and		Chaeldar
+CHAELDAR	JUNGLE_HORRORS	70	130	10		1	65		Cabin Fever	complete	and		Chaeldar
+CHAELDAR	KALPHITE	70	130	11		1	15			complete	and		Chaeldar
+CHAELDAR	KURASK	70	130	12		70	65			complete	and		Chaeldar
+CHAELDAR	LESSER_DEMON	70	130	9		1	60			complete	and		Chaeldar
+CHAELDAR	MUTATED_ZYGOMITES	8	15	7		57	60		Lost City	complete	and		Chaeldar
+CHAELDAR	NECHRYAEL	70	130	12	200-250	80	85		Priest in Peril	complete	and		Chaeldar
+CHAELDAR	SHADOW_WARRIORS	70	130	8		1	60		Legends' Quest	complete	and		Chaeldar
+CHAELDAR	SKELETAL_WYVERNS	10	20	7	50-70	72	70		Elemental Workshop I	complete	and		Chaeldar
+CHAELDAR	SPIRITUAL_CREATURE	70	130	12	181-250	63	60		Death Plateau	complete	or		Chaeldar
+CHAELDAR	TROLLS	70	130	11		1	60			complete	and		Chaeldar
+CHAELDAR	TUROTH	70	130	10		55	60			complete	and		Chaeldar
+CHAELDAR	TZHAAR	90	150	8		1	0			complete	and	Hot Stuff	Chaeldar
+CHAELDAR	VAMPYRES	80	100	6	200-250	1	0			complete	and		Chaeldar
+NIEVE	ABERRANT_SPECTRE	120	185	6	200-250	60	65		Priest in Peril	complete	and		Nieve_Slayer_assignments
+NIEVE	ABYSSAL_DEMON	120	185	9	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Nieve_Slayer_assignments
+NIEVE	ANKOU	50	90	5	91-150	1	40			complete	and		Nieve_Slayer_assignments
+NIEVE	ARAXYTES	40	60	8	200-250	92	0		Priest in Peril	complete	and		Nieve_Slayer_assignments
+NIEVE	AVIANSIE	120	185	6	200-250	1	0			complete	and	Watch the Birdie	Nieve_Slayer_assignments
+NIEVE	BASILISKS	120	185	6	200-250	40	0			complete	and	Basilocked	Nieve_Slayer_assignments
+NIEVE	BLACK_DEMON	120	185	9	200-250	1	80			complete	and		Nieve_Slayer_assignments
+NIEVE	BLACK_DRAGON	10	20	6	40-60	1	80		Dragon Slayer	started	and		Nieve_Slayer_assignments
+NIEVE	BLOODVELD	120	185	9	200-250	50	50		Priest in Peril	complete	and		Nieve_Slayer_assignments
+NIEVE	BLUE_DRAGONS	120	185	4		1	65		Dragon Slayer	started	and		Nieve_Slayer_assignments
+NIEVE	BRINE_RATS	120	185	3		47	45		Olaf's Quest	complete	and		Nieve_Slayer_assignments
+NIEVE	CAVE_HORRORS	120	180	5	200-250	58	85		Cabin Fever	complete	and		Nieve_Slayer_assignments
+NIEVE	DAGANNOTH	120	185	8		1	75		Horror from the Deep	complete	and		Nieve_Slayer_assignments
+NIEVE	DARK_BEASTS	10	20	5	110-135	90	90		Mourning's Ends Part II	started	and		Nieve_Slayer_assignments
+NIEVE	DUST_DEVIL	120	185	6	200-250	65	70		Desert Treasure	started	and		Nieve_Slayer_assignments
+NIEVE	ELVES	60	90	4		1	70		Regicide	complete	and		Nieve_Slayer_assignments
+NIEVE	FIRE_GIANT	120	185	9		1	65			complete	and		Nieve_Slayer_assignments
+NIEVE	GARGOYLE	120	185	6	200-250	75	80		Priest in Peril	complete	and		Nieve_Slayer_assignments
+NIEVE	GREATER_DEMON	120	185	7	200-250	1	75			complete	and		Nieve_Slayer_assignments
+NIEVE	HELLHOUNDS	120	185	8		1	75			complete	and		Nieve_Slayer_assignments
+NIEVE	KALPHITE	120	185	9		1	15			complete	and		Nieve_Slayer_assignments
+NIEVE	KURASK	120	185	3		70	65			complete	and		Nieve_Slayer_assignments
+NIEVE	METAL_DRAGONS	30	40	12	150-200	1	85		Dragon Slayer	started	and		Nieve_Slayer_assignments
+NIEVE	MUTATED_ZYGOMITES	10	25	2		57	60		Lost City	complete	and		Nieve_Slayer_assignments
+NIEVE	NECHRYAEL	110	170	7	200-250	80	85		Priest in Peril	complete	and		Nieve_Slayer_assignments
+NIEVE	RED_DRAGONS	30	80	5		1	68		Dragon Slayer	started	and	Seeing Red	Nieve_Slayer_assignments
+NIEVE	SCABARITES	30	60	4	130-170	1	85		Contact!	started	and		Nieve_Slayer_assignments
+NIEVE	SKELETAL_WYVERNS	5	15	5	50-70	72	70		Elemental Workshop I	complete	and		Nieve_Slayer_assignments
+NIEVE	SMOKE_DEVILS	120	185	7		93	85			complete	and		Nieve_Slayer_assignments
+NIEVE	SPIRITUAL_CREATURE	120	185	6	181-250	63	60		Death Plateau	complete	or		Nieve_Slayer_assignments
+NIEVE	SUQAHS	120	185	8	186-250	1	85		Lunar Diplomacy	started	and		Nieve_Slayer_assignments
+NIEVE	TROLLS	120	185	6		1	60			complete	and		Nieve_Slayer_assignments
+NIEVE	TUROTH	120	185	3		55	60			complete	and		Nieve_Slayer_assignments
+NIEVE	TZHAAR	110	180	10		1	0			complete	and	Hot Stuff	Nieve_Slayer_assignments
+NIEVE	VAMPYRES	110	170	6	200-250	1	0			complete	and	Actual Vampyre Slayer	Nieve_Slayer_assignments
+DURADEL	ABERRANT_SPECTRE	130	200	7	200-250	60	65		Priest in Peril	complete	and		Duradel_Slayer_assignments
+DURADEL	ABYSSAL_DEMON	130	200	12	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Duradel_Slayer_assignments
+DURADEL	ANKOU	50	80	5	91-150	1	40			complete	and		Duradel_Slayer_assignments
+DURADEL	ARAXYTES	60	80	10	200-250	92	0		Priest in Peril	complete	and		Duradel_Slayer_assignments
+DURADEL	AVIANSIE	120	200	8	200-250	1	0			complete	and	Watch the Birdie	Duradel_Slayer_assignments
+DURADEL	BASILISKS	130	200	7	200-250	40	0			complete	and	Basilocked	Duradel_Slayer_assignments
+DURADEL	BLACK_DEMON	130	200	8	200-250	1	80			complete	and		Duradel_Slayer_assignments
+DURADEL	BLACK_DRAGON	10	20	9	40-60	1	80		Dragon Slayer	started	and		Duradel_Slayer_assignments
+DURADEL	BLOODVELD	130	200	8	200-250	50	50		Priest in Peril	complete	and		Duradel_Slayer_assignments
+DURADEL	BLUE_DRAGONS	110	170	4		1	65		Dragon Slayer	started	and		Duradel_Slayer_assignments
+DURADEL	CAVE_HORRORS	130	200	4	200-250	58	85		Cabin Fever	complete	and		Duradel_Slayer_assignments
+DURADEL	DAGANNOTH	130	200	9		1	75		Horror from the Deep	complete	and		Duradel_Slayer_assignments
+DURADEL	DARK_BEASTS	10	20	11	110-135	90	90		Mourning's Ends Part II	started	and		Duradel_Slayer_assignments
+DURADEL	DUST_DEVIL	130	200	5	200-250	65	70		Desert Treasure	started	and		Duradel_Slayer_assignments
+DURADEL	ELVES	110	170	4		1	70		Regicide	complete	and		Duradel_Slayer_assignments
+DURADEL	FIRE_GIANT	130	200	7		1	65			complete	and		Duradel_Slayer_assignments
+DURADEL	GARGOYLE	130	200	8	200-250	75	80		Priest in Peril	complete	and		Duradel_Slayer_assignments
+DURADEL	GREATER_DEMON	130	200	9	200-250	1	75			complete	and		Duradel_Slayer_assignments
+DURADEL	HELLHOUNDS	130	200	10		1	75			complete	and		Duradel_Slayer_assignments
+DURADEL	KALPHITE	130	200	9		1	15			complete	and		Duradel_Slayer_assignments
+DURADEL	KURASK	130	200	4		70	65			complete	and		Duradel_Slayer_assignments
+DURADEL	METAL_DRAGONS	35	45	14	150-200	1	85		Dragon Slayer	started	and		Duradel_Slayer_assignments
+DURADEL	MUTATED_ZYGOMITES	20	30	2		57	60		Lost City	complete	and		Duradel_Slayer_assignments
+DURADEL	NECHRYAEL	130	200	9	200-250	80	85		Priest in Peril	complete	and		Duradel_Slayer_assignments
+DURADEL	RED_DRAGONS	30	65	8		1	68		Dragon Slayer	started	and	Seeing Red	Duradel_Slayer_assignments
+DURADEL	SKELETAL_WYVERNS	20	40	7	50-70	72	70		Elemental Workshop I	complete	and		Duradel_Slayer_assignments
+DURADEL	SMOKE_DEVILS	130	200	9		93	85			complete	and		Duradel_Slayer_assignments
+DURADEL	SPIRITUAL_CREATURE	130	200	7	181-250	63	60		Death Plateau	complete	or		Duradel_Slayer_assignments
+DURADEL	SUQAHS	60	90	8	186-250	1	85		Lunar Diplomacy	started	and		Duradel_Slayer_assignments
+DURADEL	TROLLS	130	200	6		1	60			complete	and		Duradel_Slayer_assignments
+DURADEL	TZHAAR	130	199	10		1	0			complete	and	Hot Stuff	Duradel_Slayer_assignments
+DURADEL	VAMPYRES	100	210	8	200-250	1	0			complete	and	Actual Vampyre Slayer	Duradel_Slayer_assignments

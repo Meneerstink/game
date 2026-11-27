@@ -13,7 +13,7 @@ object KrystiliaDialogue {
     private suspend fun QueueTask.say(line: String, id: Int) = chatNpc(line, npc = id, wrap = true)
 
     /** N522 2e: the OSRS Slayer Rewards screen (owner 2026-11-05: the imported 426, not the 667 Learn screen). */
-    fun rewards(player: Player) = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.open(player)
+    fun rewards(player: Player) = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.open(player, masterId = Krystilia.npcId(player.world))
 
     fun open(player: Player, remote: Boolean = false) {
         val id = Krystilia.npcId(player.world) ?: return
@@ -157,7 +157,8 @@ object KrystiliaDialogue {
         val range = if (selected.assignment.identifier in player.attr[Krystilia.EXTENDED].orEmpty()) selected.extended ?: selected.amount else selected.amount
         val amount = if (selected in Krystilia.BOSS_TASKS) inputInt("How many would you like to slay? (3-35)").takeIf { it in range } ?: return@with
             else player.world.random(range)
-        Krystilia.assign(player, selected, amount, id)
+        if (player.getSlayerAssignment() != null || !selected.available(player)) return@with
+        if (!Krystilia.assign(player, selected, amount, id)) return@with
         say("Your new task is to kill $amount ${selected.assignment.identifier.lowercase()}.", id)
         when (options("Got any tips for me?", "Okay, great!")) {
             1 -> {

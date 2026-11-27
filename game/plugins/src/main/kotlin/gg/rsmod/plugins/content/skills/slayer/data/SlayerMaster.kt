@@ -12,7 +12,7 @@ class SlayerData(
     private val assignmentsByMaster: Map<SlayerMaster, List<Assignment>>,
 ) {
     fun getAssignmentsForMaster(master: SlayerMaster): List<Assignment> {
-        return assignmentsByMaster[master] ?: emptyList()
+        return SlayerTaskTable.forMaster(master) ?: assignmentsByMaster[master] ?: emptyList()
     }
 }
 
@@ -22,6 +22,7 @@ data class Assignment(
     val requirement: List<Requirement> = emptyList(),
     val questRequirement: QuestRequirement? = null,
     val weight: Double = 1.0,
+    val extendedAmount: IntRange? = null,
 )
 
 enum class SlayerMaster(
@@ -34,20 +35,32 @@ enum class SlayerMaster(
     private val points10: Int,
     private val points50: Int,
 ) {
-    TURAEL(Npcs.TURAEL, "Turael", 15..50, 3, 1, 1, 3, 10),
-    MAZCHNA(Npcs.MAZCHNA, "Mazchna", 40..70, 20, 1, 2, 5, 15),
-    VANNAKA(Npcs.VANNAKA, "Vannaka", 60..120, 40, 1, 4, 20, 60),
+    TURAEL(Npcs.TURAEL, "Turael", 15..30, 3, 1, 0, 0, 0),
+    MAZCHNA(Npcs.MAZCHNA, "Mazchna", 30..50, 20, 1, 6, 30, 90),
+    VANNAKA(Npcs.VANNAKA, "Vannaka", 40..90, 40, 1, 8, 40, 120),
     CHAELDAR(Npcs.CHAELDAR, "Chaeldar", 70..120, 70, 1, 10, 50, 150),
     SUMONA(Npcs.SUMONA, "Sumona", 120..180, 85, 35, 12, 60, 180),
     DURADEL(Npcs.DURADEL_8466, "Duradel", 130..200, 100, 50, 15, 75, 225),
     KURADAL(Npcs.KURADAL_9085, "Kuradal", 150..250, 110, 75, 18, 90, 270),
+    SPRIA(Npcs.SPRIA, "Spria", 15..30, 3, 1, 0, 0, 0),
+    LAPALOK(Npcs.LAPALOK, "Lapalok", 130..200, 100, 50, 15, 75, 225),
     ;
 
     companion object {
         private val SLAYER_MASTERS = values().associateBy(SlayerMaster::id)
 
+        // Native 667 quest/transformation wrappers, measured by cache name in the SLAYER-99 census.
+        val npcIds: Set<Int> = SLAYER_MASTERS.keys + setOf(8302, 8303, 8461, 8307, 8308, 8309, 8464, 8275, 8310, 9084, 7779)
+
         fun getMaster(id: Int): SlayerMaster? {
-            return SLAYER_MASTERS[id]
+            return SLAYER_MASTERS[id] ?: when (id) {
+                8302, 8303, 8461 -> TURAEL
+                8307, 8308, 8309, 8464 -> MAZCHNA
+                8275, 8310 -> DURADEL
+                9084 -> KURADAL
+                7779 -> SUMONA
+                else -> null
+            }
         }
     }
 
@@ -61,6 +74,17 @@ enum class SlayerMaster(
 
     fun getPoints50(): Int {
         return points50
+    }
+
+    /** Wiki Slayer reward point: first four completions pay zero; milestones replace the ordinary reward. */
+    fun pointsAt(streak: Int): Int = when {
+        streak < 5 -> 0
+        streak % 1000 == 0 -> points * 50
+        streak % 250 == 0 -> points * 35
+        streak % 100 == 0 -> points * 25
+        streak % 50 == 0 -> points50
+        streak % 10 == 0 -> points10
+        else -> points
     }
 }
 

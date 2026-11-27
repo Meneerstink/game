@@ -123,7 +123,8 @@ object Krystilia {
         player.attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT, TASK)
     }
 
-    fun assign(player: Player, task: Task, amount: Int, npcId: Int) {
+    fun assign(player: Player, task: Task, amount: Int, npcId: Int): Boolean {
+        if (player.attr.has(SLAYER_ASSIGNMENT) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0) return false
         require(amount in (if (task.assignment.identifier in player.attr[EXTENDED].orEmpty()) task.extended ?: task.amount else task.amount))
         player.attr[SLAYER_ASSIGNMENT] = task.assignment.identifier
         player.attr[SLAYER_AMOUNT] = amount
@@ -131,14 +132,15 @@ object Krystilia {
         player.attr[SLAYER_PREVIOUS_TASK] = task.assignment.identifier
         player.attr[STARTED_SLAYER] = true
         player.attr[TASK] = true
+        return true
     }
 
     fun eligible(player: Player): List<Task> = TASKS.filter {
-        it.available(player) && it.assignment.identifier !in player.attr[BLOCKED_TASKS].orEmpty()
+        it.available(player) && it.assignment.identifier !in SlayerBlocks.tasks(player, npcId(player.world) ?: player.attr[SLAYER_MASTER] ?: -1)
     }
 
     fun eligibleBosses(player: Player): List<Task> = BOSS_TASKS.filter {
-        it.available(player) && it.assignment.identifier !in player.attr[BLOCKED_TASKS].orEmpty()
+        it.available(player) && it.assignment.identifier !in SlayerBlocks.tasks(player, npcId(player.world) ?: player.attr[SLAYER_MASTER] ?: -1)
     }
 
     fun choose(player: Player): Task? {

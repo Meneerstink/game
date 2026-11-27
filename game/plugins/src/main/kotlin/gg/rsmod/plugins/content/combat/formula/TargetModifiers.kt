@@ -146,8 +146,7 @@ object TargetModifiers {
         if (player.attr[gg.rsmod.plugins.content.skills.slayer.Krystilia.TASK] == true) {
             return target is Npc && gg.rsmod.plugins.content.skills.slayer.Krystilia.matches(player, target)
         }
-        val assignment = player.getSlayerAssignment() ?: return false
-        return target is Npc && target.combatDef.slayerAssignment == assignment
+        return target is Npc && gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.matches(player, target)
     }
 
     /**

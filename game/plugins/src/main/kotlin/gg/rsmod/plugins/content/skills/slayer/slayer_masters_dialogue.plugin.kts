@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.skills.slayer
 import gg.rsmod.game.model.attr.*
 import gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster
 import gg.rsmod.plugins.content.skills.slayer.data.slayerData
+import gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable
 
 /**
  * @author Alycia <https://github.com/alycii>
@@ -17,7 +18,7 @@ import gg.rsmod.plugins.content.skills.slayer.data.slayerData
 /** PROJECT48 S63 Sigil of Slaughter: the price of choosing a task (OSRS Wiki). */
 val SLAUGHTER_COST = 60
 
-val npcIds = SlayerMaster.values().map { it.id }.toTypedArray()
+val npcIds = SlayerMaster.npcIds.toTypedArray()
 
 // Sumona is spawned as her varbit-transforming wrapper npc 7779 (-> 7780); bind the wrapper too, so her options work
 // whichever id the click resolves to.
@@ -26,12 +27,13 @@ val SUMONA_WRAPPER = 7779
 fun hasOption(npcId: Int, option: String): Boolean =
     world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, npcId).options.any { it.equals(option, ignoreCase = true) }
 
-(npcIds + SUMONA_WRAPPER).forEach { npcId ->
+(npcIds + SUMONA_WRAPPER).distinct().forEach { npcId ->
+    if (!hasOption(npcId, "talk-to")) return@forEach
     val slayerMaster = if (npcId == SUMONA_WRAPPER) SlayerMaster.SUMONA else SlayerMaster.getMaster(npcId)
     slayerMaster?.let {
 
-        if (hasOption(npcId, "get-task")) {
-            on_npc_option(npc = npcId, option = "get-task") {
+        listOf("get-task", "assignment").filter { hasOption(npcId, it) }.forEach { option ->
+            on_npc_option(npc = npcId, option = option) {
                 player.queue { giveTask(this, slayerMaster) }
             }
         }
@@ -134,20 +136,18 @@ suspend fun giveTask(
 ) {
     val player = it.player
 
-    if (!player.attr.has(BLOCKED_TASKS)) {
-        // Initialize with an empty list
-        player.attr[BLOCKED_TASKS] = mutableListOf()
-    }
-
-    val blockedTasks = player.attr[BLOCKED_TASKS] as MutableList<String>
-
-    if (player.getSlayerAssignment() != null) {
-        if (slayerMaster == SlayerMaster.TURAEL && Krystilia.active(player) &&
-            slayerData.getAssignmentsForMaster(slayerMaster).none { it.assignment == player.getSlayerAssignment() }) {
+    if (player.attr.has(SLAYER_ASSIGNMENT)) {
+        if (slayerMaster == SlayerMaster.TURAEL && SlayerMaster.getMaster(player.attr[SLAYER_MASTER] ?: -1) != SlayerMaster.SPRIA &&
+            SlayerMaster.getMaster(player.attr[SLAYER_MASTER] ?: -1) != SlayerMaster.TURAEL &&
+            SlayerTaskTable.eligible(player, slayerMaster).none { it.assignment == player.getSlayerAssignment() }) {
             it.chatNpc("Although, it's not an assignment that I'd normally give... I guess I could give you a new assignment, if you'd like.", wrap = true)
             // OSRS Krystilia: a Turael replacement resets the Wilderness streak, never the standard streak.
-            if (it.options("Yes, please.", "No, thanks.", title = "Reset your Wilderness task streak of ${player.attr[Krystilia.STREAK] ?: 0}?") != 1) return
-            player.attr[Krystilia.STREAK] = 0
+            val oldTask = player.attr[SLAYER_ASSIGNMENT]
+            val wild = Krystilia.active(player)
+            val streak = if (wild) player.attr[Krystilia.STREAK] ?: 0 else player.attr[CONSECUTIVE_SLAYER_TASKS] ?: 0
+            if (it.options("Yes, please.", "No, thanks.", title = "Reset your ${if (wild) "Wilderness " else ""}task streak of $streak?") != 1) return
+            if (player.attr[SLAYER_ASSIGNMENT] != oldTask || Krystilia.active(player) != wild) return
+            if (wild) player.attr[Krystilia.STREAK] = 0 else player.attr[CONSECUTIVE_SLAYER_TASKS] = 0
             player.removeSlayerAssignment()
         } else {
         it.chatNpc(
@@ -160,9 +160,7 @@ suspend fun giveTask(
 
     // K03 N410: the Slayer cape "Allows bypassing combat level requirements for new tasks" (OSRS Wiki "Cape of Accomplishment").
     val slayerCape = gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.SLAYER)
-    if (player.skills.getMaxLevel(Skills.SLAYER) < slayerMaster.reqSlayerLevel ||
-        player.combatLevel < slayerMaster.requiredCombatLevel && !slayerCape
-    ) {
+    if (!SlayerTasks.canUse(player, slayerMaster)) {
         it.chatNpc(
             "You are not yet experienced enough to receive my tasks. Come back when you're stronger.",
             facialExpression = FacialExpression.CHEERFUL,
@@ -171,14 +169,7 @@ suspend fun giveTask(
         return
     }
 
-    val assignments = slayerData.getAssignmentsForMaster(slayerMaster)
-
-    // Exclude blocked tasks from the valid assignments
-    val validAssignments =
-        assignments.filter { assignment ->
-            assignment.requirement.all { it.hasRequirement(player) } &&
-                !blockedTasks.contains(assignment.assignment.identifier)
-        }
+    val validAssignments = SlayerTaskTable.eligible(player, slayerMaster)
 
     if (validAssignments.isNotEmpty()) {
         // K03 N410: the Slayer cape gives a "10% chance to be offered the option to pick the previous task" (OSRS Wiki). CUSTOM wording.
@@ -194,13 +185,8 @@ suspend fun giveTask(
             it.options("Choose my own task ($SLAUGHTER_COST Slayer points).", "Give me a random task.", title = "Sigil of Slaughter") == 1
         ) {
             val pick = it.options(*validAssignments.map { a -> a.assignment.identifier }.toTypedArray(), title = "Choose your Slayer task")
-            if (pick < 1) return
-            if (!player.subtractSlayerPoints(SLAUGHTER_COST)) {
-                it.chatNpc("You need $SLAUGHTER_COST Slayer points to choose your own task.", wrap = true)
-                return
-            }
+            if (pick !in 1..validAssignments.size) return
             chosen = validAssignments[pick - 1]
-            player.message("You pay $SLAUGHTER_COST Slayer points to choose your own task.")
         }
         val selectedAssignment =
             if (repeat) {
@@ -217,17 +203,9 @@ suspend fun giveTask(
                 }
             }
 
-        val amount =
-            if (selectedAssignment.amount.first == 0 && selectedAssignment.amount.last == 0) {
-                slayerMaster.defaultAmount
-            } else {
-                selectedAssignment.amount
-            }
-
-        player.attr[SLAYER_ASSIGNMENT] = selectedAssignment.assignment.identifier
-        player.attr[SLAYER_PREVIOUS_TASK] = selectedAssignment.assignment.identifier
-        player.attr[SLAYER_AMOUNT] = world.random(amount)
-        player.attr[SLAYER_MASTER] = slayerMaster.id
+        val amount = SlayerTaskTable.amount(player, selectedAssignment, slayerMaster)
+        if (!SlayerTasks.assign(player, slayerMaster, selectedAssignment, world.random(amount), if (chosen != null) SLAUGHTER_COST else 0)) return
+        if (chosen != null) player.message("You pay $SLAUGHTER_COST Slayer points to choose your own task.")
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "slayer_task:${slayerMaster.name.lowercase()}") // DIARIES-OSRS Varrock medium 9 (Vannaka)
 
         if (!player.attr.has(STARTED_SLAYER)) {

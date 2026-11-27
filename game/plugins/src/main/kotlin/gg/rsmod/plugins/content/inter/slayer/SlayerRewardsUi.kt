@@ -59,7 +59,8 @@ object SlayerRewardsUi {
     fun extended(player: Player, extend: T.Extend): Boolean = identifier(extend) in player.attr[Krystilia.EXTENDED].orEmpty()
 
     // ---- open / draw ----
-    fun open(player: Player, tab: Int = TAB_UNLOCK) {
+    fun open(player: Player, tab: Int = TAB_UNLOCK, masterId: Int? = null) {
+        if (masterId != null) player.attr[gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.REWARD_MASTER] = masterId
         player.openInterface(T.INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(T.INTERFACE_ID, gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.CLOSE, -1..-1, EVENTS_OP1)
         T.TAB_NAMES.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.TAB_FIRST + 2 * it, -1..-1, EVENTS_OP1) }

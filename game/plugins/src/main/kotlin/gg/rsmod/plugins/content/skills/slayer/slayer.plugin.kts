@@ -19,7 +19,7 @@ set_slayer_logic {
                 else if (Krystilia.current(player)?.names?.contains(npc.def.name.lowercase()) == true && !Krystilia.wilderness(player, player.tile)) {
                     player.message("As your slayer task is from Krystilia, you can only perform it inside the Wilderness")
                 }
-            } else if (player.getSlayerAssignment() == npc.combatDef.slayerAssignment) {
+            } else if (gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.matches(player, npc)) {
                 player.handleDecrease(npc)
             }
         }
