@@ -28,6 +28,8 @@ object KeybindingUi {
      * N294 (owner 2026-10-24: "de F1-knop heeft een streep erdoor"): 261:20 is the 667 divider band (sprite 851, y 90..117) the
      * Keybinding button (261:23, y 86..126) sits on - its line ran right through the F1 key. The band is hidden, so the button
      * stands free between the two rows of buttons.
+     * TOOLTIP-OVERLAP (28-11): the band is gone from the cache - 261:20 is now the layer that holds the button (drawn before the
+     * tab's tooltip layer 21/22), so the server no longer hides it (hiding it would hide the button).
      */
     const val SETTINGS_DIVIDER = 20
 

@@ -35,6 +35,13 @@ object PlayerPreSynchronizationTask : SynchronizationTask<Player> {
 
             val xteaService = pawn.world.xteaKeyService
             val instance = pawn.world.instanceAllocator.getMap(current)
+            // NPC-SYNC-VRIJE-INSTANCE (Claude 26-11, fixed 28-11): the client clears its npc list when the rebuild kind flips
+            // (normal <-> instance); a released instance area at x >= 6400 gets a normal rebuild, which the x rule above misses -
+            // the server kept its npcs, sent a count above the client's and the client threw 'gnpov1' and logged out.
+            if (instanceFlip(pawn.lastRebuildWasInstance, instance != null)) {
+                pawn.movedToInstance = true
+            }
+            pawn.lastRebuildWasInstance = instance != null
             val rebuildMessage =
                 when {
                     instance != null -> {
@@ -65,6 +72,12 @@ object PlayerPreSynchronizationTask : SynchronizationTask<Player> {
             pawn.write(rebuildMessage)
         }
     }
+
+    /** True when a rebuild changes the client's area mode (normal map <-> instance), which empties the client's npc list. */
+    fun instanceFlip(
+        lastWasInstance: Boolean?,
+        nowInstance: Boolean,
+    ): Boolean = lastWasInstance != null && lastWasInstance != nowInstance
 
     private fun shouldRebuildRegion(
         old: Coordinate,

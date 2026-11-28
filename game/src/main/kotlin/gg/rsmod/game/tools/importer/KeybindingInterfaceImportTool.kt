@@ -200,10 +200,21 @@ object KeybindingInterfaceImportTool {
      */
     fun settingsButton(@Suppress("UNUSED_PARAMETER") fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> =
         listOf(
-            Comp(SETTINGS_BUTTON, 0, 75, 86, 40, 40, 0, ops = listOf("Keybinding")),
+            Comp(SETTINGS_BAND_LAYER, 0, 0, BAND_LAYER_Y, 190, 40, 0),
+            Comp(SETTINGS_BUTTON, 0, 75, 86 - BAND_LAYER_Y, 40, 40, SETTINGS_BAND_LAYER, ops = listOf("Keybinding")),
             Comp(SETTINGS_LABEL, TYPE_GRAPHIC, 0, 0, 40, 40, SETTINGS_BUTTON, graphic = SETTINGS_STONE),
             Comp(SETTINGS_ICON, TYPE_GRAPHIC, 4, 4, 32, 32, SETTINGS_BUTTON, graphic = sprite(1161)),
         )
+
+    /**
+     * TOOLTIP-OVERLAP (owner 28-11, photo: the hover text of 'Toggle Number of Mouse Buttons' half under the F1 button): the client
+     * draws a layer's children in component order, and 261's tooltip box (layer 21/22, built by scripts 1264/1265/1269/1272/4143
+     * that name 261:22 directly) came BEFORE the appended button (23..25), so the button was drawn over every tooltip. The button
+     * now sits in a layer that REPLACES 261:20 - drawn before the tooltip layer. 261:20 was the divider band the server hid on
+     * every mount since N294 (the line through the F1 button), so nothing visible is lost; no script names 261:20 (compref 28-11).
+     */
+    const val SETTINGS_BAND_LAYER = 20
+    const val BAND_LAYER_Y = 86
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -225,7 +236,7 @@ object KeybindingInterfaceImportTool {
             library.index(INDEX_INTERFACES).archive(INTERFACE_ID)?.fileIds()?.forEach { f ->
                 mine["i$INTERFACE_ID:$f"] = library.data(INDEX_INTERFACES, INTERFACE_ID, f)?.let(CacheItemProbeTool::sha1)
             }
-            listOf(SETTINGS_BUTTON, SETTINGS_LABEL, SETTINGS_ICON).forEach { f ->
+            listOf(SETTINGS_BAND_LAYER, SETTINGS_BUTTON, SETTINGS_LABEL, SETTINGS_ICON).forEach { f ->
                 mine["i$SETTINGS_INTERFACE:$f"] = library.data(INDEX_INTERFACES, SETTINGS_INTERFACE, f)?.let(CacheItemProbeTool::sha1)
             }
             OSRS_SPRITES.indices.forEach { i -> mine["s${SPRITE_BASE + i}"] = library.data(INDEX_SPRITES, SPRITE_BASE + i, 0)?.let(CacheItemProbeTool::sha1) }

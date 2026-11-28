@@ -296,6 +296,12 @@ object N108Ui {
         player.setComponentHidden(i, c, hidden)
     }
 
+    /**
+     * POH-WERELDKAART: the world map's 'you are here' while the player is in a dynamic area without its own map (client
+     * RspsWorldMapAlias; OSRS: the server's worldmap_transmitdata). The client drops it at the next static map load.
+     */
+    fun worldMapHere(player: Player, level: Int, x: Int, z: Int) = send(player, "wmhere|$level,$x,$z")
+
     /** DIARY-LIJST-OSRS: a component colour through the client's IF_SETCOLOUR clientscript 5379 (component, colour). */
     fun colour(player: Player, i: Int, c: Int, rgb: Int) {
         val k = key(i, c, 11)

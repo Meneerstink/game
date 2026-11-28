@@ -361,8 +361,15 @@ object PlayerHouse {
             return false
         }
         player.moveTo(arrival)
+        worldMapHere(player)
         gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance.clear(player)
         return true
+    }
+
+    /** POH-WERELDKAART: in the house the world map shows the player at their house portal outside (owner 28-11, not Lumbridge). */
+    fun worldMapHere(player: Player) {
+        val exit = locationOf(player).exit
+        gg.rsmod.plugins.content.quests.tab.N108Ui.worldMapHere(player, exit.height, exit.x, exit.z)
     }
 
     /** The demon butler waits in the dining room once the owner is inside ([PohServant]). */
@@ -612,17 +619,24 @@ object PlayerHouse {
         val style = styleOf(player)
         val buildMode = isBuildMode(player)
         val chunks = InstancedChunkSet.Builder()
-        for (x in 0 until 8) {
-            for (z in 0 until 8) {
+        // POH-HOEK: the house grid in the middle (PohRooms.MARGIN chunks in), lawn in every chunk around it.
+        for (ix in 0 until PohRooms.LAWN_CHUNKS) {
+            for (iz in 0 until PohRooms.LAWN_CHUNKS) {
+                val x = ix - PohRooms.MARGIN
+                val z = iz - PohRooms.MARGIN
+                if (x !in 0 until HOUSE_CHUNKS || z !in 0 until HOUSE_CHUNKS) {
+                    chunks.set(ix, iz, 0, 0, style.lawn)
+                    continue
+                }
                 val room = Room.values().firstOrNull { it.dx == x - GARDEN_CHUNK_X && it.dz == z - GARDEN_CHUNK_Z }
                 val built = if (room == null) PohRooms.roomAt(player, x, z) else null
                 if (built != null) {
                     // CONSTRUCTION-99: a room the player built in this cell.
-                    chunks.set(x, z, 0, built.rot, built.type.template(style))
+                    chunks.set(ix, iz, 0, built.rot, built.type.template(style))
                 } else if (room == null) {
-                    chunks.set(x, z, 0, 0, style.lawn)
+                    chunks.set(ix, iz, 0, 0, style.lawn)
                 } else {
-                    chunks.set(x, z, 0, (room.baseRot + roomRotation(player, room)) and 3, room.template(style))
+                    chunks.set(ix, iz, 0, (room.baseRot + roomRotation(player, room)) and 3, room.template(style))
                 }
             }
         }
@@ -631,7 +645,7 @@ object PlayerHouse {
         val levels = PohRooms.rooms(player).filter { it.plane != PohRooms.GROUND_FLOOR }
         if (levels.any { it.plane == PohRooms.DUNGEON }) {
             for (x in 0 until 8) {
-                for (z in 0 until 8) chunks.set(x + PohRooms.DUNGEON_OFFSET, z, 0, 0, BLACK_CHUNK)
+                for (z in 0 until 8) PohRooms.instanceCell(x, z, PohRooms.DUNGEON).let { (cx, cz, _) -> chunks.set(cx, cz, 0, 0, BLACK_CHUNK) }
             }
         }
         levels.forEach {
@@ -651,8 +665,8 @@ object PlayerHouse {
 
         // Each room's corner; local coordinates inside a room are measured from it as the plan lays the room out (the garden
         // x/z 0..7, the chapel east of it, the PvP/PvM room north, the portal chamber south, the dining room west).
-        val baseX = map.area.bottomLeftX + GARDEN_CHUNK_X * 8
-        val baseZ = map.area.bottomLeftZ + GARDEN_CHUNK_Z * 8
+        val baseX = map.area.bottomLeftX + (GARDEN_CHUNK_X + PohRooms.MARGIN) * 8
+        val baseZ = map.area.bottomLeftZ + (GARDEN_CHUNK_Z + PohRooms.MARGIN) * 8
 
         fun corner(room: Room) = Tile(baseX + room.dx * 8, baseZ + room.dz * 8, 0)
 
@@ -772,6 +786,7 @@ object PlayerHouse {
         val offset = offsetInHouse(player.tile) ?: return false
         val arrival = build(player, keepOffset = offset, keepHeight = player.tile.height) ?: return false
         player.moveTo(arrival)
+        worldMapHere(player)
         if (old != null) world.instanceAllocator.release(world, old)
         return true
     }

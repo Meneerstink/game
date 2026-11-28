@@ -169,14 +169,9 @@ mapOf(
     PlayerHouse.CAMELOT_PORTAL to TeleportSpell.CAMELOT,
 ).forEach { (portal, spell) ->
     on_obj_option(obj = portal, option = "enter") {
-        // Owner 2026-09-19: every teleport in the game is reachable from the house - the portal's own city first,
-        // then the full directory on the Portal Nexus screen (PohTeleportUi).
-        player.queue {
-            when (options(spell.spellName.removeSuffix(" Teleport"), "All teleports...", "Cancel", title = "House portal")) {
-                1 -> player.canTeleport(TeleportType.MODERN) { player.moveTo(gg.rsmod.game.model.collision.Landing.pick(player.world.collision, spell.endArea)) }
-                2 -> PohTeleportUi.openNexus(player)
-            }
-        }
+        // POH-PORTAAL-DIRECT (owner 28-11 14:5x 'Zoals OSRS: meteen weg', replaces his 2026-09-19 choice menu): Enter takes the
+        // player straight to the portal's city; every other teleport stays on the Portal Nexus (PohTeleportUi.openNexus).
+        player.canTeleport(TeleportType.MODERN) { player.moveTo(gg.rsmod.game.model.collision.Landing.pick(player.world.collision, spell.endArea)) }
     }
 }
 
@@ -188,34 +183,22 @@ on_timer(PlayerHouse.DUMMY_SPAWN_TIMER) {
 }
 
 /*
- * Owner 2026-10-10 night run: "log back in inside your house". The instance allocator records where the player stood when it
- * moved them out on logout (INSTANCE_LOGOUT_TILE_ATTR); a house is rebuilt around that spot on the next login. The house itself
- * is released on logout as before (DEALLOCATE_ON_LOGOUT), so items dropped in it are gone and a relog never brings them back.
+ * POH-UITLOG-BUITEN (owner 28-11 14:5x, as OSRS/DMM; replaces the 2026-10-10 'log back in inside your house'): logging out in a
+ * house puts the player OUTSIDE, at the portal of their own house location - the instance's exit tile (locationOf(player).exit,
+ * set in PlayerHouse.build), where the allocator moves them on logout. The house is released on logout (DEALLOCATE_ON_LOGOUT).
  * A butler errand still under way is settled first (un-noted planks to the bank).
  */
 on_logout {
     PohServant.settleAway(player)
-    val tile = player.attr[gg.rsmod.game.model.attr.INSTANCE_LOGOUT_TILE_ATTR] ?: return@on_logout
-    val offset = PlayerHouse.offsetInReleasedHouse(player.attr[gg.rsmod.game.model.attr.INSTANCE_LOGOUT_MAP_ATTR], tile) ?: return@on_logout
-    player.attr[PlayerHouse.LOGOUT_OFFSET_ATTR] = (offset.first shl 8) or offset.second
 }
 
 on_login {
     // CON99-BUTLER-VERLIES: a butler errand the server shutdown cut off (saved without the logout hooks) is settled once.
     PohServant.settleSaved(player)
     player.setVarbit(PlayerHouse.BUILD_MODE_VARBIT, if (PlayerHouse.isBuildMode(player)) 1 else 0)
-    val packed = player.attr[PlayerHouse.LOGOUT_OFFSET_ATTR] ?: return@on_login
+    // A spot saved by the old 'log back in inside your house' route is dropped: the player stays at the house portal.
     player.attr.remove(PlayerHouse.LOGOUT_OFFSET_ATTR)
-    // The login's own map load must reach the client first: moving into an instance in the login tick left the client on a
-    // black scene (checked in the client 2026-10-10), so the house is built and entered once the login has settled.
-    player.queue(TaskPriority.STRONG) {
-        wait(LOGIN_SETTLE_TICKS)
-        val arrival = PlayerHouse.build(player, keepOffset = (packed shr 8) to (packed and 0xFF)) ?: return@queue
-        player.moveTo(arrival)
-    }
 }
-
-val LOGIN_SETTLE_TICKS = 2
 
 on_timer(PohServant.TRIP_TIMER) {
     PohServant.returnFromTrip(player)

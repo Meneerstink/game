@@ -303,16 +303,26 @@ object Diaries {
         val tier = task.tier.title.lowercase()
         val article = if (tier[0] in "aeiou") "an" else "a"
         player.message("<col=dc143c>Well done! You have completed $article $tier task in the ${task.diary.areaName} area. Your Achievement Diary has been updated.</col>")
-        if (tierDone(player, task.diary, task.tier)) {
-            player.playJingle(JINGLE_TIER)
+        val tierComplete = tierDone(player, task.diary, task.tier)
+        player.playJingle(jingle(task.tier, tierComplete))
+        if (tierComplete) {
             player.message("<col=dc143c>Congratulations! You have completed all of the $tier tasks in the ${task.diary.areaName} area. Speak to ${task.diary.taskmaster} to claim your reward.</col>")
         }
         runCatching { DiaryUi.refresh(player) }
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "diary ${player.username} done ${task.id}" }
     }
 
-    /** OSRS jingle 'Achievement Diary tier complete' does not exist in 667 - the quest-complete jingle. */
-    const val JINGLE_TIER = 152
+    /**
+     * DIARY-TAAK-GELUID (owner 28-11): the OSRS diary jingles (osrs-dumps symbols/jingle.sym 251..256 'area_tasks_jungle_jingle_*',
+     * the same bytes in our 667 cache index 11, checked 28-11): a task = the tier's jingle, the last task of a tier = its 'all'
+     * jingle. Elite has none of its own in OSRS's list - it shares hard's.
+     */
+    fun jingle(tier: Tier, tierComplete: Boolean): Int =
+        when (tier) {
+            Tier.EASY -> if (tierComplete) 252 else 254
+            Tier.MEDIUM -> if (tierComplete) 251 else 256
+            else -> if (tierComplete) 253 else 255
+        }
 
     /** Admin/bot: set or clear a task, a tier or a whole diary. */
     fun adminSet(player: Player, what: String, on: Boolean): Int {

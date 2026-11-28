@@ -44,14 +44,25 @@ object PohRooms {
      * than the client's 52-tile view from any house cell), on height 0; the ground floor is height 0 and upstairs height 1 of
      * the house's own cells.
      */
-    const val DUNGEON_OFFSET = 16
+    const val DUNGEON_OFFSET = 20
+
+    /**
+     * POH-HOEK (owner 28-11 'in osrs staat die in t midden'): the 8x8 house grid lies [MARGIN] chunks in from the map's south-west
+     * corner with lawn all around it ([PlayerHouse.build]) - the client sees 6 chunks each way, so from any house cell the view is
+     * grass, never the black edge of the map. The dungeon grid starts [DUNGEON_OFFSET] chunks east of the house grid, past the
+     * lawn and out of sight of it.
+     */
+    const val MARGIN = 6
+
+    /** Chunks along one side of the house map's lawn: the grid plus the margin on both sides. */
+    const val LAWN_CHUNKS = 8 + 2 * MARGIN
 
     /** The instance chunk (x, z, height) of house cell [x],[z] on [plane]. */
     fun instanceCell(
         x: Int,
         z: Int,
         plane: Int,
-    ): Triple<Int, Int, Int> = if (plane == DUNGEON) Triple(x + DUNGEON_OFFSET, z, 0) else Triple(x, z, plane)
+    ): Triple<Int, Int, Int> = if (plane == DUNGEON) Triple(x + DUNGEON_OFFSET + MARGIN, z + MARGIN, 0) else Triple(x + MARGIN, z + MARGIN, plane)
 
     /** The house cell (x, z, plane) [tile] of a house map with south-west corner [baseX],[baseZ] is in; null outside every grid. */
     fun cellOf(
@@ -59,8 +70,8 @@ object PohRooms {
         baseZ: Int,
         tile: Tile,
     ): Triple<Int, Int, Int>? {
-        val cx = (tile.x - baseX) shr 3
-        val cz = (tile.z - baseZ) shr 3
+        val cx = ((tile.x - baseX) shr 3) - MARGIN
+        val cz = ((tile.z - baseZ) shr 3) - MARGIN
         if (cz !in 0 until PlayerHouse.HOUSE_CHUNKS) return null
         return when {
             cx in 0 until PlayerHouse.HOUSE_CHUNKS && tile.height in 0..1 -> Triple(cx, cz, tile.height)

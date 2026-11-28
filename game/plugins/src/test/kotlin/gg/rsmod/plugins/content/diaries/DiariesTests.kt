@@ -83,6 +83,9 @@ class DiariesTests {
         assertEquals(4, DiaryUi.fillWidth(1, 10))
         assertEquals(35, DiaryUi.fillWidth(10, 10))
         assertEquals(0x37B514, DiaryUi.fillColour(10, 10))
+        // DIARY-TAAK-GELUID: OSRS area_tasks jingles (task / whole tier).
+        assertEquals(listOf(254, 256, 255, 255), Tier.values().map { Diaries.jingle(it, false) })
+        assertEquals(listOf(252, 251, 253, 253), Tier.values().map { Diaries.jingle(it, true) })
         assertEquals(0xD43500, DiaryUi.fillColour(1, 34))
         assertEquals(0xD1AC00, DiaryUi.fillColour(33, 34))
     }

@@ -290,6 +290,14 @@ abstract class Player(
     var movedToInstance = false
     var movedFromInstance = false
 
+    /**
+     * NPC-SYNC-VRIJE-INSTANCE: whether the last map rebuild sent was an instance (RebuildRegion) - null before the first one. The
+     * client empties its npc list whenever the area mode flips between a normal map and an instance (Static165.updateLastAreaMode),
+     * so the server must clear localNpcs on exactly that flip, also where the x < 6400 rule does not see it (a released instance
+     * area at x >= 6400 is a normal map).
+     */
+    var lastRebuildWasInstance: Boolean? = null
+
     /** True on a cycle whose pre-synchronization sent a map rebuild; the client then drops every zone's changes. */
     var regionRebuilt = false
 

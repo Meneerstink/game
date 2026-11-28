@@ -13,19 +13,21 @@ class KeybindingButtonTests {
     private fun u2(b: ByteArray, at: Int) = ((b[at].toInt() and 0xFF) shl 8) or (b[at + 1].toInt() and 0xFF)
 
     @Test
-    fun `the Settings tab's divider band that ran through the F1 button is hidden every time the tab is mounted and at login`() {
+    fun `the F1 button sits in the layer that replaced the divider band, drawn before the tab's tooltip, and is never hidden`() {
         val library = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
         try {
-            // 261:20 is the 190 wide band at y 90 (rev-667 if1 header: x 4, y 6, width 8, height 10) that the button (y 86..126) covers.
-            val band = library.data(3, KeybindingInterfaceImportTool.SETTINGS_INTERFACE, KeybindingUi.SETTINGS_DIVIDER)!!
-            assertEquals(90, u2(band, 6))
-            assertEquals(190, u2(band, 8))
+            // TOOLTIP-OVERLAP 28-11: 261:20 (the old band, hidden since N294) is now a LAYER (if3 header: type at 1, y at 6, parent
+            // at 16) with the button in it, so 261's tooltip layer 21/22 is drawn over the button.
+            val layer = library.data(3, KeybindingInterfaceImportTool.SETTINGS_INTERFACE, KeybindingUi.SETTINGS_DIVIDER)!!
+            assertEquals(0, layer[1].toInt())
+            assertEquals(KeybindingInterfaceImportTool.BAND_LAYER_Y, u2(layer, 6))
             val button = library.data(3, KeybindingInterfaceImportTool.SETTINGS_INTERFACE, KeybindingInterfaceImportTool.SETTINGS_BUTTON)!!
-            assertTrue(u2(button, 6) < 90 + u2(band, 10) && u2(button, 6) + u2(button, 10) > 90, "the button overlaps the band")
+            assertEquals(KeybindingUi.SETTINGS_DIVIDER, u2(button, 16))
+            assertTrue(KeybindingUi.SETTINGS_DIVIDER < 21, "the button's layer comes before the tooltip layer 261:21")
         } finally {
             library.close()
         }
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/inter/gameframe/keybinding.plugin.kts").readText()
-        assertEquals(2, Regex("""setComponentHidden\(Ui\.SETTINGS_INTERFACE, KeybindingUi\.SETTINGS_DIVIDER, true\)""").findAll(plugin).count())
+        assertTrue("SETTINGS_DIVIDER" !in plugin, "hiding 261:20 would hide the button")
     }
 }
