@@ -55,7 +55,10 @@ class HunterCreaturesTests {
             if (creature.caughtObj >= 0) assertEquals(creature, HunterCreatures.byCaughtObj(creature.caughtObj))
         }
         assertNull(HunterCreatures.byNpc(-1))
-        assertEquals(HunterCreatures.ALL.size, HunterCreatures.ALL.map { it.caughtObj }.toSet().size)
+        val own = HunterCreatures.ALL.filter { it.caughtObj >= 0 }
+        assertEquals(own.size, own.map { it.caughtObj }.toSet().size)
+        val nets = NetTraps.TREES.flatMap { listOf(it.tree, it.set, it.caught) }
+        assertEquals(nets.size, nets.toSet().size)
     }
 
     @Test
