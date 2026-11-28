@@ -1,25 +1,34 @@
 package gg.rsmod.plugins.content.skills.hunter
 
-// Numeric option indices are used instead of option text since the exact cache-defined
-// menu strings for these trap items/objects have not been verified in this environment -
-// see IMPLEMENTATION_STATUS.md. Index 1 is the primary/top option, matching the convention
-// used elsewhere in this codebase (e.g. mining.plugin.kts).
-
+// HUNTER-CORE (census 28-11): option 1 of the trap items is 'Lay' (bird snare / box trap item ops in the 667 cache).
 on_item_option(item = Items.BIRD_SNARE, option = 1) {
-    Hunter.layTrap(player, Items.BIRD_SNARE)
+    Hunter.layTrap(player, Items.BIRD_SNARE, player.getInteractingItemSlot())
 }
 
 on_item_option(item = Items.BOX_TRAP, option = 1) {
-    Hunter.layTrap(player, Items.BOX_TRAP)
+    Hunter.layTrap(player, Items.BOX_TRAP, player.getInteractingItemSlot())
 }
 
-HunterCreatures.ALL.forEach { creature ->
-    on_obj_option(obj = creature.emptyTrapObj, option = 1) {
+// Set traps: option 1 = Dismantle (19175 Bird snare 'Dismantle, Investigate', 19187 Box trap). Full traps: option 1 = Check.
+listOf(HunterCreatures.SNARE_SET, HunterCreatures.BOX_SET).forEach { obj ->
+    on_obj_option(obj = obj, option = 1) {
         Hunter.collect(player, player.getInteractingGameObj())
     }
-    on_obj_option(obj = creature.fullTrapObj, option = 1) {
+}
+HunterCreatures.ALL.map { it.caughtObj }.distinct().forEach { obj ->
+    on_obj_option(obj = obj, option = 1) {
         Hunter.collect(player, player.getInteractingGameObj())
     }
+}
+
+Butterflies.ALL.forEach { butterfly ->
+    on_npc_option(npc = butterfly.npc, option = "catch") {
+        Hunter.catchButterfly(player, player.getInteractingNpc())
+    }
+}
+
+on_logout {
+    Hunter.logout(player)
 }
 
 // Classic impling capture. Jar Loot is registered once in impling_jars.plugin.kts.

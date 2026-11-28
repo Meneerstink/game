@@ -1,0 +1,69 @@
+package gg.rsmod.plugins.content.skills.hunter
+
+import gg.rsmod.plugins.api.cfg.Items
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** HUNTER-CORE (OPERATIE FINAL census 28-11): the trap creatures and butterflies are the OSRS Wiki infobox values. */
+class HunterCreaturesTests {
+    private fun c(name: String) = HunterCreatures.ALL.single { it.name == name }
+
+    @Test
+    fun `every trap creature has its OSRS Wiki level and plain experience - no fixed multiplier on top of the bracket rate`() {
+        val wiki =
+            mapOf(
+                "Crimson swift" to (1 to 34.0), "Golden warbler" to (5 to 47.0), "Copper longtail" to (9 to 61.2),
+                "Cerulean twitch" to (11 to 64.5), "Tropical wagtail" to (19 to 95.2), "Ferret" to (27 to 115.2),
+                "Grey chinchompa" to (53 to 198.4), "Red chinchompa" to (63 to 265.0),
+            )
+        assertEquals(wiki.keys, HunterCreatures.ALL.map { it.name }.toSet())
+        wiki.forEach { (name, v) ->
+            assertEquals(name, v.first, c(name).level)
+            assertEquals(name, v.second, c(name).xp, 0.0)
+        }
+    }
+
+    @Test
+    fun `birds give bones, raw bird meat and 5-10 feathers of their colour and a snare - chinchompas a box trap`() {
+        HunterCreatures.ALL.filter { it.trapItem == Items.BIRD_SNARE }.forEach { bird ->
+            assertEquals(bird.name, listOf(Items.BONES, Items.RAW_BIRD_MEAT), bird.loot.take(2).map { it.first })
+            assertEquals(bird.name, 5..10, bird.loot[2].second)
+        }
+        assertEquals(Items.BOX_TRAP, c("Grey chinchompa").trapItem)
+        assertEquals(listOf(Items.RED_CHINCHOMPA to 1..1), c("Red chinchompa").loot)
+    }
+
+    @Test
+    fun `traps at once follow the OSRS table with one more in the Wilderness`() {
+        assertEquals(2, HunterCreatures.maxTraps(1, false))
+        assertEquals(2, HunterCreatures.maxTraps(39, false))
+        assertEquals(3, HunterCreatures.maxTraps(40, false))
+        assertEquals(4, HunterCreatures.maxTraps(60, false))
+        assertEquals(5, HunterCreatures.maxTraps(80, false))
+        assertEquals(6, HunterCreatures.maxTraps(99, true))
+    }
+
+    @Test
+    fun `each creature npc and caught object maps to exactly one creature`() {
+        HunterCreatures.ALL.forEach { creature ->
+            creature.npcs.forEach { assertEquals(creature, HunterCreatures.byNpc(it)) }
+            assertEquals(creature, HunterCreatures.byCaughtObj(creature.caughtObj))
+        }
+        assertNull(HunterCreatures.byNpc(-1))
+        assertEquals(HunterCreatures.ALL.size, HunterCreatures.ALL.map { it.caughtObj }.toSet().size)
+    }
+
+    @Test
+    fun `butterflies are the OSRS levels and experience and become their jar item`() {
+        val wiki = mapOf("Ruby harvest" to (15 to 24.0), "Sapphire glacialis" to (25 to 34.0), "Snowy knight" to (35 to 44.0), "Black warlock" to (45 to 54.0))
+        assertEquals(wiki.keys, Butterflies.ALL.map { it.name }.toSet())
+        Butterflies.ALL.forEach { b ->
+            assertEquals(b.name, wiki.getValue(b.name).first, b.level)
+            assertEquals(b.name, wiki.getValue(b.name).second, b.xp, 0.0)
+        }
+        assertEquals(Items.BLACK_WARLOCK, Butterflies.byNpc(gg.rsmod.plugins.api.cfg.Npcs.BLACK_WARLOCK)!!.jarred)
+        assertTrue(Butterflies.ALL.all { Butterflies.byNpc(it.npc) == it })
+    }
+}

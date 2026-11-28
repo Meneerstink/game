@@ -1,132 +1,241 @@
 package gg.rsmod.plugins.content.skills.hunter
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.game.model.entity.GroundItem
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
 
 /**
- * Simplified trap-and-wait Hunter loop: lay a trap item on the ground, it rolls a catch
- * chance every [HunterCreature.ticksBetweenRolls] cycles while it stands, and either springs
- * (collect the catch) or - on a miss roll past its patience window - is abandoned.
- *
- * ponytail: trap ownership/state lives in an in-memory map (not persisted) since traps are
- * meant to be transient; only XP/level/inventory (already save-backed) need to survive a
- * restart. Global lock via a single map, per-region sharding if this becomes a bottleneck.
+ * HUNTER-CORE (OPERATIE FINAL census 28-11; was a 'trap-and-wait' stub that picked the best creature for your level anywhere,
+ * had no trap limit, ate the trap on every catch and gave Crimson swift at 9 / Grey chinchompa at 21):
+ * - a laid bird snare / box trap tries every [HunterCreatures.ATTEMPT_TICKS] ticks to lure a REAL creature of its kind within
+ *   [HunterCreatures.LURE_RANGE] tiles that the player has the level for; a catch hides that creature until it respawns;
+ * - traps at once by Hunter level ([HunterCreatures.maxTraps], +1 in the Wilderness);
+ * - Check gives the OSRS loot, the experience AND the trap back; Dismantle gives the trap back;
+ * - a trap left alone for [COLLAPSE_TICKS] collapses: the trap lies on the ground for its owner (the catch in it is lost), so no
+ *   trap item is ever destroyed.
+ * Traps live in memory only (OSRS: traps do not survive a logout either); on logout the owner's traps collapse the same way.
  */
 object Hunter {
-    private const val MAX_TRAP_ROLLS = 6
+    const val COLLAPSE_TICKS = 100
+    private const val LAY_ANIM = 5208
 
-    private class ActiveTrap(
-        val creature: HunterCreature,
+    class ActiveTrap(
         val owner: Player,
+        val trapItem: Int,
+        val tile: Tile,
         var obj: GameObject,
-        var sprung: Boolean = false,
+        var caught: HunterCreature? = null,
     )
 
     private val traps = HashMap<GameObject, ActiveTrap>()
 
+    fun trapsOf(player: Player): List<ActiveTrap> = traps.values.filter { it.owner == player }
+
     fun layTrap(
         player: Player,
         trapItem: Int,
+        slot: Int,
     ) {
-        val level = player.skills.getMaxLevel(Skills.HUNTER)
-        val creature = HunterCreatures.bestFor(trapItem, level)
-        if (creature == null) {
-            player.filterableMessage("You don't have the Hunter level to use this here.")
-            return
-        }
-        if (!player.inventory.remove(trapItem, 1).hasSucceeded()) {
-            return
-        }
         val world = player.world
         val tile = Tile(player.tile)
-        val obj = DynamicObject(creature.emptyTrapObj, 10, 0, tile)
+        val level = player.skills.getCurrentLevel(Skills.HUNTER)
+        val max = HunterCreatures.maxTraps(level, tile.getWildernessLevel() > 0)
+        if (trapsOf(player).size >= max) {
+            player.filterableMessage("You don't have a high enough Hunter level to set up more than $max traps.")
+            return
+        }
+        if (traps.values.any { it.tile == tile } ||
+            world.getObject(tile, gg.rsmod.game.model.collision.ObjectType.INTERACTABLE) != null
+        ) {
+            player.filterableMessage("You can't lay a trap here.")
+            return
+        }
+        val held = player.inventory[slot]?.takeIf { it.id == trapItem } ?: return
+        if (!player.inventory.remove(held.id, 1, beginSlot = slot, assureFullRemoval = true).hasSucceeded()) return
+        player.animate(LAY_ANIM)
+        val obj = DynamicObject(if (trapItem == Items.BIRD_SNARE) HunterCreatures.SNARE_SET else HunterCreatures.BOX_SET, 10, 0, tile)
         world.spawn(obj)
-        val trap = ActiveTrap(creature, player, obj)
+        val trap = ActiveTrap(player, trapItem, tile, obj)
         traps[obj] = trap
-        player.filterableMessage("You lay a trap.")
-
+        player.filterableMessage(if (trapItem == Items.BIRD_SNARE) "You set up the bird snare." else "You set up the box trap.")
         world.queue {
-            var rolls = 0
-            while (rolls < MAX_TRAP_ROLLS && world.isSpawned(trap.obj) && !trap.sprung) {
-                wait(creature.ticksBetweenRolls)
-                if (!world.isSpawned(trap.obj) || trap.sprung) break
-                rolls++
-                val chance = interpolate(creature.lowChance, creature.highChance, player.skills.getCurrentLevel(Skills.HUNTER))
-                if (chance > RANDOM.nextInt(255)) {
-                    spring(world, trap)
-                    break
+            var ticks = 0
+            while (traps[trap.obj] === trap && ticks < COLLAPSE_TICKS) {
+                wait(HunterCreatures.ATTEMPT_TICKS)
+                ticks += HunterCreatures.ATTEMPT_TICKS
+                if (traps[trap.obj] !== trap) return@queue
+                if (!trap.owner.isOnline) break
+                if (trap.caught == null) {
+                    val npc = lure(world, trap) ?: continue
+                    val creature = HunterCreatures.byNpc(npc.id) ?: continue
+                    if (npc.tile.getDistance(trap.tile) > 1) {
+                        npc.walkTo(trap.tile)
+                        continue
+                    }
+                    val chance = interpolate(creature.low, creature.high, trap.owner.skills.getCurrentLevel(Skills.HUNTER))
+                    if (chance > RANDOM.nextInt(256)) {
+                        catch(world, trap, npc, creature)
+                        ticks = 0 // a full trap stays COLLAPSE_TICKS from the catch
+                    }
                 }
             }
-            // Trap timed out without a catch - remove it rather than leave it dangling forever.
-            if (world.isSpawned(trap.obj) && !trap.sprung) {
-                removeTrap(world, trap)
-                if (player.isOnline && !player.isDead() && player.tile.getDistance(tile) < 16) {
-                    player.filterableMessage("Your trap failed to catch anything and was abandoned.")
-                }
-            }
+            if (traps[trap.obj] === trap) collapse(world, trap)
         }
     }
 
-    private fun spring(
-        world: gg.rsmod.game.model.World,
+    /** The nearest visible creature of this trap's kind in lure range that the owner has the level for. */
+    private fun lure(
+        world: World,
         trap: ActiveTrap,
-    ) {
-        if (!world.isSpawned(trap.obj)) return
-        val tile = Tile(trap.obj.tile)
-        world.remove(trap.obj)
-        traps.remove(trap.obj)
-        val fullObj = DynamicObject(trap.creature.fullTrapObj, 10, 0, tile)
-        world.spawn(fullObj)
-        trap.obj = fullObj
-        trap.sprung = true
-        traps[fullObj] = trap
+    ): Npc? {
+        val level = trap.owner.skills.getCurrentLevel(Skills.HUNTER)
+        var best: Npc? = null
+        var bestDistance = Int.MAX_VALUE
+        world.npcs.forEach { npc ->
+            if (npc.invisible || npc.tile.height != trap.tile.height) return@forEach
+            val creature = HunterCreatures.byNpc(npc.id) ?: return@forEach
+            if (creature.trapItem != trap.trapItem || creature.level > level) return@forEach
+            val d = npc.tile.getDistance(trap.tile)
+            if (d <= HunterCreatures.LURE_RANGE && d < bestDistance) {
+                best = npc
+                bestDistance = d
+            }
+        }
+        return best
     }
 
-    private fun removeTrap(
-        world: gg.rsmod.game.model.World,
+    private fun catch(
+        world: World,
         trap: ActiveTrap,
+        npc: Npc,
+        creature: HunterCreature,
     ) {
-        if (world.isSpawned(trap.obj)) {
-            world.remove(trap.obj)
+        npc.invisible = true
+        npc.stopMovement()
+        world.queue {
+            wait(HunterCreatures.RESPAWN_TICKS)
+            npc.teleportTo(npc.spawnTile)
+            npc.invisible = false
         }
         traps.remove(trap.obj)
+        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+        val full = DynamicObject(creature.caughtObj, 10, 0, trap.tile)
+        world.spawn(full)
+        trap.obj = full
+        trap.caught = creature
+        traps[full] = trap
     }
 
+    /** The trap falls over: removed from the world, the trap item on the ground for its owner. */
+    private fun collapse(
+        world: World,
+        trap: ActiveTrap,
+    ) {
+        traps.remove(trap.obj)
+        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+        world.spawn(GroundItem(trap.trapItem, 1, trap.tile, trap.owner))
+        if (trap.owner.isOnline && trap.owner.tile.getDistance(trap.tile) < 16) {
+            trap.owner.filterableMessage("Your trap has collapsed.")
+        }
+    }
+
+    /** Logout: every trap of the player collapses (OSRS - nothing is lost, the traps lie on the ground). */
+    fun logout(player: Player) {
+        trapsOf(player).forEach { collapse(player.world, it) }
+    }
+
+    /** Check a full trap or Dismantle a set one. */
     fun collect(
         player: Player,
         obj: GameObject,
     ) {
         val trap = traps[obj] ?: return
         if (trap.owner != player) {
-            player.filterableMessage("This trap belongs to someone else.")
+            player.filterableMessage("This isn't your trap.")
             return
         }
         val world = player.world
-        if (trap.sprung) {
+        val creature = trap.caught
+        if (creature == null) {
             if (player.inventory.isFull) {
-                player.filterableMessage("Your inventory is too full to collect this.")
+                player.filterableMessage("You don't have enough inventory space.")
                 return
             }
-            // PROJECT48 S31 Sigil of the Hunter: three chinchompas per successful chinchompa capture.
-            val chins = trap.creature.catchItem == gg.rsmod.plugins.api.cfg.Items.CHINCHOMPA || trap.creature.catchItem == gg.rsmod.plugins.api.cfg.Items.RED_CHINCHOMPA
-            val catchAmount = if (chins && gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_HUNTER)) 3 else trap.creature.catchAmount
-            player.inventory.add(trap.creature.catchItem, catchAmount)
-            player.addXp(Skills.HUNTER, trap.creature.xp, checkBrawlingGloves = true)
-            when (trap.creature.catchItem) {
-                gg.rsmod.plugins.api.cfg.Items.CHINCHOMPA -> gg.rsmod.plugins.content.skills.summoning.SkillingPets.chinchompa(player, red = false)
-                gg.rsmod.plugins.api.cfg.Items.RED_CHINCHOMPA -> gg.rsmod.plugins.content.skills.summoning.SkillingPets.chinchompa(player, red = true)
-            }
-            player.filterableMessage("You collect your catch: ${trap.creature.name}.")
-            gg.rsmod.plugins.content.diaries.Diaries.event(player, "hunt:${trap.creature.name.lowercase()}")
-            gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.rollGathering(player) // ONTBREKEND 25
-        } else {
-            player.filterableMessage("You pick up your trap.")
-            player.inventory.add(trap.creature.trapItem, 1)
+            traps.remove(trap.obj)
+            if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+            player.inventory.add(trap.trapItem, 1)
+            player.filterableMessage("You dismantle the trap.")
+            return
         }
-        removeTrap(world, trap)
+        // The rolls first, then one space check for everything (trap + loot), so a full pack never half-pays.
+        val chins = creature.loot.any { it.first == Items.CHINCHOMPA || it.first == Items.RED_CHINCHOMPA }
+        val sigil = chins && gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_HUNTER)
+        val rewards = creature.loot.map { (item, amounts) -> item to (if (sigil) 3 else world.random(amounts)) } + (trap.trapItem to 1)
+        val needed = rewards.count { (item, _) -> !(player.inventory.contains(item) && world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).stackable) }
+        if (player.inventory.freeSlotCount < needed) {
+            player.filterableMessage("You don't have enough inventory space.")
+            return
+        }
+        traps.remove(trap.obj)
+        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+        rewards.forEach { (item, amount) -> player.inventory.add(item, amount) }
+        player.addXp(Skills.HUNTER, creature.xp, checkBrawlingGloves = true)
+        when (creature.loot.first().first) {
+            Items.CHINCHOMPA -> gg.rsmod.plugins.content.skills.summoning.SkillingPets.chinchompa(player, red = false)
+            Items.RED_CHINCHOMPA -> gg.rsmod.plugins.content.skills.summoning.SkillingPets.chinchompa(player, red = true)
+        }
+        player.filterableMessage("You've caught a ${creature.name.lowercase()}.")
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "hunt:${creature.name.lowercase()}")
+        gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.rollGathering(player) // ONTBREKEND 25
+    }
+
+    /** OSRS butterflies: a butterfly net in the hands; a butterfly jar keeps it, without a jar it is released. */
+    fun catchButterfly(
+        player: Player,
+        npc: Npc,
+    ) {
+        val butterfly = Butterflies.byNpc(npc.id) ?: return
+        if (!player.hasEquipped(EquipmentType.WEAPON, Items.BUTTERFLY_NET, Items.MAGIC_BUTTERFLY_NET)) {
+            player.filterableMessage("You need to be wielding a butterfly net to catch butterflies.")
+            return
+        }
+        if (player.skills.getCurrentLevel(Skills.HUNTER) < butterfly.level) {
+            player.filterableMessage("You need a Hunter level of ${butterfly.level} to catch a ${butterfly.name.lowercase()}.")
+            return
+        }
+        val magic = player.hasEquipped(EquipmentType.WEAPON, Items.MAGIC_BUTTERFLY_NET)
+        player.animate(6606)
+        player.queue {
+            wait(2)
+            if (npc.invisible) return@queue
+            val chance = if (magic) interpolate(40, 316, player.skills.getCurrentLevel(Skills.HUNTER)) else interpolate(20, 296, player.skills.getCurrentLevel(Skills.HUNTER))
+            if (chance <= RANDOM.nextInt(256)) {
+                player.filterableMessage("You fail to catch the butterfly.")
+                return@queue
+            }
+            npc.invisible = true
+            player.world.queue {
+                wait(HunterCreatures.RESPAWN_TICKS)
+                npc.teleportTo(npc.spawnTile)
+                npc.invisible = false
+            }
+            player.addXp(Skills.HUNTER, butterfly.xp, checkBrawlingGloves = true)
+            if (player.inventory.remove(Items.BUTTERFLY_JAR, 1).hasSucceeded()) {
+                player.inventory.add(butterfly.jarred, 1)
+                player.filterableMessage("You manage to catch the butterfly.")
+            } else {
+                player.filterableMessage("You catch the butterfly and release it, as you have no jar to keep it in.")
+            }
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "hunt:${butterfly.name.lowercase()}")
+            gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.rollGathering(player) // ONTBREKEND 25
+        }
     }
 }
