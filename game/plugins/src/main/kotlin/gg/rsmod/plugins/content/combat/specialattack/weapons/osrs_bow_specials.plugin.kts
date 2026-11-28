@@ -64,9 +64,11 @@ SpecialAttacks.register(ScorchingBow.SHACKLES_ENERGY, Items.SCORCHING_BOW) {
     victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SCORCHING_BOW_IMPACT, delay = delay * 30)
     victim.freeze(ScorchingBow.BIND_TICKS, player)
     // The shackles burn is a normal burn stack (Burns): it counts toward the five-burn cap and the Eclipse special can consume it.
+    // QUEUE-PLAYER-SHADOW (28-11): inside world.queue { } a bare 'player' is QueueTask.player (ctx = World -> ClassCastException).
+    val attacker = player
     world.queue {
         wait(delay)
-        if (!victim.isDead()) Burns.apply(victim, ScorchingBow.BURN_HITS, source = player)
+        if (!victim.isDead()) Burns.apply(victim, ScorchingBow.BURN_HITS, source = attacker)
     }
 }
 

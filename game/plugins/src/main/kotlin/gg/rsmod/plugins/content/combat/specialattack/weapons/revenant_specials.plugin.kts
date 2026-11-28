@@ -52,6 +52,9 @@ SpecialAttacks.register(BEAR_DOWN_ENERGY, Items.URSINE_CHAINMACE) {
     RevenantWeapons.afterAttack(player)
     if (!landHit) return@register
     val world = player.world
+    // QUEUE-PLAYER-SHADOW (28-11, sweep weapons spec): inside world.queue { } a bare 'player' is QueueTask.player = ctx as Player,
+    // and ctx is the World -> ClassCastException on the first bleed hit (no bleed damage ever landed).
+    val attacker = player
     world.queue {
         wait(1)
         // "reduces the target's Agility level by 20" and "prevents running for 3.6 seconds (6 ticks)".
@@ -69,7 +72,7 @@ SpecialAttacks.register(BEAR_DOWN_ENERGY, Items.URSINE_CHAINMACE) {
         // "deals 20 damage over 6 seconds".
         repeat(BLEED_HITS) {
             if (victim.isDead() || (victim is Player && !victim.isOnline)) return@queue
-            victim.hit(damage = BLEED_DAMAGE, type = HitType.REGULAR_HIT, source = player)
+            victim.hit(damage = BLEED_DAMAGE, type = HitType.REGULAR_HIT, source = attacker)
             wait(BLEED_INTERVAL)
         }
     }

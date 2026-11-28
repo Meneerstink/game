@@ -128,12 +128,14 @@ SpecialAttacks.register(50, Items.ABYSSAL_TENTACLE) {
     victim.freeze(8, player)
     // The special's own 1/2 poison roll, hit or miss (WeaponPoison skips its landed-hit roll for this special).
     if (world.random(gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.TENTACLE_SPECIAL_CHANCE - 1) == 0) {
+        // QUEUE-PLAYER-SHADOW (28-11): inside world.queue { } a bare 'player' is QueueTask.player (ctx = World -> ClassCastException).
+        val attacker = player
         world.queue {
             wait(1)
             if (!victim.isDead() &&
                 gg.rsmod.plugins.content.mechanics.poison.Poison.poisonSeverity(victim, gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.WEAPON_POISON)
             ) {
-                gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.afterPoisonInflicted(player, victim, gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.WEAPON_POISON)
+                gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.afterPoisonInflicted(attacker, victim, gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.WEAPON_POISON)
             }
         }
     }

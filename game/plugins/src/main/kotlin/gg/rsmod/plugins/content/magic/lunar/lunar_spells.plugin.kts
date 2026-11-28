@@ -68,10 +68,12 @@ GROUP_TELEPORTS.forEach { (name, data) ->
         player.canTeleport(TeleportType.LUNAR) {
             MagicSpells.removeRunes(player, metadata.runes, metadata.sprite)
             player.addXp(Skills.MAGIC, xp, checkBrawlingGloves = true)
+            // QUEUE-PLAYER-SHADOW (28-11): inside other.queue { } a bare 'player' is QueueTask.player = the queue owner (other).
+            val caster = player
             nearbyPlayers(player, radius = 1).filter(AcceptAid::accepts).forEach { other ->
                 other.queue {
-                    other.message("${player.username} is attempting to teleport you to $place.")
-                    if (options("Accept the teleport.", "Decline.", title = "${player.username} wishes to teleport you to $place.") == 1) {
+                    other.message("${caster.username} is attempting to teleport you to $place.")
+                    if (options("Accept the teleport.", "Decline.", title = "${caster.username} wishes to teleport you to $place.") == 1) {
                         other.canTeleport(TeleportType.LUNAR) {
                             other.teleport(tile, TeleportType.LUNAR)
                         }

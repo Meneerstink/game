@@ -81,15 +81,17 @@ TELEOTHER.forEach { (data, dest) ->
         player.graphic(343, 96)
         player.playSound(Sfx.TELE_OTHER_CAST)
         player.addXp(Skills.MAGIC, xp, checkBrawlingGloves = true)
+        // QUEUE-PLAYER-SHADOW (28-11): inside target.queue { } a bare 'player' is QueueTask.player = the queue owner (target).
+        val caster = player
         target.queue {
-            target.message("${player.username} is attempting to teleport you to $place.")
-            if (options("Accept the teleport.", "Decline.", title = "${player.username} wishes to teleport you to $place.") == 1) {
+            target.message("${caster.username} is attempting to teleport you to $place.")
+            if (options("Accept the teleport.", "Decline.", title = "${caster.username} wishes to teleport you to $place.") == 1) {
                 target.canTeleport(TeleportType.MODERN) {
                     target.graphic(342, 0)
                     target.teleport(tile, TeleportType.MODERN)
                 }
             } else {
-                player.message("${target.username} declined the teleport.")
+                caster.message("${target.username} declined the teleport.")
             }
         }
     }
