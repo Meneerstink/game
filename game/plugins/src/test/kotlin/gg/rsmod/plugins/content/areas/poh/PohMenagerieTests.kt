@@ -32,7 +32,7 @@ class PohMenagerieTests {
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
         // POH-KAMERTELLER 28-11: adding/removing a room sends House Options' room count (varc 944)
-        every { p.write(any()) } returns Unit
+        every { p.write(*anyVararg()) } returns Unit
     }
 
     @Test
