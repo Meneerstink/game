@@ -16,6 +16,8 @@ on_button(interfaceId = 261, component = 8) {
     if (player.attr[PlayerHouse.ARRIVAL_CHOSEN_ATTR] != true) player.setVarbit(PlayerHouse.ARRIVAL_VARBIT, 1)
     player.setVarc(944, PlayerHouse.ROOM_COUNT)
     player.openInterface(398, InterfaceDestination.SETTINGS_TAB)
+    // HOUSE-VIEWER: 'View House' (35) is an if3 layer with an op - the client only sends its click with the OP1 event flag.
+    player.setInterfaceEvents(398, gg.rsmod.game.tools.importer.HouseViewerInterfaceImportTool.VIEW_HOUSE, -1..-1, 2)
 }
 
 on_button(interfaceId = 398, component = 19) {
