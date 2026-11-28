@@ -44,6 +44,24 @@ import kotlin.math.max
 class JsonPlayerSerializer : PlayerSerializerService() {
     private lateinit var path: Path
 
+    /**
+     * BEWAARPROEF-SCHAKELAAR (LANCERING soort 15, 28-11): a test server never writes a save, so a logout / clean stop / hard stop
+     * could not be compared. With -Drsps.testSaves=<dir> ON A TEST SERVER ONLY, the team test accounts (teamtest1-4, never a real
+     * account) are saved to and loaded from that private directory - never data/saves. Without a save there the account stays the
+     * fresh preset account; a loaded one keeps its own inventory (no TEAM_TEST_ACCOUNT_ATTR, so the preset hook does not run).
+     */
+    private val teamSaveDir: Path? by lazy {
+        System.getProperty("rsps.testSaves")?.takeIf { it.isNotBlank() && gg.rsmod.util.io.SharedDataFiles.testServer() }
+            ?.let { Paths.get(it).also { dir -> Files.createDirectories(dir) } }
+    }
+
+    private fun teamSaves(username: String): Boolean =
+        teamSaveDir != null && gg.rsmod.game.service.serializer.TeamTestAccounts.isTeamAccount(username)
+
+    private fun teamSaveExists(username: String): Boolean = teamSaves(username) && Files.isRegularFile(teamSaveDir!!.resolve(username))
+
+    private fun saveFile(username: String): Path = if (teamSaves(username)) teamSaveDir!!.resolve(username) else path.resolve(username)
+
     override fun initSerializer(
         server: Server,
         world: World,
@@ -63,7 +81,8 @@ class JsonPlayerSerializer : PlayerSerializerService() {
         client.loginUsername = client.loginUsername.lowercase()
 
         // T3: a team test account on a test server is always fresh - a live save with the same name is never loaded.
-        if (gg.rsmod.game.service.serializer.TeamTestAccounts.isTeamAccount(client.loginUsername)) {
+        val teamSaved = teamSaveExists(client.loginUsername)
+        if (!teamSaved && gg.rsmod.game.service.serializer.TeamTestAccounts.isTeamAccount(client.loginUsername)) {
             if (request.reconnecting) {
                 return PlayerLoadResult.INVALID_RECONNECTION
             }
@@ -75,7 +94,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
             return PlayerLoadResult.NEW_ACCOUNT
         }
 
-        if (!characterExists(client.loginUsername)) {
+        if (!teamSaved && !characterExists(client.loginUsername)) {
             // Audit S-06: a reconnect carries no password - it used to create an account with an
             // empty password hash for any unknown name.
             if (request.reconnecting) {
@@ -94,7 +113,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
         }
         try {
             val world = client.world
-            val save = path.resolve(client.loginUsername)
+            val save = saveFile(client.loginUsername)
             val reader = BufferedReader(FileReader(save.toFile()), 8192)
             val json = Gson()
             val data = json.fromJson(reader, JsonPlayerSaveData::class.java)
@@ -231,7 +250,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
     override fun saveClientData(client: Client): Boolean {
         // ROOT_CAUSES #109: a headless test server (conformance / breach harness) never writes a player save - a bot that logs
         // out (X-log scenario) went through Client.handleLogout -> here, past the plugins' NEVER_SAVE_ATTR.
-        if (gg.rsmod.util.io.SharedDataFiles.testServer()) return true
+        if (gg.rsmod.util.io.SharedDataFiles.testServer() && !teamSaves(client.loginUsername)) return true
         // A scripted actor (Player.neverSave) is never saved - not on logout, autosave or the shutdown hook.
         if (client.neverSave) return true
         client.loginUsername = client.loginUsername.lowercase() // Convert username to lowercase
@@ -272,7 +291,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
          * MALFORMED and locks the account out with all progress gone.
          */
         val json = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
-        writeAtomically(path.resolve(client.loginUsername)) { writer -> json.toJson(data, writer) }
+        writeAtomically(saveFile(client.loginUsername)) { writer -> json.toJson(data, writer) }
         return true
     }
 
