@@ -1,0 +1,355 @@
+{{External|rs=Mutated zygomite}}
+{{Otheruses|the normal variant|the stronger variant|Ancient Zygomite}}
+{{HasTask|Zygomites}}
+{{Switch infobox
+|text1 = Level 74
+|item1 =
+{{Infobox Monster
+|bucketname = Level 74
+|name = Zygomite
+|image = [[File:Zygomite (level 74).png|200px]]
+|release = [[7 March]] [[2006]]
+|update = Canoeing, Zygomites and a Mole!
+|members = Yes
+|combat = 74
+|size = 1
+|examine = A bouncy fungus.
+|xpbonus = 0
+|max hit = 7 ([[Melee]]), 6 ([[Ranged]])
+|aggressive = No
+|poisonous = No
+|attack style = [[Magical melee]], [[Magical ranged]]
+|attack speed = 4
+|respawn = 30
+|slaylvl = 57
+|slayxp = 65
+|cat = Mutated Zygomites
+|assignedby = chaeldar,konar,nieve,duradel
+|hitpoints = 65
+|att = 65
+|str = 65
+|def = 65
+|mage = 65
+|range = 65
+|attbns = 30
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 10
+|dslash = 10
+|dcrush = 10
+|dmagic = 20
+|dlight = 20
+|dstandard = 20
+|dheavy = 20
+|elementalweaknesstype = Fire
+|elementalweaknesspercent = 40
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = no
+|immunethrall = no
+|dropversion = Level 74
+|id = 537
+|leagueRegion = General
+}}
+|text2 = Level 86
+|item2 =
+{{Infobox Monster
+|bucketname = Level 86
+|name = Zygomite
+|image = [[File:Zygomite (level 86).png|200px]]
+|release = [[7 March]] [[2006]]
+|update = Canoeing, Zygomites and a Mole!
+|members = Yes
+|combat = 86
+|size = 2
+|examine = A fun guy. No wait, that's awful..
+|xpbonus = 0
+|max hit = 8 ([[Melee]]), 10 ([[Ranged]])
+|aggressive = No
+|poisonous = No
+|attack style = [[Magical melee]], [[Magical ranged]]
+|attack speed = 4
+|respawn = 30
+|slaylvl = 57
+|slayxp = 75
+|cat = Mutated Zygomites
+|assignedby = chaeldar,konar,nieve,duradel
+|hitpoints = 75
+|att = 75
+|str = 75
+|def = 75
+|mage = 75
+|range = 75
+|attbns = 30
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 10
+|dslash = 10
+|dcrush = 10
+|dmagic = 20
+|dlight = 20
+|dstandard = 20
+|dheavy = 20
+|elementalweaknesstype = Fire
+|elementalweaknesspercent = 40
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = No
+|immunethrall = No
+|dropversion = Level 86
+|id = 1024
+|leagueRegion = General
+}}
+|text3 = Fungi
+|item3 =
+{{Infobox NPC
+|bucketname = Fungi
+|name = Fungi
+|image = [[File:Fungi.png|200px]]
+|release = [[7 March]] [[2006]]
+|update = Canoeing, Zygomites and a Mole!
+|members = Yes
+|race = Fungi
+|location = [[Zanaris]]
+|options = Pick
+|examine = A fun guy. No wait, that's awful. Plus it doesn't even make sense.
+|map = No
+|id = 533,535,538,637
+|leagueRegion = General
+}}
+}}
+[[File:Mutated zygomite icon.png|left]]
+'''Zygomites''', referred to as '''Mutated Zygomites''' by the [[Slayer master]]s, are [[monster]]s that appear as '''Fungi''' until provoked (''Pick Fungi'') that require level 57 [[Slayer]] to damage. They resemble giant mushrooms and are found in [[Zanaris]] near the [[Cosmic Altar]] (level 86) and the furnace (level 74). Their [[Ancient Zygomite|ancient variants]] are found on [[Fossil Island]] and in the [[Stalker Den]]. Players must use [[fungicide spray]] on Zygomites once they are under 8 hitpoints to kill them.
+
+The Fungicide spray must be reloaded every ten kills. The reloads, [[Fungicide]], can be bought from the Slayer master or obtained as a [[Drops|drop]] from Zygomites. The spray and its refills cannot be sold back to the Slayer master afterwards, so it is recommended to only buy what is needed.
+
+Players who have been given a Mutated Zygomite [[Slayer task]] can choose to kill [[Ancient Zygomite]]s as an alternative for the task. However, if [[Konar quo Maten|Konar]] assigns the player to kill Mutated Zygomites in [[Zanaris]], then the Ancient counterparts cannot be killed for the task as they are only found on [[Fossil Island]]. Likewise, if she assigns Zygomites on Fossil Island then the player will be required to kill [[Ancient Zygomite]]s since there are no regular Zygomites on the island.
+
+[[File:Picking fungi.gif|thumb|250px|left|A player picking a fungi.]]
+
+{{Toc|limit=1}}
+
+==Strengths and weaknesses==
+[[File:Fungi.png|left|100x100px]]
+Zygomites mostly use [[Magical melee|magic-based melee]] headbutts which can hit substantial amounts, but they occasionally use more powerful [[Magical ranged|magic-based ranged]] attacks by shooting spores. [[Karil the Tainted's equipment|Karil's]] or [[Dragonhide armour]] is strongly recommended while fighting them, as the high Magic defence will reduce the chance of them hitting you. If praying against their attacks, [[Protect from Melee]] is recommended, as their melee attacks are more accurate.
+{{Clear|left}}
+
+==Location==
+{{LocTableHead}}
+{{LocLine
+|name = Zygomite
+|location = [[Zanaris]]
+|levels = 74
+|members = Yes
+|mapID = -1
+|plane = 0
+|zoom=3
+|x:2412,y:4470|x:2414,y:4467|x:2415,y:4475|x:2419,y:4467|x:2419,y:4474
+|mtype = pin
+|dropversion = Level 74
+|leagueRegion = General
+}}
+{{LocLine
+|name = Zygomite
+|location = [[Zanaris]]
+|levels = 86
+|members = Yes
+|mapID = -1
+|plane = 0
+|zoom=3
+|x:2412,y:4370|x:2416,y:4376|x:2419,y:4374|x:2420,y:4377|x:2421,y:4370
+|mtype = pin
+|dropversion = Level 86
+|leagueRegion = General
+}}
+{{LocTableBottom}}
+
+==Drops (Level 74)==
+{{DropLogProject|kills=332225}}
+
+{| class="wikitable"
+! rowspan="2" |[[Konar quo Maten|Konar]] task
+! colspan="2" |Average drop value
+|-
+![[Grand Exchange|GE]]
+![[High Level Alchemy|HA]]
+|-
+|{{No}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 74|raw=y}}}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 74|alch=yes|raw=y}}}}
+|-
+|{{Yes}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 74|brimstone=yes|raw=y}}}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 74|brimstone=yes|alch=yes|raw=y}}}}
+|}
+
+===100%===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Ashes|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Steel axe|quantity=1|rarity=3/143}}
+{{DropsLine|name=Steel 2h sword|quantity=1|rarity=3/143}}
+{{DropsLine|name=Mithril full helm|quantity=1|rarity=1/143}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Nature rune|quantity=2|rarity=30/143}}
+{{DropsLine|name=Earth rune|quantity=15|rarity=5/143}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Grimy ranarr weed|quantity=2|rarity=6/143}}
+{{DropsLine|name=Grimy tarromin|quantity=1|rarity=2/143}}
+{{DropsLine|name=Grimy harralander|quantity=1|rarity=1/143}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Strawberry seed|quantity=4|rarity=11/143}}
+{{DropsLine|name=Potato seed|quantity=4|rarity=1/143}}
+{{DropsLine|name=Mushroom spore|quantity=1|rarity=8/429}} <!-- 8/143 * 1/3 -->
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Coins|quantity=24|rarity=3/143|gemw=No}}
+{{DropsLine|name=Coins|quantity=64|rarity=39/143|gemw=No}}
+{{DropsLine|name=Coins|quantity=120|rarity=10/143|gemw=No}}
+{{DropsLine|name=Coins|quantity=250|rarity=2/143|gemw=No}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Supercompost|quantity=1 (noted)|rarity=6/143}}
+{{DropsLine|name=Mort myre fungus|quantity=1|rarity=8/429}} <!-- 8/143 * 1/3 -->
+{{DropsLine|name=Clay|quantity=1|rarity=7/143}}
+{{DropsLine|name=Fungicide|quantity=1|rarity=8/429|gemw=No}} <!-- 8/143 * 1/3 -->
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|5/143|naturetalisman=yes|dropversion=Level 74}}
+
+===Tertiary===
+{{DropsTableHead|dropversion=Level 74}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity={{Brimstone rarity|74|bonus=yes}}|raritynotes=<ref group=d>Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].</ref>|gemw=No|leagueRegion=Misthalin&Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+==Drops (Level 86)==
+{{DropLogProject|kills=270340}}
+
+{| class="wikitable"
+! rowspan="2" |[[Konar quo Maten|Konar]] task
+! colspan="2" |Average drop value
+|-
+![[Grand Exchange|GE]]
+![[High Level Alchemy|HA]]
+|-
+|{{No}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 86|raw=y}}}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 86|alch=yes|raw=y}}}}
+|-
+|{{Yes}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 86|brimstone=yes|raw=y}}}}
+|{{Coins|{{Average drop value|mob=Zygomite#Level 86|brimstone=yes|alch=yes|raw=y}}}}
+|}
+
+===100%===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Ashes|quantity=1|rarity=Always}}
+{{DropsTableBottom}}
+
+===Weapons and armour===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Steel axe|quantity=1|rarity=3/146}}
+{{DropsLine|name=Steel 2h sword|quantity=1|rarity=6/146}}
+{{DropsLine|name=Rune full helm|quantity=1|rarity=1/146}}
+{{DropsTableBottom}}
+
+===Runes===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Nature rune|quantity=2|rarity=3/146}}
+{{DropsLine|name=Earth rune|quantity=15|rarity=5/146}}
+{{DropsTableBottom}}
+
+===Herbs===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Grimy snapdragon|quantity=1|rarity=6/146}}
+{{DropsLine|name=Grimy tarromin|quantity=1|rarity=2/146}}
+{{DropsLine|name=Grimy harralander|quantity=1|rarity=1/146}}
+{{DropsTableBottom}}
+
+===Seeds===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Strawberry seed|quantity=4|rarity=11/146}}
+{{DropsLine|name=Potato seed|quantity=4|rarity=1/146}}
+{{DropsLine|name=Mushroom spore|quantity=1|rarity=4/146}} <!-- Technically it's 12/146 * 1/3 -->
+{{DropsTableBottom}}
+
+===Coins===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Coins|quantity=44|rarity=30/146|gemw=No}}
+{{DropsLine|name=Coins|quantity=102|rarity=39/146|gemw=No}}
+{{DropsLine|name=Coins|quantity=220|rarity=7/146|gemw=No}}
+{{DropsLine|name=Coins|quantity=460|rarity=2/146|gemw=No}}
+{{DropsTableBottom}}
+
+===Other===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Supercompost|quantity=1-3 (noted)|rarity=6/146}}
+{{DropsLine|name=Mort myre fungus|quantity=1|rarity=4/146}}
+{{DropsLine|name=Clay|quantity=1|rarity=7/146}}
+{{DropsLine|name=Fungicide|quantity=1|rarity=4/146|gemw=No}}
+{{DropsTableBottom}}
+
+===Gem drop table===
+{{GemDropTable|4/146|naturetalisman=yes|dropversion=Level 86}}
+
+===Tertiary===
+{{DropsTableHead|dropversion=Level 86}}
+{{DropsLine|name=Brimstone key|quantity=1|rarity={{Brimstone rarity|86|bonus=yes}}|raritynotes=<ref group=d>Brimstone keys are only dropped if killed on a [[Slayer task]] given by [[Konar quo Maten]].</ref>|gemw=No|leagueRegion=Misthalin&Kourend}}
+{{DropsTableBottom}}
+{{Reflist|group=d}}
+
+==Dialogue==
+{{Hastranscript|transclude=yes}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 25 June 2025
+|update = Summer Sweep Up: Combat
+|change = * Zygomites now have a 40% elemental weakness to [[fire spells]].
+* The level 74 variants now drop two [[grimy ranarr weed]]s.
+* The level 86 variants now drop one [[grimy snapdragon]].
+}}
+{{Subject changes
+|date = 20 June 2019
+|update = Wilderness Updates and DMM Summer Finals
+|change = Players who've turned off the Attack options on NPCs will no longer see the Pick option on a Zygomite's mushroom.
+}}
+{{Subject changes
+|date = 12 July 2018
+|update = Game Integrity: Pickpocketing
+|change = Both Zygomites and Ancient zygomites have had their Pick delay reduced. 
+}}
+{{Subject changes
+|date = 10 April 2014
+|update = Easter & Slayer Updates
+|change = An obscure bug involving zygomites occasionally trying to attack while in their non-combat form has been fixed.
+}}
+{{Subject changes footer}}
+
+{{Slayer monsters}}
+{{Zanaris}}

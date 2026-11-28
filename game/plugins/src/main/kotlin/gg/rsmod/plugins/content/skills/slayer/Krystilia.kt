@@ -114,17 +114,23 @@ object Krystilia {
     /** Completion is consumed once, on the same task slot normal masters use. */
     fun complete(player: Player) {
         val streak = (player.attr[STREAK] ?: 0) + 1
-        player.attr[STREAK] = streak
-        val points = points(streak)
+        val reward = SlayerPartners.reward(player, 25, points(streak))
+        if (reward.advancesStreak) player.attr[STREAK] = streak
+        val points = reward.points
         player.addSlayerPoints(points)
-        player.message("You have completed $streak tasks in a row and receive $points slayer points!")
+        if (reward.advancesStreak) player.message("You have completed $streak tasks in a row and receive $points slayer points!")
+        else player.message("You did not kill at least 20% of this partner task yourself, so it does not advance your streak or award Slayer points.")
         player.message("You've completed your slayer task; return to a Slayer master.")
         player.playJingle(61)
         player.attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT, TASK)
+        SlayerPartners.clearTask(player)
     }
 
     fun assign(player: Player, task: Task, amount: Int, npcId: Int): Boolean {
         if (player.attr.has(SLAYER_ASSIGNMENT) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0) return false
+        val partner = SlayerPartners.companion(player)
+        if (player.attr.has(SlayerPartners.PARTNER) && task in BOSS_TASKS) return false
+        if (player.attr.has(SlayerPartners.PARTNER) && (partner == null || partner.attr.has(SLAYER_ASSIGNMENT) || !task.copy(unlock = null).available(partner))) return false
         require(amount in (if (task.assignment.identifier in player.attr[EXTENDED].orEmpty()) task.extended ?: task.amount else task.amount))
         player.attr[SLAYER_ASSIGNMENT] = task.assignment.identifier
         player.attr[SLAYER_AMOUNT] = amount
@@ -132,15 +138,22 @@ object Krystilia {
         player.attr[SLAYER_PREVIOUS_TASK] = task.assignment.identifier
         player.attr[STARTED_SLAYER] = true
         player.attr[TASK] = true
+        SlayerPartners.copyAssignment(player)
         return true
     }
 
-    fun eligible(player: Player): List<Task> = TASKS.filter {
+    fun eligible(player: Player): List<Task> {
+        val own = TASKS.filter {
         it.available(player) && it.assignment.identifier !in SlayerBlocks.tasks(player, npcId(player.world) ?: player.attr[SLAYER_MASTER] ?: -1)
+        }
+        if (!player.attr.has(SlayerPartners.PARTNER)) return own
+        val partner = SlayerPartners.companion(player) ?: return emptyList()
+        if (partner.attr.has(SLAYER_ASSIGNMENT) || partner.skills.getMaxLevel(Skills.SLAYER) <= 1) return emptyList()
+        return own.filter { it.copy(unlock = null).available(partner) }.takeIf { it.size >= 15 }.orEmpty()
     }
 
     fun eligibleBosses(player: Player): List<Task> = BOSS_TASKS.filter {
-        it.available(player) && it.assignment.identifier !in SlayerBlocks.tasks(player, npcId(player.world) ?: player.attr[SLAYER_MASTER] ?: -1)
+        !player.attr.has(SlayerPartners.PARTNER) && it.available(player) && it.assignment.identifier !in SlayerBlocks.tasks(player, npcId(player.world) ?: player.attr[SLAYER_MASTER] ?: -1)
     }
 
     fun choose(player: Player): Task? {

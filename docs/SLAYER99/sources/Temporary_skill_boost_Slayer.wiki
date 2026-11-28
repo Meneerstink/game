@@ -1,0 +1,47 @@
+{{#ifeq:{{PAGENAME}}|Temporary skill boost|===Slayer===|}}
+Players can boost the Slayer skill in order to be able to kill higher-level Slayer monsters. If the player's Slayer skill drops below the threshold to kill a monster while fighting it, the player will stop attacking the monster and will  be told they need higher Slayer in order to attack it. Boosts do not allow players to acquire tasks that require a Slayer level above their base unboosted level.
+{| class="wikitable align-center-1"
+! colspan="2" |Boost
+!Level<br/>increase
+!Visibility
+!Other info
+|-
+|{{plinkt|Slayer cape}}
+|1
+|Visible
+|Activating the cape's effect will increase the corresponding skill by 1.
+|-
+|{{plinkt|Imperial rosé}}
+|1
+|Visible
+|{{SCP|Hitpoints|link=yes}} 16<br/>{{SCP|Attack|link=yes}} -5<br/>{{SCP|Agility|link=yes}} -1
+|-
+|{{plinkt|Kraken colada}}
+|1
+|Visible
+|{{SCP|Sailing|link=yes}} - 1<br>{{SCP|Attack|link=yes}} - 3<br>{{SCP|Strength|link=yes}} - 3<br>{{SCP|Defence|link=yes}} - 3
+|-
+|{{plinkt|Slayer's respite}}
+|2
+|Visible
+|{{SCP|Hitpoints|link=yes}} 1
+{{SCP|Attack|link=yes}} - floor(CurrentLevel * 0.02) - 2<br/>{{SCP|Defence|link=yes}} - floor(CurrentLevel * 0.02) - 2<br/>{{SCP|Strength|link=yes}} - floor(CurrentLevel * 0.02) - 2
+|-
+|{{plinkt|Slayer's respite(m)|txt=Mature slayer's respite}}
+|4
+|Visible
+|{{SCP|Hitpoints|link=yes}} 2
+{{SCP|Attack|link=yes}} - floor(CurrentLevel * 0.02) - 3<br/>{{SCP|Defence|link=yes}} - floor(CurrentLevel * 0.02) - 3<br/>{{SCP|Strength|link=yes}} - floor(CurrentLevel * 0.02) - 3
+|-
+|{{plinkt|Spicy stew}}<br/>([[yellow spice]])
+|±0-5
+|Visible
+|{{SCP|Hitpoints|link=yes}} 11<br/>Depending on type of stew, any skill except [[Hitpoints]] can be boosted or reduced by 0 to 5 levels randomly.
+|-
+|{{plinkt|Wild pie}}
+|5
+|Visible
+|{{SCP|Hitpoints|link=yes}} 11 per bite.
+|}{{#ifeq:{{PAGENAME}}|Slayer||[[Category:Slayer]]
+[[Category:Temporary skill boost]]
+}}<!-- categorisation is done by [[Template:Infobox Skill]] -->

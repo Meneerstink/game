@@ -4,10 +4,18 @@ package gg.rsmod.plugins.content.skills.slayer
  * @author Alycia <https://github.com/alycii>
  */
 
-on_item_option(item = Items.ENCHANTED_GEM, option = "activate") {
-    player.contactSlayerMaster()
+val gemDef = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, Items.ENCHANTED_GEM)
+if (gemDef.inventoryMenu.any { it.equals("Activate", true) }) on_item_option(item = Items.ENCHANTED_GEM, option = "activate") {
+    SlayerGem.open(player)
 }
 
-on_item_option(item = Items.ENCHANTED_GEM, option = "kills-left") {
-    player.getSlayerKillsRemaining()
+if (gemDef.inventoryMenu.any { it.equals("Kills-left", true) }) on_item_option(item = Items.ENCHANTED_GEM, option = "kills-left") {
+    SlayerGem.check(player)
 }
+
+// Bind only menus actually present in the local cache. Activate above always provides the same functional routes.
+if (gemDef.inventoryMenu.any { it.equals("Check", true) }) on_item_option(Items.ENCHANTED_GEM, "Check") { SlayerGem.check(player) }
+if (gemDef.inventoryMenu.any { it.equals("Partner", true) }) on_item_option(Items.ENCHANTED_GEM, "Partner") { SlayerPartners.menu(player) }
+if (gemDef.inventoryMenu.any { it.equals("Log", true) }) on_item_option(Items.ENCHANTED_GEM, "Log") { SlayerLog.show(player) }
+
+on_npc_completed { killer, npc -> SlayerLog.record(killer, npc) }

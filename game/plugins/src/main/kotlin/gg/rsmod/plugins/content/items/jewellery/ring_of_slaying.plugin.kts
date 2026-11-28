@@ -63,7 +63,7 @@ fun teleportInterface(
             2 -> player.teleportWithRing(LOCATIONS["Slayer Tower"]!!, isEquipped)
             3 -> player.teleportWithRing(LOCATIONS["Fremennik Slayer Dungeon"]!!, isEquipped)
             4 -> player.teleportWithRing(LOCATIONS["Tarn's Lair"]!!, isEquipped)
-            5 -> player.contactSlayerMaster(fromRing = true)
+            5 -> gg.rsmod.plugins.content.skills.slayer.SlayerGem.open(player, fromRing = true)
         }
     }
 }
@@ -78,32 +78,7 @@ fun Player.teleportWithRing(
     endTile: Tile,
     isEquipped: Boolean,
 ) {
-    // Check if the player can teleport using items
-    // Deadman PvP guards plan (2026-09-16): two-arg canTeleport - a skulled player's 7-second
-    // countdown completes this action automatically.
-    canTeleport(TeleportType.JEWELRY) {
-        // Start/land sounds come from TeleportType.JEWELRY in the shared teleport (one rule, no second copy here).
-
-        // Get the replacement ring with updated charges
-        val replacement = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilJeweller.keep(this, getInteractingItemId(), ringReplacement(getInteractingItemId()))
-
-        if (isEquipped) {
-            // Update the equipped ring, or remove it if there are no charges left
-            equipment[EquipmentType.RING.id] = if (replacement > -1) Item(replacement) else null
-        } else {
-            // Remove the ring from the inventory and add the replacement if there are charges left
-            inventory.remove(getInteractingItem())
-            if (replacement > -1) {
-                inventory.add(replacement)
-            }
-        }
-
-        // Teleport the player to the destination tile
-        teleport(endTile, TeleportType.JEWELRY)
-
-        // Send a message to the player about the remaining ring charges
-        message(ringChargeMessage(getInteractingItemId()))
-    }
+    gg.rsmod.plugins.content.skills.slayer.SlayerRings.teleport(this, endTile, isEquipped)
 }
 
 /**
@@ -113,10 +88,7 @@ fun Player.teleportWithRing(
  * @return The replacement ring ID, or -1 if the original ring is out of charges.
  */
 fun ringReplacement(original: Int): Int {
-    return when (original) {
-        in Items.RING_OF_SLAYING_8..Items.RING_OF_SLAYING_2 -> original + 1
-        else -> Items.ENCHANTED_GEM
-    }
+    return gg.rsmod.plugins.content.skills.slayer.SlayerRings.replacement(original) ?: -1
 }
 
 /**

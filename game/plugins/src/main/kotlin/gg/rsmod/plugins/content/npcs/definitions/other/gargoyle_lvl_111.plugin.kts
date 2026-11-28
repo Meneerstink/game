@@ -120,7 +120,7 @@ ids.forEach {
             assignment = SlayerAssignment.GARGOYLE
             experience = 105.0
             level = 75
-            deathBlowLifepoints = 100
+            deathBlowLifepoints = 80
         }
     }
 
@@ -140,21 +140,5 @@ ids.filter { if_npc_has_option(it, "smash") }.forEach { id ->
 }
 
 fun smash(player: Player, npc: Npc) {
-    if (npc.getCombatTarget() != player) {
-        player.message("Someone else is fighting that.") // Void 667 Gargoyle.kt
-        return
-    }
-    if (npc.getCurrentLifepoints() > npc.combatDef.deathBlowLifepoints) {
-        player.filterableMessage("The gargoyle is not weak enough to smash yet.")
-        return
-    }
-    if (!player.inventory.contains(Items.ROCK_HAMMER)) {
-        player.filterableMessage("You need a rock hammer to smash the gargoyle.")
-        return
-    }
-    player.animate(Anims.HAMMER_GARGOYLE)
-    npc.setTransmogId(Npcs.GARGOYLE_1827)
-    npc.setCurrentLifepoints(0)
-    npc.executePlugin(NpcDeathAction.deathPlugin)
-    player.filterableMessage("You smash the gargoyle with the rock hammer and it shatters into pieces.")
+    gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.finish(player, npc)
 }

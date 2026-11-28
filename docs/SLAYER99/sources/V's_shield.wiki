@@ -1,0 +1,93 @@
+{{Infobox Item
+|version1 = Equipable
+|version2 = The Fremennik Exiles
+|name = V's shield
+|image = [[File:V's shield.png]]
+|release = [[26 September]] [[2019]]
+|update = The Fremennik Exiles
+|members = Yes
+|quest = [[The Fremennik Exiles]]
+|tradeable = No
+|equipable = Yes
+|stackable = No
+|noteable = No
+|options1 = Wield, Drop
+|options2 = Inspect, Destroy
+|destroy1 = N/A
+|destroy2 = You'll have to recover the individual components and then make it again.
+|examine1 = A recreation of V's mighty shield.
+|examine2 = V's mighty shield. This should earn the trust of the council.
+|value1 = 50000
+|value2 = 1
+|alchable1 = Yes
+|alchable2 = No
+|weight = 2.267
+|id1 = 24266
+|id2 = 24265
+}}
+[[File:V's shield detail.png|left|130px]]
+'''V's shield''' is a shield created during [[The Fremennik Exiles]] quest. It is a recreation of the shield owned by the legendary warrior [[V]]. It requires 40 Defence and 60 Slayer to wield.
+
+It acts as a [[mirror shield]] when fighting [[basilisk]]s, [[basilisk knight]]s, and [[cockatrice]]. It has stronger defensive stats than the mirror shield, on par with an [[Adamant kiteshield]] but positive magic defence and without negative stats. 
+
+If lost, it can be reobtained from [[Brundt the Chieftain]] in [[Rellekka]]'s longhall for {{Coins|50000}}. Multiple shields can be obtained via the [[drop trick]].
+
+==Combat stats==
+{{Infobox Bonuses
+|version1 = Equipable
+|version2 = The Fremennik Exiles
+|astab = 0
+|aslash = 0
+|acrush = 0
+|amagic = 0
+|arange = 0
+|dstab = +27
+|dslash = +31
+|dcrush = +29
+|dmagic = 5
+|drange = +29
+|str = 0
+|rstr = 0
+|mdmg = 0
+|prayer = 0
+|slot = shield
+|image = [[File:V's shield equipped male.png|180px]]
+|altimage = [[File:V's shield equipped female.png|180px]]
+}}
+
+==Creation==
+During the quest, the shield is made from four items with a [[glassblowing pipe]] in the inventory:
+*[[V sigil (e)]], made by smithing 3 [[lunar bar]]s into a [[V sigil]] and enchanting it with [[Fossegrimmen]]
+*A [[fremennik shield]], which can be obtained by killing [[Dagannoth (Waterbirth Island)|dagannoth]] on [[Waterbirth Island]] or citizens of [[Rellekka]], or by paying [[Bardur]] {{Coins|150000}} (free if the [[Ring of Charos(a)]] is worn)
+*[[Lunar glass]], made by bringing molten glass to [[Baba Yaga]] on [[Lunar Isle]], and using the resultant [[molten glass (i)]] on the [[Astral Altar]] along with 100 [[astral rune]]s
+*A [[polishing rock]], made by dropping a [[pet rock]] into the large geyser north-west of the [[Mountain Camp]], then fishing it out with a [[fishing rod]] while equipping [[ice gloves]]
+
+==Used in recommended equipment==
+{{Used in recommended equipment|V's shield}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 11 May 2022
+|update = Equipment Rebalance Tier Changes & Poll 76
+|poll = Old School Content Poll 76: Game Improvements
+|change = V's shield has received the following changes:
+* Ranged Attack bonus increased from -2 to +0.
+* Magic Attack bonus increased from -8 to +0.
+* Magic Defence bonus increased from -1 to +5.
+}}
+{{Subject changes footer}}
+
+==Trivia==
+*The colour of the shield's backside changes according to the colour of the player's default boots, and thus can be changed by visiting a [[makeover]] service. The variants are shown below:
+<gallery>
+V's shield equipped (brown shoes).png|Brown shoes
+V's shield equipped (khaki shoes).png|Khaki shoes
+V's shield equipped (ashen shoes).png|Ashen shoes
+V's shield equipped (dark shoes).png|Dark shoes
+V's shield equipped (terracotta shoes).png|Terracotta shoes
+V's shield equipped (grey shoes).png|Grey shoes
+</gallery>
+
+{{The Fremennik Exiles}}
+{{Fremennik armour}}

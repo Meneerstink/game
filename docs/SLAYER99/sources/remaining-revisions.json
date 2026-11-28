@@ -1,0 +1,139 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "pages": {
+      "23398": {
+        "pageid": 23398,
+        "ns": 0,
+        "title": "Black mask (i)",
+        "revisions": [
+          {
+            "revid": 15345633,
+            "parentid": 15213278,
+            "timestamp": "2026-09-16T14:16:04Z"
+          }
+        ]
+      },
+      "80206": {
+        "pageid": 80206,
+        "ns": 0,
+        "title": "Insatiable Bloodveld",
+        "revisions": [
+          {
+            "revid": 15373759,
+            "parentid": 15357548,
+            "timestamp": "2026-10-16T03:17:57Z"
+          }
+        ]
+      },
+      "80111": {
+        "pageid": 80111,
+        "ns": 0,
+        "title": "King kurask",
+        "revisions": [
+          {
+            "revid": 15373844,
+            "parentid": 15373591,
+            "timestamp": "2026-10-16T03:41:47Z"
+          }
+        ]
+      },
+      "66730": {
+        "pageid": 66730,
+        "ns": 0,
+        "title": "Lizard",
+        "revisions": [
+          {
+            "revid": 15406514,
+            "parentid": 15374564,
+            "timestamp": "2026-11-18T22:21:19Z"
+          }
+        ]
+      },
+      "26611": {
+        "pageid": 26611,
+        "ns": 0,
+        "title": "Nieve",
+        "revisions": [
+          {
+            "revid": 15359405,
+            "parentid": 15357232,
+            "timestamp": "2026-10-01T09:20:35Z"
+          }
+        ]
+      },
+      "270173": {
+        "pageid": 270173,
+        "ns": 0,
+        "title": "Spiked Turoth",
+        "revisions": [
+          {
+            "revid": 15407018,
+            "parentid": 15373800,
+            "timestamp": "2026-11-19T00:54:15Z"
+          }
+        ]
+      },
+      "69827": {
+        "pageid": 69827,
+        "ns": 0,
+        "title": "Steve",
+        "revisions": [
+          {
+            "revid": 15361943,
+            "parentid": 15279932,
+            "timestamp": "2026-10-03T12:34:29Z"
+          }
+        ]
+      },
+      "223206": {
+        "pageid": 223206,
+        "ns": 0,
+        "title": "Temporary skill boost/Slayer",
+        "revisions": [
+          {
+            "revid": 15048740,
+            "parentid": 14971969,
+            "timestamp": "2025-11-21T03:55:24Z"
+          }
+        ]
+      },
+      "12788": {
+        "pageid": 12788,
+        "ns": 0,
+        "title": "TzTok-Jad",
+        "revisions": [
+          {
+            "revid": 15417582,
+            "parentid": 15394926,
+            "timestamp": "2026-11-27T15:09:00Z"
+          }
+        ]
+      },
+      "235879": {
+        "pageid": 235879,
+        "ns": 0,
+        "title": "V's shield",
+        "revisions": [
+          {
+            "revid": 15315268,
+            "parentid": 15240652,
+            "timestamp": "2026-08-21T05:31:34Z"
+          }
+        ]
+      },
+      "17799": {
+        "pageid": 17799,
+        "ns": 0,
+        "title": "Zygomite",
+        "revisions": [
+          {
+            "revid": 15366230,
+            "parentid": 15365315,
+            "timestamp": "2026-10-05T22:05:13Z"
+          }
+        ]
+      }
+    }
+  }
+}

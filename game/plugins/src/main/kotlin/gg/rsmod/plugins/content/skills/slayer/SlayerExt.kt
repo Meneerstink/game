@@ -37,20 +37,29 @@ fun Player.getSlayerAssignment(): SlayerAssignment? {
  *
  * @param npc The NPC that the player killed to decrease their slayer task count.
  */
-fun Player.handleDecrease(npc: Npc) {
+fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = true) {
     if (!npc.combatDef.completesEncounter) return
     if ((attr[SLAYER_AMOUNT] ?: 0) <= 0) return
     if (!gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.matches(this, npc)) return
+    val jadTask = SlayerJad.active(this)
+    if (jadTask && !SlayerJad.final(npc)) {
+        if (awardXp) addXp(Skills.SLAYER, SlayerJad.experience(npc))
+        return
+    }
+    if (ownKill) {
+        SlayerPartners.recordOwn(this)
+        SlayerPartners.recipient(this, npc)?.handleDecrease(npc, awardXp = false, ownKill = false)
+    }
     // N522 nachtrun deel 3: Larran's key on a Krystilia task kill, before the count goes down (the last kill of the task counts too).
-    if (attr[Krystilia.TASK] == true) LarransChests.rollKey(this, npc)
+    if (ownKill && attr[Krystilia.TASK] == true) LarransChests.rollKey(this, npc)
     // N570: Slayer's enchantment, Krystilia's second unusual loot (not tied to Larran's switch).
-    if (attr[Krystilia.TASK] == true) SlayersStaffE.rollEnchantment(this, npc)
+    if (ownKill && attr[Krystilia.TASK] == true) SlayersStaffE.rollEnchantment(this, npc)
     if (attr.has(SLAYER_AMOUNT)) {
-        addXp(Skills.SLAYER, SlayerXp.forKill(npc) * gg.rsmod.plugins.content.diaries.DiaryItems.slayerTowerFactor(this))
+        if (awardXp) addXp(Skills.SLAYER, (if (jadTask) SlayerJad.experience(npc) else SlayerXp.forKill(npc)) * gg.rsmod.plugins.content.diaries.DiaryItems.slayerTowerFactor(this))
         val amount = attr.getOrDefault(SLAYER_AMOUNT, 0)
         // PROJECT48 S63 Sigil of Slaughter: "a 50% chance for a Slayer Task kill to not count towards the task while still gaining
         // you Slayer XP" (OSRS Wiki; there are no bracelets of slaughter/expeditious service here to stack with).
-        if (!gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilEffects.slaughterKeepsCount(this)) attr.put(SLAYER_AMOUNT, amount - 1)
+        if (jadTask || !gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilEffects.slaughterKeepsCount(this)) attr.put(SLAYER_AMOUNT, amount - 1)
     }
     if (attr.getOrDefault(SLAYER_AMOUNT, 0) <= 0) {
         if (SlayerBossTasks.current(this) != null) addXp(Skills.SLAYER, 5000.0, modifiers = false)
@@ -60,7 +69,6 @@ fun Player.handleDecrease(npc: Npc) {
         }
         // Increment the consecutive slayer tasks counter
         val consecutiveTasks = attr.getOrDefault(CONSECUTIVE_SLAYER_TASKS, 0) + 1
-        attr.put(CONSECUTIVE_SLAYER_TASKS, consecutiveTasks)
 
         // Retrieve the slayer master id from player's attributes
         val slayerMasterId = attr.getOrDefault(SLAYER_MASTER, 0)
@@ -69,19 +77,24 @@ fun Player.handleDecrease(npc: Npc) {
         val getMaster = SlayerMaster.getMaster(slayerMasterId)
         if (getMaster != null) {
             // Determine the amount of slayer points to award
-            val pointsAmount = getMaster.pointsAt(consecutiveTasks)
+            val reward = SlayerPartners.reward(this, getMaster.getPoints(), getMaster.pointsAt(consecutiveTasks))
+            val pointsAmount = reward.points
+            if (reward.advancesStreak) attr.put(CONSECUTIVE_SLAYER_TASKS, consecutiveTasks)
 
             // Add the slayer points to the player
             addSlayerPoints(pointsAmount)
 
             // Send messages to the player
-            message("You have completed $consecutiveTasks tasks in a row and receive $pointsAmount slayer points!")
+            if (reward.advancesStreak) message("You have completed $consecutiveTasks tasks in a row and receive $pointsAmount slayer points!")
+            else message("You did not kill at least 20% of this partner task yourself, so it does not advance your streak or award Slayer points.")
             message("You've completed your slayer task; return to a Slayer master.")
         } else {
             message("Slayer master not found for id $slayerMasterId")
         }
         playJingle(61)
         attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT)
+        attr.remove(SlayerJad.ACTIVE)
+        SlayerPartners.clearTask(this)
     }
 }
 
@@ -90,8 +103,10 @@ fun Player.handleDecrease(npc: Npc) {
  * and slayer amount attributes. If the player has no slayer task, no action is taken.
  */
 fun Player.removeSlayerAssignment() {
+    attr.remove(SlayerJad.ACTIVE)
     attr.remove(Krystilia.TASK)
     attr.remove(SlayerBossTasks.PENDING)
+    SlayerPartners.clearTask(this)
     if (attr.has(SLAYER_ASSIGNMENT)) {
         message("Your slayer assignment has been removed.")
         attr.remove(SLAYER_ASSIGNMENT)

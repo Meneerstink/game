@@ -337,11 +337,18 @@ fun Pawn.dealHit(
         damage = AncientCurses.deflectDamageTaken(this, target, curseHitStyle, deflectDamage).toDouble()
     }
     var executeHit = landHit
+    if (this is Player && target is Npc && !gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.canDamage(this, target, curseHitStyle, sourceSpellId)) {
+        damage = 0.0
+        executeHit = false
+    }
+    val automaticFinish = this is Player && target is Npc && landHit &&
+        gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.autoFinish(this, target, damage.toInt())
+    if (automaticFinish) damage = target.getCurrentLifepoints().toDouble()
     val dmg = damage.toInt()
 
     // Handles death blow condition for Npc targets
     if (target is Npc) {
-        if (target.combatDef.deathBlowLifepoints > -1) {
+        if (target.combatDef.deathBlowLifepoints > -1 && !automaticFinish) {
             val deathBlowLifepoints = target.combatDef.deathBlowLifepoints
             // If the damage caused the target to have less than 50 health
             if (dmg >= target.getCurrentLifepoints() && target.getCurrentLifepoints() - dmg < deathBlowLifepoints) {

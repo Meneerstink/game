@@ -22,8 +22,7 @@ fun Player.wornName(slot: EquipmentType): String = getEquipment(slot)?.getDef(wo
 
 /** Void `Equipment.isEarmuffs/isNosePeg/isFaceMask`: the item or any (full) slayer helmet. */
 fun Player.wearsSlayerHat(item: String): Boolean {
-    val hat = wornName(EquipmentType.HEAD)
-    return hat == item || hat.startsWith("slayer helmet") || hat.startsWith("full slayer helmet")
+    return gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.headProtection(this, item)
 }
 
 // Void CockroachSoldier.kt
@@ -44,8 +43,10 @@ NpcAttacks.condition("face_mask") { _, target -> target is Player && target.wear
 NpcAttacks.condition("no_face_mask") { _, target -> target is Player && !target.wearsSlayerHat("face mask") }
 
 // Void Cockatrice.kt
-NpcAttacks.condition("mirror_shield") { _, target -> target is Player && target.wornName(EquipmentType.SHIELD) == "mirror shield" }
-NpcAttacks.condition("no_mirror_shield") { _, target -> target is Player && target.wornName(EquipmentType.SHIELD) != "mirror shield" }
+NpcAttacks.condition("mirror_shield") { _, target -> target is Player && gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.mirror(target) }
+NpcAttacks.condition("no_mirror_shield") { _, target -> target is Player && !gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.mirror(target) }
+NpcAttacks.condition("insulated") { _, target -> target is Player && gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.insulated(target) }
+NpcAttacks.condition("not_insulated") { _, target -> target is Player && !gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.insulated(target) }
 
 // Void FeverSpider.kt
 NpcAttacks.condition("slayer_gloves") { _, target -> target is Player && target.wornName(EquipmentType.GLOVES) == "slayer gloves" }
