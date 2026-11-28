@@ -138,8 +138,8 @@ object PohConstruct {
         return target to side
     }
 
-    /** The sides of [type]'s template that have a doorway, for rotation [rot]. */
-    private fun doorSides(
+    /** The sides of [type]'s template that have a doorway, for rotation [rot] (also the House Viewer's door marks, [PohViewer]). */
+    internal fun doorSides(
         player: Player,
         type: PohRooms.RoomType,
         rot: Int,

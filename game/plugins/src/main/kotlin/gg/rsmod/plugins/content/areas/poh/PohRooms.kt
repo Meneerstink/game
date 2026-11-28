@@ -323,6 +323,38 @@ object PohRooms {
         list.add(room.encode())
     }
 
+    /**
+     * HOUSE-VIEWER Move: [room] goes to cell [x],[z] of its own floor with rotation [rot], its furniture with it (furniture is saved
+     * per cell and template tile, so only the cell part of each key changes).
+     */
+    fun moveRoom(
+        player: Player,
+        room: Built,
+        x: Int,
+        z: Int,
+        rot: Int,
+    ) {
+        player.attr[ROOMS_ATTR]?.removeIf { s -> Built.decode(s)?.let { it.x == room.x && it.z == room.z && it.plane == room.plane } == true }
+        addRoom(player, Built(room.type, x, z, room.plane, rot and 3))
+        val from = "${room.x},${room.z},${room.plane}:"
+        val to = "$x,$z,${room.plane}:"
+        player.attr[FURNITURE_ATTR]?.replaceAll { if (it.startsWith(from)) to + it.removePrefix(from) else it }
+    }
+
+    /** True when a staircase, trapdoor or ladder is built in [room]: it joins another floor, so the room can't move or turn alone. */
+    fun hasJoin(
+        player: Player,
+        room: Built,
+    ): Boolean {
+        val prefix = "${room.x},${room.z},${room.plane}:"
+        return (player.attr[FURNITURE_ATTR] ?: emptyList<String>()).any { entry ->
+            if (!entry.startsWith(prefix)) return@any false
+            val loc = entry.removePrefix(prefix).substringBefore('@').toIntOrNull() ?: return@any false
+            val h = PohFurniture.hotspotOf(loc) ?: return@any false
+            h.type == "STAIRCASE" || h.key == "TRAPDOOR" || h.key == "LADDER"
+        }
+    }
+
     /** Removes the room and everything built in it (OSRS: removing a room destroys its furniture). */
     fun removeRoom(
         player: Player,
