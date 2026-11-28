@@ -33,7 +33,8 @@ class PestControlRewardSoundsTests {
         val confirm = source.substringAfter("    fun confirm(").substringBefore("    private fun meetsItemRequirement(")
         assertEquals(3, Regex("refused\\(player\\)").findAll(select).count())
         // N449: the elite upgrade without the normal piece refuses with the sound too (4); a given reward plays the shops' sound.
-        assertEquals(4, Regex("refused\\(player\\)").findAll(confirm).count())
+        // DIARIES-OSRS: the elite void upgrade also needs the Western Provinces hard diary (5).
+        assertEquals(5, Regex("refused\\(player\\)").findAll(confirm).count())
         assertTrue("click(player)" in select && "click(player)" in confirm)
         assertEquals(1, Regex("bought\\(player\\)").findAll(confirm).count(), "N449: a bought reward plays the transaction sound")
         assertTrue("ShopSounds.TRANSACTION" in source)

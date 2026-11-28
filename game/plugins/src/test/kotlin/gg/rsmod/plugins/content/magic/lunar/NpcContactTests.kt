@@ -24,7 +24,7 @@ class NpcContactTests {
     @Test
     fun `the slayer master contacts answer as our slayer masters and the dark mage as the abyss dark mage`() {
         val masters = SlayerMaster.values().map { it.id }.toSet() + 7779
-        NpcContact.CONTACTS.filter { it.name != "Dark mage" }.forEach { c -> assertTrue(c.npcIds.any { it in masters }, c.name) }
+        NpcContact.CONTACTS.filter { it.name != "Dark mage" && it.name != "Watson" }.forEach { c -> assertTrue(c.npcIds.any { it in masters }, c.name) }
         assertEquals(listOf(Npcs.DARK_MAGE_2262), NpcContact.CONTACTS.single { it.name == "Dark mage" }.npcIds)
         // Void: 63 xp (spells.tables 630 / 10), anim 4413, gfx 728 height 130, sound 3618.
         assertEquals(63.0, NpcContact.XP)

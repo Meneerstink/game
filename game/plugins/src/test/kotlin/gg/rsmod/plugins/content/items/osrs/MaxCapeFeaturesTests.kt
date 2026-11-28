@@ -173,7 +173,7 @@ class MaxCapeFeaturesTests {
             choose(f, 3, 2) // Feldip Hunter
             assertEquals(0, SkillcapePerks.usedToday(f.player, SkillcapePerks.DailyUse.HUNTER_TELEPORT))
             val refusal = if (blocked) "A magical force has stopped you from teleporting."
-                else "You can't use this teleport after level 30 wilderness."
+                else "You can't use this teleport after level 20 wilderness." // capes stop above 20 (CONSTRUCTION-99 C12, OSRS Wiki)
             verify(atLeast = 2) { f.player.write(gg.rsmod.game.message.impl.MessageGameMessage(type = 0, message = refusal, username = null)) }
         }
     }

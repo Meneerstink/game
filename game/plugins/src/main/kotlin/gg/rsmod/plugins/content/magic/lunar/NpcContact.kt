@@ -48,8 +48,8 @@ object NpcContact {
             Contact("Watson", 31, 49, listOf(Npcs.WATSON)),
         )
 
-    /** Void's hidden contacts (no content behind them here yet): Honest Jimmy, Bert, Advisor Ghrim, Spria, Lanthus, Achtryn, Cyrisus, Larry. */
-    val HIDDEN = listOf(10, 38, 11, 39, 12, 40, 15, 37, 17, 43, 21, 22, 31, 32, 33, 49)
+    /** Void's hidden contacts (no content behind them here yet): Honest Jimmy, Bert, Advisor Ghrim, Spria, Lanthus, Achtryn, Cyrisus. Larry's slot (31/49) is Watson's. */
+    val HIDDEN = listOf(10, 38, 11, 39, 12, 40, 15, 37, 17, 43, 21, 22, 32, 33)
     const val RANDOM_HEAD = 35
     const val RANDOM_LABEL = 51
     const val CLOSE = 52
@@ -62,9 +62,7 @@ object NpcContact {
     fun open(player: Player) {
         player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
         HIDDEN.forEach { player.setComponentHidden(INTERFACE, it, true) }
-        // Reuse the existing hidden 667 contact slot, as Krystilia does below.
-        player.setComponentHidden(INTERFACE, 31, false)
-        player.setComponentHidden(INTERFACE, 49, false)
+        // Watson takes the 667 Larry slot (31/49): his OSRS head and name.
         player.setComponentNpcHead(INTERFACE, 31, Npcs.WATSON)
         player.setComponentText(INTERFACE, 49, "Watson")
         // Void: "The cache reuses Murphy's slot; replace him with the Abyss's dark mage".

@@ -229,11 +229,13 @@ class Dmm2ItemServicesTests {
             every { census.sourceOf(f.world, 9003) } returns null
             f.inventory[0] = Item(id(ItemId.FORTUITY))
             val drops = gg.rsmod.plugins.content.drops.DropTableFactory
-            assertEquals(6.0, drops.killRate(f.player, npcId = 9001))
-            assertEquals(5.0, drops.killRate(f.player, npcId = 9002))
-            assertEquals(5.0, drops.killRate(f.player, npcId = 9003))
+            // The bracket's own rate (DMM-ARMAGEDDON D2 brackets) plus Fortuity's +1 on a boss only.
+            val base = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.of(f.player).dropRate
+            assertEquals(base + 1.0, drops.killRate(f.player, npcId = 9001))
+            assertEquals(base, drops.killRate(f.player, npcId = 9002))
+            assertEquals(base, drops.killRate(f.player, npcId = 9003))
             f.bank[0] = f.inventory[0]; f.inventory[0] = null
-            assertEquals(5.0, drops.killRate(f.player, npcId = 9001))
+            assertEquals(base, drops.killRate(f.player, npcId = 9001))
         } finally { io.mockk.unmockkObject(census) }
     }
     @Test fun `khopesh passive magic bolt does not inherit melee protection from the triggering swing`() {

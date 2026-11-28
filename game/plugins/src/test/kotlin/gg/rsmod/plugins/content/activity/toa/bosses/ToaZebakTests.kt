@@ -32,7 +32,7 @@ class ToaZebakTests {
 
     @Test fun `water crocodiles use NPC11741 combat data rather than the Crondis NPC11705 infobox`() {
         // Immutable cache2686 npc-defs.json:11741, op74=250/op76=70/params14=2/params10=0.
-        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
         val s = ZebakCombat.Session(f.npc, ToaTestContext(players = listOf(p)))
         io.mockk.every { p.tile } returns s.centre.transform(9, 0)
@@ -47,7 +47,7 @@ class ToaZebakTests {
     }
     @Test fun `a wave over the platform edge moves the player into the walk-blocked moat`() {
         // Wiki Zebak (Tidal Waves): 'If the wave pushes the player over into the water, they will need to quickly scale back up a ramp'.
-        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
         val s = ZebakCombat.Session(f.npc, ToaTestContext(players = listOf(p)))
         val edge = s.centre.transform(0, 8)

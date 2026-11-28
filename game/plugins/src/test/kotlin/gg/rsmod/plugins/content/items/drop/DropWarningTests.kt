@@ -58,7 +58,7 @@ class DropWarningTests {
         val handler = File("../src/main/kotlin/gg/rsmod/game/message/handler/OpHeld5Handler.kt").readText()
         assertTrue("if (!world.plugins.hasDropHandler(item.id) && confirm?.invoke(client, item, slot) == true) return" in handler)
         val drop = handler.substringAfter("fun drop(").substringBefore("override fun handle")
-        assertTrue("if (client.inventory[slot]?.id != item.id) return" in drop, "a confirmed drop only takes the item that is still in the slot")
+        assertTrue("if (client.inventory[slot] !== item) return" in drop || "if (client.inventory[slot]?.id != item.id) return" in drop, "a confirmed drop only takes the item that is still in the slot (the same item object since 15-11, stricter than the id)")
         assertTrue("dropAs?.invoke(item.id)" in drop && "SynthSoundMessage(2739" in drop, "Barrows degrade and the drop sound live in the one floor drop")
     }
 

@@ -17,7 +17,7 @@ class ToaWardensTests {
     @Test fun `both Warden choices announce phase transitions once and never on a repeated callback`() {
         for (choice in WardensCombat.Warden.values()) {
             val f = ToaTestFixture()
-            val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+            val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
             val attributes = gg.rsmod.game.model.attr.AttributeMap()
             val chat = mutableListOf<String>()
             attributes[gg.rsmod.plugins.content.items.ItemActionGuard.STATUS_CAPTURE] = chat
@@ -89,7 +89,7 @@ class ToaWardensTests {
     }
     @Test fun `nearly arrived P1 charged shot survives P2 transition but distant shots and reset do not`() {
         fun delivered(delay: Int, reset: Boolean = false): Int {
-            val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+            val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
             io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
             io.mockk.every { p.tile } returns gg.rsmod.game.model.Tile(3200, 3200)
             val s = WardensCombat.Session(f.npc, ToaTestContext(players = listOf(p)))
@@ -162,7 +162,7 @@ class ToaWardensTests {
         }
     }
     @Test fun `P2 accuracy and core max hit are pre-roll rules tied to the correct role and style`() {
-        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
         io.mockk.every { p.tile } returns gg.rsmod.game.model.Tile(3200, 3200)
         val s = WardensCombat.Session(f.npc, ToaTestContext(players = listOf(p)))
@@ -214,7 +214,7 @@ class ToaWardensTests {
         party.forEach { p -> io.mockk.verify(exactly = 1) { p.teleportTo(any<gg.rsmod.game.model.Tile>()) } }
     }
     @Test fun `siphons use one ordinary accurate melee hit and reject ranged launch styles`() = withToaNpcMappings(11772) {
-        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val f = ToaTestFixture(); val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
         io.mockk.every { p.tile } returns gg.rsmod.game.model.Tile(3200, 3200)
         val s = WardensCombat.Session(f.npc, ToaTestContext(players = listOf(p)))
@@ -313,7 +313,7 @@ class ToaWardensTests {
         val f = ToaTestFixture()
         val root = gg.rsmod.game.model.entity.Npc(1, gg.rsmod.game.model.Tile(3200, 3200), f.world)
         f.world.spawn(root)
-        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
         io.mockk.every { p.tile } returns gg.rsmod.game.model.Tile(3200, 3200)
         val s = WardensCombat.Session(root, ToaTestContext(players = listOf(p)))
@@ -368,7 +368,7 @@ class ToaWardensTests {
     @Test fun `only the first three P2 downs retain their normal damage maps for room credit`() {
         val f = ToaTestFixture(); val root = gg.rsmod.game.model.entity.Npc(1, gg.rsmod.game.model.Tile(3200, 3200), f.world)
         f.world.spawn(root)
-        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         val s = WardensCombat.Session(root, ToaTestContext()); s.configure(); s.startPhaseTwo()
         val actors = mutableListOf<gg.rsmod.game.model.entity.Npc>()
         repeat(4) { index ->
@@ -383,7 +383,7 @@ class ToaWardensTests {
         val f = ToaTestFixture()
         val root = gg.rsmod.game.model.entity.Npc(1, gg.rsmod.game.model.Tile(3200, 3200), f.world)
         f.world.spawn(root)
-        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true); io.mockk.every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         io.mockk.every { p.isOnline } returns true; io.mockk.every { p.isDead() } returns false
         io.mockk.every { p.tile } returns gg.rsmod.game.model.Tile(3200, 3200)
         val s = WardensCombat.Session(root, ToaTestContext(players = listOf(p)))
