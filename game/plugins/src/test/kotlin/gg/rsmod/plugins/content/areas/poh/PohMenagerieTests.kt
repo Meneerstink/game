@@ -25,14 +25,13 @@ class PohMenagerieTests {
     private val world = mockk<World>()
     private val attr = AttributeMap()
     private val containers = hashMapOf(INVENTORY_KEY to ItemContainer(definitions, INVENTORY_KEY))
-    private val player = mockk<Player>().also { p ->
+    private val player = mockk<Player>(relaxed = true).also { p ->
         every { p.world } returns world
         every { p.attr } returns attr
         every { p.containers } returns containers
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
-        // POH-KAMERTELLER 28-11: adding/removing a room sends House Options' room count (varc 944)
-        every { p.write(*anyVararg()) } returns Unit
+        // POH-KAMERTELLER 28-11: relaxed - adding/removing a room sends the room count (varc 944)
     }
 
     @Test
