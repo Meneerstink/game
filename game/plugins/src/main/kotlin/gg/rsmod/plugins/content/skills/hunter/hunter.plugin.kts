@@ -15,7 +15,18 @@ listOf(HunterCreatures.SNARE_SET, HunterCreatures.BOX_SET).forEach { obj ->
         Hunter.collect(player, player.getInteractingGameObj())
     }
 }
-HunterCreatures.ALL.map { it.caughtObj }.distinct().forEach { obj ->
+// HUNTER-GATEN net traps: young tree option 1 'Set-trap'; set net trap option 1 'Dismantle', full one option 1 'Check'.
+NetTraps.TREES.forEach { net ->
+    on_obj_option(obj = net.tree, option = 1) {
+        Hunter.layNetTrap(player, player.getInteractingGameObj())
+    }
+    listOf(net.set, net.caught).forEach { obj ->
+        on_obj_option(obj = obj, option = 1) {
+            Hunter.collect(player, player.getInteractingGameObj())
+        }
+    }
+}
+HunterCreatures.ALL.map { it.caughtObj }.filter { it >= 0 }.distinct().forEach { obj ->
     on_obj_option(obj = obj, option = 1) {
         Hunter.collect(player, player.getInteractingGameObj())
     }

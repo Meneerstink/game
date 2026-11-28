@@ -33,6 +33,11 @@ object Hunter {
         val tile: Tile,
         var obj: GameObject,
         var caught: HunterCreature? = null,
+        /** Items the trap gives back (Check, Dismantle) or drops (collapse). */
+        val returns: List<Int> = listOf(trapItem),
+        /** Net traps: the young tree the trap replaced (put back when the trap goes) and its objects. */
+        val tree: GameObject? = null,
+        val net: NetTree? = null,
     )
 
     private val traps = HashMap<GameObject, ActiveTrap>()
@@ -66,6 +71,59 @@ object Hunter {
         val trap = ActiveTrap(player, trapItem, tile, obj)
         traps[obj] = trap
         player.filterableMessage(if (trapItem == Items.BIRD_SNARE) "You set up the bird snare." else "You set up the box trap.")
+        watch(world, trap)
+    }
+
+    /** HUNTER-GATEN: 'Set-trap' on a young tree (OSRS Net trap): Hunter 29, a rope and a small fishing net. */
+    fun layNetTrap(
+        player: Player,
+        treeObj: GameObject,
+    ) {
+        val net = NetTraps.byTree(treeObj.id) ?: return
+        val world = player.world
+        if (player.skills.getCurrentLevel(Skills.HUNTER) < NetTraps.LEVEL) {
+            player.filterableMessage("You need a Hunter level of at least ${NetTraps.LEVEL} to set up a net trap.")
+            return
+        }
+        val max = HunterCreatures.maxTraps(player.skills.getCurrentLevel(Skills.HUNTER), treeObj.tile.getWildernessLevel() > 0)
+        if (trapsOf(player).size >= max) {
+            player.filterableMessage("You don't have a high enough Hunter level to set up more than $max traps.")
+            return
+        }
+        if (traps.values.any { it.tile == treeObj.tile } || !world.isSpawned(treeObj)) return
+        if (!player.inventory.contains(Items.ROPE) || !player.inventory.contains(Items.SMALL_FISHING_NET)) {
+            player.filterableMessage("You need a rope and a small fishing net to set up a net trap.")
+            return
+        }
+        if (!player.inventory.remove(Items.ROPE, 1, assureFullRemoval = true).hasSucceeded()) return
+        if (!player.inventory.remove(Items.SMALL_FISHING_NET, 1, assureFullRemoval = true).hasSucceeded()) {
+            player.inventory.add(Items.ROPE, 1)
+            return
+        }
+        player.animate(LAY_ANIM)
+        world.remove(treeObj)
+        val obj = DynamicObject(treeObj, net.set)
+        world.spawn(obj)
+        val trap = ActiveTrap(player, NetTraps.TRAP_ITEM, Tile(treeObj.tile), obj, returns = NetTraps.RETURNS, tree = treeObj, net = net)
+        traps[obj] = trap
+        player.filterableMessage("You set up the net trap.")
+        watch(world, trap)
+    }
+
+    /** Takes the trap object out of the world; a net trap puts its young tree back. */
+    private fun clear(
+        world: World,
+        trap: ActiveTrap,
+    ) {
+        traps.remove(trap.obj)
+        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+        trap.tree?.let { world.spawn(DynamicObject(it)) }
+    }
+
+    private fun watch(
+        world: World,
+        trap: ActiveTrap,
+    ) {
         world.queue {
             var ticks = 0
             while (traps[trap.obj] === trap && ticks < COLLAPSE_TICKS) {
@@ -127,7 +185,7 @@ object Hunter {
         }
         traps.remove(trap.obj)
         if (world.isSpawned(trap.obj)) world.remove(trap.obj)
-        val full = DynamicObject(creature.caughtObj, 10, 0, trap.tile)
+        val full = trap.net?.let { DynamicObject(trap.obj, it.caught) } ?: DynamicObject(creature.caughtObj, 10, 0, trap.tile)
         world.spawn(full)
         trap.obj = full
         trap.caught = creature
@@ -139,9 +197,8 @@ object Hunter {
         world: World,
         trap: ActiveTrap,
     ) {
-        traps.remove(trap.obj)
-        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
-        world.spawn(GroundItem(trap.trapItem, 1, trap.tile, trap.owner))
+        clear(world, trap)
+        trap.returns.forEach { world.spawn(GroundItem(it, 1, trap.tile, trap.owner)) }
         if (trap.owner.isOnline && trap.owner.tile.getDistance(trap.tile) < 16) {
             trap.owner.filterableMessage("Your trap has collapsed.")
         }
@@ -165,27 +222,25 @@ object Hunter {
         val world = player.world
         val creature = trap.caught
         if (creature == null) {
-            if (player.inventory.isFull) {
+            if (player.inventory.freeSlotCount < trap.returns.size) {
                 player.filterableMessage("You don't have enough inventory space.")
                 return
             }
-            traps.remove(trap.obj)
-            if (world.isSpawned(trap.obj)) world.remove(trap.obj)
-            player.inventory.add(trap.trapItem, 1)
+            clear(world, trap)
+            trap.returns.forEach { player.inventory.add(it, 1) }
             player.filterableMessage("You dismantle the trap.")
             return
         }
         // The rolls first, then one space check for everything (trap + loot), so a full pack never half-pays.
         val chins = creature.loot.any { it.first == Items.CHINCHOMPA || it.first == Items.RED_CHINCHOMPA }
         val sigil = chins && gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_HUNTER)
-        val rewards = creature.loot.map { (item, amounts) -> item to (if (sigil) 3 else world.random(amounts)) } + (trap.trapItem to 1)
+        val rewards = creature.loot.map { (item, amounts) -> item to (if (sigil) 3 else world.random(amounts)) } + trap.returns.map { it to 1 }
         val needed = rewards.count { (item, _) -> !(player.inventory.contains(item) && world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).stackable) }
         if (player.inventory.freeSlotCount < needed) {
             player.filterableMessage("You don't have enough inventory space.")
             return
         }
-        traps.remove(trap.obj)
-        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+        clear(world, trap)
         rewards.forEach { (item, amount) -> player.inventory.add(item, amount) }
         player.addXp(Skills.HUNTER, creature.xp, checkBrawlingGloves = true)
         when (creature.loot.first().first) {

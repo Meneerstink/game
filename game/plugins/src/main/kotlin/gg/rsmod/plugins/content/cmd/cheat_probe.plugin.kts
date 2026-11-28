@@ -10,6 +10,7 @@ import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.openShop
+import gg.rsmod.plugins.content.mechanics.trading.getTradeSession
 
 /**
  * LANCERING soort 14 (VALSSPEEL-PROEF, 28-11): `cheatprobe <teamtestbot>` sends what a cheat client could send - inventory/bank/
@@ -103,5 +104,93 @@ gg.rsmod.game.CommandServerCommands.handlers["cheatprobe"] = { w, a ->
             gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[cheatprobe] ${p.username} EINDE ${cases.size} gevallen, $bad met verandering" }
         }
         "cheatprobe: ${cases.size} cases started for ${p.username} (log '[cheatprobe]')"
+    }
+}
+
+/**
+ * `tradeprobe <teamtestbotA> <teamtestbotB>` (soort 14): trade between two bots with cheat input - offer/remove amounts -5 and MAX
+ * (opcode 81 = Offer-X + count answer), the offered coins vanish from the inventory before both accept, accept spam in one tick.
+ * After each case the summed items of BOTH bots (inventory + equipment + bank) must be unchanged: '[cheatprobe] trade OK|CHANGE'.
+ */
+gg.rsmod.game.CommandServerCommands.handlers["tradeprobe"] = { w, a ->
+    val pa = w.getPlayerForName(a.getOrNull(0) ?: "") as? Client
+    val pb = w.getPlayerForName(a.getOrNull(1) ?: "") as? Client
+    if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
+        "tradeprobe: test server only"
+    } else if (pa == null || pb == null || listOf(pa, pb).any { !it.username.lowercase().startsWith("teamtestbot") }) {
+        "usage: tradeprobe <teamtestbotA> <teamtestbotB> (both online, next to each other)"
+    } else {
+        val overlay = 336 shl 16
+        val tradeOwn = (335 shl 16) or 30
+        fun snap(): Map<Int, Long> {
+            val m = HashMap<Int, Long>()
+            for (p in listOf(pa, pb)) for (c in listOf(p.inventory, p.equipment, p.bank)) c.rawItems.forEach { if (it != null) m.merge(it.id, it.amount.toLong(), Long::plus) }
+            return m
+        }
+        fun diff(b: Map<Int, Long>, n: Map<Int, Long>): String =
+            (b.keys + n.keys).filter { (b[it] ?: 0L) != (n[it] ?: 0L) }.joinToString(",") { "$it:${b[it] ?: 0}->${n[it] ?: 0}" }
+        fun opTrade(p: Client, other: Client): Message? {
+            val slot = p.options.indexOfFirst { it != null && it.equals("Trade with", ignoreCase = true) } + 1
+            return when (slot) {
+                1 -> gg.rsmod.game.message.impl.OpPlayer1Message(other.index)
+                2 -> gg.rsmod.game.message.impl.OpPlayer2Message(other.index)
+                3 -> gg.rsmod.game.message.impl.OpPlayer3Message(other.index)
+                4 -> gg.rsmod.game.message.impl.OpPlayer4Message(other.index)
+                5 -> gg.rsmod.game.message.impl.OpPlayer5Message(other.index)
+                6 -> gg.rsmod.game.message.impl.OpPlayer6Message(other.index)
+                7 -> gg.rsmod.game.message.impl.OpPlayer7Message(other.index)
+                8 -> gg.rsmod.game.message.impl.OpPlayer8Message(other.index)
+                else -> null
+            }
+        }
+        val accept = listOf(IfButtonMessage((335 shl 16) or 16, 0, -1, -1, 61), IfButtonMessage((334 shl 16) or 21, 0, -1, -1, 61))
+        // (name, the steps on A while the trade is open, extra hook just before both accept)
+        val cases = ArrayList<Triple<String, List<Message>, () -> Unit>>()
+        cases += Triple("offer X -5 coins", listOf(IfButtonMessage(overlay, 0, 5, 995, 81), ResumePCountDialogMessage(-5)), {})
+        cases += Triple("offer X MAX coins", listOf(IfButtonMessage(overlay, 0, 5, 995, 81), ResumePCountDialogMessage(Int.MAX_VALUE)), {})
+        cases += Triple("offer X MAX shark (5 single)", listOf(IfButtonMessage(overlay, 0, 0, 385, 81), ResumePCountDialogMessage(Int.MAX_VALUE)), {})
+        cases += Triple("offer slot -1/28 X MAX", listOf(IfButtonMessage(overlay, 0, -1, 995, 81), ResumePCountDialogMessage(Int.MAX_VALUE),
+            IfButtonMessage(overlay, 0, 28, 995, 81), ResumePCountDialogMessage(Int.MAX_VALUE)), {})
+        cases += Triple("offer all coins, remove X -5 / MAX", listOf(IfButtonMessage(overlay, 0, 5, 995, 52), IfButtonMessage(tradeOwn, 0, 0, 995, 81),
+            ResumePCountDialogMessage(-5), IfButtonMessage(tradeOwn, 0, 0, 995, 81), ResumePCountDialogMessage(Int.MAX_VALUE)), {})
+        cases += Triple("offer all coins, coins vanish from inv before accept", listOf(IfButtonMessage(overlay, 0, 5, 995, 52)),
+            { pa.inventory.remove(995, pa.inventory.getItemCount(995)) })
+        cases += Triple("offer whip, whip vanishes, then accept", listOf(IfButtonMessage(overlay, 0, 6, 4151, 61)), { pa.inventory.remove(4151, 1) })
+        w.queue {
+            var bad = 0
+            for ((name, steps, hook) in cases) {
+                for (p in listOf(pa, pb)) {
+                    p.getTradeSession()?.decline()
+                    p.inventory.removeAll(); p.equipment.removeAll(); p.bank.removeAll()
+                    repeat(5) { p.inventory.add(Item(385, 1)) }
+                    p.inventory.add(Item(995, 1000))
+                    p.inventory.add(Item(4151, 1))
+                }
+                wait(2)
+                opTrade(pa, pb)?.let { pa.gameSystem.inject(it) }
+                wait(3)
+                opTrade(pb, pa)?.let { pb.gameSystem.inject(it) }
+                wait(4)
+                val open = pa.getTradeSession() != null && pb.getTradeSession() != null
+                val before = snap()
+                steps.forEach { pa.gameSystem.inject(it) }
+                wait(3)
+                hook()
+                val afterHook = snap()
+                repeat(3) { accept.forEach { m -> pa.gameSystem.inject(m); pb.gameSystem.inject(m) } }
+                wait(3)
+                repeat(2) { accept.forEach { m -> pa.gameSystem.inject(m); pb.gameSystem.inject(m) } }
+                wait(4)
+                val d = diff(afterHook, snap())
+                if (d.isNotEmpty() || !open) bad++
+                val lost = diff(before, afterHook)
+                gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) {
+                    "[cheatprobe] trade ${if (!open) "NO-TRADE" else if (d.isEmpty()) "OK" else "CHANGE $d"} | $name" + (if (lost.isNotEmpty()) " (hook nam weg: $lost)" else "")
+                }
+            }
+            pa.getTradeSession()?.decline()
+            gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[cheatprobe] trade EINDE ${cases.size} gevallen, $bad fout" }
+        }
+        "tradeprobe: ${cases.size} cases started for ${pa.username} + ${pb.username} (log '[cheatprobe] trade')"
     }
 }

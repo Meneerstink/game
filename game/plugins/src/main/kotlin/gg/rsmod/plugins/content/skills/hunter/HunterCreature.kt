@@ -76,19 +76,60 @@ object HunterCreatures {
                 "Red chinchompa", setOf(Npcs.CARNIVOROUS_CHINCHOMPA), Items.BOX_TRAP, Objs.SHAKING_BOX_19190, 63, 265.0, -78, 228,
                 listOf(Items.RED_CHINCHOMPA to 1..1),
             ),
+            // HUNTER-GATEN net traps (OSRS Net trap wiki 'Salamander catch chance' chart + the (Hunter) infoboxes). The caught
+            // object comes from the young tree ([NetTraps]), not from the creature: caughtObj -1.
+            net("Swamp lizard", Npcs.SWAMP_LIZARD, 29, 152.0, 52, 360, Items.SWAMP_LIZARD),
+            net("Orange salamander", Npcs.ORANGE_SALAMANDER, 47, 224.0, 16, 288, Items.ORANGE_SALAMANDER),
+            net("Red salamander", Npcs.RED_SALAMANDER, 59, 272.0, 0, 240, Items.RED_SALAMANDER),
+            net("Black salamander", Npcs.BLACK_SALAMANDER, 67, 319.2, 0, 212, Items.BLACK_SALAMANDER),
         )
+
+    private fun net(
+        name: String,
+        npc: Int,
+        level: Int,
+        xp: Double,
+        low: Int,
+        high: Int,
+        item: Int,
+    ) = HunterCreature(name, setOf(npc), NetTraps.TRAP_ITEM, -1, level, xp, low, high, listOf(item to 1..1))
 
     private val byNpc = ALL.flatMap { c -> c.npcs.map { it to c } }.toMap()
 
     fun byNpc(npc: Int): HunterCreature? = byNpc[npc]
 
-    fun byCaughtObj(obj: Int): HunterCreature? = ALL.firstOrNull { it.caughtObj == obj }
+    fun byCaughtObj(obj: Int): HunterCreature? = if (obj < 0) null else ALL.firstOrNull { it.caughtObj == obj }
 
     /** OSRS Box trap / Bird snare wiki: traps at once by Hunter level (1: 2, 40: 3, 60: 4, 80: 5), one more in the Wilderness. */
     fun maxTraps(
         level: Int,
         wilderness: Boolean,
     ): Int = (if (level >= 80) 5 else if (level >= 60) 4 else if (level >= 40) 3 else 2) + if (wilderness) 1 else 0
+}
+
+/**
+ * HUNTER-GATEN net traps (OSRS Net trap wiki): 'Set-trap' on a young tree with a rope and a small fishing net (Hunter 29); the tree
+ * becomes a set net trap (Dismantle), a caught salamander makes it a full one (Check: salamander + rope + net back). A collapse puts
+ * the rope and the net on the ground. 667 cache blocks (ObjectDefProbeTool 28-11): each tree has a 1x2 'Net trap' with option
+ * Dismantle (set) and one with option Check (caught); the other two of each block are the springing animations.
+ */
+data class NetTree(val tree: Int, val set: Int, val caught: Int)
+
+object NetTraps {
+    const val LEVEL = 29
+    const val TRAP_ITEM = Items.SMALL_FISHING_NET
+
+    val RETURNS = listOf(Items.ROPE, Items.SMALL_FISHING_NET)
+
+    val TREES =
+        listOf(
+            NetTree(Objs.YOUNG_TREE_19679, Objs.NET_TRAP_19661, Objs.NET_TRAP_19659), // Canifis swamp (swamp lizards)
+            NetTree(Objs.YOUNG_TREE_19663, Objs.NET_TRAP_19669, Objs.NET_TRAP_19667), // Ourania (red salamanders)
+            NetTree(Objs.YOUNG_TREE_19671, Objs.NET_TRAP_19677, Objs.NET_TRAP_19675),
+            NetTree(Objs.YOUNG_TREE_19652, Objs.NET_TRAP_19657, Objs.NET_TRAP_19654),
+        )
+
+    fun byTree(id: Int): NetTree? = TREES.firstOrNull { it.tree == id }
 }
 
 /**
