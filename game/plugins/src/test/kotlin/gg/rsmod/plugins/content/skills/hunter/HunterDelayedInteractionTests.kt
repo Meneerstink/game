@@ -11,7 +11,7 @@ class HunterDelayedInteractionTests {
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/skills/hunter/Hunter.kt").readText()
         val callback = source.substringAfter("// Trap timed out without a catch")
 
-        assertTrue("player.isOnline && !player.isDead()" in callback)
-        assertTrue(callback.indexOf("player.isDead()") < callback.indexOf("player.filterableMessage"))
+        assertTrue("trap.owner.isOnline && !trap.owner.isDead()" in callback)
+        assertTrue(callback.indexOf("trap.owner.isDead()") < callback.indexOf("trap.owner.filterableMessage"))
     }
 }

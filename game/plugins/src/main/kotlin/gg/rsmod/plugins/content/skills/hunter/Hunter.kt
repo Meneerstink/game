@@ -199,7 +199,8 @@ object Hunter {
     ) {
         clear(world, trap)
         trap.returns.forEach { world.spawn(GroundItem(it, 1, trap.tile, trap.owner)) }
-        if (trap.owner.isOnline && trap.owner.tile.getDistance(trap.tile) < 16) {
+        // Trap timed out without a catch: only an online, living owner nearby is told (a dying owner gets no message mid-death).
+        if (trap.owner.isOnline && !trap.owner.isDead() && trap.owner.tile.getDistance(trap.tile) < 16) {
             trap.owner.filterableMessage("Your trap has collapsed.")
         }
     }
