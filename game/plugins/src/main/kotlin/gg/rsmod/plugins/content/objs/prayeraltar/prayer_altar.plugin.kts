@@ -104,3 +104,19 @@ BoneData.values.forEach { data ->
         }
     }
 }
+
+// CHAOS-ALTAR-BONES (census 28-11): Wilderness Chaos Temple altar, see [ChaosAltarOffering].
+BoneData.values.forEach { data ->
+    on_item_on_obj(obj = Objs.CHAOS_ALTAR_411, item = data.bone) {
+        val xp = ChaosAltarOffering.xpFor(data.bone) ?: return@on_item_on_obj
+        if (!player.inventory.contains(data.bone)) return@on_item_on_obj
+        player.filterableMessage("You offer the bones to the gods...")
+        if (world.randomDouble() < ChaosAltarOffering.SAVE_CHANCE) {
+            player.filterableMessage("The Dark Lord spares your sacrifice but still rewards you for your efforts.")
+        } else {
+            if (!player.inventory.remove(data.bone).hasSucceeded()) return@on_item_on_obj
+            player.filterableMessage("The gods are pleased with your offering.")
+        }
+        player.addXp(Skills.PRAYER, xp, checkBrawlingGloves = true)
+    }
+}

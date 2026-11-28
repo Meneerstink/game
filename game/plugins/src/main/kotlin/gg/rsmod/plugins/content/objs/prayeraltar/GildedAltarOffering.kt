@@ -19,3 +19,16 @@ object GildedAltarOffering {
     /** Prayer XP granted for offering [bone], or null if [bone] is not a bone this altar accepts. */
     fun xpFor(bone: Int): Double? = BoneData.boneDefinitions[bone]?.let { it.experience * XP_MULTIPLIER }
 }
+
+/**
+ * CHAOS-ALTAR-BONES (census 28-11: bones on the Chaos Temple altar 411 at 2947,3820 in the level-38 Wilderness answered 'Nothing
+ * interesting happens'). OSRS Wiki "Chaos Temple (Wilderness)": offering bones gives 350% of the bury experience, like a gilded altar
+ * with both burners lit, and each offering has a 50% chance not to use the bone ("The Dark Lord spares your sacrifice but still
+ * rewards you for your efforts.").
+ */
+object ChaosAltarOffering {
+    const val XP_MULTIPLIER = 3.5
+    const val SAVE_CHANCE = 0.5
+
+    fun xpFor(bone: Int): Double? = BoneData.boneDefinitions[bone]?.let { it.experience * XP_MULTIPLIER }
+}

@@ -66,8 +66,8 @@ enum class Fish(
     RAINBOW_FISH(id = Items.RAW_RAINBOW_FISH, level = 38, minChance = 8, maxChance = 64, xp = 80.0),
     MONKFISH(id = Items.RAW_MONKFISH, level = 62, minChance = 48, maxChance = 90, xp = 120.0),
     KARAMBWANJI(id = Items.RAW_KARAMBWANJI, level = 5, minChance = 100, maxChance = 256, xp = 5.0),
-    SLIMY_EEL(id = Items.SLIMY_EEL, level = 38, minChance = 10, maxChance = 80, xp = 65.0),
-    CAVE_EEL(id = Items.RAW_CAVE_EEL, level = 28, minChance = 10, maxChance = 80, xp = 80.0),
+    SLIMY_EEL(id = Items.SLIMY_EEL, level = 28, minChance = 10, maxChance = 80, xp = 65.0),
+    CAVE_EEL(id = Items.RAW_CAVE_EEL, level = 38, minChance = 10, maxChance = 80, xp = 80.0),
     LAVA_EEL(id = Items.RAW_LAVA_EEL, level = 53, minChance = 16, maxChance = 96, xp = 60.0),
     FROG_SPAWN(id = Items.FROG_SPAWN, level = 33, minChance = 16, maxChance = 96, xp = 75.0),
     CAVEFISH(id = Items.RAW_CAVEFISH, level = 85, minChance = 5, maxChance = 17, xp = 300.0), // 6.7% success rate = ~134/hour.
