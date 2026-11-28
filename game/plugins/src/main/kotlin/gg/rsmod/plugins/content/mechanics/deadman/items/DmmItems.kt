@@ -36,7 +36,7 @@ object DmmItems {
     const val WILDERNESS_SWORD_3 = 25482
     const val WILDERNESS_SWORD_4 = 25483
 
-    /** Wilderness sword 3 + 4 (wiki): teleport to the Fountain of Rune; sword 4 without limit, sword 3 once per (real-world) day. */
+    /** Wilderness sword 3 + 4 (wiki): teleport to the Fountain of Rune; sword 4 without limit, sword 3 once per (real-world) day - reset at 00:00 UTC, as every daily here (LANCERING soort 16). */
     // O26 PROJECT48 23-11: the fountain (3x3 from 3373,3892, FountainOfRune) is solid now; 3375,3894 was inside it. South of its middle,
     // within the wiki's effect area; the exact OSRS landing tile has no source.
     private val FOUNTAIN_OF_RUNE = Tile(3374, 3891, 0)
@@ -48,7 +48,7 @@ object DmmItems {
     ) {
         player.canTeleport(TeleportType.JEWELRY) {
             if (sword == WILDERNESS_SWORD_3) {
-                val today = java.time.LocalDate.now().toEpochDay().toInt()
+                val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay().toInt()
                 if (player.attr[SWORD_DAY] == today) {
                     player.message("You have already used the sword's teleport today. It recharges at midnight.")
                     return@canTeleport
