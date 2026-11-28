@@ -34,9 +34,14 @@ class TeamTestAccountsTests {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "game/src/main/kotlin").isDirectory }
         val src = File(root, "game/src/main/kotlin/gg/rsmod/game/service/serializer/json/JsonPlayerSerializer.kt").readText()
         val team = src.indexOf("TeamTestAccounts.isTeamAccount(client.loginUsername)")
-        val exists = src.indexOf("if (!characterExists(client.loginUsername))")
+        val exists = src.indexOf("if (!teamSaved && !characterExists(client.loginUsername))")
         assertTrue(team in 0 until exists, "a live save with a team name must never be loaded on the test server")
-        assertTrue(src.contains("if (gg.rsmod.util.io.SharedDataFiles.testServer()) return true"), "a test server never writes a save")
+        assertTrue(src.contains("if (gg.rsmod.util.io.SharedDataFiles.testServer() && !teamSaves(client.loginUsername)) return true"),
+            "a test server never writes a save (only teamtest accounts into the private -Drsps.testSaves dir, BEWAARPROEF-SCHAKELAAR)")
+        // The private team-save dir only exists on a test server with the switch, and only team accounts use it.
+        assertTrue(src.contains("System.getProperty(\"rsps.testSaves\")?.takeIf { it.isNotBlank() && gg.rsmod.util.io.SharedDataFiles.testServer() }"),
+            "the team-save dir is test-server only")
+        assertTrue(src.contains("teamSaveDir != null && gg.rsmod.game.service.serializer.TeamTestAccounts.isTeamAccount(username)"), "only team accounts use the private dir")
         val base = File(root, "game/src/main/kotlin/gg/rsmod/game/service/serializer/PlayerSerializerService.kt").readText()
         val configure = base.substringAfter("fun configureTeamTestAccount(").substringBefore("\n    }")
         assertTrue(configure.contains("TEAM_TEST_ACCOUNT_ATTR"), "the plugins see the team account")
