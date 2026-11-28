@@ -168,6 +168,19 @@ enum class CookingData(
         lowChance = 1,
         highChance = 232,
     ),
+
+    // KARAMBWAN-KOKEN (skills census 28-11: raw karambwan was fishable at 65 but could not be cooked). OSRS Wiki Cooked karambwan:
+    // 30 Cooking, 190 xp, fire or range 70/255. The Tai Bwo Wannai Trio / Tinsay unlock is not in this game, so it is not asked;
+    // the 'poison karambwan' (Cooking 1, 80 xp) option is left out - only the thorough cook.
+    KARAMBWAN(
+        raw = Items.RAW_KARAMBWAN,
+        cooked = Items.COOKED_KARAMBWAN,
+        burnt = Items.BURNT_KARAMBWAN,
+        levelRequirement = 30,
+        experience = 190.0,
+        lowChance = 70,
+        highChance = 255,
+    ),
     SEA_TURTLE(
         raw = Items.RAW_SEA_TURTLE,
         cooked = Items.SEA_TURTLE,
