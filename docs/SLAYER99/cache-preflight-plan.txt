@@ -1,0 +1,170 @@
+SLAYER-99 READ-ONLY PREFLIGHT 28-11-2026. Planned local IDs are provisional; do not bind them before an applied/verified transaction. No cache writes.
+[04:37:31.491 INFO ] PlatformDependent    | Your platform does not provide complete low-level API for accessing direct buffers reliably. Unless explicitly requested, heap buffer will always be preferred to avoid potential system unstability.
+CENSUS npc_model_candidates=59966 next npc=15379 bas=2574 seq=17937 frameset=6171 base=3903 synth=11101
+PLAN npc 6797 'Nieve' -> 15379 bas=2574 models=[392, 27644, 27640, 19951, 3661, 28827, 9644, 27654, 9640, 11048]->[71106, 71107, 71108, 71109, 71110, 71111, 71112, 71113, 71114, 71115] heads=[10031]->[71116] seqs={813=15392, 1205=15400, 1206=15401, 1207=15402, 1208=15403} ops=[Talk-to, null, Assignment, Trade, Rewards]
+PLAN npc 6798 'Steve' -> 15380 bas=2574 models=[18086, 246, 27636, 28826, 27625, 27637, 10218, 27654, 3470]->[71117, 54630, 71118, 71119, 71120, 71121, 54999, 71113, 71122] heads=[19101]->[71123] seqs={813=15392, 1205=15400, 1206=15401, 1207=15402, 1208=15403} ops=[Talk-to, null, Assignment, Trade, Rewards]
+PLAN npc 7388 'Crushing hand' -> 15381 bas=2575 models=[32922]->[71124] heads=[]->[] seqs={1588=17937, 1589=17938} ops=[null, Attack, null, null, null]
+PLAN npc 7389 'Chasm Crawler' -> 15382 bas=2576 models=[32918]->[71125] heads=[]->[] seqs={226=17939, 225=17940} ops=[null, Attack, null, null, null]
+PLAN npc 7390 'Screaming banshee' -> 15383 bas=2577 models=[32823]->[71126] heads=[]->[] seqs={7545=17941, 1104=17942} ops=[null, Attack, null, null, null]
+PLAN npc 7393 'Cockathrice' -> 15384 bas=2578 models=[32920]->[71127] heads=[]->[] seqs={1561=17943, 1559=17944} ops=[null, Attack, null, null, null]
+PLAN npc 7394 'Flaming pyrelord' -> 15385 bas=2579 models=[32923]->[61959] heads=[]->[] seqs={1578=15557, 1579=15558} ops=[null, Attack, null, null, null]
+PLAN npc 7395 'Monstrous basilisk' -> 15386 bas=2580 models=[32924]->[67684] heads=[]->[] seqs={1545=17811, 1544=17812} ops=[null, Attack, null, null, null]
+PLAN npc 7396 'Malevolent Mage' -> 15387 bas=2574 models=[32929]->[61997] heads=[]->[] seqs={813=15392, 1205=15400, 1206=15401, 1207=15402, 1208=15403} ops=[null, Attack, null, null, null]
+PLAN npc 7397 'Insatiable Bloodveld' -> 15388 bas=2581 models=[32926]->[71128] heads=[]->[] seqs={1551=17945, 1549=17946} ops=[null, Attack, null, null, null]
+PLAN npc 7399 'Vitreous Jelly' -> 15389 bas=2582 models=[32852]->[71129] heads=[]->[] seqs={1583=15563, 1584=15564} ops=[null, Attack, null, null, null]
+PLAN npc 10397 'Spiked Turoth' -> 15390 bas=2583 models=[27761]->[71130] heads=[]->[] seqs={1594=17947, 1593=17948} ops=[null, Attack, null, null, null]
+PLAN npc 7401 'Cave abomination' -> 15391 bas=2584 models=[32935]->[61960] heads=[]->[] seqs={4231=15559, 4236=15560} ops=[null, Attack, null, null, null]
+PLAN npc 7402 'Abhorrent spectre' -> 15392 bas=2585 models=[32930]->[71131] heads=[]->[] seqs={6371=17949, 6372=17950} ops=[null, Attack, null, null, null]
+PLAN npc 7404 'Choke devil' -> 15393 bas=2586 models=[32927]->[71132] heads=[]->[] seqs={1556=17951, 1554=17952} ops=[null, Attack, null, null, null]
+PLAN npc 7405 'King kurask' -> 15394 bas=2584 models=[32934]->[71133] heads=[]->[] seqs={4231=15559, 4236=15560} ops=[null, Attack, null, null, null]
+PLAN npc 7407 'Marble gargoyle' -> 15395 bas=2587 models=[34251]->[71134] heads=[]->[] seqs={7810=17953} ops=[null, Attack, null, null, null]
+PLAN npc 7408 'Marble gargoyle' -> 15396 bas=2588 models=[34250]->[71135] heads=[]->[] seqs={} ops=[null, Attack, null, null, null]
+PLAN npc 7411 'Nechryarch' -> 15397 bas=2585 models=[32932]->[71136] heads=[]->[] seqs={6371=17949, 6372=17950} ops=[null, Attack, null, null, null]
+PLAN npc 7410 'Greater abyssal demon' -> 15398 bas=2589 models=[32921]->[61795] heads=[]->[] seqs={1536=15553, 1534=15554} ops=[null, Attack, null, null, null]
+PLAN npc 7409 'Night beast' -> 15399 bas=2590 models=[32933]->[62065] heads=[]->[] seqs={2730=15567, 2729=15568} ops=[null, Attack, null, null, null]
+DROPPED model 27644: face z-offsets (not representable in 667)
+DROPPED model 27640: face z-offsets (not representable in 667)
+DROPPED model 19951: face z-offsets (not representable in 667)
+DROPPED model 28827: face z-offsets (not representable in 667)
+DROPPED model 9640: textures [40] kept as 667 textures [40]
+DROPPED model 10031: face z-offsets (not representable in 667)
+DROPPED npc 6797: category 289
+DROPPED model 27636: face z-offsets (not representable in 667)
+DROPPED model 28826: face z-offsets (not representable in 667)
+DROPPED model 27637: face z-offsets (not representable in 667)
+DROPPED model 19101: face z-offsets (not representable in 667)
+DROPPED npc 6798: category 289
+DROPPED npc 7388: ambient 30 -> 19 (OSRS additive -> 667 multiplicative lighting)
+DROPPED npc 7388: stat 0 = 45
+DROPPED npc 7388: stat 2 = 42
+DROPPED npc 7388: stat 3 = 55
+DROPPED npc 7388: stat 1 = 14
+DROPPED npc 7388: category 980
+DROPPED npc 7388: params (2)
+DROPPED npc 7389: stat 0 = 64
+DROPPED npc 7389: stat 2 = 59
+DROPPED npc 7389: stat 3 = 60
+DROPPED npc 7389: stat 1 = 55
+DROPPED npc 7389: category 980
+DROPPED npc 7389: params (6)
+DROPPED seq 7545: vertical offset 8
+DROPPED seq 1104: vertical offset 8
+DROPPED npc 7390: stat 0 = 65
+DROPPED npc 7390: stat 2 = 61
+DROPPED npc 7390: stat 3 = 61
+DROPPED npc 7390: stat 1 = 56
+DROPPED npc 7390: category 980
+DROPPED npc 7390: params (5)
+DROPPED npc 7393: stat 0 = 63
+DROPPED npc 7393: stat 2 = 78
+DROPPED npc 7393: stat 3 = 95
+DROPPED npc 7393: stat 1 = 78
+DROPPED npc 7393: category 980
+DROPPED npc 7393: params (5)
+DROPPED model 32923: face z-offsets (not representable in 667)
+DROPPED npc 7394: ambient 60 -> 42 (OSRS additive -> 667 multiplicative lighting)
+DROPPED npc 7394: stat 0 = 98
+DROPPED npc 7394: stat 2 = 65
+DROPPED npc 7394: stat 3 = 125
+DROPPED npc 7394: stat 1 = 52
+DROPPED npc 7394: category 980
+DROPPED npc 7394: params (6)
+DROPPED npc 7395: stat 0 = 88
+DROPPED npc 7395: stat 2 = 98
+DROPPED npc 7395: stat 3 = 170
+DROPPED npc 7395: stat 1 = 130
+DROPPED npc 7395: category 980
+DROPPED npc 7395: params (5)
+DROPPED model 32929: face z-offsets (not representable in 667)
+DROPPED npc 7396: stat 5 = 175
+DROPPED npc 7396: stat 3 = 175
+DROPPED npc 7396: stat 1 = 135
+DROPPED npc 7396: category 980
+DROPPED npc 7396: params (3)
+DROPPED npc 7397: stat 0 = 190
+DROPPED npc 7397: stat 2 = 145
+DROPPED npc 7397: stat 3 = 290
+DROPPED npc 7397: stat 1 = 85
+DROPPED npc 7397: category 980
+DROPPED npc 7397: params (3)
+DROPPED npc 7399: stat 0 = 170
+DROPPED npc 7399: stat 2 = 150
+DROPPED npc 7399: stat 5 = 150
+DROPPED npc 7399: stat 3 = 190
+DROPPED npc 7399: stat 1 = 220
+DROPPED npc 7399: category 980
+DROPPED npc 7399: params (2)
+DROPPED model 27761: face z-offsets (not representable in 667)
+DROPPED npc 10397: category 980
+DROPPED npc 10397: stat 0 = 204
+DROPPED npc 10397: stat 2 = 280
+DROPPED npc 10397: stat 3 = 195
+DROPPED npc 10397: stat 1 = 154
+DROPPED npc 10397: params (4)
+DROPPED npc 7401: stat 0 = 230
+DROPPED npc 7401: stat 5 = 230
+DROPPED npc 7401: stat 1 = 142
+DROPPED npc 7401: stat 2 = 195
+DROPPED npc 7401: stat 3 = 130
+DROPPED npc 7401: category 980
+DROPPED npc 7401: params (3)
+DROPPED model 32930: face z-offsets (not representable in 667)
+DROPPED seq 6371: vertical offset 10
+DROPPED seq 6372: vertical offset 10
+DROPPED npc 7402: stat 5 = 300
+DROPPED npc 7402: stat 3 = 250
+DROPPED npc 7402: stat 1 = 180
+DROPPED npc 7402: category 980
+DROPPED npc 7402: params (5)
+DROPPED seq 1556: vertical offset 7
+DROPPED seq 1554: vertical offset 7
+DROPPED npc 7404: stat 0 = 260
+DROPPED npc 7404: stat 2 = 230
+DROPPED npc 7404: stat 3 = 300
+DROPPED npc 7404: stat 1 = 120
+DROPPED npc 7404: category 980
+DROPPED npc 7404: params (2)
+DROPPED npc 7405: stat 0 = 190
+DROPPED npc 7405: stat 2 = 320
+DROPPED npc 7405: stat 3 = 270
+DROPPED npc 7405: stat 1 = 250
+DROPPED npc 7405: category 980
+DROPPED npc 7405: params (4)
+DROPPED seq 7810: vertical offset 5
+DROPPED npc 7407: stat 0 = 230
+DROPPED npc 7407: stat 2 = 250
+DROPPED npc 7407: stat 3 = 270
+DROPPED npc 7407: stat 1 = 190
+DROPPED npc 7407: stat 4 = 220
+DROPPED npc 7407: category 980
+DROPPED npc 7407: params (7)
+DROPPED model 34250: face z-offsets (not representable in 667)
+DROPPED npc 7408: category 980
+DROPPED npc 7408: stat 0 = 230
+DROPPED npc 7408: stat 2 = 250
+DROPPED npc 7408: stat 3 = 270
+DROPPED npc 7408: stat 1 = 190
+DROPPED npc 7408: stat 4 = 220
+DROPPED npc 7408: params (7)
+DROPPED npc 7411: ambient -25 -> -15 (OSRS additive -> 667 multiplicative lighting)
+DROPPED npc 7411: stat 0 = 310
+DROPPED npc 7411: stat 2 = 260
+DROPPED npc 7411: stat 3 = 320
+DROPPED npc 7411: stat 1 = 140
+DROPPED npc 7411: category 980
+DROPPED npc 7411: params (6)
+DROPPED npc 7410: stat 0 = 300
+DROPPED npc 7410: stat 2 = 260
+DROPPED npc 7410: stat 3 = 400
+DROPPED npc 7410: stat 1 = 240
+DROPPED npc 7410: category 980
+DROPPED npc 7410: params (6)
+DROPPED npc 7409: stat 3 = 550
+DROPPED npc 7409: stat 0 = 270
+DROPPED npc 7409: stat 1 = 220
+DROPPED npc 7409: stat 2 = 290
+DROPPED npc 7409: stat 5 = 300
+DROPPED npc 7409: category 980
+DROPPED npc 7409: params (6)
+PREFLIGHT transaction=tx-20261128-033742 mutations=271 outcomes={CREATE=524, NO_OP=18}
+DRY_RUN records=111

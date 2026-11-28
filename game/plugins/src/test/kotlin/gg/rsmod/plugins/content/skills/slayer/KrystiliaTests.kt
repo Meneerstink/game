@@ -9,6 +9,7 @@ import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.combat.formula.TargetModifiers
+import gg.rsmod.plugins.content.quests.QuestStatus
 import io.mockk.*
 import java.io.File
 import kotlin.test.*
@@ -100,10 +101,14 @@ class KrystiliaTests {
     }
 
     @Test fun `a KBD or lava dragon never substitutes for a black dragon`() {
-        val p = player()
-        Krystilia.assign(p, Krystilia.TASKS.single { it.assignment == SlayerAssignment.BLACK_DRAGON }, 8, 12345)
-        assertTrue(Krystilia.matches(p, npc(p, "Black dragon")))
-        listOf("King Black Dragon", "Lava dragon", "Revenant dragon").forEach { assertFalse(Krystilia.matches(p, npc(p, it))) }
+        mockkObject(QuestStatus)
+        try {
+            val p = player()
+            every { QuestStatus.isCompleted(p, "Dragon Slayer") } returns true
+            assertTrue(Krystilia.assign(p, Krystilia.TASKS.single { it.assignment == SlayerAssignment.BLACK_DRAGON }, 8, 12345))
+            assertTrue(Krystilia.matches(p, npc(p, "Black dragon")))
+            listOf("King Black Dragon", "Lava dragon", "Revenant dragon").forEach { assertFalse(Krystilia.matches(p, npc(p, it))) }
+        } finally { unmockkObject(QuestStatus) }
     }
 
     @Test fun `unimported OSRS NPC id never binds to the 667 Fistandantilus`() {

@@ -37,6 +37,7 @@ object SlayerBossTasks {
     fun matches(assignment: SlayerAssignment, npc: Npc): Boolean = tasks.firstOrNull { it.assignment == assignment }?.names?.contains(npc.def.name.lowercase()) == true
     fun reserve(player: Player, master: SlayerMaster, task: Task, cost: Int): Boolean {
         if (cost < 0 || player.attr.has(SLAYER_ASSIGNMENT) || !SlayerTasks.canUse(player, master) || task !in eligible(player)) return false
+        if (player.attr.has(SlayerPartners.PARTNER)) return false
         if (master !in listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL)) return false
         if (!player.subtractSlayerPoints(cost)) return false
         player.attr[SLAYER_ASSIGNMENT] = task.assignment.identifier

@@ -81,4 +81,22 @@ class SlayerTaskTableTests {
         assertEquals(SlayerMaster.SPRIA, SlayerMaster.getMaster(8462))
         assertEquals(SlayerMaster.LAPALOK, SlayerMaster.getMaster(8467))
     }
+
+    @Test fun `Wilderness assignment commit rechecks levels blocks unlocks and amount without replacing a task`() {
+        N11Fixture().use { f ->
+            val task = Krystilia.TASKS.single { it.assignment == SlayerAssignment.SPIDER }
+            every { f.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.SLAYER) } returns 1
+            assertFalse(Krystilia.assign(f.player, task, 70, 15081))
+            every { f.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.SLAYER) } returns 99
+            SlayerBlocks.tasks(f.player, 15081).add(task.assignment.identifier)
+            assertFalse(Krystilia.assign(f.player, task, 70, 15081))
+            SlayerBlocks.tasks(f.player, 15081).clear()
+            assertFalse(Krystilia.assign(f.player, task, 0, 15081))
+            assertFalse(Krystilia.assign(f.player, Krystilia.TASKS.single { it.assignment == SlayerAssignment.JELLY }, 100, 15081))
+            assertNull(f.attrs[SLAYER_ASSIGNMENT])
+            assertTrue(Krystilia.assign(f.player, task, 70, 15081))
+            assertFalse(Krystilia.assign(f.player, task, 75, 15081))
+            assertEquals(70, f.attrs[SLAYER_AMOUNT])
+        }
+    }
 }
