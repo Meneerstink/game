@@ -34,7 +34,10 @@ class KeybindingInterfaceImportToolTests {
             val library = com.displee.cache.CacheLibrary(cache)
             try {
                 val button = library.data(3, tool.SETTINGS_INTERFACE, tool.SETTINGS_BUTTON)!!
-                assertEquals(listOf(75, 86, 40, 40), listOf(GeHistoryInterfaceImportTool.x(button), GeHistoryInterfaceImportTool.y(button), GeHistoryInterfaceImportTool.width(button), GeHistoryInterfaceImportTool.height(button)), cache)
+                // TOOLTIP-OVERLAP 28-11: the button sits at y 0 in the layer 261:20 (y 86), drawn before the tab's tooltip layer.
+                assertEquals(listOf(75, 86 - tool.BAND_LAYER_Y, 40, 40), listOf(GeHistoryInterfaceImportTool.x(button), GeHistoryInterfaceImportTool.y(button), GeHistoryInterfaceImportTool.width(button), GeHistoryInterfaceImportTool.height(button)), cache)
+                val layer = library.data(3, tool.SETTINGS_INTERFACE, tool.SETTINGS_BAND_LAYER)!!
+                assertEquals(listOf(0, tool.BAND_LAYER_Y), listOf(GeHistoryInterfaceImportTool.typeOf(layer), GeHistoryInterfaceImportTool.y(layer)), cache)
                 val stone = library.data(3, tool.SETTINGS_INTERFACE, tool.SETTINGS_LABEL)!!
                 val icon = library.data(3, tool.SETTINGS_INTERFACE, tool.SETTINGS_ICON)!!
                 assertEquals(5, GeHistoryInterfaceImportTool.typeOf(stone), "$cache: no text label any more")
