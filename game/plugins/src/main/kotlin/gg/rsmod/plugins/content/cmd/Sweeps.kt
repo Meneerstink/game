@@ -55,6 +55,7 @@ import java.time.format.DateTimeFormatter
  *   sweep spells                         every combat spell cast on the dummy (infinite runes, the spell's own book)
  *   sweep familiars [from] [count]       every pouch: summon, follow (bot walks away), special move on the dummy or instant, dismiss
  *   sweep npcs [from] [count] [name]     every combat npc type: it attacks, is hit (block), dies - attack/block/death anim and sounds
+ *   sweep locs [from] [count]            OPERATIE FINAL soort 7 (klik-alles): every option of every placed loc type, clicked for real
  *   sweep stop                           ends the running sweep after the current entry
  *
  * The sweep runs next to the admin who starts it (stand in an empty single-way field). Evidence per entry = the traced lines of
@@ -112,6 +113,7 @@ object Sweeps {
                     "dialogues" -> dialogues(world, bot, args, report, counts)
                     "drops" -> drops(world, bot, report, counts)
                     "itemonitem", "skills" -> itemOnItem(world, bot, args, report, counts)
+                    "locs", "klikalles" -> locs(world, bot, args, report, counts)
                     else -> report += "unknown sweep '$what' (weapons, spells, familiars, npcs)"
                 }
             } catch (e: Throwable) {
@@ -524,6 +526,121 @@ object Sweeps {
         bot.inventory.removeAll()
     }
 
+    /**
+     * OPERATIE FINAL soort 7 (KLIK-ALLES, LANCERING-TESTPLAN): walks every region that has a spawned npc (= every place players go)
+     * plus the regions already loaded, and clicks each advertised option of every placed loc TYPE once (its first placement) through
+     * the real client route (OpLoc1-5: walk, reach, handler, fallbacks). The 99-all bot stands next to the loc on its level.
+     * PROBLEM = a crash, "Nothing interesting happens" on a BOUND option, or the bot still locked 12 ticks later (stuck).
+     * SOFT (counted, not a problem; census/placement noise) = unbound + nothing interesting (soort 2 already lists those), "I can't
+     * reach that", or no reaction at all. `sweep locs [from] [count]` - from/count over the sorted list of loc types.
+     */
+    private suspend fun QueueTask.locs(
+        world: World,
+        bot: Client,
+        args: List<String>,
+        report: MutableList<String>,
+        counts: MutableMap<String, Int>,
+    ) {
+        val from = args.getOrNull(0)?.toIntOrNull() ?: 0
+        val count = args.getOrNull(1)?.toIntOrNull() ?: Int.MAX_VALUE
+        val regions = java.util.TreeSet<Int>()
+        world.npcs.forEach { regions += it.tile.regionId }
+        world.players.forEach { if (it !== bot) regions += it.tile.regionId }
+        // First placement per loc type, over every chunk of those regions (loading a region = the same as a player walking in).
+        val first = java.util.TreeMap<Int, gg.rsmod.game.model.entity.GameObject>()
+        for (region in regions) {
+            val base = Tile.fromRegion(region)
+            for (cx in 0 until 8) for (cz in 0 until 8) {
+                val chunk = world.chunks.getOrCreate(base.transform(cx * 8, cz * 8))
+                chunk.getEntities<gg.rsmod.game.model.entity.GameObject>(gg.rsmod.game.model.EntityType.STATIC_OBJECT).forEach { o ->
+                    val def = runCatching { o.getDef(world.definitions) }.getOrNull() ?: return@forEach
+                    if (def.options.any { !it.isNullOrBlank() && !it.equals("Examine", true) } && o.id !in first) first[o.id] = o
+                }
+            }
+            if (region % 64 == 0) wait(1)
+        }
+        val list = first.values.toList().drop(from).take(count)
+        report += "locs: ${list.size} of ${first.size} loc types with options in ${regions.size} regions (from $from)"
+        var soft = 0
+        val cardinals = listOf(gg.rsmod.game.model.Direction.NORTH, gg.rsmod.game.model.Direction.EAST, gg.rsmod.game.model.Direction.SOUTH, gg.rsmod.game.model.Direction.WEST)
+        fun standable(t: Tile) = cardinals.any { world.collision.canTraverse(t, it, projectile = false, water = false) }
+        for ((i, obj) in list.withIndex()) {
+            if (stopRequested) break
+            val def = obj.getDef(world.definitions)
+            val bound = world.plugins.boundObjectOptions(obj.id)
+            val t = obj.tile
+            // A free tile just outside the loc's footprint (rings 1..3), on its level.
+            val stand =
+                (1..3).asSequence().flatMap { r ->
+                    (-r..def.width - 1 + r).asSequence().flatMap { dx -> (-r..def.length - 1 + r).asSequence().map { dz -> t.transform(dx, dz) } }
+                        .filter { it.x < t.x || it.x >= t.x + def.width || it.z < t.z || it.z >= t.z + def.length }
+                }.firstOrNull { standable(it) } ?: t
+            for ((idx, opt) in def.options.withIndex()) {
+                if (opt.isNullOrBlank() || opt.equals("Examine", true)) continue
+                val slot = idx + 1
+                if (slot > 5) continue
+                val label = "loc ${obj.id} '${def.name}' op$slot '$opt' at ${t.x},${t.z},${t.height}"
+                bot.interruptQueues()
+                bot.interfaces.getModal().takeIf { it != -1 }?.let { runCatching { bot.closeInterface(it) } }
+                runCatching { bot.closeInputDialog() }
+                bot.unlock()
+                bot.inventory.removeAll()
+                bot.setCurrentLifepoints(BOT_LIFE)
+                for (skill in 0..Skills.DUNGEONEERING) bot.skills.setCurrentLevel(skill, 99)
+                bot.moveTo(stand)
+                wait(1)
+                val msg =
+                    when (slot) {
+                        1 -> gg.rsmod.game.message.impl.OpLoc1Message(0, t.x, obj.id, t.z)
+                        2 -> gg.rsmod.game.message.impl.OpLoc2Message(obj.id, t.x, t.z, 0)
+                        3 -> gg.rsmod.game.message.impl.OpLoc3Message(obj.id, t.x, t.z, 0)
+                        4 -> gg.rsmod.game.message.impl.OpLoc4Message(obj.id, t.x, t.z, 0)
+                        else -> gg.rsmod.game.message.impl.OpLoc5Message(obj.id, t.x, t.z, 0)
+                    }
+                // Door/gate/chest: the reaction is the loc itself changing (open/closed form), which leaves no trace line.
+                fun locsAround(): List<Int> =
+                    (-1..1).flatMap { dx -> (-1..1).map { dz -> t.transform(dx, dz) } }.flatMap { tt ->
+                        world.chunks.get(tt, createIfNeeded = false)?.getEntities<gg.rsmod.game.model.entity.GameObject>(tt, gg.rsmod.game.model.EntityType.STATIC_OBJECT, gg.rsmod.game.model.EntityType.DYNAMIC_OBJECT)?.map { it.id * 31 + it.rot } ?: emptyList()
+                    }.sorted()
+                val locs0 = locsAround()
+                val lines = window(6) { bot.gameSystem.inject(msg) }.toMutableList()
+                val locChanged = locsAround() != locs0
+                if (bot.isLocked()) lines += window(12) {}
+                val mine = lines.filter { it.contains("Sweepbot") }
+                val msgs = mine.filter { it.contains("[trace:msg]") }.map { it.substringAfter("[trace:msg]").trim().take(80) }
+                val v = mutableListOf<String>()
+                lines.filter { it.contains("PROBLEM crash") }.forEach { v += it.substringAfter("PROBLEM").trim().take(160) }
+                val nih = msgs.any { it.contains("Nothing interesting happens") }
+                if (nih && slot in bound) v += "Nothing interesting happens (bound option)"
+                if (bot.isLocked()) v += "bot still locked 18 ticks after the click (stuck)"
+                // A reaction = a message, window, item, varp or plugin trace, or the bot was moved (ladder, door, shortcut, teleport).
+                val reactionTags = listOf("[trace:msg]", "[trace:interface]", "[trace:item]", "[trace:var]", "[trace:plugin]", "[trace:combat]")
+                val moved = bot.tile.height != stand.height || !bot.tile.isWithinRadius(stand, 3)
+                val reaction = moved || locChanged || lines.any { l -> reactionTags.any { l.contains(it) } }
+                val softWhy =
+                    when {
+                        v.isNotEmpty() -> null
+                        nih -> "unbound, Nothing interesting happens (census)"
+                        msgs.any { it.contains("can't reach", true) } -> "can't reach (placement)"
+                        !reaction -> "no reaction at all"
+                        else -> null
+                    }
+                val info = (if (slot in bound) "bound" else "fallback/unbound") + (msgs.firstOrNull()?.let { " | msg '$it'" } ?: "")
+                if (softWhy != null) {
+                    soft++
+                    report += "SOFT    $label | $info: $softWhy"
+                } else {
+                    record("$label | $info", v, report, counts)
+                }
+            }
+            if (i % 50 == 0) progress(world, "locs ${i + 1}/${list.size}")
+        }
+        counts["soft"] = soft
+        bot.interruptQueues()
+        bot.unlock()
+        bot.inventory.removeAll()
+    }
+
     private fun verdicts(
         report: MutableList<String>,
         counts: MutableMap<String, Int>,
@@ -582,7 +699,7 @@ object Sweeps {
         val dir = File(gg.rsmod.game.RspsPaths.root("bugs"))
         dir.mkdirs()
         val file = File(dir, "sweep-$what-${LocalDateTime.now().format(STAMP)}.txt")
-        file.writeText("RSPS sweep '$what' ${LocalDateTime.now()}  ok=${counts["ok"]} problem=${counts["problem"]}\n\n" + report.joinToString("\n") + "\n")
+        file.writeText("RSPS sweep '$what' ${LocalDateTime.now()}  ok=${counts["ok"]} problem=${counts["problem"]}" + (counts["soft"]?.let { " soft=$it" } ?: "") + "\n\n" + report.joinToString("\n") + "\n")
         logger.info("Sweep {} written to {}", what, file)
         return file
     }
