@@ -38,7 +38,13 @@ object PohViewer {
     private enum class Mode { NONE, MOVE, ORIENT }
 
     /** What the screen shows: the floor, the raster offset (raster col/row = house cell + offset), the selection and a pending change. */
-    private class State(var plane: Int, val ox: Int, val oz: Int) {
+    private class State(var plane: Int) {
+        /** HOUSE-VIEWER 'kamers groter': cells a side shown ([zoom]), their size in px and the raster offset; -1 = not laid out yet. */
+        var n = -1
+        var size = 0
+        var ox = 0
+        var oz = 0
+
         var sel: Pair<Int, Int>? = null
         var mode = Mode.NONE
         var moving = false
@@ -214,11 +220,7 @@ object PohViewer {
         plane: Int,
         sel: Pair<Int, Int>?,
     ) {
-        // Centre the house (fixed rooms + every built room, all floors) in the 9x9 map, like `poh_viewer_finalise`.
-        val cells = PohRooms.FIXED_CELLS + PohRooms.rooms(player).map { it.x to it.z }
-        val ox = (T.CELLS - (cells.maxOf { it.first } - cells.minOf { it.first } + 1)) / 2 - cells.minOf { it.first }
-        val oz = (T.CELLS - (cells.maxOf { it.second } - cells.minOf { it.second } + 1)) / 2 - cells.minOf { it.second }
-        val state = State(plane, ox, oz)
+        val state = State(plane)
         state.sel = sel
         player.attr[STATE] = state
         player.openInterface(VIEWER, InterfaceDestination.MAIN_SCREEN)
@@ -267,9 +269,61 @@ object PohViewer {
         ops(player, id, if (enabled) label else null)
     }
 
+    /** HouseViewerInterfaceImportTool.LAYOUT_SCRIPT (kept here so a plugin fastpatch compiles against the released game jar). */
+    private const val LAYOUT_SCRIPT = 5441
+
+    /** Map side in px (the 9 x 32 px map layer of interface 1255). */
+    private const val MAP_PX = T.CELLS * T.CELL
+
+    /**
+     * HOUSE-VIEWER wens eigenaar 28-11 ('het gedeelte houseviewer was wel heel klein'): instead of OSRS' fixed 9 x 32 px the map
+     * zooms to the house - the house (fixed rooms + every built room, all floors) plus one free cell round it (a room can only be
+     * added or moved next to a doorway), 5 to [PlayerHouse.HOUSE_CHUNKS] cells a side over the same 288 px, centred like
+     * `poh_viewer_finalise`. Re-laid out whenever the house outgrows it (a room added or moved at the edge).
+     */
+    private fun zoom(player: Player): Triple<Int, Int, Int> {
+        val cells = PohRooms.FIXED_CELLS + PohRooms.rooms(player).map { it.x to it.z }
+        val w = cells.maxOf { it.first } - cells.minOf { it.first } + 1
+        val h = cells.maxOf { it.second } - cells.minOf { it.second } + 1
+        val n = (maxOf(w, h) + 2).coerceIn(5, PlayerHouse.HOUSE_CHUNKS)
+        val ox = (n - w) / 2 - cells.minOf { it.first }
+        val oz = (n - h) / 2 - cells.minOf { it.second }
+        return Triple(n, ox, oz)
+    }
+
+    private fun layout(
+        player: Player,
+        s: State,
+    ) {
+        val (n, ox, oz) = zoom(player)
+        if (n == s.n && ox == s.ox && oz == s.oz) return
+        s.n = n
+        s.ox = ox
+        s.oz = oz
+        s.size = MAP_PX / n
+        val start = (MAP_PX - n * s.size) / 2
+        for (row in 0 until T.CELLS) {
+            for (col in 0 until T.CELLS) {
+                val c = T.cell(col, row)
+                val shown = col < n && row < n
+                player.setComponentHidden(VIEWER, c, !shown)
+                if (shown) {
+                    player.runClientScript(
+                        LAYOUT_SCRIPT, (VIEWER shl 16) or c, (VIEWER shl 16) or (c + 1), (VIEWER shl 16) or (c + T.CELL_ROOM),
+                        start + col * s.size, start + (n - 1 - row) * s.size, s.size,
+                    )
+                }
+            }
+        }
+        s.sentGfx.fill(null)
+        s.sentOps.fill(null)
+        s.sentTick.fill(null)
+    }
+
     /** Redraws the map (only the cells that changed) and the side panel from the player's house and the pending change. */
     private fun refresh(player: Player) {
         val s = player.attr[STATE] ?: return
+        layout(player, s)
         val sel = s.sel
         val selView = sel?.let { viewAt(player, it.first, it.second, s.plane) }
         if (selView == null) {
@@ -282,6 +336,7 @@ object PohViewer {
         for (row in 0 until T.CELLS) {
             for (col in 0 until T.CELLS) {
                 val i = col + row * T.CELLS
+                if (col >= s.n || row >= s.n) continue
                 val x = col - s.ox
                 val z = row - s.oz
                 val valid = inGrid(x, z)
@@ -412,6 +467,7 @@ object PohViewer {
         row: Int,
     ) {
         val s = state(player) ?: return
+        if (col >= s.n || row >= s.n) return
         val x = col - s.ox
         val z = row - s.oz
         if (!inGrid(x, z)) return

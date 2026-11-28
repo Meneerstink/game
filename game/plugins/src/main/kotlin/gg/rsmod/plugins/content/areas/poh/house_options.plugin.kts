@@ -14,7 +14,7 @@ package gg.rsmod.plugins.content.areas.poh
 on_button(interfaceId = 261, component = 8) {
     player.setVarbit(PlayerHouse.BUILD_MODE_VARBIT, if (PlayerHouse.isBuildMode(player)) 1 else 0)
     if (player.attr[PlayerHouse.ARRIVAL_CHOSEN_ATTR] != true) player.setVarbit(PlayerHouse.ARRIVAL_VARBIT, 1)
-    player.setVarc(944, PlayerHouse.ROOM_COUNT)
+    PohRooms.sendRoomCount(player)
     player.openInterface(398, InterfaceDestination.SETTINGS_TAB)
     // HOUSE-VIEWER: 'View House' (35) is an if3 layer with an op - the client only sends its click with the OP1 event flag.
     player.setInterfaceEvents(398, gg.rsmod.game.tools.importer.HouseViewerInterfaceImportTool.VIEW_HOUSE, -1..-1, 2)

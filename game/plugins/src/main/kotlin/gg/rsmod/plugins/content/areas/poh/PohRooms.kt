@@ -10,6 +10,7 @@ import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.StaticObject
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.ext.setVarc
 
 /**
  * CONSTRUCTION-99 (owner 2026-11-26): rooms a player builds himself, next to the fixed house of 2026-09/10 (garden, PvP/PvM room,
@@ -321,7 +322,14 @@ object PohRooms {
         val list = player.attr[ROOMS_ATTR] ?: mutableListOf<String>().also { player.attr[ROOMS_ATTR] = it }
         list.removeIf { s -> Built.decode(s)?.let { it.x == room.x && it.z == room.z && it.plane == room.plane } == true }
         list.add(room.encode())
+        sendRoomCount(player)
     }
+
+    /**
+     * House Options "Number of rooms" (varc 944, CS2 2681): the fixed house's rooms plus every built room. It showed only the fixed
+     * five (PlayerHouse.ROOM_COUNT) whatever was built (found 28-11 testing the House Viewer). Sent on open and on every add/remove.
+     */
+    fun sendRoomCount(player: Player) = player.setVarc(944, PlayerHouse.ROOM_COUNT + roomCount(player))
 
     /**
      * HOUSE-VIEWER Move: [room] goes to cell [x],[z] of its own floor with rotation [rot], its furniture with it (furniture is saved
@@ -363,6 +371,7 @@ object PohRooms {
         player.attr[ROOMS_ATTR]?.removeIf { s -> Built.decode(s)?.let { it.x == room.x && it.z == room.z && it.plane == room.plane } == true }
         val prefix = "${room.x},${room.z},${room.plane}:"
         player.attr[FURNITURE_ATTR]?.removeIf { it.startsWith(prefix) }
+        sendRoomCount(player)
     }
 
     /**

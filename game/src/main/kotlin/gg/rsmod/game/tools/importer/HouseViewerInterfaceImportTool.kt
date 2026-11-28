@@ -41,6 +41,12 @@ object HouseViewerInterfaceImportTool {
     const val GFX_SCRIPT = 5439
     const val OPS_SCRIPT = 5440
 
+    /**
+     * HOUSE-VIEWER wens 28-11 ('kamers groter'): [LAYOUT_SCRIPT] (int layer, int square, int room, int x, int y, int size) places
+     * a map cell and sizes it, so the server zooms the map to the house (5-8 cells a side over the same 288 px instead of 9 x 32 px).
+     */
+    const val LAYOUT_SCRIPT = 5441
+
     /** OSRS sprites imported: 0-26 `poh_room_layouts` 0-26, then the tick, the two arrows, the round button and the red button. */
     val OSRS_SPRITES: IntArray =
         (1368..1394).toList().toIntArray() + intArrayOf(1210, 1366, 1367, 195) + (1150..1158).toList().toIntArray()
@@ -264,6 +270,8 @@ object HouseViewerInterfaceImportTool {
     private const val RETURN = 21
     private const val PUSH_INT_LOCAL = 33
     private const val PUSH_STRING_LOCAL = 35
+    private const val IF_SETPOSITION = 2000
+    private const val IF_SETSIZE = 2001
     private const val IF_SETGRAPHIC = 2105
     private const val IF_SET2DANGLE = 2106
     private const val IF_SETOP = 2300
@@ -279,6 +287,26 @@ object HouseViewerInterfaceImportTool {
             op(PUSH_INT_LOCAL, 2)
             op(PUSH_INT_LOCAL, 0)
             op(IF_SET2DANGLE)
+            op(RETURN)
+        }.bytes()
+
+    /** [LAYOUT_SCRIPT] (int layer, int square, int room, int x, int y, int size): layer at x,y and layer/square/room size x size. */
+    fun layoutScript(): ByteArray =
+        Script(6, 0).apply {
+            op(PUSH_INT_LOCAL, 3)
+            op(PUSH_INT_LOCAL, 4)
+            op(PUSH_CONSTANT_INT, 0)
+            op(PUSH_CONSTANT_INT, 0)
+            op(PUSH_INT_LOCAL, 0)
+            op(IF_SETPOSITION)
+            for (comp in 0..2) {
+                op(PUSH_INT_LOCAL, 5)
+                op(PUSH_INT_LOCAL, 5)
+                op(PUSH_CONSTANT_INT, 0)
+                op(PUSH_CONSTANT_INT, 0)
+                op(PUSH_INT_LOCAL, comp)
+                op(IF_SETSIZE)
+            }
             op(RETURN)
         }.bytes()
 
@@ -343,7 +371,16 @@ object HouseViewerInterfaceImportTool {
                     expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${HOUSE_OPTIONS}_file${c.id}"],
                 )
         }
-        listOf(GFX_SCRIPT to gfxScript(), OPS_SCRIPT to opsScript()).forEach { (id, bytes) ->
+        // LAYOUT_SCRIPT came after the first apply (tx-20261128-191650): new unless an earlier journal already wrote it.
+        if (previous["idx${INDEX_CLIENTSCRIPTS}_grp${LAYOUT_SCRIPT}_file0"] == null) {
+            val check = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+            try {
+                require(check.index(INDEX_CLIENTSCRIPTS).archive(LAYOUT_SCRIPT) == null) { "clientscript $LAYOUT_SCRIPT already exists" }
+            } finally {
+                check.close()
+            }
+        }
+        listOf(GFX_SCRIPT to gfxScript(), OPS_SCRIPT to opsScript(), LAYOUT_SCRIPT to layoutScript()).forEach { (id, bytes) ->
             mutations +=
                 CacheMutation(
                     INDEX_CLIENTSCRIPTS, id, 0, bytes, "clientscript $id (house viewer)",
