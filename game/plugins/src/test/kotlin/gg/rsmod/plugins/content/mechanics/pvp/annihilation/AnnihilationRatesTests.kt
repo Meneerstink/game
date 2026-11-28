@@ -147,10 +147,13 @@ class AnnihilationRatesTests {
         val quests = setOf("FoundationRewards.kt", "CooksAssistant.kt", "DoricsQuest.kt", "DruidicRitual.kt", "ImpCatcher.kt", "PriestInPeril.kt", "TheKnightsSword.kt", "TheRestlessGhost.kt", "VampyreSlayer.kt")
         val rewards = setOf("ExperienceLamps.kt", "ancient_effigies.plugin.kts", "slayer_rewards.plugin.kts", "PestControlRewards.kt")
         val allowed = setOf("AfkArea.kt", "SummoningSuite.kt") + quests + rewards
+        // SLAYER-99: the boss-task completion bonus is a fixed reward (N376: fixed XP is exact); only that line, the per-kill XP in
+        // the same file keeps the bracket rate.
+        val allowedLines = setOf("SlayerExt.kt" to "SlayerBossTasks.current(this) != null) addXp(Skills.SLAYER, 5000.0, modifiers = false)")
         val bypasses =
             File("src/main/kotlin").walkTopDown()
                 .filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".kts")) && it.name !in allowed }
-                .flatMap { f -> f.readLines().mapIndexedNotNull { i, line -> if ("modifiers = false" in line && !line.trimStart().startsWith("*") && !line.trimStart().startsWith("//")) "${f.name}:${i + 1}: ${line.trim()}" else null } }
+                .flatMap { f -> f.readLines().mapIndexedNotNull { i, line -> if ("modifiers = false" in line && !line.trimStart().startsWith("*") && !line.trimStart().startsWith("//") && allowedLines.none { (n, s) -> f.name == n && s in line }) "${f.name}:${i + 1}: ${line.trim()}" else null } }
                 .toList()
         assertTrue("experience calls that skip the Annihilation rate:\n${bypasses.joinToString("\n")}", bypasses.isEmpty())
     }
