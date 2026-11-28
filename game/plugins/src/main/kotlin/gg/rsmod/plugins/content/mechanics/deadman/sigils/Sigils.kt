@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
+import gg.rsmod.game.model.entity.zoneTile
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
@@ -37,7 +38,7 @@ object Sigils {
             !player.isDead() &&
             !gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.inCombat(player) &&
             player.interfaces.getModal() == -1 &&
-            !gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.tile)
+            !gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.zoneTile())
 
     /** The three Tier 2 starting sigils of Deadman: Armageddon (wiki Sigils, 'Starting sigils'). */
     val START_CHOICES: List<Sigil> = listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FORMIDABLE_FIGHTER, Sigil.THE_MENACING_MAGE)

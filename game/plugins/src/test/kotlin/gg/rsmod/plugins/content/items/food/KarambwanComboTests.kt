@@ -16,6 +16,7 @@ import kotlin.test.assertTrue
 class KarambwanComboTests {
     private fun player(): Player {
         val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap() // sigils read player.attr on every bite (Sigils.attuned)
         val world = mockk<World>(relaxed = true)
         every { world.definitions.get(ItemDef::class.java, any<Int>()) } returns mockk<ItemDef>(relaxed = true)
         every { player.world } returns world

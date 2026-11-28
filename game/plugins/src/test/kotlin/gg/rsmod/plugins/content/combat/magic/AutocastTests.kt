@@ -182,7 +182,9 @@ class AutocastTests {
                 if (AutocastWeapons.incompatibility(weapon, spell) == null) {
                     val required = AutocastWeapons.requiredWeapons(spell)
                     assertTrue(required.isEmpty() || weapon.id in required, "${weapon.name} autocasts ${spell.name} without its weapon")
-                    if (spell.interfaceId == Autocast.ANCIENT_BOOK && required.isEmpty()) assertTrue(weapon.id in AutocastWeapons.ANCIENT_WEAPONS, "${weapon.name} autocasts ${spell.name}")
+                    // A Deadman cosmetic / DMM2 corrupted copy autocasts as its base weapon (AutocastWeapons.incompatibility maps it the same way).
+                    val base = gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.specialBase(gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(weapon.id)!!)
+                    if (spell.interfaceId == Autocast.ANCIENT_BOOK && required.isEmpty()) assertTrue(base in AutocastWeapons.ANCIENT_WEAPONS, "${weapon.name} autocasts ${spell.name}")
                 }
             }
         }

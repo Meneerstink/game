@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
+import gg.rsmod.game.model.entity.zoneTile
 import gg.rsmod.plugins.api.ext.getEquipment
 import gg.rsmod.game.model.container.ItemTransaction
 import gg.rsmod.game.model.entity.Player
@@ -39,7 +40,7 @@ object SigilSkilling {
     ): Int {
         val plank = PLANKS[log] ?: return log
         if (!Sigils.effective(player, Sigil.WOODCRAFT)) return log
-        if (!gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.tile)) return log
+        if (!gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.zoneTile())) return log
         val weapon = player.getEquipment(gg.rsmod.plugins.api.EquipmentType.WEAPON)?.id
         if (weapon != null && player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, weapon).name.lowercase().contains("infernal axe")) return log
         // "Requires 50 gp per regular plank ...": the price is paid for EVERY plank of this chop (a harvest sigil can give 2).

@@ -27,7 +27,7 @@ class MimicCandiesTests {
     private fun account():MimicEncounter.Session {
         val defs=mockk<DefinitionSet>();every { defs.get(ItemDef::class.java,any()) } answers { ItemDef(secondArg()) }
         val world=mockk<World>(relaxed=true);every { world.currentCycle } returns 0
-        val p=mockk<Player>(relaxed=true);every { p.world } returns world;every { p.isOnline } returns true
+        val p=mockk<Player>(relaxed=true);every { p.world } returns world;every { p.isOnline } returns true;every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         every { p.inventory } returns ItemContainer(defs,28,ContainerStackType.NORMAL)
         every { p.tile } returns Tile(6411,6410,1)
         val box=MimicChallenge.create(23729,ClueScrollTier.ELITE);p.inventory[0]=box

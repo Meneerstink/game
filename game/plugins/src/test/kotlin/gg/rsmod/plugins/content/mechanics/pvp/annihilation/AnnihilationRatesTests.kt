@@ -144,7 +144,9 @@ class AnnihilationRatesTests {
         // The AFK area keeps its own fixed numbers (new_player.yml, N110 open). Owner 2026-10-22 (N184): quest XP is exact.
         // Owner 2026-10-24 (N376, N349): every fixed XP reward is exact - all lamps (quest, antique, genie, Deadman, Dragonkin),
         // the effigies and the XP bought with Slayer or Pest Control points; only training gets the bracket rate.
-        val quests = setOf("FoundationRewards.kt", "CooksAssistant.kt", "DoricsQuest.kt", "DruidicRitual.kt", "ImpCatcher.kt", "PriestInPeril.kt", "TheKnightsSword.kt", "TheRestlessGhost.kt", "VampyreSlayer.kt")
+        val quests = setOf("FoundationRewards.kt", "CooksAssistant.kt", "DoricsQuest.kt", "DruidicRitual.kt", "ImpCatcher.kt", "PriestInPeril.kt", "TheKnightsSword.kt", "TheRestlessGhost.kt", "VampyreSlayer.kt",
+            // PROJECT48 quests: fixed quest rewards like the ones above (OSRS quest xp is never rate-multiplied).
+            "B0350AnimalMagnetism.kt", "B111Rfd.kt", "B7190MonkeyMadness.kt")
         val rewards = setOf("ExperienceLamps.kt", "ancient_effigies.plugin.kts", "slayer_rewards.plugin.kts", "PestControlRewards.kt")
         val allowed = setOf("AfkArea.kt", "SummoningSuite.kt") + quests + rewards
         val bypasses =

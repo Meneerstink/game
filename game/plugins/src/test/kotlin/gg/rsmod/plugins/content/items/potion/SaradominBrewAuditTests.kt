@@ -33,6 +33,7 @@ class SaradominBrewAuditTests {
         // A previously drained Attack: the drain is taken from the current level (20 -> 20 - (2 + 2) = 16).
         skills.setCurrentLevel(Skills.ATTACK, 20)
         val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap() // sigils read player.attr on every sip (Sigils.attuned)
         every { player.skills } returns skills
         every { player.timers } returns TimerMap()
 
