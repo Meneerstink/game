@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.skills.crafting.jewellery
 import gg.rsmod.plugins.content.scrolls.TreasureTrailSherlock as ClueTasks
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.attr.CRAFT_ROS
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
@@ -12,6 +13,7 @@ import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.itemMessageBox
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.player
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.util.Misc
 import kotlin.math.min
 
@@ -49,6 +51,8 @@ object JewelleryAction {
             player.animate(Anims.SMELT_FURNACE)
             player.playSound(Sfx.FURNACE)
             task.wait(3)
+            // Recheck after the animation: a moved gem/mould must not consume a gold bar.
+            if (!canCraft(task, data)) return
             if (!inventory.remove(Items.GOLD_BAR, assureFullRemoval = true).hasSucceeded()) {
                 return
             }
@@ -76,6 +80,11 @@ object JewelleryAction {
                 .name
                 .lowercase()
         val jewelData = JewelleryData.getJewelleryDataFromItem(data)!!
+
+        if (jewelData == JewelleryData.SLAYER_RING && player.attr[CRAFT_ROS] != true) {
+            player.message("You need to unlock Ring Bling from a Slayer Master before crafting Slayer rings.")
+            return false
+        }
 
         if (!inventory.contains(Items.GOLD_BAR)) {
             return false
