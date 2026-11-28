@@ -47,7 +47,7 @@ suspend fun talk(task: gg.rsmod.game.model.queue.QueueTask, m: Master) {
     if (m.diary == Diary.ARDOUGNE && Diaries.hasClaimed(player, Diary.ARDOUGNE, Tier.HARD)) opts += "Change my Watchtower Teleport destination."
     opts += "What is the Achievement Diary?"
     opts += "Nothing, thanks."
-    when (opts[task.options(*opts.toTypedArray()) - 1]) {
+    when (task.optionText(opts) ?: return) {
         opts.firstOrNull { it.startsWith("I'd like to claim") } -> {
             task.chatPlayer(opts[0])
             val msg = DiaryRewards.claim(player, m.diary)

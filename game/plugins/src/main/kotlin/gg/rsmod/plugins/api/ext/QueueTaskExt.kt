@@ -99,6 +99,15 @@ const val MAX_PAGE_OPTIONS = 5
 /** N605: OSRS's entry for the next page of a long chatbox menu. */
 const val MORE_OPTIONS = "More..."
 
+/**
+ * CRASH-DIARY-TASKMASTER (29-11): the chosen option's TEXT, or null when the menu was closed/interrupted ([options] returns -1 then;
+ * `list[options(...) - 1]` threw IndexOutOfBounds -2 on live). Use this instead of indexing a list with options() yourself.
+ */
+suspend fun QueueTask.optionText(
+    options: List<String>,
+    title: String = "Select an Option",
+): String? = options.getOrNull(options(*options.toTypedArray(), title = title) - 1)
+
 suspend fun QueueTask.options(
     vararg options: String,
     title: String = "Select an Option",

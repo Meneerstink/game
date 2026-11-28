@@ -502,6 +502,18 @@ object Combat {
 
     const val SLAYER_LEVEL_MESSAGE = "You need a higher Slayer level to know how to wound this monster."
 
+    const val SKULL_PREVENTION_MESSAGE = "You can't attack this player while PK Skull Prevention is on. Turn it off in the Settings tab."
+
+    /** Whether [attacker]'s PK Skull Prevention stops this attack: it would skull them (not skulled yet, not a retaliation). */
+    fun skullPreventionBlocks(
+        attacker: Player,
+        target: Player,
+    ): Boolean =
+        gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.skullPrevention(attacker) &&
+            gg.rsmod.plugins.content.mechanics.pvp.AreaState.canPlayersFight(attacker, target) &&
+            !gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isSkulled(attacker) &&
+            !gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isRetaliation(attacker, target)
+
     fun canEngage(
         pawn: Pawn,
         target: Pawn,
@@ -532,6 +544,13 @@ object Combat {
         // DMM2: starter weapons cannot attack players, including manual spells and instant specials.
         if (pawn is Player && target is Player &&
             gg.rsmod.plugins.content.starter.DeadmanStarterPack.isWeapon(pawn.getEquipment(gg.rsmod.plugins.api.EquipmentType.WEAPON)?.id)) return false
+
+        // CONTROLS-SETTINGS: PK Skull Prevention (OSRS Wiki "Settings": stops you attacking players "in any way that would cause you
+        // to become skulled"; an existing skull may still be extended, a retaliation never skulls). Also before resources are consumed.
+        if (pawn is Player && target is Player && skullPreventionBlocks(pawn, target)) {
+            pawn.message(SKULL_PREVENTION_MESSAGE)
+            return false
+        }
 
         // The low-level gate is also used by instant specials and manual spells, before resources are consumed.
         if (pawn is Player && target is Player &&

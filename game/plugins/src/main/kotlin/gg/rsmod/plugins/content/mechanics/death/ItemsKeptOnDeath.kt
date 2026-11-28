@@ -58,10 +58,12 @@ object ItemsKeptOnDeath {
      * Owner 2026-10-04: the notice in the free space of the right panel ("a message telling players that above level 20 Wilderness
      * some items need a Trouver parchment ... and that a PvM death is safe", as professional as possible). 138 px wide, 8 lines.
      */
+    // KEPT-ON-DEATH-UI (owner 28-11, photo): the old text wrapped to ~11 lines in the 98 px box and ran over 'Guide risk value'.
+    // Same meaning, written to fit the 8 lines.
     const val NOTICE_TEXT =
-        "<col=ffffff>Killed by a monster:</col> unskulled you keep your 3 most valuable items; the rest goes to your gravestone.<br>" +
-            "<col=ffffff>Killed by a player:</col> you keep nothing. Protect Item does not work in Deadman Mode.<br>" +
-            "In the Wilderness, food, potions and Phoenix necklaces are destroyed."
+        "<col=ffffff>By a monster:</col> unskulled, you keep your 3 most valuable items; the rest goes to your gravestone.<br>" +
+            "<col=ffffff>By a player:</col> you keep nothing (no Protect Item in Deadman).<br>" +
+            "Wilderness: food, potions and Phoenix necklaces are destroyed."
 
     /** The "Protect Item prayer enabled" toggle (deathkeep_right_initbutton index 0), hidden - see [open]. */
     private const val PROTECT_TOGGLE = 0

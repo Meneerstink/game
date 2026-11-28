@@ -35,6 +35,13 @@ object RunEnergy {
             p.setVarp(Varps.RUN_STATE, 0)
             p.message("You don't have enough run energy left.")
         }
+        gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.renderRun(p)
+    }
+
+    /** The orb's energy, and the Controls Settings Run button (CONTROLS-SETTINGS) when the whole percent changed. */
+    private fun sendEnergy(p: Player) {
+        p.sendRunEnergy(p.runEnergy.toInt())
+        gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.energyChanged(p)
     }
 
     fun drain(p: Player) {
@@ -60,7 +67,7 @@ object RunEnergy {
                 if (p.runEnergy <= 0) {
                     p.varps.setState(Varps.RUN_STATE, 0)
                 }
-                p.sendRunEnergy(p.runEnergy.toInt())
+                sendEnergy(p)
             }
         } else if (p.runEnergy < 100.0 && p.lock.canRestoreRunEnergy()) {
             val agilityLevel = p.skills.getCurrentLevel(Skills.AGILITY)
@@ -73,7 +80,7 @@ object RunEnergy {
                         if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(p, gg.rsmod.plugins.content.skills.Skillcapes.AGILITY)) 1.03 else 1.0
                 }
             p.runEnergy = 100.0.coerceAtMost((p.runEnergy + recovery))
-            p.sendRunEnergy(p.runEnergy.toInt())
+            sendEnergy(p)
         }
     }
 
@@ -82,7 +89,7 @@ object RunEnergy {
         amount: Double,
     ) {
         p.runEnergy = min(100.0, p.runEnergy + amount)
-        p.sendRunEnergy(p.runEnergy.toInt())
+        sendEnergy(p)
     }
 
     private fun recoverRateWalking(agilityLevel: Int) = agilityLevel.interpolate(0.27, 0.36, 1, 99)

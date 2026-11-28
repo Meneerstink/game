@@ -53,7 +53,7 @@ on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
         // N508 (owner 2026-11-01, bug 20261101-000701): a real dialogue - the player chooses what to ask. Before, his character said
         // "Can you repair this for me?" on his own as soon as a broken item was in the backpack.
         val choices = listOfNotNull(PERDU_REPAIR.takeIf { hasBroken }, PERDU_LOST.takeIf { hasLost }, PERDU_NOTHING)
-        when (choices[options(*choices.toTypedArray()) - 1]) {
+        when (optionText(choices) ?: return@queue) {
             PERDU_REPAIR -> {
                 chatPlayer(PERDU_REPAIR)
                 BrokenItemRepair.repair(this, playerLine = null)

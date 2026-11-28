@@ -9,6 +9,9 @@ import gg.rsmod.game.tools.importer.KeybindingInterfaceImportTool as Ui
 // After the Settings tab is mounted (on_interface_open runs before its IF_OPENSUB, which drops server events in the client).
 gg.rsmod.plugins.api.ext.PaneMountHooks.register(Ui.SETTINGS_INTERFACE) { p ->
     p.setInterfaceEvents(Ui.SETTINGS_INTERFACE, Ui.SETTINGS_BUTTON, -1..-1, 0x2)
+    // CONTROLS-SETTINGS: 261 is now 'All Settings'; its Back button (ControlsSettingsInterfaceImportTool) needs the event too
+    // (one hook per interface - PaneMountHooks.register replaces).
+    p.setInterfaceEvents(Ui.SETTINGS_INTERFACE, gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool.BACK, -1..-1, 0x2)
 }
 
 on_login {

@@ -11,17 +11,14 @@ package gg.rsmod.plugins.content.areas.poh
  * two arrival choices, Expel guests, Leave house and the room count text); the servant is called with the dining room's bell-pull.
  */
 
+// CONTROLS-SETTINGS: the same panel from the Controls Settings House Options button (HouseOptions.open).
 on_button(interfaceId = 261, component = 8) {
-    player.setVarbit(PlayerHouse.BUILD_MODE_VARBIT, if (PlayerHouse.isBuildMode(player)) 1 else 0)
-    if (player.attr[PlayerHouse.ARRIVAL_CHOSEN_ATTR] != true) player.setVarbit(PlayerHouse.ARRIVAL_VARBIT, 1)
-    PohRooms.sendRoomCount(player)
-    player.openInterface(398, InterfaceDestination.SETTINGS_TAB)
-    // HOUSE-VIEWER: 'View House' (35) is an if3 layer with an op - the client only sends its click with the OP1 event flag.
-    player.setInterfaceEvents(398, gg.rsmod.game.tools.importer.HouseViewerInterfaceImportTool.VIEW_HOUSE, -1..-1, 2)
+    HouseOptions.open(player)
 }
 
+// Back: to the Controls Settings panel, the Settings tab since CONTROLS-SETTINGS.
 on_button(interfaceId = 398, component = 19) {
-    player.openInterface(261, InterfaceDestination.SETTINGS_TAB)
+    gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.open(player)
 }
 
 on_button(interfaceId = 398, component = 15) {

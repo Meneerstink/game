@@ -362,7 +362,8 @@ suspend fun iSeekMoreAnswers(it: QueueTask) {
 
         val selectedOption = it.options(*optionsText.toTypedArray())
 
-        optionsFunc[selectedOption - 1](it)
+        // CRASH-DIARY-TASKMASTER (29-11): options() = -1 when the menu is closed.
+        optionsFunc.getOrNull(selectedOption - 1)?.invoke(it)
     }
 }
 

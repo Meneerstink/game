@@ -48,7 +48,8 @@ enum class InterfaceDestination(
     FRIENDS_TAB(interfaceId = 550, fixedChildId = 213, resizeChildId = 99),
     FRIEND_CHAT_TAB(interfaceId = 1109, fixedChildId = 214, resizeChildId = 100),
     CLAN_CHAT_TAB(interfaceId = 1110, fixedChildId = 215, resizeChildId = 101),
-    SETTINGS_TAB(interfaceId = 261, fixedChildId = 216, resizeChildId = 102),
+    // CONTROLS-SETTINGS (owner 2026-11-29, design v3): the OSRS Controls Settings panel; the old 667 tab 261 is its "All Settings".
+    SETTINGS_TAB(interfaceId = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool.INTERFACE_ID, fixedChildId = 216, resizeChildId = 102),
     EMOTES_TAB(interfaceId = 464, fixedChildId = 217, resizeChildId = 103),
     MUSIC_TAB(interfaceId = 187, fixedChildId = 218, resizeChildId = 104),
     NOTES_TAB(interfaceId = 34, fixedChildId = 219, resizeChildId = 105),

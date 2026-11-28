@@ -236,14 +236,20 @@ object MurderMystery : ShortQuest(
                 done = listOf("I accused the right murderer."),
                 place = "the Sinclair Mansion",
                 location = GOSSIP_POST,
-                talk = {
+                talk = accuse@{
                     chatNpc("So, who killed Lord Sinclair?", facialExpression = FacialExpression.CALM_TALK)
                     var named: String? = null
                     while (named == null) {
                         val pick = options("Anna", "Bob", "Carol", "David", "Another suspect...", title = "The murderer is...")
+                        // CRASH-DIARY-TASKMASTER (29-11): options() = -1 when the menu is closed -> SUSPECTS[-2] (and a closed second page
+                        // named Carol as the murderer: -1 <= 2 -> SUSPECTS[2]).
+                        if (pick < 1) return@accuse
                         named =
                             if (pick <= 4) SUSPECTS[pick - 1]
-                            else options("Elizabeth", "Frank", "Back", title = "The murderer is...").let { if (it <= 2) SUSPECTS[3 + it] else null }
+                            else options("Elizabeth", "Frank", "Back", title = "The murderer is...").let {
+                                if (it < 1) return@accuse
+                                if (it <= 2) SUSPECTS[3 + it] else null
+                            }
                     }
                     if (named == culprit(player)) {
                         chatNpc("Of course - $named! Justice will be done.", facialExpression = FacialExpression.HAPPY)

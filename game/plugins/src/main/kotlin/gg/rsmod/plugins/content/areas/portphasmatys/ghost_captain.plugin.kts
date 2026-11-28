@@ -72,7 +72,7 @@ suspend fun QueueTask.portTalk() {
     val hasTrip = p.inventory.getItemCount(Items.ECTOTOKEN) >= TRIP_COST
     val first = if (hasTrip) listOf("Okay, here's 25 ectotokens. Let's go.") else emptyList()
     val menu = first + listOf("If I pay 500 ectotokens, can I get unlimited trips?", "Not now, thanks.")
-    when (menu[options(*menu.toTypedArray(), title = "Select an option") - 1]) {
+    when (optionText(menu, title = "Select an option") ?: return) {
         "Okay, here's 25 ectotokens. Let's go." -> {
             chatPlayer("Okay, here's 25 ectotokens. Let's go.")
             payAndRow(p, TRIP_COST)
@@ -86,7 +86,8 @@ suspend fun QueueTask.portTalk() {
             }
             chatNpc("Yes, I'd accept that deal. But as you don't have enough ectotokens for that, would you like to pay 25 ectotokens for a trip now?")
             val again = (if (p.inventory.getItemCount(Items.ECTOTOKEN) >= TRIP_COST) listOf("Okay, here's 25 ectotokens. Let's go.") else emptyList()) + "Not now, thanks."
-            if (again[options(*again.toTypedArray(), title = "Select an option") - 1] == "Not now, thanks.") {
+            val pick = optionText(again, title = "Select an option") ?: return
+            if (pick == "Not now, thanks.") {
                 chatPlayer("Not now, thanks.")
             } else {
                 chatPlayer("Okay, here's 25 ectotokens. Let's go.")
