@@ -18,6 +18,8 @@ import gg.rsmod.game.system.GameSystem
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.Spellbook
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.closeInputDialog
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.message
@@ -109,6 +111,7 @@ object Sweeps {
                     "npcs", "npc" -> npcs(world, bot, base, args, report, counts)
                     "dialogues" -> dialogues(world, bot, args, report, counts)
                     "drops" -> drops(world, bot, report, counts)
+                    "itemonitem", "skills" -> itemOnItem(world, bot, args, report, counts)
                     else -> report += "unknown sweep '$what' (weapons, spells, familiars, npcs)"
                 }
             } catch (e: Throwable) {
@@ -416,6 +419,105 @@ object Sweeps {
     }
 
     private const val DROP_ROLLS = 20
+
+    /**
+     * OPERATIE FINAL soort 8 + 13 (LANCERING-TESTPLAN): every bound item-on-item route (fletching, crafting, herblore, cooking, ...)
+     * done FOR REAL by the 99-all bot: the two items in the bag, the route run, a "make" box answered with its first item, then a
+     * few ticks. Per route: xp per skill, what left/entered the bag, the GE value before/after (value counter: a big unexplained
+     * gain is a dupe/loop candidate) and every crash. A route that does nothing at all (no xp, no item change, no message, no
+     * window) is a PROBLEM. `sweep itemonitem [from] [count]`. Report lines: `OK|PROBLEM itemonitem <a>+<b> ... | xp ... | waarde`.
+     */
+    private suspend fun QueueTask.itemOnItem(
+        world: World,
+        bot: Client,
+        args: List<String>,
+        report: MutableList<String>,
+        counts: MutableMap<String, Int>,
+    ) {
+        val from = args.getOrNull(0)?.toIntOrNull() ?: 0
+        val count = args.getOrNull(1)?.toIntOrNull() ?: Int.MAX_VALUE
+        val field = gg.rsmod.game.plugin.PluginRepository::class.java.getDeclaredField("itemOnItemPlugins").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val keys = (field.get(world.plugins) as Map<Int, Any>).keys.sorted()
+        val defs = world.definitions
+        fun name(id: Int) = runCatching { defs.get(ItemDef::class.java, id).name }.getOrDefault("?")
+        // One route per name family ("Super attack (4)" + "Super attack (3)" = "Super attack" + "Super attack"): 24k routes are mostly
+        // dose/charge variants of the same handler. 'all' as third argument runs every route.
+        val all = args.any { it.equals("all", true) }
+        fun family(id: Int) = name(id).replace(Regex("""\s*\((\d+|p\+*|kp|unf|[a-z]?\d+)\)"""), "").replace(Regex("""\d+$"""), "").trim().lowercase()
+        val seenFamily = HashSet<String>()
+        val unique = if (all) keys else keys.filter { k -> seenFamily.add(family(k ushr 16) + "|" + family(k and 0xFFFF)) }
+        val list = unique.drop(from).take(count)
+        report += "itemonitem: ${list.size} of ${unique.size} route families (${keys.size} routes, from $from)"
+        fun value(): Long =
+            bot.inventory.rawItems.filterNotNull().sumOf { item ->
+                val unit = runCatching { gg.rsmod.plugins.content.mechanics.exchange.GePrice.unit(world, item.id) }.getOrDefault(0)
+                unit.toLong() * item.amount
+            }
+        fun bag(): Map<Int, Int> = bot.inventory.rawItems.filterNotNull().groupBy { it.id }.mapValues { (_, v) -> v.sumOf { it.amount } }
+        for ((i, key) in list.withIndex()) {
+            if (stopRequested) break
+            val a = key ushr 16
+            val b = key and 0xFFFF
+            val label = "itemonitem $a+$b '${name(a)}' + '${name(b)}'"
+            bot.interruptQueues()
+            bot.interfaces.getModal().takeIf { it != -1 }?.let { runCatching { bot.closeInterface(it) } }
+            runCatching { bot.closeInputDialog() }
+            bot.inventory.removeAll()
+            for (skill in 0..Skills.DUNGEONEERING) {
+                bot.skills.setBaseLevel(skill, 99)
+                bot.skills.setCurrentLevel(skill, 99)
+            }
+            val stackA = runCatching { defs.get(ItemDef::class.java, a).stackable }.getOrDefault(false)
+            val stackB = runCatching { defs.get(ItemDef::class.java, b).stackable }.getOrDefault(false)
+            bot.inventory.add(a, if (stackA) 100 else if (a == b) 2 else 1)
+            if (a != b) bot.inventory.add(b, if (stackB) 100 else 1)
+            val xp0 = (0..Skills.DUNGEONEERING).map { bot.skills.getCurrentXp(it) }
+            val bag0 = bag()
+            val value0 = value()
+            val lines =
+                window(2) {
+                    // The real client's route (OpHeldU on the inventory 679), like the command-port 'itemonitem'.
+                    val slotA = bot.inventory.rawItems.indexOfFirst { it?.id == a }
+                    val slotB = bot.inventory.rawItems.indexOfLast { it?.id == b }
+                    if (slotA < 0 || slotB < 0 || slotA == slotB && a != b) {
+                        Trace.problem(Trace.Cat.SWEEP) { "$label: no route (items not in the bag)" }
+                    } else {
+                        bot.gameSystem.inject(gg.rsmod.game.message.impl.OpHeldUMessage((679 shl 16), slotA, a, (679 shl 16), slotB, b))
+                    }
+                }.toMutableList()
+            var made = false
+            if (bot.interfaces.isVisible(916)) {
+                made = true
+                lines +=
+                    window(5) {
+                        bot.gameSystem.inject(gg.rsmod.game.message.impl.ResumePauseButtonMessage(916, 14, 0))
+                    }
+            } else if (bot.interfaces.isVisible(905)) {
+                made = true
+                lines += window(5) { bot.gameSystem.inject(gg.rsmod.game.message.impl.ResumePauseButtonMessage(916, 14, 0)) }
+            }
+            val bag1 = bag()
+            val xpGain = (0..Skills.DUNGEONEERING).mapNotNull { s -> (bot.skills.getCurrentXp(s) - xp0[s]).takeIf { it > 0.0 }?.let { "${Skills.getSkillName(world, s)}+${"%.1f".format(it)}" } }
+            val gone = bag0.mapNotNull { (id, n) -> (n - (bag1[id] ?: 0)).takeIf { it > 0 }?.let { "-$it ${name(id)}" } }
+            val came = bag1.mapNotNull { (id, n) -> (n - (bag0[id] ?: 0)).takeIf { it > 0 }?.let { "+$it ${name(id)}($id)" } }
+            val value1 = value()
+            val msgs = lines.filter { it.contains("[trace:msg]") && it.contains("Sweepbot") }.map { it.substringAfter("[trace:msg]").trim().take(80) }
+            val v = mutableListOf<String>()
+            lines.filter { it.contains("PROBLEM crash") }.forEach { v += it.substringAfter("PROBLEM").trim().take(160) }
+            lines.filter { it.contains("no route") }.forEach { v += "no route" }
+            val opened = lines.any { it.contains("IfOpenSub") } || made
+            if (xpGain.isEmpty() && gone.isEmpty() && came.isEmpty() && msgs.isEmpty() && !opened) v += "nothing happened (no xp, no item, no message, no window)"
+            // The same item on itself saying so is OSRS (a full potion on a full potion); any other pair is a dead route.
+            if (msgs.any { it.contains("Nothing interesting happens") } && family(a) != family(b)) v += "Nothing interesting happens"
+            val info = "xp ${xpGain.joinToString(",").ifEmpty { "-" }} | ${(gone + came).joinToString(" ").ifEmpty { "-" }} | waarde $value0->$value1" +
+                (if (made) " | make-box" else "") + (msgs.firstOrNull()?.let { " | msg '$it'" } ?: "")
+            record("$label | $info", v, report, counts)
+            if (i % 100 == 0) progress(world, "itemonitem ${i + 1}/${list.size}")
+        }
+        bot.interruptQueues()
+        bot.inventory.removeAll()
+    }
 
     private fun verdicts(
         report: MutableList<String>,
