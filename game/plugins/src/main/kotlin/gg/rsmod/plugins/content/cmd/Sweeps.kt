@@ -478,12 +478,17 @@ object Sweeps {
             val lines =
                 window(2) {
                     // The real client's route (OpHeldU on the inventory 679), like the command-port 'itemonitem'.
-                    val slotA = bot.inventory.rawItems.indexOfFirst { it?.id == a }
-                    val slotB = bot.inventory.rawItems.indexOfLast { it?.id == b }
+                    // A charged item without charges turns into its uncharged form on add (Tumeken's shadow 24658 -> 24659): then the
+                    // real route is the form that is in the bag, not 'no route' (sweep 28-11: 52 false PROBLEMs).
+                    val bagIds = bot.inventory.rawItems.mapNotNull { it?.id }
+                    val realA = if (a in bagIds) a else bagIds.firstOrNull { it != b } ?: a
+                    val realB = if (b in bagIds) b else bagIds.lastOrNull { it != realA } ?: b
+                    val slotA = bot.inventory.rawItems.indexOfFirst { it?.id == realA }
+                    val slotB = bot.inventory.rawItems.indexOfLast { it?.id == realB }
                     if (slotA < 0 || slotB < 0 || slotA == slotB && a != b) {
                         Trace.problem(Trace.Cat.SWEEP) { "$label: no route (items not in the bag)" }
                     } else {
-                        bot.gameSystem.inject(gg.rsmod.game.message.impl.OpHeldUMessage((679 shl 16), slotA, a, (679 shl 16), slotB, b))
+                        bot.gameSystem.inject(gg.rsmod.game.message.impl.OpHeldUMessage((679 shl 16), slotA, realA, (679 shl 16), slotB, realB))
                     }
                 }.toMutableList()
             var made = false
