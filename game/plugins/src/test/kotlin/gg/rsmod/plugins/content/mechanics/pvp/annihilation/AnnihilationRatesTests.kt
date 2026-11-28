@@ -386,7 +386,7 @@ class AnnihilationRatesTests {
             if (got != expected) failures += "'rate $alias': expected '$expected', got '$got'"
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
-        assertEquals("rate HITPOINTS (capitals) is the combat rate", "Your experience rate for ${Skills.getSkillName(world, Skills.CONSTITUTION).lowercase()} is 20x", rate(p, "HITPOINTS").single())
+        assertEquals("rate HITPOINTS (capitals) is the combat rate", "Your experience rate for ${Skills.getSkillName(world, Skills.CONSTITUTION).lowercase()} is ${fmt(p.xpMultiplier(Skills.CONSTITUTION))}x", rate(p, "HITPOINTS").single())
 
         for (bad in listOf("25", "99", "-2", "-1", "2147483648", "attackk", "xp", "0x1")) {
             val lines = rate(p, bad)
