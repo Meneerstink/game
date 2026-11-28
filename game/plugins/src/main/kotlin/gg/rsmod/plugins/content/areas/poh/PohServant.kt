@@ -40,6 +40,12 @@ object PohServant {
             Items.STEEL_BAR, Items.BOLT_OF_CLOTH, Items.GOLD_LEAF, Items.MARBLE_BLOCK, Items.MAGIC_STONE,
         )
 
+    /**
+     * CON99-BUTLER-ALLES-BANK (owner 28-11 'major bug ... dmm', choice 'alleen Construction'): OSRS lets a servant bank any item,
+     * on this Deadman server that is a free safe bank in the house - he only takes building materials (what he fetches) and logs.
+     */
+    fun bankable(unnoted: Int): Boolean = unnoted in FETCHABLE || unnoted in SAWMILL
+
     /** The planks he un-notes (OSRS: a servant un-notes planks used on him). */
     val PLANKS = setOf(Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK)
 
@@ -152,7 +158,7 @@ object PohServant {
         npc: Npc,
     ) {
         when (task.options("Take something to the bank", "Bring something from the bank", "Cancel")) {
-            1 -> task.say(npc, "Give any item to me and I shall take it swiftly to the bank where it will be safe from thieves and harm.")
+            1 -> task.say(npc, "Give me your building materials and I shall take them swiftly to the bank where they will be safe from thieves and harm.")
             2 -> fetchMenu(task, npc)
         }
     }
@@ -200,6 +206,10 @@ object PohServant {
         if (!owns(player, npc)) return
         val def = item.getDef(player.world.definitions)
         val unnoted = item.toUnnoted(player.world.definitions).id
+        if (!bankable(unnoted)) {
+            task.say(npc, "I only deal in building materials, sir. You'll have to take that to the bank yourself.")
+            return
+        }
         if (def.noted && unnoted in PLANKS) {
             when (task.options("Un-note them.", "Take them to the bank.", "Cancel.")) {
                 1 -> request(task, npc, Kind.UNNOTE, item.id, player.inventory.getItemCount(item.id))
@@ -235,6 +245,8 @@ object PohServant {
     ) {
         val player = task.player
         if (player.attr.has(TRIP_ATTR)) return
+        // CON99-BUTLER-ALLES-BANK (owner 28-11, Deadman): never a free bank for loot - only building materials leave this way.
+        if (kind == Kind.DEPOSIT && !bankable(Item(item).toUnnoted(player.world.definitions).id)) return
         if (BankSecurity.denyBank(player)) return
         if (kind == Kind.FETCH && player.bank.getItemCount(item) <= 0) {
             task.say(npc, "It appears you do not have this item in your bank.")

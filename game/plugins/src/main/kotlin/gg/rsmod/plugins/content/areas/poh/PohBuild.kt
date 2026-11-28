@@ -89,7 +89,7 @@ object PohBuild {
     ) {
         val player = task.player
         if (!requireBuildMode(player)) return
-        val piece = choose(task, DINING_TABLES, "Table space") ?: return
+        val piece = PohBuildUi.choosePiece(task, DINING_TABLES) ?: return
         if (!canBuild(task, piece)) return
         build(player, piece) {
             player.attr[PlayerHouse.DINING_TABLE_ATTR] = piece.obj
@@ -101,7 +101,7 @@ object PohBuild {
     suspend fun buildTheme(task: QueueTask) {
         val player = task.player
         if (!requireBuildMode(player)) return
-        val piece = choose(task, listOf(OTHERWORLDLY), "Theme space") ?: return
+        val piece = PohBuildUi.choosePiece(task, listOf(OTHERWORLDLY)) ?: return
         if (!canBuild(task, piece)) return
         val garden = PlayerHouse.gardenFrame(player) ?: return
         build(player, piece) {

@@ -203,6 +203,7 @@ object PohRooms {
     /** Saved furniture ("x,z,plane:hotspotLoc@templateX,templateZ=DECO_KEY"). */
     val FURNITURE_ATTR = AttributeKey<MutableList<String>>(persistenceKey = "poh_furniture")
 
+    /** The rooms the player built (saved). A room being previewed is only a ghost of locs ([PohConstruct]), never one of these. */
     fun rooms(player: Player): List<Built> = (player.attr[ROOMS_ATTR] ?: emptyList<String>()).mapNotNull { Built.decode(it) }
 
     fun roomAt(

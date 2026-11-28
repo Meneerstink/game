@@ -96,4 +96,13 @@ class PohServantTests {
         assertEquals(0, bank.getItemCount(Items.TEAK_PLANK))
         assertNull(attr[PohServant.TRIP_ATTR])
     }
+
+    /** CON99-BUTLER-ALLES-BANK (owner 28-11, Deadman): the butler banks building materials and logs only, never loot. */
+    @Test
+    fun `butler banks only building materials`() {
+        listOf(Items.PLANK, Items.TEAK_PLANK, Items.BOLT_OF_CLOTH, Items.GOLD_LEAF, Items.MARBLE_BLOCK, Items.OAK_LOGS).forEach {
+            kotlin.test.assertTrue(PohServant.bankable(it), "item $it")
+        }
+        listOf(Items.ABYSSAL_WHIP, Items.COINS_995, Items.SHARK, Items.DRAGON_BONES).forEach { assertFalse(PohServant.bankable(it), "item $it") }
+    }
 }

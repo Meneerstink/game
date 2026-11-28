@@ -8,6 +8,23 @@ import gg.rsmod.plugins.content.magic.teleport
 
 /** Building mode, the dining table, the garden theme, room rotation and the demon butler - see [PohBuild] and [PohServant]. */
 
+// BOUWKAMER-GUI (owner 28-11): the Room / Furniture Creation Menu rows and Close - see [PohBuildUi].
+PohBuildUi.ROOM_ROWS.indices.forEach { i ->
+    on_button(interfaceId = PohBuildUi.ROOMS, component = gg.rsmod.game.tools.importer.PohBuildInterfaceImportTool.Rooms.row(i)) {
+        PohBuildUi.pick(player, PohBuildUi.ROOMS, i)
+    }
+}
+(0 until gg.rsmod.game.tools.importer.PohBuildInterfaceImportTool.Furniture.ENTRIES).forEach { i ->
+    on_button(interfaceId = PohBuildUi.FURNITURE, component = gg.rsmod.game.tools.importer.PohBuildInterfaceImportTool.Furniture.entry(i)) {
+        PohBuildUi.pick(player, PohBuildUi.FURNITURE, i)
+    }
+}
+listOf(PohBuildUi.ROOMS, PohBuildUi.FURNITURE).forEach { screen ->
+    on_button(interfaceId = screen, component = PohBuildUi.CLOSE) {
+        player.closeInterface(screen)
+    }
+}
+
 on_obj_option(obj = PlayerHouse.TABLE_SPACE, option = "build") {
     val space = player.getInteractingGameObj()
     player.queue { PohBuild.buildTable(this, space) }

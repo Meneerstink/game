@@ -56,8 +56,15 @@ object PohConstruct {
         obj: GameObject,
         opt: Int,
     ): Boolean {
-        if (PlayerHouse.houseArea(obj.tile) == null) return false
-        val option = optionOf(player, obj, opt) ?: return false
+        if (PlayerHouse.houseArea(obj.tile) == null) {
+            if (isDoorHotspot(player, obj.id)) gg.rsmod.plugins.content.cmd.TestLib.deny(player, "poh: door ${obj.id}@${obj.tile} not in a house area")
+            return false
+        }
+        val option = optionOf(player, obj, opt)
+        if (option == null) {
+            gg.rsmod.plugins.content.cmd.TestLib.deny(player, "poh: loc ${obj.id} has no option $opt")
+            return false
+        }
         if (option != BUILD && option != REMOVE) {
             if (PohLevels.handles(obj.id)) return PohLevels.handle(player, obj, option)
             if (PohMenagerie.handles(obj.id)) return PohMenagerie.handle(player, obj, option)
@@ -67,13 +74,23 @@ object PohConstruct {
             if (PohWorkshop.handles(obj.id) && (option == "upgrade" || !PohFurnitureUse.handles(obj.id))) return PohWorkshop.handle(player, obj, option)
             return PohFurnitureUse.handles(obj.id) && PohFurnitureUse.handle(player, obj, option)
         }
-        if (!PlayerHouse.ownsHouseAt(player)) return false
+        if (!PlayerHouse.ownsHouseAt(player)) {
+            gg.rsmod.plugins.content.cmd.TestLib.deny(player, "poh: not the owner's house")
+            return false
+        }
         if (option == BUILD && isDoorHotspot(player, obj.id)) {
-            val target = doorTarget(player, obj) ?: return false
+            val target = doorTarget(player, obj)
+            if (target == null) {
+                gg.rsmod.plugins.content.cmd.TestLib.deny(player, "poh: door ${obj.id}@${obj.tile.x},${obj.tile.z} r${obj.rot} has no target cell")
+                return false
+            }
             val (cell, side) = target
             val (cellX, cellZ, plane) = cell
             val fixed = plane == PohRooms.GROUND_FLOOR && PohRooms.FIXED_CELLS.contains(cellX to cellZ)
-            if (fixed) return false
+            if (fixed) {
+                gg.rsmod.plugins.content.cmd.TestLib.deny(player, "poh: door leads to fixed cell $cellX,$cellZ")
+                return false
+            }
             player.queue { doorBuild(this, cellX, cellZ, plane, side) }
             return true
         }
@@ -172,10 +189,12 @@ object PohConstruct {
             task.messageBox("There is no room below to hold up a room here.")
             return
         }
-        val rooms = PohRooms.RoomType.values().filter { it.buildableOn(plane) }
-        val pieces = rooms.mapIndexed { i, it -> PohBuild.Piece(i, "${it.displayName}: ${"%,d".format(it.cost)} coins", it.level, 0.0, emptyList()) }
-        val picked = PohBuild.choose(task, pieces, "Build which room?") ?: return
-        val type = rooms[picked.obj]
+        // BOUWKAMER-GUI (owner 28-11): the OSRS Room Creation Menu lists every room; one that can't go on this floor is refused here.
+        val type = PohBuildUi.chooseRoom(task, plane) ?: return
+        if (!type.buildableOn(plane)) {
+            task.messageBox("You can't build that room on this floor.")
+            return
+        }
         if (!PohRooms.onlyOne(player, type)) {
             task.messageBox("You can only build one ${type.displayName.lowercase()}.")
             return
@@ -188,18 +207,114 @@ object PohConstruct {
             task.messageBox("You need ${"%,d".format(type.cost)} coins to build ${PohRooms.aRoom(type)}.")
             return
         }
-        val rot = rotationsFacing(player, type, side).firstOrNull()
-        if (rot == null) {
+        val rotations = rotationsFacing(player, type, side)
+        if (rotations.isEmpty()) {
             task.messageBox("That room has no doorway that could face this way.")
             return
         }
-        if (task.options("Build it (${"%,d".format(type.cost)} coins)", "Cancel", title = "Build ${PohRooms.aRoom(type)} here?") != 1) return
-        // Re-check after the dialogue (the coins may have gone, the cell may be taken).
+        val rot = previewRoom(task, type, cellX, cellZ, plane, rotations) ?: return
+        // Re-check after the preview (the coins may have gone, the cell may be taken).
         if (PohRooms.roomAt(player, cellX, cellZ, plane) != null || player.inventory.getItemCount(Items.COINS_995) < type.cost) return
         player.inventory.remove(Items.COINS_995, type.cost)
         PohRooms.addRoom(player, PohRooms.Built(type, cellX, cellZ, plane, rot))
         player.playSound(Sfx.POH_BUILD_WOOD)
         PlayerHouse.rebuild(player)
+    }
+
+    /**
+     * BOUWKAMER-GUI (owner 28-11 'are you sure ... check hoe osrs dat doet'; OSRS Wiki "Player-owned house": "When a room is selected,
+     * the player will see a ghost version of the new room and will be able to rotate the room to any desired rotation provided that
+     * the doorways line up"): the picked room stands in place as a ghost of locs ([ghostLocs], unpaid, never saved) with Rotate clockwise /
+     * Rotate anticlockwise / Build / Cancel. Returns the rotation on Build; on Cancel, walking away or logging out the preview goes.
+     */
+    private suspend fun previewRoom(
+        task: QueueTask,
+        type: PohRooms.RoomType,
+        cellX: Int,
+        cellZ: Int,
+        plane: Int,
+        rotations: List<Int>,
+    ): Int? {
+        val player = task.player
+        var i = 0
+        // Owner 28-11 ('de rest flikkert', 'hoe doen donors dit' -> 'ja, zoals Darkan'): no house rebuild per preview or turn - the
+        // room's locs are spawned on the empty cell as a ghost (Darkan House.previewRoom) and taken away again; only Build rebuilds.
+        val spawned = ArrayList<GameObject>()
+        val replaced = ArrayList<GameObject>()
+        fun clear() {
+            spawned.forEach { player.world.remove(it) }
+            replaced.forEach { player.world.spawn(DynamicObject(it)) }
+            spawned.clear()
+            replaced.clear()
+        }
+        fun show() {
+            clear()
+            ghostLocs(player, type, cellX, cellZ, plane, rotations[i]).forEach { obj ->
+                val chunk = player.world.chunks.getOrCreate(obj.tile)
+                chunk.getEntities<GameObject>(obj.tile, gg.rsmod.game.model.EntityType.STATIC_OBJECT, gg.rsmod.game.model.EntityType.DYNAMIC_OBJECT)
+                    .firstOrNull { player.world.locLayer(it.type) == player.world.locLayer(obj.type) }
+                    ?.let { replaced.add(it) }
+                player.world.spawn(obj)
+                spawned.add(obj)
+            }
+        }
+        task.terminateAction = { clear() }
+        show()
+        while (true) {
+            val choice =
+                task.options(
+                    "Rotate clockwise", "Rotate anticlockwise", "Build (${"%,d".format(type.cost)} coins)", "Cancel",
+                    title = "Build ${PohRooms.aRoom(type)} here?",
+                )
+            when (choice) {
+                1, 2 -> {
+                    if (rotations.size == 1) {
+                        task.messageBox("The ${type.displayName.lowercase()} can only face this way: its doorway must line up.")
+                        continue
+                    }
+                    i = (i + if (choice == 1) 1 else rotations.size - 1) % rotations.size
+                    show()
+                }
+                3 -> {
+                    task.terminateAction = null
+                    clear() // doorBuild rebuilds the house with the room once
+                    return rotations[i]
+                }
+                else -> {
+                    task.terminateAction = null
+                    clear()
+                    return null
+                }
+            }
+        }
+    }
+
+    /**
+     * The ghost of [type] on the empty cell: the template chunk's locs turned by [rot] as the instance would copy them
+     * (InstancedMapAllocator), on the cell's corner in the player's house. Upstairs only the Build hotspots, like Darkan.
+     */
+    private fun ghostLocs(
+        player: Player,
+        type: PohRooms.RoomType,
+        cellX: Int,
+        cellZ: Int,
+        plane: Int,
+        rot: Int,
+    ): List<GameObject> {
+        val world = player.world
+        val map = world.instanceAllocator.getMap(player.tile) ?: return emptyList()
+        val base = PohRooms.cornerOf(map.area.bottomLeftX, map.area.bottomLeftZ, cellX, cellZ, plane)
+        val template = type.template(PlayerHouse.styleOf(player))
+        val source = world.chunks.get(template.chunkCoords, createIfNeeded = true) ?: return emptyList()
+        return source.getEntities<GameObject>(gg.rsmod.game.model.EntityType.STATIC_OBJECT)
+            .filter { it.tile.height == template.height && it.tile.isInSameChunk(template) }
+            .mapNotNull { obj ->
+                val def = obj.getDef(world.definitions)
+                if (plane != PohRooms.GROUND_FLOOR && def.options.none { it.equals("build", true) }) return@mapNotNull null
+                val tile = base.transformAndRotate(obj.tile.x % 8, obj.tile.z % 8, rot, def.getRotatedWidth(obj), def.getRotatedLength(obj))
+                if (!tile.isInSameChunk(base)) return@mapNotNull null
+                DynamicObject(obj.id, obj.type, (obj.rot + rot) and 3, tile)
+            }
     }
 
     /** A built room's doorway: rotate it (keeping a doorway onto the room the player stands in) or remove it. */
@@ -322,12 +437,10 @@ object PohConstruct {
     ) {
         val player = task.player
         if (!PohBuild.requireBuildMode(player)) return
-        val world = player.world
         val decos = spot.hotspot.decos.filterNotNull()
         if (decos.isEmpty()) return
-        val title = world.definitions.get(ObjectDef::class.java, spot.loc).name
         val pieces = decos.map { pieceOf(it) }
-        val picked = PohBuild.choose(task, pieces, title) ?: return
+        val picked = PohBuildUi.choosePiece(task, pieces) ?: return
         placePiece(task, room, spot, decos[pieces.indexOf(picked)])
     }
 
