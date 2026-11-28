@@ -31,7 +31,8 @@ class PohMenagerieTests {
         every { p.containers } returns containers
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
-        // POH-KAMERTELLER 28-11: relaxed - adding/removing a room sends the room count (varc 944)
+        // POH-KAMERTELLER 28-11: adding/removing a room sends the room count (varc 944) - a relaxed mock's varcs list is empty
+        every { p.varcs } returns MutableList(2000) { 0 }
     }
 
     @Test
