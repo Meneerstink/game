@@ -29,6 +29,10 @@ class SlayerBossTasksTests {
                 f.attrs[SLAYER_POINTS] = 100
                 f.attrs[Krystilia.BOSSES] = true
                 val boss = SlayerBossTasks.tasks.single { it.assignment == SlayerAssignment.KING_BLACK_DRAGON }
+                f.attrs[SlayerPartners.PARTNER] = "recently accepted partner"
+                assertFalse(SlayerBossTasks.reserve(f.player, SlayerMaster.DURADEL, boss, 60))
+                assertEquals(100, f.attrs[SLAYER_POINTS])
+                f.attrs.remove(SlayerPartners.PARTNER)
                 assertTrue(SlayerBossTasks.reserve(f.player, SlayerMaster.DURADEL, boss, 60))
                 assertEquals(40, f.attrs[SLAYER_POINTS])
                 assertEquals(0, f.attrs[SLAYER_AMOUNT])

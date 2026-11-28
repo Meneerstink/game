@@ -128,10 +128,12 @@ object Krystilia {
 
     fun assign(player: Player, task: Task, amount: Int, npcId: Int): Boolean {
         if (player.attr.has(SLAYER_ASSIGNMENT) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0) return false
+        if (player.skills.getMaxLevel(Skills.SLAYER) <= 1 || task !in TASKS + BOSS_TASKS || !task.available(player)) return false
+        if (task.assignment.identifier in SlayerBlocks.tasks(player, npcId)) return false
         val partner = SlayerPartners.companion(player)
         if (player.attr.has(SlayerPartners.PARTNER) && task in BOSS_TASKS) return false
         if (player.attr.has(SlayerPartners.PARTNER) && (partner == null || partner.attr.has(SLAYER_ASSIGNMENT) || !task.copy(unlock = null).available(partner))) return false
-        require(amount in (if (task.assignment.identifier in player.attr[EXTENDED].orEmpty()) task.extended ?: task.amount else task.amount))
+        if (amount !in (if (task.assignment.identifier in player.attr[EXTENDED].orEmpty()) task.extended ?: task.amount else task.amount)) return false
         player.attr[SLAYER_ASSIGNMENT] = task.assignment.identifier
         player.attr[SLAYER_AMOUNT] = amount
         player.attr[SLAYER_MASTER] = npcId
