@@ -452,22 +452,39 @@ object N108InterfaceImportTool {
      * elite) and the OSRS scrollbar. Each piece is a dark track with a green fill (tier done) and an orange fill (started) that the
      * server shows and sizes. A click on a box opens that diary's journal.
      */
+    /**
+     * DIARY-LIJST-OSRS (owner 28-11 'akkoord', ontwerp screens/DIARIES-OSRS/mock/diary_lijst_v5.png): every row exactly as the OSRS
+     * scripts [clientscript,build_achievement_list] + [proc,setup_diary_entry] (Joshua-F/osrs-dumps) draw it - a 27 px row every
+     * 28 px from y 8 with an unfilled 0xff9933 border at transparency 150, a white mouse-over fill at 200, name + done/total in
+     * p11 with shadow, the bar = a black 144 x 7 fill at 150 under four black 37 x 7 outlines (step 36) and per tier a 5 px fill
+     * the server sizes (1 + done * 34 / total, max 35) and colours (0x37b514 tier done, else 0xD42E00 -> 0xD0B000 by width).
+     */
     object DY {
         const val TITLE = 1
         const val HR = 2
         const val LIST = 3
         const val SCROLLBAR = 4
-        const val ROW_FIRST = 5 // per row: box, border, name, count, 4 x (track, green, orange), hit
-        const val ROW_STRIDE = 17
+        const val ROW_FIRST = 5 // per row: border, hover, name, count, bar, 4 x outline, 4 x fill, hit
+        const val ROW_STRIDE = 14
         const val ROWS = 12
         const val COUNT = ROW_FIRST + ROWS * ROW_STRIDE
         const val LIST_X = 4
         const val LIST_Y = 24
         const val LIST_W = 160
         const val LIST_H = 207
-        const val ROW_H = 30
-        const val SEG_W = 36
+        const val TOP = 8
+        const val ROW_H = 28
+        const val SEG_W = 35
         const val SEG_H = 5
+        const val HOVER = 1
+        const val NAME = 2
+        const val COUNT_TEXT = 3
+        const val FILL = 9
+        const val HIT = 13
+        const val BORDER_COLOUR = 0xFF9933
+        const val ROW_X = 2
+        const val ROW_W = LIST_W - 4
+        const val BAR_X = (LIST_W - 145) / 2
 
         fun row(i: Int) = ROW_FIRST + i * ROW_STRIDE
     }
@@ -479,24 +496,35 @@ object N108InterfaceImportTool {
         b.g(DY.HR, 5, 21, 0, "qt_hr")
         b.layer(DY.LIST, DY.LIST_X, DY.LIST_Y, DY.LIST_W, DY.LIST_H, 0)
         b.scrollbarFor(DY.SCROLLBAR, DY.LIST_X + DY.LIST_W + 2, DY.LIST_Y, DY.LIST_H, 0, DIARIES, DY.LIST)
+        val hoverScript = QuestGuideInterfaceImportTool.HOVER_SCRIPT
         for (i in 0 until DY.ROWS) {
             val base = DY.row(i)
-            val y = i * DY.ROW_H
-            b.rect(base, 0, y, DY.LIST_W, DY.ROW_H - 2, DY.LIST, 0x3E3529, filled = true)
-            b.rect(base + 1, 0, y, DY.LIST_W, DY.ROW_H - 2, DY.LIST, 0x1C1712)
-            b.t(base + 2, 4, y + 1, 110, 15, DY.LIST, fonts.b12, WHITE, alignY = 0)
-            b.t(base + 3, 96, y + 1, 60, 15, DY.LIST, fonts.b12, WHITE, alignX = 2, alignY = 0)
-            for (k in 0 until 4) {
-                val seg = base + 4 + k * 3
-                val x = 4 + k * (DY.SEG_W + 2)
-                b.rect(seg, x, y + 19, DY.SEG_W, DY.SEG_H, DY.LIST, 0x1A1510, filled = true)
-                b.rect(seg + 1, x, y + 19, DY.SEG_W, DY.SEG_H, DY.LIST, 0x3DB43D, filled = true, hidden = true)
-                b.rect(seg + 2, x, y + 19, DY.SEG_W, DY.SEG_H, DY.LIST, 0xE0701C, filled = true, hidden = true)
-            }
-            b.hit(base + 16, 0, y, DY.LIST_W, DY.ROW_H - 2, DY.LIST, "View")
+            val y = DY.TOP + i * DY.ROW_H
+            val hover = (DIARIES shl 16) or (base + DY.HOVER)
+            b.add(Comp(base, TYPE_RECTANGLE, DY.ROW_X, y, DY.ROW_W, 27, DY.LIST, colour = DY.BORDER_COLOUR, transparency = 150))
+            b.add(Comp(base + DY.HOVER, TYPE_RECTANGLE, DY.ROW_X + 1, y + 1, DY.ROW_W - 2, 25, DY.LIST, hidden = true, colour = WHITE, filled = true, transparency = 200))
+            b.t(base + DY.NAME, DY.ROW_X + 4, y + 1, 110, 15, DY.LIST, fonts.p11, 0xFF0000, alignY = 0)
+            b.t(base + DY.COUNT_TEXT, DY.LIST_W - 6 - 50, y + 1, 50, 15, DY.LIST, fonts.p11, 0xFF0000, alignX = 2, alignY = 0)
+            b.add(Comp(base + 4, TYPE_RECTANGLE, DY.BAR_X, y + 17, 144, 7, DY.LIST, colour = 0x000000, filled = true, transparency = 150))
+            for (k in 0 until 4) b.rect(base + 5 + k, DY.BAR_X + 36 * k, y + 17, 37, 7, DY.LIST, 0x000000)
+            for (k in 0 until 4) b.rect(base + DY.FILL + k, DY.BAR_X + 36 * k + 1, y + 18, DY.SEG_W, DY.SEG_H, DY.LIST, 0xD42E00, filled = true, hidden = true)
+            b.add(
+                Comp(
+                    base + DY.HIT, TYPE_LAYER, DY.ROW_X, y, DY.ROW_W, 27, DY.LIST,
+                    ops = listOf("Open <col=ff9040>${DIARY_NAMES[i]} Journal</col>"),
+                    onMouseOver = listOf(hoverScript, hover, 0, hover, WHITE),
+                    onMouseLeave = listOf(hoverScript, hover, 1, hover, WHITE),
+                ),
+            )
         }
         return b.done(DY.COUNT)
     }
+
+    /** The twelve OSRS diaries in the OSRS list order (enum_595 sorted) - the same list as DiaryUi.ROWS (QuestTabTests). */
+    val DIARY_NAMES = listOf(
+        "Ardougne", "Desert", "Falador", "Fremennik", "Kandarin", "Karamja", "Kourend & Kebos", "Lumbridge & Draynor", "Morytania",
+        "Varrock", "Western Provinces", "Wilderness",
+    )
 
     // ---- shared panel header: title (orange bold) left, info right, the line under it
 

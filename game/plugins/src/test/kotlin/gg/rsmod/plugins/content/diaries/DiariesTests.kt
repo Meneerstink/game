@@ -78,6 +78,16 @@ class DiariesTests {
     }
 
     @Test
+    fun `DIARY-LIJST-OSRS bar piece as OSRS update_diary_entry - 1 + done x 34 over total, green when done, red to yellow by width`() {
+        assertEquals(0, DiaryUi.fillWidth(0, 10))
+        assertEquals(4, DiaryUi.fillWidth(1, 10))
+        assertEquals(35, DiaryUi.fillWidth(10, 10))
+        assertEquals(0x37B514, DiaryUi.fillColour(10, 10))
+        assertEquals(0xD43500, DiaryUi.fillColour(1, 34))
+        assertEquals(0xD1AC00, DiaryUi.fillColour(33, 34))
+    }
+
+    @Test
     fun `tiers are claimed in order, once, with the item and the lamp`() {
         assertNull(DiaryRewards.claimable(player, Diary.KANDARIN))
         completeTier(Diary.KANDARIN, Tier.MEDIUM)

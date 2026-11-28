@@ -26,13 +26,31 @@ object DiaryUi {
         const val LIST = 3
         const val SCROLLBAR = 4
         const val ROW_FIRST = 5
-        const val ROW_STRIDE = 17
+        const val ROW_STRIDE = 14
         const val ROWS = 12
-        const val ROW_H = 30
-        const val SEG_W = 36
+        const val TOP = 8
+        const val ROW_H = 28
+        const val SEG_W = 35
         const val SEG_H = 5
+        const val NAME = 2
+        const val COUNT_TEXT = 3
+        const val FILL = 9
+        const val HIT = 13
 
         fun row(i: Int) = ROW_FIRST + i * ROW_STRIDE
+    }
+
+    /** OSRS [proc,update_diary_entry]: fill width of a tier piece, 0 when nothing is done, else 1 + done * 34 / total (max 35). */
+    fun fillWidth(done: Int, total: Int): Int = if (done <= 0 || total <= 0) 0 else minOf(DY.SEG_W, 1 + done * (DY.SEG_W - 1) / total)
+
+    /** OSRS fill colour: 0x37b514 when the tier is done, else [proc,scale_colour] 0xD42E00 -> 0xD0B000 by the width. */
+    fun fillColour(done: Int, total: Int): Int {
+        if (total > 0 && done >= total) return 0x37B514
+        val w = fillWidth(done, total)
+        val from = intArrayOf(0xD4, 0x2E, 0x00)
+        val to = intArrayOf(0xD0, 0xB0, 0x00)
+        val c = IntArray(3) { from[it] + w * (to[it] - from[it]) / DY.SEG_W }
+        return (c[0] shl 16) or (c[1] shl 8) or c[2]
     }
 
     /** The twelve OSRS diaries in the OSRS list order, with their OSRS task totals for the ones we do not have yet. */
@@ -43,9 +61,10 @@ object DiaryUi {
 
     fun diaryOfRow(i: Int): Diary? = Diary.values().firstOrNull { it.title == ROWS.getOrNull(i)?.first }
 
+    /** OSRS [proc,update_diary_entry]: red = not started, yellow = started, 0x0dc10d = every task done. */
     const val RED = "ff0000"
     const val YELLOW = "ffff00"
-    const val GREEN = "00ff00"
+    const val GREEN = "0dc10d"
 
     fun refresh(player: Player) {
         runCatching { gg.rsmod.plugins.content.quests.tab.QuestTab.refresh(player) }
@@ -65,19 +84,21 @@ object DiaryUi {
                 done >= total -> GREEN
                 else -> YELLOW
             }
-            N108Ui.text(player, p, base + 2, "<col=$col>$name</col>")
-            N108Ui.text(player, p, base + 3, "<col=$col>$done/$total</col>")
+            N108Ui.text(player, p, base + DY.NAME, "<col=$col>$name</col>")
+            N108Ui.text(player, p, base + DY.COUNT_TEXT, "<col=$col>$done/$total</col>")
             Tier.values().forEachIndexed { k, tier ->
-                val seg = base + 4 + k * 3
+                val fill = base + DY.FILL + k
                 val d = diary?.let { Diaries.doneCount(player, it, tier) } ?: 0
                 val t = diary?.let { Diaries.totalCount(it, tier) } ?: 1
-                N108Ui.hidden(player, p, seg + 1, !(d >= t && d > 0))
-                val partial = d in 1 until t
-                N108Ui.hidden(player, p, seg + 2, !partial)
-                if (partial) N108Ui.size(player, p, seg + 2, (DY.SEG_W * d / t).coerceAtLeast(4), DY.SEG_H)
+                val w = fillWidth(d, t)
+                N108Ui.hidden(player, p, fill, w == 0)
+                if (w > 0) {
+                    N108Ui.size(player, p, fill, w, DY.SEG_H)
+                    N108Ui.colour(player, p, fill, fillColour(d, t))
+                }
             }
         }
-        N108Ui.scroll(player, p, DY.LIST, DY.SCROLLBAR, DY.ROWS * DY.ROW_H)
+        N108Ui.scroll(player, p, DY.LIST, DY.SCROLLBAR, DY.TOP + DY.ROWS * DY.ROW_H + DY.TOP)
     }
 
     /**

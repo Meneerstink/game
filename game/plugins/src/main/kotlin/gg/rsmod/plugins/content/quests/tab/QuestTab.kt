@@ -106,7 +106,7 @@ object QuestTab {
                     player.setInterfaceEvents(tab.panel, QP.FILTER, -1..-1, EVENTS_OP1)
                 }
                 Tab.DEADMAN -> listOf(DP.POINTS_HIT, DP.BRACKET_HIT, DP.BACK_HIT, DP.SIGILS_HIT).forEach { player.setInterfaceEvents(tab.panel, it, -1..-1, EVENTS_OP1) }
-                Tab.DIARY -> for (r in 0 until gg.rsmod.plugins.content.diaries.DiaryUi.DY.ROWS) player.setInterfaceEvents(tab.panel, gg.rsmod.plugins.content.diaries.DiaryUi.DY.row(r) + 16, -1..-1, EVENTS_OP1)
+                Tab.DIARY -> for (r in 0 until gg.rsmod.plugins.content.diaries.DiaryUi.DY.ROWS) player.setInterfaceEvents(tab.panel, gg.rsmod.plugins.content.diaries.DiaryUi.DY.row(r) + gg.rsmod.plugins.content.diaries.DiaryUi.DY.HIT, -1..-1, EVENTS_OP1)
                 Tab.DROPS -> {
                     player.setInterfaceEvents(tab.panel, LP.VIEWER_HIT, -1..-1, EVENTS_OP1)
                     player.setInterfaceEvents(tab.panel, LP.LOG_HIT, -1..-1, EVENTS_OP1)

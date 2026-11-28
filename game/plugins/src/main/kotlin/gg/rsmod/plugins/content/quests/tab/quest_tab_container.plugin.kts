@@ -23,7 +23,7 @@ on_timer(TASKS_TAB_TIMER) {
 }
 // The Achievement Diaries panel: a click on a diary opens its journal.
 for (r in 0 until gg.rsmod.plugins.content.diaries.DiaryUi.DY.ROWS) {
-    on_button(interfaceId = gg.rsmod.plugins.content.diaries.DiaryUi.INTERFACE, component = gg.rsmod.plugins.content.diaries.DiaryUi.DY.row(r) + 16) { gg.rsmod.plugins.content.diaries.DiaryUi.openJournal(player, r) }
+    on_button(interfaceId = gg.rsmod.plugins.content.diaries.DiaryUi.INTERFACE, component = gg.rsmod.plugins.content.diaries.DiaryUi.DY.row(r) + gg.rsmod.plugins.content.diaries.DiaryUi.DY.HIT) { gg.rsmod.plugins.content.diaries.DiaryUi.openJournal(player, r) }
 }
 // The OSRS diary journal (741 journalscroll as 1243): its close button.
 on_button(interfaceId = gg.rsmod.plugins.content.diaries.DiaryUi.J.INTERFACE, component = gg.rsmod.plugins.content.diaries.DiaryUi.J.CLOSE) {

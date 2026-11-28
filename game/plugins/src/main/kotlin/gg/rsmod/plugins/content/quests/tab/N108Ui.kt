@@ -296,6 +296,17 @@ object N108Ui {
         player.setComponentHidden(i, c, hidden)
     }
 
+    /** DIARY-LIJST-OSRS: a component colour through the client's IF_SETCOLOUR clientscript 5379 (component, colour). */
+    fun colour(player: Player, i: Int, c: Int, rgb: Int) {
+        val k = key(i, c, 11)
+        if (cache(player)[k] == rgb.toString()) return
+        cache(player)[k] = rgb.toString()
+        player.runClientScript(COLOUR_SCRIPT, hash(i, c), rgb)
+    }
+
+    /** PohTeleportInterfaceImportTool.COLOUR_SCRIPT (in both caches). */
+    const val COLOUR_SCRIPT = 5379
+
     fun pos(player: Player, i: Int, c: Int, x: Int, y: Int) {
         val k = key(i, c, 2)
         val v = "$x,$y"

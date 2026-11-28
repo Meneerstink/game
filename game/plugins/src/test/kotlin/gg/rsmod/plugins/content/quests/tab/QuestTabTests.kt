@@ -266,8 +266,11 @@ class QuestTabTests {
         val dy = gg.rsmod.game.tools.importer.N108InterfaceImportTool.DY
         val ui = gg.rsmod.plugins.content.diaries.DiaryUi.DY
         assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.DIARIES, gg.rsmod.plugins.content.diaries.DiaryUi.INTERFACE)
-        assertEquals(listOf(dy.LIST, dy.SCROLLBAR, dy.ROW_FIRST, dy.ROW_STRIDE, dy.ROWS, dy.ROW_H, dy.SEG_W, dy.SEG_H),
-            listOf(ui.LIST, ui.SCROLLBAR, ui.ROW_FIRST, ui.ROW_STRIDE, ui.ROWS, ui.ROW_H, ui.SEG_W, ui.SEG_H))
+        assertEquals(listOf(dy.LIST, dy.SCROLLBAR, dy.ROW_FIRST, dy.ROW_STRIDE, dy.ROWS, dy.ROW_H, dy.SEG_W, dy.SEG_H, dy.TOP, dy.NAME, dy.COUNT_TEXT, dy.FILL, dy.HIT),
+            listOf(ui.LIST, ui.SCROLLBAR, ui.ROW_FIRST, ui.ROW_STRIDE, ui.ROWS, ui.ROW_H, ui.SEG_W, ui.SEG_H, ui.TOP, ui.NAME, ui.COUNT_TEXT, ui.FILL, ui.HIT))
+        // DIARY-LIJST-OSRS: the baked 'Open <name> Journal' option per row follows the plugin's row order.
+        assertEquals(gg.rsmod.plugins.content.diaries.DiaryUi.ROWS.map { it.first }, gg.rsmod.game.tools.importer.N108InterfaceImportTool.DIARY_NAMES)
+        assertEquals(gg.rsmod.game.tools.importer.PohTeleportInterfaceImportTool.COLOUR_SCRIPT, N108Ui.COLOUR_SCRIPT)
         // The OSRS diary journal (741 journalscroll): plugin numbers == DiaryJournalInterfaceTool's (OSRS component numbers).
         val jt = gg.rsmod.game.tools.importer.DiaryJournalInterfaceTool
         val j = gg.rsmod.plugins.content.diaries.DiaryUi.J
