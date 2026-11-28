@@ -323,17 +323,11 @@ object PohFurnitureUse {
         tablets: List<Tablet>,
     ) {
         val player = task.player
-        val pieces = tablets.map { PohBuild.Piece(it.item, it.name, it.level, it.xp, emptyList()) }
-        val picked = PohBuild.choose(task, pieces, "Make which tablet?") ?: return
-        val tablet = tablets[pieces.indexOf(picked)]
-        val amount =
-            when (task.options("1", "5", "10", "All", title = "How many?")) {
-                1 -> 1
-                2 -> 5
-                3 -> 10
-                4 -> 28
-                else -> return
-            }
+        // LESSENAAR-GUI (owner 28-11, design v3): the OSRS "Spell Tablets" screen - pick a tablet and an amount, then Create.
+        val views = tablets.map { PohCraftUi.TabletView(it.item, it.name, it.level, it.runes) }
+        val pick = PohCraftUi.lectern(task, views) ?: return
+        val tablet = tablets[pick.index]
+        val amount = pick.amount
         val runes = tablet.runes.map { (id, qty) -> Item(id, qty) }
         repeat(amount) {
             if (!player.inventory.contains(Items.SOFT_CLAY)) {

@@ -27,7 +27,7 @@ object PohWorkshop {
     private const val CLOCKWORK_ANIM = 3243
 
     /** 2009scape `WorkbenchListeners.decoCategories`, without the costume room's storage. */
-    private val CATEGORIES =
+    internal val CATEGORIES =
         listOf(
             "Chairs" to "CHAIRS_1",
             "Bookcases" to "BOOKCASE",
@@ -121,17 +121,18 @@ object PohWorkshop {
         benchLevel: Int,
     ) {
         val player = task.player
-        val categories = CATEGORIES.mapIndexed { i, c -> PohBuild.Piece(i, c.first, 0, 0.0, emptyList()) }
-        val category = PohBuild.choose(task, categories, "Make a flatpack of") { it.name } ?: return
-        val hotspot = CATEGORIES[category.obj].second.let { k -> PohFurniture.HOTSPOTS.firstOrNull { it.key == k } } ?: return
-        val decos = hotspot.decos.filterNotNull().filter { it.flatpack > 0 && it.level <= benchLevel }
-        if (decos.isEmpty()) {
-            task.messageBox("This workbench can't make any of those.")
+        // WERKBANK-GUI (owner 28-11, design v3): the OSRS "Furniture Creation Menu" - a category, then a click on a piece = its flatpack.
+        val categories =
+            CATEGORIES.map { (name, key) ->
+                val hotspot = PohFurniture.HOTSPOTS.firstOrNull { it.key == key }
+                PohCraftUi.Category(name, hotspot?.decos?.filterNotNull()?.filter { it.flatpack > 0 }.orEmpty())
+            }
+        val deco = PohCraftUi.workbench(task, benchLevel, categories) ?: return
+        if (deco.level > benchLevel) {
+            task.messageBox("Your workbench is not high enough level to make that.")
             return
         }
-        val pieces = decos.map { PohBuild.Piece(it.objs.first(), it.name, it.level, it.xp, it.materials) }
-        val choice = PohBuild.choose(task, pieces, "Make which flatpack?") ?: return
-        val deco = decos[pieces.indexOf(choice)]
+        val choice = PohBuild.Piece(deco.objs.first(), deco.name, deco.level, deco.xp, deco.materials)
         if (!PohBuild.canBuild(task, choice)) return
         if (player.inventory.freeSlotCount == 0 && choice.materials.none { (item, qty) -> PohBuild.countOf(player, item) == qty }) {
             task.messageBox("You don't have enough inventory space.")

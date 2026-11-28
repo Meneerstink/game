@@ -116,7 +116,7 @@ object PohBuildUi {
     }
 
     /** Plural for a material line ("Planks: 2", "Bolts of cloth: 2"). */
-    private fun plural(
+    internal fun plural(
         name: String,
         qty: Int,
     ): String {
@@ -125,14 +125,14 @@ object PohBuildUi {
         return if (of > 0) name.substring(0, of) + "s" + name.substring(of) else name + "s"
     }
 
-    private fun materialName(
+    internal fun materialName(
         player: Player,
         item: Int,
     ): String =
         if (item == PohBuild.ANY_NAILS) "Nails" else player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).name
 
     /** Whether [piece] can be built now: level (with the crystal saw boost) and every material - the cross / key of an entry. */
-    private fun canBuild(
+    internal fun canBuild(
         player: Player,
         piece: PohBuild.Piece,
     ): Boolean {

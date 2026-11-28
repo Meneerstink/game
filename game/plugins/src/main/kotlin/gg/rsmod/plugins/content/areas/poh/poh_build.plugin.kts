@@ -19,7 +19,16 @@ PohBuildUi.ROOM_ROWS.indices.forEach { i ->
         PohBuildUi.pick(player, PohBuildUi.FURNITURE, i)
     }
 }
-listOf(PohBuildUi.ROOMS, PohBuildUi.FURNITURE).forEach { screen ->
+// WERKBANK-GUI + LESSENAAR-GUI (owner 28-11, design v3): every clickable button of the two screens - see [PohCraftUi].
+run {
+    val bench = gg.rsmod.game.tools.importer.PohCraftInterfaceImportTool.Bench
+    val lectern = gg.rsmod.game.tools.importer.PohCraftInterfaceImportTool.Lectern
+    val benchButtons = (0 until bench.CATS).map { bench.cat(it) } + (0 until bench.PIECES).map { bench.piece(it) }
+    val lecternButtons = (0 until lectern.TABS).map { lectern.tab(it) } + lectern.AMOUNTS.indices.map { lectern.amount(it) } + lectern.CREATE
+    benchButtons.forEach { c -> on_button(interfaceId = PohCraftUi.WORKBENCH, component = c) { PohCraftUi.click(player, PohCraftUi.WORKBENCH, c) } }
+    lecternButtons.forEach { c -> on_button(interfaceId = PohCraftUi.LECTERN, component = c) { PohCraftUi.click(player, PohCraftUi.LECTERN, c) } }
+}
+listOf(PohBuildUi.ROOMS, PohBuildUi.FURNITURE, PohCraftUi.WORKBENCH, PohCraftUi.LECTERN).forEach { screen ->
     on_button(interfaceId = screen, component = PohBuildUi.CLOSE) {
         player.closeInterface(screen)
     }
