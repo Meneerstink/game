@@ -94,5 +94,14 @@ class ClanWarsMatch(
 
     companion object {
         @Volatile var active: ClanWarsMatch? = null
+
+        /**
+         * DUEL-GELIJKSPEL (same fault, LANCERING soort 11, 28-11): the war that just ended and the cycle it ended on. A member
+         * whose death was already under way when the war ended (the kill that won it, a double death) still dies safely -
+         * [active] is null by the time his own death resolves its items.
+         */
+        @Volatile var lastEnded: ClanWarsMatch? = null
+        @Volatile var lastEndedCycle: Int = 0
+        const val ENDED_SAFE_CYCLES = 20
     }
 }

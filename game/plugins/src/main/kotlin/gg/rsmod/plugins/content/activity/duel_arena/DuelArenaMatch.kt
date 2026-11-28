@@ -38,6 +38,13 @@ class DuelArenaMatch(
     /** True once both players accepted the rules screen and the confirmation screen (626/639) is shown. */
     var confirming = false
 
+    /**
+     * DUEL-GELIJKSPEL (LANCERING soort 11, 28-11): both players died in the same fight. The first death to finish leaves the
+     * match FIGHTING with this flag (so the other death is still a safe arena death); the second ends it as a draw - each
+     * stake back to its owner (RuneScape Wiki 'Duel Arena': 'A duel ending in an honourable draw').
+     */
+    var draw = false
+
     fun other(player: Player): Player = if (player == challenger) opponent else challenger
 
     fun stakeOf(player: Player): ItemContainer = if (player == challenger) challengerStake else opponentStake

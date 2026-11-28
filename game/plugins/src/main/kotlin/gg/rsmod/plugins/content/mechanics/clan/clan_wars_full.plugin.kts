@@ -54,11 +54,14 @@ on_world_init {
     // opposite of safe (items ARE lost) when active, replicated faithfully here.
     SafeDeath.register { player ->
         val match = ClanWarsMatch.active
+            ?: ClanWarsMatch.lastEnded?.takeIf { player.world.currentCycle - ClanWarsMatch.lastEndedCycle <= ClanWarsMatch.ENDED_SAFE_CYCLES }
         match != null && match.teamOf(player) != 0 && inClanWarArena(player.tile) && ClanWarRule.ITEMS_LOST !in match.rules
     }
 }
 
 fun endWar(match: ClanWarsMatch) {
+    ClanWarsMatch.lastEnded = match
+    ClanWarsMatch.lastEndedCycle = world.currentCycle
     ClanWarsMatch.active = null
     val firstMsg =
         when {
@@ -75,11 +78,13 @@ fun endWar(match: ClanWarsMatch) {
     (match.firstPlayers + match.secondPlayers).forEach { it.attr.remove(CLAN_WAR_ACCEPTED_TERMS) }
     match.firstPlayers.forEach {
         it.filterableMessage(firstMsg)
-        it.moveTo(Tile(world_random(3266, 3270), world_random(3679, 3682), 0))
+        // A member still dying stays put: moved out of the arena, his death would no longer be the war's safe death.
+        if (!it.isDead()) it.moveTo(Tile(world_random(3266, 3270), world_random(3679, 3682), 0))
     }
     match.secondPlayers.forEach {
         it.filterableMessage(secondMsg)
-        it.moveTo(Tile(world_random(3266, 3270), world_random(3679, 3682), 0))
+        // A member still dying stays put: moved out of the arena, his death would no longer be the war's safe death.
+        if (!it.isDead()) it.moveTo(Tile(world_random(3266, 3270), world_random(3679, 3682), 0))
     }
 }
 

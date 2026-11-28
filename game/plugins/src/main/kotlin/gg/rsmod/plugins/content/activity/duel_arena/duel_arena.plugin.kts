@@ -231,6 +231,10 @@ fun startDuel(match: DuelArenaMatch) {
 
 fun endDuel(match: DuelArenaMatch, winner: Player, loser: Player) {
     if (match.stage != DuelStage.FIGHTING) return
+    if (match.draw) {
+        drawDuel(match)
+        return
+    }
     match.stage = DuelStage.CONFIGURING
     if (!match.friendly) {
         val spoils = gg.rsmod.game.model.container.ItemContainer(match.stakeOf(loser))
@@ -242,6 +246,18 @@ fun endDuel(match: DuelArenaMatch, winner: Player, loser: Player) {
     listOf(winner, loser).forEach { DuelArenaRules.onFightEnd(it) }
     winner.moveTo(DuelArenaLocations.LOBBY.random())
     loser.moveTo(DuelArenaLocations.LOBBY.random())
+    match.clear()
+}
+
+/** DUEL-GELIJKSPEL: both died - every stake goes back to its owner, both to the lobby. */
+fun drawDuel(match: DuelArenaMatch) {
+    match.stage = DuelStage.CONFIGURING
+    returnStakes(match)
+    listOf(match.challenger, match.opponent).forEach {
+        it.message("The duel has ended in a draw. Your stake has been returned.")
+        DuelArenaRules.onFightEnd(it)
+        it.moveTo(DuelArenaLocations.LOBBY.random())
+    }
     match.clear()
 }
 
@@ -283,6 +299,15 @@ on_player_pre_death {
 on_player_death {
     val match = player.getDuelMatch() ?: return@on_player_death
     if (match.stage != DuelStage.FIGHTING) return@on_player_death
+    // DUEL-GELIJKSPEL: the opponent is dying too (same tick, recoil, Vengeance) - hand him no stake that his own death would
+    // then lose outside the match. This player waits in the lobby; the opponent's death ends the duel as a draw (endDuel).
+    val opponent = match.other(player)
+    if (!match.draw && opponent.isDead() && DuelArenaLocations.inArena(opponent.tile)) {
+        match.draw = true
+        DuelArenaRules.onFightEnd(player)
+        player.moveTo(DuelArenaLocations.LOBBY.random())
+        return@on_player_death
+    }
     val killer = player.attr[KILLER_ATTR]?.get() as? Player
     val winner = if (killer != null && killer == match.other(player)) killer else match.other(player)
     endDuel(match, winner = winner, loser = player)
