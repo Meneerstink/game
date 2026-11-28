@@ -61,6 +61,8 @@ object AddRuneAction {
                 .replace(" (r)", "")
 
         if (!inventory.contains(rune) || !inventory.contains(data.fired)) {
+            // The wrong elemental rune on an urn (every rune is bound to every urn) said nothing (sweep 28-11).
+            player.filterableMessage("Nothing interesting happens.")
             return false
         }
 

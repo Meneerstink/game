@@ -326,26 +326,16 @@ enum class PotteryData(
             return temp
         }
 
-        fun findPotteryDataByItem(item: Int): PotteryData? {
-            for (data in PotteryData.values()) {
-                for (product in data.products) {
-                    if (product.unfired == item || product.fired == item) {
-                        return data
-                    }
-                }
-            }
-            return null
+        // ITEMONITEM-URN (sweep 28-11): Cracked fishing urn (unf) is listed twice - in NOT_URNS as a wheel entry with fired = -1 and in
+        // FISHING_URNS as the real urn. The first match won, so adding a rune (NullPointerException, no rune required), forming (counted
+        // as no urn) and firing all read the wheel entry. A real product (fired != -1) now wins; the placeholder is only the fallback.
+        private fun find(item: Int): Pair<PotteryData, PotteryItem>? {
+            val all = PotteryData.values().flatMap { d -> d.products.map { d to it } }.filter { (_, p) -> p.unfired == item || p.fired == item }
+            return all.firstOrNull { (_, p) -> p.fired != -1 } ?: all.firstOrNull()
         }
 
-        fun findPotteryItemByItem(item: Int): PotteryItem? {
-            for (data in PotteryData.values()) {
-                for (product in data.products) {
-                    if (product.unfired == item || product.fired == item) {
-                        return product
-                    }
-                }
-            }
-            return null
-        }
+        fun findPotteryDataByItem(item: Int): PotteryData? = find(item)?.first
+
+        fun findPotteryItemByItem(item: Int): PotteryItem? = find(item)?.second
     }
 }
