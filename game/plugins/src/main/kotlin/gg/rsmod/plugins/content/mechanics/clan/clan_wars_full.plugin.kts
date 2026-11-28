@@ -29,6 +29,7 @@ val CLAN_WAR_TIMER = TimerKey()
 val PENDING_RULES = gg.rsmod.game.model.attr.AttributeKey<MutableSet<ClanWarRule>>()
 val PENDING_VICTORY = gg.rsmod.game.model.attr.AttributeKey<Int>()
 val PENDING_TIME = gg.rsmod.game.model.attr.AttributeKey<Int>()
+val DIED_IN_CLAN_WAR = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
 
 fun world_random(
     min: Int,
@@ -97,10 +98,20 @@ fun checkVictory(match: ClanWarsMatch) {
     if (match.firstKills >= match.victoryType || match.secondKills >= match.victoryType) endWar(match)
 }
 
+// CLANWARS-KILLS (LANCERING soort 11, 28-11): on_player_death runs AFTER the respawn teleport home, so the arena check there
+// always failed - no kill ever counted, the dead member stayed in his team and a knock-out war never ended. The arena is judged
+// at the moment of death (death start, still on the death tile); the bookkeeping stays after the respawn so the dying member is
+// still in his team while SafeDeath resolves his items.
+on_player_death_start {
+    if (inClanWarArena(player.tile)) player.attr[DIED_IN_CLAN_WAR] = true else player.attr.remove(DIED_IN_CLAN_WAR)
+}
+
 on_player_death {
+    val diedInArena = player.attr[DIED_IN_CLAN_WAR] == true
+    player.attr.remove(DIED_IN_CLAN_WAR)
     val match = ClanWarsMatch.active ?: return@on_player_death
     val team = match.teamOf(player)
-    if (team == 0 || !inClanWarArena(player.tile)) return@on_player_death
+    if (team == 0 || !diedInArena) return@on_player_death
     val killer = player.attr[KILLER_ATTR]?.get() as? Player
     if (killer != null) {
         val killerTeam = match.teamOf(killer)
