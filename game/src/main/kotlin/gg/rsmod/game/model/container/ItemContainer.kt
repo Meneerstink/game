@@ -641,7 +641,12 @@ class ItemContainer(
         }
     }
 
-    operator fun get(index: Int): Item? = items[index]
+    /**
+     * The item in [index], or null for an empty slot AND for a slot outside the container: a client message can carry any slot
+     * (CHEAT-SLOT-CRASH, LANCERING soort 14 - a cheat client sent -1 / 28 / 65535 to the inventory, bank and shop handlers, which
+     * all read here first and then return on null). Writes ([set]) stay strict.
+     */
+    operator fun get(index: Int): Item? = items.getOrNull(index)
 
     operator fun set(
         index: Int,

@@ -22,6 +22,16 @@ class ItemContainerTests {
         assertEquals(container.occupiedSlotCount, 0)
     }
 
+    /** CHEAT-SLOT-CRASH (28-11): a client slot outside the container reads as an empty slot instead of throwing. */
+    @Test
+    fun outOfRangeSlotReadsAsEmpty() {
+        val container = ItemContainer(definitions, CAPACITY, ContainerStackType.NORMAL)
+        container[0] = Item(995, 10)
+        assertEquals(995, container[0]?.id)
+        for (slot in intArrayOf(-1, CAPACITY, 65535, Int.MAX_VALUE, Int.MIN_VALUE)) assertNull(container[slot], "slot $slot")
+        assertFailsWith<ArrayIndexOutOfBoundsException> { container[CAPACITY] = Item(995, 1) }
+    }
+
     /*
      * A negative amount reached add()/remove() through overflowed or client-controlled amounts.
      * add() then inserted one item (`++completed >= amount` was immediately true) and remove()
