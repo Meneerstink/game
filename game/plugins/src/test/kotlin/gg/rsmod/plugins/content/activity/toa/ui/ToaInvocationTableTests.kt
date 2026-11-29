@@ -43,6 +43,31 @@ class ToaInvocationTableTests {
     }
 
     @Test
+    fun `summary follows toa_summary_string`() {
+        val (left0, right0) = t.summary(emptySet())
+        assertTrue("Attempts Allowed: Unlimited" in left0 && "Time Limit: None" in left0 && "Mid-Raid Supplies: Fully Available" in left0)
+        assertTrue("Initial Path Level Ups: No Paths" in left0 && "Akkha: 0 Modifiers" in left0)
+        assertTrue("Enemy Hitpoints: Default" in right0 && "Prayer Effectiveness: 100%" in right0 && "Food: Enabled" in right0)
+        val s = setOf("Hardcore Run", "Walk for It", "No Help Needed", "Pathfinder", "Walk the Path", "Quiet Prayers", "On a Diet",
+            "Overly Draining", "Double Trouble", "Insanity", "Overclocked", "Overclocked 2")
+        val (left, right) = t.summary(s)
+        assertTrue("Attempts Allowed: 1<br>" in left && "Time Limit: 40:00" in left && "Mid-Raid Supplies: 10% Available" in left)
+        assertTrue("Initial Path Level Ups: 2 Paths" in left && "Mid-Raid Path Level Ups: Enabled" in left)
+        assertTrue("Akkha: 1 Modifier<br>" in left && "The Wardens: 3 Modifiers" in left)
+        val level = t.raidLevel(s)
+        assertTrue("Enemy Hitpoints: +${level * 4 / 10}%" in right && "Enemy Damage: +${minOf(level * 4 / 10, 150)}%" in right)
+        assertTrue("Prayer Effectiveness: 90%" in right && "Food: Disabled" in right && "Healing Potions: Enabled" in right)
+        assertTrue("Special Attacks: Use 100% of your energy." in right)
+    }
+
+    @Test
+    fun `icons per category and the three restrictions`() {
+        assertEquals(4592, t.icon(t.byName("Try Again")!!, true)); assertEquals(4616, t.icon(t.byName("Try Again")!!, false))
+        assertEquals(4603, t.icon(t.byName("On a Diet")!!, true)); assertEquals(4621, t.icon(t.byName("Dehydration")!!, false))
+        assertEquals(4591, t.icon(t.byName("Insanity")!!, true)); assertEquals(4613, t.icon(t.byName("Boulderdash")!!, false))
+    }
+
+    @Test
     fun `raid level and mode borders`() {
         assertEquals(0, t.raidLevel(emptySet()))
         assertEquals(25 + 25 + 40 + 50 + 50, t.raidLevel(setOf("Hardcore Run", "Sprint for It", "No Help Needed", "Walk the Path", "Pathmaster")))

@@ -28,7 +28,7 @@ on_command("toaui", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
 }
 
 ToaInterfaces.of(ToaInterfaces.PARTY_DETAILS)?.let { iface ->
-    ToaPartyDetailsUi.BUTTONS.forEach { component ->
+    (ToaPartyDetailsUi.BUTTONS + ToaPartyDetailsUi.INVOCATION_OPS).forEach { component ->
         on_button(iface, component) {
             ToaPartyDetailsUi.click(player, component, gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.opOf(player.getInteractingOpcode()))
         }

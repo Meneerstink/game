@@ -20,7 +20,8 @@ import gg.rsmod.plugins.content.activity.toa.ToaParty
 /**
  * N462/N604: OSRS toa_partydetails (774) - "Party of <leader>" with the Members and Applicants tabs (CS2 toa_partydetails_init 6615,
  * toa_partydetails_addmember 6722, toa_partydetails_addapplicant 6727, toa_partydetails_cleartabs 6735, toa_partydetails_bottom_modify 6730).
- * Owner 11-06 A: no invocations - the Invocations/Summary tabs stay hidden; the leader picks the mode at the obelisk (Raid Level).
+ * TOA-INVOCATIONS (owner 29-11, replaces 11-06 A): the Invocations and Summary tabs are back; the leader activates invocations and the
+ * raid level is their sum (CS2 6842); the rewards/presets side panel stays hidden (OSRS 'rewards hidden' layout, 4 columns).
  *
  * Component ids (OsrsInterfacePortTool, tx-20261112-160734): OSRS 774:0..100; title 120, close 130; back 263; tab graphics 264..267
  * (members: left, middle, right, text) and 268..271 (applicants); member rows 292 + 12r and applicant rows 388 + 12r (background, op rect,
@@ -31,8 +32,8 @@ import gg.rsmod.plugins.content.activity.toa.ToaParty
 object ToaPartyDetailsUi {
     const val MEMBERS_TAB = 6
     const val APPLICANTS_TAB = 7
-    private const val INVOCATIONS_TAB = 8
-    private const val SUMMARY_TAB = 9
+    const val INVOCATIONS_TAB = 8
+    const val SUMMARY_TAB = 9
     private const val MEMBERS = 17
     private const val APPLICANTS = 33
     private const val INVOCATIONS = 49
@@ -58,17 +59,29 @@ object ToaPartyDetailsUi {
     const val LEADER_COMPLETIONS = 573
     /** Leader's "Set" on the mode text (owner 11-06 A: Entry / Normal / Expert instead of invocations). */
     const val MODE_SET = 574
+    /** TOA-INVOCATIONS (29-11, appended by OsrsInterfacePortTool): tab graphics of 774:8/9, the Deactivate rects, the summary texts. */
+    private const val TAB2_GRAPHICS = 575
+    private const val TILES = 131
+    private const val DEACTIVATE = 583
+    private const val SUMMARY_LEFT = 627
+    private const val SUMMARY_RIGHT = 628
     private const val EVENTS_OP1 = 0x2
     private const val EVENTS_OP1_2 = 0x6
 
     fun memberOp(r: Int): Int = MEMBER_ROWS + 12 * r + 1
     fun applicantOp(r: Int): Int = APPLICANT_ROWS + 12 * r + 1
+    /** Invocation i (enum 4664 order, [ToaInvocationTable.ENTRIES]): click rect, icon, name; the Deactivate rect sits on top. */
+    fun activateOp(i: Int): Int = TILES + 3 * i
+    fun deactivateOp(i: Int): Int = DEACTIVATE + i
+    val INVOCATION_OPS = ToaInvocationTable.ENTRIES.indices.flatMap { listOf(activateOp(it), deactivateOp(it)) }
     val BUTTONS = intArrayOf(CLOSE, BACK, MEMBERS_TAB, APPLICANTS_TAB, REFRESH, APPLY, WITHDRAW, LEAVE, LEADER_REFRESH, DISBAND, UNBLOCK,
-        LEADER_COMPLETIONS, MODE_SET) + (0 until ToaParty.CAPACITY).map(::memberOp) + (0 until ToaParty.CAPACITY).map(::applicantOp)
+        LEADER_COMPLETIONS, INVOCATIONS_TAB, SUMMARY_TAB) + (0 until ToaParty.CAPACITY).map(::memberOp) + (0 until ToaParty.CAPACITY).map(::applicantOp)
 
     /** Party shown in this player's 774 and the selected tab (0 members, 1 applicants). */
     private val VIEWING = AttributeKey<Long>()
     private val TAB = AttributeKey<Int>()
+    /** Whether this viewer's invocation tiles currently carry the leader's ops (OSRS 6751: only the leader gets Activate/Deactivate). */
+    private val TILE_OPS = AttributeKey<Boolean>()
 
     fun open(player: Player, party: ToaParty, tab: Int = 0) {
         val iface = ToaInterfaces.of(ToaInterfaces.PARTY_DETAILS) ?: return
@@ -76,7 +89,10 @@ object ToaPartyDetailsUi {
             player.openInterface(iface, InterfaceDestination.MAIN_SCREEN)
             BUTTONS.forEach { player.setInterfaceEvents(iface, it, -1..-1, EVENTS_OP1) }
             (0 until ToaParty.CAPACITY).forEach { player.setInterfaceEvents(iface, applicantOp(it), -1..-1, EVENTS_OP1_2) }
-            listOf(INVOCATIONS_TAB, SUMMARY_TAB, INVOCATIONS, SUMMARY, SIDE_PANEL).forEach { player.setComponentHidden(iface, it, true) }
+            // OSRS layout without the rewards/presets side panel ([proc,toa_invocations_layout_setup] rewards hidden); the leader's old
+            // mode "Set" (owner 11-06 A) is gone - the raid level is the sum of the chosen invocations (CS2 6842).
+            listOf(SIDE_PANEL, MODE_SET).forEach { player.setComponentHidden(iface, it, true) }
+            player.attr.remove(TILE_OPS)
         }
         player.attr[VIEWING] = party.id
         player.attr[TAB] = tab
@@ -92,12 +108,22 @@ object ToaPartyDetailsUi {
         val tab = player.attr[TAB] ?: 0
         player.setComponentHidden(iface, MEMBERS, tab != 0)
         player.setComponentHidden(iface, APPLICANTS, tab != 1)
+        player.setComponentHidden(iface, INVOCATIONS, tab != 2)
+        player.setComponentHidden(iface, SUMMARY, tab != 3)
         // [proc,toa_partydetails_cleartabs]: "Members (<n>)", "Applicants (<n>)" - the count only when above 0.
         val members = party.members.mapNotNull(online::get)
         val applicants = party.applicants.mapNotNull(online::get)
         drawTab(player, iface, 0, if (members.isNotEmpty()) "Members (${members.size})" else "Members", tab == 0)
         drawTab(player, iface, 1, if (applicants.isNotEmpty()) "Applicants (${applicants.size})" else "Applicants", tab == 1)
+        drawTab(player, iface, 2, "Invocations", tab == 2)
+        drawTab(player, iface, 3, "Summary", tab == 3)
         val leads = party.leader == player.uid
+        if (tab == 2) drawInvocations(player, iface, party, leads)
+        if (tab == 3) {
+            val (left, right) = ToaInvocationTable.summary(party.settings.invocations)
+            player.setComponentText(iface, SUMMARY_LEFT, left)
+            player.setComponentText(iface, SUMMARY_RIGHT, right)
+        }
         drawRows(player, iface, MEMBER_ROWS, members, ops = leads)
         drawRows(player, iface, APPLICANT_ROWS, applicants, ops = leads)
         // [proc,toa_partydetails_bottom_modify]: leader Refresh | Disband | Unblock | Completions, others Refresh | action | Completions.
@@ -107,7 +133,7 @@ object ToaPartyDetailsUi {
         val canApply = !member && !applied && lobby.party(player.uid) == null && lobby.raid(player.uid) == null && party.canApply(player.uid)
         mapOf(REFRESH to !leads, APPLY to (!leads && canApply), WITHDRAW to (!leads && applied), LEAVE to (!leads && member),
             APPLY_GREY to (!leads && !member && !applied && !canApply), LEADER_REFRESH to leads, DISBAND to leads, UNBLOCK to leads,
-            COMPLETIONS to !leads, LEADER_COMPLETIONS to leads, MODE_SET to leads).forEach { (component, shown) -> player.setComponentHidden(iface, component, !shown) }
+            COMPLETIONS to !leads, LEADER_COMPLETIONS to leads).forEach { (component, shown) -> player.setComponentHidden(iface, component, !shown) }
         // [proc,script6741]: "<label>: <col=ffffff><n></col>" | leader "Set <label>" | "<label>: -".
         val wanted = party.preferredCompletions
         player.setComponentText(iface, if (leads) LEADER_COMPLETIONS else COMPLETIONS, when {
@@ -119,9 +145,26 @@ object ToaPartyDetailsUi {
         player.setComponentText(iface, RAID_MODE, "Mode: ${ToaInvocationTable.mode(party.settings.raidLevel)}")
     }
 
+    /** [proc,script6750]/[proc,script6751]: icon 1297/1298, name 0xd39f34/0x9f9f9f, op Activate/Deactivate for the leader only. */
+    private fun drawInvocations(player: Player, iface: Int, party: ToaParty, leads: Boolean) {
+        val chosen = party.settings.invocations
+        val ops = leads && !party.started
+        if (player.attr[TILE_OPS] != ops) {
+            INVOCATION_OPS.forEach { player.setInterfaceEvents(iface, it, -1..-1, if (ops) EVENTS_OP1 else 0) }
+            player.attr[TILE_OPS] = ops
+        }
+        ToaInvocationTable.ENTRIES.forEachIndexed { i, e ->
+            val on = e.name in chosen
+            ToaInterfaces.sprite(ToaInvocationTable.icon(e, on))?.let { player.setComponentSprite(iface, activateOp(i) + 1, it) }
+            player.setComponentText(iface, activateOp(i) + 2, if (on) "<col=d39f34>${e.name}</col>" else e.name)
+            player.setComponentHidden(iface, activateOp(i), on)
+            player.setComponentHidden(iface, deactivateOp(i), !on)
+        }
+    }
+
     /** [proc,script3726]: selected tabs_modal_short,0/1 + 0xffa82f, otherwise ,2/,3 + 0xff981f. */
     private fun drawTab(player: Player, iface: Int, index: Int, label: String, selected: Boolean) {
-        val base = TAB_GRAPHICS + 4 * index
+        val base = if (index < 2) TAB_GRAPHICS + 4 * index else TAB2_GRAPHICS + 4 * (index - 2)
         val cap = ToaInterfaces.sprite(if (selected) 2564 else 2566)
         val middle = ToaInterfaces.sprite(if (selected) 2565 else 2567)
         if (cap != null) { player.setComponentSprite(iface, base, cap); player.setComponentSprite(iface, base + 2, cap) }
@@ -175,6 +218,8 @@ object ToaPartyDetailsUi {
         when (component) {
             MEMBERS_TAB -> open(player, party, 0)
             APPLICANTS_TAB -> open(player, party, 1)
+            INVOCATIONS_TAB -> open(player, party, 2)
+            SUMMARY_TAB -> open(player, party, 3)
             REFRESH, LEADER_REFRESH -> draw(player, party)
             APPLY -> { lobby.apply(player.uid, party); refreshViewers(player, party) }
             WITHDRAW -> { lobby.withdraw(player.uid, party); refreshViewers(player, party) }
@@ -189,15 +234,13 @@ object ToaPartyDetailsUi {
                     refreshViewers(player, party)
                 }
             }
-            MODE_SET -> if (party.leader == player.uid) player.queue(gg.rsmod.game.model.queue.TaskPriority.WEAK) { // WEAK: asked while this window is open (ROOT_CAUSES 92)
-                // Same choice as before at the obelisk (owner 11-06 A); no chat line - OSRS shows the level in this window / the HUD.
-                val modes = gg.rsmod.plugins.content.activity.toa.core.ToaMode.values()
-                val pick = options(*modes.map { "${it.label} (raid level ${it.raidLevel})" }.toTypedArray(), title = "Raid Level")
-                val mode = modes.getOrNull(pick - 1) ?: return@queue
-                if (lobby.partyById(id) === party && party.leader == player.uid && !party.started) {
-                    party.settings = gg.rsmod.plugins.content.activity.toa.ToaRaidSettings(raidLevel = mode.raidLevel)
-                    refreshViewers(player, party)
-                }
+            in INVOCATION_OPS -> {
+                // [proc,script6754] -> the server toggles; exclusive groups and requirements as OSRS (ToaInvocationTable.toggle).
+                if (party.leader != player.uid) return
+                val i = ToaInvocationTable.ENTRIES.indices.firstOrNull { activateOp(it) == component || deactivateOp(it) == component } ?: return
+                val chosen = ToaInvocationTable.toggle(party.settings.invocations, ToaInvocationTable.ENTRIES[i].name)
+                party.settings = party.settings.copy(raidLevel = ToaInvocationTable.raidLevel(chosen), invocations = chosen)
+                refreshViewers(player, party)
             }
             else -> {
                 val memberRow = (0 until ToaParty.CAPACITY).firstOrNull { memberOp(it) == component }

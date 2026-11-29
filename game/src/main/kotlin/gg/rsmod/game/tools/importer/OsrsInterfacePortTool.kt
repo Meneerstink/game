@@ -12,7 +12,7 @@ import java.io.File
  * ToA windows (481 HUD, 482 Raid Summary, 771 rewards, 772 Party List, 773 lobby overlay, 774 party details, 775 statistics, 776
  * invocations, 777 supply bundles, 778 supplies bag) need no hand-built tool each.
  *
- * Source: ChatGPT-A's strict decode of OSRS cache 2686 index 3 (team/dossiers/N462-notities/toa/cache/interfaces.json - every property of
+ * Source: ChatGPT-A's strict decode of OSRS cache 2686 index 3 (archief/N462-dossier/N462-notities/toa/cache/interfaces.json - every property of
  * every component, RuneLite InterfaceLoader.decodeIf3 field names). Rules:
  *  - OSRS component N stays component N (server code can use the OSRS numbers); parents, positions, size/position modes (OSRS and 667
  *    share the 0 abs / 1 minus / 2 proportional and 0..5 position constants), hidden, scroll size, no-click-through, ops (actions) and
@@ -25,7 +25,7 @@ import java.io.File
  *    exactly as their source does it (sources/osrs-dumps/script): [proc,steelborder] (clientscript 227: tradebacking, four corners,
  *    four edges, divider, title b12 0xff981f, close button 535/536 with op "Close") and [proc,thinbox] (clientscript 714: two
  *    unfilled rectangles 0x0e0e0c / 0x474745). Every other onLoad script is REPORTED (the server fills those parts).
- * Output: team/dossiers/N462-notities/toa/94-toa-interfaces-claude.tsv (OSRS group -> 667 interface, extra components, reports).
+ * Output: archief/N462-dossier/N462-notities/toa/94-toa-interfaces-claude.tsv (OSRS group -> 667 interface, extra components, reports).
  *
  * Usage: `./gradlew :game:runOsrsInterfacePortTool --args="<group,group,...|toa> [--apply]"` with the servers stopped.
  */
@@ -37,12 +37,12 @@ object OsrsInterfacePortTool {
     val JSON get() = File(RspsPaths.root(when (raid) {
         "dmm2" -> "docs/dmm2-research/dmm2-interfaces.json"
         "cox" -> "team/dossiers/COX-notities/cache/interfaces.json"
-        else -> "team/dossiers/N462-notities/toa/cache/interfaces.json"
+        else -> "archief/N462-dossier/N462-notities/toa/cache/interfaces.json"
     }))
     val REPORT get() = File(RspsPaths.root(when (raid) {
         "dmm2" -> "docs/dmm2-research/dmm2-interfaces-applied.tsv"
         "cox" -> "team/dossiers/COX-notities/94-cox-interfaces-claude.tsv"
-        else -> "team/dossiers/N462-notities/toa/94-toa-interfaces-claude.tsv"
+        else -> "archief/N462-dossier/N462-notities/toa/94-toa-interfaces-claude.tsv"
     }))
     private val TABLE get() = File(RspsPaths.data("cfg/$raid/interfaces.tsv"))
     /** CoX (tsps rsprox): 499 recruitment board, 500 party tab, 507 party details, 513 points overlay, 539 rewards. */
@@ -151,7 +151,7 @@ object OsrsInterfacePortTool {
 
     /** ChatGPT-A 10-invocations.tsv (cache 2686 enum 4664 -> structs); category 15 = Event/Leagues, not shown on a normal world (6609/6749). */
     fun invocations(): List<Invocation> {
-        val file = File(RspsPaths.root("team/dossiers/N462-notities/toa/10-invocations.tsv"))
+        val file = File(RspsPaths.root("archief/N462-dossier/N462-notities/toa/10-invocations.tsv"))
         val mapper = ObjectMapper()
         val order = HashMap<String, Int>()
         val params = HashMap<String, JsonNode>()
@@ -603,20 +603,24 @@ object OsrsInterfacePortTool {
         if (group == 774) {
             // [clientscript,toa_partydetails_addmember]: ~steelborder(toa_partydetails:frame (774:3), "Party of <leader>" | "Party Details", 0).
             steelborder(3, "Party Details")
-            // [proc,script6749]/[proc,script6750] into toa_partydetails:invocations_content (774:52), the default side-panel layout
-            // (%toa_invocations_layout_rewards_hidden 0/1): 3 columns 96 apart from x 4, rows 74, tile 82x63, icon +24,+10, name -7,+47 p11.
-            // Built inactive (1298 icon, 0x9f9f9f, op "Activate"); the server switches a chosen one to 1297 / 0xd39f34 / "Deactivate".
+            // [proc,script6749]/[proc,script6750] into toa_partydetails:invocations_content (774:52). TOA-INVOCATIONS (29-11): the
+            // side panel (rewards/presets) stays hidden, so this is the OSRS layout without it (%toa_invocations_layout_rewards_hidden = 2,
+            // [proc,toa_invocations_layout_setup] sets invocations 464 wide): 4 columns 111 apart from x 6, rows 74, tile 97x63, icon +33,+10,
+            // name +1,+47 p11. Built inactive (1298 icon, 0x9f9f9f, op "Activate"); the server switches a chosen one to 1297 / 0xd39f34 and
+            // shows the "Deactivate" rect appended at the end of the group (ids may not shift).
             val parent = 52
             val first = next
             var y = 0
+            val tilePos = ArrayList<Pair<Int, Int>>()
             invocations().forEachIndexed { i, inv ->
-                val x = 4 + (i % 3) * 96
-                y = (i / 3) * 74
+                val x = 6 + (i % 4) * 111
+                y = (i / 4) * 74
+                tilePos += x to y
                 sprites += inv.iconOn; sprites += inv.iconOff
-                list += C(next++, 3, x + 1, y + 4, 82, 63, parent, 0, 0, 0, 0, false, colour = 0xffffff, filled = true, opacity = 255,
+                list += C(next++, 3, x + 1, y + 4, 97, 63, parent, 0, 0, 0, 0, false, colour = 0xffffff, filled = true, opacity = 255,
                     ops = listOf("Activate"), opBase = "<col=ff9040>${inv.name}</col>")
-                list += C(next++, 5, x + 24, y + 10, 35, 35, parent, 0, 0, 0, 0, false, sprite = inv.iconOff, opacity = 55)
-                list += C(next++, 4, x - 7, y + 47, 97, 20, parent, 0, 0, 0, 0, false, font = font(494), text = inv.name, alignX = 1, alignY = 1,
+                list += C(next++, 5, x + 33, y + 10, 35, 35, parent, 0, 0, 0, 0, false, sprite = inv.iconOff, opacity = 55)
+                list += C(next++, 4, x + 1, y + 47, 97, 20, parent, 0, 0, 0, 0, false, font = font(494), text = inv.name, alignX = 1, alignY = 1,
                     shadow = true, colour = 0x9f9f9f)
             }
             list.first { it.id == parent }.scrollH = y + 73
@@ -697,6 +701,36 @@ object OsrsInterfacePortTool {
             list += C(next++, 3, modeText.x, modeText.y, modeText.w, modeText.h, modeText.parent, modeText.wMode, modeText.hMode, modeText.xMode,
                 modeText.yMode, true, colour = 0, filled = false, opacity = 255, ops = listOf("Set"), opBase = "<col=ff9040>Mode</col>")
             extras += "mode set rect=$modeSet"
+            // TOA-INVOCATIONS (owner 29-11 'ja we willen ook toa invocations', replaces 11-06 A) - APPENDED so no earlier id shifts:
+            // the Invocations (774:8) and Summary (774:9) tabs, the same 4 graphics as Members/Applicants ([proc,script3723]).
+            val tab2First = next
+            listOf(8 to "Invocations", 9 to "Summary").forEach { (tab, label) ->
+                withOps(tab, listOf(label))
+                list += C(next++, 5, 0, 0, 20, 21, tab, 0, 0, 0, 0, false, sprite = 2566)
+                list += C(next++, 5, 20, 0, 40, 21, tab, 1, 0, 0, 0, false, sprite = 2567, tiling = true)
+                list += C(next++, 5, 0, 0, 20, 21, tab, 0, 0, 2, 0, false, sprite = 2566, flipH = true)
+                list += C(next++, 4, 0, 1, 0, 19, tab, 1, 0, 1, 0, false, font = font(495), text = label, alignX = 1, alignY = 1, shadow = true,
+                    colour = 0xff981f)
+            }
+            extras += "tabs 2 components=$tab2First..${next - 1} (invocations 8 / summary 9: left, middle, right, text = 4 each)"
+            // [proc,script6751]: an active invocation's op is "Deactivate" - one hidden rect per tile over the "Activate" one.
+            val deactivateFirst = next
+            invocations().forEachIndexed { i, inv ->
+                val (x, ty) = tilePos[i]
+                list += C(next++, 3, x + 1, ty + 4, 97, 63, parent, 0, 0, 0, 0, true, colour = 0xffffff, filled = true, opacity = 255,
+                    ops = listOf("Deactivate"), opBase = "<col=ff9040>${inv.name}</col>")
+            }
+            extras += "deactivate rects components=$deactivateFirst..${next - 1} (invocation i = $deactivateFirst + i)"
+            // [proc,toa_partydetails_summary] in toa_partydetails:summary_content (774:56, 444 wide): two p12 0xff981f texts, left 5/9 and
+            // right 4/9 of the width minus 6, line height 15, from (3, 3); the server sets the two strings of [proc,toa_summary_string].
+            val summaryFirst = next
+            val sw = 444
+            list += C(next++, 4, 3, 3, sw * 5 / 9 - 6, 22 * 15, 56, 0, 0, 0, 0, false, font = font(495), text = "", alignX = 0, alignY = 0,
+                shadow = true, colour = 0xff981f, lineHeight = 15)
+            list += C(next++, 4, 3, 3, sw * 4 / 9 - 6, 22 * 15, 56, 0, 0, 2, 0, false, font = font(495), text = "", alignX = 0, alignY = 0,
+                shadow = true, colour = 0xff981f, lineHeight = 15)
+            list.first { it.id == 56 }.scrollH = 22 * 15 + 6
+            extras += "summary texts components=$summaryFirst..${next - 1} (left, right)"
             extras += "back=$back"
         }
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {

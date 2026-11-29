@@ -57,6 +57,64 @@ object ToaInvocationTable {
 
     fun raidLevel(selected: Set<String>): Int = selected.sumOf { byName(it)?.raidLevel ?: 0 }
 
+    /** OSRS sprite (param 1297 on / 1298 off) - one icon per category, except the three category-8 restrictions (10-invocations.tsv). */
+    fun icon(e: Entry, on: Boolean): Int {
+        val pair = when (e.name) {
+            "On a Diet" -> 4603 to 4627
+            "Dehydration" -> 4597 to 4621
+            "Overly Draining" -> 4604 to 4628
+            else -> when (e.category) {
+                3 -> 4592 to 4616; 4 -> 4593 to 4617; 5 -> 4594 to 4618; 6 -> 4595 to 4619; 7 -> 4596 to 4620; 9 -> 4598 to 4622
+                10 -> 4588 to 4612; 11 -> 4587 to 4611; 12 -> 4590 to 4614; 13 -> 4589 to 4613; else -> 4591 to 4615
+            }
+        }
+        return if (on) pair.first else pair.second
+    }
+
+    /** OSRS param 1299: attempts, time limit (ticks), helpful-spirit %, initial path levels, protection-prayer reduction %. */
+    private val VALUE = mapOf(
+        "Try Again" to 10, "Persistence" to 5, "Softcore Run" to 3, "Hardcore Run" to 1,
+        "Walk for It" to 4000, "Jog for It" to 3500, "Run for It" to 3000, "Sprint for It" to 2500,
+        "Need Some Help?" to 66, "Need Less Help?" to 33, "No Help Needed" to 10,
+        "Pathseeker" to 1, "Pathfinder" to 2, "Pathmaster" to 3, "Quiet Prayers" to 10,
+    )
+
+    fun value(name: String): Int? = VALUE[name]
+
+    /** The two columns of [proc,toa_summary_string] (6757) for the Summary tab. */
+    fun summary(selected: Set<String>): Pair<String, String> {
+        var attempts = -1; var time = -1; var supplies = -1; var paths = -1; var prayer = 0
+        var walk = "Disabled"; var food = "Enabled"; var healing = "Enabled"; var special = "Normal Cost"
+        val rooms = IntArray(5)
+        ENTRIES.filter { it.name in selected }.forEach { e ->
+            val v = VALUE[e.name] ?: 0
+            when (e.category) {
+                3 -> attempts = maxOf(attempts, v); 4 -> time = maxOf(time, v); 5 -> supplies = maxOf(supplies, v); 6 -> paths = maxOf(paths, v)
+                9 -> walk = "Enabled"; 7 -> prayer += v
+                8 -> when (e.name) { "On a Diet" -> food = "Disabled"; "Dehydration" -> healing = "Disabled"; else -> special = "Use 100% of your energy." }
+                in 10..14 -> rooms[e.category - 10]++
+            }
+        }
+        val level = raidLevel(selected)
+        val stat = minOf(level * 4 / 10, 500)
+        val damage = minOf(level * 4 / 10, 150)
+        fun pct(n: Int) = if (n > 0) "+$n%" else "Default"
+        fun mods(n: Int) = if (n == 1) "1 Modifier" else "$n Modifiers"
+        val seconds = time * 6 / 10
+        val raid = "<col=ffffff>Raid Modifiers:</col><br><br>" +
+            "Attempts Allowed: ${if (attempts > 0) attempts.toString() else "Unlimited"}<br>" +
+            "Time Limit: ${if (time > 0) "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}" else "None"}<br>" +
+            "Mid-Raid Supplies: ${when { supplies > 0 -> "$supplies% Available"; supplies == 0 -> "Not Available"; else -> "Fully Available" }}<br>" +
+            "Initial Path Level Ups: ${when { paths > 1 -> "$paths Paths"; paths == 1 -> "1 Path"; else -> "No Paths" }}<br>" +
+            "Mid-Raid Path Level Ups: $walk"
+        val roomText = "<col=ffffff>Room Modifiers:</col><br><br>Akkha: ${mods(rooms[0])}<br>Kephri: ${mods(rooms[1])}<br>" +
+            "Zebak: ${mods(rooms[2])}<br>Ba-Ba: ${mods(rooms[3])}<br>The Wardens: ${mods(rooms[4])}"
+        val statText = "<col=ffffff>Stat Modifiers:</col><br><br>Enemy Hitpoints: ${pct(stat)}<br>Enemy Defence: ${pct(stat)}<br>" +
+            "Enemy Accuracy: ${pct(stat)}<br>Enemy Damage: ${pct(damage)}<br>Prayer Effectiveness: ${100 - prayer}%"
+        val combat = "<col=ffffff>Combat Restrictions:</col><br><br>Food: $food<br>Healing Potions: $healing<br>Special Attacks: $special"
+        return "$raid<br><br>$roomText<br><br>" to "$statText<br><br>$combat"
+    }
+
     /** Entry 0-149, Normal 150-299, Expert 300+ (10-invocations.txt MODES; CS2 toa_partydetails_sliding_action strings). */
     fun mode(level: Int): String = when { level < 150 -> "Entry"; level < 300 -> "Normal"; else -> "Expert" }
 }
