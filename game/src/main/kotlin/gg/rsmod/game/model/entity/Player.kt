@@ -794,10 +794,22 @@ abstract class Player(
     /**
      * Updates the player's equipment and appearance.
      */
+    /** Weapon slot item id at the last equipment flush (-2 = never flushed); see [weaponChanged]. */
+    private var lastSyncedWeaponId = -2
+
     private fun updateEquipment() {
         if (equipment.dirty) {
             write(UpdateInvFullMessage(containerKey = 94, items = equipmentDisplay?.invoke(this, equipment.rawItems) ?: equipment.rawItems))
             equipment.dirty = false
+            // RANGED-ZONDER-WAPEN (29-11): the plugins keep the worn weapon's type in an attribute that only the ordinary
+            // equip/unequip route refreshed - a weapon removed any other way (::setlvl requirement check, degrade, break,
+            // a raid/death strip) left e.g. BOW behind and the bare-handed player "shot" with the fist from range. Any change
+            // of the weapon slot (3) now goes through the plugins' one refresh.
+            val weaponId = equipment[3]?.id ?: -1
+            if (weaponId != lastSyncedWeaponId) {
+                lastSyncedWeaponId = weaponId
+                weaponChanged?.invoke(this)
+            }
             calculateBonuses = true
             calculateWeight = true
             addBlock(UpdateBlockType.APPEARANCE)
@@ -1457,6 +1469,10 @@ abstract class Player(
          */
         @JvmStatic
         var equipmentDisplay: ((Player, Array<Item?>) -> Array<Item?>)? = null
+
+        /** Called from the equipment flush whenever the weapon slot holds a different item than at the last flush (plugins). */
+        @JvmStatic
+        var weaponChanged: ((Player) -> Unit)? = null
 
         /**
          * Look-only override of a worn item in the appearance block: (player, equipment slot, worn item id) -> the item id whose

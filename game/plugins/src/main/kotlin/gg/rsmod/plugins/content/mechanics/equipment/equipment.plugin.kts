@@ -9,6 +9,9 @@ import gg.rsmod.plugins.content.quests.impl.LostCity
 import gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp
 import gg.rsmod.plugins.content.mechanics.death.ItemsKeptOnDeath
 
+// RANGED-ZONDER-WAPEN (29-11): every weapon-slot change, whatever removed or added the item (requirement drop, degrade, break,
+// a raid/death strip), refreshes the cached weapon type + combat tab - bare hands are melee again, not a ranged "fist" shot.
+gg.rsmod.game.model.entity.Player.weaponChanged = { p -> p.sendWeaponComponentInformation() }
 
 val questItems = arrayOf(Items.QUEST_POINT_CAPE, Items.QUEST_POINT_HOOD)
 questItems.forEach {
