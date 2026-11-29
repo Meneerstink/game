@@ -971,7 +971,19 @@ gg.rsmod.game.CommandServerCommands.handlers["ma2state"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
     val stage = a.getOrNull(1) ?: "trained"
     if (p == null) {
-        "usage: ma2state <name> <ma1|trained|started|remains|completed>"
+        "usage: ma2state <name> <fresh|ma1|trained|started|remains|completed>"
+    } else if (stage == "fresh") {
+        // 29-11 OPERATIE FINAL STAP 5: a bot is in the legacy cohort (no NEW_ACCOUNT_ATTR) and so has MA2 'completed'. 'fresh' = a new
+        // player: Mage Arena I not done, no statue/staff, no god-spell casts, MA2 not started - so MA1 + MA2 can be played from Kolodion.
+        val ma2 = gg.rsmod.plugins.content.areas.wilderness.MageArenaII
+        p.attr[gg.rsmod.game.model.attr.COMPLETED_MAGE_ARENA] = false
+        p.attr[gg.rsmod.game.model.attr.prayedAtStatue] = false
+        p.attr[gg.rsmod.game.model.attr.receivedStaff] = false
+        p.attr[ma2.MIGRATED] = true
+        p.attr[ma2.LEGACY_COMPLETED] = false; p.attr[ma2.STARTED] = false; p.attr[ma2.DELIVERED] = 0; p.attr[ma2.CREDITS] = 0
+        p.attr[ma2.FIRST_IMBUE] = false
+        gg.rsmod.plugins.content.areas.wilderness.GodSpellTraining.SPELLS.forEach { p.attr[it.key] = 0 }
+        "${p.username} Mage Arena state fresh"
     } else {
         val ma2 = gg.rsmod.plugins.content.areas.wilderness.MageArenaII
         p.attr[gg.rsmod.game.model.attr.COMPLETED_MAGE_ARENA] = true

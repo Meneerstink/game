@@ -11,6 +11,9 @@ import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
 import gg.rsmod.plugins.content.combat.dealHit
+import gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed
+import gg.rsmod.plugins.content.skills.agility.Render
+import gg.rsmod.plugins.content.skills.agility.walkOverTile
 
 /**
  * The Tightrope room (DEATHLY_ROOM). Wiki (Chambers of Xeric/Strategies, Tightrope): groups of 2-4 deathly rangers and mages, their attacks
@@ -102,6 +105,7 @@ class TightropeRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
     /** Op on the tightrope 29750 (template loc): Agility check, then across to the rope's other end. */
     fun cross(p: Player, rope: GameObject) {
         if (p.skills.getCurrentLevel(Skills.AGILITY) < requirement) {
+            gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "cox tightrope: ${p.username} agility ${p.skills.getCurrentLevel(Skills.AGILITY)} < $requirement" }
             p.queue { messageBox("You need an Agility level of $requirement to cross this tightrope.") }
             return
         }
@@ -110,18 +114,36 @@ class TightropeRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
         val end = roomLocs(29750).asSequence()
             .filter { it.id == rope.id && (it.tile.x != rope.tile.x || it.tile.z != rope.tile.z) }
             .filter { it.tile.x == rope.tile.x || it.tile.z == rope.tile.z }
-            .minByOrNull { it.tile.getDistance(rope.tile) } ?: return
+            .minByOrNull { it.tile.getDistance(rope.tile) } ?: run {
+                gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "cox tightrope: no far end for ${rope.id}@${rope.tile.x},${rope.tile.z} (room locs ${roomLocs(29750).size})" }
+                return
+            }
         val dest = end.tile.transform(Integer.signum(end.tile.x - rope.tile.x), Integer.signum(end.tile.z - rope.tile.z))
         val idle = guards.filter { alive(it) && targetOf[it] == null }
         idle.forEach { targetOf[it] = p }
         idle.shuffled().take(world.random(1..4)).forEach { shouts.addLast(it to SHOUTS.random()) }
         p.stopMovement()
         p.faceTile(dest)
-        p.queue {
+        // 29-11 (OPERATIE FINAL STAP 5, bot-run CoX r13): with a plain p.queue the guards' first hits started auto-retaliate, whose
+        // route to the guard replaced the rope walk - the player stopped 2 tiles onto the rope and could never reach the keystone.
+        // Like every agility obstacle (ShortcutSupport.obstacle) the crossing locks the player; the guards can still hit him.
+        p.resetInteractions()
+        p.lockingQueue(lockState = gg.rsmod.game.model.LockState.FULL) {
+            val ownRender = p.appearance.renderAnim
+            val restore = { if (p.appearance.renderAnim != ownRender) p.setRenderAnimation(ownRender) }
+            terminateAction = { p.stopMovement(); restore() }
             wait(2)
-            val steps = maxOf(kotlin.math.abs(dest.x - p.tile.x), kotlin.math.abs(dest.z - p.tile.z))
-            p.walkTo(dest, detectCollision = false)
-            repeat(steps) { p.playSound(sound(2495), loops = 2); wait(1) }
+            // The suspending walk of the agility obstacles (walkOverTile: FORCED_WALK, no collision, arrival checked) - the plain
+            // Pawn.walkTo did not move a locked player at all (15:37 p350 test).
+            p.playSound(sound(2495), loops = 2)
+            try {
+                walkOverTile(p, dest, Render.ROPE_BALANCE)
+            } catch (e: ObstacleApproachFailed) {
+                p.stopMovement(); restore()
+                p.message(gg.rsmod.game.model.entity.Entity.YOU_CANT_REACH_THAT)
+                return@lockingQueue
+            }
+            restore()
             wait(1)
             p.addXp(Skills.AGILITY, 7.5)
         }

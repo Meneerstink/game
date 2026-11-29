@@ -186,8 +186,9 @@ object ControlsSettingsInterfaceImportTool {
         b.rect(BOX_OUTER, BOX_X, BOX_Y, BOX_W, BOX_H, 0, 0x0E0E0C)
         b.rect(BOX_INNER, BOX_X + 1, BOX_Y + 1, BOX_W - 2, BOX_H - 2, 0, 0x474745)
         b.layer(SKULL, ROW_X, SKULL_Y, ROW_W, 24, 0, ops = listOf("Toggle skull prevention"))
-        b.text(SKULL + 1, 0, 0, ROW_W - 30, 24, SKULL, fonts.p12, "PK Skull Prevention", alignX = 0)
-        b.graphic(SKULL_CHECK, ROW_W - 22, 3, 17, 17, SKULL, CHECK_OFF)
+        // 29-11 (eigenaar 'zet de groene vinkje aan de linkerkant net zoals osrs'): OSRS 116:5 = checkbox left, label right after it
+        b.text(SKULL + 1, 21, 0, ROW_W - 21, 24, SKULL, fonts.p12, "PK Skull Prevention", alignX = 0)
+        b.graphic(SKULL_CHECK, 0, 3, 17, 17, SKULL, CHECK_OFF)
         b.dropdownRow(PLAYER_ROW, PLAYER_Y, "Player 'Attack' options:")
         b.dropdownRow(NPC_ROW, NPC_Y, "NPC 'Attack' options:")
         BUTTON_OPS.forEachIndexed { i, op ->

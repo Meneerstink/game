@@ -10,6 +10,9 @@ import gg.rsmod.plugins.content.mechanics.run.RunEnergy
 gg.rsmod.plugins.api.ext.PaneMountHooks.register(Ui.INTERFACE_ID) { p -> ControlsSettings.afterMount(p) }
 
 on_login {
+    // 29-11 (nalopen instellingen): login handlers run in plugin order - this one ran before AcceptAid's, so the Accept Aid button
+    // showed 'off' after login while varp 427 was on. applyDefault is idempotent (once per account), so apply it here first.
+    gg.rsmod.plugins.content.mechanics.aid.AcceptAid.applyDefault(player)
     ControlsSettings.afterMount(player)
 }
 

@@ -95,7 +95,11 @@ fun firstOp(osrsLoc: Int): Pair<Int, String>? = CoxIds.loc(osrsLoc)?.let { id ->
 /** Tightrope room: rope 29750, keystone 29751, barrier 29749 'Dispel' (+ keystone on it). */
 fun ropeRoom(p: gg.rsmod.game.model.entity.Player): TightropeRoom? =
     CoxRaids.raidAt(p.tile)?.let { raid -> CoxRooms.rooms(raid).filterIsInstance<TightropeRoom>().firstOrNull { it.contains(p.tile) } }
-firstOp(29750)?.let { (id, op) -> on_obj_option(obj = id, option = op) { ropeRoom(player)?.cross(player, player.getInteractingGameObj()) } }
+firstOp(29750)?.let { (id, op) -> on_obj_option(obj = id, option = op) {
+    val room = ropeRoom(player)
+    if (room == null) gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "cox tightrope: ${player.username} at ${player.tile.x},${player.tile.z} is in no tightrope room" }
+    room?.cross(player, player.getInteractingGameObj())
+} }
 firstOp(29751)?.let { (id, op) -> on_obj_option(obj = id, option = op) { ropeRoom(player)?.take(player) } }
 CoxIds.loc(29749)?.let { id ->
     on_obj_option(obj = id, option = "Dispel") { ropeRoom(player)?.dispel(player) }
