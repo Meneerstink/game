@@ -70,7 +70,26 @@ object NpcLeash {
         if (npc.owner != null || npc.static) return
         if (npc.tile.height != npc.spawnTile.height) return
         if (npc.tile.isWithinRadius(npc.spawnTile, npc.walkRadius.coerceAtLeast(0))) return
-        npc.walkTo(npc.spawnTile)
+        // PATHING-DONORS deel 4 (owner 29-11 'alle gerelateerde subsystemen', Darkan NPC.forceWalkRespawnTile/processNPC): the walk home
+        // is a real route round obstacles (routeEntityToTile), and an npc that has no way back is put on its spawn tile. Every npc now
+        // walks the OSRS 'dumb' way (NaivePathFindingStrategy), which stops at the first wall - a monster lured behind a fence would
+        // otherwise stand there for ever (a permanent safespot away from its spawn).
+        val size = npc.getSize()
+        val route =
+            gg.rsmod.game.model.path.strategy.BFSPathFindingStrategy(npc.world.collision).calculateRoute(
+                gg.rsmod.game.model.path.PathRequest.Builder()
+                    .setPoints(Tile(npc.tile), Tile(npc.spawnTile))
+                    .setSourceSize(size, size)
+                    .setTargetSize(0, 0)
+                    .clipPathNodes(node = true, link = true)
+                    .build(),
+            )
+        if (route.success) {
+            npc.walkPath(java.util.ArrayDeque(route.path), gg.rsmod.game.model.MovementQueue.StepType.NORMAL, detectCollision = true)
+        } else {
+            npc.stopMovement()
+            npc.moveTo(npc.spawnTile)
+        }
     }
 
     /**

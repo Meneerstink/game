@@ -36,8 +36,8 @@ class NaivePathFindingStrategy(
         val path = ArrayDeque<Tile>()
         var tail = request.start
         var success = false
-        for (i in 0 until MAX_STEPS) {
-            if (arrived(tail, size, end, targetSize, interaction)) {
+        for (i in 0 until if (interaction) MAX_STEPS else MAX_WALK_STEPS) {
+            if (reached(request, tail, size, end, targetSize, interaction)) {
                 success = true
                 break
             }
@@ -45,8 +45,37 @@ class NaivePathFindingStrategy(
             tail = tail.step(direction)
             path.add(tail)
         }
-        if (!success) success = arrived(tail, size, end, targetSize, interaction)
+        if (!success) success = reached(request, tail, size, end, targetSize, interaction)
         return Route(path, success, tail)
+    }
+
+    /**
+     * PATHING-DONORS deel 3 (owner 29-11 'alle gerelateerde subsystemen'; this strategy became every npc's default): the same reach
+     * rule as PawnPathAction.inReachWithoutMoving / Combat.moveToAttackRange. A ranged or magic approach (touch radius > 1) has
+     * arrived 1..radius tiles from the target's edge with a clear line - [arrived] alone walked an archer up to melee distance. A
+     * melee approach needs the shared edge without a wall (MeleeReach, as [SimplePathFindingStrategy] did since N448), so an npc
+     * behind a fence has not arrived and its failed route counts for the N417 aggro drop.
+     */
+    private fun reached(
+        request: PathRequest,
+        tile: Tile,
+        size: Int,
+        end: Tile,
+        targetSize: Int,
+        interaction: Boolean,
+    ): Boolean {
+        val radius = request.touchRadius
+        if (interaction && radius > 1) {
+            val dx = maxOf(0, end.x - (tile.x + size - 1), tile.x - (end.x + targetSize - 1))
+            val dz = maxOf(0, end.z - (tile.z + size - 1), tile.z - (end.z + targetSize - 1))
+            val edge = maxOf(dx, dz)
+            return edge in 1..radius && collision.raycast(tile, end, request.projectilePath)
+        }
+        if (!arrived(tile, size, end, targetSize, interaction)) return false
+        if (interaction && radius == 1 && !request.projectilePath) {
+            return gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(collision, tile, size, size, end, targetSize, targetSize)
+        }
+        return true
     }
 
     private fun arrived(
@@ -144,6 +173,9 @@ class NaivePathFindingStrategy(
     companion object {
         /** Steps planned ahead; npc combat plans again every tick, so a short plan is enough. */
         private const val MAX_STEPS = 32
+
+        /** A plain walk to a tile (wander, a scripted walk) is planned once: as far as [SimplePathFindingStrategy] went, no 32 cap. */
+        private const val MAX_WALK_STEPS = 128
 
         private val CARDINALS = listOf(Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.NORTH)
     }

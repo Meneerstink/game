@@ -17,6 +17,9 @@ val UNREACHABLE_FAILS = 8
 /** N417: how long (ticks) an npc leaves a player alone after giving him up as unreachable. */
 val UNREACHABLE_TICKS = 50
 
+/** PATHING-DONORS: a hit from the target this recently (ticks) = it is attacking the npc from a safespot, not out of reach. */
+val SAFESPOT_HIT_TICKS = 10
+
 /** N417: the player an npc gave up as unreachable, and the cycle until which it leaves him alone. */
 val UNREACHABLE_ATTR = AttributeKey<Pair<String, Int>>()
 
@@ -127,8 +130,18 @@ on_timer(AGGRO_CHECK_TIMER) {
     // N417 (Hill giant 117 at 3111,9841: 89 failed routes to the player, never one hit, every other giant refused him as "picked by
     // another"): a target the npc keeps failing to reach and cannot hit from where it stands is dropped, and that player is left
     // alone by this npc for [UNREACHABLE_TICKS] so the next search does not pick him straight back.
+    // PATHING-DONORS (29-11, testserver Lumbridge cow fence): a SAFESPOT is not "unreachable". A target that is itself attacking
+    // this npc (its combat focus, or a hit in the last [SAFESPOT_HIT_TICKS]) keeps it: OSRS (Wiki Safespot) the npc stands at the
+    // obstacle for as long as it is attacked. Dropping it there walked the npc home 4 ticks after it reached the fence, the next
+    // arrow pulled it back, and it went to and fro. A target that leaves it alone is still dropped after 8 failed routes (N417).
+    val attackedByTarget =
+        currentTarget != null &&
+            (
+                currentTarget.getCombatTarget() === npc ||
+                    npc.damageMap[currentTarget]?.let { world.currentCycle - it.lastHitCycle < SAFESPOT_HIT_TICKS } == true
+            )
     val unreachable =
-        currentTarget != null && (npc.attr[gg.rsmod.game.model.attr.NPC_ROUTE_FAILS] ?: 0) >= UNREACHABLE_FAILS &&
+        currentTarget != null && !attackedByTarget && (npc.attr[gg.rsmod.game.model.attr.NPC_ROUTE_FAILS] ?: 0) >= UNREACHABLE_FAILS &&
             !npc.hasLineOfSightTo(currentTarget, projectile = attackRange > 1, maximumDistance = attackRange)
     if (unreachable) {
         val player = currentTarget as? Player

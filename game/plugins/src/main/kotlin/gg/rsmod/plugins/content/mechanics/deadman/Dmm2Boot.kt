@@ -113,7 +113,12 @@ object Dmm2Boot {
                 if (actor.tile.height != player.tile.height || !actor.tile.isWithinRadius(player.tile, 12)) {
                     actor.moveTo(player.tile)
                 } else if (!actor.tile.isWithinRadius(player.tile, 1)) {
-                    actor.walkTo(player.tile)
+                    // PATHING-DONORS deel 5: a thrall follows like any follower - onto the tile the player just stepped off
+                    // (Pawn.previousStepTile, as player Follow), not onto the player's own tile.
+                    val trail = player.previousStepTile?.takeIf {
+                        it.height == player.tile.height && it.isWithinRadius(player.tile, 1) && !it.sameAs(player.tile)
+                    }
+                    actor.walkTo(trail ?: player.tile)
                 }
             }
 

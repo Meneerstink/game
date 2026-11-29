@@ -1057,37 +1057,6 @@ object Familiar {
     }
 
     /**
-     * Void `Movement.nextDirection`: one step towards [target] - the diagonal, else its horizontal part, else its vertical part -
-     * that the familiar's whole footprint can take (the tile left and the tile entered, as [MovementQueue] checks it). Null when
-     * none is free: the familiar waits.
-     */
-    internal fun dumbStep(
-        npc: Npc,
-        target: Tile,
-    ): Tile? {
-        val dx = Integer.signum(target.x - npc.tile.x)
-        val dz = Integer.signum(target.z - npc.tile.z)
-        val size = npc.getSize().coerceAtLeast(1)
-        val collision = npc.world.collision
-        fun free(sx: Int, sz: Int): Boolean {
-            if (sx == 0 && sz == 0) return false
-            val direction = gg.rsmod.game.model.Direction.between(npc.tile, npc.tile.transform(sx, sz))
-            for (x in 0 until size) for (z in 0 until size) {
-                val part = npc.tile.transform(x, z)
-                if (!collision.canTraverse(part, direction, projectile = false, water = false)) return false
-                if (!collision.canTraverse(part.step(direction), direction.getOpposite(), projectile = false, water = false)) return false
-            }
-            return true
-        }
-        return when {
-            free(dx, dz) -> npc.tile.transform(dx, dz)
-            dx != 0 && free(dx, 0) -> npc.tile.transform(dx, 0)
-            dz != 0 && free(0, dz) -> npc.tile.transform(0, dz)
-            else -> null
-        }
-    }
-
-    /**
      * The automatic follow recovery (another plane, or more than [FOLLOW_RECOVERY_DISTANCE] tiles away): Novite 667
      * `Familiar.processNPC` -> `call(false)` shows only the size 1314/1315 appearance graphic, Void `Follow.tick` not even
      * that. No sound and no spawn animation (owner B1/A4: every recall played sound 188 and the titan's spawn cue). The

@@ -1,0 +1,78 @@
+package gg.rsmod.game.model.path.strategy
+
+import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.collision.CollisionManager
+import gg.rsmod.game.model.collision.CollisionUpdate
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.path.PathRequest
+import gg.rsmod.game.model.region.ChunkSet
+import io.mockk.every
+import io.mockk.mockk
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * PATHING-DONORS deel 3 (owner 29-11): every npc now moves with [NaivePathFindingStrategy] (OSRS: diagonal first, then straight,
+ * no detour - Darkan DumbRouteFinder). Ranged/magic npcs stop at their range, melee npcs need a wall-free edge.
+ */
+class NpcOsrsPathingTests {
+    private val world = mockk<World>(relaxed = true).also { every { it.collision } returns CollisionManager(ChunkSet(it), createChunksIfNeeded = true) }
+
+    private fun npc(): Npc =
+        mockk<Npc>(relaxed = true).also {
+            every { it.getSize() } returns 1
+            every { it.world } returns world
+            every { it.walkMask } returns 0
+        }
+
+    private fun attack(from: Tile, to: Tile, range: Int) =
+        NaivePathFindingStrategy(world.collision, npc()).calculateRoute(
+            PathRequest.Builder()
+                .setPoints(from, to)
+                .setSourceSize(1, 1)
+                .setTargetSize(1, 1)
+                .setTouchRadius(range)
+                .setProjectilePath(range > 2)
+                .clipPathNodes(node = true, link = true)
+                .apply { if (range == 1) clipDiagonalTiles() }
+                .clipOverlapTiles()
+                .build(),
+        )
+
+    private fun block(tile: Tile, vararg directions: Direction) {
+        val update = CollisionUpdate.Builder()
+        update.setType(CollisionUpdate.Type.ADD)
+        update.putTile(tile, false, *directions)
+        world.collision.applyUpdate(update.build())
+    }
+
+    @Test
+    fun `a melee npc comes in diagonally first, not in an L`() {
+        val route = attack(Tile(3200, 3200), Tile(3205, 3203), 1)
+        assertTrue(route.success)
+        assertEquals(Tile(3201, 3201), route.path.first(), "first step is the diagonal")
+        assertEquals(Tile(3204, 3203), route.tail, "ends west of the target, beside it")
+    }
+
+    @Test
+    fun `a ranged npc stops at its range instead of walking up to melee`() {
+        val route = attack(Tile(3300, 3300), Tile(3315, 3300), 7)
+        assertTrue(route.success)
+        assertEquals(Tile(3308, 3300), route.tail, "7 tiles from the target")
+    }
+
+    @Test
+    fun `a melee npc behind a fence has not arrived (safespot, N417 can drop the target)`() {
+        val npcTile = Tile(3400, 3400)
+        val target = Tile(3401, 3400)
+        block(npcTile, Direction.EAST)
+        block(target, Direction.WEST)
+        val route = attack(npcTile, target, 1)
+        assertFalse(route.success)
+        assertTrue(route.path.isEmpty(), "no detour round the fence: ${route.path}")
+    }
+}

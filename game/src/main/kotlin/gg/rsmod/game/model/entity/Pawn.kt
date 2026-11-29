@@ -1252,7 +1252,11 @@ abstract class Pawn(
                 collision,
                 osrsPlayerRules = entityType.isPlayer,
             )
-        } else if (this is Npc && this.naivePathfinding) {
+        } else if (this is Npc) {
+            // PATHING-DONORS deel 3 (owner 29-11 'alle gerelateerde subsystemen'): every npc moves as in OSRS - diagonal first, then
+            // straight, no detour (OSRS Wiki Pathfinding/Safespot; Darkan DumbRouteFinder). SimplePathFindingStrategy walked an L
+            // (all of z, then x, never a diagonal), so safespots and the way monsters came at a player differed from OSRS.
+            // naivePathfinding is now the default; smartPathfinding (BFS) stays opt-in.
             gg.rsmod.game.model.path.strategy.NaivePathFindingStrategy(collision, this)
         } else {
             SimplePathFindingStrategy(collision, this)
