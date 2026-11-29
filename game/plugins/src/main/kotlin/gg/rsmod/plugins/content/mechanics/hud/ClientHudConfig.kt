@@ -154,7 +154,7 @@ object ClientHudConfig {
             // Camera (RuneLite CameraConfig, group "zoom"): the zoom items. OSRS zoom units (bigger = closer, 512 = default,
             // limits 128..896; inner limit 1400; outer limit adjust -400..400; wheel step 25, script 39 ScrollWheelZoomHandler).
             bool("zoom.inner", false),
-            int("zoom.outerLimit", 0, -400, 400),
+            int("zoom.outerLimit", 0, -400, 340), // ZOOM-OUTER 29-11: max 340 = client OUTER_LIMIT_MAX
             choice("zoom.controlFunction", "NONE", "NONE", "CONTROL_TO_ZOOM", "CONTROL_TO_RESET"),
             int("zoom.ctrlZoomValue", 512, -400, 1004), // ZOOM-PLUGIN 29-11: RuneLite INNER_ZOOM_LIMIT (client CameraZoomController)
             int("zoom.zoomIncrement", 25),
