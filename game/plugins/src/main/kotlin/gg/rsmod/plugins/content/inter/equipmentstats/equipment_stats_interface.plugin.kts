@@ -202,9 +202,9 @@ fun showStats(
     }
 
     appendTitle("Other bonuses")
-    appendRow("Melee Str.", bonusValue(14))
-    appendRow("Ranged Str.", bonusValue(15))
-    appendRow("Magic Dmg.", percentValue(def.bonuses[17]))
+    appendRow("Melee STR", bonusValue(14))
+    appendRow("Ranged STR", bonusValue(15))
+    appendRow("Magic DMG", percentValue(def.bonuses[17]))
     appendRow("Prayer", bonusValue(16))
 
     appendTitle("Target-specific")

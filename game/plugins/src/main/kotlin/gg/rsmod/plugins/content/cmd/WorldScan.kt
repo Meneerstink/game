@@ -74,7 +74,8 @@ object WorldScan {
 
         fun gfxExists(id: Int) = id < 0 || runCatching { world.definitions.getNullable(SpotAnimDef::class.java, id) != null }.getOrDefault(true)
 
-        val modelIds: Set<Int> = runCatching { world.filestore.index(7).archiveIds().toHashSet() }.getOrDefault(emptySet())
+        // 29-11: ModelArchive.physicalIds - ids >= 65536 live in index 37; index 7 alone flagged all 499 imported OSRS worn models as missing.
+        val modelIds: Set<Int> = runCatching { gg.rsmod.game.tools.importer.ModelArchive.physicalIds(world.filestore) }.getOrDefault(emptySet())
 
         // ---- census (existing tools, now in one report)
         val census = mutableListOf<String>()
