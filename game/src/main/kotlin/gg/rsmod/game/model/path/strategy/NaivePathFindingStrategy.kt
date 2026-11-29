@@ -128,8 +128,11 @@ class NaivePathFindingStrategy(
             dx = if (tile.x + size - 1 < end.x) 1 else if (tile.x > end.x + targetSize - 1) -1 else 0
             dz = if (tile.z + size - 1 < end.z) 1 else if (tile.z > end.z + targetSize - 1) -1 else 0
             if (dx == 0 && dz == 0) {
-                // Standing on (under) the target: step out on the first free side.
-                return CARDINALS.firstOrNull { canStep(tile, size, it) }
+                // Standing on (under) the target: step out. PATHING-NACHTCHECK 29-11 23:5x (General Graardor 4x4 against the
+                // west wall of his room with the player under his east half): 'the first free side' was chosen again every step,
+                // so the boss stepped west, met the wall, stepped east, west ... 32 steps, 'no route', never hit. Now the side that
+                // clears the target in the fewest steps with every one of those steps free; none clear = the first free side.
+                return stepOut(tile, size, end, targetSize)
             }
             // Diagonally adjacent (touching only at a corner): a diagonal step would land on the target - go straight instead.
             val gapX = gap(tile.x, size, end.x, targetSize)
@@ -152,6 +155,41 @@ class NaivePathFindingStrategy(
             if (canStep(tile, size, straight)) return straight
         }
         return null
+    }
+
+    /** The cardinal side whose straight walk clears [end]'s footprint soonest, every step of it traversable. */
+    private fun stepOut(
+        tile: Tile,
+        size: Int,
+        end: Tile,
+        targetSize: Int,
+    ): Direction? {
+        var best: Direction? = null
+        var bestSteps = Int.MAX_VALUE
+        for (dir in CARDINALS) {
+            val steps =
+                when (dir) {
+                    Direction.WEST -> tile.x + size - end.x
+                    Direction.EAST -> end.x + targetSize - tile.x
+                    Direction.SOUTH -> tile.z + size - end.z
+                    else -> end.z + targetSize - tile.z
+                }
+            if (steps <= 0 || steps >= bestSteps) continue
+            var t = tile
+            var free = true
+            for (i in 0 until steps) {
+                if (!canStep(t, size, dir)) {
+                    free = false
+                    break
+                }
+                t = t.step(dir)
+            }
+            if (free) {
+                best = dir
+                bestSteps = steps
+            }
+        }
+        return best ?: CARDINALS.firstOrNull { canStep(tile, size, it) }
     }
 
     private fun canStep(

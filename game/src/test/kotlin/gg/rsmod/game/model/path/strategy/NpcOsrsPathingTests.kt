@@ -75,4 +75,25 @@ class NpcOsrsPathingTests {
         assertFalse(route.success)
         assertTrue(route.path.isEmpty(), "no detour round the fence: ${route.path}")
     }
+
+    @Test
+    fun `a big npc with its target under it and a wall on one side steps out the free way (Graardor 29-11)`() {
+        // 4x4 at 3500,3500 (x 3500-3503), player under its west half at 3501,3500; wall west of x 3499 for the whole body height.
+        for (z in 3500..3503) block(Tile(3499, z), Direction.EAST)
+        for (z in 3500..3503) block(Tile(3500, z), Direction.WEST)
+        val route =
+            NaivePathFindingStrategy(world.collision, npc()).calculateRoute(
+                PathRequest.Builder()
+                    .setPoints(Tile(3500, 3500), Tile(3501, 3500))
+                    .setSourceSize(4, 4)
+                    .setTargetSize(1, 1)
+                    .setTouchRadius(1)
+                    .clipPathNodes(node = true, link = true)
+                    .clipDiagonalTiles()
+                    .clipOverlapTiles()
+                    .build(),
+            )
+        assertTrue(route.success, "stepped out: ${route.path}")
+        assertEquals(Tile(3500, 3501), route.tail, "one step north clears the player (south-west corner 3500,3501)")
+    }
 }
