@@ -42,7 +42,7 @@ object ControlsSettingsInterfaceImportTool {
 
     /** 667 sprites already in the cache (old tab 261 and the run orb 750). */
     const val STONE = 761
-    const val STONE_ON = 4584
+    const val STONE_ON = 762 // 29-11 CONTROLS-OVERLAP: 4584 was the 667 profanity-filter button (bubble + red no-sign), not a red stone
     const val ICON_ACCEPT_AID = 665
     const val ICON_HOUSE = 676 // 29-11: 667 House Options icon of tab 261:13 (7909 = the green adventurer icon)
     const val ICON_DISPLAY = 1392
@@ -156,7 +156,8 @@ object ControlsSettingsInterfaceImportTool {
         add(Comp(box, 0, ROW_X, y + 17, ROW_W, DROP_H, 0, ops = listOf("Select"), opBase = label.removeSuffix(":"), onMouseOver = over, onMouseLeave = leave))
         rect(base + 2, 1, 1, ROW_W - 2, DROP_H - 2, box, BOX_FILL, filled = true)
         rect(base + 3, 0, 0, ROW_W, DROP_H, box, BOX_LINE)
-        text(base + ROW_VALUE, 6, 0, ROW_W - 26, DROP_H, box, f.p12, OPTIONS[0], alignX = 0)
+        // 29-11 CONTROLS-OVERLAP (owner photo): p12 ran into the arrow - smaller font, centred between the left edge and the arrow (OSRS)
+        text(base + ROW_VALUE, 2, 0, ROW_W - 22, DROP_H, box, f.p11, OPTIONS[0], alignX = 1)
         add(Comp(base + 5, TYPE_GRAPHIC, ROW_W - 18, 2, 16, 16, box, graphic = kb(316), vflip = true))
     }
 
