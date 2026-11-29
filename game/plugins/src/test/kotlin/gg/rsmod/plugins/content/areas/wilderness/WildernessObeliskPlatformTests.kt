@@ -204,6 +204,8 @@ class WildernessObeliskPlatformTests {
         val rider = player("destride", c.transform(1, -1))
         // "Set Destination" -> row 2 = "3: Level 27 Wilderness" (Obelisk.LEVEL_27), kept as the account attribute.
         activator.attr[gg.rsmod.game.model.attr.AttributeKey<Int>("obelisk_destination")] = 2
+        // OBELISK-A22-TEST 29-11: OSRS asks for the claimed hard Wilderness Diary (DIARIES-OSRS D6, obeliskHard) - easy/medium/hard = 3.
+        gg.rsmod.plugins.content.diaries.Diaries.setClaimed(activator, gg.rsmod.plugins.content.diaries.Diaries.Diary.WILDERNESS, 3)
         activate(activator, c, option = "teleport to destination")
         tick(TICKS_TO_ARRIVE)
         val expected = centres[2].transform(1, -1)
