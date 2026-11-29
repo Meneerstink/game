@@ -1,0 +1,69 @@
+{
+ "provenance": "SWEEP-LOCS-LADDERS (nachtrun 29-11, locs-sweep of all 4376 loc types): ladders and stairs that answered 'Nothing interesting happens' because GenericLadders finds no counterpart. Each destination is the Darkan 667/727 handler named in its source line (import-source/donors/darkan/world-server-dev).",
+ "teleports": [
+  {
+   "id": 2812,
+   "name": "feldip_hills_tunnel_down",
+   "option": "Climb-down",
+   "tile": {"x": 2575, "z": 3029, "height": 0},
+   "to": {"x": 2501, "z": 2989, "height": 0},
+   "source": "Darkan world/areas/feldip_hills/FeldipHills.java handleStairsAndTunnel: 2812 -> Tile.of(2501, 2989, 0) (2811 brings you back to 2574,3029,0)"
+  },
+  {
+   "id": 9084,
+   "name": "keldagrim_stairs_down",
+   "option": "Climb-down",
+   "tile": {"x": 2930, "z": 10196, "height": 0},
+   "to": {"x": 1939, "z": 4958, "height": 0},
+   "source": "Darkan world/areas/keldagrim/Keldagrim.kt stairs map: 9084 to Tile.of(1939, 4958, 0)"
+  },
+  {
+   "id": 9138,
+   "name": "keldagrim_stairs_up",
+   "option": "Climb-up",
+   "tile": {"x": 1939, "z": 4956, "height": 0},
+   "to": {"x": 2931, "z": 10196, "height": 0},
+   "source": "Darkan world/areas/keldagrim/Keldagrim.kt stairs map: 9138 to Tile.of(2931, 10196, 0)"
+  },
+  {
+   "id": 36306,
+   "name": "lunar_isle_mine_ladder_down",
+   "option": "Climb-down",
+   "tile": {"x": 2142, "z": 3944, "height": 0},
+   "to": {"x": 2329, "z": 10353, "height": 2},
+   "source": "Darkan world/areas/lunar_isle/LunarIsle.java handleLaddersDown: 36306 -> useStairs(827, Tile.of(2329, 10353, 2))"
+  },
+  {
+   "id": 39191,
+   "name": "armoured_zombie_ladder_up",
+   "option": "Climb-up",
+   "tile": {"x": 3241, "z": 9990, "height": 0},
+   "to": {"x": 3240, "z": 3607, "height": 0},
+   "source": "Darkan world/areas/wilderness/Wilderness.java handleArmouredZombieLadder: 39191 -> useStairs(828, Tile.of(3240, 3607, 0)) (Wilderness)"
+  },
+  {
+   "id": 20275,
+   "name": "sophanem_dungeon_ladder_down",
+   "option": "Climb-down",
+   "tile": {"x": 3315, "z": 2797, "height": 0},
+   "to": {"x": 2765, "z": 5131, "height": 0},
+   "source": "Darkan world/areas/sophanem/Sophanem.kt: 20275 -> useLadder(Tile.of(2765, 5131, 0)) without the Contact! quest (2799,5160 after it; that quest does not exist here)"
+  },
+  {
+   "id": 47144,
+   "name": "ghorrock_stairs_down_west",
+   "option": "Climb-Down",
+   "tile": {"x": 2906, "z": 3932, "height": 1},
+   "delta": {"x": 1, "z": 4, "height": -1},
+   "source": "Darkan world/areas/ghorrock/Ghorrock.java handleGhorrockstairs: 47144 rotation 0 -> player.transform(1, 4, -1) (both placements 2906,3932,1 and 2920,3932,1 have rotation 0, 667 map)"
+  },
+  {
+   "id": 47144,
+   "name": "ghorrock_stairs_down_east",
+   "option": "Climb-Down",
+   "tile": {"x": 2920, "z": 3932, "height": 1},
+   "delta": {"x": 1, "z": 4, "height": -1},
+   "source": "Darkan world/areas/ghorrock/Ghorrock.java handleGhorrockstairs: 47144 rotation 0 -> player.transform(1, 4, -1)"
+  }
+ ]
+}
