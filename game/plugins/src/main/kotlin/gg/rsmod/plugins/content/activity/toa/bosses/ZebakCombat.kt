@@ -12,7 +12,8 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.combat.poison
 
 /** Zebak oldid15351537; Strategies oldid15392814 lines807-839; Jug oldid15139696.
- * Owner21:5x: invocation-only blood attacks and path variants are excluded.
+ * TOA-INVOCATIONS deel 2 (owner 29-11, replaces 'Owner21:5x: no invocation blood attacks'): Not Just a Head / Arterial Spray /
+ * Blood Thinners / Upset Stomach as OSRS (Strategies 867-897, cache 2686 params, OpenRune ZebakBloodMagic as helper).
  * T18/T01: special layout/cadence, acid ramp and projectile split timings require measured inputs.
  */
 object ZebakCombat : CombatScript() {
@@ -29,13 +30,31 @@ object ZebakCombat : CombatScript() {
     const val CROC_MAX_HIT = 8
     val thresholds = listOf(85, 70, 55, 40)
     fun enraged(hp: Int, max: Int) = hp.toLong() * 4 < max
-    fun waterRadius(@Suppress("UNUSED_PARAMETER") upsetStomach: Boolean = false) = 2
-    fun acidRadius(@Suppress("UNUSED_PARAMETER") upsetStomach: Boolean = false) = 1
+    /** Upset Stomach (Strategies 896): acid and jug areas swap - acid 5x5, jug water 3x3. */
+    fun waterRadius(upsetStomach: Boolean = false) = if (upsetStomach) 1 else 2
+    fun acidRadius(upsetStomach: Boolean = false) = if (upsetStomach) 2 else 1
+    /** Not Just a Head: a blood spell replaces every 6th attack (every 8th while enraged) - OpenRune EVERY / EVERY_ENRAGED;
+     *  it alternates Blood Barrage on everyone and Blood Clouds. ONZEKER: OSRS cadence not published. */
+    fun bloodEvery(enraged: Boolean) = if (enraged) 8 else 6
+    /** Blood Barrage hits 3..5 (raid-level scaled), Protect from Magic blocks it; every landed hit heals Zebak 5 (OpenRune). */
+    const val BARRAGE_MIN = 3
+    const val BARRAGE_MAX = 5
+    const val BARRAGE_HEAL = 5
+    /** Arterial Spray (Strategies 876): bigger radius - the barrage also hits players within 2 instead of 1 of each target. */
+    fun barrageSplash(arterial: Boolean) = if (arterial) 2 else 1
+    /** Cache 2686 npc 11742 / 11743 stat op77 (hitpoints): a normal cloud 25, a thinned cloud 30 (Blood Thinners: three of them). */
+    const val CLOUD_HP = 25
+    const val THINNED_CLOUD_HP = 30
+    /** Blood Cloud Wiki: 'damage themselves by 2 for every tile they move' and leech 2 from an adjacent player; 4 ticks before the
+     *  first leech, a new target every 10-20 ticks (OpenRune LEECH / CLOUD_START_DELAY). */
+    const val CLOUD_LEECH = 2
+    const val CLOUD_START_DELAY = 4
     /** Cache2686 toa_zebak_vomit01-07 (all seven = acid tiles: toa-mistake-tracker ZebakDetector). */
     val ACID_LOCS = listOf(45570, 45571, 45572, 45573, 45574, 45575, 45576)
     /** ONZEKER T02: number of poison impacts per special (unpublished; kept at the earlier 10). */
     const val ACID_IMPACTS = 10
-    fun narrowedGap(base: Int, @Suppress("UNUSED_PARAMETER") path: Int) = base.coerceAtLeast(1)
+    /** Wiki Zebak 97: every two path levels the Tidal Waves gap is one tile tighter. */
+    fun narrowedGap(base: Int, path: Int) = (base - path / 2).coerceAtLeast(1)
     // Wiki: base7/4 ticks. Owner 21:5x: no path-specific speed changes.
     fun attackInterval(enraged: Boolean, @Suppress("UNUSED_PARAMETER") path: Int) = if (enraged) 4 else 7
     fun maxHit(style: CombatClass, c: ToaEncounterContext) = ToaScale.damage(if (style == CombatClass.MELEE) 38 else 16, c)
@@ -198,7 +217,71 @@ object ZebakCombat : CombatScript() {
                 specialUntil = tick + SPIT_TICKS + 3 * stats.speed + 17
             }
         }
+        private var bloodCount = 0
+        private var nextBarrage = true
+        private var cloudsSouth = false
+        private class Cloud(val npc: Npc, var target: Player?, var switchAt: Int, val startAt: Int, var last: Tile)
+        private val clouds = mutableListOf<Cloud>()
+        /** Blood Barrage on every player (+ splash on players near each target); landed hits heal Zebak. */
+        fun bloodBarrage() {
+            animate(if (isEnraged) 9626 else 9624); tail?.let { animate(if (isEnraged) 9627 else 9625, it) }
+            val live = players()
+            val radius = barrageSplash(inv("Arterial Spray"))
+            var healed = 0
+            live.forEach { target ->
+                val damage = ToaScale.damage(npc.world.random(BARRAGE_MIN..BARRAGE_MAX), context)
+                live.filter { it === target || it.tile.isWithinRadius(target.tile, radius) }.forEach { p ->
+                    if (p.isProtectedFrom(CombatClass.MAGIC)) return@forEach
+                    healed += BARRAGE_HEAL
+                    attack(p, damage, null, delay = 1, accuracy = false, minHit = damage)
+                    later(1) { if (eligible(p)) p.graphic(377) } // 667 spotanim 377 = blood barrage impact (OSRS spell_blood_barrage_impact)
+                }
+            }
+            if (healed > 0) later(1) { heal(healed) }
+        }
+        /** Blood Clouds from the north or south side (alternating); Blood Thinners = three thinned clouds instead of one. */
+        fun bloodClouds() {
+            animate(9632); tail?.let { animate(9633, it) }
+            // OpenRune ZebakCoords.BLOOD_CLOUDS north 3931,5413 / south 3934,5401 = our platform centre (3934,5408) -3,+5 / 0,-7.
+            val base = if (cloudsSouth) centre.transform(0, -7) else centre.transform(-3, 5)
+            val dz = if (cloudsSouth) 1 else -1
+            cloudsSouth = !cloudsSouth
+            val thinned = inv("Blood Thinners")
+            val tiles = if (thinned) (0..2).map { i -> base.transform(i, dz * (i / 2)) } else listOf(base)
+            tiles.forEach { t ->
+                val hp = if (thinned) THINNED_CLOUD_HP else CLOUD_HP
+                spawn(if (thinned) 11743 else 11742, t, CROC_STATS.copy(hp = hp), path = false, group = false)?.let { c ->
+                    c.combatDef = c.combatDef.copy(lifepoints = hp); c.setCurrentLifepoints(hp)
+                    clouds += Cloud(c, null, tick, tick + CLOUD_START_DELAY, Tile(c.tile))
+                }
+            }
+        }
+        private fun cloudsTick() {
+            if (clouds.isEmpty()) return
+            val live = players()
+            clouds.toList().forEach { cloud ->
+                val c = cloud.npc
+                if (!c.isSpawned() || c.isDead()) { clouds.remove(cloud); return@forEach }
+                val moved = maxOf(kotlin.math.abs(c.tile.x - cloud.last.x), kotlin.math.abs(c.tile.z - cloud.last.z))
+                cloud.last = Tile(c.tile)
+                if (moved > 0) {
+                    c.setCurrentLifepoints((c.getCurrentLifepoints() - CLOUD_LEECH * moved).coerceAtLeast(0))
+                    if (c.getCurrentLifepoints() <= 0) { clouds.remove(cloud); remove(c); return@forEach }
+                }
+                if (cloud.target?.let { it !in live } != false || tick >= cloud.switchAt) {
+                    cloud.target = live.filter { it !== cloud.target }.minByOrNull { it.tile.getDistance(c.tile) } ?: cloud.target?.takeIf { it in live }
+                    cloud.switchAt = tick + 10 + npc.world.random(10)
+                }
+                cloud.target?.let { t -> if (distance(t.tile, c.tile, c.getSize()) > 1) c.walkTo(t.tile) else c.stopMovement() }
+                if (tick < cloud.startAt) return@forEach
+                live.filter { distance(it.tile, c.tile, c.getSize()) <= 1 }.forEach { p ->
+                    attack(p, CLOUD_LEECH, null, accuracy = false, minHit = CLOUD_LEECH)
+                    c.setCurrentLifepoints(minOf(c.getMaximumLifepoints(), c.getCurrentLifepoints() + CLOUD_LEECH))
+                }
+            }
+        }
         override fun onTick() {
+            cloudsTick()
             bleeding.toMap().forEach { (p, state) ->
                 if (!eligible(p) || tick >= state.first) bleeding.remove(p)
                 else {
@@ -243,6 +326,13 @@ object ZebakCombat : CombatScript() {
             }
             // Roar callbacks may have extended nextAttack while starting this special.
             if (tick < nextAttack) return
+            if (inv("Not Just a Head") && ++bloodCount >= bloodEvery(isEnraged)) {
+                bloodCount = 0
+                if (nextBarrage) bloodBarrage() else bloodClouds()
+                nextBarrage = !nextBarrage
+                nextAttack = tick + pathAttackInterval(this)
+                return
+            }
             autoSelector(this).let { auto ->
                 animate(if (auto.style == CombatClass.MELEE) { if (isEnraged) 9622 else 9620 } else { if (isEnraged) 9626 else 9624 })
                 tail?.let { animate(if (auto.style == CombatClass.MELEE) { if (isEnraged) 9623 else 9621 } else { if (isEnraged) 9627 else 9625 }, it) }
@@ -257,7 +347,6 @@ object ZebakCombat : CombatScript() {
                     }
                 }
             }
-            // Owner: blood attacks belong to Not Just a Head and are disabled in simplified ToA.
             nextAttack = tick + pathAttackInterval(this)
         }
         /** One spat object (jug / rock / acid) flying from Zebak's mouth to the tile where it will appear SPIT_FLIGHT ticks later. */
@@ -272,7 +361,7 @@ object ZebakCombat : CombatScript() {
                 .setTimes(delay = 0, lifespan = SPIT_FLIGHT * 30).build())
         }
         fun addAcid(centre: Tile) {
-            val radius = acidRadius()
+            val radius = acidRadius(inv("Upset Stomach"))
             for (dx in -radius..radius) for (dz in -radius..radius) {
                 val tile = centre.transform(dx, dz)
                 // Cache2686 loc45570 toa_zebak_vomit01 is a non-clipping1x1 tile (50-loc-defs).
@@ -324,7 +413,7 @@ object ZebakCombat : CombatScript() {
             leaveWater(p)
         }
         fun shatterJug(jug: Npc) {
-            val centre = Tile(jug.tile); val radius = waterRadius()
+            val centre = Tile(jug.tile); val radius = waterRadius(inv("Upset Stomach"))
             clearAcid { it.height == centre.height && it.isWithinRadius(centre, radius) }
             gfx(2192, centre); jugs.remove(jug); specialNpcs.remove(jug); remove(jug)
         }

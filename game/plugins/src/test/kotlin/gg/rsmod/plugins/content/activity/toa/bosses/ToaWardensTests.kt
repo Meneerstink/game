@@ -252,11 +252,22 @@ class ToaWardensTests {
         assertEquals(WardensCombat.Warden.ELIDINIS, WardensCombat.phaseTwo(false))
         assertEquals(WardensCombat.Warden.ELIDINIS, WardensCombat.opposite(WardensCombat.phaseTwo(true)))
     }
-    @Test fun `simplified P3 cadence stays seven ticks even with obsolete flags`() {
+    @Test fun `P3 slam cadence 7, Overclocked 6, Overclocked 2 4, Insanity 3`() {
         assertEquals(7, WardensCombat.slamInterval(emptySet()))
-        assertEquals(7, WardensCombat.slamInterval(setOf("Overclocked")))
-        assertEquals(7, WardensCombat.slamInterval(setOf("Overclocked", "Overclocked 2")))
-        assertEquals(7, WardensCombat.slamInterval(setOf("Overclocked", "Overclocked 2", "Insanity")))
+        assertEquals(6, WardensCombat.slamInterval(setOf("Overclocked")))
+        assertEquals(4, WardensCombat.slamInterval(setOf("Overclocked", "Overclocked 2")))
+        assertEquals(3, WardensCombat.slamInterval(setOf("Overclocked", "Overclocked 2", "Insanity")))
+    }
+    @Test fun `Wardens invocation rates - haste, acceleration, penetration, insanity`() {
+        assertEquals(4, WardensCombat.p1PulseInterval(false)); assertEquals(3, WardensCombat.p1PulseInterval(true))
+        assertEquals(7, WardensCombat.p2AttackInterval(WardensCombat.Warden.ELIDINIS, false))
+        assertEquals(7, WardensCombat.p2AttackInterval(WardensCombat.Warden.TUMEKEN, true))
+        assertEquals(4, WardensCombat.obeliskEvery(false)); assertEquals(3, WardensCombat.obeliskEvery(true))
+        assertEquals(26, WardensCombat.obeliskMax(false)); assertEquals(39, WardensCombat.obeliskMax(true))
+        assertEquals(8, WardensCombat.enrageRowInterval(false)); assertEquals(5, WardensCombat.enrageRowInterval(true))
+        assertEquals(4, WardensCombat.phantomInterval(11777, true)); assertEquals(6, WardensCombat.phantomInterval(11777, false))
+        assertEquals(20, WardensCombat.siphonWindow(false, 5)); assertEquals(14, WardensCombat.siphonWindow(true, 5))
+        assertEquals(20, WardensCombat.siphonWindow(true, 8))
     }
     @Test fun `combined slam leaves the centre column safe and side slams require opposite half`() {
         for (x in -8..8) {

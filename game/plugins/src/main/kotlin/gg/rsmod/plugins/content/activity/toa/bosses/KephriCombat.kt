@@ -45,11 +45,21 @@ object KephriCombat : CombatScript() {
     fun healingSwarms(intermission: Int): Int = when (intermission) { 1 -> 18; 2 -> 14; else -> 0 }
     fun firstSwarmInterval(index: Int): Int { require(index in 0..27); return when (index) { in 0..3 -> 4; in 4..7 -> 3; in 8..11 -> 2; else -> 1 } }
     fun arcaneHitCount(size: Int) = 2 + size // Current individual Arcane page: misses count; thralls/burn do not.
-    fun overlords(breakNumber: Int, @Suppress("UNUSED_PARAMETER") more: Boolean = false): Set<Int> = when (breakNumber) {
-        1 -> setOf(ToaBossNpcs.SPITTING)
-        2 -> setOf(ToaBossNpcs.SOLDIER, ToaBossNpcs.ARCANE)
+    /** More Overlords (Strategies 1026): an additional scarab - a Soldier Scarab at the first threshold, a Spitting Scarab at the second. */
+    fun overlords(breakNumber: Int, more: Boolean = false): Set<Int> = when (breakNumber) {
+        1 -> if (more) setOf(ToaBossNpcs.SPITTING, ToaBossNpcs.SOLDIER) else setOf(ToaBossNpcs.SPITTING)
+        2 -> if (more) setOf(ToaBossNpcs.SOLDIER, ToaBossNpcs.ARCANE, ToaBossNpcs.SPITTING) else setOf(ToaBossNpcs.SOLDIER, ToaBossNpcs.ARCANE)
         else -> emptySet()
     }
+    /** Lively Larvae (Strategies 1018): dark eggs 2 -> 3..5 (OpenRune LIVELY_MIN/MAX). */
+    fun darkEggs(lively: Boolean, roll: Int = 0): Int = if (lively) 3 + roll.coerceIn(0, 2) else 2
+    /** Blowing Mud (Strategies 1034): Dung Strike targets two players (no effect solo). */
+    fun dungTargetCount(blowingMud: Boolean, live: Int): Int = minOf(live, if (blowingMud) 2 else 1)
+    /** Aerial Assault (Strategies 1052): 3x3 instead of one tile and more damage (OpenRune AERIAL_MAX_HIT 30 vs 24; ONZEKER exact). */
+    fun fireballRadius(aerial: Boolean) = if (aerial) 1 else 0
+    fun fireballMax(aerial: Boolean) = if (aerial) 30 else 24
+    /** Medic! (Strategies 1044): a Scarab Swarm from the arena edge every 12 ticks outside the shield phases (OpenRune MEDIC_INTERVAL). */
+    const val MEDIC_INTERVAL = 12
     override suspend fun handleSpecialCombat(it: QueueTask) {
         val npc = it.npc
         if (npc.attr[ToaEncounter.SESSION]?.closed != false) ToaEncounter.context(npc)?.let { ToaEncounter.attach(npc, it, ::Session) }
@@ -70,7 +80,7 @@ object KephriCombat : CombatScript() {
         val overlords = mutableMapOf<Int, Npc>()
         val agile = mutableSetOf<Npc>()
         var autoDirector: (Session) -> Unit = { s -> s.fireball(s.players().map { Tile(it.tile) }, 4,
-            24, 1, 3) } // ONZEKER T01/T14: seq9575=4ticks; base24 from infobox.
+            fireballMax(s.inv("Aerial Assault")), 1, 3) } // ONZEKER T01/T14: seq9575=4ticks; base24 from infobox.
         var specialDirector: (Session) -> Unit = { it.defaultSpecial() }
         var rechargeDirector: (Session) -> Unit = { it.defaultRecharge() }
         var dungDirector: (Session, List<Player>) -> Unit = { s, victims -> s.defaultDung(victims) }
@@ -95,13 +105,14 @@ object KephriCombat : CombatScript() {
             // ONZEKER T14: which special comes first; they alternate Dung Strike / Mass Incubation (dung in its place with too many scarabs).
             ++autoCount
             agile.removeAll { !it.isSpawned() || it.isDead() }
-            val limit = 2 // ONZEKER T15: base two dark eggs; exact active scarab cap remains unpublished.
+            // ONZEKER T15: base two dark eggs; exact active scarab cap remains unpublished. Lively Larvae: 3..5 dark eggs.
+            val limit = darkEggs(inv("Lively Larvae"), npc.world.random(2))
             if (autoCount % 2 == 1 || agile.size >= limit) defaultDung(dungTargets()) else {
                 val placements = linkedMapOf<Tile, Boolean>()
-                // ONZEKER T02/T15: two base light/dark pairs evenly distributed around Kephri; no invocation variant.
+                // ONZEKER T02/T15: two base light/dark pairs evenly distributed around Kephri; extra dark eggs continue the pattern.
                 repeat(limit) { i ->
                     placements[centre.transform(if (i % 2 == 0) -6 else 6, i * 3 - 5)] = true
-                    placements[centre.transform(i * 3 - 5, if (i % 2 == 0) -6 else 6)] = false
+                    if (i < 2) placements[centre.transform(i * 3 - 5, if (i % 2 == 0) -6 else 6)] = false
                 }
                 // ToA Extended Kephri TICK_COUNT_EGG = 15: an egg hatches/explodes 15 ticks after it lands. Explosion = published boss max24.
                 incubation(placements, 15, 24, limit)
@@ -278,7 +289,7 @@ object KephriCombat : CombatScript() {
             } else {
                 phase = Phase.RECHARGE; animate(9579)
                 ToaBossFx.spot(2142)?.let { npc.graphic(it) } // Cache KEPHRI_SHIELD_DEAD.
-                overlords(shieldBreaks).forEach { id ->
+                overlords(shieldBreaks, inv("More Overlords")).forEach { id ->
                     val tile = minionTiles[id] ?: when (id) {
                         ToaBossNpcs.ARCANE -> centre.transform(6, -6)
                         ToaBossNpcs.SPITTING -> centre.transform(6, 6)
@@ -291,6 +302,7 @@ object KephriCombat : CombatScript() {
         }
         override fun onTick() {
             minionsTick()
+            if (phase == Phase.SHIELD && tick > 0 && tick % MEDIC_INTERVAL == 0 && inv("Medic!")) medicSwarm()
             // Strategies0969: bomber scarabs continue the dodgeable auto during shield recharge.
             if (tick >= nextAttack) {
                 if (phase == Phase.SHIELD && fireballsBeforeSpecial <= 0) { specialDirector(this); fireballsBeforeSpecial = 5 }
@@ -323,7 +335,7 @@ object KephriCombat : CombatScript() {
             targetTiles.forEach { t -> if (shadow >= 0) gfx(shadow, t) }
             later(impact) {
                 targetTiles.forEach { gfx(BOMB_EXPLOSIONS[npc.world.random(BOMB_EXPLOSIONS.lastIndex)], it) }
-                val radius = 0
+                val radius = fireballRadius(inv("Aerial Assault"))
                 players().filter { p -> targetTiles.any { p.tile.isWithinRadius(it, radius) } }.forEach {
                     attack(it, ToaScale.damage(baseMax, context), CombatClass.MAGIC, accuracy = false,
                         protectedNumerator = protectionNumerator, protectedDenominator = protectionDenominator)
@@ -333,7 +345,7 @@ object KephriCombat : CombatScript() {
         fun dungTargets(all: Boolean = phase == Phase.FINAL): List<Player> {
             val live = players()
             if (live.isEmpty() || all) return live
-            val amount = 1
+            val amount = dungTargetCount(inv("Blowing Mud"), live.size)
             val selected = (0 until amount).map { live[(dungIndex + it) % live.size] }
             dungIndex = (dungIndex + amount) % live.size
             return selected
@@ -491,6 +503,28 @@ object KephriCombat : CombatScript() {
                     later(arrivalDelay(tile)) { arrive(8) } // ONZEKER T14:8extra ticks uses measured wakeup rounded7+one travel tick.
                 }
             } }
+        }
+        /** Medic!: one Scarab Swarm from a random edge spot walks to Kephri and restores her shield (same heal as a recharge swarm). */
+        fun medicSwarm() {
+            val edges = listOf(centre.transform(7, 3), centre.transform(7, -5), centre.transform(1, -9),
+                centre.transform(-8, -5), centre.transform(-8, 3), centre.transform(1, 7))
+            val tile = edges[npc.world.random(edges.lastIndex)]
+            val heal = (ToaScale.hp(STATS.hp, context) / (10 + context.partySize - 1)).coerceAtLeast(1)
+            val cap = ToaScale.hp(STATS.hp, context) * 115 / 100
+            spawn(ToaBossNpcs.SWARM, tile, SWARM_STATS)?.let { swarm ->
+                maxPlayerHits(swarm)
+                ToaBossFx.weakness(swarm, gg.rsmod.plugins.content.combat.formula.ElementalWeakness.Element.FIRE, 40)
+                animate(9605, swarm); swarm.walkTo(npc.tile)
+                fun arrive(left: Int) {
+                    if (!swarm.isSpawned() || swarm.isDead()) return
+                    if (distance(swarm.tile) <= 1) {
+                        if (phase == Phase.SHIELD) { animate(9607, swarm); shield = minOf(cap, shield + heal); npc.setCurrentLifepoints(maxOf(1, shield)) }
+                        remove(swarm)
+                    } else if (left <= 0) remove(swarm)
+                    else { swarm.walkTo(npc.tile); later(1) { arrive(left - 1) } }
+                }
+                later(tile.getDistance(centre).coerceAtLeast(1)) { arrive(8) }
+            }
         }
         override fun close() {
             cleanupDung.forEach { it() }; cleanupDung.clear(); dung.clear(); eggs.clear(); overlords.clear(); agile.clear(); maxHitTargets.clear(); arcaneCharge.clear(); soldierNext.clear()

@@ -23,7 +23,11 @@ object AkkhaCombat : CombatScript() {
     val SHADOW_STATS = STATS.copy(hp = 70, defence = 30)
     // Wiki infobox gives 55 as overall max, not a complete per-style table. Do not silently use 55 for all three styles.
     const val PUBLISHED_MAX = 55
-    fun autosBeforeSpecial(@Suppress("UNUSED_PARAMETER") stayVigilant: Boolean = false) = 6
+    // TOA-INVOCATIONS deel 2 (owner 29-11: invocations as OSRS): Strategies 1128 'every seven attacks (six with Stay Vigilant)'.
+    fun autosBeforeSpecial(stayVigilant: Boolean = false) = if (stayVigilant) 5 else 6
+    /** Stay Vigilant (Wiki Akkha 57, Mod Ash 17-03-2025): 1/4 roll after an auto, 1/5 after a special, minimum two attacks per style. */
+    fun vigilantSwitchOdds(afterSpecial: Boolean) = if (afterSpecial) 5 else 4
+    const val VIGILANT_MIN_STYLE_ATTACKS = 2
     fun nextStyle(style: CombatClass) = when (style) {
         CombatClass.MELEE -> CombatClass.RANGED
         CombatClass.RANGED -> CombatClass.MAGIC
@@ -31,10 +35,13 @@ object AkkhaCombat : CombatScript() {
     }
     fun shadowThreshold(stage: Int, max: Int): Int = max * (80 - 20 * stage) / 100
     fun enrageHits(size: Int) = 3 + size - 1
-    fun blastInterval(@Suppress("UNUSED_PARAMETER") feelingSpecial: Boolean = false) = 4
+    // Feeling Special? (Strategies 1221): 'Memory Blast will only provide two ticks for players to move between safe quadrants'.
+    fun blastInterval(feelingSpecial: Boolean = false) = if (feelingSpecial) 2 else 4
     // ONZEKER T12:4-flash2tick preview+1teleport tick; orbs expire after base memory but before path2+ memory (Strategies1142).
-    fun trailDuration(feelingSpecial: Boolean) = 3 + 5 * blastInterval(feelingSpecial)
-    fun extraMemoryBursts(@Suppress("UNUSED_PARAMETER") path: Int) = 0
+    // The trail length does not change with Feeling Special? (only an extra orb in front), so it keeps the base interval.
+    @Suppress("UNUSED_PARAMETER") fun trailDuration(feelingSpecial: Boolean) = 3 + 5 * blastInterval(false)
+    // Wiki Akkha 70: every two path levels = an additional Memory Blast iteration (OpenRune: max 2 extra).
+    fun extraMemoryBursts(path: Int) = minOf(2, path / 2)
     fun orbDamage(beforeCap: Int, protected: Boolean, quiet: Boolean = false): Int = minOf(25, ToaProtection.damage(beforeCap, protected, 3, 4, quiet))
     enum class Quadrant { FIRE, SHADOW, LIGHTNING, ICE }
     fun quadrant(t: Tile, centre: Tile): Quadrant = when {
@@ -68,6 +75,7 @@ object AkkhaCombat : CombatScript() {
             set(value) {
                 val changed = value != field
                 field = value
+                if (changed) styleAttacks = 0
                 if (!enraged) showProtection()
                 // Wiki Akkha Changes 14 Sep 2022: "Players will now stop attacking when Akkha changes attack styles/protection prayers"
                 // (never reverted): every player attacking him loses the target and has to click Attack again.
@@ -76,6 +84,10 @@ object AkkhaCombat : CombatScript() {
                 }
             }
         var autos = 0
+        /** Attacks (autos + specials) in the current style - Stay Vigilant needs at least two before a switch. */
+        var styleAttacks = 0
+        /** Test hook: the Stay Vigilant roll (odds 4 or 5 -> true = switch). */
+        var vigilantRoll: (Int) -> Boolean = { odds -> npc.world.random(odds - 1) == 0 }
         var shadowStage = 0
         var enraged = false
         var successfulHits = 0
@@ -173,12 +185,22 @@ object AkkhaCombat : CombatScript() {
             follow(tank)
             val meleeTarget = live.firstOrNull { distance(it.tile) == 0 } ?: tank
             if (style == CombatClass.MELEE && !meleeReach(meleeTarget.tile)) return
-            if (autos >= autosBeforeSpecial()) {
+            val vigilant = inv("Stay Vigilant")
+            if (autos >= autosBeforeSpecial(vigilant)) {
                 specialDirector(this)
-                autos = 0; style = nextStyle(style); lastAttack = tick; retarget()
+                autos = 0; styleAttacks++
+                // Without Stay Vigilant he changes style after every special; with it only on the 1/5 roll (Wiki Akkha 57).
+                if (!vigilant || vigilantSwitch(afterSpecial = true)) style = nextStyle(style)
+                lastAttack = tick; retarget()
             } else {
                 val spec = autoEvidence[style] ?: baseAutos.getValue(style)
                 run {
+                    // Keep Back (Strategies 1203): ranged/magic attacks also deal melee damage to anyone next to him; the melee
+                    // strike lands first and has no animation, so it is fired before the ranged/magic attack.
+                    if (style != CombatClass.MELEE && inv("Keep Back")) {
+                        val melee = autoEvidence[CombatClass.MELEE] ?: baseAutos.getValue(CombatClass.MELEE)
+                        live.filter { meleeReach(it.tile) }.forEach { melee.fire(this, it) }
+                    }
                     animate(when (style) { CombatClass.MELEE -> 9770; CombatClass.RANGED -> 9772; else -> 9774 })
                     val victims = if (style == CombatClass.MELEE) live.filter { it.tile.isWithinRadius(meleeTarget.tile, 1) && meleeReach(it.tile) } else live
                     victims.forEach { spec.fire(this, it) }
@@ -186,12 +208,16 @@ object AkkhaCombat : CombatScript() {
                     if (style == CombatClass.MAGIC) later(spec.delay) { victims.filter { eligible(it) }.forEach { p -> ToaBossFx.spot(2254)?.let { p.graphic(it) } } }
 
                 }
-                autos++
+                autos++; styleAttacks++
                 // Wiki Akkha57: the minute counts inability to attack, not time spent in the current style.
                 lastAttack = tick
+                if (vigilant && vigilantSwitch(afterSpecial = false)) style = nextStyle(style)
             }
             nextAttack = tick + stats.speed
         }
+        /** Stay Vigilant: random style switch (still melee -> ranged -> magic), never before two attacks in the style. */
+        private fun vigilantSwitch(afterSpecial: Boolean): Boolean =
+            styleAttacks >= VIGILANT_MIN_STYLE_ATTACKS && vigilantRoll(vigilantSwitchOdds(afterSpecial))
         fun retarget() {
             target = tank(players().map { p -> Tank(p, p.tile.getDistance(npc.getCentreTile()),
                 (5..9).maxOf { p.equipmentBonuses[it] }, p.equipment[3]?.let {
@@ -200,21 +226,28 @@ object AkkhaCombat : CombatScript() {
         }
         private fun defaultSpecial() {
             // ONZEKER T12: Wiki lists the choices but no weights; uniform selection among legal specials.
-            val choices = if (context.partySize == 1) listOf(0, 2) else listOf(0, 1, 2)
-            val selected = listOf(choices[npc.world.random(choices.lastIndex)])
+            // Double Trouble (Strategies 1139 + OpenRune AkkhaEncounter.pickSpecial): two specials at once = Trailing Orbs together
+            // with Memory Blast or Detonate; solo (no Detonate) that is always Memory Blast + Trailing Orbs.
+            val double = inv("Double Trouble")
+            val feeling = inv("Feeling Special?")
+            val solo = context.partySize == 1
+            val choices = if (double) (if (solo) listOf(0) else listOf(0, 1)) else if (solo) listOf(0, 2) else listOf(0, 1, 2)
+            val selected = listOf(choices[npc.world.random(choices.lastIndex)]) + (if (double) listOf(2) else emptyList())
             selected.forEach { choice -> when (choice) {
                 0 -> {
-                    val count = 4 // ONZEKER T12: four base flashes, one per arena quadrant.
+                    // ONZEKER T12: four base flashes, one per arena quadrant; Wiki Akkha 70: +1 per two path levels.
+                    val count = 4 + extraMemoryBursts(context.pathLevel)
                     val pattern = mutableListOf(Quadrant.values()[npc.world.random(3)])
                     repeat(count - 1) {
                         val options = Quadrant.values().filter { adjacent(pattern.last(), it) }
                         pattern += options[npc.world.random(options.lastIndex)]
                     }
                     // ONZEKER T12: flash2ticks=stomp seq9788(60cycles), disappear1tick=seq9784(30cycles), impact after full preview.
-                    memoryBlast(pattern, count * 2 + 1, 22)
+                    memoryBlast(pattern, count * 2 + 1, 22, feeling)
                 }
-                1 -> detonate(stats.speed, 22, false)
-                else -> trail(players().associateWith { Tile(it.tile) }, trailDuration(false), 1, stats.speed, 22)
+                // Feeling Special?: 'the Detonate attack CAN trigger in a cross-shape' - OpenRune rolls 1/2.
+                1 -> detonate(stats.speed, 22, feeling && npc.world.random(1) == 0)
+                else -> trail(players().associateWith { Tile(it.tile) }, trailDuration(feeling), 1, stats.speed, 22, feeling)
             } }
         }
         private fun defaultOrbs() {
@@ -276,7 +309,7 @@ object AkkhaCombat : CombatScript() {
             choices.randomOrNull()?.let { npc.moveTo(it); animate(9785) }
         }
         /** Validate the whole pattern before scheduling anything; adjacent flash rule is not a diagonal random walk. */
-        fun memoryBlast(pattern: List<Quadrant>, firstImpact: Int, baseDamage: Int) {
+        fun memoryBlast(pattern: List<Quadrant>, firstImpact: Int, baseDamage: Int, feelingSpecial: Boolean = false) {
             require(pattern.isNotEmpty() && pattern.zipWithNext().all { adjacent(it.first, it.second) })
             require(firstImpact >= 0 && baseDamage >= 0)
             memoryActive = true; npc.stopMovement(); animate(9784); message("Sections of the room start to glow...")
@@ -289,7 +322,7 @@ object AkkhaCombat : CombatScript() {
             // S1130: Akkha disappears throughout Memory Blast, not just for the disappearance animation.
             // Cache9784 is one tick long. Hide after that clip and restore visibility before the return clip.
             later(1) { npc.invisible = true }
-            val interval = blastInterval()
+            val interval = blastInterval(feelingSpecial)
             pattern.forEachIndexed { i, safe -> later(firstImpact + i * interval) {
                 // Strategies1130 + Wiki Fighting_Akkha image: all three unsafe quadrants erupt, even with no player standing there.
                 AkkhaArena.blastTiles(centre, safe).forEach { t -> gfx(AkkhaArena.impactSpot(quadrant(t, centre)), t) }
@@ -342,7 +375,7 @@ object AkkhaCombat : CombatScript() {
             npc.timers.remove(gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER)
             slowUntil.clear(); previousDelay.clear(); burning.clear(); shadows.clear(); super.close()
         }
-        fun trail(previous: Map<Player, Tile>, duration: Int, armDelay: Int, orbLife: Int, baseDamage: Int) {
+        fun trail(previous: Map<Player, Tile>, duration: Int, armDelay: Int, orbLife: Int, baseDamage: Int, feelingSpecial: Boolean = false) {
             require(duration > 0 && armDelay >= 0 && orbLife > 0)
             message("Magical orbs begin to materialise around you!")
             val last = previous.toMutableMap()
@@ -352,6 +385,9 @@ object AkkhaCombat : CombatScript() {
                     val old = last.put(p, Tile(p.tile)) ?: return@forEach
                     if (!sameTile(old, p.tile)) {
                         trailOrb(old, armDelay, orbLife, baseDamage)
+                        // Feeling Special? (Strategies 1221): an additional orb in front of the player (walking or running) =
+                        // one step further along the move just made (OpenRune AkkhaTrail: now + (now - before)).
+                        if (feelingSpecial) trailOrb(p.tile.transform(p.tile.x - old.x, p.tile.z - old.z), armDelay, orbLife, baseDamage)
                     }
                 }
                 later(1) { sample(left - 1) }

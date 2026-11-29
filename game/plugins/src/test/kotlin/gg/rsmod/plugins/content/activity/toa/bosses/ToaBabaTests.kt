@@ -199,7 +199,9 @@ class ToaBabaTests {
     }
     @Test fun `default baboon count remains within published two to four for all groups`() {
         assertEquals(listOf(2, 2, 2, 2, 3, 3, 4, 4), (1..8).map(BabaCombat::baboonCount))
-        assertEquals(BabaCombat.rollingInterval(true), BabaCombat.rollingInterval(false))
+        // Boulderdash doubles the boulder speed, same phase length (twice the rows).
+        assertEquals(6, BabaCombat.rollingInterval(false)); assertEquals(3, BabaCombat.rollingInterval(true))
+        assertEquals(10, BabaCombat.rollingRows(false)); assertEquals(20, BabaCombat.rollingRows(true))
     }
     @Test fun `2025 melee prayer fully blocks Ba-Ba and ignores obsolete Quiet Prayers`() {
         assertEquals(0, ToaProtection.damage(24, true))
@@ -226,11 +228,22 @@ class ToaBabaTests {
         assertFalse(BabaCombat.validCracks(listOf(0, 1, 2, 3, 4, 3, 2, 1, 2, 3)), "initial safe lane is one of the middle three")
         assertFalse(BabaCombat.validCracks(listOf(1, 4, 3, 2, 1, 2, 3, 2, 1, 0)), "may not shift three columns")
         assertFalse(BabaCombat.validCracks(List(9) { 2 }))
-        assertEquals(List(7) { 25 }, (0..6).map(BabaCombat::crackedHp))
+        assertEquals(listOf(25, 25, 27, 27, 31, 31, 31), (0..6).map(BabaCombat::crackedHp)) // Wiki Ba-Ba 65
+        assertTrue(BabaCombat.validCracks(listOf(1, 3, 4, 2, 0, 2, 3, 1, 0, 2, 1, 3, 4, 2, 0, 2, 3, 1, 0, 2), 20))
     }
     @Test fun `boulder health follows its published half group scaling and ignores raid level`() {
-        assertEquals(listOf(25, 36, 47, 55, 62, 70, 77, 85), (1..8).map(BabaCombat::boulderHp))
+        assertEquals(listOf(25, 36, 47, 55, 62, 70, 77, 85), (1..8).map { BabaCombat.boulderHp(it) })
         assertFailsWith<IllegalArgumentException> { BabaCombat.boulderHp(9) }
+    }
+    @Test fun `Shaking Things Up is 5x5 plus arms at three, Gotta Have Faith adds missing prayer over five, pit rows`() {
+        val c = Tile(100, 100)
+        assertEquals(13, BabaCombat.shockwaveTiles(c).size); assertEquals(29, BabaCombat.shakingShockwaveTiles(c).size)
+        assertTrue(Tile(103, 100) in BabaCombat.shakingShockwaveTiles(c)); assertFalse(Tile(102, 102).let { it !in BabaCombat.shakingShockwaveTiles(c) })
+        assertEquals(0, BabaCombat.faithBonus(99, 99)); assertEquals(19, BabaCombat.faithBonus(99, 0)); assertEquals(0, BabaCombat.faithBonus(99, 120))
+        val origin = Tile(3804, 5406)
+        assertTrue(BabaCombat.inPitRows(origin, Tile(3798, 5406))); assertTrue(BabaCombat.inPitRows(origin, Tile(3798, 5410)))
+        assertFalse(BabaCombat.inPitRows(origin, Tile(3798, 5411))); assertFalse(BabaCombat.inPitRows(origin, Tile(3798, 5405)))
+        assertEquals(3798, BabaCombat.wallX(origin))
     }
     @Test fun `rock throw spends blocker health and all blocker kinds null the player hit`() {
         assertEquals(10, BabaCombat.blockerDamage(BabaCombat.BlockerKind.DEBRIS))

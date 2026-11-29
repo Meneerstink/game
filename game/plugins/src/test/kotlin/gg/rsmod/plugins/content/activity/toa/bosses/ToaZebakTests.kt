@@ -101,14 +101,14 @@ class ToaZebakTests {
         repeat(10) { s.cycle() }
         assertTrue(s.pending.isEmpty(), "crossing four thresholds during enrage must not enqueue delayed specials")
     }
-    @Test fun `simplified encounters ignore an old Upset Stomach flag and keep base acid size`() {
-        assertEquals(2, ZebakCombat.waterRadius(false)); assertEquals(2, ZebakCombat.waterRadius(true))
-        assertEquals(1, ZebakCombat.acidRadius(false)); assertEquals(1, ZebakCombat.acidRadius(true))
+    @Test fun `Upset Stomach swaps acid and jug areas, base encounter keeps base acid size`() {
+        assertEquals(2, ZebakCombat.waterRadius(false)); assertEquals(1, ZebakCombat.waterRadius(true)) // Upset Stomach: jugs 3x3
+        assertEquals(1, ZebakCombat.acidRadius(false)); assertEquals(2, ZebakCombat.acidRadius(true)) // Upset Stomach: acid 5x5
         val f = ToaTestFixture()
         val s = ZebakCombat.Session(f.npc, ToaTestContext())
         s.addAcid(Tile(3200, 3200)); assertEquals(9, s.acid.size)
         val upset = ZebakCombat.Session(f.npc, ToaTestContext(invocations = setOf("Upset Stomach")))
-        upset.addAcid(Tile(3200, 3200)); assertEquals(9, upset.acid.size)
+        upset.addAcid(Tile(3200, 3200)); assertEquals(25, upset.acid.size) // Strategies 896: 5x5
     }
     @Test fun `poison splatter always hits the impact tile, stays inside its 3x3 and never on a rock`() {
         // N609 14-11: wiki Strategies0819 'random tile ... may splatter additional times in a 3x3 radius around the impact tile'
@@ -138,8 +138,8 @@ class ToaZebakTests {
         repeat(7) { s.cycle() }
         assertEquals(0, rock.hp)
     }
-    @Test fun `legacy path levels cannot narrow the base wave gap`() {
-        assertEquals(List(7) { 5 }, (0..6).map { ZebakCombat.narrowedGap(5, it) })
+    @Test fun `every two path levels narrow the wave gap by one tile`() {
+        assertEquals(listOf(5, 5, 4, 4, 3, 3, 2), (0..6).map { ZebakCombat.narrowedGap(5, it) }) // Wiki Zebak 97
     }
     @Test fun `close removes persistent acid rocks and queued roar without late damage`() {
         val f = ToaTestFixture(); val s = ZebakCombat.Session(f.npc, ToaTestContext())

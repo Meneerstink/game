@@ -51,7 +51,28 @@ object WardensCombat : CombatScript() {
     val P3_ENTRY = Tile(3936, 5156, 1)
     fun phaseTwo(blockedWest: Boolean) = if (blockedWest) Warden.TUMEKEN else Warden.ELIDINIS
     fun opposite(warden: Warden) = if (warden == Warden.ELIDINIS) Warden.TUMEKEN else Warden.ELIDINIS
-    fun slamInterval(@Suppress("UNUSED_PARAMETER") invocations: Set<String>): Int = 7 // Owner: no Overclocked/Insanity.
+    // TOA-INVOCATIONS deel 2 (owner 29-11, replaces 'no Overclocked/Insanity'): Strategies 1621-1640 + T20 detail 7/6/4/3
+    // (OpenRune SLAM_RATE 7, OVERCLOCKED 6, OVERCLOCKED_2 4, INSANITY 3; Overclocked 2 needs Overclocked, Insanity needs Overclocked 2).
+    fun slamInterval(invocations: Set<String>): Int = when {
+        "Insanity" in invocations -> 3
+        "Overclocked 2" in invocations -> 4
+        "Overclocked" in invocations -> 6
+        else -> 7
+    }
+    /** Ancient Haste (Strategies 1597): P1 charges faster - the obelisk pulses every 3 instead of 4 ticks (T20 note; ONZEKER rate). */
+    fun p1PulseInterval(haste: Boolean) = if (haste) 3 else 4
+    /** Acceleration (Strategies 1605): the P2 Warden attacks one tick faster (OpenRune ACCELERATION_REDUCTION 1) and the obelisk
+     *  charges faster - an obelisk special every 3rd instead of every 4th P2 attack (ONZEKER: rate not published). */
+    fun p2AttackInterval(warden: Warden, acceleration: Boolean) = (if (warden == Warden.ELIDINIS) 7 else 8) - if (acceleration) 1 else 0
+    fun obeliskEvery(acceleration: Boolean) = if (acceleration) 3 else 4
+    /** Penetration (Strategies 1613): obelisk hits deal more (39 = the 1.5 fallback in the T20 note) and disable overhead prayers. */
+    fun obeliskMax(penetration: Boolean) = if (penetration) 39 else 26
+    /** Insanity: floor rows go faster (OpenRune 18 -> 12 = two thirds: ours 8 -> 5), phantoms attack faster in the enrage
+     *  (OpenRune 5 -> 4: ours 6 -> 4) and the siphon window is only a few ticks over what is needed (2 per siphon + 4; groups
+     *  keep more time because they have more siphons). ONZEKER: exact OSRS ticks are not published. */
+    fun enrageRowInterval(insanity: Boolean) = if (insanity) 5 else 8
+    fun phantomInterval(id: Int, insanityEnrage: Boolean) = if (insanityEnrage) 4 else if (id == 11774) ZebakCombat.STATS.speed else 6
+    fun siphonWindow(insanity: Boolean, siphons: Int) = if (insanity) minOf(20, 4 + 2 * siphons) else 20
     /** Strategies1546: side hits include centre; the combined slam leaves the centre column safe. */
     fun slamHits(slam: Slam, offsetX: Int): Boolean = when (slam) {
         Slam.EAST -> offsetX >= 0
@@ -285,7 +306,7 @@ object WardensCombat : CombatScript() {
                 }
             }
             // ONZEKER T20: pulse every4ticks (cast9721); Ancient Haste3ticks; charge threshold8(measured9723clip).
-            if (tick % 4 != 0) return
+            if (tick % p1PulseInterval(inv("Ancient Haste")) != 0) return
             animate(9721)
             Warden.values().forEach { w ->
                 val west = w == Warden.ELIDINIS
@@ -412,7 +433,7 @@ object WardensCombat : CombatScript() {
                     attack(p, ToaScale.damage(max, context, path = false), style, if (style == CombatClass.MELEE) 0 else 4)
                 }
             }
-            if (p2Attacks % 4 == 0) defaultObelisk()
+            if (p2Attacks % obeliskEvery(inv("Acceleration")) == 0) defaultObelisk()
         }
         /** [forced] = test server '::toamech converging|windmill|lightning' (N609 photobook); null = the normal random pick. */
         fun defaultObelisk(forced: ObeliskSpecial? = null) {
@@ -424,8 +445,11 @@ object WardensCombat : CombatScript() {
                 // OBELISK_DDR_LIGHTNING 2199 / OBELISK_WINDMILL_LIGHTNING 2200, hit delay 0), not an obelisk flash -> placed in beam().
                 if (kind == ObeliskSpecial.LIGHTNING) gfx(2198, origin)
                 // ONZEKER T20: warnings2ticks=9727clip; beams advance1tile/tick; max26 or39with Penetration (1.5fallback).
+                val penetration = inv("Penetration")
                 fun hurt(tiles: Set<Tile>, delay: Int) { later(delay) { players().filter { p -> tiles.any { sameTile(it, p.tile) } }.forEach { p ->
-                    attack(p, ToaScale.damage(26, context, path = false), null, accuracy = false)
+                    attack(p, ToaScale.damage(obeliskMax(penetration), context, path = false), null, accuracy = false)
+                    // OpenRune lockOverheads + 'prayers disabled' message; same overhead lock as the P2 prayer special (4 ticks, ONZEKER).
+                    if (penetration) gg.rsmod.plugins.content.mechanics.prayer.Prayers.disableOverheads(p, 4)
                 } } }
                 // N609 13-11 (gelijke-camera Kaoz 2243-2248 s: rode bundeltegels over de arena; wiki Strategies: 'The floor will briefly glow
                 // before the beam is discharged'): the beam tiles were INVISIBLE (converging: no gfx at all; windmill: the yellow
@@ -505,7 +529,7 @@ object WardensCombat : CombatScript() {
             // Entry guide 2358.4-2360.0 s: out of the Warden, fanned over the floor, landed as siphons after ~1.6 s = 3 ticks.
             val from = npc.getCentreTile()
             tiles.forEach { ToaBossFx.tileProjectile(npc, from, it, 2226, SIPHON_FLIGHT) }
-            later(SIPHON_FLIGHT) { if (phase == Phase.SIPHONS) spawnSiphons(tiles, 20, (npc.getMaximumLifepoints() * 53L / 1000).toInt()) { s, left ->
+            later(SIPHON_FLIGHT) { if (phase == Phase.SIPHONS) spawnSiphons(tiles, siphonWindow(inv("Insanity"), tiles.size), (npc.getMaximumLifepoints() * 53L / 1000).toInt()) { s, left ->
                 // ONZEKER T20: base26 per untouched siphon; travelling ring preserves documented skull-skip opportunity.
                 repeat(12) { r -> s.later(r) { s.players().filter { kotlin.math.max(kotlin.math.abs(it.tile.x - centre.x), kotlin.math.abs(it.tile.z - centre.z)) == r }.forEach {
                     s.attack(it, ToaScale.damage(26 * left, context, path = false), null, accuracy = false)
@@ -523,7 +547,7 @@ object WardensCombat : CombatScript() {
             if (phase !in listOf(Phase.P3, Phase.ENRAGE, Phase.SIPHONS)) return
             phantomNpcs.forEach { (id, child) ->
                 if (!child.isSpawned() || tick < (phantomNext[id] ?: tick)) return@forEach
-                val interval = if (id == 11774) ZebakCombat.STATS.speed else 6
+                val interval = phantomInterval(id, phase == Phase.ENRAGE && inv("Insanity"))
                 phantomNext[id] = tick + interval
                 val count = phantomAttacks[id] ?: 0; phantomAttacks[id] = count + 1
                 when (id) {
@@ -561,7 +585,7 @@ object WardensCombat : CombatScript() {
         }
         private fun defaultEnrage() {
             // ONZEKER T02/T20: floor rows every8ticks; lightning every2ticks from measured9722tile duration1.67. No Insanity variant.
-            if ((tick - enrageStart) % 8 == 0 && removedRows < 15) {
+            if ((tick - enrageStart) % enrageRowInterval(inv("Insanity")) == 0 && removedRows < 15) {
                 val z = centre.z + 7 - removedRows
                 for (x in centre.x - ARENA_HALF_WIDTH..centre.x + ARENA_HALF_WIDTH) {
                     val t = Tile(x, z, origin.height)
@@ -631,7 +655,7 @@ object WardensCombat : CombatScript() {
                     if (tick - lastShieldHit > 28 && tick % 7 == 0) heal(1)
                     if (tick >= nextAttack) {
                         p2Director(this)
-                        nextAttack = tick + (if (phaseTwoWarden == Warden.ELIDINIS) 7 else 8)
+                        nextAttack = tick + p2AttackInterval(phaseTwoWarden, inv("Acceleration"))
                     }
                 }
                 Phase.CORE -> Unit
@@ -894,7 +918,9 @@ object WardensCombat : CombatScript() {
                 if (left == 0) {
                     npc.setCurrentLifepoints((npc.getCurrentLifepoints() - reflectedDamage).coerceAtLeast(1))
                 } else failed(this, left)
-                slamIndex = 0 // Energy Siphon Wiki: base cycle resets even after a failed set; no Insanity variant.
+                // Energy Siphon Wiki: base cycle resets even after a failed set; Insanity (Strategies 1640): the slams resume where the
+                // Warden left off instead of resetting to the right.
+                if (!inv("Insanity")) slamIndex = 0
                 if (!enraged && npc.getCurrentLifepoints().toLong() * 20 <= npc.getMaximumLifepoints()) enterEnrage()
                 else phaseChanged?.invoke(phase)
                 nextAttack = tick + slamInterval(context.invocations)

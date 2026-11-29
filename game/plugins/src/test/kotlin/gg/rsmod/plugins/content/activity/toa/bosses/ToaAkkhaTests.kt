@@ -130,17 +130,46 @@ class ToaAkkhaTests {
         assertEquals(10491, ToaScale.hp(400, c.copy(raidLevel = 600, partySize = 8, pathLevel = 6)))
         assertEquals(182, ToaScale.damage(55, c.copy(raidLevel = 600, pathLevel = 6)))
     }
-    @Test fun `special is seventh attack and obsolete Stay Vigilant cannot shorten the cycle`() {
+    @Test fun `special is seventh attack, sixth with Stay Vigilant`() {
         assertEquals(6, AkkhaCombat.autosBeforeSpecial(false))
-        assertEquals(6, AkkhaCombat.autosBeforeSpecial(true))
+        assertEquals(5, AkkhaCombat.autosBeforeSpecial(true))
+        assertEquals(4, AkkhaCombat.vigilantSwitchOdds(false)); assertEquals(5, AkkhaCombat.vigilantSwitchOdds(true))
         assertEquals(CombatClass.RANGED, AkkhaCombat.nextStyle(CombatClass.MELEE))
         assertEquals(CombatClass.MAGIC, AkkhaCombat.nextStyle(CombatClass.RANGED))
         assertEquals(CombatClass.MELEE, AkkhaCombat.nextStyle(CombatClass.MAGIC))
     }
-    @Test fun `four thresholds and base memory speed ignore obsolete path or Feeling Special flags`() {
+    @Test fun `four thresholds, memory bursts per two path levels and Feeling Special memory speed`() {
         assertEquals(listOf(320, 240, 160, 80), (0..3).map { AkkhaCombat.shadowThreshold(it, 400) })
-        assertEquals(List(7) { 0 }, (0..6).map(AkkhaCombat::extraMemoryBursts))
-        assertEquals(4, AkkhaCombat.blastInterval(false)); assertEquals(4, AkkhaCombat.blastInterval(true))
+        assertEquals(listOf(0, 0, 1, 1, 2, 2, 2), (0..6).map(AkkhaCombat::extraMemoryBursts))
+        assertEquals(4, AkkhaCombat.blastInterval(false)); assertEquals(2, AkkhaCombat.blastInterval(true))
+        assertEquals(AkkhaCombat.trailDuration(false), AkkhaCombat.trailDuration(true))
+    }
+    private fun akkhaWith(invocations: Set<String>, p: Player): AkkhaCombat.Session {
+        val f = ToaTestFixture()
+        every { p.isOnline } returns true; every { p.isDead() } returns false
+        every { p.tile } returns Tile(3201, 3199); every { p.equipmentBonuses } returns IntArray(18)
+        every { p.equipment[3] } returns null
+        every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        return AkkhaCombat.Session(f.npc, ToaTestContext(players = listOf(p), invocations = invocations))
+    }
+    @Test fun `Stay Vigilant special after five autos and keeps the style when the roll fails`() {
+        val p = mockk<Player>(relaxed = true); val s = akkhaWith(setOf("Stay Vigilant"), p)
+        val auto = mockk<ToaAutoAttack>(relaxed = true)
+        s.autoEvidence = CombatClass.values().associateWith { auto }; s.target = p
+        var specials = 0; s.specialDirector = { specials++ }; s.shadowChargeDirector = {}
+        s.vigilantRoll = { false }
+        repeat(31) { s.cycle() }
+        io.mockk.verify(exactly = 5) { auto.fire(s, p) }
+        assertEquals(1, specials); assertEquals(CombatClass.MELEE, s.style)
+    }
+    @Test fun `Stay Vigilant switches on a roll but never before two attacks in a style`() {
+        val p = mockk<Player>(relaxed = true); val s = akkhaWith(setOf("Stay Vigilant"), p)
+        val auto = mockk<ToaAutoAttack>(relaxed = true)
+        s.autoEvidence = CombatClass.values().associateWith { auto }; s.target = p
+        s.specialDirector = {}; s.shadowChargeDirector = {}
+        s.vigilantRoll = { true }
+        repeat(7) { s.cycle() } // first auto at tick 0, second at tick 6
+        assertEquals(CombatClass.RANGED, s.style); assertEquals(0, s.styleAttacks)
     }
     @Test fun `memory never moves diagonally and detonation stack is safe`() {
         assertTrue(AkkhaCombat.adjacent(AkkhaCombat.Quadrant.FIRE, AkkhaCombat.Quadrant.SHADOW))

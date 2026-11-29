@@ -26,16 +26,23 @@ object BabaCombat : CombatScript() {
         stab = 10, slash = 50, crush = 50, mage = 50, range = 50, deathSeq = 9754)
     fun maxHit(c: ToaEncounterContext) = ToaScale.damage(24, c)
     fun rollingThreshold(stage: Int, hp: Int, max: Int): Boolean = stage < 2 && hp.toLong() * 3 <= max.toLong() * (2 - stage)
-    fun crackedHp(@Suppress("UNUSED_PARAMETER") path: Int): Int = 25 // Owner: no path level variants.
-    /** Boulder page oldid15197004 table: half the ordinary group HP slope, no raid-level multiplier. */
-    fun boulderHp(size: Int): Int { require(size in 1..8); return listOf(25, 36, 47, 55, 62, 70, 77, 85)[size - 1] }
+    /** TOA-INVOCATIONS deel 2 - Wiki Ba-Ba 65: path level 2 = +2 (27), level 4 = +4 more (31) for the cracked boulder (solo). */
+    fun crackedHp(path: Int): Int = boulderHp(1, path)
+    /** Boulder page oldid15197004 table: half the ordinary group HP slope, no raid-level multiplier; path tiers x1.10 / x1.25
+     *  (OpenRune BOULDER_HP_PATH_PERCENT, = the Wiki 27/31 solo values). */
+    fun boulderHp(size: Int, path: Int = 0): Int {
+        require(size in 1..8 && path in 0..6)
+        return listOf(25, 36, 47, 55, 62, 70, 77, 85)[size - 1] * listOf(100, 110, 125)[minOf(2, path / 2)] / 100
+    }
     // TOA-1911 20-11: wiki Strategies = level 77 baboons "ranging from 2-4 depending on party size"; vanilla solo video (baba-8LEeT_kwl7c, 340-350 s) shows 2 baboons with HP bars. One per two members, clamped 2..4 (ONZEKER: exact group steps).
     fun baboonCount(size: Int) = ((size + 1) / 2).coerceIn(2, 4)
     // N606 13-11: measured in the Kaoz Entry guide (static camera, work/claude-scripts/baba_rows_measure.py, 1447.8-1449.4 and
     // 1452.2-1455.8 s): rows travel ~40-42 px/s and lie 141-152 px apart = 3.4-3.75 s = ~6 ticks between sets (3 rows on the floor
-    // at a time; 4 gave 6 rows, owner 12-11 'geen opening'). No Boulderdash variant.
-    fun rollingInterval(@Suppress("UNUSED_PARAMETER") boulderdash: Boolean) = 6
-    fun validCracks(columns: List<Int>): Boolean = columns.size == 10 && columns.first() in 1..3 &&
+    // at a time; 4 gave 6 rows, owner 12-11 'geen opening'). Boulderdash (Strategies 1415): 'doubles the speed in which Ba-Ba
+    // sends boulders' -> every 3 ticks, twice the rows in the same phase length (OpenRune also keeps the phase length: 15x6 vs 10x8).
+    fun rollingInterval(boulderdash: Boolean) = if (boulderdash) 3 else 6
+    fun rollingRows(boulderdash: Boolean) = 10 * 6 / rollingInterval(boulderdash)
+    fun validCracks(columns: List<Int>, rows: Int = 10): Boolean = columns.size == rows && columns.first() in 1..3 &&
         columns.all { it in 0..4 } && columns.zipWithNext().all { abs(it.first - it.second) <= 2 }
     const val BOULDER = 11782 // RuneLite NpcID TOA_BABA_BOULDER
     const val CRACKED_BOULDER = 11783
@@ -47,6 +54,22 @@ object BabaCombat : CombatScript() {
         tiles += centre.transform(2, 0); tiles += centre.transform(-2, 0); tiles += centre.transform(0, 2); tiles += centre.transform(0, -2)
         return tiles
     }
+    /** Shaking Things Up (Strategies 1407): '3x3 (+1 tile on all centre cardinal directions) to 5x5 (+1 ...)' = graphics object 1448. */
+    fun shakingShockwaveTiles(centre: Tile): Set<Tile> {
+        val tiles = mutableSetOf<Tile>()
+        for (dx in -2..2) for (dz in -2..2) tiles += centre.transform(dx, dz)
+        tiles += centre.transform(3, 0); tiles += centre.transform(-3, 0); tiles += centre.transform(0, 3); tiles += centre.transform(0, -3)
+        return tiles
+    }
+    /** Mind the Gap! pit rows: OpenRune PIT_MIN_Z..PIT_MAX_Z 5406..5410 = our Ba-Ba spawn z (OSRS 5406) + 0..4; the pit lies west of
+     *  the wall x3798 = spawn x (3804) - 6. */
+    fun inPitRows(origin: Tile, t: Tile): Boolean = t.z - origin.z in 0..4
+    fun wallX(origin: Tile): Int = origin.x - 6
+    /** Gotta Have Faith (cache 2686: 'bonus damage based on how many prayer points you're missing'): +1 per 5 missing points
+     *  (OpenRune FAITH_PRAYER_DIVISOR 5; ONZEKER: the divisor is not published). */
+    fun faithBonus(maxPrayer: Int, prayer: Int): Int = (maxPrayer - prayer).coerceAtLeast(0) / 5
+    const val PEEL_DAMAGE = 5 // OpenRune PEEL_DAMAGE; Wiki 'a small amount of damage'
+    const val PEEL_STUN_TICKS = 5 // Strategies 1399: 'stunned for 3 seconds'
     fun blockerDamage(kind: BlockerKind) = when (kind) { BlockerKind.DEBRIS -> 10; BlockerKind.SARCOPHAGUS -> 30; BlockerKind.BABOON -> 12 }
     /** Cache2686 map15188, 40-loc-placements.tsv: all eight sarcophagi, retaining their facing. */
     val COFFINS_OSRS = listOf(3803, 3808, 3813, 3818).flatMap { x -> listOf(Tile(x, 5400) to 3, Tile(x, 5416) to 1) }.toMap()
@@ -117,9 +140,11 @@ object BabaCombat : CombatScript() {
             // N610 14-11: OSRS sends graphics object 1447 GARGBOSS_DEBRIS_SHADOW_120 on the shockwave centre (RuneLite ToA
             // Extended Baba GRAPHICS_OBJECT_ID_SHOCKWAVE_SMALL); BabaSceneOverlay.renderShockwaveTiles: 3x3 + one tile at distance 2
             // in each direction (= Strategies1347 'rough 5x5'; 1448 = 5x5 + arms at 3 is the Shaking Things Up invocation, not ours).
-            gfx(1447, centre)
+            val shaking = inv("Shaking Things Up")
+            // 29-11: OSRS spotanim 1448 is not imported yet (toagfx MISSING) - until then the base shadow 1447 (BUGLIJST SHAKING-GFX-1448).
+            gfx(if (shaking && gg.rsmod.plugins.content.activity.toa.ToaIds.spot(1448) != null) 1448 else 1447, centre)
             // ONZEKER T16: seq9742=2ticks supplies warning; base24 published melee max for unquantified special.
-            shockwave(shockwaveTiles(centre), 2) { ToaScale.damage(24, context) }
+            shockwave(if (shaking) shakingShockwaveTiles(centre) else shockwaveTiles(centre), 2) { ToaScale.damage(24, context) }
         }
         /** '::toamech coffin' (test server): the sarcophagus nearest to [player] breaks open, so its cone attack starts. */
         fun testOpenCoffin(player: Player): String {
@@ -149,7 +174,7 @@ object BabaCombat : CombatScript() {
                 d.setCurrentLifepoints((d.getCurrentLifepoints() - amount).coerceAtLeast(0)); if (d.isDead()) remove(d)
             } }
             baboons.filter { it.isSpawned() && !it.isDead() }.forEach { b -> blockers += Blocker(Tile(b.tile), BlockerKind.BABOON) { amount ->
-                b.setCurrentLifepoints((b.getCurrentLifepoints() - amount).coerceAtLeast(0)); if (b.isDead()) { remove(b) }
+                b.setCurrentLifepoints((b.getCurrentLifepoints() - amount).coerceAtLeast(0)); if (b.isDead()) { baboonDied(b); remove(b) }
             } }
             coffins.filterValues { it > 0 }.keys.forEach { t -> blockers += Blocker(t, BlockerKind.SARCOPHAGUS) { amount -> damageCoffin(t, amount) } }
         }
@@ -167,16 +192,19 @@ object BabaCombat : CombatScript() {
                     if (npc.world.collision.canStep(tile, Direction.WEST)) tile = tile.transform(-1, 0)
                 }
                 p.stopMovement(); p.teleportTo(tile)
+                // Mind the Gap! (Ba-Ba 61): the scream flings anyone in the middle (pit) rows into the gap = death; the sides are safe.
+                if (inv("Mind the Gap!") && inPitRows(origin, tile)) pitDeath(p)
             }
             var lane = 1 + npc.world.random(2)
-            val rows = List(10) { index ->
+            val boulderdash = inv("Boulderdash")
+            val rows = List(rollingRows(boulderdash)) { index ->
                 if (index > 0) {
                     val legal = (0..4).filter { abs(it - lane) <= 2 }; lane = legal[npc.world.random(legal.lastIndex)]
                 }
                 RollingRow(List(5) { col -> origin.transform(14, -5 + col * 3) }, lane)
             }
             // ONZEKER T02/T16: five3wide lanes over24tiles; falling/rolling clip-derived cadence, pending OSRS room trace.
-            later(2) { rollingStones(rows, rollingInterval(false), 1, Direction.WEST, 24, 24) }
+            later(2) { rollingStones(rows, rollingInterval(boulderdash), 1, Direction.WEST, 24, 24) }
         }
         private fun minionsTick() {
             // Wiki ToA/Strategies (Baboon's Discharge): one baboon stops attacking players and
@@ -193,7 +221,7 @@ object BabaCombat : CombatScript() {
                 if (coffinTarget == null) coffinAttacker = null
             }
             baboons.toList().forEach { b ->
-                if (b.isDead() || !b.isSpawned()) { baboons.remove(b); return@forEach }
+                if (b.isDead() || !b.isSpawned()) { if (b.isDead()) baboonDied(b); baboons.remove(b); return@forEach }
                 val coffin = coffinTarget
                 if (b === coffinAttacker && coffin != null) {
                     if (!b.tile.isWithinRadius(coffin, 1)) b.walkTo(coffin)
@@ -222,7 +250,10 @@ object BabaCombat : CombatScript() {
                 later(2) {
                     players().filter { p -> cone.any { sameTile(it, p.tile) } }.forEach { victim ->
                         // ONZEKER T16: unquantified sarcophagus hit uses the published Ba-Ba max24.
-                        attack(victim, ToaScale.damage(24, context), null, accuracy = false)
+                        val faith = if (inv("Gotta Have Faith")) faithBonus(victim.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.PRAYER),
+                            victim.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER)) else 0
+                        val hit = ToaScale.damage(24, context) + faith
+                        attack(victim, hit, null, accuracy = false, minHit = faith)
                     }
                 }
             }
@@ -237,6 +268,7 @@ object BabaCombat : CombatScript() {
                 rollingDirector(this)
             }
             minionsTick()
+            stepPeels()
             if (rolling) return
             val live = players()
             val tank = target?.takeIf { it in live } ?: live.firstOrNull() ?: return
@@ -360,8 +392,8 @@ object BabaCombat : CombatScript() {
             return if (!rangedOnly || incomingStyle(type.id) == CombatClass.RANGED) PlayerAttackRules.Rule.MAX_HIT else null
         }
         fun rollingStones(rows: List<RollingRow>, spawnInterval: Int, stepInterval: Int, direction: Direction,
-            travelSteps: Int, baseDamage: Int, hp: Int = boulderHp(context.partySize)) {
-            require(rows.all { it.tiles.size == 5 } && validCracks(rows.map { it.cracked }))
+            travelSteps: Int, baseDamage: Int, hp: Int = boulderHp(context.partySize, context.pathLevel)) {
+            require(rows.all { it.tiles.size == 5 } && validCracks(rows.map { it.cracked }, rows.size))
             require(spawnInterval > 0 && stepInterval > 0 && travelSteps > 0 && hp > 0)
             rows.forEachIndexed { index, row -> later(index * spawnInterval) {
                 if (!rolling) return@later
@@ -383,17 +415,40 @@ object BabaCombat : CombatScript() {
             if (steps == 0) { boulders.remove(rock); remove(rock); return }
             val next = rock.tile.transform(direction.getDeltaX(), direction.getDeltaZ())
             gg.rsmod.plugins.content.activity.toa.ToaSlide.step(rock, next) // N606: walk, not moveTo (boulders were never on the client)
-            (baboons + debris).filter { overlaps(it.tile, it.getSize(), next, rock.getSize()) }.toList().forEach { remove(it); baboons.remove(it); debris.remove(it) }
+            (baboons + debris).filter { overlaps(it.tile, it.getSize(), next, rock.getSize()) }.toList().forEach { if (it in baboons) baboonDied(it); remove(it); baboons.remove(it); debris.remove(it) }
             players().filter { p -> rollingContact(p.tile, next, rock.getSize(), direction) }.forEach { p ->
                 attack(p, ToaScale.damage(damage, context), null, accuracy = false)
                 var destination = Tile(p.tile)
+                // Mind the Gap! (Strategies 1383 + OpenRune knockback): a knock-back past the wall in the pit rows is a lethal fall.
+                if (inv("Mind the Gap!") && inPitRows(origin, p.tile) && p.tile.x - 4 < wallX(origin)) { pitDeath(p); return@forEach }
                 repeat(4) {
                     if (npc.world.collision.canStep(destination, direction)) destination = destination.transform(direction.getDeltaX(), direction.getDeltaZ())
                 }
                 p.stopMovement(); p.teleportTo(destination)
-                // Mind the Gap uses the actual room pit predicate, not a guessed z coordinate.
             }
             later(interval) { roll(rock, direction, steps - 1, interval, damage) }
+        }
+        /** Lethal fall (Mind the Gap!): the whole remaining hitpoints as one typeless hit, after the fling (OpenRune dropInPit). */
+        fun pitDeath(p: Player) {
+            later(2) { if (eligible(p)) p.getCurrentLifepoints().takeIf { it > 0 }?.let { hp -> attack(p, hp, null, accuracy = false, minHit = hp) } }
+        }
+        private val peels = linkedMapOf<Tile, () -> Unit>()
+        /** Jungle Japes (Strategies 1399): a dead baboon drops two banana peels (OpenRune: its tile + one east). */
+        fun baboonDied(b: Npc) {
+            if (!inv("Jungle Japes")) return
+            listOf(Tile(b.tile), b.tile.transform(1, 0)).forEach { t ->
+                if (peels.keys.none { sameTile(it, t) }) peels[t] = placeObject(45755, t, 3)
+            }
+        }
+        /** Stepping on (or running past) a peel: small damage + stunned 3 seconds; the peel is used up. */
+        fun stepPeels() {
+            if (peels.isEmpty()) return
+            players().forEach { p ->
+                val t = peels.keys.firstOrNull { sameTile(it, p.tile) } ?: return@forEach
+                peels.remove(t)?.invoke()
+                attack(p, PEEL_DAMAGE, null, accuracy = false, minHit = PEEL_DAMAGE)
+                p.stun(PEEL_STUN_TICKS)
+            }
         }
         fun endRolling() {
             if (!rolling) return
@@ -402,6 +457,6 @@ object BabaCombat : CombatScript() {
             boulders.toList().forEach { remove(it) }; boulders.clear()
             nextAttack = tick + stats.speed
         }
-        override fun close() { coffinAttacker = null; coffinTarget = null; coffinCleanup.clear(); coffins.clear(); baboons.clear(); debris.clear(); boulders.clear(); blockers.clear(); maxHitTargets.clear(); super.close() }
+        override fun close() { peels.values.forEach { it() }; peels.clear(); coffinAttacker = null; coffinTarget = null; coffinCleanup.clear(); coffins.clear(); baboons.clear(); debris.clear(); boulders.clear(); blockers.clear(); maxHitTargets.clear(); super.close() }
     }
 }

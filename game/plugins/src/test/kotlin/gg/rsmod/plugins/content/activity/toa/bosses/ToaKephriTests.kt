@@ -229,11 +229,11 @@ class ToaKephriTests {
         assertEquals(6, KephriCombat.STATS.speed)
         assertEquals(80, KephriCombat.STATS.defence)
     }
-    @Test fun `overlords follow base shield breaks even with an obsolete More Overlords flag`() {
+    @Test fun `More Overlords adds the soldier to the first break and the spitter to the second`() {
         assertEquals(setOf(ToaBossNpcs.SPITTING), KephriCombat.overlords(1, false))
-        assertEquals(setOf(ToaBossNpcs.SPITTING), KephriCombat.overlords(1, true))
+        assertEquals(setOf(ToaBossNpcs.SPITTING, ToaBossNpcs.SOLDIER), KephriCombat.overlords(1, true))
         assertEquals(setOf(ToaBossNpcs.SOLDIER, ToaBossNpcs.ARCANE), KephriCombat.overlords(2, false))
-        assertEquals(setOf(ToaBossNpcs.SOLDIER, ToaBossNpcs.ARCANE), KephriCombat.overlords(2, true))
+        assertEquals(setOf(ToaBossNpcs.SOLDIER, ToaBossNpcs.ARCANE, ToaBossNpcs.SPITTING), KephriCombat.overlords(2, true))
         assertTrue(KephriCombat.overlords(3, true).isEmpty())
     }
     @Test fun `first intermission schedule is28 swarms, second is24 without invented final batch`() {
@@ -245,14 +245,14 @@ class ToaKephriTests {
     @Test fun `misses count toward arcane relocation but party size changes threshold from3 to10`() {
         assertEquals(3, KephriCombat.arcaneHitCount(1)); assertEquals(10, KephriCombat.arcaneHitCount(8))
     }
-    @Test fun `old Blowing Mud flag cannot add targets to simplified dung rotation`() {
+    @Test fun `Blowing Mud targets two players per dung, solo stays one`() {
         val f = ToaTestFixture()
         val party = List(3) { mockk<Player>(relaxed = true) }
         party.forEach { p -> every { p.isOnline } returns true; every { p.isDead() } returns false; every { p.tile } returns Tile(3200, 3200) }
         val s = KephriCombat.Session(f.npc, ToaTestContext(players = party, partySize = 3, invocations = setOf("Blowing Mud")))
-        assertEquals(listOf(party[0]), s.dungTargets())
-        assertEquals(listOf(party[1]), s.dungTargets())
-        assertEquals(listOf(party[2]), s.dungTargets())
+        assertEquals(listOf(party[0], party[1]), s.dungTargets())
+        assertEquals(listOf(party[2], party[0]), s.dungTargets())
+        assertEquals(1, KephriCombat.dungTargetCount(false, 3)); assertEquals(3, KephriCombat.darkEggs(true, 0)); assertEquals(5, KephriCombat.darkEggs(true, 2))
         val solo = KephriCombat.Session(f.npc, ToaTestContext(players = party.take(1), invocations = setOf("Blowing Mud")))
         assertEquals(party.take(1), solo.dungTargets())
     }
