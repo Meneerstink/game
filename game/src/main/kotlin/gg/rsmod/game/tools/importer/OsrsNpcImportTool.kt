@@ -171,6 +171,9 @@ object OsrsNpcImportTool {
             // N522 nachtrun deel 2: Calvar'ion's Skeleton Hellhound 12107 (level 115) and Greater Skeleton Hellhound 12108 (level 139)
             // (OSRS Wiki infobox ids; classic DOG_UPDATE_WOLF_READY 6580 / SKELETON_HELLHOUND_WALK 6577).
             "calvarion-hounds" to listOf(12107, 12108),
+            // HUNTER-GATEN 29-11 (nachtrun plan v2 blok 6): the Wilderness black chinchompa (RuneLite gameval HUNTING_CHINCHOMPA_BLACK
+            // 2912; spawns OpenRune map/npcs/wilderness.toml, 12 tiles around 3146,3774).
+            "hunter-black-chin" to listOf(2912),
             // N522 nachtrun deel 5 (owner 2026-11-04 22:2x 'Ja': import the OSRS Wilderness npcs without a 667 version; ids GPT-A
             // team/dossiers/N522-NPCS-ONDERZOEK.txt / RuneLite gameval NpcID): Dark warrior 6606, Scorpion 3024, King Scorpion 3027,
             // Zombie pirates 13489-13493, Rogue 526 / 6603, Lava dragon 6593, Ent 6594 + Ent trunk 9474, Mammoth 6604,

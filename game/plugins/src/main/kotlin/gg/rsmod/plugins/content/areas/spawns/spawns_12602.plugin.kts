@@ -29,3 +29,75 @@ spawn_npc(npc = Npcs.ZOMBIE_74, x = 3173, z = 3728, walkRadius = 5) // N522 OSRS
 spawn_npc(npc = Npcs.ZOMBIE_74, x = 3174, z = 3737, walkRadius = 5) // N522 OSRS O0419 Zombie
 spawn_npc(npc = Npcs.ZOMBIE_74, x = 3177, z = 3729, walkRadius = 5) // N522 OSRS O0420 Zombie
 spawn_npc(npc = Npcs.ZOMBIE_74, x = 3177, z = 3733, walkRadius = 5) // N522 OSRS O0421 Zombie
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3146,
+    z = 3774,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3152,
+    z = 3769,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3154,
+    z = 3773,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3158,
+    z = 3770,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3159,
+    z = 3774,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3138,
+    z = 3772,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3141,
+    z = 3769,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3142,
+    z = 3775,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)

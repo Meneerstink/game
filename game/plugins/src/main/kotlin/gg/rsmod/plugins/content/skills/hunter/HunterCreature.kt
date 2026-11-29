@@ -41,6 +41,9 @@ object HunterCreatures {
     const val SNARE_COLLAPSED = Objs.BIRD_SNARE_19174
     const val BOX_SET = Objs.BOX_TRAP_19187
 
+    /** OSRS npc 2912 'Black chinchompa', imported by OsrsNpcImportTool batch hunter-black-chin (29-11) as 667 npc 15379. */
+    const val BLACK_CHINCHOMPA_NPC = 15379
+
     private fun bird(
         name: String,
         npc: Int,
@@ -75,6 +78,12 @@ object HunterCreatures {
             HunterCreature(
                 "Red chinchompa", setOf(Npcs.CARNIVOROUS_CHINCHOMPA), Items.BOX_TRAP, Objs.SHAKING_BOX_19190, 63, 265.0, -78, 228,
                 listOf(Items.RED_CHINCHOMPA to 1..1),
+            ),
+            // HUNTER-GATEN 29-11: Black chinchompa (Hunter) - level 73, 315 xp, the same catch rate as the carnivorous chinchompa
+            // (OSRS Wiki: 'Carnivorous and Black Chinchompas have the same catch rate'); Wilderness only, so +1 trap (maxTraps).
+            HunterCreature(
+                "Black chinchompa", setOf(BLACK_CHINCHOMPA_NPC), Items.BOX_TRAP, Objs.SHAKING_BOX_19190, 73, 315.0, -78, 228,
+                listOf(Items.BLACK_CHINCHOMPA to 1..1),
             ),
             // HUNTER-GATEN net traps (OSRS Net trap wiki 'Salamander catch chance' chart + the (Hunter) infoboxes). The caught
             // object comes from the young tree ([NetTraps]), not from the creature: caughtObj -1.

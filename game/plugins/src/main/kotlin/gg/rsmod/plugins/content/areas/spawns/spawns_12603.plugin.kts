@@ -21,3 +21,30 @@ spawn_npc(npc = Npcs.SKELETON_92, x = 3179, z = 3786, walkRadius = 5) // N522 OS
 
 spawn_npc(npc = Npcs.LAVA_DRAGON_OSRS, x = 3187, z = 3812, walkRadius = 5) // N522 OSRS O0425 Lava dragon
 spawn_npc(npc = Npcs.LAVA_DRAGON_OSRS, x = 3190, z = 3834, walkRadius = 5) // N522 OSRS O0426 Lava dragon
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3136,
+    z = 3782,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3139,
+    z = 3780,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
+spawn_npc(
+    npc = gg.rsmod.plugins.content.skills.hunter.HunterCreatures.BLACK_CHINCHOMPA_NPC,
+    x = 3140,
+    z = 3784,
+    height = 0,
+    walkRadius = 5,
+    direction = Direction.NORTH,
+    static = false,
+) // Black chinchompa (HUNTER-GATEN 29-11, OpenRune map/npcs/wilderness.toml)
