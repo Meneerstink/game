@@ -134,7 +134,10 @@ object Hunter {
                 if (trap.caught == null) {
                     val npc = lure(world, trap) ?: continue
                     val creature = HunterCreatures.byNpc(npc.id) ?: continue
-                    if (npc.tile.getDistance(trap.tile) > 1) {
+                    // HUNTER-GATEN 29-11: the trap blocks its own tile, so the creature's path ends NEXT to it, often diagonally;
+                    // getDistance is euclidean (diagonal = 2) and the trap never caught anything (testclient: 2 traps collapsed
+                    // with black chins beside them). Adjacent incl. diagonal = in reach.
+                    if (maxOf(Math.abs(npc.tile.x - trap.tile.x), Math.abs(npc.tile.z - trap.tile.z)) > 1) {
                         npc.walkTo(trap.tile)
                         continue
                     }
