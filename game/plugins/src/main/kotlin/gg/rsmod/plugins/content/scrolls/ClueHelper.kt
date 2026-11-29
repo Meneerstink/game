@@ -33,6 +33,14 @@ object ClueHelper {
     /** The tier whose clue is being helped (not saved: reading the scroll again brings the help back). */
     private val TIER = AttributeKey<String>()
 
+    /**
+     * CLUEHELPER-WEGKLIKKEN 29-11 (RuneLite ClueScrollPlugin resets its clue when the scroll leaves the inventory and on the chat
+     * message "...completed the Treasure Trail"): the help belongs to the step that was READ. Once that step is done (the next
+     * scroll has another step, or the trail is finished and the next stacked scroll of the tier takes over) the panel goes,
+     * and reading the new scroll brings it back.
+     */
+    private val STEP = AttributeKey<Int>()
+
     data class Row(
         val title: String,
         val npc: String?,
@@ -59,6 +67,7 @@ object ClueHelper {
     fun onRead(player: Player, tier: ClueScrollTier) {
         if (!QuestHelper.enabled(player)) return
         player.attr[TIER] = tier.name
+        ClueScrollManager.activeStep(player, tier)?.let { player.attr[STEP] = it.persistenceId } ?: player.attr.remove(STEP)
         tick(player)
     }
 
@@ -87,8 +96,9 @@ object ClueHelper {
 
     fun tick(player: Player) {
         val tier = player.attr[TIER]?.let { name -> ClueScrollTier.values().firstOrNull { it.name == name } }
-        val step = tier?.let { (ClueScrollManager.activeStep(player, it) as? TreasureTrailSourceStep)?.source }
-        if (tier == null || step == null || !QuestHelper.enabled(player)) {
+        val active = tier?.let { ClueScrollManager.activeStep(player, it) }
+        val step = (active as? TreasureTrailSourceStep)?.source
+        if (tier == null || step == null || !QuestHelper.enabled(player) || active?.persistenceId != player.attr[STEP]) {
             if (tier != null) end(player)
             return
         }
@@ -109,9 +119,15 @@ object ClueHelper {
         player.timers[TIMER] = INTERVAL
     }
 
+    /** The trail of [tier] was completed (casket opened): its help ends, like RuneLite on "completed the Treasure Trail". */
+    fun trailCompleted(player: Player, tier: ClueScrollTier) {
+        if (player.attr[TIER] == tier.name) end(player)
+    }
+
     /** No helped clue any more: clear it and give the quest helper its panel, arrow and map icon back. */
     fun end(player: Player) {
         player.attr.remove(TIER)
+        player.attr.remove(STEP)
         player.timers.remove(TIMER)
         QuestHelper.clearArrow(player)
         QuestHelper.clearClientHints(player)

@@ -60,6 +60,8 @@ on_command("questpanel") {
             // "Stop helper" keeps it off until the player starts it again (as the quest list's Toggle Map Hint does).
             player.attr[QuestHelper.OFF] = true
             QuestHelper.stop(player)
+            // CLUEHELPER-WEGKLIKKEN 29-11: "Stop helper" also closes a helped clue (reading the scroll again brings it back).
+            if (gg.rsmod.plugins.content.scrolls.ClueHelper.active(player)) gg.rsmod.plugins.content.scrolls.ClueHelper.end(player)
         }
         "travel" -> {
             val target = quest?.let { QuestHelperPanel.travelTarget(player, it) }
