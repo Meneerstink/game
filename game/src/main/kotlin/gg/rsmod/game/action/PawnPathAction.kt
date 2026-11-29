@@ -42,7 +42,7 @@ object PawnPathAction {
         }
     }
 
-    val walkPlugin: Plugin.() -> Unit = {
+    val walkPlugin: Plugin.() -> Unit = w@{
         val pawn = ctx as Pawn
         val world = pawn.world
         val other = pawn.attr[INTERACTING_NPC_ATTR]?.get() ?: pawn.attr[INTERACTING_PLAYER_ATTR]?.get()!!
@@ -66,6 +66,14 @@ object PawnPathAction {
             }
         } else {
             null
+        }
+
+        // PATHING-DONORS deel 1: OSRS Follow starts at once and walks the trail from where the player stands (following.plugin.kts);
+        // it does not first walk up to the target (that failed with 'I can't reach that!' for a target across a fence).
+        if (pawn is Player && other is Player && pawn.options.getOrNull(opt - 1).equals("Follow", ignoreCase = true)) {
+            pawn.facePawn(other)
+            if (!world.plugins.executePlayerOption(pawn, "Follow")) pawn.writeMessage(Entity.NOTHING_INTERESTING_HAPPENS)
+            return@w
         }
 
         pawn.queue(TaskPriority.STANDARD) {

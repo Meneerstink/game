@@ -33,10 +33,53 @@ class BFSPathFindingStrategy(
      */
     private val maxDistance: Int = MAX_DISTANCE,
     private val maxNodes: Int = 256 * 10,
+    /**
+     * PATHING-DONORS deel 2 (owner 29-11): a player's route follows the OSRS client route finder (rsmod-pathfinder = Darkan
+     * engine/pathfinder/RouteFinder.kt): the neighbours in the fixed order W, E, S, N, SW, SE, NW, NE (no sorting towards the target),
+     * an unreachable target gives the tile within [ALTERNATIVE_RANGE] of it with the lowest dx2+dz2 to its edge (shortest route on a
+     * tie) or no route at all. Npcs keep the old search. The [MAX_TURNS] waypoint limit is applied by a map click only
+     * (Pawn.walkTo maxTurns): an interaction or a ground-item walk routes until it reaches, and must not stop short with success.
+     */
+    private val osrsPlayerRules: Boolean = false,
 ) : PathFindingStrategy(collision) {
     companion object {
         const val PLAYER_MAX_DISTANCE = 63
         const val PLAYER_MAX_NODES = 128 * 128
+
+        /** RouteFinder MAX_ALTERNATIVE_ROUTE_DISTANCE_FROM_DESTINATION / _SEEK_RANGE / DEFAULT_MAX_TURNS. */
+        const val ALTERNATIVE_RANGE = 10
+        const val ALTERNATIVE_SEEK_RANGE = 100
+        const val MAX_TURNS = 25
+
+        /** RouteFinder.findPath1: west, east, south, north, then the diagonals south-west, south-east, north-west, north-east. */
+        val OSRS_ORDER =
+            arrayOf(
+                Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.NORTH,
+                Direction.SOUTH_WEST, Direction.SOUTH_EAST, Direction.NORTH_WEST, Direction.NORTH_EAST,
+            )
+
+        /** Cuts [path] (tiles after the start) after its [maxTurns]th waypoint, a waypoint being the last tile of a straight run. */
+        fun limitTurns(
+            start: Tile,
+            path: Collection<Tile>,
+            maxTurns: Int = MAX_TURNS,
+        ): ArrayDeque<Tile> {
+            val out = ArrayDeque<Tile>(path.size)
+            var prev = start
+            var dir: Direction? = null
+            var waypoints = 0
+            for (tile in path) {
+                val d = Direction.between(prev, tile)
+                if (d != dir) {
+                    if (waypoints == maxTurns) break
+                    waypoints++
+                    dir = d
+                }
+                out.add(tile)
+                prev = tile
+            }
+            return out
+        }
     }
 
     override fun calculateRoute(request: PathRequest): Route {
@@ -61,7 +104,7 @@ class BFSPathFindingStrategy(
 
         nodes.add(Node(tile = start, parent = null))
 
-        val order = Arrays.copyOf(Direction.RS_ORDER, Direction.RS_ORDER.size)
+        val order = if (osrsPlayerRules) OSRS_ORDER else Arrays.copyOf(Direction.RS_ORDER, Direction.RS_ORDER.size)
 
         while (nodes.isNotEmpty()) {
             if (cancel) {
@@ -80,9 +123,11 @@ class BFSPathFindingStrategy(
                 break
             }
 
-            order.sortBy {
-                val step = head.tile.step(it)
-                step.getDelta(end) + step.getDelta(head.tile)
+            if (!osrsPlayerRules) {
+                order.sortBy {
+                    val step = head.tile.step(it)
+                    step.getDelta(end) + step.getDelta(head.tile)
+                }
             }
 
             for (direction in order) {
@@ -100,7 +145,10 @@ class BFSPathFindingStrategy(
             }
         }
 
-        if (tail == null) {
+        if (tail == null && osrsPlayerRules) {
+            tail = closestApproach(closed.toList() + Node(tile = start, parent = null), end, request.targetWidth, request.targetLength)
+                ?: return Route(path = ArrayDeque(0), success = false, tail = start)
+        } else if (tail == null) {
             // The walker's own tile is a candidate too, and of equally close tiles the shortest route wins (rsmod-pathfinder
             // findClosestApproachPoint, used by Darkan routeEntityToEntity; the RS client's alternative route does the same).
             // Without the start tile, a follower that could not reach its owner (2x2 familiar in the POH, 2026-10-05) stepped
@@ -119,6 +167,37 @@ class BFSPathFindingStrategy(
         }
 
         return Route(path = path, success = success, tail = last ?: start)
+    }
+
+    /**
+     * RouteFinder.findClosestApproachPoint: of the reached tiles in the box [ALTERNATIVE_RANGE] around the target (route shorter
+     * than [ALTERNATIVE_SEEK_RANGE]), the one with the lowest dx2+dz2 to the target's edge, the shortest route on a tie; null = none.
+     */
+    private fun closestApproach(
+        candidates: List<Node>,
+        end: Tile,
+        targetWidth: Int,
+        targetLength: Int,
+    ): Node? {
+        val w = maxOf(1, targetWidth)
+        val l = maxOf(1, targetLength)
+        var best: Node? = null
+        var bestCost = Int.MAX_VALUE
+        for (node in candidates) {
+            val x = node.tile.x
+            val z = node.tile.z
+            if (x < end.x - ALTERNATIVE_RANGE || x > end.x + ALTERNATIVE_RANGE) continue
+            if (z < end.z - ALTERNATIVE_RANGE || z > end.z + ALTERNATIVE_RANGE) continue
+            if (node.cost >= ALTERNATIVE_SEEK_RANGE) continue
+            val dx = if (x < end.x) end.x - x else if (x > end.x + w - 1) x - (end.x + w - 1) else 0
+            val dz = if (z < end.z) end.z - z else if (z > end.z + l - 1) z - (end.z + l - 1) else 0
+            val cost = dx * dx + dz * dz
+            if (cost < bestCost || (cost == bestCost && node.cost < best!!.cost)) {
+                best = node
+                bestCost = cost
+            }
+        }
+        return best
     }
 
     /**

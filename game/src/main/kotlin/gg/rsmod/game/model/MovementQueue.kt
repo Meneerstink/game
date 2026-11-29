@@ -98,6 +98,7 @@ class MovementQueue(
 
             var walkDirection: Direction?
             var runDirection: Direction? = null
+            var steppedOff: Tile? = null
 
             walkDirection = Direction.between(tile, next.tile)
 
@@ -115,6 +116,7 @@ class MovementQueue(
                     clear()
                     return
                 }
+                steppedOff = Tile(tile)
                 tile = Tile(next.tile)
                 pawn.lastFacingDirection = walkDirection
 
@@ -137,6 +139,7 @@ class MovementQueue(
                             !(pawn is Player && MoveGate.step?.invoke(pawn, tile, next.tile) == true) &&
                             !(pawn is Player && isBodyBlocked(tile, next.tile))
                         ) {
+                            steppedOff = Tile(tile)
                             tile = Tile(next.tile)
                             pawn.lastFacingDirection = runDirection
                         } else {
@@ -155,6 +158,7 @@ class MovementQueue(
                 traceStep("step", pawn.tile, tile, if (runDirection != null) "run" else "walk")
                 pawn.steps = StepDirection(walkDirection, runDirection)
                 pawn.lastStepCycle = pawn.world.currentCycle
+                pawn.previousStepTile = steppedOff
                 pawn.tile = Tile(tile)
                 if (pawn is Player) {
                     pawn.addBlock(UpdateBlockType.MOVEMENT)

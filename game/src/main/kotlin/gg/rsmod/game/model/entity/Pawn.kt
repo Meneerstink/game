@@ -127,6 +127,13 @@ abstract class Pawn(
     var lastStepCycle = Int.MIN_VALUE / 2
 
     /**
+     * PATHING-DONORS deel 1: the tile this pawn last stepped OFF (for a run step the tile in between). OSRS Follow walks the
+     * follower onto this tile every tick (Wiki Pathfinding "Following"; Darkan Entity.getTileBehind). Not reset on a teleport:
+     * a reader checks that it is still next to the pawn.
+     */
+    var previousStepTile: Tile? = null
+
+    /**
      * N245/N448: the pawn whose edge (or reach) this pawn's queued steps walk to - set by [gg.rsmod.game.action.PawnPathAction.walkTo]
      * and a follower's route, dropped by any other path, [stopMovement] and a teleport. Checked right before the pawn moves
      * ([gg.rsmod.game.action.PawnPathAction.beforeStep]): in reach = stop, target moved = route again to where it stands NOW.
@@ -651,6 +658,8 @@ abstract class Pawn(
         z: Int,
         stepType: MovementQueue.StepType = MovementQueue.StepType.NORMAL,
         detectCollision: Boolean = true,
+        /** PATHING-DONORS deel 2: a map click walks at most this many waypoints (OSRS 25); null = the whole route. */
+        maxTurns: Int? = null,
     ) {
         /*
          * Already standing on requested destination.
@@ -694,7 +703,8 @@ abstract class Pawn(
             futureRoute = FutureRoute.of(strategy, request, stepType, detectCollision)
         } else {
             val route = strategy.calculateRoute(request)
-            walkPath(route.path, stepType, detectCollision)
+            val path = if (maxTurns != null) BFSPathFindingStrategy.limitTurns(Tile(tile), route.path, maxTurns) else route.path
+            walkPath(path, stepType, detectCollision)
         }
     }
 
@@ -1235,10 +1245,12 @@ abstract class Pawn(
                 collision,
                 maxDistance = BFSPathFindingStrategy.PLAYER_MAX_DISTANCE,
                 maxNodes = BFSPathFindingStrategy.PLAYER_MAX_NODES,
+                osrsPlayerRules = true,
             )
         } else if (entityType.isPlayer || (this is Npc && this.smartPathfinding)) {
             BFSPathFindingStrategy(
                 collision,
+                osrsPlayerRules = entityType.isPlayer,
             )
         } else if (this is Npc && this.naivePathfinding) {
             gg.rsmod.game.model.path.strategy.NaivePathFindingStrategy(collision, this)

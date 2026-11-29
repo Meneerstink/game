@@ -11,6 +11,7 @@ import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Entity
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.game.model.queue.TaskPriority
+import gg.rsmod.game.model.path.strategy.BFSPathFindingStrategy
 import gg.rsmod.game.model.timer.STUN_TIMER
 import gg.rsmod.game.sync.block.UpdateBlockType
 
@@ -51,7 +52,7 @@ class ClickMinimapHandler : MessageHandler<MoveMinimapClickMessage> {
                     if (message.movementType == 1) MovementQueue.StepType.FORCED_RUN else MovementQueue.StepType.NORMAL
                 val noClip = client.attr[NO_CLIP_ATTR] ?: false
                 client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
-                client.walkTo(message.x, message.z, stepType, detectCollision = !noClip)
+                client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
             }
             return
         }
@@ -66,7 +67,7 @@ class ClickMinimapHandler : MessageHandler<MoveMinimapClickMessage> {
                 if (message.movementType == 1) MovementQueue.StepType.FORCED_RUN else MovementQueue.StepType.NORMAL
             val noClip = client.attr[NO_CLIP_ATTR] ?: false
             client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
-            client.walkTo(message.x, message.z, stepType, detectCollision = !noClip)
+            client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
         }
     }
 }
