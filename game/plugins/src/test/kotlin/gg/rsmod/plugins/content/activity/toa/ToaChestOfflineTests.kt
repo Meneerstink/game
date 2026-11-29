@@ -25,6 +25,7 @@ class ToaChestOfflineTests {
         every { raid.remaining } returns members.map { it.uid }.toMutableSet()
         every { raid.rewardToken } returns "offline-regression"
         every { raid.settings } returns ToaRaidSettings(raidLevel = 150)
+        every { raid.rewardRaidLevel } returns 150
         every { raid.progress.finished } returns true
         every { raid.points.deathless } returns true
         mockkObject(ToaLoot, ToaLootItems)

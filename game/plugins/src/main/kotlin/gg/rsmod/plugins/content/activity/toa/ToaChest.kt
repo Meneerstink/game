@@ -95,16 +95,16 @@ object ToaChest {
 
     private fun countCompletion(raid: ToaRaid, player: Player) {
         player.attr[COMPLETIONS] = (player.attr[COMPLETIONS] ?: 0) + 1
-        if (raid.settings.raidLevel >= gg.rsmod.plugins.content.activity.toa.core.ToaMode.NORMAL.raidLevel) {
+        if (raid.rewardRaidLevel >= gg.rsmod.plugins.content.activity.toa.core.ToaMode.NORMAL.raidLevel) {
             player.attr[COMPLETIONS_NORMAL_EXPERT] = (player.attr[COMPLETIONS_NORMAL_EXPERT] ?: 0) + 1
         }
-        val key = COMPLETIONS_BY_MODE.getValue(gg.rsmod.plugins.content.activity.toa.core.ToaMode.of(raid.settings.raidLevel))
+        val key = COMPLETIONS_BY_MODE.getValue(gg.rsmod.plugins.content.activity.toa.core.ToaMode.of(raid.rewardRaidLevel))
         val count = (player.attr[key] ?: 0) + 1
         player.attr[key] = count
-        player.message(ToaChallengeMessages.count(raid.settings.raidLevel, count))
+        player.message(ToaChallengeMessages.count(raid.rewardRaidLevel, count))
         // DMM-ARMAGEDDON D4: Deadman Points per completion; Entry / Normal / Expert count as separate bosses (wiki table).
         val dp = gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints
-        dp.award(player, "Tombs of Amascut", dp.toa(raid.settings.raidLevel), count)
+        dp.award(player, "Tombs of Amascut", dp.toa(raid.rewardRaidLevel), count)
     }
 
     /** The Wardens died: roll the whole chest once and park every present member's share for the escrow. */
@@ -125,7 +125,7 @@ object ToaChest {
                 owns = { osrs -> player != null && (ToaLootItems.local(osrs)?.let { holds(player, it) } == true || remnantUsed(player, osrs)) },
             )
         }
-        val result = ToaLoot.roll(lootPlayers, present.map { it.uid }.toSet(), raid.settings.raidLevel, Random.Default, raid.points.deathless)
+        val result = ToaLoot.roll(lootPlayers, present.map { it.uid }.toSet(), raid.rewardRaidLevel, Random.Default, raid.points.deathless)
         if (result.purpleWinner != null) glowPurple(raid)
         present.forEach { player ->
             countCompletion(raid, player)

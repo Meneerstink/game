@@ -81,6 +81,13 @@ object ToaInvocationTable {
 
     fun value(name: String): Int? = VALUE[name]
 
+    /** TOA-INVOCATIONS Time Limit (Wiki Tombs of Amascut, invocation table): the chosen limit in ticks (param 1299) and the raid level
+     *  lost when the party is too slow - Walk/Jog/Run/Sprint for It = -20/-30/-40/-50 (twice the invocation's own raid level). */
+    class TimeLimit(val name: String, val ticks: Int, val penalty: Int) { val minutes: Int get() = ticks / 100 }
+    fun timeLimit(selected: Set<String>): TimeLimit? = selected.firstNotNullOfOrNull { n ->
+        byName(n)?.takeIf { it.category == 4 }?.let { TimeLimit(it.name, VALUE.getValue(it.name), it.raidLevel * 2) }
+    }
+
     /** The two columns of [proc,toa_summary_string] (6757) for the Summary tab. */
     fun summary(selected: Set<String>): Pair<String, String> {
         var attempts = -1; var time = -1; var supplies = -1; var paths = -1; var prayer = 0

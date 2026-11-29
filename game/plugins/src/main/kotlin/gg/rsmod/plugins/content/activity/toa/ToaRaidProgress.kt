@@ -39,6 +39,13 @@ class ToaRaidProgress(
 
     fun elapsedCycles(cycle: Int): Int = startCycle?.let { ((finishCycle ?: cycle) - it).coerceAtLeast(0) } ?: 0
 
+    /** TOA-INVOCATIONS Time Limit (Wiki): timer = first path entered .. final Warden at 0 hp (finishCycle). Too slow = the raid level
+     *  drops by twice the invocation's level; combat already ran at the chosen level, only the rewards/count use this one. */
+    val timeLimit = gg.rsmod.plugins.content.activity.toa.ui.ToaInvocationTable.timeLimit(settings.invocations)
+    fun timeLimitFailed(cycle: Int): Boolean = timeLimit?.let { elapsedCycles(cycle) > it.ticks } ?: false
+    fun rewardRaidLevel(cycle: Int): Int =
+        if (timeLimitFailed(cycle)) (settings.raidLevel - timeLimit!!.penalty).coerceAtLeast(0) else settings.raidLevel
+
     fun challenge(path: ToaPath, cycle: Int): ToaRoomRun? {
         if (closed || failed || finished || path in cleared || (activePath != null && activePath != path)) return null
         val key = ToaRoomKey(path, false)

@@ -43,6 +43,8 @@ class ToaRaid(val id: Long, val roster: List<PlayerUID>, val settings: ToaRaidSe
     private val lastBarrier = hashMapOf<PlayerUID, Int>()
     var completion: ToaCompletion? = null
         private set
+    /** TOA-INVOCATIONS Time Limit: the raid level the chest, completion count and records use (lower when the target time was missed). */
+    val rewardRaidLevel: Int get() = progress.rewardRaidLevel(world.currentCycle)
 
     /** N606: leaves a demi-boss corpse in its arena (ToaScene.corpse); [at] is an instance tile. */
     fun corpse(osrs: Int, at: gg.rsmod.game.model.Tile, facing: gg.rsmod.game.model.Direction) { scene?.corpse(osrs, at, facing) }
@@ -154,7 +156,13 @@ class ToaRaid(val id: Long, val roster: List<PlayerUID>, val settings: ToaRaidSe
         // Preserve the existing departure fallback when the original leader has permanently left the raid; an OFFLINE leader
         // (rejoinable, Wiki ToA Disconnect) must not lock the party in the Nexus either (11-11, owner question N462-LEIDER, advice A).
         if (progress.activePath == null && leader in remaining && leader !in offline && player.uid != leader) return false
+        val timerWasRunning = progress.startCycle != null
         val run = progress.challenge(path, world.currentCycle) ?: return false
+        // Time Limit (Wiki: the timer begins upon entering the first Path): tell the party once.
+        val limit = progress.timeLimit
+        if (limit != null && !timerWasRunning && progress.startCycle != null) players().forEach {
+            it.message("Overall time to beat: <col=ef1020>${limit.minutes}:00</col>. The timer has started!")
+        }
         return enter(player, run, path.challengeEntry)
     }
 
@@ -368,7 +376,14 @@ class ToaRaid(val id: Long, val roster: List<PlayerUID>, val settings: ToaRaidSe
                 val done = ToaChallengeMessages.complete(run.key, duration, total, settings.raidLevel)
                 players().forEach {
                     it.message(done)
-                    if (run.key.wardens) it.message(ToaChallengeMessages.overall(settings.raidLevel, progress.elapsedCycles(world.currentCycle)))
+                    if (run.key.wardens) {
+                        it.message(ToaChallengeMessages.overall(settings.raidLevel, progress.elapsedCycles(world.currentCycle)))
+                        progress.timeLimit?.let { limit ->
+                            it.message(if (progress.timeLimitFailed(world.currentCycle))
+                                "<col=ff0000>Your party failed to beat the overall target time of ${limit.minutes}:00. Raid level: $rewardRaidLevel.</col>"
+                            else "<col=00ff00>Your party beat the overall target time of ${limit.minutes}:00!</col>")
+                        }
+                    }
                 }
                 // Jingles (OSRS Wiki Test of Nobility / Tomb Cleared (Tombs of Amascut), cache ids 295/296 -> our index 11 groups 488/489,
                 // OsrsJingleImportTool): a challenge room cleared plays Test of Nobility, a defeated boss Tomb Cleared - once, for the members there.
@@ -392,7 +407,7 @@ class ToaRaid(val id: Long, val roster: List<PlayerUID>, val settings: ToaRaidSe
                 scene?.refresh()
                 ToaRaidEvents.roomCleared(this, run)
                 if (run.key.wardens) {
-                    val record = ToaCompletion(rewardToken, roster.toList(), settings,
+                    val record = ToaCompletion(rewardToken, roster.toList(), settings.copy(raidLevel = rewardRaidLevel),
                         progress.elapsedCycles(world.currentCycle), progress.failedAttempts)
                     completion = record
                     ToaRaidEvents.completed(this, record)

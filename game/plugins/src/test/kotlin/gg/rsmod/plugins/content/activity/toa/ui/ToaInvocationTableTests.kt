@@ -70,6 +70,22 @@ class ToaInvocationTableTests {
     }
 
     @Test
+    fun `time limit lowers the reward raid level only when the target time is missed`() {
+        val inv = setOf("Walk for It", "Hardcore Run")
+        val progress = gg.rsmod.plugins.content.activity.toa.ToaRaidProgress(
+            gg.rsmod.plugins.content.activity.toa.ToaRaidSettings(t.raidLevel(inv), inv))
+        assertEquals(40, progress.timeLimit!!.minutes); assertEquals(20, progress.timeLimit!!.penalty)
+        assertEquals(50, t.timeLimit(setOf("Sprint for It"))!!.penalty); assertEquals(null, t.timeLimit(setOf("Try Again")))
+        progress.challenge(gg.rsmod.plugins.content.activity.toa.ToaPath.HET, 100) // timer starts on the first path
+        assertEquals(false, progress.timeLimitFailed(100 + 4000)); assertEquals(35, progress.rewardRaidLevel(100 + 4000))
+        assertEquals(true, progress.timeLimitFailed(100 + 4001)); assertEquals(15, progress.rewardRaidLevel(100 + 4001))
+        val low = gg.rsmod.plugins.content.activity.toa.ToaRaidProgress(
+            gg.rsmod.plugins.content.activity.toa.ToaRaidSettings(10, setOf("Walk for It")))
+        low.challenge(gg.rsmod.plugins.content.activity.toa.ToaPath.HET, 0)
+        assertEquals(0, low.rewardRaidLevel(5000)) // never below 0
+    }
+
+    @Test
     fun `icons per category and the three restrictions`() {
         assertEquals(4592, t.icon(t.byName("Try Again")!!, true)); assertEquals(4616, t.icon(t.byName("Try Again")!!, false))
         assertEquals(4603, t.icon(t.byName("On a Diet")!!, true)); assertEquals(4621, t.icon(t.byName("Dehydration")!!, false))
