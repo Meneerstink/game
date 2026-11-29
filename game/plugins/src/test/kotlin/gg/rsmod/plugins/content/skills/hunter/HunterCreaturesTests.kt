@@ -16,7 +16,7 @@ class HunterCreaturesTests {
             mapOf(
                 "Crimson swift" to (1 to 34.0), "Golden warbler" to (5 to 47.0), "Copper longtail" to (9 to 61.2),
                 "Cerulean twitch" to (11 to 64.5), "Tropical wagtail" to (19 to 95.2), "Ferret" to (27 to 115.2),
-                "Grey chinchompa" to (53 to 198.4), "Red chinchompa" to (63 to 265.0),
+                "Grey chinchompa" to (53 to 198.4), "Red chinchompa" to (63 to 265.0), "Black chinchompa" to (73 to 315.0),
                 "Swamp lizard" to (29 to 152.0), "Orange salamander" to (47 to 224.0), "Red salamander" to (59 to 272.0),
                 "Black salamander" to (67 to 319.2),
             )

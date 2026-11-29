@@ -82,7 +82,7 @@ object HunterCreatures {
             // HUNTER-GATEN 29-11: Black chinchompa (Hunter) - level 73, 315 xp, the same catch rate as the carnivorous chinchompa
             // (OSRS Wiki: 'Carnivorous and Black Chinchompas have the same catch rate'); Wilderness only, so +1 trap (maxTraps).
             HunterCreature(
-                "Black chinchompa", setOf(BLACK_CHINCHOMPA_NPC), Items.BOX_TRAP, Objs.SHAKING_BOX_19190, 73, 315.0, -78, 228,
+                "Black chinchompa", setOf(BLACK_CHINCHOMPA_NPC), Items.BOX_TRAP, Objs.SHAKING_BOX_28557, 73, 315.0, -78, 228,
                 listOf(Items.BLACK_CHINCHOMPA to 1..1),
             ),
             // HUNTER-GATEN net traps (OSRS Net trap wiki 'Salamander catch chance' chart + the (Hunter) infoboxes). The caught
