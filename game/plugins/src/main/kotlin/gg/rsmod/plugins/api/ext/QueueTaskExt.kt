@@ -691,24 +691,18 @@ suspend fun QueueTask.produceItemBox(
     player.setVarbit(Varbits.MAKE_MAX_QUANTITY, maxItems)
     player.setVarbit(Varbits.MAKE_QUANTITY, maxItems)
 
-    // adds items to the container
+    // adds items to the container. PATCHY-SEP-PRIJSTEKST 29-11: the label string goes BEFORE the item varc - the client redraws a slot
+    // when its item varc changes, so the old order drew the previous box's label (Patchy Separate showed Sew's '500 coins').
     itemArray.forEachIndexed { index, i ->
+        val label =
+            (if (names.isNotEmpty()) names[index] else nameArray[index]) +
+                (if (extraNames.isNotEmpty()) "<br>${extraNames[index]}" else "")
         if (index >= 6) {
+            player.setVarcString(id = (index + 280) - 6, text = label)
             player.setVarc(id = (index + 1139) - 6, value = i)
-            player.setVarcString(
-                id = (index + 280) - 6,
-                text =
-                    (if (names.isNotEmpty()) names[index] else nameArray[index]) +
-                        (if (extraNames.isNotEmpty()) "<br>${extraNames[index]}" else ""),
-            )
         } else {
+            player.setVarcString(id = (index + 132), text = label)
             player.setVarc(id = (index + 755), value = i)
-            player.setVarcString(
-                id = (index + 132),
-                text =
-                    (if (names.isNotEmpty()) names[index] else nameArray[index]) +
-                        (if (extraNames.isNotEmpty()) "<br>${extraNames[index]}" else ""),
-            )
         }
     }
 
