@@ -3,6 +3,7 @@ package gg.rsmod.game.tools.importer
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.Builder
 import gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.Comp
+import java.io.File
 
 /**
  * CONTROLS-SETTINGS (owner 2026-11-28 14:3x: 'pk skull prevention player attack options npc attack options die moeten we allemaal
@@ -43,7 +44,7 @@ object ControlsSettingsInterfaceImportTool {
     const val STONE = 761
     const val STONE_ON = 4584
     const val ICON_ACCEPT_AID = 665
-    const val ICON_HOUSE = 7909
+    const val ICON_HOUSE = 676 // 29-11: 667 House Options icon of tab 261:13 (7909 = the green adventurer icon)
     const val ICON_DISPLAY = 1392
     const val ICON_AUDIO = 661
     const val ICON_RUN = 1199
@@ -52,8 +53,16 @@ object ControlsSettingsInterfaceImportTool {
 
     val ICON_CONTROLS get() = kb(908)
     val ICON_KEYS get() = kb(1161)
-    val CHECK_OFF get() = kb(8378)
-    val CHECK_ON get() = kb(8379)
+    /**
+     * 29-11 (testclient + OSRS-foto eigenaar): OSRS script 5523 settings_side_skull_prevention_toggle uses radio_buttons,5 (off, red
+     * cross) / radio_buttons,6 (on, green tick) = OSRS sprites 8383 / 8384 - not the keybinding checkbox 8378/8379 (empty circle / cross).
+     * This tool imports them itself: 667 id = [SPRITE_FIRST] + index (first free sprite group, counted 29-11).
+     */
+    const val INDEX_SPRITES = 8
+    const val SPRITE_FIRST = 9288
+    val OSRS_SPRITES = intArrayOf(8383, 8384)
+    const val CHECK_OFF = SPRITE_FIRST
+    const val CHECK_ON = SPRITE_FIRST + 1
 
     /** A pressable stone: +0 layer (op), +1..+9 out pieces, +10 in-layer (hidden), +11..+19 in pieces, +20 icon. */
     const val TAB_FIRST = 1
@@ -225,6 +234,19 @@ object ControlsSettingsInterfaceImportTool {
             library.close()
         }
         val mutations = mutableListOf<CacheMutation>()
+        val check = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        val source = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE))
+        try {
+            OSRS_SPRITES.forEachIndexed { i, osrs ->
+                val key = "idx${INDEX_SPRITES}_grp${SPRITE_FIRST + i}_file0"
+                require(check.index(INDEX_SPRITES).archive(SPRITE_FIRST + i) == null || key in previous) { "sprite ${SPRITE_FIRST + i} already exists" }
+                val bytes = source.file(INDEX_SPRITES, osrs, 0) ?: error("OSRS sprite $osrs missing")
+                mutations += CacheMutation(INDEX_SPRITES, SPRITE_FIRST + i, 0, bytes, "sprite osrs:$osrs -> 667:${SPRITE_FIRST + i}", expectedCurrentSha1 = previous[key])
+            }
+        } finally {
+            check.close()
+            source.close()
+        }
         listOf(INTERFACE_ID to build(fonts), OLD_TAB to back(fonts)).forEach { (interfaceId, comps) ->
             comps.forEach { c ->
                 mutations +=
