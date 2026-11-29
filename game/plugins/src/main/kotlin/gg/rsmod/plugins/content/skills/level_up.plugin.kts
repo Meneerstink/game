@@ -157,7 +157,8 @@ set_level_up_logic {
     /*
      * Show the level-up chatbox interface.
      */
-    player.interruptQueues()
+    // LEVELUP-STOPT-AANVAL (30-11): skilling stops at a level-up, the fight goes on with the window open (OSRS).
+    player.interruptQueues(keepPersistent = true)
     player.queue(TaskPriority.WEAK) {
         levelUpMessageBox(skill, increment)
     }

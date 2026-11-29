@@ -1082,7 +1082,7 @@ abstract class Pawn(
     /**
      * Terminates any on-going [QueueTask]s that are being executed by this [Pawn].
      */
-    fun interruptQueues() {
+    fun interruptQueues(keepPersistent: Boolean = false) {
         if (this is Player) {
             if (isResting()) {
                 varps.setState(173, attr[LAST_KNOWN_RUN_STATE]!!.toInt())
@@ -1092,7 +1092,9 @@ abstract class Pawn(
         if (!queues.hasDeathTask) {
             unlock()
         }
-        queues.terminateTasks()
+        // LEVELUP-STOPT-AANVAL (30-11): keepPersistent leaves the combat loop (RC-1) running - a soft interruption such as the
+        // level-up window stops skilling but never an ongoing fight (OSRS).
+        queues.terminateTasks(keepPersistent)
     }
 
     /**

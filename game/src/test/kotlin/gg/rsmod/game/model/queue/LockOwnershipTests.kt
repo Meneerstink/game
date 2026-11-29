@@ -121,6 +121,24 @@ class LockOwnershipTests {
         }
 
     @Test
+    fun `a level-up window ends skilling but the fight swings on while nobody clicks continue`() {
+        // LEVELUP-STOPT-AANVAL (30-11): level_up.plugin = interruptQueues(keepPersistent = true) + a WEAK message box.
+        val p = Holder()
+        var swings = 0
+        var chops = 0
+        p.add(persistent = true) { while (true) { swings++; wait(1) } }
+        p.add { while (true) { chops++; wait(1) } }
+        p.tick()
+        p.set.terminateTasks(keepPersistent = true)
+        p.add(TaskPriority.WEAK) { wait(1000) } // the level-up box waits for 'continue'
+        val s = swings
+        val c = chops
+        p.tick(10)
+        assertTrue(swings >= s + 9, "combat must keep running behind the level-up window ($s -> $swings)")
+        assertEquals(c, chops, "skilling stops at a level-up")
+    }
+
+    @Test
     fun `a hard interruption releases every owned lock`() =
         roster { state ->
             val p = Holder()
