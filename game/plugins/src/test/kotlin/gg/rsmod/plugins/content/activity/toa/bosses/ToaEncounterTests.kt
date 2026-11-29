@@ -159,16 +159,18 @@ class ToaEncounterTests {
         assertEquals(250, ToaScale.damage(100, ToaTestContext(raidLevel = 600)))
         assertEquals(340, ToaScale.hp(100, ToaTestContext(raidLevel = 600)))
         assertEquals(listOf(10, 19, 28, 34, 40, 46, 52, 58), (1..8).map(ToaScale::groupTenths))
-        assertEquals(List(7) { 100 }, (0..6).map(ToaScale::pathPercent))
+        // TOA-INVOCATIONS 1b: Wiki path level factor 1.00, 1.08, 1.13 ... 1.33.
+        assertEquals(listOf(100, 108, 113, 118, 123, 128, 133), (0..6).map(ToaScale::pathPercent))
     }
-    @Test fun `simplified raid discards old invocation and path effects while retaining live membership`() {
+    @Test fun `a boss session keeps the raid's invocations and path level while retaining live membership`() {
         val members = mutableListOf<Player>()
         val c = ToaTestContext(players = members, raidLevel = 300, pathLevel = 6,
             invocations = setOf("Quiet Prayers", "Deadly Prayers", "Insanity", "Stay Vigilant"))
         val s = AkkhaCombat.Session(ToaTestFixture().npc, c)
-        assertEquals(0, s.context.pathLevel); assertTrue(s.context.invocations.isEmpty())
-        assertFalse(s.inv("Quiet Prayers")); assertFalse(s.inv("Stay Vigilant"))
-        assertEquals(220, ToaScale.hp(100, c)); assertEquals(220, ToaScale.damage(100, c))
+        assertEquals(6, s.context.pathLevel); assertEquals(c.invocations, s.context.invocations)
+        assertTrue(s.inv("Quiet Prayers")); assertFalse(s.inv("Double Trouble"))
+        // 100 x 550/250 x 1.33 = 292.6
+        assertEquals(292, ToaScale.hp(100, c)); assertEquals(292, ToaScale.damage(100, c))
         val p = mockk<Player>(relaxed = true); members += p
         assertEquals(listOf(p), s.context.players)
         members.clear(); assertTrue(s.context.players.isEmpty())

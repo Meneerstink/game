@@ -61,6 +61,15 @@ class ToaInvocationTableTests {
     }
 
     @Test
+    fun `path level comes from Pathseeker Pathfinder Pathmaster`() {
+        fun level(vararg inv: String) = gg.rsmod.plugins.content.activity.toa.ToaRaidProgress(
+            gg.rsmod.plugins.content.activity.toa.ToaRaidSettings(t.raidLevel(inv.toSet()), inv.toSet()))
+            .pathLevel(gg.rsmod.plugins.content.activity.toa.ToaPath.HET)
+        assertEquals(0, level()); assertEquals(1, level("Pathseeker")); assertEquals(2, level("Pathfinder"))
+        assertEquals(3, level("Pathmaster", "Walk the Path")) // Walk the Path adds only after a completed path
+    }
+
+    @Test
     fun `icons per category and the three restrictions`() {
         assertEquals(4592, t.icon(t.byName("Try Again")!!, true)); assertEquals(4616, t.icon(t.byName("Try Again")!!, false))
         assertEquals(4603, t.icon(t.byName("On a Diet")!!, true)); assertEquals(4621, t.icon(t.byName("Dehydration")!!, false))

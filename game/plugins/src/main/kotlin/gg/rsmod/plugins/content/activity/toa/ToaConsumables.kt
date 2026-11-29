@@ -101,13 +101,18 @@ object ToaConsumables {
         return true
     }
 
+    /** TOA-INVOCATIONS 1b Dehydration (summary 6757 'Healing Potions: Disabled'): nectar and ambrosia restore no hitpoints.
+     *  ONZEKER (BUGLIJST sectie 3): OSRS may refuse the drink instead; the other effects stay. */
+    fun dehydrated(player: Player): Boolean =
+        ToaLobby.of(player.world).raid(player.uid)?.let { "Dehydration" in it.settings.invocations } ?: false
+
     fun apply(player: Player, kind: Kind) {
         val skills = player.skills
         when (kind) {
             Kind.NECTAR -> {
                 // "Hitpoints are restored by floor(BaseLevel * 15/100) + 3" (can overheal); "Combat stats are drained by floor(CurrentLevel/20 + 5)".
                 val heal = skills.getMaxLevel(Skills.CONSTITUTION) * 15 / 100 + 3
-                player.heal(heal, heal)
+                if (!dehydrated(player)) player.heal(heal, heal)
                 COMBAT.forEach { s -> skills.alterCurrentLevel(s, -(skills.getCurrentLevel(s) / 20 + 5), -124) }
                 player.filterableMessage("You drink some of your nectar.")
             }
@@ -133,7 +138,7 @@ object ToaConsumables {
                 // Fully restores, then boosts: hitpoints floor(base/4 + 2), prayer floor(base/5 + 5); run energy full; a dose of antidote++.
                 val hp = skills.getMaxLevel(Skills.CONSTITUTION)
                 val hpTarget = hp + hp / 4 + 2
-                if (player.getCurrentLifepoints() < hpTarget) player.setCurrentLifepoints(hpTarget)
+                if (!dehydrated(player) && player.getCurrentLifepoints() < hpTarget) player.setCurrentLifepoints(hpTarget)
                 val pr = skills.getMaxLevel(Skills.PRAYER)
                 val prTarget = pr + pr / 5 + 5
                 if (player.getCurrentPrayerPoints() < prTarget) player.setCurrentPrayerPoints(prTarget)

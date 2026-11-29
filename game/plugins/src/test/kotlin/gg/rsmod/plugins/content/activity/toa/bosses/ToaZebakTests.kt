@@ -75,7 +75,7 @@ class ToaZebakTests {
     }
     @Test fun `ranged and magic remain fully blocked even with an obsolete Quiet Prayers flag`() {
         assertEquals(0, ToaProtection.damage(16, true))
-        assertEquals(0, ToaProtection.damage(16, true, quiet = true))
+        assertEquals(1, ToaProtection.damage(16, true, quiet = true)) // Quiet Prayers: 10% through (TOA-INVOCATIONS 1b)
         assertEquals(16, ToaProtection.damage(16, false))
     }
     @Test fun `autos have separate 38 melee and 16 ranged magic maxima, with group-independent damage`() {
@@ -84,8 +84,8 @@ class ToaZebakTests {
         assertEquals(16, ZebakCombat.maxHit(CombatClass.RANGED, zero))
         assertEquals(16, ZebakCombat.maxHit(CombatClass.MAGIC, zero))
         val high = zero.copy(raidLevel = 600, partySize = 8, pathLevel = 6)
-        assertEquals(40, ZebakCombat.maxHit(CombatClass.RANGED, high))
-        assertEquals(95, ZebakCombat.maxHit(CombatClass.MELEE, high))
+        assertEquals(53, ZebakCombat.maxHit(CombatClass.RANGED, high)) // path 6 = x1.33 (TOA-INVOCATIONS 1b)
+        assertEquals(126, ZebakCombat.maxHit(CombatClass.MELEE, high))
     }
     @Test fun `enrage is below a quarter and clears every queued threshold`() {
         assertFalse(ZebakCombat.enraged(145, 580))

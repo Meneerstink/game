@@ -126,8 +126,9 @@ class ToaAkkhaTests {
         assertEquals(2320, ToaScale.hp(400, c.copy(partySize = 8)))
         assertEquals(55, ToaScale.damage(55, c.copy(partySize = 8)))
         assertEquals(137, ToaScale.damage(55, c.copy(raidLevel = 600)))
-        assertEquals(7888, ToaScale.hp(400, c.copy(raidLevel = 600, partySize = 8, pathLevel = 6)))
-        assertEquals(137, ToaScale.damage(55, c.copy(raidLevel = 600, pathLevel = 6)))
+        // TOA-INVOCATIONS 1b: path level 6 = x1.33 (Wiki): 400 x 850/250 x 5.8 x 1.33 = 10491; 55 x 625/250 x 1.33 = 182.
+        assertEquals(10491, ToaScale.hp(400, c.copy(raidLevel = 600, partySize = 8, pathLevel = 6)))
+        assertEquals(182, ToaScale.damage(55, c.copy(raidLevel = 600, pathLevel = 6)))
     }
     @Test fun `special is seventh attack and obsolete Stay Vigilant cannot shorten the cycle`() {
         assertEquals(6, AkkhaCombat.autosBeforeSpecial(false))

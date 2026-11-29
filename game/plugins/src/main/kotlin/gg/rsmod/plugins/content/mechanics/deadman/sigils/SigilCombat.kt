@@ -482,7 +482,12 @@ object SigilCombat {
     fun specialCost(
         player: Player,
         cost: Int,
-    ): Int = if (cost > 10 && Sigils.windowOpen(player, Sigil.SPECIALISED_STRIKES)) cost - 10 else cost
+    ): Int {
+        // TOA-INVOCATIONS 1b Overly Draining (summary 6757: 'Special Attacks: Use 100% of your energy.'): inside a ToA raid with it.
+        val raid = gg.rsmod.plugins.content.activity.toa.ToaLobby.of(player.world).raid(player.uid)
+        if (raid != null && raid.contains(player) && "Overly Draining" in raid.settings.invocations) return 100
+        return if (cost > 10 && Sigils.windowOpen(player, Sigil.SPECIALISED_STRIKES)) cost - 10 else cost
+    }
 
     /** The window of a one-shot sigil was used up by the special attack that just fired. */
     fun windowUsed(player: Player) {

@@ -204,13 +204,13 @@ class ToaBabaTests {
     @Test fun `2025 melee prayer fully blocks Ba-Ba and ignores obsolete Quiet Prayers`() {
         assertEquals(0, ToaProtection.damage(24, true))
         assertEquals(24, ToaProtection.damage(24, false))
-        assertEquals(0, ToaProtection.damage(24, true, quiet = true))
+        assertEquals(2, ToaProtection.damage(24, true, quiet = true)) // Quiet Prayers: 10% through (TOA-INVOCATIONS 1b)
         assertEquals(24, ToaProtection.damage(24, false, quiet = true))
     }
     @Test fun `melee max and six tick speed follow context without a group damage multiplier`() {
         assertEquals(24, BabaCombat.maxHit(ToaTestContext()))
         assertEquals(60, BabaCombat.maxHit(ToaTestContext(raidLevel = 600, partySize = 8)))
-        assertEquals(60, BabaCombat.maxHit(ToaTestContext(raidLevel = 600, partySize = 8, pathLevel = 6)))
+        assertEquals(79, BabaCombat.maxHit(ToaTestContext(raidLevel = 600, partySize = 8, pathLevel = 6))) // path 6 = x1.33
         assertEquals(6, BabaCombat.STATS.speed)
         assertEquals(gg.rsmod.game.model.combat.StyleType.CRUSH, BabaCombat.STATS.definition(ToaTestContext()).attackStyleType)
     }

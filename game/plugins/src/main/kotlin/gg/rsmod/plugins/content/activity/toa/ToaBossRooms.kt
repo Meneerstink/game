@@ -46,13 +46,14 @@ object ToaBossRooms {
             ToaRooms.register(ToaRoomKey(null, true)) { raid -> Room(raid, WARDENS) }
 
     /** The live raid view a boss card targets: the room's active players, the raid's level, children through the room scope. */
-    class RaidContext(private val raid: ToaRaid, private val scope: ToaRoomScope) : ToaEncounterContext {
+    class RaidContext(private val raid: ToaRaid, private val scope: ToaRoomScope, private val path: ToaPath? = null) : ToaEncounterContext {
         fun finalWardenDied() { raid.progress.freezeWardensClock(raid.world.currentCycle) }
         override val players get() = raid.activePlayers()
         override val partySize: Int get() = raid.roster.size.coerceIn(1, 8)
         override val raidLevel: Int get() = raid.settings.raidLevel.coerceIn(0, 600)
-        override val pathLevel = 0
-        override val invocations = emptySet<String>()
+        // TOA-INVOCATIONS 1b: the room's path level (Wardens have none) and the party's invocations.
+        override val pathLevel: Int get() = path?.let { raid.progress.pathLevel(it) } ?: 0
+        override val invocations: Set<String> get() = raid.settings.invocations
         override fun spawnChild(npc: Npc): Boolean = scope.active && scope.spawn(npc)
     }
 
@@ -67,7 +68,7 @@ object ToaBossRooms {
             val half = if (spawn.centred) raid.world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, id).size / 2 else 0
             val npc = Npc(id, ToaMap.instance(raid.map, spawn.tile.transform(-half, -half)), raid.world)
             npc.respawnOverride = false
-            val context = RaidContext(raid, scope)
+            val context = RaidContext(raid, scope, run.key.path)
             npc.attr[ToaEncounter.CONTEXT] = context
             if (!scope.spawn(npc)) return
             boss = npc

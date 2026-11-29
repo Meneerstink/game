@@ -147,14 +147,15 @@ class ToaKephriTests {
         s.close()
         assertTrue(children.none { it.isSpawned() }); assertTrue(s.children.isEmpty())
     }
-    @Test fun `raid extremes scale Kephri health and damage while legacy paths never add variants`() {
-        for (path in listOf(0, 6)) {
+    @Test fun `raid extremes and path level scale Kephri health and damage`() {
+        // TOA-INVOCATIONS 1b: path level 6 = x1.33 (Wiki). Rows: path, solo hp, group hp, solo damage, group damage.
+        for ((path, soloHp, groupHp, soloDmg, groupDmg) in listOf(listOf(0, 150, 2958, 24, 60), listOf(6, 199, 3934, 31, 79))) {
             val solo = ToaTestContext(pathLevel = path)
             val group = ToaTestContext(raidLevel = 600, partySize = 8, pathLevel = path)
-            assertEquals(ToaDuration.boss(150), KephriCombat.STATS.definition(solo).lifepoints) // OSRS 150 x ToaDuration
-            assertEquals(2958, KephriCombat.STATS.definition(group).lifepoints) // 150 x 850/250 x 5.8 (RAIDTIJD-OSRS: 100%)
+            assertEquals(soloHp, KephriCombat.STATS.definition(solo).lifepoints) // OSRS 150
+            assertEquals(groupHp, KephriCombat.STATS.definition(group).lifepoints) // 150 x 850/250 x 5.8 x path
             assertEquals(272, KephriCombat.STATS.definition(group).stats[2])
-            assertEquals(24, ToaScale.damage(24, solo)); assertEquals(60, ToaScale.damage(24, group))
+            assertEquals(soloDmg, ToaScale.damage(24, solo)); assertEquals(groupDmg, ToaScale.damage(24, group))
             assertEquals(8, ToaProtection.damage(24, true, 1, 3))
             assertEquals(20, ToaProtection.damage(60, true, 1, 3))
         }

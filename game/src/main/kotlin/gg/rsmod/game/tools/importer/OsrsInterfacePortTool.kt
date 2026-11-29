@@ -84,6 +84,8 @@ object OsrsInterfacePortTool {
         val model: Int = -1, val originX: Int = 0, val originY: Int = 0, val xan: Int = 0, val yan: Int = 0, val zan: Int = 0,
         val zoom: Int = 0, val ortho: Boolean = false, val flipH: Boolean = false,
         val mouseOver: List<Int> = emptyList(), val mouseLeave: List<Int> = emptyList(),
+        /** TOA-INVOCATIONS 1b: this layer is the 667 scrollbar (script 30, onLoad) of layer component [scrollbarFor] of the same group. */
+        var scrollbarFor: Int = -1,
     )
 
     /** OSRS model -> local model recorded by an import (OsrsLocImportTool fx_kind osrs_loc_model, region import role loc_model). */
@@ -104,7 +106,7 @@ object OsrsInterfacePortTool {
     }
 
     /** Same layout as [LootKeyInterfaceImportTool.encode] (667 Component.decode, version 255), plus the layer scroll size. */
-    fun encode(c: C): ByteArray {
+    fun encode(c: C, iface: Int = -1): ByteArray {
         val o = Out()
         // CLUE: type flag 0x40 extends only MODEL's id to g4. Legacy encodings stay byte-identical.
         val wideModel = c.type == 6 && ModelArchive.isWide(c.model)
@@ -136,7 +138,11 @@ object OsrsInterfacePortTool {
         o.p3(0); o.p1(0); o.str(c.opBase); o.p1(c.ops.size); c.ops.forEach { o.str(it) }
         o.str(""); o.p1(0); o.p1(0); o.p1(0); o.str("")
         repeat(20) { hook ->
-            val arguments = when (hook) { 1 -> c.mouseOver; 2 -> c.mouseLeave; else -> emptyList() }
+            val arguments = when (hook) {
+                0 -> if (c.scrollbarFor >= 0) listOf(DeathsOfficeInterfaceImportTool.SCROLLBAR_SCRIPT, DeathsOfficeInterfaceImportTool.EVENT_COM,
+                    (iface.also { require(it >= 0) { "scrollbar needs the local interface id" } } shl 16) or c.scrollbarFor) else emptyList()
+                1 -> c.mouseOver; 2 -> c.mouseLeave; else -> emptyList()
+            }
             o.p1(arguments.size)
             arguments.forEach { o.p1(0); o.p4(it) }
         }
@@ -730,6 +736,10 @@ object OsrsInterfacePortTool {
             list += C(next++, 4, 3, 3, sw * 4 / 9 - 6, 22 * 15, 56, 0, 0, 2, 0, false, font = font(495), text = "", alignX = 0, alignY = 0,
                 shadow = true, colour = 0xff981f, lineHeight = 15)
             list.first { it.id == 56 }.scrollH = 22 * 15 + 6
+            // TOA-INVOCATIONS 1b (29-11): the 667 client scrolls a layer only through a scrollbar script, not the bare mouse wheel - rows 3+
+            // of the invocations were unreachable. OSRS 774:51 / 774:55 are the 16 px scrollbar layers of 52 / 56 ([proc,scrollbar_vertical]).
+            list.first { it.id == 51 }.scrollbarFor = 52
+            list.first { it.id == 55 }.scrollbarFor = 56
             extras += "summary texts components=$summaryFirst..${next - 1} (left, right)"
             extras += "back=$back"
         }
@@ -801,7 +811,7 @@ object OsrsInterfacePortTool {
                 val iface = interfaceOf.getValue(p.osrsGroup)
                 p.components.forEach { c ->
                     if (c.type == 5 && c.sprite >= 0) c.sprite = spriteMap.getValue(c.sprite)
-                    val bytes = encode(c)
+                    val bytes = encode(c, iface)
                     val old = if (previous.isNotEmpty()) current.data(INDEX_INTERFACES, iface, c.id) else null
                     val expected = old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) }
                     mutations += CacheMutation(INDEX_INTERFACES, iface, c.id, bytes, "interface $iface:${c.id} (osrs ${p.osrsGroup}) type=${c.type}",

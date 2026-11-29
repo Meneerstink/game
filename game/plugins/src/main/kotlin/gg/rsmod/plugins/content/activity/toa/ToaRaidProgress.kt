@@ -26,6 +26,15 @@ class ToaRaidProgress(
     private var pendingWipe: Pair<ToaRoomRun, Int>? = null
     private var closed = false
     val wardensUnlocked: Boolean get() = cleared.size == ToaPath.values().size
+
+    /** TOA-INVOCATIONS 1b, OSRS param 1299 / Wiki: Pathseeker/Pathfinder/Pathmaster level every path up 1/2/3 times on entering the
+     *  raid; Walk the Path levels the other paths up once per completed path. Max 6 (Wiki path level 0..6). */
+    fun pathLevel(path: ToaPath): Int {
+        val initial = settings.invocations.mapNotNull { gg.rsmod.plugins.content.activity.toa.ui.ToaInvocationTable.byName(it)
+            ?.takeIf { e -> e.category == 6 }?.let { e -> gg.rsmod.plugins.content.activity.toa.ui.ToaInvocationTable.value(e.name) } }.maxOrNull() ?: 0
+        val walked = if ("Walk the Path" in settings.invocations) cleared.count { it != path } else 0
+        return (initial + walked).coerceIn(0, 6)
+    }
     fun challengeCleared(path: ToaPath): Boolean = path in challenges
 
     fun elapsedCycles(cycle: Int): Int = startCycle?.let { ((finishCycle ?: cycle) - it).coerceAtLeast(0) } ?: 0

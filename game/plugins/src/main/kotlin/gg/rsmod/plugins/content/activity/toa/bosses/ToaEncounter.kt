@@ -89,7 +89,8 @@ object ToaScale {
     }
     fun pathPercent(level: Int): Int {
         require(level in 0..6)
-        return 100 // Owner: no path levels, including legacy contexts supplied by older adapters.
+        // TOA-INVOCATIONS 1b (owner 29-11: invocations as OSRS): Wiki path level HP/damage factor 1.00, 1.08, 1.13 ... 1.33 (10-schaal.tsv).
+        return if (level == 0) 100 else 103 + 5 * level
     }
     fun hp(base: Int, c: ToaEncounterContext, path: Boolean = true, group: Boolean = true): Int =
         (base.toLong() * (250 + c.raidLevel) * (if (path) pathPercent(c.pathLevel) else 100) *
@@ -100,13 +101,12 @@ object ToaScale {
     fun stat(base: Int, c: ToaEncounterContext): Int = (base.toLong() * (250 + c.raidLevel) / 250).toInt()
 }
 
-/** Base OSRS protection fractions. The simplified raid never weakens prayer through invocations. */
+/** Base OSRS protection fractions; Quiet Prayers (TOA-INVOCATIONS 1b, param 1299 = 10): protection 10% less effective. */
 object ToaProtection {
-    fun damage(roll: Int, protected: Boolean, numerator: Int = 0, denominator: Int = 1, @Suppress("UNUSED_PARAMETER") quiet: Boolean = false): Int {
+    fun damage(roll: Int, protected: Boolean, numerator: Int = 0, denominator: Int = 1, quiet: Boolean = false): Int {
         require(roll >= 0 && denominator > 0 && numerator in 0..denominator)
         if (!protected) return roll
-        // Owner21:5x: the obsolete Quiet Prayers argument is ignored, including direct legacy callers.
-        return roll * numerator / denominator
+        return minOf(roll, roll * numerator / denominator + if (quiet) roll * 10 / 100 else 0)
     }
 }
 
@@ -213,8 +213,8 @@ abstract class ToaBossSession(npc: Npc, input: ToaEncounterContext) {
         override val players get() = input.players
         override val partySize get() = input.partySize
         override val raidLevel get() = input.raidLevel
-        override val pathLevel = 0
-        override val invocations = emptySet<String>()
+        override val pathLevel get() = input.pathLevel
+        override val invocations get() = input.invocations
         override fun spawnChild(npc: Npc): Boolean = input.spawnChild(npc)
     }
     init { ToaScale.validate(input) }
@@ -350,7 +350,8 @@ abstract class ToaBossSession(npc: Npc, input: ToaEncounterContext) {
     fun animate(osrs: Int, who: Npc = npc) { ToaBossFx.seqFor(who, osrs).takeIf { it >= 0 }?.let { who.animate(it) } }
     fun gfx(osrs: Int, tile: Tile) { ToaBossFx.spot(osrs)?.let { npc.world.spawn(gg.rsmod.game.model.TileGraphic(tile, it, 0)) } }
     fun message(text: String) { players().forEach { it.message(text) } }
-    fun inv(@Suppress("UNUSED_PARAMETER") name: String): Boolean = false // Owner: no invocation-specific rules.
+    /** TOA-INVOCATIONS: whether the party chose invocation [name] (OSRS enum 4664 names, ToaInvocationTable). */
+    fun inv(name: String): Boolean = name in context.invocations
     fun heal(amount: Int) { npc.setCurrentLifepoints(minOf(npc.getMaximumLifepoints(), npc.getCurrentLifepoints() + amount)) }
     fun distance(tile: Tile, origin: Tile = npc.tile, size: Int = npc.getSize()): Int =
         max(maxOf(origin.x - tile.x, 0, tile.x - (origin.x + size - 1)), maxOf(origin.z - tile.z, 0, tile.z - (origin.z + size - 1)))
@@ -390,13 +391,16 @@ abstract class ToaBossSession(npc: Npc, input: ToaEncounterContext) {
         later(delay) {
             if (!eligible(p) || !actor.isSpawned() || actor.isDead()) return@later
             val protected = launchProtection ?: (style != null && p.isProtectedFrom(style))
-            val damage = ToaProtection.damage(rolled, protected, protectedNumerator, protectedDenominator)
+            val damage = ToaProtection.damage(rolled, protected, protectedNumerator, protectedDenominator, quiet = inv("Quiet Prayers"))
             val hit = actor.dealHit(p, minHit = damage.toDouble(), maxHit = damage.toDouble(), landHit = lands && damage > 0,
                 delay = 0, hitType = when (style) { CombatClass.MELEE -> HitType.MELEE; CombatClass.RANGED -> HitType.RANGE;
                     CombatClass.MAGIC -> HitType.MAGIC; else -> HitType.REGULAR_HIT }, applyDeflectProtection = false)
             hit.hit.setCancelIf { !active() || generation != phase || !eligible(p) || !actor.isSpawned() || actor.isDead() }
             hit.hit.addAction {
                 val dealt = hitmarks.sumOf { it.damage }
+                // TOA-INVOCATIONS 1b Deadly Prayers (Wiki/param 1262): 'Prayer is drained by 20% of damage taken'.
+                if (dealt > 0 && inv("Deadly Prayers")) p.skills.setCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER,
+                    (p.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER) - dealt * 20 / 100).coerceAtLeast(0))
                 after(dealt)
             }
         }

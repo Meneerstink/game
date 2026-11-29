@@ -151,8 +151,8 @@ class ToaWardensTests {
             s.close()
         } finally { io.mockk.unmockkObject(icons) }
     }
-    @Test fun `Wardens raid extremes include group health but no legacy path or invocation damage`() {
-        for (path in listOf(0, 6)) {
+    @Test fun `Wardens raid extremes include group health and no path level`() {
+        for (path in listOf(0)) { // TOA-INVOCATIONS 1b: the Wardens room has no path, RaidContext gives path level 0
             val solo = ToaTestContext(pathLevel = path)
             val group = ToaTestContext(raidLevel = 600, partySize = 8, pathLevel = path)
             assertEquals(ToaDuration.boss(880), WardensCombat.P3_STATS.definition(solo).lifepoints) // OSRS 880 x ToaDuration
