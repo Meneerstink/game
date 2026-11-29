@@ -402,7 +402,6 @@ spawn_npc(
     static = false,
 ) // Dwarven Boatman
 spawn_npc(npc = 2231, x = 2840, z = 10176, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Black Guard berserker
-spawn_npc(npc = 2231, x = 2840, z = 10176, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Black Guard berserker
 spawn_npc(npc = 2406, x = 2873, z = 10188, height = 1, walkRadius = 5, direction = Direction.NORTH, static = false) // Gnome emissary
 spawn_npc(
     npc = Npcs.STONEMASON,

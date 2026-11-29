@@ -4,9 +4,6 @@ spawn_npc(npc = 5077, x = 2467, z = 2879, height = 0, walkRadius = 5, direction 
 spawn_npc(npc = 5077, x = 2484, z = 2877, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
 spawn_npc(npc = 5077, x = 2485, z = 2876, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
 spawn_npc(npc = 5077, x = 2456, z = 2832, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
-spawn_npc(npc = 5077, x = 2456, z = 2832, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
-spawn_npc(npc = 5077, x = 2456, z = 2832, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
-spawn_npc(npc = 5077, x = 2456, z = 2832, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
 spawn_npc(npc = 5078, x = 2467, z = 2878, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
 spawn_npc(npc = 5078, x = 2486, z = 2877, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Man
 spawn_npc(

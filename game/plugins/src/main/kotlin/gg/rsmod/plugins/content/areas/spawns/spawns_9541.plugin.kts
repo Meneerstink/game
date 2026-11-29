@@ -437,14 +437,12 @@ spawn_npc(npc = 11417, x = 2403, z = 4444, height = 0, walkRadius = 5, direction
 spawn_npc(npc = 11417, x = 2373, z = 4446, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11418, x = 2393, z = 4447, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11418, x = 2431, z = 4457, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
-spawn_npc(npc = 11418, x = 2431, z = 4457, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11418, x = 2397, z = 4447, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2381, z = 4423, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2398, z = 4447, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2415, z = 4438, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2426, z = 4433, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2395, z = 4445, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
-spawn_npc(npc = 11419, x = 2415, z = 4438, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2383, z = 4423, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11419, x = 2423, z = 4435, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 11420, x = 2375, z = 4448, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy

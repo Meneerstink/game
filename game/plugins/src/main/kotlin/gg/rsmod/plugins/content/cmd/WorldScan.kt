@@ -135,9 +135,10 @@ object WorldScan {
             }
         }
 
-        // ---- one npc placed twice on one tile (two spawn sources, ROOT_CAUSES #66)
+        // ---- one npc placed twice on one SPAWN tile (two spawn sources, ROOT_CAUSES #66). 29-11: spawnTile, not the current tile - wandering
+        // npcs that happen to stand on the same tile were counted as duplicates (scan 27-11: 240 hits, most were walkers; real ones = 142 copied lines, removed).
         val perTile = HashMap<String, Int>()
-        npcs.forEach { perTile.merge("${it.id}@${it.tile.x},${it.tile.z},${it.tile.height}", 1, Int::plus) }
+        npcs.forEach { perTile.merge("${it.id}@${it.spawnTile.x},${it.spawnTile.z},${it.spawnTile.height}", 1, Int::plus) }
         perTile.filterValues { it > 1 }.forEach { (key, n) -> add("npc-spawn", "npc $key spawned $n times on the same tile (duplicate spawn source)") }
 
         // ---- npc attack table ids
