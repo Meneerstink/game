@@ -14,9 +14,9 @@ class CoxRoomsTests {
 
     @Test
     fun `solo max Tekton keeps his Wiki hitpoints before the 35-minute share`() {
-        // 300 x 126/126 = 300, +0 for one raider; 55% = 165 (besluit 3a), levels 390 x 99/99.
+        // 300 x 126/126 = 300, +0 for one raider (RAIDTIJD-OSRS 29-11: 100%), levels 390 x 99/99.
         val t = CoxMonsters.scale(7540, solo)!!
-        assertEquals(165, t.hp)
+        assertEquals(300, t.hp)
         assertEquals(390, t.stats[CoxMonsters.ATT])
         assertEquals(52, t.maxHit)
     }
@@ -24,8 +24,8 @@ class CoxRoomsTests {
     @Test
     fun `party size raises hitpoints by half per raider and offence by the isqrt formula`() {
         val five = CoxMonsters.scale(7540, solo.copy(size = 5))!!
-        // hp: 300 + 300 x (5 x 50 / 100 = 2) = 900 -> 55% = 495; offence 390 x (100 + 7 x 2 + 4)% = 460
-        assertEquals(495, five.hp)
+        // hp: 300 + 300 x (5 x 50 / 100 = 2) = 900; offence 390 x (100 + 7 x 2 + 4)% = 460
+        assertEquals(900, five.hp) // RAIDTIJD-OSRS: 100%
         assertEquals(460, five.stats[CoxMonsters.ATT])
     }
 
@@ -38,8 +38,8 @@ class CoxRoomsTests {
     @Test
     fun `guardian hitpoints start at 151 plus the average Mining`() {
         val g = CoxMonsters.scale(7569, solo)!!
-        // (151 + 99) x 126/126 = 250 -> 55% = 138 (rounded half up)
-        assertEquals(138, g.hp)
+        // (151 + 99) x 126/126 = 250
+        assertEquals(250, g.hp) // RAIDTIJD-OSRS: 100%
     }
 
     @Test

@@ -207,7 +207,7 @@ class ToaApmekenTests {
                     assertEquals(f.players.first().uid, room.puzzle.sight)
                     assertNull(f.raid.progress.boss(ToaPath.APMEKEN))
                     f.advance()
-                    repeat(ApmekenPuzzle.WAVES.size) { wave -> // 6: OSRS waves 1,2,3,5,7,8 (ToaDuration, 11-11)
+                    repeat(ApmekenPuzzle.WAVES.size) { wave -> // 8: all OSRS waves (RAIDTIJD-OSRS 29-11)
                         assertEquals(wave + 1, room.puzzle.wave)
                         val actors = f.entities.filterIsInstance<Npc>()
                         assertTrue(actors.isNotEmpty())
@@ -268,7 +268,7 @@ class ToaApmekenTests {
         val profile = assertNotNull(ApmekenReferences.profile)
         for (size in listOf(1, 8)) {
             val state = ApmekenPuzzle<Int>(size); repeat(size) { state.enter(it) }
-            assertEquals(6, ApmekenPuzzle.WAVES.size)
+            assertEquals(8, ApmekenPuzzle.WAVES.size) // RAIDTIJD-OSRS 29-11: all OSRS waves
             repeat(ApmekenPuzzle.WAVES.size) { index ->
                 val plan = profile.waves.value(size, index + 1)
                 val ids = plan.map { Any() to it.type }

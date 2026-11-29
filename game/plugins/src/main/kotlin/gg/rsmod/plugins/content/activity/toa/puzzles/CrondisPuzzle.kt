@@ -12,7 +12,7 @@ class CrondisPuzzle<K : Any>(val partySize: Int) {
     init { require(partySize in 1..8) }
 
     // Strategies:783: OSRS 175 solo, +125 per additional raid member. Never scales with raid level.
-    // Owner decision 11-11 (raid max 35 minutes): the palm needs ToaDuration.PUZZLE_PERCENT of that water.
+    // The palm needs ToaDuration.PUZZLE_PERCENT of that water (100 = OSRS since RAIDTIJD-OSRS 29-11; was 75 under 11-11).
     val requiredWater = osrsRequiredWater(partySize) * gg.rsmod.plugins.content.activity.toa.bosses.ToaDuration.PUZZLE_PERCENT / 100
 
     companion object {

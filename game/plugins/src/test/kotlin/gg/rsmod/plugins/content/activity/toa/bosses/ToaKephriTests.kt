@@ -152,7 +152,7 @@ class ToaKephriTests {
             val solo = ToaTestContext(pathLevel = path)
             val group = ToaTestContext(raidLevel = 600, partySize = 8, pathLevel = path)
             assertEquals(ToaDuration.boss(150), KephriCombat.STATS.definition(solo).lifepoints) // OSRS 150 x ToaDuration
-            assertEquals(1636, KephriCombat.STATS.definition(group).lifepoints) // 83 (150 x 55%) x 850/250 x 5.8
+            assertEquals(2958, KephriCombat.STATS.definition(group).lifepoints) // 150 x 850/250 x 5.8 (RAIDTIJD-OSRS: 100%)
             assertEquals(272, KephriCombat.STATS.definition(group).stats[2])
             assertEquals(24, ToaScale.damage(24, solo)); assertEquals(60, ToaScale.damage(24, group))
             assertEquals(8, ToaProtection.damage(24, true, 1, 3))

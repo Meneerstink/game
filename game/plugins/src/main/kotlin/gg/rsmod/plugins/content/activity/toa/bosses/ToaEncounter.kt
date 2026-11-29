@@ -69,10 +69,11 @@ class StandaloneToaContext(
  * Meting 11-11 20:xx (dossier N462): solo Expert met max gear Kephri 5:09, Ba-Ba 3:24 op 100%. Meting 12-11 op 75% (max gear, god):
  * Akkha 7:04, Zebak 4:41, Wardens P1 2:15 + P2 (kern 4500 = de P2-pool) + P3 ~4:30 -> raid ~43 min; 55% = Expert solo max gear en
  * Normal met goede gear elk ~35 min (dossier N462 12-11 04:xx). */
+/** RAIDTIJD-OSRS (eigenaar 29-11 17:5x 'ik wil precies t zelfde toa als osrs kwa tijd', VERVANGT 11-11): 100% = OSRS hp en puzzels. */
 object ToaDuration {
-    const val BOSS_HP_PERCENT = 55
-    /** Crondis palm water (OSRS 175 + 125 per extra member). Apmeken: OSRS waves 1,2,3,5,7,8 (ApmekenPuzzle.KEPT_OSRS_WAVES). */
-    const val PUZZLE_PERCENT = 75
+    const val BOSS_HP_PERCENT = 100
+    /** Crondis palm water (OSRS 175 + 125 per extra member). Apmeken: all 8 OSRS waves (ApmekenPuzzle.KEPT_OSRS_WAVES). */
+    const val PUZZLE_PERCENT = 100
     fun boss(osrsBaseHp: Int): Int = ((osrsBaseHp * BOSS_HP_PERCENT + 50) / 100).coerceAtLeast(1)
 }
 

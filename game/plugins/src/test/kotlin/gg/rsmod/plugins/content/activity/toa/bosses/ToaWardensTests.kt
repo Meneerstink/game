@@ -156,8 +156,8 @@ class ToaWardensTests {
             val solo = ToaTestContext(pathLevel = path)
             val group = ToaTestContext(raidLevel = 600, partySize = 8, pathLevel = path)
             assertEquals(ToaDuration.boss(880), WardensCombat.P3_STATS.definition(solo).lifepoints) // OSRS 880 x ToaDuration
-            assertEquals(9544, WardensCombat.P3_STATS.definition(group).lifepoints) // 484 x 850/250 x 5.8
-            assertEquals(22968, WardensCombat.coreHp(group)) // OSRS 4500 x 1.6 x 5.8 = 41760, x ToaDuration 55%
+            assertEquals(17353, WardensCombat.P3_STATS.definition(group).lifepoints) // 880 x 850/250 x 5.8 (RAIDTIJD-OSRS: 100%)
+            assertEquals(41760, WardensCombat.coreHp(group)) // OSRS 4500 x 1.6 x 5.8 = 41760 (RAIDTIJD-OSRS: 100%)
             assertEquals(65, ToaScale.damage(26, group))
         }
     }
@@ -392,8 +392,8 @@ class ToaWardensTests {
         val hit = gg.rsmod.game.model.Hit.Builder().addHit(60, gg.rsmod.plugins.api.HitType.RANGE.id).addHit(1, gg.rsmod.plugins.api.HitType.RANGE.id).build().also { it.source = p }
         root.addHit(hit); root.hitsCycle()
         assertEquals(WardensCombat.Phase.ENRAGE, s.phase)
-        assertEquals(119, root.getCurrentLifepoints()) // max 484 (880 x ToaDuration 55%): 50 + one 20% heal 96 - 26 (to the 5% threshold 24) - 1.
-        s.enterEnrage(); assertEquals(119, root.getCurrentLifepoints())
+        assertEquals(219, root.getCurrentLifepoints()) // max 880 (OSRS, RAIDTIJD-OSRS): 50 - 6 (to the 5% threshold 44) + one 20% heal 176 - 1.
+        s.enterEnrage(); assertEquals(219, root.getCurrentLifepoints())
         assertEquals(180, root.stats.getCurrentLevel(2))
         s.close()
     }

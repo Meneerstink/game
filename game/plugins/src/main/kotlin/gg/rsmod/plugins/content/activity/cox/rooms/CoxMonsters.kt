@@ -18,8 +18,9 @@ import gg.rsmod.game.model.combat.StyleType
  * of their scaled hitpoints; points are paid as if the full OSRS hitpoints were dealt ([CoxDuration.pointsFor]) so loot stays OSRS.
  */
 object CoxDuration {
-    /** Same share as ToA (ToaDuration.BOSS_HP_PERCENT 55); measured runs may move it (dossier COX.txt). */
-    const val BOSS_HP_PERCENT = 55
+    /** Same share as ToA (ToaDuration.BOSS_HP_PERCENT, 100 = OSRS since 29-11); was 55 under besluit 3a. */
+    // RAIDTIJD-OSRS (owner 29-11 'ToA + CoX OSRS', replaces besluit 3a): 100 = OSRS hitpoints, points 5 per hitpoint.
+    const val BOSS_HP_PERCENT = 100
 
     /** Hitpoints a raid monster really gets. Trash (scavengers, soldiers, icefiends, grubs) keeps the OSRS value. */
     fun hp(scaled: Int, boss: Boolean): Int = if (!boss) scaled else ((scaled * BOSS_HP_PERCENT + 50) / 100).coerceAtLeast(1)

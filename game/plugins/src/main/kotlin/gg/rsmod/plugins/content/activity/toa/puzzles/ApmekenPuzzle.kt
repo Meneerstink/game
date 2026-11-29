@@ -157,7 +157,8 @@ class ApmekenPuzzle<K : Any>(val partySize: Int) {
         )
         /** Owner decision 11-11 (raid max 35 minutes, advies A: fewer puzzle rounds): OSRS waves 1,2,3,5,7,8 - waves 4 and 6 (repeats of
          *  the small-type specials mix) are left out; every baboon type and the large-baboon waves (OSRS wave >= 4) stay. */
-        val KEPT_OSRS_WAVES = listOf(1, 2, 3, 5, 7, 8)
+        // RAIDTIJD-OSRS (owner 29-11, replaces 11-11): all eight OSRS waves again.
+        val KEPT_OSRS_WAVES = (1..8).toList()
         val WAVES = KEPT_OSRS_WAVES.map { OSRS_WAVES[it - 1] }
     }
 }
