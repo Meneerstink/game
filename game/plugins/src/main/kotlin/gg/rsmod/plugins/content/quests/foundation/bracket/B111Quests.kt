@@ -243,11 +243,11 @@ object MurderMystery : ShortQuest(
                         val pick = options("Anna", "Bob", "Carol", "David", "Another suspect...", title = "The murderer is...")
                         // CRASH-DIARY-TASKMASTER (29-11): options() = -1 when the menu is closed -> SUSPECTS[-2] (and a closed second page
                         // named Carol as the murderer: -1 <= 2 -> SUSPECTS[2]).
-                        if (pick < 1) return@accuse
+                        if (pick < 1) return@accuse false
                         named =
                             if (pick <= 4) SUSPECTS[pick - 1]
                             else options("Elizabeth", "Frank", "Back", title = "The murderer is...").let {
-                                if (it < 1) return@accuse
+                                if (it < 1) return@accuse false
                                 if (it <= 2) SUSPECTS[3 + it] else null
                             }
                     }
