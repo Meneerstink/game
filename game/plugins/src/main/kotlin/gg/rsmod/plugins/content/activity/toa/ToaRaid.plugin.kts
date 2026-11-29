@@ -149,7 +149,9 @@ ToaIds.item(ToaSupplies.BAG_SOURCE)?.let { id ->
             val b = player.attr[gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR] ?: return@on_item_on_item
             val bagSlot = if (player.inventory[a]?.id == id) a else b
             val itemSlot = if (bagSlot == a) b else a
-            ToaLobby.of(world).raid(player.uid)?.supplies?.returnItem(player, itemSlot, bagSlot)
+            // ITEMONITEM-STIL 29-11: every refusal (outside the raid, stack, bag full) was silent - OSRS default reply instead.
+            if (ToaLobby.of(world).raid(player.uid)?.supplies?.returnItem(player, itemSlot, bagSlot) != true)
+                player.message("Nothing interesting happens.")
         }
     }
     on_item_option(id, "Open") {

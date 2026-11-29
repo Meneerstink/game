@@ -5438,3 +5438,5 @@ synth	6401	10996	toa-ambient-synth
 synth	6402	10997	toa-ambient-synth
 synth	6403	10998	toa-ambient-synth
 synth	6404	10999	toa-ambient-synth
+spotanim	1448	3525	model 15468 (SHAKING-GFX-1448 Ba-Ba shake, OsrsFxImportTool toa-baba-shake)
+seq	7818	17937	spotanim 1448

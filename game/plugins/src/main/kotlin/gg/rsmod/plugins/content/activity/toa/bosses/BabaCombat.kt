@@ -141,7 +141,7 @@ object BabaCombat : CombatScript() {
             // Extended Baba GRAPHICS_OBJECT_ID_SHOCKWAVE_SMALL); BabaSceneOverlay.renderShockwaveTiles: 3x3 + one tile at distance 2
             // in each direction (= Strategies1347 'rough 5x5'; 1448 = 5x5 + arms at 3 is the Shaking Things Up invocation, not ours).
             val shaking = inv("Shaking Things Up")
-            // 29-11: OSRS spotanim 1448 is not imported yet (toagfx MISSING) - until then the base shadow 1447 (BUGLIJST SHAKING-GFX-1448).
+            // SHAKING-GFX-1448 29-11: OSRS spotanim 1448 imported (batch toa-baba-shake, local 3525); 1447 stays the fallback without ids.tsv.
             gfx(if (shaking && gg.rsmod.plugins.content.activity.toa.ToaIds.spot(1448) != null) 1448 else 1447, centre)
             // ONZEKER T16: seq9742=2ticks supplies warning; base24 published melee max for unquantified special.
             shockwave(if (shaking) shakingShockwaveTiles(centre) else shockwaveTiles(centre), 2) { ToaScale.damage(24, context) }
