@@ -26636,7 +26636,14 @@
   "name": "Wingman Skree",
   "void_key": "wingman_skree",
   "combat_def": "wingman_skree",
-  "attack": [],
+  "attack": [
+   {
+    "id": 2699,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
   "attack_blocked": null,
   "defend": 3859,
   "death": 3854

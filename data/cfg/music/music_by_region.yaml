@@ -1609,6 +1609,7 @@ xenophobe:
   areas:
     - region: 7492
     - region: 11588
+    - region: 11589
 victory_is_mine:
   index: 368
   areas:
