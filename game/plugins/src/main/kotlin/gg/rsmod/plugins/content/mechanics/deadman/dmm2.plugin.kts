@@ -436,7 +436,17 @@ Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { empty -> Dmm2Ids.ItemId.SCYTHE.local?.l
             val slot = if (player.inventory[first]?.id == id) first else second
             val held = player.inventory.rawItems.getOrNull(slot) ?: return@on_item_on_item
             val batches = minOf(player.inventory.getItemCount(Items.BLOOD_RUNE) / 300, (CorruptedWeapons.SCYTHE_CAPACITY - CorruptedWeapons.scytheCharges(held)) / 100)
-            CorruptedWeapons.chargeScythe(player, slot, id, batches)
+            // ITEMONITEM-STIL 29-11: every outcome answers the player (fewer than 300 runes or a full scythe was silent).
+            when (CorruptedWeapons.chargeScythe(player, slot, id, batches)) {
+                CorruptedWeapons.Result.OK -> player.message("You add ${batches * 100} charges to your scythe.")
+                CorruptedWeapons.Result.INVALID_AMOUNT ->
+                    player.message(
+                        if (CorruptedWeapons.scytheCharges(held) + 100 > CorruptedWeapons.SCYTHE_CAPACITY) "Your scythe can't hold any more charges."
+                        else "You need 300 blood runes for every 100 charges.",
+                    )
+                CorruptedWeapons.Result.NO_RUNES -> player.message("You need 300 blood runes for every 100 charges.")
+                else -> player.message("Nothing interesting happens.")
+            }
         }
         itemOption(id, "Uncharge") { on_item_option(id, "Uncharge") {
             val slot = player.getInteractingItemSlot()

@@ -209,7 +209,11 @@ object PetMorphs {
             return true
         }
         val target = variantByOsrs(pet, use.target) ?: return false
-        if (target.item == petItem) return true
+        // ITEMONITEM-STIL 29-11: already this form - OSRS answers like any use without an effect (was silent).
+        if (target.item == petItem) {
+            player.message("Nothing interesting happens.")
+            return true
+        }
         if (player.inventory.getItemCount(item) < use.count) {
             player.message("You need ${use.count} of those to do that.")
             return true

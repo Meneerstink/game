@@ -109,7 +109,8 @@ object CoxSupplies {
     /** Tinderbox on kindling: a fire on the tile (Wiki Kindling: lights a fire for cooking, 48 Firemaking XP). */
     fun lightFire(p: Player) {
         val kindling = local(KINDLING) ?: return
-        if (raid(p) == null || !p.inventory.contains(kindling)) return
+        // ITEMONITEM-STIL 29-11: outside a raid (or without the raid kindling) the use answers instead of staying silent.
+        if (raid(p) == null || !p.inventory.contains(kindling)) { p.message("Nothing interesting happens."); return }
         if (p.world.getObject(p.tile, gg.rsmod.game.model.collision.ObjectType.INTERACTABLE) != null) { p.message("You can't light a fire here."); return }
         p.inventory.remove(kindling, 1)
         p.animate(733)
