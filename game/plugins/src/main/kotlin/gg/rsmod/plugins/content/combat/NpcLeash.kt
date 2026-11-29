@@ -107,6 +107,10 @@ object NpcLeash {
         // familiar exception below let a player drag a breach boss anywhere - into a safe zone, even the GE - behind his familiar.
         if (gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.isBreachNpc(npc)) return breachMayPursue(npc, target, attackRange)
         if (target is Npc && target.owner != null) return true
+        // PC-MONSTERS-STAAN-STIL (30-11): a Pest Control pest walks from its portal across the island to the Void Knight (20+ tiles;
+        // Darkan PestMonsters/2009scape PCNPC have no spawn leash). The 7-tile leash released the knight at once, the pest walked home
+        // and picked the knight again every tick - it stood at its portal for the whole game.
+        if (gg.rsmod.plugins.content.activity.pest_control.PestControlHandler.gameOf(npc)?.monsters?.contains(npc) == true) return true
         val territories = gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessBossTerritory
         territories.mayPursue(npc, target.tile)?.let { return it }
         // Deadman guards (owner 2026-09-17: "they need to be always aggro in a safezone when a player
