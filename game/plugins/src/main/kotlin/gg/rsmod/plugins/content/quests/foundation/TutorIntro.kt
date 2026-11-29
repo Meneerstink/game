@@ -313,6 +313,7 @@ object TutorIntro {
         task.wait(2)
         val end = endTile()
         player.moveTo(end)
+        gg.rsmod.plugins.content.diaries.Diaries.respawned(player) // DIARY-TELE-SPRONG 29-11: a script move, no Tele task
         player.faceTile(NewPlayerConfig.current.choiceNpcTile)
         task.wait(2)
         if (closing) {
@@ -343,7 +344,10 @@ object TutorIntro {
         player.attr.remove(CURTAIN)
         gg.rsmod.game.model.hud.ClientHud.send(player, "cine|0")
         val end = endTile()
-        if (player.tile != end) player.moveTo(end)
+        if (player.tile != end) {
+            player.moveTo(end)
+            gg.rsmod.plugins.content.diaries.Diaries.respawned(player)
+        }
         IntroGuardScene.releaseMap(player)
         player.setMinimapState(0)
         player.resetCamera()
