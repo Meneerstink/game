@@ -70,6 +70,15 @@ CommandServerCommands.handlers["teststate"] = { _, a ->
     findPlayer(a)?.let { stateLine(it) } ?: "usage: teststate <name> (player not online)"
 }
 
+// `skillxp <name>` (OPERATIE FINAL STAP 3, skill-bots 29-11): every skill as index:level/xp - the skillroute runner measures the xp a
+// method gives (before/after) without a client.
+CommandServerCommands.handlers["skillxp"] = { _, a ->
+    findPlayer(a)?.let { p ->
+        val s = p.skills
+        "skillxp ${p.username} " + (0 until s.maxSkills).joinToString(" ") { i -> "$i:${s.getCurrentLevel(i)}/${s.getMaxLevel(i)}/${s.getCurrentXp(i).toLong()}" }
+    } ?: "usage: skillxp <name> (player not online)"
+}
+
 // `npcstats <npc index>`: the npc's CURRENT combat levels (attack/strength/defence/magic/ranged) + hp - to prove stat drains (CoX 16-11:
 // Elder maul Pulverize -35% Defence, Dinh's bulwark Shield Bash -5%).
 // `kill <name>` (CoX breaktest 16-11): a hit of all the player's lifepoints + 10 with no source, as `toabot kill` does - a death that no
