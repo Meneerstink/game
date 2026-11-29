@@ -28,7 +28,7 @@ object BoltTipAction {
             if (!inventory.remove(data.gem, assureFullRemoval = true).hasSucceeded()) {
                 return
             }
-            inventory.add(data.tip)
+            inventory.add(data.tip, data.amount)
             player.addXp(Skills.FLETCHING, data.experience)
             task.wait(1)
         }

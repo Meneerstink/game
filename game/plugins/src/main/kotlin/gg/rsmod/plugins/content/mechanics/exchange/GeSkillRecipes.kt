@@ -112,7 +112,7 @@ object GeSkillRecipes {
             recipe("fletching:feather", feather.product, 1, feather.raw to 1, Items.FEATHER to feather.feathersRequired)
         }
         for (arrow in ArrowData.values()) recipe("fletching:arrow", arrow.product, 1, arrow.tips to 1, Items.HEADLESS_ARROW to 1)
-        for (tip in BoltTipData.values) recipe("fletching:bolttip", tip.tip, 1, tip.gem to 1)
+        for (tip in BoltTipData.values) recipe("fletching:bolttip", tip.tip, tip.amount, tip.gem to 1)
         for (javelin in JavelinData.values) recipe("fletching:javelin", javelin.product, 1, javelin.shaft to 1, javelin.tip to 1)
         for (bolt in TippedBoltData.values) recipe("fletching:tipped", bolt.product, 1, bolt.plainBolt to 1, bolt.tip to 1)
 
