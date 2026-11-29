@@ -68,6 +68,8 @@ object NpcLeash {
      */
     fun returnHome(npc: Npc) {
         if (npc.owner != null || npc.static) return
+        // PC-MONSTERS-STAAN-STIL (30-11): a Pest Control pest never walks back to its portal (it marches on the knight).
+        if (gg.rsmod.plugins.content.activity.pest_control.PestControlHandler.gameOf(npc)?.monsters?.contains(npc) == true) return
         if (npc.tile.height != npc.spawnTile.height) return
         if (npc.tile.isWithinRadius(npc.spawnTile, npc.walkRadius.coerceAtLeast(0))) return
         // PATHING-DONORS deel 4 (owner 29-11 'alle gerelateerde subsystemen', Darkan NPC.forceWalkRespawnTile/processNPC): the walk home

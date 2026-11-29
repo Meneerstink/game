@@ -38,7 +38,16 @@ object PestControlMonsters {
             if (m.isDead() || !m.isSpawned()) continue
             val type = pestMonsterOf(m.id)
             if (type != PestMonster.SPINNER && type != PestMonster.RAVAGER && idle(m)) {
-                pickTarget(game, m, Random.nextInt(3))?.let { m.attack(it, notifyRefusal = false) }
+                pickTarget(game, m, Random.nextInt(3))?.let { t ->
+                    // PC-MONSTERS-STAAN-STIL (30-11): the knight stands 20+ tiles from the portals, beyond the 15-tile view distance in
+                    // which Combat.canEngage lets any fight start - the attack was dropped the same tick and the pest stood at its portal
+                    // all game. A far target is walked to first (OSRS: the pests march across the island; Darkan PestMonsters).
+                    if (m.tile.isWithinRadius(t.tile, Player.NORMAL_VIEW_DISTANCE - 1)) {
+                        m.attack(t, notifyRefusal = false)
+                    } else if (!m.hasMoveDestination()) {
+                        m.walkTo(t.tile)
+                    }
+                }
             }
             when (type) {
                 PestMonster.SHIFTER -> shifter(game, m)
