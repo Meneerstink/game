@@ -156,7 +156,7 @@ object ClientHudConfig {
             bool("zoom.inner", false),
             int("zoom.outerLimit", 0, -400, 400),
             choice("zoom.controlFunction", "NONE", "NONE", "CONTROL_TO_ZOOM", "CONTROL_TO_RESET"),
-            int("zoom.ctrlZoomValue", 512, -400, 1400),
+            int("zoom.ctrlZoomValue", 512, -400, 1004), // ZOOM-PLUGIN 29-11: RuneLite INNER_ZOOM_LIMIT (client CameraZoomController)
             int("zoom.zoomIncrement", 25),
             // Owner 2026-10-11 ("whole RuneLite plugin"): the rest of RuneLite CameraConfig, same keys and defaults.
             bool("zoom.relaxCameraPitch", false),

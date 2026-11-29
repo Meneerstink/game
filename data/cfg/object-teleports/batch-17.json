@@ -50,6 +50,14 @@
    "source": "Darkan world/areas/sophanem/Sophanem.kt: 20275 -> useLadder(Tile.of(2765, 5131, 0)) without the Contact! quest (2799,5160 after it; that quest does not exist here)"
   },
   {
+   "id": 3617,
+   "name": "brimhaven_agility_ladder_down",
+   "option": "Climb-Down",
+   "tile": {"x": 2809, "z": 3194, "height": 0},
+   "to": {"x": 2805, "z": 9590, "height": 0},
+   "source": "Zenyte (import-source/donors/zaryx-nr) core/.../object/Ladder.java BRIMHAVEN_AGILITY_DOWN: LadderObject(3617, 2809,3194,0) -> Location(2805, 9590, 0) (same tile as our placement)"
+  },
+  {
    "id": 47144,
    "name": "ghorrock_stairs_down_west",
    "option": "Climb-Down",
