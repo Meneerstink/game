@@ -33,6 +33,7 @@ class MagicDelayedEffectTests {
         every { caster.attr } returns AttributeMap()
         // Slayer level 1 = the default monster requirement (NpcCombatDef slayerReq 1); the slayerReq 99 case below must stay gated.
         every { caster.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.SLAYER) } returns 1
+        every { caster.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.SLAYER) } returns 1 // SLAYER-99: the gate reads the current (boosted) level
         every { world.instanceAllocator.getMap(any()) } returns null
         every { caster.tile } returns Tile(2816, 5570)
         every { world.getMultiCombatChunks() } returns emptySet()

@@ -193,6 +193,8 @@ class CombatEngageTests {
         every { player.invisible } returns false
         every { player.lock } returns LockState.NONE
         every { player.combatLevel } returns combatLevel
+        // SLAYER-99 (29-11): the Slayer gate reads the CURRENT level (boosts count, OSRS); a relaxed mock returns 0 < slayerReq 1.
+        every { player.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.SLAYER) } returns 1
         // CombatConfigs.getAttackDelay (invoked by postAttack) reads real
         // equipment slot state; an empty real container keeps that path on
         // its early "no weapon equipped" branch instead of touching a
