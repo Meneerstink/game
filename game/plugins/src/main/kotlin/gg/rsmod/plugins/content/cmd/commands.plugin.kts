@@ -35,12 +35,13 @@ import gg.rsmod.util.Misc
 import java.text.DecimalFormat
 import java.text.NumberFormat
 
-on_command("male") {
+// GENDER-CMD 29-11 (bord soort 6, plan v2): staff only - players change their look at the Make-over Mage (OSRS).
+on_command("male", Privilege.ADMIN_POWER) {
     player.appearance = Appearance.DEFAULT
     player.addBlock(UpdateBlockType.APPEARANCE)
 }
 
-on_command("female") {
+on_command("female", Privilege.ADMIN_POWER) {
     player.appearance = Appearance.DEFAULT_FEMALE
     player.addBlock(UpdateBlockType.APPEARANCE)
 }
