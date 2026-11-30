@@ -28,7 +28,8 @@ class OsrsEnclaveMusicImportTests {
                 assertEquals(1010, int(groups.entries.getValue(1016)), path)
                 assertEquals(names.entries.keys, groups.entries.keys, "$path: every named track has a song group")
                 // 2026-09-26: + index 1017 "Rest in Peace" (Death's Office, same tool) - 1016 entries.
-        assertEquals(1016, names.entries.size, path)
+                // 30-11 (NACHTSUITE-ROOD-REST): later OSRS music imports grew the list (1030 on 30-11); The Enclave keeps index 1016.
+                assertTrue(names.entries.size >= 1016, "$path: ${names.entries.size} tracks")
                 assertTrue(names.arraySize > 1016 && groups.arraySize > 1016, path)
             } finally {
                 library.close()

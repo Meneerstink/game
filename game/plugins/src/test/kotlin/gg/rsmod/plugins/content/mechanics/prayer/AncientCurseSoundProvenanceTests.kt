@@ -176,18 +176,19 @@ class AncientCurseSoundProvenanceTests {
     }
 
     /**
-     * Darkan's substitution: 11000 is used there for Protect Item, Berserker and Turmoil. If it
-     * ever becomes a real group in this cache the rejection above deserves a fresh look, so this
-     * fails loudly rather than silently going stale.
+     * Darkan's substitution: 11000 is used there for Protect Item, Berserker and Turmoil. Since P48 SIGILS (6761235db) group
+     * 11000 in OUR cache is the imported OSRS sigil sound 5074 (SigilFx.synth) - our own id, not Darkan's. The fresh look: the
+     * rejection stands, so no curse source may send 11000 and the group must stay the sigil import (NACHTSUITE-ROOD-REST 30-11).
      */
     @Test
-    fun `the sound id Darkan substitutes for three curses does not exist here`() {
-        withCache { library ->
-            assertEquals(
-                "11000 has appeared in the synth-sound index; re-check the rejected Darkan sound column",
-                null,
-                library.index(synthSoundIndex).archive(11000),
-            )
+    fun `the sound id Darkan substitutes for three curses is not used by any curse - it is the sigil import here`() {
+        val prayer = Paths.get("src", "main", "kotlin", "gg", "rsmod", "plugins", "content", "mechanics", "prayer").toFile()
+        listOf("AncientCurse.kt", "AncientCurses.kt", "ancient_curses.plugin.kts").forEach { name ->
+            val code = prayer.resolve(name).readLines().filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            assertTrue("$name sends Darkan's 11000", code.none { Regex("""\b11000\b""").containsMatchIn(it) })
         }
+        val sigils = Paths.get("src", "main", "kotlin", "gg", "rsmod", "plugins", "content", "mechanics", "deadman", "sigils", "SigilFx.kt").toFile()
+        assertTrue("11000 is the sigil import (SigilFx: 5074 -> 11000)", sigils.readText().contains("5074) 11000"))
+        withCache { library -> assertNotNull("sigil import 11000 is in the synth index", library.index(synthSoundIndex).archive(11000)) }
     }
 }
