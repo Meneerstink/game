@@ -6,6 +6,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.BANK_KEY
+import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.plugins.api.cfg.Items
@@ -27,11 +28,13 @@ class PohServantTests {
     private val attr = AttributeMap()
     private val timers = TimerMap()
     private val bank = ItemContainer(definitions, BANK_KEY)
-    private val player = mockk<Player>().also { p ->
+    private val inventory = ItemContainer(definitions, INVENTORY_KEY)
+    private val player = mockk<Player>(relaxed = true).also { p ->
         every { p.world } returns world
         every { p.attr } returns attr
         every { p.timers } returns timers
         every { p.bank } returns bank
+        every { p.inventory } returns inventory
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
     }
@@ -95,6 +98,65 @@ class PohServantTests {
         PohServant.settleAway(player)
         assertEquals(0, bank.getItemCount(Items.TEAK_PLANK))
         assertNull(attr[PohServant.TRIP_ATTR])
+    }
+
+    /** Fills every bank slot with other items (the planks are not in it), so a plank add finds no slot. */
+    private fun fillBank() {
+        var id = 20_000
+        while (bank.freeSlotCount > 0) bank.add(id++, 1)
+    }
+
+    /** Fills every inventory slot with one-per-slot items. */
+    private fun fillInventory() {
+        var id = 30_000
+        while (inventory.freeSlotCount > 0) inventory.add(id++, 1)
+    }
+
+    private fun held(item: Int): Int =
+        attr[PohServant.TRIP_SAVED]?.split(',')?.takeIf { it.getOrNull(1)?.toIntOrNull() == item }?.getOrNull(2)?.toIntOrNull() ?: 0
+
+    /** CON99-BUTLER-VERLIES 02 (P0 itemverlies): bank full AND inventory full - the planks stay with the butler, never vanish. */
+    @Test
+    fun `planks of an errand cut short are kept when bank and inventory are full`() {
+        fillBank()
+        fillInventory()
+        trip(PohServant.Kind.UNNOTE, Items.OAK_PLANK, 20)
+        PohServant.settleAway(player)
+        assertEquals(20, bank.getItemCount(Items.OAK_PLANK) + inventory.getItemCount(Items.OAK_PLANK) + held(Items.OAK_PLANK))
+        assertEquals(20, held(Items.OAK_PLANK))
+        // Next login with room in the bank: delivered exactly once.
+        bank.remove(20_000, 1)
+        PohServant.settleSaved(player)
+        PohServant.settleSaved(player)
+        assertEquals(20, bank.getItemCount(Items.OAK_PLANK))
+        assertNull(attr[PohServant.TRIP_SAVED])
+    }
+
+    @Test
+    fun `a full bank sends the planks to the inventory, the rest stays with the butler`() {
+        fillBank()
+        fillInventory()
+        repeat(5) { inventory.remove(30_000 + it, 1) }
+        trip(PohServant.Kind.SAWMILL, Items.TEAK_PLANK, 12)
+        PohServant.settleAway(player)
+        assertEquals(5, inventory.getItemCount(Items.TEAK_PLANK))
+        assertEquals(7, held(Items.TEAK_PLANK))
+        assertEquals(0, bank.getItemCount(Items.TEAK_PLANK))
+    }
+
+    /** The return in the house: inventory first, then the bank, then the butler keeps the rest (was: all-or-nothing add + lost). */
+    @Test
+    fun `delivery in the house fills the inventory, banks the rest and keeps what fits nowhere`() {
+        fillBank()
+        fillInventory()
+        repeat(3) { inventory.remove(30_000 + it, 1) }
+        assertEquals(9, PohServant.deliver(player, Items.PLANK, 12, inventoryFirst = true))
+        assertEquals(3, inventory.getItemCount(Items.PLANK))
+        assertEquals(9, held(Items.PLANK))
+        bank.remove(20_000, 1)
+        assertEquals(0, PohServant.deliver(player, Items.PLANK, 9, inventoryFirst = true))
+        assertEquals(9, bank.getItemCount(Items.PLANK))
+        assertNull(attr[PohServant.TRIP_SAVED])
     }
 
     /** CON99-BUTLER-ALLES-BANK (owner 28-11, Deadman): the butler banks building materials and logs only, never loot. */

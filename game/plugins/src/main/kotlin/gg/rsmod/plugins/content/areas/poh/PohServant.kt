@@ -146,6 +146,10 @@ object PohServant {
     ) {
         val player = task.player
         if (!owns(player, npc)) return
+        if (player.attr.has(TRIP_SAVED) && !player.attr.has(TRIP_ATTR)) {
+            task.say(npc, if (handOverHeld(player)) "Here are the planks I was holding for thee, my master." else HOLDING_LINE)
+            return
+        }
         task.say(npc, "I am at thy command, my master.")
         when (task.options("Go to the bank...", "Un-note planks...", "Nothing, thanks.")) {
             1 -> bankOptions(task, npc)
@@ -245,6 +249,11 @@ object PohServant {
     ) {
         val player = task.player
         if (player.attr.has(TRIP_ATTR)) return
+        // CON99-BUTLER-VERLIES 02: a new errand would overwrite the planks he still holds in TRIP_SAVED - hand those over first.
+        if (!handOverHeld(player)) {
+            task.say(npc, HOLDING_LINE)
+            return
+        }
         // CON99-BUTLER-ALLES-BANK (owner 28-11, Deadman): never a free bank for loot - only building materials leave this way.
         if (kind == Kind.DEPOSIT && !bankable(Item(item).toUnnoted(player.world.definitions).id)) return
         if (BankSecurity.denyBank(player)) return
@@ -324,9 +333,8 @@ object PohServant {
                     }
                 }
                 Kind.UNNOTE, Kind.SAWMILL -> {
-                    val added = player.inventory.add(trip.item, trip.amount).completed
-                    if (added < trip.amount) player.bank.add(trip.item, trip.amount - added)
-                    "I have returned with the items you asked me to retrieve."
+                    val left = deliver(player, trip.item, trip.amount, inventoryFirst = true)
+                    if (left > 0) HOLDING_LINE else "I have returned with the items you asked me to retrieve."
                 }
                 Kind.DEPOSIT -> "I have successfully deposited your items into your bank. No longer will the items be at risk from thieves."
             }
@@ -342,6 +350,43 @@ object PohServant {
         player.attr.remove(TRIP_ATTR)
         player.attr.remove(TRIP_SAVED)
         player.timers.remove(TRIP_TIMER)
-        if (trip.kind == Kind.UNNOTE || trip.kind == Kind.SAWMILL) player.bank.add(trip.item, trip.amount)
+        if (trip.kind == Kind.UNNOTE || trip.kind == Kind.SAWMILL) deliver(player, trip.item, trip.amount, inventoryFirst = false)
+    }
+
+    private const val HOLDING_LINE = "Thy bank and thy pack are full, my master. I shall hold the rest until thou hast made room - speak to me then."
+
+    /**
+     * CON99-BUTLER-VERLIES 02 (30-11, P0 itemverlies): planks the butler brings go to the inventory and the bank (in the house
+     * inventory first, away bank first), one item at a time so a partial fit counts. Whatever fits nowhere stays WITH the butler:
+     * it is kept in [TRIP_SAVED] (the save) as an UNNOTE errand and handed over by [settleSaved] at the next login, talk or
+     * request. Before this the results of inventory.add (all-or-nothing) and bank.add were ignored, so a full bank plus a full
+     * inventory deleted the planks. Returns the amount the butler still holds.
+     */
+    fun deliver(
+        player: Player,
+        item: Int,
+        amount: Int,
+        inventoryFirst: Boolean,
+    ): Int {
+        var left = amount
+        val order = if (inventoryFirst) listOf(player.inventory, player.bank) else listOf(player.bank, player.inventory)
+        for (container in order) {
+            if (left <= 0) break
+            left -= container.add(item, left, assureFullInsertion = false).completed
+        }
+        if (left > 0) {
+            player.attr[TRIP_SAVED] = "${Kind.UNNOTE.name},$item,$left"
+            player.message("Your servant still holds $left planks: make room in your bank or inventory and speak to him.")
+        } else {
+            player.attr.remove(TRIP_SAVED)
+        }
+        return left
+    }
+
+    /** Planks the butler still holds (bank and inventory were full): handed over now if there is room. True = nothing held any more. */
+    private fun handOverHeld(player: Player): Boolean {
+        if (player.attr.has(TRIP_ATTR) || !player.attr.has(TRIP_SAVED)) return true
+        settleSaved(player)
+        return !player.attr.has(TRIP_SAVED)
     }
 }
