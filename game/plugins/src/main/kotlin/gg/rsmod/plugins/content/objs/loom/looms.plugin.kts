@@ -6,31 +6,37 @@ import gg.rsmod.plugins.content.skills.crafting.weaving.WeavingData
 val LOOMS = listOf(Objs.LOOM, Objs.LOOM_8717)
 val weavingData = WeavingData.values
 
-LOOMS.forEach {
-    on_obj_option(it, option = "weave") {
-        val products = weavingData.map { product -> product.resultItem }.toIntArray()
-        val productNames =
-            weavingData
-                .map { data ->
-                    if (data == WeavingData.MILESTONE_CAPES) {
-                        "Milestone capes"
-                    } else {
-                        player.world.definitions
-                            .get(ItemDef::class.java, data.resultItem)
-                            .name
-                    }
-                }.toTypedArray()
-        val resourceNames = weavingData.map { resources -> "(${resources.rawName})" }.toTypedArray()
-        player.queue {
-            produceItemBox(
-                *products,
-                option = SkillDialogueOption.MAKE,
-                names = productNames,
-                extraNames = resourceNames,
-                logic = ::weaveItem,
-            )
-        }
+fun openWeaveMenu(player: Player) {
+    val products = weavingData.map { product -> product.resultItem }.toIntArray()
+    val productNames =
+        weavingData
+            .map { data ->
+                if (data == WeavingData.MILESTONE_CAPES) {
+                    "Milestone capes"
+                } else {
+                    player.world.definitions
+                        .get(ItemDef::class.java, data.resultItem)
+                        .name
+                }
+            }.toTypedArray()
+    val resourceNames = weavingData.map { resources -> "(${resources.rawName})" }.toTypedArray()
+    player.queue {
+        produceItemBox(
+            *products,
+            option = SkillDialogueOption.MAKE,
+            names = productNames,
+            extraNames = resourceNames,
+            logic = ::weaveItem,
+        )
     }
+}
+
+// ITEM-OP-SKILLOBJECT (30-11): using wool, jute, willow branches or flax on a loom opens the same menu as 'Weave' (OSRS).
+val weaveRaws = weavingData.map { it.resourceItem.id }.filter { it > 0 }.distinct()
+
+LOOMS.forEach {
+    on_obj_option(it, option = "weave") { openWeaveMenu(player) }
+    weaveRaws.forEach { raw -> on_item_on_obj(obj = it, item = raw) { openWeaveMenu(player) } }
 }
 
 fun weaveItem(

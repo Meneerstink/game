@@ -24,6 +24,13 @@ object Sigils {
 
     /** The login timer that opens the starting-sigil choice at the first quiet moment ([quietForStartChoice]). */
     val START_PROMPT_TIMER = gg.rsmod.game.model.timer.TimerKey()
+    /**
+     * INTRO-EIND-2-VENSTERS (30-11): the open starting-sigil choice task, watched by [START_WATCH_TIMER]. A click in the world
+     * terminates it, and the chat-options helper replaces the task's own terminateAction, so a watcher tells the player where
+     * the choice comes back (the Sigils button) instead of it vanishing without a word.
+     */
+    val START_TASK = AttributeKey<gg.rsmod.game.model.queue.QueueTask>()
+    val START_WATCH_TIMER = gg.rsmod.game.model.timer.TimerKey()
     const val START_PROMPT_FIRST_TICKS = 8
     const val START_PROMPT_RETRY_TICKS = 10
 

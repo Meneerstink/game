@@ -22,20 +22,27 @@ val wheels =
         Objs.SPINNING_WHEEL_55566,
     )
 
-wheels.forEach { wheel ->
-    on_obj_option(wheel, option = "Spin") {
-        val products = spinningData.map { it.product }.toTypedArray()
-        val rawNames = spinningData.map { "(${it.rawName})" }.toTypedArray()
-        player.queue {
-            produceItemBox(
-                *products.toIntArray(),
-                option = SkillDialogueOption.MAKE,
-                title = "Choose how many you wish to cut,<br>then click on the item to begin.",
-                extraNames = rawNames,
-                logic = ::spinItem,
-            )
-        }
+fun openSpinMenu(player: Player) {
+    val products = spinningData.map { it.product }.toTypedArray()
+    val rawNames = spinningData.map { "(${it.rawName})" }.toTypedArray()
+    player.queue {
+        produceItemBox(
+            *products.toIntArray(),
+            option = SkillDialogueOption.MAKE,
+            // ITEM-OP-SKILLOBJECT (30-11): said 'cut' (copied from fletching); OSRS asks what to spin.
+            title = "What would you like to spin?",
+            extraNames = rawNames,
+            logic = ::spinItem,
+        )
     }
+}
+
+// ITEM-OP-SKILLOBJECT (30-11): using wool, flax, sinew or roots on a wheel opens the same menu as 'Spin' (OSRS).
+val spinRaws = spinningData.flatMap { it.raw }.distinct()
+
+wheels.forEach { wheel ->
+    on_obj_option(wheel, option = "Spin") { openSpinMenu(player) }
+    spinRaws.forEach { raw -> on_item_on_obj(obj = wheel, item = raw) { openSpinMenu(player) } }
 }
 
 fun spinItem(

@@ -59,11 +59,8 @@ standardFurnaces.forEach { furnace ->
          * Opens the smelting interface if ores are present in inventory
          */
 
-        oresList.forEach { ore ->
-            if (player.inventory.contains(ore)) {
-                Smelting.smeltStandard(player)
-            }
-        }
+        // ITEM-OP-SKILLOBJECT (30-11): one menu, not one per ore type carried.
+        if (oresList.any { player.inventory.contains(it) }) Smelting.smeltStandard(player)
 
         /**
          * Checks if there is a mould in inventory. If there is a mould from the list and a silver bar,
@@ -166,11 +163,7 @@ on_obj_option(obj = 21303, option = "smelt-ore") {
     /**
      * Firstly, Opens the smelting interface if ores are present in inventory
      */
-    oresList.forEach { ore ->
-        if (player.inventory.contains(ore)) {
-            Smelting.smeltStandard(player)
-        }
-    }
+    if (oresList.any { player.inventory.contains(it) }) Smelting.smeltStandard(player)
 
     /**
      * Next, Checks if gold bars are present in inventory and open Jewellery crafting in inventory

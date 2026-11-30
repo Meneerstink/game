@@ -135,10 +135,17 @@ on_login {
     player.timers[Sigils.START_PROMPT_TIMER] = Sigils.START_PROMPT_FIRST_TICKS
 }
 
+fun remindStart(player: gg.rsmod.game.model.entity.Player) =
+    player.message("<col=0b6fb8>Your free sigil is still waiting: click the Sigils button on the Worn Items side panel to choose it.</col>")
+
 /** The choice of the free starting sigil (the login prompt and the Worn Items Sigils button while none was chosen). */
 fun chooseStart(player: gg.rsmod.game.model.entity.Player) {
     player.queue {
         if (player.attr[Sigils.START_CHOSEN] == true) return@queue
+        // INTRO-EIND-2-VENSTERS (30-11): a click in the world terminates this task (options() owns terminateAction), so a
+        // watcher timer tells the player where the choice comes back instead of it vanishing without a word.
+        player.attr[Sigils.START_TASK] = this
+        player.timers[Sigils.START_WATCH_TIMER] = 1
         val labels = Sigils.START_CHOICES.map { it.label.removePrefix("Sigil of ").removePrefix("the ").replaceFirstChar { c -> c.uppercase() } }
         val choice = options(*labels.toTypedArray(), title = "Choose your starting sigil")
         if (choice in 1..labels.size) {
@@ -153,8 +160,21 @@ fun chooseStart(player: gg.rsmod.game.model.entity.Player) {
             } else {
                 player.message("You have no room for your starting sigil. Make room and log in again to choose it.")
             }
+        } else {
+            remindStart(player)
         }
+        player.attr.remove(Sigils.START_TASK)
     }
+}
+
+on_timer(Sigils.START_WATCH_TIMER) {
+    val task = player.attr[Sigils.START_TASK] ?: return@on_timer
+    if (!task.terminated) {
+        player.timers[Sigils.START_WATCH_TIMER] = 1
+        return@on_timer
+    }
+    player.attr.remove(Sigils.START_TASK)
+    if (player.attr[Sigils.START_CHOSEN] != true) remindStart(player)
 }
 
 // The choice opens only at a quiet moment (Sigils.quietForStartChoice): never over the new-player introduction, in a fight, in a

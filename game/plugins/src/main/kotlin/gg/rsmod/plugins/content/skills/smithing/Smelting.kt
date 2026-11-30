@@ -24,7 +24,10 @@ object Smelting {
     /**
      * An array of [Bar] ore item ids that can be used on furnaces to open the smelting interface
      */
-    val standardOreIds = bars.flatMap { bars.map { ore -> ore.primaryOre } }
+    // ITEM-OP-SKILLOBJECT (30-11): every ore of a bar opens the menu, as in OSRS - also the second ore (copper for bronze, coal);
+    // only the primary ore did, so copper ore or coal on a furnace said 'Nothing interesting happens'.
+    val standardOreIds =
+        bars.flatMap { bar -> if (bar.secondaryCount > 0) listOf(bar.primaryOre, bar.secondaryOre) else listOf(bar.primaryOre) }.distinct()
 
     /**
      * Handles the smelting of the standard bars
