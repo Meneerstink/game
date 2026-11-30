@@ -110,6 +110,30 @@ on_command("god", Privilege.OWNER_POWER) {
     }
 }
 
+// CON99-BUTLER-VERLIES T4 (30-11): a full bank cannot be set up any other way on the test server (800 slots). ::bankfill fills
+// every free bank slot with distinct unnoted items (never planks or logs) - only for the team test accounts, like ::god.
+// '::bankfill free <n>' leaves n slots free.
+on_command("bankfill", Privilege.OWNER_POWER) {
+    if (TeamAccountPresets.forName(player.username) == null) {
+        player.message("::bankfill is only for the team test accounts.")
+        return@on_command
+    }
+    val args = player.getCommandArgs()
+    val keepFree = if (args.getOrNull(0) == "free") args.getOrNull(1)?.toIntOrNull() ?: 0 else 0
+    val defs = player.world.definitions
+    val skip = setOf(960, 8778, 8780, 8782, 1511, 1521, 6333, 6332) // planks + logs the butler handles
+    var id = 1000
+    var added = 0
+    while (player.bank.freeSlotCount > keepFree && id < 30000) {
+        val def = defs.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, id)
+        id++
+        if (def == null || def.name.isBlank() || def.name == "null" || def.noted || def.id in skip) continue
+        if (def.placeholderTemplate > 0 || player.bank.getItemCount(def.id) > 0) continue
+        if (player.bank.add(def.id, 1, assureFullInsertion = false).hasSucceeded()) added++
+    }
+    player.message("bankfill: $added items added, ${player.bank.freeSlotCount} bank slots free.")
+}
+
 // ---- mute -------------------------------------------------------------------------------------------------------------
 
 on_command("mute", Privilege.MOD_POWER) {

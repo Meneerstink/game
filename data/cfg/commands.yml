@@ -1292,6 +1292,11 @@
   usage: "::god"
   description: "Test: toggle 'take no damage' - only on the team test accounts (boss tests without dying)."
   example: "::god"
+- name: bankfill
+  rank: owner
+  usage: "::bankfill [free <n>]"
+  description: "Test: fill every free bank slot with distinct items (no planks/logs), optionally leaving n slots free - only on the team test accounts (full-bank tests, e.g. the butler)."
+  example: "::bankfill free 2"
 - name: maledictus
   rank: admin
   usage: "::maledictus [0-10] | ::maledictus hp <n>"
