@@ -19,6 +19,8 @@ class HunterCreaturesTests {
                 "Grey chinchompa" to (53 to 198.4), "Red chinchompa" to (63 to 265.0), "Black chinchompa" to (73 to 315.0),
                 "Swamp lizard" to (29 to 152.0), "Orange salamander" to (47 to 224.0), "Red salamander" to (59 to 272.0),
                 "Black salamander" to (67 to 319.2),
+                "Wild kebbit" to (23 to 128.0), "Barb-tailed kebbit" to (33 to 168.0), "Prickly kebbit" to (37 to 204.0),
+                "Sabre-toothed kebbit" to (51 to 200.0),
             )
         assertEquals(wiki.keys, HunterCreatures.ALL.map { it.name }.toSet())
         wiki.forEach { (name, v) ->
@@ -59,6 +61,21 @@ class HunterCreaturesTests {
         assertEquals(own.size, own.map { it.caughtObj }.toSet().size)
         val nets = NetTraps.TREES.flatMap { listOf(it.tree, it.set, it.caught) }
         assertEquals(nets.size, nets.toSet().size)
+    }
+
+    @Test
+    fun `deadfall kebbits are caught on a boulder with knife and logs and give bones plus their part`() {
+        val kebbits = HunterCreatures.ALL.filter { it.trapItem == Deadfalls.TRAP_ITEM }
+        assertEquals(4, kebbits.size)
+        kebbits.forEach { k ->
+            assertEquals(k.name, Items.BONES, k.loot.first().first)
+            assertTrue(k.name, k.caughtObj >= 0)
+            assertTrue(k.name, Deadfalls.BOULDERS.none { it.tree == k.caughtObj || it.set == k.caughtObj })
+        }
+        assertEquals(Items.KEBBIT_CLAWS, c("Wild kebbit").loot[1].first)
+        assertEquals(Items.KEBBIT_SPIKE, c("Prickly kebbit").loot[1].first)
+        assertEquals(23, Deadfalls.LEVEL)
+        Deadfalls.BOULDERS.forEach { assertEquals(-1, it.caught) }
     }
 
     @Test

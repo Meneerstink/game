@@ -91,7 +91,25 @@ object HunterCreatures {
             net("Orange salamander", Npcs.ORANGE_SALAMANDER, 47, 224.0, 16, 288, Items.ORANGE_SALAMANDER),
             net("Red salamander", Npcs.RED_SALAMANDER, 59, 272.0, 0, 240, Items.RED_SALAMANDER),
             net("Black salamander", Npcs.BLACK_SALAMANDER, 67, 319.2, 0, 212, Items.BLACK_SALAMANDER),
+            // HUNTER-GATEN deadfall (OSRS Deadfall wiki + kebbit infoboxes: level/xp/loot; donor 2009scape Traps.DEAD_FALL for the
+            // 667 'Boulder - Check' objects). The Wiki has no success chart for kebbits: low/high is our own pick on the bird/ferret
+            // curve by level (BUGLIJST sectie 3 DEADFALL-KANS).
+            deadfall("Wild kebbit", Npcs.WILD_KEBBIT, Objs.BOULDER_19218, 23, 128.0, 72, 360, Items.KEBBIT_CLAWS),
+            deadfall("Barb-tailed kebbit", Npcs.BARBTAILED_KEBBIT, Objs.BOULDER_19217, 33, 168.0, 60, 330, Items.BARBTAIL_HARPOON),
+            deadfall("Prickly kebbit", Npcs.PRICKLY_KEBBIT, Objs.BOULDER_19215, 37, 204.0, 56, 320, Items.KEBBIT_SPIKE),
+            deadfall("Sabre-toothed kebbit", Npcs.SABRETOOTHED_KEBBIT, Objs.BOULDER_19216, 51, 200.0, 40, 290, Items.KEBBIT_TEETH),
         )
+
+    private fun deadfall(
+        name: String,
+        npc: Int,
+        obj: Int,
+        level: Int,
+        xp: Double,
+        low: Int,
+        high: Int,
+        item: Int,
+    ) = HunterCreature(name, setOf(npc), Deadfalls.TRAP_ITEM, obj, level, xp, low, high, listOf(Items.BONES to 1..1, item to 1..1))
 
     private fun net(
         name: String,
@@ -139,6 +157,27 @@ object NetTraps {
         )
 
     fun byTree(id: Int): NetTree? = TREES.firstOrNull { it.tree == id }
+}
+
+/**
+ * HUNTER-GATEN deadfall (OSRS Deadfall wiki; donor 2009scape DeadfallSetting): 'Set-trap' on a Boulder (19205 / 28935) with a knife
+ * and logs (Hunter 23, one log is used up); the boulder becomes a set Deadfall (Dismantle), a caught kebbit makes it the kebbit's
+ * 'Boulder - Check' object (HunterCreature.caughtObj). Check = bones + the kebbit's part; the knife stays, the log is gone (also on
+ * Dismantle and collapse - our own pick, BUGLIJST sectie 3 DEADFALL-KANS). [NetTree.caught] = -1: the creature decides the object.
+ */
+object Deadfalls {
+    const val LEVEL = 23
+    /** Lure marker for [HunterCreature.trapItem]/[Hunter.ActiveTrap.trapItem]: nothing is given back. */
+    const val TRAP_ITEM = Items.KNIFE
+
+    val BOULDERS = listOf(NetTree(Objs.BOULDER_19205, Objs.DEADFALL, -1), NetTree(Objs.BOULDER_28935, Objs.DEADFALL_TRAP, -1))
+
+    val LOGS = listOf(
+        Items.LOGS, Items.OAK_LOGS, Items.WILLOW_LOGS, Items.TEAK_LOGS, Items.ARCTIC_PINE_LOGS, Items.MAPLE_LOGS,
+        Items.MAHOGANY_LOGS, Items.YEW_LOGS, Items.MAGIC_LOGS,
+    )
+
+    fun byBoulder(id: Int): NetTree? = BOULDERS.firstOrNull { it.tree == id }
 }
 
 /**

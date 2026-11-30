@@ -110,6 +110,58 @@ object Hunter {
         watch(world, trap)
     }
 
+    /** HUNTER-GATEN: 'Set-trap' on a Boulder (OSRS Deadfall): Hunter 23, a knife and logs (one log is used up). */
+    fun layDeadfall(
+        player: Player,
+        boulder: GameObject,
+    ) {
+        val spot = Deadfalls.byBoulder(boulder.id) ?: return
+        val world = player.world
+        if (player.skills.getCurrentLevel(Skills.HUNTER) < Deadfalls.LEVEL) {
+            player.filterableMessage("You need a Hunter level of at least ${Deadfalls.LEVEL} to set up a deadfall.")
+            return
+        }
+        val max = HunterCreatures.maxTraps(player.skills.getCurrentLevel(Skills.HUNTER), boulder.tile.getWildernessLevel() > 0)
+        if (trapsOf(player).size >= max) {
+            player.filterableMessage("You don't have a high enough Hunter level to set up more than $max traps.")
+            return
+        }
+        if (traps.values.any { it.tile == boulder.tile } || !world.isSpawned(boulder)) return
+        if (!player.inventory.contains(Items.KNIFE)) {
+            player.filterableMessage("You need a knife in order to set a deadfall trap.")
+            return
+        }
+        val log = Deadfalls.LOGS.firstOrNull { player.inventory.contains(it) }
+        if (log == null) {
+            player.filterableMessage("You need logs in order to set a deadfall trap.")
+            return
+        }
+        if (!player.inventory.remove(log, 1, assureFullRemoval = true).hasSucceeded()) return
+        player.animate(LAY_ANIM)
+        world.remove(boulder)
+        val obj = DynamicObject(boulder, spot.set)
+        world.spawn(obj)
+        val trap = ActiveTrap(player, Deadfalls.TRAP_ITEM, Tile(boulder.tile), obj, returns = emptyList(), tree = boulder, net = spot)
+        traps[obj] = trap
+        player.filterableMessage("You set up the deadfall trap.")
+        watch(world, trap)
+    }
+
+    /** Distance from [t] to the trap object's footprint (a deadfall boulder is 2x1; a box/snare/net 1x1 = plain chebyshev). */
+    private fun reach(
+        world: World,
+        trap: ActiveTrap,
+        t: Tile,
+    ): Int {
+        val def = trap.obj.getDef(world.definitions)
+        val rotated = trap.obj.rot and 1 == 1
+        val w = if (rotated) def.length else def.width
+        val l = if (rotated) def.width else def.length
+        val dx = maxOf(trap.tile.x - t.x, 0, t.x - (trap.tile.x + w - 1))
+        val dz = maxOf(trap.tile.z - t.z, 0, t.z - (trap.tile.z + l - 1))
+        return maxOf(dx, dz)
+    }
+
     /** Takes the trap object out of the world; a net trap puts its young tree back. */
     private fun clear(
         world: World,
@@ -137,7 +189,7 @@ object Hunter {
                     // HUNTER-GATEN 29-11: the trap blocks its own tile, so the creature's path ends NEXT to it, often diagonally;
                     // getDistance is euclidean (diagonal = 2) and the trap never caught anything (testclient: 2 traps collapsed
                     // with black chins beside them). Adjacent incl. diagonal = in reach.
-                    if (maxOf(Math.abs(npc.tile.x - trap.tile.x), Math.abs(npc.tile.z - trap.tile.z)) > 1) {
+                    if (reach(world, trap, npc.tile) > 1) {
                         npc.walkTo(trap.tile)
                         continue
                     }
@@ -188,7 +240,9 @@ object Hunter {
         }
         traps.remove(trap.obj)
         if (world.isSpawned(trap.obj)) world.remove(trap.obj)
-        val full = trap.net?.let { DynamicObject(trap.obj, it.caught) } ?: DynamicObject(creature.caughtObj, 10, 0, trap.tile)
+        // Net trap: the tree's own caught object; deadfall (net.caught -1): the kebbit's 'Boulder - Check' in the boulder's place.
+        val full = trap.net?.let { DynamicObject(trap.obj, if (it.caught >= 0) it.caught else creature.caughtObj) }
+            ?: DynamicObject(creature.caughtObj, 10, 0, trap.tile)
         world.spawn(full)
         trap.obj = full
         trap.caught = creature

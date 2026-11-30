@@ -26,6 +26,16 @@ NetTraps.TREES.forEach { net ->
         }
     }
 }
+// HUNTER-GATEN deadfall: Boulder option 1 'Set-trap'; set Deadfall option 1 'Dismantle'; the caught 'Boulder - Check' objects are
+// the creatures' caughtObj (bound just below).
+Deadfalls.BOULDERS.forEach { spot ->
+    on_obj_option(obj = spot.tree, option = 1) {
+        Hunter.layDeadfall(player, player.getInteractingGameObj())
+    }
+    on_obj_option(obj = spot.set, option = 1) {
+        Hunter.collect(player, player.getInteractingGameObj())
+    }
+}
 HunterCreatures.ALL.map { it.caughtObj }.filter { it >= 0 }.distinct().forEach { obj ->
     on_obj_option(obj = obj, option = 1) {
         Hunter.collect(player, player.getInteractingGameObj())
