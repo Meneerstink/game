@@ -30,6 +30,14 @@ on_command("toastart", Privilege.ADMIN_POWER) {
     gg.rsmod.plugins.content.activity.toa.core.ToaMode.values().firstOrNull { it.label.lowercase() == mode }?.let {
         party?.settings = ToaRaidSettings(raidLevel = it.raidLevel)
     }
+    // TOA-INVOCATIONS nachtrun 30-11: '::toastart <mode> Stay_Vigilant,Double_Trouble,...' = these invocations, chosen the way the
+    // Party Details screen does (ToaInvocationTable.toggle: exclusive groups + requirements), raid level = their sum (as the UI).
+    val wanted = player.getCommandArgs().drop(1).joinToString(" ").split(',').map { it.trim().replace('_', ' ') }.filter { it.isNotEmpty() }
+    if (wanted.isNotEmpty() && party != null) {
+        val chosen = wanted.fold(emptySet<String>()) { s, n -> gg.rsmod.plugins.content.activity.toa.ui.ToaInvocationTable.toggle(s, n) }
+        party.settings = party.settings.copy(raidLevel = gg.rsmod.plugins.content.activity.toa.ui.ToaInvocationTable.raidLevel(chosen), invocations = chosen)
+        player.message("ToA test invocations: ${chosen.joinToString(", ")} (unknown: ${wanted.filter { gg.rsmod.plugins.content.activity.toa.ui.ToaInvocationTable.byName(it) == null }})")
+    }
     player.queue {
         wait(2)
         val raid = lobby.start(player)
