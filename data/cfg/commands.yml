@@ -1043,9 +1043,9 @@
   description: "Show the casino provably-fair details (seeds) to check past rounds."
   example: "::fair"
 - name: female
-  rank: player
+  rank: admin
   usage: "::female"
-  description: "Switch your character to the default female look."
+  description: "Staff: switch your character to the default female look (players use the Make-over Mage)."
   example: "::female"
 - name: forfeit
   rank: player
@@ -1130,9 +1130,9 @@
   description: "Open the Loyalty points store."
   example: "::loyaltystore"
 - name: male
-  rank: player
+  rank: admin
   usage: "::male"
-  description: "Switch your character to the default male look."
+  description: "Staff: switch your character to the default male look (players use the Make-over Mage)."
   example: "::male"
 - name: mines
   rank: player

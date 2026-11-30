@@ -963,6 +963,15 @@ on_command("npc", Privilege.ADMIN_POWER) {
         npc.walkRadius = walkradius
         world.spawn(npc)
         TestSpawnRegistry.trackNpc(npc)
+        // LESSEN-HULPMIDDELEN (1) TEGELCHECK (30-11): een npc waarvan een tegel van zijn lichaam geblokkeerd is (clipmap) loopt niet
+        // ('no route' = proeffout, geen gamefout) - het commando zegt het zelf, met de tegel erbij.
+        val size = npc.getSize().coerceAtLeast(1)
+        val blocked =
+            (0 until size).flatMap { dx -> (0 until size).map { dz -> player.tile.transform(dx, dz) } }
+                .firstOrNull { !TestLib.standable(world, it) }
+        if (blocked != null) {
+            player.message("[tegelcheck] WARN npc $id (${size}x$size) staat op een geblokkeerde tegel ${blocked.x},${blocked.z} - kies een vrije plek.")
+        }
     }
 }
 

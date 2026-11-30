@@ -338,7 +338,18 @@ CommandServerCommands.handlers["tp"] = { w, a ->
             } else {
                 p.moveTo(target)
                 TestLib.add(p, "tp ${target.x},${target.z},${target.height}")
-                "tp ${p.username} -> ${target.x},${target.z},${target.height}"
+                // LESSEN-HULPMIDDELEN (1) TEGELCHECK (30-11, Dharok OP de sarcofaag gespawnd = proeffout 'no route'): met force zegt tp
+                // zelf dat de doeltegel geblokkeerd is (clipmap) of geen kaart heeft, met de dichtstbijzijnde staanbare tegel erbij.
+                val warn =
+                    when {
+                        !force -> ""
+                        !TestLib.mapped(w, target) -> " WARN tegelcheck: geen kaart geladen op de doeltegel"
+                        !TestLib.standable(w, target) ->
+                            " WARN tegelcheck: doeltegel GEBLOKKEERD (clipmap) - een ::npc hier staat vast" +
+                                (TestLib.nearestStandable(w, target)?.let { " - dichtstbij staanbaar ${it.x},${it.z},${it.height}" } ?: "")
+                        else -> ""
+                    }
+                "tp ${p.username} -> ${target.x},${target.z},${target.height}$warn"
             }
         }
     }

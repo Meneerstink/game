@@ -36,6 +36,8 @@ class PohViewerZoomTests {
         listOf("fun addRoom(", "fun removeRoom(").forEach { f ->
             assertTrue("sendRoomCount(player)" in rooms.substringAfter(f).substringBefore("\n    }\n"), "$f sends the room count")
         }
-        assertTrue("PohRooms.sendRoomCount(player)" in File(poh, "house_options.plugin.kts").readText())
+        // CONTROLS-SETTINGS (29-11) moved the panel opening into HouseOptions.open (old Settings tab and Controls Settings both call it).
+        assertTrue("PohRooms.sendRoomCount(player)" in File(poh, "HouseOptions.kt").readText().substringAfter("fun open("))
+        assertTrue("HouseOptions.open(player)" in File(poh, "house_options.plugin.kts").readText())
     }
 }
