@@ -7,6 +7,7 @@ import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.poh.PlayerHouse
 import gg.rsmod.plugins.content.areas.poh.PohBuild
+import gg.rsmod.plugins.content.areas.poh.PohBuildUi
 
 /**
  * DMM2 POH adapter for the Deadman rug (dossier DMM-PAKKET-2 18-11 10:5x plan, advice chosen: the rug spots become a third
@@ -110,7 +111,8 @@ object DeadmanPohAdapter {
         val portal = exitPortal() ?: return player.message("Nothing interesting happens.")
         val blueprint = blueprints() ?: return player.message("Nothing interesting happens.")
         val piece = PohBuild.Piece(portal, "Annihilation exit portal", 1, 0.0, listOf(Items.IRON_BAR to PORTAL_BARS, blueprint to 1))
-        val chosen = PohBuild.choose(task, listOf(piece), "Centrepiece space") ?: return
+        // BOUWKAMER-GUI 05 (30-11): the OSRS Furniture Creation Menu like every other hotspot, not a chat choice.
+        val chosen = PohBuildUi.choosePiece(task, listOf(piece)) ?: return
         if (!PohBuild.canBuild(task, chosen)) return
         if (rewards.buildExitPortal(player, EXIT_SLOT) != NigelHouseRewards.Result.OK) return player.message("Nothing interesting happens.")
         player.lock = gg.rsmod.game.model.LockState.FULL
@@ -148,7 +150,8 @@ object DeadmanPohAdapter {
         val room = PlayerHouse.roomAt(player.tile) ?: return
         val slot = SLOTS.getValue(room)
         val piece = piece() ?: return player.message("Nothing interesting happens.")
-        val chosen = PohBuild.choose(task, listOf(piece), "Rug space") ?: return
+        // BOUWKAMER-GUI 05 (30-11): the OSRS Furniture Creation Menu like every other hotspot, not a chat choice.
+        val chosen = PohBuildUi.choosePiece(task, listOf(piece)) ?: return
         if (!PohBuild.canBuild(task, chosen)) return
         when (rewards.beginRug(player, slot)) {
             NigelHouseRewards.Result.OK -> {}
