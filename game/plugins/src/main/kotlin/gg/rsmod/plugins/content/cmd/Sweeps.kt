@@ -159,7 +159,20 @@ object Sweeps {
             keepAlive(bot, target)
             bot.resetInteractions()
             Combat.reset(bot)
-            bot.equipment[3] = Item(def.id, if (def.stackable) 5000 else 1)
+            // SWEEP-RANGED-MELEE (30-11): through the real wear route (EquipAction), so the weapon's attack style/type is set as for
+            // a player - a weapon put straight into equipment[3] kept the previous style and crossbows/ballistae swung as melee.
+            // Falls back to the direct slot when the route refuses (requirements of a quest/minigame weapon).
+            val weapon = Item(def.id, if (def.stackable) 5000 else 1)
+            bot.equipment[3] = null
+            bot.inventory.removeAll()
+            bot.inventory.add(weapon)
+            val worn =
+                gg.rsmod.game.action.EquipAction.equip(bot, weapon, bot.inventory.getItemIndex(def.id, skipAttrItems = false)) ==
+                    gg.rsmod.game.action.EquipAction.Result.SUCCESS
+            if (!worn) {
+                bot.inventory.removeAll()
+                bot.equipment[3] = weapon
+            }
             bot.equipment[13] = ammoFor(def.name)?.let { Item(it, 5000) }
             bot.addBlock(UpdateBlockType.APPEARANCE)
             wait(1)
@@ -744,6 +757,7 @@ object Sweeps {
         return when {
             n.contains("crossbow") || n.contains("c'bow") -> Items.RUNITE_BOLTS
             n.contains("karil") -> Items.BOLT_RACK
+            n.contains("ballista") -> Items.OSRS_DRAGON_JAVELIN // SWEEP-RANGED-MELEE (30-11): a worn ballista fires OSRS javelins only.
             n.contains("ogre") && n.contains("bow") -> Items.OGRE_ARROW
             n.contains("bow") && !n.contains("crystal") -> Items.RUNE_ARROW
             else -> null
