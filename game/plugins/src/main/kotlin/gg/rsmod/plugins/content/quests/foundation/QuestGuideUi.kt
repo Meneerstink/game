@@ -206,6 +206,16 @@ object QuestGuideUi {
                 setPicks(player, picks)
                 // FoundationRewards.complete shows the quest-complete scroll (and its jingle); this window closes for it.
                 onClosed(player)
+                // PAD-KEUZE-REST 30-11 (verkenner): the window does not come back, so say which rows are still open and where.
+                val open = ChoiceGroup.values().filter { QuestChoices.chosen(player, it) == null }
+                if (open.isNotEmpty()) {
+                    // The npc's own cache name (14482 = "Quest Tutor"); its spot can move through new_player.yml, so no place name.
+                    val npc = player.world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, gg.rsmod.plugins.content.newplayer.NewPlayerConfig.current.choiceNpc).name
+                    player.message(
+                        "<col=ef1020>You can still choose your ${open.joinToString(" and ") { it.label.lowercase() }} path: " +
+                            "right-click the $npc and pick 'Quest choices'.</col>",
+                    )
+                }
                 return
             }
             QuestChoices.Result.ALREADY_CHOSEN -> player.message("Your ${group.label.lowercase()} choice is already recorded.")

@@ -212,7 +212,9 @@ object Diaries {
         val cape = player.equipment[gg.rsmod.plugins.api.EquipmentType.CAPE.id]?.id ?: -1
         val oldCape = player.attr[SNAP_CAPE]
         if (oldCape != null && cape != oldCape && cape >= 0) events += E.Cape(player.world.definitions.get(ItemDef::class.java, cape).name.lowercase())
-        if (oldTile != null && (oldTile.height != player.tile.height || oldTile.getDistance(player.tile) > 15)) events += E.Jump(oldTile)
+        // INTRO-DIARY-TELE 30-11: the intro tour moves the player scene to scene (GE, hall, house, guild) - script moves, no Tele task.
+        val introMove = gg.rsmod.plugins.content.quests.foundation.TutorIntro.isActive(player)
+        if (oldTile != null && !introMove && (oldTile.height != player.tile.height || oldTile.getDistance(player.tile) > 15)) events += E.Jump(oldTile)
         val talk = player.attr[gg.rsmod.game.model.attr.INTERACTING_NPC_ATTR]?.get()
         if (talk != null && talk.index != player.attr[SNAP_TALK] && talk.tile.getDistance(player.tile) <= 2) {
             player.attr[SNAP_TALK] = talk.index
