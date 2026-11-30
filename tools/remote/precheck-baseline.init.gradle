@@ -21,6 +21,13 @@ def sources = { root ->
     }.files.each { f -> result[root.relativePath(f).replace('\\', '/')] = hash(f) }
     result
 }
+// 30-11 VOORLIVE-INITERROR: record DURING the build which test-compile tasks ran or were UP-TO-DATE / FROM-CACHE (after the build the
+// task graph no longer answers hasTask, and state.executed is false for UP-TO-DATE).
+def testCompileOk = [] as Set
+gradle.taskGraph.afterTask { t, st ->
+    if (t.name == 'compileTestKotlin' && st.failure == null && !st.noSource &&
+            (st.didWork || st.upToDate || st.skipMessage in ['UP-TO-DATE', 'FROM-CACHE'])) testCompileOk << t.path
+}
 gradle.projectsEvaluated {
     def root = gradle.rootProject
     def before = sources(root)
@@ -52,8 +59,10 @@ gradle.projectsEvaluated {
                     args: task.kotlinOptions.freeCompilerArgs, languageVersion: task.kotlinOptions.languageVersion,
                     apiVersion: task.kotlinOptions.apiVersion]
                 def test = p.tasks.findByName('compileTestKotlin')
-                // Never combine a fresh jar with test classes from an unexecuted task.
-                if (test?.state?.executed && !test.state.noSource) {
+                // Never combine a fresh jar with test classes from a task that was NOT in this build.
+                // 30-11 VOORLIVE-INITERROR: UP-TO-DATE / FROM-CACHE counts too (Gradle checked the outputs against the
+                // fresh main classes); before, only a recompile counted, so with the incremental daemon 'tests' stayed {}.
+                if (test != null && testCompileOk.contains(test.path)) {
                     def prefix = name == ':game' ? 'game-test' : 'plugins-test'
                     manifest.tests[name] = prefix
                     p.sourceSets.test.output.classesDirs.files.each { dir ->
