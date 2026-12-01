@@ -111,6 +111,25 @@ CommandServerCommands.handlers["npchp"] = { w, a ->
     }
 }
 
+// `krystask <name> <ASSIGNMENT> <amount>` (N522-10, 01-12): gives a player a Krystilia (wilderness) task through Krystilia.assign, so a
+// bot can prove Larran's key / Slayer's enchantment on task kills without rolling her random task list. Only on the test server.
+CommandServerCommands.handlers["krystask"] = { w, a ->
+    val p = findPlayer(a)
+    val name = a.getOrNull(1)?.uppercase()
+    val amount = a.getOrNull(2)?.toIntOrNull()
+    val ks = gg.rsmod.plugins.content.skills.slayer.Krystilia
+    val task = (ks.TASKS + ks.BOSS_TASKS).firstOrNull { it.assignment.name == name }
+    val npcId = ks.npcId(w)
+    if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
+        "krystask: only on the test server"
+    } else if (p == null || task == null || amount == null || npcId == null) {
+        "usage: krystask <name> <SlayerAssignment name, e.g. HELLHOUNDS> <amount>"
+    } else {
+        val ok = ks.assign(p, task, amount, npcId)
+        "krystask ${p.username}: ok=$ok task=${p.attr[gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT]} amount=${p.attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT]} wild=${p.attr[ks.TASK]}"
+    }
+}
+
 // `npcdel <x> <z> <radius>` (PROJECT48 run 3, 22-11): removes every npc within the radius - leftover aggressive npcs from an
 // earlier bot measurement ('I'm already under attack!') spoiled the next one. Only on the test server.
 CommandServerCommands.handlers["npcdel"] = { w, a ->
