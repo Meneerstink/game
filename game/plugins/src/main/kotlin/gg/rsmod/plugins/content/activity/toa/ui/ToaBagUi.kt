@@ -6,7 +6,7 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
-import gg.rsmod.plugins.api.ext.setComponentItem
+import gg.rsmod.plugins.api.ext.setComponentItemNamed
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 
@@ -41,7 +41,7 @@ object ToaBagUi {
         for (s in 0 until SLOT_COUNT) {
             val item = contents.getOrNull(s)
             if (item == null) { player.setComponentHidden(iface, SLOTS + s, true); continue }
-            player.setComponentItem(iface, SLOTS + s, item.first, item.second)
+            player.setComponentItemNamed(iface, SLOTS + s, item.first, item.second)
             player.setComponentHidden(iface, SLOTS + s, false)
         }
     }

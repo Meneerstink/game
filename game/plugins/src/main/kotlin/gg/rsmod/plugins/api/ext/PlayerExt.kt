@@ -394,6 +394,24 @@ fun Player.setComponentItem(
     write(IfSetObjectMessage(hash = ((interfaceId shl 16) or component), item = item, amount = amountOrZoom))
 }
 
+/** Clientscript 5442 (int component, string opbase) = gg.rsmod.game.tools.importer.OpBaseScriptImportTool.SCRIPT. */
+const val OPBASE_SCRIPT = 5442
+
+/**
+ * HERCONTROLE-COX 08 (nachtrun 01-12): [setComponentItem] for a clickable item slot - also names the item behind its options
+ * like OSRS ("Withdraw-1 <col=ff9040>Item"); the 667 client only shows the component's opbase, never the drawn item's name.
+ */
+fun Player.setComponentItemNamed(
+    interfaceId: Int,
+    component: Int,
+    item: Int,
+    amount: Int,
+) {
+    setComponentItem(interfaceId, component, item, amount)
+    val name = world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)?.name ?: return
+    runClientScript(OPBASE_SCRIPT, (interfaceId shl 16) or component, "<col=ff9040>$name")
+}
+
 fun Player.setComponentNpcHead(
     interfaceId: Int,
     component: Int,

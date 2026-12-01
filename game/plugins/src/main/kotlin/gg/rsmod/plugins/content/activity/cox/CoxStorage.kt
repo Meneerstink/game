@@ -116,7 +116,6 @@ object CoxStorage {
     }
 
     private const val EVENTS = 0x2 or 0x4 or 0x8 or 0x10 or 0x20
-
     private fun openSide(p: Player, mount: Boolean) {
         p.openInterface(SIDE, InterfaceDestination.INVENTORY_TAB)
         if (mount) return
@@ -140,7 +139,11 @@ object CoxStorage {
         for (s in 0 until shown) {
             val e = list.getOrNull(s)
             if (e == null) p.setComponentHidden(iface, first + s, true)
-            else { p.setComponentItem(iface, first + s, e[0], e[1]); p.setComponentHidden(iface, first + s, false) }
+            else {
+                // HERCONTROLE-COX 08: OSRS "Withdraw-1 <col=ff9040>Item" (the 667 client only shows the component's opbase).
+                p.setComponentItemNamed(iface, first + s, e[0], e[1])
+                p.setComponentHidden(iface, first + s, false)
+            }
         }
         p.inventory.dirty = true
     }

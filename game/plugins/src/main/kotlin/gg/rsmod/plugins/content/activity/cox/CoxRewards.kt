@@ -8,6 +8,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentItem
+import gg.rsmod.plugins.api.ext.setComponentItemNamed
 import kotlin.random.Random
 
 /**
@@ -81,7 +82,7 @@ object CoxRewards {
         for (s in 0 until SLOTS) {
             val r = items.getOrNull(s)
             if (r == null) player.setComponentHidden(iface, FIRST_SLOT + s, true)
-            else { player.setComponentItem(iface, FIRST_SLOT + s, r.item, r.amount); player.setComponentHidden(iface, FIRST_SLOT + s, false) }
+            else { player.setComponentItemNamed(iface, FIRST_SLOT + s, r.item, r.amount); player.setComponentHidden(iface, FIRST_SLOT + s, false) }
         }
         if (book == null) player.setComponentHidden(iface, BOOK, true)
         else { player.setComponentItem(iface, BOOK, book.item, 1); player.setComponentHidden(iface, BOOK, false) }
