@@ -1061,6 +1061,22 @@ gg.rsmod.game.CommandServerCommands.handlers["botpriv"] = { w, a ->
         "bot ${bot.username} privilege ${priv.id} staff=${gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill.isStaff(bot)}"
     }
 }
+// PAD-KEUZE-REST (01-12): `botfresh <bot> [choice|armageddon]` - test server only. A bot logs in without NEW_ACCOUNT_ATTR = legacy
+// cohort = the eight choice quests done and the 'Choose your Deadman path' window locked (Yes did nothing in the bot test). This puts
+// it where a brand-new account starts (QuestsSuite.freshAccount); 'armageddon' = the cohort a real new account gets on this server.
+gg.rsmod.game.CommandServerCommands.handlers["botfresh"] = { w, a ->
+    val bot = cmdBots[a.getOrNull(0) ?: ""]
+    val cohort = a.getOrNull(1) ?: "choice"
+    val qc = gg.rsmod.plugins.content.quests.foundation.QuestChoices
+    if (System.getProperty("rsps.testServer") != "true") "Only on the test server."
+    else if (bot == null || cohort !in listOf("choice", "armageddon")) "usage: botfresh <bot> [choice|armageddon] (a bot made with botlogin)"
+    else {
+        gg.rsmod.plugins.content.cmd.conformance.QuestsSuite.freshAccount(bot)
+        if (cohort == "armageddon") bot.attr[qc.COHORT] = qc.ARMAGEDDON
+        gg.rsmod.plugins.content.quests.QuestStatus.sync(bot)
+        "bot ${bot.username} fresh account, cohort ${bot.attr[qc.COHORT]}"
+    }
+}
 gg.rsmod.game.CommandServerCommands.handlers["botlogout"] = { w, a ->
     val bot = cmdBots.remove(a.getOrNull(0) ?: "")
     if (bot == null) "usage: botlogout <name> (a bot made with botlogin)"
