@@ -1,0 +1,45 @@
+{
+ "provenance": "SWEEP-LOCS-LADDERS 02 (01-12): ladders and stairs that still answered 'Nothing interesting happens' after batch-17 (no source in 667/Darkan/2009scape/Zenyte). Each destination is measured in real OSRS: mejrs transports_osrs.json (import-source/donors/github-2811/mejrs_data_osrs, RuneLite-recorded start tile -> landing tile, n = times seen), matched on the same loc id within 4 tiles (work/claude-scripts/probes/ladder_transports.py). Left out (01-12, 'tp' on the test server: no map loaded at the destination - the area is missing from the 667 cache): 4624 -> 2206,4933,1 (Burthorpe games room), 4973 -> 2691,4437,0, 22164 -> 3830,9254,0, 26017 -> 1821,4271,0. Also left out (01-12 18:19, Claude 3c3c2098): 20226 Barbarian Outpost ladder -> 2593,5261,0 (Barbarian Assault) - the 667 map has no ladder 20227 back up there and there is no Barbarian Assault, so a player would be stuck. Added (01-12 18:2x): the way BACK for 2853 (2852 'Enter' cave entrance, it still said 'Nothing interesting happens', so the stairs were one-way). The way back for 18598 is the Elemental Workshop hatch 3413 (multiloc 18595 'Open' / 18596 'Climb-down', needs a varbit - not a table entry); 18598 lands in the workshop, which has its own exit (stairs 3416 -> Seers 2709,3498, works).",
+ "teleports": [
+  {
+   "id": 2853,
+   "name": "stairs_up_2570_9683",
+   "option": "Climb-up",
+   "tile": {"x": 2570, "z": 9683, "height": 0},
+   "to": {"x": 2587, "z": 3237, "height": 0},
+   "source": "mejrs transports_osrs.json: id 2853 'Climb-up' Stairs start 2570,9682,0 -> 2587,3237,0 (n=63326)"
+  },
+  {
+   "id": 4919,
+   "name": "stairs_down_3452_3243",
+   "option": "Walk-down",
+   "tile": {"x": 3452, "z": 3243, "height": 0},
+   "to": {"x": 2792, "z": 4592, "height": 0},
+   "source": "mejrs transports_osrs.json: id 4919 'Walk-down' Stairs start 3454,3242,0 -> 2792,4592,0 (n=15713); the way back is 4923"
+  },
+  {
+   "id": 4923,
+   "name": "stairs_up_2790_4589",
+   "option": "Walk-up",
+   "tile": {"x": 2790, "z": 4589, "height": 0},
+   "to": {"x": 3454, "z": 3242, "height": 0},
+   "source": "mejrs transports_osrs.json: id 4923 'Walk-up' Stairs start 2792,4592,0 -> 3454,3242,0 (n=10178)"
+  },
+  {
+   "id": 18598,
+   "name": "stairs_up_1953_5154",
+   "option": "Climb-up",
+   "tile": {"x": 1953, "z": 5154, "height": 2},
+   "to": {"x": 2720, "z": 9892, "height": 0},
+   "source": "mejrs transports_osrs.json: id 18598 'Climb-up' Stairs start 1953,5156,2 -> 2720,9892,0 (n=83157)"
+  },
+  {
+   "id": 2852,
+   "name": "entrance_2585_3233",
+   "option": "Enter",
+   "tile": {"x": 2585, "z": 3233, "height": 0},
+   "to": {"x": 2570, "z": 9682, "height": 0},
+   "source": "mejrs transports_osrs.json: id 2852 'Enter' start 2584,3233,0 -> 2570,9682,0 (n=31385); the way back is 2853"
+  }
+ ]
+}
