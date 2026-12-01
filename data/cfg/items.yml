@@ -304281,7 +304281,7 @@
 - id: 25469
   name: "Ring of endurance"
   examine: "I wonder if this ring helps with..."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12
@@ -304587,7 +304587,7 @@
 - id: 25484
   name: "Slayer helmet (i)"
   examine: "You really don't want to wear it inside-out."
-  tradeable: true
+  tradeable: false
   weight: 2.267
   equipment:
     equip_slot: 0
@@ -304621,7 +304621,7 @@
 - id: 25485
   name: "Salve amulet(i)"
   examine: "Increases melee, ranged and magic damage & accuracy by 15% against the undead."
-  tradeable: true
+  tradeable: false
   weight: 0.007
   equipment:
     equip_slot: 2
@@ -304654,7 +304654,7 @@
 - id: 25486
   name: "Salve amulet(ei)"
   examine: "Increases melee, ranged and magic damage & accuracy by 20% against the undead."
-  tradeable: true
+  tradeable: false
   weight: 0.007
   equipment:
     equip_slot: 2
@@ -304687,7 +304687,7 @@
 - id: 25487
   name: "Ring of wealth (i)"
   examine: "A mysteriously imbued lucky ring."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12
@@ -304720,7 +304720,7 @@
 - id: 25488
   name: "Ring of wealth (i5)"
   examine: "An enchanted ring with five teleport charges."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12
@@ -304753,7 +304753,7 @@
 - id: 25489
   name: "Ring of wealth (i4)"
   examine: "An enchanted ring with four teleport charges."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12
@@ -304786,7 +304786,7 @@
 - id: 25490
   name: "Ring of wealth (i3)"
   examine: "An enchanted ring with three teleport charges."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12
@@ -304819,7 +304819,7 @@
 - id: 25491
   name: "Ring of wealth (i2)"
   examine: "An enchanted ring with two teleport charges."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12
@@ -304852,7 +304852,7 @@
 - id: 25492
   name: "Ring of wealth (i1)"
   examine: "An enchanted ring with one teleport charge."
-  tradeable: true
+  tradeable: false
   weight: 0.006
   equipment:
     equip_slot: 12

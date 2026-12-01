@@ -79,6 +79,9 @@ fun resolveDeath(victim: Player) {
     // Everything the victim carried before the death takes it counts as earned for Perdu's Lost Property.
     PerduLostProperty.observe(victim)
     PvpDeathBreakables.crumbleUsedAmulets(victim)
+    // SALVE-EI-DOOD 06: a PvM death takes the Ring of wealth (i) imbue too - 50,000 coins to the gravestone (only once per death).
+    val wealthImbueCoins =
+        if (!pvpDeath && victim.attr[gg.rsmod.game.model.attr.DEATH_LOOT_RESOLVED_ATTR] != true) PvpDeathBreakables.stripWealthImbuePvm(victim) else 0
     // PROJECT48 S65: the Guardian Angel's extra kept item is part of the resolution below; the sigil is consumed once the death ran.
     val guardianAngel = pvpDeath &&
         gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(victim, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_GUARDIAN_ANGEL)
@@ -139,7 +142,8 @@ fun resolveDeath(victim: Player) {
             extraPvmItems = {
                 val bob = gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
                 val cargo = if (bob.isUpgradedPetOut(victim)) emptyList() else bob.takeAllCargo(victim)
-                cargo + casinoCoins(victim) + listOfNotNull(gg.rsmod.plugins.content.skills.summoning.Pets.takeFollowerForDeath(victim))
+                cargo + casinoCoins(victim) + listOfNotNull(gg.rsmod.plugins.content.skills.summoning.Pets.takeFollowerForDeath(victim)) +
+                    listOfNotNull(wealthImbueCoins.takeIf { it > 0 }?.let { Item(gg.rsmod.plugins.api.cfg.Items.COINS_995, it) })
             },
         )
     if (executed && pvpDeath && killer != null) {

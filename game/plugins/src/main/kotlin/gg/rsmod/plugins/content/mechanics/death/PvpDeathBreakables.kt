@@ -153,6 +153,23 @@ object PvpDeathBreakables {
      * Venator bow and Tonalztics of Ralos ("Chargable items": "the tradeable uncharged item, and ... the items that would result
      * from uncharging the item") are in [killerItems] with their charges.
      */
+    /** Imported OSRS Slayer helmet (i) (p48-items import; no constant in [Items]). */
+    const val SLAYER_HELMET_I = 25484
+
+    /** Imported OSRS Ring of wealth (i) 25487 (uncharged) and (i5)..(i1) 25488..25492 -> the plain ring with the same charges. */
+    const val RING_OF_WEALTH_I_IMBUE_COINS = 50_000
+
+    /**
+     * SALVE-EI-DOOD (owner 30-11, A). OSRS Wiki "Ring of wealth (i)": "the imbue will be removed from the ring and converted to
+     * 50,000 coins. In a PvP death, the coins appear in the inventory of the player who killed you". Unprotected, the killer gets
+     * the plain (tradeable) ring and those coins. ADAPTED: this 667 cache has no Ring of wealth (5), so (i5) becomes (4).
+     */
+    val RING_OF_WEALTH_I_PLAIN: Map<Int, Int> =
+        mapOf(
+            25487 to Items.RING_OF_WEALTH, 25488 to Items.RING_OF_WEALTH_4, 25489 to Items.RING_OF_WEALTH_4,
+            25490 to Items.RING_OF_WEALTH_3, 25491 to Items.RING_OF_WEALTH_2, 25492 to Items.RING_OF_WEALTH_1,
+        )
+
     val PVP_BASE: Map<Int, List<Int>> =
         mapOf(
             Items.RING_OF_THE_GODS_I to listOf(Items.RING_OF_THE_GODS),
@@ -184,6 +201,13 @@ object PvpDeathBreakables {
             Items.FULL_SLAYER_HELMET to listOf(Items.BLACK_MASK),
             Items.FULL_SLAYER_HELMET_E to listOf(Items.BLACK_MASK),
             Items.FULL_SLAYER_HELMET_CHARGED to listOf(Items.BLACK_MASK),
+            // SALVE-EI-DOOD (owner 30-11, A): the imported OSRS Slayer helmet (i) the same ("Slayer helmet (imbued or
+            // non-imbued): Dropped to the PKer as a black mask"). No imbue refund: this server sells no imbue route for it.
+            SLAYER_HELMET_I to listOf(Items.BLACK_MASK),
+            // ENDURANCE-RING-TRADEABLE (01-12): imported OSRS Ring of endurance 25469 (charged, untradeable) - Wiki has no own PvP rule,
+            // so "Items Kept on Death" chargeable items: the killer gets the tradeable uncharged ring 25470; the stamina charges are lost
+            // ("All of the stamina charges will not be refunded upon uncharging the ring").
+            25469 to listOf(25470),
             Items.NEITIZNOT_FACEGUARD to listOf(Items.HELM_OF_NEITIZNOT, Items.BASILISK_JAW),
             Items.AMULET_OF_RANCOUR_S to listOf(Items.AMULET_OF_RANCOUR),
             Items.VOLCANIC_ABYSSAL_WHIP to listOf(Items.ABYSSAL_WHIP),
@@ -319,7 +343,7 @@ object PvpDeathBreakables {
             return skin?.unlock != gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.Reward.CAPE_FABRIC || converts(base)
         }
         return gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(itemId) || gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.matches(itemId) ||
-            petOrTrinket(itemId) || ClueDeathItems.contains(itemId) || itemId in PVP_BASE || itemId in PVP_COINS_FROM_PARTS || itemId == Items.VENATOR_BOW || itemId == Items.TONALZTICS_OF_RALOS ||
+            petOrTrinket(itemId) || ClueDeathItems.contains(itemId) || itemId in PVP_BASE || itemId in RING_OF_WEALTH_I_PLAIN || itemId in PVP_COINS_FROM_PARTS || itemId == Items.VENATOR_BOW || itemId == Items.TONALZTICS_OF_RALOS ||
             OsrsOrnamentKits.forPvpConversion(itemId) != null || itemId in kitToGrave ||
             gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.isKit(itemId) || itemId == Items.TOXIC_BLOWPIPE ||
             itemId == Items.BLAZING_BLOWPIPE ||
@@ -452,6 +476,9 @@ object PvpDeathBreakables {
         if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.matches(id)) return listOfNotNull(gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { Item(it) })
         if (ClueDeathItems.contains(id)) return emptyList()
         PVP_BASE[id]?.let { parts -> return parts.map { Item(it, item.amount) } + listOfNotNull(victim?.let { storedScrolls(it, item) }) }
+        RING_OF_WEALTH_I_PLAIN[id]?.let { plain ->
+            return listOf(Item(plain, item.amount), Item(Items.COINS_995, RING_OF_WEALTH_I_IMBUE_COINS * item.amount))
+        }
         PVP_COINS_FROM_PARTS[id]?.let { parts -> return partsCoins(id, parts, item.amount, prices) }
         if (id == Items.VENATOR_BOW) {
             return listOfNotNull(Item(Items.VENATOR_BOW_UNCHARGED, 1), gg.rsmod.plugins.content.items.osrs.VenatorBow.essence(item).takeIf { it > 0 }?.let { Item(Items.ANCIENT_ESSENCE, it) })
@@ -567,6 +594,7 @@ object PvpDeathBreakables {
     }
 
     /**
+     * Also a protected Ring of wealth (i) (SALVE-EI-DOOD 06): the victim keeps the plain ring, the killer gets the 50,000 imbue coins.
      * OSRS Wiki, every revenant weapon page: on a death in the Wilderness the stored ether "will always be dropped, even if it is
      * one of the player's protected items". A protected chainmace or sceptre keeps its activation and loses only the stored ether;
      * a protected Craw's or Webweaver bow is left uncharged (the deposit disappears, or goes to the killer for the Webweaver bow -
@@ -587,6 +615,13 @@ object PvpDeathBreakables {
                 }
             val current = container[slotItem.slot]?.takeIf { it.id == slotItem.item.id } ?: continue
             when {
+                // SALVE-EI-DOOD 06: OSRS Wiki "Ring of wealth (i)": "regardless if it is an item kept on death, the imbue will be removed
+                // from the ring and converted to 50,000 coins. In a PvP death, the coins appear in the inventory of the player who killed you."
+                current.id in RING_OF_WEALTH_I_PLAIN -> {
+                    dropped += Item(Items.COINS_995, RING_OF_WEALTH_I_IMBUE_COINS * current.amount)
+                    container[slotItem.slot] = Item(RING_OF_WEALTH_I_PLAIN.getValue(current.id), current.amount)
+                    if (slotItem.source == DeathContainerSource.EQUIPMENT) equipmentChanged = true
+                }
                 current.id in gg.rsmod.plugins.content.items.osrs.RevenantBows.UNCHARGED_FOR -> {
                     revenantBowEther(current).takeIf { it > 0 }?.let { dropped += Item(Items.REVENANT_ETHER, it) }
                     container[slotItem.slot] = Item(gg.rsmod.plugins.content.items.osrs.RevenantBows.UNCHARGED_FOR.getValue(current.id), 1)
@@ -604,6 +639,28 @@ object PvpDeathBreakables {
         }
         if (equipmentChanged) victim.refreshBonuses()
         return dropped
+    }
+
+    /**
+     * SALVE-EI-DOOD 06: OSRS Wiki "Ring of wealth (i)": on ANY death "the imbue will be removed from the ring and converted to 50,000
+     * coins ... in a PvM death, the coins will instead go to your grave". For a PvM death: every Ring of wealth (i) the victim carries
+     * becomes the plain ring (same charges) in place, BEFORE the death is resolved; returns the coins for the gravestone. (A PvP death
+     * is handled in [killerItems] / [stripProtectedEther]: the coins go to the killer.)
+     */
+    fun stripWealthImbuePvm(victim: gg.rsmod.game.model.entity.Player): Int {
+        var coins = 0
+        var worn = false
+        listOf(victim.inventory, victim.equipment).forEach { container ->
+            for (slot in 0 until container.capacity) {
+                val item = container[slot] ?: continue
+                val plain = RING_OF_WEALTH_I_PLAIN[item.id] ?: continue
+                container[slot] = Item(plain, item.amount)
+                coins += RING_OF_WEALTH_I_IMBUE_COINS * item.amount
+                if (container === victim.equipment) worn = true
+            }
+        }
+        if (worn) victim.refreshBonuses()
+        return coins
     }
 
     /**

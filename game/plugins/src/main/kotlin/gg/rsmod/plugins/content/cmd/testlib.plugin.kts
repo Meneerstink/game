@@ -70,6 +70,18 @@ CommandServerCommands.handlers["teststate"] = { _, a ->
     findPlayer(a)?.let { stateLine(it) } ?: "usage: teststate <name> (player not online)"
 }
 
+// `lootkeys <name>` (SALVE-EI-DOOD 07 / DUPE-ECONOMIE-GEREEDSCHAP, 01-12): what each loot key slot of a player holds, read-only, as
+// 'lootkeys <name> k<i>[held|-]=id xN,...' - a Deadman PvP death puts the killer's loot in a key, so a dupe/loss count needs it.
+CommandServerCommands.handlers["lootkeys"] = { _, a ->
+    findPlayer(a)?.let { p ->
+        val keys = gg.rsmod.plugins.content.mechanics.pvp.LootKeys
+        "lootkeys ${p.username} " + keys.KEY_IDS.indices.joinToString(" ") { i ->
+            val held = if (p.inventory.contains(keys.KEY_IDS[i])) "held" else "-"
+            "k$i[$held]=" + keys.slotItems(p, i).joinToString(",") { "${it.id} x${it.amount}" }
+        }
+    } ?: "usage: lootkeys <name> (player not online)"
+}
+
 // `skillxp <name>` (OPERATIE FINAL STAP 3, skill-bots 29-11): every skill as index:level/xp - the skillroute runner measures the xp a
 // method gives (before/after) without a client.
 CommandServerCommands.handlers["skillxp"] = { _, a ->

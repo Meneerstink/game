@@ -66,6 +66,10 @@ object UntradeableDeathProtection {
     const val STATE_BROKEN = 1
     const val STATE_MANGLED = 2
 
+    /** Imported OSRS Salve amulet(i) / Salve amulet(ei) (p48-items import; no constant in [Items]). */
+    const val SALVE_AMULET_I = 25485
+    const val SALVE_AMULET_EI = 25486
+
     fun state(item: Item): Int = item.attr[ItemAttribute.BROKEN] ?: 0
 
     fun isBroken(item: Item): Boolean = state(item) > 0
@@ -99,7 +103,12 @@ object UntradeableDeathProtection {
      * protected." (owner 2026-10-04: max cape untradeable and kept). The hoods have no death text; they stay with their cape.
      */
     val ALWAYS_KEPT_PVP: Set<Int> =
-        setOf(Items.MAX_CAPE, Items.MAX_CAPE_20767, Items.MAX_HOOD, Items.MAX_HOOD_20768, Items.ACCUMULATOR_MAX_CAPE, Items.ACCUMULATOR_MAX_HOOD)
+        setOf(
+            Items.MAX_CAPE, Items.MAX_CAPE_20767, Items.MAX_HOOD, Items.MAX_HOOD_20768, Items.ACCUMULATOR_MAX_CAPE, Items.ACCUMULATOR_MAX_HOOD,
+            // SALVE-EI-DOOD (owner 30-11, advice A): OSRS Wiki "Salve amulet(ei)": "As the amulet is untradeable and does not break,
+            // it will always be kept on PvP death in the Wilderness." Salve amulet(i) the same (imported ids 25485/25486).
+            SALVE_AMULET_I, SALVE_AMULET_EI,
+        )
 
     /**
      * Fixed OSRS coins for the killer when one of these untradeables is lost (else [lostCoins] uses the High Alchemy value):
