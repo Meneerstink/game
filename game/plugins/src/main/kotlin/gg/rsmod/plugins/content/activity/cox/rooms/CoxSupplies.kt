@@ -112,11 +112,12 @@ object CoxSupplies {
         // ITEMONITEM-STIL 29-11: outside a raid (or without the raid kindling) the use answers instead of staying silent.
         if (raid(p) == null || !p.inventory.contains(kindling)) { p.message("Nothing interesting happens."); return }
         if (p.world.getObject(p.tile, gg.rsmod.game.model.collision.ObjectType.INTERACTABLE) != null) { p.message("You can't light a fire here."); return }
-        p.inventory.remove(kindling, 1)
         p.animate(733)
         val t = Tile(p.tile)
         p.queue {
             wait(2)
+            // CON-XLOG-MATERIALEN 02 (01-12): the kindling goes in the tick the fire appears (logout/walking away kept it without a fire).
+            if (!p.inventory.remove(kindling, 1).hasSucceeded()) return@queue
             val fire = DynamicObject(FIRE_LOC, 10, 0, t)
             p.world.spawn(fire)
             // As every firemaking fire: the lighter steps off it (west, else east).

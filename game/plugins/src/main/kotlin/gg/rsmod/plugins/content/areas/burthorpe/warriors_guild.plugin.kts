@@ -100,7 +100,6 @@ fun animate(player: Player) {
         return
     }
     val animator = player.getInteractingGameObj()
-    set.pieces.forEach { player.inventory.remove(it, 1) }
     player.lockingQueue(lockState = LockState.DELAY_ACTIONS) {
         player.faceTile(animator.tile)
         player.animate(WarriorsGuildAnimator.PUT_ANIM)
@@ -108,6 +107,13 @@ fun animate(player: Player) {
         wait(2)
         player.message(WarriorsGuildAnimator.MSG_STAND_BACK)
         wait(2)
+        // CON-XLOG-MATERIALEN 02 (01-12): the set goes in the tick the armour rises (watch() gives it back from then on) - taken
+        // before the 4-tick wait, a logout in between lost the whole set.
+        if (set.pieces.any { !player.inventory.contains(it) }) {
+            player.message(WarriorsGuildAnimator.MSG_INCOMPLETE)
+            return@lockingQueue
+        }
+        set.pieces.forEach { player.inventory.remove(it, 1) }
         // On the tile in front of the animator (the room side): the animator itself is solid, an npc on it found no route out.
         val armour = Npc(player, set.npc, animator.tile.transform(0, 1), world)
         armour.respawns = false

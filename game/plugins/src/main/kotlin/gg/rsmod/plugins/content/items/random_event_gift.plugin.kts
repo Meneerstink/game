@@ -98,6 +98,8 @@ on_button(interfaceId = 202, component = 26) {
         if (slot == xpItemSlot) {
             val genie = Npc(Npcs.GENIE, player.findWesternTile(), world)
             world.spawn(genie)
+            // CON-XLOG-MATERIALEN 02 (01-12): the reward in the tick the gift goes - a logout during the genie's wait lost both.
+            player.inventory.add(item)
             player.queue {
                 player.lock()
                 player.facePawn(genie)
@@ -106,7 +108,6 @@ on_button(interfaceId = 202, component = 26) {
                 wait(2)
                 genie.animate(Anims.EMOTE_WAVE)
                 genie.forceChat("Greetings, ${Misc.formatForDisplay(player.username)}! Enjoy your gift.")
-                player.inventory.add(item)
                 wait(4)
                 world.spawn(TileGraphic(genie.tile, id = Gfx.SMOKE_PUFF_TELEPORT, height = 25))
                 player.unlock()

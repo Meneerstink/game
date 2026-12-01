@@ -25,10 +25,11 @@ fun openChest(player: Player) {
         val lockedChest = DynamicObject(player.getInteractingGameObj())
         val openChest = DynamicObject(lockedChest, 2080)
         player.message("All that's in the chest is a message...")
-        player.inventory.remove(Items.CHEST_KEY)
+        // CON-XLOG-MATERIALEN 02 (01-12): key and message swap in one tick - a logout during wait(4) lost the quest key.
+        if (!player.inventory.remove(Items.CHEST_KEY).hasSucceeded()) return@lockingQueue
+        player.inventory.add(Items.PIRATE_MESSAGE)
         world.spawn(openChest)
         wait(4)
-        player.inventory.add(Items.PIRATE_MESSAGE)
         player.message("You take the message from the chest.")
         world.spawn(lockedChest)
     }

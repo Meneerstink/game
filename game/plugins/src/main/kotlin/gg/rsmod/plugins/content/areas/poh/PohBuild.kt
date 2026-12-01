@@ -207,6 +207,14 @@ object PohBuild {
         return true
     }
 
+    /** Every material of [piece] still carried (and a watering can for a plant) - checked again right before [takeMaterials]. */
+    internal fun hasMaterials(
+        player: Player,
+        piece: Piece,
+    ): Boolean =
+        piece.materials.all { (item, qty) -> countOf(player, item) >= qty } &&
+            (!piece.plant || WATERING_CANS.any { player.inventory.contains(it) })
+
     internal fun takeMaterials(
         player: Player,
         piece: Piece,
@@ -241,12 +249,18 @@ object PohBuild {
         piece: Piece,
         place: () -> Unit,
     ) {
-        takeMaterials(player, piece)
         player.lock = gg.rsmod.game.model.LockState.FULL
         player.animate(if (piece.plant) Anims.WATER_PATCH else BUILD_ANIM)
         player.playSound(if (piece.plant) Sfx.FARMING_WATERING else Sfx.POH_BUILD_WOOD)
         player.queue {
             wait(2)
+            // CON-XLOG-MATERIALEN (01-12): take the materials in the tick the piece appears (SmeltingAction: wait, then swap) -
+            // a logout during the animation interrupts this task and used to keep the materials without the piece.
+            if (!hasMaterials(player, piece)) {
+                player.unlock()
+                return@queue
+            }
+            takeMaterials(player, piece)
             place()
             player.addXp(Skills.CONSTRUCTION, piece.xp, checkBrawlingGloves = true)
             if (piece.plant) player.addXp(Skills.FARMING, piece.xp, checkBrawlingGloves = true)

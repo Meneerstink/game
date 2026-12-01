@@ -138,10 +138,13 @@ object PohWorkshop {
             task.messageBox("You don't have enough inventory space.")
             return
         }
-        PohBuild.takeMaterials(player, choice)
         player.animate(CRAFT_ANIM)
         player.playSound(Sfx.POH_BUILD_WOOD)
         task.wait(3)
+        // CON-XLOG-MATERIALEN (01-12): pay in the tick the flatpack is made (SmeltingAction) - walking away or logging out during
+        // the animation interrupts this task and used to keep the materials without a flatpack.
+        if (!PohBuild.hasMaterials(player, choice)) return
+        PohBuild.takeMaterials(player, choice)
         player.inventory.add(deco.flatpack, 1)
         player.addXp(Skills.CONSTRUCTION, deco.xp, checkBrawlingGloves = true)
         player.message("You make a flatpack of the ${deco.name.lowercase()}.")
@@ -158,9 +161,10 @@ object PohWorkshop {
             task.messageBox("You need a steel bar to make clockwork.")
             return
         }
-        player.inventory.remove(Items.STEEL_BAR, 1)
         player.animate(CLOCKWORK_ANIM)
         task.wait(3)
+        // CON-XLOG-MATERIALEN (01-12): the bar goes in the tick the clockwork is made.
+        if (!player.inventory.remove(Items.STEEL_BAR, 1).hasSucceeded()) return
         player.inventory.add(Items.CLOCKWORK, 1)
         player.addXp(Skills.CRAFTING, 15.0, checkBrawlingGloves = true)
         player.message("You make some clockwork.")

@@ -17,9 +17,9 @@ on_item_on_item(item1 = TOOTH, item2 = LOOP) {
 
 on_item_on_obj(obj = CRYSTAL_CHEST, item = CRYSTAL_KEY) {
     val obj = player.getInteractingGameObj()
-    player.inventory.remove(CRYSTAL_KEY, 1)
     player.faceTile(obj.tile)
     player.lockingQueue(TaskPriority.STRONG) {
+        if (!player.inventory.remove(CRYSTAL_KEY, 1).hasSucceeded()) return@lockingQueue
         val closedChest = DynamicObject(obj)
         val openChest =
             DynamicObject(id = 173, type = obj.type, rot = obj.rot, tile = Tile(x = obj.tile.x, z = obj.tile.z))
@@ -29,12 +29,13 @@ on_item_on_obj(obj = CRYSTAL_CHEST, item = CRYSTAL_KEY) {
         player.animate(Anims.REACH_DOWN_OPEN)
         player.message("You unlock the chest with your key.")
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "chest:crystal") // DIARIES-OSRS Falador medium 3
+        // CON-XLOG-MATERIALEN 02 (01-12): the loot in the tick the key goes - a logout during wait(2) lost the key without loot.
+        val drop = DropTableFactory.createDropInventory(player, CRYSTAL_KEY, DropTableType.CHEST)
 
         wait(2)
 
         world.remove(openChest)
         world.spawn(closedChest)
-        val drop = DropTableFactory.createDropInventory(player, CRYSTAL_KEY, DropTableType.CHEST)
         if (drop != null) player.message("You find some treasure in the chest!")
     }
 }

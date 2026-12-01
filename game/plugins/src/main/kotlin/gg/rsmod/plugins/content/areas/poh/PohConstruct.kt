@@ -487,11 +487,22 @@ object PohConstruct {
         val targets = targets(player, room, spot, spot.hotspot.decos.indexOf(deco))
         if (targets.isEmpty()) return
         val style = PlayerHouse.styleOf(player)
-        if (flatpack) player.inventory.remove(deco.flatpack, 1) else PohBuild.takeMaterials(player, picked)
         player.lock = LockState.FULL
         player.animate(spot.hotspot.anim)
         player.playSound(if (picked.plant) Sfx.FARMING_WATERING else Sfx.POH_BUILD_WOOD)
         task.wait(2)
+        // CON-XLOG-MATERIALEN (T4-test BOUWKAMER-GUI 01-12): pay in the tick the piece is placed (SmeltingAction: wait, then swap).
+        // Paying before the wait lost the materials when the player logged out during the animation (the task is interrupted).
+        val paid =
+            if (flatpack) {
+                player.inventory.remove(deco.flatpack, 1).hasSucceeded()
+            } else {
+                PohBuild.hasMaterials(player, picked).also { if (it) PohBuild.takeMaterials(player, picked) }
+            }
+        if (!paid) {
+            player.unlock()
+            return
+        }
         // Bigger pieces last: overlapping spots of one group share a tile slot (the oubliette's rocnar over its floor, turned).
         targets.sortedBy { (_, d) -> world.definitions.get(ObjectDef::class.java, d.objs.first()).let { it.width * it.length } }.forEach { (s, d) ->
             PohRooms.objectsAt(world, s.tile).filter { it.id == s.loc }.forEach { world.remove(it) }

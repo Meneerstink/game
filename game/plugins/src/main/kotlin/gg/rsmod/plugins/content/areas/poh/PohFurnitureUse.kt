@@ -335,10 +335,13 @@ object PohFurnitureUse {
                 return
             }
             if (!MagicSpells.canCast(player, tablet.level, runes)) return
-            MagicSpells.removeRunes(player, runes, -1)
-            player.inventory.remove(Items.SOFT_CLAY, 1)
             player.animate(3652)
             task.wait(3)
+            // CON-XLOG-MATERIALEN (01-12): runes and clay go in the tick the tablet is made - walking away or logging out during
+            // the animation interrupts this task and used to keep them without a tablet.
+            if (!player.inventory.contains(Items.SOFT_CLAY) || !MagicSpells.canCast(player, tablet.level, runes)) return
+            MagicSpells.removeRunes(player, runes, -1)
+            player.inventory.remove(Items.SOFT_CLAY, 1)
             player.inventory.add(tablet.item, 1)
             player.addXp(Skills.MAGIC, tablet.xp, checkBrawlingGloves = true)
         }

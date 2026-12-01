@@ -182,3 +182,15 @@ gg.rsmod.game.CommandServerCommands.handlers["invof"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
     p?.inventory?.rawItems?.withIndex()?.filter { it.value != null }?.joinToString(" ") { "${it.index}:${it.value!!.id}x${it.value!!.amount}" } ?: "usage: invof <name>"
 }
+
+// Test command (CON99-BUTLER-ALLES-BANK T4, 01-12): `bankof <name> [item id]` = how many of that item are in the bank (or the
+// number of used bank slots) - read only, for bot tests of the butler's bank trips.
+gg.rsmod.game.CommandServerCommands.handlers["bankof"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
+    val id = a.getOrNull(1)?.toIntOrNull()
+    when {
+        p == null -> "usage: bankof <name> [item id]"
+        id == null -> "bank ${p.username}: ${p.bank.rawItems.count { it != null }} slots used"
+        else -> "bank ${p.username}: $id x${p.bank.getItemCount(id)}"
+    }
+}

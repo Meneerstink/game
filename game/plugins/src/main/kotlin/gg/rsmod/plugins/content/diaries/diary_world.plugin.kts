@@ -38,10 +38,11 @@ on_obj_option(obj = 170, option = "Open") {
             player.message("You unlock the chest with your key.")
             player.animate(536)
             world.spawnTemporaryObject(DynamicObject(171, chest.type, chest.rot, chest.tile), 4, DynamicObject(chest))
-            wait(1)
+            // CON-XLOG-MATERIALEN 02 (01-12): the loot in the same tick as the key - a logout during wait(1) lost the key and the loot.
             loot.forEach { player.inventory.add(it) }
-            player.message("You find some treasure in the chest!")
             Diaries.event(player, "chest:muddy")
+            wait(1)
+            player.message("You find some treasure in the chest!")
         }
         player.unlock()
     }

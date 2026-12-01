@@ -146,17 +146,21 @@ object PohHeraldry {
                 task.messageBox("You need a plank and a bolt of cloth to make a banner.")
                 return
             }
-            player.inventory.remove(Items.PLANK, 1)
-            player.inventory.remove(Items.BOLT_OF_CLOTH, 1)
             player.animate(PAINT_ANIM)
             task.wait(3)
+            // CON-XLOG-MATERIALEN (01-12): plank and cloth go in the tick the banner is made (walking away/logout used to lose them).
+            if (!player.inventory.contains(Items.PLANK) || !player.inventory.contains(Items.BOLT_OF_CLOTH)) return
+            player.inventory.remove(Items.PLANK, 1)
+            player.inventory.remove(Items.BOLT_OF_CLOTH, 1)
             player.inventory.add(BANNER_FIRST + crest.ordinal * 2, 1)
             player.message("You make a banner with your crest on it.")
             return
         }
-        if (player.inventory.remove(family.base, 1).completed == 0) return
+        if (!player.inventory.contains(family.base)) return
         player.animate(PAINT_ANIM)
         task.wait(3)
+        // CON-XLOG-MATERIALEN (01-12): the plain shield/helmet goes in the tick the painted one is made.
+        if (player.inventory.remove(family.base, 1).completed == 0) return
         player.inventory.add(family.painted(crest), 1)
         player.message("You paint your crest onto the ${if (family.shield) "kiteshield" else "helmet"}.")
     }

@@ -42,13 +42,16 @@ object FirePotteryAction {
                 player.animate(Anims.RESET)
                 return
             }
-            if (!inventory.remove(item = data.unfired, assureFullRemoval = true).hasSucceeded()) {
-                return
-            }
             player.lock()
             player.animate(Anims.SMELT_FURNACE)
             player.filterableMessage("You put ${Misc.formatWithIndefiniteArticle(startName)} in the oven.")
             task.wait(3)
+            // CON-XLOG-MATERIALEN 02 (01-12): the unfired piece goes in the tick the fired one comes out (a logout during the
+            // wait interrupts this task and used to lose it).
+            if (!inventory.remove(item = data.unfired, assureFullRemoval = true).hasSucceeded()) {
+                player.unlock()
+                return
+            }
             player.filterableMessage("You remove the $endName from the oven.")
             inventory.add(item = data.fired, assureFullInsertion = true)
             player.addXp(Skills.CRAFTING, data.firingExperience)
