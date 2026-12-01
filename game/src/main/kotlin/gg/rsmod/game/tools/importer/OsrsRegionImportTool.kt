@@ -333,6 +333,12 @@ object OsrsRegionImportTool {
             // to the lilac 38 - both onto our water overlay 6 (rgb 387b61), as the wilderness imports do (6 to 6). Re-tile only.
             "cox-entrance-water" to Batch(listOf(4918, 4919, 5174, 5175), emptyList(), "Chambers of Xeric entrance water on the rev-667 water overlay",
                 clearTileFlags = 0x8, dropHiddenOverlays = true, retileTargets = true, overlayOverrides = mapOf(5 to 6, 6 to 6)),
+            // TOA-1911 03 (owner 19-11 '1b: Kebos/CoX op de wereldkaart grijsgroen, OSRS blauw meer'; testclient 01-12 20:03
+            // screens/scenario/kaart-kebos-watson-chaos-20261201-200337): our overlay 6 is rgb 387b61 (green-grey) - the lake and river
+            // under Mount Quidamortem drew green-grey on the world map. Same water class as the Necropolis + Hosidius river (N633):
+            // rev-667 blue water 111 (60769a tex 669). Re-tile only; afterwards KebosWorldMapTool apply rebuilds the map records.
+            "cox-entrance-sea" to Batch(listOf(4918, 4919, 5174, 5175), emptyList(), "Chambers of Xeric entrance water on the rev-667 sea overlay 111",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, retileTargets = true, overlayOverrides = NECROPOLIS_SEA + mapOf(6 to 111)),
             // N633 (owner 18-11 'de vloer bij watson house was grafisch defect'): Watson's house (6455, WatsonHouseImportTool 09-14) took the
             // nearest-colour floor for OSRS overlay 52 (wood, OSRS texture 51) = our 39 (texture 493, white with blue drops). No rev-667
             // texture or plain overlay looks like it (textuur_match.py), so: OSRS texture 51 imported as rev-667 texture 1426

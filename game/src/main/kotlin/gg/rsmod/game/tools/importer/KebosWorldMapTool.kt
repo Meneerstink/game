@@ -47,6 +47,17 @@ object KebosWorldMapTool {
 
     fun chunk() = WildernessDungeonsMapTool.Chunk(0, SRC_X1, SRC_Z1, SRC_X2, SRC_Z2, DISP_X1, DISP_Z1, DISP_X1 + SRC_X2 - SRC_X1, DISP_Z1 + SRC_Z2 - SRC_Z1)
 
+    /**
+     * WATSON-OMGEVING 03 (owner: 'wereldkaart leeg' at Watson's house; testclient 01-12 20:03: the map jumped to Lumbridge): Watson's
+     * square 25_55 (OSRS region 6455, imported alone - the rest of Kourend is not in our map) gets its own chunk at display square
+     * 36_40, in the same free block EAST of the Kebos squares (33-34 x 40-41) on the same rows, as in OSRS (Hosidius lies east of
+     * Kebos, z 3520-3583 = Kebos's southern row). The distance between them is shortened (Kourend in between does not exist here) -
+     * agent's choice, written in kaart CLIENT-BEELD kopje F.
+     */
+    val WATSON_SQUARE = 25 to 55
+    val WATSON_DISPLAY = 36 to 40
+    fun watsonChunk() = WildernessDungeonsMapTool.Chunk(0, 25 * 64, 55 * 64, 26 * 64 - 1, 56 * 64 - 1, 36 * 64, 40 * 64, 37 * 64 - 1, 41 * 64 - 1)
+
     fun displaySquare(sq: Pair<Int, Int>) = (sq.first * 64 - SRC_X1 + DISP_X1) / 64 to (sq.second * 64 - SRC_Z1 + DISP_Z1) / 64
 
     /** [NecropolisWorldMapTool.labelElement] bytes with this label text. */
@@ -77,18 +88,23 @@ object KebosWorldMapTool {
                 .first { (_, b) -> WildernessDungeonsMapTool.decodeDetails(b).file == "main" }
             val details = WildernessDungeonsMapTool.decodeDetails(detailsBytes)
             check(details.encode().contentEquals(detailsBytes)) { "main details re-encode differs" }
-            val want = chunk()
-            println("CHUNK $want")
-            val have = details.chunks.any { it.toString() == want.toString() }
-            if (!have) {
-                details.chunks.forEach { c ->
-                    val dispOverlap = c.dx1 <= want.dx2 && want.dx1 <= c.dx2 && c.dz1 <= want.dz2 && want.dz1 <= c.dz2
-                    val srcOverlap = c.sx1 <= want.sx2 && want.sx1 <= c.sx2 && c.sz1 <= want.sz2 && want.sz1 <= c.sz2
-                    check(!dispOverlap && !srcOverlap) { "overlaps $c" }
+            val missing = listOf(chunk(), watsonChunk()).filter { want ->
+                println("CHUNK $want")
+                val have = details.chunks.any { it.toString() == want.toString() }
+                if (have) println("IN PLACE chunk")
+                !have
+            }
+            if (missing.isNotEmpty()) {
+                missing.forEach { want ->
+                    (details.chunks + missing.filter { it !== want }).forEach { c ->
+                        val dispOverlap = c.dx1 <= want.dx2 && want.dx1 <= c.dx2 && c.dz1 <= want.dz2 && want.dz1 <= c.dz2
+                        val srcOverlap = c.sx1 <= want.sx2 && want.sx1 <= c.sx2 && c.sz1 <= want.sz2 && want.sz1 <= c.sz2
+                        check(!dispOverlap && !srcOverlap) { "overlaps $c" }
+                    }
                 }
-                val updated = WildernessDungeonsMapTool.Details(details.file, details.name, details.origin, details.colour, details.enabled, details.zoom, details.unknown, details.chunks + want)
-                mutations += CacheMutation(WildernessDungeonsMapTool.INDEX, detailsGroup.id, detailsFile, updated.encode(), "TOA-1911 main map: Kebos/CoX projection", CacheItemProbeTool.sha1(detailsBytes))
-            } else println("IN PLACE chunk")
+                val updated = WildernessDungeonsMapTool.Details(details.file, details.name, details.origin, details.colour, details.enabled, details.zoom, details.unknown, details.chunks + missing)
+                mutations += CacheMutation(WildernessDungeonsMapTool.INDEX, detailsGroup.id, detailsFile, updated.encode(), "TOA-1911/WATSON-OMGEVING main map: Kebos/CoX + Watson projection", CacheItemProbeTool.sha1(detailsBytes))
+            }
             // 2. records at the display squares
             val keys = Rev667RegionProbeTool.loadKeys(File(FeroxImportTool.XTEAS_FILE))
             val def = FeroxWorldMapTool.objectDefs(library)
@@ -99,7 +115,7 @@ object KebosWorldMapTool {
             val out = ByteArrayOutputStream(current.size + 40000)
             var copied = 0
             var changed = 0
-            val targets = SQUARES.associateBy { displaySquare(it) }
+            val targets = SQUARES.associateBy { displaySquare(it) } + (WATSON_DISPLAY to WATSON_SQUARE)
             area.records.filter { r -> (r.x to r.z) in targets }.sortedBy { it.start }.forEach { r ->
                 check(r.square) { "display ${r.x}_${r.z} is stored as chunks" }
                 val src = targets.getValue(r.x to r.z)
