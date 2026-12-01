@@ -37,9 +37,12 @@ object DinhsBulwark {
     fun modifyIncoming(p: Player, damage: Int): Int {
         if (damage <= 0 || !blocking(p)) return damage
         val start = since[p.username.lowercase()] ?: return damage
-        if (p.world.currentCycle - start < SWITCH_TICKS) return damage
-        return damage - damage / 5
+        return blockReduce(damage, p.world.currentCycle - start)
     }
+
+    /** The Block arithmetic: -20% (rounded in the player's favour: 9 -> 8) once the style has been held for [SWITCH_TICKS] ticks. */
+    fun blockReduce(damage: Int, ticksInBlock: Int): Int =
+        if (damage <= 0 || ticksInBlock < SWITCH_TICKS) damage else damage - damage / 5
 
     /**
      * Wiki 'Strength buff': in the Pummel style the strength bonus rises by max(0, (stab + slash + crush + ranged defence - 800) / 12 - 38)
