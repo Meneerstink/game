@@ -207,15 +207,7 @@ object QuestGuideUi {
                 // FoundationRewards.complete shows the quest-complete scroll (and its jingle); this window closes for it.
                 onClosed(player)
                 // PAD-KEUZE-REST 30-11 (verkenner): the window does not come back, so say which rows are still open and where.
-                val open = ChoiceGroup.values().filter { QuestChoices.chosen(player, it) == null }
-                if (open.isNotEmpty()) {
-                    // The npc's own cache name (14482 = "Quest Tutor"); its spot can move through new_player.yml, so no place name.
-                    val npc = player.world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, gg.rsmod.plugins.content.newplayer.NewPlayerConfig.current.choiceNpc).name
-                    player.message(
-                        "<col=ef1020>You can still choose your ${open.joinToString(" and ") { it.label.lowercase() }} path: " +
-                            "right-click the $npc and pick 'Quest choices'.</col>",
-                    )
-                }
+                remindOpenRows(player)
                 return
             }
             QuestChoices.Result.ALREADY_CHOSEN -> player.message("Your ${group.label.lowercase()} choice is already recorded.")
@@ -236,5 +228,20 @@ object QuestGuideUi {
     fun close(player: Player) {
         player.closeInterface(INTERFACE_ID)
         onClosed(player)
+        // PAD-KEUZE-REST 03 (T4 01-12): closed with the X before every row was chosen (the intro opens it once) - same hint.
+        remindOpenRows(player)
+    }
+
+    /** Red chat line: which rows are still open and where the window comes back. Nothing for a legacy account or a full path. */
+    fun remindOpenRows(player: Player) {
+        // available() = not legacy, not chosen and at least one card left (a row whose quests are all done/bracket-locked is no hint).
+        val open = ChoiceGroup.values().filter { QuestChoices.available(player, it).isNotEmpty() }
+        if (open.isEmpty()) return
+        // The npc's own cache name (14482 = "Quest Tutor"); its spot can move through new_player.yml, so no place name.
+        val npc = player.world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, gg.rsmod.plugins.content.newplayer.NewPlayerConfig.current.choiceNpc).name
+        player.message(
+            "<col=ef1020>You can still choose your ${open.joinToString(" and ") { it.label.lowercase() }} path: " +
+                "right-click the $npc and pick 'Quest choices'.</col>",
+        )
     }
 }
