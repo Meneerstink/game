@@ -25,7 +25,8 @@ class FeroxFloorMatchTests {
                 }
             }
             val ferox = listOf(41, 54, 60, 99, 160).associateWith { FeroxImportTool.bestOverlay(modernOverlays.getValue(it), locals) }
-            assertEquals(mapOf(41 to 41, 54 to 54, 60 to 60, 99 to 58, 160 to 160), ferox)
+            // 99: local 45 is now identical (score 0: rgb 16711935, no texture, minimap 2236962); 58 (score 76) was the nearest on 13-09.
+            assertEquals(mapOf(41 to 41, 54 to 54, 60 to 60, 99 to 45, 160 to 160), ferox)
         } finally {
             library.close()
         }

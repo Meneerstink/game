@@ -104,7 +104,7 @@
       "scope": "no uses outside 21 ToA/Necropolis squares in the global census; recheck at apply time"
     },
     "147": {
-      "texture": 505,
+      "texture": 300,
       "donor_overlay": 102,
       "keep_rgb": "7d7657",
       "scope": "no uses outside 21 ToA/Necropolis squares in the global census; recheck at apply time"
@@ -146,7 +146,7 @@
       "scope": "no uses outside 21 ToA/Necropolis squares in the global census; recheck at apply time"
     },
     "252": {
-      "texture": 505,
+      "texture": 300,
       "donor_overlay": 102,
       "keep_rgb": "665f47",
       "scope": "no uses outside 21 ToA/Necropolis squares in the global census; recheck at apply time"

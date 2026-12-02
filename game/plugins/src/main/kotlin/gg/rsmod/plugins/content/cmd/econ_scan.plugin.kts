@@ -96,7 +96,7 @@ gg.rsmod.game.CommandServerCommands.handlers["econscan"] = { w, _ ->
     loops.sortByDescending { it.first }
     untradeable.sortByDescending { it.first }
     val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
-    val f = java.io.File("C:/RSPS/bugs/econ-$stamp.txt")
+    val f = java.io.File(gg.rsmod.game.RspsPaths.root("bugs/econ-$stamp.txt"))
     val lines = ArrayList<String>()
     lines += "ECONSCAN $stamp - items $checked, coin shops ${shops.size} (general ${generalShops.size}), GE ${if (ge != null) "ja" else "NEE"}"
     lines += "LOOPS ${loops.count { it.second.startsWith("LOOP") }} | SHOPFREE ${loops.count { it.second.startsWith("SHOPFREE") }} | UNTRADEABLE-SELL ${untradeable.size}"

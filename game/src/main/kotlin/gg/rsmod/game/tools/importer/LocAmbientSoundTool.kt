@@ -21,7 +21,7 @@ import java.io.File
  * ToA ids.tsv AND every imported synth recorded in the asset map (fx_kind synth).
  */
 object LocAmbientSoundTool {
-    private val IDS = File("C:/RSPS/game/game/data/cfg/toa/ids.tsv")
+    private val IDS get() = File(RspsPaths.data("cfg/toa/ids.tsv"))
 
     @JvmStatic
     fun main(args: Array<String>) {

@@ -224,7 +224,7 @@ object DesertWorldMapTool {
                         img.setRGB(px, pz, 0xFFFFFF)
                     }
                 }
-                javax.imageio.ImageIO.write(img, "png", File("C:/RSPS/work/claude-scripts/kc-out/desert-preview.png"))
+                javax.imageio.ImageIO.write(img, "png", File(gg.rsmod.game.RspsPaths.root("work/claude-scripts/kc-out/desert-preview.png")))
                 println("NEW=$appended OVERRIDE=$rebuilt main/area ${current.size} -> ${updated.size} bytes")
                 if (appended + rebuilt > 0) {
                     mutations += CacheMutation(FeroxWorldMapTool.WORLD_MAP_INDEX, mainGroup.id, areaFile.id, updated,

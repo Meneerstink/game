@@ -51,9 +51,9 @@ class OsrsCasketCosmeticsImportTests {
                 id in 23422..23611 && line.startsWith("    skill_reqs: ") -> found[name] = line.removePrefix("    skill_reqs: ").trim()
             }
         }
-        // 95 imported cosmetics; the Ring of 3rd Age is not equipable (wiki infobox "equipable = No", no wear position upstream), while
-        // the six blessings are ("equipable = Yes", slot ammo, inventory option "Equip").
-        assertEquals(94, wearables, "one equipped definition per equipable imported cosmetic")
+        // 95 imported cosmetics, all equipable: the six blessings (slot ammo) and, since ff8238571 (26-11), the Ring of 3rd Age (wiki infobox
+        // "equipable = Yes", options "Wear, Drop", slot ring).
+        assertEquals(95, wearables, "one equipped definition per equipable imported cosmetic")
         assertEquals(expected, found)
     }
 }
