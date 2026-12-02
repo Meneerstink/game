@@ -46,7 +46,7 @@ abstract class KotlinPlugin(
      * A map of properties that will be copied from the [PluginMetadata] and
      * exposed to the plugin.
      */
-    private lateinit var properties: MutableMap<String, Any>
+    private var properties: MutableMap<String, Any> = mutableMapOf()
 
     /**
      * Get property associated with [key] casted as [T].
