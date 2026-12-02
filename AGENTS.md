@@ -1,2 +1,2 @@
-# 78legacy - EERSTE STAP: lees C:\RSPS\AGENTS.md (en daarmee C:\RSPS\HOOFDLIJST.txt sectie 1 + 2 + 9 en C:\RSPS\BUGLIJST.txt).
-Alle regels staan ALLEEN in HOOFDLIJST sectie 2 (bindend). Werk alleen aan de klussen in sectie 1.
+# 78legacy - EERSTE STAP: lees C:\RSPS\AGENTS.md. Regels = C:\RSPS\WERKWIJZE.txt, werk = C:\RSPS\CENTRALE.txt (alleen via tools\register\bug.py).
+Begint je opdracht met TAAKKAART: de WERKWIJZE staat al in je opdracht, niet nog eens lezen; doe alleen de kaart.
