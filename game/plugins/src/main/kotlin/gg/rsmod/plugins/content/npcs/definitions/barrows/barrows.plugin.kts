@@ -88,7 +88,7 @@ on_obj_option(obj = Objs.ROPE_6708, option = "climb-up") {
             openPuzzle(player, obj)
             return@on_obj_option
         }
-        player.queue { passDoor(obj) }
+        crossTunnelDoor(player, obj)
     }
 }
 
@@ -97,6 +97,17 @@ on_obj_option(obj = Objs.ROPE_6708, option = "climb-up") {
  * double door swings open, one step through, the door shuts after three ticks), toggle `barrows_in_tunnel`, then the door's monster
  * one tile further on. The crossing is the shared bounded [DoorCrossing.enter]; from anywhere it cannot cross, nothing moves.
  */
+/**
+ * BOSSES-BARROWS-GWD 26 (bot 02-12 07:30): with a plain `player.queue` a tunnel monster's hit started auto-retaliate, whose route to
+ * the monster replaced the one step through the door - 'The door is blocked.' right after "You hear the doors' locking mechanism
+ * grind open.", and the solved puzzle was gone. Same fix as the CoX tightrope (TightropeRoom, 29-11): drop the fight, then cross in a
+ * locking queue (the monsters can still hit; the player does not turn round to fight).
+ */
+fun crossTunnelDoor(player: gg.rsmod.game.model.entity.Player, door: GameObject) {
+    player.resetInteractions()
+    player.lockingQueue(lockState = gg.rsmod.game.model.LockState.FULL) { passDoor(door) }
+}
+
 suspend fun QueueTask.passDoor(door: GameObject) {
     // N467 (owner 2026-10-30: the close sound played twice): Void's extra sound("barrows_door_close") (41) on operating is gone. The
     // door now sounds like every other door: open (62) when it swings open, close (41) to everyone nearby when it shuts (swingOpen).
@@ -138,7 +149,7 @@ Barrows.PUZZLE_CHOICE_COMPONENTS.forEachIndexed { index, component ->
         }
         player.playSound(Sfx.BARROWS_DOOR_UNLOCK)
         player.message("You hear the doors' locking mechanism grind open.")
-        player.queue { passDoor(door) }
+        crossTunnelDoor(player, door)
     }
 }
 
