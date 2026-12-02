@@ -8,6 +8,7 @@ import gg.rsmod.game.model.instance.InstancedMap
 import gg.rsmod.plugins.content.activity.cox.*
 import io.mockk.every
 import io.mockk.mockk
+import gg.rsmod.plugins.api.ext.message
 import kotlin.test.*
 
 class TektonRoomTests {
@@ -33,5 +34,37 @@ class TektonRoomTests {
         npc.stats.setCurrentLevel(2, 0)
         room.configureForm(npc, 7543)
         assertEquals(0, npc.stats.getCurrentLevel(2), "fully drained Defence must not be restored")
+    }
+
+    /**
+     * COX-TESTGATEN 03 (kaart COX rij E14, nachtrun 02-12). OSRS Wiki Tekton: "immune to Ranged attacks" and magic deals a fifth;
+     * at the anvil nothing gets through ("Tekton's anvil protects him from your attacks").
+     */
+    @Test fun `tekton takes no ranged, a fifth of magic, full melee and nothing at the anvil`() {
+        val world = mockk<World>(relaxed = true)
+        every { world.gameContext.npcStatCount } returns 5
+        every { world.npcUpdateBlocks } returns gg.rsmod.plugins.content.skills.summoning.SummoningTestCache.npcUpdateBlocks
+        every { world.definitions } returns gg.rsmod.plugins.content.skills.summoning.SummoningTestCache.definitions
+        every { world.players.entries } returns arrayOfNulls<Player>(0)
+        val raid = CoxRaid(1, CoxLayout(null, false, emptyList()), mockk<InstancedMap>(), world, "test")
+        val room = TektonRoom(raid, 0, CoxLaidRoom(gg.rsmod.plugins.content.activity.cox.CoxRoom.TEKTON, 0, 0, CoxDirection.NORTH, 0))
+        val npc = Npc(1, Tile(3200, 3200), world)
+        TektonRoom::class.java.getDeclaredField("tekton").apply { isAccessible = true }.set(room, npc)
+        val attacker = mockk<Player>(relaxed = true)
+        fun dealt(style: gg.rsmod.game.model.combat.CombatClass): Int {
+            val hit = gg.rsmod.game.model.Hit.Builder().addHit(50, 0).build()
+            hit.source = attacker; hit.sourceCombatClass = style
+            room.incoming(npc, hit)
+            return hit.hitmarks.sumOf { it.damage }
+        }
+        assertEquals(0, dealt(gg.rsmod.game.model.combat.CombatClass.RANGED))
+        assertEquals(10, dealt(gg.rsmod.game.model.combat.CombatClass.MAGIC))
+        assertEquals(50, dealt(gg.rsmod.game.model.combat.CombatClass.MELEE))
+        val stateField = TektonRoom::class.java.getDeclaredField("state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val anvil = (stateField.type as Class<Enum<*>>).enumConstants.first { it.name == "ANVIL" }
+        stateField.set(room, anvil)
+        assertEquals(0, dealt(gg.rsmod.game.model.combat.CombatClass.MELEE))
+        io.mockk.verify { attacker.message("Tekton's anvil protects him from your attacks.") }
     }
 }
