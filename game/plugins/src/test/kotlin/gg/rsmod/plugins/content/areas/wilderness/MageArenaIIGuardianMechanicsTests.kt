@@ -119,6 +119,35 @@ class MageArenaIIGuardianMechanicsTests {
         verify { p.message("You have been bound.") }
     }
 
+    /** MA-NIET-GETEST 12 rest (nachtrun 02-12). Wiki Derwen: his energy balls heal him 5 'every few seconds' (rsprox: every 10 ticks). */
+    @Test fun `derwen's healing ball appears 3 ticks after the cast and heals him 5 every 10 ticks`() {
+        every { MageArenaIIEncounter["summonHealer"](any<Npc>(), any<Pawn>(), any<MageArenaIIEncounter.State>()) } answers { callOriginal() }
+        val spawned = mutableListOf<Npc>()
+        every { world.spawn(any<Npc>()) } answers { firstArg<Npc>().also { it.index = 50 + spawned.size; spawned += it }; true }
+        val p = player(Tile(3206, 3900))
+        val (npc, state) = guardian(MageArenaII.God.GUTHIX, p)
+        npc.index = 8
+        val max = npc.getMaximumLifepoints()
+        kotlin.test.assertTrue(max >= 20, "test needs a max of at least 20, was $max")
+        npc.setCurrentLifepoints(max - 12)
+        MageArenaIIEncounter::class.java.getDeclaredMethod("summonHealer", Npc::class.java, Pawn::class.java, MageArenaIIEncounter.State::class.java)
+            .apply { isAccessible = true }.invoke(MageArenaIIEncounter, npc, p, state)
+        val q = Npc::class.java.methods.first { it.name.startsWith("getQueues") }.invoke(npc) as gg.rsmod.game.model.queue.QueueTaskSet
+        var cycles = 0
+        fun until(cond: () -> Boolean): Int { val start = cycles; while (!cond() && cycles < 60) { q.cycle(); cycles++ }; return cycles - start }
+        val toBall = until { spawned.isNotEmpty() }
+        kotlin.test.assertTrue(toBall in 3..4, "the ball lands about 3 ticks after the cast (was $toBall)")
+        assertEquals(1, state.healers.size)
+        val toFirst = until { npc.getCurrentLifepoints() != max - 12 }
+        assertEquals(max - 7, npc.getCurrentLifepoints(), "+5")
+        val toSecond = until { npc.getCurrentLifepoints() != max - 7 }
+        assertEquals(max - 2, npc.getCurrentLifepoints(), "+5 again")
+        assertEquals(MageArenaIIEncounter.HEAL_EVERY_TICKS, toSecond, "heals every 10 ticks")
+        kotlin.test.assertTrue(toFirst in MageArenaIIEncounter.HEAL_EVERY_TICKS - 1..MageArenaIIEncounter.HEAL_EVERY_TICKS, "first heal ~10 ticks after it appears (was $toFirst)")
+        until { npc.getCurrentLifepoints() != max - 2 }
+        assertEquals(max, npc.getCurrentLifepoints(), "never above his maximum")
+    }
+
     @Test fun `out of melee reach the guardian casts its god spell`() {
         val p = player(Tile(3210, 3900))
         val (npc, _) = guardian(MageArenaII.God.ZAMORAK, p)
