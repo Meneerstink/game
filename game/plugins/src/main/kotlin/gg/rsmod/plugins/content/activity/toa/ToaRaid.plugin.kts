@@ -79,7 +79,7 @@ listOf(ToaLocs.KEPHRI_EXIT, ToaLocs.AKKHA_EXIT, ToaLocs.BABA_EXIT, ToaLocs.ZEBAK
     on_obj_option(id, "Leave") { ToaLobby.of(world).leaveRaid(player) }
 }
 
-listOfNotNull(ToaIds.loc(44786), ToaIds.loc(44787)).distinct().forEach { id ->
+listOfNotNull(ToaIds.loc(44786), ToaIds.loc(44787), ToaIds.loc(44790)).distinct().forEach { id ->
     on_obj_option(id, 1) { ToaLobby.of(world).raid(player.uid)?.openChest(player, player.getInteractingGameObj()) }
 }
 
