@@ -1146,7 +1146,7 @@ object DeadmanBreach {
     fun statusLine(now: ZonedDateTime = ZonedDateTime.now(ZoneOffset.UTC)): String {
         val open = active
         if (open != null) {
-            return "The breach is open " + open.sites.joinToString(" and ") { it.name.replaceFirstChar { c -> c.lowercase() } } + "."
+            return "The breach is open: " + open.sites.joinToString(" and ") { it.name.replaceFirstChar { c -> c.lowercase() } } + "."
         }
         val left = Duration.between(now, nextOpening)
         return "The next breach opens in ${left.toHours()} hour(s) and ${left.toMinutesPart()} minute(s)."
