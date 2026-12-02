@@ -259,7 +259,8 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         if (reach.isEmpty()) return
         val t = reach.random().tile
         v.faceTile(t); animate(v, 7454); areaSound(t, 819, radius = 5)
-        reach.filter { it.tile.getDistance(t) <= 1 }.forEach { r -> damage(v, r, world.random(5..20)); if (world.random(3) == 0) r.poison(20) }
+        // Wiki Vespula: 'stinging anyone in melee range for 5-20 typeless damage' (was: only those beside one random raider).
+        reach.forEach { r -> damage(v, r, world.random(5..20)); if (world.random(3) == 0) r.poison(20) }
     }
 
     private fun tickSoldier(s: Npc) {

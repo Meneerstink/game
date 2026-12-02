@@ -69,10 +69,13 @@ class ShamansJumpTests {
         verify(exactly = 0) { room.damage(shaman, upstairs, any(), any()) }
     }
 
-    /** tsps: three spawns by the target, each exploding 6 ticks later (hands up 7159) and bursting 2 ticks after that for up to 10. */
-    @Test fun `three spawns appear by the target and burst 8 ticks later for up to 10 nearby`() {
+    /** tsps timing (hands up 7159 after 6 ticks, burst 2 later); Wiki Spawn (lizardman shaman): they approach a player, 5-10 in a 5x5. */
+    @Test fun `three spawns walk to the target and burst 8 ticks later for 5-10 in a 5x5`() {
         val (room, shaman, players) = setup()
-        val (target, far) = players
+        val (target, edge) = players // (3203,3200) = two tiles from the spawns' tile (3201,3201): the edge of the 5x5
+        val far = mockk<Player>(relaxed = true).also { every { it.tile } returns Tile(3204, 3201) }
+        val raiders = room.raiders()
+        every { room.raiders() } returns raiders + far
         every { room.onTick() } returns Unit
         val made = mutableListOf<Npc>()
         every { room.spawn(any(), any(), any(), any(), any()) } answers {
@@ -90,9 +93,10 @@ class ShamansJumpTests {
         verify(exactly = 0) { room.remove(any()) }
         cycle(room, 1)
         made.forEach { n -> verify(exactly = 1) { room.remove(n) } }
-        // The raider standing on the spawns' tile (3201,3201) takes up to 10 per burst; the one three tiles off nothing. Whether the target
-        // diagonal to a spawn is hit is COX-TESTGATEN 20 (3x3 or plus, no source) - deliberately not asserted here.
-        verify(exactly = 3) { room.damage(null, any(), match { it in 0..10 }, any()) }
+        made.forEach { n -> verify(exactly = 5) { n.walkTo(Tile(3200, 3200), any(), any()) } }
+        // The three raiders within two tiles (on it, diagonal, at the edge) take 5-10 from each of the three bursts; three tiles off nothing.
+        raiders.forEach { r -> verify(exactly = 3) { room.damage(null, r, match { it in 5..10 }, any()) } }
+        check(edge in raiders)
         verify(exactly = 0) { room.damage(any(), far, any(), any()) }
         verify(exactly = 0) { room.damage(null, any(), match { it > 10 }, any()) }
         check(target.tile == Tile(3200, 3200))

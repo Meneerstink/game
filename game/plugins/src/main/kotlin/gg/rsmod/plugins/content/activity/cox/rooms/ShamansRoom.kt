@@ -16,9 +16,11 @@ import gg.rsmod.plugins.content.combat.poison
  * ranged 7193 + projectile 1291 (sound 385) landing 3 ticks later; the acid = projectile 1293 landing as gfx 1294 (sound 1070) 5-6 ticks
  * later; dying 7196, gone 3 ticks later; 5 ticks after the last one starts dying the blockers raise their hands (7159, sound 665), the
  * tendrils go a tick later, the blockers burst 3 ticks after that (gfx 1295, sound 1021).
- * ONZEKER (tsps, not on the Wiki): tiles, counts (2, 3 at 4+, 4 at 8+), bases 24, blob 20-39 within 2 tiles (poison 1 in 4), melee 7158,
+ * ONZEKER (tsps, not on the Wiki): tiles, bases 24, blob 20-39 within 2 tiles (poison 1 in 4), melee 7158,
  * the jump (7152, landing 6946 6 ticks later beside the target, 20-25 within a tile), spawns (1 in 61 a tick, at most every 33 ticks,
- * three by the target, exploding 6 ticks later for up to 10 within a tile).
+ * three by the target, hands up 6 ticks later, the burst 2 ticks after that). Wiki (Chambers of Xeric/Strategies: 'the same mechanics as
+ * the shamans outside'; Spawn (lizardman shaman)): the spawns approach a player and burst for 5-10 in a 5x5 (3x3 is only the Lizardman
+ * Temple); 2 shamans up to 4 raiders, 3 up to 9, 4 from 10 (the table's 5th at 15+ has no known tile); poison starts at 12.
  */
 class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid) {
     private val shamans = mutableListOf<Npc>()
@@ -27,7 +29,7 @@ class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
     private val spawnsAt = HashMap<Npc, Int>()
 
     override fun load() {
-        val count = when (scaling().size) { in 0..3 -> 2; in 4..7 -> 3; else -> 4 }
+        val count = when (scaling().size) { in 0..4 -> 2; in 5..9 -> 3; else -> 4 }
         SHAMANS[variant].shuffled().take(count).forEach { s ->
             spawn(listOf(7573, 7574).random(), tile(s.x, s.z, 3), speed = 4, deathSeq = 7196)?.let { shamans += it; fighters[it] = Fighter(4, 8) }
         }
@@ -72,7 +74,7 @@ class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
                 areaSound(at, 1070, radius = 8)
                 raiders().filter { it.tile.getDistance(at) <= 2 }.forEach { r ->
                     damage(npc, r, world.random(20..39) * shayzienShare(r) / 100)
-                    if (world.random(3) == 0) r.poison(10)
+                    if (world.random(3) == 0) r.poison(12)
                 }
             }
             return
@@ -116,11 +118,12 @@ class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
             }
             val spawn = spawn(7575, t) ?: return@repeat
             spawn.faceTile(at)
-            later(6) { explode(spawn, 10, 2) }
+            for (i in 1..5) later(i) { if (alive(spawn) && !p.isDead()) spawn.walkTo(p.tile) }
+            later(6) { explode(spawn, 5..10, 2, 2) }
         }
     }
 
-    private fun explode(spawn: Npc, max: Int, burstAfter: Int) {
+    private fun explode(spawn: Npc, hit: IntRange, burstAfter: Int, radius: Int) {
         if (!alive(spawn)) return
         animate(spawn, 7159)
         areaSound(spawn.tile, 665, radius = 7)
@@ -128,7 +131,7 @@ class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
             if (!spawn.isSpawned()) return@later
             gfxAt(1295, spawn.tile)
             areaSound(spawn.tile, 1021, radius = 5)
-            raiders().filter { it.tile.getDistance(spawn.tile) <= 1 }.forEach { damage(null, it, world.random(0..max)) }
+            raiders().filter { inSquare(it.tile, spawn.tile, radius) }.forEach { damage(null, it, world.random(hit)) }
             remove(spawn)
         }
     }
@@ -148,7 +151,7 @@ class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         if (npc in shamans) seedDrops(npc)
         if (npc !in shamans || shamans.any { alive(it) }) return
         completed = true
-        later(5) { blockers.forEach { explode(it, 1, 3) } }
+        later(5) { blockers.forEach { explode(it, 0..1, 3, 1) } }
         later(6) { tendrils.toList().forEach { removeLoc(it) }; tendrils.clear() }
         later(8) { blockers.forEach { b -> blockTile(b.tile, false) } }
     }

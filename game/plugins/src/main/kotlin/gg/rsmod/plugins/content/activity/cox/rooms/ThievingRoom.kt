@@ -144,7 +144,7 @@ class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
         }
         areaSound(obj.tile, 52, radius = 5)
         if (key in poison) {
-            raiders().filter { it.tile.getDistance(p.tile) <= 1 }.forEach { damage(null, it, world.random(1..3)) }
+            raiders().filter { in3x3(it.tile, obj.tile) }.forEach { damage(null, it, world.random(1..3)) } // Wiki: 'anyone next to the chest'
             play(p, 2138); gfxAt(184, Tile(obj.tile))
             chests[key] = Opened(swap(obj, 29743), tick + 10)
             return
