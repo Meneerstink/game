@@ -25,6 +25,8 @@ import kotlin.math.sqrt
  * caches; running it again changes only what is still hidden (none after a full run).
  *
  * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.OsrsDecalLiftTool plan|apply [modelId ...]`
+ * `plan-floor|apply-floor modelId ...` (HERCONTROLE-COX 13, Vespula's green pools): a loc whose surface lies exactly on the ground (y 0)
+ * fights with the floor in this z-buffered client (OSRS paints a loc over the floor); those vertices come [FLOOR_LIFT] units up.
  */
 object OsrsDecalLiftTool {
     private val GAME_CACHE = RspsPaths.data("cache")
@@ -38,6 +40,7 @@ object OsrsDecalLiftTool {
     /** Gap left in front of the covering face (model units). */
     const val CLEARANCE = 1.0
     private const val SAME_FACING = 0.9
+    const val FLOOR_LIFT = 3
 
     class Lift(val faces: Int, val vertices: Int, val maxMove: Int)
 
@@ -280,10 +283,20 @@ object OsrsDecalLiftTool {
         return !(neg && pos)
     }
 
+    /** Lifts the vertices of [m] that lie exactly on the ground; null when there are none (so a second run changes nothing). */
+    fun liftFloor(m: ModelData): Lift? {
+        val ground = (0 until m.vertexCount).filter { m.vertexY[it] == 0 }
+        if (ground.isEmpty()) return null
+        ground.forEach { m.vertexY[it] = -FLOOR_LIFT }
+        return Lift(0, ground.size, FLOOR_LIFT)
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
-        val apply = args.firstOrNull() == "apply"
+        val floor = args.firstOrNull()?.endsWith("-floor") == true
+        val apply = args.firstOrNull()?.startsWith("apply") == true
         val only = args.drop(1).mapNotNull { it.toIntOrNull() }
+        require(!floor || only.isNotEmpty()) { "the floor lift needs model ids" }
         val models = only.ifEmpty { importedModels() - KEEP_PURE }
         val library = CacheLibrary(GAME_CACHE)
         val mutations = ArrayList<CacheMutation>()
@@ -293,7 +306,7 @@ object OsrsDecalLiftTool {
                 val model = runCatching { Rev667ModelDecoder.decode(current) }.getOrNull() ?: return@forEach
                 // Never write a mesh this codec cannot reproduce byte for byte.
                 if (!Rev667ModelEncoder.encode(model).contentEquals(current)) return@forEach
-                val (lifted, lift) = liftAll(model) ?: return@forEach
+                val (lifted, lift) = (if (floor) liftFloor(model)?.let { model to it } else liftAll(model)) ?: return@forEach
                 println("DECAL model $id: ${lift.faces} faces lifted, ${lift.vertices} vertices (${lifted.vertexCount - model.vertexCount} copied), up to ${lift.maxMove} units")
                 mutations += CacheMutation(
                     MODEL_INDEX, id, 0, Rev667ModelEncoder.encode(lifted), "model $id: OSRS detail faces in front",
