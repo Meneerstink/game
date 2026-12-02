@@ -15,6 +15,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * COX-TESTGATEN 08 deel Guardians (kaart COX rij E21, nachtrun 02-12). OSRS Wiki Guardian (Chambers of Xeric): only pickaxes hurt them,
@@ -42,6 +44,16 @@ class GuardiansRoomTests {
         hit.source = p; hit.sourceCombatClass = CombatClass.MELEE
         room.incoming(guardian, hit)
         return hit.hitmarks.sumOf { it.damage }
+    }
+
+    /** COX-TESTGATEN 19: the 3x3 of a Guardian stomp / Vasa boulder / Tekton spark includes the four diagonal corners, one floor only. */
+    @Test fun `a 3x3 area of effect covers the diagonals and nothing beyond`() {
+        val c = Tile(3200, 3200, 1)
+        for (dx in -1..1) for (dz in -1..1) assertTrue(room.in3x3(c.transform(dx, dz), c), "($dx,$dz) is in the 3x3")
+        listOf(2 to 0, 0 to 2, 2 to 2, -2 to 1).forEach { (dx, dz) -> assertFalse(room.in3x3(c.transform(dx, dz), c), "($dx,$dz) is outside") }
+        assertFalse(room.in3x3(Tile(3201, 3201, 0), c), "another floor is never hit")
+        // The old check (Euclidean rounded up) missed the corners: proof that it was a plus shape, not a 3x3.
+        assertEquals(2, Tile(3201, 3201, 1).getDistance(c))
     }
 
     @Test fun `only a pickaxe hurts a guardian`() {

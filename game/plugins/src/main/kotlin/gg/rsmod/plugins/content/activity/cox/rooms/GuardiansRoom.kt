@@ -70,7 +70,7 @@ class GuardiansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
         val max = CoxMonsters.maxHitFor(o, sc, 15, CoxMonsters.STR)
         later(1) {
             areaSound(at, 360, radius = 6)
-            raiders().filter { it.tile.getDistance(at) <= 1 }.forEach { damage(npc, it, world.random(0..max)) }
+            raiders().filter { in3x3(it.tile, at) }.forEach { damage(npc, it, world.random(0..max)) }
         }
     }
 

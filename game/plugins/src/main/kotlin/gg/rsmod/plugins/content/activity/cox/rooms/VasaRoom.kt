@@ -225,7 +225,7 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
                 if (!alive(v)) return@later
                 gfxAt(1330, t)
                 areaSound(t, 1021, radius = 8)
-                raiders().filter { it.tile.getDistance(t) <= 1 }.forEach { attack(v, it, max, CombatClass.RANGED, protectedPercent = 33) }
+                raiders().filter { in3x3(it.tile, t) }.forEach { attack(v, it, max, CombatClass.RANGED, protectedPercent = 33) }
             }
         }
     }

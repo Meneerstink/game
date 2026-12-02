@@ -297,6 +297,13 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
     /** The nearest raider in the room (the donor's engage(): nearest raider). */
     fun nearest(npc: Npc): Player? = raiders().minByOrNull { it.tile.getDistance(npc.tile) }
 
+    /**
+     * A 3x3 area of effect around [centre] (same floor, max(|dx|,|dz|) <= 1, diagonals included). COX-TESTGATEN 19 (02-12):
+     * Tile.getDistance is Euclidean rounded up, so 'getDistance <= 1' is a plus shape that misses the four corners of a 3x3.
+     */
+    fun in3x3(t: Tile, centre: Tile): Boolean =
+        t.height == centre.height && kotlin.math.abs(t.x - centre.x) <= 1 && kotlin.math.abs(t.z - centre.z) <= 1
+
     fun distance(t: Tile, npc: Npc): Int {
         val o = npc.tile; val s = npc.getSize()
         return maxOf(maxOf(o.x - t.x, 0, t.x - (o.x + s - 1)), maxOf(o.z - t.z, 0, t.z - (o.z + s - 1)))

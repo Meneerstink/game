@@ -217,7 +217,7 @@ class TektonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, f
             if (!alive(tekton)) return@later
             gfxAt(659, to, delay = end - lands * 30)
             areaSound(to, 156, radius = 8)
-            raiders().filter { it.tile.getDistance(to) <= 1 }.forEach { damage(null, it, world.random(10..20)) }
+            raiders().filter { in3x3(it.tile, to) }.forEach { damage(null, it, world.random(10..20)) }
         }
     }
 
