@@ -51,9 +51,12 @@ class ShamansJumpTests {
         repeat(n) { m.invoke(room) }
     }
 
-    @Test fun `the jump lands beside the target after 6 ticks and hurts 20-25 within a tile`() {
+    @Test fun `the jump lands beside the target after 6 ticks and hurts all raiders in the 3x3`() {
         val (room, shaman, players) = setup()
         val (target, far) = players
+        val corner = room.raiders().single { it.tile == Tile(3201, 3201) }
+        val upstairs = mockk<Player>(relaxed = true).also { every { it.tile } returns Tile(3200, 3200, 1) }
+        every { room.raiders() } returns listOf(target, corner, far, upstairs)
         every { room.onTick() } returns Unit
         assertTrue(jump(room, shaman, target))
         cycle(room, ShamansRoom.JUMP_TICKS)
@@ -61,7 +64,9 @@ class ShamansJumpTests {
         cycle(room, 1)
         assertEquals(Tile(3199, 3199), shaman.tile, "he lands on the south-west corner of the 3x3 around the target")
         verify(exactly = 1) { room.damage(shaman, target, match { it in 20..25 }, any()) }
+        verify(exactly = 1) { room.damage(shaman, corner, match { it in 20..25 }, any()) }
         verify(exactly = 0) { room.damage(shaman, far, any(), any()) }
+        verify(exactly = 0) { room.damage(shaman, upstairs, any(), any()) }
     }
 
     /** tsps: three spawns by the target, each exploding 6 ticks later (hands up 7159) and bursting 2 ticks after that for up to 10. */
