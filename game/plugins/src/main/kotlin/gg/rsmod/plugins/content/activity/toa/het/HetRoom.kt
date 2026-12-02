@@ -163,7 +163,7 @@ class HetRoom(private val raid: ToaRaid) : ToaRoom {
     }
 
     private fun drainOrbHit(p: Player) {
-        listOf(Skills.ATTACK to 10, Skills.STRENGTH to 10, Skills.DEFENCE to 10, Skills.RANGED to 8, Skills.MAGIC to 8).forEach { (skill, amount) ->
+        HetIds.ORB_DRAIN.forEach { (skill, amount) ->
             p.skills.setCurrentLevel(skill, (p.skills.getCurrentLevel(skill) - amount).coerceAtLeast(0))
         }
     }
@@ -172,12 +172,7 @@ class HetRoom(private val raid: ToaRaid) : ToaRoom {
         val id = HetIds.npc(HetIds.ORB) ?: return
         val l = b.layout
         val dir = HetDir.values()[raid.world.random(3)]
-        val start = when (dir) {
-            HetDir.NORTH -> HetPos(raid.world.random(l.minX..l.maxX), l.minZ)
-            HetDir.SOUTH -> HetPos(raid.world.random(l.minX..l.maxX), l.maxZ)
-            HetDir.EAST -> HetPos(l.minX, raid.world.random(l.minZ..l.maxZ))
-            HetDir.WEST -> HetPos(l.maxX, raid.world.random(l.minZ..l.maxZ))
-        }
+        val start = HetIds.orbStart(dir, l) { raid.world.random(it) }
         if (b.blocked(start)) return
         val scope = run?.let { raid.scope(it) } ?: return
         val npc = Npc(id, tile(start), raid.world)
@@ -355,6 +350,17 @@ object HetIds {
     const val ORB_INTERVAL = 6
     /** Pushing/rotating a mirror: the generic 'push' animation (ONZEKER T24, no OSRS seq named for it). */
     const val PLAYER_PUSH_ANIM = 832
+
+    /** Orb of Darkness wiki: Attack, Strength and Defence drained by 10, the other combat stats by 8 (Prayer/Hitpoints untouched). */
+    val ORB_DRAIN = listOf(Skills.ATTACK to 10, Skills.STRENGTH to 10, Skills.DEFENCE to 10, Skills.RANGED to 8, Skills.MAGIC to 8)
+
+    /** TOA-TESTGATEN 06: an orb starts on the edge it moves away from and crosses the floor in a straight line ([pick] = random in a range). */
+    fun orbStart(dir: HetDir, l: HetLayout, pick: (IntRange) -> Int): HetPos = when (dir) {
+        HetDir.NORTH -> HetPos(pick(l.minX..l.maxX), l.minZ)
+        HetDir.SOUTH -> HetPos(pick(l.minX..l.maxX), l.maxZ)
+        HetDir.EAST -> HetPos(l.minX, pick(l.minZ..l.maxZ))
+        HetDir.WEST -> HetPos(l.maxX, pick(l.minZ..l.maxZ))
+    }
 
     fun loc(osrs: Int): Int? = ToaIds.loc(osrs)
     fun npc(osrs: Int): Int? = ToaIds.npc(osrs)
