@@ -10,6 +10,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
+import gg.rsmod.plugins.api.ext.message
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -90,6 +91,32 @@ class MageArenaIIGuardianMechanicsTests {
         assertEquals(2, MageArenaIIEncounter.energyBallCap(11))
         assertEquals(0, MageArenaIIEncounter.energyBallCap(12))
         assertEquals(0, MageArenaIIEncounter.energyBallCap(20))
+    }
+
+    /** MA-NIET-GETEST 12: the shock wave lands 2 ticks after the cast, drags the player beside Justiciar and binds him for 8 ticks. */
+    @Test fun `justiciar's shock wave drags the player beside him and binds him for 8 ticks`() {
+        val timers = gg.rsmod.game.model.timer.TimerMap()
+        var at = Tile(3206, 3900)
+        val p = mockk<Player>(relaxed = true)
+        every { p.tile } answers { at }
+        every { p.isOnline } returns true
+        every { p.timers } returns timers
+        every { p.moveTo(any<Tile>()) } answers { at = firstArg() }
+        val (npc, state) = guardian(MageArenaII.God.SARADOMIN, p)
+        npc.index = 7
+        npc.setCurrentLifepoints(100)
+        MageArenaIIEncounter::class.java.getDeclaredMethod("shockWave", Npc::class.java, Player::class.java, MageArenaIIEncounter.State::class.java)
+            .apply { isAccessible = true }.invoke(MageArenaIIEncounter, npc, p, state)
+        assertEquals(Tile(3206, 3900), at, "nothing before the wave lands")
+        val q = Npc::class.java.methods.first { it.name.startsWith("getQueues") }.invoke(npc) as gg.rsmod.game.model.queue.QueueTaskSet
+        repeat(MageArenaIIEncounter.SPECIAL_LAND_TICKS + 1) { q.cycle() }
+        val size = npc.getSize()
+        val beside = (0 until size).flatMap { i -> listOf(npc.tile.transform(i, -1), npc.tile.transform(i, size), npc.tile.transform(-1, i), npc.tile.transform(size, i)) }
+        kotlin.test.assertTrue(at in beside, "dragged beside Justiciar, was at $at")
+        assertEquals(8, MageArenaIIEncounter.BIND_TICKS)
+        assertEquals(100 + MageArenaIIEncounter.BIND_TICKS, state.boundUntil)
+        assertEquals(MageArenaIIEncounter.BIND_TICKS, timers[gg.rsmod.game.model.timer.FROZEN_TIMER])
+        verify { p.message("You have been bound.") }
     }
 
     @Test fun `out of melee reach the guardian casts its god spell`() {
