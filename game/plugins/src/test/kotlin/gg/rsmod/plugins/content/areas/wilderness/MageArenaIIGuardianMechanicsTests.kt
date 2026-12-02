@@ -83,6 +83,15 @@ class MageArenaIIGuardianMechanicsTests {
         assertEquals(MageArenaIIEncounter.ATTACK_TICKS, MageArenaIIEncounter.attack(npc, p))
     }
 
+    @Test fun `porazdir's energy ball hits up to 30 beside him and nothing from 12 tiles`() {
+        assertEquals(30, MageArenaIIEncounter.energyBallCap(0)) // under him: never above the 30 cap
+        assertEquals(30, MageArenaIIEncounter.energyBallCap(1))
+        assertEquals(16, MageArenaIIEncounter.energyBallCap(6))
+        assertEquals(2, MageArenaIIEncounter.energyBallCap(11))
+        assertEquals(0, MageArenaIIEncounter.energyBallCap(12))
+        assertEquals(0, MageArenaIIEncounter.energyBallCap(20))
+    }
+
     @Test fun `out of melee reach the guardian casts its god spell`() {
         val p = player(Tile(3210, 3900))
         val (npc, _) = guardian(MageArenaII.God.ZAMORAK, p)

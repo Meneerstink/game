@@ -331,10 +331,14 @@ object MageArenaIIEncounter {
             if (!npc.isSpawned() || !npc.isAlive() || !target.isOnline) return@queue
             val distance = edgeDistance(npc, target)
             if (distance >= ENERGY_BALL_RANGE) return@queue
-            val cap = ENERGY_BALL_MAX * (ENERGY_BALL_RANGE - distance) / (ENERGY_BALL_RANGE - 1)
+            val cap = energyBallCap(distance)
             target.hit(npc.world.random(0..cap), HitType.REGULAR_HIT, source = npc)
         }
     }
+
+    /** Porazdir's energy ball: up to [ENERGY_BALL_MAX] beside him, falling off linearly to nothing from [ENERGY_BALL_RANGE] tiles. */
+    fun energyBallCap(distance: Int): Int =
+        if (distance >= ENERGY_BALL_RANGE) 0 else ENERGY_BALL_MAX * (ENERGY_BALL_RANGE - distance.coerceAtLeast(1)) / (ENERGY_BALL_RANGE - 1)
 
     private fun summonHealer(npc: Npc, target: Pawn, state: State) {
         seq(state.follower.castSeq)?.let { npc.animate(it) }
