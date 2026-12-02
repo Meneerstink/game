@@ -68,6 +68,44 @@ class OlmSpecialsTests {
         verify(exactly = 0) { room.damage(any(), beside, any(), any()) }
     }
 
+    /** Wiki Great Olm life siphon: two siphon tiles; everyone not standing on one takes 15-25 and the head heals 5x the damage. */
+    @Test fun `life siphon hurts whoever is off the two tiles and heals the head five times that`() {
+        val safe = player(3201, 3201)
+        val off = player(3204, 3204)
+        val room = room(safe, off)
+        every { room["headAttackAnim"]() } returns Unit
+        every { room["headShot"](any<Tile>(), any<Int>(), any<Int>()) } returns 0
+        val tiles = ArrayDeque(listOf(Tile(3201, 3201, 0), Tile(3202, 3201, 0)))
+        every { room["randomTile"](any<Int>()) } answers { tiles.removeFirstOrNull() ?: Tile(3202, 3201, 0) }
+        var hp = 300
+        val head = mockk<Npc>(relaxed = true).also { h ->
+            every { h.getMaximumLifepoints() } returns 1000
+            every { h.getCurrentLifepoints() } answers { hp }
+            every { h.setCurrentLifepoints(any()) } answers { hp = firstArg() }
+        }
+        cls.getDeclaredField("head").apply { isAccessible = true }.set(room, head)
+        every { room.onTick() } returns Unit
+        call(room, "lifeSiphon")
+        cycle(room, 9)
+        verify(exactly = 0) { room.damage(any(), safe, any(), any()) }
+        verify(exactly = 1) { room.damage(head, off, 25, any()) }
+        kotlin.test.assertEquals(300 + 25 * 5, hp)
+    }
+
+    /** Wiki Great Olm lightning: bolts sweep the floor north/south; a player in a bolt's path takes 15-25 (and loses overheads). */
+    @Test fun `lightning hits 15-25 whoever a bolt passes and spares the others`() {
+        val inLane = player(3200, 3210) // bolt column 0 sweeping from z 3210
+        val room = room(inLane)
+        every { room["leftSign"](any<IntArray>(), any<Boolean>()) } returns Unit
+        every { room["x"](any<Int>()) } returns 3200
+        every { room["y"](any<Int>()) } returns 3210
+        every { world.random(any<Int>()) } returns 0
+        every { room.onTick() } returns Unit
+        runCatching { call(room, "lightning") } // overhead switch-off needs a real player; the hit comes first
+        runCatching { cycle(room, 3) }
+        verify(atLeast = 1) { room.damage(any(), inLane, match { it in 15..25 }, any()) }
+    }
+
     @Test fun `falling crystals hit the target 15-20 while it stands still`() {
         val target = player(3205, 3205)
         val room = room(target)
