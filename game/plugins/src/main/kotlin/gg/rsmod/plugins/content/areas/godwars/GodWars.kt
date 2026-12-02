@@ -254,7 +254,8 @@ object GodWars {
             varbit = 3938,
             killCount = AttributeKey(persistenceKey = "gwd_saradomin_kc"),
             keywords = listOf("saradomin", "holy book", "holy symbol", "monk's robe", "citharede"),
-            excludedKeywords = listOf("brew"),
+            // BOSSES-BARROWS-GWD 22: 'unholy book/symbol' contain 'holy book/symbol' but are Zamorak's (OSRS Wiki Protective items).
+            excludedKeywords = listOf("brew", "unholy"),
             chamberX = 2895..2907,
             chamberZ = 5258..5272,
             chamberHeight = 0,
