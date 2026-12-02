@@ -1,0 +1,93 @@
+package gg.rsmod.plugins.content.areas.wilderness
+
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.combat.CombatClass
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Pawn
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
+import java.lang.ref.WeakReference
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * MA-NIET-GETEST 05 (kaart MA, nachtrun 02-12). Mage Arena II guardians (OSRS Wiki Mage Arena II + the recorded advice in
+ * MageArenaIIEncounter): Derwen (Guthix) summons his healing energy balls on his 2nd attack and every 6th after; Justiciar Zachariah
+ * (Saradomin), while his shock wave binds the player beside him, swings his sword every 3 ticks instead of 6; a bound or unbound
+ * guardian far from the player casts its god spell. The specials themselves (barrage, tele block, wave, ball) are 1 in 5 and stubbed here.
+ */
+class MageArenaIIGuardianMechanicsTests {
+    private val world = mockk<World>(relaxed = true)
+
+    @BeforeTest fun stubs() {
+        mockkObject(MageArenaIIEncounter, recordPrivateCalls = true)
+        every { MageArenaIIEncounter["summonHealer"](any<Npc>(), any<Pawn>(), any<MageArenaIIEncounter.State>()) } returns Unit
+        every { MageArenaIIEncounter["godSpell"](any<Npc>(), any<Pawn>(), any<MageArenaIIEncounter.Follower>()) } returns Unit
+        every { MageArenaIIEncounter["hit"](any<Npc>(), any<Pawn>(), any<CombatClass>(), any<Int>(), any<Int>(), any<Boolean>()) } returns 0
+        every { world.random(MageArenaIIEncounter.SPECIAL_ONE_IN - 1) } returns 1 // no special this attack
+        every { world.random(1) } returns 0 // beside: choose melee
+        every { world.currentCycle } returns 100
+        val definitions = mockk<DefinitionSet>()
+        every { definitions.get(NpcDef::class.java, any()) } answers { NpcDef(secondArg()).apply { name = "MA2 guardian" } }
+        every { world.definitions } returns definitions
+        every { world.npcUpdateBlocks } returns SummoningTestCache.npcUpdateBlocks
+    }
+
+    @AfterTest fun clean() = unmockkObject(MageArenaIIEncounter)
+
+    private fun guardian(god: MageArenaII.God, owner: Player): Pair<Npc, MageArenaIIEncounter.State> {
+        val npc = Npc(1, Tile(3200, 3900), world).apply { stats = Npc.Stats(5) }
+        val state = MageArenaIIEncounter.State(MageArenaIIEncounter.FOLLOWERS.first { it.god == god }, WeakReference(owner), 0)
+        @Suppress("UNCHECKED_CAST")
+        val key = MageArenaIIEncounter::class.java.getDeclaredField("STATE").apply { isAccessible = true }.get(MageArenaIIEncounter) as AttributeKey<MageArenaIIEncounter.State>
+        npc.attr[key] = state
+        return npc to state
+    }
+
+    private fun player(at: Tile): Player = mockk(relaxed = true) { every { tile } returns at }
+
+    @Test fun `derwen summons healing balls on his 2nd attack and every 6th after`() {
+        val p = player(Tile(3210, 3900))
+        val (npc, _) = guardian(MageArenaII.God.GUTHIX, p)
+        MageArenaIIEncounter.attack(npc, p)
+        verify(exactly = 0) { MageArenaIIEncounter["summonHealer"](npc, p, any<MageArenaIIEncounter.State>()) }
+        MageArenaIIEncounter.attack(npc, p) // 2nd
+        verify(exactly = 1) { MageArenaIIEncounter["summonHealer"](npc, p, any<MageArenaIIEncounter.State>()) }
+        repeat(5) { MageArenaIIEncounter.attack(npc, p) } // 3rd..7th
+        verify(exactly = 1) { MageArenaIIEncounter["summonHealer"](npc, p, any<MageArenaIIEncounter.State>()) }
+        MageArenaIIEncounter.attack(npc, p) // 8th
+        verify(exactly = 2) { MageArenaIIEncounter["summonHealer"](npc, p, any<MageArenaIIEncounter.State>()) }
+        repeat(12) { MageArenaIIEncounter.attack(npc, p) } // 9th..20th: 14 and 20
+        verify(exactly = 4) { MageArenaIIEncounter["summonHealer"](npc, p, any<MageArenaIIEncounter.State>()) }
+    }
+
+    @Test fun `a bound player beside justiciar is struck by the sword every 3 ticks`() {
+        val p = player(Tile(3201, 3900))
+        val (npc, state) = guardian(MageArenaII.God.SARADOMIN, p)
+        state.boundUntil = 100 + MageArenaIIEncounter.BIND_TICKS
+        assertEquals(MageArenaIIEncounter.BOUND_SWORD_TICKS, MageArenaIIEncounter.attack(npc, p))
+        assertEquals(3, MageArenaIIEncounter.BOUND_SWORD_TICKS)
+        verify(exactly = 1) { MageArenaIIEncounter["hit"](npc, p, CombatClass.MELEE, any<Int>(), 1, any<Boolean>()) }
+        state.boundUntil = 99 // bind over: back to the normal 6-tick swing
+        assertEquals(MageArenaIIEncounter.ATTACK_TICKS, MageArenaIIEncounter.attack(npc, p))
+    }
+
+    @Test fun `out of melee reach the guardian casts its god spell`() {
+        val p = player(Tile(3210, 3900))
+        val (npc, _) = guardian(MageArenaII.God.ZAMORAK, p)
+        assertEquals(MageArenaIIEncounter.ATTACK_TICKS, MageArenaIIEncounter.attack(npc, p))
+        verify(exactly = 1) { MageArenaIIEncounter["godSpell"](npc, p, any<MageArenaIIEncounter.Follower>()) }
+        verify(exactly = 0) { MageArenaIIEncounter["hit"](npc, p, CombatClass.MELEE, any<Int>(), any<Int>(), any<Boolean>()) }
+    }
+}
