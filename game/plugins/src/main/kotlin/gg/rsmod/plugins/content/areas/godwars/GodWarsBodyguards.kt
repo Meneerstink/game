@@ -1,6 +1,13 @@
 package gg.rsmod.plugins.content.areas.godwars
 
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Pawn
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.combat.NpcLeash
+import gg.rsmod.plugins.content.combat.attack.NpcAttacks
+import gg.rsmod.plugins.content.combat.getCombatTarget
 
 /**
  * RCV-011 Q-043-a root cause: every general's three bodyguards were independent world spawns with their own respawn
@@ -59,4 +66,25 @@ object GodWarsBodyguards {
         generalId: Int,
         present: (Int) -> Boolean,
     ): List<Bodyguard> = BY_GENERAL[generalId].orEmpty().filterNot { present(it.id) }
+
+    /**
+     * BOSSES-BARROWS-GWD 29: the bodyguards turn to the player who last damaged their general, the killing blow included (OSRS Wiki
+     * "General Graardor/Strategies"; Zenyte GodwarsBossNPC.applyHit does it for all four generals). Only a player's own hit counts:
+     * a familiar never steals a guard from its owner (RCV-005). Their attack delay keeps running; a guard that may not reach or
+     * fight that player keeps its target.
+     */
+    fun onGeneralDamaged(
+        general: Pawn,
+        attacker: Pawn,
+        damage: Int,
+    ) {
+        if (general !is Npc || attacker !is Player || damage <= 0) return
+        val roster = BY_GENERAL[general.id] ?: return
+        roster.forEach { entry ->
+            val guard = general.world.npcs.firstOrNull { it.id == entry.id && it.tile.height == general.tile.height } ?: return@forEach
+            if (guard.getCombatTarget() === attacker || !guard.lock.canAttack()) return@forEach
+            if (!Combat.canEngage(guard, attacker) || !NpcLeash.mayPursue(guard, attacker, NpcAttacks.attackRange(guard) ?: 1)) return@forEach
+            guard.attack(attacker, notifyRefusal = false)
+        }
+    }
 }
