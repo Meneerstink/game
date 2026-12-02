@@ -51378,7 +51378,7 @@
   equipment: null
 - id: 4708
   name: "Ahrim's hood"
-  examine: "Ahrim The Blighted's Hood."
+  examine: "Ahrim the Blighted's leather hood."
   tradeable: true
   weight: 0.9
   equipment:
@@ -51538,7 +51538,7 @@
   equipment: null
 - id: 4716
   name: "Dharok's helm"
-  examine: "Dharok The Wretched's Helmet"
+  examine: "Dharok the Wretched's helm."
   tradeable: true
   weight: 1.0
   equipment:
@@ -51578,7 +51578,7 @@
   equipment: null
 - id: 4718
   name: "Dharok's greataxe"
-  examine: "Dharok the Wretched's Greataxe."
+  examine: "Dharok the Wretched's greataxe."
   tradeable: true
   weight: 13.0
   equipment:
@@ -51618,7 +51618,7 @@
   equipment: null
 - id: 4720
   name: "Dharok's platebody"
-  examine: "Dharok the Wretched's platebody."
+  examine: "Dharok the Wretched's platebody armour."
   tradeable: true
   weight: 9.9
   equipment:
@@ -51658,7 +51658,7 @@
   equipment: null
 - id: 4722
   name: "Dharok's platelegs"
-  examine: "Dharok the wretched's plate leg armour."
+  examine: "Dharok the Wretched's plate leg armour."
   tradeable: true
   weight: 10.0
   equipment:
@@ -51738,7 +51738,7 @@
   equipment: null
 - id: 4726
   name: "Guthan's warspear"
-  examine: "Guthan The Infested's Warspear."
+  examine: "Guthan the Infested's warspear."
   tradeable: true
   weight: 2.2
   equipment:
@@ -52156,7 +52156,7 @@
   equipment: null
 - id: 4749
   name: "Torag's platebody"
-  examine: "Torag the Corrupted's plate body armour."
+  examine: "Torag the Corrupted's platebody armour."
   tradeable: true
   weight: 9.0
   equipment:
@@ -52276,7 +52276,7 @@
   equipment: null
 - id: 4755
   name: "Verac's flail"
-  examine: "Verac the Defiled's Flail."
+  examine: "Verac the Defiled's flail."
   tradeable: true
   weight: 2.0
   equipment:
@@ -53190,7 +53190,7 @@
   equipment: null
 - id: 4856
   name: "Ahrim's hood 100"
-  examine: "Ahrim The Blighted's Hood."
+  examine: "Ahrim the Blighted's leather hood."
   tradeable: true
   weight: 0.9
   equipment:
@@ -53224,7 +53224,7 @@
     absorb_ranged: 0
 - id: 4857
   name: "Ahrim's hood 75"
-  examine: "Ahrim The Blighted's Hood."
+  examine: "Ahrim the Blighted's leather hood."
   tradeable: false
   weight: 0.9
   equipment:
@@ -53258,7 +53258,7 @@
     absorb_ranged: 0
 - id: 4858
   name: "Ahrim's hood 50"
-  examine: "Ahrim The Blighted's Hood."
+  examine: "Ahrim the Blighted's leather hood."
   tradeable: false
   weight: 0.9
   equipment:
@@ -53292,7 +53292,7 @@
     absorb_ranged: 0
 - id: 4859
   name: "Ahrim's hood 25"
-  examine: "Ahrim The Blighted's Hood."
+  examine: "Ahrim the Blighted's leather hood."
   tradeable: false
   weight: 0.9
   equipment:
@@ -53326,7 +53326,7 @@
     absorb_ranged: 0
 - id: 4860
   name: "Ahrim's hood 0"
-  examine: "Ahrim The Blighted's Hood."
+  examine: "Ahrim the Blighted's leather hood."
   tradeable: true
   weight: 0.9
   equipment: null
@@ -53782,7 +53782,7 @@
   equipment: null
 - id: 4880
   name: "Dharok's helm 100"
-  examine: "Dharok The Wretched's Helmet"
+  examine: "Dharok the Wretched's helm."
   tradeable: true
   weight: 1.0
   equipment:
@@ -53816,7 +53816,7 @@
     absorb_ranged: 5
 - id: 4881
   name: "Dharok's helm 75"
-  examine: "Dharok The Wretched's Helmet"
+  examine: "Dharok the Wretched's helm."
   tradeable: false
   weight: 1.0
   equipment:
@@ -53850,7 +53850,7 @@
     absorb_ranged: 5
 - id: 4882
   name: "Dharok's helm 50"
-  examine: "Dharok The Wretched's Helmet"
+  examine: "Dharok the Wretched's helm."
   tradeable: false
   weight: 1.0
   equipment:
@@ -53884,7 +53884,7 @@
     absorb_ranged: 5
 - id: 4883
   name: "Dharok's helm 25"
-  examine: "Dharok The Wretched's Helmet"
+  examine: "Dharok the Wretched's helm."
   tradeable: false
   weight: 1.0
   equipment:
@@ -53918,7 +53918,7 @@
     absorb_ranged: 5
 - id: 4884
   name: "Dharok's helm 0"
-  examine: "Dharok The Wretched's Helmet"
+  examine: "Dharok the Wretched's helm."
   tradeable: true
   weight: 1.0
   equipment: null
@@ -53930,7 +53930,7 @@
   equipment: null
 - id: 4886
   name: "Dharok's greataxe 100"
-  examine: "Dharok the Wretched's Greataxe."
+  examine: "Dharok the Wretched's greataxe."
   tradeable: true
   weight: 13.0
   equipment:
@@ -53964,7 +53964,7 @@
     absorb_ranged: 0
 - id: 4887
   name: "Dharok's greataxe 75"
-  examine: "Dharok the Wretched's Greataxe."
+  examine: "Dharok the Wretched's greataxe."
   tradeable: false
   weight: 13.0
   equipment:
@@ -53998,7 +53998,7 @@
     absorb_ranged: 0
 - id: 4888
   name: "Dharok's greataxe 50"
-  examine: "Dharok the Wretched's Greataxe."
+  examine: "Dharok the Wretched's greataxe."
   tradeable: false
   weight: 13.0
   equipment:
@@ -54032,7 +54032,7 @@
     absorb_ranged: 0
 - id: 4889
   name: "Dharok's greataxe 25"
-  examine: "Dharok the Wretched's Greataxe."
+  examine: "Dharok the Wretched's greataxe."
   tradeable: false
   weight: 13.0
   equipment:
@@ -54066,7 +54066,7 @@
     absorb_ranged: 0
 - id: 4890
   name: "Dharok's greataxe 0"
-  examine: "Dharok the Wretched's Greataxe."
+  examine: "Dharok the Wretched's greataxe."
   tradeable: true
   weight: 13.0
   equipment: null
@@ -54078,7 +54078,7 @@
   equipment: null
 - id: 4892
   name: "Dharok's platebody 100"
-  examine: "Dharok the Wretched's platebody."
+  examine: "Dharok the Wretched's platebody armour."
   tradeable: true
   weight: 9.9
   equipment:
@@ -54112,7 +54112,7 @@
     absorb_ranged: 10
 - id: 4893
   name: "Dharok's platebody 75"
-  examine: "Dharok the Wretched's platebody."
+  examine: "Dharok the Wretched's platebody armour."
   tradeable: false
   weight: 9.9
   equipment:
@@ -54146,7 +54146,7 @@
     absorb_ranged: 10
 - id: 4894
   name: "Dharok's platebody 50"
-  examine: "Dharok the Wretched's platebody."
+  examine: "Dharok the Wretched's platebody armour."
   tradeable: false
   weight: 9.9
   equipment:
@@ -54180,7 +54180,7 @@
     absorb_ranged: 10
 - id: 4895
   name: "Dharok's platebody 25"
-  examine: "Dharok the Wretched's platebody."
+  examine: "Dharok the Wretched's platebody armour."
   tradeable: false
   weight: 9.9
   equipment:
@@ -54214,7 +54214,7 @@
     absorb_ranged: 10
 - id: 4896
   name: "Dharok's platebody 0"
-  examine: "Dharok the Wretched's platebody."
+  examine: "Dharok the Wretched's platebody armour."
   tradeable: true
   weight: 9.9
   equipment: null
@@ -54226,7 +54226,7 @@
   equipment: null
 - id: 4898
   name: "Dharok's platelegs 100"
-  examine: "Dharok the wretched's plate leg armour."
+  examine: "Dharok the Wretched's plate leg armour."
   tradeable: true
   weight: 10.0
   equipment:
@@ -54260,7 +54260,7 @@
     absorb_ranged: 7
 - id: 4899
   name: "Dharok's platelegs 75"
-  examine: "Dharok the wretched's plate leg armour."
+  examine: "Dharok the Wretched's plate leg armour."
   tradeable: false
   weight: 10.0
   equipment:
@@ -54294,7 +54294,7 @@
     absorb_ranged: 7
 - id: 4900
   name: "Dharok's platelegs 50"
-  examine: "Dharok the wretched's plate leg armour."
+  examine: "Dharok the Wretched's plate leg armour."
   tradeable: false
   weight: 10.0
   equipment:
@@ -54328,7 +54328,7 @@
     absorb_ranged: 7
 - id: 4901
   name: "Dharok's platelegs 25"
-  examine: "Dharok the wretched's plate leg armour."
+  examine: "Dharok the Wretched's plate leg armour."
   tradeable: false
   weight: 10.0
   equipment:
@@ -54362,7 +54362,7 @@
     absorb_ranged: 7
 - id: 4902
   name: "Dharok's platelegs 0"
-  examine: "Dharok the wretched's plate leg armour."
+  examine: "Dharok the Wretched's plate leg armour."
   tradeable: true
   weight: 10.0
   equipment: null
@@ -54522,7 +54522,7 @@
   equipment: null
 - id: 4910
   name: "Guthan's warspear 100"
-  examine: "Guthan The Infested's Warspear."
+  examine: "Guthan the Infested's warspear."
   tradeable: true
   weight: 2.2
   equipment:
@@ -54556,7 +54556,7 @@
     absorb_ranged: 0
 - id: 4911
   name: "Guthan's warspear 75"
-  examine: "Guthan The Infested's Warspear."
+  examine: "Guthan the Infested's warspear."
   tradeable: false
   weight: 2.2
   equipment:
@@ -54590,7 +54590,7 @@
     absorb_ranged: 0
 - id: 4912
   name: "Guthan's warspear 50"
-  examine: "Guthan The Infested's Warspear."
+  examine: "Guthan the Infested's warspear."
   tradeable: false
   weight: 2.2
   equipment:
@@ -54624,7 +54624,7 @@
     absorb_ranged: 0
 - id: 4913
   name: "Guthan's warspear 25"
-  examine: "Guthan The Infested's Warspear."
+  examine: "Guthan the Infested's warspear."
   tradeable: false
   weight: 2.2
   equipment:
@@ -54658,7 +54658,7 @@
     absorb_ranged: 0
 - id: 4914
   name: "Guthan's warspear 0"
-  examine: "Guthan The Infested's Warspear."
+  examine: "Guthan the Infested's warspear."
   tradeable: true
   weight: 2.2
   equipment: null
@@ -55854,7 +55854,7 @@
   equipment: null
 - id: 4964
   name: "Torag's platebody 100"
-  examine: "Torag the Corrupted's plate body armour."
+  examine: "Torag the Corrupted's platebody armour."
   tradeable: true
   weight: 9.0
   equipment:
@@ -55888,7 +55888,7 @@
     absorb_ranged: 10
 - id: 4965
   name: "Torag's platebody 75"
-  examine: "Torag the Corrupted's plate body armour."
+  examine: "Torag the Corrupted's platebody armour."
   tradeable: false
   weight: 9.0
   equipment:
@@ -55922,7 +55922,7 @@
     absorb_ranged: 10
 - id: 4966
   name: "Torag's platebody 50"
-  examine: "Torag the Corrupted's plate body armour."
+  examine: "Torag the Corrupted's platebody armour."
   tradeable: false
   weight: 9.0
   equipment:
@@ -55956,7 +55956,7 @@
     absorb_ranged: 10
 - id: 4967
   name: "Torag's platebody 25"
-  examine: "Torag the Corrupted's plate body armour."
+  examine: "Torag the Corrupted's platebody armour."
   tradeable: false
   weight: 9.0
   equipment:
@@ -55990,7 +55990,7 @@
     absorb_ranged: 10
 - id: 4968
   name: "Torag's platebody 0"
-  examine: "Torag the Corrupted's plate body armour."
+  examine: "Torag the Corrupted's platebody armour."
   tradeable: true
   weight: 9.0
   equipment: null
@@ -56298,7 +56298,7 @@
   equipment: null
 - id: 4982
   name: "Verac's flail 100"
-  examine: "Verac the Defiled's Flail."
+  examine: "Verac the Defiled's flail."
   tradeable: true
   weight: 2.0
   equipment:
@@ -56332,7 +56332,7 @@
     absorb_ranged: 0
 - id: 4983
   name: "Verac's flail 75"
-  examine: "Verac the Defiled's Flail."
+  examine: "Verac the Defiled's flail."
   tradeable: false
   weight: 2.0
   equipment:
@@ -56366,7 +56366,7 @@
     absorb_ranged: 0
 - id: 4984
   name: "Verac's flail 50"
-  examine: "Verac the Defiled's Flail."
+  examine: "Verac the Defiled's flail."
   tradeable: false
   weight: 2.0
   equipment:
@@ -56400,7 +56400,7 @@
     absorb_ranged: 0
 - id: 4985
   name: "Verac's flail 25"
-  examine: "Verac the Defiled's Flail."
+  examine: "Verac the Defiled's flail."
   tradeable: false
   weight: 2.0
   equipment:
@@ -56434,7 +56434,7 @@
     absorb_ranged: 0
 - id: 4986
   name: "Verac's flail 0"
-  examine: "Verac the Defiled's Flail."
+  examine: "Verac the Defiled's flail."
   tradeable: true
   weight: 2.0
   equipment: null
