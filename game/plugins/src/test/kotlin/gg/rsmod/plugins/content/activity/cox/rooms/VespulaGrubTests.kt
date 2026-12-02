@@ -65,6 +65,37 @@ class VespulaGrubTests {
         verify(exactly = 0) { inv.remove(blossom, any()) }
     }
 
+    /** Wiki Lux grub: at zero the grub bursts into a vespine soldier (7538), the grub healthy again 37 ticks later (tsps). */
+    @Test fun `an empty grub bursts into a vespine soldier and recovers 37 ticks later`() {
+        val spy = io.mockk.spyk(room)
+        val soldier = mockk<Npc>(relaxed = true)
+        every { spy.spawn(7538, any(), any(), any(), any()) } returns soldier
+        val g = Npc(1, Tile(3200, 3200), world).also { it.setCurrentLifepoints(1) }
+        @Suppress("UNCHECKED_CAST") (f("grubs").get(spy) as MutableList<Npc>) += g
+        val tickGrubs = VespulaRoom::class.java.getDeclaredMethod("tickGrubs").apply { isAccessible = true }
+        tickGrubs.invoke(spy) // tick 0: the meter drops 1 -> 0 -> burst
+        verify(exactly = 1) { spy.spawn(7538, any(), any(), any(), any()) }
+        @Suppress("UNCHECKED_CAST") val soldierOf = f("soldierOf").get(spy) as Map<Npc, Npc>
+        assertEquals(soldier, soldierOf[g])
+        @Suppress("UNCHECKED_CAST") val until = (f("burstUntil").get(spy) as Map<Npc, Int>)[g]
+        assertEquals(37, until)
+        CoxRoom::class.java.getDeclaredField("tick").apply { isAccessible = true }.setInt(spy, 37)
+        tickGrubs.invoke(spy)
+        assertEquals(125, g.getCurrentLifepoints(), "healthy again")
+    }
+
+    /** Wiki Vespula: attacking the portal enrages her (the hit is remembered; she is enraged for 20 ticks after it). */
+    @Test fun `hitting the portal is remembered for the enrage`() {
+        val portal = Npc(1, Tile(3220, 3220), world).also { it.setCurrentLifepoints(50) }
+        f("portal").set(room, portal)
+        CoxRoom::class.java.getDeclaredField("completed").apply { isAccessible = true }.setBoolean(room, true) // no tendril locs in a unit test
+        CoxRoom::class.java.getDeclaredField("tick").apply { isAccessible = true }.setInt(room, 12)
+        val hit = Hit.Builder().addHit(10, 0).build()
+        hit.source = mockk<Player>(relaxed = true); hit.sourceCombatClass = CombatClass.MAGIC
+        room.incoming(portal, hit)
+        assertEquals(12, f("portalHitAt").getInt(room))
+    }
+
     @Test fun `vespula cannot die while the portal stands and lands at 1 hp`() {
         val v = Npc(1, Tile(3210, 3210), world).also { it.setCurrentLifepoints(50) }
         f("vespula").set(room, v)
