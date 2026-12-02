@@ -63,6 +63,20 @@ class OlmRoomTests {
         verify { p.message("The Great Olm is currently protecting its left claw! You cannot see a way to attack it successfully.") }
     }
 
+    /** HERCONTROLE-COX 16: a fallen claw (last phase) is out of the fight; a further hit used to kill it for good. */
+    @Test fun `a fallen claw takes nothing until it regrows`() {
+        @Suppress("UNCHECKED_CAST")
+        val down = f("downAt").get(room) as HashMap<Npc, Int>
+        right.setCurrentLifepoints(1)
+        down[right] = 34
+        assertEquals(0, dealt(right, CombatClass.MELEE))
+        assertEquals(0, dealt(right, CombatClass.MAGIC))
+        assertEquals(60, dealt(left, CombatClass.MELEE))
+        down.remove(right)
+        right.setCurrentLifepoints(1000)
+        assertEquals(60, dealt(right, CombatClass.MELEE))
+    }
+
     @Test fun `the head stays at 1 hitpoint before the final stand`() {
         head.setCurrentLifepoints(30)
         assertEquals(29, dealt(head, CombatClass.MELEE, 50))
