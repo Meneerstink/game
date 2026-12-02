@@ -101,7 +101,7 @@ class ShamansRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
             npc.moveTo(landing)
             animate(npc, 6946)
             areaSound(at, 1695, radius = 8)
-            raiders().filter { it.tile.getDistance(at) <= 1 }.forEach { damage(npc, it, world.random(20..25)) }
+            raiders().filter { in3x3(it.tile, at) }.forEach { damage(npc, it, world.random(20..25)) }
         }
         return true
     }
