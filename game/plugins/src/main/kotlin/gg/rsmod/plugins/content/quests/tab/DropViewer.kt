@@ -506,12 +506,12 @@ object DropViewer {
     const val BRACKET_Y = 86
     const val WINDOW_RIGHT = 493
 
-    /** "Your bracket", the bracket ("111-138"), "·  5x on rare drops" (or "no boost on this loot" where the bracket does not count). */
+    /** "Your bracket", the bracket ("111-138"), "·  5x on rare drops" (or "no boost here" where the bracket does not count). */
     fun bracketLine(player: Player, source: DropSources.Source): Triple<String, String, String> {
         val tier = AnnihilationTier.of(player)
         val boosted = source.kind in setOf(DropSources.Kind.NPC, DropSources.Kind.BREACH, DropSources.Kind.BARROWS)
         val rate = sourceRate(player, source).let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }
-        return Triple("Your bracket", tier.label, if (boosted) "·  ${rate}x on rare drops" else "·  no boost on this loot")
+        return Triple("Your bracket", tier.label, if (boosted) "·  ${rate}x on rare drops" else "·  no boost here")
     }
 
     fun subLine(player: Player, source: DropSources.Source): String {

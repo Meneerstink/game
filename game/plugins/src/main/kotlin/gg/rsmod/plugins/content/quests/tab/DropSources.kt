@@ -571,7 +571,7 @@ object DropSources {
     }
 
     /** N462 the ToA chest for one reference raid ([TOA_REFERENCE_POINTS] points, solo, Normal): every chance from [ToaLoot] (Chest wiki
-     *  oldid 15385393 formulas). Raid loot has no bracket boost (bracketLine: "no boost on this loot"). */
+     *  oldid 15385393 formulas). Raid loot has no bracket boost (bracketLine: "no boost here"). */
     const val TOA_REFERENCE_POINTS = 20_000
     val TOA_REFERENCE_LEVEL = gg.rsmod.plugins.content.activity.toa.core.ToaMode.NORMAL.raidLevel
 
@@ -657,7 +657,7 @@ object DropSources {
         }
         local(560)?.let { icon ->
             val p = 1 - unique
-            lines += Line("cox:commons", icon, "Common loot", "1", p, p, Tag.TABLE, sorted(world, commons), sub = "2 different rolls, without a unique")
+            lines += Line("cox:commons", icon, "Common loot", "1", p, p, Tag.TABLE, sorted(world, commons), sub = "2 rolls, if no unique")
         }
         return View(emptyList(), sorted(world, lines))
     }
