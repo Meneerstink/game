@@ -64,6 +64,36 @@ class ShamansJumpTests {
         verify(exactly = 0) { room.damage(shaman, far, any(), any()) }
     }
 
+    /** tsps: three spawns by the target, each exploding 6 ticks later (hands up 7159) and bursting 2 ticks after that for up to 10. */
+    @Test fun `three spawns appear by the target and burst 8 ticks later for up to 10 nearby`() {
+        val (room, shaman, players) = setup()
+        val (target, far) = players
+        every { room.onTick() } returns Unit
+        val made = mutableListOf<Npc>()
+        every { room.spawn(any(), any(), any(), any(), any()) } answers {
+            mockk<Npc>(relaxed = true).also { n ->
+                every { n.tile } returns secondArg<Tile>(); every { n.isSpawned() } returns true; every { room.alive(n) } returns true; made += n
+            }
+        }
+        every { room.remove(any()) } returns Unit
+        // Spawn offsets (-2..2): one tile east of the target (the stub's default 'last' would put them all two tiles diagonally away).
+        every { world.random(-2..2) } returns 1
+        ShamansRoom::class.java.getDeclaredMethod("spawns", Player::class.java).apply { isAccessible = true }.invoke(room, target)
+        assertEquals(3, made.size, "three spawns")
+        made.forEach { n -> assertTrue(kotlin.math.abs(n.tile.x - 3200) <= 2 && kotlin.math.abs(n.tile.z - 3200) <= 2, "spawn ${n.tile} within 2 tiles of the target") }
+        cycle(room, 8)
+        verify(exactly = 0) { room.remove(any()) }
+        cycle(room, 1)
+        made.forEach { n -> verify(exactly = 1) { room.remove(n) } }
+        // The raider standing on the spawns' tile (3201,3201) takes up to 10 per burst; the one three tiles off nothing. Whether the target
+        // diagonal to a spawn is hit is COX-TESTGATEN 20 (3x3 or plus, no source) - deliberately not asserted here.
+        verify(exactly = 3) { room.damage(null, any(), match { it in 0..10 }, any()) }
+        verify(exactly = 0) { room.damage(any(), far, any(), any()) }
+        verify(exactly = 0) { room.damage(null, any(), match { it > 10 }, any()) }
+        check(target.tile == Tile(3200, 3200))
+        check(shaman.tile == Tile(3210, 3210))
+    }
+
     @Test fun `a blocked landing means no jump`() {
         val (room, shaman, players) = setup()
         every { world.collision.isBlocked(any(), any(), any()) } returns true
