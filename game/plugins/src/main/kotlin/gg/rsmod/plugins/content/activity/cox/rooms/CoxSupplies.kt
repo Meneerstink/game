@@ -120,9 +120,11 @@ object CoxSupplies {
             if (!p.inventory.remove(kindling, 1).hasSucceeded()) return@queue
             val fire = DynamicObject(FIRE_LOC, 10, 0, t)
             p.world.spawn(fire)
-            // As every firemaking fire: the lighter steps off it (west, else east).
-            val west = t.transform(-1, 0)
-            p.walkTo(if (p.world.collision.canTraverse(t, gg.rsmod.game.model.Direction.WEST, projectile = false, water = false)) west else t.transform(1, 0), detectCollision = false)
+            // As every firemaking fire (FiremakingAction): the lighter steps off it - west, else east/south/north - onto open ground
+            // with collision. COX-TESTGATEN 16 (02-12): the old step ignored collision and left the player stuck on a blocked tile beside
+            // the fire ('I can't reach that!', no cooking).
+            val aside = p.findWesternTile()
+            if (aside != p.tile) p.walkTo(aside, gg.rsmod.game.model.MovementQueue.StepType.FORCED_WALK, true)
             p.addXp(Skills.FIREMAKING, 48.0)
             p.world.queue { wait(100); if (fire.isSpawned(p.world)) p.world.remove(fire) }
         }
