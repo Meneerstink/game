@@ -39,6 +39,14 @@ import java.lang.ref.WeakReference
  */
 object Barrows {
     const val OVERLAY_INTERFACE = 24
+
+    /**
+     * 24:1, the 'Brothers slain' / 'Creatures slain' block; cache position = bottom right, over the Deadman zone label. IF_SETPOSITION counts
+     * from the top left (measured 02-12: 75 put the text at 138..228, against the target HP HUD that ends at 195), so at the left, under the boosts list and beside the reward window.
+     */
+    const val OVERLAY_TEXT_BLOCK = 1
+    const val OVERLAY_TEXT_X = -55
+    const val OVERLAY_TEXT_Y = 150
     const val PUZZLE_INTERFACE = 25
     /**
      * Owner 2026-10-03 20:49 ("in the crypt there is no animation which lowers your prayer"): Void `barrows.varcs.toml`
@@ -509,6 +517,8 @@ object Barrows {
     fun openOverlay(player: Player) {
         refreshVarbits(player)
         player.openInterface(dest = InterfaceDestination.PVP_OVERLAY, interfaceId = OVERLAY_INTERFACE)
+        // BARROWS-OVERLAY-DMM: the text block (24:1) is anchored bottom right, where the Deadman zone label is drawn: put it at the left, under the HUD lists.
+        player.setComponentPosition(OVERLAY_INTERFACE, OVERLAY_TEXT_BLOCK, OVERLAY_TEXT_X, OVERLAY_TEXT_Y)
     }
 
     fun closeOverlay(player: Player) {
@@ -843,6 +853,8 @@ object Barrows {
         player.write(gg.rsmod.game.message.impl.UpdateInvFullMessage(containerKey = REWARD_CLIENT_INV, items = items.map { Item(it) }.toTypedArray<Item?>()))
         player.openInterface(REWARD_INTERFACE, InterfaceDestination.MAIN_SCREEN)
         player.runClientScript(150, (REWARD_INTERFACE shl 16) or REWARD_LAYER, REWARD_CLIENT_INV, 4, 3, 0, -1, "Examine")
+        // RAID-REWARDS-OPTIES 04: without events on the 4 x 3 grid the client shows no option (as the loot key window does it).
+        player.setInterfaceEvents(REWARD_INTERFACE, REWARD_LAYER, 0..11, 0x2)
     }
 
     const val GRAVE_ROBBER_JINGLE = 77

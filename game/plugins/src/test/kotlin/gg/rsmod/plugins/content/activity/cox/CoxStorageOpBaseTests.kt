@@ -41,8 +41,25 @@ class CoxStorageOpBaseTests {
     @Test
     fun `every clickable server-drawn item slot names its item`() {
         val root = File("src/main/kotlin/gg/rsmod/plugins/content/activity")
-        for (f in listOf("cox/CoxStorage.kt", "cox/CoxRewards.kt", "toa/ui/ToaBagUi.kt")) {
+        for (f in listOf("cox/CoxStorage.kt", "cox/CoxRewards.kt", "toa/ui/ToaBagUi.kt", "toa/ui/ToaRewardsUi.kt")) {
             assertTrue(File(root, f).readText().contains("setComponentItemNamed("), "$f draws its slots with setComponentItemNamed")
         }
+    }
+
+    /** RAID-REWARDS-OPTIES (owner 02-12: "rechtermuisknop op de items er gebeurd niks"): no IF_SETEVENTS on the slots = no options at all. */
+    @Test
+    fun `both reward windows open the options of their item slots`() {
+        val root = File("src/main/kotlin/gg/rsmod/plugins/content/activity")
+        assertTrue(File(root, "cox/CoxRewards.kt").readText().contains("setInterfaceEvents(iface, it, -1..-1, OP_TAKE or OP_EXAMINE)"))
+        assertTrue(File(root, "toa/ui/ToaRewardsUi.kt").readText().contains("setInterfaceEvents(iface, ITEMS + s, -1..-1, ITEM_OPS)"))
+    }
+
+    @Test
+    fun `a unique is announced as Special loot with the finder and the item`() {
+        assertEquals(
+            listOf("<col=ef20ff>Special loot:</col>", "<col=ef20ff>Anna - </col><col=ff0000>Twisted buckler</col>"),
+            CoxRewards.specialLoot(listOf("Anna" to "Twisted buckler")),
+        )
+        assertEquals(emptyList(), CoxRewards.specialLoot(emptyList()))
     }
 }

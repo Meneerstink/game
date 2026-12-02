@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.ext.message
 
 /** Instance-owned scenery. All coordinates below are OSRS sources, translated only by ToaMap.instance. */
 class ToaScene(private val raid: ToaRaid) {
@@ -100,13 +101,29 @@ class ToaScene(private val raid: ToaRaid) {
         corpses += npc
     }
 
+    private var announcedRare = false
+
+    /**
+     * RAID-REWARDS-OPTIES 03: the whole raid reads who found the unique (text and colour: OpenRune ToaRewardEncounter.announceRare, sent when
+     * the sarcophagus shows the item). We have no sarcophagus opening yet, so the winner's first look in the chest sends it.
+     */
+    private fun announceRare(player: Player, reward: ToaPersonalReward) {
+        if (announcedRare) return
+        val uniques = gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Unique.values().mapNotNull { gg.rsmod.plugins.content.activity.toa.core.ToaLootItems.local(it.osrsItem) }
+        val item = reward.items.firstOrNull { it.id in uniques } ?: return
+        announcedRare = true
+        val name = raid.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.id).name
+        raid.players().forEach { it.message("<col=ef1020>${player.username}</col> found something special: <col=ef1020>$name</col>") }
+    }
+
     fun openChest(player: Player, obj: GameObject): Boolean {
         if (!raid.progress.finished || !raid.contains(player)) return false
         val index = raid.roster.indexOf(player.uid)
         val chest = CHESTS.getOrNull(index) ?: return false
         if (ToaMap.source(raid.map, obj.tile) != chest.tile) return false
-        ToaRewards.open(player, raid) ?: return false
+        val reward = ToaRewards.open(player, raid) ?: return false
         place(ToaIds.loc(44787), chest.tile, chest.rotation)
+        announceRare(player, reward)
         ToaUi.showRewards(player)
         return true
     }

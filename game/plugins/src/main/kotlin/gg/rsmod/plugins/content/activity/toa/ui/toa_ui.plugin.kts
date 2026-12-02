@@ -56,8 +56,11 @@ ToaInterfaces.of(ToaInterfaces.BAG)?.let { iface ->
 }
 
 ToaInterfaces.of(ToaInterfaces.REWARDS)?.let { iface ->
-    listOf(ToaRewardsUi.CLOSE, ToaRewardsUi.TAKE_ALL, ToaRewardsUi.BANK_ALL, ToaRewardsUi.DISCARD_ALL).forEach { component ->
-        on_button(iface, component) { ToaRewardsUi.click(player, component) }
+    (listOf(ToaRewardsUi.CLOSE, ToaRewardsUi.TAKE_ALL, ToaRewardsUi.BANK_ALL, ToaRewardsUi.DISCARD_ALL) +
+        (0 until ToaRewardsUi.SLOTS).map { ToaRewardsUi.ITEMS + it }).forEach { component ->
+        on_button(iface, component) {
+            ToaRewardsUi.click(player, component, gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.opOf(player.getInteractingOpcode()))
+        }
     }
 }
 

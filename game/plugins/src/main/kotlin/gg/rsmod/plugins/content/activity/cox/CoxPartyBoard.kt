@@ -3,7 +3,9 @@ package gg.rsmod.plugins.content.activity.cox
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentText
 
@@ -20,6 +22,11 @@ import gg.rsmod.plugins.api.ext.setComponentText
  */
 object CoxPartyBoard {
     const val ROW_CONTAINER = 16
+    /** The steel borders' close buttons (OsrsInterfacePortTool 'cox': 499 = 60..71, 507 = 52..63). */
+    const val CLOSE = 71
+    const val D_CLOSE = 63
+    /** Without IF_SETEVENTS the 667 client shows no option and sends no click (RAID-REWARDS-OPTIES 11). */
+    private const val OP1 = 0x2
     const val ROWS = 76
     const val ROW_SIZE = 9
     const val MAX_ROWS = 40
@@ -65,6 +72,8 @@ object CoxPartyBoard {
     fun openBoard(player: Player) {
         val iface = CoxInterfaces.of(CoxInterfaces.PARTY_LIST) ?: return
         player.openInterface(iface, InterfaceDestination.MAIN_SCREEN)
+        (listOf(CLOSE, REFRESH, MAKE_PARTY, MY_PARTY) + (0 until MAX_ROWS).map { ROW_CONTAINER + it })
+            .forEach { player.setInterfaceEvents(iface, it, -1..-1, OP1) }
         drawBoard(player, iface)
     }
 
@@ -98,6 +107,7 @@ object CoxPartyBoard {
     fun clickBoard(player: Player, component: Int) {
         val iface = CoxInterfaces.of(CoxInterfaces.PARTY_LIST) ?: return
         when (component) {
+            CLOSE -> player.closeInterface(iface)
             REFRESH -> drawBoard(player, iface)
             MAKE_PARTY -> {
                 val party = CoxParties.of(player.username) ?: CoxParties.create(player.username)
@@ -115,6 +125,7 @@ object CoxPartyBoard {
         val iface = CoxInterfaces.of(CoxInterfaces.PARTY_DETAILS) ?: return
         viewing[player.username.lowercase()] = party.id
         player.openInterface(iface, InterfaceDestination.MAIN_SCREEN)
+        listOf(D_CLOSE, D_JOIN, D_ADVERTISE, D_DISBAND, D_BACK, D_REFRESH).forEach { player.setInterfaceEvents(iface, it, -1..-1, OP1) }
         drawDetails(player, iface, party)
     }
 
@@ -165,6 +176,7 @@ object CoxPartyBoard {
 
     fun clickDetails(player: Player, component: Int) {
         val iface = CoxInterfaces.of(CoxInterfaces.PARTY_DETAILS) ?: return
+        if (component == D_CLOSE) { player.closeInterface(iface); return }
         val party = viewing[player.username.lowercase()]?.let { CoxParties.byId(it) } ?: return openBoard(player)
         val me = player.username
         when (component) {

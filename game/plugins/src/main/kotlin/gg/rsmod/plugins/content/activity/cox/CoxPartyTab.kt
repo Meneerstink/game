@@ -4,6 +4,7 @@ import gg.rsmod.game.RspsPaths
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentText
 import java.io.File
@@ -60,6 +61,7 @@ object CoxPartyTab {
     fun open(player: Player, raid: CoxRaid) {
         val iface = CoxInterfaces.of(CoxInterfaces.PARTY_TAB) ?: return
         player.openInterface(iface, InterfaceDestination.CLAN_CHAT_TAB)
+        player.setInterfaceEvents(iface, START, -1..-1, 0x2)
         update(player, raid)
     }
 

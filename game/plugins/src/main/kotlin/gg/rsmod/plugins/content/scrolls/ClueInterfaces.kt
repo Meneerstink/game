@@ -42,7 +42,7 @@ object ClueInterfaces {
         player.setInterfaceEvents(iface, 4, -1..-1, 0x2)
         repeat(REWARD_SLOTS) { slot ->
             val row = rows.getOrNull(slot)
-            if (row != null) player.setComponentItem(iface, REWARD_FIRST + slot, row.id, row.amount)
+            if (row != null) player.setComponentItemNamed(iface, REWARD_FIRST + slot, row.id, row.amount)
             player.setComponentHidden(iface, REWARD_FIRST + slot, row == null)
             if (row != null) player.setInterfaceEvents(iface, REWARD_FIRST + slot, -1..-1, 0x2)
         }

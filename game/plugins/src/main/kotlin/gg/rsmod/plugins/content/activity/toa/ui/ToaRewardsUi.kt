@@ -6,7 +6,7 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
-import gg.rsmod.plugins.api.ext.setComponentItem
+import gg.rsmod.plugins.api.ext.setComponentItemNamed
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 
 /**
@@ -24,20 +24,25 @@ object ToaRewardsUi {
     const val SLOTS = 12
     private const val OP1 = 0x2
     private const val OP6 = 1 shl 6
+    /** Item slot: 1 Take, 2 Take-5, 3 Take-All, 4 Take-X, 5 Examine (OSRS op 10; OpenRune ToaRewardScript interface_inv_init). */
+    private const val ITEM_OPS = 0x2 or 0x4 or 0x8 or 0x10 or 0x20
 
     enum class Action { TAKE, BANK, DISCARD }
 
     private val HANDLER = AttributeKey<(Action) -> Unit>()
+    private val ITEM_HANDLER = AttributeKey<(Int, Int) -> Unit>()
 
-    fun open(player: Player, items: List<Pair<Int, Int>>, onAction: (Action) -> Unit) {
+    fun open(player: Player, items: List<Pair<Int, Int>>, onItem: (slot: Int, option: Int) -> Unit = { _, _ -> }, onAction: (Action) -> Unit) {
         val iface = ToaInterfaces.of(ToaInterfaces.REWARDS) ?: return
         player.openInterface(iface, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(iface, CLOSE, -1..-1, OP1)
         player.setInterfaceEvents(iface, TAKE_ALL, -1..-1, OP1)
         player.setInterfaceEvents(iface, BANK_ALL, -1..-1, OP6)
         player.setInterfaceEvents(iface, DISCARD_ALL, -1..-1, OP6)
+        for (s in 0 until SLOTS) player.setInterfaceEvents(iface, ITEMS + s, -1..-1, ITEM_OPS)
         refresh(player, items)
         player.attr[HANDLER] = onAction
+        player.attr[ITEM_HANDLER] = onItem
     }
 
     fun refresh(player: Player, items: List<Pair<Int, Int>>) {
@@ -45,13 +50,14 @@ object ToaRewardsUi {
         for (s in 0 until SLOTS) {
             val item = items.getOrNull(s)
             if (item == null) { player.setComponentHidden(iface, ITEMS + s, true); continue }
-            player.setComponentItem(iface, ITEMS + s, item.first, item.second)
+            player.setComponentItemNamed(iface, ITEMS + s, item.first, item.second)
             player.setComponentHidden(iface, ITEMS + s, false)
         }
     }
 
-    fun click(player: Player, component: Int) {
+    fun click(player: Player, component: Int, option: Int = 1) {
         val iface = ToaInterfaces.of(ToaInterfaces.REWARDS) ?: return
+        if (component in ITEMS until ITEMS + SLOTS) { player.attr[ITEM_HANDLER]?.invoke(component - ITEMS, option); return }
         val action = when (component) {
             CLOSE -> { player.closeInterface(iface); return }
             TAKE_ALL -> Action.TAKE

@@ -670,6 +670,9 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
 
     override fun incoming(npc: Npc, hit: Hit) {
         if (npc !== head && npc !== leftClaw && npc !== rightClaw) return
+        // HERCONTROLE-COX 16: a fallen claw is out of the fight until it regrows or the other one falls (Wiki Chambers of Xeric: the Olm
+        // 'regains control of its hands' in the penultimate phase) - a further hit used to kill it for good.
+        if (downAt.containsKey(npc)) { hit.hitmarks.forEach { it.damage = 0 }; return }
         val style = hit.sourceCombatClass
         val src = hit.source as? Player
         var pct = 100

@@ -491,7 +491,9 @@ object OsrsInterfacePortTool {
             // slots, 3 columns x 4 rows (x 0/28/56, y 0/29/58/87) - one roll holds up to 10 lines (3 commons, pet, thread, jewel, clue, 3 kits,
             // remnant; ultrareview #4: 6 slots hid the rest); compare with an OSRS screenshot in the test client.
             val first = next
-            for (slot in 0 until 12) list += C(next++, 5, (slot % 3) * 28, (slot / 3) * 29, 36, 32, 10, 0, 0, 0, 0, true)
+            for (slot in 0 until 12) list += C(next++, 5, (slot % 3) * 28, (slot / 3) * 29, 36, 32, 10, 0, 0, 0, 0, true,
+                // RAID-REWARDS-OPTIES 02: OpenRune ToaRewardScript (interface_inv_init) gives these ops; OSRS op 10 Examine = 667 op 5.
+                ops = listOf("Take", "Take-5", "Take-All", "Take-X", "Examine"))
             extras += "chest items (ONZEKER layout) components=$first..${next - 1}"
         }
         if (group == 271 || group == 550) {

@@ -26,6 +26,8 @@ class ClueInterfacesTests {
         every { ClueInterfaces.of(73) } returns 1196
         every { ClueInterfaces.of(203) } returns 1197
         mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
+        // setComponentItemNamed asks for the item's name (RAID-REWARDS-OPTIES 04).
+        every { world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, any()) } returns null
     }
 
     @AfterTest fun cleanup() {

@@ -195,7 +195,11 @@ on_logout {
     CoxRaids.loggedOut(player, inside)
 }
 
-on_login { CoxRaids.loggedIn(player) }
+on_login {
+    val rejoins = CoxRaids.rejoins(player)
+    CoxRaids.loggedIn(player)
+    CoxRewards.recover(player, rejoins)
+}
 
 on_player_death {
     val id = player.attr[COX_DIED_IN] ?: return@on_player_death
@@ -238,9 +242,11 @@ CoxIds.loc(30028)?.let { chest ->
 }
 
 CoxInterfaces.of(CoxInterfaces.REWARDS)?.let { iface ->
-    (listOf(CoxRewards.BANK_ALL, CoxRewards.TAKE_ALL, CoxRewards.DISCARD_ALL, CoxRewards.BOOK) +
+    (listOf(CoxRewards.CLOSE, CoxRewards.BANK_ALL, CoxRewards.TAKE_ALL, CoxRewards.DISCARD_ALL, CoxRewards.BOOK) +
         (CoxRewards.FIRST_SLOT until CoxRewards.FIRST_SLOT + CoxRewards.SLOTS)).forEach { component ->
-        on_button(iface, component) { CoxRewards.click(player, component) }
+        on_button(iface, component) {
+            CoxRewards.click(player, component, gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.opOf(player.getInteractingOpcode()))
+        }
     }
 }
 
@@ -391,14 +397,14 @@ CoxIds.loc(29776)?.let { board ->
 }
 
 CoxInterfaces.of(CoxInterfaces.PARTY_LIST)?.let { iface ->
-    (listOf(CoxPartyBoard.REFRESH, CoxPartyBoard.MAKE_PARTY, CoxPartyBoard.MY_PARTY) +
+    (listOf(CoxPartyBoard.CLOSE, CoxPartyBoard.REFRESH, CoxPartyBoard.MAKE_PARTY, CoxPartyBoard.MY_PARTY) +
         (0 until CoxPartyBoard.MAX_ROWS).map { CoxPartyBoard.ROW_CONTAINER + it }).forEach { component ->
         on_button(iface, component) { CoxPartyBoard.clickBoard(player, component) }
     }
 }
 
 CoxInterfaces.of(CoxInterfaces.PARTY_DETAILS)?.let { iface ->
-    listOf(CoxPartyBoard.D_JOIN, CoxPartyBoard.D_ADVERTISE, CoxPartyBoard.D_DISBAND, CoxPartyBoard.D_BACK, CoxPartyBoard.D_REFRESH).forEach { component ->
+    listOf(CoxPartyBoard.D_CLOSE, CoxPartyBoard.D_JOIN, CoxPartyBoard.D_ADVERTISE, CoxPartyBoard.D_DISBAND, CoxPartyBoard.D_BACK, CoxPartyBoard.D_REFRESH).forEach { component ->
         on_button(iface, component) { CoxPartyBoard.clickDetails(player, component) }
     }
 }

@@ -6,6 +6,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.mechanics.pvp.BankSecurity
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.game.model.container.ItemContainer
 
 /** The separate n462-toa-kern card installs the OSRS points/loot calculation here. All IDs returned are LOCAL. */
@@ -117,6 +118,21 @@ object ToaRewards {
         player.attr[ESCROW] = remaining.encode()
         // Inventory/bank and escrow are one atomic player save; a reconnect cannot roll or claim again.
         try { if (given.isNotEmpty()) claimed(player, given) } finally { player.persistNow() }
+    }
+
+    /** One slot of the chest window (Take / Take-5 / Take-All / Take-X): at most [amount] of [expectedItem] goes to the inventory. */
+    fun takeItem(player: Player, slot: Int, expectedItem: Int, amount: Int, expectedToken: String?) {
+        val reward = stored(player) ?: return
+        if (expectedToken != null && reward.raidToken != expectedToken) return
+        val item = reward.items.getOrNull(slot)?.takeIf { it.id == expectedItem } ?: return
+        val wanted = amount.coerceIn(1, item.amount)
+        val moved = player.inventory.add(item.id, wanted, assureFullInsertion = false, applyCreationRedirect = false).completed
+        if (moved <= 0) { player.message("You don't have enough inventory space."); return }
+        val left = reward.items.toMutableList()
+        if (moved < item.amount) left[slot] = item.copy(amount = item.amount - moved) else left.removeAt(slot)
+        player.attr[ESCROW] = reward.copy(items = left).encode()
+        // Same rule as take(): inventory and escrow go into one save.
+        try { claimed(player, listOf(Item(item.id, moved))) } finally { player.persistNow() }
     }
 
     /** Only called after the new raid's whole party passes entry/allocation and each warning is confirmed. */

@@ -27,7 +27,23 @@ if (ToaInterfaces.of(ToaInterfaces.REWARDS) != null) {
     ToaUi.showRewards = { player ->
         val token = ToaRewards.stored(player)?.raidToken
         fun items() = ToaRewards.stored(player)?.items?.map { it.id to it.amount } ?: emptyList()
-        ToaRewardsUi.open(player, items()) { action ->
+        val onItem = { slot: Int, option: Int ->
+            val clicked = ToaRewards.stored(player)?.items?.getOrNull(slot)
+            fun take(amount: Int) {
+                if (clicked != null) ToaRewards.takeItem(player, slot, clicked.id, amount, token)
+                ToaRewardsUi.refresh(player, items())
+            }
+            when (option) {
+                1 -> take(1)
+                2 -> take(5)
+                3 -> take(Int.MAX_VALUE)
+                // ROOT_CAUSES 92: an amount asked with a window open needs a WEAK task.
+                4 -> player.queue(gg.rsmod.game.model.queue.TaskPriority.WEAK) { val n = inputInt("Enter amount:"); if (n > 0) take(n) }
+                5 -> clicked?.let { player.world.sendExamine(player, it.id, gg.rsmod.game.model.ExamineEntityType.ITEM) }
+            }
+            Unit
+        }
+        ToaRewardsUi.open(player, items(), onItem) { action ->
             when (action) {
                 ToaRewardsUi.Action.TAKE -> ToaRewards.take(player, expectedToken = token)
                 ToaRewardsUi.Action.BANK -> ToaRewards.take(player, toBank = true, expectedToken = token)

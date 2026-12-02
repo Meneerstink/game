@@ -408,7 +408,10 @@ fun Player.setComponentItemNamed(
     amount: Int,
 ) {
     setComponentItem(interfaceId, component, item, amount)
-    val name = world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)?.name ?: return
+    val def = world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item) ?: return
+    // RAID-REWARDS-OPTIES: a banknote has no name of its own in the cache (the client copies the item's), so take the linked item's.
+    val named = if (def.name.isBlank() && def.noted) world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, def.noteLinkId) ?: def else def
+    val name = named.name
     runClientScript(OPBASE_SCRIPT, (interfaceId shl 16) or component, "<col=ff9040>$name")
 }
 

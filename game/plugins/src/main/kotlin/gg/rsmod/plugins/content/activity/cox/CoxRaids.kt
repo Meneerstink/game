@@ -94,6 +94,9 @@ object CoxRaids : KLogging() {
         if (raid.started && raid.points.containsKey(key)) rejoining[key] = raid.id
     }
 
+    /** Logging in now puts this raider back in the raid ([loggedIn]). */
+    fun rejoins(player: Player): Boolean = rejoining[player.username.lowercase()]?.let { byId(it) } != null
+
     /**
      * Logging in after [loggedOut]: back into the raid at its respawn point if it is still on (tsps Raid.returnOnLogin -> admit(): the
      * raid's respawn), else outside - where the engine's exit tile already put them - with tsps' 'Your party could not be re-found.'
