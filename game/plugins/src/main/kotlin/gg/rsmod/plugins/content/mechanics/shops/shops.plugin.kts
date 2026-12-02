@@ -78,7 +78,9 @@ on_interface_open(interfaceId = INV_INTERFACE_ID) {
 on_interface_close(interfaceId = SHOP_INTERFACE_ID) {
     player.attr[CURRENT_SHOP_ATTR]?.let { shop ->
         shop.viewers.remove(player.uid)
-        player.closeInterface(interfaceId = INFO_INTERFACE_ID)
+        // NACHTRUN-KLEIN-2611 E-04: the item-info panel is only open after a value check; closing it blind logged
+        // 'Interface 449 is not visible and cannot be closed' on every shop close (Perdu, all shops).
+        if (player.interfaces.isVisible(INFO_INTERFACE_ID)) player.closeInterface(interfaceId = INFO_INTERFACE_ID)
         player.closeInterface(interfaceId = INV_INTERFACE_ID)
         player.openInterface(dest = InterfaceDestination.INVENTORY_TAB)
         player.inventory.dirty = true
