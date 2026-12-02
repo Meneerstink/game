@@ -60,6 +60,28 @@ class DropViewerTests {
             DropSources.reset()
         }
     }
+    @Test
+    fun `the Mage Arena II guardians are in the Drop Viewer but get no Collection Log page`() {
+        // MA-NIET-GETEST 13 (besluit eigenaar 14-11 21:3x): local 15231-15233 = OSRS 7858 Justiciar Zachariah, 7859 Derwen, 7860 Porazdir.
+        val guardians = intArrayOf(15231, 15232, 15233)
+        DropTableFactory.register(DropTableFactory.build { guaranteed { obj(Items.BIG_BONES) }; main { total(2); obj(Items.RUNE_PLATEBODY, slots = 1); nothing(1) } }, *guardians)
+        val account = Account()
+        DropSources.reset()
+        CollectionLogPages.reset()
+        try {
+            val names = guardians.map { DEFINITIONS.get(gg.rsmod.game.fs.def.NpcDef::class.java, it).name.lowercase() }
+            assertEquals(CollectionLogPages.DropViewerOnly, names.toSet(), "the three ids are the three guardians")
+            val viewer = DropSources.all(account.player).filter { it.name.lowercase() in names }
+            assertEquals(names.toSet(), viewer.map { it.name.lowercase() }.toSet(), "all three guardians are in the Drop Viewer")
+            // Shared pages (Breaches, Ruinous Powers) may list a guardian as one of their sources; a page OF the guardian may not exist.
+            val logPages = CollectionLogPages.all(account.player).filter { it.name.lowercase() in names || it.key in viewer.map { v -> v.key } }
+            assertEquals(emptyList(), logPages.map { it.name }, "no Collection Log page for a Mage Arena II guardian")
+        } finally {
+            CollectionLogPages.reset()
+            DropSources.reset()
+        }
+    }
+
     private class Account {
         val attributes = AttributeMap()
         val world = mockk<World>(relaxed = true)

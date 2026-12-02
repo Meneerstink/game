@@ -78,6 +78,9 @@ object CollectionLogPages {
      *  cache of runes, Icthlarin's shroud 1-5, 5 remnants. */
     const val TOA = "toa"
     const val COX = "cox"
+
+    /** Bosses that are in the Drop Viewer but get no Collection Log page (Mage Arena II guardians: owner 14-11, OSRS has no page). */
+    val DropViewerOnly = setOf("porazdir", "derwen", "justiciar zachariah")
     val TOA_ITEMS = listOf(27352, 27277, 25985, 27226, 27229, 27232, 25975, 26219, 27279, 27283, 27285, 27289, 30893, 27255, 27248, 27372,
         27293, 27257, 27259, 27261, 27263, 27265, 27377, 27378, 27379, 27380, 27381)
 
@@ -149,6 +152,8 @@ object CollectionLogPages {
             }
             // N462: the ToA page is built below from the OSRS log list (enum 4805), not from the chest's view.
             if (boss.kind == DropSources.Kind.TOA || boss.kind == DropSources.Kind.COX) continue
+            // MA-NIET-GETEST 13 (besluit eigenaar 14-11 21:3x): the Mage Arena II guardians are in the Drop Viewer only - OSRS has no log page.
+            if (lower in DropViewerOnly) continue
             if (boss.kind == DropSources.Kind.BARROWS) {
                 val items = Barrows.REWARD_ARMOUR.values.flatMap { it.toList() } + Items.BOLT_RACK
                 pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened")
