@@ -137,6 +137,8 @@ CommandServerCommands.handlers["krystask"] = { w, a ->
     } else if (p == null || task == null || amount == null || npcId == null) {
         "usage: krystask <name> <SlayerAssignment name, e.g. HELLHOUNDS> <amount>"
     } else {
+        // N522-16 (02-12): a boss task needs the 'Like a Boss' unlock (task.available) - the test bot gets it here, like a player who bought it.
+        if (task in ks.BOSS_TASKS) p.attr[ks.BOSSES] = true
         val ok = ks.assign(p, task, amount, npcId)
         "krystask ${p.username}: ok=$ok task=${p.attr[gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT]} amount=${p.attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT]} wild=${p.attr[ks.TASK]}"
     }
