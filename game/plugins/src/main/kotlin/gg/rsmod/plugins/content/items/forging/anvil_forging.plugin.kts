@@ -9,6 +9,11 @@ import gg.rsmod.plugins.content.quests.impl.DoricsQuest
  */
 val forgingAnvils = arrayOf(Objs.ANVIL, Objs.ANVIL_12692, Objs.ANVIL_2783, Objs.ANVIL_24744)
 
+// BOSSES-BARROWS-GWD 28: holy elixir on a spirit shield (either way round), 85 base Prayer.
+on_item_on_item(item1 = Items.HOLY_ELIXIR, item2 = Items.SPIRIT_SHIELD) {
+    AnvilForging.bless(player, basePrayer = player.skills.getMaxLevel(Skills.PRAYER))
+}
+
 forgingAnvils.forEach { anvil ->
     AnvilForging.INPUTS.forEach { input ->
         on_item_on_obj(obj = anvil, item = input) {

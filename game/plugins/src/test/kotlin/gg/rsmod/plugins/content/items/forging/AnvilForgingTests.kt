@@ -52,6 +52,27 @@ class AnvilForgingTests {
         }
     }
 
+    @Test fun `holy elixir blesses a spirit shield at 85 base Prayer, not below`() {
+        fun player(): gg.rsmod.game.model.entity.Player {
+            val inv = gg.rsmod.game.model.container.ItemContainer(
+                gg.rsmod.plugins.content.skills.summoning.SummoningTestCache.definitions, 28,
+                gg.rsmod.game.model.container.ContainerStackType.NORMAL,
+            )
+            inv.add(Items.HOLY_ELIXIR)
+            inv.add(Items.SPIRIT_SHIELD)
+            return io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true).also {
+                io.mockk.every { it.inventory } returns inv
+            }
+        }
+        val low = player()
+        kotlin.test.assertFalse(AnvilForging.bless(low, basePrayer = 84))
+        assertTrue(low.inventory.contains(Items.SPIRIT_SHIELD))
+        val ok = player()
+        assertTrue(AnvilForging.bless(ok, basePrayer = 85))
+        assertTrue(ok.inventory.contains(Items.BLESSED_SPIRIT_SHIELD))
+        kotlin.test.assertFalse(ok.inventory.contains(Items.HOLY_ELIXIR) || ok.inventory.contains(Items.SPIRIT_SHIELD))
+    }
+
     @Test fun `no hammer or under 80 Smithing refuses the shards`() {
         val r = AnvilForging.recipeFor(Items.GODSWORD_SHARD_1, carrying(Items.GODSWORD_SHARD_1, Items.GODSWORD_SHARD_2))!!
         assertTrue(AnvilForging.refusal(r, 99, 99, hasHammer = false)!!.contains("hammer"))

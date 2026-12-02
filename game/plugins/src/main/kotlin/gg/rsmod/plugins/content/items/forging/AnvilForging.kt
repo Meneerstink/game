@@ -60,6 +60,31 @@ object AnvilForging {
         else -> null
     }
 
+    /**
+     * BOSSES-BARROWS-GWD 28: holy elixir on a spirit shield -> blessed spirit shield, anywhere. OSRS Wiki 'Blessed spirit shield':
+     * 85 Prayer, boosts do not count (base level); the Wiki lists no experience. Message after Darkan ItemForging.blessSpiritShield.
+     */
+    const val BLESS_PRAYER = 85
+    const val MSG_BLESS_LEVEL = "You need a Prayer level of 85 to bless the spirit shield."
+    const val MSG_BLESSED = "You bless the spirit shield."
+
+    fun bless(player: Player, basePrayer: Int): Boolean {
+        if (basePrayer < BLESS_PRAYER) {
+            player.message(MSG_BLESS_LEVEL)
+            return false
+        }
+        val inv = player.inventory
+        if (!inv.contains(Items.HOLY_ELIXIR) || !inv.contains(Items.SPIRIT_SHIELD)) return false
+        if (!inv.remove(Items.HOLY_ELIXIR).hasSucceeded()) return false
+        if (!inv.remove(Items.SPIRIT_SHIELD).hasSucceeded()) {
+            inv.add(Items.HOLY_ELIXIR)
+            return false
+        }
+        inv.add(Items.BLESSED_SPIRIT_SHIELD)
+        player.message(MSG_BLESSED)
+        return true
+    }
+
     /** Takes both inputs and gives the product; false (nothing changed) when an input is gone. */
     fun forge(player: Player, recipe: Recipe): Boolean {
         val inv = player.inventory
