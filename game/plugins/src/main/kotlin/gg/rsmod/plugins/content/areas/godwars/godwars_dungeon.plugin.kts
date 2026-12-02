@@ -693,6 +693,10 @@ on_obj_option(obj = Objs.OBSTACLE_PIPE_57234, option = "Squeeze-through") {
     }
 }
 
+// BOSSES-BARROWS-GWD 25: 57254 shows 57255 'Tie-rope' until varbit 8726 is set (GodWars.tieNexHoleRope), then 57256 'Climb-down'.
+on_obj_option(obj = Objs.HOLE_57255, option = "Tie-rope") { GodWars.tieNexHoleRope(player) }
+on_item_on_obj(obj = Objs.HOLE_57255, item = Items.ROPE) { GodWars.tieNexHoleRope(player) }
+
 // Darkan GodwarsController.kt:207-210 (hole 57254 at 2883,5270,2): lands at (2855,5221,0), beside the rope (2855,5222 is the rope itself).
 on_obj_option(obj = Objs.HOLE_57256, option = "climb-down") {
     player.queue {

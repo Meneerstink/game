@@ -9,6 +9,8 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.ext.setVarbit
+import gg.rsmod.plugins.api.ext.getVarbit
+import gg.rsmod.plugins.api.ext.message
 
 /**
  * God Wars Dungeon faction model (2011): each faction npc counts towards a per-god kill count
@@ -396,6 +398,27 @@ object GodWars {
      * an item of their god, regardless of combat level (2011 behaviour), and never attack
      * outside of it beyond default rules.
      */
+    /**
+     * BOSSES-BARROWS-GWD 25 (nachtrun 02-12): the Zaros-wing hole 57254 (2883,5270,2, inside the Frozen door) is a multiloc on varbit
+     * [NEX_HOLE_ROPE_VARBIT] (667 cache: 0 = 57255 'Tie-rope', 1 = 57256 'Climb-down'). Only Climb-down had a handler and nothing set
+     * the varbit, so every click answered 'Nothing interesting happens.' and the Zaros wing and Nex were reached by teleport only.
+     * Tie-rope follows the dungeon's entrance hole (tieEntranceRope): a rope is used up and the varbit stays, so the rope remains.
+     */
+    const val NEX_HOLE_ROPE_VARBIT = 8726
+    const val MSG_NEX_HOLE_TIED = "You tie the rope to a rock and lower it into the hole."
+    const val MSG_NEX_HOLE_NO_ROPE = "You need a rope to climb down into this hole."
+
+    fun tieNexHoleRope(player: Player): Boolean {
+        if (player.getVarbit(NEX_HOLE_ROPE_VARBIT) == 1) return true
+        if (!player.inventory.remove(Items.ROPE).hasSucceeded()) {
+            player.message(MSG_NEX_HOLE_NO_ROPE)
+            return false
+        }
+        player.setVarbit(NEX_HOLE_ROPE_VARBIT, 1)
+        player.message(MSG_NEX_HOLE_TIED)
+        return true
+    }
+
     val factionAggro: (Npc, Player) -> Boolean = { npc, player ->
         val god = God.forNpc(npc)
         god == null || !isProtected(player, god)
