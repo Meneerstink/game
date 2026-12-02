@@ -26,8 +26,8 @@ fun isTekton(n: Npc) = world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.
 
 fun lowerDefence(victim: Pawn, percent: Int) {
     when (victim) {
-        is Player -> { val l = victim.skills.getCurrentLevel(Skills.DEFENCE); victim.skills.setCurrentLevel(Skills.DEFENCE, l - l * percent / 100) }
-        is Npc -> { val l = victim.stats.getCurrentLevel(NpcSkills.DEFENCE); victim.stats.setCurrentLevel(NpcSkills.DEFENCE, l - l * percent / 100) }
+        is Player -> victim.skills.setCurrentLevel(Skills.DEFENCE, CoxWeaponSpecials.lowered(victim.skills.getCurrentLevel(Skills.DEFENCE), percent))
+        is Npc -> victim.stats.setCurrentLevel(NpcSkills.DEFENCE, CoxWeaponSpecials.lowered(victim.stats.getCurrentLevel(NpcSkills.DEFENCE), percent))
     }
 }
 
@@ -45,8 +45,8 @@ CoxLootItems.local(21003)?.let { maul ->
         pawnHit.hit.addAction {
             CoxIds.spot(2805)?.let { victim.graphic(it) }
             when {
-                landHit && dealt > 0 -> lowerDefence(victim, 35)
-                victim is Npc && isTekton(victim) -> lowerDefence(victim, 5)
+                landHit && dealt > 0 -> lowerDefence(victim, CoxWeaponSpecials.PULVERIZE_PERCENT)
+                victim is Npc && isTekton(victim) -> lowerDefence(victim, CoxWeaponSpecials.TEKTON_MISS_PERCENT)
             }
         }
     }
@@ -56,14 +56,9 @@ CoxLootItems.local(21003)?.let { maul ->
 fun drainHighest(victim: Pawn) {
     if (victim !is Npc) return
     val s = victim.stats
-    val melee = maxOf(s.getCurrentLevel(NpcSkills.ATTACK), s.getCurrentLevel(NpcSkills.STRENGTH))
-    val top = maxOf(melee, s.getCurrentLevel(NpcSkills.RANGED), s.getCurrentLevel(NpcSkills.MAGIC))
-    val drain = { k: Int -> val l = s.getCurrentLevel(k); s.setCurrentLevel(k, l - l * 5 / 100) }
-    when (top) {
-        melee -> { drain(NpcSkills.ATTACK); drain(NpcSkills.STRENGTH) }
-        s.getCurrentLevel(NpcSkills.RANGED) -> drain(NpcSkills.RANGED)
-        else -> drain(NpcSkills.MAGIC)
-    }
+    CoxWeaponSpecials.bashDrains(s.getCurrentLevel(NpcSkills.ATTACK), s.getCurrentLevel(NpcSkills.STRENGTH),
+        s.getCurrentLevel(NpcSkills.RANGED), s.getCurrentLevel(NpcSkills.MAGIC))
+        .forEach { k -> s.setCurrentLevel(k, CoxWeaponSpecials.lowered(s.getCurrentLevel(k), CoxWeaponSpecials.BASH_DRAIN_PERCENT)) }
 }
 
 CoxLootItems.local(21015)?.let { bulwark ->
