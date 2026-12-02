@@ -94,8 +94,9 @@ class OlmSpecialsTests {
 
     /** Wiki Great Olm lightning: bolts sweep the floor north/south; a player in a bolt's path takes 15-25 (and loses overheads). */
     @Test fun `lightning hits 15-25 whoever a bolt passes and spares the others`() {
-        val inLane = player(3200, 3210) // bolt column 0 sweeping from z 3210
-        val room = room(inLane)
+        val lanes = (0..8).map { player(3200 + it, 3210) } // a player in every bolt column (the columns are shuffled)
+        val offRow = player(3204, 3220)
+        val room = room(*(lanes + offRow).toTypedArray())
         every { room["leftSign"](any<IntArray>(), any<Boolean>()) } returns Unit
         every { room["x"](any<Int>()) } returns 3200
         every { room["y"](any<Int>()) } returns 3210
@@ -103,7 +104,44 @@ class OlmSpecialsTests {
         every { room.onTick() } returns Unit
         runCatching { call(room, "lightning") } // overhead switch-off needs a real player; the hit comes first
         runCatching { cycle(room, 3) }
-        verify(atLeast = 1) { room.damage(any(), inLane, match { it in 15..25 }, any()) }
+        verify(atLeast = 1) { room.damage(any(), any(), match { it in 15..25 }, any()) }
+        verify(exactly = 0) { room.damage(any(), offRow, any(), any()) }
+    }
+
+    /** Wiki Great Olm teleport portals: paired players swap places after 8 ticks, each hit 5 x the distance (at most 95); together = nothing. */
+    @Test fun `paired players swap after 8 ticks for 5 per tile apart`() {
+        val a = player(3200, 3200).also { every { it.username } returns "a" }
+        val b = player(3206, 3200).also { every { it.username } returns "b" }
+        val room = room(a, b)
+        every { room["leftSign"](any<IntArray>(), any<Boolean>()) } returns Unit
+        every { room.onTick() } returns Unit
+        call(room, "swap")
+        cycle(room, 8)
+        verify(exactly = 0) { room.damage(any(), any(), any(), any()) }
+        cycle(room, 1)
+        verify(exactly = 1) { room.damage(any(), a, 30, any()) }
+        verify(exactly = 1) { room.damage(any(), b, 30, any()) }
+        verify { a.moveTo(Tile(3206, 3200, 0)) }
+        verify { b.moveTo(Tile(3200, 3200, 0)) }
+    }
+
+    /** Wiki Great Olm flame wall: two walls close in on the target's row; who is still in that row after 10 ticks takes 50-65. */
+    @Test fun `flame wall burns 50-65 whoever stays in the row`() {
+        val target = player(3232, 3240)
+        val other = player(3232, 3236)
+        val room = room(target, other)
+        every { room["everyone"](any<Int>()) } returns listOf(target)
+        every { room["headAttackAnim"]() } returns Unit
+        every { room["headShot"](any<Tile>(), any<Int>(), any<Int>()) } returns 0
+        every { room["x"](any<Int>()) } returns 3228
+        every { room["y"](5731) } returns 3230
+        every { room["y"](5748) } returns 3250
+        every { room.spawn(any(), any(), any(), any(), any()) } returns null
+        every { room.onTick() } returns Unit
+        call(room, "fireWall")
+        cycle(room, 11)
+        verify(exactly = 1) { room.damage(any(), target, match { it in 50..65 }, any()) }
+        verify(exactly = 0) { room.damage(any(), other, any(), any()) }
     }
 
     @Test fun `falling crystals hit the target 15-20 while it stands still`() {
