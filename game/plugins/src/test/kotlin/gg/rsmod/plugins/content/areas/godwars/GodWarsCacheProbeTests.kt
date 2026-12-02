@@ -31,9 +31,16 @@ class GodWarsCacheProbeTests {
         } finally {
             System.setOut(original)
         }
-        val defs = DefinitionSet().also { it.loadAll(CacheLibrary(cache)) }
         val placed = Regex("""PLACEMENT id=(\d+) """).findAll(buffer.toString()).map { it.groupValues[1].toInt() }.toSet()
-        return placed + placed.flatMap { id -> defs.getNullable(ObjectDef::class.java, id)?.transforms?.filter { it >= 0 } ?: emptyList() }
+        buffer.reset()
+        // NACHT-GOD-WARS-CACHE-PROBE 02-12: OOM in the big nightly JVM - close the library and keep only the transform ids.
+        val library = CacheLibrary(cache)
+        try {
+            val defs = DefinitionSet().also { it.loadAll(library) }
+            return placed + placed.flatMap { id -> defs.getNullable(ObjectDef::class.java, id)?.transforms?.filter { it >= 0 } ?: emptyList() }
+        } finally {
+            library.close()
+        }
     }
 
     @Test

@@ -104,9 +104,12 @@ object TrouverLockables {
     val IDS: Set<Int> = ALL.flatMap { listOfNotNull(it.baseItemId, it.lockedItemId, it.brokenItemId, it.mangledItemId) }.toSet() + ALIASES.keys
 
     fun registerAll() {
-        if (TrouverRegistry.lockableFor(Items.FIRE_CAPE) != null) return
-        ALL.forEach(TrouverRegistry::register)
-        ALIASES.forEach { (alias, base) -> TrouverRegistry.registerAlias(alias, base) }
+        // Idempotent per entry (NACHT-ITEMS-KEPT-ON-DEATH 02-12): an entry already registered (by an earlier call or a single
+        // registration elsewhere) is skipped instead of throwing, so the full list always ends up registered exactly once.
+        ALL.filter { TrouverRegistry.lockableFor(it.baseItemId) == null && !TrouverRegistry.isLocked(it.lockedItemId) }
+            .forEach(TrouverRegistry::register)
+        ALIASES.filter { (alias, _) -> TrouverRegistry.lockableFor(alias) == null }
+            .forEach { (alias, base) -> TrouverRegistry.registerAlias(alias, base) }
     }
 
     /**
