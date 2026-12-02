@@ -177,6 +177,17 @@ class NpcCombatAudioTests {
         every { it.deathAnimation } returns death
     }
 
+    /** BOSSES-BARROWS-GWD 21: Tstanon Karlak (greater demon, animation 64) had no row and swung silently. */
+    @Test
+    fun `tstanon karlak sounds like the greater demons`() {
+        loadReal()
+        val tstanon = NpcCombatAudio.rowFor(6204)!!
+        val greater = NpcCombatAudio.rowFor(4698)!!
+        assertEquals(greater.attack.map { it.id to it.on }, tstanon.attack.map { it.id to it.on })
+        assertEquals(greater.defend, tstanon.defend)
+        assertEquals(greater.death, tstanon.death)
+    }
+
     @Test
     fun `an npc id without a row takes the row of the same creature only when every row agrees`() {
         // Sound audit 2026-09-29: 40 Goblin ids, 57 Vyrewatch ids ... - the donors name only some versions of a creature.

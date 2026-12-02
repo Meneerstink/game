@@ -26454,6 +26454,23 @@
   "death": -1
  },
  {
+  "id": 6204,
+  "name": "Tstanon Karlak",
+  "void_key": "tstanon_karlak",
+  "combat_def": "tstanon_karlak",
+  "attack": [
+   {
+    "id": 400,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 404,
+  "death": 403
+ },
+ {
   "id": 6206,
   "name": "Zakl'n Gritch",
   "void_key": "zakln_gritch",
