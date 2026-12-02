@@ -126,7 +126,7 @@ object ToaChest {
             )
         }
         val result = ToaLoot.roll(lootPlayers, present.map { it.uid }.toSet(), raid.rewardRaidLevel, Random.Default, raid.points.deathless)
-        if (result.purpleWinner != null) glowPurple(raid)
+        result.purpleWinner?.let(raid::vaultPurple)
         present.forEach { player ->
             countCompletion(raid, player)
             val drops = result.drops[player.uid].orEmpty()
@@ -146,9 +146,6 @@ object ToaChest {
             if (player !in online) rememberOffline(player)
         }
     }
-
-    /** Wiki ToA Rewards: a rolled unique makes the flames around Osmumten's sarcophagus glow purple ([ToaScene.vault]). */
-    private fun glowPurple(raid: ToaRaid) = raid.vaultPurple()
 
     /**
      * N609 13-11 (eigenaar 'de bot pakte de reward jewel of sun was noted, vermoedelijk meer toa rewards zo'), TEST SERVER ONLY via

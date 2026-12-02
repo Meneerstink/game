@@ -185,7 +185,12 @@ class ToaRaidFlowTests {
                 assertTrue(raid.openChest(player, obj))
                 assertEquals(1, rolls[player.uid], "an emptied chest must never reroll")
             }
-            assertEquals(size * 3, windows.size)
+            assertEquals(size * 2, windows.size, "an emptied chest only says it is empty")
+            raid.vaultPurple(f.players[0].uid)
+            assertTrue(raid.openChest(f.players[0], chest(f.map, 0)))
+            assertEquals(size * 2, windows.size, "the unique is in the sarcophagus, the chest of its winner is empty")
+            val sarcophagus = DynamicObject(1, 10, 2, ToaMap.instance(f.map, gg.rsmod.game.model.Tile(3679, 5140)))
+            f.players.drop(1).forEach { assertFalse(raid.openSarcophagus(it, sarcophagus), "only the winner opens it") }
             f.cycle += 100
             assertEquals(completion.elapsedCycles, raid.progress.elapsedCycles(f.cycle))
             f.players.forEach { assertFalse(raid.enterWardens(it)) }

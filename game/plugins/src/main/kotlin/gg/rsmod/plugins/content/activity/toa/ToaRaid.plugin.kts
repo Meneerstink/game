@@ -208,7 +208,7 @@ on_command("toatest", Privilege.ADMIN_POWER) {
         // N609: every ToA reward in the chest window (page 0/1), to check icons + noted/unnoted against the Chest wiki table.
         "lootall" -> ToaChest.testAllLoot(player, raid, player.getCommandArgs().getOrNull(1)?.toIntOrNull() ?: 0)
         // Purple flames + the sarcophagus with Open, without a real unique roll (with lootall 1 = uniques in the escrow).
-        "purple" -> { raid.vaultPurple(); true }
+        "purple" -> { raid.vaultPurple(player.uid); true }
         // Wardens P2 -> P3 without the core fight (the P2 style alternates per returned core; test accounts carry one style).
         "p3" -> (gg.rsmod.plugins.content.activity.toa.bosses.ToaEncounter.forPlayer(player)
             as? gg.rsmod.plugins.content.activity.toa.bosses.WardensCombat.Session)?.let { it.exposeCore(); it.startPhaseThree(); true } ?: false

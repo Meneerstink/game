@@ -357,6 +357,9 @@ object OsrsFxImportTool {
             // _LEAVE 9526, _PYRAMID_LOAD 9527, _PYRAMID_ATTACK 9524 (the hit, RuneLite Mistake Tracker PYRAMID_ACTIVE_ANIMATION_ID) and _INVISIBLE 9528
             // (classic frames in cache 2686). The 07-11 loc import dropped their idle seq (not imported then): OsrsLocImportTool toa-wardens-pyramids restores it.
             "toa-wardens-pyramid-seq" to listOf(9524, 9525, 9526, 9527, 9528),
+            // RAID-REWARDS-OPTIES 12: Osmumten's sarcophagus opening (gameval TOA_OSMUMTEN_CHEST_REVEAL 9505, _OPEN 9506) and the loot turning above it
+            // (loc 44935: FX_CYCLE_RING 9508 .. _STAFF 9514, idle FX_CYCLE_SHRINK 9523); order and use: OpenRune ToaRewardEncounter.revealSarcophagus.
+            "toa-sarcophagus-seq" to listOf(9505, 9506, 9508, 9509, 9510, 9511, 9512, 9513, 9514, 9523),
             "toa-map-seq" to listOf(1071, 3445, 3542, 6374, 9495, 9497, 9498, 9499, 9500, 9501, 9503, 9504, 9562, 9712, 9808),
             // N462 Necropolis squares (OsrsRegionImportTool 'necropolis'): gameval AnimationID HAZARDOUS_WATER_SUNBAKED_01_3X3_IDLE_01 13509,
             // _2X2_IDLE_01 13510, _2X2_IDLE_02 13511, _1X1_IDLE_01 13512, _1X1_IDLE_02 13513, SEAWEED_SURFACE_IDLE01 13564.
@@ -491,6 +494,8 @@ object OsrsFxImportTool {
 
             // OSRS Wiki List of sound IDs/12001-13000 rev15411172 (Jagex spells it zaryas).
             "p48-archive-sfx" to listOf(12648, 12660, 12661, 12662),
+            // RAID-REWARDS-OPTIES 12: gameval TOA_LOOT_INV_01 5925, _CHEST_TURN_02 5930, _CHEST_OPEN_01 5934, _CHEST_SLIDE_04 5939, _ORB_03 5942.
+            "toa-sarcophagus-sfx" to listOf(5925, 5930, 5934, 5939, 5942),
             // DMM-ITEMS Soulflame horn Entice: gameval SoundEffectID YAMA_SOULFLAME_HORN_WHOOSH_01 10220, _FIRE_01 10233, _BUFF_01 10236.
             "p48-soulflame" to listOf(10220, 10233, 10236),
             // PROJECT48 SIGILS: gameval SoundEffectID DMM_LAST_RECALL_TELE_REAPPEAR 5064 .. DMM_GUARDIAN_WING_RETREAT 5094 (attune 5078,

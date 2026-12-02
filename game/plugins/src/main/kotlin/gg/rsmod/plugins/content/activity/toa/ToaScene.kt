@@ -1,5 +1,9 @@
 package gg.rsmod.plugins.content.activity.toa
 
+import gg.rsmod.game.message.impl.LocAnimMessage
+import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.content.activity.toa.core.ToaLoot
+import gg.rsmod.plugins.content.activity.toa.core.ToaLootItems
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
@@ -26,7 +30,7 @@ class ToaScene(private val raid: ToaRaid) {
      * *_closed / *_closed_rare (loc.sym 44825/44826, 44938/44939, 44996/44997). The 667 import drops multiloc tables, so the variants
      * are placed here: white flames, or purple for the whole party when a unique was rolled (Wiki ToA Rewards: "the flames around
      * Osmumten's sarcophagus will glow purple rather than white"). The opening itself: [openSarcophagus].
-     * gameval names the animations TOA_OSMUMTEN_CHEST_CLOSED/REVEAL/OPEN (9504-9506); only 9504 is imported.
+     * Every member sees purple (one scene for the party).
      */
     fun vault(purple: Boolean) {
         for ((normal, rare, at) in VAULT) {
@@ -80,7 +84,7 @@ class ToaScene(private val raid: ToaRaid) {
                 .also { raid.world.spawn(it); it.respawns = false; it.walkRadius = 0 }
         }
         if (raid.progress.finished) {
-            CHESTS.take(raid.roster.size).forEach { place(ToaIds.loc(44786), it.tile, it.rotation) }
+            CHESTS.take(raid.roster.size).forEachIndexed { i, it -> if (placed[it.tile] == null) place(ToaIds.loc(44786), it.tile, it.rotation); if (raid.roster[i] == raid.purpleWinner) place(ToaIds.loc(44790), it.tile, it.rotation) }
             val id = ToaNpcs.TOA_OSMUMTEN_VAULT_VIS_2.localId
             if (osmumten == null && id != null) osmumten = Npc(id, ToaMap.instance(raid.map, OSMUMTEN), raid.world)
                 .also { raid.world.spawn(it); it.respawns = false; it.walkRadius = 0 }
@@ -102,45 +106,78 @@ class ToaScene(private val raid: ToaRaid) {
         corpses += npc
     }
 
-    private var announcedRare = false
+    private enum class Sarcophagus { CLOSED, OPENING, READY }
+    private var sarcophagus = Sarcophagus.CLOSED
+    private var closed = false
 
     /**
-     * RAID-REWARDS-OPTIES 03: the whole raid reads who found the unique (text and colour: OpenRune ToaRewardEncounter.announceRare, sent when
-     * the sarcophagus shows the item). Sent when the winner opens the sarcophagus, or looks in the chest first.
-     */
-    private fun announceRare(player: Player, reward: ToaPersonalReward) {
-        if (announcedRare) return
-        val item = unique(reward) ?: return
-        announcedRare = true
-        val name = raid.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.id).name
-        raid.players().forEach { it.message("<col=ef1020>${player.username}</col> found something special: <col=ef1020>$name</col>") }
-    }
-
-    /** Who rolled the unique; kept apart from the escrow, because taking the item out must not close the sarcophagus for them. */
-    private var sarcophagusOwner: Any? = null
-
-    /**
-     * RAID-REWARDS-OPTIES 05, Wiki Sarcophagus (Osmumten): the purple one (44826) has Open, the opened one (44934) has Search. Wiki Chest (Tombs
-     * of Amascut): interacting with it opens it and reveals the drop. Same escrow as the chest, so nothing can be claimed twice.
+     * RAID-REWARDS-OPTIES 05/12, Wiki Sarcophagus (Osmumten): the purple one (44826) has Open for the player who rolled the unique, the opened one
+     * (44934) Search. Order, delays, sounds and the turning loot (44935): OpenRune ToaRewardEncounter.revealSarcophagus. Same escrow as the
+     * chest, so nothing can be claimed twice.
      */
     fun openSarcophagus(player: Player, obj: GameObject): Boolean {
         if (!raid.progress.finished || !raid.contains(player)) return false
-        if (ToaMap.source(raid.map, obj.tile) != SARCOPHAGUS) return false
-        if (sarcophagusOwner == null) {
-            val reward = ToaRewards.open(player, raid) ?: return false
-            if (unique(reward) == null) return false
-            sarcophagusOwner = player.uid
-            place(ToaIds.loc(44934), SARCOPHAGUS, 2)
-            announceRare(player, reward)
+        if (ToaMap.source(raid.map, obj.tile) != SARCOPHAGUS || player.uid != raid.purpleWinner) return false
+        when (sarcophagus) {
+            Sarcophagus.CLOSED -> reveal(player)
+            Sarcophagus.OPENING -> Unit
+            Sarcophagus.READY -> showOrEmpty(player)
         }
-        if (sarcophagusOwner != player.uid) return false
-        ToaUi.showRewards(player)
         return true
     }
 
-    private fun unique(reward: ToaPersonalReward): ToaRewardItem? {
-        val uniques = gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Unique.values().mapNotNull { gg.rsmod.plugins.content.activity.toa.core.ToaLootItems.local(it.osrsItem) }
-        return reward.items.firstOrNull { it.id in uniques }
+    private fun reveal(player: Player) {
+        val unique = ToaRewards.open(player, raid)?.let(::unique)
+        val name = player.username
+        sarcophagus = Sarcophagus.OPENING
+        player.faceTile(ToaMap.instance(raid.map, Tile(3680, 5141)))
+        player.animate(832) // seq.human_pickuptable
+        place(ToaIds.loc(44934), SARCOPHAGUS, 2)
+        sound(5934, 20); sound(5939, 37); sound(5930, 132) // toa_loot_chest_open_01, _slide_04, _turn_02
+        raid.world.queue {
+            wait(1)
+            if (closed) return@queue
+            animate(44934, SARCOPHAGUS, 9505) // toa_osmumten_chest_reveal
+            wait(7)
+            if (closed) return@queue
+            animate(44934, SARCOPHAGUS, 9506) // toa_osmumten_chest_open
+            sound(5942, 0) // toa_loot_orb_03
+            place(ToaIds.loc(44935), LOOT, 2)
+            wait(7)
+            if (closed) return@queue
+            unique?.let { item ->
+                val itemName = raid.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.id).name
+                raid.players().forEach { it.message("<col=ef1020>$name</col> found something special: <col=ef1020>$itemName</col>") }
+            }
+            sound(5925, 0) // toa_loot_inv_01
+            animate(44935, LOOT, unique?.let { DISPLAY[osrsUnique(it)] } ?: 9508)
+            sarcophagus = Sarcophagus.READY
+        }
+    }
+
+    private fun sound(osrs: Int, delay: Int) {
+        val id = ToaIds.synth(osrs) ?: return
+        val front = ToaMap.instance(raid.map, SARCOPHAGUS_FRONT)
+        raid.players().filter { it.tile.isWithinRadius(front, 7) }.forEach { it.playSound(id, delay = delay) }
+    }
+
+    private fun animate(loc: Int, source: Tile, seq: Int) {
+        val id = ToaIds.loc(loc) ?: return
+        val anim = ToaIds.seq(seq) ?: return
+        val obj = DynamicObject(id, 10, 2, ToaMap.instance(raid.map, source))
+        raid.players().forEach { it.write(LocAnimMessage(obj, anim)) }
+    }
+
+    private fun osrsUnique(item: ToaRewardItem): Int? =
+        ToaLoot.Unique.values().firstOrNull { ToaLootItems.local(it.osrsItem) == item.id }?.osrsItem
+
+    private fun unique(reward: ToaPersonalReward): ToaRewardItem? = reward.items.firstOrNull { osrsUnique(it) != null }
+
+    /** OpenRune ToaRewardScript.openChest: an emptied chest only says so. */
+    private fun showOrEmpty(player: Player): Boolean {
+        val reward = ToaRewards.open(player, raid) ?: return false
+        if (reward.unclaimed) ToaUi.showRewards(player) else player.message("The chest is empty.")
+        return reward.unclaimed
     }
 
     fun openChest(player: Player, obj: GameObject): Boolean {
@@ -148,14 +185,15 @@ class ToaScene(private val raid: ToaRaid) {
         val index = raid.roster.indexOf(player.uid)
         val chest = CHESTS.getOrNull(index) ?: return false
         if (ToaMap.source(raid.map, obj.tile) != chest.tile) return false
-        val reward = ToaRewards.open(player, raid) ?: return false
-        place(ToaIds.loc(44787), chest.tile, chest.rotation)
-        announceRare(player, reward)
-        ToaUi.showRewards(player)
+        // Wiki Chest (Tombs of Amascut): the chest of the player with the unique is emptied; everything of theirs is in the sarcophagus.
+        if (player.uid == raid.purpleWinner) { player.message("The chest is empty."); return true }
+        val full = showOrEmpty(player)
+        place(ToaIds.loc(if (full) 44787 else 44790), chest.tile, chest.rotation)
         return true
     }
 
     fun close() {
+        closed = true
         spirit?.let { raid.world.remove(it) }; spirit = null
         osmumten?.let { raid.world.remove(it) }; osmumten = null
         wardensOsmumten?.let { raid.world.remove(it) }; wardensOsmumten = null
@@ -173,6 +211,10 @@ class ToaScene(private val raid: ToaRaid) {
             Door(ToaPath.HET, 46164, Tile(3539, 5146), 3))
         private val WARDENS_DOOR = Tile(3548, 5134)
         private val SARCOPHAGUS = Tile(3679, 5140)
+        private val SARCOPHAGUS_FRONT = Tile(3680, 5142)
+        private val LOOT = Tile(3679, 5141)
+        /** OpenRune ToaVaultDisplayTable: unique -> the fx_cycle_* sequence that shows it above the sarcophagus. */
+        private val DISPLAY = mapOf<Int?, Int>(25975 to 9508, 27226 to 9509, 27229 to 9510, 27232 to 9511, 26219 to 9512, 25985 to 9513, 27277 to 9514)
         /** cache2686 14672 placements (tile, shape, rotation) of the vault sarcophagus / barrier / tile glow, with normal + rare variant. */
         private val VAULT: List<Triple<Int, Int, List<Triple<Tile, Int, Int>>>> = listOf(
             Triple(44825, 44826, listOf(Triple(Tile(3679, 5140), 10, 2))),

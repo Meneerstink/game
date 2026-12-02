@@ -7,12 +7,13 @@ import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentItemNamed
+import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 
 /**
  * N462: OSRS toa_chests (771) "Tombs of Amascut" - the personal reward chest: the chest model, the items and the buttons Take-all (771:6,
  * op 1), Bank-all (771:4, op 6) and Discard-all (771:8, op 6) (OSRS cache 2686 interface 771, actions from 30-interface-componenten.tsv).
- * Component ids: OSRS 771:0..10; steelborder of 771:1 = 11..22 (close 22); item slots 23..34 (layout ONZEKER, see OsrsInterfacePortTool).
+ * Component ids: OSRS 771:0..10; steelborder of 771:1 = 11..22 (close 22); item slots 23..34 (placed by [position]).
  */
 object ToaRewardsUi {
     const val BANK_ALL = 4
@@ -51,9 +52,18 @@ object ToaRewardsUi {
             val item = items.getOrNull(s)
             if (item == null) { player.setComponentHidden(iface, ITEMS + s, true); continue }
             player.setComponentItemNamed(iface, ITEMS + s, item.first, item.second)
+            val (x, y) = position(s, items.size)
+            player.setComponentPosition(iface, ITEMS + s, x, y)
             player.setComponentHidden(iface, ITEMS + s, false)
         }
     }
+
+    /**
+     * RAID-REWARDS-OPTIES 07: cs2 [proc,interface_inv_update_big] with 2 columns x 3 rows (OpenRune ToaRewardScript) in toa_chests:items (92x119):
+     * gap 20 and 11, so x 0/56 and y 0/43/86. A roll can hold more than 6 lines; those use 3 x 4 closer together, so every item stays visible.
+     */
+    internal fun position(slot: Int, count: Int): Pair<Int, Int> =
+        if (count <= 6) (slot % 2) * 56 to (slot / 2) * 43 else (slot % 3) * 28 to (slot / 3) * 29
 
     fun click(player: Player, component: Int, option: Int = 1) {
         val iface = ToaInterfaces.of(ToaInterfaces.REWARDS) ?: return

@@ -5440,3 +5440,18 @@ synth	6403	10998	toa-ambient-synth
 synth	6404	10999	toa-ambient-synth
 spotanim	1448	3525	model 15468 (SHAKING-GFX-1448 Ba-Ba shake, OsrsFxImportTool toa-baba-shake)
 seq	7818	17937	spotanim 1448
+seq	9505	17938	toa-sarcophagus tx-20261202-171733
+seq	9506	17939	toa-sarcophagus tx-20261202-171733
+seq	9508	17940	toa-sarcophagus tx-20261202-171733
+seq	9509	17941	toa-sarcophagus tx-20261202-171733
+seq	9510	17942	toa-sarcophagus tx-20261202-171733
+seq	9511	17943	toa-sarcophagus tx-20261202-171733
+seq	9512	17944	toa-sarcophagus tx-20261202-171733
+seq	9513	17945	toa-sarcophagus tx-20261202-171733
+seq	9514	17946	toa-sarcophagus tx-20261202-171733
+seq	9523	17947	toa-sarcophagus tx-20261202-171733
+synth	5925	11101	toa-sarcophagus tx-20261202-171824
+synth	5930	11102	toa-sarcophagus tx-20261202-171824
+synth	5934	11103	toa-sarcophagus tx-20261202-171824
+synth	5939	11104	toa-sarcophagus tx-20261202-171824
+synth	5942	11105	toa-sarcophagus tx-20261202-171824
