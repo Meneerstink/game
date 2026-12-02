@@ -1395,7 +1395,7 @@
 
 - name: toatest
   rank: admin
-  usage: "::toatest <clear|wipe|wardens|reward>"
+  usage: "::toatest <clear|wipe|wardens|reward|lootall|purple>"
   description: "Test server only: drive the ToA room lifecycle while puzzle and boss implementations are being connected."
   example: "::toatest clear"
 

@@ -83,6 +83,13 @@ listOfNotNull(ToaIds.loc(44786), ToaIds.loc(44787)).distinct().forEach { id ->
     on_obj_option(id, 1) { ToaLobby.of(world).raid(player.uid)?.openChest(player, player.getInteractingGameObj()) }
 }
 
+// Wiki Sarcophagus (Osmumten): 44826 (unique) = Open, 44934 (opened) = Search.
+listOf(44826 to "Open", 44934 to "Search").forEach { (osrs, option) ->
+    ToaIds.loc(osrs)?.let { id ->
+        on_obj_option(id, option) { ToaLobby.of(world).raid(player.uid)?.openSarcophagus(player, player.getInteractingGameObj()) }
+    }
+}
+
 // cache2686 2/9/11689: Osmumten after a demi-boss, ops Talk-to / Proceed (ToaScene.BOSS_OSMUMTEN).
 ToaNpcs.TOA_OSMUMTEN_VIS.localId?.let { id ->
     arrayOf("Talk-to", "Proceed").forEach { option ->
@@ -200,6 +207,8 @@ on_command("toatest", Privilege.ADMIN_POWER) {
         "reward" -> raid.crystal(player, null)
         // N609: every ToA reward in the chest window (page 0/1), to check icons + noted/unnoted against the Chest wiki table.
         "lootall" -> ToaChest.testAllLoot(player, raid, player.getCommandArgs().getOrNull(1)?.toIntOrNull() ?: 0)
+        // Purple flames + the sarcophagus with Open, without a real unique roll (with lootall 1 = uniques in the escrow).
+        "purple" -> { raid.vaultPurple(); true }
         // Wardens P2 -> P3 without the core fight (the P2 style alternates per returned core; test accounts carry one style).
         "p3" -> (gg.rsmod.plugins.content.activity.toa.bosses.ToaEncounter.forPlayer(player)
             as? gg.rsmod.plugins.content.activity.toa.bosses.WardensCombat.Session)?.let { it.exposeCore(); it.startPhaseThree(); true } ?: false

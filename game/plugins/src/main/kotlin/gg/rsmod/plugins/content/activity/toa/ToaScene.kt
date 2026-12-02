@@ -25,7 +25,8 @@ class ToaScene(private val raid: ToaRaid) {
      * The burial chamber: sarcophagus 46220, barrier 46221 and tile glow 46222 (cache2686 square 14672) are multilocs on varbit 14373 ->
      * *_closed / *_closed_rare (loc.sym 44825/44826, 44938/44939, 44996/44997). The 667 import drops multiloc tables, so the variants
      * are placed here: white flames, or purple for the whole party when a unique was rolled (Wiki ToA Rewards: "the flames around
-     * Osmumten's sarcophagus will glow purple rather than white"). ONZEKER: the opening animation has no sequence id in the sources.
+     * Osmumten's sarcophagus will glow purple rather than white"). The opening itself: [openSarcophagus].
+     * gameval names the animations TOA_OSMUMTEN_CHEST_CLOSED/REVEAL/OPEN (9504-9506); only 9504 is imported.
      */
     fun vault(purple: Boolean) {
         for ((normal, rare, at) in VAULT) {
@@ -105,15 +106,41 @@ class ToaScene(private val raid: ToaRaid) {
 
     /**
      * RAID-REWARDS-OPTIES 03: the whole raid reads who found the unique (text and colour: OpenRune ToaRewardEncounter.announceRare, sent when
-     * the sarcophagus shows the item). We have no sarcophagus opening yet, so the winner's first look in the chest sends it.
+     * the sarcophagus shows the item). Sent when the winner opens the sarcophagus, or looks in the chest first.
      */
     private fun announceRare(player: Player, reward: ToaPersonalReward) {
         if (announcedRare) return
-        val uniques = gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Unique.values().mapNotNull { gg.rsmod.plugins.content.activity.toa.core.ToaLootItems.local(it.osrsItem) }
-        val item = reward.items.firstOrNull { it.id in uniques } ?: return
+        val item = unique(reward) ?: return
         announcedRare = true
         val name = raid.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.id).name
         raid.players().forEach { it.message("<col=ef1020>${player.username}</col> found something special: <col=ef1020>$name</col>") }
+    }
+
+    /** Who rolled the unique; kept apart from the escrow, because taking the item out must not close the sarcophagus for them. */
+    private var sarcophagusOwner: Any? = null
+
+    /**
+     * RAID-REWARDS-OPTIES 05, Wiki Sarcophagus (Osmumten): the purple one (44826) has Open, the opened one (44934) has Search. Wiki Chest (Tombs
+     * of Amascut): interacting with it opens it and reveals the drop. Same escrow as the chest, so nothing can be claimed twice.
+     */
+    fun openSarcophagus(player: Player, obj: GameObject): Boolean {
+        if (!raid.progress.finished || !raid.contains(player)) return false
+        if (ToaMap.source(raid.map, obj.tile) != SARCOPHAGUS) return false
+        if (sarcophagusOwner == null) {
+            val reward = ToaRewards.open(player, raid) ?: return false
+            if (unique(reward) == null) return false
+            sarcophagusOwner = player.uid
+            place(ToaIds.loc(44934), SARCOPHAGUS, 2)
+            announceRare(player, reward)
+        }
+        if (sarcophagusOwner != player.uid) return false
+        ToaUi.showRewards(player)
+        return true
+    }
+
+    private fun unique(reward: ToaPersonalReward): ToaRewardItem? {
+        val uniques = gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Unique.values().mapNotNull { gg.rsmod.plugins.content.activity.toa.core.ToaLootItems.local(it.osrsItem) }
+        return reward.items.firstOrNull { it.id in uniques }
     }
 
     fun openChest(player: Player, obj: GameObject): Boolean {
@@ -145,6 +172,7 @@ class ToaScene(private val raid: ToaRaid) {
             Door(ToaPath.APMEKEN, 46158, Tile(3562, 5146), 1), Door(ToaPath.CRONDIS, 46161, Tile(3541, 5155), 3),
             Door(ToaPath.HET, 46164, Tile(3539, 5146), 3))
         private val WARDENS_DOOR = Tile(3548, 5134)
+        private val SARCOPHAGUS = Tile(3679, 5140)
         /** cache2686 14672 placements (tile, shape, rotation) of the vault sarcophagus / barrier / tile glow, with normal + rare variant. */
         private val VAULT: List<Triple<Int, Int, List<Triple<Tile, Int, Int>>>> = listOf(
             Triple(44825, 44826, listOf(Triple(Tile(3679, 5140), 10, 2))),
