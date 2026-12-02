@@ -109,8 +109,17 @@ object CoxRewards {
     }
 
     private fun take(player: Player, list: MutableList<Reward>, r: Reward) {
-        if (player.inventory.add(r.item, r.amount).hasSucceeded()) list.remove(r)
+        if (player.inventory.add(r.item, r.amount).hasSucceeded()) { list.remove(r); log(player, listOf(r.item to r.amount)) }
         else player.message("You don't have enough inventory space.")
+    }
+
+    /**
+     * COX-TESTGATEN 17 (02-12): the Collection Log page 'Chambers of Xeric' (CollectionLogPages.COX, 23 OSRS slots) is filled as the
+     * items leave the Ancient chest - taken into the inventory, or moved into the private storage unit on leaving - like ToaChest.
+     * CollectionLog.record keeps only the page's log items (no runes/herbs) and unnotes noted commons.
+     */
+    private fun log(player: Player, items: List<Pair<Int, Int>>) {
+        runCatching { gg.rsmod.plugins.content.quests.tab.CollectionLog.record(player, gg.rsmod.plugins.content.quests.tab.CollectionLogPages.COX, items) }
     }
 
     /** Leaving with unclaimed loot: it is placed on the ground (tsps rsprox) where the raider leaves. */
@@ -120,5 +129,6 @@ object CoxRewards {
         // OSRS Wiki 'Storage unit' (30107, by the mountain's bank chest): it holds 'any rewards the player did not retrieve from the ancient
         // chest at the end of the raid' - into the account's private storage, not on the ground.
         CoxStorage.addUnclaimed(player, list.map { it.item to it.amount })
+        log(player, list.map { it.item to it.amount })
     }
 }
