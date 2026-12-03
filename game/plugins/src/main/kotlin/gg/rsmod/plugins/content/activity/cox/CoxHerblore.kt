@@ -62,7 +62,7 @@ object CoxHerblore {
                 if (slot < 0) break
                 p.inventory.remove(grimy, 1, beginSlot = slot)
                 p.inventory.add(clean, 1, beginSlot = slot)
-                p.playSound(3923)
+                p.playSound(CoxIds.synth(3923) ?: 3923)
                 p.addXp(Skills.HERBLORE, herb.xp)
                 p.message("You clean the ${herb.name}.")
                 wait(2)

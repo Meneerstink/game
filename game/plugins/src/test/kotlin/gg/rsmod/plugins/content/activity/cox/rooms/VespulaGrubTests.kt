@@ -35,14 +35,14 @@ class VespulaGrubTests {
         @Suppress("UNCHECKED_CAST") (f("grubs").get(room) as MutableList<Npc>) += it
     }
 
-    @Test fun `a blossom refills a hungry grub by 25 up to 125 and is used up`() {
+    @Test fun `a blossom refills a hungry grub by 30 up to 125 and is used up`() {
         val blossom = CoxIds.item(20892) ?: error("blossom 20892 not in cfg/cox/ids.tsv")
         val inv = mockk<gg.rsmod.game.model.container.ItemContainer>(relaxed = true)
         val p = mockk<Player>(relaxed = true).also { every { it.inventory } returns inv }
         every { inv.contains(blossom) } returns true
         val g = grub(60)
         room.feed(p, g)
-        assertEquals(85, g.getCurrentLifepoints())
+        assertEquals(90, g.getCurrentLifepoints())
         verify(exactly = 1) { inv.remove(blossom, 1) }
         val g2 = grub(110)
         room.feed(p, g2)

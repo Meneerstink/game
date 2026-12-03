@@ -24,8 +24,8 @@ import gg.rsmod.plugins.content.combat.poison
  * every 21 ticks flying for a tick; portal projectile 1366 every 2 ticks; grub at zero dies (7537), soldier hatches (7460, gfx 1365), grub
  * healthy again 37 ticks later; soldiers heal every 5 ticks (gfx 1367, sound 808); the portal falling: 'As the link to the Abyss
  * disintegrates, the abyssal creatures perish.', everything dies (7459 / landed 7458), boils burst 2 ticks later (gfx 240, sound 1457).
- * ONZEKER (tsps): tiles, portal drain 1 + 3% prayer, soldier heal 17, Vespula's ranged (7455 / 7450 landed, projectile 1364, base 15),
- * landing 7457 / rising 7452, blossoms heal a grub 20%, roots regrow 8 ticks after picking, grub meter -1 every 4 ticks, landed 33 ticks.
+ * ONZEKER (tsps): tiles, soldier heal 17, Vespula's ranged (7455 / 7450 landed, projectile 1364, base 15),
+ * landing 7457 / rising 7452, roots regrow 8 ticks after picking, grub meter -1 every 4 ticks, landed 33 ticks.
  */
 class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid) {
     private var loaded = false
@@ -216,8 +216,8 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
             later(1) {
                 if (r.tile.x != at.x || r.tile.z != at.z) return@later
                 val pray = r.skills.getCurrentLevel(Skills.PRAYER)
-                if (pray > 0) r.skills.setCurrentLevel(Skills.PRAYER, maxOf(0, pray - (1 + Math.round(pray * 0.03f))))
-                else damage(null, r, world.random(1..2))
+                if (pray > 0) r.skills.setCurrentLevel(Skills.PRAYER, maxOf(0, pray - 3)) // Wiki Abyssal portal: 3 points per 2 ticks
+                else damage(null, r, 3) // '... then three damage will be applied instead'
             }
         }
     }
@@ -295,7 +295,7 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         val landed = osrs(s) == 7539
         if (landed) {
             val n = (landedSoldierTicks[s] ?: 0) + 1; landedSoldierTicks[s] = n
-            if (n >= 17) {
+            if (n >= 33) { // Wiki Strategies: 'they will explode after 20 seconds'
                 gfxAt(1368, Tile(s.tile))
                 raiders().forEach { r -> play(r, 1021); if (r.tile.getDistance(s.tile) <= 3) damage(null, r, world.random(15..30)) }
                 remove(s); return
@@ -382,14 +382,14 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         later(8) { if (!completed && o.isSpawned(world)) { world.remove(o); CoxIds.loc(30068)?.let { world.spawn(gg.rsmod.game.model.entity.DynamicObject(it, 10, rot, tile)) } } }
     }
 
-    /** Blossom on a grub: +20% (tsps); 'It doesn't look like it needs feeding.' */
+    /** Blossom on a grub: +30 (Wiki Strategies: 'a blossom will heal them for 30'); 'It doesn't look like it needs feeding.' */
     fun feed(p: Player, grub: Npc) {
         if (grub !in grubs) return
         if (grub.getCurrentLifepoints() >= 125 || burstUntil[grub] != null) { p.message("It doesn't look like it needs feeding."); return }
         val blossom = CoxIds.item(20892) ?: return
         if (!p.inventory.contains(blossom)) { p.message("You need some medivaemia roots to feed the grubs."); return }
         p.inventory.remove(blossom, 1)
-        grub.setCurrentLifepoints(minOf(125, grub.getCurrentLifepoints() + 25))
+        grub.setCurrentLifepoints(minOf(125, grub.getCurrentLifepoints() + 30))
         animatePlayer(p, 827); play(p, 2393)
     }
 
