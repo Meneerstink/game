@@ -57,6 +57,7 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
     private var rightClaw: Npc? = null
     private var rightGone = false
     private val locs = HashMap<String, GameObject?>()
+    private val pieces = HashMap<Tile, GameObject>()
     private var direction = MIDDLE
     private var counter = 0
     private var skippedBasic = false
@@ -128,8 +129,11 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
     private fun leftAnim(pair: IntArray) = locAnim("left", if (rightGone) pair[1] else pair[0])
 
     private fun place(key: String, osrs: Int, at: Triple<Int, Int, Int>) {
-        locs[key]?.let { removeLoc(it) }
-        locs[key] = placeLoc(osrs, t(at.first, at.second), rotation = at.third)
+        // OLM-OUDE-KANT-WEG (03-12): the pieces left behind are the rock of the old side; only what stands on this very tile is replaced.
+        // (It removed the previous loc by name: after a side switch the whole old side was a black hole.)
+        val tile = t(at.first, at.second)
+        pieces.remove(tile)?.let { removeLoc(it) }
+        locs[key] = placeLoc(osrs, tile, rotation = at.third)?.also { pieces[tile] = it }
     }
 
     // ------------------------------------------------------------------ the barrier and rising
