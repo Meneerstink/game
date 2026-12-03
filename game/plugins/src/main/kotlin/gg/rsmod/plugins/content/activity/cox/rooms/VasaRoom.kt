@@ -45,6 +45,7 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
     private var boulderTicks = 0
     private var specialNext = false
     private var waited = 0
+    private var stoppedAt: Tile? = null
     private var near = listOf<Player>()
     private var far = listOf<Player>()
     private var blast = 0
@@ -158,7 +159,7 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
         } else current = if (choices.isNotEmpty()) choices.random() else live.first()
         if (timer <= 0) timer = world.random(66..67)
         state = State.WALKING
-        boulderTicks = 0; siphoned = 0
+        boulderTicks = 0; siphoned = 0; stoppedAt = null
         crystals[current]?.let { v.walkTo(it.tile) }
     }
 
@@ -167,7 +168,8 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
         if (!alive(c)) { goHome(v, false); return }
         boulders(v)
         if (v.hasMoveDestination()) return
-        if (v.tile.getDistance(c!!.tile) > 6) { v.walkTo(c.tile); return }
+        // Corner to corner he can be 7 tiles off while his body is as close as the rocks allow: a second order that gains nothing = arrived.
+        if (v.tile.getDistance(c!!.tile) > 6 && stoppedAt != v.tile) { stoppedAt = Tile(v.tile); v.walkTo(c.tile); return }
         state = State.SIPHONING
         siphonTicks = 0
         animate(v, 7412)
