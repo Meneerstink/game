@@ -41,6 +41,8 @@ class MinigameTeleportTests {
                 assertEquals(start, f.tile)
                 f.tick(7)
                 assertEquals(MinigameTeleport.DESTINATIONS[0].tile, f.tile)
+                // Nachtrun 03-12: the caster hears the arrival himself, also when the new map is not built yet (no area sound for him).
+                verify(exactly = 1) { f.player.write(match<gg.rsmod.game.message.Message> { (it as? gg.rsmod.game.message.impl.SynthSoundMessage)?.sound == 200 }) }
                 assertEquals(Items.KNIFE, f.inventory[0]?.id)
                 assertTrue(f.f.timers[MinigameTeleport.TIMER] in 1995..2000)
                 f.player.setSpellbook(Spellbook.LUNAR)

@@ -65,12 +65,9 @@ suspend fun QueueTask.castHome(endTile: Tile) {
     player.graphic(-1)
     if (!complete) return
     player.moveTo(endTile)
-    world.spawn(AreaSound(endTile, HOME_TELEPORT_SOUND, 10, 1))
+    HomeTeleportSequence.arrivalSound(player, endTile)
     player.timers[HOME_TELEPORT_TIMER] = HOME_TELEPORT_TIMER_DELAY
 }
-
-/** Sound 200 (teleport_all): the arrival sound of every teleport spell of this server (teleport_spells). */
-val HOME_TELEPORT_SOUND = 200
 
 enum class HomeTeleport(
     val spellName: String,

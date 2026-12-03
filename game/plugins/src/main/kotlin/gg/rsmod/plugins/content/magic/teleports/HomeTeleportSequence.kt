@@ -1,7 +1,11 @@
 package gg.rsmod.plugins.content.magic.teleports
 
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.entity.AreaSound
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.TELEPORT_COMBAT_TIMER
+import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.content.combat.isAttacking
 import gg.rsmod.plugins.content.mechanics.deadman.DeadmanHomeTeleport
@@ -39,5 +43,17 @@ object HomeTeleportSequence {
             repeat(defaultExtraTicks) { if (!tick()) return false }
         }
         return true
+    }
+
+    /** Sound 200 (teleport_all): the arrival sound of every teleport spell of this server (teleport_spells). */
+    const val ARRIVAL_SOUND = 200
+
+    /**
+     * Nachtrun 03-12: right after a far [Player.moveTo] the new map is not built yet, so the area sound skipped the caster himself
+     * ('areasound.skip buildArea=false'). He gets it directly (like the wilderness obelisk), everyone else at the landing the area sound.
+     */
+    fun arrivalSound(player: Player, landing: Tile) {
+        player.playSound(ARRIVAL_SOUND)
+        player.world.spawn(AreaSound(landing, ARRIVAL_SOUND, 10, 1).also { it.excluded = player })
     }
 }

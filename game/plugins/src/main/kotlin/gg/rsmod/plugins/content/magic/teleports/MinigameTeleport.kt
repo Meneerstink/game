@@ -71,7 +71,7 @@ object MinigameTeleport {
                 val landing = gg.rsmod.game.model.collision.Landing.resolve(player.world.collision, destination.tile)
                 player.timers[TIMER] = COOLDOWN
                 player.moveTo(landing)
-                player.world.spawn(gg.rsmod.game.model.entity.AreaSound(landing, 200, 10, 1))
+                HomeTeleportSequence.arrivalSound(player, landing)
                 SpellbookSwap.onSpellCast(player, spell.uniqueId)
             }
         }
