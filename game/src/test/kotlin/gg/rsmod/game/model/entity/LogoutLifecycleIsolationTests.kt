@@ -136,6 +136,44 @@ class LogoutLifecycleIsolationTests {
         assertEquals(0, world.players.count(), "nobody is left in the world")
     }
 
+    /** Game cycles until the dropped [client], hit again every cycle, has left the world (or [max]). */
+    private fun cyclesUntilGone(client: Client, max: Int, eachCycle: () -> Unit = {}): Int {
+        client.requestLogout()
+        for (cycle in 1..max) {
+            client.timers[gg.rsmod.game.model.timer.DEADMAN_LOGOUT_TIMER] = 16
+            eachCycle()
+            client.cycle()
+            if (!world.players.contains(client)) return cycle
+        }
+        return max
+    }
+
+    @Test
+    fun `XLOG-GRENS-60S - a dropped player who keeps being hit leaves after 100 ticks, saved once`() {
+        val client = online("xlogheld")
+        val cycles = cyclesUntilGone(client, 300)
+        assertTrue(cycles in 100..102, "N29: at most 60 seconds (100 ticks), was $cycles")
+        assertEquals(listOf("xlogheld"), serializer.saved)
+    }
+
+    @Test
+    fun `XLOG-GRENS-60S - the deadline does not cut a death sequence short, but a stuck one ends`() {
+        // Death starts just before the deadline: the logout waits for the sequence (a save in the middle of it re-runs the death).
+        val dying = online("xlogdying")
+        var n = 0
+        val cycles = cyclesUntilGone(dying, 300) {
+            n++
+            if (n == 98) dying.attr[gg.rsmod.game.model.attr.DEATH_FLAG] = true
+            if (n == 106) dying.attr.remove(gg.rsmod.game.model.attr.DEATH_FLAG)
+        }
+        assertTrue(cycles in 106..107, "gone right after the death sequence, was $cycles")
+        // A death sequence that never ends cannot hold the account forever.
+        val stuck = online("xlogstuck")
+        stuck.attr[gg.rsmod.game.model.attr.DEATH_FLAG] = true
+        val bound = cyclesUntilGone(stuck, 400)
+        assertTrue(bound in 125..152, "hard upper bound, was $bound")
+    }
+
     @Test
     fun `logout hooks still see the player registered - unregister comes after them`() {
         var registeredDuringHook = false

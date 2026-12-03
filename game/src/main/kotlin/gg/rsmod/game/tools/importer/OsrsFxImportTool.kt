@@ -535,6 +535,9 @@ object OsrsFxImportTool {
             // CoX (tsps rsprox captures): sounds above ~3800 differ between the caches - room-crystal shatter 3821, Vasa's stomp 3834,
             // the Mystics' portal overlay 3952.
             "cox-synth" to listOf(3821, 3834, 3952),
+            // COX-TESTGATEN/21 (nachtrun 03-12): empty groups in the 667 cache (silent): 869 the snoring scavenger, 3188 the Guardian's
+            // stomp, 3405 the rising Olm; other bytes than OSRS cache 2686 (probes/synth_zelfde.py): the rest.
+            "cox-synth-2" to listOf(869, 3188, 3405, 155, 162, 163, 219, 223, 2720),
             // Elder maul special (OSRS Wiki 'List of sound IDs'): 8984 elder_maul_special_attack_composite_01 (swing + hit in one).
             "cox-maul-synth" to listOf(8984),
             // TOA-1911 20-11: TOA_AMP_SKULL_APPEARS (ToaTime plugin SIGHT_SOUND_EFFECT_ID): plays with every new Apmeken task / sight change.

@@ -33,6 +33,9 @@ class NaivePathFindingStrategy(
         val end = request.end
         val interaction = request.touchRadius > 0 || request.targetWidth > 0
         val targetSize = request.targetWidth.coerceAtLeast(1)
+        // A scripted walk with walkTo(detectCollision = false): the planner ignored it, so an npc on a blocked tile never left it
+        // (CoX Vespula soldiers stayed on their grub, 03-12). An interaction always clips.
+        val free = !interaction && request.clipFlags.isEmpty()
         val path = ArrayDeque<Tile>()
         var tail = request.start
         var success = false
@@ -41,7 +44,12 @@ class NaivePathFindingStrategy(
                 success = true
                 break
             }
-            val direction = nextDirection(tail, size, end, targetSize, interaction) ?: break
+            val direction =
+                if (free) {
+                    direction(Integer.signum(end.x - tail.x), Integer.signum(end.z - tail.z))
+                } else {
+                    nextDirection(tail, size, end, targetSize, interaction)
+                } ?: break
             tail = tail.step(direction)
             path.add(tail)
         }

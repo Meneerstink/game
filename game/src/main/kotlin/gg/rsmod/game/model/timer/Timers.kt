@@ -84,8 +84,10 @@ val DEADMAN_LOGOUT_TIMER = TimerKey(resetOnDeath = true)
  * Timer key used to force a player disconnect, usually used so that if a
  * player's channel has been inactive (disconnected) for X amount of time,
  * we disconnect them so that they can play again.
+ * Counts on below zero (removeOnZero = false): [gg.rsmod.game.model.entity.Player.cycle] reads "reached zero" from it. With the
+ * default it was removed at zero and the 60 second deadline never applied (XLOG-GRENS-60S, 03-12).
  */
-val FORCE_DISCONNECTION_TIMER = TimerKey()
+val FORCE_DISCONNECTION_TIMER = TimerKey(removeOnZero = false)
 
 /**
  * Timer key set when frozen. Audit C-13: cleared on death, so a fresh freeze/stun never carries over the respawn.

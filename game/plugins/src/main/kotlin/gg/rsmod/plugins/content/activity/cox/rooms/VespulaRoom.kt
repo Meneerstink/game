@@ -164,6 +164,7 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         CoxIds.npc(7537)?.let { g.setTransmogId(it) }
         val s = spawn(7538, Tile(g.tile), speed = 4) ?: return
         soldierOf[g] = s
+        s.ignoresEntityCollision = true // it hatches inside the grub's body and flies out of it
         animate(s, 7460); gfxOn(s, 1365)
         healAt[s] = tick + 5
         soldierNext[s] = tick + 5

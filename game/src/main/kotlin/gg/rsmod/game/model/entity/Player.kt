@@ -690,18 +690,18 @@ abstract class Player(
              * damage-map entries and gives X-log the same seven-second rule as the logout UI.
              */
             val stopLogout = timers.has(DEADMAN_LOGOUT_TIMER)
-            val forceLogout = timers.exists(FORCE_DISCONNECTION_TIMER) && !timers.has(FORCE_DISCONNECTION_TIMER)
+            val deadline = if (timers.exists(FORCE_DISCONNECTION_TIMER)) timers[FORCE_DISCONNECTION_TIMER] else 1
 
             /*
              * Never complete a logout while the death sequence is running. handleLogout()
              * interrupts the queued death, so the player was saved with DEATH_FLAG set, at the
              * death tile, after the loot had already been removed - and the next login re-ran the
              * whole death against whatever they had left. The death queue finishes within a few
-             * ticks; the forced-disconnection deadline still applies as the hard upper bound.
+             * ticks; the forced-disconnection deadline waits for it too, at most [X_LOG_DEATH_GRACE_TICKS] longer.
              */
             val dying = attr[DEATH_FLAG] == true
 
-            if ((!stopLogout && !dying) || forceLogout) {
+            if ((!stopLogout && !dying) || (deadline <= 0 && (!dying || deadline <= -X_LOG_DEATH_GRACE_TICKS))) {
                 // TODO: re-enable this after locks are properly checked
                 // if (lock.canLogout()) {
                 handleLogout()
@@ -1447,6 +1447,9 @@ abstract class Player(
     companion object {
         /** N29: the longest an X-logged (disconnected) player stays in the world: 100 ticks = 60 seconds (OSRS). */
         const val X_LOG_MAX_TICKS = 100
+
+        /** A death sequence that runs at the deadline may finish; a stuck one is cut off after this many ticks more. */
+        const val X_LOG_DEATH_GRACE_TICKS = 50
 
         /**
          * Runs whenever the inventory is sent to the client, just before it (plugins: the rune pouch's runes as client inventory

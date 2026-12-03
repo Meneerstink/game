@@ -96,4 +96,22 @@ class NpcOsrsPathingTests {
         assertTrue(route.success, "stepped out: ${route.path}")
         assertEquals(Tile(3500, 3501), route.tail, "one step north clears the player (south-west corner 3500,3501)")
     }
+
+    @Test
+    fun `a scripted walk without collision leaves a blocked tile, the same walk with collision does not`() {
+        // COX-VESPULA-SOLDIERS 03-12: a soldier hatched on its grub's solid tile never reached its own spot.
+        val start = Tile(3600, 3600)
+        val all = arrayOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
+        for (x in 3599..3603) for (z in 3599..3603) block(Tile(x, z), *all)
+        fun walk(clip: Boolean) =
+            NaivePathFindingStrategy(world.collision, npc()).calculateRoute(
+                PathRequest.Builder().setPoints(start, Tile(3603, 3605)).setSourceSize(3, 3).setTargetSize(0, 0)
+                    .clipPathNodes(node = clip, link = clip).build(),
+            )
+        assertFalse(walk(clip = true).success)
+        val free = walk(clip = false)
+        assertTrue(free.success)
+        assertEquals(Tile(3603, 3605), free.tail)
+        assertEquals(5, free.path.size, "diagonal first, then straight: ${free.path}")
+    }
 }

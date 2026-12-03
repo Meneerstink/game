@@ -936,7 +936,7 @@ seq	5771	17487	classic
 seq	5835	17713	spotanim 1363
 seq	6120	17491	classic for npc 7489
 seq	6645	17720	classic
-seq	6646	17512	classic for npc 7558
+seq	6646	17512	spotanim 1351
 seq	6853	15822	classic
 seq	6924	17708	spotanim 1326
 seq	6946	17595	classic
@@ -1065,12 +1065,12 @@ seq	7463	17500	classic for npc 7534
 seq	7464	17501	classic for npc 7535
 seq	7465	17502	classic for npc 7536
 seq	7466	17569	classic
-seq	7467	17570	classic
+seq	7467	17570	spotanim 1365
 seq	7468	17503	classic for npc 7537
 seq	7469	17571	classic
-seq	7470	17572	classic
-seq	7471	17573	classic
-seq	7472	17574	classic
+seq	7470	17572	spotanim 1337
+seq	7471	17573	spotanim 1356
+seq	7472	17574	spotanim 1358
 seq	7473	17505	classic for npc 7540
 seq	7474	17575	classic
 seq	7475	17576	classic
@@ -1101,8 +1101,8 @@ seq	7499	17489	classic
 seq	7501	17722	classic
 seq	7502	17709	spotanim 1338
 seq	7503	17490	classic
-seq	7504	17680	classic
-seq	7505	17681	classic
+seq	7504	17680	spotanim 1340
+seq	7505	17681	spotanim 1349
 seq	7506	17682	classic
 seq	7507	17691	classic
 seq	7508	17692	classic
@@ -1189,6 +1189,15 @@ spotanim	1367	3450	model 66663
 spotanim	1368	3451	model 65801
 spotanim	2804	3456	model 66724
 spotanim	2805	3457	model 3872
+synth	155	11109	synth
+synth	162	11110	synth
+synth	163	11111	synth
+synth	219	11112	synth
+synth	223	11113	synth
+synth	869	11106	synth
+synth	2720	10316	synth
+synth	3188	11107	synth
+synth	3405	11108	synth
 synth	3821	10822	synth
 synth	3834	10272	synth
 synth	3952	10823	synth
