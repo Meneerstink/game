@@ -51,6 +51,30 @@ class BreachPathingTests {
         }
     }
 
+    /**
+     * Breach test 03-12 21:42 (Dwarven Mine): a player with a staff clicked Attack on a 5x5 breach monster 11 and 20 tiles away and
+     * stood still without any message, while 2x2 and 3x3 monsters were reached. The player's route (OSRS rules, range 10, projectile).
+     */
+    @Test
+    fun `a player routes towards a 1x1 to 5x5 monster beyond his attack range`() {
+        val start = Tile(3200, 3500, 0)
+        for (size in 1..5) {
+            for (target in listOf(Tile(3197, 3511, 0), Tile(3224, 3504, 0))) {
+                val r =
+                    BFSPathFindingStrategy(
+                        collision,
+                        maxDistance = BFSPathFindingStrategy.PLAYER_MAX_DISTANCE,
+                        maxNodes = BFSPathFindingStrategy.PLAYER_MAX_NODES,
+                        osrsPlayerRules = true,
+                    ).calculateRoute(
+                        PathRequest.Builder().setPoints(start, target).setSourceSize(1, 1).setTargetSize(size, size)
+                            .setProjectilePath(true).setTouchRadius(10).clipPathNodes(node = true, link = true).clipOverlapTiles().build(),
+                    )
+                assertTrue(r.success && r.path.isNotEmpty(), "size $size at $target: success=${r.success} steps=${r.path.size} tail=${r.tail}")
+            }
+        }
+    }
+
     @Test
     fun `a route goes around a standing npc instead of through it`() {
         val target = Tile(3206, 3500, 0)

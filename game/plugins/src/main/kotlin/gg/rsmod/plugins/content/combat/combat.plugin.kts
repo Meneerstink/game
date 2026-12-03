@@ -111,6 +111,7 @@ suspend fun cycle(it: QueueTask): Boolean {
 
     if (!pawn.lock.canAttack()) {
         if (watched) gg.rsmod.game.model.BreachTrace.log("combat.exit") { "npc=${(pawn as Npc).id}#${pawn.index} reason=locked lock=${pawn.lock}" }
+        if (pawn is Player) gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.INPUT) { "attack stopped: ${pawn.username} locked lock=${pawn.lock}" }
         Combat.reset(pawn)
         return false
     }
@@ -120,6 +121,14 @@ suspend fun cycle(it: QueueTask): Boolean {
     }
 
     if (!Combat.canEngage(pawn, target)) {
+        // BREACHES-VOLLEDIG/09 (03-12): a player's Attack on a breach monster ended here without a message or a trace.
+        if (pawn is Player) {
+            gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.INPUT) {
+                "attack stopped: ${pawn.username} at ${pawn.tile.x},${pawn.tile.z} -> $target at ${target.tile.x},${target.tile.z} " +
+                    "dist=${pawn.tile.getDistance(target.tile)} largeView=${pawn.hasLargeViewport()} targetLock=${target.lock} " +
+                    "dead=${pawn.isDead()}/${target.isDead()} invisible=${pawn.invisible}/${target.invisible} (Combat.canEngage)"
+            }
+        }
         Combat.reset(pawn)
         pawn.resetFacePawn()
         // Breach conformance 2026-09-27: a target that teleported far away ended combat here and the npc stood where it was,

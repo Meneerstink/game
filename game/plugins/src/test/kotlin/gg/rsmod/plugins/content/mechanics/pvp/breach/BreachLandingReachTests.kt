@@ -16,6 +16,7 @@ import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 /**
  * BREACHES-VOLLEDIG/07 (owner 03-12 21:09, "speler staat in een muur"): every spawner's own flood fill is walkable from THAT
@@ -50,6 +51,41 @@ class BreachLandingReachTests {
                     if (n == before || n >= MIN_LANDING) null else "${l.name}: $n of $before landing tiles"
                 }
         assertEquals(emptyList(), small)
+    }
+
+    /**
+     * BREACHES-VOLLEDIG/09 (testserver 03-12 21:53): from 3022,9818 in the Dwarven Mine the player's Attack on monsters landed at
+     * 3026,9832 (5x5) and 3019,9832 gave 'I can't reach that!'. Measured: 3022,9818 is a rock tile (an admin tele put the player
+     * there), not walkable; from the breachtele arrival every route exists. The player's own route search, as PawnPathAction asks it.
+     */
+    @Test
+    fun `dwarven mine - the player's route reaches the northern landing from the arrival side`() {
+        val spawners = listOf(Tile(3020, 9809, 0), Tile(3026, 9826, 0), Tile(3042, 9813, 0))
+        load(spawners)
+        val walk = walkable(spawners.first(), box(spawners))
+        val out = StringBuilder()
+        assertFalse(Tile(3022, 9818, 0) in walk, "the tile of the red run is a rock tile")
+        for (from in listOf(Tile(3020, 9810, 0))) {
+            for ((target, size) in listOf(Tile(3026, 9832, 0) to 5, Tile(3019, 9832, 0) to 1)) {
+                for (projectile in listOf(true, false)) {
+                    val r =
+                        gg.rsmod.game.model.path.strategy.BFSPathFindingStrategy(
+                            WORLD.collision,
+                            maxDistance = gg.rsmod.game.model.path.strategy.BFSPathFindingStrategy.PLAYER_MAX_DISTANCE,
+                            maxNodes = gg.rsmod.game.model.path.strategy.BFSPathFindingStrategy.PLAYER_MAX_NODES,
+                            osrsPlayerRules = true,
+                        ).calculateRoute(
+                            gg.rsmod.game.model.path.PathRequest.Builder().setPoints(from, target).setSourceSize(1, 1).setTargetSize(size, size)
+                                .setProjectilePath(projectile).setTouchRadius(if (projectile) 8 else 1).clipPathNodes(node = true, link = true)
+                                .apply { if (!projectile) clipDiagonalTiles() }.clipOverlapTiles().build(),
+                        )
+                    if (!r.success) {
+                        out.append("$from -> $target size $size projectile=$projectile: no route (fromWalkable=${from in walk} targetWalkable=${target in walk}); ")
+                    }
+                }
+            }
+        }
+        assertEquals("", out.toString())
     }
 
     private fun box(spawners: List<Tile>): IntArray {
