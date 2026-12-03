@@ -42,7 +42,7 @@ class MageArenaBattleMageTests {
         }
         fun script(name: String): Any = URLClassLoader(
             arrayOf(File("scripts/build/classes/kotlin/main").toURI().toURL()), javaClass.classLoader,
-        ).use { loader ->
+        ).let { loader -> // never closed: the registered drop-table lambdas load their inner classes later, in other tests of this JVM
             loader.loadClass(name).getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)
                 .newInstance(repo, world, mockk<Server>(relaxed = true))
         }
