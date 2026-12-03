@@ -54,6 +54,10 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
         crystalTiles.forEachIndexed { i, t -> crystalLocs[i] = placeLoc(29775, Tile(t)) }
         home = tile(CENTRE[variant].x, CENTRE[variant].z, 6)
         vasa = spawn(7565, Tile(home), speed = 3, deathSeq = 7415)
+        // COX-VASA-LOOPT-NIET (03-12): the straight npc walk stopped at the rock between him and a crystal, so he never siphoned. The way
+        // around is exactly his own 5 tiles wide: route around scenery, and over raiders (onTick tramples whoever is under him).
+        vasa?.smartPathfinding = true
+        vasa?.ignoresEntityCollision = true
         EXITS[variant].forEach { e -> placeLoc(30016, tile(e.x, e.z))?.let { exits += it } }
     }
 
