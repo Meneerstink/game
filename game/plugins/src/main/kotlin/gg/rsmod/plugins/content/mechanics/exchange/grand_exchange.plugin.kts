@@ -203,4 +203,5 @@ on_command("ge_collect") {
     val offerId = player.getCommandArgs().getOrNull(0)?.toLongOrNull()
     val outcome = GrandExchangeCollection.collect(player, service, offerId)
     GrandExchangeCollection.describe(outcome).forEach { geMsg(player, it) }
+    GrandExchangeInterface.refreshBoxes(player, service)
 }

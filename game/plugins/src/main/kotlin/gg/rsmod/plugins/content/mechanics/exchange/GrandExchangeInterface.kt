@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.INVENTORY_INTERFACE_KEY
 import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.playJingle
@@ -1006,6 +1007,25 @@ object GrandExchangeInterface {
         player.runClientScript(SCRIPT_CLOSE_SEARCH)
         showOfferInventory(player)
         service(player)?.let { refreshAll(player, it) }
+    }
+
+    /**
+     * GE-OPHAALVAK-VERVERST (03-12): every offer box and its two collection items again, after a payout from outside the
+     * window (the ::ge_collect command): an open offer view otherwise kept showing the collected items (picture only - a click
+     * pays out from the book, which is empty by then).
+     */
+    fun refreshBoxes(player: Player, service: GrandExchangeService) {
+        for (slot in 0 until GrandExchangeService.SLOTS) {
+            refresh(player, service, slot)
+            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
+        }
+        // The offer being viewed was drained and gave its box back: back to the index, as the in-window collect ([collect]).
+        val viewed = player.getVarp(VARP_SLOT)
+        if (viewed in 0 until GrandExchangeService.SLOTS && player.attr[SELECTION_ATTR] == null &&
+            service.offerInSlot(username(player), viewed) == null
+        ) {
+            resetConfigs(player)
+        }
     }
 
     /** Novite `ExchangeManagement.openCollectionBox`: the collection box (109) with every box's two items; behind the bank PIN (E6, as [openMain]). */
