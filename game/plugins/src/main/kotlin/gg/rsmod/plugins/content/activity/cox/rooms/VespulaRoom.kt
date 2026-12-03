@@ -89,17 +89,7 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         }
         // The accessible area = what the raiders can walk to from where they stand (flood fill, 4 directions, inside the room): an open
         // tile cut off from the players (16-11 variant 2: 6439,6) is not where they shoot from.
-        val reach = HashSet<Tile>()
-        val queue = ArrayDeque<Tile>()
-        raiders().forEach { r -> Tile(r.tile.x, r.tile.z, r.tile.height).let { if (reach.add(it)) queue.add(it) } }
-        while (queue.isNotEmpty() && reach.size < 4000) {
-            val c = queue.removeFirst()
-            for (d in DIRS) {
-                if (world.collision.isBlocked(c, d, false)) continue
-                val n = Tile(c.x + d.getDeltaX(), c.z + d.getDeltaZ(), c.height)
-                if (contains(n) && reach.add(n)) queue.add(n)
-            }
-        }
+        val reach = reachable()
         var t = start
         repeat(8) {
             val near = reach.asSequence()
@@ -116,6 +106,43 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
             t = Tile(t.x + sx, t.z + sz, t.height)
         }
         return t
+    }
+
+    /** What the raiders can walk to from where they stand (inside the room). */
+    private fun reachable(): Set<Tile> {
+        val reach = HashSet<Tile>()
+        val queue = ArrayDeque<Tile>()
+        raiders().forEach { r -> Tile(r.tile.x, r.tile.z, r.tile.height).let { if (reach.add(it)) queue.add(it) } }
+        while (queue.isNotEmpty() && reach.size < 4000) {
+            val c = queue.removeFirst()
+            for (d in DIRS) {
+                if (world.collision.isBlocked(c, d, false)) continue
+                val n = Tile(c.x + d.getDeltaX(), c.z + d.getDeltaZ(), c.height)
+                if (contains(n) && reach.add(n)) queue.add(n)
+            }
+        }
+        return reach
+    }
+
+    /**
+     * Where a hatched soldier flies to. The tsps tiles put its 3x3 body half over the room's edge in variant 0 (03-12): the reach check
+     * casts a line to the main tile, so nobody could hit it ('I can't reach that!') while it kept healing the portal. The nearest tile
+     * that raiders can see from at least [SOLDIER_SIGHT] standing tiles within 7 is used instead.
+     */
+    private fun soldierSpot(start: Tile): Tile {
+        val reach = reachable()
+        fun seen(c: Tile): Boolean {
+            var n = 0
+            for (a in reach) {
+                val dx = maxOf(0, c.x - a.x, a.x - (c.x + 2))
+                val dz = maxOf(0, c.z - a.z, a.z - (c.z + 2))
+                if (maxOf(dx, dz) in 1..7 && world.collision.raycast(a, c, projectile = true) && ++n >= SOLDIER_SIGHT) return true
+            }
+            return false
+        }
+        return (-5..5).flatMap { x -> (-5..5).map { z -> Tile(start.x + x, start.z + z, start.height) } }
+            .sortedBy { (it.x - start.x) * (it.x - start.x) + (it.z - start.z) * (it.z - start.z) }
+            .firstOrNull { seen(it) } ?: start
     }
 
     /**
@@ -168,7 +195,7 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
         animate(s, 7460); gfxOn(s, 1365)
         healAt[s] = tick + 5
         soldierNext[s] = tick + 5
-        soldierTile[g]?.let { s.walkTo(it, detectCollision = false) }
+        soldierTile[g]?.let { s.walkTo(soldierSpot(it), detectCollision = false) }
     }
 
     private fun tickPortal() {
@@ -367,6 +394,7 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
     }
 
     companion object {
+        private const val SOLDIER_SIGHT = 12
         val GRUBS = listOf(
             listOf(Tile(3287, 5289), Tile(3285, 5294), Tile(3277, 5286), Tile(3278, 5294)),
             listOf(Tile(3312, 5289), Tile(3304, 5291), Tile(3312, 5297), Tile(3304, 5297)),
