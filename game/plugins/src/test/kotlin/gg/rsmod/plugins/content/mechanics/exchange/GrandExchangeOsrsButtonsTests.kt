@@ -185,6 +185,29 @@ class GrandExchangeOsrsButtonsTests {
         assertEquals(listOf(true), tokenInBook, "the marker is gone from the player save before the offer is in the book on disk")
     }
 
+    /** GE-CRASH-VOLGORDE, tester 03-12: a disk that does not answer in time must never leave a player save newer than the book. */
+    @Test
+    fun `a stuck disk skips the player save of a collect and the next save follows the book`() {
+        val file = File(Files.createTempDirectory("ge-stuck").toFile(), "offers.json")
+        val service = newService(file)
+        val buyer = newPlayer(service, "buyer")
+        service.submit("seller", OfferType.SELL, DRAGON_BONES, 12_000, 3, 0)
+        service.submit("buyer", OfferType.BUY, DRAGON_BONES, 12_000, 3, 0)
+        service.asyncWrites = true
+        var saves = 0
+        every { serializer.saveClientData(buyer) } answers { saves++; true }
+        val release = java.util.concurrent.CountDownLatch(1)
+        BackgroundIo.submit("stuck disk") { release.await() }
+        try {
+            assertTrue(GrandExchangeInterface.collectAll(buyer, toBank = true) > 0)
+            assertEquals(0, saves, "the player was saved while the book on disk still owed the bones")
+        } finally {
+            release.countDown()
+        }
+        GeEscrow.persistAfterBook(buyer)
+        assertEquals(1, saves, "a save after the disk recovered goes through")
+    }
+
     @Test
     fun `search without a previous item tells the client none and keeps the 667 instruction`() {
         val player = newPlayer(newService())
