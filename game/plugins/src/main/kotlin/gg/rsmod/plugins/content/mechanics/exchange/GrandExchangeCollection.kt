@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.mechanics.exchange
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
-import gg.rsmod.plugins.api.ext.persistNow
 
 /**
  * What a collection attempt actually did, so the caller can say something truthful about it.
@@ -73,7 +72,7 @@ object GrandExchangeCollection {
         // The book has already forgotten what was just paid out; the inventory that received it
         // must be on disk too, or a crash before the next autosave loses the proceeds.
         if (collected > 0 || partial > 0) {
-            player.persistNow()
+            GeEscrow.persistAfterBook(player)
         }
 
         return CollectionOutcome(

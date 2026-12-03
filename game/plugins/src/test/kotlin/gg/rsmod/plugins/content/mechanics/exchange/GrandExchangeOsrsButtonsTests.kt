@@ -27,6 +27,7 @@ import gg.rsmod.game.service.serializer.PlayerSerializerService
 import gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool
 import gg.rsmod.game.tools.importer.GeHistoryInterfaceImportTool
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.game.service.BackgroundIo
 import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
@@ -53,8 +54,8 @@ class GrandExchangeOsrsButtonsTests {
 
     private fun messages() = sent.filterIsInstance<MessageGameMessage>().map { it.message }
 
-    private fun newService(): GrandExchangeService {
-        val service = GrandExchangeService(File(Files.createTempDirectory("ge").toFile(), "offers.json"))
+    private fun newService(file: File = File(Files.createTempDirectory("ge").toFile(), "offers.json")): GrandExchangeService {
+        val service = GrandExchangeService(file)
         val world = mockk<World>(relaxed = true)
         every { world.definitions } returns DEFINITIONS
         // init() reads the buy-limit table; the tests run from game/plugins, so the path is given (as the other GE
@@ -148,6 +149,40 @@ class GrandExchangeOsrsButtonsTests {
         sent.clear()
         GrandExchangeInterface.openItemSearch(player)
         assertTrue("${GrandExchangeInterface.CLIENT_PREFIX}last|$STEEL_TITAN_POUCH" in messages(), messages().toString())
+    }
+
+    /**
+     * GE-CRASH-VOLGORDE (nachtrun 03-12): in the running server the book is written in the background. Whatever the player
+     * save holds must never be newer than the book on disk, or a hard crash in between duplicates (collect) or loses (place).
+     */
+    @Test
+    fun `the book is on disk before the player save of a collect or a placed offer`() {
+        val file = File(Files.createTempDirectory("ge-order").toFile(), "offers.json")
+        val service = newService(file)
+        val buyer = newPlayer(service, "buyer")
+        service.submit("seller", OfferType.SELL, DRAGON_BONES, 12_000, 3, 0)
+        service.submit("buyer", OfferType.BUY, DRAGON_BONES, 12_000, 3, 0)
+        service.asyncWrites = true
+        val owedOnDisk = mutableListOf<Int>()
+        every { serializer.saveClientData(buyer) } answers {
+            val json = com.google.gson.JsonParser().parse(file.readText()).asJsonArray
+            owedOnDisk += json.map { it.asJsonObject }.filter { it["username"].asString == "buyer" }.sumOf { it["collectableItems"].asInt }
+            true
+        }
+        BackgroundIo.submit("slow disk") { Thread.sleep(300) }
+        assertTrue(GrandExchangeInterface.collectAll(buyer, toBank = true) > 0)
+        assertEquals(listOf(0), owedOnDisk, "the collected bones are in the player save AND still owed by the book on disk")
+
+        val tokenInBook = mutableListOf<Boolean>()
+        every { serializer.saveClientData(buyer) } answers {
+            if (buyer.attr[GeEscrow.PENDING] == null) tokenInBook += file.readText().contains("placed-offer-marker")
+            true
+        }
+        BackgroundIo.submit("slow disk") { Thread.sleep(300) }
+        GeEscrow.place(buyer, listOf(Items.COINS_995 to 10), restore = {}) {
+            BackgroundIo.submit("book") { file.writeText("placed-offer-marker") }
+        }
+        assertEquals(listOf(true), tokenInBook, "the marker is gone from the player save before the offer is in the book on disk")
     }
 
     @Test

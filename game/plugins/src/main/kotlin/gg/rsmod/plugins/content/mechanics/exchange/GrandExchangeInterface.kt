@@ -14,7 +14,6 @@ import gg.rsmod.plugins.api.ext.INVENTORY_INTERFACE_KEY
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
-import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.api.ext.playJingle
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.removeStateless
@@ -895,7 +894,7 @@ object GrandExchangeInterface {
         refresh(player, service, slot)
         player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username, slot)))
         if (released && returnToIndex) resetConfigs(player)
-        if (added > 0) player.persistNow()
+        if (added > 0) GeEscrow.persistAfterBook(player)
         return added > 0
     }
 
@@ -949,7 +948,7 @@ object GrandExchangeInterface {
             blocked -> player.playSound(GrandExchangeSounds.TRADE_ERROR)
         }
         val moved = movedItems + movedCoins
-        if (moved > 0) player.persistNow()
+        if (moved > 0) GeEscrow.persistAfterBook(player)
         return moved
     }
 

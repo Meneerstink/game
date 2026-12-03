@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.mechanics.exchange
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.service.BackgroundIo
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.persistNow
 import mu.KLogging
@@ -27,7 +28,8 @@ import java.util.UUID
  * A crash at any point therefore ends in exactly one copy. The markers live in the player saves, which are only read at
  * login, so the reconcile runs per login rather than once at boot - a player cannot act before it.
  *
- * This relies on [GrandExchangeService.submit] having written the book when it returns (the write-through save).
+ * Since audit T-11 the running server writes the book on [BackgroundIo], so [GrandExchangeService.submit] no longer
+ * has written it when it returns: every player save that follows a book change goes through [persistAfterBook].
  *
  * Collecting keeps its order (book first, then the inventory and a player save): a crash in that window can lose that
  * one payout but never duplicate it.
@@ -87,9 +89,24 @@ object GeEscrow : KLogging() {
         val result = submit(token)
         if (result == null) restore()
         player.attr.remove(PENDING)
-        player.persistNow()
+        persistAfterBook(player)
         return result
     }
+
+    /**
+     * Saves [player] only once the book changes queued before this call are on disk. Saving first and crashing hard in
+     * between left collected items in the player save and in the book (a duplicate). When the disk does not answer in time
+     * the save is skipped: the older save with the older book stays consistent and the next autosave follows.
+     */
+    fun persistAfterBook(player: Player) {
+        if (BackgroundIo.flush(BOOK_WAIT_MILLIS)) {
+            player.persistNow()
+        } else {
+            logger.warn { "Grand Exchange book not on disk within $BOOK_WAIT_MILLIS ms; save of ${player.username} left to the next autosave." }
+        }
+    }
+
+    private const val BOOK_WAIT_MILLIS = 2_000L
 
     /** Settles a marker left by a crash; see the class comment. */
     fun reconcile(
