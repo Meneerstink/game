@@ -833,6 +833,12 @@ object GrandExchangeInterface {
         player.attr.remove(SELECTION_ATTR)
         player.setVarp(VARP_PAGE, offer.type.ordinal)
         player.setVarp(VARP_SLOT, slot)
+        // GE-AANBOD-DETAILS: script 594 writes "Retrieving details..." and "N/A" while 1109 (the item) is -1; with the item set it shows
+        // the guide price (1114), and the description is the server's text, as on the set-up page ([select]).
+        player.setVarp(VARP_ITEM, offer.itemId)
+        player.setVarp(VARP_GUIDE, offerGuide(service, player.world.definitions.get(ItemDef::class.java, offer.itemId), offer.type))
+        hideGuidePriceWarning(player)
+        sendExamine(player, offer.itemId)
         player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, offer))
         COLLECT.forEach { player.setInterfaceEvents(interfaceId = MAIN, component = it, range = -1..-1, setting = 6) }
     }

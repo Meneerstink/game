@@ -185,6 +185,20 @@ class GrandExchangeOsrsButtonsTests {
         assertEquals(listOf(true), tokenInBook, "the marker is gone from the player save before the offer is in the book on disk")
     }
 
+    /** GE-AANBOD-DETAILS: script 594 shows "Retrieving details..." and "N/A" for a placed offer while varp 1109 (the item) is -1. */
+    @Test
+    fun `viewing a placed offer sends its item, guide price and description`() {
+        val service = newService()
+        val player = newPlayer(service, "seller")
+        service.submit("seller", OfferType.SELL, DRAGON_BONES, 2_000_000, 3, 0)
+        DEFINITIONS.get(ItemDef::class.java, DRAGON_BONES).examine = "test examine"
+        GrandExchangeInterface.viewOffer(player, 0)
+        val def = DEFINITIONS.get(ItemDef::class.java, DRAGON_BONES)
+        assertEquals(DRAGON_BONES, player.varps[GrandExchangeInterface.VARP_ITEM].state)
+        assertEquals(GrandExchangeInterface.offerGuide(service, def, OfferType.SELL), player.varps[GrandExchangeInterface.VARP_GUIDE].state)
+        assertTrue(sent.any { it.toString().contains("test examine") }, "no description sent: $sent")
+    }
+
     /** GE-CRASH-VOLGORDE, tester 03-12: a disk that does not answer in time must never leave a player save newer than the book. */
     @Test
     fun `a stuck disk skips the player save of a collect and the next save follows the book`() {
