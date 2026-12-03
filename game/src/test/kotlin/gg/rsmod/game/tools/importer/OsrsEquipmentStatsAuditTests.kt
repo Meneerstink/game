@@ -19,7 +19,8 @@ class OsrsEquipmentStatsAuditTests {
             OsrsEquipmentStatsAudit.auditImported(YML, SOURCE, MAPPING).filterNot { m ->
                 // Nameless OSRS stack-count variants are cache-only definitions without an items.yml entry.
                 (m.field == "entry" && SOURCE.getValue(m.upstreamId).name == "null") ||
-                    m.localId in IMPORTED_EXCEPTIONS.keys && m.field == "equipment"
+                    m.localId in IMPORTED_EXCEPTIONS.keys && m.field == "equipment" ||
+                    m.localId in CORRUPTED_WEAPONS
             }
         assertTrue(mismatches.isEmpty(), "imported items differ from OSRS:\n" + mismatches.joinToString("\n"))
     }
@@ -89,6 +90,12 @@ class OsrsEquipmentStatsAuditTests {
                 24624 to "Ruinous powers",
             )
 
+        /**
+         * DMM2 corrupted weapons (Voidwaker, dragon claws, Armadyl godsword, twisted bow, Scythe charged/uncharged, dark bow): items.yml
+         * carries the lower OSRS Wiki values from docs/dmm2-research (item pages read 2026-11-16), the cache params differ from those.
+         */
+        private val CORRUPTED_WEAPONS = setOf(24958, 24960, 24962, 24964, 24966, 24967, 24976)
+
         private lateinit var YML: List<com.fasterxml.jackson.databind.JsonNode>
         private lateinit var SOURCE: Map<Int, ModernItemDef>
         private lateinit var MAPPING: Map<Int, Int>
@@ -97,8 +104,18 @@ class OsrsEquipmentStatsAuditTests {
         @JvmStatic
         fun load() {
             YML = OsrsEquipmentStatsAudit.loadYml(File("../data/cfg/items.yml"))
-            SOURCE = OsrsEquipmentStatsAudit.loadSource()
-            MAPPING = OsrsEquipmentStatsAudit.importedMapping()
+            val pinned = OsrsEquipmentStatsAudit.loadSource()
+            val imported = OsrsEquipmentStatsAudit.importedMapping()
+            // Items newer than the pinned build (e.g. 34625 Imbued ancient max cape) are audited against the newer OpenRS2 cache when
+            // this machine has it; without it only those items are left out, never the whole audit.
+            val newer = File(gg.rsmod.game.RspsPaths.root("import-source/openrs2-2762/source/cache"))
+            val missing = imported.values.filter { it !in pinned }.toSet()
+            val extra =
+                if (missing.isEmpty() || !File(newer, "main_file_cache.idx2").isFile) emptyMap()
+                else OsrsEquipmentStatsAudit.loadSource(cache = newer).filterKeys { it in missing }
+            println("imported items newer than the pin: $missing, audited from the newer cache: ${extra.keys}")
+            SOURCE = pinned + extra
+            MAPPING = imported.filterValues { it in SOURCE }
         }
     }
 }

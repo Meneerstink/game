@@ -166,8 +166,8 @@ object OsrsEquipmentStatsAudit {
      * Every decodable build-240 item; ids whose definitions use an opcode the decoder does not know (e.g. 117) are
      * collected in [undecodable] instead of being guessed.
      */
-    fun loadSource(undecodable: MutableList<Int> = mutableListOf()): Map<Int, ModernItemDef> =
-        ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE)).use { reader ->
+    fun loadSource(undecodable: MutableList<Int> = mutableListOf(), cache: File = File(OsrsItemImportTool.SOURCE_CACHE)): Map<Int, ModernItemDef> =
+        ModernCacheReader(cache).use { reader ->
             reader.files(ModernCacheReader.INDEX_CONFIG, ModernCacheReader.CONFIG_GROUP_ITEM)
                 .mapNotNull { (id, bytes) ->
                     val def =
