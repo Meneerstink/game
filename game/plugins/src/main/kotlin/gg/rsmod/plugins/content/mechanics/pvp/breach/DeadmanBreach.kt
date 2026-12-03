@@ -54,6 +54,9 @@ object DeadmanBreach {
     val SUMMONS_OF = gg.rsmod.game.model.attr.AttributeKey<MutableList<gg.rsmod.game.model.entity.Npc>>()
     const val RUBY_BOLT_CAP = 30
     const val LOCAL_SPAWN_RADIUS = 9
+
+    /** How far beyond the spawners' landing squares a player's walk to a landing tile may lead (around a rock, a fence). */
+    const val LANDING_WALK_MARGIN = 12
     const val LOCALISED_MAX_NPCS = 6
     const val REGIONAL_MAX_NPCS = 25
 
@@ -438,8 +441,7 @@ object DeadmanBreach {
     ): Site? {
         val locs = locations ?: loadLocations(world).also { locations = it }
         val l = locs.localised.firstOrNull { it.name.contains(name, ignoreCase = true) } ?: return null
-        val landing = l.spawners.flatMap { s -> around(world, s, LOCAL_SPAWN_RADIUS) }.distinct()
-        return Site(Kind.LOCALISED, l.name, l.multi, l.spawners, landing, LOCALISED_MAX_NPCS)
+        return Site(Kind.LOCALISED, l.name, l.multi, l.spawners, landingOf(world, l.spawners), LOCALISED_MAX_NPCS)
     }
 
     fun open(
@@ -464,8 +466,7 @@ object DeadmanBreach {
                     val single = if (wantedLocal != null) wantedLocal.takeIf { !it.multi } else locs.localised.filter { !it.multi }.randomOrNull()
                     val multi = if (wantedLocal != null) wantedLocal.takeIf { it.multi } else locs.localised.filter { it.multi }.randomOrNull()
                     listOfNotNull(single, multi).map { l ->
-                        val landing = l.spawners.flatMap { s -> around(world, s, LOCAL_SPAWN_RADIUS) }.distinct()
-                        Site(Kind.LOCALISED, l.name, l.multi, l.spawners, landing, LOCALISED_MAX_NPCS)
+                        Site(Kind.LOCALISED, l.name, l.multi, l.spawners, landingOf(world, l.spawners), LOCALISED_MAX_NPCS)
                     }
                 }
                 Kind.REGIONAL -> {
@@ -513,6 +514,40 @@ object DeadmanBreach {
      * for players (a free safespot for them, a trapped monster for the breach). A flood fill over the real collision map keeps
      * every landing on the spawner's side. The spawner tile itself is excluded (the Breach loc stands there).
      */
+    /**
+     * Every landing tile of a localised site: the union of its spawners' [around] fills, kept only where a player can WALK from
+     * the first spawner (where breachtele and the players come in) without leaving the spawners' square plus
+     * [LANDING_WALK_MARGIN]. BREACHES-VOLLEDIG/07 (owner 03-12): each fill is walkable from its OWN spawner, but a spawner across
+     * a fence or a river (Al Kharid Mine 245/673 tiles, Draynor Manor 444/718) put monsters where the players could not get.
+     */
+    fun landingOf(
+        world: World,
+        spawners: List<Tile>,
+    ): List<Tile> {
+        val all = spawners.flatMap { s -> around(world, s, LOCAL_SPAWN_RADIUS) }.distinct()
+        val first = spawners.firstOrNull() ?: return all
+        val m = LOCAL_SPAWN_RADIUS + LANDING_WALK_MARGIN
+        val minX = spawners.minOf { it.x } - m
+        val maxX = spawners.maxOf { it.x } + m
+        val minZ = spawners.minOf { it.z } - m
+        val maxZ = spawners.maxOf { it.z } + m
+        val seen = HashSet<Tile>()
+        val queue = ArrayDeque<Tile>()
+        seen += first
+        queue += first
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            for (direction in gg.rsmod.game.model.Direction.NESW) {
+                val next = current.step(direction)
+                if (next.x < minX || next.x > maxX || next.z < minZ || next.z > maxZ || next in seen) continue
+                if (!world.collision.canStep(current, direction)) continue
+                seen += next
+                queue += next
+            }
+        }
+        return all.filter { it in seen }
+    }
+
     fun around(
         world: World,
         centre: Tile,
