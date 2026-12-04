@@ -11,6 +11,8 @@ import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
 
 /**
  * HUNTER-CORE (OPERATIE FINAL census 28-11; was a 'trap-and-wait' stub that picked the best creature for your level anywhere,
@@ -290,9 +292,7 @@ object Hunter {
             return
         }
         // The rolls first, then one space check for everything (trap + loot), so a full pack never half-pays.
-        val chins = creature.loot.any { it.first == Items.CHINCHOMPA || it.first == Items.RED_CHINCHOMPA }
-        val sigil = chins && gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_HUNTER)
-        val rewards = creature.loot.map { (item, amounts) -> item to (if (sigil) 3 else world.random(amounts)) } + trap.returns.map { it to 1 }
+        val rewards = creature.loot.map { (item, amounts) -> item to catchAmount(player, item, amounts) } + trap.returns.map { it to 1 }
         val needed = rewards.count { (item, _) -> !(player.inventory.contains(item) && world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).stackable) }
         if (player.inventory.freeSlotCount < needed) {
             player.filterableMessage("You don't have enough inventory space.")
@@ -308,6 +308,11 @@ object Hunter {
         player.filterableMessage("You've caught a ${creature.name.lowercase()}.")
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "hunt:${creature.name.lowercase()}")
         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.rollGathering(player) // ONTBREKEND 25
+    }
+
+    internal fun catchAmount(player: Player, item: Int, amounts: IntRange): Int {
+        val chinchompa = item == Items.CHINCHOMPA || item == Items.RED_CHINCHOMPA || item == Items.BLACK_CHINCHOMPA
+        return if (chinchompa && Sigils.effective(player, Sigil.THE_HUNTER)) 3 else player.world.random(amounts)
     }
 
     /** OSRS butterflies: a butterfly net in the hands; a butterfly jar keeps it, without a jar it is released. */

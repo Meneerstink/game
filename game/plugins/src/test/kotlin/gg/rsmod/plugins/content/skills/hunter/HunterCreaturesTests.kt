@@ -1,6 +1,12 @@
 package gg.rsmod.plugins.content.skills.hunter
 
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -9,6 +15,19 @@ import org.junit.Test
 /** HUNTER-CORE (OPERATIE FINAL census 28-11): the trap creatures and butterflies are the OSRS Wiki infobox values. */
 class HunterCreaturesTests {
     private fun c(name: String) = HunterCreatures.ALL.single { it.name == name }
+
+    @Test
+    fun `sigil of the hunter triples every chinchompa catch and leaves other loot alone`() {
+        val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns AttributeMap()
+        every { player.world.random(1..1) } returns 1
+        val chinchompas = listOf(Items.CHINCHOMPA, Items.RED_CHINCHOMPA, Items.BLACK_CHINCHOMPA)
+        chinchompas.forEach { assertEquals(1, Hunter.catchAmount(player, it, 1..1)) }
+
+        player.attr[Sigils.ATTUNED] = Sigil.THE_HUNTER.number.toString()
+        chinchompas.forEach { assertEquals(3, Hunter.catchAmount(player, it, 1..1)) }
+        assertEquals(1, Hunter.catchAmount(player, Items.BONES, 1..1))
+    }
 
     @Test
     fun `every trap creature has its OSRS Wiki level and plain experience - no fixed multiplier on top of the bracket rate`() {
