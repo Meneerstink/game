@@ -77,6 +77,18 @@ class OlmRoomTests {
         assertEquals(60, dealt(right, CombatClass.MELEE))
     }
 
+    /** COX-TESTGATEN/26, OSRS Wiki Chambers of Xeric (points): no points for a regrown claw or the head before the final phase. */
+    @Test fun `regrown claw and pre-final head pay no points`() {
+        assertEquals(false, room.paysPoints(head))
+        assertEquals(true, room.paysPoints(left))
+        assertEquals(true, room.paysPoints(right))
+        @Suppress("UNCHECKED_CAST")
+        val regrown = f("regrown").get(room) as HashSet<Npc>
+        regrown += right
+        assertEquals(false, room.paysPoints(right))
+        assertEquals(true, room.paysPoints(left))
+    }
+
     @Test fun `the head stays at 1 hitpoint before the final stand`() {
         head.setCurrentLifepoints(30)
         assertEquals(29, dealt(head, CombatClass.MELEE, 50))

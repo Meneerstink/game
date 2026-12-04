@@ -136,8 +136,9 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
             val source = hit.source
             if (source is Player && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
             else {
+                val pays = paysPoints(npc)
                 if (!testClear) incoming(npc, hit)
-                if (source is Player) {
+                if (source is Player && pays) {
                     val hpBefore = npc.getCurrentLifepoints()
                     val dealt = minOf(hit.hitmarks.sumOf { it.damage }, hpBefore)
                     // CoX Strategies: damage to an already recovered portion of the portal pays no points.
@@ -152,6 +153,9 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
             }
         }
     }
+
+    /** COX-TESTGATEN/26: false = damage to [npc] right now pays no raid points (OSRS Wiki: regrown Olm claw, Olm head before the final phase). */
+    open fun paysPoints(npc: Npc): Boolean = true
 
     /** A hit about to land on one of the room's npcs; change its damage here (immunities, weaknesses). */
     open fun incoming(npc: Npc, hit: gg.rsmod.game.model.Hit) {}

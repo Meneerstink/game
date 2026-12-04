@@ -71,6 +71,14 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
     private var clench = 0
     private var clenched = false
     private val downAt = HashMap<Npc, Int>()
+    /** Claws that grew back this phase (COX-TESTGATEN/26: damage to them pays no points). Each phase spawns new claw npcs. */
+    private val regrown = HashSet<Npc>()
+
+    override fun paysPoints(npc: Npc): Boolean = when {
+        npc === head -> finalStand()
+        npc in regrown -> false
+        else -> true
+    }
     private class Pool(val obj: GameObject?, var ticks: Int)
     private val pools = HashMap<Pair<Int, Int>, Pool>()
     private val acidUntil = HashMap<Player, Int>()
@@ -178,7 +186,7 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
         leftClaw = spawn(7555, at("left"), speed = 4)
         rightClaw = spawn(7553, at("right"), speed = 4)
         listOfNotNull(head, leftClaw, rightClaw).forEach { fighters.remove(it) }
-        usedThisPhase.clear(); counter = 0; attackWait = 1; direction = MIDDLE
+        usedThisPhase.clear(); regrown.clear(); counter = 0; attackWait = 1; direction = MIDDLE
         clench = 0; clenched = false
         headAnim(intArrayOf(7336, 7374)); leftAnim(intArrayOf(7355, 7365)); locAnim("right", 7351)
     }
@@ -716,6 +724,7 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
         downAt.remove(claw)
         if (!alive(claw) || dead) return
         claw.setCurrentLifepoints(claw.getMaximumLifepoints())
+        regrown += claw
         locAnim(if (claw === leftClaw) "left" else "right", if (claw === leftClaw) 7354 else 7350)
     }
 
