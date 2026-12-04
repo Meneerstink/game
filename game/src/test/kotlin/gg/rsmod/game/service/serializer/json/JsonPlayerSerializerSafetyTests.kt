@@ -21,7 +21,7 @@ class JsonPlayerSerializerSafetyTests {
         assertEquals(home, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to false)) { home })
         assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, mapOf("tutor_intro_seen" to false)) { error("Home is not needed") })
         assertEquals(instance, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to true)) { error("Home is not needed") })
-        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, emptyMap(), home))
+        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, emptyMap()) { error("Home is not needed") })
     }
 
     /** Audit S-13: only names the login decoder accepts can reach the file system. */
