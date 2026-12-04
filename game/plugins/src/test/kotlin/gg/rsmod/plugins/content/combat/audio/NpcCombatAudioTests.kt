@@ -12,6 +12,7 @@ import gg.rsmod.game.model.entity.AreaSound
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.combat.attack.NpcAttacks
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -204,12 +205,31 @@ class NpcCombatAudioTests {
             assertEquals(ref.death, row.death, "death of Kolodion $form")
             assertTrue(row.attack.isEmpty(), "Kolodion $form attacks with the god spell's impact sound only")
         }
-        val greater = NpcCombatAudio.rowFor(4698)!!
-        listOf(998, 999, 1000).forEach { id ->
-            val row = NpcCombatAudio.rowFor(id)!!
-            assertEquals(greater.attack.map { it.id }, row.attack.map { it.id })
-            assertEquals(greater.defend, row.defend)
-            assertEquals(greater.death, row.death)
+        // RuneLite gameval SoundEffectID: DEMON_ATTACK, DEMON_HIT and DEMON_DEATH.
+        listOf(Npcs.OTHAINIAN, Npcs.DOOMION, Npcs.HOLTHION).forEach { id ->
+            val row = assertNotNull(NpcCombatAudio.rowFor(id), "combat sounds for npc $id")
+            assertEquals(listOf(400 to "target"), row.attack.map { it.id to it.on }, "attack of npc $id")
+            assertEquals(404, row.defend, "defend of npc $id")
+            assertEquals(403, row.death, "death of npc $id")
+        }
+    }
+
+    @Test
+    fun `Kolodion's demon forms play the three god spell sounds on hit or splash`() {
+        NpcAttacks.load(tablePath.resolveSibling("npc-attacks.json"))
+        // RuneLite gameval SoundEffectID gives the separate impact and failed spell sounds.
+        val spellSounds = mapOf(
+            "saradomin_strike" to (listOf(1659) to listOf(1656)),
+            "claws_of_guthix" to (listOf(1653) to listOf(1652)),
+            "flames_of_zamorak" to (listOf(1655) to listOf(1654))
+        )
+        for (id in listOf(Npcs.KOLODION_911, 15226)) {
+            val row = assertNotNull(NpcAttacks.rowFor(id), "god spell attacks for npc $id")
+            assertEquals(spellSounds.keys, row.attacks.map { it.id }.toSet(), "spells of npc $id")
+            for (attack in row.attacks) {
+                val actual = attack.impactSounds.map { it.id } to attack.missSounds.map { it.id }
+                assertEquals(spellSounds.getValue(attack.id), actual, "${attack.id} sounds for npc $id")
+            }
         }
     }
 
