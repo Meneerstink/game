@@ -121,6 +121,8 @@ on_command("pray", Privilege.ADMIN_POWER) {
         if (!RuinousPowers.isActive(player, prayer)) RuinousPowers.toggle(player, prayer)
         return@on_command
     }
+    // TESTCMD-PRAY-OFF (T4 05-12): 'off' only worked in the Ruinous book; the normal book said "no prayer 'off'".
+    if (query == "off") { Prayers.deactivateAll(player); return@on_command }
     val prayer = Prayer.values().firstOrNull { it.name.lowercase().replace('_', ' ').contains(query) }
         ?: run { player.message("pray: no prayer '$query' (normal book; Ancient Curses are not supported here)."); return@on_command }
     if (!Prayers.isActive(player, prayer)) player.queue { Prayers.toggle(this, prayer) }
