@@ -26,9 +26,6 @@ on_login {
     FoundationQuests.applyQuestListOrder(player)
 }
 
-// The new-player introduction (TutorIntro): a logout or disconnect mid-tour leaves the player in the hall, intro seen.
-on_logout { TutorIntro.finish(player, interrupted = true) }
-
 // The short quests' fight steps: the owner's kill of a quest foe completes the step (QuestFights).
 on_npc_killed { killer, npc -> QuestFights.onKilled(killer, npc) }
 
@@ -142,36 +139,13 @@ on_command("talknpc", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     gg.rsmod.plugins.content.cmd.conformance.Bots.npcOption(client, npc, option)
 }
 
-on_command("introscene", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
-    val n = player.getCommandArgs().getOrNull(0)?.toIntOrNull()
-    if (n == null) TutorIntro.start(player) else TutorIntro.preview(player, n)
-}
-
-// Camera tuning for the intro (admin): `camworld x z height lookX lookZ lookHeight [rate step]` in world tiles; a rate below
-// 100 glides there. `camworld` alone resets the camera.
-on_command("camworld", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
-    val args = player.getCommandArgs()
-    val relative = args.firstOrNull() == "r"
-    val a = args.mapNotNull { it.toIntOrNull() }.mapIndexed { i, v -> if (!relative) v else when (i) { 0, 3 -> v + player.tile.x; 1, 4 -> v + player.tile.z; else -> v } }
-    if (a.size < 6) {
-        player.resetCamera()
-        return@on_command
-    }
-    val base = player.lastKnownRegionBase ?: return@on_command
-    val rate = a.getOrElse(6) { 100 }
-    val step = a.getOrElse(7) { 0 }
-    player.moveCameraTo(rate, a[0] - base.x, a[1] - base.z, a[2], step)
-    player.cameraLookAt(a[3] - base.x, a[4] - base.z, a[5], step, rate)
-    player.message("camworld from ${a[0]},${a[1]} h${a[2]} look ${a[3]},${a[4]} h${a[5]} rate $rate (base ${base.x},${base.z}, me ${player.tile.x},${player.tile.z})")
-}
-
 on_command("questguide", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     QuestGuideUi.open(player)
 }
 
 // ---------------------------------------------------------------------------------------------- the Quest Guide
 
-// Moved or replaced through data/cfg/new_player.yml (choice_npc) - the later intro sends new players here.
+// Moved or replaced through data/cfg/new_player.yml (choice_npc).
 spawn_npc(
     npc = config.choiceNpc,
     x = config.choiceNpcTile.x,
@@ -245,15 +219,11 @@ suspend fun QueueTask.questGuide() {
         if (QuestBrackets.openChoices(player).isNotEmpty()) menu += "Unlock a bracket storyline." to { chooseStoryline() }
         if (player.attr[SummoningKit.CLAIMED] != true) menu += "Claim my Summoning start." to { claimSummoning() }
         menu += "Where do the quests start?" to { questDirections() }
-        // Owner 2026-10-07: the new-player introduction can be watched again here.
-        if (menu.size < 4) menu += "Show me the introduction again." to { TutorIntro.start(player) }
         menu += "Goodbye." to { }
         val choice = options(*menu.take(5).map { it.first }.toTypedArray(), title = "Quest Tutor")
         val entry = menu.getOrNull(choice - 1) ?: return
         if (entry.first == "Goodbye.") return
         entry.second(this)
-        // The tour runs in its own queue.
-        if (entry.first.startsWith("Show me the introduction")) return
         // Night run 2026-10-08: after the directions (and the travel they offer) the conversation ends - the menu used to
         // open again at the travel's destination, far from the Tutor.
         if (entry.first == "Where do the quests start?") return

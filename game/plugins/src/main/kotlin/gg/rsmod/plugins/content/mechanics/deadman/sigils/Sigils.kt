@@ -35,13 +35,10 @@ object Sigils {
     const val START_PROMPT_RETRY_TICKS = 10
 
     /**
-     * Whether the starting-sigil choice may open now. It is a chat choice that takes the player's attention, so it never opens over
-     * the new-player introduction (its camera tour is a dialogue of its own), while the player is locked, dead, in a fight, has a
-     * window open, or stands in a dangerous (PvP-enabled) area - a player who logs in there is asked once he is in a guarded zone.
+     * Whether the starting-sigil choice may open now: the player needs to be free to act in a guarded area.
      */
     fun quietForStartChoice(player: Player): Boolean =
-        !gg.rsmod.plugins.content.quests.foundation.TutorIntro.isActive(player) &&
-            !player.isLocked() &&
+        !player.isLocked() &&
             !player.isDead() &&
             !gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.inCombat(player) &&
             player.interfaces.getModal() == -1 &&

@@ -15,10 +15,7 @@ import gg.rsmod.plugins.api.ext.isInterfaceVisible
  * started it - because it is decided in [gg.rsmod.game.model.MoveGate] from the source and destination tiles, not per
  * route. Cancel/close keeps the player where they are; "Enter" continues the move.
  *
- * Owner 2026-09-23: the warning is only for a brand-new account, and only until its welcome introduction (starter kit)
- * is finished or skipped ([INTRO], never saved). After that it never shows again, for new and existing accounts alike,
- * unless the player explicitly turns it back on at the Doomsayer or with `warnings` ([ENABLED], saved). The warning's
- * own "don't show again" row switches it off at any time.
+ * Players can turn the warning on at the Doomsayer or with `warnings` ([ENABLED], saved).
  */
 object DangerWarning {
     const val INTERFACE_ID = 382
@@ -44,18 +41,9 @@ object DangerWarning {
         "You are about to enter a <col=ff0000>Dangerous</col> area. Other players can attack you here, and if you die " +
             "you can lose your items. Are you sure you want to continue?"
 
-    /** The new account's welcome introduction is still running (set and cleared by the starter kit, never saved). */
-    val INTRO = AttributeKey<Boolean>()
-
     /** The player explicitly turned the warning back on (Doomsayer / `warnings`); saved with the player. */
     val ENABLED = AttributeKey<Boolean>("danger_warnings_on")
     private val BYPASS_UNTIL = AttributeKey<Int>()
-
-    /**
-     * The Quest Tutor's camera tour is moving the player (owner 2026-10-07: the warning never pops up during the tour).
-     * A one-shot bypass is not enough there: a teleport move passes the gate more than once. Never saved.
-     */
-    val SUPPRESSED = AttributeKey<Boolean>()
 
     /** Opens the warning for a held-back move; installed by `danger_warning.plugin.kts`. */
     var open: ((Player, Tile, Boolean) -> Unit)? = null
@@ -86,18 +74,7 @@ object DangerWarning {
         return true
     }
 
-    fun isActive(player: Player): Boolean = player.attr[INTRO] == true || player.attr[ENABLED] == true
-
-    fun startIntro(player: Player) {
-        player.attr[INTRO] = true
-        syncVarp(player)
-    }
-
-    fun endIntro(player: Player) {
-        if (!player.attr.has(INTRO)) return
-        player.attr.remove(INTRO)
-        syncVarp(player)
-    }
+    fun isActive(player: Player): Boolean = player.attr[ENABLED] == true
 
     fun setActive(
         player: Player,
@@ -107,7 +84,6 @@ object DangerWarning {
             player.attr[ENABLED] = true
         } else {
             player.attr.remove(ENABLED)
-            player.attr.remove(INTRO)
         }
         syncVarp(player)
     }
@@ -140,7 +116,6 @@ object DangerWarning {
     ): Boolean {
         if (player.entityType != EntityType.CLIENT || !player.initiated) return false
         if (!isActive(player)) return false
-        if (player.attr[SUPPRESSED] == true) return false
         if (AreaState.isDangerous(from) || !AreaState.isDangerous(to)) return false
         val bypass = player.attr[BYPASS_UNTIL]
         if (bypass != null) {

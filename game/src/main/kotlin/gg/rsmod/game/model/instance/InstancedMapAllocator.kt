@@ -377,6 +377,8 @@ class InstancedMapAllocator {
          */
         private val VALID_AREA = Area(bottomLeftX = 6400, bottomLeftZ = 0, topRightX = 9600, topRightZ = 6400)
 
+        internal fun isInstanceTile(tile: Tile): Boolean = VALID_AREA.contains(tile)
+
         /** Chunks along one side of a 64-tile region (64 / 8) - not [Chunk.CHUNKS_PER_REGION], the client's 13-chunk view. */
         internal const val CHUNKS_PER_MAP_REGION = Chunk.REGION_SIZE / Chunk.CHUNK_SIZE
 

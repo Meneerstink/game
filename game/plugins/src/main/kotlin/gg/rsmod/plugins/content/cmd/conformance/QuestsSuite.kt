@@ -46,7 +46,6 @@ import gg.rsmod.plugins.content.quests.foundation.QuestHelper
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.foundation.SongOfTheElves
 import gg.rsmod.plugins.content.quests.foundation.TempleAtSenntisten
-import gg.rsmod.plugins.content.quests.foundation.TutorIntro
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 import gg.rsmod.game.tools.importer.QuestGuideInterfaceImportTool as GuideUi
 import gg.rsmod.game.tools.importer.QuestHelperPanelImportTool as HelperPanel
@@ -138,11 +137,7 @@ object QuestsSuite : Conformance.Suite {
         scenario("tutor directions") { tutorDirections(run) }
         scenario("tutor combat 3") { tutorDirections(run, combat = 3) }
         scenario("foe anims") { foeAnims(run) }
-        // Owner 2026-10-07 night run: the Quest Tutor's new-player introduction (TutorIntro).
         scenario("bank seal") { bankSeal(run) }
-        scenario("intro tour") { introTour(run, "intro tour", skipAfter = null, logoutAt = null) }
-        scenario("intro skip") { introTour(run, "intro skip", skipAfter = 2, logoutAt = null) }
-        scenario("intro logout") { introTour(run, "intro logout", skipAfter = null, logoutAt = 3) }
         ClassicQuests.ALL.forEach { classic -> scenario("classic ${classic.key}") { with(ClassicQuests) { play(run, classic) } } }
     }
 
@@ -1340,110 +1335,6 @@ object QuestsSuite : Conformance.Suite {
         val changed = (0 until bot.skills.maxSkills).filter { Math.abs((xpOf(bot)[it] ?: 0.0) - (xp1[it] ?: 0.0)) > 0.5 }
         run.expectTrue(entry, "a second claim pays nothing", changed.isEmpty() && bot.getVarp(Varps.QUEST_POINTS) == qp1, "xp changed in $changed, qp $qp1 -> ${bot.getVarp(Varps.QUEST_POINTS)}")
         run.expectTrue(entry, "the other rows stay open", ChoiceGroup.values().filter { it != group }.all { QuestChoices.chosen(bot, it) == null }, "chosen ${ChoiceGroup.values().map { QuestChoices.chosen(bot, it)?.name }}")
-    }
-
-    /** The Quest Tutor's directions: "Where do the quests start?" -> King's Ransom -> "Send me to ..." (382 + teleport). */
-    /**
-     * The new-player introduction (owner 2026-10-07): a fresh account watches the Quest Tutor's camera tour with real
-     * input (Click here to continue, the "Next / Skip" choice after every stop). Measured every tick: the player is locked
-     * and invisible (nothing can attack an invisible pawn), the Dangerous-area warning (382) never opens; every stop is
-     * reached (the player stands at the stop's tile, in the house for the house stop); at the end the player stands in
-     * front of the Tutor, unlocked and visible, "Choose your path" is open, the intro is marked seen, the Quest Helper is
-     * left to the player, only the Deadman starter pack was added and no experience changed (quests run 2026-10-10: the
-     * guard scene now comes before stop 0). [skipAfter]: "Skip" after that stop.
-     * [logoutAt]: the client closes (Player.requestLogout) during that stop - the player must end in the hall, intro seen.
-     */
-    private suspend fun QueueTask.introTour(
-        run: Conformance.Run,
-        entry: String,
-        skipAfter: Int?,
-        logoutAt: Int?,
-    ) {
-        val guide = guideNpc(run, entry) ?: return
-        val bot = run.bot(standNear(run, guide.tile), "QINTRO")
-        freshAccount(bot)
-        bot.attr.remove(TutorIntro.SEEN)
-        wait(2)
-        val itemsBefore = (0 until bot.inventory.capacity).mapNotNull { bot.inventory[it]?.let { i -> "${i.id}x${i.amount}" } }.sorted()
-        val xpBefore = xpOf(bot)
-        TutorIntro.start(bot)
-        val scenes = TutorIntro.SCENES
-        val reached = BooleanArray(scenes.size)
-        // The guard scene comes first (owner 2026-10-08) and its "Next / Skip" choice leads to stop 0: -1 is the guard scene.
-        var scene = -1
-        var hiddenEveryTick = true
-        var notHidden = ""
-        var warning = false
-        var loggedOut = false
-        // After the last choice (or Skip) the player is back in front of the Tutor: the closing fade plays with the player
-        // already unlocked and visible in the hall (restore runs behind the black screen).
-        var ending = false
-        var ticks = 0
-        while (ticks++ < 1500) {
-            wait(1)
-            val active = TutorIntro.isActive(bot)
-            if (!active) break
-            if (!ending && (bot.lock != gg.rsmod.game.model.LockState.FULL_WITH_LOGOUT || !bot.invisible)) {
-                if (hiddenEveryTick) notHidden = "t$ticks scene $scene lock=${bot.lock} invisible=${bot.invisible}"
-                hiddenEveryTick = false
-            }
-            if (bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)) warning = true
-            val s = scenes.getOrNull(scene)
-            if (s != null) {
-                val there = if (s.house) gg.rsmod.plugins.content.areas.poh.PlayerHouse.isSafeTile(bot.tile) else bot.tile.isWithinRadius(s.stand, 1)
-                if (there) reached[scene] = true
-            }
-            if (logoutAt != null && scene == logoutAt && reached[scene] && !loggedOut) {
-                loggedOut = true
-                bot.requestLogout()
-                continue
-            }
-            val chat = chatOpen(bot)
-            if (chat == -1) continue
-            if (isOptions(chat)) {
-                val skip = skipAfter != null && scene >= skipAfter && scene >= 0
-                Bots.answerOption(bot, if (skip) 2 else 1)
-                if (skip || scene == scenes.size - 1) ending = true
-                scene++
-            } else {
-                Bots.inject(bot, ResumePauseButtonMessage(chat, continueComponent(chat), -1))
-            }
-            wait(1)
-        }
-        // The closing lines and the window come after the last scene's choice.
-        var n = 0
-        while (n++ < 40 && TutorIntro.isActive(bot)) {
-            wait(1)
-            val chat = chatOpen(bot)
-            if (chat != -1 && !isOptions(chat)) Bots.inject(bot, ResumePauseButtonMessage(chat, continueComponent(chat), -1))
-        }
-        wait(2)
-        val last = when {
-            logoutAt != null -> logoutAt
-            skipAfter != null -> skipAfter
-            else -> scenes.size - 1
-        }
-        run.expectTrue(entry, "the tour ended (finished, skipped or interrupted)", !TutorIntro.isActive(bot), "after $ticks ticks, scene $scene")
-        run.expectTrue(entry, "locked and invisible (cannot be attacked) every tick of every stop", hiddenEveryTick, notHidden)
-        run.expectTrue(entry, "the Dangerous-area warning (382) never opened during the tour", !warning, "")
-        val missing = (0..last).filter { !reached[it] }.map { scenes[it].title }
-        run.expectTrue(entry, "every stop up to '${scenes[last].title}' was reached", missing.isEmpty(), "missing $missing")
-        run.expectTrue(entry, "ends in front of the Quest Tutor", bot.tile == TutorIntro.endTile(), "bot at ${bot.tile.x},${bot.tile.z},${bot.tile.height}")
-        run.expectTrue(entry, "unlocked and visible again", bot.lock == gg.rsmod.game.model.LockState.NONE && !bot.invisible, "lock=${bot.lock} invisible=${bot.invisible}")
-        run.expectTrue(entry, "the intro is marked seen (saved attribute)", bot.attr[TutorIntro.SEEN] == true, "${bot.attr[TutorIntro.SEEN]}")
-        run.expectTrue(entry, "the Dangerous-area warning's intro window is closed", bot.attr[DangerWarning.INTRO] != true && bot.attr[DangerWarning.SUPPRESSED] != true, "intro=${bot.attr[DangerWarning.INTRO]} suppressed=${bot.attr[DangerWarning.SUPPRESSED]}")
-        // TutorIntro (owner): the tour ends at the Tutor with "Choose your path" open - the Quest Helper is the player's own choice.
-        run.expectTrue(entry, "the Quest Helper is left to the player (nothing tracked)", QuestHelper.tracked(bot) == null, "tracked ${QuestHelper.tracked(bot)?.name}")
-        if (logoutAt == null) {
-            run.expectTrue(entry, "Choose your path (${QuestGuideUi.INTERFACE_ID}) is open at the end", bot.interfaces.isVisible(QuestGuideUi.INTERFACE_ID), describeScreen(run, bot))
-        }
-        val itemsAfter = (0 until bot.inventory.capacity).mapNotNull { bot.inventory[it]?.let { i -> "${i.id}x${i.amount}" } }.sorted()
-        // Owner 2026-10-08: the Deadman starter pack is a new player's only item, handed out once the first introduction is over.
-        val pack = gg.rsmod.plugins.content.newplayer.NewPlayerConfig.current.starterChestItem
-        val expected = (itemsBefore + "${pack}x1").sorted()
-        run.expectTrue(entry, "only the Deadman starter pack was added", itemsAfter == expected, "before $itemsBefore after $itemsAfter", rule = "NewPlayerStart.grantStarterPack after the first introduction")
-        val xpChanged = xpOf(bot).filter { (k, v) -> v != xpBefore[k] }.keys
-        run.expectTrue(entry, "no experience changed", xpChanged.isEmpty(), "skills $xpChanged")
     }
 
     /**

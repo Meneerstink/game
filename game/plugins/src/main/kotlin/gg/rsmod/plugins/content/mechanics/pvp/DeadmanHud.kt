@@ -98,19 +98,9 @@ object DeadmanHud {
      */
     fun zoneText(player: Player): String = zoneText(zoneLabel(player), hudCombatLevel(player), player.zoneTile().isMulti(player.world))
 
-    /**
-     * Owner 2026-10-22: the intro's chase showed the new player's own "3-17" under the zone; during the introduction the box shows
-     * the bracket of the fight on screen - combat [INTRO_SCENE_COMBAT] (74-102).
-     */
-    const val INTRO_SCENE_COMBAT = 88
-
     /** DMM-ARMAGEDDON D8: a bracket never goes down, so the box shows the highest bracket reached (lowest level of it at least). */
     fun hudCombatLevel(player: Player): Int =
-        if (gg.rsmod.plugins.content.quests.foundation.TutorIntro.isActive(player)) {
-            INTRO_SCENE_COMBAT
-        } else {
-            maxOf(player.combatLevel, DeadmanBrackets.of(player).levels.first)
-        }
+        maxOf(player.combatLevel, DeadmanBrackets.of(player).levels.first)
 
     fun zoneText(
         label: String,
@@ -214,9 +204,7 @@ object DeadmanHud {
         val previousState = player.attr[LAST_STATE_ATTR]
         if (previousState != state) {
             player.attr[LAST_STATE_ATTR] = state
-            // Not for a hidden intro watcher (DangerWarning.SUPPRESSED, TutorIntro): moved into the scene's Wilderness copy and out
-            // of it, he found the warning twice in his chat after the introduction (run 2026-10-09 00:47).
-            if (previousState == State.GUARDED && player.attr[DangerWarning.SUPPRESSED] != true) {
+            if (previousState == State.GUARDED) {
                 // Owner 2026-09-23: the warning must stand out in the chatbox - red.
                 player.message("<col=ff0000>$DANGER_WARNING</col>")
             }

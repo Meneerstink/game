@@ -82,6 +82,7 @@ class FirstLoginTests {
         assertEquals(spawn, client.tile)
         assertEquals(LockState.NONE, client.lock)
         assertFalse(client.invisible)
+        assertEquals(-1, client.interfaces.getModal())
         assertTrue(messages.none { it is MinimapToggleMessage && it.state != 0 })
         assertTrue(messages.filterIsInstance<MessageGameMessage>().none { it.message.startsWith("${ClientHud.PREFIX}cine|") })
     }

@@ -119,7 +119,7 @@ class SpellbookSwitchSoundTests {
 
     @Test
     fun `no altar or npc route switches the book outside Spellbooks select`() {
-        val allowed = setOf("Spellbooks.kt", "SpellbookSwap.kt", "IntroGuardScene.kt", "PlayerExt.kt")
+        val allowed = setOf("Spellbooks.kt", "SpellbookSwap.kt", "PlayerExt.kt")
         val offenders =
             File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" || it.extension == "kts" }
                 .filter { it.name !in allowed }

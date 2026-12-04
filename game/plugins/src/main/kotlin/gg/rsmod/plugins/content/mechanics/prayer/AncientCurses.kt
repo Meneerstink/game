@@ -1188,17 +1188,9 @@ object AncientCurses {
     private val CURSE_PROC_CYCLE_ATTR = AttributeKey<MutableMap<AncientCurse, Int>>()
 
     /**
-     * Only the new-player intro's pker actor (IntroGuardScene, owner 2026-10-08 "with every hit we want to see the leeches"):
-     * his curses skip the cooldown above and the proc roll, so every landed hit shows a leech. Real players never carry it.
+     * The curses conformance bots use this to exercise proc effects deterministically.
      */
     val SCENE_ALWAYS_PROC = AttributeKey<Boolean>()
-
-    /**
-     * The intro pker's weapons whose hits show no Sap/Leech (owner 2026-10-10: the leech animation hid the Voidwaker and
-     * Armadyl godsword specs and the Morrigan's javelin throw; on every barrage and crossbow hit it stays). Read from the
-     * weapon in hand when the hit is dealt (PawnExt.dealHit), not when it lands - the scene switches weapons in between.
-     */
-    val SCENE_NO_LEECH_WEAPONS = AttributeKey<Set<Int>>()
 
     private fun cooldownTicks(curse: AncientCurse): Int =
         if (curse == AncientCurse.LEECH_SPECIAL_ATTACK) LEECH_SPECIAL_COOLDOWN_TICKS else SAP_LEECH_COOLDOWN_TICKS
@@ -1249,7 +1241,6 @@ object AncientCurses {
         target: Pawn,
         damage: Int,
         style: CombatClass = CombatClass.MELEE,
-        sapLeech: Boolean = true,
     ) {
         if (attacker !is Player || damage <= 0) return
         val active = activeCurses(attacker)
@@ -1257,9 +1248,6 @@ object AncientCurses {
         if (active.contains(AncientCurse.SOUL_SPLIT)) {
             applySoulSplit(attacker, target, damage)
         }
-        // [SCENE_NO_LEECH_WEAPONS]: the intro pker's spec and javelin hits.
-        if (!sapLeech) return
-
         fun tryCurse(curse: AncientCurse): Boolean {
             val scene = attacker.attr[SCENE_ALWAYS_PROC] == true
             if (!active.contains(curse) || (!scene && (!offCooldown(attacker, curse) || !attacker.world.percentChance(curse.activationChancePercent)))) return false
@@ -1432,9 +1420,7 @@ object AncientCurses {
         target: Pawn,
         curse: AncientCurse,
     ) {
-        // The intro scene's leech on every hit (SCENE_ALWAYS_PROC) took the place of the pker's Armadyl godsword spec animation
-        // (owner 2026-10-08 "the ancient curses animation overridden it"): there it never replaces an attack animation still
-        // playing; the graphic, projectile and sounds stay. Real players keep Novite's unconditional animation (1 in 7 rolls).
+        // Conformance bots can force a proc without replacing their current attack animation.
         curse.castAnimation?.let { attacker.animate(it, priority = attacker.attr[SCENE_ALWAYS_PROC] != true) }
         curse.castGraphic?.let { attacker.graphic(it) }
         curse.projectileGraphic?.let {

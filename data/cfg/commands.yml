@@ -166,11 +166,6 @@
   usage: "::camshake <frequency> <index> <time> <center> <amplitude>"
   description: "Dev tool: shake your camera."
   example: "::camshake 4 2 10 0 25"
-- name: camworld
-  rank: admin
-  usage: "::camworld [r] <x> <z> <height> <lookX> <lookZ> <lookHeight> [rate] [step]"
-  description: "Dev tool: place the camera at world tiles and aim it; no arguments resets it."
-  example: "::camworld 3222 3210 800 3222 3218 200"
 - name: change
   rank: admin
   usage: "::change"
@@ -447,11 +442,6 @@
   usage: "::interface <interfaceId>"
   description: "Dev tool: open an interface by id."
   example: "::interface 214"
-- name: introscene
-  rank: admin
-  usage: "::introscene [scene number]"
-  description: "Play the new-player intro tour, or preview one scene of it."
-  example: "::introscene 2"
 - name: invisible
   rank: admin
   usage: "::invisible"

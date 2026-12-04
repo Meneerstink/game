@@ -133,9 +133,7 @@ on_world_init {
                     // A lock that outlives any real action (cutscenes, agility, deaths take seconds, not half a minute):
                     // the player can no longer click anything - an action that never unlocked (a thrown plugin, a lost queue).
                     val since = lockSince[p.username]
-                    // The Quest Tutor's camera tour is a deliberate lock, never a stuck action (TutorIntro: 3-4 minutes, the hidden player waits at each camera stop).
-                    val touring = gg.rsmod.plugins.content.quests.foundation.TutorIntro.isActive(p)
-                    if (p.lock == gg.rsmod.game.model.LockState.NONE || touring) {
+                    if (p.lock == gg.rsmod.game.model.LockState.NONE) {
                         lockSince.remove(p.username)
                     } else if (since == null) {
                         lockSince[p.username] = world.currentCycle
@@ -144,7 +142,7 @@ on_world_init {
                             "${p.username} has been locked (${p.lock}) for ${world.currentCycle - since} ticks - cannot act; last click: ${(p as? gg.rsmod.game.model.entity.Client)?.gameSystem?.lastAction}"
                         }
                     }
-                    if (!touring && stuck(p.tile)) {
+                    if (stuck(p.tile)) {
                         reportOnce("p:${p.username}:${p.tile}", Trace.Cat.NPCPATH) { "stuck: ${p.username} at ${p.tile.x},${p.tile.z},${p.tile.height} cannot step north, east, south or west" }
                     }
                 }

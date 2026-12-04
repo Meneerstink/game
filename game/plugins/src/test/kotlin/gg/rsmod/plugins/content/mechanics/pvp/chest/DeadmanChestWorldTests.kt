@@ -250,7 +250,7 @@ class DeadmanChestWorldTests {
 
         val newbie = player("newbie", beside(tile))
         giveRisk(newbie)
-        BeginnerProtection.grantAfterIntro(newbie)
+        BeginnerProtection.grantForFirstLogin(newbie)
         assertTrue("precondition: protected", BeginnerProtection.isProtected(newbie))
         DeadmanChestWorld.beginOpen(newbie, chest.tile)
         assertEquals(DeadmanChest.MSG_PROTECTED, messages(newbie).last())

@@ -11,10 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/**
- * Owner 2026-09-23: the Dangerous-area warning shows on every Safe -> Dangerous move, but only while a new account's welcome
- * introduction runs; afterwards (and for existing accounts) never, unless the player turns it back on.
- */
 class DangerWarningTests {
     /** Grand Exchange home square (guarded) and the Wilderness just north of Edgeville (dangerous). */
     private val safe = Tile(3165, 3487, 0)
@@ -22,7 +18,7 @@ class DangerWarningTests {
 
     private var cycle = 1000
 
-    private fun player(intro: Boolean = true): Player {
+    private fun player(enabled: Boolean = true): Player {
         val world = mockk<World>(relaxed = true)
         every { world.currentCycle } answers { cycle }
         val p = mockk<Player>(relaxed = true)
@@ -30,7 +26,7 @@ class DangerWarningTests {
         every { p.world } returns world
         every { p.entityType } returns EntityType.CLIENT
         every { p.initiated } returns true
-        if (intro) DangerWarning.startIntro(p)
+        if (enabled) DangerWarning.setActive(p, true)
         return p
     }
 
@@ -41,7 +37,7 @@ class DangerWarningTests {
     }
 
     @Test
-    fun `safe to dangerous warns during the intro, every other direction does not`() {
+    fun `safe to dangerous warns when enabled, every other direction does not`() {
         val p = player()
         assertTrue(DangerWarning.needsWarning(p, safe, dangerous))
         assertFalse(DangerWarning.needsWarning(p, dangerous, safe))
@@ -50,11 +46,8 @@ class DangerWarningTests {
     }
 
     @Test
-    fun `existing accounts and finished intros never warn`() {
-        assertFalse(DangerWarning.needsWarning(player(intro = false), safe, dangerous))
-        val p = player()
-        DangerWarning.endIntro(p)
-        assertFalse(DangerWarning.needsWarning(p, safe, dangerous))
+    fun `warning stays off by default`() {
+        assertFalse(DangerWarning.needsWarning(player(enabled = false), safe, dangerous))
     }
 
     @Test
@@ -79,7 +72,6 @@ class DangerWarningTests {
         DangerWarning.setActive(p, false)
         assertFalse(DangerWarning.needsWarning(p, safe, dangerous))
         DangerWarning.setActive(p, true)
-        DangerWarning.endIntro(p)
         assertTrue(DangerWarning.needsWarning(p, safe, dangerous))
     }
 

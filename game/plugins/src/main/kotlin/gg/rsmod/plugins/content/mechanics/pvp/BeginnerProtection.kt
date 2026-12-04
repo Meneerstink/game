@@ -43,12 +43,8 @@ object BeginnerProtection {
     fun isProtected(player: Player): Boolean =
         player.timers.has(NEW_PLAYER_PROTECTION_TIMER) && player.attr[PROTECTION_FORFEITED_ATTR] != true
 
-    /**
-     * N212 (owner 2026-10-22: hide and pause it during the intro): the 60 minutes start when a new player's introduction is over -
-     * finished, skipped or interrupted ([gg.rsmod.plugins.content.quests.foundation.TutorIntro.finish], first time only) - so the
-     * intro neither shows a "Protected" row nor uses up protection time.
-     */
-    fun grantAfterIntro(player: Player) {
+    /** The new character's full budget is available before the regular login hooks run. */
+    fun grantForFirstLogin(player: Player) {
         player.timers[NEW_PLAYER_PROTECTION_TIMER] = PROTECTION_CYCLES
     }
 

@@ -858,22 +858,17 @@ suspend fun QueueTask.darkanForceMove(
  *    the wall - the Void port's underground exactMove did, owner 2026-10-04);
  *  - one tick later a forced move off [farHole] onto [landing] with the climb-up animation 2591 (Void's exit timing:
  *    start 15, speed 33 client cycles) - he climbs out onto the landing instead of standing on the hole.
- * [underground] / [surfacing] run when he goes under and comes up (the intro's guard scene cuts its camera there).
  */
 suspend fun QueueTask.underwallTunnelCrawl(
     player: Player,
     hole: Tile,
     farHole: Tile,
     landing: Tile,
-    underground: () -> Unit = {},
-    surfacing: () -> Unit = {},
 ) {
     darkanForceMove(player, hole, startCycles = 5, speedCycles = 35, anim = UNDERWALL_CLIMB_DOWN)
     player.moveTo(farHole)
     player.animate(UNDERWALL_CRAWL)
-    underground()
     wait(1)
-    surfacing()
     darkanForceMove(player, landing, startCycles = 15, speedCycles = 33, anim = UNDERWALL_CLIMB_UP, direction = Direction.between(farHole, landing))
 }
 
