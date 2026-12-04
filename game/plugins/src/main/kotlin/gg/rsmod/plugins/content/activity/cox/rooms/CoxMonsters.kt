@@ -94,6 +94,25 @@ object CoxMonsters {
 
     fun of(osrs: Int): CoxMonster? = BY_ID[osrs]
 
+    /** One HP per interval, from Mod Ash (9 July 2026, quoted in the Wiki's Jewelled Crab references). */
+    fun hitpointRegenInterval(osrs: Int): Int? = when (osrs) {
+        in 7569..7572 -> 8 // Guardians
+        in 7561..7563 -> 15 // Muttadiles
+        in 7565..7567 -> 10 // Vasa
+        7568 -> 9 // Vasa's crystal
+        in 7540..7545 -> 15 // Tekton
+        7573, 7574 -> 20 // Shamans
+        in 7604..7606 -> 25 // Skeletal mystics
+        in 7576..7579 -> 1 // Jewelled crabs
+        in 7530..7532 -> 10 // Vespula
+        7533 -> 45 // Abyssal portal
+        7538 -> 16 // Flying vespine soldier
+        in 7534..7537, 7539 -> null // Lux grubs and walking soldiers
+        in 7550..7555 -> null // The Great Olm's recovery is controlled by its encounter phases.
+        7586 -> 100 // Icefiend
+        else -> if (osrs in BY_ID) 100 else null
+    }
+
     private fun isqrt(x: Int) = kotlin.math.sqrt(x.toDouble()).toInt()
 
     fun scale(osrs: Int, s: CoxScaling): CoxScaled? {

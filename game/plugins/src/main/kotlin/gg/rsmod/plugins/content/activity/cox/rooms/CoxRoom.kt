@@ -48,6 +48,8 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
     /** prepareAttack overwrites combatDef.attackStyleType with the last style (a cast left MAGIC there: 'Invalid combat style'). */
     private val meleeStyleOf = HashMap<Npc, StyleType>()
     private val bossOf = HashMap<Npc, Boolean>()
+    private data class HitpointRegen(val interval: Int, var dueAt: Int)
+    private val hitpointRegen = HashMap<Npc, HitpointRegen>()
     val npcs = mutableListOf<Npc>()
     private val deadSeen = HashSet<Npc>()
     private val locs = mutableListOf<GameObject>()
@@ -60,6 +62,7 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
 
     /** Points this room has paid; capped at [pointsCap] (tsps: 5 x the room's monsters' hitpoints, +5%, unverified). */
     private var paid = 0
+    private var lowestPortalHp = Int.MAX_VALUE
     protected var pointsCap = 0
 
     open fun load() {}
@@ -104,6 +107,11 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
     fun configure(npc: Npc, osrsNpc: Int, speed: Int = 4, deathSeq: Int = -1, meleeStyle: StyleType = StyleType.CRUSH, keepHp: Boolean = false) {
         osrsOf[npc] = osrsNpc
         meleeStyleOf[npc] = meleeStyle
+        val regenInterval = CoxMonsters.hitpointRegenInterval(osrsNpc)
+        if (regenInterval == null) hitpointRegen.remove(npc)
+        else if (!keepHp || hitpointRegen[npc]?.interval != regenInterval) {
+            hitpointRegen[npc] = HitpointRegen(regenInterval, tick + regenInterval)
+        }
         val monster = CoxMonsters.of(osrsNpc)
         bossOf[npc] = monster?.boss ?: false
         val scaled = CoxMonsters.scale(osrsNpc, scaling())
@@ -123,14 +131,22 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
         npc.combatDef.stats.forEachIndexed { i, level -> npc.stats.setMaxLevel(i, level); npc.stats.setCurrentLevel(i, level) }
         npc.setCurrentLifepoints(if (keepHp && hp > 0) hp.coerceAtMost(npc.getMaximumLifepoints()) else npc.getMaximumLifepoints())
         if (!keepHp) pointsCap += CoxDuration.pointsFor(npc.getMaximumLifepoints(), bossOf[npc] == true) * 105 / 100
+        if (osrsNpc == 7533 && !keepHp) lowestPortalHp = npc.getCurrentLifepoints()
         npc.hitModifier = { hit ->
             val source = hit.source
             if (source is Player && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
             else {
                 if (!testClear) incoming(npc, hit)
                 if (source is Player) {
-                    val dealt = minOf(hit.hitmarks.sumOf { it.damage }, npc.getCurrentLifepoints())
-                    val points = CoxDuration.pointsFor(dealt, bossOf[npc] == true).coerceAtMost((pointsCap - paid).coerceAtLeast(0))
+                    val hpBefore = npc.getCurrentLifepoints()
+                    val dealt = minOf(hit.hitmarks.sumOf { it.damage }, hpBefore)
+                    // CoX Strategies: damage to an already recovered portion of the portal pays no points.
+                    val pointDamage = if (osrsNpc == 7533) {
+                        val previousLow = minOf(lowestPortalHp, hpBefore)
+                        lowestPortalHp = minOf(previousLow, hpBefore - dealt)
+                        previousLow - lowestPortalHp
+                    } else dealt
+                    val points = CoxDuration.pointsFor(pointDamage, bossOf[npc] == true).coerceAtMost((pointsCap - paid).coerceAtLeast(0))
                     if (points > 0) { paid += points; raid.addPoints(source.username, points) }
                 }
             }
@@ -142,6 +158,7 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
 
     fun remove(npc: Npc) {
         npcs.remove(npc); osrsOf.remove(npc); bossOf.remove(npc); CoxRooms.owner.remove(npc)
+        hitpointRegen.remove(npc)
         if (npc.isSpawned()) world.remove(npc)
     }
 
@@ -159,6 +176,15 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
         events.removeAll(due.toSet())
         due.forEach { if (!closed) it.action() }
         if (!closed) onTick()
+        if (!closed && !completed) {
+            hitpointRegen.forEach { (npc, regen) ->
+                if (tick >= regen.dueAt && alive(npc)) {
+                    regen.dueAt = tick + regen.interval
+                    val hp = npc.getCurrentLifepoints()
+                    if (hp < npc.getMaximumLifepoints()) npc.setCurrentLifepoints(hp + 1)
+                }
+            }
+        }
         tick++
     }
 
