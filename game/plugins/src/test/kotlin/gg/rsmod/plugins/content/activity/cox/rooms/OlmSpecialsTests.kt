@@ -1,7 +1,9 @@
 package gg.rsmod.plugins.content.activity.cox.rooms
 
+import gg.rsmod.game.model.Hit
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.instance.InstancedMap
@@ -46,6 +48,40 @@ class OlmSpecialsTests {
     private fun cycle(room: CoxRoom, n: Int) {
         val m = CoxRoom::class.java.declaredMethods.first { it.name.startsWith("cycle") }.apply { isAccessible = true }
         repeat(n) { m.invoke(room) }
+    }
+
+    @Test fun `the left claw completes its clench animation before switching to the clenched pose`() {
+        val room = room()
+        val left = Npc(2, Tile(3200, 3210), world).also { it.setCurrentLifepoints(1000) }
+        val right = Npc(3, Tile(3200, 3190), world).also { it.setCurrentLifepoints(1000) }
+        cls.getDeclaredField("leftClaw").apply { isAccessible = true }.set(room, left)
+        cls.getDeclaredField("rightClaw").apply { isAccessible = true }.set(room, right)
+        every { room.onTick() } returns Unit
+        every { room["locAnim"]("left", any<Int>()) } returns Unit
+        val hit = Hit.Builder().addHit(60, 0).build().also { it.sourceCombatClass = CombatClass.MELEE }
+
+        room.incoming(left, hit)
+        cycle(room, 2)
+        verify(exactly = 1) { room["locAnim"]("left", 7360) }
+        cycle(room, 1)
+        verify(exactly = 0) { room["locAnim"]("left", 7361) }
+        cycle(room, 1)
+        verify(exactly = 1) { room["locAnim"]("left", 7361) }
+    }
+
+    @Test fun `the left claw completes its release animation before returning to idle`() {
+        val room = room()
+        val left = Npc(2, Tile(3200, 3210), world).also { it.setCurrentLifepoints(1000) }
+        cls.getDeclaredField("leftClaw").apply { isAccessible = true }.set(room, left)
+        cls.getDeclaredField("clench").apply { isAccessible = true }.setInt(room, 1)
+        every { room["locAnim"]("left", any<Int>()) } returns Unit
+
+        cycle(room, 1)
+        verify(exactly = 1) { room["locAnim"]("left", 7362) }
+        cycle(room, 1)
+        verify(exactly = 0) { room["locAnim"]("left", 7355) }
+        cycle(room, 1)
+        verify(exactly = 1) { room["locAnim"]("left", 7355) }
     }
 
     @Test fun `crystal burst hits 10-40 whoever is still on the crystal 3 ticks later and nobody who stepped off`() {

@@ -200,7 +200,16 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
         if (!finalStand() && h.getCurrentLifepoints() < h.getMaximumLifepoints() && tick % 5 == 0) h.setCurrentLifepoints(h.getMaximumLifepoints())
         if (clench > 0 && --clench == 0) {
             clenched = false
-            if (lastPhase()) leftAnim(intArrayOf(7355, 7365)) else { locAnim("left", 7362); later(1) { leftAnim(intArrayOf(7355, 7365)) } }
+            if (alive(leftClaw)) {
+                if (lastPhase()) {
+                    leftAnim(intArrayOf(7355, 7365))
+                } else {
+                    locAnim("left", 7362)
+                    later(CLAW_TRANSITION_TICKS) {
+                        if (!clenched && alive(leftClaw)) leftAnim(intArrayOf(7355, 7365))
+                    }
+                }
+            }
         }
         for ((claw, at) in downAt.toList()) if (tick >= at) regrow(claw)
         if (transitioning) return
@@ -704,7 +713,14 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
         if (npc === leftClaw && !clenched && !lastPhase() && alive(rightClaw) && dealt >= (npc.getMaximumLifepoints() + 19) / 20) {
             clenched = true; clench = 45
             olmRaiders().forEach { it.message("The Great Olm's left claw clenches to protect itself temporarily.") }
-            later(1) { locAnim("left", 7360); later(1) { locAnim("left", 7361) } }
+            later(1) {
+                if (clenched && alive(leftClaw) && !rightGone) {
+                    locAnim("left", 7360)
+                    later(CLAW_TRANSITION_TICKS) {
+                        if (clenched && alive(leftClaw) && !rightGone) locAnim("left", 7361)
+                    }
+                }
+            }
         }
         // The head can't die before the final stand; in the last phase a fallen claw comes back unless the other falls within 34 ticks.
         val lethal = dealt >= npc.getCurrentLifepoints()
@@ -829,6 +845,8 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
     fun testKill() { if (!risen) { risen = true; rise() }; later(8) { finalStandStarted = true; phase = totalPhases; head?.let { h -> h.setCurrentLifepoints(0); onNpcDeath(h); remove(h) } } }
 
     companion object {
+        // The clench and release sequences (7360 and 7362) each take 60 client cycles.
+        private const val CLAW_TRANSITION_TICKS = 2
         const val LEFT = 0
         const val SOUTH = 0
         const val MIDDLE = 1
