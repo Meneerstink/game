@@ -163,6 +163,14 @@ enum class WeaponCombatData(
         AttackStyleData(CombatStyle.FOURTH, WeaponStyle.DEFENSIVE, StyleType.STAB, XpMode.DEFENCE_XP),
     ),
 
+    // HERCONTROLE-COX/11: OSRS Wiki Weapons/Categories "Bulwark": Pummel (crush, accurate, Attack) / Block (no attack; the defensive
+    // box, DinhsBulwark.blocking). Block's xp mode is never used: the Block style cannot attack.
+    BULWARK(
+        arrayOf(WeaponType.BULWARK),
+        AttackStyleData(CombatStyle.FIRST, WeaponStyle.ACCURATE, StyleType.CRUSH, XpMode.ATTACK_XP),
+        AttackStyleData(CombatStyle.SECOND, WeaponStyle.DEFENSIVE, StyleType.CRUSH, XpMode.DEFENCE_XP),
+    ),
+
     SLING(
         arrayOf(WeaponType.SLING),
         AttackStyleData(CombatStyle.FIRST, WeaponStyle.ACCURATE, StyleType.RANGED, XpMode.RANGED_XP),

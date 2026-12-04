@@ -43,4 +43,10 @@ enum class WeaponType(
      * Block - OSRS Wiki Weapons/Categories "Partisan" (Keris partisan + ornaments). Category 28 = first case free in 1142 (1-27 taken).
      */
     PARTISAN(id = 28),
+
+    /**
+     * HERCONTROLE-COX/11: client style set 29 (added to clientscript 1142 by BulwarkStyleSetTool): Pummel / Block - OSRS Wiki
+     * Weapons/Categories "Bulwark" (Dinh's bulwark). Was the 667 hammer set Pound / Pummel / Block.
+     */
+    BULWARK(id = 29),
 }

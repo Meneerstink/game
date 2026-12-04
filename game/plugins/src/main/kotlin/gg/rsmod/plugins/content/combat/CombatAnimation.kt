@@ -170,6 +170,15 @@ enum class CombatAnimation(
         weaponType = WeaponType.BLADED_STAFF,
     ),
 
+    // Dinh's bulwark (HERCONTROLE-COX/11): its own OSRS looks come from OsrsWeaponLooks; this is the generic fallback it had as a hammer.
+    BULWARK(
+        style(CombatStyle.FIRST, Animations.WARHAMMER.crush),
+        style(CombatStyle.SECOND, Animations.WARHAMMER.crush),
+        blockAnimation = Animations.WARHAMMER.block,
+        weaponType = WeaponType.BULWARK,
+        equipType = EquipmentType.WEAPON,
+    ),
+
     // NON DEFAULTS, additions under here
 
     KNIFE(

@@ -86,7 +86,7 @@ object EquipSounds {
             2, 4 -> 2232 // axe, pickaxe: Void "axe"
             5, 6, 7, 9, 22 -> 2248 // dagger, sword, 2h, claws, scythe: Void metal weapon "equip_sword"
             8, 23 -> 2246 // mace, flail
-            10, 12 -> 2243 // hammer
+            10, 12, 29 -> 2243 // hammer, bulwark
             11 -> 2249 // whip
             16, 17, 18, 19, 24 -> 2244 // bow, crossbow, thrown, chinchompa, sling: Void "equip_range"
             else -> null

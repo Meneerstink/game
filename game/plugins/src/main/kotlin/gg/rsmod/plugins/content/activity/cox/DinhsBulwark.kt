@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Dinh's bulwark styles (OSRS Wiki Dinh's_bulwark, raw work/claude-logs/cox/wiki/dinhs.wiki, 16-11): 'Block' = the player cannot attack,
  * incoming damage -20% (not in PvP), only 8 ticks after switching to the bulwark; Block -> Pummel = 8 ticks without attacking, even when
  * switching to another weapon; no combat spells: 'Your bulwark gets in the way'.
- * Our client has no 'Bulwark' style set: the bulwark uses the 667 hammer set (Pound / Pummel / Block), the 3rd (defensive) box = Block,
- * the other two = Pummel (dossier COX.txt OPEN: own Pummel/Block set). Pummel strength passive: [pummelBonus] (MeleeCombatFormula).
+ * Style set 29 'Bulwark' (WeaponType.BULWARK, clientscript 1142 case by BulwarkStyleSetTool, HERCONTROLE-COX/11): box 1 = Pummel,
+ * box 2 = Block (the defensive style). Pummel strength passive: [pummelBonus] (MeleeCombatFormula).
  */
 object DinhsBulwark {
     const val OSRS = 21015
