@@ -177,6 +177,22 @@ class TwistedBowPassiveTests {
         assertTrue(pastCapMultiplier < 250.0 / 100.0)
     }
 
+    /** HERCONTROLE-COX/18: inside Chambers of Xeric the Magic input caps at 350 (OSRS Wiki Twisted bow). */
+    @Test
+    fun `a Chambers of Xeric monster uses the 350 Magic input cap`() {
+        val player = newPlayer(weapon = Items.TWISTED_BOW)
+        val outside = newTargetNpc(magicLevel = 350)
+        val olm = newTargetNpc(magicLevel = 350)
+        gg.rsmod.plugins.content.activity.cox.rooms.CoxRooms.owner[olm] = mockk(relaxed = true)
+        try {
+            // outside: input 250 -> 215.11 %; CoX: input 350 -> scaled 105: 250 + (1050-14)/100 - (105-140)^2/100 = 250 + 10.36 - 12.25 = 248.11 % (Wiki)
+            assertEquals(215.11 / 100.0, TargetModifiers.rangedDamageMultiplier(player, outside), 1e-6)
+            assertEquals(248.11 / 100.0, TargetModifiers.rangedDamageMultiplier(player, olm), 1e-6)
+        } finally {
+            gg.rsmod.plugins.content.activity.cox.rooms.CoxRooms.owner.remove(olm)
+        }
+    }
+
     // ---- "whichever is higher" (Magic level vs. Magic attack bonus) ----
 
     @Test

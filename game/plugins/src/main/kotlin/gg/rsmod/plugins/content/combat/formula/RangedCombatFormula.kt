@@ -91,6 +91,9 @@ object RangedCombatFormula : CombatFormula {
         return base
     }
 
+    /** RAIDTIJD-OSRS/06: the raw attack and npc defence rolls, for content that scales damage by accuracy (ToA P2 Wardens). */
+    fun rolls(pawn: Pawn, target: Npc): Pair<Int, Int> = getAttackRoll(pawn, target, 1.0) to getDefenceRoll(pawn, target)
+
     private fun getAttackRoll(
         pawn: Pawn,
         target: Pawn,

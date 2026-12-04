@@ -261,7 +261,9 @@ fun Pawn.dealHit(
     // N462: a content rule (ToA) can make the attack accurate or a max hit before the roll (PlayerAttackRules).
     val attackRule = if (this is Player && target is Npc) PlayerAttackRules.of(this, target, hitType) else PlayerAttackRules.Rule.NORMAL
     val forcedMax = combatDummy || spiderling || attackRule == PlayerAttackRules.Rule.MAX_HIT
-    val landHit = landHit || forcedMax || attackRule == PlayerAttackRules.Rule.ACCURATE
+    val accuracyScaled = attackRule == PlayerAttackRules.Rule.ACCURACY_SCALED && target is Npc &&
+        (hitType == HitType.RANGE || hitType == HitType.MAGIC)
+    val landHit = landHit || forcedMax || attackRule == PlayerAttackRules.Rule.ACCURATE || accuracyScaled
     // OSRS Wiki "Hit delay": "If the entity receiving the hit is processed earlier than the entity dealing the hit, then the hit will
     // be delayed by an additional one tick"; NPCs are processed before players. Every delay passed in here carries that tick (melee 1
     // = 0 + 1, ranged/magic 2 + ...), right for any hit on an NPC. Between two players PID decides: a receiver processed after the
@@ -271,6 +273,18 @@ fun Pawn.dealHit(
     var damage =
         when {
             forcedMax -> (kotlin.math.floor(maxHit + 1e-9).toInt().coerceAtLeast(0) + bonusDamage).toDouble()
+            // RAIDTIJD-OSRS/06: P2 Wardens - always lands, damage share set by the attack roll (PlayerAttackRules.accuracyScaledRange).
+            accuracyScaled -> {
+                val (attackRoll, defenceRoll) = if (hitType == HitType.RANGE)
+                    gg.rsmod.plugins.content.combat.formula.RangedCombatFormula.rolls(this, target as Npc)
+                else gg.rsmod.plugins.content.combat.formula.MagicCombatFormula.rolls(this, target as Npc)
+                // The Twisted bow's accuracy factor counts a second time at the P2 Wardens (TargetModifiers.twistedBowAccuracyFactor).
+                val scaledAttack = if (hitType == HitType.RANGE)
+                    (attackRoll * gg.rsmod.plugins.content.combat.formula.TargetModifiers.twistedBowAccuracyFactor(this as Player, target)).toInt()
+                else attackRoll
+                val range = PlayerAttackRules.accuracyScaledRange(kotlin.math.floor(maxHit + 1e-9).toInt().coerceAtLeast(0), scaledAttack, defenceRoll)
+                (world.random(range) + bonusDamage).toDouble()
+            }
             landHit -> (rollDamage(minHit, maxHit) + bonusDamage).toDouble()
             else -> 0.0
         }

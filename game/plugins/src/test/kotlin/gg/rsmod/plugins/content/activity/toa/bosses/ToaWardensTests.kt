@@ -168,7 +168,7 @@ class ToaWardensTests {
         val s = WardensCombat.Session(f.npc, ToaTestContext(players = listOf(p)))
         f.npc.attr[ToaEncounter.SESSION] = s
         s.phase = WardensCombat.Phase.P2
-        val rule = gg.rsmod.plugins.content.combat.PlayerAttackRules.Rule.ACCURATE
+        val rule = gg.rsmod.plugins.content.combat.PlayerAttackRules.Rule.ACCURACY_SCALED // RAIDTIJD-OSRS/06
         assertEquals(rule, ToaEncounter.playerAttackRule(p, f.npc, gg.rsmod.plugins.api.HitType.RANGE))
         assertNull(ToaEncounter.playerAttackRule(p, f.npc, gg.rsmod.plugins.api.HitType.MAGIC))
         s.exposeCore()
@@ -179,6 +179,14 @@ class ToaWardensTests {
         assertNull(ToaEncounter.playerAttackRule(p, core, gg.rsmod.plugins.api.HitType.RANGE))
         s.close()
         assertNull(ToaEncounter.playerAttackRule(p, core, gg.rsmod.plugins.api.HitType.MELEE))
+    }
+    /** RAIDTIJD-OSRS/06: Weird Gloop OSRS DPS Calc applyP2WardensDamageModifier - 15..40 % from (attack - defence/3) over 0..42,000, +20 % on top. */
+    @Test fun `P2 shield damage share follows the attack roll like OSRS`() {
+        val r = gg.rsmod.plugins.content.combat.PlayerAttackRules
+        assertEquals(15..35, r.accuracyScaledRange(100, 0, 30_000), "attack below a third of defence: 15-35 %")
+        assertEquals(26..46, r.accuracyScaledRange(100, 30_000, 30_000), "delta 20,000: 15 + 25 x 20,000 / 42,000 = 26 %")
+        assertEquals(40..60, r.accuracyScaledRange(100, 60_000, 0), "capped at 40-60 %")
+        assertEquals(14..22, r.accuracyScaledRange(37, 42_000, 0), "a normal max 37 never hits 37 on the shield")
     }
     @Test fun `P2 uses launch style even for a BLOCK splat after a weapon switch`() {
         val f = ToaTestFixture(); val s = WardensCombat.Session(f.npc, ToaTestContext())

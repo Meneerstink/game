@@ -243,7 +243,7 @@ object WardensCombat : CombatScript() {
         }
 
         override fun playerAttackRule(player: Player, target: Npc, type: HitType): PlayerAttackRules.Rule? = when {
-            target === npc && phase == Phase.P2 && incomingStyle(type.id) == allowedStyle(phaseTwoWarden, returnedCores) -> PlayerAttackRules.Rule.ACCURATE
+            target === npc && phase == Phase.P2 && incomingStyle(type.id) == allowedStyle(phaseTwoWarden, returnedCores) -> PlayerAttackRules.Rule.ACCURACY_SCALED
             target === core && phase == Phase.CORE && incomingStyle(type.id) == CombatClass.MELEE -> PlayerAttackRules.Rule.MAX_HIT
             target in siphons && phase == Phase.SIPHONS && target !in reversedSiphons && incomingStyle(type.id) == CombatClass.MELEE -> PlayerAttackRules.Rule.ACCURATE
             else -> null

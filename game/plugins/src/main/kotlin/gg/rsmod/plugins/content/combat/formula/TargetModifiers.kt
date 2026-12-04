@@ -207,9 +207,9 @@ object TargetModifiers {
     private const val TWISTED_BOW_ACCURACY_CAP_PERCENT = 140.0
     private const val TWISTED_BOW_DAMAGE_CAP_PERCENT = 250.0
 
-    // No Chambers of Xeric content exists in this codebase (see source note above), so the
-    // target Magic input is always capped at the outside-raids value.
+    // Outside Chambers of Xeric; CoX monsters (CoxRooms.owner) use the 350 cap below (the source note above predates CoX).
     private const val TWISTED_BOW_MAGIC_INPUT_CAP = 250
+    private const val TWISTED_BOW_MAGIC_INPUT_CAP_COX = 350
 
     fun isWieldingTwistedBow(player: Player): Boolean =
         player.hasEquipped(EquipmentType.WEAPON, Items.TWISTED_BOW) || gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.TWISTED_BOW.matches(player.equipment[EquipmentType.WEAPON.id]?.id)
@@ -227,8 +227,18 @@ object TargetModifiers {
                 else -> 0
             }
         val magicAccuracyBonus = target.getBonus(BonusSlot.ATTACK_MAGIC)
-        return maxOf(magicLevel, magicAccuracyBonus).coerceAtMost(TWISTED_BOW_MAGIC_INPUT_CAP)
+        // HERCONTROLE-COX (04-12): Chambers of Xeric now exists - its monsters (Wiki: 'Xerician') use the 350 cap.
+        val cap = if (target is Npc && gg.rsmod.plugins.content.activity.cox.rooms.CoxRooms.owner.containsKey(target))
+            TWISTED_BOW_MAGIC_INPUT_CAP_COX else TWISTED_BOW_MAGIC_INPUT_CAP
+        return maxOf(magicLevel, magicAccuracyBonus).coerceAtMost(cap)
     }
+
+    /**
+     * RAIDTIJD-OSRS/06: the bow's accuracy factor alone (1.0 without a Twisted bow). The P2 Wardens apply it a second time
+     * (Weird Gloop OSRS DPS Calc: 'Game update on 2023-06-21 caused this bonus to be applied twice at P2 Wardens').
+     */
+    fun twistedBowAccuracyFactor(player: Player, target: Pawn): Double =
+        if (isWieldingTwistedBow(player)) twistedBowAccuracyPercent(twistedBowMagicInput(target)) / 100.0 else 1.0
 
     /** The sourced accuracy-modifier formula, as a raw percentage capped to `[0, 140]`. */
     private fun twistedBowAccuracyPercent(magic: Int): Double {
