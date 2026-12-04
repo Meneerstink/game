@@ -255,6 +255,10 @@ object SigilTexts {
             65 to
                 // Owner 22-11 choice B (this server has no Bank Keys): keeps 1 extra item instead.
                 "Upon dying to another player, this Sigil is consumed and you keep your most valuable item.",
+            // Sigil of the Feral Fighter (the OSRS Attuned Sigils window, video B0aty 1cCnKkMGLPc 2:58)
+            66 to
+                "Upon dealing melee damage, you have a 20% chance to set your attack speed to 1.2 seconds for your next " +
+                "attack against a player, or for your next two attacks against monsters, within the next 12 seconds.",
         )
 
     /** The wiki effect text of [sigil], or an empty string for a sigil without one. */

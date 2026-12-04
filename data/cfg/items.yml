@@ -307553,3 +307553,15 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 25721
+  name: "Sigil of the feral fighter"
+  examine: "A sigil attuned to you with great power."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 25722
+  name: "Sigil of the feral fighter"
+  examine: "A power enhancing sigil not yet attuned to you."
+  tradeable: true
+  weight: 0.1
+  equipment: null

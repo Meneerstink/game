@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
-import gg.rsmod.game.model.entity.zoneTile
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
@@ -22,33 +21,17 @@ object Sigils {
     /** Set once the player took the starting sigil (S-K5 a). */
     val START_CHOSEN = AttributeKey<Boolean>(persistenceKey = "sigil_start_chosen")
 
-    /** The login timer that opens the starting-sigil choice at the first quiet moment ([quietForStartChoice]). */
-    val START_PROMPT_TIMER = gg.rsmod.game.model.timer.TimerKey()
-    /**
-     * INTRO-EIND-2-VENSTERS (30-11): the open starting-sigil choice task, watched by [START_WATCH_TIMER]. A click in the world
-     * terminates it, and the chat-options helper replaces the task's own terminateAction, so a watcher tells the player where
-     * the choice comes back (the Sigils button) instead of it vanishing without a word.
-     */
-    val START_TASK = AttributeKey<gg.rsmod.game.model.queue.QueueTask>()
-    val START_WATCH_TIMER = gg.rsmod.game.model.timer.TimerKey()
-    const val START_PROMPT_FIRST_TICKS = 8
-    const val START_PROMPT_RETRY_TICKS = 10
+    /** The free starting sigil (OSRS Wiki Deadman: Reborn/Sigils + the OSRS window in video B0aty 1cCnKkMGLPc 2:58, owner 04-12). */
+    val START_CHOICES: List<Sigil> = listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FERAL_FIGHTER, Sigil.THE_MENACING_MAGE)
 
     /**
-     * Whether the starting-sigil choice may open now. It is a chat choice that takes the player's attention, so it never opens over
-     * the new-player introduction (its camera tour is a dialogue of its own), while the player is locked, dead, in a fight, has a
-     * window open, or stands in a dangerous (PvP-enabled) area - a player who logs in there is asked once he is in a guarded zone.
+     * Who gets the free sigil (owner 04-12 'zoek uit welke players een gratis sigil kunnen krijgen'): OSRS Wiki Deadman: Reborn/Sigils
+     * "Upon starting Deadman: Reborn for the first time ... players are presented with the following selection of Tier 2 sigils" -
+     * so every account once (new players and existing ones that never claimed it). The second OSRS case ("after all lives are lost")
+     * has no equivalent here (no lives). Since 04-12 nothing pops up any more (OSRS: two chat lines + the Sigils button), so team
+     * test accounts and bots are no longer skipped.
      */
-    fun quietForStartChoice(player: Player): Boolean =
-        !gg.rsmod.plugins.content.quests.foundation.TutorIntro.isActive(player) &&
-            !player.isLocked() &&
-            !player.isDead() &&
-            !gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.inCombat(player) &&
-            player.interfaces.getModal() == -1 &&
-            !gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.zoneTile())
-
-    /** The three Tier 2 starting sigils of Deadman: Armageddon (wiki Sigils, 'Starting sigils'). */
-    val START_CHOICES: List<Sigil> = listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FORMIDABLE_FIGHTER, Sigil.THE_MENACING_MAGE)
+    fun mayClaimStart(player: Player): Boolean = player.attr[START_CHOSEN] != true
 
     /** S04 Sigil of Exaggeration: the non-combat skills (Cooking .. Construction) and the boost they hold. */
     val EXAGGERATED_SKILLS: IntRange = 7..22

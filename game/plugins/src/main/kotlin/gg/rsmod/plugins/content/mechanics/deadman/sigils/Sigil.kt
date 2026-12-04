@@ -83,6 +83,8 @@ enum class Sigil(
     SLAUGHTER(63, "Sigil of Slaughter", 2, Kind.UTILITY, 25625, 25626, -1, 0),
     THE_FORTUNE_FARMER(64, "Sigil of the Fortune Farmer", 2, Kind.UTILITY, 25627, 25628, -1, 0),
     THE_GUARDIAN_ANGEL(65, "Sigil of the Guardian Angel", 3, Kind.UTILITY, 25629, 25630, -1, 0),
+    // SIGIL-FERAL-FIGHTER (owner 04-12, video B0aty DMM 2:58 = one of the three free starting sigils): batch p48-sigil-feral (25721/25722).
+    THE_FERAL_FIGHTER(66, "Sigil of the Feral Fighter", 2, Kind.COMBAT, 25721, 25722, -1, 0),
     ;
 
     enum class Kind { COMBAT, SKILLING, UTILITY }

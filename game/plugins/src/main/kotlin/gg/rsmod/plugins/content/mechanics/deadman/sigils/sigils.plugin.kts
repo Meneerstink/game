@@ -122,70 +122,53 @@ on_login {
 on_timer(SigilSkilling.LITHENESS_TIMER) { SigilSkilling.lithenessTick(player) }
 
 /*
- * S-K5 a: the starting sigil. A player who has not chosen one yet picks 1 of the 3 Tier 2 starting sigils a few ticks after login
- * (team test accounts and bots skip it so their scripts are not interrupted).
+ * SIGIL-VENSTER-OSRS (owner 04-12, OSRS video B0aty 1cCnKkMGLPc 2:56-3:01): the free starting sigil.
+ * Login: the two OSRS chat lines. The player opens the Attuned Sigils window with the Sigils button on the Worn Items tab, presses
+ * Select on one of the three Tier 2 sigils; the window closes and the chatbox asks "Selecting: Sigil of the feral fighter" /
+ * "Confirm your choice." / "Cancel." - a confirmed choice shows "Please wait..." and then the item box
+ * "You have claimed your free sigil. ..." with the sigil in the inventory (or the bank when the inventory is full).
  */
-fun needsStart(player: gg.rsmod.game.model.entity.Player) =
-    player.attr[Sigils.START_CHOSEN] != true && !player.username.lowercase().startsWith("teamtest")
+fun needsStart(player: gg.rsmod.game.model.entity.Player) = Sigils.mayClaimStart(player)
 
 on_login {
     if (!needsStart(player)) return@on_login
-    // OSRS line (DMM Armageddon video x_-SE55x4E0 01:16, SIGIL-TEKST-BRON).
-    player.message("You are eligible to receive a free Sigil. Click the Sigils button on the Worn Items side panel to open the menu.")
-    player.timers[Sigils.START_PROMPT_TIMER] = Sigils.START_PROMPT_FIRST_TICKS
+    // OSRS lines, literally (video 2:57, owner photo 'Schermafbeelding 2026-12-04 163512').
+    player.message("You are eligible to receive a free Sigil. Click the Sigils button on the Worn Items side-panel to open the menu.")
+    player.message("You can only attune to Sigils while you are safely in a bank.")
 }
 
-fun remindStart(player: gg.rsmod.game.model.entity.Player) =
-    player.message("<col=0b6fb8>Your free sigil is still waiting: click the Sigils button on the Worn Items side panel to choose it.</col>")
+/** The chatbox line of the confirmation, as OSRS writes it: "Selecting: Sigil of the feral fighter". */
+fun selectingTitle(sigil: Sigil): String = "Selecting: " + sigil.label.take(9) + sigil.label.drop(9).lowercase()
 
-/** The choice of the free starting sigil (the login prompt and the Worn Items Sigils button while none was chosen). */
-fun chooseStart(player: gg.rsmod.game.model.entity.Player) {
+fun confirmStart(
+    player: gg.rsmod.game.model.entity.Player,
+    sigil: Sigil,
+) {
+    if (!needsStart(player) || sigil !in Sigils.START_CHOICES) return
+    AttunedSigilsUi.close(player)
     player.queue {
-        if (player.attr[Sigils.START_CHOSEN] == true) return@queue
-        // INTRO-EIND-2-VENSTERS (30-11): a click in the world terminates this task (options() owns terminateAction), so a
-        // watcher timer tells the player where the choice comes back instead of it vanishing without a word.
-        player.attr[Sigils.START_TASK] = this
-        player.timers[Sigils.START_WATCH_TIMER] = 1
-        val labels = Sigils.START_CHOICES.map { it.label.removePrefix("Sigil of ").removePrefix("the ").replaceFirstChar { c -> c.uppercase() } }
-        val choice = options(*labels.toTypedArray(), title = "Choose your starting sigil")
-        if (choice in 1..labels.size) {
-            val sigil = Sigils.START_CHOICES[choice - 1]
-            if (player.inventory.add(sigil.unattunedId, 1).hasSucceeded() || player.bank.add(sigil.unattunedId, 1).hasSucceeded()) {
-                player.attr[Sigils.START_CHOSEN] = true
-                // OSRS item box (DMM Armageddon video x_-SE55x4E0 01:36, SIGIL-TEKST-BRON).
-                itemMessageBox(
-                    "You have claimed your free sigil.<br>Click on it, in a safe area such as a bank, to attune<br>so you can receive its benefits.",
-                    sigil.unattunedId,
-                )
-            } else {
-                player.message("You have no room for your starting sigil. Make room and log in again to choose it.")
-            }
+        val title = selectingTitle(sigil)
+        if (options("Confirm your choice.", "Cancel.", title = title) != 1) return@queue
+        // OSRS: the chosen line turns into "Please wait..." while the server hands the sigil out (video 3:00).
+        player.openInterface(interfaceId = 228, parent = 752, child = 13)
+        player.setComponentText(interfaceId = 228, component = 1, text = title)
+        player.setComponentText(interfaceId = 228, component = 2, text = "Please wait...")
+        player.setComponentText(interfaceId = 228, component = 3, text = "Cancel.")
+        gg.rsmod.plugins.api.ext.OptionTitleSwords.apply(player, 228, title)
+        wait(2)
+        if (player.interfaces.isOccupied(752, 13)) player.closeComponent(parent = 752, child = 13)
+        if (!needsStart(player)) return@queue
+        if (player.inventory.add(sigil.unattunedId, 1).hasSucceeded() || player.bank.add(sigil.unattunedId, 1).hasSucceeded()) {
+            player.attr[Sigils.START_CHOSEN] = true
+            // OSRS item box, literally (video 3:00, SIGIL-TEKST-BRON).
+            itemMessageBox(
+                "You have claimed your free sigil.<br>Click on it, in a safe area such as a bank, to attune it<br>so you can receive its benefits.",
+                sigil.unattunedId,
+            )
         } else {
-            remindStart(player)
+            player.message("You have no room for your free sigil. Make room and choose it again from the Sigils button.")
         }
-        player.attr.remove(Sigils.START_TASK)
     }
-}
-
-on_timer(Sigils.START_WATCH_TIMER) {
-    val task = player.attr[Sigils.START_TASK] ?: return@on_timer
-    if (!task.terminated) {
-        player.timers[Sigils.START_WATCH_TIMER] = 1
-        return@on_timer
-    }
-    player.attr.remove(Sigils.START_TASK)
-    if (player.attr[Sigils.START_CHOSEN] != true) remindStart(player)
-}
-
-// The choice opens only at a quiet moment (Sigils.quietForStartChoice): never over the new-player introduction, in a fight, in a
-// dangerous area or over an open window. Until then the timer looks again every few seconds; it is asked once per login.
-on_timer(Sigils.START_PROMPT_TIMER) {
-    if (player.attr[Sigils.START_CHOSEN] == true) return@on_timer
-    if (!Sigils.quietForStartChoice(player)) {
-        player.timers[Sigils.START_PROMPT_TIMER] = Sigils.START_PROMPT_RETRY_TICKS
-        return@on_timer
-    }
-    chooseStart(player)
 }
 
 on_command("sigils") {
@@ -193,18 +176,23 @@ on_command("sigils") {
     AttunedSigilsUi.open(player)
 }
 
-// SIGIL-WORN-ICOON: the sigil slot of the Worn Items tab opens the Attuned Sigils window.
-on_button(interfaceId = SigilWornSlot.INTERFACE_ID, component = SigilWornSlot.LAYER) { if (needsStart(player)) chooseStart(player) else SigilWornSlot.click(player) }
+// SIGIL-WORN-ICOON: the Sigils button of the Worn Items tab opens the Attuned Sigils window (OSRS: also for the free sigil).
+on_button(interfaceId = SigilWornSlot.INTERFACE_ID, component = SigilWornSlot.LAYER) { SigilWornSlot.click(player) }
 
-// SIGIL-INFO-UI: the "Attuned Sigils" window (owner design 21-11). Unattune per slot = the item option's rules (bank, no skull).
 on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.CLOSE) {
     AttunedSigilsUi.close(player)
 }
-for (slot in 0 until gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.SLOTS) {
-    val hit = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.slot(slot) + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.S_BUTTON_HIT
-    on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = hit) {
-        when (val result = AttunedSigilsUi.unattune(player, slot, nearBank(player))) {
-            null -> Unit
+for (row in 0 until gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.ROWS) {
+    val base = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.row(row)
+    on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = base + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.R_HIT_SELECT) {
+        val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
+        if (pick.action == AttunedSigilsUi.RowAction.SELECT) confirmStart(player, pick.sigil)
+    }
+    // Unattune = the item option's rules (bank, no skull).
+    on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = base + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.R_HIT_UNATTUNE) {
+        val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
+        if (pick.action != AttunedSigilsUi.RowAction.UNATTUNE) return@on_button
+        when (val result = AttunedSigilsUi.unattune(player, pick.sigil, nearBank(player))) {
             Sigils.Result.ITEM_CHANGED -> player.message("You need that sigil in your inventory to unattune it.")
             else -> sigilMessage(player, result, attuning = false)
         }

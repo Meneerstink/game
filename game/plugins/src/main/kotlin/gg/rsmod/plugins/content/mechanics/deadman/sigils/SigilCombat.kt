@@ -341,6 +341,8 @@ object SigilCombat {
         if (!landed) return
         // S54 Ruthless Ranger / S52 Menacing Mage: damage over time.
         SigilDots.onLanded(attacker, target, type)
+        // S66 Feral Fighter: 20% on melee damage - next attack (two against an npc) at 1.2 seconds.
+        feralOnHit(attacker, target, hit, type)
         // S27 Restoration: on a successful hit restore 10% of the damage dealt (rounded up) to hitpoints - players and NPCs, not special
         // attacks (multi-target attacks are not told apart from single hits here: see the dossier).
         if (Sigils.effective(attacker, Sigil.RESTORATION) &&
@@ -541,6 +543,67 @@ object SigilCombat {
         player: Player,
         wearingRing: Boolean,
     ): Int? = if (Sigils.effective(player, Sigil.THE_LIGHTBEARER)) (if (wearingRing) 17 else 25) else null
+
+    // ---- S66 Feral Fighter (SIGIL-FERAL-FIGHTER, Wiki Deadman: Reborn/Sigils, owner 04-12): "Upon dealing melee damage, you have a
+    // 20% chance to set your attack speed to 1.2 seconds for your next attack against a player, or for your next two attacks
+    // against monsters, within the next 12 seconds."
+    const val FERAL_CHANCE = 0.20
+    const val FERAL_SPEED = 2 // 1.2 seconds
+    const val FERAL_WINDOW_TICKS = 20 // 12 seconds
+    private val FERAL_CHARGES = gg.rsmod.game.model.attr.AttributeKey<Int>(resetOnDeath = true)
+    private val FERAL_UNTIL = gg.rsmod.game.model.attr.AttributeKey<Int>(resetOnDeath = true)
+
+    fun feralCharges(player: Player): Int =
+        if (player.world.currentCycle <= (player.attr[FERAL_UNTIL] ?: -1)) player.attr[FERAL_CHARGES] ?: 0 else 0
+
+    /** A landed melee hit of a Feral Fighter: on damage, 20% to make the next attack (two against an npc) 1.2 seconds. */
+    private fun feralOnHit(
+        attacker: Player,
+        target: Pawn,
+        hit: gg.rsmod.game.model.Hit,
+        type: HitType,
+    ) {
+        if (type != HitType.MELEE || !Sigils.effective(attacker, Sigil.THE_FERAL_FIGHTER)) return
+        hit.addAction {
+            if (hitmarks.sumOf { it.damage } <= 0) return@addAction
+            if (attacker.world.randomDouble() >= FERAL_CHANCE) return@addAction
+            feralArm(attacker, target is Player)
+        }
+    }
+
+    /**
+     * Arms the Feral Fighter and speeds up the attack that is already waiting: the next swing comes [FERAL_SPEED] ticks after the
+     * attack that procced it (or at once when that is already past); against an npc one more charge stays for the swing after it.
+     */
+    fun feralArm(
+        attacker: Player,
+        againstPlayer: Boolean,
+    ) {
+        val now = attacker.world.currentCycle
+        var charges = if (againstPlayer) 1 else 2
+        val last = attacker.attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE]
+        if (last != null && attacker.timers.has(gg.rsmod.game.model.timer.ATTACK_DELAY)) {
+            val wanted = maxOf(1, FERAL_SPEED - (now - last))
+            if (attacker.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] > wanted) {
+                attacker.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] = wanted
+            }
+            charges--
+        }
+        attacker.attr[FERAL_CHARGES] = charges
+        attacker.attr[FERAL_UNTIL] = now + FERAL_WINDOW_TICKS
+        SigilFx.proc(attacker, Sigil.THE_FERAL_FIGHTER)
+    }
+
+    /** Combat.postAttack: a remaining Feral charge makes the delay after this melee attack [FERAL_SPEED] ticks. */
+    fun feralAfterAttack(pawn: Pawn) {
+        if (pawn !is Player) return
+        val charges = feralCharges(pawn)
+        if (charges <= 0) return
+        if (gg.rsmod.plugins.content.combat.CombatConfigs.getCombatClass(pawn) != gg.rsmod.game.model.combat.CombatClass.MELEE) return
+        val current = if (pawn.timers.has(gg.rsmod.game.model.timer.ATTACK_DELAY)) pawn.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] else 0
+        if (current > FERAL_SPEED) pawn.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] = FERAL_SPEED
+        pawn.attr[FERAL_CHARGES] = charges - 1
+    }
 
     /** True when [pawn] is an npc (sigils such as Deft Strikes only work against non-player enemies). */
     fun isNpc(pawn: Pawn): Boolean = pawn is Npc

@@ -206,6 +206,8 @@ object Combat {
             pawn.attr.remove(NEXT_ATTACK_ONE_TICK_FASTER)
             pawn.timers[ATTACK_DELAY] = maxOf(1, attackDelay - 1)
         }
+        // S66 Sigil of the Feral Fighter: a remaining charge makes the next melee swing come after 1.2 seconds.
+        gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.feralAfterAttack(pawn)
         // Granite maul homing: "for 5 ticks after attacking a target with any weapon" (GraniteMaul).
         pawn.attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE] = pawn.world.currentCycle
         target.timers[ACTIVE_COMBAT_TIMER] = 17 // 10,2 seconds

@@ -49,8 +49,9 @@ class SigilTests {
     }
 
     @Test
-    fun `the 65 sigils are numbered 1 to 65 and their items never overlap`() {
-        assertEquals((1..65).toList(), Sigil.values().map { it.number })
+    fun `the 66 sigils are numbered 1 to 66 and their items never overlap`() {
+        // SIGIL-FERAL-FIGHTER 04-12: 66 = Sigil of the Feral Fighter (free starting choice, video B0aty 2:58).
+        assertEquals((1..66).toList(), Sigil.values().map { it.number })
         val ids = Sigil.values().flatMap { listOf(it.unattunedId, it.attunedId) }
         assertEquals(ids.size, ids.toSet().size, "every sigil item id is used once")
         Sigil.values().forEach {
@@ -130,6 +131,8 @@ class SigilTests {
     fun `the three starting sigils are the tier 2 choices of the wiki`() {
         assertEquals(3, Sigils.START_CHOICES.size)
         Sigils.START_CHOICES.forEach { assertEquals(2, it.tier) }
+        // OSRS window (video B0aty 1cCnKkMGLPc 2:58) + Wiki Deadman: Reborn/Sigils: Ruthless Ranger, Feral Fighter, Menacing Mage.
+        assertEquals(listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FERAL_FIGHTER, Sigil.THE_MENACING_MAGE), Sigils.START_CHOICES)
         // Owner 22-11 choice A: tier 1 = 1/600, tier 2 = 1/1200, tier 3 = 1/2000 per kill.
         assertEquals(1.0 / 600, SigilDrops.GLOBAL_TABLE_CHANCE[1])
         assertEquals(1.0 / 1200, SigilDrops.GLOBAL_TABLE_CHANCE[2])
@@ -453,7 +456,7 @@ class SigilTests {
     @Test
     fun `retired sigils cannot attune and legacy saves free the slot without deleting items`() {
         assertEquals(setOf(11, 36, 50, 60), Sigil.values().filterNot { it.enabled }.map { it.number }.toSet())
-        assertEquals(61, Sigil.available.size)
+        assertEquals(62, Sigil.available.size) // 66 sigils (Feral Fighter 04-12) - 4 retired
         for (retired in Sigil.values().filterNot { it.enabled }) {
             val player = newPlayer()
             every { player.bank } returns container(100)

@@ -28,18 +28,30 @@ object AttunedSigilsInterfaceImportTool {
     /** First free sprite (census 2026-11-21: 9110 is the last one). */
     const val SPRITE_BASE = 9111
 
-    /** The sigils S01..S65 (Sigil.number); a new sigil gets the next sprite. */
+    /** The sigils S01..S65 (Sigil.number) of the first import, in the range from [SPRITE_BASE]. */
     const val SIGILS = 65
 
-    /** Sprite names in id order. APPEND ONLY. */
+    /** Sprite names in id order. NEVER GROWS: the id right after it (9183) belongs to another import (Call follower whistle). */
     val SPRITES: List<String> =
         listOf("bg", "col_combat", "col_utility", "col_skilling", "col_empty", "btn", "cross") +
             (1..SIGILS).map { "sigil_%02d".format(it) }
 
+    /**
+     * SIGIL-FERAL-FIGHTER (04-12): sprites added later live in their own range (census 04-12: 9289 is the last sprite).
+     * APPEND ONLY.
+     */
+    const val EXTRA_SPRITE_BASE = 9290
+    val EXTRA_SPRITES: List<String> = listOf("sigil_66")
+
+    /** Every sigil number that has a picture. */
+    val PICTURED: IntRange = 1..(SIGILS + EXTRA_SPRITES.count { it.startsWith("sigil_") })
+
     fun spriteId(name: String): Int {
         val i = SPRITES.indexOf(name)
-        require(i >= 0) { "sprite '$name' is not in the sigil art" }
-        return SPRITE_BASE + i
+        if (i >= 0) return SPRITE_BASE + i
+        val e = EXTRA_SPRITES.indexOf(name)
+        require(e >= 0) { "sprite '$name' is not in the sigil art" }
+        return EXTRA_SPRITE_BASE + e
     }
 
     /** The picture of sigil [number] (1..[SIGILS]): its skull with its icon. */
@@ -48,26 +60,44 @@ object AttunedSigilsInterfaceImportTool {
     /** The column fill of a kind, or the grey one of an empty slot. */
     fun column(kind: String?): Int = spriteId("col_${kind?.lowercase() ?: "empty"}")
 
-    /** Component ids and window pixels (the approved mock, make_sigil_art.py). */
+    /**
+     * Component ids and window pixels. SIGIL-VENSTER-OSRS (owner 04-12, his photo of the OSRS window = video B0aty 1cCnKkMGLPc 2:58,
+     * work/claude-scripts/bewijs/dmm-video-0412/attuned-sigils-venster.png): the OSRS layout replaces the three-column design of 21-11.
+     * Top: a scrolling LIST of sigils, one row each (item icon, orange "Combat: Sigil of X", the effect text, a stone button with a
+     * green label: "Select" for the free starting sigil, "Attune" for an unattuned sigil the player carries). Bottom: the three
+     * SLOTS ("Slot 1/2/3", the big red cross of an empty slot; a filled one shows its picture, name, type, tier, effect and
+     * Unattune), with their own scrollbar. Art: make_sigil_bg_osrs.py (bg), make_sigil_66.py (Feral Fighter picture).
+     */
     object AS {
         const val WINDOW = 1
         const val BG = 2
         const val CLOSE = 3
         const val TITLE = 4
-        /** The scrolling part of the three columns (skull .. effect text); the Slot headings and the buttons stay put. */
-        // The three column backgrounds come BEFORE the scroll layer: the client draws components in id order, so a column with a
-        // higher id than the layer was painted over the layer's content (test client 21-11: picture, name and text invisible).
-        const val COLUMN_FIRST = 5
-        const val SCROLL = 8
-        const val SCROLLBAR = 9
-        const val SLOT_FIRST = 10
+        const val LIST = 5
+        const val LIST_BAR = 6
+        const val SLOTS_LAYER = 7
+        const val SLOTS_BAR = 8
+        const val ROW_FIRST = 9
+        const val ROW_STRIDE = 8
+        const val ROWS = 10
+        const val SLOT_FIRST = ROW_FIRST + ROWS * ROW_STRIDE
         const val SLOT_STRIDE = 10
         const val SLOTS = 3
         const val COUNT = SLOT_FIRST + SLOTS * SLOT_STRIDE
 
-        // per slot
+        // per row (inside LIST)
+        const val R_BG = 0 // filled rectangle, alternating shade
+        const val R_ICON = 1 // the sigil's item icon (IF_SETITEM)
+        const val R_TITLE = 2
+        const val R_TEXT = 3
+        const val R_BUTTON = 4
+        const val R_BUTTON_TEXT = 5
+        const val R_HIT_SELECT = 6 // "Select": the free starting sigil
+        const val R_HIT_UNATTUNE = 7 // "Unattune": an attuned sigil (the item option's rules)
+
+        // per slot (inside SLOTS_LAYER)
         const val S_HEAD = 0
-        const val S_SKULL = 1 // the sigil's picture, or the red cross of an empty slot
+        const val S_PICTURE = 1 // the sigil's picture, or the red cross of an empty slot
         const val S_NAME = 2
         const val S_TYPE = 3
         const val S_TIER = 4
@@ -75,43 +105,48 @@ object AttunedSigilsInterfaceImportTool {
         const val S_BUTTON = 6
         const val S_BUTTON_TEXT = 7
         const val S_BUTTON_HIT = 8
-        const val S_HINT = 9 // "Use Attune on a sigil at a bank." in an empty slot
+        const val S_HINT = 9
 
-        const val X0 = 10
-        const val Y0 = 38
-        const val Y1 = 324
-        const val COL_W = 153
-        const val COL_STEP = 154
-        const val SKULL_W = 76
-        const val SKULL_H = 81
-        const val SKULL_Y = 27
-        const val CROSS = 72
-        const val NAME_Y = 112
-        const val NAME_W = COL_W - 8
-        const val TEXT_W = COL_W - 12
-        const val BTN_W = 96
-        const val BTN_H = 24
-        const val BTN_Y = Y1 - 28
-        const val LINE_P12 = 14
-        const val LINE_P11 = 13
-        const val SCROLL_Y = Y0 + 24
-        const val SCROLL_H = BTN_Y - 4 - SCROLL_Y
-        const val SCROLL_W = SLOTS * COL_STEP - 1
+        // window pixels (make_sigil_bg_osrs.py)
+        const val IN_X = 11
+        const val LIST_Y = 37
+        const val LIST_H = 159
+        const val SLOTS_Y = 202
+        const val SLOTS_H = 124
+        const val IN_W = 462
         const val BAR_X = 474
 
-        /** Inside [SCROLL]: the skull, the red cross and the name of an empty slot, the name of a filled one. */
-        const val IN_SKULL_Y = Y0 + SKULL_Y - SCROLL_Y
-        const val IN_CROSS_Y = Y0 + 29 - SCROLL_Y
-        const val IN_NAME_Y = Y0 + NAME_Y - SCROLL_Y
-        const val IN_EMPTY_NAME_Y = Y0 + 108 - SCROLL_Y
-        const val IN_EMPTY_TEXT_Y = Y0 + 135 - SCROLL_Y
+        // a row
+        const val ROW_MIN_H = 58
+        const val ICON_X = 12
+        const val TITLE_X = 58
+        const val TEXT_W = 290
+        const val BTN_W = 96
+        const val BTN_H = 24
+        const val BTN_X = IN_W - BTN_W - 10
+        const val LINE_P12 = 14
+        const val LINE_P11 = 13
 
-        /** A column's left edge inside [SCROLL]. */
-        fun inX(i: Int) = i * COL_STEP
+        // a slot column
+        const val COL_W = 153
+        const val COL_STEP = 154
+        const val HEAD_Y = 4
+        const val CROSS = 72
+        const val CROSS_Y = 26
+        const val PICTURE_W = 76
+        const val PICTURE_H = 81
+        const val PICTURE_Y = 22
+        const val NAME_Y = 106
+        const val NAME_W = COL_W - 8
+        const val EFFECT_W = COL_W - 12
+        const val SLOT_BTN_W = 96
+
+        fun row(i: Int) = ROW_FIRST + i * ROW_STRIDE
 
         fun slot(i: Int) = SLOT_FIRST + i * SLOT_STRIDE
 
-        fun x(i: Int) = X0 + i * COL_STEP
+        /** A column's left edge inside [SLOTS_LAYER]. */
+        fun colX(i: Int) = i * COL_STEP
     }
 
     private const val TYPE_LAYER = 0
@@ -119,6 +154,12 @@ object AttunedSigilsInterfaceImportTool {
     const val ORANGE = 0xFF981F
     const val WHITE = 0xFFFFFF
     const val BUTTON_TEXT = 0xDFDFDF
+    /** The OSRS window's text colours (video 2:58): effect text a lighter orange, the button label green, an empty line grey. */
+    const val TEXT = 0xFFB040
+    const val GREEN = 0x1FAF1F
+    const val GREY_TEXT = 0x9A9083
+    const val ROW_LIGHT = 0x4E4538
+    const val ROW_DARK = 0x443C30
 
     private fun Builder.g(
         id: Int,
@@ -138,25 +179,36 @@ object AttunedSigilsInterfaceImportTool {
         b.g(AS.BG, 0, 0, 500, 334, "bg")
         b.layer(AS.CLOSE, 470, 4, 26, 24, AS.WINDOW, ops = listOf("Close"))
         b.text(AS.TITLE, 0, 10, 500, 16, AS.WINDOW, fonts.b12, "Attuned Sigils", colour = ORANGE, alignX = 1, alignY = 0)
-        b.layer(AS.SCROLL, AS.X0, AS.SCROLL_Y, AS.SCROLL_W, AS.SCROLL_H, AS.WINDOW)
-        b.scrollbarFor(AS.SCROLLBAR, AS.BAR_X, AS.Y0, AS.Y1 - AS.Y0 + 1, AS.WINDOW, INTERFACE_ID, AS.SCROLL)
+        b.layer(AS.LIST, AS.IN_X, AS.LIST_Y, AS.IN_W, AS.LIST_H, AS.WINDOW)
+        b.scrollbarFor(AS.LIST_BAR, AS.BAR_X, AS.LIST_Y, AS.LIST_H, AS.WINDOW, INTERFACE_ID, AS.LIST)
+        b.layer(AS.SLOTS_LAYER, AS.IN_X, AS.SLOTS_Y, AS.IN_W, AS.SLOTS_H, AS.WINDOW)
+        b.scrollbarFor(AS.SLOTS_BAR, AS.BAR_X, AS.SLOTS_Y, AS.SLOTS_H, AS.WINDOW, INTERFACE_ID, AS.SLOTS_LAYER)
+        for (i in 0 until AS.ROWS) {
+            val base = AS.row(i)
+            val y = i * AS.ROW_MIN_H
+            b.rect(base + AS.R_BG, 0, y, AS.IN_W, AS.ROW_MIN_H, AS.LIST, if (i % 2 == 0) ROW_LIGHT else ROW_DARK, filled = true, hidden = true)
+            b.item(base + AS.R_ICON, AS.ICON_X, y + 12, AS.LIST, ops = emptyList(), outline = 0, hidden = true)
+            b.text(base + AS.R_TITLE, AS.TITLE_X, y + 4, AS.TEXT_W, 16, AS.LIST, fonts.p12, "", colour = ORANGE, alignX = 0, alignY = 0, hidden = true)
+            b.text(base + AS.R_TEXT, AS.TITLE_X, y + 20, AS.TEXT_W, 4 * AS.LINE_P11, AS.LIST, fonts.p11, "", colour = TEXT, alignX = 0, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
+            b.g(base + AS.R_BUTTON, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.LIST)
+            b.text(base + AS.R_BUTTON_TEXT, AS.BTN_X, y + 22, AS.BTN_W, 14, AS.LIST, fonts.p12, "Select", colour = GREEN, alignX = 1, alignY = 0, hidden = true)
+            b.layer(base + AS.R_HIT_SELECT, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Select"))
+            b.layer(base + AS.R_HIT_UNATTUNE, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Unattune"))
+        }
         for (i in 0 until AS.SLOTS) {
             val base = AS.slot(i)
-            val x = AS.x(i)
-            val ix = AS.inX(i)
-            val y = AS.Y0
-            b.g(AS.COLUMN_FIRST + i, x, y, AS.COL_W, AS.Y1 - AS.Y0 + 1, "col_empty")
-            b.text(base + AS.S_HEAD, x, y + 8, AS.COL_W, 16, AS.WINDOW, fonts.b12, "Slot ${i + 1}", colour = ORANGE, alignX = 1, alignY = 0)
-            b.g(base + AS.S_SKULL, ix + (AS.COL_W - AS.CROSS) / 2, AS.IN_CROSS_Y, AS.CROSS, AS.CROSS, "cross", parent = AS.SCROLL)
-            b.text(base + AS.S_NAME, ix + 4, AS.IN_NAME_Y, AS.NAME_W, 2 * AS.LINE_P12 + 2, AS.SCROLL, fonts.p12, "", colour = ORANGE, alignX = 1, alignY = 0, lineHeight = AS.LINE_P12)
-            b.text(base + AS.S_TYPE, ix, AS.IN_NAME_Y + 19, AS.COL_W, 14, AS.SCROLL, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
-            b.text(base + AS.S_TIER, ix, AS.IN_NAME_Y + 32, AS.COL_W, 14, AS.SCROLL, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
-            b.text(base + AS.S_EFFECT, ix + 6, AS.IN_NAME_Y + 49, AS.TEXT_W, 6 * AS.LINE_P11, AS.SCROLL, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11)
-            val bx = x + (AS.COL_W - AS.BTN_W) / 2
-            b.g(base + AS.S_BUTTON, bx, AS.BTN_Y, AS.BTN_W, AS.BTN_H, "btn", hidden = true)
-            b.text(base + AS.S_BUTTON_TEXT, bx, AS.BTN_Y + 5, AS.BTN_W, 14, AS.WINDOW, fonts.p11, "Unattune", colour = BUTTON_TEXT, alignX = 1, alignY = 0, hidden = true)
-            b.layer(base + AS.S_BUTTON_HIT, bx, AS.BTN_Y, AS.BTN_W, AS.BTN_H, AS.WINDOW, hidden = true, ops = listOf("Unattune"))
-            b.text(base + AS.S_HINT, x + 6, AS.Y1 - 34, AS.TEXT_W, 2 * AS.LINE_P11 + 2, AS.WINDOW, fonts.p11, "Use Attune on a sigil at a bank.", colour = WHITE, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11)
+            val x = AS.colX(i)
+            b.text(base + AS.S_HEAD, x, AS.HEAD_Y, AS.COL_W, 16, AS.SLOTS_LAYER, fonts.b12, "Slot ${i + 1}", colour = ORANGE, alignX = 1, alignY = 0)
+            b.g(base + AS.S_PICTURE, x + (AS.COL_W - AS.CROSS) / 2, AS.CROSS_Y, AS.CROSS, AS.CROSS, "cross", parent = AS.SLOTS_LAYER)
+            b.text(base + AS.S_NAME, x + 4, AS.NAME_Y, AS.NAME_W, 2 * AS.LINE_P12 + 2, AS.SLOTS_LAYER, fonts.p12, "", colour = ORANGE, alignX = 1, alignY = 0, lineHeight = AS.LINE_P12, hidden = true)
+            b.text(base + AS.S_TYPE, x, AS.NAME_Y + 19, AS.COL_W, 14, AS.SLOTS_LAYER, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
+            b.text(base + AS.S_TIER, x, AS.NAME_Y + 32, AS.COL_W, 14, AS.SLOTS_LAYER, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
+            b.text(base + AS.S_EFFECT, x + 6, AS.NAME_Y + 49, AS.EFFECT_W, 6 * AS.LINE_P11, AS.SLOTS_LAYER, fonts.p11, "", colour = TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
+            val bx = x + (AS.COL_W - AS.SLOT_BTN_W) / 2
+            b.g(base + AS.S_BUTTON, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.SLOTS_LAYER)
+            b.text(base + AS.S_BUTTON_TEXT, bx, 5, AS.SLOT_BTN_W, 14, AS.SLOTS_LAYER, fonts.p11, "Unattune", colour = BUTTON_TEXT, alignX = 1, alignY = 0, hidden = true)
+            b.layer(base + AS.S_BUTTON_HIT, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, AS.SLOTS_LAYER, hidden = true, ops = listOf("Unattune"))
+            b.text(base + AS.S_HINT, x + 6, AS.CROSS_Y + AS.CROSS + 2, AS.EFFECT_W, 2 * AS.LINE_P11 + 2, AS.SLOTS_LAYER, fonts.p11, "", colour = GREY_TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
         }
         return b.list.sortedBy { it.id }.also { list ->
             require(list.size == AS.COUNT && list.withIndex().all { (i, c) -> c.id == i }) { "component ids are not 0..${AS.COUNT - 1}" }
@@ -180,6 +232,14 @@ object AttunedSigilsInterfaceImportTool {
             SPRITES.indices.forEach { i ->
                 library.data(spritesIndex, SPRITE_BASE + i, 0)?.let { currentSprites[SPRITE_BASE + i] = CacheItemProbeTool.sha1(it) }
             }
+            val extraNow = HashMap<Int, String>()
+            EXTRA_SPRITES.indices.forEach { i ->
+                library.data(spritesIndex, EXTRA_SPRITE_BASE + i, 0)?.let { extraNow[EXTRA_SPRITE_BASE + i] = CacheItemProbeTool.sha1(it) }
+            }
+            // The extra range: a first write must land on free ids (nothing at or after EXTRA_SPRITE_BASE), a re-write only on its own.
+            val lastSprite = library.index(spritesIndex).archiveIds().maxOrNull() ?: -1
+            if (extraNow.isEmpty()) require(lastSprite < EXTRA_SPRITE_BASE) { "sprite $EXTRA_SPRITE_BASE is not free (last $lastSprite)" }
+            currentSprites.putAll(extraNow)
             val last = library.index(spritesIndex).archiveIds().maxOrNull() ?: -1
             val lastInterface = library.index(index).archiveIds().maxOrNull() ?: -1
             println("CENSUS last sprite=$last last interface=$lastInterface | this import: interface $INTERFACE_ID (${current.size} files now), sprites $SPRITE_BASE..${SPRITE_BASE + SPRITES.size - 1} (${currentSprites.size} now)")
@@ -194,6 +254,11 @@ object AttunedSigilsInterfaceImportTool {
         SPRITES.forEachIndexed { i, name ->
             val image = ImageIO.read(File("$art/$name.png")) ?: error("missing $art/$name.png")
             mutations += CacheMutation(spritesIndex, SPRITE_BASE + i, 0, StoreArtTool.encode(image), "sigil sprite $name -> ${SPRITE_BASE + i}", expectedCurrentSha1 = currentSprites[SPRITE_BASE + i])
+        }
+        EXTRA_SPRITES.forEachIndexed { i, name ->
+            val image = ImageIO.read(File("$art/$name.png")) ?: error("missing $art/$name.png")
+            val id = EXTRA_SPRITE_BASE + i
+            mutations += CacheMutation(spritesIndex, id, 0, StoreArtTool.encode(image), "sigil sprite $name -> $id", expectedCurrentSha1 = currentSprites[id])
         }
         val comps = window(fonts)
         comps.forEach { c ->

@@ -370,4 +370,36 @@ class SigilEffectTests {
         assertFalse(bows.wildernessBuff(armed(newPlayer()), npc), "no sigil: no buff in Lumbridge")
         assertFalse(bows.wildernessBuff(armed(with(Sigil.REVOKED_LIMITATION)), mockk<Player>(relaxed = true)), "never against players")
     }
+
+    @Test
+    fun `S66 feral fighter - the waiting swing comes after 1,2 seconds, one charge against a player, two against monsters, 12 seconds`() {
+        val delay = gg.rsmod.game.model.timer.ATTACK_DELAY
+        val lastAttack = gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE
+        assertEquals(0.20, SigilCombat.FERAL_CHANCE)
+        assertEquals(2, SigilCombat.FERAL_SPEED, "1.2 seconds")
+
+        val vsNpc = with(Sigil.THE_FERAL_FIGHTER)
+        every { vsNpc.world.currentCycle } returns 100
+        vsNpc.attr[lastAttack] = 100
+        vsNpc.timers[delay] = 4
+        SigilCombat.feralArm(vsNpc, againstPlayer = false)
+        assertEquals(2, vsNpc.timers[delay], "the swing that is already waiting (4 ticks) comes after 2 ticks")
+        assertEquals(1, SigilCombat.feralCharges(vsNpc), "against monsters one more fast swing after that")
+
+        val late = with(Sigil.THE_FERAL_FIGHTER)
+        every { late.world.currentCycle } returns 101
+        late.attr[lastAttack] = 100
+        late.timers[delay] = 5
+        SigilCombat.feralArm(late, againstPlayer = true)
+        assertEquals(1, late.timers[delay], "hit landed a tick after the swing: the next swing 2 ticks after that swing")
+        assertEquals(0, SigilCombat.feralCharges(late), "against a player only the next attack")
+
+        val idle = with(Sigil.THE_FERAL_FIGHTER)
+        every { idle.world.currentCycle } returns 100
+        SigilCombat.feralArm(idle, againstPlayer = false)
+        assertEquals(2, SigilCombat.feralCharges(idle), "no swing waiting: both charges stay for the next two")
+        every { idle.world.currentCycle } returns 100 + SigilCombat.FERAL_WINDOW_TICKS + 1
+        assertEquals(0, SigilCombat.feralCharges(idle), "after 12 seconds the charges are gone")
+        assertTrue(SigilTexts.of(Sigil.THE_FERAL_FIGHTER).contains("20% chance"))
+    }
 }

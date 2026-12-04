@@ -131,6 +131,9 @@ object OsrsItemImportTool {
                 Spec(28480), Spec(28481), Spec(26095), Spec(26096), Spec(26107), Spec(26108), Spec(26110), Spec(26111),
                 Spec(26146), Spec(26147),
             ),
+            // SIGIL-FERAL-FIGHTER (eigenaar 04-12, video B0aty DMM 2:58: startkeuze): Sigil of the Feral Fighter attuned + unattuned
+            // (gameval ItemID.SIGIL_OF_THE_FERAL_FIGHTER_ATTUNED 26074 / _UNATTUNED 26075), zelfde volgorde als p48-sigils.
+            "p48-sigil-feral" to listOf(Spec(26074), Spec(26075)),
             // PROJECT48 DMM-ITEMS groep C (magic damage / ranged strength); ids die niet in cache 2686 staan worden WACHT.
             "p48-items-c" to listOf(
                 Spec(30759), Spec(30634), Spec(30064), Spec(30066), Spec(30073), Spec(30076), Spec(30079), Spec(30082),
