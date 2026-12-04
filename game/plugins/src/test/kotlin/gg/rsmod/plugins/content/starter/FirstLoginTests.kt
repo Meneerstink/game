@@ -24,6 +24,8 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
+import gg.rsmod.plugins.content.mechanics.pvp.DangerWarning
+import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
 import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
 import io.mockk.every
 import io.mockk.mockk
@@ -38,15 +40,28 @@ import kotlin.test.assertTrue
 
 class FirstLoginTests {
     @Test
-    fun `first login starts at home with a welcome followed by other chat and a full hour of protection`() {
+    fun `first login starts in Lumbridge with a welcome followed by other chat and a full hour of protection`() {
         val (client, messages) = player()
         client.attr[NEW_ACCOUNT_ATTR] = true
         client.login()
 
-        assertInWorld(client, messages)
+        // INTRO-NIEUW/04 (owner 04-12): Lumbridge Castle courtyard like OSRS, not the home spawn.
+        assertInWorld(client, messages, NewPlayerConfig.FIRST_LOGIN_TILE)
         assertEquals(listOf(WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message }.take(2))
         assertTrue(BeginnerProtection.isProtected(client))
         assertEquals(6000, client.timers[NEW_PLAYER_PROTECTION_TIMER])
+        // INTRO-NIEUW/05 (owner 04-12): the dangerous-area warning starts on for a new character.
+        assertTrue(DangerWarning.isActive(client))
+    }
+
+    @Test
+    fun `the first-login tile and Nigel stand in the guarded Lumbridge zone`() {
+        assertEquals("Lumbridge", GuardedZones.zoneAt(NewPlayerConfig.FIRST_LOGIN_TILE)?.name)
+        // OSRS Wiki Nigel map2 (Deadman worlds): Lumbridge graveyard 3245/3200 r=3 - data/world_edits.json npc_spawn 15316.
+        for (dx in -3..3) for (dz in -3..3) {
+            assertEquals("Lumbridge", GuardedZones.zoneAt(Tile(3245 + dx, 3200 + dz, 0))?.name, "Nigel tile ${3245 + dx},${3200 + dz}")
+        }
+        assertEquals(NewPlayerConfig.FIRST_LOGIN_TILE, NewPlayerConfig.load(File("../../data/cfg/new_player.yml")).firstLoginTile)
     }
 
     @Test
@@ -81,8 +96,8 @@ class FirstLoginTests {
         assertEquals(listOf(OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
     }
 
-    private fun assertInWorld(client: Client, messages: List<Message>) {
-        assertEquals(spawn, client.tile)
+    private fun assertInWorld(client: Client, messages: List<Message>, expected: Tile = spawn) {
+        assertEquals(expected, client.tile)
         assertEquals(LockState.NONE, client.lock)
         assertFalse(client.invisible)
         assertEquals(-1, client.interfaces.getModal())
