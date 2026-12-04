@@ -657,6 +657,14 @@ on_command("close_inter", Privilege.ADMIN_POWER) {
     player.closeFullscreenInterface()
 }
 
+/** TESTCMD-CLOSEALL: test scenarios start with 'closeall' (65 lines) but the command never existed (bound=false), so an open
+ *  shop/store stayed up into the next scenario. Closes the main window, a tab-area replacement and an input dialog. */
+on_command("closeall", Privilege.ADMIN_POWER) {
+    player.closeInputDialog()
+    player.closeMainInterface()
+    player.closeInterface(InterfaceDestination.TAB_AREA)
+}
+
 /** N482 test: ::prayerbook normal|curses|ruinous - switches the prayer book (the Curses are unlocked for the test). */
 on_command("prayerbook", Privilege.ADMIN_POWER) {
     val book =
