@@ -9,7 +9,7 @@ import gg.rsmod.plugins.api.ext.*
 /** MA1 has no classic667 quest slot. The existing server quest panel can show its real state without allocating one. */
 object MageArenaJournal {
     fun first(player: Player): List<String> = buildList {
-        add("Mage Arena I")
+        add(MageArena.NAME)
         if (!MageArena.completed(player)) {
             add("Speak to Kolodion at the Mage Arena bank. 60 Magic is required and cannot be boosted.")
             add("Defeat Kolodion's five forms using Magic.")

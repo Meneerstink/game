@@ -90,7 +90,7 @@ object QuestChoices {
         if (quest.isFinished(player)) return Result.ALREADY_COMPLETE
         if (QuestBrackets.viaBracket(player, quest)) return Result.VIA_BRACKET
         player.attr[group.key] = quest.name
-        FoundationRewards.complete(player, quest)
+        FoundationRewards.complete(player, quest, played = false)
         return Result.CHOSEN
     }
 

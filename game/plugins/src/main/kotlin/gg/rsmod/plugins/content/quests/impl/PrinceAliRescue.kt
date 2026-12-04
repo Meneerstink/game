@@ -174,7 +174,7 @@ object PrinceAliRescue : Quest(
         }
 
     override fun finishQuest(player: Player) {
-        player.advanceToNextStage(this)
+        player.advanceToQuestCompletion(this)
         player.inventory.add(Items.COINS_995, 700)
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list
         player.buildQuestFinish(

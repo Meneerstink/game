@@ -3,6 +3,8 @@ package gg.rsmod.plugins.content.quests
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.message.Message
+import gg.rsmod.game.message.impl.MessageGameMessage
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
@@ -11,6 +13,7 @@ import gg.rsmod.game.model.container.key.BANK_KEY
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.game.tools.importer.ProductionTabClientScriptPatchTool
@@ -23,6 +26,7 @@ import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.content.items.osrs.OsrsQuestRequirements
 import gg.rsmod.plugins.content.items.osrs.QuestStubs
+import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
 import gg.rsmod.plugins.content.quests.QuestStatus.State
 import gg.rsmod.plugins.content.quests.foundation.BeneathCursedSands
 import gg.rsmod.plugins.content.quests.foundation.ChoiceGroup
@@ -48,6 +52,7 @@ import gg.rsmod.plugins.content.quests.impl.VampyreSlayer
 import gg.rsmod.plugins.content.quests.tab.DeadmanGroupsView
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.junit.BeforeClass
 import java.nio.file.Paths
 import kotlin.test.Test
@@ -77,6 +82,7 @@ class QuestStatusTests {
             every { world.definitions } returns DEFINITIONS
             every { player.world } returns world
             every { player.attr } returns attributes
+            every { player.interfaces.displayMode } returns DisplayMode.FIXED
             every { player.varps } returns varps
             every { player.skills } returns SkillSet(25)
             every { player.inventory } returns ItemContainer(DEFINITIONS, INVENTORY_KEY)
@@ -260,6 +266,68 @@ class QuestStatusTests {
             assertEquals(QuestStatus.isCompleted(account.player, quest), DeadmanGroupsView.questFinished(account.player, quest), quest.name)
         }
         assertFalse(QuestStatus.isCompleted(account.player, DesertTreasure))
+    }
+
+    @Test
+    fun `playing the last step announces completion once across another click and login`() {
+        val player = Account(isNew = true).player
+        QuestStatus.login(player)
+        KingsRansom.setStage(player, KingsRansom.steps.size)
+        FoundationQuests.completeStep(player, KingsRansom, KingsRansom.steps.size)
+        FoundationQuests.completeStep(player, KingsRansom, KingsRansom.steps.size)
+        QuestStatus.login(player)
+
+        verify(exactly = 1) {
+            player.write(match<Message> {
+                it is MessageGameMessage &&
+                    it.message == "Congratulations, you've completed a quest: <col=081190>${KingsRansom.name}</col>"
+            })
+        }
+    }
+
+    @Test
+    fun `bracket unlocks guide choices and legacy login do not announce played completions`() {
+        val bracketPlayer = Account(isNew = true, cohort = null).player
+        val guidePlayer = Account(isNew = true).player
+        val legacyPlayer = Account(isNew = false).player
+        assertTrue(FoundationRewards.unlockOnly(bracketPlayer, KingsRansom))
+        QuestStatus.login(bracketPlayer)
+        KingsRansom.setStage(guidePlayer, 1)
+        assertEquals(QuestChoices.Result.CHOSEN, QuestChoices.choose(guidePlayer, ChoiceGroup.PRAYER, KingsRansom))
+        QuestStatus.login(legacyPlayer)
+
+        for (player in listOf(bracketPlayer, guidePlayer, legacyPlayer)) {
+            verify(exactly = 0) {
+                player.write(match<Message> {
+                    it is MessageGameMessage && it.message.startsWith("Congratulations, you've completed a quest:")
+                })
+            }
+        }
+    }
+
+    @Test
+    fun `old quest dialogue announces start and finish once using the active chat background`() {
+        val player = Account(isNew = true).player
+        every { player.interfaces.displayMode } returns DisplayMode.RESIZABLE_NORMAL
+        player.startQuest(PrinceAliRescue)
+        player.startQuest(PrinceAliRescue)
+        assertTrue(ClientHudConfig.set(player, "chatbox.transparent", "false"))
+        player.setVarp(PrinceAliRescue.questId, 8)
+        PrinceAliRescue.finishQuest(player)
+        PrinceAliRescue.finishQuest(player)
+
+        verify(exactly = 1) {
+            player.write(match<Message> {
+                it is MessageGameMessage &&
+                    it.message == "You've started a new quest: <col=0ab0ff>Prince Ali Rescue</col>"
+            })
+        }
+        verify(exactly = 1) {
+            player.write(match<Message> {
+                it is MessageGameMessage &&
+                    it.message == "Congratulations, you've completed a quest: <col=081190>Prince Ali Rescue</col>"
+            })
+        }
     }
 
     @Test

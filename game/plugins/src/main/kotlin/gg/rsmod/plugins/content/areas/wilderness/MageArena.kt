@@ -18,10 +18,13 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.teleport
+import gg.rsmod.plugins.content.quests.announceQuestCompletion
+import gg.rsmod.plugins.content.quests.announceQuestStart
 import java.lang.ref.WeakReference
 
 /** MA1 mechanics. OSRS references and the outstanding OSRS form imports: docs/n415/RESEARCH.md. */
 object MageArena {
+    const val NAME = "Mage Arena I"
     /**
      * The OSRS forms KOLHUMAN..KOLDEMON 1605-1609 (RuneLite gameval NpcID), imported by OsrsNpcImportTool batch mage-arena and resolved
      * through data/cfg/mage-arena/ids.tsv. [legacy] (the old 667 art, troll/dark beast for forms 3/4) only stands in while that
@@ -91,6 +94,10 @@ object MageArena {
     fun start(player: Player): Boolean {
         if (!canStart(player)) return false
         if (active(player) != null) return false
+        if (!player.attr.has(FORM)) {
+            player.attr[FORM] = 0
+            player.announceQuestStart(NAME)
+        }
         player.attr[PENDING] = true
         player.teleport(ARRIVAL, TeleportType.MODERN)
         // teleport() queues its animation; spawning/attacking before landing loses the initial attack to the lock.
@@ -158,6 +165,7 @@ object MageArena {
         if (form == FORMS.lastIndex) {
             player.attr[FORM] = FORMS.size
             player.attr[COMPLETED_MAGE_ARENA] = true
+            player.announceQuestCompletion(NAME)
             player.teleport(BANK, TeleportType.MODERN)
         } else {
             player.attr[FORM] = form + 1

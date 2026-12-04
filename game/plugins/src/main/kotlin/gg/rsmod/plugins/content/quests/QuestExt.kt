@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.quests
 
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.CombatRequirement
@@ -8,6 +9,7 @@ import gg.rsmod.plugins.api.cfg.QuestRequirement
 import gg.rsmod.plugins.api.cfg.SkillRequirement
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
 
 /**
  * @author Alycia <https://github.com/alycii>
@@ -65,10 +67,31 @@ fun Player.advanceToNextStage(
  * @param quest The quest to start.
  */
 fun Player.startQuest(quest: Quest) {
-    message("You've started a new quest: <col=5861e9>${quest.name}")
+    if (getCurrentStage(quest) != 0) return
     advanceToNextStage(quest)
+    announceQuestStart(quest.name)
     // PROJECT48 O1-O6: the Quest Helper follows the six old quests too (HelperRoutes).
     gg.rsmod.plugins.content.quests.foundation.HelperRoutes.forSlot(quest.slot)?.let { gg.rsmod.plugins.content.quests.foundation.QuestHelper.onStarted(this, it) }
+}
+
+/** Old 667 quests finish by advancing their own varp/varbit. QuestStatus can already show them as complete. */
+internal fun Player.advanceToQuestCompletion(quest: Quest, amount: Int = 1) {
+    val wasPlaying = QuestList.entry(quest.slot)?.progress?.read?.invoke(this) == 1
+    advanceToNextStage(quest, amount)
+    // The finish handlers sync the displayed completion after rewards (e.g. Prince Ali Rescue goes from stage 8 to 9, then 110).
+    if (wasPlaying) announceQuestCompletion(quest.name)
+}
+
+internal fun Player.announceQuestStart(name: String) = message("You've started a new quest: ${questChatName(name)}")
+
+internal fun Player.announceQuestCompletion(name: String) = message("Congratulations, you've completed a quest: ${questChatName(name)}")
+
+private fun Player.questChatName(name: String): String {
+    // OSRS cache 2686, clientscript 9790: the q_mes macro has a colour for each chat background.
+    val transparent = interfaces.displayMode != DisplayMode.FIXED &&
+        (!ClientHudConfig.bool(this, "chatbox.enabled") || ClientHudConfig.bool(this, "chatbox.transparent"))
+    val colour = if (transparent) "0ab0ff" else "081190"
+    return "<col=$colour>$name</col>"
 }
 
 /**

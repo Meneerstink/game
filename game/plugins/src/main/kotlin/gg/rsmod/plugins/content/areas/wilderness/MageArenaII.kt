@@ -6,6 +6,8 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getVarp
+import gg.rsmod.plugins.content.quests.announceQuestCompletion
+import gg.rsmod.plugins.content.quests.announceQuestStart
 
 /**
  * N415: earned MA2 state and synchronous inventory transactions. Source: Mage Arena II and its transcript.
@@ -88,16 +90,15 @@ object MageArenaII {
 
     /** Failed start/replacement never consumes a quest step and cannot create a second owned symbol. */
     fun symbol(player: Player, assets: Assets = this.assets): SymbolResult {
-        if (!started(player) && !canStart(player)) return SymbolResult.REQUIREMENTS
+        val alreadyStarted = started(player)
+        if (!alreadyStarted && !canStart(player)) return SymbolResult.REQUIREMENTS
         if (!assets.ready) return SymbolResult.ASSETS_MISSING
-        if (hasSymbol(player, assets)) {
-            player.attr[STARTED] = true
-            return SymbolResult.OWNED
-        }
-        if (!player.inventory.add(assets.symbol!!).hasSucceeded()) return SymbolResult.INVENTORY_FULL
+        val ownsSymbol = hasSymbol(player, assets)
+        if (!ownsSymbol && !player.inventory.add(assets.symbol!!).hasSucceeded()) return SymbolResult.INVENTORY_FULL
         player.attr[MIGRATED] = true
         player.attr[STARTED] = true
-        return SymbolResult.GRANTED
+        if (!alreadyStarted) player.announceQuestStart(MageArenaIIQuest.name)
+        return if (ownsSymbol) SymbolResult.OWNED else SymbolResult.GRANTED
     }
 
     /** Duplicates are all taken for one credit (explicit Mage Arena II reward note); credits never stack. */
@@ -106,8 +107,10 @@ object MageArenaII {
         val remains = assets.remains(god) ?: return 0
         val count = player.inventory.getItemCount(remains)
         if (count == 0 || !player.inventory.remove(remains, count).hasSucceeded()) return 0
+        val alreadyCompleted = completed(player)
         player.attr[DELIVERED] = (player.attr[DELIVERED] ?: 0) or god.bit
         player.attr[CREDITS] = (player.attr[CREDITS] ?: 0) or god.bit
+        if (!alreadyCompleted && completed(player)) player.announceQuestCompletion(MageArenaIIQuest.name)
         return count
     }
 

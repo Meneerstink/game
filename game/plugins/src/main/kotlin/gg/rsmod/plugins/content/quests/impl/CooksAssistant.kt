@@ -73,7 +73,7 @@ object CooksAssistant : Quest(
         }
 
     override fun finishQuest(player: Player) {
-        player.advanceToNextStage(this)
+        player.advanceToQuestCompletion(this)
         player.inventory.remove(Items.SUPER_LARGE_EGG)
         player.inventory.remove(Items.TOPQUALITY_MILK)
         player.inventory.remove(Items.EXTRA_FINE_FLOUR)

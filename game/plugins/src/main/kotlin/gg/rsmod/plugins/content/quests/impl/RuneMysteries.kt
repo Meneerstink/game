@@ -95,7 +95,7 @@ object RuneMysteries : Quest(
         }
 
     override fun finishQuest(player: Player) {
-        player.advanceToNextStage(this)
+        player.advanceToQuestCompletion(this)
         player.inventory.remove(Items.RESEARCH_NOTES)
         player.inventory.add(Items.AIR_TALISMAN, 1)
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list

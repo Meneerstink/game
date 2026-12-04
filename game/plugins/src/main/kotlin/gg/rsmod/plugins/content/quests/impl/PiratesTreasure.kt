@@ -319,7 +319,7 @@ object PiratesTreasure : Quest(
             val chestGroundItem = GroundItem(Items.CASKET_7956, 1, player.tile, player)
             player.world.spawn(chestGroundItem)
         }
-        player.advanceToNextStage(PiratesTreasure)
+        player.advanceToQuestCompletion(PiratesTreasure)
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list
         player.attr[QUEST_COMPLETED] = true
         player.buildQuestFinish(

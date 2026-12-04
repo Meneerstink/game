@@ -82,7 +82,7 @@ object DoricsQuest : Quest(
         }
 
     override fun finishQuest(player: Player) {
-        player.advanceToNextStage(this, 99)
+        player.advanceToQuestCompletion(this, 99)
         player.inventory.remove(Items.CLAY, 6)
         player.inventory.remove(Items.COPPER_ORE, 4)
         player.inventory.remove(Items.IRON_ORE, 2)

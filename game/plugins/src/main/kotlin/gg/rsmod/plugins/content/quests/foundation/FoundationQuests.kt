@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 import gg.rsmod.plugins.content.quests.Quest
 import gg.rsmod.plugins.content.quests.QuestStage
+import gg.rsmod.plugins.content.quests.announceQuestStart
 import gg.rsmod.plugins.content.quests.getCurrentStage
 import gg.rsmod.plugins.content.quests.red
 import gg.rsmod.plugins.content.quests.striked
@@ -1691,7 +1692,7 @@ object FoundationQuests {
         val accepted = with(quest) { task.intro() }
         if (!accepted || quest.stage(task.player) != 0) return
         quest.setStage(task.player, 1)
-        task.player.message("You've started a new quest: <col=5861e9>${quest.name}")
+        task.player.announceQuestStart(quest.name)
         QuestHelper.onStarted(task.player, quest)
         val first = quest.steps.first()
         val firstPlace = first.place
