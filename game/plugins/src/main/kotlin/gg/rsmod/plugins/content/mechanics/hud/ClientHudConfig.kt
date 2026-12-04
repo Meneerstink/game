@@ -53,6 +53,26 @@ object ClientHudConfig {
 
     private val TIERS = arrayOf("OFF", "LOW", "MEDIUM", "HIGH", "INSANE")
 
+    /** RuneLite XpPanelLabel / XpProgressBarLabel. */
+    private val XP_PANEL_LABELS = arrayOf("TIME_TO_LEVEL", "XP_GAINED", "XP_HOUR", "XP_LEFT", "ACTIONS_LEFT", "ACTIONS_HOUR", "ACTIONS_DONE")
+    private val XP_BAR_LABELS = arrayOf("PERCENTAGE", "TIME_TO_LEVEL", "HOURS_TO_LEVEL")
+
+    /** RuneLite MenuEntrySwapperConfig enums. */
+    private val MES_FAIRY_RING = arrayOf("ZANARIS", "LAST_DESTINATION", "CONFIGURE", "OFF")
+    private val MES_HOUSE = arrayOf("ENTER", "HOME", "BUILD_MODE", "FRIENDS_HOUSE")
+    private val MES_GE_COLLECT = arrayOf("DEFAULT", "ITEMS", "NOTES", "BANK")
+    private val MES_BUY = arrayOf("OFF", "BUY_1", "BUY_5", "BUY_10", "BUY_50")
+    private val MES_SELL = arrayOf("OFF", "SELL_1", "SELL_5", "SELL_10", "SELL_50")
+    private val MES_STAIRS = arrayOf("CLIMB", "CLIMB_UP", "CLIMB_DOWN")
+    private val MES_ARDOUGNE = arrayOf("WEAR", "MONASTERY", "FARM")
+    private val MES_KARAMJA = arrayOf("WEAR", "GEM_MINE", "SLAYER_MASTER")
+    private val MES_MORYTANIA = arrayOf("WEAR", "ECTOFUNTUS", "BURGH_DE_ROTT")
+    private val MES_RADAS = arrayOf("EQUIP", "KOUREND_WOODLAND", "MOUNT_KARUULM")
+    private val MES_DESERT = arrayOf("WEAR", "NARDAH", "KALPHITE_CAVE")
+
+    /** RuneLite StatusBarsConfig.BarMode. */
+    private val STATUS_BAR_MODES = arrayOf("DISABLED", "HITPOINTS", "PRAYER", "RUN_ENERGY", "SPECIAL_ATTACK", "WARMTH")
+
     /** The keys a tab can be bound to (OSRS Keybinding: None, F1-F12, Esc). */
     val KEYBIND_KEYS = arrayOf("NONE", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "ESC")
 
@@ -314,11 +334,98 @@ object ClientHudConfig {
             color("toaextended.dangerFillColor", "14ff0000"),
             color("toaextended.tileOutlineColor", "000000"),
             color("toaextended.tileFillColor", "0a000000"),
+            // RUNELITE-PLUGINS-12/05 (owner 2026-12-04): RuneLite AntiDragConfig, AntiDragPlugin enabledByDefault = false.
+            bool("antidrag.enabled", false),
+            int("antidrag.dragDelay", 30, 0, 600),
+            bool("antidrag.onShiftOnly", true),
+            bool("antidrag.disableOnCtrl", false),
+            // RUNELITE-PLUGINS-12/01: RuneLite TileIndicatorsConfig, TileIndicatorsPlugin enabledByDefault = false.
+            bool("tileindicators.enabled", false),
+            bool("tileindicators.highlightDestinationTile", true),
+            color("tileindicators.highlightDestinationColor", "ff808080"),
+            color("tileindicators.destinationTileFillColor", "32000000"),
+            decimal("tileindicators.destinationTileBorderWidth", 2.0),
+            bool("tileindicators.highlightHoveredTile", false),
+            color("tileindicators.highlightHoveredColor", "00000000"),
+            color("tileindicators.hoveredTileFillColor", "32000000"),
+            decimal("tileindicators.hoveredTileBorderWidth", 2.0),
+            bool("tileindicators.highlightCurrentTile", false),
+            color("tileindicators.highlightCurrentColor", "ff00ffff"),
+            color("tileindicators.currentTileFillColor", "32000000"),
+            decimal("tileindicators.currentTileBorderWidth", 2.0),
+            // RUNELITE-PLUGINS-12/02: RuneLite GroundMarkerConfig, GroundMarkerPlugin enabled by default.
+            bool("groundmarkers.enabled", true),
+            color("groundmarkers.markerColor", "ffffff00"),
+            bool("groundmarkers.drawOnMinimap", false),
+            bool("groundmarkers.showImportExport", true),
+            decimal("groundmarkers.borderWidth", 2.0),
+            int("groundmarkers.fillOpacity", 50, 0, 255),
+            // RUNELITE-PLUGINS-12/04: RuneLite XpTrackerConfig, XpTrackerPlugin enabled by default.
+            bool("xptracker.enabled", true),
+            bool("xptracker.hideMaxed", false),
+            int("xptracker.pauseSkillAfter", 0),
+            int("xptracker.resetSkillRateAfter", 0),
+            choice("xptracker.xpPanelLabel1", "XP_GAINED", *XP_PANEL_LABELS),
+            choice("xptracker.xpPanelLabel2", "XP_LEFT", *XP_PANEL_LABELS),
+            choice("xptracker.xpPanelLabel3", "XP_HOUR", *XP_PANEL_LABELS),
+            choice("xptracker.xpPanelLabel4", "ACTIONS_LEFT", *XP_PANEL_LABELS),
+            choice("xptracker.progressBarLabel", "PERCENTAGE", *XP_BAR_LABELS),
+            choice("xptracker.progressBarTooltipLabel", "TIME_TO_LEVEL", *XP_BAR_LABELS),
+            bool("xptracker.prioritizeRecentXpSkills", false),
+            // RUNELITE-PLUGINS-12/03: RuneLite MenuEntrySwapperConfig, MenuEntrySwapperPlugin enabledByDefault = false.
+            bool("menuentryswapper.enabled", false),
+            bool("menuentryswapper.swapAdmire", true),
+            bool("menuentryswapper.swapAssignment", true),
+            bool("menuentryswapper.swapBanker", true),
+            bool("menuentryswapper.swapBirdhouseEmpty", true),
+            bool("menuentryswapper.swapBones", false),
+            bool("menuentryswapper.swapHerbs", false),
+            bool("menuentryswapper.swapChase", true),
+            bool("menuentryswapper.swapExchange", true),
+            choice("menuentryswapper.swapFairyRing", "LAST_DESTINATION", *MES_FAIRY_RING),
+            bool("menuentryswapper.swapHarpoon", false),
+            bool("menuentryswapper.swapBait", false),
+            bool("menuentryswapper.swapHelp", true),
+            choice("menuentryswapper.swapHomePortal", "HOME", *MES_HOUSE),
+            bool("menuentryswapper.swapPay", true),
+            bool("menuentryswapper.swapJewelleryBox", false),
+            bool("menuentryswapper.swapPrivate", false),
+            bool("menuentryswapper.swapPick", false),
+            bool("menuentryswapper.swapQuick", true),
+            bool("menuentryswapper.swapBoxTrap", true),
+            bool("menuentryswapper.swapTeleportItem", false),
+            bool("menuentryswapper.swapTeleToPoh", false),
+            choice("menuentryswapper.swapKaramjaGloves", "WEAR", *MES_KARAMJA),
+            choice("menuentryswapper.swapArdougneCloak", "WEAR", *MES_ARDOUGNE),
+            choice("menuentryswapper.swapRadasBlessing", "EQUIP", *MES_RADAS),
+            choice("menuentryswapper.swapMorytaniaLegs", "WEAR", *MES_MORYTANIA),
+            choice("menuentryswapper.swapDesertAmulet", "WEAR", *MES_DESERT),
+            bool("menuentryswapper.swapAbyssTeleport", true),
+            bool("menuentryswapper.swapTrade", true),
+            bool("menuentryswapper.swapTravel", true),
+            choice("menuentryswapper.swapGEItemCollect", "DEFAULT", *MES_GE_COLLECT),
+            bool("menuentryswapper.swapGEAbort", false),
+            choice("menuentryswapper.shopBuy", "OFF", *MES_BUY),
+            choice("menuentryswapper.shopSell", "OFF", *MES_SELL),
+            bool("menuentryswapper.swapEssenceMineTeleport", false),
+            bool("menuentryswapper.swapTan", false),
+            bool("menuentryswapper.swapDepositItems", false),
+            choice("menuentryswapper.swapStairsLeftClick", "CLIMB", *MES_STAIRS),
+            choice("menuentryswapper.swapStairsShiftClick", "CLIMB", *MES_STAIRS),
+            // RUNELITE-PLUGINS-12/08: RuneLite StatusBarsConfig, StatusBarsPlugin enabledByDefault = false.
+            bool("statusbars.enabled", false),
+            bool("statusbars.enableCounter", false),
+            bool("statusbars.enableSkillIcon", true),
+            bool("statusbars.enableRestorationBars", true),
+            choice("statusbars.leftBarMode", "HITPOINTS", *STATUS_BAR_MODES),
+            choice("statusbars.rightBarMode", "PRAYER", *STATUS_BAR_MODES),
+            int("statusbars.hideAfterCombatDelay", 0),
+            int("statusbars.barWidth", 20, 3, 40),
         ) + KEYBIND_TABS.map { (tab, key) -> choice("keybinding.$tab", key, *KEYBIND_KEYS) }
 
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -
