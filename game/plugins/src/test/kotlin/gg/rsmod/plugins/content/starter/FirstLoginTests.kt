@@ -1,9 +1,9 @@
 package gg.rsmod.plugins.content.starter
 
-import com.displee.cache.CacheLibrary
 import gg.rsmod.game.DevContext
 import gg.rsmod.game.GameContext
 import gg.rsmod.game.Server
+import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.fs.def.VarpDef
@@ -20,11 +20,14 @@ import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER
 import gg.rsmod.game.plugin.PluginRepository
 import gg.rsmod.game.system.GameSystem
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
 import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.netty.channel.embedded.EmbeddedChannel
 import java.io.File
 import java.net.URLClassLoader
@@ -93,11 +96,25 @@ class FirstLoginTests {
         every { home } returns Tile(3162, 3490, 0)
     }
     private val spawn = Tile(context.home).transform(0, -1)
-    private val world = World(context, mockk<DevContext>(relaxed = true)).also { world ->
+    private val world = spyk(World(context, mockk<DevContext>(relaxed = true))).also { world ->
         world.coroutineDispatcher = kotlinx.coroutines.Dispatchers.Unconfined
-        for (type in listOf(ItemDef::class.java, VarpDef::class.java, VarbitDef::class.java)) {
-            world.definitions.load(cache, type)
+        val prayerVarbit = VarbitDef(9816).apply {
+            varp = 1
+            endBit = 7
         }
+        val definitions = mockk<DefinitionSet> {
+            every { getAllKeys(VarpDef::class.java) } returns setOf(prayerVarbit.varp, Bank.LAST_X_INPUT)
+            every { get(VarbitDef::class.java, prayerVarbit.id) } returns prayerVarbit
+            every { get(ItemDef::class.java, any()) } answers {
+                ItemDef(secondArg()).apply {
+                    if (id == NewPlayerConfig.current.starterChestItem || id == PvpRespawnChest.ITEM) {
+                        inventoryMenu[0] = "Open"
+                    }
+                    stacks = id == Items.COINS_995 || id == Items.TELEPORT_TO_HOUSE
+                }
+            }
+        }
+        every { world.definitions } returns definitions
         world.plugins.bindLogin { (ctx as Client).message(OTHER_LOGIN_MESSAGE) }
         scriptLoader.loadClass("gg.rsmod.plugins.content.starter.Starter_kit_plugin")
             .getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)
@@ -121,9 +138,6 @@ class FirstLoginTests {
     private companion object {
         const val WELCOME = "Welcome to Deadman mode. On these worlds, you die."
         const val OTHER_LOGIN_MESSAGE = "A regular login message."
-        val cache by lazy {
-            CacheLibrary(File("../../data/cache").absolutePath)
-        }
         val scriptLoader = URLClassLoader(
             arrayOf(File("scripts/build/classes/kotlin/main").toURI().toURL()),
             FirstLoginTests::class.java.classLoader,
