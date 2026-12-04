@@ -24,7 +24,7 @@ class BeginnerProtectionIntroTests {
 
         BeginnerProtection.grantAfterIntro(player)
         assertTrue(BeginnerProtection.isProtected(player))
-        assertEquals("60:00", DeadmanHud.graceText(player))
+        assertEquals("60min", DeadmanHud.protectionText(player)) // DMM-HUD-OSRS 04-12: OSRS "Protection" / "60min"
     }
 
     @Test

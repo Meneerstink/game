@@ -678,6 +678,11 @@
   usage: "::skullme [white|bronze|green|blue|red|off]"
   description: "Give yourself a 5-minute Deadman PK skull, optionally in a chosen colour."
   example: "::skullme red"
+- name: protection
+  rank: admin
+  usage: "::protection [minutes|off]"
+  description: "Test: set (default 60) or end your new-player PvP protection, to see the Protection HUD."
+  example: "::protection 56"
 - name: sigils
   rank: player
   usage: "::sigils"

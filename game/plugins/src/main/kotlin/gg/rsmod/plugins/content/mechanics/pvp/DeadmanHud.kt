@@ -96,7 +96,24 @@ object DeadmanHud {
      * The full component-381:2 payload: label, separator, bracket and - only in a multicombat area -
      * a third field [MULTI_FLAG]. OSRS has no single-way icon, so a single-way area sends two fields.
      */
-    fun zoneText(player: Player): String = zoneText(zoneLabel(player), hudCombatLevel(player), player.zoneTile().isMulti(player.world))
+    fun zoneText(player: Player): String {
+        // DMM-HUD-OSRS (owner 04-12, his OSRS photo 'Schermafbeelding 2026-12-04 163402', video B0aty 1cCnKkMGLPc): while a new player's
+        // protection runs, outside a guarded area the box reads [skull] / orange "Protection" / white "56min" (client DeadmanSkullHud).
+        val protection = protectionText(player)
+        if (protection != null && stateOf(player) != State.GUARDED) return TEXT_PROTECTION + FIELD_SEPARATOR + protection
+        return zoneText(zoneLabel(player), hudCombatLevel(player), player.zoneTile().isMulti(player.world))
+    }
+
+    /** OSRS HUD label of a player under beginner protection (outside a guarded area). */
+    const val TEXT_PROTECTION = "Protection"
+
+    /** The beginner protection left as OSRS writes it under "Protection": whole minutes rounded up ("56min"), or null without it. */
+    fun protectionText(player: Player): String? {
+        if (!BeginnerProtection.isProtected(player) || KillGrace.isProtected(player)) return null
+        val cycles = player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER]
+        val minutes = Math.ceil(cycles * 0.6 / 60.0).toInt().coerceAtLeast(1)
+        return "${minutes}min"
+    }
 
     /**
      * Owner 2026-10-22: the intro's chase showed the new player's own "3-17" under the zone; during the introduction the box shows
@@ -134,9 +151,8 @@ object DeadmanHud {
         val cyclesLeft =
             when {
                 KillGrace.isProtected(player) -> KillGrace.cyclesLeft(player)
-                // N171 (owner 10-22: "a new player sees no protection timer - BIG ISSUE"): the beginner protection (60 minutes of
-                // active play, BeginnerProtection) shows in the same "Protected m:ss" row.
-                BeginnerProtection.isProtected(player) -> player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER]
+                // N171 + DMM-HUD-OSRS (owner 04-12): the beginner protection is no longer a "Protected m:ss" row - OSRS shows it as
+                // the zone box itself, "Protection" / "56min" ([zoneText], [protectionText]); in a guarded area the box stays "Guarded".
                 else -> return null
             }
         val secondsLeft = Math.ceil(cyclesLeft * 0.6).toInt().coerceAtLeast(0)

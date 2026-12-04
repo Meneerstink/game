@@ -105,18 +105,22 @@ class KillGraceTests {
     }
 
     @Test
-    fun `N171 - a new player's beginner protection shows in the HUD Protected row until it is used up or forfeited`() {
+    fun `N171 + DMM-HUD-OSRS - a new player's beginner protection shows as OSRS 'Protection' minutes until used up or forfeited`() {
         val player = newPlayer()
-        kotlin.test.assertNull(DeadmanHud.graceText(player))
+        kotlin.test.assertNull(DeadmanHud.protectionText(player))
         player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER] = BeginnerProtection.PROTECTION_CYCLES
-        kotlin.test.assertEquals("60:00", DeadmanHud.graceText(player), "60 minutes at login")
-        player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER] = 99
-        kotlin.test.assertEquals("1:00", DeadmanHud.graceText(player))
+        kotlin.test.assertEquals("60min", DeadmanHud.protectionText(player), "60 minutes at login")
+        kotlin.test.assertNull(DeadmanHud.graceText(player), "OSRS: no separate 'Protected m:ss' row for the beginner protection")
+        player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER] = 5501 // 55:00.6 left
+        kotlin.test.assertEquals("56min", DeadmanHud.protectionText(player), "whole minutes rounded up, like the OSRS photo")
+        player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER] = 1
+        kotlin.test.assertEquals("1min", DeadmanHud.protectionText(player))
         KillGrace.grant(player)
-        kotlin.test.assertEquals("1:00", DeadmanHud.graceText(player), "a kill grace shows its own time first")
+        kotlin.test.assertEquals("1:00", DeadmanHud.graceText(player), "a kill grace keeps its own Protected row")
+        kotlin.test.assertNull(DeadmanHud.protectionText(player), "and the box does not say Protection meanwhile")
         KillGrace.endEarly(player)
         BeginnerProtection.forfeit(player)
-        kotlin.test.assertNull(DeadmanHud.graceText(player), "forfeited: no protection row")
+        kotlin.test.assertNull(DeadmanHud.protectionText(player), "forfeited: no Protection")
     }
 
     @Test

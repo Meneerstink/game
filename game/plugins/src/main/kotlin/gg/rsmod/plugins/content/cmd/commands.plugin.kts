@@ -2314,3 +2314,20 @@ on_command("poisonme", Privilege.ADMIN_POWER) {
         else -> gg.rsmod.plugins.content.mechanics.poison.Poison.poison(player, 6)
     }
 }
+
+/**
+ * DMM-HUD-OSRS (04-12): `::protection [minutes|off]` - test: sets (default 60) or ends the new-player protection, to see the OSRS HUD
+ * "Protection" / "56min" (DeadmanHud.zoneText) and the PvP gate in the test client.
+ */
+on_command("protection", Privilege.ADMIN_POWER) {
+    val arg = player.getCommandArgs().firstOrNull()?.lowercase()
+    if (arg == "off") {
+        player.timers.remove(gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER)
+        player.message("Protection removed.", type = ChatMessageType.GAME_MESSAGE)
+        return@on_command
+    }
+    val minutes = (arg?.toIntOrNull() ?: 60).coerceIn(1, 60)
+    player.timers[gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER] = minutes * 100
+    player.attr[gg.rsmod.game.model.attr.PROTECTION_FORFEITED_ATTR] = false
+    player.message("Protection set to $minutes minutes.", type = ChatMessageType.GAME_MESSAGE)
+}
