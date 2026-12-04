@@ -25,6 +25,8 @@ data class NewPlayerConfig(
     val choiceNpcFacing: Direction,
     val starterChestItem: Int,
     val starterChestContents: List<Pair<Int, Int>>,
+    /** Where a brand-new character stands at its first login (INTRO-NIEUW/04, owner 04-12: Lumbridge as in OSRS). */
+    val firstLoginTile: Tile = FIRST_LOGIN_TILE,
 ) {
     /** One row of the Summoning kit plan: [pouch] is used from [fromLevel] until the next row's level. */
     data class PlanRow(val pouch: SummoningPouchData, val fromLevel: Int)
@@ -42,6 +44,12 @@ data class NewPlayerConfig(
 
     companion object {
         const val PATH = "./data/cfg/new_player.yml"
+
+        /**
+         * OSRS: a new account leaves Tutorial Island (or skips it - Deadman: Reborn, Skippy) into the Lumbridge Castle courtyard;
+         * the owner's video (B0aty 1cCnKkMGLPc 2:57) lands in Lumbridge too. Inside our guarded Lumbridge zone.
+         */
+        val FIRST_LOGIN_TILE = Tile(3222, 3218, 0)
 
         val DEFAULTS =
             NewPlayerConfig(
@@ -121,6 +129,9 @@ data class NewPlayerConfig(
                     },
                 starterChestItem = chest.num("item").toInt(),
                 starterChestContents = contents,
+                firstLoginTile =
+                    (root["first_login"] as? Map<*, *>)?.let { Tile(it.num("x").toInt(), it.num("z").toInt(), it.num("level").toInt()) }
+                        ?: FIRST_LOGIN_TILE,
             )
         }
     }

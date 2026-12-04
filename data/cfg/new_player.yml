@@ -50,3 +50,10 @@ starter_chest:
     - { item: 995, amount: 1000000 }  # Coins (the 1m starter cash, no longer put in the bank)
     - { item: 8013, amount: 100 }     # Teleport to house
     - { item: 23856, amount: 1 }  # Deadman's skull
+
+first_login:
+  # Where a brand-new character stands at its first login (INTRO-NIEUW/04, owner 04-12: "optie 2", Lumbridge as in OSRS - the
+  # Lumbridge Castle courtyard where a new OSRS account arrives; the video B0aty 1cCnKkMGLPc 2:57 lands there too).
+  x: 3222
+  z: 3218
+  level: 0

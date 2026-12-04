@@ -152,7 +152,9 @@ fun confirmStart(
         // OSRS: the chosen line turns into "Please wait..." while the server hands the sigil out (video 3:00).
         player.openInterface(interfaceId = 228, parent = 752, child = 13)
         player.setComponentText(interfaceId = 228, component = 1, text = title)
-        player.setComponentText(interfaceId = 228, component = 2, text = "Please wait...")
+        // Fixed black: the mouse still rests on this line after the Confirm click and the client's hover colour (white) made
+        // it pale; in OSRS the line is no longer an option and stays black like "Cancel." (SIGIL-VENSTER-OSRS/07).
+        player.setComponentText(interfaceId = 228, component = 2, text = "<col=000000>Please wait...</col>")
         player.setComponentText(interfaceId = 228, component = 3, text = "Cancel.")
         gg.rsmod.plugins.api.ext.OptionTitleSwords.apply(player, 228, title)
         wait(2)
