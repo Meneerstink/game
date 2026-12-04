@@ -641,4 +641,43 @@ class SigilTests {
         kotlin.test.assertEquals("Your Sigil still needs another 13 seconds before it's ready.", Sigils.notReady(13))
         kotlin.test.assertEquals("Your Sigil can be activated in 1 second.", Sigils.notReady(1))
     }
+
+    @Test
+    fun `window rows say Select and Unselect and work for sigils in the bank (SPELER-20261204-9-10-11)`() {
+        val player = newPlayer()
+        every { player.bank } returns container(100)
+        player.attr[Sigils.START_CHOSEN] = true
+        player.inventory[0] = Item(Sigil.RESILIENCE.unattunedId)
+        player.bank[3] = Item(Sigil.CONSISTENCY.unattunedId)
+        assertEquals(listOf(Sigil.RESILIENCE, Sigil.CONSISTENCY), Sigils.owned(player))
+        val before = AttunedSigilsUi.rows(player)
+        assertEquals(listOf(AttunedSigilsUi.RowAction.ATTUNE, AttunedSigilsUi.RowAction.ATTUNE), before.map { it.action })
+        assertTrue(before.all { AttunedSigilsUi.buttonText(it.action) == "Select" }, "never 'Attune' on the button")
+        // Not in a bank: refused, nothing changes.
+        assertEquals(Sigils.Result.NOT_AT_BANK, Sigils.attuneOwned(player, Sigil.CONSISTENCY, atBank = false))
+        assertEquals(Sigil.CONSISTENCY.unattunedId, player.bank[3]?.id)
+        // Select on a sigil kept in the bank attunes it in its own bank slot.
+        assertEquals(Sigils.Result.OK, AttunedSigilsUi.attune(player, Sigil.CONSISTENCY, atBank = true))
+        assertEquals(Sigil.CONSISTENCY.attunedId, player.bank[3]?.id)
+        assertEquals(listOf(Sigil.CONSISTENCY), Sigils.attuned(player))
+        val after = AttunedSigilsUi.rows(player)
+        assertEquals(Sigil.CONSISTENCY, after[0].sigil)
+        assertEquals("Unselect", AttunedSigilsUi.buttonText(after[0].action))
+        assertEquals(Sigil.RESILIENCE, after[1].sigil)
+        assertEquals("Select", AttunedSigilsUi.buttonText(after[1].action))
+        assertEquals(Sigil.CONSISTENCY, AttunedSigilsUi.sigilAt(player, 0), "slot 1 shows it right away")
+        // Unselect from the bank puts the unattuned item back in the same slot.
+        assertEquals(Sigils.Result.OK, AttunedSigilsUi.unattune(player, Sigil.CONSISTENCY, atBank = true))
+        assertEquals(Sigil.CONSISTENCY.unattunedId, player.bank[3]?.id)
+        assertTrue(Sigils.attuned(player).isEmpty())
+        // A sigil that is gone: no change, an answer.
+        assertEquals(Sigils.Result.ITEM_CHANGED, Sigils.attuneOwned(player, Sigil.PRECISION, atBank = true))
+    }
+
+    @Test
+    fun `the whole Grand Exchange hall counts as safely in a bank (SPELER-20261204-9)`() {
+        assertTrue(SigilBank.inGrandExchange(gg.rsmod.game.model.Tile(3152, 3504, 0)), "the owner's spot of 19:46")
+        assertTrue(SigilBank.inGrandExchange(gg.rsmod.game.model.Tile(3165, 3489, 0)))
+        assertFalse(SigilBank.inGrandExchange(gg.rsmod.game.model.Tile(3189, 3441, 0)), "Varrock west bank is a bank room, not the GE")
+    }
 }

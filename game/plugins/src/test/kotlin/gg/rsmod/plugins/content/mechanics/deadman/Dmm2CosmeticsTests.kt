@@ -84,4 +84,13 @@ class Dmm2CosmeticsTests {
         assertFalse(magic.chargeApplies(CombatSpell.SARADOMIN_STRIKE, 1805))
         assertFalse(magic.chargeApplies(CombatSpell.FLAMES_OF_ZAMORAK, null))
     }
+
+    // SPELER-20261204-3 (owner 04-12 'nigel rewards permanent, nooit verliezen', choice 'zoals nu/OSRS'): every Nigel unlock is saved
+    // with the account and survives death (Wiki Armageddon cape fabric: "it will permanently unlock all cape cosmetics").
+    @Test fun `every Nigel unlock is saved and never reset on death`() {
+        NigelRewardStore.Reward.values().mapNotNull { it.unlock }.forEach {
+            assertNotNull(it.persistenceKey, "unlock is saved")
+            assertFalse(it.resetOnDeath, "unlock survives death")
+        }
+    }
 }

@@ -19,6 +19,8 @@ object SigilWornSlot {
     /** Sends the slot's icon: after the tab is mounted and whenever the attuned sigils change. */
     fun refresh(player: Player) {
         player.setComponentItem(INTERFACE_ID, ICON, iconItem(player), 1)
+        // SPELER-20261204-10: the open Attuned Sigils window follows every change (it only did after its own Unattune button).
+        AttunedSigilsUi.refresh(player)
     }
 
     /**

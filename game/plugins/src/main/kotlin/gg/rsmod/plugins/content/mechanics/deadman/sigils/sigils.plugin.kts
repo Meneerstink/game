@@ -1,30 +1,17 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
 import gg.rsmod.game.fs.def.ItemDef
-import gg.rsmod.game.fs.def.ObjectDef
-import gg.rsmod.game.model.collision.ObjectType
-import gg.rsmod.plugins.content.objs.bank_locs.BankObjects
-import gg.rsmod.plugins.content.objs.bank_locs.NotedFoodOnBank
 
 /*
  * PROJECT48 SIGILS: the item options of the 130 sigil items (cache options: Attune / Unattune / Activate / Check / Inspect).
- * Attune and unattune only at a bank (a bank booth, chest or counter within 2 tiles), never while skulled.
+ * Attune and unattune only while safely in a bank (SigilBank: GE hall, bank room, near a booth/chest/banker), never while skulled.
  */
 
 // G14: a dropped sigil stays visible to the one who dropped it only (wiki: not tradeable, GE only) - no floor trades.
 gg.rsmod.game.model.entity.GroundItem.neverPublic = { Sigils.isSigilItem(it) }
 
-fun nearBank(player: Player): Boolean {
-    for (dx in -2..2) {
-        for (dz in -2..2) {
-            val obj = world.getObject(player.tile.transform(dx, dz), ObjectType.INTERACTABLE) ?: continue
-            if (obj.id in BankObjects.ALL) return true
-            val def = world.definitions.getNullable(ObjectDef::class.java, obj.id) ?: continue
-            if (NotedFoodOnBank.isBank(def)) return true
-        }
-    }
-    return false
-}
+// SPELER-20261204-9: "safely in a bank" = the GE hall, a bank room, or near a bank booth/chest/banker (SigilBank), not only beside a booth.
+fun nearBank(player: Player): Boolean = SigilBank.atBank(player)
 
 fun sigilMessage(
     player: Player,
@@ -188,14 +175,23 @@ for (row in 0 until gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportToo
     val base = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.row(row)
     on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = base + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.R_HIT_SELECT) {
         val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
-        if (pick.action == AttunedSigilsUi.RowAction.SELECT) confirmStart(player, pick.sigil)
+        when (pick.action) {
+            AttunedSigilsUi.RowAction.SELECT -> confirmStart(player, pick.sigil)
+            AttunedSigilsUi.RowAction.ATTUNE ->
+                when (val result = AttunedSigilsUi.attune(player, pick.sigil, nearBank(player))) {
+                    Sigils.Result.ITEM_CHANGED -> player.message("You no longer have that sigil.")
+                    Sigils.Result.NOT_AT_BANK -> player.message("You can only attune to Sigils while you are safely in a bank.")
+                    else -> sigilMessage(player, result, attuning = true)
+                }
+            else -> {}
+        }
     }
     // Unattune = the item option's rules (bank, no skull).
     on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = base + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.R_HIT_UNATTUNE) {
         val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
         if (pick.action != AttunedSigilsUi.RowAction.UNATTUNE) return@on_button
         when (val result = AttunedSigilsUi.unattune(player, pick.sigil, nearBank(player))) {
-            Sigils.Result.ITEM_CHANGED -> player.message("You need that sigil in your inventory to unattune it.")
+            Sigils.Result.ITEM_CHANGED -> player.message("You no longer have that sigil.")
             else -> sigilMessage(player, result, attuning = false)
         }
     }

@@ -196,6 +196,26 @@ listOfNotNull(Dmm2Ids.npc(8391), Dmm2Ids.npc(8390)).distinct().forEach { id ->
     }
 }
 
+// SPELER-20261204-3 (owner 04-12, choice 'OSRS + duidelijke melding'): the Armageddon cape fabric works only through Nigel (Wiki
+// Armageddon cape fabric: "It can be brought to Nigel ... to change the imbued god capes"; the Deadman ancient cape = Ancient fabric on a
+// Deadman imbued god cape). Used straight on a cape it said nothing ("doet niks"); now it tells the player the route.
+NigelRewardStore.active?.let { store ->
+    val fabric = store.contract.rewards[NigelRewardStore.Reward.CAPE_FABRIC] ?: return@let
+    val godCapes = store.contract.skins.filter { it.unlock == NigelRewardStore.Reward.CAPE_FABRIC }
+        .filterNot { Dmm2Ids.ItemId.ANCIENT_DEADMAN_CAPE.matches(it.cosmetic) }
+        .flatMap { it.acceptedBases + it.cosmetic }
+    val ancient = listOfNotNull(gg.rsmod.plugins.content.items.osrs.AncientCape.assets.cape, Dmm2Ids.ItemId.ANCIENT_DEADMAN_CAPE.local)
+    (godCapes + ancient).distinct().filter { it != fabric }.forEach { cape ->
+        on_item_on_item(item1 = fabric, item2 = cape) {
+            if (cape in ancient) {
+                player.message("Nigel cannot theme this cape. Use Ancient fabric on a Deadman imbued god cape to make the Deadman ancient cape.")
+            } else {
+                player.message("Take the fabric to Nigel in Lumbridge, then use this cape on him to give it the Deadman: Armageddon theme.")
+            }
+        }
+    }
+}
+
 // Scrolls explicitly offer Read in the source cache. Fabric and blueprints retain their NPC routes.
 NigelRewardStore.active?.let { store -> store.contract.rewards.forEach { (reward, item) ->
     if (reward in setOf(NigelRewardStore.Reward.CAPE_FABRIC, NigelRewardStore.Reward.BLUEPRINTS)) itemOption(item, "Read") {

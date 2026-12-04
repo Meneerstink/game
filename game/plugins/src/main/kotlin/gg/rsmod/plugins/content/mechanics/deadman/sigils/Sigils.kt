@@ -119,6 +119,19 @@ object Sigils {
         if (slot !in 0 until player.inventory.capacity) return Result.ITEM_CHANGED
         val item = player.inventory[slot] ?: return Result.ITEM_CHANGED
         val sigil = Sigil.ofUnattuned(item.id) ?: return Result.NOT_A_SIGIL
+        val check = canAttune(player, sigil, atBank)
+        if (check != Result.OK) return check
+        player.inventory[slot] = Item(sigil.attunedId)
+        markAttuned(player, sigil)
+        return Result.OK
+    }
+
+    /** The attune rules, shared by the item option and the Attuned Sigils window: OK when [sigil] may be attuned now. */
+    fun canAttune(
+        player: Player,
+        sigil: Sigil,
+        atBank: Boolean,
+    ): Result {
         if (!sigil.enabled) return Result.REMOVED
         if (!atBank) return Result.NOT_AT_BANK
         if (PvpSkull.hasSkullTimer(player)) return Result.SKULLED
@@ -126,13 +139,93 @@ object Sigils {
         if (sigil in on) return Result.ALREADY
         if (on.size >= MAX_ATTUNED) return Result.FULL
         if (EXCLUSIVE_GROUPS.any { sigil in it && on.any { other -> other in it } }) return Result.EXCLUSIVE
-        player.inventory[slot] = Item(sigil.attunedId)
-        store(player, on + sigil)
+        return Result.OK
+    }
+
+    private fun markAttuned(
+        player: Player,
+        sigil: Sigil,
+    ) {
+        store(player, attuned(player) + sigil)
         onChanged(player, sigil, attuned = true)
         SigilFx.attuned(player, sigil)
         SigilWornSlot.refresh(player)
         player.persistNow()
+    }
+
+    private fun markUnattuned(
+        player: Player,
+        sigil: Sigil,
+    ) {
+        store(player, attuned(player) - sigil)
+        onChanged(player, sigil, attuned = false)
+        SigilFx.unattuned(player)
+        SigilWornSlot.refresh(player)
+        player.persistNow()
+    }
+
+    /**
+     * Select in the Attuned Sigils window (SPELER-20261204-11): attunes [sigil] wherever the player keeps it - the inventory item first,
+     * otherwise the one in the bank (swapped in place there). ITEM_CHANGED when the player no longer has the unattuned item.
+     */
+    fun attuneOwned(
+        player: Player,
+        sigil: Sigil,
+        atBank: Boolean,
+    ): Result {
+        val inv = (0 until player.inventory.capacity).firstOrNull { player.inventory[it]?.id == sigil.unattunedId }
+        if (inv != null) return attune(player, inv, atBank)
+        if (!player.bank.contains(sigil.unattunedId)) return Result.ITEM_CHANGED
+        val check = canAttune(player, sigil, atBank)
+        if (check != Result.OK) return check
+        if (!swapInBank(player, sigil.unattunedId, sigil.attunedId)) return Result.ITEM_CHANGED
+        markAttuned(player, sigil)
         return Result.OK
+    }
+
+    /** Unselect in the Attuned Sigils window: unattunes [sigil] whether its attuned item is in the inventory or in the bank. */
+    fun unattuneOwned(
+        player: Player,
+        sigil: Sigil,
+        atBank: Boolean,
+    ): Result {
+        val inv = (0 until player.inventory.capacity).firstOrNull { player.inventory[it]?.id == sigil.attunedId }
+        if (inv != null) return unattune(player, inv, atBank)
+        if (!player.bank.contains(sigil.attunedId)) return Result.ITEM_CHANGED
+        if (!sigil.enabled) return Result.REMOVED
+        if (!atBank) return Result.NOT_AT_BANK
+        if (PvpSkull.hasSkullTimer(player)) return Result.SKULLED
+        if (!swapInBank(player, sigil.attunedId, sigil.unattunedId)) return Result.ITEM_CHANGED
+        markUnattuned(player, sigil)
+        return Result.OK
+    }
+
+    /** One [from] in the bank becomes [to]: in its own slot (and tab) when it is a single item, else one off the stack + one added. */
+    private fun swapInBank(
+        player: Player,
+        from: Int,
+        to: Int,
+    ): Boolean {
+        val bank = player.bank
+        val slot = (0 until bank.capacity).firstOrNull { bank[it]?.id == from } ?: return false
+        if (bank[slot]!!.amount == 1) {
+            bank[slot] = Item(to)
+            return true
+        }
+        if (bank.remove(from, 1, beginSlot = slot).hasFailed()) return false
+        if (bank.add(to, 1).hasFailed()) {
+            bank.add(from, 1)
+            return false
+        }
+        return true
+    }
+
+    /** The unattuned sigils the player owns (inventory, then bank) that are not attuned yet - the window's Select rows. */
+    fun owned(player: Player): List<Sigil> {
+        val ids = (0 until player.inventory.capacity).mapNotNull { player.inventory[it]?.id } +
+            (0 until player.bank.capacity).mapNotNull { player.bank[it]?.id }
+        val on = attuned(player)
+        return ids.mapNotNull { Sigil.ofUnattuned(it) }.filter { it.enabled && it !in on }.distinct()
     }
 
     /** Unattunes the attuned sigil in inventory [slot]. */
@@ -183,13 +276,8 @@ object Sigils {
         if (!sigil.enabled) return Result.REMOVED
         if (!atBank) return Result.NOT_AT_BANK
         if (PvpSkull.hasSkullTimer(player)) return Result.SKULLED
-        val on = attuned(player)
         player.inventory[slot] = Item(sigil.unattunedId)
-        store(player, on - sigil)
-        onChanged(player, sigil, attuned = false)
-        SigilFx.unattuned(player)
-        SigilWornSlot.refresh(player)
-        player.persistNow()
+        markUnattuned(player, sigil)
         return Result.OK
     }
 

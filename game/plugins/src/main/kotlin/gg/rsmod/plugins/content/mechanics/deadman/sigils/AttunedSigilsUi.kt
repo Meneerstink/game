@@ -19,7 +19,9 @@ import gg.rsmod.plugins.content.quests.tab.N108Ui
  * button. While the player may still claim the free starting sigil the rows are the three [Sigils.START_CHOICES] with a green
  * "Select" (OSRS: "You are eligible to receive a free Sigil. Click the Sigils button on the Worn Items side-panel to open the menu.");
  * after that (agent choice 04-12, no OSRS source for this state - owner to review) the rows are the player's attuned sigils with
- * "Unattune" (the item option's rules: at a bank, not skulled), or one grey line when none is attuned.
+ * "Unselect" and then every other sigil the player owns (inventory or bank) with "Select" (owner ::bug 04-12 19:53, SPELER-20261204-11:
+ * "in sigil gui zie ik attune dit moet zijn select of unselect"); both follow the item options' rules (in a bank, not skulled) and
+ * redraw the window at once (SPELER-20261204-10). One grey line when the player owns no sigil.
  * Bottom: "Slot 1/2/3" with the big red cross of an empty slot, or the sigil's picture and name. Layout: [AttunedSigilsInterfaceImportTool].
  */
 object AttunedSigilsUi {
@@ -29,10 +31,13 @@ object AttunedSigilsUi {
     private const val P11 = "p11_full"
     private const val P12 = "p12_full"
     const val EMPTY_TEXT = "Look out for sigils as you explore the world. You can attune 3 of them to give you various advantages."
-    const val EMPTY_HINT = "Use Attune on a sigil at a bank."
+    const val EMPTY_HINT = "Select a sigil here while you are safely in a bank."
 
-    /** What a list row offers. */
-    enum class RowAction { SELECT, UNATTUNE }
+    /** What a list row offers: SELECT = claim the free sigil, ATTUNE = "Select" an owned sigil, UNATTUNE = "Unselect". */
+    enum class RowAction { SELECT, ATTUNE, UNATTUNE }
+
+    /** The button text of a row, as the OSRS window writes it. */
+    fun buttonText(action: RowAction): String = if (action == RowAction.UNATTUNE) "Unselect" else "Select"
 
     data class Row(val sigil: Sigil, val action: RowAction)
 
@@ -65,30 +70,40 @@ object AttunedSigilsUi {
         if (Sigils.mayClaimStart(player)) {
             Sigils.START_CHOICES.map { Row(it, RowAction.SELECT) }
         } else {
-            Sigils.attuned(player).map { Row(it, RowAction.UNATTUNE) }
+            Sigils.attuned(player).map { Row(it, RowAction.UNATTUNE) } + Sigils.owned(player).map { Row(it, RowAction.ATTUNE) }
         }.take(AS.ROWS)
 
     /** The row title, as the OSRS window writes it: "Combat: Sigil of the Feral Fighter". */
     fun title(sigil: Sigil): String = sigil.kind.name.lowercase().replaceFirstChar { it.uppercase() } + ": " + sigil.label
 
-    /**
-     * The Unattune button of [sigil]: the same path and rules as the item's Unattune option ([Sigils.unattune]); the attuned sigil has
-     * to be in the inventory (it turns into the unattuned item there).
-     */
+    /** Unselect: the item's Unattune rules ([Sigils.unattuneOwned]) for the attuned item in the inventory or the bank. */
     fun unattune(
         player: Player,
         sigil: Sigil,
         atBank: Boolean,
+    ): Sigils.Result = redrawAfter(player) { Sigils.unattuneOwned(player, sigil, atBank) }
+
+    /** Select on an owned sigil: the item's Attune rules ([Sigils.attuneOwned]) for the unattuned item in the inventory or the bank. */
+    fun attune(
+        player: Player,
+        sigil: Sigil,
+        atBank: Boolean,
+    ): Sigils.Result = redrawAfter(player) { Sigils.attuneOwned(player, sigil, atBank) }
+
+    private fun redrawAfter(
+        player: Player,
+        action: () -> Sigils.Result,
     ): Sigils.Result {
-        val inv = (0 until player.inventory.capacity).firstOrNull { player.inventory[it]?.id == sigil.attunedId }
-        if (inv == null) {
-            N108Ui.reset(player, INTERFACE_ID)
-            if (isOpen(player)) draw(player)
-            return Sigils.Result.ITEM_CHANGED
-        }
-        val result = Sigils.unattune(player, inv, atBank)
-        if (isOpen(player)) draw(player)
+        val result = action()
+        refresh(player)
         return result
+    }
+
+    /** Redraws the open window from scratch (every attune/unattune, also through the item options - SPELER-20261204-10). */
+    fun refresh(player: Player) {
+        if (!isOpen(player)) return
+        N108Ui.reset(player, INTERFACE_ID)
+        draw(player)
     }
 
     fun draw(player: Player) {
@@ -108,7 +123,7 @@ object AttunedSigilsUi {
             val shown = row != null || info
             listOf(AS.R_BG, AS.R_TEXT).forEach { N108Ui.hidden(player, p, base + it, !shown) }
             listOf(AS.R_ICON, AS.R_TITLE, AS.R_BUTTON, AS.R_BUTTON_TEXT).forEach { N108Ui.hidden(player, p, base + it, row == null) }
-            N108Ui.hidden(player, p, base + AS.R_HIT_SELECT, row?.action != RowAction.SELECT)
+            N108Ui.hidden(player, p, base + AS.R_HIT_SELECT, row == null || row.action == RowAction.UNATTUNE)
             N108Ui.hidden(player, p, base + AS.R_HIT_UNATTUNE, row?.action != RowAction.UNATTUNE)
             if (!shown) continue
             val text = if (row != null) SigilTexts.of(row.sigil) else "<col=9a9083>$EMPTY_TEXT</col><br><col=9a9083>$EMPTY_HINT</col>"
@@ -131,12 +146,13 @@ object AttunedSigilsUi {
                 val by = mid - AS.BTN_H / 2
                 N108Ui.pos(player, p, base + AS.R_BUTTON, AS.BTN_X, by)
                 N108Ui.pos(player, p, base + AS.R_BUTTON_TEXT, AS.BTN_X, by + 5)
-                N108Ui.text(player, p, base + AS.R_BUTTON_TEXT, if (row.action == RowAction.SELECT) "Select" else "Unattune")
+                N108Ui.text(player, p, base + AS.R_BUTTON_TEXT, buttonText(row.action))
                 N108Ui.colour(
                     player, p, base + AS.R_BUTTON_TEXT,
-                    if (row.action == RowAction.SELECT) AttunedSigilsInterfaceImportTool.GREEN else AttunedSigilsInterfaceImportTool.BUTTON_TEXT,
+                    // Owner 04-12 20:2x: "ook groene tekst met select unselect net als osrs op de foto" - both buttons green.
+                    AttunedSigilsInterfaceImportTool.GREEN,
                 )
-                val hit = base + if (row.action == RowAction.SELECT) AS.R_HIT_SELECT else AS.R_HIT_UNATTUNE
+                val hit = base + if (row.action == RowAction.UNATTUNE) AS.R_HIT_UNATTUNE else AS.R_HIT_SELECT
                 N108Ui.pos(player, p, hit, AS.BTN_X, by)
             }
             y += h
