@@ -1,6 +1,7 @@
 package gg.rsmod.game.model.skill
 
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.entity.Player
 
 /**
@@ -38,6 +39,6 @@ object ExperienceLocks {
     // The seven OSRS combat skills are 0..6 in the 667 skill table: Attack, Defence,
     // Strength, Constitution, Ranged, Prayer, Magic. Summoning (23) is deliberately absent.
     fun blocks(player: Player, skill: Int): Boolean =
-        (skill in 0..6 && combatDisabled(player)) || (skill == 3 && hitpointsDisabled(player)) ||
+        player.attr[PHOTO_ACTOR_ATTR] == true || (skill in 0..6 && combatDisabled(player)) || (skill == 3 && hitpointsDisabled(player)) ||
             player.attr[ALL_BLOCKED_UNTIL]?.let { player.world.currentCycle <= it } == true
 }

@@ -584,6 +584,8 @@ class World(
     }
 
     fun spawn(item: GroundItem) {
+        if (item.fromPhotoActor) return
+
         val tile = item.tile
         val chunk = chunks.getOrCreate(tile)
 

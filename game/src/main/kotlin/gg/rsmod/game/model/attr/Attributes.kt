@@ -180,6 +180,9 @@ val AGGRESSOR = AttributeKey<WeakReference<Pawn>>()
 // attack cannot be mistaken for retaliation against a stale opponent.
 val PVP_AGGRESSOR_ATTR = AttributeKey<WeakReference<Player>>(resetOnDeath = true)
 
+/** Temporary test-world actor whose combat must never award progression or loot. */
+val PHOTO_ACTOR_ATTR = AttributeKey<Boolean>()
+
 /**
  * The [Pawn] that killed another pawn.
  */

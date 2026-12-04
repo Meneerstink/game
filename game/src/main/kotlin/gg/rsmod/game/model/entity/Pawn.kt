@@ -421,6 +421,12 @@ abstract class Pawn(
     }
 
     fun addHit(hit: Hit) {
+        if (this is Player && attr[PHOTO_ACTOR_ATTR] != true) {
+            val source = hit.source
+            val npcTarget = (source as? Npc)?.attr?.get(COMBAT_TARGET_FOCUS_ATTR)?.get()
+            // A monster focused on an actor can splash the scene, without hurting the director or bystanders.
+            if (source?.attr?.get(PHOTO_ACTOR_ATTR) == true || npcTarget?.attr?.get(PHOTO_ACTOR_ATTR) == true) return
+        }
         pendingHits.add(hit)
         if (this is Player && gg.rsmod.game.model.BreachTrace.active()) {
             // Breach conformance trace: every hit a player receives (burn, explosion, stings, flies, specials ...) with its source.
@@ -515,6 +521,10 @@ abstract class Pawn(
 
                     for (hitmark in hit.hitmarks) {
                         val hp = getCurrentLifepoints()
+                        if (this is Npc && hit.source?.attr?.get(PHOTO_ACTOR_ATTR) == true) {
+                            // Photography can show damage without completing the encounter or generating rewards.
+                            hitmark.damage = minOf(hitmark.damage, (hp - 1).coerceAtLeast(0))
+                        }
                         if (hitmark.damage > hp) {
                             // PvP splats show the full damage above the remaining lifepoints (OSRS 2016); the damage dealt stays capped.
                             if (entityType.isPlayer && hit.source?.entityType?.isPlayer == true) hitmark.shownDamage = hitmark.damage

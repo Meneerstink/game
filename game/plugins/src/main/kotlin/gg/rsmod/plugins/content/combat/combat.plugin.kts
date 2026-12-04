@@ -344,7 +344,9 @@ suspend fun cycle(it: QueueTask): Boolean {
                 Combat.reset(pawn)
                 return false
             }
-            if (guardInvolved || breachAttacker) {
+            if (guardInvolved || breachAttacker ||
+                gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.isDirectedAttack(pawn, target)
+            ) {
                 // no single-combat restriction
             } else if (pawnInMulti || targetInMulti) {
                 if (!pawnInMulti && pawn.isAttackedByOtherThan(target)) {

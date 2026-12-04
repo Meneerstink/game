@@ -4,6 +4,7 @@ import gg.rsmod.game.message.MessageHandler
 import gg.rsmod.game.message.impl.MoveGameClickMessage
 import gg.rsmod.game.message.impl.SetMapFlagMessage
 import gg.rsmod.game.model.MovementQueue
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.LAST_KNOWN_RUN_STATE
 import gg.rsmod.game.model.attr.NO_CLIP_ATTR
@@ -24,6 +25,7 @@ class ClickMapHandler : MessageHandler<MoveGameClickMessage> {
         world: World,
         message: MoveGameClickMessage,
     ) {
+        if (consumeTileClick?.invoke(client, Tile(message.x, message.z, client.tile.height)) == true) return
         if (!client.lock.canMove()) {
             // RCV-012 B1/B2/B13: silent movement refusals are traced so a live "cannot walk" names its gate.
             gg.rsmod.game.model.AvTrace.log { "walk refused gate=lock lock=${client.lock} from=${client.tile} to=${message.x},${message.z}" }
@@ -87,5 +89,8 @@ class ClickMapHandler : MessageHandler<MoveGameClickMessage> {
             client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
             client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
         }
+    }
+    companion object {
+        var consumeTileClick: ((Client, Tile) -> Boolean)? = null
     }
 }

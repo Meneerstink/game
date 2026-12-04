@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.hud
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
 import gg.rsmod.plugins.content.inter.pricecheck.PriceChecker
 import gg.rsmod.plugins.content.magic.alchemy.Alchemy
 
@@ -79,6 +80,7 @@ on_command("hud") {
     val raw = player.getCommandArgs().toList()
     val args = raw.map { it.lowercase() }
     when (args.getOrNull(0)) {
+        "photo" -> PhotoStudio.open(player)
         null, "open" -> {
             ClientHud.send(player, "open")
             return@on_command

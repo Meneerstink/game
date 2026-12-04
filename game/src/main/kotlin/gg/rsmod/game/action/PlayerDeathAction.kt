@@ -76,12 +76,13 @@ object PlayerDeathAction : KLogging() {
         val world = player.world
         val deathAnim = world.definitions.get(AnimDef::class.java, DEATH_ANIMATION)
         val instancedMap = world.instanceAllocator.getMap(player.tile)
+        val photoActor = player.attr[gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR] == true
 
         // KILLER_ATTR is a per-death snapshot consumed by the death plugin. Clear the previous
         // snapshot first: a PvM/environmental death with no current damage must never inherit the
         // player killer from an earlier death and become PvP loot by stale attribution.
         player.attr.remove(KILLER_ATTR)
-        player.damageMap.getMostDamage(KILL_CREDIT_WINDOW_CYCLES)?.let { killer ->
+        if (!photoActor) player.damageMap.getMostDamage(KILL_CREDIT_WINDOW_CYCLES)?.let { killer ->
             if (killer is Player) {
                 world.getService(LoggerService::class.java, searchSubclasses = true)?.logPlayerKill(killer, player)
             }
@@ -96,7 +97,7 @@ object PlayerDeathAction : KLogging() {
         }
         // Void PlayerDeath: retribution(this) / wrath(this) fire at the moment of death, before the death animation; only the
         // items wait for the animation (pre-death hook below). Moving the whole pre-death hook (2026-10-04) had delayed both.
-        runDeathHook(player, "player-death-start") { world.plugins.executePlayerDeathStart(player) }
+        if (!photoActor) runDeathHook(player, "player-death-start") { world.plugins.executePlayerDeathStart(player) }
         player.resetFacePawn()
         wait(2)
         player.animate(deathAnim.id)
@@ -105,6 +106,17 @@ object PlayerDeathAction : KLogging() {
         world.spawn(deathSound(player).also { it.excluded = player })
         player.playDeathCry()
         wait(deathAnim.cycleLength + 1)
+        if (photoActor) {
+            player.animate(-1)
+            player.setCurrentLifepoints(player.getMaximumLifepoints())
+            player.attr.put(DEATH_FLAG, false)
+            player.attr.removeIf { it.resetOnDeath }
+            player.timers.removeIf { it.resetOnDeath }
+            player.damageMap.reset()
+            player.clearHits()
+            player.unlock()
+            return
+        }
         // Void PlayerDeath: the death animation plays out first, then the death jingle and the items (owner 2026-10-04 030147:
         // "the character loses the inventory first, then the death animation; no sound"). The pre-death hook resolves the items
         // on the death tile, before the respawn teleport below.

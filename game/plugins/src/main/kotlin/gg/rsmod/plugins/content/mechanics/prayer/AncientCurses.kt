@@ -569,6 +569,14 @@ object AncientCurses {
         player.message("<col=ef1020>Your prayer book is now the ${bookTitle(book)}.</col>")
     }
 
+    internal fun setPhotoBook(player: Player, book: PrayerBook) {
+        if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.ownerOf(player) == null) return
+        Prayers.deactivateAll(player)
+        deactivateAllCurses(player)
+        player.attr[CURRENT_BOOK_ATTR] = book.name
+        syncBookVarbit(player)
+    }
+
     /** N546: the book's name in the red switch line. */
     fun bookTitle(book: PrayerBook): String =
         when (book) {

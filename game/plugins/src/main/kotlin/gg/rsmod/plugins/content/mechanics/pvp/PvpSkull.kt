@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.mechanics.pvp
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.attr.PVP_AGGRESSOR_ATTR
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.LEGACY_SKULL_ICON_DURATION_TIMER
@@ -108,7 +109,8 @@ object PvpSkull {
         victim: Player,
         retaliationAtAttack: Boolean? = null,
     ) {
-        if (attacker === victim || !AreaState.canPlayersFight(attacker, victim)) {
+        if (attacker === victim || attacker.attr[PHOTO_ACTOR_ATTR] == true || victim.attr[PHOTO_ACTOR_ATTR] == true ||
+            !AreaState.canPlayersFight(attacker, victim)) {
             return
         }
         // Deadman PvP guards plan (2026-09-16): "attacking ... ends it early". Audit D-05: EVERY attack the grace holder
