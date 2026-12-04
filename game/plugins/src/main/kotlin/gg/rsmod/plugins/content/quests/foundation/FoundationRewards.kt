@@ -8,6 +8,7 @@ import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.setVarp
+import gg.rsmod.plugins.content.quests.announceQuestCompletion
 import gg.rsmod.plugins.content.quests.buildQuestFinish
 
 /**
@@ -63,13 +64,16 @@ object FoundationRewards {
     fun isRewarded(player: Player, quest: ShortQuest): Boolean = player.attr[rewardedKey(quest)] == true
 
     /** Completes [quest] with its full reward; false (and nothing happens) when the account already had it. */
-    fun complete(player: Player, quest: ShortQuest): Boolean {
+    fun complete(player: Player, quest: ShortQuest, played: Boolean = true): Boolean {
+        val stage = quest.stage(player)
+        val announce = played && stage in 1 until quest.completedValue
         if (isRewarded(player, quest)) {
             // N462 (07-11 test client, Beneath Cursed Sands): an account rewarded before (migration, an earlier run) that plays the
             // last step again was left on that step for ever, with no message. The quest completes; the reward is not paid twice.
-            if (quest.stage(player) < quest.completedValue) {
+            if (stage < quest.completedValue) {
                 quest.setStage(player, quest.completedValue)
                 gg.rsmod.plugins.content.quests.QuestStatus.sync(player)
+                if (announce) player.announceQuestCompletion(quest.name)
             }
             return false
         }
@@ -77,6 +81,7 @@ object FoundationRewards {
         val reward = quest.reward
         quest.setStage(player, quest.completedValue)
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list
+        if (announce) player.announceQuestCompletion(quest.name)
         reward.unlock(player)
         // Owner 2026-10-22 (N184): quest XP is exact - NOT the Annihilation rate (replaces N92 for quests; lamps keep the rate).
         reward.xp.forEach { (skill, amount) -> player.addXp(skill, amount, modifiers = false) }

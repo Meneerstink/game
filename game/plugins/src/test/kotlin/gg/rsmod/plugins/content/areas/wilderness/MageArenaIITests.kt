@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.areas.wilderness
 
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.message.Message
+import gg.rsmod.game.message.impl.MessageGameMessage
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.attr.COMPLETED_MAGE_ARENA
 import gg.rsmod.game.model.container.ItemContainer
@@ -9,6 +11,7 @@ import gg.rsmod.game.model.container.key.BANK_KEY
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.game.model.varp.VarpSet
@@ -21,6 +24,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import io.mockk.verify
 import kotlin.test.*
 
 class MageArenaIITests {
@@ -37,6 +41,7 @@ class MageArenaIITests {
         init {
             every { defs.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
             every { player.attr } returns attrs
+            every { player.interfaces.displayMode } returns DisplayMode.FIXED
             every { player.skills } returns skills
             every { player.inventory } returns inventory
             every { player.bank } returns bank
@@ -168,6 +173,19 @@ class MageArenaIITests {
         a.inventory.removeAll(); a.inventory.add(gods[0].cape)
         assertEquals(MageArenaII.ImbueResult.IMBUED, MageArenaII.imbue(a.player, gods[0], 0))
         deliver(a, gods[1], 2)
+        assertEquals(MageArenaII.SymbolResult.GRANTED, MageArenaII.symbol(a.player, assets))
+        verify(exactly = 1) {
+            a.player.write(match<Message> {
+                it is MessageGameMessage &&
+                    it.message == "You've started a new quest: <col=081190>Mage Arena II</col>"
+            })
+        }
+        verify(exactly = 1) {
+            a.player.write(match<Message> {
+                it is MessageGameMessage &&
+                    it.message == "Congratulations, you've completed a quest: <col=081190>Mage Arena II</col>"
+            })
+        }
         a.inventory[0] = Item(gods[2].cape)
         assertEquals(MageArenaII.ImbueResult.NO_CREDIT, MageArenaII.imbue(a.player, gods[2], 0))
         assertEquals(MageArenaII.ImbueResult.NO_CAPE, MageArenaII.imbue(a.player, gods[1], 0))

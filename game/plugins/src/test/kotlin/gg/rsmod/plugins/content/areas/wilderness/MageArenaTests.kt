@@ -9,6 +9,8 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.fs.def.ObjectDef
+import gg.rsmod.game.message.Message
+import gg.rsmod.game.message.impl.MessageGameMessage
 import gg.rsmod.game.model.Hit
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
@@ -24,6 +26,7 @@ import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.Pawn
+import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.game.model.timer.TimerMap
@@ -53,6 +56,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.combat.attack.NpcAttacks
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.io.File
 import java.net.URLClassLoader
 import kotlin.test.*
@@ -422,6 +426,7 @@ class MageArenaTests {
     @Test fun `five real owned deaths advance only their own duel and final callback cannot be replayed`() {
         val a = Account()
         val other = Account()
+        every { a.player.interfaces.displayMode } returns DisplayMode.FIXED
         val repo = PluginRepository(a.world)
         every { a.world.plugins } returns repo
         val spawns = mutableListOf<Npc>()
@@ -451,6 +456,12 @@ class MageArenaTests {
         assertEquals(5, spawns.size)
         assertTrue(MageArena.completed(a.player))
         assertNull(MageArena.active(a.player))
+        verify(exactly = 1) {
+            a.player.write(match<Message> {
+                it is MessageGameMessage &&
+                    it.message == "Congratulations, you've completed a quest: <col=081190>Mage Arena I</col>"
+            })
+        }
     }
 
     @Test fun `shared attack layer retains all three existing 20 damage god spells for every form`() {
