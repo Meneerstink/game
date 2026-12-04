@@ -104,6 +104,7 @@ class FirstLoginTests {
         }
         val definitions = mockk<DefinitionSet> {
             every { getAllKeys(VarpDef::class.java) } returns setOf(prayerVarbit.varp, Bank.LAST_X_INPUT)
+            every { getCount(VarbitDef::class.java) } returns 1
             every { get(VarbitDef::class.java, prayerVarbit.id) } returns prayerVarbit
             every { get(ItemDef::class.java, any()) } answers {
                 ItemDef(secondArg()).apply {
