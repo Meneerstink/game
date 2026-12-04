@@ -82,7 +82,8 @@ on_command("hud") {
     when (args.getOrNull(0)) {
         "photo" -> PhotoStudio.open(player)
         null, "open" -> {
-            ClientHud.send(player, "open")
+            // RUNELITE-PLUGINS-12: 'hud open xp|loot|quest|<plugin>' opens that panel / plugin config in the client
+            ClientHud.send(player, args.getOrNull(1)?.let { "open|$it" } ?: "open")
             return@on_command
         }
         "status", "help" -> {
