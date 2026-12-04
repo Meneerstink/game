@@ -110,6 +110,10 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         // SPELER-20261204-4: 'Welcome to the Deadman' is 163 px in b12; at width-20 (161) it wrapped to 3 lines and the first line rose
         // over the pane's top edge (owner photo 19:34). OSRS shows 2 lines (reward-store.png): 4 px margins give 173.
         layout(player,W.REWARD_INFO_TITLE,4,10,8,32,1,0)
+        // SPELER-20261204-4 (testclient 21:03): stock/cost were width-50 at x 0 = 25 px left of the pane's centre, and
+        // "12,000 Deadman Points" (135 px) wrapped to a third line against the bottom; the same 10 px margins as the help text.
+        layout(player,W.REWARD_INFO_STOCK,10,85,20,18,1,0)
+        layout(player,W.REWARD_INFO_COST,10,107,20,36,1,0)
         layout(player,W.REWARD_INFO_TEXT,10,52,20,300,1,0)
         layout(player,W.REWARD_INFO_ITEM,if (expanded) 200 else 72,48,36,32)
         PRODUCTS.indices.forEach { index ->
