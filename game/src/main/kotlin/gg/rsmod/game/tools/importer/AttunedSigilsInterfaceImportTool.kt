@@ -93,7 +93,7 @@ object AttunedSigilsInterfaceImportTool {
         const val R_BUTTON = 4
         const val R_BUTTON_TEXT = 5
         const val R_HIT_SELECT = 6 // "Select": the free starting sigil
-        const val R_HIT_UNATTUNE = 7 // "Unattune": an attuned sigil (the item option's rules)
+        const val R_HIT_UNATTUNE = 7 // "Unselect": an attuned sigil (the item option's rules)
 
         // per slot (inside SLOTS_LAYER)
         const val S_HEAD = 0
@@ -193,7 +193,7 @@ object AttunedSigilsInterfaceImportTool {
             b.g(base + AS.R_BUTTON, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.LIST)
             b.text(base + AS.R_BUTTON_TEXT, AS.BTN_X, y + 22, AS.BTN_W, 14, AS.LIST, fonts.p12, "Select", colour = GREEN, alignX = 1, alignY = 0, hidden = true)
             b.layer(base + AS.R_HIT_SELECT, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Select"))
-            b.layer(base + AS.R_HIT_UNATTUNE, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Unattune"))
+            b.layer(base + AS.R_HIT_UNATTUNE, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Unselect")) // owner 04-12: OSRS hover text Select / Unselect (SPELER-20261204-11)
         }
         for (i in 0 until AS.SLOTS) {
             val base = AS.slot(i)
@@ -206,8 +206,8 @@ object AttunedSigilsInterfaceImportTool {
             b.text(base + AS.S_EFFECT, x + 6, AS.NAME_Y + 49, AS.EFFECT_W, 6 * AS.LINE_P11, AS.SLOTS_LAYER, fonts.p11, "", colour = TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
             val bx = x + (AS.COL_W - AS.SLOT_BTN_W) / 2
             b.g(base + AS.S_BUTTON, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.SLOTS_LAYER)
-            b.text(base + AS.S_BUTTON_TEXT, bx, 5, AS.SLOT_BTN_W, 14, AS.SLOTS_LAYER, fonts.p11, "Unattune", colour = BUTTON_TEXT, alignX = 1, alignY = 0, hidden = true)
-            b.layer(base + AS.S_BUTTON_HIT, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, AS.SLOTS_LAYER, hidden = true, ops = listOf("Unattune"))
+            b.text(base + AS.S_BUTTON_TEXT, bx, 5, AS.SLOT_BTN_W, 14, AS.SLOTS_LAYER, fonts.p11, "Unselect", colour = BUTTON_TEXT, alignX = 1, alignY = 0, hidden = true)
+            b.layer(base + AS.S_BUTTON_HIT, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, AS.SLOTS_LAYER, hidden = true, ops = listOf("Unselect"))
             b.text(base + AS.S_HINT, x + 6, AS.CROSS_Y + AS.CROSS + 2, AS.EFFECT_W, 2 * AS.LINE_P11 + 2, AS.SLOTS_LAYER, fonts.p11, "", colour = GREY_TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
         }
         return b.list.sortedBy { it.id }.also { list ->
@@ -246,7 +246,9 @@ object AttunedSigilsInterfaceImportTool {
             // A first import must land on free ids; a re-import may only replace its own.
             if (current.isEmpty()) require(lastInterface < INTERFACE_ID) { "interface $INTERFACE_ID is not free (last $lastInterface)" }
             if (currentSprites.isEmpty()) require(last < SPRITE_BASE) { "sprite $SPRITE_BASE is not free (last $last)" }
-            require(last <= SPRITE_BASE + SPRITES.size - 1 || currentSprites.size == SPRITES.size) { "another import took sprites after $SPRITE_BASE; move new sprites behind it" }
+            // Only the base range counts here: the extra range (EXTRA_SPRITE_BASE) is checked above (04-12: 73 = 72 + sigil_66 blocked a re-import).
+            val baseNow = currentSprites.keys.count { it in SPRITE_BASE until SPRITE_BASE + SPRITES.size }
+            require(last <= SPRITE_BASE + SPRITES.size - 1 || baseNow == SPRITES.size) { "another import took sprites after $SPRITE_BASE; move new sprites behind it" }
         } finally {
             library.close()
         }
