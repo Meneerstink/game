@@ -141,7 +141,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
             client.uid = PlayerUID(data.username)
             client.username = data.displayName
             client.passwordHash = data.passwordHash
-            client.tile = restoreLoginTile(Tile(data.x, data.z, data.height), data.attributes, startTile)
+            client.tile = restoreLoginTile(Tile(data.x, data.z, data.height), data.attributes) { startTile }
             client.privilege = world.privileges.get(data.privilege) ?: Privilege.DEFAULT
             client.runEnergy = data.runEnergy
             client.interfaces.displayMode =
@@ -370,8 +370,8 @@ class JsonPlayerSerializer : PlayerSerializerService() {
 
     companion object : KLogging() {
         /** A save captured in the retired intro's private scene must load on the main map. */
-        internal fun restoreLoginTile(savedTile: Tile, attributes: Map<String, Any>, homeSpawn: Tile): Tile =
-            if (attributes["tutor_intro_seen"] == false && InstancedMapAllocator.isInstanceTile(savedTile)) homeSpawn else savedTile
+        internal fun restoreLoginTile(savedTile: Tile, attributes: Map<String, Any>, homeSpawn: () -> Tile): Tile =
+            if (attributes["tutor_intro_seen"] == false && InstancedMapAllocator.isInstanceTile(savedTile)) homeSpawn() else savedTile
 
         /** Audit S-13: the login decoder's own username rule, so no other name can reach the file system. */
         fun isValidSaveName(username: String): Boolean = LoginDecoder.isValidUsername(username.trim())

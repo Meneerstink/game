@@ -18,9 +18,9 @@ class JsonPlayerSerializerSafetyTests {
         val home = Tile(3162, 3489)
         val instance = Tile(6453, 104)
         val world = Tile(3100, 3497)
-        assertEquals(home, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to false), home))
-        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, mapOf("tutor_intro_seen" to false), home))
-        assertEquals(instance, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to true), home))
+        assertEquals(home, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to false)) { home })
+        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, mapOf("tutor_intro_seen" to false)) { error("Home is not needed") })
+        assertEquals(instance, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to true)) { error("Home is not needed") })
         assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, emptyMap(), home))
     }
 
