@@ -282,6 +282,18 @@ class Dmm2WindowTests {
         assertEquals(100_000,points()); assertEquals(0L,count(rug))
     }
 
+    @Test fun `refused purchase tells the player why - too few points or full inventory (SPELER-20261204-4 punt 06)`() {
+        fun said() = sent.filterIsInstance<gg.rsmod.game.message.impl.MessageGameMessage>().map { it.message }
+        f.define(13307,true)
+        shop(); points(0); sent.clear()
+        Dmm2RewardUi.product(f.player,3,2)
+        assertTrue("You don't have enough Deadman Points." in said(), said().toString())
+        points(100_000); repeat(28) { f.inventory[it] = Item(772) }; sent.clear()
+        Dmm2RewardUi.product(f.player,3,2)
+        assertTrue("You don't have enough inventory space." in said(), said().toString())
+        assertEquals(100_000,points()); assertEquals(0L,count(rug))
+    }
+
     @Test fun `refund rejects stale modified unsupported and overflow items and accepts noted original rewards`() {
         f.define(1800,true).also { it.noteTemplateId = 799; it.noteLinkId = rug }
         f.inventory[0] = Item(1800,5); points(0); shop()

@@ -221,7 +221,18 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
             view.selected = reward; view.details = true; refresh(player, store); return
         }
         val amount = when (option) { 2 -> 1; 3 -> 5; 4 -> 10; 5 -> 50; else -> return }
-        Dmm2Interactions.buy(player, reward, amount)
+        buy(player, reward, amount)
+    }
+
+    /** SPELER-20261204-4 punt 06: a refused purchase says why (OSRS shop wording; no Wiki quote for Nigel, see kaart DMM-SIGILS F). */
+    fun buyFailMessage(result: NigelRewardStore.Result): String? = when (result) {
+        NigelRewardStore.Result.NOT_ENOUGH_POINTS -> "You don't have enough Deadman Points."
+        NigelRewardStore.Result.NO_SPACE -> "You don't have enough inventory space."
+        else -> null
+    }
+
+    private fun buy(player: Player, reward: NigelRewardStore.Reward, amount: Int) {
+        buyFailMessage(Dmm2Interactions.buy(player, reward, amount))?.let { player.message(it) }
     }
 
     fun buySelected(player: Player, button: Int) {
@@ -229,7 +240,7 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         val amount = listOf(1,5,10,50).getOrNull(button) ?: return
         if (!visible(player)) return
         player.playSound(gg.rsmod.plugins.api.cfg.Sfx.INTERFACE_SELECT1) // 9776
-        Dmm2Interactions.buy(player, selected, amount)
+        buy(player, selected, amount)
     }
 
     private fun available(player: Player, id: Int) = player.inventory.filterNotNull()
