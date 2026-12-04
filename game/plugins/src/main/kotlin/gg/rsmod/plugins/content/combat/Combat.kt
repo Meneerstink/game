@@ -261,7 +261,9 @@ object Combat {
             if (target.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP) == 0) {
                 target.interruptQueues()
                 target.closeComponent(parent = 752, child = 13)
-                target.attack(pawn, notifyRefusal = false) // auto-retaliate (never skulls: PvpSkull.isRetaliation)
+                if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn)) {
+                    target.attack(pawn, notifyRefusal = false) // auto-retaliate (never skulls: PvpSkull.isRetaliation)
+                }
             }
         }
 
@@ -306,7 +308,8 @@ object Combat {
             } else if (target is Player) {
                 if (target.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP) == 0 &&
                     target.getCombatTarget() == null &&
-                    !target.hasMoveDestination()
+                    !target.hasMoveDestination() &&
+                    gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn)
                 ) {
                     // OSRS Wiki "Auto Retaliate": "When a player is attacked, their attack delay is set to their current weapon's
                     // attack speed divided by two, rounded up, regardless of what it was prior." The retaliation used to swing on
@@ -520,6 +523,8 @@ object Combat {
         pawn: Pawn,
         target: Pawn,
     ): Boolean {
+        val photoStudio = gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
+        if (!photoStudio.canAttack(pawn, target)) return false
         // Temporary Slayer boosts can expire during a fight; the same requirement applies on every combat cycle.
         if (pawn is Player && target is Npc && slayerLevelTooLow(pawn, target)) {
             pawn.message(SLAYER_LEVEL_MESSAGE)
@@ -556,6 +561,7 @@ object Combat {
 
         // The low-level gate is also used by instant specials and manual spells, before resources are consumed.
         if (pawn is Player && target is Player &&
+            !photoStudio.paired(pawn, target) &&
             ((SinglesPlus.contains(pawn.tile) && SinglesPlus.contains(target.tile)) ||
                 gg.rsmod.plugins.content.areas.wilderness.MageArenaPvp.involved(pawn, target)) &&
             (pawn.isAttackedByOtherThan(target) || target.isAttackedByOtherThan(pawn))) return false
@@ -598,7 +604,7 @@ object Combat {
             // `publicOwner` is the existing familiar visibility marker; private owner-bound NPCs
             // keep the ordinary cache-option gate below.
             val ownerOnly = target.owner != null && target.attr[OWNER_ONLY_TARGET_ATTR] == true
-            if (ownerOnly && pawn is Player && target.owner !== pawn) {
+            if (ownerOnly && pawn is Player && target.owner !== pawn && target.owner !== photoStudio.ownerOf(pawn)) {
                 if (pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
                 return false
             }

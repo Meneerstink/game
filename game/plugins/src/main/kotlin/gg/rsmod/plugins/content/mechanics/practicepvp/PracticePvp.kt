@@ -127,7 +127,8 @@ object PracticePvp {
     fun areMatched(
         a: Player,
         b: Player,
-    ): Boolean = a.attr[IN_MATCH_ATTR] == true && a.attr[PARTNER_ATTR]?.get() == b
+    ): Boolean = (a.attr[IN_MATCH_ATTR] == true && a.attr[PARTNER_ATTR]?.get() == b) ||
+        gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.paired(a, b)
 
     /** True while [player] is holding granted temp preset gear - the actual leak surface,
      * not just [IN_MATCH_ATTR] (queued-but-not-yet-matched players already hold temp gear too,

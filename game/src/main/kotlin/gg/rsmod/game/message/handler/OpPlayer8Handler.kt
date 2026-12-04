@@ -7,6 +7,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.INTERACTING_OPT_ATTR
 import gg.rsmod.game.model.attr.INTERACTING_PLAYER_ATTR
 import gg.rsmod.game.model.entity.Client
+import gg.rsmod.game.model.entity.Player
 import java.lang.ref.WeakReference
 
 /**
@@ -33,6 +34,7 @@ class OpPlayer8Handler : MessageHandler<OpPlayer8Message> {
         if (client.options[optionIndex] == null || other == client) {
             return
         }
+        if (consumePlayerOption?.invoke(client, other) == true) return
 
         log(client, "Player option: name=%s, opt=%d", other.username, option)
 
@@ -42,5 +44,8 @@ class OpPlayer8Handler : MessageHandler<OpPlayer8Message> {
         client.attr[INTERACTING_PLAYER_ATTR] = WeakReference(other)
         client.attr[INTERACTING_OPT_ATTR] = option
         client.executePlugin(PawnPathAction.walkPlugin)
+    }
+    companion object {
+        var consumePlayerOption: ((Client, Player) -> Boolean)? = null
     }
 }

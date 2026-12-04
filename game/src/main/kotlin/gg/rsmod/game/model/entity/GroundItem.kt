@@ -5,6 +5,7 @@ import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.PlayerUID
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.item.ItemAttribute
 import java.util.*
@@ -23,8 +24,10 @@ class GroundItem private constructor(
     val item: Int,
     var amount: Int,
     internal var ownerUID: PlayerUID?,
+    internal val fromPhotoActor: Boolean,
 ) : Entity() {
-    constructor(item: Int, amount: Int, tile: Tile, owner: Player? = null) : this(item, amount, owner?.uid) {
+    constructor(item: Int, amount: Int, tile: Tile, owner: Player? = null) :
+        this(item, amount, owner?.uid, owner?.attr?.get(PHOTO_ACTOR_ATTR) == true) {
         this.tile = tile
     }
 

@@ -474,6 +474,7 @@ object Prayers {
     }
 
     fun drainPrayer(p: Player) {
+        if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.ownerOf(p) != null) return
         // The curse book keeps its active state in its own varps, so `ACTIVE_PRAYERS_VARP == 0` is
         // not "nothing is on" for a player on the ancient book - gate on the real total instead.
         val drainRate = calculateDrainRate(p)

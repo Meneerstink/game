@@ -29,6 +29,7 @@ class OpPlayer2Handler : MessageHandler<OpPlayer2Message> {
         }
 
         val other = world.players[index] ?: return
+        if (other != client && consumePlayerOption?.invoke(client, other) == true) return
 
         if (client.options[optionIndex] == null || other == client) {
             return
@@ -46,6 +47,8 @@ class OpPlayer2Handler : MessageHandler<OpPlayer2Message> {
     }
 
     companion object {
+        var consumePlayerOption: ((Client, Player) -> Boolean)? = null
+
         /**
          * Runs before a player's Attack click on another player (set by the combat plugin): a manual spell still queued is
          * dropped, so the click attacks with the weapon instead of firing that spell (intro scene 2026-10-08). False = the plugin

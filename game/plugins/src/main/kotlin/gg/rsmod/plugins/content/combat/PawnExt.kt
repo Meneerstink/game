@@ -484,11 +484,15 @@ fun Pawn.dealHit(
     // Re-check PvP safety when a delayed hit lands. This closes the boundary
     // window for projectiles/spells fired before either player entered home.
     val creditedPlayer = attr[DAMAGE_CREDIT_ATTR]?.get() as? Player
+    val photoStudio = gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
+    val photoImpact = photoStudio.ownerOf(this) != null || photoStudio.ownerOf(target) != null
     hit.setCancelIf {
         isDead() ||
             (this is Npc && !isSpawned()) ||
+            (photoImpact && !photoStudio.canAttack(this, target)) ||
             disruptionShieldAbsorbs(this, target, damage.toInt()) ||
             when {
+                photoImpact -> false
                 this is Player && target is Player -> !AreaState.canPlayersFight(this, target) || !SinglesPlus.allowsImpact(this, target) ||
                     !gg.rsmod.plugins.content.areas.wilderness.MageArenaPvp.allowsImpact(this, target) ||
                     !gg.rsmod.plugins.content.scrolls.ClueGuardianPvp.allowsImpact(this, target)
@@ -550,7 +554,7 @@ fun Pawn.dealHit(
     }
 
     // Update the damage map for the target
-    if (landHit) {
+    if (landHit && !photoImpact) {
         hit.addAction {
             val pawn = this@dealHit
             val credited = pawn.attr[DAMAGE_CREDIT_ATTR]?.get() ?: pawn
