@@ -117,9 +117,15 @@ class FirstLoginTests {
         }
         every { world.definitions } returns definitions
         world.plugins.bindLogin { (ctx as Client).message(OTHER_LOGIN_MESSAGE) }
-        scriptLoader.loadClass("gg.rsmod.plugins.content.starter.Starter_kit_plugin")
-            .getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)
-            .newInstance(world.plugins, world, mockk<Server>(relaxed = true))
+        val previousTestMode = System.setProperty("rsps.testServer", "true")
+        try {
+            scriptLoader.loadClass("gg.rsmod.plugins.content.starter.Starter_kit_plugin")
+                .getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)
+                .newInstance(world.plugins, world, mockk<Server>(relaxed = true))
+        } finally {
+            if (previousTestMode == null) System.clearProperty("rsps.testServer")
+            else System.setProperty("rsps.testServer", previousTestMode)
+        }
     }
 
     private fun player(): Pair<Client, List<Message>> {
