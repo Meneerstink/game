@@ -107,6 +107,9 @@ object DeathExecutor {
             lostItemCount = toRemove.size,
         )
 
+        // RUNELITE-PLUGINS-12/10 PvP Performance Tracker: a death ends the fight (lost for the victim, won for its opponent).
+        gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.died(victim, result.killer)
+
         if (result.context == DeathContext.WILDERNESS_PVP && result.killer != null) {
             gg.rsmod.plugins.content.mechanics.pvp.Killstreaks.onWildernessKill(result.killer, victim)
             // Audit D-06/D-08: kill grace, killstreak and Deadman points are granted by

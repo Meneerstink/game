@@ -197,6 +197,7 @@ fun Pawn.dealHit(
     // K07: a Castle wars bracelet charged this game adds 20% against a flag carrier.
     val maxHit = gg.rsmod.plugins.content.areas.kandarin.castlewars.CastleWarsHandler.braceMaxHit(this, target, gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.maxHit(this, target, formula.getMaxHit(this, target), formula))
     val landHit = accuracy >= world.randomDouble()
+    if (this is Player && target is Player) gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.noteAccuracy(this, accuracy)
     return dealHit(target, minHit, maxHit, landHit, delay, onHit, HitType.REGULAR_HIT)
 }
 
@@ -216,6 +217,7 @@ fun Pawn.dealHit(
     // K07: a Castle wars bracelet charged this game adds 20% against a flag carrier.
     val maxHit = gg.rsmod.plugins.content.areas.kandarin.castlewars.CastleWarsHandler.braceMaxHit(this, target, gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.maxHit(this, target, formula.getMaxHit(this, target), formula))
     val landHit = accuracy >= world.randomDouble()
+    if (this is Player && target is Player) gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.noteAccuracy(this, accuracy)
     return dealHit(target, minHit, maxHit, landHit, delay, onHit, type)
 }
 
@@ -394,6 +396,14 @@ fun Pawn.dealHit(
         val owner = this
         hit.addAction {
             if (hit.hitmarks.any { it.damage > 0 }) gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.recordDamage(owner, target)
+        }
+    }
+    // RUNELITE-PLUGINS-12/10 PvP Performance Tracker: every player-on-player attack; its damage when the hitsplat lands.
+    if (this is Player && target is Player) {
+        val pvpStats = gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.attack(this, target, curseHitStyle, maxHit, landHit && executeHit)
+        if (pvpStats != null) {
+            val attacker = this
+            hit.addAction { gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.landed(attacker, target, pvpStats, hit.hitmarks.sumOf { it.damage }) }
         }
     }
     val pawnHit = PawnHit(hit, executeHit)

@@ -1066,7 +1066,10 @@ fun Player.heal(
         } else {
             amount
         }
+    val before = getCurrentLifepoints()
     alterLifepoints(value = healed, capValue = capValue)
+    // RUNELITE-PLUGINS-12/10 PvP Performance Tracker "HP healed": what really came back (not past the cap).
+    gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.healed(this, getCurrentLifepoints() - before)
 }
 
 fun Player.restorePrayer(

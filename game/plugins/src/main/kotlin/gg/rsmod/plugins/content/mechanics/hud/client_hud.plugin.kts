@@ -53,6 +53,7 @@ on_login {
     // Owner-ordered one-time setting changes (A42) are applied here, before the push, so the client starts with them.
     ClientHudConfig.login(player)
     LootTracker.push(player)
+    PvpPerformance.push(player)
     // Ground Items' pie timer: a new drop's full despawn time on this server.
     ClientHud.send(player, "gdelay|${world.gameContext.gItemDespawnDelay}")
 }
@@ -65,6 +66,11 @@ on_login {
  *   hud reset [boosts|opponent|grounditems|timers]
  * Typed shortcuts: hud status, hud <boosts|opponent|grounditems|timers> on|off.
  */
+// RUNELITE-PLUGINS-12/10: a logout ends the PvP Performance Tracker fight (saved for the history panel).
+on_logout {
+    PvpPerformance.logout(player)
+}
+
 on_command("plugins") {
     ClientHud.send(player, "open")
 }
@@ -110,6 +116,11 @@ on_command("hud") {
                 "clear" -> ClientHudConfig.clear(player, hidden)
                 else -> return@on_command
             }
+        }
+        "pvp" -> {
+            // PvP Performance Tracker panel: "hud pvp reset" (Clear all fights).
+            if (args.getOrNull(1) == "reset") PvpPerformance.reset(player)
+            return@on_command
         }
         "loot" -> {
             // Loot Tracker panel: "hud loot reset" (Reset All) / "hud loot reset <level> <name...>" (one box's Reset).

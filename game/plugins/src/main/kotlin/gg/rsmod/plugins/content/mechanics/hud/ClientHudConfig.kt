@@ -421,11 +421,32 @@ object ClientHudConfig {
             choice("statusbars.rightBarMode", "PRAYER", *STATUS_BAR_MODES),
             int("statusbars.hideAfterCombatDelay", 0),
             int("statusbars.barWidth", 20, 3, 40),
+            // RUNELITE-PLUGINS-12/10: PvP Performance Tracker (Matsyir, plugin hub; installed = on), its config defaults.
+            // The server measures every attack (PvpPerformance), so no ring/bolt/level guesses are needed here.
+            bool("pvpperformancetracker.enabled", true),
+            bool("pvpperformancetracker.showFightHistoryPanel", true),
+            bool("pvpperformancetracker.showFightOverlay", true),
+            bool("pvpperformancetracker.showOverlayTitle", false),
+            bool("pvpperformancetracker.showOverlayNames", true),
+            bool("pvpperformancetracker.showOverlayOffPray", true),
+            bool("pvpperformancetracker.showOverlayDeservedDmg", true),
+            bool("pvpperformancetracker.showOverlayDmgDealt", false),
+            bool("pvpperformancetracker.showOverlayMagicHits", false),
+            bool("pvpperformancetracker.showOverlayOffensivePray", false),
+            bool("pvpperformancetracker.showOverlayHpHealed", false),
+            bool("pvpperformancetracker.statisticLineEnabled_OFF_PRAY", true),
+            bool("pvpperformancetracker.statisticLineEnabled_EXPECTED_DMG", true),
+            bool("pvpperformancetracker.statisticLineEnabled_DMG_DEALT", true),
+            bool("pvpperformancetracker.statisticLineEnabled_MAGIC_HITS", true),
+            bool("pvpperformancetracker.statisticLineEnabled_OFFENSIVE_PRAY", true),
+            bool("pvpperformancetracker.statisticLineEnabled_HP_HEALED", true),
+            bool("pvpperformancetracker.fightLogInChat", false),
+            int("pvpperformancetracker.fightHistoryLimit", 100, 1, PvpPerformance.MAX_SAVED),
         ) + KEYBIND_TABS.map { (tab, key) -> choice("keybinding.$tab", key, *KEYBIND_KEYS) }
 
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -
