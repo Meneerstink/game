@@ -50,7 +50,7 @@ object PhotoStudio {
     const val PLAYER_OPTION_INDEX = 8
     private const val MAX_ACTORS = 7
     private const val RANGE = 15
-    internal val upkeepTimer = TimerKey(persistenceKey = "photo_actor_upkeep")
+    val upkeepTimer = TimerKey(persistenceKey = "photo_actor_upkeep")
     private val OWNER = AttributeKey<Player>()
     private val SCENE = AttributeKey<Scene>()
     private val ORDER = AttributeKey<Pawn>()
