@@ -188,6 +188,31 @@ class NpcCombatAudioTests {
         assertEquals(greater.death, tstanon.death)
     }
 
+    /**
+     * NPC-GELUID-GATEN (nachtrun 04-12): Kolodion's five forms (OSRS Wiki Kolodion: man, ogre, giant ice spider, large ghost,
+     * black demon) block and die like that creature; his attack sound is the god spell's own impact sound (npc-attacks.json).
+     * The Underground Pass demons sound like the greater demons (same rig, attack animation 64).
+     */
+    @Test
+    fun `kolodion forms block and die like their creature and the underground pass demons like greater demons`() {
+        loadReal()
+        val creature = mapOf(15222 to 1, 15223 to 115, 15224 to 59, 15225 to 103, 15226 to 84, 907 to 1, 911 to 84)
+        creature.forEach { (form, like) ->
+            val row = NpcCombatAudio.rowFor(form)!!
+            val ref = NpcCombatAudio.rowFor(like)!!
+            assertEquals(ref.defend, row.defend, "defend of Kolodion $form")
+            assertEquals(ref.death, row.death, "death of Kolodion $form")
+            assertTrue(row.attack.isEmpty(), "Kolodion $form attacks with the god spell's impact sound only")
+        }
+        val greater = NpcCombatAudio.rowFor(4698)!!
+        listOf(998, 999, 1000).forEach { id ->
+            val row = NpcCombatAudio.rowFor(id)!!
+            assertEquals(greater.attack.map { it.id }, row.attack.map { it.id })
+            assertEquals(greater.defend, row.defend)
+            assertEquals(greater.death, row.death)
+        }
+    }
+
     @Test
     fun `an npc id without a row takes the row of the same creature only when every row agrees`() {
         // Sound audit 2026-09-29: 40 Goblin ids, 57 Vyrewatch ids ... - the donors name only some versions of a creature.

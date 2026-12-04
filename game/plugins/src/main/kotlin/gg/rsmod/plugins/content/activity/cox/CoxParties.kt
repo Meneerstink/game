@@ -67,6 +67,9 @@ object CoxParties {
 
     fun disband(party: CoxParty) { parties.remove(party.id) }
 
+    /** COX-PARTY-BLIJFT (04-12): the raid's instance is released -> its party ends (donor Zenyte Raid.destroy clears the party). */
+    fun raidClosed(raidId: Long) { parties.values.filter { it.raidId == raidId }.toList().forEach { disband(it) } }
+
     fun leave(name: String) {
         val party = of(name) ?: return
         party.leave(name)

@@ -420,6 +420,9 @@ object CoxRaids : KLogging() {
         if (raid.world.players.any { it.isOnline && raid.map.area.contains(it.tile) }) return
         raid.closed = true
         raids.remove(raid.map)
+        // COX-PARTY-BLIJFT (04-12): the party ends with its raid (donor Zenyte Raid.destroy -> channel.setRaidParty(null)); a stale party
+        // kept its members out of every other party (board 'Join' refused them) and their 'Enter' built a raid of their own.
+        CoxParties.raidClosed(raid.id)
         reloadSteps.remove(raid.id)
         CoxParties.all().filter { it.raidId == raid.id }.forEach { it.raidId = -1 }
         CoxChest.forget(raid)

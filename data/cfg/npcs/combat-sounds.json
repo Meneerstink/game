@@ -33471,5 +33471,156 @@
   "attack_blocked": null,
   "defend": 759,
   "death": 758
+ },
+ {
+  "id": 907,
+  "name": "Kolodion",
+  "void_key": "kolodion_human",
+  "combat_def": "kolodion_human",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 513,
+  "death": 512
+ },
+ {
+  "id": 15222,
+  "name": "Kolodion",
+  "void_key": "kolodion_human_osrs",
+  "combat_def": "kolodion_human_osrs",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 513,
+  "death": 512
+ },
+ {
+  "id": 908,
+  "name": "Kolodion",
+  "void_key": "kolodion_ogre",
+  "combat_def": "kolodion_ogre",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 451,
+  "death": 450
+ },
+ {
+  "id": 15223,
+  "name": "Kolodion",
+  "void_key": "kolodion_ogre_osrs",
+  "combat_def": "kolodion_ogre_osrs",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 451,
+  "death": 450
+ },
+ {
+  "id": 11301,
+  "name": "Kolodion",
+  "void_key": "kolodion_troll",
+  "combat_def": "kolodion_troll",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 3607,
+  "death": 3606
+ },
+ {
+  "id": 15224,
+  "name": "Kolodion",
+  "void_key": "kolodion_spider_osrs",
+  "combat_def": "kolodion_spider_osrs",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 3607,
+  "death": 3606
+ },
+ {
+  "id": 11302,
+  "name": "Kolodion",
+  "void_key": "kolodion_dark_beast",
+  "combat_def": "kolodion_dark_beast",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 439,
+  "death": 438
+ },
+ {
+  "id": 15225,
+  "name": "Kolodion",
+  "void_key": "kolodion_ethereal_osrs",
+  "combat_def": "kolodion_ethereal_osrs",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 439,
+  "death": 438
+ },
+ {
+  "id": 911,
+  "name": "Kolodion",
+  "void_key": "kolodion_demon",
+  "combat_def": "kolodion_demon",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 399,
+  "death": 403
+ },
+ {
+  "id": 15226,
+  "name": "Kolodion",
+  "void_key": "kolodion_demon_osrs",
+  "combat_def": "kolodion_demon_osrs",
+  "attack": [],
+  "attack_blocked": null,
+  "defend": 399,
+  "death": 403
+ },
+ {
+  "id": 998,
+  "name": "Othainian",
+  "void_key": "othainian",
+  "combat_def": "othainian",
+  "attack": [
+   {
+    "id": 400,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 404,
+  "death": 403
+ },
+ {
+  "id": 999,
+  "name": "Doomion",
+  "void_key": "doomion",
+  "combat_def": "doomion",
+  "attack": [
+   {
+    "id": 400,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 404,
+  "death": 403
+ },
+ {
+  "id": 1000,
+  "name": "Holthion",
+  "void_key": "holthion",
+  "combat_def": "holthion",
+  "attack": [
+   {
+    "id": 400,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 404,
+  "death": 403
  }
 ]

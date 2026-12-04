@@ -114,7 +114,9 @@ class MuttadilesRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(rai
         val p = nearest(npc) ?: return
         val isLarge = npc === large
         val melee = meleeReach(npc, p.tile)
-        if (!melee && distance(p.tile, npc) > 6) { npc.walkTo(p.tile); return }
+        // COX-MUTT-ZICHTLIJN (04-12): ranged/magic only with line of sight, like CoxRoom.fight and the player's own attack (OSRS Wiki
+        // 'Line of sight': NPCs need it for ranged and magic attacks) - before, a muttadile shot through the vines at a raider in the entrance.
+        if (!melee && (distance(p.tile, npc) > 6 || !world.collision.raycast(npc.tile, p.tile, projectile = true))) { npc.walkTo(p.tile); return }
         npc.stopMovement(); npc.facePawn(p)
         if (tick < (next[npc] ?: 0)) return
         next[npc] = tick + 4

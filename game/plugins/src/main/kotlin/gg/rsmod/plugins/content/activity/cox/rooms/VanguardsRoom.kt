@@ -94,7 +94,8 @@ class VanguardsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
             val r = roleOf[npc] ?: continue
             val t = nearest(npc) ?: continue
             val melee = r.form == 7527
-            val inReach = if (melee) meleeReach(npc, t.tile) else distance(t.tile, npc) <= 10
+            // COX-MUTT-ZICHTLIJN (04-12, whole class): ranged/magic only with line of sight (OSRS Wiki 'Line of sight'), as CoxRoom.fight.
+            val inReach = if (melee) meleeReach(npc, t.tile) else distance(t.tile, npc) <= 10 && world.collision.raycast(npc.tile, t.tile, projectile = true)
             if (!inReach) { if (melee) chase(npc, t.tile); continue }
             npc.stopMovement(); npc.facePawn(t)
             if (tick >= (npcNext[npc] ?: 0)) { npcNext[npc] = tick + 4; swing(npc, r, t) }

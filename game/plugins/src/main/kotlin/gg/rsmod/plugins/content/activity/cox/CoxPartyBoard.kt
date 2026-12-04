@@ -183,7 +183,8 @@ object CoxPartyBoard {
             D_JOIN -> when {
                 party.isMember(me) -> CoxParties.leave(me)
                 CoxRaids.byId(party.raidId)?.started == true -> player.message("No-one may join the party after the raid begins.")
-                CoxParties.of(me) != null -> return
+                // COX-PARTY-BLIJFT: was a silent return. ADAPTED wording (no OSRS capture of this refusal).
+                CoxParties.of(me) != null -> player.message("You are already in a party. Leave it first.")
                 else -> party.join(me)
             }
             D_ADVERTISE -> if (party.leader == me.lowercase() && party.advertsLeft > 0 && !party.listed(player.world.currentCycle)) {
