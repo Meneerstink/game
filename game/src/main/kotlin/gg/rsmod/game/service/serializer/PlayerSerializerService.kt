@@ -68,7 +68,18 @@ abstract class PlayerSerializerService : Service {
         client.attr.put(NEW_ACCOUNT_ATTR, true)
 
         client.passwordHash = Argon2Factory.create().hash(2, 65536, 1, request.password.toCharArray())
-        client.tile = startTile
+        // INTRO-NIEUW/04: placed here, before the first map is sent - a move in a login hook left the client on the old map
+        // (black screen, testclient 04-12 18:30).
+        client.tile = newPlayerTile ?: startTile
+    }
+
+    companion object {
+        /**
+         * Where a brand-new account is created (INTRO-NIEUW/04, owner 04-12: Lumbridge as in OSRS). Set by the plugins from
+         * data/cfg/new_player.yml (first_login) - the game module cannot read the plugins' config; null = the home spawn.
+         */
+        @Volatile
+        var newPlayerTile: Tile? = null
     }
 
     /**

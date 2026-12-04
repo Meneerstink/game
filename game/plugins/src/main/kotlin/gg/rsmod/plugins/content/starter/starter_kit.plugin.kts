@@ -36,8 +36,9 @@ on_login_early {
     // INTRO-NIEUW/05 (owner 04-12): the dangerous-area warning starts on for a new character, like the OSRS Wilderness warning;
     // its own "don't ask again" row or the Doomsayer turns it off (saved).
     gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.setActive(player, true)
-    // INTRO-NIEUW/04 (owner 04-12 'optie 2'): a new character starts in Lumbridge like OSRS (the server's home spawn stays the GE).
-    player.moveTo(NewPlayerConfig.current.firstLoginTile)
+    // INTRO-NIEUW/04 (owner 04-12 'optie 2'): a new character starts in Lumbridge like OSRS - not moved here (a move in a login
+    // hook left the client on the old map, black screen 04-12 18:30) but created there: NewPlayerConfig.reload ->
+    // PlayerSerializerService.newPlayerTile. The server's home spawn stays the GE.
 }
 
 on_login {

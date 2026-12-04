@@ -87,6 +87,8 @@ data class NewPlayerConfig(
 
         fun reload(file: File = File(PATH)): NewPlayerConfig {
             current = if (file.isFile) load(file) else DEFAULTS
+            // INTRO-NIEUW/04: the engine creates a new account on this tile, before its first map is sent.
+            gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile = current.firstLoginTile
             return current
         }
 

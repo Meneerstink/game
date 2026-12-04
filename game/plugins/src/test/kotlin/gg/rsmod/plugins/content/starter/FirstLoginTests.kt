@@ -45,8 +45,8 @@ class FirstLoginTests {
         client.attr[NEW_ACCOUNT_ATTR] = true
         client.login()
 
-        // INTRO-NIEUW/04 (owner 04-12): Lumbridge Castle courtyard like OSRS, not the home spawn.
-        assertInWorld(client, messages, NewPlayerConfig.FIRST_LOGIN_TILE)
+        // The account is created on its tile by the engine (PlayerSerializerService.newPlayerTile); the login hook never moves it.
+        assertInWorld(client, messages)
         assertEquals(listOf(WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message }.take(2))
         assertTrue(BeginnerProtection.isProtected(client))
         assertEquals(6000, client.timers[NEW_PLAYER_PROTECTION_TIMER])
@@ -61,7 +61,11 @@ class FirstLoginTests {
         for (dx in -3..3) for (dz in -3..3) {
             assertEquals("Lumbridge", GuardedZones.zoneAt(Tile(3245 + dx, 3200 + dz, 0))?.name, "Nigel tile ${3245 + dx},${3200 + dz}")
         }
-        assertEquals(NewPlayerConfig.FIRST_LOGIN_TILE, NewPlayerConfig.load(File("../../data/cfg/new_player.yml")).firstLoginTile)
+        // INTRO-NIEUW/04: loading the config hands the tile to the engine, which creates a new account there (before its first map).
+        val loaded = NewPlayerConfig.reload(File("../../data/cfg/new_player.yml"))
+        assertEquals(NewPlayerConfig.FIRST_LOGIN_TILE, loaded.firstLoginTile)
+        assertEquals(NewPlayerConfig.FIRST_LOGIN_TILE, gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile)
+        gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile = null
     }
 
     @Test
