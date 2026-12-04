@@ -46,6 +46,8 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
     private var specialNext = false
     private var waited = 0
     private var stoppedAt: Tile? = null
+    /** HERCONTROLE-COX/17 (04-12): stuck twice on the same tile far from the crystal -> one last order without collision (like returning). */
+    private var forced = false
     private var near = listOf<Player>()
     private var far = listOf<Player>()
     private var blast = 0
@@ -159,7 +161,7 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
         } else current = if (choices.isNotEmpty()) choices.random() else live.first()
         if (timer <= 0) timer = world.random(66..67)
         state = State.WALKING
-        boulderTicks = 0; siphoned = 0; stoppedAt = null
+        boulderTicks = 0; siphoned = 0; stoppedAt = null; forced = false
         crystals[current]?.let { v.walkTo(it.tile) }
     }
 
@@ -170,6 +172,8 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
         if (v.hasMoveDestination()) return
         // Corner to corner he can be 7 tiles off while his body is as close as the rocks allow: a second order that gains nothing = arrived.
         if (v.tile.getDistance(c!!.tile) > 6 && stoppedAt != v.tile) { stoppedAt = Tile(v.tile); v.walkTo(c.tile); return }
+        // Measured rb 04-12 02:38: stuck at 6478,54 with the crystal at 6469,55 and siphoning from there; OSRS Vasa stands at the crystal.
+        if (v.tile.getDistance(c.tile) > 6 && !forced) { forced = true; v.walkTo(c.tile, detectCollision = false); return }
         state = State.SIPHONING
         siphonTicks = 0
         animate(v, 7412)
