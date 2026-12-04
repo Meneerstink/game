@@ -691,9 +691,6 @@ object CityGuards {
         }
     }
 
-    /** The combination a scripted actor always gets (IntroGuardScene); unset for every real player. */
-    val SCENE_COMBINATION = AttributeKey<List<Kind>>()
-
     /** Random group per [SPAWN_COMBINATIONS]; exposed for tests. */
     fun pickCombination(random: Int): List<Kind> = SPAWN_COMBINATIONS[Math.floorMod(random, SPAWN_COMBINATIONS.size)]
 
@@ -710,7 +707,7 @@ object CityGuards {
     ) {
         // A scripted scene may name one of the two real combinations (the intro's pker always meets the sword guard - owner
         // 2026-10-08 "die fast"; the crossbow guard's wiki Ranged 1 misses almost every shot). Real players roll as before.
-        val plan = player.attr[SCENE_COMBINATION]?.takeIf { it in SPAWN_COMBINATIONS } ?: pickCombination(world.random(SPAWN_COMBINATIONS.size - 1))
+        val plan = pickCombination(world.random(SPAWN_COMBINATIONS.size - 1))
         // The Wizguard is driven by wizguardStrike on the plan alone; the physical guard is placed below and, Audit
         // D-12, retried from onZoneCheck until one is actually engaged - the plan no longer pretends it was.
         player.attr[REACTIVE_PLAN_ATTR] = plan

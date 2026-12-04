@@ -376,13 +376,11 @@ class NewPlayerFoundationTests {
     @Test
     fun `no main source outside the foundation writes a choice quest or its unlock`() {
         val root = File("src/main/kotlin/gg/rsmod/plugins")
-        // QuestsSuite.kt (conform quests) resets its own never-saved headless bots to a fresh account before playing; the intro's
-        // pk scene (IntroGuardScene.kt) arms its two never-saved actor bots with the curses and Ancient Magicks they fight with.
-        // SystemsSuite.kt (conform systems) arms its own never-saved bots the same way; TeamAccountPresets.kt only runs for the
+        // QuestsSuite.kt and SystemsSuite.kt arm their own never-saved conformance bots; TeamAccountPresets.kt only runs for the
         // fixed team test accounts on the test server (TeamTestAccounts.isTeamAccount needs -Drsps.testServer=true, never saved).
         val allowed =
             setOf(
-                "FoundationQuests.kt", "QuestChoices.kt", "FoundationRewards.kt", "ShortQuest.kt", "QuestsSuite.kt", "IntroGuardScene.kt",
+                "FoundationQuests.kt", "QuestChoices.kt", "FoundationRewards.kt", "ShortQuest.kt", "QuestsSuite.kt",
                 "SystemsSuite.kt", "TeamAccountPresets.kt",
                 // ::prayerbook (ADMIN_POWER test command, N482) unlocks the Curses for the staff tester only.
                 "commands.plugin.kts",

@@ -586,6 +586,9 @@ abstract class KotlinPlugin(
      */
     fun on_login(logic: (Plugin).() -> Unit) = r.bindLogin(logic)
 
+    /** Runs before ordinary login hooks so the opening chat line is sent first. */
+    fun on_login_early(logic: (Plugin).() -> Unit) = r.bindEarlyLogin(logic)
+
     /**
      * Invoke [logic] on player log out.
      */

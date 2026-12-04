@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.CREATION_DATE
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.plugins.content.inter.bank.Bank
+import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
 import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
 import gg.rsmod.util.Misc
 
@@ -15,7 +16,7 @@ load_metadata {
     description = "Give items to new accounts."
 
     // Owner 2026-10-08: a new player starts with an empty inventory - no bronze tools, food or runes. His only item is the
-    // Deadman starter pack, handed out when the introduction is over (NewPlayerStart.grantStarterPack, TutorIntro.finish).
+    // Deadman starter pack, handed out on first login (NewPlayerStart.grantStarterPack).
     properties()
 }
 
@@ -26,6 +27,12 @@ on_item_option(item = NewPlayerConfig.current.starterChestItem, option = "open")
 // N517 / N503 D9: the Deadman chest a PvP death victim receives (PvpRespawnChest).
 on_item_option(item = PvpRespawnChest.ITEM, option = "open") {
     PvpRespawnChest.open(player)
+}
+
+on_login_early {
+    if (player.attr[NEW_ACCOUNT_ATTR] != true) return@on_login_early
+    player.message("Welcome to Deadman mode. On these worlds, you die.")
+    BeginnerProtection.grantForFirstLogin(player)
 }
 
 on_login {
@@ -52,10 +59,7 @@ on_login {
         player.setVarp(Bank.LAST_X_INPUT, 50)
         player.attr[CREATION_DATE] = System.currentTimeMillis()
 
-        // Owner 2026-10-07: the old three-line welcome is replaced by the Quest Tutor's camera tour (TutorIntro) - after the
-        // starter kit above (the 1m cash is in the starter pack, N179; beginner protection starts after the intro, N212). It opens the Dangerous-area warning's intro window
-        // (DangerWarning.startIntro, owner 2026-09-23) and closes it when the tour ends, is skipped or is interrupted.
-        gg.rsmod.plugins.content.quests.foundation.TutorIntro.start(player)
+        NewPlayerStart.grantStarterPack(player)
 
         world.players.entries.filterNotNull().filter { it != player }.forEach {
             val color =

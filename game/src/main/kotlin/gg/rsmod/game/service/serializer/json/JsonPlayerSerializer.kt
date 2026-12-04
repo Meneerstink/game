@@ -13,6 +13,7 @@ import gg.rsmod.game.model.attr.PointBalance
 import gg.rsmod.game.model.attr.SKULL_ICON_ATTR
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Client
+import gg.rsmod.game.model.instance.InstancedMapAllocator
 import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.priv.Privilege
@@ -140,7 +141,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
             client.uid = PlayerUID(data.username)
             client.username = data.displayName
             client.passwordHash = data.passwordHash
-            client.tile = Tile(data.x, data.z, data.height)
+            client.tile = restoreLoginTile(Tile(data.x, data.z, data.height), data.attributes) { startTile }
             client.privilege = world.privileges.get(data.privilege) ?: Privilege.DEFAULT
             client.runEnergy = data.runEnergy
             client.interfaces.displayMode =
@@ -251,8 +252,6 @@ class JsonPlayerSerializer : PlayerSerializerService() {
         // ROOT_CAUSES #109: a headless test server (conformance / breach harness) never writes a player save - a bot that logs
         // out (X-log scenario) went through Client.handleLogout -> here, past the plugins' NEVER_SAVE_ATTR.
         if (gg.rsmod.util.io.SharedDataFiles.testServer() && !teamSaves(client.loginUsername)) return true
-        // A scripted actor (Player.neverSave) is never saved - not on logout, autosave or the shutdown hook.
-        if (client.neverSave) return true
         client.loginUsername = client.loginUsername.lowercase() // Convert username to lowercase
         // Audit S-10: one save of a given account at a time (autosave, logout save, shutdown hook
         // and ::changepass could overlap), so the snapshot and the file move stay in order.
@@ -370,6 +369,10 @@ class JsonPlayerSerializer : PlayerSerializerService() {
     private val saveLocks = ConcurrentHashMap<String, Any>()
 
     companion object : KLogging() {
+        /** A save captured in the retired intro's private scene must load on the main map. */
+        internal fun restoreLoginTile(savedTile: Tile, attributes: Map<String, Any>, homeSpawn: () -> Tile): Tile =
+            if (attributes["tutor_intro_seen"] == false && InstancedMapAllocator.isInstanceTile(savedTile)) homeSpawn() else savedTile
+
         /** Audit S-13: the login decoder's own username rule, so no other name can reach the file system. */
         fun isValidSaveName(username: String): Boolean = LoginDecoder.isValidUsername(username.trim())
 

@@ -30,7 +30,7 @@ summoning_kit:
     - { pouch: SPIRIT_TERRORBIRD, from_level: 52 }
 
 choice_npc:
-  # The npc the new-player intro sends players to for the permanent quest choices, the Summoning kit and quest lamps.
+  # The Quest Tutor offers the permanent quest choices, the Summoning kit and quest lamps.
   # Change the id or the tile here to move or replace it (14482 = the quest-cape "Quest Guide", QuestGuideNpcTool;
   # 949 = the plain cache one); facing is n, e, s or w.
   # Owner 2026-09-30 (developer mode): west of the fountain, facing south.
@@ -41,7 +41,7 @@ choice_npc:
   facing: s
 
 starter_chest:
-  # The Deadman Mode starter chest the intro hands out (NewPlayerStart.grantStarterPack). item 23881 = OSRS item 22330 "Deadman
+  # The Deadman Mode starter chest granted on first login (NewPlayerStart.grantStarterPack). item 23881 = OSRS item 22330 "Deadman
   # starter pack" (OSRS Wiki), imported by OsrsItemImportTool batch starter-pack (tx-20260926-161950).
   # contents: item id and amount per row (the owner's own pack, not the OSRS one).
   item: 23881

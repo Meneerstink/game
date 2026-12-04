@@ -17,7 +17,8 @@ import gg.rsmod.util.ServerProperties
  * @author Tom <rspsmods@gmail.com>
  */
 abstract class PlayerSerializerService : Service {
-    private lateinit var startTile: Tile
+    protected lateinit var startTile: Tile
+        private set
 
     /**
      * Audit S-06: asked before an unknown name becomes a new account; false refuses it. The

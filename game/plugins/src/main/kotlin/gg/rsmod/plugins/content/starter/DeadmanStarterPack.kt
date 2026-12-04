@@ -39,7 +39,7 @@ object DeadmanStarterPack {
 
     enum class Result { OK, ALREADY_GIVEN, ALREADY_OWNED, NOT_READY, NO_PACK, NO_SPACE }
 
-    /** Call before intro/reclaim/open. Legacy unopened packs retain the old reward exactly once. */
+    /** Call before granting, reclaiming or opening a pack. Legacy unopened packs retain the old reward exactly once. */
     fun migrate(player: Player) {
         if (player.attr.has(INTRO_REWARD)) return
         val oldGrant = player.attr[NewPlayerStart.STARTER_PACK_GIVEN] == true
@@ -56,7 +56,7 @@ object DeadmanStarterPack {
         it.contains(NewPlayerConfig.current.starterChestItem)
     }
 
-    /** Separate one-time introduction reward, atomic with its marker, inventory then bank fallback. */
+    /** Separate one-time starter reward, atomic with its marker, inventory then bank fallback. */
     fun grantIntroductionReward(player: Player): Result {
         migrate(player)
         if (player.attr[INTRO_REWARD] == 2) return Result.ALREADY_GIVEN

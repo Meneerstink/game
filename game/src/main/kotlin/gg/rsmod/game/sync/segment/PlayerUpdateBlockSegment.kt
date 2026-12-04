@@ -182,9 +182,7 @@ class PlayerUpdateBlockSegment(
                 appBuf.put(DataType.BYTE, if (other.invisible) 1 else 0) // hidden
 
                 val transmog = other.getTransmogId() >= 0
-                // A scripted look (Player.appearanceEquipment, the intro's guard scene costume) replaces the worn items in the
-                // appearance only; the real equipment is never touched.
-                val equipment = other.appearanceEquipment ?: other.equipment
+                val equipment = other.equipment
 
                 if (!transmog) {
                     // displays weapon, amulet, cape, and head item

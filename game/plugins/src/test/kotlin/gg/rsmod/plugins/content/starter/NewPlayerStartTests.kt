@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 
 class NewPlayerStartTests {
     @Test
-    fun `introduction gives one pack and separate one-time cash and tabs`() {
+    fun `new player gets one pack and separate one-time cash and tabs`() {
         val config = NewPlayerConfig.DEFAULTS
         val player = newPlayer(isNew = true)
 

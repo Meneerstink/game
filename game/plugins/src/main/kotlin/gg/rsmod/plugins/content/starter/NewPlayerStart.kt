@@ -14,12 +14,12 @@ object NewPlayerStart {
      */
     const val STARTER_CASH = 1_000_000
 
-    /** The Deadman starter pack has been handed out (saved: replaying the introduction never gives a second one). */
+    /** The Deadman starter pack has been handed out (saved so it is only given once). */
     val STARTER_PACK_GIVEN = AttributeKey<Boolean>(persistenceKey = "deadman_starter_pack_given")
 
     /**
      * Owner 2026-10-08: a new player starts with an empty inventory and gets only the Deadman starter pack (OSRS item 22330,
-     * here [NewPlayerConfig.starterChestItem]) once the introduction is over - finished, skipped or interrupted.
+     * here [NewPlayerConfig.starterChestItem]) on first login.
      */
     fun grantStarterPack(player: Player) {
         DeadmanStarterPack.migrate(player)

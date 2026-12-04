@@ -1158,6 +1158,11 @@ class PluginRepository(
         }
     }
 
+    fun bindEarlyLogin(plugin: Plugin.() -> Unit) {
+        loginPlugins.add(0, plugin)
+        pluginCount++
+    }
+
     fun bindLogin(plugin: Plugin.() -> Unit) {
         loginPlugins.add(plugin)
         pluginCount++

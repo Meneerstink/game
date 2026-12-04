@@ -250,8 +250,7 @@ object GuardedZones {
 
     fun zoneAt(tile: Tile): Zone? =
         ZONES.firstOrNull { it.contains(tile) }
-            // A private copy of a real place keeps that place's zone (MirroredInstances, the intro's guard scene).
-            ?: MirroredInstances.realTile(tile)?.let { real -> ZONES.firstOrNull { it.contains(real) } }
+
 
     /**
      * Owner 2026-09-21: "make sure the poh is a safezone just like osrs deadmanmode poh". A player-owned house is not
