@@ -118,7 +118,8 @@ class FirstLoginTests {
             endBit = 7
         }
         val definitions = mockk<DefinitionSet> {
-            every { getAllKeys(VarpDef::class.java) } returns setOf(prayerVarbit.varp, Bank.LAST_X_INPUT)
+            // DangerWarning.WARNING_VARP: the first login switches the dangerous-area warning on (INTRO-NIEUW/05).
+            every { getAllKeys(VarpDef::class.java) } returns setOf(prayerVarbit.varp, Bank.LAST_X_INPUT, DangerWarning.WARNING_VARP)
             every { getCount(VarbitDef::class.java) } returns 1
             every { get(VarbitDef::class.java, prayerVarbit.id) } returns prayerVarbit
             every { get(ItemDef::class.java, any()) } answers {
