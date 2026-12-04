@@ -12,6 +12,8 @@ import gg.rsmod.game.model.region.Chunk
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.assertEquals
@@ -76,6 +78,27 @@ class MagicDelayedEffectTests {
         assertTrue(support.adjacentTargets(caster, primary).isEmpty(), "Slayer level still gates secondary victims")
         every { owned.owner } returns caster
         assertTrue(support.canSplash(caster, owned), "the owner may still hit their own owner-only target")
+
+        // SIGILS-VOLLEDIG/05: multiple NPCs can occupy a tile. The radius stays 3x3 with Onslaught.
+        val centre = Tile(2820, 5572)
+        every { world.getMultiCombatRegions() } returns setOf(centre.regionId)
+        val stack = List(12) { victim(centre.x + it % 3 - 1, centre.z + it / 3 % 3 - 1) }
+        val outside = victim(centre.x + 2, centre.z)
+        val byTile = (stack + outside).groupBy { it.tile }
+        every { chunk.getEntities<Npc>(any<Tile>(), EntityType.NPC) } answers { byTile[firstArg<Tile>()].orEmpty() }
+        val main = stack[4]
+        for (spell in listOf(CombatSpell.ICE_BURST, CombatSpell.ICE_BARRAGE)) {
+            caster.attr.remove(Sigils.ATTUNED)
+            val normal = MagicCombatStrategy.collectTargets(caster, main, spell)
+            assertEquals(9, normal.size)
+            caster.attr[Sigils.ATTUNED] = Sigil.ONSLAUGHT.number.toString()
+            val onslaught = MagicCombatStrategy.collectTargets(caster, main, spell)
+            assertEquals(11, onslaught.size)
+            assertEquals(main, onslaught.first())
+            assertEquals(normal, onslaught.take(9))
+            assertTrue(onslaught.all { it in stack })
+            assertEquals(11, onslaught.toSet().size)
+        }
     }
 
     @Test
