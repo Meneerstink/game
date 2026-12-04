@@ -110,6 +110,24 @@ class ToaZebakTests {
         val upset = ZebakCombat.Session(f.npc, ToaTestContext(invocations = setOf("Upset Stomach")))
         upset.addAcid(Tile(3200, 3200)); assertEquals(25, upset.acid.size) // Strategies 896: 5x5
     }
+
+    @Test fun `a newly landed acid pool cannot hit until the next tick`() {
+        val f = ToaTestFixture()
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        io.mockk.every { player.isOnline } returns true
+        val session = ZebakCombat.Session(f.npc, ToaTestContext(players = listOf(player)))
+        io.mockk.every { player.tile } returns session.centre
+        session.nextAttack = 100
+        var exposures = 0
+        session.acidDirector = { _, _ -> exposures++ }
+        session.later(1) { session.addAcid(player.tile) }
+
+        repeat(2) { session.cycle() }
+        assertEquals(0, exposures)
+        session.cycle()
+        assertEquals(1, exposures)
+    }
+
     @Test fun `poison splatter always hits the impact tile, stays inside its 3x3 and never on a rock`() {
         // N609 14-11: wiki Strategies0819 'random tile ... may splatter additional times in a 3x3 radius around the impact tile'
         val f = ToaTestFixture()

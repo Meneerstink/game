@@ -80,8 +80,10 @@ object ZebakCombat : CombatScript() {
         var thresholdIndex = 0
         var nextSpecial = Special.ROAR
         val pending = ArrayDeque<Special>()
-        val acid = mutableSetOf<Tile>()
-        private val acidCleanup = mutableMapOf<Tile, () -> Unit>()
+        private data class AcidPool(val firstHitTick: Int, val cleanup: () -> Unit)
+
+        private val acidPools = mutableMapOf<Tile, AcidPool>()
+        val acid: Set<Tile> get() = acidPools.keys
         val rocks = mutableListOf<Rock>()
         val jugs = mutableSetOf<Npc>()
         private val specialNpcs = mutableSetOf<Npc>()
@@ -315,11 +317,11 @@ object ZebakCombat : CombatScript() {
                 if (!isEnraged) { pending.addLast(nextSpecial); nextSpecial = if (nextSpecial == Special.ROAR) Special.WAVES else Special.ROAR }
                 thresholdIndex++
             }
-            players().filter { p -> acid.any { sameTile(it, p.tile) } }.forEach {
+            players().filter { p -> activeAcid(p.tile) }.forEach {
                 // Poison is documented; its escalation formula is not. The caller supplies that function, not a made-up ramp.
                 acidDirector(this, it)
             }
-            acidExposure.keys.removeAll { p -> !eligible(p) || acid.none { sameTile(it, p.tile) } }
+            acidExposure.keys.removeAll { p -> !eligible(p) || !activeAcid(p.tile) }
             if (tick < nextAttack) return
             if (pending.isNotEmpty()) {
                 if (tick >= specialUntil) specialDirector(this, pending.removeFirst())
@@ -369,7 +371,7 @@ object ZebakCombat : CombatScript() {
                 // 45075/45078/45080, recolours) and RuneLite toa-mistake-tracker ZebakDetector.ACID_TILE_GAME_OBJECT_IDS treats all seven
                 // as acid tiles. Kaoz Entry 656 s: pools of mixed size with bubbles; ours (only vomit01) were all the same size.
                 // ONZEKER: which variant OSRS picks per tile is unpublished - uniform random per tile.
-                if (acid.add(tile)) acidCleanup[tile] = placeObject(ACID_LOCS.random(), tile)
+                addAcidTile(tile)
             }
         }
         /** Wiki Strategies0819: impact tile always, "may splatter additional times in a 3x3 radius" (ONZEKER: 50% per neighbour).
@@ -383,18 +385,36 @@ object ZebakCombat : CombatScript() {
                 // 12:0x toagfx PLACEMENT 45574 'volledig in muur/blokkade': a neighbour can fall on the platform edge - skip clipped tiles.
                 if (npc.world.collision.isClipped(tile)) continue
                 if (dx != 0 || dz != 0) { extra += tile; continue }
-                if (acid.add(tile)) acidCleanup[tile] = placeObject(ACID_LOCS.random(), tile)
+                addAcidTile(tile)
             }
             // N609 14-11: the additional splatters fly out of the impact as TOB_XARPUS_ACIDSPIT 1555 (ToA Extended Zebak
             // PROJECTILE_ID_VENOM_SPLASH, an arena projectile next to VENOM 2194) and land a moment later - Kaoz Entry 672.75 s pools in
             // lines, 673.0 s small specks beside them, 673.25 s the wide field. ONZEKER: flight 1 tick measured on the video.
             extra.forEach { ToaBossFx.tileProjectile(npc, impact, it, 1555, SPLASH_FLIGHT) }
             if (extra.isNotEmpty()) later(SPLASH_FLIGHT) {
-                extra.forEach { tile -> if (acid.add(tile)) acidCleanup[tile] = placeObject(ACID_LOCS.random(), tile) }
+                extra.forEach(::addAcidTile)
             }
         }
+
+        private fun addAcidTile(tile: Tile) {
+            // RuneLite's ZebakDetector records no damage on the tick a new pool appears.
+            acidPools.getOrPut(tile) { AcidPool(tick + 1, placeObject(ACID_LOCS.random(), tile)) }
+        }
+
+        private fun activeAcid(tile: Tile): Boolean {
+            val pool = acidPools[tile] ?: return false
+            return tick >= pool.firstHitTick
+        }
+
         private fun clearAcid(predicate: (Tile) -> Boolean) {
-            acid.filter(predicate).forEach { tile -> acid.remove(tile); acidCleanup.remove(tile)?.invoke() }
+            val pools = acidPools.iterator()
+            while (pools.hasNext()) {
+                val (tile, pool) = pools.next()
+                if (predicate(tile)) {
+                    pools.remove()
+                    pool.cleanup()
+                }
+            }
         }
         fun enterWater(p: Player, tile: Tile) {
             if (!eligible(p) || onPlatform(tile) || p in water) return
