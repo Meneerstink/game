@@ -4,11 +4,63 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.activity.toa.ToaIds
 import io.mockk.*
 import kotlin.test.*
 
 class ToaWardensVisualTests {
+    @Test fun `phase one UFOs alternate colours on a single three tile grid around the obelisk`() {
+        mockkObject(ToaIds)
+        try {
+            every { ToaIds.loc(any()) } answers { firstArg<Int>() + 20000 }
+            val f = ToaTestFixture()
+            val spawned = mutableListOf<GameObject>()
+            every { f.world.getObject(any<Tile>(), ObjectType.INTERACTABLE) } returns null
+            every { f.world.spawn(any<GameObject>()) } answers { spawned += firstArg<GameObject>(); Unit }
+            val s = WardensCombat.Session(f.npc, ToaTestContext())
+
+            s.ufos(WardensCombat.Warden.ELIDINIS)
+            s.ufos(WardensCombat.Warden.TUMEKEN)
+
+            val red = spawned.filter { it.id == 65748 }.map { it.tile }.toSet()
+            val yellow = spawned.filter { it.id == 65749 }.map { it.tile }.toSet()
+            val centre = s.centre
+            val expected = buildSet {
+                for (dx in -10..8 step 3) for (dz in -13..11 step 3) {
+                    if (dx != -1 || dz != -1) add(centre.transform(dx, dz))
+                }
+            }
+            assertEquals(expected, red + yellow)
+            assertTrue(red.intersect(yellow).isEmpty())
+            assertTrue(centre.transform(-4, -4) in red)
+            assertTrue(centre.transform(-4, -1) in yellow)
+            assertTrue(centre.transform(-1, -4) in yellow)
+        } finally { unmockkObject(ToaIds) }
+    }
+
+    @Test fun `phase one UFO hits the northeast corner of its footprint and leaves the adjacent colour safe`() {
+        val f = ToaTestFixture()
+        val corner = mockk<Player>(relaxed = true) {
+            every { isOnline } returns true
+            every { tile } returns Tile(3199, 3199)
+        }
+        val neighbour = mockk<Player>(relaxed = true) {
+            every { isOnline } returns true
+            every { tile } returns Tile(3200, 3199)
+        }
+        val s = spyk(WardensCombat.Session(f.npc, ToaTestContext(players = listOf(corner, neighbour))))
+        s.p1Director = {}
+        every { s.placeObject(any(), any(), any()) } returns {}
+        every { s.attack(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } just runs
+
+        s.ufos(WardensCombat.Warden.ELIDINIS)
+        repeat(9) { s.cycle() }
+
+        verify(exactly = 1) { s.attack(corner, any(), null, any(), any(), any(), false, any(), any(), any(), any()) }
+        verify(exactly = 0) { s.attack(neighbour, any(), null, any(), any(), any(), false, any(), any(), any(), any()) }
+    }
+
     @Test fun `scripted floor removes only overlapping source floor decor and restores it exactly once on close`() {
         mockkObject(ToaIds)
         try {

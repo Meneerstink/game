@@ -43,9 +43,6 @@ object WardensCombat : CombatScript() {
     const val CHARGE_STEPS = 20
     /** ONZEKER T20: flight of the ejected/returning core projectile (2239/2240 have no seq); see exposeCore. */
     const val CORE_FLIGHT = 2
-    /** UFO pyramid lattice offsets (dx, dz) mod 4 from the obelisk centre: Elidinis' red set and Tumeken's yellow set (see Session.ufos). */
-    val UFO_RED = Pair(0, 0)
-    val UFO_YELLOW = Pair(2, 2)
     val P3_ORIGIN = Tile(3934, 5145, 1)
     val P3_CENTRE = Tile(3936, 5158, 1)
     val P3_ENTRY = Tile(3936, 5156, 1)
@@ -360,18 +357,17 @@ object WardensCombat : CombatScript() {
          * 'Wardens charging': Elidinis = RED). OSRS locs TOA_WARDENS_PYRAMID01/02 45748/45749 (appear 9525), _LOAD 45750/45751 (idle 9527),
          * attack clip 9524 hits the 3x3 around the pyramid one tick after it starts (RuneLite Mistake Tracker WardensP1P2Detector:
          * PYRAMID_ACTIVE_ANIMATION_ID 9524, hit delay 1). Kaoz Entry guide 2035.8-2040.6 s: pyramids appear, glow ~4 s (7 ticks), flash, leave.
-         * Layout = a square lattice with spacing 4 (3x3 blocks with a one-tile gap), Tumeken's set shifted by (2,2) so that together they
-         * cover everything except the edge (Strategies: 'stand at the edge of the arena, adjacent to the stairs'); see mechanics-wardens.tsv.
+         * The two colours alternate on a single grid of 3x3 footprints (OSRS Wardens footage, VlIIqKFy0lg 1:36 and 1:44).
+         * The south-west object anchors follow OpenRune's WardenGod layout, relative to the obelisk centre.
          */
         fun ufos(w: Warden) {
             val red = w == Warden.ELIDINIS
-            val (ox, oz) = if (red) UFO_RED else UFO_YELLOW
-            val spots = mutableListOf<Tile>()
-            // Only pyramids whose whole 3x3 lies on the 21x23 floor: the edge columns by the stairs stay safe when both Wardens fire at once (Strategies).
-            for (dx in -(ARENA_HALF_WIDTH - 1)..(ARENA_HALF_WIDTH - 1)) for (dz in -ARENA_ROWS..ARENA_ROWS) {
-                if (Math.floorMod(dx - ox, 4) != 0 || Math.floorMod(dz - oz, 4) != 0) continue
-                if (dx == 0 && dz == 0) continue // the obelisk itself
-                spots += centre.transform(dx, dz)
+            val spots = buildList {
+                for (column in 0 until 7) for (row in 0 until 9) {
+                    if (((column + row) % 2 == 1) != red) continue
+                    if (column == 3 && row == 4) continue // the obelisk footprint
+                    add(centre.transform(-10 + 3 * column, -13 + 3 * row))
+                }
             }
             val appear = if (red) 45748 else 45749
             val load = if (red) 45750 else 45751
@@ -386,7 +382,12 @@ object WardensCombat : CombatScript() {
                 if (attackSeq != null && locId != null) spots.forEach { t -> players().forEach { p -> p.write(gg.rsmod.game.message.impl.LocAnimMessage(gg.rsmod.game.model.entity.DynamicObject(locId, 10, 0, t), attackSeq)) } }
             }
             later(8) {
-                val hit = players().filter { p -> spots.any { it.height == p.tile.height && kotlin.math.abs(it.x - p.tile.x) <= 1 && kotlin.math.abs(it.z - p.tile.z) <= 1 } }
+                val hit = players().filter { p ->
+                    val tile = p.tile
+                    spots.any { anchor ->
+                        anchor.height == tile.height && tile.x in anchor.x..(anchor.x + 2) && tile.z in anchor.z..(anchor.z + 2)
+                    }
+                }
                 hit.forEach { attack(it, ToaScale.damage(26, context, path = false), null, accuracy = false) }
             }
             later(10) { cleanups.forEach { it() }; cleanups.clear() }
