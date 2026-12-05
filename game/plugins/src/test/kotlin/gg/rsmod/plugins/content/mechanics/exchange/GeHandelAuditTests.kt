@@ -1,0 +1,135 @@
+package gg.rsmod.plugins.content.mechanics.exchange
+
+import com.displee.cache.CacheLibrary
+import com.google.gson.JsonParser
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import java.io.File
+import java.util.zip.GZIPInputStream
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class GeHandelAuditTests {
+    private val data = File("../../data")
+    private var cache: CacheLibrary? = null
+    private val definitions: DefinitionSet by lazy {
+        val library = CacheLibrary(File(data, "cache").path).also { cache = it }
+        val defs = DefinitionSet().apply { load(library, ItemDef::class.java) }
+        var id = -1
+        File(data, "cfg/items.yml").forEachLine { line ->
+            when {
+                line.startsWith("- id: ") -> id = line.removePrefix("- id: ").trim().toInt()
+                line.startsWith("  tradeable: ") ->
+                    defs.getNullable(ItemDef::class.java, id)?.tradeable = line.removePrefix("  tradeable: ") == "true"
+            }
+        }
+        defs
+    }
+
+    @AfterTest
+    fun closeCache() {
+        cache?.close()
+    }
+
+    private fun item(id: Int) = definitions.get(ItemDef::class.java, id)
+
+    private fun service() = GrandExchangeService().apply { useDefinitions(definitions) }
+
+    @Test
+    fun `OSRS GE coverage does not gain gaps or extra entries`() {
+        val fixture = checkNotNull(javaClass.getResourceAsStream("/ge/osrs-2686.json.gz"))
+        val json = GZIPInputStream(fixture).bufferedReader(Charsets.UTF_8).use { JsonParser().parse(it).asJsonObject }
+        val upstream = json.getAsJsonArray("upstream").associate { row ->
+            val fields = row.asJsonArray
+            fields[0].asInt to Upstream(fields[1].asString, fields[2].asBoolean)
+        }
+        val upstreamByName = upstream.entries.groupBy { OsrsGuidePrices.key(it.value.name) }
+        val roster = json.getAsJsonArray("roster").associate { row ->
+            val fields = row.asJsonArray
+            fields[0].asInt to (fields[1].asString to fields[2].asInt)
+        }
+        val mapped = OsrsPriceBook.readIntMap(File(data, "cfg/ge/osrs-item-id-map.json"))
+        val present = mutableSetOf<Int>()
+        val extra = mutableSetOf<Int>()
+        for (id in definitions.getAllKeys(ItemDef::class.java)) {
+            val def = item(id)
+            if (!def.grandExchange || !GrandExchangeInterface.exchangeable(def) || def.name.isBlank()) continue
+            val name = OsrsGuidePrices.key(def.name)
+            val osrsId = roster[id]?.takeIf { OsrsGuidePrices.key(it.first) == name }?.second
+                ?: mapped[id]?.takeIf { it in upstream }
+                ?: id.takeIf { upstream[it]?.let { ref -> OsrsGuidePrices.key(ref.name) } == name }
+                ?: upstreamByName[name]?.singleOrNull()?.key
+                ?: continue
+            if (upstream.getValue(osrsId).exchangeable) present.add(osrsId) else extra.add(id)
+        }
+        val missing = upstream.filterValues { it.exchangeable }.keys - present
+        val knownMissing = json.getAsJsonArray("missing").map { it.asInt }.toSet()
+        val knownExtra = json.getAsJsonArray("extra").map { it.asInt }.toSet()
+        val newMissing = missing - knownMissing
+        val newExtra = extra - knownExtra
+        assertTrue(newMissing.isEmpty() && newExtra.isEmpty(),
+            "OSRS GE: a+b=${missing.size + extra.size} (baseline ${knownMissing.size + knownExtra.size}); " +
+                "new missing OSRS IDs: ${newMissing.sorted()}; new extra local IDs: ${newExtra.sorted()}")
+    }
+
+    @Test
+    fun `Elder chaos base robes are bought and sold by the house and ornamented robes are refused`() {
+        val service = service()
+        for (id in listOf(Items.ELDER_CHAOS_TOP, Items.ELDER_CHAOS_ROBE, Items.ELDER_CHAOS_HOOD)) {
+            val def = item(id)
+            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
+            assertNotNull(service.houseQuote(id), "$id should have a buy and sell quote")
+        }
+        for (id in listOf(22869, 22870, 22871)) {
+            assertFalse(GrandExchangeInterface.exchangeable(item(id)), "$id is ornamented")
+        }
+    }
+
+    @Test
+    fun `Morrigan gear is bought and sold by the house without admitting degraded armour`() {
+        val service = service()
+        for (id in listOf(Items.MORRIGANS_COIF, Items.MORRIGANS_LEATHER_BODY, Items.MORRIGANS_LEATHER_CHAPS,
+            Items.MORRIGANS_JAVELIN, Items.MORRIGANS_THROWING_AXE)) {
+            val def = item(id)
+            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
+            assertNotNull(service.houseQuote(id), "$id should have a buy and sell quote")
+        }
+        assertFalse(GrandExchangeInterface.exchangeable(item(Items.MORRIGANS_COIF_DEG)))
+    }
+
+    @Test
+    fun `Eclipse Moon can trade between players and the Loyalty Shop excludes pristine armour from the house`() {
+        val service = service()
+        val pristine = listOf(23092, 23093, 23094)
+        val broken = listOf(23110, 23112, 23114)
+        val used = listOf(23101, 23102, 23103)
+        for (id in pristine + broken) {
+            val def = item(id)
+            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
+        }
+        for (id in pristine) {
+            assertTrue(StoreCatalogue.entries(StoreCatalogue.Shop.LOYALTY).any { it.purchaseItem == id })
+            assertNull(service.houseQuote(id), "$id is sold for Loyalty Points")
+        }
+        used.forEach { assertFalse(GrandExchangeInterface.exchangeable(item(it)), "$it is used") }
+    }
+
+    @Test
+    fun `partly eaten cake pizza and pie are refused while whole dishes remain tradable`() {
+        val pieces = listOf(1893, 1895, 1899, 1901, 2291, 2295, 2299, 2331, 2333, 2335)
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter { it.purchaseItem in pieces || it.resultItems.any(pieces::contains) })
+        assertEquals(emptyList(), pieces.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        for (id in listOf(1891, 1897, 2289, 2293, 2297, 2325, 2327, 2323)) {
+            assertTrue(GrandExchangeInterface.exchangeable(item(id)), "$id is a whole dish")
+        }
+    }
+
+    private data class Upstream(val name: String, val exchangeable: Boolean)
+}
