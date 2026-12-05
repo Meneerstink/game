@@ -1,7 +1,9 @@
 package gg.rsmod.plugins.content.activity.toa.puzzles
 
 import kotlin.test.*
+import gg.rsmod.game.message.impl.SynthSoundMessage
 import gg.rsmod.game.model.*
+import gg.rsmod.game.model.entity.AreaSound
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.instance.InstancedMap
 import gg.rsmod.game.model.combat.NpcCombatDef
@@ -9,6 +11,57 @@ import gg.rsmod.plugins.content.activity.toa.*
 import io.mockk.*
 
 class ToaCrondisTests {
+    @Test fun `filling and pouring a container sound once for each successful action`() {
+        lateinit var room: CrondisRoom
+        ToaPuzzleFixture(1, ToaPath.CRONDIS) { CrondisRoom(it).also { room = it } }.use { f ->
+            val player = f.players.single()
+            val palm = f.entities.filterIsInstance<Npc>().single()
+            val waterfallTile = CrondisRoom.WATERFALLS.first()
+            val waterfall = f.obj(45398, waterfallTile)
+            every { ToaIds.synth(6522) } returns 11115
+            every { ToaIds.synth(6534) } returns 11116
+            every { ToaIds.synth(6516) } returns 11117
+            player.inventory.add(assertNotNull(ToaIds.item(CrondisRoom.CONTAINER)))
+            f.at(player, waterfallTile)
+            f.advance()
+            assertTrue(room.fill(player, waterfall, itemUsed = true))
+            assertEquals(100.0, room.puzzle.water(player.uid))
+            assertFalse(room.fill(player, waterfall, itemUsed = true))
+
+            f.at(player, CrondisRoom.PALM_TILE)
+            f.advance()
+            assertTrue(room.water(player, palm, itemUsed = true))
+            assertTrue(room.puzzle.growth > 0)
+            f.advance()
+            assertTrue(room.water(player, palm, itemUsed = true))
+
+            verify(exactly = 1) { player.write(SynthSoundMessage(sound = 11115, loops = 1, delay = 0)) }
+            verify(exactly = 1) { player.write(SynthSoundMessage(sound = 11116, loops = 1, delay = 0)) }
+            verify(exactly = 1) { player.write(SynthSoundMessage(sound = 11117, loops = 1, delay = 0)) }
+        }
+    }
+
+    @Test fun `moving spears emit the OSRS area sound at the trap tile`() {
+        val saved = ToaPuzzleReferences.crondis
+        val defaults = CrondisDefaults.reference()
+        val trap = defaults.trapEvents.value.first { it.cueTile?.z == CrondisRoom.SOUTH_SPEARS_LAST }
+        ToaPuzzleReferences.crondis = defaults.copy(trapEvents = ToaPuzzleReferences.Evidence(listOf(trap), "Isolated spear"))
+        try {
+            ToaPuzzleFixture(1, ToaPath.CRONDIS, ::CrondisRoom).use { f ->
+                every { ToaIds.synth(6493) } returns 11118
+                val sequence = assertNotNull(trap.activeSequence)
+                val tile = ToaMap.instance(f.map, assertNotNull(trap.cueTile))
+                every { ToaIds.seq(sequence) } returns 17450
+                f.advance()
+                verify(exactly = 1) {
+                    f.world.spawn(match<AreaSound> {
+                        it.id == 11118 && it.radius == 5 && it.delay == 14 && it.tile == tile
+                    })
+                }
+            }
+        } finally { ToaPuzzleReferences.crondis = saved }
+    }
+
     @Test fun `all can variants water a real palm with full inventory and Gricoller consumes ten charges once`() {
         lateinit var room: CrondisRoom
         ToaPuzzleFixture(1, ToaPath.CRONDIS) { CrondisRoom(it).also { room = it } }.use { f ->
@@ -50,6 +103,7 @@ class ToaCrondisTests {
             for (immediate in listOf(false, true)) {
                 lateinit var room: CrondisRoom
                 ToaPuzzleFixture(2, ToaPath.CRONDIS) { CrondisRoom(it).also { room = it } }.use { f ->
+                    every { ToaIds.synth(6524) } returns 11119
                     f.players.forEach {
                         it.inventory.add(assertNotNull(ToaIds.item(CrondisRoom.CONTAINER)))
                         f.at(it, Tile(3927, 5255))
@@ -68,6 +122,9 @@ class ToaCrondisTests {
                     chats.forEach { (member, messages) ->
                         assertEquals(if (room.puzzle.water(member.uid) == 100.0) 1 else 0,
                             messages.count { it == "You fill your container." }, "only the successful carrier hears a refill")
+                        verify(exactly = if (room.puzzle.water(member.uid) == 0.0) 1 else 0) {
+                            member.write(SynthSoundMessage(sound = 11119, loops = 1, delay = 0))
+                        }
                     }
                     assertFalse(room.puzzle.waterfallAvailable(0, f.cycle))
                     assertNull(f.raid.progress.boss(ToaPath.CRONDIS))
@@ -252,10 +309,11 @@ class ToaCrondisTests {
         verify(exactly = 0) { actor.combatDef = any() }
         verify(exactly = 0) { actor.setCurrentLifepoints(any()) }
     }
-    @Test fun `solo and eight player palms can be completed with conserved water`() {
-        for (size in listOf(1, 8)) {
+    @Test fun `palms of all OSRS party sizes can be completed with conserved water`() {
+        listOf(175, 350, 525, 700, 875, 1050, 1225, 1400).forEachIndexed { index, requiredWater ->
+            val size = index + 1
             val state = CrondisPuzzle<Int>(size)
-            assertEquals(175 + 125 * (size - 1), state.requiredWater) // OSRS Strategies:783 (RAIDTIJD-OSRS: 100%)
+            assertEquals(requiredWater, state.requiredWater, "Palm water for a party of $size")
             (0 until size).forEach { state.container(it, Any()) }
             var cycle = 0
             var delivered = 0.0

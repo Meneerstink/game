@@ -25,6 +25,7 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
     val puzzle = CrondisPuzzle<PlayerUID>(raid.roster.size)
     private var reference: ToaPuzzleReferences.Crondis? = null
     private var palm: Npc? = null
+    private var palmStage = 0
     private val crocodiles = linkedMapOf<Npc, Int>()
     private val crocodileAttackers = hashMapOf<Npc, MutableSet<PlayerUID>>()
     private val items = mutableListOf<GroundItem>()
@@ -89,13 +90,17 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         if (index < 0 || !act(player)) return false
         val container = held[player.uid] ?: return false
         val tile = Tile(player.tile)
-        val fill = {
-            if (eligible(player) && player.tile == tile && player.inventory.rawItems.any { it === container } &&
-                puzzle.fill(player.uid, index, raid.world.currentCycle, ref.refillCycles.value[raid.roster.size - 1])) {
+        val fill = attemptFill@{
+            if (!eligible(player) || player.tile != tile || player.inventory.rawItems.none { it === container }) return@attemptFill
+            val now = raid.world.currentCycle
+            if (puzzle.fill(player.uid, index, now, ref.refillCycles.value[raid.roster.size - 1])) {
                 // OSRS gameplay: Kaoz OSRS DQ6FzzXdA4E, 08:30; only a successful refill announces it.
                 player.message("You fill your container.")
                 player.animate(ToaIds.seq(ref.fillSequence.value) ?: Anims.REACH_OUT_GRAB)
+                ToaIds.synth(FILL_CONTAINER_SOUND)?.let { player.playSound(it) }
                 dry += index; waterfall(index, true)
+            } else if (!puzzle.waterfallAvailable(index, now)) {
+                ToaIds.synth(DRY_WATERFALL_SOUND)?.let { player.playSound(it) }
             }
         }
         //Strategies793: using the item saves exactly1 tick on each waterfall/palm interaction.
@@ -115,6 +120,7 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
                     //Wiki Module:Tombs_of_Amascut_loot:2 points per palm HP; per-action floor follows existing ledger (T06).
                     award(player.uid, (2 * amount).toInt())
                     player.animate(reference?.pourSequence?.value?.let(ToaIds::seq) ?: Anims.WATER_PATCH)
+                    ToaIds.synth(WATER_PALM_SOUND)?.let { player.playSound(it) }
                     updatePalm(); clearIf(puzzle.complete)
                 }
             }
@@ -237,6 +243,7 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
     }
 
     private fun spears(ref: ToaPuzzleReferences.Crondis) {
+        val sound = ToaIds.synth(SPEAR_SOUND)
         for (trap in ref.trapEvents.value) {
             val cueLoc = trap.cueLoc ?: continue
             val cue = trap.cueTile ?: continue
@@ -248,7 +255,10 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
             if (phase == 0) {
                 val obj = place(cueLoc, cue, 10, trap.cueRotation)
                 val animation = trap.activeSequence?.let { ToaIds.seq(it) }
-                if (obj != null && animation != null) players.forEach { it.write(LocAnimMessage(obj, animation)) }
+                if (obj != null && animation != null) {
+                    players.forEach { it.write(LocAnimMessage(obj, animation)) }
+                    if (sound != null) raid.world.spawn(AreaSound(obj.tile, sound, radius = 5, volume = 1, delay = 14))
+                }
                 else if (animation == null) missing("seq:${trap.activeSequence} (Crondis spear)")
             }
             if (phase == 1) players.filter { source(it.tile) in trap.tiles }.forEach { trapHit(ref, it, trap.maxHit) }
@@ -305,7 +315,12 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
     }
     private fun updatePalm() {
         val tree = palm ?: return
-        ToaIds.npc(PALM + puzzle.palmStage)?.let { tree.setTransmogId(it) }
+        val stage = puzzle.palmStage
+        if (stage == palmStage) return
+        ToaIds.npc(PALM + stage)?.let { tree.setTransmogId(it) }
+        val sound = if (stage > palmStage) PALM_GROW_SOUND else PALM_SHRINK_SOUND
+        palmStage = stage
+        ToaIds.synth(sound)?.let { id -> players.forEach { it.playSound(id) } }
     }
     override fun closePuzzle() { puzzle.close(); held.clear(); crocodiles.clear(); crocodileAttackers.clear(); items.clear(); dry.clear(); palm = null }
 
@@ -318,6 +333,13 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         const val GRICOLLER = 13353
         const val PALM = 11700
         const val CROCODILE = 11705
+        // OpenRune CrondisPuzzleEncounter, CrondisSpears and RuneLite SoundEffectID.
+        private const val SPEAR_SOUND = 6493
+        private const val PALM_GROW_SOUND = 6516
+        private const val FILL_CONTAINER_SOUND = 6522
+        private const val DRY_WATERFALL_SOUND = 6524
+        private const val PALM_SHRINK_SOUND = 6529
+        private const val WATER_PALM_SOUND = 6534
         // Palm wiki map centre3936,5280, size5 from cache2/9/11700 => southwest3934,5278.
         val PALM_TILE = Tile(3934, 5278)
         // Cache2686 5/15698/1, 40-loc-placements.tsv: every45398, preserving north/south order.

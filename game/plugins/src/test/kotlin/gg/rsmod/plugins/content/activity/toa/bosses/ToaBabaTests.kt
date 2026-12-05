@@ -177,6 +177,29 @@ class ToaBabaTests {
         assertTrue(s.rolling)
         s.close()
     }
+    @Test fun `the first rolling row spawns all five boulders on the floor below the throne`() {
+        val f = ToaTestFixture()
+        val origin = Tile(3804, 5406)
+        val source = ToaSourceCollision(f.world, 15188)
+        every { f.npc.spawnTile } returns origin
+        every { f.npc.tile } returns origin
+        every { f.npc.getCurrentLifepoints() } returns 253
+        every { f.npc.getMaximumLifepoints() } returns 380
+
+        val session = BabaCombat.Session(f.npc, ToaTestContext())
+        repeat(4) { session.cycle() }
+        val spawns = session.boulders.map { it.spawnTile }.toSet()
+        assertEquals((5401..5413 step 3).map { Tile(3813, it) }.toSet(), spawns)
+        assertTrue(source.blocksTerrain(Tile(3819, 5401)), "the source cache blocks the raised throne")
+        for (spawn in spawns) {
+            for (dx in 0..2) for (dz in 0..2) {
+                val tile = spawn.transform(dx, dz)
+                assertFalse(source.blocksTerrain(tile), "$spawn overlaps raised terrain at $tile")
+            }
+        }
+        session.close()
+    }
+
     @Test fun `boulder collisions use the complete footprint including its far edge`() {
         val rock = Tile(100, 100)
         assertTrue(BabaCombat.overlaps(rock, 3, Tile(102, 102), 1))

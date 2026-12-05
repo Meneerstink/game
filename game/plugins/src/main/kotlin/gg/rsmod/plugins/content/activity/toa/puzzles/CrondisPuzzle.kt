@@ -11,12 +11,11 @@ import kotlin.math.ceil
 class CrondisPuzzle<K : Any>(val partySize: Int) {
     init { require(partySize in 1..8) }
 
-    // Strategies:783: OSRS 175 solo, +125 per additional raid member. Never scales with raid level.
-    // The palm needs ToaDuration.PUZZLE_PERCENT of that water (100 = OSRS since RAIDTIJD-OSRS 29-11; was 75 under 11-11).
+    // RAIDTIJD-OSRS/07: modern OSRS palm HUD (350 duo, 1400 at eight) and Runelogs water hits and health bars.
     val requiredWater = osrsRequiredWater(partySize) * gg.rsmod.plugins.content.activity.toa.bosses.ToaDuration.PUZZLE_PERCENT / 100
 
     companion object {
-        fun osrsRequiredWater(partySize: Int): Int = 175 + 125 * (partySize - 1)
+        fun osrsRequiredWater(partySize: Int): Int = 175 * partySize
     }
     var growth = 0.0
         private set
