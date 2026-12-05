@@ -21,6 +21,15 @@ class SkeletalReplayTests {
         fun smarts() = if ((b[p].toInt() and 0xFF) < 128) u8() - 64 else u16() - 49152
     }
 
+    /**
+     * Deliberate whole-model lifts made after the import (model id -> file units the model was moved UP, y -= n), undone here so the
+     * test measures the animation, not that offset. A uniform lift also moves every group's implicit origin, so the animated model is
+     * the same shape exactly n units higher. NACHT-SKELETAL-REPLAY 05-12: Breach model 3993 (OSRS 49487) +6 against z-fighting with
+     * the floor, BREACHES-VOLLEDIG/08 'ModelFaceLiftTool apply 6 -1 3993' (tx-20261203-203042) - red since the 04-12 night suite
+     * (seq 15828 mean 16.2 = 24 client units on the moving vertices).
+     */
+    private val KNOWN_LIFT = mapOf(3993 to 6)
+
     /** Mean and max distance (client units) over every vertex of every frame of [localSeq]. */
     private fun replay(
         lib: CacheLibrary,
@@ -30,6 +39,7 @@ class SkeletalReplayTests {
         osrsSeq: Int,
     ): Pair<Double, Double> {
         val m667 = models.map { Rev667ModelDecoder.decode(ModelArchive.read(lib, it.first)!!) }
+        val lifts = models.map { KNOWN_LIFT[it.first] ?: 0 }
         val raws = models.map { ModernModelDecoder.decode(reader.file(7, it.second, 0)!!, flattenTextures = true) }
         val ss = SkeletalBakeTool.decodeSkeletalSeq(reader.file(ModernCacheReader.INDEX_CONFIG, ModernCacheReader.CONFIG_GROUP_SEQUENCE, osrsSeq)!!)!!
         val clip = SkeletalBakeTool.decodeClip(reader.file(SkeletalBakeTool.INDEX_ANIMAYA, ss.animaya ushr 16, ss.animaya and 0xFFFF)!!)
@@ -53,10 +63,10 @@ class SkeletalReplayTests {
             val labels = Array(bn) { g -> IntArray(counts[g]) { baseBytes.u8() }.toSet() }
             val pos = ArrayList<DoubleArray>()
             val lab = ArrayList<Int>()
-            m667.forEach { m ->
+            m667.forEachIndexed { mi, m ->
                 val up = if (m.version < 13) 4.0 else 1.0
                 for (v in 0 until m.vertexCount) {
-                    pos += doubleArrayOf(m.vertexX[v] * up, m.vertexY[v] * up, m.vertexZ[v] * up)
+                    pos += doubleArrayOf(m.vertexX[v] * up, (m.vertexY[v] + lifts[mi]) * up, m.vertexZ[v] * up)
                     lab += m.vertexLabel!![v]
                 }
             }
