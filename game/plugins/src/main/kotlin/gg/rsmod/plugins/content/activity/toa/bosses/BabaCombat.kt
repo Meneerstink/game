@@ -197,14 +197,17 @@ object BabaCombat : CombatScript() {
             }
             var lane = 1 + npc.world.random(2)
             val boulderdash = inv("Boulderdash")
+            // OpenRune BabaRefs: SW row x3813. All three tiles of each boulder's length fit on the floor below the dais.
+            val rowStartX = 9
+            val entranceX = -10 // ToA room exit at x3794, relative to the spawn origin at x3804.
             val rows = List(rollingRows(boulderdash)) { index ->
                 if (index > 0) {
                     val legal = (0..4).filter { abs(it - lane) <= 2 }; lane = legal[npc.world.random(legal.lastIndex)]
                 }
-                RollingRow(List(5) { col -> origin.transform(14, -5 + col * 3) }, lane)
+                RollingRow(List(5) { col -> origin.transform(rowStartX, -5 + col * 3) }, lane)
             }
-            // ONZEKER T02/T16: five3wide lanes over24tiles; falling/rolling clip-derived cadence, pending OSRS room trace.
-            later(2) { rollingStones(rows, rollingInterval(boulderdash), 1, Direction.WEST, 24, 24) }
+            // ONZEKER T02/T16: falling/rolling clip-derived cadence, pending OSRS room trace.
+            later(2) { rollingStones(rows, rollingInterval(boulderdash), 1, Direction.WEST, rowStartX - entranceX, 24) }
         }
         private fun minionsTick() {
             // Wiki ToA/Strategies (Baboon's Discharge): one baboon stops attacking players and
