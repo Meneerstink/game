@@ -550,6 +550,8 @@ object OsrsFxImportTool {
             "toa-apmeken-skull-synth" to listOf(6574),
             // Crondis puzzle actions, palm transitions and spear launch (OpenRune-242 and RuneLite SoundEffectID).
             "toa-crondis-synth" to listOf(6493, 6516, 6522, 6524, 6529, 6534),
+            // NIGEL-XP-GELUID 05-12: RuneLite SoundEffectID DEADMAN_RESUME 4023 / DEADMAN_PAUSE 4024 (Nigel XP enable / disable confirm).
+            "dmm-nigel-xp-synth" to listOf(4023, 4024),
             // TOA-1911 20-11: ambient loc sounds of the ToA rooms (frogs, wind, water, bats, rumble ...; LocAmbientSoundTool): the OSRS loc import drops them.
             "toa-ambient-synth" to listOf(1992,2041,2043,2044,2045,2046,2048,2065,2077,2150,2158,2169,2184,2185,3050,3051,3052,3053,3054,3055,3083,3109,3139,4037,4039,4123,4976,4979,6270,6273,6274,6275,6276,6278,6279,6280,6281,6283,6284,6285,6286,6287,6288,6289,6290,6291,6292,6293,6294,6295,6296,6297,6298,6299,6301,6302,6303,6305,6306,6307,6308,6309,6310,6311,6312,6313,6314,6315,6317,6319,6320,6321,6322,6323,6324,6325,6326,6327,6328,6329,6331,6332,6333,6334,6335,6336,6337,6338,6339,6341,6342,6343,6344,6345,6346,6347,6348,6349,6350,6351,6352,6353,6354,6355,6356,6357,6358,6360,6361,6362,6363,6364,6366,6367,6368,6370,6371,6372,6373,6374,6375,6376,6377,6378,6379,6380,6381,6382,6383,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6395,6396,6397,6398,6399,6400,6401,6402,6403,6404),
             // N643 PROJECT48 22-11: the loc ambient sounds of the other region imports (CoX, Necropolis, wildy lairs/caves, ToB area ...) - LocAmbientSoundTool plan MISSING_IDS.
