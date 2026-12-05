@@ -140,6 +140,9 @@ object OsrsItemImportTool {
             ),
             // PROJECT48 DMM-ITEMS C3: Soiled page (charges the Tome of earth), OSRS id 30068 (ItemID.SOILED_PAGE).
             "p48-items-d" to listOf(Spec(30068)),
+            // SPELER-20261205-19 / BOSSES-BARROWS-GWD/24: Barrows teleport tablet, OSRS 19629 (gameval TELETAB_BARROWS; cache 2686: stackable,
+            // GE, Break/Drop, inventory model 31539). Local 19629 is Powder, so the tool allocates a new local id.
+            "p48-barrows-tab" to listOf(Spec(19629)),
             // DMM-ITEMS Soulflame horn Entice: hidden hand-object of seqs 12158/12159 (gameval ItemID.SOULFLAME_HORN_SPECIAL_DUMMY 30762),
             // imported before OsrsFxImportTool p48-soulflame so the sequences keep it (cache2762).
             "p48-soulflame-dummy" to listOf(Spec(30762)),

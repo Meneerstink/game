@@ -20591,4 +20591,7 @@ object Items {
     const val LAVA_DRAGON_BONES_NOTED_OSRS_11944 = 25681
     const val LAVA_SCALE_OSRS_11992 = 25682
     const val LAVA_SCALE_NOTED_OSRS_11993 = 25683
+
+    // SPELER-20261205-19: OSRS Barrows teleport tablet 19629 (TELETAB_BARROWS), OsrsItemImportTool "p48-barrows-tab" tx-20261205-155906.
+    const val BARROWS_TELEPORT = 25725
 }

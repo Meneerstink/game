@@ -36,6 +36,9 @@ private val LOCATIONS =
         Items.DEATH_ALTAR_TELEPORT to Area(1863, 4637, 1864, 4640),
         Items.BLOOD_ALTAR_TELEPORT to Area(3558, 9777, 3559, 9778),
         Items.ASTRAL_ALTAR_TELEPORT to Area(2150, 3860, 2152, 3863),
+        // SPELER-20261205-19: OSRS Wiki 'Barrows teleport (tablet)': "teleport the player right next to the entrance" - the same
+        // Barrows square as teleport_items.plugin.kts Dest("Barrows", Tile(3561, 3311)).
+        Items.BARROWS_TELEPORT to Area(3561, 3311, 3561, 3311),
     )
 
 /** Tablets whose landing square is not on the ground floor (Void: runecrafting_guild_teleport level = 2). */
