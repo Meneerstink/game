@@ -44,6 +44,19 @@ class GeHandelAuditTests {
 
     private fun service() = GrandExchangeService().apply { useDefinitions(definitions) }
 
+    private fun assertHouseTrade(service: GrandExchangeService, id: Int) {
+        assertTrue(item(id).grandExchange && GrandExchangeInterface.exchangeable(item(id)), "$id is on the GE")
+        val quote = assertNotNull(service.houseQuote(id), "$id should have a buy and sell quote")
+        assertTrue(quote.bid in 1..quote.ask, "$id has a positive, bounded bid")
+        val buy = GrandExchangeOffer(1, "buyer", OfferType.BUY, id, quote.ask, 1)
+        val sell = GrandExchangeOffer(2, "seller", OfferType.SELL, id, quote.bid, 1)
+        val buyFill = GrandExchangeBook.match(emptyList(), buy, houseQuote = service::houseQuote).single()
+        val sellFill = GrandExchangeBook.match(emptyList(), sell, houseQuote = service::houseQuote).single()
+        assertTrue(buyFill.fromSystem && sellFill.fromSystem, "$id fills both orders against the house")
+        assertEquals(1, buy.collectableItems)
+        assertEquals(quote.bid.toLong(), sell.collectableCoins)
+    }
+
     @Test
     fun `OSRS GE coverage does not gain gaps or extra entries`() {
         val fixture = checkNotNull(javaClass.getResourceAsStream("/ge/osrs-2686.json.gz"))
@@ -87,9 +100,7 @@ class GeHandelAuditTests {
     fun `Elder chaos base robes are bought and sold by the house and ornamented robes are refused`() {
         val service = service()
         for (id in listOf(Items.ELDER_CHAOS_TOP, Items.ELDER_CHAOS_ROBE, Items.ELDER_CHAOS_HOOD)) {
-            val def = item(id)
-            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
-            assertNotNull(service.houseQuote(id), "$id should have a buy and sell quote")
+            assertHouseTrade(service, id)
         }
         for (id in listOf(22869, 22870, 22871)) {
             assertFalse(GrandExchangeInterface.exchangeable(item(id)), "$id is ornamented")
@@ -101,9 +112,7 @@ class GeHandelAuditTests {
         val service = service()
         for (id in listOf(Items.MORRIGANS_COIF, Items.MORRIGANS_LEATHER_BODY, Items.MORRIGANS_LEATHER_CHAPS,
             Items.MORRIGANS_JAVELIN, Items.MORRIGANS_THROWING_AXE)) {
-            val def = item(id)
-            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
-            assertNotNull(service.houseQuote(id), "$id should have a buy and sell quote")
+            assertHouseTrade(service, id)
         }
         assertFalse(GrandExchangeInterface.exchangeable(item(Items.MORRIGANS_COIF_DEG)))
     }
@@ -121,6 +130,14 @@ class GeHandelAuditTests {
         for (id in pristine) {
             assertTrue(StoreCatalogue.entries(StoreCatalogue.Shop.LOYALTY).any { it.purchaseItem == id })
             assertNull(service.houseQuote(id), "$id is sold for Loyalty Points")
+            val price = service.seedPrice(item(id))
+            val buy = GrandExchangeOffer(1, "buyer", OfferType.BUY, id, price, 1)
+            val sell = GrandExchangeOffer(2, "seller", OfferType.SELL, id, price, 1)
+            assertTrue(GrandExchangeBook.match(emptyList(), buy, houseQuote = service::houseQuote).isEmpty())
+            val fill = GrandExchangeBook.match(listOf(buy), sell, houseQuote = service::houseQuote).single()
+            assertFalse(fill.fromSystem)
+            assertEquals(1, buy.collectableItems)
+            assertEquals(price.toLong(), sell.collectableCoins)
         }
         used.forEach { assertFalse(GrandExchangeInterface.exchangeable(item(it)), "$it is used") }
     }

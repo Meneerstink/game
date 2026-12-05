@@ -178,6 +178,25 @@ def reference_roster(path, local, osrs):
         local_id, osrs_id = int(local_id), int(osrs_id)
         if local_id in local and osrs_id in osrs and normalized(local[local_id].name) == normalized(name):
             pairs[local_id].add(osrs_id)
+    # Same IDs and dose order in both caches, with spelling differences.
+    for first, local_name, osrs_name, mature in (
+        (5787, "Greenman's ale", "Greenmans ale", ""),
+        (5867, "Greenman's ale", "Greenmans ale", "m"),
+        (5891, "M'light mead", "Moonlight mead", "m"),
+        (5915, "Slayer respite", "Slayer's respite", "m"),
+    ):
+        for dose in range(1, 5):
+            item_id = first + 2 * (dose - 1)
+            suffix = f"({mature}{dose})"
+            if (item_id in local and item_id in osrs
+                    and normalized(local[item_id].name) == normalized(local_name + suffix)
+                    and normalized(osrs[item_id].name) == normalized(osrs_name + suffix)):
+                pairs[item_id].add(item_id)
+    # The 667 Deadman drop is the tradable OSRS DMM variant. LMS has a
+    # different, non-GE item (23619) with the same name.
+    if (13879 in local and 22636 in osrs
+            and local[13879].name == osrs[22636].name == "Morrigan's javelin"):
+        pairs[13879].add(22636)
     return {i: next(iter(matches)) for i, matches in pairs.items() if len(matches) == 1}
 
 
