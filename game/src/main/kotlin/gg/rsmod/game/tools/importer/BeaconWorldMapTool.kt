@@ -55,7 +55,7 @@ object BeaconWorldMapTool {
                         val count = g1()
                         for (i in 0 until count) {
                             val id = ((record[p].toInt() and 0xFF) shl 8) or (record[p + 1].toInt() and 0xFF)
-                            if (tx == lx && tz == lz && level == 0 && id == locId) {
+                            if ((lx < 0 || (tx == lx && tz == lz)) && level == 0 && id == locId) {
                                 val out = record.copyOf()
                                 out[countAt] = (count - 1).toByte()
                                 return out.copyOfRange(0, p) + out.copyOfRange(p + 3, out.size)
@@ -69,10 +69,54 @@ object BeaconWorldMapTool {
         return null
     }
 
+    /** `scan [element]`: every world-map record loc (all squares, level 0) whose LocType carries map element [element]. Read only. */
+    fun scan(element: Int) {
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0].toString())
+        try {
+            val def = FeroxWorldMapTool.objectDefs(library)
+            val worldMap = library.index(FeroxWorldMapTool.WORLD_MAP_INDEX)
+            val mainGroup = worldMap.archive("main")!!
+            val current = library.data(FeroxWorldMapTool.WORLD_MAP_INDEX, mainGroup.id, mainGroup.file("area")!!.id)!!
+            var hits = 0
+            for (r in FeroxWorldMapTool.parse(current).records.filter { it.square }) {
+                val rec = current.copyOfRange(r.start, r.end)
+                var p = 3
+                fun g1() = rec[p++].toInt() and 0xFF
+                for (tx in 0 until 64) for (tz in 0 until 64) {
+                    val data = g1()
+                    if (data and 1 == 0) {
+                        val k = (data shr 2) and 0x3F
+                        if (k != 62) {
+                            if (k == 63) g1()
+                            if (data and 2 != 0) g1()
+                        }
+                        continue
+                    }
+                    for (level in 0 until ((data shr 1) and 3) + 1) {
+                        g1()
+                        if (data and 8 != 0) { g1(); g1() }
+                        if (data and 0x10 != 0) repeat(g1()) {
+                            val id = (g1() shl 8) or g1()
+                            g1()
+                            if (def(id)?.mapElement == element) {
+                                println("HIT loc $id at ${r.x * 64 + tx},${r.z * 64 + tz} level $level (square ${r.x}_${r.z})")
+                                hits++
+                            }
+                        }
+                    }
+                }
+            }
+            println("SCAN element $element: $hits hit(s)")
+        } finally {
+            library.close()
+        }
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val mode = args.getOrNull(0) ?: "plan"
-        require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
+        if (mode == "scan") return scan(args.getOrNull(1)?.toInt() ?: 636)
+        require(mode == "plan" || mode == "apply") { "Usage: plan|apply|scan [element]" }
         val beacons = GeMapIconCleanupTool.BEACON_REMOVALS.map { it.x to it.z }
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0].toString())
         val mutations = ArrayList<CacheMutation>()
@@ -136,7 +180,19 @@ object BeaconWorldMapTool {
                 println("square ${r.x}_${r.z}: ${removed.size} beacon(s), proof = put back [$proof]: ${old.size} -> ${rebuilt.size} bytes")
             }
             out.write(current, copied, current.size - copied)
-            val updated = out.toByteArray()
+            var updated = out.toByteArray()
+            // 'scan 636' (05-12 10:30) found five more beacons that exist ONLY in the world map records (2941,3684 2937,3774
+            // 2969,3517 3035,3519 3397,3465 - not in the landscape): cut every remaining beacon entry out of every square record.
+            while (true) {
+                val hit = FeroxWorldMapTool.parse(updated).records.filter { it.square }.firstNotNullOfOrNull { r ->
+                    val rec = updated.copyOfRange(r.start, r.end)
+                    removeLoc(rec, -1, -1, BEACON_LOC)?.let { r to it }
+                } ?: break
+                val (r, cut) = hit
+                println("square ${r.x}_${r.z}: world-map-only beacon CUT (${r.end - r.start} -> ${cut.size} bytes)")
+                updated = updated.copyOfRange(0, r.start) + cut + updated.copyOfRange(r.end, updated.size)
+                changed++
+            }
             check(FeroxWorldMapTool.parse(updated).records.size == area.records.size) { "record count changed" }
             println("squares with a beacon: ${squares.size}, rebuilt: $changed")
             if (changed > 0) {
