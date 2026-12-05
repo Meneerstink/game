@@ -51,5 +51,7 @@ object OsrsGeUntradeable {
         // GE-HANDEL: unfinished Guthix rest and Sanfew serum stages are not on the OSRS exchange.
         4464, 4466, 4468, 4470, 4472, 4474, 4476, 4478, 4480, 4482,
         10909, 10911, 10913, 10915, 10917, 10919, 10921, 10923,
+        // GE-HANDEL: quest supplies and unfinished recipe items checked by ID against OpenRS2 cache 2686.
+        195, 550, 600, 1940, 2391, 3377, 5978, 6041, 6293, 6295, 6683, 11262, 11264, 11266, 11656,
     )
 }

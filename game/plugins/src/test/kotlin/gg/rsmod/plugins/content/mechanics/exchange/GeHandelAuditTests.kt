@@ -215,5 +215,18 @@ class GeHandelAuditTests {
         }
     }
 
+    @Test
+    fun `quest supplies and unfinished crafting products are not on the exchange`() {
+        val excluded = setOf(195, 550, 600, 1940, 2391, 3377, 5978, 6041, 6293, 6295, 6683, 11262, 11264, 11266, 11656)
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter {
+            it.purchaseItem in excluded || it.resultItems.any(excluded::contains)
+        })
+        assertEquals(emptyList(), excluded.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        for (id in listOf(Items.SWAMP_PASTE, Items.COCONUT, Items.ANCHOVIES)) {
+            val def = item(id)
+            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
+        }
+    }
+
     private data class Upstream(val name: String, val exchangeable: Boolean)
 }
