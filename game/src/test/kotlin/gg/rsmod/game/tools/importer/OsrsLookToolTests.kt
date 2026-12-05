@@ -138,7 +138,7 @@ class OsrsLookToolTests {
         assertTrue(OsrsLookTool.LOOKS.none { it.local in imported }, "the importer owns the look of imported items")
         assertTrue(OsrsLookTool.LOOKS.any { it.local == 20767 } && OsrsLookTool.LOOKS.any { it.local == 20768 }, "E1")
         // Owner 2026-10-06 "Original 667 look": the 667 gloves keep their own look.
-        assertTrue(OsrsLookTool.LOOKS.none { it.local in RESTORED_667 }, "Barrows gloves / Void knight gloves / Regen bracelet stay 667")
+        assertTrue(OsrsLookTool.LOOKS.none { it.local in ORIGINAL_667_SHA1 }, "Barrows gloves / Void knight gloves / Regen bracelet stay 667")
     }
 
     /**
@@ -174,24 +174,28 @@ class OsrsLookToolTests {
     /**
      * Owner 2026-10-06 "Original 667 look" (cache state): Barrows gloves, Void knight gloves and Regen bracelet hold their original
      * 667 item definitions again - byte for byte the files OsrsLookTool replaced (journal tx-20261003-235150).
+     * NACHTSUITE-ROOD-REST/10+12 (05-12): that journal no longer exists (red with FileNotFoundException everywhere since 28-11), so
+     * the original bytes are pinned as SHA-1, taken from two independent rev-667 caches of the OpenRS2 archive (runescape 278 and
+     * 757, index 19 groups 29/34/43 - both identical, and identical to the game cache on 05-12).
      */
     @Test
     fun `Barrows gloves, Void knight gloves and Regen bracelet hold their original 667 definition`() {
-        val journal = Paths.get("..", "..", "..", "import-journal", "tx-20261003-235150").toFile()
         val library = gameCache()
         try {
             val changed =
-                RESTORED_667.filter { id ->
-                    val orig = File(journal, "C_RSPS_game_game_data_cache__idx19_grp${id shr 8}_file${id and 0xFF}.orig").readBytes()
-                    !orig.contentEquals(CacheItemProbeTool.itemData(library, id)!!)
-                }
-            assertTrue(changed.isEmpty(), "not the original 667 definition (run CacheJournalRestoreTool): $changed")
+                ORIGINAL_667_SHA1.filter { (id, sha1) -> CacheItemProbeTool.sha1(CacheItemProbeTool.itemData(library, id)!!) != sha1 }.keys
+            assertTrue(changed.isEmpty(), "not the original 667 definition (OpenRS2 rev-667 caches 278/757): $changed")
         } finally {
             library.close()
         }
     }
 
     private companion object {
-        val RESTORED_667 = setOf(7462, 8842, 11133)
+        val ORIGINAL_667_SHA1 =
+            mapOf(
+                7462 to "a90b287fcb81f9edda4aaa78e07960272e6b3e7e",
+                8842 to "2ee89c85a361229e1a9de470a94e78b503b59c49",
+                11133 to "4c06c4c83be95e8e65d79a114a0a5383abccc0cf",
+            )
     }
 }
