@@ -5,6 +5,7 @@ import gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool
 import gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentItem
 import gg.rsmod.plugins.api.ext.setComponentSprite
@@ -44,6 +45,9 @@ object AttunedSigilsUi {
     fun isOpen(player: Player) = player.interfaces.isVisible(INTERFACE_ID)
 
     fun open(player: Player) {
+        // SIGILS-VOLLEDIG/10 (05-12): an attuned sigil whose item is gone (death, staff) frees its slot when the window opens, not only
+        // at the next login or on a click of its Unattune.
+        Sigils.reconcile(player).forEach { player.message(Sigils.fadedMessage(it)) }
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INTERFACE_ID)
         val hits = mutableListOf(AS.CLOSE)
