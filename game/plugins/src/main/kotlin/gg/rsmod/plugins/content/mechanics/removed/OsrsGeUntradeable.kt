@@ -7,7 +7,6 @@ package gg.rsmod.plugins.content.mechanics.removed
  * they are (Deadman: shared PvP/death behaviour unchanged). Excluded: the Hunter kit (kit review of the owner) and noted rows.
  */
 object OsrsGeUntradeable {
-    /** 395 ids. */
     val IDS: Set<Int> = setOf(
         5, 33, 674, 689, 712, 740, 972, 1037, 1458, 1465, 1487, 1841, 1946, 2178, 2201, 2422,
         2511, 2715, 2717, 2718, 2720, 2721, 2726, 2728, 2730, 2732, 2734, 2736, 2738, 2740, 2742, 2744,
@@ -34,5 +33,27 @@ object OsrsGeUntradeable {
         10233, 10235, 10237, 10239, 10241, 10243, 10245, 10247, 10249, 10251, 10253, 10255, 10257, 10259, 10261, 10263,
         10265, 10267, 10269, 10271, 10273, 10275, 10277, 10279, 10486, 10537, 11046, 11381, 11388, 11395, 11402, 11409,
         11416, 25469, 25484, 25485, 25486, 25487, 25488, 25489, 25490, 25491, 25492,
+        // GE-HANDEL: portions and unfinished pie fillings have no GE flag in OpenRS2 cache 2686.
+        1893, 1895, 1899, 1901, 2291, 2295, 2299, 2331, 2333, 2335,
+        7164, 7166, 7172, 7174, 7180, 7182, 7184, 7190, 7192, 7194, 7200,
+        7202, 7204, 7210, 7212, 7214, 7220,
+        // GE-HANDEL: only full (four-dose) kegs belong on the OSRS exchange.
+        5771, 5773, 5775, 5779, 5781, 5783, 5787, 5789, 5791, 5795, 5797, 5799,
+        5803, 5805, 5807, 5811, 5813, 5815, 5819, 5821, 5823, 5827, 5829, 5831,
+        5835, 5837, 5839, 5843, 5845, 5847, 5851, 5853, 5855, 5859, 5861, 5863,
+        5867, 5869, 5871, 5875, 5877, 5879, 5883, 5885, 5887, 5891, 5893, 5895,
+        5899, 5901, 5903, 5907, 5909, 5911, 5915, 5917, 5919, 5923, 5925, 5927,
+        // GE-HANDEL: these uncooked recipe steps have no GE flag in OpenRS2 cache 2686.
+        1863, 1889, 1997, 2001, 2009, 2202, 2285, 2287, 7224, 7230, 9984, 9992,
+        // GE-HANDEL: the OSRS exchange excludes these partial teleport charge states.
+        2554, 2556, 2558, 2560, 2562, 2564, 2566, 3855, 3857, 3859, 3861, 3863, 3865, 3867,
+        20653, 20655, 20657, 20659,
+        // GE-HANDEL: unfinished Guthix rest and Sanfew serum stages are not on the OSRS exchange.
+        4464, 4466, 4468, 4470, 4472, 4474, 4476, 4478, 4480, 4482,
+        10909, 10911, 10913, 10915, 10917, 10919, 10921, 10923,
+        // GE-HANDEL: quest supplies and unfinished recipe items checked by ID against OpenRS2 cache 2686.
+        195, 550, 600, 1940, 2391, 3377, 5978, 6041, 6293, 6295, 6683, 11262, 11264, 11266, 11656,
+        // GE-HANDEL: OSRS uses the other IDs for these duplicate foods. Field ration and Hunter kit have no GE listing.
+        1883, 4287, 4289, 4291, 4293, 7934, 11159,
     )
 }

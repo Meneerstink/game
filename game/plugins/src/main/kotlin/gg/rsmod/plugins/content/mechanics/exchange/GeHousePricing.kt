@@ -5,6 +5,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.shop.PurchasePolicy
 import gg.rsmod.game.model.shop.Shop
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.mechanics.shops.ItemCurrency
 
 /**
@@ -63,11 +64,17 @@ object GeHousePricing {
         return GeHouseQuote(ask.toInt(), bid.coerceIn(0L, ask).toInt())
     }
 
-    /** [quote] for [def], with the shop bounds of [world] when available. */
+    /** [quote] for [def], including fixed NPC redemptions outside the shop registry. */
     fun quote(
         def: ItemDef,
         world: World?,
-    ): GeHouseQuote = quote(OsrsGuidePrices.seed(def), def.cost, world?.let { shopBounds(it, def.id) } ?: GeShopBounds.NONE)
+        seed: Int = OsrsGuidePrices.seed(def),
+    ): GeHouseQuote {
+        val shops = world?.let { shopBounds(it, def.id) } ?: GeShopBounds.NONE
+        val redemption = AncientArtifacts.forUnnoted(def.id)?.value
+        val bounds = if (redemption == null) shops else shops.copy(highestBuy = maxOf(shops.highestBuy ?: 0, redemption))
+        return quote(seed, def.cost, bounds)
+    }
 
     @Volatile
     private var indexedShops = -1
