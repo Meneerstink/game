@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.activity.toa.puzzles
 
 import kotlin.test.*
+import gg.rsmod.game.message.impl.SynthSoundMessage
 import gg.rsmod.game.model.*
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.instance.InstancedMap
@@ -9,6 +10,34 @@ import gg.rsmod.plugins.content.activity.toa.*
 import io.mockk.*
 
 class ToaCrondisTests {
+    @Test fun `filling and pouring a container sound once for each successful action`() {
+        lateinit var room: CrondisRoom
+        ToaPuzzleFixture(1, ToaPath.CRONDIS) { CrondisRoom(it).also { room = it } }.use { f ->
+            val player = f.players.single()
+            val palm = f.entities.filterIsInstance<Npc>().single()
+            val waterfallTile = CrondisRoom.WATERFALLS.first()
+            val waterfall = f.obj(45398, waterfallTile)
+            every { ToaIds.synth(6522) } returns 11115
+            every { ToaIds.synth(6534) } returns 11116
+            player.inventory.add(assertNotNull(ToaIds.item(CrondisRoom.CONTAINER)))
+            f.at(player, waterfallTile)
+            f.advance()
+            assertTrue(room.fill(player, waterfall, itemUsed = true))
+            assertEquals(100.0, room.puzzle.water(player.uid))
+            assertFalse(room.fill(player, waterfall, itemUsed = true))
+
+            f.at(player, CrondisRoom.PALM_TILE)
+            f.advance()
+            assertTrue(room.water(player, palm, itemUsed = true))
+            assertTrue(room.puzzle.growth > 0)
+            f.advance()
+            assertTrue(room.water(player, palm, itemUsed = true))
+
+            verify(exactly = 1) { player.write(SynthSoundMessage(sound = 11115, loops = 1, delay = 0)) }
+            verify(exactly = 1) { player.write(SynthSoundMessage(sound = 11116, loops = 1, delay = 0)) }
+        }
+    }
+
     @Test fun `all can variants water a real palm with full inventory and Gricoller consumes ten charges once`() {
         lateinit var room: CrondisRoom
         ToaPuzzleFixture(1, ToaPath.CRONDIS) { CrondisRoom(it).also { room = it } }.use { f ->

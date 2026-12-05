@@ -95,6 +95,7 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
                 // OSRS gameplay: Kaoz OSRS DQ6FzzXdA4E, 08:30; only a successful refill announces it.
                 player.message("You fill your container.")
                 player.animate(ToaIds.seq(ref.fillSequence.value) ?: Anims.REACH_OUT_GRAB)
+                ToaIds.synth(FILL_CONTAINER_SOUND)?.let { player.playSound(it) }
                 dry += index; waterfall(index, true)
             }
         }
@@ -115,6 +116,7 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
                     //Wiki Module:Tombs_of_Amascut_loot:2 points per palm HP; per-action floor follows existing ledger (T06).
                     award(player.uid, (2 * amount).toInt())
                     player.animate(reference?.pourSequence?.value?.let(ToaIds::seq) ?: Anims.WATER_PATCH)
+                    ToaIds.synth(WATER_PALM_SOUND)?.let { player.playSound(it) }
                     updatePalm(); clearIf(puzzle.complete)
                 }
             }
@@ -318,6 +320,9 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         const val GRICOLLER = 13353
         const val PALM = 11700
         const val CROCODILE = 11705
+        // OpenRune CrondisPuzzleEncounter and RuneLite SoundEffectID: container fill and palm watering.
+        private const val FILL_CONTAINER_SOUND = 6522
+        private const val WATER_PALM_SOUND = 6534
         // Palm wiki map centre3936,5280, size5 from cache2/9/11700 => southwest3934,5278.
         val PALM_TILE = Tile(3934, 5278)
         // Cache2686 5/15698/1, 40-loc-placements.tsv: every45398, preserving north/south order.
