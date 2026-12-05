@@ -455,14 +455,14 @@ class SigilTests {
     }
 
     @Test
-    fun `a player who attuned the retired Feral Fighter gets the free starting choice again, others do not`() {
+    fun `a player who attuned the retired Feral Fighter gets no new free starting choice (owner 05-12 Nee)`() {
         val feral = newPlayer()
         every { feral.bank } returns container(100)
         feral.attr[Sigils.START_CHOSEN] = true
         feral.attr[Sigils.ATTUNED] = Sigil.THE_FERAL_FIGHTER.number.toString()
         feral.inventory[0] = Item(Sigil.THE_FERAL_FIGHTER.attunedId)
         Sigils.reconcile(feral)
-        assertTrue(Sigils.mayClaimStart(feral), "Feral holder may choose again")
+        assertFalse(Sigils.mayClaimStart(feral), "owner 05-12: no new free choice for Feral holders")
         assertEquals(Sigil.THE_FERAL_FIGHTER.attunedId, feral.inventory[0]?.id, "legacy item is preserved")
 
         val other = newPlayer()

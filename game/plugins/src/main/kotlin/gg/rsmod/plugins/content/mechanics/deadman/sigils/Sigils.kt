@@ -319,7 +319,6 @@ object Sigils {
     const val REMOVED_MESSAGE = "This sigil has been removed and no longer grants any effect or uses an attunement slot."
 
     /** OSRS Wiki, infobox of every attuned sigil item: the answer to its Destroy option. */
-    const val FERAL_RECHOICE_MESSAGE = "The Sigil of the Feral Fighter has been retired: you may choose a free starting sigil again."
     fun fadedMessage(sigil: Sigil): String = "Your attunement to the ${sigil.label} has faded: its sigil is no longer with you."
 
     const val DESTROY_ATTUNED_MESSAGE ="You must unattune the Sigil before you can destroy it."
@@ -339,12 +338,7 @@ object Sigils {
         if (retired.isNotEmpty()) {
             store(player, on)
             player.message(REMOVED_MESSAGE)
-            // SIGIL-FERAL-FIGHTER punt 02 (05-12, keuze agent = advies, eigenaar nakijken): Feral Fighter was a free starting choice
-            // (04-12 .. 05-12); its holders get the free choice again.
-            if (Sigil.THE_FERAL_FIGHTER in retired && player.attr[START_CHOSEN] == true) {
-                player.attr[START_CHOSEN] = false
-                player.message(FERAL_RECHOICE_MESSAGE)
-            }
+            // SIGIL-FERAL-FIGHTER punt 02: owner 05-12 12:00 'Nee' - holders of the retired Feral Fighter do NOT get a new free starting choice.
         }
         if (on.isEmpty()) return emptyList()
         val lost = on.filter { !player.inventory.contains(it.attunedId) && !player.bank.contains(it.attunedId) }
