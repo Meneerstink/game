@@ -171,7 +171,7 @@ enum class CookingData(
 
     // KARAMBWAN-KOKEN (skills census 28-11: raw karambwan was fishable at 65 but could not be cooked). OSRS Wiki Cooked karambwan:
     // 30 Cooking, 190 xp, fire or range 70/255. The Tai Bwo Wannai Trio / Tinsay unlock is not in this game, so it is not asked;
-    // the 'poison karambwan' (Cooking 1, 80 xp) option is left out - only the thorough cook.
+    // SKILLS-OSRS-GATEN/08: the 'Poison karambwan' choice is POISON_KARAMBWAN below.
     KARAMBWAN(
         raw = Items.RAW_KARAMBWAN,
         cooked = Items.COOKED_KARAMBWAN,
@@ -179,6 +179,17 @@ enum class CookingData(
         levelRequirement = 30,
         experience = 190.0,
         lowChance = 70,
+        highChance = 255,
+    ),
+    // SKILLS-OSRS-GATEN/08: OSRS Wiki Poison karambwan: cooking a raw karambwan with the 'poison' choice, Cooking 1, 80 xp, never burns.
+    // Same raw item as KARAMBWAN, so it is kept out of [cookingDefinitions] and offered next to it in the cook menu.
+    POISON_KARAMBWAN(
+        raw = Items.RAW_KARAMBWAN,
+        cooked = Items.POISON_KARAMBWAN,
+        burnt = Items.POISON_KARAMBWAN,
+        levelRequirement = 1,
+        experience = 80.0,
+        lowChance = 255,
         highChance = 255,
     ),
     SEA_TURTLE(
@@ -568,6 +579,6 @@ enum class CookingData(
 
     companion object {
         val values = enumValues<CookingData>()
-        val cookingDefinitions = values.associateBy { it.raw }
+        val cookingDefinitions = values.filter { it != POISON_KARAMBWAN }.associateBy { it.raw }
     }
 }

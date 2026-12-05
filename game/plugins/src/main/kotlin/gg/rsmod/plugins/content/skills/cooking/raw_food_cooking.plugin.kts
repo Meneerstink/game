@@ -122,7 +122,7 @@ rawIds.forEach {
             player.message("You need to ask the Cook his permission to use this stove.")
             return@on_item_on_obj
         }
-        if (player.inventory.getItemCount(item) == 1) {
+        if (player.inventory.getItemCount(item) == 1 && item != Items.RAW_KARAMBWAN) {
             cookItem(player, item, 1)
             return@on_item_on_obj
         }
@@ -137,6 +137,15 @@ rawIds.forEach {
                     logic = { chosenItem, amount ->
                         cookItem(player, chosenItem, amount)
                     },
+                )
+            } else if (item == Items.RAW_KARAMBWAN) {
+                // SKILLS-OSRS-GATEN/08: OSRS offers the thorough cook and the poison karambwan.
+                produceItemBox(
+                    Items.COOKED_KARAMBWAN,
+                    Items.POISON_KARAMBWAN,
+                    option = SkillDialogueOption.COOK,
+                    title = "Choose what to cook,<br>then click on the item to begin.",
+                    logic = { chosenItem, amount -> cookItem(player, chosenItem, amount) },
                 )
             } else {
                 produceItemBox(
@@ -158,6 +167,8 @@ fun cookItem(
     val (cookingDef, cookSecondary) =
         when (chosenItem) {
             Items.SINEW -> cookingDefinitions.values.firstOrNull { it.secondaryCooked == Items.SINEW } to true
+            Items.COOKED_KARAMBWAN -> CookingData.KARAMBWAN to false
+            Items.POISON_KARAMBWAN -> CookingData.POISON_KARAMBWAN to false
             else -> cookingDefinitions[chosenItem] to false
         }
     cookingDef?.let { def -> player.queue { CookingAction.cook(this, def, amount, cookSecondary) } }
