@@ -45,5 +45,8 @@ object OsrsGeUntradeable {
         5899, 5901, 5903, 5907, 5909, 5911, 5915, 5917, 5919, 5923, 5925, 5927,
         // GE-HANDEL: these uncooked recipe steps have no GE flag in OpenRS2 cache 2686.
         1863, 1889, 1997, 2001, 2009, 2202, 2285, 2287, 7224, 7230, 9984, 9992,
+        // GE-HANDEL: the OSRS exchange excludes these partial teleport charge states.
+        2554, 2556, 2558, 2560, 2562, 2564, 2566, 3855, 3857, 3859, 3861, 3863, 3865, 3867,
+        20653, 20655, 20657, 20659,
     )
 }

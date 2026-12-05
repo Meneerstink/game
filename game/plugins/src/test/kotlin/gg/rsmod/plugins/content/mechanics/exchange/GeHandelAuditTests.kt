@@ -190,5 +190,17 @@ class GeHandelAuditTests {
         }
     }
 
+    @Test
+    fun `partly charged dueling rings games necklaces and wealth rings are refused`() {
+        val partial = (2554..2566 step 2).toSet() + (3855..3867 step 2) + (20653..20659 step 2)
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter {
+            it.purchaseItem in partial || it.resultItems.any(partial::contains)
+        })
+        assertEquals(emptyList(), partial.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        for (id in listOf(Items.RING_OF_DUELLING_8, Items.GAMES_NECKLACE_8, Items.RING_OF_WEALTH)) {
+            assertTrue(GrandExchangeInterface.exchangeable(item(id)), "$id is on the GE")
+        }
+    }
+
     private data class Upstream(val name: String, val exchangeable: Boolean)
 }
