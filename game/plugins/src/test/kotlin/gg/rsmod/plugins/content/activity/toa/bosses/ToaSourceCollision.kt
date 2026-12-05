@@ -24,6 +24,11 @@ internal class ToaSourceCollision(world: World, region: Int) {
     /** The client's bridge rule is read from plane1 regardless of the raw tile/loc plane. */
     fun plane(x: Int, z: Int, raw: Int): Int = raw - if (settings[1][x - baseX][z - baseZ] and 2 != 0) 1 else 0
 
+    fun blocksTerrain(tile: Tile): Boolean {
+        val rawPlane = tile.height - plane(tile.x, tile.z, 0)
+        return rawPlane in settings.indices && settings[rawPlane][tile.x - baseX][tile.z - baseZ] and 1 != 0
+    }
+
     init {
         every { world.collision } returns collision
         lines.filter { it.startsWith("T ") }.forEach { line ->

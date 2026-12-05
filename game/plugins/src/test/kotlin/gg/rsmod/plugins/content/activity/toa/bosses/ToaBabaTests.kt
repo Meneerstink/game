@@ -190,9 +190,11 @@ class ToaBabaTests {
         repeat(4) { session.cycle() }
         val spawns = session.boulders.map { it.spawnTile }.toSet()
         assertEquals((5401..5413 step 3).map { Tile(3813, it) }.toSet(), spawns)
+        assertTrue(source.blocksTerrain(Tile(3819, 5401)), "the source cache blocks the raised throne")
         for (spawn in spawns) {
             for (dx in 0..2) for (dz in 0..2) {
-                assertFalse(source.collision.isClipped(spawn.transform(dx, dz)), "$spawn has a clipped boulder footprint")
+                val tile = spawn.transform(dx, dz)
+                assertFalse(source.blocksTerrain(tile), "$spawn overlaps raised terrain at $tile")
             }
         }
         session.close()
