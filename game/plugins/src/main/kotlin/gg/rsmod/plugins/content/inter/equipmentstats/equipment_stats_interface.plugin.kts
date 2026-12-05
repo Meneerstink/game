@@ -37,6 +37,9 @@ fun openEquipmentBonuses(
 ) {
     player.queue {
         player.openInterface(interfaceId = EQUIPMENT_BONUS_INTERFACE_ID, dest = InterfaceDestination.MAIN_SCREEN)
+        // EQUIPSTATS-FIXED-ONZICHTBAAR (05-12): the bank's CS2 2319 (bank <-> equipment toggle, varbit 8348) hides 667:0 and
+        // the client keeps that hidden flag on its loaded interface, so after any bank visit the window opened invisible.
+        player.setComponentHidden(interfaceId = EQUIPMENT_BONUS_INTERFACE_ID, component = 0, hidden = false)
         player.setVarbit(Varbits.IS_BANK_EQUIPMENT_INTERFACE, if (bank) 1 else 0)
         player.openInterface(INVENTORY_INTERFACE_ID, dest = InterfaceDestination.TAB_AREA)
         // Audit finding 8 / R05.1: two of these three lines were real code, disabled 3+ years ago
