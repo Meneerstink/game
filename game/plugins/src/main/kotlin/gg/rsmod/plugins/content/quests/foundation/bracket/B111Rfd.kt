@@ -10,7 +10,9 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Varbits
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.quests.QuestStatus.State
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
+import gg.rsmod.plugins.content.quests.foundation.QuestBrackets
 import gg.rsmod.plugins.content.quests.foundation.QuestFight
 import gg.rsmod.plugins.content.quests.foundation.QuestLamp
 import gg.rsmod.plugins.content.quests.foundation.QuestRequirements
@@ -81,6 +83,12 @@ object RecipeForDisaster : ShortQuest(
         val stage = stage(player)
         if (stage >= completedValue) return PART_LAST_STEP.size
         return PART_LAST_STEP.count { it < stage }
+    }
+
+    fun partStatus(player: Player, part: Int): State {
+        if (part <= QuestBrackets.rfdSubquests(player)) return State.COMPLETED
+        val stage = stage(player)
+        return if (stage > 0 && PART_LAST_STEP.indexOfFirst { it >= stage } == part) State.IN_PROGRESS else State.NOT_STARTED
     }
 
     /**

@@ -137,7 +137,6 @@ on_login {
 
     player.setVarp(Varps.UNSTABLE_FOUNDATIONS_PROGRESS, 1000) // unlocks tutorial settings
     player.setVarp(Varps.VARP_1160, -1) // Unlocks summoning orb
-    player.setVarp(Varps.VARP_678, 3) // recipe for disaster chest
 
     player.setVarbit(Varbits.RESET_BANK_TAB_VIEW_INDEX, 1) // resets bank tab view index
     player.setVarbit(Varbits.INCUBATOR_UNLOCK, 0) // unlock incubator
