@@ -14,6 +14,7 @@ import gg.rsmod.game.model.instance.InstancedMap
 import gg.rsmod.game.model.instance.InstancedMapAllocator
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.scrolls.ClueScrollTier
 import io.mockk.*
 import kotlin.test.*
@@ -62,6 +63,22 @@ class MimicEncounterTests {
         }
         verify(exactly=0) { a.allocator.allocate(any(),any(),any()) }
     }
+    @Test fun `Mimic hits allow an immediate teleport in the arena and after using the keyhole`() {
+        val a = account()
+        assertTrue(MimicEncounter.enter(a.player, a.casket, cacheReady) { _, _ -> a.idle })
+        every { a.player.tile } returns Tile(6431, 6426, 1)
+        assertTrue(MimicEncounter.inArena(a.player))
+        DeadmanTimerGate.markNpcHit(a.player)
+        assertEquals(DeadmanTimerGate.Teleport.INSTANT, DeadmanTimerGate.teleportDecision(a.player))
+        assertTrue(DeadmanTimerGate.needsCountdown(a.player))
+
+        MimicEncounter.leave(a.player)
+        every { a.player.tile } returns MimicEncounter.OUTSIDE
+        assertEquals(DeadmanTimerGate.Teleport.INSTANT, DeadmanTimerGate.teleportDecision(a.player))
+        DeadmanTimerGate.markNpcHit(a.player)
+        assertEquals(DeadmanTimerGate.Teleport.BLOCKED_IN_COMBAT, DeadmanTimerGate.teleportDecision(a.player))
+    }
+
     @Test fun `all256copied chunks keep source relative coordinates rotation and planes in the relocated square`() {
         val chunks=MimicEncounter.sourceChunks(4160)
         assertEquals(1,chunks.regionSize);assertEquals(256,chunks.values.size)

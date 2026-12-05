@@ -55,17 +55,21 @@ object DeadmanTimerGate {
 
     /** The world cycle an npc (boss or not) last attacked this player. Cleared by death. */
     val LAST_NPC_HIT_CYCLE_ATTR = AttributeKey<Int>(resetOnDeath = true)
+    private val lastNpcTeleportHit = AttributeKey<Int>(resetOnDeath = true)
 
     fun markNpcHit(player: Player) {
-        player.attr[LAST_NPC_HIT_CYCLE_ATTR] = player.world.currentCycle
+        val cycle = player.world.currentCycle
+        player.attr[LAST_NPC_HIT_CYCLE_ATTR] = cycle
+        if (!gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(player)) {
+            player.attr[lastNpcTeleportHit] = cycle
+        }
     }
 
     fun teleportDecision(player: Player): Teleport =
         when {
             PvpSkull.isSkulled(player) || gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.fortuity(player) -> Teleport.COUNTDOWN
             recentlyHitByPlayer(player) -> Teleport.BLOCKED_IN_COMBAT
-            inMinigame(player) -> Teleport.INSTANT
-            recentlyHitByNpc(player) -> Teleport.BLOCKED_IN_COMBAT
+            npcTeleportCyclesLeft(player) > 0 -> Teleport.BLOCKED_IN_COMBAT
             else -> Teleport.INSTANT
         }
 
@@ -92,7 +96,7 @@ object DeadmanTimerGate {
     fun recentlyHitByPlayer(player: Player): Boolean = pvpCyclesLeft(player) > 0
 
     /** Hit by any npc (boss or not) within [NPC_HIT_TELEPORT_BLOCK_CYCLES]. */
-    fun recentlyHitByNpc(player: Player): Boolean = npcCyclesLeft(player) > 0
+    fun recentlyHitByNpc(player: Player): Boolean = npcCyclesLeft(player, LAST_NPC_HIT_CYCLE_ATTR) > 0
 
     private fun pvpCyclesLeft(player: Player): Int {
         val since = PvpSkull.cyclesSincePvpHit(player)
@@ -107,8 +111,13 @@ object DeadmanTimerGate {
         return maxOf(fromPvp, fromTimer, 0)
     }
 
-    private fun npcCyclesLeft(player: Player): Int {
-        val last = player.attr[LAST_NPC_HIT_CYCLE_ATTR] ?: return 0
+    private fun npcTeleportCyclesLeft(player: Player): Int {
+        if (inMinigame(player) || gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(player)) return 0
+        return npcCyclesLeft(player, lastNpcTeleportHit)
+    }
+
+    private fun npcCyclesLeft(player: Player, hitCycle: AttributeKey<Int>): Int {
+        val last = player.attr[hitCycle] ?: return 0
         val since = player.world.currentCycle - last
         return if (since >= 0) (NPC_HIT_TELEPORT_BLOCK_CYCLES - since).coerceAtLeast(0) else 0
     }
@@ -129,8 +138,7 @@ object DeadmanTimerGate {
 
     /** Whole seconds the player must still stay out of combat, for the refusal message. */
     fun combatSecondsLeft(player: Player): Int {
-        val npc = if (inMinigame(player)) 0 else npcCyclesLeft(player)
-        val cycles = maxOf(pvpCyclesLeft(player), npc)
+        val cycles = maxOf(pvpCyclesLeft(player), npcTeleportCyclesLeft(player))
         return if (cycles > 0) SevenSecondAction.secondsFor(cycles) else 0
     }
 
