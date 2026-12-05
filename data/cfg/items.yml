@@ -83528,7 +83528,7 @@
   weight: 0.0
   equipment: null
 - id: 7453
-  name: "Gloves"
+  name: "Hardleather gloves"
   examine: "A pair of plain gloves."
   tradeable: false
   weight: 0.2
@@ -83561,7 +83561,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7454
-  name: "Gloves"
+  name: "Bronze gloves"
   examine: "A pair of bronze-coloured gloves."
   tradeable: false
   weight: 0.2
@@ -83594,7 +83594,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7455
-  name: "Gloves"
+  name: "Iron gloves"
   examine: "A pair of iron-coloured gloves."
   tradeable: false
   weight: 0.2
@@ -83627,7 +83627,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7456
-  name: "Gloves"
+  name: "Steel gloves"
   examine: "A pair of steel-coloured gloves."
   tradeable: false
   weight: 0.2
@@ -83660,7 +83660,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7457
-  name: "Gloves"
+  name: "Black gloves"
   examine: "A pair of black-coloured gloves."
   tradeable: false
   weight: 0.2
@@ -83693,7 +83693,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7458
-  name: "Gloves"
+  name: "Mithril gloves"
   examine: "A pair of mithril-coloured gloves."
   tradeable: false
   weight: 0.0
@@ -83726,7 +83726,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7459
-  name: "Gloves"
+  name: "Adamant gloves"
   examine: "A pair of adamant-coloured gloves."
   tradeable: false
   weight: 0.2
@@ -83759,7 +83759,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7460
-  name: "Gloves"
+  name: "Rune gloves"
   examine: "A pair of rune-coloured gloves."
   tradeable: false
   weight: 0.0
@@ -83793,7 +83793,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7461
-  name: "Gloves"
+  name: "Dragon gloves"
   examine: "A pair of dragon-coloured gloves."
   tradeable: false
   weight: 0.0
@@ -83827,7 +83827,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 7462
-  name: "Gloves"
+  name: "Barrows gloves"
   examine: "A pair of Barrows-themed gloves."
   tradeable: false
   weight: 0.2
