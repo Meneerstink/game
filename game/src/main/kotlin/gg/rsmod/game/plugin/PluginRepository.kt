@@ -1003,6 +1003,18 @@ class PluginRepository(
         pluginCount++
     }
 
+    /** RUNELITE-PLUGINS-12/07 (Boss Timers): any npc that starts waiting its respawn delay, with that delay in ticks. */
+    private val npcRespawnWaitListeners = ObjectArrayList<(Npc, Int) -> Unit>()
+
+    fun bindNpcRespawnWait(listener: (Npc, Int) -> Unit) {
+        npcRespawnWaitListeners.add(listener)
+        pluginCount++
+    }
+
+    fun executeNpcRespawnWait(npc: Npc, ticks: Int) {
+        npcRespawnWaitListeners.forEach { it(npc, ticks) }
+    }
+
     fun executeNpcKilled(
         killer: Player,
         npc: Npc,

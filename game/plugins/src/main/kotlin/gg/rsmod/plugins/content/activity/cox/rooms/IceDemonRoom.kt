@@ -142,6 +142,7 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
 
     private fun defreeze() {
         stage = Stage.THAWING
+        runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.partial(raid, "Ice Demon pop", "showIcePopTime") } // RUNELITE-PLUGINS-12/11
         val firstLit = braziers.values.firstOrNull()?.obj?.tile
         braziers.keys.toList().forEach { extinguish(it) }
         BRAZIERS[variant].forEachIndexed { i, b -> gfxAt(188, tile(b.x, b.z), height = 40, delay = i * 5) }

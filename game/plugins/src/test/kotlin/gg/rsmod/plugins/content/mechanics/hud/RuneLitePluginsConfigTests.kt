@@ -25,7 +25,7 @@ class RuneLitePluginsConfigTests {
             assert(plugin in ClientHudConfig.PLUGINS) { plugin }
             assertEquals("false", ClientHudConfig.get(player, "$plugin.enabled"), plugin)
         }
-        for (plugin in listOf("groundmarkers", "xptracker")) {
+        for (plugin in listOf("groundmarkers", "xptracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers")) {
             assert(plugin in ClientHudConfig.PLUGINS) { plugin }
             assertEquals("true", ClientHudConfig.get(player, "$plugin.enabled"), plugin)
         }
@@ -38,6 +38,12 @@ class RuneLitePluginsConfigTests {
         assertEquals("true", ClientHudConfig.get(player, "antidrag.onShiftOnly"))
         assertEquals("true", ClientHudConfig.get(player, "tileindicators.highlightDestinationTile"))
         assertEquals("ffffff00", ClientHudConfig.get(player, "groundmarkers.markerColor"))
+        // RUNELITE-PLUGINS-12/06: ItemChargeConfig - potion doses off, teleport charges on, warnings at 1 (red) and 2 (yellow).
+        assertEquals("false", ClientHudConfig.get(player, "itemcharges.showPotionDoseCount"))
+        assertEquals("true", ClientHudConfig.get(player, "itemcharges.showTeleportCharges"))
+        assertEquals("1", ClientHudConfig.get(player, "itemcharges.veryLowWarning"))
+        assertEquals("2", ClientHudConfig.get(player, "itemcharges.lowWarning"))
+        assertEquals("ffff0000", ClientHudConfig.get(player, "itemcharges.veryLowWarningColor"))
         assertEquals("50", ClientHudConfig.get(player, "groundmarkers.fillOpacity"))
         assertEquals("true", ClientHudConfig.get(player, "menuentryswapper.swapBanker"))
         assertEquals("false", ClientHudConfig.get(player, "menuentryswapper.swapBones"))

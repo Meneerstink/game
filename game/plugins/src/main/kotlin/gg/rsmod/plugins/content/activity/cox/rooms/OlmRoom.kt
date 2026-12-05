@@ -166,6 +166,7 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
         if (closed) return
         risen = true
         rightGone = false
+        runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.olmPhaseStart(raid) } // RUNELITE-PLUGINS-12/11
         val s = sides[side]
         power = listOf(ACID, FLAME, CRYSTAL).filter { it != power }.random()
         if (!lastPhase()) olmRaiders().forEach { it.message("The Great Olm rises with the power of ${POWER_NAMES[power]}</col>.") }
@@ -770,12 +771,14 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
     private fun beginFinalStand() {
         if (finalStandStarted) return
         finalStandStarted = true
+        runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.olmPhaseEnd(raid, finalStand = true) } // RUNELITE-PLUGINS-12/11
         olmRaiders().forEach { it.message("The Great Olm is giving its all. This is its final stand.") }
         crystalsUntil = Int.MAX_VALUE
     }
 
     private fun switchSides() {
         transitioning = true
+        runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.olmPhaseEnd(raid, finalStand = false) } // RUNELITE-PLUGINS-12/11
         crystalsUntil = tick + 33
         later(4) { headAnim(intArrayOf(7348, 7348)) }
         later(6) {
@@ -815,6 +818,7 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
     private fun defeated() {
         if (dead) return
         dead = true
+        runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.olmDead(raid) } // RUNELITE-PLUGINS-12/11
         cancelEvents()
         crystalsUntil = -1
         headAnim(intArrayOf(7348, 7348))

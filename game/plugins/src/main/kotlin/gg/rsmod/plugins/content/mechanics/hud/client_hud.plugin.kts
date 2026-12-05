@@ -38,6 +38,12 @@ on_world_init {
         } catch (e: Exception) {
             gg.rsmod.game.model.Trace.crash("chest map marker for ${player.username}", e)
         }
+        // RUNELITE-PLUGINS-12/09: Wilderness Lines - the multi borders around the player, on entering another chunk.
+        try {
+            WildyLines.tick(player)
+        } catch (e: Exception) {
+            gg.rsmod.game.model.Trace.crash("wilderness lines for ${player.username}", e)
+        }
         ClientHudSync.tick(player)
     }
 }
@@ -54,6 +60,7 @@ on_login {
     ClientHudConfig.login(player)
     LootTracker.push(player)
     PvpPerformance.push(player)
+    StatusBarsHeals.send(player) // RUNELITE-PLUGINS-12/17: Status Bars restore preview
     // Ground Items' pie timer: a new drop's full despawn time on this server.
     ClientHud.send(player, "gdelay|${world.gameContext.gItemDespawnDelay}")
 }

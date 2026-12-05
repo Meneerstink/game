@@ -442,11 +442,51 @@ object ClientHudConfig {
             bool("pvpperformancetracker.statisticLineEnabled_HP_HEALED", true),
             bool("pvpperformancetracker.fightLogInChat", false),
             int("pvpperformancetracker.fightHistoryLimit", 100, 1, PvpPerformance.MAX_SAVED),
+            // RUNELITE-PLUGINS-12/06: RuneLite ItemChargeConfig (ItemChargePlugin enabled by default), the name-based charge types.
+            bool("itemcharges.enabled", true),
+            color("itemcharges.veryLowWarningColor", "ffff0000"),
+            color("itemcharges.lowWarningColor", "ffffff00"),
+            int("itemcharges.veryLowWarning", 1),
+            int("itemcharges.lowWarning", 2),
+            bool("itemcharges.showTeleportCharges", true),
+            bool("itemcharges.showImpCharges", true),
+            bool("itemcharges.showFungicideCharges", true),
+            bool("itemcharges.showWateringCanCharges", true),
+            bool("itemcharges.showWaterskinCharges", true),
+            bool("itemcharges.showBellowCharges", true),
+            bool("itemcharges.showBasketCharges", true),
+            bool("itemcharges.showSackCharges", true),
+            bool("itemcharges.showAbyssalBraceletCharges", true),
+            bool("itemcharges.showPotionDoseCount", false),
+            bool("itemcharges.showGuthixRestDoses", true),
+            // RUNELITE-PLUGINS-12/07: RuneLite BossTimersPlugin (enabled by default, no config items).
+            bool("bosstimers.enabled", true),
+            // RUNELITE-PLUGINS-12/09: Wilderness Lines (plugin hub, Nightfirecat WildernessLinesConfig).
+            bool("wildylines.enabled", true),
+            bool("wildylines.onlyShowInWilderness", true),
+            color("wildylines.multiLinesColor", "ffff0000"),
+            bool("wildylines.showSpearLines", false),
+            color("wildylines.spearLinesColor", "ffffc800"),
+            bool("wildylines.show20Line", false),
+            color("wildylines.twentyLineColor", "ff00ff00"),
+            bool("wildylines.show30Line", true),
+            color("wildylines.thirtyLineColor", "ff00ffff"),
+            // RUNELITE-PLUGINS-12/12: Barrows Door Highlighter (hub, BarrowsDoorHighlighterConfig).
+            bool("barrowsdoors.enabled", true),
+            choice("barrowsdoors.highlightDoors", "BOTH", "LOCKED", "UNLOCKED", "BOTH", "NEITHER"),
+            color("barrowsdoors.unlockedDoorColor", "ff00ff00"),
+            color("barrowsdoors.lockedDoorColor", "ffff0000"),
+            // RUNELITE-PLUGINS-12/11: CoX Timers (hub CoX Additions, CoxTimersConfig); CoxTimers.kt writes the splits.
+            bool("coxtimers.enabled", true),
+            choice("coxtimers.preciseTimers", "RESPECT_INGAME_SETTING", "TICK_PRECISION", "SECOND_PRECISION", "RESPECT_INGAME_SETTING"),
+            bool("coxtimers.showIcePopTime", true),
+            bool("coxtimers.showOlmPhaseTimers", true),
+            bool("coxtimers.showMuttadileTreeCutTime", true),
         ) + KEYBIND_TABS.map { (tab, key) -> choice("keybinding.$tab", key, *KEYBIND_KEYS) }
 
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

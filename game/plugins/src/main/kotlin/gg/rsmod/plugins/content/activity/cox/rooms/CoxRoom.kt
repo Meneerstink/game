@@ -38,7 +38,18 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
     val world get() = raid.world
     val variant: Int get() = laid.variant
     var completed = false
-        protected set
+        protected set(value) {
+            if (value && !field) {
+                // RUNELITE-PLUGINS-12/11: CoX Timers room split (donor: the room's obstacle went).
+                try {
+                    gg.rsmod.plugins.content.activity.cox.CoxTimers.roomDone(raid, laid.room.displayName,
+                        laid.room.kind == gg.rsmod.plugins.content.activity.cox.CoxRoomKind.COMBAT)
+                } catch (e: Exception) {
+                    gg.rsmod.game.model.Trace.crash("cox timers room", e)
+                }
+            }
+            field = value
+        }
     var closed = false
         private set
     var tick = 0

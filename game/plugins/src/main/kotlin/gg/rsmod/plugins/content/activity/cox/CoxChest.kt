@@ -55,7 +55,7 @@ object CoxChest {
         val size = maxOf(1, raid.points.size)
         val team = if (size == 1) "Solo" else "$size players"
         raiders.forEach { p ->
-            p.message("Congratulations - your raid is complete! Team size: $team Duration: <col=ff0000>${CoxRaids.duration(raid)}</col>",
+            p.message("Congratulations - your raid is complete! Team size: $team Duration: <col=ff0000>${CoxRaids.duration(raid)}</col>${CoxTimers.raidCompleteSuffix(p, raid)}",
                 gg.rsmod.plugins.api.ChatMessageType.FRIENDS_CHAT_NOTIFICATION)
             p.message("Your completed Chambers of Xeric count is: <col=ff0000>${p.attr[CoxRewards.COMPLETIONS] ?: 0}</col>.",
                 gg.rsmod.plugins.api.ChatMessageType.FRIENDS_CHAT_NOTIFICATION)

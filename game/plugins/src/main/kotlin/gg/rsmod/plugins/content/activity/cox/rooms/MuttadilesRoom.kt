@@ -194,7 +194,7 @@ class MuttadilesRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(rai
                 if (world.random(399) == 0) drop(at, 10976, classic = true)
                 later(3) { emerge() }
             }
-            npc === tree -> { val b = treeBase; treeBase = null; removeLoc(b); placeLoc(30013, Tile(treeTile), rotation = 0) }
+            npc === tree -> { runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.partial(raid, "Muttadile tree cut", "showMuttadileTreeCutTime") }; val b = treeBase; treeBase = null; removeLoc(b); placeLoc(30013, Tile(treeTile), rotation = 0) }
             npc === large -> {
                 // Wiki 'Muttadile' (large): big bones, overload (+)(4), prayer enhance (+)(4), Xeric's aid (+)(4), revitalisation (+)(4); long bone 1/400.
                 val at = Tile(npc.tile)

@@ -87,6 +87,7 @@ object NpcDeathAction : KLogging() {
         if (npc.respawns) {
             npc.invisible = true
             npc.reset()
+            runDeathHook(npc, "npc-respawn-wait") { world.plugins.executeNpcRespawnWait(npc, respawnDelay) }
             wait(respawnDelay)
             npc.invisible = false
             runDeathHook(npc, "npc-spawn") { world.plugins.executeNpcSpawn(npc) }

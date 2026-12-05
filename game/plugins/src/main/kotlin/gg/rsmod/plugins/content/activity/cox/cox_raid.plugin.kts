@@ -130,7 +130,7 @@ listOfNotNull(CoxIds.loc(29734), CoxIds.loc(29735)).forEach { hole ->
             player.teleportTo(landing)
             player.unlock()
             CoxMusic.floor(player, floor + 1, olm = last)
-            player.message("<col=ff289d>$level level complete! Duration: </col><col=ff0000>${CoxRaids.duration(raid)}</col>")
+            player.message(CoxTimers.levelComplete(player, raid, level)) // RUNELITE-PLUGINS-12/11: floor + total with CoX Timers on
             val reached = if (last) 4 else floor + 2
             if (reached > raid.progress) { raid.progress = reached; CoxPartyTab.updateAll(raid) }
         }

@@ -2373,3 +2373,23 @@ on_command("protection", Privilege.ADMIN_POWER) {
     player.attr[gg.rsmod.game.model.attr.PROTECTION_FORFEITED_ATTR] = false
     player.message("Protection set to $minutes minutes.", type = ChatMessageType.GAME_MESSAGE)
 }
+
+// RUNELITE-PLUGINS-12/07 (test tool): ::killnpc <id> - the nearest npc with that id within 15 tiles takes one hit of its remaining
+// hitpoints from this player, so it dies the normal way (kill count, drops, respawn, Boss Timers) without a long fight.
+on_command("killnpc", Privilege.ADMIN_POWER) {
+    val id = player.getCommandArgs().firstOrNull()?.toIntOrNull()
+    if (id == null) {
+        player.message("Usage: ::killnpc <npc id>", type = ChatMessageType.CONSOLE)
+        return@on_command
+    }
+    val npc = world.npcs.entries.filterNotNull()
+        .filter { it.id == id && !it.isDead() && it.tile.isWithinRadius(player.tile.x, player.tile.z, player.tile.height, 15) }
+        .minByOrNull { it.tile.getDistance(player.tile) }
+    if (npc == null) {
+        player.message("No npc $id within 15 tiles.", type = ChatMessageType.CONSOLE)
+        return@on_command
+    }
+    val hp = npc.getCurrentLifepoints().coerceAtLeast(1)
+    player.dealHit(target = npc, minHit = hp.toDouble(), maxHit = hp.toDouble() + 0.01, landHit = true, delay = 1, hitType = HitType.REGULAR_HIT)
+    player.message("killnpc: hit ${npc.def.name} (${npc.id}) for $hp.", type = ChatMessageType.CONSOLE)
+}
