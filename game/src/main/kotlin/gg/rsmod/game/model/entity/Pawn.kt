@@ -465,6 +465,8 @@ abstract class Pawn(
             fire = { key ->
                 if (key == RESET_PAWN_FACING_TIMER) {
                     resetFacePawn()
+                    // A placed npc turns back to its chosen rotation after a talk (Npc.homeFacing, SPELER-20261204-1).
+                    (this as? Npc)?.homeFacing?.let { faceTile(tile.step(it)) }
                 } else {
                     world.plugins.executeTimer(this, key)
                 }

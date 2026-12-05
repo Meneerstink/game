@@ -22,7 +22,7 @@ object Sigils {
     val START_CHOSEN = AttributeKey<Boolean>(persistenceKey = "sigil_start_chosen")
 
     /** The free starting sigil (OSRS Wiki Deadman: Reborn/Sigils + the OSRS window in video B0aty 1cCnKkMGLPc 2:58, owner 04-12). */
-    val START_CHOICES: List<Sigil> = listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FERAL_FIGHTER, Sigil.THE_MENACING_MAGE)
+    val START_CHOICES: List<Sigil> = listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FORMIDABLE_FIGHTER, Sigil.THE_MENACING_MAGE) // Feral Fighter retired 05-12 (owner keuze 3)
 
     /**
      * Who gets the free sigil (owner 04-12 'zoek uit welke players een gratis sigil kunnen krijgen'): OSRS Wiki Deadman: Reborn/Sigils
@@ -319,7 +319,10 @@ object Sigils {
     const val REMOVED_MESSAGE = "This sigil has been removed and no longer grants any effect or uses an attunement slot."
 
     /** OSRS Wiki, infobox of every attuned sigil item: the answer to its Destroy option. */
-    const val DESTROY_ATTUNED_MESSAGE = "You must unattune the Sigil before you can destroy it."
+    const val FERAL_RECHOICE_MESSAGE = "The Sigil of the Feral Fighter has been retired: you may choose a free starting sigil again."
+    fun fadedMessage(sigil: Sigil): String = "Your attunement to the ${sigil.label} has faded: its sigil is no longer with you."
+
+    const val DESTROY_ATTUNED_MESSAGE ="You must unattune the Sigil before you can destroy it."
 
     /**
      * Repairs a player whose attuned list names a sigil whose attuned item is gone from both the inventory and the bank. Without the
@@ -336,6 +339,12 @@ object Sigils {
         if (retired.isNotEmpty()) {
             store(player, on)
             player.message(REMOVED_MESSAGE)
+            // SIGIL-FERAL-FIGHTER punt 02 (05-12, keuze agent = advies, eigenaar nakijken): Feral Fighter was a free starting choice
+            // (04-12 .. 05-12); its holders get the free choice again.
+            if (Sigil.THE_FERAL_FIGHTER in retired && player.attr[START_CHOSEN] == true) {
+                player.attr[START_CHOSEN] = false
+                player.message(FERAL_RECHOICE_MESSAGE)
+            }
         }
         if (on.isEmpty()) return emptyList()
         val lost = on.filter { !player.inventory.contains(it.attunedId) && !player.bank.contains(it.attunedId) }

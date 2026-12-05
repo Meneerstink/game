@@ -128,6 +128,7 @@ object WorldEdits {
         val direction = FACINGS[index]
         facings[npc] = index
         npc.setSpawnFacing(direction)
+        npc.homeFacing = direction
         npc.faceTile(npc.tile.step(direction))
     }
 

@@ -17,6 +17,7 @@ class OsrsWeaponLooksTests {
     private val noRowNeeded =
         mapOf(
             23690 to "Ale of the gods - cosmetic, attacks unarmed (punch/kick) like OSRS",
+            4023 to "Monkey talisman - no weapon type (items.yml weapon_type -1), attacks unarmed (punch/kick)",
             23770 to "Tzhaar-ket-om (t) - no source names its OSRS attack sequence (SOURCE_GAP); keeps the ket-om class",
             // N630: powered staff - OSRS Wiki: every style casts the built-in spell (no melee); PoweredStaves.usingBuiltInSpell is true
             // for every style, the cast plays TOA_SPELL_TUMEKEN01_CAST01 9543 (PoweredStaffCombatStrategy.look), never a weapon look.

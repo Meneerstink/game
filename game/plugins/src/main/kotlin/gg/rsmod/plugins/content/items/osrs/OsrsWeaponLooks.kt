@@ -36,6 +36,8 @@ object OsrsWeaponLooks {
     val OSRS_GODSWORDS =
         intArrayOf(
             Items.ANCIENT_GODSWORD, Items.ARMADYL_GODSWORD_OR, Items.BANDOS_GODSWORD_OR, Items.SARADOMIN_GODSWORD_OR, Items.ZAMORAK_GODSWORD_OR,
+            // DONATOR-WAPENS-CHECK 09: The dogsword (DMM, OSRS 33038) = Wiki '2h Sword', the godsword styles.
+            Dogsword.ITEM,
         )
 
     /** The four imported Dark bow colours (OSRS 12765-12768). */
@@ -207,6 +209,43 @@ object OsrsWeaponLooks {
         // Gilded spade: the RuneLite replacer sets put it with the 2h swords; the combat-logger / Glabay tables with the blunt weapons.
         // Kept blunt (the two observations disagree, see OsrsWeaponLooksObservedTests).
         register(Look(all(OsrsSeq.HUMAN_BLUNT_POUND)), Items.GILDED_SPADE)
+        // WAPENS-ZONDER-STIJL (nachtrun 05-12): the clue-reward weapons got their class (WeaponStyleParamTool, OSRS Wiki 'combatstyle');
+        // their look is the CLASS look of this file (no per-item observation found - same rule as the Dragon cane / Gilded spade rows):
+        // Pickaxe -> pickaxe row; Spiked canes + Blunt -> blunt pound; Polestaff banners + Staff of Bob the Cat -> staff bash;
+        // Stab Sword (Dual sai) -> sword stab / slash; Rain bow -> bow.
+        register(Look(all(OsrsSeq.HUMAN_BLUNT_SPIKE), block = OsrsSeq.OSRS_DEFEND_AXE), 25150)
+        register(
+            Look(all(OsrsSeq.HUMAN_BLUNT_POUND), block = OsrsSeq.OSRS_DEFEND_BLUNT),
+            25212, 25214, 25216, 25280, 25284, 25340, 25414,
+            // OSRS-WEAPONLOOKS-31 rest (05-12): Soulflame horn (items.yml weapon_type 8 mace) -> blunt
+            25493,
+        )
+        // Per-item OSRS observations (RuneLite weapon-animation-replacer, OsrsWeaponLooksObservedTests) win over the class look:
+        // Heavy casket = ATTACKING_CASKET 7275 / BLOCKING_CASKET 7276; Large spade = the 2h/godsword slash 7045 + smash 7054, defend
+        // 7056; Clueless scroll = 2h chop 406; banners = HUMAN_BANNER_SPIKE 1428 / HUMAN_BANNER_BLOCK 1429 (the Western banners are
+        // banners too); Staff of Bob the Cat = HUMAN_STAFFORB_PUMMEL 419.
+        register(Look(all(OsrsSeq.ATTACKING_CASKET), block = OsrsSeq.BLOCKING_CASKET), 25299)
+        register(
+            Look(
+                intArrayOf(OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_SMASH, OsrsSeq.DH_SWORD_UPDATE_SMASH),
+                block = OsrsSeq.DH_SWORD_UPDATE_DEFEND,
+            ),
+            25300,
+        )
+        register(Look(all(OsrsSeq.HUMAN_DHSWORD_CHOP), block = OsrsSeq.OSRS_DEFEND_BLUNT), 25344)
+        register(
+            Look(all(OsrsSeq.HUMAN_BANNER_SPIKE), block = OsrsSeq.HUMAN_BANNER_BLOCK),
+            25345, 25347, 25349, 25351, 25353, 25709, 25710, 25711, 25712,
+        )
+        register(Look(all(OsrsSeq.HUMAN_STAFFORB_PUMMEL), block = OsrsSeq.OSRS_DEFEND_STAFF), 25416)
+        // + Twinflame staff 25494 (staff bash, the staff class look)
+        register(Look(all(OsrsSeq.HUMAN_AXE_CHOP), block = OsrsSeq.OSRS_DEFEND_STAFF), 25494)
+        // + Wilderness sword 1-4 25480-25483 and Amy's saw 25702 (items.yml weapon_type 5, the stab-sword class)
+        register(
+            Look(intArrayOf(OsrsSeq.HUMAN_SWORD_STAB, OsrsSeq.HUMAN_SWORD_STAB, HUMAN_SWORD_SLASH, OsrsSeq.HUMAN_SWORD_STAB), block = HUMAN_SWORD_DEF),
+            25394, 25480, 25481, 25482, 25483, 25702,
+        )
+        register(Look(all(OsrsSeq.HUMAN_BOW), block = OsrsSeq.OSRS_DEFEND_RANGED), 25412)
         // Granite maul: SLAYER_GRANITE_MAUL_ATTACK 1665 (combat-logger "Granite maul").
         register(Look(all(OsrsSeq.SLAYER_GRANITE_MAUL_ATTACK)), Items.GRANITE_MAUL_ORNATE_HANDLE)
         // Spears (Lunge stab / Swipe slash / Pound crush / Block stab): HUMAN_SPEAR_SPIKE 428 "Spear stab", HUMAN_SCYTHE_SWEEP 440

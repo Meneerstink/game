@@ -74,7 +74,16 @@ Sigil.values().forEach { sigil ->
     // Destroy on an ATTUNED sigil (wiki infobox: "You must unattune the Sigil before you can destroy it."). The inventory sends Drop /
     // Destroy as option 10 (IfButton1Handler), so it is bound by number; bound here, the generic Destroy dialogue (destroy_item) skips it.
     // Without this the item was destroyed while the sigil stayed attuned: its effect for ever and a slot that never came free.
-    on_item_option(sigil.attunedId, 10) { player.message(if (sigil.enabled) Sigils.DESTROY_ATTUNED_MESSAGE else Sigils.REMOVED_MESSAGE) }
+    // SPELER-20261204-8 (05-12): a RETIRED sigil (owner 23-11 / 05-12) is no longer attuned to anything and can never be unattuned,
+    // so refusing its Destroy left a dead item in the backpack for ever: it now gets the normal destroy question.
+    on_item_option(sigil.attunedId, 10) {
+        if (sigil.enabled) {
+            player.message(Sigils.DESTROY_ATTUNED_MESSAGE)
+        } else {
+            player.message(Sigils.REMOVED_MESSAGE)
+            player.queue(TaskPriority.WEAK) { destroyItem(sigil.attunedId) }
+        }
+    }
     listOf(sigil.attunedId, sigil.unattunedId).filter { hasInvOption(it, "inspect") }.forEach { id ->
         on_item_option(id, "inspect") {
             player.message("${sigil.label} (tier ${sigil.tier}, ${sigil.kind.name.lowercase()}).")
@@ -104,7 +113,7 @@ SigilFx.COOLDOWN_TIMER.forEach { (sigil, key) ->
 
 // An attuned sigil whose item is nowhere (inventory, bank) can never be unattuned: free its slot and say so (Sigils.reconcile).
 on_login {
-    Sigils.reconcile(player).forEach { player.message("Your attunement to the ${it.label} has faded: its sigil is no longer with you.") }
+    Sigils.reconcile(player).forEach { player.message(Sigils.fadedMessage(it)) }
 }
 on_timer(SigilSkilling.LITHENESS_TIMER) { SigilSkilling.lithenessTick(player) }
 
@@ -191,7 +200,13 @@ for (row in 0 until gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportToo
         val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
         if (pick.action != AttunedSigilsUi.RowAction.UNATTUNE) return@on_button
         when (val result = AttunedSigilsUi.unattune(player, pick.sigil, nearBank(player))) {
-            Sigils.Result.ITEM_CHANGED -> player.message("You no longer have that sigil.")
+            // SIGILS-VOLLEDIG punt 10 (05-12): the item is gone (staff/broken account) -> free its slot now, not only at the next login.
+            Sigils.Result.ITEM_CHANGED -> {
+                val faded = Sigils.reconcile(player)
+                if (faded.isEmpty()) player.message("You no longer have that sigil.")
+                faded.forEach { player.message(Sigils.fadedMessage(it)) }
+                AttunedSigilsUi.refresh(player)
+            }
             else -> sigilMessage(player, result, attuning = false)
         }
     }

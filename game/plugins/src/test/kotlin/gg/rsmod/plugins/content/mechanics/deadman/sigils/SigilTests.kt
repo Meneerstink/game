@@ -132,7 +132,8 @@ class SigilTests {
         assertEquals(3, Sigils.START_CHOICES.size)
         Sigils.START_CHOICES.forEach { assertEquals(2, it.tier) }
         // OSRS window (video B0aty 1cCnKkMGLPc 2:58) + Wiki Deadman: Reborn/Sigils: Ruthless Ranger, Feral Fighter, Menacing Mage.
-        assertEquals(listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FERAL_FIGHTER, Sigil.THE_MENACING_MAGE), Sigils.START_CHOICES)
+        // SIGIL-FERAL-FIGHTER 05-12: owner keuze 3 = Feral Fighter retired like the 4 of 23-11; the combat choice is Formidable Fighter again.
+        assertEquals(listOf(Sigil.THE_RUTHLESS_RANGER, Sigil.THE_FORMIDABLE_FIGHTER, Sigil.THE_MENACING_MAGE), Sigils.START_CHOICES)
         // Owner 22-11 choice A: tier 1 = 1/600, tier 2 = 1/1200, tier 3 = 1/2000 per kill.
         assertEquals(1.0 / 600, SigilDrops.GLOBAL_TABLE_CHANCE[1])
         assertEquals(1.0 / 1200, SigilDrops.GLOBAL_TABLE_CHANCE[2])
@@ -454,9 +455,28 @@ class SigilTests {
     }
 
     @Test
+    fun `a player who attuned the retired Feral Fighter gets the free starting choice again, others do not`() {
+        val feral = newPlayer()
+        every { feral.bank } returns container(100)
+        feral.attr[Sigils.START_CHOSEN] = true
+        feral.attr[Sigils.ATTUNED] = Sigil.THE_FERAL_FIGHTER.number.toString()
+        feral.inventory[0] = Item(Sigil.THE_FERAL_FIGHTER.attunedId)
+        Sigils.reconcile(feral)
+        assertTrue(Sigils.mayClaimStart(feral), "Feral holder may choose again")
+        assertEquals(Sigil.THE_FERAL_FIGHTER.attunedId, feral.inventory[0]?.id, "legacy item is preserved")
+
+        val other = newPlayer()
+        every { other.bank } returns container(100)
+        other.attr[Sigils.START_CHOSEN] = true
+        other.attr[Sigils.ATTUNED] = Sigil.AGILE_FORTUNE.number.toString()
+        Sigils.reconcile(other)
+        assertFalse(Sigils.mayClaimStart(other), "an older retired sigil gives no new choice")
+    }
+
+    @Test
     fun `retired sigils cannot attune and legacy saves free the slot without deleting items`() {
-        assertEquals(setOf(11, 36, 50, 60), Sigil.values().filterNot { it.enabled }.map { it.number }.toSet())
-        assertEquals(62, Sigil.available.size) // 66 sigils (Feral Fighter 04-12) - 4 retired
+        assertEquals(setOf(11, 36, 50, 60, 66), Sigil.values().filterNot { it.enabled }.map { it.number }.toSet())
+        assertEquals(61, Sigil.available.size) // 66 sigils - 5 retired (Feral Fighter 05-12)
         for (retired in Sigil.values().filterNot { it.enabled }) {
             val player = newPlayer()
             every { player.bank } returns container(100)

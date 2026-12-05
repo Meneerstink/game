@@ -89,8 +89,8 @@ enum class Sigil(
 
     enum class Kind { COMBAT, SKILLING, UTILITY }
 
-    /** Owner 23-11: retained only to recognise legacy items/saves; never active or awarded. */
-    val enabled: Boolean get() = number !in setOf(11, 36, 50, 60)
+    /** Owner 23-11 (11/36/50/60) + owner 05-12 keuze 3 (66 Feral Fighter): retained only to recognise legacy items/saves; never active or awarded. */
+    val enabled: Boolean get() = number !in setOf(11, 36, 50, 60, 66)
 
     val activatable: Boolean get() = cooldownSeconds >= 0
 

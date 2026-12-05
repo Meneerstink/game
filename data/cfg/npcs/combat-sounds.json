@@ -32902,6 +32902,23 @@
   "death": -1
  },
  {
+  "id": 9052,
+  "name": "Ice demon",
+  "void_key": "ice_demon",
+  "combat_def": "ice_demon",
+  "attack": [
+   {
+    "id": 400,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 404,
+  "death": 403
+ },
+ {
   "id": 9054,
   "name": "Waterfiend",
   "void_key": "waterfiend_ghorrock_fortress_dungeon",

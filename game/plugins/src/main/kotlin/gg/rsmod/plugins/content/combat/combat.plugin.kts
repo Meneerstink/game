@@ -116,6 +116,16 @@ suspend fun cycle(it: QueueTask): Boolean {
         return false
     }
 
+    // BOSSES-BARROWS-GWD punt 30: Commander Zilyana turns to a nearby attacker when she cannot attack her target (ZilyanaRetarget).
+    if (pawn is Npc) {
+        gg.rsmod.plugins.content.areas.godwars.ZilyanaRetarget.check(pawn, target)?.let { next ->
+            pawn.world.queue {
+                wait(1)
+                if (pawn.world.npcs.contains(pawn) && !pawn.isDead() && pawn.world.players.contains(next)) pawn.attack(next)
+            }
+        }
+    }
+
     if (pawn.attr[FACING_PAWN_ATTR] != target) {
         pawn.facePawn(target)
     }
@@ -445,6 +455,7 @@ suspend fun cycle(it: QueueTask): Boolean {
                 throw e
             }
             Combat.postAttack(pawn, target)
+            gg.rsmod.plugins.content.areas.godwars.ZilyanaRetarget.swung(pawn)
         } else {
             Combat.reset(pawn)
             return false

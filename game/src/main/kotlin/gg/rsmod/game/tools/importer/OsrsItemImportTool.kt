@@ -1120,6 +1120,10 @@ object OsrsItemImportTool {
             // Owner 2026-09-23 ("We need the from Deadman's skull it needs to have the option Breach check"): OSRS Wiki "Deadman's
             // skull" id 33065 - options Shop, Unlocks, Swap, Breach Check, Destroy; untradeable, not bankable.
             "deadman-skull" to listOf(Spec(33065)),
+            // DONATOR-WAPENS-CHECK punt 09 (owner 03-12 'doen we in de nachtrun'): OSRS Wiki "The dogsword (Deadman Mode)" id 33038 -
+            // 2h Sword, 60 Attack, tradeable + noteable, speed 6; client params = the 667 godsword class (Armadyl godsword 11694:
+            // 644 1579, 686 7, 687 1 special bar, 749 0) with 750 = its 60 Attack.
+            "dogsword" to listOf(Spec(33038, noted = true, rev667Params = mapOf(644 to 1579, 686 to 7, 687 to 1, 749 to 0, 750 to 60), weaponType = 7)),
             // N190 (owner 2026-10-22): the Quartermaster sells a "Rune pouch note" at its OSRS GE price (OSRS Wiki "Rune pouch note",
             // id 24587: tradeable, "Use it on a banker to receive a rune pouch") instead of a 10,000-coin rune pouch.
             "rune-pouch-note" to listOf(Spec(24587)),

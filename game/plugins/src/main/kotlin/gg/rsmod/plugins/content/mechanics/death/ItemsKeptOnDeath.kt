@@ -60,9 +60,11 @@ object ItemsKeptOnDeath {
      */
     // KEPT-ON-DEATH-UI (owner 28-11, photo): the old text wrapped to ~11 lines in the 98 px box and ran over 'Guide risk value'.
     // Same meaning, written to fit the 8 lines.
+    // SPELER-20261204-6 (owner photo 04-12 19:39): that text still took 10 lines (~25 characters each) and its last line sat on
+    // 'Guide risk value'; this one is 8 lines.
     const val NOTICE_TEXT =
-        "<col=ffffff>By a monster:</col> unskulled, you keep your 3 most valuable items; the rest goes to your gravestone.<br>" +
-            "<col=ffffff>By a player:</col> you keep nothing (no Protect Item in Deadman).<br>" +
+        "<col=ffffff>Monster:</col> unskulled, you keep your 3 best items; the rest goes to your gravestone.<br>" +
+            "<col=ffffff>Player:</col> you keep nothing.<br>" +
             "Wilderness: food, potions and Phoenix necklaces are destroyed."
 
     /** The "Protect Item prayer enabled" toggle (deathkeep_right_initbutton index 0), hidden - see [open]. */

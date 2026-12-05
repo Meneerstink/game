@@ -452,6 +452,10 @@ object OsrsFxImportTool {
             "osrsweaponseq2" to listOf(395, 400, 401, 406, 407, 429, 426, 4230, 6600, 929, 2779, 7618, 1665),
             // Claws (D_CLAWS_PUNCH 1067) and whips (SLAYER_ABYSSAL_WHIP_ATTACK 1658 / _DEFEND 1659).
             "osrsweaponseq3" to listOf(1067, 1658, 1659),
+            // OSRS-WEAPONLOOKS-31 (nachtrun 05-12): the observed (RuneLite weapon-animation-replacer) sequences of the novelty weapons
+            // that had no OSRS copy yet - HUMAN_STAFFORB_PUMMEL 419 (Staff of Bob the Cat), banner attack 1428 / defend 1429 (the
+            // Kourend banners), giant boulder attack 7275 / defend 7276.
+            "weaponlooks31-seq" to listOf(419, 1428, 1429, 7275, 7276),
             // Owner 2026-10-04 153608 ("collosal blade is not wielded like the osrs item"): the blade's own stance, gameval AnimationID
             // HUMAN_WEAPON_GIANT01_RUN 9459 / _READY 9460 / _WALK 9461 / _WALKR 10054 / _WALKL 10055 (it attacks with the anchor's 5865).
             "colossalseq" to listOf(9459, 9460, 9461, 10054, 10055),

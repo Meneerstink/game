@@ -1,0 +1,110 @@
+package gg.rsmod.game.tools.importer
+
+import com.displee.cache.CacheLibrary
+import gg.rsmod.game.RspsPaths
+
+/**
+ * WAPENS-ZONDER-STIJL punt 01 (nachtrun 05-12): 19 imported OSRS weapons (clue/casket rewards) had no weapon class - no item param 686
+ * in the cache (the combat tab showed nothing) and weapon_type -1 in items.yml (they attacked as a bare fist). The class per item is the
+ * OSRS Wiki infobox 'combatstyle' (raw wikitext read 05-12), mapped onto the 667 style set with the same styles:
+ * Pickaxe -> 4 pickaxe; Spiked (Pound / Pummel / Spike / Block) -> 8 mace; Blunt and Polestaff (crush only) -> 10 hammer (the
+ * casket-weapons-tools rule of OsrsItemImportTool, ADAPTED_TO_667: 667 has no polestaff set); Stab Sword -> 5 dagger; Bow -> 16;
+ * Staff -> 1. The Monkey talisman is 'Unarmed' in OSRS = no class, unchanged.
+ * The server half (items.yml weapon_type) is set to the same numbers.
+ *
+ * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.WeaponStyleParamTool plan|apply` (servers stopped for apply).
+ */
+object WeaponStyleParamTool {
+    private val GAME_CACHE = RspsPaths.data("cache")
+    private val FILE_SERVER_CACHE = RspsPaths.root("file-server/cache")
+    private const val INDEX_ITEMS = 19
+    const val STYLE_PARAM = 686
+
+    /** Local item id -> (expected name, 667 style set). */
+    val CLASSES: Map<Int, Pair<String, Int>> =
+        linkedMapOf(
+            25150 to ("Black pickaxe" to 4),
+            25212 to ("Black cane" to 8),
+            25214 to ("Adamant cane" to 8),
+            25216 to ("Rune cane" to 8),
+            25280 to ("Zombie head" to 10),
+            25284 to ("Nunchaku" to 10),
+            25299 to ("Heavy casket" to 10),
+            25300 to ("Large spade" to 10),
+            25340 to ("Crier bell" to 10),
+            25344 to ("Clueless scroll" to 10),
+            25345 to ("Arceuus banner" to 10),
+            25347 to ("Hosidius banner" to 10),
+            25349 to ("Lovakengj banner" to 10),
+            25351 to ("Piscarilius banner" to 10),
+            25353 to ("Shayzien banner" to 10),
+            25394 to ("Dual sai" to 5),
+            25412 to ("Rain bow" to 16),
+            25414 to ("Ham joint" to 10),
+            25416 to ("Staff of Bob the Cat" to 1),
+            // Punt 02 (census 05-12, tools/cache667/items.py with opcode 240): weapons whose items.yml weapon_type was already set and
+            // reviewed, but whose item def carries no param 686 (DMM2 starter + corrupted weapons, wilderness diary swords, Twinflame
+            // staff) - the client param follows the server type.
+            24954 to ("Starter sword" to 6),
+            24955 to ("Starter bow" to 16),
+            24956 to ("Starter staff" to 1),
+            24964 to ("Corrupted twisted bow" to 16),
+            24966 to ("Corrupted scythe of vitur" to 22),
+            24967 to ("Corrupted scythe of vitur" to 22),
+            24969 to ("Corrupted tumeken's shadow" to 1),
+            24970 to ("Corrupted tumeken's shadow" to 1),
+            25001 to ("Bow of Faerdhinen (c)" to 16),
+            25008 to ("Toxic staff (uncharged)" to 26),
+            25009 to ("Toxic staff (Deadman)" to 26),
+            25480 to ("Wilderness sword 1" to 5),
+            25481 to ("Wilderness sword 2" to 5),
+            25482 to ("Wilderness sword 3" to 5),
+            25483 to ("Wilderness sword 4" to 5),
+            25494 to ("Twinflame staff" to 1),
+        )
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val mode = args.firstOrNull() ?: "plan"
+        require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
+        val library = CacheLibrary(GAME_CACHE)
+        val mutations = ArrayList<CacheMutation>()
+        try {
+            CLASSES.forEach { (id, wanted) ->
+                val (name, style) = wanted
+                val bytes = library.data(INDEX_ITEMS, id ushr 8, id and 0xFF) ?: error("item $id missing")
+                val text = String(bytes, Charsets.ISO_8859_1)
+                check(name in text) { "item $id does not carry the name '$name'" }
+                val edited = ItemDefCodec.cloneWithOverrides(bytes, emptyMap(), intParams = mapOf(STYLE_PARAM to style))
+                if (edited.contentEquals(bytes)) {
+                    println("SAME $id $name already $STYLE_PARAM=$style")
+                    return@forEach
+                }
+                println("ITEM $id $name: param $STYLE_PARAM -> $style")
+                mutations += CacheMutation(INDEX_ITEMS, id ushr 8, id and 0xFF, edited, "item $id: weapon style set $style (WAPENS-ZONDER-STIJL)", CacheItemProbeTool.sha1(bytes))
+            }
+        } finally {
+            library.close()
+        }
+        if (mutations.isEmpty()) {
+            println("NOTHING_TO_DO")
+            return
+        }
+        val tx = CacheTransaction(listOf(GAME_CACHE, FILE_SERVER_CACHE), mutations)
+        val preflight = tx.preflight()
+        preflight.forEach { println("PREFLIGHT $it") }
+        val blocking = tx.blockingErrors(preflight)
+        blocking.forEach { println("BLOCKING: $it") }
+        if (mode == "plan") {
+            println("PLAN_ONLY transaction=${tx.id} (nothing written)")
+            return
+        }
+        check(blocking.isEmpty()) { "Preflight has blocking errors; refusing to apply." }
+        val result = tx.apply(preflight)
+        println("APPLIED transaction=${tx.id} applied=${result.applied} skipped=${result.skipped}")
+        val verify = tx.verify()
+        verify.forEach { println("VERIFY_ERROR: $it") }
+        check(verify.isEmpty()) { "Post-apply verification failed; see journal ${tx.id} for rollback." }
+        println("VERIFY_OK both targets hold intended bytes (journal ${tx.journalDir})")
+    }
+}

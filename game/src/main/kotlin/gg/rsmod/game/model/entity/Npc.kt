@@ -235,6 +235,13 @@ class Npc private constructor(
     var static = false
 
     /**
+     * SPELER-20261204-1 (owner 04-12 "nigel kijkt je niet aan als je tegen hem praat"): a placed npc (world_edits npc_spawn /
+     * npc_face) is [static] so it keeps its chosen rotation, but like OSRS it still turns to the player who talks to it; when the
+     * face timer ends it turns back to this direction. Null = the old [static] rule (never turns).
+     */
+    var homeFacing: gg.rsmod.game.model.Direction? = null
+
+    /**
      * Getter property for a set of any species that our npc may be categorised
      * as.
      */

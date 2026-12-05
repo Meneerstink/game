@@ -400,6 +400,7 @@ class SigilEffectTests {
         assertEquals(2, SigilCombat.feralCharges(idle), "no swing waiting: both charges stay for the next two")
         every { idle.world.currentCycle } returns 100 + SigilCombat.FERAL_WINDOW_TICKS + 1
         assertEquals(0, SigilCombat.feralCharges(idle), "after 12 seconds the charges are gone")
-        assertTrue(SigilTexts.of(Sigil.THE_FERAL_FIGHTER).contains("20% chance"))
+        // Retired 05-12 (owner keuze 3): the effect code stays for the record, the sigil itself only says it was removed.
+        assertEquals(Sigils.REMOVED_MESSAGE, SigilTexts.of(Sigil.THE_FERAL_FIGHTER))
     }
 }

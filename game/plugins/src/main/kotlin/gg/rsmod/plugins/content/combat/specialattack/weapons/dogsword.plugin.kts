@@ -1,0 +1,65 @@
+package gg.rsmod.plugins.content.combat.specialattack.weapons
+
+import gg.rsmod.plugins.content.combat.dealHit
+import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
+import gg.rsmod.plugins.content.items.osrs.Dogsword
+
+/**
+ * The dogsword (Deadman Mode) - "Power of the Gods": all five godsword specials in one hit (rules + sources in [Dogsword]).
+ * Look = the Armadyl godsword special (anim 11989, gfx 2113, its sequence carries sound 3865) - ADAPTED, see [Dogsword].
+ */
+SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
+    val attacker = player
+    val victim = target
+    player.animate(11989)
+    player.graphic(2113)
+    val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = Dogsword.SPECIAL_DAMAGE)
+    val landHit =
+        MeleeCombatFormula.getAccuracyAgainst(
+            player,
+            victim,
+            specialAttackMultiplier = Dogsword.SPECIAL_ACCURACY,
+            defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH,
+        ) >= world.randomDouble()
+    val pawnHit = player.dealHit(target = victim, maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)
+    if (!landHit) return@register
+    val damage = pawnHit.hit.hitmarks.sumOf { it.damage }
+    // Saradomin: heal + prayer for the wielder.
+    player.setCurrentLifepoints((player.getCurrentLifepoints() + Dogsword.saradominHeal(damage)).coerceAtMost(player.getMaximumLifepoints()))
+    player.setCurrentPrayerPoints((player.getCurrentPrayerPoints() + Dogsword.saradominPrayer(damage)).coerceAtMost(player.getMaximumPrayerPoints()))
+    // Bandos: drain the damage from the target's stats.
+    if (victim is Player) {
+        val p = victim as Player
+        val order = intArrayOf(Skills.DEFENCE, Skills.STRENGTH, Skills.PRAYER, Skills.ATTACK, Skills.MAGIC, Skills.RANGED)
+        val before = order.map { if (it == Skills.PRAYER) p.getCurrentPrayerPoints() else p.skills.getCurrentLevel(it) }.toIntArray()
+        val after = Dogsword.bandosDrain(before, damage)
+        order.forEachIndexed { i, skill ->
+            if (after[i] == before[i]) return@forEachIndexed
+            if (skill == Skills.PRAYER) p.decreasePrayerPoints(before[i] - after[i]) else p.skills.setCurrentLevel(skill, after[i])
+        }
+    } else {
+        val npc = victim as Npc
+        val order = intArrayOf(NpcSkills.DEFENCE, NpcSkills.STRENGTH, NpcSkills.ATTACK, NpcSkills.MAGIC, NpcSkills.RANGED)
+        val before = order.map { npc.stats.getCurrentLevel(it) }.toIntArray()
+        val after = Dogsword.bandosDrain(before, damage)
+        order.forEachIndexed { i, skill -> if (after[i] != before[i]) npc.stats.setCurrentLevel(skill, after[i]) }
+    }
+    // Zamorak: freeze when the hit lands.
+    pawnHit.hit.addAction {
+        if (!victim.isDead() && victim.freeze(Dogsword.FREEZE_TICKS, attacker) { if (victim is Player) victim.message("You have been frozen.") }) {
+            victim.graphic(2104)
+        }
+    }
+    // Ancient: the mark (PvP: 15 damage, heal up to 10).
+    attacker.world.queue {
+        wait(Dogsword.MARK_TICKS)
+        if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
+        if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= Dogsword.ESCAPE_DISTANCE) return@queue
+        val before = victim.getCurrentLifepoints()
+        val sacrifice = Dogsword.sacrificeDamage(victim is Player)
+        victim.hit(damage = sacrifice, type = HitType.REGULAR_HIT, source = attacker)
+        val heal = Dogsword.sacrificeHeal(victim.getMaximumLifepoints(), victim is Player, minOf(sacrifice, before))
+        if (heal > 0) attacker.heal(heal)
+    }
+}

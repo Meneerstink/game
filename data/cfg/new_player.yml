@@ -54,6 +54,8 @@ starter_chest:
 first_login:
   # Where a brand-new character stands at its first login (INTRO-NIEUW/04, owner 04-12: "optie 2", Lumbridge as in OSRS - the
   # Lumbridge Castle courtyard where a new OSRS account arrives; the video B0aty 1cCnKkMGLPc 2:57 lands there too).
-  x: 3222
-  z: 3218
+  # SPELER-20261204-2 (owner 04-12 19:33 "nieuwe spelers moeten standaard in de buurt van nigel spawnen in lumbridge bij de kerkhof"):
+  # the graveyard tile two south of Nigel (3245,3200), a tile the owner stood on in his report.
+  x: 3245
+  z: 3198
   level: 0

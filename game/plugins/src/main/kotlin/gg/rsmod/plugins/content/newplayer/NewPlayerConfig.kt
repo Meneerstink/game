@@ -49,7 +49,8 @@ data class NewPlayerConfig(
          * OSRS: a new account leaves Tutorial Island (or skips it - Deadman: Reborn, Skippy) into the Lumbridge Castle courtyard;
          * the owner's video (B0aty 1cCnKkMGLPc 2:57) lands in Lumbridge too. Inside our guarded Lumbridge zone.
          */
-        val FIRST_LOGIN_TILE = Tile(3222, 3218, 0)
+        // SPELER-20261204-2 (owner 04-12): next to Nigel in the Lumbridge graveyard (Nigel 3245,3200), still inside guarded Lumbridge.
+        val FIRST_LOGIN_TILE = Tile(3245, 3198, 0)
 
         val DEFAULTS =
             NewPlayerConfig(

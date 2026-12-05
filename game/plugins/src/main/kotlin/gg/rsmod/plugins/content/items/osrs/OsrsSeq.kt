@@ -148,6 +148,12 @@ object OsrsSeq {
     const val HUMAN_SPECIAL_ACCURSED = 15844 // OSRS 9961
     const val HUMAN_SPECIAL_URSINE = 15845 // OSRS 9962
     const val HUMAN_SPECIAL02_URSINE = 15846 // OSRS 9963
+    // OSRS-WEAPONLOOKS-31 (batch weaponlooks31-seq, tx-20261205-005810; gameval AnimationID).
+    const val HUMAN_STAFFORB_PUMMEL = 17948 // OSRS 419
+    const val HUMAN_BANNER_SPIKE = 17949 // OSRS 1428
+    const val HUMAN_BANNER_BLOCK = 17950 // OSRS 1429
+    const val ATTACKING_CASKET = 17951 // OSRS 7275
+    const val BLOCKING_CASKET = 17952 // OSRS 7276
 }
 
 /** OSRS synth sounds of the same batch; names from the OSRS Wiki "List of sound IDs" (Jagex config names). */

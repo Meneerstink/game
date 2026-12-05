@@ -295975,7 +295975,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 4
     attack_speed: 5
     attack_stab: 10
     attack_slash: -2
@@ -297184,7 +297184,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 8
     attack_speed: 5
     attack_stab: 8
     attack_slash: -2
@@ -297223,7 +297223,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 8
     attack_speed: 5
     attack_stab: 13
     attack_slash: -2
@@ -297262,7 +297262,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 8
     attack_speed: 5
     attack_stab: 20
     attack_slash: -2
@@ -298495,7 +298495,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 6
     attack_stab: -4
     attack_slash: -4
@@ -298631,7 +298631,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 5
     attack_stab: -4
     attack_slash: -4
@@ -298950,7 +298950,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 6
     attack_stab: -4
     attack_slash: -4
@@ -298983,7 +298983,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 4
     attack_stab: -100
     attack_slash: -100
@@ -299763,7 +299763,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 4
     attack_stab: -100
     attack_slash: -100
@@ -299841,7 +299841,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 4
     attack_stab: -100
     attack_slash: -100
@@ -299874,7 +299874,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 5
     attack_stab: 12
     attack_slash: 12
@@ -299913,7 +299913,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 5
     attack_stab: 12
     attack_slash: 12
@@ -299952,7 +299952,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 5
     attack_stab: 12
     attack_slash: 12
@@ -299991,7 +299991,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 5
     attack_stab: 12
     attack_slash: 12
@@ -300030,7 +300030,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 5
     attack_stab: 12
     attack_slash: 12
@@ -300549,7 +300549,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 5
     attack_speed: 5
     attack_stab: 11
     attack_slash: 8
@@ -300900,7 +300900,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 16
     attack_speed: 4
     attack_stab: 0
     attack_slash: 0
@@ -301872,7 +301872,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 10
     attack_speed: 3
     attack_stab: 0
     attack_slash: 0
@@ -301911,7 +301911,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 1
     attack_speed: 5
     attack_stab: 2
     attack_slash: -1
@@ -307564,4 +307564,44 @@
   examine: "A power enhancing sigil not yet attuned to you."
   tradeable: true
   weight: 0.1
+  equipment: null
+- id: 25723
+  name: "The dogsword"
+  examine: "A dog couldn't wield a sword this powerful."
+  tradeable: true
+  weight: 10.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7077
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 7
+    attack_speed: 6
+    attack_stab: 0
+    attack_slash: 132
+    attack_crush: 80
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 132
+    prayer: 8
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: 3846
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25724
+  name: "The dogsword"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
   equipment: null

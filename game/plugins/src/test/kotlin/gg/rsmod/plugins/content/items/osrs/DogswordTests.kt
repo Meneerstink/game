@@ -1,0 +1,59 @@
+package gg.rsmod.plugins.content.items.osrs
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** DONATOR-WAPENS-CHECK punt 09: The dogsword (Deadman Mode) next to the OSRS Wiki (rules in [Dogsword]). */
+class DogswordTests {
+    private fun row(id: Int): String {
+        val lines = File("../../data/cfg/items.yml").readLines()
+        val start = lines.indexOf("- id: $id")
+        assertTrue(start >= 0, "items.yml has no row $id")
+        val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("- id:") } ?: lines.size
+        return lines.subList(start, end).joinToString("\n")
+    }
+
+    @Test
+    fun `items yml carries the Wiki infobox of The dogsword (Deadman Mode)`() {
+        val r = row(Dogsword.ITEM)
+        listOf(
+            "name: \"The dogsword\"",
+            "examine: \"A dog couldn't wield a sword this powerful.\"",
+            "tradeable: true",
+            "weight: 10.0",
+            "equip_slot: 3",
+            "equip_type: 5",
+            "weapon_type: 7",
+            "attack_speed: 6",
+            "attack_slash: 132",
+            "attack_crush: 80",
+            "melee_strength: 132",
+            "prayer: 8",
+            "'level': 60",
+        ).forEach { assertTrue(it in r, "row ${Dogsword.ITEM} misses '$it'") }
+        assertTrue("name: \"The dogsword\"" in row(Dogsword.NOTE))
+    }
+
+    @Test
+    fun `Power of the Gods costs 60 percent and carries the five godsword parts`() {
+        assertEquals(60, Dogsword.SPECIAL_ENERGY)
+        assertEquals(1.375, Dogsword.SPECIAL_DAMAGE)
+        assertEquals(2.0, Dogsword.SPECIAL_ACCURACY)
+        // Saradomin: 50 % / 25 % with the SGS minimums.
+        assertEquals(30, Dogsword.saradominHeal(60))
+        assertEquals(15, Dogsword.saradominPrayer(60))
+        assertEquals(10, Dogsword.saradominHeal(4))
+        assertEquals(5, Dogsword.saradominPrayer(4))
+        // Bandos: 30 damage drains Defence 25 to 0 and spills 5 into Strength.
+        assertContentEquals(intArrayOf(0, 94, 99), Dogsword.bandosDrain(intArrayOf(25, 99, 99), 30))
+        // Ancient: PvP 15 damage and heal at most 10; PvM 25 / 25.
+        assertEquals(15, Dogsword.sacrificeDamage(targetIsPlayer = true))
+        assertEquals(25, Dogsword.sacrificeDamage(targetIsPlayer = false))
+        assertEquals(10, Dogsword.sacrificeHeal(99, targetIsPlayer = true, dealt = 15))
+        assertEquals(25, Dogsword.sacrificeHeal(500, targetIsPlayer = false, dealt = 25))
+        assertEquals(3, Dogsword.sacrificeHeal(99, targetIsPlayer = true, dealt = 3))
+    }
+}
