@@ -30,6 +30,15 @@ class CollectionLogColumnsTests {
     }
 
     @Test
+    fun `N297 06 KBD, Corp and DK lists match OSRS with our local item names`() {
+        assertEquals(listOf("Prince black dragon", "Kbd heads", "Dragon pickaxe", "Draconic visage"), CollectionLogPages.OSRS["king black dragon"])
+        val corp = CollectionLogPages.OSRS.getValue("corporeal beast")
+        assertEquals(corp.indexOf("Holy elixir") + 1, corp.indexOf("Spirit shield"), "spirit shield between elixir and jar")
+        val dk = CollectionLogPages.OSRS.getValue("dagannoth kings")
+        assertTrue(listOf("Archers' ring", "Seers' ring", "Dragon hatchet").all { it in dk }, "local names of 6733/6731/6739")
+    }
+
+    @Test
     fun `the barrows page uses the OSRS row order and 6 columns`() {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/CollectionLogPages.kt").readText()
         assertTrue("Barrows.Brother.KARIL, Barrows.Brother.AHRIM, Barrows.Brother.DHAROK, Barrows.Brother.GUTHAN, Barrows.Brother.TORAG, Barrows.Brother.VERAC" in src)
