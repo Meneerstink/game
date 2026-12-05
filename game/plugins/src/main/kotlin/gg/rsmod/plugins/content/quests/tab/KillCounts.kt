@@ -53,7 +53,9 @@ object KillCounts {
     }
 
     /** OSRS sentence; red count, comma grouping (2009scape BossKillCounter supplies the colour). */
-    fun bossMessage(name: String, count: Int): String = "Your $name kill count is: <col=ff0000>${String.format(java.util.Locale.US, "%,d", count)}</col>."
+    // CLUE/03: OSRS drops a leading "The" ("Your Nightmare kill count is", "Your Leviathan kill count is"), never "Your The ...".
+    fun bossMessage(name: String, count: Int): String =
+        "Your ${name.removePrefix("The ").removePrefix("the ")} kill count is: <col=ff0000>${String.format(java.util.Locale.US, "%,d", count)}</col>."
 
     /** A Deadman's chest was opened by [player]. */
     fun chestOpened(player: Player) {
