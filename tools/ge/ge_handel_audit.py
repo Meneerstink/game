@@ -50,7 +50,8 @@ OSRS_WIDTHS = {
 def decode(raw, modern, cursor):
     reader = cursor(raw)
     widths = OSRS_WIDTHS if modern else LOCAL_WIDTHS
-    name, ge, tradeable, note_link, note_template, cost = "", False, modern, -1, -1, 1
+    name, ge, tradeable, note_link, note_template = "", False, modern, -1, -1
+    cost = 1 if modern else 0
     while opcode := reader.u8():
         if opcode in widths:
             reader.p += widths[opcode]
@@ -66,7 +67,7 @@ def decode(raw, modern, cursor):
             note_link = reader.u16()
         elif opcode == 98:
             note_template = reader.u16()
-        elif opcode in (3, 9) and modern or 30 <= opcode <= 39:
+        elif (opcode in (3, 9) and modern) or 30 <= opcode <= 39:
             reader.s()
         elif opcode in (40, 41):
             reader.p += 4 * reader.u8() + 1
@@ -245,6 +246,7 @@ def audit(local, client, osrs, metadata, excluded, explicit, price_ids, price):
         by_name[normalized(item.name)].append(item_id)
     groups = {letter: [] for letter in "abcdef"}
     a_ids, b_ids, available_osrs = set(), set(), set()
+    blocked_candidates = []
     for item_id, item in local.items():
         if item.note_template > 0 or item.name.lower() in ("", "null"):
             continue
@@ -264,7 +266,7 @@ def audit(local, client, osrs, metadata, excluded, explicit, price_ids, price):
         if upstream and upstream_id != item_id and normalized(upstream.name) == normalized(item.name):
             groups["d"].append(row)
         if upstream and upstream.ge and upstream.tradeable and not available:
-            groups["e"].append(f"{row}\tzoekbaar={client_flag}\tserver={admitted}")
+            blocked_candidates.append((upstream_id, row, client_flag, admitted))
         if available and not upstream:
             groups["f"].append(row)
     for item_id, upstream in osrs.items():
@@ -272,6 +274,8 @@ def audit(local, client, osrs, metadata, excluded, explicit, price_ids, price):
             a_ids.add(item_id)
             note = f"\tOSRS note {upstream.note_link}" if upstream.note_link >= 0 else ""
             groups["a"].append(f"{item_id}\t{upstream.name}{note}")
+    for upstream_id, row, client_flag, admitted in blocked_candidates:
+        groups["e"].append(f"{row}\tzoekbaar={client_flag}\tserver={admitted}\tOSRS-variant-ontbreekt={upstream_id in a_ids}")
     return groups, a_ids, b_ids
 
 
@@ -280,7 +284,7 @@ LABELS = {
     "b": "GE-item bij ons zonder GE-toelating in OSRS (bewezen koppeling)",
     "c": "GE-item met gidsprijs ontbrekend/0/1 (ingecheckte prijsbasis)",
     "d": "Zelfde naam met verschillend item-ID (informatie)",
-    "e": "Lokale koppeling bij een ontbrekend handelspad (zoekvlag en server)",
+    "e": "Lokale koppeling zonder handelspad (kan dubbel zijn naast een aanwezige variant)",
     "f": "Lokaal GE-item zonder eenduidige OSRS-koppeling (brononderzoek nodig)",
 }
 
