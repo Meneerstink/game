@@ -48,5 +48,8 @@ object OsrsGeUntradeable {
         // GE-HANDEL: the OSRS exchange excludes these partial teleport charge states.
         2554, 2556, 2558, 2560, 2562, 2564, 2566, 3855, 3857, 3859, 3861, 3863, 3865, 3867,
         20653, 20655, 20657, 20659,
+        // GE-HANDEL: unfinished Guthix rest and Sanfew serum stages are not on the OSRS exchange.
+        4464, 4466, 4468, 4470, 4472, 4474, 4476, 4478, 4480, 4482,
+        10909, 10911, 10913, 10915, 10917, 10919, 10921, 10923,
     )
 }

@@ -202,5 +202,18 @@ class GeHandelAuditTests {
         }
     }
 
+    @Test
+    fun `unfinished Guthix rest and Sanfew mixtures are refused`() {
+        val unfinished = (4464..4482 step 2).toSet() + (10909..10923 step 2)
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter {
+            it.purchaseItem in unfinished || it.resultItems.any(unfinished::contains)
+        })
+        assertEquals(emptyList(), unfinished.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        for (id in listOf(Items.GUTHIX_REST_4, Items.SANFEW_SERUM_4)) {
+            val def = item(id)
+            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
+        }
+    }
+
     private data class Upstream(val name: String, val exchangeable: Boolean)
 }
