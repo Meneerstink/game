@@ -344,6 +344,7 @@ object Pets {
     ): Npc {
         val npc = Npc(player, followerNpc(player, variant), tile, player.world)
         npc.publicOwner = true
+        npc.followsOwner = true
         // Followers walk in their owner's footsteps; other creatures must not stop them dead (same as a familiar).
         npc.ignoresEntityCollision = true
         npc.respawnOverride = false

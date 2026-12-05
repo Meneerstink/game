@@ -665,13 +665,18 @@ class World(
     }
 
     /**
-     * Despawn entities in an area.
+     * Clear an instance after its players have left, carrying their live followers to their current tiles.
      */
-    fun removeAll(area: Area) {
+    internal fun clearInstance(area: Area) {
         for (i in 0 until npcs.capacity) {
             val npc = npcs[i] ?: continue
             if (area.contains(npc.tile)) {
-                remove(npc)
+                val owner = npc.owner
+                if (npc.followsOwner && owner != null && owner.isOnline && !area.contains(owner.tile)) {
+                    npc.teleportNpc(owner.tile)
+                } else {
+                    remove(npc)
+                }
             }
         }
 

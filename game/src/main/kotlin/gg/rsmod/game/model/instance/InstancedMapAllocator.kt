@@ -136,9 +136,6 @@ class InstancedMapAllocator {
         map: InstancedMap,
     ) {
         if (maps.remove(map)) {
-            removeCollision(world, map)
-            world.removeAll(map.area)
-
             /**
              * If the map is de-allocated, we want to move any players in the
              * instance to the [InstancedMap.exitTile].
@@ -148,6 +145,8 @@ class InstancedMapAllocator {
                     player.moveTo(map.exitTile)
                 }
             }
+            removeCollision(world, map)
+            world.clearInstance(map.area)
         }
     }
 

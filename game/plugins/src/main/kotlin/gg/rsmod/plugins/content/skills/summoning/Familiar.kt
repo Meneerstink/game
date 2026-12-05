@@ -542,6 +542,7 @@ object Familiar {
 
         val npc = Npc(player, data.npc, placementTile(player, data.npc), player.world)
         npc.publicOwner = true
+        npc.followsOwner = true
         // Familiars walk in their owner's footsteps; other creatures must not stop them dead.
         npc.ignoresEntityCollision = true
         npc.respawnOverride = false
@@ -641,6 +642,7 @@ object Familiar {
         }
         val npc = Npc(player, npcId, placementTile(player, npcId), player.world)
         npc.publicOwner = true
+        npc.followsOwner = true
         // Familiars walk in their owner's footsteps; other creatures must not stop them dead.
         npc.ignoresEntityCollision = true
         npc.respawnOverride = false
