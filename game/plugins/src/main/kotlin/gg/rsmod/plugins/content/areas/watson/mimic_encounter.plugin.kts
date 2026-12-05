@@ -12,6 +12,7 @@ on_timer(mimicTimer) { MimicEncounter.cycle(world); world.timers[mimicTimer] = 1
 on_npc_option(Npcs.THE_MIMIC, "challenge") { MimicEncounter.challenge(player, player.getInteractingNpc()) }
 on_npc_pre_death(Npcs.THE_MIMIC_14402) { MimicEncounter.victory(npc) }
 MimicEncounter.assets.keyhole?.let { keyhole ->
+    on_obj_option(keyhole, "use") { MimicEncounter.leave(player) }
     on_obj_option(keyhole, "exit") { MimicEncounter.leave(player) }
 }
 on_logout { MimicEncounter.leave(player, moveOutside = false) }

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.watson
 
+import java.io.File
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.World
@@ -10,6 +11,15 @@ class ClueMimicSceneryTests {
     private fun table(region: Int=4160)="# dual-cache-placement-verified; applied=true\nregion\t10819\t$region\n"+
         (34727..34732).joinToString("\n",postfix="\n") { "loc\t$it\t${70000+it-34727}" }
     @AfterTest fun cleanup()=unmockkAll()
+
+    @Test fun `both cache options on the keyhole lead out of the arena`() {
+        val source = MimicArenaScenery.sources.single { it.id == 34727 }
+        val script = File("src/main/kotlin/gg/rsmod/plugins/content/areas/watson/mimic_encounter.plugin.kts").readText()
+        for (option in source.options.filterNotNull()) {
+            val binding = "on_obj_option(keyhole, \"${option.lowercase()}\") { MimicEncounter.leave(player) }"
+            assertTrue(binding in script, "Missing keyhole option: $option")
+        }
+    }
     @Test fun `only the complete applied named-scenery set and relocated region may enter runtime`() {
         val mapping=MimicArenaScenery.parse(table())
         assertEquals(4160,mapping.region);assertEquals(6,mapping.locals.size)
