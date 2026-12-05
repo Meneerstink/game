@@ -53,6 +53,7 @@ class SpecialAttackXpTests {
         // every Vine Call hit is a melee roll through dealHit (melee_specials.plugin.kts, Darkan / Novite), experience included.
         // The Ursine chainmace's Tendon Strike bleed ("deals 20 damage over 6 seconds", revenant_specials.plugin.kts) is a
         // damage-over-time effect like poison and the Phantom Strike bleed: no combat experience.
-        assertEquals(listOf("ancient_godsword.plugin.kts", "revenant_specials.plugin.kts"), offenders)
+        // The Dogsword (DMM, 05-12) carries the Ancient godsword's blood sacrifice as its fifth effect: the same delayed mark hit, no experience.
+        assertEquals(listOf("ancient_godsword.plugin.kts", "dogsword.plugin.kts", "revenant_specials.plugin.kts"), offenders)
     }
 }

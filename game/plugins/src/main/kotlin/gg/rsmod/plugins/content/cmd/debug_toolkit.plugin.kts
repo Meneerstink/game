@@ -471,7 +471,8 @@ gg.rsmod.game.CommandServerCommands.handlers["walk"] = { w, a ->
     else if (p.gameSystem.inject(gg.rsmod.game.message.impl.MoveGameClickMessage(x, z, 0))) "walk ${p.username} ${p.tile.x},${p.tile.z} -> $x,$z"
     else "no handler"
 }
-// `opobj <name> <op 1-4> <item id> <x> <z>` (N462 werklijst f): a ground-item option (Take = 3) through the real OpObj handler.
+// `opobj <name> <op 1-4> <item id> <x> <z>` (N462 werklijst f): a ground-item option through the real OpObj handler. Take = op 1
+// (OpObj1; N620/09: op 3 has no packet handler in this 667 server and answers 'no handler (op 3 has no handler - Take is op 1)').
 gg.rsmod.game.CommandServerCommands.handlers["opobj"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
     val n = a.drop(1).map { it.toIntOrNull() }
@@ -484,7 +485,7 @@ gg.rsmod.game.CommandServerCommands.handlers["opobj"] = { w, a ->
             3 -> gg.rsmod.game.message.impl.OpObj3Message(item, x, z, 0)
             else -> gg.rsmod.game.message.impl.OpObj4Message(item, x, z, 0)
         }
-        if (p.gameSystem.inject(msg)) "ground op $op of $item at $x,$z for ${p.username}" else "no handler"
+        if (p.gameSystem.inject(msg)) "ground op $op of $item at $x,$z for ${p.username}" else "no handler (op $op has no handler - Take is op 1)"
     }
 }
 // `ifbutton <name> <interface> <component> [option 1-10]` (N462 werklijst f): a button click through the real IfButton1Handler

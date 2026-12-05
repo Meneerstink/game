@@ -90,6 +90,15 @@ object OsrsWeaponSounds {
         // OSRS Wiki "Blunt" category (xrsps generated header "Blunt" -> warhammer_crush).
         register(BLUNT, Items.GILDED_SPADE, Items.DRAGON_CANE)
         register(CLAW, Items.BURNING_CLAWS)
+        // NACHT-OSRS-WEAPON-SOUNDS (05-12): the clue-reward weapons that got their class look in WAPENS-ZONDER-STIJL (OsrsWeaponLooks)
+        // play imported OSRS sequences without frame sounds in this cache - the category sound of the same OSRS Wiki class:
+        // Pickaxe (Black pickaxe); Blunt (canes, Zombie head, Nunchaku, Crier bell, Ham joint, Soulflame horn, Heavy casket, Large spade,
+        // Clueless scroll); Polestaff = staff sounds (house banners, Staff of Bob the Cat, Twinflame staff); Stab sword = stabsword_*
+        // like the spears (Dual sai, Wilderness swords, Amy's saw).
+        register(PICKAXE, 25150)
+        register(BLUNT, 25212, 25214, 25216, 25280, 25284, 25340, 25414, 25493, 25299, 25300, 25344)
+        register(STAFF, 25345, 25347, 25349, 25351, 25353, 25709, 25710, 25711, 25712, 25416, 25494)
+        register(SPEAR, 25394, 25480, 25481, 25482, 25483, 25702)
         // N21 (LC07 trace 10-15 "silent swing" weapon=14484 anim=393): the 667 claws play the claws sequence 393, which has no
         // frame sounds in this cache, and none of them has an attack_audio - every normal claw hit was silent. Same OSRS Wiki
         // "Claw" category as the Burning claws (xrsps claws -> hacksword stab/slash); Void/Novite/Darkan send no swing cue at all.

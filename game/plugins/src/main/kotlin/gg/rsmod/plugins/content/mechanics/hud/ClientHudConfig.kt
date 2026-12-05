@@ -461,6 +461,27 @@ object ClientHudConfig {
 
     private fun clientOwned(key: String) = key.startsWith(CLIENT_OWNED)
 
+    /**
+     * PKHOTKEYS-NIET-BEWAARD (05-12): the Bruine Bonen Technologia page (client RspsHudConfig, plugin id pkhotkeys; the Gear Switcher
+     * keys keep their gearswitcher.* names) has ~120 stored settings - key binds such as CTRL+SHIFT+F10, the PK HUD switches, the
+     * target overlay, the v3.2 preset/spell keys - and the server knew none of them: 'hud set' refused them and every login brought
+     * the defaults back. They are MIRRORED: the server stores what the client sends (prefix + a tight key/value alphabet, at most
+     * [MAX_MIRRORED] keys) and pushes back only what it stored, so it never needs the client's defaults and never overwrites them.
+     * pkhotkeys.allow* are server-side switches (the owner decides them): a client can never set those.
+     */
+    private val MIRROR_PREFIXES = listOf("pkhotkeys.", "gearswitcher.")
+    private val MIRROR_KEY = Regex("[A-Za-z][A-Za-z0-9_.]{0,59}")
+    private val MIRROR_VALUE = Regex("[A-Za-z0-9_+#.-]{1,40}")
+    const val MAX_MIRRORED = 200
+
+    fun mirrored(key: String): Boolean =
+        MIRROR_PREFIXES.any { key.startsWith(it) } && !key.startsWith("pkhotkeys.allow") && MIRROR_KEY.matches(key)
+
+    private fun mirroredValid(
+        key: String,
+        value: String,
+    ) = mirrored(key) && MIRROR_VALUE.matches(value)
+
     private val VALUES = AttributeKey<String>(persistenceKey = "hud_settings")
     private val HIGHLIGHT = AttributeKey<String>(persistenceKey = "hud_highlight")
     private val HIDDEN = AttributeKey<String>(persistenceKey = "hud_hidden")
@@ -535,7 +556,7 @@ object ClientHudConfig {
             if (eq <= 0) continue
             val key = part.substring(0, eq)
             val value = part.substring(eq + 1)
-            if (BY_KEY[key]?.valid(value) == true) map[key] = value
+            if (BY_KEY[key]?.valid(value) == true || (BY_KEY[key] == null && mirroredValid(key, value))) map[key] = value
         }
         return map
     }
@@ -550,7 +571,7 @@ object ClientHudConfig {
     fun get(
         player: Player,
         key: String,
-    ): String = stored(player)[key] ?: BY_KEY.getValue(key).default
+    ): String = stored(player)[key] ?: BY_KEY[key]?.default ?: ""
 
     fun bool(
         player: Player,
@@ -564,7 +585,7 @@ object ClientHudConfig {
         value: String,
     ): Boolean {
         // Case-insensitive: typed or sent commands may arrive in lower case.
-        val setting = BY_KEY[key] ?: SETTINGS.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: return false
+        val setting = BY_KEY[key] ?: SETTINGS.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: return setMirrored(player, key, value)
         val normalised =
             when (setting.type) {
                 Type.COLOR -> value.lowercase().removePrefix("#")
@@ -584,6 +605,20 @@ object ClientHudConfig {
                 if (default == "NONE") map.remove(other) else map[other] = "NONE"
             }
         }
+        store(player, map)
+        return true
+    }
+
+    /** A [mirrored] key: stored exactly as the client sent it (case kept: the client's keys and enum names are its own). */
+    private fun setMirrored(
+        player: Player,
+        key: String,
+        value: String,
+    ): Boolean {
+        if (!mirroredValid(key, value)) return false
+        val map = stored(player)
+        if (key !in map && map.keys.count { mirrored(it) } >= MAX_MIRRORED) return false
+        map[key] = value
         store(player, map)
         return true
     }
@@ -668,6 +703,17 @@ object ClientHudConfig {
         for (setting in SETTINGS) {
             if (clientOwned(setting.key) && setting.key !in own) continue
             val entry = "${setting.key}=${get(player, setting.key)}"
+            if (line.isNotEmpty() && line.length + entry.length + 1 > ClientHud.MAX_PAYLOAD) {
+                ClientHud.send(player, "cfg|$line")
+                line.setLength(0)
+            }
+            if (line.isNotEmpty()) line.append(';')
+            line.append(entry)
+        }
+        // Mirrored keys: only what this account stored (the client keeps its own defaults for the rest).
+        for ((key, value) in own) {
+            if (BY_KEY.containsKey(key)) continue
+            val entry = "$key=$value"
             if (line.isNotEmpty() && line.length + entry.length + 1 > ClientHud.MAX_PAYLOAD) {
                 ClientHud.send(player, "cfg|$line")
                 line.setLength(0)

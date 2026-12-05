@@ -657,6 +657,28 @@ on_command("close_inter", Privilege.ADMIN_POWER) {
     player.closeFullscreenInterface()
 }
 
+/** N620/10 (05-12): 'eat <item id>' - five test scripts (probes/vespula_vrij_t4.sh e.a.) ate with 'as <p> eat 385', a command that
+ *  never existed (silently ignored). Runs the item's own Eat/Drink option through the real item path (as the client's click). */
+on_command("eat", Privilege.ADMIN_POWER) {
+    val id = player.getCommandArgs().firstOrNull()?.toIntOrNull()
+    val slot = if (id == null) -1 else player.inventory.rawItems.indexOfFirst { it?.id == id }
+    if (id == null || slot < 0) {
+        player.message("Usage: ::eat <item id> (the item in your inventory).")
+        return@on_command
+    }
+    val menu = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, id).inventoryMenu
+    val option = menu.indexOfFirst { it.equals("eat", true) || it.equals("drink", true) } + 1
+    if (option <= 0) {
+        player.message("Item $id has no Eat or Drink option.")
+        return@on_command
+    }
+    val item = player.inventory[slot]!!
+    player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+    player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+    player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT] = slot
+    if (!world.plugins.executeItem(player, item.id, option)) player.message("Item $id: no handler for option $option.")
+}
+
 /** TESTCMD-CLOSEALL: test scenarios start with 'closeall' (65 lines) but the command never existed (bound=false), so an open
  *  shop/store stayed up into the next scenario. Closes the main window, a tab-area replacement and an input dialog. */
 on_command("closeall", Privilege.ADMIN_POWER) {

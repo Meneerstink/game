@@ -1387,6 +1387,16 @@
   usage: "::petdrop <pet item id>"
   description: "Test tool: receive a pet exactly like a boss drop (collection log, Getting pet sound, world message; a duplicate gives nothing)."
   example: "::petdrop 24112"
+- name: closeall
+  rank: admin
+  usage: "::closeall"
+  description: "Test tool: closes the main window, a tab-area window and an input dialog (test scenarios start with it)."
+  example: "::closeall"
+- name: eat
+  rank: admin
+  usage: "::eat <item id>"
+  description: "Test tool: eats or drinks that item from your inventory through its own Eat/Drink option (as a click)."
+  example: "::eat 385"
 
 - name: toatest
   rank: admin

@@ -173,9 +173,15 @@ object TestLib {
         h: Int,
     ): Boolean = x in 1..16000 && z in 1..16000 && h in 0..3
 
-    /** The map around [t] was loaded (its chunk exists): 15-11 'tp 4 1' landed in nothing (no map = every tile 'standable'). */
+    /**
+     * The map around [t] exists: 15-11 'tp 4 1' landed in nothing (no map = every tile 'standable'). N620/08 (05-12): a chunk that
+     * was never visited (Revenant caves) is not loaded yet, so 'loaded' refused every first tp there - the cache's map file of the
+     * region counts too (read only: the chunk itself is made on the game thread when the player arrives).
+     */
     fun mapped(
         world: World,
         t: Tile,
-    ): Boolean = world.chunks.get(t, createIfNeeded = false) != null
+    ): Boolean =
+        world.chunks.get(t, createIfNeeded = false) != null ||
+            runCatching { world.filestore.data(net.runelite.cache.IndexType.MAPS.number, "m${t.x shr 6}_${t.z shr 6}") != null }.getOrDefault(false)
 }

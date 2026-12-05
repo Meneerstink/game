@@ -131,7 +131,8 @@ on_command("hud") {
         }
         "reset" -> {
             val plugin = args.getOrNull(1)
-            if (plugin != null && plugin !in ClientHudConfig.PLUGINS) return@on_command
+            // PKHOTKEYS-NIET-BEWAARD: the mirrored pages (pkhotkeys / gearswitcher) reset too.
+            if (plugin != null && plugin !in ClientHudConfig.PLUGINS && !ClientHudConfig.mirrored("$plugin.enabled")) return@on_command
             ClientHudConfig.reset(player, plugin)
         }
         in ClientHudConfig.PLUGINS -> {

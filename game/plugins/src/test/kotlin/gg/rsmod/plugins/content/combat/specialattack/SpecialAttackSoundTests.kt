@@ -57,6 +57,8 @@ class SpecialAttackSoundTests {
             Exemption.FrameSound("melee_specials.plugin.kts", "Items.DRAGON_SCIMITAR,", 12031),
             Exemption.FrameSound("instant_specials.plugin.kts", "Items.DRAGON_PICKAXE,", 12031),
             Exemption.FrameSound("melee_specials.plugin.kts", "Items.DRAGON_2H_SWORD)", 3157),
+            // Dogsword (DMM, 05-12): plays the Armadyl godsword special 11989, whose sequence carries frame sound 3865.
+            Exemption.FrameSound("dogsword.plugin.kts", "Dogsword.ITEM)", 11989),
             Exemption.Delegated(
                 "granite_maul.plugin.kts",
                 "GraniteMaul.smash(",

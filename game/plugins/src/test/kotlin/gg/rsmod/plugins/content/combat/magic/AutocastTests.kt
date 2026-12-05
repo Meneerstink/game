@@ -361,7 +361,9 @@ class AutocastTests {
         // (OSRS Wiki Calvar'ion/Strategies) - a boss mechanic on the victims, not equipment or spell selection.
         assertEquals(setOf("Combat.kt", "TormentedDemonCombatScript.kt", "NexCombatScript.kt", "Foods.kt", "consumables.plugin.kts", "GraniteMaul.kt", "deadman_breach.plugin.kts", "CalvarionCombat.kt",
             // N462 ToA Wardens/Zebak and N415 MA2 followers (the Justiciar's 3-tick sword while bound) set an npc's own attack delay.
-            "WardensCombat.kt", "ZebakCombat.kt", "MageArenaIIEncounter.kt"), sources)
+            "WardensCombat.kt", "ZebakCombat.kt", "MageArenaIIEncounter.kt",
+            // SIGIL-FERAL-FIGHTER (04-12): the Sigil of the Feral Fighter shortens the melee attack delay after an attack (OSRS DMM sigil).
+            "SigilCombat.kt"), sources)
     }
 
     @Test

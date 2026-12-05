@@ -384,6 +384,8 @@ class NewPlayerFoundationTests {
                 "SystemsSuite.kt", "TeamAccountPresets.kt",
                 // ::prayerbook (ADMIN_POWER test command, N482) unlocks the Curses for the staff tester only.
                 "commands.plugin.kts",
+                // FOTOBOTS (Photo Studio, 04-12): the staff's photo actors are never-saved bots (NEVER_SAVE_ATTR) that may pray Curses.
+                "PhotoStudio.kt",
             )
         val forbidden =
             listOf(
