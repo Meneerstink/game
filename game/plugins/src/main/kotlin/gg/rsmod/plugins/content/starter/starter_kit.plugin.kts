@@ -66,6 +66,11 @@ on_login {
         player.attr[CREATION_DATE] = System.currentTimeMillis()
 
         NewPlayerStart.grantStarterPack(player)
+        // NIGEL-UITLEG (owner 05-12): Nigel's short greeting, a moment after the world is loaded.
+        player.queue {
+            wait(3)
+            gg.rsmod.plugins.content.mechanics.deadman.NigelDialogue.greetNewPlayer(this)
+        }
 
         world.players.entries.filterNotNull().filter { it != player }.forEach {
             val color =

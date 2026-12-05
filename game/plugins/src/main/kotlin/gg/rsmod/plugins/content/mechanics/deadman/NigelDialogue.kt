@@ -45,6 +45,19 @@ object NigelDialogue {
         }
     }
 
+    /**
+     * NIGEL-UITLEG (owner 05-12 klikvraag 'Korte begroeting'): on a brand-new character's first login Nigel speaks by himself,
+     * a few lines on the essentials (safe zones and skulls, what a death costs); everything else stays in his Talk-to menu.
+     * Server rules as NigelDialogue's death answers: a player kill takes what you carry, the bank is never lost.
+     */
+    suspend fun greetNewPlayer(task: QueueTask) = with(task) {
+        val nigel = 15316
+        chatNpc("Welcome to Deadman Mode! I'm Nigel. Out here almost anyone can attack you, almost anywhere, so stay alert.", npc = nigel)
+        chatNpc("Cities and banks are safe zones with very strong guards. They attack anyone who has a PK skull.", npc = nigel)
+        chatNpc("If another player kills you, they get the items you carry. Your bank is never lost.", npc = nigel)
+        chatNpc("You'll find me by the Lumbridge graveyard. Talk to me any time to learn more or to buy Deadman rewards.", npc = nigel)
+    }
+
     /** One 'Select an option' menu of at most 5 rows; longer lists show 4 rows + 'More options...' and back. */
     private suspend fun QueueTask.paged(all: List<String>): String? {
         if (all.size <= 5) return all.getOrNull(options(*all.toTypedArray()) - 1)
