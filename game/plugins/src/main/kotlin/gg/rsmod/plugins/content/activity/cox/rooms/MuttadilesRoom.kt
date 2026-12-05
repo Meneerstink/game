@@ -75,7 +75,8 @@ class MuttadilesRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(rai
 
     private fun erratic(lg: Npc) {
         val sc = scaled(lg) ?: return
-        raiders().filter { world.random(1..3) == 1 }.forEach { p ->
+        val visible = raiders().filter { world.collision.raycast(lg.tile, it.tile, projectile = true) }
+        visible.filter { world.random(1..3) == 1 }.forEach { p ->
             val lands = fly(lg, p, 393, 61, 15, 62, 36, 5)
             areaSound(lg.tile, 162, radius = 15, delay = 10)
             attack(lg, p, CoxMonsters.maxHitFor(7561, sc, 25, CoxMonsters.MAG), CombatClass.MAGIC, delay = lands, protectedPercent = 33)
