@@ -315,6 +315,21 @@ class GrandExchangeOsrsButtonsTests {
     }
 
     @Test
+    fun `SPELER-20261205-3 aborted buy at max cash says the coin stack is full, not no space, and keeps the coins`() {
+        val service = newService()
+        val buyer = newPlayer(service, "buyer")
+        buyer.inventory.add(Items.COINS_995, Int.MAX_VALUE)
+        service.submit("buyer", OfferType.BUY, DRAGON_BONES, 12_000, 1, 0)
+        val offer = service.offerInSlot("buyer", 0)!!
+        service.cancel("buyer", offer.id)
+        assertEquals(0, GrandExchangeInterface.collectAll(buyer, toBank = false))
+        assertTrue(GrandExchangeInterface.MSG_MAX_COINS in messages(), messages().toString())
+        assertTrue(GrandExchangeInterface.MSG_NO_SPACE !in messages())
+        assertEquals(12_000L, service.offerInSlot("buyer", 0)!!.collectableCoins, "the refund stays in the box")
+        assertEquals(Int.MAX_VALUE, buyer.inventory.getItemCount(Items.COINS_995))
+    }
+
+    @Test
     fun `history keeps the newest 20 trades with the fee a sale paid`() {
         val service = newService()
         repeat(25) { i ->

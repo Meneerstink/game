@@ -167,6 +167,8 @@ object GrandExchangeInterface {
     const val MSG_ABORT = "Abort request acknowledged. Please be aware that your offer may have already been completed."
     const val MSG_UPDATED = "One or more of your Grand Exchange offers have been updated."
     const val MSG_NO_SPACE = "Not enough space in your inventory."
+    const val MSG_MAX_COINS = "You can't carry any more coins. The rest stays in the Grand Exchange - collect it to your bank."
+    const val MSG_MAX_STACK = "You can't carry any more of that item. The rest stays in the Grand Exchange - collect it to your bank."
     const val MSG_ITEMS_WAITING = "You have items waiting in your Grand Exchange collection box!"
     const val MSG_NOT_ENOUGH_COINS = "You don't have enough coins."
 
@@ -866,6 +868,19 @@ object GrandExchangeInterface {
      * that happens on the offer screen ([returnToIndex]) the player is taken back to the six offer boxes, as on OSRS
      * and in Novite (`GrandExchangeListener.collectItem` -> `sendSummary`), instead of staying on an empty offer page.
      */
+    /**
+     * SPELER-20261205-3 (owner 05-12 'not enough space in your inventory terwijl ik wel space heb'): with free slots the only
+     * reason an owed stack does not fit is the 2,147,483,647 stack cap (his coins were at max cash). Say that instead of the
+     * space message; what did not fit stays in the offer box either way.
+     */
+    internal fun noSpaceMessage(player: Player, itemId: Int): String {
+        val held = player.inventory.getItemCount(itemId).toLong()
+        if (player.inventory.freeSlotCount > 0 && held > 0) {
+            return if (itemId == Items.COINS_995) MSG_MAX_COINS else MSG_MAX_STACK
+        }
+        return MSG_NO_SPACE
+    }
+
     fun collect(
         player: Player,
         slot: Int,
@@ -887,7 +902,7 @@ object GrandExchangeInterface {
         val leftover = owed - added
         if (leftover > 0) {
             service.restoreCollectable(offer.id, if (coins) leftover else 0, if (coins) 0 else leftover.toInt())
-            player.message(MSG_NO_SPACE)
+            player.message(noSpaceMessage(player, deliverId))
         }
         // 2009scape collect: GE_COLLECT_COINS / GE_COLLECT_ITEMS, GE_TRADE_ERROR when nothing fitted.
         player.playSound(
@@ -920,6 +935,7 @@ object GrandExchangeInterface {
         var movedItems = 0
         var movedCoins = 0
         var blocked = false
+        var blockedId = -1
         for (slot in 0 until GrandExchangeService.SLOTS) {
             val offer = service.offerInSlot(username, slot) ?: continue
             for (coins in listOf(false, true)) {
@@ -938,6 +954,7 @@ object GrandExchangeInterface {
                 if (leftover > 0) {
                     service.restoreCollectable(offer.id, if (coins) leftover else 0, if (coins) 0 else leftover.toInt())
                     blocked = true
+                    if (blockedId == -1 || coins) blockedId = itemId
                 }
                 if (added > 0) {
                     if (coins) movedCoins++ else movedItems++
@@ -947,7 +964,7 @@ object GrandExchangeInterface {
             refresh(player, service, slot)
             player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username, slot)))
         }
-        if (blocked) player.message(if (toBank) gg.rsmod.plugins.content.inter.bank.Bank.BANK_FULL_MESSAGE else MSG_NO_SPACE)
+        if (blocked) player.message(if (toBank) gg.rsmod.plugins.content.inter.bank.Bank.BANK_FULL_MESSAGE else noSpaceMessage(player, blockedId))
         // 2009scape collect sounds, as [collect]: items before coins; GE_TRADE_ERROR when something owed did not fit at all.
         when {
             movedItems > 0 -> player.playSound(GrandExchangeSounds.COLLECT_ITEMS)
