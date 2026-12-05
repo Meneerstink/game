@@ -1335,6 +1335,9 @@ on_command("setlvl", Privilege.ADMIN_POWER) {
                 player.attr[LEVEL_UP_INCREMENT] = increment
                 world.plugins.executeSkillLevelUp(player)
             }
+            // N620/13 (05-12): a LOWER level never reached the level-up path, so the combat level stayed (a 'combat 3' test player was
+            // still 126 and no cowardly npc attacked him - WOESTIJN-AGGRO). Recalculate it for every change.
+            player.calculateAndSetCombatLevel()
             player.message(
                 "You have set your ${Skills.getSkillName(world, skill)} level to: $level!",
                 type = ChatMessageType.CONSOLE,
