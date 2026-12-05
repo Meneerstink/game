@@ -161,6 +161,74 @@ object PhotoStudio {
         player.queue { studio(player, scene) }
     }
 
+    /**
+     * FOTOBOTS punt 13 (owner 05-12 'het paneel met echte knoppen is belangrijk'): one button of the client's Photo Studio panel,
+     * sent as `hud photo <action> [args]`. Bot actions name the bot by its world index (from the roster).
+     */
+    fun panel(player: Player, args: List<String>) {
+        if (!available(player)) return
+        val scene = player.attr[SCENE] ?: Scene(player).also { player.attr[SCENE] = it }
+        player.sendOption(PLAYER_OPTION, PLAYER_OPTION_INDEX)
+        val action = args.getOrNull(0) ?: return
+        when (action) {
+            "spawn" -> {
+                val want = (args.getOrNull(1)?.toIntOrNull() ?: 1).coerceIn(1, MAX_ACTORS)
+                spawn(player, scene, minOf(want, scene.remaining))
+            }
+            "placeall" -> {
+                scene.placeQueue.clear()
+                scene.placeQueue.addAll(scene.actors)
+                if (scene.actors.isEmpty()) player.message("Spawn a photo bot first.") else placeNext(player, scene)
+            }
+            "bring" -> bring(player, scene)
+            "faceall" -> scene.actors.forEach { stopFight(it); it.faceTile(player.tile) }
+            "stopall" -> { scene.actors.forEach { stopFight(it) }; player.message("All photo bots stopped.") }
+            "clear" -> scene.actors.toList().forEach { remove(scene, it) }
+            "roster" -> pushRoster(scene)
+            "bot" -> {
+                val index = args.getOrNull(1)?.toIntOrNull() ?: return
+                val actor = scene.actors.firstOrNull { it.index == index } ?: return
+                val rest = args.drop(2)
+                when (rest.getOrNull(0)) {
+                    "place" -> {
+                        scene.placeQueue.clear()
+                        scene.placing = actor
+                        player.message("Click where you want ${actor.username} to stand.")
+                    }
+                    "face" -> { stopFight(actor); actor.faceTile(player.tile) }
+                    "stop" -> { stopFight(actor); player.message("${actor.username} stopped.") }
+                    "remove" -> remove(scene, actor)
+                    "copy" -> {
+                        slots.forEach { slot -> actor.equipment[slot.id] = player.equipment[slot.id]?.let(::Item) }
+                        refreshGear(actor)
+                    }
+                    "preset" -> {
+                        val presets = GearPresets.ALL.filter { it.worn.isNotEmpty() }
+                        rest.getOrNull(1)?.toIntOrNull()?.let { presets.getOrNull(it) }?.let { GearPresets.apply(actor, it) }
+                    }
+                    "overhead" -> setOverhead(actor, rest.getOrNull(1)?.toIntOrNull() ?: -1, rest.getOrNull(2)?.toIntOrNull() ?: -1)
+                    "eat" -> rest.getOrNull(1)?.toIntOrNull()?.let { if (!setEatBelow(actor, it)) player.message("Enter an HP level from 0 to ${actor.skills.getMaxLevel(Skills.CONSTITUTION)}.") }
+                    "attack" -> { player.closeModalInterface(); player.queue { attackMenu(player, scene, actor) } }
+                    "gear" -> { player.closeModalInterface(); player.queue { equipmentMenu(player, actor) } }
+                    "search" -> {
+                        val slot = slots.getOrNull(rest.getOrNull(1)?.toIntOrNull() ?: -1) ?: return
+                        player.closeModalInterface()
+                        player.queue { searchSlot(player, actor, slot) }
+                    }
+                    "unequip" -> {
+                        val slot = slots.getOrNull(rest.getOrNull(1)?.toIntOrNull() ?: -1) ?: return
+                        actor.equipment[slot.id] = null
+                        refreshGear(actor)
+                    }
+                }
+                pushRoster(scene)
+            }
+        }
+    }
+
+    /** Preset titles in panel order (`hud photo bot <i> preset <n>`). */
+    fun presetTitles(): List<String> = GearPresets.ALL.filter { it.worn.isNotEmpty() }.map { it.title.substringBefore(" (") }
+
     fun clickActor(player: Player, target: Player, attack: Boolean): Boolean {
         if (!available(player) || ownerOf(target) !== player || target !is Client || !near(player, target)) return false
         val scene = player.attr[SCENE] ?: return false
@@ -254,6 +322,14 @@ object PhotoStudio {
         }
         val pick = options(*(1..room).map { "Spawn $it" }.toTypedArray(), title = "How many photo bots?")
         if (pick !in 1..room) return
+        spawn(player, scene, pick)
+    }
+
+    private fun spawn(player: Player, scene: Scene, pick: Int) {
+        if (pick <= 0) {
+            player.message("The scene already has seven photo bots.")
+            return
+        }
         val positions = availableTiles(player).filter { tile -> scene.actors.none { it.tile == tile } }
         val used = player.world.players.entries.filterNotNull().map { it.username.lowercase() }.toMutableSet()
         repeat(pick) { offset ->
@@ -452,8 +528,19 @@ object PhotoStudio {
             PrayerBook.ANCIENT -> listOf("Deflect Melee", "Deflect Missiles", "Deflect Magic", "Soul Split", "Wrath")
             PrayerBook.RUINOUS -> listOf("Dampen Melee", "Dampen Ranged", "Dampen Magic", "Purge", "Wrath")
         }
-        val pick = options(*choices.toTypedArray(), title = "Select an overhead") - 1
-        if (pick !in choices.indices || !actor.isOnline) return
+        setOverhead(actor, index - 1, options(*choices.toTypedArray(), title = "Select an overhead") - 1)
+    }
+
+    /** book: 0 normal, 1 curses, 2 ruinous (-1 = all off); pick: 0..4 = protect melee/missiles/magic, smite/soul split/purge, retribution/wrath. */
+    internal fun setOverhead(actor: Client, bookIndex: Int, pick: Int) {
+        if (!actor.isOnline) return
+        if (bookIndex < 0) {
+            Prayers.deactivateAll(actor)
+            AncientCurses.deactivateAllCurses(actor)
+            return
+        }
+        val book = PrayerBook.values().getOrNull(bookIndex) ?: return
+        if (pick !in 0..4) return
         AncientCurses.setPhotoBook(actor, book)
         actor.setCurrentPrayerPoints(actor.skills.getMaxLevel(Skills.PRAYER))
         when (book) {
@@ -494,5 +581,11 @@ object PhotoStudio {
 
     private fun pushRoster(scene: Scene) {
         ClientHud.send(scene.director, "photoactors|${scene.actors.joinToString(",") { it.index.toString() }}")
+        // Panel rows: index:name:hp:maxhp:eatBelow:weapon (fields never hold ':' or ';').
+        val defs = scene.director.world.definitions
+        ClientHud.send(scene.director, "photoroster|" + scene.actors.joinToString(";") { a ->
+            val weapon = a.equipment[EquipmentType.WEAPON.id]?.getName(defs)?.replace(Regex("[:;|]"), " ") ?: "Unarmed"
+            "${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:${a.attr[EAT_BELOW] ?: 0}:$weapon"
+        } + "|" + presetTitles().joinToString(";") { it.replace(Regex("[:;|]"), " ") })
     }
 }

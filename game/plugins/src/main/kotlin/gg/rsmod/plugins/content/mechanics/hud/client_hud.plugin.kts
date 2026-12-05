@@ -86,7 +86,7 @@ on_command("hud") {
     val raw = player.getCommandArgs().toList()
     val args = raw.map { it.lowercase() }
     when (args.getOrNull(0)) {
-        "photo" -> PhotoStudio.open(player)
+        "photo" -> if (args.size > 1) PhotoStudio.panel(player, args.drop(1)) else PhotoStudio.open(player)
         null, "open" -> {
             // RUNELITE-PLUGINS-12: 'hud open xp|loot|quest|<plugin>' opens that panel / plugin config in the client
             ClientHud.send(player, args.getOrNull(1)?.let { "open|$it" } ?: "open")
