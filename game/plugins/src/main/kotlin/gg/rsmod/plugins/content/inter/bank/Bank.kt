@@ -33,6 +33,9 @@ class Bank {
         /** 762:17 op1 'Search'. */
         const val SEARCH_COMPONENT = 17
 
+        /** 762:45 the title ('Bank of RuneScape'; CS2 1479 writes the search term into it). */
+        const val TITLE_COMPONENT = 45
+
         /**
          * Varc 190 arms the search button: CS2 1449 binds 762:17's onVarcTransmit to script 1472 on varc 190, and 1472
          * only puts 'Search' + onOp 1471 back when varc 190 is true. 1471 (the click) clears it to 0, so the server has
@@ -514,9 +517,15 @@ class Bank {
              * 304). The note toggle used to be reset to Item on every open. 762:117/118 'Show Equipment Stats' is no
              * longer hidden - it now opens the equipment screen (see [showEquipmentStats]).
              */
-            if (player.getVarbit(Varbits.RESET_BANK_TAB_VIEW_INDEX) == 0) {
-                player.setVarbit(Varbits.RESET_BANK_TAB_VIEW_INDEX, 1)
-            }
+            /*
+             * BANK-ZOEK-NULL (05-12): ALWAYS send the viewed tab (varbit 4893 = tab + 1, 1 = main tab; donor Darkan
+             * Bank.refreshViewingTab on every open). The search button's CS2 1471 sets 4893 to 0 on the CLIENT only (search
+             * view); the server still held 1, so the old 'only when 0' check never resent it and the next open showed the
+             * search view: '(no search entered)' / "(search: 'null')" over an empty bank. CS2 1479 also writes the search into
+             * the title 762:45, so the plain title is put back too.
+             */
+            player.setVarbit(Varbits.RESET_BANK_TAB_VIEW_INDEX, 1)
+            player.setComponentText(BANK_INTERFACE_ID, TITLE_COMPONENT, "Bank of RuneScape")
             armSearch(player)
             refreshSpaceCounts(player, force = true)
         }
