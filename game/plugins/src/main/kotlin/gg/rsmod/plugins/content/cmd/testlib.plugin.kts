@@ -95,6 +95,20 @@ CommandServerCommands.handlers["skillxp"] = { _, a ->
 // Elder maul Pulverize -35% Defence, Dinh's bulwark Shield Bash -5%).
 // `kill <name>` (CoX breaktest 16-11): a hit of all the player's lifepoints + 10 with no source, as `toabot kill` does - a death that no
 // PvP rule blocks (a player's ::damage on a player is refused in guarded areas such as the raids).
+// BUGMELDINGEN-OKT-NOV/69 (05-12): put an item in a player's Collection Log as if it dropped (any log page), to photograph how an
+// obtained item looks. Testserver only.
+CommandServerCommands.handlers["clogadd"] = { _, a ->
+    val p = findPlayer(a)
+    val item = a.getOrNull(1)?.toIntOrNull()
+    when {
+        System.getProperty("rsps.testServer") != "true" -> "clogadd: testserver only"
+        p == null || item == null -> "usage: clogadd <name> <item id>"
+        else -> {
+            val fresh = gg.rsmod.plugins.content.quests.tab.CollectionLog.record(p, null, listOf(item to 1))
+            "clogadd ${p.username} $item: new=$fresh logged=${gg.rsmod.plugins.content.quests.tab.CollectionLog.entries(p).containsKey(item)}"
+        }
+    }
+}
 CommandServerCommands.handlers["kill"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
     if (p == null) "usage: kill <name>" else { p.hit(p.getCurrentLifepoints() + 10); "kill ${p.username}: hit ${p.getCurrentLifepoints() + 10}" }
