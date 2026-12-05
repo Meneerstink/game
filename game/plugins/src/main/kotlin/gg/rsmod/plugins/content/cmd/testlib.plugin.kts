@@ -372,6 +372,8 @@ CommandServerCommands.handlers["tp"] = { w, a ->
                 "REFUSED tp ${target.x},${target.z},${target.height}: cannot stand there" + (alt?.let { " - nearest standable ${it.x},${it.z},${it.height}" } ?: " - nothing standable within 6")
             } else {
                 p.moveTo(target)
+                // N620/12: a teleport rebuilds the map; a bot sends no MapBuildComplete, so the tp sets its tolerance clock itself.
+                p.attr[gg.rsmod.game.model.attr.LAST_MAP_BUILD_TIME] = w.currentCycle
                 TestLib.add(p, "tp ${target.x},${target.z},${target.height}")
                 // LESSEN-HULPMIDDELEN (1) TEGELCHECK (30-11, Dharok OP de sarcofaag gespawnd = proeffout 'no route'): met force zegt tp
                 // zelf dat de doeltegel geblokkeerd is (clipmap) of geen kaart heeft, met de dichtstbijzijnde staanbare tegel erbij.

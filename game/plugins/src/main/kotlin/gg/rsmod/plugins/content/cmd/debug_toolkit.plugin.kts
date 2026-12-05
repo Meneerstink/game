@@ -1044,6 +1044,9 @@ gg.rsmod.game.CommandServerCommands.handlers["botlogin"] = { w, a ->
             bot.privilege = w.privileges.get(gg.rsmod.game.service.serializer.TeamTestAccounts.PRIVILEGE_ID) ?: bot.privilege
         }
         cmdBots[name] = bot
+        // N620/12 (05-12): a bot never sends MapBuildComplete, so its aggression-tolerance clock stayed 0 and no npc attacked it once the
+        // server had run aggressiveTimer ticks. The login counts as the bot's map build (as the client's would).
+        bot.attr[gg.rsmod.game.model.attr.LAST_MAP_BUILD_TIME] = w.currentCycle
         "bot $name online at ${bot.tile.x},${bot.tile.z},${bot.tile.height}" + (if (at != asked) " (moved: ${asked.x},${asked.z} is not standable)" else "")
     }
 }
