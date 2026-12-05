@@ -44,7 +44,7 @@ class ToaCrondisTests {
     @Test fun `moving spears emit the OSRS area sound at the trap tile`() {
         val saved = ToaPuzzleReferences.crondis
         val defaults = CrondisDefaults.reference()
-        val trap = defaults.trapEvents.value.first { it.cueTile?.z == CrondisRoom.SOUTH_SPEARS_LAST }.copy(cycle = 1)
+        val trap = defaults.trapEvents.value.first { it.cueTile?.z == CrondisRoom.SOUTH_SPEARS_LAST }
         ToaPuzzleReferences.crondis = defaults.copy(trapEvents = ToaPuzzleReferences.Evidence(listOf(trap), "Isolated spear"))
         try {
             ToaPuzzleFixture(1, ToaPath.CRONDIS, ::CrondisRoom).use { f ->

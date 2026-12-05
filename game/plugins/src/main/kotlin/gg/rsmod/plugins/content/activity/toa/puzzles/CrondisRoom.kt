@@ -90,8 +90,8 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         if (index < 0 || !act(player)) return false
         val container = held[player.uid] ?: return false
         val tile = Tile(player.tile)
-        val fill = fill@{
-            if (!eligible(player) || player.tile != tile || player.inventory.rawItems.none { it === container }) return@fill
+        val fill = attemptFill@{
+            if (!eligible(player) || player.tile != tile || player.inventory.rawItems.none { it === container }) return@attemptFill
             val now = raid.world.currentCycle
             if (puzzle.fill(player.uid, index, now, ref.refillCycles.value[raid.roster.size - 1])) {
                 // OSRS gameplay: Kaoz OSRS DQ6FzzXdA4E, 08:30; only a successful refill announces it.
