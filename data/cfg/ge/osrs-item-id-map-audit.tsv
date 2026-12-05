@@ -83,9 +83,12 @@ local_id	our_name	osrs_id	osrs_name	rule
 191	Zamorak brew (2)	191	Zamorak brew(2)	same-id-name
 193	Zamorak brew (1)	193	Zamorak brew(1)	same-id-name
 197	Poison chalice	197	Poison chalice	same-id-name
+199	Grimy guam	199	Grimy guam leaf	same-id-noted-herb
 201	Grimy marrentill	201	Grimy marrentill	same-id-name
 203	Grimy tarromin	203	Grimy tarromin	same-id-name
 205	Grimy harralander	205	Grimy harralander	same-id-name
+207	Grimy ranarr	207	Grimy ranarr weed	same-id-noted-herb
+209	Grimy irit	209	Grimy irit leaf	same-id-noted-herb
 211	Grimy avantoe	211	Grimy avantoe	same-id-name
 213	Grimy kwuarm	213	Grimy kwuarm	same-id-name
 215	Grimy cadantine	215	Grimy cadantine	same-id-name
@@ -1180,6 +1183,7 @@ local_id	our_name	osrs_id	osrs_name	rule
 4166	Earmuffs	4166	Earmuffs	same-id-name
 4168	Nose peg	4168	Nose peg	same-id-name
 4170	Slayer's staff	4170	Slayer's staff	same-id-name
+4207	Crystal seed	4207	Crystal weapon seed	same-id-weapon-seed
 4298	H.a.m. shirt	4298	Ham shirt	same-id-model
 4300	H.a.m. robe	4300	Ham robe	same-id-model
 4302	H.a.m. hood	4302	Ham hood	same-id-model
@@ -1970,9 +1974,12 @@ local_id	our_name	osrs_id	osrs_name	rule
 7939	Tortoise shell	7939	Tortoise shell	same-id-name
 7944	Raw monkfish	7944	Raw monkfish	same-id-name
 7946	Monkfish	7946	Monkfish	same-id-name
+8007	Varrock teleport	8007	Varrock teleport (tablet)	same-id-model
 8008	Lumbridge teleport	8008	Lumbridge teleport (tablet)	same-id-model
 8009	Falador teleport	8009	Falador teleport (tablet)	same-id-model
+8010	Camelot teleport	8010	Camelot teleport (tablet)	same-id-model
 8011	Ardougne teleport	8011	Ardougne teleport (tablet)	same-id-model
+8012	Watchtower t'port	8012	Watchtower teleport (tablet)	same-id-model
 8014	Bones to bananas	8014	Bones to bananas (tablet)	same-id-model
 8015	Bones to peaches	8015	Bones to peaches (tablet)	same-id-model
 8016	Enchant sapphire	8016	Enchant sapphire or opal	same-id-model

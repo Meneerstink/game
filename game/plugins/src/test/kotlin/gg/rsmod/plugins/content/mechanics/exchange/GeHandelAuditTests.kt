@@ -151,5 +151,15 @@ class GeHandelAuditTests {
         assertEquals(emptyList(), full.filterNot { GrandExchangeInterface.exchangeable(item(it)) })
     }
 
+    @Test
+    fun `renamed herbs weapon seed and teleport tablets use the OSRS hourly price`() {
+        val book = OsrsPriceBook.checkedIn()
+        for (id in listOf(199, 207, 209, 4207, 8007, 8010, 8012)) {
+            val expected = assertNotNull(book.hourly[id], "$id should have OSRS price data")
+            assertTrue(expected > 1, "$id should have a useful guide price")
+            assertEquals(expected, OsrsGuidePrices.seed(item(id), book), "$id guide price")
+        }
+    }
+
     private data class Upstream(val name: String, val exchangeable: Boolean)
 }
