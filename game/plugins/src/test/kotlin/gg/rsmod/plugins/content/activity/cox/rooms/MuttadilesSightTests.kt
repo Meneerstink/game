@@ -63,4 +63,20 @@ class MuttadilesSightTests {
         assertTrue(attackTimed(room), "in range with sight the attack is timed")
         verify(exactly = 0) { mutt.walkTo(any<Tile>()) }
     }
+
+    @Test fun `only raiders in sight are eligible for submerged magic`() {
+        val hidden = mockk<Player>(relaxed = true)
+        val hiddenTile = Tile(3201, 3205)
+        every { hidden.tile } returns hiddenTile
+        every { world.collision.raycast(mutt.tile, raider.tile, projectile = true) } returns true
+        every { world.collision.raycast(mutt.tile, hiddenTile, projectile = true) } returns false
+        every { world.random(1..3) } returns 2 // neither eligible roll will actually launch a projectile
+        val room = room()
+        every { room.raiders() } returns listOf(hidden, raider)
+        every { room.scaled(mutt) } returns CoxScaled(100, IntArray(5), 25)
+
+        cls.getDeclaredMethod("erratic", Npc::class.java).apply { isAccessible = true }.invoke(room, mutt)
+
+        verify(exactly = 1) { world.random(1..3) }
+    }
 }
