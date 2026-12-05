@@ -62,7 +62,9 @@ class GeHandelAuditTests {
         val extra = mutableSetOf<Int>()
         for (id in definitions.getAllKeys(ItemDef::class.java)) {
             val def = item(id)
-            if (!def.grandExchange || !GrandExchangeInterface.exchangeable(def) || def.name.isBlank()) continue
+            if (!def.grandExchange || !GrandExchangeInterface.exchangeable(def) ||
+                def.name.isBlank() || def.name.equals("null", ignoreCase = true)
+            ) continue
             val name = OsrsGuidePrices.key(def.name)
             val osrsId = roster[id]?.takeIf { OsrsGuidePrices.key(it.first) == name }?.second
                 ?: mapped[id]?.takeIf { it in upstream }
@@ -132,10 +134,21 @@ class GeHandelAuditTests {
         )
         assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter { it.purchaseItem in pieces || it.resultItems.any(pieces::contains) })
         assertEquals(emptyList(), pieces.filter { GrandExchangeInterface.exchangeable(item(it)) })
-        assertEquals(emptyList(), pieces.filter { service().houseQuote(it) != null })
+        val service = service()
+        assertEquals(emptyList(), pieces.filter { service.houseQuote(it) != null })
         for (id in listOf(1891, 1897, 2289, 2293, 2297, 2325, 2327, 2323, 7170, 7178, 7188, 7198, 7208, 7218)) {
             assertTrue(GrandExchangeInterface.exchangeable(item(id)), "$id is a whole dish")
         }
+    }
+
+    @Test
+    fun `only four-dose kegs can be sold on the exchange`() {
+        val starts = 5771..5923 step 8
+        val partial = starts.flatMap { listOf(it, it + 2, it + 4) }.toSet()
+        val full = starts.map { it + 6 }
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter { it.purchaseItem in partial || it.resultItems.any(partial::contains) })
+        assertEquals(emptyList(), partial.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        assertEquals(emptyList(), full.filterNot { GrandExchangeInterface.exchangeable(item(it)) })
     }
 
     private data class Upstream(val name: String, val exchangeable: Boolean)
