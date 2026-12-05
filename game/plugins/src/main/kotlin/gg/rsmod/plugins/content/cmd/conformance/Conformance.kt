@@ -442,6 +442,9 @@ object Bots {
         bot.tile = tile
         bot.gameSystem = GameSystem(channel, world, bot, world.getService(GameService::class.java)!!)
         for (skill in 0..Skills.DUNGEONEERING) bot.skills.setBaseLevel(skill, 99)
+        // BOT-SAVE-XTEA (05-12): a real client's login request carries its map keys (Client.kt:152); a bot has none, so the first save
+        // (PersistExt.persistNow from a login hook) crashed on the lateinit currentXteaKeys and no bot save ever existed with -TestSaves.
+        bot.currentXteaKeys = IntArray(4)
         beforeLogin(bot)
         check(world.register(bot)) { "conformance bot not registered" }
         bot.login()
