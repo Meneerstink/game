@@ -99,13 +99,24 @@ object DeadmanHud {
     fun zoneText(player: Player): String {
         // DMM-HUD-OSRS (owner 04-12, his OSRS photo 'Schermafbeelding 2026-12-04 163402', video B0aty 1cCnKkMGLPc): while a new player's
         // protection runs, outside a guarded area the box reads [skull] / orange "Protection" / white "56min" (client DeadmanSkullHud).
+        // DMM-HUD-OSRS/02 (05-12, same video 3:20 + 8:00-9:40): inside a guarded area OSRS keeps "Protection" + minutes, under the
+        // crossed-out skull - not "Guarded" + bracket. Third field [GUARDED_FLAG] tells the client to draw that icon.
         val protection = protectionText(player)
-        if (protection != null && stateOf(player) != State.GUARDED) return TEXT_PROTECTION + FIELD_SEPARATOR + protection
+        if (protection != null) return protectionZoneText(protection, guarded = stateOf(player) == State.GUARDED)
         return zoneText(zoneLabel(player), hudCombatLevel(player), player.zoneTile().isMulti(player.world))
     }
 
-    /** OSRS HUD label of a player under beginner protection (outside a guarded area). */
+    /** OSRS HUD label of a player under beginner protection (in a guarded area too, then with [GUARDED_FLAG]). */
     const val TEXT_PROTECTION = "Protection"
+
+    /** Third 381:2 field of a protected player standing in a guarded area: the client draws the crossed-out skull. */
+    const val GUARDED_FLAG = "G"
+
+    /** "Protection|56min", plus "|G" in a guarded area (crossed-out skull). */
+    fun protectionZoneText(
+        minutes: String,
+        guarded: Boolean,
+    ): String = TEXT_PROTECTION + FIELD_SEPARATOR + minutes + if (guarded) "$FIELD_SEPARATOR$GUARDED_FLAG" else ""
 
     /** The beginner protection left as OSRS writes it under "Protection": whole minutes rounded up ("56min"), or null without it. */
     fun protectionText(player: Player): String? {

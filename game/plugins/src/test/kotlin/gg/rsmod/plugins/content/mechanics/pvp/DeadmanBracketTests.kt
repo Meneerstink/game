@@ -36,6 +36,10 @@ class DeadmanBracketTests {
         assertEquals("Deadman|71-90", DeadmanHud.zoneText(DeadmanHud.TEXT_DANGEROUS, 88, multi = false))
         assertEquals("Deadman|71-90|M", DeadmanHud.zoneText(DeadmanHud.TEXT_DANGEROUS, 88, multi = true))
         assertEquals("Level: 3|3-50|M", DeadmanHud.zoneText("Level: 3", 3, multi = true))
+        // DMM-HUD-OSRS/02 (OSRS video 1cCnKkMGLPc 3:20 + 8:00-9:40): protection stays "Protection" + minutes in a guarded area too,
+        // with the "G" flag for the crossed-out skull - never "Guarded" + bracket while protected.
+        assertEquals("Protection|56min", DeadmanHud.protectionZoneText("56min", guarded = false))
+        assertEquals("Protection|2min|G", DeadmanHud.protectionZoneText("2min", guarded = true))
     }
 
     @Test
