@@ -12,6 +12,12 @@ import kotlin.test.assertTrue
  */
 class PohBuildDataTests {
     @Test
+    fun `room cost line is red without enough coins and plain with them (poh_add_room_costupdate)`() {
+        assertTrue(PohBuildUi.costText(999, 1_000).startsWith("<col="), "too few coins: red")
+        assertEquals("1,000 coins", PohBuildUi.costText(1_000, 1_000), "exactly enough: plain (yellow) text")
+    }
+
+    @Test
     fun `dining tables are the OSRS table space list`() {
         val mahogany = PohBuild.DINING_TABLES.single { it.obj == 13298 }
         assertEquals(52, mahogany.level)

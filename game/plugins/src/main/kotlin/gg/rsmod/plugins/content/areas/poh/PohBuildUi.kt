@@ -73,12 +73,16 @@ object PohBuildUi {
     private suspend fun waitPick(
         task: QueueTask,
         interfaceId: Int,
+        everyTick: () -> Unit = {},
     ): Int? {
         val player = task.player
         player.attr[OPEN] = interfaceId
         player.attr[PICKED] = -1
         player.attr[WAITER] = task
-        task.wait { (player.attr[PICKED] ?: -1) >= 0 || !player.interfaces.isVisible(interfaceId) }
+        task.wait {
+            if (player.interfaces.isVisible(interfaceId)) everyTick()
+            (player.attr[PICKED] ?: -1) >= 0 || !player.interfaces.isVisible(interfaceId)
+        }
         val picked = player.attr[PICKED] ?: -1
         player.attr.remove(OPEN)
         player.attr.remove(PICKED)
@@ -95,24 +99,44 @@ object PohBuildUi {
         val player = task.player
         player.openInterface(ROOMS, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(ROOMS, CLOSE, -1..-1, OP1)
-        val coins = player.inventory.getItemCount(Items.COINS_995)
         ROOM_ROWS.indices.forEach { i ->
             val type = roomFor(i, plane) ?: return@forEach
             val row = Rooms.row(i)
             player.setComponentText(ROOMS, row + Rooms.ROW_NAME, "${PohBuildInterfaceImportTool.ROOM_ROWS[i].label}: Lvl ${type.level}")
-            val cost = "%,d coins".format(type.cost)
-            // [proc,poh_add_room_costupdate]: yellow with enough coins, red without.
-            player.setComponentText(ROOMS, row + Rooms.ROW_COST, if (coins < type.cost) "<col=$RED>$cost</col>" else cost)
             player.setInterfaceEvents(ROOMS, row, -1..-1, OP1)
         }
+        var shownCoins = -1
+        // BOUWKAMER-PRIJSKLEUR: OSRS runs [proc,poh_add_room_costupdate] again whenever the inventory changes while the menu is
+        // open (the cost turns yellow the moment the coins are there) - here every tick the coin count differs from the shown one.
+        val paintCosts = {
+            val coins = player.inventory.getItemCount(Items.COINS_995)
+            if (coins != shownCoins) {
+                shownCoins = coins
+                ROOM_ROWS.indices.forEach { i ->
+                    val type = roomFor(i, plane) ?: return@forEach
+                    // [proc,poh_add_room_costupdate]: yellow with enough coins, red without.
+                    player.setComponentText(ROOMS, Rooms.row(i) + Rooms.ROW_COST, costText(coins, type.cost))
+                }
+            }
+        }
+        paintCosts()
         player.runClientScript(
             DeathsOfficeInterfaceImportTool.SCROLL_SCRIPT,
             (ROOMS shl 16) or Rooms.LIST,
             (ROOMS shl 16) or Rooms.SCROLLBAR,
             maxOf(Rooms.SCROLL_HEIGHT, Rooms.LIST_H),
         )
-        val index = waitPick(task, ROOMS) ?: return null
+        val index = waitPick(task, ROOMS, paintCosts) ?: return null
         return roomFor(index, plane)
+    }
+
+    /** A room's cost line: "%,d coins", red when the player has fewer coins (poh_add_room_costupdate). */
+    internal fun costText(
+        coins: Int,
+        cost: Int,
+    ): String {
+        val text = "%,d coins".format(cost)
+        return if (coins < cost) "<col=$RED>$text</col>" else text
     }
 
     /** Plural for a material line ("Planks: 2", "Bolts of cloth: 2"). */
