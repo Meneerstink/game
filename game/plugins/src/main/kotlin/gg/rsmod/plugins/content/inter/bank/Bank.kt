@@ -510,7 +510,7 @@ class Bank {
             // Ops 1-10: the OSRS menu has 'Withdraw-All-but-1' at op8 and 'Placeholder' at op9 (placeholders: op8 'Release').
             player.setEvents(interfaceId = BANK_INTERFACE_ID, component = BANK_MAINTAB_COMPONENT, to = player.bank.capacity - 1, setting = BankOptions.BANK_ITEM_EVENTS)
             BankOptions.sendControls(player)
-            player.setEvents(interfaceId = INV_INTERFACE_ID, to = 27, setting = 0x25047E)
+            player.setEvents(interfaceId = INV_INTERFACE_ID, to = 27, setting = BankOptions.SIDE_INVENTORY_EVENTS)
 
             /*
              * E7: 'Withdraw as: Note' and the rearrange mode are kept between visits (OSRS; void persists varp 115 and

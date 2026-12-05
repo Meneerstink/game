@@ -146,6 +146,26 @@ on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CH
         return@p
     }
 
+    // SPELER-20261205-2 (OSRS Update:Eating in the Bank): op7 = the item's Eat/Drink (its inventory op 1), op8 = Wear/Wield
+    // (op 2); the 78 client only shows them for those words (RspsBank 1540). Same routes as a click in the inventory.
+    when (BankOptions.bankItemAction(opcode)) {
+        BankOptions.BankItemAction.CONSUME -> {
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+            player.attr[INTERACTING_ITEM_SLOT] = slot
+            world.plugins.executeItem(player, item.id, 1)
+            return@p
+        }
+        BankOptions.BankItemAction.EQUIP -> {
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+            player.attr[INTERACTING_ITEM_SLOT] = slot
+            gg.rsmod.game.action.EquipAction.equip(player, item, slot)
+            return@p
+        }
+        null -> {}
+    }
+
     // E7: OSRS layout (script 172) - op1 the default quantity of the bank's quantity toggle, then 1 / 5 / 10 / X / All.
     val amount = Bank.bankInventoryDepositAmount(player, opcode, player.inventory.getItemCount(item.id)) ?: return@p
     if (amount == -1) {
