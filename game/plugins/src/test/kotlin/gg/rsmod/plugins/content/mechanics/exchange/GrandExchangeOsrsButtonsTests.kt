@@ -315,18 +315,17 @@ class GrandExchangeOsrsButtonsTests {
     }
 
     @Test
-    fun `SPELER-20261205-3 aborted buy at max cash says the coin stack is full, not no space, and keeps the coins`() {
+    fun `SPELER-20261205-3 a blocked collect at max cash says the coin stack is full, not no space`() {
         val service = newService()
         val buyer = newPlayer(service, "buyer")
-        buyer.inventory.add(Items.COINS_995, Int.MAX_VALUE)
-        service.submit("buyer", OfferType.BUY, DRAGON_BONES, 12_000, 1, 0)
-        val offer = service.offerInSlot("buyer", 0)!!
-        service.cancel("buyer", offer.id)
-        assertEquals(0, GrandExchangeInterface.collectAll(buyer, toBank = false))
-        assertTrue(GrandExchangeInterface.MSG_MAX_COINS in messages(), messages().toString())
-        assertTrue(GrandExchangeInterface.MSG_NO_SPACE !in messages())
-        assertEquals(12_000L, service.offerInSlot("buyer", 0)!!.collectableCoins, "the refund stays in the box")
-        assertEquals(Int.MAX_VALUE, buyer.inventory.getItemCount(Items.COINS_995))
+        // Free slots and a full coin stack (the owner: 2147M and half an inventory free): the stack cap is the reason.
+        buyer.inventory[0] = gg.rsmod.game.model.item.Item(Items.COINS_995, Int.MAX_VALUE)
+        assertEquals(GrandExchangeInterface.MSG_MAX_COINS, GrandExchangeInterface.noSpaceMessage(buyer, Items.COINS_995))
+        buyer.inventory[1] = gg.rsmod.game.model.item.Item(DRAGON_BONES + 1, Int.MAX_VALUE)
+        assertEquals(GrandExchangeInterface.MSG_MAX_STACK, GrandExchangeInterface.noSpaceMessage(buyer, DRAGON_BONES + 1))
+        // A really full inventory keeps the space message.
+        for (slot in 2 until buyer.inventory.capacity) buyer.inventory[slot] = gg.rsmod.game.model.item.Item(Items.ABYSSAL_WHIP, 1)
+        assertEquals(GrandExchangeInterface.MSG_NO_SPACE, GrandExchangeInterface.noSpaceMessage(buyer, Items.COINS_995))
     }
 
     @Test

@@ -74,7 +74,12 @@ object AttunedSigilsUi {
         if (Sigils.mayClaimStart(player)) {
             Sigils.START_CHOICES.map { Row(it, RowAction.SELECT) }
         } else {
-            Sigils.attuned(player).map { Row(it, RowAction.UNATTUNE) } + Sigils.owned(player).map { Row(it, RowAction.ATTUNE) }
+            // SPELER-20261205-6 (owner 05-12 'laat alle sigils zien hij mag er maar 3 laten zien', choice '3 vol = alleen die 3'):
+            // with all 3 slots attuned the list is only those 3 (Select on another sigil could not succeed anyway); with a free
+            // slot the owned sigils follow with Select.
+            val on = Sigils.attuned(player)
+            on.map { Row(it, RowAction.UNATTUNE) } +
+                if (on.size >= Sigils.MAX_ATTUNED) emptyList() else Sigils.owned(player).map { Row(it, RowAction.ATTUNE) }
         }.take(AS.ROWS)
 
     /** The row title, as the OSRS window writes it: "Combat: Sigil of the Feral Fighter". */
