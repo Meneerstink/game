@@ -56,12 +56,16 @@ object PhotoStudio {
     private val ORDER = AttributeKey<Pawn>()
     private val PAUSED = AttributeKey<Boolean>()
     private val EAT_BELOW = AttributeKey<Int>()
+    /** FOTOBOTS 05-12 (owner 'Live, alleen voor mij'): on the live world only the owner's own accounts may direct photo bots. */
+    private val LIVE_DIRECTORS = setOf("anudd", "anudd2", "anudd22")
     private val names = listOf("Ashen Vale", "Mire Rowan", "Rook Ember", "Vera Flint", "Iris Gale", "Kestrel Oak", "Sable Wren")
     private val slots = EquipmentType.values
 
     internal class Scene(val director: Player) {
         val actors = mutableListOf<Client>()
         var placing: Client? = null
+        /** Bots still waiting for a tile after "Place all bots"; the next one is offered after each click. */
+        val placeQueue = ArrayDeque<Client>()
 
         val remaining: Int get() = MAX_ACTORS - actors.size
 
@@ -108,6 +112,8 @@ object PhotoStudio {
         actor.attr[NEVER_SAVE_ATTR] = true
         actor.attr[AncientCurses.UNLOCKED_ATTR] = true
         actor.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 0)
+        // FOTOBOTS punt 08: eat below half Hitpoints by default, so a staged fight lasts long enough to photograph.
+        actor.attr[EAT_BELOW] = actor.skills.getMaxLevel(Skills.CONSTITUTION) / 2
         actor.timers[upkeepTimer] = 1
     }
 
@@ -133,7 +139,8 @@ object PhotoStudio {
         ownerOf(attacker) != null && canAttack(attacker, target)
 
     private fun available(player: Player): Boolean =
-        System.getProperty("rsps.testServer") == "true" && player is Client && ownerOf(player) == null &&
+        player is Client && ownerOf(player) == null &&
+            (System.getProperty("rsps.testServer") == "true" || player.username.lowercase() in LIVE_DIRECTORS) &&
             player.world.privileges.isEligible(player.privilege, Privilege.ADMIN_POWER)
 
     fun login(player: Player) {
@@ -185,12 +192,27 @@ object PhotoStudio {
         actor.attr.remove(PAUSED)
         actor.faceTile(player.tile)
         player.message("${actor.username} placed.")
+        placeNext(player, scene)
         return true
+    }
+
+    /** Offers the next bot of a "Place all bots" round, skipping bots that left the scene. */
+    private fun placeNext(player: Player, scene: Scene) {
+        while (scene.placeQueue.isNotEmpty()) {
+            val next = scene.placeQueue.removeFirst()
+            if (next in scene.actors && next.isOnline) {
+                scene.placing = next
+                player.message("Click where ${next.username} should stand (${scene.placeQueue.size} more after this).")
+                return
+            }
+        }
     }
 
     private suspend fun QueueTask.studio(player: Player, scene: Scene) {
         while (player.attr[SCENE] === scene) {
-            when (options("Spawn bots", "Select a bot", "Bring bots here", "Remove all bots", "Close", title = "Photo Studio")) {
+            val count = scene.actors.size
+            when (options("Spawn bots ($count/$MAX_ACTORS)", "Select a bot", "Place all bots (click a tile each)", "Bring bots here",
+                "All bots face me", "Stop all fights", "Remove all bots", "Close", title = "Photo Studio")) {
                 1 -> spawnMenu(player, scene)
                 2 -> {
                     if (scene.actors.isEmpty()) player.message("Spawn a photo bot first.")
@@ -202,8 +224,19 @@ object PhotoStudio {
                         }
                     }
                 }
-                3 -> bring(player, scene)
-                4 -> {
+                3 -> {
+                    if (scene.actors.isEmpty()) player.message("Spawn a photo bot first.")
+                    else {
+                        scene.placeQueue.clear()
+                        scene.placeQueue.addAll(scene.actors)
+                        placeNext(player, scene)
+                        return
+                    }
+                }
+                4 -> bring(player, scene)
+                5 -> scene.actors.forEach { stopFight(it); it.faceTile(player.tile) }
+                6 -> { scene.actors.forEach { stopFight(it) }; player.message("All photo bots stopped.") }
+                7 -> {
                     if (options("Remove all bots", "Keep them", title = "Clear the scene?") == 1) {
                         scene.actors.toList().forEach { remove(scene, it) }
                     }
@@ -274,6 +307,7 @@ object PhotoStudio {
             when (options("Place on a tile", "Equipment", "Overhead prayer", "Attack", "Stop", "Eat below ${actor.attr[EAT_BELOW] ?: 0} HP", "Face me", "Remove bot", "Back",
                 title = actor.username)) {
                 1 -> {
+                    scene.placeQueue.clear()
                     scene.placing = actor
                     player.message("Click where you want ${actor.username} to stand.")
                     return true
@@ -450,6 +484,7 @@ object PhotoStudio {
 
     internal fun remove(scene: Scene, actor: Client) {
         if (scene.placing === actor) scene.placing = null
+        scene.placeQueue.remove(actor)
         scene.actors.filter { it.getCombatTarget() === actor || it.attr[ORDER] === actor }.forEach { stop(it) }
         scene.actors.remove(actor)
         stop(actor)
