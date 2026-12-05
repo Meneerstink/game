@@ -43,6 +43,18 @@ import gg.rsmod.plugins.content.mechanics.prayer.Prayer
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
 import gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers
 import gg.rsmod.plugins.content.mechanics.prayer.RuinousPrayer
+import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.attr.PHOTO_DEATH_HOOK
+import gg.rsmod.plugins.api.SkullIcon
+import gg.rsmod.plugins.content.combat.poison
+import gg.rsmod.plugins.content.combat.venom
+import gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance
+import gg.rsmod.plugins.content.mechanics.poison.Poison
+import gg.rsmod.plugins.content.mechanics.poison.Venom
+import gg.rsmod.plugins.content.mechanics.pvp.RiskSkull
+import gg.rsmod.plugins.content.skills.summoning.Familiar
+import gg.rsmod.plugins.content.skills.summoning.Pets
+import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
 
 /** Temporary, owner-directed cast for photography on the test world. */
 object PhotoStudio {
@@ -56,6 +68,18 @@ object PhotoStudio {
     private val ORDER = AttributeKey<Pawn>()
     private val PAUSED = AttributeKey<Boolean>()
     private val EAT_BELOW = AttributeKey<Int>()
+    /** FOTOBOTS 05-12 owner: a pet or Summoning familiar walking behind the bot. */
+    private val FOLLOWER = AttributeKey<Npc>()
+    /** The overhead last chosen in the studio (book * 5 + pick, -1 = none), so a saved scene keeps it. */
+    private val OVERHEAD = AttributeKey<Int>()
+    /** The skull colour chosen in the studio ("off" = the bot's real skull). */
+    private val SKULL = AttributeKey<String>()
+    private val SKULLS = linkedMapOf(
+        "bronze" to SkullIcon.DMM_VERY_LOW_RISK_SKULLED, "white" to SkullIcon.DMM_LOW_RISK_SKULLED,
+        "green" to SkullIcon.DMM_MEDIUM_RISK_SKULLED, "blue" to SkullIcon.DMM_HIGH_RISK_SKULLED,
+        "red" to SkullIcon.DMM_VERY_HIGH_RISK_SKULLED,
+    )
+    const val SAVE_SLOTS = 5
     /** FOTOBOTS 05-12 (owner 'Live, alleen voor mij'): on the live world only the owner's own accounts may direct photo bots. */
     private val LIVE_DIRECTORS = setOf("anudd", "anudd2", "anudd22")
     private val names = listOf("Ashen Vale", "Mire Rowan", "Rook Ember", "Vera Flint", "Iris Gale", "Kestrel Oak", "Sable Wren")
@@ -66,6 +90,10 @@ object PhotoStudio {
         var placing: Client? = null
         /** Bots still waiting for a tile after "Place all bots"; the next one is offered after each click. */
         val placeQueue = ArrayDeque<Client>()
+        /** The bot whose next target is the npc or bot the director clicks in the game. */
+        var targeting: Client? = null
+        /** Owner 05-12: a bot that dies leaves the scene after its death animation (off = it stands up again). */
+        var despawnOnDeath = true
 
         val remaining: Int get() = MAX_ACTORS - actors.size
 
@@ -114,7 +142,67 @@ object PhotoStudio {
         actor.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 0)
         // FOTOBOTS punt 08: eat below half Hitpoints by default, so a staged fight lasts long enough to photograph.
         actor.attr[EAT_BELOW] = actor.skills.getMaxLevel(Skills.CONSTITUTION) / 2
+        actor.attr[PHOTO_DEATH_HOOK] = { dead -> died(dead) }
         actor.timers[upkeepTimer] = 1
+    }
+
+    /** Called by the engine when a bot's death animation has played (FOTOBOTS 05-12: real fights, the loser leaves). */
+    private fun died(dead: Player) {
+        val actor = dead as? Client ?: return
+        val director = ownerOf(actor) ?: return
+        val scene = director.attr[SCENE] ?: return
+        if (actor !in scene.actors) return
+        scene.actors.filter { it !== actor && (it.attr[ORDER] === actor || it.getCombatTarget() === actor) }.forEach { stop(it) }
+        if (!scene.despawnOnDeath) {
+            pushRoster(scene)
+            return
+        }
+        director.message("${actor.username} died and left the scene.")
+        // One cycle later: the death task that called this hook must finish before the bot logs out.
+        director.world.queue {
+            wait(1)
+            if (actor in scene.actors) remove(scene, actor)
+        }
+    }
+
+    internal fun setGod(actor: Player, on: Boolean) {
+        actor.hitModifier = if (on) { hit -> hit.hitmarks.forEach { it.damage = 0 } } else null
+    }
+
+    internal fun setSkull(actor: Player, colour: String) {
+        val icon = SKULLS[colour]
+        if (icon == null) {
+            actor.attr.remove(SKULL)
+            actor.attr.remove(RiskSkull.ADMIN_ICON)
+        } else {
+            actor.attr[SKULL] = colour
+            actor.attr[RiskSkull.ADMIN_ICON] = icon.id
+        }
+        RiskSkull.refresh(actor)
+    }
+
+    internal fun setKeys(actor: Player, keys: Int) {
+        if (keys <= 0) actor.attr.remove(RiskSkull.ADMIN_KEYS) else actor.attr[RiskSkull.ADMIN_KEYS] = keys.coerceAtMost(5)
+        RiskSkull.refresh(actor)
+    }
+
+    /** A pet or familiar npc that follows [actor] (-1 = none). Only looks: it never fights, talks or carries anything. */
+    internal fun setFollower(actor: Player, npcId: Int) {
+        clearFollower(actor)
+        if (npcId < 0 || actor.world.definitions.getNullable(NpcDef::class.java, npcId) == null) return
+        val npc = Npc(actor, npcId, Familiar.placementTile(actor, npcId), actor.world)
+        npc.publicOwner = true
+        npc.ignoresEntityCollision = true
+        npc.respawnOverride = false
+        actor.world.spawn(npc)
+        npc.facePawn(actor)
+        actor.attr[FOLLOWER] = npc
+    }
+
+    private fun clearFollower(actor: Player) {
+        val npc = actor.attr[FOLLOWER] ?: return
+        actor.attr.remove(FOLLOWER)
+        if (actor.world.npcs.contains(npc)) actor.world.remove(npc)
     }
 
     internal fun setEatBelow(actor: Player, level: Int): Boolean {
@@ -132,6 +220,7 @@ object PhotoStudio {
     fun upkeep(actor: Player) {
         if (ownerOf(actor) == null || !actor.isOnline) return
         if (shouldEat(actor)) Foods.eat(actor, Food.SHARK)
+        actor.attr[FOLLOWER]?.let { npc -> if (actor.world.npcs.contains(npc) && actor.isAlive()) Familiar.follow(actor, npc) }
         actor.timers[upkeepTimer] = 1
     }
 
@@ -185,6 +274,25 @@ object PhotoStudio {
             "stopall" -> { scene.actors.forEach { stopFight(it) }; player.message("All photo bots stopped.") }
             "clear" -> scene.actors.toList().forEach { remove(scene, it) }
             "roster" -> pushRoster(scene)
+            "deaths" -> {
+                scene.despawnOnDeath = args.getOrNull(1) != "off"
+                player.message(if (scene.despawnOnDeath) "A photo bot that dies now leaves the scene." else "A photo bot that dies now stands up again.")
+                pushRoster(scene)
+            }
+            "eatall" -> {
+                val level = args.getOrNull(1)?.toIntOrNull() ?: return
+                scene.actors.forEach { setEatBelow(it, if (level < 0) it.skills.getMaxLevel(Skills.CONSTITUTION) / 2 else level.coerceAtMost(it.skills.getMaxLevel(Skills.CONSTITUTION))) }
+                player.message(if (level == 0) "Fight to the death: the photo bots no longer eat." else "The photo bots eat again below half Hitpoints.")
+                pushRoster(scene)
+            }
+            "godall" -> {
+                val on = args.getOrNull(1) == "on"
+                scene.actors.forEach { setGod(it, on) }
+                player.message(if (on) "God mode on for every photo bot: they take no damage." else "God mode off: the photo bots lose Hitpoints again.")
+                pushRoster(scene)
+            }
+            "save" -> args.getOrNull(1)?.toIntOrNull()?.let { save(player, scene, it) }
+            "load" -> args.getOrNull(1)?.toIntOrNull()?.let { load(player, scene, it) }
             "bot" -> {
                 val index = args.getOrNull(1)?.toIntOrNull() ?: return
                 val actor = scene.actors.firstOrNull { it.index == index } ?: return
@@ -220,6 +328,30 @@ object PhotoStudio {
                         actor.equipment[slot.id] = null
                         refreshGear(actor)
                     }
+                    "target" -> {
+                        scene.placing = null
+                        scene.placeQueue.clear()
+                        scene.targeting = actor
+                        player.message("Click the monster (or photo bot) ${actor.username} should attack.")
+                    }
+                    "god" -> setGod(actor, rest.getOrNull(1) == "on")
+                    "skull" -> setSkull(actor, rest.getOrNull(1) ?: "off")
+                    "keys" -> setKeys(actor, rest.getOrNull(1)?.toIntOrNull() ?: 0)
+                    "follower" -> { player.closeModalInterface(); player.queue { followerMenu(player, actor) } }
+                    "nofollower" -> clearFollower(actor)
+                    "poison" -> actor.poison(6)
+                    "venom" -> actor.venom()
+                    "cure" -> { Poison.cure(actor); Venom.cure(actor, 0, announce = false) }
+                    "veng" -> {
+                        // Lunar Vengeance look (lunar_spells: animation 4410, graphic 726 height 96); the next hit says "Taste vengeance!".
+                        Vengeance.prime(actor)
+                        actor.animate(4410)
+                        actor.graphic(726, 96)
+                    }
+                    "say" -> {
+                        val text = rest.drop(1).joinToString(" ").replace(Regex("[|<>]"), "").trim().take(80)
+                        if (text.isNotEmpty()) actor.forceChat(text)
+                    }
                 }
                 pushRoster(scene)
             }
@@ -233,6 +365,12 @@ object PhotoStudio {
         if (!available(player) || ownerOf(target) !== player || target !is Client || !near(player, target)) return false
         val scene = player.attr[SCENE] ?: return false
         if (target !in scene.actors) return false
+        val attacker = scene.targeting
+        if (attacker != null && attacker !== target && attacker in scene.actors) {
+            scene.targeting = null
+            startAttack(player, scene, attacker, target)
+            return true
+        }
         scene.placing = null
         player.closeModalInterface()
         player.fullInterruption(movement = true, interactions = true, queue = true)
@@ -426,8 +564,29 @@ object PhotoStudio {
         }
         val pick = options(*choices.map { it.first }.toTypedArray(), title = "Who should ${actor.username} attack?")
         val target = choices.getOrNull(pick - 1)?.second ?: return
+        startAttack(player, scene, actor, target)
+    }
+
+    /** The director clicked an npc while a bot waits for its target ("Attack (click)" in the panel). */
+    fun clickNpc(player: Player, npc: Npc): Boolean {
+        val scene = player.attr[SCENE] ?: return false
+        val actor = scene.targeting ?: return false
+        scene.targeting = null
+        if (!available(player) || actor !in scene.actors) return false
+        if (npc.owner != null && npc.owner !== player || !npc.def.isAttackable() || npc.combatDef.lifepoints == -1) {
+            player.message("${actor.username} cannot attack that.")
+            return true
+        }
+        startAttack(player, scene, actor, npc)
+        return true
+    }
+
+    private fun startAttack(player: Player, scene: Scene, actor: Client, target: Pawn) {
         if (actor !in scene.actors || !near(player, actor) || !near(actor, target) || !target.isAlive() ||
-            (target is Npc && !target.isSpawned()) || (target is Player && target !in scene.actors)) return
+            (target is Npc && !target.isSpawned()) || (target is Player && target !in scene.actors)) {
+            player.message("${actor.username} is too far away from that target (bring them closer first).")
+            return
+        }
         if (actor.getCombatTarget() === target) return
         stopFight(actor)
         actor.attr.remove(PAUSED)
@@ -537,10 +696,12 @@ object PhotoStudio {
         if (bookIndex < 0) {
             Prayers.deactivateAll(actor)
             AncientCurses.deactivateAllCurses(actor)
+            actor.attr.remove(OVERHEAD)
             return
         }
         val book = PrayerBook.values().getOrNull(bookIndex) ?: return
         if (pick !in 0..4) return
+        actor.attr[OVERHEAD] = bookIndex * 5 + pick
         AncientCurses.setPhotoBook(actor, book)
         actor.setCurrentPrayerPoints(actor.skills.getMaxLevel(Skills.PRAYER))
         when (book) {
@@ -571,7 +732,9 @@ object PhotoStudio {
 
     internal fun remove(scene: Scene, actor: Client) {
         if (scene.placing === actor) scene.placing = null
+        if (scene.targeting === actor) scene.targeting = null
         scene.placeQueue.remove(actor)
+        clearFollower(actor)
         scene.actors.filter { it.getCombatTarget() === actor || it.attr[ORDER] === actor }.forEach { stop(it) }
         scene.actors.remove(actor)
         stop(actor)
@@ -584,12 +747,125 @@ object PhotoStudio {
         // Panel: one reset, then one short message per bot and per preset (a hud payload over ~240 chars is dropped whole).
         // Bot row: index:name:hp:maxhp:eatBelow:weapon (fields never hold ':' or '|').
         val defs = scene.director.world.definitions
-        ClientHud.send(scene.director, "photoroster|")
+        // Scene row: despawnOnDeath (1/0). Bot row: index:name:hp:maxhp:eatBelow:weapon:god:skull:keys:follower.
+        // Gear row (one per worn slot): index:slot:item name.
+        ClientHud.send(scene.director, "photoroster|${if (scene.despawnOnDeath) 1 else 0}")
+        fun clean(text: String, max: Int) = text.replace(Regex("[:;|]"), " ").take(max)
         scene.actors.forEach { a ->
-            val weapon = (a.equipment[EquipmentType.WEAPON.id]?.getName(defs) ?: "Unarmed").replace(Regex("[:;|]"), " ").take(40)
+            val weapon = clean(a.equipment[EquipmentType.WEAPON.id]?.getName(defs) ?: "Unarmed", 40)
+            val follower = a.attr[FOLLOWER]?.takeIf { a.world.npcs.contains(it) }?.let { clean(it.def.name, 30) } ?: ""
             ClientHud.send(scene.director,
-                "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:${a.attr[EAT_BELOW] ?: 0}:$weapon")
+                "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:" +
+                    "${a.attr[EAT_BELOW] ?: 0}:$weapon:${if (a.hitModifier != null) 1 else 0}:${a.attr[SKULL] ?: "off"}:" +
+                    "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower")
+            slots.forEachIndexed { i, slot ->
+                a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
+            }
         }
-        presetTitles().forEach { ClientHud.send(scene.director, "photopreset|" + it.replace(Regex("[:;|]"), " ").take(60)) }
+        presetTitles().forEach { ClientHud.send(scene.director, "photopreset|" + clean(it, 60)) }
+    }
+
+    /** Pet or Summoning familiar behind a bot: type part of the name, pick one. */
+    private suspend fun QueueTask.followerMenu(player: Player, actor: Client) {
+        val kind = options("A pet", "A Summoning familiar", "No follower", "Back", title = "Follower for ${actor.username}")
+        if (kind == 3) {
+            clearFollower(actor)
+            scenePush(player)
+            return
+        }
+        if (kind !in 1..2) return
+        val name = inputString(if (kind == 1) "Pet name (part of it)" else "Familiar name (part of it)").trim()
+        if (name.length < 2) return
+        val defs = player.world.definitions
+        val found: List<Pair<String, Int>> = if (kind == 1) {
+            Pets.allVariants().filter { it.name.contains(name, ignoreCase = true) || it.pet.contains(name, ignoreCase = true) }
+                .distinctBy { it.npc }.map { it.name to it.npc }
+        } else {
+            SummoningPouchData.values.map { (defs.getNullable(NpcDef::class.java, it.npc)?.name ?: it.name) to it.npc }
+                .filter { it.first.contains(name, ignoreCase = true) }.distinctBy { it.second }
+        }.sortedBy { it.first }.take(20)
+        if (found.isEmpty()) {
+            player.message("Nothing matches '$name'.")
+            return
+        }
+        val pick = options(*found.map { "${it.first} [${it.second}]" }.toTypedArray(), title = "Choose the follower")
+        val npc = found.getOrNull(pick - 1)?.second ?: return
+        if (actor.isOnline) setFollower(actor, npc)
+        scenePush(player)
+    }
+
+    private fun scenePush(player: Player) {
+        player.attr[SCENE]?.let { pushRoster(it) }
+    }
+
+    // ---- saving a scene (owner 05-12 'en saven van de instellingen') --------------------------------------------------------
+    // One file per director and slot: data/photostudio/<name>-<slot>.txt, a line per bot:
+    // dx|dz|gear (id x amount per slot, '-' empty)|overhead|skull|keys|eatBelow|follower npc|god.
+    // Positions are relative to the director, so a saved scene can be loaded anywhere.
+
+    private fun sceneFile(player: Player, slot: Int) =
+        java.io.File("data/photostudio", "${player.username.lowercase().replace(Regex("[^a-z0-9_]"), "_")}-$slot.txt")
+
+    private fun save(player: Player, scene: Scene, slot: Int) {
+        if (slot !in 1..SAVE_SLOTS) return
+        if (scene.actors.isEmpty()) {
+            player.message("There are no photo bots to save.")
+            return
+        }
+        val lines = scene.actors.map { a ->
+            val gear = slots.joinToString(",") { s -> a.equipment[s.id]?.let { "${it.id}x${it.amount}" } ?: "-" }
+            listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
+                a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
+                if (a.hitModifier != null) 1 else 0).joinToString("|")
+        }
+        val file = sceneFile(player, slot)
+        try {
+            file.parentFile.mkdirs()
+            file.writeText(lines.joinToString("\n") + "\n")
+            player.message("Scene $slot saved: ${lines.size} photo bot(s) with their gear, overheads, skulls, keys, followers and places.")
+        } catch (e: java.io.IOException) {
+            player.message("Scene $slot could not be saved.")
+        }
+    }
+
+    private fun load(player: Player, scene: Scene, slot: Int) {
+        if (slot !in 1..SAVE_SLOTS) return
+        val file = sceneFile(player, slot)
+        val lines = try {
+            if (file.exists()) file.readLines().filter { it.isNotBlank() }.take(MAX_ACTORS) else emptyList()
+        } catch (e: java.io.IOException) {
+            emptyList()
+        }
+        if (lines.isEmpty()) {
+            player.message("Scene $slot is empty: save a scene there first.")
+            return
+        }
+        scene.actors.toList().forEach { remove(scene, it) }
+        spawn(player, scene, lines.size)
+        scene.actors.zip(lines).forEach { (actor, line) -> runCatching { applySaved(player, actor, line) } }
+        pushRoster(scene)
+        player.message("Scene $slot loaded: ${scene.actors.size} photo bot(s).")
+    }
+
+    private fun applySaved(player: Player, actor: Client, line: String) {
+        val f = line.split('|')
+        val gear = f[2].split(',')
+        slots.forEachIndexed { i, slot ->
+            val g = gear.getOrNull(i)
+            actor.equipment[slot.id] = if (g == null || g == "-") null else g.split('x').let { Item(it[0].toInt(), it.getOrNull(1)?.toIntOrNull() ?: 1) }
+        }
+        refreshGear(actor)
+        val overhead = f[3].toInt()
+        if (overhead >= 0) setOverhead(actor, overhead / 5, overhead % 5) else setOverhead(actor, -1, -1)
+        setSkull(actor, f[4])
+        setKeys(actor, f[5].toInt())
+        setEatBelow(actor, f[6].toInt())
+        setFollower(actor, f[7].toInt())
+        setGod(actor, f.getOrNull(8) == "1")
+        val tile = player.tile.transform(f[0].toInt(), f[1].toInt(), 0)
+        if (player.world.instanceAllocator.getMap(tile) === player.world.instanceAllocator.getMap(player.tile) && canStand(player, tile)) {
+            actor.teleportTo(tile)
+        }
+        actor.faceTile(player.tile)
     }
 }

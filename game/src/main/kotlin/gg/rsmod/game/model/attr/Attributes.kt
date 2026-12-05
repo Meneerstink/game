@@ -183,6 +183,9 @@ val PVP_AGGRESSOR_ATTR = AttributeKey<WeakReference<Player>>(resetOnDeath = true
 /** Temporary test-world actor whose combat must never award progression or loot. */
 val PHOTO_ACTOR_ATTR = AttributeKey<Boolean>()
 
+/** FOTOBOTS 05-12: called when a photo actor's death animation has played (the Photo Studio despawns it). */
+val PHOTO_DEATH_HOOK = AttributeKey<(Player) -> Unit>()
+
 /**
  * The [Pawn] that killed another pawn.
  */

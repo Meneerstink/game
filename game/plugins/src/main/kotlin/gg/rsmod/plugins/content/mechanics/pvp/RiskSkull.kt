@@ -74,6 +74,9 @@ import gg.rsmod.plugins.content.mechanics.death.ItemRiskValueProvider
      */
     val ADMIN_ICON = gg.rsmod.game.model.attr.AttributeKey<Int>()
 
+    /** FOTOBOTS 05-12 (owner 'keys op hun hoofd ... alsof ze kills hebben'): forced loot-key count on the head icon (0-5), photos only. */
+    val ADMIN_KEYS = gg.rsmod.game.model.attr.AttributeKey<Int>()
+
     /** The dark-eyed tier [player] shows right now: live in a dangerous area, frozen in a safe one (bronze if never seen). */
     fun tierNow(
         player: Player,
@@ -123,7 +126,7 @@ import gg.rsmod.plugins.content.mechanics.death.ItemRiskValueProvider
         player: Player,
         valueProvider: ItemRiskValueProvider = DeathRules.rankValue(player.world),
     ) {
-        val keys = heldKeys(player)
+        val keys = player.attr[ADMIN_KEYS]?.coerceIn(0, LootKeys.MAX_KEYS) ?: heldKeys(player)
         var changed = false
         if (player.lootKeyIcons != keys) {
             player.lootKeyIcons = keys

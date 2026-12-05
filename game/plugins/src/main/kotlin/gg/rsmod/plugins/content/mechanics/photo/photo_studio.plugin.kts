@@ -8,6 +8,7 @@ on_world_init {
     ClickMapHandler.consumeTileClick = PhotoStudio::clickTile
     OpPlayer2Handler.consumePlayerOption = { player, target -> PhotoStudio.clickActor(player, target, attack = true) }
     OpPlayer8Handler.consumePlayerOption = { player, target -> PhotoStudio.clickActor(player, target, attack = false) }
+    gg.rsmod.game.message.handler.NpcClickConsumer.consume = { player, npc -> PhotoStudio.clickNpc(player, npc) }
 }
 
 on_login { PhotoStudio.login(player) }

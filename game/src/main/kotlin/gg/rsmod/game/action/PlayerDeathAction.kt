@@ -115,6 +115,7 @@ object PlayerDeathAction : KLogging() {
             player.damageMap.reset()
             player.clearHits()
             player.unlock()
+            player.attr[gg.rsmod.game.model.attr.PHOTO_DEATH_HOOK]?.invoke(player)
             return
         }
         // Void PlayerDeath: the death animation plays out first, then the death jingle and the items (owner 2026-10-04 030147:

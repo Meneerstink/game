@@ -20,6 +20,7 @@ class OpNpc4Handler : MessageHandler<OpNpc4Message> {
         message: OpNpc4Message,
     ) {
         val npc = world.npcs[message.index] ?: return
+        if (NpcClickConsumer.consume?.invoke(client, npc) == true) return
 
         if (!client.lock.canNpcInteract()) {
             return

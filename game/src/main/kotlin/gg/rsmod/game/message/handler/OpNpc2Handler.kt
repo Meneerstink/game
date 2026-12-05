@@ -22,6 +22,7 @@ class OpNpc2Handler : MessageHandler<OpNpc2Message> {
         message: OpNpc2Message,
     ) {
         val npc = world.npcs[message.index] ?: return
+        if (NpcClickConsumer.consume?.invoke(client, npc) == true) return
 
         // The client sends op 2 for whatever the npc's second option is. Only "Attack" (or no option) attacks; any
         // other second option ("Quest choices" on the Quest Tutor, cache npcs with "Trade" there) is an interaction

@@ -307,6 +307,9 @@ object Pets {
 
     fun variantOfNpc(npc: Int): Variant? = byNpc[npc] ?: baseOf[npc]?.let { byNpc[it] }
 
+    /** Every pet variant (Photo Studio follower search). */
+    fun allVariants(): List<Variant> = byPet.values.flatten()
+
     fun variantsOf(pet: String): List<Variant> = byPet[pet] ?: emptyList()
 
     /** The pet's first variant: the one a boss drops and a shop sells. */
