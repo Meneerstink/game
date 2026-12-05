@@ -6,6 +6,7 @@ import gg.rsmod.game.model.Area
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
 import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Npc
@@ -17,6 +18,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.scrolls.ClueScrollTier
 import io.mockk.*
+import java.lang.ref.WeakReference
 import kotlin.test.*
 
 class MimicEncounterTests {
@@ -89,6 +91,29 @@ class MimicEncounterTests {
             assertEquals(0,chunk.rot)
         }
         assertFailsWith<IllegalArgumentException> { MimicEncounter.sourceChunks(10819) }
+    }
+
+    @Test fun `live minions resume fighting the owner when their combat target clears`() {
+        val a = account()
+        assertTrue(MimicEncounter.enter(a.player, a.casket, cacheReady) { _, _ -> a.idle })
+        every { a.player.isOnline } returns true
+        every { a.player.tile } returns Tile(6431, 6426, 1)
+        val boss = mockk<Npc>(relaxed = true)
+        every { boss.id } returns Npcs.THE_MIMIC_14402
+        every { boss.tile } returns Tile(6435, 6430, 1)
+        MimicEncounter.challenge(a.player, a.idle) { boss }
+
+        val minion = mockk<Npc>(relaxed = true)
+        every { minion.isSpawned() } returns true
+        every { minion.attr } returns AttributeMap()
+        assertNotNull(MimicEncounter.session(a.player)).minions.add(minion)
+
+        MimicEncounter.cycle(a.world)
+        verify(exactly = 1) { minion.attack(a.player, notifyRefusal = false) }
+
+        minion.attr[COMBAT_TARGET_FOCUS_ATTR] = WeakReference(a.player)
+        MimicEncounter.cycle(a.world)
+        verify(exactly = 1) { minion.attack(a.player, notifyRefusal = false) }
     }
 
     @Test fun `refused passive spawn releases the room without a token failure or teleport`() {
