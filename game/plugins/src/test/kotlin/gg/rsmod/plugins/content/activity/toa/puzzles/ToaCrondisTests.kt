@@ -309,10 +309,11 @@ class ToaCrondisTests {
         verify(exactly = 0) { actor.combatDef = any() }
         verify(exactly = 0) { actor.setCurrentLifepoints(any()) }
     }
-    @Test fun `solo and eight player palms can be completed with conserved water`() {
-        for (size in listOf(1, 8)) {
+    @Test fun `palms of all OSRS party sizes can be completed with conserved water`() {
+        listOf(175, 350, 525, 700, 875, 1050, 1225, 1400).forEachIndexed { index, requiredWater ->
+            val size = index + 1
             val state = CrondisPuzzle<Int>(size)
-            assertEquals(175 + 125 * (size - 1), state.requiredWater) // OSRS Strategies:783 (RAIDTIJD-OSRS: 100%)
+            assertEquals(requiredWater, state.requiredWater, "Palm water for a party of $size")
             (0 until size).forEach { state.container(it, Any()) }
             var cycle = 0
             var delivered = 0.0
