@@ -3,12 +3,23 @@ package gg.rsmod.plugins.content.areas.watson
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.plugins.api.NpcSkills
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.NPC_ATTACK_BONUS_INDEX
 import gg.rsmod.plugins.api.ext.NPC_STRENGTH_BONUS_INDEX
+import java.io.File
 import kotlin.test.*
 
 /** Exercise the built combat definition: a text check missed 23 HP instead of 230. */
 class TheMimicCombatDefTests {
+    @Test fun `both Mimic NPCs have the OSRS examine in server metadata`() {
+        val metadata = File("../../data/cfg/npcs.yml").readLines()
+        for (id in listOf(Npcs.THE_MIMIC, Npcs.THE_MIMIC_14402)) {
+            val row = metadata.indexOf("- id: $id")
+            assertTrue(row >= 0, "Missing examine metadata for NPC $id")
+            assertEquals("  examine: \"Oh great, it's a casket that's come to life.\"", metadata[row + 1])
+        }
+    }
+
     @Test fun `runtime stats and bonuses match the Wiki in real HP units`() {
         val def = MimicCombat.definition()
         assertEquals(230, def.lifepoints)
