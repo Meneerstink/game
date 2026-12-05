@@ -294,8 +294,7 @@ object PhotoStudio {
             "save" -> args.getOrNull(1)?.toIntOrNull()?.let { save(player, scene, it) }
             "load" -> args.getOrNull(1)?.toIntOrNull()?.let { load(player, scene, it) }
             "bot" -> {
-                val index = args.getOrNull(1)?.toIntOrNull() ?: return
-                val actor = scene.actors.firstOrNull { it.index == index } ?: return
+                val actor = botArg(scene, args.getOrNull(1)) ?: return
                 val rest = args.drop(2)
                 when (rest.getOrNull(0)) {
                     "place" -> {
@@ -337,7 +336,11 @@ object PhotoStudio {
                     "god" -> setGod(actor, rest.getOrNull(1) == "on")
                     "skull" -> setSkull(actor, rest.getOrNull(1) ?: "off")
                     "keys" -> setKeys(actor, rest.getOrNull(1)?.toIntOrNull() ?: 0)
-                    "follower" -> { player.closeModalInterface(); player.queue { followerMenu(player, actor) } }
+                    "follower" -> {
+                        val npcId = rest.getOrNull(1)?.toIntOrNull()
+                        if (npcId != null) setFollower(actor, npcId) else { player.closeModalInterface(); player.queue { followerMenu(player, actor) } }
+                    }
+                    "attackbot" -> botArg(scene, rest.getOrNull(1))?.takeIf { it !== actor }?.let { startAttack(player, scene, actor, it) }
                     "nofollower" -> clearFollower(actor)
                     "poison" -> actor.poison(6)
                     "venom" -> actor.venom()
@@ -356,6 +359,14 @@ object PhotoStudio {
                 pushRoster(scene)
             }
         }
+    }
+
+    /** A bot by world index ("1234", from the roster) or by its place in the scene ("#1" = the first bot; scenarios). */
+    private fun botArg(scene: Scene, arg: String?): Client? {
+        if (arg == null) return null
+        if (arg.startsWith("#")) return arg.drop(1).toIntOrNull()?.let { scene.actors.getOrNull(it - 1) }
+        val index = arg.toIntOrNull() ?: return null
+        return scene.actors.firstOrNull { it.index == index }
     }
 
     /** Preset titles in panel order (`hud photo bot <i> preset <n>`). */
