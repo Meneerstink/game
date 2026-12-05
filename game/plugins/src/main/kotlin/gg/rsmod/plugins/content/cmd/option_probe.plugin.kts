@@ -17,8 +17,9 @@ import java.lang.ref.WeakReference
  * an option: the bot is emptied, gets ONE of the item in slot 0, the option runs through the same entry the OpHeld handlers use
  * (PluginRepository.executeItem with the interacting-item attributes), up to 3 dialogues are answered with option 1 ("Yes"/continue),
  * and after 8 ticks every item of the bot (inventory + equipment + bank) is valued at the house/GE price (cache value as fallback).
- *   '[optprobe] NOOP|OK|MEER|MINDER|FOUT <id> <name> <option> waarde a->b items ...' per item, 'EINDE n items: ...' at the end.
- * MEER = the result is worth more than the item (a dupe, or a charged item valued like an empty one - read the line); MINDER = the
+ *   '[optprobe] NOOP|OK|DUPE|MEER|MINDER|FOUT <id> <name> <option> waarde a->b items ...' per item, 'EINDE n items: ...' at the end.
+ * DUPE = a tradeable item gives more than it is worth (red in the night run, nacht_breekbots.sh); MEER = the same for an untradeable
+ * item (valued at its cache price: a note, 05-12 all 77 were ornament kits / charges, checked against the Wiki); MINDER = the
  * item is worth clearly more than what came back (item loss, or lost charges by design). Test server + team bots only.
  */
 gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
@@ -90,10 +91,14 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
                     val after = wealth()
                     val vb = value(before)
                     val va = value(after)
+                    // DUPE = a TRADEABLE item (one a player can buy) gives more than it costs: buy, use the option, sell, repeat.
+                    // An untradeable input is valued at its cache price only, so MEER there is a pricing note, not a loop.
+                    val tradeableInput = runCatching { Item(id, 1).getDef(defs).tradeable }.getOrDefault(false)
                     verdict =
                         when {
                             !handled -> "GEEN-HANDLER"
                             before == after -> "NOOP"
+                            va > vb + maxOf(1000L, vb / 10) && tradeableInput -> "DUPE"
                             va > vb + maxOf(1000L, vb / 10) -> "MEER"
                             va < vb - maxOf(1000L, vb / 2) -> "MINDER"
                             else -> "OK"
