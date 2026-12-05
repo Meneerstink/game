@@ -7,6 +7,9 @@ on_world_init {
     world.plugins.bindObjectOverride { p, obj, opt -> PohConstruct.override(p, obj, opt) }
 }
 
+// BOUWKAMER-PRIJSKLEUR: the Room Creation Menu's costs follow the coins while it is open (poh_add_room_costupdate).
+on_timer(PohBuildUi.COST_TIMER) { PohBuildUi.refreshCosts(player) }
+
 /**
  * Test command (admin): `condev rooms | clear | add <TYPE> <x> <z> [rot] | furn | level <n>` - reports and sets up the built rooms;
  * every real route is the in-game one (doorway / hotspot Build).

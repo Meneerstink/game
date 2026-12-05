@@ -45,6 +45,24 @@ object PohBuildUi {
     /** The task waiting for the click: a STANDARD task pauses while its own menu is open (PawnQueueTaskSet.isPaused). */
     private val WAITER = AttributeKey<QueueTask>()
 
+    /**
+     * BOUWKAMER-PRIJSKLEUR: repaints the Room Creation Menu costs while it is open. A timer and not the waiting task: a STANDARD
+     * queue task is paused while a menu is open (PawnQueueTaskSet.isPaused), so its wait condition never runs then.
+     */
+    val COST_TIMER = gg.rsmod.game.model.timer.TimerKey()
+    private val COST_PAINT = AttributeKey<() -> Unit>()
+
+    /** COST_TIMER: the open menu's cost lines again (they only change when the coin count does), then the next tick. */
+    fun refreshCosts(player: Player) {
+        val paint = player.attr[COST_PAINT] ?: return
+        if (!player.interfaces.isVisible(ROOMS)) {
+            player.attr.remove(COST_PAINT)
+            return
+        }
+        paint()
+        player.timers[COST_TIMER] = 1
+    }
+
     /** Room rows the server builds, in screen order: the row's room types by name (the plane picks one). */
     val ROOM_ROWS: List<List<PohRooms.RoomType>> =
         PohBuildInterfaceImportTool.ROOM_ROWS.map { row -> row.types.map { PohRooms.RoomType.valueOf(it) } }
@@ -73,16 +91,12 @@ object PohBuildUi {
     private suspend fun waitPick(
         task: QueueTask,
         interfaceId: Int,
-        everyTick: () -> Unit = {},
     ): Int? {
         val player = task.player
         player.attr[OPEN] = interfaceId
         player.attr[PICKED] = -1
         player.attr[WAITER] = task
-        task.wait {
-            if (player.interfaces.isVisible(interfaceId)) everyTick()
-            (player.attr[PICKED] ?: -1) >= 0 || !player.interfaces.isVisible(interfaceId)
-        }
+        task.wait { (player.attr[PICKED] ?: -1) >= 0 || !player.interfaces.isVisible(interfaceId) }
         val picked = player.attr[PICKED] ?: -1
         player.attr.remove(OPEN)
         player.attr.remove(PICKED)
@@ -126,7 +140,15 @@ object PohBuildUi {
             (ROOMS shl 16) or Rooms.SCROLLBAR,
             maxOf(Rooms.SCROLL_HEIGHT, Rooms.LIST_H),
         )
-        val index = waitPick(task, ROOMS, paintCosts) ?: return null
+        player.attr[COST_PAINT] = paintCosts
+        player.timers[COST_TIMER] = 1
+        val index =
+            try {
+                waitPick(task, ROOMS)
+            } finally {
+                player.attr.remove(COST_PAINT)
+                player.timers.remove(COST_TIMER)
+            } ?: return null
         return roomFor(index, plane)
     }
 
