@@ -59,7 +59,7 @@ object CollectionLogUi {
     /** "Inspect" on an item: what it is and how many the player has collected. */
     fun inspect(player: Player, slot: Int) {
         val page = CollectionLogPages.byKey(player, player.attr[PAGE]) ?: return
-        val item = page.items.getOrNull(slot) ?: return
+        val item = page.itemAtSlot(slot) ?: return
         val entry = CollectionLog.entries(player)[item]
         val name = DropSources.itemName(player.world, item)
         player.message(
@@ -134,7 +134,7 @@ object CollectionLogUi {
         val tips = ArrayList<Pair<Int, String>>()
         for (s in 0 until C.SLOTS) {
             val base = C.slot(s)
-            val item = selected.items.getOrNull(s)
+            val item = selected.itemAtSlot(s)
             val entry = item?.let { entries[it] }
             N108Ui.hidden(player, i, base, item == null || entry == null)
             N108Ui.hidden(player, i, base + 1, item == null || entry != null)
@@ -151,7 +151,7 @@ object CollectionLogUi {
             }
         }
         if (tips.isNotEmpty()) N108Ui.tooltips(player, tips)
-        val rows = (selected.items.size + C.COLUMNS - 1) / C.COLUMNS
+        val rows = selected.rows
         N108Ui.scroll(player, i, C.ITEMS, C.ITEMS_SCROLLBAR, maxOf(8 + rows * C.PITCH_Y, C.ITEMS_H))
     }
 }

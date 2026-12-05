@@ -37,7 +37,22 @@ object CollectionLogPages {
         val items: List<Int>,
         /** The count line's label ("King Black Dragon kills"); null = "<name> kills". */
         val countLabel: String? = null,
-    )
+        /**
+         * N297/04: items per row (the cache grid has [gg.rsmod.game.tools.importer.N108InterfaceImportTool.C.COLUMNS] slots per
+         * row; a smaller value leaves the rest of each row empty). OSRS draws Barrows with 6 columns so each set stands in a column.
+         */
+        val columns: Int = gg.rsmod.game.tools.importer.N108InterfaceImportTool.C.COLUMNS,
+    ) {
+        /** The item drawn in grid slot [slot] (grid rows of C.COLUMNS), or null for a slot this page leaves empty. */
+        fun itemAtSlot(slot: Int): Int? {
+            val grid = gg.rsmod.game.tools.importer.N108InterfaceImportTool.C.COLUMNS
+            val col = slot % grid
+            if (col >= columns) return null
+            return items.getOrNull((slot / grid) * columns + col)
+        }
+
+        val rows: Int get() = (items.size + columns - 1) / columns
+    }
 
     /** OSRS Wiki "Collection log" boss pages (item names as the OSRS log lists them). */
     val OSRS: Map<String, List<String>> =
@@ -155,8 +170,11 @@ object CollectionLogPages {
             // MA-NIET-GETEST 13 (besluit eigenaar 14-11 21:3x): the Mage Arena II guardians are in the Drop Viewer only - OSRS has no log page.
             if (lower in DropViewerOnly) continue
             if (boss.kind == DropSources.Kind.BARROWS) {
-                val items = Barrows.REWARD_ARMOUR.values.flatMap { it.toList() } + Items.BOLT_RACK
-                pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened")
+                // N297/04: OSRS enum 2110 (osrs-dumps) = a head row Karil/Ahrim/Dharok/Guthan/Torag/Verac, then the body, legs and
+                // weapon rows in that brother order, the bolt rack last; drawn with 6 columns so every set stands in one column.
+                val order = listOf(Barrows.Brother.KARIL, Barrows.Brother.AHRIM, Barrows.Brother.DHAROK, Barrows.Brother.GUTHAN, Barrows.Brother.TORAG, Barrows.Brother.VERAC)
+                val items = (0 until 4).flatMap { piece -> order.mapNotNull { Barrows.REWARD_ARMOUR[it]?.getOrNull(piece) } } + Items.BOLT_RACK
+                pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened", columns = 6)
                 continue
             }
             val items = bossItems(player, boss, OSRS[boss.name.lowercase()], ::name)
