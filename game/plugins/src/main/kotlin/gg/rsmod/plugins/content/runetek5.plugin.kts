@@ -6,6 +6,7 @@ import gg.rsmod.game.model.attr.LIFEPOINT_SCALE_MIGRATED_ATTR
 import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.interf.DisplayMode
+import gg.rsmod.plugins.content.starter.NewPlayerStart
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.FollowerDetailsTab
 import gg.rsmod.plugins.content.skills.summoning.SummoningUi
@@ -154,7 +155,7 @@ on_login {
 
     // N92: no "Bonus XP Weekend is now active!" any more - the time-played bonus XP is gone (Annihilation rate only).
 
-    player.message("Welcome to ${world.gameContext.name}.", ChatMessageType.GAME_MESSAGE)
+    NewPlayerStart.sendWorldWelcome(player)
 
     player.checkEquipment()
 

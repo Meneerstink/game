@@ -47,7 +47,7 @@ class FirstLoginTests {
 
         // The account is created on its tile by the engine (PlayerSerializerService.newPlayerTile); the login hook never moves it.
         assertInWorld(client, messages)
-        assertEquals(listOf(WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message }.take(2))
+        assertEquals(listOf(WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
         assertTrue(BeginnerProtection.isProtected(client))
         assertEquals(6000, client.timers[NEW_PLAYER_PROTECTION_TIMER])
         // INTRO-NIEUW/05 (owner 04-12): the dangerous-area warning starts on for a new character.
@@ -84,7 +84,7 @@ class FirstLoginTests {
         returning.login()
         assertInWorld(returning, messages)
         assertEquals(5999, returning.timers[NEW_PLAYER_PROTECTION_TIMER])
-        assertEquals(listOf(OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
+        assertEquals(listOf(WORLD_WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
     }
 
     @Test
@@ -97,7 +97,7 @@ class FirstLoginTests {
         assertInWorld(client, messages)
         assertEquals(false, client.attr[oldIntroSeen])
         assertFalse(BeginnerProtection.isProtected(client))
-        assertEquals(listOf(OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
+        assertEquals(listOf(WORLD_WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
     }
 
     private fun assertInWorld(client: Client, messages: List<Message>, expected: Tile = spawn) {
@@ -110,6 +110,7 @@ class FirstLoginTests {
     }
 
     private val context = mockk<GameContext>(relaxed = true) {
+        every { name } returns "78legacy"
         every { playerLimit } returns 16
         every { skillCount } returns 25
         every { home } returns Tile(3162, 3490, 0)
@@ -136,7 +137,11 @@ class FirstLoginTests {
             }
         }
         every { world.definitions } returns definitions
-        world.plugins.bindLogin { (ctx as Client).message(OTHER_LOGIN_MESSAGE) }
+        world.plugins.bindLogin {
+            val client = ctx as Client
+            NewPlayerStart.sendWorldWelcome(client)
+            client.message(OTHER_LOGIN_MESSAGE)
+        }
         val previousTestMode = System.setProperty("rsps.testServer", "true")
         try {
             scriptLoader.loadClass("gg.rsmod.plugins.content.starter.Starter_kit_plugin")
@@ -164,6 +169,7 @@ class FirstLoginTests {
 
     private companion object {
         const val WELCOME = "Welcome to Deadman mode. On these worlds, you die."
+        const val WORLD_WELCOME = "Welcome to 78legacy."
         const val OTHER_LOGIN_MESSAGE = "A regular login message."
         val scriptLoader = URLClassLoader(
             arrayOf(File("scripts/build/classes/kotlin/main").toURI().toURL()),
