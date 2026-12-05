@@ -99,11 +99,12 @@ object CollectionLogPages {
     val TOA_ITEMS = listOf(27352, 27277, 25985, 27226, 27229, 27232, 25975, 26219, 27279, 27283, 27285, 27289, 30893, 27255, 27248, 27372,
         27293, 27257, 27259, 27261, 27263, 27265, 27377, 27378, 27379, 27380, 27381)
 
-    /** OSRS Collection log "Pest Control" order: Void knight top, robe, gloves, mace, elite top, elite robe, the three helms, the seal. */
+    /** OSRS Collection log "Pest Control" order (enum 2152): mace, top, robe, gloves, mage / melee / ranger helm, seal, elite top, elite robe; then our deflector. */
     val PEST_CONTROL_ITEMS =
         listOf(
-            Items.VOID_KNIGHT_TOP, Items.VOID_KNIGHT_ROBE, Items.VOID_KNIGHT_GLOVES, Items.VOID_KNIGHT_MACE, Items.ELITE_VOID_KNIGHT_TOP,
-            Items.ELITE_VOID_KNIGHT_ROBE, Items.VOID_MAGE_HELM, Items.VOID_RANGER_HELM, Items.VOID_MELEE_HELM, Items.VOID_SEAL_8,
+            // N297/06: OSRS enum 2152 (osrs-dumps): mace, top, robe, gloves, mage / melee / ranger helm, seal, elite top, elite robe.
+            Items.VOID_KNIGHT_MACE, Items.VOID_KNIGHT_TOP, Items.VOID_KNIGHT_ROBE, Items.VOID_KNIGHT_GLOVES, Items.VOID_MAGE_HELM,
+            Items.VOID_MELEE_HELM, Items.VOID_RANGER_HELM, Items.VOID_SEAL_8, Items.ELITE_VOID_KNIGHT_TOP, Items.ELITE_VOID_KNIGHT_ROBE,
             // N471: the wearable deflector the Void Knights sell (VoidDeflectorMigration moves old 19711 entries here).
             Items.VOID_KNIGHT_DEFLECTOR_19712,
         )
