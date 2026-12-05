@@ -6,6 +6,7 @@ import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.plugins.content.areas.godwars.GodWars
 import gg.rsmod.plugins.content.combat.*
 import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
+import gg.rsmod.plugins.content.npcs.ZombieSwabs
 import java.lang.ref.WeakReference
 import kotlin.math.abs
 
@@ -315,6 +316,8 @@ fun canAttack(
     if (!target.isOnline || target.invisible) {
         return false
     }
+    // Acquisition only: intimidation leaves the swab able to retaliate when attacked.
+    if (ZombieSwabs.leavesAlone(target.attr, npc.id)) return false
     // N415: acquisition only. Keeping this here prevents spawn-order/aggroCheck replacement from losing cape tolerance.
     if (gg.rsmod.plugins.content.areas.wilderness.MageArenaBattleMages.tolerates(npc, target)) return false
     return npc.aggroCheck == null || npc.aggroCheck?.invoke(npc, target) == true
