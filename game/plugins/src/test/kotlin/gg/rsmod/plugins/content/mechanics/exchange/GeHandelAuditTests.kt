@@ -241,5 +241,18 @@ class GeHandelAuditTests {
         assertTrue(quote.ask >= statuette.value)
     }
 
+    @Test
+    fun `duplicate foods and unlisted activity rewards are refused`() {
+        val excluded = setOf(1883, 4287, 4289, 4291, 4293, 7934, 11159)
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter {
+            it.purchaseItem in excluded || it.resultItems.any(excluded::contains)
+        })
+        assertEquals(emptyList(), excluded.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        for (id in listOf(Items.UGTHANKI_KEBAB_1885, Items.RAW_BEEF, Items.RAW_CHICKEN, Items.COOKED_CHICKEN, Items.COOKED_MEAT)) {
+            val def = item(id)
+            assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
+        }
+    }
+
     private data class Upstream(val name: String, val exchangeable: Boolean)
 }

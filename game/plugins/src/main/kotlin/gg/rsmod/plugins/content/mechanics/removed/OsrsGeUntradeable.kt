@@ -53,5 +53,7 @@ object OsrsGeUntradeable {
         10909, 10911, 10913, 10915, 10917, 10919, 10921, 10923,
         // GE-HANDEL: quest supplies and unfinished recipe items checked by ID against OpenRS2 cache 2686.
         195, 550, 600, 1940, 2391, 3377, 5978, 6041, 6293, 6295, 6683, 11262, 11264, 11266, 11656,
+        // GE-HANDEL: OSRS uses the other IDs for these duplicate foods. Field ration and Hunter kit have no GE listing.
+        1883, 4287, 4289, 4291, 4293, 7934, 11159,
     )
 }
