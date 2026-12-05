@@ -169,6 +169,15 @@ fun confirmStart(
     }
 }
 
+// Owner 05-12 'geef me ook alle sigils om te spawnen': admin only, every unattuned sigil (1 each) into the bank.
+on_command("allsigils", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    var added = 0
+    Sigil.values().forEach { sigil ->
+        if (player.bank.add(gg.rsmod.game.model.item.Item(sigil.unattunedId)).hasSucceeded()) added++
+    }
+    player.message("$added of ${Sigil.values().size} sigils added to your bank.")
+}
+
 on_command("sigils") {
     Sigils.overview(player).forEach { player.message(it) }
     AttunedSigilsUi.open(player)

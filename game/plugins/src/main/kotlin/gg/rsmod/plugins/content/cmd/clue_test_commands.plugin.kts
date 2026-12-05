@@ -33,7 +33,10 @@ on_command("cluemega", Privilege.ADMIN_POWER) {
 
 // Claude 18-11 (nachtrun): TEST SERVER ONLY - give a converted Mimic casket (elite|master) at once, no 1/35 / 1/15 roll.
 on_command("cluemimic", Privilege.ADMIN_POWER) {
-    if (System.getProperty("rsps.testServer") != "true") { player.message("Only on the test server."); return@on_command }
+    // Owner 05-12 'hoe kom ik in een mimic fight': on live only for the owner's own accounts.
+    if (System.getProperty("rsps.testServer") != "true" && player.username.lowercase() !in setOf("anudd", "anudd2", "anudd22")) {
+        player.message("Only on the test server."); return@on_command
+    }
     val a = gg.rsmod.plugins.content.areas.watson.MimicEncounter.assets
     player.message("gates: imported=${a.imported} keyhole=${a.keyhole} region=${a.arenaRegion} timings=${a.timingsReady} combat=${a.combatImplemented} plan=${gg.rsmod.plugins.content.areas.watson.MimicAttacks.plan != null} minions=${gg.rsmod.plugins.content.areas.watson.MimicMinions.available(player.world)} anim=${player.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, 15405) != null}")
     val tier = if (player.getCommandArgs().getOrNull(0).equals("elite", true)) gg.rsmod.plugins.content.scrolls.ClueScrollTier.ELITE

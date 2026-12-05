@@ -581,11 +581,15 @@ object PhotoStudio {
 
     private fun pushRoster(scene: Scene) {
         ClientHud.send(scene.director, "photoactors|${scene.actors.joinToString(",") { it.index.toString() }}")
-        // Panel rows: index:name:hp:maxhp:eatBelow:weapon (fields never hold ':' or ';').
+        // Panel: one reset, then one short message per bot and per preset (a hud payload over ~240 chars is dropped whole).
+        // Bot row: index:name:hp:maxhp:eatBelow:weapon (fields never hold ':' or '|').
         val defs = scene.director.world.definitions
-        ClientHud.send(scene.director, "photoroster|" + scene.actors.joinToString(";") { a ->
-            val weapon = a.equipment[EquipmentType.WEAPON.id]?.getName(defs)?.replace(Regex("[:;|]"), " ") ?: "Unarmed"
-            "${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:${a.attr[EAT_BELOW] ?: 0}:$weapon"
-        } + "|" + presetTitles().joinToString(";") { it.replace(Regex("[:;|]"), " ") })
+        ClientHud.send(scene.director, "photoroster|")
+        scene.actors.forEach { a ->
+            val weapon = (a.equipment[EquipmentType.WEAPON.id]?.getName(defs) ?: "Unarmed").replace(Regex("[:;|]"), " ").take(40)
+            ClientHud.send(scene.director,
+                "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:${a.attr[EAT_BELOW] ?: 0}:$weapon")
+        }
+        presetTitles().forEach { ClientHud.send(scene.director, "photopreset|" + it.replace(Regex("[:;|]"), " ").take(60)) }
     }
 }
