@@ -679,6 +679,24 @@ class SigilTests {
     }
 
     @Test
+    fun `3 of 3 attuned shows only those 3 even before the free start sigil is claimed (SPELER-20261205-6 T4 FAIL GPT-B)`() {
+        val player = newPlayer()
+        every { player.bank } returns container(100)
+        // A fresh player (free sigil not claimed) who attuned three bought sigils.
+        val three = listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.ARCANE_SWIFTNESS)
+        player.attr[Sigils.ATTUNED] = three.joinToString(",") { it.number.toString() }
+        assertTrue(Sigils.mayClaimStart(player))
+        assertEquals(three, AttunedSigilsUi.rows(player).map { it.sigil })
+        assertTrue(AttunedSigilsUi.rows(player).all { it.action == AttunedSigilsUi.RowAction.UNATTUNE })
+        // A free slot: the attuned ones first, then the free start choices with Select.
+        player.attr[Sigils.ATTUNED] = three.take(1).joinToString(",") { it.number.toString() }
+        val rows = AttunedSigilsUi.rows(player)
+        assertEquals(listOf(Sigil.FINALITY) + Sigils.START_CHOICES, rows.map { it.sigil })
+        assertEquals(AttunedSigilsUi.RowAction.UNATTUNE, rows[0].action)
+        assertTrue(rows.drop(1).all { it.action == AttunedSigilsUi.RowAction.SELECT })
+    }
+
+    @Test
     fun `window rows say Select and Unselect and work for sigils in the bank (SPELER-20261204-9-10-11)`() {
         val player = newPlayer()
         every { player.bank } returns container(100)

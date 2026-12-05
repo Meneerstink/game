@@ -70,17 +70,20 @@ object AttunedSigilsUi {
     ): Sigil? = Sigils.attuned(player).getOrNull(slot)
 
     /** The rows of the top list, in order (at most [AS.ROWS]). */
-    fun rows(player: Player): List<Row> =
-        if (Sigils.mayClaimStart(player)) {
-            Sigils.START_CHOICES.map { Row(it, RowAction.SELECT) }
-        } else {
-            // SPELER-20261205-6 (owner 05-12 'laat alle sigils zien hij mag er maar 3 laten zien', choice '3 vol = alleen die 3'):
-            // with all 3 slots attuned the list is only those 3 (Select on another sigil could not succeed anyway); with a free
-            // slot the owned sigils follow with Select.
-            val on = Sigils.attuned(player)
-            on.map { Row(it, RowAction.UNATTUNE) } +
-                if (on.size >= Sigils.MAX_ATTUNED) emptyList() else Sigils.owned(player).map { Row(it, RowAction.ATTUNE) }
-        }.take(AS.ROWS)
+    fun rows(player: Player): List<Row> {
+        // SPELER-20261205-6 (owner 05-12 'laat alle sigils zien hij mag er maar 3 laten zien', choice '3 vol = alleen die 3'):
+        // the attuned sigils always come first; with all 3 slots attuned the list is only those 3 (Select on another sigil could
+        // not succeed anyway). With a free slot the free start choices follow (not claimed yet), else the owned sigils with Select.
+        // (GPT-B T4 17:04: a player who had not claimed the free sigil saw the start choices even with 3/3 attuned.)
+        val on = Sigils.attuned(player)
+        val rest =
+            when {
+                on.size >= Sigils.MAX_ATTUNED -> emptyList()
+                Sigils.mayClaimStart(player) -> Sigils.START_CHOICES.filter { it !in on }.map { Row(it, RowAction.SELECT) }
+                else -> Sigils.owned(player).map { Row(it, RowAction.ATTUNE) }
+            }
+        return (on.map { Row(it, RowAction.UNATTUNE) } + rest).take(AS.ROWS)
+    }
 
     /** The row title, as the OSRS window writes it: "Combat: Sigil of the Feral Fighter". */
     fun title(sigil: Sigil): String = sigil.kind.name.lowercase().replaceFirstChar { it.uppercase() } + ": " + sigil.label
