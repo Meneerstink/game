@@ -1360,6 +1360,11 @@ on_command("item", Privilege.ADMIN_POWER) {
         if (gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.adminSpawn(player, item)) return@tryWithUsage
         if (item < world.definitions.getCount(ItemDef::class.java)) {
             val def = world.definitions.get(ItemDef::class.java, Item(item).toUnnoted(world.definitions).id)
+            // ITEM-CMD-REMOVED (owner 05-12 'corrupt moest toch uit de game'): removed/unobtainable items are not spawned either.
+            if (gg.rsmod.plugins.content.mechanics.removed.RemovedItems.blocksSpawn(world.definitions.get(ItemDef::class.java, item))) {
+                player.message("${def.name} ($item) is removed from the game and cannot be spawned.", type = ChatMessageType.CONSOLE)
+                return@tryWithUsage
+            }
             val result = player.inventory.add(item = item, amount = amount, assureFullInsertion = false)
             player.message(
                 "You have spawned <col=42C66C>${DecimalFormat().format(
@@ -1395,6 +1400,10 @@ on_command("spawn", Privilege.ADMIN_POWER) {
             return@tryWithUsage
         }
         if (gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.adminSpawn(player, match.first)) return@tryWithUsage
+        if (gg.rsmod.plugins.content.mechanics.removed.RemovedItems.blocksSpawn(match.second)) {
+            player.message("${match.second.name} (${match.first}) is removed from the game and cannot be spawned.", type = ChatMessageType.CONSOLE)
+            return@tryWithUsage
+        }
         val result = player.inventory.add(match.first, amount, assureFullInsertion = false)
         player.message("Spawned ${result.completed} x ${match.second.name} (id ${match.first}).", type = ChatMessageType.CONSOLE)
     }

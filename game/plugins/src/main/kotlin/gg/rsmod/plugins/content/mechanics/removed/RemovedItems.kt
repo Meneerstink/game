@@ -121,6 +121,9 @@ object RemovedItems {
     /** True for a removed item or its noted form. */
     fun isRemoved(def: ItemDef): Boolean = def.id in IDS || (def.noted && def.noteLinkId in IDS)
 
+    /** ITEM-CMD-REMOVED: the staff spawn commands (::item, ::spawn) refuse what the game removed (also the noted form). */
+    fun blocksSpawn(def: ItemDef): Boolean = isUnobtainable(def)
+
     /** True for anything nothing may offer: a removed item, a no-longer-obtainable item, or the noted form of either. */
     fun isUnobtainable(def: ItemDef): Boolean =
         isRemoved(def) || isGone(def.id) || (def.noted && isGone(def.noteLinkId))
