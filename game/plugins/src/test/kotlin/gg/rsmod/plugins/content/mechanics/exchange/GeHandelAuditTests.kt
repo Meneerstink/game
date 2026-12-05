@@ -152,6 +152,18 @@ class GeHandelAuditTests {
     }
 
     @Test
+    fun `uncooked cooking intermediates cannot be sold on the exchange`() {
+        val intermediates = setOf(1863, 1889, 1997, 2001, 2009, 2202, 2285, 2287, 7224, 7230, 9984, 9992)
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter {
+            it.purchaseItem in intermediates || it.resultItems.any(intermediates::contains)
+        })
+        assertEquals(emptyList(), intermediates.filter { GrandExchangeInterface.exchangeable(item(it)) })
+        for (id in listOf(Items.PITTA_BREAD, Items.CAKE, Items.STEW, Items.CURRY, Items.PLAIN_PIZZA)) {
+            assertTrue(GrandExchangeInterface.exchangeable(item(id)), "$id is a finished dish")
+        }
+    }
+
+    @Test
     fun `renamed herbs weapon seed and teleport tablets use the OSRS hourly price`() {
         val book = OsrsPriceBook.checkedIn()
         for (id in listOf(199, 207, 209, 4207, 8007, 8010, 8012)) {
