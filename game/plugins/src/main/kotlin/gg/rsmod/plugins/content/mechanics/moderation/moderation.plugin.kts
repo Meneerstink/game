@@ -102,7 +102,14 @@ on_command("god", Privilege.OWNER_POWER) {
         player.message("::god is only for the team test accounts and the owner.")
         return@on_command
     }
-    if (player.hitModifier == null) {
+    // RUNELITE-PLUGINS-12 (rb 05-12): '::god on' / '::god off' set it outright, so a test scenario is the same every run; no
+    // argument still toggles.
+    val want = when (player.getCommandArgs().firstOrNull()?.lowercase()) {
+        "on" -> true
+        "off" -> false
+        else -> player.hitModifier == null
+    }
+    if (want) {
         player.hitModifier = { hit -> hit.hitmarks.forEach { it.damage = 0 } }
         player.message("God mode on: you take no damage (test account).")
     } else {
