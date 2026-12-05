@@ -110,7 +110,7 @@ object GeHouseLoops {
         }
         // Crystal armour Revert gives the crystal armour seed back.
         for ((armour, seed) in CrystalEquipment.REVERT_SEED) {
-            routes += Route(armour, mapOf(seed to 1), breaks = true, makes = false)
+            routes += Route(armour, mapOf(seed to CrystalEquipment.revertSeedCount(armour)), breaks = true, makes = false)
         }
         // HUIS-SKILL-WINST: the recipes of every production skill (make rule only).
         routes += GeSkillRecipes.routes()

@@ -358,8 +358,8 @@ object PvpDeathBreakables {
 
     /**
      * OSRS Wiki "Crystal equipment": "Upon death in the Wilderness, the killer will receive the seed form of the crystal equipment."
-     * Crystal armour (active or inactive) gives its Crystal armour seed (the same one seed per piece its Revert returns, owner
-     * document 2026-09-16), the classic OSRS crystal bow its Crystal seed. The Bow of Faerdhinen has its own rule (inactive bow).
+     * Crystal armour (active or inactive) gives its Crystal armour seeds (as many as its Revert returns: helm 1, legs 2, body 3,
+     * [gg.rsmod.plugins.content.items.osrs.CrystalEquipment.revertSeedCount]), the classic OSRS crystal bow its Crystal seed. The Bow of Faerdhinen has its own rule (inactive bow).
      */
     fun crystalSeedOnDeath(itemId: Int): Int? =
         gg.rsmod.plugins.content.items.osrs.CrystalEquipment.REVERT_SEED[itemId]
@@ -495,7 +495,8 @@ object PvpDeathBreakables {
             Blowpipe.scales(item).takeIf { it > 0 }?.let { loot += Item(Items.ZULRAHS_SCALES, it) }
             return loot
         }
-        crystalSeedOnDeath(id)?.let { return listOf(Item(it, 1)) }
+        // OSRS Wiki "Crystal body": on a PvP death "the body will revert to 3 crystal armour seeds" (legs 2, helm 1).
+        crystalSeedOnDeath(id)?.let { seed -> return List(gg.rsmod.plugins.content.items.osrs.CrystalEquipment.revertSeedCount(id)) { Item(seed, 1) } }
         if (pointsDeath(id)) {
             // OSRS Wiki "Items Kept on Death": Barrows and Moon equipment are "dropped to the PKer as the item's broken version".
             val chain = gg.rsmod.plugins.content.items.armor.CombatPoints.chainFor(id)!!

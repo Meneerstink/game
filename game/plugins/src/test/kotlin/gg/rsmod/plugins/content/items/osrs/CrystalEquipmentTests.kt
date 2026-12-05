@@ -92,6 +92,14 @@ class CrystalEquipmentTests {
         assertTrue(Items.CRYSTAL_BOW_OSRS !in CrystalEquipment.REVERT_SEED)
         assertTrue(Items.CRYSTAL_BOW_OSRS_INACTIVE !in CrystalEquipment.REVERT_SEED)
         assertTrue(Items.BOW_OF_FAERDHINEN !in CrystalEquipment.REVERT_SEED)
+        // N11/07 (optprobe 05-12): Revert and a PvP death give back the seeds the piece was sung from (OSRS Wiki "Crystal body":
+        // "the body will revert to 3 crystal armour seeds"); the probe found 1 for every piece (body/legs lost seeds).
+        assertEquals(1, CrystalEquipment.revertSeedCount(Items.CRYSTAL_HELM_INACTIVE))
+        assertEquals(2, CrystalEquipment.revertSeedCount(Items.CRYSTAL_LEGS))
+        assertEquals(2, CrystalEquipment.revertSeedCount(Items.CRYSTAL_LEGS_INACTIVE))
+        assertEquals(3, CrystalEquipment.revertSeedCount(Items.CRYSTAL_BODY))
+        assertEquals(3, CrystalEquipment.revertSeedCount(Items.CRYSTAL_BODY_INACTIVE))
+        CrystalEquipment.ARMOUR.forEach { assertEquals(CrystalEquipment.ARMOUR_CREATION.getValue(it.active).seeds, CrystalEquipment.revertSeedCount(it.inactive)) }
     }
 
     @Test

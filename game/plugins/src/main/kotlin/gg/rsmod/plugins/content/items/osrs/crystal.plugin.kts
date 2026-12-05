@@ -10,7 +10,7 @@ import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
  *
  * Uncharge/Revert sourced from OSRS Wiki "Bow of faerdhinen" and "Crystal equipment" (fetched 2026-09-16):
  * - Armour ("Crystal equipment#Reverting"): "Dismantling a crystal armour piece will return the crystal armour seeds to the
- *   player but all crystal shard charges that were previously loaded will be lost" - exactly one [Items.CRYSTAL_ARMOUR_SEED]
+ *   player but all crystal shard charges that were previously loaded will be lost" - as many [Items.CRYSTAL_ARMOUR_SEED]s as the piece was sung from (helm 1, legs 2, body 3; N11/07 05-12, was 1)
  *   per piece, from either its active or inactive state (both list "Revert" in this cache).
  * - Bow of Faerdhinen ("Bow of faerdhinen#Reverting"): "Unlike other crystal equipment, players cannot directly revert the
  *   bow to an enhanced crystal weapon seed. In order to receive the seed back, players must bring an inactive bow to a
@@ -106,15 +106,23 @@ CrystalEquipment.REVERT_SEED.forEach { (id, seed) ->
         on_item_option(item = id, option = "Revert") {
             val slot = player.getInteractingItemSlot()
             player.inventory[slot]?.takeIf { it.id == id } ?: return@on_item_option
-            val itemName = world.definitions.get(ItemDef::class.java, seed).name.lowercase()
+            val count = CrystalEquipment.revertSeedCount(id)
+            val seedName = world.definitions.get(ItemDef::class.java, seed).name.lowercase()
+            val itemName = if (count == 1) "a $seedName" else "$count ${seedName}s"
             player.queue {
                 // Owner 2026-10-04 153739 ("the text is too long ... it cuts off"): the warning in its own box, a short question.
-                messageBox("Reverting turns this item back into a $itemName.", "Any crystal shard charges are lost.")
+                messageBox("Reverting turns this item back into $itemName.", "Any crystal shard charges are lost.")
                 val choice = options("Yes, revert it.", "No, cancel.", title = "Revert this item?")
                 if (choice != 1) return@queue
                 player.inventory[slot]?.takeIf { it.id == id } ?: return@queue
+                // The seeds do not stack: the piece's own slot holds one, the rest need free slots (nothing is ever dropped or lost).
+                if (player.inventory.freeSlotCount < count - 1) {
+                    player.message("You need ${count - 1} free inventory space${if (count > 2) "s" else ""} to revert this item.")
+                    return@queue
+                }
                 player.inventory[slot] = gg.rsmod.game.model.item.Item(seed, 1)
-                player.message("You revert the item back into a $itemName. Any crystal shard charges are lost.")
+                if (count > 1) player.inventory.add(seed, count - 1, assureFullInsertion = true)
+                player.message("You revert the item back into $itemName. Any crystal shard charges are lost.")
             }
         }
     }

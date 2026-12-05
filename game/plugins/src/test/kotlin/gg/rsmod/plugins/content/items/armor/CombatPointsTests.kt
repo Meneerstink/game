@@ -76,5 +76,10 @@ class CombatPointsTests {
         kotlin.test.assertFalse(death.pointsDeath(Items.AMULET_OF_THE_DAMNED_FULL), "the full amulet drops as it is")
         assertEquals(Items.CRYSTAL_ARMOUR_SEED, death.crystalSeedOnDeath(Items.CRYSTAL_HELM))
         assertEquals(Items.CRYSTAL_SEED, death.crystalSeedOnDeath(Items.CRYSTAL_BOW_OSRS))
+        // N11/07 (05-12): OSRS Wiki "Crystal body" - "the body will revert to 3 crystal armour seeds, which will then be dropped
+        // for the killer"; legs 2, helm 1 (was 1 seed for every piece).
+        assertEquals(List(3) { Items.CRYSTAL_ARMOUR_SEED }, death.killerItems(gg.rsmod.game.model.item.Item(Items.CRYSTAL_BODY))?.map { it.id })
+        assertEquals(List(2) { Items.CRYSTAL_ARMOUR_SEED }, death.killerItems(gg.rsmod.game.model.item.Item(Items.CRYSTAL_LEGS_INACTIVE))?.map { it.id })
+        assertEquals(listOf(Items.CRYSTAL_ARMOUR_SEED), death.killerItems(gg.rsmod.game.model.item.Item(Items.CRYSTAL_HELM))?.map { it.id })
     }
 }

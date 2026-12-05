@@ -80,7 +80,10 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
                     repeat(8) {
                         wait(1)
                         if (answers < 3 && awaiting()) {
-                            queues.submitReturnValue(gg.rsmod.game.message.impl.ResumePauseButtonMessage(0, 0, 2))
+                            // The item confirmation GUI (94, confirmItemAction) answers 'Yes' as button 3; option lists and message
+                            // boxes take button 2 (= option 1 / continue).
+                            val button = if (p.interfaces.isVisible(94)) 3 else 2
+                            queues.submitReturnValue(gg.rsmod.game.message.impl.ResumePauseButtonMessage(0, 0, button))
                             answers++
                         }
                     }

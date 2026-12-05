@@ -85,6 +85,14 @@ object CrystalEquipment {
     val REVERT_SEED: Map<Int, Int> =
         ARMOUR.flatMap { listOf(it.active to Items.CRYSTAL_ARMOUR_SEED, it.inactive to Items.CRYSTAL_ARMOUR_SEED) }.toMap()
 
+    /**
+     * N11/07 (optprobe 05-12): how many [REVERT_SEED]s a crystal armour piece (active or inactive) gives back - the seeds it was
+     * sung from. OSRS Wiki "Crystal body": "Dismantling a crystal body will return the crystal armour seeds" and on a PvP death
+     * "the body will revert to 3 crystal armour seeds"; legs 2, helm 1 (= [ARMOUR_CREATION] seeds). Was always 1 (body/legs lost seeds).
+     */
+    fun revertSeedCount(itemId: Int): Int =
+        ARMOUR.firstOrNull { itemId == it.active || itemId == it.inactive }?.let { ARMOUR_CREATION[it.active]?.seeds } ?: 1
+
     fun isCrystalBow(weaponId: Int?): Boolean = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(weaponId)?.let { it in Bows.CRYSTAL_BOWS || it in BOWFA } == true
 
     /** Sum of the worn active crystal armour weights (0..6). */
