@@ -269,6 +269,21 @@ object Hunter {
         trapsOf(player).forEach { collapse(player.world, it) }
     }
 
+    /**
+     * HUNTER-GATEN/06: 'Investigate' on a set bird snare, box trap or deadfall (option 2 in the cache). Donor Void (OSRS) BirdSnare.kt:
+     * "Your scent lingers around this trap." (unsmoked - trap smoking does not exist here); another player's trap: "This isn't your
+     * trap." (donor 2009scape TrapSetting.investigate, same text as our Dismantle).
+     */
+    fun investigate(
+        player: Player,
+        obj: GameObject,
+    ): String {
+        val trap = traps[obj]
+        val text = if (trap != null && trap.owner != player) "This isn't your trap." else "Your scent lingers around this trap."
+        player.filterableMessage(text)
+        return text
+    }
+
     /** Check a full trap or Dismantle a set one. */
     fun collect(
         player: Player,

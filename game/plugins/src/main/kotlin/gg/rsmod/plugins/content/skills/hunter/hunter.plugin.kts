@@ -36,6 +36,12 @@ Deadfalls.BOULDERS.forEach { spot ->
         Hunter.collect(player, player.getInteractingGameObj())
     }
 }
+// HUNTER-GATEN/06: option 2 'Investigate' of the set bird snare / box trap / deadfalls (cache 19175, 19187, 19206, 28937).
+(listOf(HunterCreatures.SNARE_SET, HunterCreatures.BOX_SET) + Deadfalls.BOULDERS.map { it.set }).forEach { obj ->
+    on_obj_option(obj = obj, option = 2) {
+        Hunter.investigate(player, player.getInteractingGameObj())
+    }
+}
 HunterCreatures.ALL.map { it.caughtObj }.filter { it >= 0 }.distinct().forEach { obj ->
     on_obj_option(obj = obj, option = 1) {
         Hunter.collect(player, player.getInteractingGameObj())
