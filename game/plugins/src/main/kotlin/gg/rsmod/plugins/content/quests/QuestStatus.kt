@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.quests.foundation.QuestBrackets
 import gg.rsmod.plugins.content.quests.foundation.QuestChoices
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
+import gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster
 
 /**
  * The one quest status of the server (owner 2026-09-27, quest list part 2). Everything that asks whether a quest is done
@@ -29,7 +30,11 @@ import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
  * ever raised, so no account loses progress.
  */
 object QuestStatus {
-    enum class State { NOT_STARTED, IN_PROGRESS, COMPLETED }
+    enum class State(val journalText: String) {
+        NOT_STARTED("Not started"),
+        IN_PROGRESS("In progress"),
+        COMPLETED("Completed"),
+    }
 
     /** The quests that are not simply completed, by list slot: the eight choice quests and (N462) the short Beneath Cursed Sands. */
     val CHOICE_QUESTS: Map<Int, ShortQuest> by lazy { (ChoiceGroup.values().flatMap { it.quests } + BeneathCursedSands).associateBy { it.slot } }
@@ -60,6 +65,7 @@ object QuestStatus {
             val extraOpen = extra != null && QuestBrackets.applies(player)
             if (!forcedOpen && !extraOpen && !QuestBrackets.gates(player, slot)) return State.COMPLETED
             if (!forcedOpen && QuestBrackets.isUnlocked(player, slot)) return State.COMPLETED
+            if (slot == RecipeForDisaster.slot && QuestBrackets.hasPrematureRecipeChest(player)) return State.NOT_STARTED
             return when (QuestList.ENTRIES.firstOrNull { it.slot == slot }?.progress?.read?.invoke(player) ?: 0) {
                 COMPLETE -> State.COMPLETED
                 1 -> State.IN_PROGRESS

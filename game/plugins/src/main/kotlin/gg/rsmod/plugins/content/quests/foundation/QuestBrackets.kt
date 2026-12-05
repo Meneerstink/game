@@ -9,6 +9,7 @@ import gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket
 import gg.rsmod.plugins.content.quests.QuestList
 import gg.rsmod.plugins.content.quests.QuestStatus
+import gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster
 
 /**
  * Automatic quest unlocks per combat bracket (DMM-ARMAGEDDON D7, owner 20-11-2026: "precies de foto").
@@ -235,7 +236,7 @@ object QuestBrackets {
         if (QuestStatus.isCompleted(player, "Recipe for Disaster")) return RFD_COMPLETE
         if (!applies(player)) return RFD_COMPLETE
         // PROJECT48 Q42: parts played in the quest count like bracket parts (n parts done = subquest index n - 1).
-        val played = gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster.partsDone(player) - 1
+        val played = RecipeForDisaster.partsDone(player) - 1
         return maxOf(reached(player).maxOf { it.rfdSubquests }, played)
     }
 
@@ -289,6 +290,11 @@ object QuestBrackets {
         return Result.CHOSEN
     }
 
+    /** Older logins wrote the chest stage before the player reached any Recipe for Disaster content. */
+    fun hasPrematureRecipeChest(player: Player): Boolean =
+        applies(player) && player.getVarbit(RFD_VARBIT) == RFD_CHEST_STAGE &&
+            DeadmanBrackets.of(player) == Bracket.B3_50 && RecipeForDisaster.stage(player) == 0
+
     /**
      * Makes sure the short quests of every reached bracket's fixed list are unlocked (idempotent: login and every new bracket).
      * Returns the short quests unlocked now.
@@ -298,6 +304,7 @@ object QuestBrackets {
         // RFD subquests from 51-70 on: the quest is in progress and the Culinaromancer's Chest stands in the cellar.
         val rfd = reached(player).maxOf { it.rfdSubquests }
         if (rfd in 0 until RFD_COMPLETE && player.getVarbit(RFD_VARBIT) < RFD_CHEST_STAGE) player.setVarbit(RFD_VARBIT, RFD_CHEST_STAGE)
+        if (hasPrematureRecipeChest(player)) player.setVarbit(RFD_VARBIT, 0)
         val unlocked = reached(player).flatMap { it.fixed }.mapNotNull { QuestStatus.CHOICE_QUESTS[slot(it)] }.filter { FoundationRewards.unlockOnly(player, it) }
         return unlocked
     }

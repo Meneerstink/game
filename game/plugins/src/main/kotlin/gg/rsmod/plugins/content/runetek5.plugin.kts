@@ -6,6 +6,7 @@ import gg.rsmod.game.model.attr.LIFEPOINT_SCALE_MIGRATED_ATTR
 import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.interf.DisplayMode
+import gg.rsmod.plugins.content.starter.NewPlayerStart
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.FollowerDetailsTab
 import gg.rsmod.plugins.content.skills.summoning.SummoningUi
@@ -136,7 +137,6 @@ on_login {
 
     player.setVarp(Varps.UNSTABLE_FOUNDATIONS_PROGRESS, 1000) // unlocks tutorial settings
     player.setVarp(Varps.VARP_1160, -1) // Unlocks summoning orb
-    player.setVarp(Varps.VARP_678, 3) // recipe for disaster chest
 
     player.setVarbit(Varbits.RESET_BANK_TAB_VIEW_INDEX, 1) // resets bank tab view index
     player.setVarbit(Varbits.INCUBATOR_UNLOCK, 0) // unlock incubator
@@ -154,7 +154,7 @@ on_login {
 
     // N92: no "Bonus XP Weekend is now active!" any more - the time-played bonus XP is gone (Annihilation rate only).
 
-    player.message("Welcome to ${world.gameContext.name}.", ChatMessageType.GAME_MESSAGE)
+    NewPlayerStart.sendWorldWelcome(player)
 
     player.checkEquipment()
 

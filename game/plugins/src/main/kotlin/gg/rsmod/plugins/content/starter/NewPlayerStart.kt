@@ -1,13 +1,20 @@
 package gg.rsmod.plugins.content.starter
 
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.ChatMessageType
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
 
 /** New-account rewards whose values are confirmed product requirements. */
 object NewPlayerStart {
+    fun sendWorldWelcome(player: Player) {
+        if (player.attr[NEW_ACCOUNT_ATTR] == true) return
+        player.message("Welcome to ${player.world.gameContext.name}.", ChatMessageType.GAME_MESSAGE)
+    }
+
     /**
      * Owner 2026-10-10: 1m (was 50k) - the same as one vote. Owner 2026-10-22 (N179): it comes out of the Deadman starter pack
      * into the inventory, no longer into the bank at account creation.

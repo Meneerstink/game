@@ -234,7 +234,7 @@ object QuestTab {
                 val rfd = q.startsWith("RFD: ")
                 val col = if (rfd) (if (open) C_GREEN else C_LATER) else questColour(player, q, open)
                 if (hide && col == C_GREEN) return@forEach
-                out += QuestRow(ROW_QUEST, if (rfd) "Recipe for Disaster" else q, "<col=$col>${display(q)}</col>", bracket.ordinal)
+                out += QuestRow(ROW_QUEST, q, "<col=$col>${display(q)}</col>", bracket.ordinal)
             }
             val chosen = QuestBrackets.chosenOption(player, bracket)
             step.options.forEachIndexed { k, story ->

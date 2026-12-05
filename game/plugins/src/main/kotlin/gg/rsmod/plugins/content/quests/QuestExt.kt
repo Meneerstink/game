@@ -120,8 +120,10 @@ fun Player.canStartQuest(quest: Quest): Boolean {
  *
  * @param quest The quest to build the stages for.
  */
-fun Player.buildQuestOverview(quest: Quest) {
-    setComponentText(interfaceId = 178, component = 14, text = quest.name)
+fun Player.buildQuestOverview(quest: Quest) = buildQuestOverview(quest, quest.name, QuestStatus.state(this, quest))
+
+fun Player.buildQuestOverview(quest: Quest, title: String, progress: QuestStatus.State) {
+    setComponentText(interfaceId = 178, component = 14, text = title)
     setComponentText(interfaceId = 178, component = 52, text = quest.startPoint)
     val bracketNeeds = (quest as? gg.rsmod.plugins.content.quests.foundation.ShortQuest)?.needs?.takeUnless { it.isEmpty }
     if (bracketNeeds != null) {
@@ -140,19 +142,12 @@ fun Player.buildQuestOverview(quest: Quest) {
 
     openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 178)
     setComponentHidden(interfaceId = 275, component = 14, hidden = true)
-    setComponentText(interfaceId = 275, component = 2, quest.name)
+    setComponentText(interfaceId = 275, component = 2, title)
 
     setComponentHidden(interfaceId = 178, component = 27, hidden = true)
     setComponentHidden(interfaceId = 178, component = 28, hidden = false)
 
-    // 2026-09-26: a finished quest said "In progress" here; the overview now shows all three states.
-    val progress =
-        when {
-            finishedQuest(quest) -> "Completed"
-            startedQuest(quest) -> "In progress"
-            else -> "Not started"
-        }
-    setComponentText(interfaceId = 178, component = 70, text = progress)
+    setComponentText(interfaceId = 178, component = 70, text = progress.journalText)
     setComponentSprite(interfaceId = 178, component = 79, sprite = quest.spriteId)
     openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 178)
 }

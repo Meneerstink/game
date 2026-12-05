@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.buildQuestOverview
 import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.quests.foundation.QuestGuideUi
+import gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster
 
 /** N500: resolve display aliases once, then use the same live Quest as the classic list's overview. */
 object QuestTabDetails {
@@ -28,6 +29,11 @@ object QuestTabDetails {
             ?: (FoundationQuests.SHORT + FoundationQuests.COMPLETED).firstOrNull { it.name == canonical(name) }
 
     fun open(player: Player, name: String) {
+        val recipePart = CombatBracketsUi.RFD_NAMES.indexOf(name)
+        if (recipePart >= 0) {
+            player.buildQuestOverview(RecipeForDisaster, name, RecipeForDisaster.partStatus(player, recipePart))
+            return
+        }
         // N415: MA1 has no registered Quest (no classic quest slot): its journal directly. MA2 is the registered MageArenaIIQuest
         // and opens the same overview as every other quest (its journal through getObjective).
         if (name == "Mage Arena I") {
@@ -39,17 +45,17 @@ object QuestTabDetails {
             player.buildQuestOverview(it)
             return
         }
-        // Most OSRS prerequisite names are references, not playable server quests. QuestStatus completes every
-        // non-choice list entry. Do not invent OSRS start locations, requirements or rewards for absent server code.
+        // List-only quests still use the same progress calculation as quests with playable implementations.
         val entry = QuestList.ENTRIES.firstOrNull { it.name == canonical(name) }
+        val status = entry?.let { QuestStatus.state(player, it.slot) }
         player.setComponentText(178, 14, name)
         player.setComponentSprite(178, 79, 0)
-        player.setComponentText(178, 52, if (entry != null) "Already completed on this server; no playable start location." else "No playable server implementation.")
+        player.setComponentText(178, 52, if (status == QuestStatus.State.COMPLETED) "Already completed on this server; no playable start location." else "No playable server implementation.")
         player.setComponentText(178, 55, "No requirements enforced on this server.")
         player.setComponentText(178, 59, "<br>No required items on this server.")
         player.setComponentText(178, 62, "No quest combat on this server.")
         player.setComponentText(178, 66, if (entry != null) "<br>${entry.points} quest points in the server quest list." else "<br>No server rewards defined.")
-        player.setComponentText(178, 70, entry?.let { QuestStatus.state(player, it.slot).name.lowercase().replaceFirstChar(Char::uppercaseChar) } ?: "Reference only")
+        player.setComponentText(178, 70, status?.journalText ?: "Reference only")
         player.setComponentHidden(178, 27, true)
         player.setComponentHidden(178, 28, false)
         player.openInterface(178, InterfaceDestination.MAIN_SCREEN)
