@@ -134,6 +134,24 @@ class ClueCasketTransactionTests {
         } finally { unmockkObject(ClueItems) }
     }
 
+    @Test fun `opening the Mimic case announces the permanent capacity increase for all tiers`() {
+        val case = ClueContainers.cases.single { it.tier == null }
+        val capacities = ClueContainers.boxes.keys.associateWith { ClueContainers.capacity(player, it) }
+        val packets = mutableListOf<Message>()
+        every { player.write(*anyVararg<Message>()) } answers { packets.addAll(firstArg<Array<Message>>()); Unit }
+        val item = Item(requireNotNull(ClueItems.local(case.osrs)))
+        player.inventory[0] = item
+
+        assertTrue(ClueContainers.openCase(player, 0, item, case))
+        assertNull(player.inventory[0])
+        capacities.forEach { (tier, before) -> assertEquals(before + 1, ClueContainers.capacity(player, tier)) }
+        assertFalse(ClueContainers.openCase(player, 0, item, case))
+        assertEquals(
+            listOf("You have increased the capacity for all of your clue scrolls by one!"),
+            packets.filterIsInstance<MessageGameMessage>().map { it.message },
+        )
+    }
+
     @Test fun `one drop batch cannot exceed scroll box capacity`() {
         mockkObject(ClueItems)
         try {

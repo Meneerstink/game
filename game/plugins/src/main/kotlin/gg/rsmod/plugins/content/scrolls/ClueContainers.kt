@@ -83,6 +83,9 @@ object ClueContainers {
         player.inventory[slot] = if (source.amount == 1) null else Item(source, source.amount - 1)
         player.attr[flags.getValue(case)] = true
         // The award transaction records the case when received. Consuming it must not log a second copy.
+        if (case.tier == null) {
+            player.message("You have increased the capacity for all of your clue scrolls by one!")
+        }
         return true
     }
 
