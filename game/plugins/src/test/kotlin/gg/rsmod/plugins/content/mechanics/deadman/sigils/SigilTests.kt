@@ -474,6 +474,29 @@ class SigilTests {
     }
 
     @Test
+    fun `the sigils window offers no second starter after a banked Feral Fighter is retired`() {
+        val player = newPlayer()
+        val bank = container(100)
+        every { player.bank } returns bank
+        player.attr[Sigils.START_CHOSEN] = true
+        player.attr[Sigils.ATTUNED] = "${Sigil.THE_FERAL_FIGHTER.number},${Sigil.CONSISTENCY.number}"
+        bank[0] = Item(Sigil.THE_FERAL_FIGHTER.attunedId)
+        player.inventory[0] = Item(Sigil.CONSISTENCY.attunedId)
+        player.inventory[1] = Item(Sigil.RESILIENCE.unattunedId)
+
+        Sigils.reconcile(player)
+
+        assertEquals(Sigil.THE_FERAL_FIGHTER.attunedId, bank[0]?.id)
+        assertEquals(
+            listOf(
+                AttunedSigilsUi.Row(Sigil.CONSISTENCY, AttunedSigilsUi.RowAction.UNATTUNE),
+                AttunedSigilsUi.Row(Sigil.RESILIENCE, AttunedSigilsUi.RowAction.ATTUNE),
+            ),
+            AttunedSigilsUi.rows(player),
+        )
+    }
+
+    @Test
     fun `retired sigils cannot attune and legacy saves free the slot without deleting items`() {
         assertEquals(setOf(11, 36, 50, 60, 66), Sigil.values().filterNot { it.enabled }.map { it.number }.toSet())
         assertEquals(61, Sigil.available.size) // 66 sigils - 5 retired (Feral Fighter 05-12)
