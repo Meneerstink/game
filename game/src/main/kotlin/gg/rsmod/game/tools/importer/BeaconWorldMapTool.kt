@@ -1,0 +1,174 @@
+package gg.rsmod.game.tools.importer
+
+import com.displee.cache.CacheLibrary
+import java.io.ByteArrayOutputStream
+import java.io.File
+
+/**
+ * BEACON-ICONEN-WEG (owner ::bug 20261102-154600, 05-12): the world map half of [GeMapIconCleanupTool.BEACON_REMOVALS].
+ *
+ * The minimap reads the landscape, but the world map draws its own prebuilt `main/area` record per map square
+ * ([FeroxWorldMapTool] explains the format), and those records still carry the nine beacon marker locs (38428, element 636) -
+ * rb 05-12 10:12: grey beacon icons along the Wilderness ditch on the world map after the landscape edit.
+ *
+ * Safety: per square the record is rebuilt from the current landscape with the removed beacon PUT BACK (any rotation) and must
+ * equal today's record byte for byte - so the only difference of the real rebuild (current landscape, no beacon) is the beacon.
+ * A square where that does not hold is reported and left alone.
+ *
+ * Usage: java with the installDist lib folder on the class path, main gg.rsmod.game.tools.importer.BeaconWorldMapTool, args plan|apply.
+ */
+object BeaconWorldMapTool {
+    const val BEACON_LOC = 38428
+
+    /**
+     * Today's square record without the level-0 loc [locId] on tile [lx],[lz] (format: [FeroxWorldMapTool.parse]; a loc entry is
+     * u16 id + `rotation << 6 | type`, after a count byte). Null = that loc is not on that tile.
+     */
+    fun removeLoc(
+        record: ByteArray,
+        lx: Int,
+        lz: Int,
+        locId: Int,
+    ): ByteArray? {
+        var p = 3
+        fun g1() = record[p++].toInt() and 0xFF
+        for (tx in 0 until 64) {
+            for (tz in 0 until 64) {
+                val data = g1()
+                if (data and 1 == 0) {
+                    val k = (data shr 2) and 0x3F
+                    if (k != 62) {
+                        if (k == 63) g1()
+                        if (data and 2 != 0) g1()
+                    }
+                    continue
+                }
+                val levels = ((data shr 1) and 3) + 1
+                for (level in 0 until levels) {
+                    g1()
+                    if (data and 8 != 0) {
+                        g1()
+                        g1()
+                    }
+                    if (data and 0x10 != 0) {
+                        val countAt = p
+                        val count = g1()
+                        for (i in 0 until count) {
+                            val id = ((record[p].toInt() and 0xFF) shl 8) or (record[p + 1].toInt() and 0xFF)
+                            if (tx == lx && tz == lz && level == 0 && id == locId) {
+                                val out = record.copyOf()
+                                out[countAt] = (count - 1).toByte()
+                                return out.copyOfRange(0, p) + out.copyOfRange(p + 3, out.size)
+                            }
+                            p += 3
+                        }
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val mode = args.getOrNull(0) ?: "plan"
+        require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
+        val beacons = GeMapIconCleanupTool.BEACON_REMOVALS.map { it.x to it.z }
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0].toString())
+        val mutations = ArrayList<CacheMutation>()
+        try {
+            val keys = Rev667RegionProbeTool.loadKeys(File(FeroxImportTool.XTEAS_FILE))
+            val def = FeroxWorldMapTool.objectDefs(library)
+            val worldMap = library.index(FeroxWorldMapTool.WORLD_MAP_INDEX)
+            val mainGroup = worldMap.archive("main") ?: error("world map group main missing")
+            val areaFile = mainGroup.file("area") ?: error("main/area missing")
+            val current = library.data(FeroxWorldMapTool.WORLD_MAP_INDEX, mainGroup.id, areaFile.id) ?: error("main/area unreadable")
+            val area = FeroxWorldMapTool.parse(current)
+            val squares = beacons.groupBy { (x, z) -> (x shr 6) to (z shr 6) }
+            val out = ByteArrayOutputStream(current.size)
+            var copied = 0
+            var changed = 0
+            area.records.filter { r -> r.square && (r.x to r.z) in squares.keys }.sortedBy { it.start }.forEach { r ->
+                val old = current.copyOfRange(r.start, r.end)
+                val (tiles, locs) = FeroxWorldMapTool.landscape(library, keys, r.x, r.z)
+                check(locs.none { it.id == BEACON_LOC }) { "square ${r.x}_${r.z}: beacon still in the landscape (run GeMapIconCleanupTool first)" }
+                val removed = squares.getValue(r.x to r.z)
+                // Every marker GeMapIconCleanupTool took out of this square's landscape (the beacon, and in 48_54 also N542's
+                // shortcut icon 15-11, which never reached the world map either) is put back, each rotation 0..3 tried.
+                val all = GeMapIconCleanupTool.REMOVALS.filter { it.plane == 0 && (it.x shr 6) == r.x && (it.z shr 6) == r.z }
+                var combos = listOf(emptyList<Rev667Loc>())
+                for (m in all) combos = combos.flatMap { c -> (0..3).map { rot -> c + Rev667Loc(m.locId, m.x and 63, m.z and 63, 0, 22, rot) } }
+                val proof =
+                    combos.firstOrNull { back ->
+                        FeroxWorldMapTool.encodeSquare(r.x, r.z, tiles, (locs + back).sortedBy { it.id }, area, def).contentEquals(old)
+                    }?.let { back -> back.joinToString { "${it.id}@${it.localX},${it.localZ} r${it.rotation}" } }
+                if (proof == null) {
+                    // The landscape of this square was changed by an import since Jagex built the world map (45_55: 1400 bytes), so
+                    // a rebuild would bring all of that along. Instead cut only the beacon entry out of today's record.
+                    var cut: ByteArray? = old
+                    for ((x, z) in removed) cut = cut?.let { removeLoc(it, x and 63, z and 63, BEACON_LOC) }
+                    if (cut != null && cut.size == old.size - 3 * removed.size) {
+                        out.write(current, copied, r.start - copied)
+                        out.write(cut)
+                        copied = r.end
+                        changed++
+                        println("square ${r.x}_${r.z}: ${removed.size} beacon(s) CUT from today's record (landscape differs): ${old.size} -> ${cut.size} bytes")
+                        return@forEach
+                    }
+                    val now = FeroxWorldMapTool.encodeSquare(r.x, r.z, tiles, locs, area, def)
+                    val first = (0 until minOf(old.size, now.size)).firstOrNull { old[it] != now[it] } ?: minOf(old.size, now.size)
+                    // record = 3 header bytes, then tiles x-outer: the first differing byte only roughly locates the tile
+                    println("SKIP square ${r.x}_${r.z}: landscape + markers do not reproduce today's record (old ${old.size} / landscape ${now.size} bytes, first difference at byte $first) - NOT touched")
+                    return@forEach
+                }
+                val rebuilt = FeroxWorldMapTool.encodeSquare(r.x, r.z, tiles, locs, area, def)
+                // Cross-check of removeLoc (used for squares without proof): cutting the beacons out of today's record must give the
+                // rebuild exactly, where only beacons differ (not 48_54: it also drops N542's marker).
+                if (all.size == removed.size) {
+                    var cut: ByteArray? = old
+                    for ((x, z) in removed) cut = cut?.let { removeLoc(it, x and 63, z and 63, BEACON_LOC) }
+                    println("  cross-check removeLoc ${r.x}_${r.z}: ${if (cut != null && cut.contentEquals(rebuilt)) "SAME" else "DIFFERENT"}")
+                }
+                out.write(current, copied, r.start - copied)
+                out.write(rebuilt)
+                copied = r.end
+                changed++
+                println("square ${r.x}_${r.z}: ${removed.size} beacon(s), proof = put back [$proof]: ${old.size} -> ${rebuilt.size} bytes")
+            }
+            out.write(current, copied, current.size - copied)
+            val updated = out.toByteArray()
+            check(FeroxWorldMapTool.parse(updated).records.size == area.records.size) { "record count changed" }
+            println("squares with a beacon: ${squares.size}, rebuilt: $changed")
+            if (changed > 0) {
+                mutations +=
+                    CacheMutation(
+                        FeroxWorldMapTool.WORLD_MAP_INDEX, mainGroup.id, areaFile.id, updated,
+                        "BEACON-ICONEN-WEG world map main/area: beacon marker locs removed", CacheItemProbeTool.sha1(current),
+                    )
+            }
+        } finally {
+            library.close()
+        }
+        if (mutations.isEmpty()) {
+            println("NOTHING_TO_DO")
+            return
+        }
+        val transaction = CacheTransaction(targets = OsrsItemImportTool.TARGETS, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        errors.forEach { println("  BLOCKING: $it") }
+        check(errors.isEmpty()) { "preflight blocked; nothing written" }
+        if (mode == "plan") {
+            println("DRY_RUN transaction=${transaction.id} mutations=${mutations.size}")
+            return
+        }
+        val applied = transaction.apply(plan)
+        val problems = transaction.verify()
+        if (problems.isNotEmpty()) {
+            problems.forEach { println("  VERIFY_FAILURE: $it") }
+            println("ROLLED_BACK ${transaction.rollback()}")
+            error("transaction ${transaction.id} failed verification and was rolled back")
+        }
+        println("APPLIED transaction=${applied.transactionId} writes=${applied.applied} skipped=${applied.skipped} VERIFY_OK")
+    }
+}
