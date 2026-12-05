@@ -149,6 +149,8 @@ object DeathExecutor {
                 if (recoverable.isNotEmpty() || extra.isNotEmpty()) {
                     if (gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(victim)) {
                         gg.rsmod.plugins.content.areas.watson.MimicRecovery.store(victim, recoverable.map { Item(it.item) } + extra)
+                        // SPELER-20261205-5 (owner 05-12 'geen death chest'): say where the items went (OSRS casket warning text).
+                        victim.message(gg.rsmod.plugins.content.areas.watson.MimicRecovery.WHERE_MESSAGE)
                     } else createGravestone(victim, recoverable, logger, extra, graveTile)
                 }
             }

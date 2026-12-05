@@ -16,7 +16,11 @@ MimicEncounter.assets.keyhole?.let { keyhole ->
 }
 on_logout { MimicEncounter.leave(player, moveOutside = false) }
 on_player_death { MimicEncounter.leave(player, moveOutside = false) }
-on_login { MimicEncounter.recover(player) }
+on_login {
+    MimicEncounter.recover(player)
+    // SPELER-20261205-5: OSRS tells a player with items in a retrieval service at login.
+    if (MimicRecovery.items(player).isNotEmpty()) player.message(MimicRecovery.WHERE_MESSAGE)
+}
 
 // One opening route for the casket, before/inside/after the encounter.
 on_item_option(Items.MIMIC, "open") {

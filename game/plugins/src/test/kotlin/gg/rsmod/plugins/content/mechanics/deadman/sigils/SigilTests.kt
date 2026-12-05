@@ -667,7 +667,7 @@ class SigilTests {
         val player = newPlayer()
         every { player.bank } returns container(100)
         player.attr[Sigils.START_CHOSEN] = true
-        val three = listOf(Sigil.AGGRESSION, Sigil.CONSISTENCY, Sigil.FINALITY)
+        val three = listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.ARCANE_SWIFTNESS)
         player.attr[Sigils.ATTUNED] = three.joinToString(",") { it.number.toString() }
         player.bank[0] = Item(Sigil.RESILIENCE.unattunedId)
         player.bank[1] = Item(Sigil.DEFT_STRIKES.unattunedId)
@@ -675,7 +675,7 @@ class SigilTests {
         assertTrue(AttunedSigilsUi.rows(player).all { it.action == AttunedSigilsUi.RowAction.UNATTUNE })
         // A free slot: the owned sigils follow with Select.
         player.attr[Sigils.ATTUNED] = three.take(2).joinToString(",") { it.number.toString() }
-        assertEquals(listOf(Sigil.AGGRESSION, Sigil.CONSISTENCY, Sigil.RESILIENCE, Sigil.DEFT_STRIKES), AttunedSigilsUi.rows(player).map { it.sigil })
+        assertEquals(listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.RESILIENCE, Sigil.DEFT_STRIKES), AttunedSigilsUi.rows(player).map { it.sigil })
     }
 
     @Test

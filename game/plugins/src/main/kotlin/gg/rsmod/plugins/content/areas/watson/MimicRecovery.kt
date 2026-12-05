@@ -11,6 +11,12 @@ import gg.rsmod.plugins.api.ext.addPreservingAttr
 /** OSRS Item Retrieval Service: 90,000 coins, persists, lost on another unsafe death. */
 object MimicRecovery {
     const val FEE = 90_000
+    /**
+     * SPELER-20261205-5: after a Mimic death and at login while items wait (OSRS since 3-8-2022 tells a player with items in a
+     * retrieval service at login, https://oldschool.runescape.wiki/w/Item_Retrieval_Service; exact OSRS line not found - this is
+     * the casket's own warning, Transcript:Strange_casket). Agent wording, owner to review.
+     */
+    const val WHERE_MESSAGE = "<col=ef1020>Your items are held by the Strange Casket in Watson's house. Retrieve them for 90,000 coins - another unsafe death loses them.</col>"
     val SAVED = AttributeKey<String>(persistenceKey = "mimic_recovery_items")
     val PAID = AttributeKey<Boolean>(persistenceKey = "mimic_recovery_paid")
     private val gson = Gson()
