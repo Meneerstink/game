@@ -5,6 +5,7 @@ import com.google.gson.JsonParser
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import java.io.File
 import java.util.zip.GZIPInputStream
@@ -226,6 +227,18 @@ class GeHandelAuditTests {
             val def = item(id)
             assertTrue(def.grandExchange && GrandExchangeInterface.exchangeable(def), "$id is on the GE")
         }
+    }
+
+    @Test
+    fun `house never sells ancient artefacts below a fixed NPC redemption`() {
+        for (artefact in AncientArtifacts.values()) {
+            val quote = GeHousePricing.quote(item(artefact.itemId), world = null, seed = 1)
+            assertEquals(artefact.value, quote.ask, artefact.name)
+            assertEquals(1, quote.bid, artefact.name)
+        }
+        val statuette = AncientArtifacts.ANCIENT_STATUETTE
+        val quote = assertNotNull(service().houseQuote(statuette.itemId))
+        assertTrue(quote.ask >= statuette.value)
     }
 
     private data class Upstream(val name: String, val exchangeable: Boolean)

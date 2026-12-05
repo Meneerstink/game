@@ -140,7 +140,7 @@ class GrandExchangeService(
         // N161 (owner 2026-10-22): an item with no OSRS price and cache value 0 is not in the house; players still trade it.
         val seed = GePrice.seed(defs, def)
         if (seed <= 0) return null
-        return GeHousePricing.quote(seed, def.cost, world?.let { GeHousePricing.shopBounds(it, def.id) } ?: GeShopBounds.NONE)
+        return GeHousePricing.quote(def, world, seed)
     }
 
     /** What the house sells [itemId] for (its ask), or null when it does not deal in it. */
