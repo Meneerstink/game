@@ -115,15 +115,19 @@ fun reveal(ghast: Npc, p: Player) {
     world.remove(ghast)
     val visible = Npc(VISIBLE_GHAST, tile, world)
     visible.respawns = false
+    visible.walkRadius = radius // wanders on the invisible ghast's own area (it stood still on its tile)
     world.spawn(visible)
     world.queue {
         // OSRS Wiki Ghast infobox: the level-30 ghast (946) is not aggressive - the player attacks it or walks past.
         var idle = 0
-        while (visible.isActive()) {
+        // GHAST-POUCH 05-12: isSpawned (still in the world), NOT isActive - Npc.isActive() only means 'a player has it in view' and is
+        // false right after the spawn, so this loop never ran: every reveal left its visible ghast forever and added one more invisible
+        // ghast 60 ticks later (rb 05-12 probes/ghast_telling.py: 1053 3 -> 4, 1052 2 -> 3 per reveal).
+        while (visible.isSpawned()) {
             wait(5)
             idle = if (visible.timers.has(ACTIVE_COMBAT_TIMER)) 0 else idle + 5
             if (!p.isOnline || p.tile.getDistance(visible.tile) > 15 || idle >= 100) {
-                if (visible.isActive()) world.remove(visible)
+                if (visible.isSpawned()) world.remove(visible)
                 break
             }
         }
