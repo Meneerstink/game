@@ -28,6 +28,8 @@ class GeHandelAuditTests {
                 line.startsWith("- id: ") -> id = line.removePrefix("- id: ").trim().toInt()
                 line.startsWith("  tradeable: ") ->
                     defs.getNullable(ItemDef::class.java, id)?.tradeable = line.removePrefix("  tradeable: ") == "true"
+                line.startsWith("    equip_slot: ") ->
+                    defs.getNullable(ItemDef::class.java, id)?.equipSlot = line.removePrefix("    equip_slot: ").trim().toInt()
             }
         }
         defs
@@ -122,11 +124,16 @@ class GeHandelAuditTests {
     }
 
     @Test
-    fun `partly eaten cake pizza and pie are refused while whole dishes remain tradable`() {
-        val pieces = listOf(1893, 1895, 1899, 1901, 2291, 2295, 2299, 2331, 2333, 2335)
+    fun `partial cakes pizzas and pies are refused while whole dishes remain tradable`() {
+        val pieces = listOf(
+            1893, 1895, 1899, 1901, 2291, 2295, 2299, 2331, 2333, 2335,
+            7164, 7166, 7172, 7174, 7180, 7182, 7184, 7190, 7192, 7194, 7200,
+            7202, 7204, 7210, 7212, 7214, 7220,
+        )
         assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter { it.purchaseItem in pieces || it.resultItems.any(pieces::contains) })
         assertEquals(emptyList(), pieces.filter { GrandExchangeInterface.exchangeable(item(it)) })
-        for (id in listOf(1891, 1897, 2289, 2293, 2297, 2325, 2327, 2323)) {
+        assertEquals(emptyList(), pieces.filter { service().houseQuote(it) != null })
+        for (id in listOf(1891, 1897, 2289, 2293, 2297, 2325, 2327, 2323, 7170, 7178, 7188, 7198, 7208, 7218)) {
             assertTrue(GrandExchangeInterface.exchangeable(item(id)), "$id is a whole dish")
         }
     }

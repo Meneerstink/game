@@ -7,7 +7,6 @@ package gg.rsmod.plugins.content.mechanics.removed
  * they are (Deadman: shared PvP/death behaviour unchanged). Excluded: the Hunter kit (kit review of the owner) and noted rows.
  */
 object OsrsGeUntradeable {
-    /** 395 ids. */
     val IDS: Set<Int> = setOf(
         5, 33, 674, 689, 712, 740, 972, 1037, 1458, 1465, 1487, 1841, 1946, 2178, 2201, 2422,
         2511, 2715, 2717, 2718, 2720, 2721, 2726, 2728, 2730, 2732, 2734, 2736, 2738, 2740, 2742, 2744,
@@ -34,5 +33,9 @@ object OsrsGeUntradeable {
         10233, 10235, 10237, 10239, 10241, 10243, 10245, 10247, 10249, 10251, 10253, 10255, 10257, 10259, 10261, 10263,
         10265, 10267, 10269, 10271, 10273, 10275, 10277, 10279, 10486, 10537, 11046, 11381, 11388, 11395, 11402, 11409,
         11416, 25469, 25484, 25485, 25486, 25487, 25488, 25489, 25490, 25491, 25492,
+        // GE-HANDEL: portions and unfinished pie fillings have no GE flag in OpenRS2 cache 2686.
+        1893, 1895, 1899, 1901, 2291, 2295, 2299, 2331, 2333, 2335,
+        7164, 7166, 7172, 7174, 7180, 7182, 7184, 7190, 7192, 7194, 7200,
+        7202, 7204, 7210, 7212, 7214, 7220,
     )
 }
