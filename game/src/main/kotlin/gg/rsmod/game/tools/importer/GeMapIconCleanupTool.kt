@@ -43,7 +43,18 @@ object GeMapIconCleanupTool {
             // N542 (owner 2026-11-14 '4 B'): the agility-shortcut icon (element 632) at the GE tunnel's west end, region 12342 -
             // the owner wants it off the minimap and world map even though OSRS has it.
             Removal(29992, 3128, 3515, 0, "N542 shortcut icon 632 (GE tunnel west end)"),
-        )
+        ) + BEACON_REMOVALS
+
+    /**
+     * BEACON-ICONEN-WEG (owner ::bug 20261102-154600: "verwijder alle Fired Up beacon iconen van minimap en worldmap, content
+     * die we toch niet hebben"). Element 636 (the beacon tower) is carried only by marker loc 38428 (type 22; the beacon locs
+     * 38429-38446 have no map element); a whole-map scan (probes/loc_overal.py 05-12) finds exactly these nine placements.
+     */
+    val BEACON_REMOVALS: List<Removal>
+        get() = listOf(
+            2941 to 3566, 2945 to 3618, 2947 to 3837, 2965 to 3932, 3088 to 3517,
+            3171 to 3537, 3237 to 3528, 3279 to 3526, 3344 to 3511,
+        ).map { (x, z) -> Removal(38428, x, z, 0, "BEACON-ICONEN-WEG beacon icon 636") }
 
     /** Marker locs that must survive (bank 560 and Grand Exchange 637), checked after the edit. */
     val KEPT = setOf(2738, 27990)
