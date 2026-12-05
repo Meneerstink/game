@@ -29,6 +29,7 @@ object BeaconWorldMapTool {
         lx: Int,
         lz: Int,
         locId: Int,
+        plane: Int = 0,
     ): ByteArray? {
         var p = 3
         fun g1() = record[p++].toInt() and 0xFF
@@ -55,7 +56,7 @@ object BeaconWorldMapTool {
                         val count = g1()
                         for (i in 0 until count) {
                             val id = ((record[p].toInt() and 0xFF) shl 8) or (record[p + 1].toInt() and 0xFF)
-                            if ((lx < 0 || (tx == lx && tz == lz)) && level == 0 && id == locId) {
+                            if ((lx < 0 || (tx == lx && tz == lz)) && level == plane && id == locId) {
                                 val out = record.copyOf()
                                 out[countAt] = (count - 1).toByte()
                                 return out.copyOfRange(0, p) + out.copyOfRange(p + 3, out.size)
@@ -190,6 +191,15 @@ object BeaconWorldMapTool {
                 } ?: break
                 val (r, cut) = hit
                 println("square ${r.x}_${r.z}: world-map-only beacon CUT (${r.end - r.start} -> ${cut.size} bytes)")
+                updated = updated.copyOfRange(0, r.start) + cut + updated.copyOfRange(r.end, updated.size)
+                changed++
+            }
+            // BEACON-ICONEN-WEG/03: the older GeMapIconCleanupTool removals (GE icons, owner 22-09; N542 15-11) only ever left the
+            // landscape too - scan 05-12 10:35 found 4 of them still on the world map. Cut each one (its own tile and plane).
+            for (m in GeMapIconCleanupTool.REMOVALS.filter { it.locId != BEACON_LOC }) {
+                val r = FeroxWorldMapTool.parse(updated).records.firstOrNull { it.square && it.x == m.x shr 6 && it.z == m.z shr 6 } ?: continue
+                val cut = removeLoc(updated.copyOfRange(r.start, r.end), m.x and 63, m.z and 63, m.locId, m.plane) ?: continue
+                println("square ${r.x}_${r.z}: ${m.label} at ${m.x},${m.z},${m.plane} CUT from the world map")
                 updated = updated.copyOfRange(0, r.start) + cut + updated.copyOfRange(r.end, updated.size)
                 changed++
             }
