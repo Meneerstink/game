@@ -97,8 +97,9 @@ GearPresets.ALL.forEach { preset ->
 // Owner 2026-11-04 ('je bent dood want je bot prayt niet'): boss tests on the team test accounts died between two restores.
 // ::god toggles "take no damage" - only for the team test accounts (TeamAccountPresets), never for a real account.
 on_command("god", Privilege.OWNER_POWER) {
-    if (TeamAccountPresets.forName(player.username) == null) {
-        player.message("::god is only for the team test accounts.")
+    // Owner 05-12 'god commando ... maak em snel werkend': also the owner's own accounts (photos/fights on live).
+    if (TeamAccountPresets.forName(player.username) == null && player.username.lowercase() !in setOf("anudd", "anudd2", "anudd22")) {
+        player.message("::god is only for the team test accounts and the owner.")
         return@on_command
     }
     if (player.hitModifier == null) {
