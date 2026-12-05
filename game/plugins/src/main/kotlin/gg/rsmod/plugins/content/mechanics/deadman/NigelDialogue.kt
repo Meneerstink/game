@@ -24,6 +24,39 @@ object NigelDialogue {
     private const val GOODBYE = "Goodbye."
     private const val MORE = "More options..."
     private const val PREVIOUS = "Previous options..."
+    const val SIGILS = "What are sigils?"
+    const val BREACHES = "What are breaches?"
+    const val KEYS = "What are loot keys?"
+    const val STARTER_PACK = "What is in my starter pack?"
+
+    /** Sigils.kt (MAX_ATTUNED 3, bank only, never skulled, attuned = kept + untradeable), SigilDrops.kt, AttunedSigilsUi.kt. */
+    val SIGIL_LINES = listOf(
+        "Sigils are rare stones that give you a special power. You can find them on monsters, while gathering, or in your starter pack.",
+        "New players may also claim a free sigil: click the Sigils button on the Worn Items side-panel.",
+        "You can attune up to three sigils at once, but only at a bank and never while you have a PK skull.",
+        "An attuned sigil is kept when you die and cannot be traded. An unattuned sigil can be sold on the Grand Exchange.",
+    )
+
+    /** DeadmanBreach.kt (fixed times + one random, ~15 minutes of spawning, broadcast + Perdu, no fighting with PvP protection). */
+    val BREACH_LINES = listOf(
+        "A few times every day a breach opens and powerful breach monsters pour out for about fifteen minutes.",
+        "Everyone is told when a breach opens, and Perdu at the Grand Exchange can tell you where it is.",
+        "Breach monsters carry good rewards, so expect other players there. While your PvP protection lasts you cannot fight them.",
+    )
+
+    /** LootKeys.kt (Skully 1,000,000 coins, max 5 keys, keys always lost on death; Skully + his chest at the Grand Exchange). */
+    val KEY_LINES = listOf(
+        "Pay Skully at the Grand Exchange and the loot of a player you kill becomes a loot key instead of a pile on the ground.",
+        "Open your keys at Skully's chest. You can hold at most five keys, and keys are always lost when you die.",
+    )
+
+    /** DeadmanStarterPack.kt (11 free spaces, contents(), rollStarterSigil). */
+    val STARTER_PACK_LINES = listOf(
+        "Every new player gets a Deadman starter pack. You need 11 free inventory spaces to open it.",
+        "It holds starter weapons, armour, food, a Dramen staff and a Deadman's skull, and it can hold a random sigil too.",
+    )
+
+    private suspend fun QueueTask.serverAnswer(lines: List<String>, npcId: Int) = lines.forEach { chatNpc(it, npc = npcId) }
 
     suspend fun talk(task: QueueTask, npc: Npc) = with(task) {
         if (!Dmm2Interactions.near(player, npc) || !Dmm2Interactions.isNigel(npc)) return@with
@@ -83,6 +116,13 @@ object NigelDialogue {
             "What happens when I kill a player in Deadman mode?",
             "How can I protect my items in Deadman mode?",
             "What are safe zones in Deadman mode?",
+            // NIGEL-UITLEG (owner 05-12 'Korte begroeting': the rest via Talk-to - sigils, breaches, keys, starter pack). Not OSRS
+            // transcript lines: they describe this server's rules (Sigils.kt, DeadmanBreach.kt, LootKeys.kt, DeadmanStarterPack.kt).
+            // More than five rows: options() pages them OSRS-style (four + "More...", OptionsPagingTests).
+            SIGILS,
+            BREACHES,
+            KEYS,
+            STARTER_PACK,
         )
         val picked = asked.getOrNull(options(*asked.toTypedArray()) - 1) ?: return false
         if (!Dmm2Interactions.near(player, npc)) return false
@@ -103,6 +143,10 @@ object NigelDialogue {
             }
             asked[2] -> chatNpc("When you kill a player you will receive any items they have on their person.", npc = npc.id)
             asked[3] -> chatNpc("You can protect up to 10 items by placing them in your safe deposit box. Items in your safe deposit box will never be lost. Remember that you can only place 10 single items into your safe deposit box, no stacks.", npc = npc.id)
+            SIGILS -> serverAnswer(SIGIL_LINES, npc.id)
+            BREACHES -> serverAnswer(BREACH_LINES, npc.id)
+            KEYS -> serverAnswer(KEY_LINES, npc.id)
+            STARTER_PACK -> serverAnswer(STARTER_PACK_LINES, npc.id)
             asked[4] -> chatNpc("Safe zones are areas patrolled by very high level guards which can be found in various places across the map. The guards watch out for any player with a PK skull and will attack them if they're spotted. It is still possible to be attacked inside safe zones but the person doing the attacking will not stand a chance of making it out alive.", npc = npc.id)
         }
         return true
