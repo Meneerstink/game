@@ -119,6 +119,31 @@ class ClueCasketTransactionTests {
         assertFalse(MimicCaskets.held(player))
     }
 
+    @Test fun `test grant gives only one attributed Mimic and preserves an existing reward casket`() {
+        val sourceTier = ClueScrollTier.MASTER
+        val regular = Item(sourceTier.casketId)
+        player.inventory[0] = regular
+
+        assertEquals(MimicCaskets.TestGrant.GRANTED, MimicCaskets.grantForTest(player, sourceTier, encounterReady = true))
+        assertEquals(MimicCaskets.TestGrant.ALREADY_HELD, MimicCaskets.grantForTest(player, sourceTier, encounterReady = true))
+        assertSame(regular, player.inventory[0])
+        assertEquals(1, player.inventory.getItemCount(sourceTier.casketId))
+        val mimic = assertNotNull(player.inventory.filterNotNull().singleOrNull { MimicChallenge.tier(it) != null })
+        assertEquals(sourceTier, MimicChallenge.tier(mimic))
+        assertNull(player.attr[MimicCaskets.RECEIVED])
+    }
+
+    @Test fun `unavailable or full test grant adds neither a Mimic nor a reward casket`() {
+        val sourceTier = ClueScrollTier.ELITE
+        assertEquals(MimicCaskets.TestGrant.UNAVAILABLE, MimicCaskets.grantForTest(player, sourceTier, encounterReady = false))
+        assertTrue(player.inventory.all { it == null })
+
+        val original = List(player.inventory.capacity) { Item(1000 + it) }
+        original.forEachIndexed { index, item -> player.inventory[index] = item }
+        assertEquals(MimicCaskets.TestGrant.NO_SPACE, MimicCaskets.grantForTest(player, sourceTier, encounterReady = true))
+        assertEquals(original, player.inventory.filterNotNull())
+    }
+
     @Test fun `opening a case unlocks once without recording a second collection item`() {
         val case = ClueContainers.cases.first()
         mockkObject(ClueItems)
@@ -132,6 +157,24 @@ class ClueCasketTransactionTests {
             assertFalse(ClueContainers.openCase(player, 0, item, case))
             verify(exactly = 0) { CollectionLog.record(any(), any(), any()) }
         } finally { unmockkObject(ClueItems) }
+    }
+
+    @Test fun `opening the Mimic case announces the permanent capacity increase for all tiers`() {
+        val case = ClueContainers.cases.single { it.tier == null }
+        val capacities = ClueContainers.boxes.keys.associateWith { ClueContainers.capacity(player, it) }
+        val packets = mutableListOf<Message>()
+        every { player.write(*anyVararg<Message>()) } answers { packets.addAll(firstArg<Array<Message>>()); Unit }
+        val item = Item(requireNotNull(ClueItems.local(case.osrs)))
+        player.inventory[0] = item
+
+        assertTrue(ClueContainers.openCase(player, 0, item, case))
+        assertNull(player.inventory[0])
+        capacities.forEach { (tier, before) -> assertEquals(before + 1, ClueContainers.capacity(player, tier)) }
+        assertFalse(ClueContainers.openCase(player, 0, item, case))
+        assertEquals(
+            listOf("You have increased the capacity for all of your clue scrolls by one!"),
+            packets.filterIsInstance<MessageGameMessage>().map { it.message },
+        )
     }
 
     @Test fun `one drop batch cannot exceed scroll box capacity`() {

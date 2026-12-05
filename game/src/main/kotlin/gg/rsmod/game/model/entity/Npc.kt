@@ -93,6 +93,9 @@ class Npc private constructor(
      */
     var publicOwner: Boolean = false
 
+    /** A pet or familiar that must move with [owner] when an instance closes. */
+    var followsOwner: Boolean = false
+
     /**
      * Lets this npc step onto a tile another [Pawn] is standing on.
      *

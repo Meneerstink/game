@@ -6,6 +6,7 @@ import gg.rsmod.game.model.Area
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
 import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Npc
@@ -14,8 +15,10 @@ import gg.rsmod.game.model.instance.InstancedMap
 import gg.rsmod.game.model.instance.InstancedMapAllocator
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.scrolls.ClueScrollTier
 import io.mockk.*
+import java.lang.ref.WeakReference
 import kotlin.test.*
 
 class MimicEncounterTests {
@@ -62,6 +65,22 @@ class MimicEncounterTests {
         }
         verify(exactly=0) { a.allocator.allocate(any(),any(),any()) }
     }
+    @Test fun `Mimic hits allow an immediate teleport in the arena and after using the keyhole`() {
+        val a = account()
+        assertTrue(MimicEncounter.enter(a.player, a.casket, cacheReady) { _, _ -> a.idle })
+        every { a.player.tile } returns Tile(6431, 6426, 1)
+        assertTrue(MimicEncounter.inArena(a.player))
+        DeadmanTimerGate.markNpcHit(a.player)
+        assertEquals(DeadmanTimerGate.Teleport.INSTANT, DeadmanTimerGate.teleportDecision(a.player))
+        assertTrue(DeadmanTimerGate.needsCountdown(a.player))
+
+        MimicEncounter.leave(a.player)
+        every { a.player.tile } returns MimicEncounter.OUTSIDE
+        assertEquals(DeadmanTimerGate.Teleport.INSTANT, DeadmanTimerGate.teleportDecision(a.player))
+        DeadmanTimerGate.markNpcHit(a.player)
+        assertEquals(DeadmanTimerGate.Teleport.BLOCKED_IN_COMBAT, DeadmanTimerGate.teleportDecision(a.player))
+    }
+
     @Test fun `all256copied chunks keep source relative coordinates rotation and planes in the relocated square`() {
         val chunks=MimicEncounter.sourceChunks(4160)
         assertEquals(1,chunks.regionSize);assertEquals(256,chunks.values.size)
@@ -72,6 +91,29 @@ class MimicEncounterTests {
             assertEquals(0,chunk.rot)
         }
         assertFailsWith<IllegalArgumentException> { MimicEncounter.sourceChunks(10819) }
+    }
+
+    @Test fun `live minions resume fighting the owner when their combat target clears`() {
+        val a = account()
+        assertTrue(MimicEncounter.enter(a.player, a.casket, cacheReady) { _, _ -> a.idle })
+        every { a.player.isOnline } returns true
+        every { a.player.tile } returns Tile(6431, 6426, 1)
+        val boss = mockk<Npc>(relaxed = true)
+        every { boss.id } returns Npcs.THE_MIMIC_14402
+        every { boss.tile } returns Tile(6435, 6430, 1)
+        MimicEncounter.challenge(a.player, a.idle) { boss }
+
+        val minion = mockk<Npc>(relaxed = true)
+        every { minion.isSpawned() } returns true
+        every { minion.attr } returns AttributeMap()
+        assertNotNull(MimicEncounter.session(a.player)).minions.add(minion)
+
+        MimicEncounter.cycle(a.world)
+        verify(exactly = 1) { minion.attack(a.player, notifyRefusal = false) }
+
+        minion.attr[COMBAT_TARGET_FOCUS_ATTR] = WeakReference(a.player)
+        MimicEncounter.cycle(a.world)
+        verify(exactly = 1) { minion.attack(a.player, notifyRefusal = false) }
     }
 
     @Test fun `refused passive spawn releases the room without a token failure or teleport`() {

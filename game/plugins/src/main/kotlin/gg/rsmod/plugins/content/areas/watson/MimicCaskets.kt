@@ -10,6 +10,8 @@ import kotlin.random.Random
 
 /** Wiki Mimic/The Mimic: opt-in, one held Mimic, first-encounter dry protection. */
 object MimicCaskets {
+    enum class TestGrant { GRANTED, ALREADY_HELD, UNAVAILABLE, NO_SPACE }
+
     val ASKED = AttributeKey<Boolean>(persistenceKey = "mimic_caskets_asked")
     val RECEIVED = AttributeKey<Boolean>(persistenceKey = "mimic_casket_received")
 
@@ -25,6 +27,15 @@ object MimicCaskets {
     }
 
     fun selected(player: Player, tier: ClueScrollTier, random: Random = Random.Default) = random.nextDouble() < chance(player, tier)
+
+    fun grantForTest(player: Player, tier: ClueScrollTier,
+                     encounterReady: Boolean = MimicEncounter.ready(player.world)): TestGrant {
+        if (held(player)) return TestGrant.ALREADY_HELD
+        if (!encounterReady || !supported(tier)) return TestGrant.UNAVAILABLE
+        val mimic = ClueItems.local(23184) ?: return TestGrant.UNAVAILABLE
+        val item = MimicChallenge.create(mimic, tier)
+        return if (player.inventory.addPreservingAttr(item).hasSucceeded()) TestGrant.GRANTED else TestGrant.NO_SPACE
+    }
 
     /** Exact source object is required after any confirmation dialogue. No partial conversion. */
     fun convert(player: Player, slot: Int, source: Item, tier: ClueScrollTier,

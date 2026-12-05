@@ -10,6 +10,7 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.StaticObject
 import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Player
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.*
@@ -46,6 +47,38 @@ class ToaManagedInstanceTests {
         assertEquals(0, world.instanceAllocator.activeMapCount)
         world.instanceAllocator.release(world, raid) // duplicate completion/reward callback
         assertEquals(0, world.instanceAllocator.activeMapCount)
+    }
+
+    @Test fun `instance release keeps followers of players who already teleported or still need evacuation`() {
+        val world = world()
+        val map = allocate(world, true)
+        val inside = map.area.bottomLeft.transform(2, 2)
+        val outside = Tile(3222, 3222)
+        val departed = mockk<Player> {
+            every { isOnline } returns true
+            every { tile } returns outside
+        }
+        var remainingTile = inside
+        val remaining = mockk<Player>(relaxed = true) {
+            every { isOnline } returns true
+            every { tile } answers { remainingTile }
+            every { moveTo(any<Tile>()) } answers { remainingTile = firstArg() }
+        }
+        assertTrue(world.players.add(remaining))
+
+        val pet = Npc(departed, 1, inside, world).apply { followsOwner = true }
+        val familiar = Npc(remaining, 1, inside, world).apply { followsOwner = true }
+        val roomNpc = Npc(departed, 1, inside, world)
+        for (npc in listOf(pet, familiar, roomNpc)) assertTrue(world.npcs.add(npc))
+
+        world.instanceAllocator.release(world, map)
+
+        assertTrue(world.npcs.contains(pet))
+        assertEquals(outside, pet.tile)
+        assertTrue(world.npcs.contains(familiar))
+        assertEquals(map.exitTile, remainingTile)
+        assertEquals(map.exitTile, familiar.tile)
+        assertFalse(world.npcs.contains(roomNpc))
     }
 
     @Test fun `copied blocked terrain stops walking but not projectiles, like the world`() {

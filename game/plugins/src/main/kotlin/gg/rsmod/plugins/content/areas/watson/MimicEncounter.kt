@@ -11,6 +11,7 @@ import gg.rsmod.game.model.instance.*
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.combat.getCombatTarget
 import java.io.File
 
 /** Private instance lifecycle. Unsupported timing stays disabled by owner decision 15-Nov 00:2x. */
@@ -190,6 +191,11 @@ object MimicEncounter {
             if (!player.isOnline || player.tile.height!=1 || !session.map.area.contains(player.tile)) { leave(player, moveOutside = false); continue }
             val boss = session.boss ?: continue
             if (session.won || boss.id != Npcs.THE_MIMIC_14402 || boss.isDead() || player.isDead()) continue
+            for (minion in session.minions) {
+                if (minion.isSpawned() && !minion.isDead() && minion.getCombatTarget() !== player) {
+                    minion.attack(player, notifyRefusal = false)
+                }
+            }
             val under = player.tile.height == boss.tile.height && player.tile.x in boss.tile.x until boss.tile.x + boss.getSize() &&
                 player.tile.z in boss.tile.z until boss.tile.z + boss.getSize()
             if (under) player.hit(MimicChallenge.stompDamage(++session.stompTicks), source = boss) else session.stompTicks = 0
