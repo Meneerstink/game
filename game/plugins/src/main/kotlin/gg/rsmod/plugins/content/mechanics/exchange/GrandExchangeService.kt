@@ -6,6 +6,7 @@ import gg.rsmod.game.Server
 import gg.rsmod.game.model.World
 import gg.rsmod.game.service.BackgroundIo
 import gg.rsmod.game.service.Service
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.util.ServerProperties
 import gg.rsmod.util.io.AtomicFiles
 import mu.KLogging
@@ -669,7 +670,13 @@ class GrandExchangeService(
         const val HISTORY_ROWS = GrandExchangeHistory.KEPT
 
         /** Items the house always deals in, whatever other list names them (owner 2026-10-24, N367 N368). */
-        val HOUSE_ALWAYS: Set<Int> = setOf(gg.rsmod.plugins.api.cfg.Items.HEAVY_BALLISTA, gg.rsmod.plugins.api.cfg.Items.ARMADYL_CROSSBOW)
+        val HOUSE_ALWAYS: Set<Int> = setOf(
+            Items.HEAVY_BALLISTA, Items.ARMADYL_CROSSBOW,
+            // GE-HANDEL: the reported tradeable Elder chaos and Morrigan gear can also fill against the house.
+            Items.ELDER_CHAOS_TOP, Items.ELDER_CHAOS_ROBE, Items.ELDER_CHAOS_HOOD,
+            Items.MORRIGANS_COIF, Items.MORRIGANS_LEATHER_BODY, Items.MORRIGANS_LEATHER_CHAPS,
+            Items.MORRIGANS_JAVELIN, Items.MORRIGANS_THROWING_AXE,
+        )
 
         private val WEAR_OPTIONS = setOf("wear", "wield", "equip")
 
