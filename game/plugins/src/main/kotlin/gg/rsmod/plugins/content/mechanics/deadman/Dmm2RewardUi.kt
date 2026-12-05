@@ -95,6 +95,28 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         player.runClientScript(script,(view.main shl 16) or component,x,y,w,h,wm,hm,xm,ym)
     }
 
+    /**
+     * REWARD-STORE-QUANTITY (owner 05-12 'quantity loopt buiten het vak'): the 1/5/10/50 buy cluster (1205:26-29 in native layer 24,
+     * fixed 225 px wide) is wider than the 200 px compact pane, so the first and last button stuck out. Compact: layer 24 = 200 px and
+     * the buttons 44 px at a 48 px pitch (4..192); expanded keeps Desktop7245's 51 px at 55. Each button's 8-slice frame + label are its
+     * 9 children 156 + 9*i (Dmm2WindowPort.button: corners, sides, then the label) and are resized with it.
+     */
+    private fun buyButtons(player: Player, expanded: Boolean) {
+        val width = if (expanded) 51 else 44
+        val pitch = if (expanded) 55 else 48
+        val height = 18
+        layout(player, 24, 0, 0, if (expanded) 225 else 200, 44, 0, 0, 1, 0)
+        (0 until 4).forEach { i ->
+            layout(player, 26 + i, 4 + i * pitch, 26, width, height)
+            val first = 156 + i * 9
+            listOf(intArrayOf(0, 0, 9, 9), intArrayOf(width - 9, 0, 9, 9), intArrayOf(0, height - 9, 9, 9),
+                intArrayOf(width - 9, height - 9, 9, 9), intArrayOf(0, 9, 9, height - 18), intArrayOf(9, 0, width - 18, 9),
+                intArrayOf(width - 9, 9, 9, height - 18), intArrayOf(9, height - 9, width - 18, 9)).forEachIndexed { k, r ->
+                layout(player, first + k, r[0], r[1], r[2].coerceAtLeast(0), r[3].coerceAtLeast(0))
+            }
+        }
+    }
+
     private fun applyLayout(player: Player) {
         val view = player.attr[VIEW] ?: return
         val expanded = view.expanded
@@ -107,6 +129,7 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         layout(player,21,0,if (expanded) 41 else 0,if (expanded) 24 else 0,if (expanded) 153 else 100,1,1,1,0)
         layout(player,22,0,if (expanded) 62 else 50,if (expanded) 24 else 0,44,1,0,1,2)
         layout(player,23,0,if (expanded) 12 else 0,if (expanded) 24 else 0,44,1,0,1,2)
+        buyButtons(player, expanded)
         // SPELER-20261204-4: 'Welcome to the Deadman' is 163 px in b12; at width-20 (161) it wrapped to 3 lines and the first line rose
         // over the pane's top edge (owner photo 19:34). OSRS shows 2 lines (reward-store.png): 4 px margins give 173.
         layout(player,W.REWARD_INFO_TITLE,4,10,8,32,1,0)

@@ -1,8 +1,5 @@
 package gg.rsmod.plugins.content.mechanics.pvp.breach
 
-import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
-import gg.rsmod.plugins.content.mechanics.store.StoreUi
-
 /**
  * OSRS Wiki "Deadman's skull" (item 33065, imported as [Items.DEADMANS_SKULL]): options Shop, Unlocks, Breach Check, Destroy.
  * Owner 2026-10-22 (N172/N175): the OSRS Swap option (prayer book / spellbook) is removed - from the item definition too
@@ -19,10 +16,5 @@ on_item_option(item = Items.DEADMANS_SKULL, option = "breach check") {
     player.message(DeadmanBreach.statusLine())
 }
 
-on_item_option(item = Items.DEADMANS_SKULL, option = "shop") {
-    StoreUi.open(player, StoreCatalogue.Shop.DEADMAN)
-}
-
-on_item_option(item = Items.DEADMANS_SKULL, option = "unlocks") {
-    StoreUi.open(player, StoreCatalogue.Shop.DEADMAN)
-}
+// DMM-SKULL-OPTIES (owner 05-12 'Deadman skull heeft opties Shop en Unlocks - beide weghalen'): opcodes 35/36 removed from item
+// def 23856 (cache tx-20261205-125822, both caches); the Deadman rewards are at Nigel.
