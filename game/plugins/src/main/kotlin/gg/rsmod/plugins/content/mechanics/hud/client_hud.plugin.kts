@@ -130,6 +130,16 @@ on_command("hud") {
         "pvp" -> {
             // PvP Performance Tracker panel: "hud pvp reset" (Clear all fights).
             if (args.getOrNull(1) == "reset") PvpPerformance.reset(player)
+            // RUNELITE-PLUGINS-12/59 right-click menu per fight: "hud pvp log|fav|delete <fight id> <opponent...>".
+            val fightId = raw.getOrNull(2)?.toLongOrNull()
+            val opponent = raw.drop(3).joinToString(" ")
+            if (fightId != null && opponent.isNotEmpty()) {
+                when (args.getOrNull(1)) {
+                    "log" -> PvpPerformance.sendLog(player, fightId, opponent)
+                    "fav" -> PvpPerformance.toggleFavourite(player, fightId, opponent)
+                    "delete" -> PvpPerformance.delete(player, fightId, opponent)
+                }
+            }
             return@on_command
         }
         "loot" -> {

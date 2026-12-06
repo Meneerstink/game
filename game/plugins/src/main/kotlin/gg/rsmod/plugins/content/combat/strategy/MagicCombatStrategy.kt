@@ -414,6 +414,8 @@ object MagicCombatStrategy : CombatStrategy {
             formula.getMaxHit(pawn, target).let { max ->
                 if (pawn is Player) kotlin.math.floor(max * gg.rsmod.plugins.content.items.osrs.AmuletOfTheDamned.ahrimDamageMultiplier(pawn)) else max
             }
+        // RUNELITE-PLUGINS-12/59: a burst/barrage splash on a bystander is not a new PvP Performance Tracker fight.
+        if (!primary && pawn is Player && target is Player) gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.secondary(pawn)
         val pawnHit =
             pawn.dealHit(
                 target = target,

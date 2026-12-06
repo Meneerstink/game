@@ -113,6 +113,63 @@ class PvpPerformanceTests {
         assertEquals(mine.encode(), theirs.encode(), "bob sees the same numbers for his opponent")
     }
 
+    @Test fun `RUNELITE-PLUGINS-12-59 a barrage splash on a bystander neither starts a fight nor counts as an attack`() {
+        val a = player("alice")
+        val b = player("bob")
+        val c = player("carol")
+        val s1 = PvpPerformance.attack(a, b, CombatClass.MAGIC, 30.0, landed = true)!!
+        // The same cast splashes carol (secondary target): no fight with carol, alice's fight with bob goes on.
+        PvpPerformance.secondary(a)
+        assertEquals(null, PvpPerformance.attack(a, c, CombatClass.MAGIC, 30.0, landed = true))
+        assertTrue(fights(a).isEmpty() && fights(c).isEmpty(), "no fight ended or started: ${fights(a)} ${fights(c)}")
+        // A cast on carol that splashes bob: bob's damage counts in the alice-bob fight, without an extra attack.
+        PvpPerformance.secondary(a)
+        val splash = PvpPerformance.attack(a, b, CombatClass.MAGIC, 30.0, landed = true)!!
+        PvpPerformance.landed(a, b, splash, 12)
+        assertEquals(1, s1.first.attacks, "the splash is not an attack")
+        assertEquals(12, s1.first.dealt, "the splash damage on the opponent counts")
+        assertEquals(12, s1.second.dealt)
+        // The flag is used once: the next attack on carol is a real one (a new fight).
+        PvpPerformance.attack(a, c, CombatClass.MAGIC, 30.0, landed = true)
+        assertEquals("3", fights(a).single().split("|")[4], "a real attack on another player still switches fights")
+    }
+
+    @Test fun `RUNELITE-PLUGINS-12-59 fight log entries per attack, favourite and delete`() {
+        val a = player("alice")
+        val b = player("bob")
+        PvpPerformance.noteAccuracy(a, 0.5)
+        val s1 = PvpPerformance.attack(a, b, CombatClass.MAGIC, 30.0, landed = true)!!
+        now += 2400
+        PvpPerformance.landed(a, b, s1, 24)
+        PvpPerformance.noteAccuracy(b, 0.25)
+        val s2 = PvpPerformance.attack(b, a, CombatClass.RANGED, 20.0, landed = false)!!
+        PvpPerformance.landed(b, a, s2, 0)
+        PvpPerformance.died(b, a)
+        val saved = fights(a).single()
+        val id = saved.split("|")[0].toLong()
+        // Alice's log: her magic attack (mine, X, max 30, 50 %, off-pray, 24 dealt) then bob's ranged miss (his, R, 25 %).
+        val logs = PvpPerformance::class.java.getDeclaredField("SAVED_LOGS").let { it.isAccessible = true; it.get(PvpPerformance) }
+        @Suppress("UNCHECKED_CAST")
+        val line = a.attr[logs as gg.rsmod.game.model.attr.AttributeKey<String>]!!
+        val entries = line.substringAfter("$id|bob|").split(";")
+        assertEquals(2, entries.size, line)
+        assertEquals(listOf("0", "1", "X", "30", "50", "1", "24"), entries[0].split(",").take(7), entries[0])
+        assertEquals(listOf("2400", "0", "R", "20", "25", "1", "0"), entries[1].split(",").take(7), entries[1])
+        // Favourite toggles, delete removes the saved fight, its log and the favourite.
+        PvpPerformance.toggleFavourite(a, id, "bob")
+        val favs = PvpPerformance::class.java.getDeclaredField("FAVOURITES").let { it.isAccessible = true; it.get(PvpPerformance) }
+        @Suppress("UNCHECKED_CAST")
+        val favKey = favs as gg.rsmod.game.model.attr.AttributeKey<String>
+        assertEquals("$id|bob", a.attr[favKey])
+        PvpPerformance.toggleFavourite(a, id, "bob")
+        assertEquals("", a.attr[favKey])
+        PvpPerformance.toggleFavourite(a, id, "bob")
+        PvpPerformance.delete(a, id, "bob")
+        assertTrue(fights(a).isEmpty())
+        assertEquals("", a.attr[logs])
+        assertEquals("", a.attr[favKey])
+    }
+
     @Test fun `a death ends the fight as won and lost and saves it`() {
         val a = player("alice")
         val b = player("bob")

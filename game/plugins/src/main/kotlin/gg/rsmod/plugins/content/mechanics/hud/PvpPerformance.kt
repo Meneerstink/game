@@ -34,6 +34,18 @@ object PvpPerformance {
     private val SAVED = AttributeKey<String>(persistenceKey = "pvp_performance")
     private val FIGHT = AttributeKey<Fight>()
     private val ACCURACY = AttributeKey<Double>()
+    private val SECONDARY = AttributeKey<Boolean>()
+
+    /**
+     * RUNELITE-PLUGINS-12/59: the next attack of [attacker] is a burst/barrage hitting a SECONDARY target in the 3x3 (MagicCombatStrategy
+     * castOn, primary = false). The donor sees one attack per cast (the caster's animation, on the player it interacts with); a splash on
+     * a bystander started a new fight with that bystander and ended the real one. Ghost barrages (donor GHOST_BARRAGES) are a client
+     * artefact - a cast the RuneLite client missed because the animation stalled; this tracker is server-side and counts every cast,
+     * so that line would always read 0 (the donor hides it at 0) - keuze agent 07-12 nacht, eigenaar nakijken.
+     */
+    fun secondary(attacker: Player) {
+        attacker.attr[SECONDARY] = true
+    }
 
     class Stats {
         var attacks = 0
@@ -75,7 +87,77 @@ object PvpPerformance {
         var end = 0L
         var result = 0
 
+        /** RUNELITE-PLUGINS-12/59 Fight Log (donor FightLogEntry): one entry per attack, oldest first, at most [MAX_LOG]. */
+        val log = mutableListOf<LogEntry>()
+
         fun encode() = "$id|${opponent.replace("|", "")}|$start|$end|$result|${me.encode()}|${them.encode()}"
+
+        fun key() = key(id, opponent)
+    }
+
+    /**
+     * RUNELITE-PLUGINS-12/59 one Fight Log row (donor FightLogEntry, the columns the server knows for sure): ms since the fight
+     * started, whose attack (from the log owner's view), style (M melee, R ranged, X magic), max hit, accuracy in %, off-pray, the
+     * damage once the hitsplat landed, KO chance in 0.01 %.
+     */
+    class LogEntry(val at: Long, val mine: Boolean, val style: Char, val max: Int, val accuracy: Int, val offPray: Boolean, val ko: Int) {
+        var dealt = 0
+        var landed = false
+
+        fun encode() = "$at,${if (mine) 1 else 0},$style,$max,$accuracy,${if (offPray) 1 else 0},$dealt,$ko"
+    }
+
+    const val MAX_LOG = 300
+
+    /** Fight Logs kept after a fight ended (newest last); the donor keeps every log, a save here keeps the last [KEPT_LOGS]. */
+    const val KEPT_LOGS = 10
+
+    private val SAVED_LOGS = AttributeKey<String>(persistenceKey = "pvp_performance_logs")
+    private val FAVOURITES = AttributeKey<String>(persistenceKey = "pvp_performance_favourites")
+
+    private fun key(id: Long, opponent: String) = "$id|${opponent.replace("|", "")}"
+
+    private fun favourites(player: Player): Set<String> = player.attr[FAVOURITES]?.split("\n")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+
+    private fun favourite(player: Player, key: String) = if (key in favourites(player)) 1 else 0
+
+    /** The panel's right-click "Favorite Fight" / "Un-Favorite Fight" (donor FightPerformance.isFavorite, '::fav' filter). */
+    fun toggleFavourite(player: Player, id: Long, opponent: String) {
+        val key = key(id, opponent)
+        val line = load(player).firstOrNull { it.startsWith("$key|") } ?: player.attr[FIGHT]?.takeIf { it.key() == key }?.encode() ?: return
+        val favs = favourites(player).toMutableSet()
+        if (!favs.remove(key)) favs += key
+        player.attr[FAVOURITES] = favs.joinToString("\n")
+        ClientHud.send(player, "pvpf|$line|${favourite(player, key)}")
+    }
+
+    /** The panel's right-click "Delete Fight Permanently": the saved fight, its log and its favourite mark. */
+    fun delete(player: Player, id: Long, opponent: String) {
+        val key = key(id, opponent)
+        player.attr[SAVED] = load(player).filterNot { it.startsWith("$key|") }.joinToString("\n")
+        player.attr[SAVED_LOGS] = savedLogs(player).filterNot { it.startsWith("$key|") }.joinToString("\n")
+        player.attr[FAVOURITES] = (favourites(player) - key).joinToString("\n")
+        ClientHud.send(player, "pvpdel|$key")
+    }
+
+    private fun savedLogs(player: Player): List<String> = player.attr[SAVED_LOGS]?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
+
+    /** The panel's right-click "Display Fight Log": `pvplog|id|opponent|entry;entry;...` (empty when no log was kept). */
+    fun sendLog(player: Player, id: Long, opponent: String) {
+        val key = key(id, opponent)
+        val entries = player.attr[FIGHT]?.takeIf { it.key() == key }?.log?.joinToString(";") { it.encode() }
+            ?: savedLogs(player).firstOrNull { it.startsWith("$key|") }?.substring(key.length + 1)
+            ?: ""
+        ClientHud.send(player, "pvplog|$key|$entries")
+    }
+
+    private fun logAttack(fight: Fight?, mine: Boolean, style: CombatClass, maxHit: Double, accuracy: Double, offPray: Boolean, ko: Double): LogEntry? {
+        if (fight == null || fight.log.size >= MAX_LOG) return null
+        val code = when (style) { CombatClass.MAGIC -> 'X'; CombatClass.RANGED -> 'R'; else -> 'M' }
+        return LogEntry(
+            (clock() - fight.start).coerceAtLeast(0L), mine, code, kotlin.math.floor(maxHit + 1e-9).toInt(),
+            Math.round(accuracy.coerceIn(0.0, 1.0) * 100).toInt(), offPray, Math.round(ko * 10000).toInt(),
+        ).also { fight.log += it }
     }
 
     var clock: () -> Long = System::currentTimeMillis
@@ -118,6 +200,14 @@ object PvpPerformance {
         val noted = attacker.attr[ACCURACY]
         attacker.attr.remove(ACCURACY)
         val accuracy = noted ?: (if (landed) 1.0 else 0.0)
+        if (attacker.attr[SECONDARY] == true) {
+            attacker.attr.remove(SECONDARY)
+            // A splash: never a new fight, never an extra attack; its damage counts in a fight that is already between these two.
+            val mine = attacker.attr[FIGHT]?.takeIf { it.end == 0L && it.opponent == target.username }
+            val theirs = target.attr[FIGHT]?.takeIf { it.end == 0L && it.opponent == attacker.username }
+            if (mine == null && theirs == null) return null
+            return (mine?.me ?: Stats()) to (theirs?.them ?: Stats())
+        }
         if (style == null) return null
         val now = clock()
         val mine = fight(attacker, target.username, now)
@@ -148,6 +238,8 @@ object PvpPerformance {
                 if (bottom && top) d.robeBoth++
             }
         }
+        logAttack(mine, true, style, maxHit, accuracy, offPray, ko)
+        logAttack(theirs, false, style, maxHit, accuracy, offPray, ko)
         mine?.let { send(attacker, it) }
         theirs?.let { send(target, it) }
         return (mine?.me ?: Stats()) to (theirs?.them ?: Stats())
@@ -155,6 +247,9 @@ object PvpPerformance {
 
     /** The damage of an attack from [attack], when its hitsplat lands. */
     fun landed(attacker: Player, target: Player, stats: Pair<Stats, Stats>, damage: Int) {
+        // Fight Log: the oldest attack of this attacker that has not landed yet gets its damage (misses land as 0).
+        attacker.attr[FIGHT]?.takeIf { it.me === stats.first }?.log?.firstOrNull { it.mine && !it.landed }?.let { it.landed = true; it.dealt = damage.coerceAtLeast(0) }
+        target.attr[FIGHT]?.takeIf { it.them === stats.second }?.log?.firstOrNull { !it.mine && !it.landed }?.let { it.landed = true; it.dealt = damage.coerceAtLeast(0) }
         if (damage <= 0) return
         stats.first.dealt += damage
         stats.second.dealt += damage
@@ -215,6 +310,10 @@ object PvpPerformance {
         if (fight.me.attacks == 0 && fight.them.attacks == 0) return
         val lines = load(player) + fight.encode()
         player.attr[SAVED] = lines.takeLast(limit(player)).joinToString("\n")
+        if (fight.log.isNotEmpty()) {
+            val logs = savedLogs(player).filterNot { it.startsWith("${fight.key()}|") } + "${fight.key()}|${fight.log.joinToString(";") { it.encode() }}"
+            player.attr[SAVED_LOGS] = logs.takeLast(KEPT_LOGS).joinToString("\n")
+        }
     }
 
     fun load(player: Player): List<String> = player.attr[SAVED]?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
@@ -222,12 +321,15 @@ object PvpPerformance {
     /** Login: the saved fights for the history panel. */
     fun push(player: Player) {
         if (!on(player)) return
-        for (line in load(player)) ClientHud.send(player, "pvpf|$line")
+        // RUNELITE-PLUGINS-12/59: field 8 = favourite (1) for the panel's '::fav' filter and its right-click menu.
+        for (line in load(player)) ClientHud.send(player, "pvpf|$line|${favourite(player, line.split("|").take(2).joinToString("|"))}")
     }
 
     /** The panel's "Clear all fights". */
     fun reset(player: Player) {
         player.attr.remove(SAVED)
+        player.attr.remove(SAVED_LOGS)
+        player.attr.remove(FAVOURITES)
         player.attr.remove(FIGHT)
         ClientHud.send(player, "pvpclear")
     }
