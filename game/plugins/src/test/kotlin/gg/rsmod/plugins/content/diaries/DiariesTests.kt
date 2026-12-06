@@ -278,8 +278,8 @@ class DiariesTests {
     }
 
     @Test
-    fun `DIARY-MELDING-TELEPORT - a staff command move is no 'Cast the teleport to Varrock spell', a real jump still is`() {
-        val task = Diaries.TASKS.first { it.diary == Diary.VARROCK && it.tier == Tier.MEDIUM && it.text.startsWith("Cast the teleport to Varrock") }
+    fun `DIARY-MELDING-TELEPORT - a staff command move is no 'Teleport to Falador', a real jump still is`() {
+        val task = Diaries.TASKS.first { it.diary == Diary.FALADOR && it.tier == Tier.MEDIUM && it.text.startsWith("Teleport to Falador") }
         val skills = mockk<gg.rsmod.game.model.skill.SkillSet>()
         every { player.skills } returns skills
         every { skills.maxSkills } returns 25
@@ -289,14 +289,39 @@ class DiariesTests {
         var at = gg.rsmod.game.model.Tile(3222, 3218, 0)
         every { player.tile } answers { at }
         Diaries.tick(player) // first snapshot in Lumbridge
-        at = gg.rsmod.game.model.Tile(3212, 3424, 0)
+        at = gg.rsmod.game.model.Tile(2965, 3380, 0)
         Diaries.staffMoved(player) // ::tele / tp
         Diaries.tick(player)
-        assertFalse(Diaries.isDone(player, task.id), "a ::tele into Varrock must not count as the spell")
+        assertFalse(Diaries.isDone(player, task.id), "a ::tele into Falador must not count as a teleport")
         at = gg.rsmod.game.model.Tile(3222, 3218, 0)
         Diaries.tick(player)
-        at = gg.rsmod.game.model.Tile(3212, 3424, 0)
+        at = gg.rsmod.game.model.Tile(2965, 3380, 0)
         Diaries.tick(player)
         assertTrue(Diaries.isDone(player, task.id), "a real jump into the landing area still counts")
+    }
+
+    @Test
+    fun `DIARY-MELDING-TELEPORT-02 - a 'Cast the spell' task counts only the spell, not a tablet or ring to the same spot`() {
+        val skills = mockk<gg.rsmod.game.model.skill.SkillSet>()
+        every { player.skills } returns skills
+        every { skills.maxSkills } returns 25
+        every { skills.getCurrentXp(any()) } returns 0.0
+        every { skills.getMaxLevel(any()) } returns 99
+        every { skills.getCurrentLevel(any()) } returns 99
+        for ((diary, start, spot, key) in listOf(
+            listOf(Diary.VARROCK, "Cast the teleport to Varrock", gg.rsmod.game.model.Tile(3212, 3424, 0), "tele:spell:varrock"),
+            listOf(Diary.ARDOUGNE, "Cast the Ardougne Teleport", gg.rsmod.game.model.Tile(2662, 3305, 0), "tele:spell:ardougne"),
+            listOf(Diary.LUMBRIDGE, "Cast the Teleport to Lumbridge", gg.rsmod.game.model.Tile(3222, 3218, 0), "tele:spell:lumbridge"),
+        )) {
+            val task = Diaries.TASKS.first { it.diary == diary && it.text.startsWith(start as String) }
+            var at = gg.rsmod.game.model.Tile(3094, 3491, 0)
+            every { player.tile } answers { at }
+            Diaries.tick(player)
+            at = spot as gg.rsmod.game.model.Tile
+            Diaries.tick(player) // a tablet / ring / other jump to the same spot
+            assertFalse(Diaries.isDone(player, task.id), "$start: a jump without the spell must not count")
+            Diaries.event(player, key as String)
+            assertTrue(Diaries.isDone(player, task.id), "$start: the spell itself counts")
+        }
     }
 }

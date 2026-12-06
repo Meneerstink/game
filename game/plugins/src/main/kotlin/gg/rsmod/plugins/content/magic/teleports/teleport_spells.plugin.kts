@@ -53,7 +53,9 @@ fun Player.teleport(
         gg.rsmod.game.model.collision.Landing.pick(world.collision, gg.rsmod.game.model.Area(2574, 3088, 2578, 3092), 0)
     else if (spell == TeleportSpell.VARROCK && gg.rsmod.plugins.content.diaries.DiaryItems.varrockToGe(this))
         gg.rsmod.game.model.collision.Landing.pick(world.collision, gg.rsmod.game.model.Area(3161, 3474, 3168, 3481), 0) else findValidTile(spell)
-    teleport(spell.type, endTile, spell.xp, data)
+    // DIARY-MELDING-TELEPORT/02: the diary tasks 'Cast the ... spell' count the spell itself (diary event tele:spell:<name>), not
+    // any jump to the same spot (a tablet, ring or staff move).
+    teleport(spell.type, endTile, spell.xp, data, "tele:spell:" + spell.name.lowercase())
 }
 
 /** A random tile of the spell's area on its walkable ground (Landing: not inside scenery, not in a closed-off pocket). */
@@ -67,6 +69,7 @@ fun Player.teleport(
     endTile: Tile,
     xp: Double,
     data: SpellMetadata,
+    diaryEvent: String? = null,
 ) {
     // N72 (owner 2026-10-31 18:4x "alle teleports moeten nu gewoon runes kosten"): the spell's own runes and ingredients.
     // PROJECT48 S05 Sigil of Mobility: teleports do not consume runes and do not grant any XP.
@@ -83,7 +86,7 @@ fun Player.teleport(
         queue(gg.rsmod.game.model.queue.TaskPriority.STRONG) {
             if (warning.confirm?.invoke(this, warning.BODY_TEXT, endTile) == true) {
                 warning.allowNextCrossing(self)
-                self.teleport(type, endTile, xp, data)
+                self.teleport(type, endTile, xp, data, diaryEvent)
             }
         }
         return
@@ -103,5 +106,6 @@ fun Player.teleport(
         teleport(endTile, type, startSound = false)
         if (!mobility) addXp(Skills.MAGIC, xp, checkBrawlingGloves = true)
         world.spawn(AreaSound(tile, SOUNDAREA_ID, SOUNDAREA_RADIUS, SOUNDAREA_VOLUME))
+        if (diaryEvent != null) gg.rsmod.plugins.content.diaries.Diaries.event(this, diaryEvent)
     }
 }

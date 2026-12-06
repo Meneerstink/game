@@ -433,7 +433,7 @@ object DiaryTasks {
             All(listOf(Ev("emote:flap"), Ev("emote:slap_head"), Ev("emote:idea"), Ev("emote:stamp"))))
         t(V, Tier.MEDIUM, 6, "Enter the third level of the Stronghold of Security.", Enter(SOS_3), osrs = "Enter the Tolna dungeon after completing A Soul's Bane.")
         t(V, Tier.MEDIUM, 7, "Teleport to the digsite using a Digsite pendant.", Tele(DIGSITE_TELE))
-        t(V, Tier.MEDIUM, 8, "Cast the teleport to Varrock spell.", Tele(VARROCK_TELE), "Magic 25")
+        t(V, Tier.MEDIUM, 8, "Cast the teleport to Varrock spell.", Ev("tele:spell:varrock"), "Magic 25")
         t(V, Tier.MEDIUM, 9, "Get a Slayer task from Vannaka.", Ev("slayer_task:vannaka"), "Combat 40")
         t(V, Tier.MEDIUM, 10, "Make 20 Mahogany Planks in one go.", Ev("sawmill:mahogany:20"))
         t(V, Tier.MEDIUM, 11, "Pick some berries from the bush patch by the Champions' Guild.",
@@ -480,7 +480,7 @@ object DiaryTasks {
         t(A, Tier.MEDIUM, 1, "Enter the Unicorn pen in Ardougne zoo using Fairy rings.", Tele(ARD_ZOO_UNICORNS))
         t(A, Tier.MEDIUM, 2, "Grapple over Yanille's south wall.", Ev("shortcut:yanille_grapple"), "Agility 39, Strength 38, Ranged 21")
         t(A, Tier.MEDIUM, 3, "Harvest some strawberries from the Ardougne farming patch.", Gain(s("Strawberry"), ARD_FARM, skill = sk.FARMING), "Farming 31")
-        t(A, Tier.MEDIUM, 4, "Cast the Ardougne Teleport spell.", Tele(ARD_TELE), "Magic 51")
+        t(A, Tier.MEDIUM, 4, "Cast the Ardougne Teleport spell.", Ev("tele:spell:ardougne"), "Magic 51")
         t(A, Tier.MEDIUM, 5, "Teleport to Castle Wars.", Tele(CASTLE_WARS), osrs = "Travel to Castlewars by Hot Air Balloon.")
         t(A, Tier.MEDIUM, 6, "Steal some fur from the Ardougne market.", Gain(s("Fur", "Grey wolf fur"), ARD_MARKET, skill = sk.THIEVING), "Thieving 35",
             osrs = "Claim buckets of sand from Bert in Yanille.")
@@ -606,7 +606,7 @@ object DiaryTasks {
         t(L, Tier.MEDIUM, 2, "Grapple across the River Lum.", Trigger.Xp(Skills.AGILITY, RIVER_LUM_GRAPPLE), "Agility 8, Strength 19, Ranged 37")
         t(L, Tier.MEDIUM, 3, "Purchase an upgraded device from Ava.", Gain(s("Ava's accumulator", "Ava's assembler"), DRAYNOR_MANOR), "Ranged 50")
         t(L, Tier.MEDIUM, 4, "Travel to the Wizards' Tower by Fairy ring.", Tele(WIZARDS_TOWER_RING))
-        t(L, Tier.MEDIUM, 5, "Cast the Teleport to Lumbridge spell.", Tele(LUMBRIDGE_TELE), "Magic 31")
+        t(L, Tier.MEDIUM, 5, "Cast the Teleport to Lumbridge spell.", Ev("tele:spell:lumbridge"), "Magic 31")
         t(L, Tier.MEDIUM, 6, "Catch some Salmon in Lumbridge.", Gain(s("Raw salmon"), LUMBRIDGE, skill = sk.FISHING), "Fishing 30")
         t(L, Tier.MEDIUM, 7, "Craft a coif in the Lumbridge cow pen.", Gain(s("Coif"), LUMBRIDGE_COW_PEN, skill = sk.CRAFTING), "Crafting 38")
         t(L, Tier.MEDIUM, 8, "Chop some willow logs in Draynor Village.", Gain(s("Willow logs"), DRAYNOR, skill = sk.WOODCUTTING), "Woodcutting 30")

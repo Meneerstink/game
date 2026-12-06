@@ -16,6 +16,6 @@ class SpellTeleportDangerWarningTests {
         val ask = body.indexOf("warning.needsWarning(this, tile, endTile)")
         val runes = body.indexOf("MagicSpells.removeRunes(")
         assertTrue(ask in 0 until runes, "the warning comes before the runes")
-        assertTrue("warning.allowNextCrossing(self)" in body && "self.teleport(type, endTile, xp, data)" in body, "Enter casts the spell")
+        assertTrue("warning.allowNextCrossing(self)" in body && "self.teleport(type, endTile, xp, data, diaryEvent)" in body, "Enter casts the spell (DIARY-MELDING-TELEPORT/02: with its diary event)")
     }
 }
