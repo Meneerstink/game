@@ -5,6 +5,8 @@ import gg.rsmod.game.message.impl.IfButtonMessage
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.content.inter.bank.Bank
+import gg.rsmod.plugins.content.mechanics.exchange.GeHousePricing
+import gg.rsmod.plugins.content.mechanics.shops.ItemCurrency
 import gg.rsmod.plugins.content.mechanics.trading.getTradeSession
 
 /**
@@ -12,6 +14,8 @@ import gg.rsmod.plugins.content.mechanics.trading.getTradeSession
  * bank action. It runs the real logout hooks (plugins.executeLogout, what Client.handleLogout does right before the save) and then counts
  * what WOULD be saved: every container of both players (JsonPlayerSerializer.getPersistentContainers = Player.containers).
  * Each case must leave the sum of both exactly equal, except a trade that really completed (sum still equal, items swapped).
+ * SHOP cases (nachtrun 06-12, punt 02 'winkelhandeling'): buying/selling in a general store and logging out at once - the value
+ * (coins + items at the shop's own price) may only go down, and nothing may change any more after the logout (3 ticks later).
  * '[logoutprobe] OK|CHANGE ...' per case, 'EINDE n gevallen, m fout'. Test server + team bots only.
  */
 gg.rsmod.game.CommandServerCommands.handlers["logoutprobe"] = { w, a ->
@@ -44,7 +48,7 @@ gg.rsmod.game.CommandServerCommands.handlers["logoutprobe"] = { w, a ->
         val first = IfButtonMessage((335 shl 16) or 16, 0, -1, -1, 61)
         val second = IfButtonMessage((334 shl 16) or 21, 0, -1, -1, 61)
         fun logout(p: Client) = w.plugins.executeLogout(p)
-        data class Case(val name: String, val trade: Boolean, val run: suspend gg.rsmod.game.model.queue.QueueTask.() -> Unit)
+        data class Case(val name: String, val trade: Boolean, val shop: Boolean = false, val run: suspend gg.rsmod.game.model.queue.QueueTask.() -> Unit)
         val offerAll: () -> Unit = {
             pa.getTradeSession()?.let { it.offer(0, 1000); it.offer(1, 1) }
             pb.getTradeSession()?.let { it.offer(0, 500); it.offer(1, 1) }
@@ -75,10 +79,28 @@ gg.rsmod.game.CommandServerCommands.handlers["logoutprobe"] = { w, a ->
                 Bank.withdraw(pa, 995, 400, pa.bank.getItemIndex(995, false)); logout(pa)
             },
         )
+        val defs = w.definitions
+        val shop = GeHousePricing.allShops(w).filter { (it.currency as? ItemCurrency)?.currencyItem == 995 }
+            .filter { it.name.contains("general", true) }
+            .firstOrNull { sh -> sh.items.any { si -> si != null && si.currentAmount > 0 && runCatching { !Item(si.item, 1).getDef(defs).stackable }.getOrDefault(false) } }
+        val cur = shop?.currency as? ItemCurrency
+        // The cheapest non-stackable item in stock that still costs something (the bots carry 1000 coins).
+        val shopSlot = shop?.items?.withIndex()
+            ?.filter { (_, si) -> si != null && si.currentAmount > 0 && runCatching { !Item(si.item, 1).getDef(defs).stackable }.getOrDefault(false) }
+            ?.filter { (_, si) -> runCatching { cur!!.sellPriceOf(w, si!!) in 1..1000 }.getOrDefault(false) }
+            ?.minByOrNull { (_, si) -> runCatching { cur!!.sellPriceOf(w, si!!) }.getOrDefault(Int.MAX_VALUE) }?.index ?: -1
+        val shopItem = shop?.items?.getOrNull(shopSlot)?.item ?: -1
+        val itemPrice: Long = shop?.items?.getOrNull(shopSlot)?.let { cur?.sellPriceOf(w, it)?.toLong() } ?: 0L
+        val whipPrice: Long = cur?.let { runCatching { it.sellPriceOf(w, gg.rsmod.game.model.shop.ShopItem(4151, 1)).toLong() }.getOrNull() } ?: 0L
+        fun value(m: Map<Int, Long>): Long = (m[995] ?: 0L) + (m[shopItem] ?: 0L) * itemPrice + (m[4151] ?: 0L) * whipPrice
+        val allCases = if (shop == null || cur == null || shopSlot < 0) cases else cases + listOf(
+            Case("winkel: 1 item kopen en meteen uitloggen", false, shop = true) { cur.sellToPlayer(pa, shop, shopSlot, 1); logout(pa) },
+            Case("winkel: whip verkopen en meteen uitloggen", false, shop = true) { cur.buyFromPlayer(pa, shop, 1, 1); logout(pa) },
+        )
         fun log(s: String) = gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[logoutprobe] $s" }
         w.queue {
             var bad = 0
-            for (c in cases) {
+            for (c in allCases) {
                 for (p in listOf(pa, pb)) {
                     p.getTradeSession()?.decline()
                     p.containers.values.forEach { it.removeAll() }
@@ -98,12 +120,15 @@ gg.rsmod.game.CommandServerCommands.handlers["logoutprobe"] = { w, a ->
                 val direct = diff(before, saved())
                 wait(3)
                 val late = diff(before, saved())
-                val ok = open && crash.isEmpty() && direct.isEmpty() && late.isEmpty()
+                val ok = if (c.shop) {
+                    // One real exchange that costs the player (value never up), and nothing more after the logout.
+                    crash.isEmpty() && direct.isNotEmpty() && late == direct && value(saved()) <= value(before)
+                } else open && crash.isEmpty() && direct.isEmpty() && late.isEmpty()
                 if (!ok) bad++
                 log("${if (ok) "OK" else if (!open) "NO-TRADE" else "CHANGE"} $crash bij-opslaan=[$direct] 3-ticks-later=[$late] | ${c.name} | A coins=${pa.inventory.getItemCount(995)} whip=${pa.inventory.getItemCount(4151)} B coins=${pb.inventory.getItemCount(995)} whip=${pb.inventory.getItemCount(4151)}")
             }
-            log("EINDE ${cases.size} gevallen, $bad fout")
+            log("EINDE ${allCases.size} gevallen, $bad fout (winkel: ${shop?.name ?: "GEEN general store"} item=$shopItem prijs=$itemPrice whip=$whipPrice)")
         }
-        "logoutprobe: ${cases.size} cases started for ${pa.username} + ${pb.username} (log '[logoutprobe]')"
+        "logoutprobe: ${allCases.size} cases started for ${pa.username} + ${pb.username} (log '[logoutprobe]')"
     }
 }
