@@ -427,6 +427,25 @@ class GoldenCombatVectorsTests {
                 if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
                 n++
             }
+        // NPC targets (OSRS Wiki Damage per second/Melee + /Ranged): npc defence roll = (Defence + 9) x (style defence bonus + 64).
+        for (npcDef in listOf(1, 100, 250)) for (npcBonus in listOf(0, 50, 200)) {
+            val npc = newNpc(defenceLevel = npcDef, defenceBonusSlot = BonusSlot.DEFENCE_SLASH, defenceBonusValue = npcBonus)
+            val npcR = newNpc(defenceLevel = npcDef, defenceBonusSlot = BonusSlot.DEFENCE_RANGED, defenceBonusValue = npcBonus)
+            val d = (npcDef + 9L) * (npcBonus + 64)
+            for (att in listOf(1, 75, 99)) for (attBonus in listOf(0, 136)) {
+                val attacker = atk.set(WeaponStyle.ACCURATE, null, Skills.ATTACK to att, Skills.STRENGTH to att, BonusSlot.ATTACK_SLASH to attBonus)
+                val ours = MeleeCombatFormula.getAccuracy(attacker, npc, 1.0)
+                val osrs = chance((att + 3 + 8L) * (attBonus + 64), d)
+                rows += "melee-npc\t$att\t$attBonus\t-\t-\tACCURATE\t$npcDef\t$npcBonus\tNPC\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t-\t-"
+                if (kotlin.math.abs(ours - osrs) > 1e-9) wrong += rows.last()
+                val rAttacker = atk.set(WeaponStyle.ACCURATE, null, Skills.RANGED to att, BonusSlot.ATTACK_RANGED to attBonus)
+                val rOurs = RangedCombatFormula.getAccuracy(rAttacker, npcR, 1.0)
+                val rOsrs = chance((att + 3 + 8L) * (attBonus + 64), d)
+                rows += "ranged-npc\t$att\t$attBonus\t-\t-\tACCURATE\t$npcDef\t$npcBonus\tNPC\t${"%.4f".format(rOurs)}\t${"%.4f".format(rOsrs)}\t-\t-"
+                if (kotlin.math.abs(rOurs - rOsrs) > 1e-9) wrong += rows.last()
+                n += 2
+            }
+        }
         java.io.File("build").mkdirs()
         java.io.File("build/accuracy-table.tsv").writeText(rows.joinToString(System.lineSeparator()))
         println("ACCURACY_TABLE rows=$n wrong=${wrong.size}")
