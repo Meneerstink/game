@@ -65,6 +65,27 @@ on_command("clear", Privilege.ADMIN_POWER) {
     }
 }
 
+// RUNELITE-PLUGINS-12/45 (06-12): '::setcharges forging|binding|clay <n>' sets the charges of a charged jewellery item, so a test
+// scenario can break one with a single action (Item Charges break notifications); the counters are the ones the skills spend.
+on_command("setcharges", Privilege.ADMIN_POWER) {
+    val args = player.getCommandArgs()
+    val n = args.getOrNull(1)?.toIntOrNull()?.coerceIn(1, 140)
+    if (n == null) {
+        player.message("Usage: ::setcharges forging|binding|clay <n>")
+        return@on_command
+    }
+    when (args[0].lowercase()) {
+        "forging" -> player.attr[gg.rsmod.game.model.attr.RING_OF_FORGING_CHARGES] = n
+        "binding" -> player.attr[gg.rsmod.plugins.content.skills.runecrafting.BindingNecklace.USES_LEFT] = n
+        "clay" -> player.attr[gg.rsmod.plugins.content.skills.mining.BraceletOfClay.CHARGES_ATTR] = n
+        else -> {
+            player.message("Usage: ::setcharges forging|binding|clay <n>")
+            return@on_command
+        }
+    }
+    player.message("${args[0].lowercase()} charges: $n")
+}
+
 on_command("empty", Privilege.ADMIN_POWER) {
     for (item in player.inventory.toList()) {
         if (item != null) {
