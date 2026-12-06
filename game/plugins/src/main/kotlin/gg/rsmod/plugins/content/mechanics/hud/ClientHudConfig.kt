@@ -484,6 +484,11 @@ object ClientHudConfig {
             bool("itemcharges.showAbyssalBraceletCharges", true),
             bool("itemcharges.showPotionDoseCount", false),
             bool("itemcharges.showGuthixRestDoses", true),
+            // RUNELITE-PLUGINS-12/24: the ItemWithConfig items (charges sent by the server, ItemChargeHud).
+            bool("itemcharges.showRingOfForgingCount", true),
+            bool("itemcharges.showBindingNecklaceCharges", true),
+            bool("itemcharges.showBraceletOfClayCharges", true),
+            bool("itemcharges.showExplorerRingCharges", true),
             // RUNELITE-PLUGINS-12/07: RuneLite BossTimersPlugin (enabled by default, no config items).
             bool("bosstimers.enabled", true),
             // RUNELITE-PLUGINS-12/09: Wilderness Lines (plugin hub, Nightfirecat WildernessLinesConfig).

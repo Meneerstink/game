@@ -69,6 +69,7 @@ object ClientHudSync {
         player.attr[STATE] = State()
         SlayerHud.reset(player) // RUNELITE-PLUGINS-12/30: the client starts without a task
         gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.resetSent(player) // DOOD-HOUDEN-WENS/06
+        ItemChargeHud.reset(player) // RUNELITE-PLUGINS-12/24
     }
 
     fun tick(player: Player) {
@@ -119,6 +120,8 @@ object ClientHudSync {
         SlayerHud.tick(player)
         // DOOD-HOUDEN-WENS/06: Guardian Angel attuned = Protect Item usable (client icon), off as soon as it is not.
         gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.sync(player)
+        // RUNELITE-PLUGINS-12/24: ring of forging / binding necklace / bracelet of clay / explorer's ring charges (Item Charges).
+        ItemChargeHud.sync(player)
     }
 
     /**
