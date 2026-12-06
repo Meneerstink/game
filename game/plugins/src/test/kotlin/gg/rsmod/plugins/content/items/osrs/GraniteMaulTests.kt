@@ -39,7 +39,9 @@ class GraniteMaulTests {
         val cycle = File("src/main/kotlin/gg/rsmod/plugins/content/combat/combat.plugin.kts").readText()
         val hook = cycle.indexOf("GraniteMaul.onCombatCycle(pawn, target)")
         assertTrue(hook > 0 && hook < cycle.indexOf("if (Combat.isAttackDelayReady(pawn))"), "instant: before the attack delay")
-        assertTrue("GraniteMaul.onBarClick(player)" in File("src/main/kotlin/gg/rsmod/plugins/content/inter/attack/attack_tab.plugin.kts").readText())
+        // The bar click (884:4) and the OSRS spec orb share AttackTab.clickSpecialBar (RUNELITE-PLUGINS-12/33, nachtrun 06-12).
+        assertTrue("AttackTab.clickSpecialBar(player)" in File("src/main/kotlin/gg/rsmod/plugins/content/inter/attack/attack_tab.plugin.kts").readText())
+        assertTrue("GraniteMaul.onBarClick(p)" in File("src/main/kotlin/gg/rsmod/plugins/content/inter/attack/AttackTab.kt").readText())
         assertTrue("GraniteMaul.LAST_ATTACK_CYCLE] = pawn.world.currentCycle" in File("src/main/kotlin/gg/rsmod/plugins/content/combat/Combat.kt").readText())
         assertFalse("SpecialAttacks.register(50, Items.GRANITE_MAUL)" in File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/melee_specials.plugin.kts").readText())
         val model = File("src/main/kotlin/gg/rsmod/plugins/content/items/osrs/GraniteMaul.kt").readText()

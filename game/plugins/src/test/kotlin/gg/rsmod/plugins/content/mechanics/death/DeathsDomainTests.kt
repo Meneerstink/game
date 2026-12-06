@@ -131,20 +131,24 @@ class DeathsDomainTests {
     }
 
     @Test
-    fun `owner rule - a full Death's Office keeps the gravestone standing instead of deleting anything`() {
+    fun `owner 06-12 - an expired gravestone drops its tradeables for everyone even when Death's Office is full`() {
+        // Replaces the older owner rule 'a full Death's Office keeps the gravestone standing': owner 06-12 (DOOD-HOUDEN-WENS/10+15)
+        // 'als je graf verloopt ... moeten alle items op de grond vallen ! voor iedereen zichtbaar'. The untradeable full-office case
+        // (own ground item, never in two places) is GraveExpireTests' dupe check.
         val player = newPlayer()
         for (slot in 0 until player.deathRecovery.capacity) player.deathRecovery[slot] = Item(BRONZE_SWORD, 1)
         player.gravestone[0] = Item(WHIP, 1)
         player.attr[GRAVESTONE_TILE_ATTR] = Tile(3000, 3000, 0).as30BitInteger
         player.attr[GRAVESTONE_TICKS_ATTR] = 1
 
-        assertFalse(Gravestone.tick(player, active = true))
-        assertTrue(Gravestone.exists(player))
-        assertEquals(1, player.gravestone.getItemCount(WHIP))
-
-        player.deathRecovery[0] = null
-        assertTrue(Gravestone.tick(player, active = true), "once there is room, it collapses into the office")
-        assertEquals(1, player.deathRecovery.getItemCount(WHIP))
+        assertTrue(Gravestone.tick(player, active = true), "the gravestone runs out")
+        assertFalse(Gravestone.exists(player))
+        assertEquals(0, player.gravestone.getItemCount(WHIP))
+        assertEquals(0, player.deathRecovery.getItemCount(WHIP), "a tradeable never goes to the office")
+        val world = player.world
+        io.mockk.verify(exactly = 1) {
+            world.spawn(match<gg.rsmod.game.model.entity.GroundItem> { it.item == WHIP && it.amount == 1 && it.isPublic() })
+        }
     }
 
     @Test

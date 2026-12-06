@@ -50,7 +50,9 @@ class ToaOpponentHudTests {
 
     private fun checkHud(block: (Fixture) -> Unit) {
         val previous = ClientHud.observer
-        mockkObject(BoostedCombatStats, RestorationRates)
+        // ClientHudSync also runs ProtectItemDisabled (DOOD-HOUDEN-WENS/06, 06-12); its varbit reads need cache definitions.
+        mockkObject(BoostedCombatStats, RestorationRates, gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled)
+        every { gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.sync(any()) } returns Unit
         every { BoostedCombatStats.ticksUntilDecay(any()) } returns 100
         every { RestorationRates.ticksUntilLoweredRestore(any()) } returns -1
         every { RestorationRates.ticksUntilBoostedRestore(any()) } returns -1
@@ -60,7 +62,7 @@ class ToaOpponentHudTests {
             block(f)
         } finally {
             ClientHud.observer = previous
-            unmockkObject(BoostedCombatStats, RestorationRates)
+            unmockkObject(BoostedCombatStats, RestorationRates, gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled)
         }
     }
 

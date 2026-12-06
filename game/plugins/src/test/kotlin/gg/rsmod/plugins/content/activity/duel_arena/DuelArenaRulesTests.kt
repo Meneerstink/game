@@ -159,7 +159,8 @@ class DuelArenaRulesTests {
             "items/potion/Potions.kt" to "DRINK",
             "mechanics/prayer/Prayers.kt" to "PRAYER",
             "mechanics/prayer/AncientCurses.kt" to "PRAYER",
-            "inter/attack/attack_tab.plugin.kts" to "SPECIAL_ATTACK",
+            // The bar click (884:4) and the OSRS spec orb share AttackTab.clickSpecialBar (RUNELITE-PLUGINS-12/33, nachtrun 06-12).
+            "inter/attack/AttackTab.kt" to "SPECIAL_ATTACK",
             "magic/PawnExt.kt" to "TELEPORT",
             "skills/summoning/Familiar.kt" to "SUMMON",
             "magic/alchemy/alchemy.plugin.kts" to "UTILITY_SPELL",
