@@ -1578,3 +1578,28 @@
   usage: "::cluemimic [elite|master]"
   description: "Test server only: give a converted Mimic casket at once, no roll."
   example: "::cluemimic elite"
+- name: killnpc
+  rank: admin
+  usage: "::killnpc <npc id>"
+  description: "Test tool: hit the nearest living NPC with that id (within 15 tiles) for all its hitpoints."
+  example: "::killnpc 2241"
+- name: gitem
+  rank: admin
+  usage: "::gitem <id> [amount] [dx] [dz]"
+  description: "Test tool: drop a ground item of your own at your tile (or dx/dz away); writes no spawn file."
+  example: "::gitem 4151 1 2 0"
+- name: allsigils
+  rank: admin
+  usage: "::allsigils"
+  description: "Test tool: put one of every unattuned Deadman sigil in your bank."
+  example: "::allsigils"
+- name: attunesigil
+  rank: admin
+  usage: "::attunesigil <number>"
+  description: "Test tool: put that unattuned sigil in the first free inventory slot and attune it as at a bank."
+  example: "::attunesigil 3"
+- name: slayertask
+  rank: admin
+  usage: "::slayertask <amount> <task name>"
+  description: "Test tool: replace your slayer task with that amount of the named task."
+  example: "::slayertask 20 Cows"
