@@ -400,6 +400,8 @@ object ClientHudConfig {
             // RUNELITE-PLUGINS-12/03: RuneLite MenuEntrySwapperConfig, MenuEntrySwapperPlugin enabledByDefault = false.
             bool("menuentryswapper.enabled", false),
             // RUNELITE-PLUGINS-12/14: Shift-click Walk here (objects / NPCs / ground items), off as in the donor.
+            choice("menuentryswapper.bankWithdrawShiftClick", "OFF", "OFF", "WITHDRAW_1", "WITHDRAW_5", "WITHDRAW_10", "WITHDRAW_X", "WITHDRAW_ALL", "WITHDRAW_ALL_BUT_1", "WITHDRAW_PLACEHOLDER"),
+            choice("menuentryswapper.bankDepositShiftClick", "OFF", "OFF", "DEPOSIT_1", "DEPOSIT_5", "DEPOSIT_10", "DEPOSIT_X", "DEPOSIT_ALL", "EXTRA_OP"),
             bool("menuentryswapper.objectShiftClickWalkHere", false),
             bool("menuentryswapper.npcShiftClickWalkHere", false),
             bool("menuentryswapper.groundItemShiftClickWalkHere", false),
