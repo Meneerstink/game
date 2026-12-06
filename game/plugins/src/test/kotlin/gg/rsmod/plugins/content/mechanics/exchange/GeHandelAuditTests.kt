@@ -116,7 +116,7 @@ class GeHandelAuditTests {
         val store = StoreCatalogue.HOUSE_EXCLUDED
         @Suppress("UNCHECKED_CAST")
         val all = (definitions.getAll(ItemDef::class.java) as Map<Int, ItemDef>).values
-            .filter { it.grandExchange && GrandExchangeInterface.exchangeable(it) }.sortedBy { it.id }
+            .filter { GrandExchangeInterface.exchangeable(it) }.sortedBy { it.id }
         val rows = mutableListOf("id\tnaam\tuitkomst\treden")
         val stuck = mutableListOf<String>()
         val unexplained = mutableListOf<String>()

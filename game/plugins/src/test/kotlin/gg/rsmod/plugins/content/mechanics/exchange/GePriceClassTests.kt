@@ -149,6 +149,8 @@ class GePriceClassTests {
         var checked = 0
         items.sortedBy { it.id }.forEach { def ->
             val expected = map[def.id]?.let { truth[it] } ?: return@forEach
+            // GE-HANDEL-AUDIT-0612/02: a 1 gp hour gives way to a higher Jagex guide price (OsrsGuidePricesTests).
+            if (expected <= 1) return@forEach
             checked++
             val got = OsrsGuidePrices.seed(def)
             if (got != expected) wrong += "${def.id} ${def.name}: got $got, OSRS ${map[def.id]} = $expected (cache value ${def.cost})"
