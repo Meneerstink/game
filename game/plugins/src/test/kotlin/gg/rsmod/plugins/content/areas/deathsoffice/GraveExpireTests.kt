@@ -72,6 +72,23 @@ class GraveExpireTests {
         assertEquals(1, spawned.size)
     }
 
+    @Test
+    fun `dupe check - with Death's Office full the untradeable falls as the owner's own ground item, never in both places`() {
+        val (p, spawned) = player()
+        val untradeable = untradeableId()
+        for (slot in 0 until p.deathRecovery.capacity) p.deathRecovery[slot] = Item(Items.ABYSSAL_WHIP)
+        p.gravestone[0] = Item(untradeable)
+        p.gravestone[1] = Item(Items.COINS_995, 500)
+        assertTrue(Gravestone.expire(p))
+        assertTrue(p.gravestone.isEmpty)
+        assertEquals(0, p.deathRecovery.getItemCount(untradeable), "office full: not stored")
+        val own = spawned.filter { it.item == untradeable }
+        assertEquals(1, own.size, "exactly one ground stack of the untradeable")
+        assertFalse(own.single().isPublic(), "the untradeable stays the owner's own ground item")
+        assertEquals(1, spawned.count { it.item == Items.COINS_995 && it.amount == 500 }, "coins once, public")
+        assertEquals(2, spawned.size, "nothing else appeared")
+    }
+
     private fun untradeableId(): Int =
         (20_000 until 30_000).first {
             val def = DEFINITIONS.getNullable(ItemDef::class.java, it)
