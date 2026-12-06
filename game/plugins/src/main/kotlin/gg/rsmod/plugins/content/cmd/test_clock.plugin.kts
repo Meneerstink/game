@@ -19,7 +19,10 @@ gg.rsmod.game.CommandServerCommands.handlers["testclock"] = { w, a ->
     } else {
         when (arg) {
             null -> Unit
-            "reset" -> TestClock.reset()
+            "reset" -> {
+                TestClock.reset()
+                gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.resyncSchedule()
+            }
             else -> TestClock.advance(TestClock.parse(arg)!!)
         }
         if (arg != null) gg.rsmod.plugins.content.skills.farming.core.FarmTicker.initialize(w)
