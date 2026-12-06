@@ -94,6 +94,38 @@ class SpellTeleportTabletTests {
     }
 
     @Test
+    fun `SPELER-20261205-19-10 every Arceuus tablet has a Break landing, Salve and Fenkenstrain need Priest in Peril, Cemetery warns`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
+        val arceuus =
+            mapOf(
+                "DRAYNOR_MANOR_TELEPORT_TABLET" to 25742, "MIND_ALTAR_TELEPORT_TABLET" to 25743, "SALVE_GRAVEYARD_TELEPORT_TABLET" to 25744,
+                "FENKENSTRAINS_CASTLE_TELEPORT_TABLET" to 25745, "WEST_ARDOUGNE_TELEPORT_TABLET" to 25746,
+                "HARMONY_ISLAND_TELEPORT_TABLET" to 25747, "CEMETERY_TELEPORT_TABLET" to 25748,
+            )
+        val consts = File("src/main/kotlin/gg/rsmod/plugins/api/cfg/Items.kt").readText()
+        val yml = File("../../data/cfg/items.yml").readLines()
+        for ((name, id) in arceuus) {
+            assertTrue("const val $name = $id" in consts, "Items.$name = $id")
+            assertTrue(Regex("""Items\.$name to Area\(""").containsMatchIn(src), "Break landing for $name")
+            val at = yml.indexOfFirst { it.trim() == "- id: $id" }
+            assertTrue(at >= 0 && yml[at + 3].trim() == "tradeable: true", "$name tradeable in items.yml")
+        }
+        val pip = src.substringAfter("private val PRIEST_IN_PERIL_TABLETS = setOf(").substringBefore(")")
+        assertEquals(setOf("Items.SALVE_GRAVEYARD_TELEPORT_TABLET", "Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET"), pip.split(",").map { it.trim() }.toSet())
+        val brk = src.substringAfter("on_item_option(item = item, option = \"break\") {").substringBefore("player.teleport(")
+        assertTrue("item in PRIEST_IN_PERIL_TABLETS && !player.finishedQuest(gg.rsmod.plugins.content.quests.impl.PriestInPeril)" in brk)
+        assertTrue("You need to complete Priest in Peril to use this tablet." in brk)
+        assertTrue("Items.CEMETERY_TELEPORT_TABLET" in src.substringAfter("private val CONFIGURABLE =").substringBefore("\n"))
+        // OSRS examine: "A teleport to the Cemetery in level 31 Wilderness."
+        assertEquals(31, gg.rsmod.game.model.Tile(2978, 3763).getWildernessLevel())
+        assertTrue(Regex("""Items\.CEMETERY_TELEPORT_TABLET to Area\(2978, 3763""").containsMatchIn(src))
+        // The other six land outside the Wilderness.
+        for ((x, z) in listOf(3111 to 3326, 2976 to 3519, 3439 to 3487, 3549 to 3528, 2524 to 3306, 3801 to 2857)) {
+            assertEquals(0, gg.rsmod.game.model.Tile(x, z).getWildernessLevel(), "($x, $z) must not be Wilderness")
+        }
+    }
+
+    @Test
     fun `GE-HANDEL-AUDIT-0612-02 every tablet has its OSRS item in the GE id map (OSRS calls them 'X teleport (tablet)')`() {
         val map = File("../../data/cfg/ge/osrs-item-id-map.json").readText()
         val osrs = listOf(12775, 12776, 12777, 12778, 12779, 12780, 12781, 12782, 24949, 24951, 24953, 24955, 24957, 24959, 24961, 24963)

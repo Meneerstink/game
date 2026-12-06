@@ -4,6 +4,7 @@ import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.prepareForTeleport
 import gg.rsmod.plugins.content.magic.teleports.TeleportSpell
+import gg.rsmod.plugins.content.quests.finishedQuest
 
 private val LOCATIONS =
     mapOf(
@@ -58,7 +59,24 @@ private val LOCATIONS =
         Items.FISHING_GUILD_TELEPORT_TABLET to TeleportSpell.FISHING_GUILD.endArea,
         Items.CATHERBY_TELEPORT_TABLET to TeleportSpell.CATHERBY.endArea,
         Items.ICE_PLATEAU_TELEPORT_TABLET to TeleportSpell.ICE_PLATEAU.endArea,
+        // SPELER-20261205-19/10: the Arceuus tablets (OSRS 19615-19627, imported 25742-25748). Landing squares: Zenyte TeleportTablet
+        // (coordinates only); Cemetery: OSRS examine "in level 31 Wilderness" + RuneLite worldmap TeleportLocationData (2978, 3763), so it
+        // has the Configure warning switch below.
+        Items.DRAYNOR_MANOR_TELEPORT_TABLET to Area(3111, 3326, 3111, 3326),
+        Items.MIND_ALTAR_TELEPORT_TABLET to Area(2976, 3519, 2976, 3519),
+        Items.SALVE_GRAVEYARD_TELEPORT_TABLET to Area(3439, 3487, 3439, 3487),
+        Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET to Area(3549, 3528, 3549, 3528),
+        Items.WEST_ARDOUGNE_TELEPORT_TABLET to Area(2524, 3306, 2524, 3306),
+        Items.HARMONY_ISLAND_TELEPORT_TABLET to Area(3801, 2857, 3801, 2857),
+        Items.CEMETERY_TELEPORT_TABLET to Area(2978, 3763, 2978, 3763),
     )
+
+/**
+ * SPELER-20261205-19/10 (OSRS Wiki 'Salve graveyard teleport (tablet)' / 'Fenkenstrain's castle teleport (tablet)': requirement
+ * "Priest in Peril"): these two refuse until the quest is done. West Ardougne (Biohazard) and Harmony Island (The Great Brain Robbery)
+ * have no requirement here because those quests do not exist on this server (agent choice, card F).
+ */
+private val PRIEST_IN_PERIL_TABLETS = setOf(Items.SALVE_GRAVEYARD_TELEPORT_TABLET, Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET)
 
 /** Tablets whose landing square is not on the ground floor (Void: runecrafting_guild_teleport level = 2). */
 private val HEIGHTS = mapOf(Items.RUNECRAFTING_GUILD_TELEPORT to 2)
@@ -79,7 +97,7 @@ private val ANCIENT_TABLETS = setOf(
  * default). Break asks first when the warning is on and the landing area is in the Wilderness. Wording: the server's own Wilderness
  * obelisk question (no OSRS text found - agent choice, card F).
  */
-private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET
+private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET + Items.CEMETERY_TELEPORT_TABLET
 
 private val WARN_KEYS = CONFIGURABLE.associateWith { tab -> gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "teletab_wild_warn_off_$tab") }
 
@@ -97,6 +115,10 @@ LOCATIONS.forEach { item, endTile ->
     on_item_option(item = item, option = "break") {
         if (item in ANCIENT_TABLETS && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.ANCIENT)) {
             player.message("You need to complete Desert Treasure to use this tablet.")
+            return@on_item_option
+        }
+        if (item in PRIEST_IN_PERIL_TABLETS && !player.finishedQuest(gg.rsmod.plugins.content.quests.impl.PriestInPeril)) {
+            player.message("You need to complete Priest in Peril to use this tablet.")
             return@on_item_option
         }
         val wild = endTile.bottomLeft.getWildernessLevel() > 0
