@@ -82,6 +82,14 @@ class GrandExchangeCollectionTests {
         assertEquals(listOf("Collected your Grand Exchange proceeds."), GrandExchangeCollection.describe(whole))
     }
 
+    @Test
+    fun `GE-COLLECT-CMD-MAXCOINS - coins at the max stack say so like the Collect button`() {
+        val capped = CollectionOutcome(collected = 0, partial = 1, nothingOwed = false, noOffers = false,
+            stackCapMessage = GrandExchangeInterface.MSG_MAX_COINS)
+
+        assertEquals(listOf(GrandExchangeInterface.MSG_MAX_COINS), GrandExchangeCollection.describe(capped))
+    }
+
     /** Stands in for the inventory, remembering what it was handed. */
     private class RecordingDeposit(
         private val takeAll: Boolean,

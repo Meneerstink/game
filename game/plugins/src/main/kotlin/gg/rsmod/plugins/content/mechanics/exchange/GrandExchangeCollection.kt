@@ -17,6 +17,8 @@ data class CollectionOutcome(
     val partial: Int,
     val nothingOwed: Boolean,
     val noOffers: Boolean,
+    /** GE-COLLECT-CMD-MAXCOINS: set when free slots were there but the held stack was at the cap (same line as the Collect button). */
+    val stackCapMessage: String? = null,
 )
 
 /** What an offer still owes after the inventory has taken as much of it as it can hold. */
@@ -54,6 +56,7 @@ object GrandExchangeCollection {
 
         var collected = 0
         var partial = 0
+        var stackCapMessage: String? = null
         targets.forEach { id ->
             val (coins, items) = service.takeCollectable(username, id) ?: return@forEach
             val leftover =
@@ -61,6 +64,10 @@ object GrandExchangeCollection {
                     player.inventory.add(item = item, amount = amount).completed
                 }
             if (leftover.coins > 0 || leftover.items > 0) {
+                val blocked = if (leftover.coins > 0) Items.COINS_995 else offers.find { it.id == id }?.itemId
+                if (stackCapMessage == null && blocked != null) {
+                    stackCapMessage = GrandExchangeInterface.noSpaceMessage(player, blocked).takeIf { it != GrandExchangeInterface.MSG_NO_SPACE }
+                }
                 service.restoreCollectable(id, leftover.coins, leftover.items)
                 partial++
             } else {
@@ -80,6 +87,7 @@ object GrandExchangeCollection {
             partial = partial,
             nothingOwed = collected == 0 && partial == 0,
             noOffers = false,
+            stackCapMessage = stackCapMessage,
         )
     }
 
@@ -121,6 +129,7 @@ object GrandExchangeCollection {
                     "Collected your Grand Exchange proceeds.",
                     "You didn't have room for all of it - the rest is still waiting for you.",
                 )
+            outcome.partial > 0 && outcome.stackCapMessage != null -> listOf(outcome.stackCapMessage)
             outcome.partial > 0 ->
                 listOf("You don't have enough inventory space - your proceeds are still waiting for you.")
             else -> listOf("Collected your Grand Exchange proceeds.")
