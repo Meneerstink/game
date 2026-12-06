@@ -110,17 +110,22 @@ object AttunedSigilsInterfaceImportTool {
         // window pixels (make_sigil_bg_osrs.py)
         const val IN_X = 11
         const val LIST_Y = 37
-        const val LIST_H = 159
-        const val SLOTS_Y = 202
-        const val SLOTS_H = 124
+        // SPELER-20261206-2 (owner 06-12 klikvraag 'Ja, zo'): the list 207 high (was 159) so 3 sigils fit without a scrollbar; the
+        // slot row below 76 high (was 124) with a small picture and the name beside it.
+        const val LIST_H = 207
+        const val SLOTS_Y = 250
+        const val SLOTS_H = 76
         const val IN_W = 462
         const val BAR_X = 474
 
         // a row
-        const val ROW_MIN_H = 58
+        const val ROW_MIN_H = 44
         const val ICON_X = 12
         const val TITLE_X = 58
-        const val TEXT_W = 290
+        const val TEXT_W = 290 // the title (left of the button)
+        const val BTN_Y = 2 // the button sits on the title line, top right
+        const val TEXT_Y = 26 // the effect text below the title line, the full width
+        const val TEXT_FULL_W = IN_W - TITLE_X - 10
         const val BTN_W = 96
         const val BTN_H = 24
         const val BTN_X = IN_W - BTN_W - 10
@@ -130,14 +135,16 @@ object AttunedSigilsInterfaceImportTool {
         // a slot column
         const val COL_W = 153
         const val COL_STEP = 154
-        const val HEAD_Y = 4
-        const val CROSS = 72
-        const val CROSS_Y = 26
-        const val PICTURE_W = 76
-        const val PICTURE_H = 81
-        const val PICTURE_Y = 22
-        const val NAME_Y = 106
-        const val NAME_W = COL_W - 8
+        const val HEAD_Y = 3
+        const val CROSS = 44
+        const val CROSS_Y = 24
+        const val PICTURE_W = 40 // the 76x81 art drawn scaled (InterfaceManager: a graphic is scaled to its component size)
+        const val PICTURE_H = 43
+        const val PICTURE_X = 10
+        const val PICTURE_Y = 24
+        const val NAME_X = PICTURE_X + PICTURE_W + 6
+        const val NAME_Y = 23
+        const val NAME_W = COL_W - NAME_X - 4
         const val EFFECT_W = COL_W - 12
         const val SLOT_BTN_W = 96
 
@@ -189,18 +196,18 @@ object AttunedSigilsInterfaceImportTool {
             b.rect(base + AS.R_BG, 0, y, AS.IN_W, AS.ROW_MIN_H, AS.LIST, if (i % 2 == 0) ROW_LIGHT else ROW_DARK, filled = true, hidden = true)
             b.item(base + AS.R_ICON, AS.ICON_X, y + 12, AS.LIST, ops = emptyList(), outline = 0, hidden = true)
             b.text(base + AS.R_TITLE, AS.TITLE_X, y + 4, AS.TEXT_W, 16, AS.LIST, fonts.p12, "", colour = ORANGE, alignX = 0, alignY = 0, hidden = true)
-            b.text(base + AS.R_TEXT, AS.TITLE_X, y + 20, AS.TEXT_W, 4 * AS.LINE_P11, AS.LIST, fonts.p11, "", colour = TEXT, alignX = 0, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
-            b.g(base + AS.R_BUTTON, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.LIST)
-            b.text(base + AS.R_BUTTON_TEXT, AS.BTN_X, y + 22, AS.BTN_W, 14, AS.LIST, fonts.p12, "Select", colour = GREEN, alignX = 1, alignY = 0, hidden = true)
-            b.layer(base + AS.R_HIT_SELECT, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Select"))
-            b.layer(base + AS.R_HIT_UNATTUNE, AS.BTN_X, y + 17, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Unselect")) // owner 04-12: OSRS hover text Select / Unselect (SPELER-20261204-11)
+            b.text(base + AS.R_TEXT, AS.TITLE_X, y + AS.TEXT_Y, AS.TEXT_FULL_W, 4 * AS.LINE_P11, AS.LIST, fonts.p11, "", colour = TEXT, alignX = 0, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
+            b.g(base + AS.R_BUTTON, AS.BTN_X, y + AS.BTN_Y, AS.BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.LIST)
+            b.text(base + AS.R_BUTTON_TEXT, AS.BTN_X, y + AS.BTN_Y + 5, AS.BTN_W, 14, AS.LIST, fonts.p12, "Select", colour = GREEN, alignX = 1, alignY = 0, hidden = true)
+            b.layer(base + AS.R_HIT_SELECT, AS.BTN_X, y + AS.BTN_Y, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Select"))
+            b.layer(base + AS.R_HIT_UNATTUNE, AS.BTN_X, y + AS.BTN_Y, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Unselect")) // owner 04-12: OSRS hover text Select / Unselect (SPELER-20261204-11)
         }
         for (i in 0 until AS.SLOTS) {
             val base = AS.slot(i)
             val x = AS.colX(i)
             b.text(base + AS.S_HEAD, x, AS.HEAD_Y, AS.COL_W, 16, AS.SLOTS_LAYER, fonts.b12, "Slot ${i + 1}", colour = ORANGE, alignX = 1, alignY = 0)
             b.g(base + AS.S_PICTURE, x + (AS.COL_W - AS.CROSS) / 2, AS.CROSS_Y, AS.CROSS, AS.CROSS, "cross", parent = AS.SLOTS_LAYER)
-            b.text(base + AS.S_NAME, x + 4, AS.NAME_Y, AS.NAME_W, 2 * AS.LINE_P12 + 2, AS.SLOTS_LAYER, fonts.p12, "", colour = ORANGE, alignX = 1, alignY = 0, lineHeight = AS.LINE_P12, hidden = true)
+            b.text(base + AS.S_NAME, x + AS.NAME_X, AS.NAME_Y, AS.NAME_W, 3 * AS.LINE_P12 + 2, AS.SLOTS_LAYER, fonts.p12, "", colour = ORANGE, alignX = 0, alignY = 1, lineHeight = AS.LINE_P12, hidden = true)
             b.text(base + AS.S_TYPE, x, AS.NAME_Y + 19, AS.COL_W, 14, AS.SLOTS_LAYER, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
             b.text(base + AS.S_TIER, x, AS.NAME_Y + 32, AS.COL_W, 14, AS.SLOTS_LAYER, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
             b.text(base + AS.S_EFFECT, x + 6, AS.NAME_Y + 49, AS.EFFECT_W, 6 * AS.LINE_P11, AS.SLOTS_LAYER, fonts.p11, "", colour = TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)

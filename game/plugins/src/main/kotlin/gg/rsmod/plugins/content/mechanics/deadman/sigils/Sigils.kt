@@ -221,10 +221,10 @@ object Sigils {
         return true
     }
 
-    /** The unattuned sigils the player owns (inventory, then bank) that are not attuned yet - the window's Select rows. */
+    /** The unattuned sigils in the player's inventory that are not attuned yet - the window's Select rows. */
     fun owned(player: Player): List<Sigil> {
-        val ids = (0 until player.inventory.capacity).mapNotNull { player.inventory[it]?.id } +
-            (0 until player.bank.capacity).mapNotNull { player.bank[it]?.id }
+        // SPELER-20261206-4 (owner 06-12 'hij hoort alleen de sigils te laten zien die je in je inventory hebt'): the bank is not looked at.
+        val ids = (0 until player.inventory.capacity).mapNotNull { player.inventory[it]?.id }
         val on = attuned(player)
         return ids.mapNotNull { Sigil.ofUnattuned(it) }.filter { it.enabled && it !in on }.distinct()
     }

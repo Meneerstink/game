@@ -724,9 +724,29 @@ class SigilTests {
         player.bank[1] = Item(Sigil.DEFT_STRIKES.unattunedId)
         assertEquals(three, AttunedSigilsUi.rows(player).map { it.sigil })
         assertTrue(AttunedSigilsUi.rows(player).all { it.action == AttunedSigilsUi.RowAction.UNATTUNE })
-        // A free slot: the owned sigils follow with Select.
+        // A free slot: the sigils in the INVENTORY follow with Select; the bank ones never show (SPELER-20261206-4, owner 06-12
+        // 'hij hoort alleen de sigils te laten zien die je in je inventory hebt').
         player.attr[Sigils.ATTUNED] = three.take(2).joinToString(",") { it.number.toString() }
-        assertEquals(listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.RESILIENCE, Sigil.DEFT_STRIKES), AttunedSigilsUi.rows(player).map { it.sigil })
+        assertEquals(listOf(Sigil.FINALITY, Sigil.CONSISTENCY), AttunedSigilsUi.rows(player).map { it.sigil })
+        player.inventory[5] = Item(Sigil.PRECISION.unattunedId)
+        assertEquals(listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.PRECISION), AttunedSigilsUi.rows(player).map { it.sigil })
+    }
+
+    @Test
+    fun `3 sigils always fit the list without a scrollbar, long texts cut (SPELER-20261206-2)`() {
+        val lines = AttunedSigilsUi::rowHeight
+        // Three of the longest texts (7 lines each at the full width): every row gets a third, none scrolls.
+        val long = AttunedSigilsUi.lineBudget(listOf(7, 6, 6))
+        assertTrue(long.sumOf { lines(it) } <= gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.LIST_H, "3 long rows fit: ${'$'}long")
+        assertTrue(long.all { it >= 3 }, "each still shows 3 lines: ${'$'}long")
+        // A short text keeps all its lines and gives the rest to the long ones.
+        val mixed = AttunedSigilsUi.lineBudget(listOf(1, 7, 6))
+        assertEquals(1, mixed[0])
+        assertTrue(mixed.sumOf { lines(it) } <= gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.LIST_H)
+        assertTrue(mixed[1] >= 4, "the long rows get the room of the short one: ${'$'}mixed")
+        // Texts that fit stay whole; more than 3 rows (a free slot, many sigils) keep every line and may scroll.
+        assertEquals(listOf(1, 2, 2), AttunedSigilsUi.lineBudget(listOf(1, 2, 2)))
+        assertEquals(listOf(7, 7, 7, 7), AttunedSigilsUi.lineBudget(listOf(7, 7, 7, 7)))
     }
 
     @Test
@@ -759,9 +779,10 @@ class SigilTests {
         player.attr[Sigils.START_CHOSEN] = true
         player.inventory[0] = Item(Sigil.RESILIENCE.unattunedId)
         player.bank[3] = Item(Sigil.CONSISTENCY.unattunedId)
-        assertEquals(listOf(Sigil.RESILIENCE, Sigil.CONSISTENCY), Sigils.owned(player))
+        // SPELER-20261206-4: only the inventory sigil is a Select row; the bank one is still attunable through its item (Use on bank).
+        assertEquals(listOf(Sigil.RESILIENCE), Sigils.owned(player))
         val before = AttunedSigilsUi.rows(player)
-        assertEquals(listOf(AttunedSigilsUi.RowAction.ATTUNE, AttunedSigilsUi.RowAction.ATTUNE), before.map { it.action })
+        assertEquals(listOf(AttunedSigilsUi.RowAction.ATTUNE), before.map { it.action })
         assertTrue(before.all { AttunedSigilsUi.buttonText(it.action) == "Select" }, "never 'Attune' on the button")
         // Not in a bank: refused, nothing changes.
         assertEquals(Sigils.Result.NOT_AT_BANK, Sigils.attuneOwned(player, Sigil.CONSISTENCY, atBank = false))

@@ -564,6 +564,31 @@ object RuinousPowersCacheTool {
         return mutations
     }
 
+    /**
+     * SPELER-20261206-5/-6 (owner 06-12 'bij guardian sigil ... zie je in ruinous prayers geen prot item icoon'): the client gives the
+     * Protect Item cell its own colour icon back while the Sigil of the Guardian Angel is attuned (StructType.protectItemIcon), but
+     * that icon (8763) is Drop Viewer art since 20-11 (N645). The OSRS colour icon goes to its own free sprite instead; the struct keeps
+     * N543's red-ring composite (the client swaps the id only while the sigil counts).
+     */
+    const val PROTECT_ITEM_COLOUR_SPRITE = 9291
+
+    fun protectItemColourMutations(): List<CacheMutation> {
+        val cell = CELLS[4]
+        check(cell.name == "Protect Item") { "slot 4 is ${cell.name}" }
+        val bytes = ModernCacheReader(File(SOURCE_CACHE)).use { it.file(SPRITE_INDEX, cell.osrsColour, 0) } ?: error("OSRS sprite ${cell.osrsColour} missing")
+        val library = CacheLibrary(TARGETS[0])
+        try {
+            val present = library.data(SPRITE_INDEX, PROTECT_ITEM_COLOUR_SPRITE, 0)
+            if (present != null) {
+                check(present.contentEquals(bytes)) { "sprite $PROTECT_ITEM_COLOUR_SPRITE is taken by something else" }
+                return emptyList()
+            }
+        } finally {
+            library.close()
+        }
+        return listOf(CacheMutation(SPRITE_INDEX, PROTECT_ITEM_COLOUR_SPRITE, 0, bytes, "Ruinous Protect Item colour icon (osrs ${cell.osrsColour}) -> $PROTECT_ITEM_COLOUR_SPRITE (SPELER-20261206-5)"))
+    }
+
     // ---- main ----
 
     fun mutations(): List<CacheMutation> {
@@ -621,7 +646,7 @@ object RuinousPowersCacheTool {
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
-        val transaction = CacheTransaction(targets = TARGETS, mutations = if ("n645" in args) n645Mutations() else if (args.any { it.startsWith("scroll-undo=") }) scrollUndoMutations(args.first { it.startsWith("scroll-undo=") }.substringAfter("=")) else if ("scroll" in args) scrollMutations() else if ("stats-update" in args) statUpdateMutations() else if ("stats" in args) statMutations() else mutations())
+        val transaction = CacheTransaction(targets = TARGETS, mutations = if ("pitem-colour" in args) protectItemColourMutations() else if ("n645" in args) n645Mutations() else if (args.any { it.startsWith("scroll-undo=") }) scrollUndoMutations(args.first { it.startsWith("scroll-undo=") }.substringAfter("=")) else if ("scroll" in args) scrollMutations() else if ("stats-update" in args) statUpdateMutations() else if ("stats" in args) statMutations() else mutations())
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
         println("PREFLIGHT transaction=${transaction.id} mutations=${transaction.mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")

@@ -20,7 +20,7 @@ import gg.rsmod.plugins.content.quests.tab.N108Ui
  * button. While the player may still claim the free starting sigil the rows are the three [Sigils.START_CHOICES] with a green
  * "Select" (OSRS: "You are eligible to receive a free Sigil. Click the Sigils button on the Worn Items side-panel to open the menu.");
  * after that (agent choice 04-12, no OSRS source for this state - owner to review) the rows are the player's attuned sigils with
- * "Unselect" and then every other sigil the player owns (inventory or bank) with "Select" (owner ::bug 04-12 19:53, SPELER-20261204-11:
+ * "Unselect" and then every other sigil in the player's inventory with "Select" (not the bank: SPELER-20261206-4) (owner ::bug 04-12 19:53, SPELER-20261204-11:
  * "in sigil gui zie ik attune dit moet zijn select of unselect"); both follow the item options' rules (in a bank, not skulled) and
  * redraw the window at once (SPELER-20261204-10). One grey line when the player owns no sigil.
  * Bottom: "Slot 1/2/3" with the big red cross of an empty slot, or the sigil's picture and name. Layout: [AttunedSigilsInterfaceImportTool].
@@ -128,10 +128,46 @@ object AttunedSigilsUi {
         drawSlots(player)
     }
 
+    /** The height of a sigil row whose effect text takes [lines] lines: the title line with the button, then the text. */
+    fun rowHeight(lines: Int): Int = maxOf(AS.ROW_MIN_H, AS.TEXT_Y + lines * AS.LINE_P11 + 2)
+
+    /**
+     * SPELER-20261206-2 (owner 06-12 'kun je nog steeds scrollen bij de 3 sigils', klikvraag 'Ja, zo'): how many text lines each row may
+     * show. Up to [Sigils.MAX_ATTUNED] rows always fit in [AS.LIST_H] without a scrollbar: the short texts keep all their lines and the
+     * rest of the height is shared by the long ones, which are cut with "..." (the full text stays on the sigil's Inspect). More rows
+     * (a free slot and many sigils in the inventory) keep every line and scroll.
+     */
+    fun lineBudget(need: List<Int>): List<Int> {
+        if (need.size > Sigils.MAX_ATTUNED || need.sumOf { rowHeight(it) } <= AS.LIST_H) return need
+        val budget = IntArray(need.size)
+        var left = AS.LIST_H
+        need.indices.sortedBy { need[it] }.forEachIndexed { done, i ->
+            val share = left / (need.size - done)
+            val fits = maxOf(1, (share - AS.TEXT_Y - 2) / AS.LINE_P11)
+            budget[i] = minOf(need[i], fits)
+            left -= rowHeight(budget[i])
+        }
+        return budget.toList()
+    }
+
+    /** [text] cut at a word with "..." so it wraps to at most [max] lines in p11 at [width]. */
+    fun cutToLines(
+        world: gg.rsmod.game.model.World,
+        text: String,
+        width: Int,
+        max: Int,
+    ): String {
+        if (N108Ui.lines(world, P11, text, width) <= max) return text
+        var words = text.split(' ')
+        while (words.size > 1 && N108Ui.lines(world, P11, words.joinToString(" ") + "...", width) > max) words = words.dropLast(1)
+        return words.joinToString(" ").trimEnd(',', '.', ';', ':') + "..."
+    }
+
     private fun drawList(player: Player) {
         val p = INTERFACE_ID
         val world = player.world
         val rows = rows(player)
+        val budget = lineBudget(rows.map { N108Ui.lines(world, P11, SigilTexts.of(it.sigil), AS.TEXT_FULL_W) })
         var y = 0
         for (i in 0 until AS.ROWS) {
             val base = AS.row(i)
@@ -143,12 +179,12 @@ object AttunedSigilsUi {
             N108Ui.hidden(player, p, base + AS.R_HIT_SELECT, row == null || row.action == RowAction.UNATTUNE)
             N108Ui.hidden(player, p, base + AS.R_HIT_UNATTUNE, row?.action != RowAction.UNATTUNE)
             if (!shown) continue
-            val text = if (row != null) SigilTexts.of(row.sigil) else "<col=9a9083>$EMPTY_TEXT</col><br><col=9a9083>$EMPTY_HINT</col>"
+            val textW = if (row != null) AS.TEXT_FULL_W else AS.IN_W - 20
+            val text = if (row != null) cutToLines(world, SigilTexts.of(row.sigil), textW, budget[i]) else "<col=9a9083>$EMPTY_TEXT</col><br><col=9a9083>$EMPTY_HINT</col>"
             val textX = if (row != null) AS.TITLE_X else 10
-            val textW = if (row != null) AS.TEXT_W else AS.IN_W - 20
-            val textY = if (row != null) 20 else 10
+            val textY = if (row != null) AS.TEXT_Y else 10
             val lines = N108Ui.lines(world, P11, text, textW)
-            val h = maxOf(AS.ROW_MIN_H, textY + lines * AS.LINE_P11 + 8)
+            val h = if (row != null) rowHeight(lines) else maxOf(AS.ROW_MIN_H, textY + lines * AS.LINE_P11 + 8)
             N108Ui.pos(player, p, base + AS.R_BG, 0, y)
             N108Ui.size(player, p, base + AS.R_BG, AS.IN_W, h)
             N108Ui.pos(player, p, base + AS.R_TEXT, textX, y + textY)
@@ -160,7 +196,8 @@ object AttunedSigilsUi {
                 N108Ui.pos(player, p, base + AS.R_ICON, AS.ICON_X, mid - 16)
                 N108Ui.pos(player, p, base + AS.R_TITLE, AS.TITLE_X, y + 4)
                 N108Ui.text(player, p, base + AS.R_TITLE, title(row.sigil))
-                val by = mid - AS.BTN_H / 2
+                // SPELER-20261206-2: the button on the title line, so the effect text below gets the full width.
+                val by = y + AS.BTN_Y
                 N108Ui.pos(player, p, base + AS.R_BUTTON, AS.BTN_X, by)
                 N108Ui.pos(player, p, base + AS.R_BUTTON_TEXT, AS.BTN_X, by + 5)
                 N108Ui.text(player, p, base + AS.R_BUTTON_TEXT, buttonText(row.action))
@@ -175,6 +212,8 @@ object AttunedSigilsUi {
             y += h
         }
         N108Ui.scroll(player, p, AS.LIST, AS.LIST_BAR, maxOf(AS.LIST_H, y))
+        // SPELER-20261206-2: no scrollbar when everything fits (always with up to 3 sigils, see [lineBudget]).
+        N108Ui.hidden(player, p, AS.LIST_BAR, y <= AS.LIST_H)
     }
 
     private fun drawSlots(player: Player) {
@@ -196,13 +235,14 @@ object AttunedSigilsUi {
             } else {
                 player.setComponentSprite(p, base + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.sigil(sigil.number))
                 N108Ui.size(player, p, base + AS.S_PICTURE, AS.PICTURE_W, AS.PICTURE_H)
-                N108Ui.pos(player, p, base + AS.S_PICTURE, x + (AS.COL_W - AS.PICTURE_W) / 2, AS.PICTURE_Y)
-                val nameLines = N108Ui.lines(world, P12, sigil.label, AS.NAME_W).coerceIn(1, 2)
-                N108Ui.pos(player, p, base + AS.S_NAME, x + 4, AS.NAME_Y)
+                // SPELER-20261206-2: a small picture on the left, the name (up to 3 lines) beside it - the slot row is 76 high.
+                N108Ui.pos(player, p, base + AS.S_PICTURE, x + AS.PICTURE_X, AS.PICTURE_Y)
+                N108Ui.pos(player, p, base + AS.S_NAME, x + AS.NAME_X, AS.NAME_Y)
                 N108Ui.text(player, p, base + AS.S_NAME, sigil.label)
-                content = maxOf(content, AS.NAME_Y + nameLines * AS.LINE_P12 + 4)
+                content = maxOf(content, AS.NAME_Y + N108Ui.lines(world, P12, sigil.label, AS.NAME_W) * AS.LINE_P12 + 2)
             }
         }
         N108Ui.scroll(player, p, AS.SLOTS_LAYER, AS.SLOTS_BAR, content)
+        N108Ui.hidden(player, p, AS.SLOTS_BAR, content <= AS.SLOTS_H)
     }
 }
