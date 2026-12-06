@@ -6,6 +6,8 @@ import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.TileGraphic
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.entity.AreaSound
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.game.model.entity.Projectile
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.FROZEN_TIMER
@@ -37,6 +39,14 @@ object MimicAttacks {
         val roll=random.nextDouble()
         return when { roll<candy->Choice.CANDY;roll<candy+step->Choice.FORWARD;else->Choice.MELEE }
     }
+    /**
+     * SPELER-20261205-8 (owner 06-12: 'voor de geluiden kun je 667 bronnen ook gebruiken'): OSRS has no known sound id for the Mimic's
+     * specials (WACHT-BRON), so 667 sounds stand in - keuze agent, eigenaar nakijken: the candy throw = a thrown cabbage, a landing
+     * candy = chinchompa hit, the body step forward = earth giant attack (a heavy thud).
+     */
+    const val SFX_CANDY_THROW = Sfx.BK_THROW_CABBAGE // 1420; troll rock throw 870 is not in the 667 cache (rb 06-12: "expired without playing")
+    const val SFX_CANDY_LAND = Sfx.CHINCHOMPA_HIT
+    const val SFX_STEP = Sfx.EARTH_GIANT_ATTACK
     private val sweets=mapOf(1670 to 3012,1671 to 3013,1672 to 3014,1673 to 3015,
         1674 to 3016,1675 to 3017,1676 to 3018,1677 to 3019) // Existing ledger-owned source import.
     fun available(world: World): Boolean = plan!=null && MimicMinions.available(world) &&
@@ -51,6 +61,7 @@ object MimicAttacks {
         return MimicCandies.launch(session,pattern.tiles(centre),ticks,10,
             release={ candies ->
                 boss.animate(15405)
+                boss.world.spawn(AreaSound(boss.tile,SFX_CANDY_THROW,10,1))
                 val start=Tile(boss.tile.x+boss.getSize()/2,boss.tile.z+boss.getSize()/2,boss.tile.height)
                 candies.forEach { candy ->
                     val f=pattern.flight
@@ -58,7 +69,10 @@ object MimicAttacks {
                         .setGfx(sweets.getValue(candy.colour.sourceSpot)).setHeights(f.startHeight,f.endHeight)
                         .setSlope(f.slope,f.steepness).setTimes(f.releaseDelay,ticks*30).build())
                 }
-            },impact={ candy -> boss.world.spawn(TileGraphic(candy.tile,sweets.getValue(candy.colour.impactSpot),0)) },
+            },impact={ candy ->
+                boss.world.spawn(TileGraphic(candy.tile,sweets.getValue(candy.colour.impactSpot),0))
+                boss.world.spawn(AreaSound(candy.tile,SFX_CANDY_LAND,6,1))
+            },
             spawn={ colour,tile -> MimicMinions.spawn(session,colour,tile) })
     }
     /** One actual body step, respecting freeze and every footprint tile/edge. */
@@ -73,6 +87,7 @@ object MimicAttacks {
         if((0 until size).any { dx -> (0 until size).any { dz -> !session.map.area.contains(Tile(next.x+dx,next.z+dz,next.height)) } })return false
         if(!boss.world.collision.canBodyStep(boss.tile,size,size,direction,false))return false
         boss.moveTo(next)
+        boss.world.spawn(AreaSound(boss.tile,SFX_STEP,10,1))
         return true
     }
     suspend fun combat(task: QueueTask) {
