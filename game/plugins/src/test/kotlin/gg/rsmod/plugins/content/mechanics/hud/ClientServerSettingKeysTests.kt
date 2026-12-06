@@ -38,4 +38,17 @@ class ClientServerSettingKeysTests {
         }
         assertTrue(missing.isEmpty(), "client settings the server refuses: $missing")
     }
+
+    /** RUNELITE-PLUGINS-12/55: a plugin the server has off by default is off in the client's defaults too (resetToDefaults). */
+    @Test
+    fun `plugins off by default on the server are off by default in the client`() {
+        if (!client.isFile) return
+        val text = client.readText()
+        val clientOff = Regex("""values\.put\("(\w+)\.enabled",\s*"false"\)""").findAll(text).map { it.groupValues[1] }.toSet()
+        val serverOff =
+            ClientHudConfig.SETTINGS.filter { it.key.endsWith(".enabled") && it.default == "false" }.map { it.key.removeSuffix(".enabled") }
+                .filter { it != "pkhotkeys" && it != "gearswitcher" } // staff-only, the client switches them by rank
+        val missing = serverOff.filter { it !in clientOff }
+        assertTrue(missing.isEmpty(), "off on the server, on in the client defaults: $missing")
+    }
 }

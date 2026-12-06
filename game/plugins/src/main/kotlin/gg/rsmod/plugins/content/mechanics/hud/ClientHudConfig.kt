@@ -428,6 +428,7 @@ object ClientHudConfig {
             bool("menuentryswapper.swapPick", false),
             bool("menuentryswapper.swapQuick", true),
             bool("menuentryswapper.swapBoxTrap", true),
+            bool("menuentryswapper.removeDeadNpcMenus", false), // RUNELITE-PLUGINS-12/48
             bool("menuentryswapper.swapTeleportItem", false),
             bool("menuentryswapper.swapTeleToPoh", false),
             choice("menuentryswapper.swapKaramjaGloves", "WEAR", *MES_KARAMJA),
@@ -551,6 +552,7 @@ object ClientHudConfig {
             bool("npcindicators.ignoreDeadNpcs", true),
             color("npcindicators.deadNpcMenuColor", "00000000"),
             bool("npcindicators.ignorePets", true),
+            bool("npcindicators.showRespawnTimer", false), // RUNELITE-PLUGINS-12/56
             // RUNELITE-PLUGINS-12/29: RuneLite NpcAggroAreaConfig, NpcAggroAreaPlugin enabled by default ("NPC names" = client text).
             bool("npcunaggroarea.enabled", true),
             bool("npcunaggroarea.npcUnaggroAlwaysActive", false),
