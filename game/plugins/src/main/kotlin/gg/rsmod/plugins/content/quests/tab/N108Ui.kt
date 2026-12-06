@@ -232,6 +232,14 @@ object N108Ui {
         sendBatched(player, "font|", changed.map { "${hash(interfaceId, it.first)},${fontId(player.world, it.second)}" })
     }
 
+    /** QUEST-FILTER-KNOP: text shadow on/off per text component (client RspsUi `shadow|`); only changes are sent. */
+    fun shadows(player: Player, interfaceId: Int, wanted: List<Pair<Int, Boolean>>) {
+        val changed = wanted.filter { (c, on) -> cache(player)[key(interfaceId, c, 12)] != on.toString() }
+        if (changed.isEmpty()) return
+        changed.forEach { (c, on) -> cache(player)[key(interfaceId, c, 12)] = on.toString() }
+        sendBatched(player, "shadow|", changed.map { "${hash(interfaceId, it.first)},${if (it.second) 1 else 0}" })
+    }
+
     /**
      * N319 (2026-10-24: right after the Drop Viewer opened, now and then its table showed in the box's own font - headings not bold, a
      * small name broken by the big font): every font of [interfaceId] sent so far, once more. The client keeps whichever arrives last.

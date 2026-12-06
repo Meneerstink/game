@@ -4,6 +4,7 @@ import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool as N
+import gg.rsmod.game.tools.importer.QuestListSettingsInterfaceImportTool as QS
 import gg.rsmod.plugins.api.ext.PaneMountHooks
 import gg.rsmod.plugins.content.quests.tab.QuestTabInfo.Subject
 
@@ -42,6 +43,23 @@ for (r in 0 until N.QP.ROWS) {
     on_button(interfaceId = N.QUESTS, component = N.QP.row(r) + 1) { QuestTab.questClick(player, r) }
 }
 on_button(interfaceId = N.QUESTS, component = N.QP.FILTER) { QuestTab.questFilter(player) }
+// QUEST-FILTER-KNOP: the OSRS Settings window on Quest List (QuestListSettingsInterfaceImportTool, 1259).
+QS.SETTINGS.indices.forEach { row -> on_button(interfaceId = QS.INTERFACE_ID, component = QS.row(row)) { QuestListSettings.click(player, row) } }
+for (k in 0 until QS.LIST_OPTIONS) {
+    on_button(interfaceId = QS.INTERFACE_ID, component = QS.option(k)) { QuestListSettings.choose(player, k) }
+}
+on_button(interfaceId = QS.INTERFACE_ID, component = QS.CLOSE) { QuestListSettings.close(player) }
+QS.CATEGORIES.forEachIndexed { i, name ->
+    if (name !in QS.CLICKABLE_CATEGORIES) return@forEachIndexed
+    on_button(interfaceId = QS.INTERFACE_ID, component = QS.category(i)) {
+        QuestListSettings.close(player)
+        when (name) {
+            "Audio" -> player.openInterface(743, gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN)
+            "Display" -> player.openInterface(742, gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN)
+            "Controls" -> gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.open(player)
+        }
+    }
+}
 
 // ---- 2 Deadman
 // DMM-TAB (owner design 2026-11-20): every button links through.

@@ -196,18 +196,8 @@ object QuestTab {
     private const val C_LATER = "968c78"
     private const val C_ORANGE = "ff981f"
 
-    /** The gear button: hide the completed "Other Quests" (OSRS quest list filter). */
+    /** The old Filter toggle (hide completed quests, before 06-12); read once by [QuestListSettings.values]. */
     internal val HIDE_DONE = AttributeKey<Boolean>(persistenceKey = "quest_list_hide_done")
-
-    /** OSRS quest colours from the real quest state; a quest of a bracket not reached yet reads grey. */
-    private fun questColour(player: Player, name: String, open: Boolean): String {
-        val entry = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.firstOrNull { it.name == name } ?: return if (open) C_GREEN else C_LATER
-        return when (QuestStatus.state(player, entry.slot)) {
-            QuestStatus.State.COMPLETED -> C_GREEN
-            QuestStatus.State.IN_PROGRESS -> C_YELLOW
-            QuestStatus.State.NOT_STARTED -> if (open) C_RED else C_LATER
-        }
-    }
 
     /** The photo's names ("Monkey Madness I", "Dragon Slayer I") for the list entries named without the numeral. */
     fun display(name: String) =
@@ -219,22 +209,32 @@ object QuestTab {
 
     fun questRows(player: Player): List<QuestRow> {
         val legacy = !QuestBrackets.applies(player)
+        val v = QuestListSettings.values(player)
+        val headers = v[QuestListSettings.HIDE_HEADERS] == 0
+        val sort = v[QuestListSettings.SORT]
         val out = ArrayList<QuestRow>()
         val inBrackets = HashSet<String>()
-        // N646 (owner 22-11 'filter knop in quest list doet het niet'): the Filter hid completed quests only under Other Quests,
-        // below the 36 bracket quests - the visible list never changed. It now hides them in the brackets too.
-        val hide = player.attr[HIDE_DONE] == true
+        fun state(name: String) =
+            gg.rsmod.plugins.content.quests.QuestList.ENTRIES.firstOrNull { it.name == name }?.let { QuestStatus.state(player, it.slot) }
+        // QUEST-FILTER-KNOP: 'lack the requirements' = the bracket is not reached yet, or a required quest is not done
+        fun lacking(name: String, open: Boolean) = !open || REQUIREMENTS[name].orEmpty().any { state(it) != QuestStatus.State.COMPLETED }
         DeadmanBrackets.Bracket.values().forEach { bracket ->
             val step = QuestBrackets.step(bracket)
             val open = legacy || CombatBracketsUi.reached(player, bracket)
-            if (out.isNotEmpty()) out += QuestRow(ROW_GAP, "", "")
-            out += QuestRow(ROW_HEAD, bracket.name, "<col=$C_ORANGE>Combat ${bracket.levels.first} - ${bracket.levels.last}</col>", bracket.ordinal)
-            CombatBracketsUi.bracketQuests(bracket).forEach { q ->
-                inBrackets += q
-                val rfd = q.startsWith("RFD: ")
-                val col = if (rfd) (if (open) C_GREEN else C_LATER) else questColour(player, q, open)
-                if (hide && col == C_GREEN) return@forEach
-                out += QuestRow(ROW_QUEST, q, "<col=$col>${display(q)}</col>", bracket.ordinal)
+            if (headers) {
+                if (out.isNotEmpty()) out += QuestRow(ROW_GAP, "", "")
+                out += QuestRow(ROW_HEAD, bracket.name, "<col=$C_ORANGE>Combat ${bracket.levels.first} - ${bracket.levels.last}</col>", bracket.ordinal)
+            }
+            val quests = CombatBracketsUi.bracketQuests(bracket)
+            inBrackets += quests
+            // an RFD subquest (or a name without a quest entry) counts as done once its bracket is reached (it was always drawn green then)
+            fun qState(q: String) =
+                state(q).takeUnless { q.startsWith("RFD: ") } ?: (if (open) QuestStatus.State.COMPLETED else QuestStatus.State.NOT_STARTED)
+            QuestListSettings.sort(sort, quests, { it }, ::qState).forEach { q ->
+                val st = qState(q)
+                val lack = st == QuestStatus.State.NOT_STARTED && lacking(q, open)
+                if (QuestListSettings.hidden(v, q, st, lack)) return@forEach
+                out += QuestRow(ROW_QUEST, q, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack))}>${display(q)}</col>", bracket.ordinal)
             }
             val chosen = QuestBrackets.chosenOption(player, bracket)
             step.options.forEachIndexed { k, story ->
@@ -250,22 +250,17 @@ object QuestTab {
                 out += QuestRow(ROW_STORY, story.label, "<col=$col>Story: ${story.label.substringBefore(" storyline")}</col>", bracket.ordinal)
             }
         }
-        out += QuestRow(ROW_GAP, "", "")
-        out += QuestRow(ROW_OTHER_HEAD, "", "<col=$C_ORANGE>Other Quests</col>")
-        gg.rsmod.plugins.content.quests.QuestList.ENTRIES
-            .filter { it.name !in inBrackets }
-            .sortedBy { it.name.removePrefix("The ") }
-            .forEach { e ->
-                val state = QuestStatus.state(player, e.slot)
-                if (hide && state == QuestStatus.State.COMPLETED) return@forEach
-                val col =
-                    when (state) {
-                        QuestStatus.State.COMPLETED -> C_GREEN
-                        QuestStatus.State.IN_PROGRESS -> C_YELLOW
-                        QuestStatus.State.NOT_STARTED -> C_RED
-                    }
-                out += QuestRow(ROW_QUEST, e.name, "<col=$col>${e.name}</col>")
-            }
+        if (headers) {
+            out += QuestRow(ROW_GAP, "", "")
+            out += QuestRow(ROW_OTHER_HEAD, "", "<col=$C_ORANGE>Other Quests</col>")
+        }
+        val others = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.filter { it.name !in inBrackets }.sortedBy { it.name.removePrefix("The ") }
+        QuestListSettings.sort(sort, others, { it.name }, { QuestStatus.state(player, it.slot) }).forEach { e ->
+            val st = QuestStatus.state(player, e.slot)
+            val lack = st == QuestStatus.State.NOT_STARTED && lacking(e.name, true)
+            if (QuestListSettings.hidden(v, e.name, st, lack)) return@forEach
+            out += QuestRow(ROW_QUEST, e.name, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack))}>${e.name}</col>")
+        }
         return out.take(QP.ROWS)
     }
 
@@ -298,6 +293,9 @@ object QuestTab {
         player.attr[QUEST_ROWS] = rows
         val world = player.world
         val fonts = ArrayList<Pair<Int, String>>()
+        val large = QuestListSettings.get(player, QuestListSettings.TEXT_SIZE) == 1
+        val shadow = !QuestListSettings.on(player, QuestListSettings.NO_SHADOWS)
+        N108Ui.shadows(player, p, (0 until QP.ROWS).map { QP.row(it) to shadow })
         for (r in 0 until QP.ROWS) {
             val base = QP.row(r)
             val row = rows.getOrNull(r)
@@ -305,7 +303,7 @@ object QuestTab {
             N108Ui.hidden(player, p, base, text.isEmpty())
             if (row != null && text.isNotEmpty()) {
                 val head = row.kind == ROW_HEAD || row.kind == ROW_OTHER_HEAD
-                val font = if (head) "b12_full" else "p12_full"
+                val font = if (head || large) "b12_full" else "p12_full"
                 fonts += base to font
                 N108Ui.text(player, p, base, N108Ui.fit(world, font, text, 150))
             }
@@ -325,12 +323,10 @@ object QuestTab {
         }
     }
 
-    /** The gear button: hide / show the completed Other Quests. */
+    /** QUEST-FILTER-KNOP: the Filter button opens the OSRS Settings window on Quest List ([QuestListSettings]). */
     fun questFilter(player: Player) {
         if (selected(player) != Tab.QUESTS || !player.interfaces.isVisible(Tab.QUESTS.panel)) return
-        if (player.attr[HIDE_DONE] == true) player.attr.remove(HIDE_DONE) else player.attr[HIDE_DONE] = true
-        player.message(if (player.attr[HIDE_DONE] == true) "Completed quests are now hidden." else "Completed quests are now shown.")
-        drawQuests(player)
+        QuestListSettings.open(player)
     }
 
     // ================================================================== 2 Deadman

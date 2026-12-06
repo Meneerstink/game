@@ -229,6 +229,77 @@ class QuestTabTests {
         assertTrue(filtered.count { it.kind == QuestTab.ROW_QUEST } >= shown.count { it.kind == QuestTab.ROW_QUEST && !it.text.startsWith(green) })
     }
 
+    // ------------------------------------------------------------------ QUEST-FILTER-KNOP: OSRS Settings > Quest List
+
+    private fun questTexts(rows: List<QuestTab.QuestRow>) = rows.filter { it.kind == QuestTab.ROW_QUEST }
+
+    @Test
+    fun `QUEST-FILTER-KNOP - the settings window has the 15 OSRS Quest List settings in OSRS order and builds`() {
+        val ui = gg.rsmod.game.tools.importer.QuestListSettingsInterfaceImportTool
+        assertEquals(
+            listOf(
+                "Quest list sorting", "Show quests you lack the requirements for", "Show quests you lack the recommended stats for",
+                "Hide unstarted quests", "Hide quests in progress", "Hide completed quests", "Hide miniquests", "Hide quests",
+                "Quest list text size", "Hide quest list headers", "Disable quest list text shadows", "Unstarted quest text colour",
+                "In progress quest text colour", "Completed quest text colour", "Unavailable quest text colour",
+            ),
+            ui.SETTINGS.map { it.label },
+        )
+        assertEquals(listOf("Classic", "Alphabetically", "Status", "Difficulty", "Length", "Storyline"), ui.SETTINGS[0].options)
+        val comps = ui.build(LootKeyInterfaceImportTool.Fonts(p11 = 1, p12 = 2, b12 = 3, q8 = 4))
+        assertEquals(ui.COUNT, comps.size)
+        assertTrue(ui.SETTINGS.indices.all { comps[ui.row(it)].ops.isNotEmpty() }, "every setting row is clickable")
+    }
+
+    @Test
+    fun `QUEST-FILTER-KNOP - every quest has OSRS difficulty and length for sorting`() {
+        val missing = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.map { it.name }.filter { it !in QuestListSettings.META }
+        assertEquals(emptyList<String>(), missing)
+    }
+
+    @Test
+    fun `QUEST-FILTER-KNOP - the old Filter toggle becomes Hide completed quests, defaults are OSRS`() {
+        val account = Account(isNew = false)
+        val v = QuestListSettings.values(account.player)
+        assertEquals(QuestListSettings.SHOW_UNAVAILABLE, v[QuestListSettings.LACK_REQS])
+        assertEquals(0, v[QuestListSettings.HIDE_COMPLETED])
+        assertEquals(0x0DC10D, v[QuestListSettings.COLOUR_COMPLETED])
+        account.attributes[QuestTab.HIDE_DONE] = true
+        assertEquals(1, QuestListSettings.get(account.player, QuestListSettings.HIDE_COMPLETED))
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_UNSTARTED, 1)
+        assertEquals(1, QuestListSettings.get(account.player, QuestListSettings.HIDE_COMPLETED), "kept when saved the first time")
+        assertEquals(null, account.attributes[QuestTab.HIDE_DONE])
+    }
+
+    @Test
+    fun `QUEST-FILTER-KNOP - hide unstarted, hide headers, hide quests and the colours follow the settings`() {
+        val account = Account(isNew = false)
+        val all = QuestTab.questRows(account.player)
+        assertTrue(questTexts(all).any { it.text.startsWith("<col=ff0000>") }, "a fresh account has unstarted quests")
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_UNSTARTED, 1)
+        val started = QuestTab.questRows(account.player)
+        assertFalse(questTexts(started).any { it.text.startsWith("<col=ff0000>") || it.text.startsWith("<col=9f9f9f>") }, "an unstarted quest is still listed")
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_UNSTARTED, 0)
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_HEADERS, 1)
+        val bare = QuestTab.questRows(account.player)
+        assertFalse(bare.any { it.kind == QuestTab.ROW_HEAD || it.kind == QuestTab.ROW_OTHER_HEAD || it.kind == QuestTab.ROW_GAP })
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_HEADERS, 0)
+        QuestListSettings.set(account.player, QuestListSettings.COLOUR_UNSTARTED, 0x123456)
+        assertTrue(questTexts(QuestTab.questRows(account.player)).any { it.text.startsWith("<col=123456>") })
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_QUESTS, 1)
+        assertTrue(questTexts(QuestTab.questRows(account.player)).all { QuestListSettings.isMini(it.key) }, "only miniquests may stay")
+    }
+
+    @Test
+    fun `QUEST-FILTER-KNOP - sorting by difficulty orders Other Quests Novice first`() {
+        val account = Account(isNew = false)
+        QuestListSettings.set(account.player, QuestListSettings.SORT, QuestListSettings.SORT_DIFFICULTY)
+        val other = QuestTab.questRows(account.player).dropWhile { it.kind != QuestTab.ROW_OTHER_HEAD }.drop(1)
+        val ranks = other.map { QuestListSettings.META.getValue(it.key).difficulty }
+        assertTrue(ranks.isNotEmpty())
+        assertEquals(ranks.sorted(), ranks)
+    }
+
     @Test
     fun `accounts from before the choices get no note`() {
         val view = DeadmanGroupsView.view(Account(isNew = false).player)
