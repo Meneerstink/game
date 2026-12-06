@@ -63,6 +63,45 @@ class BankBehaviourTests {
 
     private fun Player.bankIds() = (0 until bank.capacity).mapNotNull { bank[it]?.id }
 
+    /** SPELER-20261205-2/09 (OSRS Wiki 'Herb sack': Empty puts the herbs "in their bank if the player has the bank interface open"). */
+    @Test
+    fun `SPELER-20261205-2-09 Empty on the herb sack with the bank open puts the herbs in the bank`() {
+        val sacks = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
+        val player = newPlayer()
+        every { player.interfaces.isVisible(Bank.BANK_INTERFACE_ID) } returns true
+        player.attr[sacks.HERB_CONTENTS] = "199:5,201:3"
+        sacks.emptyHerbs(player)
+        assertEquals(5, player.bank.getItemCount(199))
+        assertEquals(3, player.bank.getItemCount(201))
+        assertEquals(0, player.inventory.getItemCount(199), "nothing goes to the inventory")
+        assertNull(player.attr[sacks.HERB_CONTENTS], "the sack is empty")
+    }
+
+    @Test
+    fun `SPELER-20261205-2-09 a full bank keeps the herbs in the sack - nothing lost, nothing doubled`() {
+        val sacks = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
+        val full = ItemContainer(DEFINITIONS, 1, ContainerStackType.STACK)
+        full[0] = Item(Items.COINS_995, 1)
+        val player = newPlayer(full)
+        every { player.interfaces.isVisible(Bank.BANK_INTERFACE_ID) } returns true
+        player.attr[sacks.HERB_CONTENTS] = "199:5"
+        sacks.emptyHerbs(player)
+        assertEquals(0, player.bank.getItemCount(199))
+        assertEquals(5, sacks.herbs(player)[199], "the 5 herbs stay in the sack")
+        assertEquals(0, player.inventory.getItemCount(199))
+    }
+
+    @Test
+    fun `SPELER-20261205-2-09 without the bank open Empty still takes the herbs out into the inventory`() {
+        val sacks = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
+        val player = newPlayer()
+        every { player.interfaces.isVisible(Bank.BANK_INTERFACE_ID) } returns false
+        player.attr[sacks.HERB_CONTENTS] = "199:5"
+        sacks.emptyHerbs(player)
+        assertEquals(5, player.inventory.getItemCount(199))
+        assertEquals(0, player.bank.getItemCount(199))
+    }
+
     @Test
     fun `depositing a noted item while a tab is viewed joins the existing stack in its own tab`() {
         val player = newPlayer()

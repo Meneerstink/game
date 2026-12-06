@@ -123,17 +123,21 @@ object BankOptions {
     }
 
     /** SPELER-20261205-2: the eat/drink and wear/wield ops the 78 client adds to the bank side inventory (763:0 ops 7 / 8). */
-    enum class BankItemAction { CONSUME, EQUIP }
+    enum class BankItemAction { CONSUME, EQUIP, EMPTY }
 
     fun bankItemAction(opcode: Int): BankItemAction? =
         when (opcode) {
             OP7 -> BankItemAction.CONSUME
             OP8 -> BankItemAction.EQUIP
+            OP9 -> BankItemAction.EMPTY
             else -> null
         }
 
-    /** 763:0 events: ops 1-6 + 7/8 (eat/drink, wear/wield) + op10 examine, with the cache's drag bits. */
-    const val SIDE_INVENTORY_EVENTS = 0x25047E or 0x80 or 0x100
+    /**
+     * 763:0 events: ops 1-6 + 7/8 (eat/drink, wear/wield) + op9 (SPELER-20261205-2/09: 'Empty' of the herb sack / seed box, straight
+     * into the bank) + op10 examine, with the cache's drag bits.
+     */
+    const val SIDE_INVENTORY_EVENTS = 0x25047E or 0x80 or 0x100 or 0x200
 
     /** The bank side inventory op (763:0) behind [opcode] (OSRS script 172 layout). */
     fun depositAction(opcode: Int): DepositAction? =

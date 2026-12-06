@@ -28,6 +28,8 @@ class BankEatEquipTests {
         assertEquals(0x25047E, events and 0x25047E, "old deposit/examine/drag bits kept")
         assertTrue(events and 0x80 != 0, "op7 allowed")
         assertTrue(events and 0x100 != 0, "op8 allowed")
+        assertTrue(events and 0x200 != 0, "op9 allowed (SPELER-20261205-2/09 Empty)")
+        assertEquals(BankOptions.BankItemAction.EMPTY, BankOptions.bankItemAction(BankOptions.OP9))
     }
 
     @Test

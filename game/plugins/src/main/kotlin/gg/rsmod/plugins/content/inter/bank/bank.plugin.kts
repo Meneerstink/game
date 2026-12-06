@@ -136,7 +136,7 @@ on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17) p@{
             gg.rsmod.game.action.EquipAction.equip(player, item, slot)
             return@p
         }
-        null -> {}
+        BankOptions.BankItemAction.EMPTY, null -> {}
     }
 
     val amount = Bank.depositBoxAmount(opcode, player.inventory.getItemCount(item.id)) ?: return@p
@@ -180,6 +180,17 @@ on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CH
             player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
             player.attr[INTERACTING_ITEM_SLOT] = slot
             gg.rsmod.game.action.EquipAction.equip(player, item, slot)
+            return@p
+        }
+        BankOptions.BankItemAction.EMPTY -> {
+            // SPELER-20261205-2/09: the item's own 'Empty' (herb sack / seed box); with the bank open Sacks empties into the bank.
+            val option = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.id).inventoryMenu
+                .indexOfFirst { it.equals("Empty", ignoreCase = true) }
+            if (option < 0) return@p
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+            player.attr[INTERACTING_ITEM_SLOT] = slot
+            world.plugins.executeItem(player, item.id, option + 1)
             return@p
         }
         null -> {}

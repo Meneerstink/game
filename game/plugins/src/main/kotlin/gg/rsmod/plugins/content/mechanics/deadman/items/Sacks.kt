@@ -8,6 +8,9 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.skills.farming.data.Seed
 import gg.rsmod.plugins.content.skills.herblore.HerbData
 import gg.rsmod.game.model.container.ItemTransaction
+import gg.rsmod.game.model.container.ContainerStackType
+import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.plugins.api.ext.isInterfaceVisible
 
 /**
  * PROJECT48 DMM-ITEMS I-A07 / I-A08: Herb sack and Seed box (OSRS Wiki 'Herb sack' + 'Seed box', read 21-11).
@@ -84,9 +87,36 @@ object Sacks {
         player.message(if (moved > 0) "You put $moved grimy herbs in your herb sack." else "You have no grimy herbs the sack can take.")
     }
 
+    /**
+     * SPELER-20261205-2/09 (OSRS Wiki 'Herb sack': "The 'Empty' option withdraws all herbs into the player's inventory (or their bank if
+     * the player has the bank interface open)"; 'Seed box': seeds go into the bank without being taken out first): with the bank open the
+     * contents go straight into the bank, through the bank's own deposit (tabs, placeholders, bank-full and the after-combat value rule).
+     */
+    fun bankOpen(player: Player): Boolean = player.isInterfaceVisible(gg.rsmod.plugins.content.inter.bank.Bank.BANK_INTERFACE_ID)
+
+    private fun emptyIntoBank(player: Player, key: AttributeKey<String>, order: List<Int>, what: String) {
+        val map = read(player, key)
+        var moved = 0
+        for (id in order) {
+            val have = map[id] ?: continue
+            val hold = ItemContainer(player.world.definitions, 1, ContainerStackType.STACK)
+            hold.add(id, have)
+            gg.rsmod.plugins.content.inter.bank.Bank.deposit(player, hold, 0, have)
+            val banked = have - (hold[0]?.amount ?: 0)
+            if (banked > 0) {
+                moved += banked
+                map[id] = have - banked
+            }
+            if (banked < have) break
+        }
+        write(player, key, map)
+        if (moved > 0) player.message("You empty your $what into your bank.")
+    }
+
     fun emptyHerbs(player: Player) {
         val map = read(player, HERB_CONTENTS)
         if (map.isEmpty()) return player.message("The herb sack is empty.")
+        if (bankOpen(player)) return emptyIntoBank(player, HERB_CONTENTS, HERBS.filter { it in map }, "herb sack")
         var moved = 0
         for (id in HERBS) {
             val have = map[id] ?: continue
@@ -161,6 +191,7 @@ object Sacks {
     fun emptySeeds(player: Player) {
         val map = read(player, SEED_CONTENTS)
         if (map.isEmpty()) return player.message("The seed box is empty.")
+        if (bankOpen(player)) return emptyIntoBank(player, SEED_CONTENTS, map.keys.toList(), "seed box")
         var moved = 0
         for ((id, have) in map.toList()) {
             val tx = player.inventory.add(id, have, assureFullInsertion = false)
