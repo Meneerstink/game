@@ -63,8 +63,21 @@ private val LOCATIONS =
 /** Tablets whose landing square is not on the ground floor (Void: runecrafting_guild_teleport level = 2). */
 private val HEIGHTS = mapOf(Items.RUNECRAFTING_GUILD_TELEPORT to 2)
 
+/**
+ * SPELER-20261205-19/12 (OSRS Wiki 'Annakarl teleport (tablet)': requirement "Desert Treasure I completed"): the Ancient tablets need the
+ * same unlock as the Ancient spellbook (Spellbooks.hasAccess), checked before anything is used.
+ */
+private val ANCIENT_TABLETS = setOf(
+    Items.ANNAKARL_TELEPORT_TABLET, Items.CARRALLANGER_TELEPORT_TABLET, Items.DAREEYAK_TELEPORT_TABLET, Items.GHORROCK_TELEPORT_TABLET,
+    Items.KHARYRLL_TELEPORT_TABLET, Items.LASSAR_TELEPORT_TABLET, Items.PADDEWWA_TELEPORT_TABLET, Items.SENNTISTEN_TELEPORT_TABLET,
+)
+
 LOCATIONS.forEach { item, endTile ->
     on_item_option(item = item, option = "break") {
+        if (item in ANCIENT_TABLETS && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.ANCIENT)) {
+            player.message("You need to complete Desert Treasure to use this tablet.")
+            return@on_item_option
+        }
         player.teleport(endTile, item)
     }
 }

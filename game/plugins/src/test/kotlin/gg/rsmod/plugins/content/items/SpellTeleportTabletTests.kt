@@ -57,4 +57,19 @@ class SpellTeleportTabletTests {
             assertTrue(gg.rsmod.plugins.content.magic.teleports.TeleportSpell.valueOf(v.second).endArea != null)
         }
     }
+
+    @Test
+    fun `the Ancient tablets need Desert Treasure like the Ancient spellbook`() {
+        // SPELER-20261205-19/12, OSRS Wiki 'Annakarl teleport (tablet)': requirement "Desert Treasure I completed".
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
+        val set = src.substringAfter("private val ANCIENT_TABLETS = setOf(").substringBefore(")")
+        for ((id, v) in tablets) {
+            val name = Regex("""const val (\w+) = $id\b""").find(File("src/main/kotlin/gg/rsmod/plugins/api/cfg/Items.kt").readText())!!.groupValues[1]
+            val ancient = v.second in setOf("ANNAKARL", "CARRALLANGAR", "DAREEYAK", "GHORROCK", "KHARYRLL", "LASSAR", "PADDEWWA", "SENNTISTEN")
+            kotlin.test.assertEquals(ancient, "Items.$name" in set, "$name in ANCIENT_TABLETS")
+        }
+        val gate = src.substringAfter("on_item_option(item = item, option = \"break\") {").substringBefore("player.teleport(")
+        assertTrue("item in ANCIENT_TABLETS && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.ANCIENT)" in gate)
+        assertTrue("return@on_item_option" in gate, "no tablet is used without the unlock")
+    }
 }
