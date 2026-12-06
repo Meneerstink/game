@@ -365,37 +365,65 @@ class GoldenCombatVectorsTests {
         val styles = listOf(WeaponStyle.ACCURATE to (3 to 0), WeaponStyle.AGGRESSIVE to (0 to 3), WeaponStyle.CONTROLLED to (1 to 1))
         val defStyles = listOf(WeaponStyle.ACCURATE to 0, WeaponStyle.DEFENSIVE to 3, WeaponStyle.CONTROLLED to 1)
         var n = 0
-        for (att in listOf(1, 60, 99)) for (attBonus in listOf(0, 94, 136)) for ((style, boost) in styles)
+        // Piety (OSRS Wiki Prayer): +20% Attack, +23% Strength, floored before the stance and +8.
+        for (piety in listOf(false, true)) for (att in listOf(1, 60, 99)) for (attBonus in listOf(0, 94, 136)) for ((style, boost) in styles)
             for (def in listOf(1, 75, 99)) for (defBonus in listOf(0, 250)) for ((defStyle, defBoost) in defStyles.take(2)) {
                 val str = att
                 val strBonus = attBonus * 3 / 4
                 val attacker = newPlayer(attackLevel = att, strengthLevel = str, style = style, combatStyle = StyleType.SLASH,
-                    meleeAttackBonus = attBonus, meleeStrengthBonus = strBonus)
+                    meleeAttackBonus = attBonus, meleeStrengthBonus = strBonus, prayer = if (piety) Prayer.PIETY else null)
                 val target = newPlayer(defenceLevel = def, style = defStyle, combatStyle = StyleType.SLASH, meleeDefenceBonus = defBonus)
-                val a = (att + boost.first + 8L) * (attBonus + 64)
+                val effAtt = if (piety) floor(att * 1.20).toLong() else att.toLong()
+                val effStr = if (piety) floor(str * 1.23).toLong() else str.toLong()
+                val a = (effAtt + boost.first + 8L) * (attBonus + 64)
                 val d = (def + defBoost + 8L) * (defBonus + 64)
                 val ours = MeleeCombatFormula.getAccuracy(attacker, target, 1.0)
                 val osrs = chance(a, d)
                 val maxOurs = MeleeCombatFormula.getMaxHit(attacker, target, 1.0, 1.0)
-                val maxOsrs = floor(0.5 + (str + boost.second + 8) * (strBonus + 64) / 640.0)
+                val maxOsrs = floor(0.5 + (effStr + boost.second + 8) * (strBonus + 64) / 640.0)
                 rows += "melee\t$att\t$attBonus\t$str\t$strBonus\t$style\t$def\t$defBonus\t$defStyle\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t$maxOurs\t$maxOsrs"
                 if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
                 n++
             }
         val rangedStyles = listOf(WeaponStyle.ACCURATE to 3, WeaponStyle.RAPID to 0)
-        for (lvl in listOf(1, 70, 99)) for (bonus in listOf(0, 100)) for ((style, boost) in rangedStyles) for (def in listOf(1, 99)) for (strBonus in listOf(0, 60)) {
-            val attacker = newPlayer(rangedLevel = lvl, style = style, rangedAttackBonus = bonus, rangedStrengthBonus = strBonus)
+        // Rigour (OSRS Wiki Prayer): +20% Ranged accuracy, +23% Ranged strength.
+        for (rigour in listOf(false, true)) for (lvl in listOf(1, 70, 99)) for (bonus in listOf(0, 100)) for ((style, boost) in rangedStyles) for (def in listOf(1, 99)) for (strBonus in listOf(0, 60)) {
+            val attacker = newPlayer(rangedLevel = lvl, style = style, rangedAttackBonus = bonus, rangedStrengthBonus = strBonus,
+                prayer = if (rigour) Prayer.RIGOUR else null)
             val target = newPlayer(defenceLevel = def, style = WeaponStyle.ACCURATE)
-            val a = (lvl + boost + 8L) * (bonus + 64)
+            val effAcc = if (rigour) floor(lvl * 1.20).toLong() else lvl.toLong()
+            val effStr = if (rigour) floor(lvl * 1.23).toLong() else lvl.toLong()
+            val a = (effAcc + boost + 8L) * (bonus + 64)
             val d = (def + 0 + 8L) * 64
             val ours = RangedCombatFormula.getAccuracy(attacker, target, 1.0)
             val osrs = chance(a, d)
             val maxOurs = RangedCombatFormula.getMaxHit(attacker, target, 1.0, 1.0)
-            val maxOsrs = floor(0.5 + (lvl + boost + 8) * (strBonus + 64) / 640.0)
+            val maxOsrs = floor(0.5 + (effStr + boost + 8) * (strBonus + 64) / 640.0)
             rows += "ranged\t$lvl\t$bonus\t$lvl\t$strBonus\t$style\t$def\t0\tACCURATE\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t$maxOurs\t$maxOsrs"
             if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
             n++
         }
+        // Magic (OSRS Wiki Combat#Magic): attack roll = (floor(Magic x prayer) + 9) x (magic attack + 64), no stance for spells;
+        // a Player's magic defence level = 70% Magic + 30% (Defence + stance + 8). Target levels are picked so both parts are
+        // whole numbers (def 72/92 -> 24/30, magic 50/90 -> 35/63): the wiki's floor order question cannot hide a difference.
+        // Max hit = floor(spell base x (1 + magic damage %)) (Maximum magic hit); Augury: +25% magic accuracy.
+        val spells = listOf(CombatSpell.FIRE_BOLT to 12, CombatSpell.FIRE_SURGE to 24, CombatSpell.ICE_BARRAGE to 30, CombatSpell.BLOOD_BARRAGE to 29)
+        for (augury in listOf(false, true)) for (lvl in listOf(50, 94, 99)) for (bonus in listOf(0, 120)) for ((spell, base) in spells)
+            for (dmg in listOf(0, 150)) for (def in listOf(72, 92)) for (tMagic in listOf(50, 90)) for (mdef in listOf(0, 100)) {
+                val attacker = newPlayer(magicLevel = lvl, style = WeaponStyle.ACCURATE, magicAttackBonus = bonus, magicDamageBonus = dmg,
+                    spell = spell, prayer = if (augury) Prayer.AUGURY else null)
+                val target = newPlayer(defenceLevel = def, magicLevel = tMagic, style = WeaponStyle.ACCURATE, magicDefenceBonus = mdef)
+                val effMagic = if (augury) floor(lvl * 1.25).toLong() else lvl.toLong()
+                val a = (effMagic + 9L) * (bonus + 64)
+                val d = ((def + 8) * 3 / 10 + tMagic * 7 / 10).toLong() * (mdef + 64)
+                val ours = MagicCombatFormula.getAccuracy(attacker, target, 1.0)
+                val osrs = chance(a, d)
+                val maxOurs = MagicCombatFormula.getMaxHit(attacker, target, 1.0, 1.0)
+                val maxOsrs = floor(base * (1000 + dmg) / 1000.0)
+                rows += "magic\t$lvl\t$bonus\t${spell.name}\t$dmg\t${if (augury) "AUGURY" else "-"}\t$def/$tMagic\t$mdef\tACCURATE\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t$maxOurs\t$maxOsrs"
+                if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
+                n++
+            }
         java.io.File("build").mkdirs()
         java.io.File("build/accuracy-table.tsv").writeText(rows.joinToString(System.lineSeparator()))
         println("ACCURACY_TABLE rows=$n wrong=${wrong.size}")
