@@ -115,6 +115,8 @@ class SpellTeleportTabletTests {
         val brk = src.substringAfter("on_item_option(item = item, option = \"break\") {").substringBefore("player.teleport(")
         assertTrue("item in PRIEST_IN_PERIL_TABLETS && !player.finishedQuest(gg.rsmod.plugins.content.quests.impl.PriestInPeril)" in brk)
         assertTrue("You need to complete Priest in Peril to use this tablet." in brk)
+        // SPELER-20261205-19/13: Moonclan needs Lunar Diplomacy (= the Lunar spellbook unlock).
+        assertTrue("item == Items.MOONCLAN_TELEPORT_TABLET && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.LUNAR)" in brk)
         assertTrue("Items.CEMETERY_TELEPORT_TABLET" in src.substringAfter("private val CONFIGURABLE =").substringBefore("\n"))
         // OSRS examine: "A teleport to the Cemetery in level 31 Wilderness."
         assertEquals(31, gg.rsmod.game.model.Tile(2978, 3763).getWildernessLevel())

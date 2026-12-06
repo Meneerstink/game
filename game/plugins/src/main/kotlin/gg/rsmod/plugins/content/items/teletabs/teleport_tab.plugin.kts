@@ -117,6 +117,12 @@ LOCATIONS.forEach { item, endTile ->
             player.message("You need to complete Desert Treasure to use this tablet.")
             return@on_item_option
         }
+        // SPELER-20261205-19/13 (OSRS Wiki 'Moonclan teleport (tablet)': usable after visiting Lunar Isle in Lunar Diplomacy; the
+        // magic tablet list: "completion of Lunar Diplomacy is required"): the same unlock as the Lunar spellbook.
+        if (item == Items.MOONCLAN_TELEPORT_TABLET && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.LUNAR)) {
+            player.message("You need to complete Lunar Diplomacy to use this tablet.")
+            return@on_item_option
+        }
         if (item in PRIEST_IN_PERIL_TABLETS && !player.finishedQuest(gg.rsmod.plugins.content.quests.impl.PriestInPeril)) {
             player.message("You need to complete Priest in Peril to use this tablet.")
             return@on_item_option
