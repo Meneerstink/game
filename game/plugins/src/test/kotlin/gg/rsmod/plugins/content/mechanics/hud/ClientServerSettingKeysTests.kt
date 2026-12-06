@@ -19,9 +19,17 @@ class ClientServerSettingKeysTests {
         val plugin = HashMap<String, String>()
         val missing = ArrayList<String>()
         val decl = Regex("""String\s+(\w+)\s*=\s*"(\w+)"""")
+        val ref = Regex("""String\s+(\w+)\s*=\s*(Rsps\w+)\.PLUGIN\s*;""")
+        val constant = Regex("""PLUGIN\s*=\s*"(\w+)"""")
         val call = Regex("""\b(bool|choice|colour|integer)\(\s*(\w+)\s*,\s*"(\w+)"\s*,""")
         client.readLines().forEach { line ->
             decl.find(line)?.let { plugin[it.groupValues[1]] = it.groupValues[2] }
+            // 06-12: 'String ic = RspsItemCharges.PLUGIN;' - the plugin name is that class's PLUGIN constant (missed before, so the
+            // Item Charges notification/infobox and Slayer weakness keys were refused by the server unnoticed).
+            ref.find(line)?.let { m ->
+                val source = File(client.parentFile, "${m.groupValues[2]}.java")
+                if (source.isFile) constant.find(source.readText())?.let { plugin[m.groupValues[1]] = it.groupValues[1] }
+            }
             call.find(line)?.let { m ->
                 val owner = plugin[m.groupValues[2]] ?: return@let
                 val key = "$owner.${m.groupValues[3]}"

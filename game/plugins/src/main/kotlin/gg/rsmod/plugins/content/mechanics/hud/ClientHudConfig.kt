@@ -502,6 +502,13 @@ object ClientHudConfig {
             bool("itemcharges.showBindingNecklaceCharges", true),
             bool("itemcharges.showBraceletOfClayCharges", true),
             bool("itemcharges.showExplorerRingCharges", true),
+            // RUNELITE-PLUGINS-12/45: ItemChargeConfig 'Notification settings' (client RspsItemCharges.chatMessage).
+            bool("itemcharges.recoilNotification", false),
+            bool("itemcharges.bindingNotification", true),
+            bool("itemcharges.ringOfForgingNotification", true),
+            bool("itemcharges.braceletOfClayNotification", true),
+            // RUNELITE-PLUGINS-12/49: ItemChargeConfig showInfoboxes (default off).
+            bool("itemcharges.showInfoboxes", false),
             // RUNELITE-PLUGINS-12/07: RuneLite BossTimersPlugin (enabled by default, no config items).
             bool("bosstimers.enabled", true),
             // RUNELITE-PLUGINS-12/09: Wilderness Lines (plugin hub, Nightfirecat WildernessLinesConfig).
@@ -563,6 +570,8 @@ object ClientHudConfig {
             bool("slayer.highlightTile", false),
             bool("slayer.highlightOutline", false),
             color("slayer.targetColor", "ffff0000"),
+            // RUNELITE-PLUGINS-12/36: SlayerConfig weaknessPrompt "Show monster weakness" (client RspsSlayer.renderWeakness).
+            bool("slayer.weaknessPrompt", true),
             // RUNELITE-PLUGINS-12/27: plugin-hub Loot Beams Deluxe (off by default like every hub plugin; "Also highlight" is client text).
             bool("lootbeamsdeluxe.enabled", false),
             choice("lootbeamsdeluxe.defaultStyle", "MODERN", *LOOT_BEAM_STYLES),
