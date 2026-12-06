@@ -206,6 +206,9 @@ class Dmm2BreakTests {
     @Test fun `starter reclaim reload duplicates neither unopened equipment pack nor introduction cash`() {
         val pack = NewPlayerConfig.current.starterChestItem
         f.define(pack)
+        // DeadmanStarterPack.ids is global: once another test of the same JVM installed the DMM2 ids, the reward also banks the
+        // 30 untradeable tuna (STARTERPACK-OSRS) - define it then too (nachtrun 06-12: red only in the full run, green alone).
+        gg.rsmod.plugins.content.starter.DeadmanStarterPack.ids?.let { f.define(it.tuna) }
         f.attr[NEW_ACCOUNT_ATTR] = true
         assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.reclaim(f.player))
         repeat(5) {

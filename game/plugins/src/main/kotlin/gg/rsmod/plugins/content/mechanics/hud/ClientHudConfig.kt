@@ -399,6 +399,10 @@ object ClientHudConfig {
             bool("xptracker.saveState", true),
             // RUNELITE-PLUGINS-12/03: RuneLite MenuEntrySwapperConfig, MenuEntrySwapperPlugin enabledByDefault = false.
             bool("menuentryswapper.enabled", false),
+            // RUNELITE-PLUGINS-12/14: Shift-click Walk here (objects / NPCs / ground items), off as in the donor.
+            bool("menuentryswapper.objectShiftClickWalkHere", false),
+            bool("menuentryswapper.npcShiftClickWalkHere", false),
+            bool("menuentryswapper.groundItemShiftClickWalkHere", false),
             bool("menuentryswapper.swapAdmire", true),
             bool("menuentryswapper.swapAssignment", true),
             bool("menuentryswapper.swapBanker", true),
