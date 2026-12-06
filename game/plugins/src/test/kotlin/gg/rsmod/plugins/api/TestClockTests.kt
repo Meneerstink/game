@@ -1,0 +1,47 @@
+package gg.rsmod.plugins.api
+
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** OPSLAAN-GEREEDSCHAP/03: the test clock and that game rules read it (not the bare wall clock). */
+class TestClockTests {
+    @AfterTest
+    fun tearDown() = TestClock.reset()
+
+    @Test
+    fun `OPSLAAN-GEREEDSCHAP-03 parse accepts minutes hours days and refuses the rest`() {
+        assertEquals(90 * 60_000L, TestClock.parse("+90m"))
+        assertEquals(2 * 3_600_000L, TestClock.parse("2h"))
+        assertEquals(86_400_000L, TestClock.parse("+1d"))
+        assertNull(TestClock.parse("-1d"))
+        assertNull(TestClock.parse("+0h"))
+        assertNull(TestClock.parse("tomorrow"))
+    }
+
+    @Test
+    fun `OPSLAAN-GEREEDSCHAP-03 one day forward moves the UTC day by one and reset returns to the real clock`() {
+        val day = TestClock.utcEpochDay()
+        TestClock.advance(86_400_000L)
+        assertEquals(day + 1, TestClock.utcEpochDay())
+        assertTrue(TestClock.millis() - System.currentTimeMillis() in 86_399_000L..86_401_000L)
+        TestClock.reset()
+        assertEquals(0L, TestClock.offsetMillis)
+        assertEquals(day, TestClock.utcEpochDay())
+    }
+
+    @Test
+    fun `OPSLAAN-GEREEDSCHAP-03 no game rule reads the bare UTC wall clock`() {
+        val root = listOf(File("src/main/kotlin"), File("plugins/src/main/kotlin")).first { it.isDirectory }
+        val bare = Regex("""LocalDate\.now\((java\.time\.)?ZoneOffset\.UTC\)|ZonedDateTime\.now\((java\.time\.)?ZoneOffset\.UTC\)""")
+        val hits =
+            root.walkTopDown()
+                .filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".kts")) && it.name != "TestClock.kt" }
+                .flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (bare.containsMatchIn(l)) "${f.name}:${i + 1}" else null } }
+                .toList()
+        assertEquals(emptyList(), hits, "use TestClock.utcNow()/utcEpochDay() so 'testclock' can move it")
+    }
+}

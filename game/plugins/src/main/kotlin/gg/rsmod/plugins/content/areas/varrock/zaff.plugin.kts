@@ -36,7 +36,7 @@ suspend fun gg.rsmod.game.model.queue.QueueTask.zaffBattlestaves() {
     val claimed = gg.rsmod.plugins.content.diaries.Diaries.claimed(player, gg.rsmod.plugins.content.diaries.Diaries.Diary.VARROCK)
     val amount = when (claimed) { 1 -> 15; 2 -> 30; 3 -> 60; 4 -> 120; else -> 0 }
     if (amount == 0) return
-    val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay().toInt()
+    val today = gg.rsmod.plugins.api.TestClock.utcEpochDay().toInt()
     if (player.attr[ZAFF_STAVES_DAY] == today) {
         chatNpc("I've already sold you your battlestaves for today. Come back tomorrow.")
         return

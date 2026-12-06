@@ -53,7 +53,7 @@ suspend fun claimRunes(it: QueueTask) {
         it.chatNpc("You'll need to have completed the Easy Wilderness Achievement Diary to qualify for free runes.")
         return
     }
-    val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay().toInt()
+    val today = gg.rsmod.plugins.api.TestClock.utcEpochDay().toInt()
     if (player.attr[LUNDAIL_DAY] == today) {
         it.chatNpc("I've already given you your runes for today. Come back tomorrow.")
         return

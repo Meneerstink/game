@@ -67,7 +67,7 @@ object SkillcapePerks {
         val key = gg.rsmod.game.model.attr.AttributeKey<String>(persistenceKey = "skillcape_daily_${name.lowercase()}")
     }
 
-    private fun today(): Long = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()
+    private fun today(): Long = gg.rsmod.plugins.api.TestClock.utcEpochDay()
 
     fun usedToday(
         player: Player,

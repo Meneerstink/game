@@ -97,7 +97,7 @@ object FarmTicker {
      * defined in `Constants.firstFarmTickDate`
      */
     private fun msSinceStart(): Long {
-        val timeOfDay = ZonedDateTime.now(ZoneOffset.UTC)
+        val timeOfDay = gg.rsmod.plugins.api.TestClock.utcNow()
         return Duration.between(firstFarmTickDate, timeOfDay).toMillis()
     }
 

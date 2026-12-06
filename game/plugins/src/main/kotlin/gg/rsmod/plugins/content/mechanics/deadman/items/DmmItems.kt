@@ -48,7 +48,7 @@ object DmmItems {
     ) {
         player.canTeleport(TeleportType.JEWELRY) {
             if (sword == WILDERNESS_SWORD_3) {
-                val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay().toInt()
+                val today = gg.rsmod.plugins.api.TestClock.utcEpochDay().toInt()
                 if (player.attr[SWORD_DAY] == today) {
                     player.message("You have already used the sword's teleport today. It recharges at midnight.")
                     return@canTeleport

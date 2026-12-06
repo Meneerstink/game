@@ -67,7 +67,7 @@ object DeadmanTabValues {
             else -> "in ${duration((ticksUntil * 6L + 9) / 10)}<br>Random spot"
         }
 
-    fun value(player: Player, row: Row, now: ZonedDateTime = ZonedDateTime.now(ZoneOffset.UTC)): String =
+    fun value(player: Player, row: Row, now: ZonedDateTime = gg.rsmod.plugins.api.TestClock.utcNow()): String =
         when (row) {
             Row.LOYALTY -> number(balance(player, StoreCatalogue.Currency.LOYALTY))
             Row.DONATOR -> number(balance(player, StoreCatalogue.Currency.DONATOR))

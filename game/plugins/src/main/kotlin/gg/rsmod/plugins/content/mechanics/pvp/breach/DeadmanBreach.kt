@@ -220,7 +220,7 @@ object DeadmanBreach {
     var schedule: Schedule = Schedule()
 
     @Volatile
-    var nextOpening: ZonedDateTime = nextStart(ZonedDateTime.now(ZoneOffset.UTC))
+    var nextOpening: ZonedDateTime = nextStart(gg.rsmod.plugins.api.TestClock.utcNow())
         private set
 
     private var locations: Locations? = null
@@ -309,11 +309,11 @@ object DeadmanBreach {
     fun start(world: World) {
         locations = loadLocations(world)
         schedule = try { loadSchedule() } catch (e: Exception) { gg.rsmod.game.Server.logger.error("Breach schedule not loaded, using the default: {}", e.toString()); Schedule() }
-        nextOpening = nextStart(ZonedDateTime.now(ZoneOffset.UTC))
+        nextOpening = nextStart(gg.rsmod.plugins.api.TestClock.utcNow())
         world.queue {
             while (true) {
                 wait(100)
-                val now = ZonedDateTime.now(ZoneOffset.UTC)
+                val now = gg.rsmod.plugins.api.TestClock.utcNow()
                 if (!now.isBefore(nextOpening)) {
                     val opening = nextOpening
                     nextOpening = nextStart(now)
@@ -1178,7 +1178,7 @@ object DeadmanBreach {
     // ---- status -----------------------------------------------------------------------------------------------------
 
     /** Perdu / home-board line: where the open breach is, or when the next one opens. */
-    fun statusLine(now: ZonedDateTime = ZonedDateTime.now(ZoneOffset.UTC)): String {
+    fun statusLine(now: ZonedDateTime = gg.rsmod.plugins.api.TestClock.utcNow()): String {
         val open = active
         if (open != null) {
             return "The breach is open: " + open.sites.joinToString(" and ") { it.name.replaceFirstChar { c -> c.lowercase() } } + "."

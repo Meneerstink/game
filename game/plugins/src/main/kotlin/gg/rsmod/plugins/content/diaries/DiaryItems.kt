@@ -51,7 +51,7 @@ object DiaryItems {
     private val KANDARIN_DAY = AttributeKey<Int>(persistenceKey = "diary_kandarin_tele_day")
     private val WESTERN_DAY = AttributeKey<Int>(persistenceKey = "diary_western_tele_day")
 
-    fun utcDay(): Int = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay().toInt()
+    fun utcDay(): Int = gg.rsmod.plugins.api.TestClock.utcEpochDay().toInt()
 
     fun tierOf(player: Player, diary: Diary, item: Int): Int = DiaryRewards.items(player.world, diary).indexOf(item) + 1
 
@@ -163,7 +163,7 @@ object DiaryItems {
         else -> Int.MAX_VALUE
     }
 
-    private fun today() = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay().toInt()
+    private fun today() = gg.rsmod.plugins.api.TestClock.utcEpochDay().toInt()
 
     fun farmTelesUsed(player: Player): Int = if (player.attr[FARM_TELE_DAY] == today()) player.attr[FARM_TELE_USED] ?: 0 else 0
 

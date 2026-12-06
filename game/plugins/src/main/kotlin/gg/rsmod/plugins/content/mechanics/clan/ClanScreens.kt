@@ -80,7 +80,7 @@ object ClanScreens {
         player.setComponentSprite(DETAILS, 199, enumInt(player, FLAG_SPRITES_ENUM, clan.flag))
         player.setComponentSprite(DETAILS, 102, if (clan.motifTop > 0) enumInt(player, MOTIF_SPRITES_ENUM, clan.motifTop) else -1)
         player.setComponentSprite(DETAILS, 112, if (clan.motifBottom > 0) enumInt(player, MOTIF_SPRITES_ENUM, clan.motifBottom) else -1)
-        val now = ZonedDateTime.now(ZoneOffset.UTC)
+        val now = gg.rsmod.plugins.api.TestClock.utcNow()
         player.setComponentText(DETAILS, 204, "%02d:%02d".format(now.hour, now.minute))
         val clanTime = now.plusMinutes(clan.timeZone.toLong())
         player.setComponentText(DETAILS, 203, "%02d:%02d".format(clanTime.hour, clanTime.minute))

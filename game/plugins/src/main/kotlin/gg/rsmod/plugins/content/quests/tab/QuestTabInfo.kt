@@ -203,7 +203,7 @@ object QuestTabInfo {
                 if (left > 0) " - ${col(WHITE, QuestTab.clock(left))}" else ""
             map = active.sites.firstOrNull()?.spawners?.firstOrNull()
         } else {
-            val seconds = Duration.between(ZonedDateTime.now(ZoneOffset.UTC), DeadmanBreach.nextOpening).seconds
+            val seconds = Duration.between(gg.rsmod.plugins.api.TestClock.utcNow(), DeadmanBreach.nextOpening).seconds
             bar = "Next breach in ${col(WHITE, QuestTab.clock((seconds * 10 / 6).toInt().coerceAtLeast(0)))}"
             map = null
         }
