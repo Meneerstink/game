@@ -18,6 +18,9 @@ object DeadmanStarterPack {
     val INTRO_REWARD = AttributeKey<Int>("dmm2_starter_intro_reward")
     val CHRONICLE_CHARGES = AttributeKey<Int>("chronicle_charges")
 
+    /** OSRS Wiki 'Deadman: Annihilation': a new character also finds 30 untradeable tuna in the bank. */
+    const val BANK_TUNA = 30
+
     /** Actual LOCAL ids, installed by Claude after the cache contract. No source-id fallback. */
     data class Ids(val sword: Int, val bow: Int, val staff: Int, val tuna: Int, val chronicle: Int,
                    val chest: Int, val legs: Int, val cape: Int) {
@@ -62,14 +65,22 @@ object DeadmanStarterPack {
         if (player.attr[INTRO_REWARD] == 2) return Result.ALREADY_GIVEN
         val inventory = ItemContainer(player.inventory)
         val bank = ItemContainer(player.bank)
-        val rewards = listOf(Item(Items.COINS_995, NewPlayerStart.STARTER_CASH), Item(Items.TELEPORT_TO_HOUSE, 100))
-        for (reward in rewards) {
-            if (!DeadmanInventory.add(inventory, reward) && !DeadmanInventory.add(bank, reward)) return Result.NO_SPACE
-        }
+        // STARTERPACK-OSRS/04 (owner 06-12 'Alleen 50k, zoals OSRS'): 50k coins, no more 1m + 100 house tablets.
+        // STARTERPACK-OSRS/05 (owner 06-12 'Per IP'): the coins once per IP address - a new account on that address gets the rest.
+        val cash = StarterCashClaims.mayClaim(player)
+        if (cash && !DeadmanInventory.add(inventory, Item(Items.COINS_995, NewPlayerStart.STARTER_CASH)) &&
+            !DeadmanInventory.add(bank, Item(Items.COINS_995, NewPlayerStart.STARTER_CASH))) return Result.NO_SPACE
+        // OSRS Wiki 'Deadman: Annihilation' (first entry): "30 untradeable tuna in the bank" beside the pack's 12.
+        ids?.let { if (!DeadmanInventory.add(bank, Item(it.tuna, BANK_TUNA))) return Result.NO_SPACE }
         DeadmanInventory.publish(inventory, player.inventory)
         DeadmanInventory.publish(bank, player.bank)
         player.attr[INTRO_REWARD] = 2
         player.persistNow()
+        if (cash) {
+            StarterCashClaims.record(player)
+        } else {
+            player.message("The starting coins were already claimed from this address.")
+        }
         return Result.OK
     }
 

@@ -46,9 +46,9 @@ starter_chest:
   # contents: item id and amount per row (the owner's own pack, not the OSRS one).
   item: 23881
   contents:
-    # Owner 2026-10-22 (N173/N179): 1m coins, 100 house tablets and the Deadman's skull, all into the inventory.
-    - { item: 995, amount: 1000000 }  # Coins (the 1m starter cash, no longer put in the bank)
-    - { item: 8013, amount: 100 }     # Teleport to house
+    # STARTERPACK-OSRS (owner 06-12 'Alleen 50k, zoals OSRS' + 'Per IP'): 50k coins once per IP address (StarterCashClaims),
+    # the 1m and the 100 house tablets are gone; 30 untradeable tuna go to the bank (OSRS Wiki Deadman: Annihilation).
+    - { item: 995, amount: 50000 }    # Coins (once per IP address)
     - { item: 23856, amount: 1 }  # Deadman's skull
 
 first_login:

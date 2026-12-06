@@ -215,7 +215,8 @@ class Dmm2BreakTests {
         assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.grantIntroductionReward(f.player))
         repeat(5) {
             reload(); assertEquals(DeadmanStarterPack.Result.ALREADY_GIVEN, DeadmanStarterPack.grantIntroductionReward(f.player))
-            assertEquals(1_000_000L, f.count(Items.COINS_995)); assertEquals(100L, f.count(Items.TELEPORT_TO_HOUSE))
+            // STARTERPACK-OSRS/04 (owner 06-12): 50k, no house tablets.
+            assertEquals(gg.rsmod.plugins.content.starter.NewPlayerStart.STARTER_CASH.toLong(), f.count(Items.COINS_995)); assertEquals(0L, f.count(Items.TELEPORT_TO_HOUSE))
         }
     }
 

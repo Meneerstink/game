@@ -257,6 +257,15 @@ object PohServant {
         // CON99-BUTLER-ALLES-BANK (owner 28-11, Deadman): never a free bank for loot - only building materials leave this way.
         if (kind == Kind.DEPOSIT && !bankable(Item(item).toUnnoted(player.world.definitions).id)) return
         if (BankSecurity.denyBank(player)) return
+        // BUTLER-DMM-CHECK/05: the Deadman rule of every bank (OSRS Wiki Deadman Mode: no deposit worth 20,000+ within 24 seconds
+        // of combat) also holds for a butler's deposit - teleporting home after a fight must not bank the planks at once.
+        if (kind == Kind.DEPOSIT) {
+            val value = gg.rsmod.plugins.content.mechanics.pvp.LootKeys.value(player.world, listOf(Item(item, minOf(requested, CAPACITY, player.inventory.getItemCount(item)))))
+            if (BankSecurity.blocksDeposit(player, value)) {
+                task.say(npc, "You've only just been fighting, sir. Give it a moment before I take anything that valuable to the bank.")
+                return
+            }
+        }
         if (kind == Kind.FETCH && player.bank.getItemCount(item) <= 0) {
             task.say(npc, "It appears you do not have this item in your bank.")
             return

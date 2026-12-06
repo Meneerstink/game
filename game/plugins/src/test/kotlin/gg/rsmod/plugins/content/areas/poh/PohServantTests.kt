@@ -167,4 +167,17 @@ class PohServantTests {
         }
         listOf(Items.ABYSSAL_WHIP, Items.COINS_995, Items.SHARK, Items.DRAGON_BONES).forEach { assertFalse(PohServant.bankable(it), "item $it") }
     }
+
+    @Test
+    fun `BUTLER-DMM-CHECK - loot keys never go with the butler`() {
+        gg.rsmod.plugins.content.mechanics.pvp.LootKeys.KEY_IDS.forEach { assertFalse(PohServant.bankable(it), "loot key $it") }
+    }
+
+    @Test
+    fun `BUTLER-DMM-CHECK - a butler deposit keeps the Deadman 20k-after-combat bank rule`() {
+        val source = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/areas/poh/PohServant.kt").readText()
+        val request = source.substringAfter("private suspend fun request(").substringBefore("when (kind)")
+        kotlin.test.assertTrue("BankSecurity.denyBank(player)" in request, "skulled in a guarded area: no butler bank")
+        kotlin.test.assertTrue("BankSecurity.blocksDeposit(player, value)" in request, "20k+ within 24 s of combat: no butler deposit")
+    }
 }

@@ -22,16 +22,16 @@ import kotlin.test.assertTrue
 
 class NewPlayerStartTests {
     @Test
-    fun `new player gets one pack and separate one-time cash and tabs`() {
+    fun `new player gets one pack and separate one-time cash, no tabs`() {
         val config = NewPlayerConfig.DEFAULTS
         val player = newPlayer(isNew = true)
 
         NewPlayerStart.grantStarterPack(player)
         NewPlayerStart.grantStarterPack(player)
         assertEquals(1, player.inventory.getItemCount(config.starterChestItem))
-        assertEquals(3, player.inventory.occupiedSlotCount)
+        assertEquals(2, player.inventory.occupiedSlotCount)
         assertEquals(NewPlayerStart.STARTER_CASH, player.inventory.getItemCount(Items.COINS_995))
-        assertEquals(100, player.inventory.getItemCount(Items.TELEPORT_TO_HOUSE))
+        assertEquals(0, player.inventory.getItemCount(Items.TELEPORT_TO_HOUSE))
     }
 
     @Test

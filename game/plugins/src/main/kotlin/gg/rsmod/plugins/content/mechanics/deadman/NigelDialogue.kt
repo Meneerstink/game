@@ -54,6 +54,7 @@ object NigelDialogue {
     val STARTER_PACK_LINES = listOf(
         "Every new player gets a Deadman starter pack. You need 11 free inventory spaces to open it.",
         "It holds starter weapons, armour, food, a Dramen staff and a Deadman's skull, and it can hold a random sigil too.",
+        "Your very first one also comes with 50,000 coins and 30 tuna in your bank. The coins are given once per address.",
     )
 
     private suspend fun QueueTask.serverAnswer(lines: List<String>, npcId: Int) = lines.forEach { chatNpc(it, npc = npcId) }

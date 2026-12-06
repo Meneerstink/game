@@ -43,12 +43,12 @@ class PvpRespawnChestTests {
     }
 
     @Test
-    fun `the chest is its own untradeable item, the new-player pack keeps its 1m`() {
+    fun `the chest is its own untradeable item, the new-player pack gives 50k (STARTERPACK-OSRS)`() {
         val yml = File("../../data/cfg/items.yml").readText().replace("\r\n", "\n")
         val entry = yml.substringAfter("- id: 24623\n").substringBefore("\n- id:")
         assertTrue(entry.contains("name: \"Deadman chest\""), entry)
         assertTrue(entry.contains("tradeable: false"), entry)
-        assertEquals(1_000_000, NewPlayerStart.STARTER_CASH)
+        assertEquals(50_000, NewPlayerStart.STARTER_CASH)
     }
 
     @Test

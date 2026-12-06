@@ -16,10 +16,10 @@ object NewPlayerStart {
     }
 
     /**
-     * Owner 2026-10-10: 1m (was 50k) - the same as one vote. Owner 2026-10-22 (N179): it comes out of the Deadman starter pack
-     * into the inventory, no longer into the bank at account creation.
+     * STARTERPACK-OSRS/04 (owner 06-12 klikvraag 'Alleen 50k, zoals OSRS'): 50k (was 1m since 10-10), once per IP address
+     * ([StarterCashClaims]); the 100 house tablets are gone. Players who already had it keep what they have.
      */
-    const val STARTER_CASH = 1_000_000
+    const val STARTER_CASH = 50_000
 
     /** The Deadman starter pack has been handed out (saved so it is only given once). */
     val STARTER_PACK_GIVEN = AttributeKey<Boolean>(persistenceKey = "deadman_starter_pack_given")

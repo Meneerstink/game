@@ -64,10 +64,11 @@ class DeadmanStarterPackTests {
         assertNull(f.attr[drops.STARTER_SIGIL_AT], "and no 24-hour mark, so the next pack holds it")
     }
 
-    @Test fun `introduction and repeated opening never farm money or tabs`() {
+    @Test fun `introduction and repeated opening never farm money, tabs or bank tuna`() {
         repeat(2) { NewPlayerStart.grantStarterPack(f.player) }
-        assertEquals(1_000_000L, f.count(Items.COINS_995))
-        assertEquals(100L, f.count(Items.TELEPORT_TO_HOUSE))
+        assertEquals(NewPlayerStart.STARTER_CASH.toLong(), f.count(Items.COINS_995))
+        // STARTERPACK-OSRS/04: 50k, no house tablets any more; the 30 bank tuna (wiki) are part of the one-time reward.
+        assertEquals(0L, f.count(Items.TELEPORT_TO_HOUSE))
         assertEquals(1L, f.count(pack))
         repeat(10) {
             assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.open(f.player))
@@ -76,7 +77,8 @@ class DeadmanStarterPackTests {
             assertEquals(500, f.inventory.filterNotNull().first { it.id == ids.staff }.getAttr(ItemAttribute.CHARGES))
             assertEquals((it + 1) * 10, f.attr[DeadmanStarterPack.CHRONICLE_CHARGES])
             assertFalse(f.inventory.filterNotNull().first { it.id == ids.chronicle }.hasAnyAttr())
-            assertEquals(1_000_000L, f.count(Items.COINS_995)); assertEquals(100L, f.count(Items.TELEPORT_TO_HOUSE))
+            assertEquals(NewPlayerStart.STARTER_CASH.toLong(), f.count(Items.COINS_995)); assertEquals(0L, f.count(Items.TELEPORT_TO_HOUSE))
+            assertEquals(30L, f.bank.filterNotNull().filter { b -> b.id == ids.tuna }.sumOf { b -> b.amount.toLong() })
             f.inventory.rawItems.indices.filter { f.inventory[it]?.id !in setOf(Items.COINS_995, Items.TELEPORT_TO_HOUSE) }.forEach { f.inventory[it] = null }
             assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.reclaim(f.player))
         }
@@ -88,7 +90,7 @@ class DeadmanStarterPackTests {
         DeadmanStarterPack.migrate(f.player)
         assertEquals(1, f.attr[DeadmanStarterPack.INTRO_REWARD])
         assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.open(f.player))
-        assertEquals(1_000_000L, f.count(Items.COINS_995))
+        assertEquals(NewPlayerStart.STARTER_CASH.toLong(), f.count(Items.COINS_995))
         DeadmanStarterPack.migrate(f.player)
         assertEquals(DeadmanStarterPack.Result.ALREADY_GIVEN, DeadmanStarterPack.grantIntroductionReward(f.player))
         val opened = DeadmanPlayerFixture()
@@ -113,7 +115,7 @@ class DeadmanStarterPackTests {
         assertEquals(1L, f.count(pack)); assertEquals(0L, f.count(ids.sword))
         (7..16).forEach { f.inventory[it] = null }
         assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.open(f.player))
-        assertEquals(12L, f.count(ids.tuna))
+        assertEquals(12L, f.inventory.filterNotNull().filter { it.id == ids.tuna }.sumOf { it.amount.toLong() })
     }
 
     @Test fun `full inventory and bank preserve unpaid marker and retry reward without partial cash`() {
@@ -122,10 +124,10 @@ class DeadmanStarterPackTests {
         assertEquals(DeadmanStarterPack.Result.NO_SPACE, DeadmanStarterPack.grantIntroductionReward(f.player))
         assertEquals(1, f.attr[DeadmanStarterPack.INTRO_REWARD])
         assertEquals(0L, f.count(Items.COINS_995))
-        f.inventory[0] = null // cash fits, tabs do not: still no partial payment
+        f.inventory[0] = null // cash fits, the 30 bank tuna do not: still no partial payment
         assertEquals(DeadmanStarterPack.Result.NO_SPACE, DeadmanStarterPack.grantIntroductionReward(f.player))
         assertEquals(0L, f.count(Items.COINS_995))
-        f.inventory[1] = null
+        f.bank[0] = null
         assertEquals(DeadmanStarterPack.Result.OK, DeadmanStarterPack.grantIntroductionReward(f.player))
         assertEquals(2, f.attr[DeadmanStarterPack.INTRO_REWARD])
     }
