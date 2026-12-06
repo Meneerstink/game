@@ -40,16 +40,14 @@ class CoxCollectionLogTests {
         }
     }
 
-    /** CoxRewards.take is private (the window's Take / Take-all route): call it the way click() does. */
+    /** CoxRewards.take (the window's Take / Take-all route; internal since HERCONTROLE-COX/21): call it the way click() does. */
     private fun take(player: Player, rewards: List<CoxRewards.Reward>) {
-        val m = CoxRewards::class.java.getDeclaredMethod("take", Player::class.java, MutableList::class.java, CoxRewards.Reward::class.java)
-        m.isAccessible = true
         // The fixture's player is a relaxed mock: its inventory accepts every reward (the chest-window route itself is not under test).
         io.mockk.every { player.inventory.add(any<Int>(), any(), any(), any(), any(), any()) } answers {
             gg.rsmod.game.model.container.ItemTransaction(secondArg<Int>(), secondArg<Int>(), emptyList())
         }
         val list = rewards.toMutableList()
-        rewards.forEach { m.invoke(CoxRewards, player, list, it) }
+        rewards.forEach { CoxRewards.take(player, list, it) }
         assertTrue(list.isEmpty(), "every reward fitted in the inventory")
     }
 }

@@ -63,4 +63,15 @@ class CoxUnclaimedRewardTests {
         assertTrue(rewards.contains("listOf(CLOSE, TAKE_ALL).forEach { player.setInterfaceEvents"))
         assertTrue(rewards.contains("listOf(BANK_ALL, DISCARD_ALL).forEach { player.setInterfaceEvents"))
     }
+
+    @Test
+    fun `HERCONTROLE-COX 21 - take all with a full bag warns once, not once per stack`() {
+        val p = player("coxfull")
+        every { p.inventory.add(any<Int>(), any()).hasSucceeded() } returns false
+        val list = mutableListOf(CoxRewards.Reward(565, 10), CoxRewards.Reward(560, 10), CoxRewards.Reward(1515, 5))
+        assertTrue(list.toList().map { CoxRewards.take(p, list, it, warn = false) }.none { it })
+        assertEquals(3, list.size)
+        val rewards = File("src/main/kotlin/gg/rsmod/plugins/content/activity/cox/CoxRewards.kt").readText()
+        assertTrue(rewards.contains("TAKE_ALL -> if (list.toList().map { take(player, list, it, warn = false) }.any { !it }) player.message(NO_SPACE)"))
+    }
 }

@@ -276,4 +276,27 @@ class DiariesTests {
         agility(top); agility(foot)
         assertTrue(Diaries.isDone(player, task.id), "done again with the levels: the task completes")
     }
+
+    @Test
+    fun `DIARY-MELDING-TELEPORT - a staff command move is no 'Cast the teleport to Varrock spell', a real jump still is`() {
+        val task = Diaries.TASKS.first { it.diary == Diary.VARROCK && it.tier == Tier.MEDIUM && it.text.startsWith("Cast the teleport to Varrock") }
+        val skills = mockk<gg.rsmod.game.model.skill.SkillSet>()
+        every { player.skills } returns skills
+        every { skills.maxSkills } returns 25
+        every { skills.getCurrentXp(any()) } returns 0.0
+        every { skills.getMaxLevel(any()) } returns 99
+        every { skills.getCurrentLevel(any()) } returns 99
+        var at = gg.rsmod.game.model.Tile(3222, 3218, 0)
+        every { player.tile } answers { at }
+        Diaries.tick(player) // first snapshot in Lumbridge
+        at = gg.rsmod.game.model.Tile(3212, 3424, 0)
+        Diaries.staffMoved(player) // ::tele / tp
+        Diaries.tick(player)
+        assertFalse(Diaries.isDone(player, task.id), "a ::tele into Varrock must not count as the spell")
+        at = gg.rsmod.game.model.Tile(3222, 3218, 0)
+        Diaries.tick(player)
+        at = gg.rsmod.game.model.Tile(3212, 3424, 0)
+        Diaries.tick(player)
+        assertTrue(Diaries.isDone(player, task.id), "a real jump into the landing area still counts")
+    }
 }

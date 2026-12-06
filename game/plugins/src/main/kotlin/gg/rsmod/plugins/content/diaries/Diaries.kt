@@ -185,6 +185,14 @@ object Diaries {
         .onFailure { gg.rsmod.game.model.Trace.crash("diary event $key", it) }
 
     /** Every tick (diary timer): the inventory, xp, prayer, cape and tile against the last tick. */
+    /**
+     * DIARY-MELDING-TELEPORT (T4 05-12): a staff/test command move (::tele, ::teleto, ::teletome, ::home, TCP 'tp') is no teleport
+     * of the player's own - forget the last tile so the next tick sees no Jump ('Cast the teleport to Varrock spell' and the like).
+     */
+    fun staffMoved(player: Player) {
+        player.attr.remove(SNAP_TILE)
+    }
+
     fun tick(player: Player) {
         val events = ArrayList<E>(4)
         val inv = HashMap<Int, Int>()

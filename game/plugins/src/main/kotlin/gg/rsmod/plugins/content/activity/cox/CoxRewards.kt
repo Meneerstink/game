@@ -166,7 +166,8 @@ object CoxRewards {
             return
         }
         when (component) {
-            TAKE_ALL -> list.toList().forEach { take(player, list, it) }
+            // HERCONTROLE-COX/21: one 'not enough space' line for the whole click, not one per stack left in the chest.
+            TAKE_ALL -> if (list.toList().map { take(player, list, it, warn = false) }.any { !it }) player.message(NO_SPACE)
             BANK_ALL -> bankAll(player, list)
             DISCARD_ALL -> {
                 // A unique is one click away from gone: ask first (OSRS asks for the ToA chest: OpenRune ToaRewardScript.discardAll).
@@ -199,9 +200,13 @@ object CoxRewards {
         }
     }
 
-    private fun take(player: Player, list: MutableList<Reward>, r: Reward) {
-        if (player.inventory.add(r.item, r.amount).hasSucceeded()) { list.remove(r); log(player, listOf(r.item to r.amount)) }
-        else player.message("You don't have enough inventory space.")
+    const val NO_SPACE = "You don't have enough inventory space."
+
+    /** True when [r] went into the inventory; [warn] = say so when it did not (single-item takes). */
+    internal fun take(player: Player, list: MutableList<Reward>, r: Reward, warn: Boolean = true): Boolean {
+        if (player.inventory.add(r.item, r.amount).hasSucceeded()) { list.remove(r); log(player, listOf(r.item to r.amount)); return true }
+        if (warn) player.message(NO_SPACE)
+        return false
     }
 
     /**

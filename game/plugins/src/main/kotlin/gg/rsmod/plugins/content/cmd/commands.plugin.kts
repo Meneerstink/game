@@ -427,6 +427,7 @@ on_command("teleto", Privilege.MOD_POWER) {
         val p = world.getPlayerForName(values[0].replace("_", " ")) ?: return@tryWithUsage
         // DGN: no Ring of kinship look any more; Darkan PlayerModifiers.java:69-82 `teleto` moves at once (p.tele).
         player.moveTo(p.tile)
+        gg.rsmod.plugins.content.diaries.Diaries.staffMoved(player) // DIARY-MELDING-TELEPORT: a staff move is no diary teleport
     }
 }
 
@@ -444,6 +445,7 @@ on_command("teletome", Privilege.MOD_POWER) {
         }
         // DGN: Darkan PlayerModifiers.java `teletome` moves the target at once (target.tele).
         p.moveTo(player.tile)
+        gg.rsmod.plugins.content.diaries.Diaries.staffMoved(p) // DIARY-MELDING-TELEPORT: a staff move is no diary teleport
         p.message("You have been teleported to ${player.username}")
     }
 }
@@ -527,6 +529,7 @@ on_command("rate") {
 on_command("home", Privilege.ADMIN_POWER) {
     val home = world.gameContext.home
     player.moveTo(home)
+    gg.rsmod.plugins.content.diaries.Diaries.staffMoved(player) // DIARY-MELDING-TELEPORT: a staff move is no diary teleport
 }
 
 // Audit S-04: old password required and verified, PasswordPolicy for the new one, one attempt per minute, Argon2 off the
@@ -722,6 +725,7 @@ on_command("tele", Privilege.ADMIN_POWER) {
             height = if (values.size > 2) values[2].toInt() else 0
         }
         player.moveTo(x, z, height)
+        gg.rsmod.plugins.content.diaries.Diaries.staffMoved(player) // DIARY-MELDING-TELEPORT: a staff move is no diary teleport
     }
 }
 
@@ -746,6 +750,7 @@ on_command("telechunk", Privilege.ADMIN_POWER) {
         val worldZ = chunkZ * 8
 
         player.moveTo(worldX, worldZ, height)
+        gg.rsmod.plugins.content.diaries.Diaries.staffMoved(player) // DIARY-MELDING-TELEPORT: a staff move is no diary teleport
     }
 }
 
@@ -755,6 +760,7 @@ on_command("teler", Privilege.ADMIN_POWER) {
         val region = values[0].toInt()
         val tile = Tile.fromRegion(region)
         player.moveTo(tile)
+        gg.rsmod.plugins.content.diaries.Diaries.staffMoved(player) // DIARY-MELDING-TELEPORT: a staff move is no diary teleport
     }
 }
 
