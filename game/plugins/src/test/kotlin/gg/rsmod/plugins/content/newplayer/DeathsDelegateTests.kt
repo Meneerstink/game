@@ -1,0 +1,43 @@
+package gg.rsmod.plugins.content.newplayer
+
+import gg.rsmod.game.tools.importer.DeathsDelegateNpcTool
+import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
+import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** INTRO-NIEUW/07-08: Death's Delegate welcomes a brand-new character in Death's Office and sends it next to Nigel. */
+class DeathsDelegateTests {
+    @Test
+    fun `the delegate npc is the one the cache tool writes, a small Death`() {
+        assertEquals(DeathsDelegateNpcTool.NPC_ID, DeathsDelegate.NPC)
+        assertEquals("Death's Delegate", DeathsDelegateNpcTool.NAME)
+        assertTrue(DeathsDelegateNpcTool.SCALE < 128)
+    }
+
+    @Test
+    fun `a new character starts in the office next to the delegate and ends in guarded Lumbridge`() {
+        assertTrue(DeathsOfficeArea.inOffice(DeathsDelegate.START_TILE))
+        assertTrue(DeathsOfficeArea.inOffice(DeathsDelegate.NPC_TILE))
+        assertTrue(DeathsDelegate.START_TILE.getDistance(DeathsDelegate.NPC_TILE) <= 2)
+        assertEquals("Lumbridge", GuardedZones.zoneAt(NewPlayerConfig.FIRST_LOGIN_TILE)?.name)
+    }
+
+    @Test
+    fun `the rules are short chatbox lines about our Deadman rules`() {
+        val all = DeathsDelegate.RULES + DeathsDelegate.FAREWELL
+        assertTrue(all.all { it.length <= 130 }, all.filter { it.length > 130 }.toString())
+        val text = all.joinToString(" ")
+        listOf("Guardian Angel", "bank", "bots", "safe zones", "Nigel").forEach { assertTrue(it in text, it) }
+    }
+
+    @Test
+    fun `the welcome is started by the first login, a relog while pending, the talk-to and left by the portal`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content")
+        assertTrue("DeathsDelegate.talk(this)" in File(src, "starter/starter_kit.plugin.kts").readText())
+        assertTrue("DeathsDelegate.pending(player)" in File(src, "newplayer/deaths_delegate.plugin.kts").readText())
+        assertTrue("DeathsDelegate.sendOn(player)" in File(src, "areas/deathsoffice/deaths_office.plugin.kts").readText())
+    }
+}

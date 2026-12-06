@@ -52,6 +52,8 @@ class FirstLoginTests {
         assertEquals(6000, client.timers[NEW_PLAYER_PROTECTION_TIMER])
         // INTRO-NIEUW/05 (owner 04-12): the dangerous-area warning starts on for a new character.
         assertTrue(DangerWarning.isActive(client))
+        // INTRO-NIEUW/07-08: Death's Delegate's welcome is pending until he (or the office portal) sends the player on.
+        assertTrue(gg.rsmod.plugins.content.newplayer.DeathsDelegate.pending(client))
     }
 
     @Test
@@ -64,7 +66,8 @@ class FirstLoginTests {
         // INTRO-NIEUW/04: loading the config hands the tile to the engine, which creates a new account there (before its first map).
         val loaded = NewPlayerConfig.reload(File("../../data/cfg/new_player.yml"))
         assertEquals(NewPlayerConfig.FIRST_LOGIN_TILE, loaded.firstLoginTile)
-        assertEquals(NewPlayerConfig.FIRST_LOGIN_TILE, gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile)
+        // INTRO-NIEUW/07-08: created in Death's Office; Death's Delegate sends the player on to FIRST_LOGIN_TILE.
+        assertEquals(gg.rsmod.plugins.content.newplayer.DeathsDelegate.START_TILE, gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile)
         gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile = null
     }
 

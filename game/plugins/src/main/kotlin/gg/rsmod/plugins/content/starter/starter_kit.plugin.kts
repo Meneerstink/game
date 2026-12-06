@@ -66,10 +66,12 @@ on_login {
         player.attr[CREATION_DATE] = System.currentTimeMillis()
 
         NewPlayerStart.grantStarterPack(player)
-        // NIGEL-UITLEG (owner 05-12): Nigel's short greeting, a moment after the world is loaded.
+        // INTRO-NIEUW/07-08 (owner 06-12): created in Death's Office, Death's Delegate speaks by himself, tells the rules and
+        // sends the player next to Nigel, whose short greeting (NIGEL-UITLEG, owner 05-12) follows.
+        player.attr[gg.rsmod.plugins.content.newplayer.DeathsDelegate.PENDING] = true
         player.queue {
             wait(3)
-            gg.rsmod.plugins.content.mechanics.deadman.NigelDialogue.greetNewPlayer(this)
+            gg.rsmod.plugins.content.newplayer.DeathsDelegate.talk(this)
         }
 
         world.players.entries.filterNotNull().filter { it != player }.forEach {

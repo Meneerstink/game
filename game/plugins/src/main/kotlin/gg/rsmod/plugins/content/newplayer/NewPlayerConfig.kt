@@ -87,8 +87,9 @@ data class NewPlayerConfig(
 
         fun reload(file: File = File(PATH)): NewPlayerConfig {
             current = if (file.isFile) load(file) else DEFAULTS
-            // INTRO-NIEUW/04: the engine creates a new account on this tile, before its first map is sent.
-            gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile = current.firstLoginTile
+            // INTRO-NIEUW/04 + /07-08: the engine creates a new account in Death's Office, before its first map is sent; Death's
+            // Delegate sends it on to [firstLoginTile] (next to Nigel).
+            gg.rsmod.game.service.serializer.PlayerSerializerService.newPlayerTile = DeathsDelegate.START_TILE
             return current
         }
 

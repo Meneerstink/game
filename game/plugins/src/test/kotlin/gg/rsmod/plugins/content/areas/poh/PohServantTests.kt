@@ -180,4 +180,18 @@ class PohServantTests {
         kotlin.test.assertTrue("BankSecurity.denyBank(player)" in request, "skulled in a guarded area: no butler bank")
         kotlin.test.assertTrue("BankSecurity.blocksDeposit(player, value)" in request, "20k+ within 24 s of combat: no butler deposit")
     }
+
+    /**
+     * BUTLER-DMM-CHECK/08 (06-12): the other house routes that keep items safe follow the bank rules - the costume room's boxes refuse a
+     * skulled player in a guarded area and 20k+ within 24 s of combat; the menagerie's pet house takes pets only.
+     */
+    @Test
+    fun `costume room boxes follow the bank rules and the pet house takes only pets`() {
+        val dir = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/areas/poh")
+        val costume = java.io.File(dir, "PohStorageUi.kt").readText()
+        kotlin.test.assertTrue("BankSecurity.denyBank(player)" in costume, "costume box: skulled in a guarded area")
+        kotlin.test.assertTrue("BankSecurity.blocksDeposit(player, value)" in costume, "costume box: 20k+ after combat")
+        val store = java.io.File(dir, "PohMenagerie.kt").readText().substringAfter("fun store(").substringBefore("fun withdraw(")
+        kotlin.test.assertTrue("if (!Pets.isPetItem(item.id))" in store, "pet house: pets only")
+    }
 }

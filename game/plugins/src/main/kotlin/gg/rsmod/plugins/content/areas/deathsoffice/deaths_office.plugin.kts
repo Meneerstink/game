@@ -144,6 +144,11 @@ DeathsOfficeArea.ENTRANCE_LOCS.forEach { loc ->
 }
 
 on_obj_option(obj = DeathsOfficeArea.PORTAL, option = "use") {
+    // INTRO-NIEUW/07-08: a new player who walks out before Death's Delegate finished goes where he would have sent him.
+    if (gg.rsmod.plugins.content.newplayer.DeathsDelegate.pending(player)) {
+        gg.rsmod.plugins.content.newplayer.DeathsDelegate.sendOn(player)
+        return@on_obj_option
+    }
     if (!DeathDialogue.mayLeave(player)) {
         player.queue { notFinished() }
         return@on_obj_option
