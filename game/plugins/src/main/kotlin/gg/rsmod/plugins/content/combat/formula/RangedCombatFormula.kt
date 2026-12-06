@@ -269,7 +269,7 @@ object RangedCombatFormula : CombatFormula {
     private fun getEffectiveRangedLevel(player: Player): Double {
         // Eclipse atlatl: the Strength level (visible boosts) replaces the Ranged level for the max hit, with ranged prayers (MoonSets).
         val damageSkill = if (gg.rsmod.plugins.content.items.osrs.MoonSets.wieldingAtlatl(player)) Skills.STRENGTH else Skills.RANGED
-        var effectiveLevel = floor(player.skills.getCurrentLevel(damageSkill) * getPrayerRangedMultiplier(player) * AncientCurses.drainMultiplier(player, damageSkill))
+        var effectiveLevel = levelFloor(player.skills.getCurrentLevel(damageSkill) * getPrayerRangedMultiplier(player) * AncientCurses.drainMultiplier(player, damageSkill))
 
         effectiveLevel +=
             when (CombatConfigs.getAttackStyle(player)) {

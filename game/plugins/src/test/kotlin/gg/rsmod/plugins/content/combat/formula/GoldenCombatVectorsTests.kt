@@ -433,6 +433,16 @@ class GoldenCombatVectorsTests {
         assertEquals(emptyList<String>(), wrong.take(10), "${wrong.size} of $n setups differ from OSRS (build/accuracy-table.tsv)")
     }
 
+    @Test
+    fun `GEVECHT-MECHANICS a boosted 100 Magic under Mystic Might is 115 (100 x 1,15 in doubles is 114,999)`() {
+        val atk = rig()
+        val attacker = atk.set(WeaponStyle.ACCURATE, Prayer.MYSTIC_MIGHT, Skills.MAGIC to 99, BonusSlot.ATTACK_MAGIC to 0, spell = CombatSpell.FIRE_BOLT)
+        atk.skills.setCurrentLevel(Skills.MAGIC, 100)
+        val target = rig().set(WeaponStyle.ACCURATE, null, Skills.DEFENCE to 92, Skills.MAGIC to 90)
+        // attack roll = (floor(100 x 1.15) + 9) x 64 = 124 x 64 = 7936; defence = ((92+8) x 3/10 + 90 x 7/10) x 64 = (30+63) x 64 = 5952
+        assertEquals(1.0 - (5952.0 + 2.0) / (2.0 * (7936.0 + 1.0)), MagicCombatFormula.getAccuracy(attacker, target, 1.0), 1e-9)
+    }
+
     /** A reusable mock Player for the table: levels, bonuses, style, prayer and spell are re-set per row by [set]. */
     private class Rig(val player: Player, val skills: SkillSet, val bonuses: IntArray, val attr: AttributeMap) {
         var style = WeaponStyle.ACCURATE

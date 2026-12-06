@@ -23,6 +23,6 @@ gg.rsmod.game.CommandServerCommands.handlers["testclock"] = { w, a ->
             else -> TestClock.advance(TestClock.parse(arg)!!)
         }
         if (arg != null) gg.rsmod.plugins.content.skills.farming.core.FarmTicker.initialize(w)
-        "testclock offset=${TestClock.offsetMillis / 60_000}m now=${TestClock.utcNow().withNano(0)}"
+        "testclock offset=${TestClock.offsetMillis / 60_000}m now=${TestClock.utcNow().withNano(0)} day=${TestClock.utcEpochDay()} breach: ${gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.statusLine()}"
     }
 }

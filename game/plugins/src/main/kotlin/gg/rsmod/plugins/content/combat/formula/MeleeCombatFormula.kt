@@ -324,7 +324,7 @@ object MeleeCombatFormula : CombatFormula {
     }
 
     private fun getEffectiveStrengthLevel(player: Player, opponent: Pawn? = null): Double {
-        var effectiveLevel = floor(player.skills.getCurrentLevel(Skills.STRENGTH) * getPrayerStrengthMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.STRENGTH))
+        var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.STRENGTH) * getPrayerStrengthMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.STRENGTH))
 
         effectiveLevel +=
             when (CombatConfigs.getAttackStyle(player)) {
@@ -349,7 +349,7 @@ object MeleeCombatFormula : CombatFormula {
     }
 
     private fun getEffectiveAttackLevel(player: Player, opponent: Pawn? = null): Double {
-        var effectiveLevel = floor(player.skills.getCurrentLevel(Skills.ATTACK) * getPrayerAttackMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.ATTACK))
+        var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.ATTACK) * getPrayerAttackMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.ATTACK))
 
         effectiveLevel +=
             when (CombatConfigs.getAttackStyle(player)) {
@@ -368,7 +368,7 @@ object MeleeCombatFormula : CombatFormula {
     }
 
     private fun getEffectiveDefenceLevel(player: Player, opponent: Pawn? = null): Double {
-        var effectiveLevel = floor(player.skills.getCurrentLevel(Skills.DEFENCE) * getPrayerDefenceMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.DEFENCE) * gg.rsmod.plugins.content.items.osrs.AmuletOfTheDamned.toragDefenceMultiplier(player))
+        var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.DEFENCE) * getPrayerDefenceMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.DEFENCE) * gg.rsmod.plugins.content.items.osrs.AmuletOfTheDamned.toragDefenceMultiplier(player))
 
         effectiveLevel +=
             when (CombatConfigs.getAttackStyle(player)) {

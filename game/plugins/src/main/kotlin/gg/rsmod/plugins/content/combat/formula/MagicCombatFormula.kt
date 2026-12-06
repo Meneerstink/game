@@ -279,15 +279,15 @@ object MagicCombatFormula : CombatFormula {
     public fun getDefenceRoll(target: Player): Int {
         var effectiveLvl = getEffectiveDefenceLevel(target)
 
-        effectiveLvl *= 0.3
-        effectiveLvl = Math.floor(effectiveLvl)
+        // GEVECHT-MECHANICS-GEREEDSCHAP (07-12): the 30% / 70% split in WHOLE numbers (x * 3 / 10, x * 7 / 10) - as a double,
+        // 90 * 0.7 = 62.999... floored to 62, so every target with Magic 10/20/30/.../90 lost a level of magic defence.
+        effectiveLvl = (Math.floor(effectiveLvl).toLong() * 3 / 10).toDouble()
 
         var magicLvl = target.skills.getCurrentLevel(Skills.MAGIC).toDouble()
         magicLvl *= getPrayerMagicDefenceMultiplier(target) * AncientCurses.drainMultiplier(target, Skills.MAGIC)
-        magicLvl = Math.floor(magicLvl)
+        magicLvl = levelFloor(magicLvl)
 
-        magicLvl *= 0.7
-        magicLvl = Math.floor(magicLvl)
+        magicLvl = (magicLvl.toLong() * 7 / 10).toDouble()
 
         val a = Math.floor(effectiveLvl + magicLvl).toInt()
         val b = getEquipmentDefenceBonus(target)
@@ -334,7 +334,7 @@ object MagicCombatFormula : CombatFormula {
     }
 
     private fun getEffectiveAttackLevel(player: Player): Double {
-        var effectiveLevel = Math.floor(player.skills.getCurrentLevel(Skills.MAGIC) * getPrayerAttackMultiplier(player) * AncientCurses.drainMultiplier(player, Skills.MAGIC))
+        var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.MAGIC) * getPrayerAttackMultiplier(player) * AncientCurses.drainMultiplier(player, Skills.MAGIC))
 
         // Owner decision 2026-09-14 (b) = wiki DPS calculator `getPlayerMaxMagicAttackRoll`: Accurate stance +2 (powered staves),
         // +9, then Void magic trunc(x * 29 / 20) after the stance bonus.
