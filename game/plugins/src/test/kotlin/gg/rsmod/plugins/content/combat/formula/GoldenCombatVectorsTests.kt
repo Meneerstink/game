@@ -351,6 +351,57 @@ class GoldenCombatVectorsTests {
 
     // ==== helpers ====
 
+    /**
+     * GEVECHT-MECHANICS-GEREEDSCHAP (audit GEVECHT-MECHANICS sectie C: 'trefkans-tabel naast OSRS'): a MATRIX of PvP melee and
+     * ranged setups (levels, bonuses, attack/defence styles) - our accuracy and max hit next to the OSRS Wiki formulas computed
+     * here independently (Combat#Accuracy: roll = effective level x (bonus + 64), hit chance 1 - (d+2)/(2(a+1)) when a > d else
+     * a/(2(d+1)); Maximum melee hit / Maximum ranged hit: floor(0.5 + eff x (str + 64) / 640)). Table: build/accuracy-table.tsv.
+     */
+    @Test
+    fun `GEVECHT-MECHANICS accuracy and max hit table next to the OSRS formulas`() {
+        fun chance(a: Long, d: Long) = if (a > d) 1.0 - (d + 2.0) / (2.0 * (a + 1.0)) else a / (2.0 * (d + 1.0))
+        val rows = mutableListOf("soort\tatt\tattBonus\tstr\tstrBonus\tstijl\tdef\tdefBonus\tdefStijl\tons\tosrs\tmaxOns\tmaxOsrs")
+        val wrong = mutableListOf<String>()
+        val styles = listOf(WeaponStyle.ACCURATE to (3 to 0), WeaponStyle.AGGRESSIVE to (0 to 3), WeaponStyle.CONTROLLED to (1 to 1))
+        val defStyles = listOf(WeaponStyle.ACCURATE to 0, WeaponStyle.DEFENSIVE to 3, WeaponStyle.CONTROLLED to 1)
+        var n = 0
+        for (att in listOf(1, 60, 99)) for (attBonus in listOf(0, 94, 136)) for ((style, boost) in styles)
+            for (def in listOf(1, 75, 99)) for (defBonus in listOf(0, 250)) for ((defStyle, defBoost) in defStyles.take(2)) {
+                val str = att
+                val strBonus = attBonus * 3 / 4
+                val attacker = newPlayer(attackLevel = att, strengthLevel = str, style = style, combatStyle = StyleType.SLASH,
+                    meleeAttackBonus = attBonus, meleeStrengthBonus = strBonus)
+                val target = newPlayer(defenceLevel = def, style = defStyle, combatStyle = StyleType.SLASH, meleeDefenceBonus = defBonus)
+                val a = (att + boost.first + 8L) * (attBonus + 64)
+                val d = (def + defBoost + 8L) * (defBonus + 64)
+                val ours = MeleeCombatFormula.getAccuracy(attacker, target, 1.0)
+                val osrs = chance(a, d)
+                val maxOurs = MeleeCombatFormula.getMaxHit(attacker, target, 1.0, 1.0)
+                val maxOsrs = floor(0.5 + (str + boost.second + 8) * (strBonus + 64) / 640.0)
+                rows += "melee\t$att\t$attBonus\t$str\t$strBonus\t$style\t$def\t$defBonus\t$defStyle\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t$maxOurs\t$maxOsrs"
+                if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
+                n++
+            }
+        val rangedStyles = listOf(WeaponStyle.ACCURATE to 3, WeaponStyle.RAPID to 0)
+        for (lvl in listOf(1, 70, 99)) for (bonus in listOf(0, 100)) for ((style, boost) in rangedStyles) for (def in listOf(1, 99)) for (strBonus in listOf(0, 60)) {
+            val attacker = newPlayer(rangedLevel = lvl, style = style, rangedAttackBonus = bonus, rangedStrengthBonus = strBonus)
+            val target = newPlayer(defenceLevel = def, style = WeaponStyle.ACCURATE)
+            val a = (lvl + boost + 8L) * (bonus + 64)
+            val d = (def + 0 + 8L) * 64
+            val ours = RangedCombatFormula.getAccuracy(attacker, target, 1.0)
+            val osrs = chance(a, d)
+            val maxOurs = RangedCombatFormula.getMaxHit(attacker, target, 1.0, 1.0)
+            val maxOsrs = floor(0.5 + (lvl + boost + 8) * (strBonus + 64) / 640.0)
+            rows += "ranged\t$lvl\t$bonus\t$lvl\t$strBonus\t$style\t$def\t0\tACCURATE\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t$maxOurs\t$maxOsrs"
+            if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
+            n++
+        }
+        java.io.File("build").mkdirs()
+        java.io.File("build/accuracy-table.tsv").writeText(rows.joinToString(System.lineSeparator()))
+        println("ACCURACY_TABLE rows=$n wrong=${wrong.size}")
+        assertEquals(emptyList<String>(), wrong.take(10), "${wrong.size} of $n setups differ from OSRS (build/accuracy-table.tsv)")
+    }
+
     private fun getMaxHit(player: Player): Double {
         val target = newPlayer()
         return MeleeCombatFormula.getMaxHit(player, target, 1.0, 1.0)
