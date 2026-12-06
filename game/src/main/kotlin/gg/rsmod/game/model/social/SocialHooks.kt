@@ -34,6 +34,12 @@ class SocialHooks {
     /** (observer, other): whether other is in observer's clan - the player-update CLANMATE block (minimap clan dot). */
     var isClanmate: ((Player, Player) -> Boolean)? = null
 
+    /**
+     * RUNELITE-PLUGINS-12/54: a public chat line may be shown as a RuneLite chat-command answer (e.g. "!task" -> "Slayer Task: ...").
+     * Returns the text to show instead (sent as is, not re-capitalised), or null to keep the line.
+     */
+    var publicChatRewrite: ((Player, String) -> String?)? = null
+
     /** ClientProt AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL: permanently ban a guest (by display name) of the own clan channel. */
     var clanBanFromChannel: ((Player, String) -> Unit)? = null
 }

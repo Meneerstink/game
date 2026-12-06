@@ -49,8 +49,36 @@ class PvpPerformanceTests {
         assertEquals(0, s.first.robeBottom + s.first.robeTop, "alice was never hit")
         PvpPerformance.died(b, a)
         val bob = fights(b).single().split("|")
-        assertTrue(bob[5].endsWith(",2,1,1"), "bob took 2 range/melee hits in a robe bottom, 1 in a robe top, 1 in both: ${bob[5]}")
-        assertTrue(fights(a).single().split("|")[6].endsWith(",2,1,1"), "alice's history shows the same for her opponent")
+        assertEquals(listOf("2", "1", "1"), bob[5].split(",").subList(9, 12), "bob took 2 range/melee hits in a robe bottom, 1 in a robe top, 1 in both: ${bob[5]}")
+        assertEquals(listOf("2", "1", "1"), fights(a).single().split("|")[6].split(",").subList(9, 12), "alice's history shows the same for her opponent")
+    }
+
+    @Test fun `RUNELITE-PLUGINS-12-46 KO chances count attacks that could kill and combine them`() {
+        // Donor KO chance: accuracy x P(roll 0..max >= hp). Max 40 into 30 hp at 50% = 0.5 x 11/41; max 20 into 30 hp = no chance.
+        assertEquals(0.5 * 11 / 41, PvpPerformance.koChance(0.5, 40.0, 30), 1e-9)
+        assertEquals(0.0, PvpPerformance.koChance(1.0, 20.0, 30))
+        assertEquals(0.0, PvpPerformance.koChance(1.0, 40.0, 0), "a dead target is no KO chance")
+        val a = player("alice")
+        val b = player("bob")
+        val hp = mutableMapOf("bob" to 30)
+        PvpPerformance.hpCheck = { p -> hp[p.username] ?: 99 }
+        try {
+            PvpPerformance.noteAccuracy(a, 0.5)
+            val s = PvpPerformance.attack(a, b, CombatClass.MELEE, 40.0, landed = true)!!
+            PvpPerformance.noteAccuracy(a, 1.0)
+            PvpPerformance.attack(a, b, CombatClass.MELEE, 20.0, landed = true)
+            PvpPerformance.noteAccuracy(a, 1.0)
+            PvpPerformance.attack(a, b, CombatClass.MELEE, 59.0, landed = true) // (59-30+1)/60 = 0.5
+            assertEquals(2, s.first.koChances, "the 20-max hit could not kill 30 hp")
+            val total = 1.0 - (1.0 - 0.5 * 11 / 41) * (1.0 - 0.5)
+            assertEquals(total, 1.0 - s.first.noKo, 1e-9)
+            PvpPerformance.died(b, a)
+            val mine = fights(a).single().split("|")[5].split(",")
+            assertEquals(listOf("2", Math.round(total * 10000).toString()), mine.subList(12, 14))
+            assertEquals("2", fights(b).single().split("|")[6].split(",")[12], "bob's history shows alice's KO chances")
+        } finally {
+            PvpPerformance.hpCheck = { p -> p.getCurrentLifepoints() }
+        }
     }
 
     private fun player(name: String): Player {

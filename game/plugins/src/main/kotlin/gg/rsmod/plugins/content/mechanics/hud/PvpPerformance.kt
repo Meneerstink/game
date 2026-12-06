@@ -55,9 +55,17 @@ object PvpPerformance {
         var robeTop = 0
         var robeBoth = 0
 
+        /**
+         * RUNELITE-PLUGINS-12/46 KO chances (donor TrackedStatistic.KO_CHANCES): attacks by THIS fighter that could have killed -
+         * accuracy x the chance a uniform 0..max roll reaches the target's lifepoints at the moment of the attack, > 0 - and the
+         * chance that at least one did: 1 - product(1 - p). Sent as count, total x 10000.
+         */
+        var koChances = 0
+        var noKo = 1.0
+
         fun encode() =
             "$attacks,$offPray,${Math.round(deserved * 10)},$dealt,$magicAttacks,$magicHits,${Math.round(magicExpected * 100)},$offensivePray,$hpHealed," +
-                "$robeBottom,$robeTop,$robeBoth"
+                "$robeBottom,$robeTop,$robeBoth,$koChances,${Math.round((1.0 - noKo) * 10000)}"
     }
 
     class Fight(val id: Long, val opponent: String, val start: Long) {
@@ -88,7 +96,17 @@ object PvpPerformance {
         return robe(gg.rsmod.plugins.api.EquipmentType.LEGS) to robe(gg.rsmod.plugins.api.EquipmentType.CHEST)
     }
 
-    private fun on(player: Player) = ClientHudConfig.bool(player, "pvpperformancetracker.enabled")
+    /** The defender's lifepoints when the attack is made; tests replace this. */
+    var hpCheck: (Player) -> Int = { p -> p.getCurrentLifepoints() }
+
+    /** Chance one attack kills: accuracy x P(uniform 0..max >= hp) (the donor's KO chance, a roll of 0 never kills). */
+    fun koChance(accuracy: Double, maxHit: Double, hp: Int): Double {
+        val max = Math.floor(maxHit).toInt()
+        if (hp <= 0 || max < hp) return 0.0
+        return accuracy.coerceIn(0.0, 1.0) * (max - hp + 1).toDouble() / (max + 1).toDouble()
+    }
+
+    private fun on(player: Player) =ClientHudConfig.bool(player, "pvpperformancetracker.enabled")
 
     /** The formula wrappers of dealHit know the accuracy; the core routine that calls [attack] does not. */
     fun noteAccuracy(attacker: Player, accuracy: Double) {
@@ -106,8 +124,13 @@ object PvpPerformance {
         val theirs = fight(target, attacker.username, now)
         val offPray = !target.isProtectedFrom(style)
         val offensive = offensiveCheck(attacker, style)
+        val ko = koChance(accuracy, maxHit, hpCheck(target))
         for (s in listOfNotNull(mine?.me, theirs?.them)) {
             s.attacks++
+            if (ko > 0.0) {
+                s.koChances++
+                s.noKo *= 1.0 - ko
+            }
             if (offPray) s.offPray++
             s.deserved += accuracy.coerceIn(0.0, 1.0) * maxHit.coerceAtLeast(0.0) / 2.0
             if (style == CombatClass.MAGIC) {

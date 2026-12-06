@@ -478,6 +478,8 @@ object ClientHudConfig {
             bool("pvpperformancetracker.statisticLineEnabled_OFFENSIVE_PRAY", true),
             bool("pvpperformancetracker.statisticLineEnabled_HP_HEALED", true),
             bool("pvpperformancetracker.statisticLineEnabled_ROBE_HITS", true),
+            bool("pvpperformancetracker.statisticLineEnabled_KO_CHANCES", true), // RUNELITE-PLUGINS-12/46
+            bool("pvpperformancetracker.showOverlayKoChance", false),
             choice("pvpperformancetracker.robeHitFilter", "EITHER", "BOTTOM", "TOP", "BOTH", "EITHER"),
             bool("pvpperformancetracker.fightLogInChat", false),
             int("pvpperformancetracker.fightHistoryLimit", 100, 1, PvpPerformance.MAX_SAVED),
@@ -574,6 +576,8 @@ object ClientHudConfig {
             color("slayer.targetColor", "ffff0000"),
             // RUNELITE-PLUGINS-12/36: SlayerConfig weaknessPrompt "Show monster weakness" (client RspsSlayer.renderWeakness).
             bool("slayer.weaknessPrompt", true),
+            // RUNELITE-PLUGINS-12/54: SlayerConfig taskCommand "Task Command" (!task in public chat, SlayerHud.taskCommand).
+            bool("slayer.taskCommand", true),
             // RUNELITE-PLUGINS-12/27: plugin-hub Loot Beams Deluxe (off by default like every hub plugin; "Also highlight" is client text).
             bool("lootbeamsdeluxe.enabled", false),
             choice("lootbeamsdeluxe.defaultStyle", "MODERN", *LOOT_BEAM_STYLES),

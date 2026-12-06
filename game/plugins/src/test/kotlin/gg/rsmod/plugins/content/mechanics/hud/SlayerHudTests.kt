@@ -50,4 +50,18 @@ class SlayerHudTests {
         assertTrue("slayer" in ClientHudConfig.PLUGINS)
         assertTrue(ClientHudConfig.SETTINGS.any { it.key == "slayer.targetColor" })
     }
+
+    @Test
+    fun `RUNELITE-PLUGINS-12-54 !task answers like RuneLite taskLookup and only for the command`() {
+        // RuneLite SlayerPlugin.taskLookup: "Slayer Task: <task>: <killed>/<initial> killed" ("<n> left" when killed < 0).
+        assertEquals("Slayer Task: Cows: 5/20 killed", SlayerHud.taskAnswer("Cows", 15, 20))
+        assertEquals("Slayer Task: Cows: 0/20 killed", SlayerHud.taskAnswer("Cows", 20, 20))
+        assertEquals(null, SlayerHud.taskCommand(player(), "hello"), "other chat stays as typed")
+        assertEquals(null, SlayerHud.taskCommand(player(), "!task"), "no task: the line stays '!task' (donor returns without an answer)")
+        assertTrue(ClientHudConfig.SETTINGS.any { it.key == "slayer.taskCommand" }, "SlayerConfig taskCommand, on by default")
+        val src = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/hud/slayer_task_command.plugin.kts").readText()
+        assertTrue("world.socialHooks.publicChatRewrite = { player, text -> SlayerHud.taskCommand(player, text) }" in src)
+        val handler = java.io.File("../src/main/kotlin/gg/rsmod/game/message/handler/MessagePublicHandler.kt").readText()
+        assertTrue("world.socialHooks.publicChatRewrite?.invoke(client as Player, unpacked) ?: formatSentence(unpacked)" in handler)
+    }
 }

@@ -54,6 +54,27 @@ object SlayerHud {
         return "slay|$left|$start|${player.getSlayerPointsCount()}|$streak|${name.replace("|", "")}"
     }
 
+    /**
+     * RUNELITE-PLUGINS-12/54: RuneLite SlayerPlugin '!task' (TASK_COMMAND_STRING, SlayerConfig taskCommand). RuneLite submits the
+     * sender's task to its chat service and every client with the plugin replaces the line with "Slayer Task: <task>: <killed>/<start>
+     * killed" (taskLookup). Here the server knows the task, so the line itself carries the answer for everyone in range. No task, the
+     * plugin or the command off: null = the line stays "!task" (the donor leaves it too when there is no task).
+     */
+    fun taskCommand(player: Player, text: String): String? {
+        if (!text.trim().equals("!task", ignoreCase = true)) return null
+        if (!ClientHudConfig.bool(player, "slayer.enabled") || !ClientHudConfig.bool(player, "slayer.taskCommand")) return null
+        val left = player.attr[SLAYER_AMOUNT] ?: 0
+        val name = taskName(player)
+        if (left <= 0 || name.isEmpty()) return null
+        return taskAnswer(name, left, max(left, player.attr[START] ?: 0))
+    }
+
+    /** The donor's taskLookup text (without a location: tasks here have none). */
+    fun taskAnswer(name: String, left: Int, start: Int): String {
+        val killed = start - left
+        return "Slayer Task: $name: " + if (killed < 0) "$left left" else "$killed/$start killed"
+    }
+
     /** The local indices of the npcs near [player] that count for his task, sorted. */
     fun targets(player: Player): List<Int> {
         if ((player.attr[SLAYER_AMOUNT] ?: 0) <= 0) return emptyList()

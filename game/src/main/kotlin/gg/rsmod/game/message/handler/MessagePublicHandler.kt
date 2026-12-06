@@ -132,12 +132,13 @@ class MessagePublicHandler : MessageHandler<MessagePublicMessage> {
             return
         }
 
+        val shown = world.socialHooks.publicChatRewrite?.invoke(client as Player, unpacked) ?: formatSentence(unpacked)
         world.players.forEach {
             if (it.tile.isWithinRadius(client.tile, 30)) {
                 it.write(
                     PublicChatMessage(
                         world,
-                        formatSentence(unpacked),
+                        shown,
                         client.index,
                         client.privilege.icon,
                         message.effect,
