@@ -83,11 +83,16 @@ class GeHandelAuditTests {
             val osrsId = roster[id]?.takeIf { OsrsGuidePrices.key(it.first) == name }?.second
                 ?: mapped[id]?.takeIf { it in upstream }
                 ?: id.takeIf { upstream[it]?.let { ref -> OsrsGuidePrices.key(ref.name) } == name }
-                ?: upstreamByName[name]?.singleOrNull()?.key
+                // Nachtrun 06-12: OSRS has several ids per name (Armadyl godsword 11802 + LMS 20593 + 22665): singleOrNull alone made 160
+                // of the 1105 'missing' false gaps (AGS, Bandos tassets, Dragon pickaxe were on our GE) -> then the one exchangeable entry.
+                ?: upstreamByName[name]?.let { same -> same.singleOrNull() ?: same.filter { it.value.exchangeable }.singleOrNull() }?.key
                 ?: continue
             if (upstream.getValue(osrsId).exchangeable) present.add(osrsId) else extra.add(id)
         }
         val missing = upstream.filterValues { it.exchangeable }.keys - present
+        // GE-HANDEL audit (C. gereedschap): the real gap list for the afvinklijst, every run (build/ge-handel/).
+        File("build/ge-handel").apply { mkdirs() }.resolve("osrs-missing.tsv").writeText(
+            missing.sorted().joinToString("\n", "osrs_id\tname\n") { "$it\t${upstream.getValue(it).name}" } + "\n")
         val knownMissing = json.getAsJsonArray("missing").map { it.asInt }.toSet()
         val knownExtra = json.getAsJsonArray("extra").map { it.asInt }.toSet()
         val newMissing = missing - knownMissing
