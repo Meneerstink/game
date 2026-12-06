@@ -72,4 +72,14 @@ class SpellTeleportTabletTests {
         assertTrue("item in ANCIENT_TABLETS && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.ANCIENT)" in gate)
         assertTrue("return@on_item_option" in gate, "no tablet is used without the unlock")
     }
+
+    @Test
+    fun `GE-HANDEL-AUDIT-0612-02 every tablet has its OSRS item in the GE id map (OSRS calls them 'X teleport (tablet)')`() {
+        val map = File("../../data/cfg/ge/osrs-item-id-map.json").readText()
+        val osrs = listOf(12775, 12776, 12777, 12778, 12779, 12780, 12781, 12782, 24949, 24951, 24953, 24955, 24957, 24959, 24961, 24963)
+        for ((i, id) in (25726..25741).withIndex()) {
+            assertTrue(Regex(""""$id":\s*${osrs[i]}\b""").containsMatchIn(map), "$id -> OSRS ${osrs[i]} missing in osrs-item-id-map.json")
+        }
+        assertTrue(Regex(""""25725":\s*19629\b""").containsMatchIn(map), "Barrows teleport 25725 -> OSRS 19629")
+    }
 }
