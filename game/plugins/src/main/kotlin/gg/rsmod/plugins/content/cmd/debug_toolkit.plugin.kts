@@ -6,6 +6,7 @@ import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.api.ext.isMulti
+import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import java.io.File
 import java.time.LocalDateTime
@@ -1077,6 +1078,24 @@ gg.rsmod.game.CommandServerCommands.handlers["botpriv"] = { w, a ->
     else {
         bot.privilege = priv
         "bot ${bot.username} privilege ${priv.id} staff=${gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill.isStaff(bot)}"
+    }
+}
+// DUPE-ECONOMIE-GEREEDSCHAP/02 (nachtrun 06-12): `botsave <bot> on|off|now` - test server only. A bot is never saved (NEVER_SAVE_ATTR,
+// Conformance bots), so a save-moment proof (who is on disk right after a hand-over = what a hard stop leaves) cannot use bots.
+// 'on' lets the plugins' persistNow write this bot (a team account's save under -TestSaves only: JsonPlayerSerializer.teamSaves),
+// 'now' writes it at once (= its autosave), 'off' restores the default. The bot has an empty password hash: the probe backs the
+// team save up first and puts it back (probes/handover_saves.py).
+gg.rsmod.game.CommandServerCommands.handlers["botsave"] = { _, a ->
+    val bot = cmdBots[a.getOrNull(0) ?: ""]
+    if (System.getProperty("rsps.testServer") != "true") "Only on the test server."
+    else if (bot == null || a.getOrNull(1) !in listOf("on", "off", "now")) "usage: botsave <bot> on|off|now (a bot made with botlogin)"
+    else {
+        when (a[1]) {
+            "on" -> bot.attr.remove(gg.rsmod.plugins.api.ext.NEVER_SAVE_ATTR)
+            "off" -> bot.attr[gg.rsmod.plugins.api.ext.NEVER_SAVE_ATTR] = true
+            "now" -> bot.persistNow()
+        }
+        "bot ${bot.username} save ${a[1]} (neverSave=${bot.attr[gg.rsmod.plugins.api.ext.NEVER_SAVE_ATTR] == true})"
     }
 }
 // PAD-KEUZE-REST (01-12): `botfresh <bot> [choice|armageddon]` - test server only. A bot logs in without NEW_ACCOUNT_ATTR = legacy
