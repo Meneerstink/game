@@ -459,12 +459,15 @@ object ClientHudConfig {
             bool("pvpperformancetracker.showOverlayMagicHits", false),
             bool("pvpperformancetracker.showOverlayOffensivePray", false),
             bool("pvpperformancetracker.showOverlayHpHealed", false),
+            bool("pvpperformancetracker.showOverlayRobeHits", false), // RUNELITE-PLUGINS-12/19
             bool("pvpperformancetracker.statisticLineEnabled_OFF_PRAY", true),
             bool("pvpperformancetracker.statisticLineEnabled_EXPECTED_DMG", true),
             bool("pvpperformancetracker.statisticLineEnabled_DMG_DEALT", true),
             bool("pvpperformancetracker.statisticLineEnabled_MAGIC_HITS", true),
             bool("pvpperformancetracker.statisticLineEnabled_OFFENSIVE_PRAY", true),
             bool("pvpperformancetracker.statisticLineEnabled_HP_HEALED", true),
+            bool("pvpperformancetracker.statisticLineEnabled_ROBE_HITS", true),
+            choice("pvpperformancetracker.robeHitFilter", "EITHER", "BOTTOM", "TOP", "BOTH", "EITHER"),
             bool("pvpperformancetracker.fightLogInChat", false),
             int("pvpperformancetracker.fightHistoryLimit", 100, 1, PvpPerformance.MAX_SAVED),
             // RUNELITE-PLUGINS-12/06: RuneLite ItemChargeConfig (ItemChargePlugin enabled by default), the name-based charge types.

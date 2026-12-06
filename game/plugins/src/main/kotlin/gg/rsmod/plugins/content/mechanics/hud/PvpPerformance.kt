@@ -46,8 +46,18 @@ object PvpPerformance {
         var offensivePray = 0
         var hpHealed = 0
 
+        /**
+         * RUNELITE-PLUGINS-12/19 Hits on robes (FightPerformance.calculateRobeHits): range/melee attacks THIS fighter took while the
+         * legs / the body had ranged defence <= 0, and while both did. The client's robeHitFilter (BOTTOM/TOP/BOTH/EITHER) picks;
+         * EITHER = bottom + top - both.
+         */
+        var robeBottom = 0
+        var robeTop = 0
+        var robeBoth = 0
+
         fun encode() =
-            "$attacks,$offPray,${Math.round(deserved * 10)},$dealt,$magicAttacks,$magicHits,${Math.round(magicExpected * 100)},$offensivePray,$hpHealed"
+            "$attacks,$offPray,${Math.round(deserved * 10)},$dealt,$magicAttacks,$magicHits,${Math.round(magicExpected * 100)},$offensivePray,$hpHealed," +
+                "$robeBottom,$robeTop,$robeBoth"
     }
 
     class Fight(val id: Long, val opponent: String, val start: Long) {
@@ -64,6 +74,19 @@ object PvpPerformance {
 
     /** Tests replace this (prayer varbits need a cache). */
     var offensiveCheck: (Player, CombatClass) -> Boolean = { p, s -> offensivePray(p, s) }
+
+    /** (robe bottom, robe top) of a defender; tests replace this (item bonuses need a cache). */
+    var robeCheck: (Player) -> Pair<Boolean, Boolean> = { p -> robes(p) }
+
+    /** The donor's test: the worn legs / body item has ranged defence <= 0 (an empty slot is no robe). */
+    fun robes(player: Player): Pair<Boolean, Boolean> {
+        fun robe(slot: gg.rsmod.plugins.api.EquipmentType): Boolean {
+            val id = player.equipment[slot.id]?.id ?: return false
+            val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, id) ?: return false
+            return def.bonuses.getOrElse(gg.rsmod.plugins.api.BonusSlot.DEFENCE_RANGED.id) { 0 } <= 0
+        }
+        return robe(gg.rsmod.plugins.api.EquipmentType.LEGS) to robe(gg.rsmod.plugins.api.EquipmentType.CHEST)
+    }
 
     private fun on(player: Player) = ClientHudConfig.bool(player, "pvpperformancetracker.enabled")
 
@@ -93,6 +116,14 @@ object PvpPerformance {
                 s.magicExpected += accuracy.coerceIn(0.0, 1.0)
             }
             if (offensive) s.offensivePray++
+        }
+        if (style != CombatClass.MAGIC) {
+            val (bottom, top) = robeCheck(target)
+            for (d in listOfNotNull(mine?.them, theirs?.me)) {
+                if (bottom) d.robeBottom++
+                if (top) d.robeTop++
+                if (bottom && top) d.robeBoth++
+            }
         }
         mine?.let { send(attacker, it) }
         theirs?.let { send(target, it) }

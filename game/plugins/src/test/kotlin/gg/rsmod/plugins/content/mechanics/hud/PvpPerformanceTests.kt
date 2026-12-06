@@ -27,11 +27,30 @@ class PvpPerformanceTests {
     init {
         PvpPerformance.clock = { now }
         PvpPerformance.offensiveCheck = { p, _ -> p.username in praying }
+        PvpPerformance.robeCheck = { p -> robes[p.username] ?: (false to false) }
     }
+
+    private val robes = mutableMapOf<String, Pair<Boolean, Boolean>>()
 
     @AfterTest fun clock() {
         PvpPerformance.clock = System::currentTimeMillis
         PvpPerformance.offensiveCheck = { p, s -> PvpPerformance.offensivePray(p, s) }
+        PvpPerformance.robeCheck = { p -> PvpPerformance.robes(p) }
+    }
+
+    @Test fun `hits on robes count range and melee attacks the defender took in robes, never magic`() {
+        val a = player("alice")
+        val b = player("bob")
+        robes["bob"] = true to false // robe bottom, armoured top
+        val s = PvpPerformance.attack(a, b, CombatClass.RANGED, 30.0, landed = true)!!
+        PvpPerformance.attack(a, b, CombatClass.MAGIC, 30.0, landed = true)
+        robes["bob"] = true to true
+        PvpPerformance.attack(a, b, CombatClass.MELEE, 30.0, landed = false)
+        assertEquals(0, s.first.robeBottom + s.first.robeTop, "alice was never hit")
+        PvpPerformance.died(b, a)
+        val bob = fights(b).single().split("|")
+        assertTrue(bob[5].endsWith(",2,1,1"), "bob took 2 range/melee hits in a robe bottom, 1 in a robe top, 1 in both: ${bob[5]}")
+        assertTrue(fights(a).single().split("|")[6].endsWith(",2,1,1"), "alice's history shows the same for her opponent")
     }
 
     private fun player(name: String): Player {
