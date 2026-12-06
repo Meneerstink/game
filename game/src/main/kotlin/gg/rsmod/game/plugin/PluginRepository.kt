@@ -2094,6 +2094,13 @@ class PluginRepository(
         return true
     }
 
+    /**
+     * RUNELITE-PLUGINS-12/31: the objects whose option handler was written in a script whose class name matches [owner] (e.g. the
+     * agility courses and shortcuts), for client overlays that highlight them.
+     */
+    fun objectsBoundBy(owner: (String) -> Boolean): IntArray =
+        objectPlugins.int2ObjectEntrySet().filter { e -> e.value.values.any { owner(it.javaClass.name) } }.map { it.intKey }.sorted().toIntArray()
+
     fun bindObject(
         obj: Int,
         opt: Int,

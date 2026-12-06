@@ -2393,3 +2393,18 @@ on_command("killnpc", Privilege.ADMIN_POWER) {
     player.dealHit(target = npc, minHit = hp.toDouble(), maxHit = hp.toDouble() + 0.01, landHit = true, delay = 1, hitType = HitType.REGULAR_HIT)
     player.message("killnpc: hit ${npc.def.name} (${npc.id}) for $hp.", type = ChatMessageType.CONSOLE)
 }
+
+// RUNELITE-PLUGINS-12/27 testtooling (nachtrun 06-12): '::gitem <id> [amount] [dx] [dz]' drops a ground item of the player's own
+// (no spawn file is written, unlike ::add_item) - for Ground Items / Loot Beams photos in a test client.
+on_command("gitem", Privilege.ADMIN_POWER) {
+    val args = player.getCommandArgs()
+    val id = args.getOrNull(0)?.toIntOrNull()
+    if (id == null) {
+        player.message("Usage: ::gitem <id> [amount] [dx] [dz]")
+        return@on_command
+    }
+    val amount = args.getOrNull(1)?.toIntOrNull() ?: 1
+    val dx = args.getOrNull(2)?.toIntOrNull() ?: 0
+    val dz = args.getOrNull(3)?.toIntOrNull() ?: 0
+    world.spawn(GroundItem(id, amount, player.tile.transform(dx, dz), owner = player))
+}

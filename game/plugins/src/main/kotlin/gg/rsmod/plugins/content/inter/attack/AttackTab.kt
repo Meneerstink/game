@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.inter.attack
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.setVarp
+import gg.rsmod.plugins.api.ext.toggleVarp
 
 /**
  * @author Tom <rspsmods@gmail.com>
@@ -40,6 +41,33 @@ object AttackTab {
 
     fun refundSpecial(p: Player, percent: Int) {
         p.setVarp(SPECIAL_ATTACK_ENERGY_VARP, minOf(1000, p.getVarp(SPECIAL_ATTACK_ENERGY_VARP) + specialCostTenths(p, percent)))
+    }
+
+    /**
+     * A click on the special attack bar (interface 884 component 4) - and on the OSRS special attack orb (RUNELITE-PLUGINS-12/33,
+     * client 'hud spec'): Granite maul bar logic, an instant special, else spec on/off. The orb does nothing without a special
+     * weapon (the bar is hidden then).
+     */
+    fun clickSpecialBar(p: Player, fromOrb: Boolean = false) {
+        if (fromOrb) {
+            val weapon = p.equipment[gg.rsmod.plugins.api.EquipmentType.WEAPON.id]?.id ?: return
+            if (!gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks.hasSpecialAttack(weapon)) return
+        }
+        if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
+                p, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPECIAL_ATTACK,
+            )
+        ) {
+            return
+        }
+        // Granite maul: bar clicks drive Quick Smash homing and the deselect window (GraniteMaul).
+        if (gg.rsmod.plugins.content.items.osrs.GraniteMaul.isWielding(p)) {
+            gg.rsmod.plugins.content.items.osrs.GraniteMaul.onBarClick(p)
+            return
+        }
+        if (gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks.executeInstant(p)) {
+            return
+        }
+        p.toggleVarp(SPECIAL_ATTACK_VARP)
     }
 
     fun disableSpecial(p: Player) {

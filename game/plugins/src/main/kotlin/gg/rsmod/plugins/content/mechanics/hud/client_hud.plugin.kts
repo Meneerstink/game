@@ -61,6 +61,7 @@ on_login {
     LootTracker.push(player)
     PvpPerformance.push(player)
     StatusBarsHeals.send(player) // RUNELITE-PLUGINS-12/17: Status Bars restore preview
+    AgilityHud.login(player) // RUNELITE-PLUGINS-12/31: the agility obstacles for the clickboxes
     // Ground Items' pie timer: a new drop's full despawn time on this server.
     ClientHud.send(player, "gdelay|${world.gameContext.gItemDespawnDelay}")
 }
@@ -103,6 +104,8 @@ on_command("hud") {
             status(player)
             return@on_command
         }
+        // RUNELITE-PLUGINS-12/33: the OSRS special attack orb (client RspsOrbs) = a click on the special attack bar.
+        "spec" -> gg.rsmod.plugins.content.inter.attack.AttackTab.clickSpecialBar(player, fromOrb = true)
         "set" -> {
             // Keys are camelCase (RuneLite's): take them as typed.
             val key = raw.getOrNull(1) ?: return@on_command

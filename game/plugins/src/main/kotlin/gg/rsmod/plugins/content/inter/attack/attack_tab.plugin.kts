@@ -59,21 +59,7 @@ on_button(interfaceId = 884, component = 15) {
  * Toggle special attack.
  */
 on_button(interfaceId = 884, component = 4) {
-    if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
-            player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPECIAL_ATTACK,
-        )
-    ) {
-        return@on_button
-    }
-    // Granite maul: bar clicks drive Quick Smash homing and the deselect window (GraniteMaul).
-    if (gg.rsmod.plugins.content.items.osrs.GraniteMaul.isWielding(player)) {
-        gg.rsmod.plugins.content.items.osrs.GraniteMaul.onBarClick(player)
-        return@on_button
-    }
-    if (SpecialAttacks.executeInstant(player)) {
-        return@on_button
-    }
-    player.toggleVarp(AttackTab.SPECIAL_ATTACK_VARP)
+    AttackTab.clickSpecialBar(player) // also the OSRS special attack orb (RUNELITE-PLUGINS-12/33, 'hud spec')
 }
 
 /**

@@ -53,6 +53,26 @@ object ClientHudConfig {
 
     private val TIERS = arrayOf("OFF", "LOW", "MEDIUM", "HIGH", "INSANE")
 
+    /** RUNELITE-PLUGINS-12/27: Loot Beams Deluxe styles / fanfares as drawn in the client (RspsLootBeams). */
+    private val LOOT_BEAM_STYLES = arrayOf("LIGHT", "MODERN", "FIRE", "ELECTRIC", "CLOUD")
+    private val LOOT_BEAM_FANFARES = arrayOf("OFF", "LIGHTNING", "RISING_COLUMN")
+
+    /** LootBeamsDeluxeConfig tier 1-8: value, beam colour, secondary colour, style, fanfare. */
+    private fun lootBeamTiers(): List<Setting> {
+        val values = intArrayOf(20_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000, 50_000_000, 100_000_000)
+        val beam = arrayOf("ff66b2ff", "ff99ff99", "ff00e5d0", "ffffb000", "ffff6040", "ffff66e0", "ffb266ff", "fff5f5f5")
+        val secondary = arrayOf("ff99ccff", "ffccffcc", "ff66fff0", "ffffd066", "ffff9980", "ffff99ec", "ffd1a6ff", "fffff0b0")
+        return (1..8).flatMap { t ->
+            listOf(
+                int("lootbeamsdeluxe.tier${t}Value", values[t - 1]),
+                color("lootbeamsdeluxe.tier${t}BeamColor", beam[t - 1]),
+                color("lootbeamsdeluxe.tier${t}SecondaryColor", secondary[t - 1]),
+                choice("lootbeamsdeluxe.tier${t}Style", "DEFAULT", "DEFAULT", *LOOT_BEAM_STYLES),
+                choice("lootbeamsdeluxe.tier${t}Fanfare", "DEFAULT", "DEFAULT", *LOOT_BEAM_FANFARES),
+            )
+        }
+    }
+
     /** RuneLite XpPanelLabel / XpProgressBarLabel. */
     private val XP_PANEL_LABELS = arrayOf("TIME_TO_LEVEL", "XP_GAINED", "XP_HOUR", "XP_LEFT", "ACTIONS_LEFT", "ACTIONS_HOUR", "ACTIONS_DONE")
     private val XP_BAR_LABELS = arrayOf("PERCENTAGE", "TIME_TO_LEVEL", "HOURS_TO_LEVEL")
@@ -520,11 +540,31 @@ object ClientHudConfig {
             bool("slayer.highlightTile", false),
             bool("slayer.highlightOutline", false),
             color("slayer.targetColor", "ffff0000"),
+            // RUNELITE-PLUGINS-12/27: plugin-hub Loot Beams Deluxe (off by default like every hub plugin; "Also highlight" is client text).
+            bool("lootbeamsdeluxe.enabled", false),
+            choice("lootbeamsdeluxe.defaultStyle", "MODERN", *LOOT_BEAM_STYLES),
+            choice("lootbeamsdeluxe.fanfareStyle", "LIGHTNING", *LOOT_BEAM_FANFARES),
+            bool("lootbeamsdeluxe.showHighlightBeam", true),
+            color("lootbeamsdeluxe.highlightBeamColor", "ffaa00ff"),
+            color("lootbeamsdeluxe.highlightSecondaryColor", "ffcc66ff"),
+            choice("lootbeamsdeluxe.highlightStyle", "DEFAULT", "DEFAULT", *LOOT_BEAM_STYLES),
+            choice("lootbeamsdeluxe.highlightFanfare", "OFF", "DEFAULT", *LOOT_BEAM_FANFARES),
+            *lootBeamTiers().toTypedArray(),
+            // RUNELITE-PLUGINS-12/31: RuneLite AgilityConfig (enabled by default; the courses here have no marks of grace, traps,
+            // Prifddinas portals, arena or Sepulchre, so those settings are not offered).
+            bool("agility.enabled", true),
+            bool("agility.showClickboxes", true),
+            bool("agility.showLapCount", true),
+            int("agility.lapTimeout", 5, min = 0, max = 60),
+            bool("agility.lapsToLevel", true),
+            bool("agility.lapsPerHour", true),
+            color("agility.overlayColor", "ff00ff00"),
+            bool("agility.highlightShortcuts", true),
         ) + KEYBIND_TABS.map { (tab, key) -> choice("keybinding.$tab", key, *KEYBIND_KEYS) }
 
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

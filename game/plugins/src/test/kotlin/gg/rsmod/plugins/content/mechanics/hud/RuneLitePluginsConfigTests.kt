@@ -21,11 +21,11 @@ class RuneLitePluginsConfigTests {
     @Test
     fun `on or off by default as RuneLite`() {
         val player = player()
-        for (plugin in listOf("antidrag", "tileindicators", "menuentryswapper", "statusbars")) {
+        for (plugin in listOf("antidrag", "tileindicators", "menuentryswapper", "statusbars", "lootbeamsdeluxe")) {
             assert(plugin in ClientHudConfig.PLUGINS) { plugin }
             assertEquals("false", ClientHudConfig.get(player, "$plugin.enabled"), plugin)
         }
-        for (plugin in listOf("groundmarkers", "xptracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer")) {
+        for (plugin in listOf("groundmarkers", "xptracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "agility")) {
             assert(plugin in ClientHudConfig.PLUGINS) { plugin }
             assertEquals("true", ClientHudConfig.get(player, "$plugin.enabled"), plugin)
         }
@@ -52,6 +52,13 @@ class RuneLitePluginsConfigTests {
         assertEquals("PRAYER", ClientHudConfig.get(player, "statusbars.rightBarMode"))
         assertEquals("XP_GAINED", ClientHudConfig.get(player, "xptracker.xpPanelLabel1"))
         assertEquals("ACTIONS_LEFT", ClientHudConfig.get(player, "xptracker.xpPanelLabel4"))
+        // RUNELITE-PLUGINS-12/27: LootBeamsDeluxeConfig tier 1 / tier 8 defaults, styles as drawn here.
+        assertEquals("20000", ClientHudConfig.get(player, "lootbeamsdeluxe.tier1Value"))
+        assertEquals("100000000", ClientHudConfig.get(player, "lootbeamsdeluxe.tier8Value"))
+        assertEquals("fff5f5f5", ClientHudConfig.get(player, "lootbeamsdeluxe.tier8BeamColor"))
+        assertEquals("MODERN", ClientHudConfig.get(player, "lootbeamsdeluxe.defaultStyle"))
+        assert(ClientHudConfig.set(player, "lootbeamsdeluxe.tier3Style", "FIRE"))
+        assert(!ClientHudConfig.set(player, "lootbeamsdeluxe.tier3Style", "YAMA_METEOR"))
         assert(ClientHudConfig.set(player, "groundmarkers.fillOpacity", "255"))
         assert(!ClientHudConfig.set(player, "groundmarkers.fillOpacity", "256"))
         assert(!ClientHudConfig.set(player, "statusbars.barWidth", "41"))

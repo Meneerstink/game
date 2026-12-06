@@ -25,3 +25,20 @@ set_slayer_logic {
         }
     }
 }
+
+// RUNELITE-PLUGINS-12/30 testtooling (nachtrun 06-12): '::slayertask <amount> <task name>' sets a plain task (admin only), e.g.
+// '::slayertask 20 Cows' - for the Slayer plugin's infobox, Count on items and target highlights in a test client.
+on_command("slayertask", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    val args = player.getCommandArgs()
+    val amount = args.getOrNull(0)?.toIntOrNull()
+    val name = args.drop(1).joinToString(" ")
+    val assignment = gg.rsmod.game.model.combat.SlayerAssignment.values().firstOrNull { it.identifier.equals(name, ignoreCase = true) }
+    if (amount == null || assignment == null) {
+        player.message("Usage: ::slayertask <amount> <task name>, e.g. ::slayertask 20 Cows")
+        return@on_command
+    }
+    player.removeSlayerAssignment()
+    player.attr[gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT] = assignment.identifier
+    player.attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT] = amount
+    player.message("Slayer task set: $amount x ${assignment.identifier}.")
+}
