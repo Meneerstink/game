@@ -488,6 +488,22 @@ gg.rsmod.game.CommandServerCommands.handlers["opobj"] = { w, a ->
         if (p.gameSystem.inject(msg)) "ground op $op of $item at $x,$z for ${p.username}" else "no handler (op $op has no handler - Take is op 1)"
     }
 }
+// `dropheld <name> <item id>` (DUPE-GROND-HARDSTOP, 06-12): the real floor drop (OpHeld5Handler.drop, what the 667 Drop button runs:
+// ground item owned by the dropper), without the drop warning; 'opheld <name> 5' only runs the item plugins.
+gg.rsmod.game.CommandServerCommands.handlers["dropheld"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    val item = a.getOrNull(1)?.toIntOrNull()
+    val slot = if (p != null && item != null) p.inventory.rawItems.indexOfFirst { it?.id == item } else -1
+    if (p == null || item == null || slot < 0) "usage: dropheld <name> <item id> (item in the inventory)"
+    else {
+        // The 667 inventory drops through IfButton1Handler -> OpHeld5Handler.drop (the packet OpHeld5 has no handler here).
+        w.queue {
+            val held = p.inventory[slot]
+            if (held != null && held.id == item) gg.rsmod.game.message.handler.OpHeld5Handler.drop(p, w, held, slot)
+        }
+        "drop of $item (slot $slot) for ${p.username}"
+    }
+}
 // `ifbutton <name> <interface> <component> [option 1-10]` (N462 werklijst f): a button click through the real IfButton1Handler
 // (visibility/lock gates included), e.g. the ToA reward chest Bank-all (1188:4) after every test run.
 gg.rsmod.game.CommandServerCommands.handlers["ifbutton"] = { w, a ->

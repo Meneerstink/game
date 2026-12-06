@@ -309,6 +309,13 @@ val INTERACTING_GROUNDITEM_ATTR = AttributeKey<WeakReference<GroundItem>>()
 val GROUNDITEM_PICKUP_TRANSACTION = AttributeKey<WeakReference<ItemTransaction>>()
 
 /**
+ * Nachtrun 06-12 (dupe gap, DUPE-ECONOMIE): during on_global_item_pickup, the player the picked-up item was dropped for (the dropper
+ * of a player drop), null for world/npc items. The plugin saves the dropper and the picker at once, so a hard stop between their own
+ * autosaves can never leave the item in both saves.
+ */
+val GROUNDITEM_PICKUP_FROM = AttributeKey<gg.rsmod.game.model.PlayerUID>()
+
+/**
  * The [GameObject] that was last clicked on.
  */
 val INTERACTING_OBJ_ATTR = AttributeKey<WeakReference<out GameObject>>()

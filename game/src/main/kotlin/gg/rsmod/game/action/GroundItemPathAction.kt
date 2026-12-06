@@ -149,6 +149,8 @@ object GroundItemPathAction {
             p.world.remove(groundItem)
             p.write(SynthSoundMessage(2582, 1, 0))
             p.attr[GROUNDITEM_PICKUP_TRANSACTION] = WeakReference(add)
+            val from = groundItem.droppedFor
+            if (from != null) p.attr[gg.rsmod.game.model.attr.GROUNDITEM_PICKUP_FROM] = from else p.attr.remove(gg.rsmod.game.model.attr.GROUNDITEM_PICKUP_FROM)
             p.world.plugins.executeGlobalGroundItemPickUp(p)
             p.world
                 .getService(
