@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.items
 
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.getWildernessLevel
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -71,6 +72,25 @@ class SpellTeleportTabletTests {
         val gate = src.substringAfter("on_item_option(item = item, option = \"break\") {").substringBefore("player.teleport(")
         assertTrue("item in ANCIENT_TABLETS && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.ANCIENT)" in gate)
         assertTrue("return@on_item_option" in gate, "no tablet is used without the unlock")
+    }
+
+    @Test
+    fun `SPELER-20261205-19-11 Configure switches the Wilderness warning and Break asks first only into the Wilderness`() {
+        // OSRS Wiki 'Annakarl teleport (tablet)' (7 October 2020): Break warns before a Wilderness teleport, Configure toggles it.
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
+        assertTrue("private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET" in src)
+        assertTrue(Regex("""on_item_option\(item = tab, option = "configure"\) \{ player\.toggleWildernessWarning\(tab\) \}""").containsMatchIn(src))
+        assertTrue("persistenceKey = \"teletab_wild_warn_off_\$tab\"" in src, "the switch is saved per tablet")
+        val brk = src.substringAfter("on_item_option(item = item, option = \"break\") {").substringBefore("CONFIGURABLE.filter")
+        assertTrue("item in CONFIGURABLE && wild && player.wildernessWarningOn(item)" in brk)
+        assertTrue(brk.indexOf("options(") < brk.indexOf("== 1) {"), "teleport only after 'Teleport into the Wilderness.'")
+        // Which tablet lands in the Wilderness (OSRS: Annakarl 46, Carrallangar 19, Dareeyak 23, Ghorrock 45, Ice plateau 53).
+        val wild = setOf("ANNAKARL", "CARRALLANGAR", "DAREEYAK", "GHORROCK", "ICE_PLATEAU")
+        for (s in listOf("ANNAKARL", "CARRALLANGAR", "DAREEYAK", "GHORROCK", "KHARYRLL", "LASSAR", "PADDEWWA", "SENNTISTEN", "ICE_PLATEAU")) {
+            val area = gg.rsmod.plugins.content.magic.teleports.TeleportSpell.valueOf(s).endArea!!
+            val level = area.bottomLeft.getWildernessLevel()
+            kotlin.test.assertEquals(s in wild, level > 0, "$s landing in the Wilderness (level $level)")
+        }
     }
 
     @Test

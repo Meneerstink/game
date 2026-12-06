@@ -72,14 +72,48 @@ private val ANCIENT_TABLETS = setOf(
     Items.KHARYRLL_TELEPORT_TABLET, Items.LASSAR_TELEPORT_TABLET, Items.PADDEWWA_TELEPORT_TABLET, Items.SENNTISTEN_TELEPORT_TABLET,
 )
 
+/**
+ * SPELER-20261205-19/11 (OSRS Wiki 'Annakarl teleport (tablet)', update 7 October 2020: "Break ... will warn players if they really wish
+ * to teleport into the Wilderness. A new right-click Configure option can remove and reactivate the warning at will"; varbit 6286
+ * 'Show warning when casting: Annakarl Teleport'): the tablets with a 'Configure' option keep a warning switch per tablet (on by
+ * default). Break asks first when the warning is on and the landing area is in the Wilderness. Wording: the server's own Wilderness
+ * obelisk question (no OSRS text found - agent choice, card F).
+ */
+private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET
+
+private val WARN_KEYS = CONFIGURABLE.associateWith { tab -> gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "teletab_wild_warn_off_$tab") }
+
+fun warnKey(tab: Int) = WARN_KEYS.getValue(tab)
+
+fun Player.wildernessWarningOn(tab: Int): Boolean = (attr[warnKey(tab)] ?: 0) == 0
+
+fun Player.toggleWildernessWarning(tab: Int) {
+    val on = !wildernessWarningOn(tab)
+    attr[warnKey(tab)] = if (on) 0 else 1
+    message(if (on) "You will now be warned before this tablet teleports you into the Wilderness." else "You will no longer be warned before this tablet teleports you into the Wilderness.")
+}
+
 LOCATIONS.forEach { item, endTile ->
     on_item_option(item = item, option = "break") {
         if (item in ANCIENT_TABLETS && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.ANCIENT)) {
             player.message("You need to complete Desert Treasure to use this tablet.")
             return@on_item_option
         }
+        val wild = endTile.bottomLeft.getWildernessLevel() > 0
+        if (item in CONFIGURABLE && wild && player.wildernessWarningOn(item)) {
+            player.queue {
+                if (options("Teleport into the Wilderness.", "Stay here.", title = "Warning: this teleports you into the Wilderness.") == 1) {
+                    player.teleport(endTile, item)
+                }
+            }
+            return@on_item_option
+        }
         player.teleport(endTile, item)
     }
+}
+
+CONFIGURABLE.filter { tab -> world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, tab).inventoryMenu.any { it?.lowercase() == "configure" } }.forEach { tab ->
+    on_item_option(item = tab, option = "configure") { player.toggleWildernessWarning(tab) }
 }
 
 fun Player.teleport(
