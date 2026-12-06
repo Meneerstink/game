@@ -404,6 +404,8 @@ object ClientHudConfig {
             choice("menuentryswapper.bankDepositShiftClick", "OFF", "OFF", "DEPOSIT_1", "DEPOSIT_5", "DEPOSIT_10", "DEPOSIT_X", "DEPOSIT_ALL", "EXTRA_OP"),
             bool("menuentryswapper.leftClickCustomization", true),
             bool("menuentryswapper.shiftClickCustomization", true),
+            bool("menuentryswapper.objectLeftClickCustomization", true),
+            bool("menuentryswapper.npcLeftClickCustomization", true),
             bool("menuentryswapper.objectShiftClickWalkHere", false),
             bool("menuentryswapper.npcShiftClickWalkHere", false),
             bool("menuentryswapper.groundItemShiftClickWalkHere", false),
