@@ -422,7 +422,7 @@ class GoldenCombatVectorsTests {
                 val ours = MagicCombatFormula.getAccuracy(attacker, target, 1.0)
                 val osrs = chance(a, d)
                 val maxOurs = MagicCombatFormula.getMaxHit(attacker, target, 1.0, 1.0)
-                val maxOsrs = floor(base * (1000 + dmg) / 1000.0)
+                val maxOsrs = floor(base * (1000 + dmg + (if (augury) 40 else 0)) / 1000.0) // Augury +4% magic damage (Maximum magic hit)
                 rows += "magic\t$lvl\t$bonus\t${spell.name}\t$dmg\t${if (augury) "AUGURY" else "-"}\t$def/$tMagic\t$mdef\tACCURATE\t${"%.4f".format(ours)}\t${"%.4f".format(osrs)}\t$maxOurs\t$maxOsrs"
                 if (kotlin.math.abs(ours - osrs) > 1e-9 || maxOurs != maxOsrs) wrong += rows.last()
                 n++
