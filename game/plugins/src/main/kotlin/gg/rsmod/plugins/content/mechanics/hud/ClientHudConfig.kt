@@ -392,6 +392,11 @@ object ClientHudConfig {
             choice("xptracker.progressBarLabel", "PERCENTAGE", *XP_BAR_LABELS),
             choice("xptracker.progressBarTooltipLabel", "TIME_TO_LEVEL", *XP_BAR_LABELS),
             bool("xptracker.prioritizeRecentXpSkills", false),
+            // 06-12 nachtrun (blok 4 'sidebar exercise' -> "hud: 'xptracker.onScreenDisplayModeBottom' cannot be 'TIME_TO_LEVEL'"): the
+            // client had these three (12/15 saveState, 12/21 on-screen overlay lines) but the server refused and never saved them.
+            choice("xptracker.onScreenDisplayMode", "XP_GAINED", *XP_PANEL_LABELS),
+            choice("xptracker.onScreenDisplayModeBottom", "XP_HOUR", *XP_PANEL_LABELS),
+            bool("xptracker.saveState", true),
             // RUNELITE-PLUGINS-12/03: RuneLite MenuEntrySwapperConfig, MenuEntrySwapperPlugin enabledByDefault = false.
             bool("menuentryswapper.enabled", false),
             bool("menuentryswapper.swapAdmire", true),

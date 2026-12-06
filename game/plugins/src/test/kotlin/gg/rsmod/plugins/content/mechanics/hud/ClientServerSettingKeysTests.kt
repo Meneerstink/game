@@ -1,0 +1,33 @@
+package gg.rsmod.plugins.content.mechanics.hud
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/**
+ * 06-12 nachtrun (blok 4): the client's 78 Plugins pages had three XP tracker settings the server did not know, so every change
+ * came back as "hud: 'xptracker.onScreenDisplayModeBottom' cannot be ..." and was never saved. Every setting a client page offers
+ * (RspsHudConfig: bool/choice/colour/integer/... (plugin, "key", ...)) must be a server setting or a mirrored key.
+ */
+class ClientServerSettingKeysTests {
+    private val client = File("C:/RSPS/2011scape-client/2011scape-client/runescape/src/main/java/RspsHudConfig.java")
+
+    @Test
+    fun `every setting on a client plugin page is known to the server`() {
+        if (!client.isFile) return // the client repository is not on this machine
+        val known = ClientHudConfig.SETTINGS.map { it.key }.toSet()
+        val plugin = HashMap<String, String>()
+        val missing = ArrayList<String>()
+        val decl = Regex("""String\s+(\w+)\s*=\s*"(\w+)"""")
+        val call = Regex("""\b(bool|choice|colour|integer)\(\s*(\w+)\s*,\s*"(\w+)"\s*,""")
+        client.readLines().forEach { line ->
+            decl.find(line)?.let { plugin[it.groupValues[1]] = it.groupValues[2] }
+            call.find(line)?.let { m ->
+                val owner = plugin[m.groupValues[2]] ?: return@let
+                val key = "$owner.${m.groupValues[3]}"
+                if (key !in known && !ClientHudConfig.mirrored(key)) missing += key
+            }
+        }
+        assertTrue(missing.isEmpty(), "client settings the server refuses: $missing")
+    }
+}
