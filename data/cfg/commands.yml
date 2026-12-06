@@ -317,6 +317,10 @@
   rank: admin
   usage: "::empty [all]"
   description: "Empty your inventory; 'all' also removes everything you wear."
+- name: setcharges
+  rank: admin
+  usage: "::setcharges forging|binding|clay <n>"
+  description: "Set the charges of your ring of forging, binding necklace or bracelet of clay (test: break one in one action)."
   example: "::empty all"
 - name: equ
   rank: admin

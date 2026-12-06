@@ -91,6 +91,41 @@ class BankBehaviourTests {
         assertEquals(0, player.inventory.getItemCount(199))
     }
 
+    /** SPELER-20261205-2/11 (OSRS Wiki 'Plank sack' / 'Container items': empties into the bank). */
+    @Test
+    fun `SPELER-20261205-2-11 Empty on the plank sack with the bank open puts the planks in the bank`() {
+        val mh = gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes
+        val player = newPlayer()
+        every { player.interfaces.isVisible(Bank.BANK_INTERFACE_ID) } returns true
+        player.inventory.add(mh.PLANK_SACK, 1)
+        player.inventory.add(Items.OAK_PLANK, 4)
+        player.inventory.add(Items.MAHOGANY_PLANK, 2)
+        mh.fillSack(player)
+        assertEquals(0, player.inventory.getItemCount(Items.OAK_PLANK), "the planks went into the sack")
+        mh.emptySack(player)
+        assertEquals(4, player.bank.getItemCount(Items.OAK_PLANK))
+        assertEquals(2, player.bank.getItemCount(Items.MAHOGANY_PLANK))
+        assertEquals(0, player.inventory.getItemCount(Items.OAK_PLANK), "nothing goes to the inventory")
+        val slot = player.inventory.getItemIndex(mh.PLANK_SACK, skipAttrItems = false)
+        assertEquals(0, mh.sackContents(player.inventory[slot]).sum(), "the sack is empty")
+    }
+
+    @Test
+    fun `SPELER-20261205-2-11 a full bank keeps the planks in the plank sack`() {
+        val mh = gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes
+        val full = ItemContainer(DEFINITIONS, 1, ContainerStackType.STACK)
+        full[0] = Item(Items.COINS_995, 1)
+        val player = newPlayer(full)
+        every { player.interfaces.isVisible(Bank.BANK_INTERFACE_ID) } returns true
+        player.inventory.add(mh.PLANK_SACK, 1)
+        player.inventory.add(Items.OAK_PLANK, 3)
+        mh.fillSack(player)
+        mh.emptySack(player)
+        assertEquals(0, player.bank.getItemCount(Items.OAK_PLANK))
+        val slot = player.inventory.getItemIndex(mh.PLANK_SACK, skipAttrItems = false)
+        assertEquals(3, mh.sackContents(player.inventory[slot])[1], "the 3 oak planks stay in the sack")
+    }
+
     @Test
     fun `SPELER-20261205-2-09 without the bank open Empty still takes the herbs out into the inventory`() {
         val sacks = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
