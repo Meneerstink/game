@@ -120,6 +120,25 @@ on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17) p@{
         return@p
     }
 
+    // SPELER-20261205-2/07: op7 / op8 = Eat/Drink and Wear/Wield, the same routes as in the bank side inventory (and the inventory).
+    when (BankOptions.bankItemAction(opcode)) {
+        BankOptions.BankItemAction.CONSUME -> {
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+            player.attr[INTERACTING_ITEM_SLOT] = slot
+            world.plugins.executeItem(player, item.id, 1)
+            return@p
+        }
+        BankOptions.BankItemAction.EQUIP -> {
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+            player.attr[INTERACTING_ITEM_SLOT] = slot
+            gg.rsmod.game.action.EquipAction.equip(player, item, slot)
+            return@p
+        }
+        null -> {}
+    }
+
     val amount = Bank.depositBoxAmount(opcode, player.inventory.getItemCount(item.id)) ?: return@p
     if (amount == -1) {
         player.queue(TaskPriority.WEAK) {

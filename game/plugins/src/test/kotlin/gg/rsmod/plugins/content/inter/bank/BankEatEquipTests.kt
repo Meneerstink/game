@@ -37,4 +37,18 @@ class BankEatEquipTests {
         assertTrue("executeItem(player, item.id, 1)" in block.substringBefore("EQUIP ->"), "consume = inventory option 1")
         assertTrue("EquipAction.equip(player, item, slot)" in block.substringAfter("EQUIP ->"), "equip = the inventory equip route")
     }
+
+    @Test
+    fun `SPELER-20261205-2-07 the deposit box allows ops 7 and 8 and routes them like the bank`() {
+        val events = Bank.DEPOSIT_BOX_EVENTS
+        assertEquals(1150, events and 1150, "old deposit/examine bits kept")
+        assertTrue(events and 0x80 != 0 && events and 0x100 != 0, "op7 / op8 allowed on 11:17")
+        val bank = File("src/main/kotlin/gg/rsmod/plugins/content/inter/bank/Bank.kt").readText()
+        assertTrue("component = 17, to = 27, setting = DEPOSIT_BOX_EVENTS" in bank, "openDepositBox sends the new events")
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/inter/bank/bank.plugin.kts").readText()
+        val box = src.substringAfter("on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17)").substringBefore("Bank.depositBoxAmount(")
+        assertTrue("BankOptions.bankItemAction(opcode)" in box, "deposit box checks eat/equip before depositing")
+        assertTrue("executeItem(player, item.id, 1)" in box.substringBefore("EQUIP ->"), "consume = inventory option 1")
+        assertTrue("EquipAction.equip(player, item, slot)" in box.substringAfter("EQUIP ->"), "equip = the inventory equip route")
+    }
 }

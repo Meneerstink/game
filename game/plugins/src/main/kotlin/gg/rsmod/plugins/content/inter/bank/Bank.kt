@@ -55,6 +55,9 @@ class Bank {
         const val DEPOSIT_BOB_COMPONENT = 37
         const val DEPOSIT_BOX_BOB_COMPONENT = 22
 
+        /** 11:17 events: ops 1-6 + op10 (1150, Novite) + ops 7 / 8 (eat/drink, wear/wield - SPELER-20261205-2/07). */
+        const val DEPOSIT_BOX_EVENTS = 1150 or 0x80 or 0x100
+
         /** 762:117 op1 'Show Equipment Stats' (icon 762:118). */
         const val EQUIPMENT_STATS_COMPONENT = 117
         const val EQUIPMENT_STATS_ICON_COMPONENT = 118
@@ -585,7 +588,9 @@ class Bank {
                 "Deposit-All",
                 "Deposit-X",
             )
-            player.setEvents(interfaceId = DEPOSIT_BOX_INTERFACE_ID, component = 17, to = 27, setting = 1150)
+            // SPELER-20261205-2/07 (OSRS Update:Eating in the Bank: also "while the ... Deposit Box interfaces are open"): ops 7 / 8 =
+            // the item's own Eat/Drink and Wear/Wield, filled in by the 78 client's script 153 for this grid only (RspsBank).
+            player.setEvents(interfaceId = DEPOSIT_BOX_INTERFACE_ID, component = 17, to = 27, setting = DEPOSIT_BOX_EVENTS)
         }
 
         /**

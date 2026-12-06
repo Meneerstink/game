@@ -1822,6 +1822,11 @@ on_command("hit", Privilege.ADMIN_POWER) {
 }
 
 on_command("bank", Privilege.ADMIN_POWER) {
+    // SPELER-20261205-2/07: '::bank box' = the deposit box screen (scenario Bank/SPELER-20261205-2-07 without walking to one).
+    if (player.getCommandArgs().firstOrNull()?.lowercase() == "box") {
+        gg.rsmod.plugins.content.inter.bank.Bank.openDepositBox(player)
+        return@on_command
+    }
     player.openBank()
 }
 
