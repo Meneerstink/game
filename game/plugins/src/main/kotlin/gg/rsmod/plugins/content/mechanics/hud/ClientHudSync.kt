@@ -67,6 +67,7 @@ object ClientHudSync {
     /** A fresh session (login / relog): the client starts empty, so everything is sent again. */
     fun reset(player: Player) {
         player.attr[STATE] = State()
+        SlayerHud.reset(player) // RUNELITE-PLUGINS-12/30: the client starts without a task
     }
 
     fun tick(player: Player) {
@@ -112,6 +113,9 @@ object ClientHudSync {
             ClientHud.send(player, bossBar)
             state.bossBar = bossBar
         }
+
+        // RUNELITE-PLUGINS-12/30: the Slayer plugin's task + the npcs in view that count for it.
+        SlayerHud.tick(player)
     }
 
     /**

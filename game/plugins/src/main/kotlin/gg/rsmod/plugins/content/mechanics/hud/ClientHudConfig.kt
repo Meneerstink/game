@@ -482,11 +482,49 @@ object ClientHudConfig {
             bool("coxtimers.showIcePopTime", true),
             bool("coxtimers.showOlmPhaseTimers", true),
             bool("coxtimers.showMuttadileTreeCutTime", true),
+            // RUNELITE-PLUGINS-12/28 (nachtrun 06-12): RuneLite NpcIndicatorsConfig, NpcIndicatorsPlugin enabled by default. The
+            // "NPCs to highlight" list stays in the client (npcindicators.properties), as the Ground Markers do.
+            bool("npcindicators.enabled", true),
+            bool("npcindicators.highlightHull", true),
+            bool("npcindicators.highlightTile", false),
+            bool("npcindicators.highlightTrueTile", false),
+            bool("npcindicators.highlightSouthWestTile", false),
+            bool("npcindicators.highlightSouthWestTrueTile", false),
+            bool("npcindicators.highlightOutline", false),
+            color("npcindicators.npcColor", "ff00ffff"),
+            color("npcindicators.fillColor", "1400ffff"),
+            decimal("npcindicators.borderWidth", 2.0),
+            int("npcindicators.outlineFeather", 0, min = 0, max = 4),
+            bool("npcindicators.drawNames", false),
+            bool("npcindicators.drawMinimapNames", false),
+            choice("npcindicators.highlightMenuStyle", "NONE", "NONE", "LEVEL", "NAME", "BOTH"),
+            bool("npcindicators.ignoreDeadNpcs", true),
+            color("npcindicators.deadNpcMenuColor", "00000000"),
+            bool("npcindicators.ignorePets", true),
+            // RUNELITE-PLUGINS-12/29: RuneLite NpcAggroAreaConfig, NpcAggroAreaPlugin enabled by default ("NPC names" = client text).
+            bool("npcunaggroarea.enabled", true),
+            bool("npcunaggroarea.npcUnaggroAlwaysActive", false),
+            bool("npcunaggroarea.npcUnaggroShowTimer", true),
+            bool("npcunaggroarea.npcUnaggroShowAreaLines", false),
+            color("npcunaggroarea.npcAggroAreaColor", "64ffff00"),
+            color("npcunaggroarea.npcUnaggroAreaColor", "ffffff00"),
+            bool("npcunaggroarea.notifyExpire", false),
+            bool("npcunaggroarea.hideIfOutOfCombat", false),
+            bool("npcunaggroarea.showOnSlayerTask", false),
+            // RUNELITE-PLUGINS-12/30: RuneLite SlayerConfig, SlayerPlugin enabled by default (SlayerHud sends the task + targets).
+            bool("slayer.enabled", true),
+            bool("slayer.infobox", true),
+            bool("slayer.itemoverlay", true),
+            int("slayer.statTimeout", 5, min = 0, max = 60),
+            bool("slayer.highlightHull", false),
+            bool("slayer.highlightTile", false),
+            bool("slayer.highlightOutline", false),
+            color("slayer.targetColor", "ffff0000"),
         ) + KEYBIND_TABS.map { (tab, key) -> choice("keybinding.$tab", key, *KEYBIND_KEYS) }
 
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

@@ -25,7 +25,7 @@ class RuneLitePluginsConfigTests {
             assert(plugin in ClientHudConfig.PLUGINS) { plugin }
             assertEquals("false", ClientHudConfig.get(player, "$plugin.enabled"), plugin)
         }
-        for (plugin in listOf("groundmarkers", "xptracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers")) {
+        for (plugin in listOf("groundmarkers", "xptracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer")) {
             assert(plugin in ClientHudConfig.PLUGINS) { plugin }
             assertEquals("true", ClientHudConfig.get(player, "$plugin.enabled"), plugin)
         }
