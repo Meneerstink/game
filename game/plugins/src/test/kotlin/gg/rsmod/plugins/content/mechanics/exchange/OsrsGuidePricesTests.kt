@@ -89,6 +89,27 @@ class OsrsGuidePricesTests {
     }
 
     @Test
+    fun `GE-HANDEL-AUDIT-0612-02 a one-sided 1 gp hour gives way to the guide price`() {
+        // Restore potion(2): checked-in hourly 1 gp (one buy), Jagex guide 44 -> 44. A real 1 gp item (guide 1) stays 1; a real
+        // hourly price above 1 keeps winning over the guide.
+        val guide = OsrsGuidePrices.Table(mapOf("Restore potion(2)" to 44, "Arrow shaft" to 1, "Lobster" to 97), "test")
+        val book = OsrsPriceBook(
+            hourly = mapOf(129 to 1, 52 to 1, 379 to 120),
+            idMap = mapOf(129 to 129, 52 to 52, 379 to 379),
+            osrsNames = mapOf(129 to "Restore potion(2)", 52 to "Arrow shaft", 379 to "Lobster"),
+            guide = guide,
+        )
+        fun def(id: Int, name: String) = ItemDef(id).also { it.name = name }
+        assertEquals(44, book.price(def(129, "Restore potion (2)")))
+        assertEquals(1, book.price(def(52, "Arrow shaft")))
+        assertEquals(120, book.price(def(379, "Lobster")))
+        // The checked-in data: Restore potion(2) is no longer 1 gp.
+        val real = OsrsPriceBook.checkedIn()
+        assertEquals(1, real.hourly[129], "precondition: the checked-in hourly price of Restore potion(2) is the 1 gp hour")
+        assertEquals(44, real.price(def(129, "Restore potion (2)")))
+    }
+
+    @Test
     fun `the Grand Exchange selection uses the OSRS seed before any trade`() {
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/exchange/GrandExchangeInterface.kt").readText()
         // N445: the seed comes from GePrice.seed through the service (OsrsGuidePrices.seed, except a set = its components).

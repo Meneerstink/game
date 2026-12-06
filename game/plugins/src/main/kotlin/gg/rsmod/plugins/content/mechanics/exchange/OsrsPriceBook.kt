@@ -33,8 +33,13 @@ class OsrsPriceBook(
     fun price(def: ItemDef): Int? {
         val osrsId = osrsIdOf(def)
         if (osrsId != null) {
-            hourly[osrsId]?.takeIf { it > 0 }?.let { return it }
-            osrsNames[osrsId]?.let { guide.price(it) }?.takeIf { it > 0 }?.let { return it }
+            val hour = hourly[osrsId]?.takeIf { it > 0 }
+            val guided = osrsNames[osrsId]?.let { guide.price(it) }?.takeIf { it > 0 }
+            // GE-HANDEL-AUDIT-0612/02: an hourly average of 1 gp is a one-sided hour with almost no trades (Restore potion(2): one
+            // buy at 1 gp, guide 44) - the Jagex guide price is then the better OSRS price.
+            if (hour != null && !(hour <= 1 && guided != null && guided > hour)) return hour
+            guided?.let { return it }
+            hour?.let { return it }
         }
         return guide.price(def.name)?.takeIf { it > 0 }
             ?: OsrsGuidePrices.RENAMED_IN_OSRS[def.id]?.let { guide.price(it) }?.takeIf { it > 0 }
