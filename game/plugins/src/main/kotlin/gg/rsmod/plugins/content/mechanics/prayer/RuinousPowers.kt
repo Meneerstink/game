@@ -95,7 +95,7 @@ object RuinousPowers {
     ): String? =
         when {
             // N503 D1: Protect Item does not work in Deadman Mode.
-            prayer == RuinousPrayer.PROTECT_ITEM -> ProtectItemDisabled.MESSAGE
+            prayer == RuinousPrayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(player) -> ProtectItemDisabled.MESSAGE
             player.skills.getMaxLevel(Skills.PRAYER) < prayer.level -> "You need a Prayer level of at least ${prayer.level} to use ${prayer.named}."
             prayer.group == RuinousPrayer.Group.OVERHEAD && Prayers.overheadsDisabled(player) -> "You cannot use overhead prayers right now."
             else -> null
@@ -155,7 +155,7 @@ object RuinousPowers {
         playSound: Boolean = true,
     ) {
         if (isActive(player, prayer)) return
-        if (prayer == RuinousPrayer.PROTECT_ITEM) {
+        if (prayer == RuinousPrayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(player)) { // DOOD-HOUDEN-WENS/06
             player.syncVarp(RuinousPowersCacheTool.ACTIVE_VARP)
             return
         }

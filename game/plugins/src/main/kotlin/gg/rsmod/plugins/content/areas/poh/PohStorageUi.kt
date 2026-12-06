@@ -158,6 +158,12 @@ object PohStorageUi {
         // BUTLER-DMM-CHECK/08 (Deadman leak, 06-12): the costume-room storage is a bank-like safe store - a skulled player may not put
         // items in it, exactly like the banks of a guarded area (a house counts as one, PlayerHouse SAFE ZONE) and the butler.
         if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyBank(player)) return
+        // BUTLER-DMM-CHECK/08 (06-12): and the Deadman rule of every bank - nothing worth 20,000+ within 24 seconds of combat.
+        val value = gg.rsmod.plugins.content.mechanics.pvp.LootKeys.value(player.world, carried.map { gg.rsmod.game.model.item.Item(it) })
+        if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.blocksDeposit(player, value)) {
+            player.message("You can't store items worth 20,000 coins or more so soon after combat.")
+            return
+        }
         carried.forEach { id ->
             if (player.inventory.remove(id).hasSucceeded()) PohStorage.put(player, set.family, id)
         }

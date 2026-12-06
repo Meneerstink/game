@@ -178,6 +178,16 @@ on_command("allsigils", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     player.message("$added of ${Sigil.values().size} sigils added to your bank.")
 }
 
+// DOOD-HOUDEN-WENS/06 test aid (admin): '::attunesigil <number>' puts that unattuned sigil in the first free slot and attunes it as at a bank.
+on_command("attunesigil", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    val number = player.getCommandArgs().firstOrNull()?.toIntOrNull() ?: return@on_command
+    val sigil = Sigil.values().firstOrNull { it.number == number } ?: return@on_command player.message("No sigil $number.")
+    val slot = player.inventory.rawItems.indexOfFirst { it == null }
+    if (slot < 0) return@on_command player.message("No free inventory slot.")
+    player.inventory[slot] = gg.rsmod.game.model.item.Item(sigil.unattunedId)
+    player.message("attunesigil ${sigil.label}: ${Sigils.attune(player, slot, true)}")
+}
+
 on_command("sigils") {
     Sigils.overview(player).forEach { player.message(it) }
     AttunedSigilsUi.open(player)

@@ -627,8 +627,9 @@ object AncientCurses {
         val player = task.player
         when (slot) {
             AncientCurse.PROTECT_ITEM_SLOT -> {
-                // N503 D1: Protect Item does not work in Deadman Mode - the curse slot says so too.
-                if (player.attr[UNLOCKED_ATTR] == true) {
+                // N503 D1: Protect Item does not work in Deadman Mode - the curse slot says so too (DOOD-HOUDEN-WENS/06: it
+                // does with the Guardian Angel attuned).
+                if (player.attr[UNLOCKED_ATTR] == true && !ProtectItemDisabled.allowed(player)) {
                     player.setVarbit(AncientCurse.PROTECT_ITEM_VARBIT, 0)
                     ProtectItemDisabled.refuse(player)
                     return

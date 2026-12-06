@@ -352,7 +352,7 @@ object Prayers {
         prayer: Prayer,
     ): Boolean {
         // N98: a missing prayer scroll / Defence level goes through the queued path, which shows the refusal box.
-        if (p.lock.delaysPrayer() || prayer == Prayer.PROTECT_ITEM || p.skills.getMaxLevel(Skills.PRAYER) < prayer.level || knightWavesRefusal(p, prayer) != null ||
+        if (p.lock.delaysPrayer() || (prayer == Prayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(p)) || p.skills.getMaxLevel(Skills.PRAYER) < prayer.level || knightWavesRefusal(p, prayer) != null ||
             PrayerScrolls.refusal(p, prayer) != null
         ) {
             return false
@@ -419,7 +419,8 @@ object Prayers {
         prayer: Prayer,
     ) {
         // N503 D1: no route switches Protect Item on (quick sets, curses, scripts); the clicks are refused in checkRequirements.
-        if (prayer == Prayer.PROTECT_ITEM) {
+        // DOOD-HOUDEN-WENS/06: except with the Guardian Angel attuned.
+        if (prayer == Prayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(p)) {
             p.syncVarp(ACTIVE_PRAYERS_VARP)
             return
         }
@@ -666,8 +667,9 @@ object Prayers {
     ): Boolean {
         val p = it.player
 
-        // N503 D1: Protect Item does not work in Deadman Mode (OSRS High Risk), at any Prayer level.
-        if (prayer == Prayer.PROTECT_ITEM) {
+        // N503 D1: Protect Item does not work in Deadman Mode (OSRS High Risk), at any Prayer level - unless the Guardian Angel is
+        // attuned (DOOD-HOUDEN-WENS/06, owner 06-12).
+        if (prayer == Prayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(p)) {
             p.syncVarp(ACTIVE_PRAYERS_VARP)
             ProtectItemDisabled.refuse(p)
             return false
