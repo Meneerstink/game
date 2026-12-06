@@ -307707,3 +307707,45 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25742
+  name: "Draynor manor teleport"
+  examine: "A teleport to Draynor Manor."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25743
+  name: "Mind altar teleport"
+  examine: "A teleport to the Mind Altar."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25744
+  name: "Salve graveyard teleport"
+  examine: "A teleport to the Salve graveyard."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25745
+  name: "Fenkenstrain's castle teleport"
+  examine: "A teleport to Fenkenstrain's Castle."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25746
+  name: "West ardougne teleport"
+  examine: "A teleport to West Ardougne."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25747
+  name: "Harmony island teleport"
+  examine: "A teleport to Harmony Island."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25748
+  name: "Cemetery teleport"
+  examine: "A teleport to the Cemetery in level 31 Wilderness."
+  tradeable: true
+  weight: 0.0
+  equipment: null

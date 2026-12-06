@@ -146,6 +146,11 @@ object OsrsItemImportTool {
             // SPELER-20261205-19/09: the Ancient (gameval TABLET_ANNAKARL..TABLET_SENNTISTEN 12775-12782) and Lunar (LUNAR_TABLET_*_TELEPORT
             // 24949-24963, odd ids) teleport tablets; their Break lands where the spell of the same name does (TeleportSpell).
             "p48-spell-tabs" to (12775..12782).map { Spec(it) } + (24949..24963 step 2).map { Spec(it) },
+            // SPELER-20261205-19/10: the Arceuus teleport tablets whose landing area exists on this map (gameval TELETAB_DRAYNOR_MANOR 19615,
+            // TELETAB_MIND_ALTAR 19617, TELETAB_SALVE 19619, TELETAB_FENK 19621, TELETAB_WESTARDY 19623, TELETAB_HARMONY 19625,
+            // TELETAB_CEMETERY 19627). Not: Arceuus library 19613 / Battlefront 22949 (Kourend) and Volcanic mine 21541 (Fossil Island)
+            // - no such map here; Ape atoll 19631 (dungeon landing + Monkey Madness, open).
+            "p48-arceuus-tabs" to (19615..19627 step 2).map { Spec(it) },
             // DMM-ITEMS Soulflame horn Entice: hidden hand-object of seqs 12158/12159 (gameval ItemID.SOULFLAME_HORN_SPECIAL_DUMMY 30762),
             // imported before OsrsFxImportTool p48-soulflame so the sequences keep it (cache2762).
             "p48-soulflame-dummy" to listOf(Spec(30762)),
