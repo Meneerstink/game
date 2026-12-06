@@ -21,8 +21,8 @@ import gg.rsmod.game.tools.importer.QuestListSettingsInterfaceImportTool as Ui
  * (OSRS Wiki Settings#Quest_List; hide rules 1-op-1 from OSRS script 3238 [proc,questlist_hide_quest]).
  *
  * Agent choices (owner to check, register/bugs/QUEST-FILTER-KNOP.txt): 'lack the requirements' = a bracket not reached yet or a
- * quest of [QuestTab.REQUIREMENTS] not done, default 'Show as unavailable' (the grey the list always had); 'recommended stats' has no
- * data here yet and changes nothing; Storyline sorts like Classic (the brackets are our storylines); Large = b12.
+ * quest of [QuestTab.REQUIREMENTS] not done, default 'Show as unavailable' (the grey the list always had); 'recommended stats' = the
+ * OSRS Wiki recommended levels ([RECOMMENDED], default 'Show as normal'); Storyline sorts like Classic (the brackets are our storylines); Large = b12.
  */
 object QuestListSettings {
     /** All values in one saved line: index = [Ui.SETTINGS] index (dropdown option, check 0/1, colour rgb). */
@@ -415,6 +415,126 @@ object QuestListSettings {
 
     fun isMini(name: String) = META[name]?.mini == true
 
+    /**
+     * OSRS recommended stats per quest (OSRS Wiki quest 'Details' |recommended=, read 06-12; skill id, -1 = combat level). Quests
+     * without an entry recommend nothing, so they never lack the recommended stats.
+     */
+    val RECOMMENDED: Map<String, Map<Int, Int>> =
+        mapOf(
+            "A Night at the Theatre" to mapOf(-1 to 95),
+            "A Soul's Bane" to mapOf(-1 to 30),
+            "A Taste of Hope" to mapOf(-1 to 70),
+            "Another Slice of H.A.M." to mapOf(-1 to 35),
+            "Beneath Cursed Sands" to mapOf(-1 to 85),
+            "Between a Rock..." to mapOf(-1 to 50),
+            "Big Chompy Bird Hunting" to mapOf(-1 to 25),
+            "Biohazard" to mapOf(-1 to 10),
+            "Black Knights' Fortress" to mapOf(-1 to 15),
+            "Cabin Fever" to mapOf(-1 to 35),
+            "Clock Tower" to mapOf(-1 to 15),
+            "Cold War" to mapOf(-1 to 30),
+            "Contact!" to mapOf(-1 to 70, 16 to 50, 17 to 50, 5 to 40),
+            "Creature of Fenkenstrain" to mapOf(-1 to 30),
+            "Darkness of Hallowvale" to mapOf(-1 to 50, 5 to 43),
+            "Death to the Dorgeshuun" to mapOf(-1 to 30),
+            "Defender of Varrock" to mapOf(-1 to 65),
+            "Demon Slayer" to mapOf(-1 to 15),
+            "Desert Treasure" to mapOf(-1 to 70),
+            "Desert Treasure II" to mapOf(-1 to 100),
+            "Devious Minds" to mapOf(-1 to 30),
+            "Doric's Quest" to mapOf(14 to 15),
+            "Dragon Slayer" to mapOf(-1 to 45, 6 to 33, 5 to 37),
+            "Dragon Slayer II" to mapOf(-1 to 100, 4 to 75),
+            "Druidic Ritual" to mapOf(-1 to 10),
+            "Eadgar's Ruse" to mapOf(-1 to 50, 16 to 47),
+            "Eagles' Peak" to mapOf(-1 to 10, 16 to 25),
+            "Elemental Workshop I" to mapOf(-1 to 15),
+            "Elemental Workshop II" to mapOf(-1 to 15),
+            "Enakhra's Lament" to mapOf(-1 to 25),
+            "Enlightened Journey" to mapOf(11 to 60),
+            "Family Crest" to mapOf(-1 to 55),
+            "Fight Arena" to mapOf(-1 to 50),
+            "Ghosts Ahoy" to mapOf(-1 to 15, 16 to 58),
+            "Grim Tales" to mapOf(-1 to 55, 5 to 43),
+            "Haunted Mine" to mapOf(-1 to 50, 16 to 50, 5 to 40, 14 to 55),
+            "Hazeel Cult" to mapOf(-1 to 10),
+            "Heroes' Quest" to mapOf(-1 to 50),
+            "His Faithful Servants" to mapOf(-1 to 70),
+            "Holy Grail" to mapOf(-1 to 50, 14 to 40),
+            "Horror from the Deep" to mapOf(5 to 40, -1 to 50, 6 to 13),
+            "Icthlarin's Little Helper" to mapOf(-1 to 50, 16 to 35),
+            "In Aid of the Myreque" to mapOf(-1 to 45),
+            "In Search of the Myreque" to mapOf(-1 to 45, 5 to 43),
+            "Jungle Potion" to mapOf(-1 to 20),
+            "Land of the Goblins" to mapOf(-1 to 65),
+            "Legends' Quest" to mapOf(-1 to 65, 16 to 50, 17 to 50, 14 to 52, 2 to 50),
+            "Lost City" to mapOf(-1 to 45, 6 to 39, 9 to 40),
+            "Lunar Diplomacy" to mapOf(-1 to 50),
+            "Mage Arena II" to mapOf(-1 to 80),
+            "Making Friends with My Arm" to mapOf(-1 to 65),
+            "Merlin's Crystal" to mapOf(-1 to 20),
+            "Monkey Madness" to mapOf(-1 to 65, 5 to 43),
+            "Monkey Madness II" to mapOf(-1 to 90),
+            "Mountain Daughter" to mapOf(-1 to 40),
+            "Mourning's Ends Part I" to mapOf(-1 to 60),
+            "Mourning's Ends Part II" to mapOf(-1 to 65, 16 to 75, 5 to 43, 20 to 65),
+            "My Arm's Big Adventure" to mapOf(-1 to 55, 5 to 43, 6 to 61),
+            "Nature Spirit" to mapOf(-1 to 20),
+            "Observatory Quest" to mapOf(-1 to 20, 16 to 23, 4 to 24, 2 to 28),
+            "Olaf's Quest" to mapOf(-1 to 50, 16 to 50),
+            "One Small Favour" to mapOf(-1 to 45),
+            "Priest in Peril" to mapOf(-1 to 15),
+            "Prince Ali Rescue" to mapOf(-1 to 10),
+            "Recruitment Drive" to mapOf(-1 to 10, 2 to 5),
+            "Regicide" to mapOf(-1 to 60),
+            "Roving Elves" to mapOf(-1 to 60, 4 to 60, 17 to 50),
+            "Royal Trouble" to mapOf(-1 to 50, 5 to 43),
+            "Rum Deal" to mapOf(-1 to 50),
+            "Scorpion Catcher" to mapOf(-1 to 40),
+            "Secrets of the North" to mapOf(-1 to 85),
+            "Shades of Mort'ton" to mapOf(-1 to 25),
+            "Shadow of the Storm" to mapOf(-1 to 50),
+            "Shield of Arrav" to mapOf(-1 to 10),
+            "Shilo Village" to mapOf(-1 to 65, 5 to 43, 6 to 39),
+            "Sins of the Father" to mapOf(-1 to 95),
+            "Song of the Elves" to mapOf(-1 to 95, 6 to 80, 5 to 40),
+            "Spirits of the Elid" to mapOf(-1 to 40),
+            "Swan Song" to mapOf(-1 to 60),
+            "Tai Bwo Wannai Trio" to mapOf(11 to 30, 4 to 42, 16 to 53, 2 to 21),
+            "Temple of Ikov" to mapOf(-1 to 45, 5 to 37),
+            "The Curse of Arrav" to mapOf(-1 to 85),
+            "The Feud" to mapOf(-1 to 40),
+            "The Fremennik Exiles" to mapOf(-1 to 80),
+            "The Fremennik Isles" to mapOf(-1 to 50, 16 to 40, 5 to 43),
+            "The Fremennik Trials" to mapOf(-1 to 40, 16 to 48),
+            "The General's Shadow" to mapOf(-1 to 60),
+            "The Giant Dwarf" to mapOf(13 to 50, 14 to 55),
+            "The Golem" to mapOf(8 to 35, 21 to 5),
+            "The Grand Tree" to mapOf(-1 to 50),
+            "The Great Brain Robbery" to mapOf(-1 to 60),
+            "The Knight's Sword" to mapOf(-1 to 20),
+            "The Restless Ghost" to mapOf(-1 to 10),
+            "The Slug Menace" to mapOf(-1 to 35),
+            "The Tourist Trap" to mapOf(-1 to 20),
+            "Tree Gnome Village" to mapOf(-1 to 45),
+            "Troll Romance" to mapOf(-1 to 50),
+            "Troll Stronghold" to mapOf(-1 to 50, 5 to 43, 17 to 30),
+            "Underground Pass" to mapOf(-1 to 60, 16 to 50, 17 to 50, 5 to 43),
+            "Vampyre Slayer" to mapOf(-1 to 20),
+            "Wanted!" to mapOf(-1 to 15),
+            "Watchtower" to mapOf(-1 to 35, 5 to 43, 16 to 39, 4 to 21, 2 to 38),
+            "Waterfall Quest" to mapOf(-1 to 25),
+            "What Lies Below" to mapOf(-1 to 30, 14 to 42),
+            "While Guthix Sleeps" to mapOf(-1 to 95),
+            "Witch's House" to mapOf(-1 to 35),
+            "Zogre Flesh Eaters" to mapOf(-1 to 45, 5 to 40, 12 to 20, 2 to 10),
+        )
+
+    /** The player is below one of [name]'s recommended stats. */
+    fun lacksStats(player: Player, name: String): Boolean =
+        RECOMMENDED[name].orEmpty().any { (skill, level) -> (if (skill < 0) player.combatLevel else player.skills.getMaxLevel(skill)) < level }
+
+
     private fun sortName(name: String) = name.removePrefix("The ").removePrefix("RFD: ").lowercase()
 
     private fun statusRank(state: QuestStatus.State) =
@@ -438,7 +558,7 @@ object QuestListSettings {
      * OSRS [proc,questlist_hide_quest] for one quest: hidden by its kind (miniquest / quest), its state, or (not started) the
      * lack-requirements setting. [lacking] = not started and its requirements are not met.
      */
-    fun hidden(v: IntArray, name: String, state: QuestStatus.State, lacking: Boolean): Boolean {
+    fun hidden(v: IntArray, name: String, state: QuestStatus.State, lacking: Boolean, lackingStats: Boolean = false): Boolean {
         if (isMini(name)) {
             if (v[HIDE_MINI] != 0) return true
         } else if (v[HIDE_QUESTS] != 0) {
@@ -447,11 +567,17 @@ object QuestListSettings {
         return when (state) {
             QuestStatus.State.IN_PROGRESS -> v[HIDE_IN_PROGRESS] != 0
             QuestStatus.State.COMPLETED -> v[HIDE_COMPLETED] != 0
-            QuestStatus.State.NOT_STARTED -> v[HIDE_UNSTARTED] != 0 || (lacking && v[LACK_REQS] == SHOW_HIDE)
+            QuestStatus.State.NOT_STARTED -> v[HIDE_UNSTARTED] != 0 || (lacking && v[LACK_REQS] == SHOW_HIDE) || (lackingStats && v[LACK_STATS] == SHOW_HIDE)
         }
     }
 
     /** The row colour: unavailable when not started, lacking and set to 'Show as unavailable'. */
-    fun rowColour(v: IntArray, state: QuestStatus.State, lacking: Boolean): Int =
-        if (state == QuestStatus.State.NOT_STARTED && lacking && v[LACK_REQS] == SHOW_UNAVAILABLE) v[COLOUR_UNAVAILABLE] else colour(v, state)
+    fun rowColour(v: IntArray, state: QuestStatus.State, lacking: Boolean, lackingStats: Boolean = false): Int =
+        if (state == QuestStatus.State.NOT_STARTED &&
+            ((lacking && v[LACK_REQS] == SHOW_UNAVAILABLE) || (lackingStats && v[LACK_STATS] == SHOW_UNAVAILABLE))
+        ) {
+            v[COLOUR_UNAVAILABLE]
+        } else {
+            colour(v, state)
+        }
 }

@@ -291,6 +291,21 @@ class QuestTabTests {
     }
 
     @Test
+    fun `QUEST-FILTER-KNOP - lacking the recommended stats shows the quest unavailable or hides it`() {
+        val account = Account(isNew = false)
+        assertTrue(QuestListSettings.RECOMMENDED.size > 100)
+        assertTrue(QuestListSettings.lacksStats(account.player, "Biohazard"), "a level-1 account lacks Biohazard's combat 10")
+        assertFalse(QuestListSettings.lacksStats(account.player, "Cook's Assistant"), "no recommendation = never lacking")
+        val v = QuestListSettings.defaults()
+        val unstarted = gg.rsmod.plugins.content.quests.QuestStatus.State.NOT_STARTED
+        assertEquals(0xFF0000, QuestListSettings.rowColour(v, unstarted, lacking = false, lackingStats = true), "default Show as normal")
+        v[QuestListSettings.LACK_STATS] = QuestListSettings.SHOW_UNAVAILABLE
+        assertEquals(0x9F9F9F, QuestListSettings.rowColour(v, unstarted, lacking = false, lackingStats = true))
+        v[QuestListSettings.LACK_STATS] = QuestListSettings.SHOW_HIDE
+        assertTrue(QuestListSettings.hidden(v, "Biohazard", unstarted, lacking = false, lackingStats = true))
+    }
+
+    @Test
     fun `QUEST-FILTER-KNOP - sorting by difficulty orders Other Quests Novice first`() {
         val account = Account(isNew = false)
         QuestListSettings.set(account.player, QuestListSettings.SORT, QuestListSettings.SORT_DIFFICULTY)

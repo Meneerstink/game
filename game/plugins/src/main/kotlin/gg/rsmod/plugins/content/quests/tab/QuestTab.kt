@@ -233,8 +233,9 @@ object QuestTab {
             QuestListSettings.sort(sort, quests, { it }, ::qState).forEach { q ->
                 val st = qState(q)
                 val lack = st == QuestStatus.State.NOT_STARTED && lacking(q, open)
-                if (QuestListSettings.hidden(v, q, st, lack)) return@forEach
-                out += QuestRow(ROW_QUEST, q, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack))}>${display(q)}</col>", bracket.ordinal)
+                val lackStats = st == QuestStatus.State.NOT_STARTED && QuestListSettings.lacksStats(player, q)
+                if (QuestListSettings.hidden(v, q, st, lack, lackStats)) return@forEach
+                out += QuestRow(ROW_QUEST, q, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack, lackStats))}>${display(q)}</col>", bracket.ordinal)
             }
             val chosen = QuestBrackets.chosenOption(player, bracket)
             step.options.forEachIndexed { k, story ->
@@ -258,8 +259,9 @@ object QuestTab {
         QuestListSettings.sort(sort, others, { it.name }, { QuestStatus.state(player, it.slot) }).forEach { e ->
             val st = QuestStatus.state(player, e.slot)
             val lack = st == QuestStatus.State.NOT_STARTED && lacking(e.name, true)
-            if (QuestListSettings.hidden(v, e.name, st, lack)) return@forEach
-            out += QuestRow(ROW_QUEST, e.name, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack))}>${e.name}</col>")
+            val lackStats = st == QuestStatus.State.NOT_STARTED && QuestListSettings.lacksStats(player, e.name)
+            if (QuestListSettings.hidden(v, e.name, st, lack, lackStats)) return@forEach
+            out += QuestRow(ROW_QUEST, e.name, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack, lackStats))}>${e.name}</col>")
         }
         return out.take(QP.ROWS)
     }
