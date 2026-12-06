@@ -1,0 +1,60 @@
+package gg.rsmod.plugins.content.items
+
+import gg.rsmod.plugins.api.cfg.Items
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * SPELER-20261205-19/09 ('zoek uit welke teleport tablets wij nog meer missen'): the OSRS Ancient (12775-12782) and Lunar (24949-24963)
+ * teleport tablets, imported as 25726-25741 (OsrsItemImportTool "p48-spell-tabs", tx-20261206-142757). Each is a tradeable item and its
+ * Break lands where the spell of the same name lands (OSRS Wiki: the tablet teleports to the same location as the spell).
+ */
+class SpellTeleportTabletTests {
+    private val tablets =
+        mapOf(
+            Items.ANNAKARL_TELEPORT_TABLET to ("Annakarl teleport" to "ANNAKARL"),
+            Items.CARRALLANGER_TELEPORT_TABLET to ("Carrallanger teleport" to "CARRALLANGAR"),
+            Items.DAREEYAK_TELEPORT_TABLET to ("Dareeyak teleport" to "DAREEYAK"),
+            Items.GHORROCK_TELEPORT_TABLET to ("Ghorrock teleport" to "GHORROCK"),
+            Items.KHARYRLL_TELEPORT_TABLET to ("Kharyrll teleport" to "KHARYRLL"),
+            Items.LASSAR_TELEPORT_TABLET to ("Lassar teleport" to "LASSAR"),
+            Items.PADDEWWA_TELEPORT_TABLET to ("Paddewwa teleport" to "PADDEWWA"),
+            Items.SENNTISTEN_TELEPORT_TABLET to ("Senntisten teleport" to "SENNTISTEN"),
+            Items.MOONCLAN_TELEPORT_TABLET to ("Moonclan teleport" to "MOONCLAN"),
+            Items.OURANIA_TELEPORT_TABLET to ("Ourania teleport" to "OURANIA"),
+            Items.WATERBIRTH_TELEPORT_TABLET to ("Waterbirth teleport" to "WATERBIRTH"),
+            Items.BARBARIAN_TELEPORT_TABLET to ("Barbarian teleport" to "BARBARIAN"),
+            Items.KHAZARD_TELEPORT_TABLET to ("Khazard teleport" to "KHAZARD"),
+            Items.FISHING_GUILD_TELEPORT_TABLET to ("Fishing guild teleport" to "FISHING_GUILD"),
+            Items.CATHERBY_TELEPORT_TABLET to ("Catherby teleport" to "CATHERBY"),
+            Items.ICE_PLATEAU_TELEPORT_TABLET to ("Ice plateau teleport" to "ICE_PLATEAU"),
+        )
+
+    @Test
+    fun `items yml has every Ancient and Lunar tablet as a tradeable item`() {
+        val lines = File("../../data/cfg/items.yml").readLines()
+        for ((id, v) in tablets) {
+            val at = lines.indexOfFirst { it.trim() == "- id: $id" }
+            assertTrue(at >= 0, "no items.yml row for $id (${v.first})")
+            assertEquals(v.first, lines[at + 1].substringAfter("name:").trim().trim('"'))
+            assertEquals("true", lines[at + 3].substringAfter("tradeable:").trim(), "${v.first} must be tradeable (GE)")
+        }
+    }
+
+    @Test
+    fun `Break on each tablet lands where its spell lands`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
+        val consts = File("src/main/kotlin/gg/rsmod/plugins/api/cfg/Items.kt").readText()
+        for ((id, v) in tablets) {
+            val name = Regex("""const val (\w+) = $id\b""").find(consts)?.groupValues?.get(1)
+            assertTrue(name != null, "no Items constant for $id")
+            assertTrue(
+                Regex("""Items\.$name to TeleportSpell\.${v.second}\.endArea""").containsMatchIn(src),
+                "teleport_tab.plugin.kts must map Items.$name to TeleportSpell.${v.second}.endArea",
+            )
+            assertTrue(gg.rsmod.plugins.content.magic.teleports.TeleportSpell.valueOf(v.second).endArea != null)
+        }
+    }
+}

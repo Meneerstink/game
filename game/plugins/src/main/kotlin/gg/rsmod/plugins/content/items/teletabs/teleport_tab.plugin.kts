@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.items.teletabs
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.prepareForTeleport
+import gg.rsmod.plugins.content.magic.teleports.TeleportSpell
 
 private val LOCATIONS =
     mapOf(
@@ -39,6 +40,24 @@ private val LOCATIONS =
         // SPELER-20261205-19: OSRS Wiki 'Barrows teleport (tablet)': "teleport the player right next to the entrance" - the same
         // Barrows square as teleport_items.plugin.kts Dest("Barrows", Tile(3561, 3311)).
         Items.BARROWS_TELEPORT to Area(3561, 3311, 3561, 3311),
+        // SPELER-20261205-19/09 (OSRS Wiki, e.g. 'Paddewwa teleport (tablet)': the tablet "teleports the player to the same location as
+        // the spell"): the Ancient and Lunar tablets land in the area of the spell of the same name.
+        Items.ANNAKARL_TELEPORT_TABLET to TeleportSpell.ANNAKARL.endArea,
+        Items.CARRALLANGER_TELEPORT_TABLET to TeleportSpell.CARRALLANGAR.endArea,
+        Items.DAREEYAK_TELEPORT_TABLET to TeleportSpell.DAREEYAK.endArea,
+        Items.GHORROCK_TELEPORT_TABLET to TeleportSpell.GHORROCK.endArea,
+        Items.KHARYRLL_TELEPORT_TABLET to TeleportSpell.KHARYRLL.endArea,
+        Items.LASSAR_TELEPORT_TABLET to TeleportSpell.LASSAR.endArea,
+        Items.PADDEWWA_TELEPORT_TABLET to TeleportSpell.PADDEWWA.endArea,
+        Items.SENNTISTEN_TELEPORT_TABLET to TeleportSpell.SENNTISTEN.endArea,
+        Items.MOONCLAN_TELEPORT_TABLET to TeleportSpell.MOONCLAN.endArea,
+        Items.OURANIA_TELEPORT_TABLET to TeleportSpell.OURANIA.endArea,
+        Items.WATERBIRTH_TELEPORT_TABLET to TeleportSpell.WATERBIRTH.endArea,
+        Items.BARBARIAN_TELEPORT_TABLET to TeleportSpell.BARBARIAN.endArea,
+        Items.KHAZARD_TELEPORT_TABLET to TeleportSpell.KHAZARD.endArea,
+        Items.FISHING_GUILD_TELEPORT_TABLET to TeleportSpell.FISHING_GUILD.endArea,
+        Items.CATHERBY_TELEPORT_TABLET to TeleportSpell.CATHERBY.endArea,
+        Items.ICE_PLATEAU_TELEPORT_TABLET to TeleportSpell.ICE_PLATEAU.endArea,
     )
 
 /** Tablets whose landing square is not on the ground floor (Void: runecrafting_guild_teleport level = 2). */

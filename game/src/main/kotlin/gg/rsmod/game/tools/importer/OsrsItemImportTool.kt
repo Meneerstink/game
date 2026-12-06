@@ -143,6 +143,9 @@ object OsrsItemImportTool {
             // SPELER-20261205-19 / BOSSES-BARROWS-GWD/24: Barrows teleport tablet, OSRS 19629 (gameval TELETAB_BARROWS; cache 2686: stackable,
             // GE, Break/Drop, inventory model 31539). Local 19629 is Powder, so the tool allocates a new local id.
             "p48-barrows-tab" to listOf(Spec(19629)),
+            // SPELER-20261205-19/09: the Ancient (gameval TABLET_ANNAKARL..TABLET_SENNTISTEN 12775-12782) and Lunar (LUNAR_TABLET_*_TELEPORT
+            // 24949-24963, odd ids) teleport tablets; their Break lands where the spell of the same name does (TeleportSpell).
+            "p48-spell-tabs" to (12775..12782).map { Spec(it) } + (24949..24963 step 2).map { Spec(it) },
             // DMM-ITEMS Soulflame horn Entice: hidden hand-object of seqs 12158/12159 (gameval ItemID.SOULFLAME_HORN_SPECIAL_DUMMY 30762),
             // imported before OsrsFxImportTool p48-soulflame so the sequences keep it (cache2762).
             "p48-soulflame-dummy" to listOf(Spec(30762)),
