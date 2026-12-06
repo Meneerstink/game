@@ -41,26 +41,36 @@ class N503PetDeathTests {
     }
 
     @Test
-    fun `D13 D14 - pets, trinkets and kits never take a kept place, even as the most valuable items`() {
+    fun `DOOD-HOUDEN-WENS 07 08 - pets, trinkets, kits and the Deadman's skull are always kept and never take a kept place`() {
         val pet = Pets.baseItem("Beef")!!
         val kit = gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.KITS.first()
-        listOf(pet, PACK_YAK_TRINKET, kit).forEach { assertTrue(DeathRules.toGrave(it), "item $it goes to the gravestone") }
+        val skull = gg.rsmod.plugins.api.cfg.Items.DEADMANS_SKULL
+        listOf(pet, PACK_YAK_TRINKET, kit, skull).forEach { assertTrue(DeathRules.alwaysKept(it), "item $it is always kept") }
         val inventory = arrayOfNulls<Item?>(28).also {
             it[0] = Item(pet)
             it[1] = Item(PACK_YAK_TRINKET)
             it[2] = Item(kit)
             it[3] = Item(4151)
+            it[4] = Item(skull)
+            it[5] = Item(4587)
+            it[6] = Item(1079)
+            it[7] = Item(1127)
         }
-        val result =
-            DeathItemRiskCalculator.calculate(
-                inventory = inventory,
-                equipment = arrayOfNulls(14),
-                keepCount = 3,
-                valueProvider = ItemRiskValueProvider { if (it == 4151) 1L else 1_000_000_000L },
-                alwaysLost = DeathRules::alwaysLost,
-            )
-        assertEquals(listOf(4151), result.protected.map { it.item.id })
-        assertEquals(setOf(pet, PACK_YAK_TRINKET, kit), result.lost.map { it.item.id }.toSet())
+        // keepCount 0 = a PvP or skulled death: the always-kept items stay anyway; with 3 they do not use up the 3 places.
+        listOf(0, 3).forEach { keep ->
+            val result =
+                DeathItemRiskCalculator.calculate(
+                    inventory = inventory,
+                    equipment = arrayOfNulls(14),
+                    keepCount = keep,
+                    valueProvider = ItemRiskValueProvider { if (it in setOf(4151, 4587, 1079, 1127)) it.toLong() else 1_000_000_000L },
+                    alwaysProtected = DeathRules::alwaysKept,
+                    alwaysLost = DeathRules::alwaysLost,
+                )
+            val kept = result.protected.map { it.item.id }.toSet()
+            assertTrue(kept.containsAll(setOf(pet, PACK_YAK_TRINKET, kit, skull)), "keep $keep: $kept")
+            assertEquals(keep, (kept - setOf(pet, PACK_YAK_TRINKET, kit, skull)).size, "keep $keep: the always-kept items take no place")
+        }
     }
 
     @Test

@@ -87,6 +87,9 @@ object DeathResolver {
         valueProvider: ItemRiskValueProvider,
         alwaysProtected: (itemId: Int) -> Boolean = { false },
         contextOverride: DeathContext? = null,
+        // DOOD-HOUDEN-WENS/16: the real death un-attunes the carried sigils before it resolves, so it passes the Guardian Angel's
+        // extra keep it read beforehand; previews (null) read it from the attuned list.
+        guardianKeep: Int? = null,
     ): DeathResolutionResult {
         val context = contextOverride ?: resolveContext(victim, killer)
         // Snapshot the container backing arrays before any mutation happens.
@@ -97,19 +100,19 @@ object DeathResolver {
             DeathItemRiskCalculator.calculate(
                 inventory = victim.inventory.items.copyOf(),
                 equipment = victim.equipment.items.copyOf(),
-                keepCount = DeathRules.keepCount(context, skulled) + DeathRules.guardianAngelKeep(victim, context),
+                keepCount = DeathRules.keepCount(context, skulled) + (guardianKeep ?: DeathRules.guardianAngelKeep(victim, context)),
                 valueProvider = valueProvider,
                 // N593 owner 2026-11-05: only actually locked (l) states are extra keeps on PvM death.
                 alwaysProtected = {
-                    // PROJECT48 SIGILS: "attuned sigils are always kept" (wiki Deadman: Armageddon, Death), on every death route.
-                    gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isAttunedItem(it) ||
+                    // DOOD-HOUDEN-WENS/07+08: pets, trinkets, ornament kits and the Deadman's skull stay on every death (replaces
+                    // "attuned sigils are always kept": /12 every carried sigil is lost, DeathRules.alwaysLost).
+                    DeathRules.alwaysKept(it) ||
                         alwaysProtected(it) ||
                         // The existing PvP-specific exceptions remain separate from N593's locked-only extra PvM keeps.
                         (if (context == DeathContext.PVM_SAFE) gg.rsmod.plugins.content.mechanics.trouver.TrouverRegistry.isLockedAnyState(it)
                         else it in UntradeableDeathProtection.ALWAYS_KEPT_PVP)
                 },
-                // Loot keys and Deadman emblems are never kept (RCV-012 3b, owner 2026-09-25/26); pets, trinkets and kits go to the
-                // gravestone (N503 D13/D14).
+                // Loot keys, Deadman emblems and carried sigils are never kept (RCV-012 3b, owner 2026-09-25/26, DOOD-HOUDEN-WENS/12).
                 alwaysLost = { DeathRules.alwaysLost(it) || DeathRules.destroyInWilderness(victim, it) },
             )
         return DeathResolutionResult(context, victim, killer, itemRisk)

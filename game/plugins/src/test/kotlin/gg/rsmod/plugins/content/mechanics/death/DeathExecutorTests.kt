@@ -131,22 +131,25 @@ class DeathExecutorTests {
         victim.inventory[2] = Item(KEPT_ITEM, 1)
         val value = ItemRiskValueProvider { id -> if (id == KEPT_ITEM) 1_000_000L else 1L }
 
-        val result = DeathResolver.resolve(victim, killer, skulled = true, valueProvider = value)
+        // DOOD-HOUDEN-WENS/12+16 (owner 06-12): the death reads the keep first, then the carried sigil loses its attunement and is
+        // lost as a plain sigil with the other items (death.plugin.kts).
+        val keep = DeathRules.guardianAngelKeep(victim, DeathContext.WILDERNESS_PVP)
+        assertEquals(1, keep)
+        assertEquals(listOf(angel), gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.dropCarriedAttunements(victim))
+        val result = DeathResolver.resolve(victim, killer, skulled = true, valueProvider = value, guardianKeep = keep)
         assertEquals(DeathContext.WILDERNESS_PVP, result.context)
-        assertEquals(listOf(LOST_ITEM), result.itemRisk.lost.map { it.item.id }, "only the cheaper item is lost")
+        assertEquals(setOf(angel.unattunedId, LOST_ITEM), result.itemRisk.lost.map { it.item.id }.toSet(), "the cheaper item and the sigil are lost")
         assertTrue(DeathExecutor.execute(world, result))
-        assertTrue(gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.consume(victim, angel))
 
         val left = victim.inventory.rawItems.filterNotNull().map { it.id }
-        assertEquals(listOf(KEPT_ITEM), left, "the valuable item is kept, the sigil is gone, the lost item left")
+        assertEquals(listOf(KEPT_ITEM), left, "the valuable item is kept, the sigil and the lost item left")
         assertFalse(gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.has(victim, angel), "the sigil is no longer attuned")
-        verify(exactly = 1) { world.spawn(any<GroundItem>()) }
-        // A second death call or consume changes nothing (no second loot, no second keep).
+        verify(exactly = 2) { world.spawn(any<GroundItem>()) }
+        // A second death call changes nothing (no second loot, no second keep).
         assertFalse(DeathExecutor.execute(world, result))
         assertFalse(gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.consume(victim, angel))
-        verify(exactly = 1) { world.spawn(any<GroundItem>()) }
-        // Without the sigil the same death keeps nothing. The kept item was restored into a slot of its own (slot 1 after the
-        // attuned sigil), so the second item goes into the first free slot instead of overwriting it.
+        verify(exactly = 2) { world.spawn(any<GroundItem>()) }
+        // Without the sigil the same death keeps nothing.
         victim.inventory[victim.inventory.rawItems.indexOfFirst { it == null }] = Item(LOST_ITEM, 1)
         val again = DeathResolver.resolve(victim, killer, skulled = true, valueProvider = value)
         assertEquals(2, again.itemRisk.lost.size, "a PvP death without the Guardian Angel keeps nothing")

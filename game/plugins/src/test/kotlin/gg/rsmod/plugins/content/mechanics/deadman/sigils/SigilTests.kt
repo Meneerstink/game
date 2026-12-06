@@ -142,6 +142,34 @@ class SigilTests {
     }
 
     @Test
+    fun `DOOD-HOUDEN-WENS 12 - a death ends the attunement of every carried sigil and leaves a plain sigil in its slot`() {
+        val player = newPlayer()
+        assertEquals(Sigils.Result.OK, attune(player, Sigil.THE_GUARDIAN_ANGEL))
+        player.inventory[0].let { assertEquals(Sigil.THE_GUARDIAN_ANGEL.attunedId, it!!.id) }
+        player.inventory[5] = Item(Sigil.CONSISTENCY.unattunedId)
+        assertEquals(listOf(Sigil.THE_GUARDIAN_ANGEL), Sigils.dropCarriedAttunements(player))
+        assertEquals(Sigil.THE_GUARDIAN_ANGEL.unattunedId, player.inventory[0]!!.id, "plain sigil, same slot (no copy, no loss)")
+        assertEquals(Sigil.CONSISTENCY.unattunedId, player.inventory[5]!!.id, "a plain sigil stays as it is")
+        assertTrue(Sigils.attuned(player).isEmpty(), "the attunement slot is free")
+        assertEquals(2, player.inventory.rawItems.count { it != null }, "nothing added or removed")
+        assertTrue(Sigils.dropCarriedAttunements(player).isEmpty(), "a second call changes nothing")
+        // Every sigil item is never kept on a death (DeathRules.alwaysLost), attuned or not.
+        Sigil.values().forEach {
+            assertTrue(gg.rsmod.plugins.content.mechanics.death.DeathRules.alwaysLost(it.attunedId))
+            assertTrue(gg.rsmod.plugins.content.mechanics.death.DeathRules.alwaysLost(it.unattunedId))
+        }
+    }
+
+    @Test
+    fun `DOOD-HOUDEN-WENS 12 - an attuned sigil in the bank keeps its attunement on a death`() {
+        val player = newPlayer()
+        assertEquals(Sigils.Result.OK, attune(player, Sigil.THE_GUARDIAN_ANGEL))
+        player.inventory[0] = null // banked: not carried
+        assertTrue(Sigils.dropCarriedAttunements(player).isEmpty())
+        assertTrue(Sigils.has(player, Sigil.THE_GUARDIAN_ANGEL))
+    }
+
+    @Test
     fun `a consumed sigil leaves the inventory and frees its slot once`() {
         val player = newPlayer()
         assertEquals(Sigils.Result.OK, attune(player, Sigil.THE_GUARDIAN_ANGEL))
@@ -717,6 +745,11 @@ class SigilTests {
         assertEquals(listOf(Sigil.FINALITY) + Sigils.START_CHOICES, rows.map { it.sigil })
         assertEquals(AttunedSigilsUi.RowAction.UNATTUNE, rows[0].action)
         assertTrue(rows.drop(1).all { it.action == AttunedSigilsUi.RowAction.SELECT })
+        // SPELER-20261205-6/04: owned sigils show too (before the start choices), not hidden by the unclaimed free choice.
+        player.inventory[4] = Item(Sigil.ENHANCED_HARVEST.unattunedId)
+        val withOwned = AttunedSigilsUi.rows(player)
+        assertEquals(listOf(Sigil.FINALITY, Sigil.ENHANCED_HARVEST) + Sigils.START_CHOICES, withOwned.map { it.sigil })
+        assertEquals(AttunedSigilsUi.RowAction.ATTUNE, withOwned[1].action)
     }
 
     @Test

@@ -88,6 +88,9 @@ fun resolveDeath(victim: Player) {
     // PROJECT48 S65: the Guardian Angel's extra kept item is part of the resolution below; the sigil is consumed once the death ran.
     val guardianAngel = pvpDeath &&
         gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(victim, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_GUARDIAN_ANGEL)
+    // DOOD-HOUDEN-WENS/12+16 (owner 06-12): every carried sigil is lost - the attuned ones become plain sigils first (attunement ends),
+    // so the killer or the gravestone gets an ordinary sigil. The Guardian Angel's extra keep was read above, before it ended.
+    val droppedSigils = gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.dropCarriedAttunements(victim)
     // Owner 2026-09-26: Protect Item keeps 1 item (skull irrelevant), ranked by guide price / untradeable repair price.
     val resolved =
         DeathResolver.resolve(
@@ -95,6 +98,7 @@ fun resolveDeath(victim: Player) {
             killer = killer,
             valueProvider = DeathRules.rankValue(world),
             contextOverride = contextOverride,
+            guardianKeep = if (guardianAngel) 1 else 0,
         )
     // The OSRS level-20 rule reads the death tile (the same tile the Items Kept on Death screen and the risk skull read).
     val deepWilderness = pvpDeath && DeathRules.deepWilderness(victim.tile)
@@ -127,8 +131,11 @@ fun resolveDeath(victim: Player) {
                 // the carried pets, burden trinkets and kits, and the pet that is out.
                 val toGrave = mutableListOf<Item>()
                 PvpDeathBreakables.execute(world, result, converting, toGrave = { toGrave += it }) { converted += it }
+                // DOOD-HOUDEN-WENS/07: the pet that is out and a converted item's ornament kit stay with the victim (inventory, else
+                // bank); only the other victim shares (imbue parts, ...) still go to the gravestone.
                 gg.rsmod.plugins.content.skills.summoning.Pets.takeFollowerForDeath(victim)?.let { toGrave += it }
-                DeathExecutor.graveForPvpVictim(victim, toGrave, graveTile, logger)
+                val (keptShares, graveShares) = toGrave.partition { DeathRules.alwaysKept(it.id) }
+                DeathExecutor.graveForPvpVictim(victim, graveShares + keptShares.filterNot { DeathExecutor.keepWithVictim(victim, it) }, graveTile, logger)
                 converted += UntradeableDeathProtection.execute(victim, untradeables)
                 val droppedProtectedAmmo = QuiverDeathRules.stripProtected(victim, result)
                 converted += PvpDeathBreakables.stripProtectedEther(victim, result)
@@ -143,9 +150,15 @@ fun resolveDeath(victim: Player) {
             // here, before the gravestone is filled, not afterwards by the familiar's despawn. N503 D17: an upgraded pet keeps what
             // it carries (its own pack); D13: the pet itself goes to the gravestone.
             extraPvmItems = {
+                // DOOD-HOUDEN-WENS/09+13 (owner 06-12 klik 'Op de grond'): what a beast of burden or an upgraded pet carries is lost on a
+                // monster death too - on the ground at the gravestone tile, the victim's for 1 minute, then everyone's (OSRS
+                // Annihilation "drop to the floor and become visible to everyone after 1 minute"). Replaces N503 D17 for deaths.
                 val bob = gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
-                val cargo = if (bob.isUpgradedPetOut(victim)) emptyList() else bob.takeAllCargo(victim)
-                cargo + casinoCoins(victim) + listOfNotNull(gg.rsmod.plugins.content.skills.summoning.Pets.takeFollowerForDeath(victim)) +
+                bob.takeAllCargo(victim).filterNot { DeathRules.destroyInWilderness(victim, it.id) }
+                    .forEach { world.spawn(PvpLootTimes.groundItem(Item(it), graveTile, victim)) }
+                // DOOD-HOUDEN-WENS/07: the pet itself is always kept (inventory, else bank, else the gravestone).
+                val pet = gg.rsmod.plugins.content.skills.summoning.Pets.takeFollowerForDeath(victim)?.takeUnless { DeathExecutor.keepWithVictim(victim, it) }
+                casinoCoins(victim) + listOfNotNull(pet) +
                     listOfNotNull(wealthImbueCoins.takeIf { it > 0 }?.let { Item(gg.rsmod.plugins.api.cfg.Items.COINS_995, it) })
             },
         )
@@ -154,11 +167,17 @@ fun resolveDeath(victim: Player) {
         // (78,000 coins + a Deadman's skull), at most one an hour (PvpRespawnChest).
         gg.rsmod.plugins.content.starter.PvpRespawnChest.grant(victim)
     }
+    // DOOD-HOUDEN-WENS/16 (owner 06-12 'Sigil gaat ook weg'): a carried Guardian Angel was lost with the other carried sigils above; one
+    // attuned from the bank is used up here (Sigils.consume).
+    val guardian = gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_GUARDIAN_ANGEL
     if (executed && guardianAngel &&
-        gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.consume(victim, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_GUARDIAN_ANGEL)
+        (guardian in droppedSigils || gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.consume(victim, guardian))
     ) {
         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilFx.guardianAngel(victim)
-        victim.message("<col=ef1020>Your Sigil of the Guardian Angel is consumed. It saved one more of your items.")
+        victim.message("<col=ef1020>Your Sigil of the Guardian Angel is lost. It saved one more of your items.")
+    }
+    if (executed && droppedSigils.isNotEmpty()) {
+        victim.message("<col=ef1020>Your attunement to " + droppedSigils.joinToString(", ") { it.label } + " has ended: the sigil was lost with your items.")
     }
     if (executed) {
         // Audit X-05: persist the transfer at once, like trades do - a crash before the next autosave

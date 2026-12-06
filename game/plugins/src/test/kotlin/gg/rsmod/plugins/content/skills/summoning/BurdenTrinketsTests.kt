@@ -133,9 +133,9 @@ class BurdenTrinketsTests {
     }
 
     @Test
-    fun `N503 D14 - a trinket goes to the gravestone on every death, never to the killer`() {
+    fun `DOOD-HOUDEN-WENS 07 - a trinket is always kept on every death, never the killer s`() {
         BurdenTrinkets.Tier.values().forEach { t ->
-            assertTrue(gg.rsmod.plugins.content.mechanics.death.DeathRules.toGrave(t.item), t.trinketName)
+            assertTrue(gg.rsmod.plugins.content.mechanics.death.DeathRules.alwaysKept(t.item), t.trinketName)
             assertTrue(gg.rsmod.plugins.content.mechanics.death.PvpDeathBreakables.converts(t.item), t.trinketName)
             assertEquals(emptyList(), gg.rsmod.plugins.content.mechanics.death.PvpDeathBreakables.killerItems(Item(t.item)), t.trinketName)
         }

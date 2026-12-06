@@ -288,7 +288,7 @@ class RuinousUnlocksTests {
         listOf(false, true).forEach { deep ->
             assertEquals(UntradeableFate.LOST_FOR_COINS, UntradeableDeathProtection.fateOf(definitions, Item(Items.RUINOUS_POWERS), deep).fate)
         }
-        assertFalse(DeathRules.toGrave(Items.RUINOUS_POWERS), "no special grave-only rule")
+        assertFalse(DeathRules.alwaysKept(Items.RUINOUS_POWERS), "no special always-kept rule")
         assertEquals(3, DeathRules.keepCount(DeathContext.PVM_SAFE, skulled = false))
         assertEquals(0, DeathRules.keepCount(DeathContext.PVM_SAFE, skulled = true))
     }

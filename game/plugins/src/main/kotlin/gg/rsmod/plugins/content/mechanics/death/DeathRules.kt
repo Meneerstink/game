@@ -71,18 +71,24 @@ object DeathRules {
     }
 
     // N522 nachtrun deel 3: Larran's key "always dropped on player death" (OSRS Wiki) - to the killer in PvP, the grave in PvM.
-    fun alwaysLost(itemId: Int): Boolean = LootKeys.isKey(itemId) || isEmblem(itemId) || toGrave(itemId) ||
+    // DOOD-HOUDEN-WENS/12 (owner 06-12 'als die in je inventory is dus je hebt em bij je verlies je em altijd'): every carried sigil,
+    // attuned or not, is lost on every unsafe death and never takes a kept place; the death un-attunes it first
+    // (Sigils.dropCarriedAttunements), so the killer or the gravestone gets a plain sigil. Sigils in the bank are safe.
+    fun alwaysLost(itemId: Int): Boolean = LootKeys.isKey(itemId) || isEmblem(itemId) ||
+        gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(itemId) ||
         itemId == gg.rsmod.plugins.content.skills.slayer.LarransChests.KEY
 
     /**
-     * N503 D13/D14 (owner 2026-11-01, replaces N352 "a pet is always kept" and N423 "a trinket is always kept"): pets, burden
-     * trinkets and ornament kits are never kept and never the killer's - they go to the victim's gravestone on every death that is
-     * not safe (and from there to Death's Office). They never take one of the 3 kept places (D2).
+     * DOOD-HOUDEN-WENS/07+08 (owner 06-12 'ornament kits en pets hou je zoiezo', klik 'Altijd houden'; replaces N503 D13/D14 "to the
+     * gravestone"): pets, burden trinkets, ornament kits and the Deadman's skull (OSRS Annihilation: "Most items on the player except
+     * the Deadman's skull are lost on death") stay with the player on every death - never the killer's, never in the gravestone, and
+     * they never take one of the 3 kept places.
      */
-    fun toGrave(itemId: Int): Boolean =
+    fun alwaysKept(itemId: Int): Boolean =
         gg.rsmod.plugins.content.skills.summoning.Pets.isPetItem(itemId) ||
             gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.isTrinket(itemId) ||
-            gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.isKit(itemId)
+            gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.isKit(itemId) ||
+            itemId == gg.rsmod.plugins.api.cfg.Items.DEADMANS_SKULL
 
     /** The Deadman emblems (tier 1-6) and the breach's Archaic emblem (tier 5). */
     fun isEmblem(itemId: Int): Boolean =

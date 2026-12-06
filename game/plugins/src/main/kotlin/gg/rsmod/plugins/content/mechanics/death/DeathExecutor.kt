@@ -214,6 +214,18 @@ object DeathExecutor {
      * "the Menaphite ornament kit will be placed in their gravestone"; [PvpDeathBreakables.VICTIM_GRAVE]) goes through the same
      * gravestone route as a PvM death, so the grave appears after the respawn and Death's Office takes the overflow.
      */
+    /**
+     * DOOD-HOUDEN-WENS/07: an always-kept item that left the player during the death (the pet that was out, a converted item's ornament
+     * kit) goes back to the inventory, else the bank. False when neither has room (the caller then uses the gravestone).
+     */
+    fun keepWithVictim(
+        victim: Player,
+        item: Item,
+    ): Boolean {
+        if (victim.inventory.add(Item(item)).hasSucceeded()) return true
+        return victim.bank.add(Item(item)).hasSucceeded()
+    }
+
     fun graveForPvpVictim(
         victim: Player,
         items: List<Item>,

@@ -68,31 +68,30 @@ class ItemsKeptOnDeathOwnerGearTests {
         val value = DeathRules.rankValue(defs, guide)
         fun ids(p: ItemsKeptOnDeath.Preview, section: ItemsKeptOnDeath.Section) = p.entries.filter { it.section == section }.map { it.item.id }.toSet()
         val pvp = ItemsKeptOnDeath.preview(player, ItemsKeptOnDeath.Toggles(skulled = false, killedByPlayer = true, deepWilderness = false), value)
-        assertEquals(setOf(Items.IMBUED_GUTHIX_MAX_CAPE_L), ids(pvp, ItemsKeptOnDeath.Section.KEPT), "only the locked cape (broken) stays")
+        // DOOD-HOUDEN-WENS (owner 06-12): pets and ornament kits are always kept, next to the locked cape (broken).
+        assertEquals(setOf(Items.IMBUED_GUTHIX_MAX_CAPE_L, 23961, 22353, 22331), ids(pvp, ItemsKeptOnDeath.Section.KEPT), "locked cape + pet + kits stay")
         // N503 D13: the pet goes to the gravestone, never to the killer.
-        assertTrue(23961 in ids(pvp, ItemsKeptOnDeath.Section.GRAVESTONE), "the pet waits in the gravestone")
+        assertTrue(23961 !in ids(pvp, ItemsKeptOnDeath.Section.GRAVESTONE), "the pet is kept, not in the gravestone")
         val lost = ids(pvp, ItemsKeptOnDeath.Section.LOST)
         // Tradeable OSRS gear as itself; Moon armour broken (23110/23112/23114); Harmonised staff = staff + orb; (or) = base + kit.
         assertTrue(lost.containsAll(listOf(22878, 22880, 22876, 22946, 22372, 22911, 22724, 23128, 23134)), "$lost")
         // K01 deel 5: an (or) item's kit is untradeable and never lost - it waits in the victim's gravestone, not with the killer.
         assertTrue(lost.containsAll(listOf(23110, 23112, 23114, 23081, 23086, 22351, 22328)), "$lost")
         assertTrue(lost.none { it in listOf(22353, 22331) }, "kits never go to the killer: $lost")
-        assertTrue(ids(pvp, ItemsKeptOnDeath.Section.GRAVESTONE).containsAll(listOf(22353, 22331)), "the kits wait in the gravestone")
+        assertTrue(ids(pvp, ItemsKeptOnDeath.Section.GRAVESTONE).none { it in listOf(22353, 22331) }, "the kits are kept, not in the gravestone")
         assertTrue(lost.none { it in listOf(23101, 23102, 23103, 23083, 22330, 22355) }, "converting items never show as themselves: $lost")
         assertTrue(pvp.entries.single { it.item.id == Items.IMBUED_GUTHIX_MAX_CAPE_L }.message.contains("break"))
 
         val deep = ItemsKeptOnDeath.preview(player, ItemsKeptOnDeath.Toggles(skulled = false, killedByPlayer = true, deepWilderness = true), value)
         val kept = deep.entries.filter { it.section == ItemsKeptOnDeath.Section.KEPT }
         // N503 D1/D2: a PvP death keeps nothing - the Ancestral robe top goes to the killer; D13: the pet to the gravestone.
-        assertTrue(kept.none { it.item.id == 23961 }, "the pet is not kept")
-        assertTrue(23961 in ids(deep, ItemsKeptOnDeath.Section.GRAVESTONE))
+        assertTrue(kept.any { it.item.id == 23961 }, "the pet is kept (DOOD-HOUDEN-WENS)")
         assertTrue(22878 in ids(deep, ItemsKeptOnDeath.Section.LOST), "no item is protected on a PvP death")
         assertTrue(kept.single { it.item.id == Items.IMBUED_GUTHIX_MAX_CAPE_L }.message.contains("mangled"))
 
         val pvm = ItemsKeptOnDeath.preview(player, ItemsKeptOnDeath.Toggles(skulled = false, killedByPlayer = false, deepWilderness = false), value)
         assertTrue(ids(pvm, ItemsKeptOnDeath.Section.LOST).isEmpty(), "a PvM death gives nothing away")
         // N503 D13 (owner 2026-11-01, replaces N352): a monster death sends the pet to the gravestone too.
-        assertTrue(23961 in ids(pvm, ItemsKeptOnDeath.Section.GRAVESTONE), "${pvm.entries}")
-        assertTrue(23961 !in ids(pvm, ItemsKeptOnDeath.Section.KEPT))
+        assertTrue(23961 in ids(pvm, ItemsKeptOnDeath.Section.KEPT), "${pvm.entries}")
     }
 }

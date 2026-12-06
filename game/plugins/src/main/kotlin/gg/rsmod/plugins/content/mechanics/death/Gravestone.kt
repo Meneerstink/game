@@ -173,7 +173,56 @@ object Gravestone {
             player.attr[GRAVESTONE_TICKS_ATTR] = left - 1
             if (left - 1 > 0) return false
         }
-        return collapse(player)
+        return expire(player)
+    }
+
+    /**
+     * DOOD-HOUDEN-WENS/14 (owner 06-12 'Timer loopt altijd door'): the time the player was logged out counts too. Called at login with
+     * the logout time; true when the gravestone ran out meanwhile (it then [expire]s at once, at its own tile).
+     */
+    /** Epoch second of the last logout while a gravestone existed (Int: the save reads numbers back as Int). */
+    val LOGOUT_AT_S = gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "grave_logout_s")
+
+    fun catchUpOffline(
+        player: Player,
+        offlineMs: Long,
+    ): Boolean {
+        if (!exists(player) || offlineMs <= 0) return false
+        val ticks = (offlineMs / 600L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val left = ticksLeft(player)
+        if (left > ticks) {
+            player.attr[GRAVESTONE_TICKS_ATTR] = left - ticks
+            return false
+        }
+        player.attr[GRAVESTONE_TICKS_ATTR] = 0
+        return expire(player)
+    }
+
+    /**
+     * DOOD-HOUDEN-WENS/10+15 (owner 06-12 'als je graf verloopt ... moeten alle items op de grond vallen ! voor idereen zichtbaar'): a
+     * gravestone that runs out drops its tradeable items on its tile for everyone at once (not to Death's Office any more). Untradeable
+     * items cannot lie on the ground for others: they go to Death's Office as before (keuze agent 06-12 - Perdu vs Death's Office per
+     * item soort is punt 15). What fits nowhere lands as the owner's own ground item. Every stack leaves the gravestone exactly once.
+     * @return true (the gravestone is gone).
+     */
+    fun expire(player: Player): Boolean {
+        val grave = player.gravestone
+        val tile = tile(player) ?: player.tile
+        val definitions = player.world.definitions
+        for (slot in 0 until grave.capacity) {
+            val item = grave[slot] ?: continue
+            val taken = DeathStorage.takeFromSlot(grave, slot, item.amount) ?: continue
+            val def = definitions.getNullable(ItemDef::class.java, taken.id)
+            if (def == null || def.tradeable || def.noted) {
+                player.world.spawn(gg.rsmod.game.model.entity.GroundItem(taken, tile, null))
+                continue
+            }
+            val room = DeathsOffice.room(player, taken)
+            val stored = if (room > 0) DeathsOffice.store(player, Item(taken, minOf(room, taken.amount)), free = DeathFees.isFeeFree(taken)) else 0
+            if (stored < taken.amount) player.world.spawn(gg.rsmod.game.model.entity.GroundItem(Item(taken, taken.amount - stored), tile, player))
+        }
+        clear(player)
+        return true
     }
 
     /**

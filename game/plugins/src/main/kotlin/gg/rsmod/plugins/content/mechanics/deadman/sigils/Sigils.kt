@@ -12,7 +12,8 @@ import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
  *  - at most [MAX_ATTUNED] sigils are attuned (= active) at any one time;
  *  - a sigil is attuned and unattuned only at a bank, never while skulled; attuning swaps the unattuned item for the attuned item in
  *    the same inventory slot, unattuning swaps it back;
- *  - an attuned sigil is untradeable and always kept on death ([isAttunedItem]); an unattuned sigil is tradeable on the Grand Exchange.
+ *  - an attuned sigil is untradeable; a CARRIED sigil (attuned or not) is lost on every unsafe death ([dropCarriedAttunements],
+ *    DOOD-HOUDEN-WENS/12); an unattuned sigil is tradeable on the Grand Exchange.
  * Every effect asks [has] (or [effective], which also applies the "does not stack" rules): one cheap check per hook.
  */
 object Sigils {
@@ -313,6 +314,28 @@ object Sigils {
         onChanged(player, sigil, attuned = false)
         SigilWornSlot.refresh(player)
         return true
+    }
+
+    /**
+     * DOOD-HOUDEN-WENS/12+16 (owner 06-12): on an unsafe death every sigil the player carries is lost, attuned or not. The attuned ones
+     * lose their attunement here, before the death resolves: the attuned item becomes the plain sigil in the same slot and leaves the
+     * attuned list, so the killer (PvP) or the gravestone (PvM) gets an ordinary sigil and the slot is free. Sigils in the bank keep
+     * their attunement. Returns the sigils whose attunement ended.
+     */
+    fun dropCarriedAttunements(player: Player): List<Sigil> {
+        val on = attuned(player)
+        val dropped = mutableListOf<Sigil>()
+        for (sigil in on) {
+            val slot = player.inventory.getItemIndex(sigil.attunedId, skipAttrItems = false)
+            if (slot < 0) continue
+            player.inventory[slot] = Item(sigil.unattunedId)
+            dropped += sigil
+        }
+        if (dropped.isEmpty()) return dropped
+        store(player, on - dropped.toSet())
+        dropped.forEach { onChanged(player, it, attuned = false) }
+        SigilWornSlot.refresh(player)
+        return dropped
     }
 
     /** Owner 23-11: retired items are inert; compensation is still the owner's decision. */

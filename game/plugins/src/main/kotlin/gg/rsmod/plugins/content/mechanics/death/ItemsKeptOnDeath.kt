@@ -111,6 +111,11 @@ object ItemsKeptOnDeath {
         result.itemRisk.protected.forEach {
             // N593: actual locked states are extra keeps, while unlocked gear occupies the ranked slots.
             val always = !pvp && gg.rsmod.plugins.content.mechanics.trouver.TrouverRegistry.isLockedAnyState(it.item.id)
+            // DOOD-HOUDEN-WENS/07+08: pets, burden trinkets, ornament kits and the Deadman's skull stay on every death.
+            if (DeathRules.alwaysKept(it.item.id)) {
+                entries += Entry(Section.KEPT, it.item, line(it.item, "You always keep this item when you die.", "You always keep these items when you die."))
+                return@forEach
+            }
             entries += Entry(Section.KEPT, it.item, if (always) line(it.item, "You always keep this item when a monster kills you.", "You always keep these items when a monster kills you.") else line(it.item, "Unskulled, you keep your 3 most valuable items when a monster kills you.", "Unskulled, you keep your 3 most valuable items when a monster kills you."))
         }
         // PvP untradeables (owner 2026-09-26, OSRS level-20 rule): broken, mangled or emptied ones stay with the player.
@@ -132,15 +137,13 @@ object ItemsKeptOnDeath {
                     entries += Entry(Section.DELETED, item, line(item, "This item will be lost; the player who kills you receives $coins coins.", "These items will be lost; the player who kills you receives $coins coins."))
             }
         }
-        // Beast-of-burden cargo follows the death like everything else: to the killer (PvP) or into the gravestone (PvM). N503 D17: an
-        // upgraded pet keeps its items on a monster death (they stay in its own pack); D13: the pet that is out goes to the gravestone.
+        // Beast-of-burden cargo (also an upgraded pet's) is always lost: to the killer (PvP) or on the ground (PvM, DOOD-HOUDEN-WENS/09+13).
+        // DOOD-HOUDEN-WENS/07: the pet that is out always stays with you.
         val bob = gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
-        val upgradedPet = bob.isUpgradedPetOut(player)
         val cargo = bob.activeContainer(player)?.rawItems?.filterNotNull()?.map { Item(it) } ?: emptyList()
         val pets = gg.rsmod.plugins.content.skills.summoning.Pets
         pets.itemOf(player)?.let { item -> pets.variantOfItem(item)?.let { pets.shownItem(player, it) } ?: item }?.let { follower ->
-            val keeps = if (upgradedPet && cargo.isNotEmpty() && !pvp) " It keeps the items it carries." else ""
-            entries += Entry(Section.GRAVESTONE, Item(follower), "${name(player, follower)}: Your pet goes to your gravestone.$keeps")
+            entries += Entry(Section.KEPT, Item(follower), "${name(player, follower)}: You always keep your pet.")
         }
         var risk = 0L
         if (pvp) {
@@ -182,6 +185,10 @@ object ItemsKeptOnDeath {
                 }
                 if (loot != null) {
                     PvpDeathBreakables.victimGraveItems(slot.item).forEach { item ->
+                        if (DeathRules.alwaysKept(item.id)) {
+                            entries += Entry(Section.KEPT, item, line(item, "This part of your $from stays with you.", "These parts of your $from stay with you."))
+                            return@forEach
+                        }
                         entries += Entry(Section.GRAVESTONE, item, line(item, "This part of your $from will be sent to your gravestone.", "These parts of your $from will be sent to your gravestone."))
                     }
                 }
@@ -189,7 +196,12 @@ object ItemsKeptOnDeath {
             UntradeableDeathProtection.killerLoot(untradeables).forEach { risk += value.getValue(it.id) * it.amount }
         } else {
             // Owner 2026-09-26: everything lost on a PvM death goes to the gravestone, and taking it back is free.
-            val toGrave = result.itemRisk.lost.map { it.item }.filterNot { LootKeys.isKey(it.id) || DeathRules.isEmblem(it.id) } + (if (upgradedPet) emptyList() else cargo)
+            val toGrave = result.itemRisk.lost.map { it.item }.filterNot { LootKeys.isKey(it.id) || DeathRules.isEmblem(it.id) }
+            cargo.forEach { item ->
+                if (DeathRules.destroyInWilderness(player, item.id)) { deleted(player, entries, item); return@forEach }
+                risk += value.getValue(item.id) * item.amount
+                entries += Entry(Section.LOST, item, line(item, "Your familiar drops this on the ground: after 1 minute anyone can take it.", "Your familiar drops these on the ground: after 1 minute anyone can take them."))
+            }
             toGrave.forEach { item ->
                 if (DeathRules.destroyInWilderness(player, item.id)) { deleted(player, entries, item); return@forEach }
                 risk += value.getValue(item.id) * item.amount

@@ -155,6 +155,9 @@ object PohStorageUi {
             player.message(it)
             return
         }
+        // BUTLER-DMM-CHECK/08 (Deadman leak, 06-12): the costume-room storage is a bank-like safe store - a skulled player may not put
+        // items in it, exactly like the banks of a guarded area (a house counts as one, PlayerHouse SAFE ZONE) and the butler.
+        if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyBank(player)) return
         carried.forEach { id ->
             if (player.inventory.remove(id).hasSucceeded()) PohStorage.put(player, set.family, id)
         }

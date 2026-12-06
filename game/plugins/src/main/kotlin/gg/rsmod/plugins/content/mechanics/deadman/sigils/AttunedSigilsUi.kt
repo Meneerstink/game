@@ -79,8 +79,13 @@ object AttunedSigilsUi {
         val rest =
             when {
                 on.size >= Sigils.MAX_ATTUNED -> emptyList()
-                Sigils.mayClaimStart(player) -> Sigils.START_CHOICES.filter { it !in on }.map { Row(it, RowAction.SELECT) }
-                else -> Sigils.owned(player).map { Row(it, RowAction.ATTUNE) }
+                // SPELER-20261205-6/04 (T4 05-12): the player's own sigils show next to the free start choices - before, an unclaimed
+                // start choice hid every owned sigil, which could then only be attuned through the item.
+                else -> {
+                    val owned = Sigils.owned(player).filter { it !in on }
+                    owned.map { Row(it, RowAction.ATTUNE) } +
+                        (if (Sigils.mayClaimStart(player)) Sigils.START_CHOICES.filter { it !in on && it !in owned }.map { Row(it, RowAction.SELECT) } else emptyList())
+                }
             }
         return (on.map { Row(it, RowAction.UNATTUNE) } + rest).take(AS.ROWS)
     }

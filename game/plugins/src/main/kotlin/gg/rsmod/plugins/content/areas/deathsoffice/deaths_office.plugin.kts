@@ -175,12 +175,11 @@ fun startGraveTimer(player: gg.rsmod.game.model.entity.Player) {
  * gravestone window is open, and in Death's Office (the first-death tutorial holds it: "it will wait until you leave").
  */
 on_timer(GRAVE_TIMER) {
-    val idleTicks = world.currentCycle - (player.attr[LAST_ACTIVE_CYCLE_ATTR] ?: world.currentCycle)
-    val active =
-        idleTicks <= gg.rsmod.plugins.content.mechanics.death.DeathsDomainConfig.current.graveIdlePauseTicks &&
-            !GraveInterface.isOpen(player) && !DeathsOfficeArea.inOffice(player.tile)
-    val gone = Gravestone.tick(player, active)
+    // DOOD-HOUDEN-WENS/14 (owner 06-12 klik 'Timer loopt altijd door'): no pause for idling, the gravestone window or Death's Office
+    // any more (was: idle > 10 s, window open, in the office); logged-out time counts at the next login (on_login below).
+    val gone = Gravestone.tick(player, active = true)
     if (gone) {
+        player.message("<col=ef1020>Your gravestone has collapsed: its items fell to the ground for everyone; untradeable items went to Death's Office.")
         GravestoneWorld.despawn(player)
         if (OfficeInterface.isOpen(player)) OfficeInterface.refresh(player)
     }
@@ -200,7 +199,15 @@ listOf(DeathsOfficeArea.GRAVE, DeathsOfficeArea.GRAVE_ANGEL).forEach { grave ->
     // Owner 2026-09-26: "Check" tells how long the gravestone has left (the OSRS wording is not documented); on someone
     // else's gravestone the RS 2009 line (2009scape GraveController).
     on_npc_option(npc = grave, option = "check") {
-        val owner = GravestoneWorld.ownerOf(player.getInteractingNpc()) ?: return@on_npc_option
+        val npc = player.getInteractingNpc()
+        val owner = GravestoneWorld.ownerOf(npc)
+        if (owner == null) {
+            // DOOD-HOUDEN-WENS/10+14: the gravestone of a logged-out owner keeps standing and its time is visible to everyone.
+            val name = GravestoneWorld.ownerName(npc) ?: return@on_npc_option
+            val s = maxOf(1, GravestoneWorld.offlineSecondsLeft(npc))
+            player.message("This is $name's gravestone. It looks like it'll survive another ${s / 60}:${"%02d".format(s % 60)}.")
+            return@on_npc_option
+        }
         if (owner === player) {
             player.message("Your gravestone will collapse in ${timeLeft(owner)}.")
         } else {
@@ -217,7 +224,11 @@ listOf(DeathsOfficeArea.GRAVE, DeathsOfficeArea.GRAVE_ANGEL).forEach { grave ->
     }
     // Owner 2026-09-26: Bless and Repair like RS 2009 (2009scape GraveController): once each per gravestone.
     on_npc_option(npc = grave, option = "bless") {
-        val owner = GravestoneWorld.ownerOf(player.getInteractingNpc()) ?: return@on_npc_option
+        val owner = GravestoneWorld.ownerOf(player.getInteractingNpc())
+        if (owner == null) {
+            player.message("The owner of this gravestone is not here.")
+            return@on_npc_option
+        }
         when (val outcome = Gravestone.bless(player, owner)) {
             Gravestone.PrayOutcome.OwnGrave -> player.message("The gods don't seem to approve of people attempting to bless their own gravestones.")
             Gravestone.PrayOutcome.AlreadyDone -> player.message("This grave has already been blessed.")
@@ -232,7 +243,11 @@ listOf(DeathsOfficeArea.GRAVE, DeathsOfficeArea.GRAVE_ANGEL).forEach { grave ->
         }
     }
     on_npc_option(npc = grave, option = "repair") {
-        val owner = GravestoneWorld.ownerOf(player.getInteractingNpc()) ?: return@on_npc_option
+        val owner = GravestoneWorld.ownerOf(player.getInteractingNpc())
+        if (owner == null) {
+            player.message("The owner of this gravestone is not here.")
+            return@on_npc_option
+        }
         when (val outcome = Gravestone.repair(player, owner)) {
             Gravestone.PrayOutcome.AlreadyDone -> player.message("This grave has already been repaired.")
             is Gravestone.PrayOutcome.LevelTooLow -> player.message("You need a Prayer level of ${outcome.level} to repair a grave.")
@@ -261,6 +276,14 @@ on_login {
     DeathsOffice.migrateLegacy(player)
     RespawnPoints.sanitize(player)
     if (Gravestone.exists(player) && player.gravestone.isEmpty) Gravestone.clear(player)
+    // DOOD-HOUDEN-WENS/14: the logged-out time counts; a gravestone that ran out meanwhile drops its items now, at its own tile.
+    // Only the stamp of a real logout with a gravestone counts (a crash leaves none: no time is taken then).
+    val loggedOutAt = (player.attr[Gravestone.LOGOUT_AT_S] as Any?) as? Number
+    player.attr.remove(Gravestone.LOGOUT_AT_S)
+    if (loggedOutAt != null && Gravestone.catchUpOffline(player, System.currentTimeMillis() - loggedOutAt.toLong() * 1000L)) {
+        GravestoneWorld.despawn(player)
+        player.message("<col=ef1020>Your gravestone collapsed while you were away: its items fell to the ground for everyone; untradeable items went to Death's Office.")
+    }
     if (Gravestone.exists(player)) {
         GravestoneWorld.respawn(player)
         startGraveTimer(player)
@@ -273,7 +296,16 @@ on_logout {
     OfficeInterface.close(player)
     CofferInterface.close(player)
     ItemsKeptOnDeath.close(player)
-    GravestoneWorld.despawn(player)
+    // DOOD-HOUDEN-WENS/14 (owner 06-12): the gravestone stays standing for everyone while its owner is logged out, and its time runs on.
+    if (Gravestone.exists(player)) player.attr[Gravestone.LOGOUT_AT_S] = (System.currentTimeMillis() / 1000L).toInt()
+    GravestoneWorld.leaveStanding(player)
+}
+
+val GRAVE_SWEEP = TimerKey()
+world.timers[GRAVE_SWEEP] = 50
+on_timer(GRAVE_SWEEP) {
+    GravestoneWorld.sweep(world)
+    world.timers[GRAVE_SWEEP] = 50
 }
 
 /*
