@@ -37,9 +37,36 @@ object AgilityHud {
             "agilo|${courses.joinToString(",")}|${shortcuts.joinToString(",")}"
         }.also { obstacles = it }
 
+    /**
+     * 06-12 nachtrun (rb scenario plugins-27-31, gnome course not outlined): the whole list is ~1150 chars and ClientHud drops any
+     * payload over [ClientHud.MAX_PAYLOAD] ('PROBLEM hud payload of 1148 chars dropped'), so the client never got one obstacle. It
+     * goes in pieces: the first `agilo|<courses>|<shortcuts>` replaces the client's lists, every next `agilo+|...|...` adds to them.
+     */
+    fun chunks(message: String, max: Int = ClientHud.MAX_PAYLOAD): List<String> {
+        val parts = message.removePrefix("agilo|").split('|', limit = 2)
+        val entries = parts[0].split(',').filter { it.isNotEmpty() }.map { 0 to it } +
+            parts.getOrElse(1) { "" }.split(',').filter { it.isNotEmpty() }.map { 1 to it }
+        val out = ArrayList<String>()
+        val lists = arrayOf(StringBuilder(), StringBuilder())
+        fun line() = (if (out.isEmpty()) "agilo|" else "agilo+|") + lists[0] + "|" + lists[1]
+        for ((kind, id) in entries) {
+            val list = lists[kind]
+            val extra = id.length + if (list.isEmpty()) 0 else 1
+            if (line().length + extra > max) {
+                out += line()
+                lists[0].setLength(0)
+                lists[1].setLength(0)
+            }
+            if (list.isNotEmpty()) list.append(',')
+            list.append(id)
+        }
+        out += line()
+        return out
+    }
+
     fun login(player: Player) {
         player.attr.remove(LAST_LAP_XP)
-        ClientHud.send(player, obstacleIds(player.world))
+        chunks(obstacleIds(player.world)).forEach { ClientHud.send(player, it) }
     }
 
     fun payload(lapXp: Int, xpToNext: Int): String = "agilap|$lapXp|$xpToNext"

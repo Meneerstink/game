@@ -31,6 +31,22 @@ class AgilityHudTests {
     }
 
     @Test
+    fun `the obstacle list goes in pieces that each fit a hud payload and together hold every id`() {
+        val courses = (2000 until 2150).joinToString(",")
+        val shortcuts = (9000 until 9080).joinToString(",")
+        val chunks = AgilityHud.chunks("agilo|$courses|$shortcuts")
+        assertTrue(chunks.size > 1)
+        assertTrue(chunks.all { it.length <= gg.rsmod.game.model.hud.ClientHud.MAX_PAYLOAD }, chunks.toString())
+        assertTrue(chunks.first().startsWith("agilo|"))
+        assertTrue(chunks.drop(1).all { it.startsWith("agilo+|") })
+        val gotCourses = chunks.flatMap { it.substringAfter('|').substringBefore('|').split(',').filter { s -> s.isNotEmpty() } }
+        val gotShortcuts = chunks.flatMap { it.substringAfter('|').substringAfter('|').split(',').filter { s -> s.isNotEmpty() } }
+        assertEquals(courses.split(','), gotCourses)
+        assertEquals(shortcuts.split(','), gotShortcuts)
+        assertEquals(listOf("agilo||"), AgilityHud.chunks("agilo||"))
+    }
+
+    @Test
     fun `Agility is in the plugin list, on by default`() {
         assertTrue("agility" in ClientHudConfig.PLUGINS)
         assertTrue(ClientHudConfig.SETTINGS.any { it.key == "agility.overlayColor" && it.default == "ff00ff00" })
