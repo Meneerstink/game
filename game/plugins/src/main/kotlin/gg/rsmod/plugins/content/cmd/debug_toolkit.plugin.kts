@@ -254,8 +254,21 @@ gg.rsmod.game.CommandServerCommands.handlers["oploc"] = { w, a ->
     val id = a.getOrNull(2)?.toIntOrNull()
     val x = a.getOrNull(3)?.toIntOrNull()
     val z = a.getOrNull(4)?.toIntOrNull()
+    // N620/19 (06-12): only click a loc that is really there - before, a wrong tile still answered "clicked" and a scenario
+    // believed it had clicked (Rimmington portal, 20 wrong tiles all "clicked").
+    val there =
+        if (p == null || id == null || x == null || z == null) {
+            false
+        } else {
+            val tile = gg.rsmod.game.model.Tile(x, z, p.tile.height)
+            w.chunks.get(tile, createIfNeeded = false)
+                ?.getEntities<GameObject>(tile, gg.rsmod.game.model.EntityType.STATIC_OBJECT, gg.rsmod.game.model.EntityType.DYNAMIC_OBJECT)
+                ?.any { it.id == id && it.tile.sameAs(tile) } == true
+        }
     if (p == null || slot == null || id == null || x == null || z == null) {
         "usage: oploc <name> <slot> <id> <x> <z>"
+    } else if (!there) {
+        "no loc $id at $x,$z,${p.tile.height} - nothing clicked"
     } else {
         val msg =
             when (slot) {
