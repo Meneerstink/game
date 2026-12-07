@@ -307920,3 +307920,565 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 25755
+  name: "Saradomin banner"
+  examine: "The Saradomin Team Standard."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7083
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25756
+  name: "Zamorak banner"
+  examine: "The Zamorak Team Standard."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7084
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25757
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 9.071
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7085
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -21
+    attack_ranged: -11
+    defence_stab: 17
+    defence_slash: 16
+    defence_crush: 15
+    defence_magic: -4
+    defence_ranged: 16
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25758
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 9.071
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7086
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -21
+    attack_ranged: -11
+    defence_stab: 24
+    defence_slash: 22
+    defence_crush: 20
+    defence_magic: -4
+    defence_ranged: 22
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25759
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 9.071
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7087
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -21
+    attack_ranged: -11
+    defence_stab: 33
+    defence_slash: 31
+    defence_crush: 29
+    defence_magic: -4
+    defence_ranged: 31
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25760
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 6.803
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7088
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 20
+    defence_slash: 20
+    defence_crush: 20
+    defence_magic: 20
+    defence_ranged: 20
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25761
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7089
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 15
+    defence_slash: 15
+    defence_crush: 15
+    defence_magic: 15
+    defence_ranged: 15
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25762
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7090
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 4
+    defence_slash: 4
+    defence_crush: 4
+    defence_magic: 4
+    defence_ranged: 4
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25763
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 6.803
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7091
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 20
+    defence_slash: 20
+    defence_crush: 20
+    defence_magic: 20
+    defence_ranged: 20
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25764
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7092
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 15
+    defence_slash: 15
+    defence_crush: 15
+    defence_magic: 15
+    defence_ranged: 15
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25765
+  name: "Decorative armour"
+  examine: "Very decorative armour."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7093
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 4
+    defence_slash: 4
+    defence_crush: 4
+    defence_magic: 4
+    defence_ranged: 4
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25766
+  name: "Decorative boots"
+  examine: "Very decorative boots."
+  tradeable: false
+  weight: 1.36
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7094
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 5
+    defence_slash: 6
+    defence_crush: 7
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25767
+  name: "Decorative full helm"
+  examine: "A very decorative full face helmet."
+  tradeable: false
+  weight: 2.721
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7095
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -3
+    defence_stab: 9
+    defence_slash: 10
+    defence_crush: 7
+    defence_magic: -1
+    defence_ranged: 9
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25768
+  name: "Decorative boots"
+  examine: "Very decorative boots."
+  tradeable: false
+  weight: 1.36
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7096
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 8
+    defence_slash: 9
+    defence_crush: 10
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25769
+  name: "Decorative full helm"
+  examine: "A very decorative full face helmet."
+  tradeable: false
+  weight: 2.721
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7097
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -3
+    defence_stab: 13
+    defence_slash: 14
+    defence_crush: 11
+    defence_magic: -1
+    defence_ranged: 13
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25770
+  name: "Decorative boots"
+  examine: "Very decorative boots."
+  tradeable: false
+  weight: 1.36
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7098
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 10
+    defence_slash: 11
+    defence_crush: 12
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 1
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25771
+  name: "Decorative full helm"
+  examine: "A very decorative full face helmet."
+  tradeable: false
+  weight: 2.721
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7099
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -3
+    defence_stab: 19
+    defence_slash: 21
+    defence_crush: 16
+    defence_magic: -1
+    defence_ranged: 19
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

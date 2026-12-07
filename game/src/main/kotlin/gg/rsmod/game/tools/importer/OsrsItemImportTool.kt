@@ -420,6 +420,13 @@ object OsrsItemImportTool {
             // (cache2686 enum 2139): Metamorphic dust 22386 (Wiki: Ancient chest, Challenge Mode, 1/400) and the Xerician capes from
             // Captain Rimor after 100/500/1000/1500/2000 Challenge Mode completions (Wiki Xeric's guard..champion). All untradeable: no notes.
             "cox-log" to listOf(Spec(22386), Spec(22388), Spec(22390), Spec(22392), Spec(22394), Spec(22396)),
+            // N276/03: the 17 Castle Wars collection-log slots (cache2686 enum 2147) that had no local id; all sold by Lanthus (OSRS Wiki
+            // Lanthus store table): reward banners 11891/11892, plateskirts 11893-11895, magic hat/top/legs 11898/11896/11897, ranged
+            // top/legs/quiver 11899-11901, boots 25163/25167/25171 and full helms 25165/25169/25174. All untradeable: no notes.
+            "castlewars-log" to listOf(
+                Spec(11891), Spec(11892), Spec(11893), Spec(11894), Spec(11895), Spec(11896), Spec(11897), Spec(11898), Spec(11899),
+                Spec(11900), Spec(11901), Spec(25163), Spec(25165), Spec(25167), Spec(25169), Spec(25171), Spec(25174),
+            ),
             // CoX antipoisons (Wiki Antipoison (-) / Antipoison potion / Antipoison (+)): RAIDS_VIAL_ANTIPOISON_WEAK/-/STRONG_1-4, untradeable.
             "cox-antipoison" to (25754..25765).map { Spec(it) },
             // CoX weapons (Wiki Elder maul / Dinh's bulwark; tradeable, noted). Two wield requirements = 749/750 + 751/752 (667 Granite maul 4153:

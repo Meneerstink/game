@@ -210,7 +210,7 @@ object CollectionLogPages {
         // ---- Clues: enum order and every item, including shared rewards and milestone cases.
         pages += ClueLogPages.build()
         // ---- Minigames: Pest Control (the reward items recorded when the Void Knight hands them over, PestControlRewards.confirm).
-        pages += Page(CASTLE_WARS, Category.MINIGAMES, "Castle Wars", emptyList(), CastleWarsRewards.stock.map { it.first })
+        pages += Page(CASTLE_WARS, Category.MINIGAMES, "Castle Wars", emptyList(), CastleWarsRewards.COLLECTION_LOG_ITEMS)
         pages += Page(PEST_CONTROL, Category.MINIGAMES, "Pest Control", emptyList(), PEST_CONTROL_ITEMS)
         // ---- Nachtrun 27-11 (CONSTRUCTION-99 C7): OSRS Collection log "Mahogany Homes" (recorded when bought from Amy's shop; the count is
         // the contracts completed). VERVANGING: the Hosidius blueprints are Kourend (parked) and not in the shop, so not on the page.

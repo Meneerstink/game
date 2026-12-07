@@ -87,8 +87,11 @@ class ItemCurrencyTests {
         try {
             val page = CollectionLogPages.all(player).single { it.key == CollectionLogPages.CASTLE_WARS }
             assertEquals(CollectionLogPages.Category.MINIGAMES, page.category)
-            assertEquals(22, page.items.distinct().size)
-            assertEquals(CastleWarsRewards.stock.map { it.first }, page.items)
+            // N276/03: all 39 OSRS log slots (enum 2147 order); Lanthus sells exactly these 39 (OSRS Wiki Lanthus).
+            assertEquals(39, page.items.distinct().size)
+            assertEquals(CastleWarsRewards.COLLECTION_LOG_ITEMS, page.items)
+            assertEquals(39, CastleWarsRewards.stock.size)
+            assertEquals(CastleWarsRewards.stock.map { it.first }.toSet(), page.items.toSet())
 
             CastleWarsTickets.sellToPlayer(player, shop, slot = 0, amt = 3)
             assertEquals(2, inventory.getItemCount(item))
