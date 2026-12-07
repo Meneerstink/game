@@ -35,6 +35,8 @@ object OsrsFxImportTool {
     val BATCHES: Map<String, List<Int>> =
         mapOf(
             "n72c-geomancy" to listOf(1285), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
+            // DONATOR-WAPENS-CHECK/10: SpotanimID LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052; their seqs THE_GODSWORD_*TRAIL* 11888-11892).
+            "dogsword-fx" to (3048..3052).toList(),
 
             "p48-archive-fx" to (4427..4435).toList() + listOf(4437, 4438, 4439),
             // DMM-ITEMS Soulflame horn Entice (source2762): gameval SpotanimID VFX_SOULFLAME_HORN_SPOTANIM01 3282 (flame at the horn) +
@@ -288,6 +290,8 @@ object OsrsFxImportTool {
             // DMM-ITEMS Soulflame horn Entice: gameval AnimationID SOULFLAME_HORN_BLOW_03 12158 + _BLOW_03_NO_FIRE 12159 (wiki: with
             // nobody to entice 'the flame effect around the mouth of the horn will not appear').
             "p48-soulflame" to listOf(12158, 12159),
+            // DONATOR-WAPENS-CHECK/10 (owner 07-12 'opnieuw proberen'): the dogsword special, gameval AnimationID THE_GODSWORD_SPECIAL_ATTACK.
+            "dogsword-fx" to listOf(11893),
             // O26 PROJECT48 23-11: the gushing energy above the Fountain of Rune (OSRS loc 26783 anim 7141); before OsrsLocImportTool fountain-of-rune.
             "fountain-of-rune-seq" to listOf(7141),
             // PROJECT48 SIGILS: the player halves - gameval AnimationID DMM_LAST_RECALL_TELEPORT_DISAPPEAR 9147 / _REAPPEAR 9149 and

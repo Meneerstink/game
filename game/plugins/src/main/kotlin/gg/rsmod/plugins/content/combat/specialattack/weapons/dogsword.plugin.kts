@@ -1,18 +1,25 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
 import gg.rsmod.plugins.content.combat.dealHit
+import gg.rsmod.plugins.content.combat.soundToBystanders
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.items.osrs.Dogsword
 
 /**
  * The dogsword (Deadman Mode) - "Power of the Gods": all five godsword specials in one hit (rules + sources in [Dogsword]).
- * Look = the Armadyl godsword special (anim 11989, gfx 2113, its sequence carries sound 3865) - ADAPTED, see [Dogsword].
+ * Look = the dogsword's own OSRS special: gameval AnimationID THE_GODSWORD_SPECIAL_ATTACK 11893 = local seq 17953 (batch 'dogsword-fx',
+ * tx-20261207-144746, DONATOR-WAPENS-CHECK/10; the god trails 3048-3052 = local spotanims 3526-3530 are imported too). Graphic: still the
+ * Armadyl godsword special gfx 2113 until the trails are checked next to an OSRS video (ONZEKER which trails play and when).
  */
 SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     val attacker = player
     val victim = target
-    player.animate(11989)
+    player.animate(17953)
+    // The imported seq carries no frame sound (seqinfo 17953: none); the old look's AGS seq 11989 played synth 11694 at frame 6 -
+    // the godsword special sound (gameval GODWARS_GODSWORD_SPECIAL_ATTACK), kept so the special stays audible. ADAPTED.
+    player.playSound(11694)
+    player.soundToBystanders(11694)
     player.graphic(2113)
     val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = Dogsword.SPECIAL_DAMAGE)
     val landHit =
