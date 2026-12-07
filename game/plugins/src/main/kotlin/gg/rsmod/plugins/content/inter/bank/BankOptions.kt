@@ -57,6 +57,10 @@ object BankOptions {
     const val DEPOSIT_INVENTORY_COMPONENT = 33
     const val DEPOSIT_WORN_COMPONENT = 35
 
+    /** The icons on those buttons are their own GRAPHIC layers (762:34 sprite 1729, 762:36 sprite 1730): hide them with the button. */
+    const val DEPOSIT_INVENTORY_ICON = 34
+    const val DEPOSIT_WORN_ICON = 36
+
     fun inventoryItemOptions(player: Player): Boolean = ((player.attr[INVENTORY_ITEM_OPTIONS_OFF_ATTR] as Number?)?.toInt() ?: 0) == 0
 
     fun depositInventoryButton(player: Player): Boolean = ((player.attr[DEPOSIT_INVENTORY_BUTTON_OFF_ATTR] as Number?)?.toInt() ?: 0) == 0
@@ -428,6 +432,8 @@ object BankOptions {
         player.setComponentHidden(Bank.BANK_INTERFACE_ID, Bank.BANK_MAINTAB_COMPONENT, open)
         player.setComponentHidden(Bank.BANK_INTERFACE_ID, DEPOSIT_INVENTORY_COMPONENT, !depositInventoryButton(player))
         player.setComponentHidden(Bank.BANK_INTERFACE_ID, DEPOSIT_WORN_COMPONENT, !depositWornButton(player))
+        player.setComponentHidden(Bank.BANK_INTERFACE_ID, DEPOSIT_INVENTORY_ICON, !depositInventoryButton(player))
+        player.setComponentHidden(Bank.BANK_INTERFACE_ID, DEPOSIT_WORN_ICON, !depositWornButton(player))
         val all =
             buttons(quantityMode(player), alwaysPlaceholder(player)) +
                 menuButtons(open, inventoryItemOptions(player), depositInventoryButton(player), depositWornButton(player))

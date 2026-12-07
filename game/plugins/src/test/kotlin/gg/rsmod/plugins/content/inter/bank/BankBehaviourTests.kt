@@ -86,6 +86,7 @@ class BankBehaviourTests {
 
         BankOptions.toggleMenuRow(player, BankOptions.MenuRow.DEPOSIT_INVENTORY)
         assertEquals(true, hidden(BankOptions.DEPOSIT_INVENTORY_COMPONENT))
+        assertEquals(true, hidden(BankOptions.DEPOSIT_INVENTORY_ICON), "the icon layer goes with the button")
         assertEquals(false, hidden(BankOptions.DEPOSIT_WORN_COMPONENT))
         BankOptions.toggleMenuRow(player, BankOptions.MenuRow.DEPOSIT_INVENTORY)
         assertEquals(false, hidden(BankOptions.DEPOSIT_INVENTORY_COMPONENT))
