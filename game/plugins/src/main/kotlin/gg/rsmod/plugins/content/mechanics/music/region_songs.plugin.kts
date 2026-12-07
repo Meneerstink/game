@@ -125,6 +125,11 @@ on_song_end {
     } else {
         // CoX floors share source templates and have no region-playlist entries. Keep their floor track playing.
         if (gg.rsmod.plugins.content.activity.cox.CoxMusic.resume(player)) return@on_song_end
+        // CLUE/04: the Mimic arena is an instance too - keep Box of Delights playing while the player is inside.
+        if (gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(player)) {
+            gg.rsmod.plugins.content.areas.watson.MimicEncounter.playMusic(player)
+            return@on_song_end
+        }
         // If the playlist is off, find out if we're in any region / area that has any associated songs and play a
         // random one
         val songsToChoose = world.getService(RegionMusicService::class.java)?.tracksAt(player).orEmpty()

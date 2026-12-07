@@ -160,10 +160,12 @@ class NexPullFightTests {
     @Test
     fun `the pull lands the player beside Nex's body, never inside it`() {
         // NEX-PULL-FLAKY: a random No Escape rush moved the player between the pull and the check; every smoke rush is a Drag here.
-        NexCombatScript.dragRollForTests = true
         val player = enter("landing", Tile(2918, 5202))
         player.setVarp(AUTO_RETALIATE_OFF_VARP, 1)
         val nex = awaitFight(player)
+        // NEX-PULL-ROOD-0712: set AFTER the fight starts - NexEncounter.start() -> NexCombatScript.reset() clears it, and with the
+        // random roll a No Escape rush (Nex on an edge tile, then back to CENTRE) made the pull land beside her edge tile (2924,5216).
+        NexCombatScript.dragRollForTests = true
         repeat(12) {
             player.moveTo(Tile(2918, 5202))
             tick(1)

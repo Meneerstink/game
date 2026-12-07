@@ -105,9 +105,19 @@ object MimicEncounter {
         // Plane 1 is established by the actual keyhole/coins placements in cache 2686.
         // These clear interior staging tiles still require Claude's collision/client check.
         player.teleportTo(session.tile(2719, 4314))
+        playMusic(player)
         player.persistNow()
         return true
     }
+
+    /**
+     * CLUE/04+08: OSRS Wiki Box of Delights (number 600, cacheid 637) 'unlocked during the fight with the Mimic'. Imported with
+     * OsrsMusicImportTool as song group 1033 / music index 1032 (tx-20261207-173406). The arena is an instance, so music_by_region
+     * cannot reach it: entering plays it and region_songs replays it when it ends while the player is still inside.
+     */
+    const val BOX_OF_DELIGHTS = 1033
+
+    fun playMusic(player: Player) = player.playSong(BOX_OF_DELIGHTS, "Box of Delights")
 
     internal fun sourceChunks(region: Int): InstancedChunkSet {
         require(region in 0..65535 && region != 10819) { "Mimic source must be a verified relocated square, never native10819" }
