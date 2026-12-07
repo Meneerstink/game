@@ -6,7 +6,8 @@ import gg.rsmod.game.Server
 import gg.rsmod.game.model.World
 import gg.rsmod.game.service.BackgroundIo
 import gg.rsmod.game.service.Service
-import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
+import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.util.ServerProperties
 import gg.rsmod.util.io.AtomicFiles
 import mu.KLogging
@@ -110,16 +111,8 @@ class GrandExchangeService(
 
     /** [houseQuote] without the conversion bounds of [GeHouseLoops]. */
     private fun baseHouseQuote(itemId: Int): GeHouseQuote? {
-        // Owner 2026-10-24 (N367, N368): these are in the house like every item (its normal price, buy and sell) - for them this
-        // replaces the chest-list rule below (2026-10-17) and the store-item rule (N115).
-        // PROJECT48 SIGILS: sigils are traded between players only ("can be traded via the Grand Exchange", obtained from drops, gathering
-        // and the starter pack). The house must never deal in them: its "every item at the guide price" rule would otherwise sell any
-        // sigil that has a cache value to anyone, for that value.
-        if (gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(itemId)) return null
-        val always = itemId in HOUSE_ALWAYS
-        // Owner 2026-10-17 (N101): the Deadman's chest list "komt alleen nog uit de chest en breaches" - the house neither sells nor buys it.
-        if (!always && itemId in gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestLoot.FIXED_IDS) return null
-        if (!always && itemId in gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.HOUSE_EXCLUDED) return null
+        // Owner 2026-12-07: the house quotes priced items. Store-only items and sigils remain player-traded.
+        if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED) return null
         if (!GeSystemLiquidity.ALL_ITEMS_AT_GUIDE_PRICE) {
             return GeSystemLiquidity.quote(itemId)
         }
@@ -133,10 +126,6 @@ class GrandExchangeService(
         if (!GrandExchangeInterface.exchangeable(def)) {
             return null
         }
-        // WEAR-ZONDER-EQUIPMENT (owner 2026-11-26 'Allebei'): an item the cache offers "Wear"/"Wield" for but that has no equipment
-        // data cannot be worn here (the option does nothing). The house does not sell such an item (Mobilising Armies sets, auras,
-        // milestone capes, Pictures, ... - untradeable in RuneScape or without a worn model); players still trade it.
-        if (unwearableWithWearOption(def)) return null
         // N161 (owner 2026-10-22): an item with no OSRS price and cache value 0 is not in the house; players still trade it.
         val seed = GePrice.seed(defs, def)
         if (seed <= 0) return null
@@ -669,19 +658,5 @@ class GrandExchangeService(
         /** Trades kept per player for the History screen: OSRS keeps 20 (E6; the 667 screen shows the newest five). */
         const val HISTORY_ROWS = GrandExchangeHistory.KEPT
 
-        /** Items the house always deals in, whatever other list names them (owner 2026-10-24, N367 N368). */
-        val HOUSE_ALWAYS: Set<Int> = setOf(
-            Items.HEAVY_BALLISTA, Items.ARMADYL_CROSSBOW,
-            // GE-HANDEL: the reported tradeable Elder chaos and Morrigan gear can also fill against the house.
-            Items.ELDER_CHAOS_TOP, Items.ELDER_CHAOS_ROBE, Items.ELDER_CHAOS_HOOD,
-            Items.MORRIGANS_COIF, Items.MORRIGANS_LEATHER_BODY, Items.MORRIGANS_LEATHER_CHAPS,
-            Items.MORRIGANS_JAVELIN, Items.MORRIGANS_THROWING_AXE,
-        )
-
-        private val WEAR_OPTIONS = setOf("wear", "wield", "equip")
-
-        /** WEAR-ZONDER-EQUIPMENT: the cache's inventory menu offers Wear/Wield/Equip, but items.yml gives no equipment slot. */
-        fun unwearableWithWearOption(def: gg.rsmod.game.fs.def.ItemDef): Boolean =
-            def.equipSlot < 0 && def.inventoryMenu.any { it != null && it.lowercase() in WEAR_OPTIONS }
     }
 }
