@@ -1093,6 +1093,19 @@ gg.rsmod.game.CommandServerCommands.handlers["botpriv"] = { w, a ->
         "bot ${bot.username} privilege ${priv.id} staff=${gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill.isStaff(bot)}"
     }
 }
+// N559 D10 (07-12): `botmachine <bot> <id>` - test server only. Bots have no address and no machine id, so the alt-kill rule
+// (ValidPkKill.sameAddress: same client machine id or same IP) could not be shown in the game. Giving two bots the same id makes them
+// one person's two accounts; 'botmachine <bot> -' clears it again.
+gg.rsmod.game.CommandServerCommands.handlers["botmachine"] = { _, a ->
+    val bot = cmdBots[a.getOrNull(0) ?: ""]
+    val id = a.getOrNull(1)
+    if (System.getProperty("rsps.testServer") != "true") "Only on the test server."
+    else if (bot == null || id == null) "usage: botmachine <bot> <id>|- (a bot made with botlogin)"
+    else {
+        bot.uuid = if (id == "-") "" else id
+        "bot ${bot.username} machine='${bot.uuid}'"
+    }
+}
 // DUPE-ECONOMIE-GEREEDSCHAP/02 (nachtrun 06-12): `botsave <bot> on|off|now` - test server only. A bot is never saved (NEVER_SAVE_ATTR,
 // Conformance bots), so a save-moment proof (who is on disk right after a hand-over = what a hard stop leaves) cannot use bots.
 // 'on' lets the plugins' persistNow write this bot (a team account's save under -TestSaves only: JsonPlayerSerializer.teamSaves),

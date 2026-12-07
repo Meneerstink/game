@@ -63,6 +63,8 @@ fun stateLine(p: Player): String {
     return "tick=${w.currentCycle} ${p.username}@${t.x},${t.z},${t.height} stand=${TestLib.standable(w, t)} wild=${t.getWildernessLevel()} multi=${t.isMulti(w)}" +
         " hp=${p.getCurrentLifepoints()}/${p.getMaximumLifepoints()} pray=${s.getCurrentLevel(5)}/${s.getMaxLevel(5)} run=${p.runEnergy.toInt()}" +
         " book=$book prayers=[$active] lock=${internals["lock"]} queues=[${internals["queues"]}] path=[${internals["path"]?.take(80)}]" +
+        // N559 D15 (07-12): the skull state, so a scenario can prove the skull is recalculated at respawn.
+        " skull=${gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isSkulled(p)}" +
         " modal=${p.interfaces.getModal()} target=${who(p.getCombatTarget())} familiar=${p.attr[gg.rsmod.plugins.content.skills.summoning.FAMILIAR_ATTR]?.get()?.let { "${it.id}#${it.index}" } ?: "-"} inv=${inv.size}/28 [$invText] worn=[$worn] npcs=[$near] events=$seq"
 }
 
