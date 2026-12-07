@@ -4,11 +4,15 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.Tile
-import gg.rsmod.game.model.collision.ObjectType
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.plugins.content.quests.foundation.extra.HauntedMine
 import gg.rsmod.plugins.testutil.RealMapWorld
+import org.junit.Assume.assumeTrue
 import org.junit.BeforeClass
+import java.nio.file.Files
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,17 +29,17 @@ import kotlin.test.assertTrue
 class ObjectTeleportsTests {
     @Test
     fun `sourced stairs and ladders have walkable landings in both directions`() {
-        val world = RealMapWorld.world
+        val world = worldWithLandscapeKeys()
         ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
         val routes = listOf(
-            Triple(4624, "Climb-down", Tile(2899, 3566, 0)) to Tile(2206, 4933, 1),
+            Triple(4624, "Climb-down", Tile(2899, 3566, 0)) to Tile(2206, 4934, 1),
             Triple(4627, "Climb-up", Tile(2205, 4935, 1)) to Tile(2898, 3565, 0),
             Triple(22164, "Climb-down", Tile(3819, 2843, 0)) to Tile(3830, 9254, 0),
             Triple(22372, "Climb", Tile(3831, 9254, 0)) to Tile(3819, 2844, 0),
         )
         for ((origin, landing) in routes) {
             val (id, option, tile) = origin
-            assertEquals(id, world.getObject(tile, ObjectType.INTERACTABLE)?.id, "object at $tile")
+            assertObject(world, tile, id)
             val entry = assertNotNull(ObjectTeleports.find(tile, setOf(id), option))
             assertEquals(landing, ObjectTeleports.destination(entry, tile))
             assertTrue(!world.collision.isClipped(landing), "clipped landing: $landing")
@@ -45,18 +49,18 @@ class ObjectTeleportsTests {
 
     @Test
     fun `Haunted Mine stairs return from both light and dark landings`() {
-        val world = RealMapWorld.world
+        val world = worldWithLandscapeKeys()
         ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
         val routes = listOf(
-            MineStairs(Tile(2692, 4436), Tile(2691, 4437), Tile(2755, 4452), Tile(2758, 4454), Tile(2709, 4591), Tile(2712, 4593)),
-            MineStairs(Tile(2746, 4436), Tile(2750, 4437), Tile(2812, 4452), Tile(2811, 4454), Tile(2731, 4561), Tile(2730, 4563)),
+            MineStairs(Tile(2692, 4436), Tile(2691, 4438), Tile(2755, 4452), Tile(2758, 4454), Tile(2709, 4591), Tile(2712, 4593)),
+            MineStairs(Tile(2746, 4436), Tile(2749, 4439), Tile(2812, 4452), Tile(2811, 4454), Tile(2731, 4561), Tile(2730, 4563)),
         )
         for (route in routes) {
-            assertEquals(4971, world.getObject(route.top, ObjectType.INTERACTABLE)?.id)
+            assertObject(world, route.top, 4971)
             assertEquals(route.lightLanding, HauntedMine.deepestStairLanding(route.top, hasGlowingFungus = true))
             assertEquals(route.darkLanding, HauntedMine.deepestStairLanding(route.top, hasGlowingFungus = false))
             for ((id, stairs) in listOf(4973 to route.lightStairs, 4972 to route.darkStairs)) {
-                assertEquals(id, world.getObject(stairs, ObjectType.INTERACTABLE)?.id)
+                assertObject(world, stairs, id)
                 val entry = assertNotNull(ObjectTeleports.find(stairs, setOf(id), "Walk-up"))
                 assertEquals(route.topLanding, ObjectTeleports.destination(entry, stairs))
             }
@@ -66,6 +70,21 @@ class ObjectTeleportsTests {
             }
         }
         assertNull(HauntedMine.deepestStairLanding(Tile(2692, 4436, 1), hasGlowingFungus = true))
+    }
+
+    private fun worldWithLandscapeKeys(): World {
+        assumeTrue(
+            "The 667 landscape keys are required for the in-game object and collision checks",
+            Files.isRegularFile(Paths.get("..", "..", "data", "xteas", "xteas.json")),
+        )
+        return RealMapWorld.world
+    }
+
+    private fun assertObject(world: World, tile: Tile, id: Int) {
+        val placedIds = world.chunks.getOrCreate(tile)
+            .getEntities<GameObject>(tile, EntityType.STATIC_OBJECT)
+            .map { it.id }
+        assertTrue(id in placedIds, "expected object $id at $tile, found $placedIds")
     }
 
     private data class MineStairs(

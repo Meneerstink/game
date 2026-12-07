@@ -1,7 +1,7 @@
 {
  "provenance": "SWEEP-LOCS-LADDERS/04: mejrs data_osrs recorded destinations, paired with the stairs and ladders placed in the 667 map.",
  "teleports": [
-  {"id": 4624, "name": "stairs_or_ladder_4624_2899_3566", "option": "Climb-down", "tile": {"x": 2899, "z": 3566, "height": 0}, "to": {"x": 2206, "z": 4933, "height": 1}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
+  {"id": 4624, "name": "stairs_or_ladder_4624_2899_3566", "option": "Climb-down", "tile": {"x": 2899, "z": 3566, "height": 0}, "to": {"x": 2206, "z": 4934, "height": 1}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
   {"id": 4627, "name": "stairs_or_ladder_4627_2205_4935", "option": "Climb-up", "tile": {"x": 2205, "z": 4935, "height": 1}, "to": {"x": 2898, "z": 3565, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
   {"id": 22164, "name": "stairs_or_ladder_22164_3819_2843", "option": "Climb-down", "tile": {"x": 3819, "z": 2843, "height": 0}, "to": {"x": 3830, "z": 9254, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
   {"id": 22372, "name": "stairs_or_ladder_22372_3831_9254", "option": "Climb", "tile": {"x": 3831, "z": 9254, "height": 0}, "to": {"x": 3819, "z": 2844, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"}
