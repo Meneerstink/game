@@ -38,7 +38,6 @@ class TestClockTests {
     @Test
     fun `a clock jump across UTC days skips stale breach openings and reset restores today's schedule`() {
         val originalSchedule = DeadmanBreach.schedule
-        val originalOpening = DeadmanBreach.nextOpening
         try {
             DeadmanBreach.schedule = DeadmanBreach.Schedule(hours = listOf(19), randomPerDay = false)
             val now = ZonedDateTime.parse("2026-12-07T14:12:42Z")
@@ -53,7 +52,7 @@ class TestClockTests {
             assertEquals(now.withHour(19).withMinute(0).withSecond(0), DeadmanBreach.nextOpening)
         } finally {
             DeadmanBreach.schedule = originalSchedule
-            DeadmanBreach.nextOpening = originalOpening
+            DeadmanBreach.resyncSchedule()
         }
     }
 
