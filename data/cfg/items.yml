@@ -49892,7 +49892,7 @@
   equipment: null
 - id: 4527
   name: "Candle lantern"
-  examine: "Put a candle in to complete it."
+  examine: "A candle in a glass cage."
   tradeable: true
   weight: 0.9
   equipment: null
@@ -72465,7 +72465,7 @@
   equipment: null
 - id: 6436
   name: "Mind rune"
-  examine: "Used for basic missile spells."
+  examine: "Used for basic level missile spells."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -89495,7 +89495,7 @@
   equipment: null
 - id: 8241
   name: "Asgarnian ale"
-  examine: "Probably the finest readily-available ale in Asgarnia."
+  examine: "Probably the finest ale in Asgarnia."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -133073,21 +133073,21 @@
   equipment: null
 - id: 11753
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: "Are you sure you want to destroy the lamp? You won't be able to get another one."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 11754
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: "Are you sure you want to destroy the lamp? You won't be able to get another one."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 11755
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: "Are you sure you want to destroy the lamp? You won't be able to get another one."
   tradeable: false
   weight: 0.0
@@ -139554,14 +139554,14 @@
   equipment: null
 - id: 12627
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: "Are you sure you want to destroy the lamp? You won't be able to get another one."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 12628
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: "Are you sure you want to destroy the lamp? You won't be able to get another one."
   tradeable: false
   weight: 0.0
@@ -139779,7 +139779,7 @@
   equipment: null
 - id: 12649
   name: "Bucket"
-  examine: "It's an empty bucket."
+  examine: "It's a wooden bucket."
   tradeable: true
   weight: 1.0
   equipment: null
@@ -146294,7 +146294,7 @@
   equipment: null
 - id: 13010
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146307,7 +146307,7 @@
   equipment: null
 - id: 13012
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146320,7 +146320,7 @@
   equipment: null
 - id: 13014
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146333,7 +146333,7 @@
   equipment: null
 - id: 13016
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146346,7 +146346,7 @@
   equipment: null
 - id: 13018
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146359,7 +146359,7 @@
   equipment: null
 - id: 13020
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146372,7 +146372,7 @@
   equipment: null
 - id: 13022
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146385,7 +146385,7 @@
   equipment: null
 - id: 13024
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146398,7 +146398,7 @@
   equipment: null
 - id: 13026
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146411,7 +146411,7 @@
   equipment: null
 - id: 13028
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146424,7 +146424,7 @@
   equipment: null
 - id: 13030
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146437,7 +146437,7 @@
   equipment: null
 - id: 13032
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146450,7 +146450,7 @@
   equipment: null
 - id: 13034
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146463,7 +146463,7 @@
   equipment: null
 - id: 13036
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146475,7 +146475,7 @@
   equipment: null
 - id: 13038
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146487,19 +146487,19 @@
   equipment: null
 - id: 13040
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13041
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13042
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146511,7 +146511,7 @@
   equipment: null
 - id: 13044
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146523,7 +146523,7 @@
   equipment: null
 - id: 13046
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146535,25 +146535,25 @@
   equipment: null
 - id: 13048
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13049
   name: "Clue scroll (hard)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13050
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13051
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146565,7 +146565,7 @@
   equipment: null
 - id: 13053
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146577,13 +146577,13 @@
   equipment: null
 - id: 13055
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13056
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146595,7 +146595,7 @@
   equipment: null
 - id: 13058
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146607,13 +146607,13 @@
   equipment: null
 - id: 13060
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13061
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146625,7 +146625,7 @@
   equipment: null
 - id: 13063
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146637,7 +146637,7 @@
   equipment: null
 - id: 13065
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146649,37 +146649,37 @@
   equipment: null
 - id: 13067
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13068
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13069
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13070
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13071
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13072
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146691,19 +146691,19 @@
   equipment: null
 - id: 13074
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13075
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13076
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -146715,19 +146715,19 @@
   equipment: null
 - id: 13078
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13079
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13080
   name: "Clue scroll (medium)"
-  examine: "Depends on the type of clue you have('A set of instructions to be followed'. 'A clue!'.'It points to great treasure!'.   ' A place on the world map,but where?', 'Perhaps someone at the observatory can teach me to navigate?' 'Part of the world map, but whe"
+  examine: "A clue!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -147333,7 +147333,7 @@
   equipment: null
 - id: 13115
   name: "Wolf mask"
-  examine: "I'm hungry like the wolf."
+  examine: "A rather interesting mask of a wolf."
   tradeable: true
   weight: 1.0
   equipment:
@@ -148808,7 +148808,7 @@
     attack_audio: -1
 - id: 13173
   name: "Wolf mask"
-  examine: "I'm hungry like the wolf."
+  examine: "A rather interesting mask of a wolf."
   tradeable: true
   weight: 1.0
   equipment:
@@ -152995,7 +152995,7 @@
   equipment: null
 - id: 13439
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
@@ -153147,21 +153147,21 @@
     absorb_ranged: 0
 - id: 13446
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13447
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 13448
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
@@ -153630,7 +153630,7 @@
     absorb_ranged: 0
 - id: 13463
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
@@ -156980,7 +156980,7 @@
   equipment: null
 - id: 13589
   name: "Bucket"
-  examine: "It's an empty bucket. "
+  examine: "It's a wooden bucket."
   destroy_message: "Drop"
   tradeable: false
   weight: 1.0
@@ -161559,7 +161559,7 @@
     attack_audio: -1
 - id: 13799
   name: "Wolf mask"
-  examine: "I'm hungry like the wolf."
+  examine: "A rather interesting mask of a wolf."
   tradeable: false
   weight: 1.0
   equipment:
@@ -167583,7 +167583,7 @@
   equipment: null
 - id: 14090
   name: "Pet cat"
-  examine: "It's a Pet cat."
+  examine: "This cat definitely likes you."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -172967,7 +172967,7 @@
   equipment: null
 - id: 14462
   name: "Ruby key"
-  examine: "A superbly made key with a fine ruby inserted into it. (While Guthix Sleeps)"
+  examine: "A key crafted from ruby."
   destroy_message: "You found this key attached to the bottom of the bin in Movario's base."
   tradeable: false
   weight: 0.0
@@ -174036,21 +174036,21 @@
     absorb_ranged: 0
 - id: 14574
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 14575
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 14576
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
@@ -174159,21 +174159,21 @@
     absorb_ranged: 0
 - id: 14580
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 14581
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 14582
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
@@ -174857,21 +174857,21 @@
     absorb_ranged: 0
 - id: 14633
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 14634
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 14635
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   destroy_message: ""
   tradeable: false
   weight: 0.0
@@ -174946,7 +174946,7 @@
     absorb_ranged: 0
 - id: 14638
   name: "Bones"
-  examine: "It's an Bones"
+  examine: "Bones are for burying!"
   tradeable: true
   weight: 0.5
   equipment: null
@@ -174997,7 +174997,7 @@
     absorb_ranged: 0
 - id: 14642
   name: "Blue Cape"
-  examine: "It's a cape, and it's blue."
+  examine: "Like a red cape, but blue."
   tradeable: false
   weight: 0.4
   equipment:
@@ -175508,7 +175508,7 @@
   equipment: null
 - id: 14693
   name: "Bones"
-  examine: "It's an Bones."
+  examine: "Bones are for burying!"
   tradeable: true
   weight: 0.5
   equipment: null
@@ -175616,7 +175616,7 @@
   equipment: null
 - id: 14711
   name: "Antique lamp"
-  examine: "It's an Antique lamp."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -176004,7 +176004,7 @@
   equipment: null
 - id: 14740
   name: "Antique lamp"
-  examine: "It's an Antique lamp."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -179274,7 +179274,7 @@
   equipment: null
 - id: 15103
   name: "Stone tablet"
-  examine: "It's an Stone tablet."
+  examine: "Some writing has been carved into it."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -180916,7 +180916,7 @@
   equipment: null
 - id: 15343
   name: "Notes"
-  examine: "It's an Notes"
+  examine: "It seems to be some sort of riddle."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -180960,7 +180960,7 @@
     attack_audio: -1
 - id: 15346
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -180998,7 +180998,7 @@
     attack_audio: -1
 - id: 15348
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -181036,13 +181036,13 @@
     attack_audio: -1
 - id: 15350
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 15351
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -222549,7 +222549,7 @@
   equipment: null
 - id: 17670
   name: "Bones"
-  examine: "It's an Bones"
+  examine: "Bones are for burying!"
   tradeable: true
   weight: 0.5
   equipment: null
@@ -225735,7 +225735,7 @@
   equipment: null
 - id: 18201
   name: "Coins"
-  examine: "It's an Coins"
+  examine: "Lovely money!"
   tradeable: true
   weight: 0.0
   equipment: null
@@ -230759,7 +230759,7 @@
   equipment: null
 - id: 18783
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -232351,127 +232351,127 @@
   equipment: null
 - id: 19044
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19045
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19046
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19047
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19048
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19049
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19050
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19051
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19052
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19053
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19054
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19055
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19056
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19057
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19058
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19059
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19060
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19061
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19062
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19063
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19064
   name: "Clue scroll (elite)"
-  examine: "It's an Clue scroll (elite)"
+  examine: "A clue!"
   tradeable: true
   weight: 0.0
   equipment: null
@@ -240529,7 +240529,7 @@
   equipment: null
 - id: 19660
   name: "Rock"
-  examine: "It's an Rock"
+  examine: "A chunk of rock."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241254,19 +241254,19 @@
     attack_audio: -1
 - id: 19750
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19751
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19752
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241310,13 +241310,13 @@
     attack_audio: -1
 - id: 19755
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19756
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241354,13 +241354,13 @@
     attack_audio: -1
 - id: 19758
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19759
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241398,7 +241398,7 @@
     attack_audio: -1
 - id: 19761
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241442,13 +241442,13 @@
     attack_audio: -1
 - id: 19764
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19765
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241486,13 +241486,13 @@
     attack_audio: -1
 - id: 19767
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 19768
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -241534,7 +241534,7 @@
   equipment: null
 - id: 19775
   name: "Antique lamp"
-  examine: "I wonder what happens if I rub it."
+  examine: "I wonder what happens if I rub it..."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -252223,7 +252223,7 @@
   equipment: null
 - id: 20898
   name: "Bucket"
-  examine: "It's an empty bucket."
+  examine: "It's a wooden bucket."
   tradeable: true
   weight: 1.0
   equipment: null
@@ -252373,31 +252373,31 @@
   equipment: null
 - id: 20923
   name: "Coins"
-  examine: "It's an Coins"
+  examine: "Lovely money!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 20924
   name: "Coins"
-  examine: "It's an Coins"
+  examine: "Lovely money!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 20925
   name: "Coins"
-  examine: "It's an Coins"
+  examine: "Lovely money!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 20926
   name: "Coins"
-  examine: "It's an Coins"
+  examine: "Lovely money!"
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 20927
   name: "Coins"
-  examine: "It's an Coins"
+  examine: "Lovely money!"
   tradeable: true
   weight: 0.0
   equipment: null
