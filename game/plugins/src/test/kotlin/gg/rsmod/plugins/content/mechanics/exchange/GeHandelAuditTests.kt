@@ -106,13 +106,11 @@ class GeHandelAuditTests {
      * SPELER-20261205-4/03 (owner 05-12: 'items staan die niet willen verkopen ... de grand exchange moet compleet nagekeken worden';
      * click 'Later, volle audit GE-HANDEL - meetscript dat elk GE-item koopt/verkoopt + lijst wat blijft hangen'): EVERY item the GE
      * offer screen accepts goes through a real buy and a real sell against the house. An item with a quote must fill both orders; an
-     * item without one is listed with the rule that keeps the house out (owner decisions: Deadman chest list N101, 78 Store items N115,
-     * sigils, Wear-without-equipment, no price N161). Report: build/ge-house-roster.tsv. A quote that does not fill is a bug.
+     * item without one is listed with the rule that keeps the house out. Report: build/ge-house-roster.tsv.
      */
     @Test
     fun `SPELER-20261205-4-03 every GE item fills against the house or has a named house rule`() {
         val service = service()
-        val chest = gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestLoot.FIXED_IDS
         val store = StoreCatalogue.HOUSE_EXCLUDED
         @Suppress("UNCHECKED_CAST")
         val all = (definitions.getAll(ItemDef::class.java) as Map<Int, ItemDef>).values
@@ -124,7 +122,14 @@ class GeHandelAuditTests {
         for (def in all) {
             val id = def.id
             val quote = service.houseQuote(id)
+            val reason = when {
+                gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(id) -> "sigil: alleen spelershandel"
+                id in store -> "78 Store-item (N115): niet in het huis"
+                GePrice.seed(definitions, def) <= 0 -> "geen prijs (N161): OSRS kent hem niet, cachewaarde 0"
+                else -> null
+            }
             if (quote != null) {
+                if (reason != null) unexplained += "$id ${def.name}: huisquote ondanks $reason"
                 val buy = GrandExchangeOffer(1, "buyer", OfferType.BUY, id, quote.ask, 1)
                 val sell = GrandExchangeOffer(2, "seller", OfferType.SELL, id, quote.bid, 1)
                 val ok = quote.bid in 1..quote.ask &&
@@ -134,15 +139,6 @@ class GeHandelAuditTests {
                 if (!ok) stuck += "$id ${def.name} bid=${quote.bid} ask=${quote.ask}"
                 rows += "$id\t${def.name}\t${if (ok) "huis koopt+verkoopt (${quote.bid}-${quote.ask})" else "HANGT"}\t-"
                 continue
-            }
-            val always = id in GrandExchangeService.HOUSE_ALWAYS
-            val reason = when {
-                gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(id) -> "sigil: alleen spelershandel"
-                !always && id in chest -> "Deadman-kistlijst (N101): alleen kist/breaches"
-                !always && id in store -> "78 Store-item (N115): niet in het huis"
-                GrandExchangeService.unwearableWithWearOption(def) -> "Wear zonder draagdata (WEAR-ZONDER-EQUIPMENT)"
-                GePrice.seed(definitions, def) <= 0 -> "geen prijs (N161): OSRS kent hem niet, cachewaarde 0"
-                else -> null
             }
             if (reason == null) unexplained += "$id ${def.name}"
             val r = reason ?: "ONVERKLAARD"
@@ -155,6 +151,15 @@ class GeHandelAuditTests {
         assertTrue(all.size > 10_000, "the whole GE roster: ${all.size}")
         assertTrue(stuck.isEmpty(), "a house quote that does not fill both orders: ${stuck.take(20)}")
         assertTrue(unexplained.isEmpty(), "no house quote and no house rule: ${unexplained.take(20)}")
+    }
+
+    @Test
+    fun `newly mapped imports use their OSRS identity and have a price`() {
+        val mapped = OsrsPriceBook.readIntMap(File(data, "cfg/ge/osrs-item-id-map.json"))
+        for ((local, osrs) in mapOf(24127 to 21034, 24128 to 21079, 24628 to 21817, 24630 to 22557, 24738 to 26390)) {
+            assertEquals(osrs, mapped[local], "OSRS identity for $local")
+            assertTrue(service().seedPrice(item(local)) > 0, "positive price for $local")
+        }
     }
 
     @Test

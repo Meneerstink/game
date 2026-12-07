@@ -83,12 +83,12 @@ local_id	our_name	osrs_id	osrs_name	rule
 191	Zamorak brew (2)	191	Zamorak brew(2)	same-id-name
 193	Zamorak brew (1)	193	Zamorak brew(1)	same-id-name
 197	Poison chalice	197	Poison chalice	same-id-name
-199	Grimy guam	199	Grimy guam leaf	same-id-noted-herb
+199	Grimy guam	199	Grimy guam leaf	same-id-alias
 201	Grimy marrentill	201	Grimy marrentill	same-id-name
 203	Grimy tarromin	203	Grimy tarromin	same-id-name
 205	Grimy harralander	205	Grimy harralander	same-id-name
-207	Grimy ranarr	207	Grimy ranarr weed	same-id-noted-herb
-209	Grimy irit	209	Grimy irit leaf	same-id-noted-herb
+207	Grimy ranarr	207	Grimy ranarr weed	same-id-alias
+209	Grimy irit	209	Grimy irit leaf	same-id-alias
 211	Grimy avantoe	211	Grimy avantoe	same-id-name
 213	Grimy kwuarm	213	Grimy kwuarm	same-id-name
 215	Grimy cadantine	215	Grimy cadantine	same-id-name
@@ -472,13 +472,13 @@ local_id	our_name	osrs_id	osrs_name	rule
 1271	Adamant pickaxe	1271	Adamant pickaxe	same-id-name
 1273	Mithril pickaxe	1273	Mithril pickaxe	same-id-name
 1275	Rune pickaxe	1275	Rune pickaxe	same-id-name
-1277	Bronze sword	1277	Bronze sword	same-id-name
-1279	Iron sword	1279	Iron sword	same-id-name
-1281	Steel sword	1281	Steel sword	same-id-name
-1283	Black sword	1283	Black sword	same-id-name
-1285	Mithril sword	1285	Mithril sword	same-id-name
-1287	Adamant sword	1287	Adamant sword	same-id-name
-1289	Rune sword	1289	Rune sword	same-id-name
+1277	Bronze sword	1277	Bronze shortsword	same-id-model
+1279	Iron sword	1279	Iron shortsword	same-id-model
+1281	Steel sword	1281	Steel shortsword	same-id-model
+1283	Black sword	1283	Black shortsword	same-id-model
+1285	Mithril sword	1285	Mithril shortsword	same-id-model
+1287	Adamant sword	1287	Adamant shortsword	same-id-model
+1289	Rune sword	1289	Rune shortsword	same-id-model
 1291	Bronze longsword	1291	Bronze longsword	same-id-name
 1293	Iron longsword	1293	Iron longsword	same-id-name
 1295	Steel longsword	1295	Steel longsword	same-id-name
@@ -1157,16 +1157,16 @@ local_id	our_name	osrs_id	osrs_name	rule
 4093	Mystic robe bottom	4093	Mystic robe bottom	same-id-name
 4095	Mystic gloves	4095	Mystic gloves	same-id-name
 4097	Mystic boots	4097	Mystic boots	same-id-name
-4099	Mystic hat	4099	Mystic hat (dark)	same-id-model
-4101	Mystic robe top	4101	Mystic robe top (dark)	same-id-model
-4103	Mystic robe bottom	4103	Mystic robe bottom (dark)	same-id-model
-4105	Mystic gloves	4105	Mystic gloves (dark)	same-id-model
-4107	Mystic boots	4107	Mystic boots (dark)	same-id-model
-4109	Mystic hat	4109	Mystic hat (light)	same-id-model
-4111	Mystic robe top	4111	Mystic robe top (light)	same-id-model
-4113	Mystic robe bottom	4113	Mystic robe bottom (light)	same-id-model
-4115	Mystic gloves	4115	Mystic gloves (light)	same-id-model
-4117	Mystic boots	4117	Mystic boots (light)	same-id-model
+4099	Mystic hat (dark)	4099	Mystic hat (dark)	same-id-name
+4101	Mystic robe top (dark)	4101	Mystic robe top (dark)	same-id-name
+4103	Mystic robe bottom (dark)	4103	Mystic robe bottom (dark)	same-id-name
+4105	Mystic gloves (dark)	4105	Mystic gloves (dark)	same-id-name
+4107	Mystic boots (dark)	4107	Mystic boots (dark)	same-id-name
+4109	Mystic hat (light)	4109	Mystic hat (light)	same-id-name
+4111	Mystic robe top (light)	4111	Mystic robe top (light)	same-id-name
+4113	Mystic robe bottom (light)	4113	Mystic robe bottom (light)	same-id-name
+4115	Mystic gloves (light)	4115	Mystic gloves (light)	same-id-name
+4117	Mystic boots (light)	4117	Mystic boots (light)	same-id-name
 4119	Bronze boots	4119	Bronze boots	same-id-name
 4121	Iron boots	4121	Iron boots	same-id-name
 4123	Steel boots	4123	Steel boots	same-id-name
@@ -1183,7 +1183,7 @@ local_id	our_name	osrs_id	osrs_name	rule
 4166	Earmuffs	4166	Earmuffs	same-id-name
 4168	Nose peg	4168	Nose peg	same-id-name
 4170	Slayer's staff	4170	Slayer's staff	same-id-name
-4207	Crystal seed	4207	Crystal weapon seed	same-id-weapon-seed
+4207	Crystal seed	4207	Crystal weapon seed	same-id-alias
 4298	H.a.m. shirt	4298	Ham shirt	same-id-model
 4300	H.a.m. robe	4300	Ham robe	same-id-model
 4302	H.a.m. hood	4302	Ham hood	same-id-model
@@ -1783,7 +1783,7 @@ local_id	our_name	osrs_id	osrs_name	rule
 6599	White halberd	6599	White halberd	same-id-name
 6601	White mace	6601	White mace	same-id-name
 6603	White magic staff	6603	White magic staff	same-id-name
-6605	White sword	6605	White sword	same-id-name
+6605	White sword	6605	White shortsword	same-id-model
 6607	White longsword	6607	White longsword	same-id-name
 6609	White 2h sword	6609	White 2h sword	same-id-name
 6611	White scimitar	6611	White scimitar	same-id-name
@@ -1974,12 +1974,12 @@ local_id	our_name	osrs_id	osrs_name	rule
 7939	Tortoise shell	7939	Tortoise shell	same-id-name
 7944	Raw monkfish	7944	Raw monkfish	same-id-name
 7946	Monkfish	7946	Monkfish	same-id-name
-8007	Varrock teleport	8007	Varrock teleport (tablet)	same-id-model
+8007	Varrock teleport	8007	Varrock teleport (tablet)	same-id-alias
 8008	Lumbridge teleport	8008	Lumbridge teleport (tablet)	same-id-model
 8009	Falador teleport	8009	Falador teleport (tablet)	same-id-model
-8010	Camelot teleport	8010	Camelot teleport (tablet)	same-id-model
+8010	Camelot teleport	8010	Camelot teleport (tablet)	same-id-alias
 8011	Ardougne teleport	8011	Ardougne teleport (tablet)	same-id-model
-8012	Watchtower t'port	8012	Watchtower teleport (tablet)	same-id-model
+8012	Watchtower t'port	8012	Watchtower teleport (tablet)	same-id-alias
 8014	Bones to bananas	8014	Bones to bananas (tablet)	same-id-model
 8015	Bones to peaches	8015	Bones to peaches (tablet)	same-id-model
 8016	Enchant sapphire	8016	Enchant sapphire or opal	same-id-model
@@ -2259,7 +2259,7 @@ local_id	our_name	osrs_id	osrs_name	rule
 10004	Hunter potion (1)	10004	Hunter potion(1)	same-id-name
 10006	Bird snare	10006	Bird snare	same-id-name
 10008	Box trap	10008	Box trap	same-id-name
-10010	Butterfly net	10010	Butterfly net	same-id-name
+10010	Butterfly net	10010	Insect net	same-id-model
 10012	Butterfly jar	10012	Butterfly jar	same-id-name
 10014	Black warlock	10014	Black warlock (item)	same-id-model
 10016	Snowy knight	10016	Snowy knight (item)	same-id-model
@@ -3207,7 +3207,340 @@ local_id	our_name	osrs_id	osrs_name	rule
 23938	Basilisk jaw	24268	Basilisk jaw	roster
 24120	Kraken tentacle	12004	Kraken tentacle	roster
 24122	Amulet of glory(6)	11978	Amulet of glory(6)	roster
+24126	Rune pouch note	24587	Rune pouch note	roster
+24127	Dexterous prayer scroll	21034	Dexterous prayer scroll	roster
+24128	Arcane prayer scroll	21079	Arcane prayer scroll	roster
+24625	Fedora	11990	Fedora	roster
+24628	Bracelet of ethereum (uncharged)	21817	Bracelet of ethereum (uncharged)	roster
+24630	Amulet of avarice	22557	Amulet of avarice	roster
+24632	Ancient crystal	21804	Ancient crystal	roster
+24638	Larran's key	23490	Larran's key	roster
+24639	Slayer's enchantment	21257	Slayer's enchantment	roster
+24659	Tumeken's shadow (uncharged)	27277	Tumeken's shadow (uncharged)	roster
+24663	Masori armour set (f)	27355	Masori armour set (f)	roster
+24736	Lily of the Sands	27272	Lily of the Sands	roster
+24738	Blood essence	26390	Blood essence	roster
+24916	Torn prayer scroll	21047	Torn prayer scroll	roster
+24919	Lizardman fang	13391	Lizardman fang	roster
+24920	Saltpetre	13421	Saltpetre	roster
+24922	Dynamite	13573	Dynamite	roster
+24936	Elder maul	21003	Elder maul	roster
+24938	Dinh's bulwark	21015	Dinh's bulwark	roster
+24958	Corrupted voidwaker	28531	Corrupted voidwaker	roster
+24960	Corrupted dragon claws	28534	Corrupted dragon claws	roster
+24962	Corrupted armadyl godsword	28537	Corrupted armadyl godsword	roster
+24964	Corrupted twisted bow	28540	Corrupted twisted bow	roster
+24967	Corrupted scythe of vitur (uncharged)	28545	Corrupted Scythe of Vitur (uncharged)	roster
+24970	Corrupted tumeken's shadow (uncharged)	28549	Corrupted tumeken's shadow (uncharged)	roster
+24972	Trinket of vengeance	28561	Trinket of vengeance	roster
+24974	Trinket of advanced weaponry	28567	Trinket of advanced weaponry	roster
+24976	Corrupted dark bow	29599	Corrupted dark bow	roster
+24978	Corrupted Volatile Nightmare staff	29602	Corrupted Volatile Nightmare staff	roster
+24987	Armageddon rug	29619	Armageddon rug	roster
+24989	Armageddon teleport scroll	29622	Armageddon teleport scroll	roster
+24991	Armageddon weapon scroll	29625	Armageddon weapon scroll	roster
+24993	Armageddon cape fabric	29628	Armageddon cape fabric	roster
+24995	Annihilation weapon scroll	33012	Annihilation weapon scroll	roster
+24997	Annihilation blueprints	33015	Annihilation blueprints	roster
+24999	Annihilation teleport scroll	33018	Annihilation teleport scroll	roster
+25010	Thunder khopesh	33041	Thunder khopesh	roster
+25012	Trinket of fortuity (active)	33050	Trinket of fortuity (active)	roster
+25016	Fire ruby	34422	Fire ruby	roster
+25018	Amulet of fire	34425	Amulet of fire	roster
+25020	Teleport card	13658	Teleport card	roster
+25027	Green d'hide body (g)	7370	Green d'hide body (g)	roster
+25029	Green d'hide body (t)	7372	Green d'hide body (t)	roster
+25031	Blue d'hide body (g)	7374	Blue d'hide body (g)	roster
+25033	Blue d'hide body (t)	7376	Blue d'hide body (t)	roster
+25035	Green d'hide chaps (g)	7378	Green d'hide chaps (g)	roster
+25037	Green d'hide chaps (t)	7380	Green d'hide chaps (t)	roster
+25039	Blue d'hide chaps (g)	7382	Blue d'hide chaps (g)	roster
+25041	Blue d'hide chaps (t)	7384	Blue d'hide chaps (t)	roster
+25043	Blue wizard robe (g)	7390	Blue wizard robe (g)	roster
+25045	Blue wizard robe (t)	7392	Blue wizard robe (t)	roster
+25047	Blue wizard hat (g)	7394	Blue wizard hat (g)	roster
+25049	Blue wizard hat (t)	7396	Blue wizard hat (t)	roster
+25051	Bob's red shirt	10316	Bob's red shirt	roster
+25053	Bob's blue shirt	10318	Bob's blue shirt	roster
+25055	Bob's green shirt	10320	Bob's green shirt	roster
+25057	Bob's black shirt	10322	Bob's black shirt	roster
+25059	Bob's purple shirt	10324	Bob's purple shirt	roster
+25061	Zamorak bracers	10368	Zamorak bracers	roster
+25063	Zamorak d'hide body	10370	Zamorak d'hide body	roster
+25065	Guthix bracers	10376	Guthix bracers	roster
+25067	Guthix d'hide body	10378	Guthix d'hide body	roster
+25069	Saradomin bracers	10384	Saradomin bracers	roster
+25071	Saradomin d'hide body	10386	Saradomin d'hide body	roster
+25076	Ancient robe top	12193	Ancient robe top	roster
+25078	Bronze platebody (g)	12205	Bronze platebody (g)	roster
+25080	Bronze platelegs (g)	12207	Bronze platelegs (g)	roster
+25082	Bronze plateskirt (g)	12209	Bronze plateskirt (g)	roster
+25084	Bronze full helm (g)	12211	Bronze full helm (g)	roster
+25086	Bronze kiteshield (g)	12213	Bronze kiteshield (g)	roster
+25088	Bronze platebody (t)	12215	Bronze platebody (t)	roster
+25090	Bronze platelegs (t)	12217	Bronze platelegs (t)	roster
+25092	Bronze plateskirt (t)	12219	Bronze plateskirt (t)	roster
+25094	Bronze full helm (t)	12221	Bronze full helm (t)	roster
+25096	Bronze kiteshield (t)	12223	Bronze kiteshield (t)	roster
+25098	Iron platebody (t)	12225	Iron platebody (t)	roster
+25100	Iron platelegs (t)	12227	Iron platelegs (t)	roster
+25102	Iron plateskirt (t)	12229	Iron plateskirt (t)	roster
+25104	Iron full helm (t)	12231	Iron full helm (t)	roster
+25106	Iron kiteshield (t)	12233	Iron kiteshield (t)	roster
+25108	Iron platebody (g)	12235	Iron platebody (g)	roster
+25110	Iron platelegs (g)	12237	Iron platelegs (g)	roster
+25112	Iron plateskirt (g)	12239	Iron plateskirt (g)	roster
+25114	Iron full helm (g)	12241	Iron full helm (g)	roster
+25116	Iron kiteshield (g)	12243	Iron kiteshield (g)	roster
+25118	Beanie	12245	Beanie	roster
+25120	Red beret	12247	Red beret	roster
+25122	Imp mask	12249	Imp mask	roster
+25124	Goblin mask	12251	Goblin mask	roster
+25126	Armadyl robe top	12253	Armadyl robe top	roster
+25128	Bandos robe top	12265	Bandos robe top	roster
+25130	Mithril platebody (g)	12277	Mithril platebody (g)	roster
+25132	Mithril platelegs (g)	12279	Mithril platelegs (g)	roster
+25134	Mithril kiteshield (g)	12281	Mithril kiteshield (g)	roster
+25136	Mithril full helm (g)	12283	Mithril full helm (g)	roster
+25138	Mithril plateskirt (g)	12285	Mithril plateskirt (g)	roster
+25140	Mithril platebody (t)	12287	Mithril platebody (t)	roster
+25142	Mithril platelegs (t)	12289	Mithril platelegs (t)	roster
+25144	Mithril kiteshield (t)	12291	Mithril kiteshield (t)	roster
+25146	Mithril full helm (t)	12293	Mithril full helm (t)	roster
+25148	Mithril plateskirt (t)	12295	Mithril plateskirt (t)	roster
+25150	Black pickaxe	12297	Black pickaxe	roster
+25152	White headband	12299	White headband	roster
+25154	Blue headband	12301	Blue headband	roster
+25156	Gold headband	12303	Gold headband	roster
+25158	Pink headband	12305	Pink headband	roster
+25160	Green headband	12307	Green headband	roster
+25162	Pink boater	12309	Pink boater	roster
+25164	Purple boater	12311	Purple boater	roster
+25166	White boater	12313	White boater	roster
+25168	Pink elegant shirt	12315	Pink elegant shirt	roster
+25170	Pink elegant legs	12317	Pink elegant legs	roster
+25172	Crier hat	12319	Crier hat	roster
+25174	White cavalier	12321	White cavalier	roster
+25176	Red cavalier	12323	Red cavalier	roster
+25178	Navy cavalier	12325	Navy cavalier	roster
+25180	Red d'hide body (g)	12327	Red d'hide body (g)	roster
+25182	Red d'hide chaps (g)	12329	Red d'hide chaps (g)	roster
+25184	Red d'hide body (t)	12331	Red d'hide body (t)	roster
+25186	Red d'hide chaps (t)	12333	Red d'hide chaps (t)	roster
+25188	Pink elegant blouse	12339	Pink elegant blouse	roster
+25190	Pink elegant skirt	12341	Pink elegant skirt	roster
+25192	Gold elegant blouse	12343	Gold elegant blouse	roster
+25194	Gold elegant skirt	12345	Gold elegant skirt	roster
+25196	Gold elegant shirt	12347	Gold elegant shirt	roster
+25198	Gold elegant legs	12349	Gold elegant legs	roster
+25200	Leprechaun hat	12359	Leprechaun hat	roster
+25202	Cat mask	12361	Cat mask	roster
+25204	Bronze dragon mask	12363	Bronze dragon mask	roster
+25206	Iron dragon mask	12365	Iron dragon mask	roster
+25208	Steel dragon mask	12367	Steel dragon mask	roster
+25210	Mithril dragon mask	12369	Mithril dragon mask	roster
+25212	Black cane	12375	Black cane	roster
+25214	Adamant cane	12377	Adamant cane	roster
+25216	Rune cane	12379	Rune cane	roster
+25218	Penguin mask	12428	Penguin mask	roster
+25220	Top hat	12432	Top hat	roster
+25222	Black skirt (g)	12445	Black skirt (g)	roster
+25224	Black skirt (t)	12447	Black skirt (t)	roster
+25226	Black wizard robe (g)	12449	Black wizard robe (g)	roster
+25228	Black wizard robe (t)	12451	Black wizard robe (t)	roster
+25230	Black wizard hat (g)	12453	Black wizard hat (g)	roster
+25232	Black wizard hat (t)	12455	Black wizard hat (t)	roster
+25234	Ancient platebody	12460	Ancient platebody	roster
+25236	Armadyl platebody	12470	Armadyl platebody	roster
+25238	Bandos platebody	12480	Bandos platebody	roster
+25240	Ancient bracers	12490	Ancient bracers	roster
+25242	Ancient d'hide body	12492	Ancient d'hide body	roster
+25244	Bandos bracers	12498	Bandos bracers	roster
+25246	Bandos d'hide body	12500	Bandos d'hide body	roster
+25248	Armadyl bracers	12506	Armadyl bracers	roster
+25250	Armadyl d'hide body	12508	Armadyl d'hide body	roster
+25252	Explorer backpack	12514	Explorer backpack	roster
+25254	Pith helmet	12516	Pith helmet	roster
+25256	Green dragon mask	12518	Green dragon mask	roster
+25258	Blue dragon mask	12520	Blue dragon mask	roster
+25260	Red dragon mask	12522	Red dragon mask	roster
+25262	Black dragon mask	12524	Black dragon mask	roster
+25264	Holy sandals	12598	Holy sandals	roster
 25280	Zombie head	19912	Zombie head (Treasure Trails)	roster
+25282	Cyclops head	19915	Cyclops head	roster
+25284	Nunchaku	19918	Nunchaku	roster
+25286	Ancient d'hide boots	19921	Ancient d'hide boots	roster
+25288	Bandos d'hide boots	19924	Bandos d'hide boots	roster
+25290	Guthix d'hide boots	19927	Guthix d'hide boots	roster
+25292	Armadyl d'hide boots	19930	Armadyl d'hide boots	roster
+25294	Saradomin d'hide boots	19933	Saradomin d'hide boots	roster
+25296	Zamorak d'hide boots	19936	Zamorak d'hide boots	roster
+25301	Wooden shield (g)	20166	Wooden shield (g)	roster
+25303	Steel platebody (g)	20169	Steel platebody (g)	roster
+25305	Steel platelegs (g)	20172	Steel platelegs (g)	roster
+25307	Steel plateskirt (g)	20175	Steel plateskirt (g)	roster
+25309	Steel full helm (g)	20178	Steel full helm (g)	roster
+25311	Steel kiteshield (g)	20181	Steel kiteshield (g)	roster
+25313	Steel platebody (t)	20184	Steel platebody (t)	roster
+25315	Steel platelegs (t)	20187	Steel platelegs (t)	roster
+25317	Steel plateskirt (t)	20190	Steel plateskirt (t)	roster
+25319	Steel full helm (t)	20193	Steel full helm (t)	roster
+25321	Steel kiteshield (t)	20196	Steel kiteshield (t)	roster
+25323	Monk's robe top (g)	20199	Monk's robe top (g)	roster
+25325	Monk's robe (g)	20202	Monk's robe (g)	roster
+25327	Golden chef's hat	20205	Golden chef's hat	roster
+25329	Golden apron	20208	Golden apron	roster
+25331	Team cape zero	20211	Team cape zero	roster
+25333	Team cape x	20214	Team cape x	roster
+25335	Team cape i	20217	Team cape i	roster
+25337	Charge dragonstone jewellery scroll	20238	Charge dragonstone jewellery scroll	roster
+25338	Crier coat	20240	Crier coat	roster
+25340	Crier bell	20243	Crier bell	roster
+25342	Black leprechaun hat	20246	Black leprechaun hat	roster
+25345	Arceuus banner	20251	Arceuus banner	roster
+25347	Hosidius banner	20254	Hosidius banner	roster
+25349	Lovakengj banner	20257	Lovakengj banner	roster
+25351	Piscarilius banner	20260	Piscarilius banner	roster
+25353	Shayzien banner	20263	Shayzien banner	roster
+25355	Black unicorn mask	20266	Black unicorn mask	roster
+25357	White unicorn mask	20269	White unicorn mask	roster
+25359	Cabbage round shield	20272	Cabbage round shield	roster
+25361	Gnomish firelighter	20275	Gnomish firelighter	roster
+25373	Master scroll book (empty)	21387	Master scroll book (empty)	roster
+25380	Snape grass seed	22879	Snape grass seed	roster
+25382	Guthix d'hide shield	23188	Guthix d'hide shield	roster
+25384	Saradomin d'hide shield	23191	Saradomin d'hide shield	roster
+25386	Zamorak d'hide shield	23194	Zamorak d'hide shield	roster
+25388	Ancient d'hide shield	23197	Ancient d'hide shield	roster
+25390	Armadyl d'hide shield	23200	Armadyl d'hide shield	roster
+25392	Bandos d'hide shield	23203	Bandos d'hide shield	roster
+25394	Dual sai	23206	Dual sai	roster
+25396	Rune platebody (h1)	23209	Rune platebody (h1)	roster
+25398	Rune platebody (h2)	23212	Rune platebody (h2)	roster
+25400	Rune platebody (h3)	23215	Rune platebody (h3)	roster
+25402	Rune platebody (h4)	23218	Rune platebody (h4)	roster
+25404	Rune platebody (h5)	23221	Rune platebody (h5)	roster
+25406	Thieving bag	23224	Thieving bag	roster
+25408	Cape of skulls	23351	Cape of skulls	roster
+25410	Amulet of power (t)	23354	Amulet of power (t)	roster
+25412	Rain bow	23357	Rain bow	roster
+25414	Ham joint	23360	Ham joint	roster
+25416	Staff of Bob the Cat	23363	Staff of Bob the Cat	roster
+25418	Black platebody (h1)	23366	Black platebody (h1)	roster
+25420	Black platebody (h2)	23369	Black platebody (h2)	roster
+25422	Black platebody (h3)	23372	Black platebody (h3)	roster
+25424	Black platebody (h4)	23375	Black platebody (h4)	roster
+25426	Black platebody (h5)	23378	Black platebody (h5)	roster
+25428	Leather body (g)	23381	Leather body (g)	roster
+25430	Leather chaps (g)	23384	Leather chaps (g)	roster
+25432	Adamant platebody (h1)	23392	Adamant platebody (h1)	roster
+25434	Adamant platebody (h2)	23395	Adamant platebody (h2)	roster
+25436	Adamant platebody (h3)	23398	Adamant platebody (h3)	roster
+25438	Adamant platebody (h4)	23401	Adamant platebody (h4)	roster
+25440	Adamant platebody (h5)	23404	Adamant platebody (h5)	roster
+25442	Wolf mask	23407	Wolf mask	roster
+25444	Wolf cloak	23410	Wolf cloak	roster
+25446	Climbing boots (g)	23413	Climbing boots (g)	roster
+25470	Ring of endurance (uncharged)	24844	Ring of endurance (uncharged)	roster
+25471	Amulet of eternal glory	19707	Amulet of eternal glory	roster
+25477	Imbued heart	20724	Imbued heart	roster
+25478	Saturated heart	27641	Saturated heart	roster
+25493	Soulflame horn	30759	Soulflame horn	roster
+25494	Twinflame staff	30634	Twinflame staff	roster
+25496	Tome of Earth (empty)	30066	Tome of Earth (empty)	roster
+25497	Hueycoatl hide coif	30073	Hueycoatl hide coif	roster
+25498	Hueycoatl hide body	30076	Hueycoatl hide body	roster
+25499	Hueycoatl hide chaps	30079	Hueycoatl hide chaps	roster
+25500	Hueycoatl hide vambraces	30082	Hueycoatl hide vambraces	roster
+25502	Sigil of consistency	25994	Sigil of Consistency	roster
+25504	Sigil of deft strikes	26012	Sigil of Deft Strikes	roster
+25506	Sigil of enhanced harvest	26018	Sigil of Enhanced Harvest	roster
+25508	Sigil of exaggeration	26057	Sigil of Exaggeration	roster
+25510	Sigil of mobility	26054	Sigil of Mobility	roster
+25512	Sigil of resilience	25991	Sigil of Resilience	roster
+25514	Sigil of resistance	28490	Sigil of Resistance	roster
+25516	Sigil of sustenance	28478	Sigil of Sustenance	roster
+25518	Sigil of the well fed	28499	Sigil of the Well Fed	roster
+25520	Sigil of the abyss	26039	Sigil of the Abyss	roster
+25522	Sigil of the alchemaniac	28484	Sigil of the Alchemaniac	roster
+25524	Sigil of the eternal jeweller	26048	Sigil of the Eternal Jeweller	roster
+25526	Sigil of the food master	28496	Sigil of the Food Master	roster
+25528	Sigil of the forager	26102	Sigil of the Forager	roster
+25530	Sigil of the meticulous mage	26003	Sigil of the Meticulous Mage	roster
+25532	Sigil of the potion master	26045	Sigil of the Potion Master	roster
+25534	Sigil of the rigorous ranger	26000	Sigil of the Rigorous Ranger	roster
+25536	Sigil of the treasure hunter	26051	Sigil of the Treasure Hunter	roster
+25538	Sigil of arcane swiftness	29679	Sigil of Arcane Swiftness	roster
+25540	Sigil of barrows	26009	Sigil of Barrows	roster
+25542	Sigil of devotion	26099	Sigil of Devotion	roster
+25544	Sigil of faith	28520	Sigil of Faith	roster
+25546	Sigil of fortification	26006	Sigil of Fortification	roster
+25548	Sigil of precision	28514	Sigil of Precision	roster
+25550	Sigil of preservation	26123	Sigil of Preservation	roster
+25552	Sigil of prosperity	26081	Sigil of Prosperity	roster
+25554	Sigil of restoration	29670	Sigil of Restoration	roster
+25556	Sigil of revoked limitation	29652	Sigil of Revoked Limitation	roster
+25558	Sigil of the adroit	29664	Sigil of the Adroit	roster
+25560	Sigil of the gunslinger	29676	Sigil of the Gunslinger	roster
+25562	Sigil of the hunter	28487	Sigil of the Hunter	roster
+25564	Sigil of the infernal chef	28502	Sigil of the Infernal Chef	roster
+25566	Sigil of the infernal smith	28505	Sigil of the Infernal Smith	roster
+25568	Sigil of the lightbearer	28508	Sigil of the Lightbearer	roster
+25570	Sigil of the swashbuckler	29673	Sigil of the Swashbuckler	roster
+25572	Sigil of aggression	26132	Sigil of Aggression	roster
+25574	Sigil of meticulousness	29649	Sigil of Meticulousness	roster
+25576	Sigil of pious protection	26129	Sigil of Pious Protection	roster
+25578	Sigil of titanium	28523	Sigil of Titanium	roster
+25580	Sigil of the rampart	29655	Sigil of the Rampart	roster
+25582	Sigil of deception	29658	Sigil of Deception	roster
+25584	Sigil of litheness	29661	Sigil of Litheness	roster
+25586	Sigil of storage	26021	Sigil of Storage	roster
+25588	Sigil of binding	26066	Sigil of Binding	roster
+25590	Sigil of last recall	26144	Sigil of Last Recall	roster
+25592	Sigil of onslaught	29667	Sigil of Onslaught	roster
+25594	Sigil of specialised strikes	26060	Sigil of Specialised Strikes	roster
+25596	Sigil of versatility	26114	Sigil of Versatility	roster
+25598	Sigil of the augmented thrall	28517	Sigil of the Augmented Thrall	roster
+25600	Sigil of the bloodhound	28511	Sigil of the Bloodhound	roster
+25602	Sigil of the formidable fighter	25997	Sigil of the Formidable Fighter	roster
+25604	Sigil of the menacing mage	26078	Sigil of the Menacing Mage	roster
+25606	Sigil of the porcupine	26063	Sigil of the Porcupine	roster
+25608	Sigil of the ruthless ranger	26072	Sigil of the Ruthless Ranger	roster
+25610	Sigil of the serpent	26117	Sigil of the Serpent	roster
+25612	Sigil of finality	26126	Sigil of Finality	roster
+25614	Sigil of rampage	26135	Sigil of Rampage	roster
+25616	Sigil of remote storage	26141	Sigil of Remote Storage	roster
+25618	Sigil of woodcraft	28529	Sigil of Woodcraft	roster
+25620	Sigil of agile fortune	28493	Sigil of Agile Fortune	roster
+25622	Sigil of hoarding	28481	Sigil of Hoarding	roster
+25624	Sigil of nature	26096	Sigil of Nature	roster
+25626	Sigil of slaughter	26108	Sigil of Slaughter	roster
+25628	Sigil of the fortune farmer	26111	Sigil of the Fortune Farmer	roster
+25630	Sigil of the guardian angel	26147	Sigil of the Guardian Angel	roster
+25631	Soiled page	30068	Soiled page	roster
+25632	Amulet of glory (t6)	11964	Amulet of glory (t6)	roster
+25636	Skills necklace(6)	11968	Skills necklace(6)	roster
+25640	Combat bracelet(6)	11972	Combat bracelet(6)	roster
+25644	Ring of wealth (5)	11980	Ring of wealth (5)	roster
+25648	Zorya's tome (uncharged)	34727	Zorya's tome (uncharged)	roster
+25651	Ascension crossbows	34681	Ascension crossbows	roster
+25657	Ascension bolts	34684	Ascension bolts	roster
+25662	Diamond ascension bolts	34690	Diamond ascension bolts	roster
+25667	Diamond ascension bolts (e)	34696	Diamond ascension bolts (e)	roster
+25672	Onyx ascension bolts	34702	Onyx ascension bolts	roster
+25677	Onyx ascension bolts (e)	34708	Onyx ascension bolts (e)	roster
+25678	Ascension shards	34669	Ascension shards	roster
+25680	Lava dragon bones	11943	Lava dragon bones	roster
+25682	Lava scale	11992	Lava scale	roster
+25684	Partyhat & specs	12399	Partyhat & specs	roster
+25686	Pirate hat & patch	12412	Pirate hat & patch	roster
+25688	Top hat & monocle	12434	Top hat & monocle	roster
+25690	Zenyte bracelet	19532	Zenyte bracelet	roster
+25692	Zenyte necklace	19535	Zenyte necklace	roster
+25694	Zenyte ring	19538	Zenyte ring	roster
+25696	Zenyte amulet	19541	Zenyte amulet	roster
+25722	Sigil of the feral fighter	26075	Sigil of the Feral Fighter	roster
+25723	The dogsword	33038	The dogsword	roster
 25725	Barrows teleport	19629	Barrows teleport (tablet)	roster
 25726	Annakarl teleport	12775	Annakarl teleport (tablet)	roster
 25727	Carrallanger teleport	12776	Carrallanger teleport (tablet)	roster

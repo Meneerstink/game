@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.areas.wilderness
 
 import gg.rsmod.game.Server
 import gg.rsmod.game.model.World
-import gg.rsmod.game.model.attr.LAST_MAP_BUILD_TIME
 import gg.rsmod.game.model.attr.POISON_TICKS_LEFT_ATTR
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.StyleType
@@ -32,7 +31,6 @@ import gg.rsmod.plugins.content.combat.strategy.RangedCombatStrategy
 import gg.rsmod.plugins.content.items.jewellery.ForinthryBracelet
 import gg.rsmod.plugins.content.mechanics.prayer.Prayer
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
-import kotlin.math.abs
 
 class Revenants(r: PluginRepository, world: World, server: Server) : KotlinPlugin(r, world, server) {
 
@@ -58,13 +56,8 @@ class Revenants(r: PluginRepository, world: World, server: Server) : KotlinPlugi
             return@boolean false
         }
 
-        if (n.combatDef.aggressiveTimer == Int.MAX_VALUE) {
-            return@boolean true
-        } else if (n.combatDef.aggressiveTimer == Int.MIN_VALUE) {
-            return@boolean false
-        }
-
-        if (abs(world.currentCycle - (p.attr[LAST_MAP_BUILD_TIME] ?: 0)) > n.combatDef.aggressiveTimer) {
+        if (n.combatDef.aggressiveTimer == Int.MAX_VALUE) return@boolean true
+        if (!p.aggressionTolerance.allowsAggression(world.currentCycle, n.combatDef.aggressiveTimer)) {
             return@boolean false
         }
 

@@ -1,6 +1,8 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
+import com.google.gson.Gson
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.items.osrs.OrnamentKitRules
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -13,6 +15,27 @@ import kotlin.test.assertNull
  * GrandExchangeService loading the same files), and the restored book keeps enforcing the 6-slot limit.
  */
 class GrandExchangePersistenceTests {
+    @Test
+    fun `legacy kit offers refund unfilled escrow exactly once and keep proceeds from filled units`() {
+        val file = Files.createTempDirectory("ge-kit-refund").resolve("offers.json").toFile()
+        val kit = OrnamentKitRules.KITS.first()
+        val buy = GrandExchangeOffer(1, "buyer", OfferType.BUY, kit, 100, 3, quantityFilled = 1, collectableItems = 1, collectableCoins = 5)
+        val sell = GrandExchangeOffer(2, "seller", OfferType.SELL, kit, 100, 3, quantityFilled = 1, collectableCoins = 95)
+        file.writeText(Gson().toJson(listOf(buy, sell)))
+
+        repeat(2) {
+            val service = GrandExchangeService(file).apply { load() }
+            val cancelledBuy = assertNotNull(service.offerInSlot("buyer", 0))
+            val cancelledSell = assertNotNull(service.offerInSlot("seller", 0))
+            assertEquals(OfferStatus.CANCELLED, cancelledBuy.status)
+            assertEquals(OfferStatus.CANCELLED, cancelledSell.status)
+            assertEquals(205L, cancelledBuy.collectableCoins)
+            assertEquals(1, cancelledBuy.collectableItems)
+            assertEquals(95L, cancelledSell.collectableCoins)
+            assertEquals(2, cancelledSell.collectableItems)
+        }
+    }
+
     @Test
     fun `offers slots escrow and guide prices survive a restart`() {
         val dir = Files.createTempDirectory("ge-persist").toFile()

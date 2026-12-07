@@ -347,7 +347,9 @@ shortcut(10851, "Climb") {
             world.spawn(GroundItem(PYRAMID_TOP_ITEM, amount = 1, tile = player.tile, owner = player))
         }
         player.playJingle(PYRAMID_TOP_JINGLE)
-        gg.rsmod.plugins.content.mechanics.hud.AgilityHud.lap(player) // RUNELITE-PLUGINS-12/31: the top ends a lap
+        gg.rsmod.plugins.content.skills.summoning.SkillingPets.agilityLap(
+            player, gg.rsmod.plugins.content.skills.summoning.SkillingPets.AGILITY_PYRAMID,
+        )
         player.queue { itemMessageBox("You find a pyramid top!", PYRAMID_TOP_ITEM) }
     }
 }
