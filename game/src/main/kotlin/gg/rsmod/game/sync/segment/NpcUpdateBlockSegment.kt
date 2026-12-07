@@ -155,6 +155,10 @@ class NpcUpdateBlockSegment(
                 GraphicBlock.write(buf, blocks.updateBlocks[blockType]!!, npc.blockBuffer.graphics[GraphicBlock.slotOf(blockType)])
             }
 
+            UpdateBlockType.RECOL -> {
+                gg.rsmod.game.sync.block.RecolourBlock.write(buf, blocks.updateBlocks[blockType]!!, npc.blockBuffer.recolour)
+            }
+
             // The client puts its cached NPCType name back for "" or that same name.
             UpdateBlockType.NAME -> {
                 buf.putString(npc.name)

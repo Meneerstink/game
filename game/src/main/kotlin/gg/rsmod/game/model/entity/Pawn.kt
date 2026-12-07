@@ -986,6 +986,17 @@ abstract class Pawn(
         addBlock(UpdateBlockType.FORCE_CHAT)
     }
 
+    /**
+     * Tints the whole model (DONATOR-WAPENS-CHECK/13, [UpdateBlockType.RECOL]): [hue]/[saturation]/[lightness] -128..127,
+     * [amount] 0..255 (how strongly), shown from [startCycles] to [endCycles] client cycles from now (30 cycles = 1 game tick).
+     */
+    fun recolour(hue: Int, saturation: Int, lightness: Int, amount: Int, startCycles: Int, endCycles: Int) {
+        require(hue in -128..127 && saturation in -128..127 && lightness in -128..127) { "hsl out of byte range" }
+        require(amount in 0..255 && startCycles in 0..0xFFFF && endCycles in startCycles..0xFFFF) { "amount/cycles out of range" }
+        blockBuffer.recolour = gg.rsmod.game.sync.block.UpdateBlockBuffer.Recolour(hue, saturation, lightness, amount, startCycles, endCycles)
+        addBlock(UpdateBlockType.RECOL)
+    }
+
     @Suppress("UNUSED_PARAMETER")
     fun faceTile(
         face: Tile,

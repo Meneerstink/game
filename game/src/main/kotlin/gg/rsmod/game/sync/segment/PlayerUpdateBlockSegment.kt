@@ -393,6 +393,10 @@ class PlayerUpdateBlockSegment(
                 GraphicBlock.write(buf, blocks.updateBlocks[blockType]!!, other.blockBuffer.graphics[GraphicBlock.slotOf(blockType)])
             }
 
+            UpdateBlockType.RECOL -> {
+                gg.rsmod.game.sync.block.RecolourBlock.write(buf, blocks.updateBlocks[blockType]!!, other.blockBuffer.recolour)
+            }
+
             UpdateBlockType.FORCE_MOVEMENT -> {
                 val structure = blocks.updateBlocks[blockType]!!.values
                 buf.put(

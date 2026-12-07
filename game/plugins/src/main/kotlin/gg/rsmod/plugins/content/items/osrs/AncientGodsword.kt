@@ -23,6 +23,22 @@ object AncientGodsword {
     const val HEAL_CAP_NPC = 25
     const val HEAL_CAP_PLAYER = 15
 
+    /**
+     * DONATOR-WAPENS-CHECK/13: while marked the target glows red (OSRS video Echo slash). Hue/saturation/lightness/amount =
+     * the values in Zenyte's Blood Sacrifice (logic read only, no code taken); ONZEKER until compared with an OSRS video frame.
+     */
+    const val MARK_TINT_HUE = 0
+    const val MARK_TINT_SATURATION = 6
+    const val MARK_TINT_LIGHTNESS = 28
+    const val MARK_TINT_AMOUNT = 112
+
+    /** 30 client cycles per game tick: the tint lasts exactly the [MARK_TICKS] of the mark. */
+    const val MARK_TINT_CYCLES = MARK_TICKS * 30
+
+    /** The red glow of the Ancient mark on [victim] (Ancient godsword and dogsword Blood Sacrifice). */
+    fun markTint(victim: gg.rsmod.game.model.entity.Pawn) =
+        victim.recolour(MARK_TINT_HUE, MARK_TINT_SATURATION, MARK_TINT_LIGHTNESS, MARK_TINT_AMOUNT, 0, MARK_TINT_CYCLES)
+
     /** Heal for a sacrifice that dealt [dealt] damage to a target with [targetMaxHitpoints]. */
     fun heal(
         targetMaxHitpoints: Int,

@@ -8,6 +8,7 @@ players:
   order:
     - ANIMATION # ANIMATION 0x40
     - GFX_3 # SPOTANIM2 0x40000
+    - RECOL # RECOL 0x20000 (DONATOR-WAPENS-CHECK/13)
     - MOVEMENT # TEMP_SPEED 0x200
     - GFX_4 # SPOTANIM3 0x80000
     - CLANMATE # CLANMATE 0x100000 (per observer: is this player in the observer's clan - minimap clan dot)
@@ -180,6 +181,28 @@ players:
           type: BYTE
           trans: NEGATE
 
+    # RECOL: g1b_alt3, g1b_alt3, g1b_alt2, g1, g2_alt3, g2 (PlayerList.processExtendedInfo)
+    - block: RECOL
+      bit: 0x20000
+      structure:
+        - name: hue
+          type: BYTE
+          trans: SUBTRACT
+        - name: saturation
+          type: BYTE
+          trans: SUBTRACT
+        - name: lightness
+          type: BYTE
+          trans: NEGATE
+        - name: amount
+          type: BYTE
+        - name: start
+          type: SHORT
+          order: LITTLE
+          trans: ADD
+        - name: end
+          type: SHORT
+
 npcs:
 
   updating-opcode: 6
@@ -200,6 +223,7 @@ npcs:
     - ANIMATION # 11
     - GFX_2 # SPOTANIM1 0x1000
     - GFX # 15
+    - RECOL # RECOL 0x200 (DONATOR-WAPENS-CHECK/13; the client reads it last)
 
   blocks:
     - block: FACE_PAWN
@@ -315,3 +339,24 @@ npcs:
           type: INT
         - name: rotation
           type: BYTE
+
+    # RECOL: g1b_alt1, g1b_alt3, g1b, g1_alt3, ig2, g2 (NPCList.processExtendedInfo)
+    - block: RECOL
+      bit: 0x200
+      structure:
+        - name: hue
+          type: BYTE
+          trans: ADD
+        - name: saturation
+          type: BYTE
+          trans: SUBTRACT
+        - name: lightness
+          type: BYTE
+        - name: amount
+          type: BYTE
+          trans: SUBTRACT
+        - name: start
+          type: SHORT
+          order: LITTLE
+        - name: end
+          type: SHORT

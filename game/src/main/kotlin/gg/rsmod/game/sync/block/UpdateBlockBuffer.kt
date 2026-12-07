@@ -79,6 +79,11 @@ class UpdateBlockBuffer {
 
     lateinit var forceMovement: ForcedMovement
 
+    /** [UpdateBlockType.RECOL]: hue/saturation/lightness are signed bytes, amount 0-255, start/end in client cycles from now. */
+    data class Recolour(val hue: Int, val saturation: Int, val lightness: Int, val amount: Int, val startCycles: Int, val endCycles: Int)
+
+    var recolour = Recolour(0, 0, 0, 0, 0, 0)
+
     val hits = mutableListOf<Hit>()
 
     fun isDirty(): Boolean = mask != 0

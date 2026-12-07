@@ -33,6 +33,7 @@ SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD) 
         ) >= world.randomDouble()
     player.dealHit(target = victim, maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)
     if (!landHit) return@register
+    AncientGodsword.markTint(victim)
     attacker.world.queue {
         wait(AncientGodsword.MARK_TICKS)
         if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue

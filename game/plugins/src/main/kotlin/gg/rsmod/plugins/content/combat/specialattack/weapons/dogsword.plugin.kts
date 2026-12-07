@@ -65,7 +65,8 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
             victim.graphic(2104)
         }
     }
-    // Ancient: the mark (PvP: 15 damage, heal up to 10).
+    // Ancient: the mark (PvP: 15 damage, heal up to 10) - the target glows red while marked (DONATOR-WAPENS-CHECK/13).
+    gg.rsmod.plugins.content.items.osrs.AncientGodsword.markTint(victim)
     attacker.world.queue {
         wait(Dogsword.MARK_TICKS)
         if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue

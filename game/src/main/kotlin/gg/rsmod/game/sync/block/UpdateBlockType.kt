@@ -52,4 +52,11 @@ enum class UpdateBlockType {
      * `NPCType` name; an empty string (or the cached name) puts the cached name back.
      */
     NAME,
+
+    /**
+     * Player 0x20000 / npc 0x200 (`PlayerExtendedInfoFlag.RECOL` / `NpcExtendedInfoFlag.RECOL`): a temporary colour tint over the
+     * whole model - hue, saturation, lightness, amount (0-255) between two client-cycle offsets (20 ms each, 30 per game tick).
+     * DONATOR-WAPENS-CHECK/13: the red Ancient-mark tint of Blood Sacrifice. See [UpdateBlockBuffer.recolour].
+     */
+    RECOL,
 }

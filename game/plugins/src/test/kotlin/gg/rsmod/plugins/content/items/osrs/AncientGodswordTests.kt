@@ -76,6 +76,20 @@ class AncientGodswordTests {
         }
     }
 
+    /** DONATOR-WAPENS-CHECK/13: a landed special tints the target red for exactly the 8 ticks of the mark; a miss does not. */
+    @Test
+    fun `the mark tints the target red for the length of the mark`() {
+        assertEquals(Dogsword.MARK_TICKS, AncientGodsword.MARK_TICKS)
+        assertEquals(240, AncientGodsword.MARK_TINT_CYCLES)
+        assertEquals(0, AncientGodsword.MARK_TINT_HUE, "hue 0 = red")
+        for (name in listOf("ancient_godsword", "dogsword")) {
+            val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/$name.plugin.kts").readText()
+            val tint = script.indexOf("AncientGodsword.markTint(victim)")
+            assertTrue(tint > script.indexOf("if (!landHit) return@register"), "$name: tint only after a landed hit")
+            assertTrue(tint < script.indexOf("MARK_TICKS)"), "$name: tint when the mark starts, not at the sacrifice")
+        }
+    }
+
     @Test
     fun `delayed Blood Sacrifice rejects offline victim and attacker`() {
         val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/ancient_godsword.plugin.kts").readText()
