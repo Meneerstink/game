@@ -186,6 +186,9 @@ gg.rsmod.game.CommandServerCommands.handlers["multiprobe"] = { w, a ->
                 c.prep()
                 wait(2)
                 val before = wealth()
+                // NACHT-MULTIPROBE/02: the server swaps in the fresh OSRS hourly prices ~30 s after boot ([ge-prices] applied); the house
+                // ask of THIS case is read right before it runs, and a swap during the case is reported as SKIP, not as a coin change.
+                val askBefore = service.houseQuote(whip)?.ask
                 val info = c.run()
                 if (c.name.startsWith("LOOT B")) {
                     repeat(3) { take(pb); wait(3) }
@@ -208,7 +211,12 @@ gg.rsmod.game.CommandServerCommands.handlers["multiprobe"] = { w, a ->
                 val after = HashMap(wealth())
                 // The only allowed change: coins down by exactly the fee of the sale.
                 // House sales: B pays the house's ask, a whip comes in (collected noted when more than one, so both forms count).
-                val houseAsk = (quote?.ask ?: 0).toLong()
+                val askAfter = service.houseQuote(whip)?.ask
+                if (c.house > 0 && askAfter != askBefore) {
+                    log("SKIP house price changed during the case ($askBefore -> $askAfter, OSRS price refresh) | ${c.name}")
+                    continue
+                }
+                val houseAsk = (askBefore ?: 0).toLong()
                 val expected = HashMap(before).also { it[coins] = (it[coins] ?: 0L) - c.fee - houseAsk * c.house }
                 val whipsAfter = (after[whip] ?: 0L) + (after[whip + 1] ?: 0L)
                 after.remove(whip + 1); after[whip] = whipsAfter
