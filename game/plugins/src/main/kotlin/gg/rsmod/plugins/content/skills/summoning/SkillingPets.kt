@@ -129,6 +129,8 @@ object SkillingPets {
     const val GNOME_COURSE = 35_609
     const val BARBARIAN_COURSE = 44_376
     const val WILDERNESS_COURSE = 34_666
+    const val WEREWOLF_COURSE = 32_597
+    const val AGILITY_PYRAMID = 9_901
 
     // ---- Rift guardian (Runecraft): "rolled per essence crafted"; "Everything else" 1,795,758 (Arceuus blood / soul / Ourania do not exist).
     const val RUNECRAFT = 1_795_758

@@ -12,6 +12,7 @@ import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -19,6 +20,25 @@ import kotlin.test.assertTrue
  * metamorphosis unlock rules against the roster, and the skilling-pet formula (OSRS Wiki Pet).
  */
 class PetFeaturesTests {
+    @Test
+    fun `all implemented agility lap rewards roll the squirrel`() {
+        val source = File("src/main/kotlin/gg/rsmod/plugins/content/skills/agility")
+        val courseRates = mapOf(
+            "gnome_agility" to "GNOME_COURSE",
+            "barbarian_agility" to "BARBARIAN_COURSE",
+            "wilderness_agility" to "WILDERNESS_COURSE",
+            "werewolf_agility" to "WEREWOLF_COURSE",
+            "agility_pyramid" to "AGILITY_PYRAMID",
+        )
+        for ((course, rate) in courseRates) {
+            val script = source.resolve("$course.plugin.kts").readText()
+            assertTrue("SkillingPets.agilityLap(" in script && "SkillingPets.$rate" in script, course)
+            assertFalse("AgilityHud.lap(" in script, "$course must count the lap only once")
+        }
+        assertEquals(32_597, SkillingPets.WEREWOLF_COURSE)
+        assertEquals(9_901, SkillingPets.AGILITY_PYRAMID)
+    }
+
     companion object {
         private val DIR = Paths.get("..", "..", "data", "cfg", "pets").toFile()
 
