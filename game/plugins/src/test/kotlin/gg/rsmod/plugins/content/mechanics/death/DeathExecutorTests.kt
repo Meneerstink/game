@@ -217,6 +217,29 @@ class DeathExecutorTests {
     }
 
     @Test
+    fun `a PvM death recovers ordinary loot but destroys the loot key contents and Deadman emblem`() {
+        val victim = newPlayer()
+        val key = gg.rsmod.plugins.content.mechanics.pvp.LootKeys
+        val keyId = key.KEY_IDS.first()
+        val emblemId = gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.emblemId(1)
+        victim.attr[key.SLOTS] = mutableListOf(key.encode(listOf(Item(FILLER_ITEM))))
+        val lost = listOf(keyId, emblemId, LOST_ITEM).mapIndexed { slot, id ->
+            val item = Item(id)
+            victim.inventory[slot] = item
+            DeathSlotItem(DeathContainerSource.INVENTORY, slot, item)
+        }
+
+        assertTrue(DeathExecutor.execute(victim.world, pvmResult(victim, *lost.toTypedArray())))
+        assertTrue(victim.inventory.isEmpty)
+        assertTrue(key.slotItems(victim, 0).isEmpty())
+        assertEquals(1, victim.gravestone.getItemCount(LOST_ITEM))
+        assertEquals(0, victim.gravestone.getItemCount(keyId))
+        assertEquals(0, victim.gravestone.getItemCount(emblemId))
+        assertTrue(victim.deathRecovery.isEmpty)
+        assertTrue(spawnedItems.isEmpty())
+    }
+
+    @Test
     fun `N246 - the kept items close up at the top of the inventory in their old order`() {
         // Owner 2026-10-23: after a death the kept items stood in their old slots with gaps between them.
         val victim = newPlayer()
