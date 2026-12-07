@@ -9,6 +9,10 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.tools.importer.OsrsMusicImportTool
 import java.io.File
 import java.nio.ByteBuffer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class RegionMusicReplayTests {
     @Test fun `the Desert region uses the named 667 song with its local MIDI group`() {
