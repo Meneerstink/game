@@ -129,6 +129,23 @@ object MeleeCombatFormula : CombatFormula {
         target: Pawn,
         specialAttackMultiplier: Double,
         specialPassiveMultiplier: Double,
+    ): Double = maxHit(pawn, target, specialPassiveMultiplier) { floor(it * specialAttackMultiplier) }
+
+    /** All godsword specials gain 10% first. The Armadyl, Bandos and Dogsword bonus uses that rounded result. */
+    fun getGodswordSpecialMaxHit(
+        player: Player,
+        target: Pawn,
+        bonusNumerator: Int = 1,
+        bonusDenominator: Int = 1,
+    ): Double = maxHit(player, target, 1.0) { hit ->
+        floor(floor(hit * 11 / 10) * bonusNumerator / bonusDenominator)
+    }
+
+    private inline fun maxHit(
+        pawn: Pawn,
+        target: Pawn,
+        specialPassiveMultiplier: Double,
+        applySpecial: (Double) -> Double,
     ): Double {
         // Deadman PvP guards plan (2026-09-16): a level-1337 city guard's max hit is the
         // consecutive-hit damage ramp, not the normal weapon-stat formula below.
@@ -150,7 +167,7 @@ object MeleeCombatFormula : CombatFormula {
         // OSRS Wiki "Colossal blade": "MaxHit + [2 × min(MonsterSize,5)]" (a player is size 1).
         if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id == gg.rsmod.plugins.api.cfg.Items.COLOSSAL_BLADE) base += 2 * minOf(target.getSize(), 5)
         if (pawn is Player) {
-            base = applyStrengthSpecials(pawn, target, base, specialAttackMultiplier, specialPassiveMultiplier, meleeProtection)
+            base = applyStrengthSpecials(pawn, target, base, specialPassiveMultiplier, meleeProtection, applySpecial)
         }
         return base
     }
@@ -214,13 +231,13 @@ object MeleeCombatFormula : CombatFormula {
         return maxRoll.toInt()
     }
 
-    private fun applyStrengthSpecials(
+    private inline fun applyStrengthSpecials(
         player: Player,
         target: Pawn,
         base: Double,
-        specialAttackMultiplier: Double,
         specialPassiveMultiplier: Double,
-        protectPrayer: Boolean = true,
+        protectPrayer: Boolean,
+        applySpecial: (Double) -> Double,
     ): Double {
         // OSRS Wiki "Maximum melee hit" step three: ⌊⌊Base⌋ × Special Bonus⌋ - every multiplier is floored before the next.
         var hit = base
@@ -242,7 +259,7 @@ object MeleeCombatFormula : CombatFormula {
                 floor(hit * specialPassiveMultiplier)
             }
 
-        hit = floor(hit * specialAttackMultiplier)
+        hit = applySpecial(hit)
 
         // "Damage per second/Melee": against a player praying Protect from Melee, multiply by 6/10.
         if (protectPrayer && (target.isProtectedFrom(CombatClass.MELEE) && !gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.deflects(target, CombatClass.MELEE))) {

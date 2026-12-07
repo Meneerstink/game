@@ -40,7 +40,6 @@ class AncientGodswordTests {
     fun `Blood Sacrifice constants and heal caps follow the wiki`() {
         assertEquals(50, AncientGodsword.SPECIAL_ENERGY)
         assertEquals(2.0, AncientGodsword.SPECIAL_ACCURACY)
-        assertEquals(1.1, AncientGodsword.SPECIAL_DAMAGE)
         assertEquals(8, AncientGodsword.MARK_TICKS)
         assertEquals(5, AncientGodsword.ESCAPE_DISTANCE)
         assertEquals(25, AncientGodsword.SACRIFICE_DAMAGE)

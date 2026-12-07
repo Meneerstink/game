@@ -17,7 +17,6 @@ import kotlin.math.floor
 object AncientGodsword {
     const val SPECIAL_ENERGY = 50
     const val SPECIAL_ACCURACY = 2.0
-    const val SPECIAL_DAMAGE = 1.1
     const val MARK_TICKS = 8
     const val ESCAPE_DISTANCE = 5
     const val SACRIFICE_DAMAGE = 25

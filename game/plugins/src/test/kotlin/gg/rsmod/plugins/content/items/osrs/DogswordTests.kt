@@ -40,7 +40,6 @@ class DogswordTests {
     @Test
     fun `Power of the Gods costs 60 percent and carries the five godsword parts`() {
         assertEquals(60, Dogsword.SPECIAL_ENERGY)
-        assertEquals(1.375, Dogsword.SPECIAL_DAMAGE)
         assertEquals(2.0, Dogsword.SPECIAL_ACCURACY)
         // Saradomin: 50 % / 25 % with the SGS minimums.
         assertEquals(30, Dogsword.saradominHeal(60))

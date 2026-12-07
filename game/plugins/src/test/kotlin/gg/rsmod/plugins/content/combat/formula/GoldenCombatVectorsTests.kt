@@ -505,6 +505,18 @@ class GoldenCombatVectorsTests {
         return r
     }
 
+    @Test
+    fun `godsword damage rounds the shared bonus before the weapon bonus`() {
+        val player = newPlayer(strengthLevel = 99, meleeStrengthBonus = 169)
+        val target = newPlayer()
+
+        assertEquals(39.0, MeleeCombatFormula.getMaxHit(player, target))
+        assertEquals(52.0, MeleeCombatFormula.getGodswordSpecialMaxHit(player, target, 5, 4), "Armadyl and Dogsword")
+        assertEquals(46.0, MeleeCombatFormula.getGodswordSpecialMaxHit(player, target, 11, 10), "Bandos")
+        assertEquals(42.0, MeleeCombatFormula.getGodswordSpecialMaxHit(player, target), "Saradomin, Zamorak and Ancient")
+        assertEquals(44.0, MeleeCombatFormula.getMaxHit(player, target, 1.15), "Dragon dagger")
+    }
+
     private fun getMaxHit(player: Player): Double {
         val target = newPlayer()
         return MeleeCombatFormula.getMaxHit(player, target, 1.0, 1.0)
