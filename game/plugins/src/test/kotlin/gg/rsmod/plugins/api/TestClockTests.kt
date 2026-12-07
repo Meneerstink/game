@@ -1,6 +1,8 @@
 package gg.rsmod.plugins.api
 
+import gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach
 import java.io.File
+import java.time.ZonedDateTime
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,6 +33,28 @@ class TestClockTests {
         TestClock.reset()
         assertEquals(0L, TestClock.offsetMillis)
         assertEquals(day, TestClock.utcEpochDay())
+    }
+
+    @Test
+    fun `a clock jump across UTC days skips stale breach openings and reset restores today's schedule`() {
+        val originalSchedule = DeadmanBreach.schedule
+        val originalOpening = DeadmanBreach.nextOpening
+        try {
+            DeadmanBreach.schedule = DeadmanBreach.Schedule(hours = listOf(19), randomPerDay = false)
+            val now = ZonedDateTime.parse("2026-12-07T14:12:42Z")
+            val tomorrow = now.plusDays(1)
+
+            DeadmanBreach.resyncSchedule(now)
+            assertEquals("The next breach opens in 0 hour(s) and 0 minute(s).", DeadmanBreach.statusLine(tomorrow))
+            DeadmanBreach.resyncSchedule(tomorrow)
+            assertEquals(tomorrow.withHour(19).withMinute(0).withSecond(0), DeadmanBreach.nextOpening)
+            assertEquals("The next breach opens in 4 hour(s) and 47 minute(s).", DeadmanBreach.statusLine(tomorrow))
+            DeadmanBreach.resyncSchedule(now)
+            assertEquals(now.withHour(19).withMinute(0).withSecond(0), DeadmanBreach.nextOpening)
+        } finally {
+            DeadmanBreach.schedule = originalSchedule
+            DeadmanBreach.nextOpening = originalOpening
+        }
     }
 
     @Test
