@@ -1,0 +1,9 @@
+{
+ "provenance": "SWEEP-LOCS-LADDERS/04: Haunted Mine return stairs from the light and dark copies of the deepest level.",
+ "teleports": [
+  {"id": 4973, "name": "haunted_mine_stairs_2755_4452", "option": "Walk-up", "tile": {"x": 2755, "z": 4452, "height": 0}, "to": {"x": 2691, "z": 4437, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
+  {"id": 4973, "name": "haunted_mine_stairs_2812_4452", "option": "Walk-up", "tile": {"x": 2812, "z": 4452, "height": 0}, "to": {"x": 2750, "z": 4437, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
+  {"id": 4972, "name": "haunted_mine_stairs_2709_4591", "option": "Walk-up", "tile": {"x": 2709, "z": 4591, "height": 0}, "to": {"x": 2691, "z": 4437, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"},
+  {"id": 4972, "name": "haunted_mine_stairs_2731_4561", "option": "Walk-up", "tile": {"x": 2731, "z": 4561, "height": 0}, "to": {"x": 2750, "z": 4437, "height": 0}, "source": "https://github.com/mejrs/data_osrs/blob/master/transports_osrs.json"}
+ ]
+}

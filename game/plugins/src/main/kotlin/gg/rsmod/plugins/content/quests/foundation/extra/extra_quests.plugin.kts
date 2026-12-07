@@ -53,6 +53,12 @@ on_npc_option(Npcs.ZEALOT, "Pickpocket") {
         if (HauntedMine.stealKey(player)) FoundationQuests.offerNextStep(this, HauntedMine, false)
     }
 }
+on_obj_option(Objs.STAIRS_4971, "Walk-down") {
+    val hasGlowingFungus = player.inventory.contains(Items.GLOWING_FUNGUS)
+    val landing = HauntedMine.deepestStairLanding(player.getInteractingGameObj().tile, hasGlowingFungus) ?: return@on_obj_option
+    player.moveTo(landing)
+    if (!hasGlowingFungus) player.message("It's kind of dark down here. I should probably find a light source before going further.")
+}
 spawn_npc(npc = Npcs.INNOCENTLOOKING_KEY, x = 2788, z = 4455, direction = Direction.SOUTH)
 on_npc_option(Npcs.INNOCENTLOOKING_KEY, "Take") {
     if (!HauntedMine.isFinished(player)) {

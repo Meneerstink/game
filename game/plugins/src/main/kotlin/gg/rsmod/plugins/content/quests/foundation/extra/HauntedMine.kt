@@ -24,6 +24,14 @@ object HauntedMine : ShortQuest(
     override val recommendation = Recommendation.combat(50)
     override val reward = QuestReward(Items.SALVE_AMULET, xp = listOf(Skills.STRENGTH to 22_000.0),
         lines = listOf("22,000 Strength XP", "You can cut salve shards and make salve amulets"))
+    // mejrs OSRS transports supply both destinations; 2009scape HauntedMineListeners resolves them by glowing fungus.
+    fun deepestStairLanding(stairs: Tile, hasGlowingFungus: Boolean): Tile? =
+        when (stairs) {
+            Tile(2692, 4436) -> if (hasGlowingFungus) Tile(2758, 4454) else Tile(2712, 4593)
+            Tile(2746, 4436) -> if (hasGlowingFungus) Tile(2811, 4454) else Tile(2730, 4563)
+            else -> null
+        }
+
     val RETURNED_KEY = AttributeKey<Boolean>(persistenceKey = "extra_haunted_mine_returned_key")
     // Walkable tile beside the glowing fungus (the fungus object itself stands on 2792,4493 = blocked; map test 23-11).
     val FUNGUS = Tile(2793, 4491, 0)
