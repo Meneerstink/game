@@ -1,29 +1,20 @@
 package gg.rsmod.plugins.content.mechanics.death
 
 import com.displee.cache.CacheLibrary
+import gg.rsmod.game.GameContext
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.message.Message
+import gg.rsmod.game.model.PlayerUID
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
-import gg.rsmod.game.model.attr.AttributeMap
-import gg.rsmod.game.model.container.ItemContainer
-import gg.rsmod.game.model.container.key.DEATH_RECOVERY_KEY
-import gg.rsmod.game.model.container.key.GRAVESTONE_KEY
-import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
-import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
-import gg.rsmod.plugins.api.ext.message
-import gg.rsmod.plugins.api.ext.refreshBonuses
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
-import io.mockk.Runs
 import io.mockk.every
-import io.mockk.just
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.junit.BeforeClass
 import java.nio.file.Paths
@@ -37,6 +28,8 @@ import kotlin.test.assertTrue
  * killer loot; at or below level 20 it breaks, stays with the victim and the killer gets its repair price once.
  */
 class PvpDeathBreakablesTests {
+    private var nextPlayerId = 0
+
     @Test
     fun `wilderness death breaks an inventory Avernic defender in place and pays the repair cost once`() {
         val victim = newPlayer()
@@ -73,20 +66,13 @@ class PvpDeathBreakablesTests {
                 DeathResolutionResult(DeathContext.WILDERNESS_PVP, victim, null, DeathItemRiskResult(0, emptyList(), lost)),
                 deepWilderness = false,
             )
-        // refreshBonuses writes interface varcs/components a mocked player does not have.
-        mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-        try {
-            every { victim.refreshBonuses() } just Runs
+        victim.equipmentBonuses[0] = 50
+        val loot = UntradeableDeathProtection.execute(victim, untradeables)
 
-            val loot = UntradeableDeathProtection.execute(victim, untradeables)
-
-            assertNull(victim.equipment[5])
-            assertEquals(1, victim.inventory.getItemCount(Items.AVERNIC_DEFENDER_BROKEN))
-            assertEquals(600_000, loot.single().amount, "no killer: the coins still go to the (public) loot sink")
-            verify(exactly = 1) { victim.refreshBonuses() }
-        } finally {
-            unmockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-        }
+        assertNull(victim.equipment[5])
+        assertEquals(1, victim.inventory.getItemCount(Items.AVERNIC_DEFENDER_BROKEN))
+        assertEquals(600_000, loot.single().amount, "no killer: the coins still go to the (public) loot sink")
+        assertEquals(0, victim.equipmentBonuses[0], "the equipment bonus cache was refreshed")
     }
 
     @Test
@@ -241,16 +227,10 @@ class PvpDeathBreakablesTests {
             val (result, breaking) = PvpDeathBreakables.split(DeathResolutionResult(DeathContext.WILDERNESS_PVP, victim, killer, DeathItemRiskResult(0, emptyList(), lost)))
             assertTrue(result.itemRisk.lost.isEmpty(), "$charged must never drop charged/intact")
 
-            mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-            try {
-                every { victim.refreshBonuses() } just Runs
-                PvpDeathBreakables.execute(world, result, breaking)
-                assertNull(victim.equipment[3])
-                verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == uncharged && it.amount == 1 }) }
-                verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == charged }) }
-            } finally {
-                unmockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-            }
+            PvpDeathBreakables.execute(world, result, breaking)
+            assertNull(victim.equipment[3])
+            verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == uncharged && it.amount == 1 }) }
+            verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == charged }) }
         }
     }
 
@@ -302,15 +282,8 @@ class PvpDeathBreakablesTests {
         val (result, breaking) =
             PvpDeathBreakables.split(DeathResolutionResult(DeathContext.WILDERNESS_PVP, victim, killer, DeathItemRiskResult(protected.size, protected, lost)))
         val loot = mutableListOf<Item>()
-        mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-        try {
-            every { victim.refreshBonuses() } just Runs
-            every { victim.message(any(), any(), any()) } just Runs
-            PvpDeathBreakables.execute(world, result, breaking, toGrave = { grave += it }, prices = prices) { loot += it }
-            loot += PvpDeathBreakables.stripProtectedEther(victim, result)
-        } finally {
-            unmockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-        }
+        PvpDeathBreakables.execute(world, result, breaking, toGrave = { grave += it }, prices = prices) { loot += it }
+        loot += PvpDeathBreakables.stripProtectedEther(victim, result)
         return loot
     }
 
@@ -358,13 +331,7 @@ class PvpDeathBreakablesTests {
         val victim = newPlayer()
         victim.equipment[2] = Item(Items.AMULET_OF_THE_DAMNED, 1)
         victim.inventory[5] = Item(Items.AMULET_OF_THE_DAMNED_FULL, 1)
-        mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-        try {
-            every { victim.refreshBonuses() } just Runs
-            assertEquals(1, PvpDeathBreakables.crumbleUsedAmulets(victim))
-        } finally {
-            unmockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
-        }
+        assertEquals(1, PvpDeathBreakables.crumbleUsedAmulets(victim))
         assertNull(victim.equipment[2])
         assertEquals(Items.AMULET_OF_THE_DAMNED_FULL, victim.inventory[5]?.id)
     }
@@ -476,19 +443,28 @@ class PvpDeathBreakablesTests {
         assertEquals(emptyList<Item>(), PvpDeathBreakables.killerItems(Item(Items.GRANITE_MAUL_ORNATE_HANDLE, 1), ItemRiskValueProvider { 0L }))
     }
 
-    private fun newPlayer(): Player {
-        val player = mockk<Player>(relaxed = true)
-        every { player.attr } returns AttributeMap()
-        every { player.tile } returns Tile(3200, 3700, 0)
-        every { player.inventory } returns ItemContainer(DEFINITIONS, INVENTORY_KEY)
-        every { player.equipment } returns ItemContainer(DEFINITIONS, EQUIPMENT_KEY)
-        every { player.deathRecovery } returns ItemContainer(DEFINITIONS, DEATH_RECOVERY_KEY)
-        every { player.gravestone } returns ItemContainer(DEFINITIONS, GRAVESTONE_KEY)
-        return player
-    }
+    private fun newPlayer(): Player =
+        object : Player(PLAYER_WORLD) {
+            override fun handleMessages() = Unit
+            override fun write(vararg messages: Message) = Unit
+            override fun write(vararg messages: Any) = Unit
+            override fun channelFlush() = Unit
+            override fun channelClose() = Unit
+        }.apply {
+            uid = PlayerUID(++nextPlayerId)
+            tile = Tile(3200, 3700, 0)
+        }
 
     companion object {
         private val DEFINITIONS = DefinitionSet()
+        private val PLAYER_WORLD by lazy {
+            val context = mockk<GameContext>()
+            every { context.skillCount } returns 25
+            mockk<World>(relaxed = true).also { world ->
+                every { world.definitions } returns DEFINITIONS
+                every { world.gameContext } returns context
+            }
+        }
 
         @BeforeClass
         @JvmStatic
