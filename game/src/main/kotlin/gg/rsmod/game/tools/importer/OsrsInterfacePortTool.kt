@@ -37,11 +37,14 @@ object OsrsInterfacePortTool {
     val JSON get() = File(RspsPaths.root(when (raid) {
         "dmm2" -> "docs/dmm2-research/dmm2-interfaces.json"
         "cox" -> "team/dossiers/COX-notities/cache/interfaces.json"
+        // INTERFACES-OSRS-GROOTTE (07-12): ordinary OSRS windows (tools/cache667/osrs_if3json.py, openrs2 2686) - own files, own table.
+        "osrsui" -> "team/dossiers/INTERFACES-OSRS-GROOTTE/cache/interfaces.json"
         else -> "archief/N462-dossier/N462-notities/toa/cache/interfaces.json"
     }))
     val REPORT get() = File(RspsPaths.root(when (raid) {
         "dmm2" -> "docs/dmm2-research/dmm2-interfaces-applied.tsv"
         "cox" -> "team/dossiers/COX-notities/94-cox-interfaces-claude.tsv"
+        "osrsui" -> "team/dossiers/INTERFACES-OSRS-GROOTTE/interfaces-applied.tsv"
         else -> "archief/N462-dossier/N462-notities/toa/94-toa-interfaces-claude.tsv"
     }))
     private val TABLE get() = File(RspsPaths.data("cfg/$raid/interfaces.tsv"))
@@ -55,6 +58,8 @@ object OsrsInterfacePortTool {
     // 819/806 OMNISHOP_MAIN/SIDE, source DB row929 = Deadman Reward Store. 645 is LMS, not Nigel.
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
+    /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
+    val OSRSUI = listOf(125, 126, 211, 875)
 
     // OSRS sprite groups (RuneLite gameval SpriteID) used by the rebuilt frame scripts.
     const val TRADEBACKING = 297
@@ -753,8 +758,9 @@ object OsrsInterfacePortTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        raid = if (args.first() in setOf("dmm2", "dmm2-ui")) "dmm2" else if (args.first() == "cox" || "--cox" in args) "cox" else "toa"
-        val groups = args.first().let { if (it == "dmm2-ui") DMM2_UI else if (it == "dmm2") DMM2 else if (it == "toa") TOA else if (it == "cox") COX else it.split(',').map(String::toInt) }
+        raid = if (args.first() in setOf("dmm2", "dmm2-ui")) "dmm2" else if (args.first() == "cox" || "--cox" in args) "cox"
+            else if (args.first() == "osrsui" || "--osrsui" in args) "osrsui" else "toa"
+        val groups = args.first().let { if (it == "osrsui") OSRSUI else if (it == "dmm2-ui") DMM2_UI else if (it == "dmm2") DMM2 else if (it == "toa") TOA else if (it == "cox") COX else it.split(',').map(String::toInt) }
         val apply = "--apply" in args
         val root = ObjectMapper().readTree(JSON)
         val library = CacheLibrary(TARGETS[0])
