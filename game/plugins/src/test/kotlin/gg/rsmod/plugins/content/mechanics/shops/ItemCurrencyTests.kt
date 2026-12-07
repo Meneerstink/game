@@ -4,6 +4,7 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
@@ -11,6 +12,11 @@ import gg.rsmod.game.model.shop.PurchasePolicy
 import gg.rsmod.game.model.shop.Shop
 import gg.rsmod.game.model.shop.ShopItem
 import gg.rsmod.game.model.shop.StockType
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kandarin.castlewars.CastleWarsRewards
+import gg.rsmod.plugins.content.areas.kandarin.castlewars.CastleWarsTickets
+import gg.rsmod.plugins.content.quests.tab.CollectionLog
+import gg.rsmod.plugins.content.quests.tab.CollectionLogPages
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.BeforeClass
@@ -66,6 +72,33 @@ class ItemCurrencyTests {
         val price = currency.getBuyPrice(stock = 10, world = world, item = cheapItem)
 
         assertEquals(0, price, "getBuyPrice must truncate to 0 for this cost/stock combination")
+    }
+
+    @Test
+    fun `Lanthus logs only Castle Wars rewards delivered to the player`() {
+        val (item, price) = CastleWarsRewards.stock.first()
+        val inventory = newInventory(Items.CASTLE_WARS_TICKET, amount = 2 * price)
+        val player = newPlayer(inventory)
+        every { player.attr } returns AttributeMap()
+        val shop = newShop(item, buyPrice = 0)
+        shop.items[0] = ShopItem(item, amount = 10, sellPrice = price)
+
+        CollectionLogPages.reset()
+        try {
+            val page = CollectionLogPages.all(player).single { it.key == CollectionLogPages.CASTLE_WARS }
+            assertEquals(CollectionLogPages.Category.MINIGAMES, page.category)
+            assertEquals(22, page.items.distinct().size)
+            assertEquals(CastleWarsRewards.stock.map { it.first }, page.items)
+
+            CastleWarsTickets.sellToPlayer(player, shop, slot = 0, amt = 3)
+            assertEquals(2, inventory.getItemCount(item))
+            assertEquals(0, inventory.getItemCount(Items.CASTLE_WARS_TICKET))
+            assertEquals(2, CollectionLog.entries(player)[item]?.count)
+            CastleWarsTickets.sellToPlayer(player, shop, slot = 0, amt = 1)
+            assertEquals(2, CollectionLog.entries(player)[item]?.count)
+        } finally {
+            CollectionLogPages.reset()
+        }
     }
 
     private fun newInventory(
