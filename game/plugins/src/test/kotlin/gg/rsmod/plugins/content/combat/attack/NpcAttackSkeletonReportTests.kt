@@ -5,6 +5,7 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.BasDef
 import gg.rsmod.game.fs.def.NpcDef
 import org.junit.AfterClass
+import org.junit.Assume.assumeTrue
 import org.junit.BeforeClass
 import java.io.File
 import java.nio.file.Paths
@@ -24,6 +25,8 @@ import kotlin.test.assertTrue
 class NpcAttackSkeletonReportTests {
     @Test
     fun `write the per-npc attack animation skeleton report`() {
+        // NACHTSUITE-ROOD-REST/02: the Novite donor is not on the work laptop (rb nightsuite) by design - skipped there, runs here.
+        assumeTrue("Novite donor present at $NOVITE_LIST", File(NOVITE_LIST).isFile)
         val novite = HashMap<Int, Pair<Int, Int>>()
         File(NOVITE_LIST).forEachLine { line ->
             val m = Regex("""^(\d+) - \d+ (-?\d+) (-?\d+) """).find(line) ?: return@forEachLine
