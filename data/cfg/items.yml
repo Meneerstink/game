@@ -4871,13 +4871,13 @@
   equipment: null
 - id: 619
   name: "Paramaya ticket"
-  examine: "Allows you to rest in the luxurious Paramayer&#91;sic&#93; Inn."
+  examine: "Allows you to rest in the luxurious Paramayer Inn."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 620
   name: "Paramaya ticket"
-  examine: "Allows you to rest in the luxurious Paramayer&#91;sic&#93; Inn."
+  examine: "Allows you to rest in the luxurious Paramayer Inn."
   tradeable: false
   weight: 0.0
   equipment: null
