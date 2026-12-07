@@ -44,4 +44,14 @@ class TestClockTests {
                 .toList()
         assertEquals(emptyList(), hits, "use TestClock.utcNow()/utcEpochDay() so 'testclock' can move it")
     }
+
+    @Test
+    fun `OPSLAAN-GEREEDSCHAP-05 day and week rules on epoch millis read the test clock too`() {
+        val root = listOf(File("src/main/kotlin"), File("plugins/src/main/kotlin")).first { it.isDirectory }
+        val rules = listOf("bork.plugin.kts", "PenguinHideAndSeekHandler.kt", "ValidPkKill.kt", "PvpRespawnChest.kt", "LootKeys.kt")
+        val found = root.walkTopDown().filter { it.isFile && it.name in rules }.toList()
+        assertEquals(rules.toSet(), found.map { it.name }.toSet(), "every rule file still exists")
+        val bare = found.filter { "System.currentTimeMillis()" in it.readText() }.map { it.name }
+        assertEquals(emptyList(), bare, "use TestClock.millis() so 'testclock +1d' reaches these rules")
+    }
 }

@@ -33,7 +33,7 @@ object PvpRespawnChest {
 
     fun eligible(
         player: Player,
-        now: Long = System.currentTimeMillis(),
+        now: Long = gg.rsmod.plugins.api.TestClock.millis(),
     ): Boolean {
         val last = player.attr[LAST_GRANTED] ?: return true
         return now - last >= COOLDOWN_MS || now < last
@@ -42,7 +42,7 @@ object PvpRespawnChest {
     /** Hands the victim of a PvP death a Deadman chest (inventory, else bank). True when one was given. */
     fun grant(
         victim: Player,
-        now: Long = System.currentTimeMillis(),
+        now: Long = gg.rsmod.plugins.api.TestClock.millis(),
     ): Boolean {
         if (!eligible(victim, now)) return false
         val given = victim.inventory.add(ITEM).hasSucceeded() || victim.bank.add(ITEM).hasSucceeded()

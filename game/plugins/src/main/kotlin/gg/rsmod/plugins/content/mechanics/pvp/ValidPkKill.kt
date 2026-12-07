@@ -80,7 +80,7 @@ object ValidPkKill {
     private fun load() {
         if (loaded) return
         loaded = true
-        val now = System.currentTimeMillis()
+        val now = gg.rsmod.plugins.api.TestClock.millis()
         if (stateFile.exists()) {
             stateFile.readLines().forEach { line ->
                 val at = line.lastIndexOf('=')
@@ -100,7 +100,7 @@ object ValidPkKill {
     }
 
     private fun save() {
-        val now = System.currentTimeMillis()
+        val now = gg.rsmod.plugins.api.TestClock.millis()
         lastValidPair.entries.removeIf { now - it.value >= REPEAT_VICTIM_COOLDOWN_MS }
         runCatching { AtomicFiles.writeText(stateFile, lastValidPair.entries.joinToString("\n") { "${it.key}=${it.value}" }) }
         validKillTimes.values.forEach { times -> synchronized(times) { times.removeIf { now - it >= DAY_MS } } }
@@ -184,13 +184,13 @@ object ValidPkKill {
      * Audit D-07: a fed kill - [victim] never landed damage on [killer] within [FED_KILL_WINDOW_MS] (a naked alt standing
      * still). A 0 hitsplat does not count as fighting back.
      */
-    fun isFedKill(killer: Player, victim: Player, now: Long = System.currentTimeMillis()): Boolean {
+    fun isFedKill(killer: Player, victim: Player, now: Long = gg.rsmod.plugins.api.TestClock.millis()): Boolean {
         val stack = killer.damageMap[victim] ?: return true
         return stack.totalDamage <= 0 || now - stack.lastHit > FED_KILL_WINDOW_MS
     }
 
     /** Audit D-07: value (coins/guide price) [giver] handed [receiver] inside [GIFT_WINDOW_MS]. */
-    fun giftedRecently(giver: String, receiver: String, now: Long = System.currentTimeMillis()): Long {
+    fun giftedRecently(giver: String, receiver: String, now: Long = gg.rsmod.plugins.api.TestClock.millis()): Long {
         val list = gifts[giftKey(giver, receiver)] ?: return 0L
         return synchronized(list) {
             list.removeIf { now - it.first >= GIFT_WINDOW_MS }
@@ -203,7 +203,7 @@ object ValidPkKill {
      * from the receiver's risk if [giver] kills him inside [GIFT_WINDOW_MS], so a PKer cannot fund the "1M risk" of his own
      * victims (e.g. the loot of the previous kill's key passed on to the next alt). Fed by [DeadmanTrade.onTradeCompleted].
      */
-    fun noteGift(giver: String, receiver: String, value: Long, now: Long = System.currentTimeMillis()) {
+    fun noteGift(giver: String, receiver: String, value: Long, now: Long = gg.rsmod.plugins.api.TestClock.millis()) {
         if (value <= 0 || giver.equals(receiver, ignoreCase = true)) return
         val list = gifts.getOrPut(giftKey(giver, receiver)) { ArrayList() }
         synchronized(list) {
@@ -217,13 +217,13 @@ object ValidPkKill {
     private fun onCooldown(last: Long?, now: Long) = last != null && now - last < REPEAT_VICTIM_COOLDOWN_MS
 
     /** Audit D-07: valid kills [killer] scored within the last [DAY_MS]. */
-    fun validKillsToday(killer: String, now: Long = System.currentTimeMillis()): Int {
+    fun validKillsToday(killer: String, now: Long = gg.rsmod.plugins.api.TestClock.millis()): Int {
         load()
         val list = validKillTimes[killer.lowercase()] ?: return 0
         return synchronized(list) { list.count { now - it < DAY_MS } }
     }
 
-    fun evaluate(killer: Player?, victim: Player, risk: Long, now: Long = System.currentTimeMillis()): Result {
+    fun evaluate(killer: Player?, victim: Player, risk: Long, now: Long = gg.rsmod.plugins.api.TestClock.millis()): Result {
         load()
         val gifted = if (killer != null && killer !== victim) giftedRecently(killer.username, victim.username, now) else 0L
         val effectiveRisk = (risk - gifted).coerceAtLeast(0L)
@@ -253,7 +253,7 @@ object ValidPkKill {
     }
 
     /** Starts the pair and victim cooldowns and counts the killer's daily kill; call once for every kill judged [Verdict.VALID]. */
-    fun record(killer: Player, victim: Player, now: Long = System.currentTimeMillis()) {
+    fun record(killer: Player, victim: Player, now: Long = gg.rsmod.plugins.api.TestClock.millis()) {
         load()
         lastValidPair[pairKey(killer.username, victim.username)] = now
         lastValidPair[victimKey(victim.username)] = now

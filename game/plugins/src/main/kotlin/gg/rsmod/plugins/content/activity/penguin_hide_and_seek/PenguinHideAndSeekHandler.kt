@@ -27,7 +27,7 @@ object PenguinHideAndSeekHandler {
     private val activeSpawns = mutableListOf<Npc>()
     val activeSpots = mutableListOf<PenguinSpot>()
 
-    fun currentWeekNumber(): Int = (System.currentTimeMillis() / WEEK_MILLIS).toInt()
+    fun currentWeekNumber(): Int = (gg.rsmod.plugins.api.TestClock.millis() / WEEK_MILLIS).toInt()
 
     fun ensureCurrentWeek(world: World) {
         val week = currentWeekNumber()

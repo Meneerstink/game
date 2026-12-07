@@ -58,7 +58,7 @@ val table = DropTableFactory
 
 fun inCavern(tile: Tile) = tile.height == 0 && tile.x in CAVERN_X && tile.z in CAVERN_Z
 
-fun currentDay(): Long = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis())
+fun currentDay(): Long = TimeUnit.MILLISECONDS.toDays(gg.rsmod.plugins.api.TestClock.millis())
 
 on_obj_option(obj = Objs.PORTAL_28779, option = "enter") {
     val obj = player.getInteractingGameObj()
@@ -75,7 +75,7 @@ on_obj_option(obj = Objs.PORTAL_28779, option = "enter") {
     val day = currentDay()
     if ((player.attr[BORK_COOLDOWN] ?: -1L) >= day) {
         player.message("The portal appears to have stopped working for now.")
-        val hours = 24 - TimeUnit.MILLISECONDS.toHours(System.currentTimeMillis() % TimeUnit.DAYS.toMillis(1))
+        val hours = 24 - TimeUnit.MILLISECONDS.toHours(gg.rsmod.plugins.api.TestClock.millis() % TimeUnit.DAYS.toMillis(1))
         player.message("Perhaps you should return in ${if (hours <= 0L) "a little while" else "$hours hour${if (hours == 1L) "" else "s"}"}?")
         return@on_obj_option
     }

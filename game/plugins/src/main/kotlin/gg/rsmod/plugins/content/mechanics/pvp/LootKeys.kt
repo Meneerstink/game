@@ -138,7 +138,7 @@ object LootKeys {
     private fun releaseDespawnedKeys(
         player: Player,
         stored: MutableList<String>,
-        nowMs: Long = System.currentTimeMillis(),
+        nowMs: Long = gg.rsmod.plugins.api.TestClock.millis(),
     ) {
         val raw = player.attr[GROUND_KEY_DEADLINES] ?: return
         val remaining = mutableListOf<String>()
@@ -159,7 +159,7 @@ object LootKeys {
         player: Player,
         index: Int,
     ) {
-        val deadline = System.currentTimeMillis() + GROUND_KEY_LIFETIME_MS
+        val deadline = gg.rsmod.plugins.api.TestClock.millis() + GROUND_KEY_LIFETIME_MS
         val existing = player.attr[GROUND_KEY_DEADLINES]?.split(',')?.filter { it.isNotBlank() && !it.startsWith("$index:") } ?: emptyList()
         player.attr[GROUND_KEY_DEADLINES] = (existing + "$index:$deadline").joinToString(",")
     }
