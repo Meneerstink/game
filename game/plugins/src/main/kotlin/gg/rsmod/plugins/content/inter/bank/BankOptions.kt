@@ -6,6 +6,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.runClientScript
+import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 
 /**
@@ -38,6 +39,31 @@ object BankOptions {
     /** Persisted like OSRS (varbit 6590 'quantity' and 3755 'always set placeholders' both survive logout). */
     val QUANTITY_MODE_ATTR = AttributeKey<Int>("bank_quantity_mode")
     val ALWAYS_PLACEHOLDER_ATTR = AttributeKey<Int>("bank_always_placeholder")
+
+    /*
+     * SPELER-20261205-2/05+/08 (owner 07-12: "OSRS-paneel nabouwen"): the OSRS bank menu (bankmain 12:60, toggles listed by
+     * OSRS script 1428: 'Bank tutorial' button | Incinerator | Bank item options | Inventory item options | 'Deposit inventory'
+     * button | 'Deposit worn items' button | ...). We have the three that exist here: Inventory item options (Eat/Drink,
+     * Wear/Wield, Empty while the bank or deposit box is open - OSRS Update:Eating in the Bank, default on) and the two
+     * deposit buttons (762:33 / 762:35). Persisted (stored as 1 = off so an old save without the key means 'on').
+     */
+    val INVENTORY_ITEM_OPTIONS_OFF_ATTR = AttributeKey<Int>("bank_inventory_item_options_off")
+    val DEPOSIT_INVENTORY_BUTTON_OFF_ATTR = AttributeKey<Int>("bank_deposit_inventory_button_off")
+    val DEPOSIT_WORN_BUTTON_OFF_ATTR = AttributeKey<Int>("bank_deposit_worn_button_off")
+
+    /** Whether the menu is showing (not persisted: the bank always opens on the items, like OSRS). */
+    val MENU_OPEN_ATTR = AttributeKey<Boolean>()
+
+    const val DEPOSIT_INVENTORY_COMPONENT = 33
+    const val DEPOSIT_WORN_COMPONENT = 35
+
+    fun inventoryItemOptions(player: Player): Boolean = ((player.attr[INVENTORY_ITEM_OPTIONS_OFF_ATTR] as Number?)?.toInt() ?: 0) == 0
+
+    fun depositInventoryButton(player: Player): Boolean = ((player.attr[DEPOSIT_INVENTORY_BUTTON_OFF_ATTR] as Number?)?.toInt() ?: 0) == 0
+
+    fun depositWornButton(player: Player): Boolean = ((player.attr[DEPOSIT_WORN_BUTTON_OFF_ATTR] as Number?)?.toInt() ?: 0) == 0
+
+    fun menuOpen(player: Player): Boolean = player.attr[MENU_OPEN_ATTR] == true
 
     /** Side channel to the 78 client (console line, like `__RSPS_GE__:`). */
     const val CLIENT_PREFIX = "__RSPS_BANK__:"
@@ -316,15 +342,96 @@ object BankOptions {
         return quantity + placeholder
     }
 
+    const val MENU_FIRST_CHILD = 12
+    const val MENU_ROW_FIRST_CHILD = 14
+    const val MENU_ROWS = 3
+    const val MENU_LABEL = "Bank settings"
+
+    /** Row order = OSRS script 1428's order of the toggles we have. */
+    enum class MenuRow(val text: String) {
+        INVENTORY_ITEM_OPTIONS("Inventory item options"),
+        DEPOSIT_INVENTORY("'Deposit inventory' button"),
+        DEPOSIT_WORN("'Deposit worn items' button"),
+    }
+
+    fun menuRowOn(
+        row: MenuRow,
+        inventoryItemOptions: Boolean,
+        depositInventory: Boolean,
+        depositWorn: Boolean,
+    ): Boolean =
+        when (row) {
+            MenuRow.INVENTORY_ITEM_OPTIONS -> inventoryItemOptions
+            MenuRow.DEPOSIT_INVENTORY -> depositInventory
+            MenuRow.DEPOSIT_WORN -> depositWorn
+        }
+
+    /**
+     * The menu button (title row, right of the title - the mirror of 'Placeholders' on the left) and, while the menu is open,
+     * one 200 x 28 row per toggle (OSRS 12:130-139 rows are 200 x 28) in the item area; closed rows are sent empty (0 x 0).
+     */
+    fun menuButtons(
+        open: Boolean,
+        inventoryItemOptions: Boolean,
+        depositInventory: Boolean,
+        depositWorn: Boolean,
+    ): List<Button> {
+        val menu =
+            Button(
+                firstChild = MENU_FIRST_CHILD,
+                x = 380,
+                y = 21,
+                width = 110,
+                height = 13,
+                yMode = 0,
+                selected = open,
+                background = false,
+                font = FONT_SMALL,
+                label = MENU_LABEL,
+                op1 = if (open) "Close settings" else "Show settings",
+            )
+        val rows =
+            MenuRow.values().mapIndexed { index, row ->
+                val on = menuRowOn(row, inventoryItemOptions, depositInventory, depositWorn)
+                if (!open) {
+                    Button(MENU_ROW_FIRST_CHILD + index * 2, 0, 0, 0, 0, 0, false, false, FONT_SMALL, "", "")
+                } else {
+                    Button(
+                        firstChild = MENU_ROW_FIRST_CHILD + index * 2,
+                        x = 136,
+                        y = 90 + index * 32,
+                        width = 240,
+                        height = 28,
+                        yMode = 0,
+                        selected = on,
+                        background = true,
+                        font = FONT_SMALL,
+                        label = "${row.text}: ${if (on) "On" else "Off"}",
+                        op1 = if (on) "Disable" else "Enable",
+                    )
+                }
+            }
+        return listOf(menu) + rows
+    }
+
     /** Names the state to the 78 client (it bakes it into the patched 1453 / 1540) - before the bank is drawn. */
     fun sendState(player: Player) {
         val ph = if (alwaysPlaceholder(player)) 1 else 0
-        player.write(MessageGameMessage(type = 99, message = "${CLIENT_PREFIX}state|${quantityMode(player)}|$ph", username = null))
+        val invOps = if (inventoryItemOptions(player)) 1 else 0
+        player.write(MessageGameMessage(type = 99, message = "${CLIENT_PREFIX}state|${quantityMode(player)}|$ph|$invOps", username = null))
     }
 
     /** Lays out the buttons and the tab ops; called after 762 is open. */
     fun sendControls(player: Player) {
-        buttons(quantityMode(player), alwaysPlaceholder(player)).forEach { button ->
+        val open = menuOpen(player)
+        // OSRS: the menu replaces the items (12:60 over the item area); the deposit buttons follow their toggles.
+        player.setComponentHidden(Bank.BANK_INTERFACE_ID, Bank.BANK_MAINTAB_COMPONENT, open)
+        player.setComponentHidden(Bank.BANK_INTERFACE_ID, DEPOSIT_INVENTORY_COMPONENT, !depositInventoryButton(player))
+        player.setComponentHidden(Bank.BANK_INTERFACE_ID, DEPOSIT_WORN_COMPONENT, !depositWornButton(player))
+        val all =
+            buttons(quantityMode(player), alwaysPlaceholder(player)) +
+                menuButtons(open, inventoryItemOptions(player), depositInventoryButton(player), depositWornButton(player))
+        all.forEach { button ->
             player.runClientScript(SCRIPT_BUTTON, *button.args())
             player.setInterfaceEvents(
                 interfaceId = Bank.BANK_INTERFACE_ID,
@@ -379,8 +486,30 @@ object BankOptions {
         refresh(player)
     }
 
+    fun toggleMenu(player: Player) {
+        click(player)
+        player.attr[MENU_OPEN_ATTR] = !menuOpen(player)
+        refresh(player)
+    }
+
+    fun toggleMenuRow(
+        player: Player,
+        row: MenuRow,
+    ) {
+        click(player)
+        val key =
+            when (row) {
+                MenuRow.INVENTORY_ITEM_OPTIONS -> INVENTORY_ITEM_OPTIONS_OFF_ATTR
+                MenuRow.DEPOSIT_INVENTORY -> DEPOSIT_INVENTORY_BUTTON_OFF_ATTR
+                MenuRow.DEPOSIT_WORN -> DEPOSIT_WORN_BUTTON_OFF_ATTR
+            }
+        val wasOn = ((player.attr[key] as Number?)?.toInt() ?: 0) == 0
+        player.attr[key] = if (wasOn) 1 else 0
+        refresh(player)
+    }
+
     /** What a click on a client-built button (IF_BUTTON 762:0, slot [child]) does; null when [child] is no button. */
-    enum class ButtonPress { QUANTITY, SET_CUSTOM, TOGGLE_PLACEHOLDER, RELEASE_ALL }
+    enum class ButtonPress { QUANTITY, SET_CUSTOM, TOGGLE_PLACEHOLDER, RELEASE_ALL, MENU, MENU_ROW }
 
     fun pressed(
         child: Int,
@@ -393,6 +522,12 @@ object BankOptions {
                 opcode == OP2 && index == MODE_X -> ButtonPress.SET_CUSTOM to MODE_X
                 else -> null
             }
+        }
+        if (child == MENU_FIRST_CHILD + 1) {
+            return if (opcode == OP1) ButtonPress.MENU to 0 else null
+        }
+        if (child in (MENU_ROW_FIRST_CHILD + 1)..(MENU_ROW_FIRST_CHILD + MENU_ROWS * 2 - 1) && (child - MENU_ROW_FIRST_CHILD) % 2 == 1) {
+            return if (opcode == OP1) ButtonPress.MENU_ROW to (child - MENU_ROW_FIRST_CHILD - 1) / 2 else null
         }
         if (child == PLACEHOLDER_FIRST_CHILD + 1) {
             return when (opcode) {

@@ -121,6 +121,8 @@ on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17) p@{
     }
 
     // SPELER-20261205-2/07: op7 / op8 = Eat/Drink and Wear/Wield, the same routes as in the bank side inventory (and the inventory).
+    // SPELER-20261205-2/08: OSRS bank menu 'Inventory item options' off = only the deposit ops (the client hides them too).
+    if (BankOptions.bankItemAction(opcode) != null && !BankOptions.inventoryItemOptions(player)) return@p
     when (BankOptions.bankItemAction(opcode)) {
         BankOptions.BankItemAction.CONSUME -> {
             player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
@@ -167,6 +169,8 @@ on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CH
 
     // SPELER-20261205-2 (OSRS Update:Eating in the Bank): op7 = the item's Eat/Drink (its inventory op 1), op8 = Wear/Wield
     // (op 2); the 78 client only shows them for those words (RspsBank 1540). Same routes as a click in the inventory.
+    // SPELER-20261205-2/08: OSRS bank menu 'Inventory item options' off = only the deposit ops (the client hides them too).
+    if (BankOptions.bankItemAction(opcode) != null && !BankOptions.inventoryItemOptions(player)) return@p
     when (BankOptions.bankItemAction(opcode)) {
         BankOptions.BankItemAction.CONSUME -> {
             player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
@@ -279,6 +283,8 @@ on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 0) p@{
                 }
             }
         BankOptions.ButtonPress.TOGGLE_PLACEHOLDER -> BankOptions.setAlwaysPlaceholder(player, !BankOptions.alwaysPlaceholder(player))
+        BankOptions.ButtonPress.MENU -> BankOptions.toggleMenu(player)
+        BankOptions.ButtonPress.MENU_ROW -> BankOptions.MenuRow.values().getOrNull(mode)?.let { BankOptions.toggleMenuRow(player, it) }
         BankOptions.ButtonPress.RELEASE_ALL ->
             player.queue(TaskPriority.WEAK) {
                 if (options("Yes", "No", title = "${BankOptions.RELEASE_ALL_PLACEHOLDERS}?") == 1) {

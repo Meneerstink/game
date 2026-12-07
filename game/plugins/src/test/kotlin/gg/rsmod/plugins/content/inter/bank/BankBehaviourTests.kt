@@ -63,6 +63,39 @@ class BankBehaviourTests {
 
     private fun Player.bankIds() = (0 until bank.capacity).mapNotNull { bank[it]?.id }
 
+    private fun hidden(component: Int) =
+        sent.filterIsInstance<gg.rsmod.game.message.impl.IfSetHideMessage>()
+            .lastOrNull { it.hash == (Bank.BANK_INTERFACE_ID shl 16 or component) }?.hidden
+
+    /** SPELER-20261205-2/05+/08: the OSRS bank menu toggles - default on, persisted on the player, enforced on the client. */
+    @Test
+    fun `SPELER-20261205-2-08 bank settings menu toggles are on by default and each click flips one`() {
+        val player = newPlayer()
+        every { player.interfaces.isVisible(Bank.BANK_INTERFACE_ID) } returns true
+        assertTrue(BankOptions.inventoryItemOptions(player), "OSRS default: Inventory item options on")
+        assertTrue(BankOptions.depositInventoryButton(player))
+        assertTrue(BankOptions.depositWornButton(player))
+
+        BankOptions.toggleMenu(player)
+        assertTrue(BankOptions.menuOpen(player))
+        assertEquals(true, hidden(Bank.BANK_MAINTAB_COMPONENT), "the menu replaces the items")
+
+        BankOptions.toggleMenuRow(player, BankOptions.MenuRow.INVENTORY_ITEM_OPTIONS)
+        assertFalse(BankOptions.inventoryItemOptions(player))
+        assertTrue(messages().last { it.contains("state|") }.endsWith("|0"), "the client is told to drop Eat/Wear/Empty")
+
+        BankOptions.toggleMenuRow(player, BankOptions.MenuRow.DEPOSIT_INVENTORY)
+        assertEquals(true, hidden(BankOptions.DEPOSIT_INVENTORY_COMPONENT))
+        assertEquals(false, hidden(BankOptions.DEPOSIT_WORN_COMPONENT))
+        BankOptions.toggleMenuRow(player, BankOptions.MenuRow.DEPOSIT_INVENTORY)
+        assertEquals(false, hidden(BankOptions.DEPOSIT_INVENTORY_COMPONENT))
+
+        BankOptions.toggleMenu(player)
+        assertFalse(BankOptions.menuOpen(player))
+        assertEquals(false, hidden(Bank.BANK_MAINTAB_COMPONENT))
+        assertFalse(BankOptions.inventoryItemOptions(player), "closing the menu keeps the choice")
+    }
+
     /** SPELER-20261205-2/09 (OSRS Wiki 'Herb sack': Empty puts the herbs "in their bank if the player has the bank interface open"). */
     @Test
     fun `SPELER-20261205-2-09 Empty on the herb sack with the bank open puts the herbs in the bank`() {
@@ -291,7 +324,7 @@ class BankBehaviourTests {
         assertEquals(14, Bank.bankInventoryDepositAmount(player, BankOptions.OP1, 40))
         // The mode is kept on the player (persisted attribute) and named to the client on the side channel.
         assertEquals(BankOptions.MODE_X, BankOptions.quantityMode(player))
-        assertTrue(messages().any { it == "${BankOptions.CLIENT_PREFIX}state|${BankOptions.MODE_X}|0" })
+        assertTrue(messages().any { it == "${BankOptions.CLIENT_PREFIX}state|${BankOptions.MODE_X}|0|1" })
         BankOptions.setQuantityMode(player, 9)
         assertEquals(BankOptions.MODE_X, BankOptions.quantityMode(player), "an unknown mode changes nothing")
     }
@@ -384,7 +417,7 @@ class BankBehaviourTests {
         assertEquals(30, player.bank[0]!!.amount, "a partial withdraw leaves the stack")
         Bank.withdraw(player, Items.COINS_995, 30, 0)
         assertTrue(Bank.isPlaceholder(player.bank[0]))
-        assertTrue(messages().any { it == "${BankOptions.CLIENT_PREFIX}state|${BankOptions.MODE_ONE}|1" })
+        assertTrue(messages().any { it == "${BankOptions.CLIENT_PREFIX}state|${BankOptions.MODE_ONE}|1|1" })
 
         BankOptions.setAlwaysPlaceholder(player, false)
         Bank.withdraw(player, Items.ABYSSAL_WHIP, 2, 1)

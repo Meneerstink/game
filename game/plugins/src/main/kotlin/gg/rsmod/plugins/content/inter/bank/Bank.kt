@@ -505,6 +505,8 @@ class Bank {
             // The bank is the visible screen again (CS2 2319 hides 762:0 while varbit 8348 is 1).
             player.setVarbit(EQUIPMENT_VIEW_VARBIT, 0)
             // E7: the quantity / placeholder state first, so the client's first build of both item menus already uses it.
+            // SPELER-20261205-2/08: the bank always opens on the items, the settings menu closed (OSRS).
+            player.attr[BankOptions.MENU_OPEN_ATTR] = false
             BankOptions.sendState(player)
             player.openInterface(BANK_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
             player.openInterface(INV_INTERFACE_ID, InterfaceDestination.TAB_AREA)
@@ -568,6 +570,8 @@ class Bank {
                 player.message("You can't access your bank while in a Practice PvP match.")
                 return
             }
+            // SPELER-20261205-2/08: the deposit box grid (client script 153) bakes in 'Inventory item options' too.
+            BankOptions.sendState(player)
             player.openInterface(DEPOSIT_BOX_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
             player.openInterface(INV_INTERFACE_ID, InterfaceDestination.TAB_AREA)
             /*
