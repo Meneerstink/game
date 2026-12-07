@@ -55,4 +55,16 @@ class DogswordTests {
         assertEquals(25, Dogsword.sacrificeHeal(500, targetIsPlayer = false, dealt = 25))
         assertEquals(3, Dogsword.sacrificeHeal(99, targetIsPlayer = true, dealt = 3))
     }
+
+    @Test
+    fun `the special shows the five OSRS god trails, not the Armadyl godsword gold`() {
+        // DONATOR-WAPENS-CHECK/10: OSRS Wiki video 'Echo slash' = cyan -> blue -> purple arc (LEAGUE_5_THE_GODSWORD_TRAIL_1..5).
+        assertContentEquals(intArrayOf(3526, 3527, 3528, 3529, 3530), Dogsword.TRAILS)
+        val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/dogsword.plugin.kts")
+        if (plugin.isFile) {
+            val text = plugin.readText()
+            assertTrue("Dogsword.TRAILS" in text, "special plays the trails")
+            assertTrue("graphic(2113)" !in text, "no Armadyl godsword special gfx")
+        }
+    }
 }

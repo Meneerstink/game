@@ -25,6 +25,9 @@ object Dogsword {
     const val SPECIAL_ACCURACY = 2.0
     const val FREEZE_TICKS = 32
     const val MARK_TICKS = 8
+
+    /** OSRS spotanims LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052), imported as local 3526-3530 (tx-20261207-144746). */
+    val TRAILS = intArrayOf(3526, 3527, 3528, 3529, 3530)
     const val ESCAPE_DISTANCE = 5
     const val SACRIFICE_DAMAGE_NPC = 25
     const val SACRIFICE_DAMAGE_PLAYER = 15

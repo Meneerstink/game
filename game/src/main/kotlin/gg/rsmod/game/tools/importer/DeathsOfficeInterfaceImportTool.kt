@@ -752,7 +752,9 @@ object DeathsOfficeInterfaceImportTool {
             b.rect(k.DIVIDER_FIRST + i * 2 + 1, 0, 1, 311, 1, k.ITEMS, THINBOX_INNER, filled = true, hidden = true)
         }
         for (slot in 0 until k.SLOTS) {
-            b.item(k.SLOT_FIRST + slot, 0, 0, k.ITEMS, listOf("Check"), outline = 0)
+            // OSRS deathkeep_left_keepitem/graveitem/pkeritem: cc_setoutline(1) + cc_setgraphicshadow(0x333333) (N559/07: outline 0
+            // drew the icons without their black edge, "low quality" next to the inventory).
+            b.item(k.SLOT_FIRST + slot, 0, 0, k.ITEMS, listOf("Check"), outline = 1)
         }
         return b.done(k.COUNT)
     }
@@ -761,9 +763,28 @@ object DeathsOfficeInterfaceImportTool {
     private fun assetIds(): Map<String, Int> = OsrsFxImportTool.existingFx(File(OsrsItemImportTool.ASSET_MAP))
 
     @JvmStatic
+    /**
+     * N559/07 (2026-12-07): the journal of the first run is gone, so `--pin-kept-slots-from-current` pins ONLY the Items Kept on
+     * Death item slots to their current bytes. Every other piece must already be byte-identical (NO_OP) - anything else is a
+     * CONFLICT and the preflight writes nothing.
+     */
+    private fun keptSlotPins(): Map<String, String> {
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            val archive = library.index(INDEX_INTERFACES).archive(KEPT) ?: error("interface $KEPT missing")
+            return (Kept.SLOT_FIRST until Kept.SLOT_FIRST + Kept.SLOTS).associate { id ->
+                val bytes = archive.file(id)?.data ?: error("interface $KEPT:$id missing")
+                "idx${INDEX_INTERFACES}_grp${KEPT}_file$id" to CacheItemProbeTool.sha1(bytes)
+            }
+        } finally {
+            library.close()
+        }
+    }
+
     fun main(args: Array<String>) {
         val apply = "--apply" in args
-        val previous = args.firstOrNull { it.startsWith("--replace-from-journal=") }?.substringAfter('=')?.let(LootKeyInterfaceImportTool::journalIntendedSha1s) ?: emptyMap()
+        val previous = args.firstOrNull { it.startsWith("--replace-from-journal=") }?.substringAfter('=')?.let(LootKeyInterfaceImportTool::journalIntendedSha1s)
+            ?: if ("--pin-kept-slots-from-current" in args) keptSlotPins() else emptyMap()
         val assets = assetIds()
         val swirlSeq = assets["seq:$OSRS_SWIRL_SEQ"] ?: error("OSRS sequence $OSRS_SWIRL_SEQ not imported yet: run the npc tool's deaths-office batch first")
         val source = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE))

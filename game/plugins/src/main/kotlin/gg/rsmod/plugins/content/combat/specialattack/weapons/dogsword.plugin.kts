@@ -20,7 +20,14 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     // the godsword special sound (gameval GODWARS_GODSWORD_SPECIAL_ATTACK), kept so the special stays audible. ADAPTED.
     player.playSound(11694)
     player.soundToBystanders(11694)
-    player.graphic(2113)
+    // OSRS Wiki video 'Echo slash.webm' (07-12): the wielder's swing leaves one big arc that turns cyan -> blue -> purple = the five
+    // god trails LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052 = local 3526-3530), no Armadyl gold. A 667 player has four spot-anim
+    // slots per tick, so trail 5 follows one tick later. Timing per trail ONZEKER (no donor; DONATOR-WAPENS-CHECK/10).
+    Dogsword.TRAILS.take(4).forEach { player.graphic(it) }
+    attacker.world.queue {
+        wait(1)
+        attacker.graphic(Dogsword.TRAILS[4])
+    }
     val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, victim, 5, 4)
     val landHit =
         MeleeCombatFormula.getAccuracyAgainst(
