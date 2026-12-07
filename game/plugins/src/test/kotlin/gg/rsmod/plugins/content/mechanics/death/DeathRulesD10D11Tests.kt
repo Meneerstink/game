@@ -75,4 +75,18 @@ class DeathRulesD10D11Tests {
         assertFalse(PracticePvp.safeDeath(inMatch), "after leaving the match the next death counts again")
         assertFalse(PracticePvp.safeDeath(queued), "the preset is gone, the next death counts again")
     }
+
+    @Test
+    fun `D11 - a Practice PvP match hit neither skulls nor marks a PvP aggressor (bot run 07-12)`() {
+        val a = client("pa", "PC-PA", "10.0.0.21")
+        val b = client("pb", "PC-PB", "10.0.0.22")
+        a.attr[key("IN_MATCH_ATTR")] = true
+        b.attr[key("IN_MATCH_ATTR")] = true
+        a.attr[key("PARTNER_ATTR")] = java.lang.ref.WeakReference<Player>(b)
+        b.attr[key("PARTNER_ATTR")] = java.lang.ref.WeakReference<Player>(a)
+        assertTrue(PracticePvp.inMatch(a) && PracticePvp.areMatched(a, b), "the two are matched")
+        gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.onHitRegistered(a, b, retaliationAtAttack = false)
+        assertTrue(b.attr[gg.rsmod.game.model.attr.PVP_AGGRESSOR_ATTR] == null, "no PvP aggressor left behind by a practice hit")
+        io.mockk.verify(exactly = 0) { a.timers }
+    }
 }

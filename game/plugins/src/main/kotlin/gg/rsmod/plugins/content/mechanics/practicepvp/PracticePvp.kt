@@ -120,9 +120,17 @@ object PracticePvp {
         a.attr[PARTNER_ATTR] = WeakReference(b)
         b.attr[PARTNER_ATTR] = WeakReference(a)
         b.teleportTo(gg.rsmod.game.model.Tile(a.tile))
+        // N559 D11 (07-12): a match starts in a safe zone, where the zone takes "Attack" away - both get it back for the match.
+        gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.forgetZone(a)
+        gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.forgetZone(b)
+        a.sendOption("Attack", 2)
+        b.sendOption("Attack", 2)
         a.filterableMessage("Your Practice PvP match against ${b.username} has begun. Fight!")
         b.filterableMessage("Your Practice PvP match against ${a.username} has begun. Fight!")
     }
+
+    /** In a running match (not only queued). */
+    fun inMatch(player: Player): Boolean = player.attr[IN_MATCH_ATTR] == true
 
     fun areMatched(
         a: Player,
@@ -150,8 +158,10 @@ object PracticePvp {
             player.refreshBonuses()
         }
         val partner = player.attr[PARTNER_ATTR]?.get()
+        val wasInMatch = player.attr[IN_MATCH_ATTR] == true
         player.attr.remove(IN_MATCH_ATTR)
         player.attr.remove(PARTNER_ATTR)
+        if (wasInMatch) gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.forgetZone(player)
         queue.remove(player)
         if (partner != null && partner.attr[IN_MATCH_ATTR] == true) {
             partner.filterableMessage("Your Practice PvP opponent has left. Match over.")

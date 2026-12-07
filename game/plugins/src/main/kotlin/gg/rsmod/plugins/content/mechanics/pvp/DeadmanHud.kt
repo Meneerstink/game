@@ -60,6 +60,11 @@ object DeadmanHud {
     const val SKULL_HUD_STEP_SECONDS = 30
 
     private val LAST_ZONE_TEXT_ATTR = AttributeKey<String>()
+
+    /** The next update re-sends the zone and its "Attack" option (a Practice PvP match began or ended). */
+    fun forgetZone(player: Player) {
+        player.attr.remove(LAST_ZONE_TEXT_ATTR)
+    }
     private val LAST_SKULL_TEXT_ATTR = AttributeKey<String>()
     private val LAST_STATE_ATTR = AttributeKey<State>()
 
@@ -242,7 +247,9 @@ object DeadmanHud {
         val zoneChanged = player.attr[LAST_ZONE_TEXT_ATTR] != zone
         val skullChanged = player.attr[LAST_SKULL_TEXT_ATTR] != skull
         if (zoneChanged) {
-            if (state == State.GUARDED) {
+            // N559 D11 (07-12, bot run): a Practice PvP match starts in a safe zone; removing "Attack" there left the matched
+            // players unable to fight. In a match the option stays; forgetZone makes the next update restore the zone's option.
+            if (state == State.GUARDED && !gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.inMatch(player)) {
                 player.removeOption(2)
             } else {
                 player.sendOption("Attack", 2)

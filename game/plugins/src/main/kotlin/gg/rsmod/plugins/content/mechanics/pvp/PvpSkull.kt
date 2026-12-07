@@ -110,6 +110,9 @@ object PvpSkull {
         retaliationAtAttack: Boolean? = null,
     ) {
         if (attacker === victim || attacker.attr[PHOTO_ACTOR_ATTR] == true || victim.attr[PHOTO_ACTOR_ATTR] == true ||
+            // N559 D11 (07-12): Practice PvP is consequence-free - a match hit neither skulls (the skull outlived the match and
+            // set the city guards on the player) nor marks a PvP aggressor (that turned a later monster death into a PvP death).
+            gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.areMatched(attacker, victim) ||
             !AreaState.canPlayersFight(attacker, victim)) {
             return
         }
