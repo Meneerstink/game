@@ -22,4 +22,17 @@ class KeptInterfaceOutlineTests {
             assertEquals(32, c.height)
         }
     }
+
+    /** N559/31: deathkeep_left_keepitem/graveitem give a downgraded item cc_setoutline(2) - the white edge. */
+    @Test
+    fun `downgraded item slots have the OSRS white outline`() {
+        for (slot in 0 until Kept.DOWN_SLOTS) {
+            val c = comps.getValue(Kept.DOWN_SLOT_FIRST + slot)
+            assertEquals(2, c.outline, "down slot $slot outline")
+            assertEquals(0x333333, c.shadow, "down slot $slot shadow")
+            assertEquals(Kept.ITEMS, c.parent)
+            assertEquals(listOf("Check"), c.ops.filter { it.isNotEmpty() })
+        }
+        assertEquals(Kept.COUNT, comps.size)
+    }
 }

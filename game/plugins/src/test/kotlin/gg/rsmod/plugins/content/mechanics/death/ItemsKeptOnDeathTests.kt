@@ -47,6 +47,30 @@ class ItemsKeptOnDeathTests {
         assertTrue("val shown = slotOrder(preview.entries)" in source, "the slots and Check read the same order")
     }
 
+    /** N559/31: OSRS deathkeep_left_keepitem draws a downgraded kept item with the white outline (cc_setoutline(2)). */
+    @Test
+    fun `N559-31 - a downgraded item goes to a white-outline slot, the rest to the normal slots`() {
+        val kept = gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.Kept
+        val item = { id: Int -> Item(id) }
+        val shown =
+            listOf(
+                ItemsKeptOnDeath.Entry(ItemsKeptOnDeath.Section.KEPT, item(1), "kept 1"),
+                ItemsKeptOnDeath.Entry(ItemsKeptOnDeath.Section.KEPT, item(2), "broken 2", downgraded = true),
+                ItemsKeptOnDeath.Entry(ItemsKeptOnDeath.Section.KEPT, item(3), "mangled 3", downgraded = true),
+                ItemsKeptOnDeath.Entry(ItemsKeptOnDeath.Section.LOST, item(4), "lost 4"),
+            )
+        assertEquals(
+            listOf(kept.SLOT_FIRST, kept.DOWN_SLOT_FIRST, kept.DOWN_SLOT_FIRST + 1, kept.SLOT_FIRST + 1),
+            ItemsKeptOnDeath.slotComponents(shown),
+        )
+        // A full white range falls back to the normal slots instead of dropping the item.
+        val many = List(kept.DOWN_SLOTS + 1) { ItemsKeptOnDeath.Entry(ItemsKeptOnDeath.Section.KEPT, item(it), "b", downgraded = true) }
+        assertEquals(kept.SLOT_FIRST, ItemsKeptOnDeath.slotComponents(many).last())
+        // BROKEN and MANGLED are the downgraded fates.
+        val source = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/death/ItemsKeptOnDeath.kt").readText()
+        assertEquals(2, source.split(" coins.\"), downgraded = true)").size - 1, "BROKEN + MANGLED entries are downgraded")
+    }
+
     @Test
     fun `N241 - Wilderness beyond level 20 only exists for a player kill, so the two toggles move together`() {
         val off = ItemsKeptOnDeath.Toggles(skulled = true, killedByPlayer = false, deepWilderness = false)

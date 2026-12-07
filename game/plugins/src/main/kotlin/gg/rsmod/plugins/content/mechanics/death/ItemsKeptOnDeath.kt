@@ -44,7 +44,8 @@ object ItemsKeptOnDeath {
         DELETED("Items that are <col=ff0000>LOST</col>:"),
     }
 
-    data class Entry(val section: Section, val item: Item, val message: String)
+    /** [downgraded] (N559/31): you keep a broken or mangled version - OSRS draws it with the white outline (cc_setoutline(2)). */
+    data class Entry(val section: Section, val item: Item, val message: String, val downgraded: Boolean = false)
 
     data class Preview(val entries: List<Entry>, val graveFee: Int, val riskValue: Long)
 
@@ -79,6 +80,7 @@ object ItemsKeptOnDeath {
 
     private val TOGGLES = AttributeKey<Toggles>()
     private val SHOWN = AttributeKey<List<Entry>>()
+    private val SHOWN_COMPONENTS = AttributeKey<List<Int>>()
 
     fun isOpen(player: Player): Boolean = player.attr[TOGGLES] != null
 
@@ -124,9 +126,9 @@ object ItemsKeptOnDeath {
             val coins = spaced(outcome.killerCoins)
             when (outcome.fate) {
                 UntradeableFate.BROKEN ->
-                    entries += Entry(Section.KEPT, item, line(item, "This item will break. You keep it; the player who kills you receives $coins coins.", "These items will break. You keep them; the player who kills you receives $coins coins."))
+                    entries += Entry(Section.KEPT, item, line(item, "This item will break. You keep it; the player who kills you receives $coins coins.", "These items will break. You keep them; the player who kills you receives $coins coins."), downgraded = true)
                 UntradeableFate.MANGLED ->
-                    entries += Entry(Section.KEPT, item, line(item, "This locked item will be mangled. You keep it; the player who kills you receives $coins coins.", "These locked items will be mangled. You keep them; the player who kills you receives $coins coins."))
+                    entries += Entry(Section.KEPT, item, line(item, "This locked item will be mangled. You keep it; the player who kills you receives $coins coins.", "These locked items will be mangled. You keep them; the player who kills you receives $coins coins."), downgraded = true)
                 UntradeableFate.POUCH_EMPTIED ->
                     entries += Entry(Section.KEPT, item, line(item, "You keep the empty pouch; its runes are lost to the player who kills you.", "You keep the empty pouches; their runes are lost to the player who kills you."))
                 UntradeableFate.UNCHANGED ->
@@ -259,12 +261,14 @@ object ItemsKeptOnDeath {
             y += Layout.TOGGLE_HEIGHTS[i] + 5
         }
         for (i in 0 until Layout.SLOTS) player.setInterfaceEvents(INTERFACE_ID, Layout.SLOT_FIRST + i, -1..-1, EVENTS_OP1)
+        for (i in 0 until Layout.DOWN_SLOTS) player.setInterfaceEvents(INTERFACE_ID, Layout.DOWN_SLOT_FIRST + i, -1..-1, EVENTS_OP1)
         refresh(player)
     }
 
     fun close(player: Player) {
         player.attr.remove(TOGGLES)
         player.attr.remove(SHOWN)
+        player.attr.remove(SHOWN_COMPONENTS)
     }
 
     fun toggle(
@@ -298,11 +302,24 @@ object ItemsKeptOnDeath {
      */
     fun slotOrder(entries: List<Entry>): List<Entry> = Section.values().flatMap { section -> entries.filter { it.section == section } }
 
-    /** "Check" on a listed item: its OSRS line in the chatbox (deathkeep_opitem). */
+    /**
+     * N559/31: the component each shown entry is drawn in - a downgraded item in the white-outline range (Kept.DOWN_SLOT_FIRST),
+     * the rest in the normal black-outline range. A full white range falls back to a normal slot.
+     */
+    fun slotComponents(shown: List<Entry>): List<Int> {
+        var normal = 0
+        var down = 0
+        return shown.map { entry ->
+            if (entry.downgraded && down < Layout.DOWN_SLOTS) Layout.DOWN_SLOT_FIRST + down++ else Layout.SLOT_FIRST + normal++
+        }
+    }
+
+    /** "Check" on a listed item (its [component]): its OSRS line in the chatbox (deathkeep_opitem). */
     fun check(
         player: Player,
-        index: Int,
+        component: Int,
     ) {
+        val index = player.attr[SHOWN_COMPONENTS]?.indexOf(component) ?: return
         player.attr[SHOWN]?.getOrNull(index)?.let { player.message(it.message) }
     }
 
@@ -310,7 +327,9 @@ object ItemsKeptOnDeath {
         val toggles = player.attr[TOGGLES] ?: return
         val preview = preview(player, toggles)
         val shown = slotOrder(preview.entries).take(Layout.SLOTS)
+        val components = slotComponents(shown)
         player.attr[SHOWN] = shown
+        player.attr[SHOWN_COMPONENTS] = components
         // deathkeep_left_setsection: header 3 px from the section top, items from 17 px, 7 per row 45 px apart, rows 41 px;
         // an 8 px gap, the 2-line divider, and another 8 px between sections.
         var y = 0
@@ -336,7 +355,7 @@ object ItemsKeptOnDeath {
             player.setComponentHidden(INTERFACE_ID, Layout.HEADER_FIRST + header, hidden = false)
             header++
             items.forEachIndexed { i, entry ->
-                val component = Layout.SLOT_FIRST + slot
+                val component = components[slot]
                 player.setComponentItem(INTERFACE_ID, component, entry.item.id, entry.item.amount)
                 player.setComponentPosition(INTERFACE_ID, component, Layout.MARGIN + (i % Layout.COLUMNS) * Layout.COLUMN_STEP, y + 17 + (i / Layout.COLUMNS) * Layout.ROW_STEP)
                 player.setComponentHidden(INTERFACE_ID, component, hidden = false)
@@ -350,7 +369,9 @@ object ItemsKeptOnDeath {
             player.setComponentHidden(INTERFACE_ID, Layout.DIVIDER_FIRST + i * 2, hidden = true)
             player.setComponentHidden(INTERFACE_ID, Layout.DIVIDER_FIRST + i * 2 + 1, hidden = true)
         }
-        for (i in slot until Layout.SLOTS) player.setComponentHidden(INTERFACE_ID, Layout.SLOT_FIRST + i, hidden = true)
+        val used = components.toSet()
+        for (i in 0 until Layout.SLOTS) if (Layout.SLOT_FIRST + i !in used) player.setComponentHidden(INTERFACE_ID, Layout.SLOT_FIRST + i, hidden = true)
+        for (i in 0 until Layout.DOWN_SLOTS) if (Layout.DOWN_SLOT_FIRST + i !in used) player.setComponentHidden(INTERFACE_ID, Layout.DOWN_SLOT_FIRST + i, hidden = true)
         player.runClientScript(
             DeathsOfficeInterfaceImportTool.SCROLL_SCRIPT,
             (INTERFACE_ID shl 16) or Layout.ITEMS,

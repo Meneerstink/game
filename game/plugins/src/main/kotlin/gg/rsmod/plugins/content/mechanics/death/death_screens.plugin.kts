@@ -141,7 +141,13 @@ for (t in 0 until 4) {
 
 for (i in 0 until Kept.SLOTS) {
     on_button(interfaceId = ItemsKeptOnDeath.INTERFACE_ID, component = Kept.SLOT_FIRST + i) {
-        ItemsKeptOnDeath.check(player, i)
+        ItemsKeptOnDeath.check(player, Kept.SLOT_FIRST + i)
+    }
+}
+// N559/31: the white-outline slots for downgraded items.
+for (i in 0 until Kept.DOWN_SLOTS) {
+    on_button(interfaceId = ItemsKeptOnDeath.INTERFACE_ID, component = Kept.DOWN_SLOT_FIRST + i) {
+        ItemsKeptOnDeath.check(player, Kept.DOWN_SLOT_FIRST + i)
     }
 }
 

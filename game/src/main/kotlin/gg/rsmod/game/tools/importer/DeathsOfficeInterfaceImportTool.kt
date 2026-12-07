@@ -237,7 +237,15 @@ object DeathsOfficeInterfaceImportTool {
         const val NOTICE = SLOT_FIRST + SLOTS // 196
         const val NOTICE_Y = 142
         const val NOTICE_HEIGHT = 98
-        const val COUNT = NOTICE + 1 // 197
+
+        /**
+         * N559/31: OSRS deathkeep_left_keepitem/graveitem draw a downgraded item ("You'll keep a downgraded version") with
+         * cc_setoutline(2), the white edge. A 667 server cannot change an outline per packet, so these are a second slot range
+         * with outline 2; the server puts a downgraded item here instead of in a normal slot.
+         */
+        const val DOWN_SLOT_FIRST = NOTICE + 1 // 197
+        const val DOWN_SLOTS = 28
+        const val COUNT = DOWN_SLOT_FIRST + DOWN_SLOTS // 225
 
         /** deathkeep_init: 311 px wide list -> 7 columns 45 px apart (36 + 9), 2 px margin; rows 32 + 9. */
         const val COLUMNS = 7
@@ -755,6 +763,9 @@ object DeathsOfficeInterfaceImportTool {
             // OSRS deathkeep_left_keepitem/graveitem/pkeritem: cc_setoutline(1) + cc_setgraphicshadow(0x333333) (N559/07: outline 0
             // drew the icons without their black edge, "low quality" next to the inventory).
             b.item(k.SLOT_FIRST + slot, 0, 0, k.ITEMS, listOf("Check"), outline = 1)
+        }
+        for (slot in 0 until k.DOWN_SLOTS) {
+            b.item(k.DOWN_SLOT_FIRST + slot, 0, 0, k.ITEMS, listOf("Check"), outline = 2)
         }
         return b.done(k.COUNT)
     }
