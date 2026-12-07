@@ -301,6 +301,12 @@ object DeadmanSuite : Conformance.Suite {
                 run.world.chunks.get(t)?.getEntities<gg.rsmod.game.model.entity.GroundItem>(t, gg.rsmod.game.model.EntityType.GROUND_ITEM)
                     ?.forEach { ground += it.item to it.amount }
             }
+            // DMM2 BloodMoney.onJudgedKill: a valid kill drops ONE new blood money for the killer beside the key - new currency, not
+            // the victim's loot, so it is counted on its own and left out of the victim's ledger below.
+            val bloodMoney = gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.BLOOD_MONEY.local
+            val blood = ground.filter { it.first == bloodMoney }.sumOf { it.second }
+            ground.removeAll { it.first == bloodMoney }
+            run.expectTrue(e, "$label: at most one blood money for the killer", blood <= 1, "blood money on the ground: $blood")
             run.check(e, "$label: no ground loot beside the key", ground, "masterplan: never with ground loot" to emptyList<Pair<Int, Int>>())
             fun total(list: List<Pair<Int, Int>>) = list.groupBy({ it.first }, { it.second.toLong() }).mapValues { it.value.sum() }.toSortedMap()
             run.check(e, "$label: nothing duplicated or lost (kept + key + ground)", total(keptNow + keyItems + ground).toString(),
@@ -1154,6 +1160,15 @@ object DeadmanSuite : Conformance.Suite {
             b.moveTo(arena.transform(1, 4))
             c.moveTo(arena.transform(0, 5))
             wait(2)
+            // 08-12: step 4's fight kept B in combat (hit + block at t2054), so his fresh vengeance was used before the check.
+            // Wait until nobody is in active combat any more, then clear and cast.
+            repeat(10) {
+                if (listOf(a, b, c).any { it.timers.has(gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER) }) {
+                    listOf(a, b, c).forEach { p -> p.resetInteractions(); Combat.reset(p) }
+                    wait(2)
+                }
+            }
+            listOf(a, b, c).forEach { veng.clear(it) }
             Bots.button(a, group.interfaceId, group.component)
             wait(3)
             run.expectTrue(e, "Vengeance Group: caster and both neighbours venged", veng.isActive(a) && veng.isActive(b) && veng.isActive(c),
@@ -1487,7 +1502,7 @@ object DeadmanSuite : Conformance.Suite {
         b.moveTo(arena.transform(1, 0))
         val combat = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.RANGED, Skills.MAGIC, Skills.PRAYER, Skills.SUMMONING)
         combat.forEach { b.skills.setBaseLevel(it, 60) }
-        b.calculateAndSetCombatLevel()
+        b.calculateAndSetCombatLevel(); b.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
         a.calculateAndSetCombatLevel()
         wait(2)
         val (swung2, said2) = tryAttack()
@@ -1496,7 +1511,7 @@ object DeadmanSuite : Conformance.Suite {
 
         // 3. Control: same levels, both in danger - the attack goes out.
         combat.forEach { b.skills.setBaseLevel(it, 99) }
-        b.calculateAndSetCombatLevel()
+        b.calculateAndSetCombatLevel(); b.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
         wait(2)
         val (swung3, said3) = tryAttack()
         run.expectTrue(e, "same bracket, both in danger: the attack goes out", swung3, "A=${a.combatLevel} B=${b.combatLevel} msgs: $said3")
@@ -1975,7 +1990,7 @@ object DeadmanSuite : Conformance.Suite {
         reset(d, at.transform(1, 0))
         val combat = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.RANGED, Skills.MAGIC, Skills.PRAYER, Skills.SUMMONING)
         combat.forEach { c.skills.setBaseLevel(it, 60) }
-        c.calculateAndSetCombatLevel()
+        c.calculateAndSetCombatLevel(); c.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
         wield(a, Item(Items.VESTAS_SPEAR))
         var from = -1
         for (attempt in 0 until 4) {
@@ -2062,7 +2077,7 @@ object DeadmanSuite : Conformance.Suite {
         reset(c, at.transform(2, 2))
         val combat = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.RANGED, Skills.MAGIC, Skills.PRAYER, Skills.SUMMONING)
         combat.forEach { c.skills.setBaseLevel(it, 60) }
-        c.calculateAndSetCombatLevel()
+        c.calculateAndSetCombatLevel(); c.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
         val pouch = gg.rsmod.plugins.content.skills.summoning.SummoningPouchData.SPIRIT_WOLF.pouch
         a.inventory.add(pouch, 1)
         Bots.itemOption(a, a.inventory.getItemIndex(pouch, false), "Summon")
@@ -2123,7 +2138,7 @@ object DeadmanSuite : Conformance.Suite {
         run.expectTrue(e, "the familiar cannot attack a player outside the owner's level bracket (${a.combatLevel} vs ${c.combatLevel})",
             !playerFought && !playerHit, "fought=$playerFought hit=$playerHit", "AreaState.canPlayersFight")
         combat.forEach { c.skills.setBaseLevel(it, 99) }
-        c.calculateAndSetCombatLevel()
+        c.calculateAndSetCombatLevel(); c.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
         wait(2)
         val (pvpFought, pvpHit) = order(c, "FC")
         run.expectTrue(e, "control: the familiar attacks a player in the bracket, both in danger", pvpFought, "never fought (${a.combatLevel} vs ${c.combatLevel})")

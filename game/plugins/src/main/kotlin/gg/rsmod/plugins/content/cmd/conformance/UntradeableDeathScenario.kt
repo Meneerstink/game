@@ -130,10 +130,11 @@ object UntradeableDeathScenario {
             }
             // N416: the locked fire cape breaks into the visible Fire cape (l) (broken), no longer a hidden mark on the whole cape.
             val lockedCape = l.firstOrNull { it.id == Items.FIRE_CAPE_L_BROKEN }
-            // K01 deel 5: the kits go to the victim's gravestone - the AGS (or)'s kit and the carried Fury ornament kit; never to the killer.
+            // DOOD-HOUDEN-WENS (owner 06-12: "de ornament kits en pets hou je zoiezo"; was K01 deel 5 = gravestone): the AGS (or)'s kit
+            // and the carried Fury ornament kit stay with the victim - not in a gravestone, never to the killer.
             val lowGrave = b.gravestone.toList().filterNotNull().map { it.id }
             listOf(Items.ARMADYL_GODSWORD_ORNAMENT_KIT, Items.FURY_ORNAMENT_KIT).forEach {
-                run.expectTrue(e, "PvP <=20: ${name(run, it)} waits in the victim's gravestone", it in lowGrave && !has(l, it), "gravestone=$lowGrave")
+                run.expectTrue(e, "PvP <=20: ${name(run, it)} is kept by the victim", has(l, it) && it !in lowGrave, "held=${l.map { i -> i.id }} gravestone=$lowGrave")
             }
             run.expectTrue(e, "PvP <=20: the AGS (or) is gone from the victim", !has(l, Items.ARMADYL_GODSWORD_OR), "held=${l.map { it.id }}")
             run.expectTrue(e, "PvP <=20: Fire cape (l) stays as Fire cape (l) (broken), still locked", lockedCape != null && UntradeableDeathProtection.isDamaged(lockedCape) && !has(l, Items.FIRE_CAPE_LOCKED_22324), "held=${l.map { it.id }}")
