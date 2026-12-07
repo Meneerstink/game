@@ -22,7 +22,16 @@ RenderAnimations.register(28, *OsrsWeaponLooks.kerisIds().toIntArray())
 // OsrsBas override above); checked man + woman next to the Wiki equipped images (work\claude-scripts\n537\fixh).
 RenderAnimations.register(1582, Items.DMM2_CORRUPTED_VOIDWAKER_OSRS_28531, Items.DMM2_VOIDWAKER_DEADMAN_OSRS_29607)
 RenderAnimations.register(OsrsBas.GODSWORD, Items.DMM2_CORRUPTED_ARMADYL_GODSWORD_OSRS_28537, Items.DMM2_ARMADYL_GODSWORD_DEADMAN_OSRS_29605)
-RenderAnimations.register(28, Items.DMM2_CORRUPTED_TUMEKEN_S_SHADOW_OSRS_28547, Items.DMM2_CORRUPTED_TUMEKEN_S_SHADOW_UNCHARGED_OSRS_28549)
+// TUMEKEN-HOUDING/02: OSRS holds the shadow upright in front (TOA_SOT_READY), charged + uncharged, ToA and corrupted.
+RenderAnimations.register(
+    OsrsBas.TUMEKEN_SHADOW,
+    *listOfNotNull(
+        gg.rsmod.plugins.content.activity.toa.ToaIds.item(27275),
+        gg.rsmod.plugins.content.activity.toa.ToaIds.item(27277),
+    ).toIntArray(),
+    Items.DMM2_CORRUPTED_TUMEKEN_S_SHADOW_OSRS_28547,
+    Items.DMM2_CORRUPTED_TUMEKEN_S_SHADOW_UNCHARGED_OSRS_28549,
+)
 RenderAnimations.register(303, Items.DMM2_CORRUPTED_DARK_BOW_OSRS_29599, Items.DMM2_DARK_BOW_DEADMAN_OSRS_29611)
 RenderAnimations.register(
     OsrsBas.NIGHTMARE_STAFF,
