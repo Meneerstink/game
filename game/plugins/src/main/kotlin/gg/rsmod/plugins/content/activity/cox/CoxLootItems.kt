@@ -22,6 +22,13 @@ object CoxLootItems {
         24670 to 22882, // Twisted ancestral colour kit
         13652 to Items.DRAGON_CLAWS, // OSRS Dragon claws = the rev-667 Dragon claws 14484 (same item)
         12073 to Items.CLUE_SCROLL_ELITE, // OSRS Clue scroll (elite) -> our elite clue
+        // COX-TESTGATEN/18: batch 'cox-log' (tx-20261207-143950, OSRS_IMPORT_MASTER.yml upstream 22386..22396 -> 25749..25754).
+        22386 to 25749, // Metamorphic dust
+        22388 to 25750, // Xeric's guard
+        22390 to 25751, // Xeric's warrior
+        22392 to 25752, // Xeric's sentinel
+        22394 to 25753, // Xeric's general
+        22396 to 25754, // Xeric's champion
     )
 
     /**

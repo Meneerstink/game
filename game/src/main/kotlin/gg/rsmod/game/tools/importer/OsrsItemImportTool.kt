@@ -416,6 +416,10 @@ object OsrsItemImportTool {
             // CoX chest commons that the revision-667 cache has under other ids (OSRS 13391 = 667 Brass hand, 13573 = 667 Bowl of honey):
             // Lizardman fang 13391, Saltpetre 13421 (noted on the Wiki table), Dynamite 13573 (noted).
             "cox-commons" to listOf(Spec(13391), Spec(13421, noted = true), Spec(13573, noted = true)),
+            // COX-TESTGATEN/18 (owner 07-12 'importeren + uitreiken zoals OSRS'): the 6 CoX collection-log slots that had no local id
+            // (cache2686 enum 2139): Metamorphic dust 22386 (Wiki: Ancient chest, Challenge Mode, 1/400) and the Xerician capes from
+            // Captain Rimor after 100/500/1000/1500/2000 Challenge Mode completions (Wiki Xeric's guard..champion). All untradeable: no notes.
+            "cox-log" to listOf(Spec(22386), Spec(22388), Spec(22390), Spec(22392), Spec(22394), Spec(22396)),
             // CoX antipoisons (Wiki Antipoison (-) / Antipoison potion / Antipoison (+)): RAIDS_VIAL_ANTIPOISON_WEAK/-/STRONG_1-4, untradeable.
             "cox-antipoison" to (25754..25765).map { Spec(it) },
             // CoX weapons (Wiki Elder maul / Dinh's bulwark; tradeable, noted). Two wield requirements = 749/750 + 751/752 (667 Granite maul 4153:

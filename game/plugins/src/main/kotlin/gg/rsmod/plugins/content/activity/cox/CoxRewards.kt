@@ -46,6 +46,26 @@ object CoxRewards {
     val COMPLETIONS = gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "cox_completions")
 
     /**
+     * COX-TESTGATEN/18 (owner 07-12 'uitreiken zoals OSRS'): Challenge Mode completions, counted apart from the normal raid (OSRS Wiki
+     * Chambers_of_Xeric/Challenge_Mode). Challenge Mode is not built yet (besluit 2a): nothing raises this until it is, so the capes and
+     * the dust below stay unobtainable - exactly like OSRS without Challenge Mode.
+     */
+    val CM_COMPLETIONS = gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "cox_cm_completions")
+
+    /** OSRS Wiki Xeric's guard .. Xeric's champion: Captain Rimor's cape per Challenge Mode completion count (OSRS id -> needed). */
+    val XERIC_CAPES = listOf(22388 to 100, 22390 to 500, 22392 to 1000, 22394 to 1500, 22396 to 2000)
+
+    /** The capes (OSRS ids) a player with [cmCompletions] may claim. */
+    fun claimableCapes(cmCompletions: Int): List<Int> = XERIC_CAPES.filter { cmCompletions >= it.second }.map { it.first }
+
+    /** OSRS Wiki Metamorphic_dust: Challenge Mode under the time limit, 1/400 per eligible raider (also when already owned). */
+    const val METAMORPHIC_DUST = 22386
+    const val METAMORPHIC_DUST_CHANCE = 400
+
+    fun rollsMetamorphicDust(challengeMode: Boolean, underTimeLimit: Boolean, roll: Int): Boolean =
+        challengeMode && underTimeLimit && roll == 0
+
+    /**
      * RAID-REWARDS-OPTIES 10: the unclaimed chest is also in the player's save ('item:amount;...'), so a server restart between the Olm and
      * the last Take cannot lose it. Written together with the inventory/bank (one save); [recover] gives it back.
      */

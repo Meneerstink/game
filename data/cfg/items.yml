@@ -307749,3 +307749,174 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25749
+  name: "Metamorphic dust"
+  examine: "Sparkly essence of Chambers of Xeric bosses. Use on Olmlet."
+  tradeable: false
+  weight: 0.19
+  equipment: null
+- id: 25750
+  name: "Xeric's guard"
+  examine: "Awarded for completing 100 Chambers of Xeric in challenge mode."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7078
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25751
+  name: "Xeric's warrior"
+  examine: "Awarded for completing 500 Chambers of Xeric in challenge mode."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7079
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25752
+  name: "Xeric's sentinel"
+  examine: "Awarded for completing 1000 Chambers of Xeric in challenge mode."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7080
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25753
+  name: "Xeric's general"
+  examine: "Awarded for completing 1500 Chambers of Xeric in challenge mode."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7081
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25754
+  name: "Xeric's champion"
+  examine: "Awarded for completing 2000 Chambers of Xeric in challenge mode."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7082
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

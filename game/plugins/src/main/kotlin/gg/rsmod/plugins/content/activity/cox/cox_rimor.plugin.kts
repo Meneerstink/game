@@ -17,4 +17,28 @@ CoxIds.npc(7595)?.let { rimor ->
             chatPlayer("Thanks for the warning.")
         }
     }
+    // COX-TESTGATEN/18 (OSRS Wiki Captain_Rimor: 'players who complete certain amounts of the Chambers of Xeric in Challenge Mode may
+    // speak to Captain Rimor to receive a cape'): every earned tier that the player does not hold yet. The OSRS dialogue lines for
+    // Claim-cape are not published (transcript incomplete) -> plain game messages, no invented NPC lines.
+    on_npc_option(npc = rimor, option = "Claim-cape") {
+        val cm = player.attr[CoxRewards.CM_COMPLETIONS] ?: 0
+        val earned = CoxRewards.claimableCapes(cm).mapNotNull { CoxLootItems.local(it) }
+        if (earned.isEmpty()) {
+            player.message("You need to complete 100 Chambers of Xeric in Challenge Mode to claim a cape. (Challenge Mode completions: $cm)")
+            return@on_npc_option
+        }
+        val missing = earned.filter { !player.inventory.contains(it) && !player.bank.contains(it) && !player.equipment.contains(it) }
+        if (missing.isEmpty()) {
+            player.message("You already have every cape you have earned.")
+            return@on_npc_option
+        }
+        missing.forEach { cape ->
+            if (player.inventory.add(cape, 1).hasSucceeded()) {
+                player.message("Captain Rimor hands you a ${player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, cape).name}.")
+            } else {
+                player.message("You need a free inventory space to claim a cape.")
+                return@on_npc_option
+            }
+        }
+    }
 }
