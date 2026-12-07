@@ -1,9 +1,15 @@
 package gg.rsmod.plugins.content.mechanics.store
 
 import gg.rsmod.plugins.content.items.osrs.OrnamentKitRules
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
+import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
+import gg.rsmod.plugins.content.mechanics.exchange.OfferType
 import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -27,6 +33,18 @@ class KitTradeabilityTests {
     fun `every kit and every item with a kit on it is untradeable`() {
         val wrong = (OrnamentKitRules.KITS + OrnamentKitRules.KITTED).filter { tradeable[it] != false }.sorted()
         assertTrue(wrong.isEmpty(), "tradeable in items.yml: $wrong")
+    }
+
+    @Test
+    fun `the exchange rejects all kits and kitted items even with an erroneous tradeable flag`() {
+        val service = GrandExchangeService()
+        for (id in OrnamentKitRules.KITS + OrnamentKitRules.KITTED) {
+            assertFalse(GrandExchangeInterface.exchangeable(ItemDef(id).apply { tradeable = true }), "$id can be selected")
+            for (type in OfferType.values()) {
+                assertNull(service.submit("test", type, id, 100, 1), "$id accepts $type")
+            }
+            assertNull(service.houseQuote(id), "$id has a house quote")
+        }
     }
 
     @Test

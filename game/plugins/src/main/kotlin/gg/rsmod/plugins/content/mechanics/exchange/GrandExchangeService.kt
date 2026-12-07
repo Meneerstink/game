@@ -112,7 +112,9 @@ class GrandExchangeService(
     /** [houseQuote] without the conversion bounds of [GeHouseLoops]. */
     private fun baseHouseQuote(itemId: Int): GeHouseQuote? {
         // Owner 2026-12-07: the house quotes priced items. Store-only items and sigils remain player-traded.
-        if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED) return null
+        if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED ||
+            GrandExchangeInterface.isOrnamentKitOrKitted(itemId)
+        ) return null
         if (!GeSystemLiquidity.ALL_ITEMS_AT_GUIDE_PRICE) {
             return GeSystemLiquidity.quote(itemId)
         }
@@ -253,6 +255,13 @@ class GrandExchangeService(
                     }
                 }
             }
+            val obsoleteOffers = offers.filter {
+                it.status == OfferStatus.ACTIVE && GrandExchangeInterface.isOrnamentKitOrKitted(it.itemId)
+            }
+            if (obsoleteOffers.isNotEmpty()) {
+                obsoleteOffers.forEach { it.cancelAndReleaseEscrow() }
+                save()
+            }
         } catch (e: Exception) {
             // A corrupt save file must not block startup, but starting with an empty book means
             // every escrowed item and coin is gone - that must never happen silently.
@@ -353,6 +362,7 @@ class GrandExchangeService(
         slot: Int = -1,
         escrowToken: String? = null,
     ): Pair<GrandExchangeOffer, List<GeFill>>? {
+        if (GrandExchangeInterface.isOrnamentKitOrKitted(itemId)) return null
         lock.lock()
         try {
             val target = if (slot == -1) freeSlot(username) ?: return null else slot
@@ -452,19 +462,23 @@ class GrandExchangeService(
         try {
             val offer = offers.find { it.id == offerId && it.username == username } ?: return null
             if (offer.status != OfferStatus.ACTIVE) return null
-            if (offer.remaining > 0) {
-                if (offer.type == OfferType.BUY) {
-                    offer.collectableCoins += offer.remaining.toLong() * offer.pricePerItem
-                } else {
-                    offer.collectableItems += offer.remaining
-                }
-            }
-            offer.status = OfferStatus.CANCELLED
+            offer.cancelAndReleaseEscrow()
             save()
             return offer
         } finally {
             lock.unlock()
         }
+    }
+
+    private fun GrandExchangeOffer.cancelAndReleaseEscrow() {
+        if (remaining > 0) {
+            if (type == OfferType.BUY) {
+                collectableCoins += remaining.toLong() * pricePerItem
+            } else {
+                collectableItems += remaining
+            }
+        }
+        status = OfferStatus.CANCELLED
     }
 
     fun offersFor(username: String): List<GrandExchangeOffer> {

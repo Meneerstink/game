@@ -284,7 +284,13 @@ object GrandExchangeInterface {
      * or no-longer-obtainable item (Pernix/Virtus, owner 2026-10-06) nor a removed potion / excluded trinket (N474) - the house quote ([GrandExchangeService.houseQuote]) asks this too.
      */
     fun exchangeable(def: ItemDef): Boolean =
-        def.tradeable && !def.noted && def.id != Items.COINS_995 && !gg.rsmod.plugins.content.mechanics.removed.RemovedItems.isExchangeBlocked(def)
+        def.tradeable && !def.noted && def.id != Items.COINS_995 && !isOrnamentKitOrKitted(def.id) &&
+            !gg.rsmod.plugins.content.mechanics.removed.RemovedItems.isExchangeBlocked(def)
+
+    internal fun isOrnamentKitOrKitted(itemId: Int): Boolean {
+        val kits = gg.rsmod.plugins.content.items.osrs.OrnamentKitRules
+        return kits.isKit(itemId) || itemId in kits.KITTED
+    }
 
     /**
      * The price a new offer starts at (owner 2026-10-09 182114: "all items should be buyable for medium price from grand exchange").
