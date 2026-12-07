@@ -63,6 +63,19 @@ class AncientGodswordTests {
         assertTrue(".playSound(" !in script.substringAfter("wait(AncientGodsword.MARK_TICKS)"), "the delayed damage and heal stay silent")
     }
 
+    /** DONATOR-WAPENS-CHECK/12: the sacrifice hit shows the OSRS blood streams (SpotanimID SPELL_BLOOD_SIPHON_IMPACT 2003) on the target. */
+    @Test
+    fun `the sacrifice shows the OSRS blood streams on the target for the Ancient godsword and the dogsword`() {
+        assertEquals(3531, OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)
+        for (name in listOf("ancient_godsword", "dogsword")) {
+            val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/$name.plugin.kts").readText()
+            val delayed = script.substringAfter("MARK_TICKS)")
+            val gfx = delayed.indexOf("victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)")
+            assertTrue(gfx > 0 && gfx < delayed.indexOf("victim.hit("), "$name: blood streams after the escape check, with the sacrifice hit")
+            assertTrue(delayed.indexOf("return@queue") < gfx, "$name: no blood streams when the target escaped")
+        }
+    }
+
     @Test
     fun `delayed Blood Sacrifice rejects offline victim and attacker`() {
         val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/ancient_godsword.plugin.kts").readText()

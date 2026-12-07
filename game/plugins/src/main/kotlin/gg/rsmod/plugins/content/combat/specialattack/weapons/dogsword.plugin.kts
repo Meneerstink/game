@@ -72,6 +72,8 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
         if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= Dogsword.ESCAPE_DISTANCE) return@queue
         val before = victim.getCurrentLifepoints()
         val sacrifice = Dogsword.sacrificeDamage(victim is Player)
+        // DONATOR-WAPENS-CHECK/12: OSRS shows red blood streams on the marked target at the sacrifice (video Echo slash ~4,8 s).
+        victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)
         victim.hit(damage = sacrifice, type = HitType.REGULAR_HIT, source = attacker)
         val heal = Dogsword.sacrificeHeal(victim.getMaximumLifepoints(), victim is Player, minOf(sacrifice, before))
         if (heal > 0) attacker.heal(heal)

@@ -37,6 +37,9 @@ object OsrsFxImportTool {
             "n72c-geomancy" to listOf(1285), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // DONATOR-WAPENS-CHECK/10: SpotanimID LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052; their seqs THE_GODSWORD_*TRAIL* 11888-11892).
             "dogsword-fx" to (3048..3052).toList(),
+            // DONATOR-WAPENS-CHECK/12: Blood Sacrifice hit on the marked target (video Echo slash ~4,8 s: red blood streams) =
+            // SpotanimID SPELL_BLOOD_SIPHON_IMPACT 2003 (Zenyte logic read only: target gfx 2003 after 8 ticks).
+            "ags-sacrifice-fx" to listOf(2003),
 
             "p48-archive-fx" to (4427..4435).toList() + listOf(4437, 4438, 4439),
             // DMM-ITEMS Soulflame horn Entice (source2762): gameval SpotanimID VFX_SOULFLAME_HORN_SPOTANIM01 3282 (flame at the horn) +

@@ -38,6 +38,8 @@ SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD) 
         if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
         if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= AncientGodsword.ESCAPE_DISTANCE) return@queue
         val before = victim.getCurrentLifepoints()
+        // DONATOR-WAPENS-CHECK/12: the OSRS blood streams on the marked target at the sacrifice (SPELL_BLOOD_SIPHON_IMPACT 2003).
+        victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)
         // source = attacker: kill credit (damage map, breach record) - a sacrifice kill was a death without a killer before.
         victim.hit(damage = AncientGodsword.SACRIFICE_DAMAGE, type = HitType.REGULAR_HIT, source = attacker)
         val dealt = minOf(AncientGodsword.SACRIFICE_DAMAGE, before)
