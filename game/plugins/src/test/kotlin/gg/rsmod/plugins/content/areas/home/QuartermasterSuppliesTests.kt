@@ -114,7 +114,9 @@ class QuartermasterSuppliesTests {
         }
         val row = shop.single { it.item == Items.AMULET_OF_GLORY_6 }
         assertEquals(Items.AMULET_OF_GLORY_6_NOTED, row.delivered, "shown as the amulet, handed out noted")
-        assertEquals(10_139, row.price, "OSRS guide price of Amulet of glory(6)")
+        // The price follows the OSRS guide table (refreshed by tools/ge/Build-OsrsPriceData.py, 07-12) - not a pinned number.
+        assertEquals(gg.rsmod.plugins.content.mechanics.exchange.OsrsGuidePrices.seed(glory6), row.price, "OSRS guide price of Amulet of glory(6)")
+        assertTrue(row.price > 1_000, "a real OSRS price, not the cache value")
         assertTrue(shop.none { it.item == Items.AMULET_OF_GLORY_4 }, "glory(4) made way for glory(6) in the 40-row window")
     }
 

@@ -20,9 +20,9 @@ class CombatCoreAuditTests {
     private fun read(path: String) = File(path).readText()
 
     @Test
-    fun `C-03 the Armadyl godsword special is x1_375 damage and x2 accuracy against slash`() {
+    fun `C-03 the Armadyl godsword special is x1_1 then x1_25 damage (OSRS two-step floor) and x2 accuracy against slash`() {
         val ags = read("$weapons/armadyl_godsword.plugin.kts")
-        assertTrue("getMaxHit(player, target, specialAttackMultiplier = 1.375)" in ags)
+        assertTrue("getGodswordSpecialMaxHit(player, target, 5, 4)" in ags, "GODSWORD-SPEC-AFRONDING: floor(floor(base*1.1)*1.25)")
         assertTrue("getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)" in ags)
     }
 
