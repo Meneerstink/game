@@ -56,6 +56,7 @@ on_npc_option(Npcs.ZEALOT, "Pickpocket") {
 on_obj_option(Objs.STAIRS_4971, "Walk-down") {
     val hasGlowingFungus = player.inventory.contains(Items.GLOWING_FUNGUS)
     val landing = HauntedMine.deepestStairLanding(player.getInteractingGameObj().tile, hasGlowingFungus) ?: return@on_obj_option
+    // NOT-QUEST-TRAVEL: an ordinary staircase in the Haunted Mine (SWEEP-LOCS-LADDERS/04), OSRS gives no warning.
     player.moveTo(landing)
     if (!hasGlowingFungus) player.message("It's kind of dark down here. I should probably find a light source before going further.")
 }
