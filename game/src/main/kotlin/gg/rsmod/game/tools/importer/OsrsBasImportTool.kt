@@ -58,6 +58,8 @@ object OsrsBasImportTool {
             Stance("elder_maul", ready = 7518, walk = 7520, run = 7519),
             // HUMAN_DINHS_BULWARK_READY / _WALK / _RUN.
             Stance("dinhs_bulwark", ready = 7508, walk = 7510, run = 7509),
+            // TUMEKEN-HOUDING/02: TOA_SOT_READY 9494 on the 667 staff set (OSRS: shadow upright in front, staff walk/run - GPT-B 07-12).
+            Stance("tumeken_shadow", ready = 9494, template = 28),
         )
 
     val ARCHIVE_STANCES = listOf(

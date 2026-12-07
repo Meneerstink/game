@@ -28,6 +28,8 @@ class GeHiddenTableTests {
         }
         val table = file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.trim().toInt() }.toSortedSet()
         assertEquals(ids, table, "ge_hidden.txt is out of date: regenerate it (see the class comment)")
+        // SPELER-20261205-7/04: ornament kits (and kitted items) lose the GE flag - owner 07-12 'alleen via winkels'.
+        listOf(Items.OCCULT_ORNAMENT_KIT, Items.ANGUISH_ORNAMENT_KIT, 22902).forEach { assertTrue(it in table, "kit $it hidden from GE search") }
         listOf(Items.ZARYTE_BOW, Items.ZARYTE_BOW_20173, Items.ZARYTE_BOW_BROKEN, Items.PERNIX_BODY, Items.VIRTUS_MASK, Items.ARMADYL_RUNE, Items.CORRUPT_DRAGON_DAGGER, Items.C_DRAGON_DAGGER_DEG, Items.CORRUPT_VESTAS_CHAINBODY_DEG).forEach {
             assertTrue(it in table, "$it hidden")
         }

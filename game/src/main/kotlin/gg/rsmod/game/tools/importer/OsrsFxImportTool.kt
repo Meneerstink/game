@@ -292,6 +292,8 @@ object OsrsFxImportTool {
             "p48-soulflame" to listOf(12158, 12159),
             // DONATOR-WAPENS-CHECK/10 (owner 07-12 'opnieuw proberen'): the dogsword special, gameval AnimationID THE_GODSWORD_SPECIAL_ATTACK.
             "dogsword-fx" to listOf(11893),
+            // TUMEKEN-HOUDING/02 (GPT-B 07-12): TOA_SOT_READY 9494 (RuneLite gameval; weapon-animation-replacer data.json) - the stand.
+            "tumeken-ready" to listOf(9494),
             // O26 PROJECT48 23-11: the gushing energy above the Fountain of Rune (OSRS loc 26783 anim 7141); before OsrsLocImportTool fountain-of-rune.
             "fountain-of-rune-seq" to listOf(7141),
             // PROJECT48 SIGILS: the player halves - gameval AnimationID DMM_LAST_RECALL_TELEPORT_DISAPPEAR 9147 / _REAPPEAR 9149 and
