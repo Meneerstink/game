@@ -248,10 +248,11 @@ class BreachRewardTests {
 
     @Test
     fun `each eligible player's roll is independent - the same seed gives the same loot whatever others roll`() {
-        val a = BreachLoot.roll(Random(42)).map { it.item to it.amount }
-        val b = BreachLoot.roll(Random(42)).map { it.item to it.amount }
+        // BREACHREWARD-FLAKY (07-12): the prayer-scroll roll has its own Random; unseeded it made a != b about 1 run in 100.
+        val a = BreachLoot.roll(Random(42), scrollRandom = Random(7)).map { it.item to it.amount }
+        val b = BreachLoot.roll(Random(42), scrollRandom = Random(7)).map { it.item to it.amount }
         assertEquals(a, b)
-        // Two regular rolls, plus at most one tertiary roll.
-        assertTrue(a.size in 2..3)
+        // Two regular rolls, plus at most the chest extra, the MvP rare and the prayer scroll.
+        assertTrue(a.size in 2..5)
     }
 }
