@@ -540,7 +540,7 @@
     attack_audio: -1
 - id: 76
   name: "Khazard cell keys"
-  examine: "These keys open the cells at the Khazard Fight Arena. (Fight Arena)"
+  examine: "These keys open the cells at the Khazard fight arena."
   destroy_message: "The lazy guard probably has a spare set..."
   tradeable: false
   weight: 0.0
@@ -624,7 +624,7 @@
   equipment: null
 - id: 85
   name: "Shiny key"
-  examine: "It catches the light! (Temple of Ikov)"
+  examine: "It catches the light!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -6408,13 +6408,13 @@
   equipment: null
 - id: 758
   name: "Phoenix hq key"
-  examine: "It's a Phoenix hq key."
+  examine: "The key to get into the Phoenix Gang HQ."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 759
   name: "Weapon store key"
-  examine: "Phoenix Gang weapon store key."
+  examine: "The key to the Phoenix Gang's weapons store."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -10195,7 +10195,7 @@
   equipment: null
 - id: 983
   name: "Brass key"
-  examine: "A key found on the floor of Edgeville Dungeon."
+  examine: "Opens a door that leads into a dungeon."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -10243,7 +10243,7 @@
   equipment: null
 - id: 991
   name: "Muddy key"
-  examine: "It looks like the key to a chest"
+  examine: "It looks like the key to a chest."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -19247,7 +19247,7 @@
     attack_audio: -1
 - id: 1507
   name: "A small key"
-  examine: "Quite a small key (Plague City)."
+  examine: "Quite a small key."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -19800,7 +19800,7 @@
   equipment: null
 - id: 1586
   name: "Miscellaneous key"
-  examine: "This is of use in completing Heroes' Quest. (Heroes' Quest)"
+  examine: "I wonder what this unlocks?"
   tradeable: true
   weight: 0.01
   equipment: null
@@ -19848,13 +19848,13 @@
     attack_audio: -1
 - id: 1590
   name: "Dusty key"
-  examine: "I wonder what this unlocks. (Heroes' Quest)"
+  examine: "Never let your home get like this."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 1591
   name: "Jail key"
-  examine: "Key to a cell. (Heroes' Quest)"
+  examine: "Key to a cell."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -22269,7 +22269,7 @@
   equipment: null
 - id: 1840
   name: "Cell door key"
-  examine: "A metallic key, usually used by prison guards. (Tourist Trap)"
+  examine: "A metallic key, usually used by prison guards."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -22287,7 +22287,7 @@
   equipment: null
 - id: 1843
   name: "Wrought iron key"
-  examine: "This key unlocks a very sturdy gate. Ana gave me this key. (Tourist Trap)"
+  examine: "This key unlocks a very sturdy gate of some sort. Ana gave me this key."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -23493,7 +23493,7 @@
   equipment: null
 - id: 2028
   name: "Premade blurb' sp."
-  examine: "A premade Blurberry Special."
+  examine: "A premade Blurberry Special"
   tradeable: true
   weight: 0.4
   equipment: null
@@ -24327,7 +24327,7 @@
   equipment: null
 - id: 2167
   name: "Gianne's cook book"
-  examine: "Aluft Gianne's favourite dishes."
+  examine: "Aluft Gianne's favorite dishes."
   tradeable: true
   weight: 0.5
   equipment: null
@@ -25599,7 +25599,7 @@
   equipment: null
 - id: 2378
   name: "Toban's key"
-  examine: "Formerly the property of the ogre, Toban"
+  examine: "Formerly the property of the ogre, Toban."
   destroy_message: "This item will likely break if you put it down here and you will have to go looking for another."
   tradeable: false
   weight: 0.0
@@ -31544,7 +31544,7 @@
   equipment: null
 - id: 2887
   name: "Battered key"
-  examine: "An old battered key. (Elemental Workshop I)"
+  examine: "An old battered key."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -34725,13 +34725,13 @@
   equipment: null
 - id: 3136
   name: "Cell key 1"
-  examine: "The key to the troll prison."
+  examine: "The key to Godric's cell in the troll prison."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3137
   name: "Cell key 2"
-  examine: "The key to the troll prison."
+  examine: "The key to Mad Eadgar's cell in the troll prison."
   tradeable: false
   weight: 1.0
   equipment: null
@@ -37460,121 +37460,121 @@
   equipment: null
 - id: 3450
   name: "Bronze key red"
-  examine: "A bronze key with a blood-red painted eyelet. (Shades of Mort'ton)"
+  examine: "A bronze key with a blood-red painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3451
   name: "Bronze key brown"
-  examine: "A bronze key with a brown painted eyelet. (Shades of Mort'ton)"
+  examine: "A bronze key with a brown painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3452
   name: "Bronze key crimson"
-  examine: "A bronze key with a crimson painted eyelet. (Shades of Mort'ton)"
+  examine: "A bronze key with a crimson painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3453
   name: "Bronze key black"
-  examine: "A bronze key with a black painted eyelet. (Shades of Mort'ton)"
+  examine: "A bronze key with a black painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3454
   name: "Bronze key purple"
-  examine: "A bronze key with a purple painted eyelet. (Shades of Mort'ton)"
+  examine: "A bronze key with a purple painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3455
   name: "Steel key red"
-  examine: "A steel key with a blood-red painted eyelet. (Shades of Mort'ton)"
+  examine: "A steel key with a blood-red painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3456
   name: "Steel key brown"
-  examine: "A steel key with a brown painted eyelet. (Shades of Mort'ton)"
+  examine: "A steel key with a brown painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3457
   name: "Steel key crimson"
-  examine: "A steel key with a crimson painted eyelet. (Shades of Mort'ton)"
+  examine: "A steel key with a crimson painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3458
   name: "Steel key black"
-  examine: "A steel key with a black painted eyelet. (Shades of Mort'ton)"
+  examine: "A steel key with a black painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3459
   name: "Steel key purple"
-  examine: "A steel key with a purple painted eyelet. (Shades of Mort'ton)"
+  examine: "A steel key with a purple painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3460
   name: "Black key red"
-  examine: "A black key with a blood-red painted eyelet. (Shades of Mort'ton)"
+  examine: "A black key with a blood-red painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3461
   name: "Black key brown"
-  examine: "A black key with a brown painted eyelet. (Shades of Mort'ton)"
+  examine: "A black key with a brown painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3462
   name: "Black key crimson"
-  examine: "A black key with a crimson painted eyelet. (Shades of Mort'ton)"
+  examine: "A black key with a crimson painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3463
   name: "Black key black"
-  examine: "A black key with a black painted eyelet. (Shades of Mort'ton)"
+  examine: "A black key with a black painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3464
   name: "Black key purple"
-  examine: "A black key with a purple painted eyelet. (Shades of Mort'ton)"
+  examine: "A black key with a purple painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3465
   name: "Silver key red"
-  examine: "A silver key with a blood-red painted eyelet. (Shades of Mort'ton)"
+  examine: "A silver key with a blood-red painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3466
   name: "Silver key brown"
-  examine: "A silver key with a brown painted eyelet. (Shades of Mort'ton)"
+  examine: "A silver key with a brown painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3467
   name: "Silver key crimson"
-  examine: "A silver key with a crimson painted eyelet. (Shades of Mort'ton)"
+  examine: "A silver key with a crimson painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3468
   name: "Silver key black"
-  examine: "A silver key with a black painted eyelet. (Shades of Mort'ton)"
+  examine: "A silver key with a black painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 3469
   name: "Silver key purple"
-  examine: "A silver key with a purple painted eyelet. (Shades of Mort'ton)"
+  examine: "A silver key with a purple painted eyelet."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -41211,7 +41211,7 @@
   equipment: null
 - id: 3848
   name: "Lighthouse key"
-  examine: "A key to the front door of the lighthouse. (Horror from the Deep)"
+  examine: "The key to the front door of the lighthouse."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -43352,7 +43352,7 @@
     attack_audio: -1
 - id: 4077
   name: "Crystal-mine key"
-  examine: "A key I found in the lower levels of the Morytanian mines. (Haunted Mine) / As the 'Innocent-looking key': A shiny key sitting quietly on a crate."
+  examine: "A key I found in the lower levels of the Morytanian mines."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -50510,7 +50510,7 @@
   equipment: null
 - id: 4589
   name: "Keys"
-  examine: "Keys to the Mayor's house. (The Feud)"
+  examine: "Keys to the Mayor's house."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -50756,7 +50756,7 @@
   equipment: null
 - id: 4617
   name: "Display cabinet key"
-  examine: "The museum curator's key (The Golem)."
+  examine: "The museum curator's key."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -50990,7 +50990,7 @@
   equipment: null
 - id: 4656
   name: "Warm key"
-  examine: "This key is unusally warm to the touch."
+  examine: "This key is unusually warm to the touch."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -53154,7 +53154,7 @@
   equipment: null
 - id: 4850
   name: "Ogre coffin key"
-  examine: "A key which opens a coffin!"
+  examine: "A key which opens coffins!"
   tradeable: true
   weight: 0.0
   equipment: null
@@ -67199,13 +67199,13 @@
     attack_audio: -1
 - id: 6083
   name: "Tarnished key"
-  examine: "This key has seen a lot of use. (Mourning's Ends Part I)"
+  examine: "A key that Essyllt gave to me."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6084
   name: "Worn key"
-  examine: "It's a Worn key."
+  examine: "This key has seen a lot of use."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -67325,7 +67325,7 @@
   equipment: null
 - id: 6104
   name: "New key"
-  examine: "This key is newly cut. (Mourning's Ends Part II)"
+  examine: "A newly cut key that Essyllt gave to me."
   tradeable: false
   weight: 0.33
   equipment: null
@@ -76750,7 +76750,7 @@
   equipment: null
 - id: 6792
   name: "Ancestral key"
-  examine: "An ancient key from the shrine in Nardah. (Spirits of the Elid)"
+  examine: "An ancient key from the shrine in Nardah."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -83125,7 +83125,7 @@
   equipment: null
 - id: 7432
   name: "Fungicide"
-  examine: "Does exactly what it says on the tin. (Kills Fungi.)"
+  examine: "Does exactly what it says on the tin."
   tradeable: false
   weight: 0.1
   equipment: null
@@ -85116,7 +85116,7 @@
   equipment: null
 - id: 7632
   name: "Temple library key"
-  examine: "A key for the Temple Library. (In Aid of the Myreque)"
+  examine: "A key for the Temple Library."
   destroy_message: "You can get another temple key by talking to Drezel."
   tradeable: false
   weight: 0.0
@@ -95714,7 +95714,7 @@
   equipment: null
 - id: 8866
   name: "Steel key"
-  examine: "It's a Steel key."
+  examine: "You stole this key from a HAM guard."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -95726,7 +95726,7 @@
   equipment: null
 - id: 8868
   name: "Silver key"
-  examine: "It's a Silver key."
+  examine: "You stole this key from a HAM guard."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -103635,7 +103635,7 @@
   equipment: null
 - id: 9569
   name: "Mixed punch"
-  examine: "This pineapple punch needs pouring, lime and pineapple chunks, and a orange slice."
+  examine: "This Pineapple Punch needs pouring, lime and pineapple chunks and a orange slice."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -116678,7 +116678,7 @@
     absorb_ranged: 0
 - id: 10553
   name: "Penance gloves"
-  examine: "These gloves seem unbelievably light!"
+  examine: "These gloves seem unbelieveably light!"
   tradeable: false
   weight: 7.0
   equipment:
@@ -116712,7 +116712,7 @@
     absorb_ranged: 0
 - id: 10554
   name: "Penance gloves"
-  examine: "These gloves seem unbelievably light!"
+  examine: "These gloves seem unbelieveably light!"
   tradeable: false
   weight: 7.0
   equipment:
@@ -133040,7 +133040,7 @@
   equipment: null
 - id: 11748
   name: "Strongroom key"
-  examine: "This opens the door into Golrie's strongroom. (Path of Glophrie)"
+  examine: "This opens the door into Golrie's strongroom."
   destroy_message: "There may be another in the chest where you found this."
   tradeable: false
   weight: 0.0
@@ -147077,7 +147077,7 @@
   equipment: null
 - id: 13101
   name: "Top hat"
-  examine: "Comes with a free rabbit!"
+  examine: "Aint no rabbits in this hat."
   tradeable: true
   weight: 1.0
   equipment:
@@ -148595,7 +148595,7 @@
     absorb_ranged: 0
 - id: 13166
   name: "Top hat"
-  examine: "Comes with a free rabbit!"
+  examine: "Aint no rabbits in this hat."
   tradeable: true
   weight: 1.0
   equipment:
@@ -161409,7 +161409,7 @@
     absorb_ranged: 0
 - id: 13794
   name: "Top hat"
-  examine: "Comes with a free rabbit!"
+  examine: "Aint no rabbits in this hat."
   tradeable: false
   weight: 1.0
   equipment:
@@ -173376,7 +173376,7 @@
   equipment: null
 - id: 14496
   name: "Cell key"
-  examine: "Opens the cells beneath the Black Knights' Fortress. (While Guthix Sleeps)"
+  examine: "A key found in the Black Knight Catacombs."
   destroy_message: "You got this key from the key rack in Dark Squall's base."
   tradeable: false
   weight: 0.0
@@ -177420,7 +177420,7 @@
   equipment: null
 - id: 14876
   name: "Ancient statuette"
-  examine: "It's an Ancient statuette."
+  examine: "A mysterious artifact of ancient times, of substantial value to emblem traders."
   tradeable: true
   weight: 1.0
   equipment: null
@@ -179304,7 +179304,7 @@
   equipment: null
 - id: 15108
   name: "Base key"
-  examine: "It's an Base key."
+  examine: "A key found in Zemouregal's Fort."
   tradeable: true
   weight: 0.0
   equipment: null
