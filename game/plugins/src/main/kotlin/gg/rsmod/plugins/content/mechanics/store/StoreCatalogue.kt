@@ -353,6 +353,9 @@ object StoreCatalogue {
         listOf(Items.DRAGON_HUNTER_CROSSBOW, Items.DRAGON_HUNTER_LANCE, Items.TOXIC_BLOWPIPE_EMPTY, Items.UNCHARGED_TOXIC_TRIDENT)
             .filterNot { it in coxDropsOut() }
             .forEach { list += itemEntry(d, it, 1_000, "Weapons", tier = Tier.PRESTIGE) }
+        // Deadman Mode donator weapons (owner 2026-12-07 21:5x 'Allebei 500', DONATOR-WAPENS-CHECK/08): Thunder khopesh + The dogsword.
+        listOf(Items.DMM2_THUNDER_KHOPESH_OSRS_33041, gg.rsmod.plugins.content.items.osrs.Dogsword.ITEM)
+            .forEach { list += itemEntry(d, it, 500, "Weapons", tier = Tier.ELITE) }
         // 3rd Age (OsrsItemImportTool; 23422/23424/23426 have no generated constant yet: cloak, druidic robe bottoms, plateskirt).
         listOf(Items.THIRDAGE_AXE, Items.THIRDAGE_BOW, Items.THIRDAGE_LONGSWORD, Items.THIRDAGE_PICKAXE, Items.THIRDAGE_WAND, 23422, 23424, 23426)
             .forEach { list += itemEntry(d, it, 2_500, "3rd Age", tier = Tier.PRESTIGE) }

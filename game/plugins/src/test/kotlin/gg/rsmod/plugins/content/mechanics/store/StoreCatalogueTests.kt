@@ -36,6 +36,21 @@ class StoreCatalogueTests {
     }
 
     @Test
+    fun `the Donator shop sells the Thunder khopesh and The dogsword for 500 Tokens each`() {
+        // Owner 2026-12-07 21:5x 'Allebei 500' (DONATOR-WAPENS-CHECK/08).
+        listOf(Items.DMM2_THUNDER_KHOPESH_OSRS_33041, gg.rsmod.plugins.content.items.osrs.Dogsword.ITEM).forEach { item ->
+            val entries = StoreCatalogue.ENTRIES.filter { it.purchaseItem == item }
+            assertEquals(1, entries.size, "item $item listed once")
+            val e = entries.single()
+            assertEquals(Shop.DONATOR, e.shop)
+            assertEquals(500, e.price)
+            assertEquals(Kind.ITEM, e.kind)
+            assertEquals(listOf(item), e.resultItems, "delivers exactly one $item")
+            assertEquals(StoreCatalogue.Section.GEAR, StoreCatalogue.section(e))
+        }
+    }
+
+    @Test
     fun `every shop puts the highest price first and the cheapest last`() {
         Shop.values().forEach { shop ->
             val ordered = StoreCatalogue.entries(shop)
