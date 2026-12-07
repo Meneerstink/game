@@ -1177,18 +1177,18 @@ object DeadmanBreach {
 
     // ---- status -----------------------------------------------------------------------------------------------------
 
-    /** Perdu / home-board line: where the open breach is, or when the next one opens. */
-    /** OPSLAAN-GEREEDSCHAP/03: after 'testclock reset' the schedule is worked out again from the real clock. */
-    fun resyncSchedule() {
-        nextOpening = nextStart(gg.rsmod.plugins.api.TestClock.utcNow())
+    /** After moving the test clock, skip the openings before the new timestamp. */
+    fun resyncSchedule(now: ZonedDateTime = gg.rsmod.plugins.api.TestClock.utcNow()) {
+        nextOpening = nextStart(now)
     }
 
+    /** Perdu / home-board line: where the open breach is, or when the next one opens. */
     fun statusLine(now: ZonedDateTime = gg.rsmod.plugins.api.TestClock.utcNow()): String {
         val open = active
         if (open != null) {
             return "The breach is open: " + open.sites.joinToString(" and ") { it.name.replaceFirstChar { c -> c.lowercase() } } + "."
         }
-        val left = Duration.between(now, nextOpening)
+        val left = Duration.between(now, nextOpening).coerceAtLeast(Duration.ZERO)
         return "The next breach opens in ${left.toHours()} hour(s) and ${left.toMinutesPart()} minute(s)."
     }
 

@@ -23,7 +23,6 @@ object Dogsword {
     const val NOTE = 25724
     const val SPECIAL_ENERGY = 60
     const val SPECIAL_ACCURACY = 2.0
-    const val SPECIAL_DAMAGE = 1.375
     const val FREEZE_TICKS = 32
     const val MARK_TICKS = 8
     const val ESCAPE_DISTANCE = 5

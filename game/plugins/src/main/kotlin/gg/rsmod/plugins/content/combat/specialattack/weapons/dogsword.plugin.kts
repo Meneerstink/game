@@ -21,7 +21,7 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     player.playSound(11694)
     player.soundToBystanders(11694)
     player.graphic(2113)
-    val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = Dogsword.SPECIAL_DAMAGE)
+    val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, victim, 5, 4)
     val landHit =
         MeleeCombatFormula.getAccuracyAgainst(
             player,

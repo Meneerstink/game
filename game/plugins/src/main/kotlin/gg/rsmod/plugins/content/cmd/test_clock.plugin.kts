@@ -19,13 +19,13 @@ gg.rsmod.game.CommandServerCommands.handlers["testclock"] = { w, a ->
     } else {
         when (arg) {
             null -> Unit
-            "reset" -> {
-                TestClock.reset()
-                gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.resyncSchedule()
-            }
+            "reset" -> TestClock.reset()
             else -> TestClock.advance(TestClock.parse(arg)!!)
         }
-        if (arg != null) gg.rsmod.plugins.content.skills.farming.core.FarmTicker.initialize(w)
+        if (arg != null) {
+            gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.resyncSchedule()
+            gg.rsmod.plugins.content.skills.farming.core.FarmTicker.initialize(w)
+        }
         "testclock offset=${TestClock.offsetMillis / 60_000}m now=${TestClock.utcNow().withNano(0)} day=${TestClock.utcEpochDay()} breach: ${gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.statusLine()}"
     }
 }

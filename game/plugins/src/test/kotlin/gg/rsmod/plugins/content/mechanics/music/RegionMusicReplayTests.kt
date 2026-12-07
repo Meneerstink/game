@@ -5,9 +5,33 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.instance.InstancedMap
 import io.mockk.*
-import kotlin.test.*
+import com.displee.cache.CacheLibrary
+import gg.rsmod.game.tools.importer.OsrsMusicImportTool
+import java.io.File
+import java.nio.ByteBuffer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class RegionMusicReplayTests {
+    @Test fun `the Desert region uses the named 667 song with its local MIDI group`() {
+        val root = File("../..")
+        val yml = File(root, "data/cfg/music/music_by_region.yaml").readText().replace("\r\n", "\n")
+        assertTrue("the_desert:\n  index: 120\n  areas:\n    - region: 12591\n    - region: 12847\n" in yml)
+
+        val cache = CacheLibrary(File(root, "data/cache").canonicalPath)
+        try {
+            val names = OsrsMusicImportTool.decode(cache.data(17, 1345 ushr 8, 1345 and 255)!!)
+            val groups = OsrsMusicImportTool.decode(cache.data(17, 1351 ushr 8, 1351 and 255)!!)
+            assertEquals("The Desert", names.entries.getValue(120).decodeToString().trimEnd('\u0000'))
+            assertEquals(79, ByteBuffer.wrap(groups.entries.getValue(120)).int)
+            assertNotNull(cache.data(6, 79, 0))
+        } finally {
+            cache.close()
+        }
+    }
+
     @Test fun `all twelve ToA source squares keep their own song after its first playback ends`() {
         val world = mockk<World>(relaxed = true)
         val player = mockk<Player>()

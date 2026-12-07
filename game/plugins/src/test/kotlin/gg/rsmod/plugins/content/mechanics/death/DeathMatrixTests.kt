@@ -57,7 +57,13 @@ class DeathMatrixTests {
         val resolved =
             DeathResolver.resolve(player, null, death.skulled, ItemRiskValueProvider { 1_000_000L }, contextOverride = death.context, guardianKeep = 0)
         if (resolved.itemRisk.protected.any { it.item.id == itemId }) return "KEPT"
-        if (death.context == DeathContext.PVM_SAFE) return "LOST (gravestone)"
+        if (death.context == DeathContext.PVM_SAFE) {
+            return when {
+                gg.rsmod.plugins.content.mechanics.pvp.LootKeys.isKey(itemId) -> "LOST (key removed)"
+                DeathRules.isEmblem(itemId) || DeathRules.destroyInWilderness(player, itemId) -> "LOST (destroyed)"
+                else -> "LOST (gravestone)"
+            }
+        }
         val (_, untradeables) = UntradeableDeathProtection.splitPvp(DEFINITIONS, resolved, death.deep)
         val outcome = untradeables.firstOrNull { it.slotItem.item.id == itemId }
         return if (outcome != null) "LOST (${outcome.fate.name.lowercase()})" else "LOST (killer)"
@@ -79,6 +85,18 @@ class DeathMatrixTests {
             Death.values().forEachIndexed { i, d ->
                 val kept = row[i] == "KEPT"
                 if (kept != expectKept(d)) problems += "$name on '${d.label}': ${row[i]} (expected ${if (expectKept(d)) "KEPT" else "LOST"})"
+            }
+            val pvmFate = when (name) {
+                "loot key" -> "LOST (key removed)"
+                "Deadman emblem t1" -> "LOST (destroyed)"
+                else -> null
+            }
+            if (pvmFate != null) {
+                Death.values().forEachIndexed { i, death ->
+                    if (death.context == DeathContext.PVM_SAFE && row[i] != pvmFate) {
+                        problems += "$name on '${death.label}': ${row[i]} (expected $pvmFate)"
+                    }
+                }
             }
             if (name.startsWith("sigil") && row.any { it.contains("unchanged") || it.contains("coins") }) problems += "$name: the killer must get the sigil itself ($row)"
         }

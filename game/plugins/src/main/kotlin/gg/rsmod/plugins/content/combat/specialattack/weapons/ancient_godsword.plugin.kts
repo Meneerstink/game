@@ -22,7 +22,7 @@ SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD) 
     // 3869, which is a different sound because OSRS and 667 synth ids diverge above ~3800. Which OSRS special uses 3869 is
     // not stated: ADAPTED.
     player.playSound(gg.rsmod.plugins.content.items.osrs.OsrsSfx.GODWARS_GODSWORD_SPECIAL_ATTACK)
-    val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = AncientGodsword.SPECIAL_DAMAGE)
+    val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, victim)
     // Godsword specials roll against the target's slash defence (wiki DPS calculator `defenceStyle = 'slash'`).
     val landHit =
         MeleeCombatFormula.getAccuracyAgainst(

@@ -22,7 +22,7 @@ SpecialAttacks.register(50, Items.ZAMORAK_GODSWORD, Items.ZAMORAK_GODSWORD_OR) {
     player.graphic(1221)
     // The 667 special sequence 7070 carries its own frame sound (cache: vorbis 6820, radius 10); only the silent imported ornate sequence needs the server cue.
     if (player.getEquipment(EquipmentType.WEAPON)?.id == Items.ZAMORAK_GODSWORD_OR) player.playSound(3865)
-    val maxHit = MeleeCombatFormula.getMaxHit(player, target, specialAttackMultiplier = 1.10)
+    val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, target)
     // Audit C-04: godsword specials roll against the target's slash defence, whatever style is selected.
     val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)
     val landHit = accuracy >= world.randomDouble()
