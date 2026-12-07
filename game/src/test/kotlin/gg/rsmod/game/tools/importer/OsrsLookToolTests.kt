@@ -193,7 +193,9 @@ class OsrsLookToolTests {
     private companion object {
         val ORIGINAL_667_SHA1 =
             mapOf(
-                7462 to "a90b287fcb81f9edda4aaa78e07960272e6b3e7e",
+                // RFD-GLOVES-NAAM (05-12, tx-20261205-152116): the original 667 bytes (a90b287f...) with ONLY the name 'Gloves' ->
+                // 'Barrows gloves' (OSRS name); look/model bytes untouched - recomputed from the journal's .orig = intended_sha1.
+                7462 to "3492a2bfc4940ed00895285b3ab468ac50ce0e51",
                 8842 to "2ee89c85a361229e1a9de470a94e78b503b59c49",
                 11133 to "4c06c4c83be95e8e65d79a114a0a5383abccc0cf",
             )
