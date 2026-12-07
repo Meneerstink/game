@@ -18,6 +18,7 @@ object PlayerPreSynchronizationTask : SynchronizationTask<Player> {
 
         val last = pawn.lastKnownRegionBase
         val current = pawn.tile
+        pawn.aggressionTolerance.update(current, pawn.world.currentCycle)
 
         // Compare the previous tile, not the map base: for an instance in the first allocation column (x 6400) the
         // base is 6360, so a base comparison reported "moved to instance" on every tick inside it and wiped the

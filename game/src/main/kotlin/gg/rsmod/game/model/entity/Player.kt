@@ -288,6 +288,8 @@ abstract class Player(
     /** True on a cycle whose pre-synchronization sent a map rebuild; the client then drops every zone's changes. */
     var regionRebuilt = false
 
+    val aggressionTolerance = NpcAggressionTolerance()
+
     override val entityType: EntityType = EntityType.PLAYER
 
     /**

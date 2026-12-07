@@ -1,14 +1,12 @@
 package gg.rsmod.plugins.content.mechanics.aggro
 
 import gg.rsmod.game.model.attr.AGGRESSOR
-import gg.rsmod.game.model.attr.LAST_MAP_BUILD_TIME
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.plugins.content.areas.godwars.GodWars
 import gg.rsmod.plugins.content.combat.*
 import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
 import gg.rsmod.plugins.content.npcs.ZombieSwabs
 import java.lang.ref.WeakReference
-import kotlin.math.abs
 
 val AGGRO_CHECK_TIMER = TimerKey()
 
@@ -62,7 +60,7 @@ val defaultAggressiveness: (Npc, Player) -> Boolean = boolean@{ n, p ->
         return@boolean n.tile.height == p.tile.height && world.collision.raycast(n.tile, p.tile, projectile = true)
     }
 
-    if (abs(world.currentCycle - (p.attr[LAST_MAP_BUILD_TIME] ?: 0)) > n.combatDef.aggressiveTimer) {
+    if (!p.aggressionTolerance.allowsAggression(world.currentCycle, n.combatDef.aggressiveTimer)) {
         return@boolean false
     }
 

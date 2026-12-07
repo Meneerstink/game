@@ -4,7 +4,6 @@ import gg.rsmod.game.model.Hit
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.Trace
 import gg.rsmod.game.model.attr.AttributeKey
-import gg.rsmod.game.model.attr.LAST_MAP_BUILD_TIME
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.WeaponStyle
@@ -44,8 +43,7 @@ object WildernessNpcMechanics {
         if (npc.combatDef.aggressiveRadius <= 0) return
         npc.aggroCheck = { n, p ->
             !p.isDead() && p.isOnline && n.tile.height == p.tile.height &&
-                (n.combatDef.aggressiveTimer == Int.MAX_VALUE ||
-                    n.world.currentCycle - (p.attr[LAST_MAP_BUILD_TIME] ?: 0) <= n.combatDef.aggressiveTimer)
+                p.aggressionTolerance.allowsAggression(n.world.currentCycle, n.combatDef.aggressiveTimer)
         }
     }
 
