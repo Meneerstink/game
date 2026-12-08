@@ -85,9 +85,70 @@ object CoxVoidFloorTool {
         return Rev667TileCodec.encode(map) to counts
     }
 
+    /**
+     * 'shaped' (GRAFISCH/02 = HERCONTROLE-COX/10, dry-run GPT-A 05-12 build/cox-floor-dryrun-0512.tsv): on GESHAPEDE tegels met de zwarte
+     * overlay 42/52 tekent de client in de open hoek de underlay; staat daar nog de getextureerde 667-underlay (u72 030303 tex256 / u36
+     * 111e1a tex92) dan ontstaan donkere/lichte driehoekjes langs de kamerranden. Alleen tegels met OSRS-bron-underlay [osrs] EN ons [local]
+     * -> [dst] (zelfde kleur zonder textuur, zoals 'map 72=142' 16-11 bij de overlayloze tegels). Volvlaktegels en andere underlays blijven.
+     */
+    internal fun shaped(bytes: ByteArray, source: Array<Array<Array<ModernTile>>>, osrs: Int, local: Int, dst: Int): Pair<ByteArray, IntArray> {
+        val map = Rev667TileCodec.decode(bytes)
+        check(Rev667TileCodec.encode(map).contentEquals(bytes)) { "Tile roundtrip failed" }
+        val counts = IntArray(4)
+        for (p in 0..3) for (x in 0..63) for (z in 0..63) {
+            if (source[p][x][z].underlayId != osrs) continue
+            val tile = map.tiles[p][x][z]
+            if (tile.underlayId != local || tile.overlayShape == 0 || (tile.overlayId and 255) !in setOf(42, VOID_OVERLAY)) continue
+            tile.underlayId = dst
+            counts[p]++
+        }
+        return Rev667TileCodec.encode(map) to counts
+    }
+
+    /** plan|apply shaped <osrs:ons=doel,...> over alle CoX-kaartvakken, bv. 'plan shaped 72:72=142,103:36=3'. */
+    private fun shapedMain(mode: String, spec: String) {
+        require(mode in setOf("plan", "apply"))
+        val rules = spec.split(",").map { r ->
+            val (from, dst) = r.split("=")
+            val (o, l) = from.split(":")
+            Triple(o.trim().toInt(), l.trim().toInt(), dst.trim().toInt())
+        }
+        rules.forEach { require(it.third in 1..174) }
+        val paths = listOf(RspsPaths.data("cache"), RspsPaths.root("file-server/cache"))
+        val mutations = mutableListOf<CacheMutation>()
+        var total = 0
+        ModernCacheReader(File(RspsPaths.root("import-source/openrs2-2686/cache"))).use { reader ->
+            val game = CacheLibrary(paths[0]); val files = CacheLibrary(paths[1])
+            try {
+                for ((_, _, dst) in rules) for (cache in listOf(game, files)) requireNotNull(cache.data(2, 1, dst - 1)) { "underlay def ${dst - 1} missing" }
+                for ((square, name) in ToaUpperTileFlagTool.targets("cox")) {
+                    val source = ModernRegion.decodeTiles(reader.file(5, square, 0) ?: continue)
+                    val archive = requireNotNull(game.index(5).archive(name)); val other = requireNotNull(files.index(5).archive(name))
+                    val before = requireNotNull(archive.file(0)?.data)
+                    check(archive.id == other.id && before.contentEquals(other.file(0)?.data)) { "$name cache copies differ" }
+                    var cur = before; val tot = IntArray(4)
+                    for ((o, l, d) in rules) { val (b, c) = shaped(cur, source, o, l, d); cur = b; for (i in 0..3) tot[i] += c[i] }
+                    total += tot.sum()
+                    println("COX_SHAPED source=$square target=$name rewritten=${tot.toList()} $spec")
+                    if (!before.contentEquals(cur)) mutations += CacheMutation(5, archive.id, 0, cur, "CoX $name: shaped-edge underlay $spec", CacheItemProbeTool.sha1(before))
+                }
+            } finally { game.close(); files.close() }
+        }
+        println("COX_SHAPED total=$total")
+        if (mutations.isEmpty()) { println("NOTHING_TO_DO"); return }
+        val tx = CacheTransaction(paths, mutations)
+        val plan = tx.preflight()
+        check(tx.blockingErrors(plan).isEmpty()) { tx.blockingErrors(plan).joinToString("\n") }
+        if (mode == "plan") { println("DRY_RUN ${tx.id} maps=${mutations.size}"); return }
+        val result = tx.apply(plan)
+        check(tx.verify().isEmpty()) { "Cache verification failed: ${tx.id}" }
+        println("COX_SHAPED transaction=${tx.id} applied=${result.applied} skipped=${result.skipped} verified=true")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         if (args.size == 3 && args[1] == "remap") return remapMain(args[0], args[2])
+        if (args.size == 3 && args[1] == "shaped") return shapedMain(args[0], args[2])
         require(args.size in 2..3 && args[0] in setOf("plan", "apply")) { "Usage: plan|apply <underlay> | trial <c1,..> | map <osrs=ons,...>" }
         // 'map 103=3,72=142': per OSRS-bron-underlay (tegelwaarde) een eigen doel (16-11 22:3x: ook u72 030303 = zwarte strepen in de paden).
         val mapping: List<Pair<Int, Int>> = if (args[1] == "map") args[2].split(",").map { p -> p.split("=").let { it[0].trim().toInt() to it[1].trim().toInt() } }
