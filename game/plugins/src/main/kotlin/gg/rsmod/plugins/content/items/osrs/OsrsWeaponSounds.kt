@@ -98,6 +98,9 @@ object OsrsWeaponSounds {
         register(PICKAXE, 25150)
         register(BLUNT, 25212, 25214, 25216, 25280, 25284, 25340, 25414, 25493, 25299, 25300, 25344)
         register(STAFF, 25345, 25347, 25349, 25351, 25353, 25709, 25710, 25711, 25712, 25416, 25494)
+        // CW-BANNER-KLASSE (08-12, keuze agent - no source names a 'Banner' category sound): the Castle Wars Saradomin / Zamorak
+        // banner 25755 / 25756 swing the banner sequence like the banners above -> the same staff sounds.
+        register(STAFF, 25755, 25756)
         register(SPEAR, 25394, 25480, 25481, 25482, 25483, 25702)
         // N21 (LC07 trace 10-15 "silent swing" weapon=14484 anim=393): the 667 claws play the claws sequence 393, which has no
         // frame sounds in this cache, and none of them has an attack_audio - every normal claw hit was silent. Same OSRS Wiki

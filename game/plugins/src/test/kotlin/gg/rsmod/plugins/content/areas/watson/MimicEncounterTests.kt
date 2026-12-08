@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.areas.watson
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.EnumDef
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.model.Area
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
@@ -38,6 +39,7 @@ class MimicEncounterTests {
         every { defs.get(ItemDef::class.java,any()) } answers { ItemDef(secondArg()).also { it.stacks=false } }
         // CLUE/04+08 (18c83c668): entering plays Box of Delights; playSong reads the music enum 1351 for the song index.
         every { defs.get(EnumDef::class.java,any()) } returns mockk(relaxed=true)
+        every { defs.get(VarbitDef::class.java,any()) } returns mockk(relaxed=true)
         val allocator=mockk<InstancedMapAllocator>(relaxed=true)
         val map=mockk<InstancedMap>(relaxed=true)
         every { map.area } returns Area(6400,6400,6463,6463)
