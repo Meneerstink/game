@@ -1507,7 +1507,8 @@ object DeadmanSuite : Conformance.Suite {
         wait(2)
         val (swung2, said2) = tryAttack()
         run.expectTrue(e, "level gap ${a.combatLevel - b.combatLevel} > 14: refused",
-            !swung2 && said2.contains("level difference"), "A=${a.combatLevel} B=${b.combatLevel} swung=$swung2 msgs: $said2")
+            // DMM-ARMAGEDDON D8: the refusal is "You can only attack players in your own combat bracket (...)" (Combat.kt).
+            !swung2 && said2.contains("your own combat bracket"), "A=${a.combatLevel} B=${b.combatLevel} swung=$swung2 msgs: $said2")
 
         // 3. Control: same levels, both in danger - the attack goes out.
         combat.forEach { b.skills.setBaseLevel(it, 99) }
