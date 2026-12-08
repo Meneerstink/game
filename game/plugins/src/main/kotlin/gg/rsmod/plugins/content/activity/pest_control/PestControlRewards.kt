@@ -133,7 +133,7 @@ object PestControlRewards {
 
     const val CONFIRM = 96
 
-    private fun points(player: Player): Int = player.attr[PEST_POINTS] ?: 0
+    internal fun points(player: Player): Int = player.attr[PEST_POINTS] ?: 0
 
     /** Whether the cache's 267 has the elite / deflector rows ([Tool], by component count as `GrandExchangeHistory.layout`). */
     fun hasExtendedRows(player: Player): Boolean =
@@ -151,6 +151,8 @@ object PestControlRewards {
     ) = player.setComponentText(PC_REWARD_INTERFACE, child, text)
 
     fun open(player: Player) {
+        // INTERFACES-OSRS-GROOTTE/09: the OSRS window 243 when the cache has the port.
+        if (PestControlRewardsOsrs.ported) return PestControlRewardsOsrs.open(player)
         player.attr.remove(SELECTED)
         player.openInterface(PC_REWARD_INTERFACE, InterfaceDestination.MAIN_SCREEN)
         refresh(player)
@@ -220,9 +222,9 @@ object PestControlRewards {
      * N136: the OSRS Void Knight reward scripts click (synth 2266 interface_select1) on a choice and on Confirm, and play 2277
      * (pillory_wrong) with the refusal message; the rebuilt 267 window had no sound at all.
      */
-    private fun click(player: Player) = player.playSound(gg.rsmod.plugins.api.cfg.Sfx.INTERFACE_SELECT1)
+    internal fun click(player: Player) = player.playSound(gg.rsmod.plugins.api.cfg.Sfx.INTERFACE_SELECT1)
 
-    private fun refused(player: Player) = player.playSound(gg.rsmod.plugins.api.cfg.Sfx.PILLORY_WRONG)
+    internal fun refused(player: Player) = player.playSound(gg.rsmod.plugins.api.cfg.Sfx.PILLORY_WRONG)
 
     /**
      * N449 (owner 2026-10-30, "Pest Control punten inwisselen: geen geluid"): the Confirm click alone was too faint to hear; a
@@ -266,38 +268,52 @@ object PestControlRewards {
                 player.message("Please choose a reward.")
                 return
             }
+        if (!grant(player, reward, option) { player.closeInterface(PC_REWARD_INTERFACE) }) return
+        player.attr.remove(SELECTED)
+    }
+
+    /**
+     * Checks and hands over [reward] option [option] (1-based): the shared part of Confirm for the 667 window 267 and the OSRS window
+     * ([PestControlRewardsOsrs]). [beforeGive] runs once every check passed (the 667 window closes there). False = refused (message +
+     * sound already sent), nothing taken.
+     */
+    fun grant(
+        player: Player,
+        reward: Reward,
+        option: Int,
+        beforeGive: () -> Unit = {},
+    ): Boolean {
         // An elite upgrade swaps the normal piece, so it needs no free slot.
         if (!reward.isSkill && reward.upgradeFrom.isEmpty() && player.inventory.freeSlotCount == 0) {
             refused(player)
             player.message("You don't have enough inventory space.")
-            return
+            return false
         }
         val cost = reward.cost(option)
         if (points(player) < cost) {
             refused(player)
             player.message("You don't have enough points.")
-            return
+            return false
         }
-        if (!meetsItemRequirement(player, reward)) return
+        if (!meetsItemRequirement(player, reward)) return false
         if (reward.upgradeFrom.isNotEmpty()) {
             // DIARIES-OSRS (owner 27-11, besluit 4): the OSRS requirement, Western Provinces hard diary claimed (same as Commodore Tyr).
             if (!gg.rsmod.plugins.content.diaries.Diaries.hasClaimed(player, gg.rsmod.plugins.content.diaries.Diaries.Diary.WESTERN, gg.rsmod.plugins.content.diaries.Diaries.Tier.HARD)) {
                 refused(player)
                 player.message("You need to complete the Western Provinces Hard Diary before your void knight armour can be upgraded.")
-                return
+                return false
             }
             // Elite void (owner 2026-10-10, same rule as Commodore Tyr): the normal piece is swapped for the elite one.
             val piece = reward.upgradeFrom.firstOrNull { player.inventory.contains(it) }
             if (piece == null) {
                 refused(player)
                 player.message("You need a ${reward.title.removePrefix("Elite Void ").lowercase().let { "void knight $it" }} in your inventory to upgrade.")
-                return
+                return false
             }
-            if (!player.inventory.remove(piece).hasSucceeded()) return
+            if (!player.inventory.remove(piece).hasSucceeded()) return false
         }
         click(player)
-        player.closeInterface(PC_REWARD_INTERFACE)
-        player.attr.remove(SELECTED)
+        beforeGive()
         gg.rsmod.game.model.attr.PointBalance.take(player.attr, PEST_POINTS, cost) // N106: one balance helper, never below 0
         val message =
             if (reward.isSkill) {
@@ -322,6 +338,7 @@ object PestControlRewards {
         bought(player)
         player.message(message)
         player.message("<col=571D07>Remaining Void Knight Commendation Points: ${points(player)}")
+        return true
     }
 
     private fun meetsItemRequirement(

@@ -20,6 +20,7 @@ import gg.rsmod.plugins.content.activity.pest_control.PC_REWARD_INTERFACE
 import gg.rsmod.plugins.content.activity.pest_control.PEST_POINTS
 import gg.rsmod.plugins.content.activity.pest_control.PestControlBarricades
 import gg.rsmod.plugins.content.activity.pest_control.PestControlGame
+import gg.rsmod.plugins.content.activity.pest_control.PestControlRewardsOsrs
 import gg.rsmod.plugins.content.activity.pest_control.PestControlHandler
 import gg.rsmod.plugins.content.activity.pest_control.PestControlMonsters
 import gg.rsmod.plugins.content.activity.pest_control.PestControlRewards
@@ -451,20 +452,26 @@ object PestControlScenarios {
         wait(2)
         Bots.npcOption(a, knight, 3)
         // The bot walks up to the (wandering) knight first.
+        // INTERFACES-OSRS-GROOTTE/09: the OSRS window 243 (port) when the cache has it, else the 667 screen 267.
+        val osrs = PestControlRewardsOsrs.iface
+        val screen = osrs ?: PC_REWARD_INTERFACE
+        val confirm = if (osrs != null) gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PEST_CONFIRM_CLICK else PestControlRewards.CONFIRM
+        fun pick(key: String, option: Int, old: Int) =
+            if (osrs == null) old else PestControlRewardsOsrs.clicks.entries.first { it.value.first.key == key && it.value.second == option }.key
         var waitedOpen = 0
-        while (waitedOpen++ < 10 && !a.interfaces.isVisible(PC_REWARD_INTERFACE)) wait(1)
-        run.expectTrue(E, "Exchange opens the reward screen 267", a.interfaces.isVisible(PC_REWARD_INTERFACE), "visible=${a.interfaces.isVisible(PC_REWARD_INTERFACE)}")
-        Bots.button(a, PC_REWARD_INTERFACE, 41)
+        while (waitedOpen++ < 10 && !a.interfaces.isVisible(screen)) wait(1)
+        run.expectTrue(E, "Exchange opens the reward screen $screen", a.interfaces.isVisible(screen), "visible=${a.interfaces.isVisible(screen)}")
+        Bots.button(a, screen, pick("VOID_MACE", 1, 41))
         wait(1)
-        Bots.button(a, PC_REWARD_INTERFACE, PestControlRewards.CONFIRM)
+        Bots.button(a, screen, confirm)
         repeat(2) { wait(1) }
         run.expectTrue(E, "Void Knight mace bought for 250 points", a.inventory.contains(8841) && (a.attr[PEST_POINTS] ?: 0) == 1, "mace=${a.inventory.contains(8841)} points=${a.attr[PEST_POINTS]}")
         val xp = a.skills.getCurrentXp(Skills.ATTACK)
         PestControlRewards.open(a)
         wait(1)
-        Bots.button(a, PC_REWARD_INTERFACE, 34)
+        Bots.button(a, screen, pick("ATTACK", 1, 34))
         wait(1)
-        Bots.button(a, PC_REWARD_INTERFACE, PestControlRewards.CONFIRM)
+        Bots.button(a, screen, confirm)
         repeat(2) { wait(1) }
         val expected = PestControlRewards.experience(99, Skills.ATTACK, 1)
         // The base is floor(99^2/600) x 35 = 560; the server's experience rate / bonus experience multiply it like any experience.

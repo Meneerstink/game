@@ -68,6 +68,92 @@ object OsrsUiWindowsPort {
         "Exploiting a bug", "Disruptive behaviour", "Staff impersonation", "Deathmatching", "PvP Cheating",
     )
 
+    /**
+     * 243 pest_rewardshop rows. OSRS [proc,pest_rewards_draw] 2776: 2 per row in the options list (450 wide: x 0 / 225, row 32 + 3),
+     * a divider ([proc,pest_rewards_divider] 475: y + 8, two 1 px lines, y + 8) between the groups. [key] = the server's reward
+     * (PestControlRewards.Reward name). OSRS rows 0..31 first; ours after them (keuze agent, kaart F): elite top/robe + deflector
+     * (owner 2026-10-10) and the 4 summoning charms (667) - in OSRS's row style. STAT/CHARM: icon, name, 3 cost buttons; ITEM: click
+     * rect, item, name, cost.
+     */
+    enum class PestKind(val size: Int) { STAT(5), ITEM(4), CHARM(5) }
+
+    /** [label] = OSRS enum_2285 / enum_680 name (ours for the extra rows); [costs] = the points per option (enum_2286; charms 2/28/56). */
+    class PestSlot(val key: String, val kind: PestKind, val x: Int, val y: Int, val sprite: Int, val label: String, val costs: IntArray) {
+        /** Op 1 of option [k] (0-based): OSRS "<stat> XP: n points" / the reward name; charms "<name> x<n>: n points". */
+        fun op(k: Int): String = when (kind) {
+            PestKind.STAT -> "$label XP: ${points(costs[k])}"
+            PestKind.CHARM -> "$label x${CHARM_AMOUNTS[k]}: ${points(costs[k])}"
+            PestKind.ITEM -> label
+        }
+    }
+
+    val CHARM_AMOUNTS = intArrayOf(1, 14, 28)
+
+    /** [proc,pest_rewards_costpoints] 2784. */
+    fun points(n: Int) = if (n == 1) "1 point" else "$n points"
+
+    /** [proc,pest_rewards_costpts] 2785. */
+    fun pts(n: Int) = if (n == 1) "1 Pt" else "$n Pts"
+
+    /** First appended component of 243: 9 OSRS + steelborder 9..20 (on 1) + thinbox 21..22 (on 2). */
+    const val PEST_FIRST = 23
+    const val PEST_OPTIONS = 3
+    const val PEST_SCROLLBAR = 4
+    const val PEST_CONFIRM = 6
+    const val PEST_TOTAL = 8
+    private const val PEST_HALF = 225
+
+    val PEST_DIVIDERS = mutableListOf<Int>()
+    val PEST_SLOTS: List<PestSlot> = run {
+        val out = ArrayList<PestSlot>()
+        var y = 3
+        fun row(vararg s: Triple<String, Int, String>, kind: PestKind) {
+            s.forEachIndexed { k, (key, cost, label) ->
+                val costs = when (kind) { PestKind.STAT -> intArrayOf(1, 10, 100); PestKind.CHARM -> intArrayOf(2, 28, 56); else -> intArrayOf(cost) }
+                out += PestSlot(key, kind, k * PEST_HALF, y, if (kind == PestKind.STAT) cost else -1, label, costs)
+            }
+            y += 32 + 3
+        }
+        fun st(key: String, sprite: Int, label: String) = Triple(key, sprite, label)
+        fun divider() { y -= 3; PEST_DIVIDERS += y + 8; y += 16 }
+        // enum_255 staticons,n = graphic 197 + n: attack 0, strength 1, defence 2, ranged 3, prayer 4, magic 5, hitpoints 6.
+        row(st("ATTACK", 197, "Attack"), st("STRENGTH", 198, "Strength"), kind = PestKind.STAT)
+        row(st("DEFENCE", 199, "Defence"), st("RANGED", 200, "Ranged"), kind = PestKind.STAT)
+        row(st("MAGIC", 202, "Magic"), st("CONSTITUTION", 203, "Hitpoints"), kind = PestKind.STAT)
+        row(st("PRAYER", 201, "Prayer"), kind = PestKind.STAT)
+        divider()
+        row(st("HERB_PACK", 30, "Herb Pack"), st("MINERAL_PACK", 15, "Mineral Pack"), kind = PestKind.ITEM)
+        row(st("SEED_PACK", 15, "Seed Pack"), kind = PestKind.ITEM)
+        divider()
+        row(st("VOID_MACE", 250, "Void Knight Mace"), st("VOID_TOP", 250, "Void Knight Top"), kind = PestKind.ITEM)
+        row(st("VOID_ROBE", 250, "Void Knight Robes"), st("VOID_GLOVES", 150, "Void Knight Gloves"), kind = PestKind.ITEM)
+        row(st("VOID_MAGE_HELM", 200, "Void Mage Helm"), st("VOID_RANGER_HELM", 200, "Void Ranger Helm"), kind = PestKind.ITEM)
+        row(st("VOID_MELEE_HELM", 200, "Void Melee Helm"), st("VOID_SEAL", 10, "Void Knight Seal"), kind = PestKind.ITEM)
+        row(st("ELITE_VOID_TOP", 200, "Elite Void Top"), st("ELITE_VOID_ROBE", 200, "Elite Void Robe"), kind = PestKind.ITEM)
+        row(st("VOID_DEFLECTOR", 150, "Void Knight Deflector"), kind = PestKind.ITEM)
+        divider()
+        row(st("SPINNER_CHARM", 0, "Spinner Charm"), st("RAVAGER_CHARM", 0, "Ravager Charm"), kind = PestKind.CHARM)
+        row(st("TORCHER_CHARM", 0, "Torcher Charm"), st("SHIFTER_CHARM", 0, "Shifter Charm"), kind = PestKind.CHARM)
+        out
+    }
+
+    /** OSRS returns the last row + 32 + 5 as the scroll height. */
+    val PEST_SCROLL_HEIGHT = PEST_SLOTS.maxOf { it.y } + 32 + 5
+
+    /** First component of each slot (key -> id), in [PEST_SLOTS] order from [PEST_FIRST]. */
+    val PEST_BASE: Map<String, Int> = run {
+        var id = PEST_FIRST
+        PEST_SLOTS.associate { s -> (s.key to id).also { id += s.kind.size } }
+    }
+
+    /** After the slots: 2 per divider, then the confirm parts ([PEST_CONFIRM_IN] layer, [PEST_CONFIRM_OUT] layer, its texts, click rect). */
+    val PEST_AFTER_SLOTS = PEST_FIRST + PEST_SLOTS.sumOf { it.kind.size }
+    val PEST_CONFIRM_IN = PEST_AFTER_SLOTS + 2 * PEST_DIVIDERS.size
+    /** in layer: 9 graphics + grey text = 11 components; out layer: 9 graphics + "Confirm" + reward name. */
+    val PEST_CONFIRM_OUT = PEST_CONFIRM_IN + 11
+    val PEST_CONFIRM_NAME = PEST_CONFIRM_OUT + 11
+    val PEST_CONFIRM_CLICK = PEST_CONFIRM_NAME + 1
+
     fun append(group: Int, list: MutableList<C>, sprites: MutableSet<Int>, extras: MutableList<String>, reports: MutableList<String>,
                font: (Int) -> Int) {
         var next = list.maxOf { it.id } + 1
@@ -342,6 +428,84 @@ object OsrsUiWindowsPort {
                     "frame $filter..${next - 2}, text ${next - 1} | scrollbar 3 -> list 2"
                 reports += "451 filter text hover swap (v2_stone_button_change_in) and pack click flash (cc_settrans_temporarily) not rebuilt; " +
                     "list scroll height fixed at $ITEMSET_SLOTS sets (OSRS: the shown sets)"
+            }
+            243 -> {
+                // pest_rewardshop (490x320). Steelborder "Void Knights' Reward Options" (1) and thinbox (2) come from the port tool.
+                check(next == PEST_FIRST) { "243 first appended component $next, expected $PEST_FIRST" }
+                val p = PEST_OPTIONS
+                fun t(x: Int, y: Int, w: Int, h: Int, f: Int, alignY: Int, ops: List<String> = emptyList()) =
+                    add(C(next++, 4, x, y, w, h, p, 0, 0, 0, 0, false, font = font(f), alignX = 0, alignY = alignY, shadow = true,
+                        colour = 0xff981f, ops = ops))
+                for (s in PEST_SLOTS) {
+                    check(next == PEST_BASE.getValue(s.key))
+                    val nameW = PEST_HALF - 40
+                    when (s.kind) {
+                        PestKind.STAT, PestKind.CHARM -> {
+                            // [proc,pest_rewards_statdraw] 2780: icon 25x25 at x + (36-25)/2; name p12 left/top at x + 40 (w - 40 x 32);
+                            // [proc,pest_rewards_statbuttondraw] 2781 x3: p11 left/bottom, (w - 40) / 3 wide, op 1 set by the server.
+                            if (s.kind == PestKind.STAT) {
+                                sprites += s.sprite
+                                add(C(next++, 5, s.x + 5, s.y, 25, 25, p, 0, 0, 0, 0, false, sprite = s.sprite))
+                            } else {
+                                add(C(next++, 5, s.x + 2, s.y, 36, 32, p, 0, 0, 0, 0, false, outline = 1, graphicShadow = 0x333333))
+                            }
+                            t(s.x + 40, s.y, nameW, 32, 495, 0)
+                            val bw = nameW / 3
+                            for (k in 0 until 3) t(s.x + 40 + k * bw, s.y, bw, 32, 494, 2, ops = listOf(s.op(k)))
+                        }
+                        PestKind.ITEM -> {
+                            // [proc,pest_rewards_itemdraw] 2779: black rect (trans 255) w x 32 with op 1 = the reward name; the item 36x32 at
+                            // x + 2 (outline 1, shadow 0x333333); name p12 left/top and cost p11 left/bottom at x + 40.
+                            add(C(next++, 3, s.x, s.y, PEST_HALF, 32, p, 0, 0, 0, 0, false, colour = 0, filled = true, opacity = 255,
+                                ops = listOf(s.op(0))))
+                            add(C(next++, 5, s.x + 2, s.y, 36, 32, p, 0, 0, 0, 0, false, outline = 1, graphicShadow = 0x333333))
+                            t(s.x + 40, s.y, nameW, 32, 495, 0)
+                            t(s.x + 40, s.y, nameW, 32, 494, 2)
+                        }
+                    }
+                }
+                check(next == PEST_AFTER_SLOTS)
+                for (y in PEST_DIVIDERS) {
+                    add(C(next++, 3, 0, y, 10, 1, p, 1, 0, 1, 0, false, colour = 0x0e0e0c, filled = true))
+                    add(C(next++, 3, 0, y + 1, 10, 1, p, 1, 0, 1, 0, false, colour = 0x474745, filled = true))
+                }
+                list.first { it.id == PEST_OPTIONS }.scrollH = PEST_SCROLL_HEIGHT
+                list.first { it.id == PEST_SCROLLBAR }.scrollbarFor = PEST_OPTIONS
+                // Confirm (buttongfx 7, 150x35): nothing chosen = [proc,v2_stone_button_in_filled] 198 (tradebacking_dark 897 +
+                // v2_stone_button_in,0..7 921-928) + grey p12 "Confirm"; chosen = [proc,pest_rewards_confirmdraw] 2778 with
+                // v2_stone_button_out_filled (tradebacking_light + 929-936), "Confirm" p12 centre/top and the reward p11 centre/bottom
+                // (size minus 0/8, y -1). The click target = a rect in confirm 6 with op "Confirm" (hidden until a reward is chosen).
+                check(next == PEST_CONFIRM_IN)
+                fun nine(layer: Int, back: Int, tiles: IntArray) {
+                    fun s(x: Int, y: Int, w: Int, h: Int, wm: Int, hm: Int, xm: Int, ym: Int, sprite: Int) {
+                        sprites += sprite
+                        add(C(next++, 5, x, y, w, h, layer, wm, hm, xm, ym, false, sprite = sprite, tiling = true))
+                    }
+                    s(0, 0, 2, 2, 1, 1, 1, 1, back)
+                    s(0, 0, 9, 9, 0, 0, 0, 0, tiles[0]); s(0, 0, 9, 9, 0, 0, 2, 0, tiles[1])
+                    s(0, 0, 9, 9, 0, 0, 0, 2, tiles[2]); s(0, 0, 9, 9, 0, 0, 2, 2, tiles[3])
+                    s(0, 0, 9, 18, 0, 1, 0, 1, tiles[4]); s(0, 0, 18, 9, 1, 0, 1, 0, tiles[5])
+                    s(0, 0, 9, 18, 0, 1, 2, 1, tiles[6]); s(0, 0, 18, 9, 1, 0, 1, 2, tiles[7])
+                }
+                val inLayer = add(C(next++, 0, 0, 0, 0, 0, 7, 1, 1, 1, 1, false))
+                nine(inLayer, 897, intArrayOf(921, 922, 923, 924, 925, 926, 927, 928))
+                add(C(next++, 4, 0, 0, 0, 0, inLayer, 1, 1, 1, 1, false, font = font(495), text = "Confirm", alignX = 1, alignY = 1,
+                    colour = 0x7f7f7f))
+                check(inLayer + 11 == PEST_CONFIRM_OUT && next == PEST_CONFIRM_OUT)
+                val outLayer = add(C(next++, 0, 0, 0, 0, 0, 7, 1, 1, 1, 1, true))
+                nine(outLayer, TRADEBACKING_LIGHT, STONE_OUT)
+                add(C(next++, 4, 0, -1, 0, 8, outLayer, 1, 1, 1, 1, false, font = font(495), text = "Confirm", alignX = 1, alignY = 0,
+                    shadow = true, colour = 0xff981f))
+                check(next == PEST_CONFIRM_NAME)
+                add(C(next++, 4, 0, -1, 0, 8, outLayer, 1, 1, 1, 1, false, font = font(494), alignX = 1, alignY = 2, shadow = true,
+                    colour = 0xff981f))
+                add(C(next++, 3, 0, 0, 0, 0, PEST_CONFIRM, 1, 1, 1, 1, true, colour = 0, filled = true, opacity = 255,
+                    ops = listOf("Confirm")))
+                extras += "pest rewards (2776) slots=$PEST_FIRST..${PEST_AFTER_SLOTS - 1} (${PEST_SLOTS.size}: stat/charm = icon, name, " +
+                    "3 buttons; item = rect, item, name, cost) | dividers=${PEST_AFTER_SLOTS}..${PEST_CONFIRM_IN - 1} | confirm in=$PEST_CONFIRM_IN " +
+                    "out=$PEST_CONFIRM_OUT name=$PEST_CONFIRM_NAME click=$PEST_CONFIRM_CLICK | scrollbar 4 -> options 3 (scrollHeight $PEST_SCROLL_HEIGHT)"
+                reports += "243 hover colour swaps (cc_colour_swapper), the confirm hover (stone in) and the client-side refuse/select are " +
+                    "server-driven or not rebuilt; points (%if1) and texts are set by the server"
             }
             126 -> {
                 val first = next

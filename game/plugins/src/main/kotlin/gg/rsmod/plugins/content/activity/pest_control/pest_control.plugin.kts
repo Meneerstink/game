@@ -135,6 +135,16 @@ on_button(PC_REWARD_INTERFACE, 94) {
     player.closeInterface(PC_REWARD_INTERFACE)
 }
 
+/** INTERFACES-OSRS-GROOTTE/09: the OSRS reward window (243 port) - cost buttons / item rows, Confirm (the close X is the steelborder's). */
+val OSRS_REWARDS = PestControlRewardsOsrs.iface
+if (OSRS_REWARDS != null) {
+    PestControlRewardsOsrs.clicks.keys.forEach { c ->
+        on_button(OSRS_REWARDS, c) { PestControlRewardsOsrs.click(player, c) }
+    }
+    on_button(OSRS_REWARDS, gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PEST_CONFIRM_CLICK) { PestControlRewardsOsrs.confirm(player) }
+    on_button(OSRS_REWARDS, PestControlRewardsOsrs.CLOSE) { player.closeInterface(OSRS_REWARDS) }
+}
+
 /*
  * Elite void (owner 2026-10-04: Pest Control rewards = OSRS - the elite top and robe cost 200 points each and replace the normal piece).
  * This cache's 2009 reward interface 267 has no elite slot, so the upgrade uses Darkan's route (CommendationExchange.kt: a Void Knight

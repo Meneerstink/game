@@ -179,4 +179,41 @@ class OsrsUiWindowsPortTests {
             ((b[b.size - 17].toInt() and 0xFF) shl 8) or (b[b.size - 16].toInt() and 0xFF)
         assertEquals(17, count)
     }
+
+    @Test fun `pest control rewards keep the OSRS 490x320 and the numbering of PestControlRewardsOsrs`() {
+        val p = port(243)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(490 to 320, c.getValue(0).w to c.getValue(0).h)
+        assertEquals("Void Knights' Reward Options", c.getValue(10).text)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.PEST_FIRST - 3).ops)
+        assertEquals(25, OsrsUiWindowsPort.PEST_SLOTS.size)
+        // [proc,pest_rewards_draw]: attack (0, 3), strength (225, 3), ..., the void seal (225, 344) = OSRS row 31.
+        val seal = OsrsUiWindowsPort.PEST_SLOTS.first { it.key == "VOID_SEAL" }
+        assertEquals(225 to 344, seal.x to seal.y)
+        assertEquals(listOf(148, 231, 454), OsrsUiWindowsPort.PEST_DIVIDERS)
+        val attack = OsrsUiWindowsPort.PEST_BASE.getValue("ATTACK")
+        assertEquals(OsrsUiWindowsPort.PEST_FIRST, attack)
+        assertEquals(197, c.getValue(attack).sprite)
+        assertEquals(listOf("Attack XP: 1 point"), c.getValue(attack + 2).ops)
+        assertEquals(listOf("Attack XP: 100 points"), c.getValue(attack + 4).ops)
+        val mace = OsrsUiWindowsPort.PEST_BASE.getValue("VOID_MACE")
+        assertEquals(3, c.getValue(mace).type)
+        assertEquals(listOf("Void Knight Mace"), c.getValue(mace).ops)
+        assertEquals(1, c.getValue(mace + 1).outline)
+        val spinner = OsrsUiWindowsPort.PEST_BASE.getValue("SPINNER_CHARM")
+        assertEquals(listOf("Spinner Charm x28: 56 points"), c.getValue(spinner + 4).ops)
+        for (s in OsrsUiWindowsPort.PEST_SLOTS) {
+            val b = OsrsUiWindowsPort.PEST_BASE.getValue(s.key)
+            assertTrue((b until b + s.kind.size).all { c.getValue(it).parent == OsrsUiWindowsPort.PEST_OPTIONS }, s.key)
+        }
+        assertEquals(OsrsUiWindowsPort.PEST_OPTIONS, c.getValue(OsrsUiWindowsPort.PEST_SCROLLBAR).scrollbarFor)
+        assertEquals(534, c.getValue(OsrsUiWindowsPort.PEST_OPTIONS).scrollH)
+        assertFalse(c.getValue(OsrsUiWindowsPort.PEST_CONFIRM_IN).hidden)
+        assertTrue(c.getValue(OsrsUiWindowsPort.PEST_CONFIRM_OUT).hidden)
+        assertEquals(OsrsUiWindowsPort.PEST_CONFIRM_OUT, c.getValue(OsrsUiWindowsPort.PEST_CONFIRM_NAME).parent)
+        val click = c.getValue(OsrsUiWindowsPort.PEST_CONFIRM_CLICK)
+        assertEquals(listOf("Confirm"), click.ops); assertTrue(click.hidden); assertEquals(OsrsUiWindowsPort.PEST_CONFIRM, click.parent)
+        assertEquals(OsrsUiWindowsPort.PEST_CONFIRM_CLICK + 1, p.components.size)
+    }
 }
