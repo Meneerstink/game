@@ -37,9 +37,9 @@ object OsrsUiWindowsPort {
     /**
      * Models our cache does not have (or holds a different mesh under the id): converted from OSRS into free model ids by the port
      * tool (table rows "model"). 14205 = the Castle Wars barricade of 58:14/59:14 (ours is a 6-vertex quad); 24206/24207 = the
-     * skulls of the wilderness warning 475:6-9 (INTERFACES-OSRS-GROOTTE/37).
+     * skulls of the wilderness warning 475:6-9 (INTERFACES-OSRS-GROOTTE/37); 3485 / 2348 = the grave monument 272:4/6/8 (35).
      */
-    val MODELS_IMPORT = listOf(14205, 24206, 24207)
+    val MODELS_IMPORT = listOf(14205, 24206, 24207, 3485, 2348)
 
     /** Table key ("script" row in data/cfg/osrsui/interfaces.tsv) of [setOpsScript]. */
     const val SETOPS_SOURCE = 125001

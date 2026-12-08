@@ -830,8 +830,16 @@ object OsrsInterfacePortTool {
             ModernCacheReader(File(SOURCE_CACHE)).use { src ->
                 OsrsUiWindowsPort.MODELS_IMPORT.forEach { osrs ->
                     val local = oldModels[osrs] ?: free[k++]
-                    val decoded = ModernModelDecoder.decode(src.file(7, osrs, 0) ?: error("OSRS model $osrs missing"))
-                    check((decoded.faceTexture?.count { it.toInt() != -1 } ?: 0) == 0 && decoded.texSpaceCount == 0) { "OSRS model $osrs is textured" }
+                    val raw = ModernModelDecoder.decode(src.file(7, osrs, 0) ?: error("OSRS model $osrs missing"))
+                    // INTERFACES-OSRS-GROOTTE/35 (09-12): the grave monument models 3485/2348 are textured; flatten the textured faces
+                    // to the texture's average colour exactly as OsrsLocImportTool does for loc models (rev-667 has no texture space).
+                    val decoded =
+                        if ((raw.faceTexture?.count { it.toInt() != -1 } ?: 0) == 0 && raw.texSpaceCount == 0) {
+                            raw
+                        } else {
+                            println("PLAN model osrs $osrs: textured faces flattened to the textures' average colour")
+                            stripTextures(raw) { tex -> osrsTextureAverageHsl(src.file(9, 0, tex) ?: error("texture $tex missing")) }
+                        }
                     val converted = Rev667ModelEncoder.encode(decoded)
                     val back = Rev667ModelDecoder.decode(converted)
                     check(back.vertexCount == decoded.vertexCount && back.faceCount == decoded.faceCount) { "model $osrs lost geometry" }
