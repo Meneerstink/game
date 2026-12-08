@@ -189,6 +189,32 @@ class OsrsUiWindowsPortTests {
         assertEquals(17, count)
     }
 
+    @Test fun `deposit box keeps the OSRS 425x311 and the numbering of DepositBoxOsrs`() {
+        val p = port(192)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(OsrsUiWindowsPort.DEPOSIT_END, p.components.size)
+        assertEquals(425 to 311, c.getValue(0).w to c.getValue(0).h)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.DEPOSIT_CLOSE).ops)
+        assertEquals("The Bank of Gielinor - Item Deposits", c.getValue(44).text)
+        // worn slots: background, item (hidden until the server sets it), the empty-slot icon (helmet = wornicons,0 = 156).
+        assertEquals(10, c.getValue(OsrsUiWindowsPort.depositWornItem(0)).parent)
+        assertTrue(c.getValue(OsrsUiWindowsPort.depositWornItem(0)).hidden)
+        assertEquals(156, c.getValue(OsrsUiWindowsPort.depositWornIcon(0)).sprite)
+        assertEquals(20, c.getValue(OsrsUiWindowsPort.depositWornItem(10)).parent)
+        val grid = c.getValue(OsrsUiWindowsPort.DEPOSIT_GRID)
+        assertEquals(listOf(24, 16, 8, 162, 248), listOf(grid.parent, grid.x, grid.y, grid.w, grid.h))
+        assertEquals(listOf("Deposit inventory"), c.getValue(OsrsUiWindowsPort.DEPOSIT_INV_BUTTON).ops)
+        assertEquals(listOf("Deposit worn items"), c.getValue(OsrsUiWindowsPort.DEPOSIT_WORN_BUTTON).ops)
+        assertEquals("Set custom quantity", c.getValue(38).ops[1])
+        for (b in 35..39) {
+            val on = c.getValue(OsrsUiWindowsPort.depositQuantityOn(b))
+            assertEquals(b to true, on.parent to on.hidden)
+            assertEquals(4, c.getValue(OsrsUiWindowsPort.depositQuantityOn(b) + 10).type)
+        }
+        assertTrue(c.getValue(OsrsUiWindowsPort.DEPOSIT_MENU_BUTTON).hidden && c.getValue(OsrsUiWindowsPort.DEPOSIT_LOCK_MENU).hidden)
+    }
+
     @Test fun `poh costumes keep the OSRS 500 width and the numbering of PohCostumeOsrs`() {
         val p = port(675)
         val c = p.components.associateBy { it.id }

@@ -17,6 +17,52 @@ on_interface_close(Bank.DEPOSIT_BOX_INTERFACE_ID) {
     gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.onBankClosed(player)
 }
 
+/*
+ * INTERFACES-OSRS-GROOTTE/11: the OSRS deposit box 192 (DepositBoxOsrs). Grid ops 7 / 8 = Eat / Wear as on 11:17; the rest by the
+ * deposit box's own quantity mode.
+ */
+DepositBoxOsrs.iface?.let { box ->
+    on_interface_close(box) {
+        player.closeInterface(dest = InterfaceDestination.TAB_AREA)
+        player.closeInputDialog()
+        gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.onBankClosed(player)
+    }
+    val buttons = listOf(
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_CLOSE,
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_INV_BUTTON,
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_WORN_BUTTON,
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_CONTAINERS_BUTTON,
+    ) + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_QUANTITY.keys + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_WORN.values
+    buttons.forEach { c ->
+        on_button(interfaceId = box, component = c) {
+            DepositBoxOsrs.clickButton(player, c, player.getInteractingOpcode())
+        }
+    }
+    on_button(interfaceId = box, component = gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_GRID) p@{
+        val slot = player.getInteractingSlot()
+        val opcode = player.getInteractingOpcode()
+        val item = player.inventory[slot] ?: return@p
+        if (BankOptions.bankItemAction(opcode) != null && !BankOptions.inventoryItemOptions(player)) return@p
+        when (BankOptions.bankItemAction(opcode)) {
+            BankOptions.BankItemAction.CONSUME -> {
+                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+                player.attr[INTERACTING_ITEM_SLOT] = slot
+                world.plugins.executeItem(player, item.id, 1)
+            }
+            BankOptions.BankItemAction.EQUIP -> {
+                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
+                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
+                player.attr[INTERACTING_ITEM_SLOT] = slot
+                gg.rsmod.game.action.EquipAction.equip(player, item, slot)
+                DepositBoxOsrs.drawWorn(player)
+            }
+            BankOptions.BankItemAction.EMPTY -> {}
+            null -> DepositBoxOsrs.clickGrid(player, slot, opcode)
+        }
+    }
+}
+
 on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 44) {
     player.openInterface(Bank.BANK_HELP_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
 
@@ -184,6 +230,7 @@ on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CH
             player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
             player.attr[INTERACTING_ITEM_SLOT] = slot
             gg.rsmod.game.action.EquipAction.equip(player, item, slot)
+            DepositBoxOsrs.refreshWornIfOpen(player)
             return@p
         }
         BankOptions.BankItemAction.EMPTY -> {

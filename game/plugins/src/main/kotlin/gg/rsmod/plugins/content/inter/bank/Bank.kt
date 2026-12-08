@@ -144,6 +144,14 @@ class Bank {
             }
         }
 
+        /** INTERFACES-OSRS-GROOTTE/11: one worn item into the bank (OSRS deposit box worn slot op "Bank"), as [depositEquipment]. */
+        fun depositWorn(player: Player, index: Int) {
+            val item = player.equipment[index] ?: return
+            if (depositInternal(player, player.equipment, index, item.amount).deposited > 0) {
+                EquipAction.onItemUnequip(player, item.id, index)
+            }
+        }
+
         /**
          * 762:37 / 11:22 'Deposit beast of burden inventory': everything the summoned beast of burden carries goes
          * straight to the bank.
@@ -572,6 +580,11 @@ class Bank {
             }
             // SPELER-20261205-2/08: the deposit box grid (client script 153) bakes in 'Inventory item options' too.
             BankOptions.sendState(player)
+            // INTERFACES-OSRS-GROOTTE/11: the OSRS window 192 (425x311) when the cache has the port.
+            if (DepositBoxOsrs.ported) {
+                DepositBoxOsrs.open(player)
+                return
+            }
             player.openInterface(DEPOSIT_BOX_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
             player.openInterface(INV_INTERFACE_ID, InterfaceDestination.TAB_AREA)
             /*

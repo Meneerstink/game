@@ -59,7 +59,7 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192)
 
     // OSRS sprite groups (RuneLite gameval SpriteID) used by the rebuilt frame scripts.
     const val TRADEBACKING = 297
@@ -754,7 +754,7 @@ object OsrsInterfacePortTool {
         }
         // INTERFACES-OSRS-GROOTTE/10: [clientscript,poh_costumes_init] puts ~steelborder on 675:2 at run time.
         if (osrsUi && group == 675) steelborder(2, "")
-        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }

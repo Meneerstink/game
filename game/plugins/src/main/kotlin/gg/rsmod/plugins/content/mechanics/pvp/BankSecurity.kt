@@ -23,11 +23,14 @@ object BankSecurity {
     /** Owner 2026-09-19: "only 2 tick weapons should cancel the banking of every pker in a dangerous bank". */
     const val BANK_CLOSING_MAX_ATTACK_TICKS = 2
 
-    private val BANKING_INTERFACES =
-        setOf(
+    // INTERFACES-OSRS-GROOTTE/11: + the OSRS deposit box 192 when the cache has the port.
+    private val BANKING_INTERFACES: Set<Int> by lazy {
+        setOfNotNull(
             gg.rsmod.plugins.content.inter.bank.Bank.BANK_INTERFACE_ID,
             gg.rsmod.plugins.content.inter.bank.Bank.DEPOSIT_BOX_INTERFACE_ID,
+            gg.rsmod.plugins.content.inter.bank.DepositBoxOsrs.iface,
         )
+    }
 
     /**
      * Whether an attack by [attacker] on [victim] leaves the victim's bank (or deposit box) open. In a dangerous bank

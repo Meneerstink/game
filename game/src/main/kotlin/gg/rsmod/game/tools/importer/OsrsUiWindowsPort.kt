@@ -195,6 +195,40 @@ object OsrsUiWindowsPort {
     const val BANKBUTTONS_DEPOSIT = 1041
     const val BANKBUTTONS_SEARCH = 1043
 
+    // ---- 192 bank_depositbox (425x311, [clientscript,bank_depositbox_init] 144) ----
+    /** OSRS 192: worn 4, the worn slot layers 10..20 (enum_2737), quiver 21, inventory 24, deposit buttons worn 30 / inv 31 /
+     *  lootingbag 32, quantity_buttons 33, lock_menu 34, quantity 1 35 / 5 36 / 10 37 / X 38 / All 39, menu button 2. */
+    const val DEPOSIT_INVENTORY = 24
+    const val DEPOSIT_QUIVER = 21
+    const val DEPOSIT_MENU_BUTTON = 2
+    const val DEPOSIT_LOCK_MENU = 34
+    const val DEPOSIT_WORN_BUTTON = 30
+    const val DEPOSIT_INV_BUTTON = 31
+    const val DEPOSIT_CONTAINERS_BUTTON = 32
+    /** OSRS worn inventory slot -> slot layer (enum_2737) and its empty-slot icon (enum_904 wornicons,n = sprite 156 + n). */
+    val DEPOSIT_WORN = linkedMapOf(0 to 10, 1 to 11, 2 to 12, 3 to 13, 4 to 14, 5 to 15, 7 to 16, 9 to 17, 10 to 18, 12 to 19, 13 to 20)
+    val DEPOSIT_WORN_ICON = mapOf(0 to 0, 1 to 1, 2 to 2, 3 to 3, 4 to 5, 5 to 6, 7 to 7, 9 to 8, 10 to 9, 12 to 4, 13 to 10)
+    const val WORNICONS = 156
+    const val MISCGRAPHICS_0 = 170
+    const val BANKBUTTONS_WORN = 1042
+    const val BANKBUTTONS_CONTAINERS = 1074
+    /** Quantity button -> OSRS %depositbox_mode ([proc,storage_create_quantitybuttons]: 1 = 0, 5 = 1, 10 = 4, All = 2, X = 3). */
+    val DEPOSIT_QUANTITY = linkedMapOf(35 to 0, 36 to 1, 37 to 4, 38 to 3, 39 to 2)
+    val DEPOSIT_QUANTITY_LABEL = mapOf(35 to "1", 36 to "5", 37 to "10", 38 to "X", 39 to "All")
+    /** The steelborder of frame 1 (43..54, title 44, close last). */
+    const val DEPOSIT_CLOSE = 54
+    const val DEPOSIT_FIRST = 55
+    /** Per worn slot (in [DEPOSIT_WORN] order): background +0, item +1, empty-slot icon +2. */
+    fun depositWornItem(k: Int) = DEPOSIT_FIRST + 3 * k + 1
+    fun depositWornIcon(k: Int) = DEPOSIT_FIRST + 3 * k + 2
+    /** The 4x7 inventory grid layer (667 script 150 / 153: 162x248 = OSRS 42 x 36 cells) at (16, 8) in inventory 24. */
+    const val DEPOSIT_GRID = DEPOSIT_FIRST + 33
+    /** Deposit buttons 30 / 31 / 32: 9 grey tiles + the bankbuttons icon each. */
+    const val DEPOSIT_QUANTITY_FIRST = DEPOSIT_GRID + 1 + 30
+    /** The red "on" layer of quantity button [button] (35..39): 21 components each, as 125. */
+    fun depositQuantityOn(button: Int) = DEPOSIT_QUANTITY_FIRST + 21 * (button - 35) + 10
+    const val DEPOSIT_END = DEPOSIT_QUANTITY_FIRST + 21 * 5
+
     fun append(group: Int, list: MutableList<C>, sprites: MutableSet<Int>, extras: MutableList<String>, reports: MutableList<String>,
                font: (Int) -> Int) {
         var next = list.maxOf { it.id } + 1
@@ -602,6 +636,67 @@ object OsrsUiWindowsPort {
                     " | scrollbar 5 -> items 4 (server sets the scroll height)"
                 reports += "675 tier (treasure-trail tiers) and mode (alternates) buttons hidden; search = a chatbox prompt on the server " +
                     "(OSRS: live result list); the hover trans changes and the button press flash not rebuilt"
+            }
+            192 -> {
+                // bank_depositbox: the steelborder of frame 1 comes from the port tool (43..54). Here what 144 makes at run time.
+                check(next == DEPOSIT_FIRST) { "192 first appended component $next, expected $DEPOSIT_FIRST" }
+                fun hide(id: Int) {
+                    val index = list.indexOfFirst { it.id == id }
+                    val o = list[index]
+                    list[index] = C(o.id, o.type, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, true, o.scrollW, o.scrollH,
+                        o.noClickThrough)
+                }
+                // menu button 2 (settings menu: hide the worn button), lock_menu 34 (slot locks) and the quiver 21: not in 78legacy.
+                hide(DEPOSIT_MENU_BUTTON); hide(DEPOSIT_LOCK_MENU); hide(DEPOSIT_QUIVER)
+                // [proc,wear_initslot] 3282 per worn slot layer: miscgraphics,0 36x36 centred, the item 36x32 at (2, 2) (outline 1,
+                // shadow 0x333333; the server sets object + ops Remove / Bank / Examine, [proc,wear_updateslot] boolean false), the
+                // slot icon 32x32 centred (enum_904) shown while the slot is empty.
+                sprites += MISCGRAPHICS_0
+                for ((wornSlot, layer) in DEPOSIT_WORN) {
+                    withOps(layer, emptyList())
+                    add(C(next++, 5, 0, 0, 36, 36, layer, 0, 0, 1, 1, false, sprite = MISCGRAPHICS_0))
+                    add(C(next++, 5, 2, 2, 36, 32, layer, 0, 0, 0, 0, true, outline = 1, graphicShadow = 0x333333))
+                    val icon = WORNICONS + DEPOSIT_WORN_ICON.getValue(wornSlot)
+                    sprites += icon
+                    add(C(next++, 5, 0, 0, 32, 32, layer, 0, 0, 1, 1, false, sprite = icon))
+                }
+                check(next == DEPOSIT_GRID)
+                add(C(next++, 0, 16, 8, 162, 248, DEPOSIT_INVENTORY, 0, 0, 0, 0, false))
+                // [proc,fossil_driftnet_bottombutton_init] 2133: options_button_off (grey 9-slice) + the bankbuttons icon 29x22 centred.
+                val pos = listOf(
+                    intArrayOf(0, 0, 6, 6, 0, 0, 0, 0), intArrayOf(6, 0, 12, 6, 1, 0, 0, 0), intArrayOf(0, 0, 6, 6, 0, 0, 2, 0),
+                    intArrayOf(0, 6, 6, 12, 0, 1, 0, 0), intArrayOf(6, 6, 12, 12, 1, 1, 0, 0), intArrayOf(0, 6, 6, 12, 0, 1, 2, 0),
+                    intArrayOf(0, 0, 6, 6, 0, 0, 0, 2), intArrayOf(6, 0, 12, 6, 1, 0, 0, 2), intArrayOf(0, 0, 6, 6, 0, 0, 2, 2))
+                fun tiles(parent: Int, tiles: List<Int>) = tiles.forEachIndexed { k, sprite ->
+                    val q = pos[k]
+                    sprites += sprite
+                    add(C(next++, 5, q[0], q[1], q[2], q[3], parent, q[4], q[5], q[6], q[7], false, sprite = sprite, tiling = k % 2 == 1 || k == 4))
+                }
+                for ((b, pair) in listOf(DEPOSIT_WORN_BUTTON to (BANKBUTTONS_WORN to "Deposit worn items"),
+                        DEPOSIT_INV_BUTTON to (BANKBUTTONS_DEPOSIT to "Deposit inventory"),
+                        DEPOSIT_CONTAINERS_BUTTON to (BANKBUTTONS_CONTAINERS to "Deposit beast of burden inventory"))) {
+                    withOps(b, listOf(pair.second))
+                    tiles(b, BUTTON_GREY)
+                    sprites += pair.first
+                    add(C(next++, 5, 0, 0, 29, 22, b, 0, 0, 1, 1, false, sprite = pair.first))
+                }
+                check(next == DEPOSIT_QUANTITY_FIRST)
+                // [proc,storage_main_create_quantitybutton] 2004, as 125: grey layer, red layer (hidden; the server shows the chosen
+                // one), the p12 label.
+                for ((b, label) in DEPOSIT_QUANTITY_LABEL) {
+                    withOps(b, listOf("Default quantity: <col=ff9040>$label</col>") + if (label == "X") listOf("Set custom quantity") else emptyList())
+                    for ((layerHidden, t) in listOf(false to BUTTON_GREY, true to BUTTON_RED)) {
+                        val layer = add(C(next++, 0, 0, 0, 0, 0, b, 1, 1, 1, 1, layerHidden))
+                        tiles(layer, t)
+                    }
+                    add(C(next++, 4, 0, 0, 0, 0, b, 1, 1, 1, 1, false, font = font(495), text = label, alignX = 1, alignY = 1, shadow = true,
+                        colour = 0xff981f))
+                }
+                check(next == DEPOSIT_END)
+                extras += "deposit box (144): worn slots $DEPOSIT_FIRST.. (bg, item, icon each) | grid $DEPOSIT_GRID | deposit buttons " +
+                    "${DEPOSIT_GRID + 1}..${DEPOSIT_QUANTITY_FIRST - 1} | quantity $DEPOSIT_QUANTITY_FIRST..${DEPOSIT_END - 1} (21 each, on +10)"
+                reports += "192 menu button + settings menu (hide 'Deposit worn items'), slot locks (lock_menu) and the quiver slot hidden; " +
+                    "'Empty containers' = our beast of burden deposit (no looting bag in 78legacy); hover trans and drag-to-reorder not rebuilt"
             }
             126 -> {
                 val first = next
