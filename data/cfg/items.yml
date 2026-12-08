@@ -307932,7 +307932,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 14
     attack_speed: 4
     attack_stab: 0
     attack_slash: 0
@@ -307965,7 +307965,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 14
     attack_speed: 4
     attack_stab: 0
     attack_slash: 0

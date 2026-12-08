@@ -61,7 +61,21 @@ object WeaponStyleParamTool {
             25482 to ("Wilderness sword 3" to 5),
             25483 to ("Wilderness sword 4" to 5),
             25494 to ("Twinflame staff" to 1),
+            // CW-BANNER-KLASSE (08-12): Castle Wars Saradomin/Zamorak banner (import N276/03). OSRS Wiki infobox combatstyle = Banner,
+            // speed 4 - the same Wiki page as the 667 Saradomin/Zamorak flag 4037/4039, which carry the 667 banner class 14 and render
+            // set 131 (RENDERS) in this cache.
+            25755 to ("Saradomin banner" to 14),
+            25756 to ("Zamorak banner" to 14),
         )
+
+    const val RENDER_PARAM = 644
+
+    /** Local item id -> 667 render set (param 644: stand/walk/run while wielded), only where the import left none. */
+    val RENDERS: Map<Int, Int> = mapOf(25755 to 131, 25756 to 131)
+
+    /** The int params [main] writes for [id]. */
+    fun params(id: Int): Map<Int, Int> =
+        mapOf(STYLE_PARAM to CLASSES.getValue(id).second) + (RENDERS[id]?.let { mapOf(RENDER_PARAM to it) } ?: emptyMap())
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -75,12 +89,12 @@ object WeaponStyleParamTool {
                 val bytes = library.data(INDEX_ITEMS, id ushr 8, id and 0xFF) ?: error("item $id missing")
                 val text = String(bytes, Charsets.ISO_8859_1)
                 check(name in text) { "item $id does not carry the name '$name'" }
-                val edited = ItemDefCodec.cloneWithOverrides(bytes, emptyMap(), intParams = mapOf(STYLE_PARAM to style))
+                val edited = ItemDefCodec.cloneWithOverrides(bytes, emptyMap(), intParams = params(id))
                 if (edited.contentEquals(bytes)) {
                     println("SAME $id $name already $STYLE_PARAM=$style")
                     return@forEach
                 }
-                println("ITEM $id $name: param $STYLE_PARAM -> $style")
+                println("ITEM $id $name: params ${params(id)}")
                 mutations += CacheMutation(INDEX_ITEMS, id ushr 8, id and 0xFF, edited, "item $id: weapon style set $style (WAPENS-ZONDER-STIJL)", CacheItemProbeTool.sha1(bytes))
             }
         } finally {
