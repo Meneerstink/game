@@ -319,7 +319,7 @@ object QuestsSuite : Conformance.Suite {
     ): String {
         val chat = chatOpen(bot)
         val chatText = if (chat == -1) "none" else "$chat '" + textsOf(run, bot, chat).toSortedMap().values.joinToString(" ").take(120) + "'"
-        return "chatbox=$chatText modal=${bot.interfaces.getModal()} 382=${bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)} lock=${bot.lock}"
+        return "chatbox=$chatText modal=${bot.interfaces.getModal()} 382=${bot.interfaces.isVisible(DangerWarning.ui)} lock=${bot.lock}"
     }
 
     // ---- dialogue driving -----------------------------------------------------------------------------------------------
@@ -426,7 +426,7 @@ object QuestsSuite : Conformance.Suite {
             val p = pending
             if (p != null) {
                 idle = 0
-                if (p.kind == TRAVEL && bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)) {
+                if (p.kind == TRAVEL && bot.interfaces.isVisible(DangerWarning.ui)) {
                     warnCheck(run, entry, where, p, shown = true)
                     pending = null
                 } else if (now >= p.cycle + 2) {
@@ -436,16 +436,16 @@ object QuestsSuite : Conformance.Suite {
                     continue
                 }
             }
-            if (bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)) {
+            if (bot.interfaces.isVisible(DangerWarning.ui)) {
                 conv.opened = true
                 idle = 0
-                val open = openEvent(run, bot, DangerWarning.INTERFACE_ID, chatboxOnly = false)
+                val open = openEvent(run, bot, DangerWarning.ui, chatboxOnly = false)
                 if (open != null && open === lastClicked && sameFor++ < 3) continue
                 lastClicked = open
                 sameFor = 0
                 conv.warnings++
-                conv.transcript += "382 '" + (textsOf(run, bot, DangerWarning.INTERFACE_ID, chatboxOnly = false)[DangerWarning.BODY] ?: "").take(60) + "' -> Enter"
-                Bots.inject(bot, ResumePauseButtonMessage(DangerWarning.INTERFACE_ID, DangerWarning.ENTER, -1))
+                conv.transcript += "382 '" + (textsOf(run, bot, DangerWarning.ui, chatboxOnly = false)[DangerWarning.body()] ?: "").take(60) + "' -> Enter"
+                Bots.inject(bot, ResumePauseButtonMessage(DangerWarning.ui, DangerWarning.enterComponent(), -1))
                 pending = Pending(now, ENTER, Tile(bot.tile), null)
                 continue
             }
@@ -522,7 +522,7 @@ object QuestsSuite : Conformance.Suite {
         val animated = run.recording.of(bot.username, "out").any { it.cycle in p.cycle..p.cycle + 2 && it.text.startsWith("anim id=$anim ") }
         val moved = bot.tile.height != p.from.height || bot.tile.getDistance(p.from) > 10
         val chat = chatOpen(bot)
-        val warn = bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)
+        val warn = bot.interfaces.isVisible(DangerWarning.ui)
         val ok = (animated || moved) && chat == -1 && !warn
         val detail =
             "teleport anim $anim within 2 ticks=$animated, moved=$moved (from ${p.from.x},${p.from.z},${p.from.height} now ${bot.tile.x},${bot.tile.z},${bot.tile.height}), " +
@@ -924,7 +924,7 @@ object QuestsSuite : Conformance.Suite {
             wait(1)
             ticks++
             heal(bot)
-            if (bot.interfaces.isVisible(DangerWarning.INTERFACE_ID) || chatOpen(bot) != -1) {
+            if (bot.interfaces.isVisible(DangerWarning.ui) || chatOpen(bot) != -1) {
                 val conv = converse(run, bot, entry, "$where (after the kill)", Policy(quest, travel = { true }), maxTicks = 20)
                 warnings += conv.warnings
                 continue
@@ -947,7 +947,7 @@ object QuestsSuite : Conformance.Suite {
         )
         // The return trip (Elvarg) and anything else the kill queued.
         wait(2)
-        if (bot.interfaces.isVisible(DangerWarning.INTERFACE_ID) || chatOpen(bot) != -1) {
+        if (bot.interfaces.isVisible(DangerWarning.ui) || chatOpen(bot) != -1) {
             val conv = converse(run, bot, entry, "$where (after the kill)", Policy(quest, travel = { true }), maxTicks = 30)
             warnings += conv.warnings
         }
@@ -971,8 +971,8 @@ object QuestsSuite : Conformance.Suite {
         // The quest's own trip to the next step (owner 2026-10-09) waits until the player may teleport (Deadman: 7 seconds after a
         // hit), so it can open after the step's conversation ended: answer it like a player would.
         var n = 0
-        while (n++ < 14 && chatOpen(bot) == -1 && !bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)) wait(1)
-        if (chatOpen(bot) != -1 || bot.interfaces.isVisible(DangerWarning.INTERFACE_ID)) {
+        while (n++ < 14 && chatOpen(bot) == -1 && !bot.interfaces.isVisible(DangerWarning.ui)) wait(1)
+        if (chatOpen(bot) != -1 || bot.interfaces.isVisible(DangerWarning.ui)) {
             converse(run, bot, entry, "step $stage (trip on)", Policy(quest, travel = { true }), maxTicks = 30)
         }
         val now = quest.stage(bot)
@@ -982,7 +982,7 @@ object QuestsSuite : Conformance.Suite {
         run.expectTrue(entry, "$where: no lock left", bot.lock == LockState.NONE, "lock ${bot.lock}")
         val modal = bot.interfaces.getModal()
         run.expectTrue(
-            entry, "$where: no dialogue or window left open", chatOpen(bot) == -1 && !bot.interfaces.isVisible(DangerWarning.INTERFACE_ID) && (modal == -1 || (finished && modal == QUEST_COMPLETE)),
+            entry, "$where: no dialogue or window left open", chatOpen(bot) == -1 && !bot.interfaces.isVisible(DangerWarning.ui) && (modal == -1 || (finished && modal == QUEST_COMPLETE)),
             describeScreen(run, bot),
         )
         if (finished) {
@@ -1919,7 +1919,7 @@ object ClassicQuests {
                 wait(1)
             }
             wait(3)
-            if (bot.interfaces.isVisible(DangerWarning.INTERFACE_ID) || chatOpen(bot) != -1) converse(run, bot, entry, where, answers(emptyList()), maxTicks = 30)
+            if (bot.interfaces.isVisible(DangerWarning.ui) || chatOpen(bot) != -1) converse(run, bot, entry, where, answers(emptyList()), maxTicks = 30)
             if (target.isSpawned() && !target.isDead()) "npc ${act.npc} not killed in 200 ticks (attack option $op)" else null
         }
 

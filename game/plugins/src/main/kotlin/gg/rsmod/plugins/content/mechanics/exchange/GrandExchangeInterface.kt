@@ -354,7 +354,14 @@ object GrandExchangeInterface {
         player: Player,
         service: GrandExchangeService,
         slot: Int,
-    ) = player.write(slotMessage(slot, service.offerInSlot(username(player), slot)))
+    ) {
+        player.write(slotMessage(slot, service.offerInSlot(username(player), slot)))
+        // INTERFACES-OSRS-GROOTTE/06: an open OSRS Collection Box follows every offer update and payout.
+        if (GrandExchangeCollectBox.isOpen(player)) {
+            GrandExchangeCollectBox.draw(player, service, slot)
+            GrandExchangeCollectBox.drawButtons(player, service)
+        }
+    }
 
     fun refreshAll(
         player: Player,
@@ -893,6 +900,7 @@ object GrandExchangeInterface {
         index: Int,
         op1: Boolean,
         returnToIndex: Boolean = false,
+        toBank: Boolean = false,
     ): Boolean {
         val service = service(player) ?: return false
         val username = username(player)
@@ -903,12 +911,13 @@ object GrandExchangeInterface {
         val itemId = if (coins) Items.COINS_995 else offer.itemId
         val amount = minOf(owed, Int.MAX_VALUE.toLong()).toInt()
         val def = player.world.definitions.get(ItemDef::class.java, itemId)
-        val deliverId = if (coins) itemId else collectedId(def, amount, op1)
-        val added = player.inventory.add(deliverId, amount, assureFullInsertion = false).completed
+        // INTERFACES-OSRS-GROOTTE/06: the OSRS box's per-item "Bank" (op 3) puts the item itself in the bank (as [collectAll]).
+        val deliverId = if (coins || toBank) itemId else collectedId(def, amount, op1)
+        val added = if (toBank) addToBank(player, itemId, amount) else player.inventory.add(deliverId, amount, assureFullInsertion = false).completed
         val leftover = owed - added
         if (leftover > 0) {
             service.restoreCollectable(offer.id, if (coins) leftover else 0, if (coins) 0 else leftover.toInt())
-            player.message(noSpaceMessage(player, deliverId))
+            player.message(if (toBank) gg.rsmod.plugins.content.inter.bank.Bank.BANK_FULL_MESSAGE else noSpaceMessage(player, deliverId))
         }
         // 2009scape collect: GE_COLLECT_COINS / GE_COLLECT_ITEMS, GE_TRADE_ERROR when nothing fitted.
         player.playSound(
@@ -1059,6 +1068,10 @@ object GrandExchangeInterface {
         }
         val service = service(player) ?: return
         resumeHeld(player, service)
+        if (GrandExchangeCollectBox.ported) {
+            GrandExchangeCollectBox.open(player, service)
+            return
+        }
         player.openInterface(COLLECTION_BOX, InterfaceDestination.MAIN_SCREEN)
         sendButtons(player, COLLECTION_BOX_BUTTONS)
         for (slot in 0 until GrandExchangeService.SLOTS) {

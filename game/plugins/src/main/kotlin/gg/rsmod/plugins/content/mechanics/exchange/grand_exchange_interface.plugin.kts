@@ -163,6 +163,28 @@ on_button(GE.MAIN, GE.INDEX_LAYER) {
     GE.pressButton(player, GE.INDEX_BUTTONS, player.getInteractingSlot(), op2 = player.getInteractingOpcode() == GE.OPCODE_OP2)
 }
 
+/** INTERFACES-OSRS-GROOTTE/06: the OSRS Collection Box (402 port) - collect items (op 1/2 inventory, op 3 bank, op 10 examine) and the buttons. */
+val COLLECT_BOX = GrandExchangeCollectBox.iface
+if (GrandExchangeCollectBox.ported && COLLECT_BOX != null) {
+    GrandExchangeCollectBox.itemComponents.forEach { c ->
+        on_button(interfaceId = COLLECT_BOX, component = c) {
+            val (slot, index) = GrandExchangeCollectBox.itemAt(c) ?: return@on_button
+            when (gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.opOf(player.getInteractingOpcode())) {
+                1 -> GE.collect(player, slot, index, op1 = true)
+                2 -> GE.collect(player, slot, index, op1 = false)
+                3 -> GE.collect(player, slot, index, op1 = false, toBank = true)
+                10 -> {
+                    val service = GE.service(player) ?: return@on_button
+                    val item = GE.collectItems(world.definitions, service.offerInSlot(GE.username(player), slot))[index] ?: return@on_button
+                    world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id)?.examine?.let { player.message(it) }
+                }
+            }
+        }
+    }
+    on_button(interfaceId = COLLECT_BOX, component = GrandExchangeCollectBox.COLLECT_INV) { GE.collectAll(player, toBank = false) }
+    on_button(interfaceId = COLLECT_BOX, component = GrandExchangeCollectBox.COLLECT_BANK) { GE.collectAll(player, toBank = true) }
+}
+
 on_button(GE.COLLECTION_BOX, GE.COLLECTION_BOX_LAYER) {
     GE.pressButton(player, GE.COLLECTION_BOX_BUTTONS, player.getInteractingSlot(), op2 = player.getInteractingOpcode() == GE.OPCODE_OP2)
 }

@@ -28,6 +28,28 @@ object DangerWarning {
     const val DONT_ASK = 31
     const val DONT_ASK_TEXT = 32
 
+    /**
+     * INTERFACES-OSRS-GROOTTE/08: the OSRS wilderness_warningscreen (475, 375x245, OsrsUiWindowsPort 475) when the cache has the port
+     * (data/cfg/osrsui/interfaces.tsv), else 382. Its yes/no/toggle are ordinary buttons that feed the waiting queue a
+     * ResumePauseButtonMessage of [ui] - the same answers the 382 pause buttons give.
+     */
+    val osrs: Int? get() = gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces.of(475)
+    val ui: Int get() = osrs ?: INTERFACE_ID
+    const val OSRS_MESSAGE = 10
+    const val OSRS_YES = 11
+    const val OSRS_NO = 12
+    const val OSRS_TOGGLE = 13
+    const val OSRS_CLOSE = 27
+    const val OSRS_YES_TEXT = 29
+    const val OSRS_TOGGLE_ON = 33
+    const val OSRS_TOGGLE_OFF = 34
+
+    fun body(): Int = if (osrs != null) OSRS_MESSAGE else BODY
+    fun enterText(): Int = if (osrs != null) OSRS_YES_TEXT else ENTER_TEXT
+    fun isEnter(component: Int): Boolean = if (osrs != null) component == OSRS_YES else component == ENTER || component == ENTER_HOVER
+    fun enterComponent(): Int = if (osrs != null) OSRS_YES else ENTER
+    fun isToggle(component: Int): Boolean =if (osrs != null) component == OSRS_TOGGLE else component == DONT_ASK
+
     /** 382:21, the Enter button's label: the cache's "Enter Wilderness" said so for every Dangerous place, the desert too. */
     const val ENTER_TEXT = 21
 
@@ -134,7 +156,7 @@ object DangerWarning {
         walk: Boolean,
     ): Boolean {
         if (!needsWarning(player, from, to)) return false
-        if (player.isInterfaceVisible(INTERFACE_ID)) return true
+        if (player.isInterfaceVisible(ui)) return true
         open?.invoke(player, destination, walk)
         return true
     }

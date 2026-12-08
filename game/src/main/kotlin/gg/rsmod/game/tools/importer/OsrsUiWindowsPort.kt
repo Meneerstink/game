@@ -29,6 +29,24 @@ object OsrsUiWindowsPort {
     /** Table key ("script" row in data/cfg/osrsui/interfaces.tsv) of [setOpsScript]. */
     const val SETOPS_SOURCE = 125001
 
+    /** Table key of [itemSetScript] (451 item sets: trans + op 1 per set). */
+    const val ITEMSET_SOURCE = 451001
+
+    /** 451 itemsets: static set slots (the GE has 115 sets; GeItemSetPortTests keeps them within this). */
+    const val ITEMSET_SLOTS = 120
+
+    /** Table key of [barScript] (402 Collection Box status bar). */
+    const val BAR_SOURCE = 402001
+
+    /** 402 ge_collect: OSRS slot layers collect_0..7 and the components appended per slot (see append 402). */
+    val COLLECT_SLOTS = (5..12).toList()
+    const val COLLECT_PER_SLOT = 23
+    const val GE_ITEMBACKDROP = 1120
+    const val GE_SMALLICONS_BUY = 1118
+    const val GE_SMALLICONS_SELL = 1119
+    val BORDERS_SLIM = (987..994).toList()
+    const val COMBATBOXESMED = 812
+
     const val TRADEBACKING_LIGHT = 1040
     val STONE_OUT = intArrayOf(929, 930, 931, 932, 933, 934, 935, 936)
     const val STEELBORDER2_0 = 314
@@ -189,6 +207,142 @@ object OsrsUiWindowsPort {
                     "(mute 10, ignore 11: rect, on, off, text = 4 each) | rules=$rules..${next - 1} (rule r: rect $rules + 3r, key, text; ${RULES.size} rules)"
                 reports += "875 name typing (onKey 5088), recent chat (onChatTransmit) and button/rule hover not rebuilt - the server asks the name and fills it"
             }
+            402 -> {
+                // ge_collect (Collection Box, 460x247) - [proc,ge_collect_initslot] 789 per slot layer 5..12 (100x74), in creation order:
+                // tradebacking_light tile; ge_itembackdrop,0 (1120) 40x36 at (8, h-44) and (w-48, h-44); the two items 36x32 at (10, h-42)
+                // and (w-46, h-42) (outline 1, shadow 0x333333; hidden until the server sets an object + ops, [proc,ge_collect_drawitem]);
+                // [proc,stonepanel](-1) = v2_borders_slim,0..7 (987-994); the status bar ([proc,ge_status_drawbar] 812): black outline
+                // (8,8 w-60 x 18), dark fill (9,9 w-62 x 16, trans 200), the bar (9,9 0 x 16, colour/width by [BAR_SOURCE]), two shadow
+                // strips; the buy/sell icon box (w-50,8 20x18: dark fill + ge_smallicons,6/7 1118/1119) and the item model box (w-28,8).
+                // collect_inv 3 / collect_bank 4 ([proc,ge_collect_all_init] 141): combatboxesmed,0 (812) + p11 centred text, op 1.
+                val first = next
+                for (slot in COLLECT_SLOTS) {
+                    val w = 100; val h = 74; val bar = w - 60
+                    fun g(x: Int, y: Int, gw: Int, gh: Int, sprite: Int = -1, tiling: Boolean = false, wm: Int = 0, hm: Int = 0,
+                          hidden: Boolean = false, ops: List<String> = emptyList(), outline: Int = 0, shadow: Int = 0) {
+                        if (sprite >= 0) sprites += sprite
+                        add(C(next++, 5, x, y, gw, gh, slot, wm, hm, 0, 0, hidden, sprite = sprite, tiling = tiling, ops = ops,
+                            outline = outline, graphicShadow = shadow))
+                    }
+                    fun r(x: Int, y: Int, rw: Int, rh: Int, filled: Boolean, opacity: Int, hidden: Boolean = false) =
+                        add(C(next++, 3, x, y, rw, rh, slot, 0, 0, 0, 0, hidden, colour = 0, filled = filled, opacity = opacity))
+                    g(0, 0, 0, 0, TRADEBACKING_LIGHT, tiling = true, wm = 1, hm = 1)
+                    g(8, h - 44, 40, 36, GE_ITEMBACKDROP); g(w - 48, h - 44, 40, 36, GE_ITEMBACKDROP)
+                    val itemOps = listOf("Collect", "", "Bank") + List(6) { "" } + "Examine"
+                    g(10, h - 42, 36, 32, hidden = true, ops = itemOps, outline = 1, shadow = 0x333333)
+                    g(w - 46, h - 42, 36, 32, hidden = true, ops = itemOps, outline = 1, shadow = 0x333333)
+                    val iw = w - 32; val ih = h - 32
+                    g(16, -13, iw, 32, BORDERS_SLIM[0], tiling = true); g(16, h - 20, iw, 32, BORDERS_SLIM[2], tiling = true)
+                    g(-14, 16, 32, ih, BORDERS_SLIM[1], tiling = true); g(w - 20, 16, 32, ih, BORDERS_SLIM[3], tiling = true)
+                    g(0, 0, 32, 32, BORDERS_SLIM[4]); g(iw, 0, 32, 32, BORDERS_SLIM[5])
+                    g(0, ih, 32, 32, BORDERS_SLIM[6]); g(iw, ih, 32, 32, BORDERS_SLIM[7])
+                    r(8, 8, bar, 18, false, 0)
+                    r(9, 9, bar - 2, 16, true, 200)
+                    r(9, 9, 0, 16, true, 0, hidden = true)
+                    r(9, 9, bar - 2, 3, true, 200)
+                    r(9, 12, 3, 13, true, 200)
+                    r(w - 50, 8, 20, 18, true, 200)
+                    g(w - 50, 8, 20, 18, GE_SMALLICONS_BUY, hidden = true)
+                    g(w - 50, 8, 20, 18, GE_SMALLICONS_SELL, hidden = true)
+                    r(w - 28, 8, 20, 18, true, 200)
+                    add(C(next++, 6, w - 28, 8, 20, 18, slot, 0, 0, 0, 0, true))
+                }
+                check(next - first == COLLECT_SLOTS.size * COLLECT_PER_SLOT) { "402 slot components ${next - first}" }
+                val buttons = next
+                for ((b, pair) in listOf(3 to ("Inventory" to "Collect to inventory"), 4 to ("Bank" to "Collect to bank"))) {
+                    withOps(b, listOf(pair.second))
+                    sprites += COMBATBOXESMED
+                    add(C(next++, 5, 0, 0, 0, 0, b, 1, 1, 0, 0, false, sprite = COMBATBOXESMED))
+                    add(C(next++, 4, 0, 0, 0, 0, b, 1, 1, 0, 0, false, font = font(494), text = pair.first, alignX = 1, alignY = 1, shadow = true,
+                        colour = 0x7f7f7f))
+                }
+                extras += "collect slots (789) components=$first..${buttons - 1} (OSRS slot layer 5+s: $COLLECT_PER_SLOT each from $first + " +
+                    "${COLLECT_PER_SLOT}s: +3 left item, +4 right item, +15 bar, +19 buy icon, +20 sell icon, +22 model) | buttons inv=$buttons..${buttons + 1} " +
+                    "bank=${buttons + 2}..${buttons + 3} (graphic, text)"
+                reports += "402 tooltip (Buying/Selling + n / total, tooltip_mouserepeat), item backdrop hover swap (ge_itembackdrop,1) and " +
+                    "'Lots!' text not rebuilt; the server writes the offer line in the item op base"
+            }
+            475 -> {
+                // wilderness_warningscreen (375x245). [proc,stoneborder] 711 on the frame 475:2 (title "", int 0 = with close button):
+                // tradebacking (297) at 1,1 (w-2 x h-2), the title text, v2_stone_borders corners 4-7 (824-827), edges 0-3 (820-823),
+                // the title bar 9/10/8 (829/830/828) and v2_stone_close_button,0 (831) 16x16 at (w-26, 10), op Close.
+                val w = 375; val h = 245
+                val frame = next
+                fun s(x: Int, y: Int, sw: Int, sh: Int, sprite: Int, p: Int = 2, wm: Int = 0, hm: Int = 0, xm: Int = 0, ym: Int = 0,
+                      hidden: Boolean = false, ops: List<String> = emptyList()) {
+                    sprites += sprite
+                    add(C(next++, 5, x, y, sw, sh, p, wm, hm, xm, ym, hidden, sprite = sprite, tiling = true, ops = ops))
+                }
+                s(1, 1, w - 2, h - 2, 297)
+                add(C(next++, 4, 6, 6, w - 12, 23, 2, 0, 0, 0, 0, false, font = font(496), text = "", alignX = 1, alignY = 1, shadow = true,
+                    colour = 0xff981f))
+                s(0, 0, 32, 32, 824); s(w - 32, 0, 32, 32, 825); s(0, h - 32, 32, 32, 826); s(w - 32, h - 32, 32, 32, 827)
+                s(32, -13, w - 64, 32, 820); s(32, h - 20, w - 64, 32, 822); s(-13, 32, 32, h - 64, 821); s(w - 20, 32, 32, h - 64, 823)
+                s(0, 17, 32, 32, 829); s(w - 32, 17, 32, 32, 830); s(11, 15, w - 22, 32, 828)
+                val close = next
+                s(w - 26, 10, 16, 16, 831, ops = listOf("Close"))
+                // yes 475:11 / no 475:12 (90x56): [proc,cws_init_button] 1436 = wild_ditch_sign_button,0 (833, size minus 0, centred) +
+                // b12 0xc8c8c8 shadowed centred text (size minus 6), op 1 = the label ("Enter Wilderness" / "Don't go", cws_init args).
+                val buttons = next
+                for ((b, label) in listOf(11 to "Enter Wilderness", 12 to "Don't go")) {
+                    withOps(b, listOf(label))
+                    s(0, 0, 0, 0, 833, p = b, wm = 1, hm = 1, xm = 1, ym = 1)
+                    add(C(next++, 4, 0, 0, 6, 6, b, 1, 1, 1, 1, false, font = font(496), text = label, alignX = 1, alignY = 1, shadow = true,
+                        colour = 0xc8c8c8))
+                }
+                // toggle 475:13 ([clientscript,cws_init] 1435): a hidden rect, warning_icons,1 (941, warning on - op "Disable warning") or
+                // ,2 (942, off - op "Enable warning") 19x19 left/centre ([proc,cws_set_toggle] 1439) - both, the server hides one - and
+                // "Don't ask me this again" p12 0xff981f right/centre. Its width is parawidth + 26 at run time: fixed 160 here, centred.
+                val t = list.indexOfFirst { it.id == 13 }
+                list[t].let { o -> list[t] = C(o.id, 0, o.x, o.y, 160, o.h, o.parent, 0, o.hMode, 1, o.yMode, o.hidden) }
+                val toggle = next
+                add(C(next++, 3, 0, 0, 0, 0, 13, 1, 1, 0, 0, true, colour = 0xffffff, filled = true))
+                s(0, 0, 19, 19, 941, p = 13, ym = 1)
+                s(0, 0, 19, 19, 942, p = 13, ym = 1, hidden = true)
+                add(C(next++, 4, 0, 0, 0, 0, 13, 1, 1, 2, 1, false, font = font(495), text = "Don't ask me this again", alignX = 2, alignY = 1,
+                    shadow = true, colour = 0xff981f))
+                extras += "stoneborder frame=$frame..${buttons - 1} close=$close (op Close) | buttons yes=$buttons..${buttons + 1} " +
+                    "no=${buttons + 2}..${buttons + 3} (graphic, text) | toggle rect=$toggle on=${toggle + 1} off=${toggle + 2} text=${toggle + 3}"
+                reports += "475 button/close/toggle hover swaps (wild_ditch_sign_button,1, cc_colour_swapper) not rebuilt; toggle width fixed 160"
+            }
+            451 -> {
+                // itemsets (400x294). [proc,itemsets_build_sets] 8020: per set a graphic 36x32 in the itemlist 451:2 (364x214), outline 1,
+                // shadow 0x333333, op 10 Examine; [proc,itemsets_draw] 8023 sets op 1 Pack / Contents and trans 0 / 130 ([ITEMSET_SOURCE]
+                // from the server); [proc,script8024] lays them out 8 per row: x = (364 - 8*36)/7 + 36 = 46 per column, 48 per row,
+                // scroll height = last row + 32. [ITEMSET_SLOTS] static slots, hidden; the server sets object, ops and position.
+                val first = next
+                for (i in 0 until ITEMSET_SLOTS) add(C(next++, 5, 46 * (i % 8), 48 * (i / 8), 36, 32, 2, 0, 0, 0, 0, true,
+                    ops = listOf("Pack") + List(8) { "" } + "Examine", outline = 1, graphicShadow = 0x333333))
+                list.first { it.id == 2 }.scrollH = 48 * ((ITEMSET_SLOTS - 1) / 8) + 32
+                list.first { it.id == 3 }.scrollbarFor = 2
+                // filter_button 451:7 (140x20): [proc,v2_stone_button_filled] 134 = tradebacking (297, size minus 2, centred) +
+                // v2_stone_button,0..7 (913-920); then the p12 text, size minus 10, centred ([clientscript,itemsets_init] 822).
+                val filter = next
+                withOps(7, listOf("Filter"))
+                fun s(x: Int, y: Int, sw: Int, sh: Int, wm: Int, hm: Int, xm: Int, ym: Int, sprite: Int) {
+                    sprites += sprite
+                    add(C(next++, 5, x, y, sw, sh, 7, wm, hm, xm, ym, false, sprite = sprite, tiling = true))
+                }
+                val bw = 140; val bh = 20
+                s(0, 0, 2, 2, 1, 1, 1, 1, 297)
+                s(0, 0, 9, 9, 0, 0, 0, 0, 913); s(bw - 9, 0, 9, 9, 0, 0, 0, 0, 914)
+                s(0, bh - 9, 9, 9, 0, 0, 0, 0, 915); s(bw - 9, bh - 9, 9, 9, 0, 0, 0, 0, 916)
+                s(0, 9, 9, bh - 18, 0, 0, 0, 0, 917); s(9, 0, bw - 18, 9, 0, 0, 0, 0, 918)
+                s(bw - 9, 9, 9, bh - 18, 0, 0, 0, 0, 919); s(9, bh - 9, bw - 18, 9, 0, 0, 0, 0, 920)
+                add(C(next++, 4, 10, 0, 10, 0, 7, 1, 1, 1, 1, false, font = font(495), text = "Show <col=ffffff>craftable <col=ff981f>sets",
+                    alignX = 1, alignY = 1, shadow = true, colour = 0xff981f))
+                // [clientscript,itemsets_info_init] 2795 on 451:8.
+                val info = list.indexOfFirst { it.id == 8 }
+                list[info].let { o ->
+                    list[info] = C(o.id, 4, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, o.hidden, font = o.font,
+                        text = "Click on the sets above to pack your items into the set.<br>Click on sets in your inventory to unpack them.",
+                        lineHeight = o.lineHeight, alignX = o.alignX, alignY = o.alignY, shadow = o.shadow, colour = o.colour)
+                }
+                extras += "item sets (8020) components=$first..${filter - 1} (set i = $first + i, $ITEMSET_SLOTS) | filter button 7: " +
+                    "frame $filter..${next - 2}, text ${next - 1} | scrollbar 3 -> list 2"
+                reports += "451 filter text hover swap (v2_stone_button_change_in) and pack click flash (cc_settrans_temporarily) not rebuilt; " +
+                    "list scroll height fixed at $ITEMSET_SLOTS sets (OSRS: the shown sets)"
+            }
             126 -> {
                 val first = next
                 for (t in SIDE_TOOLS) {
@@ -202,6 +356,56 @@ object OsrsUiWindowsPort {
                 reports += "126 stone buttons: mouse-over swap to v2_stone_button_in (2751 onMouseRepeat) not rebuilt"
             }
         }
+    }
+
+    /**
+     * [BAR_SOURCE] (int component, int width, int colour): IF_SETSIZE(width, 16, abs, abs) + IF_SETCOLOUR - [proc,ge_status_drawbar]
+     * 812 (cc_setsize + cc_setcolour) for a static bar; 667 has no server IF_SETSIZE. Same encoding as [setOpsScript].
+     */
+    fun barScript(): ByteArray {
+        val out = ByteArrayOutputStream()
+        fun u16(v: Int) { out.write(v ushr 8 and 0xFF); out.write(v and 0xFF) }
+        fun i32(v: Int) { u16(v ushr 16); u16(v and 0xFFFF) }
+        val pushConstantInt = 0; val ret = 21; val pushIntLocal = 33; val ifSetSize = 2001; val ifSetColour = 2101
+        out.write(0) // no name
+        val ops = listOf(
+            pushIntLocal to 1, pushConstantInt to 16, pushConstantInt to 0, pushConstantInt to 0, pushIntLocal to 0, ifSetSize to 0,
+            pushIntLocal to 2, pushIntLocal to 0, ifSetColour to 0, ret to 0)
+        for ((opcode, operand) in ops) {
+            u16(opcode)
+            if (opcode >= 150 || opcode == ret) out.write(operand and 0xFF) else i32(operand)
+        }
+        i32(ops.size)
+        u16(3); u16(0); u16(0) // int / string / long locals
+        u16(3); u16(0); u16(0) // int / string / long args
+        out.write(0) // switch tables
+        u16(1)
+        return out.toByteArray()
+    }
+
+    /**
+     * [ITEMSET_SOURCE] (int component, int trans, string op1): IF_SETTRANS (2103) + IF_SETOP 1 - [proc,itemsets_draw] 8023
+     * (cc_settrans 0 / 130 + cc_setop(1, "Pack" / "Contents")). Same encoding as [setOpsScript].
+     */
+    fun itemSetScript(): ByteArray {
+        val out = ByteArrayOutputStream()
+        fun u16(v: Int) { out.write(v ushr 8 and 0xFF); out.write(v and 0xFF) }
+        fun i32(v: Int) { u16(v ushr 16); u16(v and 0xFFFF) }
+        val pushConstantInt = 0; val ret = 21; val pushIntLocal = 33; val pushStringLocal = 35; val ifSetTrans = 2103; val ifSetOp = 2300
+        out.write(0) // no name
+        val ops = listOf(
+            pushIntLocal to 1, pushIntLocal to 0, ifSetTrans to 0,
+            pushStringLocal to 0, pushConstantInt to 1, pushIntLocal to 0, ifSetOp to 0, ret to 0)
+        for ((opcode, operand) in ops) {
+            u16(opcode)
+            if (opcode >= 150 || opcode == ret) out.write(operand and 0xFF) else i32(operand)
+        }
+        i32(ops.size)
+        u16(2); u16(1); u16(0) // int / string / long locals
+        u16(2); u16(1); u16(0) // int / string / long args
+        out.write(0) // switch tables
+        u16(1)
+        return out.toByteArray()
     }
 
     /** [SETOPS_SOURCE] (int component, string op1, string op2, string op3, string op4): IF_SETOP 1..4 (an empty op is not shown). */

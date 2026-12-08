@@ -59,7 +59,7 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
-    val OSRSUI = listOf(125, 126, 211, 875)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475)
 
     // OSRS sprite groups (RuneLite gameval SpriteID) used by the rebuilt frame scripts.
     const val TRADEBACKING = 297
@@ -752,7 +752,7 @@ object OsrsInterfacePortTool {
             extras += "summary texts components=$summaryFirst..${next - 1} (left, right)"
             extras += "back=$back"
         }
-        if (osrsUi && group in setOf(125, 126, 211, 875)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }
@@ -792,7 +792,8 @@ object OsrsInterfacePortTool {
         val bridgeBytes = if (args.first() == "dmm2-ui") linkedMapOf(
             Dmm2WindowPort.LAYOUT_SOURCE to Dmm2WindowPort.layoutScript(),
             Dmm2WindowPort.CONTROL_SOURCE to Dmm2WindowPort.controlScript())
-            else if (raid == "osrsui") linkedMapOf(OsrsUiWindowsPort.SETOPS_SOURCE to OsrsUiWindowsPort.setOpsScript()) else emptyMap()
+            else if (raid == "osrsui") linkedMapOf(OsrsUiWindowsPort.SETOPS_SOURCE to OsrsUiWindowsPort.setOpsScript(),
+                OsrsUiWindowsPort.BAR_SOURCE to OsrsUiWindowsPort.barScript(), OsrsUiWindowsPort.ITEMSET_SOURCE to OsrsUiWindowsPort.itemSetScript()) else emptyMap()
         var newScripts = 0
         val bridgeIds = bridgeBytes.keys.associateWith { source ->
             previous.firstOrNull { it[0] == "script" && it[1] == source.toString() }?.get(2)?.toInt() ?: (firstScript + newScripts++)

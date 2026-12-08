@@ -93,6 +93,85 @@ class OsrsUiWindowsPortTests {
         assertEquals(72 + 3 * 18, p.components.size)
     }
 
+    /** INTERFACES-OSRS-GROOTTE/06: OSRS Collection Box 402 keeps the numbering of GrandExchangeCollectBox (slots from 26, 23 each). */
+    @Test fun `collection box keeps the OSRS size and the numbering of GrandExchangeCollectBox`() {
+        val p = port(402)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(460 to 247, c.getValue(1).w to c.getValue(1).h)
+        assertEquals(listOf("Close"), c.getValue(25).ops)
+        assertEquals(23, OsrsUiWindowsPort.COLLECT_PER_SLOT)
+        for (s in 0 until 8) {
+            val layer = 5 + s
+            val base = 26 + 23 * s
+            assertEquals(100 to 74, c.getValue(layer).w to c.getValue(layer).h)
+            assertTrue((base until base + 23).all { c.getValue(it).parent == layer }, "slot $s parent")
+            for (item in listOf(c.getValue(base + 3), c.getValue(base + 4))) {
+                assertEquals(5, item.type); assertTrue(item.hidden); assertEquals(36 to 32, item.w to item.h)
+                assertEquals("Examine", item.ops[9]); assertEquals(1, item.outline)
+            }
+            assertEquals(10 to 32, c.getValue(base + 3).x to c.getValue(base + 3).y)
+            assertEquals(54 to 32, c.getValue(base + 4).x to c.getValue(base + 4).y)
+            val bar = c.getValue(base + 15)
+            assertEquals(3, bar.type); assertTrue(bar.hidden); assertEquals(9 to 9, bar.x to bar.y); assertEquals(16, bar.h)
+            assertEquals(OsrsUiWindowsPort.GE_SMALLICONS_BUY, c.getValue(base + 19).sprite)
+            assertEquals(OsrsUiWindowsPort.GE_SMALLICONS_SELL, c.getValue(base + 20).sprite)
+            assertEquals(6, c.getValue(base + 22).type)
+        }
+        assertEquals(listOf("Collect to inventory"), c.getValue(3).ops)
+        assertEquals(listOf("Collect to bank"), c.getValue(4).ops)
+        assertEquals("Inventory", c.getValue(26 + 8 * 23 + 1).text)
+        assertEquals("Bank", c.getValue(26 + 8 * 23 + 3).text)
+        assertEquals(26 + 8 * 23 + 4, p.components.size)
+    }
+
+    /** INTERFACES-OSRS-GROOTTE/07: item sets 451 keeps the numbering of GeItemSetsOsrs (sets from 21, filter text 150). */
+    @Test fun `item sets keep the OSRS size and the numbering of GeItemSetsOsrs`() {
+        val p = port(451)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(400 to 294, c.getValue(0).w to c.getValue(0).h)
+        for (i in 0 until OsrsUiWindowsPort.ITEMSET_SLOTS) {
+            val set = c.getValue(21 + i)
+            assertEquals(5, set.type); assertEquals(2, set.parent); assertTrue(set.hidden)
+            assertEquals(46 * (i % 8) to 48 * (i / 8), set.x to set.y)
+            assertEquals("Examine", set.ops[9])
+        }
+        assertEquals(listOf("Filter"), c.getValue(7).ops)
+        assertEquals("Show <col=ffffff>craftable <col=ff981f>sets", c.getValue(21 + OsrsUiWindowsPort.ITEMSET_SLOTS + 9).text)
+        assertEquals(2, c.getValue(3).scrollbarFor)
+        assertEquals(21 + OsrsUiWindowsPort.ITEMSET_SLOTS + 10, p.components.size)
+    }
+
+    /** INTERFACES-OSRS-GROOTTE/08: the wilderness warning 475 keeps the numbering of DangerWarning (close 27, yes text 29, toggle 33/34). */
+    @Test fun `wilderness warning keeps the OSRS size and the numbering of DangerWarning`() {
+        val p = port(475)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(375 to 245, c.getValue(1).w to c.getValue(1).h)
+        assertEquals(listOf("Close"), c.getValue(27).ops)
+        assertEquals("Enter Wilderness", c.getValue(29).text); assertEquals(11, c.getValue(29).parent)
+        assertEquals("Don't go", c.getValue(31).text); assertEquals(12, c.getValue(31).parent)
+        assertEquals(13, c.getValue(33).parent); assertFalse(c.getValue(33).hidden)
+        assertEquals(13, c.getValue(34).parent); assertTrue(c.getValue(34).hidden)
+        assertEquals("Don't ask me this again", c.getValue(35).text)
+        assertEquals(36, p.components.size)
+    }
+
+    @Test fun `item set script sets trans and op 1`() {
+        val b = OsrsUiWindowsPort.itemSetScript()
+        val count = ((b[b.size - 19].toInt() and 0xFF) shl 24) or ((b[b.size - 18].toInt() and 0xFF) shl 16) or
+            ((b[b.size - 17].toInt() and 0xFF) shl 8) or (b[b.size - 16].toInt() and 0xFF)
+        assertEquals(8, count)
+    }
+
+    @Test fun `bar script sizes and colours one component`() {
+        val b = OsrsUiWindowsPort.barScript()
+        val count = ((b[b.size - 19].toInt() and 0xFF) shl 24) or ((b[b.size - 18].toInt() and 0xFF) shl 16) or
+            ((b[b.size - 17].toInt() and 0xFF) shl 8) or (b[b.size - 16].toInt() and 0xFF)
+        assertEquals(10, count)
+    }
+
     @Test fun `setops script sets op 1 to 4 from the four strings`() {
         val b = OsrsUiWindowsPort.setOpsScript()
         // name byte, 16 instructions (4 x string, constant, component, IF_SETOP) + RETURN, then the trailer.

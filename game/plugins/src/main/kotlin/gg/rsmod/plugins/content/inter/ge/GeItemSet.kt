@@ -12,6 +12,14 @@ const val GE_SETS_SIDE_INTERFACE = 644
 
 /** Opens the item sets screen; shared by the clerks' Sets option and their dialogue line. */
 fun openGeSets(p: Player) {
+    if (GeItemSetsOsrs.ported) {
+        // INTERFACES-OSRS-GROOTTE/07: the OSRS 451 window (400x294) with the 667 inventory side 644 (unpack).
+        GeItemSetsOsrs.open(p)
+        p.openInterface(GE_SETS_SIDE_INTERFACE, InterfaceDestination.INVENTORY_TAB)
+        p.unlockIComponentOptionSlots(GE_SETS_SIDE_INTERFACE, 0, 0, 27, 0, 1)
+        p.runClientScript(150, GE_SETS_SIDE_INTERFACE shl 16, 93, 4, 7, 0, -1, "Components", "Exchange")
+        return
+    }
     p.openInterface(GE_SETS_INTERFACE, InterfaceDestination.MAIN_SCREEN)
     p.openInterface(GE_SETS_SIDE_INTERFACE, InterfaceDestination.INVENTORY_TAB)
     p.unlockIComponentOptionSlots(GE_SETS_INTERFACE, 16, 0, 115, 0, 1)

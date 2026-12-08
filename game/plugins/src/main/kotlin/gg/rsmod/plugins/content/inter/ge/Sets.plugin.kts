@@ -92,7 +92,32 @@ fun handleButton(player: Player, interfaceId: Int) {
                     }
                 GE_SETS_SIDE_INTERFACE -> unpackSet(player, set)
             }
+            // INTERFACES-OSRS-GROOTTE/07: unpacking from the side changes what the OSRS window can pack.
+            if (GeItemSetsOsrs.isOpen(player)) GeItemSetsOsrs.draw(player)
         }
+    }
+}
+
+/** INTERFACES-OSRS-GROOTTE/07: the OSRS Item Sets window (451 port). */
+val OSRS_SETS = GeItemSetsOsrs.iface
+if (GeItemSetsOsrs.ported && OSRS_SETS != null) {
+    on_interface_close(OSRS_SETS) {
+        player.closeInterface(interfaceId = GE_SETS_SIDE_INTERFACE)
+        player.openInterface(dest = InterfaceDestination.INVENTORY_TAB)
+        player.inventory.dirty = true
+    }
+    GeItemSetsOsrs.sets.indices.forEach { i ->
+        on_button(interfaceId = OSRS_SETS, component = GeItemSetsOsrs.component(i)) {
+            val set = GeItemSetsOsrs.sets[i]
+            when (player.getInteractingOpcode()) {
+                61 -> if (GeItemSetsOsrs.craftable(player, set)) packSet(player, set) else setComponents(player, set)
+                25 -> world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, set.id)?.examine?.let { player.message(it) }
+            }
+            GeItemSetsOsrs.draw(player)
+        }
+    }
+    on_button(interfaceId = OSRS_SETS, component = GeItemSetsOsrs.FILTER) {
+        GeItemSetsOsrs.toggleFilter(player)
     }
 }
 
