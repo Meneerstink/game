@@ -14,7 +14,23 @@ val REPORT_BUTTON_COMPONENT = 13
 val REPORT_CLOSE_COMPONENTS = intArrayOf(3, 17, 48, 126, 127, 128, 131, 132, 133, 137)
 
 on_button(interfaceId = REPORT_BUTTON_PARENT, component = REPORT_BUTTON_COMPONENT) {
-    player.openInterface(REPORT_ABUSE_INTERFACE, InterfaceDestination.MAIN_SCREEN)
+    // INTERFACES-OSRS-GROOTTE 03: the OSRS 'Report' window (875) in the chatbox when the osrsui port is in the cache.
+    if (ReportAbuseOsrs.WINDOW != null) {
+        ReportAbuseOsrs.open(player)
+    } else {
+        player.openInterface(REPORT_ABUSE_INTERFACE, InterfaceDestination.MAIN_SCREEN)
+    }
+}
+
+ReportAbuseOsrs.WINDOW?.let { window ->
+    (listOf(
+        ReportAbuseOsrs.NEXT, ReportAbuseOsrs.ILLEGAL1, ReportAbuseOsrs.BACK, ReportAbuseOsrs.ILLEGAL2, ReportAbuseOsrs.CLOSE,
+        ReportAbuseOsrs.IGNORE, ReportAbuseOsrs.MUTE,
+    ) + ReportAbuseOsrs.RULE_IDS.indices.map { ReportAbuseOsrs.ruleComponent(it) }).forEach { component ->
+        on_button(interfaceId = window, component = component) {
+            ReportAbuseOsrs.click(player, component)
+        }
+    }
 }
 
 REPORT_CLOSE_COMPONENTS.forEach { component ->

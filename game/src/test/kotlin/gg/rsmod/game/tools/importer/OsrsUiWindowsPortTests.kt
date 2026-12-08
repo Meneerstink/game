@@ -1,0 +1,103 @@
+package gg.rsmod.game.tools.importer
+
+import com.fasterxml.jackson.databind.ObjectMapper
+import java.io.File
+import kotlin.test.*
+
+/**
+ * INTERFACES-OSRS-GROOTTE 04: the ported Tool Leprechaun window (OSRS 125/126, decode docs/INTERFACES-OSRS-GROOTTE/osrsui-interfaces.json
+ * = tools/cache667/osrs_if3json.py on openrs2 2686) keeps the component numbers FarmingToolStore uses: close 34, tool frame + name/count/
+ * item from 35 (12 per tool), quantity buttons from 181 (21 each, on layer +10), side tools from 13.
+ */
+class OsrsUiWindowsPortTests {
+    private val root = ObjectMapper().readTree(File(System.getProperty("rsps.data"), "../docs/INTERFACES-OSRS-GROOTTE/osrsui-interfaces.json"))
+    private val fonts = mapOf(494 to 1, 495 to 2, 496 to 3, 497 to 4)
+    private fun port(group: Int) = OsrsInterfacePortTool.port(group, root[group.toString()], fonts, osrsUi = true)
+
+    @Test fun `main window keeps the OSRS size and the numbering of the server`() {
+        val p = port(125)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(492, c.getValue(0).w)
+        assertEquals(listOf("Close"), c.getValue(34).ops)
+        for (k in 0 until 12) {
+            val layer = c.getValue(8 + k)
+            assertEquals(108 to 60, layer.w to layer.h)
+            assertEquals("Examine", layer.ops[9])
+            assertEquals(if (k >= 6) "Remove-1" else "Remove", layer.ops[0])
+            val name = c.getValue(35 + 12 * k + 9); val count = c.getValue(35 + 12 * k + 10); val item = c.getValue(35 + 12 * k + 11)
+            assertEquals(listOf(4, 4, 5), listOf(name.type, count.type, item.type))
+            assertTrue(listOf(name, count, item).all { it.parent == 8 + k })
+            assertEquals(36 to 32, item.w to item.h)
+            assertEquals(1, item.outline); assertEquals(0x333333, item.graphicShadow)
+        }
+        assertEquals(listOf(3, 3), listOf(c.getValue(179).parent, c.getValue(180).parent))
+        for ((k, label) in listOf("1", "5", "X", "All").withIndex()) {
+            val first = 181 + 21 * k
+            val on = c.getValue(first + 10)
+            assertEquals(0, on.type); assertTrue(on.hidden); assertEquals(4 + k, on.parent)
+            assertEquals(label, c.getValue(first + 20).text)
+            assertEquals(listOf("Default quantity: <col=ff9040>$label</col>"), c.getValue(4 + k).ops)
+        }
+        assertEquals(181 + 4 * 21, p.components.size)
+    }
+
+    @Test fun `side panel tools from 13`() {
+        val p = port(126)
+        val c = p.components.associateBy { it.id }
+        for (k in 0 until 12) {
+            assertEquals(if (k >= 6) "Store-1" else "Store", c.getValue(1 + k).ops[0])
+            assertEquals(5, c.getValue(13 + 12 * k + 11).type)
+            assertEquals(1 + k, c.getValue(13 + 12 * k + 11).parent)
+        }
+        assertEquals(13 + 12 * 12, p.components.size)
+    }
+
+    @Test fun `pet house keeps the OSRS 300x250 and the numbering of PohMenagerie`() {
+        val p = port(211)
+        val c = p.components.associateBy { it.id }
+        assertEquals(300 to 250, c.getValue(0).w to c.getValue(0).h)
+        assertEquals(listOf("Close"), c.getValue(21).ops)
+        for (i in 0 until 72) {
+            val pet = c.getValue(22 + i)
+            assertEquals(7, pet.parent); assertTrue(pet.hidden)
+            assertEquals(44 * (i % 6) to 40 * (i / 6), pet.x to pet.y)
+            assertEquals("Take", pet.ops[0]); assertEquals("Examine", pet.ops[9])
+        }
+        assertEquals(listOf(9, 9, 9), (94..96).map { c.getValue(it).parent })
+        assertTrue(c.getValue(95).hidden)
+        assertEquals("Allow pets to roam", c.getValue(96).text)
+        assertEquals(7, c.getValue(8).scrollbarFor)
+        assertEquals(97, p.components.size)
+    }
+
+    @Test fun `report window keeps the numbering of ReportAbuseOsrs`() {
+        val p = port(875)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(listOf("Close"), c.getValue(23).ops)
+        assertEquals(listOf("Next"), c.getValue(5).ops)
+        assertEquals(listOf("Check Name"), c.getValue(14).ops)
+        assertEquals(listOf("Change"), c.getValue(11).ops)
+        // toggles from 64: mute 64..67, ignore 68..71 (rect, on, off, text)
+        assertEquals(11, c.getValue(69).parent); assertFalse(c.getValue(69).hidden)
+        assertEquals(11, c.getValue(70).parent); assertTrue(c.getValue(70).hidden)
+        assertEquals(10, c.getValue(65).parent)
+        for ((r, rule) in OsrsUiWindowsPort.RULES.withIndex()) {
+            val rect = c.getValue(72 + 3 * r)
+            assertEquals(listOf("Report for"), rect.ops); assertEquals(19, rect.parent)
+            assertEquals(rule, c.getValue(72 + 3 * r + 2).text)
+        }
+        assertEquals("A", c.getValue(72 + 3 * 9 + 1).text)
+        assertEquals(19, c.getValue(20).scrollbarFor)
+        assertEquals(72 + 3 * 18, p.components.size)
+    }
+
+    @Test fun `setops script sets op 1 to 4 from the four strings`() {
+        val b = OsrsUiWindowsPort.setOpsScript()
+        // name byte, 16 instructions (4 x string, constant, component, IF_SETOP) + RETURN, then the trailer.
+        val count = ((b[b.size - 19].toInt() and 0xFF) shl 24) or ((b[b.size - 18].toInt() and 0xFF) shl 16) or
+            ((b[b.size - 17].toInt() and 0xFF) shl 8) or (b[b.size - 16].toInt() and 0xFF)
+        assertEquals(17, count)
+    }
+}

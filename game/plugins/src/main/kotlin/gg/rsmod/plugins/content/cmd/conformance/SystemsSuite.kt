@@ -1258,17 +1258,38 @@ object SystemsSuite : Conformance.Suite {
             run.notTested(e, "Dizana's quiver Store-X", "no quiver id with an Open option in this cache")
         }
         wait(1)
-        // Farming tool store (125 + side 126): Store-X of buckets, Withdraw-X of some back.
+        // Farming tool store: Store-X of buckets, Withdraw-X of some back. INTERFACES-OSRS-GROOTTE 04: the ported OSRS window when the
+        // cache has it (FarmingToolStore: bucket = OSRS slot 8, side layer 9 / main layer 16, default quantity 1 -> op 3 = X), else 125/126.
         a.inventory.add(Items.BUCKET, 10)
-        a.openInterface(125, gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN)
-        a.openInterface(126, gg.rsmod.plugins.api.InterfaceDestination.TAB_AREA)
-        wait(1)
-        Bots.button(a, 126, 22, option = 4)
-        typeNumber(a, 6)
-        run.check(e, "tool store: Store-X buckets = 6 (store open)", a.getVarbit(1441), "typed" to 6)
-        Bots.button(a, 125, 7, option = 4)
-        typeNumber(a, 2)
-        run.check(e, "tool store: Withdraw-X buckets = 2 (store open)", a.getVarbit(1441), "6 - 2" to 4)
-        a.closeInterface(125)
+        val farmingTools = gg.rsmod.plugins.content.skills.farming.FarmingToolStore
+        val ftMain = farmingTools.main
+        val ftSide = farmingTools.side
+        if (farmingTools.ported && ftMain != null && ftSide != null) {
+            a.attr[farmingTools.QUANTITY] = 0
+            farmingTools.open(a)
+            wait(1)
+            Bots.button(a, ftSide, 9, option = 3)
+            typeNumber(a, 6)
+            run.check(e, "tool store (OSRS window): Store-X buckets = 6 (store open)", a.getVarbit(1441), "typed" to 6)
+            Bots.button(a, ftMain, 16, option = 3)
+            typeNumber(a, 2)
+            run.check(e, "tool store (OSRS window): Remove-X buckets = 2 (store open)", a.getVarbit(1441), "6 - 2" to 4)
+            Bots.button(a, ftMain, 7, option = 1)
+            wait(1)
+            Bots.button(a, ftSide, 9, option = 1)
+            run.check(e, "tool store (OSRS window): quantity All, left-click Store-All", a.getVarbit(1441), "4 + 6 carried" to 10)
+            a.closeInterface(ftMain)
+        } else {
+            a.openInterface(125, gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN)
+            a.openInterface(126, gg.rsmod.plugins.api.InterfaceDestination.TAB_AREA)
+            wait(1)
+            Bots.button(a, 126, 22, option = 4)
+            typeNumber(a, 6)
+            run.check(e, "tool store: Store-X buckets = 6 (store open)", a.getVarbit(1441), "typed" to 6)
+            Bots.button(a, 125, 7, option = 4)
+            typeNumber(a, 2)
+            run.check(e, "tool store: Withdraw-X buckets = 2 (store open)", a.getVarbit(1441), "6 - 2" to 4)
+            a.closeInterface(125)
+        }
     }
 }

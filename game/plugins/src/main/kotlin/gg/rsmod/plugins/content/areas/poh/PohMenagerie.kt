@@ -57,6 +57,18 @@ object PohMenagerie {
             "NATURAL_PET_HOUSE" to PohBuild.Piece(44833, "Natural pet house", 92, 158.0, listOf(8782 to 1, 1929 to 2, 6034 to 3)),
         )
 
+    // INTERFACES-OSRS-GROOTTE 02 (08-12): the OSRS 'Pet house' window 211 (300x250) ported by OsrsInterfacePortTool 'osrsui'
+    // (OsrsUiWindowsPort: steelborder close 21, pets 22..93 in the 6-column list 211:7 = [proc,poh_menagerie_drawpet], roaming toggle 9
+    // with radio open 94 / closed 95). OSRS has no side panel; our 'Store' side 878 stays next to it. Without the port: 879.
+    val PORTED: Int? get() = gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces.of(211)
+    const val PORTED_CLOSE = 21
+    const val PORTED_PETS = 22
+    const val PORTED_ROAMING = 9
+    private const val PORTED_RADIO_OPEN = 94
+    private const val PORTED_RADIO_CLOSED = 95
+    /** OSRS %poh_menagerie_closed: 1 = the pets stay in the pet house (no roaming). */
+    val CLOSED = AttributeKey<Boolean>(persistenceKey = "poh_menagerie_closed")
+
     private val OPEN_ATTR = AttributeKey<Boolean>()
     private val ROAMING_ATTR = AttributeKey<List<Npc>>()
 
@@ -87,7 +99,32 @@ object PohMenagerie {
             player.message("This isn't your pet house.")
             return
         }
+        openWindow(player)
+    }
+
+    /** Test command ::osrsui pethouse [fill] (testclient scenario): the window without the own-house check, [fill] pets added first. */
+    fun openForTest(player: Player, fill: Int) {
+        if (fill > 0) {
+            val house = container(player)
+            Pets.petItems().filter { it !in house.rawItems.filterNotNull().map { i -> i.id } }.take(fill).forEach { house.add(it, 1) }
+        }
+        openWindow(player)
+    }
+
+    private fun openWindow(player: Player) {
         player.attr[OPEN_ATTR] = true
+        val ported = PORTED
+        if (ported != null) {
+            player.openInterface(ported, InterfaceDestination.MAIN_SCREEN)
+            player.openInterface(SIDE, InterfaceDestination.TAB_AREA)
+            for (i in 0 until COLUMNS * ROWS) player.setInterfaceEvents(ported, PORTED_PETS + i, -1..-1, EVENTS)
+            player.setInterfaceEvents(ported, PORTED_ROAMING, -1..-1, 0x2)
+            player.setInterfaceEvents(ported, PORTED_CLOSE, -1..-1, 0x2)
+            player.runClientScript(150, (SIDE shl 16) or SIDE_GRID, INVENTORY_INV, 4, 7, 0, "Store")
+            player.setEvents(SIDE, SIDE_GRID, to = player.inventory.capacity, setting = EVENTS)
+            refresh(player)
+            return
+        }
         player.openInterface(WINDOW, InterfaceDestination.MAIN_SCREEN)
         player.openInterface(SIDE, InterfaceDestination.TAB_AREA)
         player.setComponentText(WINDOW, WINDOW_TITLE, "Pet house")
@@ -99,13 +136,34 @@ object PohMenagerie {
     }
 
     fun refresh(player: Player) {
-        player.sendItemContainer(INV, container(player))
+        val ported = PORTED
+        if (ported != null && isOpen(player)) {
+            val house = container(player)
+            for (i in 0 until COLUMNS * ROWS) {
+                val item = house[i]
+                if (item != null) player.setComponentItemNamed(ported, PORTED_PETS + i, item.id, 1)
+                player.setComponentHidden(ported, PORTED_PETS + i, item == null)
+            }
+            val closed = player.attr.getOrDefault(CLOSED, false)
+            player.setComponentHidden(ported, PORTED_RADIO_OPEN, closed)
+            player.setComponentHidden(ported, PORTED_RADIO_CLOSED, !closed)
+        } else {
+            player.sendItemContainer(INV, container(player))
+        }
         player.inventory.dirty = true
+    }
+
+    /** 'Toggle' on "Allow pets to roam" (OSRS 211:9): the pets roam the menagerie or stay in the house. */
+    fun toggleRoaming(player: Player) {
+        if (!isOpen(player)) return
+        player.attr[CLOSED] = !player.attr.getOrDefault(CLOSED, false)
+        refreshPets(player)
+        refresh(player)
     }
 
     fun close(player: Player) {
         if (!isOpen(player)) return
-        player.closeInterface(WINDOW)
+        player.closeInterface(PORTED ?: WINDOW)
         onClosed(player)
     }
 
@@ -170,6 +228,7 @@ object PohMenagerie {
         player.attr[ROAMING_ATTR]?.forEach { if (it.isSpawned()) world.remove(it) }
         player.attr.remove(ROAMING_ATTR)
         if (!PlayerHouse.ownsHouseAt(player) || PlayerHouse.isBuildMode(player)) return
+        if (player.attr.getOrDefault(CLOSED, false)) return
         val room = PohRooms.rooms(player).firstOrNull { it.type == PohRooms.RoomType.MENAGERIE } ?: return
         val area = PlayerHouse.houseAreaOf(player) ?: return
         val corner = PohRooms.cornerOf(area.bottomLeftX, area.bottomLeftZ, room.x, room.z, room.plane)
