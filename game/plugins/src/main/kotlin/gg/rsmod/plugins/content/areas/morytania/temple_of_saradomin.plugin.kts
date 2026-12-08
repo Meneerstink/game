@@ -466,6 +466,22 @@ on_item_on_obj(item = Items.IRON_KEY, obj = Objs.CELL_DOOR_3463) {
 }
 
 // Grave Monuments
+/**
+ * The monument's 'Study' window: OSRS priestperil_gravemonument 272 (INTERFACES-OSRS-GROOTTE/35, 488x300; item 8, inscription 7,
+ * the OSRS line breaks) when the cache has the port, else the 667 272 (item 4, text 17).
+ */
+fun showMonument(player: gg.rsmod.game.model.entity.Player, item: Int, inscription: String) {
+    val osrs = gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces.of(272)
+    player.openInterface(interfaceId = osrs ?: 272, dest = InterfaceDestination.MAIN_SCREEN)
+    if (osrs != null) {
+        player.setComponentItem(interfaceId = osrs, 8, item = item, amountOrZoom = 1)
+        player.setComponentText(interfaceId = osrs, 7, inscription)
+    } else {
+        player.setComponentItem(interfaceId = 272, 4, item = item, amountOrZoom = 1)
+        player.setComponentText(interfaceId = 272, 17, inscription.replace("<br><br>", " "))
+    }
+}
+
 val graveMonuments =
     intArrayOf(
         Objs.MONUMENT,
@@ -496,13 +512,9 @@ graveMonuments.forEach {
 // Golden Pot
 on_obj_option(obj = Objs.MONUMENT, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_POT] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.EMPTY_POT, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the vessel that keeps us safe from harm.")
+        showMonument(player, Items.EMPTY_POT, "Saradomin is the<br><br>vessel that<br><br>keeps us safe<br><br>from harm.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_POT, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the vessel that keeps us safe from harm.")
+        showMonument(player, Items.GOLDEN_POT, "Saradomin is the<br><br>vessel that<br><br>keeps us safe<br><br>from harm.")
     }
 }
 
@@ -520,13 +532,9 @@ on_item_on_obj(obj = Objs.MONUMENT, item = Items.EMPTY_POT) {
 // Golden Candle
 on_obj_option(obj = Objs.MONUMENT_3499, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_CANDLE] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.CANDLE, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the light that shines throughout our lives.")
+        showMonument(player, Items.CANDLE, "Saradomin is the<br><br>light that shines<br><br>throughout<br><br>our lives.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_CANDLE, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the light that shines throughout our lives.")
+        showMonument(player, Items.GOLDEN_CANDLE, "Saradomin is the<br><br>light that shines<br><br>throughout<br><br>our lives.")
     }
 }
 
@@ -544,13 +552,9 @@ on_item_on_obj(obj = Objs.MONUMENT_3499, item = Items.CANDLE) {
 // Golden Hammer
 on_obj_option(obj = Objs.MONUMENT_3494, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_HAMMER] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.HAMMER, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the hammer that crushes evil everywhere.")
+        showMonument(player, Items.HAMMER, "Saradomin is the<br><br>hammer that<br><br>crushes evil<br><br>everywhere.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_HAMMER, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the hammer that crushes evil everywhere.")
+        showMonument(player, Items.GOLDEN_HAMMER, "Saradomin is the<br><br>hammer that<br><br>crushes evil<br><br>everywhere.")
     }
 }
 
@@ -568,13 +572,9 @@ on_item_on_obj(obj = Objs.MONUMENT_3494, item = Items.HAMMER) {
 // Golden Key
 on_obj_option(obj = Objs.MONUMENT_3497, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_KEY] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_KEY, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the key that unlocks the mysteries of life.")
+        showMonument(player, Items.GOLDEN_KEY, "Saradomin is the<br><br>key that unlocks<br><br>the mysteries<br><br>of life.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.IRON_KEY, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the key that unlocks the mysteries of life.")
+        showMonument(player, Items.IRON_KEY, "Saradomin is the<br><br>key that unlocks<br><br>the mysteries<br><br>of life.")
     }
 }
 
@@ -592,13 +592,9 @@ on_item_on_obj(obj = Objs.MONUMENT_3497, item = Items.GOLDEN_KEY) {
 // Golden Tinderbox
 on_obj_option(obj = Objs.MONUMENT_3495, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_TINDERBOX] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.TINDERBOX_590, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the spark that lights the fire in our hearts.")
+        showMonument(player, Items.TINDERBOX_590, "Saradomin<br><br>lights my way<br><br>through<br><br>the darkness of life.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_TINDERBOX, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the spark that lights the fire in our hearts.")
+        showMonument(player, Items.GOLDEN_TINDERBOX, "Saradomin<br><br>lights my way<br><br>through<br><br>the darkness of life.")
     }
 }
 
@@ -616,13 +612,9 @@ on_item_on_obj(obj = Objs.MONUMENT_3495, item = Items.TINDERBOX_590) {
 // Golden Needle
 on_obj_option(obj = Objs.MONUMENT_3498, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_NEEDLE] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.NEEDLE, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the needle that binds our lives together.")
+        showMonument(player, Items.NEEDLE, "Saradomin is the<br><br>needle that binds<br><br>our lives<br><br>together.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_NEEDLE, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the needle that binds our lives together.")
+        showMonument(player, Items.GOLDEN_NEEDLE, "Saradomin is the<br><br>needle that binds<br><br>our lives<br><br>together.")
     }
 }
 
@@ -640,13 +632,9 @@ on_item_on_obj(obj = Objs.MONUMENT_3498, item = Items.NEEDLE) {
 // Golden Feather
 on_obj_option(obj = Objs.MONUMENT_3496, option = "study") {
     if (player.attr[SWAPPED_GOLDEN_FEATHER] == true) {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.FEATHER, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the delicate touch that brushes us with love.")
+        showMonument(player, Items.FEATHER, "Saradomin is the<br><br>delicate touch<br><br>that brushes us<br><br>with love.")
     } else {
-        player.openInterface(interfaceId = 272, dest = InterfaceDestination.MAIN_SCREEN)
-        player.setComponentItem(interfaceId = 272, 4, item = Items.GOLDEN_FEATHER, amountOrZoom = 1)
-        player.setComponentText(interfaceId = 272, 17, "Saradomin is the delicate touch that brushes us with love.")
+        showMonument(player, Items.GOLDEN_FEATHER, "Saradomin is the<br><br>delicate touch<br><br>that brushes us<br><br>with love.")
     }
 }
 

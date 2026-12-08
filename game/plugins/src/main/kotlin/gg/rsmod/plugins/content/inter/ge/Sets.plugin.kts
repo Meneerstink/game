@@ -121,6 +121,7 @@ val OSRS_SETS = GeItemSetsOsrs.iface
 if (GeItemSetsOsrs.ported && OSRS_SETS != null) {
     on_interface_close(OSRS_SETS) {
         player.closeInterface(interfaceId = GE_SETS_SIDE_INTERFACE)
+        GeItemSetsOsrs.side?.let { player.closeInterface(interfaceId = it) }
         player.openInterface(dest = InterfaceDestination.INVENTORY_TAB)
         player.inventory.dirty = true
     }
@@ -136,6 +137,25 @@ if (GeItemSetsOsrs.ported && OSRS_SETS != null) {
     }
     on_button(interfaceId = OSRS_SETS, component = GeItemSetsOsrs.FILTER) {
         GeItemSetsOsrs.toggleFilter(player)
+    }
+    // INTERFACES-OSRS-GROOTTE/39: the OSRS side 430 - Unpack (op 1) on a set in that inventory slot, Examine (op 10).
+    GeItemSetsOsrs.side?.let { side ->
+        for (slot in 0 until 28) {
+            on_button(interfaceId = side, component = GeItemSetsOsrs.sideComponent(slot)) {
+                val item = player.inventory[slot] ?: return@on_button
+                when (player.getInteractingOpcode()) {
+                    61 -> {
+                        val set = GeItemSetsOsrs.setOf(player, item.id) ?: return@on_button
+                        if (item.id == set.id) unpackSet(player, set) else GeItemSetsOsrs.unpackNoted(player, set)
+                        GeItemSetsOsrs.draw(player)
+                    }
+                    25 -> world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id)?.examine?.let { player.message(it) }
+                }
+            }
+        }
+    }
+    on_button(interfaceId = OSRS_SETS, component = GeItemSetsOsrs.CLOSE) {
+        player.closeInterface(interfaceId = OSRS_SETS)
     }
 }
 

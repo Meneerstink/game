@@ -800,6 +800,11 @@ gg.rsmod.game.CommandServerCommands.handlers["bankpin"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
     if (p == null) "usage: bankpin <name>" else { w.queue { gg.rsmod.plugins.content.inter.bank.BankPin.manage(p) }; "${p.username} bank PIN settings" }
 }
+// `pricecheck <name>`: opens the Price Checker as "Show Price-checker" on the worn-equipment tab (INTERFACES-OSRS-GROOTTE/33 scenarios).
+gg.rsmod.game.CommandServerCommands.handlers["pricecheck"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
+    if (p == null) "usage: pricecheck <name>" else { w.queue { gg.rsmod.plugins.content.inter.pricecheck.PriceChecker.open(p) }; "${p.username} price checker" }
+}
 // `hud <name> <payload>`: one HUD side-channel payload to that player's client (client-side checks, e.g. "grave|x|z|plane|seconds").
 gg.rsmod.game.CommandServerCommands.handlers["hud"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")

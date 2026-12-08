@@ -215,6 +215,69 @@ class OsrsUiWindowsPortTests {
         assertTrue(c.getValue(OsrsUiWindowsPort.DEPOSIT_MENU_BUTTON).hidden && c.getValue(OsrsUiWindowsPort.DEPOSIT_LOCK_MENU).hidden)
     }
 
+    @Test fun `itemsets side keeps the OSRS 190x261 grid of 825`() {
+        val c = port(430).components.associateBy { it.id }
+        assertEquals(190 to 261, c.getValue(0).w to c.getValue(0).h)
+        val first = c.getValue(OsrsUiWindowsPort.SIDE_SETS_FIRST)
+        val last = c.getValue(OsrsUiWindowsPort.SIDE_SETS_FIRST + 27)
+        assertEquals(listOf(16, 8, 36, 32), listOf(first.x, first.y, first.w, first.h))
+        assertEquals(16 + 3 * 42 to 8 + 6 * 36, last.x to last.y)
+        assertEquals("Unpack", first.ops.first())
+        assertEquals("Examine", first.ops[9])
+        assertTrue(first.hidden)
+    }
+
+    @Test fun `grave monument keeps the OSRS 488x300 with item 8 and inscription 7`() {
+        val c = port(272).components.associateBy { it.id }
+        // root: width = parent - 24 (488 in the 512 game screen), height 300, 20 down.
+        assertEquals(listOf(24, 1, 300, 20), c.getValue(0).let { listOf(it.w, it.wMode, it.h, it.y) })
+        assertEquals("Grave Monument", c.getValue(10).text)
+        assertEquals(6 to 2, c.getValue(8).type to c.getValue(8).parent)
+        assertEquals(4 to 2, c.getValue(7).type to c.getValue(7).parent)
+    }
+
+    @Test fun `bank pin settings keep the OSRS 488x322 and the numbering of BankPin`() {
+        val p = port(14)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(OsrsUiWindowsPort.PIN_END, p.components.size)
+        assertEquals(488 to 322, c.getValue(OsrsUiWindowsPort.PIN_VIEW).w to c.getValue(OsrsUiWindowsPort.PIN_VIEW).h)
+        assertTrue(c.getValue(OsrsUiWindowsPort.PIN_VIEW).hidden && c.getValue(OsrsUiWindowsPort.PIN_CONFIRM).hidden)
+        assertEquals("Bank PIN Settings", c.getValue(38).text)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.PIN_CLOSE).ops)
+        // [proc,steelbox] 249 on 3 / 11 / 16 / 28 / 31 / 34: 8 graphics each from 49, the first a steelborder,0 corner of its box.
+        for ((k, box) in listOf(3, 11, 16, 28, 31, 34).withIndex()) {
+            val first = c.getValue(49 + 8 * k)
+            assertEquals(box to 5, first.parent to first.type)
+        }
+        for (b in OsrsUiWindowsPort.PIN_BUTTONS) assertEquals(listOf("Select"), c.getValue(b).ops)
+        assertEquals("Set a PIN", c.getValue(19).text)
+        assertEquals("Cancel the PIN that's pending", c.getValue(27).text)
+    }
+
+    @Test fun `price checker keeps the OSRS 480x314 and the numbering of PriceChecker`() {
+        val p = port(464)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(OsrsUiWindowsPort.PRICE_END, p.components.size)
+        assertEquals(480 to 314, c.getValue(0).w to c.getValue(0).h)
+        assertEquals("Grand Exchange guide prices", c.getValue(14).text)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.PRICE_CLOSE).ops)
+        assertEquals(listOf("Search for item"), c.getValue(OsrsUiWindowsPort.PRICE_SEARCH).ops)
+        assertEquals(listOf("Add all"), c.getValue(OsrsUiWindowsPort.PRICE_ADD_ALL).ops)
+        // [proc,ge_pricechecker_redraw] 787: 5 per row, 89 apart, rows of 67, item centred 26 in an 88 wide column, text under it.
+        val item7 = c.getValue(OsrsUiWindowsPort.priceItem(7))
+        assertEquals(listOf(OsrsUiWindowsPort.PRICE_ITEMS, 2 * 89 + 26, 67, 36, 32), listOf(item7.parent, item7.x, item7.y, item7.w, item7.h))
+        assertTrue(item7.hidden)
+        assertEquals(listOf("Remove", "Remove-5", "Remove-10", "Remove-All", "Remove-X"), item7.ops.take(5))
+        assertEquals("Examine", item7.ops[9])
+        val text7 = c.getValue(OsrsUiWindowsPort.priceText(7))
+        assertEquals(listOf(4, 2 * 89, 67 + 32, 88, 35, 0xffffff), listOf(text7.type, text7.x, text7.y, text7.w, text7.h, text7.colour))
+        assertEquals(15, c.getValue(OsrsUiWindowsPort.PRICE_OUTPUT).lineHeight)
+        assertEquals(OsrsUiWindowsPort.PRICE_ITEMS, c.getValue(OsrsUiWindowsPort.PRICE_SCROLLBAR).scrollbarFor)
+        assertEquals(402, c.getValue(OsrsUiWindowsPort.PRICE_ITEMS).scrollH)
+    }
+
     @Test fun `poh costumes keep the OSRS 500 width and the numbering of PohCostumeOsrs`() {
         val p = port(675)
         val c = p.components.associateBy { it.id }

@@ -59,7 +59,7 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -309,6 +309,19 @@ object OsrsInterfacePortTool {
                     list += C(next++, 3, 0, 0, 0, 0, id, 1, 1, 1, 1, false, colour = 0x383023)
                     list += C(next++, 3, 0, 0, 2, 2, id, 1, 1, 1, 1, false, colour = 0x5a5245)
                     extras += "thinstonebox parent=$id components=$first..${next - 1}"
+                } else if (osrsUi && event == "onLoad" && script == 392) {
+                    // INTERFACES-OSRS-GROOTTE/31: [clientscript,steelbox] 392 -> [proc,steelbox](component, 0, 0) 249: the steelborder
+                    // corners and edges without a backing (int2 = 0), as [steelborder] minus title/divider/close.
+                    val first = next
+                    fun g(x: Int, y: Int, xm: Int, ym: Int, w: Int, h: Int, wm: Int, hm: Int, s: Int) {
+                        sprites += s
+                        list += C(next++, 5, x, y, w, h, id, wm, hm, xm, ym, false, sprite = s, tiling = true)
+                    }
+                    g(0, 0, 0, 0, 25, 30, 0, 0, STEELBORDER[0]); g(0, 0, 2, 0, 25, 30, 0, 0, STEELBORDER[1])
+                    g(0, 0, 0, 2, 25, 30, 0, 0, STEELBORDER[2]); g(0, 0, 2, 2, 25, 30, 0, 0, STEELBORDER[3])
+                    g(-15, 0, 0, 1, 36, 60, 0, 1, MISCGRAPHICS_2); g(-15, 0, 2, 1, 36, 60, 0, 1, STEELBORDER2[1])
+                    g(0, -15, 1, 0, 50, 36, 1, 0, STEELBORDER2[0]); g(0, -15, 1, 2, 50, 36, 1, 0, MISCGRAPHICS_3)
+                    extras += "steelbox parent=$id components=$first..${next - 1}"
                 } else if (event == "onLoad" && script == 6609) {
                     // [clientscript,toa_invocations_init](scrollbar, invocations) -> [proc,script6610] per invocation: 5 children, row 7*12+3 = 87.
                     val parent = args[2].asInt() and 0xFFFF
@@ -762,7 +775,7 @@ object OsrsInterfacePortTool {
         }
         // INTERFACES-OSRS-GROOTTE/10: [clientscript,poh_costumes_init] puts ~steelborder on 675:2 at run time.
         if (osrsUi && group == 675) steelborder(2, "")
-        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }

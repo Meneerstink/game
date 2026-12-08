@@ -10,7 +10,10 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.game.tools.importer.OsrsUiWindowsPort
+import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
 import gg.rsmod.plugins.content.mechanics.exchange.GePrice
+import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
 import gg.rsmod.plugins.content.mechanics.exchange.OsrsGuidePrices
 
 /**
@@ -110,12 +113,21 @@ object PriceChecker {
             return
         }
         player.attr[CONTAINER_ATTR] = ItemContainer(player.world.definitions, CAPACITY, ContainerStackType.NORMAL)
+        player.attr.remove(SEARCH_ATTR)
 
-        player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
+        val osrs = osrsInterface
+        player.openInterface(osrs ?: INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         player.openInterface(OVERLAY_INTERFACE_ID, InterfaceDestination.TAB_AREA)
 
         player.setInterfaceEvents(OVERLAY_INTERFACE_ID, OVERLAY_COMPONENT, 0 until CAPACITY, INVENTORY_OPS)
-        player.setInterfaceEvents(INTERFACE_ID, GRID_COMPONENT, 0 until CAPACITY, GRID_OPS)
+        if (osrs != null) {
+            for (i in 0 until CAPACITY) player.setInterfaceEvents(osrs, OsrsUiWindowsPort.priceItem(i), -1..-1, OSRS_SLOT_EVENTS)
+            for (c in listOf(OsrsUiWindowsPort.PRICE_SEARCH, OsrsUiWindowsPort.PRICE_ADD_ALL, OsrsUiWindowsPort.PRICE_CLOSE)) {
+                player.setInterfaceEvents(osrs, c, -1..-1, 0x2)
+            }
+        } else {
+            player.setInterfaceEvents(INTERFACE_ID, GRID_COMPONENT, 0 until CAPACITY, GRID_OPS)
+        }
         player.runClientScript(
             INTERFACE_INV_INIT_BIG,
             OVERLAY_INTERFACE_ID.getInterfaceHash(),
@@ -124,11 +136,12 @@ object PriceChecker {
             7,
             0,
             -1,
-            "Check",
-            "Check-5",
-            "Check-10",
-            "Check-All",
-            "Check-X",
+            // OSRS ge_pricechecker_side (OpenRune GuidePriceScript interfaceInvInit): Add / Add-5 / Add-10 / Add-All / Add-X.
+            "Add",
+            "Add-5",
+            "Add-10",
+            "Add-All",
+            "Add-X",
         )
 
         player.inventory.dirty = true
@@ -197,6 +210,10 @@ object PriceChecker {
     fun close(player: Player) {
         val container = player.attr[CONTAINER_ATTR] ?: return
         player.attr.remove(CONTAINER_ATTR)
+        if (player.attr[SEARCH_ATTR] == true) {
+            player.attr.remove(SEARCH_ATTR)
+            player.runClientScript(GrandExchangeInterface.SCRIPT_CLOSE_SEARCH)
+        }
 
         container.rawItems.filterNotNull().forEach { item -> giveOrDrop(player, item) }
         container.removeAll()
@@ -213,7 +230,99 @@ object PriceChecker {
      */
     fun refresh(player: Player) {
         val container = container(player) ?: return
-        sendGrid(player, container)
+        val osrs = osrsInterface
+        if (osrs == null) {
+            sendGrid(player, container)
+            return
+        }
+        // INTERFACES-OSRS-GROOTTE/33: [proc,ge_pricechecker_redraw] 787 - per slot the item (ops Remove... + the item's name) and
+        // under it the price text; then the "Total guide price" line (OpenRune GuidePriceScript.updateTotalPrice).
+        for (i in 0 until CAPACITY) {
+            val item = container[i]
+            player.setComponentHidden(osrs, OsrsUiWindowsPort.priceItem(i), item == null)
+            player.setComponentHidden(osrs, OsrsUiWindowsPort.priceText(i), item == null)
+            if (item == null) continue
+            player.setComponentItemNamed(osrs, OsrsUiWindowsPort.priceItem(i), item.id, item.amount)
+            player.setComponentText(osrs, OsrsUiWindowsPort.priceText(i), slotText(item.amount, unit(player, item.id)))
+        }
+        player.setComponentText(osrs, OsrsUiWindowsPort.PRICE_OUTPUT, totalText(totalLong(player, container)))
+    }
+
+    /** INTERFACES-OSRS-GROOTTE/33: the OSRS Guide Prices window (ge_pricechecker 464 port), or null when the cache has no port. */
+    val osrsInterface: Int? get() = OsrsUiInterfaces.of(464)
+
+    /** Ops 1-5 (Remove ... Remove-X) and op 10 (Examine) on an OSRS slot item. */
+    const val OSRS_SLOT_EVENTS = 0x3E or 0x400
+
+    /** Set while the chatbox item search of the "Search for item" button is open (OpenRune: objDialog). */
+    val SEARCH_ATTR = AttributeKey<Boolean>()
+
+    /** [proc,ge_pricechecker_redraw] 787: "n x unit<br>= total" for a stack (without the total when it overflows a long), else "unit". */
+    fun slotText(count: Int, unit: Long): String {
+        if (count <= 1) return spaced(unit)
+        val total = if (unit > 0 && Long.MAX_VALUE / count < unit) Long.MAX_VALUE else count * unit
+        return if (total in 0 until Long.MAX_VALUE) "${spaced(count.toLong())} x ${spaced(unit)}<br>= ${spaced(total)}"
+        else "${spaced(count.toLong())} x ${spaced(unit)}"
+    }
+
+    fun totalText(total: Long): String = "Total guide price:<br><col=ffffff>${spaced(total)}</col>"
+
+    fun searchText(name: String, unit: Long): String = "$name:<br><col=ffffff>${spaced(unit)} coins</col>"
+
+    /** tostring_spacer_long(n, ","). */
+    fun spaced(n: Long): String = "%,d".format(java.util.Locale.ROOT, n)
+
+    /** The guide price of one [itemId] (notes as the item), the same source as [value]. */
+    fun unit(player: Player, itemId: Int): Long = GePrice.stack(player.world, Item(itemId, 1)).coerceAtLeast(0L)
+
+    private fun totalLong(player: Player, container: ItemContainer): Long =
+        container.rawItems.filterNotNull().fold(0L) { sum, it ->
+            val v = GePrice.stack(player.world, it).coerceAtLeast(0L)
+            if (Long.MAX_VALUE - sum < v) Long.MAX_VALUE else sum + v
+        }
+
+    /** "Search for item" (464:5): the chatbox item search; the pick comes back in [searched]. */
+    fun search(player: Player) {
+        if (!isOpen(player)) return
+        player.attr[SEARCH_ATTR] = true
+        player.openInterface(parent = 752, child = 7, interfaceId = GrandExchangeInterface.ITEM_SEARCH, type = 1)
+        player.runClientScript(GrandExchangeInterface.SCRIPT_ITEM_SEARCH, "Select an item to ask about its price:")
+    }
+
+    /** The searched item in 464:8 and its price on the bottom line (OpenRune GuidePriceScript.searchObj / updateSearchPrice). */
+    fun searched(player: Player, itemId: Int) {
+        val osrs = osrsInterface ?: return
+        if (player.attr[SEARCH_ATTR] != true || !isOpen(player)) return
+        player.attr.remove(SEARCH_ATTR)
+        player.runClientScript(GrandExchangeInterface.SCRIPT_CLOSE_SEARCH)
+        val def = player.world.definitions.getNullable(ItemDef::class.java, itemId) ?: return
+        player.setComponentItem(osrs, OsrsUiWindowsPort.PRICE_SEARCH_ITEM, itemId, 1)
+        player.setComponentText(osrs, OsrsUiWindowsPort.PRICE_OUTPUT, searchText(def.name, unit(player, itemId)))
+    }
+
+    /**
+     * "Add all" (464:10, OpenRune GuidePriceScript.addAllFromInv): every tradeable inventory item onto the checker; untradeables stay.
+     */
+    fun addAll(player: Player) {
+        val container = container(player) ?: return
+        val slots = (0 until player.inventory.capacity).filter { player.inventory[it] != null }
+        if (slots.isEmpty()) {
+            player.message("You have no items that can be checked.")
+            return
+        }
+        var moved = 0
+        var full = false
+        for (slot in slots) {
+            val item = player.inventory[slot] ?: continue
+            if (!canCheck(player, item.id)) continue
+            val count = item.amount
+            val done = player.inventory.moveEach(container, item.id, count, startSlot = slot).moved
+            moved += done
+            if (done < count) full = true
+        }
+        if (moved == 0) player.message("You have items that cannot be traded.")
+        if (full) player.message("You can't check any more items at once.")
+        refresh(player)
     }
 
     /** Opens interface 206 with its item grid enabled but without the inventory overlay (the Loot Chest reuses the grid, ADAPTED). */

@@ -31,6 +31,8 @@ object GrandExchangeCollectBox {
     const val BAR_WIDTH = 38 // w - 62 of a 100-wide panel
     const val COLLECT_INV = 3
     const val COLLECT_BANK = 4
+    /** INTERFACES-OSRS-GROOTTE/40: the steelborder close of 402:2 (14..25, close last). */
+    const val CLOSE = 25
     val BUTTON_TEXT_INV = SLOT_FIRST + PANELS * OsrsUiWindowsPort.COLLECT_PER_SLOT + 1
     val BUTTON_TEXT_BANK = BUTTON_TEXT_INV + 2
 
@@ -91,6 +93,7 @@ object GrandExchangeCollectBox {
         }
         player.setInterfaceEvents(id, COLLECT_INV, -1..-1, 0x2)
         player.setInterfaceEvents(id, COLLECT_BANK, -1..-1, 0x2)
+        player.setInterfaceEvents(id, CLOSE, -1..-1, 0x2)
         for (slot in 0 until GrandExchangeService.SLOTS) draw(player, service, slot)
         drawButtons(player, service)
     }

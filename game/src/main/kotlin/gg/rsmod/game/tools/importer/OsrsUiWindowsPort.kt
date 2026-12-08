@@ -244,6 +244,40 @@ object OsrsUiWindowsPort {
     fun depositQuantityOn(button: Int) = DEPOSIT_QUANTITY_FIRST + 21 * (button - 35) + 10
     const val DEPOSIT_END = DEPOSIT_QUANTITY_FIRST + 21 * 5
 
+    // ---- 430 itemsets_side (190x261, the inventory tab beside 451): slot i = SIDE_SETS_FIRST + i ----
+    const val SIDE_SETS_FIRST = 1
+
+    // ---- 14 bankpin_settings (488x322; steelborder 227 on 1, steelbox 392 on 3 / 11 / 16 / 28 / 31 / 34) ----
+    /** OSRS 14: settings view 0, status 6, recovery 8, login line 9/10, message 14; layers 18 (no PIN: 19 set, 20 recovery),
+     *  21 (PIN: 22 change, 23 delete, 24 recovery, 25 logout), 26 (pending: 27 cancel); confirm view 28: question 30, yes 31 (text
+     *  33), no 34 (text 36). */
+    const val PIN_VIEW = 0
+    const val PIN_CONFIRM = 28
+    val PIN_BUTTONS = listOf(19, 20, 22, 23, 24, 25, 27, 31, 34)
+    /** The steelborder of frame 1 (37..48, close last), then 6 steelboxes of 8 = 49..96. */
+    const val PIN_CLOSE = 48
+    const val PIN_END = 97
+
+    // ---- 464 ge_pricechecker (480x314, [clientscript,ge_pricechecker_init] 784 / [proc,ge_pricechecker_redraw] 787) ----
+    /** OSRS 464: items 2 (444x222), scrollbar 3, search button 5 ("Search for item", its item 8, icon 9), "Add all" 10, output 12. */
+    const val PRICE_ITEMS = 2
+    const val PRICE_SCROLLBAR = 3
+    const val PRICE_SEARCH = 5
+    const val PRICE_SEARCH_ITEM = 8
+    const val PRICE_SEARCH_ICON = 9
+    const val PRICE_ADD_ALL = 10
+    const val PRICE_OUTPUT = 12
+    /** The steelborder of frame 1 (13..24, close last). */
+    const val PRICE_CLOSE = 24
+    const val PRICE_FIRST = 25
+    const val PRICE_SLOTS = 28
+    const val PRICE_STEP = 89
+    const val PRICE_ROW = 67
+    /** Slot [i]'s item graphic and its price text. */
+    fun priceItem(i: Int) = PRICE_FIRST + i
+    fun priceText(i: Int) = PRICE_FIRST + PRICE_SLOTS + i
+    const val PRICE_END = PRICE_FIRST + 2 * PRICE_SLOTS
+
     fun append(group: Int, list: MutableList<C>, sprites: MutableSet<Int>, extras: MutableList<String>, reports: MutableList<String>,
                font: (Int) -> Int) {
         var next = list.maxOf { it.id } + 1
@@ -712,6 +746,59 @@ object OsrsUiWindowsPort {
                     "${DEPOSIT_GRID + 1}..${DEPOSIT_QUANTITY_FIRST - 1} | quantity $DEPOSIT_QUANTITY_FIRST..${DEPOSIT_END - 1} (21 each, on +10)"
                 reports += "192 menu button + settings menu (hide 'Deposit worn items'), slot locks (lock_menu) and the quiver slot hidden; " +
                     "'Empty containers' = our beast of burden deposit (no looting bag in 78legacy); hover trans and drag-to-reorder not rebuilt"
+            }
+            464 -> {
+                // ge_pricechecker: steelborder of frame 1 from the port tool (13..24). [proc,ge_pricechecker_redraw] 787 makes per
+                // tradeoffer slot a graphic (all 28 first) and then a text per filled slot, in items 2 (444 wide): column width
+                // 444 / 5 = 88, step (444 - 5*88) / 4 + 88 = 89, row 32 + 35 = 67, the item centred (88 - 36) / 2 = 26.
+                check(next == PRICE_FIRST) { "464 first appended component $next, expected $PRICE_FIRST" }
+                for (i in 0 until PRICE_SLOTS) add(C(next++, 5, i % 5 * PRICE_STEP + 26, i / 5 * PRICE_ROW, 36, 32, PRICE_ITEMS, 0, 0, 0, 0,
+                    true, outline = 1, graphicShadow = 0x333333,
+                    ops = listOf("Remove", "Remove-5", "Remove-10", "Remove-All", "Remove-X") + List(4) { "" } + "Examine"))
+                for (i in 0 until PRICE_SLOTS) add(C(next++, 4, i % 5 * PRICE_STEP, i / 5 * PRICE_ROW + 32, 88, 35, PRICE_ITEMS, 0, 0, 0, 0,
+                    true, font = font(494), alignX = 1, alignY = 0, shadow = true, colour = 0xffffff))
+                check(next == PRICE_END)
+                // The bottom line: OSRS servers set align centre/centre, line height 15 (OpenRune GuidePriceScript ifSetTextAlign).
+                val out = list.indexOfFirst { it.id == PRICE_OUTPUT }
+                val o = list[out]
+                list[out] = C(o.id, 4, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, o.hidden, font = o.font,
+                    text = "Total guide price:<br><col=ffffff>0</col>", lineHeight = 15, alignX = 1, alignY = 1, shadow = true, colour = o.colour)
+                // 464:8 the searched item: border 1, shadow 0x333333 (the port drops them for an OSRS graphic).
+                val g = list.indexOfFirst { it.id == PRICE_SEARCH_ITEM }
+                val s = list[g]
+                list[g] = C(s.id, 5, s.x, s.y, s.w, s.h, s.parent, s.wMode, s.hMode, s.xMode, s.yMode, s.hidden, outline = 1, graphicShadow = 0x333333)
+                list.first { it.id == PRICE_ITEMS }.scrollH = 6 * PRICE_ROW
+                list.first { it.id == PRICE_SCROLLBAR }.scrollbarFor = PRICE_ITEMS
+                extras += "price checker (787): items $PRICE_FIRST..${PRICE_FIRST + PRICE_SLOTS - 1}, texts ${PRICE_FIRST + PRICE_SLOTS}..${PRICE_END - 1} " +
+                    "| output $PRICE_OUTPUT lineHeight 15 | scrollbar 3 -> items 2 (scroll height 6 rows = 402)"
+                reports += "464 scroll height fixed at 6 rows (OSRS: only when the filled rows pass 222); 'Add all' hover (44 -> 179) and the " +
+                    "search-button flash (811) not rebuilt"
+            }
+            430 -> {
+                // itemsets_side 190x261: [clientscript,itemsets_side_init] 825 makes per inv slot a graphic 36x32 at
+                // ((42-36)*3-2 + i%4*42, (36-32)*2 + i/4*36), shadow 0x333333, outline 1; [proc,itemsets_side_draw] 827 sets the object,
+                // trans 0 + op 1 "Unpack" for a set (130 without), op 10 "Examine".
+                check(next == SIDE_SETS_FIRST) { "430 first appended component $next, expected $SIDE_SETS_FIRST" }
+                for (i in 0 until 28) add(C(next++, 5, 16 + i % 4 * 42, 8 + i / 4 * 36, 36, 32, 0, 0, 0, 0, 0, true, outline = 1,
+                    graphicShadow = 0x333333, ops = listOf("Unpack") + List(8) { "" } + "Examine"))
+                extras += "itemsets side (825): slots $SIDE_SETS_FIRST..${next - 1}"
+                reports += "430 Unpack click flash (cc_settrans_temporarily) not rebuilt"
+            }
+            14 -> {
+                // bankpin_settings: steelborder of frame 1 (37..48) and the six steelboxes (392) from the port tool. The OSRS server
+                // shows the settings view 0 or the confirm view 28 and one of the button layers 18 / 21 / 26; the button texts and
+                // the yes/no layers get op 1 here (OSRS clicks them through IF_SETEVENTS; the 667 client needs an op to send one).
+                check(next == PIN_END) { "14 first appended component $next, expected $PIN_END" }
+                for (id in PIN_BUTTONS) {
+                    val index = list.indexOfFirst { it.id == id }
+                    val o = list[index]
+                    list[index] = C(o.id, o.type, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, o.hidden, o.scrollW, o.scrollH,
+                        o.noClickThrough, font = o.font, text = o.text, lineHeight = o.lineHeight, alignX = o.alignX, alignY = o.alignY,
+                        shadow = o.shadow, colour = o.colour, opacity = o.opacity, ops = listOf("Select"))
+                }
+                extras += "bank pin settings: view 0 / confirm 28 (both hidden), layers no PIN 18 / PIN 21 / pending 26, buttons " +
+                    "${PIN_BUTTONS.joinToString()} (op 1 Select), close $PIN_CLOSE"
+                reports += "14 button texts: hover colour (45) not rebuilt; op 1 'Select' added (OSRS: no op text)"
             }
             126 -> {
                 val first = next

@@ -15,6 +15,11 @@ fun openGeSets(p: Player) {
     if (GeItemSetsOsrs.ported) {
         // INTERFACES-OSRS-GROOTTE/07: the OSRS 451 window (400x294) with the 667 inventory side 644 (unpack).
         GeItemSetsOsrs.open(p)
+        if (GeItemSetsOsrs.side != null) {
+            // INTERFACES-OSRS-GROOTTE/39: the OSRS side itemsets_side 430 (Unpack on a set, the rest dimmed).
+            GeItemSetsOsrs.openSide(p)
+            return
+        }
         p.openInterface(GE_SETS_SIDE_INTERFACE, InterfaceDestination.INVENTORY_TAB)
         p.unlockIComponentOptionSlots(GE_SETS_SIDE_INTERFACE, 0, 0, 27, 0, 1)
         p.runClientScript(150, GE_SETS_SIDE_INTERFACE shl 16, 93, 4, 7, 0, -1, "Components", "Exchange")

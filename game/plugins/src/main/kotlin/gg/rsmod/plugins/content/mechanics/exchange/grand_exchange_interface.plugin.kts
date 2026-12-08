@@ -186,6 +186,7 @@ if (GrandExchangeCollectBox.ported && COLLECT_BOX != null) {
     }
     on_button(interfaceId = COLLECT_BOX, component = GrandExchangeCollectBox.COLLECT_INV) { GE.collectAll(player, toBank = false) }
     on_button(interfaceId = COLLECT_BOX, component = GrandExchangeCollectBox.COLLECT_BANK) { GE.collectAll(player, toBank = true) }
+    on_button(interfaceId = COLLECT_BOX, component = GrandExchangeCollectBox.CLOSE) { player.closeInterface(interfaceId = COLLECT_BOX) }
 }
 
 on_button(GE.COLLECTION_BOX, GE.COLLECTION_BOX_LAYER) {

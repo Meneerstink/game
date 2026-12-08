@@ -101,6 +101,13 @@ on_button(interfaceId = BankPin.SETTINGS_INTERFACE_ID, component = BankPin.SETTI
     player.closeInterface(BankPin.SETTINGS_INTERFACE_ID)
 }
 
+// INTERFACES-OSRS-GROOTTE/31: the OSRS Bank PIN Settings (bankpin_settings 14 port) - ordinary buttons, no pause buttons.
+BankPin.osrsSettings?.let { osrsPin ->
+    (gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PIN_BUTTONS + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PIN_CLOSE).forEach { c ->
+        on_button(interfaceId = osrsPin, component = c) { BankPin.pressOsrsSettings(player, c) }
+    }
+}
+
 on_button(interfaceId = BankPin.PIN_INTERFACE_ID, component = BankPin.EXIT_COMPONENT) {
     BankPin.pressExit(player)
 }
