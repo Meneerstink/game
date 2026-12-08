@@ -297,8 +297,10 @@ on_command("coxstart", Privilege.ADMIN_POWER) {
             ?: run { player.message("Rooms: ${CoxRoom.values().joinToString(" ")}"); return@on_command }
         // ::coxstart find <ROOM> [version 0-2] (16-11: without a version 'find' always gave the same seed = the same version).
         val version = args.getOrNull(2)?.toIntOrNull()
-        val found = (1..2000).firstNotNullOfOrNull { s -> CoxLayouts.normal(Random(s)).takeIf { l -> l.floors.any { f -> f.any { it.room == want && (version == null || it.variant == version) } } }?.let { s to it } }
-            ?: run { player.message("No seed with $want."); return@on_command }
+        // ::coxstart find <ROOM> <version> r<0-3> = also that rotation (HERCONTROLE-COX/22: the same room turned vs not turned).
+        val rotation = args.getOrNull(3)?.removePrefix("r")?.toIntOrNull()
+        val found = (1..20000).firstNotNullOfOrNull { s -> CoxLayouts.normal(Random(s)).takeIf { l -> l.floors.any { f -> f.any { it.room == want && (version == null || it.variant == version) && (rotation == null || it.rotation == rotation) } } }?.let { s to it } }
+            ?: run { player.message("No seed with $want v$version r$rotation."); return@on_command }
         if (CoxRaids.raidAt(player.tile) != null) CoxRaids.leave(player)
         val raid = CoxRaids.enter(player, found.second)
         player.message("CoX test raid ${raid?.id}: ${found.second.pattern} seed ${found.first} (has $want)")
@@ -325,15 +327,33 @@ on_command("coxroom", Privilege.ADMIN_POWER) {
         player.teleportTo(CoxMap.olmTile(raid.map, CoxMap.OLM_CENTRE_SOURCE))
         return@on_command
     }
+    // ::coxroom here = which room tile this is in the SOURCE room (0-31, before the turn) - HERCONTROLE-COX/22: a tile seen in a turned
+    // room traced back to the cache (m51_*) without guessing the rotation.
+    if (args.firstOrNull() == "here") {
+        val (f, r) = CoxMap.roomAt(raid.map, raid.layout, player.tile) ?: run { player.message("Not in a room."); return@on_command }
+        val base = CoxMap.roomTile(raid.map, f, r, gg.rsmod.game.model.Tile(r.sourceChunkX * 8, r.room.chunkZ * 8))
+        val src = (0 until CoxMap.ROOM_TILES).flatMap { x -> (0 until CoxMap.ROOM_TILES).map { z -> x to z } }.firstOrNull { (x, z) ->
+            CoxMap.roomTile(raid.map, f, r, gg.rsmod.game.model.Tile(r.sourceChunkX * 8 + x, r.room.chunkZ * 8 + z)) == gg.rsmod.game.model.Tile(player.tile.x, player.tile.z, base.height)
+        }
+        player.message("CoX ${r.room} v${r.variant} r${r.rotation}: source local ${src?.first},${src?.second} = cache ${src?.let { r.sourceChunkX * 8 + it.first + CoxMap.CACHE_OFFSET_X }},${src?.let { r.room.chunkZ * 8 + it.second + CoxMap.CACHE_OFFSET_Z }} plane ${r.room.plane}")
+        return@on_command
+    }
     val named = CoxRoom.values().firstOrNull { it.name.equals(args.firstOrNull(), ignoreCase = true) }
+    // ::coxroom <ROOM> <x> <z> = that SOURCE-room tile (0-31), wherever the turn put it.
+    val sourceLocal = if (named != null) args.getOrNull(1)?.toIntOrNull()?.let { x -> args.getOrNull(2)?.toIntOrNull()?.let { z -> x to z } } else null
     val hit = named?.let { n -> raid.layout.floors.withIndex().firstNotNullOfOrNull { (f, rooms) -> rooms.indexOfFirst { it.room == n }.takeIf { it >= 0 }?.let { f to it } } }
     if (named != null && hit == null) { player.message("No $named in this raid."); return@on_command }
     val floor = hit?.first ?: ((args.getOrNull(0)?.toIntOrNull() ?: 1) - 1)
     val index = hit?.second ?: (args.getOrNull(1)?.toIntOrNull() ?: 0)
     val room = raid.layout.floors.getOrNull(floor)?.getOrNull(index) ?: run { player.message("No room $floor/$index."); return@on_command }
+    if (sourceLocal != null) {
+        player.teleportTo(CoxMap.roomTile(raid.map, floor, room, gg.rsmod.game.model.Tile(room.sourceChunkX * 8 + sourceLocal.first, room.room.chunkZ * 8 + sourceLocal.second)))
+        player.message("CoX room ${floor + 1}/$index ${room.room} v${room.variant} r${room.rotation}: source local ${sourceLocal.first},${sourceLocal.second}")
+        return@on_command
+    }
     val middle = gg.rsmod.game.model.Tile(room.sourceChunkX * 8 + 16, room.room.chunkZ * 8 + 16)
     player.teleportTo(CoxRaids.nearestOpen(world, CoxMap.roomTile(raid.map, floor, room, middle), 10))
-    player.message("CoX room ${floor + 1}/$index ${room.room} entry=${room.entry} v${room.variant}")
+    player.message("CoX room ${floor + 1}/$index ${room.room} entry=${room.entry} v${room.variant} r${room.rotation}")
 }
 
 /** Test server / check accounts: ::coxpoints [n] = add n personal points (until the rooms give points), always tells the points. */
