@@ -95,8 +95,14 @@ ROD_INSPECT.forEach { (rod, text) ->
 }
 
 // Address form Wiki rev15186886 / King's Ransom transcript rev15389571; the form is already in native 667 interface 586.
-boundWhereCached(Items.ADDRESS_FORM, "read") { p -> p.openInterface(586, InterfaceDestination.MAIN_SCREEN) }
-on_button(interfaceId = 586, component = 6) { player.closeInterface(InterfaceDestination.MAIN_SCREEN) }
+// INTERFACES-OSRS-GROOTTE/14: the OSRS kr_address_form 586 (same 7 components, paper 27220, close button 6) when the cache has the port.
+val ADDRESS_FORM_UI = gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces.of(586) ?: 586
+boundWhereCached(Items.ADDRESS_FORM, "read") { p ->
+    p.openInterface(ADDRESS_FORM_UI, InterfaceDestination.MAIN_SCREEN)
+    // A ported (if3) op is only sent with its events (testclient 08-12: the close button did nothing without this).
+    if (ADDRESS_FORM_UI != 586) p.setInterfaceEvents(ADDRESS_FORM_UI, 6, -1..-1, 0x2)
+}
+on_button(interfaceId = ADDRESS_FORM_UI, component = 6) { player.closeInterface(InterfaceDestination.MAIN_SCREEN) }
 
 // Ogre bow Wiki rev15183145: only the pre-quest message is sourced. A post-quest
 // kill counter/message needs its own source and is deliberately not fabricated.

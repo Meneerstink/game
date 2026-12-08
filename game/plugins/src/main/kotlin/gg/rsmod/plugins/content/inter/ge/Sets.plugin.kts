@@ -61,6 +61,24 @@ fun packSet(player: Player, set: GeItemSet?) {
         return
     }
     if (set.items.any { !player.inventory.contains(it) }) {
+        // INTERFACES-OSRS-GROOTTE/38: OSRS packs noted parts into a noted set ([proc,itemsets_draw] inv_total oc_cert; OSRS Wiki
+        // "Item set": "If you bring noted items, you will receive a noted set."), one set per click like the unnoted route.
+        val notedParts = GeItemSetsOsrs.notedParts(player, set)
+        val notedSet = GeItemSetsOsrs.noted(player, set.id)
+        if (notedParts != null && notedSet != null) {
+            val room = player.inventory.freeSlotCount > 0 || player.inventory.contains(notedSet) ||
+                notedParts.any { player.inventory.getItemCount(it) == 1 }
+            if (!room) {
+                player.playSound(GrandExchangeSounds.TRADE_ERROR)
+                player.message("You don't have enough inventory space.")
+                return
+            }
+            notedParts.forEach { player.inventory.remove(it, 1) }
+            player.inventory.add(notedSet, 1)
+            player.playSound(GrandExchangeSounds.TRADE_OK)
+            player.message("You successfully traded your item components for a set!")
+            return
+        }
         player.playSound(GrandExchangeSounds.TRADE_ERROR)
         player.message("You don't have the parts that make up this set.")
         return

@@ -277,4 +277,38 @@ class OsrsUiWindowsPortTests {
         assertEquals(listOf("Confirm"), click.ops); assertTrue(click.hidden); assertEquals(OsrsUiWindowsPort.PEST_CONFIRM, click.parent)
         assertEquals(OsrsUiWindowsPort.PEST_CONFIRM_CLICK + 1, p.components.size)
     }
+
+    /**
+     * INTERFACES-OSRS-GROOTTE/12-13/37: the Castle Wars overlays 58/59 keep the OSRS layout (side box 106x172 at 3,80, timer bottom
+     * right) and their models - the same meshes under their own id, the barricade 14205 and the 475 skulls through the imported ids
+     * (wide ids in archive 37 are written with type flag 0x40).
+     */
+    @Test fun `castle wars overlays keep the OSRS layout and models`() {
+        val imported = mapOf(14205 to 71176, 24206 to 71177, 24207 to 71178)
+        OsrsInterfacePortTool.uiModels = OsrsUiWindowsPort.MODELS_SAME.associateWith { it } + imported
+        try {
+            for (g in listOf(58, 59)) {
+                val p = port(g)
+                val c = p.components.associateBy { it.id }
+                assertEquals(29, p.components.size, "$g: no appended parts")
+                assertEquals(listOf(3, 80, 106, 172), c.getValue(3).let { listOf(it.x, it.y, it.w, it.h) }, "$g side box")
+                assertEquals(listOf(4855, 4859, 4861, 4861, 4853, 71176), listOf(4, 6, 8, 10, 12, 14).map { c.getValue(it).model }, "$g side models")
+                assertTrue(listOf(4, 6, 8, 10, 12, 14).all { c.getValue(it).type == 6 && c.getValue(it).parent == 3 })
+                assertEquals(0x40, OsrsInterfacePortTool.encode(c.getValue(14))[1].toInt() and 0x40, "$g barricade is wide")
+                assertEquals(0, OsrsInterfacePortTool.encode(c.getValue(4))[1].toInt() and 0x40)
+                val timer = if (g == 58) 18 else 28
+                assertEquals(listOf(2, 2, 69, 14), c.getValue(timer).let { listOf(it.xMode, it.yMode, it.w, it.h) }, "$g timer")
+                val flags = p.components.filter { it.type == 6 && it.model in setOf(4858, 4862) }
+                assertEquals(listOf(4858 to 0, 4862 to 126), flags.map { it.model to it.x }, "$g flags")
+                // OSRS 2nd camera byte (json rotZ) = 667 yan (yaw), 3rd (json rotY) = zan: the flags turn, they do not roll.
+                assertEquals(listOf(listOf(0, 175, 0), listOf(0, 1857, 0)), flags.map { listOf(it.xan, it.yan, it.zan) }, "$g flag camera")
+                assertEquals(listOf(85, 171, 0), c.getValue(14).let { listOf(it.xan, it.yan, it.zan) }, "$g barricade camera")
+            }
+            val skulls = port(475).components.associateBy { it.id }
+            assertEquals(listOf(71178, 71177, 71178, 71177), (6..9).map { skulls.getValue(it).model })
+            assertTrue((6..9).all { skulls.getValue(it).type == 6 })
+        } finally {
+            OsrsInterfacePortTool.uiModels = emptyMap()
+        }
+    }
 }

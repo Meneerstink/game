@@ -127,6 +127,9 @@ object CastleWarsHandler {
         player.setVarbit(VARBIT_ZAM_FLAG, CastleWarsRound.flagStatus[CastleWarsTeam.ZAMORAK]!!.ordinal)
         player.setVarbit(VARBIT_ZAM_SCORE, CastleWarsRound.score[CastleWarsTeam.ZAMORAK]!!)
         sendTimeLeft(player)
+        // INTERFACES-OSRS-GROOTTE/12-13: the ported OSRS overlay gets its texts from the server (887/888 cannot run in 667).
+        val team = player.attr[CW_TEAM] ?: return
+        CastleWarsHudOsrs.interfaceFor(team)?.let { CastleWarsHudOsrs.draw(player, team, it) }
     }
 
     fun refreshAllPlaying() = forEachPlaying { refreshPlaying(it) }
@@ -194,7 +197,10 @@ object CastleWarsHandler {
         player.attr[CW_PLAYING] = true
         chargeBrace(player)
         player.moveTo(team.baseTile)
-        player.openInterface(playingOverlay(team), InterfaceDestination.PVP_OVERLAY)
+        // INTERFACES-OSRS-GROOTTE/12-13: the OSRS overlay 58/59 (106x172 side box + top row + timer) when the cache has the port.
+        val osrs = CastleWarsHudOsrs.interfaceFor(team)
+        player.openInterface(osrs ?: playingOverlay(team), InterfaceDestination.PVP_OVERLAY)
+        if (osrs != null) CastleWarsHudOsrs.placeDodgers(player, osrs)
         refreshPlaying(player)
     }
 
@@ -399,6 +405,7 @@ object CastleWarsHandler {
         CastleWarsRound.barricadeTeam[npc] = team
         // OSRS Wiki "Barricade": "players cannot walk through them" - the tile is flagged like a solid 1x1 object while it stands.
         setBarricadeCollision(world, npc.tile, solid = true)
+        refreshAllPlaying() // INTERFACES-OSRS-GROOTTE/12-13: "n/10 Barricades" in the OSRS overlay
     }
 
     private fun setBarricadeCollision(
@@ -446,6 +453,7 @@ object CastleWarsHandler {
         // K07: the team that set it up gets its slot back (Novite `removeBarricade(team, npc)`).
         val team = CastleWarsRound.barricadeTeam.remove(npc) ?: return
         CastleWarsRound.barricadeCount[team] = (CastleWarsRound.barricadeCount[team]!! - 1).coerceAtLeast(0)
+        refreshAllPlaying()
     }
 
     /**

@@ -39,8 +39,24 @@ object GeItemSetsOsrs {
 
     fun setAt(component: Int): GeItemSet? = sets.getOrNull(component - SET_FIRST)?.takeIf { component >= SET_FIRST }
 
-    /** [proc,itemsets_draw]: the parts are all in the inventory (unnoted - packSet's rule). */
-    fun craftable(player: Player, set: GeItemSet): Boolean = set.items.all { player.inventory.contains(it) }
+    /**
+     * [proc,itemsets_draw] 8023: Pack when every part is in the inventory unnoted OR every part noted (inv_total of oc_cert); OSRS
+     * Wiki "Item set": "If you bring noted items, you will receive a noted set." (INTERFACES-OSRS-GROOTTE/38).
+     */
+    fun craftable(player: Player, set: GeItemSet): Boolean = set.items.all { player.inventory.contains(it) } || notedParts(player, set) != null
+
+    /** The noted id of [item] (cache note link), or null when it has no noted form. */
+    fun noted(player: Player, item: Int): Int? {
+        val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item) ?: return null
+        return def.noteLinkId.takeIf { def.noteTemplateId == 0 && it > 0 }
+    }
+
+    /** The noted parts of [set] when the set has a noted form and every part is in the inventory noted, else null. */
+    fun notedParts(player: Player, set: GeItemSet): List<Int>? {
+        if (noted(player, set.id) == null) return null
+        val parts = set.items.map { noted(player, it) ?: return null }
+        return parts.takeIf { p -> p.all { player.inventory.contains(it) } }
+    }
 
     /** [proc,script8024]: (x, y) in the list of the k-th shown set. */
     fun position(k: Int): Pair<Int, Int> = 46 * (k % 8) to 48 * (k / 8)

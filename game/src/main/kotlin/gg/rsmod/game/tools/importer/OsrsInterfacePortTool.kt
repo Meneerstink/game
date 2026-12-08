@@ -59,7 +59,10 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586)
+
+    /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
+    internal var uiModels: Map<Int, Int> = emptyMap()
 
     // OSRS sprite groups (RuneLite gameval SpriteID) used by the rebuilt frame scripts.
     const val TRADEBACKING = 297
@@ -97,6 +100,7 @@ object OsrsInterfacePortTool {
 
     /** OSRS model -> local model recorded by an import (OsrsLocImportTool fx_kind osrs_loc_model, region import role loc_model). */
     fun localModel(osrs: Int): Int? {
+        uiModels[osrs]?.let { return it }
         val text = File(OsrsItemImportTool.ASSET_MAP).readText()
         Regex("""- fx_kind: osrs_loc_model\s+upstream_fx_id: $osrs\s+local_fx_id: (\d+)""").find(text)?.let { return it.groupValues[1].toInt() }
         Regex("""upstream_id: $osrs, local_id: (\d+), role: loc_model""").find(text)?.let { return it.groupValues[1].toInt() }
@@ -273,12 +277,16 @@ object OsrsInterfacePortTool {
                     val imported = if (osrsModel >= 0) localModel(osrsModel) else null
                     // N462: a 667 interface component carries its model as u16 (client Component decoder); a model in archive 37
                     // (id above 0xFFFF) cannot be addressed there, so it is reported like a missing import instead of truncated.
-                    val local = imported?.takeIf { !ModelArchive.isWide(it) }
+                    // INTERFACES-OSRS-GROOTTE/37: the osrsui models may be wide - [encode] writes them with type flag 0x40 (CLUE).
+                    val local = imported?.takeIf { !ModelArchive.isWide(it) || osrsUi && osrsModel in uiModels.keys }
                     if (imported != null && local == null) reports += "$group:$id model $osrsModel -> local $imported is in archive 37 (u16 interface field)"
                     if (local == null) common(0).also { reports += "$group:$id model $osrsModel not imported -> empty layer" }
                     else C(id, 6, i(n, "x"), i(n, "y"), i(n, "width"), i(n, "height"), parent, i(n, "widthMode"), i(n, "heightMode"), i(n, "xMode"),
                         i(n, "yMode"), i(n, "hidden") != 0, ops = ops, opBase = n["name"]?.asText().orEmpty(), model = local,
-                        originX = i(n, "offsetX"), originY = i(n, "offsetY"), xan = i(n, "rotX"), yan = i(n, "rotY"), zan = i(n, "rotZ"),
+                        // The OSRS bytes are xan, yan, zan in 667 order; osrs_if3json names the 2nd one rotZ (RuneLite rotationZ) and
+                        // the 3rd rotY - so yan = rotZ, zan = rotY, like ClueInterfaceImportTool (testclient 08-12: swapped, the
+                        // Castle Wars flag 58:21 rolled out of its box and 58:22 hung tilted).
+                        originX = i(n, "offsetX"), originY = i(n, "offsetY"), xan = i(n, "rotX"), yan = i(n, "rotZ"), zan = i(n, "rotY"),
                         zoom = i(n, "zoom"), ortho = i(n, "orthogonal") != 0)
                         .also { if (i(n, "seq", 65535) != 65535) reports += "$group:$id model seq ${i(n, "seq")} dropped" }
                 }
@@ -777,12 +785,49 @@ object OsrsInterfacePortTool {
             val sprIndex = library.index(INDEX_SPRITES)
             fun fontId(name: String) = sprIndex.archive(name)?.id ?: error("font '$name' missing in target cache")
             fonts = mapOf(494 to fontId("p11_full"), 495 to fontId("p12_full"), 496 to fontId("b12_full"), 497 to fontId("q8_full")) +
-                if (230 in groups) mapOf(645 to fontId("quill_oblique_large")) else emptyMap()
+                if (230 in groups || 586 in groups) mapOf(645 to fontId("quill_oblique_large")) else emptyMap()
             firstScript = (library.index(12).archiveIds().maxOrNull() ?: -1) + 1
             firstInterface = (library.index(INDEX_INTERFACES).archiveIds().maxOrNull() ?: -1) + 1
             firstSprite = maxOf((sprIndex.archiveIds().maxOrNull() ?: -1) + 1, SPRITE_FLOOR)
         } finally {
             library.close()
+        }
+        // INTERFACES-OSRS-GROOTTE/12-13/37 (08-12): models of the osrsui windows. MODELS_SAME are the same mesh in our cache under the
+        // same id (vertex/face counts checked against openrs2 2686); MODELS_IMPORT are converted from OSRS (Rev667ModelEncoder, as
+        // OsrsLocImportTool) into proven-free holes below 65536 (u16 interface model field) - an earlier run's ids ("model" rows of
+        // the table) are kept.
+        val modelBytes = LinkedHashMap<Int, ByteArray>()
+        if (raid == "osrsui") {
+            val oldModels = TABLE.takeIf { it.isFile }?.readLines()?.map { it.split('\t') }
+                ?.filter { it.size >= 3 && it[0] == "model" }?.associate { it[1].toInt() to it[2].trim().toInt() }.orEmpty()
+            val need = OsrsUiWindowsPort.MODELS_IMPORT.filter { it !in oldModels }
+            val free = if (need.isEmpty()) emptyList() else {
+                val census = ModelNamespaceCensusTool.census(TARGETS[0], TARGETS[1], File(OsrsItemImportTool.ASSET_MAP))
+                check(census.physicalDivergentIds.isEmpty() && census.referencedDivergentIds.isEmpty()) { "target caches diverge" }
+                // Archive 7 has no hole left (08-12): then the proven-safe range above the ceiling = archive 37 (ModelArchive); the 78
+                // client reads a wide interface model through type flag 0x40 (CLUE, [encode]).
+                val lib = CacheLibrary(TARGETS[0])
+                try { census.provenFreeHoles.filter { it in 1..0xFFFF && ModelArchive.read(lib, it) == null }.sorted() } finally { lib.close() } +
+                    census.safeFreeRange.take(need.size)
+            }
+            check(free.size >= need.size) { "no proven-free model id left (need ${need.size}, free ${free.size})" }
+            val map = LinkedHashMap<Int, Int>()
+            OsrsUiWindowsPort.MODELS_SAME.forEach { map[it] = it }
+            var k = 0
+            ModernCacheReader(File(SOURCE_CACHE)).use { src ->
+                OsrsUiWindowsPort.MODELS_IMPORT.forEach { osrs ->
+                    val local = oldModels[osrs] ?: free[k++]
+                    val decoded = ModernModelDecoder.decode(src.file(7, osrs, 0) ?: error("OSRS model $osrs missing"))
+                    check((decoded.faceTexture?.count { it.toInt() != -1 } ?: 0) == 0 && decoded.texSpaceCount == 0) { "OSRS model $osrs is textured" }
+                    val converted = Rev667ModelEncoder.encode(decoded)
+                    val back = Rev667ModelDecoder.decode(converted)
+                    check(back.vertexCount == decoded.vertexCount && back.faceCount == decoded.faceCount) { "model $osrs lost geometry" }
+                    map[osrs] = local
+                    modelBytes[local] = converted
+                    println("PLAN model osrs $osrs -> $local (${decoded.vertexCount} vertices, ${decoded.faceCount} faces)")
+                }
+            }
+            uiModels = map
         }
         val ported = groups.map { g -> port(g, root[g.toString()] ?: error("group $g not in $JSON"), fonts, args.first() == "dmm2-ui") }
         // --reuse (07-11): re-port onto the interface/sprite ids of the previous run (data/cfg/toa/interfaces.tsv) - the server and the
@@ -817,6 +862,11 @@ object OsrsInterfacePortTool {
         // --reuse replaces a component this tool wrote before: the current bytes are the expected ones (a guarded overwrite, not a conflict).
         val current = CacheLibrary(TARGETS[0])
         try {
+            modelBytes.forEach { (local, bytes) ->
+                val old = ModelArchive.read(current, local)
+                mutations += CacheMutation(7, local, 0, bytes, "osrsui model -> $local",
+                    expectedCurrentSha1 = old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) })
+            }
             bridgeIds.forEach { (source,local) ->
                 val bytes = bridgeBytes.getValue(source)
                 val old = if (previous.isNotEmpty()) current.data(12,local,0) else null
@@ -869,7 +919,9 @@ object OsrsInterfacePortTool {
         ported.forEach { p -> merged["interface" to p.osrsGroup.toString()] = "interface\t${p.osrsGroup}\t${interfaceOf.getValue(p.osrsGroup)}" }
         spriteMap.forEach { (o, l) -> merged["sprite" to o.toString()] = "sprite\t$o\t$l" }
         bridgeIds.forEach { (source,local) -> merged["script" to source.toString()] = "script\t$source\t$local" }
-        val lines2 = merged.values.filter { it.startsWith("interface") } + merged.values.filter { it.startsWith("sprite") } + merged.values.filter { it.startsWith("script") }
+        if (raid == "osrsui") OsrsUiWindowsPort.MODELS_IMPORT.forEach { o -> merged["model" to o.toString()] = "model\t$o\t${uiModels.getValue(o)}" }
+        val lines2 = merged.values.filter { it.startsWith("interface") } + merged.values.filter { it.startsWith("sprite") } +
+            merged.values.filter { it.startsWith("script") } + merged.values.filter { it.startsWith("model") }
         table.writeText(lines2.joinToString("\n", prefix = "# N462 OsrsInterfacePortTool, last transaction ${tx.id} (merged) - generated, do not edit\n",
             postfix = "\n"))
         println("APPLIED transaction=${tx.id} writes=${result.applied} VERIFY_OK report=$REPORT")

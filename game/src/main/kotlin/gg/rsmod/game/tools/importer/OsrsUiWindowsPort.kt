@@ -26,6 +26,21 @@ import java.io.ByteArrayOutputStream
  * NOT rebuilt (REPORT): the mouse-over swap to v2_stone_button_in (onMouseRepeat/onMouseLeave), cc_settrans_temporarily on op.
  */
 object OsrsUiWindowsPort {
+    /**
+     * INTERFACES-OSRS-GROOTTE/12-13 (08-12): OSRS models of the osrsui windows that our cache holds as the SAME mesh under the same
+     * id (vertex/face counts equal to openrs2 2686; 4862 has one face more in OSRS): the Castle Wars status overlays 58/59 - main
+     * door 4855, side door 4859, tunnel 4861, catapult 4853, flags 4858 (Saradomin) / 4862 (Zamorak); 14 the King's Ransom
+     * address form paper 27220 (kr_address_form 586:0).
+     */
+    val MODELS_SAME = listOf(4853, 4855, 4858, 4859, 4861, 4862, 27220)
+
+    /**
+     * Models our cache does not have (or holds a different mesh under the id): converted from OSRS into free model ids by the port
+     * tool (table rows "model"). 14205 = the Castle Wars barricade of 58:14/59:14 (ours is a 6-vertex quad); 24206/24207 = the
+     * skulls of the wilderness warning 475:6-9 (INTERFACES-OSRS-GROOTTE/37).
+     */
+    val MODELS_IMPORT = listOf(14205, 24206, 24207)
+
     /** Table key ("script" row in data/cfg/osrsui/interfaces.tsv) of [setOpsScript]. */
     const val SETOPS_SOURCE = 125001
 
