@@ -50,6 +50,13 @@ object GrandExchangeCollectBox {
         return if (slot < GrandExchangeService.SLOTS && index in 0..1) slot to index else null
     }
 
+    /**
+     * The collect parts shown left to right (0 = the item stock, 1 = the coins, [GrandExchangeInterface.collectItems]): OSRS draws the
+     * offer's collect inventory from its first slot, so a finished sell offer shows its coins on the left, not an empty left box.
+     * A click on display position k collects part `parts[k]`.
+     */
+    fun parts(items: gg.rsmod.game.model.container.ItemContainer): List<Int> = (0..1).filter { items[it] != null }
+
     val itemComponents: List<Int> get() = (0 until GrandExchangeService.SLOTS).flatMap { listOf(itemComponent(it, 0), itemComponent(it, 1)) }
 
     /**
@@ -94,9 +101,10 @@ object GrandExchangeCollectBox {
         if (slot !in 0 until GrandExchangeService.SLOTS) return
         val offer = service.offerInSlot(GrandExchangeInterface.username(player), slot)
         val items = GrandExchangeInterface.collectItems(player.world.definitions, offer)
+        val shown = parts(items)
         for (index in 0..1) {
             val c = itemComponent(slot, index)
-            val item = items[index]
+            val item = shown.getOrNull(index)?.let { items[it] }
             player.setComponentHidden(id, c, item == null)
             if (item == null) continue
             val def = player.world.definitions.getNullable(ItemDef::class.java, item.id)

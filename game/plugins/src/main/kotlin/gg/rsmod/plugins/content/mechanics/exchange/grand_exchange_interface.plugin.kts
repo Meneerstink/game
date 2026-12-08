@@ -168,14 +168,17 @@ val COLLECT_BOX = GrandExchangeCollectBox.iface
 if (GrandExchangeCollectBox.ported && COLLECT_BOX != null) {
     GrandExchangeCollectBox.itemComponents.forEach { c ->
         on_button(interfaceId = COLLECT_BOX, component = c) {
-            val (slot, index) = GrandExchangeCollectBox.itemAt(c) ?: return@on_button
+            val (slot, shownAt) = GrandExchangeCollectBox.itemAt(c) ?: return@on_button
+            val service = GE.service(player) ?: return@on_button
+            val items = GE.collectItems(world.definitions, service.offerInSlot(GE.username(player), slot))
+            // The box draws the parts compacted to the left (GrandExchangeCollectBox.parts): map the position back to the part.
+            val index = GrandExchangeCollectBox.parts(items).getOrNull(shownAt) ?: return@on_button
             when (gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.opOf(player.getInteractingOpcode())) {
                 1 -> GE.collect(player, slot, index, op1 = true)
                 2 -> GE.collect(player, slot, index, op1 = false)
                 3 -> GE.collect(player, slot, index, op1 = false, toBank = true)
                 10 -> {
-                    val service = GE.service(player) ?: return@on_button
-                    val item = GE.collectItems(world.definitions, service.offerInSlot(GE.username(player), slot))[index] ?: return@on_button
+                    val item = items[index] ?: return@on_button
                     world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id)?.examine?.let { player.message(it) }
                 }
             }
