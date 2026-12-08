@@ -154,6 +154,47 @@ object OsrsUiWindowsPort {
     val PEST_CONFIRM_NAME = PEST_CONFIRM_OUT + 11
     val PEST_CONFIRM_CLICK = PEST_CONFIRM_NAME + 1
 
+    // ---- 675 poh_costumes (500 x screen-10, [clientscript,poh_costumes_init] 3532 / [proc,poh_costumes_build] 3534) ----
+    /** OSRS 675 components: items_container 3 (thinbox), items 4 (420 wide), scrollbar 5, buttons tier 7 / mode 8 / search 9 / depositall 10. */
+    const val COSTUME_ITEMS = 4
+    const val COSTUME_SCROLLBAR = 5
+    const val COSTUME_TIER = 7
+    const val COSTUME_MODE = 8
+    const val COSTUME_SEARCH = 9
+    const val COSTUME_DEPOSITALL = 10
+    /** thinbox 11..12 (items_container onload), then the steelborder of frame 2 (13..24, title 14, close last). */
+    const val COSTUME_TITLE = 14
+    const val COSTUME_CLOSE = 24
+    const val COSTUME_FIRST = 25
+    /** items 420 wide: [proc,poh_costumes_draw_small] column = 420 / 2. */
+    const val COSTUME_WIDTH = 420
+    const val COSTUME_HALF = COSTUME_WIDTH / 2
+    /** 2 stone buttons (frame 9 + icon) for search 9 and depositall 10, then the bottom filler. */
+    const val COSTUME_FILLER = COSTUME_FIRST + 20
+
+    /**
+     * A static pool of set blocks (the server positions and hides them; 667 has no server IF_SETSIZE): [cols] x [rows] item slots,
+     * [width] wide. Per block: layer +0, tradebacking_dark +1, tradebacking_light (trans 120) +2, green arrow +3, separator +4,
+     * right border +5 (small left only), name p12 +6, name p11 +7, items +8 ...
+     */
+    class CostumeKind(val base: Int, val count: Int, val cols: Int, val rows: Int, val width: Int) {
+        val size = 8 + cols * rows
+        val height = 20 + 37 * rows
+        fun block(i: Int) = base + i * size
+        val end = base + count * size
+    }
+
+    val COSTUME_SMALL = CostumeKind(COSTUME_FILLER + 1, 96, 4, 1, COSTUME_HALF)
+    val COSTUME_BIG1 = CostumeKind(COSTUME_SMALL.end, 32, 10, 1, COSTUME_WIDTH)
+    val COSTUME_BIG2 = CostumeKind(COSTUME_BIG1.end, 4, 10, 2, COSTUME_WIDTH)
+    val COSTUME_KINDS = listOf(COSTUME_SMALL, COSTUME_BIG1, COSTUME_BIG2)
+    const val TRADEBACKING_DARK = 897
+    const val BANKBUTTON_ARROW_GREEN = 2496
+    const val BORDERS_SLIM_RIGHT = 988
+    const val BORDERS_SLIM_BOTTOM = 995
+    const val BANKBUTTONS_DEPOSIT = 1041
+    const val BANKBUTTONS_SEARCH = 1043
+
     fun append(group: Int, list: MutableList<C>, sprites: MutableSet<Int>, extras: MutableList<String>, reports: MutableList<String>,
                font: (Int) -> Int) {
         var next = list.maxOf { it.id } + 1
@@ -506,6 +547,61 @@ object OsrsUiWindowsPort {
                     "out=$PEST_CONFIRM_OUT name=$PEST_CONFIRM_NAME click=$PEST_CONFIRM_CLICK | scrollbar 4 -> options 3 (scrollHeight $PEST_SCROLL_HEIGHT)"
                 reports += "243 hover colour swaps (cc_colour_swapper), the confirm hover (stone in) and the client-side refuse/select are " +
                     "server-driven or not rebuilt; points (%if1) and texts are set by the server"
+            }
+            675 -> {
+                // poh_costumes: steelborder of frame 2 (title "<name> (n / total)") and the thinbox of items_container 3 come from the
+                // port tool. [clientscript,poh_costumes_init] 3532 creates per set 4 + 40 children at run time; here a static pool of
+                // set blocks ([COSTUME_KINDS]) that the server positions, fills and hides ([proc,poh_costumes_build] 3534 layout).
+                check(next == COSTUME_FIRST) { "675 first appended component $next, expected $COSTUME_FIRST" }
+                fun hide(id: Int) {
+                    val index = list.indexOfFirst { it.id == id }
+                    val o = list[index]
+                    list[index] = C(o.id, o.type, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, true, o.scrollW, o.scrollH,
+                        o.noClickThrough)
+                }
+                // tier 7 (treasure-trail tiers, %if2) and mode 8 (alternates deposit mode) have nothing to switch here.
+                hide(COSTUME_TIER); hide(COSTUME_MODE)
+                // [proc,poh_costumes_buttons_draw] 3551: v2_stone_button_out_filled + the bankbuttons icon 29x22 centred.
+                withOps(COSTUME_SEARCH, listOf("Search"))
+                withOps(COSTUME_DEPOSITALL, listOf("Deposit inventory"))
+                for ((b, icon) in listOf(COSTUME_SEARCH to BANKBUTTONS_SEARCH, COSTUME_DEPOSITALL to BANKBUTTONS_DEPOSIT)) {
+                    frame(b, 37, 37)
+                    sprites += icon
+                    add(C(next++, 5, 0, 0, 29, 22, b, 0, 0, 1, 1, false, sprite = icon))
+                }
+                check(next == COSTUME_FILLER)
+                // [proc,poh_costumes_bottomfiller] 3545: v2_borders_slim,8 tiled, 20 high, full width.
+                sprites += BORDERS_SLIM_BOTTOM; sprites += BORDERS_SLIM_RIGHT; sprites += TRADEBACKING_DARK; sprites += TRADEBACKING_LIGHT
+                sprites += BANKBUTTON_ARROW_GREEN
+                add(C(next++, 5, 0, 0, 0, 20, COSTUME_ITEMS, 1, 0, 0, 0, true, sprite = BORDERS_SLIM_BOTTOM, tiling = true))
+                for (k in COSTUME_KINDS) {
+                    check(next == k.base)
+                    repeat(k.count) {
+                        val h = k.height
+                        val layer = add(C(next++, 0, 0, 0, k.width, h + 3, COSTUME_ITEMS, 0, 0, 0, 0, true))
+                        // draw_big / draw_small: tradebacking_dark (trans 0) or tradebacking_light (trans 120), op 1 "Set" + the green
+                        // arrow at (3, 5) from the right; the separator 20 high at h + 3 - 20; the left small block's right border.
+                        add(C(next++, 5, 0, 0, k.width, h, layer, 0, 0, 0, 0, false, sprite = TRADEBACKING_DARK, tiling = true))
+                        add(C(next++, 5, 0, 0, k.width, h, layer, 0, 0, 0, 0, true, sprite = TRADEBACKING_LIGHT, tiling = true, opacity = 120))
+                        add(C(next++, 5, k.width - 15, 5, 12, 10, layer, 0, 0, 0, 0, true, sprite = BANKBUTTON_ARROW_GREEN, opacity = 50))
+                        add(C(next++, 5, 0, h - 17, k.width, 20, layer, 0, 0, 0, 0, true, sprite = BORDERS_SLIM_BOTTOM, tiling = true))
+                        add(C(next++, 5, k.width - 16, 0, 16, h, layer, 0, 0, 0, 0, true, sprite = BORDERS_SLIM_RIGHT, tiling = true))
+                        // the name: p12, or p11 when a name of the family is too wide (poh_costumes_init), left / centre, shadow.
+                        for (f in listOf(495, 494)) add(C(next++, 4, 3, 0, k.width - 3, 20, layer, 0, 0, 0, 0, f == 494, font = font(f),
+                            alignX = 0, alignY = 1, shadow = true, colour = 0xff981f))
+                        // [proc,poh_costumes_drawitem] 3538: 36x32 at (3 + 42 col, 20 + 37 row), outline 1, shadow 0x333333, op 10 Examine.
+                        for (s in 0 until k.cols * k.rows) add(C(next++, 5, 3 + 42 * (s % k.cols), 20 + 37 * (s / k.cols), 36, 32, layer, 0, 0,
+                            0, 0, true, outline = 1, graphicShadow = 0x333333, ops = List(9) { "" } + "Examine"))
+                    }
+                }
+                check(next == COSTUME_BIG2.end)
+                list.first { it.id == COSTUME_ITEMS }.scrollH = 270
+                list.first { it.id == COSTUME_SCROLLBAR }.scrollbarFor = COSTUME_ITEMS
+                extras += "poh costumes (3532/3534): search $COSTUME_FIRST.., deposit .., filler $COSTUME_FILLER | blocks " +
+                    COSTUME_KINDS.joinToString { "${it.cols}x${it.rows} ${it.count} from ${it.base} (${it.size} each)" } +
+                    " | scrollbar 5 -> items 4 (server sets the scroll height)"
+                reports += "675 tier (treasure-trail tiers) and mode (alternates) buttons hidden; search = a chatbox prompt on the server " +
+                    "(OSRS: live result list); the hover trans changes and the button press flash not rebuilt"
             }
             126 -> {
                 val first = next

@@ -189,6 +189,32 @@ class OsrsUiWindowsPortTests {
         assertEquals(17, count)
     }
 
+    @Test fun `poh costumes keep the OSRS 500 width and the numbering of PohCostumeOsrs`() {
+        val p = port(675)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(OsrsUiWindowsPort.COSTUME_BIG2.end, p.components.size)
+        assertEquals(500, c.getValue(1).w)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.COSTUME_CLOSE).ops)
+        assertEquals(4, c.getValue(OsrsUiWindowsPort.COSTUME_TITLE).type)
+        assertEquals(listOf("Search"), c.getValue(OsrsUiWindowsPort.COSTUME_SEARCH).ops)
+        assertEquals(listOf("Deposit inventory"), c.getValue(OsrsUiWindowsPort.COSTUME_DEPOSITALL).ops)
+        assertTrue(c.getValue(OsrsUiWindowsPort.COSTUME_TIER).hidden && c.getValue(OsrsUiWindowsPort.COSTUME_MODE).hidden)
+        assertEquals(OsrsUiWindowsPort.COSTUME_ITEMS, c.getValue(OsrsUiWindowsPort.COSTUME_SCROLLBAR).scrollbarFor)
+        for (kind in OsrsUiWindowsPort.COSTUME_KINDS) {
+            val b = kind.block(kind.count - 1)
+            assertEquals(OsrsUiWindowsPort.COSTUME_ITEMS, c.getValue(b).parent)
+            assertEquals(897, c.getValue(b + 1).sprite)
+            assertEquals(1040 to 120, c.getValue(b + 2).sprite to c.getValue(b + 2).opacity)
+            assertEquals(2496, c.getValue(b + 3).sprite)
+            assertEquals(4, c.getValue(b + 6).type)
+            val last = c.getValue(b + kind.size - 1)
+            assertEquals(b, last.parent)
+            assertEquals(3 + 42 * (kind.cols - 1) to 20 + 37 * (kind.rows - 1), last.x to last.y)
+            assertEquals("Examine", last.ops.last())
+        }
+    }
+
     @Test fun `pest control rewards keep the OSRS 490x320 and the numbering of PestControlRewardsOsrs`() {
         val p = port(243)
         val c = p.components.associateBy { it.id }

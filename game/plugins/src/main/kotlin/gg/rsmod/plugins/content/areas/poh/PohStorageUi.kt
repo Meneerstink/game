@@ -64,6 +64,8 @@ object PohStorageUi {
         player: Player,
         box: PohCostume.Box,
     ) {
+        // INTERFACES-OSRS-GROOTTE/10: the OSRS window 675 when the cache has the port.
+        if (PohCostumeOsrs.ported) return PohCostumeOsrs.open(player, box)
         val family = box.family
         player.attr[BOX] = box
         player.attr[FAMILY] = family

@@ -34,6 +34,11 @@ on_button(PohMenagerie.SIDE, PohMenagerie.SIDE_GRID) p@{
         world.sendExamine(player, item.id, ExamineEntityType.ITEM)
         return@p
     }
+    // INTERFACES-OSRS-GROOTTE/10: the same side panel serves the OSRS costume-room window 675.
+    if (PohCostumeOsrs.isOpen(player)) {
+        PohCostumeOsrs.storeSlot(player, slot)
+        return@p
+    }
     PohMenagerie.store(player, slot)
 }
 
