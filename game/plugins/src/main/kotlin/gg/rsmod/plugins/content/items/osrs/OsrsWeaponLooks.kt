@@ -236,6 +236,8 @@ object OsrsWeaponLooks {
         register(
             Look(all(OsrsSeq.HUMAN_BANNER_SPIKE), block = OsrsSeq.HUMAN_BANNER_BLOCK),
             25345, 25347, 25349, 25351, 25353, 25709, 25710, 25711, 25712,
+            // N276/03 (07-12): Castle Wars Saradomin banner 25755 (OSRS 11891) and Zamorak banner 25756 (OSRS 11892) - banners too.
+            25755, 25756,
         )
         register(Look(all(OsrsSeq.HUMAN_STAFFORB_PUMMEL), block = OsrsSeq.OSRS_DEFEND_STAFF), 25416)
         // + Twinflame staff 25494 (staff bash, the staff class look)
