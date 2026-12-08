@@ -1,4 +1,4 @@
-# N462 OsrsInterfacePortTool, last transaction tx-20261208-190923 (merged) - generated, do not edit
+# N462 OsrsInterfacePortTool, last transaction tx-20261208-193943 (merged) - generated, do not edit
 interface	125	1260
 interface	126	1261
 interface	211	1262
@@ -118,3 +118,4 @@ sprite	928	9399
 script	125001	5443
 script	402001	5444
 script	451001	5445
+script	243001	5446

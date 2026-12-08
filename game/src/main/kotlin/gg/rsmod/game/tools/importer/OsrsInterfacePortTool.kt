@@ -793,7 +793,8 @@ object OsrsInterfacePortTool {
             Dmm2WindowPort.LAYOUT_SOURCE to Dmm2WindowPort.layoutScript(),
             Dmm2WindowPort.CONTROL_SOURCE to Dmm2WindowPort.controlScript())
             else if (raid == "osrsui") linkedMapOf(OsrsUiWindowsPort.SETOPS_SOURCE to OsrsUiWindowsPort.setOpsScript(),
-                OsrsUiWindowsPort.BAR_SOURCE to OsrsUiWindowsPort.barScript(), OsrsUiWindowsPort.ITEMSET_SOURCE to OsrsUiWindowsPort.itemSetScript()) else emptyMap()
+                OsrsUiWindowsPort.BAR_SOURCE to OsrsUiWindowsPort.barScript(), OsrsUiWindowsPort.ITEMSET_SOURCE to OsrsUiWindowsPort.itemSetScript(),
+                OsrsUiWindowsPort.NONUM_SOURCE to OsrsUiWindowsPort.noNumScript()) else emptyMap()
         var newScripts = 0
         val bridgeIds = bridgeBytes.keys.associateWith { source ->
             previous.firstOrNull { it[0] == "script" && it[1] == source.toString() }?.get(2)?.toInt() ?: (firstScript + newScripts++)

@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentItem
 import gg.rsmod.plugins.api.ext.setComponentText
@@ -71,13 +72,16 @@ object PestControlRewardsOsrs {
         val id = iface ?: return
         player.attr.remove(CHOSEN)
         player.openInterface(id, InterfaceDestination.MAIN_SCREEN)
+        // [proc,pest_rewards_itemdraw]: cc_setobject_nonum - no "1" on a stackable (seeds, charms) when the cache has the script.
+        val noNum = OsrsUiInterfaces.script(OsrsUiWindowsPort.NONUM_SOURCE)
         for (s in OsrsUiWindowsPort.PEST_SLOTS) {
-            val item = ICON[s.key] ?: reward(s).items.firstOrNull()
-            when (s.kind) {
-                PestKind.ITEM -> item?.let { player.setComponentItem(id, base(s) + 1, it, 1) }
-                PestKind.CHARM -> item?.let { player.setComponentItem(id, base(s), it, 1) }
-                PestKind.STAT -> {}
+            val item = ICON[s.key] ?: reward(s).items.firstOrNull() ?: continue
+            val c = when (s.kind) {
+                PestKind.ITEM -> base(s) + 1
+                PestKind.CHARM -> base(s)
+                PestKind.STAT -> continue
             }
+            if (noNum != null) player.runClientScript(noNum, (id shl 16) or c, item) else player.setComponentItem(id, c, item, 1)
         }
         for (c in clicks.keys) player.setInterfaceEvents(id, c, -1..-1, 0x2)
         player.setInterfaceEvents(id, OsrsUiWindowsPort.PEST_CONFIRM_CLICK, -1..-1, 0x2)

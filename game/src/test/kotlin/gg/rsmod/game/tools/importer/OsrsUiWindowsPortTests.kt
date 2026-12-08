@@ -165,6 +165,15 @@ class OsrsUiWindowsPortTests {
         assertEquals(8, count)
     }
 
+    @Test fun `nonum script draws one object without its count`() {
+        val b = OsrsUiWindowsPort.noNumScript()
+        val count = ((b[b.size - 19].toInt() and 0xFF) shl 24) or ((b[b.size - 18].toInt() and 0xFF) shl 16) or
+            ((b[b.size - 17].toInt() and 0xFF) shl 8) or (b[b.size - 16].toInt() and 0xFF)
+        assertEquals(5, count)
+        // IF_SETOBJECT_NONUM 2205 (0x089D) right after obj / 1 / component, then RETURN.
+        assertEquals(listOf(0x08, 0x9D), listOf(b[1 + 6 * 3].toInt() and 0xFF, b[2 + 6 * 3].toInt() and 0xFF))
+    }
+
     @Test fun `bar script sizes and colours one component`() {
         val b = OsrsUiWindowsPort.barScript()
         val count = ((b[b.size - 19].toInt() and 0xFF) shl 24) or ((b[b.size - 18].toInt() and 0xFF) shl 16) or

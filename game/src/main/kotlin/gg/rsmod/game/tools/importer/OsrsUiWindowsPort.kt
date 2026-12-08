@@ -572,6 +572,33 @@ object OsrsUiWindowsPort {
         return out.toByteArray()
     }
 
+    /** Table key of [noNumScript] (OSRS cc_setobject_nonum, e.g. the 243 reward icons). */
+    const val NONUM_SOURCE = 243001
+
+    /**
+     * [NONUM_SOURCE] (int component, int obj): IF_SETOBJECT_NONUM (2205 = cc 1205 on a component; pops component, then obj, num) -
+     * the object without its count, as OSRS cc_setobject_nonum ([proc,pest_rewards_itemdraw]); IF_SETOBJECT draws "1" on a stackable.
+     * Same encoding as [setOpsScript].
+     */
+    fun noNumScript(): ByteArray {
+        val out = ByteArrayOutputStream()
+        fun u16(v: Int) { out.write(v ushr 8 and 0xFF); out.write(v and 0xFF) }
+        fun i32(v: Int) { u16(v ushr 16); u16(v and 0xFFFF) }
+        val pushConstantInt = 0; val ret = 21; val pushIntLocal = 33; val ifSetObjectNoNum = 2205
+        out.write(0) // no name
+        val ops = listOf(pushIntLocal to 1, pushConstantInt to 1, pushIntLocal to 0, ifSetObjectNoNum to 0, ret to 0)
+        for ((opcode, operand) in ops) {
+            u16(opcode)
+            if (opcode >= 150 || opcode == ret) out.write(operand and 0xFF) else i32(operand)
+        }
+        i32(ops.size)
+        u16(2); u16(0); u16(0) // int / string / long locals
+        u16(2); u16(0); u16(0) // int / string / long args
+        out.write(0) // switch tables
+        u16(1)
+        return out.toByteArray()
+    }
+
     /** [SETOPS_SOURCE] (int component, string op1, string op2, string op3, string op4): IF_SETOP 1..4 (an empty op is not shown). */
     fun setOpsScript(): ByteArray {
         val out = ByteArrayOutputStream()
