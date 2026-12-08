@@ -36,3 +36,20 @@ on_button(PohMenagerie.SIDE, PohMenagerie.SIDE_GRID) p@{
     }
     PohMenagerie.store(player, slot)
 }
+
+// INTERFACES-OSRS-GROOTTE 02: the ported OSRS window 211 - Take (op1) / Examine (op10) on a pet, Toggle on "Allow pets to roam".
+PohMenagerie.PORTED?.let { ported ->
+    on_button(ported, PohMenagerie.PORTED_CLOSE) { PohMenagerie.close(player) }
+    on_interface_close(ported) { PohMenagerie.onClosed(player) }
+    on_button(ported, PohMenagerie.PORTED_ROAMING) { PohMenagerie.toggleRoaming(player) }
+    for (slot in 0 until PohMenagerie.KEY.capacity) {
+        on_button(ported, PohMenagerie.PORTED_PETS + slot) p@{
+            val item = PohMenagerie.container(player)[slot] ?: return@p
+            if (player.getInteractingOpcode() == 25) {
+                world.sendExamine(player, item.id, ExamineEntityType.ITEM)
+                return@p
+            }
+            PohMenagerie.withdraw(player, slot)
+        }
+    }
+}

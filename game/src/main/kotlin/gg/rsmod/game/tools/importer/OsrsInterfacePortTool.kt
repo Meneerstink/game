@@ -91,6 +91,8 @@ object OsrsInterfacePortTool {
         val mouseOver: List<Int> = emptyList(), val mouseLeave: List<Int> = emptyList(),
         /** TOA-INVOCATIONS 1b: this layer is the 667 scrollbar (script 30, onLoad) of layer component [scrollbarFor] of the same group. */
         var scrollbarFor: Int = -1,
+        /** INTERFACES-OSRS-GROOTTE: graphic outline (cc_setoutline) and shadow colour (cc_setgraphicshadow) - 0 = the old bytes. */
+        val outline: Int = 0, val graphicShadow: Int = 0,
     )
 
     /** OSRS model -> local model recorded by an import (OsrsLocImportTool fx_kind osrs_loc_model, region import role loc_model). */
@@ -124,7 +126,7 @@ object OsrsInterfacePortTool {
         when (c.type) {
             0 -> { o.p2(c.scrollW); o.p2(c.scrollH); o.p1(if (c.noClickThrough) 1 else 0) }
             // 667 Component.decode TYPE_GRAPHIC: graphic, angle, flags (tiling), transparency, outline, shadow, horizontalFlip, verticalFlip.
-            5 -> { o.p4(c.sprite); o.p2(0); o.p1(if (c.tiling) 1 else 0); o.p1(c.opacity); o.p1(0); o.p4(0); o.p1(if (c.flipH) 1 else 0); o.p1(0); o.p4(0) }
+            5 -> { o.p4(c.sprite); o.p2(0); o.p1(if (c.tiling) 1 else 0); o.p1(c.opacity); o.p1(c.outline); o.p4(c.graphicShadow); o.p1(if (c.flipH) 1 else 0); o.p1(0); o.p4(0) }
             4 -> { o.p2(if (c.font < 0) 65535 else c.font); o.str(c.text); o.p1(c.lineHeight); o.p1(c.alignX); o.p1(c.alignY); o.p1(if (c.shadow) 1 else 0); o.p4(c.colour); o.p1(c.opacity) }
             3 -> { o.p4(c.colour); o.p1(if (c.filled) 1 else 0); o.p1(c.opacity) }
             9 -> { o.p1(c.lineWidth); o.p4(c.colour); o.p1(0) }
@@ -179,7 +181,7 @@ object OsrsInterfacePortTool {
         }.sortedBy { it.order }.filter { it.category != 15 }
     }
 
-    fun port(group: Int, node: JsonNode, fonts: Map<Int, Int>, runtimeWidgets: Boolean = false): Ported {
+    fun port(group: Int, node: JsonNode, fonts: Map<Int, Int>, runtimeWidgets: Boolean = false, osrsUi: Boolean = raid == "osrsui"): Ported {
         val list = ArrayList<C>()
         val extras = ArrayList<String>()
         val reports = ArrayList<String>()
@@ -750,6 +752,7 @@ object OsrsInterfacePortTool {
             extras += "summary texts components=$summaryFirst..${next - 1} (left, right)"
             extras += "back=$back"
         }
+        if (osrsUi && group in setOf(125, 126, 211, 875)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }
@@ -788,7 +791,8 @@ object OsrsInterfacePortTool {
         val oldSprites = previous.filter { it[0] == "sprite" }.associate { it[1].toInt() to it[2].toInt() }
         val bridgeBytes = if (args.first() == "dmm2-ui") linkedMapOf(
             Dmm2WindowPort.LAYOUT_SOURCE to Dmm2WindowPort.layoutScript(),
-            Dmm2WindowPort.CONTROL_SOURCE to Dmm2WindowPort.controlScript()) else emptyMap()
+            Dmm2WindowPort.CONTROL_SOURCE to Dmm2WindowPort.controlScript())
+            else if (raid == "osrsui") linkedMapOf(OsrsUiWindowsPort.SETOPS_SOURCE to OsrsUiWindowsPort.setOpsScript()) else emptyMap()
         var newScripts = 0
         val bridgeIds = bridgeBytes.keys.associateWith { source ->
             previous.firstOrNull { it[0] == "script" && it[1] == source.toString() }?.get(2)?.toInt() ?: (firstScript + newScripts++)
@@ -812,7 +816,7 @@ object OsrsInterfacePortTool {
             bridgeIds.forEach { (source,local) ->
                 val bytes = bridgeBytes.getValue(source)
                 val old = if (previous.isNotEmpty()) current.data(12,local,0) else null
-                mutations += CacheMutation(12,local,0,bytes,"DMM2 server UI bridge for source$source",
+                mutations += CacheMutation(12,local,0,bytes,"$raid server UI bridge for source$source",
                     expectedCurrentSha1=old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) })
             }
             ported.forEach { p ->

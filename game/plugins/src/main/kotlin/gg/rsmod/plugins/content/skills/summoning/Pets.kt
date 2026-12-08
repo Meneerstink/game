@@ -299,6 +299,9 @@ object Pets {
         return variants.size
     }
 
+    /** Every pet item (one per variant), in table order. */
+    fun petItems(): List<Int> = byItem.keys.toList()
+
     fun isPetItem(item: Int): Boolean = item in byItem || item in baseItemOf
 
     fun isPetNpc(npc: Int): Boolean = npc in byNpc || npc in baseOf
