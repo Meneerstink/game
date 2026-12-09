@@ -15,12 +15,13 @@ import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.content.skills.slayer.SlayerRewards
+import gg.rsmod.plugins.content.skills.slayer.getSlayerAssignment
 
 /**
  * N522 2e: the OSRS "Slayer Rewards" screen (interface [T.INTERFACE_ID], built by [T]) - Unlock, Extend and Buy as in OSRS
  * (RuneStar slayer_rewards_* scripts, OSRS dbtable 117); since 09-12 every Unlock/Extend of the server catalogue (SlayerRewards) is a box.
- * The Tasks tab still hands over to the chat menu / 667 assignment screen (161) until
- * its OSRS layout is built.
+ * Since 09-12 (INTERFACES-OSRS-GROOTTE/26) the Tasks tab is OSRS slayer_rewards_tasks_draw too: Cancel, Block, Store/Unstore/Swap, View List
+ * (the 667 assignment list) and the 7 block slots with Unblock, all through the confirm panel.
  *
  * Rules (slayer_rewards_unlock_confirm / script413): a locked reward shows options_radio_buttons 4 and "Unlock"; an unlocked one 6,
  * with "Disable" only when the reward can be switched off (dbtable column 5) - "Really disable it? You will not get your points
@@ -39,9 +40,12 @@ object SlayerRewardsUi {
     private val PENDING = AttributeKey<Pending>()
 
     /** What the confirm panel will do. */
-    data class Pending(val kind: Kind, val index: Int, val cost: Int)
+    data class Pending(val kind: Kind, val index: Int, val cost: Int, val name: String? = null)
 
-    enum class Kind { UNLOCK, DISABLE, EXTEND, DISABLE_EXTEND, EXTEND_ALL }
+    enum class Kind { UNLOCK, DISABLE, EXTEND, DISABLE_EXTEND, EXTEND_ALL, CANCEL_TASK, BLOCK_TASK, STORE_TASK, UNBLOCK_TASK }
+
+    /** OSRS slayer_get_cancel_cost (every master but Mortimer, whom this server does not have). */
+    const val CANCEL_COST = 30
 
     /** Buy tab: [T.BUY] (the tool bakes the same list's menus). */
     private val BUY get() = T.BUY
@@ -64,12 +68,7 @@ object SlayerRewardsUi {
     // ---- open / draw ----
     fun open(player: Player, tab: Int = TAB_UNLOCK, masterId: Int? = null) {
         if (masterId != null) player.attr[gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.REWARD_MASTER] = masterId
-        // INTERFACES-OSRS-GROOTTE/42 (09-12): Unlock and Extend are in the window again (the whole catalogue is baked); only Tasks
-        // still uses the chat menu (points 24-26).
-        if (tab == TAB_TASKS) {
-            SlayerRewardsMenu.open(player, TAB_TASKS)
-            return
-        }
+        // INTERFACES-OSRS-GROOTTE/42 + 26 (09-12): every tab is in the window (no chat menu any more).
         player.openInterface(T.INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(T.INTERFACE_ID, gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.CLOSE, -1..-1, EVENTS_OP1)
         T.TAB_NAMES.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.TAB_FIRST + 2 * it, -1..-1, EVENTS_OP1) }
@@ -79,6 +78,7 @@ object SlayerRewardsUi {
         BUY.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.BUY_FIRST + it * 2, -1..-1, EVENTS_BUY) }
         player.setInterfaceEvents(T.INTERFACE_ID, T.CONFIRM_BACK, -1..-1, EVENTS_OP1)
         T.CONFIRM_OPS.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.CONFIRM_OPS_FIRST + it, -1..-1, EVENTS_OP1) }
+        taskOverlays().forEach { player.setInterfaceEvents(T.INTERFACE_ID, it, -1..-1, EVENTS_OP1) }
         player.attr.remove(PENDING)
         player.setComponentHidden(T.INTERFACE_ID, T.CONFIRM, true)
         drawBuy(player)
@@ -92,21 +92,18 @@ object SlayerRewardsUi {
     }
 
     fun selectTab(player: Player, tab: Int) {
-        if (tab == TAB_TASKS) {
-            // The OSRS Tasks tab is a later step: the 667 assignment screen keeps Cancel / Block working.
-            SlayerRewardsMenu.open(player, TAB_TASKS)
-            return
-        }
         player.attr[TAB] = tab
         T.TAB_NAMES.indices.forEach { player.setComponentSprite(T.INTERFACE_ID, T.TAB_FIRST + 2 * it, if (it == tab) T.TAB_ON else T.TAB_OFF) }
         player.setComponentHidden(T.INTERFACE_ID, T.UNLOCK_LAYER, tab != TAB_UNLOCK)
         player.setComponentHidden(T.INTERFACE_ID, T.EXTEND_LAYER, tab != TAB_EXTEND)
         player.setComponentHidden(T.INTERFACE_ID, T.BUY_LAYER, tab != TAB_BUY)
-        player.setComponentHidden(T.INTERFACE_ID, T.TASKS_LAYER, true)
+        player.setComponentHidden(T.INTERFACE_ID, T.TASKS_LAYER, tab != TAB_TASKS)
+        if (tab == TAB_TASKS) drawTasks(player)
         val (scroll, scrollbar, height) =
             when (tab) {
                 TAB_UNLOCK -> Triple(T.UNLOCK_SCROLL, T.UNLOCK_SCROLLBAR, unlockHeight)
                 TAB_EXTEND -> Triple(T.EXTEND_SCROLL, T.EXTEND_SCROLLBAR, extendHeight)
+                TAB_TASKS -> Triple(T.TASKS_FIRST + T.T_SCROLL, T.TASKS_FIRST + T.T_SCROLLBAR, T.BLOCK_LIST_HEIGHT)
                 else -> Triple(T.BUY_SCROLL, T.BUY_SCROLLBAR, buyHeight)
             }
         player.runClientScript(
@@ -168,6 +165,149 @@ object SlayerRewardsUi {
         player.setComponentText(T.INTERFACE_ID, T.EXTEND_BAR_TEXT, if (count > 0 && cost > 0) "<col=ff981f>$text</col>" else "<col=7f4c0f>$text</col>")
     }
 
+    // ---- Tasks tab (OSRS slayer_rewards_tasks_draw / _blocked_draw_all, INTERFACES-OSRS-GROOTTE/26) ----
+    private fun c(part: Int) = T.TASKS_FIRST + part
+
+    private fun rowFirst(row: Int) = c(T.T_ROW_FIRST) + row * 5
+
+    /** The op overlays the client may click (all baked hidden; [drawTasks] shows the ones that apply). */
+    fun taskOverlays(): List<Int> =
+        listOf(c(T.T_CANCEL) + 2, c(T.T_BLOCK) + 2) + T.STORE_OPS.indices.map { c(T.T_STORE) + 2 + it } + c(T.T_VIEW) + 2 +
+            (0 until T.BLOCK_ROWS).map { rowFirst(it) + 4 }
+
+    private fun active(player: Player): Pair<String, Int>? {
+        val task = player.getSlayerAssignment() ?: return null
+        val amount = player.attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT] ?: 0
+        return if (amount > 0) task.identifier to amount else null
+    }
+
+    /** Which row (0-6) shows block [k]: the quest point slots first, then the diary slot (7), then any row left (old saves). */
+    fun blockRows(questSlots: Int, diary: Boolean, blocks: Int): List<Int> {
+        val order = (0 until questSlots).toList() + (if (diary) listOf(6) else emptyList())
+        val rest = (0 until T.BLOCK_ROWS).filter { it !in order }
+        return (order + rest).take(blocks.coerceAtMost(T.BLOCK_ROWS))
+    }
+
+    private fun blockable(player: Player): Boolean {
+        val task = player.getSlayerAssignment() ?: return false
+        return active(player) != null && gg.rsmod.plugins.content.skills.slayer.SlayerBossTasks.current(player) == null &&
+            task.identifier !in gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.tasks(player, gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.master(player))
+    }
+
+    private fun cost(points: Int) = if (points == 0) "<col=00ff00>(Free)</col>" else "<col=ff0000>($points points)</col>"
+
+    private fun taskButton(player: Player, first: Int, label: String, op: Int) {
+        player.setComponentText(T.INTERFACE_ID, first + 1, if (op >= 0) "<col=ff981f>$label</col>" else label)
+        val overlays = if (first == c(T.T_STORE)) T.STORE_OPS.size else 1
+        for (i in 0 until overlays) player.setComponentHidden(T.INTERFACE_ID, first + 2 + i, i != op)
+    }
+
+    fun drawTasks(player: Player) {
+        val blocks = gg.rsmod.plugins.content.skills.slayer.SlayerBlocks
+        val master = blocks.master(player)
+        val storage = gg.rsmod.plugins.content.skills.slayer.SlayerStorage.unlocked(player)
+        val last = if (storage) "You may also <col=ffffff>store</col> your current task for later."
+        else "<col=ffffff>Neither</col> option will reset your current tally of completed Slayer tasks."
+        player.setComponentText(
+            T.INTERFACE_ID, T.TASKS_TEXT,
+            "You may spend points to <col=ffffff>Cancel</col> or <col=ffffff>Block</col> your current task.<br>If you <col=ffffff>cancel</col> it, " +
+                "you may be assigned that target again in future. ${cost(CANCEL_COST)}<br>If you <col=ffffff>block</col> it, you will not get that " +
+                "assignment again. ${cost(blocks.cost(master))}<br>$last",
+        )
+        val current = active(player)
+        val stored = gg.rsmod.plugins.content.skills.slayer.SlayerStorage.stored(player)
+        player.setComponentText(T.INTERFACE_ID, c(T.T_CURRENT_TEXT), current?.let { "${it.second} x ${it.first}" } ?: "None")
+        player.setComponentText(T.INTERFACE_ID, c(T.T_STORED_TEXT), stored?.let { "<col=ffffff>${it.second} x ${it.first}</col>" } ?: "No stored task")
+        taskButton(player, c(T.T_CANCEL), "Cancel", if (current != null) 0 else -1)
+        taskButton(player, c(T.T_BLOCK), "Block", if (blockable(player)) 0 else -1)
+        val storeLabel = if (stored != null && current != null) "Swap" else if (stored != null) "Unstore" else "Store"
+        val storeOp = if (!storage) -1 else if (current != null && stored != null) 2 else if (current != null) 0 else if (stored != null) 1 else -1
+        taskButton(player, c(T.T_STORE), storeLabel, storeOp)
+        taskButton(player, c(T.T_VIEW), "View List", 0)
+        val list = blocks.tasks(player, master)
+        val qp = gg.rsmod.plugins.content.quests.QuestStatus.points(player)
+        val diary = blocks.diarySlot(player)
+        val rows = blockRows(blocks.questSlots(player), diary, list.size)
+        for (row in 0 until T.BLOCK_ROWS) {
+            val k = rows.indexOf(row)
+            val text = when {
+                k >= 0 -> "<col=ffffff>${list[k]}</col>"
+                row == 6 && !diary -> "<col=ff0000>You must complete the Lumbridge & Draynor<br>elite diary to use this slot.</col>"
+                row < 6 && qp < 50 * (row + 1) -> "<col=ff0000>You need ${50 * (row + 1)} QP to use this slot.</col>"
+                else -> "Empty"
+            }
+            player.setComponentText(T.INTERFACE_ID, rowFirst(row) + 1, text)
+            player.setComponentText(T.INTERFACE_ID, rowFirst(row) + 3, if (k >= 0) "<col=ff981f>Unblock task</col>" else "Unblock task")
+            player.setComponentHidden(T.INTERFACE_ID, rowFirst(row) + 4, k < 0)
+        }
+    }
+
+    /** slayer_rewards_tasks_canceltask (1 cancel, 2 block, 10 store/swap, 11 unstore) and _unblocktask: the confirm panel. */
+    private fun taskClick(player: Player, component: Int) {
+        val current = active(player)
+        val name = current?.first ?: ""
+        val blocks = gg.rsmod.plugins.content.skills.slayer.SlayerBlocks
+        when {
+            component == c(T.T_CANCEL) + 2 && current != null -> showConfirm(
+                player,
+                "<u=ff981f>$name</u><br><br>Your current task will be cancelled. The Slayer Masters may assign this category to you again in future.<br><br>" +
+                    "<col=ff0000>Cost: $CANCEL_COST points</col>",
+                Pending(Kind.CANCEL_TASK, -1, CANCEL_COST, name), "Confirm",
+            )
+            component == c(T.T_BLOCK) + 2 && blockable(player) -> {
+                val price = blocks.cost(blocks.master(player))
+                showConfirm(
+                    player,
+                    "<u=ff981f>$name</u><br><br>Your current task will be cancelled, and the Slayer Masters will be blocked from assigning this category to you again." +
+                        "<br><br><col=ff0000>Cost: $price points</col><br><br>If you unblock this creature in future, you will not get your points back.",
+                    Pending(Kind.BLOCK_TASK, -1, price, name), "Confirm",
+                )
+            }
+            component in c(T.T_STORE) + 2 until c(T.T_STORE) + 2 + T.STORE_OPS.size -> {
+                val stored = gg.rsmod.plugins.content.skills.slayer.SlayerStorage.stored(player)
+                val text = if (current == null && stored != null) {
+                    "<u=ff981f>${stored.first}</u><br><br>Your stored task will become your active task. <br><br><col=ff0000>Cost: 0 points</col>"
+                } else if (current != null) {
+                    "<u=ff981f>$name</u><br><br>Your current task will be stored. You may unstore it if you do not have an active task, or swap it with any other " +
+                        "active task you have currently. The Slayer Masters may assign this category to you again in future."
+                } else return
+                showConfirm(player, text, Pending(Kind.STORE_TASK, -1, 0, name), "Confirm")
+            }
+            component == c(T.T_VIEW) + 2 -> openAssignment(player)
+            else -> {
+                val row = (0 until T.BLOCK_ROWS).firstOrNull { component == rowFirst(it) + 4 } ?: return
+                val list = blocks.tasks(player, blocks.master(player))
+                val k = blockRows(blocks.questSlots(player), blocks.diarySlot(player), list.size).indexOf(row)
+                val task = list.getOrNull(k) ?: return
+                showConfirm(
+                    player,
+                    "<u=ff981f>$task</u><br><br>Slayer Masters will once again be able to assign you this creature.<br><br>You will not get your points back.",
+                    Pending(Kind.UNBLOCK_TASK, k, 0, task), "Confirm",
+                )
+            }
+        }
+    }
+
+    /** The confirm of a Tasks-tab action; every check is made again here (a stale panel never pays twice or hits another task). */
+    private fun confirmTask(player: Player, pending: Pending): Boolean {
+        val current = active(player)?.first
+        return when (pending.kind) {
+            Kind.CANCEL_TASK -> current == pending.name && gg.rsmod.plugins.content.skills.slayer.SlayerTasks.cancel(player).also {
+                if (!it) player.message("You need $CANCEL_COST points to cancel your current task.")
+            }
+            Kind.BLOCK_TASK -> current == pending.name && blockable(player) && gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.blockCurrent(player).also {
+                if (!it) player.message("You need a free block slot and ${pending.cost} points to block this task.")
+            }
+            Kind.STORE_TASK -> {
+                val storage = gg.rsmod.plugins.content.skills.slayer.SlayerStorage
+                if (!storage.unlocked(player)) false
+                else if (current != null && storage.stored(player) == null) storage.store(player) else storage.retrieve(player)
+            }
+            Kind.UNBLOCK_TASK -> gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.unblock(player, pending.index, pending.name ?: return false)
+            else -> false
+        }
+    }
+
     private fun drawBuy(player: Player) {
         for (slot in 0 until T.BUY_SLOTS) {
             val item = BUY.getOrNull(slot)
@@ -205,7 +345,8 @@ object SlayerRewardsUi {
             component == T.CONFIRM_BACK -> back(player)
             component in T.CONFIRM_OPS_FIRST until T.CONFIRM_OPS_FIRST + T.CONFIRM_OPS.size -> confirm(player)
             component >= T.UNLOCK_FIRST_BOX && component < T.EXTEND_FIRST_BOX -> boxClick(player, (component - T.UNLOCK_FIRST_BOX) / T.BOX_STRIDE, extend = false)
-            component >= T.EXTEND_FIRST_BOX && component < T.COMPONENT_COUNT -> boxClick(player, (component - T.EXTEND_FIRST_BOX) / T.BOX_STRIDE, extend = true)
+            component >= T.EXTEND_FIRST_BOX && component < T.BOXES_END -> boxClick(player, (component - T.EXTEND_FIRST_BOX) / T.BOX_STRIDE, extend = true)
+            component in taskOverlays() -> taskClick(player, component)
         }
     }
 
@@ -277,6 +418,7 @@ object SlayerRewardsUi {
                 Kind.EXTEND -> SlayerRewards.extend(player, extensionOf(T.EXTENDS[pending.index]))
                 Kind.DISABLE_EXTEND -> SlayerRewards.disableExtension(player, extensionOf(T.EXTENDS[pending.index]))
                 Kind.EXTEND_ALL -> SlayerRewards.extendAll(player)
+                Kind.CANCEL_TASK, Kind.BLOCK_TASK, Kind.STORE_TASK, Kind.UNBLOCK_TASK -> confirmTask(player, pending)
             }
         if (!done && (pending.kind == Kind.UNLOCK || pending.kind == Kind.EXTEND || pending.kind == Kind.EXTEND_ALL)) {
             player.message(
@@ -286,6 +428,7 @@ object SlayerRewardsUi {
         }
         back(player)
         refresh(player)
+        if (player.attr[TAB] == TAB_TASKS) drawTasks(player)
     }
 
     /** Buy: op 1 Info, 2-5 Buy 1 / 5 / 10 / 50 (sets for the bolts and arrows), 10 Examine. */

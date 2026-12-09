@@ -39,8 +39,20 @@ object SlayerBlocks {
         else -> 100
     }
 
-    fun slots(player: Player): Int = (QuestStatus.points(player) / 50).coerceIn(0, 7) +
-        if (Diaries.hasClaimed(player, Diaries.Diary.LUMBRIDGE, Diaries.Tier.ELITE)) 1 else 0
+    /** OSRS slayer_rewards_tasks_blocked_draw_all: slots 1-6 need 50/100/.../300 quest points, slot 7 the Lumbridge elite diary. */
+    fun questSlots(player: Player): Int = (QuestStatus.points(player) / 50).coerceIn(0, 6)
+
+    fun diarySlot(player: Player): Boolean = Diaries.hasClaimed(player, Diaries.Diary.LUMBRIDGE, Diaries.Tier.ELITE)
+
+    fun slots(player: Player): Int = questSlots(player) + if (diarySlot(player)) 1 else 0
+
+    /** Unblock the [index]th block of the master in focus when it is still [name] (a stale window never removes another block). */
+    fun unblock(player: Player, index: Int, name: String, id: Int = master(player)): Boolean {
+        val blocked = tasks(player, id)
+        if (blocked.getOrNull(index) != name) return false
+        blocked.removeAt(index)
+        return true
+    }
 
     fun blockCurrent(player: Player, id: Int = master(player)): Boolean {
         val task = player.getSlayerAssignment() ?: return false

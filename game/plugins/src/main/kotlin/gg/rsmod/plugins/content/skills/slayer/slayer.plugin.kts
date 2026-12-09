@@ -40,5 +40,9 @@ on_command("slayertask", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     player.removeSlayerAssignment()
     player.attr[gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT] = assignment.identifier
     player.attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT] = amount
+    // A task always has a master (Block/Cancel in the Rewards window need one); Turael when none is known.
+    if (!player.attr.has(gg.rsmod.game.model.attr.SLAYER_MASTER)) {
+        player.attr[gg.rsmod.game.model.attr.SLAYER_MASTER] = gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.TURAEL.id
+    }
     player.message("Slayer task set: $amount x ${assignment.identifier}.")
 }

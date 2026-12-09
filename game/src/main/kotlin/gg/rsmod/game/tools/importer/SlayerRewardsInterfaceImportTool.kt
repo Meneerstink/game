@@ -199,7 +199,31 @@ object SlayerRewardsInterfaceImportTool {
     const val EXTEND_SCROLL_HEIGHT = CONTENT_HEIGHT - 22
     val UNLOCK_FIRST_BOX get() = BOX_FIRST
     val EXTEND_FIRST_BOX get() = BOX_FIRST + UNLOCKS.size * BOX_STRIDE
-    val COMPONENT_COUNT get() = BOX_FIRST + (UNLOCKS.size + EXTENDS.size) * BOX_STRIDE
+    val COMPONENT_COUNT get() = TASKS_FIRST + TASKS_COUNT
+
+    /** End of the Unlock/Extend boxes; the Tasks tab (OSRS slayer_rewards_tasks_draw, INTERFACES-OSRS-GROOTTE/26) follows. */
+    val BOXES_END get() = BOX_FIRST + (UNLOCKS.size + EXTENDS.size) * BOX_STRIDE
+    val TASKS_FIRST get() = BOXES_END
+    const val BLOCK_ROWS = 7
+    const val TASKS_COUNT = 31 + BLOCK_ROWS * 5
+
+    /** Tasks tab parts (offset from [TASKS_FIRST]). */
+    const val T_CURRENT_TEXT = 5
+    const val T_STORED_TEXT = 10
+    const val T_CANCEL = 11 // graphic, text, "Cancel" overlay
+    const val T_BLOCK = 14 // graphic, text, "Block" overlay
+    const val T_STORE = 17 // graphic, text, overlays Store / Unstore / Swap
+    const val T_VIEW = 22 // graphic, text, "View List" overlay
+    const val T_SCROLL = 29
+    const val T_SCROLLBAR = 30
+    const val T_ROW_FIRST = 31 // per row: "Slot n:", status, button graphic, button text, "Unblock" overlay
+    const val BLOCK_ROW_HEIGHT = 25
+    val STORE_OPS = listOf("Store", "Unstore", "Swap")
+    const val TASKS_LOWER_Y = 126
+    const val TASKS_SCROLL_HEIGHT = CONTENT_HEIGHT - TASKS_LOWER_Y - 4
+
+    /** slayer_rewards_tasks_blocked_draw_all: 3 px + 7 rows of 25 (slots 1-6 for 50 QP each, slot 7 = Lumbridge elite diary). */
+    const val BLOCK_LIST_HEIGHT = 3 + BLOCK_ROWS * BLOCK_ROW_HEIGHT
 
     /** slayer_rewards_unlock_draw's arithmetic for [rewards] starting at component [first]; [lines] = p11 paraheight. */
     fun place(rewards: List<Reward>, first: Int, lines: (String, Int) -> Int): Pair<List<Box>, Int> {
@@ -303,9 +327,50 @@ object SlayerRewardsInterfaceImportTool {
             b.text(BUY_FIRST + slot * 2 + 1, x, y + 32, column, 15, BUY_SCROLL, fonts.p12, "", hidden = true)
         }
 
-        // Tasks: the current-task text for now (the OSRS Tasks tab is a later step).
+        // Tasks (OSRS slayer_rewards_tasks_draw): intro text, current assignment box, stored task box, Cancel/Block/Store, View List,
+        // "Blocked Tasks:" and the 7 block slots in a scroll list (tasks_content_lower at y 126).
         b.layer(TASKS_LAYER, 0, 0, 468, CONTENT_HEIGHT, PANEL, hidden = true)
-        b.text(TASKS_TEXT, 10, 10, 448, CONTENT_HEIGHT - 20, TASKS_LAYER, fonts.p12, "")
+        b.text(TASKS_TEXT, 0, 0, 468, 48, TASKS_LAYER, fonts.p11, "")
+        val t = TASKS_FIRST
+        fun box(first: Int, x: Int, y: Int, w: Int, h: Int) {
+            b.layer(first, x, y, w, h, TASKS_LAYER)
+            b.rect(first + 1, 0, 0, w, h, first, 0x0E0E0C)
+            b.rect(first + 2, 1, 1, w - 2, h - 2, first, 0x474745)
+            b.add(DeathsOfficeInterfaceImportTool.Comp(first + 3, 3, 1, 1, w - 2, h - 2, first, colour = 0xFFFFFF, filled = true, transparency = 240))
+        }
+        box(t, 0, 48, 220, 40)
+        b.text(t + 4, 0, 0, 220, 20, t, fonts.b12, "Current Assignment:")
+        b.text(t + T_CURRENT_TEXT, 0, 20, 220, 20, t, fonts.p12, "None", colour = 0xFFFFFF, alignY = 0, lineHeight = 14)
+        box(t + 6, 221, 70, 245, 18)
+        b.text(t + T_STORED_TEXT, 0, 0, 245, 18, t + 6, fonts.p11, "No stored task", colour = 0x9F9F9F)
+        fun button(first: Int, x: Int, y: Int, w: Int, label: String, ops: List<String>) {
+            b.graphic(first, x, y, w, 22, TASKS_LAYER, TAB_OFF)
+            b.text(first + 1, x, y, w, 22, TASKS_LAYER, fonts.p11, label, colour = DARK_ORANGE)
+            ops.forEachIndexed { i, op ->
+                b.add(DeathsOfficeInterfaceImportTool.Comp(first + 2 + i, 3, x, y, w, 22, TASKS_LAYER, hidden = true, filled = true, transparency = 255, ops = listOf(op)))
+            }
+        }
+        button(t + T_CANCEL, 220, 47, 57, "Cancel", listOf("Cancel"))
+        button(t + T_BLOCK, 277, 47, 57, "Block", listOf("Block"))
+        button(t + T_STORE, 334, 47, 57, "Store", STORE_OPS)
+        button(t + T_VIEW, 391, 25, 75, "View List", listOf("View List"))
+        b.text(t + 25, 0, 95, 468, 25, TASKS_LAYER, fonts.b12, "Blocked Tasks:")
+        val lowerH = CONTENT_HEIGHT - TASKS_LOWER_Y
+        b.layer(t + 26, 0, TASKS_LOWER_Y, 468, lowerH, TASKS_LAYER)
+        b.rect(t + 27, 0, 0, 468, lowerH, t + 26, 0x2E2B23)
+        b.rect(t + 28, 1, 1, 466, lowerH - 2, t + 26, 0x726451)
+        b.layer(t + T_SCROLL, 2, 2, 468 - 20, TASKS_SCROLL_HEIGHT, t + 26)
+        b.scrollbarFor(t + T_SCROLLBAR, 468 - 2 - 16, 2, TASKS_SCROLL_HEIGHT, t + 26, INTERFACE_ID, t + T_SCROLL)
+        val listW = 468 - 20
+        for (row in 0 until BLOCK_ROWS) {
+            val f = t + T_ROW_FIRST + row * 5
+            val y = 3 + row * BLOCK_ROW_HEIGHT
+            b.text(f, 10, y, 85, 20, t + T_SCROLL, fonts.p12, "Slot ${row + 1}:", alignX = 0)
+            b.text(f + 1, (listW - (listW - 170)) / 2 + 8, y, listW - 170, 20, t + T_SCROLL, fonts.p12, "Empty")
+            b.graphic(f + 2, listW - 10 - 85, y, 85, 22, t + T_SCROLL, TAB_OFF)
+            b.text(f + 3, listW - 10 - 85, y, 85, 22, t + T_SCROLL, fonts.p11, "Unblock task", colour = DARK_ORANGE)
+            b.add(DeathsOfficeInterfaceImportTool.Comp(f + 4, 3, listW - 10 - 85, y, 85, 22, t + T_SCROLL, hidden = true, filled = true, transparency = 255, ops = listOf("Unblock")))
+        }
 
         // Confirm panel (426:3, centred 268x200, 15 px below the middle).
         b.layer(CONFIRM, (WIDTH - 268) / 2, (HEIGHT - 200) / 2 + 15, 268, 200, DeathsOfficeInterfaceImportTool.WINDOW, hidden = true)

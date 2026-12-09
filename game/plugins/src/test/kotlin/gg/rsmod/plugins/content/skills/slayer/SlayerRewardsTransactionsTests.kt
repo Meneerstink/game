@@ -46,6 +46,89 @@ class SlayerRewardsTransactionsTests {
         }
     }
 
+    private fun withQuestPoints(qp: Int, block: () -> Unit) {
+        mockkObject(QuestStatus, gg.rsmod.plugins.content.diaries.Diaries)
+        try {
+            every { QuestStatus.points(any()) } returns qp
+            every { gg.rsmod.plugins.content.diaries.Diaries.hasClaimed(any(), any(), any()) } returns false
+            block()
+        } finally { unmockkObject(QuestStatus, gg.rsmod.plugins.content.diaries.Diaries) }
+    }
+
+    @Test fun `the Tasks tab cancels the current task once for 30 points (INTERFACES-OSRS-GROOTTE 26)`() = withQuestPoints(0) {
+        fixture(100).use { f ->
+            val t = gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool
+            val ui = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi
+            f.attrs[SLAYER_ASSIGNMENT] = SlayerAssignment.HILL_GIANT.identifier
+            f.attrs[SLAYER_AMOUNT] = 42
+            f.attrs[SLAYER_MASTER] = SlayerMaster.TURAEL.id
+            ui.button(f.player, t.TASKS_FIRST + t.T_CANCEL + 2, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(70, f.attrs[SLAYER_POINTS])
+            assertNull(f.attrs[SLAYER_AMOUNT])
+            // No task: the Cancel overlay opens nothing, so a confirm charges nothing.
+            ui.button(f.player, t.TASKS_FIRST + t.T_CANCEL + 2, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(70, f.attrs[SLAYER_POINTS])
+        }
+    }
+
+    @Test fun `Block in the Tasks tab pays the master's price and Unblock frees exactly that slot`() = withQuestPoints(100) {
+        fixture(100).use { f ->
+            val t = gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool
+            val ui = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi
+            f.attrs[SLAYER_ASSIGNMENT] = SlayerAssignment.BEAR.identifier
+            f.attrs[SLAYER_AMOUNT] = 10
+            f.attrs[SLAYER_MASTER] = SlayerMaster.TURAEL.id
+            ui.button(f.player, t.TASKS_FIRST + t.T_BLOCK + 2, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(60, f.attrs[SLAYER_POINTS])
+            assertEquals(listOf("Bears"), SlayerBlocks.tasks(f.player, SlayerMaster.TURAEL.id))
+            assertNull(f.attrs[SLAYER_ASSIGNMENT])
+            // A stale row (the block is gone) unblocks nothing; the real row unblocks once, without a refund.
+            assertFalse(SlayerBlocks.unblock(f.player, 0, "Spiders"))
+            ui.button(f.player, t.TASKS_FIRST + t.T_ROW_FIRST + 4, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertTrue(SlayerBlocks.tasks(f.player, SlayerMaster.TURAEL.id).isEmpty())
+            assertEquals(60, f.attrs[SLAYER_POINTS])
+        }
+    }
+
+    @Test fun `block slots follow OSRS - six quest point slots then the diary slot 7`() = withQuestPoints(400) {
+        fixture(0).use { f ->
+            val ui = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi
+            assertEquals(6, SlayerBlocks.questSlots(f.player))
+            assertEquals(6, SlayerBlocks.slots(f.player))
+            assertEquals(listOf(0, 1, 6), ui.blockRows(2, true, 3))
+            assertEquals(listOf(0, 1, 2), ui.blockRows(2, false, 3))
+            assertEquals((0 until 7).toList(), ui.blockRows(6, true, 9))
+        }
+    }
+
+    @Test fun `Store and Unstore in the Tasks tab need Task Storage and swap the tasks`() = withQuestPoints(0) {
+        fixture(50).use { f ->
+            val t = gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool
+            val ui = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi
+            f.attrs[SLAYER_ASSIGNMENT] = SlayerAssignment.HILL_GIANT.identifier
+            f.attrs[SLAYER_AMOUNT] = 44
+            f.attrs[SLAYER_MASTER] = SlayerMaster.VANNAKA.id
+            ui.button(f.player, t.TASKS_FIRST + t.T_STORE + 2, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(44, f.attrs[SLAYER_AMOUNT])
+            f.attrs[SlayerTaskTable.unlockKey("Task Storage")] = true
+            ui.button(f.player, t.TASKS_FIRST + t.T_STORE + 2, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertNull(f.attrs[SLAYER_AMOUNT])
+            assertEquals(SlayerAssignment.HILL_GIANT.identifier to 44, SlayerStorage.stored(f.player))
+            ui.button(f.player, t.TASKS_FIRST + t.T_STORE + 3, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(44, f.attrs[SLAYER_AMOUNT])
+            assertNull(SlayerStorage.stored(f.player))
+            assertEquals(50, f.attrs[SLAYER_POINTS])
+        }
+    }
+
     @Test fun `Extend everything in the window pays the catalogue price for the remaining extensions`() {
         fixture(10_000).use { f ->
             val t = gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool

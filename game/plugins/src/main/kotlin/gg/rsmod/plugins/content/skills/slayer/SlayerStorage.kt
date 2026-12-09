@@ -11,6 +11,16 @@ object SlayerStorage {
     private val WILDERNESS = AttributeKey<Boolean>(persistenceKey = "slayer_stored_wilderness")
     private val JAD = AttributeKey<Boolean>(persistenceKey = "slayer_stored_jad")
 
+    /** The stored task's name and amount (Slayer Rewards Tasks tab), or null. */
+    fun stored(player: Player): Pair<String, Int>? {
+        val name = player.attr[NAME] ?: return null
+        val amount = player.attr[AMOUNT] ?: return null
+        return if (amount > 0) name to amount else null
+    }
+
+    fun unlocked(player: Player): Boolean =
+        player.attr[gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.unlockKey("Task Storage")] == true
+
     fun store(player: Player): Boolean {
         if (player.attr[gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.unlockKey("Task Storage")] != true) return false
         val name = player.attr[SLAYER_ASSIGNMENT] ?: return false

@@ -40,7 +40,9 @@ class SlayerRewardsTests {
 
     @Test
     fun `the component ids are contiguous and every box part fits its stride`() {
-        assertEquals(T.BOX_FIRST + (T.UNLOCKS.size + T.EXTENDS.size) * T.BOX_STRIDE, T.COMPONENT_COUNT)
+        assertEquals(T.BOX_FIRST + (T.UNLOCKS.size + T.EXTENDS.size) * T.BOX_STRIDE, T.BOXES_END)
+        assertEquals(T.BOXES_END + T.TASKS_COUNT, T.COMPONENT_COUNT)
+        assertEquals(T.T_ROW_FIRST + T.BLOCK_ROWS * 5, T.TASKS_COUNT)
         assertTrue(T.PART_DISABLE_OP < T.BOX_STRIDE)
         assertTrue(T.CONFIRM_OPS_FIRST + T.CONFIRM_OPS.size <= T.BOX_FIRST)
     }
