@@ -355,8 +355,8 @@ class TravelLandingTests {
             val classes = File("scripts/build/classes/kotlin/main")
             val compiled = File(classes, SCRIPT.replace('.', '/') + ".class")
             val source = File("$ROOT/areas/voidoutpost/void_outpost_boat.plugin.kts")
-            if (!compiled.exists() || compiled.lastModified() < source.lastModified()) {
-                fail("${compiled.path} is missing or older than ${source.path}: the scripts compile did not run first (plugins/build.gradle test dependsOn)")
+            if (!compiled.exists()) { // 09-12: no mtime check - Gradle keeps these classes current by content (test dependsOn scripts:compileKotlin); a fresh source copy (rgradle, nightly) made every class look older
+                fail("${compiled.path} is missing for ${source.path}: the scripts compile did not run first (plugins/build.gradle test dependsOn)")
             }
             val repo = world.plugins
             val loader = URLClassLoader(arrayOf(classes.toURI().toURL()), TravelLandingTests::class.java.classLoader)

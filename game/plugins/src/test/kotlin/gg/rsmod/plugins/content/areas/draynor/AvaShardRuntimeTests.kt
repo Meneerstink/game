@@ -53,11 +53,13 @@ class AvaShardRuntimeTests {
         ItemContainer(world.definitions, INVENTORY_KEY).also { it[0] = Item(Items.COINS_995, coins) }
 
     @Test
-    fun `build identity - the loaded Ava_plugin class is newer than its source and the HEAD commit is printed`() {
+    fun `build identity - the loaded Ava_plugin class exists and the HEAD commit is printed`() {
         val compiled = File(CLASSES, SCRIPT.replace('.', '/') + ".class")
         println("N35-BUILD script=${compiled.path} classTime=${java.util.Date(compiled.lastModified())} sourceTime=${java.util.Date(File(SOURCE).lastModified())}")
         println("N35-BUILD head=" + ProcessBuilder("git", "rev-parse", "HEAD").redirectErrorStream(true).start().inputStream.bufferedReader().readText().trim())
-        assertTrue(compiled.lastModified() >= File(SOURCE).lastModified())
+        // 09-12: no time comparison - Gradle keeps the class current by content (test dependsOn scripts:compileKotlin) and a fresh
+        // source copy (rgradle snapshot, nightly checkout) makes the source look newer than a class that is up to date.
+        assertTrue(compiled.isFile, "${compiled.path} missing")
     }
 
     @Test
@@ -175,8 +177,8 @@ class AvaShardRuntimeTests {
             val world = World(ctx, mockk<DevContext>(relaxed = true))
             world.definitions.loadAll(CacheLibrary(System.getenv("RSPS_TEST_CACHE") ?: Paths.get("..", "..", "data", "cache").toFile().toString()))
             val compiled = File(CLASSES, SCRIPT.replace('.', '/') + ".class")
-            if (!compiled.exists() || compiled.lastModified() < File(SOURCE).lastModified()) {
-                fail("${compiled.path} is missing or older than $SOURCE: the scripts compile did not run first")
+            if (!compiled.exists()) { // 09-12: no mtime check - Gradle keeps these classes current by content (test dependsOn scripts:compileKotlin); a fresh source copy (rgradle, nightly) made every class look older
+                fail("${compiled.path} is missing for $SOURCE: the scripts compile did not run first")
             }
             URLClassLoader(arrayOf(CLASSES.toURI().toURL()), AvaShardRuntimeTests::class.java.classLoader)
                 .loadClass(SCRIPT)

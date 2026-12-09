@@ -12,6 +12,8 @@ import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.tools.importer.PestControlRewardsInterfaceImportTool as Tool
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +24,7 @@ class PestControlRewardsTests {
     fun `all 47 price labels sent to the extended window agree with the charged cost`() {
         for (balance in listOf(0, 1, 149, 150, 1_000)) {
             val (player, sent) = player(balance)
-            PestControlRewards.open(player)
+            openLegacy(player)
             val texts = texts(sent)
             var options = 0
             for (reward in PestControlRewards.Reward.values()) {
@@ -70,12 +72,26 @@ class PestControlRewardsTests {
     @Test
     fun `the legacy window receives every legacy price and no extension component`() {
         val (player, sent) = player(1_000, extended = false)
-        PestControlRewards.open(player)
+        openLegacy(player)
         val texts = texts(sent)
         for (reward in PestControlRewards.Reward.values()) {
             for (option in 1 until reward.children.size) {
                 assertEquals(!reward.extended, reward.children[option] in texts, reward.name)
             }
+        }
+    }
+
+    /**
+     * 09-12 (nachtsuite rood sinds f3d471906): open() picks the OSRS window 243 once the port is in the cache
+     * (PestControlRewardsOsrsTests); these tests keep the 667 fallback (a cache without the port) covered.
+     */
+    private fun openLegacy(player: Player) {
+        mockkObject(PestControlRewardsOsrs)
+        every { PestControlRewardsOsrs.ported } returns false
+        try {
+            PestControlRewards.open(player)
+        } finally {
+            unmockkObject(PestControlRewardsOsrs)
         }
     }
 

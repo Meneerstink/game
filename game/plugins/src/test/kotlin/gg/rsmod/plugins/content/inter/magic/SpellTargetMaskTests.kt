@@ -341,8 +341,8 @@ class SpellTargetMaskTests {
             val loader = URLClassLoader(arrayOf(classes.toURI().toURL()), SpellTargetMaskTests::class.java.classLoader)
             SCRIPTS.forEach { (script, source) ->
                 val compiled = File(classes, script.replace('.', '/') + ".class")
-                if (!compiled.exists() || compiled.lastModified() < File(source).lastModified()) {
-                    fail("${compiled.path} is missing or older than $source: the scripts compile did not run first (plugins/build.gradle test dependsOn)")
+                if (!compiled.exists()) { // 09-12: no mtime check - Gradle keeps these classes current by content (test dependsOn scripts:compileKotlin); a fresh source copy (rgradle, nightly) made every class look older
+                    fail("${compiled.path} is missing for $source: the scripts compile did not run first (plugins/build.gradle test dependsOn)")
                 }
                 loader.loadClass(script)
                     .getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)

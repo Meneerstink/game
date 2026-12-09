@@ -157,8 +157,8 @@ class AdventurersLogSettingsTests {
             val world = World(ctx, mockk<DevContext>(relaxed = true))
             val classes = File("scripts/build/classes/kotlin/main")
             val compiled = File(classes, SCRIPT.replace('.', '/') + ".class")
-            if (!compiled.exists() || compiled.lastModified() < File(SOURCE).lastModified()) {
-                fail("${compiled.path} is missing or older than $SOURCE: the scripts compile did not run first")
+            if (!compiled.exists()) { // 09-12: no mtime check - Gradle keeps these classes current by content (test dependsOn scripts:compileKotlin); a fresh source copy (rgradle, nightly) made every class look older
+                fail("${compiled.path} is missing for $SOURCE: the scripts compile did not run first")
             }
             URLClassLoader(arrayOf(classes.toURI().toURL()), AdventurersLogSettingsTests::class.java.classLoader)
                 .loadClass(SCRIPT)

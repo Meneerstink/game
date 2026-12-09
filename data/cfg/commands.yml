@@ -1097,6 +1097,11 @@
   usage: "::house"
   description: "Open the house (Construction) menu."
   example: "::house"
+- name: osrsui
+  rank: admin
+  usage: "::osrsui toolstore | pethouse [n] | report [name] | costumes [piece] [n]"
+  description: "Open a ported OSRS window for a test (INTERFACES-OSRS-GROOTTE): Tool Leprechaun, pet house, Report, costume room."
+  example: "::osrsui pethouse 3"
 - name: hud
   rank: player
   usage: "::hud [status|set|list|reset|<plugin> on|off]"
