@@ -46,6 +46,10 @@ create_shop(
     items[25] = ShopItem(Items.COMP_OGRE_BOW, 10)
     items[26] = ShopItem(Items.STUDDED_BODY, 10)
     items[27] = ShopItem(Items.STUDDED_CHAPS, 10)
+    // DMM-OSRS-GELIJK 43: OSRS Wiki Deadman Mode r313 - Hickton's sells the Dorgeshuun crossbow and its bolts in Deadman. No Deadman
+    // stock on the Wiki: Nardok's Bone Weapons' OSRS stock (5 crossbows, 1,000 bolts) - keuze agent.
+    items[28] = ShopItem(Items.DORGESHUUN_CBOW, 5)
+    items[29] = ShopItem(Items.BONE_BOLTS, 1000)
 }
 
 on_npc_option(npc = Npcs.HICKTON, option = "trade") {

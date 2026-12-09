@@ -31,6 +31,10 @@ create_shop("Lowe's Archery Emporium", CoinCurrency(), purchasePolicy = Purchase
     items[18] = ShopItem(Items.LEATHER_CHAPS, 10)
     items[19] = ShopItem(Items.STUDDED_CHAPS, 10)
     items[20] = ShopItem(Items.STUDDED_BODY, 10)
+    // DMM-OSRS-GELIJK 43: OSRS Wiki Deadman Mode / Lowe's Archery Emporium "In Deadman mode it also sells bone bolts, and Dorgeshuun
+    // crossbow". The Wiki gives no Deadman stock: Nardok's Bone Weapons' OSRS stock (5 crossbows, 1,000 bolts) - keuze agent.
+    items[21] = ShopItem(Items.DORGESHUUN_CBOW, 5)
+    items[22] = ShopItem(Items.BONE_BOLTS, 1000)
 }
 
 on_npc_option(npc = Npcs.LOWE, option = "Trade") {
