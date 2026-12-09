@@ -89,4 +89,19 @@ class GeomancyTests {
             verify(exactly = 0) { f.player.write(any()) }
         }
     }
+
+    @Test fun `a second cast in the same session sends the card texts again`() {
+        // INTERFACES-OSRS-GROOTTE 29 (09-12, rb-testclient): the 2nd cast opened empty cards - N108Ui kept the texts of the 1st open.
+        N72Fixture(Spellbook.LUNAR).use { f ->
+            f.runes(SpellbookData.GEOMANCY, 2)
+            assertTrue(Geomancy.cast(f.player))
+            f.player.closeInterface(Geomancy.INTERFACE)
+            f.tick()
+            clearMocks(f.player, answers = false, recordedCalls = true)
+
+            assertTrue(Geomancy.cast(f.player))
+
+            verify(atLeast = 1) { f.player.write(match { it is gg.rsmod.game.message.impl.IfSetTextMessage && it.parent == Geomancy.INTERFACE }) }
+        }
+    }
 }

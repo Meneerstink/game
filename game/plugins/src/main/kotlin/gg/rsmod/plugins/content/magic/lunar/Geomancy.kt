@@ -76,17 +76,23 @@ object Geomancy {
         player.animate(ANIMATION); player.graphic(GRAPHIC); player.playSound(SOUND)
         player.attr[TAB] = 0
         player.attr.remove(SENT); player.attr.remove(HIDDEN)
+        // INTERFACES-OSRS-GROOTTE 29 (09-12): a new open starts from the cache layout, so forget the texts N108Ui sent last time -
+        // without this a second cast in the same session showed empty cards (N108Ui never sent the same texts again).
+        gg.rsmod.plugins.content.quests.tab.N108Ui.reset(player, INTERFACE)
         player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
         (listOf(2) + (5..10)).forEach { player.setInterfaceEvents(INTERFACE, it, -1..-1, 2) }
         refresh(player)
         return true
     }
 
+    /** Height of the card list 1252:3 (INTERFACES-OSRS-GROOTTE 29: window 491x320 as OSRS 179:1, list 260 -> 246). */
+    const val LIST_H = 246
+
     fun select(player: Player, tab: Int) {
         if (!player.isInterfaceVisible(INTERFACE) || tab !in GROUPS.indices || player.attr[TAB] == tab) return
         player.attr[TAB] = tab
         player.attr.remove(SENT)
-        N108Ui.scrollTop(player, INTERFACE, 3, 4, 260)
+        N108Ui.scrollTop(player, INTERFACE, 3, 4, LIST_H)
         refresh(player)
     }
 
@@ -97,7 +103,7 @@ object Geomancy {
         check(cards.size <= 40)
         if (cards.size != player.attr[HIDDEN]) {
             repeat(40) { i -> player.setComponentHidden(INTERFACE, 11 + i * 3, i >= cards.size) }
-            N108Ui.scroll(player, INTERFACE, 3, 4, maxOf(260, ((cards.size + 2) / 3) * 125))
+            N108Ui.scroll(player, INTERFACE, 3, 4, maxOf(LIST_H, ((cards.size + 2) / 3) * 125))
             player.attr[HIDDEN] = cards.size
         }
         cards.forEachIndexed { i, text -> N108Ui.text(player, INTERFACE, 12 + i * 3, text) }
