@@ -65,17 +65,6 @@ roseBushes.forEach {
     }
 }
 
-suspend fun healDialogue(it: QueueTask) {
-    val player = it.player
-    val npc = player.getInteractingNpc()
-    it.chatPlayer("Can you heal me? I'm injured.")
-    it.chatNpc("Ok.")
-    npc.animate(Anims.CAST_BIND_SPELL)
-    npc.graphic(Gfx.MONK_HEAL)
-    player.heal(4 + (it.player.skills.getCurrentLevel(Skills.CONSTITUTION) * 0.12).toInt())
-    player.message("You feel a little better.")
-}
-
 suspend fun joinOrderDialogue(it: QueueTask) {
     val player = it.player
     it.chatNpc(
@@ -107,17 +96,18 @@ suspend fun joinOrderDialogue(it: QueueTask) {
 suspend fun monkDialogue(it: QueueTask) {
     val player = it.player
     val npc = player.getInteractingNpc()
-    val thirdOption =
-        when {
-            !player.attr.has(JOINED_MONASTERY) -> "How do I get further into the monastery?"
-            else -> ""
-        }
+    // DMM-OSRS-GELIJK 19: OSRS Deadman Mode update "The statuette in Nardah and the Monastery monks no longer offer healing
+    // services" (OSRS Wiki Deadman Mode, Disabled content: "Healing by monks") - the "Can you heal me?" choice is gone.
+    val further = !player.attr.has(JOINED_MONASTERY)
     it.chatNpc("Greetings traveller.")
-    when (it.options("Can you heal me? I'm injured.", "Isn't this place built a bit out of the way?", thirdOption)) {
-        FIRST_OPTION -> {
-            healDialogue(it)
+    val choice =
+        if (further) {
+            it.options("Isn't this place built a bit out of the way?", "How do I get further into the monastery?")
+        } else {
+            FIRST_OPTION
         }
-        SECOND_OPTION -> {
+    when (choice) {
+        FIRST_OPTION -> {
             it.chatPlayer("Isn't this place built a bit out of the way?")
             it.chatNpc(
                 "We like it that way actually! We get disturbed less. We",
@@ -125,7 +115,7 @@ suspend fun monkDialogue(it: QueueTask) {
                 "sanctuary and healing here as it is!",
             )
         }
-        THIRD_OPTION -> {
+        SECOND_OPTION -> {
             if (npc.id == Npcs.ABBOT_LANGLEY) {
                 it.chatPlayer("How do I get further into the monastery?")
                 joinOrderDialogue(it)

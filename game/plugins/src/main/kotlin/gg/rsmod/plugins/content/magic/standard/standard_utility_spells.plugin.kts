@@ -70,6 +70,8 @@ TELEOTHER.forEach { (data, dest) ->
         ) {
             return@on_spell_on_player
         }
+        // DMM-OSRS-GELIJK 19 (OSRS Wiki Deadman Mode): no Teleother in single-way combat areas, for caster and target.
+        if (!gg.rsmod.plugins.content.mechanics.aid.DeadmanAidRules.teleotherAllowed(player, target)) return@on_spell_on_player
         if (!MagicSpells.canCast(player, metadata.lvl, metadata.runes)) return@on_spell_on_player
         // Deadman PvP guards plan (2026-09-16): the old pre-flight target.canTeleport(...) check
         // here (before the accept prompt even showed) already had the pre-existing side effect
@@ -86,6 +88,11 @@ TELEOTHER.forEach { (data, dest) ->
         target.queue {
             target.message("${caster.username} is attempting to teleport you to $place.")
             if (options("Accept the teleport.", "Decline.", title = "${caster.username} wishes to teleport you to $place.") == 1) {
+                // DMM-OSRS-GELIJK 19: walked into a single-way area while the prompt was open = no teleport.
+                if (!gg.rsmod.plugins.content.mechanics.aid.DeadmanAidRules.inMulti(target)) {
+                    target.message(gg.rsmod.plugins.content.mechanics.aid.DeadmanAidRules.SINGLE_WAY)
+                    return@queue
+                }
                 target.canTeleport(TeleportType.MODERN) {
                     target.graphic(342, 0)
                     target.teleport(tile, TeleportType.MODERN)

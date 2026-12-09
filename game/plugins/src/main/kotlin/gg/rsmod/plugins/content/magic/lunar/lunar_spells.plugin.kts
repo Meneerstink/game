@@ -10,6 +10,7 @@ import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_LIFETIME_TIMER
 import gg.rsmod.plugins.content.combat.isAttacking
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.mechanics.aid.AcceptAid
+import gg.rsmod.plugins.content.mechanics.aid.DeadmanAidRules
 import gg.rsmod.plugins.content.magic.teleport
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.magic.MagicSpells
@@ -60,6 +61,10 @@ private val GROUP_TELEPORTS =
 GROUP_TELEPORTS.forEach { (name, data) ->
     on_magic_spell_button(name) { metadata ->
         val (tile, xp, place) = data
+        // DMM-OSRS-GELIJK 19 (OSRS Wiki Deadman Mode): no Tele Group in single-way combat areas.
+        if (!DeadmanAidRules.teleGroupAllowed(player)) {
+            return@on_magic_spell_button
+        }
         if (!MagicSpells.canCast(player, metadata.lvl, metadata.runes)) {
             return@on_magic_spell_button
         }
@@ -70,10 +75,14 @@ GROUP_TELEPORTS.forEach { (name, data) ->
             player.addXp(Skills.MAGIC, xp, checkBrawlingGloves = true)
             // QUEUE-PLAYER-SHADOW (28-11): inside other.queue { } a bare 'player' is QueueTask.player = the queue owner (other).
             val caster = player
-            nearbyPlayers(player, radius = 1).filter(AcceptAid::accepts).forEach { other ->
+            nearbyPlayers(player, radius = 1).filter { AcceptAid.accepts(it) && DeadmanAidRules.inMulti(it) }.forEach { other ->
                 other.queue {
                     other.message("${caster.username} is attempting to teleport you to $place.")
                     if (options("Accept the teleport.", "Decline.", title = "${caster.username} wishes to teleport you to $place.") == 1) {
+                        if (!DeadmanAidRules.inMulti(other)) {
+                            other.message(DeadmanAidRules.SINGLE_WAY)
+                            return@queue
+                        }
                         other.canTeleport(TeleportType.LUNAR) {
                             other.teleport(tile, TeleportType.LUNAR)
                         }
@@ -282,6 +291,8 @@ on_spell_on_player(430, SpellbookData.ENERGY_TRANSFER.component) {
     val target = player.getInteractingPlayer()
     val metadata = spell(SpellbookData.ENERGY_TRANSFER)
     if (!AcceptAid.check(player, target)) return@on_spell_on_player
+    // DMM-OSRS-GELIJK 19 (OSRS Wiki Deadman Mode): not on a player who was recently in combat.
+    if (!DeadmanAidRules.energyTransferAllowed(player, target)) return@on_spell_on_player
     val cost = player.getMaximumLifepoints() / 10
     if (player.getCurrentLifepoints() <= cost) {
         player.message("You don't have enough life points to cast this spell.")

@@ -134,6 +134,28 @@ object QuestBrackets {
 
     fun step(bracket: Bracket): Step = STEPS.first { it.bracket == bracket }
 
+    /**
+     * DMM-OSRS-GELIJK 12: the OSRS Deadman: Annihilation quest lamps unlock the same storylines with "You rub the lamp and
+     * <red>complete the Fremennik quest storyline, up to Fremmenik Exiles! Check the Quest List to see your new unlocks." (OSRS Wiki
+     * Fremennik/Elf/Gnome/Kharidian/Mahjarrat 1/Myreque/Dragonkin quest lamp). We have no lamp (storylines are chosen per bracket,
+     * owner 20-11), so the line is said without "You rub the lamp and"; the Wiki's typo "Fremmenik" is not copied. Mahjarrat #7-#11
+     * ends at His Faithful Servants on our photo (the Annihilation lamp stops at Secrets of the North): own ending, same wording.
+     */
+    val LAMP_LINES: Map<String, String> =
+        mapOf(
+            "Fremennik storyline" to "the Fremennik quest storyline, up to Fremennik Exiles",
+            "Elf storyline" to "the Elf quest storyline, up to Roving Elves",
+            "Gnome storyline" to "the Gnome quest storyline, up to Monkey Madness II",
+            "Mahjarrat storyline #1-#6" to "the Mahjarrat quest storyline, up to Desert Treasure",
+            "Desert storyline" to "the Desert quest storyline, up to Beneath Cursed Sands",
+            "Myreque storyline" to "the Myreque quest storyline, up to Night at the Theatre",
+            "Dragonkin storyline" to "the Dragonkin quest storyline, up to Dragon Slayer 2",
+            "Mahjarrat storyline #7-#11" to "the Mahjarrat quest storyline, up to His Faithful Servants",
+        )
+
+    fun lampLine(storyline: Storyline): String =
+        "You <col=ef1020>complete ${LAMP_LINES.getValue(storyline.label)}!</col> Check the Quest List to see your new unlocks."
+
     /** Chat lines of at most [MAX_LINE] characters: [title], then the names comma-separated, wrapped between names. */
     const val MAX_LINE = 80
 
@@ -286,6 +308,7 @@ object QuestBrackets {
         player.attr[optionKeys.getValue(bracket)] = option
         storyline.quests.mapNotNull { QuestStatus.CHOICE_QUESTS[slot(it)] }.forEach { FoundationRewards.unlockOnly(player, it) }
         QuestStatus.sync(player)
+        player.message(lampLine(storyline))
         announce(player, "${storyline.label} unlocked:", storyline.quests)
         return Result.CHOSEN
     }
