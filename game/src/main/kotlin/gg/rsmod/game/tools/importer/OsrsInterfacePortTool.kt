@@ -59,7 +59,7 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -783,7 +783,7 @@ object OsrsInterfacePortTool {
         }
         // INTERFACES-OSRS-GROOTTE/10: [clientscript,poh_costumes_init] puts ~steelborder on 675:2 at run time.
         if (osrsUi && group == 675) steelborder(2, "")
-        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312, 240)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }
@@ -905,7 +905,8 @@ object OsrsInterfacePortTool {
             ported.forEach { p ->
                 val iface = interfaceOf.getValue(p.osrsGroup)
                 p.components.forEach { c ->
-                    if (c.type == 5 && c.sprite >= 0) c.sprite = spriteMap.getValue(c.sprite)
+                    // INTERFACES-OSRS-GROOTTE/20: a sprite from OsrsUiWindowsPort.LOCAL_SPRITE up is one of OUR cache (no import).
+                    if (c.type == 5 && c.sprite >= 0) c.sprite = if (c.sprite >= OsrsUiWindowsPort.LOCAL_SPRITE) c.sprite - OsrsUiWindowsPort.LOCAL_SPRITE else spriteMap.getValue(c.sprite)
                     val bytes = encode(c, iface)
                     val old = if (previous.isNotEmpty()) current.data(INDEX_INTERFACES, iface, c.id) else null
                     val expected = old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) }

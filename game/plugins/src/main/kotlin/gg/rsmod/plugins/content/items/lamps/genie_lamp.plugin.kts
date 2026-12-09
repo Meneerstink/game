@@ -9,7 +9,7 @@ package gg.rsmod.plugins.content.items.lamps
 ExperienceLamps.REWARDS.keys.forEach { lamp ->
     on_item_option(item = lamp, option = "rub") {
         player.attr[LampInterfaceState.RUBBED_LAMP] = lamp
-        player.openInterface(interfaceId = 1139, dest = InterfaceDestination.MAIN_SCREEN)
+        LampUi.open(player)
         player.filterableMessage("You rub the lamp...")
     }
 }

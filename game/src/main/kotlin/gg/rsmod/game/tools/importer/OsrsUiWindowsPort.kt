@@ -39,7 +39,7 @@ object OsrsUiWindowsPort {
      * tool (table rows "model"). 14205 = the Castle Wars barricade of 58:14/59:14 (ours is a 6-vertex quad); 24206/24207 = the
      * skulls of the wilderness warning 475:6-9 (INTERFACES-OSRS-GROOTTE/37); 3485 / 2348 = the grave monument 272:4/6/8 (35).
      */
-    val MODELS_IMPORT = listOf(14205, 24206, 24207, 3485, 2348)
+    val MODELS_IMPORT = listOf(14205, 24206, 24207, 3485, 2348, 15271)
 
     /** Table key ("script" row in data/cfg/osrsui/interfaces.tsv) of [setOpsScript]. */
     const val SETOPS_SOURCE = 125001
@@ -244,6 +244,32 @@ object OsrsUiWindowsPort {
     fun smithName(slot: Int) = smithItem(slot) + 1
     fun smithBars(slot: Int) = smithItem(slot) + 2
     const val SMITH_END = SMITH_SLOT_FIRST + 3 * 30
+
+    // ---- 240 xpreward (genie lamp, 508x314, [clientscript,xpreward_init] 3804 + [proc,xpreward_update]; INTERFACES-OSRS-GROOTTE/20) ----
+    const val LAMP_GROUP = 240
+    const val LAMP_TITLE = 26
+    const val LAMP_CONFIRM = 27
+    const val LAMP_CLOSE = 28
+    const val LAMP_FIRST = 29
+    /** A sprite at or above this is a sprite of OUR cache (no OSRS import): sprite - LOCAL_SPRITE. */
+    const val LOCAL_SPRITE = 1 shl 24
+    /** Slot component -> (op = stat name, staticon) in enum_421 / enum_681 / enum_255 order (graphic.sym staticons,n = 197 + n,
+     *  staticons2,n = 215 + n). OSRS slot 7 is Sailing (staticons2,13 = 228); here it carries Summoning = our 667 staticons2,7 (222,
+     *  the icon of the 667 skill tab 320) - keuze agent. */
+    val LAMP_SLOTS = linkedMapOf(
+        2 to ("Attack" to 197), 3 to ("Strength" to 198), 4 to ("Ranged" to 200), 5 to ("Magic" to 202), 6 to ("Defence" to 199),
+        7 to ("Summoning" to LOCAL_SPRITE + 222), 8 to ("Hitpoints" to 203), 9 to ("Prayer" to 201), 10 to ("Agility" to 204),
+        11 to ("Herblore" to 205), 12 to ("Thieving" to 206), 13 to ("Crafting" to 207), 14 to ("Runecraft" to 215), 15 to ("Slayer" to 216),
+        16 to ("Farming" to 217), 17 to ("Mining" to 209), 18 to ("Smithing" to 210), 19 to ("Fishing" to 211), 20 to ("Cooking" to 212),
+        21 to ("Firemaking" to 213), 22 to ("Woodcutting" to 214), 23 to ("Fletching" to 208), 24 to ("Construction" to 221),
+        25 to ("Hunter" to 220))
+    /** Per slot k (LAMP_SLOTS order): grey layer + 9 tiles (options_button_off), red layer (hidden) + 9 tiles (options_button_on), icon. */
+    fun lampGrey(k: Int) = LAMP_FIRST + 21 * k
+    fun lampRed(k: Int) = LAMP_FIRST + 21 * k + 10
+    fun lampIcon(k: Int) = LAMP_FIRST + 21 * k + 20
+    /** confirm 27: 9 grey tiles, then the p12 text. */
+    const val LAMP_CONFIRM_TEXT = LAMP_FIRST + 21 * 24 + 9
+    const val LAMP_END = LAMP_CONFIRM_TEXT + 1
 
     // ---- 192 bank_depositbox (425x311, [clientscript,bank_depositbox_init] 144) ----
     /** OSRS 192: worn 4, the worn slot layers 10..20 (enum_2737), quiver 21, inventory 24, deposit buttons worn 30 / inv 31 /
@@ -887,6 +913,44 @@ object OsrsUiWindowsPort {
                     "(hidden), 9, text = 21 each), slots $SMITH_SLOT_FIRST..${next - 1} (per OSRS slot 9+i: item, name, bars) | close $SMITH_CLOSE"
                 reports += "312 last-made highlight rectangle (%smithing_item_lasttype), name text shadow off for a too-low level (server " +
                     "colours it black, the shadow stays), button hover and op key space not rebuilt"
+            }
+            LAMP_GROUP -> {
+                // xpreward: [proc,xpreward_update] per slot cc_deleteall + options_button_on (chosen) / _off (9-slice buttontile red /
+                // grey, size minus 12 for the middles) + the staticon 25x25 centred (hunter / sailing / fishing 1 px left), op 1 = the
+                // stat name. Here both buttons exist as layers (the red one hidden; the server swaps them) so nothing is rebuilt.
+                // confirm 27: options_button_off + p12 text centre/centre with shadow: grey 0x9f9f9f "Confirm", or "Confirm: <stat>"
+                // in 0xff981f once a stat is chosen (the server sets the text).
+                check(next == LAMP_FIRST) { "240 first appended component $next, expected $LAMP_FIRST" }
+                val tilePos = listOf(
+                    intArrayOf(0, 0, 6, 6, 0, 0, 0, 0), intArrayOf(6, 0, 12, 6, 1, 0, 0, 0), intArrayOf(0, 0, 6, 6, 0, 0, 2, 0),
+                    intArrayOf(0, 6, 6, 12, 0, 1, 0, 0), intArrayOf(6, 6, 12, 12, 1, 1, 0, 0), intArrayOf(0, 6, 6, 12, 0, 1, 2, 0),
+                    intArrayOf(0, 0, 6, 6, 0, 0, 0, 2), intArrayOf(6, 0, 12, 6, 1, 0, 0, 2), intArrayOf(0, 0, 6, 6, 0, 0, 2, 2))
+                fun nine(parent: Int, tiles: List<Int>) = tiles.forEachIndexed { k, sprite ->
+                    val q = tilePos[k]
+                    sprites += sprite
+                    add(C(next++, 5, q[0], q[1], q[2], q[3], parent, q[4], q[5], q[6], q[7], false, sprite = sprite, tiling = k % 2 == 1 || k == 4))
+                }
+                for ((slot, stat) in LAMP_SLOTS) {
+                    withOps(slot, listOf(stat.first))
+                    for ((hidden, tiles) in listOf(false to BUTTON_GREY, true to BUTTON_RED)) {
+                        val layer = add(C(next++, 0, 0, 0, 0, 0, slot, 1, 1, 1, 1, hidden))
+                        nine(layer, tiles)
+                    }
+                    val icon = stat.second
+                    if (icon < LOCAL_SPRITE) sprites += icon
+                    val dx = if (stat.first == "Hunter" || stat.first == "Fishing") -1 else 0
+                    add(C(next++, 5, dx, 0, 25, 25, slot, 0, 0, 1, 1, false, sprite = icon))
+                }
+                withOps(LAMP_CONFIRM, listOf("Confirm"))
+                nine(LAMP_CONFIRM, BUTTON_GREY)
+                check(next == LAMP_CONFIRM_TEXT)
+                add(C(next++, 4, 0, 0, 0, 0, LAMP_CONFIRM, 1, 1, 1, 1, false, font = font(495), text = "Confirm", alignX = 1, alignY = 1,
+                    shadow = true, colour = 0x9f9f9f))
+                extras += "lamp slots ${LAMP_SLOTS.keys.first()}..${LAMP_SLOTS.keys.last()} (per slot k: grey layer $LAMP_FIRST+21k, red " +
+                    "layer +10 hidden, icon +20; slot 7 = Summoning, local sprite 222) | title $LAMP_TITLE | confirm $LAMP_CONFIRM " +
+                    "text $LAMP_CONFIRM_TEXT | close $LAMP_CLOSE"
+                reports += "240 blocked stats (xpreward_permitstat: trans 150/220) and hover colour swap not rebuilt; the server " +
+                    "refuses a blocked stat on Confirm"
             }
             14 -> {
                 // bankpin_settings: steelborder of frame 1 (37..48) and the six steelboxes (392) from the port tool. The OSRS server

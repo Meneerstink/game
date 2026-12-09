@@ -306,6 +306,34 @@ class OsrsUiWindowsPortTests {
         }
     }
 
+    /** INTERFACES-OSRS-GROOTTE/20: xpreward 240 keeps the OSRS 508x314, 24 stat buttons (grey + hidden red 9-slice, icon) and confirm. */
+    @Test fun `genie lamp keeps the OSRS 508x314 and the numbering of LampUi`() {
+        val p = port(240)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(508 to 314, c.getValue(0).w to c.getValue(0).h)
+        assertEquals(OsrsUiWindowsPort.LAMP_END, p.components.size)
+        assertEquals(24, OsrsUiWindowsPort.LAMP_SLOTS.size)
+        for ((k, slot) in OsrsUiWindowsPort.LAMP_SLOTS.keys.withIndex()) {
+            val (name, icon) = OsrsUiWindowsPort.LAMP_SLOTS.getValue(slot)
+            assertEquals(listOf(name), c.getValue(slot).ops, "slot $slot")
+            assertEquals(31 to 31, c.getValue(slot).w to c.getValue(slot).h)
+            assertFalse(c.getValue(OsrsUiWindowsPort.lampGrey(k)).hidden)
+            assertTrue(c.getValue(OsrsUiWindowsPort.lampRed(k)).hidden)
+            assertEquals(slot, c.getValue(OsrsUiWindowsPort.lampRed(k)).parent)
+            assertEquals(OsrsUiWindowsPort.lampGrey(k), c.getValue(OsrsUiWindowsPort.lampGrey(k) + 1).parent)
+            val i = c.getValue(OsrsUiWindowsPort.lampIcon(k))
+            assertEquals(listOf(5, slot, 25, 25, icon), listOf(i.type, i.parent, i.w, i.h, i.sprite), "icon $slot")
+        }
+        assertEquals("Summoning", OsrsUiWindowsPort.LAMP_SLOTS.getValue(7).first)
+        assertEquals("Attack" to 197, OsrsUiWindowsPort.LAMP_SLOTS.getValue(2))
+        assertEquals(listOf("Confirm"), c.getValue(OsrsUiWindowsPort.LAMP_CONFIRM).ops)
+        val t = c.getValue(OsrsUiWindowsPort.LAMP_CONFIRM_TEXT)
+        assertEquals(listOf(4, OsrsUiWindowsPort.LAMP_CONFIRM, 0x9f9f9f), listOf(t.type, t.parent, t.colour))
+        assertEquals("Confirm", t.text)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.LAMP_CLOSE).ops)
+    }
+
     @Test fun `bank pin settings keep the OSRS 488x322 and the numbering of BankPin`() {
         val p = port(14)
         val c = p.components.associateBy { it.id }

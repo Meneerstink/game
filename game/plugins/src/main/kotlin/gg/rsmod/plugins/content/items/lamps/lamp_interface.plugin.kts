@@ -37,33 +37,46 @@ on_button(interfaceId = 1139, component = 2) {
     }
 
     val interfaceEntry = LampInterface.findByVarp(player.getVarp(chosenSkillVarp)) ?: return@on_button
+    confirmLamp(player, interfaceEntry.skillId)
+}
 
-    val skillName = Skills.getSkillName(world, interfaceEntry.skillId)
+// INTERFACES-OSRS-GROOTTE/20: the OSRS window xpreward 240 (LampUi); the same confirm rules as the 667 window above.
+val LAMP_UI = LampUi.iface
+if (LAMP_UI != null) {
+    (LampUi.SKILL_OF.keys + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.LAMP_CONFIRM +
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.LAMP_CLOSE).forEach { c ->
+        on_button(interfaceId = LAMP_UI, component = c) { LampUi.button(player, c) { skill -> confirmLamp(player, skill) } }
+    }
+    on_interface_close(interfaceId = LAMP_UI) { player.attr.remove(LampUi.CHOSEN) }
+}
 
-    if (interfaceEntry == LampInterface.HERBLORE && !player.finishedQuest(DruidicRitual)) {
+/** Confirm of either lamp window: Herblore needs Druidic Ritual, blocked skills refuse, else the reward of the rubbed lamp. */
+fun confirmLamp(player: gg.rsmod.game.model.entity.Player, skill: Int) {
+    val skillName = Skills.getSkillName(world, skill)
+
+    if (skill == Skills.HERBLORE && !player.finishedQuest(DruidicRitual)) {
         player.queue {
             messageBox("You need to complete Druidic Ritual before you can", "earn experience in Herblore.")
         }
         player.closeInterface(dest = InterfaceDestination.MAIN_SCREEN)
-        return@on_button
+        return
     }
 
-    if (blockedSkills.contains(interfaceEntry.skillId)) {
+    if (blockedSkills.contains(skill)) {
         player.queue {
             messageBox("$skillName is currently unavailable and cannot be chosen.")
         }
         player.closeInterface(dest = InterfaceDestination.MAIN_SCREEN)
-        return@on_button
+        return
     }
 
     player.closeInterface(dest = InterfaceDestination.MAIN_SCREEN)
-    val lamp = player.attr[LampInterfaceState.RUBBED_LAMP] ?: return@on_button
-    val reward = ExperienceLamps.REWARDS[lamp] ?: return@on_button
-    val skill = interfaceEntry.skillId
+    val lamp = player.attr[LampInterfaceState.RUBBED_LAMP] ?: return
+    val reward = ExperienceLamps.REWARDS[lamp] ?: return
     val experience = ExperienceLamps.experience(reward, player.skills.getMaxLevel(skill), player.skills.getCurrentXp(skill))
     if (experience == null) {
         player.queue { messageBox(ExperienceLamps.NOT_HIGH_ENOUGH) }
-        return@on_button
+        return
     }
     if (player.inventory.remove(lamp).hasSucceeded()) {
         player.attr.remove(LampInterfaceState.RUBBED_LAMP)
