@@ -53,6 +53,8 @@ class ToaRuntimeTests {
         val (founder, promoted) = f.players
         mockkObject(ToaLobby.Companion)
         every { ToaLobby.canEnter(any()) } returns true
+        mockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
+        every { gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby.enforce(any()) } returns true // DMM 22: lobby risk is tested in DeadmanRaidLobbyTests
         every { f.world.instanceAllocator.allocate(f.world, any(), any()) } returns f.map(6400)
         val lobby = ToaLobby.of(f.world)
         val party = assertNotNull(lobby.create(founder.uid))
@@ -104,7 +106,7 @@ class ToaRuntimeTests {
         every { ToaRecovery.challenge(any()) } just Runs
         every { ToaRecovery.bossEntry(any()) } just Runs
     }
-    @AfterTest fun cleanup() { unmockkObject(ToaRecovery); unmockkObject(ToaLobby.Companion) }
+    @AfterTest fun cleanup() { unmockkObject(ToaRecovery); unmockkObject(ToaLobby.Companion); unmockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby) }
 
     @Test fun `raid queries use only cached roster and reconnect replaces the old player object`() {
         val f = Fixture(8)
@@ -191,6 +193,8 @@ class ToaRuntimeTests {
         val f = Fixture(4)
         mockkObject(ToaLobby.Companion)
         every { ToaLobby.canEnter(any()) } returns true
+        mockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
+        every { gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby.enforce(any()) } returns true // DMM 22: lobby risk is tested in DeadmanRaidLobbyTests
         val a = f.map(6400); val b = f.map(6912)
         val allocator = f.world.instanceAllocator // verify on the mock itself: a getter inside verify{} counts as a call
         every { f.world.instanceAllocator.allocate(f.world, any(), any()) } returnsMany listOf(a, b)
