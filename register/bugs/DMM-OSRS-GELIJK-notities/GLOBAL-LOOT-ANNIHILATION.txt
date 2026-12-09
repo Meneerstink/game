@@ -39,7 +39,9 @@ https://oldschool.runescape.wiki/w/Vesta%27s_longsword_(Deadman_Mode)
 https://oldschool.runescape.wiki/w/Deadman_Mode#Global_loot_table
 https://secure.runescape.com/m=news/deadman-annihilation-drops-this-friday?oldschool=1
 
-Lokale ids uit Items.kt, items.yml en BreachIds.kt:
+Lokale ids uit Items.kt, items.yml en BreachIds.kt. De Ancient Warriors-items
+hieronder zijn de lokale tegenhangers; de seizoensvariant heeft eigen stats.
+https://oldschool.runescape.wiki/w/Ancient_Warriors%27_equipment#Overview
 Mage's book 6889, Master wand 6914.
 Vesta: chainbody 13887, plateskirt 13893, longsword 13899, spear 13905.
 Statius: platebody 13884, platelegs 13890, full helm 13896, warhammer 13902.
@@ -49,3 +51,33 @@ Blighted ancient ice sack 22716, Dragon bolts (e) 9244.
 Archaic emblem tier 5: 23857. Voor tier 1 is geen lokale definitie onder
 die naam gevonden. Het OSRS-id 12746 is lokaal Baby giant crab.
 https://oldschool.runescape.wiki/w/Module:GEIDs/data.json
+
+Controle van de serverroutes (21c):
+- De algemene kill-hook loopt via NpcDeathAction en PluginRepository
+  (on_npc_completed). De hoogste gecrediteerde schade bepaalt de killer,
+  ook als een andere speler de laatste hit doet. Familiar-hits worden bij
+  impact aan de eigenaar gecrediteerd. Er is geen gewone NPC-droptabel
+  nodig om de algemene kill-hook te bereiken.
+- De drop wordt op de sterfplek met de killer als eigenaar geplaatst,
+  via dezelfde GroundItem-route als gewone buit. De kistwachter houdt
+  zijn eigen vaste tier-5-beloning.
+- Drop Viewer en ::drops lezen de reguliere DropTableFactory-tabellen.
+  De nieuwe globale rol registreert daar geen NPC-tabel. Het embleem
+  komt dus niet als gewone NPC-drop in de Drop Viewer of Collection Log.
+- ToA, CoX en Fight Caves gebruiken de bestaande instance allocator.
+  De check gebruikt de tegel van het monster, ook als de speler al weg is.
+- Donorzoek doorzocht 20 donors op global loot table, archaic emblem en rare
+  drop table. De generieke tabellen van onder andere Void en 2009scape
+  bevestigen geen Annihilation-implementatie. Voor de koppeling is de
+  bestaande 78legacy-kill-hook hergebruikt.
+
+Testclient (Claude):
+- Buiten een instance: gebruik ::forcedmmloot op de testserver en dood
+  bijvoorbeeld een black demon (NPC 84, combat level 172). Controleer één
+  tier-5-embleem op de grond en met een tweede speler de eerste eigenaar.
+- Herhaal met hetzelfde level in een instance, of met een daarvoor
+  geschikt monster in Fight Caves. Controleer dat geen embleem valt.
+- Onder combat level 100 (bijvoorbeeld hill giant) slaat de code de enige
+  actieve rol over. Controleer ook een familiar-kill en een NPC zonder
+  gewone droptabel. Een werkende Dwarf multicannon-route is bij de
+  codecontrole niet gevonden.
