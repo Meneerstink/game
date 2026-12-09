@@ -41,6 +41,16 @@ class LampUiTests {
         assertEquals("<col=ff981f>Confirm: Attack</col>", LampUi.confirmText("Attack"))
     }
 
+    /** LAMP-HUNTER-CONSTRUCTION (09-12): only the removed skills (Dungeoneering) are refused; OSRS lamps allow Hunter and Construction. */
+    @Test
+    fun `lamps refuse only the removed skills, not Hunter or Construction`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/lamps/lamp_interface.plugin.kts").readText()
+        val line = src.lines().first { it.startsWith("val blockedSkills") }
+        assertTrue("Skills.HUNTER" !in line, line)
+        assertTrue("Skills.CONSTRUCTION" !in line, line)
+        assertTrue("SkillSet.REMOVED_SKILLS" in line, line)
+    }
+
     @Test
     fun `both windows use one confirm - Druidic Ritual, blocked skills and the rubbed lamp reward`() {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/lamps/lamp_interface.plugin.kts").readText()

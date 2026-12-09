@@ -14,7 +14,9 @@ val chosenSkillVarp = 261
 
 // List of skills that are not allowed to be chosen
 // DGN: removed skills (Dungeoneering) come from the one rule; its lamp entry is gone, so its button picks nothing.
-val blockedSkills = listOf(Skills.CONSTRUCTION, Skills.HUNTER) + gg.rsmod.game.model.skill.SkillSet.REMOVED_SKILLS
+// LAMP-HUNTER-CONSTRUCTION (09-12): Construction and Hunter were blocked from the 2011scape days (no Hunter then); both are trained
+// here now and OSRS lamps allow them.
+val blockedSkills = gg.rsmod.game.model.skill.SkillSet.REMOVED_SKILLS.toList()
 
 /**
  * Handles the button clicks for skill selection buttons (components 30 to 54).
