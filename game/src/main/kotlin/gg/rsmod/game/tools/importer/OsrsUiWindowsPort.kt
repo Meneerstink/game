@@ -225,6 +225,26 @@ object OsrsUiWindowsPort {
     const val BANKBUTTONS_DEPOSIT = 1041
     const val BANKBUTTONS_SEARCH = 1043
 
+    // ---- 312 smithing (500x320, [clientscript,smithing_init] 415 + [proc,smithing_item] 431; INTERFACES-OSRS-GROOTTE/27) ----
+    const val SMITH_GROUP = 312
+    /** makex 2 ([proc,skillmain_init] 3599, args 0/45 = a column with step 45): make_1 3 / 5 4 / 10 5 / X 6 / All 7 / make_some 8. */
+    val SMITH_MAKE = linkedMapOf(3 to "1", 4 to "5", 5 to "10", 6 to "X", 7 to "All", 8 to "")
+    const val SMITH_MAKEX = 2
+    const val SMITH_STEP = 45
+    /** The steelborder of frame 1 is 39..50 (title 40, close last). */
+    const val SMITH_CLOSE = 50
+    const val SMITH_FIRST = 51
+    fun smithOut(k: Int) = SMITH_FIRST + 21 * k
+    fun smithIn(k: Int) = SMITH_FIRST + 21 * k + 10
+    fun smithText(k: Int) = SMITH_FIRST + 21 * k + 20
+    /** OSRS slot layers dagger 9 .. other_6 38 (smithing.if3 order); per slot appended: item 36x32, name text, bars text. */
+    val SMITH_SLOTS = (9..38).toList()
+    const val SMITH_SLOT_FIRST = SMITH_FIRST + 21 * 6
+    fun smithItem(slot: Int) = SMITH_SLOT_FIRST + 3 * (slot - 9)
+    fun smithName(slot: Int) = smithItem(slot) + 1
+    fun smithBars(slot: Int) = smithItem(slot) + 2
+    const val SMITH_END = SMITH_SLOT_FIRST + 3 * 30
+
     // ---- 192 bank_depositbox (425x311, [clientscript,bank_depositbox_init] 144) ----
     /** OSRS 192: worn 4, the worn slot layers 10..20 (enum_2737), quiver 21, inventory 24, deposit buttons worn 30 / inv 31 /
      *  lootingbag 32, quantity_buttons 33, lock_menu 34, quantity 1 35 / 5 36 / 10 37 / X 38 / All 39, menu button 2. */
@@ -827,6 +847,46 @@ object OsrsUiWindowsPort {
                     "text = 21 each from $GOLD_FIRST + 21k) | close $GOLD_CLOSE"
                 reports += "446 checkgem/checkmould (428/429) are server-side (IF_SETOBJECT + hide); the last-made highlight rectangle " +
                     "(got_*_highlight, %crafting_gold_item_lasttype), the button hover (skillmain_button_draw mouse-over) and op key space not rebuilt"
+            }
+            SMITH_GROUP -> {
+                // smithing: the quantity column is the same skillmain machinery as 446 (step 45 instead of 40); makex 2 is 37x37 in the
+                // cache and OSRS stacks the buttons below it - the 667 client clips children to their layer, so the layer gets the
+                // height of the full column (5 buttons + make_some = 37 + 5 x 45). Per slot [proc,smithing_item] 431 builds (cc_create):
+                // the last-made highlight rectangle (0x9b8268, trans 150; not rebuilt), a 36x32 object at (11,2) with outline 1 and
+                // shadow 0x333333, the name (p11_full, 7,31, width-7 x 13, white + shadow / black when the level is too low) and the bar
+                // count (7,43, 0xff981f / green when enough bars). The server shows/hides the slot and sets object, texts and op 1.
+                check(next == SMITH_FIRST) { "312 first appended component $next, expected $SMITH_FIRST" }
+                list.first { it.id == SMITH_MAKEX }.h = 37 + 5 * SMITH_STEP
+                fun stone(p: Int, back: Int, t: IntArray) {
+                    fun s(sw: Int, sh: Int, wm: Int, hm: Int, xm: Int, ym: Int, sprite: Int) {
+                        sprites += sprite
+                        add(C(next++, 5, 0, 0, sw, sh, p, wm, hm, xm, ym, false, sprite = sprite, tiling = true))
+                    }
+                    s(2, 2, 1, 1, 1, 1, back)
+                    s(9, 9, 0, 0, 0, 0, t[0]); s(9, 9, 0, 0, 2, 0, t[1]); s(9, 9, 0, 0, 0, 2, t[2]); s(9, 9, 0, 0, 2, 2, t[3])
+                    s(9, 18, 0, 1, 0, 1, t[4]); s(18, 9, 1, 0, 1, 0, t[5]); s(9, 18, 0, 1, 2, 1, t[6]); s(18, 9, 1, 0, 1, 2, t[7])
+                }
+                for ((b, label) in SMITH_MAKE) {
+                    withOps(b, listOf("Quantity:"), if (label.isEmpty()) "" else "<col=ff9040>$label</col>")
+                    for ((hidden, back, tiles) in listOf(Triple(false, TRADEBACKING_LIGHT, STONE_OUT), Triple(true, TRADEBACKING_DARK, STONE_IN))) {
+                        stone(add(C(next++, 0, 0, 0, 0, 0, b, 1, 1, 1, 1, hidden)), back, tiles)
+                    }
+                    add(C(next++, 4, 0, 0, 0, 0, b, 1, 1, 1, 1, false, font = font(494), text = label, alignX = 1, alignY = 1, shadow = true,
+                        colour = 0xff981f))
+                }
+                check(next == SMITH_SLOT_FIRST) { "312 slots start at $next, expected $SMITH_SLOT_FIRST" }
+                for (slot in SMITH_SLOTS) {
+                    val w = list.first { it.id == slot }.w
+                    add(C(next++, 5, 11, 2, 36, 32, slot, 0, 0, 0, 0, false, outline = 1, graphicShadow = 0x333333))
+                    add(C(next++, 4, 7, 31, w - 7, 13, slot, 0, 0, 0, 0, false, font = font(494), alignX = 0, alignY = 0, shadow = true,
+                        colour = 0xffffff))
+                    add(C(next++, 4, 7, 43, w - 7, 13, slot, 0, 0, 0, 0, false, font = font(494), alignX = 0, alignY = 0, shadow = true,
+                        colour = 0xff981f))
+                }
+                extras += "smithing make buttons components=$SMITH_FIRST..${SMITH_SLOT_FIRST - 1} (per button 3+k: out layer, 9, in layer " +
+                    "(hidden), 9, text = 21 each), slots $SMITH_SLOT_FIRST..${next - 1} (per OSRS slot 9+i: item, name, bars) | close $SMITH_CLOSE"
+                reports += "312 last-made highlight rectangle (%smithing_item_lasttype), name text shadow off for a too-low level (server " +
+                    "colours it black, the shadow stays), button hover and op key space not rebuilt"
             }
             14 -> {
                 // bankpin_settings: steelborder of frame 1 (37..48) and the six steelboxes (392) from the port tool. The OSRS server

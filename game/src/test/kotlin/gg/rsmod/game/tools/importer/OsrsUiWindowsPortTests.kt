@@ -276,6 +276,36 @@ class OsrsUiWindowsPortTests {
         assertEquals(OsrsUiWindowsPort.goldText(5) + 1, p.components.size)
     }
 
+    /** INTERFACES-OSRS-GROOTTE/27: smithing 312 keeps the OSRS 500x320, the quantity column and per slot item / name / bars. */
+    @Test fun `smithing keeps the OSRS 500x320 and the numbering of SmithingUi`() {
+        val p = port(312)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(500 to 320, c.getValue(0).w to c.getValue(0).h)
+        assertEquals(OsrsUiWindowsPort.SMITH_END, p.components.size)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.SMITH_CLOSE).ops)
+        assertEquals("What would you like to make?", c.getValue(OsrsUiWindowsPort.SMITH_CLOSE - 10).text)
+        // the 667 client clips children to their layer: the makex column is as high as 5 steps + a button
+        assertEquals(37 + 5 * OsrsUiWindowsPort.SMITH_STEP, c.getValue(OsrsUiWindowsPort.SMITH_MAKEX).h)
+        for ((k, b) in OsrsUiWindowsPort.SMITH_MAKE.keys.withIndex()) {
+            assertEquals(OsrsUiWindowsPort.SMITH_MAKEX, c.getValue(b).parent, "button $b")
+            assertEquals(listOf("Quantity:"), c.getValue(b).ops, "button $b")
+            assertEquals(b, c.getValue(OsrsUiWindowsPort.smithOut(k)).parent)
+            assertTrue(c.getValue(OsrsUiWindowsPort.smithIn(k)).hidden)
+            assertEquals(4 to b, c.getValue(OsrsUiWindowsPort.smithText(k)).let { it.type to it.parent })
+        }
+        assertEquals((6 to 36) to (76 to 55), c.getValue(9).let { (it.x to it.y) to (it.w to it.h) })
+        assertEquals(386 to 68, c.getValue(38).let { it.x to it.w })
+        for (slot in OsrsUiWindowsPort.SMITH_SLOTS) {
+            val item = c.getValue(OsrsUiWindowsPort.smithItem(slot))
+            assertEquals(listOf(5, slot, 11, 2, 36, 32), listOf(item.type, item.parent, item.x, item.y, item.w, item.h), "slot $slot item")
+            val name = c.getValue(OsrsUiWindowsPort.smithName(slot))
+            val bars = c.getValue(OsrsUiWindowsPort.smithBars(slot))
+            assertEquals(listOf(4, slot, 7, 31, c.getValue(slot).w - 7), listOf(name.type, name.parent, name.x, name.y, name.w), "slot $slot name")
+            assertEquals(listOf(4, slot, 7, 43, 0xff981f), listOf(bars.type, bars.parent, bars.x, bars.y, bars.colour), "slot $slot bars")
+        }
+    }
+
     @Test fun `bank pin settings keep the OSRS 488x322 and the numbering of BankPin`() {
         val p = port(14)
         val c = p.components.associateBy { it.id }

@@ -12,6 +12,15 @@ val SMITHING_INTERFACE = 300
 
 val smithingAction = SmithingAction(world.definitions)
 
+// INTERFACES-OSRS-GROOTTE/27: the OSRS window smithing 312 (ported id from data/cfg/osrsui/interfaces.tsv).
+val SMITH_UI = SmithingUi.iface
+if (SmithingUi.ported && SMITH_UI != null) {
+    (SmithingUi.SLOT_TYPES.keys + SmithingUi.BUTTON_QUANTITY.keys + SmithingUi.MAKE_SOME +
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.SMITH_CLOSE).forEach { c ->
+        on_button(interfaceId = SMITH_UI, component = c) { SmithingUi.button(player, c, smithingAction) }
+    }
+}
+
 on_button(interfaceId = SMITHING_INTERFACE, component = SmithingType.retrieveAllButtons()) {
     val product =
         BarProducts.getProductId(
@@ -59,7 +68,8 @@ anvils.forEach { anvil ->
                 }
                 return@on_item_on_obj
             }
-            if (player.skills.getCurrentLevel(Skills.MINING) < bar.levelRequired) {
+            // SMITH-LEVEL-MINING (09-12): this checked Mining while the message (and OSRS) speak of Smithing.
+            if (player.skills.getCurrentLevel(Skills.SMITHING) < bar.levelRequired) {
                 player.queue {
                     messageBox(
                         "You need a Smithing level of at least ${bar.levelRequired} to work ${bar.name.lowercase()} bars.",
@@ -67,7 +77,7 @@ anvils.forEach { anvil ->
                 }
                 return@on_item_on_obj
             }
-            player.buildSmithingInterface(bar)
+            SmithingUi.open(player, bar)
         }
     }
 
@@ -96,7 +106,7 @@ anvils.forEach { anvil ->
             }
             return@on_obj_option
         }
-        player.buildSmithingInterface(bar)
+        SmithingUi.open(player, bar)
     }
 }
 
