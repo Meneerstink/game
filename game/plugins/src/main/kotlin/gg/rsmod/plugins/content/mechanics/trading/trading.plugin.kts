@@ -39,6 +39,13 @@ on_player_option(option = "Trade with") {
         return@on_player_option
     }
 
+    // DMM-OSRS-GELIJK 39: no trading shortly after combat (OSRS Wiki Deadman Mode). Checked on the request AND on the accepting
+    // click (both come through this option), so a request sent before a fight cannot be accepted during it.
+    DeadmanTradeRules.refusal(player, partner)?.let {
+        player.message(it)
+        return@on_player_option
+    }
+
     // If the player is already in a trade
     if (partner.getTradeSession() != null || partner.isLocked()) {
         player.message("Other player is busy at the moment.")
