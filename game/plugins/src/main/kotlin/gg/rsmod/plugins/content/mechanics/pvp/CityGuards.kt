@@ -147,6 +147,7 @@ object CityGuards {
 
     /** OSRS Wiki (Wizguard): "freezing them for 3 seconds (5 ticks)". */
     const val WIZGUARD_FREEZE_CYCLES = 5
+    internal const val WIZGUARD_FREEZE_MESSAGE = "A wizguard freezes you."
     const val WIZGUARD_CAST_SOUND = 171
     const val WIZGUARD_IMPACT_SOUND = 168
 
@@ -779,6 +780,12 @@ object CityGuards {
         player: Player,
     ): Tile = nearestWalkable(world, player.tile, radius = 2) { it != player.tile && isGuardedZone(it) } ?: Tile(player.tile)
 
+    internal fun freezeWithWizguard(player: Player) {
+        player.freeze(WIZGUARD_FREEZE_CYCLES) {
+            player.filterableMessage(WIZGUARD_FREEZE_MESSAGE)
+        }
+    }
+
     /**
      * OSRS Wiki (Wizguard): appears, yells, casts Ice Barrage once - freezing the player for 5 ticks
      * "and dealing damage", neither affected by Protect from Magic - and disappears. The hit is rolled
@@ -812,9 +819,7 @@ object CityGuards {
         // Ice Barrage cast / impact sounds, the same ids the player's spell plays (SpellSounds: 171, 168).
         player.playSound(WIZGUARD_CAST_SOUND)
         player.playSound(WIZGUARD_IMPACT_SOUND, delay = 1)
-        player.freeze(WIZGUARD_FREEZE_CYCLES) {
-            player.filterableMessage("A Wizguard's Ice Barrage freezes you in place!")
-        }
+        freezeWithWizguard(player)
         player.attr[GUARD_FROZEN_UNTIL_CYCLE_ATTR] = world.currentCycle + WIZGUARD_FREEZE_CYCLES
         // Audit 2026-10-02: the hit is credited to the Wizguard like any combat hit (PawnExt.dealHit). Without an attacker it
         // never reached the damage map, so a skulled player it killed had no guard killer and death.plugin's guard-death rule

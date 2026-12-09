@@ -324,6 +324,19 @@ class CityGuardsTests {
         assertTrue(task.hasPersistentBlockState(withBuffer { combatLevel = CityGuards.DISPLAYED_COMBAT_LEVEL }), "1337 level override")
     }
 
+    @Test
+    fun `wizguard sends the OSRS message only when its freeze lands`() {
+        val player = newPlayer(Tile(3164, 3480))
+        CityGuards.freezeWithWizguard(player)
+        CityGuards.freezeWithWizguard(player)
+
+        io.mockk.verify(exactly = 1) {
+            player.write(match<gg.rsmod.game.message.impl.MessageGameMessage> {
+                it.message == CityGuards.WIZGUARD_FREEZE_MESSAGE
+            })
+        }
+    }
+
     private fun npc(
         id: Int,
         tile: Tile = Tile(0, 0, 0),
