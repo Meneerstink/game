@@ -13,8 +13,11 @@ import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.game.model.timer.TimerMap
+import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 import io.mockk.every
 import io.mockk.mockk
@@ -91,6 +94,22 @@ class CombatEngageTests {
         val target = newPlayer(tile = home.transform(1, 0), combatLevel = 100, home = home)
 
         assertTrue(Combat.canEngage(attacker, target))
+    }
+
+    @Test
+    fun `Deadman ancient warrior weapons can engage in dangerous non Wilderness areas`() {
+        val outsideWilderness = Tile(3300, 3300)
+        val attacker = newPlayer(outsideWilderness, combatLevel = 100, home = Tile(3140, 3640))
+        val target = newPlayer(outsideWilderness.transform(1, 0), combatLevel = 100, home = Tile(3140, 3640))
+        val weapons = listOf(
+            Items.VESTAS_LONGSWORD, Items.VESTAS_SPEAR, Items.STATIUSS_WARHAMMER, Items.ZURIELS_STAFF,
+            Items.MORRIGANS_JAVELIN, Items.MORRIGANS_JAVELIN_P, Items.MORRIGANS_JAVELIN_P_13881,
+            Items.MORRIGANS_JAVELIN_P_13882, Items.MORRIGANS_THROWING_AXE,
+        )
+        for (weapon in weapons) {
+            attacker.equipment[EquipmentType.WEAPON.id] = Item(weapon)
+            assertTrue(Combat.canEngage(attacker, target), "Deadman weapon $weapon")
+        }
     }
 
     /** DMM-ARMAGEDDON D8 (owner 20-11-2026): only players of the same combat bracket fight (3-50, 51-70, 71-90, 91-110, 111-138). */
