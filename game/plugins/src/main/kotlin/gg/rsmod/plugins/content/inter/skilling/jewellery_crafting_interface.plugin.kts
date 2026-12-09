@@ -3,6 +3,16 @@ package gg.rsmod.plugins.content.inter.skilling
 import gg.rsmod.plugins.content.skills.crafting.jewellery.JewelleryAction
 import gg.rsmod.plugins.content.skills.crafting.jewellery.JewelleryData
 import kotlin.math.min
+import gg.rsmod.plugins.content.skills.crafting.jewellery.GoldJewelleryUi
+
+// INTERFACES-OSRS-GROOTTE/30: the OSRS window crafting_gold (ported id from data/cfg/osrsui/interfaces.tsv).
+val GOLD_UI = GoldJewelleryUi.iface
+if (GoldJewelleryUi.ported && GOLD_UI != null) {
+    (GoldJewelleryUi.SLOTS.keys + GoldJewelleryUi.BUTTON_QUANTITY.keys + GoldJewelleryUi.MAKE_SOME +
+        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.GOLD_CLOSE).forEach { c ->
+        on_button(interfaceId = GOLD_UI, component = c) { GoldJewelleryUi.button(player, c) }
+    }
+}
 
 /**
  * Set on_button plugins for all buttons on jewellery crafting interface

@@ -1,39 +1,40 @@
 package gg.rsmod.plugins.content.inter.slayer
 
-import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool as T
-import gg.rsmod.plugins.content.skills.slayer.Krystilia
+import gg.rsmod.plugins.content.skills.slayer.SlayerRewards
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** N522 2e: the OSRS Slayer Rewards screen - its data against Krystilia and its layout against slayer_rewards_unlock_draw. */
+/** N522 2e: the OSRS Slayer Rewards screen - its data against the server catalogue and its layout against slayer_rewards_unlock_draw. */
 class SlayerRewardsTests {
     @Test
-    fun `the Extend tab lists exactly the Krystilia tasks that have an extended range`() {
-        val extendable = Krystilia.TASKS.filter { it.extended != null }.map { it.assignment.identifier }.toSet()
-        val listed = T.EXTENDS.map { SlayerAssignment.valueOf(it.assignment).identifier }.toSet()
-        assertEquals(extendable, listed)
+    fun `the Unlock and Extend tabs are exactly the server catalogue at its prices (INTERFACES-OSRS-GROOTTE 42)`() {
+        assertEquals(SlayerRewards.unlocks.map { it.name.lowercase() }.toSet(), T.UNLOCKS.map { it.name.lowercase() }.toSet())
+        assertEquals(SlayerRewards.extensions.map { it.assignment.name }.toSet(), T.EXTENDS.map { it.assignment }.toSet())
+        T.UNLOCKS.forEach { assertEquals(SlayerRewardsUi.unlockOf(it).cost, it.points, it.name) }
+        T.EXTENDS.forEach { assertEquals(SlayerRewardsUi.extensionOf(it).cost, it.reward.points, it.reward.name) }
+        T.UNLOCKS.forEach { assertEquals(SlayerRewardsUi.unlockOf(it).canDisable, it.canDisable, it.name) }
     }
 
     @Test
-    fun `every Unlock entry has an effect here and the OSRS points of dbtable 117`() {
-        assertEquals(listOf(7, 6, 17, 19, 52), T.UNLOCKS.map { it.id })
-        assertEquals(listOf(300, 150, 80, 200, 0), T.UNLOCKS.map { it.points })
-        assertEquals(listOf(false, false, true, true, true), T.UNLOCKS.map { it.canDisable })
+    fun `every box is in the OSRS order of dbtable slayer_unlock list_position`() {
+        assertEquals(listOf(0, 1, 2, 3, 7, 5, 6, 34, 17, 18, 19, 47, 50, 51, 52), T.UNLOCKS.map { it.id })
+        assertEquals(listOf(4, 8, 9, 10, 11, 12, 22, 15, 14, 20, 21, 24, 25, 26, 27, 28, 13, 46, 49, 53), T.EXTENDS.map { it.reward.id })
     }
 
     @Test
     fun `boxes follow slayer_rewards_unlock_draw - two columns of 224, pairs share the taller height plus 42, 3 px between pairs`() {
         // Fake metrics: every description is 2 lines except the second (1 line) -> pair heights 22+42 = 64.
-        val (boxes, height) = T.place(T.UNLOCKS, T.BOX_FIRST) { text, _ -> if (text.startsWith("Learn to craft")) 1 else 2 }
-        assertEquals(listOf(0, 227, 0, 227, 0), boxes.map { it.x })
+        val (boxes, height) = T.place(T.UNLOCKS, T.BOX_FIRST) { text, _ -> if (text.startsWith("Automatically salt")) 1 else 2 }
+        assertEquals(listOf(0, 227, 0, 227, 0), boxes.take(5).map { it.x })
+        assertEquals(15, boxes.size)
         assertEquals(224, boxes[0].w)
         assertEquals(22 + 42, boxes[0].h)
         assertEquals(boxes[0].h, boxes[1].h)
         assertEquals(12, boxes[1].descHeight)
         assertEquals(boxes[0].h + 3, boxes[2].y)
-        assertEquals(boxes[4].y + boxes[4].h, height)
+        assertEquals(boxes.last().y + boxes.last().h, height)
         assertTrue(boxes.map { it.first } == T.UNLOCKS.indices.map { T.BOX_FIRST + it * T.BOX_STRIDE })
     }
 

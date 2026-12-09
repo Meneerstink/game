@@ -18,9 +18,18 @@ import gg.rsmod.plugins.content.objs.bank_locs.NotedFoodOnBank
  *  - anywhere in the Grand Exchange hall (home; the same enclosure as QuestHelperPanel.inHall, any floor), or
  *  - on a bank-room tile ([BankZones]), or
  *  - within [RADIUS] tiles of a bank booth/chest/counter (any object type) or a banker npc, on the same floor.
+ * SIGIL-BANK-STRAAL (T4 09-12: attuning worked on 3094,3503, outdoors north of the Edgeville bank, in the Deadman danger zone; OSRS Wiki
+ * "Sigils may only be attuned while in a bank"): the [RADIUS] only counts under a roof (inside the bank building - [BankZones] caps big
+ * rooms at 100 tiles, so the radius still covers the rest of them); outdoors only next to the booth/chest/banker ([OPEN_AIR_RADIUS]).
  */
 object SigilBank {
     const val RADIUS = 8
+
+    /** SIGIL-BANK-STRAAL: outdoors (no roof) a bank object or banker must be this close (open-air booths, bank chests). */
+    const val OPEN_AIR_RADIUS = 2
+
+    /** SIGIL-BANK-STRAAL: how far a bank object or banker may be, under a roof or in the open. */
+    fun searchRadius(roofed: Boolean): Int = if (roofed) RADIUS else OPEN_AIR_RADIUS
 
     private const val GE_MIN_X = 3138
     private const val GE_MAX_X = 3190
@@ -33,8 +42,9 @@ object SigilBank {
         val here = player.tile
         if (inGrandExchange(here) || BankZones.isSafe(here)) return true
         val world = player.world
-        for (dx in -RADIUS..RADIUS) {
-            for (dz in -RADIUS..RADIUS) {
+        val radius = searchRadius(world.chunks.get(here, createIfNeeded = false)?.isRoofed(here) == true)
+        for (dx in -radius..radius) {
+            for (dz in -radius..radius) {
                 val tile = here.transform(dx, dz)
                 for (type in ObjectType.values) {
                     val obj = world.getObject(tile, type) ?: continue

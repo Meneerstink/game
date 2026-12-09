@@ -1733,7 +1733,10 @@ fun Player.handleStairs(
  * Handle the opening of the Jewellery Crafting Interface
  * @author Kevin Senez <ksenez94@gmail.com>
  */
-fun Player.openJewelleryCraftingInterface() {
+fun Player.openJewelleryCraftingInterface() = gg.rsmod.plugins.content.skills.crafting.jewellery.GoldJewelleryUi.open(this)
+
+/** The old 667 window 446 (cache without the OSRS port, INTERFACES-OSRS-GROOTTE/30). */
+fun Player.openJewelleryCraftingInterfaceLegacy() {
     openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 446)
 
     /**

@@ -1,8 +1,6 @@
 package gg.rsmod.plugins.content.inter.slayer
 
 import gg.rsmod.game.model.attr.AttributeKey
-import gg.rsmod.game.model.attr.BROAD_FLETCHING
-import gg.rsmod.game.model.attr.CRAFT_ROS
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool as T
 import gg.rsmod.plugins.api.InterfaceDestination
@@ -16,11 +14,12 @@ import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
-import gg.rsmod.plugins.content.skills.slayer.Krystilia
+import gg.rsmod.plugins.content.skills.slayer.SlayerRewards
 
 /**
  * N522 2e: the OSRS "Slayer Rewards" screen (interface [T.INTERFACE_ID], built by [T]) - Unlock, Extend and Buy as in OSRS
- * (RuneStar slayer_rewards_* scripts, OSRS dbtable 117). The Tasks tab still hands over to the 667 assignment screen (161) until
+ * (RuneStar slayer_rewards_* scripts, OSRS dbtable 117); since 09-12 every Unlock/Extend of the server catalogue (SlayerRewards) is a box.
+ * The Tasks tab still hands over to the chat menu / 667 assignment screen (161) until
  * its OSRS layout is built.
  *
  * Rules (slayer_rewards_unlock_confirm / script413): a locked reward shows options_radio_buttons 4 and "Unlock"; an unlocked one 6,
@@ -48,21 +47,27 @@ object SlayerRewardsUi {
     private val BUY get() = T.BUY
 
     // ---- reward state ----
-    private val UNLOCK_KEYS: Map<Int, AttributeKey<Boolean>> =
-        mapOf(7 to BROAD_FLETCHING, 6 to CRAFT_ROS, 17 to Krystilia.AVIANSIES, 19 to Krystilia.BOSSES, 52 to Krystilia.MORE_SLAYER)
+    /**
+     * INTERFACES-OSRS-GROOTTE/42 (09-12): every box is one entry of the server catalogue [SlayerRewards] (the same rules as the chat menu:
+     * cost, the Aviansie 60 Strength/Agility requirement, free re-toggle once paid). The tool bakes exactly that catalogue.
+     */
+    fun unlockOf(reward: T.Reward): SlayerRewards.Unlock =
+        SlayerRewards.unlocks.first { it.name.equals(reward.name, ignoreCase = true) }
 
-    fun unlocked(player: Player, reward: T.Reward): Boolean = player.attr[UNLOCK_KEYS.getValue(reward.id)] == true
+    fun extensionOf(extend: T.Extend): SlayerRewards.Extension =
+        SlayerRewards.extensions.first { it.assignment.name == extend.assignment }
 
-    private fun identifier(extend: T.Extend): String =
-        gg.rsmod.game.model.combat.SlayerAssignment.valueOf(extend.assignment).identifier
+    fun unlocked(player: Player, reward: T.Reward): Boolean = SlayerRewards.enabled(player, unlockOf(reward))
 
-    fun extended(player: Player, extend: T.Extend): Boolean = identifier(extend) in player.attr[Krystilia.EXTENDED].orEmpty()
+    fun extended(player: Player, extend: T.Extend): Boolean = SlayerRewards.extended(player, extensionOf(extend))
 
     // ---- open / draw ----
     fun open(player: Player, tab: Int = TAB_UNLOCK, masterId: Int? = null) {
         if (masterId != null) player.attr[gg.rsmod.plugins.content.skills.slayer.SlayerBlocks.REWARD_MASTER] = masterId
-        if (tab == TAB_UNLOCK || tab == TAB_EXTEND) {
-            SlayerRewardsMenu.open(player, if (tab == TAB_UNLOCK) -1 else TAB_EXTEND)
+        // INTERFACES-OSRS-GROOTTE/42 (09-12): Unlock and Extend are in the window again (the whole catalogue is baked); only Tasks
+        // still uses the chat menu (points 24-26).
+        if (tab == TAB_TASKS) {
+            SlayerRewardsMenu.open(player, TAB_TASKS)
             return
         }
         player.openInterface(T.INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
@@ -87,10 +92,6 @@ object SlayerRewardsUi {
     }
 
     fun selectTab(player: Player, tab: Int) {
-        if (tab == TAB_UNLOCK || tab == TAB_EXTEND) {
-            SlayerRewardsMenu.open(player, tab)
-            return
-        }
         if (tab == TAB_TASKS) {
             // The OSRS Tasks tab is a later step: the 667 assignment screen keeps Cancel / Block working.
             SlayerRewardsMenu.open(player, TAB_TASKS)
@@ -151,10 +152,9 @@ object SlayerRewardsUi {
 
     /** slayer_rewards_etcetera_draw: the remaining extensions, 5% off when more than one. */
     private fun remainingExtends(player: Player): Pair<Int, Int> {
-        val left = T.EXTENDS.filterNot { extended(player, it) }
-        var cost = left.sumOf { it.reward.points }
-        if (left.size > 1) cost = (cost * 95 / 100).coerceAtLeast(2)
-        return left.size to cost
+        // INTERFACES-OSRS-GROOTTE/42: the same count and price as SlayerRewards.extendAll charges.
+        val left = SlayerRewards.extensions.count { !SlayerRewards.extended(player, it) }
+        return left to SlayerRewards.remainingCost(player)
     }
 
     private fun drawExtendAll(player: Player) {
@@ -269,27 +269,23 @@ object SlayerRewardsUi {
             else -> false
         }
         if (alreadyApplied) return back(player)
-        if (pending.cost > 0 && !player.subtractSlayerPoints(pending.cost)) {
-            player.message("You need ${pending.cost} points to unlock this.")
-            return back(player)
-        }
-        when (pending.kind) {
-            Kind.UNLOCK -> player.attr[UNLOCK_KEYS.getValue(T.UNLOCKS[pending.index].id)] = true
-            Kind.DISABLE -> player.attr.remove(UNLOCK_KEYS.getValue(T.UNLOCKS[pending.index].id))
-            Kind.EXTEND -> setExtended(player, T.EXTENDS[pending.index], true)
-            Kind.DISABLE_EXTEND -> setExtended(player, T.EXTENDS[pending.index], false)
-            Kind.EXTEND_ALL -> T.EXTENDS.forEach { setExtended(player, it, true) }
+        // INTERFACES-OSRS-GROOTTE/42: SlayerRewards pays and switches (rechecked here, so a stale or double confirm never charges twice).
+        val done =
+            when (pending.kind) {
+                Kind.UNLOCK -> SlayerRewards.unlock(player, unlockOf(T.UNLOCKS[pending.index]))
+                Kind.DISABLE -> SlayerRewards.disable(player, unlockOf(T.UNLOCKS[pending.index]))
+                Kind.EXTEND -> SlayerRewards.extend(player, extensionOf(T.EXTENDS[pending.index]))
+                Kind.DISABLE_EXTEND -> SlayerRewards.disableExtension(player, extensionOf(T.EXTENDS[pending.index]))
+                Kind.EXTEND_ALL -> SlayerRewards.extendAll(player)
+            }
+        if (!done && (pending.kind == Kind.UNLOCK || pending.kind == Kind.EXTEND || pending.kind == Kind.EXTEND_ALL)) {
+            player.message(
+                if (player.getSlayerPointsCount() < pending.cost) "You need ${"%,d".format(java.util.Locale.ENGLISH, pending.cost)} points to unlock this."
+                else "You do not meet the requirements for this reward.",
+            )
         }
         back(player)
         refresh(player)
-    }
-
-    private fun setExtended(player: Player, extend: T.Extend, on: Boolean) {
-        val list = (player.attr[Krystilia.EXTENDED] ?: mutableListOf()).toMutableList()
-        val id = identifier(extend)
-        if (on && id !in list) list += id
-        if (!on) list.remove(id)
-        player.attr[Krystilia.EXTENDED] = list
     }
 
     /** Buy: op 1 Info, 2-5 Buy 1 / 5 / 10 / 50 (sets for the bolts and arrows), 10 Examine. */

@@ -59,7 +59,7 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player. */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -274,6 +274,14 @@ object OsrsInterfacePortTool {
                     i(n, "hidden") != 0, ops = ops, colour = i(n, "colour"), lineWidth = i(n, "lineWidth", 1).coerceAtLeast(1))
                 6 -> {
                     val osrsModel = i(n, "model", -1)
+                    // INTERFACES-OSRS-GROOTTE/30 (09-12): crafting_gold 446 shows only objects (the server's IF_SETOBJECT: products,
+                    // black placeholders and the four moulds), so every model component stays a model component without a model.
+                    if (osrsUi && group == OsrsUiWindowsPort.GOLD_GROUP) {
+                        list += C(id, 6, i(n, "x"), i(n, "y"), i(n, "width"), i(n, "height"), parent, i(n, "widthMode"), i(n, "heightMode"),
+                            i(n, "xMode"), i(n, "yMode"), i(n, "hidden") != 0, model = -1, xan = i(n, "rotX"), yan = i(n, "rotZ"),
+                            zan = i(n, "rotY"), zoom = i(n, "zoom"))
+                        continue
+                    }
                     val imported = if (osrsModel >= 0) localModel(osrsModel) else null
                     // N462: a 667 interface component carries its model as u16 (client Component decoder); a model in archive 37
                     // (id above 0xFFFF) cannot be addressed there, so it is reported like a missing import instead of truncated.
@@ -775,7 +783,7 @@ object OsrsInterfacePortTool {
         }
         // INTERFACES-OSRS-GROOTTE/10: [clientscript,poh_costumes_init] puts ~steelborder on 675:2 at run time.
         if (osrsUi && group == 675) steelborder(2, "")
-        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }

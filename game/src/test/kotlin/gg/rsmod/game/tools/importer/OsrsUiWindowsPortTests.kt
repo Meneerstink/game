@@ -245,6 +245,37 @@ class OsrsUiWindowsPortTests {
         }
     }
 
+    /** INTERFACES-OSRS-GROOTTE/30: crafting_gold 446 keeps the OSRS 492x300 and the numbering of GoldJewelleryUi. */
+    @Test fun `gold jewellery keeps the OSRS 492x300 and the numbering of GoldJewelleryUi`() {
+        val p = port(446)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(492 to 300, c.getValue(0).w to c.getValue(0).h)
+        // every product / mould slot is a model component without a model (the server sets the object), no static op
+        for (slot in listOf(4, 8, 16, 19, 23, 30, 33, 37, 44, 47, 50, 52, 58)) {
+            assertEquals(6 to -1, c.getValue(slot).type to c.getValue(slot).model, "slot $slot")
+            assertTrue(c.getValue(slot).ops.isEmpty(), "slot $slot ops")
+        }
+        assertEquals(464, c.getValue(8).zoom)
+        assertEquals("Rings", c.getValue(2).text)
+        assertEquals("You need a ring mould to craft rings.", c.getValue(5).text)
+        assertTrue(c.getValue(3).hidden); assertTrue(c.getValue(6).hidden)
+        assertEquals(6, c.getValue(8).parent); assertEquals(51, c.getValue(52).parent)
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.GOLD_CLOSE).ops)
+        assertEquals("What would you like to make?", c.getValue(OsrsUiWindowsPort.GOLD_CLOSE - 10).text)
+        for ((k, b) in OsrsUiWindowsPort.GOLD_MAKE.keys.withIndex()) {
+            assertEquals(listOf("Quantity:"), c.getValue(b).ops, "button $b")
+            assertEquals(b, c.getValue(OsrsUiWindowsPort.goldOut(k)).parent)
+            assertFalse(c.getValue(OsrsUiWindowsPort.goldOut(k)).hidden)
+            assertTrue(c.getValue(OsrsUiWindowsPort.goldIn(k)).hidden)
+            assertEquals(921, c.getValue(OsrsUiWindowsPort.goldIn(k) + 2).sprite)
+            assertEquals(4 to b, c.getValue(OsrsUiWindowsPort.goldText(k)).let { it.type to it.parent })
+        }
+        assertEquals("<col=ff9040>10</col>", c.getValue(62).opBase)
+        assertEquals("10", c.getValue(OsrsUiWindowsPort.goldText(2)).text)
+        assertEquals(OsrsUiWindowsPort.goldText(5) + 1, p.components.size)
+    }
+
     @Test fun `bank pin settings keep the OSRS 488x322 and the numbering of BankPin`() {
         val p = port(14)
         val c = p.components.associateBy { it.id }

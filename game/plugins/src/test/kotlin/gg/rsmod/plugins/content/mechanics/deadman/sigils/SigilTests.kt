@@ -811,4 +811,10 @@ class SigilTests {
         assertTrue(SigilBank.inGrandExchange(gg.rsmod.game.model.Tile(3165, 3489, 0)))
         assertFalse(SigilBank.inGrandExchange(gg.rsmod.game.model.Tile(3189, 3441, 0)), "Varrock west bank is a bank room, not the GE")
     }
+
+    @Test
+    fun `outdoors only right next to a bank counts, the 8-tile radius only under a roof (SIGIL-BANK-STRAAL)`() {
+        assertEquals(8, SigilBank.searchRadius(roofed = true), "inside the bank building: the whole room, also past the BankZones size cap")
+        assertEquals(2, SigilBank.searchRadius(roofed = false), "3094,3503 north of the Edgeville bank (open air, danger zone) is not 'in a bank'")
+    }
 }

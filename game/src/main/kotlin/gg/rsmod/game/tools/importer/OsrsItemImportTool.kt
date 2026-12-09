@@ -1180,6 +1180,10 @@ object OsrsItemImportTool {
             // N522 2e: the Slayer Rewards box icons (OSRS dbtable 117 column 2) that have no 667 item of the same look - display only
             // (SlayerRewardsInterfaceImportTool.ICON_IMPORTS: 24641-24648; 23493 is the Larran's key count look already at 24636).
             "slayer-reward-icons" to listOf(4455, 3851, 3064, 6784, 1648, 11844, 1667, 11634).map { Spec(it) },
+            // INTERFACES-OSRS-GROOTTE/42 (09-12): the rest of the Slayer Rewards catalogue in the OSRS window - the icons with no 667 item
+            // of the same look: Seeing Red 4761 (barrows_interface_ahrim, nameless in 667), Hot Stuff 3903 (cert_reinit; 667 3903 =
+            // Picture), Actual Vampyre Slayer / More at Stake 24708 (slayerguide_vampyre, past the 667 range).
+            "slayer-reward-icons-2" to listOf(4761, 3903, 24708).map { Spec(it) },
             // N570: Krystilia's other 'unusual loot' - Slayer's enchantment 21257 (stackable, tradeable) and Slayer's staff (e) 21255
             // (untradeable; OSRS Wiki: 75 Magic + 55 Slayer, the Slayer's staff 4170 client params with 752 = 75, weapon type and attack
             // sound of 4170 in items.yml).

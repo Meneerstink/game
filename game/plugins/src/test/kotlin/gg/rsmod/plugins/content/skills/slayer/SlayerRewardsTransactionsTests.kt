@@ -29,6 +29,35 @@ class SlayerRewardsTransactionsTests {
         assertEquals(45.0, SlayerXp.forKill(n))
     }
 
+    @Test fun `an Unlock box in the OSRS window charges once and a second confirm charges nothing (INTERFACES-OSRS-GROOTTE 42)`() {
+        fixture(200).use { f ->
+            val t = gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool
+            val ui = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi
+            val index = t.UNLOCKS.indexOfFirst { it.name == "Gargoyle Smasher" }
+            val box = t.UNLOCK_FIRST_BOX + index * t.BOX_STRIDE + t.PART_UNLOCK_OP
+            ui.button(f.player, box, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(80, f.attrs[SLAYER_POINTS])
+            assertTrue(ui.unlocked(f.player, t.UNLOCKS[index]))
+            ui.button(f.player, box, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(80, f.attrs[SLAYER_POINTS])
+        }
+    }
+
+    @Test fun `Extend everything in the window pays the catalogue price for the remaining extensions`() {
+        fixture(10_000).use { f ->
+            val t = gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool
+            val ui = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi
+            val price = SlayerRewards.remainingCost(f.player)
+            ui.button(f.player, t.EXTEND_BAR, 1)
+            ui.button(f.player, t.CONFIRM_OPS_FIRST, 1)
+            assertEquals(10_000 - price, f.attrs[SLAYER_POINTS])
+            assertTrue(t.EXTENDS.all { ui.extended(f.player, it) })
+        }
+    }
+
     @Test fun `a full inventory buys nothing and loses no points`() {
         fixture(100).use { f ->
             repeat(28) { f.inventory.add(100000 + it, 1) }

@@ -99,22 +99,42 @@ object SlayerRewardsInterfaceImportTool {
      * from 24641 in this order). 4141/4145/4148/4149/8138 are the same pre-2011 Slayer icon objects in both caches; the Slayer ring (8)
      * icon of Ring Bling is our Ring of slaying (8) 13281.
      */
-    val ICON_IMPORTS = mapOf(4455 to 24641, 3851 to 24642, 3064 to 24643, 23493 to 24636, 6784 to 24644, 1648 to 24645, 11844 to 24646, 1667 to 24647, 11634 to 24648)
+    val ICON_IMPORTS = mapOf(4455 to 24641, 3851 to 24642, 3064 to 24643, 23493 to 24636, 6784 to 24644, 1648 to 24645, 11844 to 24646, 1667 to 24647, 11634 to 24648,
+        // INTERFACES-OSRS-GROOTTE/42 (09-12): batch 'slayer-reward-icons-2', tx-20261209-014858.
+        4761 to 25772, 3903 to 25773, 24708 to 25774)
+
+    /**
+     * INTERFACES-OSRS-GROOTTE/42 (09-12): the other pre-2011 Slayer icon objects are the same item in both caches (667 name checked with
+     * ::itemops on 09-12: Gargoyle, Rock slug, Desert lizard, Mutated zygomite, Basilisk, Barrel, Dark beast, Suqah leather, Steel dragon,
+     * Aberrant spectre, Cave horror, Skeletal wyvern); the OSRS Slayer helmet 11864 is our Slayer helmet 13263.
+     */
+    private val SAME_ICON = setOf(4141, 4145, 4148, 4149, 8138, 4147, 4136, 6695, 7420, 4139, 1841, 6637, 9081, 8142, 4144, 8900, 6811)
 
     fun icon(osrs: Int): Int =
         when (osrs) {
             11866 -> 13281
-            4141, 4145, 4148, 4149, 8138 -> osrs
+            11864 -> 13263
+            in SAME_ICON -> osrs
             else -> ICON_IMPORTS[osrs] ?: error("icon $osrs not imported")
         }
 
     /** Unlock tab, OSRS order (dbtable column 6 [0, n]). */
     val UNLOCKS =
         listOf(
+            Reward(0, "Gargoyle Smasher", "Automatically smash Gargoyles when they're on critical health, if you have the right tool.", 120, icon(4147), false),
+            Reward(1, "Slug Salter", "Automatically salt Rockslugs when they're on critical health, if you have salt.", 10, icon(4136), false),
+            Reward(2, "Reptile Freezer", "Automatically freeze Desert Lizards when they're on critical health, if you have ice water.", 10, icon(6695), false),
+            Reward(3, "'Shroom Sprayer", "Automatically spray Mutated Zygomites when they're on critical health, if you have fungicide.", 110, icon(7420), false),
             Reward(7, "Broader Fletching", "Learn to fletch broad arrows (with level 52 Fletching), broad bolts (with level 55 Fletching) and amethyst broad bolts (with level 76 Fletching).", 300, icon(4455), false),
+            Reward(5, "Malevolent Masquerade", "Learn to combine the protective Slayer headgear and Slayer gem into one universal helmet, with level 55 Crafting.", 400, icon(11864), false),
             Reward(6, "Ring Bling", "Learn to craft your own Slayer Rings, with level 75 Crafting.", 150, icon(11866), false),
+            Reward(34, "Seeing Red", "Konar, Duradel and Nieve will be able to assign Red Dragons as your task.", 50, icon(4761), true),
             Reward(17, "Watch the Birdie", "Konar, Duradel, Nieve, Chaeldar and Krystilia will be able to assign Aviansies as your task.", 80, icon(3851), true),
+            Reward(18, "Hot Stuff", "Duradel, Nieve and Chaeldar will be able to assign TzHaar as your task. You may also be offered a chance to slay TzTok-Jad or TzKal-Zuk.", 100, icon(3903), true),
             Reward(19, "Like a Boss", "Konar, Duradel, Nieve and Krystilia will be able to assign boss monsters as your task. They will choose which boss you must kill.", 200, icon(3064), true),
+            Reward(47, "Basilocked", "Konar, Duradel and Nieve will be able to assign Basilisks as your task.", 80, icon(4139), true),
+            Reward(50, "Actual Vampyre Slayer", "Mortimer, Konar, Duradel, Nieve and Chaeldar will be able to assign Vampyres as your task.", 80, icon(24708), true),
+            Reward(51, "Task Storage", "Gain the ability to store your task, allowing you to take it at a later point in time.", 500, icon(1841), false),
             Reward(52, "I Wildy More Slayer", "Krystilia will be able to assign Jellies, Dust Devils, Nechryaels and Abyssal Demons as your task.", 0, icon(23493), true),
         )
 
@@ -123,16 +143,25 @@ object SlayerRewardsInterfaceImportTool {
 
     val EXTENDS =
         listOf(
+            Extend(Reward(4, "Need More Darkness", "Whenever you get a Dark Beast task, it will be a bigger task.", 100, icon(6637), true), "DARK_BEASTS"),
             Extend(Reward(8, "Ankou Very Much", "Whenever you get a Ankou task, it will be a bigger task.", 100, icon(6784), true), "ANKOU"),
+            Extend(Reward(9, "Suq-a-nother One", "Whenever you get a Suqah task, it will be a bigger task.", 100, icon(9081), true), "SUQAHS"),
             Extend(Reward(10, "Fire & Darkness", "Whenever you get a Black Dragon task, it will be a bigger task.", 50, icon(1648), true), "BLACK_DRAGON"),
+            Extend(Reward(11, "Pedal to the Metals", "Whenever you get a Metal Dragon task, it will be a bigger task.", 200, icon(8142), true), "METAL_DRAGONS"),
             Extend(Reward(12, "Spiritual Fervour", "Whenever you get a Spiritual Creature task, it will be a bigger task.", 100, icon(11844), true), "SPIRITUAL_CREATURE"),
             Extend(Reward(22, "Birds of a Feather", "Whenever you get an Aviansie task, it will be a bigger task.", 100, icon(3851), true), "AVIANSIE"),
             Extend(Reward(15, "Greater Challenge", "Whenever you get a Greater Demon task, it will be a bigger task.", 100, icon(8138), true), "GREATER_DEMON"),
             Extend(Reward(14, "It's Dark in Here", "Whenever you get a Black Demon task, it will be a bigger task.", 100, icon(1667), true), "BLACK_DEMON"),
             Extend(Reward(20, "Bleed Me Dry", "Whenever you get a Bloodveld task, it will be a bigger task.", 75, icon(4141), true), "BLOODVELD"),
+            Extend(Reward(21, "Smell Ya Later", "Whenever you get a Aberrant Spectre task, it will be a bigger task.", 100, icon(4144), true), "ABERRANT_SPECTRE"),
+            Extend(Reward(24, "Horrorific", "Whenever you get a Cave Horror task, it will be a bigger task.", 100, icon(8900), true), "CAVE_HORRORS"),
             Extend(Reward(25, "To Dust You Shall Return", "Whenever you get a Dust Devil task, it will be a bigger task.", 100, icon(4145), true), "DUST_DEVIL"),
+            Extend(Reward(26, "Wyver-nother one", "Whenever you get a Skeletal Wyvern task, it will be a bigger task.", 100, icon(6811), true), "SKELETAL_WYVERNS"),
+            Extend(Reward(27, "Get Smashed", "Whenever you get a Gargoyle task, it will be a bigger task.", 100, icon(4147), true), "GARGOYLE"),
             Extend(Reward(28, "Nechs Please", "Whenever you get a Nechryael task, it will be a bigger task.", 100, icon(4148), true), "NECHRYAEL"),
             Extend(Reward(13, "Augment My Abbies", "Whenever you get an Abyssal Demon task, it will be a bigger task.", 100, icon(4149), true), "ABYSSAL_DEMON"),
+            Extend(Reward(46, "Basilonger", "Whenever you get a Basilisk task, it will be a bigger task.", 100, icon(4139), true), "BASILISKS"),
+            Extend(Reward(49, "More at Stake", "Whenever you get a Vampyre task, it will be a bigger task.", 100, icon(24708), true), "VAMPYRES"),
             Extend(Reward(53, "Revenenenenenants", "Whenever you get a Revenants task, it will be a bigger task.", 100, icon(11634), false), "REVENANT"),
         )
 

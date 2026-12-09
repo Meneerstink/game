@@ -204,6 +204,21 @@ object OsrsUiWindowsPort {
     val COSTUME_BIG2 = CostumeKind(COSTUME_BIG1.end, 4, 10, 2, COSTUME_WIDTH)
     val COSTUME_KINDS = listOf(COSTUME_SMALL, COSTUME_BIG1, COSTUME_BIG2)
     const val TRADEBACKING_DARK = 897
+    /** v2_stone_button_in,0..7 (RuneLite gameval SpriteID.V2StoneButtonIn). */
+    val STONE_IN = intArrayOf(921, 922, 923, 924, 925, 926, 927, 928)
+
+    // ---- 446 crafting_gold (492x300, [clientscript,crafting_init] 6124; INTERFACES-OSRS-GROOTTE/30) ----
+    const val GOLD_GROUP = 446
+    /** makex 59 ([proc,skillmain_init] 3599, step 40): make_1 60 / make_5 61 / make_10 62 / make_x 63 / make_all 64 / make_some 65. */
+    val GOLD_MAKE = linkedMapOf(60 to "1", 61 to "5", 62 to "10", 63 to "X", 64 to "All", 65 to "")
+    const val GOLD_MAKEX = 59
+    /** The steelborder of frame 1 is 66..77 (title 67, close last). */
+    const val GOLD_CLOSE = 77
+    const val GOLD_FIRST = 78
+    /** Per make button (k = index in [GOLD_MAKE]): out layer, 9 sprites, in layer (hidden), 9 sprites, text = 21 components. */
+    fun goldOut(k: Int) = GOLD_FIRST + 21 * k
+    fun goldIn(k: Int) = GOLD_FIRST + 21 * k + 10
+    fun goldText(k: Int) = GOLD_FIRST + 21 * k + 20
     const val BANKBUTTON_ARROW_GREEN = 2496
     const val BORDERS_SLIM_RIGHT = 988
     const val BORDERS_SLIM_BOTTOM = 995
@@ -783,6 +798,35 @@ object OsrsUiWindowsPort {
                     graphicShadow = 0x333333, ops = listOf("Unpack") + List(8) { "" } + "Examine"))
                 extras += "itemsets side (825): slots $SIDE_SETS_FIRST..${next - 1}"
                 reports += "430 Unpack click flash (cc_settrans_temporarily) not rebuilt"
+            }
+            GOLD_GROUP -> {
+                // crafting_gold: [proc,skillmain_button_create] 2929 + [proc,skillmain_button_draw] 2932 per make button 37x37:
+                // [proc,v2_stone_button_out_filled] 208 (tradebacking_light + v2_stone_button_out) or, for the selected one,
+                // [proc,v2_stone_button_in_filled] 198 (tradebacking_dark + v2_stone_button_in) - both built, the server shows one -
+                // and a p11 text 0xff981f centred (white when selected: the server sets it). Op 1 "Quantity:" with op base
+                // "<col=ff9040>n</col>"; make_some gets its op from the server (the amount changes).
+                check(next == GOLD_FIRST) { "446 first appended component $next, expected $GOLD_FIRST" }
+                fun stone(p: Int, back: Int, t: IntArray) {
+                    fun s(sw: Int, sh: Int, wm: Int, hm: Int, xm: Int, ym: Int, sprite: Int) {
+                        sprites += sprite
+                        add(C(next++, 5, 0, 0, sw, sh, p, wm, hm, xm, ym, false, sprite = sprite, tiling = true))
+                    }
+                    s(2, 2, 1, 1, 1, 1, back)
+                    s(9, 9, 0, 0, 0, 0, t[0]); s(9, 9, 0, 0, 2, 0, t[1]); s(9, 9, 0, 0, 0, 2, t[2]); s(9, 9, 0, 0, 2, 2, t[3])
+                    s(9, 18, 0, 1, 0, 1, t[4]); s(18, 9, 1, 0, 1, 0, t[5]); s(9, 18, 0, 1, 2, 1, t[6]); s(18, 9, 1, 0, 1, 2, t[7])
+                }
+                for ((b, label) in GOLD_MAKE) {
+                    withOps(b, listOf("Quantity:"), if (label.isEmpty()) "" else "<col=ff9040>$label</col>")
+                    for ((hidden, back, tiles) in listOf(Triple(false, TRADEBACKING_LIGHT, STONE_OUT), Triple(true, TRADEBACKING_DARK, STONE_IN))) {
+                        stone(add(C(next++, 0, 0, 0, 0, 0, b, 1, 1, 1, 1, hidden)), back, tiles)
+                    }
+                    add(C(next++, 4, 0, 0, 0, 0, b, 1, 1, 1, 1, false, font = font(494), text = label, alignX = 1, alignY = 1, shadow = true,
+                        colour = 0xff981f))
+                }
+                extras += "crafting gold make buttons components=$GOLD_FIRST..${next - 1} (per button 60+k: out layer, 9, in layer (hidden), 9, " +
+                    "text = 21 each from $GOLD_FIRST + 21k) | close $GOLD_CLOSE"
+                reports += "446 checkgem/checkmould (428/429) are server-side (IF_SETOBJECT + hide); the last-made highlight rectangle " +
+                    "(got_*_highlight, %crafting_gold_item_lasttype), the button hover (skillmain_button_draw mouse-over) and op key space not rebuilt"
             }
             14 -> {
                 // bankpin_settings: steelborder of frame 1 (37..48) and the six steelboxes (392) from the port tool. The OSRS server
