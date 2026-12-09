@@ -10,6 +10,7 @@ on_login {
 on_timer(ZONE_MONITOR) {
     // Reactive guard pair + Wizguard for a skulled player inside a guarded city, and their
     // despawn the moment the player leaves or unskulls.
+    DeadmanRaidLobby.enforce(player)
     CityGuards.onZoneCheck(player)
     // Movement / interface-close interruption of an in-progress 7-second countdown.
     SevenSecondAction.onZoneCheck(player)

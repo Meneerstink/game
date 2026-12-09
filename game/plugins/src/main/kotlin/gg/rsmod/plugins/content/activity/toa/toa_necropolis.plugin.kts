@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.activity.toa
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.DynamicObject
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
 
 /*
  * N462: the way in and out of the Jaltevas Pyramid (Tombs of Amascut lobby).
@@ -19,7 +20,7 @@ import gg.rsmod.game.model.entity.DynamicObject
  */
 val ENTRANCE = Tile(3357, 2711, 0)
 val LOBBY_ARRIVAL = Tile(3358, 9127, 0)
-val OUTSIDE = Tile(3356, 2712, 0)
+val OUTSIDE = DeadmanRaidLobby.TOA_EXIT
 
 /*
  * Fairy ring AKP (OSRS Wiki Fairy ring AKP: 3284,2706; cache 2686 square 13098 loc 29495 shape 10 rot 0). The region import kept only
@@ -44,6 +45,11 @@ ToaIds.loc(44010)?.let { entry ->
         // Without the quest OSRS shows the Blocked Entry (44008, Inspect): its box (Transcript:Beneath Cursed Sands, before the cutscene).
         if (!ToaLobby.canEnter(player)) {
             player.queue { messageBox("The entrance is completely blocked. There doesn't seem to be any way through.") }
+            return@on_obj_option
+        }
+        if (!DeadmanRaidLobby.canEnter(player)) {
+            player.message(DeadmanRaidLobby.REFUSAL)
+            player.teleportTo(OUTSIDE)
             return@on_obj_option
         }
         player.moveTo(LOBBY_ARRIVAL)

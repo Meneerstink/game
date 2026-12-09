@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.activity.toa
 
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
+
 import gg.rsmod.game.model.PlayerUID
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
@@ -95,7 +97,7 @@ class ToaLobby private constructor() {
         val roster = party.start(player.uid) { uid ->
             val member = players[uid]
             member != null && member.isOnline && !member.isLogoutPending && !member.isDead() &&
-                ToaMap.inLobby(member.tile) && canEnter(member) && raids[uid] == null
+                ToaMap.inLobby(member.tile) && canEnter(member) && DeadmanRaidLobby.enforce(member) && raids[uid] == null
                 && (!ToaRewards.hasUnclaimed(member) || rewardConfirmations[uid] == party.id)
         } ?: return null
         val map = ToaMap.allocate(world)
@@ -125,7 +127,7 @@ class ToaLobby private constructor() {
         val party = party(player.uid) ?: create(player.uid) ?: return
         if (party.leader != player.uid || party.started) return
         val members = player.world.players.entries.filterNotNull().filter { it.uid in party.members }
-        if (members.size != party.members.size || members.any { !ToaMap.inLobby(it.tile) || !canEnter(it) }) return
+        if (members.size != party.members.size || members.any { !ToaMap.inLobby(it.tile) || !canEnter(it) || !DeadmanRaidLobby.enforce(it) }) return
         val unconfirmed = members.filter { ToaRewards.hasUnclaimed(it) && rewardConfirmations[it.uid] != party.id }
         if (unconfirmed.isEmpty()) { start(player, allowCreate = false); return }
         unconfirmed.forEach { member ->

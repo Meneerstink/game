@@ -4,6 +4,7 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.plugins.content.inter.bank.openBank
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
 
 /*
  * N462 (owner 2026-11-07 'dat hele gebied correct integreren net zoals osrs'): Cam the Bank Camel in the Jaltevas pyramid lobby.
@@ -28,6 +29,6 @@ on_world_init {
 }
 
 listOfNotNull(ToaIds.loc(46075), ToaIds.loc(46231)).forEach { camel ->
-    on_obj_option(obj = camel, option = "bank") { player.openBank() }
-    on_obj_option(obj = camel, option = "collect") { GrandExchangeInterface.openCollectionBox(player) }
+    on_obj_option(obj = camel, option = "bank") { if (DeadmanRaidLobby.enforce(player)) player.openBank() }
+    on_obj_option(obj = camel, option = "collect") { if (DeadmanRaidLobby.enforce(player)) GrandExchangeInterface.openCollectionBox(player) }
 }

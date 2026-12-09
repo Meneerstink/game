@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.activity.cox
 
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
+
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
@@ -192,6 +194,7 @@ object CoxRaids : KLogging() {
      * 78legacy has no raid chat-channel (besluit 5a, ToA pattern): without a party the steps make one of you alone (advies, COX.txt 21:3x).
      */
     fun enter(player: Player, layout: CoxLayout = CoxLayouts.normal(Random.Default)): CoxRaid? {
+        if (!DeadmanRaidLobby.enforce(player)) return null
         val party = CoxParties.of(player.username) ?: CoxParties.create(player.username) ?: return null
         val existing = byId(party.raidId)
         if (existing != null) {
