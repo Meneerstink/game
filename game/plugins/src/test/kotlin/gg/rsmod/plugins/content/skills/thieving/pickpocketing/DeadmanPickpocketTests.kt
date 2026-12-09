@@ -62,4 +62,13 @@ class DeadmanPickpocketTests {
             verify(exactly = 1) { f.player.write(match<Message> { it is MessageGameMessage && it.message == Pickpocketing.GUARDED_MESSAGE }) }
         }
     }
+
+    @Test
+    fun `quest key pickpockets (Sigmund, Zealot) stay possible in guarded areas so the quests can be finished`() {
+        // DMM-OSRS-GELIJK 32 (keuze agent 09-12, eigenaar nakijken): Sigmund stands in guarded Lumbridge Castle and only gives
+        // The Lost Tribe's key - no Thieving loot or XP; blocking him would make the quest impossible for new accounts.
+        val plugin = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/quests/foundation/extra/extra_quests.plugin.kts").readText()
+        assertTrue("SIGMUND_2082, \"Pickpocket\"" in plugin && "ZEALOT, \"Pickpocket\"" in plugin)
+        assertTrue("blockedByGuards" !in plugin)
+    }
 }
