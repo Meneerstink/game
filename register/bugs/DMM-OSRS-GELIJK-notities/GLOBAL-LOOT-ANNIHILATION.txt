@@ -1,0 +1,51 @@
+Deadman: Annihilation — global loot table (punt 21)
+
+De bronnen bevestigen de onderstaande regels. Bij een itemgroep zonder
+uitgeschreven tabel zijn samenstelling, aantallen en/of kansen onbekend.
+
+Regel | Aantal | Kans en voorwaarde | Bron
+Archaic emblem (tier 5) | 1 | 1/300 per kill vanaf combat level 100 | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table ; https://oldschool.runescape.wiki/w/Yama_(Deadman)#Drops (aantal per emblem-drop)
+Archaic emblem (tier 1) | aantal onbekend | kans onbekend; toegewezen Wilderness Slayer-monster | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Potions | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Runes | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Gekookt eten | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Herblore-secondaries | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Onbewerkte edelstenen | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Blighted ice sack | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Blessed d'hide bodies en chaps | aantal onbekend | kans onbekend | https://secure.runescape.com/m=news/deadman-annihilation---everything-you-need-to-know?oldschool=1
+Cannonballs | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Dragonstone bolts (e) | aantal onbekend | kans onbekend | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Ancient staves | aantal onbekend | kans onbekend | https://secure.runescape.com/m=news/deadman-annihilation---everything-you-need-to-know?oldschool=1
+Mystic robe tops en bottoms | aantal onbekend | kans onbekend | https://secure.runescape.com/m=news/deadman-annihilation---everything-you-need-to-know?oldschool=1
+Alchables (verminderd t.o.v. eerdere editie) | aantal onbekend | kans onbekend | https://secure.runescape.com/m=news/deadman-annihilation---everything-you-need-to-know?oldschool=1
+Mage's book | aantal onbekend | kans onbekend; zeldzame subtabel, combat level 50+ | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Master wand | aantal onbekend | kans onbekend; zeldzame subtabel, combat level 50+ | https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+Vesta's, Statius's, Zuriel's en Morrigan's armour | aantal onbekend | kans onbekend; zeldzame subtabel, combat level 50+ | https://secure.runescape.com/m=news/deadman-annihilation---everything-you-need-to-know?oldschool=1
+
+De globale tabel is bereikbaar buiten instances. De Annihilation-overview
+vermeldt een verlaagde kans bij Maniacal Monkeys in Kruk's Dungeon, zonder
+hoogte van die kans.
+https://oldschool.runescape.wiki/w/Deadman:_Annihilation#Global_loot_table
+https://oldschool.runescape.wiki/w/Update:Deadman:_Annihilation_Overview_%26_Rewards_Blog
+
+Gezocht in de Wiki-hoofdpagina, Deadman: Annihilation/Global loot table,
+Global loot table (Deadman), pagina's voor Mage's book, Master wand,
+Vesta's longsword (Deadman Mode), Blighted ice sack en Archaic emblem,
+en de Jagex-berichten van januari 2026. De gezochte tabelsubpagina's
+geven HTTP 404. Dropbronnen op de Vesta-pagina noemen permanent W345
+en voor Annihilation de kist en breaches. De expliciete Jagex-lijst voor
+de zeldzame subtabel noemt armour. De W345-wapenkansen horen bij W345.
+https://oldschool.runescape.wiki/w/Vesta%27s_longsword_(Deadman_Mode)
+https://oldschool.runescape.wiki/w/Deadman_Mode#Global_loot_table
+https://secure.runescape.com/m=news/deadman-annihilation-drops-this-friday?oldschool=1
+
+Lokale ids uit Items.kt, items.yml en BreachIds.kt:
+Mage's book 6889, Master wand 6914.
+Vesta: chainbody 13887, plateskirt 13893, longsword 13899, spear 13905.
+Statius: platebody 13884, platelegs 13890, full helm 13896, warhammer 13902.
+Zuriel: robe top 13858, robe bottom 13861, hood 13864, staff 13867.
+Morrigan: leather body 13870, chaps 13873, coif 13876, javelin 13879, throwing axe 13883.
+Blighted ancient ice sack 22716, Dragon bolts (e) 9244.
+Archaic emblem tier 5: 23857. Voor tier 1 is geen lokale definitie onder
+die naam gevonden. Het OSRS-id 12746 is lokaal Baby giant crab.
+https://oldschool.runescape.wiki/w/Module:GEIDs/data.json
