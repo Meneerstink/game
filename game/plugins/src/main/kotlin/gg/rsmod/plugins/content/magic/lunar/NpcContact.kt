@@ -59,11 +59,19 @@ object NpcContact {
     /** 429:12 camera zoom for Krystilia's OSRS head (cache 2200 = the 667 heads' size). */
     const val KRYSTILIA_ZOOM = 1100
 
+    /**
+     * INTERFACES-OSRS-GROOTTE 61 (testclient 09-12 20:04): Watson's OSRS head is also half the size of the 667 heads at slot 31's
+     * cache camera (zoom 2200, xan 20, yan 1999) - the same camera fix as Krystilia. His name box 429:49 is 67 wide now (cache
+     * tx-20261209-191312; was 32, 'Wats on' wrapped).
+     */
+    const val WATSON_ZOOM = 1100
+
     fun open(player: Player) {
         player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
         HIDDEN.forEach { player.setComponentHidden(INTERFACE, it, true) }
         // Watson takes the 667 Larry slot (31/49): his OSRS head and name.
         player.setComponentNpcHead(INTERFACE, 31, Npcs.WATSON)
+        player.write(gg.rsmod.game.message.impl.IfSetAngleMessage(hash = (INTERFACE shl 16) or 31, zoom = WATSON_ZOOM, xan = 20, yan = 1999))
         player.setComponentText(INTERFACE, 49, "Watson")
         // Void: "The cache reuses Murphy's slot; replace him with the Abyss's dark mage".
         player.setComponentNpcHead(INTERFACE, 30, Npcs.DARK_MAGE_2262)

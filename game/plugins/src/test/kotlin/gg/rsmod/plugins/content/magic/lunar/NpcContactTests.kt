@@ -43,6 +43,21 @@ class NpcContactTests {
     }
 
     @Test
+    fun `Watson's OSRS head gets the closer camera like Krystilia (INTERFACES-OSRS-GROOTTE 61)`() {
+        N72Fixture(Spellbook.LUNAR).use { f ->
+            every { f.f.definitions.getAll(NpcDef::class.java) } returns emptyMap<Int, NpcDef>()
+            NpcContact.open(f.player)
+            verify {
+                f.player.write(
+                    gg.rsmod.game.message.impl.IfSetAngleMessage(
+                        hash = (NpcContact.INTERFACE shl 16) or 31, zoom = NpcContact.WATSON_ZOOM, xan = 20, yan = 1999,
+                    ),
+                )
+            }
+        }
+    }
+
+    @Test
     fun `missing level or runes refuse the spell before payment and opening`() {
         for (lowLevel in listOf(true, false)) N72Fixture(Spellbook.LUNAR).use { f ->
             val spell = SpellbookData.NPC_CONTACT
