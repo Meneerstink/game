@@ -228,12 +228,19 @@ class OsrsUiWindowsPortTests {
     }
 
     @Test fun `grave monument keeps the OSRS 488x300 with item 8 and inscription 7`() {
-        val c = port(272).components.associateBy { it.id }
-        // root: width = parent - 24 (488 in the 512 game screen), height 300, 20 down.
-        assertEquals(listOf(24, 1, 300, 20), c.getValue(0).let { listOf(it.w, it.wMode, it.h, it.y) })
-        assertEquals("Grave Monument", c.getValue(10).text)
-        assertEquals(6 to 2, c.getValue(8).type to c.getValue(8).parent)
-        assertEquals(4 to 2, c.getValue(7).type to c.getValue(7).parent)
+        // The monument models 3485 / 2348 come in through MODELS_IMPORT (cache tx-20261208-235806: 71179 / 71180, interfaces.tsv).
+        OsrsInterfacePortTool.uiModels = mapOf(3485 to 71179, 2348 to 71180)
+        try {
+            val c = port(272).components.associateBy { it.id }
+            // root: width = parent - 24 (488 in the 512 game screen), height 300, 20 down.
+            assertEquals(listOf(24, 1, 300, 20), c.getValue(0).let { listOf(it.w, it.wMode, it.h, it.y) })
+            assertEquals("Grave Monument", c.getValue(10).text)
+            assertEquals(6 to 2, c.getValue(8).type to c.getValue(8).parent)
+            assertEquals(4 to 2, c.getValue(7).type to c.getValue(7).parent)
+            assertEquals(listOf(71179, 71179, 71180), listOf(4, 6, 8).map { c.getValue(it).model })
+        } finally {
+            OsrsInterfacePortTool.uiModels = emptyMap()
+        }
     }
 
     @Test fun `bank pin settings keep the OSRS 488x322 and the numbering of BankPin`() {
