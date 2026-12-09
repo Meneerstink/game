@@ -80,6 +80,9 @@ object GodWars {
      *  walled pocket on this map (owner 030006). */
     fun bandosDoorDestination(outside: Boolean): Tile = Tile(if (outside) 2850 else 2851, 5333, 2)
 
+    /** BOSSES-BARROWS-GWD 33: the altar's Teleport lands just outside the chamber door (OSRS Wiki God Wars Dungeon) = [God.chamberExit]. */
+    fun altarTeleportLanding(god: God): Tile = god.chamberExit
+
     /** Void god_wars_dungeon.objs.toml big_door_*_opened: the swung-open chamber door. */
     const val CHAMBER_DOOR_OPENED = 26851
 

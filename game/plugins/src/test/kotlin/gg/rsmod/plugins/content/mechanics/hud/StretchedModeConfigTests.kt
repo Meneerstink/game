@@ -40,6 +40,21 @@ class StretchedModeConfigTests {
         assertEquals("200", ClientHudConfig.get(player, "stretchedmode.scalingFactor"))
     }
 
+    /** INTERFACE-SCALING: the account keeps the client's Interface scaling, 100 (off) .. 400 %. */
+    @Test
+    fun `Interface scaling is kept between 100 and 400 percent`() {
+        val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns AttributeMap()
+        assertEquals("100", ClientHudConfig.get(player, "stretchedmode.interfaceScaling"))
+        assert(ClientHudConfig.set(player, "stretchedmode.interfaceScaling", "150"))
+        assertEquals("150", ClientHudConfig.get(player, "stretchedmode.interfaceScaling"))
+        assert(!ClientHudConfig.set(player, "stretchedmode.interfaceScaling", "99"))
+        assert(!ClientHudConfig.set(player, "stretchedmode.interfaceScaling", "401"))
+        assertEquals("150", ClientHudConfig.get(player, "stretchedmode.interfaceScaling"))
+        ClientHudConfig.reset(player, "stretchedmode")
+        assertEquals("100", ClientHudConfig.get(player, "stretchedmode.interfaceScaling"))
+    }
+
     @Test
     fun `Reset puts the settings back but keeps the plugin on`() {
         val player = player()

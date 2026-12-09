@@ -29,6 +29,7 @@ class StretchedModeAdoptTests {
             "stretchedmode.increasedPerformance",
             "stretchedmode.integerScaling",
             "stretchedmode.scalingFactor",
+            "stretchedmode.interfaceScaling",
         )
 
     private fun player(): Player {
@@ -82,7 +83,7 @@ class StretchedModeAdoptTests {
         assertEquals("false", values["stretchedmode.enabled"], "an account that switched Stretched Mode off keeps it off")
         assertEquals("50", values["stretchedmode.scalingFactor"])
         assertEquals("true", values["stretchedmode.integerScaling"])
-        assertEquals(setOf("stretchedmode.keepAspectRatio", "stretchedmode.increasedPerformance"), adopted(sent))
+        assertEquals(setOf("stretchedmode.keepAspectRatio", "stretchedmode.increasedPerformance", "stretchedmode.interfaceScaling"), adopted(sent))
     }
 
     @Test

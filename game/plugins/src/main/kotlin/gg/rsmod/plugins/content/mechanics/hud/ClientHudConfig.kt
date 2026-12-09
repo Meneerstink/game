@@ -225,6 +225,8 @@ object ClientHudConfig {
             bool("stretchedmode.integerScaling", false),
             // No @Range in RuneLite (0 .. Int.MAX_VALUE); the old 100 cap blocked 200 %.
             int("stretchedmode.scalingFactor", 50),
+            // INTERFACE-SCALING (09-12): client Interface scaling in percent, 100 = off (client RspsHudConfig, resizable + OpenGL).
+            int("stretchedmode.interfaceScaling", 100, min = 100, max = 400),
             // Keybinding (owner 2026-10-11: "f keys customize like osrs", then "in de client ipv sidebar"): saved here, edited in the
             // in-game OSRS Keybinding window (content/inter/gameframe/Keybinding), not in the 78 Plugins sidebar. No donor has it.
             bool("keybinding.enabled", true),

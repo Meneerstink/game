@@ -135,4 +135,20 @@ class GodWarsGatesTests {
         assertFalse(plugin.contains("Agility level of 70 to cross"), "the copied Novite Agility gate is gone")
         assertTrue(plugin.contains("GodWars.outsideBandosStronghold(") && plugin.contains("GodWars.ALTAR_RECHARGE_TIMER"))
     }
+
+    /** BOSSES-BARROWS-GWD 33: OSRS Wiki God Wars Dungeon - the altar's Teleport puts you just outside the chamber door (was up to 26 tiles). */
+    @Test
+    fun `altar teleport lands just outside the chamber door of every god`() {
+        for (god in GodWars.God.values().filter { it.altarId != -1 }) {
+            val landing = GodWars.altarTeleportLanding(god)
+            assertFalse(god.inChamber(landing), "${god.displayName}: landing $landing is inside the chamber")
+            assertTrue(god.inChamber(god.chamberEntry), "${god.displayName}: entry ${god.chamberEntry} is not the chamber side")
+            assertEquals(god.chamberHeight, landing.height, god.displayName)
+            val step = maxOf(kotlin.math.abs(landing.x - god.chamberEntry.x), kotlin.math.abs(landing.z - god.chamberEntry.z))
+            assertEquals(1, step, "${god.displayName}: landing $landing is not next to the doorway ${god.chamberEntry}")
+        }
+        val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/areas/godwars/godwars_dungeon.plugin.kts").readText()
+        assertTrue(plugin.contains("GodWars.altarTeleportLanding(god)"), "the altar Teleport uses the landing next to the door")
+        assertFalse(plugin.contains("ALTAR_TELEPORT_LANDING"), "the old far Darkan landing tiles are gone")
+    }
 }

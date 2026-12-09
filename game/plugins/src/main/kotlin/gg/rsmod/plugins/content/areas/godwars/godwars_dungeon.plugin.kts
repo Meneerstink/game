@@ -55,10 +55,6 @@ val SFX_CROSSBOW_GRAPPLING = 2928
 val SFX_LAND_FLATTER = 2455
 val ANIM_PRAYER_ALTAR = 645
 
-/** Darkan GodwarsController.processObjectClick2: altar (Zamorak, Saradomin, Armadyl, Bandos) -> teleport landing. */
-val ALTAR_TELEPORT_LANDING =
-    mapOf(26286 to Tile(2922, 5345, 2), 26287 to Tile(2912, 5268, 0), 26288 to Tile(2842, 5266, 2), 26289 to Tile(2837, 5355, 2))
-
 /* ------------------------------------------------------------------------------------------
  * Overlay + kill counts
  * ---------------------------------------------------------------------------------------- */
@@ -227,10 +223,11 @@ God.values().filter { it.altarId != -1 }.forEach { god ->
             player.message(GodWars.MSG_ALTAR_DONE)
         }
     }
-    // Darkan GodwarsController.processObjectClick2: a normal teleport (Modern animation, graphics and sounds; Tele Block, Wilderness and
-    // activity locks apply) to a fixed tile further out. Was an instant move to the tile outside the chamber door.
+    // A normal teleport (Modern animation, graphics and sounds; Tele Block, Wilderness and activity locks apply). BOSSES-BARROWS-GWD 33:
+    // OSRS Wiki God Wars Dungeon - the altar teleports the player 'just outside the door to the chamber'; the Darkan tiles were up to
+    // 26 tiles away. Landing = GodWars.altarTeleportLanding (the chamber's Void entrance tile outside the door).
     on_obj_option(obj = god.altarId, option = "teleport") {
-        val landing = ALTAR_TELEPORT_LANDING[god.altarId] ?: return@on_obj_option
+        val landing = GodWars.altarTeleportLanding(god)
         val refusal = player.teleportRefusal(TeleportType.MODERN)
         if (refusal != null) {
             refusal.forEach { player.message(it) }
