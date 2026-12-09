@@ -5,3 +5,8 @@ on_timer(FreezeLeash.CHECK_TIMER) {
     val target = pawn as? Player ?: return@on_timer
     FreezeLeash.check(target)
 }
+
+on_timer(FreezeWarning.TIMER) {
+    val target = pawn as? Player ?: return@on_timer
+    FreezeWarning.send(target)
+}

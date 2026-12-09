@@ -15,6 +15,7 @@ import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
 import gg.rsmod.plugins.api.*
 import gg.rsmod.plugins.api.cfg.Gfx
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.freeze.FreezeWarning
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.CombatXpRates
 import gg.rsmod.plugins.content.combat.createProjectile
@@ -478,7 +479,10 @@ object MagicCombatStrategy : CombatStrategy {
                         spell,
                         gg.rsmod.plugins.content.items.osrs.AncientSceptres.freezeTicks(effect.ticks, sceptreBoost),
                     ) + gg.rsmod.plugins.content.items.osrs.BarkArmour.bindBonus(pawn, spell)
-                val frozen = target.freeze(ticks, pawn) { if (target is Player) target.message("You have been frozen.") }
+                val bind = spell in BIND_SPELLS
+                val frozen = target.freeze(ticks, pawn, if (bind) FreezeWarning.FADE else FreezeWarning.THAW) {
+                    if (!bind && target is Player) target.message("You have been frozen!")
+                }
                 // DIARIES-OSRS Ardougne elite 8: "Cast Ice Barrage on another player within Castle Wars" - a hit that lands.
                 if (spell == CombatSpell.ICE_BARRAGE && target is Player && pawn is Player) gg.rsmod.plugins.content.diaries.Diaries.event(pawn, "spell:ice barrage player")
                 // DIARIES-OSRS Desert elite 2: "Cast Ice Barrage against a foe in the Desert" - a hit that lands, any target.

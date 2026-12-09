@@ -4,6 +4,7 @@ import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.Hit
 import gg.rsmod.game.model.attr.*
 import gg.rsmod.game.model.entity.*
+import gg.rsmod.plugins.content.mechanics.freeze.FreezeWarning
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
 import gg.rsmod.game.model.timer.FROZEN_TIMER
@@ -142,6 +143,7 @@ val FREEZE_RESISTANT_NPCS: MutableSet<Int> = java.util.concurrent.ConcurrentHash
 fun Pawn.freeze(
     cycles: Int,
     source: Pawn? = null,
+    warning: FreezeWarning = FreezeWarning.THAW,
     onFreeze: () -> Unit,
 ): Boolean {
     if (timers.has(FROZEN_TIMER) || timers.has(FREEZE_IMMUNITY_TIMER)) {
@@ -159,6 +161,7 @@ fun Pawn.freeze(
     timers[FREEZE_IMMUNITY_TIMER] = cycles + FREEZE_IMMUNITY_TICKS
     // A player's freeze on a player only holds while both stay within 10 tiles (FreezeLeash, OSRS Wiki "Freeze").
     gg.rsmod.plugins.content.mechanics.freeze.FreezeLeash.start(this, source)
+    if (this is Player) warning.schedule(this, cycles)
     onFreeze()
     return true
 }
