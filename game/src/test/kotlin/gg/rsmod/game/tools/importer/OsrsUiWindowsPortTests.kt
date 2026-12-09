@@ -238,6 +238,8 @@ class OsrsUiWindowsPortTests {
             assertEquals(6 to 2, c.getValue(8).type to c.getValue(8).parent)
             assertEquals(4 to 2, c.getValue(7).type to c.getValue(7).parent)
             assertEquals(listOf(71179, 71179, 71180), listOf(4, 6, 8).map { c.getValue(it).model })
+            // the close of the steelborder (temple_of_saradomin MONUMENT_CLOSE): sprite 535 with op 1 Close.
+            assertEquals(listOf("Close"), c.getValue(20).ops)
         } finally {
             OsrsInterfacePortTool.uiModels = emptyMap()
         }

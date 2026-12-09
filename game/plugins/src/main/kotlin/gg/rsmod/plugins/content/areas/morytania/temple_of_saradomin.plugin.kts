@@ -476,10 +476,18 @@ fun showMonument(player: gg.rsmod.game.model.entity.Player, item: Int, inscripti
     if (osrs != null) {
         player.setComponentItem(interfaceId = osrs, 8, item = item, amountOrZoom = 1)
         player.setComponentText(interfaceId = osrs, 7, inscription)
+        // 09-12 (testclient 35-3): a ported (if3) op is only sent with its events - the steelborder close 20 did nothing.
+        player.setInterfaceEvents(interfaceId = osrs, component = MONUMENT_CLOSE, range = -1..-1, setting = 0x2)
     } else {
         player.setComponentItem(interfaceId = 272, 4, item = item, amountOrZoom = 1)
         player.setComponentText(interfaceId = 272, 17, inscription.replace("<br><br>", " "))
     }
+}
+
+/** INTERFACES-OSRS-GROOTTE/35: the steelborder of 272:1 (9..20, title 10, close last). */
+val MONUMENT_CLOSE = 20
+gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces.of(272)?.let { osrs ->
+    on_button(interfaceId = osrs, component = MONUMENT_CLOSE) { player.closeInterface(interfaceId = osrs) }
 }
 
 val graveMonuments =

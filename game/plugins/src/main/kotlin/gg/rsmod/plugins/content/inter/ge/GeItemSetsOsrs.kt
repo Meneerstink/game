@@ -93,7 +93,12 @@ object GeItemSetsOsrs {
             }
             player.setComponentItem(id, c, item.id, item.amount)
             player.setComponentHidden(id, c, false)
-            val name = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id)?.name ?: ""
+            // 09-12 (testclient 39-4): a noted set has no name of its own - take the unnoted item's (OSRS menu 'Unpack <name>').
+            val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id)
+            val named = if (def != null && def.name.isBlank() && def.noted) {
+                player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, def.noteLinkId) ?: def
+            } else def
+            val name = named?.name ?: ""
             player.runClientScript(OPBASE_SCRIPT, (id shl 16) or c, "<col=ff9040>$name</col>")
             val set = setOf(player, item.id) != null
             player.runClientScript(script, (id shl 16) or c, if (set) 0 else 130, if (set) "Unpack" else "")
