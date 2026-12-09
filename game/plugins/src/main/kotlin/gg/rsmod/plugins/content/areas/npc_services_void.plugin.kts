@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.areas
 
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.interpolate
+import gg.rsmod.plugins.content.skills.thieving.pickpocketing.Pickpocketing
 
 /*
  * NPC options the cache offers that nothing handled, ported from Void (owner 2026-09-24: "Check alle donors Void en Novite voor dingen
@@ -126,10 +127,12 @@ on_npc_option(npc = Npcs.APPRENTICE_5532, option = "Teleport") {
 
 // Void FatherUrhney.kt / CuratorHaigHalen.kt - their "Pickpocket" answers (the curator's key belongs to a quest that is not here).
 on_npc_option(npc = Npcs.FATHER_URHNEY, option = "Pickpocket") {
+    if (Pickpocketing.blockedByGuards(player)) return@on_npc_option
     player.message("<col=ff0000>You don't want to dip into those pockets without good reason.</col>")
     player.message("<col=ff0000>They're holy ...and filthy.</col>")
 }
 
 on_npc_option(npc = Npcs.CURATOR_HAIG_HALEN, option = "Pickpocket") {
+    if (Pickpocketing.blockedByGuards(player)) return@on_npc_option
     player.message("The curator doesn't seem to have anything of value.")
 }

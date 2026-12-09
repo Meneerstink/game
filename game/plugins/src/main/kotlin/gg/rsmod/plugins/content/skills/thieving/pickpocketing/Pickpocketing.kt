@@ -16,9 +16,18 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
+import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
 
 object Pickpocketing {
+    const val GUARDED_MESSAGE = "You can't pickpocket whilst in a guarded area, it's guarded!"
     private const val waitTime = 2
+
+    /** Deadman: Annihilation (OSRS Wiki), including repeated attempts with the Sigil of Deception. */
+    fun blockedByGuards(player: Player): Boolean {
+        if (!CityGuards.isGuardedZone(player.tile)) return false
+        player.message(GUARDED_MESSAGE)
+        return true
+    }
 
     /**
      * OSRS-audit 2026-09-17b, "armour" family - Rogue equipment (top/mask/trousers/gloves/boots, ids 5553-5557,
@@ -75,7 +84,7 @@ object Pickpocketing {
         targetInfo: PickpocketTarget,
     ) {
         val player = task.player
-        if (!canPickpocket(player, targetInfo)) {
+        if (blockedByGuards(player) || !canPickpocket(player, targetInfo)) {
             return
         }
         if (target.isDead()) {

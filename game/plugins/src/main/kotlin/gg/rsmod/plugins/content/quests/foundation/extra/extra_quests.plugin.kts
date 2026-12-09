@@ -6,6 +6,7 @@ import gg.rsmod.plugins.content.quests.foundation.QuestFights
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.plugins.api.NpcSpecies
+import gg.rsmod.plugins.content.skills.thieving.pickpocketing.Pickpocketing
 
 spawn_npc(npc = Npcs.VESTRI, x = 2821, z = 3487, direction = Direction.SOUTH)
 
@@ -50,6 +51,7 @@ on_npc_option(Npcs.ZEALOT, "Talk-to") {
 }
 on_npc_option(Npcs.ZEALOT, "Pickpocket") {
     player.queue {
+        if (Pickpocketing.blockedByGuards(player)) return@queue
         if (HauntedMine.stealKey(player)) FoundationQuests.offerNextStep(this, HauntedMine, false)
     }
 }
@@ -118,6 +120,7 @@ on_npc_option(Npcs.SIGMUND_2082, "Talk-to") {
 }
 on_npc_option(Npcs.SIGMUND_2082, "Pickpocket") {
     player.queue {
+        if (Pickpocketing.blockedByGuards(player)) return@queue
         if (TheLostTribe.stealKey(player)) {
             with(TheLostTribe) { offerTravel("the castle spinning wheel room", CHEST_POST) }
         }

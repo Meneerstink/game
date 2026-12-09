@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.kandarin
 import gg.rsmod.plugins.content.skills.Skillcapes
+import gg.rsmod.plugins.content.skills.thieving.pickpocketing.Pickpocketing
 
 on_npc_option(npc = Npcs.MASTER_FISHER, option = "talk-to") {
     player.queue {
@@ -13,6 +14,7 @@ on_npc_option(npc = Npcs.MASTER_FISHER, option = "talk-to") {
 
 on_npc_option(npc = Npcs.MASTER_FISHER, option = "pickpocket") {
     player.queue {
+        if (Pickpocketing.blockedByGuards(player)) return@queue
         player.message("You have no reason to pickpocket him.")
     }
 }
