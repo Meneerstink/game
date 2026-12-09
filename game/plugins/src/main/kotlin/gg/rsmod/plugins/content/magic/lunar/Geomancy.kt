@@ -83,7 +83,7 @@ object Geomancy {
     }
 
     fun select(player: Player, tab: Int) {
-        if (!player.isInterfaceVisible(INTERFACE) || tab !in GROUPS.indices) return
+        if (!player.isInterfaceVisible(INTERFACE) || tab !in GROUPS.indices || player.attr[TAB] == tab) return
         player.attr[TAB] = tab
         player.attr.remove(SENT)
         N108Ui.scrollTop(player, INTERFACE, 3, 4, 260)

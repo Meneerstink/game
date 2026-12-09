@@ -76,4 +76,17 @@ class GeomancyTests {
             assertTrue(Geomancy.cards(f.player, 5).any { it.contains("compost bin") })
         }
     }
+
+    @Test fun `clicking the selected tab again does not reset its scroll or redraw its cards`() {
+        N72Fixture(Spellbook.LUNAR).use { f ->
+            f.runes(SpellbookData.GEOMANCY)
+            assertTrue(Geomancy.cast(f.player))
+            Geomancy.select(f.player, 1)
+            clearMocks(f.player, answers = false, recordedCalls = true)
+
+            Geomancy.select(f.player, 1)
+
+            verify(exactly = 0) { f.player.write(any()) }
+        }
+    }
 }
