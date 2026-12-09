@@ -1291,6 +1291,11 @@
   usage: "::gear_ownerrange"
   description: "The owner's ranged set from his bug reports (Dark bow + dragon arrows, Karil's 100). Worn gear goes to the bank."
   example: "::gear_ownerrange"
+- name: forcedmmloot
+  rank: admin
+  usage: "::forcedmmloot"
+  description: "Test server only: force a winning global loot roll on your next NPC kill, subject to normal eligibility."
+  example: "::forcedmmloot"
 - name: god
   rank: owner
   usage: "::god"
