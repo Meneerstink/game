@@ -4,9 +4,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.chatNpc
-import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.player
-import gg.rsmod.plugins.api.ext.playSound
 
 /**
  * RCV-012 B12 (owner live: "Heal on the Duel Arena npcs does nothing"). The revision-667 cache gives A'abla (959),
@@ -25,20 +23,18 @@ object DuelArenaNurses {
     const val HEAL_ANIM = 881
     const val HEAL_SOUND = 166
 
+    /**
+     * DMM-OSRS-GELIJK 37 (eigenaar 09-12 20:5x 'Ferox aan, verpleegsters uit'): OSRS Wiki Deadman Mode, Disabled content: "Healing by
+     * monks and the Emir's Arena nurses". Every heal route (op "Heal", the nurses' and Tafani's "Can you heal me?") still ends here,
+     * but nobody is healed. The Wiki quotes no refusal: [REFUSAL] is our own short line (keuze agent).
+     */
+    const val REFUSAL = "I'm sorry, I'm not allowed to heal anyone in this world."
+
     suspend fun heal(
         task: QueueTask,
         npc: Npc,
     ) {
-        val player = task.player
-        npc.facePawn(player)
-        val max = player.getMaximumLifepoints()
-        if (player.getCurrentLifepoints() < max) {
-            npc.animate(HEAL_ANIM)
-            player.playSound(HEAL_SOUND)
-            player.setCurrentLifepoints(max)
-            player.message("You feel a little better.")
-            return
-        }
-        task.chatNpc("You look healthy to me!", npc = npc.id)
+        npc.facePawn(task.player)
+        task.chatNpc(REFUSAL, npc = npc.id)
     }
 }

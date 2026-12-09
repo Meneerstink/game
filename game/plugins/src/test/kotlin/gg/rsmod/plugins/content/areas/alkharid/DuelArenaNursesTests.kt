@@ -35,11 +35,10 @@ class DuelArenaNursesTests {
     }
 
     @Test
-    fun `heal follows Void Nurses heal`() {
-        assertEquals(881, DuelArenaNurses.HEAL_ANIM, "Void thieving.anims.toml pick_pocket")
-        assertEquals(166, DuelArenaNurses.HEAL_SOUND, "Void monastery.sounds.toml heal")
+    fun `Deadman - the nurses refuse to heal (DMM-OSRS-GELIJK 37)`() {
         val source = File(content, "DuelArenaNurses.kt").readText()
-        assertTrue(source.contains("\"You feel a little better.\"") && source.contains("\"You look healthy to me!\""))
-        assertTrue(source.contains("getCurrentLifepoints() < max") && source.contains("setCurrentLifepoints(max)"))
+        val heal = source.substring(source.indexOf("suspend fun heal("))
+        assertTrue(heal.contains("chatNpc(REFUSAL"), "heal must answer with the refusal")
+        assertTrue(!heal.contains("setCurrentLifepoints") && !heal.contains(".heal("), "heal must not restore hitpoints")
     }
 }

@@ -661,6 +661,19 @@ gg.rsmod.game.CommandServerCommands.handlers["opspellnpc"] = { w, a ->
         if (p.gameSystem.inject(msg)) "cast $inter:$comp on npc $id#${target.index} for ${p.username}" else "no handler"
     }
 }
+// `opspellplayer <name> <spell interface> <spell component> <target name>` (DMM-OSRS-GELIJK 19, 09-12): cast a spell on another
+// online player through the real OpPlayerT route, like cmd/conformance/AidScenarios (e.g. Teleother Lumbridge, Energy Transfer 430).
+gg.rsmod.game.CommandServerCommands.handlers["opspellplayer"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    val inter = a.getOrNull(1)?.toIntOrNull()
+    val comp = a.getOrNull(2)?.toIntOrNull()
+    val target = w.getPlayerForName(a.getOrNull(3)?.replace("_", " ") ?: "")
+    if (p == null || inter == null || comp == null || target == null || target === p) "usage: opspellplayer <name> <spell interface> <spell component> <target name>"
+    else {
+        val msg = gg.rsmod.game.message.impl.OpPlayerTMessage(target.index, (inter shl 16) or comp, -1, 0)
+        if (p.gameSystem.inject(msg)) "cast $inter:$comp on player ${target.username} for ${p.username}" else "no handler"
+    }
+}
 gg.rsmod.game.CommandServerCommands.handlers["opnpcitem"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
     val slot = a.getOrNull(1)?.toIntOrNull()
