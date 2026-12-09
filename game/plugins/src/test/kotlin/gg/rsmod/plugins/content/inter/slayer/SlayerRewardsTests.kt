@@ -46,4 +46,12 @@ class SlayerRewardsTests {
         assertTrue(T.PART_DISABLE_OP < T.BOX_STRIDE)
         assertTrue(T.CONFIRM_OPS_FIRST + T.CONFIRM_OPS.size <= T.BOX_FIRST)
     }
+
+    @Test
+    fun `the Tasks tab has no View List button, as OSRS slayer_rewards_tasks_currenttask (INTERFACES-OSRS-GROOTTE 44)`() {
+        val first = T.TASKS_FIRST
+        val overlays = SlayerRewardsUi.taskOverlays()
+        (0 until 3).forEach { assertTrue(first + T.T_VIEW + it !in overlays, "View List part $it still clickable") }
+        assertEquals(2 + T.STORE_OPS.size + T.BLOCK_ROWS, overlays.size)
+    }
 }

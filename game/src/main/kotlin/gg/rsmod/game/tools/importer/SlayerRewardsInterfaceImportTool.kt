@@ -213,7 +213,7 @@ object SlayerRewardsInterfaceImportTool {
     const val T_CANCEL = 11 // graphic, text, "Cancel" overlay
     const val T_BLOCK = 14 // graphic, text, "Block" overlay
     const val T_STORE = 17 // graphic, text, overlays Store / Unstore / Swap
-    const val T_VIEW = 22 // graphic, text, "View List" overlay
+    const val T_VIEW = 22 // 3 hidden placeholders (was "View List"; OSRS has none, INTERFACES-OSRS-GROOTTE/44)
     const val T_SCROLL = 29
     const val T_SCROLLBAR = 30
     const val T_ROW_FIRST = 31 // per row: "Slot n:", status, button graphic, button text, "Unblock" overlay
@@ -327,7 +327,7 @@ object SlayerRewardsInterfaceImportTool {
             b.text(BUY_FIRST + slot * 2 + 1, x, y + 32, column, 15, BUY_SCROLL, fonts.p12, "", hidden = true)
         }
 
-        // Tasks (OSRS slayer_rewards_tasks_draw): intro text, current assignment box, stored task box, Cancel/Block/Store, View List,
+        // Tasks (OSRS slayer_rewards_tasks_draw): intro text, current assignment box, stored task box, Cancel/Block/Store,
         // "Blocked Tasks:" and the 7 block slots in a scroll list (tasks_content_lower at y 126).
         b.layer(TASKS_LAYER, 0, 0, 468, CONTENT_HEIGHT, PANEL, hidden = true)
         b.text(TASKS_TEXT, 0, 0, 468, 48, TASKS_LAYER, fonts.p11, "")
@@ -350,10 +350,14 @@ object SlayerRewardsInterfaceImportTool {
                 b.add(DeathsOfficeInterfaceImportTool.Comp(first + 2 + i, 3, x, y, w, 22, TASKS_LAYER, hidden = true, filled = true, transparency = 255, ops = listOf(op)))
             }
         }
-        button(t + T_CANCEL, 220, 47, 57, "Cancel", listOf("Cancel"))
-        button(t + T_BLOCK, 277, 47, 57, "Block", listOf("Block"))
-        button(t + T_STORE, 334, 47, 57, "Store", STORE_OPS)
-        button(t + T_VIEW, 391, 25, 75, "View List", listOf("View List"))
+        // OSRS slayer_rewards_tasks_currenttask: three 85x22 combatboxesmed buttons at x 218/301/384, y 47 ("Cancel task", "Block task",
+        // "Store task"/"Unstore task"). OSRS has no "View List" button (INTERFACES-OSRS-GROOTTE/44): its components stay, hidden.
+        button(t + T_CANCEL, 218, 47, 85, "Cancel task", listOf("Cancel"))
+        button(t + T_BLOCK, 301, 47, 85, "Block task", listOf("Block"))
+        button(t + T_STORE, 384, 47, 85, "Store task", STORE_OPS)
+        for (i in 0 until 3) {
+            b.add(DeathsOfficeInterfaceImportTool.Comp(t + T_VIEW + i, 3, 0, 0, 1, 1, TASKS_LAYER, hidden = true, filled = true, transparency = 255))
+        }
         b.text(t + 25, 0, 95, 468, 25, TASKS_LAYER, fonts.b12, "Blocked Tasks:")
         val lowerH = CONTENT_HEIGHT - TASKS_LOWER_Y
         b.layer(t + 26, 0, TASKS_LOWER_Y, 468, lowerH, TASKS_LAYER)

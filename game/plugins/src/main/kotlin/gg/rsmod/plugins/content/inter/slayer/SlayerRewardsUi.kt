@@ -172,7 +172,7 @@ object SlayerRewardsUi {
 
     /** The op overlays the client may click (all baked hidden; [drawTasks] shows the ones that apply). */
     fun taskOverlays(): List<Int> =
-        listOf(c(T.T_CANCEL) + 2, c(T.T_BLOCK) + 2) + T.STORE_OPS.indices.map { c(T.T_STORE) + 2 + it } + c(T.T_VIEW) + 2 +
+        listOf(c(T.T_CANCEL) + 2, c(T.T_BLOCK) + 2) + T.STORE_OPS.indices.map { c(T.T_STORE) + 2 + it } +
             (0 until T.BLOCK_ROWS).map { rowFirst(it) + 4 }
 
     private fun active(player: Player): Pair<String, Int>? {
@@ -218,12 +218,11 @@ object SlayerRewardsUi {
         val stored = gg.rsmod.plugins.content.skills.slayer.SlayerStorage.stored(player)
         player.setComponentText(T.INTERFACE_ID, c(T.T_CURRENT_TEXT), current?.let { "${it.second} x ${it.first}" } ?: "None")
         player.setComponentText(T.INTERFACE_ID, c(T.T_STORED_TEXT), stored?.let { "<col=ffffff>${it.second} x ${it.first}</col>" } ?: "No stored task")
-        taskButton(player, c(T.T_CANCEL), "Cancel", if (current != null) 0 else -1)
-        taskButton(player, c(T.T_BLOCK), "Block", if (blockable(player)) 0 else -1)
-        val storeLabel = if (stored != null && current != null) "Swap" else if (stored != null) "Unstore" else "Store"
+        taskButton(player, c(T.T_CANCEL), "Cancel task", if (current != null) 0 else -1)
+        taskButton(player, c(T.T_BLOCK), "Block task", if (blockable(player)) 0 else -1)
+        val storeLabel = if (stored != null && current != null) "Swap task" else if (stored != null) "Unstore task" else "Store task"
         val storeOp = if (!storage) -1 else if (current != null && stored != null) 2 else if (current != null) 0 else if (stored != null) 1 else -1
         taskButton(player, c(T.T_STORE), storeLabel, storeOp)
-        taskButton(player, c(T.T_VIEW), "View List", 0)
         val list = blocks.tasks(player, master)
         val qp = gg.rsmod.plugins.content.quests.QuestStatus.points(player)
         val diary = blocks.diarySlot(player)
@@ -273,7 +272,6 @@ object SlayerRewardsUi {
                 } else return
                 showConfirm(player, text, Pending(Kind.STORE_TASK, -1, 0, name), "Confirm")
             }
-            component == c(T.T_VIEW) + 2 -> openAssignment(player)
             else -> {
                 val row = (0 until T.BLOCK_ROWS).firstOrNull { component == rowFirst(it) + 4 } ?: return
                 val list = blocks.tasks(player, blocks.master(player))
@@ -462,10 +460,6 @@ object SlayerRewardsUi {
                 refresh(player)
             }
         }
-    }
-
-    private fun openAssignment(player: Player) {
-        SlayerRewardsBridge.openAssignment?.invoke(player)
     }
 }
 
