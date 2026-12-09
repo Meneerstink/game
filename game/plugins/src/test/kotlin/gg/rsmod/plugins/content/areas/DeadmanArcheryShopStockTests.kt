@@ -18,4 +18,14 @@ class DeadmanArcheryShopStockTests {
             assertTrue("ShopItem(Items.BONE_BOLTS," in text, "$file sells bone bolts")
         }
     }
+
+    @Test
+    fun `DMM 44 - the Ranging Guild's Bow and Arrow salesman (Dargaud's shop, npc 683) also sells the Dorgeshuun crossbow and bone bolts`() {
+        val text = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/shops/bulk_shops.plugin.kts").readText()
+        val start = text.indexOf("BulkShop(\"Dargaud's Bows And Arrows\", intArrayOf(683)")
+        assertTrue(start >= 0, "the salesman keeps his one shop")
+        val entry = text.substring(start).substringBefore("\n    BulkShop(")
+        assertTrue("8880 to 5" in entry && "8882 to 1000" in entry, "Dorgeshuun crossbow + bone bolts in his stock")
+        assertTrue(text.split("intArrayOf(683)").size == 2, "npc 683 has exactly one bulk shop")
+    }
 }
