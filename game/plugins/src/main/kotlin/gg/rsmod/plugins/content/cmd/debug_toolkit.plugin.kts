@@ -1098,6 +1098,9 @@ gg.rsmod.game.CommandServerCommands.handlers["botpriv"] = { w, a ->
         "bot ${bot.username} privilege ${priv.id} staff=${gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill.isStaff(bot)}"
     }
 }
+// DMM-OSRS-GELIJK 33: choose the next reactive guard encounter for a skull test.
+gg.rsmod.game.CommandServerCommands.handlers["guardplan"] =
+    gg.rsmod.plugins.content.mechanics.pvp.CityGuards::setTestPlan
 // N559 D10 (07-12): `botmachine <bot> <id>` - test server only. Bots have no address and no machine id, so the alt-kill rule
 // (ValidPkKill.sameAddress: same client machine id or same IP) could not be shown in the game. Giving two bots the same id makes them
 // one person's two accounts; 'botmachine <bot> -' clears it again.

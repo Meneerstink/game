@@ -278,6 +278,7 @@ object CityGuards {
 
     private val REACTIVE_GUARDS_ATTR = AttributeKey<MutableList<WeakReference<Npc>>>()
     private val REACTIVE_PLAN_ATTR = AttributeKey<List<Kind>>()
+    private val NEXT_TEST_PLAN = AttributeKey<List<Kind>>()
 
     // ---- consecutive-hit damage ramp ----
 
@@ -612,7 +613,9 @@ object CityGuards {
             player.closeInterface(dest = InterfaceDestination.TAB_AREA)
             engageReactiveGuards(world, player)
             player.attr[WIZGUARD_NEXT_CYCLE_ATTR] = world.currentCycle
-        } else if (needsPhysicalGuard(player.attr[REACTIVE_GUARDS_ATTR]?.map { it.get()?.isSpawned() == true })) {
+        } else if (player.attr[REACTIVE_PLAN_ATTR] != listOf(Kind.MAGE) &&
+            needsPhysicalGuard(player.attr[REACTIVE_GUARDS_ATTR]?.map { it.get()?.isSpawned() == true })
+        ) {
             // Audit D-12: the plan's melee/ranged guard never came (or is gone) - try again every few cycles.
             val next = player.attr[GUARD_RETRY_CYCLE_ATTR] ?: world.currentCycle
             if (world.currentCycle >= next) {
@@ -702,18 +705,46 @@ object CityGuards {
      */
     fun needsPhysicalGuard(guardsAlive: List<Boolean>?): Boolean = guardsAlive == null || guardsAlive.none { it }
 
+    fun setTestPlan(world: World, args: List<String>): String {
+        if (System.getProperty("rsps.testServer") != "true") return "Only on the test server."
+        val name = args.getOrNull(0)?.replace('_', ' ')
+        val mode = args.getOrNull(1)?.lowercase()
+        val plan =
+            when (mode) {
+                "mage" -> listOf(Kind.MAGE)
+                "melee" -> listOf(Kind.MELEE)
+                "ranged" -> listOf(Kind.RANGED)
+                "mage+melee" -> listOf(Kind.MAGE, Kind.MELEE)
+                else -> return "usage: guardplan <player> mage|melee|ranged|mage+melee"
+            }
+        val target = name?.let(world::getPlayerForName) ?: return "Player is offline."
+        if (!PvpSkull.hasSkullTimer(target)) return "Player has no PvP skull."
+        target.attr[NEXT_TEST_PLAN] = plan
+        return "guardplan ${target.username} $mode"
+    }
+
+    /** Test plans apply to the next encounter only. */
+    internal fun nextPlan(player: Player): List<Kind> {
+        if (System.getProperty("rsps.testServer") == "true") {
+            val plan = player.attr[NEXT_TEST_PLAN]
+            if (plan != null) {
+                player.attr.remove(NEXT_TEST_PLAN)
+                return plan
+            }
+        }
+        return pickCombination(player.world.random(SPAWN_COMBINATIONS.size - 1))
+    }
+
     private fun engageReactiveGuards(
         world: World,
         player: Player,
     ) {
-        // A scripted scene may name one of the two real combinations (the intro's pker always meets the sword guard - owner
-        // 2026-10-08 "die fast"; the crossbow guard's wiki Ranged 1 misses almost every shot). Real players roll as before.
-        val plan = pickCombination(world.random(SPAWN_COMBINATIONS.size - 1))
+        val plan = nextPlan(player)
         // The Wizguard is driven by wizguardStrike on the plan alone; the physical guard is placed below and, Audit
         // D-12, retried from onZoneCheck until one is actually engaged - the plan no longer pretends it was.
         player.attr[REACTIVE_PLAN_ATTR] = plan
         player.attr[REACTIVE_GUARDS_ATTR] = ArrayList<WeakReference<Npc>>(2)
-        engagePhysicalGuard(world, player, plan.firstOrNull { it != Kind.MAGE })
+        plan.firstOrNull { it != Kind.MAGE }?.let { engagePhysicalGuard(world, player, it) }
         player.attr[GUARD_RETRY_CYCLE_ATTR] = world.currentCycle + GUARD_RETRY_CYCLES
     }
 
