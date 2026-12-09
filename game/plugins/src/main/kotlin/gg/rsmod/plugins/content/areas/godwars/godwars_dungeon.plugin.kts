@@ -174,6 +174,8 @@ God.values().filter { it.doorId != -1 && it != God.ZAROS }.forEach { god ->
             player.message("The door won't open from this side.")
             return@on_obj_option
         }
+        // DMM-OSRS-GELIJK 25: no general's chamber during PvP protection (OSRS Wiki Deadman Mode, Protection).
+        if (gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates.refuse(player)) return@on_obj_option
         val kc = GodWars.getKillCount(player, god)
         if (kc < KILLCOUNT_REQUIRED) {
             player.message("You don't have enough kills to enter the lair of the gods.")

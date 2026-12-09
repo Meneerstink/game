@@ -57,6 +57,8 @@ object RevenantCaveFee {
 
     /** A cavern or the crevice: enters when paid, otherwise asks (or pays at once after "Yes, don't ask again"). */
     fun enter(player: Player, enterAction: () -> Unit) {
+        // DMM-OSRS-GELIJK 25: no Revenant Caves during PvP protection (OSRS Wiki Deadman Mode, Protection) - before any fee.
+        if (gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates.refuse(player)) return
         if (paid(player)) return enterAction()
         if (player.attr[NO_WARNING] == true) {
             if (pay(player)) enterAction() else notEnough(player)

@@ -230,6 +230,8 @@ object WildernessLairs {
     }
 
     fun enter(player: Player, task: gg.rsmod.game.model.combat.SlayerAssignment? = null, enterAction: () -> Unit) {
+        // DMM-OSRS-GELIJK 25: no wilderness boss lair during PvP protection (OSRS Wiki Deadman Mode, Protection).
+        if (gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates.refuse(player)) return
         if (!entryAllowed(player, task)) {
             player.message("You need to have completed the medium Wilderness Diary, or be on a ${task!!.identifier} boss task, to enter.")
             return
