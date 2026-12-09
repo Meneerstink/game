@@ -37,98 +37,26 @@ PLAQUES.forEach { plaque ->
     }
 }
 
-on_obj_option(Objs.SIGNPOST_2754, "read") {
-    // Western Lumbridge sign
-    openSignPost(
-        player,
-        "Head north towards Fred's farm and the Windmill.",
-        "Cross the bridge and head east to Al Kharid or north to Varrock.",
-        "South to the swamps of Lumbridge.",
-        "West to the Lumbridge Castle and Draynor Village. Beware the goblins!",
-    )
+private val DMM_SIGNPOST_MESSAGE = "This isn't a very safe world for reading signposts!"
+
+// OSRS Wiki Signpost and Jagex (7 Dec 2022): Read is blocked on Deadman for signposts
+// that open a full-screen display. Keep the 667 bindings and the location checks for shared IDs.
+listOf(Objs.SIGNPOST_2754, Objs.SIGNPOST_19153, Objs.SIGNPOST_31296).forEach { signpost ->
+    on_obj_option(signpost, "read") {
+        player.message(DMM_SIGNPOST_MESSAGE)
+    }
 }
 
 on_obj_option(Objs.SIGNPOST_18493, "read") {
-    // Eastern Lumbridge sign
-    if (player.getInteractingGameObj().tile == Tile(3261, 3230)) {
-        openSignPost(
-            player,
-            "North to farms and Varrock.",
-            "East to Al Kharid - toll gate; bring some money.",
-            "The River Lum lies to the south.",
-            "West to Lumbridge.",
-        )
+    val tile = player.getInteractingGameObj().tile
+    if (tile == Tile(3261, 3230) || tile == Tile(3107, 3296)) {
+        player.message(DMM_SIGNPOST_MESSAGE)
     }
-
-    // Draynor crossroads sign
-    if (player.getInteractingGameObj().tile == Tile(3107, 3296)) {
-        openSignPost(
-            player,
-            "North to Draynor Manor.",
-            "East to Lumbridge",
-            "South to Draynor Village and the Wizards' Tower.",
-            "West to Post Sarim, Falador and Rimmington.",
-        )
-    }
-}
-
-on_obj_option(Objs.SIGNPOST_19153, "read") {
-    // South Falador sign
-    openSignPost(
-        player,
-        "North to the glorious White Knights city of Falador.",
-        "Follow the path east to Port Sarim and Draynor Village.",
-        "Follow the path south to Rimmington.",
-        "Follow the path west to the Crafting Guild.",
-    )
 }
 
 on_obj_option(Objs.SIGNPOST_24263, "read") {
-    // South-east of Varrock sign
-    if (player.getInteractingGameObj().tile == Tile(3283, 3333)) {
-        openSignPost(
-            player,
-            "North to Varrock mine and Varrock east gate.",
-            "Follow the path east to the Dig Site (members only).",
-            "South to large Mining area and Al Kharid.",
-            "West to Champions' Guild and Varrock south gate.",
-        )
+    val tile = player.getInteractingGameObj().tile
+    if (tile == Tile(3283, 3333) || tile == Tile(3268, 3332)) {
+        player.message(DMM_SIGNPOST_MESSAGE)
     }
-
-    // South-west of Varrock sign
-    if (player.getInteractingGameObj().tile == Tile(3268, 3332)) {
-        openSignPost(
-            player,
-            "Sheep lay this way.",
-            "East to Al Kharid mine and follow the path north to Varrock east gate.",
-            "South through farms to Al Kharid and Lumbridge.",
-            "West to Champions' Guild and Varrock south gate.",
-        )
-    }
-}
-
-on_obj_option(Objs.SIGNPOST_31296, "read") {
-    // Sign outside Shantay Pass
-    openSignPost(
-        player,
-        "North to Al Kharid.",
-        "East and across the river to the Ruins of Uzer.",
-        "South to the Desert Mining Camp and Pollnivneach.",
-        "West to the Kalphite Lair.",
-    )
-}
-
-fun openSignPost(
-    player: Player,
-    north: String,
-    east: String,
-    south: String,
-    west: String,
-) {
-    val signPostInterfaceId = 135
-    player.openInterface(signPostInterfaceId, dest = InterfaceDestination.MAIN_SCREEN_FULL)
-    player.setComponentText(signPostInterfaceId, component = 3, north)
-    player.setComponentText(signPostInterfaceId, component = 8, east)
-    player.setComponentText(signPostInterfaceId, component = 9, south)
-    player.setComponentText(signPostInterfaceId, component = 12, west)
 }
