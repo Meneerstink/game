@@ -18,6 +18,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.skills.GuardedGathering
 import gg.rsmod.plugins.content.skills.farming.logic.PatchState
 
 /**
@@ -60,6 +61,7 @@ object Woodcutting {
         farmingTreeState: PatchState? = null,
     ) {
         val player = it.player
+        if (farmingTreeState == null && (tree == TreeType.YEW || tree == TreeType.MAGIC) && GuardedGathering.blocked(player)) return
         if (!canChop(player, obj, tree)) {
             return
         }
