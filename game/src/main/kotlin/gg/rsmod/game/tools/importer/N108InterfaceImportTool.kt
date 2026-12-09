@@ -118,7 +118,7 @@ object N108InterfaceImportTool {
 
     private fun Builder.root() = add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
 
-    private fun Builder.window() = add(Comp(1, TYPE_LAYER, 0, 0, 500, 322, 0, reposX = 1, reposY = 1))
+    private fun Builder.window(height: Int = 322) = add(Comp(1, TYPE_LAYER, 0, 0, 500, height, 0, reposX = 1, reposY = 1))
 
     // ================================================================== Drop Viewer (dropviewer.html)
 
@@ -339,16 +339,17 @@ object N108InterfaceImportTool {
 
         val CAT_X = intArrayOf(7, 105, 202, 300, 397)
         val CAT_W = intArrayOf(96, 95, 96, 95, 96)
+        const val WINDOW_H = 314
         const val LIST_X = 8
         const val LIST_Y = 50
         const val LIST_W = 142
-        const val LIST_H = 264
+        const val LIST_H = 256 // INTERFACES-OSRS-GROOTTE 34: window 314 high (was 264 in 322)
         /** N297 design A: the list in p12, 18 px a row. */
         const val ENTRY_H = 18
         const val ITEMS_X = 172
         const val ITEMS_Y = 106
         const val ITEMS_W = 304
-        const val ITEMS_H = 208
+        const val ITEMS_H = 200 // INTERFACES-OSRS-GROOTTE 34 (was 208)
         const val COLUMNS = 7
         const val PITCH_X = 42
         const val PITCH_Y = 38
@@ -366,7 +367,8 @@ object N108InterfaceImportTool {
     fun log(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
         b.root()
-        b.window()
+        // INTERFACES-OSRS-GROOTTE 34 (owner 09-12 15:3x 'Nu op OSRS-hoogte'): OSRS Collection Log 621:0 is 500 x 314 (OpenRS2 2686).
+        b.window(C.WINDOW_H)
         b.g(C.BG, 0, 0, 1, "cl_bg")
         b.t(C.TITLE, 0, 4, 500, 18, 1, fonts.b12, ORANGE, "Collection Log", alignX = 1)
         b.t(C.TOTAL, 300, 6, 164, 16, 1, fonts.p11, 0xD9CCB3, alignX = 2)

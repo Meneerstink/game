@@ -750,6 +750,16 @@ class SigilTests {
     }
 
     @Test
+    fun `the Attuned Sigils window has the OSRS size 504 x 320 and its parts fit inside (INTERFACES-OSRS-GROOTTE 28)`() {
+        val a = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
+        assertEquals(504 to 320, a.WIN_W to a.WIN_H, "OpenRS2 2686 interface 719:1")
+        assertTrue(a.LIST_Y + a.LIST_H < a.SLOTS_Y && a.SLOTS_Y + a.SLOTS_H <= a.WIN_H - 6, "list and slot row inside the frame")
+        assertTrue(a.IN_X + a.IN_W < a.BAR_X && a.BAR_X + 16 <= a.WIN_W - 8, "content and scrollbar inside the frame")
+        assertTrue(a.colX(2) + a.COL_W <= a.IN_W, "three slot columns fit")
+        assertTrue(a.CROSS_Y + a.CROSS <= a.SLOTS_H && a.PICTURE_Y + a.PICTURE_H <= a.SLOTS_H, "the slot picture fits the slot row")
+    }
+
+    @Test
     fun `3 of 3 attuned shows only those 3 even before the free start sigil is claimed (SPELER-20261205-6 T4 FAIL GPT-B)`() {
         val player = newPlayer()
         every { player.bank } returns container(100)

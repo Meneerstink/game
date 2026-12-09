@@ -9,7 +9,7 @@ import javax.imageio.ImageIO
 
 /**
  * SIGIL-INFO-UI (owner design 2026-11-21, screens/SIGILS/mock/sigil_venster_v3.png, team/dossiers/GOEDGEKEURDE-ONTWERPEN.txt): the
- * "Attuned Sigils" window - the OSRS Adventure Paths frame (500 x 334) with three columns Slot 1 / 2 / 3. A filled slot shows the
+ * "Attuned Sigils" window - the OSRS Adventure Paths frame (504 x 320, OSRS size; was 500 x 334) with three columns Slot 1 / 2 / 3. A filled slot shows the
  * sigil's picture (its skull by tier x kind with its own icon, as the OSRS window draws it), name, type, tier, the wiki effect
  * text and an Unattune button; an empty slot shows the red cross and the wiki's "Look out for sigils" line.
  *
@@ -107,16 +107,19 @@ object AttunedSigilsInterfaceImportTool {
         const val S_BUTTON_HIT = 8
         const val S_HINT = 9
 
-        // window pixels (make_sigil_bg_osrs.py)
+        // window pixels (make_sigil_bg_osrs.py). INTERFACES-OSRS-GROOTTE 28 (owner 09-12 15:3x 'Naar OSRS-maat'): the window is the
+        // OSRS size 504 x 320 (OpenRS2 2686 719:1; was 500 x 334): list 203 high (was 207), slot row 66 (was 76), 4 px wider.
+        const val WIN_W = 504
+        const val WIN_H = 320
         const val IN_X = 11
         const val LIST_Y = 37
-        // SPELER-20261206-2 (owner 06-12 klikvraag 'Ja, zo'): the list 207 high (was 159) so 3 sigils fit without a scrollbar; the
-        // slot row below 76 high (was 124) with a small picture and the name beside it.
-        const val LIST_H = 207
-        const val SLOTS_Y = 250
-        const val SLOTS_H = 76
-        const val IN_W = 462
-        const val BAR_X = 474
+        // SPELER-20261206-2 (owner 06-12 klikvraag 'Ja, zo'): 3 sigils fit without a scrollbar (the list was 159 high); the slot row
+        // below with a small picture and the name beside it.
+        const val LIST_H = 203
+        const val SLOTS_Y = 246
+        const val SLOTS_H = 66
+        const val IN_W = 466
+        const val BAR_X = 478
 
         // a row
         const val ROW_MIN_H = 44
@@ -133,17 +136,17 @@ object AttunedSigilsInterfaceImportTool {
         const val LINE_P11 = 13
 
         // a slot column
-        const val COL_W = 153
-        const val COL_STEP = 154
+        const val COL_W = 154
+        const val COL_STEP = 155
         const val HEAD_Y = 3
         const val CROSS = 44
-        const val CROSS_Y = 24
+        const val CROSS_Y = 20
         const val PICTURE_W = 40 // the 76x81 art drawn scaled (InterfaceManager: a graphic is scaled to its component size)
         const val PICTURE_H = 43
         const val PICTURE_X = 10
-        const val PICTURE_Y = 24
+        const val PICTURE_Y = 20
         const val NAME_X = PICTURE_X + PICTURE_W + 6
-        const val NAME_Y = 23
+        const val NAME_Y = 19
         const val NAME_W = COL_W - NAME_X - 4
         const val EFFECT_W = COL_W - 12
         const val SLOT_BTN_W = 96
@@ -182,10 +185,10 @@ object AttunedSigilsInterfaceImportTool {
     fun window(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
         b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
-        b.add(Comp(AS.WINDOW, TYPE_LAYER, 0, 0, 500, 334, 0, reposX = 1, reposY = 1))
-        b.g(AS.BG, 0, 0, 500, 334, "bg")
-        b.layer(AS.CLOSE, 470, 4, 26, 24, AS.WINDOW, ops = listOf("Close"))
-        b.text(AS.TITLE, 0, 10, 500, 16, AS.WINDOW, fonts.b12, "Attuned Sigils", colour = ORANGE, alignX = 1, alignY = 0)
+        b.add(Comp(AS.WINDOW, TYPE_LAYER, 0, 0, AS.WIN_W, AS.WIN_H, 0, reposX = 1, reposY = 1))
+        b.g(AS.BG, 0, 0, AS.WIN_W, AS.WIN_H, "bg")
+        b.layer(AS.CLOSE, AS.WIN_W - 30, 4, 26, 24, AS.WINDOW, ops = listOf("Close"))
+        b.text(AS.TITLE, 0, 10, AS.WIN_W, 16, AS.WINDOW, fonts.b12, "Attuned Sigils", colour = ORANGE, alignX = 1, alignY = 0)
         b.layer(AS.LIST, AS.IN_X, AS.LIST_Y, AS.IN_W, AS.LIST_H, AS.WINDOW)
         b.scrollbarFor(AS.LIST_BAR, AS.BAR_X, AS.LIST_Y, AS.LIST_H, AS.WINDOW, INTERFACE_ID, AS.LIST)
         b.layer(AS.SLOTS_LAYER, AS.IN_X, AS.SLOTS_Y, AS.IN_W, AS.SLOTS_H, AS.WINDOW)

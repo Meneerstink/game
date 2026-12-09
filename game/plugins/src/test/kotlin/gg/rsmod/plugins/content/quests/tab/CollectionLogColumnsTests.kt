@@ -45,4 +45,12 @@ class CollectionLogColumnsTests {
         assertTrue("\"Barrows Chests opened\", columns = 6)" in src)
         assertTrue(Items.BOLT_RACK > 0)
     }
+
+    @Test
+    fun `the Collection Log window is the OSRS height 314 and its lists end above the frame (INTERFACES-OSRS-GROOTTE 34)`() {
+        assertEquals(314, C.WINDOW_H, "OpenRS2 2686 interface 621:0 is 500 x 314")
+        assertTrue(C.LIST_Y + C.LIST_H <= C.WINDOW_H - 8 && C.ITEMS_Y + C.ITEMS_H <= C.WINDOW_H - 8)
+        val bg = javax.imageio.ImageIO.read(File("../../data/art/n108/cl_bg.png"))
+        assertEquals(500 to 314, bg.width to bg.height, "cl_bg.png fits the window")
+    }
 }
