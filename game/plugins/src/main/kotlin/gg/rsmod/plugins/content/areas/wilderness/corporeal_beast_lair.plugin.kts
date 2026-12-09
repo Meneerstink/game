@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.wilderness
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessLairs
 
 /**
  * Corporeal Beast lair access (level 21 Wilderness cave entrance east of the Graveyard of Shadows).
@@ -11,7 +12,7 @@ import gg.rsmod.game.model.Tile
  * - Passages 37929 / 38811 ("Go-through") move the player three tiles east or one tile west of the
  *   passage anchor, two tiles north. The passage into the beast's chamber first shows the warning
  *   screen (interface 650: 17 = enter, 18 = close, 20 = don't-ask-again toggle, varbit 5366).
- * - "Peek-in" on the chamber passage reports whether anyone is already inside the lair.
+ * - "Peek-in" on the chamber passage gives the Deadman refusal.
  *
  * Sources: Void CorporealBeastsLair.kt + corporeal_beasts_lair data (ids, tiles, offsets, warning
  * varbit/interface), Novite ObjectHandler/ButtonHandler (skill requirements, warning components).
@@ -121,17 +122,7 @@ arrayOf(Objs.PASSAGE_37929, Objs.PASSAGE_38811).forEach { passage ->
 }
 
 on_obj_option(obj = Objs.PASSAGE_38811, option = "peek-in") {
-    var occupants = 0
-    world.players.forEach { other ->
-        if (inCorpLair(other.tile)) {
-            occupants++
-        }
-    }
-    if (occupants > 0) {
-        player.message("You peek into the chamber and see ${if (occupants == 1) "someone" else "$occupants adventurers"} fighting the beast.")
-    } else {
-        player.message("You peek into the chamber. The lair is empty.")
-    }
+    player.message(WildernessLairs.DEADMAN_PEEK_MESSAGE)
 }
 
 on_button(interfaceId = CORP_WARNING_INTERFACE, component = CORP_WARNING_ENTER) {

@@ -13,28 +13,14 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 WildernessLairs.SURFACE.forEach { p -> spawn_obj(obj = p.id, x = p.tile.x, z = p.tile.z, type = 10, rot = p.rot) }
 
 // The two spider lairs: entrance -> its boss arena (Silk Chasm: Venenatis, Web Chasm: Spindel).
-mapOf(WildernessLairs.SILK_CHASM_ENTRANCE to VenenatisCombat.VENENATIS_ARENA, WildernessLairs.WEB_CHASM_ENTRANCE to VenenatisCombat.SPINDEL_ARENA).forEach { (entrance, arena) ->
+listOf(WildernessLairs.SILK_CHASM_ENTRANCE, WildernessLairs.WEB_CHASM_ENTRANCE).forEach { entrance ->
     on_obj_option(obj = entrance, option = "enter") {
         val arrival = WildernessLairs.LAIR_ARRIVAL.getValue(entrance)
         WildernessLairs.enter(player, gg.rsmod.game.model.combat.SlayerAssignment.VENENATIS) { WildernessLairs.crawl(player, arrival) }
     }
 
-    // "In order to peek inside the lair, the player must have at least 20 kills registered in their name" (OSRS Wiki); the messages: donor.
     on_obj_option(obj = entrance, option = "peek") {
-        val kc = runCatching { player.getNpcKillCount(arena.npc) }.getOrDefault(0)
-        if (kc < 20) {
-            player.message(
-                "You don't know this cave well enough to glean any useful information. You feel that you'll be more succesful once " +
-                    "you've killed whatever is inside, ${20 - kc} times.",
-            )
-            return@on_obj_option
-        }
-        var count = 0
-        world.players.forEach { if (arena.inChasm(it.tile)) count++ }
-        player.message(
-            if (count > 0) "You peek into the darkness and can make out some movement. There is activity inside."
-            else "You peek into the darkness and can make out no movement. There is no activity inside.",
-        )
+        player.message(WildernessLairs.DEADMAN_PEEK_MESSAGE)
     }
 }
 

@@ -29,6 +29,8 @@ import gg.rsmod.plugins.content.combat.*
  * Caves is the tile south of the 3x3 surface cave (no source gives it).
  */
 object WildernessLairs {
+    // OSRS Wiki, Deadman Mode (world 345), Other disabled content and restrictions.
+    const val DEADMAN_PEEK_MESSAGE = "No Peeking! It's Deadman."
     const val BASE_FEE = 50_000
     const val DISCOUNT_PER_KILL = 10_000
 

@@ -2,7 +2,7 @@ package gg.rsmod.plugins.content.areas.wilderness.bosses
 
 /**
  * N522 (owner 2026-11-04 17:0x): Callisto's Den, Vet'ion's Rest, Hunter's End and the Skeletal Tomb ([WildernessLairs.LAIRS]).
- * The entrances share the lair fee ([WildernessLairs.enter]); "Peek" like the spider lairs (OSRS Wiki: 20 kills of the boss); the
+ * The entrances share the lair fee ([WildernessLairs.enter]); Deadman blocks "Peek" like at the spider lairs. The
  * big lairs leave into the Escape Caves (same point within 10 seconds per lair), the small ones back to the surface.
  */
 
@@ -14,20 +14,7 @@ WildernessLairs.LAIRS.forEach { lair ->
     }
 
     on_obj_option(obj = lair.entrance, option = "peek") {
-        val kc = WildernessLairs.peekKillCount(player, lair)
-        if (kc < 20) {
-            // The messages: Near Reality WildernessBossEntrance (as for the Silk / Web Chasm).
-            player.message(
-                "You don't know this cave well enough to glean any useful information. You feel that you'll be more succesful once " +
-                    "you've killed whatever is inside, ${20 - kc} times.",
-            )
-            return@on_obj_option
-        }
-        val count = world.players.count { lair.contains(it.tile) }
-        player.message(
-            if (count > 0) "You peek into the darkness and can make out some movement. There is activity inside."
-            else "You peek into the darkness and can make out no movement. There is no activity inside.",
-        )
+        player.message(WildernessLairs.DEADMAN_PEEK_MESSAGE)
     }
 
     on_obj_option(obj = lair.entrance, option = "check-fee") {
