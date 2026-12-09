@@ -1,0 +1,34 @@
+# Punt 21, gedragscontrole van NPC Contact (667, 429), fixed 765x503.
+# Gebruik een testaccount waarop Lunar Diplomacy is vrijgespeeld. Maak runenzak en gedragen rune-uitrusting leeg vooraf.
+# Turael opent een gesprek. Draai met TL_KLIK_PAUZE=0.1 om de twee spreukklikken vóór het openen te sturen.
+NAAM INTERFACES-OSRS-GROOTTE-21
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} tele 3222 3218 0
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} setlvl magic 99
+SETUP as ${SPELER} spellbook lunar
+KLIK spel 746 186
+WACHT 1
+KLIK spel 691 221
+STAP geen-runen | as ${SPELER} botstate | state:modal=-1 | 4
+FOTO 1-geen-venster-zonder-runen
+SETUP as ${SPELER} item 556 4
+SETUP as ${SPELER} item 564 2
+SETUP as ${SPELER} item 9075 2
+KLIK spel 691 221
+KLIK spel 691 221
+WACHT 3
+STAP enkel-betaald | as ${SPELER} botstate | state:modal=429 && state:556 x2 && state:564 x1 && state:9075 x1 | 5
+FOTO 2-npc-contact-open
+KLIK spel 262 174
+WACHT 3
+FOTO 3-turael-gesprek
+SETUP as ${SPELER} closeall
+KLIK spel 691 221
+WACHT 3
+STAP contact-opnieuw-open | as ${SPELER} botstate | state:modal=429 | 5
+KLIK spel 486 41
+STAP kruis-sluit | as ${SPELER} botstate | state:modal=-1 | 4
+FOTO 4-gesloten
+SETUP as ${SPELER} spellbook standard

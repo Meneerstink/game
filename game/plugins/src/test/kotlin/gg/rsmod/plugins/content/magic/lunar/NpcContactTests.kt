@@ -1,14 +1,65 @@
 package gg.rsmod.plugins.content.magic.lunar
 
+import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.Spellbook
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.isInterfaceVisible
+import gg.rsmod.plugins.content.magic.N72Fixture
+import gg.rsmod.plugins.content.magic.SpellbookData
 import gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster
+import io.mockk.every
+import io.mockk.verify
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.Test
 
 /** N72 Astral Contact / NPC Contact: the Void donor's interface 429 layout on our npcs. */
 class NpcContactTests {
+    @Test
+    fun `two spell clicks before opening pay for one NPC Contact`() {
+        N72Fixture(Spellbook.LUNAR).use { f ->
+            val spell = SpellbookData.NPC_CONTACT
+            every { f.f.definitions.getAll(NpcDef::class.java) } returns emptyMap<Int, NpcDef>()
+            f.f.load("magic.lunar.Lunar_spells_plugin")
+            f.runes(spell, 2)
+
+            repeat(2) { assertTrue(f.f.repo.executeButton(f.player, spell.interfaceId, spell.component)) }
+            assertFalse(f.player.isInterfaceVisible(NpcContact.INTERFACE))
+            spell.runes.forEach { assertEquals(it.amount, f.inventory.getItemCount(it.id)) }
+            verify(exactly = 1) { f.player.addXp(Skills.MAGIC, NpcContact.XP) }
+            f.tick(3)
+            assertTrue(f.player.isInterfaceVisible(NpcContact.INTERFACE))
+
+            f.player.closeInterface(NpcContact.INTERFACE)
+            assertTrue(f.f.repo.executeButton(f.player, spell.interfaceId, spell.component))
+            f.tick(3)
+            assertTrue(f.player.isInterfaceVisible(NpcContact.INTERFACE))
+            spell.runes.forEach { assertEquals(0, f.inventory.getItemCount(it.id)) }
+        }
+    }
+
+    @Test
+    fun `missing level or runes refuse the spell before payment and opening`() {
+        for (lowLevel in listOf(true, false)) N72Fixture(Spellbook.LUNAR).use { f ->
+            val spell = SpellbookData.NPC_CONTACT
+            f.f.load("magic.lunar.Lunar_spells_plugin")
+            if (lowLevel) {
+                f.runes(spell)
+                f.skills.setCurrentLevel(Skills.MAGIC, spell.level - 1)
+            }
+            val before = f.inventory.toMap()
+            assertTrue(f.f.repo.executeButton(f.player, spell.interfaceId, spell.component))
+            f.tick(3)
+            assertFalse(f.player.isInterfaceVisible(NpcContact.INTERFACE))
+            assertEquals(before, f.inventory.toMap())
+            verify(exactly = 0) { f.player.addXp(Skills.MAGIC, NpcContact.XP) }
+        }
+    }
+
     @Test
     fun `every contact has its own head and name component, none hidden, none the random or close button`() {
         val components = NpcContact.CONTACTS.flatMap { listOf(it.head, it.label) }

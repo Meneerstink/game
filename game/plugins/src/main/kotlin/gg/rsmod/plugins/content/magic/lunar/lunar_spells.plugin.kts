@@ -705,11 +705,16 @@ listOf("Remote Farm").forEach { name ->
 }
 
 // N72 Astral Contact / NPC Contact (NpcContact: Void donor): cast, then the contact window two ticks later.
+val npcContactPending = TimerKey()
 on_magic_spell_button("NPC Contact") { metadata ->
+    if (player.timers.has(npcContactPending) || player.isInterfaceVisible(NpcContact.INTERFACE)) return@on_magic_spell_button
     if (!player.castLunar(metadata, xp = NpcContact.XP, animation = NpcContact.ANIMATION, graphic = NpcContact.GRAPHIC,
             height = NpcContact.GRAPHIC_HEIGHT, sound = NpcContact.SOUND)) return@on_magic_spell_button
+    // Cover the delayed open. A cancelled player queue lets the timer expire on its own.
+    player.timers[npcContactPending] = 3
     player.queue {
         wait(2)
+        player.timers.remove(npcContactPending)
         NpcContact.open(player)
     }
 }
