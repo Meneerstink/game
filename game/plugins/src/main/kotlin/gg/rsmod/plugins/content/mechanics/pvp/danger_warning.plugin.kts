@@ -69,6 +69,8 @@ fun openWarning(player: Player, text: String, destination: Tile) {
 
 on_command("warnings") {
     DangerWarning.setActive(player, true)
+    // DMM-OSRS-GELIJK 02: also the Revenant Caves crevice warning (OSRS 720) after "Let me jump, and don't warn me again!".
+    player.attr.remove(gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantCreviceWarning.NO_WARNING)
     player.message("Dangerous-area warnings are turned on.")
 }
 
