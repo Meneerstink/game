@@ -1,0 +1,23 @@
+# Punt 19, gedragscontrole van Boek lezen (667, 960), fixed 765x503.
+# Controleer dat beide pagina's verversen en een heropening op de eerste pagina begint.
+NAAM INTERFACES-OSRS-GROOTTE-19
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} tele 3222 3218 0
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} item 4707 1
+STAP boek-open | opheld ${SPELER} 1 4707 | event:ifopen 548:9=960 | 6
+FOTO 1-eerste-spread
+KLIK spel 462 307
+WACHT 1
+FOTO 2-volgende-spread
+KLIK spel 61 307
+WACHT 1
+FOTO 3-terug-naar-eerste-spread
+KLIK spel 462 307
+WACHT 1
+KLIK spel 498 19
+STAP kruis-sluit | as ${SPELER} botstate | state:modal=-1 | 4
+STAP boek-opnieuw-open | opheld ${SPELER} 1 4707 | event:ifopen 548:9=960 | 6
+FOTO 4-heropend-op-eerste-spread
+SETUP as ${SPELER} closeall

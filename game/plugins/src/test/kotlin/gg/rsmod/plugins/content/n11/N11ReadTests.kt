@@ -3,8 +3,10 @@ package gg.rsmod.plugins.content.n11
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.message.impl.IfSetTextMessage
 import gg.rsmod.game.model.interf.InterfaceSet
+import gg.rsmod.game.model.interf.listener.InterfaceListener
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
+import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.content.items.books.*
 import io.mockk.every
 import io.mockk.mockk
@@ -96,6 +98,34 @@ class N11ReadTests {
             assertFalse(ReadableDocuments.read(f.player, 0, 600))
             assertNull(f.attrs[CURR_BOOK])
             verify(exactly = 0) { f.player.write(*varargAny<Message> { it is gg.rsmod.game.message.impl.IfOpenSubMessage }) }
+        }
+    }
+
+    @Test fun `closing and reading again starts at the first page with no old session`() {
+        N11Fixture().use { f ->
+            val listener = object : InterfaceListener {
+                override fun onInterfaceOpen(interfaceId: Int) = Unit
+                override fun onInterfaceClose(interfaceId: Int) {
+                    f.repo.executeInterfaceClose(f.player, interfaceId)
+                }
+            }
+            val interfaces = InterfaceSet(listener)
+            every { f.player.interfaces } returns interfaces
+            f.load("items.books.Documents_plugin")
+            val document = ReadableDocuments.entries.getValue(4707)
+            f.inventory[0] = Item(document.item)
+
+            assertTrue(f.repo.executeItem(f.player, document.item, 1))
+            val first = assertNotNull(f.attrs[CURR_BOOK])
+            assertTrue(f.repo.executeButton(f.player, Book.INTERFACE, 73))
+            assertEquals(1, first.page)
+
+            f.player.closeInterface(Book.INTERFACE)
+            assertNull(f.attrs[CURR_BOOK])
+            assertTrue(f.repo.executeItem(f.player, document.item, 1))
+            val reopened = assertNotNull(f.attrs[CURR_BOOK])
+            assertNotSame(first, reopened)
+            assertEquals(0, reopened.page)
         }
     }
 
