@@ -1,6 +1,10 @@
 package gg.rsmod.plugins.content.magic.alchemy
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachIds
 
 /**
  * Coins an alchemy spell pays for one item: 60 % (high) or 40 % (low) of the item's cache value, rounded down. The one
@@ -11,6 +15,20 @@ import gg.rsmod.game.fs.def.ItemDef
  * and the GE now charge (Halibut: 170 coins, high alchemy 2,204), so buying and alching would print coins.
  */
 object Alchemy {
+    internal const val EMBLEM_REFUSAL_MESSAGE = "The emblem resists your magic."
+    private val archaicEmblemNames = (1..10).mapTo(HashSet()) { "Archaic emblem (tier $it)" }
+
+    fun refuseEmblem(player: Player, item: Item): Boolean {
+        val definitions = player.world.definitions
+        val unnoted = item.toUnnoted(definitions)
+        // Tier 5 is the only tier mapped locally. Match imported tiers by their cache name too.
+        if (unnoted.id != BreachIds.ARCHAIC_EMBLEM_TIER_5 &&
+            definitions.get(ItemDef::class.java, unnoted.id).name !in archaicEmblemNames
+        ) return false
+        player.message(EMBLEM_REFUSAL_MESSAGE)
+        return true
+    }
+
     fun coins(
         def: ItemDef,
         highAlchemy: Boolean,

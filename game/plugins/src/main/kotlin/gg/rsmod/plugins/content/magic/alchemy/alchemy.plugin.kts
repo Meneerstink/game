@@ -13,6 +13,7 @@ val ALCH_TIMER = TimerKey()
 on_spell_on_item(fromInterface = 192, fromComponent = 38) {
     if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.UTILITY_SPELL)) return@on_spell_on_item
     player.queue(TaskPriority.STRONG) {
+        if (Alchemy.refuseEmblem(player, player.getInteractingItem())) return@queue
         val data = MagicSpells.getMetadata(spellId = SpellbookData.LOW_ALCHEMY.uniqueId) ?: return@queue
         // DIARIES-OSRS: an Explorer's ring pays the cast only when the runes are missing (runes first, OSRS Wiki), no Magic xp.
         if (MagicSpells.castProblem(player, data.lvl, data.runes) != null && player.skills.getCurrentLevel(Skills.MAGIC) >= data.lvl &&
@@ -38,6 +39,7 @@ on_spell_on_item(fromInterface = 192, fromComponent = 38) {
 on_spell_on_item(fromInterface = 192, fromComponent = 59) {
     if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.UTILITY_SPELL)) return@on_spell_on_item
     player.queue(TaskPriority.STRONG) {
+        if (Alchemy.refuseEmblem(player, player.getInteractingItem())) return@queue
         val data = MagicSpells.getMetadata(spellId = SpellbookData.HIGH_ALCHEMY.uniqueId) ?: return@queue
         // DIARIES-OSRS: an Explorer's ring pays the cast only when the runes are missing (runes first, OSRS Wiki), no Magic xp.
         if (MagicSpells.castProblem(player, data.lvl, data.runes) != null && player.skills.getCurrentLevel(Skills.MAGIC) >= data.lvl &&
