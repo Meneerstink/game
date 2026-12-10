@@ -76,10 +76,10 @@ object FollowerDetailsLayoutTool {
         // Keep the old scripts' targets present. Their successors use live values from the server.
         for (id in listOf(17, 18, 41, 56, 57, 58, 59)) move(id, 0, 0, 0, 0)
         move(42, 27, 193, 16, 20)
-        put(FollowerDetailsWidgets.TIME, 4, 40, 193, 66, 21, FAMILIAR)
 
         val stats = FollowerDetailsWidgets.METRICS
         put(stats, 0, 0, 0, 190, 261, FAMILIAR, hidden = true)
+        put(FollowerDetailsWidgets.TIME, 4, 40, 193, 66, 21, stats)
         put(FollowerDetailsWidgets.HP, 4, 43, 130, 128, 18, stats)
         put(FollowerDetailsWidgets.HP_FILL, 3, -FollowerDetailsWidgets.HP_WIDTH, 0, FollowerDetailsWidgets.HP_WIDTH, 4, 83, colour = 0xb9130b)
         put(FollowerDetailsWidgets.COMBAT_LEVEL, 4, 43, 160, 128, 18, stats)
