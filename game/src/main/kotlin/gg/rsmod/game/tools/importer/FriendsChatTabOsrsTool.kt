@@ -73,16 +73,25 @@ object FriendsChatTabOsrsTool {
      * pushed off the right edge).
      */
     const val PANEL = BAG + 10
-    const val COUNT = PANEL + 1
+
+    /**
+     * The layer of the LootShare bag (19), after the bag's stone: the 667 client draws siblings in component order, so 19 inside
+     * [BAG] was covered by the stone pieces (testclient 10-12: an empty third button). This layer comes after [BAG] under [PANEL].
+     */
+    const val BAG_TOP = PANEL + 1
+    const val COUNT = BAG_TOP + 1
 
     /** 1109:18 after the scripts move it to x 148 (kick shown): the kick button (20) sits at x 164 like in the mock. */
     const val KICK_HOLDER_X = 148
 
-    // layout (panel 190x261; mock v5): list inside the frame 5..184 x 42..222, buttons 32 high 3 above the bottom
+    // layout (panel 190x261; mock v5): list inside the frame 5..184 x 55..222, buttons 32 high 3 above the bottom
     const val FRAME_X = 5
-    const val FRAME_Y = 42
+    const val FRAME_Y = 55
     const val FRAME_W = 180
-    const val FRAME_H = 181
+    const val FRAME_H = 168
+
+    /** Line 3 under 'Talking in' / 'Owner' (testclient 10-12: on line 2 it ran into 'Owner: <name>'). */
+    const val LOOT_Y = 41
     const val INNER_X = FRAME_X + 7
     const val INNER_Y = FRAME_Y + 7
     const val INNER_W = FRAME_W - 14
@@ -199,7 +208,7 @@ object FriendsChatTabOsrsTool {
         when (comp) {
             STATUS -> out = patchAlign(out, alignX = 0, alignY = 0)
             LIST_BACK -> out = patchColour(out, LIST_COLOUR)
-            LOOTSHARE -> out = patchParent(out, BAG)
+            LOOTSHARE -> out = patchParent(out, BAG_TOP)
         }
         return out
     }
@@ -219,8 +228,8 @@ object FriendsChatTabOsrsTool {
         val b = Builder(fonts)
         b.layer(PANEL, 0, 0, 190, 261, -1)
         b.text(TITLE, 0, 1, 190, 16, PANEL, fonts.b12, "Friends Chat")
-        // the status (1) has 'Talking in' on line 1 and 'Owner' on line 2; the LootShare state goes right on line 2 (plugins write it)
-        b.text(LOOT_TEXT, 96, 29, 88, 12, PANEL, fonts.p11, "", colour = RED, alignX = 2, alignY = 0)
+        // the status (1) has 'Talking in' on line 1 and 'Owner' on line 2; the LootShare state is line 3 (plugins write it)
+        b.text(LOOT_TEXT, 6, LOOT_Y, 178, 12, PANEL, fonts.p11, "", colour = RED, alignX = 0, alignY = 0)
         RING_COLOURS.forEachIndexed { k, colour ->
             b.rect(FIRST_RING + k, FRAME_X + k, FRAME_Y + k, FRAME_W - 2 * k, FRAME_H - 2 * k, PANEL, colour)
         }
@@ -228,6 +237,7 @@ object FriendsChatTabOsrsTool {
         b.stone(SETUP, SETUP_X, "Setup", ORANGE)
         b.layer(BAG, BAG_X, BUTTON_Y, 32, 32, PANEL)
         b.stoneButton(BAG + 1, 32, 32, BAG, 913)
+        b.layer(BAG_TOP, BAG_X, BUTTON_Y, 32, 32, PANEL)
         require(b.list.map { it.id }.sorted() == (FIRST_NEW until COUNT).toList()) { "new ids must be $FIRST_NEW..${COUNT - 1}" }
         return b.list.sortedBy { it.id }
     }

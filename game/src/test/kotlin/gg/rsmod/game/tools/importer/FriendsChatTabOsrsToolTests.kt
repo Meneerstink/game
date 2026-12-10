@@ -25,7 +25,8 @@ class FriendsChatTabOsrsToolTests {
         assertEquals(FriendsChatTabOsrsTool.INNER_X - 1, inner.x)
         assertEquals(FriendsChatTabOsrsTool.INNER_W + 2, inner.width)
         // every new component hangs under the panel (18) or under one of the new button layers
-        val layers = setOf(-1, FriendsChatTabOsrsTool.PANEL, FriendsChatTabOsrsTool.JOIN, FriendsChatTabOsrsTool.SETUP, FriendsChatTabOsrsTool.BAG)
+        val layers = setOf(-1, FriendsChatTabOsrsTool.PANEL, FriendsChatTabOsrsTool.JOIN, FriendsChatTabOsrsTool.SETUP, FriendsChatTabOsrsTool.BAG,
+            FriendsChatTabOsrsTool.BAG_TOP)
         assertTrue(comps.all { it.parent in layers }, comps.filter { it.parent !in layers }.toString())
     }
 
@@ -44,13 +45,23 @@ class FriendsChatTabOsrsToolTests {
     fun `the lootshare bag moves into its stone and the list background turns OSRS brown`() {
         val bag = header(5, parent = FriendsChatTabOsrsTool.HOLDER) + ByteArray(20)
         val moved = FriendsChatTabOsrsTool.patched(FriendsChatTabOsrsTool.LOOTSHARE, bag)
-        assertEquals(FriendsChatTabOsrsTool.BAG, FriendsChatTabOsrsTool.parentOf(moved))
+        // its own layer AFTER the stone pieces (the client draws siblings in id order; inside BAG the stone covered the bag)
+        assertEquals(FriendsChatTabOsrsTool.BAG_TOP, FriendsChatTabOsrsTool.parentOf(moved))
+        assertTrue(FriendsChatTabOsrsTool.BAG_TOP > FriendsChatTabOsrsTool.BAG + 9)
         assertContentEquals(intArrayOf(3, 3, 3, 4), InterfaceGeometryTool.read(moved))
         val rect = header(3) + byteArrayOf(0, 0x17, 0x08, 0x01, 1, 0)
         val brown = FriendsChatTabOsrsTool.patched(FriendsChatTabOsrsTool.LIST_BACK, rect)
         val at = brown.size - 6
         assertEquals(FriendsChatTabOsrsTool.LIST_COLOUR, ((brown[at].toInt() and 0xFF) shl 24) or ((brown[at + 1].toInt() and 0xFF) shl 16) or
             ((brown[at + 2].toInt() and 0xFF) shl 8) or (brown[at + 3].toInt() and 0xFF))
+    }
+
+    @Test
+    fun `the lootshare state is its own line between the status and the frame`() {
+        val loot = FriendsChatTabOsrsTool.build(fonts).single { it.id == FriendsChatTabOsrsTool.LOOT_TEXT }
+        // status lines at 17 and 29 (12 high each): line 3 starts at 41 and ends above the frame (testclient 10-12 overlap)
+        assertTrue(loot.y >= 17 + 2 * 12, "LootShare at y ${loot.y} overlaps the 'Owner' line")
+        assertTrue(loot.y + loot.height <= FriendsChatTabOsrsTool.FRAME_Y)
     }
 
     private fun ByteArray.indexOf(value: Int, from: Int): Int = (from until size).first { this[it].toInt() == value }
