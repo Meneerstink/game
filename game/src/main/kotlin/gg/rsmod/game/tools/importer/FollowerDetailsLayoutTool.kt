@@ -74,7 +74,7 @@ object FollowerDetailsLayoutTool {
         move(70, 155, 192, 25, 25)
 
         // Keep the old scripts' targets present. Their successors use live values from the server.
-        for (id in listOf(17, 18, 41, 56, 57, 58, 59)) move(id, 0, 0, 0, 0)
+        for (id in listOf(17, 18, 41, 43, 56, 57, 58, 59)) move(id, 0, 0, 0, 0)
         move(42, 27, 193, 16, 20)
 
         val stats = FollowerDetailsWidgets.METRICS
