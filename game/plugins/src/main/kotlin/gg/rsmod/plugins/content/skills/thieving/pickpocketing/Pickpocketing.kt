@@ -4,6 +4,7 @@ import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.entity.zoneTile
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.HitType
@@ -24,7 +25,7 @@ object Pickpocketing {
 
     /** Deadman: Annihilation (OSRS Wiki), including repeated attempts with the Sigil of Deception. */
     fun blockedByGuards(player: Player): Boolean {
-        if (!CityGuards.isGuardedZone(player.tile)) return false
+        if (!CityGuards.isGuardedZone(player.zoneTile())) return false
         player.message(GUARDED_MESSAGE)
         return true
     }

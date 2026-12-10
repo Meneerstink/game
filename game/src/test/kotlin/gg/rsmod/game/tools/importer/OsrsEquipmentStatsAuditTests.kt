@@ -17,8 +17,10 @@ class OsrsEquipmentStatsAuditTests {
     fun `every imported item matches the OSRS cache params on every stat`() {
         val mismatches =
             OsrsEquipmentStatsAudit.auditImported(YML, SOURCE, MAPPING).filterNot { m ->
-                // Nameless OSRS stack-count variants are cache-only definitions without an items.yml entry.
-                (m.field == "entry" && SOURCE.getValue(m.upstreamId).name == "null") ||
+                // Nameless OSRS stack-count variants are cache-only definitions without an items.yml entry, and so are display-only
+                // objects that cannot be worn (nachtsuite 10-12: 25774 'Vampyre' = OSRS 24708, a Slayer Rewards icon, ICON_IMPORTS):
+                // with no wear slot there are no equipment stats to compare.
+                (m.field == "entry" && SOURCE.getValue(m.upstreamId).let { it.name == "null" || it.wearPos1 == -1 }) ||
                     m.localId in IMPORTED_EXCEPTIONS.keys && m.field == "equipment" ||
                     m.localId in CORRUPTED_WEAPONS
             }
