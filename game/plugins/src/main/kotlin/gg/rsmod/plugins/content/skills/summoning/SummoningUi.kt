@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.model.FollowerDetailsWidgets
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
@@ -79,6 +80,7 @@ object SummoningUi {
 
     /** The scroll counter under the special-move button (`onInvTransmit` script 769, inv 93). */
     private const val PANEL_SCROLL_COUNT = 66
+    private const val PANEL_SPECIAL_STONE = 55
 
     /** The attack button's own layer - holds 662:61..65, the target widget included. */
     private const val PANEL_ATTACK_LAYER = 60
@@ -237,6 +239,7 @@ object SummoningUi {
     fun restorePanel(player: Player) {
         if (!panelMounted(player)) {
             player.openInterface(InterfaceDestination.SUMMONING_TAB)
+            FollowerDetailsStats.mounted(player)
             // A fresh mount comes up with the cache's baked flags; redraw the gating on the next cycle.
             invalidate(player)
         }
@@ -340,10 +343,12 @@ object SummoningUi {
      */
     fun settle(player: Player) {
         // An OSRS pet ([Pets]) is drawn on the same two surfaces when it is the follower (Novite's rev-667 pets open 662 as well).
-        val npcId = Familiar.current(player)?.id ?: Pets.current(player)?.id ?: NO_FAMILIAR
+        val familiar = Familiar.current(player)
+        val npcId = familiar?.id ?: Pets.current(player)?.id ?: NO_FAMILIAR
         val now = player.world.currentCycle
         val due = now - (player.attr[RENDERED_ON_CYCLE] ?: Int.MIN_VALUE) >= RESEND_INTERVAL_CYCLES
         if (player.attr[RENDERED_FAMILIAR] == npcId && !due) {
+            FollowerDetailsStats.refresh(player, familiar, force = false)
             return
         }
         player.attr[RENDERED_FAMILIAR] = npcId
@@ -384,6 +389,7 @@ object SummoningUi {
             FollowerDetailsTab.install(player)
         }
         refreshPanel(player, active)
+        FollowerDetailsStats.refresh(player, familiar, force = true)
         refreshOrb(player, active)
         refreshDismissLabels(player, active)
         refreshSpecialMode(player)
@@ -514,7 +520,13 @@ object SummoningUi {
         val carries = capabilities?.supports(FamiliarAction.TAKE_BOB) == true || upgraded
         PANEL_TAKE_BOB.forEach { player.setComponentHidden(PANEL, it, !carries) }
         player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, capabilities?.supports(FamiliarAction.ATTACK) != true)
-        player.setComponentHidden(PANEL, PANEL_SPECIAL, capabilities?.supports(FamiliarAction.SPECIAL_MOVE) != true)
+        val special = capabilities?.supports(FamiliarAction.SPECIAL_MOVE) == true
+        player.setComponentHidden(PANEL, PANEL_SPECIAL, !special)
+        if (FollowerDetailsStats.enabled(player)) {
+            player.setComponentHidden(PANEL, PANEL_SPECIAL_STONE, !special)
+            player.setComponentHidden(PANEL, FollowerDetailsWidgets.SCROLL_ICON, !special)
+            player.setComponentHidden(PANEL, PANEL_SCROLL_COUNT, !special)
+        }
         refreshPanelAnimation(player, npcId)
     }
 
