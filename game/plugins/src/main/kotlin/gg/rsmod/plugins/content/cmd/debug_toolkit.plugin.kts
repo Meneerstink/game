@@ -616,10 +616,12 @@ gg.rsmod.game.CommandServerCommands.handlers["multiat"] = { w, a ->
 gg.rsmod.game.CommandServerCommands.handlers["menutest"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
     val n = a.getOrNull(1)?.toIntOrNull()
-    if (p == null || n == null || n !in 1..20) "usage: menutest <name> <1-20>"
+    // INTERFACES-OSRS-GROOTTE 60: optional title (rest of the words) - a long one gets the smaller title font.
+    val title = a.drop(2).joinToString(" ").ifBlank { "Menu test ($n)" }
+    if (p == null || n == null || n !in 1..20) "usage: menutest <name> <1-20> [title]"
     else {
         p.queue {
-            val pick = options(*(1..n).map { "Option $it" }.toTypedArray(), title = "Menu test ($n)")
+            val pick = options(*(1..n).map { "Option $it" }.toTypedArray(), title = title)
             p.message("menutest picked $pick")
         }
         "menutest $n for ${p.username}"

@@ -1164,6 +1164,11 @@
   usage: "::pestcontrolveteran"
   description: "Board the veteran Pest Control lander (safe-zone rules apply)."
   example: "::pestcontrolveteran"
+- name: hiscores
+  rank: player
+  usage: "::hiscores [name]"
+  description: "Open the Deadman hiscores (OSRS 894): your own entry, or look up another player by name."
+  example: "::hiscores Zezima"
 - name: players
   rank: player
   category: players

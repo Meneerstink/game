@@ -704,8 +704,14 @@ on_command("eat", Privilege.ADMIN_POWER) {
 }
 
 /** TESTCMD-CLOSEALL: test scenarios start with 'closeall' (65 lines) but the command never existed (bound=false), so an open
- *  shop/store stayed up into the next scenario. Closes the main window, a tab-area replacement and an input dialog. */
+ *  shop/store stayed up into the next scenario. Closes the main window, a tab-area replacement and an input dialog.
+ *  CLOSEALL-CHATBOX (08-12: the OSRS Report window 1263 in 752:13 stayed open): also a chatbox window - a waiting dialogue/options
+ *  task is ended first (its terminate action closes 752:12/13 as a walk-away does), then whatever still sits there. */
 on_command("closeall", Privilege.ADMIN_POWER) {
+    player.interruptQueues()
+    if (player.interfaces.isOccupied(752, 12)) player.closeComponent(parent = 752, child = 12)
+    if (player.interfaces.isOccupied(752, 13)) player.closeComponent(parent = 752, child = 13)
+    player.interfaces.optionsOpen = false
     player.closeInputDialog()
     player.closeMainInterface()
     player.closeInterface(InterfaceDestination.TAB_AREA)

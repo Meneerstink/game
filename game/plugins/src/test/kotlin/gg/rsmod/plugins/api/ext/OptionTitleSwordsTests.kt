@@ -81,4 +81,27 @@ class OptionTitleSwordsTests {
         // N503 D17 (2026-11-01): the "Warning: items stored in your pet!" question is gone - an upgraded pet keeps its items.
         assertTrue(tooWide.isEmpty(), "wider than the 480 px title line:\n" + tooWide.joinToString("\n"))
     }
+
+    /**
+     * INTERFACES-OSRS-GROOTTE 60: the client discards an options interface when it closes (InterfaceManager.closeSubInterface ->
+     * discard), and with it the font the RspsUi hook gave its title. Two long questions in a row (both p12) must each send the font,
+     * or the second one is drawn in the cache's q8 over its swords.
+     */
+    @Test
+    fun `every opened options title sends its font again, also the same font as last time`() {
+        val sent = mutableListOf<String>()
+        val p = mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        every { p.world } returns world
+        every { p.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        // write has two vararg overloads (Message / Any): catch the Message one and read its arguments, flattened.
+        every { p.write(*anyVararg<gg.rsmod.game.message.Message>()) } answers {
+            invocation.args.flatMap { a -> if (a is Array<*>) a.toList() else listOf(a) }
+                .filterIsInstance<gg.rsmod.game.message.impl.MessageGameMessage>().forEach { sent += it.message }
+        }
+        val nigel = "Would you like to adjust earning combat experience or hitpoints experience?"
+        OptionTitleSwords.apply(p, 228, nigel)
+        assertEquals(1, sent.count { "font|" in it }, "the first open sends the font: $sent")
+        OptionTitleSwords.apply(p, 228, nigel)
+        assertEquals(2, sent.count { "font|" in it }, "the second open (a fresh interface in the client) sends it again: $sent")
+    }
 }

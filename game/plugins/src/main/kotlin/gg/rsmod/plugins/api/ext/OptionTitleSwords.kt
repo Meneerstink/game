@@ -59,6 +59,9 @@ object OptionTitleSwords {
         val l = LAYERS[interfaceId] ?: return
         val font = titleFont(N108Ui.textWidth(player.world, FONT, title)) { N108Ui.textWidth(player.world, it, title) }
         // The client's RspsUi font hook keeps the last font per component: every title states its own (only changes are sent).
+        // INTERFACES-OSRS-GROOTTE 60: closing discards the options interface in the client (closeSubInterface -> discard), font
+        // override included - this interface was just opened from the cache again, so forget what was sent to the old one.
+        N108Ui.reset(player, interfaceId)
         N108Ui.fonts(player, interfaceId, listOf(1 to font))
         val swords = choose(interfaceId, N108Ui.textWidth(player.world, font, title))
         player.setComponentHidden(interfaceId, l[0], swords != Swords.NARROW)
