@@ -27,9 +27,15 @@ STAP negende-geweigerd | as ${SPELER} ge_buy 1515 1 1 | event:All 8 of your Gran
 STAP tegenbod | as teamtestbot5 ge_sell 1513 2 10 | event:Finished buying 2 x Magic logs | 6
 STAP afhaalkist | opnpc ${SPELER} 4 3416 | state:modal=1264 | 8
 FOTO 1-zeven-actieve-biedingen-en-volle-achtste
+SETUP as ${SPELER} item 1511 27
+STAP tas-vol | teststate ${SPELER} | state:inv=28/28 | 4
+KLIK spel 403 223 | event:Not enough space | 4
+FOTO 2-vak-acht-blijft-staan-bij-volle-tas
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} item 995 100000
 KLIK spel 403 223
 STAP vak-acht-uitbetaald | invof ${SPELER} | reply:(1513|1514)x2 | 4
-FOTO 2-vak-acht-leeg-na-ophalen
+FOTO 3-vak-acht-leeg-na-ophalen
 SETUP as ${SPELER} ge_buy 1513 1 1
 STAP opnieuw-vol | as ${SPELER} ge_buy 1515 1 1 | event:All 8 of your Grand Exchange offer slots are in use | 5
 SETUP as ${SPELER} closeall
