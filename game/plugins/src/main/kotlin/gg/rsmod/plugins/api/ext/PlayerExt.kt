@@ -646,6 +646,9 @@ fun Player.toggleDisplayInterface(newMode: DisplayMode) {
         // overlay (Pest Control, GWD kill count, Barrows, Fight Caves, clan wars, duel) vanished after a window-mode switch
         // until the player left and came back. Remember them here and mount them again in the new gameframe.
         val overlays = OVERLAY_PANES.mapNotNull { pane -> getInterfaceAt(pane).takeIf { it != -1 }?.let { pane to it } }
+        // CLAN-OF-FC-WEG/10 (testclient 10-12): the chat-channel tab may hold the CoX party tab instead of the Friends Chat (1109);
+        // the loop below put 1109 back, empty ('not in a channel'), and the party tab was gone until the player left the raid.
+        val chatChannelTab = getInterfaceAt(InterfaceDestination.FRIEND_CHAT_TAB)
         val previousParent = getDisplayComponentId(interfaces.displayMode)
         // Owner A1 2026-10-11 "zoom gone after a window-mode switch": IF_OPENTOP does NOT discard sub-interfaces in the 667
         // client (ServerConnectionReader IF_OPENTOP only sets the top level), so the Graphics Options window (742, the switch
@@ -675,7 +678,11 @@ fun Player.toggleDisplayInterface(newMode: DisplayMode) {
         // modal close hook can therefore restore any required tab on the new display mode.
         interfaces.clearDisplay(previousParent)
         InterfaceDestination.values.filter { pane -> pane.interfaceId != -1 }.forEach { pane ->
-            openInterface(spellbookInterfaceId(pane), pane)
+            val keep = chatChannelTab.takeIf { pane == InterfaceDestination.FRIEND_CHAT_TAB && it != -1 }
+            openInterface(keep ?: spellbookInterfaceId(pane), pane)
+        }
+        if (getInterfaceAt(InterfaceDestination.FRIEND_CHAT_TAB) == InterfaceDestination.FRIEND_CHAT_TAB.interfaceId) {
+            gg.rsmod.plugins.content.inter.friends.FriendsChatTab.reopened(this)
         }
         overlays.forEach { (pane, interfaceId) -> openInterface(interfaceId, pane) }
         // Darkan re-sends the central sub too: the Graphics Options window stays open in the new mode. Only that window -

@@ -332,6 +332,17 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
         eachMember(channel.members(), "channel state") { it.write(UpdateFriendChatChannelFullMessage(channel)) }
     }
 
+    /**
+     * Sends [player]'s channel (name, owner, member list) to that player only. The tab's 'Talking in' / list are filled by this
+     * packet; a freshly opened 1109 (after the CoX party tab or a window-mode switch) starts as 'not in a channel' without it
+     * (testclient 10-12, CLAN-OF-FC-WEG/10). @return false when the player is in no channel.
+     */
+    fun resendChannelState(player: Player): Boolean {
+        val channel = channelOf(player) ?: return false
+        player.write(UpdateFriendChatChannelFullMessage(channel))
+        return true
+    }
+
     fun talk(
         world: World,
         sender: Player,

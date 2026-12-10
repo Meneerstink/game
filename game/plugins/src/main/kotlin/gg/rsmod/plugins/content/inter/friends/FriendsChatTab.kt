@@ -21,6 +21,16 @@ object FriendsChatTab {
             else -> "LootShare: Off"
         }
 
+    /**
+     * 1109 was opened again (after the CoX party tab, or a window-mode switch): the client starts it as 'not in a channel', so the
+     * channel itself is sent again before the server-written texts (CLAN-OF-FC-WEG/10, testclient 10-12).
+     */
+    fun reopened(player: Player) {
+        if (!player.isOnline) return
+        player.world.friendsChat.resendChannelState(player)
+        show(player)
+    }
+
     fun show(player: Player) {
         if (!player.isOnline) return
         val inChannel = player.world.friendsChat.channelOf(player) != null

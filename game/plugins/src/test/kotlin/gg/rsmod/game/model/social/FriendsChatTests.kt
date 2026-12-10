@@ -66,6 +66,23 @@ class FriendsChatTests {
     }
 
     @Test
+    fun `the channel state can be sent again to one member only`() {
+        // CLAN-OF-FC-WEG/10 testclient 10-12: a freshly opened 1109 (after the CoX party tab / window switch) showed 'not in a channel'.
+        every { world.characterExists(any()) } returns true
+        val owner = player("Owner")
+        val guest = player("Guest")
+        chat.setPrefix(owner, "Crew")
+        assertTrue(chat.joinWithMessages(owner, "Owner"))
+        assertTrue(chat.joinWithMessages(guest, "Owner"))
+        io.mockk.clearMocks(owner, guest, answers = false, recordedCalls = true, childMocks = false, exclusionRules = false)
+        assertTrue(chat.resendChannelState(guest))
+        io.mockk.verify(exactly = 1) { guest.write(any<gg.rsmod.game.message.impl.UpdateFriendChatChannelFullMessage>()) }
+        io.mockk.verify(exactly = 0) { owner.write(any<gg.rsmod.game.message.impl.UpdateFriendChatChannelFullMessage>()) }
+        val outsider = player("Outsider")
+        assertTrue(!chat.resendChannelState(outsider))
+    }
+
+    @Test
     fun `a sender on the receiver's ignore list is not heard`() {
         val sender = player("Spammer")
         val receiver = player("Quiet", ignores = listOf("spammer"))

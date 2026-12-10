@@ -100,7 +100,7 @@ object CoxPartyTab {
     fun close(player: Player) {
         if (CoxInterfaces.of(CoxInterfaces.PARTY_TAB) == null) return
         player.openInterface(InterfaceDestination.FRIEND_CHAT_TAB)
-        gg.rsmod.plugins.content.inter.friends.FriendsChatTab.show(player)
+        gg.rsmod.plugins.content.inter.friends.FriendsChatTab.reopened(player)
     }
 
     fun updateAll(raid: CoxRaid) {
