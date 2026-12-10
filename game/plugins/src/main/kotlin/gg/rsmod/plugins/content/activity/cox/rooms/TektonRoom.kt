@@ -46,11 +46,16 @@ class TektonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, f
     override fun load() {
         val a = ANVIL[variant]
         tekton = spawn(7540, tile(a.x, a.z, 6), speed = 3, deathSeq = 7495, meleeStyle = gg.rsmod.game.model.combat.StyleType.CRUSH)
+        // OSRS Wiki Tekton: "He is also immune to binding effects" - Ice Barrage and the other binds never freeze him
+        // (FREEZE-BEWEGING-GEREEDSCHAP 10-12: Pawn.freeze froze him). The id stays the same when form() transmogs him.
+        tekton?.let(::bindImmune)
         home = Tile(tekton?.tile ?: return)
         safe = tile(SAFE[variant].x, SAFE[variant].z)
         SPARKS[variant].forEach { sparkFrom += tile(it.x, it.z) }
         blockExit(CRYSTAL, 30017)
     }
+
+    internal fun bindImmune(npc: Npc) { gg.rsmod.plugins.api.ext.FREEZE_RESISTANT_NPCS += npc.id }
 
     private fun form(normal: Int, angry: Int) { CoxIds.npc(if (enraged) angry else normal)?.let { tekton?.setTransmogId(it) } }
     private fun anim(normal: Int, angry: Int = normal) { tekton?.let { animate(it, if (enraged) angry else normal) } }

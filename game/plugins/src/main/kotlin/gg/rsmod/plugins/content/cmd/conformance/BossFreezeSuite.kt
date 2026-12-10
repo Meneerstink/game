@@ -73,6 +73,10 @@ object BossFreezeSuite : Conformance.Suite {
             Npcs.KRIL_TSUTSAROTH to (0 to "osrs wiki K'ril Tsutsaroth infobox Freeze 0%"),
             Npcs.SCORPIA to (null to "osrs wiki Scorpia/Strategies 'can be frozen with Ice Barrage'"),
             TEKTON to (100 to "osrs wiki Tekton 'immune to binding effects'"),
+            Npcs.GENERAL_GRAARDOR to (null to "osrs wiki General Graardor/Strategies 'cast Ice Barrage to freeze Graardor'"),
+            Npcs.COMMANDER_ZILYANA to (null to "osrs wiki Commander Zilyana changelog 2013 'more vulnerable to the freezing effects of ice spells'"),
+            Npcs.DAGANNOTH_REX to (null to "osrs wiki Dagannoth Kings/Strategies 'Ice Barrage can be used to freeze Dagannoth Rex'"),
+            Npcs.ARTIO to (null to "osrs wiki Artio/Strategies 'frozen by Ice spells'"),
         )
 
     /** Boss id -> (boss tile, safe tile, source): a bot on the safe tile must not be hit. None with tiles in a source yet. */

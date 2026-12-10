@@ -9,6 +9,7 @@ import gg.rsmod.plugins.content.activity.cox.*
 import io.mockk.every
 import io.mockk.mockk
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.freeze
 import kotlin.test.*
 
 class TektonRoomTests {
@@ -66,5 +67,27 @@ class TektonRoomTests {
         stateField.set(room, anvil)
         assertEquals(0, dealt(gg.rsmod.game.model.combat.CombatClass.MELEE))
         io.mockk.verify { attacker.message("Tekton's anvil protects him from your attacks.") }
+    }
+
+    /**
+     * FREEZE-BEWEGING-GEREEDSCHAP (10-12, conform bossfreeze): OSRS Wiki Tekton "He is also immune to binding effects". Before
+     * the fix Pawn.freeze froze him (no exception for Tekton); load() now registers his npc as freeze resistant.
+     */
+    @Test fun `tekton cannot be frozen`() {
+        val world = mockk<World>(relaxed = true)
+        every { world.gameContext.npcStatCount } returns 5
+        every { world.npcUpdateBlocks } returns gg.rsmod.plugins.content.skills.summoning.SummoningTestCache.npcUpdateBlocks
+        every { world.definitions } returns gg.rsmod.plugins.content.skills.summoning.SummoningTestCache.definitions
+        every { world.players.entries } returns arrayOfNulls<Player>(0)
+        val raid = CoxRaid(1, CoxLayout(null, false, emptyList()), mockk<InstancedMap>(), world, "test")
+        val room = TektonRoom(raid, 0, CoxLaidRoom(gg.rsmod.plugins.content.activity.cox.CoxRoom.TEKTON, 0, 0, CoxDirection.NORTH, 0))
+        val npc = Npc(1, Tile(3200, 3200), world)
+        try {
+            room.bindImmune(npc)
+            assertFalse(npc.freeze(33) {}, "Ice Barrage must not freeze Tekton")
+            assertFalse(npc.timers.has(gg.rsmod.game.model.timer.FROZEN_TIMER))
+        } finally {
+            gg.rsmod.plugins.api.ext.FREEZE_RESISTANT_NPCS -= npc.id
+        }
     }
 }
