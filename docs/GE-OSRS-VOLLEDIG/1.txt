@@ -1,0 +1,36 @@
+# GE-OSRS-VOLLEDIG: vrijgaveproef voor acht serverslots via de bestaande afhaalkist.
+# Draai op een geïsoleerde testserver met een leeg GE-boek, teamtest1 en teamtestbot5.
+# Vaste modus 765x503. De klik op Collect gebruikt de bestaande positie uit
+# INTERFACES-OSRS-GROOTTE-06-07-08. De positie van vak 8 is afgeleid uit cache 402
+# en moet bij de eerste uitvoering met de foto van de kist worden gecontroleerd.
+NAAM ge-osrs-volledig-acht-serverslots
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} empty all
+SETUP as ${SPELER} tele 3164 3485 0
+SETUP as ${SPELER} item 995 100000
+SETUP botlogout teamtestbot5
+WACHT 1
+SETUP botlogin teamtestbot5 3165 3485
+WACHT 2
+SETUP as teamtestbot5 empty all
+SETUP as teamtestbot5 item 1513 2
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1513 2 10
+STAP negende-geweigerd | as ${SPELER} ge_buy 1515 1 1 | event:All 8 of your Grand Exchange offer slots are in use | 5
+STAP tegenbod | as teamtestbot5 ge_sell 1513 2 10 | event:Finished buying 2 x Magic logs | 6
+STAP afhaalkist | opnpc ${SPELER} 4 3416 | state:modal=1264 | 8
+FOTO 1-zeven-actieve-biedingen-en-volle-achtste
+KLIK spel 403 223
+STAP vak-acht-uitbetaald | invof ${SPELER} | reply:(1513|1514)x2 | 4
+FOTO 2-vak-acht-leeg-na-ophalen
+SETUP as ${SPELER} ge_buy 1513 1 1
+STAP opnieuw-vol | as ${SPELER} ge_buy 1515 1 1 | event:All 8 of your Grand Exchange offer slots are in use | 5
+SETUP as ${SPELER} closeall
+SETUP botlogout teamtestbot5
