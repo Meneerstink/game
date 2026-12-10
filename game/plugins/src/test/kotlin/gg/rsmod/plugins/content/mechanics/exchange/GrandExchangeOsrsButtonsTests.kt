@@ -39,6 +39,7 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -138,9 +139,18 @@ class GrandExchangeOsrsButtonsTests {
         assertEquals(1, offer.quantityFilled, "the buy offer must match (house liquidity)")
         assertTrue(messages().any { it == "Grand Exchange: Finished buying 1 x Steel titan pouch." }, messages().toString())
 
+        val coinsAfterConfirm = player.inventory.getItemCount(Items.COINS_995)
+        assertFalse(GrandExchangeInterface.confirm(player), "a repeated confirmation must be refused")
+        assertEquals(coinsAfterConfirm, player.inventory.getItemCount(Items.COINS_995))
+        assertEquals(listOf(offer), service.offersFor("tester"))
+
         assertTrue(GrandExchangeInterface.collectAll(player, toBank = false) > 0)
         assertEquals(1, player.inventory.getItemCount(STEEL_TITAN_POUCH))
         assertEquals(null, service.offerInSlot("tester", 0), "a drained offer frees its box")
+        val coinsAfterCollect = player.inventory.getItemCount(Items.COINS_995)
+        assertFalse(GrandExchangeInterface.confirm(player), "a stale confirmation must be refused even after the slot is freed")
+        assertEquals(coinsAfterCollect, player.inventory.getItemCount(Items.COINS_995))
+        assertTrue(service.offersFor("tester").isEmpty())
         val history = service.historyFor("tester")
         assertEquals(STEEL_TITAN_POUCH, history.first().itemId)
         assertEquals(false, history.first().sold)
