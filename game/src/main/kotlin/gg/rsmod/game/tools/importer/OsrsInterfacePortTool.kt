@@ -796,6 +796,10 @@ object OsrsInterfacePortTool {
         }
         // INTERFACES-OSRS-GROOTTE/10: [clientscript,poh_costumes_init] puts ~steelborder on 675:2 at run time.
         if (osrsUi && group == 675) steelborder(2, "")
+        if (osrsUi && group == OsrsGeOffersPort.MAIN_GROUP) {
+            val title = steelborder(2, "Grand Exchange")
+            OsrsGeOffersPort.append(list, sprites, extras, title, ::font)
+        }
         if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312, 240, 728, 894, 94)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
@@ -809,7 +813,11 @@ object OsrsInterfacePortTool {
             else if (args.first() == "osrsui" || "--osrsui" in args) "osrsui" else "toa"
         val groups = args.first().let { if (it == "osrsui") OSRSUI else if (it == "dmm2-ui") DMM2_UI else if (it == "dmm2") DMM2 else if (it == "toa") TOA else if (it == "cox") COX else it.split(',').map(String::toInt) }
         val apply = "--apply" in args
-        val root = ObjectMapper().readTree(JSON)
+        val mapper = ObjectMapper()
+        val geGroups = setOf(OsrsGeOffersPort.MAIN_GROUP, OsrsGeOffersPort.SIDE_GROUP)
+        val geJson = File("docs/GE-OSRS-VOLLEDIG/interfaces.json")
+        val ge = if (raid == "osrsui" && groups.any { it in geGroups }) mapper.readTree(geJson) else null
+        val root = if (ge != null && groups.all { it in geGroups }) ge else mapper.readTree(JSON)
         val library = CacheLibrary(TARGETS[0])
         val fonts: Map<Int, Int>
         val firstInterface: Int
@@ -871,7 +879,7 @@ object OsrsInterfacePortTool {
             }
             uiModels = map
         }
-        val ported = groups.map { g -> port(g, root[g.toString()] ?: error("group $g not in $JSON"), fonts, args.first() == "dmm2-ui") }
+        val ported = groups.map { g -> port(g, ge?.get(g.toString()) ?: root[g.toString()] ?: error("group $g missing from source JSON"), fonts, args.first() == "dmm2-ui") }
         // --reuse (07-11): re-port onto the interface/sprite ids of the previous run (data/cfg/toa/interfaces.tsv) - the server and the
         // ported scripts already point at them; only groups/sprites not in that table get new ids.
         val previous = if ("--reuse" in args) TABLE.takeIf { it.isFile }?.readLines()
