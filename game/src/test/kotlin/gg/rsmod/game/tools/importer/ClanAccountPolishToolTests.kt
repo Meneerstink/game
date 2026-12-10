@@ -29,9 +29,9 @@ class ClanAccountPolishToolTests {
 
     @Test
     fun `x is only changed from the expected old value`() {
-        val moved = ClanAccountPolishTool.setX(graphic(74, 0, 0), "t", 74, ClanAccountPolishTool.DIVIDER_X)
+        val moved = ClanAccountPolishTool.setX(graphic(22, 0, 0), "t", 22, ClanAccountPolishTool.DIVIDER_X)
         assertEquals(ClanAccountPolishTool.DIVIDER_X, moved[5].toInt())
-        assertArrayEquals("idempotent", moved, ClanAccountPolishTool.setX(moved, "t", 74, ClanAccountPolishTool.DIVIDER_X))
+        assertArrayEquals("idempotent", moved, ClanAccountPolishTool.setX(moved, "t", 22, ClanAccountPolishTool.DIVIDER_X))
         val refused = runCatching { ClanAccountPolishTool.setX(graphic(60, 0, 0), "t", 74, 22) }
         assertTrue("an unexpected x must be refused", refused.isFailure)
     }
@@ -41,6 +41,6 @@ class ClanAccountPolishToolTests {
         assertEquals(listOf(746 shl 16 or 107, 548 shl 16 or 221), ClanAccountPolishTool.TAB8_PANES)
         assertEquals(listOf(746 shl 16 or 100, 548 shl 16 or 214), ClanAccountPolishTool.TAB10_PANES)
         assertTrue(ClanAccountPolishTool.TAB_SPRITES.values.all { it > 9574 })
-        assertEquals("W345 Deadman", ClanAccountPolishTool.WORLD_LABEL)
+        assertEquals("W345", ClanAccountPolishTool.WORLD_LABEL)
     }
 }

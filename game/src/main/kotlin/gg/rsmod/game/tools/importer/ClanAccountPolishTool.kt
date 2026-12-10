@@ -40,13 +40,17 @@ object ClanAccountPolishTool {
 
     // ---- 22
     const val MEMBERS_SCRIPT = 1593
-    const val WORLD_LABEL = "W345 Deadman"
+    // Owner 10-12 23:0x (klikkeuze): "W345" as OSRS - "W345 Deadman" left room for only ~3 letters of a member name.
+    const val WORLD_LABEL = "W345"
+    const val PREVIOUS_LABEL = "W345 Deadman"
     const val DIVIDER = 11
     const val DIVIDER_LINE = 12
-    const val DIVIDER_X_OLD = 74
+
+    /** tx-20261210-213528 moved the divider to 22 for "W345 Deadman"; with "W345" it goes back to the original 74. */
+    const val DIVIDER_X_PREVIOUS = 22
 
     /** Names column layer 1109:10 starts at x 43; world column = 115 - x (script 1593: width(8) - (x + 43 - 12 + 4)). */
-    const val DIVIDER_X = 22
+    const val DIVIDER_X = 74
     const val DIVIDER_VARC = 1505
 
     // ---- 23
@@ -134,6 +138,13 @@ object ClanAccountPolishTool {
         val c = e.code
         val label = c.indexOfFirst { it.opcode == 3 && it.string == WORLD_LABEL }
         if (label >= 0) return current
+        val previous = c.indexOfFirst { it.opcode == 3 && it.string == PREVIOUS_LABEL }
+        if (previous >= 0) {
+            val old = c[previous]
+            c[previous] = ClientScriptEditor.Ins(3, string = WORLD_LABEL)
+            e.retarget(old, c[previous])
+            return e.encode()
+        }
         // 312 push 345 (DmmWorldLabels), 313 tostring, 314 sstore 3
         check(c[312].isInt(0, DmmWorldLabels.WORLD) && c[313].opcode == 4106 && c[314].isInt(36, 3)) { "clientscript $MEMBERS_SCRIPT: no world label at 312" }
         // 405 iload 18, 406 push 2, 407 add, 408 iload 22, ... 413 cc_setposition; 418..420 align pushes, 421 cc_settextalign
@@ -220,7 +231,7 @@ object ClanAccountPolishTool {
             script(SETUP_SCRIPT).let { add(SCRIPTS, SETUP_SCRIPT, 0, it, patchSetup(it), "clientscript $SETUP_SCRIPT: setup name x 5 (OSRS)") }
             // 22
             script(MEMBERS_SCRIPT).let { add(SCRIPTS, MEMBERS_SCRIPT, 0, it, patchMembers(it), "clientscript $MEMBERS_SCRIPT: '$WORLD_LABEL' right aligned") }
-            iface(1109, DIVIDER).let { add(IF, 1109, DIVIDER, it, setX(it, "1109:$DIVIDER", DIVIDER_X_OLD, DIVIDER_X), "1109:$DIVIDER divider x $DIVIDER_X") }
+            iface(1109, DIVIDER).let { add(IF, 1109, DIVIDER, it, setX(it, "1109:$DIVIDER", DIVIDER_X_PREVIOUS, DIVIDER_X), "1109:$DIVIDER divider x $DIVIDER_X") }
             iface(1109, DIVIDER_LINE).let { add(IF, 1109, DIVIDER_LINE, it, setX(it, "1109:$DIVIDER_LINE", 0, 1000), "1109:$DIVIDER_LINE divider line hidden") }
             // 23
             iface(1109, KICK).let { add(IF, 1109, KICK, it, setX(it, "1109:$KICK", 164 - FriendsChatTabOsrsTool.KICK_HOLDER_X, 1000), "1109:$KICK kick button off the panel (OSRS: right-click)") }
