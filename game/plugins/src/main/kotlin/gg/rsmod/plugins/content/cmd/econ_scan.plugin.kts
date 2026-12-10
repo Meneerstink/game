@@ -106,3 +106,31 @@ gg.rsmod.game.CommandServerCommands.handlers["econscan"] = { w, _ ->
     f.writeText(lines.joinToString("\n") + "\n")
     "${lines[0]} | ${lines[1]} -> $f"
 }
+
+/**
+ * DATA-OSRS-GEREEDSCHAP/02 (10-12): `shopdump` (command port only) -> C:/RSPS/bugs/shops-<stamp>.tsv, one row per stocked item of every
+ * shop: shop, currency item (-1 = not an item currency), item id, item name, stock, sell price (what the player pays), buy price (what the
+ * shop pays for one at full stock), purchase policy. probes/winkel_diff.py lays it next to the OSRS Wiki storeline export.
+ */
+gg.rsmod.game.CommandServerCommands.handlers["shopdump"] = { w, _ ->
+    val defs = w.definitions
+    val rows = ArrayList<String>()
+    rows += listOf("shop", "currency", "item", "name", "stock", "sell", "buy", "policy").joinToString("\t")
+    val shops = GeHousePricing.allShops(w)
+    for (shop in shops) {
+        val cur = shop.currency as? ItemCurrency
+        for (si in shop.items) {
+            if (si == null || si.temporary) continue
+            val name = defs.getNullable(ItemDef::class.java, si.item)?.name ?: "?"
+            val sell = cur?.let { runCatching { it.sellPriceOf(w, si) }.getOrDefault(-1) } ?: -1
+            val buy = cur?.let { runCatching { it.buyPriceOf(w, si, si.item, si.amount) }.getOrDefault(-1) } ?: -1
+            rows += listOf(shop.name, (cur?.currencyItem ?: -1).toString(), si.item.toString(), name, si.amount.toString(),
+                sell.toString(), buy.toString(), shop.purchasePolicy.toString()).joinToString("\t")
+        }
+    }
+    val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
+    val f = java.io.File(gg.rsmod.game.RspsPaths.root("bugs/shops-$stamp.tsv"))
+    f.parentFile.mkdirs()
+    f.writeText(rows.joinToString("\n") + "\n")
+    "SHOPDUMP ${shops.size} shops, ${rows.size - 1} rows -> $f"
+}
