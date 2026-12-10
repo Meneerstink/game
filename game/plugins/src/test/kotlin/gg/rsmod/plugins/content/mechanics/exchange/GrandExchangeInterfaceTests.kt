@@ -67,10 +67,10 @@ class GrandExchangeInterfaceTests {
         // Collect item boxes and the sell inventory / collection box layers exist.
         (G.COLLECT.map { G.MAIN to it } + (G.SELL_INVENTORY to G.SELL_INVENTORY_ITEMS) + G.COLLECTION_BOX_OFFERS.map { G.COLLECTION_BOX to it })
             .forEach { (i, c) -> assertNotNull(LIBRARY.data(3, i, c), "$i:$c missing") }
-        assertEquals(GrandExchangeService.SLOTS, G.VIEW_OFFER.size)
-        assertEquals(GrandExchangeService.SLOTS, G.MAKE_BUY.size)
-        assertEquals(GrandExchangeService.SLOTS, G.MAKE_SELL.size)
-        assertEquals(GrandExchangeService.SLOTS, G.COLLECTION_BOX_OFFERS.size)
+        assertEquals(G.LEGACY_SLOTS, G.VIEW_OFFER.size)
+        assertEquals(G.LEGACY_SLOTS, G.MAKE_BUY.size)
+        assertEquals(G.LEGACY_SLOTS, G.MAKE_SELL.size)
+        assertEquals(G.LEGACY_SLOTS, G.COLLECTION_BOX_OFFERS.size)
     }
 
     @Test
@@ -147,18 +147,18 @@ class GrandExchangeInterfaceTests {
     }
 
     @Test
-    fun `six slots per player, abort and collect conserve escrow and free the slot`() {
+    fun `eight slots per player, abort and collect conserve escrow and free the slot`() {
         val service = newService()
         repeat(GrandExchangeService.SLOTS) { i ->
             val result = service.submit("a", OfferType.BUY, Items.ABYSSAL_WHIP, 100, 1)
             assertEquals(i, result!!.first.slot)
         }
-        assertNull(service.submit("a", OfferType.BUY, Items.ABYSSAL_WHIP, 100, 1), "no seventh offer")
+        assertNull(service.submit("a", OfferType.BUY, Items.ABYSSAL_WHIP, 100, 1), "no ninth offer")
         assertNull(service.freeSlot("a"))
         assertNotNull(service.submit("b", OfferType.SELL, Items.ABYSSAL_WHIP, 90, 2, slot = 3), "slots are per player")
 
         // b's sell fills two of a's buys at the resting price (100): b is owed 200 minus the 2 % OSRS fee (2 gp each).
-        val aOffers = (0 until 6).map { service.offerInSlot("a", it)!! }
+        val aOffers = (0 until GrandExchangeService.SLOTS).map { service.offerInSlot("a", it)!! }
         val completed = aOffers.filter { it.status == OfferStatus.COMPLETED }
         assertEquals(2, completed.size)
         assertEquals(196L, service.offerInSlot("b", 3)!!.collectableCoins)

@@ -50,6 +50,7 @@ data class GeSelection(
  */
 object GrandExchangeInterface {
     const val MAIN = 105
+    const val LEGACY_SLOTS = 6
     const val SELL_INVENTORY = 107
     const val COLLECTION_BOX = 109
     const val ITEM_SEARCH = 389
@@ -96,6 +97,12 @@ object GrandExchangeInterface {
 
     /** Client container key of offer box `slot`'s two collect items (Novite `sendItems(523 + slot)`). */
     fun collectContainerKey(slot: Int) = 523 + slot
+
+    private fun sendLegacyCollectContainer(player: Player, slot: Int, offer: GrandExchangeOffer?) {
+        if (slot in 0 until LEGACY_SLOTS) {
+            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, offer))
+        }
+    }
 
     const val STATE_EMPTY = 0
     const val STATE_ADDING = 1
@@ -355,7 +362,9 @@ object GrandExchangeInterface {
         service: GrandExchangeService,
         slot: Int,
     ) {
-        player.write(slotMessage(slot, service.offerInSlot(username(player), slot)))
+        if (slot in 0 until LEGACY_SLOTS) {
+            player.write(slotMessage(slot, service.offerInSlot(username(player), slot)))
+        }
         // INTERFACES-OSRS-GROOTTE/06: an open OSRS Collection Box follows every offer update and payout.
         if (GrandExchangeCollectBox.isOpen(player)) {
             GrandExchangeCollectBox.draw(player, service, slot)
@@ -573,7 +582,7 @@ object GrandExchangeInterface {
         amount: Int,
     ) {
         val service = service(player) ?: return
-        val slot = (0 until GrandExchangeService.SLOTS).firstOrNull { service.offerInSlot(username(player), it) == null }
+        val slot = service.freeSlot(username(player), LEGACY_SLOTS)
         if (slot == null) {
             player.message("You have no free offer slots.")
             return
@@ -629,7 +638,7 @@ object GrandExchangeInterface {
         itemId: Int,
     ) = openMain(player) { opened ->
         val service = service(opened) ?: return@openMain
-        val slot = (0 until GrandExchangeService.SLOTS).firstOrNull { service.offerInSlot(username(opened), it) == null } ?: return@openMain
+        val slot = service.freeSlot(username(opened), LEGACY_SLOTS) ?: return@openMain
         opened.attr[SELECTION_ATTR] = GeSelection(slot, OfferType.BUY)
         if (!select(opened, itemId)) {
             opened.attr.remove(SELECTION_ATTR)
@@ -855,7 +864,7 @@ object GrandExchangeInterface {
         player.setVarp(VARP_GUIDE, offerGuide(service, player.world.definitions.get(ItemDef::class.java, offer.itemId), offer.type))
         hideGuidePriceWarning(player)
         sendExamine(player, offer.itemId)
-        player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, offer))
+        sendLegacyCollectContainer(player, slot, offer)
         COLLECT.forEach { player.setInterfaceEvents(interfaceId = MAIN, component = it, range = -1..-1, setting = 6) }
     }
 
@@ -873,7 +882,7 @@ object GrandExchangeInterface {
         player.playSound(SFX_ABORT)
         player.message(MSG_ABORT)
         refresh(player, service, slot)
-        player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
+        sendLegacyCollectContainer(player, slot, service.offerInSlot(username(player), slot))
     }
 
     /**
@@ -929,7 +938,7 @@ object GrandExchangeInterface {
         )
         val released = service.releaseIfDrained(username, offer.id)
         refresh(player, service, slot)
-        player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username, slot)))
+        sendLegacyCollectContainer(player, slot, service.offerInSlot(username, slot))
         if (released && returnToIndex) resetConfigs(player)
         if (added > 0) GeEscrow.persistAfterBook(player)
         return added > 0
@@ -977,7 +986,7 @@ object GrandExchangeInterface {
             }
             service.releaseIfDrained(username, offer.id)
             refresh(player, service, slot)
-            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username, slot)))
+            sendLegacyCollectContainer(player, slot, service.offerInSlot(username, slot))
         }
         if (blocked) player.message(if (toBank) gg.rsmod.plugins.content.inter.bank.Bank.BANK_FULL_MESSAGE else noSpaceMessage(player, blockedId))
         // 2009scape collect sounds, as [collect]: items before coins; GE_TRADE_ERROR when something owed did not fit at all.
@@ -1049,7 +1058,7 @@ object GrandExchangeInterface {
     fun refreshBoxes(player: Player, service: GrandExchangeService) {
         for (slot in 0 until GrandExchangeService.SLOTS) {
             refresh(player, service, slot)
-            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
+            sendLegacyCollectContainer(player, slot, service.offerInSlot(username(player), slot))
         }
         // The offer being viewed was drained and gave its box back: back to the index, as the in-window collect ([collect]).
         val viewed = player.getVarp(VARP_SLOT)
@@ -1074,10 +1083,10 @@ object GrandExchangeInterface {
         }
         player.openInterface(COLLECTION_BOX, InterfaceDestination.MAIN_SCREEN)
         sendButtons(player, COLLECTION_BOX_BUTTONS)
-        for (slot in 0 until GrandExchangeService.SLOTS) {
+        for ((slot, component) in COLLECTION_BOX_OFFERS.withIndex()) {
             refresh(player, service, slot)
-            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
-            player.setInterfaceEvents(interfaceId = COLLECTION_BOX, component = COLLECTION_BOX_OFFERS[slot], range = 0..2, setting = 6)
+            sendLegacyCollectContainer(player, slot, service.offerInSlot(username(player), slot))
+            player.setInterfaceEvents(interfaceId = COLLECTION_BOX, component = component, range = 0..2, setting = 6)
         }
     }
 }
