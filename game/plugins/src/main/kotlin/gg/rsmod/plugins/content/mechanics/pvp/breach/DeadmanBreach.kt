@@ -1182,6 +1182,13 @@ object DeadmanBreach {
         nextOpening = nextStart(now)
     }
 
+    /**
+     * OPSLAAN-GEREEDSCHAP/07 (T4 10-12: a jump over an opening skips it, so '+2h' only opened a breach at some hours of the day):
+     * how far the test clock moves for 'testclock breach' - to [leadMillis] before the next opening, 0 when that is already closer.
+     */
+    fun jumpToJustBeforeNext(now: ZonedDateTime = gg.rsmod.plugins.api.TestClock.utcNow(), leadMillis: Long = 30_000L): Long =
+        (Duration.between(now, nextOpening).toMillis() - leadMillis).coerceAtLeast(0L)
+
     /** Perdu / home-board line: where the open breach is, or when the next one opens. */
     fun statusLine(now: ZonedDateTime = gg.rsmod.plugins.api.TestClock.utcNow()): String {
         val open = active

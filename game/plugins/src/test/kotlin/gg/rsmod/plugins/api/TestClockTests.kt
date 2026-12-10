@@ -57,6 +57,31 @@ class TestClockTests {
     }
 
     @Test
+    fun `OPSLAAN-GEREEDSCHAP-07 testclock breach lands 30 s before the next opening at any hour`() {
+        val originalSchedule = DeadmanBreach.schedule
+        try {
+            DeadmanBreach.schedule = DeadmanBreach.Schedule(hours = listOf(10, 19), randomPerDay = false)
+            // 07:02 (the T4 hour: '+2h' fell short, '+3h' jumped over 10:00) and 15:40 (between two openings)
+            for ((now, opening) in listOf("2026-12-10T07:02:16Z" to "2026-12-10T10:00:00Z", "2026-12-10T15:40:00Z" to "2026-12-10T19:00:00Z")) {
+                val t = ZonedDateTime.parse(now)
+                DeadmanBreach.resyncSchedule(t)
+                val jump = DeadmanBreach.jumpToJustBeforeNext(t)
+                assertEquals(ZonedDateTime.parse(opening).minusSeconds(30), t.plusNanos(jump * 1_000_000L), now)
+                // after the jump the schedule keeps that opening (a resync does not skip it)
+                DeadmanBreach.resyncSchedule(t.plusNanos(jump * 1_000_000L))
+                assertEquals(ZonedDateTime.parse(opening), DeadmanBreach.nextOpening, now)
+            }
+            // already within 30 s: no move
+            val close = ZonedDateTime.parse("2026-12-10T09:59:50Z")
+            DeadmanBreach.resyncSchedule(close)
+            assertEquals(0L, DeadmanBreach.jumpToJustBeforeNext(close))
+        } finally {
+            DeadmanBreach.schedule = originalSchedule
+            DeadmanBreach.resyncSchedule()
+        }
+    }
+
+    @Test
     fun `OPSLAAN-GEREEDSCHAP-03 no game rule reads the bare UTC wall clock`() {
         val root = listOf(File("src/main/kotlin"), File("plugins/src/main/kotlin")).first { it.isDirectory }
         val bare = Regex("""LocalDate\.now\((java\.time\.)?ZoneOffset\.UTC\)|ZonedDateTime\.now\((java\.time\.)?ZoneOffset\.UTC\)""")

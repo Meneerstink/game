@@ -8,18 +8,22 @@ import gg.rsmod.plugins.api.TestClock
  *   testclock            -> 'testclock offset=<min>m now=<UTC>'
  *   testclock +2h|+90m|+1d -> moves forward, re-syncs the farming tick, same reply
  *   testclock reset      -> back to the real clock
+ *   testclock breach     -> to 30 s before the next breach opening (OPSLAAN-GEREEDSCHAP/07: a jump OVER an opening skips it,
+ *                           so this is the one way that opens a breach at every hour of the day)
  * Refused outside SharedDataFiles.testServer() (live never moves).
  */
 gg.rsmod.game.CommandServerCommands.handlers["testclock"] = { w, a ->
     val arg = a.getOrNull(0)
+    val breach = gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach
     if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
         "testclock: test server only"
-    } else if (arg != null && arg != "reset" && TestClock.parse(arg) == null) {
-        "usage: testclock [+<n>m|+<n>h|+<n>d|reset]"
+    } else if (arg != null && arg != "reset" && arg != "breach" && TestClock.parse(arg) == null) {
+        "usage: testclock [+<n>m|+<n>h|+<n>d|reset|breach]"
     } else {
         when (arg) {
             null -> Unit
             "reset" -> TestClock.reset()
+            "breach" -> breach.jumpToJustBeforeNext().let { if (it > 0) TestClock.advance(it) }
             else -> TestClock.advance(TestClock.parse(arg)!!)
         }
         if (arg != null) {
