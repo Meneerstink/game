@@ -52,6 +52,8 @@ class FriendsChatSettings(
     var lootShareRank: Int = FriendsChatRank.GUEST,
     /** CoinShare (Friends Chat Setup 1108): drops worth over 100,000 coins are split as coins among the sharers. */
     var coinShare: Boolean = false,
+    /** CLAN-OF-FC-WEG: the lowest rank that may challenge another channel to a Clan War for this channel (default the owner only). */
+    var clanWarsRank: Int = FriendsChatRank.OWNER,
     var friends: MutableSet<String> = HashSet(),
     var ranks: MutableMap<String, Int> = HashMap(),
 )
@@ -211,6 +213,7 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
         channel.add(player)
         player.attr[LAST_CHANNEL] = channel.owner
         broadcastChannelState(channel)
+        player.world.socialHooks.friendsChatJoined?.invoke(player)
         return true
     }
 
@@ -303,6 +306,8 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
     fun setLootShareRank(owner: Player, rank: Int) = update(owner) { lootShareRank = rank }
 
     fun setCoinShare(owner: Player, on: Boolean) = update(owner) { coinShare = on }
+
+    fun setClanWarsRank(owner: Player, rank: Int) = update(owner) { clanWarsRank = rank }
 
     /** ClientProt FRIEND_SETRANK: [owner] gives [friend] a rank (0 = plain friend .. 6 = General). */
     fun setFriendRank(owner: Player, friend: String, rank: Int) {

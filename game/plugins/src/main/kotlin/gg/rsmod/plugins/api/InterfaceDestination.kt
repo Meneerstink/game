@@ -47,7 +47,9 @@ enum class InterfaceDestination(
     SUMMONING_TAB(interfaceId = 662, fixedChildId = 221, resizeChildId = 107),
     FRIENDS_TAB(interfaceId = 550, fixedChildId = 213, resizeChildId = 99),
     FRIEND_CHAT_TAB(interfaceId = 1109, fixedChildId = 214, resizeChildId = 100),
-    CLAN_CHAT_TAB(interfaceId = 1110, fixedChildId = 215, resizeChildId = 101),
+    // CLAN-OF-FC-WEG (owner 2026-12-10 'Clan-tab weg', 'leeg vakje'): the Clan Chat tab 1110 is no longer opened. Client script 1364
+    // shows a tab button and icon only while its slot holds a sub-interface (if_hassub), so the slot stays an empty stone.
+    CLAN_CHAT_TAB(interfaceId = -1, fixedChildId = 215, resizeChildId = 101),
     // CONTROLS-SETTINGS (owner 2026-11-29, design v3): the OSRS Controls Settings panel; the old 667 tab 261 is its "All Settings".
     SETTINGS_TAB(interfaceId = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool.INTERFACE_ID, fixedChildId = 216, resizeChildId = 102),
     EMOTES_TAB(interfaceId = 464, fixedChildId = 217, resizeChildId = 103),

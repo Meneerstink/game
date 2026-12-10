@@ -60,7 +60,8 @@ object CoxPartyTab {
 
     fun open(player: Player, raid: CoxRaid) {
         val iface = CoxInterfaces.of(CoxInterfaces.PARTY_TAB) ?: return
-        player.openInterface(iface, InterfaceDestination.CLAN_CHAT_TAB)
+        // OSRS: the raiding party replaces the chat-channel (Friends Chat) tab; the Clan Chat slot is empty (CLAN-OF-FC-WEG).
+        player.openInterface(iface, InterfaceDestination.FRIEND_CHAT_TAB)
         player.setInterfaceEvents(iface, START, -1..-1, 0x2)
         update(player, raid)
     }
@@ -95,10 +96,11 @@ object CoxPartyTab {
 
     private fun skillTotal(p: Player): Int = (0 until p.skills.maxSkills).sumOf { p.skills.getMaxLevel(it) }
 
-    /** Back to the normal chat-channel tab (1110) when leaving the chambers. */
+    /** Back to the Friends Chat tab (1109) when leaving the chambers; its server-written texts are written again. */
     fun close(player: Player) {
         if (CoxInterfaces.of(CoxInterfaces.PARTY_TAB) == null) return
-        player.openInterface(InterfaceDestination.CLAN_CHAT_TAB)
+        player.openInterface(InterfaceDestination.FRIEND_CHAT_TAB)
+        gg.rsmod.plugins.content.inter.friends.FriendsChatTab.show(player)
     }
 
     fun updateAll(raid: CoxRaid) {

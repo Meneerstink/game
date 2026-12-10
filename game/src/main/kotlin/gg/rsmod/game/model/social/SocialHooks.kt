@@ -22,6 +22,9 @@ class SocialHooks {
     /** A player left their friends chat channel (leave, kick, channel disabled; not logout): LootShare switches off. */
     var friendsChatLeft: ((Player) -> Unit)? = null
 
+    /** A player is now in a friends chat channel (join, rejoin at login): the tab's Join button says Leave (CLAN-OF-FC-WEG). */
+    var friendsChatJoined: ((Player) -> Unit)? = null
+
     /** OPPLAYER9: a clan-invite chat line from (player, inviter) was clicked. */
     var clanInviteClicked: ((Player, Player) -> Unit)? = null
 

@@ -139,23 +139,37 @@ on_timer(CLAN_WAR_TIMER) {
     player.timers[CLAN_WAR_TIMER] = 1
 }
 
+/*
+ * CLAN-OF-FC-WEG (owner 2026-12-10 'Clan Wars via Friends Chat'): the clan system is off; a Clan War team is a Friends Chat channel,
+ * named after its owner. Challenging needs the channel's Clan Wars rank (FriendsChatSettings.clanWarsRank, default the owner).
+ */
+fun warTeam(player: Player): String? = world.friendsChat.channelOf(player)?.owner
+
+fun teamMembers(team: String): List<Player> = world.friendsChat.channelOwnedBy(team)?.members() ?: emptyList()
+
 fun startNegotiation(
     leader: Player,
     opponentName: String,
 ) {
-    val leaderClan = Clans.clanOf(leader)
-    if (leaderClan == null) {
-        leader.filterableMessage("You're not in a clan.")
+    val channel = world.friendsChat.channelOf(leader)
+    val leaderClan = channel?.owner
+    if (channel == null || leaderClan == null) {
+        leader.filterableMessage("You're not in a Friends Chat channel.")
+        return
+    }
+    val mayChallenge = world.friendsChat.settingsOf(leaderClan)?.clanWarsRank ?: gg.rsmod.game.model.social.FriendsChatRank.OWNER
+    if (channel.rankOf(leader) < mayChallenge) {
+        leader.filterableMessage("You do not have a high enough rank to challenge for this Friends Chat channel.")
         return
     }
     val opponent = leader.findOnlinePlayer(opponentName)
-    val opponentClan = opponent?.let { Clans.clanOf(it) }
+    val opponentClan = opponent?.let { warTeam(it) }
     if (opponent == null || opponentClan == null) {
-        leader.filterableMessage("That player isn't online or isn't in a clan.")
+        leader.filterableMessage("That player isn't online or isn't in a Friends Chat channel.")
         return
     }
     if (opponentClan == leaderClan) {
-        leader.filterableMessage("You can't challenge your own clan.")
+        leader.filterableMessage("You can't challenge your own Friends Chat channel.")
         return
     }
     if (ClanWarsMatch.active != null) {
@@ -164,8 +178,8 @@ fun startNegotiation(
     }
     leader.attr[CLAN_WAR_OPPONENT] = opponent.username
     opponent.attr[CLAN_WAR_OPPONENT] = leader.username
-    leader.filterableMessage("You challenge ${opponent.username}'s clan to a Clan War. Use ::clanwarconfigure to set the rules.")
-    opponent.filterableMessage("${leader.username}'s clan has challenged your clan to a Clan War. Use ::clanwarconfigure to set the rules.")
+    leader.filterableMessage("You challenge ${opponent.username}'s channel to a Clan War. Use ::clanwarconfigure to set the rules.")
+    opponent.filterableMessage("${leader.username}'s channel has challenged your channel to a Clan War. Use ::clanwarconfigure to set the rules.")
 }
 
 on_command("clanwarchallenge") {
@@ -210,8 +224,13 @@ on_command("clanwaraccept") {
         return@on_command
     }
     if (other.attr[CLAN_WAR_ACCEPTED_TERMS] == true) {
-        val leaderClan = Clans.clanOf(player)!!
-        val opponentClan = Clans.clanOf(other)!!
+        // Either side may have left its channel since the challenge.
+        val leaderClan = warTeam(player)
+        val opponentClan = warTeam(other)
+        if (leaderClan == null || opponentClan == null || leaderClan == opponentClan) {
+            player.message("Both sides must still be in their own Friends Chat channel.")
+            return@on_command
+        }
         val arena = ClanWarArena.values()[world_random(0, ClanWarArena.values().size - 1)]
         val match = ClanWarsMatch(leaderClan, opponentClan, arena)
         match.rules.addAll(player.attr[PENDING_RULES].orEmpty())
@@ -221,8 +240,8 @@ on_command("clanwaraccept") {
         ClanWarsMatch.active = match
         player.attr.remove(CLAN_WAR_OPPONENT)
         other.attr.remove(CLAN_WAR_OPPONENT)
-        val firstRoster = Clans.onlineMembers(player, leaderClan)
-        val secondRoster = Clans.onlineMembers(player, opponentClan)
+        val firstRoster = teamMembers(leaderClan)
+        val secondRoster = teamMembers(opponentClan)
         firstRoster.forEach { it.filterableMessage("Your clan war has been arranged. Use ::clanwarenter to join.") }
         secondRoster.forEach { it.filterableMessage("Your clan war has been arranged. Use ::clanwarenter to join.") }
     } else {
@@ -237,7 +256,7 @@ on_command("clanwarenter") {
         player.message("There is no arranged Clan War to join.")
         return@on_command
     }
-    val clan = Clans.clanOf(player)
+    val clan = warTeam(player)
     val team =
         when (clan) {
             match.firstClan -> 1
@@ -245,7 +264,7 @@ on_command("clanwarenter") {
             else -> 0
         }
     if (team == 0) {
-        player.message("Your clan isn't part of the arranged Clan War.")
+        player.message("Your Friends Chat channel isn't part of the arranged Clan War.")
         return@on_command
     }
     // Bug search 2026-10-02: this moved a player into the arena from anywhere (out of any fight, through Tele Block).

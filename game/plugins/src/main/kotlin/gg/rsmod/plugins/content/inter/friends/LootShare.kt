@@ -74,6 +74,7 @@ object LootShare {
         player.setVarbit(ACTIVE_VARBIT, 0)
         player.setVarbit(COIN_SHARE_VARBIT, 0)
         if (wasOn && !quiet && player.isOnline) player.message("LootShare is no longer active.")
+        FriendsChatTab.show(player)
     }
 
     /** The LootShare button on the Friends Chat tab. */
@@ -93,6 +94,7 @@ object LootShare {
         player.setVarbit(LOADING_VARBIT, 1)
         val active = isActive(player)
         player.message("You will ${if (active) "stop sharing" else "be able to share"} loot in 2 minutes.")
+        FriendsChatTab.show(player)
         player.world.queue {
             wait(TOGGLE_TICKS)
             // Left the channel (or relogged) meanwhile: disable() already cleared the pending toggle.
@@ -103,6 +105,7 @@ object LootShare {
             val coinShare = chat.channelOf(player)?.let { chat.settingsOf(it.owner)?.coinShare } == true
             player.setVarbit(COIN_SHARE_VARBIT, if (coinShare) 1 else 0)
             player.message(if (now) "LootShare is now active. The CoinShare option is ${if (coinShare) "on" else "off"}." else "LootShare is no longer active.")
+            FriendsChatTab.show(player)
         }
     }
 

@@ -13,7 +13,7 @@ import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool as Ui
  * the client, which builds its right-click menus from the two attack options - RspsAttackOptions in the client):
  *  - [SKULL_PREVENTION]: OSRS Wiki "Settings" - PK Skull Prevention stops every attack that would skull you (Combat.canEngage);
  *  - [PLAYER_ATTACK] / [NPC_ATTACK]: Depends on combat levels / Always right-click / Left-click where available / Hidden.
- * "All Settings" shows the old 667 tab 261 (with a Back button to this panel).
+ * The bottom button opens Chat Setup (982); since 10-12 there is no "All Settings" (old 667 tab 261) any more (TANDWIEL-MENU-OPSCHONEN).
  */
 object ControlsSettings {
     const val SKULL_PREVENTION = "controls.skullPrevention"
@@ -41,7 +41,7 @@ object ControlsSettings {
     /** Events + state after the panel is mounted (login, every reopen). */
     fun afterMount(player: Player) {
         val clickable =
-            (0 until 3).map { Ui.tab(it) } + listOf(Ui.SKULL, Ui.PLAYER_ROW + Ui.ROW_BOX, Ui.NPC_ROW + Ui.ROW_BOX, Ui.ALL_SETTINGS) +
+            (0 until 3).map { Ui.tab(it) } + listOf(Ui.SKULL, Ui.PLAYER_ROW + Ui.ROW_BOX, Ui.NPC_ROW + Ui.ROW_BOX, Ui.CHAT_SETUP) +
                 (0 until 4).map { Ui.button(it) } +
                 Ui.OPTIONS.indices.flatMap { listOf(Ui.option(Ui.PLAYER_LIST, it), Ui.option(Ui.NPC_LIST, it)) }
         clickable.forEach { player.setInterfaceEvents(Ui.INTERFACE_ID, it, -1..-1, OP1) }
@@ -112,6 +112,38 @@ object ControlsSettings {
         ClientHudConfig.push(player)
         closeList(player)
         render(player)
+    }
+
+    /**
+     * 10-12 TANDWIEL-MENU-OPSCHONEN (eigenaar): the profanity filter, chat effects and mouse-buttons switches of the old tab 261 are gone
+     * and fixed for everybody - profanity filter OFF ('Vast UIT'), chat effects ON, two mouse buttons (OSRS standard). Values as the
+     * 667 clientscripts draw them (decoded 10-12): CS2 4143 'filter is currently off' when varbit 8780 = 1; CS2 1265 'Chat effects
+     * (currently off)' when varp 171 = 1, so 0 = on; CS2 1264 'Mouse buttons (currently 2)' when varp 170 != 1, so 0 = two buttons.
+     * Set at every login, so an old save with another value is corrected too.
+     */
+    const val PROFANITY_OFF_VARBIT = 8780
+    const val CHAT_EFFECTS_VARP = 171
+    const val MOUSE_BUTTONS_VARP = 170
+
+    fun applyFixedSettings(player: Player) {
+        if (player.getVarbit(PROFANITY_OFF_VARBIT) != 1) player.setVarbit(PROFANITY_OFF_VARBIT, 1)
+        if (player.getVarp(CHAT_EFFECTS_VARP) != 0) player.setVarp(CHAT_EFFECTS_VARP, 0)
+        if (player.getVarp(MOUSE_BUTTONS_VARP) != 0) player.setVarp(MOUSE_BUTTONS_VARP, 0)
+    }
+
+    /**
+     * Chat Setup (982) in the Settings tab, from the panel's bottom button. 982 now has two tabs, Friend and Private (CLAN-OF-FC-WEG:
+     * no clan chat, guest chat belongs to it); CS2 83 opens the tab in varc 91 (CS2 2670: 0 Private, 1 Clan, 2 Friend, 3 Guest), so it
+     * is set to Private first - a client that last showed Clan or Guest would otherwise open a tab that no longer has a button.
+     */
+    const val CHAT_SETUP_INTERFACE = 982
+    const val CHAT_SETUP_TAB_VARC = 91
+    const val CHAT_SETUP_PRIVATE = 0
+
+    fun openChatSetup(player: Player) {
+        closeList(player)
+        player.setVarc(CHAT_SETUP_TAB_VARC, CHAT_SETUP_PRIVATE)
+        player.openInterface(CHAT_SETUP_INTERFACE, InterfaceDestination.SETTINGS_TAB)
     }
 
     fun toggleAcceptAid(player: Player) {

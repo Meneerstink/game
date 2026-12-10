@@ -64,10 +64,14 @@ object OsrsUiWindowsPort {
     /** The LootShare row's ops, the same order as 1108:26 (op1 No-one .. op8 General+; the server maps op - 2 to the rank). */
     val FC_LOOT_OPS = listOf("No-one", "Any friends", "Recruit+", "Corporal+", "Sergeant+", "Lieutenant+", "Captain+", "General+")
 
-    /** 94 appended components the server uses (append checks them): close button, LootShare text, CoinShare text. */
+    /** CLAN-OF-FC-WEG/06 (owner 10-12): who may challenge for the channel in Clan Wars; op1 Any friends (0) .. op8 Only me (7). */
+    val FC_WAR_OPS = listOf("Any friends", "Recruit+", "Corporal+", "Sergeant+", "Lieutenant+", "Captain+", "General+", "Only me")
+
+    /** 94 appended components the server uses (append checks them): close button, LootShare, CoinShare and Clan Wars texts. */
     const val FC_CLOSE = 50
     const val FC_LOOT = 97
     const val FC_COIN = 108
+    const val FC_WAR = 119
 
     private const val GOSUB_WITH_PARAMS = 40
 
@@ -533,7 +537,7 @@ object OsrsUiWindowsPort {
                 val close = next
                 s(w - 26, 10, 16, 16, 831, ops = listOf("Close"))
                 // [proc,v2_stone_button_filled] 134 on prefix/enter/talk/kick_gfx (145x45) = tradebacking (297, size minus 2, centred) +
-                // v2_stone_button,0..7 (913-920), as 451's filter button; the two extra rows (LootShare, CoinShare: 145x26) the same.
+                // v2_stone_button,0..7 (913-920), as 451's filter button; the three extra rows (LootShare, CoinShare, Clan Wars: 145x19) the same.
                 fun stoneButton(p: Int, bw: Int, bh: Int) {
                     s(0, 0, 2, 2, 297, p, 1, 1, 1, 1)
                     s(0, 0, 9, 9, 913, p); s(bw - 9, 0, 9, 9, 914, p)
@@ -551,15 +555,16 @@ object OsrsUiWindowsPort {
                         o.noClickThrough, o.sprite, o.tiling, o.opacity, o.font, o.text, o.lineHeight, o.alignX, o.alignY, o.shadow, 0xffffff,
                         o.filled, o.lineWidth, o.ops, o.opBase)
                 }
-                // The two extra rows in the place of the instructions text (94:8, hidden): 26 high, one line '<label>: <value>'.
+                // The extra rows in the place of the instructions text (94:8, hidden), one line '<label>: <value>' each: LootShare,
+                // CoinShare (owner 09-12) and Clan Wars (CLAN-OF-FC-WEG/06, owner 10-12). Panel 7 is 256 high and the four OSRS
+                // buttons end at 195, so three rows of 19 (199/218/237) fill the rest; p11 (494) fits one line in 19.
                 patch(8, hidden = true)
                 val extra = next
-                for ((row, opsList) in listOf(200 to FC_LOOT_OPS, 230 to listOf("Toggle CoinShare"))) {
+                for ((row, opsList) in listOf(199 to FC_LOOT_OPS, 218 to listOf("Toggle CoinShare"), 237 to FC_WAR_OPS)) {
                     val layer = next
-                    add(C(next++, 0, 0, row, 0, 26, 7, 1, 0, 1, 0, false))
-                    stoneButton(layer, 145, 26)
-                    // p12 (495): b12 wrapped "LootShare: Any friends" onto two lines in the 145 wide row (testclient 10-12).
-                    add(C(next++, 4, 0, row, 0, 26, 7, 1, 0, 1, 0, false, font = font(495), text = "", alignX = 1, alignY = 1, shadow = true,
+                    add(C(next++, 0, 0, row, 0, 19, 7, 1, 0, 1, 0, false))
+                    stoneButton(layer, 145, 19)
+                    add(C(next++, 4, 0, row, 0, 19, 7, 1, 0, 1, 0, false, font = font(494), text = "", alignX = 1, alignY = 1, shadow = true,
                         colour = 0xffffff, ops = opsList))
                 }
                 // Sort header (94:25 Name / 94:26 Rank): static p11 labels; the sorting itself (chatchannel_setup_sortbutton) is not rebuilt.
@@ -572,10 +577,11 @@ object OsrsUiWindowsPort {
                     OsrsInterfacePortTool.LOCAL_COMPONENT - 29)
                 val t = list.indexOfFirst { it.id == 30 }
                 list[t].let { o -> list[t] = C(o.id, 0, 0, 0, w, h, o.parent, 0, 0, 1, 1, false) }
-                check(extra + 22 == sort) { "94 extra rows ${sort - extra}" }
-                check(close == FC_CLOSE && extra + 10 == FC_LOOT && extra + 21 == FC_COIN) { "94 ids close=$close extra=$extra" }
+                check(extra + 33 == sort) { "94 extra rows ${sort - extra}" }
+                check(close == FC_CLOSE && extra + 10 == FC_LOOT && extra + 21 == FC_COIN && extra + 32 == FC_WAR) { "94 ids close=$close extra=$extra" }
                 extras += "stoneborder frame=$frame..${close - 1} close=$close (op Close) | stone buttons $buttons..${extra - 1} | " +
-                    "loot row layer=$extra text=${extra + 10} | coin row layer=${extra + 11} text=${extra + 21} | sort labels $sort..${sort + 1} | " +
+                    "loot row layer=$extra text=${extra + 10} | coin row layer=${extra + 11} text=${extra + 21} | " +
+                    "clan wars row layer=${extra + 22} text=${extra + 32} | sort labels $sort..${sort + 1} | " +
                     "list 28 onLoad friend list (scrollbar 29, tooltip 30)"
                 reports += "94 stone button hover (v2_stone_button_out_filled), sort buttons and the instructions text (94:8, replaced by " +
                     "the LootShare/CoinShare rows) not rebuilt; the friend rows are 667's (1895)"

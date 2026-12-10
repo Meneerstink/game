@@ -13,6 +13,7 @@ on_login {
     // 29-11 (nalopen instellingen): login handlers run in plugin order - this one ran before AcceptAid's, so the Accept Aid button
     // showed 'off' after login while varp 427 was on. applyDefault is idempotent (once per account), so apply it here first.
     gg.rsmod.plugins.content.mechanics.aid.AcceptAid.applyDefault(player)
+    ControlsSettings.applyFixedSettings(player)
     ControlsSettings.afterMount(player)
 }
 
@@ -38,6 +39,6 @@ on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.RUN) {
 on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.HOUSE) { gg.rsmod.plugins.content.areas.poh.HouseOptions.open(player) }
 on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.KEYS) { KeybindingUi.open(player) }
 
-// All Settings = the old 667 tab; its Back button (appended by the tool) returns here.
-on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.ALL_SETTINGS) { player.openInterface(Ui.OLD_TAB, InterfaceDestination.SETTINGS_TAB) }
-on_button(interfaceId = Ui.OLD_TAB, component = Ui.BACK) { ControlsSettings.open(player) }
+// 10-12 TANDWIEL-MENU-OPSCHONEN (eigenaar, mock v5 B): the bottom button is Chat Setup (982); All Settings (the old tab 261) is gone.
+// 982's Back/close button (982:5) returns here (settings_tab.plugin.kts).
+on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.CHAT_SETUP) { ControlsSettings.openChatSetup(player) }

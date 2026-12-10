@@ -100,12 +100,14 @@ object ClientHudConfig {
      * The fourteen tabs of the OSRS Keybinding window (interface 121, KeybindingInterfaceImportTool.ROWS) in its order, with the
      * OSRS defaults (OSRS Wiki "Shortcut keys"). 667 has no Account Management tab: its row (OSRS F9) is the 667 Friends Chat
      * tab; the OSRS chat-channel row is the 667 Clan Chat tab. The client maps each tab to its gameframe slot.
+     * CLAN-OF-FC-WEG/08 (owner 2026-12-10, clan tab gone = empty slot): F7 (OSRS chat-channel, whose tab holds the Friends Chat)
+     * opens the Friends Chat; the Clan Chat row is unbound and F9 (Account Management in OSRS) is free.
      */
     val KEYBIND_TABS: List<Pair<String, String>> =
         listOf(
             "combat" to "F1", "skills" to "F2", "quests" to "F3", "inventory" to "ESC", "equipment" to "F4",
-            "prayer" to "F5", "magic" to "F6", "friends" to "F8", "friendschat" to "F9", "logout" to "NONE",
-            "settings" to "F10", "emotes" to "F11", "clanchat" to "F7", "music" to "F12",
+            "prayer" to "F5", "magic" to "F6", "friends" to "F8", "friendschat" to "F7", "logout" to "NONE",
+            "settings" to "F10", "emotes" to "F11", "clanchat" to "NONE", "music" to "F12",
         )
 
     val SETTINGS: List<Setting> =

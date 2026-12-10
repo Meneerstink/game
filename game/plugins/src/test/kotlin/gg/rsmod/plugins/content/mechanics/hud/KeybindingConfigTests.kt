@@ -16,14 +16,14 @@ class KeybindingConfigTests {
         assertEquals("F4", defaults["equipment"])
         assertEquals("F5", defaults["prayer"])
         assertEquals("F6", defaults["magic"])
-        assertEquals("F7", defaults["clanchat"])
+        // CLAN-OF-FC-WEG/08: the clan tab is an empty slot; F7 (OSRS chat-channel) opens the Friends Chat.
+        assertEquals("NONE", defaults["clanchat"])
         assertEquals("F8", defaults["friends"])
         assertEquals("F10", defaults["settings"])
         assertEquals("F11", defaults["emotes"])
         assertEquals("F12", defaults["music"])
         assertEquals("NONE", defaults["logout"])
-        // 667 has no Account Management tab: its row (OSRS F9) is the 667 Friends Chat tab.
-        assertEquals("F9", defaults["friendschat"])
+        assertEquals("F7", defaults["friendschat"])
         assertEquals(14, ClientHudConfig.KEYBIND_TABS.size)
         ClientHudConfig.KEYBIND_TABS.forEach { (tab, key) ->
             val setting = ClientHudConfig.setting("keybinding.$tab")!!

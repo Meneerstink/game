@@ -7,6 +7,7 @@ import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool as ControlsUi
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.Spellbook
 import gg.rsmod.plugins.api.cfg.Items
@@ -25,7 +26,7 @@ import gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance
 
 /**
  * `conform systems acceptaid | potionshare` (owner 2026-10-01: "alles wat niet gelukt is doen"). Real packets only.
- * - acceptaid: Accept Aid (varp 427) starts on, the Options button 261:7 switches it, Vengeance Other / Heal Other / Energy Transfer
+ * - acceptaid: Accept Aid (varp 427) starts on, the Controls Settings Accept Aid button (1258) switches it, Vengeance Other / Heal Other / Energy Transfer
  *   / Teleother are refused while it is off (AcceptAid), work again when it is on; the login default is applied once per account.
  * - potionshare: Boost Potion Share on a Super strength(4): the caster and the Accept Aid player in the 3x3 are boosted, the one with
  *   Accept Aid off and the one two tiles away are not, one dose is used per recipient (RuneScape Wiki; PotionShare). Stat Restore Pot
@@ -92,9 +93,9 @@ object AidScenarios {
             Spellbooks.select(p, Spellbook.LUNAR)
         }
         run.check(e, "Accept Aid starts on (login default)", b.getVarp(AcceptAid.VARP), "owner 2026-10-01: default on" to AcceptAid.ON)
-        Bots.button(b, 261, 7)
+        Bots.button(b, ControlsUi.INTERFACE_ID, ControlsUi.ACCEPT_AID)
         wait(1)
-        run.check(e, "Options 261:7 switches it off", b.getVarp(AcceptAid.VARP), "clientscript 1269: 0 = off" to 0)
+        run.check(e, "Controls Settings Accept Aid switches it off", b.getVarp(AcceptAid.VARP), "clientscript 1269: 0 = off" to 0)
 
         val c1 = run.world.currentCycle
         spellOnPlayer(a, b, 430, SpellbookData.VENGEANCE_OTHER.component)
@@ -125,9 +126,9 @@ object AidScenarios {
         run.expectTrue(e, "Teleother refused while off", saw(run, "AA", c4, AcceptAid.TELEOTHER_REFUSED), msgs(run, "AA", c4).take(3).toString())
         Spellbooks.select(a, Spellbook.LUNAR)
 
-        Bots.button(b, 261, 7)
+        Bots.button(b, ControlsUi.INTERFACE_ID, ControlsUi.ACCEPT_AID)
         wait(1)
-        run.check(e, "Options 261:7 switches it on again", b.getVarp(AcceptAid.VARP), "clientscript 1269: 1 = on" to AcceptAid.ON)
+        run.check(e, "Controls Settings Accept Aid switches it on again", b.getVarp(AcceptAid.VARP), "clientscript 1269: 1 = on" to AcceptAid.ON)
         spellOnPlayer(a, b, 430, SpellbookData.VENGEANCE_OTHER.component)
         wait(3)
         run.expectTrue(e, "Vengeance Other works while on", Vengeance.isActive(b), "not venged")

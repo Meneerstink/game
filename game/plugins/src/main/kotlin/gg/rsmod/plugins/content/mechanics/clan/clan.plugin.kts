@@ -5,18 +5,27 @@ package gg.rsmod.plugins.content.mechanics.clan
  * through the game module's SocialHooks ("//" own clan, "///" guest clan, clan quick chat, guest kick). The Clan Chat tab (1110)
  * buttons: Clan Details (76), Clan Settings (80), Join Clan Channel (85 / 95), Leave Clan (115).
  */
-world.socialHooks.clanTalk = { player, text -> Clans.talk(player, text, guest = false) }
-world.socialHooks.clanGuestTalk = { player, text -> Clans.talk(player, text, guest = true) }
-world.socialHooks.clanQuickChat = { player, payload -> Clans.talkQuickChat(player, payload) }
-world.socialHooks.clanGuestQuickChat = { player, payload -> Clans.talkQuickChat(player, payload, guest = true) }
-world.socialHooks.clanKick = { player, affined, name -> Clans.kickGuest(player, affined, name) }
-world.socialHooks.isClanmate = { observer, other -> Clans.sameClan(observer, other) }
-world.socialHooks.clanBanFromChannel = { player, name -> Clans.ban(player, name) }
+/*
+ * CLAN-OF-FC-WEG (owner 2026-12-10 'Clan-tab weg', Friends Chat + LootShare/CoinShare stay): the clan system is switched off, not
+ * removed. The Clan Chat tab (1110) is no longer opened (InterfaceDestination.CLAN_CHAT_TAB, the client hides an empty slot's tab
+ * button), nobody connects to a clan channel at login, "//" and "///" answer "You are not in a clan channel" (MessagePublicHandler
+ * with no hook) and nobody is drawn as a clanmate. Saved clans (clans.json, the player's clan attribute) stay untouched: switching
+ * [Clans.ENABLED] back on restores everything. Clan Wars and the ToA "Friends/Clan" filter use the Friends Chat channel instead.
+ */
+if (Clans.ENABLED) {
+    world.socialHooks.clanTalk = { player, text -> Clans.talk(player, text, guest = false) }
+    world.socialHooks.clanGuestTalk = { player, text -> Clans.talk(player, text, guest = true) }
+    world.socialHooks.clanQuickChat = { player, payload -> Clans.talkQuickChat(player, payload) }
+    world.socialHooks.clanGuestQuickChat = { player, payload -> Clans.talkQuickChat(player, payload, guest = true) }
+    world.socialHooks.clanKick = { player, affined, name -> Clans.kickGuest(player, affined, name) }
+    world.socialHooks.isClanmate = { observer, other -> Clans.sameClan(observer, other) }
+    world.socialHooks.clanBanFromChannel = { player, name -> Clans.ban(player, name) }
+}
 
 val CLAN_TAB = 1110
 
 on_login {
-    Clans.connect(player)
+    if (Clans.ENABLED) Clans.connect(player)
 }
 
 on_logout {

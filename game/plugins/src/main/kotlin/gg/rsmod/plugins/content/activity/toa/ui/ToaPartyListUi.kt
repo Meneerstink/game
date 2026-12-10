@@ -110,12 +110,15 @@ object ToaPartyListUi {
         }
     }
 
-    /** Friends/Clan Only: the leader is on [player]'s friends list or in the same clan (Clans.clanOf). */
+    /**
+     * Friends/Clan Only: the leader is on [player]'s friends list or in the same chat channel. CLAN-OF-FC-WEG (owner 2026-12-10): the
+     * clan system is off, so 'clan' is the Friends Chat channel (OSRS: this filter means the chat-channel too).
+     */
     private fun friendOrClan(player: Player, leader: Player): Boolean {
         if (leader.uid == player.uid) return true
         val display = gg.rsmod.util.Misc.formatForDisplay(leader.username)
         if (player.friends.any { gg.rsmod.util.Misc.formatForDisplay(it).equals(display, ignoreCase = true) }) return true
-        val clan = gg.rsmod.plugins.content.mechanics.clan.Clans.clanOf(player)
-        return clan != null && clan == gg.rsmod.plugins.content.mechanics.clan.Clans.clanOf(leader)
+        val channel = player.world.friendsChat.channelOf(player)
+        return channel != null && channel === player.world.friendsChat.channelOf(leader)
     }
 }

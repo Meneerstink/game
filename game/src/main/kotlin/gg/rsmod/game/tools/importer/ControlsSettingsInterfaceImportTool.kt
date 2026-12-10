@@ -102,11 +102,11 @@ object ControlsSettingsInterfaceImportTool {
     val HOUSE get() = button(2)
     val KEYS get() = button(3)
 
-    /** All Settings: +0 layer (op), +1..+9 stone pieces, +10 label. */
-    val ALL_SETTINGS = button(4)
+    /** Chat Setup (All Settings until 10-12): +0 layer (op), +1..+9 stone pieces, +10 label. Same component, so saves/tests keep it. */
+    val CHAT_SETUP = button(4)
 
     /** Dropdown list: +0 layer (hidden), +1 fill, +2 outline, then per option +0 layer (op Select) +1 text. */
-    val PLAYER_LIST = ALL_SETTINGS + 11
+    val PLAYER_LIST = CHAT_SETUP + 11
     val NPC_LIST get() = PLAYER_LIST + LIST_SIZE
     const val OPTION_H = 16
     val OPTIONS = listOf("Depends on combat levels", "Always right-click", "Left-click where available", "Hidden")
@@ -120,14 +120,20 @@ object ControlsSettingsInterfaceImportTool {
     const val BOX_X = 3
     const val BOX_Y = 54
     const val BOX_W = 184
-    const val BOX_H = 170
+    const val BOX_H = 171 // 10-12 TANDWIEL-MENU-OPSCHONEN (mock v5 B, eigenaar akkoord): the box ends at 225 like OSRS 116
     const val ROW_X = 9
     const val ROW_W = 172
-    const val SKULL_Y = 60
-    const val PLAYER_Y = 86
-    const val NPC_Y = 126
+
+    // 10-12: the three rows spread evenly between the box top (+6) and the button row (mock v5 B)
+    const val SKULL_Y = 64
+    const val PLAYER_Y = 92
+    const val NPC_Y = 134
     const val DROP_H = 20
-    const val BUTTON_Y = 172
+
+    /** OSRS 116: a 168-wide row of four 40px buttons 2 apart, centred in the box, 10 above its bottom edge. */
+    const val BUTTON_Y = 175
+    const val BUTTON_X = 12
+    const val BUTTON_STEP = 42
     const val LIST_H = 4 * OPTION_H + 4
 
     /** The row's box is 17 below its label; the list opens right under the box. */
@@ -193,7 +199,7 @@ object ControlsSettingsInterfaceImportTool {
         b.dropdownRow(NPC_ROW, NPC_Y, "NPC 'Attack' options:")
         BUTTON_OPS.forEachIndexed { i, op ->
             val base = button(i)
-            b.layer(base, 10 + i * 44, BUTTON_Y, 40, 40, 0, ops = listOf(op))
+            b.layer(base, BUTTON_X + i * BUTTON_STEP, BUTTON_Y, 40, 40, 0, ops = listOf(op))
             b.graphic(base + 1, 0, 0, 40, 40, base, STONE)
             b.graphic(base + BUTTON_ON, 0, 0, 40, 40, base, STONE_ON)
             when (i) {
@@ -203,9 +209,11 @@ object ControlsSettingsInterfaceImportTool {
             }
             b.text(base + BUTTON_TEXT, 0, 23, 40, 14, base, fonts.p11, if (i == 1) "100%" else "", colour = ORANGE)
         }
-        b.layer(ALL_SETTINGS, 20, 228, 150, 30, 0, ops = listOf("All Settings"))
-        b.stoneButton(ALL_SETTINGS + 1, 150, 30, ALL_SETTINGS, 913)
-        b.text(ALL_SETTINGS + 10, 0, 0, 150, 30, ALL_SETTINGS, fonts.b12, "All Settings")
+        // 10-12 (eigenaar: Chat Setup in het tandwielmenu, All Settings weg): OSRS 116:32 place and size (140x30, centred, 3 above
+        // the bottom), now opening Chat Setup (982) instead of the old tab 261.
+        b.layer(CHAT_SETUP, 25, 228, 140, 30, 0, ops = listOf("Chat Setup"))
+        b.stoneButton(CHAT_SETUP + 1, 140, 30, CHAT_SETUP, 913)
+        b.text(CHAT_SETUP + 10, 0, 0, 140, 30, CHAT_SETUP, fonts.b12, "Chat Setup")
         b.list(PLAYER_LIST, listY(PLAYER_Y), "Player 'Attack' options")
         b.list(NPC_LIST, listY(NPC_Y), "NPC 'Attack' options")
         return b.done(COUNT)

@@ -34,6 +34,12 @@ object OsrsInterfacePortTool {
     val TARGETS = OsrsItemImportTool.TARGETS
     // CoX 15-11: the raid's own decode/report/table ('cox' as the group list) - a CoX run must never read or merge into the ToA files.
     private var raid = "toa"
+
+    /**
+     * ToA party list filter button (772:65). OSRS "Friends/Clan Only"; CLAN-OF-FC-WEG/02+07 (owner 2026-12-10 'Clan only -> Friends chat
+     * only'): the clan system is off, so the filter is friends OR the same Friends Chat channel (ToaPartyListUi.friendOrClan).
+     */
+    const val FILTER_LABEL = "Friends/FC Only"
     val JSON get() = File(RspsPaths.root(when (raid) {
         "dmm2" -> "docs/dmm2-research/dmm2-interfaces.json"
         "cox" -> "team/dossiers/COX-notities/cache/interfaces.json"
@@ -610,8 +616,8 @@ object OsrsInterfacePortTool {
             val refresh = stoneButton(63, 0, 0, 116, 32, 0, 0, "Refresh")
             val make = stoneButton(64, 0, 0, 116, 32, 0, 0, "Make Party")
             val mine = stoneButton(64, 0, 0, 116, 32, 0, 0, "My Party", hidden = true)
-            val filterOut = stoneButton(65, 0, 0, 116, 32, 0, 0, "Friends/Clan Only")
-            val filterIn = stoneButton(65, 0, 0, 116, 32, 0, 0, "Friends/Clan Only", pressed = true, hidden = true)
+            val filterOut = stoneButton(65, 0, 0, 116, 32, 0, 0, FILTER_LABEL)
+            val filterIn = stoneButton(65, 0, 0, 116, 32, 0, 0, FILTER_LABEL, pressed = true, hidden = true)
             extras += "buttons (script1558, 11 components each, layer = click target) refresh=$refresh make=$make mine=$mine filterOut=$filterOut filterIn=$filterIn"
         }
         if (group == 777) {

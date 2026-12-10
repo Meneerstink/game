@@ -752,9 +752,16 @@ object SystemsSuite : Conformance.Suite {
         run.check("social", "FC: outsider hears nothing", received(run, "SC", c1, "MessageFriendChannel"), "no leak" to 0)
         // Clan: A founds, B is invited and accepts; C listens as a guest.
         val clans = gg.rsmod.plugins.content.mechanics.clan.Clans
-        listOf(b, c).forEach { if (clans.clanOf(it) != null) clans.leave(it) }
+        listOf(b, c).forEach { if (clans.ENABLED && clans.clanOf(it) != null) clans.leave(it) }
         val clanName = clans.clanOf(a) ?: "Conf${run.world.currentCycle % 100000}"
-        if (clans.clanOf(a) != null || clans.create(a, clanName)) {
+        if (!clans.ENABLED) {
+            // CLAN-OF-FC-WEG (owner 10-12): the clan system is off - '//' reaches no channel, nothing goes out as a clan line.
+            val c2 = run.world.currentCycle
+            say(a, "//three")
+            say(b, "//three")
+            wait(2)
+            run.check("social", "clan off: '//' sends no clan line", received(run, "SA", c2, "MessageClanChannel"), "none" to 0)
+        } else if (clans.clanOf(a) != null || clans.create(a, clanName)) {
             clans.recruit(a, b)
             clans.takeInvite(b, a)?.let { clans.acceptInvite(b, it.name) }
             run.expectTrue("social", "clan invite accepted", clans.clanOf(b) == clanName, "B clan=${clans.clanOf(b)}")
@@ -947,32 +954,30 @@ object SystemsSuite : Conformance.Suite {
         Bots.button(a, 751, 31, option = 2)
         wait(1)
         run.check(e, "Game: All -> varbit 6161", a.getVarbit(6161), "CS2 184" to 0)
-        // Options tab toggles (261): profanity 1438, chat effects 171, mouse buttons 170, accept aid 427.
-        for ((component, varp) in listOf(3 to 1438, 4 to 171, 6 to 170, 7 to 427)) {
-            val before = a.getVarp(varp)
-            Bots.button(a, 261, component)
-            wait(1)
-            run.expectTrue(e, "261:$component toggles varp $varp", a.getVarp(varp) != before, "before=$before after=${a.getVarp(varp)}")
-            Bots.button(a, 261, component)
-            wait(1)
-            run.check(e, "261:$component toggles back", a.getVarp(varp), "toggle" to before)
-        }
-        // Chat Setup (982): opened from 261:5, clan colour 982:20 (value 3), private split 982:52 (value 4), No split 982:41.
-        Bots.button(a, 261, 5)
+        // 10-12 TANDWIEL-MENU-OPSCHONEN: the old Options tab 261 is gone; its profanity / chat effects / mouse switches are fixed at
+        // login (profanity off = varbit 8780 1, chat effects on = varp 171 0, two mouse buttons = varp 170 0).
+        val cs = gg.rsmod.plugins.content.inter.gameframe.ControlsSettings
+        run.check(e, "profanity filter fixed off", a.getVarbit(cs.PROFANITY_OFF_VARBIT), "CS2 4143 'currently off'" to 1)
+        run.check(e, "chat effects fixed on", a.getVarp(cs.CHAT_EFFECTS_VARP), "CS2 1265 on" to 0)
+        run.check(e, "mouse buttons fixed 2", a.getVarp(cs.MOUSE_BUTTONS_VARP), "CS2 1264 'currently 2'" to 0)
+        // Chat Setup (982): opened from the Controls Settings button, Friends Chat colour 982:75 (value 3), private split 982:52 (value 4),
+        // No split 982:41; Back (982:5) returns to Controls Settings 1258.
+        val ui = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool
+        Bots.button(a, ui.INTERFACE_ID, ui.CHAT_SETUP)
         wait(1)
-        run.expectTrue(e, "261:5 opens Chat Setup 982", a.interfaces.isVisible(982), "982 visible")
-        Bots.button(a, 982, 20)
+        run.expectTrue(e, "1258 Chat Setup opens 982", a.interfaces.isVisible(982), "982 visible")
+        Bots.button(a, 982, 75)
         Bots.button(a, 982, 52)
         wait(1)
-        run.check(e, "982:20 clan chat colour -> varbit 3612", a.getVarbit(3612), "CS2 83" to 3)
+        run.check(e, "982:75 friends chat colour -> varbit 9188", a.getVarbit(9188), "CS2 83" to 3)
         run.check(e, "982:52 private chat colour -> varp 287", a.getVarp(287), "CS2 83" to 4)
         Bots.button(a, 982, 41)
-        Bots.button(a, 982, 17)
+        Bots.button(a, 982, 72)
         wait(1)
         run.check(e, "982:41 No split -> varp 287", a.getVarp(287), "CS2 2735" to 0)
         Bots.button(a, 982, 5)
         wait(1)
-        run.expectTrue(e, "982:5 back to Options 261", a.interfaces.isVisible(261), "261 visible")
+        run.expectTrue(e, "982:5 back to Controls Settings 1258", a.interfaces.isVisible(ui.INTERFACE_ID), "1258 visible")
     }
 
     private suspend fun QueueTask.options(
@@ -1075,6 +1080,11 @@ object SystemsSuite : Conformance.Suite {
 
         // -- Clan Chat tab (1110).
         val clans = gg.rsmod.plugins.content.mechanics.clan.Clans
+        if (!clans.ENABLED) {
+            // CLAN-OF-FC-WEG (owner 10-12 'Clan-tab weg', 'leeg vakje'): 1110 is never opened, so the client hides its tab button.
+            run.expectTrue(e, "clan tab gone: 1110 not open", !a.interfaces.isVisible(1110), "1110 open")
+            return
+        }
         val screens = gg.rsmod.plugins.content.mechanics.clan.ClanScreens
         val S = gg.rsmod.plugins.content.mechanics.clan.ClanSettingsInterface
         if (clans.clanOf(a) != null) clans.leave(a)

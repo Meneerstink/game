@@ -1,47 +1,13 @@
 package gg.rsmod.plugins.content.inter.gameframe
 
-/**
- * The settings tab's four toggles.
- *
- * Each of these components bakes `op1=IF_BUTTON1` into the cache, so the clicks were already
- * reaching the server; nothing was listening, which is why only the graphics and audio buttons
- * appeared to respond. The client redraws each switch from a varp of its own - the component's
- * `varpTriggers`, read with
- * `./gradlew :game:runInterfaceHookProbeTool --args="../data/cache interface 261"` - so setting that
- * varp is the whole of the fix, and because non-zero varps are written to the player's save the
- * setting also survives a logout.
- *
- * Component 8 `Open House Options` opens the House Options panel 398 (areas/poh/house_options.plugin.kts).
+/*
+ * 10-12 TANDWIEL-MENU-OPSCHONEN (eigenaar): the old 667 Options tab 261 ('All Settings') is gone - no route opens it any more. Its
+ * profanity / chat effects / mouse buttons switches are fixed values (ControlsSettings.applyFixedSettings), Accept Aid, House Options
+ * and Key Bindings are buttons of the Controls Settings panel 1258, graphics and audio its Display/Audio tabs, the Adventurer's Log
+ * button is removed (owner). Chat Setup (982) is opened from 1258 (ControlsSettings.openChatSetup); its Back button returns there.
  */
-private val TOGGLES =
-    mapOf(
-        3 to 1438, // Toggle Profanity Filter
-        4 to 171, // Toggle Chat Effects
-        6 to 170, // Toggle Number of Mouse Buttons
-        7 to 427, // Toggle Accept Aid
-    )
-
-TOGGLES.forEach { (component, varp) ->
-    on_button(interfaceId = 261, component = component) {
-        player.toggleVarp(varp)
-    }
-}
-
-on_button(interfaceId = 261, component = 14) {
-    player.openInterface(interfaceId = 742, dest = InterfaceDestination.MAIN_SCREEN)
-}
-
-on_button(interfaceId = 261, component = 16) {
-    player.openInterface(interfaceId = 743, dest = InterfaceDestination.MAIN_SCREEN)
-}
-
-/**
- * `Adventurer's Log Options`. Interface 623 is the page behind it - it is the only other place in
- * the cache that mentions the Adventurer's Log (component 66 reads "Adventurers Log Settings"),
- * found with `runInterfaceHookProbeTool --args="../data/cache search adventurer"`.
- */
-on_button(interfaceId = 261, component = 18) {
-    player.openInterface(interfaceId = 623, dest = InterfaceDestination.MAIN_SCREEN)
+on_button(982, 5) {
+    ControlsSettings.open(player)
 }
 
 /**
@@ -55,14 +21,6 @@ AdventurersLogSettings.SWITCHES.keys.forEach { component ->
 }
 
 gg.rsmod.plugins.api.ext.PaneMountHooks.register(AdventurersLogSettings.INTERFACE_ID) { p -> AdventurersLogSettings.hideRemovedRows(p) }
-
-on_button(261, 5) {
-    player.openInterface(982, InterfaceDestination.SETTINGS_TAB)
-}
-
-on_button(982, 5) {
-    player.openInterface(261, InterfaceDestination.SETTINGS_TAB)
-}
 
 /*
  * Chat Setup (982) colour buttons (owner 2026-09-24: "Zorg al onze tandwiel instellingen in game correct werken"). Every "Select

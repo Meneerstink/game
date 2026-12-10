@@ -161,9 +161,13 @@ class OsrsUiWindowsPortTests {
         assertEquals("Chat-channel Setup", c.getValue(OsrsUiWindowsPort.FC_CLOSE - 12).text)
         assertEquals(OsrsUiWindowsPort.FC_LOOT_OPS, c.getValue(OsrsUiWindowsPort.FC_LOOT).ops)
         assertEquals(listOf("Toggle CoinShare"), c.getValue(OsrsUiWindowsPort.FC_COIN).ops)
-        assertEquals(7, c.getValue(OsrsUiWindowsPort.FC_LOOT).parent); assertEquals(200, c.getValue(OsrsUiWindowsPort.FC_LOOT).y)
-        assertEquals(230, c.getValue(OsrsUiWindowsPort.FC_COIN).y)
-        assertTrue(c.getValue(8).hidden, "instructions make room for the two rows")
+        assertEquals(OsrsUiWindowsPort.FC_WAR_OPS, c.getValue(OsrsUiWindowsPort.FC_WAR).ops)
+        assertEquals("Only me", OsrsUiWindowsPort.FC_WAR_OPS[7], "op8 = rank 7 = owner (FriendsChat.setClanWarsRank(op - 1))")
+        assertEquals(7, c.getValue(OsrsUiWindowsPort.FC_LOOT).parent); assertEquals(199, c.getValue(OsrsUiWindowsPort.FC_LOOT).y)
+        assertEquals(218, c.getValue(OsrsUiWindowsPort.FC_COIN).y); assertEquals(237, c.getValue(OsrsUiWindowsPort.FC_WAR).y)
+        // CLAN-OF-FC-WEG/06: three rows of 19 end inside panel 7 (256 high).
+        assertTrue(c.getValue(OsrsUiWindowsPort.FC_WAR).y + c.getValue(OsrsUiWindowsPort.FC_WAR).h <= 256, "clan wars row inside the panel")
+        assertTrue(c.getValue(8).hidden, "instructions make room for the three rows")
         assertEquals(listOf(OsrsUiWindowsPort.FRIENDLIST_SOURCES.keys.first(), DeathsOfficeInterfaceImportTool.EVENT_COM,
             OsrsInterfacePortTool.LOCAL_COMPONENT - 29), c.getValue(28).onLoad)
         assertEquals(480 to 305, c.getValue(30).w to c.getValue(30).h, "tooltip layer as 1108:34")

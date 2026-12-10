@@ -158,6 +158,9 @@ enum class ClanPermission(val varc: Int, val row: Int) {
  * The registry stays the flat text file `data/clans.txt` (clan|name|talk|kick|guests, member|clan|name|RANK).
  */
 object Clans {
+    /** CLAN-OF-FC-WEG (owner 2026-12-10): the clan system is off - no tab, no channel, no clanmates; saves keep their clan. */
+    const val ENABLED = false
+
     val CLAN_ATTR = AttributeKey<String>(persistenceKey = "clan_name")
 
     private val clans = ConcurrentHashMap<String, Clan>()

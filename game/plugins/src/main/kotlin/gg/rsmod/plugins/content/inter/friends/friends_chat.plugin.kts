@@ -23,6 +23,9 @@ val KICK = if (OSRS != null) 19 else 25
 val LOOT = if (OSRS != null) W.FC_LOOT else 26
 val COIN = if (OSRS != null) W.FC_COIN else 33
 val CLOSE = if (OSRS != null) W.FC_CLOSE else 3
+
+// CLAN-OF-FC-WEG/06: who may challenge for the channel in Clan Wars (only in the OSRS window; the old 1108 has no row for it).
+val WAR = if (OSRS != null) W.FC_WAR else -1
 val FRIEND_LIST = 28
 
 /** IF_BUTTON1..9 opcodes (ClientProt) -> op index. */
@@ -39,6 +42,7 @@ fun refresh(player: Player) {
     if (OSRS != null) {
         player.setComponentText(SETUP, LOOT, "<col=ff981f>LootShare:</col> $lootText")
         player.setComponentText(SETUP, COIN, "<col=ff981f>CoinShare:</col> ${if (s?.coinShare == true) "On" else "Off"}")
+        player.setComponentText(SETUP, WAR, "<col=ff981f>Clan Wars:</col> ${FriendsChatRank.label(s?.clanWarsRank ?: FriendsChatRank.OWNER)}")
     } else {
         player.setComponentText(SETUP, LOOT, lootText)
     }
@@ -56,6 +60,7 @@ on_button(interfaceId = TAB, component = 33) {
         player.setInterfaceEvents(SETUP, KICK, -1..-1, 0x3f0)
         player.setInterfaceEvents(SETUP, LOOT, -1..-1, 0x1fe)
         player.setInterfaceEvents(SETUP, COIN, -1..-1, 0x2)
+        player.setInterfaceEvents(SETUP, WAR, -1..-1, 0x1fe)
         // The friend rows are dynamic children of the list 94:28 (copied 1895: cc_setop 1..7 = Not in Friends Chat, Recruit..General);
         // their ops only show with events on those slots. The rank itself goes out as ClientProt FRIEND_SETRANK (no button here).
         player.setInterfaceEvents(SETUP, FRIEND_LIST, 0..799, 0xfe)
@@ -121,6 +126,16 @@ on_button(interfaceId = SETUP, component = LOOT) {
     refresh(player)
 }
 
+// Clan Wars (CLAN-OF-FC-WEG/06): op1 Any friends (0) .. op7 General+ (6), op8 Only me (7).
+if (WAR >= 0) {
+    on_button(interfaceId = SETUP, component = WAR) {
+        val op = OP_INDEX[player.getInteractingOpcode()] ?: return@on_button
+        if (op !in 1..8) return@on_button
+        world.friendsChat.setClanWarsRank(player, op - 1)
+        refresh(player)
+    }
+}
+
 // CoinShare toggle (the owner's own setup screen); reaches the channel 30 seconds later (LootShare).
 on_button(interfaceId = SETUP, component = COIN) {
     LootShare.toggleCoinShare(player)
@@ -134,12 +149,16 @@ on_button(interfaceId = TAB, component = 19) {
 // The channel settings keep a snapshot of the owner's friends, so ranks and "Any friends" work while the owner is offline.
 world.socialHooks.friendsChatLeft = { p -> LootShare.disable(p) }
 
+// CLAN-OF-FC-WEG: Join / Leave on the tab's stone button, LootShare state on the status line (FriendsChatTab).
+world.socialHooks.friendsChatJoined = { p -> FriendsChatTab.show(p) }
+
 on_login {
     // LootShare never survives a logout; it is switched on again from the tab (2 minutes).
     LootShare.disable(player, quiet = true)
     LootShare.decayPoints(player)
     world.friendsChat.syncFriends(player)
     world.friendsChat.rejoinOnLogin(player)
+    FriendsChatTab.show(player)
 }
 
 on_add_friend {
