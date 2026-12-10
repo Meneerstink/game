@@ -107,6 +107,8 @@ class HiscoresTests {
         assertEquals(W.HISC_ACT_END + 8, W.HISC_BOSS_FIRST)
         assertEquals(W.HISC_BOSS_FIRST + 3 * 72, W.HISC_BOSS_END)
         assertEquals(26 + 10 + 72, HiscoresUi.HITS.toSet().size)
+        // the scroll reset on open uses the same total the port gives the container (126 + 334 + 173 + 773)
+        assertEquals(1406, HiscoresUi.CONTENT_HEIGHT)
     }
 
     @Test

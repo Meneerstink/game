@@ -49,6 +49,11 @@ object HiscoresUi {
 
     const val LOOKUP_FAILED_LAYER = 15
 
+    /** DeathsOfficeInterfaceImportTool.SCROLL_SCRIPT (layer, scrollbar, height). */
+    const val SCROLL_SCRIPT = gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.SCROLL_SCRIPT
+    /** The port's container scroll height: skills + activities + bosses (OsrsUiWindowsPort 894). */
+    val CONTENT_HEIGHT: Int = W.HISC_SKILLS_Y + W.HISC_SKILLS_H + W.HISC_ACTIVITIES_H + W.HISC_BOSSES_H
+
     private val numbers: NumberFormat = NumberFormat.getIntegerInstance(Locale.US)
     fun n(v: Long): String = numbers.format(v)
 
@@ -125,6 +130,13 @@ object HiscoresUi {
         val i = iface ?: return
         player.openInterface(pop, InterfaceDestination.MAIN_SCREEN)
         player.openInterface(parent = pop, child = W.POPOUT_CONTAINER, interfaceId = i, type = 1)
+        // The 667 client keeps a layer's scroll position when the interface opens again (rb 10-12: reopened at the bosses, the
+        // lookup button scrolled away); OSRS opens at the top. Scroll script 5377 clamps the position to (height - view): once
+        // with height 0 = position 0, then the real height + the scrollbar.
+        val content = (i shl 16) or W.HISC_CONTAINER
+        val bar = (i shl 16) or W.HISC_SCROLLBAR
+        player.runClientScript(SCROLL_SCRIPT, content, bar, 0)
+        player.runClientScript(SCROLL_SCRIPT, content, bar, CONTENT_HEIGHT)
         for (c in listOf(W.HISC_INPUT, W.HISC_TOGGLE) + HITS) player.setInterfaceEvents(i, c, -1..-1, 0x2)
         refreshToggle(player)
         show(player, name)
