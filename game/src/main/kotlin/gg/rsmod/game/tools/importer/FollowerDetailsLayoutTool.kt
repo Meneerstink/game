@@ -12,6 +12,11 @@ object FollowerDetailsLayoutTool {
     private const val DEFAULT_SCROLL_SPRITE = 9574
     private const val FAMILIAR = 72
     private const val EVENT_COMPONENT = -2147483645
+    private const val DISMISS_X = 120
+    private const val RENEW_X = 150
+    private const val BUTTON_Y = 191
+    private const val FRAME_RIM = 0x3e3529
+    private const val FRAME_INSIDE = 0x1b1712
     private val sources = (913..920).toSet() + setOf(1040, 1196, 1178, 1179, 1181, 1182, 1194, 1195, 1728, 1747, 2033, 1817, 1197)
 
     fun components(original: Map<Int, ByteArray>, scrollSprite: Int = DEFAULT_SCROLL_SPRITE): Map<Int, ByteArray> {
@@ -20,11 +25,12 @@ object FollowerDetailsLayoutTool {
         fun put(
             id: Int, type: Int, x: Int, y: Int, w: Int, h: Int, parent: Int = -1,
             sprite: Int = -1, colour: Int = 0, tile: Boolean = false, stone: Boolean = false, hidden: Boolean = false,
+            text: String = "", alignX: Int = 0,
         ) {
             edited[id] = OsrsInterfacePortTool.encode(
                 OsrsInterfacePortTool.C(
                     id, type, x, y, w, h, parent, 0, 0, 0, 0, hidden,
-                    sprite = sprite, tiling = tile, font = 494, alignY = 1, shadow = true,
+                    sprite = sprite, tiling = tile, font = 494, text = text, alignX = alignX, alignY = 1, shadow = true,
                     colour = if (type == 4) 0xffb746 else colour, filled = type == 3,
                     onLoad = if (stone) listOf(92, EVENT_COMPONENT) else emptyList(),
                 ),
@@ -50,7 +56,15 @@ object FollowerDetailsLayoutTool {
         put(2, 3, 26, 29, 148, 92, colour = 0x292219)
         put(3, 3, 27, 30, 146, 90, colour = 0x221d15)
         move(4, 5, 20, 178, 114)
-        for (id in 5..14) hideLegacy(id)
+        for (id in 11..14) hideLegacy(id)
+        // FOLLOWER-DETAILS-TAB/05 (owner photo 10-12): Dismiss and Renew each sit in a square frame. The unused legacy root
+        // graphics 5-8 (no script or server reference) become those frames, drawn before layer 75 so they stay behind the icons.
+        put(5, 3, DISMISS_X - 1, BUTTON_Y - 1, 27, 27, colour = FRAME_RIM)
+        put(6, 3, DISMISS_X, BUTTON_Y, 25, 25, colour = FRAME_INSIDE)
+        put(7, 3, RENEW_X - 1, BUTTON_Y - 1, 27, 27, colour = FRAME_RIM)
+        put(8, 3, RENEW_X, BUTTON_Y, 25, 25, colour = FRAME_INSIDE)
+        // FOLLOWER-DETAILS-TAB/03 (owner 10-12 'ja' on the advice): without a follower the tab says so instead of sitting empty.
+        put(FollowerDetailsWidgets.NO_FOLLOWER, 4, 15, 100, 160, 40, text = "You don't have a follower.", alignX = 1, hidden = true)
         put(53, 5, 29, 1, 144, 20, sprite = 1196)
         move(54, 15, 1, 165, 20)
 
@@ -68,10 +82,14 @@ object FollowerDetailsLayoutTool {
         move(50, 30, 98, 25, 25)
         move(67, 144, 94, 32, 32)
         move(68, 146, 100, 29, 21)
-        move(51, 132, 194, 22, 22)
-        move(52, 131, 192, 25, 25)
-        move(69, 156, 194, 22, 22)
-        move(70, 155, 192, 25, 25)
+        move(51, DISMISS_X + 1, BUTTON_Y + 1, 22, 22)
+        move(52, DISMISS_X, BUTTON_Y, 25, 25)
+        move(69, RENEW_X + 1, BUTTON_Y + 1, 22, 22)
+        move(70, RENEW_X, BUTTON_Y, 25, 25)
+        // FOLLOWER-DETAILS-TAB/05 (owner 10-12 'Weghalen'): an OSRS pet neither grows nor gets hungry; the old 667 growth and
+        // hunger icons of the pet column 71 floated beside Dismiss.
+        hideLegacy(44)
+        hideLegacy(47)
 
         // Keep the old scripts' targets present. Their successors use live values from the server.
         for (id in listOf(17, 18, 41, 56, 57, 58, 59)) move(id, 0, 0, 0, 0)
@@ -90,7 +108,9 @@ object FollowerDetailsLayoutTool {
         put(82, 3, 27, 147, 148, 8, stats, colour = 0x211810)
         put(83, 0, 29, 149, FollowerDetailsWidgets.HP_WIDTH, 4, stats)
         put(84, 3, 27, 178, 148, 8, stats, colour = 0x211810)
-        put(85, 3, 29, 180, 144, 4, stats, colour = 0x332d25)
+        // FOLLOWER-DETAILS-TAB/01 (owner 10-12 'ja'): the blue bar under Combat lvl fills with the special-move points.
+        put(85, 0, 29, 180, FollowerDetailsWidgets.SPECIAL_WIDTH, 4, stats)
+        put(FollowerDetailsWidgets.SPECIAL_FILL, 3, -FollowerDetailsWidgets.SPECIAL_WIDTH, 0, FollowerDetailsWidgets.SPECIAL_WIDTH, 4, 85, colour = 0x1f8fd0)
         put(86, 5, 147, 58, 10, 10, stats, sprite = 1817)
         put(FollowerDetailsWidgets.SCROLL_ICON, 5, 28, 57, 12, 12, FAMILIAR, sprite = scrollSprite, hidden = true)
         return edited
@@ -119,7 +139,8 @@ object FollowerDetailsLayoutTool {
         val targets = OsrsItemImportTool.TARGETS
         val cache = CacheLibrary(targets.first())
         val changes = try {
-            val original = (0..75).associateWith { requireNotNull(cache.data(3, PANEL, it)) }
+            // Every existing file, so a re-run pins 76-88 (added by the first apply) instead of conflicting on them.
+            val original = cache.index(3).archive(PANEL)!!.fileIds().associateWith { requireNotNull(cache.data(3, PANEL, it)) }
             targets.forEach { path ->
                 val target = CacheLibrary(path)
                 try {

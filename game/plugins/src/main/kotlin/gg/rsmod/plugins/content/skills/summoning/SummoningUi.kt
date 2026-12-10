@@ -51,6 +51,9 @@ object SummoningUi {
     /** Interface 662 - Follower Details, mounted on gameframe slot 95. */
     const val PANEL = 662
 
+    /** FOLLOWER-DETAILS-TAB/03: the title bar without a follower (owner 10-12 'ja' on the advice). */
+    internal const val NO_FOLLOWER_TITLE = "Follower Details"
+
     /** Interface 747 - the Summoning orb. */
     const val ORB = 747
 
@@ -476,6 +479,13 @@ object SummoningUi {
         PANEL_CALL.forEach { player.setComponentHidden(PANEL, it, !active) }
         PANEL_DISMISS.forEach { player.setComponentHidden(PANEL, it, !active) }
         PANEL_RENEW.forEach { player.setComponentHidden(PANEL, it, !active || (pet && !upgraded)) }
+        val layoutV2 = FollowerDetailsStats.layoutV2(player)
+        if (layoutV2) {
+            // FOLLOWER-DETAILS-TAB/05 + /03: the square frames follow their buttons; the 'no follower' line only without one.
+            FollowerDetailsWidgets.DISMISS_FRAME.forEach { player.setComponentHidden(PANEL, it, !active) }
+            FollowerDetailsWidgets.RENEW_FRAME.forEach { player.setComponentHidden(PANEL, it, !active || (pet && !upgraded)) }
+            player.setComponentHidden(PANEL, FollowerDetailsWidgets.NO_FOLLOWER, active)
+        }
         if (upgraded) {
             player.setComponentSprite(PANEL, PANEL_RENEW_ICON, STORE_SPRITE)
             player.runClientScript(STORE_LABEL_SCRIPT, STORE_OP, STORE_TOOLTIP)
@@ -488,7 +498,7 @@ object SummoningUi {
             // Script 751 leaves the last familiar's model and name in place, so clear both by
             // hand. Hiding the layer is what actually removes the model from the panel; blanking
             // the name stops a dismissed familiar's title surviving the next redraw.
-            player.setComponentText(PANEL, PANEL_NAME, "")
+            player.setComponentText(PANEL, PANEL_NAME, if (layoutV2) NO_FOLLOWER_TITLE else "")
             player.setComponentHidden(PANEL, PANEL_MODEL, true)
             PANEL_TAKE_BOB.forEach { player.setComponentHidden(PANEL, it, true) }
             player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, true)

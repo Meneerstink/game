@@ -90,4 +90,13 @@ class FollowerDetailsStatsTests {
         FollowerDetailsStats.refresh(player, familiar, force = true)
         assertTrue(messages.isEmpty())
     }
+
+    /** FOLLOWER-DETAILS-TAB/01 (owner 10-12 'ja'): the blue bar fills with the special-move points out of 60. */
+    @Test
+    fun `special bar fill follows the special points`() {
+        assertEquals(-144, FollowerDetailsStats.specialFillX(0))
+        assertEquals(-72, FollowerDetailsStats.specialFillX(30))
+        assertEquals(0, FollowerDetailsStats.specialFillX(60))
+        assertEquals(0, FollowerDetailsStats.specialFillX(99))
+    }
 }

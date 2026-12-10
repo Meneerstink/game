@@ -11,6 +11,10 @@ import gg.rsmod.game.model.FollowerDetailsWidgets as Widget
 internal object FollowerDetailsStats {
     private val ENABLED = AttributeKey<Boolean>()
     private val RENDERED = AttributeKey<Values>()
+    private val LAYOUT_V2 = AttributeKey<Boolean>()
+
+    /** The text the second FollowerDetailsLayoutTool apply bakes into 662:[Widget.NO_FOLLOWER]. */
+    internal const val NO_FOLLOWER_TEXT = "You don't have a follower."
 
     private data class Values(
         val currentHp: Int,
@@ -21,6 +25,8 @@ internal object FollowerDetailsStats {
     ) {
         val hpFillX: Int
             get() = ((currentHp.toLong() * Widget.HP_WIDTH) / maxHp).toInt() - Widget.HP_WIDTH
+        val specialX: Int
+            get() = specialFillX(specialPoints)
         val time: String
             get() = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
     }
@@ -39,6 +45,18 @@ internal object FollowerDetailsStats {
      * [SummoningUi.restorePanel], so [mounted] never ran and HP / Combat lvl / attack stayed hidden until a window-mode switch.
      */
     fun enabled(player: Player): Boolean = player.attr[ENABLED] ?: cacheHasMetrics(player).also { player.attr[ENABLED] = it }
+
+    /**
+     * FOLLOWER-DETAILS-TAB 01/03/05: the frames, the 'no follower' line and the blue special bar exist only after the second
+     * cache apply; on an older cache 662:5-10 are still hidden legacy graphics that must not be shown or moved.
+     */
+    fun layoutV2(player: Player): Boolean =
+        player.attr[LAYOUT_V2] ?: runCatching {
+            player.world.filestore.data(3, SummoningUi.PANEL, Widget.NO_FOLLOWER)?.let { String(it, Charsets.ISO_8859_1).contains(NO_FOLLOWER_TEXT) } == true
+        }.getOrDefault(false).also { player.attr[LAYOUT_V2] = it }
+
+    fun specialFillX(points: Int): Int =
+        (points.coerceIn(0, Familiar.MAX_SPECIAL_POINTS) * Widget.SPECIAL_WIDTH) / Familiar.MAX_SPECIAL_POINTS - Widget.SPECIAL_WIDTH
 
     fun refresh(player: Player, familiar: Npc?, force: Boolean) {
         if (!enabled(player)) return
@@ -70,6 +88,7 @@ internal object FollowerDetailsStats {
         }
         if (force || previous?.specialPoints != current.specialPoints) {
             player.setComponentText(panel, Widget.SPECIAL_POINTS, current.specialPoints.toString())
+            if (layoutV2(player)) player.setComponentPosition(panel, Widget.SPECIAL_FILL, current.specialX, 0)
         }
         if (force || previous?.seconds != current.seconds) {
             player.setComponentText(panel, Widget.TIME, current.time)
