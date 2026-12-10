@@ -2,16 +2,19 @@ package gg.rsmod.game.tools.importer
 
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.model.FollowerDetailsWidgets
+import java.io.File
 
 /** Redesigns 662 in place, retaining its chathead, menus and targeting hooks. */
 object FollowerDetailsLayoutTool {
     private const val PANEL = 662
     private const val SPECIAL_SCRIPT = 606
+    private const val OSRS_SCROLL_SPRITE = 2534
+    private const val DEFAULT_SCROLL_SPRITE = 9574
     private const val FAMILIAR = 72
     private const val EVENT_COMPONENT = -2147483645
     private val sources = (913..920).toSet() + setOf(1040, 1196, 1178, 1179, 1181, 1182, 1194, 1195, 1728, 1747, 2033, 1817, 1197)
 
-    fun components(original: Map<Int, ByteArray>): Map<Int, ByteArray> {
+    fun components(original: Map<Int, ByteArray>, scrollSprite: Int = DEFAULT_SCROLL_SPRITE): Map<Int, ByteArray> {
         val edited = linkedMapOf<Int, ByteArray>()
 
         fun put(
@@ -58,7 +61,7 @@ object FollowerDetailsLayoutTool {
         put(61, 0, 0, 0, 32, 34, 60, stone = true)
         for (id in 62..64) hideLegacy(id)
         move(65, 0, 0, 32, 34)
-        move(66, 27, 55, 31, 14)
+        move(66, 34, 55, 31, 14)
 
         // Preserve the buttons' options, event masks and hover behaviour.
         move(49, 26, 94, 32, 32)
@@ -88,6 +91,7 @@ object FollowerDetailsLayoutTool {
         put(84, 3, 27, 178, 148, 8, stats, colour = 0x211810)
         put(85, 3, 29, 180, 144, 4, stats, colour = 0x332d25)
         put(86, 5, 147, 58, 10, 10, stats, sprite = 1817)
+        put(FollowerDetailsWidgets.SCROLL_ICON, 5, 28, 57, 12, 12, FAMILIAR, sprite = scrollSprite, hidden = true)
         return edited
     }
 
@@ -102,7 +106,15 @@ object FollowerDetailsLayoutTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        require(args.all { it == "--apply" }) { "Usage: FollowerDetailsLayoutTool [--apply]" }
+        require(args.all { it == "--apply" || it.startsWith("--scroll-sprite=") }) {
+            "Usage: FollowerDetailsLayoutTool [--scroll-sprite=<free 667 sprite id>] [--apply]"
+        }
+        val scrollSprite = args.singleOrNull { it.startsWith("--scroll-sprite=") }
+            ?.substringAfter('=')?.toInt() ?: DEFAULT_SCROLL_SPRITE
+        require(scrollSprite >= DEFAULT_SCROLL_SPRITE)
+        val scroll = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE)).use {
+            requireNotNull(it.file(8, OSRS_SCROLL_SPRITE, 0)) { "Missing OSRS scroll sprite" }
+        }
         val targets = OsrsItemImportTool.TARGETS
         val cache = CacheLibrary(targets.first())
         val changes = try {
@@ -115,11 +127,14 @@ object FollowerDetailsLayoutTool {
                     target.close()
                 }
             }
-            val edits = components(original).map { (id, bytes) ->
+            val edits = components(original, scrollSprite).map { (id, bytes) ->
                 CacheMutation(3, PANEL, id, bytes, "Follower Details $PANEL:$id", original[id]?.let(CacheItemProbeTool::sha1))
             }
             val script = requireNotNull(cache.data(12, SPECIAL_SCRIPT, 0))
-            edits + CacheMutation(12, SPECIAL_SCRIPT, 0, specialScript(script), "Follower Details special target", CacheItemProbeTool.sha1(script))
+            edits + listOf(
+                CacheMutation(12, SPECIAL_SCRIPT, 0, specialScript(script), "Follower Details special target", CacheItemProbeTool.sha1(script)),
+                CacheMutation(8, scrollSprite, 0, scroll, "Follower Details scroll counter (OSRS $OSRS_SCROLL_SPRITE)"),
+            )
         } finally {
             cache.close()
         }
