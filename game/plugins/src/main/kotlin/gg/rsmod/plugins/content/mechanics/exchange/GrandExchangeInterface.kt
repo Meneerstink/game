@@ -215,47 +215,46 @@ object GrandExchangeInterface {
      */
     fun priceRange(guide: Int): IntRange = ceil(guide * 0.95).toInt()..ceil(guide * 1.05).toInt()
 
-    /**
-     * The quantity after pressing [component]. Novite 667: on a buy offer the Add buttons add, on a sell offer they set
-     * the amount (the last one selling everything owned); a sell offer can never ask for more than [owned].
-     */
+    /** OSRS script 777: quantity shortcuts add to the amount, treating the initial 1 as the shortcut's first unit. */
     fun adjustQuantity(
         selection: GeSelection,
         component: Int,
         owned: Int,
     ): Int {
-        val sell = selection.type == OfferType.SELL
         val current = selection.quantity.toLong()
-        val next =
+        val sell = selection.type == OfferType.SELL
+        val max = if (sell) owned.toLong().coerceAtLeast(0L) else Int.MAX_VALUE.toLong()
+        if (sell && component == ADD_1000) return max.toInt()
+        val change =
             when (component) {
-                DECREASE_QUANTITY -> current - 1
-                INCREASE_QUANTITY -> current + 1
-                ADD_1 -> if (sell) 1L else current + 1
-                ADD_10 -> if (sell) 10L else current + 10
-                ADD_100 -> if (sell) 100L else current + 100
-                ADD_1000 -> if (sell) owned.toLong() else current + 1000
-                else -> current
+                DECREASE_QUANTITY -> -1L
+                INCREASE_QUANTITY, ADD_1 -> 1L
+                ADD_10 -> 10L
+                ADD_100 -> 100L
+                ADD_1000 -> 1000L
+                else -> return selection.quantity
             }
-        val max = if (sell) owned.toLong() else Int.MAX_VALUE.toLong()
-        return next.coerceIn(0L, max).toInt()
+        val next = if (current == 1L && change > 1L) change else current + change
+        return next.coerceIn(minOf(1L, max), max).toInt()
     }
 
-    /** The price after pressing [component]; the -5%/+5% buttons move the current price by 5 %. */
+    /** OSRS script 778: each 5% step moves at least one coin. Keep the 78legacy price range for the offer. */
     fun adjustPrice(
         selection: GeSelection,
         component: Int,
     ): Int {
-        val price = selection.price
+        val price = selection.price.toLong()
+        val step = (price / 20L).coerceAtLeast(1L)
         val next =
             when (component) {
                 DECREASE_PRICE -> price - 1
                 INCREASE_PRICE -> price + 1
-                PLUS_FIVE_PERCENT -> ceil(price + price * 0.05).toInt()
-                MINUS_FIVE_PERCENT -> ceil(price - price * 0.05).toInt()
-                OFFER_GUIDE_PRICE -> selection.guide
+                PLUS_FIVE_PERCENT -> price + step
+                MINUS_FIVE_PERCENT -> price - step
+                OFFER_GUIDE_PRICE -> selection.guide.toLong()
                 else -> price
             }
-        return clampPrice(selection, next)
+        return clampPrice(selection, next.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
     }
 
     /**
