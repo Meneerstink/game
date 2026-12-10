@@ -45,6 +45,9 @@ import kotlin.math.max
 class JsonPlayerSerializer : PlayerSerializerService() {
     private lateinit var path: Path
 
+    /** DMM-OSRS-GELIJK 03 (10-12): the saves directory, read-only, for the in-game hiscores (null before init). */
+    val savesDir: Path? get() = if (::path.isInitialized) path else null
+
     /**
      * BEWAARPROEF-SCHAKELAAR (LANCERING soort 15, 28-11): a test server never writes a save, so a logout / clean stop / hard stop
      * could not be compared. With -Drsps.testSaves=<dir> ON A TEST SERVER ONLY, the team test accounts (teamtest1-4, never a real

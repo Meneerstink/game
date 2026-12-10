@@ -339,6 +339,54 @@ object OsrsUiWindowsPort {
     fun priceText(i: Int) = PRICE_FIRST + PRICE_SLOTS + i
     const val PRICE_END = PRICE_FIRST + 2 * PRICE_SLOTS
 
+    // ---- 728 popout + 894 hiscores (DMM-OSRS-GELIJK 03, 10-12): the OSRS in-game Hiscores panel ----
+    // OSRS opens hiscores 894 into popout:container (728:9); the popout frame (728:5, tradebacking + v2_stone_borders) and its
+    // tab buttons (728:6) are drawn by [clientscript,popout_init]-family scripts. Here: content_desktop 4 shown, content_mobile 7
+    // hidden, the universe a fixed 312 wide (894 content 264 + the 48 of container 9) docked on the right of the main screen.
+    const val POPOUT_GROUP = 728
+    const val POPOUT_CONTAINER = 9
+    const val POPOUT_WIDTH = 264 + 48
+    const val HISC_GROUP = 894
+    /** 894 layers: scrollbar 5, container 6, skills 7, activities 8, bosses 9, type dropdown 10, name input 13, lookup toggle 18. */
+    const val HISC_SCROLLBAR = 5
+    const val HISC_CONTAINER = 6
+    const val HISC_SKILLS = 7
+    const val HISC_DROPDOWN = 10
+    const val HISC_INPUT = 13
+    const val HISC_TOGGLE = 18
+    /** [proc,hiscores_content_position]: the sections start at 126; skills = header 33 + 10, 8 rows of 30, combat/overall 41 + 10. */
+    const val HISC_SKILLS_Y = 126
+    const val HISC_SKILLS_H = 43 + 8 * 30 + 41 + 10
+    const val HISC_FIRST = 35 // 31..34 = the thinboxes ([proc,thinbox] 714) of the hidden dropdown panels 20 and 28
+    /** Dropdown 10: backing, 2 rectangles, arrow, type text, type icon. */
+    const val HISC_TYPE_TEXT = HISC_FIRST + 4
+    /** Name input 13: 2 rectangles, then the text the 667 client shows instead of the OSRS input field. */
+    const val HISC_NAME_TEXT = HISC_FIRST + 8
+    /** Lookup toggle 18: the stone button (9), then its text. */
+    const val HISC_TOGGLE_TEXT = HISC_FIRST + 18
+    /** Skills header (graphic, 2 rectangles, "Skills", arrow icon) + body (graphic, 2 rectangles) = 8. */
+    const val HISC_HEADER_FIRST = HISC_TOGGLE_TEXT + 1
+    const val HISC_ENTRY_FIRST = HISC_HEADER_FIRST + 8
+    /** OSRS enum_5624 order (hiscores_skill_info) -> (name, staticon sprite). Slot 23 Sailing = our Summoning (local sprite 222). */
+    val HISC_SKILLS_ORDER = listOf(
+        "Attack" to 197, "Hitpoints" to 203, "Mining" to 209, "Strength" to 198, "Agility" to 204, "Smithing" to 210,
+        "Defence" to 199, "Herblore" to 205, "Fishing" to 211, "Ranged" to 200, "Thieving" to 206, "Cooking" to 212,
+        "Prayer" to 201, "Crafting" to 207, "Firemaking" to 213, "Magic" to 202, "Fletching" to 208, "Woodcutting" to 214,
+        "Runecraft" to 215, "Slayer" to 216, "Farming" to 217, "Construction" to 221, "Hunter" to 220, "Summoning" to LOCAL_SPRITE + 222)
+    /** Per skill k: icon, level text, hit layer (op 1 = the OSRS tooltip line, set by the server). */
+    fun hiscIcon(k: Int) = HISC_ENTRY_FIRST + 3 * k
+    fun hiscLevel(k: Int) = HISC_ENTRY_FIRST + 3 * k + 1
+    fun hiscHit(k: Int) = HISC_ENTRY_FIRST + 3 * k + 2
+    /** Combat (k = 24) and Overall (k = 25) use the same three. */
+    const val HISC_COMBAT = 24
+    const val HISC_OVERALL = 25
+    const val HISC_END = HISC_ENTRY_FIRST + 3 * 26
+    const val SIDE_ICONS_0 = 168
+    const val SIDE_ICONS_1 = 898
+    const val HISCORES_ICON_DEADMAN = 5686
+    const val SCROLLBAR_V2_1 = 788
+    const val ICON_TRACKER_OPEN = 4917
+
     fun append(group: Int, list: MutableList<C>, sprites: MutableSet<Int>, extras: MutableList<String>, reports: MutableList<String>,
                font: (Int) -> Int) {
         var next = list.maxOf { it.id } + 1
@@ -359,6 +407,15 @@ object OsrsUiWindowsPort {
             val o = list[index]
             list[index] = C(o.id, o.type, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, o.hidden, o.scrollW, o.scrollH,
                 o.noClickThrough, ops = ops, opBase = opBase)
+        }
+        /** A ported component with another visibility / size / width mode, every other field kept (DMM-OSRS-GELIJK 03). */
+        fun patch(id: Int, hidden: Boolean? = null, y: Int? = null, w: Int? = null, h: Int? = null, wMode: Int? = null) {
+            val index = list.indexOfFirst { it.id == id }
+            val o = list[index]
+            list[index] = C(o.id, o.type, o.x, y ?: o.y, w ?: o.w, h ?: o.h, o.parent, wMode ?: o.wMode, o.hMode, o.xMode, o.yMode,
+                hidden ?: o.hidden, o.scrollW, o.scrollH, o.noClickThrough, o.sprite, o.tiling, o.opacity, o.font, o.text, o.lineHeight,
+                o.alignX, o.alignY, o.shadow, o.colour, o.filled, o.lineWidth, o.ops, o.opBase, o.model, o.originX, o.originY, o.xan,
+                o.yan, o.zan, o.zoom, o.ortho, o.flipH, o.mouseOver, o.mouseLeave, o.scrollbarFor, o.outline, o.graphicShadow)
         }
         fun ops(verb: String, multi: Boolean) =
             (if (multi) listOf("$verb-1", "$verb-5", "$verb-X", "$verb-All") else listOf(verb, "", "", "")) + List(5) { "" } + "Examine"
@@ -967,6 +1024,92 @@ object OsrsUiWindowsPort {
                 extras += "bank pin settings: view 0 / confirm 28 (both hidden), layers no PIN 18 / PIN 21 / pending 26, buttons " +
                     "${PIN_BUTTONS.joinToString()} (op 1 Select), close $PIN_CLOSE"
                 reports += "14 button texts: hover colour (45) not rebuilt; op 1 'Select' added (OSRS: no op text)"
+            }
+            POPOUT_GROUP -> {
+                // popout: the desktop frame is shown by [clientscript,popout_init]-family scripts (content_desktop 4 hide=yes in the
+                // cache, content_mobile 7 visible); the 667 client cannot run them, so the static state of a desktop popout is baked
+                // in. The universe gets the width OSRS gives it for hiscores (content 264 + container margins 48), docked right.
+                patch(0, w = POPOUT_WIDTH, wMode = 0)
+                patch(4, hidden = false)
+                patch(7, hidden = true)
+                extras += "popout universe 0 = ${POPOUT_WIDTH} wide (abs, right) | content_desktop 4 shown | content_mobile 7 hidden | " +
+                    "container $POPOUT_CONTAINER = the sub-interface slot (894 hiscores)"
+                reports += "728 tab buttons (popout:buttons 6, side_icons per popout panel) and the drag/resize/close of the desktop " +
+                    "popout are script-built in OSRS and not rebuilt; the 667 modal closes it (walk / Esc)"
+            }
+            HISC_GROUP -> {
+                // hiscores: every section is cc_create'd by [clientscript,hiscores_init] 7469. Rebuilt static, by the source:
+                check(next == HISC_FIRST) { "894 first appended component $next, expected $HISC_FIRST" }
+                fun g(p: Int, x: Int, y: Int, w: Int, h: Int, wm: Int, hm: Int, xm: Int, ym: Int, sprite: Int, tiling: Boolean = false): Int {
+                    if (sprite < LOCAL_SPRITE) sprites += sprite
+                    return add(C(next++, 5, x, y, w, h, p, wm, hm, xm, ym, false, sprite = sprite, tiling = tiling))
+                }
+                fun r(p: Int, x: Int, y: Int, w: Int, h: Int, wm: Int, hm: Int, xm: Int, ym: Int, colour: Int, filled: Boolean = false,
+                      opacity: Int = 0) = add(C(next++, 3, x, y, w, h, p, wm, hm, xm, ym, false, colour = colour, filled = filled, opacity = opacity))
+                fun t(p: Int, x: Int, y: Int, w: Int, h: Int, wm: Int, hm: Int, xm: Int, ym: Int, text: String, f: Int = 495, ax: Int = 1,
+                      colour: Int = 0xff981f) = add(C(next++, 4, x, y, w, h, p, wm, hm, xm, ym, false, font = font(f), text = text, alignX = ax,
+                    alignY = 1, shadow = true, colour = colour))
+                // [proc,hiscores_dropdown_setup] 7520: tradebacking_dark, 0x0e0e0c + 0x474745 boxes, scrollbar_v2,1 arrow, the type
+                // name (enum_5622) with its icon (enum_5623). This world = %hiscores_type 3 "Deadman", hiscores_icons,9.
+                g(HISC_DROPDOWN, 0, 0, 0, 0, 1, 1, 1, 1, TRADEBACKING_DARK, tiling = true)
+                r(HISC_DROPDOWN, 0, 0, 0, 0, 1, 1, 1, 1, 0x0e0e0c)
+                r(HISC_DROPDOWN, 0, 0, 2, 2, 1, 1, 1, 1, 0x474745)
+                g(HISC_DROPDOWN, 2, 0, 16, 16, 0, 0, 2, 1, SCROLLBAR_V2_1)
+                check(next == HISC_TYPE_TEXT)
+                t(HISC_DROPDOWN, -10, 0, 60, 20, 0, 1, 1, 1, "Deadman")
+                g(HISC_DROPDOWN, -54, 0, 13, 13, 0, 0, 1, 1, HISCORES_ICON_DEADMAN)
+                // [proc,hiscores_inputfield_setup] 7525: black trans 192 filled + black trans 128 box + the p12 white input field.
+                r(HISC_INPUT, 0, 0, 0, 0, 1, 1, 1, 1, 0, filled = true, opacity = 192)
+                r(HISC_INPUT, 0, 0, 0, 0, 1, 1, 1, 1, 0, opacity = 128)
+                check(next == HISC_NAME_TEXT)
+                t(HISC_INPUT, 4, 0, 8, 0, 1, 1, 0, 1, "", ax = 0, colour = 0xffffff)
+                withOps(HISC_INPUT, listOf("Look up"))
+                // [proc,hiscores_lookup_toggle_update] 7544: ~stonebutton_draw + the p12 label; op 1 Enable/Disable (server).
+                withOps(HISC_TOGGLE, listOf("Enable in-world lookup"))
+                frame(HISC_TOGGLE, 223, 30)
+                check(next == HISC_TOGGLE_TEXT)
+                t(HISC_TOGGLE, 0, 0, 0, 0, 1, 1, 1, 1, "<col=ff981f>In-world lookup: </col><col=ff0000>Disabled</col>", colour = 0xff981f)
+                // [proc,hiscores_create_header] 7512 ("Skills") at the top of hiscores_skills 7.
+                patch(HISC_SKILLS, y = HISC_SKILLS_Y, h = HISC_SKILLS_H)
+                check(next == HISC_HEADER_FIRST)
+                g(HISC_SKILLS, 0, 0, 0, 33, 1, 0, 1, 0, TRADEBACKING_DARK, tiling = true)
+                r(HISC_SKILLS, 0, 0, 0, 33, 1, 0, 1, 0, 0x0e0e0c)
+                r(HISC_SKILLS, 0, 1, 2, 31, 1, 0, 1, 0, 0x474745)
+                t(HISC_SKILLS, 0, 0, 12, 33, 1, 0, 2, 0, "Skills", f = 496, ax = 0)
+                g(HISC_SKILLS, 2, 1, 30, 30, 0, 0, 2, 0, ICON_TRACKER_OPEN)
+                g(HISC_SKILLS, 0, 33, 0, 43, 1, 1, 1, 0, TRADEBACKING_DARK, tiling = true)
+                r(HISC_SKILLS, 0, 10, 0, 42, 1, 1, 1, 2, 0x0e0e0c)
+                r(HISC_SKILLS, 0, 11, 2, 44, 1, 1, 1, 2, 0x474745)
+                // [proc,hiscores_skills_setup] 7472 + [proc,hiscores_draw_entry] 7509: 3 columns of width/3 (234 / 3 = 78), icon 25x25
+                // at col*78 + 39 - 25, the level "--" (p12 0xff981f, 36x25) at col*78 + 39, rows of 30 from y 43. The tooltip
+                // (hiscores_set_tooltip) becomes op 1 of a hit layer over the entry (2 x 25 wide): the 667 mouse-over text.
+                check(next == HISC_ENTRY_FIRST)
+                for ((k, skill) in HISC_SKILLS_ORDER.withIndex()) {
+                    val x = (k % 3) * 78 + 39
+                    val y = 43 + (k / 3) * 30
+                    g(HISC_SKILLS, x - 25, y, 25, 25, 0, 0, 0, 0, skill.second)
+                    t(HISC_SKILLS, x, y, 36, 25, 0, 0, 0, 0, "--")
+                    add(C(next++, 0, x - 25, y, 50, 25, HISC_SKILLS, 0, 0, 0, 0, false, ops = listOf(skill.first)))
+                }
+                // Combat (side_icons,0) and Overall (side_icons,1): width/2 = 117 halves, 33x36, at y 43 + 240.
+                val y = 43 + 8 * 30
+                g(HISC_SKILLS, 58 - 36, y, 33, 36, 0, 0, 0, 0, SIDE_ICONS_0, tiling = true)
+                t(HISC_SKILLS, 58, y, 33, 36, 0, 0, 0, 0, "--")
+                add(C(next++, 0, 58 - 36, y, 66, 36, HISC_SKILLS, 0, 0, 0, 0, false, ops = listOf("Combat")))
+                g(HISC_SKILLS, 58, y, 33, 36, 0, 0, 2, 0, SIDE_ICONS_1, tiling = true)
+                t(HISC_SKILLS, 58 - 36, y, 33, 36, 0, 0, 2, 0, "--")
+                add(C(next++, 0, 58 - 36, y, 66, 36, HISC_SKILLS, 0, 0, 2, 0, false, ops = listOf("Overall")))
+                check(next == HISC_END) { "894 ends at $next, expected $HISC_END" }
+                // Activities 8 / bosses 9 / the group (GIM) sections stay empty and hidden; the container scrolls the skills.
+                for (id in listOf(8, 9, 19, 21, 23, 25)) patch(id, hidden = true)
+                list.first { it.id == HISC_CONTAINER }.scrollH = HISC_SKILLS_Y + HISC_SKILLS_H
+                list.first { it.id == HISC_SCROLLBAR }.scrollbarFor = HISC_CONTAINER
+                extras += "hiscores type text $HISC_TYPE_TEXT | name text $HISC_NAME_TEXT (op 1 Look up on $HISC_INPUT) | lookup toggle " +
+                    "$HISC_TOGGLE text $HISC_TOGGLE_TEXT | skills header $HISC_HEADER_FIRST.., entries $HISC_ENTRY_FIRST..${HISC_END - 1} (per " +
+                    "OSRS slot k: icon, level, hit layer; 24 Combat, 25 Overall) | scrollbar $HISC_SCROLLBAR -> container $HISC_CONTAINER"
+                reports += "894 not rebuilt: the hiscores type dropdown (one type here), settings cog 11, the collapse of the Skills " +
+                    "header, the Activities/Bosses sections (no data yet), the hover tooltip box (op 1 mouse-over text instead), the " +
+                    "input field (the server asks the name), 'Lookup failed!' 15 is the server's"
             }
             126 -> {
                 val first = next

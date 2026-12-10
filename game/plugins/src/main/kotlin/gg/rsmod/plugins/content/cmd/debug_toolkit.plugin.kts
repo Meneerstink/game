@@ -569,16 +569,14 @@ gg.rsmod.game.CommandServerCommands.handlers["opplayer"] = { w, a ->
         "usage: opplayer <name> <option text> <other> (options: ${p?.options?.filterNotNull()?.joinToString(",")})"
     } else {
         val msg =
+            // DMM-OSRS-GELIJK 03 (10-12): slots 1/5/6/7/8/10 come from the client as OpPlayerExtraMessage (packets.yml, ClientProt
+            // OPPLAYER1/5-8/10); OpPlayer1/5-8Message have no handler ('no handler' for "Lookup" in slot 6).
             when (slot) {
-                1 -> gg.rsmod.game.message.impl.OpPlayer1Message(other.index)
                 2 -> gg.rsmod.game.message.impl.OpPlayer2Message(other.index)
                 3 -> gg.rsmod.game.message.impl.OpPlayer3Message(other.index)
                 4 -> gg.rsmod.game.message.impl.OpPlayer4Message(other.index)
-                5 -> gg.rsmod.game.message.impl.OpPlayer5Message(other.index)
-                6 -> gg.rsmod.game.message.impl.OpPlayer6Message(other.index)
-                7 -> gg.rsmod.game.message.impl.OpPlayer7Message(other.index)
-                8 -> gg.rsmod.game.message.impl.OpPlayer8Message(other.index)
-                else -> gg.rsmod.game.message.impl.OpPlayer9Message(other.index)
+                9 -> gg.rsmod.game.message.impl.OpPlayer9Message(other.index)
+                else -> gg.rsmod.game.message.impl.OpPlayerExtraMessage(slot, other.index)
             }
         if (p.gameSystem.inject(msg)) "clicked '$text' (option $slot) on ${other.username} for ${p.username}" else "no handler"
     }
