@@ -74,11 +74,12 @@ object FollowerDetailsLayoutTool {
         move(70, 155, 192, 25, 25)
 
         // Keep the old scripts' targets present. Their successors use live values from the server.
-        for (id in listOf(17, 18, 41, 43, 56, 57, 58, 59)) move(id, 0, 0, 0, 0)
+        for (id in listOf(17, 18, 41, 56, 57, 58, 59)) move(id, 0, 0, 0, 0)
         move(42, 27, 193, 16, 20)
 
         val stats = FollowerDetailsWidgets.METRICS
         put(stats, 0, 0, 0, 190, 261, FAMILIAR, hidden = true)
+        // Replace the timer widget so its half-minute CS2 hook cannot overwrite the server countdown.
         put(FollowerDetailsWidgets.TIME, 4, 40, 193, 66, 21, stats)
         put(FollowerDetailsWidgets.HP, 4, 43, 130, 128, 18, stats)
         put(FollowerDetailsWidgets.HP_FILL, 3, -FollowerDetailsWidgets.HP_WIDTH, 0, FollowerDetailsWidgets.HP_WIDTH, 4, 83, colour = 0xb9130b)

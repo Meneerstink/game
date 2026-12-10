@@ -4,6 +4,7 @@ import com.displee.cache.CacheLibrary
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class FollowerDetailsLayoutToolTests {
     @Test
@@ -27,7 +28,8 @@ class FollowerDetailsLayoutToolTests {
                 assertEquals(InterfaceHookProbeTool.componentHooks(before), InterfaceHookProbeTool.componentHooks(after))
             }
             assertEquals(listOf(15, 1, 165, 20), InterfaceGeometryTool.read(changed.getValue(54)).toList())
-            assertEquals(listOf(0, 0, 0, 0), InterfaceGeometryTool.read(changed.getValue(43)).toList())
+            assertEquals(listOf(40, 193, 66, 21), InterfaceGeometryTool.read(changed.getValue(43)).toList())
+            assertTrue(InterfaceHookProbeTool.componentHooks(changed.getValue(43)).isEmpty())
         }
     }
 
