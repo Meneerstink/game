@@ -150,7 +150,18 @@ object ValidPkKill {
     fun abuseKill(
         killer: Player,
         victim: Player,
-    ): Boolean = killer !== victim && (sameAddress(killer, victim) || isStaff(killer) || isStaff(victim))
+    ): Boolean = killer !== victim && !ownerPair(killer, victim) && (sameAddress(killer, victim) || isStaff(killer) || isStaff(victim))
+
+    /**
+     * Owner 2026-12-10 ('ik probeer me alt te killen maar vanwege security lukt t niet maak uitzondering voor mij'): a kill
+     * between two of the owner's own accounts is not an abuse kill (same address / staff) - the killer gets the loot as on a
+     * normal PvP kill. Only when BOTH are owner accounts; staff against anyone else stays an abuse kill.
+     */
+    val OWNER_ACCOUNTS = setOf("anudd", "anudd2", "anudd22")
+
+    fun ownerPair(a: Player, b: Player): Boolean = ownerPair(a.username, b.username)
+
+    fun ownerPair(a: String, b: String): Boolean = a.lowercase() in OWNER_ACCOUNTS && b.lowercase() in OWNER_ACCOUNTS
 
     fun isStaff(player: Player): Boolean = player.world.privileges.isEligible(player.privilege, Privilege.MOD_POWER)
 
@@ -232,8 +243,8 @@ object ValidPkKill {
             judge(
                 hasKiller = killer != null,
                 self = killer === victim || (victim.username.isNotBlank() && killer?.username.equals(victim.username, ignoreCase = true) == true),
-                staff = killer != null && (isStaff(killer) || isStaff(victim)),
-                sameAddress = killer != null && sameAddress(killer, victim),
+                staff = killer != null && !ownerPair(killer, victim) && (isStaff(killer) || isStaff(victim)),
+                sameAddress = killer != null && !ownerPair(killer, victim) && sameAddress(killer, victim),
                 pairOnCooldown =
                     killer != null &&
                         (onCooldown(lastValidPair[pairKey(killer.username, victim.username)], now) || onCooldown(lastValidPair[victimKey(victim.username)], now)),

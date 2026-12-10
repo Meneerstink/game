@@ -48,6 +48,17 @@ class DeathRulesD10D11Tests {
         assertFalse(ValidPkKill.abuseKill(main, main), "never your own kill")
     }
 
+    @Test
+    fun `D10 owner exception 10-12 - the owner killing his own alt on the same address is a normal kill, other alts stay abuse`() {
+        val anudd = client("anudd", "PC-9", "10.0.0.9")
+        val anudd2 = client("Anudd2", "PC-9", "10.0.0.9")
+        val otherAlt = client("someone", "PC-9", "10.0.0.9")
+        assertFalse(ValidPkKill.abuseKill(anudd2, anudd), "owner account kills owner account: loot to the killer")
+        assertTrue(ValidPkKill.abuseKill(otherAlt, anudd), "a non-owner account on the same machine stays an abuse kill")
+        assertTrue(ValidPkKill.ownerPair("anudd22", "ANUDD"))
+        assertFalse(ValidPkKill.ownerPair("anudd", "anudd3"))
+    }
+
     @Suppress("UNCHECKED_CAST")
     private fun key(name: String): AttributeKey<Any> =
         PracticePvp::class.java.getDeclaredField(name).let { it.isAccessible = true; it.get(PracticePvp) as AttributeKey<Any> }
