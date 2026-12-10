@@ -4,6 +4,9 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.DevContext
 import gg.rsmod.game.GameContext
 import gg.rsmod.game.Server
+import gg.rsmod.game.fs.ArchiveType
+import gg.rsmod.game.fs.def.VarbitDef
+import gg.rsmod.game.fs.def.VarpDef
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.Tile
@@ -22,7 +25,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import io.netty.channel.embedded.EmbeddedChannel
 import java.io.File
-import java.nio.file.Paths
+import net.runelite.cache.IndexType
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -45,7 +48,7 @@ import kotlin.test.assertTrue
  * other players). Donors: 2009scape DisconnectionQueue.kt:70-71 (finishClear under a Throwable net, then removePlayer and
  * the save) and :43-45 (removal in a finally); Void AccountManager.kt:120 (removal queued before the despawn handlers).
  *
- * Runs on a real [World] with the real 667 cache definitions and real [Client]s on an embedded channel; the failing hook
+ * Runs on a real [World] and real [Client]s on an embedded channel; the failing hook
  * produces the real ExceptionInInitializerError / NoClassDefFoundError chain from a class whose static initialiser
  * throws, exactly as the importer object did on the VPS.
  */
@@ -73,20 +76,28 @@ class LogoutLifecycleIsolationTests {
         }
     }
 
+    private val sourceRoot = generateSequence(File(".").canonicalFile) { it.parentFile }
+        .map { it.resolve("game/src/main/kotlin") }
+        .first { it.isDirectory }
+
     private val world =
         World(mockk<GameContext>(relaxed = true) { every { playerLimit } returns 2048 }, mockk<DevContext>(relaxed = true)).also {
-            it.filestore = CacheLibrary(Paths.get("..", "data", "cache").toFile().toString())
-            it.definitions.loadAll(it.filestore)
+            // Clients need varp and varbit definitions at construction, but the lifecycle uses neither.
+            val varp = ArchiveType.VARP
+            it.filestore = mockk<CacheLibrary> {
+                every { index(varp.id).archive(varp.subId)!!.files } returns sortedMapOf()
+                every { index(ArchiveType.VARBIT.id).archives() } returns emptyArray()
+                every { data(IndexType.MAPS.number, any<String>()) } returns null
+            }
+            it.definitions.load(it.filestore, VarpDef::class.java)
+            it.definitions.load(it.filestore, VarbitDef::class.java)
         }
 
     private val serializer = RecordingSerializer().also { world.services += it }
     private val login = LoginService().also { world.services += it }
 
     /**
-     * Every test builds a World with the full 667 definitions (~145 MB). MockK keeps every mock and its recorded calls in
-     * a global registry, and the recorded friends-chat / logout messages reach back to the Clients and the World, so
-     * without this each World stayed reachable and the shared 512 MB :game:test heap ran out for every later cache test
-     * (N56 round 2 neighbour run: 53 OutOfMemoryErrors after this class).
+     * MockK records calls with messages that can retain clients and the world across test cases.
      */
     @AfterTest
     fun releaseWorld() {
@@ -249,7 +260,7 @@ class LogoutLifecycleIsolationTests {
 
     @Test
     fun `every lifecycle net catches Throwable, not only Exception (source guard)`() {
-        val repo = File("src/main/kotlin/gg/rsmod/game/plugin/PluginRepository.kt").readText()
+        val repo = sourceRoot.resolve("gg/rsmod/game/plugin/PluginRepository.kt").readText()
         listOf("executeLogin", "executeLogout", "executePlayerDeathStart", "executePlayerPreDeath", "executePlayerDeath").forEach { fn ->
             val body = functionBody(repo, fn)
             assertTrue(body.contains("catch (e: Throwable)"), "$fn must catch Throwable per hook")
@@ -257,15 +268,15 @@ class LogoutLifecycleIsolationTests {
             assertFalse(body.contains("catch (e: Exception)"), "$fn still catches only Exception")
         }
         listOf(
-            "src/main/kotlin/gg/rsmod/game/action/PlayerDeathAction.kt",
-            "src/main/kotlin/gg/rsmod/game/action/NpcDeathAction.kt",
+            "gg/rsmod/game/action/PlayerDeathAction.kt",
+            "gg/rsmod/game/action/NpcDeathAction.kt",
         ).forEach { path ->
-            val body = functionBody(File(path).readText(), "runDeathHook")
+            val body = functionBody(sourceRoot.resolve(path).readText(), "runDeathHook")
             assertTrue(body.contains("catch (e: Throwable)"), "$path runDeathHook must catch Throwable")
             assertTrue(body.contains("rethrowIfFatal()"), "$path runDeathHook must let fatal JVM errors through")
             assertFalse(body.contains("catch (e: Exception)"), "$path runDeathHook still catches only Exception")
         }
-        val player = functionBody(File("src/main/kotlin/gg/rsmod/game/model/entity/Player.kt").readText(), "handleLogout")
+        val player = functionBody(sourceRoot.resolve("gg/rsmod/game/model/entity/Player.kt").readText(), "handleLogout")
         assertTrue(Regex("finally \\{\\s*world\\.unregister\\(this\\)").containsMatchIn(player), "Player.handleLogout must unregister in a finally")
     }
 
@@ -367,7 +378,7 @@ class LogoutLifecycleIsolationTests {
 
     @Test
     fun `World unregister removes the player first and nets every later step (source guard)`() {
-        val worldSource = File("src/main/kotlin/gg/rsmod/game/model/World.kt").readText()
+        val worldSource = sourceRoot.resolve("gg/rsmod/game/model/World.kt").readText()
         val body = functionBody(worldSource, "unregister")
         val statements = body.lines().drop(1).map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("/*") && !it.startsWith("*") && !it.startsWith("//") }
         assertEquals("players.remove(p)", statements.first(), "players.remove must be the first statement of World.unregister")
