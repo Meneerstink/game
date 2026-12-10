@@ -212,7 +212,7 @@ object SummoningUi {
      */
     fun showPanel(player: Player) {
         // Tab 8's page is slot 95 (SummoningInterfaceScriptTool point 3): this shows 662 with the Follower Details tab lit.
-        player.focusTab(Tabs.BLANK_TAB)
+        player.focusTab(Tabs.FOLLOWER_DETAILS)
     }
 
     fun hidePanel(player: Player) {

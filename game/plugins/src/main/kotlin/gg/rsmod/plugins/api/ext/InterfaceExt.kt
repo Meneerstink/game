@@ -23,15 +23,16 @@ object Tabs {
     const val PRAYER = 6
     const val SPELLBOOK = 7
     /**
-     * The spare minigame tab ("Production" in Stealing Creation, "Microtutorial" in the tutorial). On this server it is the
-     * Follower Details tab: the cache maps its page to the Follower Details slot 95 (SummoningInterfaceScriptTool point 3),
-     * so focusing it shows interface 662 and highlights the tab button.
+     * The spare minigame tab ("Production" in Stealing Creation, "Microtutorial" in the tutorial), the FIRST bottom button.
+     * TAB-SUMMONING-CLANCHAT/24 (owner 10-12 22:1x 'vervang de clanchat tab ... en andersom'): it shows the Clan Chat pane
+     * (ClanAccountPolishTool swaps the tab -> pane mapping of tabs 8 and 10), so it is [FRIENDS_CHAT].
      */
     const val BLANK_TAB = 8
     const val FRIENDS_IGNORE = 9
-    // TAB-SUMMONING-CLANCHAT (10-12): the slots keep their numbers, the content moved (InterfaceDestination): 10 Clan Chat (the
-    // renamed Friends Chat), 11 Account Management, 12 Logout, 13 Settings, 14 Emotes, 15 Music; Notes is gone.
-    const val FRIENDS_CHAT = 10
+    // TAB-SUMMONING-CLANCHAT (10-12): 8 Clan Chat (the renamed Friends Chat, first button), 10 Follower Details (third button, page =
+    // slot 95), 11 Account Management, 12 Logout, 13 Settings, 14 Emotes, 15 Music; Notes is gone.
+    const val FRIENDS_CHAT = 8
+    const val FOLLOWER_DETAILS = 10
     const val ACCOUNT = 11
     const val LOGOUT = 12
     const val SETTINGS = 13

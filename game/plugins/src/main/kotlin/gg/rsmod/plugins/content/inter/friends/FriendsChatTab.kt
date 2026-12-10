@@ -13,6 +13,10 @@ import gg.rsmod.plugins.api.ext.setComponentText
 object FriendsChatTab {
     const val JOIN_LABEL = Ui.JOIN + Ui.LABEL
 
+    /** OSRS Leave button: red text (Wiki File:Clan_Chat_Leave_Chat.png, ff0000); the label component's own colour is the Join green. */
+    const val LEAVE = "<col=ff0000>Leave"
+
+
     fun lootShareText(inChannel: Boolean, loading: Boolean, active: Boolean): String =
         when {
             !inChannel -> ""
@@ -34,7 +38,7 @@ object FriendsChatTab {
     fun show(player: Player) {
         if (!player.isOnline) return
         val inChannel = player.world.friendsChat.channelOf(player) != null
-        player.setComponentText(Ui.INTERFACE_ID, JOIN_LABEL, if (inChannel) "Leave" else "Join")
+        player.setComponentText(Ui.INTERFACE_ID, JOIN_LABEL, if (inChannel) LEAVE else "Join")
         player.setComponentText(
             Ui.INTERFACE_ID,
             Ui.LOOT_TEXT,

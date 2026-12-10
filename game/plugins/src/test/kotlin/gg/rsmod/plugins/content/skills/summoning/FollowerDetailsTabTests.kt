@@ -108,7 +108,8 @@ class FollowerDetailsTabTests {
     @Test
     fun `click targets include the overlaid icon as well as the tab graphic`() {
         assertEquals(
-            listOf(548 to 99, 548 to 107, 746 to 47, 746 to 31),
+            // TAB-SUMMONING-CLANCHAT/24: Follower Details is the third bottom button (548:101 + icon 109, 746:49 + icon 33)
+            listOf(548 to 101, 548 to 109, 746 to 49, 746 to 33),
             FollowerDetailsTab.clickTargets,
         )
     }
@@ -132,10 +133,16 @@ class FollowerDetailsTabTests {
             assertTrue("$label was never unhidden", hide != null)
             assertEquals("$label must be visible", false, hide!!.hidden)
         }
+        // TAB-SUMMONING-CLANCHAT/24: the first button shows the Clan Chat icon, the third the Summoning icon
         listOf((548 shl 16) or 107, (746 shl 16) or 31).forEach { hash ->
             val sprite = captured.sprites.firstOrNull { it.hash == hash }
             assertTrue("no icon sprite pushed for hash $hash", sprite != null)
-            assertEquals("the tab icon must be the cache's summon icon, not the Summoning skill icon", 1200, sprite!!.sprite)
+            assertEquals("first button = Clan Chat icon", gg.rsmod.game.tools.importer.BottomTabRowTool.CLAN_CHAT_ICON, sprite!!.sprite)
+        }
+        listOf((548 shl 16) or 109, (746 shl 16) or 33).forEach { hash ->
+            val sprite = captured.sprites.firstOrNull { it.hash == hash }
+            assertTrue("no icon sprite pushed for hash $hash", sprite != null)
+            assertEquals("third button = Summoning icon", gg.rsmod.game.tools.importer.BottomTabRowTool.SUMMONING_ICON, sprite!!.sprite)
         }
     }
 
@@ -147,7 +154,7 @@ class FollowerDetailsTabTests {
     @Test
     fun `install is unconditional - it never asks whether a familiar is summoned`() {
         val captured = install()
-        assertEquals("both panes and their icons must be armed with no familiar out", 4, captured.events.size)
+        assertEquals("both tab pairs (Clan Chat spare tab + Follower Details) and their icons must be armed with no familiar out", 8, captured.events.size)
         assertEquals("both buttons and both icons must be unhidden with no familiar out", 4, captured.hides.size)
     }
 }

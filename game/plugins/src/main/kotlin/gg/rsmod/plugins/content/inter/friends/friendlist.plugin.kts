@@ -25,6 +25,9 @@ on_login {
     // client that saw the old list kept x 74 (in its varc file AND on the in-memory component) and cut 'DMM 345' to '...'. -1 did
     // not help (125 then reads the component's moved x, rb test 10-12 21:02); sending the new x (60) fixed it at once (21:03).
     player.setVarc(FRIENDS_DIVIDER_VARC, BottomTabRowTool.FRIENDS_DIVIDER.second.second)
+    // TAB-SUMMONING-CLANCHAT/22: the Clan Chat member list divider (script 1593, varc 1505) moved left for 'W345 Deadman' - same
+    // story as 1036: a client that saw the old list keeps x 74 unless the server sends the new x.
+    player.setVarc(gg.rsmod.game.tools.importer.ClanAccountPolishTool.DIVIDER_VARC, gg.rsmod.game.tools.importer.ClanAccountPolishTool.DIVIDER_X)
     player.write(FriendListLoadedMessage())
     player.updateFriendList()
     player.write(

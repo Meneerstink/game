@@ -4,9 +4,11 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.setComponentHidden
+import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.game.tools.importer.AccountLogoutInterfaces as Ui
+import gg.rsmod.game.tools.importer.ClanAccountPolishTool as Polish
 
 /**
  * TAB-SUMMONING-CLANCHAT (owner 2026-12-10, design ONTWERP_v4 'akkoord'): the Account Management tab = OSRS interface 109
@@ -38,8 +40,15 @@ object AccountManagement {
         player.attr[PAGE] = page
         Ui.SUBTABS.indices.forEach { i ->
             val chosen = i == page
+            // OSRS [proc,script2597] / [proc,script2598] (side_transparency 0): every tab has an outline - tabs_tall,8/9 on the
+            // chosen one, tabs_tall,10/11 on the others - and only the others get the dark backing (TAB-SUMMONING-CLANCHAT/25).
             Ui.TAB_FILLS[i].forEach { player.setComponentHidden(Ui.ACCOUNT, it, chosen) }
-            Ui.TAB_OUTLINES[i].forEach { player.setComponentHidden(Ui.ACCOUNT, it, !chosen) }
+            Ui.TAB_OUTLINES[i].forEachIndexed { k, comp ->
+                val left = if (chosen) Polish.CHOSEN_LEFT else Polish.OTHER_LEFT
+                val middle = if (chosen) Polish.CHOSEN_MIDDLE else Polish.OTHER_MIDDLE
+                player.setComponentSprite(Ui.ACCOUNT, comp, if (k == 1) middle else left)
+                player.setComponentHidden(Ui.ACCOUNT, comp, false)
+            }
             player.setComponentHidden(Ui.ACCOUNT, Ui.PAGES[i], !chosen)
         }
     }
