@@ -65,7 +65,8 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player; 720 wilderness_cave_mid_warning (DMM-OSRS-GELIJK 02). */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94)
+    // 465/467 = GE offers + side inventory (GE-OSRS-VOLLEDIG, GPT-B 10-12; source docs/GE-OSRS-VOLLEDIG/interfaces.json).
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94, 465, 467)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -821,7 +822,10 @@ object OsrsInterfacePortTool {
         val apply = "--apply" in args
         val mapper = ObjectMapper()
         val geGroups = setOf(OsrsGeOffersPort.MAIN_GROUP, OsrsGeOffersPort.SIDE_GROUP)
-        val geJson = File("docs/GE-OSRS-VOLLEDIG/interfaces.json")
+        // GE-OSRS-VOLLEDIG (Claude merge 10-12): the dump sits in the repo's docs/; kc_tool runs from game/, GPT-B ran from the root.
+        val geJson = listOf(File("docs/GE-OSRS-VOLLEDIG/interfaces.json"), File("../docs/GE-OSRS-VOLLEDIG/interfaces.json"),
+            File(RspsPaths.root("game/game/docs/GE-OSRS-VOLLEDIG/interfaces.json"))).firstOrNull { it.isFile }
+            ?: error("docs/GE-OSRS-VOLLEDIG/interfaces.json not found")
         val ge = if (raid == "osrsui" && groups.any { it in geGroups }) mapper.readTree(geJson) else null
         val root = if (ge != null && groups.all { it in geGroups }) ge else mapper.readTree(JSON)
         val library = CacheLibrary(TARGETS[0])
