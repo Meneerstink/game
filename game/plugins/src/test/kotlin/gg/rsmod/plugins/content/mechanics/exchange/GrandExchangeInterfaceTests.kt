@@ -120,6 +120,9 @@ class GrandExchangeInterfaceTests {
         assertEquals(1, G.adjustQuantity(sell, G.DECREASE_QUANTITY, 7))
         assertEquals(0, G.adjustQuantity(sell, G.DECREASE_QUANTITY, 0))
         assertEquals(G.MSG_CHOOSE_FIRST, G.validate(GeSelection(0, OfferType.BUY)))
+        assertEquals(G.MSG_CHOOSE_FIRST, G.validate(sel.copy(quantity = 0)))
+        assertEquals(G.MSG_CHOOSE_FIRST, G.validate(sel.copy(price = 0)))
+        assertNull(G.validate(sel.copy(quantity = Int.MAX_VALUE, price = 1)))
         assertEquals(G.MSG_TOO_VALUABLE, G.validate(GeSelection(0, OfferType.BUY, itemId = 1, quantity = 3, price = Int.MAX_VALUE / 2, guide = Int.MAX_VALUE / 2)))
         assertNull(G.validate(sel))
     }
