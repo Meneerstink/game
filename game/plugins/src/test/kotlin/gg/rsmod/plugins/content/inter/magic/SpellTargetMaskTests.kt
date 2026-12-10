@@ -36,10 +36,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.net.URLClassLoader
-import java.nio.file.Paths
 
 /**
  * N76 (owner report 2026-10-16 20:04, anudd2 at 3149,3551 in the Wilderness, his War tortoise and a Bloodhound pet beside him):
@@ -63,6 +64,12 @@ import java.nio.file.Paths
 class SpellTargetMaskTests {
     private val players = mutableListOf<Client>()
     private val written = HashMap<Client, MutableList<Message>>()
+
+    @Before
+    fun requireCache() {
+        val dataFile = cacheDir.resolve("main_file_cache.dat2")
+        assumeTrue("667 cache required: ${dataFile.absolutePath}", dataFile.isFile)
+    }
 
     @After
     fun cleanUp() {
@@ -273,7 +280,9 @@ class SpellTargetMaskTests {
                 "gg.rsmod.plugins.content.mechanics.prayer.Prayers_plugin" to "src/main/kotlin/gg/rsmod/plugins/content/mechanics/prayer/prayers.plugin.kts",
             )
 
-        private val LIBRARY by lazy { CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString()) }
+        private val dataDir = File(System.getProperty("rsps.data") ?: "../../data")
+        private val cacheDir = dataDir.resolve("cache")
+        private val LIBRARY by lazy { CacheLibrary(cacheDir.path) }
 
         private val bakedCache = HashMap<Int, Int>()
 
@@ -317,15 +326,15 @@ class SpellTargetMaskTests {
             every { ctx.npcStatCount } returns Npc.Stats.DEFAULT_NPC_STAT_COUNT
             val world = World(ctx, mockk<DevContext>(relaxed = true))
             world.coroutineDispatcher = kotlinx.coroutines.Dispatchers.Unconfined
-            world.filestore = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
+            world.filestore = CacheLibrary(cacheDir.path)
             world.definitions.loadAll(world.filestore)
             val xteas = XteaKeyService()
-            xteas.init(mockk(relaxed = true), world, ServerProperties().loadMap(mapOf("path" to Paths.get("..", "..", "data", "xteas").toString())))
+            xteas.init(mockk(relaxed = true), world, ServerProperties().loadMap(mapOf("path" to dataDir.resolve("xteas").path)))
             @Suppress("UNCHECKED_CAST")
             val services = World::class.java.getDeclaredField("services").apply { isAccessible = true }.get(world) as MutableList<Service>
             services += xteas
             World::class.java.declaredMethods.first { it.name.startsWith("loadUpdateBlocks") }.apply { isAccessible = true }
-                .invoke(world, Paths.get("..", "..", "data", "blocks.yml").toFile())
+                .invoke(world, dataDir.resolve("blocks.yml"))
             bind(world)
             world
         }
@@ -340,11 +349,13 @@ class SpellTargetMaskTests {
             val classes = File("scripts/build/classes/kotlin/main")
             val loader = URLClassLoader(arrayOf(classes.toURI().toURL()), SpellTargetMaskTests::class.java.classLoader)
             SCRIPTS.forEach { (script, source) ->
-                val compiled = File(classes, script.replace('.', '/') + ".class")
-                if (!compiled.exists()) { // 09-12: no mtime check - Gradle keeps these classes current by content (test dependsOn scripts:compileKotlin); a fresh source copy (rgradle, nightly) made every class look older
-                    fail("${compiled.path} is missing for $source: the scripts compile did not run first (plugins/build.gradle test dependsOn)")
+                // Gradle supplies the compiled directory. Voorlive supplies the scripts JAR on the parent classpath.
+                val scriptClass = try {
+                    loader.loadClass(script)
+                } catch (missing: ClassNotFoundException) {
+                    throw AssertionError("Compiled script for $source is missing from the test classpath and $classes", missing)
                 }
-                loader.loadClass(script)
+                scriptClass
                     .getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)
                     .newInstance(world.plugins, world, mockk<Server>(relaxed = true))
             }
