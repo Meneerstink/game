@@ -52,6 +52,20 @@ class FriendsChatTests {
     }
 
     @Test
+    fun `an online owner without a save yet still has a channel to join`() {
+        // CLAN-OF-FC-WEG testclient 10-12: teamtest1 (no save file on the test server) got 'does not exist' for its own channel.
+        every { world.characterExists(any()) } returns false
+        val owner = player("Owner")
+        chat.setPrefix(owner, "Crew")
+        assertTrue(chat.joinWithMessages(owner, "Owner"))
+        assertEquals("Crew", chat.channelOf(owner)!!.name)
+        chat.leave(owner)
+        online.remove("owner")
+        val guest = player("Guest")
+        assertTrue(!chat.joinWithMessages(guest, "Owner"), "an offline name without a save does not exist")
+    }
+
+    @Test
     fun `a sender on the receiver's ignore list is not heard`() {
         val sender = player("Spammer")
         val receiver = player("Quiet", ignores = listOf("spammer"))

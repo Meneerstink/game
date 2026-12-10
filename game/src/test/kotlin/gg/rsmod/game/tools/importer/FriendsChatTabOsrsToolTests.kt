@@ -25,7 +25,7 @@ class FriendsChatTabOsrsToolTests {
         assertEquals(FriendsChatTabOsrsTool.INNER_X - 1, inner.x)
         assertEquals(FriendsChatTabOsrsTool.INNER_W + 2, inner.width)
         // every new component hangs under the panel (18) or under one of the new button layers
-        val layers = setOf(FriendsChatTabOsrsTool.HOLDER, FriendsChatTabOsrsTool.JOIN, FriendsChatTabOsrsTool.SETUP, FriendsChatTabOsrsTool.BAG)
+        val layers = setOf(-1, FriendsChatTabOsrsTool.PANEL, FriendsChatTabOsrsTool.JOIN, FriendsChatTabOsrsTool.SETUP, FriendsChatTabOsrsTool.BAG)
         assertTrue(comps.all { it.parent in layers }, comps.filter { it.parent !in layers }.toString())
     }
 

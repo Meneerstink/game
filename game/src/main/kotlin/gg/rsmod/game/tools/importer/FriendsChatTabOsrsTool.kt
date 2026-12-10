@@ -51,7 +51,7 @@ object FriendsChatTabOsrsTool {
     val SETUP_LIGHTS = intArrayOf(30, 31, 32)
     const val OLD_COUNT = 37
 
-    // new components (children of [HOLDER])
+    // new components (children of [PANEL])
     const val FIRST_NEW = OLD_COUNT
     const val TITLE = FIRST_NEW
     const val LOOT_TEXT = FIRST_NEW + 1
@@ -67,7 +67,16 @@ object FriendsChatTabOsrsTool {
 
     /** The LootShare bag (19) moves into a 32x32 stone: +0 layer, +1..+9 stone pieces. */
     const val BAG = SETUP + 11
-    const val COUNT = BAG + 10
+    /**
+     * The holder of every new component: a root layer over the whole panel. Not 18: the 667 clientscripts 1600/1632 (LootShare/kick
+     * state) move 1109:18 to x 134/148 with if_setposition, so 18 only keeps the kick button (testclient 10-12: everything on 18 was
+     * pushed off the right edge).
+     */
+    const val PANEL = BAG + 10
+    const val COUNT = PANEL + 1
+
+    /** 1109:18 after the scripts move it to x 148 (kick shown): the kick button (20) sits at x 164 like in the mock. */
+    const val KICK_HOLDER_X = 148
 
     // layout (panel 190x261; mock v5): list inside the frame 5..184 x 42..222, buttons 32 high 3 above the bottom
     const val FRAME_X = 5
@@ -103,9 +112,9 @@ object FriendsChatTabOsrsTool {
             BAND_BOTTOM to InterfaceGeometryTool.Box(1000, null, null, null),
             HINT_LAYER to InterfaceGeometryTool.Box(INNER_X, INNER_Y, INNER_W - BAR_W, INNER_H),
             HINT to InterfaceGeometryTool.Box(8, null, 16, null),
-            HOLDER to InterfaceGeometryTool.Box(0, 0, 190, 261),
+            HOLDER to InterfaceGeometryTool.Box(KICK_HOLDER_X, 0, 190 - KICK_HOLDER_X, 24),
             LOOTSHARE to InterfaceGeometryTool.Box(3, 3, null, null),
-            KICK to InterfaceGeometryTool.Box(164, 0, null, null),
+            KICK to InterfaceGeometryTool.Box(164 - KICK_HOLDER_X, 0, null, null),
             // ymode 2 = from the bottom: 261 - 32 - 3 = 226
             JOIN_CLICK to InterfaceGeometryTool.Box(JOIN_X, 3, BUTTON_W, BUTTON_H),
             JOIN_LIGHTS[0] to InterfaceGeometryTool.Box(1000, null, null, null),
@@ -201,22 +210,23 @@ object FriendsChatTabOsrsTool {
         label: String,
         colour: Int,
     ) {
-        layer(base, x, BUTTON_Y, BUTTON_W, BUTTON_H, HOLDER)
+        layer(base, x, BUTTON_Y, BUTTON_W, BUTTON_H, PANEL)
         stoneButton(base + 1, BUTTON_W, BUTTON_H, base, 913)
         text(base + LABEL, 0, 0, BUTTON_W, BUTTON_H, base, fonts.p12, label, colour = colour)
     }
 
     fun build(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
-        b.text(TITLE, 0, 1, 190, 16, HOLDER, fonts.b12, "Friends Chat")
+        b.layer(PANEL, 0, 0, 190, 261, -1)
+        b.text(TITLE, 0, 1, 190, 16, PANEL, fonts.b12, "Friends Chat")
         // the status (1) has 'Talking in' on line 1 and 'Owner' on line 2; the LootShare state goes right on line 2 (plugins write it)
-        b.text(LOOT_TEXT, 96, 29, 88, 12, HOLDER, fonts.p11, "", colour = RED, alignX = 2, alignY = 0)
+        b.text(LOOT_TEXT, 96, 29, 88, 12, PANEL, fonts.p11, "", colour = RED, alignX = 2, alignY = 0)
         RING_COLOURS.forEachIndexed { k, colour ->
-            b.rect(FIRST_RING + k, FRAME_X + k, FRAME_Y + k, FRAME_W - 2 * k, FRAME_H - 2 * k, HOLDER, colour)
+            b.rect(FIRST_RING + k, FRAME_X + k, FRAME_Y + k, FRAME_W - 2 * k, FRAME_H - 2 * k, PANEL, colour)
         }
         b.stone(JOIN, JOIN_X, "Join", GREEN)
         b.stone(SETUP, SETUP_X, "Setup", ORANGE)
-        b.layer(BAG, BAG_X, BUTTON_Y, 32, 32, HOLDER)
+        b.layer(BAG, BAG_X, BUTTON_Y, 32, 32, PANEL)
         b.stoneButton(BAG + 1, 32, 32, BAG, 913)
         require(b.list.map { it.id }.sorted() == (FIRST_NEW until COUNT).toList()) { "new ids must be $FIRST_NEW..${COUNT - 1}" }
         return b.list.sortedBy { it.id }

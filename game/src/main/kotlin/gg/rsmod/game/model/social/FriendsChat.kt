@@ -224,7 +224,10 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
     fun joinWithMessages(player: Player, ownerName: String): Boolean {
         if (channelOf(player)?.let { key(it.owner) == key(ownerName) } == true) return true
         player.writeMessage("Attempting to join channel...")
-        if (!player.world.characterExists(Misc.formatForDisplay(ownerName))) {
+        // An owner who is online exists even before their first save (new account; test server with its own save folder: testclient
+        // 10-12 'The channel you tried to join does not exist.' for teamtest1's own channel).
+        val name = Misc.formatForDisplay(ownerName)
+        if (player.world.getPlayerForName(name) == null && !player.world.characterExists(name)) {
             player.writeMessage("The channel you tried to join does not exist.")
             return false
         }
