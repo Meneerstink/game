@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import com.displee.cache.index.Index
+import com.displee.cache.index.archive.Archive
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.message.impl.IfSetHideMessage
 import gg.rsmod.game.message.impl.IfSetPositionMessage
@@ -31,8 +33,12 @@ class FollowerDetailsStatsTests {
         every { familiar.getCurrentLifepoints() } returns 1740
     }
 
-    private fun mount() {
-        every { player.world.filestore.index(3).archive(panel)!!.fileIds() } returns intArrayOf(FollowerDetailsWidgets.METRICS)
+    private fun mount(widget: Int = FollowerDetailsWidgets.METRICS) {
+        val index = mockk<Index>()
+        val archive = mockk<Archive>()
+        every { player.world.filestore.index(3) } returns index
+        every { index.archive(panel) } returns archive
+        every { archive.fileIds() } returns intArrayOf(widget)
         FollowerDetailsStats.mounted(player)
     }
 
@@ -70,7 +76,7 @@ class FollowerDetailsStatsTests {
         assertTrue(messages.isEmpty())
 
         FollowerDetailsStats.refresh(player, null, force = false)
-        assertEquals(listOf(IfSetHideMessage((panel shl 16) or FollowerDetailsWidgets.METRICS, true)), messages)
+        assertEquals<Message>(IfSetHideMessage((panel shl 16) or FollowerDetailsWidgets.METRICS, true), messages.single())
 
         messages.clear()
         FollowerDetailsStats.refresh(player, familiar, force = true)
@@ -80,8 +86,7 @@ class FollowerDetailsStatsTests {
 
     @Test
     fun `pre migration cache receives no packets for the new widgets`() {
-        every { player.world.filestore.index(3).archive(panel)!!.fileIds() } returns intArrayOf(75)
-        FollowerDetailsStats.mounted(player)
+        mount(widget = 75)
         FollowerDetailsStats.refresh(player, familiar, force = true)
         assertTrue(messages.isEmpty())
     }
