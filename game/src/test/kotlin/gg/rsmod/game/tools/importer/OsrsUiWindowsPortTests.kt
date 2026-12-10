@@ -10,7 +10,10 @@ import kotlin.test.*
  * item from 35 (12 per tool), quantity buttons from 181 (21 each, on layer +10), side tools from 13.
  */
 class OsrsUiWindowsPortTests {
-    private val root = ObjectMapper().readTree(File(System.getProperty("rsps.data"), "../docs/INTERFACES-OSRS-GROOTTE/osrsui-interfaces.json"))
+    private val fixture = generateSequence(File(".").canonicalFile) { it.parentFile }
+        .map { it.resolve("docs/INTERFACES-OSRS-GROOTTE/osrsui-interfaces.json") }
+        .first { it.isFile }
+    private val root = ObjectMapper().readTree(fixture)
     private val fonts = mapOf(494 to 1, 495 to 2, 496 to 3, 497 to 4)
     private fun port(group: Int) = OsrsInterfacePortTool.port(group, root[group.toString()], fonts, osrsUi = true)
 
