@@ -24,8 +24,10 @@ class UpdateFriendListEncoder : MessageEncoder<UpdateFriendListMessage>() {
                     oldUsernameData[oldUsernameData.size - 1] = 0
 
                     // Building the string bytes for worldName
-                    val worldNameString = "World ${friend.world}"
-                    val worldNameData = ByteArray("World ${friend.world}".length + 1)
+                    // TAB-SUMMONING-CLANCHAT (design v4, 10-12): every world is shown as the DMM star (name icon 4) + 'DMM 345';
+                    // friend.world itself stays the real world id (the client compares it with its own world).
+                    val worldNameString = DMM_WORLD_LABEL
+                    val worldNameData = ByteArray(worldNameString.length + 1)
                     System.arraycopy(worldNameString.toByteArray(gg.rsmod.util.io.BufferUtils.JAGEX_CHARSET), 0, worldNameData, 0, worldNameData.size - 1)
                     worldNameData[worldNameData.size - 1] = 0
 
@@ -60,5 +62,10 @@ class UpdateFriendListEncoder : MessageEncoder<UpdateFriendListMessage>() {
         key: String,
     ): Number {
         TODO("Not yet implemented")
+    }
+
+    companion object {
+        /** Friends List world column: name icon 4 (DMM star, client Sprites.DMM_STAR_GROUP) + 'DMM 345' (DmmWorldLabels). */
+        const val DMM_WORLD_LABEL = "<img=4>DMM 345"
     }
 }

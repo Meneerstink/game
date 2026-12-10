@@ -64,11 +64,13 @@ object KeybindingInterfaceImportTool {
             Triple("prayer", "Prayer", sprite(902)),
             Triple("magic", "Magic", sprite(903)),
             Triple("friends", "Friends List", sprite(905)),
-            Triple("friendschat", "Friends Chat", FRIENDS_CHAT_ICON),
+            // TAB-SUMMONING-CLANCHAT (10-12): the OSRS Account Management row is that tab again (BottomTabRowTool patches the cache:
+            // 1181:81 icon, 1181:86 name); the Friends Chat - now Clan Chat - is the chat-channel row below.
+            Triple("clanchat", "Account Management", BottomTabRowTool.ACCOUNT_ICON),
             Triple("logout", "Logout", sprite(907)),
             Triple("settings", "Settings", sprite(908)),
             Triple("emotes", "Emotes", sprite(909)),
-            Triple("clanchat", "Clan Chat", sprite(904)),
+            Triple("friendschat", "Clan Chat", sprite(904)),
             Triple("music", "Music Player", sprite(910)),
         )
 

@@ -102,12 +102,15 @@ object ClientHudConfig {
      * tab; the OSRS chat-channel row is the 667 Clan Chat tab. The client maps each tab to its gameframe slot.
      * CLAN-OF-FC-WEG/08 (owner 2026-12-10, clan tab gone = empty slot): F7 (OSRS chat-channel, whose tab holds the Friends Chat)
      * opens the Friends Chat; the Clan Chat row is unbound and F9 (Account Management in OSRS) is free.
+     * TAB-SUMMONING-CLANCHAT (owner 2026-12-10): the rows are OSRS again - "clanchat" = the Account Management tab (row 9, F9),
+     * "friendschat" = the Clan Chat (the renamed Friends Chat, chat-channel row 13, F7); the client (RspsFunctionKeys) maps the
+     * keys to the moved slots.
      */
     val KEYBIND_TABS: List<Pair<String, String>> =
         listOf(
             "combat" to "F1", "skills" to "F2", "quests" to "F3", "inventory" to "ESC", "equipment" to "F4",
-            "prayer" to "F5", "magic" to "F6", "friends" to "F8", "friendschat" to "F7", "logout" to "NONE",
-            "settings" to "F10", "emotes" to "F11", "clanchat" to "NONE", "music" to "F12",
+            "prayer" to "F5", "magic" to "F6", "friends" to "F8", "clanchat" to "F9", "logout" to "NONE",
+            "settings" to "F10", "emotes" to "F11", "friendschat" to "F7", "music" to "F12",
         )
 
     val SETTINGS: List<Setting> =

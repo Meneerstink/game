@@ -34,7 +34,10 @@ class FriendsChatTabTests {
     @Test
     fun `the clan system is off and the clan tab is never opened`() {
         assertEquals(false, gg.rsmod.plugins.content.mechanics.clan.Clans.ENABLED)
-        assertEquals(-1, gg.rsmod.plugins.api.InterfaceDestination.CLAN_CHAT_TAB.interfaceId)
+        // TAB-SUMMONING-CLANCHAT (10-12): the old clan pane 215 / 101 holds Account Management; 1110 is never opened.
+        val panes = gg.rsmod.plugins.api.InterfaceDestination.values
+        assertTrue(panes.none { it.interfaceId == 1110 }, "clan tab 1110 not mounted")
+        assertEquals(gg.rsmod.game.tools.importer.AccountLogoutInterfaces.ACCOUNT, panes.single { it.fixedChildId == 215 }.interfaceId)
         val clanWars = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/clan/clan_wars_full.plugin.kts").readText()
         assertTrue("Clans.clanOf" !in clanWars, "Clan Wars teams are Friends Chat channels")
     }

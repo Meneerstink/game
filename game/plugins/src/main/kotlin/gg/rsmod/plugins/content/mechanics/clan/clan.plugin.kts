@@ -7,8 +7,8 @@ package gg.rsmod.plugins.content.mechanics.clan
  */
 /*
  * CLAN-OF-FC-WEG (owner 2026-12-10 'Clan-tab weg', Friends Chat + LootShare/CoinShare stay): the clan system is switched off, not
- * removed. The Clan Chat tab (1110) is no longer opened (InterfaceDestination.CLAN_CHAT_TAB, the client hides an empty slot's tab
- * button), nobody connects to a clan channel at login, "//" and "///" answer "You are not in a clan channel" (MessagePublicHandler
+ * removed. The Clan Chat tab (1110) is no longer opened (its pane holds Account Management since TAB-SUMMONING-CLANCHAT, 10-12; then the
+ * empty pane hid its button), nobody connects to a clan channel at login, "//" and "///" answer "You are not in a clan channel" (MessagePublicHandler
  * with no hook) and nobody is drawn as a clanmate. Saved clans (clans.json, the player's clan attribute) stay untouched: switching
  * [Clans.ENABLED] back on restores everything. Clan Wars and the ToA "Friends/Clan" filter use the Friends Chat channel instead.
  */

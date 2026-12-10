@@ -101,7 +101,7 @@ class MessagePublicHandler : MessageHandler<MessagePublicMessage> {
             val player = client as Player
             val text = formatSentence(unpacked.substring(1))
             if (text.isNotBlank() && !world.friendsChat.talk(world, player, text)) {
-                player.writeMessage("You are not in a friends chat channel.")
+                player.writeMessage("You are not in a clan chat channel.")
             }
             return
         }

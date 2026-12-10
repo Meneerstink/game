@@ -16,8 +16,8 @@ class KeybindingConfigTests {
         assertEquals("F4", defaults["equipment"])
         assertEquals("F5", defaults["prayer"])
         assertEquals("F6", defaults["magic"])
-        // CLAN-OF-FC-WEG/08: the clan tab is an empty slot; F7 (OSRS chat-channel) opens the Friends Chat.
-        assertEquals("NONE", defaults["clanchat"])
+        // TAB-SUMMONING-CLANCHAT (10-12): the old clan slot is Account Management (F9); F7 (OSRS chat-channel) opens the Clan Chat.
+        assertEquals("F9", defaults["clanchat"])
         assertEquals("F8", defaults["friends"])
         assertEquals("F10", defaults["settings"])
         assertEquals("F11", defaults["emotes"])

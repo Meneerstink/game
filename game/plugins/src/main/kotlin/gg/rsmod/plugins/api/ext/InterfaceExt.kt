@@ -29,12 +29,14 @@ object Tabs {
      */
     const val BLANK_TAB = 8
     const val FRIENDS_IGNORE = 9
+    // TAB-SUMMONING-CLANCHAT (10-12): the slots keep their numbers, the content moved (InterfaceDestination): 10 Clan Chat (the
+    // renamed Friends Chat), 11 Account Management, 12 Logout, 13 Settings, 14 Emotes, 15 Music; Notes is gone.
     const val FRIENDS_CHAT = 10
-    const val CLAN_CHAT = 11
-    const val SETTINGS = 12
-    const val EMOTES = 13
-    const val MUSIC = 14
-    const val NOTES = 15
+    const val ACCOUNT = 11
+    const val LOGOUT = 12
+    const val SETTINGS = 13
+    const val EMOTES = 14
+    const val MUSIC = 15
 
     /**
      * The Summoning "Follower Details" panel. Not a numbered sidebar tab: `disasm 8` in this

@@ -27,6 +27,15 @@ fun requestLogout(player: gg.rsmod.game.model.entity.Player) {
     }
 }
 
+// TAB-SUMMONING-CLANCHAT (owner 2026-12-10): the Logout tab of the bottom row (panel 1287) - the same logout.
+gg.rsmod.plugins.api.ext.PaneMountHooks.register(gg.rsmod.game.tools.importer.AccountLogoutInterfaces.LOGOUT) { p ->
+    p.setInterfaceEvents(gg.rsmod.game.tools.importer.AccountLogoutInterfaces.LOGOUT, gg.rsmod.game.tools.importer.AccountLogoutInterfaces.LOGOUT_BUTTON, -1..-1, 0x2)
+}
+
+on_button(interfaceId = gg.rsmod.game.tools.importer.AccountLogoutInterfaces.LOGOUT, component = gg.rsmod.game.tools.importer.AccountLogoutInterfaces.LOGOUT_BUTTON) {
+    requestLogout(player)
+}
+
 on_button(interfaceId = 182, component = 13) {
     requestLogout(player)
 }

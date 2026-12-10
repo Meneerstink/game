@@ -195,12 +195,12 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
         bans[key]?.let { banned ->
             val until = banned[key(player.username)]
             if (until != null && until > System.currentTimeMillis()) {
-                player.writeMessage("You are temporarily banned from this friends chat channel.")
+                player.writeMessage("You are temporarily banned from this clan chat channel.")
                 return false
             }
         }
         if (rankOf(ownerName, player) < s.enterRank) {
-            player.writeMessage("You do not have a high enough rank to join this friends chat channel.")
+            player.writeMessage("You do not have a high enough rank to join this clan chat channel.")
             return false
         }
         val existing = channels[key]
@@ -232,7 +232,7 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
             return false
         }
         if (!join(player, ownerName)) return false
-        player.writeMessage("Now talking in friends chat channel ${channelOf(player)?.name ?: Misc.formatForDisplay(ownerName)}.")
+        player.writeMessage("Now talking in clan chat channel ${channelOf(player)?.name ?: Misc.formatForDisplay(ownerName)}.")
         player.writeMessage("To talk, start each line of chat with the / symbol.")
         return true
     }
@@ -266,11 +266,11 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
         val target = channel.members().firstOrNull { key(it.username) == key(targetName) }
         val kickerRank = channel.rankOf(kicker)
         if (kickerRank < channel.kickRank) {
-            kicker.writeMessage("You do not have a high enough rank to kick in this friends chat channel.")
+            kicker.writeMessage("You do not have a high enough rank to kick in this clan chat channel.")
             return
         }
         if (target == null) {
-            kicker.writeMessage("$targetName is not in this friends chat channel.")
+            kicker.writeMessage("$targetName is not in this clan chat channel.")
             return
         }
         if (channel.rankOf(target) >= kickerRank) {
@@ -278,7 +278,7 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
             return
         }
         bans.getOrPut(key(channel.owner)) { ConcurrentHashMap() }[key(target.username)] = System.currentTimeMillis() + KICK_BAN_MILLIS
-        eachMember(channel.members(), "kick notice") { it.writeMessage("Attempting to kick/ban ${Misc.formatForDisplay(target.username)} from this friends chat channel...") }
+        eachMember(channel.members(), "kick notice") { it.writeMessage("Attempting to kick/ban ${Misc.formatForDisplay(target.username)} from this clan chat channel...") }
         leave(target)
         target.writeMessage("You have been kicked from the channel.")
     }
@@ -361,7 +361,7 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
     private fun mayTalk(channel: FriendsChatChannel, sender: Player): Boolean {
         val required = settingsOf(channel.owner)?.talkRank ?: FriendsChatRank.GUEST
         if (channel.rankOf(sender) < required) {
-            sender.writeMessage("You do not have a high enough rank to talk in this friends chat channel.")
+            sender.writeMessage("You do not have a high enough rank to talk in this clan chat channel.")
             return false
         }
         return true

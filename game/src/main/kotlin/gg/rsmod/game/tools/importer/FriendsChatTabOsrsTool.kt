@@ -206,7 +206,7 @@ object FriendsChatTabOsrsTool {
     ): ByteArray {
         var out = GEOMETRY[comp]?.let { InterfaceGeometryTool.patch(data, it) } ?: data
         when (comp) {
-            STATUS -> out = patchAlign(out, alignX = 0, alignY = 0)
+            STATUS -> out = patchAlign(out, alignX = 1, alignY = 0) // centred: TAB-SUMMONING-CLANCHAT design v4 (10-12)
             LIST_BACK -> out = patchColour(out, LIST_COLOUR)
             LOOTSHARE -> out = patchParent(out, BAG_TOP)
         }
@@ -227,9 +227,9 @@ object FriendsChatTabOsrsTool {
     fun build(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
         b.layer(PANEL, 0, 0, 190, 261, -1)
-        b.text(TITLE, 0, 1, 190, 16, PANEL, fonts.b12, "Friends Chat")
+        b.text(TITLE, 0, 1, 190, 16, PANEL, fonts.b12, "Clan Chat") // TAB-SUMMONING-CLANCHAT (10-12): renamed
         // the status (1) has 'Talking in' on line 1 and 'Owner' on line 2; the LootShare state is line 3 (plugins write it)
-        b.text(LOOT_TEXT, 6, LOOT_Y, 178, 12, PANEL, fonts.p11, "", colour = RED, alignX = 0, alignY = 0)
+        b.text(LOOT_TEXT, 6, LOOT_Y, 178, 12, PANEL, fonts.p11, "", colour = RED, alignX = 1, alignY = 0)
         RING_COLOURS.forEachIndexed { k, colour ->
             b.rect(FIRST_RING + k, FRAME_X + k, FRAME_Y + k, FRAME_W - 2 * k, FRAME_H - 2 * k, PANEL, colour)
         }

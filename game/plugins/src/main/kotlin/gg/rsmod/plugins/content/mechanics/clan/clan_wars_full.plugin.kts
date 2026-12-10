@@ -154,22 +154,22 @@ fun startNegotiation(
     val channel = world.friendsChat.channelOf(leader)
     val leaderClan = channel?.owner
     if (channel == null || leaderClan == null) {
-        leader.filterableMessage("You're not in a Friends Chat channel.")
+        leader.filterableMessage("You're not in a Clan Chat channel.")
         return
     }
     val mayChallenge = world.friendsChat.settingsOf(leaderClan)?.clanWarsRank ?: gg.rsmod.game.model.social.FriendsChatRank.OWNER
     if (channel.rankOf(leader) < mayChallenge) {
-        leader.filterableMessage("You do not have a high enough rank to challenge for this Friends Chat channel.")
+        leader.filterableMessage("You do not have a high enough rank to challenge for this Clan Chat channel.")
         return
     }
     val opponent = leader.findOnlinePlayer(opponentName)
     val opponentClan = opponent?.let { warTeam(it) }
     if (opponent == null || opponentClan == null) {
-        leader.filterableMessage("That player isn't online or isn't in a Friends Chat channel.")
+        leader.filterableMessage("That player isn't online or isn't in a Clan Chat channel.")
         return
     }
     if (opponentClan == leaderClan) {
-        leader.filterableMessage("You can't challenge your own Friends Chat channel.")
+        leader.filterableMessage("You can't challenge your own Clan Chat channel.")
         return
     }
     if (ClanWarsMatch.active != null) {
@@ -228,7 +228,7 @@ on_command("clanwaraccept") {
         val leaderClan = warTeam(player)
         val opponentClan = warTeam(other)
         if (leaderClan == null || opponentClan == null || leaderClan == opponentClan) {
-            player.message("Both sides must still be in their own Friends Chat channel.")
+            player.message("Both sides must still be in their own Clan Chat channel.")
             return@on_command
         }
         val arena = ClanWarArena.values()[world_random(0, ClanWarArena.values().size - 1)]
@@ -264,7 +264,7 @@ on_command("clanwarenter") {
             else -> 0
         }
     if (team == 0) {
-        player.message("Your Friends Chat channel isn't part of the arranged Clan War.")
+        player.message("Your Clan Chat channel isn't part of the arranged Clan War.")
         return@on_command
     }
     // Bug search 2026-10-02: this moved a player into the arena from anywhere (out of any fight, through Tele Block).

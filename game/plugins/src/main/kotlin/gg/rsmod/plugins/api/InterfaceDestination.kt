@@ -47,14 +47,19 @@ enum class InterfaceDestination(
     SUMMONING_TAB(interfaceId = 662, fixedChildId = 221, resizeChildId = 107),
     FRIENDS_TAB(interfaceId = 550, fixedChildId = 213, resizeChildId = 99),
     FRIEND_CHAT_TAB(interfaceId = 1109, fixedChildId = 214, resizeChildId = 100),
-    // CLAN-OF-FC-WEG (owner 2026-12-10 'Clan-tab weg', 'leeg vakje'): the Clan Chat tab 1110 is no longer opened. Client script 1364
-    // shows a tab button and icon only while its slot holds a sub-interface (if_hassub), so the slot stays an empty stone.
-    CLAN_CHAT_TAB(interfaceId = -1, fixedChildId = 215, resizeChildId = 101),
+    /*
+     * TAB-SUMMONING-CLANCHAT (owner 2026-12-10, design ONTWERP_v4 'akkoord'): bottom row Summoning, Friends List, Clan Chat (the
+     * renamed Friends Chat 1109), Account Management, Logout, Settings, Emotes, Music; the Notes tab is gone. A tab button belongs
+     * to its pane for good (client scripts 8 / 121 / 1364 / 1387 switch by slot), so the panes keep their buttons and the content
+     * moves: the old Clan Chat pane (CLAN-OF-FC-WEG: 1110 no longer opened) holds Account Management, the old Options pane the
+     * Logout panel, and Settings / Emotes / Music sit one pane to the right. Icons and tooltips: BottomTabRowTool (cache).
+     */
+    ACCOUNT_TAB(interfaceId = gg.rsmod.game.tools.importer.AccountLogoutInterfaces.ACCOUNT, fixedChildId = 215, resizeChildId = 101),
+    LOGOUT_PANEL_TAB(interfaceId = gg.rsmod.game.tools.importer.AccountLogoutInterfaces.LOGOUT, fixedChildId = 216, resizeChildId = 102),
     // CONTROLS-SETTINGS (owner 2026-11-29, design v3): the OSRS Controls Settings panel; the old 667 tab 261 is its "All Settings".
-    SETTINGS_TAB(interfaceId = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool.INTERFACE_ID, fixedChildId = 216, resizeChildId = 102),
-    EMOTES_TAB(interfaceId = 464, fixedChildId = 217, resizeChildId = 103),
-    MUSIC_TAB(interfaceId = 187, fixedChildId = 218, resizeChildId = 104),
-    NOTES_TAB(interfaceId = 34, fixedChildId = 219, resizeChildId = 105),
+    SETTINGS_TAB(interfaceId = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool.INTERFACE_ID, fixedChildId = 217, resizeChildId = 103),
+    EMOTES_TAB(interfaceId = 464, fixedChildId = 218, resizeChildId = 104),
+    MUSIC_TAB(interfaceId = 187, fixedChildId = 219, resizeChildId = 105),
     LOGOUT_TAB(interfaceId = 182, fixedChildId = 222, resizeChildId = 108),
 
     HP_ORB(interfaceId = 748, fixedChildId = 183, resizeChildId = 177),
