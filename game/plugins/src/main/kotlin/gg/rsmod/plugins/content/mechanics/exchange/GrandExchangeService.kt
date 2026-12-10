@@ -34,7 +34,7 @@ import java.util.concurrent.locks.ReentrantLock
  * the simplicity and crash-safety of always-current data on disk outweighs
  * the cost, matching the hard economy-integrity requirement.
  *
- * RCV-010 C3: every offer now occupies one of the player's [SLOTS] offer boxes (the 667 screen has six), a slot is
+ * RCV-010 C3: every offer now occupies one of the player's [SLOTS] offer boxes, a slot is
  * released only once its offer is finished and nothing is left to collect, and every executed trade feeds the guide
  * price used by the ±5 % offer range.
  *
@@ -303,11 +303,11 @@ class GrandExchangeService(
     @Volatile
     internal var asyncWrites = false
 
-    /** The first free offer box of [username], or null when all [SLOTS] are in use. */
-    fun freeSlot(username: String): Int? {
+    /** The first free offer box of [username] among the slots exposed by the caller. */
+    fun freeSlot(username: String, slotLimit: Int = SLOTS): Int? {
         lock.lock()
         try {
-            return (0 until SLOTS).firstOrNull { slot -> offers.none { it.username == username && it.slot == slot } }
+            return (0 until minOf(slotLimit, SLOTS)).firstOrNull { slot -> offers.none { it.username == username && it.slot == slot } }
         } finally {
             lock.unlock()
         }
@@ -665,8 +665,7 @@ class GrandExchangeService(
     }
 
     companion object : KLogging() {
-        /** The revision-667 Grand Exchange screen shows six offer boxes (interface 105). */
-        const val SLOTS = 6
+        const val SLOTS = 8
         const val PRICE_HISTORY = GeGuidePrice.SAMPLES
 
         /** Trades kept per player for the History screen: OSRS keeps 20 (E6; the 667 screen shows the newest five). */

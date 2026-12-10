@@ -1,0 +1,64 @@
+# Vaste modus 765x503, testclient teamtest1, leeg GE-boek en cacheport 465/467.
+# Geef GE_MAIN=<lokale 465-id uit de dry-run> mee aan tl.py run.
+# Controleer de berekende klikplekken aan de hand van de foto's.
+NAAM ge-osrs-volledig-overzicht-koop-verkoop
+VAR GE_MAIN=1284
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} empty all
+SETUP as ${SPELER} tele 3179 3482 0
+SETUP as ${SPELER} item 995 100000
+SETUP as ${SPELER} item 1513 2
+SETUP botlogout teamtestbot5
+WACHT 1
+SETUP botlogin teamtestbot5 3179 3480
+WACHT 2
+SETUP as teamtestbot5 empty all
+SETUP as teamtestbot5 item 995 100000
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+SETUP as ${SPELER} ge_buy 1515 1 1
+STAP overzicht | opnpc ${SPELER} 3 2241 | state:modal=${GE_MAIN} | 6
+FOTO 01-zeven-gevuld-vak-acht-leeg
+KLIK spel 455 268
+FOTO 02-verkoop-kies-item
+# Inventarisslot 2: het eerste bevat de munten.
+KLIK spel 620 230
+FOTO 03-verkoop-logs
+KLIK spel 174 212
+KLIK spel 386 212
+HOOK keys 10000{ENTER}
+FOTO 04-verkoop-all-en-prijs-x
+KLIK spel 260 288
+KLIK spel 260 288
+STAP verkoop-eenmaal | teststate ${SPELER} | state:inv=1/28 | 4
+FOTO 05-acht-offers
+STAP negende-geweigerd | as ${SPELER} ge_buy 1515 1 1 | event:All 8 of your Grand Exchange offer slots are in use | 5
+STAP tegenbod | as teamtestbot5 ge_buy 1513 2 10000 | event:Finished selling 2 x Magic logs | 6
+KLIK spel 430 247
+FOTO 06-verkocht-status-met-munten-links
+KLIK spel 415 286
+FOTO 07-opgehaald-en-vak-acht-vrij
+KLIK spel 402 268
+HOOK keys magic logs
+WACHT 2
+FOTO 08-koop-item-zoeken
+KLIK spel 98 351
+KLIK spel 92 212
+KLIK spel 304 212
+KLIK spel 386 212
+HOOK keys 1{ENTER}
+FOTO 09-koop-aantal-en-prijs
+KLIK spel 260 288
+KLIK spel 430 247
+FOTO 10-koopstatus-voor-abort
+KLIK spel 359 272 | event:Abort request acknowledged | 4
+FOTO 11-afgebroken-en-munten-beschikbaar
+KLIK spel 415 286
+FOTO 12-terug-op-overzicht
+SETUP as ${SPELER} closeall
+SETUP botlogout teamtestbot5

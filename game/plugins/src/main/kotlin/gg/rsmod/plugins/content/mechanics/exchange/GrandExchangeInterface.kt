@@ -8,6 +8,7 @@ import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.tools.importer.OsrsGeOffersPort
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.INVENTORY_INTERFACE_KEY
@@ -50,6 +51,7 @@ data class GeSelection(
  */
 object GrandExchangeInterface {
     const val MAIN = 105
+    const val LEGACY_SLOTS = 6
     const val SELL_INVENTORY = 107
     const val COLLECTION_BOX = 109
     const val ITEM_SEARCH = 389
@@ -96,6 +98,12 @@ object GrandExchangeInterface {
 
     /** Client container key of offer box `slot`'s two collect items (Novite `sendItems(523 + slot)`). */
     fun collectContainerKey(slot: Int) = 523 + slot
+
+    private fun sendLegacyCollectContainer(player: Player, slot: Int, offer: GrandExchangeOffer?) {
+        if (slot in 0 until LEGACY_SLOTS) {
+            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, offer))
+        }
+    }
 
     const val STATE_EMPTY = 0
     const val STATE_ADDING = 1
@@ -208,47 +216,46 @@ object GrandExchangeInterface {
      */
     fun priceRange(guide: Int): IntRange = ceil(guide * 0.95).toInt()..ceil(guide * 1.05).toInt()
 
-    /**
-     * The quantity after pressing [component]. Novite 667: on a buy offer the Add buttons add, on a sell offer they set
-     * the amount (the last one selling everything owned); a sell offer can never ask for more than [owned].
-     */
+    /** OSRS script 777: quantity shortcuts add to the amount, treating the initial 1 as the shortcut's first unit. */
     fun adjustQuantity(
         selection: GeSelection,
         component: Int,
         owned: Int,
     ): Int {
-        val sell = selection.type == OfferType.SELL
         val current = selection.quantity.toLong()
-        val next =
+        val sell = selection.type == OfferType.SELL
+        val max = if (sell) owned.toLong().coerceAtLeast(0L) else Int.MAX_VALUE.toLong()
+        if (sell && component == ADD_1000) return max.toInt()
+        val change =
             when (component) {
-                DECREASE_QUANTITY -> current - 1
-                INCREASE_QUANTITY -> current + 1
-                ADD_1 -> if (sell) 1L else current + 1
-                ADD_10 -> if (sell) 10L else current + 10
-                ADD_100 -> if (sell) 100L else current + 100
-                ADD_1000 -> if (sell) owned.toLong() else current + 1000
-                else -> current
+                DECREASE_QUANTITY -> -1L
+                INCREASE_QUANTITY, ADD_1 -> 1L
+                ADD_10 -> 10L
+                ADD_100 -> 100L
+                ADD_1000 -> 1000L
+                else -> return selection.quantity
             }
-        val max = if (sell) owned.toLong() else Int.MAX_VALUE.toLong()
-        return next.coerceIn(0L, max).toInt()
+        val next = if (current == 1L && change > 1L) change else current + change
+        return next.coerceIn(minOf(1L, max), max).toInt()
     }
 
-    /** The price after pressing [component]; the -5%/+5% buttons move the current price by 5 %. */
+    /** OSRS script 778: each 5% step moves at least one coin. Keep the 78legacy price range for the offer. */
     fun adjustPrice(
         selection: GeSelection,
         component: Int,
     ): Int {
-        val price = selection.price
+        val price = selection.price.toLong()
+        val step = (price / 20L).coerceAtLeast(1L)
         val next =
             when (component) {
                 DECREASE_PRICE -> price - 1
                 INCREASE_PRICE -> price + 1
-                PLUS_FIVE_PERCENT -> ceil(price + price * 0.05).toInt()
-                MINUS_FIVE_PERCENT -> ceil(price - price * 0.05).toInt()
-                OFFER_GUIDE_PRICE -> selection.guide
+                PLUS_FIVE_PERCENT -> price + step
+                MINUS_FIVE_PERCENT -> price - step
+                OFFER_GUIDE_PRICE -> selection.guide.toLong()
                 else -> price
             }
-        return clampPrice(selection, next)
+        return clampPrice(selection, next.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
     }
 
     /**
@@ -355,7 +362,10 @@ object GrandExchangeInterface {
         service: GrandExchangeService,
         slot: Int,
     ) {
-        player.write(slotMessage(slot, service.offerInSlot(username(player), slot)))
+        if (slot in 0 until LEGACY_SLOTS) {
+            player.write(slotMessage(slot, service.offerInSlot(username(player), slot)))
+        }
+        if (GrandExchangeOffersUi.isOpen(player)) GrandExchangeOffersUi.refresh(player, service, slot)
         // INTERFACES-OSRS-GROOTTE/06: an open OSRS Collection Box follows every offer update and payout.
         if (GrandExchangeCollectBox.isOpen(player)) {
             GrandExchangeCollectBox.draw(player, service, slot)
@@ -367,6 +377,8 @@ object GrandExchangeInterface {
         player: Player,
         service: GrandExchangeService,
     ) = (0 until GrandExchangeService.SLOTS).forEach { refresh(player, service, it) }
+
+    private fun slotLimit(player: Player) = if (GrandExchangeOffersUi.isOpen(player)) GrandExchangeService.SLOTS else LEGACY_SLOTS
 
     private fun resetConfigs(player: Player) {
         player.setVarp(VARP_ITEM, -1)
@@ -387,7 +399,8 @@ object GrandExchangeInterface {
         player.setVarp(VARP_QUANTITY, selection.quantity)
         player.setVarp(VARP_PRICE, selection.price)
         player.setVarp(VARP_GUIDE, selection.guide)
-        hideGuidePriceWarning(player)
+        if (GrandExchangeOffersUi.isOpen(player)) GrandExchangeOffersUi.drawSetup(player, selection)
+        else hideGuidePriceWarning(player)
     }
 
     /** Void `selectItem`: the chosen item's description under its name. */
@@ -395,6 +408,7 @@ object GrandExchangeInterface {
         player: Player,
         itemId: Int,
     ) {
+        if (GrandExchangeOffersUi.isOpen(player)) return
         val text = if (itemId == -1) "" else player.world.definitions.getNullable(ItemDef::class.java, itemId)?.examine ?: ""
         player.setComponentText(MAIN, EXAMINE_TEXT, text)
     }
@@ -424,6 +438,12 @@ object GrandExchangeInterface {
         resumeHeld(player, service)
         player.attr.remove(SELECTION_ATTR)
         resetConfigs(player)
+        if (GrandExchangeOffersUi.open(player)) {
+            showOfferInventory(player)
+            refreshAll(player, service)
+            then?.invoke(player)
+            return
+        }
         player.openInterface(MAIN, InterfaceDestination.MAIN_SCREEN)
         showOfferInventory(player)
         // The client script shows the "far less than its guide price" warning (container 196); its Dismiss button (layer 220,
@@ -560,9 +580,12 @@ object GrandExchangeInterface {
      * the player had open. Shown on open, while selling and again when an offer is placed or abandoned.
      */
     fun showOfferInventory(player: Player) {
-        player.openInterface(SELL_INVENTORY, InterfaceDestination.TAB_AREA)
-        player.runClientScript(SCRIPT_INVENTORY_OPTIONS, (SELL_INVENTORY shl 16) or SELL_INVENTORY_ITEMS, INVENTORY_INTERFACE_KEY, 4, 7, 0, -1, "Offer", "", "", "", "")
-        player.setInterfaceEvents(interfaceId = SELL_INVENTORY, component = SELL_INVENTORY_ITEMS, range = 0..27, setting = 1026)
+        val side = GrandExchangeOffersUi.side?.takeIf { GrandExchangeOffersUi.isOpen(player) }
+        val id = side ?: SELL_INVENTORY
+        val items = if (side == null) SELL_INVENTORY_ITEMS else OsrsGeOffersPort.SIDE_ITEMS
+        if (!player.interfaces.isVisible(id) || side == null) player.openInterface(id, InterfaceDestination.TAB_AREA)
+        player.runClientScript(SCRIPT_INVENTORY_OPTIONS, (id shl 16) or items, INVENTORY_INTERFACE_KEY, 4, 7, 0, -1, "Offer", "", "", "", "")
+        player.setInterfaceEvents(interfaceId = id, component = items, range = 0..27, setting = 1026)
         player.sendItemContainer(INVENTORY_INTERFACE_KEY, player.inventory)
     }
 
@@ -573,7 +596,7 @@ object GrandExchangeInterface {
         amount: Int,
     ) {
         val service = service(player) ?: return
-        val slot = (0 until GrandExchangeService.SLOTS).firstOrNull { service.offerInSlot(username(player), it) == null }
+        val slot = service.freeSlot(username(player), slotLimit(player))
         if (slot == null) {
             player.message("You have no free offer slots.")
             return
@@ -629,7 +652,7 @@ object GrandExchangeInterface {
         itemId: Int,
     ) = openMain(player) { opened ->
         val service = service(opened) ?: return@openMain
-        val slot = (0 until GrandExchangeService.SLOTS).firstOrNull { service.offerInSlot(username(opened), it) == null } ?: return@openMain
+        val slot = service.freeSlot(username(opened), slotLimit(opened)) ?: return@openMain
         opened.attr[SELECTION_ATTR] = GeSelection(slot, OfferType.BUY)
         if (!select(opened, itemId)) {
             opened.attr.remove(SELECTION_ATTR)
@@ -849,13 +872,17 @@ object GrandExchangeInterface {
         player.attr.remove(SELECTION_ATTR)
         player.setVarp(VARP_PAGE, offer.type.ordinal)
         player.setVarp(VARP_SLOT, slot)
+        if (GrandExchangeOffersUi.isOpen(player)) {
+            GrandExchangeOffersUi.drawDetails(player, service, offer)
+            return
+        }
         // GE-AANBOD-DETAILS: script 594 writes "Retrieving details..." and "N/A" while 1109 (the item) is -1; with the item set it shows
         // the guide price (1114), and the description is the server's text, as on the set-up page ([select]).
         player.setVarp(VARP_ITEM, offer.itemId)
         player.setVarp(VARP_GUIDE, offerGuide(service, player.world.definitions.get(ItemDef::class.java, offer.itemId), offer.type))
         hideGuidePriceWarning(player)
         sendExamine(player, offer.itemId)
-        player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, offer))
+        sendLegacyCollectContainer(player, slot, offer)
         COLLECT.forEach { player.setInterfaceEvents(interfaceId = MAIN, component = it, range = -1..-1, setting = 6) }
     }
 
@@ -873,7 +900,7 @@ object GrandExchangeInterface {
         player.playSound(SFX_ABORT)
         player.message(MSG_ABORT)
         refresh(player, service, slot)
-        player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
+        sendLegacyCollectContainer(player, slot, service.offerInSlot(username(player), slot))
     }
 
     /**
@@ -929,7 +956,7 @@ object GrandExchangeInterface {
         )
         val released = service.releaseIfDrained(username, offer.id)
         refresh(player, service, slot)
-        player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username, slot)))
+        sendLegacyCollectContainer(player, slot, service.offerInSlot(username, slot))
         if (released && returnToIndex) resetConfigs(player)
         if (added > 0) GeEscrow.persistAfterBook(player)
         return added > 0
@@ -977,7 +1004,7 @@ object GrandExchangeInterface {
             }
             service.releaseIfDrained(username, offer.id)
             refresh(player, service, slot)
-            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username, slot)))
+            sendLegacyCollectContainer(player, slot, service.offerInSlot(username, slot))
         }
         if (blocked) player.message(if (toBank) gg.rsmod.plugins.content.inter.bank.Bank.BANK_FULL_MESSAGE else noSpaceMessage(player, blockedId))
         // 2009scape collect sounds, as [collect]: items before coins; GE_TRADE_ERROR when something owed did not fit at all.
@@ -1049,7 +1076,7 @@ object GrandExchangeInterface {
     fun refreshBoxes(player: Player, service: GrandExchangeService) {
         for (slot in 0 until GrandExchangeService.SLOTS) {
             refresh(player, service, slot)
-            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
+            sendLegacyCollectContainer(player, slot, service.offerInSlot(username(player), slot))
         }
         // The offer being viewed was drained and gave its box back: back to the index, as the in-window collect ([collect]).
         val viewed = player.getVarp(VARP_SLOT)
@@ -1074,10 +1101,10 @@ object GrandExchangeInterface {
         }
         player.openInterface(COLLECTION_BOX, InterfaceDestination.MAIN_SCREEN)
         sendButtons(player, COLLECTION_BOX_BUTTONS)
-        for (slot in 0 until GrandExchangeService.SLOTS) {
+        for ((slot, component) in COLLECTION_BOX_OFFERS.withIndex()) {
             refresh(player, service, slot)
-            player.sendItemContainer(collectContainerKey(slot), collectItems(player.world.definitions, service.offerInSlot(username(player), slot)))
-            player.setInterfaceEvents(interfaceId = COLLECTION_BOX, component = COLLECTION_BOX_OFFERS[slot], range = 0..2, setting = 6)
+            sendLegacyCollectContainer(player, slot, service.offerInSlot(username(player), slot))
+            player.setInterfaceEvents(interfaceId = COLLECTION_BOX, component = component, range = 0..2, setting = 6)
         }
     }
 }

@@ -14,14 +14,14 @@ class GrandExchangeCollectBoxTests {
         GrandExchangeOffer(1, "a", OfferType.BUY, 4151, 100, total, filled, status)
 
     @Test
-    fun `item components map back to slot and index for the six GE boxes only`() {
+    fun `item components map back to the eight GE boxes`() {
         assertEquals(29, GrandExchangeCollectBox.itemComponent(0, 0))
         assertEquals(30, GrandExchangeCollectBox.itemComponent(0, 1))
-        assertEquals(26 + 23 * 5 + 4, GrandExchangeCollectBox.itemComponent(5, 1))
+        assertEquals(26 + 23 * 7 + 4, GrandExchangeCollectBox.itemComponent(7, 1))
         for (slot in 0 until GrandExchangeService.SLOTS) for (index in 0..1) {
             assertEquals(slot to index, GrandExchangeCollectBox.itemAt(GrandExchangeCollectBox.itemComponent(slot, index)))
         }
-        assertNull(GrandExchangeCollectBox.itemAt(26 + 23 * 6 + 3)) // OSRS panel 7: no GE box behind it
+        assertNull(GrandExchangeCollectBox.itemAt(26 + 23 * 8 + 3)) // beyond the last panel
         assertNull(GrandExchangeCollectBox.itemAt(26 + 15)) // the bar
         assertNull(GrandExchangeCollectBox.itemAt(25))
         assertEquals(211, GrandExchangeCollectBox.BUTTON_TEXT_INV)

@@ -15,8 +15,8 @@ import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
 
 /**
  * INTERFACES-OSRS-GROOTTE/06: the OSRS Collection Box (ge_collect 402, 460x247, OsrsUiWindowsPort 402) in place of the 667 box
- * 109 when the cache has the port (data/cfg/osrsui/interfaces.tsv). Eight OSRS slot panels; our GE has [GrandExchangeService.SLOTS]
- * (6) boxes, panels 7-8 stay empty. Payouts go through [GrandExchangeInterface.collect] / [GrandExchangeInterface.collectAll], the
+ * 109 when the cache has the port (data/cfg/osrsui/interfaces.tsv). Its eight panels show all of the player's offers.
+ * Payouts go through [GrandExchangeInterface.collect] / [GrandExchangeInterface.collectAll], the
  * same escrow-safe route as the old box.
  */
 object GrandExchangeCollectBox {
