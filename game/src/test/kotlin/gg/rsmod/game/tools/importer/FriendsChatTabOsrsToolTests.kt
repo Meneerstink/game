@@ -31,13 +31,13 @@ class FriendsChatTabOsrsToolTests {
     }
 
     @Test
-    fun `status text gets left-top alignment and the patch is idempotent`() {
-        val status = header(4) + byteArrayOf(1, -18) + "Talking in: x".toByteArray() + byteArrayOf(0, 0, 1, 1, 1, 0, 0, 0, 0, 0)
+    fun `status text is horizontally centred at the top and the patch is idempotent`() {
+        val status = header(4) + byteArrayOf(1, -18) + "Talking in: x".toByteArray() + byteArrayOf(0, 0, 0, 1, 1, 0, 0, 0, 0, 0)
         val once = FriendsChatTabOsrsTool.patched(FriendsChatTabOsrsTool.STATUS, status)
         assertEquals("Talking in: x", FriendsChatTabOsrsTool.readText(once))
         val end = once.indexOf(0, 21)
-        assertEquals(0, once[end + 2].toInt())
-        assertEquals(0, once[end + 3].toInt())
+        assertEquals(1, once[end + 2].toInt(), "horizontal alignment")
+        assertEquals(0, once[end + 3].toInt(), "vertical alignment")
         assertContentEquals(once, FriendsChatTabOsrsTool.patched(FriendsChatTabOsrsTool.STATUS, once))
     }
 
