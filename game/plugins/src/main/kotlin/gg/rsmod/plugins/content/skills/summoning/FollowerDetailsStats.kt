@@ -26,12 +26,19 @@ internal object FollowerDetailsStats {
     }
 
     fun mounted(player: Player) {
-        // A server can be built and started before the two caches are migrated.
-        val widgets = player.world.filestore.index(3).archive(SummoningUi.PANEL)?.fileIds()
-        player.attr[ENABLED] = widgets?.contains(Widget.METRICS) == true
+        player.attr[ENABLED] = cacheHasMetrics(player)
     }
 
-    fun enabled(player: Player): Boolean = player.attr[ENABLED] == true
+    // A server can be built and started before the two caches are migrated.
+    private fun cacheHasMetrics(player: Player): Boolean =
+        runCatching { player.world.filestore.index(3).archive(SummoningUi.PANEL)?.fileIds()?.contains(Widget.METRICS) == true }
+            .getOrDefault(false)
+
+    /**
+     * Claude 10-12 (rb photo TAB-SUMMONING-CLANCHAT-05, fixed mode): at login 662 is mounted by the gameframe, not by
+     * [SummoningUi.restorePanel], so [mounted] never ran and HP / Combat lvl / attack stayed hidden until a window-mode switch.
+     */
+    fun enabled(player: Player): Boolean = player.attr[ENABLED] ?: cacheHasMetrics(player).also { player.attr[ENABLED] = it }
 
     fun refresh(player: Player, familiar: Npc?, force: Boolean) {
         if (!enabled(player)) return
