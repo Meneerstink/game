@@ -52,8 +52,8 @@ object ClanAccountPolishTool {
     // ---- 23
     const val KICK = 20
     const val KICK_SCRIPT = 1595
-    const val KICK_OLD = "Kick/ban user"
-    const val KICK_NEW = "Kick user"
+    const val KICK_OLD = "Kick/ban user " // trailing space: the script appends the name
+    const val KICK_NEW = "Kick user "
 
     // ---- 24
     val TAB_SCRIPTS = mapOf(8 to listOf(31, 37, 88, 94), 1387 to listOf(204, 236, 498, 524), 1314 to listOf(39, 47, 124, 132))
@@ -154,16 +154,18 @@ object ClanAccountPolishTool {
 
     /** 23: right-click label. */
     fun patchKickLabel(current: ByteArray): ByteArray {
-        val e = ClientScriptEditor.decode(current)
-        val c = e.code
-        if (c.any { it.opcode == 3 && it.string == KICK_NEW }) return current
-        val i = c.indexOfFirst { it.opcode == 3 && it.string == KICK_OLD }
-        check(i >= 0 && c.count { it.opcode == 3 && it.string == KICK_OLD } == 1) { "clientscript $KICK_SCRIPT: '$KICK_OLD' not found once" }
-        val old = c[i]
-        c[i] = ClientScriptEditor.Ins(3, string = KICK_NEW)
-        e.retarget(old, c[i])
-        return e.encode()
+        // A raw swap of the NUL-terminated string: jumps count instructions, not bytes, and the metadata sits behind the code, so a
+        // shorter string moves nothing (ClientScriptEditor does not decode every 1595 operand width, 10-12 dry-run).
+        val old = (KICK_OLD + "\u0000").toByteArray(Charsets.ISO_8859_1)
+        val new = (KICK_NEW + "\u0000").toByteArray(Charsets.ISO_8859_1)
+        if (indexOf(current, new) >= 0 && indexOf(current, old) < 0) return current
+        val at = indexOf(current, old)
+        check(at >= 0 && indexOf(current, old, at + 1) < 0) { "clientscript $KICK_SCRIPT: '$KICK_OLD' not found once" }
+        return current.copyOfRange(0, at) + new + current.copyOfRange(at + old.size, current.size)
     }
+
+    private fun indexOf(hay: ByteArray, needle: ByteArray, from: Int = 0): Int =
+        (from..hay.size - needle.size).firstOrNull { i -> needle.indices.all { hay[i + it] == needle[it] } } ?: -1
 
     /** 24: tab 8 <-> tab 10 panes in the tab -> pane scripts. Indices: [resizable tab 8, resizable tab 10, fixed tab 8, fixed tab 10]. */
     fun patchTabScript(current: ByteArray, id: Int): ByteArray {

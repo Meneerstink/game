@@ -146,7 +146,7 @@ object OsrsInterfacePortTool {
         when (c.type) {
             0 -> { o.p2(c.scrollW); o.p2(c.scrollH); o.p1(if (c.noClickThrough) 1 else 0) }
             // 667 Component.decode TYPE_GRAPHIC: graphic, angle, flags (tiling), transparency, outline, shadow, horizontalFlip, verticalFlip.
-            5 -> { o.p4(c.sprite); o.p2(0); o.p1(if (c.tiling) 1 else 0); o.p1(c.opacity); o.p1(c.outline); o.p4(c.graphicShadow); o.p1(if (c.flipH) 1 else 0); o.p1(0); o.p4(0) }
+            5 -> { o.p4(c.sprite); o.p2(0); o.p1(if (c.tiling) 1 else 0); o.p1(c.opacity); o.p1(c.outline); o.p4(c.graphicShadow); o.p1(0); o.p1(if (c.flipH) 1 else 0); o.p4(0) } // TAB-SUMMONING-CLANCHAT/25: the 667 first flip byte is up-down (DeathsOfficeInterfaceImportTool.flipBytes)
             4 -> { o.p2(if (c.font < 0) 65535 else c.font); o.str(c.text); o.p1(c.lineHeight); o.p1(c.alignX); o.p1(c.alignY); o.p1(if (c.shadow) 1 else 0); o.p4(c.colour); o.p1(c.opacity) }
             3 -> { o.p4(c.colour); o.p1(if (c.filled) 1 else 0); o.p1(c.opacity) }
             9 -> { o.p1(c.lineWidth); o.p4(c.colour); o.p1(0) }
