@@ -24,17 +24,38 @@ object HiscoresData {
 
     const val TTL_MS = 60_000L
 
-    class Profile(val name: String, val xp: IntArray) {
+    /**
+     * DMM-OSRS-GELIJK 46: besides the xp, the counters the Activities and Bosses sections read: npc kills per npc id ("npc_kill_counts",
+     * NpcDeathAction), [COUNTERS] (saved int attributes) and [LOGGED] (unique Collection Log items). [HiscoresScores.fill] turns
+     * them into [activities] / [bosses] (OSRS enum_5625 / enum_5626 order) once per snapshot.
+     */
+    class Profile(val name: String, val xp: IntArray, val npcKills: Map<Int, Int> = emptyMap(), val counters: Map<String, Int> = emptyMap()) {
         fun level(skill: Int): Int = levelForXp(xp[skill])
         val totalXp: Long get() = SKILLS.sumOf { xp[it].toLong() }
         val totalLevel: Int get() = SKILLS.sumOf { level(it) }
         val combat: Int get() = combatLevel { level(it) }
+        fun counter(key: String): Int = counters[key] ?: 0
+        var activities = IntArray(gg.rsmod.game.tools.importer.OsrsUiWindowsPort.HISC_ACTIVITIES_ORDER.size)
+        var bosses = IntArray(gg.rsmod.game.tools.importer.OsrsUiWindowsPort.HISC_BOSSES_ORDER.size)
     }
+
+    /** Saved int attributes the hiscores read (persistence keys of Barrows.CHEST_COUNT, CoxRewards/ToaChest.COMPLETIONS, ClueCompletions). */
+    val CLUE_KEYS: List<String> = gg.rsmod.plugins.content.scrolls.ClueScrollTier.values().map { "clue_completions_${it.name.lowercase()}" }
+    val COUNTERS: List<String> = listOf("barrows_chest_count", "cox_completions", "toa_completions") + CLUE_KEYS
+    /** Unique Collection Log items (CollectionLog.ATTR "collection_log", entries with a count). */
+    const val LOGGED = "collection_log"
 
     class Snapshot(val profiles: List<Profile>) {
         private val byName = profiles.associateBy { key(it.name) }
 
         fun find(name: String): Profile? = byName[key(name)]
+
+        /** OSRS rank by a score (activities, bosses, clue tiers): 0 = unranked (-1); equal score = the name order. */
+        fun rankBy(p: Profile, score: (Profile) -> Int): Int {
+            val mine = score(p)
+            if (mine <= 0) return -1
+            return 1 + profiles.count { o -> val s = score(o); s > mine || (s == mine && key(o.name) < key(p.name)) }
+        }
 
         /** OSRS rank (1 = best) of [p] in [skill]; 0 xp = unranked (-1), as OSRS lists nobody without xp. */
         fun rank(p: Profile, skill: Int): Int {
@@ -75,15 +96,28 @@ object HiscoresData {
         if (c != null && now - cachedAt < TTL_MS) return c
         val dir = world.getService(JsonPlayerSerializer::class.java, searchSubclasses = true)?.savesDir
         val online = world.players.entries.filterNotNull().filter { it.privilege.id == 0 }.map { live(it) }
-        return build(readSaves(dir), online).also { cached = it; cachedAt = now }
+        return build(readSaves(dir), online).also { HiscoresScores.fill(world, it.profiles); cached = it; cachedAt = now }
     }
 
     /** Forget the cached set (tests, and after a name change). */
     fun invalidate() { cached = null }
 
-    fun live(p: Player): Profile = Profile(p.username, IntArray(SkillSet.DEFAULT_SKILL_COUNT) {
-        p.skills.getCurrentXp(it).toInt()
-    })
+    fun live(p: Player): Profile {
+        val kills = HashMap<Int, Int>()
+        runCatching { p.getNpcKillCounts() }.getOrNull()?.forEach { (id, n) -> id.toIntOrNull()?.let { kills[it] = n } }
+        val counters = HashMap<String, Int>()
+        counters["barrows_chest_count"] = p.attr[gg.rsmod.plugins.content.npcs.definitions.barrows.Barrows.CHEST_COUNT] ?: 0
+        counters["cox_completions"] = p.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0
+        counters["toa_completions"] = p.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0
+        gg.rsmod.plugins.content.scrolls.ClueScrollTier.values().forEach {
+            counters["clue_completions_${it.name.lowercase()}"] = gg.rsmod.plugins.content.scrolls.ClueCompletions.get(p, it)
+        }
+        counters[LOGGED] = logged(p.attr[gg.rsmod.plugins.content.quests.tab.CollectionLog.ATTR])
+        return Profile(p.username, IntArray(SkillSet.DEFAULT_SKILL_COUNT) { p.skills.getCurrentXp(it).toInt() }, kills, counters)
+    }
+
+    /** Unique items in a Collection Log attribute ("item:count:kc;..."). */
+    fun logged(text: String?): Int = gg.rsmod.plugins.content.quests.tab.CollectionLog.parse(text).count { it.value.count > 0 }
 
     /** Saves first, an online player replaces his own save (same name). */
     fun build(saves: List<Profile>, online: List<Profile>): Snapshot {
@@ -115,6 +149,15 @@ object HiscoresData {
             val id = s.path("skill").asInt(-1)
             if (id in xp.indices) xp[id] = s.path("xp").asDouble(0.0).toLong().coerceIn(0, SkillSet.MAX_XP.toLong()).toInt()
         }
-        return Profile(name.take(24), xp)
+        val attrs = root.path("attributes")
+        val kills = HashMap<Int, Int>()
+        attrs.path("npc_kill_counts").takeIf { it.isObject }?.fields()?.forEach { (id, n) ->
+            val i = id.toIntOrNull()
+            if (i != null && n.isNumber) kills[i] = n.asInt(0).coerceAtLeast(0)
+        }
+        val counters = HashMap<String, Int>()
+        COUNTERS.forEach { k -> attrs.path(k).takeIf { it.isNumber }?.let { counters[k] = it.asInt(0).coerceAtLeast(0) } }
+        counters[LOGGED] = runCatching { logged(attrs.path(LOGGED).takeIf { it.isTextual }?.asText()) }.getOrDefault(0)
+        return Profile(name.take(24), xp, kills, counters)
     }
 }

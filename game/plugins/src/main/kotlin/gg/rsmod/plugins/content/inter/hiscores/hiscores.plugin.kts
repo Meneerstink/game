@@ -35,7 +35,8 @@ if (HISC != null) {
         }
     }
     on_button(interfaceId = HISC, component = W.HISC_TOGGLE) { HiscoresUi.toggleLookup(player) }
-    (0 until 26).forEach { k ->
-        on_button(interfaceId = HISC, component = W.hiscHit(k)) { HiscoresUi.clickEntry(player, W.hiscHit(k)) }
+    // skills, Combat, Overall, Activities and Bosses (DMM-OSRS-GELIJK 46)
+    HiscoresUi.HITS.forEach { c ->
+        on_button(interfaceId = HISC, component = c) { HiscoresUi.clickEntry(player, c) }
     }
 }

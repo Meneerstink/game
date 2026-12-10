@@ -75,7 +75,47 @@ object HiscoresUi {
     }
 
     /** One line for op 1 (the 667 mouse-over text). */
-    fun opLine(tooltip: String): String = tooltip.replace("<br>", " | ").replace("Skill: ", "")
+    fun opLine(tooltip: String): String = tooltip.replace("<br>", " | ").replace("Skill: ", "").replace("Boss: ", "")
+
+    val ACTIVITY_NAMES: List<String> = W.HISC_ACTIVITIES_ORDER.map { it.first }
+    val BOSS_NAMES: List<String> = W.HISC_BOSSES_ORDER.map { it.first }
+
+    /** [proc,hiscores_tostring]: 10K / 1M / 1B. */
+    fun short(v: Int): String = when {
+        v >= Int.MAX_VALUE -> "*"
+        v >= 1_000_000_000 -> "${v / 1_000_000_000}B"
+        v >= 1_000_000 -> "${v / 1_000_000}M"
+        v >= 10_000 -> "${v / 1000}K"
+        else -> v.toString()
+    }
+
+    /** [proc,hiscores_activities_display]: the Clues row lists every tier, the others rank + score; 0 = 'Rank: Unranked'. */
+    fun activityTooltip(snap: HiscoresData.Snapshot, p: HiscoresData.Profile, k: Int): String {
+        val name = ACTIVITY_NAMES[k]
+        val rank = snap.rankBy(p) { it.activities[k] }
+        if (rank < 0) return "$name<br>Rank: Unranked"
+        if (k == HiscoresScores.CLUES) {
+            val sb = StringBuilder("$name<br>All: ${n(p.activities[k].toLong())} Rank: ${n(rank.toLong())}<br>Beginner: 0 Rank: 0")
+            for ((tier, key) in gg.rsmod.plugins.content.scrolls.ClueScrollTier.values().zip(HiscoresData.CLUE_KEYS)) {
+                val c = p.counter(key)
+                val r = snap.rankBy(p) { it.counter(key) }.coerceAtLeast(0)
+                sb.append("<br>${tier.name.lowercase().replaceFirstChar { it.uppercase() }}: ${n(c.toLong())} Rank: ${n(r.toLong())}")
+            }
+            return sb.toString()
+        }
+        return "$name<br>Rank: ${n(rank.toLong())}<br>Score: ${n(p.activities[k].toLong())}"
+    }
+
+    /** [proc,hiscores_bosses_display]. */
+    fun bossTooltip(snap: HiscoresData.Snapshot, p: HiscoresData.Profile, k: Int): String {
+        val rank = snap.rankBy(p) { it.bosses[k] }
+        return if (rank < 0) "Boss: ${BOSS_NAMES[k]}<br>Rank: Unranked"
+            else "Boss: ${BOSS_NAMES[k]}<br>Rank: ${n(rank.toLong())}<br>Score: ${n(p.bosses[k].toLong())}"
+    }
+
+    /** Every hit layer the player can click (skills, combat, overall, activities, bosses). */
+    val HITS: List<Int> = (0 until 26).map { W.hiscHit(it) } + ACTIVITY_NAMES.indices.map { W.hiscActHit(it) } +
+        BOSS_NAMES.indices.map { W.hiscBossHit(it) }
 
     fun overallTooltip(snap: HiscoresData.Snapshot, p: HiscoresData.Profile): String =
         "Overall<br>Rank: ${n(snap.overallRank(p).toLong())}<br>Total level: ${n(p.totalLevel.toLong())}<br>Experience: ${n(p.totalXp)}"
@@ -85,7 +125,7 @@ object HiscoresUi {
         val i = iface ?: return
         player.openInterface(pop, InterfaceDestination.MAIN_SCREEN)
         player.openInterface(parent = pop, child = W.POPOUT_CONTAINER, interfaceId = i, type = 1)
-        for (c in listOf(W.HISC_INPUT, W.HISC_TOGGLE) + (0 until 26).map { W.hiscHit(it) }) player.setInterfaceEvents(i, c, -1..-1, 0x2)
+        for (c in listOf(W.HISC_INPUT, W.HISC_TOGGLE) + HITS) player.setInterfaceEvents(i, c, -1..-1, 0x2)
         refreshToggle(player)
         show(player, name)
     }
@@ -108,6 +148,8 @@ object HiscoresUi {
             player.attr.remove(SHOWN)
             for (k in 0 until 26) player.setComponentText(i, W.hiscLevel(k), "--")
             for (k in ORDER.indices) setOps(player, W.hiscHit(k), NAMES[k])
+            for (k in ACTIVITY_NAMES.indices) { player.setComponentText(i, W.hiscActText(k), "--"); setOps(player, W.hiscActHit(k), ACTIVITY_NAMES[k]) }
+            for (k in BOSS_NAMES.indices) { player.setComponentText(i, W.hiscBossText(k), "--"); setOps(player, W.hiscBossHit(k), BOSS_NAMES[k]) }
             return false
         }
         player.attr[SHOWN] = p.name
@@ -120,6 +162,14 @@ object HiscoresUi {
         setOps(player, W.hiscHit(W.HISC_COMBAT), "Combat level: ${p.combat}")
         player.setComponentText(i, W.hiscLevel(W.HISC_OVERALL), p.totalLevel.toString())
         setOps(player, W.hiscHit(W.HISC_OVERALL), opLine(overallTooltip(snap, p)))
+        for (k in ACTIVITY_NAMES.indices) {
+            player.setComponentText(i, W.hiscActText(k), short(p.activities[k]))
+            setOps(player, W.hiscActHit(k), opLine(activityTooltip(snap, p, k)).let { if (k == HiscoresScores.CLUES) it.substringBefore(" | Beginner") else it })
+        }
+        for (k in BOSS_NAMES.indices) {
+            player.setComponentText(i, W.hiscBossText(k), short(p.bosses[k]))
+            setOps(player, W.hiscBossHit(k), opLine(bossTooltip(snap, p, k)))
+        }
         return true
     }
 
@@ -128,12 +178,15 @@ object HiscoresUi {
         val name = player.attr[SHOWN] ?: return
         val snap = HiscoresData.snapshot(player.world)
         val p = snap.find(name) ?: return
-        val k = (component - W.HISC_ENTRY_FIRST) / 3
-        val text = when (k) {
-            in ORDER.indices -> tooltip(snap, p, k)
-            W.HISC_COMBAT -> "Combat level: ${p.combat}"
-            W.HISC_OVERALL -> overallTooltip(snap, p)
-            else -> return
+        val text = when (component) {
+            in W.HISC_ACT_FIRST until W.HISC_ACT_END -> activityTooltip(snap, p, (component - W.HISC_ACT_FIRST) / 3)
+            in W.HISC_BOSS_FIRST until W.HISC_BOSS_END -> bossTooltip(snap, p, (component - W.HISC_BOSS_FIRST) / 3)
+            else -> when (val k = (component - W.HISC_ENTRY_FIRST) / 3) {
+                in ORDER.indices -> tooltip(snap, p, k)
+                W.HISC_COMBAT -> "Combat level: ${p.combat}"
+                W.HISC_OVERALL -> overallTooltip(snap, p)
+                else -> return
+            }
         }
         player.message(text.replace("<br>", ", "))
     }

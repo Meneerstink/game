@@ -381,6 +381,47 @@ object OsrsUiWindowsPort {
     const val HISC_COMBAT = 24
     const val HISC_OVERALL = 25
     const val HISC_END = HISC_ENTRY_FIRST + 3 * 26
+    // DMM-OSRS-GELIJK 46 (10-12): Activities 8 ([proc,hiscores_activities_setup] 7478, enum_5625) and Bosses 9 ([proc,
+    // hiscores_bosses_setup], enum_5626): the same header (8) + per entry icon / score text / hit layer (3) in 3 columns of 78.
+    const val HISC_ACTIVITIES = 8
+    const val HISC_BOSSES = 9
+    /** enum_5625 (hiscores_activity_info: activityname, activityicon = icon_activities_25x25,n). */
+    val HISC_ACTIVITIES_ORDER = listOf(
+        "Clues" to 5853, "Colosseum Glory" to 5862, "Collections Logged" to 6390, "League Points" to 5857, "LMS - Rank" to 5856,
+        "Soul Wars Zeal" to 5858, "Rifts Closed" to 5860, "Bounty Hunter - Rogue" to 5855, "Bounty Hunter - Hunter" to 5854,
+        "PvP Arena - Rank" to 5859)
+    /** enum_5626 (hiscores_bosses_info: bossname, bossicon = icon_boss_25x25,n). */
+    val HISC_BOSSES_ORDER = listOf(
+        "Abyssal Sire" to 4276, "Alchemical Hydra" to 4289, "Amoxliatl" to 5639, "Araxxor" to 5638, "Artio" to 5622,
+        "Barrows Chests" to 4267, "Bryophyta chests opened" to 4262, "Callisto" to 5622, "Calvar'ion" to 5623,
+        "Cerberus" to 4280, "Brutus" to 6352, "Chambers of Xeric" to 4288, "Chambers of Xeric: Challenge Mode" to 4296,
+        "Chaos Elemental" to 5621, "Chaos Fanatic" to 5625, "Commander Zilyana" to 4284, "Corporeal Beast" to 4287,
+        "Crazy Archaeologist" to 5626, "Dagannoth Prime" to 4294, "Dagannoth Rex" to 4293, "Dagannoth Supreme" to 4292,
+        "Deranged Archaeologist" to 5627, "Doom of Mokhaiotl: Deep delves" to 6347, "Duke Sucellus" to 5632,
+        "The Fractured Archive" to 8360, "General Graardor" to 4282, "Giant Mole" to 4263, "Grotesque Guardians" to 4264,
+        "Hespori" to 4271, "Kalphite Queen" to 4270, "King Black Dragon" to 4274, "Kraken" to 4275, "Kree'Arra" to 4285,
+        "K'ril Tsutsaroth" to 4283, "Lunar Chests" to 5637, "Mad Angel" to 8359, "Maggot King" to 8358, "Mimic" to 4260,
+        "Nex" to 4291, "Nightmare" to 4286, "Phosani's Nightmare" to 4286, "Obor chests opened" to 4261,
+        "Phantom Muspah" to 4299, "Sarachnis" to 4269, "Scorpia" to 5628, "Scurrius" to 5635, "Shellbane Gryphon" to 6349,
+        "Skotizo" to 4272, "Sol Heredit" to 5636, "Spindel" to 5624, "Tempoross" to 4265, "The Gauntlet" to 4278,
+        "The Corrupted Gauntlet" to 4295, "The Hueycoatl" to 5640, "The Leviathan" to 5633, "The Royal Titans" to 6345,
+        "The Whisperer" to 5631, "Theatre of Blood" to 4290, "Theatre of Blood: Hard Mode" to 4290,
+        "Thermonuclear Smoke Devil" to 4277, "Tombs of Amascut" to 4297, "Tombs of Amascut: Expert Mode" to 4298,
+        "TzKal-Zuk" to 5630, "TzTok-Jad" to 5629, "Vardorvis" to 5634, "Venenatis" to 5624, "Vet'ion" to 5623, "Vorkath" to 4281,
+        "Wintertodt" to 4266, "Yama" to 6346, "Zalcano" to 4273, "Zulrah" to 4279)
+    /** Section height: header 43, full rows of 30, a part row 30, then 10 ([proc,hiscores_activities_setup]). */
+    fun hiscSectionH(n: Int) = 43 + (n + 2) / 3 * 30 + 10
+    val HISC_ACTIVITIES_H = hiscSectionH(10)
+    val HISC_BOSSES_H = hiscSectionH(72)
+    const val HISC_ACT_FIRST = HISC_END + 8
+    const val HISC_ACT_END = HISC_ACT_FIRST + 3 * 10
+    const val HISC_BOSS_FIRST = HISC_ACT_END + 8
+    const val HISC_BOSS_END = HISC_BOSS_FIRST + 3 * 72
+    /** Activity / boss k: icon, score text, hit layer. */
+    fun hiscActText(k: Int) = HISC_ACT_FIRST + 3 * k + 1
+    fun hiscActHit(k: Int) = HISC_ACT_FIRST + 3 * k + 2
+    fun hiscBossText(k: Int) = HISC_BOSS_FIRST + 3 * k + 1
+    fun hiscBossHit(k: Int) = HISC_BOSS_FIRST + 3 * k + 2
     const val SIDE_ICONS_0 = 168
     const val SIDE_ICONS_1 = 898
     const val HISCORES_ICON_DEADMAN = 5686
@@ -1100,15 +1141,42 @@ object OsrsUiWindowsPort {
                 t(HISC_SKILLS, 58 - 36, y, 33, 36, 0, 0, 2, 0, "--")
                 add(C(next++, 0, 58 - 36, y, 66, 36, HISC_SKILLS, 0, 0, 2, 0, false, ops = listOf("Overall")))
                 check(next == HISC_END) { "894 ends at $next, expected $HISC_END" }
-                // Activities 8 / bosses 9 / the group (GIM) sections stay empty and hidden; the container scrolls the skills.
-                for (id in listOf(8, 9, 19, 21, 23, 25)) patch(id, hidden = true)
-                list.first { it.id == HISC_CONTAINER }.scrollH = HISC_SKILLS_Y + HISC_SKILLS_H
+                // DMM-OSRS-GELIJK 46: Activities 8 and Bosses 9 under the skills ([proc,hiscores_content_position]: one after the
+                // other from 126), the same header ([proc,hiscores_create_header]) and entries ([proc,hiscores_draw_entry]).
+                fun section(layer: Int, title: String, rows: List<Pair<String, Int>>) {
+                    g(layer, 0, 0, 0, 33, 1, 0, 1, 0, TRADEBACKING_DARK, tiling = true)
+                    r(layer, 0, 0, 0, 33, 1, 0, 1, 0, 0x0e0e0c)
+                    r(layer, 0, 1, 2, 31, 1, 0, 1, 0, 0x474745)
+                    t(layer, 0, 0, 12, 33, 1, 0, 2, 0, title, f = 496, ax = 0)
+                    g(layer, 2, 1, 30, 30, 0, 0, 2, 0, ICON_TRACKER_OPEN)
+                    g(layer, 0, 33, 0, 43, 1, 1, 1, 0, TRADEBACKING_DARK, tiling = true)
+                    r(layer, 0, 10, 0, 42, 1, 1, 1, 2, 0x0e0e0c)
+                    r(layer, 0, 11, 2, 44, 1, 1, 1, 2, 0x474745)
+                    for ((k, row) in rows.withIndex()) {
+                        val x = (k % 3) * 78 + 39
+                        val y = 43 + (k / 3) * 30
+                        g(layer, x - 25, y, 25, 25, 0, 0, 0, 0, row.second)
+                        t(layer, x, y, 36, 25, 0, 0, 0, 0, "--")
+                        add(C(next++, 0, x - 25, y, 50, 25, layer, 0, 0, 0, 0, false, ops = listOf(row.first)))
+                    }
+                }
+                val actY = HISC_SKILLS_Y + HISC_SKILLS_H
+                patch(HISC_ACTIVITIES, hidden = false, y = actY, h = HISC_ACTIVITIES_H)
+                section(HISC_ACTIVITIES, "Activities", HISC_ACTIVITIES_ORDER)
+                check(next == HISC_ACT_END) { "894 activities end at $next, expected $HISC_ACT_END" }
+                patch(HISC_BOSSES, hidden = false, y = actY + HISC_ACTIVITIES_H, h = HISC_BOSSES_H)
+                section(HISC_BOSSES, "Bosses", HISC_BOSSES_ORDER)
+                check(next == HISC_BOSS_END) { "894 bosses end at $next, expected $HISC_BOSS_END" }
+                // The group (GIM) sections stay empty and hidden; the container scrolls skills, activities and bosses.
+                for (id in listOf(19, 21, 23, 25)) patch(id, hidden = true)
+                list.first { it.id == HISC_CONTAINER }.scrollH = actY + HISC_ACTIVITIES_H + HISC_BOSSES_H
                 list.first { it.id == HISC_SCROLLBAR }.scrollbarFor = HISC_CONTAINER
                 extras += "hiscores type text $HISC_TYPE_TEXT | name text $HISC_NAME_TEXT (op 1 Look up on $HISC_INPUT) | lookup toggle " +
                     "$HISC_TOGGLE text $HISC_TOGGLE_TEXT | skills header $HISC_HEADER_FIRST.., entries $HISC_ENTRY_FIRST..${HISC_END - 1} (per " +
-                    "OSRS slot k: icon, level, hit layer; 24 Combat, 25 Overall) | scrollbar $HISC_SCROLLBAR -> container $HISC_CONTAINER"
+                    "OSRS slot k: icon, level, hit layer; 24 Combat, 25 Overall) | activities $HISC_ACT_FIRST..${HISC_ACT_END - 1}, bosses " +
+                    "$HISC_BOSS_FIRST..${HISC_BOSS_END - 1} (icon, score, hit layer) | scrollbar $HISC_SCROLLBAR -> container $HISC_CONTAINER"
                 reports += "894 not rebuilt: the hiscores type dropdown (one type here), settings cog 11, the collapse of the Skills " +
-                    "header, the Activities/Bosses sections (no data yet), the hover tooltip box (op 1 mouse-over text instead), the " +
+                    "headers, the hover tooltip box (op 1 mouse-over text instead), the " +
                     "input field (the server asks the name), 'Lookup failed!' 15 is the server's"
             }
             126 -> {

@@ -92,4 +92,56 @@ class HiscoresTests {
             assertTrue(rows.any { it.startsWith("interface\t894\t") })
         }
     }
+
+    @Test
+    fun `port layout of Activities and Bosses - OSRS enum order, section heights of hiscores_activities_setup`() {
+        assertEquals(10, W.HISC_ACTIVITIES_ORDER.size)
+        assertEquals(72, W.HISC_BOSSES_ORDER.size)
+        assertEquals("Clues", W.HISC_ACTIVITIES_ORDER[HiscoresScores.CLUES].first)
+        assertEquals("Collections Logged", W.HISC_ACTIVITIES_ORDER[HiscoresScores.COLLECTIONS_LOGGED].first)
+        assertEquals("Abyssal Sire" to 4276, W.HISC_BOSSES_ORDER.first())
+        assertEquals("Zulrah" to 4279, W.HISC_BOSSES_ORDER.last())
+        assertEquals(43 + 4 * 30 + 10, W.HISC_ACTIVITIES_H)
+        assertEquals(43 + 24 * 30 + 10, W.HISC_BOSSES_H)
+        assertEquals(W.HISC_END + 8, W.HISC_ACT_FIRST)
+        assertEquals(W.HISC_ACT_END + 8, W.HISC_BOSS_FIRST)
+        assertEquals(W.HISC_BOSS_FIRST + 3 * 72, W.HISC_BOSS_END)
+        assertEquals(26 + 10 + 72, HiscoresUi.HITS.toSet().size)
+    }
+
+    @Test
+    fun `boss kills, raid completions, barrows chests, clues and the collection log come from the save`() {
+        val json = "{\"displayName\":\"Pker\",\"privilege\":0,\"skills\":[{\"skill\":0,\"xp\":100.0}],\"attributes\":{" +
+            "\"npc_kill_counts\":{\"2042\":7,\"2044\":3,\"50\":2},\"barrows_chest_count\":12,\"cox_completions\":4," +
+            "\"clue_completions_easy\":5,\"clue_completions_master\":1,\"collection_log\":\"4151:1:7;11840:2:9;995:0:0\"}}"
+        val p = HiscoresData.parse(json.toByteArray())!!
+        assertEquals(7, p.npcKills[2042])
+        assertEquals(12, p.counter("barrows_chest_count"))
+        assertEquals(2, p.counter(HiscoresData.LOGGED))
+        val ids = Array(W.HISC_BOSSES_ORDER.size) { IntArray(0) }
+        val zulrah = HiscoresUi.BOSS_NAMES.indexOf("Zulrah")
+        val kbd = HiscoresUi.BOSS_NAMES.indexOf("King Black Dragon")
+        ids[zulrah] = intArrayOf(2042, 2043, 2044)
+        ids[kbd] = intArrayOf(50)
+        HiscoresScores.fill(p, ids)
+        assertEquals(10, p.bosses[zulrah])
+        assertEquals(2, p.bosses[kbd])
+        assertEquals(12, p.bosses[HiscoresUi.BOSS_NAMES.indexOf("Barrows Chests")])
+        assertEquals(4, p.bosses[HiscoresUi.BOSS_NAMES.indexOf("Chambers of Xeric")])
+        assertEquals(6, p.activities[HiscoresScores.CLUES])
+        assertEquals(2, p.activities[HiscoresScores.COLLECTIONS_LOGGED])
+        val snap = HiscoresData.build(listOf(p), emptyList())
+        assertEquals("Boss: Zulrah<br>Rank: 1<br>Score: 10", HiscoresUi.bossTooltip(snap, p, zulrah))
+        assertEquals("Boss: Vorkath<br>Rank: Unranked", HiscoresUi.bossTooltip(snap, p, HiscoresUi.BOSS_NAMES.indexOf("Vorkath")))
+        assertTrue(HiscoresUi.activityTooltip(snap, p, HiscoresScores.CLUES).startsWith("Clues<br>All: 6 Rank: 1<br>Beginner: 0 Rank: 0<br>Easy: 5 Rank: 1"))
+        assertEquals("LMS - Rank<br>Rank: Unranked", HiscoresUi.activityTooltip(snap, p, 4))
+        assertEquals("12K", HiscoresUi.short(12_345))
+        assertEquals("1M", HiscoresUi.short(1_234_567))
+    }
+
+    @Test
+    fun `boss names match our npc names without 'The' and case`() {
+        assertEquals("nightmare", HiscoresScores.norm("The Nightmare"))
+        assertEquals(HiscoresScores.norm("Kree'Arra"), HiscoresScores.norm("Kree'arra"))
+    }
 }

@@ -581,6 +581,19 @@ gg.rsmod.game.CommandServerCommands.handlers["opplayer"] = { w, a ->
         if (p.gameSystem.inject(msg)) "clicked '$text' (option $slot) on ${other.username} for ${p.username}" else "no handler"
     }
 }
+// DMM-OSRS-GELIJK 46 (10-12): kills of one npc id for a test account (hiscores Bosses / Collection Log kill counts), command port only.
+gg.rsmod.game.CommandServerCommands.handlers["setnpckc"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
+    val npc = a.getOrNull(1)?.toIntOrNull()
+    val count = a.getOrNull(2)?.toIntOrNull()
+    if (p == null || npc == null || count == null || count < 0) {
+        "usage: setnpckc <name> <npc id> <count>"
+    } else {
+        p.incrementNpcKillCount(npc, count - p.getNpcKillCount(npc))
+        gg.rsmod.plugins.content.inter.hiscores.HiscoresData.invalidate()
+        "npc $npc kills of ${p.username} = ${p.getNpcKillCount(npc)}"
+    }
+}
 gg.rsmod.game.CommandServerCommands.handlers["pairpos"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
     val o = w.getPlayerForName(a.getOrNull(1)?.replace("_", " ") ?: "")
