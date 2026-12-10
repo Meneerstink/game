@@ -103,12 +103,13 @@ object Conformance {
                 "equipment", "weapons", "armour" -> EquipmentSuite
                 "pvpweapons" -> PvpWeaponsSuite
                 "combat" -> CombatSuite
+                "bossfreeze", "freeze" -> BossFreezeSuite
                 "hud" -> HudSuite
                 "systems" -> SystemsSuite
                 "deadman", "dmm" -> DeadmanSuite
                 "traversal", "obstacles" -> TraversalSuite
                 "quests", "quest" -> QuestsSuite
-                else -> return "Unknown conformance domain '$domain' (summoning, curses, equipment, combat, hud, systems, deadman, traversal, quests)."
+                else -> return "Unknown conformance domain '$domain' (summoning, curses, equipment, combat, bossfreeze, hud, systems, deadman, traversal, quests)."
             }
         val at = rawArgs.indexOf("at")
         val from =
