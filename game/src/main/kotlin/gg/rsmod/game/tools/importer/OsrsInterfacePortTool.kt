@@ -59,7 +59,7 @@ object OsrsInterfacePortTool {
     val DMM2_UI = listOf(230, 232, 819, 806)
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player; 720 wilderness_cave_mid_warning (DMM-OSRS-GELIJK 02). */
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -96,7 +96,16 @@ object OsrsInterfacePortTool {
         var scrollbarFor: Int = -1,
         /** INTERFACES-OSRS-GROOTTE: graphic outline (cc_setoutline) and shadow colour (cc_setgraphicshadow) - 0 = the old bytes. */
         val outline: Int = 0, val graphicShadow: Int = 0,
+        /**
+         * INTERFACES-OSRS-GROOTTE/36 (10-12): a 667 onLoad hook [script, args...] (when [scrollbarFor] is not set). The run resolves a
+         * script that is a [OsrsUiWindowsPort] bridge source key to its local clientscript and an argument from [LOCAL_COMPONENT] down
+         * to a component of this same interface: LOCAL_COMPONENT - n = (interface shl 16) or n.
+         */
+        var onLoad: List<Int> = emptyList(),
     )
+
+    /** See [C.onLoad]: an onLoad argument LOCAL_COMPONENT - n is component n of the interface being written. */
+    const val LOCAL_COMPONENT = -1_000_000
 
     /** OSRS model -> local model recorded by an import (OsrsLocImportTool fx_kind osrs_loc_model, region import role loc_model). */
     fun localModel(osrs: Int): Int? {
@@ -151,7 +160,11 @@ object OsrsInterfacePortTool {
         repeat(20) { hook ->
             val arguments = when (hook) {
                 0 -> if (c.scrollbarFor >= 0) listOf(DeathsOfficeInterfaceImportTool.SCROLLBAR_SCRIPT, DeathsOfficeInterfaceImportTool.EVENT_COM,
-                    (iface.also { require(it >= 0) { "scrollbar needs the local interface id" } } shl 16) or c.scrollbarFor) else emptyList()
+                    (iface.also { require(it >= 0) { "scrollbar needs the local interface id" } } shl 16) or c.scrollbarFor)
+                    else c.onLoad.map { a ->
+                        if (a in (LOCAL_COMPONENT - 0xFFFF)..LOCAL_COMPONENT) (iface.also { require(it >= 0) { "onLoad needs the interface id" } } shl 16) or
+                            (LOCAL_COMPONENT - a) else a
+                    }
                 1 -> c.mouseOver; 2 -> c.mouseLeave; else -> emptyList()
             }
             o.p1(arguments.size)
@@ -783,7 +796,7 @@ object OsrsInterfacePortTool {
         }
         // INTERFACES-OSRS-GROOTTE/10: [clientscript,poh_costumes_init] puts ~steelborder on 675:2 at run time.
         if (osrsUi && group == 675) steelborder(2, "")
-        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312, 240, 728, 894)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312, 240, 728, 894, 94)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }
@@ -874,6 +887,11 @@ object OsrsInterfacePortTool {
         var newScripts = 0
         val bridgeIds = bridgeBytes.keys.associateWith { source ->
             previous.firstOrNull { it[0] == "script" && it[1] == source.toString() }?.get(2)?.toInt() ?: (firstScript + newScripts++)
+        }.toMutableMap()
+        // INTERFACES-OSRS-GROOTTE/36 (10-12): copies of the 667 friend-list scripts for the ported chatchannel_setup 94; their bytes
+        // need the local interface and script ids, so they are written below once those are known.
+        if (raid == "osrsui" && 94 in groups) OsrsUiWindowsPort.FRIENDLIST_SOURCES.keys.forEach { source ->
+            bridgeIds[source] = previous.firstOrNull { it[0] == "script" && it[1] == source.toString() }?.get(2)?.toInt() ?: (firstScript + newScripts++)
         }
         val spriteMap = LinkedHashMap<Int, Int>()
         var newSprites = 0
@@ -896,8 +914,10 @@ object OsrsInterfacePortTool {
                 mutations += CacheMutation(7, local, 0, bytes, "osrsui model -> $local",
                     expectedCurrentSha1 = old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) })
             }
+            val friendBytes = if (OsrsUiWindowsPort.FRIENDLIST_SOURCES.keys.any { it in bridgeIds })
+                OsrsUiWindowsPort.friendListScripts(current, interfaceOf.getValue(94), bridgeIds) else emptyMap()
             bridgeIds.forEach { (source,local) ->
-                val bytes = bridgeBytes.getValue(source)
+                val bytes = bridgeBytes[source] ?: friendBytes.getValue(source)
                 val old = if (previous.isNotEmpty()) current.data(12,local,0) else null
                 mutations += CacheMutation(12,local,0,bytes,"$raid server UI bridge for source$source",
                     expectedCurrentSha1=old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) })
@@ -907,6 +927,8 @@ object OsrsInterfacePortTool {
                 p.components.forEach { c ->
                     // INTERFACES-OSRS-GROOTTE/20: a sprite from OsrsUiWindowsPort.LOCAL_SPRITE up is one of OUR cache (no import).
                     if (c.type == 5 && c.sprite >= 0) c.sprite = if (c.sprite >= OsrsUiWindowsPort.LOCAL_SPRITE) c.sprite - OsrsUiWindowsPort.LOCAL_SPRITE else spriteMap.getValue(c.sprite)
+                    // C.onLoad: a bridge source key -> its local clientscript.
+                    if (c.onLoad.isNotEmpty()) bridgeIds[c.onLoad[0]]?.let { c.onLoad = listOf(it) + c.onLoad.drop(1) }
                     val bytes = encode(c, iface)
                     val old = if (previous.isNotEmpty()) current.data(INDEX_INTERFACES, iface, c.id) else null
                     val expected = old?.takeIf { !it.contentEquals(bytes) }?.let { CacheItemProbeTool.sha1(it) }

@@ -41,6 +41,59 @@ object OsrsUiWindowsPort {
      */
     val MODELS_IMPORT = listOf(14205, 24206, 24207, 3485, 2348, 15271)
 
+    /**
+     * INTERFACES-OSRS-GROOTTE/36 (10-12) chatchannel_setup 94: OSRS builds the friend list with its own clientscripts; the 667 client
+     * has 1108's (1892 onLoad -> 1895 rows, 1893 on a friend-list change, 197 = a row's op). Those four are copied (table keys -> 667
+     * originals) with 1108's components mapped onto 94's ([FRIENDLIST_COMPONENTS]) and their calls to each other onto the copies.
+     * Ranks are still set with ClientProt FRIEND_SETRANK from 197 (game module FriendsChat), not through the interface id; the server
+     * opens the row ops with IF_SETEVENTS on 94:28 (friends_chat.plugin).
+     */
+    val FRIENDLIST_SOURCES = linkedMapOf(94001 to 1892, 94002 to 1893, 94003 to 1895, 94004 to 197)
+
+    /**
+     * 1108 component -> 94 component in the copied scripts. 1895 places the rank column at IF_GETX(12) + IF_GETX(7) + 14 - space -
+     * IF_GETX(13): 1108's list header and its column divider -> 94's sortarea 24 and sort_rank 26; list 13 -> 28; tooltip layer 34 ->
+     * 30. 22/27 (prefix option and its label) are only touched for quick-chat accounts: -> opt_prefix 10 / com_11 11.
+     */
+    val FRIENDLIST_COMPONENTS = mapOf(7 to 26, 12 to 24, 13 to 28, 34 to 30, 22 to 10, 27 to 11)
+
+    /** 94: prefix/enter/talk/kick_gfx (stone buttons) and opt_prefix/enter/talk/kick (the white value texts with the ops). */
+    val FC_BUTTON_LAYERS = listOf(9, 12, 15, 18)
+    val FC_VALUE_TEXTS = listOf(10, 13, 16, 19)
+
+    /** The LootShare row's ops, the same order as 1108:26 (op1 No-one .. op8 General+; the server maps op - 2 to the rank). */
+    val FC_LOOT_OPS = listOf("No-one", "Any friends", "Recruit+", "Corporal+", "Sergeant+", "Lieutenant+", "Captain+", "General+")
+
+    /** 94 appended components the server uses (append checks them): close button, LootShare text, CoinShare text. */
+    const val FC_CLOSE = 50
+    const val FC_LOOT = 97
+    const val FC_COIN = 108
+
+    private const val GOSUB_WITH_PARAMS = 40
+
+    /** The copied friend-list scripts for interface [iface] (see [FRIENDLIST_SOURCES]); [ids] = table key -> local script id. */
+    fun friendListScripts(lib: com.displee.cache.CacheLibrary, iface: Int, ids: Map<Int, Int>): Map<Int, ByteArray> {
+        val local = FRIENDLIST_SOURCES.entries.associate { (key, original) -> original to ids.getValue(key) }
+        return FRIENDLIST_SOURCES.mapValues { (_, original) ->
+            val e = ClientScriptEditor.decode(lib.data(12, original, 0) ?: error("667 clientscript $original missing"))
+            for (ins in e.code) {
+                when {
+                    ins.opcode == ClientScriptEditor.PUSH_CONSTANT_INT && ins.int ushr 16 == 1108 -> {
+                        val comp = ins.int and 0xFFFF
+                        ins.int = (iface shl 16) or (FRIENDLIST_COMPONENTS[comp] ?: error("script $original uses 1108:$comp, not mapped"))
+                    }
+                    ins.opcode == GOSUB_WITH_PARAMS && ins.int in local -> ins.int = local.getValue(ins.int)
+                    // 1892 hands 1893 to if_setonfriendtransmit as a pushed script id.
+                    original == 1892 && ins.opcode == ClientScriptEditor.PUSH_CONSTANT_INT && ins.int == 1893 -> ins.int = local.getValue(1893)
+                    // 1895 hands 197 (op on a friend row: friend_setrank, then cc_find(1108:13) for the new rank text) to cc_setonop;
+                    // 197 is pushed once in 1895 (decoded 10-12).
+                    original == 1895 && ins.opcode == ClientScriptEditor.PUSH_CONSTANT_INT && ins.int == 197 -> ins.int = local.getValue(197)
+                }
+            }
+            e.encode()
+        }
+    }
+
     /** Table key ("script" row in data/cfg/osrsui/interfaces.tsv) of [setOpsScript]. */
     const val SETOPS_SOURCE = 125001
 
@@ -461,6 +514,72 @@ object OsrsUiWindowsPort {
         fun ops(verb: String, multi: Boolean) =
             (if (multi) listOf("$verb-1", "$verb-5", "$verb-X", "$verb-All") else listOf(verb, "", "", "")) + List(5) { "" } + "Examine"
         when (group) {
+            94 -> {
+                // chatchannel_setup (480x305), INTERFACES-OSRS-GROOTTE/36 (besluit eigenaar 09-12: 'OSRS-venster + LootShare/CoinShare').
+                // [proc,stoneborder] on the frame 94:3 (title "Chat-channel Setup", int 0 = with close button): the same parts as 475.
+                val w = 480; val h = 305
+                fun s(x: Int, y: Int, sw: Int, sh: Int, sprite: Int, p: Int = 3, wm: Int = 0, hm: Int = 0, xm: Int = 0, ym: Int = 0,
+                      ops: List<String> = emptyList()) {
+                    sprites += sprite
+                    add(C(next++, 5, x, y, sw, sh, p, wm, hm, xm, ym, false, sprite = sprite, tiling = true, ops = ops))
+                }
+                val frame = next
+                s(1, 1, w - 2, h - 2, 297)
+                add(C(next++, 4, 6, 6, w - 12, 23, 3, 0, 0, 0, 0, false, font = font(496), text = "Chat-channel Setup", alignX = 1, alignY = 1,
+                    shadow = true, colour = 0xff981f))
+                s(0, 0, 32, 32, 824); s(w - 32, 0, 32, 32, 825); s(0, h - 32, 32, 32, 826); s(w - 32, h - 32, 32, 32, 827)
+                s(32, -13, w - 64, 32, 820); s(32, h - 20, w - 64, 32, 822); s(-13, 32, 32, h - 64, 821); s(w - 20, 32, 32, h - 64, 823)
+                s(0, 17, 32, 32, 829); s(w - 32, 17, 32, 32, 830); s(11, 15, w - 22, 32, 828)
+                val close = next
+                s(w - 26, 10, 16, 16, 831, ops = listOf("Close"))
+                // [proc,v2_stone_button_filled] 134 on prefix/enter/talk/kick_gfx (145x45) = tradebacking (297, size minus 2, centred) +
+                // v2_stone_button,0..7 (913-920), as 451's filter button; the two extra rows (LootShare, CoinShare: 145x26) the same.
+                fun stoneButton(p: Int, bw: Int, bh: Int) {
+                    s(0, 0, 2, 2, 297, p, 1, 1, 1, 1)
+                    s(0, 0, 9, 9, 913, p); s(bw - 9, 0, 9, 9, 914, p)
+                    s(0, bh - 9, 9, 9, 915, p); s(bw - 9, bh - 9, 9, 9, 916, p)
+                    s(0, 9, 9, bh - 18, 917, p); s(9, 0, bw - 18, 9, 918, p)
+                    s(bw - 9, 9, 9, bh - 18, 919, p); s(9, bh - 9, bw - 18, 9, 920, p)
+                }
+                val buttons = next
+                for (b in FC_BUTTON_LAYERS) stoneButton(b, 145, 45)
+                // The value texts (opt_*): [proc,chatchannel_setup_build] writes them white; the server sets the text (IF_SETTEXT).
+                for (t in FC_VALUE_TEXTS) {
+                    val i = list.indexOfFirst { it.id == t }
+                    val o = list[i]
+                    list[i] = C(o.id, o.type, o.x, o.y, o.w, o.h, o.parent, o.wMode, o.hMode, o.xMode, o.yMode, o.hidden, o.scrollW, o.scrollH,
+                        o.noClickThrough, o.sprite, o.tiling, o.opacity, o.font, o.text, o.lineHeight, o.alignX, o.alignY, o.shadow, 0xffffff,
+                        o.filled, o.lineWidth, o.ops, o.opBase)
+                }
+                // The two extra rows in the place of the instructions text (94:8, hidden): 26 high, one line '<label>: <value>'.
+                patch(8, hidden = true)
+                val extra = next
+                for ((row, opsList) in listOf(200 to FC_LOOT_OPS, 230 to listOf("Toggle CoinShare"))) {
+                    val layer = next
+                    add(C(next++, 0, 0, row, 0, 26, 7, 1, 0, 1, 0, false))
+                    stoneButton(layer, 145, 26)
+                    // p12 (495): b12 wrapped "LootShare: Any friends" onto two lines in the 145 wide row (testclient 10-12).
+                    add(C(next++, 4, 0, row, 0, 26, 7, 1, 0, 1, 0, false, font = font(495), text = "", alignX = 1, alignY = 1, shadow = true,
+                        colour = 0xffffff, ops = opsList))
+                }
+                // Sort header (94:25 Name / 94:26 Rank): static p11 labels; the sorting itself (chatchannel_setup_sortbutton) is not rebuilt.
+                val sort = next
+                for ((p, label) in listOf(25 to "Name", 26 to "Rank")) add(C(next++, 4, 0, 0, 0, 0, p, 1, 1, 1, 1, false, font = font(494),
+                    text = label, alignX = 1, alignY = 1, shadow = true, colour = 0xff981f))
+                // The friend list 94:28: the 667 friend list (1108's 1892 -> 1895, copied with 1108's components mapped onto 94's,
+                // [FRIENDLIST_SOURCES]) runs as its onLoad with the scrollbar 94:29; 94:30 holds the hover tooltip (as 1108:34).
+                list.first { it.id == 28 }.onLoad = listOf(FRIENDLIST_SOURCES.keys.first(), DeathsOfficeInterfaceImportTool.EVENT_COM,
+                    OsrsInterfacePortTool.LOCAL_COMPONENT - 29)
+                val t = list.indexOfFirst { it.id == 30 }
+                list[t].let { o -> list[t] = C(o.id, 0, 0, 0, w, h, o.parent, 0, 0, 1, 1, false) }
+                check(extra + 22 == sort) { "94 extra rows ${sort - extra}" }
+                check(close == FC_CLOSE && extra + 10 == FC_LOOT && extra + 21 == FC_COIN) { "94 ids close=$close extra=$extra" }
+                extras += "stoneborder frame=$frame..${close - 1} close=$close (op Close) | stone buttons $buttons..${extra - 1} | " +
+                    "loot row layer=$extra text=${extra + 10} | coin row layer=${extra + 11} text=${extra + 21} | sort labels $sort..${sort + 1} | " +
+                    "list 28 onLoad friend list (scrollbar 29, tooltip 30)"
+                reports += "94 stone button hover (v2_stone_button_out_filled), sort buttons and the instructions text (94:8, replaced by " +
+                    "the LootShare/CoinShare rows) not rebuilt; the friend rows are 667's (1895)"
+            }
             125 -> {
                 val first = next
                 for (t in MAIN_TOOLS) {

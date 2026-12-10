@@ -9,13 +9,21 @@ import gg.rsmod.game.model.social.FriendsChatRank
  * LootShare rank (26). The five TEXT components carry their menus in the cache; the server writes the current value into each. The
  * friend list inside it (layer 13, CS2 1895) sets ranks with ClientProt FRIEND_SETRANK, handled in the game module (FriendsChat).
  */
-val SETUP = 1108
+// INTERFACES-OSRS-GROOTTE/36 (besluit eigenaar 09-12: 'OSRS-venster + LootShare/CoinShare'): the OSRS chatchannel_setup 94, ported
+// by OsrsInterfacePortTool 'osrsui' (OsrsUiWindowsPort 94: stone border, stone buttons, the 667 friend list in 94:28, two extra rows
+// LootShare/CoinShare). Without that port in the cache (data/cfg/osrsui/interfaces.tsv) the old 667 1108 stays.
+val W = gg.rsmod.game.tools.importer.OsrsUiWindowsPort
+val OSRS = gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces.of(94)
+val SETUP = OSRS ?: 1108
 val TAB = 1109
-val PREFIX = 22
-val ENTER = 23
-val TALK = 24
-val KICK = 25
-val LOOT = 26
+val PREFIX = if (OSRS != null) 10 else 22
+val ENTER = if (OSRS != null) 13 else 23
+val TALK = if (OSRS != null) 16 else 24
+val KICK = if (OSRS != null) 19 else 25
+val LOOT = if (OSRS != null) W.FC_LOOT else 26
+val COIN = if (OSRS != null) W.FC_COIN else 33
+val CLOSE = if (OSRS != null) W.FC_CLOSE else 3
+val FRIEND_LIST = 28
 
 /** IF_BUTTON1..9 opcodes (ClientProt) -> op index. */
 val OP_INDEX = mapOf(61 to 1, 64 to 2, 4 to 3, 52 to 4, 81 to 5, 91 to 6, 18 to 7, 10 to 8, 20 to 9)
@@ -27,12 +35,31 @@ fun refresh(player: Player) {
     player.setComponentText(SETUP, TALK, FriendsChatRank.label(s?.talkRank ?: FriendsChatRank.GUEST))
     player.setComponentText(SETUP, KICK, FriendsChatRank.label(s?.kickRank ?: FriendsChatRank.OWNER))
     val loot = s?.lootShareRank ?: FriendsChatRank.GUEST
-    player.setComponentText(SETUP, LOOT, if (loot == FriendsChatRank.GUEST) "No-one" else FriendsChatRank.label(loot))
+    val lootText = if (loot == FriendsChatRank.GUEST) "No-one" else FriendsChatRank.label(loot)
+    if (OSRS != null) {
+        player.setComponentText(SETUP, LOOT, "<col=ff981f>LootShare:</col> $lootText")
+        player.setComponentText(SETUP, COIN, "<col=ff981f>CoinShare:</col> ${if (s?.coinShare == true) "On" else "Off"}")
+    } else {
+        player.setComponentText(SETUP, LOOT, lootText)
+    }
     player.setVarbit(LootShare.COIN_SHARE_SETTING_VARBIT, if (s?.coinShare == true) 1 else 0)
 }
 
 on_button(interfaceId = TAB, component = 33) {
     player.openInterface(SETUP, InterfaceDestination.MAIN_SCREEN)
+    if (OSRS != null) {
+        // The port has no baked ops: right-click menus on the white texts, the close button and the two extra rows.
+        player.setInterfaceEvents(SETUP, CLOSE, -1..-1, 0x2)
+        player.setInterfaceEvents(SETUP, PREFIX, -1..-1, 0x6)
+        player.setInterfaceEvents(SETUP, ENTER, -1..-1, 0x3fe)
+        player.setInterfaceEvents(SETUP, TALK, -1..-1, 0x3fe)
+        player.setInterfaceEvents(SETUP, KICK, -1..-1, 0x3f0)
+        player.setInterfaceEvents(SETUP, LOOT, -1..-1, 0x1fe)
+        player.setInterfaceEvents(SETUP, COIN, -1..-1, 0x2)
+        // The friend rows are dynamic children of the list 94:28 (copied 1895: cc_setop 1..7 = Not in Friends Chat, Recruit..General);
+        // their ops only show with events on those slots. The rank itself goes out as ClientProt FRIEND_SETRANK (no button here).
+        player.setInterfaceEvents(SETUP, FRIEND_LIST, 0..799, 0xfe)
+    }
     val p = player
     // The setup interface's onLoad scripts run when the IfOpenSub arrives; the values are written a cycle later.
     world.queue {
@@ -41,7 +68,7 @@ on_button(interfaceId = TAB, component = 33) {
     }
 }
 
-on_button(interfaceId = SETUP, component = 3) {
+on_button(interfaceId = SETUP, component = CLOSE) {
     player.closeInterface(SETUP)
 }
 
@@ -95,8 +122,9 @@ on_button(interfaceId = SETUP, component = LOOT) {
 }
 
 // CoinShare toggle (the owner's own setup screen); reaches the channel 30 seconds later (LootShare).
-on_button(interfaceId = SETUP, component = 33) {
+on_button(interfaceId = SETUP, component = COIN) {
     LootShare.toggleCoinShare(player)
+    if (OSRS != null) refresh(player)
 }
 
 on_button(interfaceId = TAB, component = 19) {

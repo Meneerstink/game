@@ -143,6 +143,36 @@ class OsrsUiWindowsPortTests {
         assertEquals(21 + OsrsUiWindowsPort.ITEMSET_SLOTS + 10, p.components.size)
     }
 
+    /**
+     * INTERFACES-OSRS-GROOTTE/36 (besluit eigenaar 09-12 'OSRS-venster + LootShare/CoinShare'): chatchannel_setup 94 keeps OSRS 480x305
+     * and the numbering friends_chat.plugin uses: value texts 10/13/16/19 (white, OSRS ops), close [OsrsUiWindowsPort.FC_CLOSE], the two
+     * extra rows LootShare [FC_LOOT] (1108's 8 ops) and CoinShare [FC_COIN] in the place of the hidden instructions 94:8, and the 667
+     * friend list as the onLoad of 94:28 (first copied script, this component, scrollbar 29).
+     */
+    @Test fun `chat-channel setup keeps OSRS 480x305 and the numbering of friends_chat`() {
+        val p = port(94)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(480 to 305, c.getValue(2).w to c.getValue(2).h)
+        assertEquals(listOf("Set prefix", "Disable"), c.getValue(10).ops)
+        assertEquals("Anyone", c.getValue(13).ops.first()); assertEquals("Only me", c.getValue(16).ops[8])
+        for (t in listOf(10, 13, 16, 19)) assertEquals(0xffffff, c.getValue(t).colour, "value text $t white")
+        assertEquals(listOf("Close"), c.getValue(OsrsUiWindowsPort.FC_CLOSE).ops)
+        assertEquals("Chat-channel Setup", c.getValue(OsrsUiWindowsPort.FC_CLOSE - 12).text)
+        assertEquals(OsrsUiWindowsPort.FC_LOOT_OPS, c.getValue(OsrsUiWindowsPort.FC_LOOT).ops)
+        assertEquals(listOf("Toggle CoinShare"), c.getValue(OsrsUiWindowsPort.FC_COIN).ops)
+        assertEquals(7, c.getValue(OsrsUiWindowsPort.FC_LOOT).parent); assertEquals(200, c.getValue(OsrsUiWindowsPort.FC_LOOT).y)
+        assertEquals(230, c.getValue(OsrsUiWindowsPort.FC_COIN).y)
+        assertTrue(c.getValue(8).hidden, "instructions make room for the two rows")
+        assertEquals(listOf(OsrsUiWindowsPort.FRIENDLIST_SOURCES.keys.first(), DeathsOfficeInterfaceImportTool.EVENT_COM,
+            OsrsInterfacePortTool.LOCAL_COMPONENT - 29), c.getValue(28).onLoad)
+        assertEquals(480 to 305, c.getValue(30).w to c.getValue(30).h, "tooltip layer as 1108:34")
+        assertEquals(listOf("Name", "Rank"), p.components.filter { it.parent == 25 || it.parent == 26 }.map { it.text })
+        // the onLoad argument resolves to this interface's scrollbar
+        val bytes = OsrsInterfacePortTool.encode(c.getValue(28), 1283)
+        assertTrue(bytes.toList().windowed(4).any { it == listOf(0x05, 0x03, 0x00, 0x1d).map(Int::toByte) }, "packed 1283:29 in the hook")
+    }
+
     /** INTERFACES-OSRS-GROOTTE/08: the wilderness warning 475 keeps the numbering of DangerWarning (close 27, yes text 29, toggle 33/34). */
     @Test fun `wilderness warning keeps the OSRS size and the numbering of DangerWarning`() {
         val p = port(475)
