@@ -267,6 +267,19 @@ object Familiar {
      * Void Spinner and Bunyip restore 100/20 donor (x10) life points every 15 online seconds: 10 and 2 of this server's 1:1
      * lifepoints (2026-10-01: the raw 100 healed a 99-lifepoint player to full every 15 seconds).
      */
+    /**
+     * FOLLOWER-DETAILS-TAB/11 (sweep 11-12): a fighting familiar whose combat animations are not sourced yet (Albino rat)
+     * gets no combat def in familiar.plugin.kts (NpcParams needs a death animation), so it spawned with the default 100
+     * lifepoints. Give it its sourced lifepoints from the ledger (x10 scale); it still never attacks (isExecutable gate).
+     */
+    internal fun applySourcedLifepoints(npc: Npc) {
+        val definition = SummoningCombatDefinitions.getByNpc(npc.id) ?: return
+        if (definition.isExecutable || !definition.canFight || definition.hitpoints <= 0) return
+        val lifepoints = (definition.hitpoints / 10).coerceAtLeast(1)
+        npc.combatDef = npc.combatDef.copy(lifepoints = lifepoints)
+        npc.setCurrentLifepoints(lifepoints)
+    }
+
     private fun applyPassiveHealing(player: Player, npc: Npc) {
         val amount = when (npc.id) {
             SummoningPouchData.VOID_SPINNER.npc -> gg.rsmod.plugins.content.combat.LifepointUnits.fromLedger(100)
@@ -552,6 +565,7 @@ object Familiar {
         // ones are left alone and keep showing none, which is correct for them.
         SummoningCombatLevels.forNpc(npc.id)?.let { npc.setCombatLevel(it) }
         player.world.spawn(npc)
+        applySourcedLifepoints(npc)
         playArrivalPresentation(player, npc, data)
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) {
             "summon ${data.name} npc ${data.npc}#${npc.index} by ${player.username} at ${npc.tile.x},${npc.tile.z} size=${npc.getSize()} pendingAnim=${npc.pendingAnimation()}"
@@ -652,6 +666,7 @@ object Familiar {
         // ones are left alone and keep showing none, which is correct for them.
         SummoningCombatLevels.forNpc(npc.id)?.let { npc.setCombatLevel(it) }
         player.world.spawn(npc)
+        applySourcedLifepoints(npc)
         playAppearanceGraphic(npc)
         player.attr[FAMILIAR_ATTR] = WeakReference(npc)
         updateHud(player)
