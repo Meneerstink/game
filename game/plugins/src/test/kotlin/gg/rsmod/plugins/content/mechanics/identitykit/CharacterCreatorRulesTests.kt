@@ -93,4 +93,18 @@ class CharacterCreatorRulesTests {
         assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2914, 3322))) // Makeover Mage: outside Falador
         assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3100, 3600))) // Wilderness
     }
+
+    @Test
+    fun `candidate looks are coming soon also for a Legendary player`() {
+        // INTRO-NIEUW/36 (rb 11-12 12:04): a Legendary player who tried Void Ankou was told 'is for 78 Legendary Members'
+        gg.rsmod.game.model.LegendaryLooks.LOOKS.forEach { look ->
+            if (look.candidate) {
+                assertEquals("coming soon", CharacterCreatorRules.lookBlockReason(look.index, legendary))
+                assertEquals("coming soon", CharacterCreatorRules.lookBlockReason(look.index, free))
+            } else {
+                assertEquals(null, CharacterCreatorRules.lookBlockReason(look.index, legendary))
+                assertEquals("for 78 Legendary Members", CharacterCreatorRules.lookBlockReason(look.index, member))
+            }
+        }
+    }
 }

@@ -75,6 +75,21 @@ object CharacterCreatorRules {
         rights: Rights,
     ): Boolean = look in LegendaryLooks.LOOKS.indices && !LegendaryLooks.LOOKS[look].candidate && rights.legendary
 
+    /**
+     * INTRO-NIEUW/36 (11-12, keuze agent - eigenaar nakijken): why a tried-on look is not kept, in the words the creator shows.
+     * A candidate look (Void/Gilded: in the window, not chosen by the owner yet) is 'coming soon' - also for a Legendary
+     * player, who was told 'is for 78 Legendary Members' while he is one. Null = the look is his.
+     */
+    fun lookBlockReason(
+        look: Int,
+        rights: Rights,
+    ): String? =
+        when {
+            lookAllowed(look, rights) -> null
+            look in LegendaryLooks.LOOKS.indices && LegendaryLooks.LOOKS[look].candidate -> "coming soon"
+            else -> "for 78 Legendary Members"
+        }
+
     /** Play!: het uiterlijk dat de speler echt houdt. Nooit een kandidaat-kleur/-look, nooit een index buiten de tabel. */
     fun finalize(
         choice: Choice,

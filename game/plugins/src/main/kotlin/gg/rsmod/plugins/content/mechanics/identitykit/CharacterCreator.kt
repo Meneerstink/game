@@ -413,7 +413,8 @@ object CharacterCreator {
             player.message("${skinName(player, tried)} $why: you play with ${skinName(player, result.colours[CharacterCreatorRules.SKIN_COLOUR])}.")
         }
         if (!result.keptLook && s.legendaryLook >= 0) {
-            player.message("${LegendaryLooks.LOOKS[s.legendaryLook].name} is for 78 Legendary Members: you keep your own look.")
+            val why = CharacterCreatorRules.lookBlockReason(s.legendaryLook, CharacterCreatorRules.rights(player)) ?: "for 78 Legendary Members"
+            player.message("${LegendaryLooks.LOOKS[s.legendaryLook].name} is $why: you keep your own look.")
         }
         return result
     }
@@ -555,7 +556,9 @@ object CharacterCreator {
         val lostSkin = !CharacterCreatorRules.skinAllowed(skin, rights)
         val (b1, b2) =
             when {
-                lostLook -> "Keep my look & Play" to "(${LegendaryLooks.LOOKS[s.legendaryLook].name} is Legendary)"
+                lostLook -> "Keep my look & Play" to
+                    if (LegendaryLooks.LOOKS[s.legendaryLook].candidate) "(${LegendaryLooks.LOOKS[s.legendaryLook].name}: coming soon)"
+                    else "(${LegendaryLooks.LOOKS[s.legendaryLook].name} is Legendary)"
                 lostSkin && SkinColours.tierOf(skin) == SkinColours.Tier.UNLOCK ->
                     "Play! (with a free skin)" to "(${skinName(player, skin)} is unlocked in game)"
                 lostSkin -> "Play! (with a free skin)" to "(${skinName(player, skin)} is for 78 Members)"
@@ -642,7 +645,11 @@ object CharacterCreator {
         val look = LegendaryLooks.LOOKS[s.legendaryLook]
         val mine = CharacterCreatorRules.lookAllowed(s.legendaryLook, CharacterCreatorRules.rights(player))
         selection(player, PART_LOOKS, "Selected: ${look.name}",
-            if (mine) "Yours with 78 Legendary Member" else "78 Legendary Member: try on", if (mine) GREEN else PURPLE,
+            when {
+                mine -> "Yours with 78 Legendary Member"
+                look.candidate -> "Coming soon: try on only"
+                else -> "78 Legendary Member: try on"
+            }, if (mine) GREEN else PURPLE,
             listOf("Armour and weapons still show", "on top: PvP stays fair."))
     }
 
