@@ -16,6 +16,7 @@ import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.skill.SkillSet
+import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
 import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.plugins.api.Skills
@@ -111,6 +112,26 @@ class TeleportCastBehaviorTests {
         assertEquals(0, player.inventory.getItemCount(Items.FIRE_RUNE))
         assertEquals(0, player.inventory.getItemCount(Items.WATER_RUNE))
         assertEquals(0, player.inventory.getItemCount(Items.LAW_RUNE))
+    }
+
+    @Test
+    fun `tablet and scroll teleports allow level 20 and refuse levels 21 and 30 and Tele Block`() {
+        val player = newPlayer(magicLevel = 99)
+        every { player.lock } returns LockState.NONE
+        val timers = TimerMap()
+        every { player.timers } returns timers
+        for (type in listOf(TeleportType.MODERN, TeleportType.SCROLL)) {
+            every { player.tile } returns Tile(3040, 3672)
+            assertTrue(player.canTeleport(type))
+            for (z in listOf(3680, 3752)) {
+                every { player.tile } returns Tile(3040, z)
+                assertFalse(player.canTeleport(type), "$type at (3040, $z)")
+            }
+        }
+        every { player.tile } returns Tile(3040, 3672)
+        timers[TELEBLOCK_TIMER] = 20
+        assertFalse(player.canTeleport(TeleportType.MODERN))
+        assertFalse(player.canTeleport(TeleportType.SCROLL))
     }
 
     @Test

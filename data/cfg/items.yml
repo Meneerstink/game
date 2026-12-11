@@ -308482,3 +308482,15 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 25775
+  name: "Wilderness crabs teleport"
+  examine: "A teleport to near the dark crab fishing spots, in level 33 Wilderness."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25776
+  name: "Revenant cave teleport"
+  examine: "Teleports you to the Revenant cave in the Wilderness."
+  tradeable: true
+  weight: 0.0
+  equipment: null

@@ -171,8 +171,7 @@ on_obj_option(obj = ScorpiaPit.CREVICE, option = "use") {
 }
 
 // ------------------------------------------------------------------ drops (OSRS Wiki drop tables, 2026-11-01)
-// Not ported: Ensouled scorpion head (no Arceuus magic here), Wilderness crabs teleport (2/128 - no such tablet or destination here;
-// left as nothing so every other rate stays the wiki rate), Brimstone key (Konar only), Wilderness Slayer tertiaries (no Krystilia).
+// Not ported: Ensouled scorpion head (no Arceuus magic here), Brimstone key (Konar only), Wilderness Slayer tertiaries (no Krystilia).
 
 val scorpiaDrops =
     DropTableFactory.build {
@@ -217,7 +216,7 @@ val scorpiaDrops =
             obj(Items.COINS_995, 25002..34962, slots = 7)
             obj(Items.BLIGHTED_ANGLERFISH_NOTED, 15..25, slots = 5)
             obj(Items.BLIGHTED_SUPER_RESTORE4_NOTED, quantity = 5, slots = 5)
-            nothing(2) // Wilderness crabs teleport (not in this game)
+            obj(Items.WILDERNESS_CRABS_TELEPORT, quantity = 2, slots = 2)
         }
         // N424 / N561 (owner 2026-10-29 + 2026-11-04): no looting bag - it is out of the game (OSRS: 1/3 here).
         table("hard_clue") {
