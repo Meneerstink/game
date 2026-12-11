@@ -4,6 +4,7 @@ import gg.rsmod.game.message.Message
 import gg.rsmod.game.message.impl.IfCloseSubMessage
 import gg.rsmod.game.message.impl.IfOpenSubMessage
 import gg.rsmod.game.message.impl.IfOpenTopMessage
+import gg.rsmod.game.message.impl.IfSetTextMessage
 import gg.rsmod.game.message.impl.MessageGameMessage
 import gg.rsmod.game.message.impl.MidiSongMessage
 import gg.rsmod.game.message.impl.MusicEffectMessage
@@ -116,6 +117,9 @@ object TestLib {
                         is IfOpenSubMessage -> "ifopen ${message.parent}:${message.child}=${message.component} type=${message.type}"
                         is IfCloseSubMessage -> "ifclose ${message.hash ushr 16}:${message.hash and 0xffff}"
                         is IfOpenTopMessage -> "iftop ${message.top}"
+                        // FOLLOWER-DETAILS-TAB/08 (11-12): what the server writes into a text component, to tell 'never sent' from
+                        // 'overwritten by a client script' (event:iftext 662:54 'Scurry').
+                        is IfSetTextMessage -> "iftext ${message.parent}:${message.child} '${message.text}'"
                         is SynthSoundMessage -> "sound ${message.sound} loops=${message.loops} delay=${message.delay}"
                         is MidiSongMessage -> "song ${message.id}"
                         is MusicEffectMessage -> "jingle ${message.id}"

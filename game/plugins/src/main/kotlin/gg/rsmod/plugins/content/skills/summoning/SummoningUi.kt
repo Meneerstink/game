@@ -602,6 +602,16 @@ object SummoningUi {
             gg.rsmod.plugins.content.quests.tab.N108Ui.fonts(player, PANEL, listOf(PANEL_NAME to if (small) "p11_full" else "b12_full"))
             player.attr[NAME_IN_SMALL_FONT] = small
         }
+        if (pet) {
+            // rb 11-12 09:05 (testevents 'iftext 662:54 Scurry' sent, bar empty on the photo): clientscript 751 runs on the varp
+            // transmits after this tick's packets and blanked a pet's name; sent again after it ran (twice, as for the head's anim).
+            player.world.queue {
+                repeat(2) {
+                    wait(1)
+                    if (Pets.current(player)?.id == npcId && Familiar.current(player) == null) player.setComponentText(PANEL, PANEL_NAME, name)
+                }
+            }
+        }
         refreshPanelAnimation(player, npcId)
     }
 
