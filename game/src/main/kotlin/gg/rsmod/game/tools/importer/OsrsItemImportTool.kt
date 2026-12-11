@@ -1036,6 +1036,8 @@ object OsrsItemImportTool {
             // Casket sub-batch "casket-teleports": the Treasure Trail teleport scrolls (stackable, "Teleport", no noted variants upstream):
             // Digsite, Feldip hills, Lunar isle, Mort'ton, Pest control, Piscatoris, Iorwerth camp, Mos le'harmless, Lumberyard.
             "casket-teleports" to listOf(12403, 12404, 12405, 12406, 12407, 12408, 12410, 12411, 12642).map { Spec(it) },
+            // OSRS cache 2686: Wilderness crabs tablet and Revenant cave scroll; both stack without notes.
+            "wildy-teleports" to listOf(Spec(24251), Spec(21802)),
             // Casket sub-batch "casket-misc": cosmetic rewards without stats (OSRS Wiki). Ale of the gods: weapon slot, "combatstyle =
             // Unarmed", speed 4 - 667 WeaponType.NONE (0), no style-set param (ADAPTED); its sway render has no 667 analogue (SOURCE_GAP, no
             // 644). Ring of coins / Ring of nature: ring slot; the transformation into a coin pile / bush needs NPC appearance data that

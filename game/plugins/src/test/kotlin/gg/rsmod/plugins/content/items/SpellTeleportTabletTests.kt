@@ -1,7 +1,10 @@
 package gg.rsmod.plugins.content.items
 
+import gg.rsmod.game.model.Area
+import gg.rsmod.game.model.Tile
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getWildernessLevel
+import gg.rsmod.plugins.content.magic.teleports.TeleportSpell
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,7 +13,7 @@ import kotlin.test.assertTrue
 /**
  * SPELER-20261205-19/09 ('zoek uit welke teleport tablets wij nog meer missen'): the OSRS Ancient (12775-12782) and Lunar (24949-24963)
  * teleport tablets, imported as 25726-25741 (OsrsItemImportTool "p48-spell-tabs", tx-20261206-142757). Each is a tradeable item and its
- * Break lands where the spell of the same name lands (OSRS Wiki: the tablet teleports to the same location as the spell).
+ * Break uses the documented OSRS destination. Most tablets share a landing area with the existing spell.
  */
 class SpellTeleportTabletTests {
     private val tablets =
@@ -45,17 +48,46 @@ class SpellTeleportTabletTests {
     }
 
     @Test
-    fun `Break on each tablet lands where its spell lands`() {
+    fun `Break on tablets with an existing matching landing area uses the spell destination`() {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
         val consts = File("src/main/kotlin/gg/rsmod/plugins/api/cfg/Items.kt").readText()
+        val separateLandings = setOf(Items.ANNAKARL_TELEPORT_TABLET, Items.CARRALLANGER_TELEPORT_TABLET, Items.ICE_PLATEAU_TELEPORT_TABLET)
         for ((id, v) in tablets) {
+            if (id in separateLandings) continue
             val name = Regex("""const val (\w+) = $id\b""").find(consts)?.groupValues?.get(1)
             assertTrue(name != null, "no Items constant for $id")
             assertTrue(
                 Regex("""Items\.$name to TeleportSpell\.${v.second}\.endArea""").containsMatchIn(src),
                 "teleport_tab.plugin.kts must map Items.$name to TeleportSpell.${v.second}.endArea",
             )
-            assertTrue(gg.rsmod.plugins.content.magic.teleports.TeleportSpell.valueOf(v.second).endArea != null)
+            assertTrue(TeleportSpell.valueOf(v.second).endArea != null)
+        }
+    }
+
+    @Test
+    fun `every Wilderness tablet lands near its OSRS map pin on the surface`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
+        val destinations = mapOf(
+            "ANNAKARL_TELEPORT_TABLET" to (Tile(3288, 3886) to 46),
+            "CARRALLANGER_TELEPORT_TABLET" to (Tile(3158, 3666) to 19),
+            "DAREEYAK_TELEPORT_TABLET" to (Tile(2968, 3696) to 23),
+            "GHORROCK_TELEPORT_TABLET" to (Tile(2974, 3873) to 45),
+            "ICE_PLATEAU_TELEPORT_TABLET" to (Tile(2975, 3938) to 53),
+            "CEMETERY_TELEPORT_TABLET" to (Tile(2980, 3763) to 31),
+            "WILDERNESS_CRABS_TELEPORT" to (Tile(3352, 3782) to 33),
+        )
+        for ((item, destination) in destinations) {
+            val (pin, level) = destination
+            val landing = src.lineSequence().single { "Items.$item to " in it }.substringAfter(" to ").trimEnd(',')
+            val area = if (landing.startsWith("TeleportSpell.")) {
+                TeleportSpell.valueOf(landing.substringAfter('.').substringBefore('.')).endArea!!
+            } else {
+                val (x1, z1, x2, z2) = landing.removePrefix("Area(").removeSuffix(")").split(", ").map(String::toInt)
+                Area(x1, z1, x2, z2)
+            }
+            assertTrue(area.contains(pin), "$item landing area must include $pin")
+            assertEquals(0, area.bottomLeft.height, "$item landing must be on the surface")
+            assertEquals(level, pin.getWildernessLevel(), item)
         }
     }
 
@@ -79,6 +111,7 @@ class SpellTeleportTabletTests {
         // OSRS Wiki 'Annakarl teleport (tablet)' (7 October 2020): Break warns before a Wilderness teleport, Configure toggles it.
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
         assertTrue("private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET" in src)
+        assertTrue("Items.WILDERNESS_CRABS_TELEPORT" in src.substringAfter("private val CONFIGURABLE =").substringBefore("\n"))
         assertTrue(Regex("""on_item_option\(item = tab, option = "configure"\) \{ player\.toggleWildernessWarning\(tab\) \}""").containsMatchIn(src))
         assertTrue("persistenceKey = \"teletab_wild_warn_off_\$tab\"" in src, "the switch is saved per tablet")
         val brk = src.substringAfter("on_item_option(item = item, option = \"break\") {").substringBefore("CONFIGURABLE.filter")
@@ -118,9 +151,6 @@ class SpellTeleportTabletTests {
         // SPELER-20261205-19/13: Moonclan needs Lunar Diplomacy (= the Lunar spellbook unlock).
         assertTrue("item == Items.MOONCLAN_TELEPORT_TABLET && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.LUNAR)" in brk)
         assertTrue("Items.CEMETERY_TELEPORT_TABLET" in src.substringAfter("private val CONFIGURABLE =").substringBefore("\n"))
-        // OSRS examine: "A teleport to the Cemetery in level 31 Wilderness."
-        assertEquals(31, gg.rsmod.game.model.Tile(2978, 3763).getWildernessLevel())
-        assertTrue(Regex("""Items\.CEMETERY_TELEPORT_TABLET to Area\(2978, 3763""").containsMatchIn(src))
         // The other six land outside the Wilderness.
         for ((x, z) in listOf(3111 to 3326, 2976 to 3519, 3439 to 3487, 3549 to 3528, 2524 to 3306, 3801 to 2857)) {
             assertEquals(0, gg.rsmod.game.model.Tile(x, z).getWildernessLevel(), "($x, $z) must not be Wilderness")

@@ -169,7 +169,7 @@ on_npc_combat(*OldWildernessBosses.HoundCombat.ids) {
 }
 
 // ------------------------------------------------------------------ drops (OSRS Wiki "Callisto" / "Vet'ion", 2026-11-02)
-// Not ported: Wilderness crabs teleport (3/126, left as nothing), Brimstone key (Konar), Wilderness Slayer tertiaries, the Skeleton
+// Not ported: Brimstone key (Konar), Wilderness Slayer tertiaries, the Skeleton
 // champion scroll (not in this game). Uniques at most one a kill: 1/196, 1/256, 1/256, 1/360, 1/512 over 1,128,960. Pets: pet_tiers.tsv.
 
 fun spiderLikeTertiary(builder: gg.rsmod.plugins.content.drops.DropTableBuilder) {
@@ -248,7 +248,7 @@ val callistoDrops =
             obj(Items.SUPERCOMPOST_NOTED, quantity = 225, slots = 4)
             obj(Items.DRAGON_BONES_NOTED, quantity = 75, slots = 3)
             obj(Items.BLIGHTED_ANGLERFISH_NOTED, quantity = 100, slots = 1)
-            nothing(3) // Wilderness crabs teleport (not in this game)
+            obj(Items.WILDERNESS_CRABS_TELEPORT, quantity = 4, slots = 3)
         }
         spiderLikeTertiary(this)
     }
@@ -301,7 +301,7 @@ val vetionDrops =
             obj(Items.BLIGHTED_ANGLERFISH_NOTED, quantity = 100, slots = 1)
             obj(Items.SANFEW_SERUM_4_NOTED, quantity = 20, slots = 5)
             obj(Items.DARK_CRAB_NOTED, quantity = 50, slots = 5)
-            nothing(3) // Wilderness crabs teleport (not in this game)
+            obj(Items.WILDERNESS_CRABS_TELEPORT, quantity = 4, slots = 3)
         }
         spiderLikeTertiary(this)
     }

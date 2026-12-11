@@ -29,6 +29,9 @@ class Client(
     val channel: Channel,
     world: World,
 ) : Player(world) {
+    /** Keep the address until unregister, including while a disconnected avatar is still in the world. */
+    val ipAddress = LoginService.remoteIp(channel)
+
     /**
      * The [System] that will handle [Message]s, write [Message]s and flush the
      * [Channel].

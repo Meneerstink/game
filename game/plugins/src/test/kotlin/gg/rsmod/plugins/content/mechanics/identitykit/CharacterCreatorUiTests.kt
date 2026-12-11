@@ -58,7 +58,7 @@ class CharacterCreatorUiTests {
 
     @Test
     fun `parts and their click areas line up`() {
-        assertEquals(8, ui.PARTS.size)
+        assertEquals(listOf("Skin", "Hair", "Beard", "Top", "Arms", "Hands", "Legs"), ui.PARTS)
         listOf(ui.PART_ON, ui.PART_OFF, ui.PART_TEXT, ui.PART_CLICK).forEach { assertEquals(ui.PARTS.size, it.size) }
     }
 }

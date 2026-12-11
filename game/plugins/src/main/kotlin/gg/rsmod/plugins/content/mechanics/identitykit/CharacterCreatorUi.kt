@@ -60,7 +60,7 @@ object CharacterCreatorUi {
     const val PART_LEGS_TEXT = 63
     const val PART_LOOKS_ON = 64
     const val PART_LOOKS_OFF = 67
-    const val PART_LOOKS_TEXT = 70
+    const val EXIT_TEXT = 70
     const val GENDER = 71
     const val HEAD_MALE = 72
     const val RADIO_MALE_ON = 90
@@ -207,7 +207,7 @@ object CharacterCreatorUi {
     const val CLICK_PART_ARMS = 1394
     const val CLICK_PART_HANDS = 1395
     const val CLICK_PART_LEGS = 1396
-    const val CLICK_PART_LOOKS = 1397
+    const val CLICK_EXIT = 1397
     const val CLICK_GENDER_MALE = 1398
     const val CLICK_GENDER_FEMALE = 1399
     const val CLICK_RANDOMISE = 1400
@@ -248,18 +248,17 @@ object CharacterCreatorUi {
     const val CLICK_LOOK_2 = 1483
     const val CLICK_LOOK_3 = 1484
     const val CLICK_PLAY = 1485
-    const val HEAD_2_X = 254
-    const val HEAD_2_Y = 69
-    const val HEAD_LOCK_X = 254
-    const val HEAD_LOCK_Y = 72
-    const val CENTRE_X = 254
-    const val CENTRE_W = 258
+    const val HEAD_2_X = 138
+    const val HEAD_2_Y = 57
+    const val HEAD_LOCK_Y = 60
+    const val CENTRE_X = 138
+    const val CENTRE_W = 147
 
-    val PARTS = listOf("Skin", "Hair", "Beard", "Top", "Arms", "Hands", "Legs", "Looks")
-    val PART_ON = intArrayOf(35, 42, 45, 48, 51, 54, 57, 64)
-    val PART_OFF = intArrayOf(40, 43, 46, 49, 52, 55, 62, 67)
-    val PART_TEXT = intArrayOf(41, 44, 47, 50, 53, 56, 63, 70)
-    val PART_CLICK = intArrayOf(1390, 1391, 1392, 1393, 1394, 1395, 1396, 1397)
+    val PARTS = listOf("Skin", "Hair", "Beard", "Top", "Arms", "Hands", "Legs")
+    val PART_ON = intArrayOf(35, 42, 45, 48, 51, 54, 57)
+    val PART_OFF = intArrayOf(40, 43, 46, 49, 52, 55, 62)
+    val PART_TEXT = intArrayOf(41, 44, 47, 50, 53, 56, 63)
+    val PART_CLICK = intArrayOf(1390, 1391, 1392, 1393, 1394, 1395, 1396)
     val SKIN_FREE_ON = intArrayOf(136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156, 158, 160, 162)
     val SKIN_FREE_OFF = intArrayOf(137, 139, 141, 143, 145, 147, 149, 151, 153, 155, 157, 159, 161, 163)
     val SKIN_FREE_CLICK = intArrayOf(1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1411, 1412, 1413, 1414, 1415, 1416)

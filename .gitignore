@@ -7,6 +7,8 @@ gen/
 
 /data/saves/
 /data/logs/
+/data/banned_ips.txt
+/data/banned_ips.txt.tmp
 # N462: runtime server records (AtomicFiles writes the sibling temporary file).
 /data/toa/records.json
 /data/toa/records.json.tmp

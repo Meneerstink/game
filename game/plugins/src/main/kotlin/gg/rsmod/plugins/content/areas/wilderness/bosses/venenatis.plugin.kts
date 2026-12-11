@@ -137,8 +137,7 @@ on_npc_combat(*VenenatisCombat.SpiderlingCombat.ids) {
 }
 
 // ------------------------------------------------------------------ drops (OSRS Wiki "Venenatis", 2026-11-02)
-// The top damager gets the drop (as the other bosses here; OSRS splits a group kill by contribution). Not ported: Wilderness crabs
-// teleport (3/126 - no such tablet here, left as nothing so every other rate stays the wiki rate), Brimstone key (Konar only),
+// The top damager gets the drop (as the other bosses here; OSRS splits a group kill by contribution). Not ported: Brimstone key (Konar only),
 // Wilderness Slayer tertiaries (no Krystilia).
 
 val venenatisDrops =
@@ -194,7 +193,7 @@ val venenatisDrops =
             obj(Items.SUPER_RESTORE_4_NOTED, quantity = 10, slots = 5)
             obj(Items.DARK_CRAB_NOTED, quantity = 50, slots = 5)
             obj(Items.BLIGHTED_ANGLERFISH_NOTED, quantity = 100, slots = 1)
-            nothing(3) // Wilderness crabs teleport (not in this game)
+            obj(Items.WILDERNESS_CRABS_TELEPORT, quantity = 4, slots = 3)
         }
         table("supplies") {
             total(18)

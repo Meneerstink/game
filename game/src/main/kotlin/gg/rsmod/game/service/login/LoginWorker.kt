@@ -79,9 +79,7 @@ class LoginWorker(
                             val interceptedLoginResult =
                                 verificationService.interceptLoginResult(
                                     world,
-                                    client.uid,
-                                    client.username,
-                                    client.loginUsername,
+                                    client,
                                 )
                             val loginResult: LoginResultType =
                                 interceptedLoginResult ?: if (client.register()) {
