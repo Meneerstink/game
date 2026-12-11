@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.game.model.Tile
 import gg.rsmod.plugins.api.cfg.Items
 
 /**
@@ -16,6 +17,13 @@ import gg.rsmod.plugins.api.cfg.Items
  */
 object CasketTeleportScrolls {
     data class Destination(val centreX: Int, val centreZ: Int, val radius: Int)
+
+    // OSRS Wiki "Teleport scrolls" map pins, ordered as in the OSRS Configure menu (25 February 2026).
+    val REVENANT_ENTRANCES = listOf(
+        Tile(3128, 3832),
+        Tile(3067, 3740),
+        Tile(3073, 3654),
+    )
 
     val DESTINATIONS =
         mapOf(

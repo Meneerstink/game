@@ -43,8 +43,9 @@ private val LOCATIONS =
         Items.BARROWS_TELEPORT to Area(3561, 3311, 3561, 3311),
         // SPELER-20261205-19/09 (OSRS Wiki, e.g. 'Paddewwa teleport (tablet)': the tablet "teleports the player to the same location as
         // the spell"): the Ancient and Lunar tablets land in the area of the spell of the same name.
-        Items.ANNAKARL_TELEPORT_TABLET to TeleportSpell.ANNAKARL.endArea,
-        Items.CARRALLANGER_TELEPORT_TABLET to TeleportSpell.CARRALLANGAR.endArea,
+        // Wilderness tablet landing areas from the OSRS Wiki maps on the individual tablet pages.
+        Items.ANNAKARL_TELEPORT_TABLET to Area(3287, 3886, 3288, 3887),
+        Items.CARRALLANGER_TELEPORT_TABLET to Area(3157, 3665, 3159, 3667),
         Items.DAREEYAK_TELEPORT_TABLET to TeleportSpell.DAREEYAK.endArea,
         Items.GHORROCK_TELEPORT_TABLET to TeleportSpell.GHORROCK.endArea,
         Items.KHARYRLL_TELEPORT_TABLET to TeleportSpell.KHARYRLL.endArea,
@@ -58,17 +59,17 @@ private val LOCATIONS =
         Items.KHAZARD_TELEPORT_TABLET to TeleportSpell.KHAZARD.endArea,
         Items.FISHING_GUILD_TELEPORT_TABLET to TeleportSpell.FISHING_GUILD.endArea,
         Items.CATHERBY_TELEPORT_TABLET to TeleportSpell.CATHERBY.endArea,
-        Items.ICE_PLATEAU_TELEPORT_TABLET to TeleportSpell.ICE_PLATEAU.endArea,
+        Items.ICE_PLATEAU_TELEPORT_TABLET to Area(2974, 3937, 2976, 3939),
         // SPELER-20261205-19/10: the Arceuus tablets (OSRS 19615-19627, imported 25742-25748). Landing squares: Zenyte TeleportTablet
-        // (coordinates only); Cemetery: OSRS examine "in level 31 Wilderness" + RuneLite worldmap TeleportLocationData (2978, 3763), so it
-        // has the Configure warning switch below.
+        // (coordinates only); Cemetery uses the OSRS Wiki map on the tablet page.
         Items.DRAYNOR_MANOR_TELEPORT_TABLET to Area(3111, 3326, 3111, 3326),
         Items.MIND_ALTAR_TELEPORT_TABLET to Area(2976, 3519, 2976, 3519),
         Items.SALVE_GRAVEYARD_TELEPORT_TABLET to Area(3439, 3487, 3439, 3487),
         Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET to Area(3549, 3528, 3549, 3528),
         Items.WEST_ARDOUGNE_TELEPORT_TABLET to Area(2524, 3306, 2524, 3306),
         Items.HARMONY_ISLAND_TELEPORT_TABLET to Area(3801, 2857, 3801, 2857),
-        Items.CEMETERY_TELEPORT_TABLET to Area(2978, 3763, 2978, 3763),
+        Items.CEMETERY_TELEPORT_TABLET to Area(2979, 3762, 2981, 3764),
+        Items.WILDERNESS_CRABS_TELEPORT to Area(3351, 3781, 3353, 3783),
     )
 
 /**
@@ -97,7 +98,7 @@ private val ANCIENT_TABLETS = setOf(
  * default). Break asks first when the warning is on and the landing area is in the Wilderness. Wording: the server's own Wilderness
  * obelisk question (no OSRS text found - agent choice, card F).
  */
-private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET + Items.CEMETERY_TELEPORT_TABLET
+private val CONFIGURABLE = ANCIENT_TABLETS + Items.ICE_PLATEAU_TELEPORT_TABLET + Items.CEMETERY_TELEPORT_TABLET + Items.WILDERNESS_CRABS_TELEPORT
 
 private val WARN_KEYS = CONFIGURABLE.associateWith { tab -> gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "teletab_wild_warn_off_$tab") }
 
@@ -163,7 +164,7 @@ fun Player.teleport(
             if (!self.inventory.contains(tab)) {
                 return@queue
             }
-            self.inventory.remove(item = tab)
+            if (!self.inventory.remove(item = tab).hasSucceeded()) return@queue
             self.prepareForTeleport()
             self.lock = LockState.FULL_WITH_DAMAGE_IMMUNITY
             self.animate(id = Anims.USE_TELETAB_1, delay = 16)

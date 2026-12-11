@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.collision.Landing
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
@@ -21,6 +23,36 @@ CasketTeleportScrolls.DESTINATIONS.forEach { (scroll, destination) ->
 
 CasketTeleportScrolls.READ_SCROLLS.forEach { (scroll, destination) ->
     on_item_option(item = scroll, option = "Read") { scrollTeleport(scroll, destination, TeleportType.SCROLL) }
+}
+
+val revenantEntrance = AttributeKey<Int>(persistenceKey = "revenant_scroll_entrance")
+
+on_item_option(item = Items.REVENANT_CAVE_TELEPORT, option = "Config") {
+    val traveller = player
+    traveller.queue {
+        val choice = options("Northern entrance.", "Middle entrance.", "Southern entrance.", title = "Select a teleport location")
+        val entrance = choice - 1
+        if (entrance in CasketTeleportScrolls.REVENANT_ENTRANCES.indices) {
+            traveller.attr[revenantEntrance] = entrance
+        }
+    }
+}
+
+on_item_option(item = Items.REVENANT_CAVE_TELEPORT, option = "Teleport") {
+    val traveller = player
+    val slot = traveller.getInteractingItemSlot()
+    val entrances = CasketTeleportScrolls.REVENANT_ENTRANCES
+    val destination = entrances.getOrNull(traveller.attr[revenantEntrance] ?: 0) ?: entrances.first()
+    traveller.queue {
+        if (options("Teleport into the Wilderness.", "Stay here.", title = "Warning: this teleports you into the Wilderness.") != 1) {
+            return@queue
+        }
+        traveller.canTeleport(TeleportType.SCROLL) {
+            if (traveller.inventory.remove(item = Items.REVENANT_CAVE_TELEPORT, amount = 1, beginSlot = slot).hasSucceeded()) {
+                traveller.teleport(Landing.resolve(traveller.world.collision, destination), TeleportType.SCROLL)
+            }
+        }
+    }
 }
 
 fun Plugin.scrollTeleport(

@@ -1,0 +1,49 @@
+NAAM wildy-tablets-import
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} tele 3094 3493 0
+SETUP as ${SPELER} item 25775 2
+WACHT 3
+KLIK spel 583 229 right
+KLIK menu Break
+WACHT 2
+FOTO 1-waarschuwing-krabben
+KLIK spel 251 434
+WACHT 2
+STAP geannuleerd | teststate ${SPELER} | reply:@3094,3493 | 3
+STAP beide-gehouden | invof ${SPELER} | reply:25775x2 | 3
+KLIK spel 583 229 right
+KLIK menu Break
+WACHT 2
+KLIK spel 251 414
+WACHT 8
+STAP krabben | teststate ${SPELER} | reply:@335[1-3],378[1-3],0 | 3
+STAP tablet-verbruikt | invof ${SPELER} | reply:25775x1 | 3
+FOTO 2-aankomst-krabben
+SETUP as ${SPELER} tele 3094 3493 0
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} item 25748 2
+WACHT 3
+KLIK spel 583 229 right
+KLIK menu Break
+WACHT 2
+KLIK spel 251 414
+WACHT 8
+STAP begraafplaats | teststate ${SPELER} | reply:@29(79|80|81),376[2-4],0 | 3
+STAP tablet-verbruikt | invof ${SPELER} | reply:25748x1 | 3
+FOTO 3-aankomst-begraafplaats
+SETUP as ${SPELER} tele 3094 3493 0
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} item 25741 2
+WACHT 3
+KLIK spel 583 229 right
+KLIK menu Break
+WACHT 2
+KLIK spel 251 414
+WACHT 8
+STAP ijsplateau | teststate ${SPELER} | reply:@297[4-6],393[7-9],0 | 3
+STAP tablet-verbruikt | invof ${SPELER} | reply:25741x1 | 3
+FOTO 4-aankomst-ijsplateau
+SETUP as ${SPELER} tele 3094 3493 0
+SETUP as ${SPELER} empty

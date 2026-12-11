@@ -231,7 +231,7 @@ object CollectionLogPages {
         if (revenants.isNotEmpty()) {
             // OSRS Collection log: Revenants. The six artefacts are OUR Deadman emblems (owner N522 decision).
             val wanted = listOf(Items.CRAWS_BOW_U, Items.THAMMARONS_SCEPTRE_U, Items.VIGGORAS_CHAINMACE_U, Items.AMULET_OF_AVARICE,
-                Items.BRACELET_OF_ETHEREUM_UNCHARGED, Items.ANCIENT_CRYSTAL) + (1..6).map { gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantCaveRevenants.emblem(it) }
+                Items.BRACELET_OF_ETHEREUM_UNCHARGED, Items.ANCIENT_CRYSTAL, Items.REVENANT_CAVE_TELEPORT) + (1..6).map { gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantCaveRevenants.emblem(it) }
             val available = revenants.flatMap { DropSources.itemChances(DropSources.view(player, it, 1.0)).keys }.map { unnoted(world, it) }.toSet()
             pages += Page("revenants", Category.OTHER, "Revenants", revenants.map { it.key }, wanted.filter { it in available })
         }

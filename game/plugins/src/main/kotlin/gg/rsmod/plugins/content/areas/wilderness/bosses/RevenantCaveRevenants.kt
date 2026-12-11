@@ -43,9 +43,7 @@ import kotlin.math.sqrt
  * B = 15 + floor((cb + 60)^2 / 200). Each kill: ether always; one roll in A - 1 on the rare table (the uniques, 1 / 26.667, and the
  * statuette table out of 40), min(A, B) - 1 on the 198-weight table, the rest coins (only below level 132); the blighted table at
  * 100 / (250 - cb); no looting bag (N424 / N561: out of the game). Owner decision N522: the six ancient artefacts are OUR Deadman emblems - by rank, emblem ->
- * tier 1, totem 2, statuette 3, medallion 4, effigy 5, relic 6. Unskulled off-task rates. Not ported: the Revenant cave teleport
- * (today's OSRS item is the configurable 'Middle entrance' scroll that needs the level 26 crevice, not built yet) - its weight is
- * left as nothing so every other rate stays the wiki rate; the champion scrolls (no Champions' Challenge here).
+ * tier 1, totem 2, statuette 3, medallion 4, effigy 5, relic 6. Unskulled off-task rates. Champion scrolls are unavailable.
  */
 object RevenantCaveRevenants {
     const val GFX_RANGED = 3201 // OSRS 206
@@ -233,7 +231,7 @@ object RevenantCaveRevenants {
                 obj(note(Items.MAGIC_LOGS_NOTED), 8..16, slots = 4)
                 obj(note(Items.UNCUT_DRAGONSTONE), 2..5, slots = 2)
                 obj(note(Items.BLIGHTED_SUPER_RESTORE4), 1..3, slots = 6)
-                nothing(10) // Revenant cave teleport, not ported
+                obj(Items.REVENANT_CAVE_TELEPORT, 1..5, slots = 10)
             }
         }
 
@@ -279,7 +277,8 @@ object RevenantCaveRevenants {
                 obj(Items.BLIGHTED_ANGLERFISH, 1..2, slots = 15)
                 obj(Items.BLIGHTED_KARAMBWAN, 1..2, slots = 10)
                 obj(Items.BLIGHTED_SUPER_RESTORE4, slots = 5)
-                nothing(5 + (150 - cb)) // the Revenant cave teleport (5, not ported) + the miss: 95 + 5 + 150 - cb = 250 - cb
+                obj(Items.REVENANT_CAVE_TELEPORT, slots = 5)
+                nothing(150 - cb)
             }
         }
 

@@ -67,8 +67,7 @@ spawn_npc(npc = Npcs.CHAOS_ELEMENTAL, x = 3260, z = 3926, walkRadius = 10, direc
 
 // ------------------------------------------------------------------ drops (OSRS Wiki drop table, 2026-11-04)
 // Pre-roll: a dragon pickaxe replaces the major drop (DropTableFactory "pre_roll"). Minor drops come with every kill (1 of 5).
-// Not ported: Wilderness crabs teleport (2/128 - no such tablet here, left as nothing so every other rate stays the wiki rate),
-// Brimstone key (Konar only), Wilderness Slayer tertiaries (Krystilia task drops - nachtrun deel 3), looting bag (out of the game,
+// Not ported: Brimstone key (Konar only), Wilderness Slayer tertiaries (Krystilia task drops - nachtrun deel 3), looting bag (out of the game,
 // N424 / N561, owner 2026-10-29 + 2026-11-04).
 
 val chaosElementalDrops =
@@ -115,7 +114,7 @@ val chaosElementalDrops =
             obj(Items.BLIGHTED_ANCIENT_ICE_SACK, 20..40, slots = 5)
             obj(Items.BLIGHTED_KARAMBWAN_NOTED, 15..25, slots = 4)
             obj(Items.BLIGHTED_ANGLERFISH_NOTED, 10..15, slots = 4)
-            nothing(2) // Wilderness crabs teleport (not in this game)
+            obj(Items.WILDERNESS_CRABS_TELEPORT, quantity = 2, slots = 2)
             // rare drop table
             table(Rare.rareTable, slots = 8)
         }
