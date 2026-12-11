@@ -3,6 +3,8 @@ package gg.rsmod.game.model.entity
 import com.google.common.base.MoreObjects
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.model.EntityType
+import gg.rsmod.game.model.BotTelemetryLog
+import gg.rsmod.game.model.BotTelemetrySession
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.LAST_LOGOUT_DATE
 import gg.rsmod.game.service.login.LoginService
@@ -37,6 +39,7 @@ class Client(
      * [Channel].
      */
     lateinit var gameSystem: GameSystem
+    internal val botTelemetry = BotTelemetrySession()
 
     /**
      * The username that was used to register the [Player]. This username should
@@ -106,7 +109,13 @@ class Client(
         } finally {
             // Audit S-03: the account stays claimed until its logout save is on disk, so a new
             // login in the same tick is refused instead of loading the previous save.
-            world.getService(LoginService::class.java)?.sessions?.release(loginUsername)
+            try {
+                world.getService(LoginService::class.java)?.sessions?.release(loginUsername)
+            } finally {
+                if (::loginUsername.isInitialized) {
+                    botTelemetry.finish()?.let { BotTelemetryLog.append(loginUsername, it) }
+                }
+            }
         }
     }
 
