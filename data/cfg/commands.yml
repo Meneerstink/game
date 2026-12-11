@@ -877,6 +877,18 @@
   usage: "::unipban <IP address>"
   description: "Lift the ban on an IP address."
   example: "::unipban 192.0.2.10"
+- name: pcban
+  rank: admin
+  category: punish
+  usage: "::pcban <online player or PC code>"
+  description: "Ban a PC code until unbanned and disconnect its players."
+  example: "::pcban Example_Player"
+- name: unpcban
+  rank: admin
+  category: punish
+  usage: "::unpcban <PC code>"
+  description: "Lift the ban on a PC code."
+  example: "::unpcban 0102030405060708090a0b0c0d0e0f101112131415161718"
 - name: blackjack
   rank: player
   usage: "::blackjack"

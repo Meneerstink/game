@@ -397,6 +397,13 @@ out-packets:
       - name: energy
         type: BYTE
 
+  - message: gg.rsmod.game.message.impl.UpdateUid192Message
+    type: FIXED
+    opcode: 56
+    structure:
+      - name: body
+        type: BYTES
+
   - message: gg.rsmod.game.message.impl.UpdateStockmarketSlotMessage
     type: FIXED
     opcode: 61

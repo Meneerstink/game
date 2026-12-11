@@ -1,8 +1,14 @@
 package gg.rsmod.game.message
 
+import gg.rsmod.game.message.impl.UpdateUid192Message
+import gg.rsmod.game.protocol.GameMessageEncoder
+import gg.rsmod.net.codec.game.GamePacketEncoder
+import io.netty.buffer.ByteBuf
+import io.netty.channel.embedded.EmbeddedChannel
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.io.File
+import kotlin.test.assertContentEquals
 
 /**
  * Guards the wiring between `data/packets.yml` and the three registries the server builds from it.
@@ -15,6 +21,28 @@ import java.io.File
  * the friends-chat join packet went missing.
  */
 class MessageRegistrationTests {
+    @Test
+    fun `UID update sends opcode 56 and the client CRC without a length header`() {
+        val structures = MessageStructureSet().load(packets)
+        val encoders = MessageEncoderSet().apply { init() }
+        val channel = EmbeddedChannel(GamePacketEncoder(null), GameMessageEncoder(encoders, structures))
+        try {
+            val uid = ByteArray(24) { it.toByte() }
+            channel.writeOutbound(UpdateUid192Message(uid))
+            val bytes = channel.readOutbound() as ByteBuf
+            try {
+                val actual = ByteArray(bytes.readableBytes()).also { bytes.readBytes(it) }
+                // CRC-32 of bytes 0 through 23 is 0x8295a696.
+                val expected = byteArrayOf(56) + uid + byteArrayOf(0x82.toByte(), 0x95.toByte(), 0xa6.toByte(), 0x96.toByte())
+                assertContentEquals(expected, actual)
+            } finally {
+                bytes.release()
+            }
+        } finally {
+            channel.finish()
+        }
+    }
+
     @Test
     fun `text and name input dialogs have decoders and handlers`() {
         val structures = MessageStructureSet().load(packets)

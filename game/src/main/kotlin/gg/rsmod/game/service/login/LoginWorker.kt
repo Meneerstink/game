@@ -96,7 +96,7 @@ class LoginWorker(
                                         result = loginResult,
                                     ),
                                 )
-                                boss.successfulLogin(client, world, encodeRandom, decodeRandom)
+                                boss.successfulLogin(client, world, encodeRandom, decodeRandom, request.login.supportsUid192)
                             } else {
                                 request.login.channel
                                     .writeAndFlush(loginResult)

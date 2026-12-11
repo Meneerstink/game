@@ -61,9 +61,15 @@ class LoginDecoder(
         if (buf.readableBytes() >= 3) {
             val size = buf.readUnsignedShort()
             if (buf.readableBytes() >= size) {
-                val revision = buf.readInt()
+                if (size < Int.SIZE_BYTES + 1) {
+                    buf.skipBytes(size)
+                    ctx.writeResponse(LoginResultType.BAD_SESSION_ID)
+                    return
+                }
+                val payload = buf.readSlice(size)
+                val revision = payload.readInt()
                 if (revision == serverRevision) {
-                    decodePayload(ctx, buf, out)
+                    decodePayload(ctx, payload, out)
                 } else {
                     ctx.writeResponse(LoginResultType.REVISION_MISMATCH)
                 }
@@ -87,8 +93,8 @@ class LoginDecoder(
         val secureBuf: ByteBuf =
             if (rsaExponent != null && rsaModulus != null) {
                 val secureBufLength = buf.readUnsignedShort()
-                val secureBuf = buf.readBytes(secureBufLength)
-                val rsaValue = BigInteger(secureBuf.array()).modPow(rsaExponent, rsaModulus)
+                val encrypted = ByteArray(secureBufLength).also { buf.readBytes(it) }
+                val rsaValue = BigInteger(encrypted).modPow(rsaExponent, rsaModulus)
                 Unpooled.wrappedBuffer(rsaValue.toByteArray())
             } else {
                 buf
@@ -121,7 +127,6 @@ class LoginDecoder(
             password = secureBuf.readString()
         }
 
-        secureBuf.clear()
         val xteaBuf = buf.decipher(xteaKeys)
         val username = xteaBuf.readString().trim()
 
@@ -141,6 +146,7 @@ class LoginDecoder(
         val clientResizable = windowMode == 2 || windowMode == 3
         val clientWidth = xteaBuf.readUnsignedShort()
         val clientHeight = xteaBuf.readUnsignedShort()
+        val uid = readUid192(xteaBuf)
         logger.info { "User '$username' login request from ${ctx.channel()}." }
 
         val request =
@@ -152,12 +158,50 @@ class LoginDecoder(
                 xteaKeys = xteaKeys,
                 resizableClient = clientResizable,
                 auth = -1,
-                uuid = "".uppercase(),
+                uuid = uid?.takeUnless(Uid192::isUnknown).orEmpty(),
                 clientWidth = clientWidth,
                 clientHeight = clientHeight,
                 reconnecting = reconnecting,
+                supportsUid192 = uid != null,
             )
         out.add(request)
+    }
+
+    /** LoginManager's game-login suffix. Older layouts can still log in without a UID. */
+    private fun readUid192(buf: ByteBuf): String? {
+        if (!buf.isReadable(Uid192.LENGTH + 1)) return null
+        return try {
+            buf.skipBytes(1) // antialiasing
+            val uid = ByteArray(Uid192.LENGTH).also { buf.readBytes(it) }
+            if (!buf.skipClientString()) return null // settings
+            buf.skipBytes(4) // affiliate id
+            buf.skipBytes(buf.readUnsignedByte().toInt()) // client preferences
+            if (buf.readUnsignedByte().toInt() != 5) return null // SystemInfo version
+            buf.skipBytes(19)
+            repeat(4) {
+                if (buf.readByte().toInt() != 0 || !buf.skipClientString()) return null // pjstr2
+            }
+            buf.skipBytes(3) // last SystemInfo fields
+            buf.skipBytes(4 + 8) // VerifyId and userFlow
+            when (buf.readUnsignedByte().toInt()) {
+                0 -> Unit
+                1 -> if (!buf.skipClientString()) return null
+                else -> return null
+            }
+            buf.skipBytes(3) // jagtheora, js, hc
+            if (buf.readableBytes() != JS5_CHECKSUM_COUNT * Int.SIZE_BYTES) return null
+            buf.skipBytes(JS5_CHECKSUM_COUNT * Int.SIZE_BYTES)
+            Uid192.encode(uid)
+        } catch (_: IndexOutOfBoundsException) {
+            null // Incomplete or unrecognized suffix: preserve login with an unknown UID.
+        }
+    }
+
+    private fun ByteBuf.skipClientString(): Boolean {
+        val size = bytesBefore(0.toByte())
+        if (size < 0) return false
+        skipBytes(size + 1)
+        return true
     }
 
     private fun ChannelHandlerContext.writeResponse(result: LoginResultType) {
@@ -175,6 +219,7 @@ class LoginDecoder(
     companion object : KLogging() {
         private const val LOGIN_OPCODE = 16
         private const val RECONNECT_OPCODE = 18
+        private const val JS5_CHECKSUM_COUNT = 36 // LoginManager.pushJs5Checksums ends with VIDEOS.
 
         private val USERNAME = Regex("^(?=.{1,12}$)[a-zA-Z0-9]+(?: [a-zA-Z0-9]+)*$")
 
