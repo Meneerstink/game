@@ -53,4 +53,20 @@ class LegendaryLooksTests {
             assertTrue((c and 127) <= 120)
         }
     }
+
+    @Test
+    fun `every look has a skin colour of its own hue and every kit maps back to its look`() {
+        LegendaryLooks.LOOKS.forEach { l ->
+            val skin = SkinColours.byIndex(l.skin)!!
+            val hue = Math.round(AnkouLookKitTool.LOOKS[l.index].hue * 64).toInt()
+            assertTrue(kotlin.math.abs(skin.hsl.first - hue) <= 3, "${l.name}: skin ${skin.name} hue ${skin.hsl.first} vs $hue")
+            listOf(false, true).forEach { female ->
+                (0 until LegendaryLooks.PARTS).forEach { part ->
+                    assertEquals(l, LegendaryLooks.lookOfKit(LegendaryLooks.kitId(l.index, female, part)))
+                }
+            }
+        }
+        assertEquals(null, LegendaryLooks.lookOfKit(LegendaryLooks.FIRST_KIT - 1))
+        assertEquals(null, LegendaryLooks.lookOfKit(LegendaryLooks.LAST_KIT + 1))
+    }
 }

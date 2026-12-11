@@ -642,7 +642,7 @@ object CharacterCreator {
         val look = LegendaryLooks.LOOKS[s.legendaryLook]
         val mine = CharacterCreatorRules.lookAllowed(s.legendaryLook, CharacterCreatorRules.rights(player))
         selection(player, PART_LOOKS, "Selected: ${look.name}",
-            if (mine) "Yours with 78 Legendary Member" else "Legendary tier - try-on only", if (mine) GREEN else PURPLE,
+            if (mine) "Yours with 78 Legendary Member" else "78 Legendary Member: try on", if (mine) GREEN else PURPLE,
             listOf("Armour and weapons still show", "on top: PvP stays fair."))
     }
 

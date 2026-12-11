@@ -9,14 +9,18 @@ object LegendaryLooks {
     const val FIRST_KIT = 652
     const val PARTS = 7
 
-    data class Look(val index: Int, val name: String, val candidate: Boolean)
+    /**
+     * [skin] (INTRO-NIEUW/28, 11-12): de huidkleur (SkinColours-index) die bij de look hoort. Een helm die de kop vervangt (coif,
+     * kap) heeft een eigen gezicht in de huidkleur van de speler; met deze kleur is dat gezicht Ankou-gekleurd i.p.v. mensenhuid.
+     */
+    data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int)
 
     val LOOKS =
         listOf(
-            Look(0, "Toxic Ankou", false),
-            Look(1, "Frost Ankou", false),
-            Look(2, "Void Ankou", true),
-            Look(3, "Gilded Ankou", true),
+            Look(0, "Toxic Ankou", false, 13), // Toxic Green
+            Look(1, "Frost Ankou", false, 17), // Aqua Spirit
+            Look(2, "Void Ankou", true, 16), // Void
+            Look(3, "Gilded Ankou", true, 18), // Royal Gold
         )
 
     val LAST_KIT = kitId(LOOKS.size - 1, true, PARTS - 1)
@@ -28,6 +32,9 @@ object LegendaryLooks {
     ): Int = FIRST_KIT + (look * 2 + (if (female) 1 else 0)) * PARTS + part
 
     fun isLegendaryKit(kit: Int): Boolean = kit in FIRST_KIT..LAST_KIT
+
+    /** de look van een romp-kit (deel 2), of null als het geen Legendary-kit is */
+    fun lookOfKit(kit: Int): Look? = if (isLegendaryKit(kit)) LOOKS.getOrNull((kit - FIRST_KIT) / (PARTS * 2)) else null
 
     /** de looks-array (7 delen) van een Legendary Look */
     fun looksFor(
