@@ -49,6 +49,14 @@ class CharacterCreatorUiTests {
     }
 
     @Test
+    fun `colour swatches use the design's enum keys`() {
+        // INTRO-NIEUW/35: hair = hairdresser keys 0-15; top/legs = the Thessalia grid rows (keys 164-179 / 180-195), not keys 0-15
+        assertEquals((0..15).toList(), (0..15).map { CharacterCreator.colourKey("hair", it) })
+        assertEquals((164..179).toList(), (0..15).map { CharacterCreator.colourKey("top", it) })
+        assertEquals((180..195).toList(), (0..15).map { CharacterCreator.colourKey("legs", it) })
+    }
+
+    @Test
     fun `parts and their click areas line up`() {
         assertEquals(8, ui.PARTS.size)
         listOf(ui.PART_ON, ui.PART_OFF, ui.PART_TEXT, ui.PART_CLICK).forEach { assertEquals(ui.PARTS.size, it.size) }

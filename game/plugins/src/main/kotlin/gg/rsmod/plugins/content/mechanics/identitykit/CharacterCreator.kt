@@ -122,8 +122,22 @@ object CharacterCreator {
         part: String,
     ): IntArray {
         val e = enumDef(player, when (part) { "hair" -> HAIR_COLOUR_ENUM; "legs" -> LEGS_COLOUR_ENUM; else -> TOP_COLOUR_ENUM })
-        return IntArray(16) { e.getInt(it) }
+        return IntArray(16) { e.getInt(colourKey(part, it)) }
     }
+
+    /**
+     * INTRO-NIEUW/35 (11-12, kleurcheck): the 16 swatches of the design are NOT keys 0-15 of the colour enums. Hair = enum 2345
+     * keys 0-15 (the hairdresser grid), but the top/legs rows were taken from the Thessalia grid further down enum 3282/3284
+     * (228 keys): top = keys 164-179 (greys/purples), legs = keys 180-195 (browns/greys). Keys 0-15 are all reds: a player who
+     * picked a grey swatch got a red top. Measured: palette_match.py (GraphicsDefaults recol_d per key vs the swatch pixels,
+     * every swatch distance <= 3).
+     */
+    val COLOUR_FIRST_KEY = mapOf("hair" to 0, "top" to 164, "legs" to 180)
+
+    fun colourKey(
+        set: String,
+        index: Int,
+    ): Int = (COLOUR_FIRST_KEY[set] ?: 0) + index
 
     /** look slot (Appearance.looks), colour slot and colour set of a part */
     fun lookSlot(part: Int) =
