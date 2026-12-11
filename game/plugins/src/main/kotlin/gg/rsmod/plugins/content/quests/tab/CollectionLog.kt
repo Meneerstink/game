@@ -23,6 +23,9 @@ object CollectionLog {
     /** The last new items, newest first: "item:sourceKey:kc;..." (tab 4 "New in your log"). */
     val RECENT = AttributeKey<String>(persistenceKey = "collection_log_recent")
 
+    /** All Settings 85 (OSRS "Collection log - New addition notification"). Default on here (the line was always sent before 11-12). */
+    val NOTIFY = AttributeKey<Boolean>(persistenceKey = "collection_log_notify")
+
     const val RECENT_SIZE = 5
 
     class Entry(val count: Int, val kc: Int)
@@ -106,7 +109,7 @@ object CollectionLog {
         if (fresh.isNotEmpty()) {
             val recent = fresh.reversed().map { Recent(it, sourceKey ?: "", kc) } + recent(player)
             player.attr[RECENT] = recent.take(RECENT_SIZE).joinToString(";") { "${it.item}:${it.source}:${it.kc}" }
-            fresh.forEach { id ->
+            if (player.attr[NOTIFY] != false) fresh.forEach { id ->
                 val name = player.world.definitions.getNullable(ItemDef::class.java, id)?.name ?: "item"
                 player.message("New item added to your collection log: <col=ef1020>$name</col>")
             }

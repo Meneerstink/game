@@ -55,6 +55,17 @@ fun Player.teleport(
         gg.rsmod.game.model.collision.Landing.pick(world.collision, gg.rsmod.game.model.Area(3161, 3474, 3168, 3481), 0) else findValidTile(spell)
     // DIARY-MELDING-TELEPORT/02: the diary tasks 'Cast the ... spell' count the spell itself (diary event tele:spell:<name>), not
     // any jump to the same spot (a tablet, ring or staff move).
+    // All Settings 61/63/64 (OSRS 7 October 2020: the Wilderness teleports warn first; switchable in All Settings > Warnings).
+    // Same wording as the tablet warning of these places (teleport_tab.plugin.kts).
+    if (gg.rsmod.plugins.content.inter.gameframe.AllSettings.wildSpellWarning(this, spell.name)) {
+        val self = this
+        queue {
+            if (options("Teleport into the Wilderness.", "Stay here.", title = "Warning: this teleports you into the Wilderness.") == 1) {
+                self.teleport(spell.type, endTile, spell.xp, data, "tele:spell:" + spell.name.lowercase())
+            }
+        }
+        return
+    }
     teleport(spell.type, endTile, spell.xp, data, "tele:spell:" + spell.name.lowercase())
 }
 

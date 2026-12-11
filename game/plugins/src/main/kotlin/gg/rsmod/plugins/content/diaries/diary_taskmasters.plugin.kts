@@ -32,6 +32,31 @@ MASTERS.forEach { m ->
     }
     if (m.spawn) spawn_npc(npc = m.npc, x = m.x, z = m.z, height = 0, walkRadius = 2)
     on_npc_option(npc = m.npc, option = "talk-to") { player.queue { talk(this, m) } }
+    if (hasClaimOption(m.npc)) on_npc_option(npc = m.npc, option = "claim-rewards") { player.queue { claimNow(this, m.diary) } }
+}
+
+// SPELER-20261211-4 (eigenaar 11-12 'explorer jack lumbridge claim rewards doet niks'): the 667 Explorer Jack (7969) has a
+// 'Claim-rewards' option (cache ops: Talk-to, -, Claim-rewards) with no handler. It claims the Lumbridge & Draynor diary, as the
+// taskmaster of that diary does (his Talk-to stays the intro of explorer_jack.plugin.kts).
+if (hasClaimOption(gg.rsmod.plugins.api.cfg.Npcs.EXPLORER_JACK)) {
+    on_npc_option(npc = gg.rsmod.plugins.api.cfg.Npcs.EXPLORER_JACK, option = "claim-rewards") { player.queue { claimNow(this, Diary.LUMBRIDGE) } }
+}
+
+fun hasClaimOption(npc: Int): Boolean =
+    world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npc)?.options?.any { it?.lowercase() == "claim-rewards" } == true
+
+/** The 'Claim-rewards' right-click: claim the next tier straight away (or say why not). */
+suspend fun claimNow(task: gg.rsmod.game.model.queue.QueueTask, diary: Diary) {
+    val player = task.player
+    if (DiaryRewards.claimable(player, diary) == null) {
+        val next = Tier.values().getOrNull(Diaries.claimed(player, diary))
+        task.chatNpc(
+            if (next == null) "You have already claimed every reward for the ${diary.areaName} area."
+            else "Come back when you have completed the ${next.title.lowercase()} tasks in the ${diary.areaName} area and I'll reward you.",
+        )
+        return
+    }
+    task.chatNpc(DiaryRewards.claim(player, diary))
 }
 
 suspend fun talk(task: gg.rsmod.game.model.queue.QueueTask, m: Master) {

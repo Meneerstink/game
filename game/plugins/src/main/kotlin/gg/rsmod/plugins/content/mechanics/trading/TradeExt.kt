@@ -18,6 +18,24 @@ val TRADE_SESSION_ATTR = AttributeKey<TradeSession>()
 val TRADE_ACCEPTED_ATTR = AttributeKey<Boolean>()
 
 /**
+ * All Settings 205 (OSRS "Accept trade delay": "you will have to wait 3 seconds after a change is made before you can click the
+ * accept button when trading another player"). Default off (OSRS). SETTINGS-OSRS-ALLSETTINGS/20.
+ */
+val ACCEPT_TRADE_DELAY = AttributeKey<Boolean>(persistenceKey = "accept_trade_delay")
+
+/** The game cycle of the last change to either offer of the trade this player is in. */
+val TRADE_LAST_CHANGE_CYCLE = AttributeKey<Int>()
+
+/** 3 seconds = 5 game cycles of 0.6 s. */
+const val ACCEPT_TRADE_DELAY_CYCLES = 5
+
+/** Pure, for the tests: the accept click is held back while the delay since the last change has not passed. */
+fun acceptHeldBack(delayOn: Boolean, lastChangeCycle: Int?, nowCycle: Int): Boolean =
+    delayOn && lastChangeCycle != null && nowCycle - lastChangeCycle < ACCEPT_TRADE_DELAY_CYCLES
+
+fun Player.acceptTradeHeldBack(): Boolean = acceptHeldBack(attr[ACCEPT_TRADE_DELAY] == true, attr[TRADE_LAST_CHANGE_CYCLE], world.currentCycle)
+
+/**
  * The attribute holding the set of players who have recently requested a trade
  * with the player
  */

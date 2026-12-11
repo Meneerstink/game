@@ -21,10 +21,13 @@ on_button(interfaceId = WORLD_MAP_INTERFACE, component = 44) {
 
 fun handleWorldMapButton(player: Player) {
     if (player.getInteractingOpcode() == 61) {
-        player.openFullscreenInterface(interfaceId = WORLD_MAP_INTERFACE)
+        // WERELDKAART-YOU-ARE-HERE-OUD: the client runs 755's onLoad (CS2 2045 draws 'You are here' from varc 674) inside the
+        // IF_OPENTOP packet itself (ServerConnectionReader IF_OPENTOP -> ScriptRunner.executeOnLoad). Varcs sent after the open
+        // arrive too late once the map is loaded, so the cross stayed where an earlier opening put it: send them FIRST.
         val tile = player.tile
         val tileId = (tile.z and 0x3fff) + ((tile.x and 0x3fff) shl 14) + ((tile.height and 0x3) shl 28)
         player.setVarc(622, tileId)
         player.setVarc(674, tileId)
+        player.openFullscreenInterface(interfaceId = WORLD_MAP_INTERFACE)
     }
 }
