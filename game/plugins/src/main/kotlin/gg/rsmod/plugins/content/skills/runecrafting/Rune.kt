@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.skills.runecrafting
 
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
-import gg.rsmod.plugins.api.ext.interpolate
 
 /**
  * @author Triston Plummer ("Dread")
@@ -55,43 +54,15 @@ enum class Rune(
             else -> 1
         }
 
-    private fun getLevelForMultiplier(multiplier: Int): Int =
-        when (this) {
-            AIR -> 11 * (multiplier - 1)
-            MIND -> 14 * (multiplier - 1)
-            WATER -> 19 * (multiplier - 1)
-            EARTH -> 26 * (multiplier - 1)
-            FIRE -> 35 * (multiplier - 1)
-            BODY -> 46 * (multiplier - 1)
-            COSMIC -> 59 * (multiplier - 1)
-            CHAOS -> 74 * (multiplier - 1)
-            NATURE -> 91 * (multiplier - 1)
-            else -> 1
-        }
-
     /**
      * Gets the amount of runes for the player's Runecrafting level, given the amount of essence used.
-     * For each rune there is a chance to return the next multiplier (i.e., one more rune than the level suggests).
-     * The chance for this is 0-60%, interpolated from the level for the current multiplier and the level of the next multiplier
      */
+    @Suppress("UNUSED_PARAMETER")
     fun getAmount(
         level: Int,
         player: Player,
         essUsed: Int,
-    ): Int {
-        val baseMultiplier = getBonusMultiplier(level)
-        val maxMultiplier = getBonusMultiplier(99)
-        return if (baseMultiplier == maxMultiplier) {
-            baseMultiplier * essUsed
-        } else {
-            val currentStart = getLevelForMultiplier(baseMultiplier)
-            val nextStart = getLevelForMultiplier(baseMultiplier + 1)
-            val percentageChance = level.interpolate(0.0, 60.0, currentStart, nextStart)
-            return (1..essUsed).sumOf {
-                if (player.world.percentChance(percentageChance)) baseMultiplier + 1 else baseMultiplier
-            }
-        }
-    }
+    ): Int = getBonusMultiplier(level) * essUsed
 
     companion object {
         val values = enumValues<Rune>()
