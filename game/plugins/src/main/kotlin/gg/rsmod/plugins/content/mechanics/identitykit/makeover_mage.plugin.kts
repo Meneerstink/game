@@ -124,17 +124,25 @@ fun swapLook(
     player.appearance.looks[bodyPart] = new.getInt(key)
 
     if (bodyPart == 2) {
-        var armStyle = 0
-        var wristStyle = 0
-        lookupStyle(new.getInt(key), player.world) {
-            armStyle = it.getInt(armParam)
-            if (armStyle == -1) {
-                armStyle = it.getInt(topParam)
+        val gender = if (male) Gender.MALE else Gender.FEMALE
+        // MAKEOVER-GESLACHT-ARMEN (11-12): zoals Thessalia (729:12) - alleen een bovenstuk dat het HELE lijf is (fullBodyStyle)
+        // bepaalt armen/polsen; anders de standaardarmen. Eerst kregen ALLE bovenstukken armStyle = topParam -> geen armen.
+        if (fullBodyStyle(new.getInt(key), gender)) {
+            var armStyle = 0
+            var wristStyle = 0
+            lookupStyle(new.getInt(key), player.world) {
+                armStyle = it.getInt(armParam)
+                if (armStyle == -1) {
+                    armStyle = it.getInt(topParam)
+                }
+                wristStyle = it.getInt(wristParam)
             }
-            wristStyle = it.getInt(wristParam)
+            player.appearance.looks[3] = armStyle
+            player.appearance.looks[4] = wristStyle
+        } else {
+            player.appearance.looks[3] = if (male) 26 else 61
+            player.appearance.looks[4] = if (male) 34 else 68
         }
-        player.appearance.looks[3] = armStyle
-        player.appearance.looks[4] = wristStyle
     }
 }
 

@@ -32,7 +32,10 @@ on_interface_open(interfaceId = 729) {
                 .values.size * 2,
         setting = 6,
     )
-    player.lockingQueue(TaskPriority.STRONG) {
+    // KAPPER-THESSALIA-KNOPPEN (11-12): GEEN lockingQueue(STRONG) - die sluit (N165) de net geopende modal serverzijdig,
+    // waarna IfButton1Handler elke klik als "niet zichtbaar" weggooit. Vergrendelen + WEAK (loopt door met het venster open).
+    player.lock()
+    player.queue(TaskPriority.WEAK) {
         player.graphic(Gfx.CHANGING_APPEARANCE_START)
         wait(2)
         while (player.isInterfaceVisible(729)) {
