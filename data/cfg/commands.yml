@@ -1634,3 +1634,43 @@
   usage: "::slayertask <amount> <task name>"
   description: "Test tool: replace your slayer task with that amount of the named task."
   example: "::slayertask 20 Cows"
+- name: creator
+  rank: admin
+  usage: "::creator"
+  description: "Open the character creator on yourself (only in a safe zone, never in a fight)."
+  example: "::creator"
+- name: creatorbot
+  rank: admin
+  usage: "::creatorbot <player> [open]"
+  description: "Test server only: give another online player a random look and press Play! for them ('open' = open and randomise only)."
+  example: "::creatorbot toabot1"
+- name: setmember
+  rank: admin
+  usage: "::setmember"
+  description: "Toggle 78 Member on your own account (creator options)."
+  example: "::setmember"
+- name: setlegendary
+  rank: admin
+  usage: "::setlegendary"
+  description: "Toggle 78 Legendary Member on your own account (creator options)."
+  example: "::setlegendary"
+- name: setunlockskins
+  rank: admin
+  usage: "::setunlockskins all|off|<mask>"
+  description: "Set which of the 6 unlock-in-game skins your account has (bit i = i-th unlock skin)."
+  example: "::setunlockskins all"
+- name: unlockall
+  rank: admin
+  usage: "::unlockall [off]"
+  description: "78 Member, 78 Legendary and all unlock skins on your account at once ('off' removes them)."
+  example: "::unlockall"
+- name: creatorpick
+  rank: admin
+  usage: "::creatorpick top|legs|hair|beard|arms|hands <row> [colour]"
+  description: "Test tool: in the open character creator, pick that part, row and colour as if clicked."
+  example: "::creatorpick hair 3 5"
+- name: creatorcam
+  rank: admin
+  usage: "::creatorcam [zoom] [pitch]"
+  description: "Test tool: show or set the zoom and pitch of the character creator preview."
+  example: "::creatorcam"
