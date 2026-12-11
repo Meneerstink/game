@@ -2,6 +2,7 @@ package gg.rsmod.game.system
 
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.message.MessageHandler
+import gg.rsmod.game.message.impl.BotTelemetryMessage
 import gg.rsmod.game.message.impl.BugShotChunkMessage
 import gg.rsmod.game.message.impl.ClientCheatMessage
 import gg.rsmod.game.message.impl.DetectModifiedClientMessage
@@ -76,6 +77,11 @@ class GameSystem(
                     gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.INPUT) {
                         "packet opcode=${msg.opcode} ${message.javaClass.simpleName} left $left of $packetBytes bytes unread - its decoder reads the wrong layout"
                     }
+                }
+                if (message is BotTelemetryMessage) {
+                    // These packets used to be ignored. Keep them out of the action queue and AFK logic.
+                    handler.handle(client, world, message)
+                    return
                 }
                 if (message is BugShotChunkMessage) {
                     // T2: a bug-report screenshot comes in hundreds of pieces; through the queue they would take the
@@ -237,6 +243,7 @@ class GameSystem(
      * handler and gates - so a test bot's clicks go through the real input path. False when the type has no handler.
      */
     fun inject(message: Message): Boolean {
+        if (message is BotTelemetryMessage) return false
         val opcode = service.messageDecoders.opcodeFor(message.javaClass) ?: return false
         val handler = service.messageDecoders.getHandler(opcode) ?: return false
         return messages.offer(MessageHandle(message = message, handler = handler, opcode = opcode, length = 0, queuedAtNanos = System.nanoTime()))
