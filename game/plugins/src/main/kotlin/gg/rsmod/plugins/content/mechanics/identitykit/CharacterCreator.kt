@@ -59,7 +59,7 @@ object CharacterCreator {
     const val READY_ANIM = 808
 
     /** doll camera (IF_SETANGLE): measured against the design in the testclient (INTRO-NIEUW logboek) */
-    var dollZoom = 675
+    var dollZoom = 525
     var dollPitch = 0
     private const val SELECTED_TEXT = "0b4fb0"
     private const val NORMAL_TEXT = "161d21"
@@ -610,33 +610,15 @@ object CharacterCreator {
             skinPanel -> drawSkin(player, s)
             else -> drawList(player, s)
         }
-        drawPlay(player, s)
+        drawPlay(player)
     }
 
-    private fun drawPlay(
-        player: Player,
-        s: State,
-    ) {
-        val rights = CharacterCreatorRules.rights(player)
-        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
-        val lostLook = s.legendaryLook >= 0 && !CharacterCreatorRules.lookAllowed(s.legendaryLook, rights)
-        val lostSkin = !CharacterCreatorRules.skinAllowed(skin, rights)
-        val label = "Enter 78 Deadman"
-        val hint =
-            when {
-                lostLook -> "Keep your current look"
-                lostSkin -> "Enter with your available skin"
-                else -> ""
-            }
-        hide(player, Ui.PLAY_SINGLE, hint.isNotEmpty())
-        hide(player, Ui.PLAY_LINE_1, hint.isEmpty())
-        hide(player, Ui.PLAY_LINE_2, hint.isEmpty())
-        if (hint.isEmpty()) {
-            text(player, Ui.PLAY_SINGLE, label)
-        } else {
-            text(player, Ui.PLAY_LINE_1, label)
-            text(player, Ui.PLAY_LINE_2, hint)
-        }
+    /** The approved design has one fixed button text; the status box says whether the tried look is available. */
+    private fun drawPlay(player: Player) {
+        hide(player, Ui.PLAY_SINGLE, false)
+        hide(player, Ui.PLAY_LINE_1, true)
+        hide(player, Ui.PLAY_LINE_2, true)
+        text(player, Ui.PLAY_SINGLE, "Enter 78 Deadman")
     }
 
     private fun listStatus(

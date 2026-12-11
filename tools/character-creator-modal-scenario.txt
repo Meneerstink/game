@@ -1,29 +1,59 @@
-# INTRO-NIEUW/60. Log in with a fresh teamtest account before running this scenario.
+# INTRO-NIEUW/60. Log in with a fresh teamtest account before running this scenario. Window = 512x334 at (4,4).
 NAAM INTRO-NIEUW-60-CREATOR-ONTWERP
 VAR PLAYER=teamtest8060
 SPELER ${PLAYER}
 
-STAP reality-first-login | teststate ${PLAYER} | state:modal=1244 | 12
-KLIK spel 365 103
-FOTO 01-appearance-fixed
-KLIK spel 115 36
-KLIK spel 384 114
-FOTO 02-member-preview
-KLIK spel 48 36
-KLIK spel 367 173
-FOTO 03-deadman-preview
-KLIK spel 365 103
-KLIK spel 82 314
-KLIK spel 365 103
-FOTO 04-free-after-randomise
-
-HOOK detail wm2
+STAP first-login-open | teststate ${PLAYER} | state:modal=1244 | 12
+# Warm tan, the state of the approved design
+KLIK spel 427 107
 WACHT 2
+FOTO 01-skin-warm-tan-fixed
+# The X: a new player has to confirm first, the window stays open
+KLIK spel 502 17
+WACHT 1
+STAP x-keeps-first-login-open | teststate ${PLAYER} | state:modal=1244 | 3
+# Locked previews: Frost Giant (Deadman unlock), Ghost (78 member)
+KLIK spel 364 177
+WACHT 1
+FOTO 02-deadman-unlock-preview
+KLIK spel 364 226
+WACHT 1
+FOTO 03-member-preview
+# Parts
+KLIK spel 80 177
+WACHT 1
+FOTO 04-hair
+KLIK spel 80 213
+WACHT 1
+FOTO 05-top
+KLIK spel 120 100
+KLIK spel 80 195
+WACHT 1
+FOTO 06-female-beard
+KLIK spel 55 100
+# 78 Member tab with the Ankou looks
+KLIK spel 124 40
+WACHT 1
+KLIK spel 388 120
+WACHT 1
+FOTO 07-member-tab-toxic
+KLIK spel 50 40
+KLIK spel 80 157
+WACHT 1
+KLIK spel 88 316
+WACHT 1
+KLIK spel 88 316
+WACHT 1
+FOTO 08-randomise
+KLIK spel 427 107
+HOOK detail wm2
+WACHT 3
 STAP resizable | teststate ${PLAYER} | state:modal=1244 | 4
-FOTO 05-appearance-resizable
+FOTO 09-skin-resizable
 HOOK detail wm1
 WACHT 2
 STAP fixed-again | teststate ${PLAYER} | state:modal=1244 | 4
-KLIK spel 423 313
+KLIK spel 424 316
+WACHT 2
 STAP enter-78-deadman | teststate ${PLAYER} | state:modal=-1 | 6
-FOTO 06-entered
+FOTO 10-entered

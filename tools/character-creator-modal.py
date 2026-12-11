@@ -196,7 +196,7 @@ def build(base, output, logo=BRAND):
     # The server still toggles these IDs for each skin/look. They no longer draw a backdrop.
     for index in range(10, 32):
         place(index, 0, 0, 0, 0, "layer", hidden=True)
-    place(32, 166, 54, 170, 235, originY=94)
+    place(32, 166, 54, 170, 235, originY=101)
     place(33, 0, 5, WIDTH, 15, text="Create your character", col=INK[1:], ax=1, shadow=0)
     place(34, 37, 5, 74, 15, text="78 Legacy", col=INK[1:], ax=0, shadow=0)
 
@@ -232,12 +232,12 @@ def build(base, output, logo=BRAND):
     place(1397, 486, 3, 24, 20, hidden=False, ops="Close")
 
     hide(71)
-    for x, head, first, last, radio, label, action, npc, yaw, zoom in (
-        (23, 72, 73, 89, 90, 92, 1398, 3915, 1800, 4000),
-        (91, 93, 94, 119, 120, 122, 1399, 250, 200, 4100),
+    for x, head, first, last, radio, label, action, npc, yaw, zoom, dx in (
+        (23, 72, 73, 89, 90, 92, 1398, 3915, 1800, 4430, 8),
+        (91, 93, 94, 119, 120, 122, 1399, 250, 200, 4250, 0),
     ):
         panel(frame, (x, 64, x + 56, 129), "#a6b3b7", EDGE, bottom=GROUP)
-        place(head, x + 2, 66, 53, 48, "model", npcHead=npc, yaw=yaw, zoom=zoom)
+        place(head, x + dx, 69, 53, 48, "model", npcHead=npc, yaw=yaw, zoom=zoom)
         for index in range(first, last + 1):
             hide(index)
         picture(radio, ring((57, 66), 2, 3))
