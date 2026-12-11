@@ -211,8 +211,10 @@ object CharacterCreatorUi {
     const val CLICK_GENDER_MALE = 1398
     const val CLICK_GENDER_FEMALE = 1399
     const val CLICK_RANDOMISE = 1400
-    const val CLICK_ROTATE_LEFT = 1401
-    const val CLICK_ROTATE_RIGHT = 1402
+    const val CLICK_APPEARANCE_TAB = 1401
+    const val CLICK_MEMBER_TAB = 1402
+    const val APPEARANCE_TAB_MARKER = 127
+    const val MEMBER_TAB_MARKER = 128
     const val CLICK_SKIN_FREE_00 = 1403
     const val CLICK_SKIN_FREE_01 = 1404
     const val CLICK_SKIN_FREE_02 = 1405

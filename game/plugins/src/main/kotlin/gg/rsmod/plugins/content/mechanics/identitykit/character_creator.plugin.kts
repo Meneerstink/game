@@ -11,14 +11,12 @@ import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
 Ui.PART_CLICK.forEachIndexed { part, component ->
     on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectPart(player, part) }
 }
-on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_EXIT) {
-    if (CharacterCreator.state(player)?.firstLogin == false) CharacterCreator.closeWithoutSaving(player)
-}
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_EXIT) { CharacterCreator.clickExit(player) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_MALE) { CharacterCreator.selectGender(player, female = false) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_FEMALE) { CharacterCreator.selectGender(player, female = true) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_RANDOMISE) { if (CharacterCreator.isOpen(player)) CharacterCreator.randomise(player) }
-on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_ROTATE_LEFT) { CharacterCreator.rotate(player, -1) }
-on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_ROTATE_RIGHT) { CharacterCreator.rotate(player, 1) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_APPEARANCE_TAB) { CharacterCreator.selectTab(player, memberTab = false) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_MEMBER_TAB) { CharacterCreator.selectTab(player, memberTab = true) }
 
 Ui.SKIN_FREE_CLICK.forEachIndexed { i, component ->
     on_button(interfaceId = Ui.INTERFACE, component = component) {

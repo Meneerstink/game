@@ -26,7 +26,6 @@ import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.isInterfaceVisible
 import gg.rsmod.plugins.api.ext.setComponentAnim
 import gg.rsmod.plugins.api.ext.setComponentHidden
-import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.topParam
@@ -62,16 +61,17 @@ object CharacterCreator {
     /** doll camera (IF_SETANGLE): measured against the design in the testclient (INTRO-NIEUW logboek) */
     var dollZoom = 675
     var dollPitch = 0
-    const val YAW_STEP = 256
+    private const val SELECTED_TEXT = "0b4fb0"
+    private const val NORMAL_TEXT = "161d21"
+    private const val GREEN = "0c5a1c"
+    private const val TRY_ON = "6b0a12"
 
-    private const val YELLOW = "ffff00"
-    private const val GREY = "aaa08c"
-    private const val PURPLE = "c878ff"
-    private const val ORANGE = "ff981f"
-    private const val WHITE = "ffffff"
-    private const val GREEN = "78d26e"
-    private const val TRY_ON = "ffc878"
-    private const val LOOK_HEAD = "d2a0ff"
+    /** INTRO-NIEUW/60: names of the twelve plain skin tones in the order of the free row (the design calls the fourth 'Warm tan') */
+    val PLAIN_SKIN_NAMES =
+        listOf(
+            "Porcelain", "Fair", "Peach", "Warm tan", "Tan", "Honey",
+            "Bronze", "Chestnut", "Umber", "Olive brown", "Espresso", "Ebony",
+        )
 
     class State(
         var female: Boolean,
@@ -82,6 +82,7 @@ object CharacterCreator {
         var displayMode: DisplayMode,
     ) {
         var part = PART_SKIN
+        var memberTab = false
         var legendaryLook = -1
         var yaw = 0
         var random = false
@@ -124,7 +125,7 @@ object CharacterCreator {
     ): String {
         SkinColours.byIndex(index)?.let { return it.name }
         val pos = freeSkins(player).indexOf(index)
-        return "Skin ${if (pos >= 0) pos + 1 else index + 1}"
+        return PLAIN_SKIN_NAMES.getOrNull(pos) ?: "Skin ${index + 1}"
     }
 
     fun colourValues(
@@ -244,8 +245,6 @@ object CharacterCreator {
         player.openInterface(Ui.INTERFACE, InterfaceDestination.MAIN_SCREEN)
         player.write(IfSetPlayerModelSelfMessage(hash(Ui.DOLL)))
         player.setComponentAnim(Ui.INTERFACE, Ui.DOLL, READY_ANIM)
-        hide(player, Ui.EXIT_TEXT, state.firstLogin)
-        hide(player, Ui.CLICK_EXIT, state.firstLogin)
         sendCamera(player, state)
         refreshAll(player, state)
     }
@@ -310,6 +309,16 @@ object CharacterCreator {
         if (player.isInterfaceVisible(Ui.INTERFACE)) player.closeInterface(Ui.INTERFACE)
     }
 
+    /** The X of the window. A new player first has to confirm a look: there is no earlier look to go back to (INTRO-NIEUW/60). */
+    fun clickExit(player: Player) {
+        val state = state(player) ?: return
+        if (state.firstLogin) {
+            player.message("Click 'Enter 78 Deadman' to confirm your character and start playing.")
+        } else {
+            closeWithoutSaving(player)
+        }
+    }
+
     fun onClosed(player: Player) {
         val state = state(player) ?: return
         // A mode switch clears the old modal before its new destination is available.
@@ -343,6 +352,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         s.part = part
+        s.memberTab = false
         s.random = false
         refreshAll(player, s)
     }
@@ -432,13 +442,14 @@ object CharacterCreator {
         refreshAll(player, s)
     }
 
-    fun rotate(
+    fun selectTab(
         player: Player,
-        dir: Int,
+        memberTab: Boolean,
     ) {
         val s = state(player) ?: return
-        s.yaw = (s.yaw + dir * YAW_STEP) and 0x7FF
-        sendCamera(player, s)
+        if (s.memberTab == memberTab) return
+        s.memberTab = memberTab
+        refreshAll(player, s)
     }
 
     fun randomise(
@@ -579,75 +590,27 @@ object CharacterCreator {
         player.addBlock(UpdateBlockType.APPEARANCE)
         // parts
         Ui.PARTS.indices.forEach { i ->
-            hide(player, Ui.PART_ON[i], i != s.part)
-            hide(player, Ui.PART_OFF[i], i == s.part)
-            val c = if (i == s.part) YELLOW else GREY
-            text(player, Ui.PART_TEXT[i], col(c, Ui.PARTS[i]))
+            val selected = i == s.part && !s.memberTab
+            hide(player, Ui.PART_ON[i], !selected)
+            hide(player, Ui.PART_OFF[i], selected)
+            text(player, Ui.PART_TEXT[i], col(NORMAL_TEXT, Ui.PARTS[i]))
         }
         hide(player, Ui.RADIO_MALE_ON, s.female)
         hide(player, Ui.RADIO_MALE_OFF, !s.female)
         hide(player, Ui.RADIO_FEMALE_ON, !s.female)
         hide(player, Ui.RADIO_FEMALE_OFF, s.female)
-        // podium spotlight in the colour of the skin / look
-        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
-        Ui.PODIUM_SKIN.forEach { (index, comp) -> hide(player, comp, !(s.legendaryLook < 0 && index == skin)) }
-        Ui.PODIUM_LOOK.forEachIndexed { i, comp -> hide(player, comp, i != s.legendaryLook) }
-        // panels
-        hide(player, Ui.PANEL_SKIN, s.part != PART_SKIN)
-        hide(player, Ui.PANEL_LIST, s.part == PART_SKIN)
-        if (s.part == PART_SKIN) drawSkin(player, s) else drawList(player, s)
-        drawHeader(player, s)
-        drawPlay(player, s)
-    }
-
-    private fun drawHeader(
-        player: Player,
-        s: State,
-    ) {
-        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
-        var h1 = if (s.random) "Your random look!" else "Your character"
-        var h2 = ""
-        var h2col = WHITE
-        var lock = false
-        // INTRO-NIEUW/46 (T4 11-12, keuze agent - eigenaar nakijken): the lock + 'try it on' only for what he does NOT own; a
-        // Legendary player wearing Toxic Ankou read 'Preview ... try it on!' with a lock (the panel said 'Yours').
-        val rights = CharacterCreatorRules.rights(player)
+        val skinPanel = s.part == PART_SKIN
+        hide(player, Ui.APPEARANCE_TAB_MARKER, s.memberTab)
+        hide(player, Ui.MEMBER_TAB_MARKER, !s.memberTab)
+        hide(player, Ui.PANEL_SKIN, s.memberTab || !skinPanel)
+        hide(player, Ui.PANEL_LIST, s.memberTab || skinPanel)
+        hide(player, Ui.PANEL_LOOKS, !s.memberTab)
         when {
-            s.legendaryLook >= 0 && CharacterCreatorRules.lookAllowed(s.legendaryLook, rights) -> {
-                h1 = "Your look: ${LegendaryLooks.LOOKS[s.legendaryLook].name}"
-                h2 = "78 Legendary Member"
-                h2col = GREEN
-            }
-            s.legendaryLook >= 0 -> {
-                h1 = "Preview: ${LegendaryLooks.LOOKS[s.legendaryLook].name}"
-                h2 = "Legendary try-on"
-                h2col = LOOK_HEAD
-                lock = true
-            }
-            SkinColours.tierOf(skin) == SkinColours.Tier.MEMBER -> {
-                h2 = "${skinName(player, skin)} - 78 Member"
-                lock = !CharacterCreatorRules.skinAllowed(skin, rights)
-            }
-            SkinColours.tierOf(skin) == SkinColours.Tier.UNLOCK -> {
-                val mine = CharacterCreatorRules.skinAllowed(skin, rights)
-                h2 = "${skinName(player, skin)} - ${if (mine) "unlocked" else "locked"}"
-                if (mine) h2col = GREEN
-                lock = !mine
-            }
-            skin >= SkinColours.FIRST_EXTRA -> {
-                h2 = "${skinName(player, skin)} - free"
-                h2col = GREEN
-            }
+            s.memberTab -> drawMemberLooks(player, s)
+            skinPanel -> drawSkin(player, s)
+            else -> drawList(player, s)
         }
-        text(player, Ui.HEAD_1, col(if (h2.isNotEmpty()) YELLOW else ORANGE, h1))
-        text(player, Ui.HEAD_2, col(h2col, h2))
-        // design: [lock 9px][5px][text] centred as one group (lock at text - 14, text 7px right of the centre)
-        player.setComponentPosition(Ui.INTERFACE, Ui.HEAD_2, Ui.HEAD_2_X + if (lock) 7 else 0, Ui.HEAD_2_Y)
-        hide(player, Ui.HEAD_LOCK, !lock)
-        if (lock) {
-            val tw = Ui.H2_WIDTH[h2] ?: (h2.length * 5)
-            player.setComponentPosition(Ui.INTERFACE, Ui.HEAD_LOCK, Ui.CENTRE_X + (Ui.CENTRE_W - tw - 14) / 2, Ui.HEAD_LOCK_Y)
-        }
+        drawPlay(player, s)
     }
 
     private fun drawPlay(
@@ -658,44 +621,31 @@ object CharacterCreator {
         val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         val lostLook = s.legendaryLook >= 0 && !CharacterCreatorRules.lookAllowed(s.legendaryLook, rights)
         val lostSkin = !CharacterCreatorRules.skinAllowed(skin, rights)
-        val (b1, b2) =
+        val label = "Enter 78 Deadman"
+        val hint =
             when {
-                lostLook -> "Keep my look & Play" to
-                    if (LegendaryLooks.LOOKS[s.legendaryLook].candidate) "(${LegendaryLooks.LOOKS[s.legendaryLook].name}: coming soon)"
-                    else "(${LegendaryLooks.LOOKS[s.legendaryLook].name} is Legendary)"
-                lostSkin && SkinColours.tierOf(skin) == SkinColours.Tier.UNLOCK ->
-                    "Play! (with a free skin)" to "(${skinName(player, skin)} is unlocked in game)"
-                lostSkin -> "Play! (with a free skin)" to "(${skinName(player, skin)} is for 78 Members)"
-                else -> "Play!" to ""
+                lostLook -> "Keep your current look"
+                lostSkin -> "Enter with your available skin"
+                else -> ""
             }
-        hide(player, Ui.PLAY_SINGLE, b2.isNotEmpty())
-        hide(player, Ui.PLAY_LINE_1, b2.isEmpty())
-        hide(player, Ui.PLAY_LINE_2, b2.isEmpty())
-        if (b2.isEmpty()) {
-            text(player, Ui.PLAY_SINGLE, b1)
+        hide(player, Ui.PLAY_SINGLE, hint.isNotEmpty())
+        hide(player, Ui.PLAY_LINE_1, hint.isEmpty())
+        hide(player, Ui.PLAY_LINE_2, hint.isEmpty())
+        if (hint.isEmpty()) {
+            text(player, Ui.PLAY_SINGLE, label)
         } else {
-            text(player, Ui.PLAY_LINE_1, b1)
-            text(player, Ui.PLAY_LINE_2, b2)
+            text(player, Ui.PLAY_LINE_1, label)
+            text(player, Ui.PLAY_LINE_2, hint)
         }
     }
 
-    private fun selection(
+    private fun listStatus(
         player: Player,
-        tag: Int,
-        s1: String,
-        s2: String,
-        s2col: String,
-        info: List<String>,
+        name: String,
+        status: String,
     ) {
-        val comps =
-            when (tag) {
-                PART_SKIN -> intArrayOf(Ui.SKIN_SEL_1, Ui.SKIN_SEL_2, Ui.SKIN_INFO_1, Ui.SKIN_INFO_2)
-                else -> intArrayOf(Ui.LIST_SEL_1, Ui.LIST_SEL_2, Ui.LIST_INFO_1, Ui.LIST_INFO_2)
-            }
-        text(player, comps[0], col(if (s2col != GREY) YELLOW else ORANGE, s1))
-        text(player, comps[1], col(s2col, s2))
-        text(player, comps[2], info.getOrElse(0) { "" })
-        text(player, comps[3], info.getOrElse(1) { "" })
+        text(player, Ui.LIST_SEL_1, col(NORMAL_TEXT, name))
+        text(player, Ui.LIST_SEL_2, col(NORMAL_TEXT, status))
     }
 
     private fun drawSkin(
@@ -711,54 +661,47 @@ object CharacterCreator {
         }
         memberSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_MEMBER_SEL[i], idx != selectedSkin) }
         unlockSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_UNLOCK_SEL[i], idx != selectedSkin) }
-        Ui.LOOK_SEL.forEachIndexed { i, comp -> hide(player, comp, i != s.legendaryLook) }
         val rights = CharacterCreatorRules.rights(player)
-        LegendaryLooks.LOOKS.forEachIndexed { i, look ->
-            val colour = if (i == s.legendaryLook) YELLOW else if (look.candidate) GREY else ORANGE
-            text(player, Ui.LOOK_TEXT[i], col(colour, look.name))
-        }
-        if (s.legendaryLook >= 0) {
-            drawLookSelection(player, s.legendaryLook, rights)
-            return
-        }
         val name = skinName(player, skin)
-        when (SkinColours.tierOf(skin)) {
-            SkinColours.Tier.MEMBER ->
-                if (rights.memberColours) {
-                    selection(player, PART_SKIN, "Selected: $name", "Yours with 78 Member", GREEN, emptyList())
-                } else {
-                    selection(player, PART_SKIN, "Selected: $name", "Try-on only - keep it with 78 Member", TRY_ON,
-                        if (s.random) listOf("Randomise = a new crazy look.", "Pick a free colour to keep it free.") else listOf("Pick a free colour to keep it free."))
-                }
-            SkinColours.Tier.UNLOCK ->
-                if (CharacterCreatorRules.skinAllowed(skin, rights)) {
-                    selection(player, PART_SKIN, "Selected: $name", "Unlocked - yours to keep", GREEN, emptyList())
-                } else {
-                    selection(player, PART_SKIN, "Selected: $name", "Try-on only - unlock it in game", TRY_ON, listOf("Pick a free colour to keep it free."))
-                }
-            else ->
-                if (skin >= SkinColours.FIRST_EXTRA) {
-                    selection(player, PART_SKIN, "Selected: $name", "Free for everyone", GREY, listOf("2 crazy colours are free for all."))
-                } else {
-                    selection(player, PART_SKIN, "Selected: $name", "Free for everyone", GREY, listOf("All normal colours are free."))
-                }
+        when {
+            s.legendaryLook >= 0 -> skinStatus(player, LegendaryLooks.LOOKS[s.legendaryLook].name, "Legendary look", NORMAL_TEXT)
+            CharacterCreatorRules.skinAllowed(skin, rights) -> skinStatus(player, name, "Available now", NORMAL_TEXT)
+            SkinColours.tierOf(skin) == SkinColours.Tier.MEMBER -> skinStatus(player, name, "78 Member", TRY_ON)
+            else -> skinStatus(player, name, "Locked", TRY_ON)
         }
     }
 
-    private fun drawLookSelection(
+    /** The one status line in its own box: 'Warm tan · Available now' (the middle dot is written by its Latin-1 code). */
+    private fun skinStatus(
         player: Player,
-        index: Int,
-        rights: CharacterCreatorRules.Rights,
+        name: String,
+        status: String,
+        statusColour: String,
+    ) = text(player, Ui.SKIN_SEL_1, col(NORMAL_TEXT, "$name \u00B7 ") + col(statusColour, status))
+
+    private fun drawMemberLooks(
+        player: Player,
+        s: State,
     ) {
+        val index = s.legendaryLook
+        Ui.LOOK_SEL.forEachIndexed { i, comp -> hide(player, comp, i != index) }
+        LegendaryLooks.LOOKS.forEachIndexed { i, look ->
+            text(player, Ui.LOOK_TEXT[i], col(if (i == index) SELECTED_TEXT else NORMAL_TEXT, look.name))
+        }
+        if (index < 0) {
+            text(player, Ui.LOOKS_SEL_1, "Choose a Legendary look")
+            text(player, Ui.LOOKS_SEL_2, "")
+            return
+        }
         val look = LegendaryLooks.LOOKS[index]
-        val mine = CharacterCreatorRules.lookAllowed(index, rights)
-        selection(player, PART_SKIN, "Selected: ${look.name}",
+        val mine = CharacterCreatorRules.lookAllowed(index, CharacterCreatorRules.rights(player))
+        text(player, Ui.LOOKS_SEL_1, col(SELECTED_TEXT, look.name))
+        text(player, Ui.LOOKS_SEL_2, col(if (mine) GREEN else TRY_ON,
             when {
                 mine -> "Yours with 78 Legendary Member"
                 look.candidate -> "Coming soon: try on only"
                 else -> "78 Legendary Member: try on"
-            }, if (mine) GREEN else PURPLE,
-            listOf("Armour and weapons still show", "on top: PvP stays fair."))
+            }))
     }
 
     private fun drawList(
@@ -789,7 +732,7 @@ object CharacterCreator {
             s.shownColour[set] = ci
         }
         if (key == null) {
-            selection(player, part, "Selected: none", "Beards are for male characters", GREY, emptyList())
+            listStatus(player, "No beard", "Beards are for male characters")
             return
         }
         val list = styleList(key)
@@ -801,7 +744,7 @@ object CharacterCreator {
                 player.setComponentSprite(Ui.INTERFACE, list.radio[old], Ui.RADIO_OFF)
             }
             if (row >= 0) {
-                text(player, list.text[row], col(YELLOW, list.names[row]))
+                text(player, list.text[row], col(SELECTED_TEXT, list.names[row]))
                 player.setComponentSprite(Ui.INTERFACE, list.radio[row], Ui.RADIO_ON)
                 if (!s.clickedRow) {
                     // design v3.1 (panel_style first = chosen - 6): the chosen row is the lowest of the 7 rows in view
@@ -813,12 +756,6 @@ object CharacterCreator {
         }
         s.clickedRow = false
         val sleeves = (part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))
-        val info =
-            when {
-                sleeves -> listOf("This top has its own sleeves.", "Pick another top to change them.")
-                part == PART_HAIR && !s.female -> listOf("Beard: the next part (men).")
-                else -> listOf("All styles and colours are free.")
-            }
-        selection(player, part, "Selected: ${if (row >= 0) list.names[row] else "-"}", "Free for everyone", GREY, info)
+        listStatus(player, if (row >= 0) list.names[row] else "-", if (sleeves) "This top has its own sleeves" else "Available now")
     }
 }
