@@ -155,8 +155,9 @@ class LoginDecoderWindowModeTests {
             body.writeBytes(uid)
             pjstr(body, "settings")
             body.writeInt(12) // affid
-            body.writeByte(4) // clientOptions size
-            body.writeBytes(byteArrayOf(17, 0, 1, 2))
+            body.writeByte(35) // ClientOptions.encode size for version 25
+            body.writeByte(25)
+            body.writeZero(34)
             body.writeByte(5) // SystemInfo.encode version
             body.writeZero(19)
             for (field in listOf("GPU", "", "driver", "date")) {
@@ -171,7 +172,7 @@ class LoginDecoderWindowModeTests {
             body.writeByte(0) // jagtheora
             body.writeByte(1) // js
             body.writeByte(0) // hc
-            repeat(35) { body.writeInt(it) } // LoginManager.pushJs5Checksums
+            repeat(36) { body.writeInt(it) } // LoginManager.pushJs5Checksums, through VIDEOS
         }
         val bytes = ByteArray(body.readableBytes()).also { body.readBytes(it) }
         tinyenc(bytes, xtea, encryptedFrom, bytes.size)

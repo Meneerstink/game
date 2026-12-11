@@ -219,7 +219,7 @@ class LoginDecoder(
     companion object : KLogging() {
         private const val LOGIN_OPCODE = 16
         private const val RECONNECT_OPCODE = 18
-        private const val JS5_CHECKSUM_COUNT = 35
+        private const val JS5_CHECKSUM_COUNT = 36 // LoginManager.pushJs5Checksums ends with VIDEOS.
 
         private val USERNAME = Regex("^(?=.{1,12}$)[a-zA-Z0-9]+(?: [a-zA-Z0-9]+)*$")
 
