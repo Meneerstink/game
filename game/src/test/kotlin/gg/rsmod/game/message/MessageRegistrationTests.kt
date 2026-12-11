@@ -29,7 +29,7 @@ class MessageRegistrationTests {
         try {
             val uid = ByteArray(24) { it.toByte() }
             channel.writeOutbound(UpdateUid192Message(uid))
-            val bytes = channel.readOutbound<ByteBuf>()
+            val bytes = channel.readOutbound() as ByteBuf
             try {
                 val actual = ByteArray(bytes.readableBytes()).also { bytes.readBytes(it) }
                 // CRC-32 of bytes 0 through 23 is 0x8295a696.
@@ -39,7 +39,7 @@ class MessageRegistrationTests {
                 bytes.release()
             }
         } finally {
-            channel.finishAndReleaseAll()
+            channel.finish()
         }
     }
 
