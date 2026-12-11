@@ -177,6 +177,14 @@ out-packets:
         order: LITTLE
         type: INT
 
+  # INTRO-NIEUW/18: 667 IF_SETPLAYERMODEL_SELF (client ServerProt 18, size 4, g4 = interface shl 16 or component)
+  - message: gg.rsmod.game.message.impl.IfSetPlayerModelSelfMessage
+    type: FIXED
+    opcode: 18
+    structure:
+      - name: hash
+        type: INT
+
   - message: gg.rsmod.game.message.impl.MidiSongMessage
     type: FIXED
     opcode: 31

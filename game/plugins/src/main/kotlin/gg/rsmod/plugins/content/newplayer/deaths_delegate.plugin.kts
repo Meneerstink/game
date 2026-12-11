@@ -15,6 +15,8 @@ on_npc_option(DeathsDelegate.NPC, "Talk-to", lineOfSightDistance = 2) {
 on_login {
     if (player.attr[gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR] == true) return@on_login
     if (!DeathsDelegate.pending(player)) return@on_login
+    // INTRO-NIEUW/19: the Character Creator comes first; he speaks after its Play!
+    if (player.attr[gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules.CREATOR_PENDING] == true) return@on_login
     player.queue {
         wait(3)
         DeathsDelegate.talk(this)

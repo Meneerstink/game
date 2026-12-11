@@ -240,6 +240,14 @@ abstract class Player(
 
     var appearance = Appearance.DEFAULT
 
+    /**
+     * INTRO-NIEUW/18-19 Character Creator: the look being tried on. Only THIS player's own client gets it (appearance block
+     * for observer == this, PlayerUpdateBlockSegment), drawn without equipment like the creator's doll; everybody else keeps
+     * seeing [appearance], and nothing of it is saved - [appearance] only changes on Play!. Null = no creator open.
+     */
+    @Transient
+    var creatorPreview: Appearance? = null
+
     var weight = 0.0
 
     var skullIcon = -1

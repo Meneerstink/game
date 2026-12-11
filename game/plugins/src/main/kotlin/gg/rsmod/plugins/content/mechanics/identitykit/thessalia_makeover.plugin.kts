@@ -261,12 +261,8 @@ on_npc_option(npc = Npcs.THESSALIA, option = "Change-clothes") {
     openMakeover(player)
 }
 
+// INTRO-NIEUW/25 (owner 11-12): Thessalia opens the new Character Creator too (same window as the first login, free). The
+// creator draws the doll without equipment, so her 'take your armour off' rule is no longer needed.
 fun openMakeover(player: Player) {
-    if (!player.equipment.isEmpty) {
-        player.queue {
-            chatNpc("You're not able to try on my clothes with all that armour.", "Take it off and speak to me again.")
-        }
-        return
-    }
-    player.openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 729)
+    CharacterCreator.openLater(player)
 }

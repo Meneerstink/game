@@ -164,9 +164,13 @@ class PlayerUpdateBlockSegment(
 
             UpdateBlockType.APPEARANCE -> {
                 val appBuf = GamePacketBuilder()
+                // INTRO-NIEUW/18: a look being tried on in the Character Creator goes to this player's own client only, drawn
+                // bare (no equipment) like the creator doll; everybody else gets the real, saved appearance.
+                val preview = if (observer === other) other.creatorPreview else null
+                val app = preview ?: other.appearance
 
                 val settings = 0
-                appBuf.put(DataType.BYTE, settings or other.appearance.gender.id) // flag
+                appBuf.put(DataType.BYTE, settings or app.gender.id) // flag
                 appBuf.put(DataType.BYTE, 0) // title
                 // Deadman head icon: low nibble = skull icon id (-1 = none), bits 4-6 = loot key count (0-5),
                 // bit 7 = really skulled (yellow-eyed variant: skull ids 24-28 = tier id + 16, owner 2026-09-26);
@@ -181,13 +185,15 @@ class PlayerUpdateBlockSegment(
                 appBuf.put(DataType.BYTE, other.prayerIcon)
                 appBuf.put(DataType.BYTE, if (other.invisible) 1 else 0) // hidden
 
-                val transmog = other.getTransmogId() >= 0
+                val transmog = preview == null && other.getTransmogId() >= 0
                 val equipment = other.equipment
+
+                fun eq(slot: Int) = if (preview != null) null else equipment[slot]
 
                 if (!transmog) {
                     // displays weapon, amulet, cape, and head item
                     for (i in 0 until 4) {
-                        val item = equipment[i]
+                        val item = eq(i)
                         if (item != null) {
                             val shown = Player.appearanceItemOverride?.invoke(other, i, item.id) ?: item.id
                             val def = other.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, shown) ?: item.getDef(other.world.definitions)
@@ -198,15 +204,15 @@ class PlayerUpdateBlockSegment(
                     }
 
                     // chest
-                    var item = equipment[4]
+                    var item = eq(4)
                     if (item != null) {
                         appBuf.put(DataType.SHORT, 0x8000 + item.getDef(other.world.definitions).appearanceId)
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[2])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[2])
                     }
 
                     // shield
-                    item = equipment[5]
+                    item = eq(5)
                     if (item != null) {
                         appBuf.put(DataType.SHORT, 0x8000 + item.getDef(other.world.definitions).appearanceId)
                     } else {
@@ -214,65 +220,65 @@ class PlayerUpdateBlockSegment(
                     }
 
                     // arms
-                    item = equipment[4]
+                    item = eq(4)
                     if (item != null && item.getDef(other.world.definitions).removeArms) {
                         appBuf.put(DataType.BYTE, 0)
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[3])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[3])
                     }
 
                     // legs
-                    item = equipment[7]
+                    item = eq(7)
                     if (item != null) {
                         appBuf.put(DataType.SHORT, 0x8000 + item.getDef(other.world.definitions).appearanceId)
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[5])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[5])
                     }
 
                     // hair
-                    item = equipment[0]
+                    item = eq(0)
                     if (item != null && item.getDef(other.world.definitions).removeHead) {
                         appBuf.put(DataType.BYTE, 0)
-                    } else if (item != null && gg.rsmod.game.model.LegendaryLooks.isLegendaryKit(other.appearance.looks[0])) {
+                    } else if (item != null && gg.rsmod.game.model.LegendaryLooks.isLegendaryKit(app.looks[0])) {
                         // INTRO-NIEUW/28: Legendary Look (Ankou-kop) onder een open helm/hoed: de eigen kop-kit blijft (geen
                         // kapsel-variant in de hair-enums voor kits >= 652); alleen een helm die de kop weghaalt bedekt hem.
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[0])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[0])
                     } else if (item != null) {
                         appBuf.put(
                             DataType.SHORT,
                             0x100 +
-                                other.appearance.lookupHairStyle(
+                                app.lookupHairStyle(
                                     other.world,
-                                    other.appearance.looks[0],
+                                    app.looks[0],
                                     item.getDef(other.world.definitions).params[625] == 1,
                                 ),
                         )
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[0])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[0])
                     }
 
                     // wrists
-                    item = equipment[9]
+                    item = eq(9)
                     if (item != null) {
                         appBuf.put(DataType.SHORT, 0x8000 + item.getDef(other.world.definitions).appearanceId)
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[4])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[4])
                     }
 
                     // feet
-                    item = equipment[10]
+                    item = eq(10)
                     if (item != null) {
                         appBuf.put(DataType.SHORT, 0x8000 + item.getDef(other.world.definitions).appearanceId)
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[6])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[6])
                     }
 
                     // beard
-                    item = equipment[0]
+                    item = eq(0)
                     if (item != null && item.getDef(other.world.definitions).removeBeard) {
                         appBuf.put(DataType.BYTE, 0)
                     } else {
-                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[1])
+                        appBuf.put(DataType.SHORT, 0x100 + app.looks[1])
                     }
 
                     // required for a bit hash that'll determine auras, skillcape colors etc
@@ -283,16 +289,16 @@ class PlayerUpdateBlockSegment(
                 }
 
                 for (i in 0..10) {
-                    val color = max(0, other.appearance.colors[i])
+                    val color = max(0, app.colors[i])
                     appBuf.put(DataType.BYTE, color)
                 }
 
                 if (!transmog) {
-                    val weapon = equipment[3] // Assume slot 3 is the weapon.
+                    val weapon = eq(3) // Assume slot 3 is the weapon.
                     if (renderAnim == -1) {
                         if (weapon != null) {
                             val def: Any =
-                                gg.rsmod.game.model.RenderAnimations.forWeapon(weapon.id, !other.appearance.gender.isMale())
+                                gg.rsmod.game.model.RenderAnimations.forWeapon(weapon.id, !app.gender.isMale())
                                     ?: weapon.getDef(other.world.definitions).params.get(644)
                                     ?: 1426
                             appBuf.put(DataType.SHORT, def as Int)

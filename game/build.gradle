@@ -553,6 +553,22 @@ task runLootKeyInterfaceImportTool(type: JavaExec) {
     main = 'gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool'
 }
 
+task runCharacterCreatorInterfaceTool(type: JavaExec) {
+    group = 'tools'
+    description = 'INTRO-NIEUW/18: writes the Character Creator v3.1 window (667 interface 1244) and its baked sprites 9584.. ' +
+        'into both production caches (CacheTransaction). Usage: ./gradlew :game:runCharacterCreatorInterfaceTool --args="[--apply] [--replace-from-journal=<tx id>]"'
+    classpath = sourceSets.main.runtimeClasspath
+    main = 'gg.rsmod.game.tools.importer.CharacterCreatorInterfaceTool'
+}
+
+task runAnkouLookKitTool(type: JavaExec) {
+    group = 'tools'
+    description = 'INTRO-NIEUW/17: writes the Legendary Looks identity kits 652.. into both production caches (CacheTransaction). ' +
+        'Usage: ./gradlew :game:runAnkouLookKitTool --args="[--apply]"'
+    classpath = sourceSets.main.runtimeClasspath
+    main = 'gg.rsmod.game.tools.importer.AnkouLookKitTool'
+}
+
 task runDeathsOfficeInterfaceImportTool(type: JavaExec) {
     group = 'tools'
     description = 'Builds the death screens (Deaths Office, grave, coffer, Items Kept on Death 1164) in both production caches ' +

@@ -150,8 +150,9 @@ fun swapLook(
  * Handle the npc
  */
 
+// INTRO-NIEUW/25 (owner 11-12): the Makeover Mage opens the new Character Creator (same window as the first login, free).
 on_npc_option(npc = Npcs.MAKEOVER_MAGE_2676, option = "Makeover") {
-    player.openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 900)
+    CharacterCreator.openLater(player)
 }
 
 on_npc_option(npc = Npcs.MAKEOVER_MAGE_2676, option = "Talk-to") {
@@ -203,7 +204,7 @@ suspend fun makeoverInformation(it: QueueTask) {
 suspend fun makeoverContinue(it: QueueTask) {
     it.chatPlayer("Sure, I'll have a makeover.")
     it.chatNpc("Good choice, good choice. You wouldn't want to carry", "on looking like that, I'm sure!")
-    it.player.openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 900)
+    CharacterCreator.openLater(it.player)
 }
 
 suspend fun purchaseAmulet(it: QueueTask) {

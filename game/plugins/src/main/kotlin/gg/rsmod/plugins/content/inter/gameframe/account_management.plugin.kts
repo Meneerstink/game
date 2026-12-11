@@ -12,7 +12,10 @@ Ui.SUBTABS.forEachIndexed { page, tab -> on_button(interfaceId = Ui.ACCOUNT, com
 
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.OPEN_STORE) { StoreUi.open(player, StoreCatalogue.Shop.DONATOR) }
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.BOND_POUCH) { AccountManagement.comingSoon(player, "Bond Pouch") }
-on_button(interfaceId = Ui.ACCOUNT, component = Ui.VIEW_INBOX) { AccountManagement.comingSoon(player, "Inbox") }
+// INTRO-NIEUW/26 (owner 11-12 klik): 'Character customization' replaces 'View Inbox' and opens the Character Creator.
+on_button(interfaceId = Ui.ACCOUNT, component = Ui.VIEW_INBOX) {
+    gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator.openLater(player)
+}
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.NAME_CHANGER) { AccountManagement.comingSoon(player, "Name Changer") }
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.VOTE_NOW) { AccountManagement.comingSoon(player, "Polls") }
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.VIEW_POLL) { AccountManagement.comingSoon(player, "Polls") }

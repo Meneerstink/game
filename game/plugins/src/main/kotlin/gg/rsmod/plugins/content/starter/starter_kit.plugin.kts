@@ -69,9 +69,12 @@ on_login {
         // INTRO-NIEUW/07-08 (owner 06-12): created in Death's Office, Death's Delegate speaks by himself, tells the rules and
         // sends the player next to Nigel, whose short greeting (NIGEL-UITLEG, owner 05-12) follows.
         player.attr[gg.rsmod.plugins.content.newplayer.DeathsDelegate.PENDING] = true
+        // INTRO-NIEUW/19+23 (owner 11-12): first the Character Creator opens by itself (random crazy look); Death's Delegate
+        // only speaks after Play! (character_creator.plugin.kts). CREATOR_PENDING reopens it at every login until Play!.
+        player.attr[gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules.CREATOR_PENDING] = true
         player.queue {
-            wait(3)
-            gg.rsmod.plugins.content.newplayer.DeathsDelegate.talk(this)
+            wait(2)
+            gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator.open(player, firstLogin = true)
         }
 
         world.players.entries.filterNotNull().filter { it != player }.forEach {

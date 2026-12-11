@@ -1,0 +1,112 @@
+package gg.rsmod.plugins.content.mechanics.identitykit
+
+import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
+
+/*
+ * INTRO-NIEUW/18-19: the Character Creator window (CharacterCreator.kt). Every click area has its op baked in the cache
+ * (gen_layout.py click layers, events 0x2), so no IF_SETEVENTS is needed.
+ */
+
+Ui.PART_CLICK.forEachIndexed { part, component ->
+    on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectPart(player, part) }
+}
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_MALE) { CharacterCreator.selectGender(player, female = false) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_FEMALE) { CharacterCreator.selectGender(player, female = true) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_RANDOMISE) { if (CharacterCreator.isOpen(player)) CharacterCreator.randomise(player) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_ROTATE_LEFT) { CharacterCreator.rotate(player, -1) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_ROTATE_RIGHT) { CharacterCreator.rotate(player, 1) }
+
+Ui.SKIN_FREE_CLICK.forEachIndexed { i, component ->
+    on_button(interfaceId = Ui.INTERFACE, component = component) {
+        CharacterCreator.freeSkins(player).getOrNull(i)?.let { CharacterCreator.selectSkin(player, it) }
+    }
+}
+Ui.SKIN_MEMBER_CLICK.forEachIndexed { i, component ->
+    on_button(interfaceId = Ui.INTERFACE, component = component) {
+        CharacterCreator.memberSkins.getOrNull(i)?.let { CharacterCreator.selectSkin(player, it) }
+    }
+}
+Ui.SKIN_UNLOCK_CLICK.forEachIndexed { i, component ->
+    on_button(interfaceId = Ui.INTERFACE, component = component) {
+        CharacterCreator.unlockSkins.getOrNull(i)?.let { CharacterCreator.selectSkin(player, it) }
+    }
+}
+Ui.LOOK_CLICK.forEachIndexed { i, component ->
+    on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectLook(player, i) }
+}
+Ui.COLOURS.forEach { (set, colours) ->
+    colours.click.forEachIndexed { i, component ->
+        on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectColour(player, set, i) }
+    }
+}
+Ui.LISTS.forEach { list ->
+    list.click.forEachIndexed { row, component ->
+        on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectRow(player, list.key, row) }
+    }
+}
+
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PLAY) {
+    val firstLogin = CharacterCreator.state(player)?.firstLogin ?: return@on_button
+    CharacterCreator.play(player) ?: return@on_button
+    if (firstLogin || player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) {
+        player.attr[CharacterCreatorRules.CREATOR_PENDING] = false
+        // INTRO-NIEUW/19: Death's Delegate welcomes the new player only after Play! (he waited behind the creator)
+        player.queue {
+            wait(2)
+            gg.rsmod.plugins.content.newplayer.DeathsDelegate.talk(this)
+        }
+    }
+}
+
+// A creator left without Play! (logout, disconnect): nothing of the try-on was saved; drop the preview.
+on_logout { CharacterCreator.discard(player) }
+
+// Relog before Play!: the creator opens again (only accounts that got CREATOR_PENDING as a new account).
+on_login {
+    if (player.attr[gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR] == true) return@on_login
+    if (player.attr[CharacterCreatorRules.CREATOR_PENDING] != true) return@on_login
+    player.queue {
+        wait(2)
+        CharacterCreator.open(player, firstLogin = true)
+    }
+}
+
+// Staff test commands (blok (A) 'Staff: commando om hem te openen').
+on_command("creator", Privilege.ADMIN_POWER) {
+    val first = player.getCommandArgs().firstOrNull() == "new"
+    CharacterCreator.open(player, firstLogin = first)
+}
+on_command("setmember", Privilege.ADMIN_POWER) {
+    val on = player.getCommandArgs().firstOrNull() != "off"
+    player.attr[CharacterCreatorRules.MEMBER78] = on
+    player.message("78 Member: ${if (on) "on" else "off"}")
+}
+on_command("setlegendary", Privilege.ADMIN_POWER) {
+    val on = player.getCommandArgs().firstOrNull() != "off"
+    player.attr[CharacterCreatorRules.LEGENDARY78] = on
+    player.message("78 Legendary Member: ${if (on) "on" else "off"}")
+}
+// Test setup (design screens 2-4): ::creatorpick top|legs|hair|beard|arms|hands <row> [colour] - same as clicking that part, row
+// and colour; the list scrolls like the design (chosen row lowest in view). Proof of the clicks themselves = KLIK in tl.py.
+on_command("creatorpick", Privilege.ADMIN_POWER) {
+    val a = player.getCommandArgs()
+    val part = listOf("skin", "hair", "beard", "top", "arms", "hands", "legs", "looks").indexOf(a.getOrNull(0)?.lowercase())
+    val s = CharacterCreator.state(player) ?: return@on_command
+    if (part !in CharacterCreator.PART_HAIR..CharacterCreator.PART_LEGS) return@on_command
+    CharacterCreator.selectPart(player, part)
+    val key = CharacterCreator.listKey(part, s.female) ?: return@on_command
+    a.getOrNull(1)?.toIntOrNull()?.let { row ->
+        CharacterCreator.selectRow(player, key, row)
+        s.highlighted.remove(key)
+        CharacterCreator.refreshAll(player, s)
+    }
+    a.getOrNull(2)?.toIntOrNull()?.let { CharacterCreator.selectColour(player, CharacterCreator.colourSet(part)!!, it) }
+}
+on_command("creatorcam", Privilege.ADMIN_POWER) {
+    val a = player.getCommandArgs().mapNotNull { it.toIntOrNull() }
+    if (a.isNotEmpty()) CharacterCreator.dollZoom = a[0]
+    if (a.size > 1) CharacterCreator.dollPitch = a[1]
+    CharacterCreator.state(player)?.let { CharacterCreator.refreshAll(player, it) }
+    player.message("creator doll zoom=${CharacterCreator.dollZoom} pitch=${CharacterCreator.dollPitch}")
+}

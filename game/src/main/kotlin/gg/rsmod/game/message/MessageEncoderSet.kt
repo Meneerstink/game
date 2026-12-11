@@ -55,6 +55,7 @@ class MessageEncoderSet {
         put(VarcStringEncoder(), VarcStringMessage::class.java)
         put(PublicChatEncoder(), PublicChatMessage::class.java)
         put(IfSetPlayerHeadEncoder(), IfSetPlayerHeadMessage::class.java)
+        put(IfSetPlayerModelSelfEncoder(), IfSetPlayerModelSelfMessage::class.java)
         put(IfSetNpcHeadEncoder(), IfSetNpcHeadMessage::class.java)
         put(IfSetModelEncoder(), IfSetModelMessage::class.java)
         put(IfSetAnimEncoder(), IfSetAnimMessage::class.java)

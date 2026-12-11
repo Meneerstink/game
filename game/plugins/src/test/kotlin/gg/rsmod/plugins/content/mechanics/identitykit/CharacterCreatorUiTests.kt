@@ -1,0 +1,56 @@
+package gg.rsmod.plugins.content.mechanics.identitykit
+
+import gg.rsmod.game.model.LegendaryLooks
+import gg.rsmod.game.model.SkinColours
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** INTRO-NIEUW/18: the generated window ids fit the tables the server fills them from (gen_layout.py output). */
+class CharacterCreatorUiTests {
+    private val ui = CharacterCreatorUi
+
+    @Test
+    fun `skin rows match the skin tiers`() {
+        val crazyFree = SkinColours.indicesOf(SkinColours.Tier.FREE).count { it >= SkinColours.FIRST_EXTRA }
+        assertEquals(12 + crazyFree, ui.SKIN_FREE_ON.size)
+        assertEquals(ui.SKIN_FREE_ON.size, ui.SKIN_FREE_CLICK.size)
+        assertEquals(SkinColours.indicesOf(SkinColours.Tier.MEMBER).size, ui.SKIN_MEMBER_CLICK.size)
+        assertEquals(SkinColours.indicesOf(SkinColours.Tier.UNLOCK).size, ui.SKIN_UNLOCK_CLICK.size)
+    }
+
+    @Test
+    fun `every playable extra skin has a podium spotlight`() {
+        (SkinColours.indicesOf(SkinColours.Tier.MEMBER) + SkinColours.indicesOf(SkinColours.Tier.UNLOCK) +
+            SkinColours.indicesOf(SkinColours.Tier.FREE).filter { it >= SkinColours.FIRST_EXTRA })
+            .forEach { assertTrue(it in ui.PODIUM_SKIN, "skin $it has no podium") }
+    }
+
+    @Test
+    fun `one look tile per legendary look`() {
+        assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_CLICK.size)
+        assertEquals(LegendaryLooks.LOOKS.size, ui.PODIUM_LOOK.size)
+    }
+
+    @Test
+    fun `style lists are complete and every part maps to a list`() {
+        ui.LISTS.forEach { l ->
+            assertEquals(l.names.size, l.radio.size, l.key)
+            assertEquals(l.names.size, l.text.size, l.key)
+            assertEquals(l.names.size, l.click.size, l.key)
+        }
+        for (female in listOf(false, true)) {
+            for (part in CharacterCreator.PART_HAIR..CharacterCreator.PART_LEGS) {
+                val key = CharacterCreator.listKey(part, female) ?: continue
+                assertTrue(ui.LISTS.any { it.key == key }, key)
+            }
+        }
+        ui.COLOURS.values.forEach { assertEquals(16, it.click.size) }
+    }
+
+    @Test
+    fun `parts and their click areas line up`() {
+        assertEquals(8, ui.PARTS.size)
+        listOf(ui.PART_ON, ui.PART_OFF, ui.PART_TEXT, ui.PART_CLICK).forEach { assertEquals(ui.PARTS.size, it.size) }
+    }
+}

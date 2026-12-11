@@ -1,0 +1,42 @@
+package gg.rsmod.game.tools.importer
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
+
+/** INTRO-NIEUW/26: the Account Management string patch ('View Inbox' -> 'Character customization') is exact and idempotent. */
+class CharacterCreatorInterfaceToolTests {
+    private fun bytes(vararg parts: Any): ByteArray =
+        parts.fold(ByteArray(0)) { acc, p ->
+            acc +
+                when (p) {
+                    is String -> p.toByteArray(Charsets.ISO_8859_1) + 0
+                    is Int -> byteArrayOf(p.toByte())
+                    else -> error(p)
+                }
+        }
+
+    @Test
+    fun `replaces the one string and keeps the bytes around it`() {
+        val before = bytes(255, 4, "View Inbox", 7, 9)
+        val after = CharacterCreatorInterfaceTool.replaceString(before, "View Inbox", "Character customization", "t")
+        assertContentEquals(bytes(255, 4, "Character customization", 7, 9), after)
+    }
+
+    @Test
+    fun `a second run changes nothing`() {
+        val done = bytes(255, 4, "Character customization", 7)
+        assertSame(done, CharacterCreatorInterfaceTool.replaceString(done, "View Inbox", "Character customization", "t"))
+    }
+
+    @Test
+    fun `refuses when the old string is missing or twice`() {
+        assertFailsWith<IllegalStateException> {
+            CharacterCreatorInterfaceTool.replaceString(bytes(255, "Other"), "View Inbox", "Character customization", "t")
+        }
+        assertFailsWith<IllegalStateException> {
+            CharacterCreatorInterfaceTool.replaceString(bytes(255, "View Inbox", "View Inbox"), "View Inbox", "Character customization", "t")
+        }
+    }
+}
