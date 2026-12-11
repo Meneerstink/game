@@ -29,7 +29,14 @@ object CharacterCreatorRules {
     val CREATOR_PENDING = AttributeKey<Boolean>(persistenceKey = "creator_pending")
 
     const val FREE_FALLBACK_SKIN = 0
-    private const val SKIN_COLOUR = 4
+    // INTRO-NIEUW/31: Appearance.colors index 0 is NOT a colour - on the wire it is the low byte of the obj-customisation mask
+    // (cache wearpos: 13 shown slots 0-11 + 14), so the colours are 1-5 (hair, top, legs, feet, skin; makeover mage: skin = 5).
+    // A non-zero colors[0] crashed every client that saw the player (ObjTypeCustomisation NPE).
+    const val HAIR_COLOUR = 1
+    const val TOP_COLOUR = 2
+    const val LEGS_COLOUR = 3
+    const val FEET_COLOUR = 4
+    const val SKIN_COLOUR = 5
 
     fun unlockedSet(mask: Int): Set<Int> =
         SkinColours.indicesOf(SkinColours.Tier.UNLOCK).filterIndexed { bit, _ -> (mask ushr bit) and 1 == 1 }.toSet()
@@ -74,6 +81,7 @@ object CharacterCreatorRules {
         rights: Rights,
     ): Result {
         val colours = choice.colours.copyOf()
+        if (colours.isNotEmpty()) colours[0] = 0
         val skin = colours.getOrElse(SKIN_COLOUR) { FREE_FALLBACK_SKIN }
         val keptSkin = skinAllowed(skin, rights)
         if (!keptSkin && colours.size > SKIN_COLOUR) colours[SKIN_COLOUR] = FREE_FALLBACK_SKIN

@@ -16,14 +16,14 @@ class CharacterCreatorRulesTests {
     private val member = Rights(member = true, legendary = false, unlockedMask = 0)
     private val legendary = Rights(member = false, legendary = true, unlockedMask = 0)
 
-    private fun colours(skin: Int) = intArrayOf(3, 5, 7, 1, skin, 0, 0, 0, 0, 0)
+    private fun colours(skin: Int) = intArrayOf(0, 3, 5, 7, 1, skin, 0, 0, 0, 0, 0)
 
     @Test
     fun `free player trying a member skin falls back to skin 1 and keeps everything else`() {
         val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(13)), free)
-        assertEquals(0, r.colours[4])
+        assertEquals(0, r.colours[5])
         assertFalse(r.keptSkin)
-        assertContentEquals(intArrayOf(3, 5, 7, 1), r.colours.copyOfRange(0, 4))
+        assertContentEquals(intArrayOf(3, 5, 7, 1), r.colours.copyOfRange(1, 5))
         assertContentEquals(plain, r.looks)
     }
 
@@ -31,28 +31,28 @@ class CharacterCreatorRulesTests {
     fun `free crazy colours and the 12 normal skins are kept by everyone`() {
         listOf(0, 7, 11, 28, 29).forEach {
             val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), free)
-            assertEquals(it, r.colours[4])
+            assertEquals(it, r.colours[5])
             assertTrue(r.keptSkin)
         }
     }
 
     @Test
     fun `member keeps member skins, legendary keeps member skins too`() {
-        assertEquals(15, CharacterCreatorRules.finalize(Choice(false, plain, colours(15)), member).colours[4])
-        assertEquals(15, CharacterCreatorRules.finalize(Choice(false, plain, colours(15)), legendary).colours[4])
+        assertEquals(15, CharacterCreatorRules.finalize(Choice(false, plain, colours(15)), member).colours[5])
+        assertEquals(15, CharacterCreatorRules.finalize(Choice(false, plain, colours(15)), legendary).colours[5])
     }
 
     @Test
     fun `candidate and out of range skins are never kept`() {
         val all = Rights(member = true, legendary = true, unlockedMask = 0x3F)
-        listOf(30, 37, 38, 99, -1).forEach { assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), all).colours[4]) }
+        listOf(30, 37, 38, 99, -1).forEach { assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), all).colours[5]) }
     }
 
     @Test
     fun `unlock skins need their own bit`() {
         val one = Rights(member = true, legendary = true, unlockedMask = 0b10) // index 23 Revenant
-        assertEquals(23, CharacterCreatorRules.finalize(Choice(false, plain, colours(23)), one).colours[4])
-        assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(22)), one).colours[4])
+        assertEquals(23, CharacterCreatorRules.finalize(Choice(false, plain, colours(23)), one).colours[5])
+        assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(22)), one).colours[5])
     }
 
     @Test
@@ -71,5 +71,26 @@ class CharacterCreatorRulesTests {
         val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(0), legendaryLook = 2), Rights(true, true, 0))
         assertContentEquals(plain, r.looks)
         assertFalse(r.keptLook)
+    }
+
+    @Test
+    fun `colour slots are 1-5 and colors 0 is always cleared (INTRO-NIEUW 31 client crash)`() {
+        assertEquals(listOf(1, 2, 3, 4, 5), listOf(
+            CharacterCreatorRules.HAIR_COLOUR, CharacterCreatorRules.TOP_COLOUR, CharacterCreatorRules.LEGS_COLOUR,
+            CharacterCreatorRules.FEET_COLOUR, CharacterCreatorRules.SKIN_COLOUR,
+        ))
+        assertEquals(CharacterCreatorRules.HAIR_COLOUR, CharacterCreator.colourSlot("hair"))
+        assertEquals(CharacterCreatorRules.TOP_COLOUR, CharacterCreator.colourSlot("top"))
+        assertEquals(CharacterCreatorRules.LEGS_COLOUR, CharacterCreator.colourSlot("legs"))
+        val bad = colours(0).also { it[0] = 22 }
+        assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, bad), free).colours[0])
+    }
+
+    @Test
+    fun `creator later only in a safe zone (INTRO-NIEUW 32)`() {
+        assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3205, 3416))) // Thessalia, Varrock
+        assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3222, 3218))) // Lumbridge castle
+        assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2914, 3322))) // Makeover Mage: outside Falador
+        assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3100, 3600))) // Wilderness
     }
 }

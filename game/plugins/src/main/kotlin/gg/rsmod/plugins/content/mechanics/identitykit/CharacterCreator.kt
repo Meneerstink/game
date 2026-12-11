@@ -16,7 +16,6 @@ import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.ext.armParam
 import gg.rsmod.plugins.api.ext.closeFullscreenInterface
 import gg.rsmod.plugins.api.ext.fullBodyStyle
-import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.lookupStyle
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openFullscreenInterface
@@ -148,9 +147,9 @@ object CharacterCreator {
 
     fun colourSlot(set: String) =
         when (set) {
-            "hair" -> 0
-            "legs" -> 2
-            else -> 1
+            "hair" -> CharacterCreatorRules.HAIR_COLOUR
+            "legs" -> CharacterCreatorRules.LEGS_COLOUR
+            else -> CharacterCreatorRules.TOP_COLOUR
         }
 
     fun listKey(
@@ -222,10 +221,19 @@ object CharacterCreator {
      * all open this same window with his current look, free. Keuze agent (eigenaar nakijken): not in the Wilderness and
      * not in combat - the window covers the whole game frame.
      */
+    /** INTRO-NIEUW/32: later (Account-knop, Makeover Mage, Thessalia, ::creator) only in a Deadman safe zone (guarded city, POH, ...). */
+    fun laterAllowedAt(tile: gg.rsmod.game.model.Tile): Boolean =
+        gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.contains(tile)
+
     fun openLater(player: Player): Boolean {
         if (isOpen(player)) return false
-        if (player.tile.getWildernessLevel() > 0 || player.timers.has(ACTIVE_COMBAT_TIMER)) {
-            player.message("You can't change your look in the Wilderness or during a fight.")
+        // INTRO-NIEUW/32 (besluit eigenaar 11-12): later alleen in een Deadman-safezone (guarded city), nooit midden in een gevecht.
+        if (!laterAllowedAt(player.tile)) {
+            player.message("You can only change your look in a safe zone.")
+            return false
+        }
+        if (player.timers.has(ACTIVE_COMBAT_TIMER)) {
+            player.message("You can't change your look during a fight.")
             return false
         }
         open(player, firstLogin = false)
@@ -317,7 +325,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (SkinColours.tierOf(index) == null || SkinColours.tierOf(index) == SkinColours.Tier.CANDIDATE) return
-        s.colours[4] = index
+        s.colours[CharacterCreatorRules.SKIN_COLOUR] = index
         s.random = false
         refreshAll(player, s)
     }
@@ -360,7 +368,7 @@ object CharacterCreator {
         fixSleeves(player, s)
         for (set in listOf("hair", "top", "legs")) s.colours[colourSlot(set)] = colourValues(player, set)[rnd.nextInt(16)]
         val skins = if (memberSkinStart) memberSkins else freeSkins(player).toList().drop(12) + memberSkins + unlockSkins
-        s.colours[4] = skins[rnd.nextInt(skins.size)]
+        s.colours[CharacterCreatorRules.SKIN_COLOUR] = skins[rnd.nextInt(skins.size)]
         s.legendaryLook = if (!memberSkinStart && rnd.nextInt(5) == 0) rnd.nextInt(LegendaryLooks.LOOKS.size) else -1
         s.random = true
         if (player.attr[STATE] === s && !memberSkinStart) refreshAll(player, s)
@@ -382,7 +390,7 @@ object CharacterCreator {
         player.addBlock(UpdateBlockType.APPEARANCE)
         player.closeFullscreenInterface()
         if (!result.keptSkin) {
-            player.message("${skinName(player, s.colours[4])} is a 78 Member colour: you play with ${skinName(player, result.colours[4])}.")
+            player.message("${skinName(player, s.colours[CharacterCreatorRules.SKIN_COLOUR])} is a 78 Member colour: you play with ${skinName(player, result.colours[CharacterCreatorRules.SKIN_COLOUR])}.")
         }
         if (!result.keptLook && s.legendaryLook >= 0) {
             player.message("${LegendaryLooks.LOOKS[s.legendaryLook].name} is for 78 Legendary Members: you keep your own look.")
@@ -465,7 +473,7 @@ object CharacterCreator {
         hide(player, Ui.RADIO_FEMALE_ON, !s.female)
         hide(player, Ui.RADIO_FEMALE_OFF, s.female)
         // podium spotlight in the colour of the skin / look
-        val skin = s.colours[4]
+        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         Ui.PODIUM_SKIN.forEach { (index, comp) -> hide(player, comp, !(s.legendaryLook < 0 && index == skin)) }
         Ui.PODIUM_LOOK.forEachIndexed { i, comp -> hide(player, comp, i != s.legendaryLook) }
         // panels
@@ -485,7 +493,7 @@ object CharacterCreator {
         player: Player,
         s: State,
     ) {
-        val skin = s.colours[4]
+        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         var h1 = if (s.random) "Your random look!" else "Your character"
         var h2 = ""
         var h2col = WHITE
@@ -526,7 +534,7 @@ object CharacterCreator {
         s: State,
     ) {
         val rights = CharacterCreatorRules.rights(player)
-        val skin = s.colours[4]
+        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         val lostLook = s.legendaryLook >= 0 && !CharacterCreatorRules.lookAllowed(s.legendaryLook, rights)
         val lostSkin = !CharacterCreatorRules.skinAllowed(skin, rights)
         val (b1, b2) =
@@ -572,7 +580,7 @@ object CharacterCreator {
         player: Player,
         s: State,
     ) {
-        val skin = s.colours[4]
+        val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         val free = freeSkins(player)
         free.forEachIndexed { i, idx ->
             hide(player, Ui.SKIN_FREE_ON[i], idx != skin)

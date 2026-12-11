@@ -281,15 +281,24 @@ class PlayerUpdateBlockSegment(
                         appBuf.put(DataType.SHORT, 0x100 + app.looks[1])
                     }
 
-                    // required for a bit hash that'll determine auras, skillcape colors etc
-                    appBuf.put(DataType.SHORT, 0)
+                    // INTRO-NIEUW/31: cache wearpos shows 13 slots (0-11 and 14 = aura; 12/13 hidden). Slot 14 (empty) and
+                    // then the obj-customisation mask (auras, skillcape colours; 0 = none) are written apart, so that
+                    // colors[0] can never become mask bits (that crashed every client seeing the player: ObjTypeCustomisation
+                    // NPE on a slot without an obj). Same bytes as before whenever colors[0] == 0.
+                    appBuf.put(DataType.BYTE, 0) // slot 14 (aura)
+                    appBuf.put(DataType.SHORT, 0) // customisation mask
                 } else {
                     appBuf.put(DataType.SHORT, -1)
                     appBuf.put(DataType.SHORT, other.getTransmogId())
                 }
 
-                for (i in 0..10) {
-                    val color = max(0, app.colors[i])
+                if (transmog) {
+                    // npc look: after 0xFFFF + npc id the client reads a team byte (no mask); was colors[0], now always 0
+                    appBuf.put(DataType.BYTE, 0)
+                }
+                // the client reads 10 colours = colors[1..10] (hair, top, legs, feet, skin, ...); colors[0] is not a colour
+                for (i in 1..10) {
+                    val color = max(0, app.colors.getOrElse(i) { 0 })
                     appBuf.put(DataType.BYTE, color)
                 }
 
