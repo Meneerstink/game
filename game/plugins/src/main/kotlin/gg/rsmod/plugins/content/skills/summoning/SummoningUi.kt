@@ -561,7 +561,8 @@ object SummoningUi {
         // Script 751 hides 72 never and shows 71 for a pet: 71's growth / hunger texts stay hidden (the v3 cache hides its icons).
         player.setComponentHidden(PANEL, PANEL_FAMILIAR_LAYER, false)
         player.setComponentHidden(PANEL, FollowerDetailsWidgets.METRICS, false)
-        FAMILIAR_ONLY_IN_72.forEach { player.setComponentHidden(PANEL, it, false) }
+        // v3: the old right column (wolf 18, points 41) stays hidden; the time 43 now lives in the values layer 88.
+        FAMILIAR_ONLY_IN_72.forEach { player.setComponentHidden(PANEL, it, it == 18 || it == 41) }
         PET_VALUE_TEXTS.forEach { player.setComponentHidden(PANEL, it, true) }
         (PANEL_CALL + PANEL_DISMISS + PANEL_RENEW + PANEL_TAKE_BOB).forEach { player.setComponentHidden(PANEL, it, false) }
         player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, false)
@@ -594,13 +595,17 @@ object SummoningUi {
         }
         val name = barName(player.world, player.world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId!!)?.name.orEmpty())
         player.setComponentText(PANEL, PANEL_NAME, name)
-        gg.rsmod.plugins.content.quests.tab.N108Ui.fonts(
-            player,
-            PANEL,
-            listOf(PANEL_NAME to if (gg.rsmod.plugins.content.quests.tab.N108Ui.b12(player.world, name) > NAME_BAR_WIDTH) "p11_full" else "b12_full"),
-        )
+        // rb 11-12 08:42: with the old 54 (cache font b12 496) a font message '54,496' left a pet's name bar empty, while the same
+        // component showed the title without one. v3 only switches the font for a name too wide for b12 (and back once after that).
+        val small = gg.rsmod.plugins.content.quests.tab.N108Ui.b12(player.world, name) > NAME_BAR_WIDTH
+        if (small || player.attr[NAME_IN_SMALL_FONT] == true) {
+            gg.rsmod.plugins.content.quests.tab.N108Ui.fonts(player, PANEL, listOf(PANEL_NAME to if (small) "p11_full" else "b12_full"))
+            player.attr[NAME_IN_SMALL_FONT] = small
+        }
         refreshPanelAnimation(player, npcId)
     }
+
+    private val NAME_IN_SMALL_FONT = AttributeKey<Boolean>()
 
     /**
      * FOLLOWER-DETAILS-TAB/08 (design E): a click on a dark button does nothing but say why. Returns true when it was dark.

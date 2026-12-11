@@ -99,7 +99,7 @@ internal object FollowerDetailsStats {
             player.setComponentPosition(panel, Widget.HP_FILL, current.hpFillX, 0)
         }
         if (force || previous == null || previous.combatLevel != current.combatLevel || (previous === EMPTY) != empty) {
-            player.setComponentText(panel, Widget.COMBAT_LEVEL, "Combat lvl: ${if (empty) NOT_AVAILABLE else current.combatLevel ?: "-"}")
+            player.setComponentText(panel, Widget.COMBAT_LEVEL, "Combat lvl: ${if (empty) NOT_AVAILABLE else current.combatLevel ?: if (v3) NOT_AVAILABLE else "-"}")
         }
         if (force || previous?.specialPoints != current.specialPoints) {
             if (!v3) player.setComponentText(panel, Widget.SPECIAL_POINTS, current.specialPoints.toString())
