@@ -50,6 +50,67 @@ class MultilogLimitTests {
     }
 
     @Test
+    fun `a third account on the same PC is refused across distinct IPs`() {
+        val fixture = Fixture()
+        val uid = "12".repeat(24)
+        val first = client("test-one", ip = "192.0.2.10", uid = uid)
+        val third = client("test-three", ip = "192.0.2.12", uid = uid)
+        assertNull(fixture.join(first))
+        assertNull(fixture.join(client("test-two", ip = "192.0.2.11", uid = uid)))
+        assertEquals(LoginResultType.MAX_PLAYERS, fixture.join(third))
+        fixture.players.remove(first)
+        assertNull(fixture.join(third))
+    }
+
+    @Test
+    fun `unknown UIDs never match across IPs and different UIDs on the same IP still count`() {
+        for (unknown in listOf("", "00".repeat(24), "ff".repeat(24))) {
+            val fixture = Fixture()
+            repeat(3) { assertNull(fixture.join(client("test-$it", ip = "192.0.2.${10 + it}", uid = unknown))) }
+        }
+        val fixture = Fixture()
+        assertNull(fixture.join(client("test-one", uid = "01".repeat(24))))
+        assertNull(fixture.join(client("test-two", uid = "02".repeat(24))))
+        assertEquals(LoginResultType.MAX_PLAYERS, fixture.join(client("test-three", uid = "03".repeat(24))))
+    }
+
+    @Test
+    fun `exempt connections neither consume PC slots nor are refused by that limit`() {
+        val config = temporary.newFile().apply { writeText("\"192.0.2.20\" = true\n") }
+        val fixture = Fixture(SimpleWorldVerificationService(config))
+        val uid = "12".repeat(24)
+        val mod = Privilege(1, 0, "Moderator", setOf(Privilege.MOD_POWER))
+        assertNull(fixture.join(client("test-one", uid = uid)))
+        assertNull(fixture.join(client("test-loopback", ip = "127.0.0.1", uid = uid)))
+        assertNull(fixture.join(client("test-staff", ip = "192.0.2.30", rank = mod, uid = uid)))
+        assertNull(fixture.join(client("test-exempt", ip = "192.0.2.20", uid = uid)))
+        assertNull(fixture.join(client("test-two", ip = "192.0.2.11", uid = uid)))
+        assertEquals(LoginResultType.MAX_PLAYERS, fixture.join(client("test-three", ip = "192.0.2.12", uid = uid)))
+        assertNull(fixture.join(client("test-staff2", ip = "192.0.2.31", rank = mod, uid = uid)))
+        assertNull(fixture.join(client("test-loopback2", ip = "::1", uid = uid)))
+        assertNull(fixture.join(client("test-exempt2", ip = "192.0.2.20", uid = uid)))
+    }
+
+    @Test
+    fun `machine ban persists and applies even when the IP or rank is exempt from the cap`() {
+        val uid = "ab".repeat(24)
+        val file = temporary.newFile()
+        val config = temporary.newFile().apply { writeText("\"$address\" = true\n") }
+        val bans = BannedMachines(file)
+        assertTrue(bans.ban(uid.uppercase()))
+        assertEquals(false, bans.ban("ff".repeat(24)))
+        val reloaded = BannedMachines(file)
+        val fixture = Fixture(SimpleWorldVerificationService(config, bannedMachines = reloaded))
+        val mod = Privilege(1, 0, "Moderator", setOf(Privilege.MOD_POWER))
+        val joining = client("test-one", rank = mod, uid = uid)
+        assertEquals(LoginResultType.IP_BAN, fixture.join(joining))
+        assertEquals(LoginResultType.IP_BAN, fixture.join(client("test-loopback", ip = "127.0.0.1", uid = uid)))
+        assertTrue(reloaded.unban(uid))
+        assertEquals(false, BannedMachines(file).isBanned(uid))
+        assertNull(fixture.join(joining))
+    }
+
+    @Test
     fun `staff can join as the third account and take no ordinary slots`() {
         val fixture = Fixture()
         val moderator = Privilege(1, 0, "Moderator", setOf(Privilege.MOD_POWER))
@@ -146,6 +207,7 @@ class MultilogLimitTests {
         name: String,
         ip: String = address,
         rank: Privilege = Privilege.DEFAULT,
+        uid: String = "",
     ): Client {
         val remote = InetSocketAddress(InetAddress.getByName(ip), 12345)
         val socket = mockk<Channel> {
@@ -161,6 +223,7 @@ class MultilogLimitTests {
             every { username } returns name
             every { loginUsername } returns name
             every { privilege } returns rank
+            every { uuid } returns uid
         }
     }
 }

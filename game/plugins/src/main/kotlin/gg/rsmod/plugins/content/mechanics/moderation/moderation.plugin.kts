@@ -7,7 +7,9 @@ import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.game.model.priv.Punishments
 import gg.rsmod.game.plugin.Plugin
 import gg.rsmod.game.service.world.BannedAddresses
+import gg.rsmod.game.service.world.BannedMachines
 import gg.rsmod.game.service.world.BannedPlayers
+import gg.rsmod.net.codec.login.Uid192
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.getCommandArgs
 import gg.rsmod.plugins.api.ext.getInteractingOpcode
@@ -246,6 +248,43 @@ on_command("unipban", Privilege.ADMIN_POWER) {
         Moderation.log(player, "unipban", ip)
     } else {
         player.message("IP $ip is not banned.")
+    }
+}
+
+on_command("pcban", Privilege.ADMIN_POWER) {
+    val argument = player.getCommandArgs().singleOrNull()
+    if (argument == null) {
+        player.message("Usage: ::pcban <online player or PC code>")
+        return@on_command
+    }
+    val target = world.getPlayerForName(argument.replace('_', ' ')) as? Client
+    val uid = Uid192.parse(argument) ?: target?.uuid?.let(Uid192::parse)
+    if (uid == null) {
+        player.message("Enter a PC code or the name of an online player with a known PC code.")
+        return@on_command
+    }
+    val connected = world.players.entries.filterIsInstance<Client>().filter { it.uuid == uid }
+    if (connected.any { !Moderation.mayPunish(player, it) }) {
+        player.message("You can't ban this PC code because it is shared by a protected account.")
+        return@on_command
+    }
+    val added = BannedMachines.world.ban(uid)
+    if (added) Moderation.log(player, "pcban", uid)
+    connected.forEach { kickNow(it) }
+    player.message(if (added) "PC code $uid is banned." else "PC code $uid is already banned.")
+}
+
+on_command("unpcban", Privilege.ADMIN_POWER) {
+    val uid = player.getCommandArgs().singleOrNull()?.let(Uid192::parse)
+    if (uid == null) {
+        player.message("Usage: ::unpcban <PC code>")
+        return@on_command
+    }
+    if (BannedMachines.world.unban(uid)) {
+        player.message("PC code $uid is unbanned.")
+        Moderation.log(player, "unpcban", uid)
+    } else {
+        player.message("PC code $uid is not banned.")
     }
 }
 

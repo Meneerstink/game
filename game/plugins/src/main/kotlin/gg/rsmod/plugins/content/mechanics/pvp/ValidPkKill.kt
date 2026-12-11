@@ -1,7 +1,9 @@
 package gg.rsmod.plugins.content.mechanics.pvp
 
+import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.net.codec.login.Uid192
 import gg.rsmod.util.io.AtomicFiles
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -122,13 +124,9 @@ object ValidPkKill {
     private fun address(p: Player): java.net.InetAddress? =
         ((p as? gg.rsmod.game.model.entity.Client)?.channel?.remoteAddress() as? java.net.InetSocketAddress)?.address
 
-    /**
-     * Audit D-07: the client's machine id ([gg.rsmod.game.model.entity.Client.uuid]), or null when unknown. A blank id is
-     * "unknown", never a match: the 667 login decoder currently always sends "" (`LoginDecoder`), so the id only starts
-     * to bite once the decoder reads a real one.
-     */
+    /** Audit D-07: the client's machine id, or null when unknown. */
     private fun machineId(p: Player): String? =
-        (p as? gg.rsmod.game.model.entity.Client)?.let { runCatching { it.uuid }.getOrNull() }?.takeIf { it.isNotBlank() }
+        (p as? Client)?.uuid?.takeUnless(Uid192::isUnknown)
 
     /**
      * True when both players are the same person by connection: the same client machine id (Audit D-07: whatever the IP -

@@ -58,7 +58,8 @@ class StaffCommandsTests {
         listOf("mute", "unmute", "kick", "teleto", "teletome").forEach {
             assertEquals(Privilege.MOD_POWER, bindings[it], it)
         }
-        listOf("home", "helios", "crown", "teleport", "ban", "unban", "jail", "unjail", "ipban", "unipban").forEach { assertEquals(Privilege.ADMIN_POWER, bindings[it], it) }
+        listOf("home", "helios", "crown", "teleport", "ban", "unban", "jail", "unjail", "ipban", "unipban", "pcban", "unpcban")
+            .forEach { assertEquals(Privilege.ADMIN_POWER, bindings[it], it) }
     }
 
     @Test

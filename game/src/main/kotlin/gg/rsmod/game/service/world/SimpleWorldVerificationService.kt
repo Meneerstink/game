@@ -5,6 +5,7 @@ import gg.rsmod.game.RspsPaths
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.net.codec.login.LoginResultType
+import gg.rsmod.net.codec.login.Uid192
 import mu.KLogging
 import java.io.File
 import java.io.IOException
@@ -16,6 +17,7 @@ import java.net.InetAddress
 class SimpleWorldVerificationService(
     exceptionFile: File = File(RspsPaths.data("cfg/ip_exceptions.toml")),
     private val bannedAddresses: BannedAddresses = BannedAddresses.world,
+    private val bannedMachines: BannedMachines = BannedMachines.world,
 ) : WorldVerificationService {
     private val ipExceptions = loadExceptions(exceptionFile)
 
@@ -26,11 +28,12 @@ class SimpleWorldVerificationService(
         when {
             world.rebootTimer != -1 && world.rebootTimer < World.REJECT_LOGIN_REBOOT_THRESHOLD -> LoginResultType.SERVER_UPDATE
             bannedAddresses.isBanned(client.ipAddress) -> LoginResultType.IP_BAN
+            bannedMachines.isBanned(client.uuid) -> LoginResultType.IP_BAN
             BannedPlayers.isBanned(client.loginUsername) || BannedPlayers.isBanned(client.username) -> LoginResultType.ACCOUNT_BANNED
             world.getPlayerForName(client.username) != null -> LoginResultType.ALREADY_ONLINE
             // PawnList.add starts at index 1. Index 0 is reserved.
             world.players.count() >= world.players.capacity - 1 -> LoginResultType.WORLD_FULL
-            exceedsIpLimit(world, client) -> LoginResultType.MAX_PLAYERS
+            exceedsMultilogLimit(world, client) -> LoginResultType.MAX_PLAYERS
             else -> null
         }
 
@@ -38,11 +41,24 @@ class SimpleWorldVerificationService(
      * LoginWorker checks and registers in the same game-thread job. Registered avatars keep their
      * slots until logout removes them, including during a Deadman disconnect hold.
      */
-    private fun exceedsIpLimit(world: World, client: Client): Boolean {
+    private fun exceedsMultilogLimit(world: World, client: Client): Boolean {
         val ip = client.ipAddress ?: return false
-        if (client.privilege.powers.isNotEmpty() || ip.isLoopbackAddress || ip in ipExceptions) return false
-        return world.players.count { it is Client && it.privilege.powers.isEmpty() && it.ipAddress == ip } >= 2
+        if (isExempt(client, ip)) return false
+        val uid = Uid192.parse(client.uuid)
+        var sameIp = 0
+        var sameUid = 0
+        for (player in world.players.entries) {
+            if (player !is Client) continue
+            val connectedIp = player.ipAddress ?: continue
+            if (isExempt(player, connectedIp)) continue
+            if (connectedIp == ip && ++sameIp >= 2) return true
+            if (uid != null && player.uuid == uid && ++sameUid >= 2) return true
+        }
+        return false
     }
+
+    private fun isExempt(client: Client, ip: InetAddress): Boolean =
+        client.privilege.powers.isNotEmpty() || ip.isLoopbackAddress || ip in ipExceptions
 
     private fun loadExceptions(file: File): Set<InetAddress> {
         if (!file.exists()) return emptySet()

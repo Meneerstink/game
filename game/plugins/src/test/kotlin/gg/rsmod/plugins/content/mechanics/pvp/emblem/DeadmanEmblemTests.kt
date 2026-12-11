@@ -113,11 +113,12 @@ class DeadmanEmblemTests {
 
     @Test
     fun `Audit D-07 - the same machine id is the same person whatever the IP, loopback included`() {
-        val a = client("uuid_a", "ABC-123", "10.0.0.1")
-        val b = client("uuid_b", "ABC-123", "10.0.0.2")
+        val uid = "ab".repeat(24)
+        val a = client("uuid_a", uid, "10.0.0.1")
+        val b = client("uuid_b", uid, "10.0.0.2")
         assertTrue(ValidPkKill.sameAddress(a, b), "same machine, different IP")
-        val c = client("uuid_c", "ABC-123", "127.0.0.1")
-        val d = client("uuid_d", "ABC-123", "127.0.0.1")
+        val c = client("uuid_c", uid, "127.0.0.1")
+        val d = client("uuid_d", uid, "127.0.0.1")
         assertTrue(ValidPkKill.sameAddress(c, d), "loopback with the same machine id is the same person")
         val e = client("uuid_e", "", "127.0.0.1")
         val f = client("uuid_f", "", "127.0.0.1")
@@ -126,6 +127,9 @@ class DeadmanEmblemTests {
         val h = client("uuid_h", "", "10.0.0.9")
         assertTrue(ValidPkKill.sameAddress(g, h), "same remote IP")
         assertFalse(ValidPkKill.sameAddress(a, g), "a blank machine id never matches")
+        for (unknown in listOf("00".repeat(24), "ff".repeat(24))) {
+            assertFalse(ValidPkKill.sameAddress(client("uuid_i", unknown, "10.0.0.1"), client("uuid_j", unknown, "10.0.0.2")))
+        }
     }
 
     @Test
