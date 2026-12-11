@@ -22,8 +22,11 @@ object CharacterCreatorRules {
     /** vrijgespeelde huidkleuren: bit (index - 22) voor de 6 'Unlock in game'-kleuren (index 22-27); hoe vrijspelen = later (eigenaar) */
     val UNLOCKED_SKINS = AttributeKey<Int>(persistenceKey = "unlocked_skins")
 
-    /** true zodra de speler op Play! klikte; tot dan opent de creator bij elke login opnieuw */
-    val CREATOR_DONE = AttributeKey<Boolean>(persistenceKey = "creator_done")
+    /**
+     * true vanaf de eerste login van een NIEUW account tot de speler op Play! klikt; zolang true opent de creator bij elke login
+     * opnieuw (en wacht Death's Delegate). Bestaande spelers hebben hem niet en krijgen de creator dus nooit vanzelf.
+     */
+    val CREATOR_PENDING = AttributeKey<Boolean>(persistenceKey = "creator_pending")
 
     const val FREE_FALLBACK_SKIN = 0
     private const val SKIN_COLOUR = 4
