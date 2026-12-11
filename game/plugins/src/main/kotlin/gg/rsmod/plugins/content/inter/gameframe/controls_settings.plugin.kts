@@ -17,10 +17,19 @@ on_login {
     ControlsSettings.afterMount(player)
 }
 
-// Tabs: Controls = this panel, Audio = the 667 sound window (743), Display = the 667 graphics window (742).
-on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.tab(0)) { ControlsSettings.closeList(player) }
-on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.tab(1)) { player.openInterface(743, InterfaceDestination.MAIN_SCREEN) }
-on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.tab(2)) { player.openInterface(742, InterfaceDestination.MAIN_SCREEN) }
+// SETTINGS-OSRS-ALLSETTINGS (owner 11-12 'precies osrs'): the three tabs switch the panel itself, like OSRS 116 - Controls / Audio /
+// Display content in the same tab (the 667 windows 743 / 742 are no longer opened from here).
+(0 until 3).forEach { tab ->
+    on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.tab(tab)) { ControlsSettings.clickTab(player, tab) }
+}
+on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.LAYOUT_ROW + Ui.ROW_BOX) { ControlsSettings.toggleList(player, Ui.LAYOUT_LIST) }
+Ui.LAYOUT_OPTIONS.indices.forEach { option ->
+    on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.layoutOption(option)) { ControlsSettings.chooseLayout(player, option) }
+}
+// The mute icons and the mouse icon act client-side (onClick clientscripts); their op only gives the OSRS menu text.
+(Ui.AUDIO_ROWS.indices.map { Ui.audioRow(it) + Ui.SLIDER_ICON } + (Ui.ZOOM + Ui.SLIDER_ICON)).forEach { icon ->
+    on_button(interfaceId = Ui.INTERFACE_ID, component = icon) { }
+}
 
 on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.SKULL) { ControlsSettings.toggleSkullPrevention(player) }
 on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.PLAYER_ROW + Ui.ROW_BOX) { ControlsSettings.toggleList(player, Ui.PLAYER_LIST) }
@@ -39,6 +48,6 @@ on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.RUN) {
 on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.HOUSE) { gg.rsmod.plugins.content.areas.poh.HouseOptions.open(player) }
 on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.KEYS) { KeybindingUi.open(player) }
 
-// 10-12 TANDWIEL-MENU-OPSCHONEN (eigenaar, mock v5 B): the bottom button is Chat Setup (982); All Settings (the old tab 261) is gone.
-// 982's Back/close button (982:5) returns here (settings_tab.plugin.kts).
-on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.CHAT_SETUP) { ControlsSettings.openChatSetup(player) }
+// SETTINGS-OSRS-ALLSETTINGS (owner 11-12, klikvraag 'precies OSRS'): the bottom button is All Settings again (OSRS 116:32), on every
+// tab; it opens the OSRS All Settings window (AllSettings), whose Chat category holds Chat Setup (982).
+on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.ALL_SETTINGS) { ControlsSettings.openAllSettings(player) }

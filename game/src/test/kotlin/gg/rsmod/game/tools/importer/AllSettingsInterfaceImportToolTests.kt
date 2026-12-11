@@ -1,0 +1,94 @@
+package gg.rsmod.game.tools.importer
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * SETTINGS-OSRS-ALLSETTINGS (owner 11-12 "a en b ... bouw je ze exact na"): the OSRS All Settings window (interface 1288). The build
+ * must give every component id once, every parent must exist, every row the server clicks must carry an op, and the category ranges
+ * the layout script walks must hold exactly that category's rows. Fonts: fixed 6 px glyphs (the real tool reads the 667 metrics).
+ */
+class AllSettingsInterfaceImportToolTests {
+    private val metrics = AllSettingsInterfaceImportTool.Metrics(ByteArray(256) { 6 })
+    private val comps = AllSettingsInterfaceImportTool.build(AllSettingsInterfaceImportTool.Fonts(494, 495, metrics, metrics))
+    private val byId = comps.associateBy { it.id }
+    private val d = AllSettingsData
+
+    @Test
+    fun `ids are 0 until COUNT and every parent exists`() {
+        assertEquals((0 until d.COUNT).toList(), comps.map { it.id })
+        comps.filter { it.parent != -1 }.forEach { assertTrue("parent of ${it.id}", it.parent in byId) }
+    }
+
+    @Test
+    fun `every working row has a clickable component with an op`() {
+        d.SLOTS.filter { !d.locked(it.row) }.forEach { slot ->
+            val click =
+                when (slot.row.type) {
+                    d.TOGGLE -> slot.holder
+                    d.DROPDOWN -> slot.holder + d.DROPDOWN_CLICK
+                    d.BUTTON -> slot.first
+                    d.KEYBIND -> slot.first + d.KB_CLICK
+                    d.INPUT -> slot.holder + d.INPUT_CLICK
+                    else -> return@forEach
+                }
+            assertTrue("${slot.row.name} op", byId.getValue(click).ops.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun `the working rows exist in the data`() {
+        d.WORKING.forEach { osrs -> assertTrue("osrs $osrs", d.ROWS.any { it.osrs == osrs }) }
+    }
+
+    @Test
+    fun `category ranges hold the row holders of that category`() {
+        d.CATEGORIES.indices.forEach { c ->
+            val range = d.categoryRange(c)
+            d.SLOTS.forEach { slot ->
+                assertEquals("${slot.row.name} in ${d.CATEGORIES[c]}", slot.row.category == c, slot.holder in range)
+                if (slot.row.category == c) assertEquals(d.categoryLayer(c), byId.getValue(slot.holder).parent)
+            }
+        }
+    }
+
+    @Test
+    fun `tabs and the first category start shown`() {
+        assertTrue(!byId.getValue(d.categoryLayer(0)).hidden)
+        (1 until d.CATEGORIES.size).forEach { assertTrue(byId.getValue(d.categoryLayer(it)).hidden) }
+        assertTrue(byId.getValue(d.tab(0) + d.TAB_CLICK).hidden)
+        assertTrue(!byId.getValue(d.tab(1) + d.TAB_CLICK).hidden)
+    }
+
+    @Test
+    fun `scripts encode`() {
+        val scripts = AllSettingsInterfaceImportTool.scripts()
+        assertEquals((5456..5462).toList(), scripts.keys.toList())
+        scripts.values.forEach { assertTrue(it.size > 10) }
+    }
+
+    @Test
+    fun `the fourteen keybind entries sit three per row under the Keybinds header`() {
+        val keybinds = d.SLOTS.filter { it.row.type == d.KEYBIND }
+        assertEquals((16..29).toList(), keybinds.map { it.row.osrs })
+        keybinds.forEachIndexed { i, slot ->
+            assertEquals("column of ${slot.row.name}", i % 3, slot.column)
+            assertEquals(5 + (i % 3) * 132, byId.getValue(slot.first).x)
+        }
+        val restore = d.SLOTS.single { it.row.osrs == 58 }
+        assertEquals("restore keybinds joins the last keybind row", keybinds.last().holder, restore.holder)
+        assertTrue(d.ROWS.none { it.osrs == 412 })
+    }
+
+    @Test
+    fun `the dropdown list holds fourteen options of 20 px in alternating stripes`() {
+        (0 until d.DROPDOWN_OPTIONS).forEach { i ->
+            val o = byId.getValue(d.dropdownOption(i))
+            assertEquals(d.DROPDOWN_LIST, o.parent)
+            assertEquals(20 * i, o.y)
+            assertEquals(if (i % 2 == 0) 220 else 200, o.transparency)
+            assertEquals(listOf("Select"), byId.getValue(d.dropdownOption(i) + 2).ops)
+        }
+    }
+}

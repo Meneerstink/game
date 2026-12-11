@@ -963,9 +963,13 @@ object SystemsSuite : Conformance.Suite {
         // Chat Setup (982): opened from the Controls Settings button, Friends Chat colour 982:75 (value 3), private split 982:52 (value 4),
         // No split 982:41; Back (982:5) returns to Controls Settings 1258.
         val ui = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool
-        Bots.button(a, ui.INTERFACE_ID, ui.CHAT_SETUP)
+        val all = gg.rsmod.game.tools.importer.AllSettingsData
+        Bots.button(a, ui.INTERFACE_ID, ui.ALL_SETTINGS)
         wait(1)
-        run.expectTrue(e, "1258 Chat Setup opens 982", a.interfaces.isVisible(982), "982 visible")
+        run.expectTrue(e, "1258 All Settings opens the OSRS All Settings window", a.interfaces.isVisible(all.INTERFACE_ID), "${all.INTERFACE_ID} visible")
+        Bots.button(a, all.INTERFACE_ID, all.SLOTS.first { it.row.osrs == 107 }.first)
+        wait(1)
+        run.expectTrue(e, "All Settings Chat Setup opens 982", a.interfaces.isVisible(982), "982 visible")
         Bots.button(a, 982, 75)
         Bots.button(a, 982, 52)
         wait(1)

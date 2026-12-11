@@ -20,11 +20,12 @@ object DropWarning {
         world: World,
         item: Item,
         value: (Int) -> Int = { gg.rsmod.plugins.content.mechanics.exchange.GePrice.unit(world, it) },
+        threshold: Long = VALUE_THRESHOLD,
     ): Boolean {
         val def = world.definitions.getNullable(ItemDef::class.java, item.id) ?: return false
         if (!def.tradeable && !def.noted) return true
         if (OpHeld5Handler.dropAs?.invoke(item.id)?.let { it != item.id } == true) return true
-        return value(item.id).toLong() * item.amount >= VALUE_THRESHOLD
+        return value(item.id).toLong() * item.amount >= threshold
     }
 
     fun question(name: String): String = "Are you sure you want to drop your <col=7f0000>$name</col>?"

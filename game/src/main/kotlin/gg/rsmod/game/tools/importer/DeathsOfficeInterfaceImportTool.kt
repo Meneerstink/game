@@ -55,6 +55,9 @@ object DeathsOfficeInterfaceImportTool {
     /** Clientscript argument that the client replaces with the component the hook runs on (667 `event_com`). */
     const val EVENT_COM = -2147483645
 
+    /** Clientscript argument that the client replaces with the mouse x inside the component (667 `event_mousex`). */
+    const val EVENT_MOUSE_X = -2147483647
+
     /** OSRS sprites this tool imports; 667 id = [SPRITE_BASE] + index. */
     val OSRS_SPRITES =
         intArrayOf(
@@ -312,6 +315,12 @@ object DeathsOfficeInterfaceImportTool {
         /** Mouse-over / mouse-leave hooks, same shape as [onLoad] (the OSRS `cc_colour_swapper` text highlight). */
         val onMouseOver: List<Int> = emptyList(),
         val onMouseLeave: List<Int> = emptyList(),
+        /**
+         * SETTINGS-OSRS-ALLSETTINGS: click hooks (legacy hook slots 11 / 12, same shape as [onLoad]) - a client-side click like the OSRS
+         * settings sliders (if_setonclick); [onClickRepeat] runs every cycle while the button stays down over the component (drag).
+         */
+        val onClick: List<Int> = emptyList(),
+        val onClickRepeat: List<Int> = emptyList(),
         /** Graphic drawn mirrored left-right (the OSRS tab pieces reuse one sprite for both sides). */
         val hflip: Boolean = false,
         /** Graphic drawn upside down (OSRS flipV: the keybinding dropdown's down arrow is its up arrow, sprite 316, flipped). */
@@ -426,16 +435,23 @@ object DeathsOfficeInterfaceImportTool {
         o.p1(0) // drag dead time
         o.p1(0) // drag render behaviour
         o.pjstr("") // target verb
-        // 20 hooks (onLoad, onMouseOver, onMouseLeave, .. onVarcstrTransmit; no onOpT for a legacy component): only the first
-        // three are ever set here. An empty hook is a single 0, so components without hover hooks encode exactly as before.
-        listOf(c.onLoad, c.onMouseOver, c.onMouseLeave).forEach { hook ->
+        // 20 hooks (onLoad, onMouseOver, onMouseLeave, onTargetLeave, onTargetEnter, onVarTransmit, onInvTransmit, onStatTransmit,
+        // onTimer, onOp, onMouseRepeat, onClick, onClickRepeat, onRelease, onHold, onDrag, onDragComplete, onScrollWheel,
+        // onVarcTransmit, onVarcstrTransmit; no onOpT for a legacy component - client Component.decode). An empty hook is a single
+        // 0, so components without hooks encode exactly as before.
+        val hooks = MutableList(20) { emptyList<Int>() }
+        hooks[0] = c.onLoad
+        hooks[1] = c.onMouseOver
+        hooks[2] = c.onMouseLeave
+        hooks[11] = c.onClick
+        hooks[12] = c.onClickRepeat
+        hooks.forEach { hook ->
             o.p1(hook.size)
             hook.forEach {
                 o.p1(0) // int argument
                 o.p4(it)
             }
         }
-        repeat(17) { o.p1(0) }
         repeat(5) { o.p1(0) } // transmit lists
         return o.bytes.toByteArray()
     }

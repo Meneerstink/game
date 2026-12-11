@@ -4,7 +4,9 @@ import gg.rsmod.game.message.handler.OpHeld5Handler
 
 /** N215: the drop warning ([DropWarning]) in front of every plain floor drop. */
 OpHeld5Handler.confirm = { player, item, slot ->
-    if (!DropWarning.needsWarning(player.world, item)) {
+    // SETTINGS-OSRS-ALLSETTINGS: All Settings > Warnings > Items (OSRS 'Drop item warning' + its minimum value).
+    val settings = gg.rsmod.plugins.content.inter.gameframe.AllSettings
+    if (!settings.dropWarning(player) || !DropWarning.needsWarning(player.world, item, threshold = settings.dropWarningValue(player))) {
         false
     } else {
         val name = item.getName(player.world.definitions)

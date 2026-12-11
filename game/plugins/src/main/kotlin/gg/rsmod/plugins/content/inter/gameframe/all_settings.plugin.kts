@@ -1,0 +1,30 @@
+package gg.rsmod.plugins.content.inter.gameframe
+
+import gg.rsmod.game.tools.importer.AllSettingsData as D
+
+/*
+ * SETTINGS-OSRS-ALLSETTINGS (owner 11-12): the OSRS All Settings window (interface 1288); AllSettings holds the logic.
+ */
+on_button(interfaceId = D.INTERFACE_ID, component = gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.CLOSE) {
+    AllSettings.closeDropdown(player)
+    player.closeInterface(D.INTERFACE_ID)
+}
+
+D.CATEGORIES.indices.forEach { category ->
+    on_button(interfaceId = D.INTERFACE_ID, component = D.tab(category) + D.TAB_CLICK) { AllSettings.selectCategory(player, category) }
+}
+
+D.SLOTS.forEach { slot ->
+    val click = AllSettings.click(slot) ?: return@forEach
+    on_button(interfaceId = D.INTERFACE_ID, component = click) { AllSettings.clickRow(player, slot) }
+}
+
+(0 until D.DROPDOWN_OPTIONS).forEach { option ->
+    on_button(interfaceId = D.INTERFACE_ID, component = D.dropdownOption(option) + 2) { AllSettings.chooseOption(player, option) }
+}
+on_button(interfaceId = D.INTERFACE_ID, component = D.DROPDOWN_CLOSE) { AllSettings.closeDropdown(player) }
+
+on_button(interfaceId = D.INTERFACE_ID, component = D.HIDE_LOCKED) { AllSettings.toggleHideLocked(player) }
+// Less info (descriptions as tooltips) and the search bar come in the next part of SETTINGS-OSRS-ALLSETTINGS.
+on_button(interfaceId = D.INTERFACE_ID, component = D.LESS_INFO) { AllSettings.clickNotYet(player) }
+on_button(interfaceId = D.INTERFACE_ID, component = D.SEARCH_BAR) { AllSettings.clickNotYet(player) }

@@ -40,18 +40,72 @@ object ControlsSettings {
 
     /** Events + state after the panel is mounted (login, every reopen). */
     fun afterMount(player: Player) {
+        // SETTINGS-OSRS-ALLSETTINGS: the Audio mute icons and the Display mouse icon need their op for the menu text (OSRS 'Mute' /
+        // 'Disable'); what they do runs client-side (onClick clientscripts), the server ignores the click.
         val clickable =
-            (0 until 3).map { Ui.tab(it) } + listOf(Ui.SKULL, Ui.PLAYER_ROW + Ui.ROW_BOX, Ui.NPC_ROW + Ui.ROW_BOX, Ui.CHAT_SETUP) +
+            (0 until 3).map { Ui.tab(it) } + listOf(Ui.SKULL, Ui.PLAYER_ROW + Ui.ROW_BOX, Ui.NPC_ROW + Ui.ROW_BOX, Ui.ALL_SETTINGS) +
                 (0 until 4).map { Ui.button(it) } +
-                Ui.OPTIONS.indices.flatMap { listOf(Ui.option(Ui.PLAYER_LIST, it), Ui.option(Ui.NPC_LIST, it)) }
+                Ui.OPTIONS.indices.flatMap { listOf(Ui.option(Ui.PLAYER_LIST, it), Ui.option(Ui.NPC_LIST, it)) } +
+                Ui.AUDIO_ROWS.indices.map { Ui.audioRow(it) + Ui.SLIDER_ICON } + listOf(Ui.ZOOM + Ui.SLIDER_ICON, Ui.LAYOUT_ROW + Ui.ROW_BOX) +
+                Ui.LAYOUT_OPTIONS.indices.map { Ui.layoutOption(it) }
         clickable.forEach { player.setInterfaceEvents(Ui.INTERFACE_ID, it, -1..-1, OP1) }
         closeList(player)
+        showTab(player, player.attr[SHOWN_TAB] ?: 0)
         render(player)
     }
 
+    /** The tab shown in the panel (0 Controls, 1 Audio, 2 Display); OSRS %settings_side_panel_tab, kept while logged in. */
+    private val SHOWN_TAB = AttributeKey<Int>()
+
+    /**
+     * OSRS settings_side_switch_tab / settings_side_update_tabs: the shown tab gets the tabs_tall 8/9 pieces and no backing, the
+     * others 10/11 with the backing (which holds the hover light); the dark line runs beside the shown tab; one content layer
+     * (Controls / Audio / Display) and its header.
+     */
+    fun showTab(
+        player: Player,
+        tab: Int,
+    ) {
+        val shown = tab.coerceIn(0, 2)
+        player.attr[SHOWN_TAB] = shown
+        closeList(player)
+        (0 until 3).forEach { i ->
+            val t = Ui.tab(i)
+            val on = i == shown
+            player.setComponentHidden(Ui.INTERFACE_ID, t + Ui.TAB_BACKING, on)
+            player.setComponentHidden(Ui.INTERFACE_ID, t + Ui.TAB_HOVER, true)
+            Ui.tabShownSprites(on).forEachIndexed { p, sprite -> player.setComponentSprite(Ui.INTERFACE_ID, t + Ui.TAB_PIECES + p, sprite) }
+            player.setComponentHidden(Ui.INTERFACE_ID, t + Ui.TAB_LINE_LEFT, !on)
+            player.setComponentHidden(Ui.INTERFACE_ID, t + Ui.TAB_LINE_RIGHT, !on)
+        }
+        player.setComponentHidden(Ui.INTERFACE_ID, Ui.MAIN, shown != 0)
+        player.setComponentHidden(Ui.INTERFACE_ID, Ui.AUDIO, shown != 1)
+        player.setComponentHidden(Ui.INTERFACE_ID, Ui.DISPLAY, shown != 2)
+        player.setComponentText(Ui.INTERFACE_ID, Ui.HEADER, Ui.TAB_HEADERS[shown])
+    }
+
+    /** A tab click: OSRS removes the shown tab's op, so a click on it does nothing (the menu here still lists it). */
+    fun clickTab(
+        player: Player,
+        tab: Int,
+    ) {
+        if ((player.attr[SHOWN_TAB] ?: 0) == tab) {
+            closeList(player)
+            return
+        }
+        showTab(player, tab)
+    }
+
+    /** Game client layout (OSRS 116 display_dynamic_setting_1): the client switches (SETWINDOWMODE 1 fixed / 2 resizable). */
+    fun chooseLayout(
+        player: Player,
+        option: Int,
+    ) {
+        closeList(player)
+        player.runClientScript(Ui.LAYOUT_SCRIPT, option + 1, (Ui.INTERFACE_ID shl 16) or (Ui.LAYOUT_ROW + Ui.ROW_VALUE))
+    }
+
     fun render(player: Player) {
-        // Controls tab pressed in, the two window tabs out.
-        (0 until 3).forEach { player.setComponentHidden(Ui.INTERFACE_ID, Ui.tab(it) + Ui.TAB_IN, it != 0) }
         player.setComponentSprite(Ui.INTERFACE_ID, Ui.SKULL_CHECK, if (skullPrevention(player)) Ui.CHECK_ON else Ui.CHECK_OFF)
         player.setComponentText(Ui.INTERFACE_ID, Ui.PLAYER_ROW + Ui.ROW_VALUE, label(player, PLAYER_ATTACK))
         player.setComponentText(Ui.INTERFACE_ID, Ui.NPC_ROW + Ui.ROW_VALUE, label(player, NPC_ATTACK))
@@ -100,6 +154,7 @@ object ControlsSettings {
         player.attr.remove(OPEN_LIST)
         player.setComponentHidden(Ui.INTERFACE_ID, Ui.PLAYER_LIST, true)
         player.setComponentHidden(Ui.INTERFACE_ID, Ui.NPC_LIST, true)
+        player.setComponentHidden(Ui.INTERFACE_ID, Ui.LAYOUT_LIST, true)
     }
 
     fun choose(
@@ -139,6 +194,11 @@ object ControlsSettings {
     const val CHAT_SETUP_INTERFACE = 982
     const val CHAT_SETUP_TAB_VARC = 91
     const val CHAT_SETUP_PRIVATE = 0
+
+    /** SETTINGS-OSRS-ALLSETTINGS: the All Settings button opens the OSRS All Settings window ([AllSettings], interface 1288). */
+    fun openAllSettings(player: Player) {
+        AllSettings.open(player)
+    }
 
     fun openChatSetup(player: Player) {
         closeList(player)
