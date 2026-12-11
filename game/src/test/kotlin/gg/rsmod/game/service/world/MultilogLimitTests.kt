@@ -5,19 +5,31 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.game.service.login.LoginService
+import gg.rsmod.game.service.login.LoginServiceRequest
+import gg.rsmod.net.codec.login.LoginRequest
 import gg.rsmod.net.codec.login.LoginResultType
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import io.netty.channel.Channel
+import io.netty.channel.ChannelFuture
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.util.concurrent.LinkedBlockingQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MultilogLimitTests {
     private val address = "192.0.2.10"
+
+    @get:Rule
+    val temporary = TemporaryFolder()
 
     @Test
     fun `queued registrations share the online limit and logout frees a slot`() {
@@ -74,6 +86,43 @@ class MultilogLimitTests {
         repeat(3) { assertNull(fixture.join(client("test-$it", ip = "127.0.0.1"))) }
         assertEquals(LoginResultType.WORLD_FULL, fixture.join(client("test-four", ip = "127.0.0.1")))
         assertEquals(7, LoginResultType.WORLD_FULL.id)
+    }
+
+    @Test
+    fun `an IP ban persists and blocks the login queue until unbanned`() {
+        val file = temporary.newFile()
+        val ip = InetAddress.getByName(address)
+        assertTrue(BannedAddresses(file).ban(ip))
+        val reloaded = BannedAddresses(file)
+        val login = LoginService(reloaded)
+        login.requests = LinkedBlockingQueue<LoginServiceRequest>()
+        val world = mockk<World>()
+        val socket = client("test-one").channel
+        val request = mockk<LoginRequest> { every { channel } returns socket }
+        every { socket.writeAndFlush(LoginResultType.IP_BAN) } returns mockk<ChannelFuture>(relaxed = true)
+
+        login.addLoginRequest(world, request)
+        verify(exactly = 1) { socket.writeAndFlush(LoginResultType.IP_BAN) }
+        assertTrue(login.requests.isEmpty())
+        assertEquals(26, LoginResultType.IP_BAN.id)
+
+        assertTrue(reloaded.unban(ip))
+        assertEquals(false, BannedAddresses(file).isBanned(ip))
+        login.addLoginRequest(world, request)
+        assertEquals(request, login.requests.poll()?.login)
+    }
+
+    @Test
+    fun `world verification catches an IP ban set after queuing even for staff and IP exceptions`() {
+        val config = temporary.newFile().apply { writeText("\"$address\" = true\n") }
+        val bans = BannedAddresses(temporary.newFile())
+        val fixture = Fixture(SimpleWorldVerificationService(config, bans))
+        val moderator = Privilege(1, 0, "Moderator", setOf(Privilege.MOD_POWER))
+        val joining = client("test-mod", rank = moderator)
+        assertTrue(bans.ban(checkNotNull(joining.ipAddress)))
+
+        assertEquals(LoginResultType.IP_BAN, fixture.join(joining))
+        assertEquals(0, fixture.players.count())
     }
 
     private class Fixture(

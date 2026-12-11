@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Owner 2026-10-10 (staff tools: moderators may kick, mute, ban and jail; admins everything): the moderation rules.
+ * Owner 2026-10-16 (decision 7): moderators may kick and mute. Admins can also ban and jail.
  *
  *  - mute / ban: Void `content.social.report.Mute` / `Ban` - an until time in epoch seconds ([Punishments]); a ban kicks an
  *    online player and is kept by name in [gg.rsmod.game.service.world.BannedPlayers], so offline players can be banned too.

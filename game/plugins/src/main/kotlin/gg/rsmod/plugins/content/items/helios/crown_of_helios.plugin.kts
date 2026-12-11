@@ -952,7 +952,7 @@ suspend fun QueueTask.moreMenu() {
 }
 
 suspend fun QueueTask.moderatorCrownMenu() {
-    when (options("Teleport", "ID Inspector: ${onOff(player.attr[ID_INSPECTOR_ATTR] == true)}", "Kick / ban", "Back", title = "Moderator Crown")) {
+    when (options("Teleport", "ID Inspector: ${onOff(player.attr[ID_INSPECTOR_ATTR] == true)}", "Kick", "Back", title = "Moderator Crown")) {
         1 -> teleportMenu()
         2 -> {
             val enabled = player.attr[ID_INSPECTOR_ATTR] == true
@@ -966,7 +966,7 @@ suspend fun QueueTask.moderatorCrownMenu() {
 }
 
 suspend fun QueueTask.moderatorPlayerManagementMenu() {
-    when (options("Kick a player", "Ban a player", "Back", title = "Moderator actions")) {
+    when (options("Kick a player", "Back", title = "Moderator actions")) {
         1 -> {
             val name = inputString("Kick which player? (username)")
             val target = world.getPlayerForName(name.replace("_", " "))
@@ -976,19 +976,6 @@ suspend fun QueueTask.moderatorPlayerManagementMenu() {
                 target.write(LogoutFullMessage())
                 target.channelClose()
                 player.crownMessage("Kicked <col=42C66C>$name</col>.")
-            }
-            moderatorPlayerManagementMenu()
-        }
-        2 -> {
-            val name = inputString("Ban which player? (username)")
-            if (name.isNotBlank()) {
-                BannedPlayers.ban(name)
-                world.getPlayerForName(name.replace("_", " "))?.let { target ->
-                    target.requestLogout()
-                    target.write(LogoutFullMessage())
-                    target.channelClose()
-                }
-                player.crownMessage("Banned <col=42C66C>$name</col>.")
             }
             moderatorPlayerManagementMenu()
         }

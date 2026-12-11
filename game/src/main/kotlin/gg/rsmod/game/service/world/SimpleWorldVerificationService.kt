@@ -15,6 +15,7 @@ import java.net.InetAddress
  */
 class SimpleWorldVerificationService(
     exceptionFile: File = File(RspsPaths.data("cfg/ip_exceptions.toml")),
+    private val bannedAddresses: BannedAddresses = BannedAddresses.world,
 ) : WorldVerificationService {
     private val ipExceptions = loadExceptions(exceptionFile)
 
@@ -24,6 +25,7 @@ class SimpleWorldVerificationService(
     ): LoginResultType? =
         when {
             world.rebootTimer != -1 && world.rebootTimer < World.REJECT_LOGIN_REBOOT_THRESHOLD -> LoginResultType.SERVER_UPDATE
+            bannedAddresses.isBanned(client.ipAddress) -> LoginResultType.IP_BAN
             BannedPlayers.isBanned(client.loginUsername) || BannedPlayers.isBanned(client.username) -> LoginResultType.ACCOUNT_BANNED
             world.getPlayerForName(client.username) != null -> LoginResultType.ALREADY_ONLINE
             // PawnList.add starts at index 1. Index 0 is reserved.

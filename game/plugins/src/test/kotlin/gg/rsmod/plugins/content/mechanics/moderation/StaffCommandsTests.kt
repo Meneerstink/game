@@ -5,6 +5,7 @@ import gg.rsmod.game.tools.importer.StaffCommandsInterfaceImportTool
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Owner 2026-10-10: the staff command list (::commands) - every command documented, ranks right, filtered by the viewer's rank. */
@@ -52,12 +53,22 @@ class StaffCommandsTests {
     }
 
     @Test
-    fun `the moderation commands and the list itself are moderator commands`() {
+    fun `only admins can ban and jail`() {
         val bindings = literalBindings()
-        listOf("mute", "unmute", "ban", "unban", "jail", "unjail", "kick", "teleto", "teletome").forEach {
+        listOf("mute", "unmute", "kick", "teleto", "teletome").forEach {
             assertEquals(Privilege.MOD_POWER, bindings[it], it)
         }
-        listOf("home", "helios", "crown", "teleport").forEach { assertEquals(Privilege.ADMIN_POWER, bindings[it], it) }
+        listOf("home", "helios", "crown", "teleport", "ban", "unban", "jail", "unjail", "ipban", "unipban").forEach { assertEquals(Privilege.ADMIN_POWER, bindings[it], it) }
+    }
+
+    @Test
+    fun `the moderator Crown can kick but has no ban action`() {
+        val source = File(sources, "gg/rsmod/plugins/content/items/helios/crown_of_helios.plugin.kts").readText()
+        val moderatorMenus = source.substringAfter("suspend fun QueueTask.moderatorCrownMenu()")
+            .substringBefore("suspend fun QueueTask.playerManagementMenu()")
+        assertTrue(moderatorMenus.contains("Kick a player"))
+        assertFalse(moderatorMenus.contains("Ban a player"))
+        assertFalse(moderatorMenus.contains("BannedPlayers.ban("))
     }
 
     @Test
@@ -82,7 +93,7 @@ class StaffCommandsTests {
         val all = StaffCommands.entries(registry, texts)
         val mod = StaffCommands.Rank.MODERATOR
         fun tab(c: StaffCommands.Category) = StaffCommands.visible(all, mod, "", c).map { it.name }.toSet()
-        assertEquals(setOf("kick", "mute", "unmute", "ban", "unban", "jail", "unjail"), tab(StaffCommands.Category.PUNISH))
+        assertEquals(setOf("kick", "mute", "unmute"), tab(StaffCommands.Category.PUNISH))
         assertEquals(setOf("teleto", "teletome"), tab(StaffCommands.Category.TELEPORT))
         assertEquals(setOf("players", "locate"), tab(StaffCommands.Category.PLAYERS))
         assertEquals(setOf("zone", "mypos", "breachinfo", "hotspot"), tab(StaffCommands.Category.INFO))
