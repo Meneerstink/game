@@ -28,6 +28,19 @@ class CharacterCreatorRulesTests {
     }
 
     @Test
+    fun `a tried skin he may not keep falls back to the free skin the creator passes (INTRO-NIEUW 45)`() {
+        // T4 11-12: Skin 8 picked, then Electric Blue tried without member -> he got colour 0 ('Skin 4'), not his Skin 8
+        val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(13)), free, fallbackSkin = 7)
+        assertEquals(7, r.colours[5])
+        assertFalse(r.keptSkin)
+        // a fallback he may not keep himself is never used
+        assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(13)), free, fallbackSkin = 15).colours[5])
+        assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(13)), free, fallbackSkin = 37).colours[5])
+        // a kept skin ignores the fallback
+        assertEquals(11, CharacterCreatorRules.finalize(Choice(false, plain, colours(11)), free, fallbackSkin = 7).colours[5])
+    }
+
+    @Test
     fun `free crazy colours and the 12 normal skins are kept by everyone`() {
         listOf(0, 7, 11, 28, 29).forEach {
             val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), free)
@@ -92,6 +105,10 @@ class CharacterCreatorRulesTests {
         assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3222, 3218))) // Lumbridge castle
         assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2914, 3322))) // Makeover Mage: outside Falador
         assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3100, 3600))) // Wilderness
+        // INTRO-NIEUW/44 (T4 11-12): only places where nothing fights you; raid tiles / Pest Control games are 'safe' for PvP only
+        assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3212, 3424))) // Varrock square
+        assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2661, 2640))) // Pest Control novice lander deck
+        assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3082, 3420))) // Barbarian Village
     }
 
     @Test

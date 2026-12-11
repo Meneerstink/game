@@ -62,6 +62,9 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PLAY) {
 // A creator left without Play! (logout, disconnect): nothing of the try-on was saved; drop the preview.
 on_logout { CharacterCreator.discard(player) }
 
+// INTRO-NIEUW/43 (T4 11-12): death with the creator open (poison, an npc in a safe zone, a test hit) closes it, nothing saved.
+on_player_death_start { CharacterCreator.closeWithoutSaving(player) }
+
 // Relog before Play!: the creator opens again (only accounts that got CREATOR_PENDING as a new account).
 on_login {
     if (player.attr[gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR] == true) return@on_login
@@ -120,8 +123,8 @@ on_command("setlegendary", Privilege.ADMIN_POWER) {
 }
 // INTRO-NIEUW/36 (11-12): ::setunlockskins all|off|<mask> - test only: the 6 unlock-in-game skins (bit i = i-th unlock skin). No
 // content grants them yet (how to earn them = owner), so without this the unlock row could never be tried on a real character.
+// INTRO-NIEUW/48 (eigenaar 11-12 14:5x 'geef me dat ik alles unlock op me anudd account'): ook op live, voor de beheerrang.
 on_command("setunlockskins", Privilege.ADMIN_POWER) {
-    if (System.getProperty("rsps.testServer") != "true") return@on_command
     val arg = player.getCommandArgs().firstOrNull()
     val mask = when (arg) {
         "all", null -> (1 shl CharacterCreator.unlockSkins.size) - 1

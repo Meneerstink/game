@@ -81,6 +81,10 @@ object CharacterCreator {
         var yaw = 0
         var random = false
 
+        /** INTRO-NIEUW/45: the last free skin he clicked here (-1 = none) and the skin he had when it opened */
+        var lastFreeSkin = -1
+        val ownSkin = colours.getOrElse(CharacterCreatorRules.SKIN_COLOUR) { -1 }
+
         /** a row click by the player: that row is in view already, the list must not jump under his mouse */
         var clickedRow = false
 
@@ -235,8 +239,16 @@ object CharacterCreator {
      * all open this same window with his current look, free. INTRO-NIEUW/32 (besluit eigenaar 11-12): only in a Deadman
      * safe zone (guarded city, POH, ...) and never in a fight - the window covers the whole game frame.
      */
+    // INTRO-NIEUW/44 (T4 11-12): NOT GuardedZones.contains - that also counts the ToA/CoX raid tiles, Pest Control games and the
+    // Mimic as 'safe' (no PvP there), but npcs keep hitting while this window covers the whole screen. Only places where
+    // nothing fights you: a guarded city, the player's house, Death's Office, the AFK basement and the raid gathering lobbies.
     fun laterAllowedAt(tile: gg.rsmod.game.model.Tile): Boolean =
-        gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.contains(tile)
+        gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.zoneAt(tile) != null ||
+            gg.rsmod.plugins.content.areas.poh.PlayerHouse.isSafeTile(tile) ||
+            gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea.inOffice(tile) ||
+            gg.rsmod.plugins.content.newplayer.AfkArea.contains(tile) ||
+            gg.rsmod.plugins.content.activity.cox.CoxRaids.inLobby(tile) ||
+            gg.rsmod.plugins.content.activity.toa.ToaMap.inLobby(tile)
 
     fun openLater(player: Player): Boolean {
         if (isOpen(player)) return false
@@ -259,6 +271,17 @@ object CharacterCreator {
         player.attr.remove(STATE)
         player.creatorPreview = null
         player.addBlock(UpdateBlockType.APPEARANCE)
+    }
+
+    /**
+     * INTRO-NIEUW/43 (T4 11-12): dying with the window open - it stayed over the whole screen after the death (only logout
+     * discarded), the try-on preview with it, and his next click pressed Play!. Now: nothing saved, the game screen back.
+     * A first-login creator (CREATOR_PENDING) simply opens again at the next login.
+     */
+    fun closeWithoutSaving(player: Player) {
+        if (!isOpen(player)) return
+        discard(player)
+        player.closeFullscreenInterface()
     }
 
     private fun hash(component: Int) = (Ui.INTERFACE shl 16) or component
@@ -339,6 +362,9 @@ object CharacterCreator {
         val s = state(player) ?: return
         if (SkinColours.tierOf(index) == null || SkinColours.tierOf(index) == SkinColours.Tier.CANDIDATE) return
         s.colours[CharacterCreatorRules.SKIN_COLOUR] = index
+        if (CharacterCreatorRules.skinAllowed(index, CharacterCreatorRules.Rights(member = false, legendary = false, unlockedMask = 0))) {
+            s.lastFreeSkin = index
+        }
         // INTRO-NIEUW/34 (11-12, ontwerpscherm 6): a skin click shows that skin - the Legendary Look goes off, like a row or
         // colour click (it stayed on: Bubblegum was picked but the doll kept Toxic Ankou)
         s.legendaryLook = -1
@@ -390,6 +416,22 @@ object CharacterCreator {
         if (player.attr[STATE] === s && !memberSkinStart) refreshAll(player, s)
     }
 
+    /**
+     * INTRO-NIEUW/45 (T4 11-12, keuze agent - eigenaar nakijken): a tried skin he may not keep fell back to colour 0 ('Skin 4')
+     * - the design says Skin 1, and a player who had picked Skin 8 (or opened later with his own skin) lost it. Now: his last
+     * clicked free skin in this window, else (opened later) the skin he had, else Skin 1 (first of the free row).
+     */
+    fun fallbackSkin(
+        player: Player,
+        s: State,
+        rights: CharacterCreatorRules.Rights,
+    ): Int {
+        if (s.lastFreeSkin >= 0) return s.lastFreeSkin
+        val own = s.ownSkin
+        if (!s.firstLogin && own >= 0 && CharacterCreatorRules.skinAllowed(own, rights)) return own
+        return freeSkins(player).firstOrNull() ?: CharacterCreatorRules.FREE_FALLBACK_SKIN
+    }
+
     /** Play!: keep what he may keep, close, and (first login) hand over to Death's Delegate. */
     fun play(player: Player): CharacterCreatorRules.Result? {
         val s = state(player) ?: return null
@@ -398,6 +440,7 @@ object CharacterCreator {
             CharacterCreatorRules.finalize(
                 CharacterCreatorRules.Choice(s.female, s.looks.copyOf(), s.colours.copyOf(), s.legendaryLook),
                 rights,
+                fallbackSkin(player, s, rights),
             )
         player.attr.remove(STATE)
         player.creatorPreview = null
@@ -515,7 +558,15 @@ object CharacterCreator {
         var h2 = ""
         var h2col = WHITE
         var lock = false
+        // INTRO-NIEUW/46 (T4 11-12, keuze agent - eigenaar nakijken): the lock + 'try it on' only for what he does NOT own; a
+        // Legendary player wearing Toxic Ankou read 'Preview ... try it on!' with a lock (the panel said 'Yours').
+        val rights = CharacterCreatorRules.rights(player)
         when {
+            s.legendaryLook >= 0 && CharacterCreatorRules.lookAllowed(s.legendaryLook, rights) -> {
+                h1 = "Your look: ${LegendaryLooks.LOOKS[s.legendaryLook].name}"
+                h2 = "78 Legendary Member"
+                h2col = GREEN
+            }
             s.legendaryLook >= 0 -> {
                 h1 = "Preview: ${LegendaryLooks.LOOKS[s.legendaryLook].name}"
                 h2 = "Legendary look - try it on!"
@@ -524,11 +575,13 @@ object CharacterCreator {
             }
             SkinColours.tierOf(skin) == SkinColours.Tier.MEMBER -> {
                 h2 = "${skinName(player, skin)} - 78 Member colour"
-                lock = true
+                lock = !CharacterCreatorRules.skinAllowed(skin, rights)
             }
             SkinColours.tierOf(skin) == SkinColours.Tier.UNLOCK -> {
-                h2 = "${skinName(player, skin)} - unlock in game"
-                lock = true
+                val mine = CharacterCreatorRules.skinAllowed(skin, rights)
+                h2 = "${skinName(player, skin)} - ${if (mine) "unlocked" else "unlock in game"}"
+                if (mine) h2col = GREEN
+                lock = !mine
             }
             skin >= SkinColours.FIRST_EXTRA -> {
                 h2 = "${skinName(player, skin)} - free crazy colour"

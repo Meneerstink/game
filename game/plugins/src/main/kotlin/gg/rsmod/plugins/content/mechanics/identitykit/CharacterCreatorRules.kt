@@ -91,15 +91,21 @@ object CharacterCreatorRules {
         }
 
     /** Play!: het uiterlijk dat de speler echt houdt. Nooit een kandidaat-kleur/-look, nooit een index buiten de tabel. */
+    /**
+     * [fallbackSkin] (INTRO-NIEUW/45, T4 11-12): the free skin he plays with when the tried skin is not his - the creator passes
+     * his last clicked free skin, else (opened later) his own skin, else Skin 1 of the design; never a skin he may not keep.
+     */
     fun finalize(
         choice: Choice,
         rights: Rights,
+        fallbackSkin: Int = FREE_FALLBACK_SKIN,
     ): Result {
         val colours = choice.colours.copyOf()
         if (colours.isNotEmpty()) colours[0] = 0
         val skin = colours.getOrElse(SKIN_COLOUR) { FREE_FALLBACK_SKIN }
         val keptSkin = skinAllowed(skin, rights)
-        if (!keptSkin && colours.size > SKIN_COLOUR) colours[SKIN_COLOUR] = FREE_FALLBACK_SKIN
+        val fallback = if (skinAllowed(fallbackSkin, rights)) fallbackSkin else FREE_FALLBACK_SKIN
+        if (!keptSkin && colours.size > SKIN_COLOUR) colours[SKIN_COLOUR] = fallback
         val wantsLook = choice.legendaryLook >= 0
         val keptLook = wantsLook && lookAllowed(choice.legendaryLook, rights)
         val looks = if (keptLook) LegendaryLooks.looksFor(choice.legendaryLook, choice.female) else choice.plainLooks.copyOf()
