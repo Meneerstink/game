@@ -1,194 +1,89 @@
-# Run the first-login section on an unused teamtest account, then the remaining sections as teamtest1.
-# The fixed teamtest1 preset skips the starter flow and has the staff rank needed by the later checks.
-# Override DRAG coordinates for the actual stretched canvas if its size changes.
-NAAM INTRO-NIEUW-43-58-CREATOR-MODAL
-VAR PLAYER=teamtest1
-VAR DRAG_FROM_X=216
-VAR DRAG_TO_X=280
-VAR DRAG_Y=185
-VAR PLAY_X=405
-VAR PLAY_Y=312
+# INTRO-NIEUW/60. Log in with a fresh teamtest account before running this scenario. Window = 512x334 at (4,4).
+NAAM INTRO-NIEUW-60-CREATOR-ONTWERP
+VAR PLAYER=teamtest8060
 SPELER ${PLAYER}
 
-# First login, drag and hover. Click coordinates are logical 765 × 503.
-WACHT 3
-STAP first-login | teststate ${PLAYER} | state:modal=1244 | 3
-KLIK spel 44 213
-KLIK spel 309 87
-MUIS spel 283 290
-WACHT 1
-FOTO 01-first-login-before-drag
-MUIS spel 216 185
-HOOK press ${DRAG_FROM_X} ${DRAG_Y} left
-WACHT 0.6
-HOOK drag ${DRAG_TO_X} ${DRAG_Y} left
-WACHT 0.6
-HOOK release ${DRAG_TO_X} ${DRAG_Y} left
-WACHT 1
-MUIS spel 74 313
-FOTO 02-drag-and-hover
-KLIK spel 157 314
-KLIK spel 273 314
-KLIK spel 56 72
-KLIK spel 354 221
-MUIS spel 285 220
-WACHT 1
-FOTO 03a-selected-colour
-MUIS spel 379 221
-WACHT 1
-FOTO 03b-hovered-colour
-KLIK spel 116 73
-KLIK spel 407 221
-KLIK spel 102 122
-KLIK spel 431 221
-
-# Compare regular and Legendary selections, including a gender change in the preview.
-KLIK spel 22 73
-KLIK spel 344 164
-KLIK spel 105 213
-KLIK spel 44 213
-KLIK spel 105 213
-MUIS spel 310 126
-WACHT 1
-FOTO 04-member-ankou-female
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 44 213
-KLIK spel 309 87
-KLIK spel 85 73
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-KLIK spel 74 313
-WACHT 1
-FOTO 05-randomise-twenty-times
-HOOK click ${PLAY_X} ${PLAY_Y}
-HOOK click ${PLAY_X} ${PLAY_Y}
-WACHT 3
-STAP first-login-play | teststate ${PLAYER} | state:modal=-1 | 3
-
-# Existing Account entry point, free-skin fallback and rights.
-SETUP as ${PLAYER} closeall
-SETUP as ${PLAYER} tele 3212 3424 0
-SETUP as ${PLAYER} unlockall off
-WACHT 3
-KLIK spel 627 485
-WACHT 1
-KLIK spel 580 222
-WACHT 1
-KLIK spel 642 385 | event:ifopen.*1244 | 8
-KLIK spel 309 87
-KLIK spel 310 126
-KLIK spel 405 312 | event:you play with Skin 8 | 6
-SETUP as ${PLAYER} setmember on
-KLIK spel 642 385 | event:ifopen.*1244 | 8
-KLIK spel 344 164
-KLIK spel 405 312 | event:you keep your own look | 6
-SETUP as ${PLAYER} unlockall
-KLIK spel 642 385 | event:ifopen.*1244 | 8
-KLIK spel 344 164
-WACHT 1
-FOTO 06-legendary-owned
-KLIK spel 498 21
-SETUP as ${PLAYER} unlockall off
-STAP admin-unlock-skins | as ${PLAYER} setunlockskins all | event:Unlocked skins mask: 63 | 4
-SETUP as ${PLAYER} setunlockskins off
-
-# Command opens in a safe area, then a teleport during the preview discards it.
-HOOK keys `
-WACHT 0.6
-HOOK keys creator
-HOOK keydown ENTER
-HOOK keyup ENTER
-WACHT 0.6
-HOOK keys `
+STAP first-login-open | teststate ${PLAYER} | state:modal=1244 | 12
+# Warm tan, the state of the approved design
+KLIK spel 427 107
 WACHT 2
-STAP creator-command | teststate ${PLAYER} | state:modal=1244 | 4
-KLIK spel 310 126
-SETUP as ${PLAYER} tele 3082 3420 0
-WACHT 2
-STAP teleported | teststate ${PLAYER} | state:modal=-1 | 3
-KLIK spel 627 485
+FOTO 01-skin-warm-tan-fixed
+# The X: a new player has to confirm first, the window stays open
+KLIK spel 502 17
 WACHT 1
-KLIK spel 642 385 | event:only change your look in a safe zone | 5
-STAP not-in-safe-zone | teststate ${PLAYER} | state:modal=-1 | 3
-HOOK keys `
-WACHT 0.6
-HOOK keys creator
-HOOK keydown ENTER
-HOOK keyup ENTER
-WACHT 0.6
-HOOK keys `
+STAP x-keeps-first-login-open | teststate ${PLAYER} | state:modal=1244 | 3
+# Locked previews: Frost Giant (Deadman unlock), Ghost (78 member)
+KLIK spel 364 177
 WACHT 1
-STAP command-outside-safe-zone | teststate ${PLAYER} | state:modal=-1 | 3
-
-# Thessalia in Varrock opens this same creator.
-SETUP as ${PLAYER} tele 3206 3415 0
-WACHT 4
-STAP thessalia-open | opnpc ${PLAYER} 4 548 | event:ifopen.*1244 | 8
-KLIK spel 498 21
-
-# Check both Makeover Mage entry points. Use real clicks to accept the dialogue offer.
-SETUP as ${PLAYER} tele 2915 3322 0
-WACHT 3
-STAP mage-open | opnpc ${PLAYER} 3 2676 | event:ifopen.*1244 | 8
-KLIK spel 498 21
-SETUP opnpc ${PLAYER} 1 2676
-WACHT 4
-KLIK spel 305 452
-WACHT 2
-KLIK spel 305 452
-WACHT 2
-KLIK spel 264 413
-WACHT 2
-KLIK spel 305 452
-WACHT 2
-KLIK spel 305 452 | event:ifopen.*1244 | 8
-KLIK spel 310 126
+FOTO 02-deadman-unlock-preview
+KLIK spel 364 226
 WACHT 1
-FOTO 07-makeover-mage
-SETUP as ${PLAYER} hit 250
-WACHT 10
-STAP died | teststate ${PLAYER} | state:modal=-1 | 3
-FOTO 08-after-death
-
-# Mode switch preserves the open draft and leaves the chat and tabs visible.
-HOOK keys `
-WACHT 0.6
-HOOK keys creator
-HOOK keydown ENTER
-HOOK keyup ENTER
-WACHT 0.6
-HOOK keys `
-WACHT 2
-STAP open-before-mode-change | teststate ${PLAYER} | state:modal=1244 | 4
+FOTO 03-member-preview
+# Parts
+KLIK spel 80 177
+WACHT 1
+FOTO 04-hair
+KLIK spel 80 213
+WACHT 1
+FOTO 05-top
+KLIK spel 120 100
+KLIK spel 80 195
+WACHT 1
+FOTO 06-female-beard
+KLIK spel 55 100
+# 78 Member tab with the Ankou looks
+KLIK spel 124 40
+WACHT 1
+KLIK spel 388 120
+WACHT 1
+FOTO 07-member-tab-toxic
+KLIK spel 50 40
+KLIK spel 80 157
+WACHT 1
+KLIK spel 88 316
+WACHT 1
+KLIK spel 88 316
+WACHT 1
+FOTO 08-randomise
+KLIK spel 427 107
 HOOK detail wm2
 WACHT 3
 STAP resizable | teststate ${PLAYER} | state:modal=1244 | 4
-FOTO 09-resizable
+FOTO 09-skin-resizable
 HOOK detail wm1
 WACHT 2
 STAP fixed-again | teststate ${PLAYER} | state:modal=1244 | 4
-
-# Logout during a preview, with the regular gameframe Logout button.
-KLIK spel 310 126
-KLIK spel 657 485
+# Warm tan chosen, then a locked 78 member colour tried on: Enter keeps Warm tan
+KLIK spel 427 107
+KLIK spel 364 248
 WACHT 1
-KLIK spel 643 353
+FOTO 10-locked-before-enter
+KLIK spel 424 316
+WACHT 2
+STAP enter-78-deadman | teststate ${PLAYER} | state:modal=-1 | 6
+FOTO 11-entered
+# Opening later, with the Account tab button in a safe zone: random again, in short clothes
+SETUP as ${PLAYER} closeall
+SETUP as ${PLAYER} tele 3222 3218 0
 WACHT 3
-STAP logged-out | online | reply:online 0 | 4
-FOTO 10-logged-out
+FOTO 12-own-look-before
+KLIK spel 627 485
+WACHT 1
+KLIK spel 642 385
+WACHT 2
+STAP later-open | teststate ${PLAYER} | state:modal=1244 | 4
+FOTO 13-later-random-short
+# Porcelain and the X: the own look stays
+KLIK spel 364 107
+WACHT 1
+KLIK spel 502 17
+WACHT 2
+STAP x-closes-later | teststate ${PLAYER} | state:modal=-1 | 4
+FOTO 14-own-look-after-x
+# Enter with the locked start colour: the chat must say 'you play with Warm tan' (the X saved nothing)
+KLIK spel 642 385
+WACHT 2
+KLIK spel 424 316
+WACHT 2
+STAP enter-later | teststate ${PLAYER} | state:modal=-1 | 4
+FOTO 15-enter-later-warm-tan

@@ -61,4 +61,12 @@ class CharacterCreatorUiTests {
         assertEquals(listOf("Skin", "Hair", "Beard", "Top", "Arms", "Hands", "Legs"), ui.PARTS)
         listOf(ui.PART_ON, ui.PART_OFF, ui.PART_TEXT, ui.PART_CLICK).forEach { assertEquals(ui.PARTS.size, it.size) }
     }
+
+    @Test
+    fun `the first look only uses styles that exist in the lists`() {
+        CharacterCreator.START_STYLES.forEach { (key, names) ->
+            val list = CharacterCreator.styleList(key)
+            names.forEach { assertTrue(it in list.names, "$key has no style '$it'") }
+        }
+    }
 }

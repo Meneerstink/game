@@ -208,7 +208,7 @@ object CharacterCreatorInterfaceTool {
                 o.p1(0) // line height: font default
                 o.p1(r.extra["ax"]?.toInt() ?: 0)
                 o.p1(r.extra["ay"]?.toInt() ?: 0)
-                o.p1(1) // shadow (the design draws every text with a 1px black shadow)
+                o.p1(r.extra["shadow"]?.toInt() ?: 1)
                 o.p4(r.extra.getValue("col").toInt(16))
                 o.p1(0) // transparency
             }
@@ -320,9 +320,10 @@ object CharacterCreatorInterfaceTool {
         val apply = "--apply" in args
         val creatorModal = "--creator-modal" in args
         val dir = File(args.firstOrNull { it.startsWith("--dir=") }?.substringAfter('=') ?: DEFAULT_DIR)
-        val previous =
-            args.firstOrNull { it.startsWith("--replace-from-journal=") }?.substringAfter('=')
-                ?.let(LootKeyInterfaceImportTool::journalIntendedSha1s) ?: emptyMap()
+        // Later journals can replace a subset of the original interface (for example just the camera).
+        val previous = args.asSequence().filter { it.startsWith("--replace-from-journal=") }
+            .flatMap { LootKeyInterfaceImportTool.journalIntendedSha1s(it.substringAfter('=')).asSequence() }
+            .associate { it.key to it.value }
         val rows = readLayout(dir)
         val sprites = readSprites(dir)
         if (creatorModal) {
