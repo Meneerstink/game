@@ -233,6 +233,10 @@ class PlayerUpdateBlockSegment(
                     item = equipment[0]
                     if (item != null && item.getDef(other.world.definitions).removeHead) {
                         appBuf.put(DataType.BYTE, 0)
+                    } else if (item != null && gg.rsmod.game.model.LegendaryLooks.isLegendaryKit(other.appearance.looks[0])) {
+                        // INTRO-NIEUW/28: Legendary Look (Ankou-kop) onder een open helm/hoed: de eigen kop-kit blijft (geen
+                        // kapsel-variant in de hair-enums voor kits >= 652); alleen een helm die de kop weghaalt bedekt hem.
+                        appBuf.put(DataType.SHORT, 0x100 + other.appearance.looks[0])
                     } else if (item != null) {
                         appBuf.put(
                             DataType.SHORT,
