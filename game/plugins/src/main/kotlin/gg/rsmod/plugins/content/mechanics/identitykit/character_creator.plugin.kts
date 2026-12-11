@@ -134,6 +134,15 @@ on_command("setunlockskins", Privilege.ADMIN_POWER) {
     player.attr[CharacterCreatorRules.UNLOCKED_SKINS] = mask
     player.message("Unlocked skins mask: $mask")
 }
+// INTRO-NIEUW (eigenaar 11-12 15:0x 'geef me 1 commando dat ik alles unlock'): ::unlockall [off] = 78 Member + 78 Legendary + alle
+// 6 unlock-huiden in een keer (beheerrang, ook live).
+on_command("unlockall", Privilege.ADMIN_POWER) {
+    val on = player.getCommandArgs().firstOrNull() != "off"
+    player.attr[CharacterCreatorRules.MEMBER78] = on
+    player.attr[CharacterCreatorRules.LEGENDARY78] = on
+    player.attr[CharacterCreatorRules.UNLOCKED_SKINS] = if (on) (1 shl CharacterCreator.unlockSkins.size) - 1 else 0
+    player.message(if (on) "Everything unlocked: 78 Member, 78 Legendary and all unlock skins." else "Unlock all: off.")
+}
 // Test setup (design screens 2-4): ::creatorpick top|legs|hair|beard|arms|hands <row> [colour] - same as clicking that part, row
 // and colour; the list scrolls like the design (chosen row lowest in view). Proof of the clicks themselves = KLIK in tl.py.
 on_command("creatorpick", Privilege.ADMIN_POWER) {
