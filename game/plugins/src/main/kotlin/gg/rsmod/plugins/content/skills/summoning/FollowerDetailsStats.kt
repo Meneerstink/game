@@ -66,7 +66,7 @@ internal object FollowerDetailsStats {
 
     /** The combat level shown for [npc]: the summoning table for a familiar, the npc definition for a pet (design F: real data). */
     fun combatLevel(npc: Npc): Int? =
-        SummoningCombatLevels.forNpc(npc.id) ?: npc.def.combatLevel.takeIf { it >= 0 }
+        SummoningCombatLevels.forNpc(npc.id) ?: npc.def.combatLevel.takeIf { it > 0 } // 0 = no combat (667 pets) -> N/A
 
     fun refresh(player: Player, familiar: Npc?, force: Boolean, pet: Npc? = null) {
         if (!enabled(player)) return

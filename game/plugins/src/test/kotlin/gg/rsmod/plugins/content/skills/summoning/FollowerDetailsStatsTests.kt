@@ -72,6 +72,19 @@ class FollowerDetailsStatsTests {
         assertTrue(IfSetPositionMessage((panel shl 16) or FollowerDetailsWidgets.HP_FILL, 0, 0) in messages)
     }
 
+    /** FOLLOWER-DETAILS-TAB/09 sweep 11-12: the 667 pets have combat level 0 in their npc definition - shown as N/A like the OSRS pets. */
+    @Test
+    fun `v3 pet with combat level 0 shows N A`() {
+        mount(FollowerDetailsWidgets.METRICS, FollowerDetailsWidgets.LAST)
+        val pet = mockk<Npc>()
+        every { pet.id } returns 1
+        every { pet.getMaximumLifepoints() } returns 100
+        every { pet.getCurrentLifepoints() } returns 100
+        every { pet.def.combatLevel } returns 0
+        FollowerDetailsStats.refresh(player, null, force = true, pet = pet)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "Combat lvl: ${FollowerDetailsStats.NOT_AVAILABLE}") in messages)
+    }
+
     @Test
     fun `familiar shows current health and fill combat level points and remaining seconds`() {
         mount()
