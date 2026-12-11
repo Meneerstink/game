@@ -1,0 +1,4 @@
+# Each enabled entry exempts one IPv4 or IPv6 address from the online-account limit.
+# The list is read at server startup. Leave it empty unless an exception is needed.
+# "192.0.2.10" = true
+# "2001:db8::10" = true

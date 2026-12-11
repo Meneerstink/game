@@ -10,6 +10,7 @@ import gg.rsmod.game.service.serializer.PlayerSerializerService
 import gg.rsmod.game.system.GameSystem
 import gg.rsmod.net.codec.login.LoginRequest
 import io.netty.channel.Channel
+import java.net.InetSocketAddress
 
 /**
  * A [Player] that is controlled by a human. A [Client] is responsible for
@@ -29,6 +30,9 @@ class Client(
     val channel: Channel,
     world: World,
 ) : Player(world) {
+    /** Keep the address until unregister, including while a disconnected avatar is still in the world. */
+    val ipAddress = (channel.remoteAddress() as? InetSocketAddress)?.address
+
     /**
      * The [System] that will handle [Message]s, write [Message]s and flush the
      * [Channel].
