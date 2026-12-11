@@ -258,6 +258,18 @@ SummoningCombatDefinitions.executableCombatValues.forEach { definition ->
     }
 }
 
+// FOLLOWER-DETAILS-TAB/09 (sweep 11-12): a fighting familiar whose animations are not sourced yet (Albino rat) still has its
+// sourced lifepoints - without a combat def it fell back to the default 100 HP in the Follower Details tab. Only the hitpoints
+// are registered; it still never attacks (FamiliarCombat checks isExecutable).
+SummoningCombatDefinitions.blockedCombatValues.forEach { definition ->
+    listOfNotNull(definition.pouch.npc, definition.combatNpc).distinct().forEach { npcId ->
+        set_combat_def(npcId) {
+            configs { respawnDelay = 0 }
+            stats { hitpoints = definition.hitpoints }
+        }
+    }
+}
+
 val executableCombatNpcIds = SummoningCombatDefinitions.executableCombatValues
     .flatMap { listOfNotNull(it.pouch.npc, it.combatNpc) }
     .distinct()
