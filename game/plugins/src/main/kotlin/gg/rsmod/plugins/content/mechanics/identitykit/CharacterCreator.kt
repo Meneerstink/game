@@ -67,6 +67,22 @@ object CharacterCreator {
     private const val TRY_ON = "6b0a12"
 
     /** INTRO-NIEUW/60: names of the twelve plain skin tones in the order of the free row (the design calls the fourth 'Warm tan') */
+    /**
+     * INTRO-NIEUW/61 (eigenaar 12-12: 'standaard randomized ... korte shorts korte mouwen zodat je makkelijk de skincolours kunt zien'):
+     * the first look is random within these styles. Chosen by the skin-coloured surface of the kit models. Randomise look uses every style.
+     */
+    val START_STYLES =
+        mapOf(
+            "top_m" to listOf("Plain top", "Shirt", "Stitching", "Ragged top", "Two-toned"),
+            "top_f" to listOf("Plain top", "Simple top", "Crop-top", "Ragged top"),
+            "arms_m" to listOf("Regular", "Musclebound"),
+            "arms_f" to listOf("Short sleeves", "Muscly", "Bare arms"),
+            "hands_m" to listOf("Bare arms"),
+            "hands_f" to listOf("Bare arms"),
+            "legs_m" to listOf("Shorts", "Torn trousers", "Ragged breeches"),
+            "legs_f" to listOf("Shorts", "Short skirt", "Skirt", "Layered skirt"),
+        )
+
     val PLAIN_SKIN_NAMES =
         listOf(
             "Porcelain", "Fair", "Peach", "Warm tan", "Tan", "Honey",
@@ -467,7 +483,9 @@ object CharacterCreator {
             if ((part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))) continue
             val key = listKey(part, s.female) ?: continue
             val list = styleList(key)
-            s.looks[lookSlot(part)] = kitOf(player, list, rnd.nextInt(list.names.size))
+            val start = if (memberSkinStart) START_STYLES[key] else null
+            val row = start?.let { list.names.indexOf(it.random()) } ?: rnd.nextInt(list.names.size)
+            s.looks[lookSlot(part)] = kitOf(player, list, row)
         }
         fixSleeves(player, s)
         for (set in listOf("hair", "top", "legs")) s.colours[colourSlot(set)] = colourValues(player, set).random()

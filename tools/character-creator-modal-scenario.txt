@@ -53,7 +53,41 @@ FOTO 09-skin-resizable
 HOOK detail wm1
 WACHT 2
 STAP fixed-again | teststate ${PLAYER} | state:modal=1244 | 4
+# Warm tan chosen, then a locked 78 member colour tried on: Enter keeps Warm tan
+KLIK spel 427 107
+KLIK spel 364 248
+WACHT 1
+FOTO 10-locked-before-enter
 KLIK spel 424 316
 WACHT 2
 STAP enter-78-deadman | teststate ${PLAYER} | state:modal=-1 | 6
-FOTO 10-entered
+FOTO 11-entered
+# Opening later, with the Account tab button in a safe zone
+SETUP as ${PLAYER} closeall
+SETUP as ${PLAYER} tele 3222 3218 0
+WACHT 3
+KLIK spel 627 485
+WACHT 1
+KLIK spel 642 385
+WACHT 2
+STAP later-open | teststate ${PLAYER} | state:modal=1244 | 4
+FOTO 12-later-has-warm-tan
+# Another free colour and the X: nothing is saved
+KLIK spel 364 107
+WACHT 1
+KLIK spel 502 17
+WACHT 2
+STAP x-closes-later | teststate ${PLAYER} | state:modal=-1 | 4
+KLIK spel 642 385
+WACHT 2
+FOTO 13-after-x-still-warm-tan
+# The same colour and Enter: saved
+KLIK spel 364 107
+WACHT 1
+KLIK spel 424 316
+WACHT 2
+STAP enter-later | teststate ${PLAYER} | state:modal=-1 | 4
+KLIK spel 642 385
+WACHT 2
+FOTO 14-after-enter-porcelain
+KLIK spel 502 17
