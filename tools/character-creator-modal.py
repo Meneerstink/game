@@ -14,6 +14,19 @@ GOLD = "#d9a74b"
 TILE = "#503923"
 SWATCH_SIZE = 19
 ANKOU_COLOURS = ("#81a34a", "#77b5d3", "#ac4942", "#d0a444")
+MEMBER_SKINS = (
+    "Toxic Pink", "Toxic Green", "Toxic Yellow", "Electric Blue", "Void", "Aqua Spirit",
+    "Royal Gold", "Ghost", "Hellfire", "Midnight",
+)
+UNLOCK_SKINS = ("Deadman Crimson", "Revenant", "Goblin", "Troll Stone", "Frost Giant", "Shadow")
+COLOUR_NAMES = {
+    1194: ("Slate", "Blue Charcoal", "Dusty Mauve", "Plum", "Soft Black", "Warm Grey", "Steel Grey", "Dark Oxblood",
+           "Stone Grey", "Pine Black", "Pewter", "Olive Grey", "Charcoal", "Smoky Violet", "Mushroom", "Black Plum"),
+    1227: ("Chestnut", "Walnut", "Deep Mahogany", "Sandstone", "Dark Olive", "Dark Khaki", "Blue Slate", "Dark Indigo",
+           "Juniper", "Iron Grey", "Dark Moss", "Black Cherry", "Taupe", "Olive Charcoal", "Umber", "Soot"),
+    1260: ("Dark Auburn", "Crimson", "Copper Red", "Rosewood", "Honey Brown", "Golden Blond", "Ginger", "Chestnut",
+           "Dark Brown", "Bronze", "Fern Green", "Emerald", "Dark Teal", "Indigo", "Teal", "Sky Blue"),
+}
 
 
 def build(base, output):
@@ -184,16 +197,17 @@ def build(base, output):
         x, y = 296 + (index % 7) * 29, 54 + (index // 7) * 21
         swatch(136 + index * 2, x, y, selected=True)
         swatch(137 + index * 2, x, y)
-        place(1403 + index, x, y, SWATCH_SIZE, SWATCH_SIZE, ops=f"Select Skin {index + 1}")
+        name = f"Skin {index + 1}" if index < 12 else ("Periwinkle", "Bubblegum")[index - 12]
+        place(1403 + index, x, y, SWATCH_SIZE, SWATCH_SIZE, ops=f"Select {name}")
 
     place(164, 296, 100, 9, 10)
     place(165, 309, 97, 91, 16)
     place(166, 403, 98, 91, 14)
-    for index in range(10):
+    for index, name in enumerate(MEMBER_SKINS):
         x, y = 296 + index * 20, 115
         swatch(167 + index * 2, x, y)
         outline(168 + index * 2, x + 1, y + 1, 17, 17)
-        place(1417 + index, x, y, SWATCH_SIZE, SWATCH_SIZE)
+        place(1417 + index, x, y, SWATCH_SIZE, SWATCH_SIZE, ops=f"Try on {name}")
 
     place(1298, 0, 0, WIDTH, HEIGHT, parent=133, hidden=False)
     place(1299, 296, 137, 201, 15, text="Legendary looks", font="p11")
@@ -217,14 +231,15 @@ def build(base, output):
     place(187, 296, 197, 9, 9)
     place(188, 309, 194, 110, 16)
     place(189, 421, 195, 72, 14)
-    for index in range(6):
+    for index, name in enumerate(UNLOCK_SKINS):
         x, y = 296 + index * 29, 211
         swatch(190 + index * 2, x, y)
         outline(191 + index * 2, x + 1, y + 1, 17, 17)
-        place(1427 + index, x, y, SWATCH_SIZE, SWATCH_SIZE)
+        place(1427 + index, x, y, SWATCH_SIZE, SWATCH_SIZE, ops=f"Try on {name}")
     place(202, 296, 235, 202, 1, "rect", col="80603D")
-    for index, y in ((203, 238), (204, 252), (205, 266), (206, 279)):
-        place(index, 296, y, 202, 14, font="p11")
+    place(203, 296, 237, 202, 16, font="b12", ax=1)
+    for index, y in ((204, 254), (205, 267), (206, 280)):
+        place(index, 296, y, 202, 14, font="p11", ax=1)
 
     place(207, 0, 0, WIDTH, HEIGHT)
     place(208, 296, 38, 202, 16)
@@ -245,11 +260,11 @@ def build(base, output):
     place(1193, 296, 191, 202, 16)
     for panel, first_click in ((1194, 1433), (1227, 1449), (1260, 1465)):
         place(panel, 0, 0, WIDTH, HEIGHT)
-        for index in range(16):
+        for index, name in enumerate(COLOUR_NAMES[panel]):
             x, y = 296 + (index % 8) * 25, 206 + (index // 8) * 21
             swatch(panel + 1 + index * 2, x, y, selected=True)
             swatch(panel + 2 + index * 2, x, y)
-            place(first_click + index, x, y, SWATCH_SIZE, SWATCH_SIZE, ops="Select colour")
+            place(first_click + index, x, y, SWATCH_SIZE, SWATCH_SIZE, ops=f"Select {name}")
     place(1293, 296, 247, 202, 1, "rect", col="80603D")
     for index, y in ((1294, 249), (1295, 260), (1296, 271), (1297, 282)):
         place(index, 296, y, 202, 14, font="p11")

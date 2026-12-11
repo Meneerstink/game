@@ -60,7 +60,7 @@ object CharacterCreator {
     const val READY_ANIM = 808
 
     /** doll camera (IF_SETANGLE): measured against the design in the testclient (INTRO-NIEUW logboek) */
-    var dollZoom = 710
+    var dollZoom = 675
     var dollPitch = 0
     const val YAW_STEP = 256
 

@@ -83,7 +83,7 @@ on_login {
 // Staff test commands (blok (A) 'Staff: commando om hem te openen').
 on_command("creator", Privilege.ADMIN_POWER) {
     val first = player.getCommandArgs().firstOrNull() == "new"
-    CharacterCreator.open(player, firstLogin = first)
+    if (first) CharacterCreator.open(player, firstLogin = true) else CharacterCreator.openLater(player)
 }
 // INTRO-NIEUW/31 (test server only): ::creatorbot <name> - another player (a toabot without a client) gets a random look and
 // presses Play! (member + legendary on, so every random choice is kept): the CALLER's client then draws a real random look of
