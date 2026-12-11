@@ -1,10 +1,12 @@
 package gg.rsmod.plugins.content.mechanics.moderation
 
 import gg.rsmod.game.message.impl.LogoutFullMessage
+import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.game.model.priv.Punishments
 import gg.rsmod.game.plugin.Plugin
+import gg.rsmod.game.service.world.BannedAddresses
 import gg.rsmod.game.service.world.BannedPlayers
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.getCommandArgs
@@ -15,8 +17,8 @@ import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.game.tools.importer.StaffCommandsInterfaceImportTool as Ui
 
 /*
- * Owner 2026-10-10 staff tools: moderators may kick, mute, ban and jail (plus ::teleto / ::teletome and the command list);
- * admins everything; the owner keeps his own commands. Rules: Moderation.kt (Void Mute/Ban, Novite jail). Player names with a
+ * Owner 2026-10-16 (decision 7): moderators may kick and mute; bans and jail require admin. The command list and moderator
+ * teleports are unchanged. Rules: Moderation.kt (Void Mute/Ban, Novite jail). Player names with a
  * space are typed with an underscore, as in every other command.
  */
 
@@ -165,7 +167,7 @@ on_command("unmute", Privilege.MOD_POWER) {
 
 // ---- ban (online or offline, by name) ----------------------------------------------------------------------------------
 
-on_command("ban", Privilege.MOD_POWER) {
+on_command("ban", Privilege.ADMIN_POWER) {
     val args = player.getCommandArgs()
     val name = targetName() ?: run {
         player.message("Usage: ::ban <player> <hours> <reason> (0 hours = permanent)")
@@ -194,7 +196,7 @@ on_command("ban", Privilege.MOD_POWER) {
     Moderation.log(player, "ban", name, "${if (hours <= 0) "permanent" else "$hours h"} - $reason")
 }
 
-on_command("unban", Privilege.MOD_POWER) {
+on_command("unban", Privilege.ADMIN_POWER) {
     val name = targetName() ?: run {
         player.message("Usage: ::unban <player>")
         return@on_command
@@ -207,9 +209,49 @@ on_command("unban", Privilege.MOD_POWER) {
     }
 }
 
+// ---- IP ban (Novite: use the target's connected address; no offline save lookup) -------------------------------------
+
+on_command("ipban", Privilege.ADMIN_POWER) {
+    val argument = player.getCommandArgs().singleOrNull()
+    if (argument == null) {
+        player.message("Usage: ::ipban <online player or IP>")
+        return@on_command
+    }
+    val target = world.getPlayerForName(argument.replace('_', ' ')) as? Client
+    val address = BannedAddresses.parse(argument) ?: target?.ipAddress
+    if (address == null) {
+        player.message("Enter an IP address or the name of an online player.")
+        return@on_command
+    }
+    if (world.players.any { it is Client && it.ipAddress == address && !Moderation.mayPunish(player, it) }) {
+        player.message("You can't ban this address because it is shared by a protected account.")
+        return@on_command
+    }
+    val ip = address.hostAddress
+    val added = BannedAddresses.world.ban(address)
+    if (added) Moderation.log(player, "ipban", ip)
+    world.players.forEach { if (it is Client && it.ipAddress == address) kickNow(it) }
+    player.message(if (added) "IP $ip is banned." else "IP $ip is already banned.")
+}
+
+on_command("unipban", Privilege.ADMIN_POWER) {
+    val address = player.getCommandArgs().singleOrNull()?.let { BannedAddresses.parse(it) }
+    if (address == null) {
+        player.message("Usage: ::unipban <IP address>")
+        return@on_command
+    }
+    val ip = address.hostAddress
+    if (BannedAddresses.world.unban(address)) {
+        player.message("IP $ip is unbanned.")
+        Moderation.log(player, "unipban", ip)
+    } else {
+        player.message("IP $ip is not banned.")
+    }
+}
+
 // ---- jail (Novite JailCommand / JailControler) ------------------------------------------------------------------------
 
-on_command("jail", Privilege.MOD_POWER) {
+on_command("jail", Privilege.ADMIN_POWER) {
     val target = onlineTarget("::jail <player> <hours> (0 = until ::unjail)") ?: return@on_command
     if (!mayPunish(target)) return@on_command
     val hours = player.getCommandArgs().getOrNull(1)?.toIntOrNull() ?: 1
@@ -220,7 +262,7 @@ on_command("jail", Privilege.MOD_POWER) {
     Moderation.log(player, "jail", target.username, if (hours <= 0) "until unjail" else "$hours h")
 }
 
-on_command("unjail", Privilege.MOD_POWER) {
+on_command("unjail", Privilege.ADMIN_POWER) {
     val target = onlineTarget("::unjail <player>") ?: return@on_command
     if (!Punishments.isJailed(target)) {
         player.message("${target.username} is not jailed.")

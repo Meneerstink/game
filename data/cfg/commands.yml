@@ -797,7 +797,7 @@
   description: "Dev tool: visit fixed places and save client screenshots for visual comparison."
   example: "::visualtour lumbridge"
 - name: ban
-  rank: moderator
+  rank: admin
   category: punish
   usage: "::ban <player> <hours> <reason>"
   description: "Ban a player from logging in for N hours (0 = permanent)."
@@ -818,7 +818,7 @@
   description: "Open the staff command list: click a command to run it (it asks for arguments), right-click Info for its example; tabs Recent and Gear."
   example: "::mod tele"
 - name: jail
-  rank: moderator
+  rank: admin
   category: punish
   usage: "::jail <player>"
   description: "Send a player to jail; they cannot teleport or walk out."
@@ -848,13 +848,13 @@
   description: "Teleport an online player to you."
   example: "::teletome anudd"
 - name: unban
-  rank: moderator
+  rank: admin
   category: punish
   usage: "::unban <player>"
   description: "Lift a player's ban."
   example: "::unban anudd"
 - name: unjail
-  rank: moderator
+  rank: admin
   category: punish
   usage: "::unjail <player>"
   description: "Release a player from jail."
@@ -865,6 +865,18 @@
   usage: "::unmute <player>"
   description: "Lift a player's mute."
   example: "::unmute anudd"
+- name: ipban
+  rank: admin
+  category: punish
+  usage: "::ipban <online player or IP>"
+  description: "Ban an IP address until unbanned and disconnect its players."
+  example: "::ipban 192.0.2.10"
+- name: unipban
+  rank: admin
+  category: punish
+  usage: "::unipban <IP address>"
+  description: "Lift the ban on an IP address."
+  example: "::unipban 192.0.2.10"
 - name: blackjack
   rank: player
   usage: "::blackjack"

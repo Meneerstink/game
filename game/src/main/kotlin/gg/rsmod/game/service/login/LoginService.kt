@@ -11,6 +11,7 @@ import gg.rsmod.game.service.GameService
 import gg.rsmod.game.service.Service
 import gg.rsmod.game.service.rsa.RsaService
 import gg.rsmod.game.service.serializer.PlayerSerializerService
+import gg.rsmod.game.service.world.BannedAddresses
 import gg.rsmod.game.service.world.SimpleWorldVerificationService
 import gg.rsmod.game.service.world.WorldVerificationService
 import gg.rsmod.game.system.GameSystem
@@ -23,6 +24,7 @@ import gg.rsmod.util.io.IsaacRandom
 import io.netty.channel.Channel
 import io.netty.channel.ChannelFutureListener
 import mu.KLogging
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
@@ -33,7 +35,9 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * @author Tom <rspsmods@gmail.com>
  */
-class LoginService : Service {
+class LoginService(
+    private val bannedAddresses: BannedAddresses = BannedAddresses.world,
+) : Service {
     /**
      * The [PlayerSerializerService] implementation that will be used to decode
      * and encode the player data.
@@ -119,6 +123,12 @@ class LoginService : Service {
         world: World,
         request: LoginRequest,
     ) {
+        // Check before the serializer can create an account. World verification checks again in case
+        // an admin banned the address while this request was waiting to register.
+        if (bannedAddresses.isBanned(remoteIp(request.channel))) {
+            reject(request.channel, LoginResultType.IP_BAN)
+            return
+        }
         if ((requestCounter.incrementAndGet() and 0xFF) == 0) {
             throttle.purge()
         }
@@ -199,8 +209,9 @@ class LoginService : Service {
 
     companion object : KLogging() {
         /** The remote IP address of [channel], or its string form when it has none (tests, embedded channels). */
-        fun ipOf(channel: Channel): String =
-            (channel.remoteAddress() as? InetSocketAddress)?.address?.hostAddress ?: channel.remoteAddress()?.toString() ?: "unknown"
+        fun remoteIp(channel: Channel): InetAddress? = (channel.remoteAddress() as? InetSocketAddress)?.address
+
+        fun ipOf(channel: Channel): String = remoteIp(channel)?.hostAddress ?: channel.remoteAddress()?.toString() ?: "unknown"
 
         /** Sends a login result code and closes the channel (the handshake encoder writes [LoginResultType]s). */
         fun reject(
