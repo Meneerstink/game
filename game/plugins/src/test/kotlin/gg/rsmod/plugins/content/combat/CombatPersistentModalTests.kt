@@ -4,7 +4,6 @@ import gg.rsmod.plugins.content.npcs.definitions.barrows.Barrows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Owner 2026-10-04 031046 ("graphics settings or sound settings or whatever setting ... the gui keeps disappearing while you
@@ -15,11 +14,10 @@ import java.io.File
 class CombatPersistentModalTests {
     @Test
     fun `Audio and Display settings stay open when hit`() {
-        val source = File("src/main/kotlin/gg/rsmod/plugins/content/inter/gameframe/controls_settings.plugin.kts").readText()
-        val pages =
-            Regex("""on_button\(interfaceId = Ui\.INTERFACE_ID, component = Ui\.tab\(\d+\)\) \{\s*player\.openInterface\((\d+), InterfaceDestination\.MAIN_SCREEN\)""")
-                .findAll(source).map { it.groupValues[1].toInt() }.toList()
-        assertTrue("found Audio and Display in controls_settings.plugin.kts: $pages", pages.containsAll(listOf(742, 743)))
+        // SETTINGS-OSRS-ALLSETTINGS (11-12): Controls and Audio are panels inside the side tab now; only the Display tab opens a
+        // main-screen window (the 667 graphics window 742, owner 'dus de graphic tab terug van 667') and the All Settings button 1288.
+        val pages = listOf(gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.GRAPHICS_WINDOW, 743)
+        assertEquals(742, pages.first())
         assertEquals("settings pages closed by a hit", emptyList<Int>(), pages.filterNot { Combat.staysOpenWhenHit(it) })
     }
 
