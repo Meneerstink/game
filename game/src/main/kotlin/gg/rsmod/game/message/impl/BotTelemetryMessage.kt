@@ -12,8 +12,6 @@ data class EventMouseClickMessage(
     val rightClick: Boolean,
 ) : BotTelemetryMessage
 
-data class EventMouseMoveMessage(val samples: List<MouseMovementSample>) : BotTelemetryMessage
-
 /** x and y are either relative deltas or absolute coordinates, with (-1, -1) meaning outside the canvas. */
 data class MouseMovementSample(
     val x: Int,
