@@ -9,16 +9,21 @@ import gg.rsmod.game.model.Appearance
 import gg.rsmod.game.model.Gender
 import gg.rsmod.game.model.LegendaryLooks
 import gg.rsmod.game.model.SkinColours
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
+import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.sync.block.UpdateBlockType
+import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.armParam
-import gg.rsmod.plugins.api.ext.closeFullscreenInterface
+import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.fullBodyStyle
 import gg.rsmod.plugins.api.ext.lookupStyle
 import gg.rsmod.plugins.api.ext.message
-import gg.rsmod.plugins.api.ext.openFullscreenInterface
+import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.isInterfaceVisible
 import gg.rsmod.plugins.api.ext.setComponentAnim
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentPosition
@@ -32,8 +37,7 @@ import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
  * INTRO-NIEUW/18-19: the Character Creator v3.1 (GOEDGEKEURDE-ONTWERPEN blok CHARACTER-CREATOR-V31 (A)-(K)), Void-634 pattern
  * (modal/CharacterCreation.kt): every choice lives in a [State] attribute (not saved) and is shown on the player's own model
  * through [Player.creatorPreview] (only his own client sees it); [play] decides what he keeps (CharacterCreatorRules.finalize)
- * and is the only place that changes - and so saves - his appearance. The window is interface [Ui.INTERFACE] on the whole
- * game frame (openFullscreenInterface); there is no close button, only Play!.
+ * and is the only place that changes and saves the appearance. Interface [Ui.INTERFACE] uses the main gameframe modal.
  *
  * Choices of the agent (owner to review, INTRO-NIEUW punten): Beard/Arms/Hands use the Top/Hair layout (list + colours);
  * a full-body top keeps its own sleeves (Arms/Hands rows do nothing, info line says so); women have no beard; Randomise
@@ -47,7 +51,6 @@ object CharacterCreator {
     const val PART_ARMS = 4
     const val PART_HANDS = 5
     const val PART_LEGS = 6
-    const val PART_LOOKS = 7
 
     /** makeover mage skin order (button i -> palette index): the 12 normal skins of the 'free' row */
     const val MAGE_SKIN_ENUM = 748
@@ -57,7 +60,7 @@ object CharacterCreator {
     const val READY_ANIM = 808
 
     /** doll camera (IF_SETANGLE): measured against the design in the testclient (INTRO-NIEUW logboek) */
-    var dollZoom = 760
+    var dollZoom = 710
     var dollPitch = 0
     const val YAW_STEP = 256
 
@@ -75,6 +78,8 @@ object CharacterCreator {
         val looks: IntArray,
         val colours: IntArray,
         val firstLogin: Boolean,
+        val origin: Tile,
+        var displayMode: DisplayMode,
     ) {
         var part = PART_SKIN
         var legendaryLook = -1
@@ -94,6 +99,7 @@ object CharacterCreator {
     }
 
     val STATE = AttributeKey<State>()
+    val POSITION_CHECK = TimerKey()
 
     fun state(player: Player): State? = player.attr[STATE]
 
@@ -218,8 +224,10 @@ object CharacterCreator {
         player: Player,
         firstLogin: Boolean,
     ) {
+        closeWithoutSaving(player)
         val a = player.appearance
-        val state = State(a.gender == Gender.FEMALE, a.looks.copyOf(), a.colors.copyOf(), firstLogin)
+        val state =
+            State(a.gender == Gender.FEMALE, a.looks.copyOf(), a.colors.copyOf(), firstLogin, player.tile, player.interfaces.displayMode)
         LegendaryLooks.lookOf(a.looks, state.female)?.let { look ->
             // wearing a Legendary Look: the creator edits his plain kits underneath - fall back to the defaults
             state.legendaryLook = look.index
@@ -228,27 +236,44 @@ object CharacterCreator {
         }
         player.attr[STATE] = state
         if (firstLogin) randomise(player, state, memberSkinStart = true)
-        player.openFullscreenInterface(Ui.INTERFACE)
+        mount(player, state)
+        player.timers[POSITION_CHECK] = 1
+    }
+
+    private fun mount(player: Player, state: State) {
+        player.openInterface(Ui.INTERFACE, InterfaceDestination.MAIN_SCREEN)
         player.write(IfSetPlayerModelSelfMessage(hash(Ui.DOLL)))
         player.setComponentAnim(Ui.INTERFACE, Ui.DOLL, READY_ANIM)
+        hide(player, Ui.EXIT_TEXT, state.firstLogin)
+        hide(player, Ui.CLICK_EXIT, state.firstLogin)
+        sendCamera(player, state)
         refreshAll(player, state)
     }
 
     /**
      * Opening later (blok (I), punt 25-27): Account Management 'Character customization', the Makeover Mage and Thessalia
      * all open this same window with his current look, free. INTRO-NIEUW/32 (besluit eigenaar 11-12): only in a Deadman
-     * safe zone (guarded city, POH, ...) and never in a fight - the window covers the whole game frame.
+     * safe zone (guarded city, POH, ...) and never in a fight.
      */
     // INTRO-NIEUW/44 (T4 11-12): NOT GuardedZones.contains - that also counts the ToA/CoX raid tiles, Pest Control games and the
     // Mimic as 'safe' (no PvP there), but npcs keep hitting while this window covers the whole screen. Only places where
     // nothing fights you: a guarded city, the player's house, Death's Office, the AFK basement and the raid gathering lobbies.
-    fun laterAllowedAt(tile: gg.rsmod.game.model.Tile): Boolean =
+    fun laterAllowedAt(tile: Tile): Boolean =
         gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.zoneAt(tile) != null ||
+            inMakeoverMageHouse(tile) ||
             gg.rsmod.plugins.content.areas.poh.PlayerHouse.isSafeTile(tile) ||
             gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea.inOffice(tile) ||
             gg.rsmod.plugins.content.newplayer.AfkArea.contains(tile) ||
             gg.rsmod.plugins.content.activity.cox.CoxRaids.inLobby(tile) ||
             gg.rsmod.plugins.content.activity.toa.ToaMap.inLobby(tile)
+
+    /** Ground-floor footprint of the house (667 map square 11571), including the east doorway. */
+    private fun inMakeoverMageHouse(tile: Tile): Boolean =
+        tile.height == 0 &&
+            (tile.x in 2914..2919 && tile.z in 3321..3324 ||
+                tile.x in 2916..2918 && tile.z in 3318..3320 ||
+                tile.x in 2920..2921 && tile.z in 3322..3324 ||
+                tile.x == 2922 && tile.z == 3323)
 
     fun openLater(player: Player): Boolean {
         if (isOpen(player)) return false
@@ -269,6 +294,7 @@ object CharacterCreator {
     fun discard(player: Player) {
         if (player.attr[STATE] == null) return
         player.attr.remove(STATE)
+        player.timers.remove(POSITION_CHECK)
         player.creatorPreview = null
         player.addBlock(UpdateBlockType.APPEARANCE)
     }
@@ -281,7 +307,30 @@ object CharacterCreator {
     fun closeWithoutSaving(player: Player) {
         if (!isOpen(player)) return
         discard(player)
-        player.closeFullscreenInterface()
+        if (player.isInterfaceVisible(Ui.INTERFACE)) player.closeInterface(Ui.INTERFACE)
+    }
+
+    fun onClosed(player: Player) {
+        val state = state(player) ?: return
+        // A mode switch clears the old modal before its new destination is available.
+        // On first login, only Play, death, a teleport or logout may end the session.
+        if (!state.firstLogin && state.displayMode == player.interfaces.displayMode) discard(player)
+    }
+
+    fun checkPosition(player: Player) {
+        val state = state(player) ?: return
+        if (player.tile != state.origin) {
+            closeWithoutSaving(player)
+            return
+        }
+        val mode = player.interfaces.displayMode
+        if (state.displayMode != mode || state.firstLogin && !player.isInterfaceVisible(Ui.INTERFACE)) {
+            state.displayMode = mode
+            state.highlighted.clear()
+            state.shownColour.clear()
+            mount(player, state)
+        }
+        player.timers[POSITION_CHECK] = 1
     }
 
     private fun hash(component: Int) = (Ui.INTERFACE shl 16) or component
@@ -398,20 +447,25 @@ object CharacterCreator {
         memberSkinStart: Boolean = false,
     ) {
         val rnd = java.util.concurrent.ThreadLocalRandom.current()
+        val oldLook = s.legendaryLook
+        val oldSkin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         s.female = rnd.nextBoolean()
         val base = if (s.female) Appearance.DEFAULT_FEMALE else Appearance.DEFAULT
         base.looks.copyInto(s.looks)
         for (part in PART_HAIR..PART_LEGS) {
-            if (part == PART_ARMS || part == PART_HANDS) continue
+            if ((part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))) continue
             val key = listKey(part, s.female) ?: continue
             val list = styleList(key)
             s.looks[lookSlot(part)] = kitOf(player, list, rnd.nextInt(list.names.size))
         }
         fixSleeves(player, s)
-        for (set in listOf("hair", "top", "legs")) s.colours[colourSlot(set)] = colourValues(player, set)[rnd.nextInt(16)]
+        for (set in listOf("hair", "top", "legs")) s.colours[colourSlot(set)] = colourValues(player, set).random()
         val skins = if (memberSkinStart) memberSkins else freeSkins(player).toList().drop(12) + memberSkins + unlockSkins
-        s.colours[CharacterCreatorRules.SKIN_COLOUR] = skins[rnd.nextInt(skins.size)]
-        s.legendaryLook = if (!memberSkinStart && rnd.nextInt(5) == 0) rnd.nextInt(LegendaryLooks.LOOKS.size) else -1
+        s.colours[CharacterCreatorRules.SKIN_COLOUR] = skins.filter { it != oldSkin }.random()
+        s.legendaryLook =
+            if (!memberSkinStart && rnd.nextInt(5) == 0) LegendaryLooks.LOOKS.indices.filter { it != oldLook }.random() else -1
+        // A random avatar replaces the whole draft. Show its skin or Ankou selection even if the previous part had no options for this gender.
+        s.part = PART_SKIN
         s.random = true
         if (player.attr[STATE] === s && !memberSkinStart) refreshAll(player, s)
     }
@@ -435,6 +489,10 @@ object CharacterCreator {
     /** Play!: keep what he may keep, close, and (first login) hand over to Death's Delegate. */
     fun play(player: Player): CharacterCreatorRules.Result? {
         val s = state(player) ?: return null
+        if (player.tile != s.origin) {
+            closeWithoutSaving(player)
+            return null
+        }
         val rights = CharacterCreatorRules.rights(player)
         val result =
             CharacterCreatorRules.finalize(
@@ -442,12 +500,11 @@ object CharacterCreator {
                 rights,
                 fallbackSkin(player, s, rights),
             )
-        player.attr.remove(STATE)
-        player.creatorPreview = null
+        discard(player)
         val renderAnim = player.appearance.renderAnim
         player.appearance = Appearance(result.looks, result.colours, gender(s)).also { it.renderAnim = renderAnim }
         player.addBlock(UpdateBlockType.APPEARANCE)
-        player.closeFullscreenInterface()
+        player.closeInterface(Ui.INTERFACE)
         if (!result.keptSkin) {
             val tried = s.colours[CharacterCreatorRules.SKIN_COLOUR]
             // INTRO-NIEUW/34 (11-12): an unlock-in-game skin (Deadman Crimson, Revenant, ...) is not a member colour - a member
@@ -520,12 +577,11 @@ object CharacterCreator {
     ) {
         player.creatorPreview = preview(s)
         player.addBlock(UpdateBlockType.APPEARANCE)
-        sendCamera(player, s)
         // parts
         Ui.PARTS.indices.forEach { i ->
             hide(player, Ui.PART_ON[i], i != s.part)
             hide(player, Ui.PART_OFF[i], i == s.part)
-            val c = if (i == s.part) YELLOW else if (i == PART_LOOKS) PURPLE else GREY
+            val c = if (i == s.part) YELLOW else GREY
             text(player, Ui.PART_TEXT[i], col(c, Ui.PARTS[i]))
         }
         hide(player, Ui.RADIO_MALE_ON, s.female)
@@ -538,13 +594,8 @@ object CharacterCreator {
         Ui.PODIUM_LOOK.forEachIndexed { i, comp -> hide(player, comp, i != s.legendaryLook) }
         // panels
         hide(player, Ui.PANEL_SKIN, s.part != PART_SKIN)
-        hide(player, Ui.PANEL_LIST, s.part == PART_SKIN || s.part == PART_LOOKS)
-        hide(player, Ui.PANEL_LOOKS, s.part != PART_LOOKS)
-        when (s.part) {
-            PART_SKIN -> drawSkin(player, s)
-            PART_LOOKS -> drawLooks(player, s)
-            else -> drawList(player, s)
-        }
+        hide(player, Ui.PANEL_LIST, s.part == PART_SKIN)
+        if (s.part == PART_SKIN) drawSkin(player, s) else drawList(player, s)
         drawHeader(player, s)
         drawPlay(player, s)
     }
@@ -569,22 +620,22 @@ object CharacterCreator {
             }
             s.legendaryLook >= 0 -> {
                 h1 = "Preview: ${LegendaryLooks.LOOKS[s.legendaryLook].name}"
-                h2 = "Legendary look - try it on!"
+                h2 = "Legendary try-on"
                 h2col = LOOK_HEAD
                 lock = true
             }
             SkinColours.tierOf(skin) == SkinColours.Tier.MEMBER -> {
-                h2 = "${skinName(player, skin)} - 78 Member colour"
+                h2 = "${skinName(player, skin)} - 78 Member"
                 lock = !CharacterCreatorRules.skinAllowed(skin, rights)
             }
             SkinColours.tierOf(skin) == SkinColours.Tier.UNLOCK -> {
                 val mine = CharacterCreatorRules.skinAllowed(skin, rights)
-                h2 = "${skinName(player, skin)} - ${if (mine) "unlocked" else "unlock in game"}"
+                h2 = "${skinName(player, skin)} - ${if (mine) "unlocked" else "locked"}"
                 if (mine) h2col = GREEN
                 lock = !mine
             }
             skin >= SkinColours.FIRST_EXTRA -> {
-                h2 = "${skinName(player, skin)} - free crazy colour"
+                h2 = "${skinName(player, skin)} - free"
                 h2col = GREEN
             }
         }
@@ -639,7 +690,6 @@ object CharacterCreator {
         val comps =
             when (tag) {
                 PART_SKIN -> intArrayOf(Ui.SKIN_SEL_1, Ui.SKIN_SEL_2, Ui.SKIN_INFO_1, Ui.SKIN_INFO_2)
-                PART_LOOKS -> intArrayOf(Ui.LOOKS_SEL_1, Ui.LOOKS_SEL_2, Ui.LOOKS_INFO_1, Ui.LOOKS_INFO_2)
                 else -> intArrayOf(Ui.LIST_SEL_1, Ui.LIST_SEL_2, Ui.LIST_INFO_1, Ui.LIST_INFO_2)
             }
         text(player, comps[0], col(if (s2col != GREY) YELLOW else ORANGE, s1))
@@ -653,14 +703,24 @@ object CharacterCreator {
         s: State,
     ) {
         val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
+        val selectedSkin = skin.takeIf { s.legendaryLook < 0 }
         val free = freeSkins(player)
         free.forEachIndexed { i, idx ->
-            hide(player, Ui.SKIN_FREE_ON[i], idx != skin)
-            hide(player, Ui.SKIN_FREE_OFF[i], idx == skin)
+            hide(player, Ui.SKIN_FREE_ON[i], idx != selectedSkin)
+            hide(player, Ui.SKIN_FREE_OFF[i], idx == selectedSkin)
         }
-        memberSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_MEMBER_SEL[i], idx != skin) }
-        unlockSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_UNLOCK_SEL[i], idx != skin) }
+        memberSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_MEMBER_SEL[i], idx != selectedSkin) }
+        unlockSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_UNLOCK_SEL[i], idx != selectedSkin) }
+        Ui.LOOK_SEL.forEachIndexed { i, comp -> hide(player, comp, i != s.legendaryLook) }
         val rights = CharacterCreatorRules.rights(player)
+        LegendaryLooks.LOOKS.forEachIndexed { i, look ->
+            val colour = if (i == s.legendaryLook) YELLOW else if (look.candidate) GREY else ORANGE
+            text(player, Ui.LOOK_TEXT[i], col(colour, look.name))
+        }
+        if (s.legendaryLook >= 0) {
+            drawLookSelection(player, s.legendaryLook, rights)
+            return
+        }
         val name = skinName(player, skin)
         when (SkinColours.tierOf(skin)) {
             SkinColours.Tier.MEMBER ->
@@ -685,19 +745,14 @@ object CharacterCreator {
         }
     }
 
-    private fun drawLooks(
+    private fun drawLookSelection(
         player: Player,
-        s: State,
+        index: Int,
+        rights: CharacterCreatorRules.Rights,
     ) {
-        Ui.LOOK_SEL.forEachIndexed { i, comp -> hide(player, comp, i != s.legendaryLook) }
-        LegendaryLooks.LOOKS.forEachIndexed { i, look -> text(player, Ui.LOOK_TEXT[i], col(if (i == s.legendaryLook) YELLOW else ORANGE, look.name)) }
-        if (s.legendaryLook < 0) {
-            selection(player, PART_LOOKS, "Selected: none", "Click a look to try it on", GREY, listOf("Armour and weapons still show", "on top: PvP stays fair."))
-            return
-        }
-        val look = LegendaryLooks.LOOKS[s.legendaryLook]
-        val mine = CharacterCreatorRules.lookAllowed(s.legendaryLook, CharacterCreatorRules.rights(player))
-        selection(player, PART_LOOKS, "Selected: ${look.name}",
+        val look = LegendaryLooks.LOOKS[index]
+        val mine = CharacterCreatorRules.lookAllowed(index, rights)
+        selection(player, PART_SKIN, "Selected: ${look.name}",
             when {
                 mine -> "Yours with 78 Legendary Member"
                 look.candidate -> "Coming soon: try on only"

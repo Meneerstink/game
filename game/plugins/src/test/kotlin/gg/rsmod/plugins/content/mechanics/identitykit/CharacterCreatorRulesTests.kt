@@ -103,7 +103,10 @@ class CharacterCreatorRulesTests {
     fun `creator later only in a safe zone (INTRO-NIEUW 32)`() {
         assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3205, 3416))) // Thessalia, Varrock
         assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3222, 3218))) // Lumbridge castle
-        assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2914, 3322))) // Makeover Mage: outside Falador
+        assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2914, 3322))) // Makeover Mage
+        assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2922, 3323))) // House doorway
+        assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2923, 3323))) // Outside the doorway
+        assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(2914, 3322, 1))) // Ground floor only
         assertFalse(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3100, 3600))) // Wilderness
         // INTRO-NIEUW/44 (T4 11-12): only places where nothing fights you; raid tiles / Pest Control games are 'safe' for PvP only
         assertTrue(CharacterCreator.laterAllowedAt(gg.rsmod.game.model.Tile(3212, 3424))) // Varrock square

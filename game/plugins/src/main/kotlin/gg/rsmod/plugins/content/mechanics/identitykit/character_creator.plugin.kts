@@ -11,6 +11,9 @@ import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
 Ui.PART_CLICK.forEachIndexed { part, component ->
     on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectPart(player, part) }
 }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_EXIT) {
+    if (CharacterCreator.state(player)?.firstLogin == false) CharacterCreator.closeWithoutSaving(player)
+}
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_MALE) { CharacterCreator.selectGender(player, female = false) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_FEMALE) { CharacterCreator.selectGender(player, female = true) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_RANDOMISE) { if (CharacterCreator.isOpen(player)) CharacterCreator.randomise(player) }
@@ -61,6 +64,8 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PLAY) {
 
 // A creator left without Play! (logout, disconnect): nothing of the try-on was saved; drop the preview.
 on_logout { CharacterCreator.discard(player) }
+on_interface_close(Ui.INTERFACE) { CharacterCreator.onClosed(player) }
+on_timer(CharacterCreator.POSITION_CHECK) { CharacterCreator.checkPosition(player) }
 
 // INTRO-NIEUW/43 (T4 11-12): death with the creator open (poison, an npc in a safe zone, a test hit) closes it, nothing saved.
 on_player_death_start { CharacterCreator.closeWithoutSaving(player) }
