@@ -715,9 +715,13 @@ object AllSettingsInterfaceImportTool {
             }
             val existing = check.index(INDEX_INTERFACES).archive(INTERFACE_ID)
             require(existing == null || previous.keys.any { it.startsWith("idx${INDEX_INTERFACES}_grp${INTERFACE_ID}_") }) { "interface $INTERFACE_ID already exists" }
-            comps = build(fonts)
-            val stale = existing?.fileIds()?.filter { it >= comps.size } ?: emptyList()
-            require(stale.isEmpty()) { "$INTERFACE_ID has components past the new count ${comps.size}: $stale" }
+            val built = build(fonts)
+            // Rows taken out (eigenaar 11-12 'mogen eruit'): the components past the new count stay as empty hidden layers, so the
+            // transaction only replaces files (a shorter window never leaves an old row behind).
+            val stale = existing?.fileIds()?.filter { it >= built.size }?.sorted() ?: emptyList()
+            val pad = DeathsOfficeInterfaceImportTool.Builder(LootKeyInterfaceImportTool.Fonts(0, 0, 0, 0))
+            stale.forEach { pad.layer(it, 0, 0, 0, 0, 0, hidden = true) }
+            comps = built + pad.list
         } finally {
             check.close()
             source.close()
