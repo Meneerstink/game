@@ -392,7 +392,11 @@ object CharacterCreator {
         player.addBlock(UpdateBlockType.APPEARANCE)
         player.closeFullscreenInterface()
         if (!result.keptSkin) {
-            player.message("${skinName(player, s.colours[CharacterCreatorRules.SKIN_COLOUR])} is a 78 Member colour: you play with ${skinName(player, result.colours[CharacterCreatorRules.SKIN_COLOUR])}.")
+            val tried = s.colours[CharacterCreatorRules.SKIN_COLOUR]
+            // INTRO-NIEUW/34 (11-12): an unlock-in-game skin (Deadman Crimson, Revenant, ...) is not a member colour - a member
+            // who Randomised one was told 'is a 78 Member colour'; same words as the Play! button (refreshPlay)
+            val why = if (SkinColours.tierOf(tried) == SkinColours.Tier.UNLOCK) "is unlocked in game" else "is a 78 Member colour"
+            player.message("${skinName(player, tried)} $why: you play with ${skinName(player, result.colours[CharacterCreatorRules.SKIN_COLOUR])}.")
         }
         if (!result.keptLook && s.legendaryLook >= 0) {
             player.message("${LegendaryLooks.LOOKS[s.legendaryLook].name} is for 78 Legendary Members: you keep your own look.")

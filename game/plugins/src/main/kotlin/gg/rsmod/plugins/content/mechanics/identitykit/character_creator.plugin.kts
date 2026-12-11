@@ -80,9 +80,12 @@ on_command("creator", Privilege.ADMIN_POWER) {
 // INTRO-NIEUW/31 (test server only): ::creatorbot <name> - another player (a toabot without a client) gets a random look and
 // presses Play! (member + legendary on, so every random choice is kept): the CALLER's client then draws a real random look of
 // someone else = the path of the 11-12 crash (ObjTypeCustomisation NPE). Bots cannot run ::creator themselves (no privilege).
+// '::creatorbot <name> open' (INTRO-NIEUW/34c): only open + randomise, no Play! - the caller must keep seeing the bot's REAL
+// look, never its preview.
 on_command("creatorbot", Privilege.ADMIN_POWER) {
     if (System.getProperty("rsps.testServer") != "true") return@on_command
-    val name = player.getCommandArgs().firstOrNull()
+    val args = player.getCommandArgs()
+    val name = args.firstOrNull()
     val target = name?.let { world.getPlayerForName(it) }
     if (target == null) {
         player.message("creatorbot: no player '$name' online")
@@ -90,8 +93,15 @@ on_command("creatorbot", Privilege.ADMIN_POWER) {
     }
     target.attr[CharacterCreatorRules.MEMBER78] = true
     target.attr[CharacterCreatorRules.LEGENDARY78] = true
-    CharacterCreator.open(target, firstLogin = false)
+    if (!CharacterCreator.isOpen(target)) CharacterCreator.open(target, firstLogin = false)
     CharacterCreator.randomise(target)
+    if (args.getOrNull(1) == "open") {
+        player.message(
+            "creatorbot ${target.username} open: real looks=${target.appearance.looks.joinToString(",")} " +
+                "colours=${target.appearance.colors.joinToString(",")}",
+        )
+        return@on_command
+    }
     val r = CharacterCreator.play(target)
     player.message(
         "creatorbot ${target.username}: looks=${target.appearance.looks.joinToString(",")} " +
