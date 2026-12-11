@@ -5,6 +5,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.focusTab
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.setComponentHidden
@@ -351,7 +352,7 @@ object SummoningUi {
         val now = player.world.currentCycle
         val due = now - (player.attr[RENDERED_ON_CYCLE] ?: Int.MIN_VALUE) >= RESEND_INTERVAL_CYCLES
         if (player.attr[RENDERED_FAMILIAR] == npcId && !due) {
-            FollowerDetailsStats.refresh(player, familiar, force = false)
+            FollowerDetailsStats.refresh(player, familiar, force = false, pet = Pets.current(player))
             return
         }
         player.attr[RENDERED_FAMILIAR] = npcId
@@ -392,7 +393,7 @@ object SummoningUi {
             FollowerDetailsTab.install(player)
         }
         refreshPanel(player, active)
-        FollowerDetailsStats.refresh(player, familiar, force = true)
+        FollowerDetailsStats.refresh(player, familiar, force = true, pet = Pets.current(player))
         refreshOrb(player, active)
         refreshDismissLabels(player, active)
         refreshSpecialMode(player)
@@ -471,6 +472,10 @@ object SummoningUi {
         PET_VALUE_TEXTS.forEach { player.setComponentHidden(PANEL, it, pet) }
         // N423: an upgraded pet carries like a beast of burden - the familiar column comes back for its Take BoB / Store row only.
         val upgraded = pet && BeastOfBurden.isUpgradedPetOut(player)
+        if (FollowerDetailsStats.layoutV3(player)) {
+            refreshPanelV3(player, npcId, pet, upgraded)
+            return
+        }
         player.setComponentHidden(PANEL, PANEL_MODEL_LAYER, !active)
         PANEL_BACKDROP_RECTS.forEach { player.setComponentHidden(PANEL, it, !active) }
         player.setComponentHidden(PANEL, PANEL_FAMILIAR_LAYER, !active || (pet && !upgraded))
@@ -479,13 +484,6 @@ object SummoningUi {
         PANEL_CALL.forEach { player.setComponentHidden(PANEL, it, !active) }
         PANEL_DISMISS.forEach { player.setComponentHidden(PANEL, it, !active) }
         PANEL_RENEW.forEach { player.setComponentHidden(PANEL, it, !active || (pet && !upgraded)) }
-        val layoutV2 = FollowerDetailsStats.layoutV2(player)
-        if (layoutV2) {
-            // FOLLOWER-DETAILS-TAB/05 + /03: the square frames follow their buttons; the 'no follower' line only without one.
-            FollowerDetailsWidgets.DISMISS_FRAME.forEach { player.setComponentHidden(PANEL, it, !active) }
-            FollowerDetailsWidgets.RENEW_FRAME.forEach { player.setComponentHidden(PANEL, it, !active || (pet && !upgraded)) }
-            player.setComponentHidden(PANEL, FollowerDetailsWidgets.NO_FOLLOWER, active)
-        }
         if (upgraded) {
             player.setComponentSprite(PANEL, PANEL_RENEW_ICON, STORE_SPRITE)
             player.runClientScript(STORE_LABEL_SCRIPT, STORE_OP, STORE_TOOLTIP)
@@ -498,7 +496,7 @@ object SummoningUi {
             // Script 751 leaves the last familiar's model and name in place, so clear both by
             // hand. Hiding the layer is what actually removes the model from the panel; blanking
             // the name stops a dismissed familiar's title surviving the next redraw.
-            player.setComponentText(PANEL, PANEL_NAME, if (layoutV2) NO_FOLLOWER_TITLE else "")
+            player.setComponentText(PANEL, PANEL_NAME, "")
             player.setComponentHidden(PANEL, PANEL_MODEL, true)
             PANEL_TAKE_BOB.forEach { player.setComponentHidden(PANEL, it, true) }
             player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, true)
@@ -534,10 +532,93 @@ object SummoningUi {
         player.setComponentHidden(PANEL, PANEL_SPECIAL, !special)
         if (FollowerDetailsStats.enabled(player)) {
             player.setComponentHidden(PANEL, PANEL_SPECIAL_STONE, !special)
-            player.setComponentHidden(PANEL, FollowerDetailsWidgets.SCROLL_ICON, !special)
             player.setComponentHidden(PANEL, PANEL_SCROLL_COUNT, !special)
         }
         refreshPanelAnimation(player, npcId)
+    }
+
+    /** FOLLOWER-DETAILS-TAB/08: the buttons whose dark layer is on (design E), so a click on one only explains why. */
+    private val DARK_BUTTONS = AttributeKey<Set<Int>>()
+
+    /** Button component -> its dark layer (layout v3). */
+    private val DARK_LAYER = mapOf(
+        49 to FollowerDetailsWidgets.DARK_CALL,
+        51 to FollowerDetailsWidgets.DARK_DISMISS,
+        67 to FollowerDetailsWidgets.DARK_BOB,
+        69 to FollowerDetailsWidgets.DARK_RENEW,
+        PANEL_SPECIAL to FollowerDetailsWidgets.DARK_SPECIAL,
+        65 to FollowerDetailsWidgets.DARK_ATTACK,
+    )
+
+    /**
+     * FOLLOWER-DETAILS-TAB/08 (owner design v4, 11-12): the old tab with every button always in place - a button the follower
+     * cannot use gets its dark layer instead of disappearing; without a follower the box is empty and the values say N/A.
+     */
+    private fun refreshPanelV3(player: Player, npcId: Int?, pet: Boolean, upgraded: Boolean) {
+        val active = npcId != null
+        player.setComponentHidden(PANEL, PANEL_MODEL_LAYER, false)
+        PANEL_BACKDROP_RECTS.forEach { player.setComponentHidden(PANEL, it, false) }
+        // Script 751 hides 72 never and shows 71 for a pet: 71's growth / hunger texts stay hidden (the v3 cache hides its icons).
+        player.setComponentHidden(PANEL, PANEL_FAMILIAR_LAYER, false)
+        player.setComponentHidden(PANEL, FollowerDetailsWidgets.METRICS, false)
+        FAMILIAR_ONLY_IN_72.forEach { player.setComponentHidden(PANEL, it, false) }
+        PET_VALUE_TEXTS.forEach { player.setComponentHidden(PANEL, it, true) }
+        (PANEL_CALL + PANEL_DISMISS + PANEL_RENEW + PANEL_TAKE_BOB).forEach { player.setComponentHidden(PANEL, it, false) }
+        player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, false)
+        player.setComponentHidden(PANEL, PANEL_SPECIAL, false)
+        player.setComponentHidden(PANEL, PANEL_SPECIAL_STONE, false)
+        player.setComponentHidden(PANEL, PANEL_SPECIAL_INFO, !active || pet)
+        player.setComponentHidden(PANEL, PANEL_MODEL, !active)
+        if (upgraded) {
+            player.setComponentSprite(PANEL, PANEL_RENEW_ICON, STORE_SPRITE)
+            player.runClientScript(STORE_LABEL_SCRIPT, STORE_OP, STORE_TOOLTIP)
+        } else {
+            player.setComponentSprite(PANEL, PANEL_RENEW_ICON, RENEW_SPRITE)
+            player.runClientScript(STORE_LABEL_SCRIPT, FamiliarAction.RENEW.label, RENEW_TOOLTIP)
+        }
+        val capabilities = npcId?.let { FamiliarCapabilityTable.forNpc(it) }
+        val special = capabilities?.supports(FamiliarAction.SPECIAL_MOVE) == true
+        val dark = buildSet {
+            if (!active) addAll(listOf(49, 51))
+            if (!active || (pet && !upgraded)) add(69)
+            if (capabilities?.supports(FamiliarAction.TAKE_BOB) != true && !upgraded) add(67)
+            if (!special) add(PANEL_SPECIAL)
+            if (capabilities?.supports(FamiliarAction.ATTACK) != true) add(65)
+        }
+        player.attr[DARK_BUTTONS] = dark
+        DARK_LAYER.forEach { (button, layer) -> player.setComponentHidden(PANEL, layer, button !in dark) }
+        player.setComponentHidden(PANEL, PANEL_SCROLL_COUNT, !special)
+        if (!active) {
+            player.setComponentText(PANEL, PANEL_NAME, NO_FOLLOWER_TITLE)
+            return
+        }
+        val name = barName(player.world, player.world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId!!)?.name.orEmpty())
+        player.setComponentText(PANEL, PANEL_NAME, name)
+        gg.rsmod.plugins.content.quests.tab.N108Ui.fonts(
+            player,
+            PANEL,
+            listOf(PANEL_NAME to if (gg.rsmod.plugins.content.quests.tab.N108Ui.b12(player.world, name) > NAME_BAR_WIDTH) "p11_full" else "b12_full"),
+        )
+        refreshPanelAnimation(player, npcId)
+    }
+
+    /**
+     * FOLLOWER-DETAILS-TAB/08 (design E): a click on a dark button does nothing but say why. Returns true when it was dark.
+     */
+    fun refuseDark(player: Player, button: Int): Boolean {
+        if (button !in (player.attr[DARK_BUTTONS] ?: return false)) return false
+        val follower = Familiar.current(player) ?: Pets.current(player)
+        player.message(
+            when {
+                follower == null -> "You don't have a follower."
+                button == 67 -> "Your follower isn't carrying anything."
+                button == 69 -> "You can't renew a pet."
+                button == PANEL_SPECIAL -> "Your follower doesn't have a special move."
+                button == 65 -> "Your follower can't fight."
+                else -> "Your follower can't do that."
+            },
+        )
+        return true
     }
 
     /**

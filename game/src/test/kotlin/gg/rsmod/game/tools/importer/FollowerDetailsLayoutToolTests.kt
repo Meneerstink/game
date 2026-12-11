@@ -1,82 +1,102 @@
 package gg.rsmod.game.tools.importer
 
 import com.displee.cache.CacheLibrary
+import gg.rsmod.game.model.FollowerDetailsWidgets as W
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
+/** FOLLOWER-DETAILS-TAB/08: layout v3 = the old 662 + design v4 (GOEDGEKEURDE-ONTWERPEN FOLLOWER-DETAILS-TAB A-E). */
 class FollowerDetailsLayoutToolTests {
     @Test
-    fun `moves the real buttons with their options and hooks intact`() {
+    fun `the buttons keep their options and hooks and sit where the design puts them`() {
         withCache { cache ->
-            val original = (0..75).associateWith { requireNotNull(cache.data(3, 662, it)) }
-            val changed = FollowerDetailsLayoutTool.components(original)
+            val current = current(cache)
+            val changed = FollowerDetailsLayoutTool.components(current)
             val bounds = mapOf(
-                49 to listOf(26, 94, 32, 32),
-                51 to listOf(121, 192, 22, 22),
-                65 to listOf(0, 0, 32, 34),
-                67 to listOf(144, 94, 32, 32),
-                69 to listOf(151, 192, 22, 22),
-                74 to listOf(26, 22, 32, 34),
+                49 to listOf(8, 114, 32, 25),
+                67 to listOf(147, 114, 32, 25),
+                51 to listOf(116, 228, 31, 31),
+                69 to listOf(151, 228, 31, 31),
+                52 to listOf(119, 231, 25, 25),
+                70 to listOf(154, 231, 25, 25),
+                42 to listOf(28, 233, 16, 20),
+                66 to listOf(7, 59, 32, 15),
             )
             for ((id, box) in bounds) {
-                val before = original.getValue(id)
                 val after = changed.getValue(id)
+                val old = FollowerDetailsLayoutTool.old(id) ?: current.getValue(id)
                 assertEquals(box, InterfaceGeometryTool.read(after).toList(), "component $id")
-                assertEquals(InterfaceHookProbeTool.componentOps(before), InterfaceHookProbeTool.componentOps(after))
-                assertEquals(InterfaceHookProbeTool.componentHooks(before), InterfaceHookProbeTool.componentHooks(after))
+                if (id !in setOf(52, 70)) {
+                    assertEquals(InterfaceHookProbeTool.componentOps(old), InterfaceHookProbeTool.componentOps(after), "ops $id")
+                    assertEquals(InterfaceHookProbeTool.componentHooks(old), InterfaceHookProbeTool.componentHooks(after), "hooks $id")
+                }
             }
-            assertEquals(listOf(15, 1, 165, 20), InterfaceGeometryTool.read(changed.getValue(54)).toList())
-            assertEquals(listOf(40, 193, 66, 21), InterfaceGeometryTool.read(changed.getValue(43)).toList())
-            // 752 on an unmigrated cache; already gone once the first apply (tx-20261210-213355) is in the test cache.
-            assertTrue(InterfaceHookProbeTool.componentHooks(original.getValue(43))["onVarTransmit"] in listOf(listOf(752), null))
-            assertNull(InterfaceHookProbeTool.componentHooks(changed.getValue(43))["onVarTransmit"])
         }
     }
 
-    /** FOLLOWER-DETAILS-TAB 01/03/05 (owner 10-12): frames, pet icons gone, 'no follower' line, blue special bar. */
     @Test
-    fun `second layout adds the button frames, the empty line and the special bar and hides the pet icons`() {
+    fun `the old tab comes back where the design keeps it`() {
         withCache { cache ->
-            val original = cache.index(3).archive(662)!!.fileIds().associateWith { requireNotNull(cache.data(3, 662, it)) }
-            val changed = FollowerDetailsLayoutTool.components(original)
-            fun hidden(id: Int): Boolean {
-                val bytes = changed.getValue(id)
-                return bytes[InterfaceGeometryTool.geometryOffset(bytes) + 14].toInt() and 1 == 1
+            val current = current(cache)
+            val changed = FollowerDetailsLayoutTool.components(current)
+            fun box(id: Int) = InterfaceGeometryTool.read(changed[id] ?: current.getValue(id)).toList()
+            // SPECIAL MOVE bar, model box, name bar, special and attack corners = the 10-12 tab
+            assertEquals(listOf(21, 5, 146, 14), box(17))
+            assertEquals(listOf(5, 26, 178, 114), box(4))
+            assertEquals(listOf(13, 145, 166, 20), box(53))
+            assertEquals(listOf(15, 145, 165, 20), box(54))
+            assertEquals(listOf(6, 26, 32, 36), box(74))
+            assertEquals(listOf(113, 0, 75, 93), box(60))
+            assertNotNull(FollowerDetailsLayoutTool.old(10), "old box border 10 ships with the tool")
+        }
+    }
+
+    @Test
+    fun `v3 adds the corners, the values and a hidden dark layer per button`() {
+        withCache { cache ->
+            val changed = FollowerDetailsLayoutTool.components(current(cache))
+            fun hidden(id: Int) = changed.getValue(id).let { it[InterfaceGeometryTool.geometryOffset(it) + 14].toInt() and 1 == 1 }
+            assertEquals((76..W.LAST).toList(), (76..W.LAST).filter { it in changed })
+            for (id in listOf(W.DARK_SPECIAL, W.DARK_ATTACK, W.DARK_CALL, W.DARK_BOB, W.DARK_DISMISS, W.DARK_RENEW)) {
+                assertTrue(hidden(id), "dark $id starts hidden")
+                assertEquals(3, changed.getValue(id)[1].toInt(), "dark $id is a rectangle")
             }
+            assertEquals(0, changed.getValue(W.CALL_CORNER)[1].toInt(), "50 is the call corner layer")
+            assertEquals(0, changed.getValue(W.BOB_CORNER)[1].toInt(), "68 is the BoB corner layer")
             assertTrue(hidden(44) && hidden(47), "pet growth/hunger icons")
-            // Each frame encloses its icon, and the two frames do not touch.
-            assertEquals(listOf(119, 190, 27, 27), InterfaceGeometryTool.read(changed.getValue(5)).toList())
-            assertEquals(listOf(149, 190, 27, 27), InterfaceGeometryTool.read(changed.getValue(7)).toList())
-            assertEquals(listOf(120, 191, 25, 25), InterfaceGeometryTool.read(changed.getValue(52)).toList())
-            assertEquals(listOf(150, 191, 25, 25), InterfaceGeometryTool.read(changed.getValue(70)).toList())
-            for (id in 5..8) assertFalse(hidden(id), "frame $id")
-            val empty = changed.getValue(gg.rsmod.game.model.FollowerDetailsWidgets.NO_FOLLOWER)
-            assertTrue(hidden(gg.rsmod.game.model.FollowerDetailsWidgets.NO_FOLLOWER))
-            assertTrue(String(empty, Charsets.ISO_8859_1).contains("You don't have a follower."))
-            assertEquals(listOf(29, 180, 144, 4), InterfaceGeometryTool.read(changed.getValue(85)).toList())
-            assertEquals(listOf(-144, 0, 144, 4), InterfaceGeometryTool.read(changed.getValue(gg.rsmod.game.model.FollowerDetailsWidgets.SPECIAL_FILL)).toList())
-            // A re-run on the migrated cache produces the same bytes (idempotent apply).
-            val again = FollowerDetailsLayoutTool.components(original + changed)
-            for ((id, bytes) in changed) assertEquals(bytes.toList(), again.getValue(id).toList(), "component $id")
+            for (id in listOf(13, 14, 18, 41)) assertTrue(hidden(id), "old right column $id")
+            assertFalse(hidden(W.HP))
+            assertEquals(listOf(-144, 0, 144, 4), InterfaceGeometryTool.read(changed.getValue(W.SPECIAL_FILL)).toList())
         }
     }
 
     @Test
-    fun `the shared special script changes the panel target without resizing the orb`() {
+    fun `the scroll count is bold and orange with its hooks`() {
+        val old = requireNotNull(FollowerDetailsLayoutTool.old(66))
+        val bold = FollowerDetailsLayoutTool.text(old, 496, 0xffb746)
+        val o = InterfaceGeometryTool.geometryOffset(bold) + 15
+        assertEquals(496, ((bold[o].toInt() and 0xFF) shl 8) or (bold[o + 1].toInt() and 0xFF))
+        assertTrue(String(bold, Charsets.ISO_8859_1).contains("9999"))
+        assertEquals(old.size, bold.size)
+        assertEquals(InterfaceHookProbeTool.componentHooks(old), InterfaceHookProbeTool.componentHooks(bold))
+    }
+
+    @Test
+    fun `a re-run on the migrated cache changes nothing`() {
         withCache { cache ->
-            val original = requireNotNull(cache.data(12, 606, 0))
-            val patched = FollowerDetailsLayoutTool.specialScript(original)
-            val before = ClientScriptEditor.decode(original)
-            val after = ClientScriptEditor.decode(patched)
-            assertEquals(34, after.code[5].int)
-            before.code[5].int = 34
-            assertEquals(before.encode().toList(), after.encode().toList())
+            val current = current(cache)
+            val changed = FollowerDetailsLayoutTool.components(current)
+            val again = FollowerDetailsLayoutTool.components(current + changed)
+            for ((id, bytes) in changed) assertEquals(bytes.toList(), (again[id] ?: (current + changed).getValue(id)).toList(), "component $id")
         }
     }
+
+    private fun current(cache: CacheLibrary): Map<Int, ByteArray> =
+        cache.index(3).archive(662)!!.fileIds().associateWith { requireNotNull(cache.data(3, 662, it)) }
 
     private fun withCache(action: (CacheLibrary) -> Unit) {
         val path = System.getenv("RSPS_TEST_CACHE") ?: Paths.get("..", "data", "cache").toString()

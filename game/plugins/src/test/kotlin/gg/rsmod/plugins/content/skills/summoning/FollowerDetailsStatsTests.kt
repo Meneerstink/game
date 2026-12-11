@@ -33,13 +33,43 @@ class FollowerDetailsStatsTests {
         every { familiar.getCurrentLifepoints() } returns 1740
     }
 
-    private fun mount(widget: Int = FollowerDetailsWidgets.METRICS) {
+    private fun mount(vararg widgets: Int = intArrayOf(FollowerDetailsWidgets.METRICS)) {
         val index = mockk<Index>()
         val archive = mockk<Archive>()
         every { player.world.filestore.index(3) } returns index
         every { index.archive(panel) } returns archive
-        every { archive.fileIds() } returns intArrayOf(widget)
+        every { archive.fileIds() } returns widgets
         FollowerDetailsStats.mounted(player)
+    }
+
+    /** FOLLOWER-DETAILS-TAB/08 design F: without a follower the values stay in place and say N/A, both bars empty. */
+    @Test
+    fun `v3 without a follower shows N A`() {
+        mount(FollowerDetailsWidgets.METRICS, FollowerDetailsWidgets.LAST)
+        FollowerDetailsStats.refresh(player, null, force = true)
+        assertTrue(IfSetHideMessage((panel shl 16) or FollowerDetailsWidgets.METRICS, false) in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.HP, "HP: N/A") in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "Combat lvl: N/A") in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.TIME, "N/A") in messages)
+        assertTrue(IfSetPositionMessage((panel shl 16) or FollowerDetailsWidgets.HP_FILL, -144, 0) in messages)
+        assertTrue(IfSetPositionMessage((panel shl 16) or FollowerDetailsWidgets.SPECIAL_FILL, -144, 0) in messages)
+        assertTrue(messages.none { it is IfSetTextMessage && it.child == FollowerDetailsWidgets.SPECIAL_POINTS })
+    }
+
+    /** FOLLOWER-DETAILS-TAB/08 design F: a pet shows its own data - full HP, its npc combat level, no countdown. */
+    @Test
+    fun `v3 pet shows its real hp and combat level`() {
+        mount(FollowerDetailsWidgets.METRICS, FollowerDetailsWidgets.LAST)
+        val pet = mockk<Npc>()
+        every { pet.id } returns 1
+        every { pet.getMaximumLifepoints() } returns 50
+        every { pet.getCurrentLifepoints() } returns 50
+        every { pet.def.combatLevel } returns 12
+        FollowerDetailsStats.refresh(player, null, force = true, pet = pet)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.HP, "HP: 50 / 50") in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "Combat lvl: 12") in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.TIME, FollowerDetailsStats.PET_TIME) in messages)
+        assertTrue(IfSetPositionMessage((panel shl 16) or FollowerDetailsWidgets.HP_FILL, 0, 0) in messages)
     }
 
     @Test
@@ -86,7 +116,7 @@ class FollowerDetailsStatsTests {
 
     @Test
     fun `pre migration cache receives no packets for the new widgets`() {
-        mount(widget = 75)
+        mount(75)
         FollowerDetailsStats.refresh(player, familiar, force = true)
         assertTrue(messages.isEmpty())
     }

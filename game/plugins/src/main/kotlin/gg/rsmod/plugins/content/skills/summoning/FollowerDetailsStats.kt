@@ -11,25 +11,34 @@ import gg.rsmod.game.model.FollowerDetailsWidgets as Widget
 internal object FollowerDetailsStats {
     private val ENABLED = AttributeKey<Boolean>()
     private val RENDERED = AttributeKey<Values>()
-    private val LAYOUT_V2 = AttributeKey<Boolean>()
+    private val LAYOUT_V3 = AttributeKey<Boolean>()
 
-    /** The text the second FollowerDetailsLayoutTool apply bakes into 662:[Widget.NO_FOLLOWER]. */
-    internal const val NO_FOLLOWER_TEXT = "You don't have a follower."
+    /** FOLLOWER-DETAILS-TAB/08 (design F, owner 11-12: 'bij geen pet ... N/A BIJ COMBAT HP TIMER'). */
+    internal const val NOT_AVAILABLE = "N/A"
+
+    /**
+     * FOLLOWER-DETAILS-TAB/08: a pet never runs out (OSRS), so its time line says so instead of a countdown. Keuze agent 11-12
+     * (vooronderzoek punt 4: 'geen aftelling maar de werkelijke staat'), eigenaar nakijken.
+     */
+    internal const val PET_TIME = "No limit"
 
     private data class Values(
         val currentHp: Int,
         val maxHp: Int,
         val combatLevel: Int?,
         val specialPoints: Int,
-        val seconds: Long,
+        val seconds: Long?,
     ) {
         val hpFillX: Int
-            get() = ((currentHp.toLong() * Widget.HP_WIDTH) / maxHp).toInt() - Widget.HP_WIDTH
+            get() = if (maxHp <= 0) -Widget.HP_WIDTH else ((currentHp.toLong() * Widget.HP_WIDTH) / maxHp).toInt() - Widget.HP_WIDTH
         val specialX: Int
             get() = specialFillX(specialPoints)
         val time: String
-            get() = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+            get() = seconds?.let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" } ?: PET_TIME
     }
+
+    /** No follower: every value N/A, both bars empty. */
+    private val EMPTY = Values(0, 0, null, 0, -1L)
 
     fun mounted(player: Player) {
         player.attr[ENABLED] = cacheHasMetrics(player)
@@ -46,52 +55,58 @@ internal object FollowerDetailsStats {
      */
     fun enabled(player: Player): Boolean = player.attr[ENABLED] ?: cacheHasMetrics(player).also { player.attr[ENABLED] = it }
 
-    /**
-     * FOLLOWER-DETAILS-TAB 01/03/05: the frames, the 'no follower' line and the blue special bar exist only after the second
-     * cache apply; on an older cache 662:5-10 are still hidden legacy graphics that must not be shown or moved.
-     */
-    fun layoutV2(player: Player): Boolean =
-        player.attr[LAYOUT_V2] ?: runCatching {
-            player.world.filestore.data(3, SummoningUi.PANEL, Widget.NO_FOLLOWER)?.let { String(it, Charsets.ISO_8859_1).contains(NO_FOLLOWER_TEXT) } == true
-        }.getOrDefault(false).also { player.attr[LAYOUT_V2] = it }
+    /** FOLLOWER-DETAILS-TAB/08: the cache carries layout v3 (old tab + design v4) once its last component exists. */
+    fun layoutV3(player: Player): Boolean =
+        player.attr[LAYOUT_V3] ?: runCatching {
+            player.world.filestore.index(3).archive(SummoningUi.PANEL)?.fileIds()?.contains(Widget.LAST) == true
+        }.getOrDefault(false).also { player.attr[LAYOUT_V3] = it }
 
     fun specialFillX(points: Int): Int =
         (points.coerceIn(0, Familiar.MAX_SPECIAL_POINTS) * Widget.SPECIAL_WIDTH) / Familiar.MAX_SPECIAL_POINTS - Widget.SPECIAL_WIDTH
 
-    fun refresh(player: Player, familiar: Npc?, force: Boolean) {
+    /** The combat level shown for [npc]: the summoning table for a familiar, the npc definition for a pet (design F: real data). */
+    fun combatLevel(npc: Npc): Int? =
+        SummoningCombatLevels.forNpc(npc.id) ?: npc.def.combatLevel.takeIf { it >= 0 }
+
+    fun refresh(player: Player, familiar: Npc?, force: Boolean, pet: Npc? = null) {
         if (!enabled(player)) return
+        val v3 = layoutV3(player)
+        val follower = familiar ?: pet?.takeIf { v3 }
         val previous = player.attr[RENDERED]
         val panel = SummoningUi.PANEL
-        if (force || (familiar == null) != (previous == null)) {
-            player.setComponentHidden(panel, Widget.METRICS, familiar == null)
+        if (force || (follower == null) != (previous == null || previous === EMPTY)) {
+            player.setComponentHidden(panel, Widget.METRICS, follower == null && !v3)
         }
-        if (familiar == null) {
+        if (follower == null && !v3) {
             player.attr.remove(RENDERED)
             return
         }
 
-        val maxHp = familiar.getMaximumLifepoints().coerceAtLeast(1)
-        val cycles = if (player.timers.has(FAMILIAR_LIFETIME_TIMER)) player.timers[FAMILIAR_LIFETIME_TIMER] else 0
-        val current = Values(
-            familiar.getCurrentLifepoints().coerceIn(0, maxHp),
-            maxHp,
-            SummoningCombatLevels.forNpc(familiar.id),
-            Familiar.currentSpecialPoints(player),
-            (cycles.coerceAtLeast(0).toLong() * player.world.gameContext.cycleTime + 999) / 1000,
-        )
-        if (force || previous == null || previous.currentHp != current.currentHp || previous.maxHp != current.maxHp) {
-            player.setComponentText(panel, Widget.HP, "HP: ${current.currentHp} / ${current.maxHp}")
+        val current = if (follower == null) EMPTY else {
+            val maxHp = follower.getMaximumLifepoints().coerceAtLeast(1)
+            val cycles = if (familiar != null && player.timers.has(FAMILIAR_LIFETIME_TIMER)) player.timers[FAMILIAR_LIFETIME_TIMER] else 0
+            Values(
+                follower.getCurrentLifepoints().coerceIn(0, maxHp),
+                maxHp,
+                combatLevel(follower),
+                if (familiar != null) Familiar.currentSpecialPoints(player) else 0,
+                if (familiar != null) (cycles.coerceAtLeast(0).toLong() * player.world.gameContext.cycleTime + 999) / 1000 else null,
+            )
+        }
+        val empty = current === EMPTY
+        if (force || previous == null || previous.currentHp != current.currentHp || previous.maxHp != current.maxHp || (previous === EMPTY) != empty) {
+            player.setComponentText(panel, Widget.HP, if (empty) "HP: $NOT_AVAILABLE" else "HP: ${current.currentHp} / ${current.maxHp}")
             player.setComponentPosition(panel, Widget.HP_FILL, current.hpFillX, 0)
         }
-        if (force || previous == null || previous.combatLevel != current.combatLevel) {
-            player.setComponentText(panel, Widget.COMBAT_LEVEL, "Combat lvl: ${current.combatLevel ?: "-"}")
+        if (force || previous == null || previous.combatLevel != current.combatLevel || (previous === EMPTY) != empty) {
+            player.setComponentText(panel, Widget.COMBAT_LEVEL, "Combat lvl: ${if (empty) NOT_AVAILABLE else current.combatLevel ?: "-"}")
         }
         if (force || previous?.specialPoints != current.specialPoints) {
-            player.setComponentText(panel, Widget.SPECIAL_POINTS, current.specialPoints.toString())
-            if (layoutV2(player)) player.setComponentPosition(panel, Widget.SPECIAL_FILL, current.specialX, 0)
+            if (!v3) player.setComponentText(panel, Widget.SPECIAL_POINTS, current.specialPoints.toString())
+            if (v3) player.setComponentPosition(panel, Widget.SPECIAL_FILL, current.specialX, 0)
         }
-        if (force || previous?.seconds != current.seconds) {
-            player.setComponentText(panel, Widget.TIME, current.time)
+        if (force || previous?.seconds != current.seconds || (previous === EMPTY) != empty) {
+            player.setComponentText(panel, Widget.TIME, if (empty) NOT_AVAILABLE else current.time)
         }
         player.attr[RENDERED] = current
     }

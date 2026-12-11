@@ -489,6 +489,7 @@ on_npc_pre_death(*familiarNpcIds) {
  * forged or leftover click after dismiss/expiry/relog can't act on nothing.
  */
 on_button(662, 49) { // "Call familiar" (portrait button)
+    if (SummoningUi.refuseDark(player, 49)) return@on_button
     if (!Familiar.call(player)) Pets.call(player)
 }
 
@@ -498,6 +499,7 @@ on_button(662, 49) { // "Call familiar" (portrait button)
  * IF_BUTTON2 arrives as opcode 64, the same mapping the bank's container handlers already use.
  */
 on_button(662, 51) {
+    if (SummoningUi.refuseDark(player, 51)) return@on_button
     // An OSRS pet is never freed: Dismiss returns it to the backpack (Pets.dismiss).
     if (Familiar.current(player) == null && Pets.current(player) != null) {
         Pets.dismiss(player)
@@ -511,6 +513,7 @@ on_button(662, 51) {
 }
 
 on_button(662, 69) { // "Renew Familiar" - N423: "Store" for an upgraded pet (SummoningUi, clientscript 5396)
+    if (SummoningUi.refuseDark(player, 69)) return@on_button
     if (Familiar.current(player) == null && BeastOfBurden.isUpgradedPetOut(player)) {
         FamiliarInventory.open(player)
         return@on_button
@@ -519,6 +522,7 @@ on_button(662, 69) { // "Renew Familiar" - N423: "Store" for an upgraded pet (Su
 }
 
 on_button(662, 67) { // "Take Beast of Burden items" - capability-gated, see takeBeastOfBurdenItems
+    if (SummoningUi.refuseDark(player, 67)) return@on_button
     takeBeastOfBurdenItems(player)
 }
 
@@ -542,6 +546,7 @@ arrayOf(14, 23).forEach { component ->
 }
 
 on_button(662, 65) { // "Order your familiar to attack a target"
+    if (SummoningUi.refuseDark(player, 65)) return@on_button
     val npc = Familiar.current(player)
     if (npc == null) {
         return@on_button
@@ -642,6 +647,7 @@ arrayOf(
     SummoningUi.ORB to 25,
 ).forEach { (parent, component) ->
     on_button(parent, component) {
+        if (parent == SummoningUi.PANEL && SummoningUi.refuseDark(player, component)) return@on_button
         SummoningSpecialMoves.castInstant(player)
     }
     on_spell_on_player(parent, component) {
