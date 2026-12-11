@@ -222,7 +222,11 @@ on_button(TRADE_INTERFACE, PARTNER_TRADE_CHILD) {
 }
 
 // Accept buttons
-on_button(TRADE_INTERFACE, 16) { player.getTradeSession()?.progress() }
+on_button(TRADE_INTERFACE, 16) {
+    // All Settings 205 "Accept trade delay": 3 seconds after a change the accept click does nothing (SETTINGS-OSRS-ALLSETTINGS/20).
+    if (player.acceptTradeHeldBack()) return@on_button
+    player.getTradeSession()?.progress()
+}
 on_button(ACCEPT_INTERFACE, 21) { player.getTradeSession()?.progress() }
 
 // Decline buttons

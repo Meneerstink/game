@@ -78,7 +78,10 @@ object Pets {
 
     const val MSG_FOLLOWED = "<col=ef1020>You have a funny feeling like you're being followed.</col>"
     const val MSG_BACKPACK = "<col=ef1020>You feel something weird sneaking into your backpack.</col>"
-    const val MSG_DUPLICATE = "<col=ef1020>You have a funny feeling like you would have been followed...</col>"
+    /** Darkan PetManager.java:106 (SPELER-20261210-22/05). */
+    const val NO_SPACE_MESSAGE = "There's no space to summon your pet."
+
+    const val MSG_DUPLICATE ="<col=ef1020>You have a funny feeling like you would have been followed...</col>"
     const val MSG_BANKED = "<col=ef1020>You have a funny feeling like you're being followed... your pet has been sent to your bank.</col>"
 
     /** N414: no room in the backpack or the bank - Perdu keeps the pet (OSRS: Probita), free to collect. */
@@ -384,13 +387,20 @@ object Pets {
             player.message("You already have a follower.")
             return true
         }
+        // SPELER-20261210-22/05: no room beside the owner for a big pet = refuse before the item leaves the backpack (Darkan
+        // PetManager:104-107 "There's no space to summon your pet.").
+        val tile = Familiar.placementTile(player, followerNpc(player, variant))
+        if (Familiar.noSpaceFor(player, tile, followerNpc(player, variant))) {
+            player.message(NO_SPACE_MESSAGE)
+            return true
+        }
         val removed = player.inventory.remove(item, 1, assureFullRemoval = true, beginSlot = slot.coerceAtLeast(0))
         if (!removed.hasSucceeded()) {
             gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.SUMMON) { "pet drop: item $item not in ${player.username}'s slot $slot" }
             return true
         }
         player.animate(DROP_ANIMATION)
-        val npc = spawn(player, variant)
+        val npc = spawn(player, variant, tile)
         // N503 D17: an upgraded pet comes out with what it kept in its own pack.
         BeastOfBurden.unstowPetCargo(player)
         sound(player, DROP_SOUND, npc.tile)
@@ -501,7 +511,13 @@ object Pets {
     /** "Call Follower": the pet is placed beside its owner. */
     fun call(player: Player): Boolean {
         val npc = current(player) ?: return false
-        npc.teleportNpc(Familiar.placementTile(player, npc.id))
+        val tile = Familiar.placementTile(player, npc.id)
+        // SPELER-20261210-22/05: a big pet must not be put inside a bank booth or wall either (Darkan PetManager:106).
+        if (Familiar.noSpaceFor(player, tile, npc.id)) {
+            player.message(NO_SPACE_MESSAGE)
+            return true
+        }
+        npc.teleportNpc(tile)
         Familiar.playFollowerCall(player, npc)
         npc.facePawn(player)
         PetVoices.appear(player, npc)

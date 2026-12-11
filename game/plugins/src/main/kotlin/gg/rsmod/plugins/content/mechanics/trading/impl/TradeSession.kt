@@ -253,6 +253,7 @@ class TradeSession(
         // Audit E-04: every exemplar moves with its own attributes (not the clicked item's).
         TradeItems.moveEach(from = inventory, to = container, itemId = item.id, amount = count, startSlot = slot)
 
+        markChanged()
         refresh()
         progress(false)
     }
@@ -282,8 +283,16 @@ class TradeSession(
             partner.runClientScript(TRADE_MODIFIED_SCRIPT, TRADE_INTERFACE.getInterfaceHash(33), 4, 7, emptiedSlot)
         }
 
+        markChanged()
         refresh()
         progress(false)
+    }
+
+    /** All Settings 205: a change to either offer restarts the accept delay of BOTH players. */
+    private fun markChanged() {
+        val now = player.world.currentCycle
+        player.attr[gg.rsmod.plugins.content.mechanics.trading.TRADE_LAST_CHANGE_CYCLE] = now
+        partner.attr[gg.rsmod.plugins.content.mechanics.trading.TRADE_LAST_CHANGE_CYCLE] = now
     }
 
     /**

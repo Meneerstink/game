@@ -194,6 +194,16 @@ object AllSettingsData {
             438, // AFK logout timer (eigenaar 11-12 19:4x, AfkLogout)
             33, // Music unlock message (PlayerExt.unlockSong)
             38, 39, 40, // Loot drop notifications + its value, Untradeable loot notifications (DropNotifications)
+            85, // Collection log - New addition notification (CollectionLog.NOTIFY, SETTINGS-OSRS-ALLSETTINGS/20)
+            41, // Filter out boss kill-count (KillCounts.FILTER_BOSS_KC)
+            66, // Minimum item value for the Alchemy spells warning (alchemy.plugin.kts, default 50,000)
+            389, // Energy threshold to re-enable running (RunEnergy.REENABLE_AT, default 0 = do not enable)
+            205, // Accept trade delay (trading ACCEPT_TRADE_DELAY, 3 s after a change, default off)
+            315, // Level-up pop-up notifications (AllSettings.LEVEL_UP_POPUP: Disabled / Show level only)
+            61, 62, 63, 64, // Show warning when casting Dareeyak / Carrallanger / Annakarl / Ghorrock Teleport (AllSettings.WILD_SPELL_WARN_OFF)
+            253, // Show warning on Wilderness teleport levers (DISABLE_LEVER_WARNING, levers.plugin.kts)
+            67, 68, 69, 70, 71, 72, 73, 74, 75, // tablet warnings = the tablet's Configure switch (AllSettings.TABLET_WARN_ITEM) + Disable/Enable all
+            76, 77, // Disable / Enable Wilderness teleport warnings (the spell rows 61-64)
         )
 
     fun locked(row: Row) = row.type != HEADER && row.type != TEXT && row.osrs !in WORKING

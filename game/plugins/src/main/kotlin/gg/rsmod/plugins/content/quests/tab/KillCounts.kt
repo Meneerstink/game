@@ -17,6 +17,9 @@ import gg.rsmod.plugins.content.scrolls.ClueCompletions
 object KillCounts {
     val CHESTS = AttributeKey<Int>(persistenceKey = "deadman_chests_opened")
 
+    /** All Settings 41 (OSRS "Filter out boss kill-count with spam-filter"): on = the boss kill-count line is not sent. Default off. */
+    val FILTER_BOSS_KC = AttributeKey<Boolean>(persistenceKey = "filter_boss_kc")
+
     fun get(player: Player, key: String): Int =
         when (key) {
             "barrows" -> player.attr[Barrows.CHEST_COUNT] ?: 0
@@ -49,6 +52,7 @@ object KillCounts {
         runCatching { gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints.onBossKill(player, source.name, get(player, source.key)) }
             .onFailure { gg.rsmod.game.model.Trace.crash("boss deadman points", it) }
         if (CollectionLogPages.pagesFor(player, source.key).isEmpty()) return
+        if (player.attr[FILTER_BOSS_KC] == true) return
         player.message(bossMessage(source.name, get(player, source.key)))
     }
 

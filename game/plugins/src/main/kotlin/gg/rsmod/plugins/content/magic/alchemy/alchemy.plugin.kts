@@ -61,14 +61,14 @@ on_spell_on_item(fromInterface = 192, fromComponent = 59) {
     }
 }
 
-/** Owner 2026-09-18: alching any item whose Grand Exchange guide price is above this asks for confirmation first. */
-val ALCH_WARNING_VALUE = 50_000L
+/** Owner 2026-09-18: alching any item whose Grand Exchange guide price is above the threshold asks for confirmation first;
+ *  the threshold (default 50,000) is All Settings 66 since 11-12 (AllSettings.alchWarningValue). */
 
 /** Shows the OSRS-style chatbox warning for a valuable item; true when the cast may proceed. */
 suspend fun confirmValuableAlchemy(task: QueueTask, player: Player): Boolean {
     val unnoted = player.getInteractingItem().toUnnoted(world.definitions)
     val value = gg.rsmod.plugins.content.mechanics.death.GuidePriceValueProvider(world).getValue(unnoted.id)
-    if (value <= ALCH_WARNING_VALUE) return true
+    if (value <= gg.rsmod.plugins.content.inter.gameframe.AllSettings.alchWarningValue(player)) return true
     val name = world.definitions.get(ItemDef::class.java, unnoted.id).name
     return task.confirmWarning("Really alch $name? (${"%,d".format(value)} gp)")
 }

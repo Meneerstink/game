@@ -1,0 +1,91 @@
+package gg.rsmod.plugins.content.inter.gameframe
+
+import gg.rsmod.game.tools.importer.AllSettingsData
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * SETTINGS-OSRS-ALLSETTINGS/20: a row in [AllSettingsData.WORKING] is drawn unlocked, so a click must do something. Every working
+ * toggle needs a branch in AllSettings.toggleOn AND AllSettings.toggle, every working input a branch in render and in clickRow
+ * (read from the source, so a row added later without wiring turns this red).
+ */
+class AllSettingsWiringTests {
+    private val src = File("src/main/kotlin/gg/rsmod/plugins/content/inter/gameframe/AllSettings.kt").readText()
+
+    private fun body(fn: String): String {
+        val start = src.indexOf("fun $fn(")
+        assertTrue("fun $fn in AllSettings.kt", start >= 0)
+        val next = src.indexOf("\n    fun ", start + 1).let { a -> listOf(a, src.indexOf("\n    private fun ", start + 1)).filter { it > 0 }.minOrNull() ?: src.length }
+        return src.substring(start, next)
+    }
+
+    /** A when-arm for this row: '61 ->' or a list such as '61, 62, 63, 64 ->'. */
+    private fun arm(id: Int) = Regex("(?m)^\\s*(\\d+, )*$id(, \\d+)* ->")
+
+    @Test
+    fun `every working button does something`() {
+        val press = body("button")
+        val missing = rows(AllSettingsData.BUTTON).filterNot { arm(it).containsMatchIn(press) }
+        assertEquals("working buttons without an action", emptyList<Int>(), missing)
+    }
+
+    @Test
+    fun `the tablet rows switch the same attribute as the tablet's Configure option`() {
+        val tabs = File("src/main/kotlin/gg/rsmod/plugins/content/items/teletabs/teleport_tab.plugin.kts").readText()
+        assertTrue(tabs.contains("persistenceKey = \"teletab_wild_warn_off_\$tab\""))
+        assertTrue(src.contains("persistenceKey = \"teletab_wild_warn_off_\$item\""))
+        assertEquals(setOf(67, 68, 69, 70, 71, 72, 73), AllSettings.TABLET_WARN_ITEM.keys)
+    }
+
+    private fun rows(type: Int) = AllSettingsData.ROWS.filter { it.type == type && it.osrs in AllSettingsData.WORKING }.map { it.osrs }.toSet()
+
+    @Test
+    fun `every working toggle has a value and a click`() {
+        val on = body("toggleOn")
+        val click = body("toggle")
+        // 13 = scroll-wheel zoom opens its own box (wheelBox), no on/off value
+        val missing = rows(AllSettingsData.TOGGLE).filter { it != 13 }.filterNot { arm(it).containsMatchIn(on) && arm(it).containsMatchIn(click) }
+        assertEquals("working toggles without wiring", emptyList<Int>(), missing)
+    }
+
+    @Test
+    fun `every working input shows its value and asks for one`() {
+        val render = body("render")
+        val click = body("clickRow")
+        val missing = rows(AllSettingsData.INPUT).filterNot { Regex("\\b$it ->").containsMatchIn(render) && click.contains("row.osrs == $it") }
+        assertEquals("working inputs without wiring", emptyList<Int>(), missing)
+    }
+
+    @Test
+    fun `every working dropdown has its options and a choice`() {
+        val missing = rows(AllSettingsData.DROPDOWN).filterNot { Regex("\\b$it to (Dropdown|attackDropdown)\\(").containsMatchIn(src) }
+        assertEquals("working dropdowns without a Dropdown", emptyList<Int>(), missing)
+    }
+
+    @Test
+    fun `the new rows of 11-12 are working`() {
+        listOf(85, 41, 66, 389, 205, 315, 61, 62, 63, 64, 253, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77).forEach { assertTrue("row $it in WORKING", it in AllSettingsData.WORKING) }
+    }
+
+    @Test
+    fun `the accept trade delay holds the accept click for 3 seconds after a change`() {
+        val t = gg.rsmod.plugins.content.mechanics.trading.ACCEPT_TRADE_DELAY_CYCLES
+        assertEquals(5, t) // 3 s / 0.6 s
+        assertTrue(gg.rsmod.plugins.content.mechanics.trading.acceptHeldBack(true, 100, 104))
+        assertTrue(!gg.rsmod.plugins.content.mechanics.trading.acceptHeldBack(true, 100, 105))
+        assertTrue(!gg.rsmod.plugins.content.mechanics.trading.acceptHeldBack(false, 100, 101)) // setting off
+        assertTrue(!gg.rsmod.plugins.content.mechanics.trading.acceptHeldBack(true, null, 101)) // nothing changed yet
+    }
+
+    @Test
+    fun `running re-enables only after it ran out, at the threshold, never at 0`() {
+        val r = gg.rsmod.plugins.content.mechanics.run.RunEnergy
+        assertTrue(r.shouldReenable(depleted = true, threshold = 30, energy = 30.0, runState = 0))
+        assertTrue(!r.shouldReenable(depleted = true, threshold = 30, energy = 29.9, runState = 0))
+        assertTrue(!r.shouldReenable(depleted = false, threshold = 30, energy = 80.0, runState = 0)) // switched off by the player
+        assertTrue(!r.shouldReenable(depleted = true, threshold = 0, energy = 100.0, runState = 0)) // "Do not enable"
+        assertTrue(!r.shouldReenable(depleted = true, threshold = 30, energy = 50.0, runState = 3)) // resting
+    }
+}

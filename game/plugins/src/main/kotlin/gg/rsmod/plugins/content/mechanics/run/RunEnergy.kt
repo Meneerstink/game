@@ -25,10 +25,24 @@ object RunEnergy {
      * "drain 6x faster" for the next minute (was 4, unsourced). */
     const val HAMSTRING_DRAIN_MULTIPLIER = 6
 
+    /** All Settings 389 (OSRS "Energy threshold to re-enable running"): after run energy NATURALLY ran out, running switches itself
+     *  back on at this much energy; 0 = "Do not enable" (OSRS default). SETTINGS-OSRS-ALLSETTINGS/20. */
+    val REENABLE_AT = gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "run_reenable_at")
+
+    /** Set when the energy ran out while running; cleared by the player's own run click or by the re-enable. */
+    private val DEPLETED = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
+
+    fun reenableAt(p: Player): Int = (p.attr[REENABLE_AT] ?: 0).coerceIn(0, 100)
+
+    /** Pure, for the tests: running comes back on once the energy reached the threshold after it ran out. */
+    fun shouldReenable(depleted: Boolean, threshold: Int, energy: Double, runState: Int): Boolean =
+        depleted && threshold > 0 && runState == 0 && energy >= threshold
+
     fun toggle(p: Player) {
         if (p.isResting()) {
             return
         }
+        p.attr.remove(DEPLETED)
         if (p.runEnergy >= 1.0) {
             p.toggleVarp(Varps.RUN_STATE)
         } else {
@@ -66,6 +80,7 @@ object RunEnergy {
                 p.runEnergy = 0.0.coerceAtLeast((p.runEnergy - decrement))
                 if (p.runEnergy <= 0) {
                     p.varps.setState(Varps.RUN_STATE, 0)
+                    p.attr[DEPLETED] = true
                 }
                 sendEnergy(p)
             }
@@ -80,6 +95,11 @@ object RunEnergy {
                         if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(p, gg.rsmod.plugins.content.skills.Skillcapes.AGILITY)) 1.03 else 1.0
                 }
             p.runEnergy = 100.0.coerceAtMost((p.runEnergy + recovery))
+            if (shouldReenable(p.attr[DEPLETED] == true, reenableAt(p), p.runEnergy, p.getVarp(Varps.RUN_STATE))) {
+                p.attr.remove(DEPLETED)
+                p.setVarp(Varps.RUN_STATE, 1)
+                gg.rsmod.plugins.content.inter.gameframe.ControlsSettings.renderRun(p)
+            }
             sendEnergy(p)
         }
     }

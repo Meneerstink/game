@@ -42,6 +42,54 @@ object AllSettings {
 
     fun dropWarningValue(player: Player): Long = (player.attr[DROP_WARNING_VALUE] ?: 30_000).toLong()
 
+    /** OSRS 66 "Minimum item value needed for Alchemy spells warning"; default 50,000 = owner 2026-09-18 (alchemy.plugin.kts). */
+    val ALCH_WARNING_VALUE = AttributeKey<Int>(persistenceKey = "warn_alch_value")
+
+    fun alchWarningValue(player: Player): Long = (player.attr[ALCH_WARNING_VALUE] ?: 50_000).toLong()
+
+    /** OSRS 315 "Level-up pop-up notifications": 0 Disabled / 1 Show level only / 2 Show level & unlocks. Our window shows the
+     *  level only (no unlock list), so 2 is not offered and the default here is 1 (the window as it always was). */
+    val LEVEL_UP_POPUP = AttributeKey<Int>(persistenceKey = "level_up_popup")
+
+    fun levelUpPopupDisabled(player: Player): Boolean = player.attr[LEVEL_UP_POPUP] == 0
+
+    /** OSRS 61-64 "Show warning when casting: Dareeyak / Carrallanger / Annakarl / Ghorrock Teleport" (on by default;
+     *  enum CARRALLANGAR). Stored as "off" so a missing value means on. */
+    val WILD_SPELL_WARN_OFF: Map<Int, AttributeKey<Boolean>> = mapOf(
+        61 to AttributeKey(persistenceKey = "warn_off_spell_dareeyak"),
+        62 to AttributeKey(persistenceKey = "warn_off_spell_carrallangar"),
+        63 to AttributeKey(persistenceKey = "warn_off_spell_annakarl"),
+        64 to AttributeKey(persistenceKey = "warn_off_spell_ghorrock"),
+    )
+
+    private val WILD_SPELL_ROW = mapOf("DAREEYAK" to 61, "CARRALLANGAR" to 62, "ANNAKARL" to 63, "GHORROCK" to 64)
+
+    /** OSRS 67-73 "Show warning when using tablet: ..." = the same switch as the tablet's own right-click Configure
+     *  (teleport_tab.plugin.kts, attribute teletab_wild_warn_off_<item>, 1 = off; AttributeKey equality is by persistence key). */
+    val TABLET_WARN_ITEM: Map<Int, Int> = mapOf(
+        70 to gg.rsmod.plugins.api.cfg.Items.DAREEYAK_TELEPORT_TABLET,
+        71 to gg.rsmod.plugins.api.cfg.Items.CARRALLANGER_TELEPORT_TABLET,
+        72 to gg.rsmod.plugins.api.cfg.Items.ANNAKARL_TELEPORT_TABLET,
+        73 to gg.rsmod.plugins.api.cfg.Items.GHORROCK_TELEPORT_TABLET,
+        68 to gg.rsmod.plugins.api.cfg.Items.CEMETERY_TELEPORT_TABLET,
+        69 to gg.rsmod.plugins.api.cfg.Items.WILDERNESS_CRABS_TELEPORT,
+        67 to gg.rsmod.plugins.api.cfg.Items.ICE_PLATEAU_TELEPORT_TABLET,
+    )
+
+    fun tabletWarnKey(item: Int) = AttributeKey<Int>(persistenceKey = "teletab_wild_warn_off_$item")
+
+    private fun tabletWarnOn(player: Player, osrs: Int) = (player.attr[tabletWarnKey(TABLET_WARN_ITEM.getValue(osrs))] ?: 0) == 0
+
+    private fun setTabletWarn(player: Player, osrs: Int, on: Boolean) {
+        player.attr[tabletWarnKey(TABLET_WARN_ITEM.getValue(osrs))] = if (on) 0 else 1
+    }
+
+    /** True when casting this teleport spell (enum name) must ask first. */
+    fun wildSpellWarning(player: Player, spellName: String): Boolean {
+        val row = WILD_SPELL_ROW[spellName] ?: return false
+        return player.attr[WILD_SPELL_WARN_OFF.getValue(row)] != true
+    }
+
     private fun packed(component: Int) = (IFACE shl 16) or component
 
     fun slot(osrs: Int): Slot = D.SLOTS.first { it.row.osrs == osrs && it.row.type != D.HEADER && it.row.type != D.TEXT }
@@ -130,6 +178,12 @@ object AllSettings {
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] != false
             38 -> DropNotifications.lootOn(player)
             40 -> DropNotifications.untradeableOn(player)
+            85 -> player.attr[gg.rsmod.plugins.content.quests.tab.CollectionLog.NOTIFY] != false
+            41 -> player.attr[gg.rsmod.plugins.content.quests.tab.KillCounts.FILTER_BOSS_KC] == true
+            205 -> player.attr[gg.rsmod.plugins.content.mechanics.trading.ACCEPT_TRADE_DELAY] == true
+            61, 62, 63, 64 -> player.attr[WILD_SPELL_WARN_OFF.getValue(osrs)] != true
+            67, 68, 69, 70, 71, 72, 73 -> tabletWarnOn(player, osrs)
+            253 -> !player.attr.has(gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING)
             else -> false
         }
 
@@ -152,6 +206,10 @@ object AllSettings {
             438 to Dropdown(List(gg.rsmod.plugins.content.mechanics.afk.AfkLogout.OPTIONS.size) { true }, { p ->
                 gg.rsmod.plugins.content.mechanics.afk.AfkLogout.optionIndex(p)
             }) { p, i -> gg.rsmod.plugins.content.mechanics.afk.AfkLogout.choose(p, i) },
+            // Level-up pop-up notifications: Disabled / Show level only / (Show level & unlocks - no unlock list here)
+            315 to Dropdown(listOf(true, true, false), { p -> if (levelUpPopupDisabled(p)) 0 else 1 }) { p, i ->
+                if (i <= 1) p.attr[LEVEL_UP_POPUP] = i
+            },
             55 to attackDropdown(ControlsSettings.PLAYER_ATTACK, 5),
             56 to attackDropdown(ControlsSettings.NPC_ATTACK, 4),
             // Game client layout: the client switches (side panel LAYOUT_SCRIPT); no modern layout here
@@ -196,6 +254,11 @@ object AllSettings {
                     when (row.osrs) {
                         43 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(dropWarningValue(player)))
                         39 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(DropNotifications.lootValue(player)))
+                        66 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(alchWarningValue(player)))
+                        389 -> {
+                            val at = gg.rsmod.plugins.content.mechanics.run.RunEnergy.reenableAt(player)
+                            player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, if (at == 0) row.wide.substringBefore('|') else "$at")
+                        }
                     }
                 D.KEYBIND ->
                     player.setComponentText(IFACE, slot.first + D.KB_TEXT, D.KEYBIND_OPTIONS[keybindIndex(player, D.KEYBIND_TAB.getValue(row.osrs))])
@@ -244,6 +307,20 @@ object AllSettings {
                         render(player)
                     }
                 }
+                if (row.osrs == 66) {
+                    player.queue {
+                        val value = inputInt("Enter the minimum item value for the Alchemy spells warning:")
+                        player.attr[ALCH_WARNING_VALUE] = value.coerceAtLeast(0)
+                        render(player)
+                    }
+                }
+                if (row.osrs == 389) {
+                    player.queue {
+                        val value = inputInt("Enter the run energy at which running re-enables (0-100, 0 = do not enable):")
+                        player.attr[gg.rsmod.plugins.content.mechanics.run.RunEnergy.REENABLE_AT] = value.coerceIn(0, 100)
+                        render(player)
+                    }
+                }
             }
             D.COLOUR -> {
                 closeDropdown(player)
@@ -268,6 +345,28 @@ object AllSettings {
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] = player.attr[MUSIC_UNLOCK_MESSAGE] == false
             38 -> player.attr[DropNotifications.LOOT_ON] = !DropNotifications.lootOn(player)
             40 -> player.attr[DropNotifications.UNTRADEABLE_ON] = !DropNotifications.untradeableOn(player)
+            85 -> {
+                val key = gg.rsmod.plugins.content.quests.tab.CollectionLog.NOTIFY
+                player.attr[key] = player.attr[key] == false
+            }
+            41 -> {
+                val key = gg.rsmod.plugins.content.quests.tab.KillCounts.FILTER_BOSS_KC
+                player.attr[key] = player.attr[key] != true
+            }
+            205 -> {
+                val key = gg.rsmod.plugins.content.mechanics.trading.ACCEPT_TRADE_DELAY
+                player.attr[key] = player.attr[key] != true
+            }
+            61, 62, 63, 64 -> {
+                val key = WILD_SPELL_WARN_OFF.getValue(osrs)
+                player.attr[key] = player.attr[key] != true
+            }
+            67, 68, 69, 70, 71, 72, 73 -> setTabletWarn(player, osrs, !tabletWarnOn(player, osrs))
+            // The lever plugin tests attr.has (not the value): on = the attribute absent.
+            253 -> {
+                val key = gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING
+                if (player.attr.has(key)) player.attr.remove(key) else player.attr[key] = true
+            }
             13 -> {
                 wheelBox(player, true)
                 return
@@ -287,6 +386,15 @@ object AllSettings {
             58 -> {
                 ClientHudConfig.reset(player, "keybinding")
                 ClientHudConfig.push(player)
+                render(player)
+            }
+            // OSRS 74/75 "Disable / Enable tablet warnings" and 76/77 "Disable / Enable Wilderness teleport warnings" (the spell rows).
+            74, 75 -> {
+                TABLET_WARN_ITEM.keys.forEach { setTabletWarn(player, it, osrs == 75) }
+                render(player)
+            }
+            76, 77 -> {
+                WILD_SPELL_WARN_OFF.values.forEach { player.attr[it] = osrs == 76 }
                 render(player)
             }
             412 -> KeybindingUi.open(player)

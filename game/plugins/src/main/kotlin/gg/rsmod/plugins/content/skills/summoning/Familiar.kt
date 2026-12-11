@@ -404,6 +404,23 @@ object Familiar {
      * with the owner without a wall between ([gg.rsmod.game.model.path.MeleeReach]) - exactly where the follow stops. If no
      * side is free (a doorway, a dense object cluster) the owner's own tile is the last resort: a summon must always arrive.
      */
+    /** Donor Darkan Familiar.java (call/summon without free space); spelling as in the donor apart from the apostrophe. */
+    const val NO_SPACE_MESSAGE = "There's not enough space for your familiar to appear."
+
+    /**
+     * True when [placementTile] found no free side and fell back to the owner's own tile while the familiar's body does not fit
+     * there (a size-1 familiar on the owner's tile is harmless; a bigger one would stand in walls or booths).
+     */
+    internal fun noSpaceFor(
+        player: Player,
+        tile: Tile,
+        npcId: Int,
+    ): Boolean {
+        if (!tile.sameAs(player.tile)) return false
+        val size = player.world.definitions.get(NpcDef::class.java, npcId).size.coerceAtLeast(1)
+        return size > 1 && !bodyOpen(player, tile, size)
+    }
+
     internal fun placementTile(
         player: Player,
         npcId: Int,
@@ -549,11 +566,19 @@ object Familiar {
         // the owner-reported "pouch remains in inventory after summon" bug) - consume exactly
         // one pouch, and fail before touching XP/timer/familiar state if it's not actually there
         // (e.g. this same pouch triggered summon twice in one client tick).
+        // SPELER-20261210-22 (eigenaar: 'summoning monster staat stuck in een bank'): with no free side the last resort used to be
+        // the owner's own tile, so a big familiar stood half inside the Varrock West bank booths. Donor Darkan Familiar.call:
+        // "Theres not enough space for your familiar to appear." - nothing is summoned and the pouch is kept.
+        val spawnTile = placementTile(player, data.npc)
+        if (noSpaceFor(player, spawnTile, data.npc)) {
+            player.message(NO_SPACE_MESSAGE)
+            return false
+        }
         if (!player.inventory.remove(data.pouch, assureFullRemoval = true).hasSucceeded()) {
             return false
         }
 
-        val npc = Npc(player, data.npc, placementTile(player, data.npc), player.world)
+        val npc = Npc(player, data.npc, spawnTile, player.world)
         npc.publicOwner = true
         npc.followsOwner = true
         // Familiars walk in their owner's footsteps; other creatures must not stop them dead.
@@ -688,9 +713,14 @@ object Familiar {
         val data = SummoningPouchData.values.firstOrNull { it.npc == npc.id } ?: return false
         // Call is a recovery boundary, not just a teleport. A dead/stale combat target would make
         // follow() return on every tick and leave the familiar stranded after the recall.
+        val tile = placementTile(player, npc.id)
+        if (noSpaceFor(player, tile, npc.id)) {
+            player.message(NO_SPACE_MESSAGE)
+            return false
+        }
         npc.removeCombatTarget()
         npc.resetFacePawn()
-        npc.teleportNpc(placementTile(player, npc.id))
+        npc.teleportNpc(tile)
         playArrivalPresentation(player, npc, data, summoned = false)
         npc.facePawn(player)
         player.message("You call your familiar to your side.")
