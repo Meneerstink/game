@@ -2,6 +2,7 @@ package gg.rsmod.game.service.login
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import gg.rsmod.game.Server
+import gg.rsmod.game.message.impl.UpdateUid192Message
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.protocol.GameHandler
@@ -20,12 +21,14 @@ import gg.rsmod.net.codec.game.GamePacketEncoder
 import gg.rsmod.net.codec.login.LoginRequest
 import gg.rsmod.util.ServerProperties
 import gg.rsmod.net.codec.login.LoginResultType
+import gg.rsmod.net.codec.login.Uid192
 import gg.rsmod.util.io.IsaacRandom
 import io.netty.channel.Channel
 import io.netty.channel.ChannelFutureListener
 import mu.KLogging
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.security.SecureRandom
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
@@ -150,6 +153,7 @@ class LoginService(
         world: World,
         encodeRandom: IsaacRandom,
         decodeRandom: IsaacRandom,
+        supportsUid192: Boolean,
     ) {
         val gameSystem =
             GameSystem(
@@ -203,11 +207,21 @@ class LoginService(
             )
 
             client.login()
+            if (supportsUid192 && client.uuid.isEmpty()) {
+                val uid = ByteArray(Uid192.LENGTH)
+                do {
+                    uidRandom.nextBytes(uid)
+                    client.uuid = Uid192.encode(uid)
+                } while (Uid192.isUnknown(client.uuid))
+                client.write(UpdateUid192Message(uid))
+            }
             client.channel.flush()
         }
     }
 
     companion object : KLogging() {
+        private val uidRandom = SecureRandom()
+
         /** The remote IP address of [channel], or its string form when it has none (tests, embedded channels). */
         fun remoteIp(channel: Channel): InetAddress? = (channel.remoteAddress() as? InetSocketAddress)?.address
 

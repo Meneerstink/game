@@ -50,9 +50,9 @@ class Client(
     lateinit var passwordHash: String
 
     /**
-     * The client's UUID.
+     * The client's cache UID192, empty when unknown.
      */
-    lateinit var uuid: String
+    var uuid: String = ""
 
     /**
      * The xteas for the current log-in session.

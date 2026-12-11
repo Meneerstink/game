@@ -8,6 +8,8 @@ import java.security.KeyPairGenerator
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
@@ -91,16 +93,35 @@ class LoginDecoderWindowModeTests {
         assertTrue(checks > 0)
     }
 
-    private fun decode(case: Case): LoginRequest? {
+    @Test
+    fun `full login decodes a known UID and accepts an empty or absent UID`() {
+        val known = ByteArray(24) { (it + 0xA0).toByte() }
+        val expected = "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7"
+        for (reconnect in listOf(false, true)) {
+            val case = Case(2, -1, 944, 581, reconnect)
+            for (extra in listOf(null, "additionalInfo")) {
+                val request = assertNotNull(decode(case, known, extra))
+                assertEquals(expected, request.uuid)
+                assertTrue(request.supportsUid192)
+            }
+            for (uid in listOf(ByteArray(24), ByteArray(24) { -1 }, null)) {
+                val request = assertNotNull(decode(case, uid))
+                assertEquals("", request.uuid)
+                assertEquals(uid != null, request.supportsUid192)
+            }
+        }
+    }
+
+    private fun decode(case: Case, uid: ByteArray? = ByteArray(24), extra: String? = "additionalInfo"): LoginRequest? {
         val channel = EmbeddedChannel(LoginDecoder(REVISION, IntArray(0), 0L, privateExponent, modulus))
-        channel.writeInbound(clientLoginPacket(case))
+        channel.writeInbound(clientLoginPacket(case, uid, extra))
         val request = channel.readInbound() as? LoginRequest
         channel.finish()
         return request
     }
 
     /** The login packet byte for byte as the 667 client's LoginManager (SEND_LOGIN_PACKET, TYPE_GAME) writes it. */
-    private fun clientLoginPacket(case: Case): ByteBuf {
+    private fun clientLoginPacket(case: Case, uid: ByteArray?, extra: String?): ByteBuf {
         val xtea = intArrayOf(0x1234567, -0x6543211, 0x0BADF00D, 0x7EEDFACE)
         // credentials block (credentialsPacket(): Packet.createXtea() = 10 + the 4 xtea keys, p8(0), pjstr(password), p8(sso),
         // p8(session)), RSA-encrypted; a reconnect carries the previous xtea keys instead of the password (server format)
@@ -129,20 +150,29 @@ class LoginDecoderWindowModeTests {
         body.writeByte(case.mode) // p1(InterfaceManager.getWindowMode())
         body.writeShort(case.width) // p2(GameShell.canvasWid)
         body.writeShort(case.height) // p2(GameShell.canvasHei)
-        body.writeByte(0) // p1(antialiasingQuality)
-        body.writeBytes(ByteArray(24)) // pushUID192
-        pjstr(body, "") // Client.settings
-        body.writeInt(0) // Client.affid
-        body.writeByte(4) // clientOptions size
-        body.writeBytes(byteArrayOf(17, 0, 1, 2))
-        body.writeBytes(ByteArray(33)) // system info
-        body.writeInt(0) // VerifyId
-        body.writeLong(0L) // userFlow
-        body.writeByte(0) // additionalInfo
-        body.writeByte(0) // jagtheora
-        body.writeByte(0) // js
-        body.writeByte(0) // hc
-        repeat(29) { body.writeInt(it) } // js5 checksums
+        if (uid != null) {
+            body.writeByte(2) // antialiasingQuality
+            body.writeBytes(uid)
+            pjstr(body, "settings")
+            body.writeInt(12) // affid
+            body.writeByte(4) // clientOptions size
+            body.writeBytes(byteArrayOf(17, 0, 1, 2))
+            body.writeByte(5) // SystemInfo.encode version
+            body.writeZero(19)
+            for (field in listOf("GPU", "", "driver", "date")) {
+                body.writeByte(0) // pjstr2 marker
+                pjstr(body, field)
+            }
+            body.writeZero(3)
+            body.writeInt(42) // VerifyId
+            body.writeLong(123L) // userFlow
+            body.writeByte(if (extra == null) 0 else 1)
+            if (extra != null) pjstr(body, extra)
+            body.writeByte(0) // jagtheora
+            body.writeByte(1) // js
+            body.writeByte(0) // hc
+            repeat(35) { body.writeInt(it) } // LoginManager.pushJs5Checksums
+        }
         val bytes = ByteArray(body.readableBytes()).also { body.readBytes(it) }
         tinyenc(bytes, xtea, encryptedFrom, bytes.size)
 

@@ -17,6 +17,7 @@ data class LoginRequest(
     val clientWidth: Int,
     val clientHeight: Int,
     val reconnecting: Boolean,
+    val supportsUid192: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -35,6 +36,7 @@ data class LoginRequest(
         if (clientWidth != other.clientWidth) return false
         if (clientHeight != other.clientHeight) return false
         if (reconnecting != other.reconnecting) return false
+        if (supportsUid192 != other.supportsUid192) return false
 
         return true
     }
@@ -51,6 +53,7 @@ data class LoginRequest(
         result = 31 * result + clientWidth
         result = 31 * result + clientHeight
         result = 31 * result + reconnecting.hashCode()
+        result = 31 * result + supportsUid192.hashCode()
         return result
     }
 }
