@@ -69,7 +69,8 @@ object CharacterCreator {
     /** INTRO-NIEUW/60: names of the twelve plain skin tones in the order of the free row (the design calls the fourth 'Warm tan') */
     /**
      * INTRO-NIEUW/61 (eigenaar 12-12: 'standaard randomized ... korte shorts korte mouwen zodat je makkelijk de skincolours kunt zien'):
-     * the first look is random within these styles. Chosen by the skin-coloured surface of the kit models. Randomise look uses every style.
+     * every random look (first login, opening later and Randomise look) is picked from these styles.
+     * Chosen by the skin-coloured surface of the kit models.
      */
     val START_STYLES =
         mapOf(
@@ -234,8 +235,8 @@ object CharacterCreator {
     // ------------------------------------------------------------------ open / close
 
     /**
-     * Opens the creator. [firstLogin] = a new account (blok (A)/(E)): starts with a random crazy look; otherwise the
-     * player's current look (blok (I)/(27)).
+     * Opens the creator with a random look in short clothes, on a new account ([firstLogin]) and later.
+     * Nothing is saved until Enter 78 Deadman.
      */
     fun open(
         player: Player,
@@ -252,7 +253,8 @@ object CharacterCreator {
             base.looks.copyInto(state.looks)
         }
         player.attr[STATE] = state
-        if (firstLogin) randomise(player, state, memberSkinStart = true)
+        // INTRO-NIEUW/61 (eigenaar 12-12): opening later starts random too; the X keeps the player's real look.
+        randomise(player, state, memberSkinStart = true)
         mount(player, state)
         player.timers[POSITION_CHECK] = 1
     }
@@ -483,8 +485,7 @@ object CharacterCreator {
             if ((part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))) continue
             val key = listKey(part, s.female) ?: continue
             val list = styleList(key)
-            val start = if (memberSkinStart) START_STYLES[key] else null
-            val row = start?.let { list.names.indexOf(it.random()) } ?: rnd.nextInt(list.names.size)
+            val row = START_STYLES[key]?.let { list.names.indexOf(it.random()) } ?: rnd.nextInt(list.names.size)
             s.looks[lookSlot(part)] = kitOf(player, list, row)
         }
         fixSleeves(player, s)
