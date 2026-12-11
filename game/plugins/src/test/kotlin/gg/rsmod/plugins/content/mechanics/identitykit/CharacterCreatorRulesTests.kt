@@ -1,0 +1,75 @@
+package gg.rsmod.plugins.content.mechanics.identitykit
+
+import gg.rsmod.game.model.LegendaryLooks
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules.Choice
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules.Rights
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** INTRO-NIEUW/19 + /29: wat een speler bij Play! houdt (Void-patroon: passen mag alles, houden alleen wat hij heeft). */
+class CharacterCreatorRulesTests {
+    private val plain = intArrayOf(0, 10, 18, 26, 33, 36, 42)
+    private val free = Rights(member = false, legendary = false, unlockedMask = 0)
+    private val member = Rights(member = true, legendary = false, unlockedMask = 0)
+    private val legendary = Rights(member = false, legendary = true, unlockedMask = 0)
+
+    private fun colours(skin: Int) = intArrayOf(3, 5, 7, 1, skin, 0, 0, 0, 0, 0)
+
+    @Test
+    fun `free player trying a member skin falls back to skin 1 and keeps everything else`() {
+        val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(13)), free)
+        assertEquals(0, r.colours[4])
+        assertFalse(r.keptSkin)
+        assertContentEquals(intArrayOf(3, 5, 7, 1), r.colours.copyOfRange(0, 4))
+        assertContentEquals(plain, r.looks)
+    }
+
+    @Test
+    fun `free crazy colours and the 12 normal skins are kept by everyone`() {
+        listOf(0, 7, 11, 28, 29).forEach {
+            val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), free)
+            assertEquals(it, r.colours[4])
+            assertTrue(r.keptSkin)
+        }
+    }
+
+    @Test
+    fun `member keeps member skins, legendary keeps member skins too`() {
+        assertEquals(15, CharacterCreatorRules.finalize(Choice(false, plain, colours(15)), member).colours[4])
+        assertEquals(15, CharacterCreatorRules.finalize(Choice(false, plain, colours(15)), legendary).colours[4])
+    }
+
+    @Test
+    fun `candidate and out of range skins are never kept`() {
+        val all = Rights(member = true, legendary = true, unlockedMask = 0x3F)
+        listOf(30, 37, 38, 99, -1).forEach { assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), all).colours[4]) }
+    }
+
+    @Test
+    fun `unlock skins need their own bit`() {
+        val one = Rights(member = true, legendary = true, unlockedMask = 0b10) // index 23 Revenant
+        assertEquals(23, CharacterCreatorRules.finalize(Choice(false, plain, colours(23)), one).colours[4])
+        assertEquals(0, CharacterCreatorRules.finalize(Choice(false, plain, colours(22)), one).colours[4])
+    }
+
+    @Test
+    fun `legendary look only for legendary members, otherwise the plain kits stay`() {
+        val tryOn = Choice(true, plain, colours(0), legendaryLook = 0)
+        val kept = CharacterCreatorRules.finalize(tryOn, legendary)
+        assertContentEquals(LegendaryLooks.looksFor(0, true), kept.looks)
+        assertTrue(kept.keptLook)
+        val dropped = CharacterCreatorRules.finalize(tryOn, member)
+        assertContentEquals(plain, dropped.looks)
+        assertFalse(dropped.keptLook)
+    }
+
+    @Test
+    fun `candidate looks are never kept`() {
+        val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(0), legendaryLook = 2), Rights(true, true, 0))
+        assertContentEquals(plain, r.looks)
+        assertFalse(r.keptLook)
+    }
+}

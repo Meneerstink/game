@@ -1,0 +1,82 @@
+package gg.rsmod.plugins.content.mechanics.identitykit
+
+import gg.rsmod.game.model.LegendaryLooks
+import gg.rsmod.game.model.SkinColours
+import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.entity.Player
+
+/**
+ * INTRO-NIEUW/19 (Character Creator v3.1, GOEDGEKEURDE-ONTWERPEN blok CHARACTER-CREATOR-V31 (E)/(J), Void-634 patroon
+ * modal/CharacterCreation.kt): in de creator mag een speler ALLES passen (78 Member-huid, Legendary Look); pas bij Play! beslist de
+ * server wat hij houdt. Een niet-member houdt alleen gratis dingen: een gepaste member-huid valt terug op huid 0 (Skin 1), een gepaste
+ * Legendary Look op zijn gewone kits. 78 Legendary Member = ook alle 78 Member-kleuren (eigenaar 11-12, punt 29).
+ * Prijzen/kopen = eigenaar (blok (H)); hier alleen de vlaggen (persistent, standaard uit).
+ */
+object CharacterCreatorRules {
+    /** 78 Member (store zet hem later aan; staff-commando voor tests) */
+    val MEMBER78 = AttributeKey<Boolean>(persistenceKey = "member78")
+
+    /** 78 Legendary Member */
+    val LEGENDARY78 = AttributeKey<Boolean>(persistenceKey = "legendary78")
+
+    /** vrijgespeelde huidkleuren: bit (index - 22) voor de 6 'Unlock in game'-kleuren (index 22-27); hoe vrijspelen = later (eigenaar) */
+    val UNLOCKED_SKINS = AttributeKey<Int>(persistenceKey = "unlocked_skins")
+
+    /** true zodra de speler op Play! klikte; tot dan opent de creator bij elke login opnieuw */
+    val CREATOR_DONE = AttributeKey<Boolean>(persistenceKey = "creator_done")
+
+    const val FREE_FALLBACK_SKIN = 0
+    private const val SKIN_COLOUR = 4
+
+    fun unlockedSet(mask: Int): Set<Int> =
+        SkinColours.indicesOf(SkinColours.Tier.UNLOCK).filterIndexed { bit, _ -> (mask ushr bit) and 1 == 1 }.toSet()
+
+    data class Rights(val member: Boolean, val legendary: Boolean, val unlockedMask: Int) {
+        val memberColours get() = member || legendary
+    }
+
+    fun rights(player: Player): Rights =
+        Rights(
+            member = player.attr[MEMBER78] == true,
+            legendary = player.attr[LEGENDARY78] == true,
+            unlockedMask = player.attr[UNLOCKED_SKINS] ?: 0,
+        )
+
+    /**
+     * Wat de creator laat zien. [plainLooks] = de gewone kits (kapsel, top, broek, ...) die blijven bestaan terwijl een
+     * Legendary Look gepast wordt; [legendaryLook] = index in LegendaryLooks.LOOKS of -1.
+     */
+    data class Choice(
+        val female: Boolean,
+        val plainLooks: IntArray,
+        val colours: IntArray,
+        val legendaryLook: Int = -1,
+    )
+
+    data class Result(val looks: IntArray, val colours: IntArray, val keptSkin: Boolean, val keptLook: Boolean)
+
+    fun skinAllowed(
+        index: Int,
+        rights: Rights,
+    ): Boolean = SkinColours.allowed(index, rights.memberColours, rights.legendary, unlockedSet(rights.unlockedMask))
+
+    fun lookAllowed(
+        look: Int,
+        rights: Rights,
+    ): Boolean = look in LegendaryLooks.LOOKS.indices && !LegendaryLooks.LOOKS[look].candidate && rights.legendary
+
+    /** Play!: het uiterlijk dat de speler echt houdt. Nooit een kandidaat-kleur/-look, nooit een index buiten de tabel. */
+    fun finalize(
+        choice: Choice,
+        rights: Rights,
+    ): Result {
+        val colours = choice.colours.copyOf()
+        val skin = colours.getOrElse(SKIN_COLOUR) { FREE_FALLBACK_SKIN }
+        val keptSkin = skinAllowed(skin, rights)
+        if (!keptSkin && colours.size > SKIN_COLOUR) colours[SKIN_COLOUR] = FREE_FALLBACK_SKIN
+        val wantsLook = choice.legendaryLook >= 0
+        val keptLook = wantsLook && lookAllowed(choice.legendaryLook, rights)
+        val looks = if (keptLook) LegendaryLooks.looksFor(choice.legendaryLook, choice.female) else choice.plainLooks.copyOf()
+        return Result(looks, colours, keptSkin, !wantsLook || keptLook)
+    }
+}
