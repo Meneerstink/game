@@ -1,66 +1,53 @@
 package gg.rsmod.plugins.content.inter.bank
 
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT
+import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
+
+val amountPrompt = AttributeKey<Any>()
+
+fun askAmount(
+    player: Player,
+    screen: Int,
+    items: ItemContainer,
+    slot: Int,
+    transfer: (Int) -> Unit,
+) {
+    val itemId = items[slot]?.id ?: return
+    val token = Any()
+    player.attr[amountPrompt] = token
+    player.queue(TaskPriority.WEAK) {
+        val input = inputInt(Bank.AMOUNT_PROMPT)
+        if (player.attr[amountPrompt] !== token) return@queue
+        player.attr.remove(amountPrompt)
+        if (input > 0 && player.interfaces.isVisible(screen) && items[slot]?.id == itemId) {
+            player.setVarp(Bank.LAST_X_INPUT, input)
+            transfer(input)
+        }
+    }
+}
+
+on_login {
+    Bank.migratePlaceholders(player)
+}
 
 on_interface_open(Bank.BANK_INTERFACE_ID) {
     Bank.cleanEmptySlots(player)
 }
 
 on_interface_close(Bank.BANK_INTERFACE_ID) {
+    player.attr.remove(amountPrompt)
     player.closeInterface(dest = InterfaceDestination.TAB_AREA)
     player.closeInputDialog()
     gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.onBankClosed(player)
 }
 
 on_interface_close(Bank.DEPOSIT_BOX_INTERFACE_ID) {
+    player.attr.remove(amountPrompt)
+    player.closeInterface(dest = InterfaceDestination.TAB_AREA)
+    player.closeInputDialog()
     gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.onBankClosed(player)
-}
-
-/*
- * INTERFACES-OSRS-GROOTTE/11: the OSRS deposit box 192 (DepositBoxOsrs). Grid ops 7 / 8 = Eat / Wear as on 11:17; the rest by the
- * deposit box's own quantity mode.
- */
-DepositBoxOsrs.iface?.let { box ->
-    on_interface_close(box) {
-        player.closeInterface(dest = InterfaceDestination.TAB_AREA)
-        player.closeInputDialog()
-        gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.onBankClosed(player)
-    }
-    val buttons = listOf(
-        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_CLOSE,
-        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_INV_BUTTON,
-        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_WORN_BUTTON,
-        gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_CONTAINERS_BUTTON,
-    ) + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_QUANTITY.keys + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_WORN.values
-    buttons.forEach { c ->
-        on_button(interfaceId = box, component = c) {
-            DepositBoxOsrs.clickButton(player, c, player.getInteractingOpcode())
-        }
-    }
-    on_button(interfaceId = box, component = gg.rsmod.game.tools.importer.OsrsUiWindowsPort.DEPOSIT_GRID) p@{
-        val slot = player.getInteractingSlot()
-        val opcode = player.getInteractingOpcode()
-        val item = player.inventory[slot] ?: return@p
-        if (BankOptions.bankItemAction(opcode) != null && !BankOptions.inventoryItemOptions(player)) return@p
-        when (BankOptions.bankItemAction(opcode)) {
-            BankOptions.BankItemAction.CONSUME -> {
-                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-                player.attr[INTERACTING_ITEM_SLOT] = slot
-                world.plugins.executeItem(player, item.id, 1)
-            }
-            BankOptions.BankItemAction.EQUIP -> {
-                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-                player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-                player.attr[INTERACTING_ITEM_SLOT] = slot
-                gg.rsmod.game.action.EquipAction.equip(player, item, slot)
-                DepositBoxOsrs.drawWorn(player)
-            }
-            BankOptions.BankItemAction.EMPTY -> {}
-            null -> DepositBoxOsrs.clickGrid(player, slot, opcode)
-        }
-    }
 }
 
 on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 44) {
@@ -99,13 +86,6 @@ gg.rsmod.game.message.handler.ResumePauseButtonHandler.hooks += { p, interfaceId
 
 on_button(interfaceId = BankPin.SETTINGS_INTERFACE_ID, component = BankPin.SETTINGS_CLOSE) {
     player.closeInterface(BankPin.SETTINGS_INTERFACE_ID)
-}
-
-// INTERFACES-OSRS-GROOTTE/31: the OSRS Bank PIN Settings (bankpin_settings 14 port) - ordinary buttons, no pause buttons.
-BankPin.osrsSettings?.let { osrsPin ->
-    (gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PIN_BUTTONS + gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PIN_CLOSE).forEach { c ->
-        on_button(interfaceId = osrsPin, component = c) { BankPin.pressOsrsSettings(player, c) }
-    }
 }
 
 on_button(interfaceId = BankPin.PIN_INTERFACE_ID, component = BankPin.EXIT_COMPONENT) {
@@ -151,14 +131,12 @@ on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = Bank.SEARCH_COMPONEN
  */
 on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = Bank.EQUIPMENT_STATS_COMPONENT) {
     if (player.getInteractingOpcode() == 61) {
-        BankOptions.click(player) // N137: OSRS bankmain_viewbuttons
         Bank.showEquipmentStats(player)
     }
 }
 
 on_button(interfaceId = Bank.EQUIPMENT_BONUS_INTERFACE_ID, component = Bank.SHOW_BANK_COMPONENT) {
     if (player.getInteractingOpcode() == 61) {
-        BankOptions.click(player) // N137: OSRS bankmain_viewbuttons
         Bank.showBank(player)
     }
 }
@@ -173,35 +151,12 @@ on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17) p@{
         return@p
     }
 
-    // SPELER-20261205-2/07: op7 / op8 = Eat/Drink and Wear/Wield, the same routes as in the bank side inventory (and the inventory).
-    // SPELER-20261205-2/08: OSRS bank menu 'Inventory item options' off = only the deposit ops (the client hides them too).
-    if (BankOptions.bankItemAction(opcode) != null && !BankOptions.inventoryItemOptions(player)) return@p
-    when (BankOptions.bankItemAction(opcode)) {
-        BankOptions.BankItemAction.CONSUME -> {
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-            player.attr[INTERACTING_ITEM_SLOT] = slot
-            world.plugins.executeItem(player, item.id, 1)
-            return@p
-        }
-        BankOptions.BankItemAction.EQUIP -> {
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-            player.attr[INTERACTING_ITEM_SLOT] = slot
-            gg.rsmod.game.action.EquipAction.equip(player, item, slot)
-            return@p
-        }
-        BankOptions.BankItemAction.EMPTY, null -> {}
-    }
+    if (Bank.useInventoryItem(player, slot, opcode)) return@p
 
     val amount = Bank.depositBoxAmount(opcode, player.inventory.getItemCount(item.id)) ?: return@p
     if (amount == -1) {
-        player.queue(TaskPriority.WEAK) {
-            val input = inputInt(Bank.AMOUNT_PROMPT)
-            if (input > 0) {
-                player.setVarp(Bank.LAST_X_INPUT, input)
-                Bank.deposit(player, player.inventory, slot, input)
-            }
+        askAmount(player, Bank.DEPOSIT_BOX_INTERFACE_ID, player.inventory, slot) { input ->
+            Bank.deposit(player, player.inventory, slot, input)
         }
         return@p
     }
@@ -211,6 +166,8 @@ on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17) p@{
 }
 
 on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CHILD) p@{
+    val screen = player.interfaces.getModal()
+    if (screen != Bank.BANK_INTERFACE_ID && screen != Bank.DEPOSIT_BOX_INTERFACE_ID) return@p
     val slot = player.getInteractingSlot()
     val opcode = player.getInteractingOpcode()
     val item = player.inventory[slot] ?: return@p
@@ -220,49 +177,12 @@ on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CH
         return@p
     }
 
-    // SPELER-20261205-2 (OSRS Update:Eating in the Bank): op7 = the item's Eat/Drink (its inventory op 1), op8 = Wear/Wield
-    // (op 2); the 78 client only shows them for those words (RspsBank 1540). Same routes as a click in the inventory.
-    // SPELER-20261205-2/08: OSRS bank menu 'Inventory item options' off = only the deposit ops (the client hides them too).
-    if (BankOptions.bankItemAction(opcode) != null && !BankOptions.inventoryItemOptions(player)) return@p
-    when (BankOptions.bankItemAction(opcode)) {
-        BankOptions.BankItemAction.CONSUME -> {
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-            player.attr[INTERACTING_ITEM_SLOT] = slot
-            world.plugins.executeItem(player, item.id, 1)
-            return@p
-        }
-        BankOptions.BankItemAction.EQUIP -> {
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-            player.attr[INTERACTING_ITEM_SLOT] = slot
-            gg.rsmod.game.action.EquipAction.equip(player, item, slot)
-            DepositBoxOsrs.refreshWornIfOpen(player)
-            return@p
-        }
-        BankOptions.BankItemAction.EMPTY -> {
-            // SPELER-20261205-2/09: the item's own 'Empty' (herb sack / seed box); with the bank open Sacks empties into the bank.
-            val option = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item.id).inventoryMenu
-                .indexOfFirst { it.equals("Empty", ignoreCase = true) }
-            if (option < 0) return@p
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(item)
-            player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = item.id
-            player.attr[INTERACTING_ITEM_SLOT] = slot
-            world.plugins.executeItem(player, item.id, option + 1)
-            return@p
-        }
-        null -> {}
-    }
+    if (Bank.useInventoryItem(player, slot, opcode)) return@p
 
-    // E7: OSRS layout (script 172) - op1 the default quantity of the bank's quantity toggle, then 1 / 5 / 10 / X / All.
     val amount = Bank.bankInventoryDepositAmount(player, opcode, player.inventory.getItemCount(item.id)) ?: return@p
     if (amount == -1) {
-        player.queue(TaskPriority.WEAK) {
-            val input = inputInt(Bank.AMOUNT_PROMPT)
-            if (input > 0) {
-                player.setVarp(Bank.LAST_X_INPUT, input)
-                Bank.deposit(player, player.inventory, slot, input)
-            }
+        askAmount(player, screen, player.inventory, slot) { input ->
+            Bank.deposit(player, player.inventory, slot, input)
         }
         return@p
     }
@@ -277,84 +197,34 @@ on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 93) p@{
 
     val item = player.bank[slot] ?: return@p
 
-    /*
-     * E7: the OSRS menu (script 669, patched 1453 in the 78 client): op1 the default quantity, Withdraw-1 / 5 / 10 / <n> /
-     * X / All / All-but-1, 'Placeholder'; a placeholder (count 0) only has op8 'Release' and 'Examine' (script 278).
-     */
-    val action = BankOptions.withdrawAction(opcode, placeholder = Bank.isPlaceholder(item))
-    if (action == null) {
-        gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.INTERFACE) {
-            "bank 762:93 opcode $opcode on ${item.id}x${item.amount} (slot $slot) for ${player.username} maps to no OSRS bank op (old client menu?)"
-        }
+    if (opcode == 25) {
+        world.sendExamine(player, item.id, ExamineEntityType.ITEM)
         return@p
     }
-    when (action) {
-        BankOptions.WithdrawAction.EXAMINE -> world.sendExamine(player, item.id, ExamineEntityType.ITEM)
-        BankOptions.WithdrawAction.RELEASE -> Bank.releasePlaceholder(player, slot)
-        BankOptions.WithdrawAction.PLACEHOLDER -> Bank.withdraw(player, item.id, item.amount, slot, placeholder = true)
-        BankOptions.WithdrawAction.X ->
-            player.queue(TaskPriority.WEAK) {
-                val input = inputInt(Bank.AMOUNT_PROMPT)
-                if (input > 0) {
-                    player.setVarp(Bank.LAST_X_INPUT, input)
-                    Bank.withdraw(player, item.id, input, slot)
-                }
-            }
-        else -> {
-            val amount = Bank.withdrawAmount(player, opcode, item.amount) ?: return@p
-            if (action == BankOptions.WithdrawAction.ALL_BUT_ONE && amount <= 0) {
-                player.filterableMessage(Bank.ALL_BUT_ONE_MESSAGE)
-                return@p
-            }
-            if (amount > 0) {
-                Bank.withdraw(player, item.id, amount, slot)
-            }
-        }
-    }
-}
 
-/*
- * E7: the 78 client's OSRS bank buttons on the root layer 762:0 (BankOptions.buttons): the quantity toggle 1 / 5 / 10 / X /
- * All ('Set custom quantity' on X) and 'Always set placeholders' ('Release all placeholders' as its second op).
- */
-on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 0) p@{
-    val pressed = BankOptions.pressed(player.getInteractingSlot(), player.getInteractingOpcode())
-    if (pressed == null) {
-        gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.INTERFACE) {
-            "bank button 762:0 child ${player.getInteractingSlot()} opcode ${player.getInteractingOpcode()} for ${player.username} is no OSRS bank button"
+    val amount = Bank.withdrawAmount(player, opcode, item.amount) ?: return@p
+
+    if (amount == -1) {
+        askAmount(player, Bank.BANK_INTERFACE_ID, player.bank, slot) { input ->
+            Bank.withdraw(player, item.id, input, slot)
         }
         return@p
     }
-    val (press, mode) = pressed
-    when (press) {
-        BankOptions.ButtonPress.QUANTITY -> BankOptions.setQuantityMode(player, mode)
-        BankOptions.ButtonPress.SET_CUSTOM ->
-            player.queue(TaskPriority.WEAK) {
-                val input = inputInt(Bank.AMOUNT_PROMPT)
-                if (input > 0) {
-                    player.setVarp(Bank.LAST_X_INPUT, input)
-                    BankOptions.setQuantityMode(player, BankOptions.MODE_X)
-                }
-            }
-        BankOptions.ButtonPress.TOGGLE_PLACEHOLDER -> BankOptions.setAlwaysPlaceholder(player, !BankOptions.alwaysPlaceholder(player))
-        BankOptions.ButtonPress.MENU -> BankOptions.toggleMenu(player)
-        BankOptions.ButtonPress.MENU_ROW -> BankOptions.MenuRow.values().getOrNull(mode)?.let { BankOptions.toggleMenuRow(player, it) }
-        BankOptions.ButtonPress.RELEASE_ALL ->
-            player.queue(TaskPriority.WEAK) {
-                if (options("Yes", "No", title = "${BankOptions.RELEASE_ALL_PLACEHOLDERS}?") == 1) {
-                    Bank.releaseAllPlaceholders(player)
-                }
-            }
+
+    if (opcode == 18 && amount <= 0) {
+        player.filterableMessage(Bank.ALL_BUT_ONE_MESSAGE)
+        return@p
+    }
+    if (amount > 0) {
+        Bank.withdraw(player, item.id, amount, slot)
     }
 }
 
 on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 15) {
-    BankOptions.click(player) // N137: OSRS bankmain_swapinsert_op
     player.toggleVarp(Bank.REARRANGE_MODE_VARP)
 }
 
 on_button(interfaceId = Bank.BANK_INTERFACE_ID, component = 19) {
-    BankOptions.click(player) // N137: OSRS bankmain_itemnote_op
     player.toggleVarp(Bank.WITHDRAW_AS_VARB)
 }
 

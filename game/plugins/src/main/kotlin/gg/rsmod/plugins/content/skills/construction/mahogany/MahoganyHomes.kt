@@ -468,23 +468,6 @@ object MahoganyHomes {
             player.message("Your sack is empty.")
             return
         }
-        // SPELER-20261205-2/11 (OSRS Wiki 'Plank sack' / 'Container items'): with the bank open the planks go straight into the bank.
-        if (gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.bankOpen(player)) {
-            var moved = 0
-            PLANKS.forEachIndexed { i, plank ->
-                if (c[i] <= 0) return@forEachIndexed
-                val hold = gg.rsmod.game.model.container.ItemContainer(player.world.definitions, 1, gg.rsmod.game.model.container.ContainerStackType.STACK)
-                hold.add(plank, c[i])
-                gg.rsmod.plugins.content.inter.bank.Bank.deposit(player, hold, 0, c[i])
-                val banked = c[i] - (hold[0]?.amount ?: 0)
-                c[i] -= banked
-                moved += banked
-            }
-            setSack(player, sackSlot(player), c)
-            if (moved > 0) player.message("You empty your plank sack into your bank.")
-            if (c.sum() > 0) player.message("Your bank cannot hold the rest of the planks.")
-            return
-        }
         PLANKS.forEachIndexed { i, plank ->
             val n = minOf(c[i], player.inventory.freeSlotCount)
             if (n > 0 && player.inventory.add(plank, n).hasSucceeded()) c[i] -= n

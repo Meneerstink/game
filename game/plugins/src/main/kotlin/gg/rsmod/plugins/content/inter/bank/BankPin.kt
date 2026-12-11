@@ -4,8 +4,6 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.queue.TaskPriority
-import gg.rsmod.game.tools.importer.OsrsUiWindowsPort
-import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.isInterfaceVisible
@@ -15,7 +13,6 @@ import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.api.ext.runClientScript
-import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.api.ext.setVarbit
@@ -323,65 +320,8 @@ object BankPin {
     ) {
         player.attr.remove(CONFIRM)
         mountSettings(player)
-        val osrs = osrsSettings
-        if (osrs != null) {
-            drawOsrsSettings(player, osrs, message)
-            return
-        }
         player.setVarcString(SETTINGS_MESSAGE_VARCSTR, message)
         player.setVarc(STATE_VARC, settingsState(player))
-    }
-
-    /** INTERFACES-OSRS-GROOTTE/31: the OSRS Bank PIN Settings (bankpin_settings 14 port), or null when the cache has no port. */
-    val osrsSettings: Int? get() = OsrsUiInterfaces.of(14)
-
-    fun settingsId(): Int = osrsSettings ?: SETTINGS_INTERFACE_ID
-
-    /** OSRS 14 button -> the 667 button of [settingsAction] (18 first / 19 second / 20 third button, 33 yes, 35 no). */
-    val OSRS_SETTINGS_BUTTONS = mapOf(19 to 18, 20 to 19, 22 to 18, 23 to 19, 24 to 20, 27 to 18, 31 to 33, 34 to 35)
-
-    /** The texts of the OSRS view: PIN status (as the 667 clientscript 4146 words it), recovery delay. */
-    fun osrsStatus(state: Int): String =
-        when (state and 3) {
-            STATE_PENDING -> "PIN coming soon"
-            0 -> "No PIN set"
-            else -> "You have a PIN"
-        }
-
-    private fun drawOsrsSettings(
-        player: Player,
-        id: Int,
-        message: String,
-    ) {
-        val state = settingsState(player)
-        val pending = (state and 3) == STATE_PENDING
-        val set = !pending && (state and 3) != 0
-        player.setComponentHidden(id, OsrsUiWindowsPort.PIN_VIEW, false)
-        player.setComponentHidden(id, OsrsUiWindowsPort.PIN_CONFIRM, true)
-        player.setComponentText(id, 6, osrsStatus(state))
-        player.setComponentText(id, 8, "${recoveryDays(player)} days")
-        // 'On login from the same place' / 'Change logout behaviour': 78legacy always asks once per login (keuze agent, kaart F).
-        player.setComponentHidden(id, 9, true)
-        player.setComponentHidden(id, 10, true)
-        player.setComponentHidden(id, 25, true)
-        player.setComponentText(id, 14, message)
-        player.setComponentHidden(id, 18, pending || set)
-        player.setComponentHidden(id, 21, !set)
-        player.setComponentHidden(id, 26, !pending)
-        for (c in OsrsUiWindowsPort.PIN_BUTTONS + OsrsUiWindowsPort.PIN_CLOSE) player.setInterfaceEvents(id, c, -1..-1, 0x2)
-    }
-
-    /** A click on the OSRS settings window (bank.plugin.kts). */
-    fun pressOsrsSettings(
-        player: Player,
-        component: Int,
-    ) {
-        val id = osrsSettings ?: return
-        if (component == OsrsUiWindowsPort.PIN_CLOSE) {
-            player.closeInterface(id)
-            return
-        }
-        settingsAction(player, OSRS_SETTINGS_BUTTONS[component] ?: return)
     }
 
     /**
@@ -390,7 +330,7 @@ object BankPin {
      * settings click answers with the screen again - Novite `openSettingsScreen` / `showConfirmSetPin` do the same.
      */
     private fun mountSettings(player: Player) {
-        player.openInterface(interfaceId = settingsId(), dest = InterfaceDestination.MAIN_SCREEN)
+        player.openInterface(interfaceId = SETTINGS_INTERFACE_ID, dest = InterfaceDestination.MAIN_SCREEN)
     }
 
     /** varc 98 for interface 14 (clientscript 4146). */
@@ -428,19 +368,6 @@ object BankPin {
         no: String,
     ) {
         mountSettings(player)
-        val osrs = osrsSettings
-        if (osrs != null) {
-            // OSRS 14: the confirm view 28 over the settings view (question 30, yes 33, no 36).
-            player.setComponentHidden(osrs, OsrsUiWindowsPort.PIN_VIEW, true)
-            player.setComponentHidden(osrs, OsrsUiWindowsPort.PIN_CONFIRM, false)
-            player.setComponentText(osrs, 30, question)
-            player.setComponentText(osrs, 33, yes)
-            player.setComponentText(osrs, 36, no)
-            for (c in OsrsUiWindowsPort.PIN_BUTTONS + OsrsUiWindowsPort.PIN_CLOSE) player.setInterfaceEvents(osrs, c, -1..-1, 0x2)
-            player.attr[CONFIRM] = action
-            player.playSound(SOUND_PENDING)
-            return
-        }
         player.setComponentText(SETTINGS_INTERFACE_ID, 32, question)
         player.setComponentText(SETTINGS_INTERFACE_ID, 34, yes)
         player.setComponentText(SETTINGS_INTERFACE_ID, 36, no)
@@ -456,14 +383,6 @@ object BankPin {
         component: Int,
     ): Boolean {
         if (interfaceId != SETTINGS_INTERFACE_ID || !player.isInterfaceVisible(SETTINGS_INTERFACE_ID)) return false
-        return settingsAction(player, component)
-    }
-
-    /** The settings buttons by their 667 number (18 first / 19 second / 20 third, 33 yes, 35 no). */
-    private fun settingsAction(
-        player: Player,
-        component: Int,
-    ): Boolean {
         val pending = isChangePending(player) || isDeletePending(player)
         when (component) {
             18 ->
@@ -617,7 +536,7 @@ object BankPin {
     /** The current PIN before a change or a deletion (Void: wrong -> [wrongPin], locked out -> the statement). */
     private suspend fun QueueTask.confirmCurrentPin(player: Player): Boolean {
         if (isLockedOut(player)) {
-            player.closeInterface(settingsId())
+            player.closeInterface(SETTINGS_INTERFACE_ID)
             lockoutStatement(player)
             return false
         }

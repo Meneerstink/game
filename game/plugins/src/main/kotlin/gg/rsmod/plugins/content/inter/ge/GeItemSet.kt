@@ -1,30 +1,22 @@
 ﻿package gg.rsmod.plugins.content.inter.ge
 
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.runClientScriptReversed
 import gg.rsmod.plugins.api.ext.unlockIComponentOptionSlots
+
+import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeSounds
 
 const val GE_SETS_INTERFACE = 645
 const val GE_SETS_SIDE_INTERFACE = 644
 
 /** Opens the item sets screen; shared by the clerks' Sets option and their dialogue line. */
 fun openGeSets(p: Player) {
-    if (GeItemSetsOsrs.ported) {
-        // INTERFACES-OSRS-GROOTTE/07: the OSRS 451 window (400x294) with the 667 inventory side 644 (unpack).
-        GeItemSetsOsrs.open(p)
-        if (GeItemSetsOsrs.side != null) {
-            // INTERFACES-OSRS-GROOTTE/39: the OSRS side itemsets_side 430 (Unpack on a set, the rest dimmed).
-            GeItemSetsOsrs.openSide(p)
-            return
-        }
-        p.openInterface(GE_SETS_SIDE_INTERFACE, InterfaceDestination.INVENTORY_TAB)
-        p.unlockIComponentOptionSlots(GE_SETS_SIDE_INTERFACE, 0, 0, 27, 0, 1)
-        p.runClientScript(150, GE_SETS_SIDE_INTERFACE shl 16, 93, 4, 7, 0, -1, "Components", "Exchange")
-        return
-    }
     p.openInterface(GE_SETS_INTERFACE, InterfaceDestination.MAIN_SCREEN)
     p.openInterface(GE_SETS_SIDE_INTERFACE, InterfaceDestination.INVENTORY_TAB)
     p.unlockIComponentOptionSlots(GE_SETS_INTERFACE, 16, 0, 115, 0, 1)
@@ -152,5 +144,28 @@ enum class GeItemSet(val id: Int, vararg val items: Int) {
     SPINED(11944, 6131, 6133, 6135, 6143, 6149),
     SKELETAL(11946, 6137, 6139, 6141, 6147, 6153),
     CANNON(11967, 6, 8, 10, 12),
-    DAGON_HAI(14525, 14497, 14499, 14501)
+    DAGON_HAI(14525, 14497, 14499, 14501);
+
+    /** Existing noted sets remain redeemable through the 667 item sets window. */
+    fun unpackNoted(player: Player): Boolean {
+        val notedSet = noted(player, id) ?: return false
+        if (!player.inventory.contains(notedSet)) return false
+        val parts = items.map { noted(player, it) ?: return false }
+        val needed = parts.count { !player.inventory.contains(it) } - if (player.inventory.getItemCount(notedSet) == 1) 1 else 0
+        if (player.inventory.freeSlotCount < needed || parts.any { player.inventory.getItemCount(it) == Int.MAX_VALUE }) {
+            player.playSound(GrandExchangeSounds.TRADE_ERROR)
+            player.message("You don't have enough inventory space for the component parts.")
+            return true
+        }
+        if (player.inventory.remove(notedSet, 1).hasFailed()) return true
+        parts.forEach { player.inventory.add(it, 1) }
+        player.playSound(GrandExchangeSounds.TRADE_OK)
+        player.message("You successfully traded your set for its component items!")
+        return true
+    }
+
+    private fun noted(player: Player, item: Int): Int? {
+        val def = player.world.definitions.getNullable(ItemDef::class.java, item) ?: return null
+        return def.noteLinkId.takeIf { def.noteTemplateId == 0 && it > 0 }
+    }
 }

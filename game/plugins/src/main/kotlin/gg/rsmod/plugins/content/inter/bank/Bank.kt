@@ -1,6 +1,9 @@
 package gg.rsmod.plugins.content.inter.bank
 
 import gg.rsmod.game.action.EquipAction
+import gg.rsmod.game.model.attr.INTERACTING_ITEM
+import gg.rsmod.game.model.attr.INTERACTING_ITEM_ID
+import gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
@@ -8,6 +11,7 @@ import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Varbits
 import gg.rsmod.plugins.api.ext.*
+import java.lang.ref.WeakReference
 import mu.KLogging
 
 /**
@@ -57,6 +61,31 @@ class Bank {
 
         /** 11:17 events: ops 1-6 + op10 (1150, Novite) + ops 7 / 8 (eat/drink, wear/wield - SPELER-20261205-2/07). */
         const val DEPOSIT_BOX_EVENTS = 1150 or 0x80 or 0x100
+        const val SIDE_INVENTORY_EVENTS = 0x25047E or 0x80 or 0x100
+        const val CONSUME_OPCODE = 18
+        const val EQUIP_OPCODE = 10
+
+        fun useInventoryItem(
+            player: Player,
+            slot: Int,
+            opcode: Int,
+        ): Boolean {
+            if (opcode != CONSUME_OPCODE && opcode != EQUIP_OPCODE) return false
+            val item = player.inventory[slot] ?: return true
+            val menu = item.getDef(player.world.definitions).inventoryMenu
+            val option = menu.getOrNull(if (opcode == CONSUME_OPCODE) 0 else 1)
+            val allowed = when (opcode) {
+                CONSUME_OPCODE -> option.equals("Eat", ignoreCase = true) || option.equals("Drink", ignoreCase = true)
+                else -> option.equals("Wear", ignoreCase = true) || option.equals("Wield", ignoreCase = true)
+            }
+            if (!allowed) return true
+            player.attr[INTERACTING_ITEM] = WeakReference(item)
+            player.attr[INTERACTING_ITEM_ID] = item.id
+            player.attr[INTERACTING_ITEM_SLOT] = slot
+            if (opcode == CONSUME_OPCODE) player.world.plugins.executeItem(player, item.id, 1)
+            else EquipAction.equip(player, item, slot)
+            return true
+        }
 
         /** 762:117 op1 'Show Equipment Stats' (icon 762:118). */
         const val EQUIPMENT_STATS_COMPONENT = 117
@@ -141,14 +170,6 @@ class Bank {
                 if (result.bankFull) {
                     break
                 }
-            }
-        }
-
-        /** INTERFACES-OSRS-GROOTTE/11: one worn item into the bank (OSRS deposit box worn slot op "Bank"), as [depositEquipment]. */
-        fun depositWorn(player: Player, index: Int) {
-            val item = player.equipment[index] ?: return
-            if (depositInternal(player, player.equipment, index, item.amount).deposited > 0) {
-                EquipAction.onItemUnequip(player, item.id, index)
             }
         }
 
@@ -295,7 +316,6 @@ class Bank {
             player: Player,
             item: Item,
         ): Int {
-            // A bank placeholder (the item with count 0, see [isPlaceholder]) is that item's stack: the deposit fills it in place.
             val bankId = item.toUnnoted(player.world.definitions).id
             return player.bank
                 .indexOfFirst {
@@ -303,59 +323,20 @@ class Bank {
                 }.takeUnless { it == -1 } ?: player.bank.nextFreeSlot
         }
 
-        /**
-         * E7: an OSRS bank placeholder is the item itself with count 0 (OSRS script 278 draws it with `cc_setobject(obj, 0)`,
-         * transparency 120, "Release" / "Examine"). It keeps its slot and tab; a deposit of the item fills it
-         * ([determineDepositSlot]).
-         */
-        fun isPlaceholder(item: Item?): Boolean = item != null && item.amount == 0
-
-        /** Leaves a placeholder in [slot] (just emptied by a withdraw) when [explicit] ('Placeholder') or 'Always set placeholders' is on. */
-        private fun leavesPlaceholder(
-            player: Player,
-            explicit: Boolean,
-        ): Boolean = explicit || BankOptions.alwaysPlaceholder(player)
-
-        /** 'Release' (op8 of a placeholder): the slot is freed and the bank closes up, like withdrawing the last item. */
-        fun releasePlaceholder(
-            player: Player,
-            slot: Int,
-        ): Boolean {
-            if (slot !in 0 until player.bank.capacity || !isPlaceholder(player.bank[slot])) {
-                player.bank.dirty = true
-                return false
+        /** Discard only empty stacks from older saves, preserving the order and membership of real bank items. */
+        fun migratePlaceholders(player: Player) {
+            val bank = player.bank
+            if ((0 until bank.capacity).none { bank[it]?.amount == 0 }) return
+            // Work from the end so changing a tab's size cannot move an earlier slot to the wrong tab.
+            for (slot in (0 until bank.capacity).reversed()) {
+                val item = bank[slot]
+                if (item != null && item.amount != 0) continue
+                BankTabs.updateTabSize(player, BankTabs.getCurrentTab(player, slot), -1)
+                if (item != null) bank[slot] = null
             }
-            val tab = BankTabs.getCurrentTab(player, slot)
-            player.bank[slot] = null
-            onSlotEmptied(player, tab)
-            return true
-        }
-
-        /** Releases every placeholder in [slots] (descending, so a release never moves a slot still to be visited). */
-        private fun releasePlaceholders(
-            player: Player,
-            slots: IntRange,
-        ): Int {
-            var released = 0
-            for (slot in slots.reversed()) {
-                if (slot in 0 until player.bank.capacity && isPlaceholder(player.bank[slot]) && releasePlaceholder(player, slot)) {
-                    released++
-                }
-            }
-            return released
-        }
-
-        /** 'Release all placeholders' (OSRS script 1272). */
-        fun releaseAllPlaceholders(player: Player): Int = releasePlaceholders(player, 0 until player.bank.capacity)
-
-        /** Tab op 'Remove placeholders' (OSRS scripts 506 / 507); tab 0 is the 'View all' tab: the whole bank. */
-        fun removeTabPlaceholders(
-            player: Player,
-            tab: Int,
-        ): Int {
-            if (tab == 0) return releaseAllPlaceholders(player)
-            if (tab !in 1..BankTabs.MAX_BANK_TABS || BankTabs.getTabSize(player, tab) == 0) return 0
-            return releasePlaceholders(player, BankTabs.tabIndices(player, tab))
+            bank.shift()
+            BankTabs.shiftTabs(player)
+            BankTabs.viewTab(player, 0)
         }
 
         /** A bank slot just became empty: close the gap, shrink its tab (a tab that empties disappears) and recount the space. */
@@ -379,7 +360,6 @@ class Bank {
             id: Int,
             amt: Int,
             fromSlot: Int,
-            placeholder: Boolean = false,
             forceUnnoted: Boolean = false,
         ): Int {
             val from = player.bank
@@ -396,7 +376,6 @@ class Bank {
                 return 0
             }
             val slotItem = from[fromSlot]
-            // A placeholder (count 0) has nothing to withdraw.
             if (slotItem == null || slotItem.id != id || amt <= 0 || slotItem.amount <= 0) {
                 player.bank.dirty = true
                 return 0
@@ -417,13 +396,7 @@ class Bank {
             if (withdrawn > 0) {
                 gg.rsmod.plugins.content.mechanics.ItemMoveSounds.takeOut(player)
                 if (from[fromSlot] == null) {
-                    if (leavesPlaceholder(player, placeholder)) {
-                        // The slot, its tab and its place in the bank stay: the item's placeholder (OSRS 'Placeholder' /
-                        // 'Always set placeholders').
-                        from[fromSlot] = Item(slotItem.id, 0)
-                    } else {
-                        onSlotEmptied(player, tab)
-                    }
+                    onSlotEmptied(player, tab)
                 }
             }
 
@@ -435,28 +408,22 @@ class Bank {
             return withdrawn
         }
 
-        /**
-         * The withdraw amount of a bank item menu option (762:93, OSRS script 669 layout - see [BankOptions.withdrawMenu]):
-         * -1 for 'Withdraw-X' (asks), null for an op that withdraws no amount ('Placeholder', 'Examine', none).
-         */
+        /** The withdraw amount of a bank item menu option (762:93), or null for an option that withdraws nothing. */
         fun withdrawAmount(
             player: Player,
             opcode: Int,
             stackAmount: Int,
-        ): Int? {
-            val custom = BankOptions.customQuantity(player)
-            return when (BankOptions.withdrawAction(opcode, placeholder = false)) {
-                BankOptions.WithdrawAction.DEFAULT -> BankOptions.defaultAmount(BankOptions.quantityMode(player), custom, stackAmount)
-                BankOptions.WithdrawAction.ONE -> 1
-                BankOptions.WithdrawAction.FIVE -> 5
-                BankOptions.WithdrawAction.TEN -> 10
-                BankOptions.WithdrawAction.CUSTOM -> custom.takeIf { it > 0 }
-                BankOptions.WithdrawAction.X -> -1
-                BankOptions.WithdrawAction.ALL -> stackAmount
-                BankOptions.WithdrawAction.ALL_BUT_ONE -> stackAmount - 1
+        ): Int? =
+            when (opcode) {
+                61 -> 1 // op1 Withdraw-1
+                64 -> 5 // op2 Withdraw-5
+                4 -> 10 // op3 Withdraw-10
+                52 -> player.getVarp(LAST_X_INPUT) // op4 Withdraw-<last X>
+                81 -> -1 // op5 Withdraw-X
+                91 -> stackAmount // op6 Withdraw-All
+                18 -> stackAmount - 1 // op7 Withdraw-All but one
                 else -> null
             }
-        }
 
         /**
          * Sends the bank space counters (varc 1038 free-to-play slots used, varc 192 all slots used) that CS2 1465 prints
@@ -512,18 +479,12 @@ class Bank {
             }
             // The bank is the visible screen again (CS2 2319 hides 762:0 while varbit 8348 is 1).
             player.setVarbit(EQUIPMENT_VIEW_VARBIT, 0)
-            // E7: the quantity / placeholder state first, so the client's first build of both item menus already uses it.
-            // SPELER-20261205-2/08: the bank always opens on the items, the settings menu closed (OSRS).
-            player.attr[BankOptions.MENU_OPEN_ATTR] = false
-            BankOptions.sendState(player)
             player.openInterface(BANK_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
             player.openInterface(INV_INTERFACE_ID, InterfaceDestination.TAB_AREA)
             player.inventory.dirty = true
             player.bank.dirty = true
-            // Ops 1-10: the OSRS menu has 'Withdraw-All-but-1' at op8 and 'Placeholder' at op9 (placeholders: op8 'Release').
-            player.setEvents(interfaceId = BANK_INTERFACE_ID, component = BANK_MAINTAB_COMPONENT, to = player.bank.capacity - 1, setting = BankOptions.BANK_ITEM_EVENTS)
-            BankOptions.sendControls(player)
-            player.setEvents(interfaceId = INV_INTERFACE_ID, to = 27, setting = BankOptions.SIDE_INVENTORY_EVENTS)
+            player.setEvents(interfaceId = BANK_INTERFACE_ID, component = BANK_MAINTAB_COMPONENT, to = player.bank.capacity - 1, setting = 0x2804FE)
+            player.setEvents(interfaceId = INV_INTERFACE_ID, to = 27, setting = SIDE_INVENTORY_EVENTS)
 
             /*
              * E7: 'Withdraw as: Note' and the rearrange mode are kept between visits (OSRS; void persists varp 115 and
@@ -578,13 +539,6 @@ class Bank {
                 player.message("You can't access your bank while in a Practice PvP match.")
                 return
             }
-            // SPELER-20261205-2/08: the deposit box grid (client script 153) bakes in 'Inventory item options' too.
-            BankOptions.sendState(player)
-            // INTERFACES-OSRS-GROOTTE/11: the OSRS window 192 (425x311) when the cache has the port.
-            if (DepositBoxOsrs.ported) {
-                DepositBoxOsrs.open(player)
-                return
-            }
             player.openInterface(DEPOSIT_BOX_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
             player.openInterface(INV_INTERFACE_ID, InterfaceDestination.TAB_AREA)
             /*
@@ -606,7 +560,7 @@ class Bank {
                 "Deposit-X",
             )
             // SPELER-20261205-2/07 (OSRS Update:Eating in the Bank: also "while the ... Deposit Box interfaces are open"): ops 7 / 8 =
-            // the item's own Eat/Drink and Wear/Wield, filled in by the 78 client's script 153 for this grid only (RspsBank).
+            // the item's own Eat/Drink and Wear/Wield, added by the client to the native deposit grid.
             player.setEvents(interfaceId = DEPOSIT_BOX_INTERFACE_ID, component = 17, to = 27, setting = DEPOSIT_BOX_EVENTS)
         }
 
@@ -628,23 +582,19 @@ class Bank {
                 else -> null
             }
 
-        /**
-         * The deposit amount of a bank side inventory op (763:0, OSRS script 172 layout - see [BankOptions.depositMenu]):
-         * op1 the default quantity, op2-4 1 / 5 / 10, op5 Deposit-X (-1, asks), op6 Deposit-All.
-         */
+        /** The deposit amount of a bank side inventory op (763:0): op4 is Deposit-<last X>. */
         fun bankInventoryDepositAmount(
             player: Player,
             opcode: Int,
             inventoryCount: Int,
         ): Int? =
-            when (BankOptions.depositAction(opcode)) {
-                BankOptions.DepositAction.DEFAULT ->
-                    BankOptions.defaultAmount(BankOptions.quantityMode(player), BankOptions.customQuantity(player), inventoryCount)
-                BankOptions.DepositAction.ONE -> 1
-                BankOptions.DepositAction.FIVE -> 5
-                BankOptions.DepositAction.TEN -> 10
-                BankOptions.DepositAction.X -> -1
-                BankOptions.DepositAction.ALL -> inventoryCount
+            when (opcode) {
+                61 -> 1
+                64 -> 5
+                4 -> 10
+                52 -> player.getVarp(LAST_X_INPUT)
+                81 -> -1
+                91 -> inventoryCount
                 else -> null
             }
 

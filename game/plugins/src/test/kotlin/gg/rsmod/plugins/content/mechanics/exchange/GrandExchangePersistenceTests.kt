@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 
 /**
  * RCV-010 C3 deepening: offers, their slots, escrow and the guide-price history survive a server restart (a new
- * GrandExchangeService loading the same files), and the restored book keeps enforcing the eight-slot limit.
+ * GrandExchangeService loading the same files), and the restored book keeps enforcing the six-slot limit.
  */
 class GrandExchangePersistenceTests {
     @Test
@@ -65,34 +65,29 @@ class GrandExchangePersistenceTests {
     }
 
     @Test
-    fun `a six-slot save leaves two free slots for trade and collection`() {
-        val file = Files.createTempDirectory("ge-six-to-eight").resolve("offers.json").toFile()
-        val oldOffers = (0..5).map { slot ->
+    fun `old slots seven and eight refund both sides without duplicating a refund on restart`() {
+        val file = Files.createTempDirectory("ge-eight-to-six").resolve("offers.json").toFile()
+        val visible = (0..5).map { slot ->
             GrandExchangeOffer(slot.toLong() + 1, "buyer", OfferType.BUY, Items.ABYSSAL_WHIP, 100, 1, slot = slot)
         }
-        file.writeText(Gson().toJson(oldOffers))
-        val service = GrandExchangeService(file).apply { load() }
-        oldOffers.forEach { assertEquals(it, service.offerInSlot("buyer", it.slot)) }
-        assertNull(service.offerInSlot("buyer", 6))
-        assertNull(service.offerInSlot("buyer", 7))
-        assertNull(service.freeSlot("buyer", GrandExchangeInterface.LEGACY_SLOTS))
-        assertEquals(6, service.freeSlot("buyer"))
-        val seventh = assertNotNull(service.submit("buyer", OfferType.BUY, Items.LOBSTER, 2, 1)).first
-        assertEquals(6, seventh.slot)
-        val buy = assertNotNull(service.submit("buyer", OfferType.BUY, Items.LOBSTER, 5, 2, slot = 7)).first
-        val sell = assertNotNull(service.submit("seller", OfferType.SELL, Items.LOBSTER, 5, 3, slot = 7)).first
-        assertNull(service.submit("buyer", OfferType.BUY, Items.LOBSTER, 5, 1))
-        assertNull(service.submit("seller", OfferType.SELL, Items.LOBSTER, 5, 1, slot = 8))
+        val overflowBuy = GrandExchangeOffer(7, "buyer", OfferType.BUY, Items.LOBSTER, 100, 3, quantityFilled = 1,
+            collectableItems = 1, collectableCoins = 5, slot = 6)
+        val overflowSell = GrandExchangeOffer(8, "seller", OfferType.SELL, Items.LOBSTER, 100, 4, quantityFilled = 2,
+            collectableCoins = 196, slot = 7)
+        file.writeText(Gson().toJson(visible + overflowBuy + overflowSell))
 
-        val restarted = GrandExchangeService(file).apply { load() }
-        assertEquals(buy.id, restarted.offerInSlot("buyer", 7)?.id)
-        assertEquals(sell.id, restarted.offerInSlot("seller", 7)?.id)
-        assertEquals(OfferStatus.CANCELLED, restarted.cancel("seller", sell.id)?.status)
-        assertNull(restarted.cancel("seller", sell.id))
-        assertEquals(0L to 2, restarted.takeCollectable("buyer", buy.id))
-        assertEquals(10L to 1, restarted.takeCollectable("seller", sell.id))
-        assertEquals(true, restarted.releaseIfDrained("buyer", buy.id))
-        assertEquals(true, restarted.releaseIfDrained("seller", sell.id))
-        assertEquals(7, restarted.freeSlot("buyer"))
+        repeat(2) {
+            val service = GrandExchangeService(file).apply { load() }
+            visible.forEach { assertEquals(it, service.offerInSlot("buyer", it.slot)) }
+            val buy = assertNotNull(service.offerInSlot("buyer", 6))
+            val sell = assertNotNull(service.offerInSlot("seller", 7))
+            assertEquals(OfferStatus.CANCELLED, buy.status)
+            assertEquals(OfferStatus.CANCELLED, sell.status)
+            assertEquals(205L to 1, buy.collectableCoins to buy.collectableItems)
+            assertEquals(196L to 2, sell.collectableCoins to sell.collectableItems)
+            assertNull(service.freeSlot("buyer"))
+            assertNull(service.submit("seller", OfferType.SELL, Items.LOBSTER, 5, 1, slot = 6))
+            assertNull(service.submit("seller", OfferType.SELL, Items.LOBSTER, 5, 1, slot = 7))
+        }
     }
 }

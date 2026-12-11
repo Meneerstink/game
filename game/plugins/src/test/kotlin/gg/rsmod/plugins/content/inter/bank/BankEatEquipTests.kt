@@ -1,56 +1,83 @@
 package gg.rsmod.plugins.content.inter.bank
 
+import gg.rsmod.game.action.EquipAction
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.game.model.container.key.INVENTORY_KEY
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.plugin.PluginRepository
+import gg.rsmod.plugins.api.cfg.Items
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import java.io.File
 
-/**
- * SPELER-20261205-2 (owner 05-12 'osrs kan dit wel'; OSRS Wiki Update:Eating in the Bank, Jan 2020): with the bank open the
- * inventory items can be eaten/drunk and worn/wielded. 763:0 ops 7 / 8 carry those (the 78 client fills them from the item's
- * own Eat/Drink and Wear/Wield options), the server sends them down the normal inventory routes.
- */
 class BankEatEquipTests {
     @Test
-    fun `op7 is eat or drink and op8 is wear or wield, the deposit ops stay deposits`() {
-        assertEquals(BankOptions.BankItemAction.CONSUME, BankOptions.bankItemAction(BankOptions.OP7))
-        assertEquals(BankOptions.BankItemAction.EQUIP, BankOptions.bankItemAction(BankOptions.OP8))
-        for (op in listOf(BankOptions.OP1, BankOptions.OP2, BankOptions.OP3, BankOptions.OP4, BankOptions.OP5, BankOptions.OP6, BankOptions.OP10)) {
-            assertNull(BankOptions.bankItemAction(op), "op $op stays a deposit/examine")
-            assertTrue(BankOptions.depositAction(op) != null, "op $op still deposits/examines")
+    fun `side inventory sends Eat and Drink to option one and Wear or Wield to equip`() {
+        val definitions = mockk<DefinitionSet>()
+        val inventory = ItemContainer(definitions, INVENTORY_KEY)
+        val world = mockk<World>()
+        val plugins = mockk<PluginRepository>(relaxed = true)
+        val player = mockk<Player>()
+        every { player.world } returns world
+        every { player.inventory } returns inventory
+        every { player.attr } returns AttributeMap()
+        every { world.definitions } returns definitions
+        every { world.plugins } returns plugins
+
+        val cases = listOf(
+            Triple(Items.SHARK, "Eat", 0),
+            Triple(Items.PRAYER_POTION_4, "Drink", 0),
+            Triple(Items.ABYSSAL_WHIP, "Wield", 1),
+            Triple(Items.CHRISTMAS_CRACKER, "Use", 0),
+        )
+        for ((slot, entry) in cases.withIndex()) {
+            val (id, option, index) = entry
+            val def = ItemDef(id)
+            def.inventoryMenu[index] = option
+            every { definitions.get(ItemDef::class.java, id) } returns def
+            inventory[slot] = Item(id, 1)
+        }
+
+        mockkObject(EquipAction)
+        try {
+            val weapon = inventory[2]!!
+            every { EquipAction.equip(player, weapon, 2) } returns EquipAction.Result.PLUGIN
+            assertTrue(Bank.useInventoryItem(player, 0, Bank.CONSUME_OPCODE))
+            assertTrue(Bank.useInventoryItem(player, 1, Bank.CONSUME_OPCODE))
+            assertTrue(Bank.useInventoryItem(player, 2, Bank.EQUIP_OPCODE))
+            assertTrue(Bank.useInventoryItem(player, 3, Bank.CONSUME_OPCODE))
+            assertFalse(Bank.useInventoryItem(player, 0, 61))
+            verify(exactly = 1) { plugins.executeItem(player, Items.SHARK, 1) }
+            verify(exactly = 1) { plugins.executeItem(player, Items.PRAYER_POTION_4, 1) }
+            verify(exactly = 0) { plugins.executeItem(player, Items.CHRISTMAS_CRACKER, any()) }
+            verify(exactly = 1) { EquipAction.equip(player, weapon, 2) }
+        } finally {
+            unmockkObject(EquipAction)
         }
     }
 
     @Test
-    fun `the side inventory events allow ops 7 and 8 next to the old ones`() {
-        val events = BankOptions.SIDE_INVENTORY_EVENTS
-        assertEquals(0x25047E, events and 0x25047E, "old deposit/examine/drag bits kept")
-        assertTrue(events and 0x80 != 0, "op7 allowed")
-        assertTrue(events and 0x100 != 0, "op8 allowed")
-        assertTrue(events and 0x200 != 0, "op9 allowed (SPELER-20261205-2/09 Empty)")
-        assertEquals(BankOptions.BankItemAction.EMPTY, BankOptions.bankItemAction(BankOptions.OP9))
-    }
-
-    @Test
-    fun `the bank plugin routes op7 to the item's first option and op8 to equip`() {
+    fun `both native screens enable and route ops seven and eight alongside the 667 deposit ops`() {
+        assertEquals(0x25047E or 0x180, Bank.SIDE_INVENTORY_EVENTS)
+        assertEquals(1150 or 0x180, Bank.DEPOSIT_BOX_EVENTS)
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/inter/bank/bank.plugin.kts").readText()
-        val block = src.substringAfter("BankOptions.bankItemAction(opcode)").substringBefore("// E7: OSRS layout")
-        assertTrue("executeItem(player, item.id, 1)" in block.substringBefore("EQUIP ->"), "consume = inventory option 1")
-        assertTrue("EquipAction.equip(player, item, slot)" in block.substringAfter("EQUIP ->"), "equip = the inventory equip route")
-    }
-
-    @Test
-    fun `SPELER-20261205-2-07 the deposit box allows ops 7 and 8 and routes them like the bank`() {
-        val events = Bank.DEPOSIT_BOX_EVENTS
-        assertEquals(1150, events and 1150, "old deposit/examine bits kept")
-        assertTrue(events and 0x80 != 0 && events and 0x100 != 0, "op7 / op8 allowed on 11:17")
-        val bank = File("src/main/kotlin/gg/rsmod/plugins/content/inter/bank/Bank.kt").readText()
-        assertTrue("component = 17, to = 27, setting = DEPOSIT_BOX_EVENTS" in bank, "openDepositBox sends the new events")
-        val src = File("src/main/kotlin/gg/rsmod/plugins/content/inter/bank/bank.plugin.kts").readText()
-        val box = src.substringAfter("on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17)").substringBefore("Bank.depositBoxAmount(")
-        assertTrue("BankOptions.bankItemAction(opcode)" in box, "deposit box checks eat/equip before depositing")
-        assertTrue("executeItem(player, item.id, 1)" in box.substringBefore("EQUIP ->"), "consume = inventory option 1")
-        assertTrue("EquipAction.equip(player, item, slot)" in box.substringAfter("EQUIP ->"), "equip = the inventory equip route")
+        val box = src.substringAfter("on_button(interfaceId = Bank.DEPOSIT_BOX_INTERFACE_ID, component = 17)")
+            .substringBefore("Bank.depositBoxAmount(")
+        val bank = src.substringAfter("on_button(interfaceId = Bank.INV_INTERFACE_ID, component = Bank.INV_INTERFACE_CHILD)")
+            .substringBefore("Bank.bankInventoryDepositAmount(")
+        assertTrue("Bank.useInventoryItem(player, slot, opcode)" in box)
+        assertTrue("Bank.useInventoryItem(player, slot, opcode)" in bank)
     }
 }

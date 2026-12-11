@@ -1,7 +1,5 @@
 package gg.rsmod.plugins.content.inter.pricecheck
 
-import gg.rsmod.game.model.attr.OBJ_DIALOG_ITEM_ATTR
-
 /*
  * The client sends the op it was clicked with as one of ten opcodes rather than as an op number,
  * and `getInteractingOption()` reports the opcode's index in the IfButtonMessage opcode list of
@@ -76,49 +74,4 @@ on_interface_close(interfaceId = PriceChecker.INTERFACE_ID) {
 
 on_logout {
     PriceChecker.close(player)
-}
-
-/*
- * INTERFACES-OSRS-GROOTTE/33: the OSRS Guide Prices window (ge_pricechecker 464 port) when the cache has it - slot items
- * (Remove / Remove-5 / Remove-10 / Remove-All / Remove-X / Examine), "Search for item", "Add all" and the steelborder close.
- */
-val OSRS_PRICE = PriceChecker.osrsInterface
-if (OSRS_PRICE != null) {
-    for (i in 0 until PriceChecker.CAPACITY) {
-        on_button(interfaceId = OSRS_PRICE, component = gg.rsmod.game.tools.importer.OsrsUiWindowsPort.priceItem(i)) {
-            val container = PriceChecker.container(player) ?: return@on_button
-            val item = container[i] ?: return@on_button
-            val op = gg.rsmod.plugins.content.inter.slayer.SlayerRewardsUi.opOf(player.getInteractingOpcode())
-            if (op == 10) {
-                world.sendExamine(player, item.id, ExamineEntityType.ITEM)
-                return@on_button
-            }
-            player.queue(TaskPriority.WEAK) {
-                val amount =
-                    when (op) {
-                        1 -> 1
-                        2 -> 5
-                        3 -> 10
-                        4 -> container.getItemCount(item.id)
-                        5 -> inputInt("Enter amount:")
-                        else -> return@queue
-                    }
-                PriceChecker.uncheck(player, i, amount)
-            }
-        }
-    }
-    on_button(interfaceId = OSRS_PRICE, component = gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PRICE_SEARCH) { PriceChecker.search(player) }
-    on_button(interfaceId = OSRS_PRICE, component = gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PRICE_ADD_ALL) { PriceChecker.addAll(player) }
-    on_button(interfaceId = OSRS_PRICE, component = gg.rsmod.game.tools.importer.OsrsUiWindowsPort.PRICE_CLOSE) {
-        player.closeInterface(interfaceId = OSRS_PRICE)
-    }
-    on_interface_close(interfaceId = OSRS_PRICE) {
-        PriceChecker.close(player)
-    }
-}
-
-/* The chatbox item search of "Search for item" (the GE search; the GE's own on_obj_dialog ignores it without a GE buy selection). */
-on_obj_dialog {
-    val item = player.attr[OBJ_DIALOG_ITEM_ATTR] ?: return@on_obj_dialog
-    PriceChecker.searched(player, item)
 }

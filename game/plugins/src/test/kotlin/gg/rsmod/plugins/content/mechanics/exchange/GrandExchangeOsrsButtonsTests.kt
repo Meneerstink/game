@@ -41,6 +41,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -289,25 +290,27 @@ class GrandExchangeOsrsButtonsTests {
     }
 
     @Test
-    fun `collect to bank fills the item's bank placeholder instead of adding a second stack`() {
-        val service = newService()
+    fun `login exposes a retired slot through Collect all and repeated collection cannot double it`() {
+        val file = Files.createTempDirectory("ge-retired-slot").resolve("offers.json").toFile()
+        val offer = GrandExchangeOffer(1, "buyer", OfferType.BUY, DRAGON_BONES, 100, 2, quantityFilled = 1,
+            collectableItems = 1, collectableCoins = 5, slot = 6)
+        file.writeText(com.google.gson.Gson().toJson(listOf(offer)))
+        val service = newService(file).apply { load() }
         val buyer = newPlayer(service, "buyer")
-        val def = DEFINITIONS.get(ItemDef::class.java, DRAGON_BONES)
-        val saved = def.placeholderLink
-        try {
-            def.placeholderLink = PLACEHOLDER_ID
-            buyer.bank[0] = gg.rsmod.game.model.item.Item(Items.LOBSTER, 1)
-            buyer.bank[1] = gg.rsmod.game.model.item.Item(PLACEHOLDER_ID, 0)
-            assertEquals(7, GrandExchangeInterface.addToBank(buyer, DRAGON_BONES, 7))
-            assertEquals(DRAGON_BONES, buyer.bank[1]?.id)
-            assertEquals(7, buyer.bank[1]?.amount)
-            assertEquals(7, buyer.bank.getItemCount(DRAGON_BONES), "one stack, in the placeholder's slot")
-        } finally {
-            def.placeholderLink = saved
-        }
-        // Without a placeholder the item is added as usual.
-        assertEquals(3, GrandExchangeInterface.addToBank(buyer, Items.COINS_995, 3))
-        assertEquals(3, buyer.bank.getItemCount(Items.COINS_995))
+        val ge = GrandExchangeInterface
+        ge.onLogin(buyer)
+        assertTrue(messages().any { it.contains("old Grand Exchange slots") })
+        repeat(buyer.inventory.capacity) { buyer.inventory.add(Items.ABYSSAL_WHIP, 1) }
+        assertEquals(0, ge.collectAll(buyer, toBank = false))
+        val stillOwed = assertNotNull(service.offerInSlot("buyer", 6))
+        assertEquals(105L to 1, stillOwed.collectableCoins to stillOwed.collectableItems)
+        assertTrue(ge.collectAll(buyer, toBank = true) > 0)
+        assertEquals(1, buyer.bank.getItemCount(DRAGON_BONES))
+        assertEquals(105, buyer.bank.getItemCount(Items.COINS_995))
+        assertNull(service.offerInSlot("buyer", 6))
+        assertEquals(0, ge.collectAll(buyer, toBank = true))
+        assertEquals(1, buyer.bank.getItemCount(DRAGON_BONES))
+        assertEquals(105, buyer.bank.getItemCount(Items.COINS_995))
     }
 
     @Test
@@ -506,7 +509,6 @@ class GrandExchangeOsrsButtonsTests {
         const val DRAGON_BONES = 536
 
         /** Any id: a bank placeholder is the linked id with amount 0 (Bank.removePlaceholder). */
-        const val PLACEHOLDER_ID = 4151
 
         private val DEFINITIONS = DefinitionSet()
         private lateinit var LIBRARY: CacheLibrary

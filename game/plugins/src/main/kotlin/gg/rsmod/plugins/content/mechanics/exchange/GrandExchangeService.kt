@@ -255,8 +255,11 @@ class GrandExchangeService(
                     }
                 }
             }
+            // Retire old slots before the book can match again. Refund into the same persisted offer,
+            // so filled units, proceeds and the escrow token survive until the owner collects.
             val obsoleteOffers = offers.filter {
-                it.status == OfferStatus.ACTIVE && GrandExchangeInterface.isOrnamentKitOrKitted(it.itemId)
+                it.status == OfferStatus.ACTIVE &&
+                    (it.slot >= SLOTS || GrandExchangeInterface.isOrnamentKitOrKitted(it.itemId))
             }
             if (obsoleteOffers.isNotEmpty()) {
                 obsoleteOffers.forEach { it.cancelAndReleaseEscrow() }
@@ -303,11 +306,11 @@ class GrandExchangeService(
     @Volatile
     internal var asyncWrites = false
 
-    /** The first free offer box of [username] among the slots exposed by the caller. */
-    fun freeSlot(username: String, slotLimit: Int = SLOTS): Int? {
+    /** The first free offer box of [username], or null when all six are in use. */
+    fun freeSlot(username: String): Int? {
         lock.lock()
         try {
-            return (0 until minOf(slotLimit, SLOTS)).firstOrNull { slot -> offers.none { it.username == username && it.slot == slot } }
+            return (0 until SLOTS).firstOrNull { slot -> offers.none { it.username == username && it.slot == slot } }
         } finally {
             lock.unlock()
         }
@@ -665,7 +668,7 @@ class GrandExchangeService(
     }
 
     companion object : KLogging() {
-        const val SLOTS = 8
+        const val SLOTS = 6
         const val PRICE_HISTORY = GeGuidePrice.SAMPLES
 
         /** Trades kept per player for the History screen: OSRS keeps 20 (E6; the 667 screen shows the newest five). */

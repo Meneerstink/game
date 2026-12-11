@@ -67,10 +67,10 @@ class GrandExchangeInterfaceTests {
         // Collect item boxes and the sell inventory / collection box layers exist.
         (G.COLLECT.map { G.MAIN to it } + (G.SELL_INVENTORY to G.SELL_INVENTORY_ITEMS) + G.COLLECTION_BOX_OFFERS.map { G.COLLECTION_BOX to it })
             .forEach { (i, c) -> assertNotNull(LIBRARY.data(3, i, c), "$i:$c missing") }
-        assertEquals(G.LEGACY_SLOTS, G.VIEW_OFFER.size)
-        assertEquals(G.LEGACY_SLOTS, G.MAKE_BUY.size)
-        assertEquals(G.LEGACY_SLOTS, G.MAKE_SELL.size)
-        assertEquals(G.LEGACY_SLOTS, G.COLLECTION_BOX_OFFERS.size)
+        assertEquals(6, G.VIEW_OFFER.size)
+        assertEquals(6, G.MAKE_BUY.size)
+        assertEquals(6, G.MAKE_SELL.size)
+        assertEquals(6, G.COLLECTION_BOX_OFFERS.size)
     }
 
     @Test
@@ -91,7 +91,7 @@ class GrandExchangeInterfaceTests {
     }
 
     @Test
-    fun `prices are free like OSRS and quantity follows Novite`() {
+    fun `prices remain free and the quantity buttons use 667 amounts`() {
         val G = GrandExchangeInterface
         val sel = GeSelection(0, OfferType.BUY, itemId = Items.ABYSSAL_WHIP, quantity = 1, price = 1000, guide = 1000)
         assertEquals(950..1050, G.priceRange(1000))
@@ -99,9 +99,9 @@ class GrandExchangeInterfaceTests {
         assertEquals(950, G.adjustPrice(sel, G.MINUS_FIVE_PERCENT))
         assertEquals(1001, G.adjustPrice(sel, G.INCREASE_PRICE))
         sel.price = 1050
-        assertEquals(1102, G.adjustPrice(sel, G.PLUS_FIVE_PERCENT), "+5% uses whole coins")
-        assertEquals(1101, G.adjustPrice(sel.copy(price = 1049), G.PLUS_FIVE_PERCENT))
-        assertEquals(18, G.adjustPrice(sel.copy(price = 19), G.MINUS_FIVE_PERCENT))
+        assertEquals(1103, G.adjustPrice(sel, G.PLUS_FIVE_PERCENT), "+5% uses whole coins")
+        assertEquals(1102, G.adjustPrice(sel.copy(price = 1049), G.PLUS_FIVE_PERCENT))
+        assertEquals(19, G.adjustPrice(sel.copy(price = 19), G.MINUS_FIVE_PERCENT))
         assertEquals(1, G.adjustPrice(sel.copy(price = 1), G.MINUS_FIVE_PERCENT))
         assertEquals(Int.MAX_VALUE, G.adjustPrice(sel.copy(price = Int.MAX_VALUE), G.INCREASE_PRICE))
         assertEquals(Int.MAX_VALUE, G.adjustPrice(sel.copy(price = Int.MAX_VALUE), G.PLUS_FIVE_PERCENT))
@@ -110,14 +110,14 @@ class GrandExchangeInterfaceTests {
         assertEquals(1, G.clampPrice(sel, 0), "never below 1 coin")
         assertNull(G.validate(sel.copy(price = 5000)), "an offer far above the guide price is allowed")
         assertEquals(1000, G.adjustPrice(sel, G.OFFER_GUIDE_PRICE))
-        assertEquals(1000, G.adjustQuantity(sel, G.ADD_1000, 0))
+        assertEquals(1001, G.adjustQuantity(sel, G.ADD_1000, 0))
         assertEquals(20, G.adjustQuantity(sel.copy(quantity = 10), G.ADD_10, 0))
         assertEquals(Int.MAX_VALUE, G.adjustQuantity(sel.copy(quantity = Int.MAX_VALUE), G.INCREASE_QUANTITY, 0))
         val sell = GeSelection(0, OfferType.SELL, itemId = Items.ABYSSAL_WHIP, quantity = 1, price = 1000, guide = 1000)
         assertEquals(7, G.adjustQuantity(sell, G.ADD_1000, 7), "sell: last add button sells everything owned")
         assertEquals(7, G.adjustQuantity(sell, G.ADD_100, 7), "sell never above what is owned")
-        assertEquals(16, G.adjustQuantity(sell.copy(quantity = 6), G.ADD_10, 20))
-        assertEquals(1, G.adjustQuantity(sell, G.DECREASE_QUANTITY, 7))
+        assertEquals(10, G.adjustQuantity(sell.copy(quantity = 6), G.ADD_10, 20))
+        assertEquals(0, G.adjustQuantity(sell, G.DECREASE_QUANTITY, 7))
         assertEquals(0, G.adjustQuantity(sell, G.DECREASE_QUANTITY, 0))
         assertEquals(G.MSG_CHOOSE_FIRST, G.validate(GeSelection(0, OfferType.BUY)))
         assertEquals(G.MSG_CHOOSE_FIRST, G.validate(sel.copy(quantity = 0)))
@@ -159,7 +159,7 @@ class GrandExchangeInterfaceTests {
     }
 
     @Test
-    fun `eight slots per player, abort and collect conserve escrow and free the slot`() {
+    fun `six slots per player, abort and collect conserve escrow and free the slot`() {
         val service = newService()
         repeat(GrandExchangeService.SLOTS) { i ->
             val result = service.submit("a", OfferType.BUY, Items.ABYSSAL_WHIP, 100, 1)

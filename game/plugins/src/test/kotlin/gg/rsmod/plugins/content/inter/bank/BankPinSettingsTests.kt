@@ -28,16 +28,4 @@ class BankPinSettingsTests {
         assertEquals(listOf(1040, 1042, 2274, 2277), listOf(BankPin.SOUND_PENDING, BankPin.SOUND_CANCEL, BankPin.SOUND_SUCCESS, BankPin.SOUND_WRONG))
         assertEquals(14, BankPin.SETTINGS_INTERFACE_ID)
     }
-
-    /** INTERFACES-OSRS-GROOTTE/31: every OSRS 14 button reaches the 667 button with the same meaning. */
-    @Test
-    fun `osrs settings buttons map onto the 667 buttons`() {
-        // no PIN: Set a PIN / Change your recovery delay; PIN: Change / Delete / recovery; pending: Cancel; confirm yes / no.
-        assertEquals(
-            mapOf(19 to 18, 20 to 19, 22 to 18, 23 to 19, 24 to 20, 27 to 18, 31 to 33, 34 to 35),
-            BankPin.OSRS_SETTINGS_BUTTONS,
-        )
-        assertEquals(listOf("No PIN set", "You have a PIN", "PIN coming soon"), listOf(0, 1, 3).map { BankPin.osrsStatus(it) })
-        assertEquals("You have a PIN", BankPin.osrsStatus(1 or (1 shl 10)))
-    }
 }
