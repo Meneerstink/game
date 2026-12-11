@@ -1,6 +1,7 @@
-# Run after logging in with a fresh test character. This uses the fixed client canvas.
+# Run the first-login section on an unused teamtest account, then the remaining sections as teamtest1.
+# The fixed teamtest1 preset skips the starter flow and has the staff rank needed by the later checks.
 # Override DRAG coordinates for the actual stretched canvas if its size changes.
-NAAM INTRO-NIEUW-43-56-CREATOR-MODAL
+NAAM INTRO-NIEUW-43-58-CREATOR-MODAL
 VAR PLAYER=teamtest1
 VAR DRAG_FROM_X=216
 VAR DRAG_TO_X=280
@@ -26,17 +27,28 @@ HOOK release ${DRAG_TO_X} ${DRAG_Y} left
 WACHT 1
 MUIS spel 74 313
 FOTO 02-drag-and-hover
+KLIK spel 157 314
+KLIK spel 273 314
 KLIK spel 56 72
 KLIK spel 354 221
+MUIS spel 285 220
+WACHT 1
+FOTO 03a-selected-colour
 MUIS spel 379 221
 WACHT 1
-FOTO 03-hair-swatches
+FOTO 03b-hovered-colour
+KLIK spel 116 73
+KLIK spel 407 221
+KLIK spel 102 122
+KLIK spel 431 221
 
 # Compare regular and Legendary selections, including a gender change in the preview.
 KLIK spel 22 73
 KLIK spel 344 164
 KLIK spel 105 213
-MUIS spel 449 164
+KLIK spel 44 213
+KLIK spel 105 213
+MUIS spel 310 126
 WACHT 1
 FOTO 04-member-ankou-female
 KLIK spel 74 313
@@ -51,6 +63,7 @@ KLIK spel 74 313
 KLIK spel 74 313
 KLIK spel 44 213
 KLIK spel 309 87
+KLIK spel 85 73
 KLIK spel 74 313
 KLIK spel 74 313
 KLIK spel 74 313
@@ -63,7 +76,7 @@ KLIK spel 74 313
 KLIK spel 74 313
 WACHT 1
 FOTO 05-randomise-twenty-times
-KLIK spel 405 312
+HOOK click ${PLAY_X} ${PLAY_Y}
 HOOK click ${PLAY_X} ${PLAY_Y}
 WACHT 3
 STAP first-login-play | teststate ${PLAYER} | state:modal=-1 | 3
@@ -95,8 +108,14 @@ SETUP as ${PLAYER} unlockall off
 STAP admin-unlock-skins | as ${PLAYER} setunlockskins all | event:Unlocked skins mask: 63 | 4
 SETUP as ${PLAYER} setunlockskins off
 
-# Command opens in a safe area, then an in-dialogue teleport discards the preview.
-HOOK keys ::creator{ENTER}
+# Command opens in a safe area, then a teleport during the preview discards it.
+HOOK keys `
+WACHT 0.6
+HOOK keys creator
+HOOK keydown ENTER
+HOOK keyup ENTER
+WACHT 0.6
+HOOK keys `
 WACHT 2
 STAP creator-command | teststate ${PLAYER} | state:modal=1244 | 4
 KLIK spel 310 126
@@ -107,6 +126,15 @@ KLIK spel 627 485
 WACHT 1
 KLIK spel 642 385 | event:only change your look in a safe zone | 5
 STAP not-in-safe-zone | teststate ${PLAYER} | state:modal=-1 | 3
+HOOK keys `
+WACHT 0.6
+HOOK keys creator
+HOOK keydown ENTER
+HOOK keyup ENTER
+WACHT 0.6
+HOOK keys `
+WACHT 1
+STAP command-outside-safe-zone | teststate ${PLAYER} | state:modal=-1 | 3
 
 # Thessalia in Varrock opens this same creator.
 SETUP as ${PLAYER} tele 3206 3415 0
@@ -114,10 +142,22 @@ WACHT 4
 STAP thessalia-open | opnpc ${PLAYER} 4 548 | event:ifopen.*1244 | 8
 KLIK spel 498 21
 
-# Makeover Mage is the only new safe-area exception. Select a preview with a real click.
+# Check both Makeover Mage entry points. Use real clicks to accept the dialogue offer.
 SETUP as ${PLAYER} tele 2915 3322 0
 WACHT 3
 STAP mage-open | opnpc ${PLAYER} 3 2676 | event:ifopen.*1244 | 8
+KLIK spel 498 21
+SETUP opnpc ${PLAYER} 1 2676
+WACHT 4
+KLIK spel 305 452
+WACHT 2
+KLIK spel 305 452
+WACHT 2
+KLIK spel 264 413
+WACHT 2
+KLIK spel 305 452
+WACHT 2
+KLIK spel 305 452 | event:ifopen.*1244 | 8
 KLIK spel 310 126
 WACHT 1
 FOTO 07-makeover-mage
@@ -127,8 +167,15 @@ STAP died | teststate ${PLAYER} | state:modal=-1 | 3
 FOTO 08-after-death
 
 # Mode switch preserves the open draft and leaves the chat and tabs visible.
-HOOK keys ::creator{ENTER}
+HOOK keys `
+WACHT 0.6
+HOOK keys creator
+HOOK keydown ENTER
+HOOK keyup ENTER
+WACHT 0.6
+HOOK keys `
 WACHT 2
+STAP open-before-mode-change | teststate ${PLAYER} | state:modal=1244 | 4
 HOOK detail wm2
 WACHT 3
 STAP resizable | teststate ${PLAYER} | state:modal=1244 | 4

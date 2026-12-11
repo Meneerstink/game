@@ -149,8 +149,8 @@ def build(base, output):
 
     place(71, 13, 155, 113, 16)
     for x, head, first, last, radio, label, action, npc, yaw, zoom in (
-        (13, 72, 73, 89, 90, 92, 1398, 3915, 1800, 1580),
-        (71, 93, 94, 119, 120, 122, 1399, 250, 200, 1450),
+        (13, 72, 73, 89, 90, 92, 1398, 3915, 1800, 4000),
+        (71, 93, 94, 119, 120, 122, 1399, 250, 200, 4100),
     ):
         bevel((x, 173, x + 54, 250), "#463323", recessed=True)
         place(head, x + 2, 176, 51, 55, "model", npcHead=npc, yaw=yaw, zoom=zoom)
