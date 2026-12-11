@@ -57,7 +57,9 @@ class GeSetPriceTests {
     @Test
     fun `Exchange in the sets window unpacks a held set without its parts`() {
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/inter/ge/Sets.plugin.kts").readText()
-        assertTrue("set.items.any { !player.inventory.contains(it) } && player.inventory.contains(set.id)" in source)
+        // BANK-GE-667-RESTORE (b1e3c3c48) folded the check into a when: missingParts && holding the set -> unpackSet.
+        assertTrue("val missingParts = set.items.any { !player.inventory.contains(it) }" in source)
+        assertTrue("missingParts && player.inventory.contains(set.id) -> unpackSet(player, set)" in source)
     }
 
     companion object {
