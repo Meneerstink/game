@@ -118,6 +118,19 @@ on_command("setlegendary", Privilege.ADMIN_POWER) {
     player.attr[CharacterCreatorRules.LEGENDARY78] = on
     player.message("78 Legendary Member: ${if (on) "on" else "off"}")
 }
+// INTRO-NIEUW/36 (11-12): ::setunlockskins all|off|<mask> - test only: the 6 unlock-in-game skins (bit i = i-th unlock skin). No
+// content grants them yet (how to earn them = owner), so without this the unlock row could never be tried on a real character.
+on_command("setunlockskins", Privilege.ADMIN_POWER) {
+    if (System.getProperty("rsps.testServer") != "true") return@on_command
+    val arg = player.getCommandArgs().firstOrNull()
+    val mask = when (arg) {
+        "all", null -> (1 shl CharacterCreator.unlockSkins.size) - 1
+        "off" -> 0
+        else -> arg.toIntOrNull() ?: return@on_command
+    }
+    player.attr[CharacterCreatorRules.UNLOCKED_SKINS] = mask
+    player.message("Unlocked skins mask: $mask")
+}
 // Test setup (design screens 2-4): ::creatorpick top|legs|hair|beard|arms|hands <row> [colour] - same as clicking that part, row
 // and colour; the list scrolls like the design (chosen row lowest in view). Proof of the clicks themselves = KLIK in tl.py.
 on_command("creatorpick", Privilege.ADMIN_POWER) {
