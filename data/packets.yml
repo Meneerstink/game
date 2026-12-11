@@ -638,9 +638,11 @@ out-packets:
     type: FIXED
     opcode: 8
     structure:
+      # INTRO-NIEUW/34 (11-12): client IF_SETSCROLLPOS reads g2_alt2 = high byte, then low byte - 128 (ADD). NEGATE put the
+      # creator lists 60-110 px off (608 -> 544, 266 -> 374: chosen row out of view, half rows).
       - name: height
         type: SHORT
-        trans: NEGATE
+        trans: ADD
       - name: hash
         order: LITTLE
         type: INT

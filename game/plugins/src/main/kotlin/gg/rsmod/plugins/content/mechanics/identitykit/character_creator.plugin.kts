@@ -77,6 +77,27 @@ on_command("creator", Privilege.ADMIN_POWER) {
     val first = player.getCommandArgs().firstOrNull() == "new"
     CharacterCreator.open(player, firstLogin = first)
 }
+// INTRO-NIEUW/31 (test server only): ::creatorbot <name> - another player (a toabot without a client) gets a random look and
+// presses Play! (member + legendary on, so every random choice is kept): the CALLER's client then draws a real random look of
+// someone else = the path of the 11-12 crash (ObjTypeCustomisation NPE). Bots cannot run ::creator themselves (no privilege).
+on_command("creatorbot", Privilege.ADMIN_POWER) {
+    if (System.getProperty("rsps.testServer") != "true") return@on_command
+    val name = player.getCommandArgs().firstOrNull()
+    val target = name?.let { world.getPlayerForName(it) }
+    if (target == null) {
+        player.message("creatorbot: no player '$name' online")
+        return@on_command
+    }
+    target.attr[CharacterCreatorRules.MEMBER78] = true
+    target.attr[CharacterCreatorRules.LEGENDARY78] = true
+    CharacterCreator.open(target, firstLogin = false)
+    CharacterCreator.randomise(target)
+    val r = CharacterCreator.play(target)
+    player.message(
+        "creatorbot ${target.username}: looks=${target.appearance.looks.joinToString(",")} " +
+            "colours=${target.appearance.colors.joinToString(",")} kept=${r?.keptSkin}/${r?.keptLook}",
+    )
+}
 on_command("setmember", Privilege.ADMIN_POWER) {
     val on = player.getCommandArgs().firstOrNull() != "off"
     player.attr[CharacterCreatorRules.MEMBER78] = on

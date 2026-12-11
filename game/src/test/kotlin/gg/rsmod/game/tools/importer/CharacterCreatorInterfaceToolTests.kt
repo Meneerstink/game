@@ -39,4 +39,36 @@ class CharacterCreatorInterfaceToolTests {
             CharacterCreatorInterfaceTool.replaceString(bytes(255, "View Inbox", "View Inbox"), "View Inbox", "Character customization", "t")
         }
     }
+
+    /** INTRO-NIEUW/34: label 48 goes to two lines from the original AND from the earlier one-line patch. */
+    @Test
+    fun `the button label becomes two lines from either earlier text`() {
+        val olds = listOf("View Inbox", "Character customization")
+        val want = bytes(255, "Character<br>customization", 3)
+        assertContentEquals(want, CharacterCreatorInterfaceTool.replaceString(bytes(255, "View Inbox", 3), olds, "Character<br>customization", "t"))
+        assertContentEquals(want, CharacterCreatorInterfaceTool.replaceString(bytes(255, "Character customization", 3), olds, "Character<br>customization", "t"))
+        assertSame(want, CharacterCreatorInterfaceTool.replaceString(want, olds, "Character<br>customization", "t"))
+    }
+
+    /** INTRO-NIEUW/33: 1286:46/47 point from the envelope (9568 = 00 00 25 60) to the head icon (9923 = 00 00 26 c3). */
+    @Test
+    fun `swaps the envelope sprite for the head icon once`() {
+        val before = byteArrayOf(-1, 5, 0, 0x16, 0, 0, 0x25, 0x60, 0, 0)
+        val after = CharacterCreatorInterfaceTool.replaceSprite(before, 9568, 9923, "t")
+        assertContentEquals(byteArrayOf(-1, 5, 0, 0x16, 0, 0, 0x26, 0xc3.toByte(), 0, 0), after)
+        assertSame(after, CharacterCreatorInterfaceTool.replaceSprite(after, 9568, 9923, "t"))
+        assertFailsWith<IllegalStateException> { CharacterCreatorInterfaceTool.replaceSprite(byteArrayOf(1, 2, 3, 4), 9568, 9923, "t") }
+    }
+
+    @Test
+    fun `the head icon is a 22x22 sprite outside the creator range`() {
+        kotlin.test.assertTrue(CharacterCreatorInterfaceTool.HEAD_ICON_SPRITE > CharacterCreatorInterfaceTool.SPRITE_LAST)
+        val png = java.io.File(CharacterCreatorInterfaceTool.DEFAULT_DIR, "account_head_icon.png")
+        if (png.exists()) {
+            val img = javax.imageio.ImageIO.read(png)
+            kotlin.test.assertEquals(22, img.width)
+            kotlin.test.assertEquals(22, img.height)
+            CharacterCreatorInterfaceTool.encodeExact(img) // <= 255 colours
+        }
+    }
 }

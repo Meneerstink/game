@@ -218,10 +218,9 @@ object CharacterCreator {
 
     /**
      * Opening later (blok (I), punt 25-27): Account Management 'Character customization', the Makeover Mage and Thessalia
-     * all open this same window with his current look, free. Keuze agent (eigenaar nakijken): not in the Wilderness and
-     * not in combat - the window covers the whole game frame.
+     * all open this same window with his current look, free. INTRO-NIEUW/32 (besluit eigenaar 11-12): only in a Deadman
+     * safe zone (guarded city, POH, ...) and never in a fight - the window covers the whole game frame.
      */
-    /** INTRO-NIEUW/32: later (Account-knop, Makeover Mage, Thessalia, ::creator) only in a Deadman safe zone (guarded city, POH, ...). */
     fun laterAllowedAt(tile: gg.rsmod.game.model.Tile): Boolean =
         gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.contains(tile)
 
@@ -326,6 +325,9 @@ object CharacterCreator {
         val s = state(player) ?: return
         if (SkinColours.tierOf(index) == null || SkinColours.tierOf(index) == SkinColours.Tier.CANDIDATE) return
         s.colours[CharacterCreatorRules.SKIN_COLOUR] = index
+        // INTRO-NIEUW/34 (11-12, ontwerpscherm 6): a skin click shows that skin - the Legendary Look goes off, like a row or
+        // colour click (it stayed on: Bubblegum was picked but the doll kept Toxic Ankou)
+        s.legendaryLook = -1
         s.random = false
         refreshAll(player, s)
     }
@@ -455,10 +457,6 @@ object CharacterCreator {
         s: State,
     ) {
         player.creatorPreview = preview(s)
-        gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.INTERFACE) {
-            "creator ${player.username} part=${s.part} female=${s.female} looks=${player.creatorPreview!!.looks.joinToString(",")} " +
-                "colours=${player.creatorPreview!!.colors.joinToString(",")} look=${s.legendaryLook}"
-        }
         player.addBlock(UpdateBlockType.APPEARANCE)
         sendCamera(player, s)
         // parts

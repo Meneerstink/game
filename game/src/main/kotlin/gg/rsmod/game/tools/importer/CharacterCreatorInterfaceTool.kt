@@ -24,7 +24,12 @@ import javax.imageio.ImageIO
 object CharacterCreatorInterfaceTool {
     const val INTERFACE_ID = 1244
     const val SPRITE_BASE = 9584
-    const val SPRITE_LAST = 9923
+    const val SPRITE_LAST = 9922
+
+    /** INTRO-NIEUW/33: the 22x22 head icon on Account Management 1286:46/47 (was the envelope [ENVELOPE_SPRITE]). */
+    const val HEAD_ICON_SPRITE = 9923
+    const val ENVELOPE_SPRITE = 9568
+    val ACCOUNT_ICON_COMPONENTS = listOf(46, 47)
 
     private const val TYPE_LAYER = 0
     private const val TYPE_RECTANGLE = 3
@@ -241,9 +246,10 @@ object CharacterCreatorInterfaceTool {
     /** 1286 component -> (old string, new string); the op of layer 44 is its right-click/left-click text */
     val ACCOUNT_STRINGS =
         mapOf(
-            AccountLogoutInterfaces.INBOX_TEXT to ("Inbox: 0 unread messages" to "Appearance: change your look"),
-            AccountLogoutInterfaces.VIEW_INBOX to ("View Inbox" to "Character customization"),
-            48 to ("View Inbox" to "Character customization"),
+            AccountLogoutInterfaces.INBOX_TEXT to (listOf("Inbox: 0 unread messages") to "Appearance: change your look"),
+            AccountLogoutInterfaces.VIEW_INBOX to (listOf("View Inbox") to "Character customization"),
+            // INTRO-NIEUW/34 (11-12): one line ran over the icons left and right of the 136 px button -> two lines
+            48 to (listOf("View Inbox", "Character customization") to "Character<br>customization"),
         )
 
     /** Replaces the one 0-terminated cp1252 string [old] in a legacy component; idempotent (already [new] = unchanged). */
@@ -252,17 +258,47 @@ object CharacterCreatorInterfaceTool {
         old: String,
         new: String,
         label: String,
+    ): ByteArray = replaceString(bytes, listOf(old), new, label)
+
+    /** As above, from whichever one of [olds] the component holds (an earlier version of the patch included). */
+    fun replaceString(
+        bytes: ByteArray,
+        olds: List<String>,
+        new: String,
+        label: String,
     ): ByteArray {
         val cs = Charsets.ISO_8859_1
         fun find(s: String): List<Int> {
             val needle = s.toByteArray(cs) + 0
             return (0..bytes.size - needle.size).filter { i -> needle.indices.all { bytes[i + it] == needle[it] } }
         }
-        if (find(new).size == 1 && find(old).isEmpty()) return bytes
-        val at = find(old)
-        check(at.size == 1) { "$label: '$old' found ${at.size}x, expected once" }
+        if (find(new).size == 1 && olds.all { find(it).isEmpty() }) return bytes
+        val hits = olds.map { it to find(it) }.filter { it.second.isNotEmpty() }
+        check(hits.size == 1 && hits[0].second.size == 1) { "$label: ${olds.joinToString(" / ") { "'$it'" }} found ${hits.map { it.second.size }}x, expected one of them once" }
+        val (old, at) = hits[0]
         val i = at[0]
         return bytes.copyOfRange(0, i) + new.toByteArray(cs) + bytes.copyOfRange(i + old.length, bytes.size)
+    }
+
+    /**
+     * Points a legacy graphic component from sprite [old] to [new] (the 4-byte sprite id, found exactly once);
+     * idempotent (already [new] = unchanged).
+     */
+    fun replaceSprite(
+        bytes: ByteArray,
+        old: Int,
+        new: Int,
+        label: String,
+    ): ByteArray {
+        fun be(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
+        fun find(v: Int): List<Int> {
+            val needle = be(v)
+            return (0..bytes.size - 4).filter { i -> needle.indices.all { bytes[i + it] == needle[it] } }
+        }
+        if (find(new).size == 1 && find(old).isEmpty()) return bytes
+        val at = find(old)
+        check(at.size == 1) { "$label: sprite $old found ${at.size}x, expected once" }
+        return bytes.copyOf().also { be(new).copyInto(it, at[0]) }
     }
 
     @JvmStatic
@@ -317,6 +353,33 @@ object CharacterCreatorInterfaceTool {
                             CacheMutation(
                                 LootKeyInterfaceImportTool.INDEX_INTERFACES, AccountLogoutInterfaces.ACCOUNT, comp, next,
                                 "account $comp '${change.second}'",
+                                expectedCurrentSha1 =
+                                    previous["idx${LootKeyInterfaceImportTool.INDEX_INTERFACES}_grp${AccountLogoutInterfaces.ACCOUNT}_file$comp"]
+                                        ?: java.security.MessageDigest.getInstance("SHA-1").digest(now).joinToString("") { "%02x".format(it) },
+                            )
+                    }
+                }
+                // INTRO-NIEUW/33: own head icon instead of the envelope
+                val icon = ImageIO.read(File(dir, "account_head_icon.png")) ?: error("cannot read account_head_icon.png in $dir")
+                val iconBytes = encodeExact(icon)
+                val iconNow = library.data(LootKeyInterfaceImportTool.INDEX_SPRITES, HEAD_ICON_SPRITE, 0)
+                if (iconNow == null || !iconNow.contentEquals(iconBytes)) {
+                    mutations +=
+                        CacheMutation(
+                            LootKeyInterfaceImportTool.INDEX_SPRITES, HEAD_ICON_SPRITE, 0, iconBytes, "account head icon $HEAD_ICON_SPRITE",
+                            expectedCurrentSha1 = previous["idx${LootKeyInterfaceImportTool.INDEX_SPRITES}_grp${HEAD_ICON_SPRITE}_file0"],
+                        )
+                }
+                ACCOUNT_ICON_COMPONENTS.forEach { comp ->
+                    val now = requireNotNull(library.data(LootKeyInterfaceImportTool.INDEX_INTERFACES, AccountLogoutInterfaces.ACCOUNT, comp)) {
+                        "${AccountLogoutInterfaces.ACCOUNT}:$comp missing"
+                    }
+                    val next = replaceSprite(now, ENVELOPE_SPRITE, HEAD_ICON_SPRITE, "${AccountLogoutInterfaces.ACCOUNT}:$comp")
+                    if (!next.contentEquals(now)) {
+                        mutations +=
+                            CacheMutation(
+                                LootKeyInterfaceImportTool.INDEX_INTERFACES, AccountLogoutInterfaces.ACCOUNT, comp, next,
+                                "account $comp head icon",
                                 expectedCurrentSha1 =
                                     previous["idx${LootKeyInterfaceImportTool.INDEX_INTERFACES}_grp${AccountLogoutInterfaces.ACCOUNT}_file$comp"]
                                         ?: java.security.MessageDigest.getInstance("SHA-1").digest(now).joinToString("") { "%02x".format(it) },
