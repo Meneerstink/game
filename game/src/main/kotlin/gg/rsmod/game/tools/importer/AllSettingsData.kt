@@ -114,11 +114,7 @@ object AllSettingsData {
             Row(4, 0, "Full screen", "When enabled, the client will be displayed in full screen mode.", emptyList(), 241, "", 0),
             Row(5, 5, "Options", "", emptyList(), -1, "", 0),
             Row(5, 0, "Accept aid", "When enabled, helpful spells that target other players can be cast on you.", emptyList(), 59, "", 0),
-            Row(5, 0, "Food/Potions can form supply piles on death", "When enabled, on death in eligible areas, food & potions will be dropped as a pile of supplies where you died, rather than going to a gravestone.", emptyList(), 84, "", 0),
             Row(5, 0, "Deep Wilderness lever default option", "When enabled, the deep Wilderness teleport lever will take you to Edgeville by default instead of Ardougne.", emptyList(), 296, "", 0),
-            Row(5, 0, "Always empty rune pouches on death", "When enabled, if you die with a rune pouch, its contents will be emptied into your grave, even if the pouch itself is not lost. The pouch is always emptied if it is destroyed, or if the death is in PvP, regardless of this option.", emptyList(), 354, "", 0),
-            Row(5, 0, "Looting bag - Store all", "When enabled, when using items on your looting bag, you will immediately store as many of that item as possible in the bag.", emptyList(), 352, "", 0),
-            Row(5, 0, "Looting bag - Ignore supplies", "When enabled, food and potions will be prevented from being automatically put into your looting bag.", emptyList(), 353, "", 0),
             Row(5, 0, "Automatically smash empty vials", "When enabled, you will automatically destroy empty vials when you drink the last dose of a potion.", emptyList(), 380, "", 0),
             Row(5, 4, "Energy threshold to re-enable running", "After your run energy has naturally depleted, you will automatically start running again once you have this much energy. Set to 0 to stop auto-enabling.", emptyList(), 389, "Do not enable||", 0),
             Row(5, 2, "AFK logout timer", "Determines how long you can remain idle before being logged out.", listOf("5 minutes", "10 minutes", "15 minutes", "20 minutes", "25 minutes", "30 minutes"), 438, "5 minutes", 0),
@@ -174,9 +170,6 @@ object AllSettingsData {
             Row(7, 4, "Minimum item value needed for drop item warning", "If you go to drop an item that is worth more than this value, a warning will appear.", emptyList(), 43, "Input value|coin|coins", 0),
             Row(7, 0, "Casting Alchemy spells on untradeable items always triggers a warning", "When enabled, always shows a warning when you try to cast an Alchemy spell on an untradeable item.", emptyList(), 65, "", 0),
             Row(7, 4, "Minimum item value needed for Alchemy spells warning", "When casting Alchemy spells, if the item is worth more than this value, a warning will be shown.", emptyList(), 66, "0 coins|coin|coins", 0),
-            Row(7, 0, "Display a warning on login if there are items stored in an item retrieval service", "When enabled, a warning will be shown on login if you have items stored in an item retrieval service.", emptyList(), 278, "", 0),
-            Row(7, 5, "Confirmations", "", emptyList(), -1, "", 0),
-            Row(7, 0, "World Switcher confirmation", "When enabled, you will be asked to confirm your selection when using the in-game World Switcher menu to change worlds. Especially dangerous worlds, such as PvP worlds, may give warnings regardless.", emptyList(), 347, "", 0),
             Row(7, 5, "Other notifications", "", emptyList(), -1, "", 0),
             Row(7, 0, "Logout notifier", "When enabled, a notification will be sent 30 seconds before you logout.", emptyList(), 185, "", 0),
             Row(7, 0, "Show warning on exiting Ferox Enclave", "When enabled, shows a warning before exiting Ferox Enclave.", emptyList(), 255, "", 0),
@@ -198,6 +191,9 @@ object AllSettingsData {
             59, // accept aid
             12, // game client layout
             42, 43, // drop item warning + its minimum value
+            438, // AFK logout timer (eigenaar 11-12 19:4x, AfkLogout)
+            33, // Music unlock message (PlayerExt.unlockSong)
+            38, 39, 40, // Loot drop notifications + its value, Untradeable loot notifications (DropNotifications)
         )
 
     fun locked(row: Row) = row.type != HEADER && row.type != TEXT && row.osrs !in WORKING

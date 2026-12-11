@@ -17,8 +17,8 @@ on_login {
     ControlsSettings.afterMount(player)
 }
 
-// SETTINGS-OSRS-ALLSETTINGS (owner 11-12 'precies osrs'): the three tabs switch the panel itself, like OSRS 116 - Controls / Audio /
-// Display content in the same tab (the 667 windows 743 / 742 are no longer opened from here).
+// SETTINGS-OSRS-ALLSETTINGS (owner 11-12 'precies osrs'): Controls / Audio switch the panel itself, like OSRS 116; the third tab
+// opens the 667 graphics window 742 again (owner 11-12 19:1x 'dus de graphic tab terug van 667', ControlsSettings.clickTab).
 (0 until 3).forEach { tab ->
     on_button(interfaceId = Ui.INTERFACE_ID, component = Ui.tab(tab)) { ControlsSettings.clickTab(player, tab) }
 }

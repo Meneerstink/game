@@ -225,7 +225,18 @@ object ControlsSettingsInterfaceImportTool {
 
     fun layoutOption(i: Int) = LAYOUT_LIST + 3 + i * 2
 
-    val COUNT get() = LAYOUT_LIST + 3 + LAYOUT_OPTIONS.size * 2
+    /** Steelbox left, right, then corners top-left / top-right / bottom-left / bottom-right (after the Display list). */
+    val STEEL_FIRST get() = LAYOUT_LIST + 3 + LAYOUT_OPTIONS.size * 2
+    val COUNT get() = STEEL_FIRST + 6
+
+    // 667 sprite ids (= OSRS ids, same pixels): tradebacking, steelborder2,0 / miscgraphics,3 (top / bottom), miscgraphics,2 /
+    // steelborder2,1 (left / right), steelborder,0-3 (corners)
+    private const val STEEL_FILL = 297
+    private const val STEEL_TOP = 314
+    private const val STEEL_BOTTOM = 173
+    private const val STEEL_LEFT = 172
+    private const val STEEL_RIGHT = 315
+    private val STEEL_CORNERS = listOf(310, 311, 312, 313)
 
     // layout
     const val BOX_X = 3
@@ -370,9 +381,12 @@ object ControlsSettingsInterfaceImportTool {
             b.rect(t + TAB_LINE_RIGHT, TAB_X[i] + 60, 28, WIDTH - TAB_X[i] - 60, 1, 0, TAB_LINE, filled = true, hidden = !shown)
         }
         b.text(HEADER, 0, 30, WIDTH, 19, 0, fonts.b12, TAB_HEADERS[0])
-        b.graphic(BOX_BACK, BOX_X + 1, BOX_Y + 1, BOX_W - 2, BOX_H - 2, 0, DeathsOfficeInterfaceImportTool.sprite(897), tiling = true)
-        b.rect(BOX_OUTER, BOX_X, BOX_Y, BOX_W, BOX_H, 0, 0x0E0E0C)
-        b.rect(BOX_INNER, BOX_X + 1, BOX_Y + 1, BOX_W - 2, BOX_H - 2, 0, 0x474745)
+        // SETTINGS-OSRS-ALLSETTINGS/12 (grafische controle naast OSRS): OSRS 116 middle onload = [proc,steelbox] - tradebacking fill
+        // (minus 2) + steelborder corners 25x30 + steelborder2 / miscgraphics edges (36 canvas, -15 outside, size minus 60 / 50).
+        // The 667 cache has these sprites at the same ids, pixel for pixel equal to OSRS (checked 11-12).
+        b.graphic(BOX_BACK, BOX_X + 1, BOX_Y + 1, BOX_W - 2, BOX_H - 2, 0, STEEL_FILL, tiling = true)
+        b.graphic(BOX_OUTER, BOX_X + 25, BOX_Y - 15, BOX_W - 50, 36, 0, STEEL_TOP, tiling = true)
+        b.graphic(BOX_INNER, BOX_X + 25, BOX_Y + BOX_H - 36 + 15, BOX_W - 50, 36, 0, STEEL_BOTTOM, tiling = true)
         // Controls content: a full-size layer, so the rows keep their panel coordinates
         b.layer(MAIN, 0, 0, WIDTH, HEIGHT, 0)
         b.layer(SKULL, ROW_X, SKULL_Y, ROW_W, 24, MAIN, ops = listOf("Toggle skull prevention"))
@@ -396,7 +410,8 @@ object ControlsSettingsInterfaceImportTool {
         // OSRS 116:32 settings_open: 140x30, centred, 3 above the bottom, on every tab (owner 11-12: precies OSRS, Chat Setup weg).
         b.layer(ALL_SETTINGS, 25, 228, 140, 30, 0, ops = listOf("All Settings"))
         b.stoneButton(ALL_SETTINGS + 1, 140, 30, ALL_SETTINGS, 913)
-        b.text(ALL_SETTINGS + 10, 0, 0, 140, 30, ALL_SETTINGS, fonts.b12, "All Settings")
+        // OSRS settings_open label: p12 orange (RuneLite/Wiki 11-12), not bold
+        b.text(ALL_SETTINGS + 10, 0, 0, 140, 30, ALL_SETTINGS, fonts.p12, "All Settings")
         b.list(PLAYER_LIST, listY(PLAYER_Y), "Player 'Attack' options", OPTIONS, MAIN) { option(PLAYER_LIST, it) }
         b.list(NPC_LIST, listY(NPC_Y), "NPC 'Attack' options", OPTIONS, MAIN) { option(NPC_LIST, it) }
         // Audio (OSRS 116 audio: holders at 0 / 42 / bottom-42 / bottom, 38 high)
@@ -415,6 +430,12 @@ object ControlsSettingsInterfaceImportTool {
             onLoad = listOf(LAYOUT_SCRIPT, 0, packed(LAYOUT_ROW + ROW_VALUE)),
         )
         b.list(LAYOUT_LIST, 77 + 17 + DROP_H, "Game client layout", LAYOUT_OPTIONS, DISPLAY) { layoutOption(it) }
+        // steelbox sides + corners (appended, so no component above moves; they only cover the 6-px border of the box)
+        b.graphic(STEEL_FIRST, BOX_X - 15, BOX_Y + 30, 36, BOX_H - 60, 0, STEEL_LEFT, tiling = true)
+        b.graphic(STEEL_FIRST + 1, BOX_X + BOX_W - 36 + 15, BOX_Y + 30, 36, BOX_H - 60, 0, STEEL_RIGHT, tiling = true)
+        STEEL_CORNERS.forEachIndexed { i, sprite ->
+            b.graphic(STEEL_FIRST + 2 + i, if (i % 2 == 0) BOX_X else BOX_X + BOX_W - 25, if (i < 2) BOX_Y else BOX_Y + BOX_H - 30, 25, 30, 0, sprite)
+        }
         return b.done(COUNT)
     }
 
@@ -628,6 +649,40 @@ object ControlsSettingsInterfaceImportTool {
     fun scripts(): Map<Int, ByteArray> =
         mapOf(SLIDER_SCRIPT to sliderScript(), MUTE_SCRIPT to muteScript(), WHEEL_SCRIPT to wheelScript(), LAYOUT_SCRIPT to layoutScript(), TRANS_SCRIPT to transScript())
 
+    /**
+     * SETTINGS-OSRS-ALLSETTINGS/12: OSRS acc_man_icons,14 (2932, the Display tab's monitor) carries an alpha block that is all 0, so
+     * the 667 client drew it fully transparent (empty third tab). A frame whose alpha bytes are all 0 loses its alpha flag and block:
+     * palette index 0 stays transparent, every other pixel opaque - what OSRS shows. Frames with real alpha are kept as they are.
+     */
+    fun dropEmptyAlpha(bytes: ByteArray): ByteArray {
+        val n = bytes.size
+        val count = ((bytes[n - 2].toInt() and 0xFF) shl 8) or (bytes[n - 1].toInt() and 0xFF)
+        val footer = n - 7 - count * 8
+        fun u16(p: Int) = ((bytes[p].toInt() and 0xFF) shl 8) or (bytes[p + 1].toInt() and 0xFF)
+        val palette = (bytes[footer + 4].toInt() and 0xFF) + 1
+        val pixelsEnd = footer - (palette - 1) * 3
+        val out = ByteArrayOutputStream()
+        var p = 0
+        var changed = false
+        for (f in 0 until count) {
+            val w = u16(footer + 5 + count * 4 + f * 2)
+            val h = u16(footer + 5 + count * 6 + f * 2)
+            val flags = bytes[p].toInt() and 0xFF
+            val size = w * h
+            val hasAlpha = flags and 2 != 0
+            val emptyAlpha = hasAlpha && (0 until size).all { bytes[p + 1 + size + it].toInt() == 0 }
+            out.write(if (emptyAlpha) flags and 2.inv() else flags)
+            out.write(bytes, p + 1, size)
+            if (hasAlpha && !emptyAlpha) out.write(bytes, p + 1 + size, size)
+            changed = changed || emptyAlpha
+            p += 1 + size + if (hasAlpha) size else 0
+        }
+        require(p == pixelsEnd) { "sprite layout: pixels end at $p, palette starts at $pixelsEnd" }
+        if (!changed) return bytes
+        out.write(bytes, pixelsEnd, n - pixelsEnd)
+        return out.toByteArray()
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
@@ -652,7 +707,7 @@ object ControlsSettingsInterfaceImportTool {
                 osrsIds.forEachIndexed { i, osrs ->
                     val key = "idx${INDEX_SPRITES}_grp${first + i}_file0"
                     require(check.index(INDEX_SPRITES).archive(first + i) == null || key in previous) { "sprite ${first + i} already exists" }
-                    val bytes = source.file(INDEX_SPRITES, osrs, 0) ?: error("OSRS sprite $osrs missing")
+                    val bytes = dropEmptyAlpha(source.file(INDEX_SPRITES, osrs, 0) ?: error("OSRS sprite $osrs missing"))
                     mutations += CacheMutation(INDEX_SPRITES, first + i, 0, bytes, "sprite osrs:$osrs -> 667:${first + i}", expectedCurrentSha1 = previous[key])
                 }
             }

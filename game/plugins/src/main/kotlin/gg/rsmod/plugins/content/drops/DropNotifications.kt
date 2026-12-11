@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.drops
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.message
@@ -15,6 +16,20 @@ object DropNotifications {
     const val VALUE_THRESHOLD = 10_000L
     private const val RED = "ef1020"
 
+    /**
+     * SETTINGS-OSRS-ALLSETTINGS (All Settings > Chat, OSRS ids 38 / 39 / 40): the player's own switches and threshold. Unset = the
+     * owner's defaults above (both lines on, 10,000 coins).
+     */
+    val LOOT_ON = AttributeKey<Boolean>(persistenceKey = "loot_drop_notify")
+    val LOOT_VALUE = AttributeKey<Int>(persistenceKey = "loot_drop_value")
+    val UNTRADEABLE_ON = AttributeKey<Boolean>(persistenceKey = "untradeable_drop_notify")
+
+    fun lootOn(player: Player): Boolean = player.attr[LOOT_ON] ?: true
+
+    fun lootValue(player: Player): Long = (player.attr[LOOT_VALUE] ?: VALUE_THRESHOLD.toInt()).toLong()
+
+    fun untradeableOn(player: Player): Boolean = player.attr[UNTRADEABLE_ON] ?: true
+
     fun notify(player: Player, item: Item) {
         val world = player.world
         val raw = world.definitions.getNullable(ItemDef::class.java, item.id) ?: return
@@ -23,10 +38,11 @@ object DropNotifications {
         val name = (if (item.amount > 1) "${item.amount} x " else "") + def.name
         val untradeable = !def.tradeable || gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(item.id)
         if (untradeable) {
-            player.message("<col=$RED>Untradeable drop: $name</col>")
+            if (untradeableOn(player)) player.message("<col=$RED>Untradeable drop: $name</col>")
             return
         }
+        if (!lootOn(player)) return
         val value = gg.rsmod.plugins.content.mechanics.exchange.GePrice.stack(world, item)
-        if (value >= VALUE_THRESHOLD) player.message("<col=$RED>Valuable drop: $name (${String.format(java.util.Locale.ENGLISH, "%,d", value)} coins)</col>")
+        if (value >= lootValue(player)) player.message("<col=$RED>Valuable drop: $name (${String.format(java.util.Locale.ENGLISH, "%,d", value)} coins)</col>")
     }
 }

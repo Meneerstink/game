@@ -8,6 +8,7 @@ import gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool
 import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.drops.DropNotifications
 import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
 
 /**
@@ -126,6 +127,9 @@ object AllSettings {
             57 -> ClientHudConfig.bool(player, "keybinding.escCloses")
             59 -> player.getVarp(ControlsSettings.ACCEPT_AID_VARP) != 0
             42 -> dropWarning(player)
+            33 -> player.attr[MUSIC_UNLOCK_MESSAGE] != false
+            38 -> DropNotifications.lootOn(player)
+            40 -> DropNotifications.untradeableOn(player)
             else -> false
         }
 
@@ -144,6 +148,10 @@ object AllSettings {
             119 to Dropdown(listOf(true, false, true), { p -> if (ClientHudConfig.bool(p, "chatbox.timestamps")) 2 else 0 }) { p, i ->
                 ClientHudConfig.set(p, "chatbox.timestamps", (i == 2).toString())
             },
+            // AFK logout timer: 5..30 minutes, all here (eigenaar 11-12 19:4x)
+            438 to Dropdown(List(gg.rsmod.plugins.content.mechanics.afk.AfkLogout.OPTIONS.size) { true }, { p ->
+                gg.rsmod.plugins.content.mechanics.afk.AfkLogout.optionIndex(p)
+            }) { p, i -> gg.rsmod.plugins.content.mechanics.afk.AfkLogout.choose(p, i) },
             55 to attackDropdown(ControlsSettings.PLAYER_ATTACK, 5),
             56 to attackDropdown(ControlsSettings.NPC_ATTACK, 4),
             // Game client layout: the client switches (side panel LAYOUT_SCRIPT); no modern layout here
@@ -184,7 +192,11 @@ object AllSettings {
                     val current = DROPDOWNS[row.osrs]?.current?.invoke(player) ?: -1
                     if (current >= 0) player.setComponentText(IFACE, slot.holder + D.DROPDOWN_VALUE, row.options[current])
                 }
-                D.INPUT -> if (row.osrs == 43) player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(dropWarningValue(player)))
+                D.INPUT ->
+                    when (row.osrs) {
+                        43 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(dropWarningValue(player)))
+                        39 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(DropNotifications.lootValue(player)))
+                    }
                 D.KEYBIND ->
                     player.setComponentText(IFACE, slot.first + D.KB_TEXT, D.KEYBIND_OPTIONS[keybindIndex(player, D.KEYBIND_TAB.getValue(row.osrs))])
             }
@@ -225,6 +237,13 @@ object AllSettings {
                         render(player)
                     }
                 }
+                if (row.osrs == 39) {
+                    player.queue {
+                        val value = inputInt("Enter the minimum item value for loot notifications:")
+                        player.attr[DropNotifications.LOOT_VALUE] = value.coerceAtLeast(0)
+                        render(player)
+                    }
+                }
             }
             D.COLOUR -> {
                 closeDropdown(player)
@@ -246,6 +265,9 @@ object AllSettings {
             }
             59 -> ControlsSettings.toggleAcceptAid(player)
             42 -> player.attr[DROP_WARNING] = !dropWarning(player)
+            33 -> player.attr[MUSIC_UNLOCK_MESSAGE] = player.attr[MUSIC_UNLOCK_MESSAGE] == false
+            38 -> player.attr[DropNotifications.LOOT_ON] = !DropNotifications.lootOn(player)
+            40 -> player.attr[DropNotifications.UNTRADEABLE_ON] = !DropNotifications.untradeableOn(player)
             13 -> {
                 wheelBox(player, true)
                 return

@@ -802,6 +802,9 @@ fun Player.playSong(
     setVarbit(Varbits.CURRENT_SONG_INDEX, index)
 }
 
+/** SETTINGS-OSRS-ALLSETTINGS: All Settings > Audio "Music unlock message" (OSRS id 33); unset = on (OSRS default). */
+val MUSIC_UNLOCK_MESSAGE = AttributeKey<Boolean>(persistenceKey = "music_unlock_message")
+
 /**
  * Unlocks a song for the player based on trackIndex and writes a message to the player's chat window.
  *
@@ -834,7 +837,7 @@ fun Player.unlockSong(
     setVarp(musicTrack.varp, newValue)
 
     val trackName = world.definitions.get(EnumDef::class.java, 1345).getString(trackIndex)
-    if (sendMessage) {
+    if (sendMessage && attr[MUSIC_UNLOCK_MESSAGE] != false) {
         message(
             "<col=ff0000>You have unlocked a new music track: $trackName",
             ChatMessageType

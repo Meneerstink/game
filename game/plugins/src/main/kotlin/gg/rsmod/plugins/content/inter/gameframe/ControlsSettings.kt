@@ -54,7 +54,11 @@ object ControlsSettings {
         render(player)
     }
 
-    /** The tab shown in the panel (0 Controls, 1 Audio, 2 Display); OSRS %settings_side_panel_tab, kept while logged in. */
+    /** Third tab: not a panel page but the 667 graphics window (owner 11-12). */
+    const val DISPLAY_TAB = 2
+    const val GRAPHICS_WINDOW = 742
+
+    /** The tab shown in the panel (0 Controls, 1 Audio); OSRS %settings_side_panel_tab, kept while logged in. */
     private val SHOWN_TAB = AttributeKey<Int>()
 
     /**
@@ -66,7 +70,7 @@ object ControlsSettings {
         player: Player,
         tab: Int,
     ) {
-        val shown = tab.coerceIn(0, 2)
+        val shown = tab.coerceIn(0, DISPLAY_TAB - 1)
         player.attr[SHOWN_TAB] = shown
         closeList(player)
         (0 until 3).forEach { i ->
@@ -89,6 +93,13 @@ object ControlsSettings {
         player: Player,
         tab: Int,
     ) {
+        if (tab == DISPLAY_TAB) {
+            // eigenaar 11-12 19:1x 'bedoeling was alleen de control tab en audio tab. niet de graphics tab' + 'dus de graphic tab terug
+            // van 667': the third tab opens the 667 graphics window again (as before d36c24c35); the panel keeps its shown tab.
+            closeList(player)
+            player.openInterface(GRAPHICS_WINDOW, InterfaceDestination.MAIN_SCREEN)
+            return
+        }
         if ((player.attr[SHOWN_TAB] ?: 0) == tab) {
             closeList(player)
             return
