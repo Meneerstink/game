@@ -1,6 +1,7 @@
 # Begin met Remove roofs op selectief. Herhaal met Remove roofs uit en DAKEN=uit.
 NAAM SPELER-20261210-4
-SPELER a
+VAR TESTBOT=teamtest1
+SPELER ${TESTBOT}
 VAR DAKEN=selectief
 SETUP as ${SPELER} tele 3141 3635 0
 WACHT 3

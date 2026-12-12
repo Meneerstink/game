@@ -1,6 +1,7 @@
 # Controleer de groene details vanuit vier camerastanden.
 NAAM SPELER-20261210-3
-SPELER a
+VAR TESTBOT=teamtest1
+SPELER ${TESTBOT}
 SETUP as ${SPELER} tele 3141 3635 0
 WACHT 3
 KLIK spel 580 21

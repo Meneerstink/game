@@ -1,5 +1,6 @@
 NAAM SPELER-20261212-13
-SPELER a
+VAR TESTBOT=teamtest1
+SPELER ${TESTBOT}
 SETUP as ${SPELER} closeall
 HOOK detail wm1
 WACHT 4
@@ -17,13 +18,13 @@ HOOK detail wm2
 WACHT 4
 HOOK stretchlayout
 FOTO 04-resizable-tabrij
-KLIK 1025 690
+KLIK spel 540 483
 WACHT 1
 FOTO 05-resizable-summoning
-KLIK 1085 690
+KLIK spel 600 483
 WACHT 1
 FOTO 06-resizable-clanchat
-KLIK 1025 690
+KLIK spel 540 483
 HOOK keys {F7}
 WACHT 1
 FOTO 07-resizable-clanchat-f7
