@@ -34,6 +34,8 @@ object OsrsFxImportTool {
      */
     val BATCHES: Map<String, List<Int>> =
         mapOf(
+            // Energy Drain's OSRS target effect. Keep it separate from the 667 spot 341 used by the tentacle.
+            "energy-drain-spot" to listOf(341),
             "n72c-geomancy" to listOf(1285), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // DONATOR-WAPENS-CHECK/10: SpotanimID LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052; their seqs THE_GODSWORD_*TRAIL* 11888-11892).
             "dogsword-fx" to (3048..3052).toList(),
