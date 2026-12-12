@@ -91,6 +91,7 @@ on_logout {
     val session = FightCaves.session(player) ?: return@on_logout
     // Progress is kept: the player resumes this wave on their next login.
     player.attr[FightCaves.WAVE_ATTR] = session.wave
+    if (session.clockFrom >= 0) player.attr[FightCaves.ELAPSED_ATTR] = FightCaves.elapsedTicks(player)
     FightCaves.clearSession(player)
 }
 

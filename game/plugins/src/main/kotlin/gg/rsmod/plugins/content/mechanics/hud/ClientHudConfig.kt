@@ -187,15 +187,38 @@ object ClientHudConfig {
             choice("grounditems.showLootbeamTier", "HIGH", *TIERS),
             choice("grounditems.lootbeamStyle", "MODERN", "MODERN", "LEGACY"),
             choice("grounditems.hotkey", "ALT", "ALT", "SHIFT", "CTRL"),
-            // Timers & Buffs (TimersAndBuffsConfig), the PK subset this server tracks.
+            // Timers & Buffs (TimersAndBuffsConfig, 1.13.10): the ones this server has (BuffTimers names the rest).
+            bool("timers.showTzhaarTimers", true),
+            bool("timers.showGodWarsAltar", true),
+            bool("timers.showAntiFire", true),
+            bool("timers.showAntipoison", true),
+            bool("timers.showBlessedCrystalScarab", true),
+            bool("timers.showGoading", true),
+            bool("timers.showImbuedHeart", true),
+            bool("timers.showLiquidAdrenaline", true),
+            bool("timers.showMenaphiteRemedy", true),
+            bool("timers.showOverload", true),
+            bool("timers.showPrayerEnhance", true),
+            bool("timers.showPrayerRegeneration", true),
+            bool("timers.showSilkDressing", true),
+            bool("timers.showStamina", true),
+            bool("timers.showSurgePotion", true),
+            bool("timers.showCharge", true),
+            bool("timers.showMagicImbue", true),
+            bool("timers.showSpellbookSwap", true),
             bool("timers.showVengeance", true),
             bool("timers.showVengeanceActive", true),
             bool("timers.showTeleblock", true),
             bool("timers.showFreezes", true),
-            bool("timers.showAntiPoison", true),
-            // Poison / venom (RuneLite PoisonPlugin infobox) and burn: server state from the tmr payload's damage-over-time block.
+            bool("timers.showBurnDamageAccumulated", true),
+            bool("timers.showDfsSpecial", true),
+            bool("timers.showPickpocketStun", true),
+            bool("timers.showStaffOfTheDead", true),
+            bool("timers.showHomeMinigameTeleports", true),
+            // RuneLite: false. On here: the owner asked for the next burn hit with its countdown (2026-10-09).
+            bool("timers.showBurnDamageNextHit", true),
+            // The separate RuneLite Poison plugin's infobox (next poison / venom hit), from the tmr payload's damage-over-time block.
             bool("timers.showPoison", true),
-            bool("timers.showBurn", true),
             // Camera (RuneLite CameraConfig, group "zoom"): the zoom items. OSRS zoom units (bigger = closer, 512 = default,
             // limits 128..896; inner limit 1400; outer limit adjust -400..400; wheel step 25, script 39 ScrollWheelZoomHandler).
             bool("zoom.inner", false),
@@ -619,6 +642,9 @@ object ClientHudConfig {
 
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
+    /** RUNELITE-GELIJK-1212/13: settings that got RuneLite's own key; a value saved under the old one is read as the new one. */
+    private val RENAMED = mapOf("timers.showAntiPoison" to "timers.showAntipoison", "timers.showBurn" to "timers.showBurnDamageNextHit")
+
     val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility")
 
     /**
@@ -727,7 +753,7 @@ object ClientHudConfig {
         for (part in (player.attr[VALUES] ?: "").split(';')) {
             val eq = part.indexOf('=')
             if (eq <= 0) continue
-            val key = part.substring(0, eq)
+            val key = part.substring(0, eq).let { RENAMED[it] ?: it }
             val value = part.substring(eq + 1)
             if (BY_KEY[key]?.valid(value) == true || (BY_KEY[key] == null && mirroredValid(key, value))) map[key] = value
         }

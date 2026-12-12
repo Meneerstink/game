@@ -75,6 +75,9 @@ object Burns {
     /** The damage the next burn hitsplat on [target] will deal (0 = not burning). */
     fun nextHitDamage(target: Pawn): Int = active(target).sumOf { minOf(it.perCycle, it.remaining) }
 
+    /** All burn damage still to come on [target] (RuneLite Timers & Buffs "Burn damage accumulated"). */
+    fun totalDamage(target: Pawn): Int = active(target).sumOf { it.remaining }
+
     /**
      * Starts a burn of [damage] on [target] unless five are already active; returns whether it started. Every burning weapon goes
      * through here (Burning claws, Eclipse set, Scorching bow's 5-damage shackles burn), so the stack cap applies across them and
