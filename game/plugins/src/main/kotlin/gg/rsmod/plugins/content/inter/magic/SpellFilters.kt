@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.inter.magic
 
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.setVarp
@@ -17,9 +18,9 @@ import gg.rsmod.plugins.api.ext.setVarp
  * Novite CombatDefinitions.refreshSpellBook, Darkan CombatDefinitions.kt:232-275):
  *  - bits 0-8: the 667 sort order per book (varbits 5822/5823/5824, one shared value as in Novite);
  *  - bits 9-17: the 667 category hide bits the cache layout script 2059 reads (6459-6467). They are a PROJECTION: the OSRS
- *    Combat/Teleport/Utility "hide" choice, enabled or not (N494: "Enable spell filtering" is only the editing mode, N495);
+ *    Combat/Teleport/Utility "hide" choice, only while filtering is enabled (OSRS: "Disable spell filtering" shows every spell);
  *  - bits 18-25 (the removed Dungeoneering book's varbits 7347-7351 + unused bits): the OSRS filter state the client
- *    (RspsSpellFilters) reads - 18 enabled, 19 hide combat, 20 hide teleport, 21 hide utility, 22 hide lacks-level,
+ *    (RspsSpellFilters) reads - 18 filtering disabled (until 12-12-2026 our own editing mode), 19 hide combat, 20 hide teleport, 21 hide utility, 22 hide lacks-level,
  *    23 hide lacks-runes, 24 hide lacks-requirements, 25 icon resizing off. 0 = the OSRS default (all shown, resizing on).
  *  - bits 26-31: the prayer filters (N482, [gg.rsmod.plugins.content.mechanics.prayer.PrayerFilters]), kept as they are.
  *
@@ -64,6 +65,12 @@ object SpellFilters {
     }
 
     private const val SORT_MASK = 0x1FF
+
+    /** PrayerFilters.Action.TOGGLE_FILTERING. */
+    private const val PRAYER_DISABLED_BIT = 26
+
+    /** The account's two filtering switches have OSRS' meaning (set at the first login after 12-12-2026). */
+    val OSRS_SWITCHES = AttributeKey<Boolean>(persistenceKey = "osrs_filter_switches")
     private const val OSRS_MASK = 0xFF shl 18
 
     /** Bits 26-31 are the prayer filters (N482, PrayerFilters) - this varp only carries them, the projection keeps them. */
@@ -87,15 +94,15 @@ object SpellFilters {
 
     /**
      * The full varp 1376 for a stored OSRS state + sort: the 667 category bits follow the OSRS Combat / Teleport / Utility choice
-     * ALWAYS (N494, owner 2026-10-31 20:5x: the Filters button and its ticks work whether filtering is enabled or not; "Enable spell
-     * filtering" is only the editing mode for Hide / Unhide and moving, N495).
+     * while filtering is enabled, as in OSRS (owner 2026-12-12; N494 / N495 made it an editing mode, that is RuneLite's own
+     * "reordering" switch in the client now).
      */
     fun project(value: Int): Int {
         val osrs = value and (OSRS_MASK or PRAYER_MASK)
         val sort = (value and 0x7).coerceIn(0, 2)
         var out = osrs or sort or (sort shl 3) or (sort shl 6)
         CATEGORY_BITS.forEach { (category, bits) ->
-            if (isSet(osrs, CATEGORY_ACTION.getValue(category))) bits.forEach { out = out or (1 shl it) }
+            if (!isSet(osrs, Action.TOGGLE_FILTERING) && isSet(osrs, CATEGORY_ACTION.getValue(category))) bits.forEach { out = out or (1 shl it) }
         }
         return out
     }
@@ -106,7 +113,12 @@ object SpellFilters {
      * old "combat first" / "teleports first" save would otherwise keep an order no button can change (N72 research 5a).
      */
     fun refresh(player: Player) {
-        val current = player.getVarp(VARP) and SORT_MASK.inv()
+        var current = player.getVarp(VARP) and SORT_MASK.inv()
+        if (player.attr[OSRS_SWITCHES] != true) {
+            // Bits 18 (spells) and 26 (prayers) meant "editing on"; now they mean "filtering disabled". Once per account: OSRS' default.
+            player.attr[OSRS_SWITCHES] = true
+            current = current and (1 shl Action.TOGGLE_FILTERING.bit).inv() and (1 shl PRAYER_DISABLED_BIT).inv()
+        }
         val projected = project(current)
         player.setVarp(VARP, projected)
     }
@@ -119,13 +131,13 @@ object SpellFilters {
         player.setVarp(VARP, project(player.getVarp(VARP) xor (1 shl action.bit)))
     }
 
-    /** A 667 bottom-row Filter button (any book): toggles the OSRS category and turns filtering on (a filter only works then). */
+    /** A 667 bottom-row Filter button (any book): toggles the OSRS category and enables filtering (a filter only works then). */
     fun clickLegacyFilter(
         player: Player,
         category: Category,
     ) {
         val bit = 1 shl CATEGORY_ACTION.getValue(category).bit
-        val value = (player.getVarp(VARP) xor bit) or (1 shl Action.TOGGLE_FILTERING.bit)
+        val value = (player.getVarp(VARP) xor bit) and (1 shl Action.TOGGLE_FILTERING.bit).inv()
         player.setVarp(VARP, project(value))
     }
 

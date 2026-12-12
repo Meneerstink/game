@@ -14,6 +14,9 @@ import gg.rsmod.plugins.content.mechanics.deadman.DeadmanHomeTeleport
  * Source: existing HomeTeleport native stages; Wiki Minigame Teleport default24 ticks.
  */
 object HomeTeleportSequence {
+    /** The home teleport can be cast again when this is gone (every book; the client shows the spell faded until then). */
+    val COOLDOWN_TIMER = gg.rsmod.game.model.timer.TimerKey(persistenceKey = "home_teleport_delay", tickOffline = true)
+
     val ANIMATIONS = intArrayOf(1722, 1723, 1724, 1725, 2798, 2799, 2800, 3195, 4643, 4645, 4646, 4847, 4848, 4849, 4850, 4851, 4852)
     val GRAPHICS = intArrayOf(775, 800, 801, 802, 803, 804, 1703, 1704, 1705, 1706, 1707, 1708, 1709, 1710, 1711, 1712, 1713)
 
