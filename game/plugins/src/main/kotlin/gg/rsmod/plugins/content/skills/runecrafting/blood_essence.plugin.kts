@@ -8,7 +8,8 @@ on_item_option(BloodEssence.ACTIVE, "Check") {
     BloodEssence.check(player, player.getInteractingItemSlot())
 }
 
-on_item_option(BloodEssence.ACTIVE, "Destroy") {
+// The inventory handler dispatches the Destroy action as option 10.
+on_item_option(BloodEssence.ACTIVE, 10) {
     val slot = player.getInteractingItemSlot()
     val active = player.inventory[slot]
     if (active?.id == BloodEssence.ACTIVE) {
