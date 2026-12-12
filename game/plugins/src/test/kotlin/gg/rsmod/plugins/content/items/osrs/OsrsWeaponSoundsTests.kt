@@ -89,6 +89,19 @@ class OsrsWeaponSoundsTests {
         }
     }
 
+    @Test
+    fun `SPELER-20261212-1 - every Vesta's spear style is heard - its sequences are silent, so the spear category sound plays`() {
+        val i = gg.rsmod.plugins.api.cfg.Items
+        listOf(428, 429, 440).forEach {
+            assertEquals(false, DEFINITIONS.getNullable(AnimDef::class.java, it)?.hasFrameSounds == true, "$it carries no frame sound")
+        }
+        listOf(i.VESTAS_SPEAR, i.VESTAS_SPEAR_DEG).forEach {
+            assertEquals(gg.rsmod.plugins.api.cfg.Sfx.STABSWORD_STAB, OsrsWeaponSounds.melee(it, gg.rsmod.game.model.combat.StyleType.STAB), "spear $it stab")
+            assertEquals(gg.rsmod.plugins.api.cfg.Sfx.STABSWORD_SLASH, OsrsWeaponSounds.melee(it, gg.rsmod.game.model.combat.StyleType.SLASH), "spear $it slash")
+            assertEquals(gg.rsmod.plugins.api.cfg.Sfx.STABSWORD_CRUSH, OsrsWeaponSounds.melee(it, gg.rsmod.game.model.combat.StyleType.CRUSH), "spear $it crush")
+        }
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
         private lateinit var LIBRARY: CacheLibrary

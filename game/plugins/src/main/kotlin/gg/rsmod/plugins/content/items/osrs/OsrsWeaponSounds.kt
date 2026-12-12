@@ -68,6 +68,9 @@ object OsrsWeaponSounds {
             Items.RUNE_PICKAXE, Items.DRAGON_PICKAXE, Items.GILDED_DRAGON_PICKAXE,
         )
         register(SPEAR, Items.DRAGON_HUNTER_LANCE, Items.GILDED_SPEAR, Items.GILDED_HASTA)
+        // SPELER-20261212-1 "vesta spear maakt geen geluid" (trace: silent swing weapon=13905 anim=440): its 667 spear sequences 428 / 429 /
+        // 440 carry no frame sounds and it has no attack_audio, so it takes the same category sounds as the other spears.
+        register(SPEAR, Items.VESTAS_SPEAR, Items.VESTAS_SPEAR_DEG)
         register(KERIS, Items.KERIS, Items.KERIS_P, Items.KERIS_P_10583, Items.KERIS_P_10584)
         // Bladed staves (xrsps: "Bladed staff" -> staff sounds), staves and wands (xrsps: Kodai / 3rd age wand -> staff sounds). The
         // powered staves only melee here because this server gives them staff styles; their bash uses the staff sounds (ADAPTED).
