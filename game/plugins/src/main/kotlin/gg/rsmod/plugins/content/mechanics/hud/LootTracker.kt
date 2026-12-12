@@ -5,6 +5,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.ChatMessageType
 import gg.rsmod.plugins.api.ext.message
 import java.text.NumberFormat
 import java.util.Locale
@@ -60,6 +61,56 @@ object LootTracker {
         record(player, name, -1, items, pvp = true)
     }
 
+    /** RuneLite LootRecordType.EVENT (a reward window, not a kill): Barrows, clue caskets and the raids, under RuneLite's own names. */
+    fun event(
+        player: Player,
+        name: String,
+        items: List<Item>,
+    ) {
+        if (items.isEmpty() || !ClientHudConfig.bool(player, "loottracker.enabled")) return
+        val merged = merge(items)
+        send(player, "loot", name, -1, 1, merged)
+        if (ClientHudConfig.bool(player, "loottracker.syncPanel")) save(player, name, -1, merged)
+    }
+
+    /** The last raid chest that was recorded: closing and opening the window again is not a second chest (RuneLite chestLooted). */
+    private val LAST_RAID = AttributeKey<String>(persistenceKey = "loot_tracker_raid")
+
+    /** A raid's reward window opens. [chest] names this one chest (raid + completion), [items] is what lies in it. Display only. */
+    fun raid(
+        player: Player,
+        name: String,
+        chest: String,
+        items: List<Item>,
+    ) {
+        if (items.isEmpty() || player.attr[LAST_RAID] == chest) return
+        player.attr[LAST_RAID] = chest
+        if (!ClientHudConfig.bool(player, "loottracker.enabled")) return
+        if (ClientHudConfig.bool(player, "loottracker.showRaidsLootValue")) {
+            val total = NumberFormat.getInstance(Locale.ENGLISH).format(value(player, merge(items)))
+            player.message("Your loot is worth around <col=ef1020>$total</col> coins.", ChatMessageType.FRIENDS_CHAT_NOTIFICATION)
+        }
+        event(player, name, items)
+    }
+
+    /** Same item twice in one kill (two rolls of one table) is one entry, as RuneLite's LootTrackerPlugin.buildLootTrackerItem stacks it. */
+    private fun merge(items: List<Item>): LinkedHashMap<Int, Long> {
+        val merged = LinkedHashMap<Int, Long>()
+        for (item in items) {
+            if (item.amount > 0) merged.merge(item.id, item.amount.toLong(), Long::plus)
+        }
+        return merged
+    }
+
+    /** The loot's worth in the player's price type (Grand Exchange or High Alchemy). */
+    private fun value(
+        player: Player,
+        items: Map<Int, Long>,
+    ): Long {
+        val ha = ClientHudConfig.get(player, "loottracker.priceType") == "HIGH_ALCHEMY"
+        return items.entries.sumOf { (id, qty) -> qty * (if (ha) ClientHud.itemAlch(id) else ClientHud.itemValue(player, id)).toLong() }
+    }
+
     private fun record(
         player: Player,
         name: String,
@@ -67,18 +118,12 @@ object LootTracker {
         items: List<Item>,
         pvp: Boolean = false,
     ) {
-        // Same item twice in one kill (two rolls of one table) is one entry, as RuneLite's LootTrackerPlugin.buildLootTrackerItem stacks it.
-        val merged = LinkedHashMap<Int, Long>()
-        for (item in items) {
-            if (item.amount > 0) merged.merge(item.id, item.amount.toLong(), Long::plus)
-        }
+        val merged = merge(items)
         send(player, "loot", name, level, 1, merged)
         if (ClientHudConfig.bool(player, "loottracker.syncPanel")) save(player, name, level, merged)
         val chatKey = if (pvp) "loottracker.pvpKillChatMessage" else "loottracker.npcKillChatMessage"
         if (ClientHudConfig.bool(player, chatKey)) {
-            val ha = ClientHudConfig.get(player, "loottracker.priceType") == "HIGH_ALCHEMY"
-            var total = 0L
-            for ((id, qty) in merged) total += qty * (if (ha) ClientHud.itemAlch(id) else ClientHud.itemValue(player, id)).toLong()
+            val total = value(player, merged)
             // RuneLite LootTrackerPlugin: "You've killed <name> for <QuantityFormatter.quantityToStackSize(total)> loot."
             player.message("<col=ef1020>You've killed $name for ${stackSize(total)} loot.</col>")
         }

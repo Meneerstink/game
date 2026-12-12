@@ -43,6 +43,8 @@ if (ToaInterfaces.of(ToaInterfaces.REWARDS) != null) {
             }
             Unit
         }
+        gg.rsmod.plugins.content.mechanics.hud.LootTracker.raid(player, "Tombs of Amascut", "toa:$token",
+            items().map { (id, amount) -> gg.rsmod.game.model.item.Item(id, amount) })
         ToaRewardsUi.open(player, items(), onItem) { action ->
             when (action) {
                 ToaRewardsUi.Action.TAKE -> ToaRewards.take(player, expectedToken = token)

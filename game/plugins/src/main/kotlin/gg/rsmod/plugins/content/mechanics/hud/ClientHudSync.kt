@@ -65,7 +65,7 @@ object ClientHudSync {
 
     /** Fields of the `tmr` payload (ClientHud); the ones in [TIMER_FLAGS] are states compared exactly, the rest countdowns. */
     const val TIMER_FIELDS = 12
-    private val TIMER_FLAGS = setOf(0, 4, 5, 9, 14)
+    private val TIMER_FLAGS = setOf(0, 4, 5, 9, 14, 15)
 
     /** A fresh session (login / relog): the client starts empty, so everything is sent again. */
     fun reset(player: Player) {
@@ -73,6 +73,7 @@ object ClientHudSync {
         SlayerHud.reset(player) // RUNELITE-PLUGINS-12/30: the client starts without a task
         gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.resetSent(player) // DOOD-HOUDEN-WENS/06
         ItemChargeHud.reset(player) // RUNELITE-PLUGINS-12/24
+        BuffTimers.reset(player) // RUNELITE-GELIJK-1212/13
     }
 
     fun tick(player: Player) {
@@ -125,6 +126,8 @@ object ClientHudSync {
         gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.sync(player)
         // RUNELITE-PLUGINS-12/24: ring of forging / binding necklace / bracelet of clay / explorer's ring charges (Item Charges).
         ItemChargeHud.sync(player)
+        // RUNELITE-GELIJK-1212/13: the other Timers & Buffs (potions, spells, raid supplies, Fight Caves ...).
+        BuffTimers.sync(player)
     }
 
     /**
@@ -134,7 +137,8 @@ object ClientHudSync {
      * burn stacks (= the next combined burn hit) and ticks to that hit (the Burns cycle driver), then ticks until regular poison
      * wears off (RuneLite Poison tooltip "Time until cure": the next hit, then one hit per 30 ticks for the hits left; venom never).
      * Last the spells the book shows faded until they can be cast again (OSRS script 2614, SPELLBOOK-FILTER-OSRS/09): home teleport,
-     * minigame teleport (ticks) and Magic Imbue (active flag); Vengeance is the cooldown above.
+     * minigame teleport (ticks) and Magic Imbue (active flag); Vengeance is the cooldown above. Then the spell of the freeze
+     * (BuffTimers.freezeSpell).
      */
     fun timers(player: Player): IntArray {
         val venomTicks = player.attr[VENOM_TICKS_ELAPSED_ATTR]
@@ -175,6 +179,7 @@ object ClientHudSync {
             remaining(player, HomeTeleportSequence.COOLDOWN_TIMER),
             remaining(player, MinigameTeleport.TIMER),
             if (player.attr[MAGIC_IMBUE_ATTR] == true) 1 else 0,
+            BuffTimers.freezeSpell(player),
         )
     }
 

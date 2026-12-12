@@ -34,10 +34,38 @@ class DeathsDelegateTests {
     }
 
     @Test
-    fun `the welcome is started by the first login, a relog while pending, the talk-to and left by the portal`() {
+    fun `the creator goes first and the delegate starts after Play or resumes on a later login`() {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content")
-        assertTrue("DeathsDelegate.talk(this)" in File(src, "starter/starter_kit.plugin.kts").readText())
-        assertTrue("DeathsDelegate.pending(player)" in File(src, "newplayer/deaths_delegate.plugin.kts").readText())
+        val starter = File(src, "starter/starter_kit.plugin.kts").readText()
+        val creator = File(src, "mechanics/identitykit/character_creator.plugin.kts").readText()
+        val delegate = File(src, "newplayer/deaths_delegate.plugin.kts").readText()
+
+        assertTrue("DeathsDelegate.PENDING] = true" in starter)
+        assertTrue("CharacterCreatorRules.CREATOR_PENDING] = true" in starter)
+        assertTrue("CharacterCreator.open(player, firstLogin = true)" in starter)
+        assertTrue("DeathsDelegate.talk(this)" !in starter)
+
+        val play = creator.substringAfter("component = Ui.CLICK_PLAY)").substringBefore("on_logout")
+        assertInOrder(play, "CharacterCreator.play(player) ?: return@on_button", "CREATOR_PENDING] = false", "DeathsDelegate.talk(this)")
+        assertInOrder(creator.substringAfter("on_login {"), "CREATOR_PENDING] != true", "CharacterCreator.open(player, firstLogin = true)")
+        assertInOrder(delegate.substringAfter("on_login {"), "!DeathsDelegate.pending(player)", "CREATOR_PENDING] == true", "DeathsDelegate.talk(this)")
+    }
+
+    @Test
+    fun `the delegate can still be spoken to and the office portal can send the player on`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content")
+        val talkTo = File(src, "newplayer/deaths_delegate.plugin.kts").readText()
+            .substringAfter("on_npc_option(DeathsDelegate.NPC, \"Talk-to\"").substringBefore("on_login {")
+        assertTrue("DeathsDelegate.talk(this)" in talkTo)
         assertTrue("DeathsDelegate.sendOn(player)" in File(src, "areas/deathsoffice/deaths_office.plugin.kts").readText())
+    }
+
+    private fun assertInOrder(source: String, vararg statements: String) {
+        var start = 0
+        for (statement in statements) {
+            val index = source.indexOf(statement, start)
+            assertTrue(index >= start, "Missing or out of order: $statement")
+            start = index + statement.length
+        }
     }
 }

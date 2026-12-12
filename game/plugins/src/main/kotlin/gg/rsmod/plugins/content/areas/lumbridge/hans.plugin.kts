@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.areas.lumbridge
 
+import gg.rsmod.plugins.content.diaries.Diaries
+
 on_npc_option(npc = Npcs.HANS, option = "talk-to") {
     player.queue {
         mainChat(this, player)
@@ -42,6 +44,7 @@ fun mainChat(
                     "Ahh, I see all the newcomers arriving in Lumbridge,",
                     "fresh-faced and eager for adventure. I remember you...",
                 )
+                Diaries.event(player, "hans:age")
                 chatNpc(
                     "You've spent $formattedTime",
                     "in the world since you arrived.",

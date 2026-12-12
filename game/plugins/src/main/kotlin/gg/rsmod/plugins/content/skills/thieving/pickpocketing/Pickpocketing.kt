@@ -220,6 +220,8 @@ object Pickpocketing {
         target.animate(Anims.ATTACK_PUNCH)
         target.forceChat(targetInfo.onCaught.random().replace("{name}", player.username))
         player.stun(targetInfo.stunnedTicks)
+        // Client Timers & Buffs "Pickpocket stun timer" (RUNELITE-GELIJK-1212/13).
+        player.attr[gg.rsmod.plugins.content.mechanics.hud.BuffTimers.PICKPOCKET_STUN] = true
         player.hit(targetInfo.rollDamage(), HitType.REGULAR_HIT)
         player.facePawn(target)
         target.resetFacePawn()

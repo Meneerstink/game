@@ -44,6 +44,29 @@ class LootTrackerTests {
         assertEquals(listOf("loot|King Black Dragon|276|1|536,2,1000,0;1149,1,60000,36000"), loot)
     }
 
+    /** RUNELITE-GELIJK-1212: the reward windows are RuneLite EVENT records; a raid chest counts once and names its worth. */
+    @Test
+    fun `a raid chest is recorded once and names its worth`() {
+        val p = player()
+        val said = mutableListOf<String>()
+        every { p.write(*anyVararg<gg.rsmod.game.message.Message>()) } answers {
+            firstArg<Array<gg.rsmod.game.message.Message>>().forEach { (it as? gg.rsmod.game.message.impl.MessageGameMessage)?.let { m -> said += m.message } }
+        }
+        repeat(2) { LootTracker.raid(p, "Chambers of Xeric", "cox:1", listOf(Item(536, 2), Item(1149, 1))) }
+        assertEquals(listOf("loot|Chambers of Xeric|-1|1|536,2,1000,0;1149,1,60000,36000"), sent.filter { it.startsWith("loot|") })
+        assertEquals(listOf("Your loot is worth around <col=ef1020>62,000</col> coins."), said.filter { "worth around" in it })
+        LootTracker.raid(p, "Chambers of Xeric", "cox:2", listOf(Item(536, 1)))
+        LootTracker.raid(p, "Tombs of Amascut", "toa:x", emptyList())
+        assertEquals(listOf(2), LootTracker.load(p).map { it.kills })
+    }
+
+    @Test
+    fun `an event is one record without a level`() {
+        val p = player()
+        LootTracker.event(p, "Barrows", listOf(Item(536, 1)))
+        assertEquals(listOf("loot|Barrows|-1|1|536,1,1000,0"), sent.filter { it.startsWith("loot|") })
+    }
+
     @Test
     fun `repeated kills aggregate in the remembered record and come back on login`() {
         val p = player()

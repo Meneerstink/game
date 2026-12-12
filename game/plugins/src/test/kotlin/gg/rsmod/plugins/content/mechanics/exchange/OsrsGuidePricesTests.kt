@@ -31,6 +31,18 @@ class OsrsGuidePricesTests {
     }
 
     @Test
+    fun `free Accursed sceptre swap keeps the canonical OSRS price`() {
+        val lib = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString()).also { library = it }
+        val definitions = DefinitionSet()
+        definitions.load(lib, ItemDef::class.java)
+        val regular = definitions.get(ItemDef::class.java, Items.ACCURSED_SCEPTRE_U)
+        val autocast = definitions.get(ItemDef::class.java, Items.ACCURSED_SCEPTRE_AU)
+        val book = OsrsPriceBook.checkedIn().withHourly(mapOf(27662 to 2_000_000, 27676 to 1_700_000), "test")
+        assertEquals(2_000_000, book.price(regular))
+        assertEquals(book.price(regular), book.price(autocast))
+    }
+
+    @Test
     fun `the snapshot is the wiki GEPrices module stored verbatim`() {
         assertEquals("13 September 2026 06:31:59 (UTC)", table.snapshot)
         assertEquals(4564, table.byName.size, "item entries (the two %LAST_UPDATE% keys excluded)")

@@ -20,6 +20,11 @@ import gg.rsmod.plugins.content.items.osrs.PoweredStaves
  * The convenience fee ([GeTax]) comes on top of these bounds, so a round trip always loses.
  */
 object GeHouseLoops {
+    val accursedSceptreBases = mapOf(
+        Items.ACCURSED_SCEPTRE_U to Items.THAMMARONS_SCEPTRE_U,
+        Items.ACCURSED_SCEPTRE_AU to Items.THAMMARONS_SCEPTRE_AU,
+    )
+
     /**
      * One conversion between [amount] x [whole] and [parts] (item id to amount); [makes] = the parts can be turned into the
      * whole, [breaks] = the whole can be turned back into the parts. [kind] names the source of the route (reports, tests).
@@ -93,6 +98,16 @@ object GeHouseLoops {
         for ((trident, toxic) in PoweredStaves.TOXIC_UPGRADE) {
             routes += Route(toxic, mapOf(trident to 1, Items.MAGIC_FANG to 1), breaks = true, makes = true)
         }
+        // Either uncharged mode can be swapped for free on both sides of the Skull of Vet'ion upgrade.
+        for (accursed in accursedSceptreBases.keys) {
+            for (thammaron in accursedSceptreBases.values) {
+                routes += Route(accursed, partsOf(thammaron, Items.SKULL_OF_VETION), breaks = true, makes = true)
+            }
+        }
+        // NACHT-SCEPTRE-DISMANTLE/04: the other wilderness weapon upgrades and the toxic staff had no bound, so making them for the house paid.
+        routes += Route(Items.URSINE_CHAINMACE_U, partsOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO), breaks = true, makes = true)
+        routes += Route(Items.WEBWEAVER_BOW_U, partsOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS), breaks = true, makes = true)
+        routes += Route(Items.TOXIC_STAFF_UNCHARGED, partsOf(Items.STAFF_OF_THE_DEAD, Items.MAGIC_FANG), breaks = true, makes = true)
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
             routes += Route(kit.ornamented, partsOf(kit.base, kit.kit), breaks = true, makes = true)

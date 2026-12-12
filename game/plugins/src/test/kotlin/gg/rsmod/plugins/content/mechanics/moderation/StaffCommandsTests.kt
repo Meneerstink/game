@@ -63,13 +63,31 @@ class StaffCommandsTests {
     }
 
     @Test
-    fun `the moderator Crown can kick but has no ban action`() {
+    fun `only the admin Crown has a ban action`() {
         val source = File(sources, "gg/rsmod/plugins/content/items/helios/crown_of_helios.plugin.kts").readText()
+        val openCrownMenu = source.substringAfter("fun Player.openCrownMenu()")
+            .substringBefore("on_command(")
+        assertTrue(openCrownMenu.contains("if (CrownOfHelios.isAdmin(player)) crownMenu() else moderatorCrownMenu()"))
+
         val moderatorMenus = source.substringAfter("suspend fun QueueTask.moderatorCrownMenu()")
             .substringBefore("suspend fun QueueTask.playerManagementMenu()")
+        assertTrue(moderatorMenus.contains("3 -> moderatorPlayerManagementMenu()"))
         assertTrue(moderatorMenus.contains("Kick a player"))
         assertFalse(moderatorMenus.contains("Ban a player"))
         assertFalse(moderatorMenus.contains("BannedPlayers.ban("))
+
+        val adminMenus = source.substringAfter("suspend fun QueueTask.crownMenu()")
+            .substringBefore("suspend fun QueueTask.moderatorCrownMenu()")
+        val beforeAdminOptions = adminMenus.substringBefore("val choice")
+        assertTrue(beforeAdminOptions.contains("if (!CrownOfHelios.isAdmin(player))"))
+        assertTrue(beforeAdminOptions.contains("if (CrownOfHelios.canUseCrown(player)) moderatorCrownMenu()"))
+        assertTrue(beforeAdminOptions.contains("return"))
+        assertTrue(adminMenus.contains("4 -> moreMenu()"))
+        assertTrue(adminMenus.contains("3 -> playerManagementMenu()"))
+        val adminPlayerManagement = source.substringAfter("suspend fun QueueTask.playerManagementMenu()")
+            .substringBefore("fun Player.openCrownMenu()")
+        assertTrue(adminPlayerManagement.contains("\"Ban a player\""))
+        assertTrue(adminPlayerManagement.contains("BannedPlayers.ban("))
     }
 
     @Test

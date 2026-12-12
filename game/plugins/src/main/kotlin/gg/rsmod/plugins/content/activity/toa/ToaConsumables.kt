@@ -208,6 +208,14 @@ object ToaConsumables {
         if (left > 1) { player.attr[SALTS_LEFT] = left - 1; player.timers[SALTS_TIMER] = SALTS_INTERVAL } else player.attr.remove(SALTS_LEFT)
     }
 
+    /** Client Timers & Buffs (RUNELITE-GELIJK-1212/13): ticks until the whole effect is over, 0 = none. */
+    fun silkTicks(player: Player): Int = effectTicks(player, SILK_TIMER, SILK_LEFT, SILK_INTERVAL)
+    fun scarabTicks(player: Player): Int = effectTicks(player, SCARAB_TIMER, SCARAB_LEFT, SCARAB_INTERVAL)
+    fun saltsTicks(player: Player): Int = effectTicks(player, SALTS_TIMER, SALTS_LEFT, SALTS_INTERVAL)
+
+    private fun effectTicks(player: Player, timer: TimerKey, left: AttributeKey<Int>, interval: Int): Int =
+        gg.rsmod.plugins.content.mechanics.hud.BuffTimers.cycles(player, timer, (player.attr[left] ?: 0) - 1, interval)
+
     /** Effects end with the raid (exit/death cleanup). */
     fun clear(player: Player) {
         listOf(ADRENALINE_TIMER, SILK_TIMER, SCARAB_TIMER, SALTS_TIMER).forEach { player.timers.remove(it) }

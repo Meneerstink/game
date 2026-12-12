@@ -141,6 +141,10 @@ object CoxPotions {
         }
     }
 
+    /** Client Timers & Buffs (RUNELITE-GELIJK-1212/13): ticks until the running overload / prayer enhance ends, 0 = none. */
+    fun overloadTicks(p: Player): Int = if (overloads.isEmpty()) 0 else overloads[p.username.lowercase()]?.let { maxOf(0, it.endsAt - p.world.currentCycle) } ?: 0
+    fun prayerEnhanceTicks(p: Player): Int = if (enhances.isEmpty()) 0 else enhances[p.username.lowercase()]?.let { maxOf(0, it.endsAt - p.world.currentCycle) } ?: 0
+
     /** Leaving the raid ends the raid's potion effects. */
     fun clear(p: Player) { overloads.remove(p.username.lowercase()); enhances.remove(p.username.lowercase()) }
 }
