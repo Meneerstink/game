@@ -1,8 +1,18 @@
 package gg.rsmod.plugins.content.newplayer
 
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.tools.importer.DeathsDelegateNpcTool
+import gg.rsmod.plugins.api.ext.chatNpc
+import gg.rsmod.plugins.content.areas.deathsoffice.DeathDialogue
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
+import io.mockk.*
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,6 +20,30 @@ import kotlin.test.assertTrue
 
 /** INTRO-NIEUW/07-08: Death's Delegate welcomes a brand-new character in Death's Office and sends it next to Nigel. */
 class DeathsDelegateTests {
+    @Test
+    fun `returning players get a greeting and can still use the office portal`() = runBlocking {
+        val player = mockk<Player>(relaxed = true)
+        val attrs = AttributeMap()
+        every { player.attr } returns attrs
+        // A legacy save can still contain both old introduction flags.
+        attrs[DeathsDelegate.PENDING] = true
+        attrs[CharacterCreatorRules.CREATOR_PENDING] = true
+        val task = QueueTask(player, TaskPriority.STANDARD)
+
+        mockkStatic("gg.rsmod.plugins.api.ext.QueueTaskExtKt")
+        try {
+            coEvery { task.chatNpc("Greetings, mortal.", npc = DeathsDelegate.NPC) } just Runs
+            DeathsDelegate.talk(task)
+            coVerify(exactly = 1) { task.chatNpc("Greetings, mortal.", npc = DeathsDelegate.NPC) }
+            verify(exactly = 0) { player.moveTo(any<Tile>()) }
+            assertEquals(true, attrs[DeathsDelegate.PENDING])
+            assertEquals(true, attrs[CharacterCreatorRules.CREATOR_PENDING])
+            assertTrue(!DeathsDelegate.pending(player) && DeathDialogue.mayLeave(player))
+        } finally {
+            unmockkStatic("gg.rsmod.plugins.api.ext.QueueTaskExtKt")
+        }
+    }
+
     @Test
     fun `the delegate npc is the one the cache tool writes, a small Death`() {
         assertEquals(DeathsDelegateNpcTool.NPC_ID, DeathsDelegate.NPC)
