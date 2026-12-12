@@ -1,8 +1,10 @@
 package gg.rsmod.plugins.content.skills.hunter
 
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
 import io.mockk.every
@@ -15,6 +17,24 @@ import org.junit.Test
 /** HUNTER-CORE (OPERATIE FINAL census 28-11): the trap creatures and butterflies are the OSRS Wiki infobox values. */
 class HunterCreaturesTests {
     private fun c(name: String) = HunterCreatures.ALL.single { it.name == name }
+
+    @Test
+    fun `impling capture awards the Wiki base XP for its location`() {
+        val puroPuro = Tile(2592, 4320)
+        val surface = Tile(3222, 3220)
+        val wiki = mapOf(
+            Npcs.BABY_IMPLING to (18.0 to 20.0), Npcs.YOUNG_IMPLING to (20.0 to 22.0),
+            Npcs.GOURMET_IMPLING to (22.0 to 24.0), Npcs.EARTH_IMPLING to (25.0 to 27.0),
+            Npcs.ESSENCE_IMPLING to (27.0 to 29.0), Npcs.ECLECTIC_IMPLING to (30.0 to 32.0),
+            Npcs.NATURE_IMPLING to (34.0 to 36.0), Npcs.MAGPIE_IMPLING to (44.0 to 216.0),
+            Npcs.NINJA_IMPLING to (50.0 to 240.0), Npcs.DRAGON_IMPLING to (65.0 to 300.0),
+        )
+        for ((npc, xp) in wiki) {
+            val tier = checkNotNull(ImplingData.byNpc(npc))
+            assertEquals("Puro-Puro NPC $npc", xp.first, tier.captureXp(puroPuro), 0.0)
+            assertEquals("Surface NPC $npc", xp.second, tier.captureXp(surface), 0.0)
+        }
+    }
 
     @Test
     fun `sigil of the hunter triples every chinchompa catch and leaves other loot alone`() {

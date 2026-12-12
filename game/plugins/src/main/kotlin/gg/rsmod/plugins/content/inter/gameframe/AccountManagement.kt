@@ -7,6 +7,7 @@ import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.game.tools.importer.AccountLogoutInterfaces as Ui
 import gg.rsmod.game.tools.importer.ClanAccountPolishTool as Polish
 
@@ -32,12 +33,24 @@ object AccountManagement {
         select(player, player.attr[PAGE] ?: 0)
     }
 
+    fun refreshMembership(player: Player) {
+        if (!player.interfaces.isVisible(Ui.ACCOUNT)) return
+        val rights = CharacterCreatorRules.rights(player)
+        val membership = when {
+            rights.legendary -> "Legendary"
+            rights.member -> "78 Member"
+            else -> "None"
+        }
+        player.setComponentText(Ui.ACCOUNT, Ui.MEMBERSHIP_TEXT, "Membership: $membership")
+    }
+
     /** Shows sub-tab [page] (0 Account, 1 Community, 2 Useful Links) and its page. */
     fun select(
         player: Player,
         page: Int,
     ) {
         player.attr[PAGE] = page
+        if (page == 0) refreshMembership(player)
         Ui.SUBTABS.indices.forEach { i ->
             val chosen = i == page
             // OSRS [proc,script2597] / [proc,script2598] (side_transparency 0): every tab has an outline - tabs_tall,8/9 on the
