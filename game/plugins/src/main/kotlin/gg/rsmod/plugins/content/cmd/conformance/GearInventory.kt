@@ -8,6 +8,7 @@ import gg.rsmod.game.tools.importer.ModernItemDef
 import gg.rsmod.game.tools.importer.OsrsEquipmentStatsAudit as Audit
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
+import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import java.io.File
 import java.util.Locale
 
@@ -22,7 +23,10 @@ internal object GearInventory {
     private val fieldBreak = Regex("""[\t\r\n]""")
     private val gearFamilyPatterns = mapOf(
         "Blowpipes" to Regex("blowpipe"), "Serpentine helm" to Regex("serpentine helm|magma helm|tanzanite helm"),
-        "Moon sets" to Regex("(eclipse|blood|blue) moon"), "Barrows" to Regex("ahrim|dharok|guthan|karil|torag|verac"),
+        "Moon sets" to Regex("(eclipse|blood|blue) moon|eclipse atlatl|atlatl dart|dual macuahuitl"),
+        "Barrows" to Regex("ahrim|dharok|guthan|karil|torag|verac"),
+        "Venator" to Regex("venator bow"), "Powered staves" to Regex("trident of|sanguinesti|tumeken.s shadow|warp(ed)? sceptre"),
+        "Enchanted bolts" to Regex("\\bbolts?\\s*\\(e\\)"),
         "Void" to Regex("void knight|void (ranger|mage|melee)|elite void"), "Crystal" to Regex("crystal (bow|shield|helm|body|legs|armour)|bow of faerdhinen"),
         "Dragon hunter" to Regex("dragon hunter"), "Ancient sceptres" to Regex("ancient sceptre"),
         "Slayer helmets" to Regex("slayer helmet"), "Defenders" to Regex("defender"), "Quivers" to Regex("quiver"),
@@ -38,7 +42,24 @@ internal object GearInventory {
     private data class Source(val version: String, val defs: Map<Int, ModernItemDef>, val undecodable: List<Int>)
     private data class Match(val verdict: String, val detail: String, val def: ModernItemDef? = null, val source: String? = null, val mappedId: Int? = null)
 
-    fun export(run: Conformance.Run, coverage: Map<Int, String> = emptyMap()) {
+    internal data class Row(
+        val id: Int,
+        val name: String,
+        val osrsId: Int?,
+        val version: String?,
+        val identityEvidence: String,
+        val slot: String?,
+        val slotId: Int?,
+        val style: String,
+        val family: String,
+        val variant: String,
+        val localBase: Int?,
+        val wearability: String,
+        val availability: String,
+        val sourceDef: ModernItemDef?,
+    )
+
+    fun export(run: Conformance.Run, coverage: Map<Int, String> = emptyMap()): List<Row> {
         val yaml = Audit.loadYml().associateBy { it.path("id").asInt() }
         val mappingFile = File(RspsPaths.root("OSRS_IMPORT_MASTER.yml"))
         val importIds = Audit.importedMapping(mappingFile)
@@ -57,9 +78,20 @@ internal object GearInventory {
         val selected = File(RspsPaths.data("cfg/osrs_gear_testlist.txt")).useLines { lines ->
             lines.mapNotNull { gearEntry.find(it)?.groupValues?.get(1)?.toInt() }.toSet()
         }
-        val sourceGear = sources.flatMap { it.defs.values.filter(Audit::osrsWearable) }
+        val sourceGear = sources.flatMap { source ->
+            source.defs.values.filter { Audit.osrsWearable(it) || it.wearPos1 >= 0 && !isTemplate(it) && it.name != "null" }
+        }
         val byName = sourceGear.groupBy { nameKey(it.name) }
         val sourceNames = byName.keys.mapTo(HashSet(), ::baseName)
+        val templates = sources.flatMap { source ->
+            source.defs.values.mapNotNull { def ->
+                when {
+                    def.notedTemplate >= 0 -> ("NOTED" to def.notedId) to (source.version to def)
+                    def.placeholderTemplateId >= 0 -> ("PLACEHOLDER" to def.placeholderId) to (source.version to def)
+                    else -> null
+                }
+            }
+        }.groupBy({ it.first }, { it.second })
 
         val seed = defs.values.filter { def ->
             val equipment = yaml[def.id]?.path("equipment")
@@ -77,18 +109,32 @@ internal object GearInventory {
         val roster = defs.values.filter { it.id in seed || linkedBase(it) in seed }.sortedBy(ItemDef::id)
         val wikiFile = File(RspsPaths.root("reference/weapons/osrs_weapons.json"))
         val wiki = if (wikiFile.isFile) ObjectMapper().readTree(wikiFile).path("weapons").associateBy { nameKey(it.path("name").asText()) } else emptyMap()
+        val matches = mutableMapOf<Int, Match>()
+        fun match(def: ItemDef): Match = matches.getOrPut(def.id) {
+            val equipment = yaml[def.id]?.path("equipment")?.takeUnless { it.isMissingNode || it.isNull }
+            val base = linkedBase(def)?.let(defs::get)?.takeUnless { linkedBase(it) != null }
+            val slot = def.equipSlot.takeIf { it >= 0 } ?: base?.equipSlot?.takeIf { it >= 0 }
+                ?: equipment?.get("equip_slot")?.asInt()
+            resolve(def, slot, equipment?.let(Audit::localStats), mapping[def.id], sources, byName, templates, base?.let(::match))
+        }
+        val storeSources = StoreCatalogue.Shop.values().flatMap { shop ->
+            StoreCatalogue.entries(shop)
+                .filter { it.kind != StoreCatalogue.Kind.UNLOCK && it.stock > 0 }
+                .map { it.purchaseItem to "${shop.title} catalogue, stock=${it.stock}" }
+        }.groupBy({ it.first }, { it.second })
+        val rows = ArrayList<Row>(roster.size)
         val totals = sortedMapOf<String, Int>()
         val families = sortedMapOf<String, MutableMap<String, Int>>()
         File(run.dir, "gear-inventory.tsv").bufferedWriter(Charsets.UTF_8).use { out ->
             out.appendLine(tsv("local_id", "name", "osrs_id", "osrs_name", "source_version", "identity", "identity_evidence",
                 "slot", "slot_id", "style", "family", "variant", "local_base_id", "wear_option", "wearability",
-                "availability", "spawn_blocked", "import_status", "import_evidence", "items_yml_slot", "osrsgear_selection", "effect_reference", "test_coverage"))
+                "availability", "spawn_blocked", "import_status", "import_evidence", "items_yml_slot", "osrsgear_selection", "effect_reference", "test_coverage",
+                "acquisition_status", "acquisition_evidence"))
             for (def in roster) {
                 val yamlSlot = yaml[def.id]?.path("equipment")?.get("equip_slot")?.asInt()
                 val base = linkedBase(def)?.let(defs::get)
                 val slot = def.equipSlot.takeIf { it >= 0 } ?: base?.equipSlot?.takeIf { it >= 0 } ?: yamlSlot
-                val match = resolve(def, slot, yaml[def.id]?.path("equipment")?.takeUnless { it.isMissingNode || it.isNull }?.let(Audit::localStats),
-                    mapping[def.id], sources, byName)
+                val match = match(def)
                 val ledgerEntry = ledger[def.id]
                 val variant = variant(def, match.def, ledgerEntry?.path("variant")?.asText()?.takeIf(String::isNotBlank))
                 val name = nameKey(base?.name ?: def.name)
@@ -109,6 +155,12 @@ internal object GearInventory {
                     wears(def) -> "OPTION_WITHOUT_SLOT"
                     else -> "NO_WEAR_OPTION"
                 }
+                val acquisition = storeSources[def.id].orEmpty()
+                val acquisitionState = when {
+                    availability == "PLACEHOLDER" -> "NVT"
+                    acquisition.isNotEmpty() -> "CONFIGURED_ROUTE"
+                    else -> "NOT_TESTED"
+                }
                 val test = coverage[def.id] ?: priorEvidence[def.id] ?: "NOT_TESTED"
                 val ref = match.def?.takeIf { match.verdict == "SOURCED" && variant != "MINIGAME_COPY" }
                     ?.let { EquipmentReferences.resolve(def.id, it.name, wiki) }
@@ -123,10 +175,14 @@ internal object GearInventory {
                     ?: base?.name?.takeUnless { it.isBlank() || it == "null" }?.let { "$it ($variant)" }
                     ?: ledgerEntry?.path("name")?.asText()?.takeIf(String::isNotBlank)
                     ?: def.name
+                val combatStyle = style(base ?: def, slot)
                 out.appendLine(tsv(def.id, localName, match.def?.id ?: match.mappedId, match.def?.name, match.source, match.verdict,
-                    match.detail, slots[slot], slot, style(def, slot), family, variant, base?.id, wearOption(def), wearability, availability,
+                    match.detail, slots[slot], slot, combatStyle, family, variant, base?.id, wearOption(def), wearability, availability,
                     blocked, ledgerEntry?.path("status")?.asText(), ledgerEntry?.path("evidence")?.asText(),
-                    yamlSlot, def.id in selected, effect, test))
+                    yamlSlot, def.id in selected, effect, test, acquisitionState,
+                    acquisition.joinToString().ifBlank { if (availability == "PLACEHOLDER") "bank display template" else "no verified player route in this census" }))
+                rows += Row(def.id, localName, match.def?.id, match.source, match.detail, slots[slot], slot,
+                    combatStyle, family, variant, base?.id, wearability, availability, match.def)
                 totals.merge(match.verdict, 1, Int::plus)
                 val counts = families.getOrPut(family) { sortedMapOf() }
                 counts.merge("rows", 1, Int::plus)
@@ -154,6 +210,7 @@ internal object GearInventory {
             for ((family, counts) in families) appendLine("$family\t${counts.entries.joinToString { "${it.key}=${it.value}" }}")
         })
         run.note("Gear inventory: ${roster.size} local IDs; $totals; gear-inventory.tsv and gear-inventory-summary.txt")
+        return rows
     }
 
     private fun source(version: String, relative: String): Source {
@@ -165,30 +222,44 @@ internal object GearInventory {
 
     private fun resolve(
         def: ItemDef, slot: Int?, stats: Map<String, Int>?, mapped: Int?, sources: List<Source>, byName: Map<String, List<ModernItemDef>>,
+        templates: Map<Pair<String, Int>, List<Pair<String, ModernItemDef>>>,
+        base: Match?,
     ): Match {
         if (mapped != null) {
             val candidates = sources.mapNotNull { source -> source.defs[mapped]?.let { source.version to it } }
             val exact = candidates.firstOrNull { (_, modern) ->
                 val modernName = nameKey(modern.name)
                 val localName = nameKey(def.name)
-                if (def.noted) modern.notedTemplate >= 0
-                else if (def.isPlaceholder) modern.placeholderTemplateId >= 0
-                else modernName.replace(" (", "(") == localName.replace(" (", "(") &&
-                    (modern.wearPos1 < 0 || slot == null || modern.wearPos1 == slot)
+                when {
+                    def.noted -> modern.notedTemplate >= 0 && (base?.def == null || modern.notedId == base.def.id)
+                    def.isPlaceholder -> modern.placeholderTemplateId >= 0 && (base?.def == null || modern.placeholderId == base.def.id)
+                    def.lendTemplateId >= 0 -> false // Native 667 lending needs its own OSRS variant proof.
+                    else -> !isTemplate(modern) && modernName == localName &&
+                        (modern.wearPos1 < 0 || slot == null || modern.wearPos1 == slot)
+                }
             }
             return if (exact == null) Match("UNSOURCED", "explicit mapping; source missing or variant/slot needs review", mappedId = mapped)
             else Match("SOURCED", "explicit import mapping + cache", exact.second, exact.first)
         }
         Audit.ALL_FIELDS_EXCLUDED[def.id]?.let { return Match("UNSOURCED", it) }
         EquipmentReferences.exclusion(def)?.let { return Match("UNSOURCED", it) }
-        if (def.noted || def.isPlaceholder || def.lendTemplateId >= 0) {
-            return Match("UNSOURCED", "local template/link without explicit OSRS identity")
+        if (def.lendTemplateId >= 0) return Match("UNSOURCED", "native 667 lend template; base local ID ${linkedBase(def)}")
+        if (def.noted || def.isPlaceholder) {
+            val upstream = base?.def?.id
+                ?: return Match("UNSOURCED", "local template has no confirmed upstream base (local ID ${linkedBase(def)})")
+            val candidates = templates[("NOTED".takeIf { def.noted } ?: "PLACEHOLDER") to upstream].orEmpty()
+            val ids = candidates.map { it.second.id }.distinct()
+            if (ids.size == 1) {
+                val (version, template) = candidates.first()
+                return Match("SOURCED", "OSRS ${if (def.noted) "note" else "placeholder"} links to confirmed base $upstream", template, version)
+            }
+            return Match("UNSOURCED", "OSRS template candidates for confirmed base $upstream: $ids")
         }
         val pinnedId = Audit.SAME_ITEM_BY_NAME[def.id] ?: def.id.takeIf { it in Audit.SAME_ITEM_BY_ID }
         val id = pinnedId ?: def.id
         val sameId = sources.firstNotNullOfOrNull { source ->
             source.defs[id]?.takeIf {
-                it.wearPos1 == slot && Audit.osrsWearable(it) &&
+                it.wearPos1 == slot && !isTemplate(it) && it.name != "null" &&
                     (pinnedId != null || nameKey(it.name) == nameKey(def.name)) &&
                     Audit.isCopyDefinition(it) == localCopy(def)
             }?.let { Match("SOURCED", if (pinnedId != null) "reviewed audit identity + slot" else "same ID + exact name + slot + copy type", it, source.version) }
@@ -204,9 +275,20 @@ internal object GearInventory {
                 return Match("SOURCED", "unique same name + slot + copy type + matching equipment stats", exact, version)
             }
         }
-        return Match("UNSOURCED", if (candidates.isEmpty()) "no verified cache identity" else
-            "candidate IDs need identity review: ${candidates.map(ModernItemDef::id).distinct().sorted().joinToString()}")
+        val names = byName[nameKey(def.name)].orEmpty()
+        val sameIdCandidates = sources.mapNotNull { source ->
+            source.defs[def.id]?.takeUnless { it.name == "null" }?.let { "${source.version}:${it.name}/slot ${it.wearPos1}" }
+        }.distinct()
+        val why = when {
+            candidates.isNotEmpty() -> "same-name/slot/type candidates lack matching identity evidence: ${candidates.map { it.id }.distinct().sorted()}"
+            names.isNotEmpty() -> "same-name candidates disagree on slot or copy type: ${names.map { "${it.id}/${it.wearPos1}" }.distinct()}"
+            sameIdCandidates.isNotEmpty() -> "same ID disagrees on name, slot or copy type: ${sameIdCandidates.joinToString()}"
+            else -> "no same-name candidate or matching numeric ID in OpenRS2 2686 and 2762"
+        }
+        return Match("UNSOURCED", why)
     }
+
+    private fun isTemplate(def: ModernItemDef) = def.notedTemplate >= 0 || def.placeholderTemplateId >= 0 || def.boughtTemplateId >= 0
 
     private fun linkedBase(def: ItemDef): Int? = when {
         def.noted -> def.noteLinkId
@@ -231,16 +313,16 @@ internal object GearInventory {
     }
 
     private fun style(def: ItemDef, slot: Int?): String {
-        if (slot != 3 && slot != 13) return ""
+        if (slot == null) return ""
         val melee = def.bonuses.take(3).any { it > 0 }
         val magic = def.bonuses[3] > 0
-        val range = slot == 13 || def.bonuses[4] > 0
+        val range = slot == 13 || def.bonuses[4] > 0 || def.bonuses[15] > 0
         return listOfNotNull("melee".takeIf { melee }, "magic".takeIf { magic }, "ranged".takeIf { range }).joinToString("/")
     }
 
     private fun wearOption(def: ItemDef) = def.inventoryMenu.firstOrNull { it?.let(::nameKey) in wearOptions }
     private fun wears(def: ItemDef) = wearOption(def) != null
-    private fun nameKey(name: String) = name.trim().lowercase(Locale.ROOT)
+    private fun nameKey(name: String) = name.trim().lowercase(Locale.ROOT).replace(" (", "(")
     private fun baseName(name: String) = stateSuffix.replace(suffix.replace(nameKey(name), ""), "")
     private fun tsv(vararg fields: Any?) = fields.joinToString("\t") { fieldBreak.replace(it?.toString().orEmpty(), " ") }
 }

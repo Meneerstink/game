@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.cmd.conformance
 
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.LockState
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.attr.VENOM_TICKS_ELAPSED_ATTR
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Npc
@@ -50,6 +51,51 @@ internal class ToxicBlowpipeProbe(
     )
 
     suspend fun QueueTask.measure(): Map<Int, String> {
+        val actions = File(run.dir, "blowpipe-actions.tsv")
+        val traced = GearTrace.start(attacker, null, setOf(pipeId), actions).startsWith("Gear trace active:")
+        return try {
+            sampleShots()
+        } finally {
+            if (traced) {
+                GearTrace.stop(attacker)
+                writeAccuracy(actions)
+            }
+        }
+    }
+
+    private fun writeAccuracy(actions: File) {
+        val lines = actions.readLines()
+        if (lines.lastOrNull()?.split('\t')?.getOrNull(3) != "END") {
+            run.notTested("blowpipe zero splats", "accuracy and venom", "action trace ended without an END marker")
+            return
+        }
+        val events = lines.drop(1).map { it.split('\t', limit = 7) }.filter { it.size == 7 }
+        val launches = events.filter { it[3] == "PROJECTILE_QUEUED" && it[4] == "player:${attacker.username}" }.groupBy { it[0] }
+        val byAction = events.groupBy { it[2] }
+        val cases = mutableMapOf<String, Int>()
+        var unexplained = 0
+        File(run.dir, "blowpipe-zero-accuracy.tsv").bufferedWriter().use { out ->
+            out.appendLine("shot\tcase\tlaunch_tick\taction_id\taccuracy_result\tvenom_roll\tvenom_applied\thitsplats\tsource_status")
+            output.useLines { shots ->
+                shots.drop(1).forEach { shot ->
+                    val f = shot.split('\t')
+                    if (f.size < 11 || f[9].split(',').none { it.endsWith(":0") }) return@forEach
+                    val tick = f[7].substringBefore(':')
+                    val id = launches[tick]?.singleOrNull()?.get(2)
+                    val action = byAction[id].orEmpty()
+                    val landed = action.singleOrNull { it[3] == "ACCURACY_ROLL" }?.get(6)?.substringAfter("landed=")
+                    val roll = action.singleOrNull { it[3] == "VENOM_ROLL" }?.get(6).orEmpty()
+                    if (landed == null) unexplained++
+                    if (f[10] == "true") cases.merge(landed ?: "unknown", 1, Int::plus)
+                    out.appendLine(listOf(f[0], f[1], tick, id.orEmpty(), landed.orEmpty(), roll, f[10], f[9], "UNSOURCED").joinToString("\t"))
+                }
+            }
+        }
+        run.add(Conformance.Result("blowpipe zero splats", "venom by actual accuracy outcome", Conformance.Verdict.UNSOURCED,
+            "$wiki; no explicit outcome for a true miss versus an accurate zero", "venom_by_accuracy=$cases; unresolved_joins=$unexplained"))
+    }
+
+    private suspend fun QueueTask.sampleShots(): Map<Int, String> {
         val setup = "blowpipe setup"
         val start = cycle
         output.writeText("shot\tcase\tattacker\ttarget\ttarget_type\ttarget_id\tstart_tick\tlaunch_tick:gfx\tsound_tick:id\t" +

@@ -60,6 +60,8 @@ class Hit private constructor(
     /** The spell that launched this hit, if any. Never read mutable caster spell state at projectile impact. */
     var sourceSpellId: Int? = null
 
+    internal var gearAction: GearTrace.Action? = null
+
     /** Damage at which the target and source see the [HitmarkGroup.max] splat; NPC or unknown sources never do. */
     fun maxHitThreshold(): Int {
         val player = source?.entityType?.isPlayer == true

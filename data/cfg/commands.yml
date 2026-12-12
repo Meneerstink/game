@@ -743,7 +743,7 @@
   example: "::tempobj 1530 10 0 100"
 - name: traces
   rank: admin
-  usage: "::traces [on|off|status|<category> [on|off]]"
+  usage: "::traces [on|off|status|gear start|gear status|gear stop|<category> [on|off]]"
   description: "Dev tool: turn server debug traces on or off (all or one category)."
   example: "::traces status"
 - name: undoall

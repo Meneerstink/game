@@ -760,6 +760,9 @@ fun Player.playSound(
     if (gg.rsmod.game.model.AvTrace.enabled && !world.soundExists(id)) {
         gg.rsmod.game.model.AvTrace.log { "PROBLEM sound id=$id sent to $username does not exist in the cache (synth 4 / vorbis 14) - silent" }
     }
+    gg.rsmod.game.model.GearTrace.event("SYNTH_SOUND_PACKET", this) {
+        "id=$id loops=$loops delay=$delay volume=$volume rate=$rate"
+    }
     write(SynthSoundMessage(sound = id, loops = loops, delay = delay, volume = volume, rate = rate))
 }
 

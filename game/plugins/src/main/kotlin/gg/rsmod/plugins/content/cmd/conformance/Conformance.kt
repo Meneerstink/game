@@ -72,7 +72,7 @@ object Conformance {
     var stopRequested = false
 
     private val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-    private val ROOT = File(gg.rsmod.game.RspsPaths.root("bugs/conformance"))
+    private val ROOT = File(System.getProperty("rsps.conformance.output") ?: gg.rsmod.game.RspsPaths.root("bugs/conformance"))
 
     fun start(
         world: World,
@@ -119,6 +119,13 @@ object Conformance {
                 origin
             }
         val args = if (at >= 0) rawArgs.take(at) else rawArgs
+        if (suite === EquipmentSuite) {
+            try {
+                GearSelection(args)
+            } catch (e: IllegalArgumentException) {
+                return e.message ?: GearSelection.HELP
+            }
+        }
         running = domain
         stopRequested = false
         val run = Run(world, domain, adminName ?: "", from)
@@ -128,6 +135,7 @@ object Conformance {
                 with(suite) { run(run, args) }
             } catch (e: Throwable) {
                 Trace.crash("conformance $domain", e)
+                run.add(Result(domain, "suite completed", Verdict.FAIL, "no runner exception", e.toString()))
                 run.note("suite aborted: $e")
             } finally {
                 run.recording.detach()
@@ -264,14 +272,17 @@ object Conformance {
         fun window(
             entry: String,
             fromCycle: Int,
-        ) {
-            // Written now (the recorder is pruned afterwards), from every pawn's events of this entry's cycles.
-            runCatching {
+            subjects: Set<String>? = null,
+        ): File? {
+            val result = runCatching {
                 val file = File(File(dir, "timelines"), entry.replace(Regex("[^A-Za-z0-9_.-]"), "_") + ".txt")
-                file.writeText(recording.slice(fromCycle, world.currentCycle).joinToString("\n") + "\n")
-            }
+                val events = recording.slice(fromCycle, world.currentCycle).asSequence().filter { subjects == null || it.who in subjects }
+                file.bufferedWriter().use { out -> events.forEach { out.appendLine(it.toString()) } }
+                file.takeIf { it.length() > 0 }
+            }.onFailure { note("Failed to write timeline for $entry: $it") }.getOrNull()
             val floor = laneStarts.values.minOrNull() ?: world.currentCycle
             recording.prune(minOf(floor, world.currentCycle))
+            return result
         }
 
         /** Drops recorded events no running lane still needs (a long sweep that writes timelines only for failures). */
