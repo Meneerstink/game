@@ -3,6 +3,8 @@ package gg.rsmod.plugins.content.mechanics.music
 import gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT
 import gg.rsmod.game.model.attr.LAST_SONG_END
 import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
+import gg.rsmod.plugins.content.areas.poh.PlayerHouse
+import gg.rsmod.plugins.content.areas.watson.MimicEncounter
 
 /**
  * @author Alycia <https://github.com/alycii>
@@ -30,6 +32,8 @@ on_world_init {
                 val polygonVertices = mutableListOf<Tile>()
                 for (i in area.x.indices) polygonVertices.add(Tile(area.x[i], area.y[i]))
                 on_enter_region(regionId = area.region) {
+                    if (PlayerHouse.isInHouse(player)) return@on_enter_region
+                    if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_region
                     player.unlockSong(music.index)
                     val playlistEnabled = player.getVarbit(PLAYLIST_ENABLED) == 1
                     if (playlistEnabled) return@on_enter_region
@@ -39,6 +43,7 @@ on_world_init {
 
                 if (polygonVertices.size != 0) {
                     on_enter_simple_polygon_area(SimplePolygonArea(polygonVertices.toTypedArray())) {
+                        if (PlayerHouse.isInHouse(player)) return@on_enter_simple_polygon_area
                         player.unlockSong(music.index)
                         val playlistEnabled = player.getVarbit(PLAYLIST_ENABLED) == 1
                         if (playlistEnabled) return@on_enter_simple_polygon_area

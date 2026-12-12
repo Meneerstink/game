@@ -20,6 +20,7 @@ import gg.rsmod.game.model.instance.InstancedMapAttribute
 import gg.rsmod.game.model.instance.InstancedMapConfiguration
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.cfg.Objs
+import gg.rsmod.plugins.content.mechanics.music.RegionMusicService
 
 /**
  * Owner request 2026-09-19: a player-owned house reached with a house teleport tab, holding a rejuvenation pool, a
@@ -361,6 +362,7 @@ object PlayerHouse {
             return false
         }
         player.moveTo(arrival)
+        player.world.getService(RegionMusicService::class.java)?.playHouseMusic(player)
         worldMapHere(player)
         gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance.clear(player)
         return true
@@ -732,6 +734,8 @@ object PlayerHouse {
      * coordinates a safe zone with safe deaths.
      */
     private fun recordAt(tile: Tile): HouseRecord? = houses.firstOrNull { it.map.area.contains(tile) && it.world.instanceAllocator.getMap(tile) === it.map }
+
+    fun isInHouse(player: Player): Boolean = recordAt(player.tile)?.world === player.world
 
     /** The room [tile] is in, inside a live house. */
     fun roomAt(tile: Tile): Room? {
