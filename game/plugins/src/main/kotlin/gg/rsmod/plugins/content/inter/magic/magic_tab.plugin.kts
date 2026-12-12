@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.inter.magic
 
+import gg.rsmod.game.tools.importer.SpellbookTabIconCacheTool
+
 // Saves from before 2026-09-19 carry only the server spellbook varbit: mirror it into the client's spellbook varbit 357 so the
 // autocast highlight (CS2 1121) follows the open book.
 on_login {
@@ -31,6 +33,17 @@ LEGACY_AUTOCAST_OPS.forEach { (book, legacy) ->
             wait(1)
             if (!p.isOnline) return@queue
             components.forEach { (component, events) -> p.setInterfaceEvents(book, component, -1..-1, events) }
+            val sprite =
+                when (p.getSpellbook()) {
+                    Spellbook.STANDARD -> SpellbookTabIconCacheTool.STANDARD_SPRITE
+                    Spellbook.ANCIENT -> SpellbookTabIconCacheTool.ANCIENT_SPRITE
+                    Spellbook.LUNAR -> SpellbookTabIconCacheTool.LUNAR_SPRITE
+                }
+            if (p.isClientResizable()) {
+                p.setComponentSprite(746, SpellbookTabIconCacheTool.RESIZABLE_ICON, sprite)
+            } else {
+                p.setComponentSprite(548, SpellbookTabIconCacheTool.FIXED_ICON, sprite)
+            }
             gg.rsmod.plugins.content.mechanics.deadman.DeadmanHomeTeleport.refreshOp(p)
         }
     }
