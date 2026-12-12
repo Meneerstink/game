@@ -17,7 +17,8 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
  */
 SpecialAttacks.register(25, Items.VESTAS_LONGSWORD, Items.VESTAS_LONGSWORD_DEG) {
     player.animate(Anims.VESTAS_LONGSWORD_SPECIAL)
-    player.playSound(Sfx.STABSWORD_STAB)
+    // Feint has no 667 frame cue. Darkan and 2009scape both send Cleave for sequence 10502.
+    player.playSound(Sfx.CLEAVE)
 
     val normalMax = MeleeCombatFormula.getMaxHit(player, target)
     val minHit = normalMax * 0.2
