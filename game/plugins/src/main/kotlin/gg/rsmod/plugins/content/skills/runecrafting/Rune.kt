@@ -50,7 +50,10 @@ enum class Rune(
             BODY -> level / 46 + 1
             COSMIC -> level / 59 + 1
             CHAOS -> level / 74 + 1
+            ASTRAL -> if (level >= 82) 2 else 1
             NATURE -> level / 91 + 1
+            LAW -> if (level >= 95) 2 else 1
+            DEATH -> if (level >= 99) 2 else 1
             else -> 1
         }
 
