@@ -3,10 +3,14 @@ package gg.rsmod.plugins.content.newplayer
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
+import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
+import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 
 /**
  * INTRO-NIEUW/07-08 (owner 06-12 04:0x: 'nieuwe spelers moeten in een soort van death room spawnen ze loggen in spreken ze met
@@ -31,7 +35,9 @@ object DeathsDelegate {
     /** Set at the first login, cleared when the Delegate (or the portal) has sent the player on: a relog in between starts him again. */
     val PENDING = AttributeKey<Boolean>(persistenceKey = "deaths_delegate_pending")
 
-    fun pending(player: Player): Boolean = player.attr[PENDING] == true
+    fun pending(player: Player): Boolean =
+        player.attr[PENDING] == true &&
+            (player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME || player.attr[NEW_ACCOUNT_ATTR] == true)
 
     /** The rules, one chatbox each (667 chatbox: short lines). */
     val RULES =
@@ -47,6 +53,11 @@ object DeathsDelegate {
     const val FAREWELL = "Now go. Nigel waits for you in Lumbridge and can tell you much more. Death will be seeing you."
 
     suspend fun talk(task: QueueTask) = with(task) {
+        if (!pending(player)) {
+            chatNpc("Greetings, mortal.", npc = NPC)
+            return@with
+        }
+        if (player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return@with
         chatNpc("Greetings, mortal.", npc = NPC)
         chatPlayer("Who are you? And where am I?")
         chatNpc("I am Death's Delegate. Death sent me to welcome every new soul.", npc = NPC)
@@ -59,7 +70,15 @@ object DeathsDelegate {
 
     /** The end of the welcome: next to Nigel in the Lumbridge graveyard; the welcome is done for good. */
     fun sendOn(player: Player) {
+        val completingRegistration = player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME
+        if (completingRegistration && player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return
+        val destination = NewPlayerConfig.current.firstLoginTile
+        player.moveTo(destination)
+        if (player.tile != destination) return
         player.attr[PENDING] = false
-        player.moveTo(NewPlayerConfig.current.firstLoginTile)
+        if (completingRegistration) {
+            player.attr.remove(FIRST_LOGIN_STAGE)
+            player.persistNow()
+        }
     }
 }

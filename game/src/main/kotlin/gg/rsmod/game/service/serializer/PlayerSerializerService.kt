@@ -4,6 +4,8 @@ import de.mkammerer.argon2.Argon2Factory
 import gg.rsmod.game.Server
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.FIRST_LOGIN_SETUP
+import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.attr.TEAM_TEST_ACCOUNT_ATTR
 import gg.rsmod.game.model.entity.Client
@@ -66,6 +68,7 @@ abstract class PlayerSerializerService : Service {
         request: LoginRequest,
     ) {
         client.attr.put(NEW_ACCOUNT_ATTR, true)
+        client.attr[FIRST_LOGIN_STAGE] = FIRST_LOGIN_SETUP
 
         client.passwordHash = Argon2Factory.create().hash(2, 65536, 1, request.password.toCharArray())
         // INTRO-NIEUW/04: placed here, before the first map is sent - a move in a login hook left the client on the old map

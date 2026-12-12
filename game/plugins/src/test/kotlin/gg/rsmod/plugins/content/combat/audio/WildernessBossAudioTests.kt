@@ -20,7 +20,7 @@ class WildernessBossAudioTests {
             assertTrue(cues.keys.any { it.startsWith("attack.") })
             assertTrue(cues.keys.any { it.startsWith("impact.") })
             cues.values.filter { it.sound != null }.forEach { cue ->
-                assertTrue(cue.source?.contains("N522-GELUIDSBRONNEN") == true)
+                assertTrue(cue.source?.contains("N522-GELUIDSBRONNEN") == true || cue.source?.contains("OSRS-NPC-VERVANGEN") == true)
                 assertEquals(15, cue.radius)
                 assertEquals(0, cue.delay)
             }
@@ -38,7 +38,9 @@ class WildernessBossAudioTests {
             assertEquals(listOf(10305,10306,10307),listOf("attack.melee","defend","death").map { sound(id,it) })
             assertEquals(10598, sound(id,"spawn"), "N581: OSRS 6910 wbr_vention_hellhound_call_01 imported as 10598 (tx-20261106-115630)")
         }
-        for (id in listOf(15069,15071,15075,15072,15073)) {
+        assertEquals(listOf(1596, 1596, 1596, 1596, 1599, 1597),
+            listOf("attack.standard", "attack.blood", "attack.ice", "attack.surge", "defend", "death").map { sound(15069, it) })
+        for (id in listOf(15071,15075,15072,15073)) {
             assertTrue(WildernessBossAudio.contracts.getValue(id).values.all { it.sound == null })
         }
         for (id in listOf(15086,15087)) assertEquals(listOf(10305,10306,10307),listOf("attack.melee","defend","death").map { sound(id,it) })

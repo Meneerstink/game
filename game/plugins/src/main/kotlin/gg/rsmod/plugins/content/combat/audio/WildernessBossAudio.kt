@@ -6,10 +6,11 @@ import gg.rsmod.game.model.entity.AreaSound
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.areas.wilderness.bosses.*
 
-/** Owner V1 (2026-11-05 18:0x): named current-OSRS cues on the old bosses; all other assignments remain empty. */
+/** Sourced OSRS cues and 667 fallbacks approved for the Wilderness NPC audit. */
 object WildernessBossAudio {
     data class Cue(val name: String, val source: String? = null, val sound: Int? = null, val radius: Int? = null, val delay: Int? = null) {
         init {
@@ -56,7 +57,14 @@ object WildernessBossAudio {
             sourced("spawn", "wbr_vetion_spawn_01", 6853, 10518),
         ),
         OldWildernessBosses.HELLHOUND to hounds, OldWildernessBosses.GREATER_HELLHOUND to hounds,
-        RevenantMaledictus.NPC to cues("standard", "blood", "ice", "surge"),
+        RevenantMaledictus.NPC to cues("standard", "blood", "ice", "surge").with(
+            Cue("attack.standard", "667 Big Ghost, OSRS-NPC-VERVANGEN", Sfx.BIGGHOST_ATTACK, 15, 0),
+            Cue("attack.blood", "667 Big Ghost, OSRS-NPC-VERVANGEN", Sfx.BIGGHOST_ATTACK, 15, 0),
+            Cue("attack.ice", "667 Big Ghost, OSRS-NPC-VERVANGEN", Sfx.BIGGHOST_ATTACK, 15, 0),
+            Cue("attack.surge", "667 Big Ghost, OSRS-NPC-VERVANGEN", Sfx.BIGGHOST_ATTACK, 15, 0),
+            Cue("defend", "667 Big Ghost, OSRS-NPC-VERVANGEN", Sfx.BIGGHOST_HIT, 15, 0),
+            Cue("death", "667 Big Ghost, OSRS-NPC-VERVANGEN", Sfx.BIGGHOST_DEATH, 15, 0),
+        ),
         VenenatisCombat.SPIDERLING to cues("melee", "drain"), VenenatisCombat.SPINDEL_SPIDERLING to cues("melee", "drain"),
         EscapeCaveMonsters.ids[0] to cues("melee"), EscapeCaveMonsters.ids[1] to cues("ranged"),
         // Claude merge review: Calvar'ion's hounds ARE the 2023-rework hellhounds (OSRS 12107/12108) whose Jagex names are
