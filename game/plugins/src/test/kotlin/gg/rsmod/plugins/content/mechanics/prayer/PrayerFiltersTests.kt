@@ -27,8 +27,8 @@ class PrayerFiltersTests {
         for (action in PrayerFilters.Action.values()) {
             // The second line only works while the first is crossed (OSRS 2758) - test it with the first crossed.
             val start = if (action == PrayerFilters.Action.COMBINED_TIERS) 1 shl PrayerFilters.Action.LOWER_TIERS.bit else 0
-            val spells = (1 shl 18) or (1 shl 19) or (1 shl 25) // spell filtering on, Combat hidden, resizing off
-            val player = h.player("n482${action.slot}", mapOf(SpellFilters.VARP to (spells or start)))
+            val spells = (1 shl 18) or (1 shl 19) or (1 shl 25) // spell filtering disabled, Combat hidden, resizing off
+            val player = h.player("n482${action.slot}", mapOf(SpellFilters.VARP to (spells or start)), osrsSwitches = true)
             click(player, action.slot)
             val after = player.varps.getState(SpellFilters.VARP)
             val want = SpellFilters.project(spells or start) or (1 shl action.bit)
@@ -51,7 +51,7 @@ class PrayerFiltersTests {
     fun `N482 the spell filters keep the prayer filter bits`() {
         val prayers = (1 shl 26) or (1 shl 29) or (1 shl 31)
         assertEquals(prayers, SpellFilters.project(prayers) and SpellFilters.PRAYER_MASK)
-        val player = h.player("n482spell", mapOf(SpellFilters.VARP to prayers))
+        val player = h.player("n482spell", mapOf(SpellFilters.VARP to prayers), osrsSwitches = true)
         player.attr[INTERACTING_OPT_ATTR] = 1
         player.attr[INTERACTING_SLOT_ATTR] = SpellFilters.Action.TOGGLE_FILTERING.slot
         assertTrue(h.world.plugins.executeButton(player, 192, 97))

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.hud
 
+import gg.rsmod.game.model.attr.MAGIC_IMBUE_ATTR
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
 import gg.rsmod.game.model.attr.FACING_PAWN_ATTR
@@ -21,6 +22,8 @@ import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.model.timer.VENGEANCE_COOLDOWN
+import gg.rsmod.plugins.content.magic.teleports.HomeTeleportSequence
+import gg.rsmod.plugins.content.magic.teleports.MinigameTeleport
 import gg.rsmod.plugins.content.mechanics.restoration.BoostedCombatStats
 import gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
 
@@ -62,7 +65,7 @@ object ClientHudSync {
 
     /** Fields of the `tmr` payload (ClientHud); the ones in [TIMER_FLAGS] are states compared exactly, the rest countdowns. */
     const val TIMER_FIELDS = 12
-    private val TIMER_FLAGS = setOf(0, 4, 5, 9)
+    private val TIMER_FLAGS = setOf(0, 4, 5, 9, 14)
 
     /** A fresh session (login / relog): the client starts empty, so everything is sent again. */
     fun reset(player: Player) {
@@ -130,6 +133,8 @@ object ClientHudSync {
      * numbers the timer plugins deal), ticks to that hit (the POISON_TIMER / VENOM_TIMER itself), antipoison and antivenom immunity,
      * burn stacks (= the next combined burn hit) and ticks to that hit (the Burns cycle driver), then ticks until regular poison
      * wears off (RuneLite Poison tooltip "Time until cure": the next hit, then one hit per 30 ticks for the hits left; venom never).
+     * Last the spells the book shows faded until they can be cast again (OSRS script 2614, SPELLBOOK-FILTER-OSRS/09): home teleport,
+     * minigame teleport (ticks) and Magic Imbue (active flag); Vengeance is the cooldown above.
      */
     fun timers(player: Player): IntArray {
         val venomTicks = player.attr[VENOM_TICKS_ELAPSED_ATTR]
@@ -167,6 +172,9 @@ object ClientHudSync {
             burns,
             burnNext,
             if (dot == 1) dotNext + poisonTicks!! * Poison.POISON_TICK_DELAY else 0,
+            remaining(player, HomeTeleportSequence.COOLDOWN_TIMER),
+            remaining(player, MinigameTeleport.TIMER),
+            if (player.attr[MAGIC_IMBUE_ATTR] == true) 1 else 0,
         )
     }
 

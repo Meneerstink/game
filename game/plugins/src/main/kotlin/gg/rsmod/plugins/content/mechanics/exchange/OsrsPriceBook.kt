@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.exchange
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.plugins.api.cfg.Items
 import java.io.File
 
 /**
@@ -31,7 +32,11 @@ class OsrsPriceBook(
 
     /** The OSRS price of [def], or null when OSRS has no such item (or no price for it). */
     fun price(def: ItemDef): Int? {
-        val osrsId = osrsIdOf(def)
+        val swapPrice = FREE_SWAP_PRICE[def.id]
+        val swapPriceName = swapPrice?.second
+        val osrsId =
+            if (swapPrice == null) osrsIdOf(def)
+            else idMap[swapPrice.first] ?: idByKey[OsrsGuidePrices.key(swapPrice.second)]
         if (osrsId != null) {
             val hour = hourly[osrsId]?.takeIf { it > 0 }
             val guided = osrsNames[osrsId]?.let { guide.price(it) }?.takeIf { it > 0 }
@@ -41,7 +46,7 @@ class OsrsPriceBook(
             guided?.let { return it }
             hour?.let { return it }
         }
-        return guide.price(def.name)?.takeIf { it > 0 }
+        return guide.price(swapPriceName ?: def.name)?.takeIf { it > 0 }
             ?: OsrsGuidePrices.RENAMED_IN_OSRS[def.id]?.let { guide.price(it) }?.takeIf { it > 0 }
     }
 
@@ -52,6 +57,16 @@ class OsrsPriceBook(
     ): OsrsPriceBook = OsrsPriceBook(hourly + newer, idMap, osrsNames, guide, newLabel)
 
     companion object {
+        /**
+         * NACHT-SCEPTRE-DISMANTLE: "Swap" between the two modes of an uncharged revenant sceptre is free, so the autocast mode takes the
+         * price (id, OSRS name) of the regular one. With a price each, the cheap mode was bought from the house and sold as the dear one.
+         */
+        private val FREE_SWAP_PRICE =
+            mapOf(
+                Items.THAMMARONS_SCEPTRE_AU to (Items.THAMMARONS_SCEPTRE_U to "Thammaron's sceptre (u)"),
+                Items.ACCURSED_SCEPTRE_AU to (Items.ACCURSED_SCEPTRE_U to "Accursed sceptre (u)"),
+            )
+
         /** The data checked in under `data/cfg/ge`: the first-boot / offline prices, and the runtime file [OsrsPriceSync] writes on top. */
         fun checkedIn(runtime: File? = null): OsrsPriceBook {
             val ids = readIntMap(OsrsGuidePrices.dataFile("osrs-item-id-map.json"))

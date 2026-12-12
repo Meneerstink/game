@@ -337,7 +337,7 @@ object DiaryTasks {
         t(W, Tier.MEDIUM, 5, "Chop and burn some teak logs on Ape Atoll.", Steps(listOf(Gain(s("Teak logs"), APE_ATOLL), Burn(s("Teak logs"), APE_ATOLL))), "Woodcutting 35, Firemaking 35")
         t(W, Tier.MEDIUM, 6, "Complete an intermediate game of Pest Control.", Ev("pest_control:intermediate"), "Combat 70")
         t(W, Tier.MEDIUM, 7, "Travel to the Feldip Hills by Gnome Glider.", Tele(FELDIP))
-        t(W, Tier.MEDIUM, 8, "Catch 125 chinchompas.", Gain(s("Chinchompa", "Red chinchompa"), count = 125), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 125 kills.")
+        t(W, Tier.MEDIUM, 8, "Catch 125 chinchompas.", Ev("hunt:grey chinchompa", count = 125, alternateKey = "hunt:red chinchompa"), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 125 kills.")
         t(W, Tier.MEDIUM, 9, "Climb the rocks shortcut at Eagles' Peak.", Ev("shortcut:eagles peak"), "Agility 25", osrs = "Travel from Eagles' Peak to the Feldip Hills by Eagle.")
         t(W, Tier.MEDIUM, 10, "Make a Chocolate Bomb at the Grand Tree.", Gain(s("Chocolate bomb"), GNOME), "Cooking 42")
         t(W, Tier.MEDIUM, 11, "Fletch a Willow longbow in the Gnome Stronghold.", Gain(s("Willow longbow (u)"), GNOME), "Fletching 40", osrs = "Complete a delivery for the Gnome Restaurant.")
@@ -351,7 +351,7 @@ object DiaryTasks {
         t(W, Tier.HARD, 6, "Chop and burn some Mahogany logs on Ape Atoll.", Steps(listOf(Gain(s("Mahogany logs"), APE_ATOLL), Burn(s("Mahogany logs"), APE_ATOLL))), "Woodcutting 50, Firemaking 50")
         t(W, Tier.HARD, 7, "Mine some Adamantite ore in Tirannwn.", Gain(s("Adamantite ore"), TIRANNWN), "Mining 70")
         t(W, Tier.HARD, 8, "Check the health of your Palm tree in Lletya.", Xp(Skills.FARMING, LLETYA), "Farming 68")
-        t(W, Tier.HARD, 9, "Catch 300 chinchompas.", Gain(s("Chinchompa", "Red chinchompa"), count = 300), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 300 kills.")
+        t(W, Tier.HARD, 9, "Catch 300 chinchompas.", Ev("hunt:grey chinchompa", count = 300, alternateKey = "hunt:red chinchompa"), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 300 kills.")
         t(W, Tier.HARD, 10, "Build an Isafdar painting in your POH Quest hall.", Ev("poh_build:isafdar (painting)"), "Construction 65")
         t(W, Tier.HARD, 11, "Kill a Tormented demon.", Kill(s("Tormented demon")), osrs = "Kill Zulrah.")
         t(W, Tier.HARD, 12, "Teleport to Ape Atoll.", Tele(APE_ATOLL), "Magic 64")
@@ -361,7 +361,7 @@ object DiaryTasks {
         t(W, Tier.ELITE, 3, "Have Prissy Scilla protect your Magic tree.", Ev("farming_protect:magic", GNOME), "Farming 75")
         t(W, Tier.ELITE, 4, "Use the Elven overpass advanced cliffside shortcut.", Ev("shortcut:elven overpass advanced"), "Agility 85")
         t(W, Tier.ELITE, 5, "Equip any complete void set.", Enter(null) { voidSet(it) }, "Combat 40, Attack 42, Strength 42, Defence 42, Hitpoints 42, Ranged 42, Magic 42, Prayer 22")
-        t(W, Tier.ELITE, 6, "Catch 1,000 chinchompas.", Gain(s("Chinchompa", "Red chinchompa"), count = 1000), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills.")
+        t(W, Tier.ELITE, 6, "Catch 1,000 chinchompas.", Ev("hunt:grey chinchompa", count = 1000, alternateKey = "hunt:red chinchompa"), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills.")
         t(W, Tier.ELITE, 7, "Pickpocket an Elf.", Ev("pickpocket:elf"), "Thieving 85")
 
         val D = Diary.WILDERNESS
@@ -409,7 +409,7 @@ object DiaryTasks {
         // ---------------------------------------------------------------------------------------------------- VARROCK (D5, 27-11)
         val V = Diary.VARROCK
         val sk = Skills
-        t(V, Tier.EASY, 1, "Browse Thessalia's store.", Talk(s("Thessalia"), VARROCK))
+        t(V, Tier.EASY, 1, "Browse Thessalia's store.", Ev("shop:thessalia's fine clothes", VARROCK))
         t(V, Tier.EASY, 2, "Have Aubury teleport you to the Essence mine.", Tele(ESSENCE_MINE, from = VARROCK))
         t(V, Tier.EASY, 3, "Mine some Iron in the south-east mining patch near Varrock.", Gain(s("Iron ore"), VARROCK_SE_MINE), "Mining 15")
         t(V, Tier.EASY, 4, "Make a normal plank at the Sawmill.", Gain(s("Plank"), SAWMILL))
@@ -474,7 +474,7 @@ object DiaryTasks {
         t(A, Tier.EASY, 6, "Enter the Combat Training Camp north of W. Ardougne.", Enter(COMBAT_CAMP))
         t(A, Tier.EASY, 7, "Have Tindel Marchant identify a Rusted Sword for you.", Ev("tindel:identify"))
         t(A, Tier.EASY, 8, "Use the Ardougne Lever to teleport to the Wilderness.", Tele(LEVER, from = ARD_EAST))
-        t(A, Tier.EASY, 9, "View Aleck's Hunter Emporium.", Talk(s("Aleck")))
+        t(A, Tier.EASY, 9, "View Aleck's Hunter Emporium.", Ev("shop:aleck's hunter emporium"))
         t(A, Tier.EASY, 10, "Steal some silk from the Ardougne market.", Gain(s("Silk"), ARD_MARKET, skill = sk.THIEVING), "Thieving 20",
             osrs = "Check what pets you have insured with Probita in Ardougne.")
         t(A, Tier.MEDIUM, 1, "Enter the Unicorn pen in Ardougne zoo using Fairy rings.", Tele(ARD_ZOO_UNICORNS))
@@ -533,8 +533,8 @@ object DiaryTasks {
                 (p.equipment.contains(I.PROSELYTE_CUISSE) || p.equipment.contains(I.PROSELYTE_TASSET)) }
         t(F, Tier.EASY, 1, "Find out what your family crest is from Sir Renitee.", Ev("crest:asked"), "Construction 16")
         t(F, Tier.EASY, 2, "Climb over the western Falador wall.", Trigger.Xp(Skills.AGILITY, FALADOR_WEST_WALL), "Agility 5")
-        t(F, Tier.EASY, 3, "Browse Sarah's farm shop.", Talk(s("Sarah")))
-        t(F, Tier.EASY, 4, "Get a Haircut or a Shave from the Falador Hairdresser.", Talk(s("Hairdresser"), FALADOR))
+        t(F, Tier.EASY, 3, "Browse Sarah's farm shop.", Ev("shop:sarah's farming store"))
+        t(F, Tier.EASY, 4, "Get a Haircut or a Shave from the Falador Hairdresser.", Ev("hairdresser:cut", FALADOR))
         t(F, Tier.EASY, 5, "Fill a bucket from the pump north of Falador west bank.", Gain(s("Bucket of water"), FALADOR_PUMP))
         t(F, Tier.EASY, 6, "Kill a duck in Falador Park.", Kill(s("Duck", "Drake"), FALADOR_PARK))
         t(F, Tier.EASY, 7, "Make a mind tiara.", Gain(s("Mind tiara"), skill = sk.RUNECRAFTING))
@@ -592,7 +592,7 @@ object DiaryTasks {
         t(L, Tier.EASY, 2, "Slay a Cave bug beneath Lumbridge Swamp.", Kill(s("Cave bug"), LUMBRIDGE_SWAMP_CAVES), "Slayer 7")
         t(L, Tier.EASY, 3, "Have Sedridor teleport you to the Rune essence mine.", Tele(RUNE_ESS_MINE))
         t(L, Tier.EASY, 4, "Craft some water runes from Essence.", Gain(s("Water rune"), skill = sk.RUNECRAFTING), "Runecrafting 5")
-        t(L, Tier.EASY, 5, "Learn your age from Hans in Lumbridge.", Talk(s("Hans"), LUMBRIDGE))
+        t(L, Tier.EASY, 5, "Learn your age from Hans in Lumbridge.", Ev("hans:age", LUMBRIDGE))
         t(L, Tier.EASY, 6, "Pickpocket a man or woman in Lumbridge.", Trigger.Xp(Skills.THIEVING, LUMBRIDGE))
         t(L, Tier.EASY, 7, "Chop and burn some oak logs in Lumbridge.",
             Steps(listOf(Gain(s("Oak logs"), LUMBRIDGE, skill = sk.WOODCUTTING), Burn(s("Oak logs"), LUMBRIDGE))), "Woodcutting 15, Firemaking 15")
@@ -706,7 +706,7 @@ object DiaryTasks {
             osrs = "Cook a thin Snail on the Port Phasmatys range.")
         t(MO, Tier.EASY, 3, "Get a slayer task from Mazchna.", Ev("slayer_task:mazchna"))
         t(MO, Tier.EASY, 4, "Kill a Banshee in the Slayer Tower.", Kill(s("Banshee"), SLAYER_TOWER), "Slayer 15")
-        t(MO, Tier.EASY, 5, "Have Sbott in Canifis tan something for you.", Talk(s("Sbott")))
+        t(MO, Tier.EASY, 5, "Have Sbott in Canifis tan something for you.", Ev("sbott:tan"))
         t(MO, Tier.EASY, 6, "Enter Mort Myre Swamp.", Enter(MORT_MYRE))
         t(MO, Tier.EASY, 7, "Kill a Ghoul.", Kill(s("Ghoul")))
         t(MO, Tier.EASY, 8, "Place a Scarecrow in the Morytania flower patch.", Ev("plant:scarecrow", MORYTANIA_FARM), "Farming 23")
@@ -765,8 +765,8 @@ object DiaryTasks {
         t(DE, Tier.EASY, 7, "Kill a Kalphite Worker in the Kalphite Hive.", Kill(s("Kalphite worker"), KALPHITE_HIVE),
             osrs = "Collect 5 Potato Cactus from the Kalphite Hive.")
         t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Talk(s("Simon Templeton")))
-        t(DE, Tier.EASY, 9, "Trade with the Bedabin Nomad.", Talk(s("Bedabin Nomad")), osrs = "Open the Sarcophagus in the first room of Pyramid Plunder.")
-        t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Talk(s("Shantay")), osrs = "Cut a desert cactus open to fill a waterskin.")
+        t(DE, Tier.EASY, 9, "Trade with the Bedabin Nomad.", Ev("shop:bebadin village bartering", BEDABIN), osrs = "Open the Sarcophagus in the first room of Pyramid Plunder.")
+        t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Ev("shop:shantay pass shop"), osrs = "Cut a desert cactus open to fill a waterskin.")
         t(DE, Tier.EASY, 11, "Travel from the Shantay Pass to Pollnivneach by Magic Carpet.", Tele(POLLNIVNEACH, from = SHANTAY_PASS))
         t(DE, Tier.MEDIUM, 1, "Climb to the summit of the Agility Pyramid.", Gain(s("Pyramid top")), "Agility 30")
         t(DE, Tier.MEDIUM, 2, "Slay a desert lizard.", Kill(s("Desert lizard", "Lizard")), "Slayer 22")
@@ -804,11 +804,11 @@ object DiaryTasks {
         // ------------------------------------------------------------------------------------------------------- FREMENNIK (D5, 27-11)
         val FR = Diary.FREMENNIK
         t(FR, Tier.EASY, 1, "Catch a fish in Rellekka.", Trigger.Xp(Skills.FISHING, RELLEKKA), osrs = "Catch a Cerulean twitch.")
-        t(FR, Tier.EASY, 2, "Change your boots at Yrsa's Shoe Store.", Talk(s("Yrsa"), RELLEKKA))
+        t(FR, Tier.EASY, 2, "Change your boots at Yrsa's Shoe Store.", Ev("shop:yrsa's accoutrements", RELLEKKA))
         t(FR, Tier.EASY, 3, "Kill 5 Rock crabs.", Steps(List(5) { Kill(s("Rock crab"), FREM_PROVINCE) }))
         t(FR, Tier.EASY, 4, "Craft a tiara from scratch in Rellekka.", Steps(listOf(Gain(s("Silver ore"), RELLEKKA, skill = sk.MINING),
             Gain(s("Silver bar"), RELLEKKA, skill = sk.SMITHING), Gain(s("Tiara"), RELLEKKA, skill = sk.CRAFTING))), "Mining 20, Smithing 20, Crafting 23")
-        t(FR, Tier.EASY, 5, "Browse the Stonemasons shop.", Talk(s("Stonemason"), KELDAGRIM))
+        t(FR, Tier.EASY, 5, "Browse the Stonemasons shop.", Ev("shop:keldagrim stonemason", KELDAGRIM))
         t(FR, Tier.EASY, 6, "Collect 5 Snape grass on Waterbirth Island.", Gain(s("Snape grass"), WATERBIRTH, count = 5))
         t(FR, Tier.EASY, 7, "Steal from the Keldagrim crafting or baker's stall.", Trigger.Xp(Skills.THIEVING, KELDAGRIM), "Thieving 5")
         t(FR, Tier.EASY, 8, "Fill a bucket with water at the Rellekka well.", Gain(s("Bucket of water"), RELLEKKA))
