@@ -236,12 +236,18 @@ object PyramidPlunder {
             award(player, PlunderRules.containerArtefact(run.room, chest = false, { bound -> player.world.pick(bound) }))
             return
         }
+        val low = 80 - PlunderRules.thievingLevel(run.room)
+        val strength = player.skills.getCurrentLevel(Skills.STRENGTH)
+        if (PlunderRules.successThreshold(strength, low, low + 190) <= 0) {
+            player.message("You are not strong enough to open the sarcophagus.")
+            return
+        }
         schedule(player, run, animation = 4345, ticks = 5) {
             if (rollSceptre(player, run)) return@schedule
-            val low = 80 - PlunderRules.thievingLevel(run.room)
-            val strength = player.skills.getCurrentLevel(Skills.STRENGTH)
-            if (!PlunderRules.roll(strength, low, low + 190, { bound -> player.world.pick(bound) })) {
+            val currentStrength = player.skills.getCurrentLevel(Skills.STRENGTH)
+            if (!PlunderRules.roll(currentStrength, low, low + 190, { bound -> player.world.pick(bound) })) {
                 player.message("You fail to open the sarcophagus.")
+                sarcophagus(player)
                 return@schedule
             }
             player.setVarbit(SARCOPHAGUS_VARBIT, 1)
@@ -306,7 +312,7 @@ object PyramidPlunder {
 
     private fun levelGate(player: Player, room: Int): Boolean {
         val level = PlunderRules.thievingLevel(room)
-        if (thieving(player) >= level) return true
+        if (player.skills.getMaxLevel(Skills.THIEVING) >= level) return true
         player.message("You need a Thieving level of $level to enter.")
         return false
     }
