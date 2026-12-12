@@ -78,6 +78,10 @@ class StaffCommandsTests {
 
         val adminMenus = source.substringAfter("suspend fun QueueTask.crownMenu()")
             .substringBefore("suspend fun QueueTask.moderatorCrownMenu()")
+        val beforeAdminOptions = adminMenus.substringBefore("val choice")
+        assertTrue(beforeAdminOptions.contains("if (!CrownOfHelios.isAdmin(player))"))
+        assertTrue(beforeAdminOptions.contains("if (CrownOfHelios.canUseCrown(player)) moderatorCrownMenu()"))
+        assertTrue(beforeAdminOptions.contains("return"))
         assertTrue(adminMenus.contains("4 -> moreMenu()"))
         assertTrue(adminMenus.contains("3 -> playerManagementMenu()"))
         val adminPlayerManagement = source.substringAfter("suspend fun QueueTask.playerManagementMenu()")
