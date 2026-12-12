@@ -62,6 +62,7 @@ class NewPlayerFoundationTests {
     @Test
     fun `the helper sends players to the world start instead of the shared hall NPC`() {
         val player = Account(isNew = true).player
+        gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.setTestOpen(player, MurderMystery.slot, true)
         val starts = listOf(
             Triple(DesertTreasure, Npcs.ARCHAEOLOGIST, Tile(3178, 3043, 0)),
             Triple(LunarDiplomacy, Npcs.LOKAR_SEARUNNER, Tile(2620, 3687, 0)),

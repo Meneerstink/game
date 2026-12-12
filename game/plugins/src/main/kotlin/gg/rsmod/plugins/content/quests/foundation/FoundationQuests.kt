@@ -1650,6 +1650,9 @@ object FoundationQuests {
     internal fun canStartAt(quest: ShortQuest, tile: Tile): Boolean =
         quest !in worldStartPosts || quest.startLocation?.isWithinRadius(tile, 8) == true
 
+    internal fun hallQuestNpc(quest: ShortQuest): Int =
+        if (quest == LunarDiplomacy) Npcs.ONEIROMANCER else quest.startNpc
+
     /**
      * The quest part of a conversation with [npc]: starting a quest, doing the open step, or a reminder with the offer to
      * travel. Returns false when [npc] has nothing to say about any foundation quest (or the player picked "Something
@@ -1666,7 +1669,7 @@ object FoundationQuests {
                 if (quest.startNpc == npc && canStartAt(quest, player.tile)) {
                     actions += Action("${quest.name}.") { runStart(this, quest) }
                 } else if (quest in worldStartPosts && QuestHelperPanel.inHall(player) && player.tile.height > 0 &&
-                    (quest.startNpc == npc || quest == LunarDiplomacy && npc == Npcs.ONEIROMANCER)
+                    hallQuestNpc(quest) == npc
                 ) {
                     actions += Action("${quest.name}.") {
                         chatNpc("Ask the Quest Tutor where to start ${quest.name}.")
