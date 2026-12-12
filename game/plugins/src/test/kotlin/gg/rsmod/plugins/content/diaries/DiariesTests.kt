@@ -398,6 +398,69 @@ class DiariesTests {
     }
 
     @Test
+    fun `Falador Hairdresser counts once after a haircut or shave`() =
+        assertServiceCredit("FAL_EA4", "Hairdresser", Tile(2944, 3379, 0), "hairdresser:cut")
+
+    @Test
+    fun `Lumbridge Hans counts once when he tells the player their age`() =
+        assertServiceCredit("LUM_EA5", "Hans", Tile(3219, 3227, 0), "hans:age")
+
+    @Test
+    fun `Morytania Sbott counts once after tanning a hide`() =
+        assertServiceCredit("MOR_EA5", "Sbott", Tile(3490, 3503, 0), "sbott:tan")
+
+    @Test
+    fun `Desert Bedabin Nomad counts once when the shop opens`() =
+        assertShopCredit("DES_EA9", "Bedabin Nomad", Tile(3160, 3039, 0), "Bebadin Village Bartering")
+
+    @Test
+    fun `Fremennik Yrsa counts once when her shop opens`() =
+        assertShopCredit("FRE_EA2", "Yrsa", Tile(2625, 3675, 0), "Yrsa's Accoutrements")
+
+    private fun greet(npcName: String, tile: Tile) {
+        trackProductionAt(tile)
+        val npc = mockk<Npc>(relaxed = true)
+        every { npc.tile } returns tile
+        every { npc.def.name } returns npcName
+        attr[INTERACTING_NPC_ATTR] = WeakReference(npc)
+        Diaries.tick(player)
+    }
+
+    private fun assertServiceCredit(taskId: String, npcName: String, tile: Tile, event: String) {
+        greet(npcName, tile)
+        assertFalse(Diaries.isDone(player, taskId))
+        assertOneCredit(taskId) { Diaries.event(player, event) }
+    }
+
+    private fun assertShopCredit(taskId: String, npcName: String, tile: Tile, shopName: String) {
+        greet(npcName, tile)
+        assertFalse(Diaries.isDone(player, taskId))
+        val shop = mockk<Shop>()
+        every { shop.name } returns shopName
+        attr[CURRENT_SHOP_ATTR] = shop
+        every { player.interfaces.isVisible(620) } returns false
+        Diaries.tick(player)
+        assertFalse(Diaries.isDone(player, taskId))
+
+        assertOneCredit(taskId) {
+            every { player.interfaces.isVisible(620) } returns true
+            Diaries.tick(player)
+            every { player.interfaces.isVisible(620) } returns false
+            Diaries.tick(player)
+        }
+    }
+
+    private fun assertOneCredit(taskId: String, performService: () -> Unit) {
+        val task = Diaries.TASKS.first { it.id == taskId }
+        val before = Diaries.doneCount(player, task.diary, task.tier)
+        performService()
+        assertTrue(Diaries.isDone(player, taskId))
+        assertEquals(before + 1, Diaries.doneCount(player, task.diary, task.tier))
+        performService()
+        assertEquals(before + 1, Diaries.doneCount(player, task.diary, task.tier))
+    }
+
+    @Test
     fun `DIARY-MELDING-TELEPORT - a staff command move is no 'Teleport to Falador', a real jump still is`() {
         val task = Diaries.TASKS.first { it.diary == Diary.FALADOR && it.tier == Tier.MEDIUM && it.text.startsWith("Teleport to Falador") }
         val skills = mockk<gg.rsmod.game.model.skill.SkillSet>()

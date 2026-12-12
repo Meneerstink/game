@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.mechanics.identitykit
 
 import gg.rsmod.game.fs.def.EnumDef.Companion.FEMALE_HAIR_STRUCT
 import gg.rsmod.game.fs.def.EnumDef.Companion.MALE_HAIR_STRUCT
+import gg.rsmod.plugins.content.diaries.Diaries
 
 /**
  * @author Alycia <https://github.com/alycii>
@@ -114,8 +115,13 @@ on_button(interfaceId = 309, component = 16) {
  * Handle confirming the appearance
  */
 on_button(interfaceId = 309, component = 18) {
+    val oldHair = player.appearance.looks[HAIR_PART]
+    val oldBeard = player.appearance.looks[BEARD_PART]
     player.closeInterface(dest = InterfaceDestination.MAIN_SCREEN)
     setAppearance(player)
+    if (player.appearance.looks[HAIR_PART] != oldHair || player.appearance.looks[BEARD_PART] != oldBeard) {
+        Diaries.event(player, "hairdresser:cut")
+    }
     player.queue {
         chatNpc("Hope you like the new do!", npc = Npcs.HAIRDRESSER)
     }
