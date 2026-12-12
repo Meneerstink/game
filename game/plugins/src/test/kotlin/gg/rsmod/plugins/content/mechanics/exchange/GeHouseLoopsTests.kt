@@ -104,6 +104,22 @@ class GeHouseLoopsTests {
     }
 
     @Test
+    fun `buying a cheap Armadyl helm variant cannot pay through Pikkupstix`() {
+        val enchanted = GeHouseQuote(20_000, 20_000)
+        val base = GeHouseQuote(8_089_883, 8_089_883)
+        for (item in listOf(Items.ARMADYL_HELMET_E, Items.ARMADYL_HELMET_CHARGED)) {
+            val quote = GeHouseLoops.bound(item, enchanted) { id ->
+                when (id) {
+                    Items.ARMADYL_HELMET -> base
+                    Items.ARMADYL_HELMET_E -> enchanted
+                    else -> null
+                }
+            }
+            assertEquals(base.bid, quote.ask)
+        }
+    }
+
+    @Test
     fun `trident of the seas full uncharges into the uncharged trident and 2500 charges of runes`() {
         val routes = GeHouseLoops.routesOf(Items.TRIDENT_OF_THE_SEAS_FULL)
         val uncharge = routes.single { it.breaks }
