@@ -9,6 +9,8 @@ import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.TaskPriority
+import gg.rsmod.game.model.queue.impl.WorldQueueTaskSet
 import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
 import gg.rsmod.plugins.api.ext.message
 import io.mockk.every
@@ -73,6 +75,23 @@ class MageArenaIIGuardianMechanicsTests {
         verify(exactly = 4) { MageArenaIIEncounter["summonHealer"](npc, p, any<MageArenaIIEncounter.State>()) }
     }
 
+    @Test fun `derwens healer waits outside his combat queue`() {
+        val p = player(Tile(3210, 3900))
+        val (npc, _) = guardian(MageArenaII.God.GUTHIX, p)
+        every { MageArenaIIEncounter["summonHealer"](any<Npc>(), any<Pawn>(), any<MageArenaIIEncounter.State>()) } answers { callOriginal() }
+        every { world.random(2..4) } returns 2
+        mockkObject(MageArenaAssets)
+        try {
+            every { MageArenaAssets.spotanim(MageArenaIIEncounter.HEALER_PROJ) } returns null
+            every { MageArenaAssets.npc(MageArenaIIEncounter.HEALER) } returns 15234
+            MageArenaIIEncounter.attack(npc, p)
+            MageArenaIIEncounter.attack(npc, p)
+            verify(exactly = 1) { world.queue(any()) }
+        } finally {
+            unmockkObject(MageArenaAssets)
+        }
+    }
+
     @Test fun `a bound player beside justiciar is struck by the sword every 3 ticks`() {
         val p = player(Tile(3201, 3900))
         val (npc, state) = guardian(MageArenaII.God.SARADOMIN, p)
@@ -122,6 +141,10 @@ class MageArenaIIGuardianMechanicsTests {
     /** MA-NIET-GETEST 12 rest (nachtrun 02-12). Wiki Derwen: his energy balls heal him 5 'every few seconds' (rsprox: every 10 ticks). */
     @Test fun `derwen's healing ball appears 3 ticks after the cast and heals him 5 every 10 ticks`() {
         every { MageArenaIIEncounter["summonHealer"](any<Npc>(), any<Pawn>(), any<MageArenaIIEncounter.State>()) } answers { callOriginal() }
+        val worldTasks = WorldQueueTaskSet()
+        every { world.queue(any()) } answers {
+            worldTasks.queue(world, kotlinx.coroutines.Dispatchers.Unconfined, TaskPriority.STANDARD, firstArg())
+        }
         val spawned = mutableListOf<Npc>()
         every { world.spawn(any<Npc>()) } answers { firstArg<Npc>().also { it.index = 50 + spawned.size; spawned += it }; true }
         val p = player(Tile(3206, 3900))
@@ -132,9 +155,8 @@ class MageArenaIIGuardianMechanicsTests {
         npc.setCurrentLifepoints(max - 12)
         MageArenaIIEncounter::class.java.getDeclaredMethod("summonHealer", Npc::class.java, Pawn::class.java, MageArenaIIEncounter.State::class.java)
             .apply { isAccessible = true }.invoke(MageArenaIIEncounter, npc, p, state)
-        val q = Npc::class.java.methods.first { it.name.startsWith("getQueues") }.invoke(npc) as gg.rsmod.game.model.queue.QueueTaskSet
         var cycles = 0
-        fun until(cond: () -> Boolean): Int { val start = cycles; while (!cond() && cycles < 60) { q.cycle(); cycles++ }; return cycles - start }
+        fun until(cond: () -> Boolean): Int { val start = cycles; while (!cond() && cycles < 60) { worldTasks.cycle(); cycles++ }; return cycles - start }
         val toBall = until { spawned.isNotEmpty() }
         kotlin.test.assertTrue(toBall in 3..4, "the ball lands about 3 ticks after the cast (was $toBall)")
         assertEquals(1, state.healers.size)
