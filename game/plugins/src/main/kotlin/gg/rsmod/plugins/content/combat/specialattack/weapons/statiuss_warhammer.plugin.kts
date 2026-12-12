@@ -19,7 +19,8 @@ SpecialAttacks.register(35, Items.STATIUSS_WARHAMMER, Items.STATIUS_WARHAMMER_DE
     val victim = target
     player.animate(Anims.STATIUSS_WARHAMMER_SPECIAL)
     player.graphic(Gfx.STATIUSS_WARHAMMER_SPECIAL, 0, 0)
-    player.playSound(Sfx.SHATTER)
+    // Darkan and 2009scape use this cue for Smash with sequence 10505 and spot 1840.
+    player.playSound(Sfx.TZHAAR_KET_OM_CRUSH)
 
     val normalMax = MeleeCombatFormula.getMaxHit(player, victim)
     val minHit = normalMax * 0.25

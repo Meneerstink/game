@@ -20,6 +20,7 @@ import gg.rsmod.game.model.instance.InstancedMapAttribute
 import gg.rsmod.game.model.instance.InstancedMapConfiguration
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.cfg.Objs
+import gg.rsmod.plugins.content.mechanics.music.RegionMusicService
 
 /**
  * Owner request 2026-09-19: a player-owned house reached with a house teleport tab, holding a rejuvenation pool, a
@@ -361,6 +362,7 @@ object PlayerHouse {
             return false
         }
         player.moveTo(arrival)
+        player.world.getService(RegionMusicService::class.java)?.playHouseMusic(player)
         worldMapHere(player)
         gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance.clear(player)
         return true
@@ -733,6 +735,8 @@ object PlayerHouse {
      */
     private fun recordAt(tile: Tile): HouseRecord? = houses.firstOrNull { it.map.area.contains(tile) && it.world.instanceAllocator.getMap(tile) === it.map }
 
+    fun isInHouse(player: Player): Boolean = recordAt(player.tile)?.world === player.world
+
     /** The room [tile] is in, inside a live house. */
     fun roomAt(tile: Tile): Room? {
         val record = recordAt(tile) ?: return null
@@ -985,6 +989,8 @@ object PlayerHouse {
     ): Npc {
         val dummy = Npc(variant.npc, tile, world)
         dummy.walkRadius = 0
+        // Swap is an NPC interaction, but the dummy is furniture and must not turn toward the player.
+        dummy.static = true
         world.spawn(dummy)
         // A combat dummy never fights back (the generic retaliation needs lock.canAttack()) and never dies.
         dummy.lock = LockState.FULL

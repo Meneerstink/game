@@ -5,8 +5,15 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import gg.rsmod.game.Server
 import gg.rsmod.game.fs.def.EnumDef
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.service.Service
+import gg.rsmod.plugins.api.cfg.Varbits
 import gg.rsmod.plugins.api.cfg.Varps
+import gg.rsmod.plugins.api.ext.getVarbit
+import gg.rsmod.plugins.api.ext.playSong
+import gg.rsmod.plugins.api.ext.unlockSong
+import gg.rsmod.plugins.content.areas.poh.PlayerHouse
+import gg.rsmod.plugins.content.areas.watson.MimicEncounter
 import gg.rsmod.util.ServerProperties
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import mu.KLogging
@@ -14,6 +21,16 @@ import java.io.File
 import java.io.FileNotFoundException
 
 class RegionMusicService : Service {
+    private val houseTrackIndex = 385
+
+    fun playHouseMusic(player: Player) {
+        player.unlockSong(houseTrackIndex)
+        if (player.getVarbit(Varbits.TOGGLE_PLAYLIST) == 1) return
+        val group = player.world.definitions.get(EnumDef::class.java, 1351).getInt(houseTrackIndex)
+        val name = player.world.definitions.get(EnumDef::class.java, 1345).getString(houseTrackIndex)
+        player.playSong(group, name)
+    }
+
     val musicTrackList = ObjectArrayList<MusicTrack>()
     val musicTrackVarps =
         arrayOf(
@@ -67,9 +84,11 @@ class RegionMusicService : Service {
     )
 
     /** Resolve copied rooms for every automatic play, including on_song_end (ToA has twelve source squares). */
-    fun tracksAt(player: gg.rsmod.game.model.entity.Player): List<MusicTrack> {
+    fun tracksAt(player: Player): List<MusicTrack> {
+        // A house combines room templates from different source squares and styles.
+        if (PlayerHouse.isInHouse(player)) return musicTrackList.filter { it.index == houseTrackIndex }
         val tile = player.world.instanceAllocator.getMap(player.tile)?.sourceTile(player.tile) ?: player.tile
-        return musicTrackList.filter { track -> track.areas.any { area ->
+        return musicTrackList.filter { track -> (track.name != "box_of_delights" || MimicEncounter.inArena(player)) && track.areas.any { area ->
             area.region == tile.regionId || (area.x.isNotEmpty() &&
                 gg.rsmod.game.model.SimplePolygonArea((area.x zip area.y).map { (x, z) -> gg.rsmod.game.model.Tile(x, z) }.toTypedArray()).containsTile(tile))
         } }

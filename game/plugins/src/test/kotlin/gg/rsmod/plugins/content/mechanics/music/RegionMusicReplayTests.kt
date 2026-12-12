@@ -55,4 +55,20 @@ class RegionMusicReplayTests {
             listOf(RegionMusicService.MusicTrackArea(region = player.tile.regionId)), -1, 0))
         assertEquals(listOf("outside"), service.tracksAt(player).map { it.name })
     }
+
+    @Test fun `reusing the Mimic source square does not select Box of Delights outside the arena`() {
+        val world = mockk<World>(relaxed = true)
+        val player = mockk<Player>()
+        val map = mockk<InstancedMap>()
+        val source = Tile(1040, 4112, 1)
+        every { player.world } returns world
+        every { player.tile } returns Tile(6400, 0, 1)
+        every { world.instanceAllocator.getMap(player.tile) } returns map
+        every { map.sourceTile(player.tile) } returns source
+        val service = RegionMusicService()
+        service.musicTrackList.add(RegionMusicService.MusicTrack("box_of_delights", 1032,
+            listOf(RegionMusicService.MusicTrackArea(region = source.regionId)), -1, 0))
+
+        assertTrue(service.tracksAt(player).isEmpty())
+    }
 }
