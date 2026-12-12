@@ -65,7 +65,6 @@ spawn_npc(npc = Npcs.TEACHER_AND_PUPIL_5947, x = 3260, z = 3452, direction = Dir
 spawn_npc(npc = Npcs.TEACHER_AND_PUPIL_5947, x = 3261, z = 3451, height = 2, direction = Direction.NORTH_WEST)
 spawn_npc(npc = Npcs.SCHOOLGIRL_5984, x = 3263, z = 3452, direction = Direction.NORTH_WEST)
 spawn_npc(npc = Npcs.TOWN_CRIER, x = 3254, z = 3427, walkRadius = 5, direction = Direction.NORTH)
-spawn_npc(npc = Npcs.XUAN, x = 3208, z = 3433, direction = Direction.SOUTH_WEST)
 spawn_npc(npc = Npcs.URIST_LORIC, x = 3222, z = 3424, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.IFFIE, x = 3204, z = 3419, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.HERALD_OF_VARROCK, x = 3240, z = 3433, direction = Direction.SOUTH_EAST, static = true)
