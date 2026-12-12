@@ -800,6 +800,7 @@ object Barrows {
         // N104: the Collection Log (one route for every reward; it sends the OSRS "New item added" line), then the chest's own
         // record, which the log also reads.
         runCatching { gg.rsmod.plugins.content.quests.tab.CollectionLog.record(player, "barrows", items.map { it.id to it.amount }) }
+        runCatching { gg.rsmod.plugins.content.mechanics.hud.LootTracker.event(player, "Barrows", items) }
         newCollectionLogItems(player, items)
         runCatching { gg.rsmod.plugins.content.quests.tab.DeadmanTasks.onBarrowsChest(player) }
         // PROJECT48 X6: His Faithful Servants - the strange icon lies in the chest while the quest is open.

@@ -150,6 +150,8 @@ object CoxRewards {
     fun open(player: Player) {
         val iface = CoxInterfaces.of(CoxInterfaces.REWARDS) ?: return
         player.openInterface(iface, InterfaceDestination.MAIN_SCREEN)
+        gg.rsmod.plugins.content.mechanics.hud.LootTracker.raid(player, "Chambers of Xeric", "cox:${player.attr[COMPLETIONS] ?: 0}",
+            pending[player.username.lowercase()].orEmpty().map { gg.rsmod.game.model.item.Item(it.item, it.amount) })
         // RAID-REWARDS-OPTIES: without IF_SETEVENTS the client shows no Take / Examine on the items (OSRS raids_rewards_drawitem 1582).
         (FIRST_SLOT until FIRST_SLOT + SLOTS).plus(BOOK).forEach { player.setInterfaceEvents(iface, it, -1..-1, OP_TAKE or OP_EXAMINE) }
         listOf(CLOSE, TAKE_ALL).forEach { player.setInterfaceEvents(iface, it, -1..-1, OP_TAKE) }

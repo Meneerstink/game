@@ -216,12 +216,22 @@ object ClientHudConfig {
             bool("zoom.invertPitch", false),
             // Minimap (RuneLite MinimapConfig): "Zoom" - mouse wheel over the minimap; right-click resets.
             bool("minimap.zoom", true),
+            // RUNELITE-GELIJK-1212/03: "Hide minimap" and the dot colours; RuneLite's Color items have no default, alpha 00 = not picked.
+            bool("minimap.hideMinimap", false),
+            color("minimap.item", "00000000"),
+            color("minimap.npc", "00000000"),
+            color("minimap.player", "00000000"),
+            color("minimap.friend", "00000000"),
+            color("minimap.team", "00000000"),
+            color("minimap.clan", "00000000"),
+            color("minimap.clanchat", "00000000"),
             // Loot Tracker (RuneLite LootTrackerConfig).
             choice("loottracker.priceType", "GRAND_EXCHANGE", "GRAND_EXCHANGE", "HIGH_ALCHEMY"),
             bool("loottracker.showPriceType", false),
             bool("loottracker.syncPanel", true),
             bool("loottracker.npcKillChatMessage", false),
             bool("loottracker.pvpKillChatMessage", false),
+            bool("loottracker.showRaidsLootValue", true),
             // Owner 2026-10-11 (bug 012046 "we need the runelite stretched plugin"): RuneLite StretchedModeConfig, group "stretchedmode";
             // the plugin is off by default in RuneLite (enabledByDefault = false), Resizable Scaling 50%.
             bool("stretchedmode.enabled", false),
@@ -402,6 +412,8 @@ object ClientHudConfig {
             choice("xptracker.onScreenDisplayMode", "XP_GAINED", *XP_PANEL_LABELS),
             choice("xptracker.onScreenDisplayModeBottom", "XP_HOUR", *XP_PANEL_LABELS),
             bool("xptracker.saveState", true),
+            bool("xptracker.logoutPausing", true),
+            bool("xptracker.skillTabOverlayMenuOptions", true),
             // RUNELITE-PLUGINS-12/03: RuneLite MenuEntrySwapperConfig, MenuEntrySwapperPlugin enabledByDefault = false.
             bool("menuentryswapper.enabled", false),
             // RUNELITE-PLUGINS-12/14: Shift-click Walk here (objects / NPCs / ground items), off as in the donor.
