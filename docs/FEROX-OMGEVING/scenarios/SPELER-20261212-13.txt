@@ -17,6 +17,13 @@ HOOK detail wm2
 WACHT 4
 HOOK stretchlayout
 FOTO 04-resizable-tabrij
+KLIK 1025 690
+WACHT 1
+FOTO 05-resizable-summoning
+KLIK 1085 690
+WACHT 1
+FOTO 06-resizable-clanchat
+KLIK 1025 690
 HOOK keys {F7}
 WACHT 1
-FOTO 05-resizable-clanchat-f7
+FOTO 07-resizable-clanchat-f7

@@ -15,7 +15,7 @@ HOOK detail wm2
 WACHT 5
 HOOK state
 FOTO gl-wereld-en-minimap-resizable
-KLIK spel 730 140
+KLIK 1223 152
 WACHT 4
 FOTO gl-wereldkaart-resizable
 HOOK detail wm1
@@ -34,7 +34,7 @@ HOOK detail wm2
 WACHT 5
 HOOK state
 FOTO dx-wereld-en-minimap-resizable
-KLIK spel 730 140
+KLIK 1223 152
 WACHT 4
 FOTO dx-wereldkaart-resizable
 HOOK detail wm1
@@ -53,7 +53,7 @@ HOOK detail wm2
 WACHT 5
 HOOK state
 FOTO java-wereld-en-minimap-resizable
-KLIK spel 730 140
+KLIK 1223 152
 WACHT 4
 FOTO java-wereldkaart-resizable
 HOOK detail wm1
