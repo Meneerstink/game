@@ -989,6 +989,8 @@ object PlayerHouse {
     ): Npc {
         val dummy = Npc(variant.npc, tile, world)
         dummy.walkRadius = 0
+        // Swap is an NPC interaction, but the dummy is furniture and must not turn toward the player.
+        dummy.static = true
         world.spawn(dummy)
         // A combat dummy never fights back (the generic retaliation needs lock.canAttack()) and never dies.
         dummy.lock = LockState.FULL
