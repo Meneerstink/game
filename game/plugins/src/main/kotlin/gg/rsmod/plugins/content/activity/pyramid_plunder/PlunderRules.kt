@@ -53,10 +53,11 @@ internal object PlunderRules {
 
     private fun trapTiles(xs: IntRange, zs: IntRange) = xs.flatMap { x -> zs.map { z -> Tile(x, z) } }
 
-    fun roll(level: Int, low: Int, high: Int, random: (Int) -> Int): Boolean {
-        val chance = low + (high - low) * (level.coerceIn(1, 99) - 1) / 98
-        return random(256) < chance
-    }
+    fun successThreshold(level: Int, low: Int, high: Int): Int =
+        low + (high - low) * (level.coerceIn(1, 99) - 1) / 98
+
+    fun roll(level: Int, low: Int, high: Int, random: (Int) -> Int): Boolean =
+        random(256) < successThreshold(level, low, high)
 
     fun urnArtefact(room: Int, random: (Int) -> Int): Int {
         val roll = random(50)
