@@ -21,7 +21,7 @@ import gg.rsmod.plugins.content.magic.canTeleport
  * Guard: HomeTeleportDeadmanGateTests.
  */
 val HOME_TELEPORT_TIMER_DELAY = 3000 // 30 minutes of 600 ms ticks
-val HOME_TELEPORT_TIMER = TimerKey(persistenceKey = "home_teleport_delay", tickOffline = true)
+val HOME_TELEPORT_TIMER = HomeTeleportSequence.COOLDOWN_TIMER
 
 val HOME_TELEPORT_ANIMATIONS = HomeTeleportSequence.ANIMATIONS
 val HOME_TELEPORT_GRAPHICS = HomeTeleportSequence.GRAPHICS
