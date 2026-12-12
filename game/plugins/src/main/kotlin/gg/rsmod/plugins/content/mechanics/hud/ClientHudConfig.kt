@@ -53,9 +53,16 @@ object ClientHudConfig {
 
     private val TIERS = arrayOf("OFF", "LOW", "MEDIUM", "HIGH", "INSANE")
 
-    /** RUNELITE-PLUGINS-12/27: Loot Beams Deluxe styles / fanfares as drawn in the client (RspsLootBeams). */
-    private val LOOT_BEAM_STYLES = arrayOf("LIGHT", "MODERN", "FIRE", "ELECTRIC", "CLOUD")
-    private val LOOT_BEAM_FANFARES = arrayOf("OFF", "LIGHTNING", "RISING_COLUMN")
+    /** RUNELITE-PLUGINS-12/27 + SPELER-20261212-5: Loot Beams Deluxe's BeamStyle / FanfareStyle (client RspsLootBeams). */
+    private val LOOT_BEAM_STYLES =
+        arrayOf(
+            "LIGHT", "MODERN", "FIRE", "ELECTRIC", "CLOUD", "SMOKE", "MIASMA", "MOKHAIOTL",
+            "LEVEL_UP_FIREWORKS", "SHADES", "QUEST_CAPE_UFO", "KREE_TORNADO", "SUN_KERIS", "YAMA_SHADOW", "ELEMENTAL_FRAGMENT",
+        )
+    private val LOOT_BEAM_FANFARES =
+        arrayOf(
+            "LIGHTNING", "RISING_COLUMN", "TROPHY_TELEPORT", "DRAKAN_INCINERATE", "REVENANT_HEAL", "YAMA_METEOR", "YAMA_FLAME", "YAMA_SHADOW_STOMP", "BLOOD_TORVA",
+        )
 
     /** LootBeamsDeluxeConfig tier 1-8: value, beam colour, secondary colour, style, fanfare. */
     private fun lootBeamTiers(): List<Setting> {
@@ -68,7 +75,7 @@ object ClientHudConfig {
                 color("lootbeamsdeluxe.tier${t}BeamColor", beam[t - 1]),
                 color("lootbeamsdeluxe.tier${t}SecondaryColor", secondary[t - 1]),
                 choice("lootbeamsdeluxe.tier${t}Style", "DEFAULT", "DEFAULT", *LOOT_BEAM_STYLES),
-                choice("lootbeamsdeluxe.tier${t}Fanfare", "DEFAULT", "DEFAULT", *LOOT_BEAM_FANFARES),
+                choice("lootbeamsdeluxe.tier${t}Fanfare", "OFF", "OFF", "DEFAULT", *LOOT_BEAM_FANFARES),
             )
         }
     }
@@ -209,7 +216,7 @@ object ClientHudConfig {
             bool("grounditems.textOutline", false),
             bool("grounditems.showLootbeamForHighlighted", false),
             choice("grounditems.showLootbeamTier", "HIGH", *TIERS),
-            choice("grounditems.lootbeamStyle", "MODERN", "MODERN", "LEGACY"),
+            choice("grounditems.lootbeamStyle", "MODERN", "LIGHT", "MODERN"),
             choice("grounditems.hotkey", "ALT", "ALT", "SHIFT", "CTRL"),
             // Timers & Buffs (TimersAndBuffsConfig, 1.13.10): the ones this server has (BuffTimers names the rest).
             bool("timers.showTzhaarTimers", true),
@@ -650,8 +657,15 @@ object ClientHudConfig {
             color("lootbeamsdeluxe.highlightBeamColor", "ffaa00ff"),
             color("lootbeamsdeluxe.highlightSecondaryColor", "ffcc66ff"),
             choice("lootbeamsdeluxe.highlightStyle", "DEFAULT", "DEFAULT", *LOOT_BEAM_STYLES),
-            choice("lootbeamsdeluxe.highlightFanfare", "OFF", "DEFAULT", *LOOT_BEAM_FANFARES),
+            choice("lootbeamsdeluxe.highlightFanfare", "OFF", "OFF", "DEFAULT", *LOOT_BEAM_FANFARES),
             *lootBeamTiers().toTypedArray(),
+            choice("lootbeamsdeluxe.priceMode", "HIGHEST", "GRAND_EXCHANGE", "HIGH_ALCHEMY", "HIGHEST"),
+            bool("lootbeamsdeluxe.syncGroundItems", true),
+            choice("lootbeamsdeluxe.ownershipFilter", "SYNC", "SYNC", "ALL", "TAKEABLE", "DROPS"),
+            choice("lootbeamsdeluxe.previewDirection", "NORTH", "NORTH", "EAST", "SOUTH", "WEST"),
+            int("lootbeamsdeluxe.previewDistance", 2, 1, 25),
+            bool("lootbeamsdeluxe.previewHighlight", false),
+            *(1..8).map { bool("lootbeamsdeluxe.previewTier$it", false) }.toTypedArray(),
             // RUNELITE-PLUGINS-12/31: RuneLite AgilityConfig (enabled by default; the courses here have no marks of grace, traps,
             // Prifddinas portals, arena or Sepulchre, so those settings are not offered).
             bool("agility.enabled", true),
