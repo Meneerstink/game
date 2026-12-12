@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.diaries
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.CURRENT_SHOP_ATTR
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.message
@@ -52,8 +53,8 @@ object Diaries {
             names.any { it.startsWith("raw ") } || any("leaping trout", "leaping salmon", "leaping sturgeon") -> s.FISHING
             names.any { it.contains("longbow") || it.contains("shortbow") } -> s.FLETCHING
             any("adamant spear", "rune hasta", "gold helmet", "golden helmet") -> s.SMITHING
-            any("teak logs", "mahogany logs", "yew logs", "magic logs", "maple logs") -> s.WOODCUTTING
-            names.any { it.endsWith(" ore") } -> s.MINING
+            any("logs", "teak logs", "mahogany logs", "yew logs", "magic logs", "maple logs") -> s.WOODCUTTING
+            any("coal") || names.any { it.endsWith(" ore") } -> s.MINING
             any("clean irit", "super antipoison(3)", "super antipoison(4)") || names.any { it.startsWith("stamina mix") } -> s.HERBLORE
             else -> -1
         }
@@ -93,14 +94,16 @@ object Diaries {
         class Talk(val names: Set<String>, val area: Area? = null, val cond: ((Player) -> Boolean)? = null) : Trigger()
 
         /** A named event from a content plugin, see [event]. */
-        class Ev(val key: String, val area: Area? = null) : Trigger()
+        class Ev(val key: String, val area: Area? = null, val count: Int = 1, val alternateKey: String? = null) : Trigger()
 
         class Steps(val steps: List<Trigger>, val reset: Boolean = false) : Trigger()
 
         class All(val parts: List<Trigger>, val reset: Boolean = false) : Trigger()
     }
 
-    class Task(val id: String, val diary: Diary, val tier: Tier, val text: String, val trigger: Trigger, val req: String = "", val osrs: String? = null)
+    class Task(val id: String, val diary: Diary, val tier: Tier, val text: String, val trigger: Trigger, val req: String = "", val osrs: String? = null) {
+        internal val stepCountKey = if (trigger is Trigger.Steps) "$id.count" else null
+    }
 
     val DONE = AttributeKey<String>(persistenceKey = "diary_done")
     val PROGRESS = AttributeKey<String>(persistenceKey = "diary_progress")
@@ -221,6 +224,9 @@ object Diaries {
         val oldCape = player.attr[SNAP_CAPE]
         if (oldCape != null && cape != oldCape && cape >= 0) events += E.Cape(player.world.definitions.get(ItemDef::class.java, cape).name.lowercase())
         if (oldTile != null && (oldTile.height != player.tile.height || oldTile.getDistance(player.tile) > 15)) events += E.Jump(oldTile)
+        player.attr[CURRENT_SHOP_ATTR]?.let { shop ->
+            if (player.interfaces.isVisible(620)) events += E.Key("shop:${shop.name.lowercase()}")
+        }
         val talk = player.attr[gg.rsmod.game.model.attr.INTERACTING_NPC_ATTR]?.get()
         if (talk != null && talk.index != player.attr[SNAP_TALK] && talk.tile.getDistance(player.tile) <= 2) {
             player.attr[SNAP_TALK] = talk.index
@@ -245,10 +251,28 @@ object Diaries {
         for (task in TASKS) {
             if (task.id in done) continue
             val before = prog[task.id] ?: 0
+            val stepKey = task.stepCountKey
+            val beforeCount = stepKey?.let(prog::get) ?: 0
             var p = before
-            for (e in events) p = advance(player, task.trigger, e, p)
-            if (p != before) {
+            var count = beforeCount
+            val trigger = task.trigger
+            for (e in events) {
+                if (trigger is Trigger.Steps) {
+                    val step = trigger.steps.getOrNull(p) ?: break
+                    count = advance(player, step, e, count)
+                    if (complete(step, count)) {
+                        p++
+                        count = 0
+                    }
+                } else {
+                    p = advance(player, trigger, e, p)
+                }
+            }
+            if (p != before || count != beforeCount) {
                 prog[task.id] = p
+                if (stepKey != null) {
+                    if (count > 0) prog[stepKey] = count else prog.remove(stepKey)
+                }
                 changed = true
                 updated += task
             }
@@ -264,7 +288,10 @@ object Diaries {
         for (task in TASKS) {
             if (task.id in done || task in updated) continue
             val reset = when (val t = task.trigger) { is Trigger.Steps -> t.reset; is Trigger.All -> t.reset; else -> false }
-            if (reset && (prog[task.id] ?: 0) != 0) prog[task.id] = 0
+            if (reset) {
+                prog.remove(task.id)
+                task.stepCountKey?.let(prog::remove)
+            }
         }
         completed.forEach { prog.remove(it.id) }
         saveProgress(player, prog)
@@ -272,7 +299,6 @@ object Diaries {
     }
 
     private fun advance(player: Player, t: Trigger, e: E, p: Int): Int = when (t) {
-        is Trigger.Steps -> if (p < t.steps.size && advance(player, t.steps[p], e, 0) >= need(t.steps[p])) p + 1 else p
         is Trigger.All -> {
             var m = p
             t.parts.forEachIndexed { i, part -> if (m and (1 shl i) == 0 && advance(player, part, e, 0) >= need(part)) m = m or (1 shl i) }
@@ -281,7 +307,11 @@ object Diaries {
         else -> p + amount(player, t, e)
     }
 
-    private fun need(t: Trigger) = if (t is Trigger.Gain) t.count else 1
+    private fun need(t: Trigger) = when (t) {
+        is Trigger.Gain -> t.count
+        is Trigger.Ev -> t.count
+        else -> 1
+    }
 
     private fun complete(t: Trigger, p: Int) = when (t) {
         is Trigger.Steps -> p >= t.steps.size
@@ -302,7 +332,7 @@ object Diaries {
         is Trigger.PrayUp -> if (e === E.PrayUp && t.area.has(player.tile) && t.cond?.invoke(player) != false) 1 else 0
         is Trigger.EquipCape -> if (e is E.Cape && e.name.startsWith(t.prefix) && t.area.has(player.tile)) 1 else 0
         is Trigger.Talk -> if (e is E.Talked && e.name in t.names && inArea(player, t.area) && t.cond?.invoke(player) != false) 1 else 0
-        is Trigger.Ev -> if (e is E.Key && e.key == t.key && inArea(player, t.area)) 1 else 0
+        is Trigger.Ev -> if (e is E.Key && (e.key == t.key || e.key == t.alternateKey) && inArea(player, t.area)) 1 else 0
         is Trigger.Steps, is Trigger.All -> 0
     }
 

@@ -1,13 +1,16 @@
 package gg.rsmod.plugins.content.npcs.tanners
 
+import gg.rsmod.plugins.content.skills.crafting.tanning.TanningData
+
 val TANNERS = listOf(Npcs.ELLIS, Npcs.TANNER, Npcs.TANNER_2320, Npcs.SBOTT)
 
-TANNERS.forEach {
-    on_npc_option(it, option = "trade") {
+TANNERS.forEach { tanner ->
+    on_npc_option(tanner, option = "trade") {
         openTanningInterface(player)
+        player.attr[TanningData.TANNER] = tanner
     }
 
-    on_npc_option(it, option = "talk-to") {
+    on_npc_option(tanner, option = "talk-to") {
         player.queue {
             chatNpc(
                 "Greetings friend. I am a manufacturer of leather.",

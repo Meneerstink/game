@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.crafting.tanning
 
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.plugins.api.cfg.Items
 
 enum class TanningData(
@@ -34,6 +35,7 @@ enum class TanningData(
     ;
 
     companion object {
+        val TANNER = AttributeKey<Int>()
         val values = enumValues<TanningData>()
         val tanningDefinitions = values.associateBy { it.componentId }
     }
