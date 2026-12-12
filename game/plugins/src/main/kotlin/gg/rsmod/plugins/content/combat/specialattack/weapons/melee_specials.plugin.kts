@@ -9,6 +9,7 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.curren
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drain
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeHit
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
+import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 import gg.rsmod.plugins.content.mechanics.prayer.Prayer
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
@@ -150,7 +151,7 @@ SpecialAttacks.register(
     Items.ABYSSAL_WHIP_15441, Items.ABYSSAL_WHIP_15442, Items.ABYSSAL_WHIP_15443, Items.ABYSSAL_WHIP_15444,
 ) {
     val victim = target
-    player.animate(1658)
+    player.animate(OsrsSeq.SLAYER_ABYSSAL_WHIP_ATTACK)
     victim.graphic(341, 96)
     player.playSound(Sfx.ENERGYDRAIN)
     meleeHit(player, victim, accuracy = 1.25) {
