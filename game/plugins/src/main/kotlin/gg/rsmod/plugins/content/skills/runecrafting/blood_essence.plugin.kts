@@ -1,3 +1,5 @@
+package gg.rsmod.plugins.content.skills.runecrafting
+
 on_item_option(BloodEssence.INACTIVE, "Activate") {
     BloodEssence.activate(player, player.getInteractingItemSlot())
 }
@@ -17,3 +19,5 @@ on_item_option(BloodEssence.ACTIVE, "Destroy") {
         }
     }
 }
+
+can_drop_item(BloodEssence.ACTIVE) { false }
