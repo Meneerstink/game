@@ -5,6 +5,7 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
 import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
+import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.ext.*
@@ -34,7 +35,9 @@ object DeathsDelegate {
     /** Set at the first login, cleared when the Delegate (or the portal) has sent the player on: a relog in between starts him again. */
     val PENDING = AttributeKey<Boolean>(persistenceKey = "deaths_delegate_pending")
 
-    fun pending(player: Player): Boolean = player.attr[PENDING] == true
+    fun pending(player: Player): Boolean =
+        player.attr[PENDING] == true &&
+            (player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME || player.attr[NEW_ACCOUNT_ATTR] == true)
 
     /** The rules, one chatbox each (667 chatbox: short lines). */
     val RULES =

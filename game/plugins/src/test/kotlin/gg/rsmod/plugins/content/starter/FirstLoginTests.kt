@@ -190,13 +190,15 @@ class FirstLoginTests {
         val request = registerAccount(serializer)
         val legacy = loadAccount(serializer, request)
         legacy.attr.remove(FIRST_LOGIN_STAGE, NEW_ACCOUNT_ATTR)
+        legacy.attr[CharacterCreatorRules.CREATOR_PENDING] = true
+        legacy.attr[DeathsDelegate.PENDING] = true
         assertTrue(serializer.saveClientData(legacy))
 
         val returning = loadAccount(serializer, request)
         runLogin(returning)
         assertEquals(DeathsDelegate.START_TILE, returning.tile)
         assertNull(returning.attr[FIRST_LOGIN_STAGE])
-        assertFalse(returning.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
+        assertTrue(returning.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
         assertFalse(DeathsDelegate.pending(returning))
         assertEquals(QuestChoices.LEGACY, QuestChoices.cohort(returning))
         assertEquals(0, returning.inventory.getItemCount(NewPlayerConfig.current.starterChestItem))
