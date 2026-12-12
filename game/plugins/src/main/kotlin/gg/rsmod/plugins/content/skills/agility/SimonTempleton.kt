@@ -22,6 +22,8 @@ object SimonTempleton {
     private val prices = plunder + notedPlunder.mapValues { (_, id) -> plunder.getValue(id) } + (Items.PYRAMID_TOP to 10_000)
     val usableArtefacts = plunder.keys + Items.PYRAMID_TOP
 
+    fun redemptionPrice(itemId: Int): Int? = prices[itemId]
+
     fun offer(player: Player, tops: Boolean, slot: Int? = null): Map<Int, Int> {
         val inventory = player.inventory
         if (tops) {

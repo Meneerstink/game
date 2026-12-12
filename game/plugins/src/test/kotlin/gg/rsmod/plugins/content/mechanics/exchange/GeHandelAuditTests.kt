@@ -7,6 +7,7 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import gg.rsmod.plugins.content.skills.agility.SimonTempleton
 import java.io.File
 import java.util.zip.GZIPInputStream
 import kotlin.test.AfterTest
@@ -304,6 +305,20 @@ class GeHandelAuditTests {
         val statuette = AncientArtifacts.ANCIENT_STATUETTE
         val quote = assertNotNull(service().houseQuote(statuette.itemId))
         assertTrue(quote.ask >= statuette.value)
+    }
+
+    @Test
+    fun `house never sells pyramid artefacts below Templetons payout`() {
+        val service = service()
+        for (id in SimonTempleton.usableArtefacts) {
+            val payout = assertNotNull(SimonTempleton.redemptionPrice(id))
+            assertEquals(payout, GeHousePricing.quote(item(id), world = null, seed = 1).ask, "${item(id).name}")
+            if (id == Items.PYRAMID_TOP) {
+                assertNull(service.houseQuote(id))
+            } else {
+                assertTrue(assertNotNull(service.houseQuote(id)).ask >= payout, "${item(id).name}")
+            }
+        }
     }
 
     @Test
