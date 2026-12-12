@@ -1,0 +1,24 @@
+# Begin met Remove roofs op selectief. Vergelijk ook met Remove roofs uit.
+NAAM SPELER-20261210-4
+SPELER a
+SETUP as ${SPELER} tele 3141 3635 0
+WACHT 3
+KLIK spel 562 22
+WACHT 1
+FOTO daken-noord
+HOOK keydown LEFT
+WACHT 1
+HOOK keyup LEFT
+FOTO daken-links
+KLIK spel 562 22
+WACHT 1
+HOOK keydown RIGHT
+WACHT 1
+HOOK keyup RIGHT
+FOTO daken-rechts
+HOOK keydown RIGHT
+HOOK keydown UP
+WACHT 2
+HOOK keyup UP
+HOOK keyup RIGHT
+FOTO daken-hoog-gedraaid
