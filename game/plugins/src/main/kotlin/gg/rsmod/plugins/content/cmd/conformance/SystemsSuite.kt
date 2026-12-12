@@ -95,6 +95,7 @@ object SystemsSuite : Conformance.Suite {
         scenario("fairy") { fairy(run, arena) }
         scenario("trinket") { trinket(run, arena) }
         scenario("social") { social(run, arena) }
+        scenario("lootshare") { lootShare(run, arena) }
         scenario("options") { options(run, arena) }
         scenario("screens") { screens(run, arena) }
         scenario("chattabs") { chatTabs(run, arena) }
@@ -895,6 +896,75 @@ object SystemsSuite : Conformance.Suite {
         run.remove(npc)
         listOf(a, b).forEach { ls.disable(it, quiet = true) }
         fc.leave(b)
+        fc.setPrefix(a, null)
+    }
+
+    private fun lootShare(run: Conformance.Run, arena: Tile) {
+        val tile = sequenceOf(arena, Tile(3208, 3828), Tile(3146, 3812), Tile(3300, 3810))
+            .first { it.isMulti(run.world) }
+        val a = run.bot(tile.transform(0, -2), "lootcheck a")
+        val b = run.bot(tile.transform(1, -2), "lootcheck b")
+        val c = run.bot(tile.transform(2, -2), "lootcheck c")
+        run.recording.track(a, "LA")
+        run.recording.track(b, "LB")
+        run.recording.track(c, "LC")
+        val fc = run.world.friendsChat
+        val lsp = gg.rsmod.plugins.content.inter.friends.LootShare
+        fc.setPrefix(a, "Lootcheck")
+        val sharers = listOf(a, b, c)
+        a.friends.addAll(listOf(b.username, c.username))
+        fc.setLootShareRank(a, gg.rsmod.game.model.social.FriendsChatRank.FRIEND)
+        check(sharers.all { fc.joinWithMessages(it, a.username) })
+        val npc = run.npc(DUMMY_NPC, tile, "LN")
+        sharers.forEach { it.setVarbit(lsp.ACTIVE_VARBIT, 1) }
+        npc.damageMap.add(a, 5)
+        npc.setCurrentLifepoints(0)
+        run.expectTrue("lootshare", "LootShare requires damage", lsp.sharers(a, tile) == null, "only A hit")
+        listOf(b, c).forEach { npc.damageMap.add(it, 5) }
+        a.setVarbit(lsp.ACTIVE_VARBIT, 0)
+        run.expectTrue("lootshare", "LootShare disabled for killer", lsp.sharers(a, tile) == null, "A toggled off")
+        a.setVarbit(lsp.ACTIVE_VARBIT, 1)
+        val eligible = lsp.sharers(a, tile).orEmpty()
+        run.expectTrue("lootshare", "LootShare includes three eligible bots", eligible.toSet() == sharers.toSet(), "eligible=${eligible.map { it.username }}")
+        if (eligible.size == 3) {
+            val valuable = Item(Items.ARMADYL_GODSWORD)
+            val value = run.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, valuable.id).cost
+            val drops = mutableListOf<Pair<Int, Player>>()
+            val spawn: (Item, Player) -> Unit = { item, owner -> drops += item.id to owner }
+            fc.setCoinShare(a, false)
+            lsp.share(run.world, a, eligible, valuable, tile, spawn)
+            run.check("lootshare", "CoinShare off spawns one item", drops.map { it.first }, "item" to listOf(valuable.id))
+            drops.clear()
+            for (bot in sharers) {
+                for (slot in 0 until bot.inventory.capacity) bot.inventory[slot] = Item(Items.BONES)
+            }
+            fc.setCoinShare(a, true)
+            val chunk = checkNotNull(run.world.chunks.get(tile, createIfNeeded = true))
+            fun coins() =
+                chunk.getEntities<gg.rsmod.game.model.entity.GroundItem>(gg.rsmod.game.model.EntityType.GROUND_ITEM)
+                    .filter { it.tile == tile && it.item == Items.COINS_995 }
+            val before = coins().toSet()
+            lsp.share(run.world, a, eligible, valuable, tile, spawn)
+            val payouts = coins() - before
+            run.expectTrue(
+                "lootshare", "CoinShare pays each full inventory once",
+                drops.isEmpty() && payouts.size == 3 && payouts.sumOf { it.amount.toLong() } == value.toLong() &&
+                    sharers.all { bot -> bot.inventory.freeSlotCount == 0 && payouts.count { it.isOwnedBy(bot) } == 1 },
+                "items=${drops.size}, coins=${payouts.map { it.amount }}",
+            )
+            lsp.share(run.world, a, eligible, Item(Items.FIRE_CAPE), tile, spawn)
+            run.check("lootshare", "Non-tradeable stays with killer", drops, "cape for A" to listOf(Items.FIRE_CAPE to a))
+            run.expectTrue("lootshare", "Non-tradeable creates no coins", coins() - before == payouts, "unchanged payouts")
+            payouts.forEach { run.world.remove(it) }
+            fc.setCoinShare(a, false)
+        }
+        fc.leave(c)
+        run.expectTrue("lootshare", "Leaver excluded before payout", lsp.sharers(a, tile)?.toSet() == setOf(a, b), "A and B alone")
+        run.retire(b)
+        run.expectTrue("lootshare", "Logout excludes the last sharer", lsp.sharers(a, tile) == null, "B logged out before payout")
+        run.remove(npc)
+        sharers.filter { it.isOnline }.forEach { lsp.disable(it, quiet = true) }
+        listOf(b, c).filter { it.isOnline }.forEach { fc.leave(it) }
         fc.setPrefix(a, null)
     }
 
