@@ -591,10 +591,10 @@ class World(
 
         val def = definitions.get(ItemDef::class.java, item.item)
 
-        if (def.stackable) {
+        if (def.stackable && item.mergeStacks) {
             val oldItem =
                 chunk.getEntities<GroundItem>(tile, EntityType.GROUND_ITEM).firstOrNull {
-                    it.item == item.item &&
+                    it.mergeStacks && it.item == item.item &&
                         it.ownerUID == item.ownerUID &&
                         it.sameTiming(item)
                 }

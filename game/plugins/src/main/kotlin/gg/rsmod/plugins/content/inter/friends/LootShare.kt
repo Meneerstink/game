@@ -8,6 +8,8 @@ import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.social.FriendsChatRank
+import gg.rsmod.game.model.social.FriendsChatSettings
+import gg.rsmod.plugins.api.ChatMessageType
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.isMulti
@@ -38,6 +40,9 @@ object LootShare {
     const val COIN_SHARE_MINIMUM = 100_000
 
     val POINTS = AttributeKey<Int>("loot_share_potential")
+    private val pendingToggle = AttributeKey<Any>("loot_share_pending_toggle")
+
+    private fun Player.notice(text: String) = message(text, ChatMessageType.FRIENDS_CHAT_NOTIFICATION)
 
     /** When [POINTS] last decayed (epoch ms, persisted). */
     val POINTS_DECAYED_AT = AttributeKey<Long>("loot_share_potential_decayed")
@@ -70,41 +75,48 @@ object LootShare {
     /** Leaving the channel (or logging in fresh) switches LootShare and CoinShare off (Novite 667 FriendChatsManager.disableLootShare). */
     fun disable(player: Player, quiet: Boolean = false) {
         val wasOn = isActive(player) || player.getVarbit(LOADING_VARBIT) == 1
+        player.attr.remove(pendingToggle)
         player.setVarbit(LOADING_VARBIT, 0)
         player.setVarbit(ACTIVE_VARBIT, 0)
         player.setVarbit(COIN_SHARE_VARBIT, 0)
-        if (wasOn && !quiet && player.isOnline) player.message("LootShare is no longer active.")
+        if (wasOn && !quiet && player.isOnline) player.notice("LootShare is no longer active.")
         FriendsChatTab.show(player)
     }
 
     /** The LootShare button on the Friends Chat tab. */
     fun toggle(player: Player) {
         val chat = player.world.friendsChat
-        val channel = chat.channelOf(player) ?: return
+        val channel = chat.channelOf(player) ?: run {
+            player.message("You need to be in a Friends Chat channel to activate LootShare.")
+            return
+        }
         val lootRank = chat.settingsOf(channel.owner)?.lootShareRank ?: FriendsChatRank.GUEST
         if (lootRank == FriendsChatRank.GUEST) {
-            player.message("LootShare is disabled by the clan owner.")
+            player.notice("LootShare is disabled by the clan owner.")
             return
         }
         if (channel.rankOf(player) < lootRank) {
-            player.message("Only ${RANK_NAMES[lootRank] ?: "owner"}s can share loot.")
+            player.notice("Only ${RANK_NAMES[lootRank] ?: "owner"}s can share loot.")
             return
         }
         if (player.getVarbit(LOADING_VARBIT) == 1) return
+        val request = Any()
+        player.attr[pendingToggle] = request
         player.setVarbit(LOADING_VARBIT, 1)
         val active = isActive(player)
-        player.message("You will ${if (active) "stop sharing" else "be able to share"} loot in 2 minutes.")
+        player.notice("You will ${if (active) "stop sharing" else "be able to share"} loot in 2 minutes.")
         FriendsChatTab.show(player)
         player.world.queue {
             wait(TOGGLE_TICKS)
-            // Left the channel (or relogged) meanwhile: disable() already cleared the pending toggle.
-            if (!player.isOnline || player.getVarbit(LOADING_VARBIT) != 1 || chat.channelOf(player) == null) return@queue
+            if (!player.isOnline || player.attr[pendingToggle] !== request || chat.channelOf(player) !== channel) return@queue
+            player.attr.remove(pendingToggle)
             player.setVarbit(LOADING_VARBIT, 0)
-            val now = !isActive(player)
+            val rank = chat.settingsOf(channel.owner)?.lootShareRank ?: FriendsChatRank.GUEST
+            val now = !active && rank != FriendsChatRank.GUEST && channel.rankOf(player) >= rank
             player.setVarbit(ACTIVE_VARBIT, if (now) 1 else 0)
-            val coinShare = chat.channelOf(player)?.let { chat.settingsOf(it.owner)?.coinShare } == true
+            val coinShare = chat.settingsOf(channel.owner)?.activeCoinShare == true
             player.setVarbit(COIN_SHARE_VARBIT, if (coinShare) 1 else 0)
-            player.message(if (now) "LootShare is now active. The CoinShare option is ${if (coinShare) "on" else "off"}." else "LootShare is no longer active.")
+            player.notice(if (now) "LootShare is now active. The CoinShare option is ${if (coinShare) "on" else "off"}." else "LootShare is no longer active.")
             FriendsChatTab.show(player)
         }
     }
@@ -112,16 +124,23 @@ object LootShare {
     /** The CoinShare button of the owner's Friends Chat Setup: reaches every member of the live channel 30 seconds later. */
     fun toggleCoinShare(owner: Player) {
         val chat = owner.world.friendsChat
-        val on = chat.settingsOf(owner.username)?.coinShare != true
+        val settings = chat.settingsOf(owner.username)
+        val on = settings?.coinShare != true
+        val request = FriendsChatSettings.PendingCoinShare(settings?.activeCoinShare == true)
         chat.setCoinShare(owner, on)
+        val updated = chat.settingsOf(owner.username) ?: return
+        updated.pendingCoinShare = request
         owner.setVarbit(COIN_SHARE_SETTING_VARBIT, if (on) 1 else 0)
         owner.world.queue {
             wait(COIN_SHARE_TICKS)
+            if (updated.pendingCoinShare !== request) return@queue
+            updated.pendingCoinShare = null
+            if (request.wasActive == on) return@queue
             val channel = chat.channelOwnedBy(owner.username) ?: return@queue
             // N152: one member whose send throws no longer stops the members after him.
             chat.eachMember(channel.members(), "CoinShare toggle") { member ->
                 member.setVarbit(COIN_SHARE_VARBIT, if (on) 1 else 0)
-                member.message("CoinShare has been switched ${if (on) "on" else "off"}.")
+                member.notice("CoinShare has been switched ${if (on) "on" else "off"}.")
             }
         }
     }
@@ -133,11 +152,14 @@ object LootShare {
         // Owner 2026-09-30 (kill/damage-group ownership): only members who damaged the npc share its drop (Void NPCDeath.shareLoot:
         // `npc.damageDealers.keys ... within(tile, 16) && clan.members.contains(it) && loot_share`). The dying npc still holds its
         // damage map while the death hooks run (NpcDeathAction resets it after); without it nobody but the killer would qualify.
-        val npc = killer.world.npcs.firstOrNull { it.isDead() && it.tile == tile && it.damageMap[killer] != null }
+        val npc = killer.world.npcs.entries.asSequence().filterNotNull()
+            .singleOrNull { it.isDead() && it.tile == tile && it.damageMap[killer] != null } ?: return null
+        val rank = killer.world.friendsChat.settingsOf(channel.owner)?.lootShareRank ?: FriendsChatRank.GUEST
+        if (rank == FriendsChatRank.GUEST) return null
         val members =
             channel.members().filter {
                 it.isOnline && isActive(it) && it.tile.height == tile.height && it.tile.isWithinRadius(tile, RANGE) &&
-                    (npc == null || npc.damageMap[it] != null)
+                    channel.rankOf(it) >= rank && npc.damageMap[it] != null
             }
         return members.takeIf { killer in it && it.size > 1 }
     }
@@ -145,31 +167,54 @@ object LootShare {
     /** Spawns one npc drop for [members]; returns false when the item is not shared (the caller drops it normally). */
     fun share(world: World, killer: Player, members: List<Player>, item: Item, tile: Tile, spawn: (Item, Player) -> Unit): Boolean {
         val def = world.definitions.get(ItemDef::class.java, item.id)
-        val coinShare = world.friendsChat.channelOf(killer)?.let { world.friendsChat.settingsOf(it.owner)?.coinShare } == true
+        val chat = world.friendsChat
+        val coinShare = chat.channelOf(killer)?.let { chat.settingsOf(it.owner)?.activeCoinShare } == true
         val value = def.cost.toLong() * item.amount
-        if (coinShare && def.cost > COIN_SHARE_MINIMUM) {
-            val split = (value / members.size).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            members.forEach { member ->
-                world.spawn(GroundItem(Items.COINS_995, split, tile, member))
-                member.message("You received $split gold as your split of this drop: ${item.amount} x ${def.name}.")
+        if (coinShare && def.tradeable && def.cost > COIN_SHARE_MINIMUM) {
+            val splits = coinSplits(value, members.size)
+            if (splits != null) {
+                val payouts = members.zip(splits).toMap()
+                payouts.forEach { (member, split) ->
+                    world.spawn(GroundItem(Items.COINS_995, split, tile, member).apply { mergeStacks = false })
+                }
+                chat.eachMember(members, "CoinShare payout") { member ->
+                    member.notice("You received ${payouts.getValue(member)} gold as your split of this drop: ${item.amount} x ${def.name}.")
+                }
+                return true
+            }
+        }
+        if (!def.tradeable) {
+            spawn(item, killer)
+            chat.eachMember(listOf(killer), "LootShare personal drop") {
+                it.notice("You received: ${item.amount} ${plural(def.name, item.amount)}.")
             }
             return true
         }
         members.forEach { decayPoints(it) }
-        val awardee = if (def.tradeable) weighted(world, members) ?: killer else killer
+        val awardee = weighted(world, members) ?: killer
         // RuneScape Wiki "LootShare": the others "have their LootShare Points increased, by an even share of the value of the item"
         // (each used to get the whole value).
         val others = members.filter { it !== awardee }
         val share = if (others.isEmpty()) 0L else value / others.size
+        spawn(item, awardee)
         others.forEach { member ->
-            member.message("${awardee.username} received: ${item.amount} ${plural(def.name, item.amount)}.")
             member.attr[POINTS] = ((member.attr[POINTS] ?: 0).toLong() + share).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            member.message("Your chance of receiving loot has improved.")
         }
         awardee.attr[POINTS] = ((awardee.attr[POINTS] ?: 0).toLong() - value).coerceAtLeast(0).toInt()
-        spawn(item, awardee)
-        awardee.message("You received: ${item.amount} ${plural(def.name, item.amount)}.")
+        chat.eachMember(members, "LootShare payout") { member ->
+            val recipient = if (member === awardee) "You" else awardee.username
+            member.notice("$recipient received: ${item.amount} ${plural(def.name, item.amount)}.")
+            if (member !== awardee) member.notice("Your chance of receiving loot has improved.")
+        }
         return true
+    }
+
+    /** Keep the item if its coin value cannot be represented by one stack per member. */
+    internal fun coinSplits(value: Long, members: Int): List<Int>? {
+        if (members <= 0 || value < members || value > Int.MAX_VALUE.toLong() * members) return null
+        val base = (value / members).toInt()
+        val remainder = (value % members).toInt()
+        return List(members) { if (it < remainder) base + 1 else base }
     }
 
     private fun weighted(world: World, members: List<Player>): Player? {

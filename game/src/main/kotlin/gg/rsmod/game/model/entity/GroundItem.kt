@@ -38,6 +38,9 @@ class GroundItem private constructor(
 
     var currentCycle = 0
 
+    /** CoinShare payouts stay separate so stack-size limits cannot truncate a payout. */
+    var mergeStacks = true
+
     /**
      * Who the item was dropped for (the dropper, or the player a kill's loot belongs to). Unlike [ownerUID] it stays after
      * the item turns public, so the Ground Items overlay can still tell "your drop" (RuneLite's ownership filter).

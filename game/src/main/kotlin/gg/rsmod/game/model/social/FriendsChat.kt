@@ -56,7 +56,14 @@ class FriendsChatSettings(
     var clanWarsRank: Int = FriendsChatRank.OWNER,
     var friends: MutableSet<String> = HashSet(),
     var ranks: MutableMap<String, Int> = HashMap(),
-)
+) {
+    class PendingCoinShare(val wasActive: Boolean)
+
+    @Transient
+    var pendingCoinShare: PendingCoinShare? = null
+
+    val activeCoinShare: Boolean get() = pendingCoinShare?.wasActive ?: coinShare
+}
 
 /**
  * One live friends-chat channel. Membership is session state: a channel exists while somebody is in it and everybody leaves it at
