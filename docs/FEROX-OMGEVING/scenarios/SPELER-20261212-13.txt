@@ -1,0 +1,22 @@
+NAAM SPELER-20261212-13
+SPELER a
+SETUP as ${SPELER} closeall
+HOOK detail wm1
+WACHT 4
+KLIK spel 537 485
+WACHT 1
+FOTO 01-fixed-summoning
+KLIK spel 597 485
+WACHT 1
+FOTO 02-fixed-clanchat
+KLIK spel 537 485
+HOOK keys {F7}
+WACHT 1
+FOTO 03-fixed-clanchat-f7
+HOOK detail wm2
+WACHT 4
+HOOK stretchlayout
+FOTO 04-resizable-tabrij
+HOOK keys {F7}
+WACHT 1
+FOTO 05-resizable-clanchat-f7

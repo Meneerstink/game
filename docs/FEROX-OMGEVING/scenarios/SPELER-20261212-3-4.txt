@@ -1,0 +1,18 @@
+NAAM SPELER-20261212-3-4
+SPELER a
+SETUP as ${SPELER} closeall
+HOOK detail wm1
+WACHT 4
+KLIK spel 572 17
+MUIS spel 510 140
+WACHT 1
+FOTO 01-fixed-kompas-en-orbs
+MUIS spel 580 148
+WACHT 1
+FOTO 02-fixed-summoning-hover
+MUIS spel 510 140
+WACHT 1
+FOTO 03-fixed-summoning-na-hover
+HOOK detail wm2
+WACHT 4
+FOTO 04-resizable-minimap
