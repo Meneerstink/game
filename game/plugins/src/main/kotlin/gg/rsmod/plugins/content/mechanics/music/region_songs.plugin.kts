@@ -44,6 +44,7 @@ on_world_init {
                 if (polygonVertices.size != 0) {
                     on_enter_simple_polygon_area(SimplePolygonArea(polygonVertices.toTypedArray())) {
                         if (PlayerHouse.isInHouse(player)) return@on_enter_simple_polygon_area
+                        if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_simple_polygon_area
                         player.unlockSong(music.index)
                         val playlistEnabled = player.getVarbit(PLAYLIST_ENABLED) == 1
                         if (playlistEnabled) return@on_enter_simple_polygon_area
