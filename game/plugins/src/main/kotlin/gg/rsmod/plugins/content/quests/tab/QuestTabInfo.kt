@@ -102,9 +102,9 @@ object QuestTabInfo {
                         Fact("Playing", col(GOLD, "$PLAYTIME_LOYALTY") + " every $PLAYTIME_MINUTES minutes online"),
                         Fact("Daily reward", col(GOLD, "$DAILY_LOYALTY") + " every $DAILY_HOURS hours"),
                         Fact("Daily objectives", "extra points"),
-                        Fact("Spend them", "Loyalty Store - talk to Xuan"),
+                        Fact("Spend them", "Loyalty Shop in the 78 Store"),
                     ),
-                    text = "Xuan keeps the Loyalty Store $STORES.",
+                    text = "Open the 78 Store $STORES and select the Loyalty Shop tab.",
                     bar = balance(player, StoreCatalogue.Currency.LOYALTY, "Loyalty Points"),
                 )
             Subject.DONATOR ->
