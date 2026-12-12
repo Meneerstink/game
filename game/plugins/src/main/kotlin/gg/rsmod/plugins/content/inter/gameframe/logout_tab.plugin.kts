@@ -40,3 +40,8 @@ on_button(interfaceId = 182, component = 13) {
     requestLogout(player)
 }
 
+// "Exit to Lobby" is hidden in the cache. The live check (live_ronde.sh) and the test scripts still log out through this component.
+on_button(interfaceId = 182, component = 6) {
+    requestLogout(player)
+}
+
