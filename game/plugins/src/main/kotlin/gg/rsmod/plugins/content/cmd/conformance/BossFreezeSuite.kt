@@ -10,16 +10,15 @@ import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Npcs
-import gg.rsmod.plugins.api.ext.setSpellbook
-import gg.rsmod.plugins.api.ext.setVarbit
+import gg.rsmod.plugins.api.ext.freeze
 import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
-import gg.rsmod.plugins.content.magic.MagicSpells
+import gg.rsmod.plugins.content.combat.strategy.magic.SpellEffect
 
 /**
- * FREEZE-BEWEGING-GEREEDSCHAP (Claude 10-12): the freeze proof per boss ('conform bossfreeze [naam]'). A bot (C1, 99 Magic,
- * Ancients, infinite runes) casts a real Ice Barrage at each boss spawned 6 tiles away, up to six casts (a splash is a missed
- * accuracy roll), and the suite measures: frozen or not, the ticks it stays frozen, and that it does not move while frozen.
+ * The freeze proof per boss ('conform bossfreeze [naam]') applies Ice Barrage's landed freeze
+ * effect inside the probe. It observes movement only when the boss pursues the bot before and after the freeze.
  *
  * OSRS gives every monster a freeze resistance (Wiki infobox 'Freeze: n% resistance'; 100 = immune, 33 = frozen for 2/3 of the
  * duration). Only the values with a source are compared ([SOURCED]); the rest are reported UNSOURCED with what was measured, so a
@@ -29,8 +28,8 @@ import gg.rsmod.plugins.content.magic.MagicSpells
  * be safespotted using the various rocks and cavern walls', no tile) - [SAFESPOTS] takes them when one is found.
  */
 object BossFreezeSuite : Conformance.Suite {
-    /** Ice Barrage: 20 s (OSRS Wiki "Ice Barrage" / "Freeze"). */
-    private const val BARRAGE_MS = 20_000L
+    /** Ice Barrage lasts 32 ticks (OSRS Wiki "Ice spells"). */
+    private const val EXPECTED_BARRAGE_TICKS = 32
 
     /** Tekton (CoX, OSRS 7540; data/cfg/cox/ids.tsv 'classic Tekton'). */
     private const val TEKTON = 15252
@@ -91,9 +90,9 @@ object BossFreezeSuite : Conformance.Suite {
         val a = run.bot(arena, "C1")
         wait(2)
         val only = args.joinToString(" ").lowercase()
-        val spell = CombatSpell.values.firstOrNull { it.name == "ICE_BARRAGE" }
-        if (spell == null) {
-            run.add(Conformance.Result("bossfreeze", "Ice Barrage exists", Conformance.Verdict.FAIL, "a combat spell", "missing"))
+        val effect = CombatSpell.ICE_BARRAGE.effect as? SpellEffect.Freeze
+        if (effect == null) {
+            run.add(Conformance.Result("bossfreeze", "Ice Barrage effect", Conformance.Verdict.FAIL, "freeze", "missing"))
             return
         }
         for ((id, name) in BOSSES) {
@@ -101,7 +100,7 @@ object BossFreezeSuite : Conformance.Suite {
             val from = run.world.currentCycle
             run.progress("bossfreeze: $name")
             try {
-                boss(run, a, arena, id, name, spell)
+                boss(run, a, arena, id, name, effect.ticks)
             } catch (e: Throwable) {
                 run.add(Conformance.Result("bossfreeze $name", "scenario", Conformance.Verdict.FAIL, "runs to the end", "threw $e"))
             }
@@ -116,80 +115,82 @@ object BossFreezeSuite : Conformance.Suite {
         arena: Tile,
         id: Int,
         name: String,
-        spell: CombatSpell,
+        freezeTicks: Int,
     ) {
         val e = "bossfreeze $name"
+        val check = "frozen by a landed Ice Barrage"
+        val movementCheck = "does not move while frozen"
+        if (id == TEKTON) {
+            run.notTested(e, check, "Tekton can only be attacked in a CoX encounter; this arena does not contain one")
+            return
+        }
         if (run.world.definitions.getAll<NpcDef>(NpcDef::class.java)[id] == null) {
             run.add(Conformance.Result(e, "npc definition $id", Conformance.Verdict.FAIL, "exists", "missing"))
             return
         }
         reset(a, arena)
         val npc = run.npc(id, arena.transform(6, 0), "B")
-        wait(2)
-        val sourced = SOURCED[id]
-        var frozenAt = -1
-        var casts = 0
-        val start = run.world.currentCycle
-        // Run 10-12 10:42: with 99 Magic and no gear K'ril, Graardor, the Mole and others splashed all six casts (gfx 85 on the boss,
-        // never 369), so 'not frozen' said nothing. The suite tests freezing, not accuracy: Magic is boosted to 255 for the casts,
-        // up to 15 casts, and only a LANDED cast (Ice Barrage hit gfx 369) that does not freeze counts as resistance.
-        fun landed() = run.recording.of("B", "out").count { it.cycle >= start && it.text.startsWith("gfx id=369 ") }
-        fun splashed() = run.recording.of("B", "out").count { it.cycle >= start && it.text.startsWith("gfx id=85 ") }
-        while (frozenAt < 0 && casts++ < 15 && landed() < 3) {
-            a.skills.setBaseLevel(Skills.MAGIC, 99)
-            a.skills.setCurrentLevel(Skills.MAGIC, 255)
-            gg.rsmod.plugins.content.combat.magic.Autocast.markManualCast(a, spell, npc)
-            a.attack(npc)
-            var t = 0
-            while (t++ < 12) {
-                keep(a, npc)
-                wait(1)
-                if (npc.timers.has(FROZEN_TIMER)) {
-                    frozenAt = run.world.currentCycle
-                    break
+        try {
+            wait(2)
+            npc.attack(a)
+            val chasedBefore = pursues(npc, a)
+            val freezeTile = npc.tile
+            val outOfMeleeRange = CombatConfigs.getCombatStrategy(npc).getAttackRange(npc) <= 1 &&
+                npc.getCentreTile().getDistance(a.tile) > npc.getSize()
+            // Apply the same unboosted freeze as a landed Ice Barrage, without a hit roll or damage.
+            val frozen = npc.freeze(freezeTicks, a) {}
+            val sourced = SOURCED[id]
+            val expectFrozen = sourced?.let { (pct, src) -> src to ((pct ?: 0) < 100) }
+            if (expectFrozen == null) run.check(e, check, frozen) else run.check(e, check, frozen, expectFrozen)
+            if (frozen) {
+                if (chasedBefore && outOfMeleeRange) npc.attack(a)
+                var moved = false
+                var ticks = 0
+                while (npc.timers.has(FROZEN_TIMER) && ticks < 60) {
+                    keep(a, npc)
+                    wait(1)
+                    ticks++
+                    if (npc.timers.has(FROZEN_TIMER) && !npc.tile.sameAs(freezeTile)) moved = true
+                }
+                val chasedAfter = if (chasedBefore && outOfMeleeRange) {
+                    npc.attack(a)
+                    pursues(npc, a)
+                } else {
+                    false
+                }
+                val movement = "pursued before=$chasedBefore, after=$chasedAfter, moved while frozen=$moved"
+                if (moved || chasedBefore && outOfMeleeRange && chasedAfter) {
+                    run.expectTrue(e, movementCheck, !moved, movement, "OSRS: a frozen monster cannot move")
+                } else {
+                    run.notTested(e, movementCheck, "$movement; no confirmed melee pursuit outside range")
+                }
+                val pct = sourced?.first
+                if (pct != null) {
+                    val expectedTicks = EXPECTED_BARRAGE_TICKS * (100 - pct) / 100
+                    run.check(e, "ticks frozen (Ice Barrage)", ticks, sourced.second to expectedTicks,
+                        same = { x, y -> x != null && y != null && Math.abs(x.toString().toInt() - y.toString().toInt()) <= 2 })
+                } else {
+                    run.check(e, "ticks frozen (Ice Barrage, full = $EXPECTED_BARRAGE_TICKS)", ticks)
                 }
             }
+        } finally {
             a.resetInteractions()
             Combat.reset(a)
-            if (frozenAt < 0) wait(4)
+            npc.resetInteractions()
+            Combat.reset(npc)
+            run.remove(npc)
         }
-        val frozen = frozenAt >= 0
-        val hit = landed()
-        run.note("$name: ${casts.coerceAtMost(15)} casts, $hit landed (gfx 369), ${splashed()} splashed (gfx 85), frozen=$frozen")
-        val expectFrozen = sourced?.let { (pct, src) -> src to ((pct ?: 0) < 100) }
-        val check = "frozen by a landed Ice Barrage"
-        when {
-            !frozen && hit == 0 -> run.notTested(e, check, "all ${splashed()} casts splashed (magic 255)")
-            expectFrozen != null -> run.check(e, check, frozen, expectFrozen)
-            else -> run.check(e, check, frozen)
-        }
-        if (frozen) {
-            // The boss wants to reach C1 (6 tiles away; it was attacked): while FROZEN_TIMER runs its tile must not change.
-            val start = npc.tile
-            var moved = false
-            var ticks = 0
-            while (npc.timers.has(FROZEN_TIMER) && ticks < 60) {
-                keep(a, npc)
-                wait(1)
-                ticks++
-                if (npc.timers.has(FROZEN_TIMER) && !npc.tile.sameAs(start)) moved = true
-            }
-            run.expectTrue(e, "does not move while frozen", !moved, "moved=$moved tile=${npc.tile}", "OSRS: a frozen monster cannot move")
-            val full = (BARRAGE_MS / run.world.gameContext.cycleTime).toInt()
-            val pct = sourced?.first
-            if (pct != null) {
-                run.check(e, "ticks frozen (Ice Barrage)", ticks, sourced!!.second to full * (100 - pct) / 100,
-                    same = { x, y -> x != null && y != null && Math.abs(x.toString().toInt() - y.toString().toInt()) <= 2 })
-            } else {
-                run.check(e, "ticks frozen (Ice Barrage, full = $full)", ticks)
-            }
-        }
-        a.resetInteractions()
-        Combat.reset(a)
-        npc.resetInteractions()
-        Combat.reset(npc)
-        run.remove(npc)
         wait(3)
+    }
+
+    private suspend fun QueueTask.pursues(npc: Npc, bot: Client): Boolean {
+        val startDistance = npc.getCentreTile().getDistance(bot.tile)
+        repeat(8) {
+            keep(bot, npc)
+            wait(1)
+            if (npc.getCentreTile().getDistance(bot.tile) < startDistance) return true
+        }
+        return false
     }
 
     private fun keep(
@@ -212,9 +213,6 @@ object BossFreezeSuite : Conformance.Suite {
         p.equipment.removeAll()
         p.inventory.removeAll()
         p.moveTo(tile)
-        p.setSpellbook(gg.rsmod.plugins.api.Spellbook.ANCIENT)
-        p.setVarbit(MagicSpells.INF_RUNES_VARBIT, 1)
-        p.skills.setBaseLevel(Skills.MAGIC, 99)
         p.skills.setBaseLevel(Skills.CONSTITUTION, 99)
         p.setCurrentLifepoints(p.getMaximumLifepoints())
         p.addBlock(UpdateBlockType.APPEARANCE)
