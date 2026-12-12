@@ -53,6 +53,7 @@ object DeathsDelegate {
     const val FAREWELL = "Now go. Nigel waits for you in Lumbridge and can tell you much more. Death will be seeing you."
 
     suspend fun talk(task: QueueTask) = with(task) {
+        if (!pending(player) || player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return@with
         chatNpc("Greetings, mortal.", npc = NPC)
         chatPlayer("Who are you? And where am I?")
         chatNpc("I am Death's Delegate. Death sent me to welcome every new soul.", npc = NPC)
