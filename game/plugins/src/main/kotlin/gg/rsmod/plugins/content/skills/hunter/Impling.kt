@@ -151,8 +151,14 @@ object ImplingData {
 
     val JAR_TIERS = TIERS + dragonJar
 
+    const val RARE_PERCENT = 30
+    const val EMPTY_JAR_PERCENT = 90
+
     fun mainLoot(player: Player, tier: ImplingTier): List<Pair<Int, IntRange>> =
-        if (tier === dragonJar && MonkeyMadnessII.isFinished(player)) {
+        mainLoot(tier, tier === dragonJar && MonkeyMadnessII.isFinished(player))
+
+    fun mainLoot(tier: ImplingTier, finishedMonkeyMadnessII: Boolean): List<Pair<Int, IntRange>> =
+        if (tier === dragonJar && finishedMonkeyMadnessII) {
             tier.common + (Items.DRAGON_JAVELIN_TIPS to 25..35)
         } else tier.common
 
@@ -220,11 +226,11 @@ object Impling {
             player.filterableMessage("You'll need to clear some space in your pack before looting the jar.")
             return
         }
-        val rare = tier.rare.isNotEmpty() && player.world.random(0..99) < 30
+        val rare = tier.rare.isNotEmpty() && player.world.random(0..99) < ImplingData.RARE_PERCENT
         val table = if (rare) tier.rare else ImplingData.mainLoot(player, tier)
         val (item, amounts) = table[player.world.random(table.indices)]
         val amount = player.world.random(amounts)
-        val broken = player.world.random(0..9) == 0
+        val broken = player.world.random(0..99) < 100 - ImplingData.EMPTY_JAR_PERCENT
         val rewards = mutableListOf(Item(item, amount))
         if (!broken) rewards += Item(Items.IMPLING_JAR)
         gg.rsmod.plugins.content.scrolls.ClueImplings.roll(player, tier.npcId)?.let { rewards += it }
@@ -248,7 +254,7 @@ object Impling {
         player: Player,
         tier: ImplingTier,
     ) {
-        val rare = tier.rare.isNotEmpty() && RANDOM.nextInt(100) < 30
+        val rare = tier.rare.isNotEmpty() && RANDOM.nextInt(100) < ImplingData.RARE_PERCENT
         val table = if (rare) tier.rare else ImplingData.mainLoot(player, tier)
         if (table.isEmpty()) return
         val (item, amounts) = table[RANDOM.nextInt(table.size)]
