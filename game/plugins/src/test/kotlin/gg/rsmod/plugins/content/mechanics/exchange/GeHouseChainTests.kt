@@ -61,8 +61,9 @@ class GeHouseChainTests {
                         val value = route.parts.entries.sumOf { (id, n) -> sell.getValue(id) * n } / route.amount
                         if (value > sell.getValue(route.whole)) sell[route.whole] = value
                     }
-                    if (route.makes && route.parts.keys.all { it in cost }) {
-                        val price = route.parts.entries.sumOf { (id, n) -> cost.getValue(id) * n } / route.amount
+                    if (route.makes && route.parts.all { (id, n) -> n < 0 || id in cost }) {
+                        // A negative amount is a left-over container: it brings in what the house pays for it.
+                        val price = route.parts.entries.sumOf { (id, n) -> (if (n < 0) sell.getValue(id) else cost.getValue(id)) * n } / route.amount
                         if (price < (cost[route.whole] ?: Double.MAX_VALUE)) {
                             cost[route.whole] = price
                             if (route.kind.isNotEmpty() || route.parts.keys.any { it in skilled }) skilled += route.whole

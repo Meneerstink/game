@@ -29,7 +29,9 @@ object GeRepackRoutes {
     fun routes(definitions: DefinitionSet): List<GeHouseLoops.Route> {
         val out = mutableListOf<GeHouseLoops.Route>()
 
-        for (family in PotionDecanting.cacheFamilies(definitions)) out += decant(family)
+        val doseFamilies = PotionDecanting.cacheFamilies(definitions)
+        for (family in doseFamilies) out += decant(family)
+        out += GeStationRoutes.recipes(doseFamilies)
         out += charges(definitions)
         // Eating one portion leaves the next smaller one (cakes, pies, pizzas).
         val foods = Food.values().map { it.item }.toSet()

@@ -60,7 +60,8 @@ object GeHouseLoops {
 
     /** Dose families and note links come from the item definitions; [GrandExchangeService] calls this before its first quote. */
     fun useDefinitions(definitions: DefinitionSet) {
-        repacks = GeRepackRoutes.routes(definitions)
+        val known = fixedRoutes.mapTo(HashSet()) { it.copy(kind = "") }
+        repacks = GeRepackRoutes.routes(definitions).filter { known.add(it.copy(kind = "")) }
         byWhole = null
     }
 
@@ -89,7 +90,7 @@ object GeHouseLoops {
             if (route.makes) partsCost(route, base, seen)?.let { bid = minOf(bid, floor(it / route.amount + ROUNDING).toLong()) }
         }
         val boundedAsk = ask.coerceIn(1L, Int.MAX_VALUE.toLong())
-        return GeHouseQuote(boundedAsk.toInt(), bid.coerceIn(0L, boundedAsk).toInt())
+        return GeHouseQuote(boundedAsk.toInt(), bid.coerceIn(1L, boundedAsk).toInt()) // never 0: that order would wait forever
     }
 
     private fun partsValue(
@@ -104,7 +105,11 @@ object GeHouseLoops {
         seen: Set<Int>,
     ): Double? {
         var sum = 0.0
-        for ((id, amount) in route.parts) sum += (costOf(id, base, seen) ?: return null) * amount
+        // A negative amount is a left-over (an empty vial, a pot): worth what the house pays for it, nothing when it does not buy it.
+        for ((id, amount) in route.parts) {
+            val each = if (amount < 0) valueOf(id, base, seen) else costOf(id, base, seen) ?: return null
+            sum += each * amount
+        }
         return sum
     }
 
@@ -236,6 +241,8 @@ object GeHouseLoops {
         }
         // HUIS-SKILL-WINST: the recipes of every production skill (make rule only).
         routes += GeSkillRecipes.routes()
+        // GE-HUIS-OPLADEN: charged, forged, filled or ground outside those skills.
+        routes += GeStationRoutes.routes()
         return routes
     }
 
