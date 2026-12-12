@@ -1,0 +1,63 @@
+# Open de wereldkaart voor elke moduswissel. Controleer de wereld en de minimap op de foto.
+NAAM MODUSWISSEL-KAART-ZWART
+VAR TESTBOT=teamtest1
+SPELER ${TESTBOT}
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} hud set stretchedmode.enabled true
+HOOK detail gl
+WACHT 5
+HOOK detail wm1
+WACHT 4
+HOOK state
+KLIK spel 730 140
+WACHT 4
+FOTO gl-wereldkaart-fixed
+HOOK detail wm2
+WACHT 5
+HOOK state
+FOTO gl-wereld-en-minimap-resizable
+KLIK spel 738 152
+WACHT 4
+FOTO gl-wereldkaart-resizable
+HOOK detail wm1
+WACHT 5
+HOOK state
+FOTO gl-wereld-en-minimap-fixed
+HOOK detail dx
+WACHT 5
+HOOK detail wm1
+WACHT 4
+HOOK state
+KLIK spel 730 140
+WACHT 4
+FOTO dx-wereldkaart-fixed
+HOOK detail wm2
+WACHT 5
+HOOK state
+FOTO dx-wereld-en-minimap-resizable
+KLIK spel 738 152
+WACHT 4
+FOTO dx-wereldkaart-resizable
+HOOK detail wm1
+WACHT 5
+HOOK state
+FOTO dx-wereld-en-minimap-fixed
+HOOK detail java
+WACHT 5
+HOOK detail wm1
+WACHT 4
+HOOK state
+KLIK spel 730 140
+WACHT 4
+FOTO java-wereldkaart-fixed
+HOOK detail wm2
+WACHT 5
+HOOK state
+FOTO java-wereld-en-minimap-resizable
+KLIK spel 738 152
+WACHT 4
+FOTO java-wereldkaart-resizable
+HOOK detail wm1
+WACHT 5
+HOOK state
+FOTO java-wereld-en-minimap-fixed

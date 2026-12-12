@@ -1,0 +1,25 @@
+# Controleer de groene details vanuit vier camerastanden.
+NAAM SPELER-20261210-3
+VAR TESTBOT=teamtest1
+SPELER ${TESTBOT}
+SETUP as ${SPELER} tele 3141 3635 0
+WACHT 3
+KLIK spel 580 21
+WACHT 1
+FOTO tapijt-noord
+HOOK keydown LEFT
+WACHT 1
+HOOK keyup LEFT
+FOTO tapijt-links
+KLIK spel 580 21
+WACHT 1
+HOOK keydown RIGHT
+WACHT 1
+HOOK keyup RIGHT
+FOTO tapijt-rechts
+HOOK keydown RIGHT
+HOOK keydown UP
+WACHT 2
+HOOK keyup UP
+HOOK keyup RIGHT
+FOTO tapijt-hoog-gedraaid

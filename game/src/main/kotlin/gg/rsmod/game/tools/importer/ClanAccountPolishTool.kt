@@ -179,7 +179,7 @@ object ClanAccountPolishTool {
         (from..hay.size - needle.size).firstOrNull { i -> needle.indices.all { hay[i + it] == needle[it] } } ?: -1
 
     /** 24: tab 8 <-> tab 10 panes in the tab -> pane scripts. Indices: [resizable tab 8, resizable tab 10, fixed tab 8, fixed tab 10]. */
-    fun patchTabScript(current: ByteArray, id: Int): ByteArray {
+    fun patchTabScript(current: ByteArray, id: Int, clanFirst: Boolean = true): ByteArray {
         val at = TAB_SCRIPTS.getValue(id)
         val changes = mapOf(
             at[0] to (TAB8_PANES[0] to TAB10_PANES[0]),
@@ -187,33 +187,37 @@ object ClanAccountPolishTool {
             at[2] to (TAB8_PANES[1] to TAB10_PANES[1]),
             at[3] to (TAB10_PANES[1] to TAB8_PANES[1]),
         )
-        return QuestTabIconScriptPatchTool.patchOperands(current, id, changes)
+        return QuestTabIconScriptPatchTool.patchOperands(current, id, direction(changes, clanFirst))
     }
 
     /** 24: 1766 - the first button (varc 823 == 2 block) gets the Clan Chat icon and op1, the third the Summoning icon. */
-    fun patchIconScript(current: ByteArray): ByteArray {
+    fun patchIconScript(current: ByteArray, clanFirst: Boolean = true): ByteArray {
         val ops = QuestTabIconScriptPatchTool.patchOperands(
             current, ICON_SCRIPT,
-            mapOf(
+            direction(mapOf(
                 460 to (BottomTabRowTool.SUMMONING_ICON to BottomTabRowTool.CLAN_CHAT_ICON),
                 463 to (BottomTabRowTool.SUMMONING_ICON to BottomTabRowTool.CLAN_CHAT_ICON),
                 486 to (BottomTabRowTool.CLAN_CHAT_ICON to BottomTabRowTool.SUMMONING_ICON),
                 489 to (BottomTabRowTool.CLAN_CHAT_ICON to BottomTabRowTool.SUMMONING_ICON),
-            ),
+            ), clanFirst),
         )
         val e = ClientScriptEditor.decode(ops)
         val c = e.code
         var changed = false
+        val (from, to) = if (clanFirst) FOLLOWER_DETAILS to BottomTabRowTool.NEW_NAME else BottomTabRowTool.NEW_NAME to FOLLOWER_DETAILS
         ICON_SCRIPT_STRINGS.forEach { i ->
-            if (c[i].opcode == 3 && c[i].string == BottomTabRowTool.NEW_NAME) return@forEach
-            check(c[i].opcode == 3 && c[i].string == FOLLOWER_DETAILS) { "clientscript $ICON_SCRIPT instruction $i is ${c[i]}, expected '$FOLLOWER_DETAILS'" }
+            if (c[i].opcode == 3 && c[i].string == to) return@forEach
+            check(c[i].opcode == 3 && c[i].string == from) { "clientscript $ICON_SCRIPT instruction $i is ${c[i]}, expected '$from'" }
             val old = c[i]
-            c[i] = ClientScriptEditor.Ins(3, string = BottomTabRowTool.NEW_NAME)
+            c[i] = ClientScriptEditor.Ins(3, string = to)
             e.retarget(old, c[i])
             changed = true
         }
         return if (changed) e.encode() else ops
     }
+
+    private fun direction(changes: Map<Int, Pair<Int, Int>>, clanFirst: Boolean): Map<Int, Pair<Int, Int>> =
+        if (clanFirst) changes else changes.mapValues { (_, change) -> change.second to change.first }
 
     @JvmStatic
     fun main(args: Array<String>) {

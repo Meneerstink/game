@@ -108,8 +108,7 @@ class FollowerDetailsTabTests {
     @Test
     fun `click targets include the overlaid icon as well as the tab graphic`() {
         assertEquals(
-            // TAB-SUMMONING-CLANCHAT/24: Follower Details is the third bottom button (548:101 + icon 109, 746:49 + icon 33)
-            listOf(548 to 101, 548 to 109, 746 to 49, 746 to 33),
+            listOf(548 to 99, 548 to 107, 746 to 47, 746 to 31),
             FollowerDetailsTab.clickTargets,
         )
     }
@@ -133,16 +132,16 @@ class FollowerDetailsTabTests {
             assertTrue("$label was never unhidden", hide != null)
             assertEquals("$label must be visible", false, hide!!.hidden)
         }
-        // TAB-SUMMONING-CLANCHAT/24: the first button shows the Clan Chat icon, the third the Summoning icon
+        // The first button shows Summoning, and the third shows Clan Chat.
         listOf((548 shl 16) or 107, (746 shl 16) or 31).forEach { hash ->
             val sprite = captured.sprites.firstOrNull { it.hash == hash }
             assertTrue("no icon sprite pushed for hash $hash", sprite != null)
-            assertEquals("first button = Clan Chat icon", gg.rsmod.game.tools.importer.BottomTabRowTool.CLAN_CHAT_ICON, sprite!!.sprite)
+            assertEquals("first button = Summoning icon", gg.rsmod.game.tools.importer.BottomTabRowTool.SUMMONING_ICON, sprite!!.sprite)
         }
         listOf((548 shl 16) or 109, (746 shl 16) or 33).forEach { hash ->
             val sprite = captured.sprites.firstOrNull { it.hash == hash }
             assertTrue("no icon sprite pushed for hash $hash", sprite != null)
-            assertEquals("third button = Summoning icon", gg.rsmod.game.tools.importer.BottomTabRowTool.SUMMONING_ICON, sprite!!.sprite)
+            assertEquals("third button = Clan Chat icon", gg.rsmod.game.tools.importer.BottomTabRowTool.CLAN_CHAT_ICON, sprite!!.sprite)
         }
     }
 

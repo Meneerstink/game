@@ -102,14 +102,12 @@ object FollowerDetailsTab {
      * icon as a non-interactive hit target in the 667 client.
      */
     val clickTargets: List<Pair<Int, Int>>
-        get() = FOLLOWER_SURFACES.flatMap { (pane, button, icon) -> listOf(pane to button, pane to icon) }
+        get() = SURFACES.flatMap { (pane, button, icon) -> listOf(pane to button, pane to icon) }
 
     /**
-     * TAB-SUMMONING-CLANCHAT/24 (owner 10-12 22:1x 'vervang de clanchat tab daar komt de summoning follower details tab en
-     * andersom'): the first button (spare tab 8, armed above) now shows the Clan Chat; Follower Details is the third button (tab 10,
-     * 548:101 + icon 109 / 746:49 + icon 33). ClanAccountPolishTool swapped the panes and icons in the cache.
+     * SPELER-20261212-13: Clan Chat occupies the third bottom button in both layouts.
      */
-    private val FOLLOWER_SURFACES =
+    private val CLAN_CHAT_SURFACES =
         listOf(
             Triple(FIXED_PANE, 101, 109),
             Triple(RESIZABLE_PANE, 49, 33),
@@ -137,12 +135,12 @@ object FollowerDetailsTab {
             player.setEvents(interfaceId = pane, component = icon, from = -1, to = -1, setting = OP1_ONLY)
             player.setComponentHidden(pane, button, false)
             player.setComponentHidden(pane, icon, false)
-            player.setComponentSprite(pane, icon, gg.rsmod.game.tools.importer.BottomTabRowTool.CLAN_CHAT_ICON)
+            player.setComponentSprite(pane, icon, gg.rsmod.game.tools.importer.BottomTabRowTool.SUMMONING_ICON)
         }
-        FOLLOWER_SURFACES.forEach { (pane, button, icon) ->
+        CLAN_CHAT_SURFACES.forEach { (pane, button, icon) ->
             player.setEvents(interfaceId = pane, component = button, from = -1, to = -1, setting = OP1_ONLY)
             player.setEvents(interfaceId = pane, component = icon, from = -1, to = -1, setting = OP1_ONLY)
-            player.setComponentSprite(pane, icon, gg.rsmod.game.tools.importer.BottomTabRowTool.SUMMONING_ICON)
+            player.setComponentSprite(pane, icon, gg.rsmod.game.tools.importer.BottomTabRowTool.CLAN_CHAT_ICON)
         }
     }
 

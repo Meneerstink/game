@@ -1,0 +1,35 @@
+# Begin met Remove roofs op selectief. Schakel dit daarna uit via Graphics Options > Custom.
+# Herhaal met DAKEN=uit en TL_BEGIN=uit, zodat het Min-profiel de instelling niet terugzet.
+NAAM SPELER-20261210-4
+VAR TESTBOT=teamtest1
+SPELER ${TESTBOT}
+VAR DAKEN=selectief
+SETUP as ${SPELER} tele 3141 3635 0
+WACHT 3
+KLIK spel 580 21
+WACHT 1
+FOTO ${DAKEN}-noord
+HOOK keydown LEFT
+WACHT 1
+HOOK keyup LEFT
+FOTO ${DAKEN}-links
+KLIK spel 580 21
+WACHT 1
+HOOK keydown RIGHT
+WACHT 1
+HOOK keyup RIGHT
+FOTO ${DAKEN}-rechts
+HOOK keydown RIGHT
+HOOK keydown UP
+WACHT 2
+HOOK keyup UP
+HOOK keyup RIGHT
+FOTO ${DAKEN}-hoog-gedraaid
+SETUP as ${SPELER} tele 3134 3637 1
+WACHT 3
+KLIK spel 580 21
+FOTO ${DAKEN}-ferox-boven
+SETUP as ${SPELER} tele 3212 3218 0
+WACHT 3
+KLIK spel 580 21
+FOTO ${DAKEN}-lumbridge-kasteel
