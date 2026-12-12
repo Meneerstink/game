@@ -180,7 +180,7 @@ object FriendsListOsrsTool {
         button(39, IGNORES, 18, BUTTONS + 4, "Add Name", "Add Name", 105)
         button(44, IGNORES, 100, BUTTONS + 6, "Delete Name", "Del Name", 1419)
 
-        b.text(MESSAGE, 14, FRAME_Y + 6, 162, 96, -1, fonts.p12, "", colour = WHITE)
+        b.text(MESSAGE, LIST_X + 2, FRAME_Y + 12, LIST_W - 4, 96, -1, fonts.p12, "", colour = WHITE)
         b.layer(51, 0, 0, 190, 261, -1) // tooltip
         b.layer(52, 0, 0, 1, 1, 51)
 
@@ -304,7 +304,7 @@ object FriendsListOsrsTool {
         s.set(595, PUSH_INT, 3979038, push(0x0DC10D)) // own world
         s.set(588, PUSH_INT, 14507070, push(0xFF0000)) // Offline
         s.set(580, PUSH_INT, 0, push(1)) // world: right, centred
-        s.set(579, PUSH_INT, 0, push(2))
+        worldAlign(s)
         s.set(569, PUSH_INT, 2, push(0))
         s.set(269, PUSH_INT, 0, push(1)) // name: left, centred
         s.set(264, PUSH_STRING, "<col=ffffff>", push("<col=ff9040>"))
@@ -322,6 +322,19 @@ object FriendsListOsrsTool {
         s.setAll(PUSH_STRING, "Please wait.", 2) { push("Please wait...") }
         s.drawArrows(0, FRIEND_SORT, FRIEND_COLUMNS.size)
         return s.encode()
+    }
+
+    /**
+     * 'Offline' is right aligned like OSRS. A world starts at the left of its column: the font does not count the star (<img=4>) in the
+     * width, so right aligned the last letters of 'DMM 345' fell outside the column. Local 20 = the friend's world, 0 = offline.
+     */
+    private fun worldAlign(s: ClientScriptEditor) {
+        check(s.code[585].toString() == "$PUSH_LOCAL 20" && s.code[579].int == 0) { "125: world align moved" }
+        val right = push(2)
+        s.replaceRange(
+            579, 580,
+            listOf(local(20), push(0), Ins(BRANCH_EQUALS, target = right), push(0), Ins(BRANCH, target = s.code[580]), right),
+        )
     }
 
     /** 129: the ignore rows. */
