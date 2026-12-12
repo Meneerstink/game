@@ -1249,7 +1249,7 @@ fun Player.buildSmithingInterface(bar: BarType) {
     // Unlocks pickaxe component
     setComponentHidden(interfaceId = 300, component = 266, hidden = false)
 
-    type.filterNotNull().forEach {
+    type.filterNotNull().filter { it.smithingType.componentId >= 0 }.forEach {
         // Unlock "extra" components if the type exists
         when (it.smithingType) {
             SmithingType.TYPE_GRAPPLE_TIP -> setComponentHidden(interfaceId = 300, component = 169, hidden = false)

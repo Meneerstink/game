@@ -317,6 +317,8 @@ enum class SmithingType(
         buttonIds = arrayOf(273, 272, 271, 270),
         producedAmount = 1,
     ),
+    // The ported anvil has a javelin slot. The original interface 300 has none.
+    TYPE_JAVELIN_TIPS(barRequirement = 1, componentId = -1, buttonIds = emptyArray(), producedAmount = 5),
     ;
 
     companion object {

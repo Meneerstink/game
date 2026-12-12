@@ -23,8 +23,8 @@ import gg.rsmod.plugins.content.skills.smithing.data.SmithingType
  *  - [proc,smithing_item] 431: object (with its made amount) + name (white, black when the Smithing level is too low) + "n bar(s)"
  *    (orange, green with enough bars); op 1 "Smith" ("Smith set" when it makes more than one) with the item name.
  *  - [proc,skillmain_setup] 2928 over the bars of this type: the quantity buttons, shared %makexcrafting (GoldJewelleryUi.QUANTITY).
- * OSRS has no pickaxes on the anvil: our 667 pickaxe products get no slot. Javelin tips (other_3), keel parts and chain are not in
- * our product list (register: SMITHING-JAVELIN-TIPS). Claws are shown without the Death Plateau check (keuze agent, kopje F).
+ * OSRS has no pickaxes on the anvil: our 667 pickaxe products get no slot. Keel parts and chain are not in
+ * our product list. Claws are shown without the Death Plateau check (keuze agent, kopje F).
  * Without the port (no table row) the old 667 window is used (Player.buildSmithingInterface).
  */
 object SmithingUi {
@@ -55,7 +55,7 @@ object SmithingUi {
         SmithingType.TYPE_PLATE_SKIRT to "Plateskirt", SmithingType.TYPE_PLATEBODY to "Platebody", SmithingType.TYPE_NAILS to "Nails",
         SmithingType.TYPE_MEDIUM_HELM to "Med helm", SmithingType.TYPE_FULL_HELM to "Full helm", SmithingType.TYPE_SQUARE_SHIELD to "Sq shield",
         SmithingType.TYPE_KITE_SHIELD to "Kiteshield", SmithingType.TYPE_OIL_LANTERN to "Lamp frame", SmithingType.TYPE_BULLSEYE to "Lamp frame",
-        SmithingType.TYPE_DART_TIPS to "Dart tips", SmithingType.TYPE_ARROW_TIPS to "Arrowtips", SmithingType.TYPE_THROWING_KNIFE to "Knives",
+        SmithingType.TYPE_JAVELIN_TIPS to "Javelin tips", SmithingType.TYPE_DART_TIPS to "Dart tips", SmithingType.TYPE_ARROW_TIPS to "Arrowtips", SmithingType.TYPE_THROWING_KNIFE to "Knives",
         SmithingType.TYPE_WIRE to "Wire", SmithingType.TYPE_IRON_SPIT to "Iron spit", SmithingType.TYPE_STUDS to "Studs",
         SmithingType.TYPE_GRAPPLE_TIP to "Grapple tip", SmithingType.TYPE_CROSSBOW_BOLTS to "Bolts", SmithingType.TYPE_CROSSBOW_LIMBS to "Limbs",
     )
@@ -66,8 +66,13 @@ object SmithingUi {
 
     /** What [bar] makes in OSRS slot [slot], or null (slot hidden). */
     fun productAt(bar: BarType, slot: Int): BarProducts? {
-        val kinds = SLOT_TYPES[slot] ?: return null
-        return BarProducts.getBars(bar).filterNotNull().firstOrNull { it.smithingType in kinds }
+        val kinds = SLOT_TYPES[slot].orEmpty()
+        // The source smithing_setup puts adamant and rune tips in other_1, and the rest in other_3.
+        val javelinSlot = if (bar == BarType.ADAMANT || bar == BarType.RUNITE) 32 else 33
+        return BarProducts.getBars(bar).filterNotNull().firstOrNull { product ->
+            product.smithingType in kinds ||
+                (slot == javelinSlot && product.smithingType == SmithingType.TYPE_JAVELIN_TIPS)
+        }
     }
 
     fun barsText(need: Int, have: Int): String {
