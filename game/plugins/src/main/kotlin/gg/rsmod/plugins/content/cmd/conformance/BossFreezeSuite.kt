@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.cmd.conformance
 
+import gg.rsmod.game.Server.Companion.logger
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Client
@@ -98,11 +99,15 @@ object BossFreezeSuite : Conformance.Suite {
         for ((id, name) in BOSSES) {
             if (Conformance.stopRequested || (only.isNotEmpty() && !name.lowercase().contains(only))) continue
             val from = run.world.currentCycle
+            val resultStart = run.results.size
             run.progress("bossfreeze: $name")
             try {
                 boss(run, a, arena, id, name, effect.ticks)
             } catch (e: Throwable) {
                 run.add(Conformance.Result("bossfreeze $name", "scenario", Conformance.Verdict.FAIL, "runs to the end", "threw $e"))
+            }
+            if (id in SOURCED) {
+                run.results.subList(resultStart, run.results.size).forEach { logger.info("Boss freeze probe {}", it) }
             }
             run.window("bossfreeze $name", from)
         }
