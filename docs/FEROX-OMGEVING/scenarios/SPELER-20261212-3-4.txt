@@ -3,7 +3,7 @@ SPELER a
 SETUP as ${SPELER} closeall
 HOOK detail wm1
 WACHT 4
-KLIK spel 572 17
+KLIK spel 580 21
 MUIS spel 510 140
 WACHT 1
 FOTO 01-fixed-kompas-en-orbs
