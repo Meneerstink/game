@@ -10,6 +10,7 @@ import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.items.osrs.RevenantBows
 import gg.rsmod.plugins.content.items.osrs.VenatorBow
+import gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear
 
 /**
  * TRIDENT-FULL-ARBITRAGE (found 2026-11-25, N537 step 3b): the house deals every item at its own fixed OSRS price, so an
@@ -109,6 +110,13 @@ object GeHouseLoops {
                 routes += Route(accursed, partsOf(thammaron, Items.SKULL_OF_VETION), breaks = true, makes = true)
             }
         }
+        for ((regular, autocast) in listOf(
+            Items.THAMMARONS_SCEPTRE_U to Items.THAMMARONS_SCEPTRE_AU,
+            Items.ACCURSED_SCEPTRE_U to Items.ACCURSED_SCEPTRE_AU,
+        )) {
+            routes += Route(regular, partsOf(autocast), breaks = true, makes = true)
+            routes += Route(autocast, partsOf(regular), breaks = true, makes = true)
+        }
         // NACHT-SCEPTRE-DISMANTLE/04: the other wilderness weapon upgrades and the toxic staff had no bound, so making them for the house paid.
         routes += Route(Items.URSINE_CHAINMACE_U, partsOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO), breaks = true, makes = true)
         routes += Route(Items.WEBWEAVER_BOW_U, partsOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS), breaks = true, makes = true)
@@ -138,6 +146,15 @@ object GeHouseLoops {
         routes += Route(Items.SCORCHING_BOW, partsOf(Items.TORMENTED_SYNAPSE, Items.MAGIC_LONGBOW_U), breaks = false, makes = true)
         routes += Route(Items.PURGING_STAFF, partsOf(Items.TORMENTED_SYNAPSE, Items.IRON_BAR, Items.BATTLESTAFF), breaks = false, makes = true)
         routes += Route(Items.EMBERLIGHT, partsOf(Items.TORMENTED_SYNAPSE, Items.ARCLIGHT), breaks = false, makes = true)
+        for (helm in EnchantedHeadgear.rows) {
+            // Pikkupstix enchants and disenchants for free. A charged helm bought at the house carries no scrolls:
+            // they are kept on its previous owner and can be recovered independently.
+            if (helm.enchanted != helm.base) {
+                routes += Route(helm.enchanted, partsOf(helm.base), breaks = true, makes = true)
+                routes += Route(helm.charged, partsOf(helm.base), breaks = true, makes = true)
+            }
+            routes += Route(helm.charged, partsOf(helm.enchanted), breaks = true, makes = true)
+        }
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
             routes += Route(kit.ornamented, partsOf(kit.base, kit.kit), breaks = true, makes = true)

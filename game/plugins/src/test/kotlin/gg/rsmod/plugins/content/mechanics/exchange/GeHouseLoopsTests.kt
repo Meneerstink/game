@@ -6,6 +6,7 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.items.combine.CombinationData
+import gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +52,20 @@ class GeHouseLoopsTests {
         verify(Items.EMBERLIGHT, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.ARCLIGHT to 1), makes = true)
         for (item in listOf(Items.SCORCHING_BOW, Items.PURGING_STAFF, Items.EMBERLIGHT)) {
             verify(item, mapOf(Items.TORMENTED_SYNAPSE to 1), breaks = true)
+        }
+        for (helm in EnchantedHeadgear.rows) {
+            verify(helm.charged, mapOf(helm.enchanted to 1), makes = true, breaks = true)
+            if (helm.enchanted != helm.base) {
+                verify(helm.enchanted, mapOf(helm.base to 1), makes = true, breaks = true)
+                verify(helm.charged, mapOf(helm.base to 1), makes = true, breaks = true)
+            }
+        }
+        for ((regular, autocast) in listOf(
+            Items.THAMMARONS_SCEPTRE_U to Items.THAMMARONS_SCEPTRE_AU,
+            Items.ACCURSED_SCEPTRE_U to Items.ACCURSED_SCEPTRE_AU,
+        )) {
+            verify(regular, mapOf(autocast to 1), makes = true, breaks = true)
+            verify(autocast, mapOf(regular to 1), makes = true, breaks = true)
         }
         for (artefact in AncientArtifacts.values()) {
             assertEquals(artefact.value, GeHousePricing.quote(ItemDef(artefact.itemId), world = null, seed = 1).ask)
