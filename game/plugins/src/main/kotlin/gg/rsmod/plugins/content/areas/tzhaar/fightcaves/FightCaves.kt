@@ -45,6 +45,9 @@ object FightCaves {
     val WAVE_ATTR = AttributeKey<Int>(persistenceKey = "fight_cave_wave")
     val ROTATION_ATTR = AttributeKey<Int>(persistenceKey = "fight_cave_rotation")
     val LOGOUT_WARNED = AttributeKey<Boolean>()
+
+    /** Ticks spent on this attempt before a logout (RuneLite pauses its Fight Caves timer there). */
+    val ELAPSED_ATTR = AttributeKey<Int>(persistenceKey = "fight_cave_elapsed")
     val COOLDOWN_ATTR = AttributeKey<Int>()
 
     /** Live sessions keyed by player. */
@@ -59,6 +62,9 @@ object FightCaves {
         var jad: Npc? = null
         var healersSpawned = false
         var finished = false
+
+        /** Cycle the attempt's clock counts from: set by the first wave message of this session (RuneLite), -1 before it. */
+        var clockFrom = -1
 
         val offsetX get() = map.area.bottomLeftX - REGION_BASE_X
         val offsetZ get() = map.area.bottomLeftZ - REGION_BASE_Z
@@ -80,6 +86,12 @@ object FightCaves {
     }
 
     fun session(player: Player): Session? = sessions[player]
+
+    /** Client Timers & Buffs "Fight caves and inferno timers": ticks this attempt has lasted, 0 before its first wave message. */
+    fun elapsedTicks(player: Player): Int {
+        val from = sessions[player]?.clockFrom ?: return 0
+        return if (from < 0) 0 else maxOf(1, player.world.currentCycle - from)
+    }
 
     fun sessionFor(npc: Npc): Session? = sessions.values.firstOrNull { it.map.area.contains(npc.tile) }
 
@@ -185,6 +197,10 @@ object FightCaves {
             player.message("<col=ff0000>Look out, here comes TzTok-Jad!")
         }
         player.message("Wave: $wave")
+        if (session.clockFrom < 0) {
+            session.clockFrom = world.currentCycle - if (wave == 1) 0 else player.attr[ELAPSED_ATTR] ?: 0
+            player.attr.remove(ELAPSED_ATTR)
+        }
         val ids = FightCaveWaves.npcs(wave)
         val directions = FightCaveWaves.spawns(wave, player.attr[ROTATION_ATTR] ?: 1)
         session.remaining = ids.sumOf { id -> val n: Int = if (id == Npcs.TZKEK_2736 || id == Npcs.TZKEK_2737) 3 else 1; n }
@@ -311,6 +327,7 @@ object FightCaves {
         session.npcs.clear()
         player.attr.remove(WAVE_ATTR)
         player.attr.remove(ROTATION_ATTR)
+        player.attr.remove(ELAPSED_ATTR)
         player.attr.remove(LOGOUT_WARNED)
         player.attr[COOLDOWN_ATTR] = world.currentCycle + COOLDOWN_TICKS
         player.closeInterface(dest = InterfaceDestination.PVP_OVERLAY)

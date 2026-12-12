@@ -489,7 +489,7 @@ on_magic_spell_button("Hunter Kit") { metadata ->
 }
 
 /** Magic Imbue: 12.6 seconds (21 ticks) of talisman-free combination runecrafting. */
-val MAGIC_IMBUE_TIMER = TimerKey()
+val MAGIC_IMBUE_TIMER = gg.rsmod.plugins.content.mechanics.hud.BuffTimers.MAGIC_IMBUE
 
 on_timer(MAGIC_IMBUE_TIMER) {
     player.attr.remove(MAGIC_IMBUE_ATTR)

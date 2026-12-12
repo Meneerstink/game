@@ -483,6 +483,8 @@ object MagicCombatStrategy : CombatStrategy {
                 val frozen = target.freeze(ticks, pawn, if (bind) FreezeWarning.FADE else FreezeWarning.THAW) {
                     if (!bind && target is Player) target.message("You have been frozen!")
                 }
+                // Client Timers & Buffs: the freeze box shows this spell (RUNELITE-GELIJK-1212/13).
+                if (frozen && target is Player) target.attr[gg.rsmod.plugins.content.mechanics.hud.BuffTimers.FREEZE_SPELL] = spell.uniqueId
                 // DIARIES-OSRS Ardougne elite 8: "Cast Ice Barrage on another player within Castle Wars" - a hit that lands.
                 if (spell == CombatSpell.ICE_BARRAGE && target is Player && pawn is Player) gg.rsmod.plugins.content.diaries.Diaries.event(pawn, "spell:ice barrage player")
                 // DIARIES-OSRS Desert elite 2: "Cast Ice Barrage against a foe in the Desert" - a hit that lands, any target.
