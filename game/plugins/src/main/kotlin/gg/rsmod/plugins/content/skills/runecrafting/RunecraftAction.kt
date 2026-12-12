@@ -131,7 +131,7 @@ object RunecraftAction {
         val essAmount = inventory.getItemCount(essence)
         val transaction = inventory.remove(item = essence, amount = essAmount)
 
-        // PROJECT48 S10 Sigil of the Abyss: 5x as many runes as usual.
+        // Sigil of the Abyss doubles the rune yield after the level multiplier.
         val count = rune.getAmount(player.skills.getCurrentLevel(Skills.RUNECRAFTING), player, transaction.items.size) *
             gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.runecraftMultiplier(player)
 
