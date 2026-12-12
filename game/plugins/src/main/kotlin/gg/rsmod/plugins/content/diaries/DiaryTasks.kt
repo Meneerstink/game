@@ -764,7 +764,7 @@ object DiaryTasks {
         t(DE, Tier.EASY, 6, "Have the Nardah Herbalist clean a Herb for you.", Ev("zahur:clean"))
         t(DE, Tier.EASY, 7, "Kill a Kalphite Worker in the Kalphite Hive.", Kill(s("Kalphite worker"), KALPHITE_HIVE),
             osrs = "Collect 5 Potato Cactus from the Kalphite Hive.")
-        t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Talk(s("Simon Templeton")))
+        t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Ev("templeton:sell"))
         t(DE, Tier.EASY, 9, "Trade with the Bedabin Nomad.", Talk(s("Bedabin Nomad")), osrs = "Open the Sarcophagus in the first room of Pyramid Plunder.")
         t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Talk(s("Shantay")), osrs = "Cut a desert cactus open to fill a waterskin.")
         t(DE, Tier.EASY, 11, "Travel from the Shantay Pass to Pollnivneach by Magic Carpet.", Tele(POLLNIVNEACH, from = SHANTAY_PASS))
