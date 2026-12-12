@@ -1647,6 +1647,13 @@ enum class SpellbookData(
         sound = -1,
         hitSound = -1,
     ),
+    // N72C: OSRS 2686 descriptors; component and sprite reservations from SpellbookCompletionCacheTool.
+    SPIN_FLAX(430, 80, 9216, SpellType.MISC_SPELL_TYPE, "Spin Flax", 76,
+        listOf(Item(Items.ASTRAL_RUNE, 1), Item(Items.NATURE_RUNE, 2), Item(Items.AIR_RUNE, 5)), -1, -1),
+    TAN_LEATHER(430, 81, 9220, SpellType.MISC_SPELL_TYPE, "Tan Leather", 78,
+        listOf(Item(Items.ASTRAL_RUNE, 2), Item(Items.NATURE_RUNE, 1), Item(Items.FIRE_RUNE, 5)), -1, -1),
+    RECHARGE_DRAGONSTONE(430, 82, 9224, SpellType.MISC_SPELL_TYPE, "Recharge Dragonstone", 89,
+        listOf(Item(Items.ASTRAL_RUNE, 1), Item(Items.SOUL_RUNE, 1), Item(Items.WATER_RUNE, 4)), -1, -1),
     // N72C: OSRS 2686 descriptor 28180; component and sprite reserved by SpellbookCompletionCacheTool.
     MONSTER_INSPECT(
         interfaceId = 192,
