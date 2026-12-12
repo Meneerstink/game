@@ -16,12 +16,13 @@ object OptionProbeVerdict {
     ): String {
         if (!handled) return "GEEN-HANDLER"
         if (before == after) return "NOOP"
+        if (houseRoundTripProfit > 0) return "DUPE"
 
         val input = before.entries.singleOrNull()?.takeIf { it.value == 1L }?.key
         val sceptreBase = GeHouseLoops.accursedSceptreBases[input]
         if (sceptreBase != null && option.equals("Dismantle", ignoreCase = true)) {
             val parts = mapOf(sceptreBase to 1L, Items.SKULL_OF_VETION to 1L)
-            if (after == parts) return if (houseRoundTripProfit > 0) "DUPE" else "OK"
+            if (after == parts) return "OK"
             if (parts.keys.all { (after[it] ?: 0L) >= 1L }) return "DUPE"
         }
 
@@ -31,4 +32,9 @@ object OptionProbeVerdict {
             else -> "OK"
         }
     }
+
+    fun hasHouseBreakRule(input: Int, after: Map<Int, Long>): Boolean =
+        GeHouseLoops.routesOf(input).any { route ->
+            route.breaks && route.amount == 1 && route.parts.mapValues { it.value.toLong() } == after
+        }
 }

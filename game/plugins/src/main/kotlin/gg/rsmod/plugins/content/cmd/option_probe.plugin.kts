@@ -8,13 +8,12 @@ import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.queue.QueueTaskSet
-import gg.rsmod.plugins.content.mechanics.exchange.GeHouseLoops
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
 import java.lang.ref.WeakReference
 
 /**
  * N11/07 + DUPE-ECONOMIE-GEREEDSCHAP (nachtrun 05-12): `optprobe <teamtestbot> [woorden] [vanaf-id]` = the break bot for item options
- * that turn an item into other items (default: Dismantle, Revert, Uncharge). For every item definition whose inventory menu has such
+ * that turn an item into other items (default: Dismantle, Revert, Uncharge, Swap). For every item definition whose inventory menu has such
  * an option: the bot is emptied, gets ONE of the item in slot 0, the option runs through the same entry the OpHeld handlers use
  * (PluginRepository.executeItem with the interacting-item attributes), up to 3 dialogues are answered with option 1 ("Yes"/continue),
  * and after 8 ticks every item of the bot (inventory + equipment + bank) is valued at the house/GE price (cache value as fallback).
@@ -28,10 +27,10 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
     if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
         "optprobe: test server only"
     } else if (p == null || !p.username.lowercase().startsWith("teamtest")) {
-        "usage: optprobe <teamtest bot> (online) [dismantle,revert,uncharge] [from-id]"
+        "usage: optprobe <teamtest bot> (online) [dismantle,revert,uncharge,swap] [from-id]"
     } else {
         val defs = w.definitions
-        val words = (a.getOrNull(1) ?: "dismantle,revert,uncharge").lowercase().split(',').filter { it.isNotBlank() }
+        val words = (a.getOrNull(1) ?: "dismantle,revert,uncharge,swap").lowercase().split(',').filter { it.isNotBlank() }
         val from = a.getOrNull(2)?.toIntOrNull() ?: 0
         val ge = w.getService(GrandExchangeService::class.java)
         fun log(s: String) = gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[optprobe] $s" }
@@ -44,8 +43,9 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
         for (id in from until 70000) {
             val d = runCatching { Item(id, 1).getDef(defs) }.getOrNull() ?: continue
             if (d.noted || d.name.isBlank() || d.name.equals("null", true)) continue
-            val idx = d.inventoryMenu.indexOfFirst { o -> o != null && words.any { o.lowercase().startsWith(it) } }
-            if (idx >= 0) targets += id to idx + 1
+            d.inventoryMenu.forEachIndexed { index, option ->
+                if (option != null && words.any { option.lowercase().startsWith(it) }) targets += id to index + 1
+            }
         }
         fun unnoted(id: Int): Int = runCatching { Item(id, 1).toUnnoted(defs).id }.getOrDefault(id)
         fun price(id: Int): Long =
@@ -93,19 +93,21 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
                     val vb = value(before)
                     val va = value(after)
                     val tradeableInput = runCatching { Item(id, 1).getDef(defs).tradeable }.getOrDefault(false)
-                    // For a verified reversible recipe compare what the house pays with what it charges.
-                    val houseAsk =
-                        if (id in GeHouseLoops.accursedSceptreBases && option.equals("Dismantle", ignoreCase = true)) ge?.housePrice(id)
-                        else null
-                    val profit = if (ge != null && houseAsk != null) {
+                    val houseAsk = ge?.housePrice(id)
+                    val proceeds = if (ge != null && houseAsk != null) {
                         after.entries.sumOf { (itemId, amount) ->
+                            if (itemId == 995) return@sumOf amount
                             val bid = ge.houseQuote(itemId)?.bid ?: 0
                             (bid - ge.taxPerItem(itemId, bid)).toLong() * amount
-                        } - houseAsk
+                        }
                     } else 0L
-                    verdict =
-                        OptionProbeVerdict.classify(handled, before, after, option, tradeableInput, vb, va, profit)
-                    detail = "waarde $vb->$va items ${items(before)} -> ${items(after)} dialogen=$answers"
+                    val profit = houseAsk?.let { proceeds - it } ?: 0L
+                    val missingRule = handled && before != after && proceeds > 0 &&
+                        !OptionProbeVerdict.hasHouseBreakRule(id, after)
+                    verdict = OptionProbeVerdict.classify(handled, before, after, option, tradeableInput, vb, va, profit)
+                    if (missingRule && verdict != "DUPE") verdict = "FOUT"
+                    detail = "waarde $vb->$va items ${items(before)} -> ${items(after)} dialogen=$answers" +
+                        if (missingRule) " huisregel ontbreekt (saldo $profit)" else ""
                 } catch (e: Throwable) {
                     verdict = "FOUT"
                     detail = "${e.javaClass.simpleName}: ${e.message}".take(160)
