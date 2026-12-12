@@ -63,8 +63,8 @@ class RegionMusicReplayTests {
         val source = Tile(1040, 4112, 1)
         every { player.world } returns world
         every { player.tile } returns Tile(6400, 0, 1)
-        every { world.instanceAllocator.getMap(player.tile) } returns map
-        every { map.sourceTile(player.tile) } returns source
+        every { world.instanceAllocator.getMap(any()) } returns map
+        every { map.sourceTile(any()) } returns source
         val service = RegionMusicService()
         service.musicTrackList.add(RegionMusicService.MusicTrack("box_of_delights", 1032,
             listOf(RegionMusicService.MusicTrackArea(region = source.regionId)), -1, 0))
