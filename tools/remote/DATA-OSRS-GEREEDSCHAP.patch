@@ -1,0 +1,309 @@
+--- a/probes/winkel_diff.py
++++ b/probes/winkel_diff.py
+@@ -4,8 +4,10 @@
+ 
+ Invoer: (1) de dump van de commandopoort 'shopdump' (econ_scan.plugin.kts -> C:/RSPS/bugs/shops-<stamp>.tsv), (2) de Wiki-export van
+ probes/wiki_storeline.py (standaard de nieuwste reference/osrs-wiki-storeline-*.json).
+-Koppelen: winkelnaam en itemnaam (kleine letters, alleen letters/cijfers). Alleen coin-winkels aan beide kanten worden op prijs vergeleken.
++Koppelen: winkelnaam en OSRS-item-ID via de bestaande 667->OSRS-mapping; op naam als het item niet in de mapping staat.
++Alle Wiki-varianten per winkel en item worden vergeleken. Alleen coin-winkels aan beide kanten worden op prijs vergeleken.
+ Uitvoer: een samenvatting (1 regel per soort) + tmp/winkel-diff.tsv (soort, winkel, item, ons, wiki).
++  VARIANT = prijs en voorraad passen elk bij een andere Wiki-variant.
+   PRIJS   = verkoopprijs (speler betaalt) wijkt af      VOORRAAD = beginvoorraad wijkt af (wiki 'inf' = oneindig: niet vergeleken)
+   MIST    = item staat in de OSRS-winkel, niet in de onze      EXTRA = item in onze winkel, niet in de OSRS-winkel
+   Winkels zonder Wiki-tegenhanger (eigen winkels, 667-winkels) staan in de samenvatting als aantal, met namen in het tsv (GEEN-WIKI).
+@@ -14,6 +16,7 @@
+ import csv
+ import glob
+ import json
++from pathlib import Path
+ import re
+ import sys
+ 
+@@ -25,8 +28,13 @@
+ def getal(s):
+     try:
+         return int(float(str(s).replace(",", "")))
+-    except ValueError:
++    except (ValueError, OverflowError):
+         return None
++
++
++def read_json(path):
++    with open(path, encoding="utf-8") as file:
++        return json.load(file)
+ 
+ 
+ def main(argv):
+@@ -34,53 +42,80 @@
+         print(__doc__)
+         return 2
+     wikipad = argv[1] if len(argv) > 1 else sorted(glob.glob("C:/RSPS/reference/osrs-wiki-storeline-*.json"))[-1]
+-    wiki = collections.defaultdict(dict)
+-    wikinaam = {}
+-    for r in json.load(open(wikipad, encoding="utf-8")):
+-        w = norm(r.get("page_name"))
+-        wikinaam[w] = r.get("page_name")
+-        wiki[w][norm(r.get("sold_item"))] = r
+-    ons = collections.defaultdict(dict)
++    result = argv[2] if len(argv) > 2 else "C:/RSPS/work/claude-scripts/tmp/winkel-diff.tsv"
++    maps = Path("C:/RSPS/game/game/data/cfg/ge")
++    names = read_json(maps / "osrs-item-mapping.json")
++    server_ids = read_json(maps / "osrs-item-id-map.json")
++    names_to_ids = collections.defaultdict(set)
++    for ident, name in names.items():
++        names_to_ids[norm(name)].add(int(ident))
++
++    def item_key(name, mapped=None):
++        if mapped is not None:
++            return ("id", int(mapped))
++        name_key = norm(name)
++        ids = names_to_ids.get(name_key, set())
++        return ("id", next(iter(ids))) if len(ids) == 1 else ("name", name_key)
++
++    wiki = collections.defaultdict(lambda: collections.defaultdict(list))
++    for row in read_json(wikipad):
++        wiki[norm(row.get("page_name"))][item_key(row.get("sold_item"))].append(row)
++
++    ons = collections.defaultdict(lambda: collections.defaultdict(list))
+     onsnaam = {}
+-    with open(argv[0], encoding="utf-8") as f:
+-        for r in csv.DictReader(f, delimiter="\t"):
+-            s = norm(r["shop"])
+-            onsnaam[s] = r["shop"]
+-            ons[s][norm(r["name"])] = r
++    with open(argv[0], encoding="utf-8") as file:
++        for row in csv.DictReader(file, delimiter="\t"):
++            shop = norm(row["shop"])
++            onsnaam[shop] = row["shop"]
++            ons[shop][item_key(row["name"], server_ids.get(row["item"]))].append(row)
++
+     uit, tel = [], collections.Counter()
+-    for s, items in sorted(ons.items()):
+-        if s not in wiki:
+-            uit.append(("GEEN-WIKI", onsnaam[s], "", len(items), ""))
+-            tel["GEEN-WIKI"] += 1
++
++    def add(soort, shop, item, ours="", theirs=""):
++        uit.append((soort, onsnaam[shop], item, ours, theirs))
++        tel[soort] += 1
++
++    for shop, items in sorted(ons.items()):
++        if shop not in wiki:
++            add("GEEN-WIKI", shop, "", sum(map(len, items.values())))
+             continue
+         tel["GEKOPPELD"] += 1
+-        wk = wiki[s]
+-        for i, r in items.items():
+-            w = wk.get(i)
+-            if w is None:
+-                uit.append(("EXTRA", onsnaam[s], r["name"], r["sell"], ""))
+-                tel["EXTRA"] += 1
+-                continue
+-            coins = r["currency"] == "995" and (w.get("store_currency") or "Coins") == "Coins"
+-            wp, op = getal(w.get("store_sell_price")), getal(r["sell"])
+-            if coins and wp is not None and op is not None and wp != op:
+-                uit.append(("PRIJS", onsnaam[s], r["name"], op, wp))
+-                tel["PRIJS"] += 1
+-            ws, os_ = getal(w.get("store_stock")), getal(r["stock"])
+-            if ws is not None and os_ is not None and ws != os_:
+-                uit.append(("VOORRAAD", onsnaam[s], r["name"], os_, ws))
+-                tel["VOORRAAD"] += 1
+-            tel["ITEMS-VERGELEKEN"] += 1
+-        for i, w in wk.items():
+-            if i not in items:
+-                uit.append(("MIST", onsnaam[s], w.get("sold_item"), "", w.get("store_sell_price")))
+-                tel["MIST"] += 1
+-    with open("C:/RSPS/work/claude-scripts/tmp/winkel-diff.tsv", "w", encoding="utf-8", newline="") as f:
++        variants_by_item = wiki[shop]
++        for key, rows in items.items():
++            variants = variants_by_item.get(key, [])
++            for row in rows:
++                if not variants:
++                    add("EXTRA", shop, row["name"], row["sell"])
++                    continue
++                tel["ITEMS-VERGELEKEN"] += 1
++                op, os_ = getal(row["sell"]), getal(row["stock"])
++                pairs = []
++                for variant in variants:
++                    coins = row["currency"] == "995" and (variant.get("store_currency") or "Coins") == "Coins"
++                    wp = getal(variant.get("store_sell_price")) if coins else None
++                    pairs.append((wp, getal(variant.get("store_stock"))))
++
++                prices = {p for p, _ in pairs if p is not None}
++                stocks = {s for _, s in pairs if s is not None}
++                price_diff = bool(prices and op is not None and op not in prices)
++                stock_diff = bool(stocks and os_ is not None and os_ not in stocks)
++                if price_diff:
++                    add("PRIJS", shop, row["name"], op, "/".join(map(str, sorted(prices))))
++                if stock_diff:
++                    add("VOORRAAD", shop, row["name"], os_, "/".join(map(str, sorted(stocks))))
++                if prices and stocks and not (price_diff or stock_diff) and (op, os_) not in pairs:
++                    if all(p is not None and s is not None for p, s in pairs):
++                        add("VARIANT", shop, row["name"], f"{op}/{os_}", ", ".join(sorted(f"{p}/{s}" for p, s in set(pairs))))
++        for key, variants in variants_by_item.items():
++            if key not in items:
++                row = variants[0]
++                add("MIST", shop, row.get("sold_item"), theirs=row.get("store_sell_price"))
++    with open(result, "w", encoding="utf-8", newline="") as f:
+         cw = csv.writer(f, delimiter="\t")
+         cw.writerow(("soort", "winkel", "item", "ons", "wiki"))
+         cw.writerows(uit)
+-    print("WINKELS ons %d, wiki %d | %s -> tmp/winkel-diff.tsv" % (
+-        len(ons), len(wiki), ", ".join("%s %d" % kv for kv in sorted(tel.items()))))
++    print("WINKELS ons %d, wiki %d | %s -> %s" % (
++        len(ons), len(wiki), ", ".join("%s %d" % kv for kv in sorted(tel.items())), result))
+     return 0
+ 
+ 
+--- a/probes/xp_diff.py
++++ b/probes/xp_diff.py
+@@ -5,6 +5,7 @@
+ Ons = de GEMETEN xp van een echte handeling: de uitslag van lancering/skillroute.py (per regel: '+<xp*10> xp product <id>: a->b').
+ xp per stuk = gemeten / 10 / (b - a). Wiki = Bucket 'recipe' (probes/wiki_bucket.py recipe page_name,production_json; standaard de
+ nieuwste reference/osrs-wiki-recipe-*.json): output-naam + skill -> experience. Koppelen op de itemnaam van het product (items.yml).
++Voor handelingen zonder recept geldt de tabel hieronder. Bij Runecraft vergelijken we zowel XP als runes per verbruikte essence.
+ Uitslag per regel: GELIJK / ANDERS (ons, wiki) / GEEN-WIKI (geen recept, bv. verzamelen: woodcutting/fishing/mining - die staan niet
+ in de recipe-bucket) / GEEN-METING (skillroute gaf geen OK). Slotregel 'XPDIFF gelijk g, anders a, geen-wiki w, geen-meting m'.
+ """
+@@ -16,9 +17,41 @@
+ 
+ ITEMS = "C:/RSPS/game/game/data/cfg/items.yml"
+ 
++# OSRS Wiki: Firemaking, Calculator:Prayer/Bones, Thieving, Gnome Stronghold
++# Agility Course, Barbarian Outpost Agility Course, High Level Alchemy.
++ACTION_XP = {
++    ("firemaking", "iti:590:1511"): ("Logs", 40),
++    ("firemaking", "iti:590:1515"): ("Yew logs", 202.5),
++    ("firemaking", "iti:590:1513"): ("Magic logs", 303.8),
++    ("prayer", "held:1:526"): ("Bury bones", 4.5),
++    ("prayer", "held:1:536"): ("Bury dragon bones", 72),
++    ("thieving", "npc:1:3"): ("Pickpocket Man", 8),
++    ("thieving", "loc:Baker's stall:2"): ("Bakery stall", 16),
++    ("thieving", "loc:Fur stall:2"): ("Fur stall", 36),
++    ("thieving", "loc:Silver stall:2"): ("Silver stall", 54),
++    ("agility", "loc:Log balance:1"): ("Gnome log balance", 10),
++    ("agility", "loc:#43526:1"): ("Barbarian rope swing", 22),
++}
++# OSRS Wiki: Runecraft, base XP per essence and levels for multiple runes.
++RUNES = {
++    556: (5, (1, 11, 22, 33, 44, 55, 66, 77, 88, 99)),
++    561: (9, (44, 91)),
++}
++
+ 
+ def norm(s):
+     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
++
++
++def compare(tel, skill, lvl, name, measured, expected, unit=""):
++    match = any(abs(measured - value) < 0.05 for value in expected)
++    if match:
++        print(f"GELIJK      {skill} {lvl} {name} {measured:.1f}{unit}")
++        tel["GELIJK"] += 1
++    else:
++        target = "/".join("%g" % value for value in sorted(expected))
++        print(f"ANDERS      {skill} {lvl} {name} ons {measured:.1f} wiki {target}{unit}")
++        tel["ANDERS"] += 1
+ 
+ 
+ def main(argv):
+@@ -40,19 +73,54 @@
+             except (TypeError, ValueError):
+                 pass
+     tel = collections.Counter()
+-    for regel in open(argv[0], encoding="utf-8", errors="replace"):
+-        m = re.match(r"^(\S+)\s+(\S+) (\d+) .*?\+(\d+) xp(?: product (\d+): (\d+)->(\d+))?", regel)
+-        if not m:
++    measurements = {}
++    with open(argv[0], encoding="utf-8", errors="replace") as trace:
++        for regel in trace:
++            m = re.match(r"^(\S+)\s+(\S+) (\d+) (@\S+) (.*?) \|", regel)
++            if not m:
++                continue
++            result, skill, lvl, position, action = m.groups()
++            key = (skill, lvl, position, action)
++            if key not in measurements or result == "OK":
++                measurements[key] = (result, regel)
++    for (skill, lvl, _, action), (uitslag, regel) in measurements.items():
++        xp = re.search(r"\+(\d+) xp(?: product (\d+): (\d+)->(\d+))?", regel)
++        if uitslag != "OK" or not xp:
++            print(f"GEEN-METING {skill} {lvl} {action}")
++            tel["GEEN-METING"] += 1
+             continue
+-        uitslag, skill, lvl = m.group(1), m.group(2), m.group(3)
+-        if uitslag != "OK" or not m.group(5):
+-            soort = "GEEN-METING" if uitslag != "OK" else "GEEN-WIKI"
+-            print("%-11s %s %s %s" % (soort, skill, lvl, regel.split("|")[0].split("@")[-1].strip()[:60]))
++        bruto_xp = int(xp.group(1)) / 10.0
++        action_xp = ACTION_XP.get((skill, action))
++        if skill == "magic" and action.startswith("spell:192:59:"):
++            action_xp = ("High Level Alchemy", 65)
++        if action_xp:
++            name, expected = action_xp
++            compare(tel, skill, lvl, name, bruto_xp, (expected,), " per actie")
++            continue
++        if not xp.group(2):
++            soort = "GEEN-WIKI"
++            print(f"{soort:11} {skill} {lvl} {action}")
+             tel[soort] += 1
+             continue
+-        pid, a, b = int(m.group(5)), int(m.group(6)), int(m.group(7))
+-        stuks = max(1, b - a)
+-        bruto_xp = int(m.group(4)) / 10.0
++        pid, a, b = map(int, xp.groups()[1:])
++        stuks = b - a
++        naam = namen.get(pid, "?")
++        if skill == "runecrafting" and pid in RUNES:
++            essence = re.search(r" essence:(\d+)", regel)
++            if not essence or int(essence.group(1)) == 0:
++                print(f"GEEN-METING {skill} {lvl} {naam}: verbruikte essence ontbreekt")
++                tel["GEEN-METING"] += 1
++                continue
++            consumed = int(essence.group(1))
++            per_essence, thresholds = RUNES[pid]
++            multiplier = sum(int(lvl) >= threshold for threshold in thresholds)
++            compare(tel, skill, lvl, f"{naam} XP", bruto_xp, (per_essence * consumed,))
++            compare(tel, skill, lvl, f"{naam} aantal", stuks, (multiplier * consumed,))
++            continue
++        if stuks <= 0:
++            print(f"GEEN-METING {skill} {lvl} {naam}: productaantal bleef gelijk of daalde")
++            tel["GEEN-METING"] += 1
++            continue
+         bijproduct_xp = 0.0
+         mixed = re.search(r" bijproducten ((?:\d+:\d+,)*\d+:\d+)", regel)
+         if mixed:
+@@ -69,17 +137,12 @@
+             if mixed:
+                 continue
+         ons = (bruto_xp - bijproduct_xp) / stuks
+-        naam = namen.get(pid, "?")
+         w = wiki.get((norm(naam), norm(skill)))
+         if not w:
+             print("GEEN-WIKI   %s %s %s (%d) ons %.1f/stuk" % (skill, lvl, naam, pid, ons))
+             tel["GEEN-WIKI"] += 1
+-        elif any(abs(ons - x) < 0.05 for x in w):
+-            print("GELIJK      %s %s %s %.1f" % (skill, lvl, naam, ons))
+-            tel["GELIJK"] += 1
+         else:
+-            print("ANDERS      %s %s %s ons %.1f wiki %s (stuks %d)" % (skill, lvl, naam, ons, "/".join("%g" % x for x in sorted(w)), stuks))
+-            tel["ANDERS"] += 1
++            compare(tel, skill, lvl, naam, ons, w, f" (stuks {stuks})")
+     print("XPDIFF gelijk %d, anders %d, geen-wiki %d, geen-meting %d" % (tel["GELIJK"], tel["ANDERS"], tel["GEEN-WIKI"], tel["GEEN-METING"]))
+     return 1 if tel["ANDERS"] else 0
+ 
+--- a/lancering/skillroute.py
++++ b/lancering/skillroute.py
+@@ -179,7 +179,11 @@
+             if caught > 0:
+                 other.append(f"{item}:{caught}")
+     mixed = f" bijproducten {','.join(other)}" if other else ""
+-    return "OK", f"{what} +{gained} xp{prod}{mixed}"
++    essence = ""
++    if skill == "runecrafting":
++        consumed = sum(count(inv0, item) - count(inv1, item) for item in ("1436", "7936"))
++        essence = f" essence:{consumed}"
++    return "OK", f"{what} +{gained} xp{prod}{mixed}{essence}"
+ 
+ 
+ def main(argv):
