@@ -6,6 +6,12 @@ import gg.rsmod.plugins.content.drops.DropTableBuilder
 
 /** Loot shared by the opening handlers and the GE house. Unoccupied slots give nothing. */
 object ContainerLoot {
+    val nestEggs = mapOf(
+        Items.BIRDS_NEST to Items.BIRDS_EGG,
+        Items.BIRDS_NEST_5071 to Items.BIRDS_EGG_5078,
+        Items.BIRDS_NEST_5072 to Items.BIRDS_EGG_5077,
+    )
+
     class Roll(val slots: Int, vararg val items: Item)
 
     class Table(val slots: Int, val rolls: List<Roll>, val guaranteed: List<Item> = emptyList()) {

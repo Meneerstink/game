@@ -83,54 +83,17 @@ on_item_option(item = Items.BIRDS_NEST_5074, option = "Search") {
     }
 }
 
-// Zamorak egg
-on_item_option(item = Items.BIRDS_NEST, option = "Search") {
-    if (player.inventory.isFull) {
-        player.queue {
-            messageBox("Your inventory is too full to take anything out of the bird's nest.")
+for ((nest, egg) in ContainerLoot.nestEggs) {
+    on_item_option(item = nest, option = "Search") {
+        if (player.inventory.isFull) {
+            player.queue {
+                messageBox("Your inventory is too full to take anything out of the bird's nest.")
+            }
+            return@on_item_option
         }
-        return@on_item_option
-    }
-    if (player.inventory.remove(item = Items.BIRDS_NEST, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) {
-        player.inventory.add(item = Items.BIRDS_NEST_5075)
-        player.inventory.add(item = Items.BIRDS_EGG)
-    }
-}
-
-// Guthix egg
-on_item_option(item = Items.BIRDS_NEST_5071, option = "Search") {
-    if (player.inventory.isFull) {
-        player.queue {
-            messageBox("Your inventory is too full to take anything out of the bird's nest.")
+        if (player.inventory.remove(item = nest, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) {
+            player.inventory.add(item = Items.BIRDS_NEST_5075)
+            player.inventory.add(item = egg)
         }
-        return@on_item_option
-    }
-    if (player.inventory
-            .remove(
-                item = Items.BIRDS_NEST_5071,
-                beginSlot = player.getInteractingItemSlot(),
-            ).hasSucceeded()
-    ) {
-        player.inventory.add(item = Items.BIRDS_NEST_5075)
-        player.inventory.add(item = Items.BIRDS_EGG_5078)
-    }
-}
-
-// Saradomin egg
-on_item_option(item = Items.BIRDS_NEST_5072, option = "Search") {
-    if (player.inventory.isFull) {
-        player.queue {
-            messageBox("Your inventory is too full to take anything out of the bird's nest.")
-        }
-        return@on_item_option
-    }
-    if (player.inventory
-            .remove(
-                item = Items.BIRDS_NEST_5072,
-                beginSlot = player.getInteractingItemSlot(),
-            ).hasSucceeded()
-    ) {
-        player.inventory.add(item = Items.BIRDS_NEST_5075)
-        player.inventory.add(item = Items.BIRDS_EGG_5077)
     }
 }

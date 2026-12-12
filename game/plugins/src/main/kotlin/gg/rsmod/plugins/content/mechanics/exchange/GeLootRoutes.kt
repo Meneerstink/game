@@ -27,11 +27,7 @@ internal object GeLootRoutes {
         addTable(Items.CASKET, ContainerLoot.casket)
         addTable(Items.BIRDS_NEST_5073, ContainerLoot.seedNest)
         addTable(Items.BIRDS_NEST_5074, ContainerLoot.ringNest)
-        for ((nest, egg) in listOf(
-            Items.BIRDS_NEST to Items.BIRDS_EGG,
-            Items.BIRDS_NEST_5071 to Items.BIRDS_EGG_5078,
-            Items.BIRDS_NEST_5072 to Items.BIRDS_EGG_5079,
-        )) {
+        for ((nest, egg) in ContainerLoot.nestEggs) {
             addLoot(nest, mapOf(Items.BIRDS_NEST_5075 to 1, egg to 1), 1)
         }
         // The player can choose either avatar; both have a price bound.

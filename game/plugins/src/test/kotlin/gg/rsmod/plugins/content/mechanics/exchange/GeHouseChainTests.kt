@@ -4,10 +4,12 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.items.ContainerLoot
 import gg.rsmod.plugins.content.skills.hunter.ImplingData
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -97,14 +99,22 @@ class GeHouseChainTests {
     private fun assertLootRulesPresent(routes: List<GeHouseLoops.Route>, house: GrandExchangeService) {
         // Impling opening handlers share the tier registry. The remaining handlers are separate
         // scripts and depend on object interactions, individual item options, or an avatar branch.
-        val expectedInputs = ImplingData.JAR_TIERS.map { it.jarItem } + listOf(
+        val expectedInputs = ImplingData.JAR_TIERS.map { it.jarItem } + ContainerLoot.nestEggs.keys + listOf(
             Items.CASKET, Items.CRYSTAL_KEY, Items.OYSTER,
-            Items.BIRDS_NEST, Items.BIRDS_NEST_5071, Items.BIRDS_NEST_5072,
             Items.BIRDS_NEST_5073, Items.BIRDS_NEST_5074,
         )
-        val byInput = routes.filter { it.breaks && it.kind == "loot" }.groupBy { it.whole }
         val pricedInputs = expectedInputs.filter { house.houseQuote(it) != null }
         assertTrue(pricedInputs.isNotEmpty(), "no priced container was tested")
+        assertLootCoverage(routes, pricedInputs)
+
+        val removed = pricedInputs.first()
+        val remaining = routes.filterNot { it.whole == removed && it.kind == "loot" }
+        val error = assertFailsWith<AssertionError> { assertLootCoverage(remaining, pricedInputs) }
+        assertTrue(error.message.orEmpty().contains("missing house loot rule for item $removed"))
+    }
+
+    private fun assertLootCoverage(routes: List<GeHouseLoops.Route>, pricedInputs: List<Int>) {
+        val byInput = routes.filter { it.breaks && it.kind == "loot" }.groupBy { it.whole }
         for (input in pricedInputs) {
             assertTrue(byInput[input].orEmpty().any { it.amount > 0 && it.parts.isNotEmpty() }, "missing house loot rule for item $input")
         }
