@@ -38,6 +38,15 @@ class DemonbaneTests {
     }
 
     @Test
+    fun `every OSRS demon counts as one by name (DEMONEN-ZONDER-SOORT)`() {
+        listOf(
+            "Black demon", "Greater demon", "Lesser demon", "Abyssal demon", "Hellhound", "Imp", "K'ril Tsutsaroth", "Balfrug Kreeyath",
+            "Tstanon Karlak", "Zakl'n Gritch", "Nechryael", "Bloodveld", "Pyrefiend", "Waterfiend", "Tormented demon",
+        ).forEach { assertTrue(Demonbane.isDemonName(it), it) }
+        listOf("Skeleton Hellhound", "Revenant hellhound", "Man", "Goblin", "Green dragon", "Death spawn", "").forEach { assertFalse(Demonbane.isDemonName(it), it) }
+    }
+
+    @Test
     fun `arclight charges, shards, cap, inactive state and infusion`() {
         assertEquals(1_000, Demonbane.charges(Demonbane.created()))
         assertEquals(333, Demonbane.chargesForShards(1))

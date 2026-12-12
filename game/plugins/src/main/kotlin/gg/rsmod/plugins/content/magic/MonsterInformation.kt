@@ -66,7 +66,7 @@ object MonsterInformation {
         if (npc.combatDef.slayerAssignment != null) other += "Can be killed for a Slayer task."
         other += if (npc.combatDef.poisonImmunity) "Immune to poison." else "Can be poisoned."
         if (npc.combatDef.venomImmunity) other += "Immune to venom."
-        if (npc.isSpecies(NpcSpecies.DEMON)) other += "Demonic."
+        if (gg.rsmod.plugins.content.items.osrs.Demonbane.isDemon(npc)) other += "Demonic."
         if (npc.isSpecies(NpcSpecies.DRAGON, NpcSpecies.BASIC_DRAGON, NpcSpecies.BRUTAL_DRAGON, NpcSpecies.METAL_DRAGON)) other += "Draconic."
         if (npc.isSpecies(NpcSpecies.UNDEAD)) other += "Undead."
         val weakness = if (npc.attr[ElementalWeakness.INSTANCE_NONE] == true) null

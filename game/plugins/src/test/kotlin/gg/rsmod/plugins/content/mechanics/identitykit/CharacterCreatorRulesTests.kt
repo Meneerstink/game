@@ -80,10 +80,16 @@ class CharacterCreatorRulesTests {
     }
 
     @Test
-    fun `candidate looks are never kept`() {
-        val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(0), legendaryLook = 2), Rights(true, true, 0))
-        assertContentEquals(plain, r.looks)
-        assertFalse(r.keptLook)
+    fun `every Ankou look can be chosen by a Legendary member (SPELER-20261211-7)`() {
+        // The owner reported three times that Gilded and Void did nothing: they were still marked as candidates.
+        listOf(0, 1, 2, 3).forEach { look ->
+            listOf(true, false).forEach { female ->
+                val r = CharacterCreatorRules.finalize(Choice(female, plain, colours(0), legendaryLook = look), legendary)
+                assertTrue(r.keptLook, "look $look female $female")
+                assertContentEquals(LegendaryLooks.looksFor(look, female), r.looks)
+            }
+            assertFalse(CharacterCreatorRules.finalize(Choice(false, plain, colours(0), legendaryLook = look), member).keptLook)
+        }
     }
 
     @Test

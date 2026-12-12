@@ -69,6 +69,8 @@ on_npc_death(*ids) {
 
 ids.forEach {
     set_combat_def(it) {
+        // SCORCHING-BLACK-DEMON: OSRS Wiki Attribute affinities - without this Arclight, Scorching bow etc. ignored them
+        species { +NpcSpecies.DEMON }
         configs {
             attackSpeed = 4
             respawnDelay = 30

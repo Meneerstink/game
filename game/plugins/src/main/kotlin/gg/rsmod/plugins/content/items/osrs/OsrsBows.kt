@@ -165,7 +165,7 @@ object ScorchingBow {
     const val INJURED_MESSAGE = "I'm not sure I want to try that when I'm this injured."
     const val NOT_DEMON_MESSAGE = "Scorching shackles won't work against a non-demon enemy."
 
-    fun isDemon(target: Pawn): Boolean = target is Npc && target.isSpecies(NpcSpecies.DEMON)
+    fun isDemon(target: Pawn): Boolean = Demonbane.isDemon(target)
 
     fun demonbane(
         player: Player,

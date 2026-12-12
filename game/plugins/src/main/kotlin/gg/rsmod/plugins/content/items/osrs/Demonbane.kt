@@ -57,7 +57,25 @@ object Demonbane {
     /** Weapons that "function identically to Darklight" (60 %). */
     val DARKLIGHT_CLASS = intArrayOf(Items.SILVERLIGHT, Items.DARKLIGHT, Items.ARCLIGHT_INACTIVE)
 
-    fun isDemon(target: Pawn): Boolean = target is Npc && target.isSpecies(NpcSpecies.DEMON)
+    /**
+     * DEMONEN-ZONDER-SOORT (12-12): hardly any combat definition carries the DEMON species, so demonbane did nothing against Greater,
+     * Lesser and Abyssal demons, Hellhounds, K'ril and his bodyguards ... These are the monsters with the 'demon' attribute in the
+     * OSRS monster data (osrsbox; OSRS Wiki "Demon (attribute)"), by name because one monster has many npc ids. 'Bouncer' and
+     * 'Skeleton Hellhound' are left out: OSRS has a version of both that is no demon.
+     */
+    private val DEMON_NAMES =
+        setOf(
+            "abyssal sire", "abyssal demon", "greater abyssal demon", "reanimated abyssal", "balfrug kreeyath", "black demon",
+            "bloodveld", "insatiable bloodveld", "mutated bloodveld", "insatiable mutated bloodveld", "reanimated bloodveld",
+            "cerberus", "demonic gorilla", "doomion", "holthion", "othainian", "flaming pyrelord", "infernal pyrelord", "pyrelord",
+            "greater demon", "reanimated demon", "greater nechryael", "nechryael", "nechryarch", "hellhound", "ice demon", "icefiend",
+            "imp", "judge of yama", "jungle demon", "k'ril tsutsaroth", "lesser demon", "lesser demon champion", "porazdir",
+            "pyrefiend", "skotizo", "tormented demon", "tstanon karlak", "waterfiend", "zakl'n gritch",
+        )
+
+    fun isDemonName(name: String): Boolean = name.trim().lowercase() in DEMON_NAMES
+
+    fun isDemon(target: Pawn): Boolean = target is Npc && (target.isSpecies(NpcSpecies.DEMON) || isDemonName(target.def.name))
 
     /**
      * Demons whose demonbane vulnerability is not 100 %, by npc id (OSRS Wiki monster pages, e.g. "Porazdir (Deadman)": "It is
