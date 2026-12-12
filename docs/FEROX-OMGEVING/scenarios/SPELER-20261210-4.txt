@@ -1,24 +1,33 @@
-# Begin met Remove roofs op selectief. Vergelijk ook met Remove roofs uit.
+# Begin met Remove roofs op selectief. Herhaal met Remove roofs uit en DAKEN=uit.
 NAAM SPELER-20261210-4
 SPELER a
+VAR DAKEN=selectief
 SETUP as ${SPELER} tele 3141 3635 0
 WACHT 3
 KLIK spel 580 21
 WACHT 1
-FOTO daken-noord
+FOTO ${DAKEN}-noord
 HOOK keydown LEFT
 WACHT 1
 HOOK keyup LEFT
-FOTO daken-links
+FOTO ${DAKEN}-links
 KLIK spel 580 21
 WACHT 1
 HOOK keydown RIGHT
 WACHT 1
 HOOK keyup RIGHT
-FOTO daken-rechts
+FOTO ${DAKEN}-rechts
 HOOK keydown RIGHT
 HOOK keydown UP
 WACHT 2
 HOOK keyup UP
 HOOK keyup RIGHT
-FOTO daken-hoog-gedraaid
+FOTO ${DAKEN}-hoog-gedraaid
+SETUP as ${SPELER} tele 3134 3637 1
+WACHT 3
+KLIK spel 580 21
+FOTO ${DAKEN}-ferox-boven
+SETUP as ${SPELER} tele 3212 3218 0
+WACHT 3
+KLIK spel 580 21
+FOTO ${DAKEN}-lumbridge-kasteel
