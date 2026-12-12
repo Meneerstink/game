@@ -1,0 +1,72 @@
+# OSRS cache 2686, enum 1739. First column lists the corresponding local weapon IDs.
+# Zorya's tome (25647): https://oldschool.runescape.wiki/w/Zorya%27s_tome
+35	Sanctuary: Temporarily increase your Defence level by 8.
+805	Chainhit: Throw an axe which hits your target and then chains to hit further nearby targets, costing 10% additional special attack per extra target.
+859,10284	Powershot: Deal an attack that is guaranteed to hit your target.
+861,22753	Snapshot: Fire two arrows within quick succession, but with reduced accuracy.
+1215,1231,5680,5698	Puncture: Deal two quick slashes with 15% increased accuracy and 15% increased damage.
+1249,1263,3176,5716,5730,11716	Shove: Push your target back and stun them for 3 seconds. This attack deals no damage.
+1305	Cleave: Deal a powerful attack that inflicts 25% more damage.
+1377	Rampage: Drain your Attack, Defence, Ranged & Magic levels by 10%, while increasing your Strength by 10 levels, plus 25% of the drained levels.
+1434	Shatter: Increase damage by 50% and accuracy by 25% for one hit.
+3101	Impale: Deal an attack with 10% increased Attack and Strength, but with a slower speed.
+3204	Sweep: If your target is small, adjacent targets may be hit too. Otherwise, your target may be hit a second time, with 25% decreased accuracy. Damage in all cases is increased by 10% of your max hit.
+4151,15441,15442,15443,15444,23784,23785	Energy Drain: Deal an attack with 25% increased accuracy that siphons 10% of your target's run energy.
+4153,22720	Quick Smash: Deal an extra attack instantly.
+4587,23670	Sever: Deal a slash with increased accuracy that prevents your target from using protection prayers for 5 seconds if it successfully hits.
+6724	Soulshot: Deal an attack that is guaranteed to hit your target and lowers your target's Magic level by the damage dealt.
+6739,23618	Lumber Up: Increase your Woodcutting level by 3.
+6746,23735,23736	Weaken: Temporarily drain your target's Attack, Strength and Defence by 5%. Is twice as effective against demons.
+7158	Powerstab: Hit up to fourteen enemies surrounding you.
+8872,8874,8876,8878	Backstab: Deal an attack with greatly increased accuracy on unsuspecting targets and that lowers your target's Defence level by the damage dealt.
+8880	Snipe: Deal an attack with greatly increased accuracy on unsuspecting targets and that lowers your target's Defence level by the damage dealt.
+10887	Sunder: Deal an attack with double accuracy and 10% higher max hit. Lowers your target's Attack, Defence, Ranged or Magic level by 10% of the damage dealt.
+11037	Liquify: Deal an attack with double the chance of hitting that boosts your Strength, Attack and Defence levels by 25% of the damage dealt. Can only be used underwater.
+11061	Favour of the War God: Deal an attack which hits through Protect from Melee and siphons Prayer points equal to the damage dealt.
+11235,15701,15702,15703,15704,23801,23802,23803,23804,24976,24983	Descent of Darkness: Deal a double attack that inflicts up to 30% more damage (minimum damage of 5 per hit).
+11694,23666,24962,24980	The Judgement: Deal an attack that inflicts 37.5% more damage with double accuracy.
+11696,23667	Warstrike: Deal an attack, with double accuracy, that inflicts 21% more damage and drains one of your target's combat stats by the damage dealt.
+11698,23668	Healing Blade: Deal an attack that inflicts 10% more damage with double accuracy, while restoring your Hitpoints and Prayer by 50% and 25% of the damage dealt respectively.
+11700,23669	Ice Cleave: Deal an attack that inflicts 10% more damage with double accuracy and freezes your target for 20 seconds if it successfully hits.
+11730	Saradomin's Lightning: Call upon Saradomin's power to perform an attack that inflicts 10% more melee damage and 1-16 extra magic damage.
+13879,13880,13881,13882	Phantom Strike: This does nothing vs non-player targets. As well as dealing a regular attack, your target will suffer that damage again over time.
+13883	Hamstring: Deal a minimum of 20% extra damage and hamstring player targets, causing them to lose run energy 6x faster for 1 minute. A successful hit reduces your next attack delay by 1.
+13899,13901	Feint: Deal an attack which treats your target's defence as if it was reduced by 75%. It will deal a minimum of 20% extra damage.
+13902,13904	Smash: Deal an attack which deals a minimum of 25% extra damage and lowers your target's Defence level by 30%.
+13905,13907	Spear Wall: All damage dealt by this attack is reduced by 50%, but will damage up to sixteen targets surrounding you. After using this attack, you will be immune from melee and ranged attacks for 5 seconds.
+14484,24960	Slice and Dice: Hit 4 times in quick succession, with great accuracy.
+15259,23620,23807,23810	Rock Knocker: Increase your Mining level by 3.
+15486,22207,22209,22211,22213,22759,22761,22763,22950	Power of Death: Reduce all melee damage you receive by 50% for the next minute while the staff remains equipped. Stacks with Protect from Melee.
+22325	Binding Tentacle: Bind your target for 5 seconds and increase the chance of them being poisoned.
+22411	Armadyl Eye: Deal an attack with double accuracy, also doubles the base activation chance of enchanted bolt effects.
+22413	Evoke: Perform an attack with double accuracy, with a guaranteed enchanted bolt activation rate on successful hit.
+22415	Annihilate: Hit your target with 20% extra damage and in multicombat zones, hit all adjacent targets by 20% less damage.
+22536,23034	Concentrated Shot: Deal an attack with 25% increased accuracy and damage, but takes an additional 2.4 seconds to fire.
+22623,23035	Toxic Siphon: Deal an attack with 100% increased accuracy that inflicts 50% more damage and heals you for 50% of the damage dealt.
+22638	Smash: Deal an attack that inflicts 50% more damage and lowers your target's Defence level by 30%.
+22670	Eviscerate: Perform an attack with your true maximum hit and a 50% accuracy bonus.
+22672,24958,24981	Disrupt: Summon a powerful bolt of lightning that deals guaranteed magic damage based on your max hit.
+22680	Virulence: Instantly metabolize any poison you are suffering from to buff your next attack by that amount of damage.
+22685	Blood Sacrifice: Deal an attack that inflicts 10% more damage with double accuracy and marks your target for a blood sacrifice. Targets marked for a blood sacrifice will be hit for 25 damage after a short delay, unless they move away. If they are hit, you'll also be healed for the damage dealt. (Heal is capped at 15 in PvP)
+22689,22691,22693,22695	Abyssal Puncture: Deal an attack that hits twice with 25% increased accuracy, but inflicts 15% less damage per hit. The second hit is guaranteed if the first deals damage.
+22798,22799,22800,22801	Duality: Throws two knives at your opponent.
+22802	Momentum Throw: Deal a fast attack with 25% improved accuracy.
+23010	Swarm: Fire 4 times in quick succession, dealing reduced damage and inflicting poison.
+23027	Scorching shackles: A scorching shot with 30% bonus accuracy that will bind and burn enemy demons for 12 seconds.)
+23030,23032	Division: Fire a powerful piercing blade that reduces the target's Defence by 12.5% of their Magic Level.
+23045	Rapid Burst: Fire two darts in rapid succession with 20% reduced accuracy and 10% increased damage.
+23084,24978,24982	Immolate: Fire a powerful spell with 50% improved accuracy. Damage scales based upon magic level and can be increased with magic damage boosting equipment. Costs no runes to use.
+23085	Invocate: Fire a powerful spell that restores your prayer points by 50% of the damage dealt. Damage scales based upon magic level and can be increased with magic damage boosting equipment. Your prayer points can go above your level, to a maximum of 120. Costs no runes to use.
+23128	Eclipse: Attack with 50% increased accuracy, consuming all remaining burn damage affecting the target and raising the max hit by that amount. This special attack requires the full Eclipse set to be worn.
+23135	Blood infusion: Sacrifice 25% of your current hp to deal an attack with 25% increased accuracy and damage, with a guaranteed set effect activation on hit. This special attack requires the full Bloodrager set to be worn.
+23137	Break Shackles: Attack with increased accuracy and damage based on the duration of any binding spells affecting them and ending said effect. This special attack requires the full Blue Moon set to be worn.
+23738	Weaken: Temporarily drain your target's Attack, Strength and Defence by 5%. Is three times as effective against demons.
+23739	Burning barrage: Attacks 3 times in quick succession, with a chance to burn the enemy on each hit.
+23921	Bear Down: Perform an attack with double accuracy, dealing additional damage over time, draining your target's agility level and preventing them from running.
+23929,23931	Condemn: Fire a powerful spell with increased accuracy and damage, lowering your target's magic and defence levels by up to 15%.
+24936	Pulverize: A crushing blow with 25% bonus accuracy that will reduce your target's defence by 35%.
+24938	Shield Bash: Hit surrounding targets within a 10x10 area with 20% increased accuracy.
+25010	Lightning Strike: Against monsters, attacks twice. If either attack is successful an additional lightning bolt is summoned rolling up to 100% of the original attacks max hit. Against players, increases damage by 30% and summons a barrage of lightning. Each lightning bolt hits between 30% and 45% of your original damage.
+25493	Entice: Buffs yours and your allies next melee accuracy roll. Costs additional energy per ally affected.
+25647	It has a powerful special attack, firing off a spell with 150% increased accuracy and 60% increased damage.
+25723	Power of the Gods: Launch an attack that applies each of the other godswords' effects. The ancient godsword blood sacrifice effects are reduced against players to 15 damage, 10 heal.

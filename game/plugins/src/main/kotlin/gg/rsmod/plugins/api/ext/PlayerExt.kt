@@ -22,6 +22,7 @@ import gg.rsmod.plugins.api.*
 import gg.rsmod.plugins.api.cfg.*
 import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackTooltips
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
 import gg.rsmod.plugins.content.items.armor.BrawlingGloves
 import gg.rsmod.plugins.content.mechanics.music.RegionMusicService
@@ -1174,7 +1175,10 @@ fun Player.sendWeaponComponentInformation() {
         attr[LAST_KNOWN_WEAPON_TYPE] = WeaponType.NONE.id
     }
     // Hide the special attack bar (component 4) for weapons with no registered special attack.
-    setComponentHidden(interfaceId = 884, component = 4, hidden = weapon == null || !SpecialAttacks.hasSpecialAttack(weapon.id))
+    val hasSpecial = weapon != null && SpecialAttacks.hasSpecialAttack(weapon.id)
+    setComponentHidden(interfaceId = 884, component = 4, hidden = !hasSpecial)
+    // Graphic 884:4 carries the hover text. The stock percentage label is a separate component.
+    setComponentText(884, 4, weapon?.takeIf { hasSpecial }?.let { SpecialAttackTooltips.description(it.id) }.orEmpty())
 }
 
 fun Player.getGnomeAgilityStage(): Int {
