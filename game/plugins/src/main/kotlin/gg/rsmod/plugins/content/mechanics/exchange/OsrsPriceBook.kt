@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.exchange
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.plugins.api.cfg.Items
 import java.io.File
 
 /**
@@ -31,7 +32,11 @@ class OsrsPriceBook(
 
     /** The OSRS price of [def], or null when OSRS has no such item (or no price for it). */
     fun price(def: ItemDef): Int? {
-        val osrsId = osrsIdOf(def)
+        // Swap is free. Use the same price for the two uncharged Accursed sceptre modes.
+        val swapPriceName = if (def.id == Items.ACCURSED_SCEPTRE_AU) "Accursed sceptre (u)" else null
+        val osrsId =
+            if (swapPriceName == null) osrsIdOf(def)
+            else idMap[Items.ACCURSED_SCEPTRE_U] ?: idByKey[OsrsGuidePrices.key(swapPriceName)]
         if (osrsId != null) {
             val hour = hourly[osrsId]?.takeIf { it > 0 }
             val guided = osrsNames[osrsId]?.let { guide.price(it) }?.takeIf { it > 0 }
@@ -41,7 +46,7 @@ class OsrsPriceBook(
             guided?.let { return it }
             hour?.let { return it }
         }
-        return guide.price(def.name)?.takeIf { it > 0 }
+        return guide.price(swapPriceName ?: def.name)?.takeIf { it > 0 }
             ?: OsrsGuidePrices.RENAMED_IN_OSRS[def.id]?.let { guide.price(it) }?.takeIf { it > 0 }
     }
 

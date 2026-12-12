@@ -20,6 +20,11 @@ import gg.rsmod.plugins.content.items.osrs.PoweredStaves
  * The convenience fee ([GeTax]) comes on top of these bounds, so a round trip always loses.
  */
 object GeHouseLoops {
+    val accursedSceptreBases = mapOf(
+        Items.ACCURSED_SCEPTRE_U to Items.THAMMARONS_SCEPTRE_U,
+        Items.ACCURSED_SCEPTRE_AU to Items.THAMMARONS_SCEPTRE_AU,
+    )
+
     /**
      * One conversion between [amount] x [whole] and [parts] (item id to amount); [makes] = the parts can be turned into the
      * whole, [breaks] = the whole can be turned back into the parts. [kind] names the source of the route (reports, tests).
@@ -92,6 +97,12 @@ object GeHouseLoops {
         // Magic fang + uncharged trident <-> uncharged toxic trident (Dismantle).
         for ((trident, toxic) in PoweredStaves.TOXIC_UPGRADE) {
             routes += Route(toxic, mapOf(trident to 1, Items.MAGIC_FANG to 1), breaks = true, makes = true)
+        }
+        // Either uncharged mode can be swapped for free on both sides of the Skull of Vet'ion upgrade.
+        for (accursed in accursedSceptreBases.keys) {
+            for (thammaron in accursedSceptreBases.values) {
+                routes += Route(accursed, partsOf(thammaron, Items.SKULL_OF_VETION), breaks = true, makes = true)
+            }
         }
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
