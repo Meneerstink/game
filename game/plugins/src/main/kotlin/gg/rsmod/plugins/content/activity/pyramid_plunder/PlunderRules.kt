@@ -44,6 +44,15 @@ internal object PlunderRules {
         trapTiles(1944..1945, 4424..4425),
         trapTiles(1974..1975, 4423..4424),
     )
+    /** The tile before the trap on the side of the room's entry, opposite [safeSpearTiles]. */
+    val spearEntryTiles = safeSpearTiles.mapIndexed { room, safe ->
+        val trap = spearTiles[room]
+        if (trap.any { it.x == safe.x }) {
+            Tile(safe.x, trap.minOf { it.z } + trap.maxOf { it.z } - safe.z)
+        } else {
+            Tile(trap.minOf { it.x } + trap.maxOf { it.x } - safe.x, safe.z)
+        }
+    }
     private val artefacts = intArrayOf(
         Items.IVORY_COMB, Items.POTTERY_SCARAB, Items.POTTERY_STATUETTE, Items.STONE_SEAL,
         Items.STONE_SCARAB, Items.STONE_STATUETTE, Items.GOLD_SEAL, Items.GOLDEN_SCARAB, Items.GOLDEN_STATUETTE,

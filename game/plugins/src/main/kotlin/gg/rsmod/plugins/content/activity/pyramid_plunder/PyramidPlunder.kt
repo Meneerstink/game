@@ -5,6 +5,7 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.game.model.entity.Entity
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Npc
@@ -32,6 +33,8 @@ object PyramidPlunder {
     val rotationTimer = TimerKey()
     val playerTimer = TimerKey()
 
+    /** Every room's entry is at most this far from its trap. */
+    const val SPEAR_REACH = 6
     private const val OVERLAY = 428
     private const val ROOM_VARBIT = 2377
     private const val TIME_VARBIT = 2375
@@ -151,8 +154,16 @@ object PyramidPlunder {
             (defenderOwner == null || defenderOwner === attacker)
     }
 
+    /** The tile from which [player] passes the trap: its near side. A wall runs across the middle of the trap tiles. */
+    fun spearSide(player: Player): Tile? {
+        val run = activeRun(player) ?: return null
+        val sides = listOf(PlunderRules.spearEntryTiles[run.room], PlunderRules.safeSpearTiles[run.room])
+        return sides.minByOrNull { player.tile.getDistance(it) }?.takeIf { player.tile.getDistance(it) <= SPEAR_REACH }
+    }
+
     fun spear(player: Player) {
         val run = activeRun(player) ?: return
+        val from = spearSide(player) ?: return
         if (!run.disarmed) {
             if (!PlunderRules.roll(thieving(player), 160, 250) { player.world.pick(it) }) {
                 player.message("You fail to disarm the spear trap.")
@@ -163,7 +174,7 @@ object PyramidPlunder {
             player.addXp(Skills.THIEVING, 10.0)
         }
         val safeTile = PlunderRules.safeSpearTiles[run.room]
-        if (player.tile.getDistance(safeTile) > 1) player.moveTo(safeTile)
+        player.moveTo(if (from == safeTile) PlunderRules.spearEntryTiles[run.room] else safeTile)
     }
 
     fun urn(player: Player, obj: GameObject, option: Int) {
@@ -258,6 +269,11 @@ object PyramidPlunder {
 
     fun tombDoor(player: Player, obj: GameObject) {
         val run = activeRun(player) ?: return
+        // ObjectPathAction runs a wall loc's option without a route too, so a door behind the trap or in another room got here.
+        if (player.tile.getDistance(obj.tile) > 1) {
+            player.message(Entity.YOU_CANT_REACH_THAT)
+            return
+        }
         val next = run.room + 1
         if (next == PlunderRules.rooms.size) {
             leave(player)

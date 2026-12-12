@@ -20,7 +20,19 @@ can_attack { attacker, defender -> PyramidPlunder.permitsAttack(attacker, defend
 
 on_obj_option(obj = 16459, option = "Leave Tomb") { PyramidPlunder.leave(player) }
 on_obj_option(obj = 16458, option = "Leave Tomb") { PyramidPlunder.leave(player) }
-on_obj_option(obj = 16517, option = "Pass") { PyramidPlunder.spear(player) }
+// Passing starts in front of the trap: the trap locs themselves can only be reached from the tiles that set it off.
+world.plugins.setObjApproachDistance(16517, PyramidPlunder.SPEAR_REACH)
+on_obj_option(obj = 16517, option = "Pass") {
+    val side = PyramidPlunder.spearSide(player)
+    if (side != null) {
+        player.queue {
+            player.walkTo(side)
+            var ticks = 0
+            while (player.tile != side && ticks++ < PyramidPlunder.SPEAR_REACH * 2) wait(1)
+            if (player.tile == side) PyramidPlunder.spear(player)
+        }
+    }
+}
 
 on_npc_option(npc = Npcs.GUARDIAN_MUMMY, option = "Talk-to") {
     val mummy = player.getInteractingNpc()

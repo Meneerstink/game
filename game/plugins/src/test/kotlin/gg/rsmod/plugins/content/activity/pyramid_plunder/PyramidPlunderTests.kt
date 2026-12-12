@@ -19,6 +19,19 @@ class PyramidPlunderTests {
     private val tile = Tile(1927, 4468)
 
     @Test
+    fun `every room passes its trap between two free tiles near the entry`() {
+        PlunderRules.rooms.forEachIndexed { room, data ->
+            val entry = PlunderRules.spearEntryTiles[room]
+            val safe = PlunderRules.safeSpearTiles[room]
+            val trap = PlunderRules.spearTiles[room]
+            assertFalse(entry in trap || safe in trap, "room ${room + 1}")
+            assertEquals(3, entry.getDistance(safe), "room ${room + 1}")
+            assertTrue(data.entry.getDistance(entry) < data.entry.getDistance(safe), "room ${room + 1}: $entry is the entry side")
+            assertTrue(data.entry.getDistance(entry) <= PyramidPlunder.SPEAR_REACH, "room ${room + 1}")
+        }
+    }
+
+    @Test
     fun `double clicking the same urn awards once`() {
         val run = PlunderRun(500)
         var rewards = 0
