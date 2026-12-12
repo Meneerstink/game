@@ -504,12 +504,7 @@ object MeleeCombatFormula : CombatFormula {
 
     private fun getDamageTakeMultiplier(pawn: Pawn): Double = pawn.attr[Combat.DAMAGE_TAKE_MULTIPLIER] ?: 1.0
 
-    private fun isDemon(pawn: Pawn): Boolean {
-        if (pawn.entityType.isNpc) {
-            return (pawn as Npc).isSpecies(NpcSpecies.DEMON)
-        }
-        return false
-    }
+    private fun isDemon(pawn: Pawn): Boolean = gg.rsmod.plugins.content.items.osrs.Demonbane.isDemon(pawn)
 
     private fun isShade(pawn: Pawn): Boolean {
         if (pawn.entityType.isNpc) {

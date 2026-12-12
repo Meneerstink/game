@@ -19,8 +19,8 @@ object LegendaryLooks {
         listOf(
             Look(0, "Toxic Ankou", false, 13), // Toxic Green
             Look(1, "Frost Ankou", false, 17), // Aqua Spirit
-            Look(2, "Void Ankou", true, 16), // Void
-            Look(3, "Gilded Ankou", true, 18), // Royal Gold
+            Look(2, "Void Ankou", false, 16), // Void
+            Look(3, "Gilded Ankou", false, 18), // Royal Gold
         )
 
     val LAST_KIT = kitId(LOOKS.size - 1, true, PARTS - 1)
