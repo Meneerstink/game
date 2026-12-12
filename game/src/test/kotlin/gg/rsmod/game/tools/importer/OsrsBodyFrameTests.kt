@@ -44,9 +44,9 @@ class OsrsBodyFrameTests {
     }
 
     @Test
-    fun `a weapon follows the 667 grip and its hands keep the hand shift`() {
+    fun `a weapon follows the 667 grip, also when it hangs on the hand label`() {
         val model = OsrsBodyFrame.toRev667Frame(mesh(50, 55, 27), slot = 3)
-        assertEquals(listOf(24 + 28, 24 + 28, 24 - 30), model.vertexY.toList())
+        assertEquals(listOf(24 + 28, 24 + 28, 24 + 28), model.vertexY.toList())
     }
 
     @Test

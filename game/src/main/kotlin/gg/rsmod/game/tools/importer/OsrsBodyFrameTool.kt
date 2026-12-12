@@ -17,6 +17,7 @@ import java.io.File
  *
  * Usage: `./gradlew :game:runOsrsBodyFrameTool --args="plan|apply"`
  */
+@Deprecated("Ran once on 2026-09-29. A new run would write the plain OSRS byte over the female grip of OsrsGripTool.")
 object OsrsBodyFrameTool {
     private const val INDEX_LOC = 16
     private const val INDEX_NPC = 18

@@ -27,7 +27,8 @@ import kotlin.math.roundToInt
  *
  * The OSRS per-item worn offset (item opcode 23/25's byte, `ModernItemDef.maleOffset`) is NOT a mesh property: it is item
  * opcode 125/126 (`ObjType.manwearyoff` / `womanwearyoff`, signed byte x4 = the OSRS unit, so the byte is the OSRS offset
- * itself), written by [OsrsItemImportTool.encodeItem]; it used to be written as offset / 4.
+ * itself), written by [OsrsItemImportTool.encodeItem]; it used to be written as offset / 4. An item in the hand of the 667
+ * woman needs more than the OSRS byte: [OsrsGripFit].
  */
 object OsrsBodyFrame {
     const val FRAME_VERSION = 13
@@ -183,14 +184,18 @@ object OsrsBodyFrame {
     ): Shift {
         if (slot == HANDS_SLOT && female != null) (if (female) FEMALE_HANDS else MALE_HANDS)[label]?.let { return it }
         BY_SLOT[Key(slot, label)]?.let { return it }
+        if (slot == OsrsGripFit.WEAPON_SLOT) {
+            // A weapon is one rigid piece hanging on the grip: every other label of it (whip lash 51-72, 87-88, ...) follows the
+            // grip; a piece in the left hand (161, 28: claws, dual macuahuitl) gets the mirrored grip. Owner 2026-12-12 (weapons
+            // beside the hand): bows, spears, darts, knives and axes hang on the hand label 27 itself and got the shift of a bare
+            // hand ([RIGHT_HAND], 58 units too high, while a bowstring on label 70 did follow the grip); no imported weapon mesh
+            // draws a hand. Rev 667 moved the same weapons by the grip shift (bronze spear, darts and daggers (-6..-8, 32, -6..-14),
+            // bows (-10, 20, 4)) and bronze claws left and right alike. The label stays 27 / 28: the ported animations move it.
+            val grip = BY_SLOT.getValue(Key(3, 50))
+            return Shift(label, if (label in OsrsGripFit.LEFT_LABELS) -grip.dx else grip.dx, grip.dy, grip.dz)
+        }
         if (label == 27) return RIGHT_HAND
         if (label == 28) return LEFT_HAND
-        if (slot == 3) {
-            // A weapon is one rigid piece hanging on the grip: every other label of it (whip lash 51-72, 87-88, ...) follows the
-            // grip, except the left-hand item label 161, which follows the measured shield row.
-            val grip = if (label == 161) BY_SLOT.getValue(Key(5, 161)) else BY_SLOT.getValue(Key(3, 50))
-            return Shift(label, grip.dx, grip.dy, grip.dz)
-        }
         BY_LABEL[label]?.let { return it }
         return Shift(label, ROOT.dx, ROOT.dy, ROOT.dz)
     }

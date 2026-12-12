@@ -1590,6 +1590,16 @@ object OsrsItemImportTool {
                         }
                         val allModels =
                             models + forearm.values.distinct().map { ImportBatchOrchestrator.ModelSource(it.sourceIdentity, WornForearm.ROLE, it.bytes) }
+                        // Where a weapon or shield sits in the woman's hand (OsrsGripFit).
+                        val femaleGrip =
+                            if (entry.def.wearPos1 in setOf(OsrsGripFit.WEAPON_SLOT, OsrsGripFit.SHIELD_SLOT) && entry.def.maleModel0 >= 0 && entry.def.femaleModel0 >= 0) {
+                                OsrsGripFit.femaleOffset(
+                                    entry.def.wearPos1,
+                                    entry.def.femaleOffset,
+                                    Rev667ModelDecoder.decode(converted(entry.def.maleModel0)),
+                                    Rev667ModelDecoder.decode(converted(entry.def.femaleModel0)),
+                                )
+                            } else null
                         ImportBatchOrchestrator.ItemSource(entry.identity, entry.name, allModels, expectedSha1) { local ->
                             encodeItem(
                                 entry.def,
@@ -1600,6 +1610,7 @@ object OsrsItemImportTool {
                                 countItem = { upstream -> entries.first { it.identity == "upstream_item:$upstream" }.localId },
                                 rev667StringParams = upstreamWornOps(entry.def) + entry.spec.rev667StringParams,
                                 extraWornModels = forearm.mapValues { (_, piece) -> local.getValue(piece.sourceIdentity) },
+                                femaleGrip = femaleGrip,
                             )
                         }
                     }
@@ -1756,6 +1767,8 @@ object OsrsItemImportTool {
         countItem: (Int) -> Int = { error("count variant $it has no local item") },
         rev667StringParams: Map<Int, String> = emptyMap(),
         extraWornModels: Map<Int, Int> = emptyMap(),
+        /** Opcode 126 payload of a weapon or shield ([OsrsGripFit]); null = the plain OSRS byte. */
+        femaleGrip: ByteArray? = null,
     ): ByteArray {
         val out: ByteBuf = Unpooled.buffer()
         fun u16(code: Int, value: Int) {
@@ -1849,9 +1862,9 @@ object OsrsItemImportTool {
         // OSRS translates the worn mesh by (0, offset, 0) in OSRS units. Rev 667 opcode 125/126 (`ObjType.manwearyoff` /
         // `womanwearyoff`) is a signed byte the client multiplies by 4 into its fine units - exactly the OSRS unit - so the byte
         // IS the OSRS offset. Owner 2026-09-29 (OSRS gear clipping): this used to write offset / 4, so every female ballista,
-        // blowpipe, ward, tome and bow sat 8 instead of 24 units lower.
-        listOf(125 to def.maleOffset, 126 to def.femaleOffset).forEach { (code, offset) ->
-            wornOffsetBytes(offset)?.let {
+        // blowpipe, ward, tome and bow sat 8 instead of 24 units lower. A weapon or shield of the woman: OsrsGripFit.
+        listOf(125 to wornOffsetBytes(def.maleOffset), 126 to (femaleGrip ?: wornOffsetBytes(def.femaleOffset))).forEach { (code, payload) ->
+            payload?.let {
                 out.writeByte(code)
                 out.writeBytes(it)
             }
