@@ -229,7 +229,7 @@ on_npc_option(npc = Npcs.PIKKUPSTIX, option = "talk-to") {
 
 on_npc_option(npc = Npcs.ARCHAEOLOGIST, option = "talk-to") {
     player.queue {
-        // Desert Treasure and Desert Treasure II start and end here (quests/foundation).
+        // The hall post still handles reward and quest follow-up conversations.
         if (FoundationQuests.talk(this, Npcs.ARCHAEOLOGIST)) return@queue
         chatNpc(
             "Asgarnia Smith, at your service - archaeologist",
@@ -262,7 +262,7 @@ on_npc_option(npc = Npcs.ARCHAEOLOGIST, option = "talk-to") {
  */
 on_npc_option(npc = Npcs.ONEIROMANCER, option = "talk-to") {
     player.queue {
-        // Lunar Diplomacy starts and ends here (quests/foundation).
+        // Lunar Diplomacy starts with Lokar. The Oneiromancer handles the lunar rewards.
         if (FoundationQuests.talk(this, Npcs.ONEIROMANCER)) return@queue
         chatNpc(
             "You dream loudly, you know. I heard you from",
@@ -339,7 +339,7 @@ can_attack { attacker, target ->
 
 on_npc_option(npc = Npcs.KING_NARNODE_SHAREEN, option = "talk-to") {
     player.queue {
-        // Monkey Madness II starts and ends here (quests/foundation).
+        // The Grand Tree post starts Monkey Madness II. The hall post still accepts the report.
         if (FoundationQuests.talk(this, Npcs.KING_NARNODE_SHAREEN)) return@queue
         chatNpc(
             "Welcome, friend of the gnomes. The Grand Tree",

@@ -35,8 +35,11 @@ const val KNIGHT_WAVES_COMPLETE = 8
 // In front of the Quest Tutor: 3164,3491 is under the Fountain of Heroes (loc 62778), a fallback landing stood in the water
 // (NewPlayerFoundationTests, quests run 2026-10-10).
 private val GE_HALL = Tile(3162, 3489, 0)
+private val BEDABIN_CAMP = Tile(3178, 3043, 0)
 private val BANDIT_CAMP = Tile(3183, 2982, 0)
 private val RELLEKKA_DOCK = Tile(2621, 3685, 0)
+private val LOKAR_POST = Tile(2620, 3687, 0)
+private val NARNODE_POST = Tile(2466, 3497, 0)
 private val NARDAH = Tile(3419, 2936, 0)
 private val SINCLAIR_MANSION = Tile(2741, 3553, 0)
 private val CAMELOT = Tile(2758, 3504, 0)
@@ -84,7 +87,7 @@ private val DIAMONDS = listOf(Items.BLOOD_DIAMOND, Items.ICE_DIAMOND, Items.SMOK
 
 object DesertTreasure : ShortQuest(
     name = "Desert Treasure",
-    startPoint = "Speak to the Archaeologist in the Grand Exchange hall.",
+    startPoint = "Speak to Asgarnia Smith at Bedabin Camp.",
     rewards = "3 Quest Points, 20,000 Magic XP, the Ancient Magicks spellbook.",
     pointReward = 3,
     questId = Varbits.DESERT_TREASURE_PROGRESS,
@@ -92,9 +95,9 @@ object DesertTreasure : ShortQuest(
     completedValue = 15,
     usesVarbits = true,
     startNpc = Npcs.ARCHAEOLOGIST,
-    startNpcName = "the Archaeologist",
-    startPlace = "the Grand Exchange hall",
-    startLocation = GE_HALL,
+    startNpcName = "Asgarnia Smith",
+    startPlace = "Bedabin Camp",
+    startLocation = BEDABIN_CAMP,
 ) {
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Desert Treasure I": Recommended 70 Combat level.
     override val recommendation = Recommendation.combat(70)
@@ -267,17 +270,17 @@ object DesertTreasure : ShortQuest(
 
 object LunarDiplomacy : ShortQuest(
     name = "Lunar Diplomacy",
-    startPoint = "Speak to the Oneiromancer in the Grand Exchange hall.",
+    startPoint = "Speak to Lokar Searunner on Rellekka's western dock.",
     rewards = "2 Quest Points, 5,000 Magic XP, 5,000 Runecrafting XP, the Lunar spellbook.",
     pointReward = 2,
     questId = Varbits.LUNAR_DIPLOMACY_PROGRESS,
     slot = 70,
     completedValue = 190,
     usesVarbits = true,
-    startNpc = Npcs.ONEIROMANCER,
-    startNpcName = "the Oneiromancer",
-    startPlace = "the Grand Exchange hall",
-    startLocation = GE_HALL,
+    startNpc = Npcs.LOKAR_SEARUNNER,
+    startNpcName = "Lokar Searunner",
+    startPlace = "Rellekka's western dock",
+    startLocation = LOKAR_POST,
 ) {
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Lunar Diplomacy": Recommended 50 Combat level.
     override val recommendation = Recommendation.combat(50)
@@ -296,19 +299,17 @@ object LunarDiplomacy : ShortQuest(
 
     override suspend fun QueueTask.intro(): Boolean {
         chatNpc(
-            "The Fremennik and my people, the Moon Clan, have",
-            "not spoken in an age. I would end that silence,",
-            "but they will not listen to a Moon Clan mage.",
+            "I sail from here to Pirates' Cove. From there,",
+            "the Lady Zay can take you to Lunar Isle.",
             facialExpression = FacialExpression.CALM_TALK,
         )
         chatNpc(
-            "Lokar Searunner sails from Rellekka's west dock.",
-            "He knows the way to our isle - and a Fremennik",
-            "who carries a Seal of passage may come ashore.",
+            "The Moon Clan keep to themselves. If you mean",
+            "to visit, you'll need a Seal of passage first.",
             facialExpression = FacialExpression.SECRETLY_TALKING,
         )
-        if (options("I'll carry your message to the Fremennik.", "Not right now.", title = "Start Lunar Diplomacy?") != 1) return false
-        chatPlayer("I'll carry your message to the Fremennik.", facialExpression = FacialExpression.CALM_TALK)
+        if (options("I'd like to visit Lunar Isle.", "Not right now.", title = "Start Lunar Diplomacy?") != 1) return false
+        chatPlayer("I'd like to visit Lunar Isle.", facialExpression = FacialExpression.CALM_TALK)
         return true
     }
 
@@ -1343,7 +1344,7 @@ object SongOfTheElves : ShortQuest(
 
 object MonkeyMadnessII : ShortQuest(
     name = "Monkey Madness II",
-    startPoint = "Speak to King Narnode Shareen in the Grand Exchange hall.",
+    startPoint = "Speak to King Narnode Shareen on the ground floor of the Grand Tree.",
     rewards = "4 Quest Points, 80,000 Slayer, 60,000 Agility, 50,000 Thieving and 50,000 Hunter XP, zenyte and the heavy ballista.",
     pointReward = 4,
     questId = OsrsQuestVarps.MONKEY_MADNESS_II,
@@ -1352,8 +1353,8 @@ object MonkeyMadnessII : ShortQuest(
     usesVarbits = false,
     startNpc = Npcs.KING_NARNODE_SHAREEN,
     startNpcName = "King Narnode Shareen",
-    startPlace = "the Grand Exchange hall",
-    startLocation = GE_HALL,
+    startPlace = "the Grand Tree",
+    startLocation = NARNODE_POST,
 ) {
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Monkey Madness II": Recommended 90 Combat level.
     override val recommendation = Recommendation.combat(90)
@@ -1571,7 +1572,7 @@ object FoundationQuests {
     val NPC_POSTS: List<QuestNpcPost> =
         listOf(
             QuestNpcPost(Npcs.EBLIS, Tile(3185, 2983), gg.rsmod.game.model.Direction.SOUTH, listOf("The desert keeps its secrets, stranger.", "Most of them are buried with the people who asked.")),
-            QuestNpcPost(Npcs.LOKAR_SEARUNNER, Tile(2620, 3687), gg.rsmod.game.model.Direction.WEST, listOf("Fair winds to you! If you ever need a ship to", "Pirates' Cove, you know where I'll be.")),
+            QuestNpcPost(Npcs.LOKAR_SEARUNNER, LOKAR_POST, gg.rsmod.game.model.Direction.WEST, listOf("Fair winds to you! If you ever need a ship to", "Pirates' Cove, you know where I'll be.")),
             QuestNpcPost(Npcs.ALI_THE_WISE, Tile(3420, 2938), gg.rsmod.game.model.Direction.SOUTH, listOf("Wisdom is knowing which doors to leave closed.", "Nardah has enough trouble without opening more.")),
             QuestNpcPost(Npcs.GOSSIP, Tile(2742, 3555), gg.rsmod.game.model.Direction.SOUTH, listOf("Did you hear about the Sinclairs? Oh, you were", "there? Then you know more than I do!")),
             QuestNpcPost(Npcs.ANNA, Tile(2734, 3575), gg.rsmod.game.model.Direction.SOUTH, listOf("Thank you again for believing me.", "Father would have been proud of you.")),
@@ -1642,6 +1643,13 @@ object FoundationQuests {
 
     private class Action(val label: String, val run: suspend QueueTask.() -> Unit)
 
+    private val worldStartPosts by lazy {
+        setOf(DesertTreasure, LunarDiplomacy, MonkeyMadnessII, gg.rsmod.plugins.content.quests.foundation.bracket.MurderMystery)
+    }
+
+    internal fun canStartAt(quest: ShortQuest, tile: Tile): Boolean =
+        quest !in worldStartPosts || quest.startLocation?.isWithinRadius(tile, 8) == true
+
     /**
      * The quest part of a conversation with [npc]: starting a quest, doing the open step, or a reminder with the offer to
      * travel. Returns false when [npc] has nothing to say about any foundation quest (or the player picked "Something
@@ -1655,7 +1663,15 @@ object FoundationQuests {
             if (quest.isFinished(player)) continue
             val stage = quest.stage(player)
             if (stage <= 0) {
-                if (quest.startNpc == npc) actions += Action("${quest.name}.") { runStart(this, quest) }
+                if (quest.startNpc == npc && canStartAt(quest, player.tile)) {
+                    actions += Action("${quest.name}.") { runStart(this, quest) }
+                } else if (quest in worldStartPosts && QuestHelperPanel.inHall(player) && player.tile.height > 0 &&
+                    (quest.startNpc == npc || quest == LunarDiplomacy && npc == Npcs.ONEIROMANCER)
+                ) {
+                    actions += Action("${quest.name}.") {
+                        chatNpc("Ask the Quest Tutor where to start ${quest.name}.")
+                    }
+                }
                 continue
             }
             val step = quest.steps.getOrNull(stage - 1) ?: continue

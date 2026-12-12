@@ -1,10 +1,12 @@
 package gg.rsmod.plugins.content.quests.foundation
 
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
+import gg.rsmod.plugins.content.quests.foundation.bracket.MurderMystery
 
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
@@ -19,6 +21,7 @@ import gg.rsmod.game.tools.importer.AfkBasementMapTool
 import gg.rsmod.game.tools.importer.QuestListCacheTool
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.getVarp
@@ -56,6 +59,23 @@ private val CHOICE_QUESTS get() = FoundationQuests.OLD_SHORT.filter { it !== Ben
  * definitions), skills and containers are real; the rest of the player is a relaxed mock.
  */
 class NewPlayerFoundationTests {
+    @Test
+    fun `the helper sends players to the world start instead of the shared hall NPC`() {
+        val player = Account(isNew = true).player
+        val starts = listOf(
+            Triple(DesertTreasure, Npcs.ARCHAEOLOGIST, Tile(3178, 3043, 0)),
+            Triple(LunarDiplomacy, Npcs.LOKAR_SEARUNNER, Tile(2620, 3687, 0)),
+            Triple(MonkeyMadnessII, Npcs.KING_NARNODE_SHAREEN, Tile(2466, 3497, 0)),
+            Triple(MurderMystery, Npcs.GUARD_812, Tile(2742, 3562, 0)),
+        )
+        for ((quest, npc, tile) in starts) {
+            assertEquals(Triple(quest.startPlace, tile, npc), QuestHelperPanel.travelTarget(player, quest))
+            assertTrue(FoundationQuests.canStartAt(quest, tile))
+            assertFalse(FoundationQuests.canStartAt(quest, Tile(3156, 3492, 1)))
+        }
+        assertFalse(FoundationQuests.canStartAt(MurderMystery, Tile(2738, 3473, 0)))
+    }
+
     /**
      * [cohort]: the quest cohort of a new account. Most tests here cover the Quest Guide rules of the "choice" accounts (made
      * before DMM-ARMAGEDDON, they keep those rules); null lets [QuestChoices.cohort] decide, as for an account made today.

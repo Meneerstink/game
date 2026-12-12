@@ -47,6 +47,7 @@ object B111Quests {
             BracketNpc(Npcs.TRAIBORN, null, Direction.SOUTH, listOf("Ello young thingummywut.")),
             BracketNpc(Npcs.DORIS, null, Direction.SOUTH, listOf("Hello again dearie. How are you doing?")),
             BracketNpc(Npcs.SIR_AMIK_VARZE, null, Direction.SOUTH, listOf("Hello, friend!")),
+            BracketNpc(Npcs.GUARD_812, SINCLAIR_GUARD_POST, Direction.SOUTH, listOf("I'm on duty at the moment.")),
             BracketNpc(Npcs.POISON_SALESMAN, null, Direction.SOUTH, listOf("Poisons for every occasion, friend.")),
             BracketNpc(Npcs.MOSOL_REI, null, Direction.SOUTH, listOf("Shilo Village is a sad place, bwana.")),
             BracketNpc(Npcs.YANNI_SALIKA, null, Direction.SOUTH, listOf("Greetings Bwana! My name is Yanni and I buy and sell antiques.")),
@@ -160,6 +161,7 @@ object BlackKnightsFortress : ShortQuest(
 // PROJECT48 Q35: Murder Mystery. OSRS Wiki: no requirements; 3 QP, 1,406 Crafting XP, 2,000 coins. The culprit is fixed per account
 // (hash of the account name) like the saved choice in OSRS: the Poison Salesman names who bought the poison, the Gossip takes the accusation.
 private val GOSSIP_POST = Tile(2742, 3555, 0)
+private val SINCLAIR_GUARD_POST = Tile(2742, 3562, 0)
 private val SALESMAN_POST = Tile(2697, 3496, 0)
 private val SUSPECTS = listOf("Anna", "Bob", "Carol", "David", "Elizabeth", "Frank")
 
@@ -167,17 +169,17 @@ private fun culprit(player: gg.rsmod.game.model.entity.Player): String = SUSPECT
 
 object MurderMystery : ShortQuest(
     name = "Murder Mystery",
-    startPoint = "Speak to the Gossip near the Sinclair Mansion, north of Seers' Village.",
+    startPoint = "Speak to the guard outside Sinclair Mansion, north of Seers' Village.",
     rewards = "3 Quest Points, 1,406 Crafting XP, 2,000 coins.",
     pointReward = 3,
     questId = Varps.MURDER_MYSTERY_PROGRESS,
     slot = 78,
     completedValue = 4, // internal: steps.size + 1 (ownSteps)
     usesVarbits = false,
-    startNpc = Npcs.GOSSIP,
-    startNpcName = "Gossip",
+    startNpc = Npcs.GUARD_812,
+    startNpcName = "the guard",
     startPlace = "the Sinclair Mansion",
-    startLocation = GOSSIP_POST,
+    startLocation = SINCLAIR_GUARD_POST,
 ) {
     override val ownSteps: Boolean get() = true
 
