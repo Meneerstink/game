@@ -55,7 +55,6 @@ object Diaries {
             any("adamant spear", "rune hasta", "gold helmet", "golden helmet") -> s.SMITHING
             any("logs", "teak logs", "mahogany logs", "yew logs", "magic logs", "maple logs") -> s.WOODCUTTING
             any("coal") || names.any { it.endsWith(" ore") } -> s.MINING
-            any("chinchompa", "red chinchompa") -> s.HUNTER
             any("clean irit", "super antipoison(3)", "super antipoison(4)") || names.any { it.startsWith("stamina mix") } -> s.HERBLORE
             else -> -1
         }
@@ -95,7 +94,7 @@ object Diaries {
         class Talk(val names: Set<String>, val area: Area? = null, val cond: ((Player) -> Boolean)? = null) : Trigger()
 
         /** A named event from a content plugin, see [event]. */
-        class Ev(val key: String, val area: Area? = null) : Trigger()
+        class Ev(val key: String, val area: Area? = null, val count: Int = 1, val alternateKey: String? = null) : Trigger()
 
         class Steps(val steps: List<Trigger>, val reset: Boolean = false) : Trigger()
 
@@ -308,7 +307,11 @@ object Diaries {
         else -> p + amount(player, t, e)
     }
 
-    private fun need(t: Trigger) = if (t is Trigger.Gain) t.count else 1
+    private fun need(t: Trigger) = when (t) {
+        is Trigger.Gain -> t.count
+        is Trigger.Ev -> t.count
+        else -> 1
+    }
 
     private fun complete(t: Trigger, p: Int) = when (t) {
         is Trigger.Steps -> p >= t.steps.size
@@ -329,7 +332,7 @@ object Diaries {
         is Trigger.PrayUp -> if (e === E.PrayUp && t.area.has(player.tile) && t.cond?.invoke(player) != false) 1 else 0
         is Trigger.EquipCape -> if (e is E.Cape && e.name.startsWith(t.prefix) && t.area.has(player.tile)) 1 else 0
         is Trigger.Talk -> if (e is E.Talked && e.name in t.names && inArea(player, t.area) && t.cond?.invoke(player) != false) 1 else 0
-        is Trigger.Ev -> if (e is E.Key && e.key == t.key && inArea(player, t.area)) 1 else 0
+        is Trigger.Ev -> if (e is E.Key && (e.key == t.key || e.key == t.alternateKey) && inArea(player, t.area)) 1 else 0
         is Trigger.Steps, is Trigger.All -> 0
     }
 

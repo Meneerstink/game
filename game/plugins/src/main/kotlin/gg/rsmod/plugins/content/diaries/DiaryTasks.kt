@@ -337,7 +337,7 @@ object DiaryTasks {
         t(W, Tier.MEDIUM, 5, "Chop and burn some teak logs on Ape Atoll.", Steps(listOf(Gain(s("Teak logs"), APE_ATOLL), Burn(s("Teak logs"), APE_ATOLL))), "Woodcutting 35, Firemaking 35")
         t(W, Tier.MEDIUM, 6, "Complete an intermediate game of Pest Control.", Ev("pest_control:intermediate"), "Combat 70")
         t(W, Tier.MEDIUM, 7, "Travel to the Feldip Hills by Gnome Glider.", Tele(FELDIP))
-        t(W, Tier.MEDIUM, 8, "Catch 125 chinchompas.", Gain(s("Chinchompa", "Red chinchompa"), count = 125), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 125 kills.")
+        t(W, Tier.MEDIUM, 8, "Catch 125 chinchompas.", Ev("hunt:grey chinchompa", count = 125, alternateKey = "hunt:red chinchompa"), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 125 kills.")
         t(W, Tier.MEDIUM, 9, "Climb the rocks shortcut at Eagles' Peak.", Ev("shortcut:eagles peak"), "Agility 25", osrs = "Travel from Eagles' Peak to the Feldip Hills by Eagle.")
         t(W, Tier.MEDIUM, 10, "Make a Chocolate Bomb at the Grand Tree.", Gain(s("Chocolate bomb"), GNOME), "Cooking 42")
         t(W, Tier.MEDIUM, 11, "Fletch a Willow longbow in the Gnome Stronghold.", Gain(s("Willow longbow (u)"), GNOME), "Fletching 40", osrs = "Complete a delivery for the Gnome Restaurant.")
@@ -351,7 +351,7 @@ object DiaryTasks {
         t(W, Tier.HARD, 6, "Chop and burn some Mahogany logs on Ape Atoll.", Steps(listOf(Gain(s("Mahogany logs"), APE_ATOLL), Burn(s("Mahogany logs"), APE_ATOLL))), "Woodcutting 50, Firemaking 50")
         t(W, Tier.HARD, 7, "Mine some Adamantite ore in Tirannwn.", Gain(s("Adamantite ore"), TIRANNWN), "Mining 70")
         t(W, Tier.HARD, 8, "Check the health of your Palm tree in Lletya.", Xp(Skills.FARMING, LLETYA), "Farming 68")
-        t(W, Tier.HARD, 9, "Catch 300 chinchompas.", Gain(s("Chinchompa", "Red chinchompa"), count = 300), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 300 kills.")
+        t(W, Tier.HARD, 9, "Catch 300 chinchompas.", Ev("hunt:grey chinchompa", count = 300, alternateKey = "hunt:red chinchompa"), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 300 kills.")
         t(W, Tier.HARD, 10, "Build an Isafdar painting in your POH Quest hall.", Ev("poh_build:isafdar (painting)"), "Construction 65")
         t(W, Tier.HARD, 11, "Kill a Tormented demon.", Kill(s("Tormented demon")), osrs = "Kill Zulrah.")
         t(W, Tier.HARD, 12, "Teleport to Ape Atoll.", Tele(APE_ATOLL), "Magic 64")
@@ -361,7 +361,7 @@ object DiaryTasks {
         t(W, Tier.ELITE, 3, "Have Prissy Scilla protect your Magic tree.", Ev("farming_protect:magic", GNOME), "Farming 75")
         t(W, Tier.ELITE, 4, "Use the Elven overpass advanced cliffside shortcut.", Ev("shortcut:elven overpass advanced"), "Agility 85")
         t(W, Tier.ELITE, 5, "Equip any complete void set.", Enter(null) { voidSet(it) }, "Combat 40, Attack 42, Strength 42, Defence 42, Hitpoints 42, Ranged 42, Magic 42, Prayer 22")
-        t(W, Tier.ELITE, 6, "Catch 1,000 chinchompas.", Gain(s("Chinchompa", "Red chinchompa"), count = 1000), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills.")
+        t(W, Tier.ELITE, 6, "Catch 1,000 chinchompas.", Ev("hunt:grey chinchompa", count = 1000, alternateKey = "hunt:red chinchompa"), "Hunter 53", osrs = "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills.")
         t(W, Tier.ELITE, 7, "Pickpocket an Elf.", Ev("pickpocket:elf"), "Thieving 85")
 
         val D = Diary.WILDERNESS

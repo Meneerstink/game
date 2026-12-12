@@ -317,7 +317,7 @@ class DiariesTests {
     }
 
     @Test
-    fun `Western logs and chinchompas and Kandarin coal require their producing skill`() {
+    fun `Western logs and Kandarin coal require their producing skill`() {
         fun produce(id: Int, name: String, skill: Int, key: String, tile: Tile) {
             nameItem(id, name)
             val xp = trackProductionAt(tile)
@@ -333,10 +333,30 @@ class DiariesTests {
         }
         produce(Items.LOGS, "Logs", Skills.WOODCUTTING, "WES_EA5", Tile(2450, 3470, 0))
         assertTrue(Diaries.isDone(player, "WES_EA5"))
-        produce(Items.CHINCHOMPA, "Chinchompa", Skills.HUNTER, "WES_ME8", Tile(2520, 2925, 0))
-        assertEquals(1, Diaries.progress(player)["WES_ME8"])
         produce(Items.COAL, "Coal", Skills.MINING, "KAN_ME14", Tile(2590, 3480, 0))
         assertTrue(Diaries.isDone(player, "KAN_ME14"))
+    }
+
+    @Test
+    fun `Western chinchompa totals count each catch once even when the Hunter sigil triples loot`() {
+        val xp = trackProductionAt(Tile(2520, 2925, 0))
+        nameItem(Items.CHINCHOMPA, "Chinchompa")
+        Diaries.tick(player)
+        repeat(124) {
+            inv.add(Items.CHINCHOMPA, 3)
+            xp[Skills.HUNTER] += 50.0
+            Diaries.event(player, "hunt:grey chinchompa")
+            Diaries.tick(player)
+        }
+        assertEquals(124, Diaries.progress(player)["WES_ME8"])
+        assertFalse(Diaries.isDone(player, "WES_ME8"))
+
+        Diaries.event(player, "hunt:red chinchompa")
+        Diaries.event(player, "hunt:red chinchompa")
+        assertTrue(Diaries.isDone(player, "WES_ME8"))
+        assertNull(Diaries.progress(player)["WES_ME8"])
+        assertEquals(126, Diaries.progress(player)["WES_HA9"])
+        assertEquals(126, Diaries.progress(player)["WES_EL6"])
     }
 
     private fun trackProductionAt(tile: Tile): DoubleArray {
