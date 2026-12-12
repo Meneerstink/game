@@ -620,6 +620,25 @@ object OsrsFxImportTool {
 
     // ---- smart values ---------------------------------------------------------------------------
 
+    /**
+     * Bare OSRS model + sequence pairs that the CLIENT turns into an effect itself (no OSRS spotanim is involved, or its recolours are
+     * replaced by the player's own colours). Each pair gets a local spotanim that only carries the ids; sequence -1 = model only.
+     * Frame sounds are left out: RuneLite objects never play them.
+     */
+    val MODEL_BATCHES: Map<String, List<Pair<Int, Int>>> =
+        mapOf(
+            // SPELER-20261212-5: Loot Beams Deluxe (miccou, BSD-2, e381141a) BeamStyle.java + FanfareStyle.java; the first two are also
+            // RuneLite's own Ground Items Lootbeam.Style LIGHT (ENAKH_LIGHT_STREAMING) and MODERN (FX_BEAM_IDLE).
+            "lootbeams" to
+                listOf(
+                    5809 to 3101, 43330 to 9260, 2267 to 901, 34180 to 7755,
+                    4086 to 10407, 28443 to 3857, 29475 to 7115, 57324 to 2755, 411 to 913, 5212 to 2128, 5219 to -1, 5209 to -1,
+                    5216 to -1, 19086 to 4946, 28078 to 6974, 2318 to 1055, 14924 to 12096, 50026 to 10635,
+                    40177 to 8680, 46216 to 9559, 42720 to 9135, 39815 to 8746, 28163 to 7075, 14813 to 12114, 16990 to 12099,
+                    17000 to 12110, 46950 to 6307,
+                ),
+        )
+
     class Cursor(val data: ByteArray, var pos: Int = 0) {
         fun u8(): Int = data[pos++].toInt() and 0xFF
 
@@ -1157,11 +1176,12 @@ object OsrsFxImportTool {
     @JvmStatic
     fun main(args: Array<String>) {
         val batchName = args.firstOrNull { !it.startsWith("--") } ?: error("Usage: <batch> [--apply]")
-        val known = BATCHES.keys + SEQ_BATCHES.keys + SYNTH_BATCHES.keys
+        val known = BATCHES.keys + SEQ_BATCHES.keys + SYNTH_BATCHES.keys + MODEL_BATCHES.keys
         check(batchName in known) { "Unknown batch '$batchName' (known: $known)" }
         val spotIds = BATCHES[batchName] ?: emptyList()
         val seqIds = SEQ_BATCHES[batchName] ?: emptyList()
         val synthIds = SYNTH_BATCHES[batchName] ?: emptyList()
+        val modelPairs = MODEL_BATCHES[batchName] ?: emptyList()
         val apply = "--apply" in args
         val assetMap = File(OsrsItemImportTool.ASSET_MAP)
         val existing = existingFx(assetMap)
@@ -1219,7 +1239,7 @@ object OsrsFxImportTool {
             }
 
             /** Stages one OSRS sequence with its framesets, bases and frame sounds; returns the local sequence id. */
-            fun stageSeq(osrsSeq: Int, staged: MutableList<() -> Unit>): Int {
+            fun stageSeq(osrsSeq: Int, staged: MutableList<() -> Unit>, silent: Boolean = false): Int {
                 val seqBytes = reader.file(ModernCacheReader.INDEX_CONFIG, ModernCacheReader.CONFIG_GROUP_SEQUENCE, osrsSeq) ?: error("OSRS sequence $osrsSeq missing")
                 val seq = decodeOsrsSeq(seqBytes, importedItems)
                 dropped += seq.dropped.map { "seq $osrsSeq: $it" }
@@ -1249,6 +1269,11 @@ object OsrsFxImportTool {
                 }
                 seq.frames = IntArray(seq.frames.size) { (framesetMap.getValue(seq.frames[it] ushr 16) shl 16) or (seq.frames[it] and 0xFFFF) }
                 seq.secondaryFrames = seq.secondaryFrames?.let { s -> IntArray(s.size) { (framesetMap.getValue(s[it] ushr 16) shl 16) or (s[it] and 0xFFFF) } }
+                if (silent) {
+                    seq.sounds.clear()
+                    seq.soundRadius.clear()
+                    seq.soundList.clear()
+                }
                 val soundMap = seq.sounds.values.map { it.first }.distinct().associateWith { id -> stageSynth(id, staged) }
                 seq.sounds.replaceAll { _, sound -> soundMap.getValue(sound.first) to sound.second }
                 val localSeq = local(key("seq", osrsSeq), osrsSeq) { nextSeq++ }
@@ -1287,8 +1312,11 @@ object OsrsFxImportTool {
                 guarded("synth $osrsSynth") { staged -> println("PLAN synth $osrsSynth -> ${stageSynth(osrsSynth, staged)}") }
             }
 
-            for (spotId in spotIds) {
-                val spotBytes = reader.file(ModernCacheReader.INDEX_CONFIG, ModernCacheReader.CONFIG_GROUP_SPOTANIM, spotId) ?: error("OSRS spotanim $spotId missing")
+            for (spotId in spotIds + modelPairs.map { it.first }) {
+                // A model pair is keyed on its OSRS model id in its own "beam_" namespace, so it never collides with a spotanim id.
+                val pair = modelPairs.firstOrNull { it.first == spotId }
+                val ns = if (pair != null) "beam_" else ""
+                val spotBytes = if (pair != null) null else reader.file(ModernCacheReader.INDEX_CONFIG, ModernCacheReader.CONFIG_GROUP_SPOTANIM, spotId) ?: error("OSRS spotanim $spotId missing")
                 val staged = mutableListOf<() -> Unit>()
                 // A refused spotanim must leave no allocation, record or mutation behind.
                 val recordMark = records.size
@@ -1296,7 +1324,7 @@ object OsrsFxImportTool {
                 val holesBefore = modelHoles.toList()
                 val countersBefore = listOf(nextSpot, nextSeq, nextFrameset, nextBase, nextSynth)
                 try {
-                    val spot = decodeOsrsSpot(spotBytes)
+                    val spot = if (pair != null) Spot(pair.first, pair.second) else decodeOsrsSpot(spotBytes!!)
                     var localSeq = -1
                     var localModel = -1
                     // N462 (skeletal route A, 2026-11-06): a spotanim whose sequence is skeletal (animaya) gets the same treatment as the
@@ -1306,18 +1334,18 @@ object OsrsFxImportTool {
                         ?.let { reader.file(ModernCacheReader.INDEX_CONFIG, ModernCacheReader.CONFIG_GROUP_SEQUENCE, it) }
                         ?.let { SkeletalBakeTool.decodeSkeletalSeq(it) }
                     if (skeletalSeq != null && spot.model >= 0) {
-                        val localBase = local("spot_baked_base", spotId) { nextBase++ }
+                        val localBase = local("${ns}spot_baked_base", spotId) { nextBase++ }
                         val baked = SkeletalBakeTool.bakeSet(reader, listOf(spot.model), listOf(spot.seq), localBase)
                         staged += { put(INDEX_BASES, localBase, 0, baked.base, "spotanim $spotId: baked base") }
-                        localModel = local("spot_baked_model", spotId) { modelHoles.removeAt(0) }
+                        localModel = local("${ns}spot_baked_model", spotId) { modelHoles.removeAt(0) }
                         staged += { put(ModelConvertTool.MODEL_INDEX, localModel, 0, baked.models[0], "spotanim $spotId: osrs model ${spot.model} baked") }
-                        val frameset = local("spot_baked_frameset", spotId) { nextFrameset++ }
+                        val frameset = local("${ns}spot_baked_frameset", spotId) { nextFrameset++ }
                         baked.frames[0].forEachIndexed { fi, bytes ->
                             staged += { put(INDEX_FRAMES, frameset, fi, bytes, "spotanim $spotId: baked frame $fi of osrs seq ${spot.seq}") }
                         }
                         val seq = Seq(frameDurations = baked.durations[0], frames = IntArray(baked.frames[0].size) { (frameset shl 16) or it })
                         val ticks = baked.ticks[0]
-                        skeletalSeq.sounds.sortedBy { it[0] }.forEach { (tick, synth, loops, radius) ->
+                        if (pair == null) skeletalSeq.sounds.sortedBy { it[0] }.forEach { (tick, synth, loops, radius) ->
                             val localSynth = stageSynth(synth, staged)
                             var frame = ticks.indexOfLast { it <= tick }.coerceAtLeast(0)
                             while (frame in seq.sounds) frame++
@@ -1330,11 +1358,11 @@ object OsrsFxImportTool {
                         }
                         val seq667 = encode667Seq(seq)
                         decode667SeqFrames(seq667)
-                        localSeq = local("spot_baked_seq", spotId) { nextSeq++ }
+                        localSeq = local("${ns}spot_baked_seq", spotId) { nextSeq++ }
                         val ls = localSeq
                         staged += { put(INDEX_SEQ, ls ushr 7, ls and 0x7F, seq667, "spotanim $spotId: baked osrs seq ${spot.seq}") }
                         dropped += spot.dropped.map { "spotanim $spotId: $it" }
-                        val localSpot = local("spotanim", spotId) { nextSpot++ }
+                        val localSpot = local("${ns}spotanim", spotId) { nextSpot++ }
                         val spot667 = encode667Spot(spot, localModel, localSeq)
                         staged += { put(INDEX_SPOTANIM, localSpot ushr 8, localSpot and 0xFF, spot667, "osrs spotanim $spotId (skeletal, baked)") }
                         staged.forEach { it() }
@@ -1342,14 +1370,15 @@ object OsrsFxImportTool {
                         println("SKELETAL_SPOT s$localSpot ${spot.model} $localSeq=${spot.seq}")
                         continue
                     }
-                    if (spot.seq >= 0) localSeq = stageSeq(spot.seq, staged)
+                    // A pair reuses a sequence that is already in the cache as it is (its frame sounds belong to whoever imported it).
+                    if (spot.seq >= 0) localSeq = (if (pair != null) existing["seq:${spot.seq}"] else null) ?: stageSeq(spot.seq, staged, silent = pair != null)
                     if (spot.model >= 0) {
                         val modelBytes = OsrsModelConversion.convert(reader, spot.model, dropped)
                         localModel = local("spotanim_model", spot.model) { modelHoles.removeAt(0) }
                         staged += { put(ModelConvertTool.MODEL_INDEX, localModel, 0, modelBytes, "osrs spotanim model ${spot.model}") }
                     }
                     dropped += spot.dropped.map { "spotanim $spotId: $it" }
-                    val localSpot = local("spotanim", spotId) { nextSpot++ }
+                    val localSpot = local("${ns}spotanim", spotId) { nextSpot++ }
                     val spot667 = encode667Spot(spot, localModel, localSeq)
                     staged += { put(INDEX_SPOTANIM, localSpot ushr 8, localSpot and 0xFF, spot667, "osrs spotanim $spotId") }
                     staged.forEach { it() }

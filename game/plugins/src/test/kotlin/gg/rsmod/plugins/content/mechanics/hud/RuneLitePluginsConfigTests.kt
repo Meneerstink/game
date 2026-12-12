@@ -52,13 +52,16 @@ class RuneLitePluginsConfigTests {
         assertEquals("PRAYER", ClientHudConfig.get(player, "statusbars.rightBarMode"))
         assertEquals("XP_GAINED", ClientHudConfig.get(player, "xptracker.xpPanelLabel1"))
         assertEquals("ACTIONS_LEFT", ClientHudConfig.get(player, "xptracker.xpPanelLabel4"))
-        // RUNELITE-PLUGINS-12/27: LootBeamsDeluxeConfig tier 1 / tier 8 defaults, styles as drawn here.
+        // RUNELITE-PLUGINS-12/27: LootBeamsDeluxeConfig tier 1 / tier 8 defaults; SPELER-20261212-5: every style of the plugin (a fanfare is no style).
         assertEquals("20000", ClientHudConfig.get(player, "lootbeamsdeluxe.tier1Value"))
         assertEquals("100000000", ClientHudConfig.get(player, "lootbeamsdeluxe.tier8Value"))
         assertEquals("fff5f5f5", ClientHudConfig.get(player, "lootbeamsdeluxe.tier8BeamColor"))
         assertEquals("MODERN", ClientHudConfig.get(player, "lootbeamsdeluxe.defaultStyle"))
         assert(ClientHudConfig.set(player, "lootbeamsdeluxe.tier3Style", "FIRE"))
+        assert(ClientHudConfig.set(player, "lootbeamsdeluxe.tier3Style", "KREE_TORNADO"))
         assert(!ClientHudConfig.set(player, "lootbeamsdeluxe.tier3Style", "YAMA_METEOR"))
+        assertEquals("OFF", ClientHudConfig.get(player, "lootbeamsdeluxe.tier3Fanfare"))
+        assert(ClientHudConfig.set(player, "lootbeamsdeluxe.tier3Fanfare", "YAMA_METEOR"))
         assert(ClientHudConfig.set(player, "groundmarkers.fillOpacity", "255"))
         assert(!ClientHudConfig.set(player, "groundmarkers.fillOpacity", "256"))
         assert(!ClientHudConfig.set(player, "statusbars.barWidth", "41"))
