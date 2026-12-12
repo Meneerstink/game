@@ -76,7 +76,7 @@ object Zahur {
                 inventory[slot] = staged[slot]
             }
         }
-        Diaries.event(player, "zahur:clean")
+        if (selectedSlot == null) Diaries.event(player, "zahur:clean")
         return "I've cleaned your herbs."
     }
 }
