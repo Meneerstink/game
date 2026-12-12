@@ -45,6 +45,9 @@ object EquipmentSuite : Conformance.Suite {
     private const val DUMMY_LIFE = 1_000_000
     private const val STAT_SWINGS = 40
     private const val SHIELD = Items.RUNE_KITESHIELD
+    private val hitmark = Regex("type=(\\d+) dmg=(\\d+)")
+    private val nonAttackHits = setOf(HitType.POISON, HitType.VENOM, HitType.BURN, HitType.DISEASE, HitType.HEAL, HitType.REFLECTED)
+        .map(HitType::id).toSet()
 
     /** Ticks from a melee swing to its hitsplat on this server (OSRS melee hit delay 0), measured on the Abyssal whip. */
     private const val MELEE_BASELINE = 1
@@ -338,13 +341,14 @@ object EquipmentSuite : Conformance.Suite {
         bot.resetInteractions()
         Combat.reset(bot)
         wait(6)
-        val splats =
-            run.recording.of(dummyLabel, "out").filter { it.cycle >= c && it.text.startsWith("hits ") }
-                .flatMap { Regex("type=(\\d+) dmg=(\\d+)").findAll(it.text).map { m -> m.groupValues[1].toInt() to m.groupValues[2].toInt() }.toList() }
-                .filter { it.first != HitType.REFLECTED.id }
+        val hits = attackHits(run, dummyLabel, c)
+        val splats = hits.map { it.second }
         val scale = if (bot.getMaximumLifepoints() > 200) 10 else 1
-        run.add(Result(e, "damage sample", Verdict.PASS, "-", "${swings.size} swings, ${splats.size} hitsplats, max ${splats.maxOfOrNull { it.second }}, scale x$scale"))
-        if (b == null || splats.size < 15) return
+        if (splats.size < 15) {
+            run.add(Result(e, "damage sample", Verdict.NOT_TESTED, "at least 15 direct attack hitmarks", "${swings.size} swings, ${splats.size} direct hitmarks"))
+            return
+        }
+        if (b == null) return
         val style = runCatching { CombatConfigs.getAttackStyle(bot).name }.getOrDefault("")
         val styleAtt = if (style.contains("ACCURATE")) 3 else if (style.contains("CONTROLLED")) 1 else 0
         val styleStr = if (style.contains("AGGRESSIVE")) 3 else if (style.contains("CONTROLLED")) 1 else 0
@@ -361,10 +365,10 @@ object EquipmentSuite : Conformance.Suite {
             maxHit = floor(0.5 + effStr * (bot.equipmentBonuses[14] + 64) / 640.0).toInt()
             attBonus = listOf(0, 1, 2).maxOf { bot.equipmentBonuses[it] }
         }
-        val observedMax = splats.maxOf { it.second }
+        val observedMax = splats.max()
         run.expectTrue(e, "max hit never above the OSRS formula (x$scale)", observedMax <= maxHit * scale, "highest $observedMax", "<= ${maxHit * scale} (OSRS max $maxHit with the equipped bonuses, level 99, $style)")
-        val landed = splats.filter { it.second > 0 }
-        if (landed.size >= 20) run.expectTrue(e, "max hit approached", observedMax >= maxHit * scale * 0.75, "highest $observedMax of ${maxHit * scale} over ${landed.size} landed", ">= 75 %")
+        val landed = splats.count { it > 0 }
+        if (landed >= 20) run.expectTrue(e, "max hit approached", observedMax >= maxHit * scale * 0.75, "highest $observedMax of ${maxHit * scale} over $landed landed", ">= 75 %")
         val effAtt = lvl + styleAtt + 8
         val a = effAtt * (attBonus + 64.0)
         val defLvl = dummy.stats.getMaxLevel(if (ranged) gg.rsmod.plugins.api.NpcSkills.DEFENCE else gg.rsmod.plugins.api.NpcSkills.DEFENCE)
@@ -372,13 +376,12 @@ object EquipmentSuite : Conformance.Suite {
         val d = (defLvl + 9) * (defBonus + 64.0)
         val p = if (a > d) 1 - (d + 2) / (2 * (a + 1)) else a / (2 * (d + 1))
         val expectNonZero = p * maxHit / (maxHit + 1.0)
-        val measured = landed.size.toDouble() / splats.size
+        val measured = landed.toDouble() / splats.size
         val sigma = Math.sqrt(expectNonZero * (1 - expectNonZero) / splats.size)
         val ok = Math.abs(measured - expectNonZero) <= 3 * sigma + 0.05
         run.add(Result(e, "accuracy: non-zero hit rate (${splats.size} attacks)", if (ok) Verdict.PASS else Verdict.FAIL, "%.2f (OSRS formula, att roll %.0f vs def roll %.0f)".format(java.util.Locale.ENGLISH, expectNonZero, a, d), "%.2f".format(java.util.Locale.ENGLISH, measured)))
         // Hit delay: ticks from the swing animation to the dummy's hitsplat at this distance.
-        val delays =
-            swings.mapNotNull { s -> run.recording.of(dummyLabel, "out").firstOrNull { it.cycle >= s && it.text.startsWith("hits ") }?.cycle?.minus(s) }
+        val delays = swings.mapNotNull { s -> hits.firstOrNull { it.first >= s }?.first?.minus(s) }
         val dist = SummoningSuite.gap(bot.tile, 1, dummy.tile, dummy.getSize())
         val common = delays.groupBy { it }.maxByOrNull { it.value.size }?.key
         // The hitsplat goes out on the tick after the damage tick here: OSRS melee (delay 0) measures 1 (whip 4151). Ranged is
@@ -531,14 +534,17 @@ object EquipmentSuite : Conformance.Suite {
         while (t++ < 120) {
             keep(bot, dummy)
             wait(1)
-            if (run.recording.of(botLabel, "out").count { it.cycle >= c && it.text.startsWith("hits ") } >= STAT_SWINGS) break
+            if (attackHits(run, botLabel, c).size >= STAT_SWINGS) break
         }
         dummy.resetInteractions()
         Combat.reset(dummy)
         bot.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 0)
-        val splats = run.recording.of(botLabel, "out").filter { it.cycle >= c && it.text.startsWith("hits ") }.flatMap { damages(it.text) }
-        run.add(Result(e, "defence sample (dummy attacking)", Verdict.PASS, "-", "${splats.size} attacks, ${splats.count { it > 0 }} landed"))
-        if (ref == null || splats.size < 20) return
+        val splats = attackHits(run, botLabel, c).map { it.second }
+        if (splats.size < 20) {
+            run.add(Result(e, "defence sample", Verdict.NOT_TESTED, "at least 20 direct attack hitmarks", "${splats.size} direct hitmarks"))
+            return
+        }
+        if (ref == null) return
         // Man attacks with crush? The npc's attack style decides the defence bonus; the stab/slash/crush maximum is the bound.
         val attLvl = dummy.stats.getMaxLevel(gg.rsmod.plugins.api.NpcSkills.ATTACK)
         val a = (attLvl + 9) * (dummy.equipmentBonuses.getOrElse(0) { 0 } + 64.0)
@@ -678,6 +684,14 @@ object EquipmentSuite : Conformance.Suite {
 
     private fun idOf(text: String): Int = Regex("\\bid=(-?\\d+)").find(text)?.groupValues?.get(1)?.toInt() ?: -1
 
-    private fun damages(text: String): List<Int> = Regex("dmg=(\\d+)").findAll(text).map { it.groupValues[1].toInt() }.toList()
+    private fun attackHits(run: Conformance.Run, label: String, from: Int): List<Pair<Int, Int>> =
+        run.recording.of(label, "out")
+            .filter { it.cycle >= from && it.text.startsWith("hits ") }
+            .flatMap { event ->
+                hitmark.findAll(event.text)
+                    .filter { it.groupValues[1].toInt() !in nonAttackHits }
+                    .map { event.cycle to it.groupValues[2].toInt() }
+                    .toList()
+            }
 
 }
