@@ -6,7 +6,16 @@ import gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT
 on_npc_option(Npcs.ZAHUR, "talk-to") {
     player.queue {
         chatNpc("I can clean all of your herbs at once, or I can do individual herbs if you show them to me. The fee is 200 coins per herb.")
-        if (options("Please clean all my herbs.", "Maybe another time.") == 1) cleanHerbs()
+        while (true) {
+            when (options("Please clean all my herbs.", "Why would I pay for you to clean herbs?", "Maybe another time.")) {
+                1 -> {
+                    cleanHerbs()
+                    break
+                }
+                2 -> chatNpc("My customers sometimes hope to get a better price by selling herbs they couldn't clean themselves.")
+                else -> break
+            }
+        }
     }
 }
 
@@ -14,7 +23,9 @@ for (item in Zahur.recipes(world.definitions, noted = true).keys + Zahur.jungleH
     on_item_on_npc(item = item, npc = Npcs.ZAHUR) {
         val slot = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_npc
         if (player.attr[INTERACTING_ITEM_ID] != item || player.inventory[slot]?.id != item) return@on_item_on_npc
-        player.queue { cleanHerbs(slot) }
+        player.queue {
+            if (player.inventory[slot]?.id == item) cleanHerbs(slot)
+        }
     }
 }
 
