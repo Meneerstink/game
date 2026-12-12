@@ -50,6 +50,8 @@ object ControlsSettings {
                 Ui.LAYOUT_OPTIONS.indices.map { Ui.layoutOption(it) }
         clickable.forEach { player.setInterfaceEvents(Ui.INTERFACE_ID, it, -1..-1, OP1) }
         closeList(player)
+        player.setComponentPosition(Ui.INTERFACE_ID, Ui.PLAYER_LIST, Ui.ROW_X, Ui.listY(Ui.PLAYER_Y))
+        player.setComponentPosition(Ui.INTERFACE_ID, Ui.NPC_LIST, Ui.ROW_X, Ui.listY(Ui.NPC_Y))
         showTab(player, player.attr[SHOWN_TAB] ?: 0)
         render(player)
     }

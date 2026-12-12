@@ -2,6 +2,7 @@ package gg.rsmod.game.tools.importer
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
@@ -58,5 +59,21 @@ class ControlsSettingsInterfaceImportToolTests {
         val comps = ControlsSettingsInterfaceImportTool.build(fonts)
         assertEquals(ControlsSettingsInterfaceImportTool.COUNT, comps.size)
         assertEquals(ControlsSettingsInterfaceImportTool.STEEL_FIRST + 6, comps.size)
+    }
+
+    @Test
+    fun `both attack lists fit above All Settings including Hidden`() {
+        val tool = ControlsSettingsInterfaceImportTool
+        val comps = tool.build(LootKeyInterfaceImportTool.Fonts(494, 495, 496, 497)).associateBy { it.id }
+        val allSettings = comps.getValue(tool.ALL_SETTINGS)
+        listOf(tool.PLAYER_ROW to tool.PLAYER_LIST, tool.NPC_ROW to tool.NPC_LIST).forEach { (row, list) ->
+            val selector = comps.getValue(row + tool.ROW_BOX)
+            val dropdown = comps.getValue(list)
+            val hidden = comps.getValue(tool.option(list, tool.OPTIONS.lastIndex))
+            assertTrue(dropdown.y >= 0)
+            assertTrue(dropdown.y + dropdown.height <= allSettings.y)
+            assertTrue(dropdown.y >= selector.y + selector.height || dropdown.y + dropdown.height <= selector.y)
+            assertTrue(hidden.y + hidden.height <= dropdown.height)
+        }
     }
 }

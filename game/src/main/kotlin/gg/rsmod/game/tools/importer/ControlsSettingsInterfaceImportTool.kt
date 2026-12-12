@@ -263,9 +263,14 @@ object ControlsSettingsInterfaceImportTool {
     const val BUTTON_X = 12
     const val BUTTON_STEP = 42
     const val LIST_H = 4 * OPTION_H + 4
+    internal const val ALL_SETTINGS_Y = 228
 
-    /** The row's box is 17 below its label; the list opens right under the box. */
-    fun listY(rowY: Int) = rowY + 17 + DROP_H
+    /** Open below the selector if there is room above All Settings, otherwise above the selector. */
+    fun listY(rowY: Int): Int {
+        val selectorTop = rowY + 17
+        val selectorBottom = selectorTop + DROP_H
+        return if (selectorBottom + LIST_H <= ALL_SETTINGS_Y) selectorBottom else selectorTop - LIST_H
+    }
 
     // ---- the Back button appended to the 667 tab 261 (components 0..25 exist: 0..22 cache, 23..25 KeybindingInterfaceImportTool) ----
     const val OLD_TAB = 261
@@ -408,7 +413,7 @@ object ControlsSettingsInterfaceImportTool {
             b.text(base + BUTTON_TEXT, 0, 23, 40, 14, base, fonts.p11, if (i == 1) "100%" else "", colour = ORANGE)
         }
         // OSRS 116:32 settings_open: 140x30, centred, 3 above the bottom, on every tab (owner 11-12: precies OSRS, Chat Setup weg).
-        b.layer(ALL_SETTINGS, 25, 228, 140, 30, 0, ops = listOf("All Settings"))
+        b.layer(ALL_SETTINGS, 25, ALL_SETTINGS_Y, 140, 30, 0, ops = listOf("All Settings"))
         b.stoneButton(ALL_SETTINGS + 1, 140, 30, ALL_SETTINGS, 913)
         // OSRS settings_open label: p12 orange (RuneLite/Wiki 11-12), not bold
         b.text(ALL_SETTINGS + 10, 0, 0, 140, 30, ALL_SETTINGS, fonts.p12, "All Settings")
