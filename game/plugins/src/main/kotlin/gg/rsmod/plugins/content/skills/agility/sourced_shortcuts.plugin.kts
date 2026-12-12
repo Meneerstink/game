@@ -753,12 +753,13 @@ on_world_init {
 
     // ---- Barbarian Outpost entrance pipe 20210 (667: 2552,3559 r1) ----
     // Darkan BarbarianOutpostAgility.kt:52-57: level 35; forceMove((obj.x, player.y >= 3561 ? 3558 : 3561), 10580, 10, 60) from the
-    // route tile (was a walk to a fixed start + 0/60 slide). No xp (Void; Darkan 0.05 is not kept).
+    // route tile (was a walk to a fixed start + 0/60 slide). The OSRS entrance pipe awards 10 Agility XP.
     shortcut(20210, "Squeeze-through") {
         if (!player.hasAgility(35)) return@shortcut
         obstacle { target ->
             val landing = Tile(target.tile.x, if (player.tile.z >= 3561) 3558 else 3561, target.tile.height)
             darkanForceMove(player, landing, startCycles = 10, speedCycles = 60, anim = ANIM_CLIMB_THROUGH_PIPE)
+            player.addXp(Skills.AGILITY, 10.0)
         }
     }
 

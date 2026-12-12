@@ -96,7 +96,7 @@ fun pyramidDrop(
  * Darkan AgilityPyramidController.shimmy (:357), a WorldTasks.scheduleLooping(0, 1) from the task start: tick 0 [startAnim] + BAS
  * [render]; tick 1 addWalkSteps([to]) without clipping (walk speed); a failure stops the walk on tick 3 (two tiles along) with
  * [endAnim] and on tick 4 drops one plane onto the nearest free tile with 100 (10 here) damage; a success plays [endAnim] on
- * arrival with 52 xp.
+ * arrival with the obstacle's XP.
  */
 suspend fun QueueTask.shimmy(
     player: Player,
@@ -105,6 +105,7 @@ suspend fun QueueTask.shimmy(
     render: Int,
     endAnim: Int,
     fail: Boolean,
+    xp: Double,
 ) {
     player.animate(startAnim)
     player.setRenderAnimation(render)
@@ -129,7 +130,7 @@ suspend fun QueueTask.shimmy(
     walkOverTile(player, to, render)
     player.animate(endAnim)
     player.resetRenderAnimation()
-    player.pyramidXp(52.0)
+    player.pyramidXp(xp)
 }
 
 /** Darkan shimmySideways / shimmyHandholds landing (:328-331, :351-354): the loc's tile +-4 across, by the loc's rotation. */
@@ -250,6 +251,7 @@ intArrayOf(10860, 10886, 10887, 10888, 10889).forEach { id ->
                 render = if (courseWay) 157 else 156,
                 endAnim = if (!courseWay) 760 else if (fail) 761 else 759,
                 fail = fail,
+                xp = 52.0,
             )
         }
     }
@@ -291,6 +293,7 @@ intArrayOf(10861, 10862, 10863, 10864, 10882, 10883, 10884, 10885).forEach { id 
                 render = if (backwards) 386 else 387,
                 endAnim = if (backwards) 3055 else if (fail) 3056 else 3058,
                 fail = fail,
+                xp = 56.4,
             )
         }
     }
