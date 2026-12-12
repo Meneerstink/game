@@ -81,13 +81,24 @@ object GeHouseLoops {
         base: (Int) -> GeHouseQuote?,
     ): GeHouseQuote {
         val routes = routesOf(itemId)
-        if (routes.isEmpty()) return quote
+        if (routes.isEmpty() && itemId != Items.LOOP_HALF_OF_A_KEY) return quote
         var ask = quote.ask.toLong()
         var bid = quote.bid.toLong()
         val seen = setOf(itemId)
         for (route in routes) {
             if (route.breaks) ask = maxOf(ask, ceil(partsValue(route, base, seen) / route.amount - ROUNDING).toLong())
             if (route.makes) partsCost(route, base, seen)?.let { bid = minOf(bid, floor(it / route.amount + ROUNDING).toLong()) }
+        }
+        // The chest can also be opened with a key joined from two halves. Put any shortfall on one half so
+        // their combined ask covers the expected chest contents while preserving the other half's price.
+        if (itemId == Items.LOOP_HALF_OF_A_KEY) {
+            val keyAndHalf = seen + Items.CRYSTAL_KEY
+            val loot = routesOf(Items.CRYSTAL_KEY).filter { it.kind == "loot" }
+            val toothCost = costOf(Items.TOOTH_HALF_OF_A_KEY, base, keyAndHalf)
+            if (loot.isNotEmpty() && toothCost != null) {
+                val value = loot.maxOf { partsValue(it, base, keyAndHalf) / it.amount }
+                ask = maxOf(ask, ceil(value - toothCost - ROUNDING).toLong())
+            }
         }
         val boundedAsk = ask.coerceIn(1L, Int.MAX_VALUE.toLong())
         return GeHouseQuote(boundedAsk.toInt(), bid.coerceIn(1L, boundedAsk).toInt()) // never 0: that order would wait forever
