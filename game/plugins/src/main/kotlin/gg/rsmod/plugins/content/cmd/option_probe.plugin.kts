@@ -13,7 +13,8 @@ import java.lang.ref.WeakReference
 
 /**
  * N11/07 + DUPE-ECONOMIE-GEREEDSCHAP (nachtrun 05-12): `optprobe <teamtestbot> [woorden] [vanaf-id]` = the break bot for item options
- * that turn an item into other items (default: Dismantle, Revert, Uncharge, Swap). For every item definition whose inventory menu has such
+ * that turn an item into other items (default: Dismantle, Revert, Uncharge, Swap, Split, Disassemble).
+ * For every item definition whose inventory menu has such
  * an option: the bot is emptied, gets ONE of the item in slot 0, the option runs through the same entry the OpHeld handlers use
  * (PluginRepository.executeItem with the interacting-item attributes), up to 3 dialogues are answered with option 1 ("Yes"/continue),
  * and after 8 ticks every item of the bot (inventory + equipment + bank) is valued at the house/GE price (cache value as fallback).
@@ -27,10 +28,10 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
     if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
         "optprobe: test server only"
     } else if (p == null || !p.username.lowercase().startsWith("teamtest")) {
-        "usage: optprobe <teamtest bot> (online) [dismantle,revert,uncharge,swap] [from-id]"
+        "usage: optprobe <teamtest bot> (online) [dismantle,revert,uncharge,swap,split,disassemble] [from-id]"
     } else {
         val defs = w.definitions
-        val words = (a.getOrNull(1) ?: "dismantle,revert,uncharge,swap").lowercase().split(',').filter { it.isNotBlank() }
+        val words = (a.getOrNull(1) ?: "dismantle,revert,uncharge,swap,split,disassemble").lowercase().split(',').filter { it.isNotBlank() }
         val from = a.getOrNull(2)?.toIntOrNull() ?: 0
         val ge = w.getService(GrandExchangeService::class.java)
         fun log(s: String) = gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[optprobe] $s" }

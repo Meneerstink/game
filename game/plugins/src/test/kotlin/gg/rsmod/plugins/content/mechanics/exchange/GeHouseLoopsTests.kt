@@ -6,6 +6,9 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.items.combine.CombinationData
+import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
+import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
+import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear
 import java.nio.file.Paths
 import kotlin.test.Test
@@ -38,6 +41,19 @@ class GeHouseLoopsTests {
         }
         for (recipe in CombinationData.values) {
             verify(recipe.resultItem, recipe.items.associateWith { recipe.quantities[it] ?: 1 }, makes = true)
+        }
+        for ((trident, toxic) in PoweredStaves.TOXIC_UPGRADE) {
+            verify(toxic, mapOf(trident to 1, Items.MAGIC_FANG to 1), makes = true, breaks = true)
+        }
+        for (kit in OsrsOrnamentKits.ALL) {
+            verify(kit.ornamented, mapOf(kit.base to 1, kit.kit to 1), makes = true, breaks = true)
+        }
+        for (kit in OsrsOrnamentKits.CONSUMED) {
+            verify(kit.ornamented, mapOf(kit.base to 1, kit.kit to 1), makes = true, breaks = kit.returnsKit)
+            if (!kit.returnsKit) verify(kit.ornamented, mapOf(kit.base to 1), breaks = true)
+        }
+        for ((armour, seed) in CrystalEquipment.REVERT_SEED) {
+            verify(armour, mapOf(seed to CrystalEquipment.revertSeedCount(armour)), breaks = true)
         }
         for (item in listOf(Items.MAGIC_FANG, Items.TANZANITE_FANG, Items.TOXIC_BLOWPIPE_EMPTY, Items.SERPENTINE_VISAGE, Items.SERPENTINE_HELM_UNCHARGED)) {
             verify(item, mapOf(Items.ZULRAHS_SCALES to 20_000), breaks = true)
