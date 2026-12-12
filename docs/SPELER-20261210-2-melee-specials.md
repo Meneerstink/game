@@ -5,7 +5,7 @@ De tabel volgt de servercode op `c1703481b` vanaf de registraties onder `combat/
 | Special | Animatie-ID (667) | Gfx-ID (667) | Hoogte | Op wie | Vergelijking |
 |---|---:|---|---|---|---|
 | Abyssal dagger (alle gifvarianten) | 15413 | 3003 | 0 | Aanvaller | OSRS 3300 / 1283. Kronos gebruikt dezelfde plaatsing en hoogte. |
-| Abyssal tentacle | Aanvalsanimatie uit `CombatConfigs` | 341 | 96 | Tegenstander | Kronos gebruikt 1658 en 341 op hoogte 96 op het doel. |
+| Abyssal tentacle | 1658 (`CombatConfigs`) | 341 | 96 | Tegenstander | Kronos gebruikt dezelfde animatie, gfx en hoogte op het doel. |
 | Abyssal whip (incl. kleurvarianten) | 1658 | 341 | 96 | Tegenstander | Gameval noemt gfx 341 als whip-special. |
 | Abyssal vine whip | 11971 | 2108, 2109 | 0, 0 | Aanvaller, tegenstander | 667-wapen. Novite is referentie voor de Vine Call-hits. |
 | Ancient godsword | 15438 | 3025, 3531 | 0, 0 | Aanvaller, tegenstander bij de uitgestelde hit | OSRS 9171 / 1996 en 2003. |
@@ -45,6 +45,7 @@ De tabel volgt de servercode op `c1703481b` vanaf de registraties onder `combat/
 | Saradomin sword | 11993 | 2115, 1194 | 0, 0 | Aanvaller, tegenstander | Kronos gebruikt 1132 en 1213 op hoogte 0, gevolgd door 1196 op hoogte 30 op het doel. |
 | Staff of the dead-familie / Staff of light-familie | 12804 | 2982 / 2319 | 0 | Aanvaller | Gfx 2982 is OSRS 1228. Animatie 12804 is lokaal hergebruik. |
 | Statius's warhammer | 10505 | 1840 | 0 | Aanvaller | 667-serverwaarden. |
+| Thunder khopesh | 17731 | 3458, 3461 | 0, 0 | Aanvaller, vastgelegde tegel van de tegenstander | OSRS 11812 / 3030 en 3033, via `data/cfg/dmm2/ids.tsv`. |
 | Ursine chainmace | 15846 | 3183 | 0 | Aanvaller | OSRS 9963 / 2342. |
 | Vesta's longsword | 10502 | — | — | — | 667-serverwaarden. |
 | Vesta's spear | 10499 | 1835 | 0 | Aanvaller | 667-serverwaarden. |
