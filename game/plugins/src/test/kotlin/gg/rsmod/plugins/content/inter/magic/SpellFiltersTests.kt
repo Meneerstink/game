@@ -22,7 +22,7 @@ import java.nio.file.Paths
  *
  * Varp 1376 (667 cache varbits 5822-5824 sort, 6459-6467 category filters; the removed Dungeoneering book's bits 18+ carry the OSRS
  * state): Standard combat 9 / skill 10 / misc 11 / teleport 12, Lunar combat 13 / misc 14 / teleport 15, Ancient combat 16 /
- * teleport 17; OSRS 18 enabled, 19 hide combat, 20 hide teleport, 21 hide utility, 22 lacks level, 23 lacks runes,
+ * teleport 17; OSRS 18 filtering disabled, 19 hide combat, 20 hide teleport, 21 hide utility, 22 lacks level, 23 lacks runes,
  * 24 lacks requirements, 25 icon resizing off. The client sends an OSRS action as IF_BUTTON1 on the book's full-size layer
  * (book struct param 688: 192:97, 193:54, 430:66) with the action as slot.
  */
@@ -52,10 +52,11 @@ class SpellFiltersTests {
                         }
                         click(player, book, component)
                         val value = player.varps.getState(VARP)
-                        val want = CATEGORY_BITS.getValue(category).fold(1 shl ENABLED) { acc, bit -> acc or (1 shl bit) }
+                        val want = CATEGORY_BITS.getValue(category).fold(0) { acc, bit -> acc or (1 shl bit) }
                         if (value and want != want) {
                             problems += "$book:$component Filter $category: varp 1376 = 0x%08x, missing bits 0x%08x (dead button?)".format(value, want and value.inv())
                         }
+                        if (value and (1 shl DISABLED) != 0) problems += "$book:$component Filter $category: filtering is still disabled"
                         click(player, book, component)
                         val after = player.varps.getState(VARP)
                         if (after and CATEGORY_BITS.getValue(category).fold(0) { acc, bit -> acc or (1 shl bit) } != 0) {
@@ -84,21 +85,17 @@ class SpellFiltersTests {
     }
 
     @Test
-    fun `N72 class - every OSRS filter menu action works on every book and the 667 layout bits follow the choice whether filtering is on or off`() {
+    fun `N72 class - every OSRS filter menu action works on every book and the 667 layout bits follow the choice while filtering is enabled`() {
         val problems = mutableListOf<String>()
         for ((book, spellbook) in BOOKS) {
             val player = h.player("n72m$book")
             h.open(player, spellbook)
             val layer = MENU_LAYER.getValue(book)
             fun state() = player.varps.getState(VARP)
-            // N494 (owner 20:5x): the filters work with filtering disabled too - hiding Combat hides it in every book's 667 layout.
+            // Filtering is enabled by default (owner 2026-12-12: exactly OSRS): hiding Combat hides it in every book's 667 layout.
             click(player, book, layer, slot = 1)
             if (state() and (1 shl 19) == 0) problems += "$book: 'Show Combat spells' not stored (0x%08x)".format(state())
-            if (state() and COMBAT_BITS != COMBAT_BITS) problems += "$book: filtering off and combat hidden but 667 combat bits 0x%08x".format(state())
-            // Enable spell filtering (= the editing mode, N495): the choice still applies.
-            click(player, book, layer, slot = 0)
-            if (state() and (1 shl ENABLED) == 0) problems += "$book: 'Enable spell filtering' not stored (0x%08x)".format(state())
-            if (state() and COMBAT_BITS != COMBAT_BITS) problems += "$book: combat hidden + enabled but 667 combat bits 0x%08x".format(state())
+            if (state() and COMBAT_BITS != COMBAT_BITS) problems += "$book: combat hidden but 667 combat bits 0x%08x".format(state())
             // Teleport, Utility.
             click(player, book, layer, slot = 2)
             click(player, book, layer, slot = 3)
@@ -111,12 +108,15 @@ class SpellFiltersTests {
                 click(player, book, layer, slot = slot)
                 if (state() and (1 shl bit) != 0) problems += "$book: menu action $slot did not clear bit $bit again (0x%08x)".format(state())
             }
-            // Disable spell filtering (= done editing, N495): the filter choices keep working.
+            // Disable spell filtering: every spell shows, the choices wait; enabling brings them back.
             click(player, book, layer, slot = 0)
-            if (state() and (1 shl ENABLED) != 0) problems += "$book: 'Disable spell filtering' not stored (0x%08x)".format(state())
-            if (state() and ALL_CATEGORY_BITS != ALL_CATEGORY_BITS) problems += "$book: filtering disabled dropped the category filters 0x%08x".format(state())
+            if (state() and (1 shl DISABLED) == 0) problems += "$book: 'Disable spell filtering' not stored (0x%08x)".format(state())
+            if (state() and ALL_CATEGORY_BITS != 0) problems += "$book: filtering disabled but category bits 0x%08x".format(state())
             if (state() and (7 shl 19) != (7 shl 19)) problems += "$book: disabling forgot the menu choices (0x%08x)".format(state())
-            // Ticking the three categories again shows every spell, with filtering disabled.
+            click(player, book, layer, slot = 0)
+            if (state() and (1 shl DISABLED) != 0) problems += "$book: 'Enable spell filtering' not stored (0x%08x)".format(state())
+            if (state() and ALL_CATEGORY_BITS != ALL_CATEGORY_BITS) problems += "$book: enabled again without the category filters 0x%08x".format(state())
+            // Ticking the three categories again shows every spell.
             listOf(1, 2, 3).forEach { click(player, book, layer, slot = it) }
             if (state() and ALL_CATEGORY_BITS != 0) problems += "$book: every category shown again but category bits 0x%08x".format(state())
         }
@@ -137,7 +137,7 @@ class SpellFiltersTests {
         assertEquals("switching to Lunar keeps the state", saved, player.varps.getState(VARP))
         // Relog: the save keeps varp 1376 (JsonPlayerSerializer saves every non-zero varp); login re-projects it.
         h.cleanUp()
-        val relogged = h.player("n72r", varps = mapOf(VARP to saved))
+        val relogged = h.player("n72r", varps = mapOf(VARP to saved), osrsSwitches = true)
         h.open(relogged, Spellbook.STANDARD)
         assertEquals("relog keeps the filters", saved, relogged.varps.getState(VARP))
         // A pre-N72 save with the 667 Standard combat filter set but no OSRS filtering: login shows every spell.
@@ -146,6 +146,21 @@ class SpellFiltersTests {
         h.open(old, Spellbook.STANDARD)
         // N72 (2026-10-31): the 667 Sort buttons are gone, so an old "combat first" sort goes back to the OSRS level order at login.
         assertEquals("old 667 category bits and sort are cleared at login (filtering is off, OSRS level order)", 0, old.varps.getState(VARP))
+    }
+
+    @Test
+    fun `the two filtering switches go to the OSRS default once per account, the filter choices stay`() {
+        // Until 12-12-2026 bits 18 (spells) and 26 (prayers) meant "editing on"; in OSRS' meaning that would be "filtering disabled".
+        val choices = (1 shl 19) or (1 shl 23) or (1 shl 27)
+        val old = h.player("swold", varps = mapOf(VARP to (choices or (1 shl DISABLED) or (1 shl 26))))
+        h.open(old, Spellbook.STANDARD)
+        assertEquals("both switches off their old meaning", SpellFilters.project(choices), old.varps.getState(VARP))
+        assertEquals(true, old.attr[SpellFilters.OSRS_SWITCHES])
+        h.cleanUp()
+        val chosen = choices or (1 shl DISABLED) or (1 shl 26)
+        val later = h.player("swnew", varps = mapOf(VARP to chosen), osrsSwitches = true)
+        h.open(later, Spellbook.STANDARD)
+        assertEquals("a later choice is kept at login", chosen, later.varps.getState(VARP))
     }
 
     private fun click(
@@ -167,7 +182,7 @@ class SpellFiltersTests {
 
     companion object {
         const val VARP = 1376
-        const val ENABLED = 18
+        const val DISABLED = 18
         val BOOKS = SpellTargetMaskTests.BOOKS
         val MENU_LAYER = mapOf(192 to 97, 193 to 54, 430 to 66)
 
@@ -226,6 +241,7 @@ object SpellTargetMaskHarness {
     fun player(
         name: String,
         varps: Map<Int, Int> = emptyMap(),
+        osrsSwitches: Boolean = false,
     ): Client {
         val w = world
         val at = SpellTargetMaskTests.OWNER_TILE
@@ -237,6 +253,7 @@ object SpellTargetMaskHarness {
         client.skills.setBaseLevel(gg.rsmod.plugins.api.Skills.CONSTITUTION, 99)
         client.setCurrentLifepoints(99)
         varps.forEach { (id, value) -> client.varps.setState(id, value) }
+        if (osrsSwitches) client.attr[SpellFilters.OSRS_SWITCHES] = true
         val system = io.mockk.mockk<gg.rsmod.game.system.GameSystem>(relaxed = true)
         client.gameSystem = system
         assertTrue("registered $name", w.register(client))
