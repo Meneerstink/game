@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.mechanics.identitykit
 
+import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
+import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
@@ -51,8 +53,11 @@ Ui.LISTS.forEach { list ->
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PLAY) {
     val firstLogin = CharacterCreator.state(player)?.firstLogin ?: return@on_button
     CharacterCreator.play(player) ?: return@on_button
-    if (firstLogin || player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) {
+    if (firstLogin) {
         player.attr[CharacterCreatorRules.CREATOR_PENDING] = false
+        if (player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME) {
+            player.persistNow()
+        }
         // INTRO-NIEUW/19: Death's Delegate welcomes the new player only after Play! (he waited behind the creator)
         player.queue {
             wait(2)
@@ -69,9 +74,10 @@ on_timer(CharacterCreator.POSITION_CHECK) { CharacterCreator.checkPosition(playe
 // INTRO-NIEUW/43 (T4 11-12): death with the creator open (poison, an npc in a safe zone, a test hit) closes it, nothing saved.
 on_player_death_start { CharacterCreator.closeWithoutSaving(player) }
 
-// Relog before Play!: the creator opens again (only accounts that got CREATOR_PENDING as a new account).
+// Old saves may have a creator flag from before registration phases were saved.
 on_login {
     if (player.attr[gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR] == true) return@on_login
+    if (player.attr[FIRST_LOGIN_STAGE] != FIRST_LOGIN_WELCOME) return@on_login
     if (player.attr[CharacterCreatorRules.CREATOR_PENDING] != true) return@on_login
     player.queue {
         wait(2)

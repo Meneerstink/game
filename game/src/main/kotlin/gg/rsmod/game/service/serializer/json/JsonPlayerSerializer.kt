@@ -201,6 +201,10 @@ class JsonPlayerSerializer : PlayerSerializerService() {
                 client.attr[attribute] = value
             }
 
+            if (client.attr[gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE] == gg.rsmod.game.model.attr.FIRST_LOGIN_SETUP) {
+                client.attr[gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR] = true
+            }
+
             // N106 (owner 2026-10-18, VRAGEN 32 = A): a point balance that wrapped negative before the saturating adds is
             // repaired once per account, here - before any login hook can add to it.
             PointBalance.repairWrapped(client.attr).forEach { fix ->

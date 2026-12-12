@@ -22,6 +22,11 @@ import java.lang.ref.WeakReference
  */
 val NEW_ACCOUNT_ATTR = AttributeKey<Boolean>()
 
+/** Only newly registered accounts have this key. Remove it when the Delegate sends the player on. */
+val FIRST_LOGIN_STAGE = AttributeKey<String>(persistenceKey = "first_login_stage")
+const val FIRST_LOGIN_SETUP = "setup"
+const val FIRST_LOGIN_WELCOME = "welcome"
+
 /**
  * T3 (owner 2026-10-13): this login is one of the agent team's fixed test accounts on a test server
  * ([gg.rsmod.game.service.serializer.TeamTestAccounts]); the plugins put on its preset. Transient, never saved.
