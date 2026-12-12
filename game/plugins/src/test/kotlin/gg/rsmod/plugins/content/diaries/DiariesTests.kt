@@ -2,18 +2,26 @@ package gg.rsmod.plugins.content.diaries
 
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.CURRENT_SHOP_ATTR
+import gg.rsmod.game.model.attr.INTERACTING_NPC_ATTR
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.BANK_KEY
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.shop.Shop
+import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.diaries.Diaries.Diary
 import gg.rsmod.plugins.content.diaries.Diaries.Tier
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Test
+import java.lang.ref.WeakReference
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -275,6 +283,98 @@ class DiariesTests {
         str = 37
         agility(top); agility(foot)
         assertTrue(Diaries.isDone(player, task.id), "done again with the levels: the task completes")
+    }
+
+    @Test
+    fun `Kandarin elite counts five separately caught and cooked sharks in order and only once`() {
+        val task = Diaries.task("KAN_EL3")!!
+        val xp = trackProductionAt(Tile(2845, 3430, 0))
+        nameItem(Items.RAW_SHARK, "Raw shark")
+        nameItem(Items.SHARK, "Shark")
+        nameItem(Items.COOKING_GAUNTLETS, "Cooking gauntlets")
+        equipment.add(Items.COOKING_GAUNTLETS)
+        Diaries.tick(player)
+
+        inv.add(Items.RAW_SHARK, 5)
+        Diaries.tick(player)
+        assertFalse(Diaries.progress(player).keys.any { it.startsWith(task.id) })
+        repeat(5) {
+            inv.add(Items.RAW_SHARK)
+            xp[Skills.FISHING] += 110.0
+            Diaries.tick(player)
+        }
+        assertEquals(1, Diaries.progress(player)[task.id])
+
+        repeat(6) { i ->
+            inv.remove(Items.RAW_SHARK)
+            inv.add(Items.SHARK)
+            xp[Skills.COOKING] += 210.0
+            Diaries.tick(player)
+            assertEquals(i >= 4, Diaries.isDone(player, task.id))
+        }
+        assertFalse(Diaries.progress(player).keys.any { it.startsWith(task.id) })
+        assertEquals(1, Diaries.doneCount(player, Diary.KANDARIN, Tier.ELITE))
+    }
+
+    @Test
+    fun `Western logs and chinchompas and Kandarin coal require their producing skill`() {
+        fun produce(id: Int, name: String, skill: Int, key: String, tile: Tile) {
+            nameItem(id, name)
+            val xp = trackProductionAt(tile)
+            Diaries.tick(player)
+            inv.add(id)
+            Diaries.tick(player)
+            assertNull(Diaries.progress(player)[key], key)
+            assertFalse(Diaries.isDone(player, key), key)
+
+            inv.add(id)
+            xp[skill] += 50.0
+            Diaries.tick(player)
+        }
+        produce(Items.LOGS, "Logs", Skills.WOODCUTTING, "WES_EA5", Tile(2450, 3470, 0))
+        assertTrue(Diaries.isDone(player, "WES_EA5"))
+        produce(Items.CHINCHOMPA, "Chinchompa", Skills.HUNTER, "WES_ME8", Tile(2520, 2925, 0))
+        assertEquals(1, Diaries.progress(player)["WES_ME8"])
+        produce(Items.COAL, "Coal", Skills.MINING, "KAN_ME14", Tile(2590, 3480, 0))
+        assertTrue(Diaries.isDone(player, "KAN_ME14"))
+    }
+
+    private fun trackProductionAt(tile: Tile): DoubleArray {
+        val xp = DoubleArray(25)
+        every { player.tile } returns tile
+        every { player.skills } returns maxed
+        every { maxed.maxSkills } returns xp.size
+        every { maxed.getCurrentXp(any()) } answers { xp[firstArg()] }
+        return xp
+    }
+
+    private fun nameItem(id: Int, name: String) {
+        every { definitions.get(ItemDef::class.java, id) } returns ItemDef(id).apply { this.name = name }
+    }
+
+    @Test
+    fun `Varrock shop task counts once when Thessalias shop opens after talking or trading`() {
+        val at = Tile(3205, 3418, 0)
+        trackProductionAt(at)
+        val thessalia = mockk<Npc>(relaxed = true)
+        every { thessalia.tile } returns at
+        every { thessalia.def.name } returns "Thessalia"
+        attr[INTERACTING_NPC_ATTR] = WeakReference(thessalia)
+        Diaries.tick(player)
+        assertFalse(Diaries.isDone(player, "VAR_EA1"))
+
+        val shop = mockk<Shop>()
+        attr[CURRENT_SHOP_ATTR] = shop
+        every { shop.name } returns "Thessalia's Fine Clothes"
+        every { player.interfaces.isVisible(620) } returns false
+        Diaries.tick(player)
+        assertFalse(Diaries.isDone(player, "VAR_EA1"))
+
+        every { player.interfaces.isVisible(620) } returns true
+        Diaries.tick(player)
+        assertTrue(Diaries.isDone(player, "VAR_EA1"))
+        Diaries.tick(player)
+        assertEquals(1, Diaries.doneCount(player, Diary.VARROCK, Tier.EASY))
     }
 
     @Test

@@ -409,7 +409,7 @@ object DiaryTasks {
         // ---------------------------------------------------------------------------------------------------- VARROCK (D5, 27-11)
         val V = Diary.VARROCK
         val sk = Skills
-        t(V, Tier.EASY, 1, "Browse Thessalia's store.", Talk(s("Thessalia"), VARROCK))
+        t(V, Tier.EASY, 1, "Browse Thessalia's store.", Ev("shop:thessalia's fine clothes", VARROCK))
         t(V, Tier.EASY, 2, "Have Aubury teleport you to the Essence mine.", Tele(ESSENCE_MINE, from = VARROCK))
         t(V, Tier.EASY, 3, "Mine some Iron in the south-east mining patch near Varrock.", Gain(s("Iron ore"), VARROCK_SE_MINE), "Mining 15")
         t(V, Tier.EASY, 4, "Make a normal plank at the Sawmill.", Gain(s("Plank"), SAWMILL))
@@ -474,7 +474,7 @@ object DiaryTasks {
         t(A, Tier.EASY, 6, "Enter the Combat Training Camp north of W. Ardougne.", Enter(COMBAT_CAMP))
         t(A, Tier.EASY, 7, "Have Tindel Marchant identify a Rusted Sword for you.", Ev("tindel:identify"))
         t(A, Tier.EASY, 8, "Use the Ardougne Lever to teleport to the Wilderness.", Tele(LEVER, from = ARD_EAST))
-        t(A, Tier.EASY, 9, "View Aleck's Hunter Emporium.", Talk(s("Aleck")))
+        t(A, Tier.EASY, 9, "View Aleck's Hunter Emporium.", Ev("shop:aleck's hunter emporium"))
         t(A, Tier.EASY, 10, "Steal some silk from the Ardougne market.", Gain(s("Silk"), ARD_MARKET, skill = sk.THIEVING), "Thieving 20",
             osrs = "Check what pets you have insured with Probita in Ardougne.")
         t(A, Tier.MEDIUM, 1, "Enter the Unicorn pen in Ardougne zoo using Fairy rings.", Tele(ARD_ZOO_UNICORNS))
@@ -533,7 +533,7 @@ object DiaryTasks {
                 (p.equipment.contains(I.PROSELYTE_CUISSE) || p.equipment.contains(I.PROSELYTE_TASSET)) }
         t(F, Tier.EASY, 1, "Find out what your family crest is from Sir Renitee.", Ev("crest:asked"), "Construction 16")
         t(F, Tier.EASY, 2, "Climb over the western Falador wall.", Trigger.Xp(Skills.AGILITY, FALADOR_WEST_WALL), "Agility 5")
-        t(F, Tier.EASY, 3, "Browse Sarah's farm shop.", Talk(s("Sarah")))
+        t(F, Tier.EASY, 3, "Browse Sarah's farm shop.", Ev("shop:sarah's farming store"))
         t(F, Tier.EASY, 4, "Get a Haircut or a Shave from the Falador Hairdresser.", Talk(s("Hairdresser"), FALADOR))
         t(F, Tier.EASY, 5, "Fill a bucket from the pump north of Falador west bank.", Gain(s("Bucket of water"), FALADOR_PUMP))
         t(F, Tier.EASY, 6, "Kill a duck in Falador Park.", Kill(s("Duck", "Drake"), FALADOR_PARK))
@@ -766,7 +766,7 @@ object DiaryTasks {
             osrs = "Collect 5 Potato Cactus from the Kalphite Hive.")
         t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Talk(s("Simon Templeton")))
         t(DE, Tier.EASY, 9, "Trade with the Bedabin Nomad.", Talk(s("Bedabin Nomad")), osrs = "Open the Sarcophagus in the first room of Pyramid Plunder.")
-        t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Talk(s("Shantay")), osrs = "Cut a desert cactus open to fill a waterskin.")
+        t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Ev("shop:shantay pass shop"), osrs = "Cut a desert cactus open to fill a waterskin.")
         t(DE, Tier.EASY, 11, "Travel from the Shantay Pass to Pollnivneach by Magic Carpet.", Tele(POLLNIVNEACH, from = SHANTAY_PASS))
         t(DE, Tier.MEDIUM, 1, "Climb to the summit of the Agility Pyramid.", Gain(s("Pyramid top")), "Agility 30")
         t(DE, Tier.MEDIUM, 2, "Slay a desert lizard.", Kill(s("Desert lizard", "Lizard")), "Slayer 22")
@@ -808,7 +808,7 @@ object DiaryTasks {
         t(FR, Tier.EASY, 3, "Kill 5 Rock crabs.", Steps(List(5) { Kill(s("Rock crab"), FREM_PROVINCE) }))
         t(FR, Tier.EASY, 4, "Craft a tiara from scratch in Rellekka.", Steps(listOf(Gain(s("Silver ore"), RELLEKKA, skill = sk.MINING),
             Gain(s("Silver bar"), RELLEKKA, skill = sk.SMITHING), Gain(s("Tiara"), RELLEKKA, skill = sk.CRAFTING))), "Mining 20, Smithing 20, Crafting 23")
-        t(FR, Tier.EASY, 5, "Browse the Stonemasons shop.", Talk(s("Stonemason"), KELDAGRIM))
+        t(FR, Tier.EASY, 5, "Browse the Stonemasons shop.", Ev("shop:keldagrim stonemason", KELDAGRIM))
         t(FR, Tier.EASY, 6, "Collect 5 Snape grass on Waterbirth Island.", Gain(s("Snape grass"), WATERBIRTH, count = 5))
         t(FR, Tier.EASY, 7, "Steal from the Keldagrim crafting or baker's stall.", Trigger.Xp(Skills.THIEVING, KELDAGRIM), "Thieving 5")
         t(FR, Tier.EASY, 8, "Fill a bucket with water at the Rellekka well.", Gain(s("Bucket of water"), RELLEKKA))
