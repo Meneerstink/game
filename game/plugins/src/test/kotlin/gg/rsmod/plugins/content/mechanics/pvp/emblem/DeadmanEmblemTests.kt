@@ -14,6 +14,7 @@ import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.plugins.content.mechanics.death.DeathContainerSource
@@ -130,6 +131,33 @@ class DeadmanEmblemTests {
         for (unknown in listOf("00".repeat(24), "ff".repeat(24))) {
             assertFalse(ValidPkKill.sameAddress(client("uuid_i", unknown, "10.0.0.1"), client("uuid_j", unknown, "10.0.0.2")))
         }
+    }
+
+    @Test
+    fun `only two owner accounts bypass same-address and staff kill checks`() {
+        val owners = listOf("anudd", "Anudd2", "anudd22").map { client(it, "", "10.0.0.9") }
+        val staffOwner = owners.first()
+        every { staffOwner.world.privileges.isEligible(staffOwner.privilege, Privilege.MOD_POWER) } returns true
+        val outsider = client("anudd3", "", "10.0.0.9")
+        val otherOutsider = client("other", "", "10.0.0.9")
+
+        for (killer in owners) {
+            for (victim in owners.filter { it !== killer }) {
+                hitBack(killer, victim)
+                assertFalse(ValidPkKill.abuseKill(killer, victim))
+                assertEquals(Verdict.VALID, ValidPkKill.evaluate(killer, victim, 2_000_000).verdict)
+            }
+        }
+
+        assertEquals(Verdict.LOW_RISK, ValidPkKill.evaluate(staffOwner, owners.last(), 0).verdict)
+
+        val owner = owners.last()
+        assertTrue(ValidPkKill.abuseKill(owner, outsider))
+        assertEquals(Verdict.SAME_ADDRESS, ValidPkKill.evaluate(owner, outsider, 2_000_000).verdict)
+        assertTrue(ValidPkKill.abuseKill(outsider, staffOwner))
+        assertEquals(Verdict.STAFF, ValidPkKill.evaluate(outsider, staffOwner, 2_000_000).verdict)
+        assertTrue(ValidPkKill.abuseKill(outsider, otherOutsider))
+        assertEquals(Verdict.SAME_ADDRESS, ValidPkKill.evaluate(outsider, otherOutsider, 2_000_000).verdict)
     }
 
     @Test
