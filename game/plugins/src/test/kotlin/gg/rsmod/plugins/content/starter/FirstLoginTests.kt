@@ -19,18 +19,28 @@ import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER
 import gg.rsmod.game.plugin.PluginRepository
+import gg.rsmod.game.service.serializer.PlayerLoadResult
+import gg.rsmod.game.service.serializer.PlayerSerializerService
+import gg.rsmod.game.service.serializer.json.JsonPlayerSerializer
 import gg.rsmod.game.system.GameSystem
+import gg.rsmod.net.codec.login.LoginRequest
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.inter.bank.Bank
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
 import gg.rsmod.plugins.content.mechanics.pvp.DangerWarning
 import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
+import gg.rsmod.plugins.content.newplayer.DeathsDelegate
 import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
+import gg.rsmod.plugins.content.quests.foundation.QuestChoices
+import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.netty.channel.embedded.EmbeddedChannel
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.net.URLClassLoader
 import kotlin.test.Test
@@ -39,6 +49,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FirstLoginTests {
+    @get:Rule val temporary = TemporaryFolder()
+
     @Test
     fun `first login starts in Lumbridge with a welcome followed by other chat and a full hour of protection`() {
         val (client, messages) = player()
@@ -101,6 +113,36 @@ class FirstLoginTests {
         assertEquals(false, client.attr[oldIntroSeen])
         assertFalse(BeginnerProtection.isProtected(client))
         assertEquals(listOf(WORLD_WELCOME, OTHER_LOGIN_MESSAGE), messages.filterIsInstance<MessageGameMessage>().map { it.message })
+    }
+
+    @Test
+    fun `a registration interrupted before login hooks reloads as legacy but stays in the office`() {
+        world.privileges.load(ServerProperties().loadMap(mapOf("privileges" to arrayListOf<Any>())))
+        val serializer = JsonPlayerSerializer()
+        serializer.init(mockk<Server>(relaxed = true), world, ServerProperties().loadMap(mapOf("path" to temporary.root.path)))
+        val request = LoginRequest(EmbeddedChannel(), "Intropause", "Example123", 667, IntArray(4), false, 0, "", 765, 503, false)
+        val firstAttempt = Client.fromRequest(world, request)
+        val previousTile = PlayerSerializerService.newPlayerTile
+        try {
+            PlayerSerializerService.newPlayerTile = DeathsDelegate.START_TILE
+            assertEquals(PlayerLoadResult.NEW_ACCOUNT, serializer.loadClientData(firstAttempt, request))
+        } finally {
+            PlayerSerializerService.newPlayerTile = previousTile
+        }
+        assertTrue(firstAttempt.attr[NEW_ACCOUNT_ATTR] == true)
+        assertEquals(DeathsDelegate.START_TILE, firstAttempt.tile)
+        assertEquals(QuestChoices.ARMAGEDDON, QuestChoices.cohort(firstAttempt))
+
+        // The creation save predates all login hooks. Reopen it with the normalized account name.
+        assertTrue(serializer.characterExists("intropause"))
+        val retry = request.copy(channel = EmbeddedChannel(), username = "intropause")
+        val returning = Client.fromRequest(world, retry)
+        assertEquals(PlayerLoadResult.LOAD_ACCOUNT, serializer.loadClientData(returning, retry))
+        assertEquals(DeathsDelegate.START_TILE, returning.tile)
+        assertFalse(returning.attr[NEW_ACCOUNT_ATTR] == true)
+        assertFalse(returning.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
+        assertFalse(DeathsDelegate.pending(returning))
+        assertEquals(QuestChoices.LEGACY, QuestChoices.cohort(returning))
     }
 
     private fun assertInWorld(client: Client, messages: List<Message>, expected: Tile = spawn) {
