@@ -68,6 +68,13 @@ object OsrsWeaponSounds {
             Items.RUNE_PICKAXE, Items.DRAGON_PICKAXE, Items.GILDED_DRAGON_PICKAXE,
         )
         register(SPEAR, Items.DRAGON_HUNTER_LANCE, Items.GILDED_SPEAR, Items.GILDED_HASTA)
+        register(
+            SPEAR,
+            Items.BRONZE_SPEAR, Items.IRON_SPEAR, Items.STEEL_SPEAR, Items.BLACK_SPEAR, Items.MITHRIL_SPEAR,
+            Items.ADAMANT_SPEAR, Items.RUNE_SPEAR, Items.DRAGON_SPEAR, Items.ZAMORAKIAN_SPEAR,
+            Items.GUTHANS_WARSPEAR, Items.GUTHANS_WARSPEAR_100, Items.GUTHANS_WARSPEAR_75,
+            Items.GUTHANS_WARSPEAR_50, Items.GUTHANS_WARSPEAR_25,
+        )
         // SPELER-20261212-1 "vesta spear maakt geen geluid" (trace: silent swing weapon=13905 anim=440): its 667 spear sequences 428 / 429 /
         // 440 carry no frame sounds and it has no attack_audio, so it takes the same category sounds as the other spears.
         register(SPEAR, Items.VESTAS_SPEAR, Items.VESTAS_SPEAR_DEG)

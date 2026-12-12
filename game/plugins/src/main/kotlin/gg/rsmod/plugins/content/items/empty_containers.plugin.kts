@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.items
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT
 import java.io.File
 
 /*
@@ -26,7 +27,7 @@ on_world_init_late {
         val index = def.inventoryMenu.indexOfFirst { option -> EMPTY_OPTIONS.any { it.equals(option, ignoreCase = true) } }
         if (index < 0 || world.plugins.hasItemOption(full, index + 1)) return@forEach
         on_item_option(item = full, option = def.inventoryMenu[index]!!) {
-            val slot = player.getInteractingSlot()
+            val slot = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_option
             if (player.inventory[slot]?.id != full) return@on_item_option
             player.inventory.remove(full, 1, beginSlot = slot)
             player.inventory.add(empty, 1, beginSlot = slot)

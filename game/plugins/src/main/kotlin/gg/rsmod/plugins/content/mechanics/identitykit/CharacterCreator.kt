@@ -277,20 +277,11 @@ object CharacterCreator {
     // nothing fights you: a guarded city, the player's house, Death's Office, the AFK basement and the raid gathering lobbies.
     fun laterAllowedAt(tile: Tile): Boolean =
         gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.zoneAt(tile) != null ||
-            inMakeoverMageHouse(tile) ||
             gg.rsmod.plugins.content.areas.poh.PlayerHouse.isSafeTile(tile) ||
             gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea.inOffice(tile) ||
             gg.rsmod.plugins.content.newplayer.AfkArea.contains(tile) ||
             gg.rsmod.plugins.content.activity.cox.CoxRaids.inLobby(tile) ||
             gg.rsmod.plugins.content.activity.toa.ToaMap.inLobby(tile)
-
-    /** Ground-floor footprint of the house (667 map square 11571), including the east doorway. */
-    private fun inMakeoverMageHouse(tile: Tile): Boolean =
-        tile.height == 0 &&
-            (tile.x in 2914..2919 && tile.z in 3321..3324 ||
-                tile.x in 2916..2918 && tile.z in 3318..3320 ||
-                tile.x in 2920..2921 && tile.z in 3322..3324 ||
-                tile.x == 2922 && tile.z == 3323)
 
     fun openLater(player: Player): Boolean {
         if (isOpen(player)) return false
