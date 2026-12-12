@@ -87,7 +87,9 @@ class RevenantWeaponHouseRoundTripTests {
             Items.SKULL_OF_VETION to 47_333,
         )
     private val mace =
-        mapOf(Items.VIGGORAS_CHAINMACE_U to 3_160_000, Items.URSINE_CHAINMACE_U to 3_240_000, Items.CLAWS_OF_CALLISTO to 46_547)
+        mapOf(Items.VIGGORAS_CHAINMACE_U to 2_967_000, Items.URSINE_CHAINMACE_U to 3_142_637, Items.CLAWS_OF_CALLISTO to 46_881)
+    private val webweaver = mapOf(Items.CRAWS_BOW_U to 22547, Items.WEBWEAVER_BOW_U to 27652, Items.FANGS_OF_VENENATIS to 27670)
+    private val bow = mapOf(Items.CRAWS_BOW_U to 12_353_510, Items.WEBWEAVER_BOW_U to 12_714_308, Items.FANGS_OF_VENENATIS to 56_333)
 
     private fun check(
         moves: List<Pair<List<Int>, List<Int>>>,
@@ -114,4 +116,9 @@ class RevenantWeaponHouseRoundTripTests {
     fun `ursine chainmace round trips never pay`() =
         check(both(listOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO), listOf(Items.URSINE_CHAINMACE_U)),
             listOf(listOf(Items.URSINE_CHAINMACE_U), listOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO)), shifted(chainmace, mace))
+
+    @Test
+    fun `webweaver bow round trips never pay`() =
+        check(both(listOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS), listOf(Items.WEBWEAVER_BOW_U)),
+            listOf(listOf(Items.WEBWEAVER_BOW_U), listOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS)), shifted(webweaver, bow))
 }

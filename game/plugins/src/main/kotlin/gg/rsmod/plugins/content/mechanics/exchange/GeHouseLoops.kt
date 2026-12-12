@@ -104,6 +104,10 @@ object GeHouseLoops {
                 routes += Route(accursed, partsOf(thammaron, Items.SKULL_OF_VETION), breaks = true, makes = true)
             }
         }
+        // NACHT-SCEPTRE-DISMANTLE/04: the other wilderness weapon upgrades and the toxic staff had no bound, so making them for the house paid.
+        routes += Route(Items.URSINE_CHAINMACE_U, partsOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO), breaks = true, makes = true)
+        routes += Route(Items.WEBWEAVER_BOW_U, partsOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS), breaks = true, makes = true)
+        routes += Route(Items.TOXIC_STAFF_UNCHARGED, partsOf(Items.STAFF_OF_THE_DEAD, Items.MAGIC_FANG), breaks = true, makes = true)
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
             routes += Route(kit.ornamented, partsOf(kit.base, kit.kit), breaks = true, makes = true)
