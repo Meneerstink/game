@@ -12,7 +12,7 @@ import gg.rsmod.game.model.attr.GNOME_AGILITY_STAGE
  *
  * Mechanism, as Darkan: climbs are useStairs (animation, teleport one tick later, no slide); the log, rope and pipes are one
  * collision-free walk with a render (BAS 155 / 295); the board, pole and barrier are forced moves with Darkan's own client cycles
- * (darkanForceMove: no SlideTiming, no extra waits). Levels, experience and messages are Darkan's.
+ * (darkanForceMove: no SlideTiming, no extra waits). Levels and messages are Darkan's. Basic-course XP follows the OSRS Wiki.
  *
  * Tick mapping (same as DarkanShortcuts.kt): our obstacle task starts one tick after the click = Darkan's T+1, so Darkan's
  * WorldTasks.schedule(n) is wait(n) here and a forceMove from the handler happens at the task start. darkanForceMove resumes when
@@ -23,7 +23,7 @@ import gg.rsmod.game.model.attr.GNOME_AGILITY_STAGE
  * approach - a route ending on a corner would otherwise walk the first step diagonally into the obstacle.
  */
 
-val COMPLETION_BONUS_EXPERIENCE = 39.5
+val COMPLETION_BONUS_EXPERIENCE = 50.0
 val ADVANCED_COMPLETION_BONUS_EXPERIENCE = 605.0
 
 /** Darkan GnomeAgility.java:244: the pipe crawl BAS (ready 2338 / walk 844 in this cache). */
@@ -46,7 +46,7 @@ on_obj_option(obj = Objs.LOG_BALANCE, option = "Walk-across") {
         // The log starts a lap of either course.
         player.attr[GNOME_AGILITY_STAGE] = 1
         player.attr[ADVANCED_GNOME_AGILITY_STAGE] = 1
-        player.gnomeXp(7.5)
+        player.gnomeXp(10.0)
         player.filterableMessage("... and make it safely to the other side.")
     }
 }
@@ -63,7 +63,7 @@ on_obj_option(obj = Objs.OBSTACLE_NET, option = "Climb-over") {
         player.advanceCourse(GNOME_AGILITY_STAGE, 2)
         player.advanceCourse(ADVANCED_GNOME_AGILITY_STAGE, 2)
         wait(1)
-        player.gnomeXp(7.5)
+        player.gnomeXp(10.0)
     }
 }
 
@@ -78,7 +78,7 @@ on_obj_option(obj = 35970, option = "Climb") {
         player.advanceCourse(GNOME_AGILITY_STAGE, 3)
         player.advanceCourse(ADVANCED_GNOME_AGILITY_STAGE, 3)
         wait(1)
-        player.gnomeXp(5.0)
+        player.gnomeXp(6.5)
     }
 }
 
@@ -89,7 +89,7 @@ on_obj_option(obj = Objs.BALANCING_ROPE, option = "Walk-on") {
         walkOverTile(player, Tile(2483, 3420, 2), Render.ROPE_BALANCE)
         player.resetRenderAnimation()
         player.advanceCourse(GNOME_AGILITY_STAGE, 4)
-        player.gnomeXp(7.0)
+        player.gnomeXp(10.0)
         player.filterableMessage("You passed the obstacle succesfully.")
     }
 }
@@ -109,7 +109,7 @@ arrayOf(Objs.TREE_BRANCH, Objs.TREE_BRANCH_2315).forEach { branch ->
             player.message("You climbed the tree branch succesfully.")
             player.advanceCourse(GNOME_AGILITY_STAGE, 5)
             wait(1)
-            player.gnomeXp(5.0)
+            player.gnomeXp(6.5)
         }
     }
 }
@@ -124,7 +124,7 @@ on_obj_option(obj = Objs.OBSTACLE_NET_2286, option = "Climb-over") {
         player.moveTo(Tile(player.tile.x, target.tile.z + 1))
         player.advanceCourse(GNOME_AGILITY_STAGE, 6)
         wait(1)
-        player.gnomeXp(8.0)
+        player.gnomeXp(10.0)
     }
 }
 
@@ -138,7 +138,7 @@ intArrayOf(43543, 43544).forEach { pipe ->
             player.filterableMessage("You pulled yourself through the pipes.")
             walkOverTile(player, Tile(target.tile.x, if (north) 3437 else 3430), PIPE_CRAWL_RENDER)
             player.resetRenderAnimation()
-            player.gnomeXp(7.0)
+            player.gnomeXp(7.5)
             if (player.courseStage(GNOME_AGILITY_STAGE) == 6) {
                 player.attr[GNOME_AGILITY_STAGE] = 0
                 player.gnomeXp(COMPLETION_BONUS_EXPERIENCE)

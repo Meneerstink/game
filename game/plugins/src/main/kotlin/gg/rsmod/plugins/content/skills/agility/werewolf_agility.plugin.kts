@@ -246,7 +246,7 @@ intArrayOf(5139, 5140, 5141).forEach { id ->
                 player.animate(-1)
                 player.message("... only to fall from a great height!")
                 player.hit(if (first) java.util.concurrent.ThreadLocalRandom.current().nextInt(15, 31) else java.util.concurrent.ThreadLocalRandom.current().nextInt(12, 21))
-                player.werewolfXp(if (first) 120.0 else 140.0)
+                player.werewolfXp(if (first) 140.0 else 160.0)
             }
             world.chunks.get(STICK_TILE, createIfNeeded = true)
                 ?.getEntities<GroundItem>(STICK_TILE, EntityType.GROUND_ITEM)

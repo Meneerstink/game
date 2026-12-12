@@ -17,7 +17,7 @@ import gg.rsmod.plugins.content.mechanics.doors.DoorCrossing
  * wait(n) is n - 1 ticks and every later one n; darkanForceMove resumes when its glide has ended.
  */
 
-val COMPLETION_BONUS_EXPERIENCE = 499.0
+val COMPLETION_BONUS_EXPERIENCE = 498.9
 val DOOR_OPEN = 1543
 val GATE_EAST_OPEN = 2040
 val GATE_WEST_OPEN = 2042

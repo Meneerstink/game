@@ -8,7 +8,7 @@ import gg.rsmod.game.model.attr.BARBARIAN_AGILITY_STAGE
  * agent-handoffs/darkan-obstacles-map.md section 1b). Donor: import-source/donors/darkan/world-server-dev/.../skills/agility/
  * barbarianoutpost/BarbarianOutpostAgility.kt (revision 727, the same ids and tiles as this 667 map; the entrance pipe 20210 lives
  * in sourced_shortcuts). Darkan has no failure on any of these obstacles; animations, client cycles, ticks, landings, levels (35
- * basic / 90 advanced), experience and messages are Darkan's.
+ * basic / 90 advanced), messages are Darkan's. Basic-course XP follows the OSRS Wiki.
  *
  * Tick mapping (same as DarkanShortcuts.kt): our obstacle task starts one tick after the click = Darkan's T+1. A Darkan coroutine
  * (player.schedule) also starts at T+1, and its FIRST wait(n) resumes after n - 1 ticks (Darkan AsyncTaskScheduler.tick resumes a
@@ -16,7 +16,7 @@ import gg.rsmod.game.model.attr.BARBARIAN_AGILITY_STAGE
  * those effective tick counts. darkanForceMove resumes when its glide has ended (ceil(max(start, speed) / 30) ticks).
  */
 
-val COMPLETION_BONUS_EXPERIENCE = 56.7
+val COMPLETION_BONUS_EXPERIENCE = 46.3
 val ADVANCED_COMPLETION_BONUS_EXPERIENCE = 615.0
 
 /** Darkan BarbarianOutpostAgility.kt:113 / :211: the ledge BAS (ready 757 / walk 756) and the balance-beam BAS (10289 / 10288). */
@@ -45,7 +45,7 @@ on_obj_option(obj = Objs.ROPE_SWING_43526, option = "Swing-on") {
         animateLoc(world, target, 497)
         darkanForceMove(player, Tile(x, 3549), startCycles = 20, speedCycles = 75, anim = 751, direction = Direction.SOUTH)
         player.filterableMessage("You skillfully swing across.")
-        player.barbarianXp(28.0)
+        player.barbarianXp(22.0)
         // The rope swing starts a lap of either course.
         player.attr[BARBARIAN_AGILITY_STAGE] = 1
         player.attr[ADVANCED_BARBARIAN_AGILITY_STAGE] = 1
@@ -60,7 +60,7 @@ on_obj_option(obj = Objs.LOG_BALANCE_43595, option = "Walk-across") {
         player.filterableMessage("You walk carefully across the slippery log...")
         darkanForceMove(player, Tile(2541, 3546, player.tile.height), startCycles = 20, speedCycles = 12 * 30, anim = 9908, direction = Direction.WEST)
         player.animate(-1)
-        player.barbarianXp(20.7)
+        player.barbarianXp(13.7)
         player.filterableMessage("... and make it safely to the other side.")
         player.barbarianStage(2)
     }
@@ -71,7 +71,7 @@ on_obj_option(obj = Objs.OBSTACLE_NET_20211, option = "Climb-over") {
     if (!player.barbarianLevel(35)) return@on_obj_option
     obstacle { target ->
         player.filterableMessage("You climb the netting...")
-        player.barbarianXp(10.2)
+        player.barbarianXp(8.2)
         player.animate(828)
         wait(1)
         // Darkan keeps the player's z; held to the net's two tiles (3545-3546) for a route that ended beside its end.
@@ -96,7 +96,7 @@ on_obj_option(obj = Objs.BALANCING_LEDGE, option = "Walk-across") {
         walkOverTile(player, Tile(2532, 3547, 1), LEDGE_RIGHT_RENDER)
         player.animate(759)
         player.resetRenderAnimation()
-        player.barbarianXp(26.0)
+        player.barbarianXp(22.0)
         player.filterableMessage("You skillfully edge across the gap.")
         player.advanceCourse(BARBARIAN_AGILITY_STAGE, 4)
         // Darkan addWalkSteps(2532, 3546): the ordinary step towards the ladder.
@@ -131,11 +131,12 @@ on_obj_option(obj = Objs.CRUMBLING_WALL, option = "Climb-over") {
         walkToTile(player, Tile(target.tile.x - 1, target.tile.z))
         player.filterableMessage("You climb the low wall...")
         darkanForceMove(player, Tile(target.tile.x + 1, target.tile.z), startCycles = 30, speedCycles = 60, anim = 4853, direction = Direction.EAST)
-        player.barbarianXp(16.2)
+        player.barbarianXp(13.7)
         if (target.tile.x == 2542) {
             if (player.courseStage(BARBARIAN_AGILITY_STAGE) == 5) {
                 player.attr[BARBARIAN_AGILITY_STAGE] = 0
                 player.barbarianXp(COMPLETION_BONUS_EXPERIENCE)
+                player.addXp(Skills.STRENGTH, 41.3)
                 gg.rsmod.plugins.content.skills.summoning.SkillingPets.agilityLap(player, gg.rsmod.plugins.content.skills.summoning.SkillingPets.BARBARIAN_COURSE)
             }
         } else {
