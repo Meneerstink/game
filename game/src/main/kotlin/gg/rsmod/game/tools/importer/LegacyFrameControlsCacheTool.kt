@@ -9,12 +9,13 @@ object LegacyFrameControlsCacheTool {
             // 550:14 handles column sizing. Only 550:15 draws the divider.
             "friends-divider" to listOf(550 to 15),
             "lobby" to listOf(182 to 2),
+            "advisor" to listOf(548 to 184, 746 to 175),
         )
 
     @JvmStatic
     fun main(args: Array<String>) {
         require(args.size == 1 || (args.size == 2 && args[1] == "--apply")) {
-            "Usage: LegacyFrameControlsCacheTool <friends-divider|lobby> [--apply]"
+            "Usage: LegacyFrameControlsCacheTool <friends-divider|lobby|advisor> [--apply]"
         }
         val components = requireNotNull(controls[args[0]]) { "Unknown frame control ${args[0]}" }
         val targets = LootKeyInterfaceImportTool.TARGETS
