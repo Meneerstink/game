@@ -4,7 +4,6 @@ import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
-import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.tools.importer.DeathsDelegateNpcTool
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathDialogue
@@ -28,7 +27,8 @@ class DeathsDelegateTests {
         // A legacy save can still contain both old introduction flags.
         attrs[DeathsDelegate.PENDING] = true
         attrs[CharacterCreatorRules.CREATOR_PENDING] = true
-        val task = QueueTask(player, TaskPriority.STANDARD)
+        val task = mockk<QueueTask>()
+        every { task.ctx } returns player
 
         mockkStatic("gg.rsmod.plugins.api.ext.QueueTaskExtKt")
         try {
