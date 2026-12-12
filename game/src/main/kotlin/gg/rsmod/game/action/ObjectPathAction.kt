@@ -419,7 +419,9 @@ object ObjectPathAction {
             return Route(ArrayDeque(), success = false, tail = pawn.tile)
         }
 
-        if (wall && !route.success && Direction.between(tile, pawn.tile) !in blockedWallDirections) {
+        if (wall && !route.success && pawn.tile.isWithinRadius(tile, 1) &&
+            Direction.between(tile, pawn.tile) !in blockedWallDirections
+        ) {
             if (pawn is Player && pawn.world.devContext.debugInteractions) {
                 pawn.writeConsoleMessage(
                     "[object-route] id=${obj.id} tile=${obj.tile} wall-route-exception: real route failed " +
