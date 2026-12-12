@@ -911,6 +911,11 @@ fun Player.healAndRestore() {
 }
 
 suspend fun QueueTask.crownMenu() {
+    // Shared teleport dialogs can return here without going through openCrownMenu.
+    if (!CrownOfHelios.isAdmin(player)) {
+        if (CrownOfHelios.canUseCrown(player)) moderatorCrownMenu()
+        return
+    }
     val choice =
         options(
             "Max starter set",
