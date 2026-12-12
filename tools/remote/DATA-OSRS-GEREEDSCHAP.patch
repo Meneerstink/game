@@ -158,9 +158,14 @@
  
 --- a/probes/xp_diff.py
 +++ b/probes/xp_diff.py
-@@ -5,6 +5,7 @@
- Ons = de GEMETEN xp van een echte handeling: de uitslag van lancering/skillroute.py (per regel: '+<xp*10> xp product <id>: a->b').
- xp per stuk = gemeten / 10 / (b - a). Wiki = Bucket 'recipe' (probes/wiki_bucket.py recipe page_name,production_json; standaard de
+@@ -2,9 +2,10 @@
+ 
+   python -I probes/xp_diff.py <skillroute-uitslag.txt> [wiki-recipe.json]
+ 
+-Ons = de GEMETEN xp van een echte handeling: de uitslag van lancering/skillroute.py (per regel: '+<xp*10> xp product <id>: a->b').
+-xp per stuk = gemeten / 10 / (b - a). Wiki = Bucket 'recipe' (probes/wiki_bucket.py recipe page_name,production_json; standaard de
++Ons = gemeten XP gedeeld door de gemeten serverfactor, zo nodig ook door het aantal producten.
++Oude logs zonder factor blijven vergelijkbaar volgens de vroegere aanname 10x. Wiki = Bucket 'recipe' (probes/wiki_bucket.py recipe page_name,production_json; standaard de
  nieuwste reference/osrs-wiki-recipe-*.json): output-naam + skill -> experience. Koppelen op de itemnaam van het product (items.yml).
 +Voor handelingen zonder recept geldt de tabel hieronder. Bij Runecraft vergelijken we zowel XP als runes per verbruikte essence.
  Uitslag per regel: GELIJK / ANDERS (ons, wiki) / GEEN-WIKI (geen recept, bv. verzamelen: woodcutting/fishing/mining - die staan niet
@@ -208,7 +213,7 @@
  
  
  def main(argv):
-@@ -40,19 +73,54 @@
+@@ -40,19 +73,60 @@
              except (TypeError, ValueError):
                  pass
      tel = collections.Counter()
@@ -235,7 +240,13 @@
 -        if uitslag != "OK" or not m.group(5):
 -            soort = "GEEN-METING" if uitslag != "OK" else "GEEN-WIKI"
 -            print("%-11s %s %s %s" % (soort, skill, lvl, regel.split("|")[0].split("@")[-1].strip()[:60]))
-+        bruto_xp = int(xp.group(1)) / 10.0
++        rate = re.search(r" rate:(\S+)", regel)
++        divisor = float(rate.group(1)) if rate and rate.group(1) != "unknown" else 10.0
++        if rate and (rate.group(1) == "unknown" or divisor <= 0):
++            print(f"GEEN-METING {skill} {lvl} {action}: XP-factor ontbreekt")
++            tel["GEEN-METING"] += 1
++            continue
++        bruto_xp = int(xp.group(1)) / divisor
 +        action_xp = ACTION_XP.get((skill, action))
 +        if skill == "magic" and action.startswith("spell:192:59:"):
 +            action_xp = ("High Level Alchemy", 65)
@@ -273,7 +284,7 @@
          bijproduct_xp = 0.0
          mixed = re.search(r" bijproducten ((?:\d+:\d+,)*\d+:\d+)", regel)
          if mixed:
-@@ -69,17 +137,12 @@
+@@ -69,17 +143,12 @@
              if mixed:
                  continue
          ons = (bruto_xp - bijproduct_xp) / stuks
@@ -294,7 +305,36 @@
  
 --- a/lancering/skillroute.py
 +++ b/lancering/skillroute.py
-@@ -179,7 +179,11 @@
+@@ -31,6 +31,20 @@
+     for i, lvl, mx, xp in re.findall(r"(\d+):(\d+)/(\d+)/(\d+)", r):
+         out[int(i)] = int(xp)
+     return out
++
++
++def xp_rate(bot, skill):
++    events = tl.cmd(f"testevents {bot}")
++    sequence = re.search(r"events=(\d+)", events)
++    if not sequence:
++        return "unknown"
++    try:
++        tl.cmd(f"as {bot} rate {skill}")
++        events = tl.cmd(f"testevents {bot} {sequence.group(1)}")
++        rate = re.search(r"Your experience rate for [a-z ]+ is (\d+(?:\.\d+)?)x", events)
++        return rate.group(1) if rate else "unknown"
++    finally:
++        tl.cmd(f"testunwatch {bot}")
+ 
+ 
+ def inv_of(bot):
+@@ -102,6 +116,7 @@
+             iid, _, n = it.partition("x")
+             tl.cmd(f"as {bot} item {iid} {n or 1}")
+     time.sleep(1.2)
++    rate = xp_rate(bot, si)
+     before = xp_of(bot).get(si, 0)
+     inv0 = inv_of(bot)
+     kind, _, rest = action.partition(":")
+@@ -179,7 +194,11 @@
              if caught > 0:
                  other.append(f"{item}:{caught}")
      mixed = f" bijproducten {','.join(other)}" if other else ""
@@ -303,7 +343,7 @@
 +    if skill == "runecrafting":
 +        consumed = sum(count(inv0, item) - count(inv1, item) for item in ("1436", "7936"))
 +        essence = f" essence:{consumed}"
-+    return "OK", f"{what} +{gained} xp{prod}{mixed}{essence}"
++    return "OK", f"{what} +{gained} xp{prod}{mixed}{essence} rate:{rate}"
  
  
  def main(argv):
