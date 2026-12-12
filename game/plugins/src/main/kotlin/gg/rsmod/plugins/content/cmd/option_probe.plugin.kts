@@ -8,6 +8,7 @@ import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.queue.QueueTaskSet
+import gg.rsmod.plugins.content.mechanics.exchange.GeHouseLoops
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
 import java.lang.ref.WeakReference
 
@@ -91,18 +92,19 @@ gg.rsmod.game.CommandServerCommands.handlers["optprobe"] = { w, a ->
                     val after = wealth()
                     val vb = value(before)
                     val va = value(after)
-                    // DUPE = a TRADEABLE item (one a player can buy) gives more than it costs: buy, use the option, sell, repeat.
-                    // An untradeable input is valued at its cache price only, so MEER there is a pricing note, not a loop.
                     val tradeableInput = runCatching { Item(id, 1).getDef(defs).tradeable }.getOrDefault(false)
+                    // For a verified reversible recipe compare what the house pays with what it charges.
+                    val houseAsk =
+                        if (id in GeHouseLoops.accursedSceptreBases && option.equals("Dismantle", ignoreCase = true)) ge?.housePrice(id)
+                        else null
+                    val profit = if (ge != null && houseAsk != null) {
+                        after.entries.sumOf { (itemId, amount) ->
+                            val bid = ge.houseQuote(itemId)?.bid ?: 0
+                            (bid - ge.taxPerItem(itemId, bid)).toLong() * amount
+                        } - houseAsk
+                    } else 0L
                     verdict =
-                        when {
-                            !handled -> "GEEN-HANDLER"
-                            before == after -> "NOOP"
-                            va > vb + maxOf(1000L, vb / 10) && tradeableInput -> "DUPE"
-                            va > vb + maxOf(1000L, vb / 10) -> "MEER"
-                            va < vb - maxOf(1000L, vb / 2) -> "MINDER"
-                            else -> "OK"
-                        }
+                        OptionProbeVerdict.classify(handled, before, after, option, tradeableInput, vb, va, profit)
                     detail = "waarde $vb->$va items ${items(before)} -> ${items(after)} dialogen=$answers"
                 } catch (e: Throwable) {
                     verdict = "FOUT"

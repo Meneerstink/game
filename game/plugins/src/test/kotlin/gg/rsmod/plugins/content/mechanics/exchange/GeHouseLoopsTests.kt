@@ -12,6 +12,21 @@ import kotlin.test.assertTrue
 /** TRIDENT-FULL-ARBITRAGE: no instant item conversion gains gold through the house. */
 class GeHouseLoopsTests {
     @Test
+    fun `neither Accursed sceptre mode pays for making or dismantling around a swap`() {
+        val parts =
+            mapOf(
+                Items.THAMMARONS_SCEPTRE_AU to GeHouseQuote(1_879_886, 1_879_886),
+                Items.THAMMARONS_SCEPTRE_U to GeHouseQuote(1_700_000, 1_700_000),
+                Items.SKULL_OF_VETION to GeHouseQuote(48_598, 48_598),
+            )
+        for (id in listOf(Items.ACCURSED_SCEPTRE_U, Items.ACCURSED_SCEPTRE_AU)) {
+            val quote = GeHouseLoops.bound(id, GeHouseQuote(1_751_503, 1_751_503)) { parts[it] }
+            assertEquals(1_928_484, quote.ask)
+            assertEquals(1_748_598, quote.bid)
+        }
+    }
+
+    @Test
     fun `trident of the seas full uncharges into the uncharged trident and 2500 charges of runes`() {
         val routes = GeHouseLoops.routesOf(Items.TRIDENT_OF_THE_SEAS_FULL)
         val uncharge = routes.single { it.breaks }
