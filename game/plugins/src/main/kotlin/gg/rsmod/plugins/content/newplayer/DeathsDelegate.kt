@@ -3,10 +3,13 @@ package gg.rsmod.plugins.content.newplayer
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
+import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 
 /**
  * INTRO-NIEUW/07-08 (owner 06-12 04:0x: 'nieuwe spelers moeten in een soort van death room spawnen ze loggen in spreken ze met
@@ -59,7 +62,15 @@ object DeathsDelegate {
 
     /** The end of the welcome: next to Nigel in the Lumbridge graveyard; the welcome is done for good. */
     fun sendOn(player: Player) {
+        val completingRegistration = player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME
+        if (completingRegistration && player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return
+        val destination = NewPlayerConfig.current.firstLoginTile
+        player.moveTo(destination)
+        if (player.tile != destination) return
         player.attr[PENDING] = false
-        player.moveTo(NewPlayerConfig.current.firstLoginTile)
+        if (completingRegistration) {
+            player.attr.remove(FIRST_LOGIN_STAGE)
+            player.persistNow()
+        }
     }
 }

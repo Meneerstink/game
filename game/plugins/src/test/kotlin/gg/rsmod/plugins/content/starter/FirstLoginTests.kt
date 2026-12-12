@@ -15,6 +15,9 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
+import gg.rsmod.game.model.attr.FIRST_LOGIN_SETUP
+import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
+import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.timer.NEW_PLAYER_PROTECTION_TIMER
@@ -26,6 +29,7 @@ import gg.rsmod.game.system.GameSystem
 import gg.rsmod.net.codec.login.LoginRequest
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
@@ -46,6 +50,7 @@ import java.net.URLClassLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FirstLoginTests {
@@ -116,33 +121,118 @@ class FirstLoginTests {
     }
 
     @Test
-    fun `a registration interrupted before login hooks reloads as legacy but stays in the office`() {
-        world.privileges.load(ServerProperties().loadMap(mapOf("privileges" to arrayListOf<Any>())))
-        val serializer = JsonPlayerSerializer()
-        serializer.init(mockk<Server>(relaxed = true), world, ServerProperties().loadMap(mapOf("path" to temporary.root.path)))
-        val request = LoginRequest(EmbeddedChannel(), "Intropause", "Example123", 667, IntArray(4), false, 0, "", 765, 503, false)
-        val firstAttempt = Client.fromRequest(world, request)
-        val previousTile = PlayerSerializerService.newPlayerTile
-        try {
-            PlayerSerializerService.newPlayerTile = DeathsDelegate.START_TILE
-            assertEquals(PlayerLoadResult.NEW_ACCOUNT, serializer.loadClientData(firstAttempt, request))
-        } finally {
-            PlayerSerializerService.newPlayerTile = previousTile
-        }
-        assertTrue(firstAttempt.attr[NEW_ACCOUNT_ATTR] == true)
-        assertEquals(DeathsDelegate.START_TILE, firstAttempt.tile)
-        assertEquals(QuestChoices.ARMAGEDDON, QuestChoices.cohort(firstAttempt))
+    fun `registration resumes through both welcome screens without reissuing the starter pack`() {
+        val serializer = serializer()
+        val request = registerAccount(serializer)
 
-        // The creation save predates all login hooks. Reopen it with the normalized account name.
-        assertTrue(serializer.characterExists("intropause"))
-        val retry = request.copy(channel = EmbeddedChannel(), username = "intropause")
-        val returning = Client.fromRequest(world, retry)
-        assertEquals(PlayerLoadResult.LOAD_ACCOUNT, serializer.loadClientData(returning, retry))
+        repeat(2) {
+            val interrupted = loadAccount(serializer, request)
+            assertEquals(DeathsDelegate.START_TILE, interrupted.tile)
+            assertEquals(FIRST_LOGIN_SETUP, interrupted.attr[FIRST_LOGIN_STAGE])
+            assertTrue(interrupted.attr[NEW_ACCOUNT_ATTR] == true)
+            assertFalse(DeathsDelegate.pending(interrupted))
+        }
+
+        val starting = loadAccount(serializer, request)
+        runLogin(starting)
+        val pack = NewPlayerConfig.current.starterChestItem
+        assertEquals(1, starting.inventory.getItemCount(pack))
+        assertEquals(QuestChoices.ARMAGEDDON, QuestChoices.cohort(starting))
+
+        val beforePlay = loadAccount(serializer, request)
+        assertEquals(FIRST_LOGIN_WELCOME, beforePlay.attr[FIRST_LOGIN_STAGE])
+        assertFalse(beforePlay.attr[NEW_ACCOUNT_ATTR] == true)
+        assertTrue(beforePlay.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
+        assertTrue(DeathsDelegate.pending(beforePlay))
+        assertEquals(QuestChoices.ARMAGEDDON, QuestChoices.cohort(beforePlay))
+        DeathsDelegate.sendOn(beforePlay)
+        assertEquals(DeathsDelegate.START_TILE, beforePlay.tile)
+        assertTrue(DeathsDelegate.pending(beforePlay))
+
+        // Simulate the save inside reclaim, immediately before grantStarterPack marks the pack as given.
+        beforePlay.attr.remove(NewPlayerStart.STARTER_PACK_GIVEN)
+        beforePlay.persistNow()
+        val retryGrant = loadAccount(serializer, request)
+        runLogin(retryGrant)
+        assertTrue(retryGrant.attr[NewPlayerStart.STARTER_PACK_GIVEN] == true)
+        assertEquals(1, retryGrant.inventory.getItemCount(pack))
+
+        // The Play! handler persists the finished appearance and drops only the creator flag.
+        retryGrant.attr[CharacterCreatorRules.CREATOR_PENDING] = false
+        retryGrant.persistNow()
+        val beforeDelegate = loadAccount(serializer, request)
+        assertFalse(beforeDelegate.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
+        assertTrue(DeathsDelegate.pending(beforeDelegate))
+        assertEquals(FIRST_LOGIN_WELCOME, beforeDelegate.attr[FIRST_LOGIN_STAGE])
+        DeathsDelegate.sendOn(beforeDelegate)
+
+        val complete = loadAccount(serializer, request)
+        runLogin(complete)
+        assertEquals(NewPlayerConfig.current.firstLoginTile, complete.tile)
+        assertNull(complete.attr[FIRST_LOGIN_STAGE])
+        assertFalse(complete.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
+        assertFalse(DeathsDelegate.pending(complete))
+        assertEquals(QuestChoices.ARMAGEDDON, QuestChoices.cohort(complete))
+        assertEquals(1, complete.inventory.getItemCount(pack))
+    }
+
+    @Test
+    fun `old save without a registration marker keeps the legacy cohort even inside the office`() {
+        val serializer = serializer()
+        val request = registerAccount(serializer)
+        val legacy = loadAccount(serializer, request)
+        legacy.attr.remove(FIRST_LOGIN_STAGE, NEW_ACCOUNT_ATTR)
+        assertTrue(serializer.saveClientData(legacy))
+
+        val returning = loadAccount(serializer, request)
+        runLogin(returning)
         assertEquals(DeathsDelegate.START_TILE, returning.tile)
-        assertFalse(returning.attr[NEW_ACCOUNT_ATTR] == true)
+        assertNull(returning.attr[FIRST_LOGIN_STAGE])
         assertFalse(returning.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
         assertFalse(DeathsDelegate.pending(returning))
         assertEquals(QuestChoices.LEGACY, QuestChoices.cohort(returning))
+        assertEquals(0, returning.inventory.getItemCount(NewPlayerConfig.current.starterChestItem))
+    }
+
+    private fun serializer(): JsonPlayerSerializer {
+        world.privileges.load(ServerProperties().loadMap(mapOf("privileges" to arrayListOf<Any>())))
+        return JsonPlayerSerializer().also { serializer ->
+            serializer.init(mockk<Server>(relaxed = true), world, ServerProperties().loadMap(mapOf("path" to temporary.root.path)))
+            every { world.getService(PlayerSerializerService::class.java, searchSubclasses = true) } returns serializer
+        }
+    }
+
+    private fun registerAccount(serializer: JsonPlayerSerializer): LoginRequest {
+        val request = LoginRequest(EmbeddedChannel(), "Intropause", "Example123", 667, IntArray(4), false, 0, "", 765, 503, false)
+        val previousTile = PlayerSerializerService.newPlayerTile
+        try {
+            PlayerSerializerService.newPlayerTile = DeathsDelegate.START_TILE
+            val firstAttempt = Client.fromRequest(world, request)
+            assertEquals(PlayerLoadResult.NEW_ACCOUNT, serializer.loadClientData(firstAttempt, request))
+            assertTrue(firstAttempt.attr[NEW_ACCOUNT_ATTR] == true)
+            assertEquals(FIRST_LOGIN_SETUP, firstAttempt.attr[FIRST_LOGIN_STAGE])
+        } finally {
+            PlayerSerializerService.newPlayerTile = previousTile
+        }
+        assertTrue(serializer.characterExists("intropause"))
+        return request
+    }
+
+    private fun loadAccount(serializer: JsonPlayerSerializer, request: LoginRequest): Client {
+        val retry = request.copy(channel = EmbeddedChannel(), username = "intropause")
+        val returning = Client.fromRequest(world, retry)
+        assertEquals(PlayerLoadResult.LOAD_ACCOUNT, serializer.loadClientData(returning, retry))
+        returning.gameSystem = mockk<GameSystem>(relaxed = true)
+        return returning
+    }
+
+    private fun runLogin(client: Client) {
+        assertTrue(world.register(client))
+        try {
+            client.login()
+        } finally {
+            world.unregister(client)
+        }
     }
 
     private fun assertInWorld(client: Client, messages: List<Message>, expected: Tile = spawn) {

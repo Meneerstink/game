@@ -1,11 +1,15 @@
 package gg.rsmod.plugins.content.starter
 
 import gg.rsmod.game.model.attr.CREATION_DATE
+import gg.rsmod.game.model.attr.FIRST_LOGIN_SETUP
+import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
+import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
 import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
+import gg.rsmod.plugins.content.quests.foundation.QuestChoices
 import gg.rsmod.util.Misc
 
 load_metadata {
@@ -43,6 +47,10 @@ on_login_early {
 
 on_login {
     DeadmanStarterPack.migrate(player)
+    if (player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME) {
+        // The pack may already be in the first checkpoint save while the grant flag is still pending.
+        NewPlayerStart.grantStarterPack(player)
+    }
     if (player.attr[NewPlayerStart.STARTER_PACK_GIVEN] == true) {
         DeadmanStarterPack.grantIntroductionReward(player)
     }
@@ -65,13 +73,18 @@ on_login {
         player.setVarp(Bank.LAST_X_INPUT, 50)
         player.attr[CREATION_DATE] = System.currentTimeMillis()
 
-        NewPlayerStart.grantStarterPack(player)
         // INTRO-NIEUW/07-08 (owner 06-12): created in Death's Office, Death's Delegate speaks by himself, tells the rules and
         // sends the player next to Nigel, whose short greeting (NIGEL-UITLEG, owner 05-12) follows.
         player.attr[gg.rsmod.plugins.content.newplayer.DeathsDelegate.PENDING] = true
         // INTRO-NIEUW/19+23 (owner 11-12): first the Character Creator opens by itself (random crazy look); Death's Delegate
         // only speaks after Play! (character_creator.plugin.kts). CREATOR_PENDING reopens it at every login until Play!.
         player.attr[gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules.CREATOR_PENDING] = true
+        // The pack grant saves immediately. Include the cohort and welcome flags in that same save.
+        QuestChoices.cohort(player)
+        if (player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_SETUP) {
+            player.attr[FIRST_LOGIN_STAGE] = FIRST_LOGIN_WELCOME
+        }
+        NewPlayerStart.grantStarterPack(player)
         player.queue {
             wait(2)
             gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator.open(player, firstLogin = true)

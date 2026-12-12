@@ -52,6 +52,9 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PLAY) {
     CharacterCreator.play(player) ?: return@on_button
     if (firstLogin || player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) {
         player.attr[CharacterCreatorRules.CREATOR_PENDING] = false
+        if (player.attr[gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE] == gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME) {
+            player.persistNow()
+        }
         // INTRO-NIEUW/19: Death's Delegate welcomes the new player only after Play! (he waited behind the creator)
         player.queue {
             wait(2)
