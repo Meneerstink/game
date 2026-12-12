@@ -167,6 +167,8 @@ object ClueCasketRewards {
         overflow.forEach { player.world.spawn(ClueGroundItems.configure(GroundItem(it, player.tile, player))) }
         runCatching { CollectionLog.record(player, plan.tier.key, plan.rewards.map { it.id to it.amount }) }
             .onFailure { gg.rsmod.game.model.Trace.crash("clue collection log", it) }
+        runCatching { gg.rsmod.plugins.content.mechanics.hud.LootTracker.event(player, "Clue Scroll (${plan.tier.displayName})", plan.rewards.map { Item(it) }) }
+            .onFailure { gg.rsmod.game.model.Trace.crash("clue loot tracker", it) }
         plan.rewards.forEach { ClueOwnership.tier(it.id)?.let { tier -> player.inventory.firstOrNull { it?.id == tier.scrollId }?.let { ClueScrollManager.prepare(player, it, tier) } } }
         if (plan.bloodhound) Pets.award(player, "Bloodhound", source = plan.tier.key)
         if (plan.tier == ClueScrollTier.MASTER) {

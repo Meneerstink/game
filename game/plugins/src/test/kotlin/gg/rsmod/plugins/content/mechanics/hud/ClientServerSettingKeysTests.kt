@@ -21,7 +21,7 @@ class ClientServerSettingKeysTests {
         val decl = Regex("""String\s+(\w+)\s*=\s*"(\w+)"""")
         val ref = Regex("""String\s+(\w+)\s*=\s*(Rsps\w+)\.PLUGIN\s*;""")
         val constant = Regex("""PLUGIN\s*=\s*"(\w+)"""")
-        val call = Regex("""\b(bool|choice|colour|integer)\(\s*(\w+)\s*,\s*"(\w+)"\s*,""")
+        val call = Regex("""\b(bool|choice|colour|optionalColour|integer)\(\s*(\w+)\s*,\s*"(\w+)"\s*,""")
         client.readLines().forEach { line ->
             decl.find(line)?.let { plugin[it.groupValues[1]] = it.groupValues[2] }
             // 06-12: 'String ic = RspsItemCharges.PLUGIN;' - the plugin name is that class's PLUGIN constant (missed before, so the
