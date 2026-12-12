@@ -31,4 +31,22 @@ class FeroxFloorMatchTests {
             library.close()
         }
     }
+
+    /**
+     * SPELER-20261210-6: modern underlay 144 (404040, rock ground) became local 103, the same colour with an ornamental floor-tile
+     * texture, because the lowest id won the tie. Whenever the local floor with the same id has the same colour, that one is used.
+     */
+    @Test
+    fun `underlay match keeps the same floor id when its colour is identical`() {
+        val modern = ModernCacheReader(File(FeroxImportTool.MODERN_CACHE)).use { it.files(2, 1) }.mapValues { ModernFloorDefs.decodeUnderlay(it.value).rgb }
+        val library = CacheLibrary(FeroxImportTool.GAME_CACHE)
+        try {
+            val locals = FeroxImportTool.decodeLocalFloors(library, Rev667RegionProbeTool.UNDERLAY_GROUP) { Rev667FloorCodec.decodeUnderlay(it).rgb }
+            val sameFloor = modern.filter { (id, rgb) -> locals[id] == rgb }
+            sameFloor.forEach { (id, rgb) -> assertEquals(id, FeroxImportTool.bestUnderlay(id, rgb, locals), "modern underlay $id") }
+            assertEquals(setOf(144, 63, 49, 62, 71, 53, 145, 64), setOf(144, 63, 49, 62, 71, 53, 145, 64).intersect(sameFloor.keys), "the Ferox grounds")
+        } finally {
+            library.close()
+        }
+    }
 }

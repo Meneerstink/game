@@ -113,9 +113,9 @@ object FeroxImportTool {
                 fun mapUnderlay(tileValue: Int): Int =
                     underlayMap.getOrPut(tileValue) {
                         val rgb = modernUnderlays[tileValue - 1]?.rgb ?: error("modern underlay ${tileValue - 1} missing")
-                        val best = localUnderlays.minByOrNull { Rev667FloorCodec.colourDistance(it.value, rgb) }!!
-                        log("FLOOR underlay modern=${tileValue - 1} rgb=${"%06x".format(rgb)} -> local=${best.key} rgb=${"%06x".format(best.value)}")
-                        best.key + 1
+                        val best = bestUnderlay(tileValue - 1, rgb, localUnderlays)
+                        log("FLOOR underlay modern=${tileValue - 1} rgb=${"%06x".format(rgb)} -> local=$best rgb=${"%06x".format(localUnderlays.getValue(best))}")
+                        best + 1
                     }
                 fun mapOverlay(tileValue: Int): Int =
                     overlayMap.getOrPut(tileValue) {
@@ -288,6 +288,20 @@ object FeroxImportTool {
         val flag = if (modern.hideUnderlay != local.occludes) FLAG_PENALTY else 0L
         return minimap + flag + Rev667FloorCodec.colourDistance(modern.rgb, local.rgb)
     }
+
+    /**
+     * The local underlay for modern underlay [modernId] (colour [rgb]): nearest colour, and between equal colours the one with the
+     * SAME id (both games share the old floor ids), then the lowest id. Taking the lowest id first gave modern 144 (404040, the
+     * Wilderness rock ground) local 103: same colour, but an ornamental floor-tile texture in the Ferox grass (owner 10-12).
+     */
+    fun bestUnderlay(
+        modernId: Int,
+        rgb: Int,
+        locals: Map<Int, Int>,
+    ): Int =
+        locals.entries
+            .minWithOrNull(compareBy({ Rev667FloorCodec.colourDistance(it.value, rgb) }, { it.key != modernId }, { it.key }))!!
+            .key
 
     /** Lowest [overlayScore], ties to the lowest local id. */
     fun bestOverlay(
