@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.mechanics.identitykit
 
 import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
 
 /*
@@ -117,11 +118,13 @@ on_command("creatorbot", Privilege.ADMIN_POWER) {
 on_command("setmember", Privilege.ADMIN_POWER) {
     val on = player.getCommandArgs().firstOrNull() != "off"
     player.attr[CharacterCreatorRules.MEMBER78] = on
+    AccountManagement.refreshMembership(player)
     player.message("78 Member: ${if (on) "on" else "off"}")
 }
 on_command("setlegendary", Privilege.ADMIN_POWER) {
     val on = player.getCommandArgs().firstOrNull() != "off"
     player.attr[CharacterCreatorRules.LEGENDARY78] = on
+    AccountManagement.refreshMembership(player)
     player.message("78 Legendary Member: ${if (on) "on" else "off"}")
 }
 // INTRO-NIEUW/36 (11-12): ::setunlockskins all|off|<mask> - test only: the 6 unlock-in-game skins (bit i = i-th unlock skin). No
