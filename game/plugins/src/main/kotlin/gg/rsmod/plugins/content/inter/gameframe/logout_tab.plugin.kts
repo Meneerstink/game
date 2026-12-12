@@ -40,7 +40,3 @@ on_button(interfaceId = 182, component = 13) {
     requestLogout(player)
 }
 
-// TODO: come back to this when/if lobby is enabled
-on_button(interfaceId = 182, component = 6) {
-    requestLogout(player)
-}
