@@ -349,7 +349,9 @@ object MageArenaIIEncounter {
         MageArenaAssets.spotanim(HEALER_PROJ)?.let { npc.world.spawn(npc.createProjectile(tile, it, ProjectileType.MAGIC)) }
         val healerId = localNpc(HEALER) ?: return
         val owner = state.owner.get() ?: return
-        npc.queue {
+        // A healer can outlive several attacks. Keeping its wait loop at the head of Derwen's
+        // NPC queue starves his combat task, so he stops attacking and chasing as soon as it spawns.
+        npc.world.queue {
             wait(3)
             if (!npc.isSpawned() || !npc.isAlive() || npc.world.collision.isClipped(tile)) return@queue
             val ball = Npc(owner, healerId, tile, npc.world).apply {
