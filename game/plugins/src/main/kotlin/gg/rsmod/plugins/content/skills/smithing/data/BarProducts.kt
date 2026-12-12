@@ -48,6 +48,8 @@ enum class BarProducts(
      */
     BRONZE_DART_TIPS(BarType.BRONZE, SmithingType.TYPE_DART_TIPS, Items.BRONZE_DART_TIP, 4),
 
+    BRONZE_JAVELIN_TIPS(BarType.BRONZE, SmithingType.TYPE_JAVELIN_TIPS, Items.BRONZE_JAVELIN_TIPS, 6),
+
     /**
      * Bronze Nails
      */
@@ -174,6 +176,8 @@ enum class BarProducts(
      * Iron Dart Tips
      */
     IRON_DART_TIPS(BarType.IRON, SmithingType.TYPE_DART_TIPS, 820, 19),
+
+    IRON_JAVELIN_TIPS(BarType.IRON, SmithingType.TYPE_JAVELIN_TIPS, Items.IRON_JAVELIN_TIPS, 21),
 
     /**
      * Iron Nails
@@ -304,6 +308,8 @@ enum class BarProducts(
      * Steel Dart Tips
      */
     STEEL_DART_TIPS(BarType.STEEL, SmithingType.TYPE_DART_TIPS, Items.STEEL_DART_TIP, 34),
+
+    STEEL_JAVELIN_TIPS(BarType.STEEL, SmithingType.TYPE_JAVELIN_TIPS, Items.STEEL_JAVELIN_TIPS, 36),
 
     /**
      * Steel Nails
@@ -445,6 +451,8 @@ enum class BarProducts(
      */
     MITHRIL_DART_TIPS(BarType.MITHRIL, SmithingType.TYPE_DART_TIPS, 822, 54),
 
+    MITHRIL_JAVELIN_TIPS(BarType.MITHRIL, SmithingType.TYPE_JAVELIN_TIPS, Items.MITHRIL_JAVELIN_TIPS, 56),
+
     /**
      * Mithril Nails
      */
@@ -575,6 +583,8 @@ enum class BarProducts(
      */
     ADAMANT_DART_TIPS(BarType.ADAMANT, SmithingType.TYPE_DART_TIPS, 823, 74),
 
+    ADAMANT_JAVELIN_TIPS(BarType.ADAMANT, SmithingType.TYPE_JAVELIN_TIPS, Items.ADAMANT_JAVELIN_TIPS, 76),
+
     /**
      * Adamant Nails
      */
@@ -699,6 +709,8 @@ enum class BarProducts(
      * Rune Dart Tips
      */
     RUNITE_DART_TIPS(BarType.RUNITE, SmithingType.TYPE_DART_TIPS, 824, 89),
+
+    RUNITE_JAVELIN_TIPS(BarType.RUNITE, SmithingType.TYPE_JAVELIN_TIPS, Items.RUNE_JAVELIN_TIPS, 91),
 
     /**
      * Rune Nails
