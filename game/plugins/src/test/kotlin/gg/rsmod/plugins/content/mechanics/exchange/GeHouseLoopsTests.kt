@@ -4,6 +4,12 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.items.AncientArtifacts
+import gg.rsmod.plugins.content.items.combine.CombinationData
+import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
+import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
+import gg.rsmod.plugins.content.items.osrs.PoweredStaves
+import gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +17,77 @@ import kotlin.test.assertTrue
 
 /** TRIDENT-FULL-ARBITRAGE: no instant item conversion gains gold through the house. */
 class GeHouseLoopsTests {
+    @Test
+    fun `every revenant ether dismantle has a house floor`() {
+        val weapons = listOf(Items.CRAWS_BOW_U, Items.VIGGORAS_CHAINMACE_U, Items.THAMMARONS_SCEPTRE_U, Items.THAMMARONS_SCEPTRE_AU)
+        val refunds = weapons.associateWith { 7_500 } + (Items.BRACELET_OF_ETHEREUM_UNCHARGED to 250)
+        for ((item, amount) in refunds) {
+            val ether = GeHouseQuote(300, 299)
+            val quote = GeHouseLoops.bound(item, GeHouseQuote(1, 1)) { id -> ether.takeIf { id == Items.REVENANT_ETHER } }
+            assertEquals(amount * ether.bid, quote.ask, "ether refund for item $item")
+            assertEquals(1, quote.bid, "dismantling is one-way")
+        }
+    }
+
+    @Test
+    fun `reviewed plugin conversions retain their house price bounds`() {
+        fun verify(whole: Int, parts: Map<Int, Int>, makes: Boolean = false, breaks: Boolean = false) {
+            assertTrue(
+                GeHouseLoops.routesOf(whole).any {
+                    it.parts == parts && it.amount == 1 && (!makes || it.makes) && (!breaks || it.breaks)
+                },
+                "Missing house rule for item $whole and parts $parts (make=$makes, break=$breaks)",
+            )
+        }
+        for (recipe in CombinationData.values) {
+            verify(recipe.resultItem, recipe.items.associateWith { recipe.quantities[it] ?: 1 }, makes = true)
+        }
+        for ((trident, toxic) in PoweredStaves.TOXIC_UPGRADE) {
+            verify(toxic, mapOf(trident to 1, Items.MAGIC_FANG to 1), makes = true, breaks = true)
+        }
+        for (kit in OsrsOrnamentKits.ALL) {
+            verify(kit.ornamented, mapOf(kit.base to 1, kit.kit to 1), makes = true, breaks = true)
+        }
+        for (kit in OsrsOrnamentKits.CONSUMED) {
+            verify(kit.ornamented, mapOf(kit.base to 1, kit.kit to 1), makes = true, breaks = kit.returnsKit)
+            if (!kit.returnsKit) verify(kit.ornamented, mapOf(kit.base to 1), breaks = true)
+        }
+        for ((armour, seed) in CrystalEquipment.REVERT_SEED) {
+            verify(armour, mapOf(seed to CrystalEquipment.revertSeedCount(armour)), breaks = true)
+        }
+        for (item in listOf(Items.MAGIC_FANG, Items.TANZANITE_FANG, Items.TOXIC_BLOWPIPE_EMPTY, Items.SERPENTINE_VISAGE, Items.SERPENTINE_HELM_UNCHARGED)) {
+            verify(item, mapOf(Items.ZULRAHS_SCALES to 20_000), breaks = true)
+        }
+        verify(Items.TOXIC_BLOWPIPE_EMPTY, mapOf(Items.TANZANITE_FANG to 1), makes = true)
+        verify(Items.SERPENTINE_HELM_UNCHARGED, mapOf(Items.SERPENTINE_VISAGE to 1), makes = true)
+        verify(Items.NEITIZNOT_FACEGUARD, mapOf(Items.HELM_OF_NEITIZNOT to 1, Items.BASILISK_JAW to 1), makes = true, breaks = true)
+        verify(Items.VENATOR_BOW_UNCHARGED, mapOf(Items.VENATOR_SHARD to 5), makes = true)
+        verify(Items.VOIDWAKER, mapOf(Items.VOIDWAKER_BLADE to 1, Items.VOIDWAKER_HILT to 1, Items.VOIDWAKER_GEM to 1, Items.COINS_995 to 500_000), makes = true)
+        verify(Items.SCORCHING_BOW, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.MAGIC_LONGBOW_U to 1), makes = true)
+        verify(Items.PURGING_STAFF, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.IRON_BAR to 1, Items.BATTLESTAFF to 1), makes = true)
+        verify(Items.EMBERLIGHT, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.ARCLIGHT to 1), makes = true)
+        for (item in listOf(Items.SCORCHING_BOW, Items.PURGING_STAFF, Items.EMBERLIGHT)) {
+            verify(item, mapOf(Items.TORMENTED_SYNAPSE to 1), breaks = true)
+        }
+        for (helm in EnchantedHeadgear.rows) {
+            verify(helm.charged, mapOf(helm.enchanted to 1), makes = true, breaks = true)
+            if (helm.enchanted != helm.base) {
+                verify(helm.enchanted, mapOf(helm.base to 1), makes = true, breaks = true)
+                verify(helm.charged, mapOf(helm.base to 1), makes = true, breaks = true)
+            }
+        }
+        for ((regular, autocast) in listOf(
+            Items.THAMMARONS_SCEPTRE_U to Items.THAMMARONS_SCEPTRE_AU,
+            Items.ACCURSED_SCEPTRE_U to Items.ACCURSED_SCEPTRE_AU,
+        )) {
+            verify(regular, mapOf(autocast to 1), makes = true, breaks = true)
+            verify(autocast, mapOf(regular to 1), makes = true, breaks = true)
+        }
+        for (artefact in AncientArtifacts.values()) {
+            assertEquals(artefact.value, GeHousePricing.quote(ItemDef(artefact.itemId), world = null, seed = 1).ask)
+        }
+    }
+
     @Test
     fun `neither Accursed sceptre mode pays for making or dismantling around a swap`() {
         val parts =
@@ -23,6 +100,22 @@ class GeHouseLoopsTests {
             val quote = GeHouseLoops.bound(id, GeHouseQuote(1_751_503, 1_751_503)) { parts[it] }
             assertEquals(1_928_484, quote.ask)
             assertEquals(1_748_598, quote.bid)
+        }
+    }
+
+    @Test
+    fun `buying a cheap Armadyl helm variant cannot pay through Pikkupstix`() {
+        val enchanted = GeHouseQuote(20_000, 20_000)
+        val base = GeHouseQuote(8_089_883, 8_089_883)
+        for (item in listOf(Items.ARMADYL_HELMET_E, Items.ARMADYL_HELMET_CHARGED)) {
+            val quote = GeHouseLoops.bound(item, enchanted) { id ->
+                when (id) {
+                    Items.ARMADYL_HELMET -> base
+                    Items.ARMADYL_HELMET_E -> enchanted
+                    else -> null
+                }
+            }
+            assertEquals(base.bid, quote.ask)
         }
     }
 

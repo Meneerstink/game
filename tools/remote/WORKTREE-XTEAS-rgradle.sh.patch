@@ -1,0 +1,15 @@
+--- a/rgradle.sh
++++ b/rgradle.sh
+@@ -209,7 +209,11 @@
+ # NEWPLAYER-FOUNDATION-ROOD/02 (07-12): data/xteas/xteas.json (de openbare 667-kaartsleutels, geen geheim) staat in .gitignore en zit
+ # dus niet in de momentopname; NewPlayerFoundationTests (kaartfixture) was op rb daardoor 30/31. Per werkmap meesturen; rbuild's
+ # 'git clean -fd' (zonder -x) laat het genegeerde bestand daar staan.
+-XSRC="$TOP/data/xteas/xteas.json"
++XSRC=/c/RSPS/game/game/data/xteas/xteas.json
++# Prefer a worktree copy if it exists and is newer than the main checkout.
++if [ -f "$TOP/data/xteas/xteas.json" ] && [ "$TOP/data/xteas/xteas.json" -nt "$XSRC" ]; then
++    XSRC="$TOP/data/xteas/xteas.json"
++fi
+ XSTAMP="/c/RSPS/tools/remote/.xteas-synced-$(echo "$RDIR" | sha1sum | cut -c1-8)"
+ if [ -f "$XSRC" ]; then
+     XFP=$(sha1sum "$XSRC" | cut -c1-40)

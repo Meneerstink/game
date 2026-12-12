@@ -1,0 +1,117 @@
+--- a/bug.py
++++ b/bug.py
+@@ -1391,34 +1391,72 @@
+     uitvoer('HUIDIGE OPDRACHT: ' + m['opdracht'])
+ 
+ 
++def live_git(*args):
++    try:
++        return subprocess.run(['git', '-C', os.path.join(ROOT, 'game', 'game'), *args],
++                              capture_output=True, text=True, timeout=10)
++    except (OSError, subprocess.TimeoutExpired):
++        return None
++
++
++def live_commit(ref):
++    result = live_git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}')
++    return result.stdout.strip() if result is not None and result.returncode == 0 else None
++
++
++LIVE_SHA = re.compile(r'(?<![\w/-])[0-9a-f]{7,40}(?![\w/-])', re.IGNORECASE)
++
++
+ def cmd_live(a):
+     m = meta_lees()
+     m['live'] = schoon(a.tekst)
+-    # MULTI-AGENT-SLIM/02: wat in deze ronde live ging, gaat van de live-klaarlijst af (--houd ID,ID = bleef liggen)
+-    houd = set(x.strip().upper() for x in (getattr(a, 'houd', None) or '').split(',') if x.strip())
+-    klaar = m.get('klaar', [])
+-    weg = [k for k in klaar if k['id'].upper() not in houd]
+-    m['klaar'] = [k for k in klaar if k['id'].upper() in houd]
++    houd = {x.strip().upper() for x in (a.houd or '').split(',') if x.strip()}
++    ook = {x.strip().upper() for ids in a.ook for x in ids.split(',') if x.strip()}
++    label = a.tekst.split(maxsplit=1)[0] if a.tekst.strip() else ''
++    if a.commit and not LIVE_SHA.fullmatch(a.commit):
++        raise Weigering('--commit verwacht een git-commit (7-40 hextekens)')
++    release = live_commit(a.commit or (label if LIVE_SHA.fullmatch(label) else 'refs/tags/' + label))
++    if a.commit and not release:
++        raise Weigering('--commit ontbreekt in het server-gitlog: ' + a.commit)
++    wie = a.wie or wie_default()
++    weg, blijft, naar_live = [], [], []
++    for k in m.get('klaar', []):
++        ident = k['id'].upper()
++        if ident in houd or not os.path.exists(P_REG('bugs', ident + '.txt')):
++            blijft.append(k)
++            continue
++        d = doc_laden(ident)
++        commits = set(LIVE_SHA.findall(k['tekst']))
++        bare_release_date = re.compile(r'^\d{8}$')
++        commits = {sha for sha in commits if not bare_release_date.fullmatch(sha) or live_commit(sha)}
++        if commits:
++            aanwezig = bool(release) and all(
++                (result := live_git('merge-base', '--is-ancestor', sha, release)) is not None
++                and result.returncode == 0 for sha in commits)
++        else:
++            aanwezig = ident in ook and bool(re.search(r'\b(cache|client)\b', k['tekst'], re.IGNORECASE))
++        testers = d.testers() if risico(d) else []
++        if not aanwezig or (risico(d) and (not testers or testers[-1][2] != 'PASS')):
++            blijft.append(k)
++            continue
++        weg.append(k)
++        d.log(wie, 'LIVE in %s (van de live-klaarlijst: %s)' % (m['live'][:80], k['tekst'][:160]))
++        ps = d.punten()
++        if ps and all(p.st in ('AF', 'BEWUST-ZO', 'VERVALT') for p in ps) and d.status in ('OPEN', 'BEZIG'):
++            d['STATUS'] = 'LIVE'
++            d['CLAIM'] = '-'
++            naar_live.append(d.id)
++        d.bewaar()
++    m['klaar'] = blijft
+     meta_schrijf(m)
+-    wie = a.wie or wie_default()
+-    naar_live = []
+-    for k in weg:
+-        if os.path.exists(P_REG('bugs', k['id'] + '.txt')):
+-            d = doc_laden(k['id'])
+-            d.log(wie, 'LIVE in %s (van de live-klaarlijst: %s)' % (m['live'][:80], k['tekst'][:160]))
+-            ps = d.punten()
+-            # OMGOOIEN 11-12: alle punten af + live = status LIVE (van de werklijst af); AF na zijn 10 sec of LIVE_DAGEN dagen
+-            if ps and all(p.st in ('AF', 'BEWUST-ZO', 'VERVALT') for p in ps) and d.status in ('OPEN', 'BEZIG'):
+-                d['STATUS'] = 'LIVE'
+-                d['CLAIM'] = '-'
+-                naar_live.append(d.id)
+-            d.bewaar()
+     ververs()
+     uitvoer('LIVE NU: ' + m['live'])
+     if weg:
+         uitvoer('van de live-klaarlijst af: ' + ', '.join(k['id'] for k in weg))
+     if naar_live:
+         uitvoer('status LIVE (alle punten af; AF na zijn 10 sec of %d dagen zonder klacht): %s' % (LIVE_DAGEN, ', '.join(naar_live)))
++    if blijft and not release:
++        uitvoer('Release-commit onbekend. Geef de gebouwde commit met --commit of gebruik een release-tag.')
+     if m['klaar']:
+         uitvoer('blijft op de live-klaarlijst: ' + ', '.join(k['id'] for k in m['klaar']))
+ 
+@@ -2181,10 +2219,10 @@
+         if 'GPT-B: T-4' not in lees(P_CENTRALE()):
+             fouten.append('CENTRALE-kop mist de GPT-rij')
+         run(0, 'gpt-rij')
+-        run(0, 'klaar', 'T-4', 'tak x commit abc', '--bewijs', 'KnopTest groen + foto', '--afh', 'geen andere vensters')
++        run(0, 'klaar', 'T-4', 'cache tx-20261212-120000', '--bewijs', 'KnopTest groen + foto', '--afh', 'geen andere vensters')
+         if doc_laden('T-4').punten()[0].st != 'AF':
+             fouten.append('klaar --bewijs zet het open punt niet op AF')
+-        out = run(0, 'live', 'release-zelftest')
++        out = run(0, 'live', 'release-zelftest', '--ook', 'T-4')
+         if doc_laden('T-4').status != 'LIVE' or 'T-4' not in out:
+             fouten.append('live zet een item met alle punten af niet op LIVE')
+         if 'LIVE, KIJK 10 SEC - 1: T-4' not in lees(P_CENTRALE()):
+@@ -2321,7 +2359,9 @@
+     s.add_argument('--punt', action='append', help='nieuw punt (mag vaker)')
+     s = sub('top', 'vlag TOP'); s.add_argument('id'); s.add_argument('--uit', action='store_true')
+     s = sub('opdracht', 'HUIDIGE OPDRACHT'); s.add_argument('tekst')
+-    s = sub('live', 'LIVE NU (haalt de live-klaarlijst leeg)'); s.add_argument('tekst')
++    s = sub('live', 'LIVE NU (alleen git-commits in de release en expliciete cache/clientregels)'); s.add_argument('tekst')
++    s.add_argument('--commit', help='gebouwde server-commit als het release-id geen git-tag is')
++    s.add_argument('--ook', action='append', default=[], help='cache/client-ID zonder commit in deze release (herhaalbaar of ID,ID)')
+     s.add_argument('--houd', help='ID,ID die NIET mee live gingen en op de klaarlijst blijven')
+     s = sub('klaar', 'live-klaarlijst: klaar <ID> "<branch/commits | cache-tx | client | testen>" | zonder argumenten = lijst')
+     s.add_argument('id', nargs='?'); s.add_argument('tekst', nargs='?'); s.add_argument('--weg')

@@ -1,0 +1,27 @@
+--- a/rgradle.sh
++++ b/rgradle.sh
+@@ -72,6 +72,16 @@
+ stop_local_kotlin_daemon() {
+     powershell -NoProfile -Command "\$o = @(Get-CimInstance Win32_Process -Filter \"Name='java.exe'\"); if (-not (\$o | Where-Object { \$_.CommandLine -match 'GradleWrapperMain|GradleDaemon|GradleMain' })) { \$o | Where-Object { \$_.CommandLine -match 'KotlinCompileDaemon' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force; 'Kotlin-daemon gestopt: ' + \$_.ProcessId } }" 2>/dev/null | tr -d '\r' | sed 's/^/[rgradle] /'
+ }
++check_local_game_kotlin_module() {
++    local module="$TOP/game/build/classes/kotlin/main/META-INF/game.kotlin_module" bytes
++    [ -f "$module" ] || return 0
++    bytes=$(wc -c < "$module") || return 0
++    if [ "$bytes" -lt 1024 ] &&
++       { ! grep -aqF 'TimersKt' "$module" || ! grep -aqF 'AttributesKt' "$module"; }; then
++        say "KOTLIN-MODULE-AFGEKAPT: game.kotlin_module is $bytes bytes en mist TimersKt of AttributesKt."
++        say "Herstel vanuit deze werkmap: RGRADLE_LOCAL=1 bash /c/RSPS/tools/remote/rgradle.sh -Pkotlin.incremental=false :game:clean :game:plugins:compileKotlin"
++    fi
++}
+ local_build() {
+     if [ "${RGRADLE_NOFALLBACK:-0}" = 1 ]; then say "$1 -> NIET lokaal (RGRADLE_NOFALLBACK)"; exit 3; fi
+     say "$1 -> lokaal bouwen (geen blijvende daemons: RAM van deze laptop, WACHTEN-2311)"
+@@ -86,6 +96,7 @@
+     ./gradlew --no-daemon "-Dorg.gradle.jvmargs=-Xms256m -Xmx3g -XX:MaxMetaspaceSize=1g" \
+         -Pkotlin.compiler.execution.strategy=daemon -Pkotlin.daemon.jvmargs=-Xmx3g "${LARGS[@]}"
+     LRC=$?
++    check_local_game_kotlin_module
+     stop_local_kotlin_daemon
+     exit $LRC
+ }

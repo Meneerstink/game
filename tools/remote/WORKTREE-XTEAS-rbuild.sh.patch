@@ -1,0 +1,13 @@
+--- a/rbuild.sh
++++ b/rbuild.sh
+@@ -80,6 +80,10 @@
+ if [ "$RDIR" != "/c/RSPS/game/game" ] && ls /c/RSPS/game/game/data/cache/main_file_cache.* >/dev/null 2>&1; then
+     mkdir -p data/cache && cp -pu /c/RSPS/game/game/data/cache/main_file_cache.* data/cache/ || echo "[rbuild] cache naar werkmap kopieren mislukt"
+ fi
++# A build snapshot omits the public map keys. A fresh worktree uses the synchronized copy.
++if [ "$RDIR" != "/c/RSPS/game/game" ] && [ -f /c/RSPS/game/game/data/xteas/xteas.json ]; then
++    mkdir -p data/xteas && cp -pu /c/RSPS/game/game/data/xteas/xteas.json data/xteas/ || echo "[rbuild] xteas.json naar werkmap kopieren mislukt"
++fi
+ touch .git/rb-start
+ # 24-11 23:4x (eigenaar 'werklaptop volle kracht'): workers staan daar al op 12 (~/.gradle/gradle.properties); de tests liepen op 1 JVM.
+ # Twee test-JVMs (elk Xmx4g, game/plugins/build.gradle) alleen als er >= 9500 MB vrij is EN deze build de enige is (bouwplek 1) en
