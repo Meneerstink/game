@@ -17,4 +17,13 @@ class RuneAmountTests {
             assertEquals(20, Rune.AIR.getAmount(level = 11, player = player, essUsed = 10))
         }
     }
+    @Test
+    fun `astral law and death double exactly at their OSRS levels`() {
+        val player = mockk<Player>()
+        for ((rune, doubleLevel) in listOf(Rune.ASTRAL to 82, Rune.LAW to 95, Rune.DEATH to 99)) {
+            assertEquals(10, rune.getAmount(doubleLevel - 1, player, 10), rune.name)
+            assertEquals(20, rune.getAmount(doubleLevel, player, 10), rune.name)
+            assertEquals(20, rune.getAmount(104, player, 10), rune.name)
+        }
+    }
 }
