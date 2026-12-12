@@ -127,7 +127,7 @@ object RunecraftAction {
         preCraft(it)
 
         val inventory = player.inventory
-        val essence = inventory.filter { it != null }.map { it?.id!! }.first { rune.essence.contains(it) }
+        val essence = inventory.filterNotNull().firstOrNull { it.id in rune.essence }?.id ?: return
         val essAmount = inventory.getItemCount(essence)
         val transaction = inventory.remove(item = essence, amount = essAmount)
 
@@ -137,6 +137,7 @@ object RunecraftAction {
 
         if (transaction.hasSucceeded()) {
             val made = player.inventory.add(rune.id, count)
+            if (made.hasSucceeded() && rune == Rune.BLOOD) BloodEssence.grantBonus(player, transaction.completed)
             if (made.hasSucceeded() && rune == Rune.NATURE) ClueTasks.succeeded(player, ClueTasks.Action.NATURE_RUNE)
             player.addXp(Skills.RUNECRAFTING, rune.xp * essAmount)
             // OSRS Wiki Rift guardian: the pet rolls per essence, in the altar's colour; a following rift guardian takes that colour.
