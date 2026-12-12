@@ -1,7 +1,9 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear
 import gg.rsmod.plugins.content.items.combine.CombinationData
+import gg.rsmod.plugins.content.items.osrs.Blowpipe
 import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
 import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
@@ -108,6 +110,13 @@ object GeHouseLoops {
         routes += Route(Items.URSINE_CHAINMACE_U, partsOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO), breaks = true, makes = true)
         routes += Route(Items.WEBWEAVER_BOW_U, partsOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS), breaks = true, makes = true)
         routes += Route(Items.TOXIC_STAFF_UNCHARGED, partsOf(Items.STAFF_OF_THE_DEAD, Items.MAGIC_FANG), breaks = true, makes = true)
+        routes += Route(Items.BRACELET_OF_ETHEREUM_UNCHARGED, mapOf(Items.REVENANT_ETHER to RevenantGear.DISMANTLE_ETHER), breaks = true, makes = false)
+        // The raw fang and visage can be broken down into scales. A chisel is reused when carving.
+        for (item in listOf(Items.MAGIC_FANG, Items.SERPENTINE_VISAGE)) {
+            routes += Route(item, mapOf(Items.ZULRAHS_SCALES to Blowpipe.DISMANTLE_SCALES), breaks = true, makes = false)
+        }
+        routes += Route(Items.TOXIC_BLOWPIPE_EMPTY, mapOf(Items.TANZANITE_FANG to 1), breaks = false, makes = true)
+        routes += Route(Items.SERPENTINE_HELM_UNCHARGED, mapOf(Items.SERPENTINE_VISAGE to 1), breaks = false, makes = true)
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
             routes += Route(kit.ornamented, partsOf(kit.base, kit.kit), breaks = true, makes = true)
