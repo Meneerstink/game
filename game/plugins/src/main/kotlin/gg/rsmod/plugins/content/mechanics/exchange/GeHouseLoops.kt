@@ -5,8 +5,11 @@ import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear
 import gg.rsmod.plugins.content.items.combine.CombinationData
 import gg.rsmod.plugins.content.items.osrs.Blowpipe
 import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
+import gg.rsmod.plugins.content.items.osrs.Demonbane
 import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
+import gg.rsmod.plugins.content.items.osrs.RevenantBows
+import gg.rsmod.plugins.content.items.osrs.VenatorBow
 
 /**
  * TRIDENT-FULL-ARBITRAGE (found 2026-11-25, N537 step 3b): the house deals every item at its own fixed OSRS price, so an
@@ -110,13 +113,31 @@ object GeHouseLoops {
         routes += Route(Items.URSINE_CHAINMACE_U, partsOf(Items.VIGGORAS_CHAINMACE_U, Items.CLAWS_OF_CALLISTO), breaks = true, makes = true)
         routes += Route(Items.WEBWEAVER_BOW_U, partsOf(Items.CRAWS_BOW_U, Items.FANGS_OF_VENENATIS), breaks = true, makes = true)
         routes += Route(Items.TOXIC_STAFF_UNCHARGED, partsOf(Items.STAFF_OF_THE_DEAD, Items.MAGIC_FANG), breaks = true, makes = true)
+        // Dismantling the original revenant weapons and bracelet destroys the item and returns a fixed quantity of ether.
+        for (weapon in listOf(Items.CRAWS_BOW_U, Items.VIGGORAS_CHAINMACE_U, Items.THAMMARONS_SCEPTRE_U, Items.THAMMARONS_SCEPTRE_AU)) {
+            routes += Route(weapon, mapOf(Items.REVENANT_ETHER to RevenantBows.CRAWS_DISMANTLE_ETHER), breaks = true, makes = false)
+        }
         routes += Route(Items.BRACELET_OF_ETHEREUM_UNCHARGED, mapOf(Items.REVENANT_ETHER to RevenantGear.DISMANTLE_ETHER), breaks = true, makes = false)
-        // The raw fang and visage can be broken down into scales. A chisel is reused when carving.
-        for (item in listOf(Items.MAGIC_FANG, Items.SERPENTINE_VISAGE)) {
+        // Zulrah drops and their empty equipment can be broken down into scales. A chisel is reused when carving.
+        for (item in listOf(Items.MAGIC_FANG, Items.TANZANITE_FANG, Items.TOXIC_BLOWPIPE_EMPTY, Items.SERPENTINE_VISAGE, Items.SERPENTINE_HELM_UNCHARGED)) {
             routes += Route(item, mapOf(Items.ZULRAHS_SCALES to Blowpipe.DISMANTLE_SCALES), breaks = true, makes = false)
         }
         routes += Route(Items.TOXIC_BLOWPIPE_EMPTY, mapOf(Items.TANZANITE_FANG to 1), breaks = false, makes = true)
         routes += Route(Items.SERPENTINE_HELM_UNCHARGED, mapOf(Items.SERPENTINE_VISAGE to 1), breaks = false, makes = true)
+        routes += Route(Items.NEITIZNOT_FACEGUARD, partsOf(Items.HELM_OF_NEITIZNOT, Items.BASILISK_JAW), breaks = true, makes = true)
+        routes += Route(Items.VENATOR_BOW_UNCHARGED, mapOf(Items.VENATOR_SHARD to VenatorBow.SHARDS_PER_BOW), breaks = false, makes = true)
+        routes += Route(
+            Items.VOIDWAKER,
+            mapOf(Items.VOIDWAKER_HILT to 1, Items.VOIDWAKER_BLADE to 1, Items.VOIDWAKER_GEM to 1, Items.COINS_995 to 500_000),
+            breaks = false,
+            makes = true,
+        )
+        for (weapon in Demonbane.SYNAPSE_PRODUCTS.keys) {
+            routes += Route(weapon, mapOf(Items.TORMENTED_SYNAPSE to 1), breaks = true, makes = false)
+        }
+        routes += Route(Items.SCORCHING_BOW, partsOf(Items.TORMENTED_SYNAPSE, Items.MAGIC_LONGBOW_U), breaks = false, makes = true)
+        routes += Route(Items.PURGING_STAFF, partsOf(Items.TORMENTED_SYNAPSE, Items.IRON_BAR, Items.BATTLESTAFF), breaks = false, makes = true)
+        routes += Route(Items.EMBERLIGHT, partsOf(Items.TORMENTED_SYNAPSE, Items.ARCLIGHT), breaks = false, makes = true)
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
             routes += Route(kit.ornamented, partsOf(kit.base, kit.kit), breaks = true, makes = true)
