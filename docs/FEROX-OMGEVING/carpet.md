@@ -1,0 +1,7 @@
+﻿# SPELER-20261210-3
+
+Op (3141,3635) staat vloerobject 62540 (OSRS 17994), met 667-model 1923 (OSRS 17646). Het vloeroppervlak onder het tapijt is vlak. Twee driehoeken met tekenprioriteit 0 vormen de achtergrond. De tien detaildriehoeken met tekenprioriteit 1 vallen binnen die achtergrond en liggen allemaal op dezelfde hoogte Y -8. De 667-hardwaretekenaar gebruikt een dieptebuffer voor de ondoorzichtige vlakken. De softwaretekenaar houdt rekening met de tekenprioriteit.
+
+De bestaande OsrsDecalLiftTool scheidt de lagen. Met de reeds gebouwde game-jars op het classpath voert `gg.rsmod.game.tools.importer.OsrsDecalLiftTool plan 1923` de transactievoorcontrole uit. De dry-run vond één model en verplaatste 14 vertices van tien detaildriehoeken één modelelement omhoog. De integrale cachemeting `carpet.jsh` controleert de oude en geplande SHA-1 in beide caches, de bytegetrouwe modelcodec, de opheffing van de overlap en het gebruik van het model. De bulkoptie zonder model-ID valt buiten deze kaart.
+
+De modelindex noemt alleen de rol vloerobject. De definitiemeting vond alleen object 62540. In beide caches komen zes plaatsingen voor op x 3141–3142 en z 3634–3636, allemaal in Ferox-regio 12600. Per cache waren 3365 locatiearchieven leesbaar. Van 187 archieven ontbrak toegang tot de inhoud. De oorspronkelijke import koppelt model 1923 uitsluitend aan dit Ferox-model. De cachetransactie is voorbereid tot en met de dry-run en heeft nog geen transactie-ID.
