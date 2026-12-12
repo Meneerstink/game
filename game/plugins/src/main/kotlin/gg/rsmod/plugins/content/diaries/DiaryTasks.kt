@@ -761,7 +761,7 @@ object DiaryTasks {
         t(DE, Tier.EASY, 4, "Enter the Desert with a set of Desert robes equipped.",
             Enter(DESERT) { equipped(it, "desert shirt") && equipped(it, "desert robe") })
         t(DE, Tier.EASY, 5, "Kill a Vulture.", Kill(s("Vulture")))
-        t(DE, Tier.EASY, 6, "Have the Nardah Herbalist clean a Herb for you.", Talk(s("Zahur")))
+        t(DE, Tier.EASY, 6, "Have the Nardah Herbalist clean a Herb for you.", Ev("zahur:clean"))
         t(DE, Tier.EASY, 7, "Kill a Kalphite Worker in the Kalphite Hive.", Kill(s("Kalphite worker"), KALPHITE_HIVE),
             osrs = "Collect 5 Potato Cactus from the Kalphite Hive.")
         t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Talk(s("Simon Templeton")))
