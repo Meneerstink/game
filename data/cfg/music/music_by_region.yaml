@@ -3064,3 +3064,8 @@ scorpia_dances:
   index: 1031
   areas:
     - region: 12961
+# REGIO-25600-MUZIEK: the Mimic room is copied from relocated source square 4160.
+box_of_delights:
+  index: 1032
+  areas:
+    - region: 4160
