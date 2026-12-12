@@ -321,6 +321,8 @@ object DeathsOfficeInterfaceImportTool {
          */
         val onClick: List<Int> = emptyList(),
         val onClickRepeat: List<Int> = emptyList(),
+        /** Menu option hook (slot 9, same shape as [onLoad]): the client lists the [ops] and runs the script itself, no server events. */
+        val onOp: List<Int> = emptyList(),
         /** Graphic drawn mirrored left-right (the OSRS tab pieces reuse one sprite for both sides). */
         val hflip: Boolean = false,
         /** Graphic drawn upside down (OSRS flipV: the keybinding dropdown's down arrow is its up arrow, sprite 316, flipped). */
@@ -443,6 +445,7 @@ object DeathsOfficeInterfaceImportTool {
         hooks[0] = c.onLoad
         hooks[1] = c.onMouseOver
         hooks[2] = c.onMouseLeave
+        hooks[9] = c.onOp
         hooks[11] = c.onClick
         hooks[12] = c.onClickRepeat
         hooks.forEach { hook ->
