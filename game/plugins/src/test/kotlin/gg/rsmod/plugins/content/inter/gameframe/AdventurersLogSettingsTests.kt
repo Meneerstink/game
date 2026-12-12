@@ -5,15 +5,18 @@ import gg.rsmod.game.DevContext
 import gg.rsmod.game.GameContext
 import gg.rsmod.game.Server
 import gg.rsmod.game.message.Message
+import gg.rsmod.game.message.impl.IfOpenSubMessage
 import gg.rsmod.game.message.impl.IfSetHideMessage
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.game.model.interf.DisplayMode
+import gg.rsmod.game.model.interf.InterfaceSet
 import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.game.plugin.Plugin
 import gg.rsmod.game.plugin.PluginRepository
 import gg.rsmod.game.tools.importer.InterfaceHookProbeTool
+import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.plugins.api.ext.openInterface
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -29,21 +32,21 @@ import java.nio.file.Paths
  * N123 (owner 2026-10-11 "ALLES van Dungeoneering volledig verwijderen"): the Adventurer's Log settings page 623 must not offer
  * a row for removed content. Class, read from the cache rather than a hand list: EVERY `Toggle On/Off` switch of 623 (a GRAPHIC
  * whose onVarTransmit hook is clientscript 4732(component, bit)) with its label (the TEXT component right after it). A switch
- * whose label names Dungeoneering is hidden - switch and label - every time the page is opened from the Options tab and has no
+ * whose label names Dungeoneering is hidden - switch and label - every time the page is mounted and has no
  * server handler; every other switch is visible and flips exactly its own cache bit of varp 2396 (owner 2026-10-04 032152).
- * Runs the real compiled settings_tab.plugin.kts (scripts/build/classes), so it also proves the Options tab button wiring.
+ * Runs the real compiled settings_tab.plugin.kts, which registers the switch handlers and the pane mount hook.
  */
 class AdventurersLogSettingsTests {
     private class Captured {
-        val hides = mutableListOf<IfSetHideMessage>()
+        val messages = mutableListOf<Message>()
     }
 
     private fun player(captured: Captured): Player {
         val player = mockk<Player>(relaxed = true)
-        every { player.interfaces.displayMode } returns DisplayMode.FIXED
+        every { player.interfaces } returns InterfaceSet(mockk(relaxed = true))
         every { player.varps } returns VarpSet(setOf(VARP))
         every { player.write(*anyVararg<Message>()) } answers {
-            firstArg<Array<Message>>().forEach { message -> if (message is IfSetHideMessage) captured.hides += message }
+            captured.messages.addAll(firstArg<Array<Message>>())
         }
         return player
     }
@@ -58,7 +61,12 @@ class AdventurersLogSettingsTests {
     }
 
     private fun hidden623(captured: Captured): List<Pair<Int, Boolean>> =
-        captured.hides.filter { it.hash ushr 16 == INTERFACE }.map { (it.hash and 0xFFFF) to it.hidden }
+        captured.messages.filterIsInstance<IfSetHideMessage>().filter { it.hash ushr 16 == INTERFACE }.map { (it.hash and 0xFFFF) to it.hidden }
+
+    private fun mount(player: Player) {
+        assertFalse("the removed All Settings button has no handler", buttons.containsKey((261 shl 16) or 18))
+        player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
+    }
 
     @Test
     fun `N123 class - every 623 switch whose cache label names Dungeoneering is hidden with its label on every open`() {
@@ -68,8 +76,10 @@ class AdventurersLogSettingsTests {
         val captured = Captured()
         val player = player(captured)
         repeat(3) { attempt ->
-            captured.hides.clear()
-            click(player, 261, 18)
+            captured.messages.clear()
+            mount(player)
+            val opened = captured.messages.firstOrNull() as? IfOpenSubMessage
+            assertEquals("open #${attempt + 1}: mount packet precedes the hidden rows", INTERFACE, opened?.component)
             val hides = hidden623(captured)
             assertEquals("open #${attempt + 1}: components of 623 hidden after the page is mounted", expected.map { it to true }, hides.sortedBy { it.first })
         }
@@ -102,7 +112,9 @@ class AdventurersLogSettingsTests {
     @Test
     fun `N123 the kept rows are never hidden and the page is still opened as a main-screen modal`() {
         val captured = Captured()
-        click(player(captured), 261, 18)
+        val player = player(captured)
+        mount(player)
+        assertEquals("623 is tracked as the main-screen modal", INTERFACE, player.interfaces.getModal())
         val kept = SWITCHES.keys.filterNot { LABELS.getValue(it).contains("Dungeoneering", ignoreCase = true) }.flatMap { listOf(it, it + 1) }
         assertEquals("kept rows hidden", emptyList<Int>(), hidden623(captured).map { it.first }.filter { it in kept })
         assertFalse("nothing on 623 is un-hidden", hidden623(captured).any { !it.second })
