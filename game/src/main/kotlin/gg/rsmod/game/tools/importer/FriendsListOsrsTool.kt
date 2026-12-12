@@ -82,6 +82,9 @@ object FriendsListOsrsTool {
     const val HEAD_Y = 38
     const val HEAD_H = 9
 
+    /** 'Friends List' over star + 'DMM 345': the star is taller than a font line and covered the title at the default height. */
+    const val TITLE_LINE = 17
+
     /** The world column: 'DMM 345' with its star. A name is cut with '...' where it starts. */
     const val WORLD_W = 66
     const val NAME_W = LIST_W - WORLD_W
@@ -112,7 +115,11 @@ object FriendsListOsrsTool {
             text: String,
         ) {
             b.add(Comp(id, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1, hidden = hidden, onLoad = listOf(init)))
-            b.text(title, 0, 1, 190, 30, id, fonts.b12, text)
+            if (id == FRIENDS) {
+                b.text(title, 0, 0, 190, 2 * TITLE_LINE, id, fonts.b12, text, lineHeight = TITLE_LINE)
+            } else {
+                b.text(title, 0, 1, 190, 30, id, fonts.b12, text)
+            }
         }
 
         fun rings(
@@ -308,7 +315,7 @@ object FriendsListOsrsTool {
         s.set(569, PUSH_INT, 2, push(0))
         s.set(269, PUSH_INT, 0, push(1)) // name: left, centred
         s.set(264, PUSH_STRING, "<col=ffffff>", push("<col=ff9040>"))
-        s.set(163, PUSH_INT, 5, push(0)) // the first row at the top
+        check(s.code[163].int == 5) { "125: first row moved" } // stays 5 px down: the star is taller than a row, at 0 its top was cut off
         // local 16 = name width, local 17 = world width: they came from the draggable divider
         check(s.code[134].toString() == "$POP_LOCAL 16" && s.code[140].toString() == "$POP_LOCAL 17") { "125: widths moved" }
         s.replaceRange(127, 141, listOf(push(NAME_W), Ins(POP_LOCAL, 16), push(WORLD_W), Ins(POP_LOCAL, 17)))
