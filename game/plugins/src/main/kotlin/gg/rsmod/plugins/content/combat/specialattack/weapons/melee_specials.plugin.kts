@@ -152,7 +152,7 @@ SpecialAttacks.register(
 ) {
     val victim = target
     player.animate(OsrsSeq.SLAYER_ABYSSAL_WHIP_ATTACK)
-    victim.graphic(341, 96)
+    victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SP_ATTACK_ABYSSAL_WHIP, 96)
     player.playSound(Sfx.ENERGYDRAIN)
     meleeHit(player, victim, accuracy = 1.25) {
         if (victim is Player) {

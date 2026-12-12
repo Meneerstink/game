@@ -46,6 +46,7 @@ object OsrsGfx {
     const val NGS_SPECIAL = 3025 // OSRS 1996 (Ancient godsword)
     /** DONATOR-WAPENS-CHECK/12: Blood Sacrifice hit on the marked target (batch ags-sacrifice-fx, tx-20261207-200305). */
     const val SPELL_BLOOD_SIPHON_IMPACT = 3531 // OSRS 2003
+    const val SP_ATTACK_ABYSSAL_WHIP = 3532 // OSRS 341
     const val VENATOR_ARROW_LAUNCH = 3026 // OSRS 2289
     const val VENATOR_ARROW_TRAVEL = 3027 // OSRS 2291
     const val WEBWEAVER_LAUNCH = 3028 // OSRS 2354
