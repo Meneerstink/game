@@ -125,6 +125,16 @@ object CombatSuite : Conformance.Suite {
         scenario("damage responses") { damageResponses(run, a, b, arena) }
         scenario("venom") { venom(run, a, b, arena) }
         scenario("scorching burn") { scorchingBurn(run, a, dummy, arena) }
+        // Explicit opt-in: the source caches for the inventory are only available in the tooling workspace.
+        if (only == "gear inventory") scenario("gear inventory") { GearInventory.export(run) }
+        if (only == "gear toxic blowpipe" || only == "blowpipe") scenario("gear toxic blowpipe") {
+            var coverage = emptyMap<Int, String>()
+            try {
+                coverage = with(ToxicBlowpipeProbe(run, a, b, dummy)) { measure() }
+            } finally {
+                GearInventory.export(run, coverage)
+            }
+        }
         // Covered by the deadman domain (DeadmanSuite.kt), not repeated here:
         run.note("death items kept/lost, loot key, skull timing: conform deadman - scenarios death, keys, dupe, skull")
         run.note("multi-way vs single-way attack rules, PJ timer: conform deadman - scenarios single, aoe, familiar")
