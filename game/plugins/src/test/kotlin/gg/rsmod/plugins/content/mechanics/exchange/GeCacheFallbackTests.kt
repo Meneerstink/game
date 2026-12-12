@@ -28,7 +28,7 @@ class GeCacheFallbackTests {
     private val costs = mapOf(70001 to 1000, 70002 to 2300, 70003 to 0, 70004 to Int.MAX_VALUE)
     private val osrsItem = 70005
     private val note = 70006
-    private val definitions = mockk<DefinitionSet>()
+    private val definitions = mockk<DefinitionSet>().also { every { it.getAll(ItemDef::class.java) } returns emptyMap<Int, ItemDef>() }
 
     @BeforeTest
     fun prepare() {

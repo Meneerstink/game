@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
+import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear
 import gg.rsmod.plugins.content.items.combine.CombinationData
@@ -46,11 +47,24 @@ object GeHouseLoops {
         val kind: String = "",
     )
 
-    val ROUTES: List<Route> by lazy { buildRoutes() }
+    private val fixedRoutes: List<Route> by lazy { buildRoutes() }
 
-    private val byWhole: Map<Int, List<Route>> by lazy { ROUTES.groupBy { it.whole } }
+    @Volatile
+    private var repacks: List<Route> = emptyList()
 
-    fun routesOf(itemId: Int): List<Route> = byWhole[itemId] ?: emptyList()
+    @Volatile
+    private var byWhole: Map<Int, List<Route>>? = null
+
+    /** Every conversion; the repackings of [GeRepackRoutes] only after [useDefinitions]. */
+    val ROUTES: List<Route> get() = fixedRoutes + repacks
+
+    /** Dose families and note links come from the item definitions; [GrandExchangeService] calls this before its first quote. */
+    fun useDefinitions(definitions: DefinitionSet) {
+        repacks = GeRepackRoutes.routes(definitions)
+        byWhole = null
+    }
+
+    fun routesOf(itemId: Int): List<Route> = (byWhole ?: ROUTES.groupBy { it.whole }.also { byWhole = it })[itemId] ?: emptyList()
 
     /**
      * [quote] of [itemId] bounded by its routes; [base] gives the unbounded quote of a part (null: not in the house).

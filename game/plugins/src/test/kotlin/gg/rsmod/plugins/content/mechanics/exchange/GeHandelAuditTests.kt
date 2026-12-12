@@ -125,6 +125,7 @@ class GeHandelAuditTests {
             val reason = when {
                 gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(id) -> "sigil: alleen spelershandel"
                 id in store -> "78 Store-item (N115): niet in het huis"
+                id in GeRepackRoutes.NOT_DEALT -> "gratis inhoud naar keuze (GE-HUIS-OVERGIETEN): alleen spelershandel"
                 GePrice.seed(definitions, def) <= 0 -> "geen prijs (N161): OSRS kent hem niet, cachewaarde 0"
                 else -> null
             }

@@ -184,6 +184,7 @@ class GeHouseLoopsTests {
         try {
             val definitions = DefinitionSet()
             definitions.load(library, ItemDef::class.java)
+            GeHouseLoops.useDefinitions(definitions)
             val base = HashMap<Int, GeHouseQuote?>()
             fun baseOf(id: Int): GeHouseQuote? =
                 base.getOrPut(id) {

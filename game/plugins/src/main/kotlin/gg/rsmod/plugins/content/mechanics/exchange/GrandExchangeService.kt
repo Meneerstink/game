@@ -81,6 +81,7 @@ class GrandExchangeService(
     ) {
         definitions = world.definitions
         this.world = world
+        GeHouseLoops.useDefinitions(world.definitions)
         // "buy-limits" (optional service property): the table's path; unit tests run from game/plugins, not the repo root.
         GeBuyLimits.load(
             File(serviceProperties.getOrDefault("buy-limits", GeBuyLimits.DEFAULT_PATH)),
@@ -112,7 +113,7 @@ class GrandExchangeService(
     /** [houseQuote] without the conversion bounds of [GeHouseLoops]. */
     private fun baseHouseQuote(itemId: Int): GeHouseQuote? {
         // Owner 2026-12-07: the house quotes priced items. Store-only items and sigils remain player-traded.
-        if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED ||
+        if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED || itemId in GeRepackRoutes.NOT_DEALT ||
             GrandExchangeInterface.isOrnamentKitOrKitted(itemId)
         ) return null
         if (!GeSystemLiquidity.ALL_ITEMS_AT_GUIDE_PRICE) {
@@ -140,6 +141,7 @@ class GrandExchangeService(
     /** Unit tests: item definitions without booting a server. */
     internal fun useDefinitions(definitions: gg.rsmod.game.fs.DefinitionSet) {
         this.definitions = definitions
+        GeHouseLoops.useDefinitions(definitions)
     }
 
     /** The seed price of [itemId] ([GePrice.seed]), or null without item definitions (unit tests). */
