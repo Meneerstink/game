@@ -1,4 +1,5 @@
-# Begin met Remove roofs op selectief. Herhaal met Remove roofs uit en DAKEN=uit.
+# Begin met Remove roofs op selectief. Schakel dit daarna uit via Graphics Options > Custom.
+# Herhaal met DAKEN=uit en TL_BEGIN=uit, zodat het Min-profiel de instelling niet terugzet.
 NAAM SPELER-20261210-4
 VAR TESTBOT=teamtest1
 SPELER ${TESTBOT}

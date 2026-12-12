@@ -6,4 +6,4 @@ De OSRS-afgeleide Near Reality-donor zet met verborgen daken direct de tekenhoog
 
 De client gebruikt in Ferox de bestaande markering voor echte bovenverdiepingen wanneer selectief Remove roofs actief is. De markering geldt binnen de rechthoek van FeroxImportTool voor een speler en camera op de begane grond. Tegels met vlag 8 blijven beschikbaar op de grondlaag. In `Static294` gaat hetzelfde masker naar de normale en orthografische tekenpaden, vóór de selectie van de tekenaar. De bestaande dakflood blijft voor alle gebieden actief.
 
-Het scenario maakt vier foto's bij (3141,3635,0) en controlefoto's boven in Ferox en bij Kasteel Lumbridge. Start het met selectieve daken en draai het daarna met daken uit en `DAKEN=uit`.
+Het scenario maakt vier foto's bij (3141,3635,0) en controlefoto's boven in Ferox en bij Kasteel Lumbridge. Zet Remove roofs na de eerste run uit via Graphics Options → Custom. Draai het scenario opnieuw met `DAKEN=uit` en `TL_BEGIN=uit`. Het vaste begin van de testrunner zou anders via het Min-profiel selectieve daken opnieuw inschakelen.
