@@ -8997,6 +8997,7 @@
     {"op": "npc_spawn", "id": 15314, "x": 3150, "z": 3512, "level": 0, "type": 10, "rot": 4, "note": "DMM2 Financial Wizard: owner GE relocation; proposed tile, collision check required", "group": 761},
     {"op": "npc_spawn", "id": 15315, "x": 3150, "z": 3514, "level": 0, "type": 10, "rot": 4, "note": "DMM2 Financial Seer: owner GE relocation; proposed tile, collision check required", "group": 762},
     {"op": "npc_remove", "id": 14478, "x": 3168, "z": 3497, "level": 0, "type": 10, "rot": 0, "note": "DMM2 release only: retired Breach Trader after migration/reward destinations reviewed", "group": 763},
-    {"op": "remove", "id": 11448, "x": 3206, "z": 3433, "level": 0, "type": 11, "rot": 3, "note": "SPELER-20261210-14: Xuan's Varrock reward tent", "group": 764}
+    {"op": "remove", "id": 11448, "x": 3206, "z": 3433, "level": 0, "type": 11, "rot": 3, "note": "SPELER-20261210-14: Xuan's Varrock reward tent", "group": 764},
+    {"op": "remove", "id": 46396, "x": 2928, "z": 3323, "level": 0, "type": 10, "rot": 3, "note": "SPELER-20261210-12: unused Falador photo booth", "group": 765}
   ]
 }
