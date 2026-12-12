@@ -7,6 +7,7 @@ import gg.rsmod.game.model.shop.Shop
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.mechanics.shops.ItemCurrency
+import gg.rsmod.plugins.content.skills.agility.SimonTempleton
 
 /**
  * What the house deals at for one item: it sells to a buyer at [ask] and buys from a seller at [bid] (0: it does not
@@ -71,8 +72,8 @@ object GeHousePricing {
         seed: Int = OsrsGuidePrices.seed(def),
     ): GeHouseQuote {
         val shops = world?.let { shopBounds(it, def.id) } ?: GeShopBounds.NONE
-        val redemption = AncientArtifacts.forUnnoted(def.id)?.value
-        val bounds = if (redemption == null) shops else shops.copy(highestBuy = maxOf(shops.highestBuy ?: 0, redemption))
+        val highestBuy = maxOf(shops.highestBuy ?: 0, AncientArtifacts.forUnnoted(def.id)?.value ?: 0, SimonTempleton.redemptionPrice(def.id) ?: 0)
+        val bounds = shops.copy(highestBuy = highestBuy)
         return quote(seed, def.cost, bounds)
     }
 

@@ -7,6 +7,8 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import gg.rsmod.plugins.content.skills.agility.SimonTempleton
+import gg.rsmod.plugins.content.skills.herblore.Zahur
 import java.io.File
 import java.util.zip.GZIPInputStream
 import kotlin.test.AfterTest
@@ -305,6 +307,43 @@ class GeHandelAuditTests {
         val statuette = AncientArtifacts.ANCIENT_STATUETTE
         val quote = assertNotNull(service().houseQuote(statuette.itemId))
         assertTrue(quote.ask >= statuette.value)
+    }
+
+    @Test
+    fun `house never sells pyramid artefacts below Templetons payout`() {
+        val service = service()
+        for (id in SimonTempleton.usableArtefacts) {
+            val payout = assertNotNull(SimonTempleton.redemptionPrice(id))
+            assertEquals(payout, GeHousePricing.quote(item(id), world = null, seed = 1).ask, "${item(id).name}")
+            if (id == Items.PYRAMID_TOP) {
+                assertNull(service.houseQuote(id))
+            } else {
+                assertTrue(assertNotNull(service.houseQuote(id)).ask >= payout, "${item(id).name}")
+            }
+        }
+    }
+
+    @Test
+    fun `cleaning herbs with Zahur cannot profit from the GE house even with notes`() {
+        val service = service()
+        val unnoted = Zahur.recipes(definitions, noted = false)
+        val all = Zahur.recipes(definitions, noted = true)
+        assertEquals(unnoted.size * 2, all.size)
+        for ((grimy, clean) in all) {
+            val input = item(grimy)
+            val output = item(clean)
+            if (input.noted) {
+                assertNull(service.houseQuote(grimy))
+                assertNull(service.houseQuote(clean))
+                assertEquals(output.noteLinkId, unnoted[input.noteLinkId])
+            }
+            // GE offers settle at the unnoted quote, including herbs noted or unnoted around the cleaning.
+            val inputId = if (input.noted) input.noteLinkId else grimy
+            val outputId = if (output.noted) output.noteLinkId else clean
+            val ask = assertNotNull(service.houseQuote(inputId)).ask
+            val bid = assertNotNull(service.houseQuote(outputId)).bid
+            assertTrue(bid.toLong() <= ask.toLong() + Zahur.PRICE, "${input.name}: $ask + ${Zahur.PRICE} < $bid")
+        }
     }
 
     @Test

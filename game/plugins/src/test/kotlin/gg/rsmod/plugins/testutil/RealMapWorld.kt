@@ -16,7 +16,9 @@ import java.nio.file.Paths
  * can really walk (teleport landings, climbs).
  */
 object RealMapWorld {
-    val world: World by lazy {
+    val world: World by lazy { newWorld() }
+
+    fun newWorld(): World {
         val world = World(mockk<GameContext>(relaxed = true), mockk<DevContext>(relaxed = true))
         world.filestore = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
         world.definitions.loadAll(world.filestore)
@@ -26,6 +28,6 @@ object RealMapWorld {
         @Suppress("UNCHECKED_CAST")
         val services = World::class.java.getDeclaredField("services").apply { isAccessible = true }.get(world) as MutableList<Service>
         services += xteas
-        world
+        return world
     }
 }
