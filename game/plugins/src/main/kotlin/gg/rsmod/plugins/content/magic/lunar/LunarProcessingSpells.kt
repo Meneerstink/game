@@ -17,9 +17,8 @@ import gg.rsmod.plugins.content.skills.crafting.tanning.TanningData
  * Processing uses the ordinary rune, pouch and staff payment.
  * No quest or diary requirement, per the owner's N72 decision.
  *
- * This is the effect layer. Do not register these buttons until the player cast animation has
- * been sourced and the matching cache assets have been applied. A spot sequence does not
- * establish the player cast animation. No guessed visual id or silent working button is added.
+ * The corresponding widgets are hidden and have no actions in the current 667 spellbook.
+ * The donor descriptors identify the spot effects, but do not identify the player cast animations.
  */
 object LunarProcessingSpells {
     const val MAX_BATCH = 5
