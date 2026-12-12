@@ -7,9 +7,9 @@ import java.io.File
 
 /** Lets the native fixed and resizable tab redraw use the active spellbook (667 varbit 357). */
 object SpellbookTabIconCacheTool {
-    const val STANDARD_SPRITE = 9810
-    const val ANCIENT_SPRITE = 9811
-    const val LUNAR_SPRITE = 9812
+    const val STANDARD_SPRITE = 17940
+    const val ANCIENT_SPRITE = 17941
+    const val LUNAR_SPRITE = 17942
     const val FIXED_ICON = 145
     const val RESIZABLE_ICON = 30
 
