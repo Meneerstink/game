@@ -11,6 +11,8 @@ import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.items.osrs.RevenantBows
 import gg.rsmod.plugins.content.items.osrs.VenatorBow
 import gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * TRIDENT-FULL-ARBITRAGE (found 2026-11-25, N537 step 3b): the house deals every item at its own fixed OSRS price, so an
@@ -52,7 +54,11 @@ object GeHouseLoops {
 
     /**
      * [quote] of [itemId] bounded by its routes; [base] gives the unbounded quote of a part (null: not in the house).
-     * Using the unbounded part quotes is the safe side: a part's real bid is never above it and its real ask never below.
+     *
+     * A part counts for what a player can make of it, not only for its own price (GE-HUIS-KETENS, 2026-12-12): buying an incomplete
+     * ballista, a spring and a monkey tail paid 128k a round, because the bid only looked at the price of the unstrung ballista, the
+     * step in between. Hence [costOf] (cheapest way to get a part) and [valueOf] (best way to cash it in) walk every further step.
+     * Both use unbounded quotes, which is the safe side: a real bid is never above the unbounded one, a real ask never below.
      */
     fun bound(
         itemId: Int,
@@ -63,28 +69,68 @@ object GeHouseLoops {
         if (routes.isEmpty()) return quote
         var ask = quote.ask.toLong()
         var bid = quote.bid.toLong()
+        val seen = setOf(itemId)
         for (route in routes) {
-            if (route.breaks) {
-                val partsBid = route.parts.entries.sumOf { (id, amount) -> priceOf(id, base)?.bid?.toLong()?.times(amount) ?: 0L }
-                ask = maxOf(ask, (partsBid + route.amount - 1) / route.amount)
-            }
-            if (route.makes) {
-                val partsAsk =
-                    route.parts.entries.fold(0L as Long?) { sum, (id, amount) ->
-                        val partAsk = priceOf(id, base)?.ask?.toLong() ?: return@fold null
-                        sum?.plus(partAsk * amount)
-                    }
-                if (partsAsk != null) bid = minOf(bid, partsAsk / route.amount)
-            }
+            if (route.breaks) ask = maxOf(ask, ceil(partsValue(route, base, seen) / route.amount - ROUNDING).toLong())
+            if (route.makes) partsCost(route, base, seen)?.let { bid = minOf(bid, floor(it / route.amount + ROUNDING).toLong()) }
         }
         val boundedAsk = ask.coerceIn(1L, Int.MAX_VALUE.toLong())
         return GeHouseQuote(boundedAsk.toInt(), bid.coerceIn(0L, boundedAsk).toInt())
     }
 
-    private fun priceOf(
+    private fun partsValue(
+        route: Route,
+        base: (Int) -> GeHouseQuote?,
+        seen: Set<Int>,
+    ): Double = route.parts.entries.sumOf { (id, amount) -> valueOf(id, base, seen) * amount }
+
+    private fun partsCost(
+        route: Route,
+        base: (Int) -> GeHouseQuote?,
+        seen: Set<Int>,
+    ): Double? {
+        var sum = 0.0
+        for ((id, amount) in route.parts) sum += (costOf(id, base, seen) ?: return null) * amount
+        return sum
+    }
+
+    /**
+     * The most the house pays for one [itemId], sold as it is or taken apart first. The "combine:" routes are breakable on paper only
+     * (most of those items have no Dismantle), so they are not followed any deeper.
+     */
+    private fun valueOf(
         itemId: Int,
         base: (Int) -> GeHouseQuote?,
-    ): GeHouseQuote? = if (itemId == Items.COINS_995) GeHouseQuote(1, 1) else base(itemId)
+        seen: Set<Int>,
+    ): Double {
+        if (itemId == Items.COINS_995) return 1.0
+        var value = base(itemId)?.bid?.toDouble() ?: 0.0
+        if (itemId in seen) return value
+        for (route in routesOf(itemId)) {
+            if (route.breaks && !route.kind.startsWith("combine:")) value = maxOf(value, partsValue(route, base, seen + itemId) / route.amount)
+        }
+        return value
+    }
+
+    /** The least one [itemId] costs with everything bought from the house, as it is or made from its parts; null: not to be had there. */
+    private fun costOf(
+        itemId: Int,
+        base: (Int) -> GeHouseQuote?,
+        seen: Set<Int>,
+    ): Double? {
+        if (itemId == Items.COINS_995) return 1.0
+        var cost = base(itemId)?.ask?.toDouble()
+        if (itemId in seen) return cost
+        for (route in routesOf(itemId)) {
+            if (!route.makes) continue
+            val made = (partsCost(route, base, seen + itemId) ?: continue) / route.amount
+            cost = minOf(cost ?: made, made)
+        }
+        return cost
+    }
+
+    /** Batch recipes give fractions of a coin per item; this keeps a whole number whole. */
+    private const val ROUNDING = 1e-6
 
     private fun buildRoutes(): List<Route> {
         val routes = mutableListOf<Route>()
