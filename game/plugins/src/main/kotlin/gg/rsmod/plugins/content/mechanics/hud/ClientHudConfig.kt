@@ -131,6 +131,30 @@ object ClientHudConfig {
             bool("chatbox.friendLogin", true),
             bool("chatbox.timestamps", false), // RuneLite Timestamp plugin: off by default
             bool("chatbox.notifyOnPM", false),
+            // RUNELITE-GELIJK-1212/14: RuneLite Chat Filter, Chat History and Chat Notifications (1.13.10; the word lists are client text).
+            bool("chatfilter.enabled", false),
+            choice("chatfilter.filterType", "CENSOR_WORDS", "CENSOR_WORDS", "CENSOR_MESSAGE", "REMOVE_MESSAGE"),
+            bool("chatfilter.filterFriends", false),
+            bool("chatfilter.filterClan", false),
+            bool("chatfilter.filterClanChat", false),
+            bool("chatfilter.filterGameChat", false),
+            bool("chatfilter.collapseGameChat", false),
+            bool("chatfilter.collapsePlayerChat", false),
+            int("chatfilter.maxRepeatedPublicChats", 0, 0, 1000),
+            bool("chatfilter.stripAccents", false),
+            bool("chathistory.enabled", true),
+            bool("chathistory.retainChatHistory", true),
+            bool("chathistory.pmTargetCycling", true),
+            bool("chathistory.copyToClipboard", true),
+            bool("chathistory.clearHistory", true),
+            bool("chatnotification.enabled", false),
+            bool("chatnotification.highlightOwnName", true),
+            bool("chatnotification.notifyOnOwnName", false),
+            bool("chatnotification.notifyOnHighlight", false),
+            bool("chatnotification.notifyOnTrade", false),
+            bool("chatnotification.notifyOnDuel", false),
+            bool("chatnotification.notifyOnBroadcast", false),
+            bool("chatnotification.notifyOnPM", false),
             // Owner 2026-10-07 ("questhelper needs a plugin just like the others"): the Quest Helper (quests/foundation/QuestHelper)
             // as a plugin. Keys and names from the RuneLite Quest Helper plugin's QuestHelperConfig (autoStartQuests,
             // showOverlayPanel, showMiniMapArrow); showStepMessages is this server's chat line of the helper.
@@ -645,7 +669,7 @@ object ClientHudConfig {
     /** RUNELITE-GELIJK-1212/13: settings that got RuneLite's own key; a value saved under the old one is read as the new one. */
     private val RENAMED = mapOf("timers.showAntiPoison" to "timers.showAntipoison", "timers.showBurn" to "timers.showBurnDamageNextHit")
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

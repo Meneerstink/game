@@ -1124,6 +1124,33 @@ gg.rsmod.game.CommandServerCommands.handlers["botpriv"] = { w, a ->
         "bot ${bot.username} privilege ${priv.id} staff=${gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill.isStaff(bot)}"
     }
 }
+// RUNELITE-GELIJK-1212/14 (12-12): `botsay <bot> <text>` and `botpm <bot> <to> <text>` - test server only. The bot types in public
+// chat ("/", "//" = friends / clan chat) or sends a private message through the real handlers, so chat plugins can be seen in a client.
+fun botChat(bot: gg.rsmod.game.model.entity.Client, text: String): Pair<Int, ByteArray> {
+    val out = ByteArray(256)
+    val length = bot.world.huffman.compress(text, out)
+    return text.length to out.copyOf(length)
+}
+gg.rsmod.game.CommandServerCommands.handlers["botsay"] = { _, a ->
+    val bot = cmdBots[a.getOrNull(0) ?: ""]
+    if (System.getProperty("rsps.testServer") != "true") "Only on the test server."
+    else if (bot == null || a.size < 2) "usage: botsay <bot> <text> (a bot made with botlogin)"
+    else {
+        val (length, data) = botChat(bot, a.drop(1).joinToString(" "))
+        gg.rsmod.plugins.content.cmd.conformance.Bots.inject(bot, gg.rsmod.game.message.impl.MessagePublicMessage(0, 0, 0, length, data))
+        "bot ${bot.username} says"
+    }
+}
+gg.rsmod.game.CommandServerCommands.handlers["botpm"] = { _, a ->
+    val bot = cmdBots[a.getOrNull(0) ?: ""]
+    if (System.getProperty("rsps.testServer") != "true") "Only on the test server."
+    else if (bot == null || a.size < 3) "usage: botpm <bot> <to> <text> (a bot made with botlogin)"
+    else {
+        val (length, data) = botChat(bot, a.drop(2).joinToString(" "))
+        gg.rsmod.plugins.content.cmd.conformance.Bots.inject(bot, gg.rsmod.game.message.impl.MessagePrivateMessage(a[1], data, length))
+        "bot ${bot.username} pm to ${a[1]}"
+    }
+}
 // DMM-OSRS-GELIJK 33: choose the next reactive guard encounter for a skull test.
 gg.rsmod.game.CommandServerCommands.handlers["guardplan"] =
     gg.rsmod.plugins.content.mechanics.pvp.CityGuards::setTestPlan
