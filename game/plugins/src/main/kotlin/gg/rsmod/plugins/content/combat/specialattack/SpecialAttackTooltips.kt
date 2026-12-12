@@ -17,4 +17,7 @@ object SpecialAttackTooltips {
 
     fun description(weaponId: Int): String? =
         descriptions[weaponId] ?: descriptions[CorruptedWeapons.specialBase(weaponId)]
+
+    /** Native 667 specials without an OSRS counterpart keep the general 667 text. */
+    fun hoverText(weaponId: Int): String = description(weaponId) ?: "Select to perform a special attack."
 }

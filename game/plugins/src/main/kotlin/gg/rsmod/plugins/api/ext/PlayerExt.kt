@@ -1178,7 +1178,7 @@ fun Player.sendWeaponComponentInformation() {
     val hasSpecial = weapon != null && SpecialAttacks.hasSpecialAttack(weapon.id)
     setComponentHidden(interfaceId = 884, component = 4, hidden = !hasSpecial)
     // Graphic 884:4 carries the hover text. The stock percentage label is a separate component.
-    setComponentText(884, 4, weapon?.takeIf { hasSpecial }?.let { SpecialAttackTooltips.description(it.id) }.orEmpty())
+    setComponentText(884, 4, weapon?.takeIf { hasSpecial }?.let { SpecialAttackTooltips.hoverText(it.id) }.orEmpty())
 }
 
 fun Player.getGnomeAgilityStage(): Int {

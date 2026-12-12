@@ -31,5 +31,6 @@ class SpecialAttackTooltipsTests {
         val missing = specials.filter { SpecialAttackTooltips.description(it.id).isNullOrBlank() }
         assertEquals(native667, missing.map { it.id }.toSet(), missing.joinToString { "${it.id} ${it.name}" })
         assertTrue(SpecialAttackTooltips.description(23137)?.startsWith("Break Shackles:") == true)
+        native667.forEach { assertEquals("Select to perform a special attack.", SpecialAttackTooltips.hoverText(it)) }
     }
 }
