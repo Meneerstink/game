@@ -4,6 +4,7 @@ import gg.rsmod.game.model.Tile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -172,5 +173,18 @@ class GuardedZonesTests {
         assertTrue(GuardedZones.contains(Tile(3357, 9112, 0)))
         assertFalse(GuardedZones.contains(Tile(3359, 9114, 1)), "only the lobby plane")
         assertFalse(GuardedZones.contains(Tile(3340, 9114, 0)), "outside the lobby box")
+    }
+
+    /** SPELER-20261210-11: the 667 wall bulges out around the Artisans Workshop; everything inside it is the city, the land beyond is not. */
+    @Test
+    fun `the whole Artisans Workshop inside the Falador wall is guarded, outside the wall is not`() {
+        for (x in 3040..3064) {
+            for (z in 3329..3346) {
+                assertEquals("Falador", GuardedZones.zoneAt(Tile(x, z, 0))?.name, "($x, $z) is inside the city wall")
+            }
+        }
+        for (z in 3322..3349) assertNull(GuardedZones.zoneAt(Tile(3065, z, 0)), "(3065, $z) is outside the wall")
+        for (x in 3040..3066) assertNull(GuardedZones.zoneAt(Tile(x, 3328, 0)), "($x, 3328) is south of the wall")
+        for (x in 3060..3066) assertNull(GuardedZones.zoneAt(Tile(x, 3349, 0)), "($x, 3349) is north of the bulge")
     }
 }
