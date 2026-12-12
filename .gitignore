@@ -33,3 +33,7 @@ game/plugins/option_audit.txt
 game/plugins/option_dump.txt
 game/plugins/src/test/kotlin/gg/rsmod/plugins/tmp/
 npc_inventory.csv
+
+# Runtime logs the tests append to: tracked, they kept project48 dirty (GPT-LIVE-LOGBESTANDEN, 12-12).
+game/plugins/data/logs/deadman_tasks.log
+game/plugins/logs/unhandled-object-actions.tsv
