@@ -176,19 +176,10 @@ listOf(Items.PHARAOHS_SCEPTRE_3, Items.PHARAOHS_SCEPTRE_2, Items.PHARAOHS_SCEPTR
             val dests = SCEPTRE_DESTS + listOfNotNull(JALTEVAS.takeIf { player.attr[JALTEVAS_UNLOCKED] == true })
             player.queue {
                 val choice = options(*dests.map { it.name }.toTypedArray(), "Nowhere.", title = "Where would you like to teleport to?")
-                dests.getOrNull(choice - 1)?.let { dest ->
-                    val tile = if (dest == SCEPTRE_DESTS.first()) {
-                        gg.rsmod.plugins.content.activity.pyramid_plunder.PyramidPlunder.sceptreLanding(player.world)
-                    } else dest.tile
-                    player.itemTeleport(item, null, next, tile)
-                }
+                dests.getOrNull(choice - 1)?.let { player.itemTeleport(item, null, next, it.tile) }
             }
         }
-        on_equipment_option(item = item, option = SCEPTRE_DESTS.first().name) {
-            val tile = gg.rsmod.plugins.content.activity.pyramid_plunder.PyramidPlunder.sceptreLanding(player.world)
-            player.itemTeleport(item, EquipmentType.WEAPON, next, tile)
-        }
-        SCEPTRE_DESTS.drop(1).forEach { d -> bindTeleport(item, d.name, EquipmentType.WEAPON, next, listOf(d)) }
+        SCEPTRE_DESTS.forEach { d -> bindTeleport(item, d.name, EquipmentType.WEAPON, next, listOf(d)) }
     }
 }
 gg.rsmod.plugins.content.activity.toa.ToaIds.loc(44296)?.let { obelisk ->
