@@ -61,7 +61,7 @@ object GeHouseLoops {
     /** Dose families and note links come from the item definitions; [GrandExchangeService] calls this before its first quote. */
     fun useDefinitions(definitions: DefinitionSet) {
         val known = fixedRoutes.mapTo(HashSet()) { it.copy(kind = "") }
-        repacks = GeRepackRoutes.routes(definitions).filter { known.add(it.copy(kind = "")) }
+        repacks = (GeRepackRoutes.routes(definitions) + GeLootRoutes.routes(definitions)).filter { known.add(it.copy(kind = "")) }
         byWhole = null
     }
 
@@ -243,6 +243,10 @@ object GeHouseLoops {
         routes += GeSkillRecipes.routes()
         // GE-HUIS-OPLADEN: charged, forged, filled or ground outside those skills.
         routes += GeStationRoutes.routes()
+        routes += Route(
+            Items.CRYSTAL_KEY, partsOf(Items.TOOTH_HALF_OF_A_KEY, Items.LOOP_HALF_OF_A_KEY),
+            breaks = false, makes = true, kind = "crystal key",
+        )
         return routes
     }
 
