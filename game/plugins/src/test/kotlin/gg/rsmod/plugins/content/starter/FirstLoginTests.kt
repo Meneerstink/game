@@ -12,6 +12,7 @@ import gg.rsmod.game.message.impl.MessageGameMessage
 import gg.rsmod.game.message.impl.MinimapToggleMessage
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.Trace
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
@@ -164,7 +165,14 @@ class FirstLoginTests {
         assertFalse(beforeDelegate.attr[CharacterCreatorRules.CREATOR_PENDING] == true)
         assertTrue(DeathsDelegate.pending(beforeDelegate))
         assertEquals(FIRST_LOGIN_WELCOME, beforeDelegate.attr[FIRST_LOGIN_STAGE])
-        DeathsDelegate.sendOn(beforeDelegate)
+        // The temporary-save fixture has no map cache for the optional collision diagnostic.
+        val tracePathing = Trace.enabled(Trace.Cat.NPCPATH)
+        Trace.set(Trace.Cat.NPCPATH, false)
+        try {
+            DeathsDelegate.sendOn(beforeDelegate)
+        } finally {
+            Trace.set(Trace.Cat.NPCPATH, tracePathing)
+        }
 
         val complete = loadAccount(serializer, request)
         runLogin(complete)

@@ -34,9 +34,11 @@ class DeathsDelegateTests {
     }
 
     @Test
-    fun `the welcome is started by the first login, a relog while pending, the talk-to and left by the portal`() {
+    fun `the welcome starts after Play, resumes while pending, and is left by the portal`() {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content")
-        assertTrue("DeathsDelegate.talk(this)" in File(src, "starter/starter_kit.plugin.kts").readText())
+        val play = File(src, "mechanics/identitykit/character_creator.plugin.kts").readText()
+            .substringAfter("on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PLAY)")
+        assertTrue("DeathsDelegate.talk(this)" in play)
         assertTrue("DeathsDelegate.pending(player)" in File(src, "newplayer/deaths_delegate.plugin.kts").readText())
         assertTrue("DeathsDelegate.sendOn(player)" in File(src, "areas/deathsoffice/deaths_office.plugin.kts").readText())
     }
