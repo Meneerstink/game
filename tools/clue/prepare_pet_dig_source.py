@@ -29,7 +29,7 @@ class Source(Cache):
         key = index, group
         if key not in self.containers:
             url = f'https://archive.openrs2.org/caches/runescape/{BUILD}/archives/{index}/groups/{group}.dat'
-            request = urllib.request.Request(url, headers={'User-Agent': '78legacy-ClueResearch/1.0'})
+            request = urllib.request.Request(url, headers={'User-Agent': 'wiki-research/1.0'})
             with urllib.request.urlopen(request, timeout=40) as response:
                 self.containers[key] = response.read()
         return self.containers[key]

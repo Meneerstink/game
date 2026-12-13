@@ -65,7 +65,7 @@ def main():
 
     def download(row):
         info = pages['File:'+row['image']]['imageinfo'][0]
-        req = urllib.request.Request(info['url'], headers={'User-Agent': '78legacy-ClueResearch/1.0'})
+        req = urllib.request.Request(info['url'], headers={'User-Agent': 'wiki-research/1.0'})
         with urllib.request.urlopen(req, timeout=40) as response:
             data = response.read()
         picture = Image.open(io.BytesIO(data))

@@ -22,7 +22,7 @@ if __name__ == "__main__":
             raw = gzip.decompress((SOURCES / f"acquisition-{tier}.html.gz").read_bytes())
             result = {}
         else:
-            req = urllib.request.Request(url, headers={"User-Agent": "78legacy-ClueResearch/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "wiki-research/1.0"})
             with urllib.request.urlopen(req, timeout=40) as response:
                 result = json.load(response)["parse"]
             raw = result["text"].encode()
