@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from unittest.mock import patch
 
-from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, expect_sound, fixed_issue, target_point, unexpected_noop
+from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, expect_sound, fixed_issue, target_point, unexpected_noop, window_findings
 
 
 def widget(comp, **changes):
@@ -37,6 +37,26 @@ class TargetRulesTest(unittest.TestCase):
     def test_partially_clipped_is_refused(self):
         with self.assertRaisesRegex(ValueError, "afgeknipt"):
             target_point([widget(2, clipped=True)], "tekst", "Settings")
+
+
+class WindowRulesTest(unittest.TestCase):
+    def test_detects_text_overflow_and_overlap(self):
+        first = widget(2, layer=42 * 65536, item=-1, click=False)
+        second = widget(3, layer=42 * 65536, item=-1, click=False)
+        line = {"kind": "text", "if": 42, "slot": -1, "needed": [43, 13],
+                "actualLines": 1, "fitsLines": 1, "lines": [[10, 20, 53, 33]]}
+        rows = [first, second, line | {"comp": 2, "text": "Value"},
+                line | {"comp": 3, "text": "Coins", "needed": [20, 10], "lines": [[30, 20, 50, 30]]}]
+        findings = window_findings(rows, 42)
+        self.assertEqual(len(findings), 2)
+        self.assertIn("tekst past niet", findings[0])
+        self.assertIn("tekst overlapt", findings[1])
+
+    def test_centered_window_with_an_uncovered_button_has_no_findings(self):
+        root = widget(0, layer=-1, type=0, click=False, x=10, y=10, w=180, h=100, host=[0, 0, 200, 120])
+        button = widget(2, layer=42 * 65536, ops=["Close"], clipped=False)
+        self.assertEqual(window_findings([root, button], 42), [])
+        self.assertIn("knop bedekt", "\n".join(window_findings([root, button, widget(5, layer=-1, block=True, click=False)], 42)))
 
     def test_covered_is_refused(self):
         with self.assertRaisesRegex(ValueError, "bedekt door 42:3:-1"):

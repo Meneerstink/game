@@ -45,6 +45,7 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   GEBRUIK <bestand>                          gedeelde opzet (bv. GEBRUIK opzet/bot-maxmelee.txt), regels worden ingevoegd
   WACHT <sec>                                alleen als er echt niets is om op te wachten (liever event:/state:)
   ZOLANG <max> | <commando> | <tot-regex state/event>   herhaal commando tot de regex komt (bv. aanvallen tot de npc dood is)
+  CONTROLE venster [if] [| reply:<regex>]   meet tekst, knoppen en centrering. Zonder verwachting meldt hij alle bevindingen.
 DOORGAAN boven de stappen behoudt de oude afhandeling voor matrixrondes.
 Vaste coördinaten in nieuwe of gewijzigde scripts vereisen '# vast: <reden>' aan het einde van die regel.
 Ongewijzigde scripts uit de vastgelegde lijst tl_vaste_basis.tsv mogen hun vaste coördinaten blijven gebruiken.
@@ -161,6 +162,77 @@ def target_rows(selector=""):
     if not answer.startswith("ok targets "):
         raise ValueError(answer)
     return json.loads(answer[len("ok targets "):])
+
+
+def inspect_widgets():
+    answer = hook("inspect")
+    if not answer.startswith("ok inspect "):
+        raise ValueError(answer)
+    return json.loads(answer[len("ok inspect "):])
+
+
+def widget_key(row):
+    return row["if"], row["comp"], row["slot"]
+
+
+def widget_id(row):
+    return ":".join(map(str, widget_key(row)))
+
+
+def widget_bounds(row):
+    return row["x"], row["y"], row["x"] + row["w"], row["y"] + row["h"]
+
+
+def overlaps(first, second):
+    return min(first[2], second[2]) > max(first[0], second[0]) and min(first[3], second[3]) > max(first[1], second[1])
+
+
+def window_findings(rows, group=None):
+    widgets = [row for row in rows if row.get("kind") != "text"]
+    chosen = [row for row in widgets if group is None or row["if"] == group]
+    if not chosen:
+        raise ValueError(f"venster {group} ontbreekt of is verborgen")
+    by_id = {widget_key(row): row for row in chosen}
+    text_rows = [row for row in rows if row.get("kind") == "text" and widget_key(row) in by_id]
+    findings = []
+    for index, row in enumerate(text_rows):
+        widget = by_id[widget_key(row)]
+        if not plain(row["text"]):
+            continue
+        width, height = row["needed"]
+        if width > widget["w"] or height > widget["h"] or row["actualLines"] > row["fitsLines"]:
+            findings.append(f"tekst past niet {widget_id(row)} ({width}x{height} in {widget['w']}x{widget['h']}): {row['text']}")
+        for other in text_rows[index + 1:]:
+            if row["if"] != other["if"] or not plain(other["text"]) or widget_key(row) == widget_key(other):
+                continue
+            if any(overlaps(a, b) for a in row["lines"] for b in other["lines"]):
+                findings.append(f"tekst overlapt {widget_id(row)} / {widget_id(other)}: {row['text']} / {other['text']}")
+    for index, row in enumerate(widgets):
+        if widget_key(row) not in by_id or not row["click"] or row["item"] >= 0:
+            continue
+        if row["clipped"]:
+            findings.append(f"knop buiten beeld of venster {widget_id(row)} ({', '.join(row['ops'])})")
+            continue
+        point = row["x"] + row["w"] // 2, row["y"] + row["h"] // 2
+        for other in widgets[index + 1:]:
+            # Child artwork and action labels are part of the button itself.
+            if other["layer"] == row["if"] * 65536 + row["comp"]:
+                continue
+            if other["block"] and contains(other["clip"], point):
+                findings.append(f"knop bedekt {widget_id(row)} door {widget_id(other)}")
+                break
+    for current in dict.fromkeys(row["if"] for row in chosen):
+        roots = [r for r in chosen if r["if"] == current and r["layer"] == -1
+                 and r["type"] == 0 and r["w"] >= 180 and r["h"] >= 100]
+        if not roots:
+            continue
+        root = max(roots, key=lambda row: row["w"] * row["h"])
+        left, top, right, bottom = widget_bounds(root)
+        h_left, h_top, h_right, h_bottom = root["host"]
+        off_x, off_y = (left + right - h_left - h_right) // 2, (top + bottom - h_top - h_bottom) // 2
+        if abs(off_x) > 2 or abs(off_y) > 2:
+            findings.append(f"venster {current} uit het midden ({off_x:+d}, {off_y:+d} px)")
+    return findings
 
 
 def click_point(point, button=""):
@@ -865,6 +937,27 @@ def run(path, overrides):
             if zw is not None:
                 failed += 1
                 out(f"FAIL foto ZWART spelbeeld (gem. helderheid {zw:.1f}) - client opnieuw starten (rb_client.sh down/up), foto is geen bewijs")
+            continue
+        if word == "CONTROLE":
+            fields = re.split(r"\s\|\s", rest, maxsplit=1)
+            operation, _, argument = fields[0].partition(" ")
+            try:
+                if operation != "venster":
+                    raise ValueError(f"onbekende controle: {operation}")
+                ensure_view()
+                findings = window_findings(inspect_widgets(), int(argument) if argument else None)
+                result = "\n".join(findings) or "geen afwijkingen"
+                for detail in result.splitlines():
+                    out(f"     {detail}")
+                ok, detail = check(player, fields[1], result, 0, 0) if len(fields) > 1 else (True, "")
+            except ValueError as error:
+                ok, detail = False, str(error)
+            if ok:
+                passed += 1
+                out(f"PASS controle {fields[0]}")
+            else:
+                failed += 1
+                out(f"FAIL controle {fields[0]}: {detail}")
             continue
         if word in ("STAP", "ZOLANG"):
             f = [p.strip() for p in re.split(r"\s\|\s", rest)]  # 15-11: alleen " | " scheidt (regex mag | bevatten)
