@@ -25,6 +25,7 @@ import kotlin.math.sqrt
  * caches; running it again changes only what is still hidden (none after a full run).
  *
  * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.OsrsDecalLiftTool plan|apply [modelId ...]`
+ * Map objects ([LOC_RULE]): `plan-loc|apply-loc <file with model ids>`
  */
 object OsrsDecalLiftTool {
     private val GAME_CACHE = RspsPaths.data("cache")
@@ -38,6 +39,34 @@ object OsrsDecalLiftTool {
     /** Gap left in front of the covering face (model units). */
     const val CLEARANCE = 1.0
     private const val SAME_FACING = 0.9
+
+    /** How deep a detail face may lie behind its cover, how far in front it ends, and whether unseen or equal faces are left out. */
+    class Rule(
+        val maxDepth: Double,
+        val clearance: Double,
+        val visibleOnly: Boolean,
+    )
+
+    private val ITEM_RULE = Rule(MAX_DEPTH, CLEARANCE, visibleOnly = false)
+
+    /**
+     * OSRS-GEBIEDEN-FLIKKER (owner 2026-12-12: things on the floor flicker while the camera turns, CoX and ToA). The region imports
+     * never ran this lift over their loc models: 350 models hold detail faces in exactly the plane of a lower-priority face. OSRS
+     * paints by priority; here both faces get the same depth and the camera angle picks the winner. Only faces on the cover itself
+     * (one unit of rounding) move, so the shape stays as it was made.
+     */
+    val LOC_RULE = Rule(maxDepth = 1.0, clearance = 2.0, visibleOnly = true)
+
+    private fun invisible(
+        m: ModelData,
+        face: Int,
+    ) = m.faceAlpha?.let { (it[face].toInt() and 0xFF) >= 254 } ?: false
+
+    private fun sameLook(
+        m: ModelData,
+        f: Int,
+        g: Int,
+    ) = m.faceColour[f] == m.faceColour[g] && (m.faceTexture?.let { it[f] == it[g] } ?: true)
 
     class Lift(val faces: Int, val vertices: Int, val maxMove: Int)
 
@@ -75,14 +104,17 @@ object OsrsDecalLiftTool {
      * [m] with every hidden detail face in front ([lift] after giving such faces their own copies of the vertices they share with a
      * lower-priority face); null when nothing is hidden. [m] itself is not changed.
      */
-    fun liftAll(m: ModelData): Pair<ModelData, Lift>? {
+    fun liftAll(
+        m: ModelData,
+        rule: Rule = ITEM_RULE,
+    ): Pair<ModelData, Lift>? {
         // A lifted face can itself cover a detail face of a still higher priority: repeat until nothing is hidden.
         var model = m
         var faces = 0
         var vertices = 0
         var maxMove = 0
         for (round in 0 until 16) {
-            val (next, lift) = liftOnce(model) ?: break
+            val (next, lift) = liftOnce(model, rule) ?: break
             model = next
             faces += lift.faces
             vertices += lift.vertices
@@ -91,9 +123,12 @@ object OsrsDecalLiftTool {
         return if (model === m) null else model to Lift(faces, vertices, maxMove)
     }
 
-    private fun liftOnce(m: ModelData): Pair<ModelData, Lift>? {
+    private fun liftOnce(
+        m: ModelData,
+        rule: Rule,
+    ): Pair<ModelData, Lift>? {
         val pr = m.facePriority ?: return null
-        val move = hiddenMoves(m) ?: return null
+        val move = hiddenMoves(m, rule) ?: return null
         val n = m.faceCount
         val faces = arrayOf(m.faceA, m.faceB, m.faceC)
         val lowestUser = IntArray(m.vertexCount) { Int.MAX_VALUE }
@@ -120,7 +155,7 @@ object OsrsDecalLiftTool {
         // Every face of that layer using the vertex takes the copy (the layer stays whole; the cloth keeps the original).
         val outFaces = arrayOf(out.faceA, out.faceB, out.faceC)
         for (f in 0 until n) for (k in 0..2) copies[outFaces[k][f].toLong() shl 8 or (pr[f].toLong() and 0xFF)]?.let { outFaces[k][f] = it }
-        val lift = lift(out) ?: return null
+        val lift = lift(out, rule) ?: return null
         return out to lift
     }
 
@@ -154,7 +189,10 @@ object OsrsDecalLiftTool {
     }
 
     /** How far each face of [m] must come forward to show in front of the face covering it (0 = not hidden); null: none. */
-    private fun hiddenMoves(m: ModelData): DoubleArray? {
+    private fun hiddenMoves(
+        m: ModelData,
+        rule: Rule,
+    ): DoubleArray? {
         val pr = m.facePriority ?: return null
         val normal = normals(m)
         val n = m.faceCount
@@ -167,20 +205,22 @@ object OsrsDecalLiftTool {
         val move = DoubleArray(n)
         for (f in 0 until n) {
             val nf = normal[f] ?: continue
+            if (rule.visibleOnly && invisible(m, f)) continue
             val cx = (x[a[f]] + x[b[f]] + x[c[f]]) / 3.0
             val cy = (y[a[f]] + y[b[f]] + y[c[f]]) / 3.0
             val cz = (z[a[f]] + z[b[f]] + z[c[f]]) / 3.0
             for (g in 0 until n) {
                 val ng = normal[g] ?: continue
                 if (pr[g] >= pr[f]) continue
+                if (rule.visibleOnly && (invisible(m, g) || sameLook(m, f, g))) continue
                 val facing = nf[0] * ng[0] + nf[1] * ng[1] + nf[2] * ng[2]
                 if (facing < SAME_FACING) continue
                 val d = (cx - x[a[g]]) * ng[0] + (cy - y[a[g]]) * ng[1] + (cz - z[a[g]]) * ng[2]
                 // In front by half the clearance counts as shown (a lifted face stays put on the next run).
-                if (d < -MAX_DEPTH || d >= CLEARANCE / 2) continue
+                if (d < -rule.maxDepth || d >= rule.clearance / 2) continue
                 if (!insideTriangle(cx - d * ng[0], cy - d * ng[1], cz - d * ng[2], x, y, z, a[g], b[g], c[g], ng)) continue
                 // The face moves along its own normal: divided by the facing, it really ends CLEARANCE in front of the covering face.
-                move[f] = maxOf(move[f], (CLEARANCE - d) / facing)
+                move[f] = maxOf(move[f], (rule.clearance - d) / facing)
             }
         }
         return move.takeIf { mv -> mv.any { it > 0 } }
@@ -206,7 +246,10 @@ object OsrsDecalLiftTool {
      * Lifts the hidden detail faces of [m] in place, only those whose vertices no lower-priority face uses (the 2026-10-11 lift;
      * [liftAll] frees the shared ones first); null when there is none.
      */
-    fun lift(m: ModelData): Lift? {
+    fun lift(
+        m: ModelData,
+        rule: Rule = ITEM_RULE,
+    ): Lift? {
         val pr = m.facePriority ?: return null
         val n = m.faceCount
         val x = m.vertexX
@@ -217,7 +260,7 @@ object OsrsDecalLiftTool {
         val c = m.faceC
         val normal = normals(m)
         // How far each detail face must come forward (0 = not a hidden detail face).
-        val move = hiddenMoves(m) ?: return null
+        val move = hiddenMoves(m, rule) ?: return null
         val detail = (0 until n).filter { move[it] > 0 }.toSet()
         if (detail.isEmpty()) return null
         // A vertex may move when no face of a LOWER priority uses it: the detail itself and the faces of its own layer (the rest of
@@ -282,8 +325,17 @@ object OsrsDecalLiftTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val apply = args.firstOrNull() == "apply"
-        val only = args.drop(1).mapNotNull { it.toIntOrNull() }
+        val mode = args.firstOrNull().orEmpty()
+        val apply = mode.startsWith("apply")
+        val locs = mode.endsWith("-loc")
+        val rule = if (locs) LOC_RULE else ITEM_RULE
+        val only =
+            if (locs) {
+                val listed = File(args[1]).readText().split(Regex("[^0-9]+")).mapNotNull { it.toIntOrNull() }
+                (listed - KEEP_PURE).also { require(it.isNotEmpty()) { "no model ids in ${args[1]}" } }
+            } else {
+                args.drop(1).mapNotNull { it.toIntOrNull() }
+            }
         val models = only.ifEmpty { importedModels() - KEEP_PURE }
         val library = CacheLibrary(GAME_CACHE)
         val mutations = ArrayList<CacheMutation>()
@@ -293,7 +345,7 @@ object OsrsDecalLiftTool {
                 val model = runCatching { Rev667ModelDecoder.decode(current) }.getOrNull() ?: return@forEach
                 // Never write a mesh this codec cannot reproduce byte for byte.
                 if (!Rev667ModelEncoder.encode(model).contentEquals(current)) return@forEach
-                val (lifted, lift) = liftAll(model) ?: return@forEach
+                val (lifted, lift) = liftAll(model, rule) ?: return@forEach
                 println("DECAL model $id: ${lift.faces} faces lifted, ${lift.vertices} vertices (${lifted.vertexCount - model.vertexCount} copied), up to ${lift.maxMove} units")
                 mutations += CacheMutation(
                     MODEL_INDEX, id, 0, Rev667ModelEncoder.encode(lifted), "model $id: OSRS detail faces in front",
