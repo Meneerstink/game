@@ -31,6 +31,19 @@ val RESPAWN_TIMER_MAX_RANGE = 98
 val INFERNO_ADZE_PROJECTILE_ID = 1776
 
 object Woodcutting {
+    fun tryBirdNest(player: Player, chance: Double, source: String): Boolean {
+        if (player.world.randomDouble() >= chance) return true
+        val nest = DropTableFactory.getDrop(player, 10_000, gg.rsmod.plugins.content.drops.DropTableType.NEST) ?: return false
+        nest.forEach {
+            val groundItem = GroundItem(it, player.findWesternTile(), player)
+            groundItem.currentCycle = 150
+            player.world.spawn(groundItem)
+        }
+        player.message("<col=FF0000>A bird's nest falls out of the $source.</col>")
+        player.playSound(BIRD_NEST_DROP_SYNTH)
+        return true
+    }
+
     /** A felled world tree: its stump and what grows back (the tree and, for big trees, its canopy). */
     class FelledTree(val stump: GameObject, val tree: GameObject, val canopy: GameObject?)
 
@@ -154,18 +167,7 @@ object Woodcutting {
         // OSRS Wiki "Woodcutting cape": "When worn, additional 10% chance of a bird nest falling while chopping trees" (max cape too).
         val nestChance =
             (1.0 / 256) * if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.WOODCUTTING)) 1.1 else 1.0
-        if (player.world.randomDouble() < nestChance) {
-            val nest = DropTableFactory.getDrop(player, 10_000, gg.rsmod.plugins.content.drops.DropTableType.NEST) ?: return false
-            nest.forEach {
-                val groundItem = GroundItem(it, player.findWesternTile(), player)
-                groundItem.currentCycle = 150
-                player.world.spawn(groundItem)
-            }
-            player.message(
-                "<col=FF0000>A bird's nest falls out of the ${if (tree == TreeType.IVY) "ivy" else "tree"}.</col>",
-            )
-            player.playSound(BIRD_NEST_DROP_SYNTH)
-        }
+        if (!tryBirdNest(player, nestChance, if (tree == TreeType.IVY) "ivy" else "tree")) return false
         if (tree.depleteChance == 0 || player.world.random(1..tree.depleteChance) == 1) {
             if (farmingTreeState != null) {
                 farmingTreeState.chopDown()

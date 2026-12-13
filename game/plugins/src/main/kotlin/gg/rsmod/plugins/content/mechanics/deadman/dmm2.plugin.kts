@@ -74,6 +74,31 @@ Dmm2Ids.interfaceId(806)?.let { root ->
         if (Dmm2Interactions.option(player) == 1) Dmm2RewardUi.sellSelected(player, index)
     } }
 }
+// SIGILS-WINKEL: OSRS Deadman's Skull Store at Nigel, its own copy of the reward store window.
+run {
+    val port = gg.rsmod.game.tools.importer.Dmm2WindowPort
+    val window = gg.rsmod.game.tools.importer.SigilStoreWindowTool
+    val root = SigilStoreUi.MAIN
+    on_interface_close(root) { SigilStoreUi.close(player) }
+    on_button(root, port.REWARD_CLOSE) { SigilStoreUi.close(player) }
+    on_button(root, 11) { if (Dmm2Interactions.option(player) == 1) SigilStoreUi.toggleView(player) }
+    on_button(root, 12) { if (Dmm2Interactions.option(player) == 1) SigilStoreUi.help(player) }
+    on_button(root, port.INFO_FRAME_CLOSE) { if (Dmm2Interactions.option(player) == 1) SigilStoreUi.closeDetails(player) }
+    on_button(root, port.FILTER_LABEL) { if (Dmm2Interactions.option(player) == 1) SigilStoreUi.toggleList(player) }
+    repeat(window.FILTERS) { row -> on_button(root, window.FILTER_FIRST + row) {
+        if (Dmm2Interactions.option(player) == 1) SigilStoreUi.filter(player, row)
+    } }
+    on_button(root, 26) { if (Dmm2Interactions.option(player) == 1) SigilStoreUi.buySelected(player) }
+    repeat(window.TILES) { index ->
+        on_button(root, window.COMPACT_FIRST + index * window.COMPACT_STRIDE + window.CLICK) {
+            SigilStoreUi.product(player, false, index, Dmm2Interactions.option(player))
+        }
+        on_button(root, window.EXPANDED_FIRST + index * window.EXPANDED_STRIDE + window.CLICK) {
+            SigilStoreUi.product(player, true, index, Dmm2Interactions.option(player))
+        }
+    }
+}
+on_timer(SigilStoreUi.POINTS_TIMER) { SigilStoreUi.tickPoints(player) }
 on_login {
     BreachRetirement.migrate(player)
     BloodMoney.deliverPending(player)
@@ -81,6 +106,7 @@ on_login {
 on_logout {
     Dmm2SafeDepositUi.close(player)
     Dmm2RewardUi.close(player)
+    SigilStoreUi.close(player)
     Dmm2Interactions.closeSafe(player)
     Dmm2Interactions.closeRewards(player)
     UndeadThralls.clear(player)

@@ -11,8 +11,8 @@ import kotlin.test.assertTrue
 class BirdNestTableTypeTests {
     @Test
     fun `every nest table is registered and rolled as NEST`() {
-        val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/items/birdnests/bird_nest.plugin.kts").readText()
-        listOf("register(woodcuttingTable, BIRDS_NEST_DROP_ID", "register(seedNestTable, 10001", "register(ringNestTable, 10002").forEach { reg ->
+        val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/items/birdnests/bird_nest.plugin.kts").readText().replace(Regex("\\(\\s*\\n\\s*"), "(").replace(Regex(",\\s*\\n\\s*"), ", ") // a call may be wrapped
+        listOf("register(woodcuttingTable, BIRDS_NEST_DROP_ID", "register({ ContainerLoot.seedNest.build(this) }, 10001", "register({ ContainerLoot.ringNest.build(this) }, 10002").forEach { reg ->
             val line = plugin.lines().first { reg in it }
             assertTrue("DropTableType.NEST" in line, line)
         }

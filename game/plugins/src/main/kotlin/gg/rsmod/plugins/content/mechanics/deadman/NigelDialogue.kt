@@ -19,6 +19,8 @@ object NigelDialogue {
     private const val QUESTION = "I have a question about Deadman mode."
     private const val XP = "Could you stop me from gaining XP?"
     private const val REWARDS = "Can I purchase some Deadman rewards?"
+    /** SIGILS-WINKEL (owner 06-12 wish, 13-12 price): our own line, the sigil store is not in Nigel's OSRS transcript. */
+    private const val SIGIL_STORE = "Can I buy a sigil?"
     private const val BLUEPRINTS = "Do you have any spare exit portal blueprints?"
     private const val ARMOUR = "Deadman armour."
     private const val GOODBYE = "Goodbye."
@@ -32,6 +34,7 @@ object NigelDialogue {
     /** Sigils.kt (MAX_ATTUNED 3, bank only, never skulled, attuned = kept + untradeable), SigilDrops.kt, AttunedSigilsUi.kt. */
     val SIGIL_LINES = listOf(
         "Sigils are rare stones that give you a special power. You can find them on monsters, while gathering, or in your starter pack.",
+        "I also sell them: every sigil costs 5,000 Deadman Points, and I have one of each for you.",
         "New players may also claim a free sigil: click the Sigils button on the Worn Items side-panel.",
         "You can attune up to three sigils at once, but only at a bank and never while you have a PK skull.",
         "An attuned sigil is kept when you die and cannot be traded. An unattuned sigil can be sold on the Grand Exchange.",
@@ -65,11 +68,12 @@ object NigelDialogue {
         chatNpc("I'm Nigel. It is my job to tell you about Deadman Mode.", npc = npc.id)
         repeat(20) {
             val blueprints = NigelRewardStore.unlocked(player, NigelRewardStore.Reward.BLUEPRINTS)
-            val menu = listOfNotNull(QUESTION, XP, REWARDS, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
+            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
             when (paged(menu)) {
                 QUESTION -> if (!question(npc)) return@with
                 XP -> { NigelExperience.adjust(this, npc.id); return@with }
                 REWARDS -> { rewards(npc); return@with }
+                SIGIL_STORE -> { sigils(npc); return@with }
                 BLUEPRINTS -> { blueprints(npc); return@with }
                 ARMOUR -> { armour(npc); return@with }
                 GOODBYE -> { chatPlayer("Goodbye."); return@with }
@@ -162,6 +166,12 @@ object NigelDialogue {
         chatPlayer(REWARDS)
         chatNpc("Certainly! I have a number of unique rewards which you might be interested in.", npc = npc.id)
         Dmm2Interactions.openRewards(player, npc)
+    }
+
+    private suspend fun QueueTask.sigils(npc: Npc) {
+        chatPlayer(SIGIL_STORE)
+        chatNpc("Certainly! I have one of each for you. Every sigil costs 5,000 Deadman Points.", npc = npc.id)
+        SigilStoreUi.open(player, npc)
     }
 
     /** Transcript: only once the Wilderness house theme is unlocked; 'Of course, here you go.' / 'Thank you, Nigel.'. */
