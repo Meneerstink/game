@@ -101,12 +101,31 @@ class SigilStoreTests {
     }
 
     @Test
+    fun `a click that arrives after a filter change never buys another sigil`() {
+        assertTrue(SigilStoreUi.open(f.player, nigel))
+        for (filter in SigilStoreUi.Filter.values().filter { it.kind != null }) {
+            SigilStoreUi.toggleList(f.player)
+            SigilStoreUi.filter(f.player, filter.ordinal)
+            SigilStore.products.forEachIndexed { index, sigil ->
+                points(SigilStore.PRICE)
+                val inStock = SigilStore.stock(f.player, sigil)
+                f.inventory.rawItems.indices.forEach { f.inventory[it] = null }
+                SigilStoreUi.product(f.player, false, index, 2) // sent while 'Show all' was still on the screen
+                val bought = inStock == 1 && sigil.kind == filter.kind
+                assertEquals(if (bought) 1L else 0L, f.count(sigil.unattunedId), "${filter.label}: ${sigil.label}")
+                assertEquals(if (bought) 1 else 0, f.inventory.rawItems.count { it != null }, "${filter.label}: ${sigil.label}")
+                assertEquals(if (bought) 0 else SigilStore.PRICE, points())
+            }
+        }
+    }
+
+    @Test
     fun `a filtered card buys the sigil it shows`() {
         assertTrue(SigilStoreUi.open(f.player, nigel))
         SigilStoreUi.toggleList(f.player)
         SigilStoreUi.filter(f.player, SigilStoreUi.Filter.SKILLING.ordinal)
         val shown = SigilStore.products.first { it.kind == Sigil.Kind.SKILLING }
-        SigilStoreUi.product(f.player, false, 0, 1)
+        SigilStoreUi.product(f.player, false, SigilStore.products.indexOf(shown), 1)
         SigilStoreUi.buySelected(f.player)
         assertEquals(1L, f.count(shown.unattunedId))
         assertEquals(0L, f.count(first.unattunedId))

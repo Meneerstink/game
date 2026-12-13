@@ -103,8 +103,20 @@ object SigilStoreUi {
         if (view.expanded) Dmm2RewardUi.layout(player, MAIN, 26, 87, 26, 51, 18) else Dmm2RewardUi.layout(player, MAIN, 26, 78, 26, 44, 18)
         player.setComponentHidden(MAIN, S.COMPACT_LAYER, view.expanded)
         player.setComponentHidden(MAIN, S.EXPANDED_LAYER, !view.expanded)
+        fillCards(player, view.expanded)
         drawCards(player, view)
         drawInfo(player, view)
+    }
+
+    /**
+     * Card n always belongs to product n. The filter only hides and moves cards ([drawCards]), so a click that was sent before a filter
+     * change and arrives after it still means the sigil the player saw.
+     */
+    private fun fillCards(player: Player, expanded: Boolean) = SigilStore.products.forEachIndexed { index, sigil ->
+        val first = card(expanded, index)
+        player.setComponentItem(MAIN, first + S.ITEM, sigil.unattunedId, 1)
+        if (!expanded) player.setComponentText(MAIN, first + S.NAME, shortName(sigil))
+        player.runClientScript(OPBASE_SCRIPT, (MAIN shl 16) or (first + S.CLICK), "<col=ff9040>${shortName(sigil)}")
     }
 
     private fun drawCards(player: Player, view: View) {
@@ -113,12 +125,9 @@ object SigilStoreUi {
         showList(player, view, false)
         repeat(S.TILES) { index ->
             val first = card(view.expanded, index)
-            val sigil = view.shown.getOrNull(index)
-            player.setComponentHidden(MAIN, first, sigil == null)
-            if (sigil == null) return@repeat
-            player.setComponentItem(MAIN, first + S.ITEM, sigil.unattunedId, 1)
-            if (!view.expanded) player.setComponentText(MAIN, first + S.NAME, shortName(sigil))
-            player.runClientScript(OPBASE_SCRIPT, (MAIN shl 16) or (first + S.CLICK), "<col=ff9040>${shortName(sigil)}")
+            val place = view.shown.indexOf(SigilStore.products.getOrNull(index))
+            player.setComponentHidden(MAIN, first, place < 0)
+            if (place >= 0) S.card(view.expanded, place).let { player.setComponentPosition(MAIN, first, it.x, it.y) }
         }
         scroll(player, 38, 39, S.gridHeight(view.expanded, view.shown.size))
     }
@@ -209,11 +218,11 @@ object SigilStoreUi {
         drawInfo(player, view)
     }
 
-    /** [expanded] = the grid the click came from; a late click on the hidden grid does nothing. */
+    /** [expanded] = the grid the click came from, [index] = the product of that card; a late click on a hidden grid or card does nothing. */
     fun product(player: Player, expanded: Boolean, index: Int, option: Int) {
         val view = session(player) ?: return
         if (view.expanded != expanded) return
-        val sigil = view.shown.getOrNull(index) ?: return
+        val sigil = SigilStore.products.getOrNull(index)?.takeIf { it in view.shown } ?: return
         when (option) {
             1 -> {
                 player.playSound(Sfx.INTERFACE_SELECT1)
