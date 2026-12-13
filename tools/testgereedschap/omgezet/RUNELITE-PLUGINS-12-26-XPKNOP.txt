@@ -1,0 +1,19 @@
+# Overgezet uit scenarios/Interface/RUNELITE-PLUGINS-12-26-XPKNOP.txt.
+# RUNELITE-PLUGINS-12/26 (nachtrun 06-12): XP-knop linksboven de minimap (OSRS): klik = XP-teller aan/uit; xp krijgen = drop + teller.
+NAAM RUNELITE-PLUGINS-12-26-XPKNOP-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+WACHT 1
+FOTO 1-voor
+KLIK knop 548 0
+WACHT 2
+FOTO 2-na-klik
+SETUP as ${SPELER} tele 2474 3437 0
+WACHT 2
+SETUP oploc ${SPELER} 1 2295 2474 3435
+WACHT 9
+WACHT 2
+FOTO 3-na-xp
+KLIK knop 548 0
+WACHT 2
+FOTO 4-tweede-klik

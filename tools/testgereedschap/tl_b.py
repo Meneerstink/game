@@ -27,8 +27,8 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
                     meerdere met ' && '. KLIK en STAP tonen geluid, animatie, gfx en chat uit testevents.
   HOOK <commando>                            client-stap via de TestHook (err = FAIL); de eerste zet de client op 'view on'
                                              (alleen kijken, eigenaar kan niet per ongeluk ingrijpen), aan het eind 'view off'
-  KLIK spel <x> <y> [knop] [| ...]           idem, maar x y = SPELcoordinaten (vast 765x503, ook die van een cache-interfacedump);
-                                             de runner zoekt per klik zelf waar het spel staat (verschuift, uitgerekt) - VOORKEUR
+  KLIK spel <x> <y> [knop] [| ...]           vaste plek in het spelkader van 765x503, bijvoorbeeld bij een tegel zonder naam;
+                                             de runner meet per klik waar het spelkader nu staat. Gebruik waar mogelijk een doel hieronder.
   KLIK menu <tekst> [| ...]                  regel van het OPEN rechtsklikmenu op tekst (na 'KLIK spel x y right'), geen vaste pixel
   KLIK knop <if> <comp> [slot] [optie]       onderdeel uit het huidige frame, met optionele menuactie
   KLIK tekst <tekst> [| ...]                 exacte zichtbare tekst, kleurcodes genegeerd

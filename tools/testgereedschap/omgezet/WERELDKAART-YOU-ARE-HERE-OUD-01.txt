@@ -1,0 +1,33 @@
+# Overgezet uit scenarios/rb/WERELDKAART-YOU-ARE-HERE-OUD-01.txt.
+# Nadoen WERELDKAART-YOU-ARE-HERE-OUD op de huidige client (gearswitcher-weg): kaart in Lumbridge open/dicht, tele Al Kharid,
+# kaart opnieuw open -> het kruis moet in Al Kharid staan. Wereldbol = KLIK spel 731 141 (gemeten 11-12 na de nieuwe minimapring,
+# was 542 140). DICHT = de X van de kaart zoals een speler (rb-venster 1281x753: clientpunt 1221 49; 'KLIK spel 747 17' miste hem en
+# 'SETUP closeall' sluit de volle-schermkaart 755 NIET - 11-12 bleef de kaart zo de hele run open = geen geldig nadoen).
+# 12-12 (Claude 5bffc21b): de kaart staat nu in het vaste kader: X = KLIK spel 748 17 (gemeten op foto, 1221 49 miste).
+# Bewijs dicht/open = serverlog: [trace:interface] button 755:44 en 548:180 per stap.
+NAAM wereldkaart-you-are-here-oud-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} tele 3222 3218 0
+WACHT 6
+KLIK knop 548 180 :: World Map
+WACHT 8
+FOTO 1-kaart-lumbridge
+KLIK knop 755 44
+WACHT 2
+FOTO 1b-kaart-dicht
+SETUP as ${SPELER} tele 3293 3174 0
+WACHT 6
+KLIK knop 548 180 :: World Map
+WACHT 8
+FOTO 2-kaart-alkharid-kruis-hier
+KLIK knop 755 44
+WACHT 2
+SETUP as ${SPELER} tele 3355 2970 0
+WACHT 6
+KLIK knop 548 180 :: World Map
+WACHT 8
+FOTO 3-kaart-pollnivneach-kruis-hier
+KLIK knop 755 44
+WACHT 2
+FOTO 4-kaart-dicht

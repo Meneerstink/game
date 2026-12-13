@@ -1,0 +1,14 @@
+# Overgezet uit scenarios/rb/BOEKWISSEL-PUNTEN.txt.
+# 13-12: na wisselen van gebedenboek staat '99 / 99' onderaan nog links van de knop Filters (niet erachter).
+NAAM BOEKWISSEL-PUNTEN-OP-NAAM
+SPELER teamtest1
+WACHT 1
+KLIK knop 548 135
+WACHT 1
+FOTO 1-voor
+SETUP as ${SPELER} prayerbook ancient
+WACHT 3
+FOTO 2-curses
+SETUP as ${SPELER} prayerbook normal
+WACHT 3
+FOTO 3-terug
