@@ -45,10 +45,14 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   WACHT <sec>                                alleen als er echt niets is om op te wachten (liever event:/state:)
   ZOLANG <max> | <commando> | <tot-regex state/event>   herhaal commando tot de regex komt (bv. aanvallen tot de npc dood is)
 DOORGAAN boven de stappen behoudt de oude afhandeling voor matrixrondes.
+Vaste coördinaten in nieuwe of gewijzigde scripts vereisen '# vast: <reden>' aan het einde van die regel.
+Ongewijzigde scripts uit de vastgelegde lijst tl_vaste_basis.tsv mogen hun vaste coördinaten blijven gebruiken.
+python tl.py zie [if] toont de getekende onderdelen, één regel per onderdeel.
 TL_CLIENT_LOG en TL_SERVER_LOG wijzen zo nodig naar lokale kopieën van de actuele logbestanden.
 Rapport: work\claude-scripts\testruns\<naam>-<tijd>.txt; slotregel 'RESULTAAT <naam>: x/y PASS ...' (die zet de agent in de chat).
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -69,6 +73,8 @@ SHOT = r"C:\RSPS\work\claude-scripts\shot.sh"
 LC = r"C:/RSPS/work/claude-scripts/lc.sh"
 SCREENS = r"C:\RSPS\screens\scenario"
 BASH = r"C:\Program Files\Git\bin\bash.exe"
+SCENARIOS = Path("C:/RSPS/work/claude-scripts/scenarios")
+FIXED_BASE = Path(__file__).with_name("tl_vaste_basis.tsv")
 IFBUTTON_WARN = ("LET OP: 'ifbutton' slaat de client over (server-injectie) - werkt een knop alleen zo, dan kan hij met een echte klik "
                  "kapot zijn (HOUSE-VIEWER 28-11). Bewijs met KLIK x y.")
 
@@ -223,6 +229,30 @@ def click_named(kind, argument):
 
 EXCEPTION = re.compile(r"(?:^|\s)((?:[\w$]+\.)+[\w$]*(?:Exception|Error))(?=[:\s]|$)")
 NOTHING = "nothing interesting happens"
+COORD = r"(?:-?\d+|\$\{\w+\})"
+FIXED = re.compile(
+    rf"^\s*(?:KLIK\s+(?:spel\s+)?|(?:MUIS|SLEEP)\s+spel\s+|HOOK\s+(?:click|postclick|move|press|release|drag|wheel)\s+)"
+    rf"{COORD}\s+{COORD}(?:\s|$)"
+)
+FIXED_COMMENT = re.compile(r"\s+#\s*vast:\s*(.*?)\s*$", re.IGNORECASE)
+
+
+def fixed_issue(path, lines, legacy):
+    mentions = [(number, line) for number, line in enumerate(lines, start=1) if FIXED.match(line)]
+    if not mentions:
+        return None
+    try:
+        name = Path(path).resolve().relative_to(SCENARIOS.resolve()).as_posix().casefold()
+    except ValueError:
+        name = ""
+    digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+    if name and legacy.get(name) == digest:
+        return None
+    for number, line in mentions:
+        note = FIXED_COMMENT.search(line)
+        if not note or not note.group(1).strip():
+            return f"{path}:{number}: vaste coördinaten vereisen '# vast: <reden>'"
+    return None
 
 
 class LogWatch:
@@ -482,6 +512,9 @@ def run(path, overrides):
     vars_ = {}
     name = os.path.splitext(os.path.basename(path))[0]
     player = "teamtest1"
+    legacy = {}
+    if FIXED_BASE.is_file():
+        legacy = dict(line.rstrip("\n").split("\t", 1) for line in FIXED_BASE.read_text(encoding="utf-8").splitlines())
     for kv in overrides:
         k, _, v = kv.partition("=")
         vars_[k] = v
@@ -489,6 +522,9 @@ def run(path, overrides):
         # 'GEBRUIK <bestand>' = gedeelde opzet/stappen (scenarios\opzet\*.txt), relatief aan de scenariomap.
         with open(p, encoding="utf-8") as f:
             raw_lines = [ln.rstrip("\n") for ln in f]
+        issue = fixed_issue(p, raw_lines, legacy)
+        if issue:
+            raise ValueError(issue)
         out_lines = []
         for ln in raw_lines:
             if ln.strip().startswith("GEBRUIK ") and depth < 5:
@@ -497,10 +533,14 @@ def run(path, overrides):
                 out_lines.append(f"# >>> {inc}")
                 out_lines += [x for x in load(inc_path, depth + 1) if not x.strip().startswith(("NAAM ", "SPELER "))]
             else:
-                out_lines.append(ln)
+                out_lines.append(FIXED_COMMENT.sub("", ln) if FIXED.match(ln) else ln)
         return out_lines
 
-    lines = load(path)
+    try:
+        lines = load(path)
+    except (OSError, ValueError) as error:
+        print(f"FAIL scenario: {error}")
+        return 2
     stamp = time.strftime("%Y%m%d-%H%M%S")
     t0 = time.time()
     report = []
@@ -961,6 +1001,16 @@ def main(a):
         r = hook(" ".join(a[1:]))
         print(r)
         return 0 if r.startswith("ok") else 1
+    if c == "zie":
+        answer = hook(" ".join(a))
+        if not answer.startswith("ok zie "):
+            print(answer)
+            return 1
+        for row in json.loads(answer[len("ok zie "):]):
+            print(f"{row['if']}:{row['comp']} slot={row['slot']} type={row['type']} "
+                  f"plek={row['x']},{row['y']} maat={row['w']}x{row['h']} item={row['item']} "
+                  f"{row['itemName']} tekst={row['text']!r} opBase={row['opBase']!r} opties={', '.join(row['ops'])}")
+        return 0
     if c == "stopjob":
         print(stopjob(a[1]))
         return 0

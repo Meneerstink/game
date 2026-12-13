@@ -1,8 +1,9 @@
+import hashlib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tl_b import LogWatch, target_point, unexpected_noop
+from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, fixed_issue, target_point, unexpected_noop
 
 
 def widget(comp, **changes):
@@ -54,6 +55,22 @@ class FailureRulesTest(unittest.TestCase):
         self.assertTrue(unexpected_noop("event:msg", event))
         self.assertTrue(unexpected_noop("noevent:Nothing interesting happens", event))
         self.assertFalse(unexpected_noop("event:Nothing interesting happens", event))
+
+
+class FixedCoordinateRulesTest(unittest.TestCase):
+    def test_existing_script_can_run_until_it_changes(self):
+        fixed = "KLIK spel 688 485"
+        digest = hashlib.sha256(fixed.encode("utf-8")).hexdigest()
+        path = SCENARIOS / "voorbeeld.txt"
+        self.assertIsNone(fixed_issue(path, [fixed], {"voorbeeld.txt": digest}))
+        self.assertIn("voorbeeld.txt:1", fixed_issue(path, [fixed, "WACHT 1"], {"voorbeeld.txt": digest}))
+
+    def test_new_fixed_click_needs_a_reason(self):
+        fixed = "KLIK spel 688 485 | event:ifopen"
+        self.assertIsNotNone(fixed_issue("nieuw.txt", [fixed + " # vast:"], {}))
+        annotated = fixed + " # vast: screenshotkalibratie"
+        self.assertIsNone(fixed_issue("nieuw.txt", [annotated], {}))
+        self.assertEqual(FIXED_COMMENT.sub("", annotated), fixed)
 
 
 if __name__ == "__main__":
