@@ -82,28 +82,46 @@ object SpellbookTabIconCacheTool {
         return codec.encode(sprite)
     }
 
+    /** The 667 gameframes draw the graphic into a 22x22 box rather than the OSRS 33x36 box. */
+    internal fun fitTabBox(bytes: ByteArray): ByteArray {
+        val codec = ProtectItemDeadmanIconCacheTool
+        val source = codec.decode(bytes)
+        val bounds = source.argb.indices.filter { source.argb[it] != 0 }
+        val left = bounds.minOf { it % source.width }
+        val top = bounds.minOf { it / source.width }
+        val width = bounds.maxOf { it % source.width } - left + 1
+        val height = bounds.maxOf { it / source.width } - top + 1
+        val side = maxOf(width, height)
+        val xOffset = (side - width) / 2
+        val yOffset = (side - height) / 2
+        val pixels = IntArray(side * side)
+        for (y in 0 until height) {
+            val start = (top + y) * source.width + left
+            source.argb.copyInto(pixels, (yOffset + y) * side + xOffset, start, start + width)
+        }
+        return codec.encode(ProtectItemDeadmanIconCacheTool.Image(side, side, pixels))
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
-        require(args.isEmpty() || args.contentEquals(arrayOf("--apply"))) { "Usage: SpellbookTabIconCacheTool [--apply]" }
+        require(args.all { it == "--apply" || it == "--size-only" }) {
+            "Usage: SpellbookTabIconCacheTool [--size-only] [--apply]"
+        }
+        val sizeOnly = "--size-only" in args
         val targets = LootKeyInterfaceImportTool.TARGETS
         val sprites = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE)).use { source ->
-            mapOf(STANDARD_SPRITE to 780, ANCIENT_SPRITE to 1583, LUNAR_SPRITE to 1584).map { (id, donor) ->
+            val donors = linkedMapOf(ANCIENT_SPRITE to 1583, LUNAR_SPRITE to 1584)
+            if (!sizeOnly) donors[STANDARD_SPRITE] = 780
+            donors.map { (id, donor) ->
                 val bytes = requireNotNull(source.file(SPRITE_INDEX, donor, 0)) { "OSRS sprite $donor missing" }
-                val output = if (id == STANDARD_SPRITE) blueStandard(bytes) else bytes
-                CacheMutation(SPRITE_INDEX, id, 0, output, "Spellbook icon from OSRS $donor")
+                val standard = id == STANDARD_SPRITE
+                val output = if (standard) blueStandard(bytes) else fitTabBox(bytes)
+                val originalSha1 = if (standard) null else CacheItemProbeTool.sha1(bytes)
+                CacheMutation(SPRITE_INDEX, id, 0, output, "Spellbook icon from OSRS $donor", expectedCurrentSha1 = originalSha1)
             }
         }
-        val library = CacheLibrary(targets.first())
-        val current = try {
-            requireNotNull(library.data(SCRIPT_INDEX, SCRIPT, 0)) { "Missing fixed/resizable tab redraw $SCRIPT" }
-        } finally {
-            library.close()
-        }
-        val oldHash = CacheItemProbeTool.sha1(current)
-        println("script $SCRIPT: sprite $OLD_SPRITE -> active book (sha1=$oldHash)")
-        val redraw = CacheMutation(SCRIPT_INDEX, SCRIPT, 0, patch(current), "Magic tab icon follows varbit $BOOK_VARBIT", expectedCurrentSha1 = oldHash)
-        val procedure = CacheMutation(SCRIPT_INDEX, ICON_PROCEDURE, 0, iconProcedure(), "Active magic tab icon by spellbook")
-        val transaction = CacheTransaction(targets, sprites + listOf(procedure, redraw))
+        val mutations = if (sizeOnly) sprites else sprites + scriptMutations(targets.first())
+        val transaction = CacheTransaction(targets, mutations)
         val plan = transaction.preflight()
         println(plan.joinToString("\n"))
         val errors = transaction.blockingErrors(plan)
@@ -113,5 +131,19 @@ object SpellbookTabIconCacheTool {
         val problems = transaction.verify()
         check(problems.isEmpty()) { problems.joinToString("\n") }
         println("transaction=${result.transactionId} applied=${result.applied} verified=true journal=${result.journalDir}")
+    }
+
+    private fun scriptMutations(cache: String): List<CacheMutation> {
+        val library = CacheLibrary(cache)
+        val current = try {
+            requireNotNull(library.data(SCRIPT_INDEX, SCRIPT, 0)) { "Missing fixed/resizable tab redraw $SCRIPT" }
+        } finally {
+            library.close()
+        }
+        val oldHash = CacheItemProbeTool.sha1(current)
+        println("script $SCRIPT: sprite $OLD_SPRITE -> active book (sha1=$oldHash)")
+        val redraw = CacheMutation(SCRIPT_INDEX, SCRIPT, 0, patch(current), "Magic tab icon follows varbit $BOOK_VARBIT", expectedCurrentSha1 = oldHash)
+        val procedure = CacheMutation(SCRIPT_INDEX, ICON_PROCEDURE, 0, iconProcedure(), "Active magic tab icon by spellbook")
+        return listOf(procedure, redraw)
     }
 }

@@ -8,6 +8,24 @@ import kotlin.test.assertNotNull
 
 class SpellbookTabIconCacheToolTests {
     @Test
+    fun `fits the artwork to the tab without changing the coloured pixels`() {
+        val codec = ProtectItemDeadmanIconCacheTool
+        val purple = 0xff69447d.toInt()
+        val white = 0xfff0eee0.toInt()
+        val original = IntArray(33 * 36).apply {
+            this[6 * 33 + 4] = purple
+            this[29 * 33 + 28] = white
+        }
+        val encoded = codec.encode(ProtectItemDeadmanIconCacheTool.Image(33, 36, original))
+        val fitted = codec.decode(SpellbookTabIconCacheTool.fitTabBox(encoded))
+        assertEquals(25, fitted.width)
+        assertEquals(25, fitted.height)
+        assertEquals(purple, fitted.argb[0])
+        assertEquals(white, fitted.argb[23 * 25 + 24])
+        assertEquals(2, fitted.argb.count { it != 0 })
+    }
+
+    @Test
     fun `updates just the two graphic assignments and keeps the original script offsets`() {
         val library = CacheLibrary("../data/cache")
         val original = try {
