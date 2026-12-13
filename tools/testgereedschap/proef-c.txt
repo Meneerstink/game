@@ -1,0 +1,23 @@
+# De routecontrole registreert de tegels van speler en doel per tick.
+NAAM TESTHOOK-WIDGET-C
+SPELER teamtest1
+VAR NPC_START=3214 3215 0
+VAR OBJECT_START=3206 3205 0
+SETUP as ${SPELER} closeall
+SETUP tp ${SPELER} ${NPC_START}
+HOOK keydown UP
+WACHT 2
+HOOK keyup UP
+HOOK wheel 600 270 5 # vast: zoom boven vrij speelveld in het vaste RB-venster
+HOOK wheel 600 270 5 # vast: zoom boven vrij speelveld in het vaste RB-venster
+HOOK wheel 600 270 5 # vast: zoom boven vrij speelveld in het vaste RB-venster
+HOOK wheel 600 270 5 # vast: zoom boven vrij speelveld in het vaste RB-venster
+HOOK wheel 600 270 5 # vast: zoom boven vrij speelveld in het vaste RB-venster
+HOOK wheel 600 270 5 # vast: zoom boven vrij speelveld in het vaste RB-venster
+CONTROLE lopen npc Cook :: Talk-to | reply:om obstakel ja
+FOTO npc-achter-muur
+SETUP as ${SPELER} closeall
+SETUP tp ${SPELER} ${OBJECT_START}
+WACHT 2
+CONTROLE lopen object 36773 :: Climb-up | reply:om obstakel ja
+FOTO object-om-hoek

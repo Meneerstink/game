@@ -1,0 +1,16 @@
+# Overgezet uit scenarios/rb/TAB-SUMMONING-CLANCHAT-08.txt.
+# TAB-SUMMONING-CLANCHAT (Claude 99d7ca88, 10-12): na varc 1036 = -1 en opnieuw inloggen: vriend toevoegen en de vriendenkolom
+# bekijken (scheidingslijn 550:14 op x 60? 'DMM 345' met ster zonder '...'?). Saves op rb bewaren de vriend niet na relog.
+# TL_SLOT=101 bash lib/rb_server.sh tl run scenarios/rb/TAB-SUMMONING-CLANCHAT-08.txt
+NAAM TAB-SUMMONING-CLANCHAT-08-OP-NAAM
+SPELER teamtest1
+SETUP botlogin teamtest2 3166 3494 0 admin
+HOOK detail wm1
+WACHT 2
+KLIK knop 548 100
+WACHT 1
+KLIK tekst Add Friend
+WACHT 2
+HOOK keys teamtest2{ENTER}
+WACHT 3
+FOTO v80-vrienden-na-relog

@@ -1,0 +1,35 @@
+# Overgezet uit scenarios/rb/SETTINGS-OSRS-ALLSETTINGS-02.txt.
+# SETTINGS-OSRS-ALLSETTINGS punt 10 (Claude 11-12): Controls -> Keybinds-raster (OSRS settings_create_keybind_entry, 14 tabs, 3 per rij)
+# en de OSRS-keuzelijst (setting_show_dropdown: 20 px per optie, max 120 hoog, scrollbalk, pijl omhoog terwijl hij open is).
+# TL_SLOT=101 bash lib/rb_server.sh tl run scenarios/rb/SETTINGS-OSRS-ALLSETTINGS-02.txt  (vaste modus 765x503)
+# Scrollbalk van de instellingen: rechts op x 499, baan 64..284 (klik onderin = een pagina omlaag).
+NAAM SETTINGS-OSRS-ALLSETTINGS-02-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+WACHT 2
+KLIK knop 548 104
+WACHT 1
+KLIK tekst All Settings
+WACHT 2
+KLIK tekst Controls
+WACHT 1
+FOTO 01-controls-boven
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+FOTO 02-keybinds
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+FOTO 03-keybinds-onder
+KLIK spel 176 87 # vast: positie van het toetsenbordvak in het raster
+WACHT 1
+FOTO 04-lijst-open
+KLIK spel 176 109 # vast: positie van de vervolgkeuze in de open lijst
+WACHT 1
+FOTO 05-combat-none
+KLIK spel 425 247 # vast: positie van de sneltoets in het toetsenbordraster
+WACHT 1
+FOTO 06-restore-default

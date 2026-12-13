@@ -1,0 +1,38 @@
+# Overgezet uit scenarios/Deadman/DMM-OSRS-GELIJK-02.txt.
+# DMM-OSRS-GELIJK 02 (Claude 3edc5e74, nachtrun 10-12): OSRS 720 wilderness_cave_mid_warning voor de eenrichtings-Crevice
+# (level 26, loc 62996 = OSRS 40386 'Jump-Down', 3067,3740). Port = interface 1280 (data/cfg/osrsui/interfaces.tsv).
+# Vast venster 765x503: hoofdscherm begint op 4,4; 720:18 "I don't want to jump down anymore." = 108,189 315x15 -> 269,200;
+# 720:12 kruisje = 405,43 16x16 -> 417,55; 720:17 "Let me jump, and don't warn me again!" = 108,157 315x15 -> 269,168.
+# Volgorde: eerst Don't jump en kruisje (waarschuwing blijft), dan Jump! (daarna nooit meer; 'warnings' zet hem weer aan).
+NAAM DMM-OSRS-GELIJK-02-OP-NAAM
+SPELER teamtest1
+SETUP as teamtest1 closeall
+SETUP as teamtest1 protection off
+# Eerst de tele, DAN 'warnings': die zet ook de gewone Wilderness-waarschuwing (475) aan, en die hield de tele vanaf de GE vast
+# (rb 10-12 23:35). In de grotten zelf (wild -> wild) komt 475 niet, de crevice-waarschuwing 720 wel.
+SETUP as teamtest1 tele 3067 3738 0
+WACHT 3
+SETUP as teamtest1 warnings
+WACHT 3
+STAP crevice-1 | oploc teamtest1 1 62996 3067 3740 | event:ifopen 548:9=1280 | 12
+FOTO 01-waarschuwing-720
+KLIK tekst I don't want to jump down anymore. | - | 3
+FOTO 02-niet-springen-blijft-boven
+STAP crevice-2 | oploc teamtest1 1 62996 3067 3740 | event:ifopen 548:9=1280 | 12
+KLIK knop 1280 12 | - | 3
+FOTO 03-kruisje-blijft-boven
+STAP crevice-3 | oploc teamtest1 1 62996 3067 3740 | event:ifopen 548:9=1280 | 12
+KLIK tekst Let me jump, and don't warn me again! | - | 4
+FOTO 04-springen-entree-of-grot
+# Blijft in de wildernis: zo houdt een volgende run (tele wild -> wild) geen 475-waarschuwing tegen.
+SETUP as teamtest1 tele 3067 3738 0
+# Opruimen (rb 10-12 23:47): 'warnings' liet de gewone gevaarwaarschuwing AAN, daarna hield die de tele van volgende scenario's
+# (GWD) vast. Weer uit: veilig -> wild opent 475 (port 1266), dan 1266:13 'Disable warning' en 1266:11 'Yes' (alleen opzet).
+SETUP as teamtest1 tele 3222 3218 0
+WACHT 3
+SETUP as teamtest1 tele 3067 3738 0
+WACHT 3
+SETUP ifbutton teamtest1 1266 13
+SETUP ifbutton teamtest1 1266 11
+WACHT 2
+SETUP as teamtest1 tele 3222 3218 0
