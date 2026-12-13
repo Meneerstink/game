@@ -4,16 +4,20 @@ import gg.rsmod.game.model.FollowerDetailsWidgets
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.plugins.api.ext.NpcChatheadFit
 import gg.rsmod.plugins.api.ext.focusTab
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentAnim
+import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setVarc
 import gg.rsmod.plugins.api.ext.setVarbit
+import gg.rsmod.plugins.content.mechanics.store.StorePreview
+import gg.rsmod.plugins.content.quests.tab.N108Ui
 
 /**
  * The single capability model behind BOTH Summoning surfaces: the Follower Details panel
@@ -431,6 +435,17 @@ object SummoningUi {
         // a prior familiar's selector cannot survive in client state. N425: clientscript 751 (patched, cache) leaves the head's
         // animation alone for exactly this value, so the server's animation below is the only one a pet's head gets.
         player.setVarbit(SummoningChatheadAnimations.SELECTOR_VARBIT, selector ?: SummoningChatheadAnimations.NO_SELECTOR)
+        // Scurry's chathead includes the other two rats, normally separated by an unsupported skeletal animation.
+        if (Pets.baseNpc(npcId) == SCURRY_NPC) {
+            showScurryModel(player, npcId)
+            player.world.queue {
+                repeat(2) {
+                    wait(1)
+                    if (Familiar.current(player) == null && Pets.current(player)?.id == npcId) showScurryModel(player, npcId)
+                }
+            }
+            return
+        }
         val anim = resolveChatheadAnimation(player, npcId) ?: -1
         player.setComponentAnim(PANEL, PANEL_MODEL, anim)
         // N397: clientscript 751 (run by the client on the var transmits above, after this tick's packets) sets 662:1's animation
@@ -449,6 +464,16 @@ object SummoningUi {
         // A4: 662 stays mounted, so its head keeps whatever camera/position it was last sent - send both for every follower
         // (the cache values for every familiar and every pet whose head fits; NpcChatheadFit for the oversized OSRS heads).
         gg.rsmod.plugins.api.ext.NpcChatheadFit.send(player, gg.rsmod.plugins.api.ext.NpcChatheadFit.PANEL, PANEL, PANEL_MODEL, npcId, resetPosition = true)
+    }
+
+    private const val SCURRY_NPC = 14651
+
+    private fun showScurryModel(player: Player, npcId: Int) {
+        val surface = NpcChatheadFit.PANEL
+        player.setComponentPosition(PANEL, PANEL_MODEL, surface.boxX, surface.boxY)
+        val model = N108Ui.Model(N108Ui.hash(PANEL, PANEL_MODEL), npcId, surface.zoom, StorePreview.PITCH, false, surface.yan)
+        N108Ui.models(player, listOf(model))
+        player.setComponentAnim(PANEL, PANEL_MODEL, StorePreview.idleAnimation(player.world, npcId))
     }
 
     private fun refreshPanel(
