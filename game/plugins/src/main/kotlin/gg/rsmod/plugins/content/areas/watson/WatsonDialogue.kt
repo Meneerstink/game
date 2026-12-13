@@ -125,10 +125,7 @@ object WatsonDialogue {
     private suspend fun boxes(task: QueueTask) {
         task.chatPlayer("Can you tell me about scroll boxes?", wrap = true)
         say(task, "Well, the long and short of it is that scroll boxes contain clue scrolls, but in a much easier to carry form factor.")
-        say(task, "Now, just because they're easier to carry, it doesn't mean you can take as many as you want. You'll need scroll cases to be able to store them.")
-        say(task, "You can get scroll cases by completing clues. You can get up to two extra scroll cases for each clue tier by doing that kind of clue.")
-        say(task, "I can give you the exact numbers, but I wouldn't worry too much about them. You'll get them eventually.")
-        say(task, "If you want to help deal with the strange casket I have upstairs, I think it also has some scroll cases as well.")
+        say(task, "You can keep up to ${ClueContainers.BASE_CAPACITY} clues or boxes of each tier. The Fortune Farmer sigil lets you keep two more per tier.")
         task.chatPlayer("So how many scrolls can I carry right now?", wrap = true)
         say(task, "You'll find that information written on the statistics board by the door.")
     }

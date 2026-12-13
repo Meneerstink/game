@@ -1,34 +1,48 @@
 package gg.rsmod.plugins.content.scrolls
 
-import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.areas.watson.MimicRecovery
+import gg.rsmod.plugins.content.inter.bank.Bank
 
-/** Wiki Scroll box / Scroll case, cache 2686 IDs. Cases increase capacity; they never permit two active clues of one tier. */
 object ClueContainers {
-    data class Case(val osrs: Int, val tier: ClueScrollTier?, val threshold: Int, val flag: String)
+    const val BASE_CAPACITY = 5
+
     val boxes = mapOf(ClueScrollTier.EASY to 24362, ClueScrollTier.MEDIUM to 24363, ClueScrollTier.HARD to 24364,
         ClueScrollTier.ELITE to 24365, ClueScrollTier.MASTER to 24366)
-    val cases = listOf(
-        Case(30906, ClueScrollTier.EASY, 100, "easy_minor"), Case(30908, ClueScrollTier.EASY, 200, "easy_major"),
-        Case(30910, ClueScrollTier.MEDIUM, 100, "medium_minor"), Case(30912, ClueScrollTier.MEDIUM, 250, "medium_major"),
-        Case(30914, ClueScrollTier.HARD, 50, "hard_minor"), Case(30916, ClueScrollTier.HARD, 150, "hard_major"),
-        Case(30918, ClueScrollTier.ELITE, 50, "elite_minor"), Case(30920, ClueScrollTier.ELITE, 150, "elite_major"),
-        Case(30922, ClueScrollTier.MASTER, 25, "master_minor"), Case(30924, ClueScrollTier.MASTER, 75, "master_major"),
-        Case(30926, null, 1, "mimic"),
-    )
-    private val flags = cases.associateWith { AttributeKey<Boolean>(persistenceKey = "clue_case_${it.flag}") }
+    val retiredCaseIds: Set<Int> by lazy { (30906..30926 step 2).mapNotNull(ClueItems::local).toSet() }
     private val missingBoxesReported = mutableSetOf<Int>()
-    fun opened(player: Player, case: Case): Boolean = player.attr[flags.getValue(case)] == true
+
     // Owner 2026-11-15 00:2x: everyone has the X Marks the Spot box unlock; no beginner quest here.
     fun enabled(@Suppress("UNUSED_PARAMETER") player: Player): Boolean = true
     fun boxTier(item: Int): ClueScrollTier? = boxes.entries.firstOrNull { ClueItems.local(it.value) == item }?.key
     fun containers(player: Player) = listOf(player.inventory, player.bank, player.gravestone, player.deathRecovery)
     fun held(player: Player, item: Int): Boolean = item >= 0 && ClueOwnership.stored(player).any { it.id == item }
-    fun capacity(player: Player, tier: ClueScrollTier): Int = 2 + cases.count { (it.tier == tier || it.tier == null) && opened(player, it) } +
-        fortuneFarmer(player)
+    fun capacity(player: Player, @Suppress("UNUSED_PARAMETER") tier: ClueScrollTier): Int =
+        BASE_CAPACITY + fortuneFarmer(player)
+
+    fun removeRetiredCases(player: Player) {
+        val bank = player.bank
+        val holding = (containers(player) + listOf(player.equipment) + player.containers.values).distinct()
+        var bankChanged = false
+        for (container in holding) {
+            for (slot in 0 until container.capacity) {
+                val item = container[slot] ?: continue
+                if (item.id !in retiredCaseIds) continue
+                if (container === bank) {
+                    // The existing login migration preserves bank order and tab membership.
+                    bank[slot] = Item(item, 0)
+                    bankChanged = true
+                } else {
+                    container[slot] = null
+                }
+            }
+        }
+        if (bankChanged) Bank.migratePlaceholders(player)
+        MimicRecovery.removeRetiredCases(player, retiredCaseIds)
+    }
 
     /** PROJECT48 S64 Sigil of the Fortune Farmer (owner 22-11, choice A): +2 scroll boxes of every tier while it is attuned. */
     fun fortuneFarmer(player: Player): Int =
@@ -76,22 +90,6 @@ object ClueContainers {
         player.inventory.firstOrNull { it?.id == tier.scrollId }?.let { ClueScrollManager.prepare(player, it, tier) }
         return true
     }
-
-    fun openCase(player: Player, slot: Int, source: Item, case: Case): Boolean {
-        if (player.inventory[slot] !== source || ClueItems.local(case.osrs) != source.id || source.amount < 1) return false
-        if (opened(player, case)) { player.message("You've already obtained this scroll case!"); return false }
-        player.inventory[slot] = if (source.amount == 1) null else Item(source, source.amount - 1)
-        player.attr[flags.getValue(case)] = true
-        // The award transaction records the case when received. Consuming it must not log a second copy.
-        if (case.tier == null) {
-            player.message("You have increased the capacity for all of your clue scrolls by one!")
-        }
-        return true
-    }
-
-    fun dueCases(player: Player, tier: ClueScrollTier, completed: Int): List<Int> = cases.filter {
-        it.tier == tier && completed >= it.threshold && !opened(player, it) && !held(player, ClueItems.local(it.osrs) ?: -1)
-    }.map { it.osrs }
 
     private fun commit(player: Player, staged: ItemContainer) {
         for (slot in 0 until staged.capacity) {

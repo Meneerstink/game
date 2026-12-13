@@ -26,6 +26,13 @@ object MimicRecovery {
         player.attr[SAVED] = gson.toJson(items.map { Item(it) })
         player.attr.remove(PAID)
     }
+    fun removeRetiredCases(player: Player, caseIds: Set<Int>) {
+        val stored = items(player)
+        val kept = stored.filterNot { it.id in caseIds }
+        if (kept.isEmpty() && stored.isNotEmpty()) clear(player)
+        else if (kept.size != stored.size) player.attr[SAVED] = gson.toJson(kept)
+    }
+
     enum class Result { EMPTY, NO_COINS, NO_SPACE, RETRIEVED }
 
     /** Stage payment and item transfers together; partial retrieval pays only once. */

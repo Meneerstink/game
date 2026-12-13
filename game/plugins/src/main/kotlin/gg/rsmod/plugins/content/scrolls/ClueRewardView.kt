@@ -36,10 +36,6 @@ object ClueRewardView {
         }
         // Source cache 2686: item 19730 = Bloodhound, also in master collection-log enum 2145.
         if (tier == ClueScrollTier.MASTER) extra(19730, 1.0 / 1000, !Pets.owns(player, "Bloodhound"), "Once per casket", DropSources.Tag.PET)
-        ClueContainers.cases.filter { it.tier == tier }.forEach { case ->
-            val available = !ClueContainers.opened(player, case) && !ClueContainers.held(player, ClueItems.local(case.osrs) ?: -1)
-            extra(case.osrs, 1.0, completed >= case.threshold && available, "${case.threshold} completions; until opened")
-        }
         ClueCasketRewards.milestone(tier)?.let { (threshold, osrs) ->
             extra(osrs, 1.0, completed >= threshold && !ClueContainers.held(player, ClueItems.local(osrs) ?: -1), "$threshold completions; if not owned")
         }

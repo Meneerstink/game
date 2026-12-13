@@ -8,6 +8,7 @@ import gg.rsmod.game.message.impl.MusicEffectMessage
 import gg.rsmod.game.model.PawnList
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
@@ -18,6 +19,11 @@ import gg.rsmod.plugins.content.quests.tab.CollectionLog
 import gg.rsmod.plugins.content.areas.watson.MimicCaskets
 import gg.rsmod.plugins.content.areas.watson.MimicChallenge
 import gg.rsmod.plugins.content.areas.watson.MimicRecovery
+import gg.rsmod.plugins.api.ext.getVarbit
+import gg.rsmod.plugins.api.ext.setVarbit
+import gg.rsmod.plugins.content.inter.bank.BankTabs
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
 import io.mockk.*
 import kotlin.random.Random
 import kotlin.test.*
@@ -144,37 +150,54 @@ class ClueCasketTransactionTests {
         assertEquals(original, player.inventory.filterNotNull())
     }
 
-    @Test fun `opening a case unlocks once without recording a second collection item`() {
-        val case = ClueContainers.cases.first()
-        mockkObject(ClueItems)
+    @Test fun `login removes all retired cases and preserves the other items and bank tabs`() {
+        val caseIds = (25454..25464).toList()
+        assertEquals(caseIds.toSet(), ClueContainers.retiredCaseIds)
+        val equipment = ItemContainer(definitions, 14, ContainerStackType.NORMAL)
+        every { player.equipment } returns equipment
+        every { player.containers } returns hashMapOf()
+        mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
+        val varbits = mutableMapOf(BankTabs.BANK_TAB_ROOT_VARBIT + 1 to 2, BankTabs.BANK_TAB_ROOT_VARBIT + 2 to 2)
+        every { player.getVarbit(any()) } answers { varbits[firstArg<Int>()] ?: 0 }
+        every { player.setVarbit(any(), any()) } answers { varbits[firstArg<Int>()] = secondArg<Int>() }
+        val clue = Item(tier.scrollId).putAttr(gg.rsmod.game.model.item.ItemAttribute.CLUE_STEP_KEY, 321)
+        val box = Item(requireNotNull(ClueItems.local(24362)), 8)
+        val coins = Item(995, 35)
+        val casket = Item(tier.casketId)
+        player.inventory[0] = clue
+        player.inventory[1] = Item(caseIds.first())
+        player.inventory[2] = coins
+        player.bank[0] = box
+        player.bank[1] = Item(caseIds[1], 3)
+        player.bank[2] = Item(caseIds[2])
+        player.bank[3] = casket
+        caseIds.drop(3).forEachIndexed { index, id -> player.deathRecovery[index] = Item(id) }
+        MimicRecovery.store(player, listOf(Item(caseIds.last()), Item(clue)))
+        player.attr[MimicRecovery.PAID] = true
         try {
-            every { ClueItems.local(case.osrs) } returns 20000
-            val item = Item(20000)
-            player.inventory[0] = item
-            assertTrue(ClueContainers.openCase(player, 0, item, case))
-            assertEquals(3, ClueContainers.capacity(player, tier))
-            assertNull(player.inventory[0])
-            assertFalse(ClueContainers.openCase(player, 0, item, case))
+            repeat(2) { ClueContainers.removeRetiredCases(player) }
+            assertSame(clue, player.inventory[0])
+            assertNull(player.inventory[1])
+            assertSame(coins, player.inventory[2])
+            assertEquals(listOf(box, casket), player.bank.filterNotNull())
+            assertEquals(1, BankTabs.getTabSize(player, 1))
+            assertEquals(1, BankTabs.getTabSize(player, 2))
+            assertTrue(player.deathRecovery.all { it == null })
+            assertEquals(clue.attr, MimicRecovery.items(player).single().attr)
+            assertEquals(true, player.attr[MimicRecovery.PAID])
             verify(exactly = 0) { CollectionLog.record(any(), any(), any()) }
-        } finally { unmockkObject(ClueItems) }
+        } finally { unmockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt") }
     }
 
-    @Test fun `opening the Mimic case announces the permanent capacity increase for all tiers`() {
-        val case = ClueContainers.cases.single { it.tier == null }
-        val capacities = ClueContainers.boxes.keys.associateWith { ClueContainers.capacity(player, it) }
-        val packets = mutableListOf<Message>()
-        every { player.write(*anyVararg<Message>()) } answers { packets.addAll(firstArg<Array<Message>>()); Unit }
-        val item = Item(requireNotNull(ClueItems.local(case.osrs)))
-        player.inventory[0] = item
-
-        assertTrue(ClueContainers.openCase(player, 0, item, case))
-        assertNull(player.inventory[0])
-        capacities.forEach { (tier, before) -> assertEquals(before + 1, ClueContainers.capacity(player, tier)) }
-        assertFalse(ClueContainers.openCase(player, 0, item, case))
-        assertEquals(
-            listOf("You have increased the capacity for all of your clue scrolls by one!"),
-            packets.filterIsInstance<MessageGameMessage>().map { it.message },
-        )
+    @Test fun `the old flags do not affect capacity and Fortune Farmer still adds two`() {
+        player.attr[AttributeKey<Boolean>(persistenceKey = "clue_case_mimic")] = true
+        mockkObject(Sigils)
+        try {
+            every { Sigils.effective(player, Sigil.THE_FORTUNE_FARMER) } returns false
+            ClueScrollTier.values().forEach { assertEquals(5, ClueContainers.capacity(player, it)) }
+            every { Sigils.effective(player, Sigil.THE_FORTUNE_FARMER) } returns true
+            ClueScrollTier.values().forEach { assertEquals(7, ClueContainers.capacity(player, it)) }
+        } finally { unmockkObject(Sigils) }
     }
 
     @Test fun `one drop batch cannot exceed scroll box capacity`() {
@@ -182,6 +205,7 @@ class ClueCasketTransactionTests {
         try {
             every { ClueItems.local(24362) } returns 20001
             player.inventory[0] = Item(tier.scrollId)
+            player.bank.add(20001, 3)
             val items = ClueAcquisition.transform(player, listOf(Item(tier.scrollId), Item(tier.scrollId), Item(995, 10)))
             assertEquals(listOf(20001, 995), items.map { it.id })
             assertEquals(10, items.last().amount)
@@ -212,6 +236,8 @@ class ClueCasketTransactionTests {
             val postFight = gg.rsmod.plugins.content.areas.watson.MimicRewardView.view(player, master)
             assertEquals(1.0 / 1000, postFight.lines.single { it.item == 19730 }.your)
             assertTrue(postFight.lines.none { it.key == "clue:mimic" })
+            assertEquals(listOf("mimic:plank"), postFight.always.map { it.key })
+            assertTrue((ordinary + postFight.lines).none { it.item in (30906..30926 step 2) })
         } finally { unmockkObject(ClueItems, ClueCasketLocation, gg.rsmod.plugins.content.skills.summoning.Pets, gg.rsmod.plugins.content.areas.watson.MimicEncounter) }
     }
 
@@ -254,7 +280,7 @@ class ClueCasketTransactionTests {
         mockkObject(ClueItems)
         try {
             every { ClueItems.local(24362) } returns 20001
-            player.bank.add(20001, 2)
+            player.bank.add(20001, 5)
             viewer.reset()
             val source = gg.rsmod.plugins.content.quests.tab.DropSources.Source("npc:1", "Man", 1, intArrayOf(1), 2,
                 gg.rsmod.plugins.content.quests.tab.DropSources.Group.MONSTERS,
@@ -277,7 +303,7 @@ class ClueCasketTransactionTests {
             var line = ClueImplingView.view(player, impling).lines.single { it.item == 20001 }
             assertEquals(1.0 / 25, line.your)
             assertEquals(1.0 / 25, line.normal)
-            player.bank.add(20001, 2)
+            player.bank.add(20001, 5)
             assertNull(ClueImplings.roll(player, npc, hit))
             line = ClueImplingView.view(player, impling).lines.single { it.item == 20001 }
             assertEquals(0.0, line.your)

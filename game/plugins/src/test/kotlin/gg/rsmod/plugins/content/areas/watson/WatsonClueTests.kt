@@ -71,7 +71,7 @@ class WatsonClueTests {
         for (which in 0..2) {
             val player = player()
             val container = listOf(player.bank, player.gravestone, player.deathRecovery)[which]
-            container[0] = Item(box, 2)
+            container[0] = Item(box, 5)
             giveFour(player)
             assertEquals(WatsonClues.Result.MASTER_HELD, WatsonClues.offer(player, masterId = master))
             assertEquals(WatsonClues.TIERS.toSet(), WatsonClues.stored(player))
