@@ -1216,6 +1216,10 @@ object N108InterfaceImportTool {
                     check(before != null && (before.contentEquals(withoutHover) || before.contentEquals(after))) {
                         "Collection Log tab ${component.id} differs from the supported layout"
                     }
+                } else {
+                    check(before == null || before.contentEquals(after)) {
+                        "Collection Log item component ${component.id} is already in use"
+                    }
                 }
                 check(component.id in tabs || before == null || before.contentEquals(after)) {
                     "Collection Log slot component ${component.id} already exists with different content"
