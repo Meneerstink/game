@@ -43,6 +43,13 @@ class VpnNetworksTests {
     }
 
     @Test
+    fun `an unreadable file marks nobody and a wrongly encoded one is skipped`() {
+        assertFalse(ip("192.0.2.1") in VpnNetworks.of(temporary.newFolder("folder.txt")))
+        val utf16 = temporary.newFile("utf16.txt").apply { writeText("192.0.2.0/24", Charsets.UTF_16) }
+        assertFalse(ip("192.0.2.1") in VpnNetworks.of(utf16))
+    }
+
+    @Test
     fun `the shipped list loads every line and leaves private addresses alone`() {
         val file = File("../data/cfg/vpn_networks.txt")
         val networks = VpnNetworks.of(file)

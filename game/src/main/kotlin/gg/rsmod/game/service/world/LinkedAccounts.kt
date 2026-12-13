@@ -23,11 +23,16 @@ class LinkedAccounts(private val file: File, private val vpn: VpnNetworks) {
     private val seen = LinkedHashSet<Seen>()
 
     init {
-        if (file.exists()) {
-            file.forEachLine { line ->
-                val parts = line.split('\t')
-                if (parts.size == 3 && parts[0].isNotBlank()) seen += Seen(parts[0], parts[1], parts[2])
+        // The first login builds this list: an unreadable file may cost staff the history, never a player the login.
+        try {
+            if (file.exists()) {
+                file.forEachLine { line ->
+                    val parts = line.split('\t')
+                    if (parts.size == 3 && parts[0].isNotBlank()) seen += Seen(parts[0], parts[1], parts[2])
+                }
             }
+        } catch (e: IOException) {
+            logger.warn("PROBLEM Could not read {}: {}", file.name, e.message)
         }
     }
 

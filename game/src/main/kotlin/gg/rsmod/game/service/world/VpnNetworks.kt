@@ -2,6 +2,7 @@ package gg.rsmod.game.service.world
 
 import mu.KLogging
 import java.io.File
+import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
 
@@ -46,7 +47,12 @@ class VpnNetworks(lines: Sequence<String>) {
                 logger.warn("PROBLEM {} is missing: no login is marked as VPN", file.name)
                 return VpnNetworks(emptySequence())
             }
-            return file.useLines(block = ::VpnNetworks)
+            return try {
+                file.useLines(block = ::VpnNetworks)
+            } catch (e: IOException) {
+                logger.warn("PROBLEM Could not read {}, no login is marked as VPN: {}", file.name, e.message)
+                VpnNetworks(emptySequence())
+            }
         }
 
         private fun parse(line: String): LongRange? {

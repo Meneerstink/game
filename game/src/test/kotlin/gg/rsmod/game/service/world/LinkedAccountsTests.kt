@@ -42,6 +42,17 @@ class LinkedAccountsTests {
     }
 
     @Test
+    fun `an unreadable or damaged file never stops a login`() {
+        val unreadable = LinkedAccounts(temporary.newFolder("linked.tsv"), noVpn)
+        unreadable.record("one", ip("192.0.2.1"), pcOne)
+        unreadable.record("two", ip("192.0.2.1"), pcTwo)
+        assertEquals(listOf(Link("two", true, false)), unreadable.of("one"))
+
+        val damaged = temporary.newFile("damaged.tsv").apply { writeBytes(ByteArray(64) { (0x80 + it).toByte() }) }
+        assertFalse(LinkedAccounts(damaged, noVpn).isKnown("one"))
+    }
+
+    @Test
     fun `loopback and unknown PC codes link nobody and a repeated login writes one line`() {
         val file = File(temporary.root, "linked.tsv")
         val links = LinkedAccounts(file, noVpn)
