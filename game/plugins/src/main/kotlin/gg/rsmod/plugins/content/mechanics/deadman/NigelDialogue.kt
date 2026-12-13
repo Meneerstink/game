@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.deadman
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 
 /**
  * Nigel's Talk-to = Transcript:Nigel 'Standard dialogue' (Permanent Deadman), DMM2 punt 3 (Claude 18-11; owner 18-11 16:xx chose
@@ -21,6 +22,8 @@ object NigelDialogue {
     private const val REWARDS = "Can I purchase some Deadman rewards?"
     /** SIGILS-WINKEL (owner 06-12 wish, 13-12 price): our own line, the sigil store is not in Nigel's OSRS transcript. */
     private const val SIGIL_STORE = "Can I buy a sigil?"
+    /** SPELER-20261210-9/06 (owner 13-12 'Winkel bij Nigel'): our own line too. */
+    private const val SCROLLS = "Can I buy a prayer scroll?"
     private const val BLUEPRINTS = "Do you have any spare exit portal blueprints?"
     private const val ARMOUR = "Deadman armour."
     private const val GOODBYE = "Goodbye."
@@ -68,12 +71,13 @@ object NigelDialogue {
         chatNpc("I'm Nigel. It is my job to tell you about Deadman Mode.", npc = npc.id)
         repeat(20) {
             val blueprints = NigelRewardStore.unlocked(player, NigelRewardStore.Reward.BLUEPRINTS)
-            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
+            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, SCROLLS, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
             when (paged(menu)) {
                 QUESTION -> if (!question(npc)) return@with
                 XP -> { NigelExperience.adjust(this, npc.id); return@with }
                 REWARDS -> { rewards(npc); return@with }
                 SIGIL_STORE -> { sigils(npc); return@with }
+                SCROLLS -> { scrolls(npc); return@with }
                 BLUEPRINTS -> { blueprints(npc); return@with }
                 ARMOUR -> { armour(npc); return@with }
                 GOODBYE -> { chatPlayer("Goodbye."); return@with }
@@ -185,6 +189,21 @@ object NigelDialogue {
         chatPlayer(SIGIL_STORE)
         chatNpc("Certainly! I have one of each for you. Every sigil costs 5,000 Deadman Points.", npc = npc.id)
         SigilStoreUi.open(player, npc)
+    }
+
+    private suspend fun QueueTask.scrolls(npc: Npc) {
+        chatPlayer(SCROLLS)
+        chatNpc("Certainly! I have scrolls of Deadeye and Mystic Vigour. Each one costs 5,000 Deadman Points.", npc = npc.id)
+        val scrolls = PrayerScrolls.Upgrade.values()
+        val scroll = scrolls.getOrNull(options(*scrolls.map { "${it.named}." }.toTypedArray(), "Never mind.") - 1) ?: return
+        if (options("Yes.", "No.", title = "Buy ${scroll.named} for 5,000 Deadman Points?") != 1) return
+        if (!Dmm2Interactions.near(player, npc)) return
+        when (NigelWares.buyScroll(player, scroll)) {
+            NigelWares.Result.OK -> chatNpc("Here you go. Read it to learn ${scroll.named}. You need a Prayer level of ${scroll.level}.", npc = npc.id)
+            NigelWares.Result.ALREADY_LEARNED -> chatNpc("You already know ${scroll.named}. You don't need another scroll.", npc = npc.id)
+            NigelWares.Result.NOT_ENOUGH -> player.message("You don't have enough Deadman Points.")
+            NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
+        }
     }
 
     /** Transcript: only once the Wilderness house theme is unlocked; 'Of course, here you go.' / 'Thank you, Nigel.'. */
