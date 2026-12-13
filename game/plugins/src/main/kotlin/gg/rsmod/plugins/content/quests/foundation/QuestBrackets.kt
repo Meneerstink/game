@@ -347,7 +347,7 @@ object QuestBrackets {
             val names = s.fixed + if (s.rfdSubquests in 0 until RFD_COMPLETE) listOf("Recipe for Disaster subquests") else emptyList()
             if (names.isNotEmpty()) announce(player, "Quests unlocked by the ${s.bracket.label} bracket:", names)
             if (s.options.isNotEmpty() && chosenOption(player, s.bracket) == null) {
-                player.message("<col=ef1020>You may unlock one storyline of the ${s.bracket.label} bracket at the Quest Guide:</col>")
+                player.message("<col=ef1020>You may unlock one storyline of the ${s.bracket.label} bracket (click it in your quest list):</col>")
                 player.message("${s.option1!!.label} or ${s.option2!!.label}.")
             }
         }

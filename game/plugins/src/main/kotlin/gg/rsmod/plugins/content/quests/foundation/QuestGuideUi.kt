@@ -21,7 +21,7 @@ import gg.rsmod.plugins.api.ext.setInterfaceEvents
  * one window instead of chatbox menus (owner mission 2026-09-26). It only shows; every check stays in [QuestChoices]
  * (the one choice path, idempotent per group), so a double click or a click on a closed window can never claim twice.
  *
- * [open] is the one entry point (the Quest Guide now, the intro later).
+ * [open] is the one entry point (the quest list: QuestTabDetails).
  *
  * Owner 2026-10-07: a card lights up under the mouse (client side, QuestGuideInterfaceImportTool.HOVER_SCRIPT) - only a
  * card that can still be picked gets the light sprite - and picking a card or confirming plays the OSRS interface select
@@ -87,7 +87,7 @@ object QuestGuideUi {
     private const val GREY = "<col=8a8a8a>"
     private const val END = "</col>"
 
-    /** Opens the screen (the Quest Guide, later the intro). */
+    /** Opens the screen (from the quest list). */
     fun open(player: Player) {
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         player.attr[OPEN] = true
@@ -237,11 +237,11 @@ object QuestGuideUi {
         // available() = not legacy, not chosen and at least one card left (a row whose quests are all done/bracket-locked is no hint).
         val open = ChoiceGroup.values().filter { QuestChoices.available(player, it).isNotEmpty() }
         if (open.isEmpty()) return
-        // The npc's own cache name (14482 = "Quest Tutor"); its spot can move through new_player.yml, so no place name.
-        val npc = player.world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, gg.rsmod.plugins.content.newplayer.NewPlayerConfig.current.choiceNpc).name
+        // SPELER-20261211-5: no Quest Tutor any more - a click on such a quest in the quest list opens the window again.
+        val quest = NAMES.getValue(QuestChoices.available(player, open.first()).first())
         player.message(
             "<col=ef1020>You can still choose your ${open.joinToString(" and ") { it.label.lowercase() }} path: " +
-                "right-click the $npc and pick 'Quest choices'.</col>",
+                "click $quest in your quest list and pick 'Make my quest choice'.</col>",
         )
     }
 }

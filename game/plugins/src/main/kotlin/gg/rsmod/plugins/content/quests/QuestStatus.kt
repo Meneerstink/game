@@ -112,7 +112,7 @@ object QuestStatus {
         QuestBrackets.ensure(player)
         sync(player)
         QuestBrackets.openChoices(player).firstOrNull()?.let {
-            player.message("<col=ef1020>You can still unlock a storyline of the ${it.bracket.label} bracket at the Quest Guide.</col>")
+            player.message("<col=ef1020>You can still unlock a storyline of the ${it.bracket.label} bracket: click the bracket in your quest list.</col>")
         }
         // N501: a finished Desert Treasure II without the Ring of shadows anywhere gets it once.
         gg.rsmod.plugins.content.quests.foundation.RingOfShadowsReclaim.onLogin(player)

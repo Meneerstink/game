@@ -58,7 +58,7 @@ import gg.rsmod.game.tools.importer.QuestHelperPanelImportTool as HelperPanel
  *
  *   conform quests                 everything
  *   conform quests <name>          entries whose name contains <name>: "play desert-treasure", "choose kings-ransom",
- *                                  "tutor directions", "classic cooks-assistant", ...
+ *                                  "classic cooks-assistant", ...
  *
  * Entries:
  *  - `play <quest>`   the eight short foundation quests (FoundationQuests.SHORT) from the start npc to the reward scroll.
@@ -80,10 +80,8 @@ import gg.rsmod.game.tools.importer.QuestHelperPanelImportTool as HelperPanel
  *                     End: quest complete in the quest list (clientscript 2193 rule = QuestList progress 2), quest points,
  *                     experience, items, lamps and the unlock exactly as the reward scroll promises, paid once: a second
  *                     talk and a Choose-your-path click on the finished quest pay nothing.
- *  - `choose <quest>` the permanent choice: Quest Guide "Quest choices" -> card -> Confirm -> Yes (QuestGuideUi), the
+ *  - `choose <quest>` the permanent choice: Choose your path -> card -> Confirm -> Yes (QuestGuideUi), the
  *                     full reward once, the other quests of the row stay locked and unpaid, a second Yes pays nothing.
- *  - `tutor directions` the Quest Tutor's "Where do the quests start?" travel (382 + teleport timing).
- *  - `tutor combat 3`  the same for a combat-3 player: the Tutor says to train combat first (owner Q17 A).
  *  - `foe anims`       every quest foe (and chain foe) attacks and dies with an animation that exists in the cache; a
  *                     block animation no donor has is UNSOURCED.
  *  - `classic <quest>` the twelve 2011 quests in quests/impl, see [ClassicQuests].
@@ -134,8 +132,6 @@ object QuestsSuite : Conformance.Suite {
         QuestGuideUi.ROWS.forEachIndexed { row, group ->
             group.quests.forEachIndexed { card, quest -> scenario("choose ${key(quest)}") { choose(run, row, card, group, quest) } }
         }
-        scenario("tutor directions") { tutorDirections(run) }
-        scenario("tutor combat 3") { tutorDirections(run, combat = 3) }
         scenario("foe anims") { foeAnims(run) }
         scenario("bank seal") { bankSeal(run) }
         ClassicQuests.ALL.forEach { classic -> scenario("classic ${classic.key}") { with(ClassicQuests) { play(run, classic) } } }
@@ -1204,11 +1200,10 @@ object QuestsSuite : Conformance.Suite {
         // The permanent choice of the finished quest: its card is finished, so a click claims nothing.
         val row = QuestGuideUi.ROWS.indexOfFirst { quest in it.quests }
         val card = QuestGuideUi.ROWS.getOrNull(row)?.quests?.indexOf(quest) ?: -1
-        val guide = guideNpc(run, entry)
-        if (guide != null && row >= 0 && card >= 0) {
-            bot.moveTo(standNear(run, guide.tile))
+        if (row >= 0 && card >= 0) {
+            bot.moveTo(GE_HALL)
             wait(2)
-            if (openGuide(run, entry, bot, guide)) {
+            if (openGuide(run, entry, bot)) {
                 Bots.button(bot, QuestGuideUi.INTERFACE_ID, GuideUi.cardBase(row, card))
                 wait(1)
                 Bots.button(bot, QuestGuideUi.INTERFACE_ID, GuideUi.rowBase(row) + GuideUi.ROW_CONFIRM)
@@ -1248,35 +1243,16 @@ object QuestsSuite : Conformance.Suite {
         run.check(entry, "hymnal: the hymnal is gone after reading", held(bot, Items.ANCIENT_HYMNAL), "owner 2026-10-07" to 0)
     }
 
-    // ---- Quest Guide -----------------------------------------------------------------------------------------------------
+    // ---- Choose your path ------------------------------------------------------------------------------------------------
 
-    fun guideNpc(
-        run: Conformance.Run,
-        entry: String,
-    ): Npc? {
-        val config = NewPlayerConfig.current
-        var guide: Npc? = null
-        run.world.npcs.forEach { if (guide == null && it.id == config.choiceNpc && it.spawnTile == config.choiceNpcTile) guide = it }
-        run.expectTrue(entry, "the Quest Guide stands on its new_player.yml tile", guide != null, "npc ${config.choiceNpc} at ${config.choiceNpcTile}")
-        return guide
-    }
-
-    /** Opens "Choose your path": the Quest Guide's "Quest choices" option (or Talk-to -> "... my quest choices."). */
+    /** Opens "Choose your path" the way the quest list does (QuestTabDetails -> QuestGuideUi.open). */
     private suspend fun QueueTask.openGuide(
         run: Conformance.Run,
         entry: String,
         bot: Client,
-        guide: Npc,
     ): Boolean {
-        val op = optionIndex(run, guide.id, "quest choices")
-        if (op > 0) {
-            Bots.npcOption(bot, guide, op)
-            var n = 0
-            while (n++ < 20 && !bot.interfaces.isVisible(QuestGuideUi.INTERFACE_ID)) wait(1)
-        } else {
-            run.expectTrue(entry, "the Quest Guide has a 'Quest choices' menu option", false, "cache menu ${run.world.definitions.getNullable(NpcDef::class.java, guide.id)?.options?.toList()}")
-            talkTo(run, bot, guide, entry, "Quest Guide", Policy(custom = { title, options -> if (title == "Quest Tutor") options.indexOfFirst { it.endsWith("my quest choices.") }.takeIf { it >= 0 }?.plus(1) else null }))
-        }
+        QuestGuideUi.open(bot)
+        wait(1)
         val open = bot.interfaces.isVisible(QuestGuideUi.INTERFACE_ID)
         run.expectTrue(entry, "Choose your path (${QuestGuideUi.INTERFACE_ID}) opens", open, describeScreen(run, bot))
         return open
@@ -1290,11 +1266,10 @@ object QuestsSuite : Conformance.Suite {
         quest: ShortQuest,
     ) {
         val entry = "choose ${key(quest)}"
-        val guide = guideNpc(run, entry) ?: return
-        val bot = run.bot(standNear(run, guide.tile), "C${code(quest)}")
+        val bot = run.bot(GE_HALL, "C${code(quest)}")
         freshAccount(bot)
         wait(2)
-        if (!openGuide(run, entry, bot, guide)) return
+        if (!openGuide(run, entry, bot)) return
         val xp0 = xpOf(bot)
         val held0 = (PROMISES[quest]?.items?.keys.orEmpty() + listOf(Items.EXPERIENCE_LAMP, Items.COMBAT_LAMP_15390)).associateWith { held(bot, it) }
         val qp0 = bot.getVarp(Varps.QUEST_POINTS)
@@ -1314,7 +1289,7 @@ object QuestsSuite : Conformance.Suite {
         // Once: the other cards of the row are locked, a second Yes claims nothing.
         val xp1 = xpOf(bot)
         val qp1 = bot.getVarp(Varps.QUEST_POINTS)
-        if (openGuide(run, entry, bot, guide)) {
+        if (openGuide(run, entry, bot)) {
             group.quests.indices.filter { it != card }.forEach { other ->
                 Bots.button(bot, QuestGuideUi.INTERFACE_ID, GuideUi.cardBase(row, other))
                 wait(1)
@@ -1387,49 +1362,6 @@ object QuestsSuite : Conformance.Suite {
                 }
             }
         }
-    }
-
-    private suspend fun QueueTask.tutorDirections(run: Conformance.Run, combat: Int? = null) {
-        val entry = if (combat == null) "tutor directions" else "tutor combat $combat"
-        val guide = guideNpc(run, entry) ?: return
-        val bot = run.bot(standNear(run, guide.tile), if (combat == null) "QTUTOR" else "QTUTORLOW")
-        freshAccount(bot)
-        if (combat != null) bot.combatLevel = combat
-        wait(2)
-        val target = KingsRansom
-        val policy =
-            Policy(
-                target,
-                travel = { true },
-                custom = { title, options ->
-                    when (title) {
-                        "Quest Tutor" -> options.indexOf("Where do the quests start?").takeIf { it >= 0 }?.plus(1)
-                        "Which quest?" -> (options.indexOf(target.name).takeIf { it >= 0 } ?: options.indexOf("More quests").takeIf { it >= 0 })?.plus(1)
-                        // Night run 2026-10-08: the Tutor's quest menu offers the Quest Helper for the chosen quest.
-                        target.name -> options.indexOf("Start the Quest Helper for this quest.").takeIf { it >= 0 }?.plus(1)
-                        else -> null
-                    }
-                },
-            )
-        val conv = talkTo(run, bot, guide, entry, "Quest Tutor", policy)
-        var n = 0
-        while (n++ < 15 && !bot.tile.isWithinRadius(target.startLocation!!, 20)) wait(1)
-        run.expectTrue(entry, "the tutor offers the travel to ${target.startPlace}", conv.titles.contains("Travel"), conv.brief())
-        run.expectTrue(
-            entry, "the travel lands at ${target.startPlace}", bot.tile.isWithinRadius(target.startLocation!!, 20),
-            "bot at ${bot.tile.x},${bot.tile.z},${bot.tile.height}; ${conv.brief()}",
-        )
-        run.expectTrue(entry, "every option dialogue was the tutor's", conv.unexpected.isEmpty(), conv.unexpected.joinToString(" ").take(250))
-        run.expectTrue(entry, "the tutor's quest menu starts the Quest Helper for ${target.name}", QuestHelper.tracked(bot) == target, "tracked ${QuestHelper.tracked(bot)?.name}")
-        // Owner 2026-10-10: a player below the quest's wiki recommendation is told to train first, with that recommendation;
-        // a quest without one (The Temple at Senntisten) never warns.
-        val advice = target.trainingAdvice(bot)
-        val warned = conv.transcript.any { it.contains("Train your combat first") }
-        run.expectTrue(
-            entry, "the tutor warns a combat-${bot.combatLevel} player exactly when below the recommendation (${target.recommendation?.text ?: "none"})",
-            warned == (advice != null) && (advice == null || conv.transcript.any { it.contains(advice.text) }), conv.brief(),
-            rule = "ShortQuest.recommendation (OSRS / RuneScape Wiki 'Recommended', owner 2026-10-10)",
-        )
     }
 }
 

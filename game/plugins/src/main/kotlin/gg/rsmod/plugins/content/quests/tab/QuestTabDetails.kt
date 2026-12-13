@@ -1,8 +1,10 @@
 package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
@@ -10,7 +12,9 @@ import gg.rsmod.plugins.content.quests.Quest
 import gg.rsmod.plugins.content.quests.QuestList
 import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.buildQuestOverview
+import gg.rsmod.plugins.content.quests.foundation.ChoiceGroup
 import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
+import gg.rsmod.plugins.content.quests.foundation.QuestChoices
 import gg.rsmod.plugins.content.quests.foundation.QuestGuideUi
 import gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster
 
@@ -28,6 +32,11 @@ object QuestTabDetails {
             ?: Quest.getQuest(canonical(name))
             ?: (FoundationQuests.SHORT + FoundationQuests.COMPLETED).firstOrNull { it.name == canonical(name) }
 
+    const val CHOOSE = "Make my quest choice."
+
+    /** SPELER-20261211-5: the permanent choice ([QuestGuideUi]) starts here, at a quest that is still one of its open cards. */
+    fun canChoose(player: Player, quest: Quest): Boolean = ChoiceGroup.values().any { quest in QuestChoices.available(player, it) }
+
     fun open(player: Player, name: String) {
         val recipePart = CombatBracketsUi.RFD_NAMES.indexOf(name)
         if (recipePart >= 0) {
@@ -41,8 +50,17 @@ object QuestTabDetails {
             journal.open(player, name, journal.first(player))
             return
         }
-        quest(name)?.let {
-            player.buildQuestOverview(it)
+        quest(name)?.let { quest ->
+            if (canChoose(player, quest)) {
+                player.queue(TaskPriority.STRONG) {
+                    when (options(CHOOSE, "Open the quest journal.", "Cancel.", title = name)) {
+                        1 -> if (canChoose(player, quest)) QuestGuideUi.open(player)
+                        2 -> player.buildQuestOverview(quest)
+                    }
+                }
+                return
+            }
+            player.buildQuestOverview(quest)
             return
         }
         // List-only quests still use the same progress calculation as quests with playable implementations.

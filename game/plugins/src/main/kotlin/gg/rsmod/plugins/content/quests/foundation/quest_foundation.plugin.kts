@@ -9,12 +9,11 @@ import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
 import gg.rsmod.plugins.content.newplayer.SummoningKit
 
 /*
- * The new-player foundation (owner 2026-09-26): the Quest Guide in the Grand Exchange hall (permanent quest choices, the
- * one-time Summoning start, quest experience lamps), the npcs of the eight short quests, and the login work that keeps
+ * The new-player foundation (owner 2026-09-26): the permanent quest choices window, the npcs of the eight short quests, and the login work that keeps
  * the quest list right (cohort, OSRS list entries, "unfinished quests on top").
  */
 
-val config = NewPlayerConfig.reload()
+NewPlayerConfig.reload()
 FoundationQuests.register()
 
 // ------------------------------------------------------------------------------------------------------ login
@@ -65,7 +64,7 @@ on_command("questpanel") {
             if (quest != null && target != null && QuestHelperPanel.inHall(player)) {
                 player.queue { travel(target.first, target.second, target.third) }
             } else {
-                player.message("The Quest Tutor sends you on from the Grand Exchange.")
+                player.message("You can only travel to a quest from the Grand Exchange.")
             }
         }
     }
@@ -143,43 +142,9 @@ on_command("questguide", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     QuestGuideUi.open(player)
 }
 
-// ---------------------------------------------------------------------------------------------- the Quest Guide
-
-// Moved or replaced through data/cfg/new_player.yml (choice_npc).
-spawn_npc(
-    npc = config.choiceNpc,
-    x = config.choiceNpcTile.x,
-    z = config.choiceNpcTile.z,
-    height = config.choiceNpcTile.height,
-    walkRadius = 0,
-    direction = config.choiceNpcFacing,
-)
-
-// Its Talk-to answers only on the yml tile, so the developer-mode editor must not move it (WorldEdits.codePostOf).
-on_world_init {
-    world.queue {
-        // A tick after boot, when every spawn_npc line stands.
-        wait(1)
-        world.npcs.forEach {
-            if (it.id == config.choiceNpc && it.spawnTile == config.choiceNpcTile) {
-                gg.rsmod.plugins.content.mechanics.worldedit.WorldEdits.registerCodePost(it, "data/cfg/new_player.yml, choice_npc")
-            }
-        }
-    }
-}
-
-// Owner 2026-09-26: right-click "Quest choices" opens "Choose your path" (also to see what was chosen).
-on_npc_option(npc = config.choiceNpc, option = "quest choices") {
-    QuestGuideUi.open(player)
-}
-
-on_npc_option(npc = config.choiceNpc, option = "talk-to") {
-    if (player.getInteractingNpc().spawnTile != config.choiceNpcTile) {
-        player.queue { chatNpc("The Quest Tutor in the Grand Exchange hall keeps the quest records now.") }
-        return@on_npc_option
-    }
-    player.queue { questGuide() }
-}
+// SPELER-20261211-5 (owner 2026-12-13): the Quest Tutor is gone - every quest starts at its own npc in the world. His other jobs:
+// the Summoning start is Pikkupstix's (SummoningKit.offer), the permanent quest choices open from the quest list (QuestTabDetails),
+// a bracket's storyline from Combat Brackets and the trip to a quest's start from the Quest Helper panel ("questpanel travel").
 
 // ---- "Choose your path" (QuestGuideUi): the permanent quest choices as one window ----
 on_button(interfaceId = QuestGuideUi.INTERFACE_ID, component = gg.rsmod.game.tools.importer.QuestGuideInterfaceImportTool.CLOSE) {
@@ -204,288 +169,6 @@ on_button(interfaceId = QuestGuideUi.INTERFACE_ID, component = gg.rsmod.game.too
 on_button(interfaceId = QuestGuideUi.INTERFACE_ID, component = gg.rsmod.game.tools.importer.QuestGuideInterfaceImportTool.NO) {
     QuestGuideUi.clickNo(player)
 }
-suspend fun QueueTask.questGuide() {
-    chatNpc(
-        "Welcome to the hall, adventurer. I keep the records",
-        "of every quest in Gielinor - and of the paths each",
-        "new hero chooses.",
-        facialExpression = FacialExpression.CALM_TALK,
-    )
-    while (true) {
-        val menu = mutableListOf<Pair<String, suspend QueueTask.() -> Unit>>()
-        // The choice window also shows what was chosen, so it is always on offer (and on the npc's right-click).
-        menu += (if (!QuestChoices.isLegacy(player) && ChoiceGroup.values().any { QuestChoices.chosen(player, it) == null }) "Make my quest choices." else "View my quest choices.") to { QuestGuideUi.open(player) }
-        // DMM-ARMAGEDDON D7: the storyline of every reached combat bracket, chosen whenever the player likes.
-        if (QuestBrackets.openChoices(player).isNotEmpty()) menu += "Unlock a bracket storyline." to { chooseStoryline() }
-        if (player.attr[SummoningKit.CLAIMED] != true) menu += "Claim my Summoning start." to { claimSummoning() }
-        menu += "Where do the quests start?" to { questDirections() }
-        menu += "Goodbye." to { }
-        val choice = options(*menu.take(5).map { it.first }.toTypedArray(), title = "Quest Tutor")
-        val entry = menu.getOrNull(choice - 1) ?: return
-        if (entry.first == "Goodbye.") return
-        entry.second(this)
-        // Night run 2026-10-08: after the directions (and the travel they offer) the conversation ends - the menu used to
-        // open again at the travel's destination, far from the Tutor.
-        if (entry.first == "Where do the quests start?") return
-        // The choice window replaces the dialogue.
-        if (entry.first.endsWith("my quest choices.")) return
-        if (entry.first == "Unlock a bracket storyline.") return
-    }
-}
-
-/** Splits [text] into chat lines of at most [width] characters (at most 4 lines, the chatbox). */
-fun chatLines(text: String, width: Int = 52): Array<String> {
-    val lines = mutableListOf<String>()
-    var line = ""
-    for (word in text.split(' ')) {
-        if (line.isNotEmpty() && line.length + 1 + word.length > width) {
-            lines += line
-            line = word
-        } else {
-            line = if (line.isEmpty()) word else "$line $word"
-        }
-    }
-    if (line.isNotEmpty()) lines += line
-    return lines.take(4).toTypedArray()
-}
-
-/** DMM-ARMAGEDDON D7: Option 1 or Option 2 of a reached combat bracket (QuestBrackets.choose, once per bracket). */
-suspend fun QueueTask.chooseStoryline() {
-    val open = QuestBrackets.openChoices(player)
-    if (open.isEmpty()) {
-        chatNpc("You have chosen a storyline for every bracket you have reached.")
-        return
-    }
-    val step =
-        if (open.size == 1) {
-            open.first()
-        } else {
-            open.getOrNull(options(*(open.map { "Combat bracket ${it.bracket.label}" } + "Not now.").toTypedArray(), title = "Which bracket?") - 1) ?: return
-        }
-    val first = step.option1 ?: return
-    val second = step.option2 ?: return
-    val storyline =
-        when (options(first.label, second.label, "Not now.", title = "Bracket ${step.bracket.label}: unlock one storyline")) {
-            1 -> first
-            2 -> second
-            else -> return
-        }
-    chatNpc(*chatLines("${storyline.label}: ${storyline.quests.joinToString(", ")}."), facialExpression = FacialExpression.THINKING)
-    val confirm = options("Yes - ${storyline.label} (this choice is permanent).", "No, let me think it over.", title = "This choice is permanent")
-    if (confirm != 1) return
-    when (QuestBrackets.choose(player, step.bracket, if (storyline === first) 1 else 2)) {
-        QuestBrackets.Result.CHOSEN -> chatNpc("It is written. Those quests are yours.")
-        QuestBrackets.Result.ALREADY_CHOSEN -> chatNpc("You chose your storyline for that bracket already.")
-        else -> chatNpc("I cannot record that storyline for you.")
-    }
-}
-
-suspend fun QueueTask.chooseGroup() {
-    val open = ChoiceGroup.values().filter { QuestChoices.chosen(player, it) == null }
-    val labels = open.map { "${it.label}: choose one quest." } + "Not now."
-    val group = open.getOrNull(options(*labels.toTypedArray(), title = "Which choice?") - 1) ?: return
-    val quests = QuestChoices.available(player, group)
-    if (quests.isEmpty()) {
-        chatNpc("You have finished every ${group.label.lowercase()} quest already - there is nothing left to choose.")
-        return
-    }
-    val pick = quests.getOrNull(options(*(quests.map { QuestChoices.UNLOCK_LABEL.getValue(it) } + "Not now.").toTypedArray(), title = "${group.label}: choose one") - 1) ?: return
-    chatNpc(
-        "Choose ${pick.name} and I will record it as done,",
-        "reward and all. The other ${group.label.lowercase()} quests you",
-        "would have to play yourself.",
-        facialExpression = FacialExpression.THINKING,
-    )
-    val confirm = options("Yes - ${pick.name} (this choice is permanent).", "No, let me think it over.", title = "This choice is permanent")
-    if (confirm != 1) return
-    when (QuestChoices.choose(player, group, pick)) {
-        QuestChoices.Result.CHOSEN -> Unit
-        QuestChoices.Result.ALREADY_CHOSEN -> chatNpc("Your ${group.label.lowercase()} choice is already written in my records.")
-        QuestChoices.Result.ALREADY_COMPLETE -> chatNpc("You have finished ${pick.name} already.")
-        QuestChoices.Result.LEGACY_ACCOUNT -> chatNpc("Your quests were all recorded long before these choices existed.")
-        QuestChoices.Result.NOT_IN_GROUP -> Unit
-        QuestChoices.Result.VIA_BRACKET -> chatNpc("${pick.name} comes with your combat bracket - ask me about the brackets.")
-    }
-}
-
-suspend fun QueueTask.claimSummoning() {
-    chatNpc(
-        "Pikkupstix asked me to see every newcomer off with a",
-        "wolf whistle and enough charms and shards to reach",
-        "level 55 Summoning. Use them at an obelisk.",
-        facialExpression = FacialExpression.HAPPY,
-    )
-    SummoningKit.claim(player)
-}
-
-suspend fun QueueTask.claimLamps() {
-    val lamps = FoundationRewards.pendingLamps(player)
-    // Three lamps a page ("More lamps"), so a player with nine waiting lamps sees them all.
-    var lampPage = 0
-    var picked: QuestLamp? = null
-    while (picked == null) {
-        val shown = lamps.drop(lampPage * 3).take(3)
-        val moreLamps = (lampPage + 1) * 3 < lamps.size
-        val labels = shown.map { it.label.replace(Regex(",? ?\\(?level \\d+\\+\\)?"), "").replace(" ()", "") } + (if (moreLamps) listOf("More lamps") else emptyList()) + "Not now."
-        val choice = options(*labels.toTypedArray(), title = "Your quest lamps (${lamps.size})")
-        when {
-            choice in 1..shown.size -> picked = shown[choice - 1]
-            moreLamps && choice == shown.size + 1 -> lampPage++
-            else -> return
-        }
-    }
-    val lamp = picked ?: return
-    val skills = lamp.skills
-    // Owner 2026-09-26: quest lamps have no level requirement.
-    val title = "Choose a skill"
-    var page = 0
-    while (true) {
-        val slice = skills.drop(page * 3).take(3)
-        val more = (page + 1) * 3 < skills.size
-        val labels = slice.map { Skills.getSkillName(world, it) } + (if (more) listOf("More skills") else emptyList()) + "Cancel"
-        val choice = options(*labels.toTypedArray(), title = title)
-        when {
-            choice <= 0 || choice == labels.size -> return
-            more && choice == labels.size - 1 -> page++
-            else -> {
-                val skill = slice[choice - 1]
-                val current = FoundationRewards.pendingLamps(player).toMutableList()
-                if (!current.remove(lamp)) return
-                FoundationRewards.setPendingLamps(player, current)
-                // N376: a quest lamp gives its exact experience, no bracket rate; the line names the real gain.
-                val gained = gg.rsmod.plugins.content.items.lamps.ExperienceLamps.grant(player, skill, lamp.xp.toDouble())
-                player.message("The lamp grants you ${String.format(java.util.Locale.US, "%,d", gained)} ${Skills.getSkillName(world, skill)} experience.")
-                return
-            }
-        }
-    }
-}
-
-/**
- * PROJECT48 F5: the Quest Guide's list of the bracket mini-quests, bracket by bracket (a menu, no new window): status + what it
- * needs in one line, and the trip to the start npc. Quests of a bracket are listed from low to high, three a page.
- */
-suspend fun QueueTask.bracketDirections() {
-    val brackets = gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.BY_BRACKET.filterValues { it.isNotEmpty() }.keys.toList()
-    if (brackets.isEmpty()) {
-        chatNpc("There are no bracket quests in my records yet.", facialExpression = FacialExpression.CALM_TALK)
-        return
-    }
-    val bracket =
-        run {
-            val labels = brackets.map { "Combat ${it.label}" } + "Never mind."
-            val pick = options(*labels.toTypedArray(), title = "Which bracket?")
-            brackets.getOrNull(pick - 1) ?: return
-        }
-    val quests = gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.BY_BRACKET.getValue(bracket)
-    var page = 0
-    var quest: ShortQuest? = null
-    while (quest == null) {
-        val shown = quests.drop(page * 3).take(3)
-        val more = (page + 1) * 3 < quests.size
-        val labels =
-            shown.map {
-                val state = gg.rsmod.plugins.content.quests.QuestStatus.state(player, it)
-                it.name + when (state) {
-                    gg.rsmod.plugins.content.quests.QuestStatus.State.COMPLETED -> " (done)"
-                    gg.rsmod.plugins.content.quests.QuestStatus.State.IN_PROGRESS -> " (started)"
-                    else -> ""
-                }
-            } + (if (more) listOf("More quests") else emptyList()) + "Never mind."
-        val choice = options(*labels.toTypedArray(), title = "Bracket ${bracket.label}")
-        when {
-            choice in 1..shown.size -> quest = shown[choice - 1]
-            more && choice == shown.size + 1 -> page++
-            else -> return
-        }
-    }
-    val chosen = quest ?: return
-    if (chosen.isFinished(player)) {
-        chatNpc("${chosen.name} carries your name already.", facialExpression = FacialExpression.HAPPY)
-        return
-    }
-    if (QuestHelper.enabled(player) && QuestHelper.tracked(player) != chosen &&
-        options("Start the Quest Helper for this quest.", "No thanks.", title = chosen.name) == 1
-    ) {
-        QuestHelper.track(player, chosen)
-    }
-    val needs = chosen.needs
-    if (!needs.isEmpty) {
-        val missing = needs.missing(player)
-        val line = if (missing.isEmpty()) "You meet all of its requirements." else missing.joinToString(" ")
-        chatNpc("${chosen.name} needs: ${needs.summary(player.world)}.", *chatLines(line, 50).take(3).toTypedArray(), facialExpression = FacialExpression.CALM_TALK)
-    }
-    val stage = chosen.stage(player)
-    if (stage <= 0) {
-        chatNpc("${chosen.name} begins with ${chosen.startNpcName}, at ${chosen.startPlace}.", facialExpression = FacialExpression.CALM_TALK)
-        chosen.startLocation?.let { travel(chosen.startPlace, it, chosen.startNpc) }
-    } else {
-        val step = chosen.steps[stage - 1]
-        chatNpc(*step.journal.map { it.replace(Regex("<[^>]+>"), "") }.toTypedArray(), facialExpression = FacialExpression.CALM_TALK)
-        val place = step.place
-        val location = step.location
-        if (location != null && place != null) travel(place, location, step.npc.takeIf { step.fight == null && step.npc >= 0 })
-    }
-}
-
-suspend fun QueueTask.questDirections() {
-    // PROJECT48 F5: once bracket quests exist, 'Where do the quests start?' first asks which kind.
-    if (gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.ALL.isNotEmpty()) {
-        when (options("The eight quest choices.", "Bracket quests.", "Never mind.", title = "Quests")) {
-            2 -> return bracketDirections()
-            3 -> return
-        }
-    }
-    // Bracket quests keep their own menu; the five extra quests join the existing "Other quests" directions.
-    val open = (FoundationQuests.OLD_SHORT + gg.rsmod.plugins.content.quests.foundation.extra.ExtraQuests.ALL).filterNot { it.isFinished(player) }
-    if (open.isEmpty()) {
-        chatNpc("Every quest in my records carries your name already.", facialExpression = FacialExpression.HAPPY)
-        return
-    }
-    // Three quests a page, so all eight fit: "More quests" pages on, "Never mind" leaves.
-    var page = 0
-    var quest: ShortQuest? = null
-    while (quest == null) {
-        val shown = open.drop(page * 3).take(3)
-        val more = (page + 1) * 3 < open.size
-        val labels = shown.map { it.name } + (if (more) listOf("More quests") else emptyList()) + "Never mind."
-        val choice = options(*labels.toTypedArray(), title = "Which quest?")
-        when {
-            choice in 1..shown.size -> quest = shown[choice - 1]
-            more && choice == shown.size + 1 -> page++
-            else -> return
-        }
-    }
-    val chosen = quest ?: return
-    // Owner 2026-10-07: the Tutor's quest menu starts the Quest Helper for the chosen quest.
-    if (QuestHelper.enabled(player) && QuestHelper.tracked(player) != chosen &&
-        options("Start the Quest Helper for this quest.", "No thanks.", title = chosen.name) == 1
-    ) {
-        QuestHelper.track(player, chosen)
-    }
-    // Owner 2026-10-08 (OWNER_QUESTIONS Q17 A): the quests stay as they are; a player below the quest's strongest foe is
-    // told to train first - below the quest's wiki recommendation (ShortQuest.trainingAdvice, owner 2026-10-10).
-    chosen.trainingAdvice(player)?.let { advice ->
-        chatNpc(
-            "Train your combat first! For this quest I'd",
-            "recommend ${advice.text}.",
-            "Come back when you are ready.",
-            facialExpression = FacialExpression.WORRIED,
-        )
-    }
-    val stage = chosen.stage(player)
-    if (stage <= 0) {
-        chatNpc("${chosen.name} begins with ${chosen.startNpcName}, at ${chosen.startPlace}.", facialExpression = FacialExpression.CALM_TALK)
-        chosen.startLocation?.let { if (chosen.startPlace != "the Grand Exchange hall") travel(chosen.startPlace, it, chosen.startNpc) }
-    } else {
-        val step = chosen.steps[stage - 1]
-        chatNpc(*step.journal.map { it.replace(Regex("<[^>]+>"), "") }.toTypedArray(), facialExpression = FacialExpression.CALM_TALK)
-        val place = step.place
-        val location = step.location
-        if (location != null && place != null && place != "the Grand Exchange hall") travel(place, location, step.npc.takeIf { step.fight == null })
-    }
-}
-
 suspend fun QueueTask.travel(place: String, destination: Tile, npc: Int? = null) {
     if (options("Send me to $place.", "I'll find my own way.", title = "Travel") != 1) return
     // Beside the npc the player is sent to (FoundationQuests.landing), so it can be reached on foot.
