@@ -109,6 +109,7 @@ class WatsonClueTests {
             every { ClueItems.local(19835) } returns master
             every { ClueItems.local(24366) } returns box
             player.inventory[0] = Item(master)
+            player.bank[0] = Item(box, 3)
             giveFour(player)
             assertEquals(WatsonClues.Result.MASTER_GIVEN, WatsonClues.offer(player, masterId = master, boxId = box))
             assertEquals(1, player.inventory.getItemCount(box))
