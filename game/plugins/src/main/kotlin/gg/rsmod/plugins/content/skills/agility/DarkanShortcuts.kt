@@ -203,3 +203,17 @@ fun Player.darkanTransform(
     dx: Int,
     dz: Int,
 ): Tile = Tile(tile.x + dx, tile.z + dz, tile.height)
+
+/**
+ * The two tiles on either side of a Kuradal's Dungeon energy barrier (47236, wall type 0): first the one on the player's side, then
+ * the one across. Rotation 2 stands on the east edge of its own tile, rotation 3 on the south edge.
+ */
+fun energyBarrierCrossing(
+    from: Tile,
+    barrier: Tile,
+    rot: Int,
+): Pair<Tile, Tile> {
+    val across = if (rot == 2) Tile(barrier.x + 1, barrier.z, barrier.height) else Tile(barrier.x, barrier.z - 1, barrier.height)
+    val onOwnSide = if (rot == 2) from.x <= barrier.x else from.z >= barrier.z
+    return if (onOwnSide) barrier to across else across to barrier
+}

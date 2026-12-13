@@ -659,15 +659,13 @@ on_world_init {
     // 1634,5252-5254 / 1649,5301-5303 rotation 2, wall type 0). Darkan KuradalsDungeon.java:34-39 (handleBarriers): no level;
     // rotation 2 -> walkOneStep(x > obj.x ? -1 : +1, 0), else walkOneStep(0, y == obj.y ? -1 : +1), collision-free. The level 90 of
     // the old handler belongs to the wall run 47237 below.
+    // Darkan steps from wherever the player stands: clicked from one tile further that was a step AWAY from the barrier (or only up
+    // to it). Here the player first walks to the barrier's nearest side ([energyBarrierCrossing]).
     shortcut(47236, "Pass") {
         obstacle { target ->
-            val step =
-                if (target.rot == 2) {
-                    player.darkanTransform(if (player.tile.x > target.tile.x) -1 else 1, 0)
-                } else {
-                    player.darkanTransform(0, if (player.tile.z == target.tile.z) -1 else 1)
-                }
-            walkOverTile(player, step, Render.NONE)
+            val (near, far) = energyBarrierCrossing(player.tile, target.tile, target.rot)
+            walkToTile(player, near)
+            walkOverTile(player, far, Render.NONE)
         }
     }
     // Wall run 47237 (667: gaps 1641,5261 r2 and 1641,5267 r0). Darkan KuradalsDungeon.java:41-73 (handleWallRunShortcut): level 90;
