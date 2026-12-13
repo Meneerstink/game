@@ -1,0 +1,18 @@
+NAAM TESTHOOK-WIDGET-B1
+SPELER teamtest1
+VAR XP_SOUND=11122
+STAP Stil bij opvragen toestand | teststate ${SPELER} | geluid:geen | 1
+SETUP as ${SPELER} tele 3245 3198 0
+WACHT 2
+KLIK npc Nigel :: Talk-to | event:ifopen .*=(64|1184) | 6
+SETUP dlg ${SPELER}
+WACHT 1
+SETUP dlg ${SPELER}
+WACHT 1
+SETUP dlg ${SPELER} 2
+WACHT 1
+SETUP dlg ${SPELER} 1
+WACHT 1
+SETUP dlg ${SPELER}
+WACHT 1
+STAP XP omzetten bij Nigel | dlg ${SPELER} 1 | geluid:${XP_SOUND} | 5

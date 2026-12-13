@@ -3,7 +3,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, fixed_issue, target_point, unexpected_noop
+from unittest.mock import patch
+
+from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, expect_sound, fixed_issue, target_point, unexpected_noop
 
 
 def widget(comp, **changes):
@@ -16,6 +18,18 @@ def widget(comp, **changes):
 
 
 class TargetRulesTest(unittest.TestCase):
+    def test_activity_uses_numbered_server_events(self):
+        events = ["5:c12 areasound 12 at=1,2", "6:c13 self anim id=4; gfx id=8", "7:c14 msg type=0 'Hello'"]
+        with patch("tl_b.sound_names", return_value=({127: "BOOM"}, {12: 127})):
+            self.assertEqual(activity_summary(7, events), "areasound 12 (BOOM) | animatie 4 | gfx 8 | chat Hello")
+
+    def test_sound_assertions_distinguish_silence_from_missing_stream(self):
+        with patch("tl_b.events", return_value=(7, ["7:c14 sound 11122 loops=1 delay=0"])):
+            self.assertTrue(expect_sound("teamtest1", "11122", 0, 0)[0])
+            self.assertFalse(expect_sound("teamtest1", "geen", 0, 0)[0])
+        with patch("tl_b.events", return_value=(None, ["offline"])):
+            self.assertFalse(expect_sound("teamtest1", "geen", 0, 0)[0])
+
     def test_hidden_or_missing_is_refused(self):
         with self.assertRaisesRegex(ValueError, "verborgen"):
             target_point([widget(2)], "knop", (42, 3, None))

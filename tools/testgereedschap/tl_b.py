@@ -23,7 +23,8 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   STAP <naam> | <commando> | <verwacht> | <sec>   (velden gescheiden door ' | ' MET spaties; regex mag a|b bevatten)
        <verwacht> = '-' (niets) | 'reply:<regex>' (antwoord) | 'event:<regex>' (gebeurtenis NA het commando, standaard)
                     | 'state:<regex>' (teststate) | 'nostate:<regex>' (weg uit teststate) | 'noevent:<regex>' (mag NIET komen binnen <sec>)
-                    meerdere met ' && '. Elke stap meet zijn tijd; bij FAIL: teststate + laatste gebeurtenissen + foto (SHOT=1).
+                    | 'geluid:<nr>' (server stuurt geluid) | 'geluid:geen' (geen geluid gedurende <sec>)
+                    meerdere met ' && '. KLIK en STAP tonen geluid, animatie, gfx en chat uit testevents.
   HOOK <commando>                            client-stap via de TestHook (err = FAIL); de eerste zet de client op 'view on'
                                              (alleen kijken, eigenaar kan niet per ongeluk ingrijpen), aan het eind 'view off'
   KLIK spel <x> <y> [knop] [| ...]           idem, maar x y = SPELcoordinaten (vast 765x503, ook die van een cache-interfacedump);
@@ -52,6 +53,7 @@ TL_CLIENT_LOG en TL_SERVER_LOG wijzen zo nodig naar lokale kopieën van de actue
 Rapport: work\claude-scripts\testruns\<naam>-<tijd>.txt; slotregel 'RESULTAAT <naam>: x/y PASS ...' (die zet de agent in de chat).
 """
 
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -435,6 +437,72 @@ def seq_now(player):
     return s if s is not None else 0
 
 
+SOUND_EVENT = re.compile(r"(sound|areasound|jingle|song) (-?\d+)\b")
+EVENT_HEADER = re.compile(r"^\d+:c\d+ ")
+
+
+@lru_cache(maxsize=1)
+def sound_names():
+    source = Path("C:/RSPS/reference/runelite/gameval/SoundEffectID.java")
+    names = {}
+    # NigelExperience documents the dedicated import from OSRS cache 2686.
+    imports = {11121: 4023, 11122: 4024}
+    if source.is_file():
+        names = {int(number): name for name, number in
+                 re.findall(r"int (\w+) = (\d+);", source.read_text(encoding="utf-8"))}
+    for zone in ("toa", "cox"):
+        root = Path(os.environ.get("TL_DATA_ROOT", "C:/RSPS/game/game/data"))
+        ids = root / "cfg" / zone / "ids.tsv"
+        if ids.is_file():
+            for osrs, local in re.findall(r"^synth\t(\d+)\t(\d+)(?:\t|$)", ids.read_text(encoding="utf-8"), re.M):
+                imports.setdefault(int(local), int(osrs))
+    return names, imports
+
+
+def activity_summary(seq, lines):
+    if seq is None:
+        return "testevents niet beschikbaar"
+    audio, animation, graphics, chat = [], [], [], []
+    for event in lines:
+        line = EVENT_HEADER.sub("", event)
+        sound = SOUND_EVENT.match(line)
+        if sound:
+            kind, number = sound.groups()
+            name = None
+            if kind in ("sound", "areasound"):
+                names, imports = sound_names()
+                osrs_id = imports.get(int(number))
+                name = names.get(osrs_id) if osrs_id is not None else "OSRS-naam onbekend"
+            audio.append(f"{kind} {number}" + (f" ({name})" if name else ""))
+        elif line.startswith("self "):
+            animation.extend(re.findall(r"\banim id=(-?\d+)", line))
+            graphics.extend(re.findall(r"\bgfx id=(-?\d+)", line))
+        elif line.startswith("msg "):
+            chat.append(line.partition(" '")[2].removesuffix("'"))
+    return " | ".join((", ".join(audio) or "STIL",
+                       "animatie " + (", ".join(animation) or "-"),
+                       "gfx " + (", ".join(graphics) or "-"),
+                       "chat " + (" / ".join(chat) or "-")))
+
+
+def expect_sound(player, requested, sec, since):
+    if requested != "geen" and not re.fullmatch(r"\d+", requested):
+        return False, "geluid verwacht een nummer of 'geen'"
+    end = time.monotonic() + sec
+    while True:
+        seq, lines = events(player, since)
+        if seq is None:
+            return False, "geluid niet gemeten: " + lines[0]
+        for line in lines:
+            sound = SOUND_EVENT.match(EVENT_HEADER.sub("", line))
+            if sound and (requested == "geen" or int(sound[2]) == int(requested)):
+                return requested != "geen", line
+        since = seq
+        if time.monotonic() >= end:
+            return requested == "geen", f"STIL ({sec:g}s)" if requested == "geen" else f"geluid {requested} ontbreekt"
+        time.sleep(min(0.3, max(0, end - time.monotonic())))
+
+
 def wait_event(player, regex, sec, since):
     rx = re.compile(regex)
     end = time.time() + sec
@@ -484,7 +552,7 @@ def check(player, expect, reply, since, sec):
         return True, reply
     details = []
     for part in [p.strip() for p in expect.split(" && ")]:
-        kind, _, rx = part.partition(":") if re.match(r"^(reply|event|state|nostate|noevent):", part) else ("event", "", part)
+        kind, _, rx = part.partition(":") if re.match(r"^(reply|event|state|nostate|noevent|geluid):", part) else ("event", "", part)
         if kind == "reply":
             ok = re.search(rx, reply) is not None
             details.append(("reply ok: " if ok else f"reply mist '{rx}': ") + reply[:200])
@@ -495,6 +563,9 @@ def check(player, expect, reply, since, sec):
             hit, ln, _ = wait_event(player, rx, sec, since)
             ok = not hit
             details.append(f"ongewenst event: {ln}" if hit else f"geen '{rx}' in {sec}s (goed)")
+        elif kind == "geluid":
+            ok, detail = expect_sound(player, rx, sec, since)
+            details.append(detail)
         elif kind == "nostate":
             # slaagt zodra de regex NIET (meer) in teststate staat (bv. 'nostate:npcs=\[[^\]]*41#' = geen levende kip meer)
             ok, st = wait_state(player, "(?s)^(?!.*(?:" + rx + "))", sec)
@@ -720,7 +791,7 @@ def run(path, overrides):
             expect = f[1] if len(f) > 1 else "-"
             sec = float(f[2]) if len(f) > 2 and f[2] else 8
             ensure_view()
-            since = seq_now(player) if not keep_going or expect not in ("", "-") else 0
+            since = seq_now(player)
             s0 = time.time()
             where = f[0].split()
             if where and where[0] in ("knop", "tekst", "item", "npc", "object"):
@@ -765,8 +836,9 @@ def run(path, overrides):
                 ok, detail = True, r[:120]
             else:
                 ok, detail = check(player, expect, "", since, sec)
+            event_seq, activity = events(player, since)
+            out(f"     {activity_summary(event_seq, activity)}")
             if not keep_going and r.startswith("ok"):
-                _, activity = events(player, since)
                 if unexpected_noop(expect, activity):
                     ok, detail = False, "Nothing interesting happens"
             dt = time.time() - s0
@@ -808,6 +880,7 @@ def run(path, overrides):
                 s0 = time.time()
                 reply = cmd(command) if command not in ("", "-") else ""
                 ok, detail = check(player, expect, reply, since, sec)
+                out(f"     {activity_summary(*events(player, since))}")
             else:
                 label = f"zolang {f[1][:40]}"
                 sec, command, expect = float(f[0]), f[1], f[2]
