@@ -37,6 +37,11 @@ on_npc_option(npc = Npcs.TOOL_LEPRECHAUN_3121, option = "Exchange-tools") {
     FarmingToolStore.open(player)
 }
 
+// Teclyn looks after farming tools at the Lletya patch.
+on_npc_option(npc = Npcs.TECLYN, option = "Exchange") {
+    FarmingToolStore.open(player)
+}
+
 val MAIN = FarmingToolStore.main
 val SIDE_PORTED = FarmingToolStore.side
 if (FarmingToolStore.ported && MAIN != null && SIDE_PORTED != null) {
