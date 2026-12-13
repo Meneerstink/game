@@ -61,6 +61,14 @@ class GeHandelAuditTests {
     }
 
     @Test
+    fun `the house buys and sells the Wilderness crabs tablet around its OSRS price`() {
+        val service = service()
+        assertHouseTrade(service, Items.WILDERNESS_CRABS_TELEPORT)
+        val quote = assertNotNull(service.houseQuote(Items.WILDERNESS_CRABS_TELEPORT))
+        assertTrue(quote.bid >= 8_000 && quote.ask <= 20_000, "OSRS trades it near 12,500: $quote")
+    }
+
+    @Test
     fun `OSRS GE coverage does not gain gaps or extra entries`() {
         val fixture = checkNotNull(javaClass.getResourceAsStream("/ge/osrs-2686.json.gz"))
         val json = GZIPInputStream(fixture).bufferedReader(Charsets.UTF_8).use { JsonParser().parse(it).asJsonObject }
