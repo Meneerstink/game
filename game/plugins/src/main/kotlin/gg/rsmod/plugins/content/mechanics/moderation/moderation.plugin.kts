@@ -234,8 +234,10 @@ on_command("linked", Privilege.MOD_POWER) {
     player.message(
         if (links.isEmpty()) "$name shares no IP address or PC with another account." else "Accounts linked to $name: ${links.size}.",
     )
+    if (LinkedAccounts.world.usedVpn(name)) player.message("$name has logged in through a VPN.")
     links.take(LINKED_SHOWN).forEach { link ->
-        val shared = listOfNotNull(if (link.sameIp) "same IP address" else null, if (link.samePc) "same PC" else null).joinToString(" and ")
+        val address = if (link.onlyVpn) "same VPN address" else if (link.sameIp) "same IP address" else null
+        val shared = listOfNotNull(address, if (link.samePc) "same PC" else null).joinToString(" and ")
         val online = if (world.getPlayerForName(link.name) != null) " (online)" else ""
         player.message("<col=ff981f>${link.name}</col>$online: $shared")
     }

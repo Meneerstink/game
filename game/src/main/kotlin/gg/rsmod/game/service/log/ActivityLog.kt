@@ -3,6 +3,7 @@ package gg.rsmod.game.service.log
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.service.world.VpnNetworks
 import mu.KLogging
 import java.io.IOException
 import java.nio.file.Files
@@ -69,7 +70,13 @@ object ActivityLog : KLogging() {
     }
 
     fun login(client: Client) =
-        write("LOGIN", "account" to quoted(client), "ip" to client.ipAddress?.hostAddress, "pc" to client.uuid.ifEmpty { null })
+        write(
+            "LOGIN",
+            "account" to quoted(client),
+            "ip" to client.ipAddress?.hostAddress,
+            "vpn" to if (client.ipAddress in VpnNetworks.world) "yes" else null,
+            "pc" to client.uuid.ifEmpty { null },
+        )
 
     fun items(items: Iterable<Item>): String = items.joinToString(",", "[", "]") { "${it.id}x${it.amount}" }
 

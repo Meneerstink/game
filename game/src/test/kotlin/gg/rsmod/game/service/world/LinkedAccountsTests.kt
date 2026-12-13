@@ -16,6 +16,8 @@ class LinkedAccountsTests {
     @get:Rule
     val temporary = TemporaryFolder()
 
+    private val noVpn = VpnNetworks(emptySequence())
+
     private val pcOne = "01".repeat(24)
     private val pcTwo = "02".repeat(24)
 
@@ -24,7 +26,7 @@ class LinkedAccountsTests {
     @Test
     fun `accounts are linked by address and by PC, also after a restart`() {
         val file = File(temporary.root, "sub/linked.tsv")
-        val links = LinkedAccounts(file)
+        val links = LinkedAccounts(file, noVpn)
         links.record("Main one", ip("192.0.2.1"), pcOne)
         links.record("Same ip", ip("192.0.2.1"), pcTwo)
         links.record("Same pc", ip("192.0.2.2"), pcOne)
@@ -33,7 +35,7 @@ class LinkedAccountsTests {
 
         val expected = listOf(Link("Both", true, true), Link("Same ip", true, false), Link("Same pc", false, true))
         assertEquals(expected, links.of("main ONE"))
-        assertEquals(expected, LinkedAccounts(file).of("Main one"))
+        assertEquals(expected, LinkedAccounts(file, noVpn).of("Main one"))
         assertEquals(emptyList(), links.of("Stranger"))
         assertTrue(links.isKnown("stranger"))
         assertFalse(links.isKnown("nobody"))
@@ -42,7 +44,7 @@ class LinkedAccountsTests {
     @Test
     fun `loopback and unknown PC codes link nobody and a repeated login writes one line`() {
         val file = File(temporary.root, "linked.tsv")
-        val links = LinkedAccounts(file)
+        val links = LinkedAccounts(file, noVpn)
         links.record("bot one", ip("127.0.0.1"), "")
         links.record("bot two", ip("127.0.0.1"), "ff".repeat(24))
         assertFalse(file.exists())
