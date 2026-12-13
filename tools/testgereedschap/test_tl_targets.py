@@ -1,6 +1,8 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from tl_b import target_point
+from tl_b import LogWatch, target_point, unexpected_noop
 
 
 def widget(comp, **changes):
@@ -33,6 +35,25 @@ class TargetRulesTest(unittest.TestCase):
         rows = [widget(2, slot=1, item=995), widget(2, slot=2, x=60, clip=[60, 20, 100, 32], item=995)]
         row, point = target_point(rows, "knop", (42, 2, 2))
         self.assertEqual((row["slot"], point), (2, (80, 26)))
+
+
+class FailureRulesTest(unittest.TestCase):
+    def test_only_a_new_exception_fails(self):
+        with TemporaryDirectory() as temp:
+            log = Path(temp, "client.log")
+            log.write_text("java.lang.IllegalStateException: old\n", encoding="utf-8")
+            watch = LogWatch([log])
+            self.assertIsNone(watch.read())
+            with log.open("a", encoding="utf-8") as output:
+                output.write("java.lang.IllegalArgumentException: new\n")
+            self.assertEqual(watch.read(), "client.log: java.lang.IllegalArgumentException")
+            self.assertIsNone(watch.read())
+
+    def test_noop_must_be_explicitly_expected(self):
+        event = ["22 msg type=0 'Nothing interesting happens.'"]
+        self.assertTrue(unexpected_noop("event:msg", event))
+        self.assertTrue(unexpected_noop("noevent:Nothing interesting happens", event))
+        self.assertFalse(unexpected_noop("event:Nothing interesting happens", event))
 
 
 if __name__ == "__main__":

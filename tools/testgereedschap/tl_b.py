@@ -9,7 +9,7 @@ Praat direct met de commandopoort van de testserver (token uit game.yml, nooit g
   python tl.py waitstate <speler> <regex> <sec>   wacht tot teststate de regex bevat (bv. 'npcs=\\[\\]' of 'hp=0/')
   python tl.py hook <commando>                    TestHook van de client (TL_SLOT=1|2|3): ping, state, fps, view on|off, shot <png> ...
   python tl.py stopjob <tekst>                    stopt bash/powershell/python-processen met <tekst> in de commandoregel (nooit zichzelf)
-  python tl.py run <scenario.txt> [VAR=waarde ...] een SCENARIO: PASS/FAIL per stap, stop na 3x dezelfde fout, rapport + 1 slotregel
+  python tl.py run <scenario.txt> [VAR=waarde ...] een SCENARIO: stop bij eerste FAIL, met foto, zichtbare onderdelen en laatste 8 events
 
 Poort: env TL_PORT (standaard 50217 = testserver). LIVE (A9, 28-11): TL_LIVE=1 TL_SLOT=3 -> commando's via lc.sh (ssh, alleen
 check78/check79); event:/state: werken op live mogelijk niet - gebruik daar SETUP, KLIK (zonder verwacht) en FOTO. Meestal via live_ronde.sh.
@@ -44,11 +44,14 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   GEBRUIK <bestand>                          gedeelde opzet (bv. GEBRUIK opzet/bot-maxmelee.txt), regels worden ingevoegd
   WACHT <sec>                                alleen als er echt niets is om op te wachten (liever event:/state:)
   ZOLANG <max> | <commando> | <tot-regex state/event>   herhaal commando tot de regex komt (bv. aanvallen tot de npc dood is)
+DOORGAAN boven de stappen behoudt de oude afhandeling voor matrixrondes.
+TL_CLIENT_LOG en TL_SERVER_LOG wijzen zo nodig naar lokale kopieën van de actuele logbestanden.
 Rapport: work\claude-scripts\testruns\<naam>-<tijd>.txt; slotregel 'RESULTAAT <naam>: x/y PASS ...' (die zet de agent in de chat).
 """
 
 import json
 import os
+from pathlib import Path
 import re
 import socket
 import subprocess
@@ -216,6 +219,62 @@ def click_named(kind, argument):
         return click_point((x, y))
     except (ValueError, KeyError) as error:
         return f"err {error}"
+
+
+EXCEPTION = re.compile(r"(?:^|\s)((?:[\w$]+\.)+[\w$]*(?:Exception|Error))(?=[:\s]|$)")
+NOTHING = "nothing interesting happens"
+
+
+class LogWatch:
+    def __init__(self, paths):
+        self.offsets = {}
+        for path in paths:
+            path = Path(path)
+            self.offsets[path] = path.stat().st_size if path.is_file() else 0
+
+    def read(self):
+        for path, offset in self.offsets.items():
+            try:
+                with path.open("rb") as stream:
+                    bom = stream.read(2)
+                    encoding = "utf-16-le" if bom == b"\xff\xfe" else "utf-16-be" if bom == b"\xfe\xff" else "utf-8"
+                    end = stream.seek(0, os.SEEK_END)
+                    stream.seek(offset if end >= offset else 0)
+                    contents = stream.read().decode(encoding, "replace")
+            except OSError:
+                continue
+            # A writer may have flushed part of an exception header. Leave that line for the next check.
+            complete, newline, tail = contents.rpartition("\n")
+            if not newline:
+                continue
+            self.offsets[path] = end - len(tail.encode(encoding))
+            for line in complete.splitlines():
+                match = EXCEPTION.search(line)
+                if match:
+                    return f"{path.name}: {match.group(1)}"
+        return None
+
+
+def scenario_logs(live):
+    paths = [Path(os.environ[key]) for key in ("TL_CLIENT_LOG", "TL_SERVER_LOG") if os.environ.get(key)]
+    if not live and int(os.environ.get("TL_SLOT", "1")) != 101:
+        logdir = Path("C:/RSPS/launcher-logs")
+        for env, pattern in (("TL_CLIENT_LOG", "client-*.out.log"), ("TL_SERVER_LOG", "game-server-test-*.out.log")):
+            if not os.environ.get(env):
+                newest = max(logdir.glob(pattern), key=lambda path: path.stat().st_mtime, default=None)
+                if newest is not None:
+                    paths.extend((newest, newest.with_name(newest.name.replace(".out.log", ".err.log")),
+                                  newest.with_name(newest.name + ".err")))
+    return paths
+
+
+def unexpected_noop(expect, lines):
+    expected = any(
+        re.match(r"(?:event:)?(?:\^)?nothing interesting happens", part.strip(), re.IGNORECASE)
+        or part.strip().casefold().startswith("event:") and NOTHING in part.casefold()
+        for part in expect.split(" && ")
+    )
+    return not expected and any("msg " in line and NOTHING in line.casefold() for line in lines)
 
 
 def overview(paths, dest, width=640, cols=2):
@@ -476,6 +535,37 @@ def run(path, overrides):
     first = re.sub(r"\$\{(\w+)\}", lambda m: vars_.get(m.group(1), early.get(m.group(1), "").strip()), first) or player
     ask = tl_begin.wish(lines, os.environ, os.path.abspath(path), first)
     live = os.environ.get("TL_LIVE") == "1"
+    keep_going = False
+    for line in lines:
+        directive = line.strip().split(maxsplit=1)
+        if directive == ["DOORGAAN"]:
+            keep_going = True
+            break
+        if directive and not directive[0].startswith("#") and directive[0] not in ("NAAM", "SPELER", "VAR", "BEGIN"):
+            break
+    logwatch = LogWatch(scenario_logs(live))
+
+    def new_exception():
+        nonlocal failed
+        fault = logwatch.read()
+        if fault:
+            failed += 1
+            out(f"FAIL nieuwe exception in {fault}")
+
+    def diagnostics():
+        p = os.path.join(SCREENS, f"{name}-{stamp}", "FAIL.png")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        result = hook("shot " + p.replace("\\", "/"), timeout=25)
+        out(f"     foto {p}: {result[:160]}")
+        result = hook("zie")
+        path = os.path.join(RUNS, f"{name}-{stamp}-zie.txt")
+        with open(path, "w", encoding="utf-8") as dump:
+            dump.write(result + "\n")
+        out(f"     zie: {path}")
+        _, recent = events(player, max(0, seq_now(player) - 8))
+        for event in recent[-8:]:
+            out(f"     {event}")
+
     if live and not tl_live.echte_controles(lines):  # 13-12: 'RESULTAAT a9-flikker-1312: 0/0 PASS' telde als bewijs
         out("FAIL geen echte controle in dit script (alleen SETUP/KLIK/FOTO): zet er een STAP met state:<regex> bij")
         failed += 1
@@ -486,11 +576,15 @@ def run(path, overrides):
             lines = []
 
     for raw in lines:
+        if not keep_going and not failed:
+            new_exception()
+        if failed and not keep_going:
+            break
         ln = raw.strip()
         if not ln or ln.startswith("#"):
             continue
         word, _, rest = ln.partition(" ")
-        if word == "BEGIN":
+        if word in ("BEGIN", "DOORGAAN"):
             continue
         if word == "NAAM":
             name = rest.strip()
@@ -509,7 +603,8 @@ def run(path, overrides):
             warn_ifbutton(rest)
             r = cmd(rest)
             bad = tl_live.setup_fout(r, live)
-            failed += 1 if bad and live else 0  # TIJDWINST-1112/71: op live is een mislukte SETUP een mislukte run
+            if bad or not keep_going and tl_live.setup_fout(r, True):
+                failed += 1
             out(f"SETUP {'FOUT ' if bad else ''}{rest} -> {r[:160]}")
             if r.startswith("GEEN SERVER"):
                 stopped = "geen server"
@@ -585,7 +680,7 @@ def run(path, overrides):
             expect = f[1] if len(f) > 1 else "-"
             sec = float(f[2]) if len(f) > 2 and f[2] else 8
             ensure_view()
-            since = seq_now(player) if expect not in ("", "-") else 0
+            since = seq_now(player) if not keep_going or expect not in ("", "-") else 0
             s0 = time.time()
             where = f[0].split()
             if where and where[0] in ("knop", "tekst", "item", "npc", "object"):
@@ -630,6 +725,10 @@ def run(path, overrides):
                 ok, detail = True, r[:120]
             else:
                 ok, detail = check(player, expect, "", since, sec)
+            if not keep_going and r.startswith("ok"):
+                _, activity = events(player, since)
+                if unexpected_noop(expect, activity):
+                    ok, detail = False, "Nothing interesting happens"
             dt = time.time() - s0
             if ok:
                 passed += 1
@@ -690,6 +789,8 @@ def run(path, overrides):
             else:
                 failed += 1
                 out(f"FAIL {label} ({dt:.1f}s) {detail[:400]}")
+                if not keep_going:
+                    continue
                 out(f"     toestand: {cmd('teststate ' + player)[:500]}")
                 _, evs = events(player, max(0, seq_now(player) - 8))
                 out(f"     laatste events: {' || '.join(evs)[:600]}")
@@ -703,6 +804,12 @@ def run(path, overrides):
             continue
         out(f"SCENARIO-FOUT onbekende regel: {raw}")
         failed += 1
+    if not keep_going:
+        if not failed and not stopped:
+            new_exception()
+        if failed or stopped:
+            stopped = stopped or "eerste fout"
+            diagnostics()
     if viewing[0]:
         out(f"VIEW {hook('view off')}")
     if photos:
