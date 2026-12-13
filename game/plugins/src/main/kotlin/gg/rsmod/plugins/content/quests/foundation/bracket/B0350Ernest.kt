@@ -460,6 +460,21 @@ object ErnestManor {
     }
 
     /**
+     * The tile in front of puzzle door [index] on the side of [from]. The wall line runs along the west (doors 1-5) or south (6-9) face of
+     * the door's own tile, so somebody who stands beside the door in line with it is in the eastern or northern room.
+     */
+    fun doorFront(
+        index: Int,
+        from: Tile,
+        door: Tile,
+    ): Tile =
+        if (index >= 5) {
+            door.transform(0, if (from.z >= door.z) 1 else -1)
+        } else {
+            door.transform(if (from.x >= door.x) 1 else -1, 0)
+        }
+
+    /**
      * Through puzzle door [index]. The doors are locked per player, so the world's door and its collision stay: only this player's own
      * client sees it open, and he takes the one bounded step through it.
      */
@@ -473,11 +488,16 @@ object ErnestManor {
             player.message("The door is locked.")
             return
         }
-        val near = DoorCrossing.nearSide(player.tile, door)
-        val northSouth = index >= 5
-        if (near == null || (if (northSouth) near.x != door.tile.x else near.z != door.tile.z)) {
-            player.message("I can't reach that!")
-            return
+        val near = doorFront(index, player.tile, door.tile)
+        if (!player.tile.sameAs(near)) {
+            val route = player.walkTo(task, near)
+            var waited = 0
+            while (route.success && !player.tile.sameAs(near) && player.movementQueue.hasDestination() && waited++ < 12) task.wait(1)
+            if (!player.tile.sameAs(near)) {
+                player.stopMovement()
+                player.message("I can't reach that!")
+                return
+            }
         }
         DoorCrossing.enter(task, player, door, open = { showOpen(player, index, door) })
     }

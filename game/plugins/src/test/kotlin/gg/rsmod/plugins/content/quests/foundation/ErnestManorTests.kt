@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.foundation
 
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.AttributeMap
@@ -128,6 +129,14 @@ class ErnestManorTests {
     fun `every puzzle door loses the one invisible wall that shut off its south or west side`() {
         val doorTiles = listOf(3105 to 9765, 3100 to 9765, 3105 to 9760, 3100 to 9760, 3100 to 9755, 3102 to 9763, 3097 to 9763, 3108 to 9758, 3102 to 9758)
         assertEquals(doorTiles.mapIndexed { i, (x, z) -> if (i < 5) x - 1 to z else x to z - 1 }, ErnestManor.DOOR_BLOCKERS.map { it.x to it.z })
+    }
+
+    @Test
+    fun `from every floor tile beside a puzzle door the player first goes to the front of it on his own side`() {
+        val eastWest = Tile(3105, 9760, 0)
+        assertEquals(listOf(3106, 3106, 3106, 3104), listOf(eastWest.transform(0, 1), eastWest.transform(0, -1), eastWest.transform(1, 0), eastWest.transform(-1, 0)).map { ErnestManor.doorFront(2, it, eastWest).x })
+        val northSouth = Tile(3102, 9758, 0)
+        assertEquals(listOf(9759, 9759, 9759, 9757), listOf(northSouth.transform(1, 0), northSouth.transform(-1, 0), northSouth.transform(0, 1), northSouth.transform(0, -1)).map { ErnestManor.doorFront(8, it, northSouth).z })
     }
 
     companion object {
