@@ -37,6 +37,22 @@ object OsrsGfx {
     const val AMETHYST_DART_TRAVEL = 3010 // OSRS 1936
     const val AMETHYST_DART_LAUNCH = 3011 // OSRS 1937
 
+    // Batch "crystal-colours" (SPELER-20261210-9/03): the arrow of the corrupted Bow of Faerdhinen per Elven Clan.
+    const val FAERDHINEN_HEFIN_TRAVEL = 3560 // OSRS 1922
+    const val FAERDHINEN_HEFIN_LAUNCH = 3561 // OSRS 1923
+    const val FAERDHINEN_ITHELL_TRAVEL = 3562 // OSRS 1924
+    const val FAERDHINEN_ITHELL_LAUNCH = 3563 // OSRS 1925
+    const val FAERDHINEN_IORWERTH_TRAVEL = 3564 // OSRS 1926
+    const val FAERDHINEN_IORWERTH_LAUNCH = 3565 // OSRS 1927
+    const val FAERDHINEN_TRAHAEARN_TRAVEL = 3566 // OSRS 1928
+    const val FAERDHINEN_TRAHAEARN_LAUNCH = 3567 // OSRS 1929
+    const val FAERDHINEN_CADARN_TRAVEL = 3568 // OSRS 1930
+    const val FAERDHINEN_CADARN_LAUNCH = 3569 // OSRS 1931
+    const val FAERDHINEN_CRWYS_TRAVEL = 3570 // OSRS 1932
+    const val FAERDHINEN_CRWYS_LAUNCH = 3571 // OSRS 1933
+    const val FAERDHINEN_AMLODD_TRAVEL = 3572 // OSRS 1934
+    const val FAERDHINEN_AMLODD_LAUNCH = 3573 // OSRS 1935
+
     // Batch "weaponfx2" (tx-20260917-183043, owner 2026-09-17c).
     const val DARK_SPEC_SPOT = 3020 // OSRS 483 (Arclight / Darklight special)
     const val NIGHTMARE_STAFF_VOLATILE_HIT = 3021 // OSRS 1759

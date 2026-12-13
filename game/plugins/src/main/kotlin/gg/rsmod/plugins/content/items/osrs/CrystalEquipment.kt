@@ -90,7 +90,7 @@ object CrystalEquipment {
      * "the body will revert to 3 crystal armour seeds"; legs 2, helm 1 (= [ARMOUR_CREATION] seeds). Was always 1 (body/legs lost seeds).
      */
     fun revertSeedCount(itemId: Int): Int =
-        ARMOUR.firstOrNull { itemId == it.active || itemId == it.inactive }?.let { ARMOUR_CREATION[it.active]?.seeds } ?: 1
+        (CrystalColours.BASE[itemId] ?: itemId).let { id -> ARMOUR.firstOrNull { id == it.active || id == it.inactive } }?.let { ARMOUR_CREATION[it.active]?.seeds } ?: 1
 
     fun isCrystalBow(weaponId: Int?): Boolean = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(weaponId)?.let { it in Bows.CRYSTAL_BOWS || it in BOWFA } == true
 

@@ -71,6 +71,9 @@ object CrystalColours {
         return if (coloured == item.id) null else Item(coloured, item.amount).copyAttr(item)
     }
 
+    /** [id] (a standard item) and the same item in every other Elven Clan colour. */
+    fun withColours(id: Int): Set<Int> = setOf(id) + BASE.filterValues { it == id }.keys
+
     /** Every item a crystal can be used on: all crystal armour and corrupted bows, in any colour. */
     val RECOLOURABLE: Set<Int> = Clan.values().flatMap { it.items.keys + it.items.values }.toSet()
 

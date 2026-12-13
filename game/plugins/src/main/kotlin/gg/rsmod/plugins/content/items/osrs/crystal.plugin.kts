@@ -56,10 +56,7 @@ fun crystalCheck(
     }
 }
 
-/** [ids] and the same items in every Elven Clan colour. */
-fun withColours(ids: Set<Int>): Set<Int> = ids + CrystalColours.BASE.filterValues { it in ids }.keys
-
-withColours(CrystalEquipment.INACTIVE_FOR.keys + CrystalEquipment.INACTIVE_FOR.values).forEach { id ->
+(CrystalEquipment.INACTIVE_FOR.keys + CrystalEquipment.INACTIVE_FOR.values).flatMap { CrystalColours.withColours(it) }.forEach { id ->
     // "crystal shards must be used on it (this can be done before it is inactive as well)".
     on_item_on_item(item1 = Items.CRYSTAL_SHARD, item2 = id) {
         val first = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
@@ -102,8 +99,34 @@ withColours(CrystalEquipment.INACTIVE_FOR.keys + CrystalEquipment.INACTIVE_FOR.v
     }
 }
 
+// SPELER-20261210-9/03, OSRS Wiki "Crystal equipment#Recolouring": "You will need one crystal per piece of armour or weapon you wish to
+// recolour and they are used up when applied to the item". The crystal shard charges stay (it is the same item in another colour).
+CrystalColours.Clan.values().forEach { clan ->
+    CrystalColours.RECOLOURABLE.forEach { id ->
+        on_item_on_item(item1 = clan.crystal, item2 = id) {
+            val first = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
+            val second = player.attr[OTHER_ITEM_SLOT_ATTR] ?: return@on_item_on_item
+            val slot = if (player.inventory[first]?.id == id) first else second
+            val crystalSlot = if (slot == first) second else first
+            val item = player.inventory[slot]?.takeIf { it.id == id } ?: return@on_item_on_item
+            if (player.inventory[crystalSlot]?.id != clan.crystal) return@on_item_on_item
+            val recoloured = CrystalColours.recolour(item, clan)
+            if (recoloured == null) {
+                player.message("This item already has the colour of that clan.")
+                return@on_item_on_item
+            }
+            if (!player.inventory.remove(clan.crystal, 1, beginSlot = crystalSlot).hasSucceeded()) return@on_item_on_item
+            player.inventory[slot] = recoloured
+            player.playSound(CRYSTAL_RECHARGE_SOUND)
+            player.message("You use the crystal to recolour the ${world.definitions.get(ItemDef::class.java, id).name}.")
+        }
+    }
+}
+
 // "crystal items need to give a warning when your try to revert" (owner instruction, `cRYSTAL.rtf`, 2026-09-16).
-CrystalEquipment.REVERT_SEED.forEach { (id, seed) ->
+// OSRS Wiki "Crystal equipment#Recolouring": "If an armour piece is reverted to a crystal armour seed, the recolour will be lost and the
+// recolouring crystal will not be refunded" - so a coloured piece gives exactly the seeds of the standard one.
+CrystalEquipment.REVERT_SEED.flatMap { (standard, seed) -> CrystalColours.withColours(standard).map { it to seed } }.forEach { (id, seed) ->
     if (crystalHasOption(id, "Revert", worn = false)) {
         gg.rsmod.plugins.content.items.ItemActionGuard.selfConfirming("revert", id) // asks its own "charges are lost" question
         on_item_option(item = id, option = "Revert") {
