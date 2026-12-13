@@ -334,7 +334,9 @@ object N108InterfaceImportTool {
         const val ENTRIES = 50
         const val SLOT_FIRST = ENTRY_FIRST + ENTRIES * ENTRY_STRIDE
         const val SLOT_STRIDE = 3 // got, missing, count
-        const val SLOTS = 91
+        const val LEGACY_SLOTS = 91
+        // The imported hard clue page has 134 rewards (data/cfg/clue/collection-log.json).
+        const val SLOTS = 134
         const val COUNT = SLOT_FIRST + SLOTS * SLOT_STRIDE
 
         val CAT_X = intArrayOf(7, 105, 202, 300, 397)
@@ -1106,8 +1108,8 @@ object N108InterfaceImportTool {
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
-        if ("--log-hover-only" in args) {
-            patchLogHover(apply)
+        if ("--collection-log-only" in args) {
+            patchCollectionLog(apply)
             return
         }
         val index = DeathsOfficeInterfaceImportTool.INDEX_INTERFACES
@@ -1188,7 +1190,7 @@ object N108InterfaceImportTool {
         println("VERIFY_OK transaction=${transaction.id}")
     }
 
-    private fun patchLogHover(apply: Boolean) {
+    private fun patchCollectionLog(apply: Boolean) {
         val targets = LootKeyInterfaceImportTool.TARGETS
         targets.forEach { path ->
             val cache = CacheLibrary(path)
@@ -1203,14 +1205,22 @@ object N108InterfaceImportTool {
         val cache = CacheLibrary(targets.first())
         val mutations = try {
             val tabs = (0 until C.CATS).map { C.cat(it) + 4 }.toSet()
-            log(LootKeyInterfaceImportTool.fonts(cache)).filter { it.id in tabs }.map { tab ->
-                val before = requireNotNull(cache.data(index, LOG, tab.id)) { "Collection Log tab ${tab.id} missing" }
-                val after = DeathsOfficeInterfaceImportTool.encode(tab)
-                val withoutHover = DeathsOfficeInterfaceImportTool.encode(tab.copy(onMouseOver = emptyList(), onMouseLeave = emptyList()))
-                check(before.contentEquals(withoutHover) || before.contentEquals(after)) {
-                    "Collection Log tab ${tab.id} differs from the supported layout"
+            val firstNewSlot = C.slot(C.LEGACY_SLOTS)
+            log(LootKeyInterfaceImportTool.fonts(cache)).filter { it.id in tabs || it.id >= firstNewSlot }.map { component ->
+                val before = cache.data(index, LOG, component.id)
+                val after = DeathsOfficeInterfaceImportTool.encode(component)
+                if (component.id in tabs) {
+                    val withoutHover = DeathsOfficeInterfaceImportTool.encode(
+                        component.copy(onMouseOver = emptyList(), onMouseLeave = emptyList()),
+                    )
+                    check(before != null && (before.contentEquals(withoutHover) || before.contentEquals(after))) {
+                        "Collection Log tab ${component.id} differs from the supported layout"
+                    }
                 }
-                CacheMutation(index, LOG, tab.id, after, "Collection Log tab hover ${tab.id}", expectedCurrentSha1 = CacheItemProbeTool.sha1(before))
+                check(component.id in tabs || before == null || before.contentEquals(after)) {
+                    "Collection Log slot component ${component.id} already exists with different content"
+                }
+                CacheMutation(index, LOG, component.id, after, "Collection Log component ${component.id}", expectedCurrentSha1 = before?.let(CacheItemProbeTool::sha1))
             }
         } finally {
             cache.close()
@@ -1218,12 +1228,12 @@ object N108InterfaceImportTool {
         val transaction = CacheTransaction(targets = targets, mutations = mutations)
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
-        check(errors.isEmpty()) { "Collection Log hover preflight blocked: $errors" }
+        check(errors.isEmpty()) { "Collection Log preflight blocked: $errors" }
         println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
         if (!apply) return
         transaction.apply(plan)
         val problems = transaction.verify()
-        check(problems.isEmpty()) { "Collection Log hover verification failed: $problems" }
+        check(problems.isEmpty()) { "Collection Log verification failed: $problems" }
         println("VERIFY_OK transaction=${transaction.id}")
     }
 }

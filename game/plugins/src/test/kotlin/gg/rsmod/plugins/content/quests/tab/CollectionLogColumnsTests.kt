@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.C
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.scrolls.ClueLogCatalogue
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +28,14 @@ class CollectionLogColumnsTests {
     fun `a default page is the plain grid`() {
         val page = CollectionLogPages.Page("t", CollectionLogPages.Category.BOSSES, "T", emptyList(), items)
         for (s in items.indices) assertEquals(items[s], page.itemAtSlot(s))
+    }
+
+    @Test
+    fun `all imported clue rewards fit in the Collection Log item components`() {
+        val catalogue = ClueLogCatalogue.load(File("../../data/cfg/clue/collection-log.json"))
+        for ((tier, page) in catalogue.pages) {
+            assertTrue(page.osrsItems.size <= C.SLOTS, "$tier contains ${page.osrsItems.size} items but only ${C.SLOTS} are drawn")
+        }
     }
 
     @Test
