@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from unittest.mock import patch
 
-from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, expect_sound, fixed_issue, osrs_layout, target_point, unexpected_noop, window_findings
+from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, button_options, expect_sound, fixed_issue, osrs_layout, target_point, unexpected_noop, window_findings
 
 
 def widget(comp, **changes):
@@ -18,6 +18,14 @@ def widget(comp, **changes):
 
 
 class TargetRulesTest(unittest.TestCase):
+    def test_artwork_inside_button_is_not_a_cover(self):
+        button = widget(2, layer=-1)
+        background = widget(3, click=False, layer=42 * 65536 + 2)
+        painted = widget(3, slot=0, layer=42 * 65536 + 3, click=False, block=True)
+        self.assertEqual(target_point([button, background, painted], "knop", (42, 2, None))[0], button)
+        with self.assertRaisesRegex(ValueError, "bedekt"):
+            target_point([button, background, painted | {"intercept": True}], "knop", (42, 2, None))
+
     def test_activity_uses_numbered_server_events(self):
         events = ["5:c12 areasound 12 at=1,2", "6:c13 self anim id=4; gfx id=8", "7:c14 msg type=0 'Hello'"]
         with patch("tl_b.sound_names", return_value=({127: "BOOM"}, {12: 127})):
@@ -40,6 +48,13 @@ class TargetRulesTest(unittest.TestCase):
 
 
 class WindowRulesTest(unittest.TestCase):
+    def test_sweep_lists_each_visible_option_but_marks_unsafe_ones(self):
+        row = widget(7, ops=["Filter", "High Level Alchemy", "Sell-10", "Confirm"], opBase="", clipped=False)
+        duplicate = row | {"ops": ["Filter"]}
+        clipped = row | {"comp": 8, "clipped": True}
+        self.assertEqual([(option, skip) for _, option, skip in button_options([row, duplicate, clipped], 42)],
+                         [("Filter", False), ("High Level Alchemy", True), ("Sell-10", True), ("Confirm", True)])
+
     def test_osrs_layout_centers_relative_to_parent_and_skips_hidden_children(self):
         root = {"id": 0, "parent": -1, "type": 0, "x": 0, "y": 0, "w": 120, "h": 80, "xmode": 1, "ymode": 1}
         child = {"id": 1, "parent": 0, "type": 4, "x": 4, "y": 6, "w": 60, "h": 12, "ymode": 2}

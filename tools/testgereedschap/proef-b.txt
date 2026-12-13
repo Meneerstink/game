@@ -1,0 +1,15 @@
+NAAM TESTHOOK-WIDGET-B
+SPELER teamtest1
+KLIK knop 548 134
+CONTROLE venster 387 | reply:^geen afwijkingen$
+FOTO uitrusting
+SETUP as ${SPELER} item 995 1000000
+KLIK knop 387 45 :: Show Items Kept on Death | event:ifopen .*1164 | 6
+CONTROLE venster 1164
+CONTROLE osrs 1164 | reply:OpenRS2 2686 groep 4
+FOTO items-kept-on-death
+SETUP as ${SPELER} closeall
+KLIK knop 548 132
+KLIK knop 1171 10 :: Quests | event:(ifopen .*1173|iftext 1173:) | 6
+CONTROLE knoppen 1173 | knop 548 134 >> knop 548 132 >> knop 1171 10 :: Quests | reply:(reactie|geen reactie) 1173:468:-1 .*Filter
+FOTO questlijst-controle

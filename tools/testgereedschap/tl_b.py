@@ -47,6 +47,8 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   ZOLANG <max> | <commando> | <tot-regex state/event>   herhaal commando tot de regex komt (bv. aanvallen tot de npc dood is)
   CONTROLE venster [if] [| reply:<regex>]   meet tekst, knoppen en centrering. Zonder verwachting meldt hij alle bevindingen.
   CONTROLE osrs <if> [| reply:<regex>]      vergelijkt het open venster met zijn gekoppelde OpenRS2-cachegroep.
+  CONTROLE knoppen <if> | <klik om te openen> [>> meer kliks] [| reply:<regex>]
+       test elke zichtbare gelabelde optie, met sluit/heropen per knop en alleen op teamtest op de testserver.
 DOORGAAN boven de stappen behoudt de oude afhandeling voor matrixrondes.
 Vaste coördinaten in nieuwe of gewijzigde scripts vereisen '# vast: <reden>' aan het einde van die regel.
 Ongewijzigde scripts uit de vastgelegde lijst tl_vaste_basis.tsv mogen hun vaste coördinaten blijven gebruiken.
@@ -169,8 +171,8 @@ def target_rows(selector=""):
     return json.loads(answer[len("ok targets "):])
 
 
-def inspect_widgets():
-    answer = hook("inspect")
+def inspect_widgets(selector=""):
+    answer = hook(f"inspect {selector}".rstrip())
     if not answer.startswith("ok inspect "):
         raise ValueError(answer)
     return json.loads(answer[len("ok inspect "):])
@@ -271,9 +273,14 @@ def osrs_groups():
     groups = {}
     with OSRS_GROUPS.open(encoding="utf-8-sig") as source:
         for line in source:
-            local, _, _, group, *_ = line.rstrip().split("\t")
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) < 4:
+                continue
+            local, _, _, group, *_ = fields
             if local.isdecimal() and group.isdecimal():
-                groups[int(local)] = int(group)
+                notes = fields[7] if len(fields) > 7 else ""
+                references = re.search(r"667 comp (\d+).*?OSRS comp (\d+)", notes)
+                groups[int(local)] = (int(group), *(map(int, references.groups()) if references else (None, None)))
     return groups
 
 
@@ -346,9 +353,10 @@ def paired_parts(widgets):
 
 
 def osrs_findings(rows, local_group):
-    group = osrs_groups().get(local_group)
-    if group is None:
+    mapping = osrs_groups().get(local_group)
+    if mapping is None:
         return [f"geen OSRS-koppeling voor venster {local_group}"]
+    group, local_border, osrs_border = mapping
     widgets = [row for row in rows if row["if"] == local_group and row.get("kind") != "text"
                and row["clip"][0] < row["clip"][2] and row["clip"][1] < row["clip"][3]]
     if not widgets:
@@ -360,7 +368,11 @@ def osrs_findings(rows, local_group):
     rendered = {widget_key(row): row["text"] for row in rows if row.get("kind") == "text"}
     for row in local:
         row["text"] = rendered.get(widget_key(row), row["text"])
-    a, b = window_outline(local), window_outline(source)
+    local_frame = next((row for row in local if row["comp"] == local_border and row["slot"] == -1), None)
+    osrs_frame = next((row for row in source if row["id"] == osrs_border), None)
+    axes = ("x", "y", "w", "h")
+    a = tuple(local_frame[axis] for axis in axes) if local_frame else window_outline(local)
+    b = tuple(osrs_frame[axis] for axis in axes) if osrs_frame else window_outline(source)
     output = [f"OpenRS2 2686 groep {group}, speelvak {right - left}x{bottom - top}"]
     if a != b:
         output.append(f"venster x,y,b,h 78legacy {a} / OSRS {b}")
@@ -375,6 +387,101 @@ def osrs_findings(rows, local_group):
     if skipped:
         output.append(f"{skipped} OSRS-componenten zonder decodeerbare layout")
     return output
+
+
+SKIP_OPTION = re.compile(r"\b(destroy|drop|alch\w*|log[\s-]?out|buy|sell|confirm)\b", re.I)
+BUTTON_EVENT = re.compile(r"^(msg |ifopen |ifclose |iftop |sound |areasound |jingle |song )")
+
+
+def button_options(rows, group):
+    seen = set()
+    for row in rows:
+        if row.get("if") != group or row.get("kind") == "text" or row["clipped"]:
+            continue
+        for option in row["ops"]:
+            key = widget_key(row), plain(option)
+            if key not in seen:
+                seen.add(key)
+                yield row, option, any(SKIP_OPTION.search(plain(label)) for label in (option, row["text"], row["opBase"]))
+
+
+def button_state(rows, player, group):
+    state = next((row for row in rows if row.get("kind") == "state"), {})
+    if plain(state.get("player", "")) != player.casefold() or "vars" not in state:
+        raise ValueError(f"testclient staat niet als {player} in het spel")
+    visible = [row for row in rows if row.get("clip") and row["clip"][0] < row["clip"][2]
+               and row["clip"][1] < row["clip"][3]]
+    target = [row for row in visible if row["if"] == group]
+    return state["vars"], {row["if"] for row in visible}, target
+
+
+def sweep_buttons(player, group, open_steps):
+    port = os.environ.get("TL_PORT", "50217")
+    slot = os.environ.get("TL_SLOT", "1")
+    if (os.environ.get("TL_LIVE") == "1" or not re.fullmatch(r"teamtest\d*", player)
+            or not (port == "50317" and slot == "101" or port == "50217" and slot in ("1", "2"))):
+        raise ValueError("knoppencontrole vereist een teamtest-account op de testserver en bijbehorende testclient")
+    openers = [step.strip().partition(" ") for step in open_steps.split(">>")]
+    if any(kind not in ("knop", "tekst") or not argument or SKIP_OPTION.search(plain(argument))
+           for kind, _, argument in openers):
+        raise ValueError("geef een veilige knop of tekst op om het venster telkens te heropenen")
+
+    def reopen():
+        button_state(inspect_widgets("state"), player, group)
+        reply = cmd(f"as {player} closeall")
+        if "handled=true" not in reply:
+            raise ValueError(f"testvensters sluiten mislukt: {reply}")
+        for kind, _, argument in openers:
+            reply = click_named(kind, argument)
+            if not reply.startswith("ok"):
+                raise ValueError(f"heropenen mislukt bij {kind} {argument}: {reply}")
+            time.sleep(0.65)
+        current = inspect_widgets("state")
+        if group not in button_state(current, player, group)[1]:
+            raise ValueError(f"heropenen toont venster {group} niet")
+        return current
+
+    current = inspect_widgets("state")
+    if group not in button_state(current, player, group)[1]:
+        current = reopen()
+    options = list(button_options(current, group))
+    if not options:
+        raise ValueError(f"venster {group} heeft geen zichtbare gelabelde opties")
+    findings = []
+    for row, option, skip in options:
+        label = f"{widget_id(row)} {option}"
+        if skip:
+            findings.append(f"overgeslagen {label}")
+            continue
+        before = button_state(reopen(), player, group)
+        since = seq_now(player)
+        reply = click_named("knop", f"{row['if']} {row['comp']} {row['slot']} :: {option}")
+        if not reply.startswith("ok"):
+            findings.append(f"onmeetbaar {label}: {reply}")
+            continue
+        origin = hook("canvaspoint 0 0")
+        if origin.startswith("ok canvaspoint "):
+            hook("move " + origin.split(" ", 2)[2])
+        deadline = time.monotonic() + 2.4
+        effect = ""
+        while time.monotonic() < deadline:
+            seq, activity = events(player, since)
+            after = button_state(inspect_widgets("state"), player, group)
+            if seq is None:
+                raise ValueError("testevents niet beschikbaar")
+            effects = [event for event in activity if BUTTON_EVENT.match(EVENT_HEADER.sub("", event))
+                       and not internal_message(event)]
+            if effects:
+                effect = effects[0]
+            elif before[:2] != after[:2]:
+                effect = "spelvariabelen of open vensters gewijzigd"
+            elif before[2] != after[2]:
+                effect = "getekende onderdelen gewijzigd"
+            if effect:
+                break
+            time.sleep(0.2)
+        findings.append(f"reactie {label}: {effect}" if effect else f"geen reactie {label}")
+    return findings
 
 
 def click_point(point, button=""):
@@ -655,6 +762,10 @@ SOUND_EVENT = re.compile(r"(sound|areasound|jingle|song) (-?\d+)\b")
 EVENT_HEADER = re.compile(r"^\d+:c\d+ ")
 
 
+def internal_message(event):
+    return bool(re.match(r"msg type=\d+ '__RSPS_", EVENT_HEADER.sub("", event)))
+
+
 @lru_cache(maxsize=1)
 def sound_names():
     source = Path("C:/RSPS/reference/runelite/gameval/SoundEffectID.java")
@@ -691,7 +802,7 @@ def activity_summary(seq, lines):
         elif line.startswith("self "):
             animation.extend(re.findall(r"\banim id=(-?\d+)", line))
             graphics.extend(re.findall(r"\bgfx id=(-?\d+)", line))
-        elif line.startswith("msg "):
+        elif line.startswith("msg ") and not internal_message(line):
             chat.append(line.partition(" '")[2].removesuffix("'"))
     return " | ".join((", ".join(audio) or "STIL",
                        "animatie " + (", ".join(animation) or "-"),
@@ -1081,7 +1192,7 @@ def run(path, overrides):
                 out(f"FAIL foto ZWART spelbeeld (gem. helderheid {zw:.1f}) - client opnieuw starten (rb_client.sh down/up), foto is geen bewijs")
             continue
         if word == "CONTROLE":
-            fields = re.split(r"\s\|\s", rest, maxsplit=1)
+            fields = re.split(r"\s\|\s", rest, maxsplit=2)
             operation, _, argument = fields[0].partition(" ")
             try:
                 if operation == "venster":
@@ -1090,6 +1201,11 @@ def run(path, overrides):
                 elif operation == "osrs":
                     ensure_view()
                     findings = osrs_findings(inspect_widgets(), int(argument))
+                elif operation == "knoppen":
+                    if len(fields) < 2:
+                        raise ValueError("CONTROLE knoppen <if> | <knop om te heropenen>")
+                    ensure_view()
+                    findings = sweep_buttons(player, int(argument), fields.pop(1))
                 else:
                     raise ValueError(f"onbekende controle: {operation}")
                 result = "\n".join(findings) or "geen afwijkingen"
