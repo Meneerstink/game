@@ -40,7 +40,7 @@ object CoxIceBarTool {
             mutations += CacheMutation(8, sprite, 0, bytes, "CoX Ice demon storm bar (OSRS healthbar 7: sprites $OSRS_BACK back + $OSRS_FRONT front)")
             if (!done) {
                 mutations += CacheMutation(OsrsNpcImportTool.INDEX_NPC, local ushr 7, local and 0x7F, ToaChargeBarTool.withHealthBar(def, sprite),
-                    "frozen Ice demon $local + healthbar sprite $sprite")
+                    "frozen Ice demon $local + healthbar sprite $sprite", expectedCurrentSha1 = CacheItemProbeTool.sha1(def))
             }
             println("PLAN sprite $sprite ${frames[0].w}x${frames[0].h}, npc $local ${def.size} bytes, bar already there: $done")
         } finally {
