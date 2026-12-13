@@ -90,11 +90,11 @@ class OsrsRegionVisualAudit {
                                 if (local.getOverlayId() != 0 && toFloor == null) undefined++;
                                 if (tiles != null) {
                                     var original = tiles[p][x][z];
-                                    var fromFloor = sourceFloors.get(original.getOverlayId());
+                                    var fromFloor = sourceFloors.get(original.getOverlayId() - 1);
                                     if (fromFloor != null && toFloor != null && fromFloor.getHideUnderlay() != toFloor.getOccludes()) occlusion++;
-                                    boolean isMissing = original.getOverlayId() > 0 && local.getOverlayId() == 0;
+                                    boolean isMissing = original.getOverlayId() != 0 && local.getOverlayId() == 0;
                                     boolean isAdded = original.getOverlayId() == 0 && local.getOverlayId() != 0;
-                                    boolean changedShape = original.getOverlayId() > 0 && local.getOverlayId() != 0 &&
+                                    boolean changedShape = original.getOverlayId() != 0 && local.getOverlayId() != 0 &&
                                         (original.getOverlayPath() != local.getOverlayShape() ||
                                         (original.getOverlayPath() != 0 && original.getOverlayRotation() != local.getOverlayRotation()));
                                     if (isMissing) missing++;
