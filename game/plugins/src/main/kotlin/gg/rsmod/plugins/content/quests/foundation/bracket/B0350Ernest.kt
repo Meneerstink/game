@@ -4,6 +4,7 @@ import gg.rsmod.game.message.impl.LocAddChangeMessage
 import gg.rsmod.game.message.impl.LocDelMessage
 import gg.rsmod.game.message.impl.UpdateZonePartialFollowsMessage
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.DynamicObject
@@ -216,6 +217,20 @@ object ErnestManor {
 
     /** Doors 1-9 on our 667 map. 1-5 are crossed east-west, 6-9 north-south. */
     val DOORS = listOf(137, 138, 2373, 140, 141, 2374, 143, 144, 145)
+
+    /**
+     * An invisible wall (loc 85) stands against the south or west side of every puzzle door. The door blocks its own tile already, and the
+     * wall made the door unreachable from that side ("I can't reach that!" at lever door 8, testserver 13-12), so the walls are taken out.
+     */
+    val DOOR_BLOCKERS =
+        listOf(
+            Tile(3104, 9765, 0), Tile(3099, 9765, 0), Tile(3104, 9760, 0), Tile(3099, 9760, 0), Tile(3099, 9755, 0),
+            Tile(3102, 9762, 0), Tile(3097, 9762, 0), Tile(3108, 9757, 0), Tile(3102, 9757, 0),
+        )
+    const val DOOR_BLOCKER = 85
+
+    fun clearDoorBlockers(world: World) =
+        DOOR_BLOCKERS.forEach { tile -> world.getObject(tile, ObjectType.LENGTHWISE_WALL)?.takeIf { it.id == DOOR_BLOCKER }?.let { world.remove(it) } }
 
     /** The visible shapes of door [index]: 47377 locked, 47378 unlocked (has "Open"), 47379 standing open; three per door. */
     fun unlockedShape(index: Int) = Objs.DOOR_47378 + 3 * index

@@ -124,6 +124,12 @@ class ErnestManorTests {
         assertEquals(28, player.inventory.freeSlotCount)
     }
 
+    @Test
+    fun `every puzzle door loses the one invisible wall that shut off its south or west side`() {
+        val doorTiles = listOf(3105 to 9765, 3100 to 9765, 3105 to 9760, 3100 to 9760, 3100 to 9755, 3102 to 9763, 3097 to 9763, 3108 to 9758, 3102 to 9758)
+        assertEquals(doorTiles.mapIndexed { i, (x, z) -> if (i < 5) x - 1 to z else x to z - 1 }, ErnestManor.DOOR_BLOCKERS.map { it.x to it.z })
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
 

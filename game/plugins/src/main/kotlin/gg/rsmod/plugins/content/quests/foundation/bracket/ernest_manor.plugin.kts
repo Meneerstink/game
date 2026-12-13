@@ -49,6 +49,7 @@ repeat(ErnestManor.LEVERS) { lever ->
         on_obj_option(id, "Inspect") { ErnestManor.inspect(player, lever) }
     }
 }
+on_world_init { ErnestManor.clearDoorBlockers(world) }
 ErnestManor.DOORS.indices.forEach { index ->
     on_obj_option(ErnestManor.unlockedShape(index), "Open") {
         val door = player.getInteractingGameObj()
