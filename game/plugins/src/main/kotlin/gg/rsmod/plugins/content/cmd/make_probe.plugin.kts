@@ -6,15 +6,18 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.INTERACTING_ITEM
 import gg.rsmod.game.model.attr.INTERACTING_ITEM_ID
 import gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT
+import gg.rsmod.game.model.attr.INTERACTING_NPC_ATTR
 import gg.rsmod.game.model.attr.INTERACTING_OBJ_ATTR
 import gg.rsmod.game.model.attr.OTHER_ITEM_ATTR
 import gg.rsmod.game.model.attr.OTHER_ITEM_ID_ATTR
 import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.DynamicObject
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.plugin.PluginRepository
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
+import io.netty.channel.embedded.EmbeddedChannel
 import java.lang.ref.WeakReference
 
 /**
@@ -25,19 +28,28 @@ import java.lang.ref.WeakReference
  *   '[makeprobe] RECEPT in=id:n,.. out=id:n,..' = everything that was made: probes/ge_recepten.py turns these into the house rules
  *   (resources/ge/make-recipes.tsv, read by GeStationRoutes).
  * All online bots with the prefix share the work (one pair per bot per 7 ticks). Test server only. Ends with 'EINDE ...'.
- * Not seen: recipes that need a third ingredient the bot does not carry, and npc's.
+ * `npcs` uses registered item-on-NPC handlers. A list of extra `id:amount` supplies can follow the offset.
  */
 gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
     val prefix = a.getOrNull(0)?.lowercase() ?: ""
     val bots = ArrayList<Client>()
-    w.players.forEach { if (it is Client && it.username.lowercase().startsWith(prefix)) bots += it }
-    val objects = a.getOrNull(1) == "objects"
-    val options = a.getOrNull(1) == "options"
+    w.players.forEach { if (it is Client && it.channel is EmbeddedChannel && it.username.lowercase().startsWith(prefix)) bots += it }
+    val mode = a.getOrNull(1) ?: "items"
+    val objects = mode == "objects"
+    val options = mode == "options"
+    val npcs = mode == "npcs"
+    val offset = a.getOrNull(2)?.toIntOrNull() ?: 0
+    val supplies = a.drop(3).map { entry ->
+        val (id, amount) = entry.split(':', limit = 2).let { it.first().toIntOrNull() to it.getOrNull(1)?.toIntOrNull() }
+        if (id != null && id > 0 && amount != null && amount > 0) id to amount else null
+    }
     val ge = w.getService(GrandExchangeService::class.java)
     if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
         "makeprobe: test server only"
-    } else if (!prefix.startsWith("teamtest") || bots.isEmpty() || ge == null) {
-        "usage: makeprobe <teamtest bot prefix> items|objects|options [from]"
+    } else if (!prefix.startsWith("teamtest") || bots.isEmpty() || ge == null || offset < 0 ||
+        mode !in setOf("items", "objects", "options", "npcs") || supplies.any { it == null }
+    ) {
+        "usage: makeprobe <teamtest bot prefix> items|objects|options|npcs [from] [item:amount ...]"
     } else {
         val defs = w.definitions
         fun log(s: String) = gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[makeprobe] $s" }
@@ -52,9 +64,17 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
         val skip = listOf("drop", "destroy", "wear", "wield", "equip", "hold", "examine")
         val home = bots.associateWith { it.tile }
 
-        // first = the item used, second = the other item, the object or the option
+        // first = the item used, second = the other item, the object, the option or the NPC
         val jobs = ArrayList<Pair<Int, Int>>()
-        if (objects) {
+        val npcTargets = HashMap<Int, Npc>()
+        if (npcs) {
+            w.npcs.forEach { npc -> if (!npc.isDead()) npcTargets.putIfAbsent(npc.id, npc) }
+            for (hash in bindings("itemOnNpcPlugins").keys) {
+                val item = hash ushr 16
+                val npc = hash and 0xFFFF
+                if (dealt(item) && def(item)?.noted == false) jobs += item to npc
+            }
+        } else if (objects) {
             for ((item, byObject) in bindings("itemOnObjectPlugins")) {
                 if (!dealt(item)) continue
                 @Suppress("UNCHECKED_CAST")
@@ -73,7 +93,7 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
             }
         }
         jobs.sortWith(compareBy({ it.first }, { it.second }))
-        val todo = jobs.drop(a.getOrNull(2)?.toIntOrNull() ?: 0)
+        val todo = jobs.drop(offset)
         val tools = listOf(Items.HAMMER, Items.KNIFE, Items.CHISEL, Items.NEEDLE, Items.PESTLE_AND_MORTAR)
         val stacks = listOf(Items.THREAD, Items.COINS_995, Items.NATURE_RUNE, Items.BLOOD_RUNE)
 
@@ -89,11 +109,14 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
             p.interfaces.closeModal()
             if (!p.tile.isWithinRadius(home.getValue(p), 5)) p.moveTo(home.getValue(p))
             p.inventory.removeAll(); p.equipment.removeAll(); p.bank.removeAll()
-            for (id in setOfNotNull(job.first, job.second.takeUnless { objects || options })) {
+            for (id in setOfNotNull(job.first, job.second.takeIf { mode == "items" })) {
                 if (def(id)!!.stackable) p.inventory.add(Item(id, 2000)) else repeat(7) { p.inventory.add(Item(id, 1)) }
             }
             for (id in tools) if (id != job.first && id != job.second) p.inventory.add(Item(id, 1))
             for (id in stacks) if (id != job.first && id != job.second) p.inventory.add(Item(id, 100_000))
+            for ((id, amount) in supplies.filterNotNull()) {
+                check(def(id) != null && p.inventory.add(Item(id, amount)).hasSucceeded()) { "cannot supply $id x$amount" }
+            }
         }
 
         fun use(p: Client, job: Pair<Int, Int>) {
@@ -103,6 +126,10 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
             p.attr[INTERACTING_ITEM_SLOT] = slot
             if (options) {
                 w.plugins.executeItem(p, job.first, job.second)
+            } else if (npcs) {
+                val target = checkNotNull(npcTargets[job.second]) { "NPC ${job.second} has no active spawn" }
+                p.attr[INTERACTING_NPC_ATTR] = WeakReference(target)
+                w.plugins.executeItemOnNpc(p, target.id, job.first)
             } else if (objects) {
                 p.attr[INTERACTING_OBJ_ATTR] = WeakReference(DynamicObject(job.second, 10, 0, Tile(p.tile.x, p.tile.z + 1, p.tile.height)))
                 w.plugins.executeItemOnObject(p, job.second, job.first)
@@ -127,7 +154,7 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
 
         w.queue {
             val counts = sortedMapOf<String, Int>()
-            log("START ${todo.size} ${a.getOrNull(1) ?: "items"} met ${bots.size} bots")
+            log("START ${todo.size} $mode met ${bots.size} bots")
             for ((round, batch) in todo.chunked(bots.size).withIndex()) {
                 val before = HashMap<Client, Map<Int, Long>>()
                 val work = bots.zip(batch)
@@ -136,7 +163,11 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
                         prepare(p, job)
                         before[p] = held(p)
                         use(p, job)
-                    }.onFailure { log("FOUT ${job.first} on ${job.second}: $it") }
+                    }.onFailure {
+                        before.remove(p)
+                        counts.merge("FOUT", 1, Int::plus)
+                        log("FOUT ${job.first} on ${job.second}: $it")
+                    }
                 }
                 repeat(6) {
                     wait(1)
@@ -160,6 +191,7 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
                         else -> "GOED"
                     }
                     counts.merge(verdict, 1, Int::plus)
+                    if (npcs) log("NPC ${job.first} on ${job.second} $verdict in=${into.mapValues { -it.value }} out=$out")
                     if (back > 0) {
                         log("RECEPT in=" + into.entries.joinToString(",") { "${it.key}:${-it.value}" } + " out=" + out.entries.joinToString(",") { "${it.key}:${it.value}" })
                     }
