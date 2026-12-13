@@ -825,7 +825,7 @@
   example: "::jail anudd"
 - name: linked
   rank: moderator
-  category: info
+  category: players
   usage: "::linked <player>"
   description: "List the accounts that logged in from the same IP address or PC as a player."
   example: "::linked anudd"

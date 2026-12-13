@@ -114,7 +114,7 @@ class StaffCommandsTests {
         fun tab(c: StaffCommands.Category) = StaffCommands.visible(all, mod, "", c).map { it.name }.toSet()
         assertEquals(setOf("kick", "mute", "unmute"), tab(StaffCommands.Category.PUNISH))
         assertEquals(setOf("teleto", "teletome"), tab(StaffCommands.Category.TELEPORT))
-        assertEquals(setOf("players", "locate"), tab(StaffCommands.Category.PLAYERS))
+        assertEquals(setOf("players", "locate", "linked"), tab(StaffCommands.Category.PLAYERS))
         assertEquals(setOf("zone", "mypos", "breachinfo", "hotspot"), tab(StaffCommands.Category.INFO))
         // Every category in commands.yml is one of the four and belongs to a real command.
         val yml = File(root, "data/cfg/commands.yml").readText()
