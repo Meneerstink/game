@@ -63,7 +63,7 @@ class MuttadilesSightTests {
         assertFalse(woken.getBoolean(room))
         val hit = gg.rsmod.game.model.Hit.Builder().addHit(5, 0).build().also { it.source = raider }
         room.incoming(mutt, hit)
-        org.junit.jupiter.api.Assertions.assertTrue(woken.getBoolean(room))
+        kotlin.test.assertTrue(woken.getBoolean(room))
     }
 
     @Test fun `with line of sight in range it stops and attacks`() {

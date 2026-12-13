@@ -30,7 +30,7 @@ class IceDemonRoomTests {
     }
 
     @Test fun `the frozen bar follows the storm and never reaches zero`() {
-        org.junit.jupiter.api.Assertions.assertEquals(listOf(140, 70, 1, 1, 140), listOf(10000, 5000, 1, -30, 12000).map { IceDemonRoom.stormLifepoints(it, 140) })
+        kotlin.test.assertEquals(listOf(140, 70, 1, 1, 140), listOf(10000, 5000, 1, -30, 12000).map { IceDemonRoom.stormLifepoints(it, 140) })
     }
 
     private fun spellHit(spell: CombatSpell, damage: Int): Hit {
