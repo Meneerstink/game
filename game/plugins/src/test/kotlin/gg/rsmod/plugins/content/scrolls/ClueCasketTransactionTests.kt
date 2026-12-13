@@ -158,8 +158,8 @@ class ClueCasketTransactionTests {
         every { player.containers } returns hashMapOf()
         mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
         val varbits = mutableMapOf(BankTabs.BANK_TAB_ROOT_VARBIT + 1 to 2, BankTabs.BANK_TAB_ROOT_VARBIT + 2 to 2)
-        every { player.getVarbit(any()) } answers { varbits[firstArg<Int>()] ?: 0 }
-        every { player.setVarbit(any(), any()) } answers { varbits[firstArg<Int>()] = secondArg<Int>() }
+        every { player.getVarbit(any()) } answers { varbits[secondArg<Int>()] ?: 0 }
+        every { player.setVarbit(any(), any()) } answers { varbits[secondArg<Int>()] = thirdArg<Int>() }
         val clue = Item(tier.scrollId).putAttr(gg.rsmod.game.model.item.ItemAttribute.CLUE_STEP_KEY, 321)
         val box = Item(requireNotNull(ClueItems.local(24362)), 8)
         val coins = Item(995, 35)
