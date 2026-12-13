@@ -53,7 +53,7 @@ on_login {
  */
 fun redrawPrayerBook(player: Player) {
     player.world.queue {
-        wait(1)
+        wait(2) // a world task counts its first wait in the tick it starts: 1 would still be the same tick
         if (player.isOnline) player.runClientScript(1237, (271 shl 16) or 8)
     }
 }
