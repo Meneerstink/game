@@ -14,6 +14,7 @@ import gg.rsmod.plugins.content.quests.foundation.QuestReward
 import gg.rsmod.plugins.content.quests.foundation.QuestStep
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.red
+import gg.rsmod.plugins.content.skills.woodcutting.UndeadTrees
 
 // PROJECT48 Q07: Animal Magnetism (bracket 3-50). OSRS Wiki: Slayer 18, Crafting 19, Ranged 30, Woodcutting 35 + 3 quests.
 
@@ -36,6 +37,8 @@ object AnimalMagnetism : ShortQuest(
     startPlace = "Draynor Manor",
     startLocation = AVA_POST,
 ) {
+    const val TURAEL_STEP = 5
+
     override val ownSteps: Boolean get() = true
 
     override val needs =
@@ -148,19 +151,19 @@ object AnimalMagnetism : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.TURAEL,
-                journal = listOf("I should visit ${red("Turael")} in Burthorpe. He needs a holy symbol", "to bless the way to the undead twigs."),
-                done = listOf("Turael blessed my holy symbol and gave me undead twigs."),
+                journal = listOf("I should bring ${red("Turael")} in Burthorpe a mithril axe", "and a holy symbol so he can bless my axe."),
+                done = listOf("Turael blessed my axe so I can chop undead twigs."),
                 place = "Burthorpe",
                 location = TURAEL_POST,
-                gives = listOf(Items.UNDEAD_TWIGS to 1),
+                gives = listOf(Items.BLESSED_HATCHET to 1),
                 talk = {
-                    if (!player.inventory.contains(Items.HOLY_SYMBOL)) {
-                        chatNpc("The undead trees need a blessed", "hand. Bring a holy symbol.", facialExpression = FacialExpression.CALM_TALK)
+                    val hasAxe = player.inventory.contains(Items.BLESSED_HATCHET) || player.equipment.contains(Items.BLESSED_HATCHET)
+                    if (!hasAxe && !UndeadTrees.blessAxe(player)) {
+                        chatNpc("Bring me a mithril axe and a holy symbol.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.HOLY_SYMBOL)
-                        chatNpc("There. These twigs came from an undead tree I have", "tamed with a blessing. Take them to Ava.", facialExpression = FacialExpression.HAPPY)
-                        FoundationRewards.grant(player, Items.UNDEAD_TWIGS, 1)
+                        UndeadTrees.showChoppableTrees(player)
+                        chatNpc("Use the blessed axe to cut some undead twigs", "at Draynor Manor, then take them to Ava.", facialExpression = FacialExpression.HAPPY)
                         true
                     }
                 },
