@@ -178,8 +178,12 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
     /** The OSRS boss HP HUD (interface 303) of this room for [player]: only the bosses OSRS gives a HUD name, see [HUD_NAMES]. */
     fun hpHud(player: Player): BossHpHud.Bar? {
         val npc = hudBoss[player.username]?.takeIf { alive(it) && !hudHidden(it) } ?: return null
-        return BossHpHud.Bar(npc, npc.getCurrentLifepoints(), npc.getMaximumLifepoints(), name = HUD_NAMES[osrs(npc)] ?: return null)
+        return BossHpHud.Bar(npc, npc.getCurrentLifepoints(), npc.getMaximumLifepoints(), name = HUD_NAMES[osrs(npc)] ?: return null,
+            marks = hudMarks(npc))
     }
+
+    /** The marks OSRS puts in that bar (only the Vanguards). */
+    open fun hudMarks(npc: Npc): BossHpHud.Marks? = null
 
     /** COX-TESTGATEN/26: false = damage to [npc] right now pays no raid points (OSRS Wiki: regrown Olm claw, Olm head before the final phase). */
     open fun paysPoints(npc: Npc): Boolean = true

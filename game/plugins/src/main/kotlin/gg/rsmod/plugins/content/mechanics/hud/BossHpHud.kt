@@ -18,7 +18,11 @@ object BossHpHud {
     /** Bar colours: OSRS 303 components 13/14/15 (STANDARD) or the server-set colours measured in the OSRS video (SHIELD / DAMAGE). */
     enum class Style(val code: Int) { STANDARD(0), SHIELD(1), DAMAGE(2) }
 
-    data class Bar(val npc: Npc, val hp: Int, val max: Int, val style: Style = Style.STANDARD, val name: String = nameOf(npc))
+    data class Bar(val npc: Npc, val hp: Int, val max: Int, val style: Style = Style.STANDARD, val name: String = nameOf(npc),
+        val marks: Marks? = null)
+
+    /** HERCONTROLE-COX/25: OSRS vars hpbar_hud_lower_threshold / upper_threshold (brackets) and hp_1 / hp_2 (lines), in hitpoints; -1 = none. */
+    data class Marks(val lower: Int, val upper: Int, val hp1: Int, val hp2: Int)
 
     /** Content registers who sees an HP HUD; the first provider with a bar wins. */
     val providers = mutableListOf<(Player) -> Bar?>()
@@ -54,6 +58,13 @@ object BossHpHud {
         player.attr.remove(LAST)
         return "hpbar|none"
     }
+
+    /**
+     * `hpmarks|<lower>|<upper>|<hp1>|<hp2>` or `hpmarks|none`: the marks of the bar [payload] gave last (so the empty bar after a kill
+     * keeps them, OSRS video 595L4MEheXc 12:12). A message of its own: an older client skips it.
+     */
+    fun marksPayload(player: Player): String =
+        player.attr[LAST]?.bar?.marks?.let { "hpmarks|${it.lower}|${it.upper}|${it.hp1}|${it.hp2}" } ?: "hpmarks|none"
 
     private fun encode(bar: Bar): String =
         "hpbar|${bar.npc.index}|${bar.style.code}|${bar.hp.coerceAtLeast(0)}|${bar.max.coerceAtLeast(1)}|${bar.name.replace('|', ' ')}"

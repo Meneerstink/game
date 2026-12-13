@@ -9,6 +9,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.mechanics.hud.BossHpHud
 
 /**
  * The Vanguards. Wiki (Vanguard): they rise when a player comes near; the melee one hits its target three times, the ranged and magic
@@ -49,6 +50,16 @@ class VanguardsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
 
     /** OSRS video 595L4MEheXc 10:38/11:24/12:07: the bar goes while they crawl to another corner. */
     override fun hudHidden(npc: Npc): Boolean = stage != Stage.FIGHTING
+
+    /**
+     * HERCONTROLE-COX/25, measured in the same video (8 frames): lines = the hitpoints of the other two, upper bracket = the healthiest of
+     * those, lower bracket = that minus the balance limit, never below 1. Example 12:12 (others 59 and 43 of 180): 1 and 59.
+     */
+    override fun hudMarks(npc: Npc): BossHpHud.Marks? {
+        val others = vanguards.filter { it !== npc && alive(it) }.map { it.getCurrentLifepoints() }
+        val top = others.maxOrNull() ?: return null
+        return BossHpHud.Marks((top - balanceLimit(npc.getMaximumLifepoints(), scaling().size)).coerceAtLeast(1), top, others[0], others.getOrElse(1) { -1 })
+    }
 
     private fun unbalanced(): Boolean {
         val l = living()
@@ -223,6 +234,9 @@ class VanguardsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
 
     companion object {
         /** Wiki: more than 40% in teams of 1-4, or one third in teams of 5+. Keep the fractional threshold. */
+        /** The largest difference in hitpoints that does not make them shuffle (40%, a third with five or more). */
+        internal fun balanceLimit(maximum: Int, size: Int): Int = if (size >= 5) maximum / 3 else maximum * 2 / 5
+
         internal fun exceedsBalance(low: Int, high: Int, maximum: Int, size: Int): Boolean =
             if (size >= 5) (high.toLong() - low) * 3 > maximum
             else (high.toLong() - low) * 5 > maximum.toLong() * 2

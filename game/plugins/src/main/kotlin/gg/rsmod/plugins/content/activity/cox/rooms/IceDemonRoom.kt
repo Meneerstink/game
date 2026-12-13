@@ -169,6 +169,7 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
             d.stopMovement()
             CoxIds.npc(7585)?.let { d.setTransmogId(it) }
             configure(d, 7585, 3, 67, keepHp = true)
+            d.addHit(Hit.Builder().onlyShowHitbar().build()) // else the client draws the last (empty) storm bar in red for a moment
             stage = Stage.FIGHTING
             attackWait = 1
         }

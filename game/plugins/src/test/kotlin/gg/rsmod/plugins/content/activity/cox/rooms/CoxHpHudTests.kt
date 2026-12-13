@@ -10,6 +10,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxDirection
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxLayout
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.mechanics.hud.BossHpHud
 import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
 import io.mockk.every
 import io.mockk.mockk
@@ -96,5 +97,21 @@ class CoxHpHudTests {
         state(room, "stage", "FIGHTING"); hit(p, melee)
         assertEquals("Vanguard - Melee", room.hpHud(p)!!.name)
         state(room, "stage", "SHUFFLING"); assertNull(room.hpHud(p))
+    }
+
+    @Test fun `the Vanguards bar marks the other two and the balance limit`() {
+        val room = VanguardsRoom(raid, 0, laid(gg.rsmod.plugins.content.activity.cox.CoxRoom.VANGUARD))
+        val all = listOf(7527, 7528, 7529).map { boss(room, it) }; val p = player("a")
+        listOf(94, 118, 125).forEachIndexed { i, hp -> every { all[i].getCurrentLifepoints() } returns hp; every { all[i].getMaximumLifepoints() } returns 180 }
+        @Suppress("UNCHECKED_CAST")
+        (VanguardsRoom::class.java.getDeclaredField("vanguards").apply { isAccessible = true }.get(room) as MutableList<Npc>) += all
+        state(room, "stage", "FIGHTING"); hit(p, all[0])
+        // OSRS video 595L4MEheXc 11:02: melee 94, the others 118 and 125 -> brackets 53 (measured 52) and 125.
+        assertEquals(BossHpHud.Marks(53, 125, 118, 125), room.hpHud(p)!!.marks)
+        every { all[1].getCurrentLifepoints() } returns 43; every { all[2].getCurrentLifepoints() } returns 59 // 12:12
+        assertEquals(BossHpHud.Marks(1, 59, 43, 59), room.hpHud(p)!!.marks)
+        every { all[1].isDead() } returns true
+        assertEquals(BossHpHud.Marks(1, 59, 59, -1), room.hpHud(p)!!.marks, "a dead one has no line")
+        assertEquals(60, VanguardsRoom.balanceLimit(180, 5))
     }
 }
