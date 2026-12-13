@@ -16,3 +16,10 @@ on_timer(riskSkullTimer) {
     RiskSkull.refresh(player)
     player.timers[riskSkullTimer] = 1
 }
+
+// DMM-OSRS-GELIJK/40: attacking a player needs 100,000 GP at risk; also covers spells, splash hits and an order to a familiar.
+can_attack { attacker, target ->
+    if (attacker !is gg.rsmod.game.model.entity.Player || target !is gg.rsmod.game.model.entity.Player || !AttackRisk.blocks(attacker, target)) return@can_attack true
+    if (world.plugins.notifyAttackRefusal) attacker.message(AttackRisk.REFUSAL)
+    false
+}
