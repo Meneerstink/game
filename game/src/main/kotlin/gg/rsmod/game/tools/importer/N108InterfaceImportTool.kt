@@ -381,7 +381,16 @@ object N108InterfaceImportTool {
             b.g(base + 1, C.CAT_X[i], 29, 1, "cl_cat_off_$w", hidden = i == 0)
             b.t(base + 2, C.CAT_X[i], 29, w, 20, 1, fonts.b12, ORANGE, names[i], alignX = 1, hidden = i != 0)
             b.t(base + 3, C.CAT_X[i], 29, w, 20, 1, fonts.p11, 0xA29680, names[i], alignX = 1, hidden = i == 0)
-            b.hit(base + 4, C.CAT_X[i], 29, w, 20, 1, "View")
+            // OSRS collection_hover_tab (2729) changes the inactive background while the tab is hovered.
+            val inactive = (LOG shl 16) or (base + 1)
+            b.add(
+                Comp(
+                    base + 4, TYPE_LAYER, C.CAT_X[i], 29, w, 20, 1,
+                    ops = listOf("View"),
+                    onMouseOver = listOf(TAB_HOVER_SCRIPT, inactive, spriteId("cl_cat_on_$w")),
+                    onMouseLeave = listOf(TAB_HOVER_SCRIPT, inactive, spriteId("cl_cat_off_$w")),
+                ),
+            )
         }
         b.layer(C.LIST, C.LIST_X, C.LIST_Y, C.LIST_W, C.LIST_H, 1)
         b.scrollbarFor(C.LIST_SCROLLBAR, C.LIST_X + C.LIST_W, C.LIST_Y, C.LIST_H, 1, LOG, C.LIST)
@@ -1090,9 +1099,17 @@ object N108InterfaceImportTool {
 
     // ================================================================== import
 
+    private const val TAB_HOVER_SCRIPT = 44
+    // Same native IF_SETGRAPHIC verified by the clue import (docs/CLUE/cache/hover.json).
+    private const val TAB_HOVER_SCRIPT_SHA1 = "31fa82b591efec6f85896573068371868d9dfd39"
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        if ("--log-hover-only" in args) {
+            patchLogHover(apply)
+            return
+        }
         val index = DeathsOfficeInterfaceImportTool.INDEX_INTERFACES
         val spritesIndex = DeathsOfficeInterfaceImportTool.INDEX_SPRITES
         val library = CacheLibrary(LootKeyInterfaceImportTool.TARGETS[0])
@@ -1168,6 +1185,45 @@ object N108InterfaceImportTool {
         val problems = transaction.verify()
         println("APPLIED ${applied.applied} skipped=${applied.skipped} journal=${applied.journalDir}")
         check(problems.isEmpty()) { "verify failed: $problems" }
+        println("VERIFY_OK transaction=${transaction.id}")
+    }
+
+    private fun patchLogHover(apply: Boolean) {
+        val targets = LootKeyInterfaceImportTool.TARGETS
+        targets.forEach { path ->
+            val cache = CacheLibrary(path)
+            try {
+                val script = requireNotNull(cache.data(12, TAB_HOVER_SCRIPT, 0)) { "Tab hover script missing in $path" }
+                check(CacheItemProbeTool.sha1(script) == TAB_HOVER_SCRIPT_SHA1) { "Unexpected tab hover script in $path" }
+            } finally {
+                cache.close()
+            }
+        }
+        val index = DeathsOfficeInterfaceImportTool.INDEX_INTERFACES
+        val cache = CacheLibrary(targets.first())
+        val mutations = try {
+            val tabs = (0 until C.CATS).map { C.cat(it) + 4 }.toSet()
+            log(LootKeyInterfaceImportTool.fonts(cache)).filter { it.id in tabs }.map { tab ->
+                val before = requireNotNull(cache.data(index, LOG, tab.id)) { "Collection Log tab ${tab.id} missing" }
+                val after = DeathsOfficeInterfaceImportTool.encode(tab)
+                val withoutHover = DeathsOfficeInterfaceImportTool.encode(tab.copy(onMouseOver = emptyList(), onMouseLeave = emptyList()))
+                check(before.contentEquals(withoutHover) || before.contentEquals(after)) {
+                    "Collection Log tab ${tab.id} differs from the supported layout"
+                }
+                CacheMutation(index, LOG, tab.id, after, "Collection Log tab hover ${tab.id}", expectedCurrentSha1 = CacheItemProbeTool.sha1(before))
+            }
+        } finally {
+            cache.close()
+        }
+        val transaction = CacheTransaction(targets = targets, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        check(errors.isEmpty()) { "Collection Log hover preflight blocked: $errors" }
+        println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        if (!apply) return
+        transaction.apply(plan)
+        val problems = transaction.verify()
+        check(problems.isEmpty()) { "Collection Log hover verification failed: $problems" }
         println("VERIFY_OK transaction=${transaction.id}")
     }
 }
