@@ -1,8 +1,11 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.wilderness.FountainOfRune
 import gg.rsmod.plugins.content.areas.wilderness.bosses.VolcanicForge
+import gg.rsmod.plugins.content.items.armor.BarrowsRepair
+import gg.rsmod.plugins.content.items.armor.CombatPoints
 import gg.rsmod.plugins.content.items.forging.AnvilForging
 import gg.rsmod.plugins.content.items.osrs.BarkArmour
 import gg.rsmod.plugins.content.items.pestle_and_mortar.PestleAndMortarData
@@ -52,6 +55,16 @@ object GeStationRoutes {
         // Brother Jered and Father Aereck bless these items for free.
         make(Items.HOLY_SYMBOL, Items.UNBLESSED_SYMBOL to 1)
         make(Items.RING_OF_DEVOTION, Items.CLAY_RING to 1)
+
+        // GE-HUIS-OPLADEN/03: broken Barrows and Moon pieces bought from the house, repaired at the cheapest place (the armour stand of a
+        // player-owned house with the highest Smithing level) and sold whole paid 267k for five platebodies.
+        for (chain in CombatPoints.chains) {
+            if (chain.coinsPerPoint <= 0 || chain.unused < 0) continue
+            for (used in chain.ids() - chain.unused) {
+                val cost = CombatPoints.repairCost(Item(used))
+                if (cost > 0) make(chain.unused, used to 1, Items.COINS_995 to BarrowsRepair.standCost(cost, BarrowsRepair.MAX_STAND_LEVEL))
+            }
+        }
 
         // items/osrs/masori_fortify.plugin.kts
         make(Items.MASORI_MASK_F, Items.MASORI_MASK to 1, Items.ARMADYLEAN_PLATE to 1)

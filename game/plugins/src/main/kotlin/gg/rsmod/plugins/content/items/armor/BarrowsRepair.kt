@@ -65,6 +65,15 @@ object BarrowsRepair {
         task.chatNpc("There you go - good as new!")
     }
 
+    /** Highest boosted Smithing level that still makes the stand cheaper (99 + the 5 of a spicy stew). */
+    const val MAX_STAND_LEVEL = 104
+
+    /** What the house's armour stand asks for a repair that costs [cost] coins at Bob's. */
+    fun standCost(
+        cost: Int,
+        smithing: Int,
+    ): Int = ceil((100.0 - smithing.coerceAtMost(MAX_STAND_LEVEL) / 2.0) / 100.0 * cost).toInt()
+
     /**
      * The player-owned house armour repair stand (loc 13715). Same job as [repair] - every degraded Barrows piece
      * carried or worn, repaired in one payment - but with no npc to talk through, and at the stand's own discount:
@@ -79,8 +88,7 @@ object BarrowsRepair {
             player.message("Nothing you are carrying needs repairing.")
             return
         }
-        val discount = (100.0 - player.skills.getCurrentLevel(Skills.SMITHING) / 2.0) / 100.0
-        val total = damaged.sumOf { ceil(discount * it.second).toInt() }
+        val total = damaged.sumOf { standCost(it.second, player.skills.getCurrentLevel(Skills.SMITHING)) }
         if (task.options("Repair everything for ${total.format()} coins.", "Leave it for now.", title = "Armour repair stand") != 1) {
             return
         }
