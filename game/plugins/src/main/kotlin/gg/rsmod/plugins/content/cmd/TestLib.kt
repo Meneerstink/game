@@ -43,6 +43,8 @@ object TestLib {
     }
 
     private val streams = ConcurrentHashMap<String, Stream>()
+    private class RouteWatch(val player: Player, val endCycle: Int, val target: () -> Tile?)
+    private val routes = ConcurrentHashMap<String, RouteWatch>()
 
     @Volatile
     private var world: World? = null
@@ -59,8 +61,18 @@ object TestLib {
     }
 
     fun unwatch(p: Player) {
+        stopRoute(p)
         streams.remove(key(p))
         if (streams.isEmpty() && Probe.recorder === recorder) Probe.recorder = null
+    }
+
+    fun watchRoute(player: Player, target: () -> Tile?) {
+        watch(player)
+        routes[key(player)] = RouteWatch(player, player.world.currentCycle + 80, target)
+    }
+
+    fun stopRoute(player: Player) {
+        routes.remove(key(player))
     }
 
     fun add(
@@ -130,6 +142,17 @@ object TestLib {
 
             override fun endOfCycle(pawn: Pawn) {
                 if (pawn !is Player || !watched(pawn)) return
+                val route = routes[key(pawn)]
+                if (route != null) {
+                    if (route.player !== pawn || pawn.world.currentCycle >= route.endCycle) {
+                        routes.remove(key(pawn), route)
+                    } else {
+                        val target = route.target()
+                        val targetText = target?.let { "${it.x},${it.z},${it.height}" } ?: "-"
+                        val tile = pawn.tile
+                        add(pawn, "route ${tile.x},${tile.z},${tile.height} $targetText ${Probe.movementSteps(pawn)} ${pawn.hasMoveDestination()}")
+                    }
+                }
                 // Only what the player sees happen to himself: animation, gfx, hits, overhead text, forced movement, teleport.
                 val shown = Probe.blocks(pawn).filter { b -> !b.startsWith("step") && !b.startsWith("face") && !b.startsWith("combatlevel") && b != "appearance" }
                 if (shown.isNotEmpty()) add(pawn, "self ${shown.joinToString("; ")} at=${pawn.tile.x},${pawn.tile.z},${pawn.tile.height}")

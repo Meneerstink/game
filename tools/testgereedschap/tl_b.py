@@ -49,6 +49,8 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   CONTROLE osrs <if> [| reply:<regex>]      vergelijkt het open venster met zijn gekoppelde OpenRS2-cachegroep.
   CONTROLE knoppen <if> | <klik om te openen> [>> meer kliks] [| reply:<regex>]
        test elke zichtbare gelabelde optie, met sluit/heropen per knop en alleen op teamtest op de testserver.
+  CONTROLE lopen npc|object <naam> [:: optie] [| reply:<regex>]
+       volgt de tegels per servertick na een echte klik. Meldt stilstand, lussen, afstand en omwegen.
 DOORGAAN boven de stappen behoudt de oude afhandeling voor matrixrondes.
 Vaste coördinaten in nieuwe of gewijzigde scripts vereisen '# vast: <reden>' aan het einde van die regel.
 Ongewijzigde scripts uit de vastgelegde lijst tl_vaste_basis.tsv mogen hun vaste coördinaten blijven gebruiken.
@@ -415,12 +417,16 @@ def button_state(rows, player, group):
     return state["vars"], {row["if"] for row in visible}, target
 
 
-def sweep_buttons(player, group, open_steps):
+def require_test_client(player):
     port = os.environ.get("TL_PORT", "50217")
     slot = os.environ.get("TL_SLOT", "1")
     if (os.environ.get("TL_LIVE") == "1" or not re.fullmatch(r"teamtest\d*", player)
             or not (port == "50317" and slot == "101" or port == "50217" and slot in ("1", "2"))):
-        raise ValueError("knoppencontrole vereist een teamtest-account op de testserver en bijbehorende testclient")
+        raise ValueError("controle vereist een teamtest-account op de testserver en bijbehorende testclient")
+
+
+def sweep_buttons(player, group, open_steps):
+    require_test_client(player)
     openers = [step.strip().partition(" ") for step in open_steps.split(">>")]
     if any(kind not in ("knop", "tekst") or not argument or SKIP_OPTION.search(plain(argument))
            for kind, _, argument in openers):
@@ -491,7 +497,7 @@ def click_point(point, button=""):
     return hook(f"click {answer.split(' ', 2)[2]} {button}".strip())
 
 
-def click_named(kind, argument):
+def click_named(kind, argument, before_action=None):
     query, _, option = argument.partition("::")
     query, option = query.strip(), option.strip()
     try:
@@ -544,10 +550,127 @@ def click_named(kind, argument):
                 break
         if not result.startswith("ok testmenu "):
             return result
-        x, y = map(int, result.split(" ", 4)[2:4])
+        _, _, x, y, selected = result.split(" ", 4)
+        if before_action is not None:
+            before_action(target, selected)
+        x, y = int(x), int(y)
         return click_point((x, y))
     except (ValueError, KeyError) as error:
         return f"err {error}"
+
+
+ROUTE_EVENT = re.compile(r"^\d+:c(\d+) route (\S+) (\S+) ([012]) (true|false)$")
+
+
+def route_tile(text):
+    x, z, level = map(int, text.split(","))
+    return x, z, level
+
+
+def route_gap(tile, target, width, length):
+    return (max(target[0] - tile[0], tile[0] - target[0] - width + 1,
+                target[1] - tile[1], tile[1] - target[1] - length + 1, 0)
+            if tile[2] == target[2] else float("inf"))
+
+
+def route_findings(samples, width, length, reach, shortest, settled):
+    start = samples[0][1]
+    moved = [start]
+    distance = 0
+    for previous, current in zip(samples, samples[1:]):
+        _, tile, _, steps, _ = current
+        if tile != previous[1]:
+            delta = route_gap(tile, previous[1], 1, 1)
+            if delta > 2:
+                break
+            moved.append(tile)
+            distance += max(steps, delta)
+    last_target = next((target for _, tile, target, _, _ in reversed(samples) if tile == moved[-1]), None)
+    closest = route_gap(moved[-1], last_target, width, length) if last_target is not None else float("inf")
+    target_moved = len({target for _, _, target, _, _ in samples if target is not None}) > 1
+    findings = []
+    if samples[-1][2] is None and closest > reach:
+        findings.append("doel verdwenen vóór aankomst")
+    if not settled:
+        findings.append("loopt nog bij het einde van de meting")
+    if distance == 0 and closest > reach:
+        findings.append("speler blijft staan")
+    if any(moved[i:i + period] == moved[i + period:i + 2 * period]
+           for period in range(2, len(moved) // 2 + 1)
+           for i in range(len(moved) - 2 * period + 1)):
+        findings.append("speler loopt heen en weer (lus)")
+    if closest > reach:
+        findings.append(f"speler stopt buiten bereik: {closest:g} > {reach}")
+    if shortest >= 0 and not target_moved and distance > shortest + max(2, shortest // 4):
+        findings.append(f"omweg: {distance} stappen, kortste route {shortest}")
+    baseline = "wisselend doel" if target_moved else ("onbereikbaar" if shortest < 0 else str(shortest))
+    direct = max(0, route_gap(start, samples[0][2], width, length) - reach)
+    summary = (f"{distance} stappen; kortste route {baseline}; eindafstand {closest:g}; "
+               f"bereik {reach}; NPC bewoog {'ja' if target_moved else 'nee'}; "
+               f"rechte afstand {direct:g}; om obstakel {'ja' if shortest > direct else 'nee'}")
+    return findings, summary
+
+
+def walk_check(player, argument):
+    require_test_client(player)
+    kind, _, name = argument.partition(" ")
+    if kind not in ("npc", "object") or not name:
+        raise ValueError("CONTROLE lopen npc|object <naam> [:: optie]")
+
+    start = None
+
+    def arm(target, selected):
+        nonlocal start
+        key = int(target["key"])
+        if kind == "npc":
+            query = f"npc {key}" + (" attack" if selected.casefold() == "attack" else "")
+        else:
+            x, z, _ = target["tile"]
+            query = f"object {x} {z} {(key >> 14) & 31} {(key >> 32) & 0x7fffffff}"
+        result = cmd(f"testroute {player} {query}").split()
+        if len(result) != 9 or result[0] != "route":
+            raise ValueError("routecontrole kon niet starten: " + " ".join(result))
+        start = result[1:]
+
+    try:
+        clicked = click_named(kind, name, before_action=arm)
+        if start is None or not clicked.startswith("ok"):
+            raise ValueError(clicked)
+        since, tick, tile, target, width, length, reach, shortest = start
+        width, length, reach, shortest = map(int, (width, length, reach, shortest))
+        samples = [(int(tick), route_tile(tile), route_tile(target), 0, False)]
+        since = int(since)
+        settled = False
+        deadline = time.monotonic() + 38
+        while time.monotonic() < deadline:
+            seq, new = events(player, since)
+            if seq is None:
+                raise ValueError("kon routegegevens niet ophalen: " + " ".join(new))
+            since = seq
+            for entry in new:
+                match = ROUTE_EVENT.fullmatch(entry)
+                if match:
+                    c, position, goal, steps, walking = match.groups()
+                    if int(c) > samples[-1][0]:
+                        samples.append((int(c), route_tile(position), None if goal == "-" else route_tile(goal),
+                                        int(steps), walking == "true"))
+            tail = samples[-3:]
+            if len(samples) >= 5 and len({sample[1] for sample in tail}) == 1 and not any(sample[4] for sample in tail):
+                settled = True
+                break
+            time.sleep(0.15)
+        if len(samples) < 2:
+            raise ValueError("geen serverticks ontvangen")
+        skipped = [b[0] for a, b in zip(samples, samples[1:]) if b[0] != a[0] + 1]
+        if skipped:
+            raise ValueError(f"ontbrekende routeticks voor tick {skipped[0]}")
+        findings, summary = route_findings(samples, width, length, reach, shortest, settled)
+        trace = " ".join(f"{tick}:{','.join(map(str, tile))}>{','.join(map(str, target)) if target else '-'}"
+                         for tick, tile, target, _, _ in samples)
+        return findings, [summary, "ticks speler>doel " + trace]
+    finally:
+        if start is not None:
+            cmd(f"testroute {player} stop")
 
 
 EXCEPTION = re.compile(r"(?:^|\s)((?:[\w$]+\.)+[\w$]*(?:Exception|Error))(?=[:\s]|$)")
@@ -1206,6 +1329,13 @@ def run(path, overrides):
                         raise ValueError("CONTROLE knoppen <if> | <knop om te heropenen>")
                     ensure_view()
                     findings = sweep_buttons(player, int(argument), fields.pop(1))
+                elif operation == "lopen":
+                    ensure_view()
+                    faults, findings = walk_check(player, argument)
+                    if faults:
+                        for detail in findings:
+                            out(f"     {detail}")
+                        raise ValueError("; ".join(faults))
                 else:
                     raise ValueError(f"onbekende controle: {operation}")
                 result = "\n".join(findings) or "geen afwijkingen"
