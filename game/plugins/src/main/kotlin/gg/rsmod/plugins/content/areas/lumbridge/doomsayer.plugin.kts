@@ -57,7 +57,8 @@ suspend fun chat(it: QueueTask) {
 
 /** Owner 2026-09-23: the Doomsayer turns the Dangerous-area warning (DangerWarning) back on. */
 fun enableDangerWarnings(player: Player) {
-    if (!gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.isActive(player)) {
+    val feroxOff = player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] == true
+    if (feroxOff || !gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.isActive(player)) {
         gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.setActive(player, true)
         player.message("Dangerous-area warnings are turned on again.")
     }

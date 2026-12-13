@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.areas.home
 import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.LockState
 import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.mechanics.pvp.DangerWarning
 
 /**
  * Ferox Enclave hub wiring on top of the imported world content.
@@ -44,26 +45,30 @@ listOf(FeroxObjects.BARRIER_A, FeroxObjects.BARRIER_B, FeroxObjects.BARRIER_FIEL
             player.message(BountyHunterHome.BARRIER_TELEBLOCK_MESSAGE)
             return@on_obj_option
         }
-        val endTile = if (goingOutward) gate.outerLanding else gate.innerLanding
-        if (goingOutward && gate.exitsToWilderness) {
-            player.message("You pass through the barrier into the Wilderness.")
-        }
-        val startTile = if (goingOutward) gate.innerLanding else gate.outerLanding
-        player.lockingQueue(lockState = LockState.FULL) {
-            // This is a walk-through field, not a jump: the ordinary walk. Owner hard rule E17 (audit 2026-10-03): first with
-            // collision to this side's landing (the old step went collision-free from the click tile, diagonally through the
-            // barrier wall beside the gap), then through the field to the other landing.
-            try {
-                gg.rsmod.plugins.content.skills.agility.walkToTileFrom(this, player, startTile)
-                if (BountyHunterHome.barrierRefusesEntry(goingOutward, gate, player.timers.has(gg.rsmod.game.model.timer.TELEBLOCK_TIMER))) {
-                    player.message(BountyHunterHome.BARRIER_TELEBLOCK_MESSAGE)
-                    return@lockingQueue
+        FeroxExitWarning.ask(player, goingOutward, gate) {
+            val endTile = if (goingOutward) gate.outerLanding else gate.innerLanding
+            if (goingOutward && gate.exitsToWilderness) {
+                player.message("You pass through the barrier into the Wilderness.")
+            }
+            val startTile = if (goingOutward) gate.innerLanding else gate.outerLanding
+            player.lockingQueue(lockState = LockState.FULL) {
+                // This is a walk-through field, not a jump: the ordinary walk. Owner hard rule E17 (audit 2026-10-03): first with
+                // collision to this side's landing (the old step went collision-free from the click tile, diagonally through the
+                // barrier wall beside the gap), then through the field to the other landing.
+                try {
+                    gg.rsmod.plugins.content.skills.agility.walkToTileFrom(this, player, startTile)
+                    if (BountyHunterHome.barrierRefusesEntry(goingOutward, gate, player.timers.has(gg.rsmod.game.model.timer.TELEBLOCK_TIMER))) {
+                        player.message(BountyHunterHome.BARRIER_TELEBLOCK_MESSAGE)
+                        return@lockingQueue
+                    }
+                    player.faceTile(endTile)
+                    // The barrier asked already (or was told not to): no second, general Dangerous-area warning on the same step.
+                    if (goingOutward && gate.exitsToWilderness) DangerWarning.allowNextCrossing(player)
+                    gg.rsmod.plugins.content.skills.agility.walkOverTileFrom(this, player, endTile)
+                } catch (e: gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed) {
+                    player.stopMovement()
+                    player.message("I can't reach that!")
                 }
-                player.faceTile(endTile)
-                gg.rsmod.plugins.content.skills.agility.walkOverTileFrom(this, player, endTile)
-            } catch (e: gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed) {
-                player.stopMovement()
-                player.message("I can't reach that!")
             }
         }
     }
