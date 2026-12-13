@@ -21,7 +21,7 @@ import argparse, json, os, re, sys, urllib.request
 ROOT = r"C:\RSPS"
 WORKTREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, r"tools\cache667"))
-UA = "78legacy-ge-pricedata/1.0"
+UA = "pricedata-fetch/1.0"
 API = "https://prices.runescape.wiki/api/v2/osrs"
 SAME_ID_ALIASES = {
     199: ("Grimy guam", "Grimy guam leaf"),

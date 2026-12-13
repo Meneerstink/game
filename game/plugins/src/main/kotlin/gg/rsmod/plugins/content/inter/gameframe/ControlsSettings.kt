@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.inter.gameframe
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
 import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool as Ui
@@ -130,14 +131,14 @@ object ControlsSettings {
 
     /** Run button: red while running, the energy under the icon (OSRS 116:30). */
     fun renderRun(player: Player) {
-        player.setComponentHidden(Ui.INTERFACE_ID, Ui.RUN + Ui.BUTTON_ON, !player.isRunning())
+        player.setComponentHidden(Ui.INTERFACE_ID, Ui.RUN + Ui.BUTTON_ON, player.getVarp(Varps.RUN_STATE) != 1)
         player.setComponentText(Ui.INTERFACE_ID, Ui.RUN + Ui.BUTTON_TEXT, "${player.runEnergy.toInt()}%")
-        player.attr[SHOWN_ENERGY] = player.runEnergy.toInt() * 2 + if (player.isRunning()) 1 else 0
+        player.attr[SHOWN_ENERGY] = player.runEnergy.toInt() * 2 + if (player.getVarp(Varps.RUN_STATE) == 1) 1 else 0
     }
 
     /** Called with every run-energy update (each tick while it changes): a packet only when the shown percent or state changed. */
     fun energyChanged(player: Player) {
-        if (player.attr[SHOWN_ENERGY] != player.runEnergy.toInt() * 2 + if (player.isRunning()) 1 else 0) renderRun(player)
+        if (player.attr[SHOWN_ENERGY] != player.runEnergy.toInt() * 2 + if (player.getVarp(Varps.RUN_STATE) == 1) 1 else 0) renderRun(player)
     }
 
     private fun label(

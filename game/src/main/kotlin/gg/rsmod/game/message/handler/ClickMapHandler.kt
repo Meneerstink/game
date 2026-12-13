@@ -3,7 +3,6 @@ package gg.rsmod.game.message.handler
 import gg.rsmod.game.message.MessageHandler
 import gg.rsmod.game.message.impl.MoveGameClickMessage
 import gg.rsmod.game.message.impl.SetMapFlagMessage
-import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.LAST_KNOWN_RUN_STATE
@@ -50,14 +49,7 @@ class ClickMapHandler : MessageHandler<MoveGameClickMessage> {
                 wait(3)
                 client.varps.setState(173, client.attr[LAST_KNOWN_RUN_STATE]!!.toInt())
                 client.unlock()
-                val stepType =
-                    if (message.movementType ==
-                        1
-                    ) {
-                        MovementQueue.StepType.FORCED_RUN
-                    } else {
-                        MovementQueue.StepType.NORMAL
-                    }
+                val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state)
                 val noClip = client.attr[NO_CLIP_ATTR] ?: false
                 client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
                 client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
@@ -77,14 +69,7 @@ class ClickMapHandler : MessageHandler<MoveGameClickMessage> {
         if (message.movementType == 2 && world.privileges.isEligible(client.privilege, Privilege.ADMIN_POWER)) {
             client.moveTo(message.x, message.z, client.tile.height)
         } else {
-            val stepType =
-                if (message.movementType ==
-                    1
-                ) {
-                    MovementQueue.StepType.FORCED_RUN
-                } else {
-                    MovementQueue.StepType.NORMAL
-                }
+            val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state)
             val noClip = client.attr[NO_CLIP_ATTR] ?: false
             client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
             client.addBlock(UpdateBlockType.MOVEMENT_TYPE)

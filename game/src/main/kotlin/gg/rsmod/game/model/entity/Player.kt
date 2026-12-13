@@ -305,7 +305,12 @@ abstract class Player(
      * [173] is the running state varp.
      */
     override fun isRunning(): Boolean =
-        varps[173].state == 1 || movementQueue.peekLastStep()?.type == MovementQueue.StepType.FORCED_RUN
+        when (movementQueue.peekLastStep()?.type) {
+            // A Ctrl click inverts the run button for its own steps (CtrlClickRun).
+            MovementQueue.StepType.FORCED_RUN -> true
+            MovementQueue.StepType.FORCED_WALK -> false
+            else -> varps[173].state == 1
+        }
 
     fun isResting(): Boolean = varps[173].state >= 3
 

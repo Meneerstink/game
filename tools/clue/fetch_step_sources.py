@@ -15,7 +15,7 @@ from fetch_sources import save_source, OUT
 
 def query(params):
     req = urllib.request.Request("https://oldschool.runescape.wiki/api.php?" +
-        urllib.parse.urlencode(dict(params, format="json")), headers={"User-Agent": "78legacy-ClueResearch/1.0"})
+        urllib.parse.urlencode(dict(params, format="json")), headers={"User-Agent": "wiki-research/1.0"})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=40) as response:

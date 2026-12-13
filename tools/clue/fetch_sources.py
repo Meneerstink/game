@@ -34,7 +34,7 @@ def fetch(page):
         "rvprop": "ids|timestamp|content", "rvslots": "main", "format": "json",
         "formatversion": 2, "redirects": 1,
     })
-    req = urllib.request.Request(url, headers={"User-Agent": "78legacy-ClueResearch/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "wiki-research/1.0"})
     with urllib.request.urlopen(req, timeout=40) as response:
         obj = json.load(response)["query"]["pages"][0]
     return save_source(obj)
