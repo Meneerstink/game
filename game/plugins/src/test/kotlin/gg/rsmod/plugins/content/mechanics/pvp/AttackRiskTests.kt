@@ -56,8 +56,10 @@ class AttackRiskTests {
         val target = player()
         PvpSkull.markAggression(attacker = attacker, victim = target)
         val coins = gg.rsmod.plugins.api.cfg.Items.COINS_995
+        val coinDefinition = ItemDef(coins).also { it.tradeable = true }
         val worldDefinitions = mockk<DefinitionSet>()
-        every { worldDefinitions.getNullable(ItemDef::class.java, coins) } returns ItemDef(coins).also { it.tradeable = true }
+        every { worldDefinitions.get(ItemDef::class.java, coins) } returns coinDefinition
+        every { worldDefinitions.getNullable(ItemDef::class.java, coins) } returns coinDefinition
         every { attacker.world.definitions } returns worldDefinitions
         attacker.inventory[0] = Item(coins, 100_000)
         assertNull(AttackRisk.refusal(attacker, target))
