@@ -42,6 +42,14 @@ class OsrsPriceSyncTests {
 
     private fun tempFile() = File(Files.createTempDirectory("ge-prices").toFile(), "osrs-prices.json")
 
+    /** GE-PRIJS-USERAGENT-PRIVE: what goes to an outside service names neither the owner, nor the project, nor its website. */
+    @Test
+    fun `the user agent is generic`() {
+        val agent = OsrsPriceSync.USER_AGENT.lowercase()
+        assertTrue(agent.isNotBlank())
+        for (word in listOf("@", "78", "legacy", "rsps", "http", "contact")) assertTrue(word !in agent, agent)
+    }
+
     @Test
     fun `the price is the volume-weighted mean of the average high and low price`() {
         // OSRS Wiki /1h 2026-10-21 4736: avgHigh 821844.26 (43 trades), avgLow 802281.43 (7 trades)
