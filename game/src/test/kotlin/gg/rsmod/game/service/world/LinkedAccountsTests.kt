@@ -7,6 +7,7 @@ import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.net.InetAddress
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -81,5 +82,16 @@ class LinkedAccountsTests {
         val lines = directory.toFile().listFiles()!!.single().readLines()
         assertEquals(1, lines.size)
         assertTrue(lines.single().endsWith(" TRADE account=\"ab\" gave=[995x5,4151x1]"), lines.single())
+    }
+
+    @Test
+    fun `a start deletes day files older than thirty days and nothing else`() {
+        val directory = temporary.newFolder("spelers")
+        val today = LocalDate.now()
+        val kept = listOf("${today.minusDays(30)}.log", "$today.log", "notes.log", "${today.minusDays(90)}.txt")
+        (kept + listOf("${today.minusDays(31)}.log", "2020-01-01.log")).forEach { File(directory, it).writeText("x") }
+        ActivityLog.start(directory.toPath())
+        ActivityLog.stop()
+        assertEquals(kept.toSet(), directory.list()!!.toSet())
     }
 }
