@@ -5,6 +5,7 @@ import com.google.gson.JsonParser
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.inter.pricecheck.PriceChecker
 import java.io.File
 import java.nio.file.Paths
@@ -22,6 +23,13 @@ import kotlin.test.assertTrue
  */
 class GePriceClassTests {
     private var library: CacheLibrary? = null
+
+    /** NACHT-SCEPTRE-DISMANTLE/03: Swap (au) <-> (u) is free, so the (au) deliberately carries the OSRS price of its (u). */
+    private val freeSwapPricedAs =
+        mapOf(
+            Items.THAMMARONS_SCEPTRE_AU to Items.THAMMARONS_SCEPTRE_U,
+            Items.ACCURSED_SCEPTRE_AU to Items.ACCURSED_SCEPTRE_U,
+        )
 
     @AfterTest
     fun close() {
@@ -148,12 +156,13 @@ class GePriceClassTests {
         val wrong = mutableListOf<String>()
         var checked = 0
         items.sortedBy { it.id }.forEach { def ->
-            val expected = map[def.id]?.let { truth[it] } ?: return@forEach
+            val pricedAs = freeSwapPricedAs[def.id] ?: def.id
+            val expected = map[pricedAs]?.let { truth[it] } ?: return@forEach
             // GE-HANDEL-AUDIT-0612/02: a 1 gp hour gives way to a higher Jagex guide price (OsrsGuidePricesTests).
             if (expected <= 1) return@forEach
             checked++
             val got = OsrsGuidePrices.seed(def)
-            if (got != expected) wrong += "${def.id} ${def.name}: got $got, OSRS ${map[def.id]} = $expected (cache value ${def.cost})"
+            if (got != expected) wrong += "${def.id} ${def.name}: got $got, OSRS ${map[pricedAs]} = $expected (cache value ${def.cost})"
         }
         File("build").mkdirs()
         File("build/a14-wrong-prices.txt").writeText(wrong.joinToString("\n"))
