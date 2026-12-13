@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.mechanics.exchange
 
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.wilderness.FountainOfRune
+import gg.rsmod.plugins.content.items.armor.BarrowsRepair
+import gg.rsmod.plugins.content.items.armor.CombatPoints
 import gg.rsmod.plugins.content.items.forging.AnvilForging
 import gg.rsmod.plugins.content.items.osrs.BarkArmour
 import gg.rsmod.plugins.content.items.pestle_and_mortar.PestleAndMortarData
@@ -43,6 +45,20 @@ class GeStationRoutesTests {
             assertEquals(1_000 + 5 * infusion.runes, price, "${infusion.result}")
         }
         for (grind in PestleAndMortarData.values) assertEquals(7, bid(grind.result, 500, mapOf(grind.source to 7)), grind.name)
+    }
+
+    @Test
+    fun `a broken barrows or moon piece repaired at the armour stand never sells for more than it cost`() {
+        val repaired = CombatPoints.chains.filter { it.coinsPerPoint > 0 && it.unused >= 0 }
+        assertTrue(repaired.size >= 24, "${repaired.size} chains")
+        for (chain in repaired) {
+            val atBob = chain.total * chain.coinsPerPoint
+            val atStand = BarrowsRepair.standCost(atBob, 99)
+            assertTrue(atStand < atBob, chain.displayName)
+            val paid = bid(chain.unused, 100_000_000, mapOf(chain.end to 20_000))
+            assertTrue(paid <= 20_000 + atStand, "${chain.displayName}: $paid for 20000 + $atStand")
+            assertTrue(paid >= 20_000 + atBob * 45 / 100, "${chain.displayName}: $paid")
+        }
     }
 
     @Test
