@@ -616,7 +616,11 @@ object OsrsRegionImportTool {
                             }
                             else -> localUnderlays
                         }
-                        candidates.minByOrNull { Rev667FloorCodec.colourDistance(it.value, rgb) }!!.key + 1
+                        if (batch.newUnderlaySlots != null || batch.underlayCandidates != null) {
+                            candidates.minByOrNull { Rev667FloorCodec.colourDistance(it.value, rgb) }!!.key + 1
+                        } else {
+                            FeroxImportTool.bestUnderlay(tileValue - 1, rgb, candidates) + 1
+                        }
                     }
                 /** New plain overlays (local id -> def) written by this batch ([Batch.newOverlaySlots]); OSRS tile value -> local id. */
                 val newOverlays = LinkedHashMap<Int, Rev667OverlayDef>()
