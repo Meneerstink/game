@@ -14,7 +14,7 @@ import gg.rsmod.game.tools.importer.RoyalHallLocTool
 import gg.rsmod.game.tools.importer.RoyalHallMapTool
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.mechanics.pvp.SkullyRoster
-import gg.rsmod.plugins.content.newplayer.NewPlayerConfig
+import gg.rsmod.game.tools.importer.QuestGuideNpcTool
 import org.junit.BeforeClass
 import java.io.File
 import java.nio.file.Paths
@@ -119,15 +119,17 @@ class GeHomeHallTests {
         assertFalse("spawnAll" in File(root, "mechanics/store/StoreNpcs.kt").readText())
         val casino = File(root, "activity/casino/casino_grandexchange.plugin.kts").readText()
         assertFalse("spawn_npc(" in casino || "spawn_obj(" in casino, "the old Grand Exchange casino pit is still spawned")
-        // The two owners of their own npc: Skully (with his chest, SkullyRoster) and the Quest Guide stand once. Owner 2026-09-30
+        // The one owner of his own npc: Skully (with his chest, SkullyRoster) stands once. Owner 2026-09-30
         // (world edit group 580): Skully stands outside the hall, south of it at 3160,3481, facing south - posted by the roster
         // only, never by a world_edits.json line as well.
         val skully = SkullyRoster.SITES.single { it.label == "Grand Exchange" }
         assertEquals(Tile(3160, 3481, 0), skully.wanted)
         assertTrue(skully.exact && skully.face == gg.rsmod.game.model.Direction.SOUTH)
         assertTrue(posts.none { it.id == skully.npcId }, "Skully is posted twice")
-        assertTrue(posts.none { it.id == NewPlayerConfig.DEFAULTS.choiceNpc }, "the Quest Guide is posted twice")
-        assertEquals(NewPlayerConfig.DEFAULTS.choiceNpcTile, NewPlayerConfig.load(File("../../data/cfg/new_player.yml")).choiceNpcTile)
+        // SPELER-20261211-5 (owner 2026-12-13): the Quest Tutor is gone, from the posts and from the code.
+        assertTrue(posts.none { it.id == QuestGuideNpcTool.NPC_ID }, "the Quest Tutor is back")
+        assertFalse("QuestGuideNpcTool" in File(root, "quests/foundation/quest_foundation.plugin.kts").readText())
+        assertFalse("choice_npc" in File("../../data/cfg/new_player.yml").readText())
     }
 
     @Test
@@ -135,8 +137,8 @@ class GeHomeHallTests {
         val solid = solidTiles()
         val stairs = GeHomeHall.STAIRS.flatMap { s -> (0..2).flatMap { level -> footprint(Tile(s.base.x, s.base.z, level), 2, 2) } }.toSet()
         val landings = GeHomeHall.STAIRS.flatMap { listOf(it.floor, it.gallery, it.landing) }.toSet()
-        // Skully stands outside the hall since 2026-09-30 (see above), so only the Quest Guide joins the hall posts.
-        val all = hallPosts().filter { it.id in GeHomeHall.HALL_NPCS } + Post(NewPlayerConfig.DEFAULTS.choiceNpc, NewPlayerConfig.DEFAULTS.choiceNpcTile, 0)
+        // Skully stands outside the hall since 2026-09-30 (see above), so only the hall posts count.
+        val all = hallPosts().filter { it.id in GeHomeHall.HALL_NPCS }
         val taken = HashMap<Tile, Int>()
         all.forEach { post ->
             val n = size(post.id)
@@ -337,7 +339,7 @@ class GeHomeHallTests {
             sources.filter { f ->
                 val text = f.readText()
                 Regex("UnlockNpcRewards\\.complete\\w+\\(").containsMatchIn(text) ||
-                    (f.name != "quest_foundation.plugin.kts" && f.name != "SummoningKit.kt" && "SummoningKit.claim(" in text)
+                    (f.name != "SummoningKit.kt" && "SummoningKit.claim(" in text)
             }.map { it.name }.toList()
         assertTrue(offenders.isEmpty(), "claim routes left in $offenders")
     }

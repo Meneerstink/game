@@ -216,12 +216,15 @@ on_npc_option(npc = Npcs.PIKKUPSTIX, option = "talk-to") {
     player.queue {
         // K03 N410: Pikkupstix sells the Summoning cape.
         if (gg.rsmod.plugins.content.skills.SkillcapeSeller.offer(this, Npcs.PIKKUPSTIX)) return@queue
-        // Owner 2026-09-27: the Summoning start (Wolf Whistle + supplies) comes only from the Quest Tutor now.
+        // SPELER-20261211-5 (owner 2026-12-13, the Quest Tutor is gone): the one-time Summoning start comes from Pikkupstix.
+        val kit = gg.rsmod.plugins.content.newplayer.SummoningKit
         chatNpc("Hello! I can explain how to use your familiars.")
-        when (options("How does Summoning work?", "Goodbye.")) {
-            1 -> chatNpc(
-                "Use pouches from my shop to summon familiars. The",
-                "Quest Tutor hands every newcomer a Summoning start.",
+        val menu = (if (player.attr[kit.CLAIMED] != true) listOf(kit.OFFER) else emptyList()) + "How does Summoning work?" + "Goodbye."
+        when (menu.getOrNull(options(*menu.toTypedArray()) - 1)) {
+            kit.OFFER -> kit.offer(this)
+            "How does Summoning work?" -> chatNpc(
+                "Infuse pouches at an obelisk and use them to summon",
+                "familiars. My shop sells the pouches and shards.",
             )
         }
     }

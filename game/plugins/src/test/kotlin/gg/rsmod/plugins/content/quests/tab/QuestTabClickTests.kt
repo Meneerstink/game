@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.tab
 
+import gg.rsmod.plugins.content.quests.foundation.ChoiceGroup
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.message.Message
@@ -74,6 +75,28 @@ class QuestTabClickTests {
         }
 
         fun text(component: Int) = sent.filterIsInstance<IfSetTextMessage>().last { it.parent == 178 && it.child == component }.text
+    }
+
+    /** SPELER-20261211-5: the Quest Tutor is gone, so a new account reaches its permanent quest choices from the quest list. */
+    @Test
+    fun `an open choice quest asks choice or journal, every other quest opens its journal`() {
+        val f = Fixture(cohort = QuestChoices.ARMAGEDDON)
+        val open = ChoiceGroup.values().flatMap { QuestChoices.available(f.player, it) }
+        assertTrue(open.isNotEmpty())
+        open.forEach { quest ->
+            val row = f.rows().firstOrNull { QuestTabDetails.quest(it.key) === quest }
+            assertTrue(row != null, "${quest.name} has no row in the quest list: its choice cannot be reached")
+            f.sent.clear()
+            f.click(row!!.key)
+            assertTrue(f.sent.filterIsInstance<IfSetTextMessage>().none { it.parent == 178 }, "${quest.name} skipped the choice menu")
+        }
+        verify(exactly = open.size) { f.player.queue(any(), any(), any()) }
+        val legacy = Fixture()
+        assertTrue(open.none { QuestTabDetails.canChoose(legacy.player, it) })
+        // Chosen: the group closes and its quests open their journal again.
+        val group = ChoiceGroup.values().first { open.first() in it.quests }
+        f.attrs[group.key] = open.first().name
+        assertTrue(group.quests.none { QuestTabDetails.canChoose(f.player, it) })
     }
 
     @Test

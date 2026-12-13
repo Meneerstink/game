@@ -44,7 +44,7 @@ object QuestHelperPanel {
     }
 
     /**
-     * The panel's quest travel follows the Quest Tutor's rule: the Tutor and the hall's quest givers (some on the lounge's
+     * The panel's quest travel follows one rule: the hall's quest givers (some on the lounge's
      * balconies, e.g. the Archaeologist at 3156,3492,1) send players on from home - the Grand Exchange, any floor (its
      * Guarded enclosure, GuardedZones' GE edges z 3462..3518, x 3138..3190) - never as a free teleport out of anywhere else.
      */
@@ -122,7 +122,7 @@ object QuestHelperPanel {
         val travel = travelTarget(player, quest) != null && inHall(player)
         ClientHud.send(player, "qhb|${quest.slot}|${state(player, quest)}|$stage|${if (tracked) 1 else 0}|${quest.steps.size}|${if (travel) 1 else 0}|${clean(quest.name)}")
         line(player, "start", 0, "Speak to ${quest.startNpcName} at ${quest.startPlace}.")
-        // The short quests ask nothing of a player: no levels, items or earlier quests (owner 2026-09-26, Quest Tutor).
+        // The short quests ask nothing of a player: no levels, items or earlier quests (owner 2026-09-26).
         // PROJECT48 F2/F7: a bracket mini-quest lists its real requirements, each marked done / needed.
         if (quest.needs.isEmpty) {
             line(player, "req", 0, "None - every player can do this quest.")
