@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.areas.home
 import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.LockState
 import gg.rsmod.plugins.content.combat.Combat
-import gg.rsmod.plugins.content.mechanics.pvp.DangerWarning
 
 /**
  * Ferox Enclave hub wiring on top of the imported world content.
@@ -62,8 +61,6 @@ listOf(FeroxObjects.BARRIER_A, FeroxObjects.BARRIER_B, FeroxObjects.BARRIER_FIEL
                         return@lockingQueue
                     }
                     player.faceTile(endTile)
-                    // The barrier asked already (or was told not to): no second, general Dangerous-area warning on the same step.
-                    if (goingOutward && gate.exitsToWilderness) DangerWarning.allowNextCrossing(player)
                     gg.rsmod.plugins.content.skills.agility.walkOverTileFrom(this, player, endTile)
                 } catch (e: gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed) {
                     player.stopMovement()
