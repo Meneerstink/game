@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.message
