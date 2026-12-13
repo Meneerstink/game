@@ -1154,6 +1154,8 @@ object OsrsItemImportTool {
             // N98 (owner VRAGEN 29 = C, 2026-10-17): Rigour needs a Dexterous prayer scroll, Augury an Arcane prayer scroll (OSRS Wiki:
             // ids 21034 / 21079, "Read" once to unlock); drops of breach monsters (1/200) and the Deadman's chest (1/10), owner 10-22.
             "prayer-scrolls" to listOf(Spec(21034), Spec(21079)),
+            // SPELER-20261210-9/04 (owner 2026-12-10): the Deadeye and Mystic vigour prayer scrolls ("Read" once, untradeable).
+            "prayer-scrolls-2" to listOf(Spec(30626), Spec(30627)),
             // Owner 2026-09-26 (death rework): the rune pouch becomes Trouver-lockable - OSRS Wiki "Rune pouch (l)" 24416 and "Divine rune
             // pouch (l)" 27509 (untradeable; a locked pouch keeps the empty pouch on a PvP death, its runes go to the killer).
             "rune-pouch-locked" to listOf(Spec(24416), Spec(27509)),

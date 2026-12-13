@@ -308494,3 +308494,15 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25777
+  name: "Deadeye prayer scroll"
+  examine: "Scrawled words that can invoke the power of the gods."
+  tradeable: false
+  weight: 0.015
+  equipment: null
+- id: 25778
+  name: "Mystic vigour prayer scroll"
+  examine: "Scrawled words that can invoke the power of the gods."
+  tradeable: false
+  weight: 0.015
+  equipment: null

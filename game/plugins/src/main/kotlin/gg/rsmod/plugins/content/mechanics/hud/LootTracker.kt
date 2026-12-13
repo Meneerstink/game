@@ -82,11 +82,12 @@ object LootTracker {
         name: String,
         chest: String,
         items: List<Item>,
+        announceValue: Boolean = true,
     ) {
         if (items.isEmpty() || player.attr[LAST_RAID] == chest) return
         player.attr[LAST_RAID] = chest
         if (!ClientHudConfig.bool(player, "loottracker.enabled")) return
-        if (ClientHudConfig.bool(player, "loottracker.showRaidsLootValue")) {
+        if (announceValue && ClientHudConfig.bool(player, "loottracker.showRaidsLootValue")) {
             val total = NumberFormat.getInstance(Locale.ENGLISH).format(value(player, merge(items)))
             player.message("Your loot is worth around <col=ef1020>$total</col> coins.", ChatMessageType.FRIENDS_CHAT_NOTIFICATION)
         }

@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.combat.strategy
 
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.combat.strategy.ranged.weapon.Bows
+import gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,7 +12,9 @@ import kotlin.test.assertTrue
 class DarkBowTests {
     @Test
     fun `normal attacks fire a second independently rolled arrow when two arrows are equipped`() {
-        assertEquals(setOf(Items.DARK_BOW, Items.DARK_BOW_15701, Items.DARK_BOW_15702, Items.DARK_BOW_15703, Items.DARK_BOW_15704, Items.DARK_BOW_GREEN, Items.DARK_BOW_BLUE, Items.DARK_BOW_YELLOW, Items.DARK_BOW_WHITE, Items.DMM2_CORRUPTED_DARK_BOW_OSRS_29599), Bows.DARK_BOWS) // DMM2 corrupted copy fires like the dark bow
+        // NACHT-DARK-BOW: in the full suite another class can leave Nigel's store loaded; his dark bow skins fire like the dark bow too.
+        val nigelSkins = NigelRewardStore.active?.contract?.skins.orEmpty().filter { it.base == Items.DARK_BOW }.map { it.cosmetic }.toSet()
+        assertEquals(setOf(Items.DARK_BOW, Items.DARK_BOW_15701, Items.DARK_BOW_15702, Items.DARK_BOW_15703, Items.DARK_BOW_15704, Items.DARK_BOW_GREEN, Items.DARK_BOW_BLUE, Items.DARK_BOW_YELLOW, Items.DARK_BOW_WHITE, Items.DMM2_CORRUPTED_DARK_BOW_OSRS_29599), Bows.DARK_BOWS - nigelSkins) // DMM2 corrupted copy fires like the dark bow
         val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
         assertTrue("darkBowArrows >= 2" in strategy, "second arrow only with two arrows")
         assertTrue("spendArrow(pawn, target, secondFired, secondArrow.id)" in strategy, "the second arrow is used/dropped/saved independently")

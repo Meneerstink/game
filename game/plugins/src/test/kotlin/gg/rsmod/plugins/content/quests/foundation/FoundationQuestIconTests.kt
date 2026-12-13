@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
  */
 class FoundationQuestIconTests {
     @Test
-    fun `every short quest's start npc carries the quest icon`() {
-        assertEquals(FoundationQuests.OLD_SHORT.map { it.startNpc }.toSet(), QuestMapIconTool.QUEST_NPCS.toSet())
+    fun `every old short quest's hall npc carries the quest icon`() {
+        assertEquals(FoundationQuests.OLD_SHORT.map(FoundationQuests::hallQuestNpc).toSet(), QuestMapIconTool.QUEST_NPCS.toSet())
     }
 }

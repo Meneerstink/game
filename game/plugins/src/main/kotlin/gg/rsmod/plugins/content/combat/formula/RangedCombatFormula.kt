@@ -356,7 +356,7 @@ object RangedCombatFormula : CombatFormula {
                 gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.curseBoostMultiplier(player, Skills.RANGED, damage = true)
             Prayers.isActive(player, Prayer.SHARP_EYE) -> 1.05
             Prayers.isActive(player, Prayer.HAWK_EYE) -> 1.10
-            Prayers.isActive(player, Prayer.EAGLE_EYE) -> 1.15
+            Prayers.isActive(player, Prayer.EAGLE_EYE) -> if (gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgraded(player, Prayer.EAGLE_EYE)) 1.18 else 1.15
             Prayers.isActive(player, Prayer.RIGOUR) -> 1.23
             else -> 1.0
         }
@@ -369,7 +369,7 @@ object RangedCombatFormula : CombatFormula {
                 gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.curseBoostMultiplier(player, Skills.RANGED)
             Prayers.isActive(player, Prayer.SHARP_EYE) -> 1.05
             Prayers.isActive(player, Prayer.HAWK_EYE) -> 1.10
-            Prayers.isActive(player, Prayer.EAGLE_EYE) -> 1.15
+            Prayers.isActive(player, Prayer.EAGLE_EYE) -> if (gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgraded(player, Prayer.EAGLE_EYE)) 1.18 else 1.15
             Prayers.isActive(player, Prayer.RIGOUR) -> 1.20
             else -> 1.0
         }
@@ -378,14 +378,14 @@ object RangedCombatFormula : CombatFormula {
         when {
             gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.getBook(player) == gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.PrayerBook.ANCIENT && !gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.isTurmoilActive(player) ->
                 gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.curseBoostMultiplier(player, Skills.DEFENCE)
-            Prayers.isActive(player, Prayer.THICK_SKIN) -> 1.05
-            Prayers.isActive(player, Prayer.ROCK_SKIN) -> 1.10
-            Prayers.isActive(player, Prayer.STEEL_SKIN) -> 1.15
+            Prayers.isActive(player, Prayer.THICK_SKIN) -> 1.05 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
+            Prayers.isActive(player, Prayer.ROCK_SKIN) -> 1.10 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
+            Prayers.isActive(player, Prayer.STEEL_SKIN) -> 1.15 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
             Prayers.isActive(player, Prayer.CHIVALRY) -> 1.20
             Prayers.isActive(player, Prayer.PIETY) -> 1.25
             Prayers.isActive(player, Prayer.RIGOUR) -> 1.25
             Prayers.isActive(player, Prayer.AUGURY) -> 1.25
-            else -> 1.0
+            else -> 1.0 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
         }
 
     private fun applyPassiveMultiplier(

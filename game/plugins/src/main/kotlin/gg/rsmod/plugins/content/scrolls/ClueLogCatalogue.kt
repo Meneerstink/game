@@ -4,7 +4,7 @@ import com.google.gson.JsonParser
 import gg.rsmod.game.RspsPaths
 import java.io.File
 
-/** Exact item order from OSRS cache 2686 enums, including milestone scroll cases. */
+/** Exact item order from OSRS cache 2686 enums. */
 class ClueLogCatalogue private constructor(val pages: Map<String, Page>) {
     data class Page(val sourceEnum: Int, val osrsItems: List<Int>)
 

@@ -7,7 +7,7 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
 import java.io.File
 
-/** Wiki Treasure Trail Statistics + its reference image; capacities use the real case unlocks.
+/** Wiki Treasure Trail Statistics + its reference image; capacities include active sigil bonuses.
  * The owner excludes the beginner tier and calls master78. The OSRS rank "Beginner" remains a rank.
  */
 object TreasureTrailStatistics {
@@ -30,25 +30,19 @@ object TreasureTrailStatistics {
         }
     }
 
-    fun remaining(player: Player, tier: ClueScrollTier): Int? = ClueContainers.cases
-        .filter { it.tier == tier && !ClueContainers.opened(player,it) }
-        .minOfOrNull { (it.threshold.toLong() - ClueCompletions.get(player,tier).coerceAtLeast(0)).coerceAtLeast(0).toInt() }
-
     fun lines(player: Player): List<String> {
         val counts = ClueScrollTier.values().associateWith { ClueCompletions.get(player,it).coerceAtLeast(0) }
         fun yellow(value: Any) = "<col=ffff00>$value</col><col=ffffff>"
         fun count(tier: ClueScrollTier) = "${tier.displayName}: ${yellow(counts.getValue(tier))}"
         val total = counts.values.sumOf { it.toLong() }
-        val mimic = ClueContainers.cases.single { it.tier == null }
         val rows = listOf("Treasure Trails Completed:",
             count(ClueScrollTier.EASY)+" | "+count(ClueScrollTier.MEDIUM),
             count(ClueScrollTier.HARD)+" | "+count(ClueScrollTier.ELITE),
             count(ClueScrollTier.MASTER),
             "Total: ${yellow(total)} | Your rank is: ${yellow(rank(total))}",
             "Scroll Box Capacities:") + ClueScrollTier.values().map { tier ->
-                "${tier.displayName}: ${yellow(ClueContainers.capacity(player,tier))} scrolls | " +
-                    (remaining(player,tier)?.let { "Next scroll case: ${yellow(it)} caskets" } ?: "No more scroll cases")
-            } + "Mimic scroll case: ${yellow(if (ClueContainers.opened(player,mimic)) "Obtained" else "Not obtained") }"
+                "${tier.displayName}: ${yellow(ClueContainers.capacity(player, tier))} scrolls"
+            } + ""
         return rows.map { "<col=ffffff>$it" } // Wiki reference: white labels, yellow values, native q8 shadow
     }
 

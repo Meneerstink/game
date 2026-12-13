@@ -2,9 +2,12 @@ package gg.rsmod.plugins.content.mechanics.exchange
 
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.wilderness.FountainOfRune
+import gg.rsmod.plugins.content.items.armor.BarrowsRepair
+import gg.rsmod.plugins.content.items.armor.CombatPoints
 import gg.rsmod.plugins.content.items.forging.AnvilForging
 import gg.rsmod.plugins.content.items.osrs.BarkArmour
 import gg.rsmod.plugins.content.items.pestle_and_mortar.PestleAndMortarData
+import gg.rsmod.plugins.content.quests.foundation.extra.ScorpionCatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -46,6 +49,20 @@ class GeStationRoutesTests {
     }
 
     @Test
+    fun `a broken barrows or moon piece repaired at the armour stand never sells for more than it cost`() {
+        val repaired = CombatPoints.chains.filter { it.coinsPerPoint > 0 && it.unused >= 0 }
+        assertTrue(repaired.size >= 24, "${repaired.size} chains")
+        for (chain in repaired) {
+            val atBob = chain.total * chain.coinsPerPoint
+            val atStand = BarrowsRepair.standCost(atBob, 99)
+            assertTrue(atStand < atBob, chain.displayName)
+            val paid = bid(chain.unused, 100_000_000, mapOf(chain.end to 20_000))
+            assertTrue(paid <= 20_000 + atStand, "${chain.displayName}: $paid for 20000 + $atStand")
+            assertTrue(paid >= 20_000 + atBob * 45 / 100, "${chain.displayName}: $paid")
+        }
+    }
+
+    @Test
     fun `plank and superglass spells bound their product`() {
         // Plank Make asks 1,050 instead of the sawmill's 1,500; the rest of the discount is spent on runes.
         val planks = mapOf(Items.MAHOGANY_LOGS to 500, Items.ASTRAL_RUNE to 150, Items.NATURE_RUNE to 100)
@@ -53,5 +70,24 @@ class GeStationRoutesTests {
         // 10 ash + 10 buckets of sand at 100 each, 10 empty buckets back at 35: 1,650 for 13 glass.
         val glass = mapOf(Items.SODA_ASH to 100, Items.BUCKET_OF_SAND to 100, Items.BUCKET to 35)
         assertEquals(1_650 / 13, bid(Items.MOLTEN_GLASS, 400, glass))
+    }
+
+    @Test
+    fun `Thormac bids account for his fee and the appropriate battlestaff`() {
+        for ((staff, mystic) in ScorpionCatcher.STAVES) {
+            assertEquals(48_000, bid(mystic, 60_000, mapOf(staff to 8_000)))
+        }
+    }
+
+    @Test
+    fun `dialogue purchases cannot be resold for more than their lowest fee`() {
+        assertEquals(1, bid(Items.KEBAB, 91, emptyMap()))
+        assertEquals(20, bid(Items.SHIP_TICKET, 7_750, emptyMap()))
+    }
+
+    @Test
+    fun `blessing a symbol or a clay ring no longer pays`() {
+        assertEquals(120, bid(Items.HOLY_SYMBOL, 353, mapOf(Items.UNBLESSED_SYMBOL to 120)))
+        assertEquals(100, bid(Items.RING_OF_DEVOTION, 156, mapOf(Items.CLAY_RING to 100)))
     }
 }

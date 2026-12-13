@@ -49,8 +49,8 @@ object TreasureTrailPuzzleBoxes {
         else -> null
     }
 
-    /** 18-11 (eigenaar: wat werkt gaat live): sliding puzzle UIT tot de lijst-fout (1 rij te hoog, CLUE.txt) opgelost is. */
-    const val SLIDING_ENABLED = false
+    /** Frame checked in the live client 13-12 (tx-20261118-021029 centred it on the 5x5 board); off from 18-11 until then. */
+    const val SLIDING_ENABLED = true
 
     fun available(world: World, row: TreasureTrailStepCatalogue.Step): Boolean = SLIDING_ENABLED &&
         row.challenge == TreasureTrailStepCatalogue.Challenge.SLIDING_PUZZLE && ClueInterfaces.of(306) != null &&

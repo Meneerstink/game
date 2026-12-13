@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.birdnests
 
+import gg.rsmod.plugins.content.items.ContainerLoot
 import gg.rsmod.plugins.content.drops.DropTableFactory
 
 /**
@@ -36,31 +37,11 @@ val woodcuttingTable =
 // N113: the nest tables were KILL tables under npc ids 10000-10002 (Astea Frostweb in the drop viewer, boosted like a kill).
 DropTableFactory.register(woodcuttingTable, BIRDS_NEST_DROP_ID, type = gg.rsmod.plugins.content.drops.DropTableType.NEST)
 
-val seedNestTable =
-    DropTableFactory.build {
-        guaranteed {
-            obj(Items.BIRDS_NEST_5075)
-        }
-        main {
-            total(1024)
-            obj(Items.ACORN, slots = 218)
-            obj(Items.APPLE_TREE_SEED, slots = 174)
-            obj(Items.WILLOW_SEED, slots = 147)
-            obj(Items.BANANA_TREE_SEED, slots = 114)
-            obj(Items.ORANGE_TREE_SEED, slots = 87)
-            obj(Items.CURRY_TREE_SEED, slots = 69)
-            obj(Items.MAPLE_SEED, slots = 57)
-            obj(Items.PINEAPPLE_SEED, slots = 42)
-            obj(Items.PAPAYA_TREE_SEED, slots = 34)
-            obj(Items.YEW_SEED, slots = 27)
-            obj(Items.PALM_TREE_SEED, slots = 22)
-            obj(Items.CALQUAT_TREE_SEED, slots = 17)
-            obj(Items.SPIRIT_SEED, slots = 11)
-            obj(Items.MAGIC_SEED, slots = 5)
-        }
-    }
-
-DropTableFactory.register(seedNestTable, 10001, type = gg.rsmod.plugins.content.drops.DropTableType.NEST)
+DropTableFactory.register(
+    { ContainerLoot.seedNest.build(this) },
+    10001,
+    type = gg.rsmod.plugins.content.drops.DropTableType.NEST,
+)
 
 on_item_option(item = Items.BIRDS_NEST_5073, option = "Search") {
     if (player.inventory.isFull) {
@@ -79,22 +60,11 @@ on_item_option(item = Items.BIRDS_NEST_5073, option = "Search") {
     }
 }
 
-val ringNestTable =
-    DropTableFactory.build {
-        guaranteed {
-            obj(Items.BIRDS_NEST_5075)
-        }
-        main {
-            total(100)
-            obj(Items.SAPPHIRE_RING, slots = 40)
-            obj(Items.GOLD_RING, slots = 35)
-            obj(Items.EMERALD_RING, slots = 15)
-            obj(Items.RUBY_RING, slots = 9)
-            obj(Items.DIAMOND_RING, slots = 1)
-        }
-    }
-
-DropTableFactory.register(ringNestTable, 10002, type = gg.rsmod.plugins.content.drops.DropTableType.NEST)
+DropTableFactory.register(
+    { ContainerLoot.ringNest.build(this) },
+    10002,
+    type = gg.rsmod.plugins.content.drops.DropTableType.NEST,
+)
 
 on_item_option(item = Items.BIRDS_NEST_5074, option = "Search") {
     if (player.inventory.isFull) {
@@ -113,54 +83,17 @@ on_item_option(item = Items.BIRDS_NEST_5074, option = "Search") {
     }
 }
 
-// Zamorak egg
-on_item_option(item = Items.BIRDS_NEST, option = "Search") {
-    if (player.inventory.isFull) {
-        player.queue {
-            messageBox("Your inventory is too full to take anything out of the bird's nest.")
+for ((nest, egg) in ContainerLoot.nestEggs) {
+    on_item_option(item = nest, option = "Search") {
+        if (player.inventory.isFull) {
+            player.queue {
+                messageBox("Your inventory is too full to take anything out of the bird's nest.")
+            }
+            return@on_item_option
         }
-        return@on_item_option
-    }
-    if (player.inventory.remove(item = Items.BIRDS_NEST, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) {
-        player.inventory.add(item = Items.BIRDS_NEST_5075)
-        player.inventory.add(item = Items.BIRDS_EGG)
-    }
-}
-
-// Guthix egg
-on_item_option(item = Items.BIRDS_NEST_5071, option = "Search") {
-    if (player.inventory.isFull) {
-        player.queue {
-            messageBox("Your inventory is too full to take anything out of the bird's nest.")
+        if (player.inventory.remove(item = nest, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) {
+            player.inventory.add(item = Items.BIRDS_NEST_5075)
+            player.inventory.add(item = egg)
         }
-        return@on_item_option
-    }
-    if (player.inventory
-            .remove(
-                item = Items.BIRDS_NEST_5071,
-                beginSlot = player.getInteractingItemSlot(),
-            ).hasSucceeded()
-    ) {
-        player.inventory.add(item = Items.BIRDS_NEST_5075)
-        player.inventory.add(item = Items.BIRDS_EGG_5078)
-    }
-}
-
-// Saradomin egg
-on_item_option(item = Items.BIRDS_NEST_5072, option = "Search") {
-    if (player.inventory.isFull) {
-        player.queue {
-            messageBox("Your inventory is too full to take anything out of the bird's nest.")
-        }
-        return@on_item_option
-    }
-    if (player.inventory
-            .remove(
-                item = Items.BIRDS_NEST_5072,
-                beginSlot = player.getInteractingItemSlot(),
-            ).hasSucceeded()
-    ) {
-        player.inventory.add(item = Items.BIRDS_NEST_5075)
-        player.inventory.add(item = Items.BIRDS_EGG_5077)
     }
 }

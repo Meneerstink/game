@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.activity.toa
 
 import gg.rsmod.game.message.impl.LocAnimMessage
 import gg.rsmod.plugins.api.ext.playSound
-import gg.rsmod.plugins.content.activity.toa.core.ToaLoot
 import gg.rsmod.plugins.content.activity.toa.core.ToaLootItems
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.DynamicObject
@@ -150,7 +149,7 @@ class ToaScene(private val raid: ToaRaid) {
                 raid.players().forEach { it.message("<col=ef1020>$name</col> found something special: <col=ef1020>$itemName</col>") }
             }
             sound(5925, 0) // toa_loot_inv_01
-            animate(44935, LOOT, unique?.let { DISPLAY[osrsUnique(it)] } ?: 9508)
+            animate(44935, LOOT, unique?.let { DISPLAY[ToaLootItems.uniqueOsrsId(it.id)] } ?: 9508)
             sarcophagus = Sarcophagus.READY
         }
     }
@@ -168,10 +167,8 @@ class ToaScene(private val raid: ToaRaid) {
         raid.players().forEach { it.write(LocAnimMessage(obj, anim)) }
     }
 
-    private fun osrsUnique(item: ToaRewardItem): Int? =
-        ToaLoot.Unique.values().firstOrNull { ToaLootItems.local(it.osrsItem) == item.id }?.osrsItem
-
-    private fun unique(reward: ToaPersonalReward): ToaRewardItem? = reward.items.firstOrNull { osrsUnique(it) != null }
+    private fun unique(reward: ToaPersonalReward): ToaRewardItem? =
+        reward.items.firstOrNull { ToaLootItems.uniqueOsrsId(it.id) != null }
 
     /** OpenRune ToaRewardScript.openChest: an emptied chest only says so. */
     private fun showOrEmpty(player: Player): Boolean {

@@ -61,6 +61,21 @@ class LootTrackerTests {
     }
 
     @Test
+    fun `an already announced raid unique can be tracked without another chat message`() {
+        val p = player()
+        val said = mutableListOf<String>()
+        every { p.write(*anyVararg<gg.rsmod.game.message.Message>()) } answers {
+            firstArg<Array<gg.rsmod.game.message.Message>>().forEach { (it as? gg.rsmod.game.message.impl.MessageGameMessage)?.let { m -> said += m.message } }
+        }
+        val items = listOf(Item(536, 1))
+
+        repeat(2) { LootTracker.raid(p, "Tombs of Amascut", "toa:unique", items, announceValue = false) }
+
+        assertTrue(said.none { "worth around" in it })
+        assertEquals(listOf("loot|Tombs of Amascut|-1|1|536,1,1000,0"), sent.filter { it.startsWith("loot|") })
+    }
+
+    @Test
     fun `an event is one record without a level`() {
         val p = player()
         LootTracker.event(p, "Barrows", listOf(Item(536, 1)))

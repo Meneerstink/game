@@ -16,11 +16,11 @@ import java.util.concurrent.TimeUnit
  * OSRS item id ([compute]) and swaps them into [OsrsGuidePrices.book]. The result is stored in `data/ge/osrs-prices.json` so a restart
  * keeps it. A failed fetch keeps the previous prices - never 0, never the cache value for everything.
  *
- * The API needs a descriptive User-Agent with contact (wiki rule: python-requests, curl and the default Java agent are blocked).
+ * The API needs a descriptive User-Agent (wiki rule: python-requests, curl and the default Java agent are blocked).
  */
 object OsrsPriceSync : KLogging() {
     const val API = "https://prices.runescape.wiki/api/v2/osrs"
-    const val USER_AGENT = "78legacy RSPS GE price sync - play.78legacy.com (contact: a.benmimun@gmail.com)"
+    const val USER_AGENT = "item-price-sync/1.0 (daily price list refresh)"
     const val STORED = "data/ge/osrs-prices.json"
     const val INTERVAL_MS = 24L * 60 * 60 * 1000
 

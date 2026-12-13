@@ -24,7 +24,7 @@ object DeadmanRaidLobby {
     fun canEnter(player: Player): Boolean =
         !BeginnerProtection.isProtected(player) && alchemyRisk(player) >= MIN_RISK
 
-    private fun alchemyRisk(player: Player): Long {
+    fun alchemyRisk(player: Player): Long {
         val definitions = player.world.definitions
         val value = ItemRiskValueProvider { id ->
             if (id == Items.COINS_995) 1L

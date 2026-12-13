@@ -1,14 +1,18 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.wilderness.FountainOfRune
 import gg.rsmod.plugins.content.areas.wilderness.bosses.VolcanicForge
+import gg.rsmod.plugins.content.items.armor.BarrowsRepair
+import gg.rsmod.plugins.content.items.armor.CombatPoints
 import gg.rsmod.plugins.content.items.forging.AnvilForging
 import gg.rsmod.plugins.content.items.osrs.BarkArmour
 import gg.rsmod.plugins.content.items.pestle_and_mortar.PestleAndMortarData
 import gg.rsmod.plugins.content.magic.BonesToFruit
 import gg.rsmod.plugins.content.magic.jewelleryenchanting.EnchantmentData
 import gg.rsmod.plugins.content.objs.watersource.WaterContainerData
+import gg.rsmod.plugins.content.quests.foundation.extra.ScorpionCatcher
 
 /**
  * GE-HUIS-OPLADEN (2026-12-12): goods made better at a place in the world (a fountain, an anvil, an altar, a tap) or with a pestle, outside
@@ -41,6 +45,26 @@ object GeStationRoutes {
         for (ward in VolcanicForge.Ward.values()) make(ward.ward, *ward.shards.map { it to 1 }.toTypedArray())
         for (water in WaterContainerData.values) make(water.resultItem, water.startItem to 1)
         for (grind in PestleAndMortarData.values) make(grind.result, grind.source to 1)
+        for ((staff, mystic) in ScorpionCatcher.STAVES) {
+            make(mystic, staff to 1, Items.COINS_995 to ScorpionCatcher.ENCHANT_COST)
+        }
+        // These repeatable dialogue sales are outside the shop registry. Karim charges 1 gp and
+        // Captain Shanks can charge as little as 20 gp, below Seravel's fixed price of 25 gp.
+        make(Items.KEBAB, Items.COINS_995 to 1)
+        make(Items.SHIP_TICKET, Items.COINS_995 to 20)
+        // Brother Jered and Father Aereck bless these items for free.
+        make(Items.HOLY_SYMBOL, Items.UNBLESSED_SYMBOL to 1)
+        make(Items.RING_OF_DEVOTION, Items.CLAY_RING to 1)
+
+        // GE-HUIS-OPLADEN/03: broken Barrows and Moon pieces bought from the house, repaired at the cheapest place (the armour stand of a
+        // player-owned house with the highest Smithing level) and sold whole paid 267k for five platebodies.
+        for (chain in CombatPoints.chains) {
+            if (chain.coinsPerPoint <= 0 || chain.unused < 0) continue
+            for (used in chain.ids() - chain.unused) {
+                val cost = CombatPoints.repairCost(Item(used))
+                if (cost > 0) make(chain.unused, used to 1, Items.COINS_995 to BarrowsRepair.standCost(cost, BarrowsRepair.MAX_STAND_LEVEL))
+            }
+        }
 
         // items/osrs/masori_fortify.plugin.kts
         make(Items.MASORI_MASK_F, Items.MASORI_MASK to 1, Items.ARMADYLEAN_PLATE to 1)

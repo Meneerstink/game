@@ -28,4 +28,7 @@ object ToaLootItems {
 
     fun local(osrsItem: Int): Int? =
         EARLIER_IMPORTS[osrsItem] ?: ToaIds.item(osrsItem) ?: osrsItem.takeIf { it < SHARED_BELOW }
+
+    fun uniqueOsrsId(localItem: Int): Int? =
+        ToaLoot.Unique.values().firstOrNull { local(it.osrsItem) == localItem }?.osrsItem
 }

@@ -38,6 +38,7 @@ class BloodEssenceTests {
     @Test
     fun `activation consumes one item and respects inventory space and duplicates`() {
         inventory[0] = Item(BloodEssence.INACTIVE, 2)
+        assertEquals(-1, BloodEssence.activeCharges(player))
         for (slot in 1 until inventory.capacity) inventory[slot] = Item(Items.BRONZE_SWORD)
         BloodEssence.activate(player, 0)
         assertEquals(2, inventory[0]?.amount)
@@ -49,6 +50,7 @@ class BloodEssenceTests {
         assertEquals(1, inventory.getItemCount(BloodEssence.INACTIVE))
         assertEquals(1, inventory.getItemCount(BloodEssence.ACTIVE))
         assertEquals(1000, inventory[1]?.getAttr(CHARGES))
+        assertEquals(1000, BloodEssence.activeCharges(player))
 
         inventory[1] = Item(Items.BRONZE_SWORD)
         BloodEssence.activate(player, 0)

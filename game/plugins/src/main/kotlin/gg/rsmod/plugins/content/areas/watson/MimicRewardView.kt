@@ -17,8 +17,6 @@ object MimicRewardView {
             DropSources.Line(key, local, DropSources.itemName(player.world, local), quantity.toString(), chance, chance)
         } ?: error("CLUE Mimic viewer asset $osrs not imported")
         val guaranteed = mutableListOf(line(table.plank, 1, 1.0, "mimic:plank"))
-        val case = ClueContainers.cases.single { it.tier == null }
-        if (!ClueContainers.opened(player, case)) guaranteed += line(case.osrs, 1, 1.0, "mimic:case")
         val bonus = table.rows.map { row ->
             line(row.osrs, if (row.scales) row.maximum * rolls / table.attempts else row.maximum, row.chance(failures), "mimic:bonus:${row.osrs}")
         }

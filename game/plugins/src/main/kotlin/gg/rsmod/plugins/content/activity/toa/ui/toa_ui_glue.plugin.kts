@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.activity.toa.ui
 import gg.rsmod.plugins.content.activity.toa.ToaRewards
 import gg.rsmod.plugins.content.activity.toa.ToaSupplies
 import gg.rsmod.plugins.content.activity.toa.ToaUi
+import gg.rsmod.plugins.content.activity.toa.core.ToaLootItems
 
 // N462: the ported OSRS ToA windows on the raid's UI seams (ToaUi). Each one only when its window is imported (data/cfg/toa/interfaces.tsv);
 // otherwise the raid keeps its chatbox fallback (ToaUi defaults).
@@ -43,9 +44,13 @@ if (ToaInterfaces.of(ToaInterfaces.REWARDS) != null) {
             }
             Unit
         }
-        gg.rsmod.plugins.content.mechanics.hud.LootTracker.raid(player, "Tombs of Amascut", "toa:$token",
-            items().map { (id, amount) -> gg.rsmod.game.model.item.Item(id, amount) })
-        ToaRewardsUi.open(player, items(), onItem) { action ->
+        val rewards = items()
+        gg.rsmod.plugins.content.mechanics.hud.LootTracker.raid(
+            player, "Tombs of Amascut", "toa:$token",
+            rewards.map { (id, amount) -> gg.rsmod.game.model.item.Item(id, amount) },
+            announceValue = rewards.none { (id, _) -> ToaLootItems.uniqueOsrsId(id) != null },
+        )
+        ToaRewardsUi.open(player, rewards, onItem) { action ->
             when (action) {
                 ToaRewardsUi.Action.TAKE -> ToaRewards.take(player, expectedToken = token)
                 ToaRewardsUi.Action.BANK -> ToaRewards.take(player, toBank = true, expectedToken = token)

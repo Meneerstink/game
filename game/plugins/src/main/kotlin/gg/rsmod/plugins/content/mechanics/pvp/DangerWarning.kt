@@ -104,6 +104,7 @@ object DangerWarning {
     ) {
         if (active) {
             player.attr[ENABLED] = true
+            player.attr.remove(gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING)
         } else {
             player.attr.remove(ENABLED)
         }

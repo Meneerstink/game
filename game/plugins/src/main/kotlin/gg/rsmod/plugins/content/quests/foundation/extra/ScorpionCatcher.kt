@@ -85,6 +85,7 @@ object ScorpionCatcher : ShortQuest(
         return true
     }
 
+    const val ENCHANT_COST = 40_000
     val STAVES = listOf(Items.AIR_BATTLESTAFF to Items.MYSTIC_AIR_STAFF, Items.WATER_BATTLESTAFF to Items.MYSTIC_WATER_STAFF,
         Items.EARTH_BATTLESTAFF to Items.MYSTIC_EARTH_STAFF, Items.FIRE_BATTLESTAFF to Items.MYSTIC_FIRE_STAFF)
 
@@ -95,7 +96,7 @@ object ScorpionCatcher : ShortQuest(
         val pair = STAVES.getOrNull(choice - 1) ?: return
         val p = task.player
         if (!p.inventory.contains(pair.first)) { p.message("Bring the elemental battlestaff you want enchanted."); return }
-        if (!ExtraQuests.take(p, Items.COINS_995, 40_000)) return
+        if (!ExtraQuests.take(p, Items.COINS_995, ENCHANT_COST)) return
         p.inventory.remove(pair.first)
         p.inventory.add(pair.second, 1)
     }

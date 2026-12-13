@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.items
 
-import gg.rsmod.plugins.content.drops.DropTableBuilder
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
 import gg.rsmod.util.Misc.formatWithIndefiniteArticle
@@ -34,27 +33,8 @@ on_item_option(item = Items.CASKET, option = "open") {
     }
 }
 
-val table = DropTableFactory
-val casketRewards =
-    table.build {
-        main {
-            total(128)
-            obj(Items.COINS_995, quantity = 20, slots = 10)
-            obj(Items.COINS_995, quantity = 40, slots = 10)
-            obj(Items.COINS_995, quantity = 80, slots = 10)
-            obj(Items.COINS_995, quantity = 160, slots = 10)
-            obj(Items.COINS_995, quantity = 320, slots = 10)
-            obj(Items.COINS_995, quantity = 640, slots = 10)
-
-            obj(Items.UNCUT_SAPPHIRE, slots = 32)
-            obj(Items.UNCUT_EMERALD, slots = 16)
-            obj(Items.UNCUT_RUBY, slots = 8)
-            obj(Items.UNCUT_DIAMOND, slots = 2)
-
-            obj(Items.COSMIC_TALISMAN, slots = 8)
-            obj(Items.LOOP_HALF_OF_A_KEY, slots = 1)
-            obj(Items.TOOTH_HALF_OF_A_KEY, slots = 1)
-        }
-    }
-
-table.register(casketRewards, Items.CASKET, type = DropTableType.CHEST)
+DropTableFactory.register(
+    { ContainerLoot.casket.build(this) },
+    Items.CASKET,
+    type = DropTableType.CHEST,
+)

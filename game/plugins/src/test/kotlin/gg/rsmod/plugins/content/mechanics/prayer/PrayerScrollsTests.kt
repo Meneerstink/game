@@ -3,6 +3,9 @@ package gg.rsmod.plugins.content.mechanics.prayer
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.VarbitDef
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
@@ -59,12 +62,54 @@ class PrayerScrollsTests {
         assertTrue(chest in 900..1100, "about 1000 in 10,000: $chest")
     }
 
+    @Test
+    fun `Deadeye and Mystic Vigour replace Eagle Eye and Mystic Might for good once their scroll is read`() {
+        PrayerScrolls.Upgrade.values().forEach { upgrade ->
+            val p = player(defence = 1)
+            val before = upgrade.prayer.level
+            p.skills.setBaseLevel(Skills.PRAYER, upgrade.level - 1)
+            p.inventory.add(upgrade.scroll, 2)
+            assertFalse(PrayerScrolls.learn(p, upgrade), "one level short")
+            assertEquals(2, p.inventory.getItemCount(upgrade.scroll))
+            assertEquals(before, PrayerScrolls.levelOf(p, upgrade.prayer))
+            assertEquals(upgrade.prayer.named, PrayerScrolls.nameOf(p, upgrade.prayer))
+            assertEquals(0.0, PrayerScrolls.upgradeDefence(p))
+
+            p.skills.setBaseLevel(Skills.PRAYER, upgrade.level)
+            assertTrue(PrayerScrolls.learn(p, upgrade))
+            assertEquals(1, p.inventory.getItemCount(upgrade.scroll), "one scroll is used up")
+            assertTrue(PrayerScrolls.upgraded(p, upgrade.prayer))
+            assertEquals(upgrade.level, PrayerScrolls.levelOf(p, upgrade.prayer))
+            assertEquals(upgrade.named, PrayerScrolls.nameOf(p, upgrade.prayer))
+            assertFalse(PrayerScrolls.learn(p, upgrade), "already learned: the scroll stays")
+            assertEquals(1, p.inventory.getItemCount(upgrade.scroll))
+
+            val other = PrayerScrolls.Upgrade.values().first { it != upgrade }
+            assertFalse(PrayerScrolls.upgraded(p, other.prayer), "the other prayer needs its own scroll")
+            every { p.varps } returns VarpSet((0..6000).toSet())
+            assertEquals(0.0, PrayerScrolls.upgradeDefence(p), "no Defence while the prayer is off")
+            every { p.varps } returns VarpSet((0..6000).toSet()).also { set ->
+                val bit = DEFINITIONS.get(VarbitDef::class.java, upgrade.prayer.varbit)
+                set.setBit(bit.varp, bit.startBit, bit.endBit, 1)
+            }
+            assertEquals(0.05, PrayerScrolls.upgradeDefence(p), "+5 % Defence while it is on")
+        }
+    }
+
+    @Test
+    fun `the two new scrolls never come out of the old scroll roll`() {
+        PrayerScrolls.Upgrade.values().forEach { assertFalse(it.scroll in PrayerScrolls.SCROLLS) }
+    }
+
     private fun player(defence: Int): Player {
         val p = mockk<Player>(relaxed = true)
         val skills = SkillSet(maxSkills = 25)
         skills.setBaseLevel(Skills.DEFENCE, defence)
         every { p.skills } returns skills
         every { p.attr } returns AttributeMap()
+        val world = mockk<World>(relaxed = true)
+        every { world.definitions } returns DEFINITIONS
+        every { p.world } returns world
         every { p.inventory } returns ItemContainer(DEFINITIONS, INVENTORY_KEY)
         return p
     }
