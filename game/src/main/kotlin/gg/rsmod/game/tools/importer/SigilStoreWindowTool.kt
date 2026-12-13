@@ -29,6 +29,7 @@ object SigilStoreWindowTool {
     const val EXPANDED_FRAME = COMPACT_FRAME + 1
     const val FILTER_LIST = EXPANDED_FRAME + 1
     const val FILTER_FIRST = FILTER_LIST + 4
+    const val BUY_LABEL = FILTER_FIRST + FILTERS
     const val CLICK = 1
     const val ITEM = 11
     const val NAME = 12
@@ -74,7 +75,11 @@ object SigilStoreWindowTool {
                 layer(if (expanded) EXPANDED_LAYER else COMPACT_LAYER, card(expanded, index), false)
                 parts.forEachIndexed { part, r ->
                     out += source[Dmm2WindowPort.REWARD_FIRST + part].clone().also {
-                        p16(it, 4, r.x - 3); p16(it, 6, r.y - 3); p16(it, 8, r.w); p16(it, 10, r.h); p16(it, 16, parent)
+                        // Owner photo: one closed line around a card. The outline (part 0) takes the whole card; the nine-slice edge
+                        // sprites (parts 2..9) draw dashes over it in this client, so they stay hidden.
+                        val box = if (part == 0) card(expanded, 0) else r
+                        p16(it, 4, box.x - 3); p16(it, 6, box.y - 3); p16(it, 8, box.w); p16(it, 10, box.h); p16(it, 16, parent)
+                        if (part in 2..9) it[HIDDEN_BYTE] = 1
                     }
                 }
             }
@@ -95,6 +100,10 @@ object SigilStoreWindowTool {
             out += encode(C(out.size, 4, 2, 2 + row * FILTER_ROW, 4, FILTER_ROW, FILTER_LIST, 1, 0, 0, 0, false, font = font, text = "",
                 lineHeight = 16, alignX = 1, alignY = 1, shadow = true, colour = ORANGE, ops = listOf("Select")))
         }
+        // OSRS draws 'Buy' above the button from a script in holder 25 (owner photo); last id, so no other component moves.
+        check(out.size == BUY_LABEL)
+        out += encode(C(out.size, 4, 0, 4, 0, 18, 24, 1, 0, 0, 0, false, font = font, text = "Buy", lineHeight = 16,
+            alignX = 1, alignY = 1, shadow = true, colour = ORANGE))
         return out
     }
 
@@ -130,7 +139,11 @@ object SigilStoreWindowTool {
         val mutations = try {
             val source = (0..Dmm2WindowPort.INFO_FRAME_CLOSE).map { requireNotNull(library.data(3, SOURCE, it)) { "Missing $SOURCE:$it" } }
             println("hooks moved to the copy: ${source.count { !ownIds(it).contentEquals(it) }} components")
-            build(source).mapIndexed { file, bytes -> CacheMutation(3, INTERFACE_ID, file, bytes, "sigil store $INTERFACE_ID:$file") }
+            // The window is made by this tool only, so an earlier version of it in the cache may be replaced.
+            build(source).mapIndexed { file, bytes ->
+                CacheMutation(3, INTERFACE_ID, file, bytes, "sigil store $INTERFACE_ID:$file",
+                    expectedCurrentSha1 = library.data(3, INTERFACE_ID, file)?.let(CacheItemProbeTool::sha1))
+            }
         } finally {
             library.close()
         }
