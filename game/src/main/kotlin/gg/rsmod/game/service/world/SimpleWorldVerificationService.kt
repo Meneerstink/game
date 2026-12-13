@@ -18,6 +18,7 @@ class SimpleWorldVerificationService(
     exceptionFile: File = File(RspsPaths.data("cfg/ip_exceptions.toml")),
     private val bannedAddresses: BannedAddresses = BannedAddresses.world,
     private val bannedMachines: BannedMachines = BannedMachines.world,
+    private val alerts: StaffAlerts = StaffAlerts.world,
 ) : WorldVerificationService {
     private val ipExceptions = loadExceptions(exceptionFile)
 
@@ -33,17 +34,21 @@ class SimpleWorldVerificationService(
             world.getPlayerForName(client.username) != null -> LoginResultType.ALREADY_ONLINE
             // PawnList.add starts at index 1. Index 0 is reserved.
             world.players.count() >= world.players.capacity - 1 -> LoginResultType.WORLD_FULL
-            exceedsMultilogLimit(world, client) -> LoginResultType.MAX_PLAYERS
-            else -> null
+            else ->
+                multilogLimit(world, client)?.let { shared ->
+                    alerts.multilogRefused(world, client, shared)
+                    LoginResultType.MAX_PLAYERS
+                }
         }
 
     /**
+     * What [client] shares with two accounts that are already online, or null when it may log in.
      * LoginWorker checks and registers in the same game-thread job. Registered avatars keep their
      * slots until logout removes them, including during a Deadman disconnect hold.
      */
-    private fun exceedsMultilogLimit(world: World, client: Client): Boolean {
-        val ip = client.ipAddress ?: return false
-        if (isExempt(client, ip)) return false
+    private fun multilogLimit(world: World, client: Client): String? {
+        val ip = client.ipAddress ?: return null
+        if (isExempt(client, ip)) return null
         val uid = Uid192.parse(client.uuid)
         var sameIp = 0
         var sameUid = 0
@@ -51,10 +56,10 @@ class SimpleWorldVerificationService(
             if (player !is Client) continue
             val connectedIp = player.ipAddress ?: continue
             if (isExempt(player, connectedIp)) continue
-            if (connectedIp == ip && ++sameIp >= 2) return true
-            if (uid != null && player.uuid == uid && ++sameUid >= 2) return true
+            if (connectedIp == ip && ++sameIp >= 2) return "IP address"
+            if (uid != null && player.uuid == uid && ++sameUid >= 2) return "PC"
         }
-        return false
+        return null
     }
 
     private fun isExempt(client: Client, ip: InetAddress): Boolean =

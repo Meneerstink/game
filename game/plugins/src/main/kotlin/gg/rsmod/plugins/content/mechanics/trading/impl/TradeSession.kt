@@ -437,6 +437,17 @@ class TradeSession(
             )
         }
 
+        // AC-4: who gave what to whom.
+        gg.rsmod.game.service.log.ActivityLog.let { log ->
+            log.write(
+                "TRADE",
+                "account" to log.quoted(player),
+                "gave" to log.items(container.filterNotNull()),
+                "partner" to log.quoted(partner),
+                "partnerGave" to log.items(partnerSession.container.filterNotNull()),
+            )
+        }
+
         // Finalise the trade session
         finalise(player)
         finalise(partner)

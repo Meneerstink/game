@@ -216,6 +216,9 @@ class LoginService(
                 client.write(UpdateUid192Message(uid))
             }
             client.channel.flush()
+            // After the server may have handed out the PC code, so a first login is linked too.
+            gg.rsmod.game.service.world.LinkedAccounts.world.record(client.username, client.ipAddress, client.uuid)
+            gg.rsmod.game.service.log.ActivityLog.login(client)
         }
     }
 

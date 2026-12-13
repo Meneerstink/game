@@ -55,7 +55,7 @@ class StaffCommandsTests {
     @Test
     fun `only admins can ban and jail`() {
         val bindings = literalBindings()
-        listOf("mute", "unmute", "kick", "teleto", "teletome").forEach {
+        listOf("mute", "unmute", "kick", "teleto", "teletome", "linked").forEach {
             assertEquals(Privilege.MOD_POWER, bindings[it], it)
         }
         listOf("home", "helios", "crown", "teleport", "ban", "unban", "jail", "unjail", "ipban", "unipban", "pcban", "unpcban")

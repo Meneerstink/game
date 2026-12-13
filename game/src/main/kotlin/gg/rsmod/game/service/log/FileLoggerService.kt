@@ -19,7 +19,7 @@ class FileLoggerService : LoggerService {
 
     // Implement Service interface methods
     override fun init(server: Server, world: World, serviceProperties: ServerProperties) {
-        // No initialization needed for Log4j
+        ActivityLog.start()
     }
 
     override fun postLoad(server: Server, world: World) {
@@ -31,7 +31,7 @@ class FileLoggerService : LoggerService {
     }
 
     override fun terminate(server: Server, world: World) {
-        // Perform cleanup operations here
+        ActivityLog.stop()
     }
 
     // Implement LoggerService methods
@@ -69,11 +69,11 @@ class FileLoggerService : LoggerService {
     }
 
     override fun logItemDrop(player: Player, item: Item, slot: Int) {
-        // Do nothing
+        ActivityLog.write("DROP", "account" to ActivityLog.quoted(player), "item" to "${item.id}x${item.amount}", "at" to at(player))
     }
 
     override fun logItemPickUp(player: Player, item: Item) {
-        // Do nothing
+        ActivityLog.write("PICKUP", "account" to ActivityLog.quoted(player), "item" to "${item.id}x${item.amount}", "at" to at(player))
     }
 
     override fun logNpcKill(player: Player, npc: Npc) {
@@ -81,7 +81,7 @@ class FileLoggerService : LoggerService {
     }
 
     override fun logPlayerKill(killer: Player, killed: Player) {
-        // Do nothing
+        ActivityLog.write("KILL", "killer" to ActivityLog.quoted(killer), "killed" to ActivityLog.quoted(killed), "at" to at(killed))
     }
 
     override fun logPlayerDeath(
@@ -134,4 +134,6 @@ class FileLoggerService : LoggerService {
     override fun logEvent(pawn: Pawn, event: Event) {
         // Do nothing
     }
+
+    private fun at(player: Player): String = "${player.tile.x},${player.tile.z},${player.tile.height}"
 }

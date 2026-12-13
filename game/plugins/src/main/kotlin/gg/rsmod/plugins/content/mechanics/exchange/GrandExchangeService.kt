@@ -387,10 +387,24 @@ class GrandExchangeService(
             val fills = GrandExchangeBook.match(offers, offer, buyLedger, ::taxPerItem, ::houseQuote)
             // Audit E-01: house fills never move the guide price.
             fills.filter { !it.fromSystem }.forEach { recordTrade(itemId, it) }
+            logFills(itemId, fills)
             save()
             return offer to fills
         } finally {
             lock.unlock()
+        }
+    }
+
+    /** AC-4: who bought from whom; the house is the side of a fill without an offer. */
+    private fun logFills(
+        itemId: Int,
+        fills: List<GeFill>,
+    ) {
+        val log = gg.rsmod.game.service.log.ActivityLog
+
+        fun account(offerId: Long?): String = offers.firstOrNull { it.id == offerId }?.let { log.quoted(it.username) } ?: "house"
+        fills.forEach {
+            log.write("GE", "buyer" to account(it.buyOfferId), "seller" to account(it.sellOfferId), "item" to "${itemId}x${it.quantity}", "each" to it.unitPrice)
         }
     }
 
@@ -431,6 +445,7 @@ class GrandExchangeService(
                 if (offer.status != OfferStatus.ACTIVE || offer.remaining <= 0) return@forEach
                 val matched = GrandExchangeBook.match(offers, offer, buyLedger, ::taxPerItem, ::houseQuote)
                 matched.filter { !it.fromSystem }.forEach { recordTrade(offer.itemId, it) }
+                logFills(offer.itemId, matched)
                 fills += matched
             }
             if (fills.isNotEmpty()) save()

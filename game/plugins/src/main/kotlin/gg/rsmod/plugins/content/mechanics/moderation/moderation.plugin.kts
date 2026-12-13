@@ -8,6 +8,7 @@ import gg.rsmod.game.model.priv.Punishments
 import gg.rsmod.game.plugin.Plugin
 import gg.rsmod.game.service.world.BannedAddresses
 import gg.rsmod.game.service.world.BannedMachines
+import gg.rsmod.game.service.world.LinkedAccounts
 import gg.rsmod.game.service.world.BannedPlayers
 import gg.rsmod.net.codec.login.Uid192
 import gg.rsmod.plugins.api.ext.closeInterface
@@ -209,6 +210,36 @@ on_command("unban", Privilege.ADMIN_POWER) {
     } else {
         player.message("$name is not banned.")
     }
+}
+
+// ---- Linked accounts (AC-4) -----------------------------------------------------------------------------------------
+
+val LINKED_SHOWN = 20
+
+/** Names and what they share; the address and PC code themselves stay in the server files. */
+on_command("linked", Privilege.MOD_POWER) {
+    val name = player.getCommandArgs().joinToString(" ").replace('_', ' ').trim()
+    if (name.isEmpty()) {
+        player.message("Usage: ::linked <player>")
+        return@on_command
+    }
+    // A higher rank's accounts are not shown to a lower one.
+    fun outranks(account: String): Boolean = (Moderation.offlinePrivilegeId(account) ?: 0) > player.privilege.id
+    if (!LinkedAccounts.world.isKnown(name) || outranks(name)) {
+        player.message("No login is recorded for $name.")
+        return@on_command
+    }
+    Moderation.log(player, "linked", name)
+    val links = LinkedAccounts.world.of(name).filterNot { outranks(it.name) }
+    player.message(
+        if (links.isEmpty()) "$name shares no IP address or PC with another account." else "Accounts linked to $name: ${links.size}.",
+    )
+    links.take(LINKED_SHOWN).forEach { link ->
+        val shared = listOfNotNull(if (link.sameIp) "same IP address" else null, if (link.samePc) "same PC" else null).joinToString(" and ")
+        val online = if (world.getPlayerForName(link.name) != null) " (online)" else ""
+        player.message("<col=ff981f>${link.name}</col>$online: $shared")
+    }
+    if (links.size > LINKED_SHOWN) player.message("...and ${links.size - LINKED_SHOWN} more.")
 }
 
 // ---- IP ban (Novite: use the target's connected address; no offline save lookup) -------------------------------------

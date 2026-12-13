@@ -823,6 +823,12 @@
   usage: "::jail <player>"
   description: "Send a player to jail; they cannot teleport or walk out."
   example: "::jail anudd"
+- name: linked
+  rank: moderator
+  category: info
+  usage: "::linked <player>"
+  description: "List the accounts that logged in from the same IP address or PC as a player."
+  example: "::linked anudd"
 - name: kick
   rank: moderator
   category: punish

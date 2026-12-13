@@ -1,5 +1,7 @@
 package gg.rsmod.game.service.world
 
+import gg.rsmod.game.message.Message
+import gg.rsmod.game.message.impl.MessageGameMessage
 import gg.rsmod.game.model.PawnList
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Client
@@ -9,7 +11,9 @@ import gg.rsmod.game.service.login.LoginService
 import gg.rsmod.game.service.login.LoginServiceRequest
 import gg.rsmod.net.codec.login.LoginRequest
 import gg.rsmod.net.codec.login.LoginResultType
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
 import io.netty.channel.Channel
@@ -60,6 +64,30 @@ class MultilogLimitTests {
         assertEquals(LoginResultType.MAX_PLAYERS, fixture.join(third))
         fixture.players.remove(first)
         assertNull(fixture.join(third))
+    }
+
+    @Test
+    fun `online staff get one red line per refused account, players none`() {
+        var now = 0L
+        val fixture = Fixture(SimpleWorldVerificationService(alerts = StaffAlerts { now }))
+        val mod = client("test-staff", ip = "192.0.2.30", rank = Privilege(1, 0, "Moderator", setOf(Privilege.MOD_POWER)))
+        val first = client("test-one")
+        val third = client("test-three")
+        listOf(mod, first, client("test-two")).forEach { assertNull(fixture.join(it)) }
+        val line =
+            MessageGameMessage(
+                type = 0,
+                message = "<col=ff0000>[Anti-cheat] test-three was refused: already 2 accounts online on the same IP address.",
+                username = null,
+            )
+
+        repeat(2) { assertEquals(LoginResultType.MAX_PLAYERS, fixture.join(third)) }
+        verify(exactly = 1) { mod.write(line) }
+        verify(exactly = 0) { first.write(*anyVararg<Message>()) }
+
+        now = StaffAlerts.REPEAT_MS
+        assertEquals(LoginResultType.MAX_PLAYERS, fixture.join(third))
+        verify(exactly = 2) { mod.write(line) }
     }
 
     @Test
@@ -224,6 +252,7 @@ class MultilogLimitTests {
             every { loginUsername } returns name
             every { privilege } returns rank
             every { uuid } returns uid
+            every { write(*anyVararg<Message>()) } just Runs
         }
     }
 }
