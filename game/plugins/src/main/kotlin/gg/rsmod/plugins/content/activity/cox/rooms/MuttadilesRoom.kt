@@ -183,6 +183,8 @@ class MuttadilesRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(rai
     /** Submerged/emerging it can't be hurt (Wiki: unattackable). */
     override fun incoming(npc: Npc, hit: Hit) {
         if (npc === large && largeState != 2) hit.hitmarks.forEach { it.damage = 0 }
+        // HERCONTROLE-COX/23: a hit from outside the 6 tiles wakes them too - else the small one lets itself be killed without fighting back.
+        if (npc === small && hit.source is Player) woken = true
         if (npc === tree && hit.source is Player) hit.hitmarks.forEach { it.damage = 0 }
     }
 
