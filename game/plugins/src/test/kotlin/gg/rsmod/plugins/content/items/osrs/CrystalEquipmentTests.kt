@@ -143,7 +143,7 @@ class CrystalEquipmentTests {
 
         // "crystal items need to give a warning when your try to revert" (owner instruction) - every Revert path confirms first.
         val crystalPlugin = File("src/main/kotlin/gg/rsmod/plugins/content/items/osrs/crystal.plugin.kts").readText()
-        val revertBlockStart = crystalPlugin.indexOf("REVERT_SEED.forEach")
+        val revertBlockStart = crystalPlugin.indexOf("CrystalEquipment.REVERT_SEED.flatMap")
         val revertAssignment = crystalPlugin.indexOf("player.inventory[slot] = gg.rsmod.game.model.item.Item(seed, 1)")
         val revertConfirm = crystalPlugin.indexOf("options(", revertBlockStart)
         assertTrue(revertBlockStart in 0 until revertConfirm && revertConfirm in 0 until revertAssignment, "armour Revert must ask before executing")
