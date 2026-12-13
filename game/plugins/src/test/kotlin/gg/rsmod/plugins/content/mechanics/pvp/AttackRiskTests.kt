@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.mechanics.pvp
 
 import gg.rsmod.game.GameContext
+import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.LockState
@@ -11,10 +12,10 @@ import gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
-import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.Npc
-import gg.rsmod.game.model.timer.TimerMap
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChest
 import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestIds
 import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestWorld
@@ -29,7 +30,7 @@ import java.lang.ref.WeakReference
 /** DMM-OSRS-GELIJK/49 and /50: PvP risk, retaliation and the Deadman's Chest. */
 class AttackRiskTests {
     private val wild = Tile(3140, 3640, 0)
-    private val definitions = gg.rsmod.game.fs.DefinitionSet()
+    private val definitions = DefinitionSet()
 
     @Test
     fun `below 100k an unprovoked attack is refused, from 100k on it is allowed`() {
@@ -70,7 +71,7 @@ class AttackRiskTests {
         every { definition.width } returns 2
         every { definition.length } returns 1
         for (player in listOf(boundary, outside)) {
-            val worldDefinitions = mockk<gg.rsmod.game.fs.DefinitionSet>()
+            val worldDefinitions = mockk<DefinitionSet>()
             every { worldDefinitions.getNullable(ObjectDef::class.java, DeadmanChestIds.closedLoc) } returns definition
             every { player.world.definitions } returns worldDefinitions
         }
@@ -97,6 +98,7 @@ class AttackRiskTests {
         attrs[DAMAGE_CREDIT_ATTR] = WeakReference(owner)
         every { familiar.attr } returns attrs
         every { familiar.tile } returns wild
+        every { monster.attr } returns AttributeMap()
         assertEquals(AttackRisk.REFUSAL, AttackRisk.refusal(familiar, target) { 99_999L })
         assertNull(AttackRisk.refusal(familiar, target) { 100_000L })
         assertNull(AttackRisk.refusal(monster, target) { error("monsters do not risk items") })
@@ -116,6 +118,7 @@ class AttackRiskTests {
         every { gameContext.home } returns wild
         val world = mockk<World>(relaxed = true)
         every { world.gameContext } returns gameContext
+        every { world.definitions } returns definitions
         val player = mockk<Player>(relaxed = true)
         every { player.world } returns world
         every { player.tile } returns tile
