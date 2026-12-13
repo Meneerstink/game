@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from unittest.mock import patch
 
-from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, expect_sound, fixed_issue, target_point, unexpected_noop, window_findings
+from tl_b import FIXED_COMMENT, SCENARIOS, LogWatch, activity_summary, expect_sound, fixed_issue, osrs_layout, target_point, unexpected_noop, window_findings
 
 
 def widget(comp, **changes):
@@ -40,6 +40,15 @@ class TargetRulesTest(unittest.TestCase):
 
 
 class WindowRulesTest(unittest.TestCase):
+    def test_osrs_layout_centers_relative_to_parent_and_skips_hidden_children(self):
+        root = {"id": 0, "parent": -1, "type": 0, "x": 0, "y": 0, "w": 120, "h": 80, "xmode": 1, "ymode": 1}
+        child = {"id": 1, "parent": 0, "type": 4, "x": 4, "y": 6, "w": 60, "h": 12, "ymode": 2}
+        hidden = child | {"id": 2, "hidden": True}
+        nested = child | {"id": 3, "parent": 2}
+        visible, skipped = osrs_layout([root, child, hidden, nested], (200, 120))
+        self.assertEqual([(row["id"], row["x"], row["y"]) for row in visible], [(0, 40, 20), (1, 44, 82)])
+        self.assertEqual(skipped, 0)
+
     def test_detects_text_overflow_and_overlap(self):
         first = widget(2, layer=42 * 65536, item=-1, click=False)
         second = widget(3, layer=42 * 65536, item=-1, click=False)

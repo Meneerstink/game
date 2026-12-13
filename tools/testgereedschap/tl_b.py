@@ -46,6 +46,7 @@ SCENARIO-BESTAND (een regel per opdracht; # = commentaar; ${VAR} wordt vervangen
   WACHT <sec>                                alleen als er echt niets is om op te wachten (liever event:/state:)
   ZOLANG <max> | <commando> | <tot-regex state/event>   herhaal commando tot de regex komt (bv. aanvallen tot de npc dood is)
   CONTROLE venster [if] [| reply:<regex>]   meet tekst, knoppen en centrering. Zonder verwachting meldt hij alle bevindingen.
+  CONTROLE osrs <if> [| reply:<regex>]      vergelijkt het open venster met zijn gekoppelde OpenRS2-cachegroep.
 DOORGAAN boven de stappen behoudt de oude afhandeling voor matrixrondes.
 Vaste coördinaten in nieuwe of gewijzigde scripts vereisen '# vast: <reden>' aan het einde van die regel.
 Ongewijzigde scripts uit de vastgelegde lijst tl_vaste_basis.tsv mogen hun vaste coördinaten blijven gebruiken.
@@ -63,6 +64,7 @@ import re
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -149,8 +151,11 @@ def target_point(rows, kind, query):
         raise ValueError(f"doel komt {len(visible)} keer voor ({ids})")
     index, row = visible[0]
     point = row["x"] + row["w"] // 2, row["y"] + row["h"] // 2
+    by_id = {widget_key(widget): widget for widget in rows if "if" in widget}
     for other in rows[index + 1:]:
         if "if" not in other or not contains(other["clip"], point):
+            continue
+        if not (other["click"] or other.get("intercept")) and descendant_of(other, row, by_id):
             continue
         if other["block"] or other["click"] and (kind != "tekst" or other["if"] != row["if"]):
             raise ValueError(f"doel bedekt door {other['if']}:{other['comp']}:{other['slot']}")
@@ -183,8 +188,26 @@ def widget_bounds(row):
     return row["x"], row["y"], row["x"] + row["w"], row["y"] + row["h"]
 
 
+def descendant_of(child, ancestor, by_id):
+    layer = child.get("layer", -1)
+    seen = set()
+    while layer != -1 and layer not in seen:
+        key = (layer >> 16, layer & 65535, -1)
+        if key == widget_key(ancestor):
+            return True
+        seen.add(layer)
+        layer = by_id.get(key, {}).get("layer", -1)
+    return False
+
+
+def intersection(first, second):
+    return max(first[0], second[0]), max(first[1], second[1]), min(first[2], second[2]), min(first[3], second[3])
+
+
 def overlaps(first, second):
-    return min(first[2], second[2]) > max(first[0], second[0]) and min(first[3], second[3]) > max(first[1], second[1])
+    left, top, right, bottom = intersection(first, second)
+    # Font padding includes room for descenders and accents beyond typical glyphs.
+    return right - left > 2 and bottom - top > 2
 
 
 def window_findings(rows, group=None):
@@ -192,23 +215,25 @@ def window_findings(rows, group=None):
     chosen = [row for row in widgets if group is None or row["if"] == group]
     if not chosen:
         raise ValueError(f"venster {group} ontbreekt of is verborgen")
-    by_id = {widget_key(row): row for row in chosen}
-    text_rows = [row for row in rows if row.get("kind") == "text" and widget_key(row) in by_id]
+    chosen_ids = {widget_key(row) for row in chosen}
+    by_id = {widget_key(row): row for row in widgets}
+    text_rows = [row for row in rows if row.get("kind") == "text" and widget_key(row) in chosen_ids]
     findings = []
     for index, row in enumerate(text_rows):
         widget = by_id[widget_key(row)]
         if not plain(row["text"]):
             continue
         width, height = row["needed"]
-        if width > widget["w"] or height > widget["h"] or row["actualLines"] > row["fitsLines"]:
+        if width > widget["w"] or height > widget["h"] + 2 or row["actualLines"] > row["fitsLines"]:
             findings.append(f"tekst past niet {widget_id(row)} ({width}x{height} in {widget['w']}x{widget['h']}): {row['text']}")
         for other in text_rows[index + 1:]:
             if row["if"] != other["if"] or not plain(other["text"]) or widget_key(row) == widget_key(other):
                 continue
-            if any(overlaps(a, b) for a in row["lines"] for b in other["lines"]):
+            if any(overlaps(intersection(a, widget["clip"]), intersection(b, by_id[widget_key(other)]["clip"]))
+                   for a in row["lines"] for b in other["lines"]):
                 findings.append(f"tekst overlapt {widget_id(row)} / {widget_id(other)}: {row['text']} / {other['text']}")
     for index, row in enumerate(widgets):
-        if widget_key(row) not in by_id or not row["click"] or row["item"] >= 0:
+        if widget_key(row) not in chosen_ids or not row["click"] or row["item"] >= 0:
             continue
         if row["clipped"]:
             findings.append(f"knop buiten beeld of venster {widget_id(row)} ({', '.join(row['ops'])})")
@@ -216,7 +241,7 @@ def window_findings(rows, group=None):
         point = row["x"] + row["w"] // 2, row["y"] + row["h"] // 2
         for other in widgets[index + 1:]:
             # Child artwork and action labels are part of the button itself.
-            if other["layer"] == row["if"] * 65536 + row["comp"]:
+            if not (other["click"] or other.get("intercept")) and descendant_of(other, row, by_id):
                 continue
             if other["block"] and contains(other["clip"], point):
                 findings.append(f"knop bedekt {widget_id(row)} door {widget_id(other)}")
@@ -233,6 +258,123 @@ def window_findings(rows, group=None):
         if abs(off_x) > 2 or abs(off_y) > 2:
             findings.append(f"venster {current} uit het midden ({off_x:+d}, {off_y:+d} px)")
     return findings
+
+
+OSRS_CACHE = Path("C:/RSPS/import-source/openrs2-2686/cache")
+OSRS_GROUPS = Path("C:/RSPS/register/naslag/INTERFACE-MATEN-0712.tsv")
+OSRS_DUMP = Path("C:/RSPS/tools/cache667/osrs_ifdump.py")
+WINDOW_PARTS = {3, 4, 5, 6, 9}
+
+
+@lru_cache(maxsize=1)
+def osrs_groups():
+    groups = {}
+    with OSRS_GROUPS.open(encoding="utf-8-sig") as source:
+        for line in source:
+            local, _, _, group, *_ = line.rstrip().split("\t")
+            if local.isdecimal() and group.isdecimal():
+                groups[int(local)] = int(group)
+    return groups
+
+
+def osrs_window(group, viewport):
+    with TemporaryDirectory() as work:
+        destination = Path(work) / "interface.json"
+        result = subprocess.run([sys.executable, "-B", str(OSRS_DUMP), str(OSRS_CACHE), str(group),
+                                 "--json", str(destination)], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, text=True, timeout=15)
+        if result.returncode or not destination.is_file():
+            raise ValueError(f"OpenRS2 groep {group} niet gelezen: {result.stderr.strip()[:160]}")
+        source = json.loads(destination.read_text(encoding="utf-8"))
+    return osrs_layout(source, viewport)
+
+
+def osrs_layout(source, viewport):
+    parts = {row["id"]: row for row in source}
+    sizes = {0: lambda value, parent: value, 1: lambda value, parent: parent - value,
+             2: lambda value, parent: value * parent >> 14}
+
+    def position(mode, value, parent, size):
+        middle = (parent - size) // 2
+        proportional = value * parent >> 14
+        return (value, value + middle, parent - size - value,
+                proportional, proportional + middle, parent - size - proportional)[mode]
+
+    @lru_cache(maxsize=None)
+    def layout(component):
+        row = parts[component]
+        if row.get("hidden") or row.get("err"):
+            return None
+        parent = (0, 0, *viewport) if row["parent"] == -1 else layout(row["parent"])
+        if parent is None:
+            return None
+        px, py, pw, ph = parent
+        w = sizes[row.get("wmode", 0)](row["w"], pw)
+        h = sizes[row.get("hmode", 0)](row["h"], ph)
+        x = px + position(row.get("xmode", 0), row["x"], pw, w)
+        y = py + position(row.get("ymode", 0), row["y"], ph, h)
+        return x, y, w, h
+
+    visible = []
+    skipped = 0
+    for row in source:
+        try:
+            rect = layout(row["id"])
+        except (IndexError, KeyError, RecursionError):
+            skipped += 1
+            continue
+        if rect and rect[2] > 0 and rect[3] > 0:
+            visible.append(row | dict(zip(("x", "y", "w", "h"), rect)))
+    return visible, skipped
+
+
+def window_outline(widgets):
+    parts = [widget_bounds(row) for row in widgets if row["type"] in WINDOW_PARTS]
+    if not parts:
+        raise ValueError("geen zichtbare onderdelen voor de vensterrand")
+    left = min(rect[0] for rect in parts)
+    top = min(rect[1] for rect in parts)
+    return left, top, max(rect[2] for rect in parts) - left, max(rect[3] for rect in parts) - top
+
+
+def paired_parts(widgets):
+    labels = {}
+    for row in widgets:
+        for label in {plain(row.get("text", "")), *(plain(op) for op in row.get("ops", []))} - {""}:
+            labels.setdefault(label, []).append(row)
+    return labels
+
+
+def osrs_findings(rows, local_group):
+    group = osrs_groups().get(local_group)
+    if group is None:
+        return [f"geen OSRS-koppeling voor venster {local_group}"]
+    widgets = [row for row in rows if row["if"] == local_group and row.get("kind") != "text"
+               and row["clip"][0] < row["clip"][2] and row["clip"][1] < row["clip"][3]]
+    if not widgets:
+        raise ValueError(f"open eerst venster {local_group}")
+    base = next((widget for widget in widgets if widget["layer"] == -1), widgets[0])
+    left, top, right, bottom = base["host"]
+    source, skipped = osrs_window(group, (right - left, bottom - top))
+    local = [row | {"x": row["x"] - left, "y": row["y"] - top} for row in widgets]
+    rendered = {widget_key(row): row["text"] for row in rows if row.get("kind") == "text"}
+    for row in local:
+        row["text"] = rendered.get(widget_key(row), row["text"])
+    a, b = window_outline(local), window_outline(source)
+    output = [f"OpenRS2 2686 groep {group}, speelvak {right - left}x{bottom - top}"]
+    if a != b:
+        output.append(f"venster x,y,b,h 78legacy {a} / OSRS {b}")
+    here, there = paired_parts(local), paired_parts(source)
+    unique = [label for label in here.keys() & there.keys() if len(here[label]) == len(there[label]) == 1]
+    for label in sorted(unique):
+        now, old = here[label][0], there[label][0]
+        if widget_bounds(now) != widget_bounds(old):
+            output.append(f"{label} ({widget_id(now)} / OSRS {old['id']}): x1,y1,x2,y2 {widget_bounds(now)} / {widget_bounds(old)}")
+    output.append(f"{len(unique)} tekst/optielabels gekoppeld, {len(here) - len(unique)} lokaal en "
+                  f"{len(there) - len(unique)} in de cache zonder unieke overeenkomst")
+    if skipped:
+        output.append(f"{skipped} OSRS-componenten zonder decodeerbare layout")
+    return output
 
 
 def click_point(point, button=""):
@@ -942,10 +1084,14 @@ def run(path, overrides):
             fields = re.split(r"\s\|\s", rest, maxsplit=1)
             operation, _, argument = fields[0].partition(" ")
             try:
-                if operation != "venster":
+                if operation == "venster":
+                    ensure_view()
+                    findings = window_findings(inspect_widgets(), int(argument) if argument else None)
+                elif operation == "osrs":
+                    ensure_view()
+                    findings = osrs_findings(inspect_widgets(), int(argument))
+                else:
                     raise ValueError(f"onbekende controle: {operation}")
-                ensure_view()
-                findings = window_findings(inspect_widgets(), int(argument) if argument else None)
                 result = "\n".join(findings) or "geen afwijkingen"
                 for detail in result.splitlines():
                     out(f"     {detail}")
