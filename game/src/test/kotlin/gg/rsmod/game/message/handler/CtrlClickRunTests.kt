@@ -33,6 +33,7 @@ class CtrlClickRunTests {
     ): Int {
         val start = Tile(3222, 3218)
         val p = Client(EmbeddedChannel(), world)
+        p.gameSystem = mockk(relaxed = true)
         p.loginUsername = "ctrlclick"
         p.username = "ctrlclick"
         p.tile = start
