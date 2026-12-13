@@ -33,10 +33,7 @@ PrayerScrolls.Upgrade.values().forEach { upgrade ->
             if (options("Learn ${upgrade.named}", "Cancel", title = "This will consume the scroll") != 1) return@queue
             if (PrayerScrolls.learn(player, upgrade)) {
                 PrayerScrolls.syncUnlocks(player)
-                // The book is drawn when the tab opens (clientscript 1237), so the new name and icon need a fresh tab, and the client
-                // must have the unlock varbit by then: without the flush it arrives after the open and the old cell stays.
-                player.flushVarpsNow()
-                player.openInterface(gg.rsmod.plugins.api.InterfaceDestination.PRAYER_TAB)
+                redrawPrayerBook(player)
                 player.playSound(Sfx.TRAILBLAZER_UNLOCK_POWER)
                 itemMessageBox("You study the scroll and learn a new prayer: <col=8b0000>${upgrade.named}</col>", item = upgrade.scroll)
             }
@@ -47,11 +44,16 @@ PrayerScrolls.Upgrade.values().forEach { upgrade ->
 // N358: the prayer book keeps Rigour and Augury grey until their scroll is read.
 on_login {
     PrayerScrolls.syncUnlocks(player)
-    // The tab of this login is drawn before the unlock varbits arrive: draw it again a tick later for who learned one.
-    if (PrayerScrolls.Upgrade.values().any { it.learned(player) }) {
-        player.world.queue {
-            wait(1)
-            if (player.isOnline) player.openInterface(gg.rsmod.plugins.api.InterfaceDestination.PRAYER_TAB)
-        }
+    if (PrayerScrolls.Upgrade.values().any { it.learned(player) }) redrawPrayerBook(player)
+}
+
+/**
+ * Draws the cells of the book again: clientscript 1237 on 271:8, as the tab's own scripts call it. A tick later, because the client
+ * applies a varp only after the packets it came with: a script or a tab opened in the same tick still reads the old unlock varbit.
+ */
+fun redrawPrayerBook(player: Player) {
+    player.world.queue {
+        wait(1)
+        if (player.isOnline) player.runClientScript(1237, (271 shl 16) or 8)
     }
 }
