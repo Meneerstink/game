@@ -108,6 +108,16 @@ class CrystalColoursTests {
         }
     }
 
+    @Test
+    fun `coloured armour without a charge count becomes the inactive piece of the same colour`() {
+        CrystalColours.Clan.values().forEach { clan ->
+            CrystalEquipment.ARMOUR.forEach { piece ->
+                assertEquals(clan.items[piece.inactive], ChargedItems.unchargedFor(clan.items.getValue(piece.active)), "$clan ${piece.active}")
+            }
+        }
+        assertNull(ChargedItems.unchargedFor(Items.BOW_OF_FAERDHINEN_C_ITHELL), "the corrupted bow stays charged permanently")
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
 
