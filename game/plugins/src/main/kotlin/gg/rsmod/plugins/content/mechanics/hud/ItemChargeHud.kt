@@ -7,7 +7,7 @@ import gg.rsmod.game.model.entity.Player
 /**
  * RUNELITE-PLUGINS-12/24 (nachtrun 06-12): RuneLite Item Charges reads the charges of the ring of forging, binding necklace, bracelet
  * of clay and explorer's ring from chat messages (ItemChargePlugin, ItemWithConfig) because it cannot see the server. Here the server
- * owns those counters (all per player, as OSRS), so it sends them: `chg|<forging>|<binding>|<clay>|<explorer alchs left>`, only when
+ * owns those counters (all per player, as OSRS), so it sends them: `chg|<forging>|<binding>|<clay>|<explorer alchs left>|<active blood essence, -1 = none>`, only when
  * one changed. The client draws them on the item like the other charges (RspsItemCharges; settings showRingOfForgingCount,
  * showBindingNecklaceCharges, showBraceletOfClayCharges, showExplorerRingCharges). Maxima as RuneLite: 140 / 16 / 28 / 30.
  */
@@ -20,6 +20,7 @@ object ItemChargeHud {
             gg.rsmod.plugins.content.skills.runecrafting.BindingNecklace.usesLeft(player),
             gg.rsmod.plugins.content.skills.mining.BraceletOfClay.charges(player),
             gg.rsmod.plugins.content.diaries.DiaryItems.explorerAlchLeft(player),
+            gg.rsmod.plugins.content.skills.runecrafting.BloodEssence.activeCharges(player),
         ).joinToString("|")
 
     fun sync(player: Player) {

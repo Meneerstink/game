@@ -58,5 +58,8 @@ object BloodEssence {
         }
     }
 
+    /** The charges of the active blood essence in the backpack (RuneLite Item Charges), -1 when there is none. */
+    fun activeCharges(player: Player): Int = player.inventory.items.firstOrNull { it?.id == ACTIVE }?.let(::charges) ?: -1
+
     private fun charges(item: Item): Int = (item.getAttr(CHARGES) ?: 0).coerceIn(0, MAX_CHARGES)
 }
