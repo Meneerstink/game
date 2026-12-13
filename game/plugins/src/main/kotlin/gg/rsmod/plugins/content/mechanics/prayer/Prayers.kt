@@ -352,7 +352,7 @@ object Prayers {
         prayer: Prayer,
     ): Boolean {
         // N98: a missing prayer scroll / Defence level goes through the queued path, which shows the refusal box.
-        if (p.lock.delaysPrayer() || (prayer == Prayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(p)) || p.skills.getMaxLevel(Skills.PRAYER) < prayer.level || knightWavesRefusal(p, prayer) != null ||
+        if (p.lock.delaysPrayer() || (prayer == Prayer.PROTECT_ITEM && !ProtectItemDisabled.allowed(p)) || p.skills.getMaxLevel(Skills.PRAYER) < PrayerScrolls.levelOf(p, prayer) || knightWavesRefusal(p, prayer) != null ||
             PrayerScrolls.refusal(p, prayer) != null
         ) {
             return false
@@ -675,10 +675,12 @@ object Prayers {
             return false
         }
 
-        if (p.skills.getMaxLevel(Skills.PRAYER) < prayer.level) {
+        if (p.skills.getMaxLevel(Skills.PRAYER) < PrayerScrolls.levelOf(p, prayer)) {
             p.syncVarp(ACTIVE_PRAYERS_VARP)
             refuseSound(p)
-            p.message(requirementText(p, curse = false, slot = prayer.slot) ?: "You need a Prayer level of at least ${prayer.level} to use ${prayer.named}.")
+            // SPELER-20261210-9/04: the cache line of the slot names Eagle Eye / Mystic Might, not the prayer that replaced it.
+            val cacheText = if (PrayerScrolls.upgraded(p, prayer)) null else requirementText(p, curse = false, slot = prayer.slot)
+            p.message(cacheText ?: "You need a Prayer level of at least ${PrayerScrolls.levelOf(p, prayer)} to use ${PrayerScrolls.nameOf(p, prayer)}.")
             return false
         }
 

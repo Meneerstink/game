@@ -356,7 +356,7 @@ object MagicCombatFormula : CombatFormula {
             // N463 Ruinous Powers: Ancient Will +3 %, Trinitas +2 %, Vaporise +8 % (N496) magic damage.
             gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.getBook(player) == gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.PrayerBook.RUINOUS -> gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.magicDamage(player)
             Prayers.isActive(player, Prayer.MYSTIC_LORE) -> 0.01
-            Prayers.isActive(player, Prayer.MYSTIC_MIGHT) -> 0.02
+            Prayers.isActive(player, Prayer.MYSTIC_MIGHT) -> if (gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgraded(player, Prayer.MYSTIC_MIGHT)) 0.03 else 0.02
             Prayers.isActive(player, Prayer.AUGURY) -> 0.04
             // Owner 2026-10-09: Leech Magic hits like Augury (+4 % magic damage) on top of its +1 Magic level per proc.
             gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.getBook(player) == gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.PrayerBook.ANCIENT &&
@@ -410,7 +410,7 @@ object MagicCombatFormula : CombatFormula {
                 gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.curseBoostMultiplier(player, Skills.MAGIC)
             Prayers.isActive(player, Prayer.MYSTIC_WILL) -> 1.05
             Prayers.isActive(player, Prayer.MYSTIC_LORE) -> 1.10
-            Prayers.isActive(player, Prayer.MYSTIC_MIGHT) -> 1.15
+            Prayers.isActive(player, Prayer.MYSTIC_MIGHT) -> if (gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgraded(player, Prayer.MYSTIC_MIGHT)) 1.18 else 1.15
             Prayers.isActive(player, Prayer.AUGURY) -> 1.25
             else -> 1.0
         }
@@ -431,14 +431,14 @@ object MagicCombatFormula : CombatFormula {
         when {
             gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.getBook(player) == gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.PrayerBook.ANCIENT && !gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.isTurmoilActive(player) ->
                 gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.curseBoostMultiplier(player, Skills.DEFENCE)
-            Prayers.isActive(player, Prayer.THICK_SKIN) -> 1.05
-            Prayers.isActive(player, Prayer.ROCK_SKIN) -> 1.10
-            Prayers.isActive(player, Prayer.STEEL_SKIN) -> 1.15
+            Prayers.isActive(player, Prayer.THICK_SKIN) -> 1.05 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
+            Prayers.isActive(player, Prayer.ROCK_SKIN) -> 1.10 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
+            Prayers.isActive(player, Prayer.STEEL_SKIN) -> 1.15 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
             Prayers.isActive(player, Prayer.CHIVALRY) -> 1.20
             Prayers.isActive(player, Prayer.PIETY) -> 1.25
             Prayers.isActive(player, Prayer.RIGOUR) -> 1.25
             Prayers.isActive(player, Prayer.AUGURY) -> 1.25
-            else -> 1.0
+            else -> 1.0 + gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls.upgradeDefence(player)
         }
 
     private fun getDamageDealMultiplier(pawn: Pawn): Double = pawn.attr[Combat.DAMAGE_DEAL_MULTIPLIER] ?: 1.0
