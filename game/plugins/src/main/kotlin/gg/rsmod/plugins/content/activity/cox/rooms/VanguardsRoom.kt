@@ -47,6 +47,9 @@ class VanguardsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
 
     private fun living() = vanguards.filter { alive(it) }
 
+    /** OSRS video 595L4MEheXc 10:38/11:24/12:07: the bar goes while they crawl to another corner. */
+    override fun hudHidden(npc: Npc): Boolean = stage != Stage.FIGHTING
+
     private fun unbalanced(): Boolean {
         val l = living()
         if (l.size < 2) return false
