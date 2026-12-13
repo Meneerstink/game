@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.mechanics.pvp
 
 import gg.rsmod.game.GameContext
 import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.LockState
@@ -55,6 +56,9 @@ class AttackRiskTests {
         val target = player()
         PvpSkull.markAggression(attacker = attacker, victim = target)
         val coins = gg.rsmod.plugins.api.cfg.Items.COINS_995
+        val worldDefinitions = mockk<DefinitionSet>()
+        every { worldDefinitions.getNullable(ItemDef::class.java, coins) } returns ItemDef(coins).also { it.tradeable = true }
+        every { attacker.world.definitions } returns worldDefinitions
         attacker.inventory[0] = Item(coins, 100_000)
         assertNull(AttackRisk.refusal(attacker, target))
         attacker.inventory[0] = Item(coins, 99_999)
