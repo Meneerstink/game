@@ -64,12 +64,12 @@ object CorruptedWeapons {
         ItemId.GODSWORD.matches(id) -> Items.ARMADYL_GODSWORD
         ItemId.DARK_BOW.matches(id) -> Items.DARK_BOW
         ItemId.VOLATILE.matches(id) -> Items.VOLATILE_NIGHTMARE_STAFF
-        else -> NigelRewardStore.active?.baseItem(Item(id))?.id ?: id
+        else -> DeadmanCosmetics.base(id) ?: id
     }
     fun bowBase(id: Int?): Int? = when {
         ItemId.TWISTED_BOW.matches(id) -> Items.TWISTED_BOW
         ItemId.DARK_BOW.matches(id) -> Items.DARK_BOW
-        else -> id?.let { NigelRewardStore.active?.baseItem(Item(it))?.id ?: it }
+        else -> DeadmanCosmetics.base(id)
     }
     fun isScythe(id: Int?): Boolean = ItemId.SCYTHE.matches(id) || ItemId.SCYTHE_EMPTY.matches(id)
     /** Charged scythe hits a large target up to three times, each independent accuracy, max/2 rounded down at each step. */

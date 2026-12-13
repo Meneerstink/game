@@ -154,7 +154,7 @@ object UntradeableDeathProtection {
         item: Item,
         deepWilderness: Boolean,
     ): UntradeableOutcomeFate {
-        gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.active?.baseItem(item)?.let { return fateOf(definitions, it, deepWilderness) }
+        gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(item)?.let { return fateOf(definitions, it, deepWilderness) }
         if (item.id in ALWAYS_KEPT_PVP) return UntradeableOutcomeFate(UntradeableFate.UNCHANGED, 0L)
         // A pet stays with its owner (owner confirmed 2026-10-04: "pet kept" on a PvP death; OSRS 2026: pets respawn with you).
         if (gg.rsmod.plugins.content.skills.summoning.Pets.isPetItem(item.id)) return UntradeableOutcomeFate(UntradeableFate.UNCHANGED, 0L)
@@ -257,7 +257,7 @@ object UntradeableDeathProtection {
                     DeathContainerSource.EQUIPMENT -> victim.equipment
                 }
             val current = container[slotItem.slot] ?: continue
-            val reclaimItem = gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.active?.baseItem(current) ?: current
+            val reclaimItem = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(current) ?: current
             if (current.id != slotItem.item.id) continue
             applied += outcome
             val replacement: Item? =

@@ -338,6 +338,8 @@ object PvpDeathBreakables {
     fun converts(itemId: Int): Boolean {
         val base = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(itemId)!!
         if (base != itemId) {
+            // An Elven Clan colour is only a look: it converts exactly when the standard item does.
+            if (itemId in gg.rsmod.plugins.content.items.osrs.CrystalColours.BASE) return converts(base)
             val skin = gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.active?.contract?.skins?.firstOrNull { it.cosmetic == itemId }
             // Imbued god capes break/Perdu like their base, handled by UntradeableDeathProtection.
             return skin?.unlock != gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.Reward.CAPE_FABRIC || converts(base)
@@ -470,7 +472,7 @@ object PvpDeathBreakables {
         victim: gg.rsmod.game.model.entity.Player? = null,
     ): List<Item>? {
         val id = item.id
-        gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.active?.baseItem(item)?.let { base -> return killerItems(base, prices, victim) ?: listOf(base) }
+        gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(item)?.let { base -> return killerItems(base, prices, victim) ?: listOf(base) }
         if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(id)) return listOfNotNull(
             gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY_EMPTY.local?.let { Item(it) }, Item(Items.COINS_995, gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.FORTUITY_DEPOSIT))
         if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.matches(id)) return listOfNotNull(gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { Item(it) })

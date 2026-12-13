@@ -557,6 +557,16 @@ object OsrsItemImportTool {
                     Spec(23962), // Crystal shard
                     Spec(25859, noted = true), // Enhanced crystal weapon seed
                 ),
+            // SPELER-20261210-9/03 (owner 2026-12-10 "we missen veel crystal armour en bow of feardhinen color sets"): the Elven Clan
+            // colours of crystal armour (gameval CRYSTAL_*_<CLAN> 27697-27779; Meilyr is the standard colour) and of the corrupted Bow
+            // of Faerdhinen (BOW_OF_FAERDHINEN_INFINITE_<CLAN> 25884-25896; Hefin is the standard colour), with the eight crystals that
+            // recolour them (PRIF_CLAN_CRYSTAL_* 23927-23941). Same classes and worn Check as batch "crystal".
+            "crystal-colours" to
+                (23927..23941 step 2).map { Spec(it) } +
+                (25884..25896 step 2).map { Spec(it, rev667Params = bowfaParams(), weaponType = 16, attackAudio = 1352) } +
+                (27697..27779 step 4).flatMap {
+                    listOf(Spec(it, rev667Params = crystalArmourParams(), rev667StringParams = mapOf(528 to "Check")), Spec(it + 2))
+                },
             // Magic shortbow (i) and the Magic shortbow scroll. The bow follows the 667 Magic shortbow 861 (ItemParamProbeTool
             // 2026-09-14: 686 16, 687 special bar, 23/749/750 = 50 Ranged), weapon type 16, attack audio 2700.
             "msbi" to

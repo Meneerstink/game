@@ -56,7 +56,10 @@ fun crystalCheck(
     }
 }
 
-(CrystalEquipment.INACTIVE_FOR.keys + CrystalEquipment.INACTIVE_FOR.values).forEach { id ->
+/** [ids] and the same items in every Elven Clan colour. */
+fun withColours(ids: Set<Int>): Set<Int> = ids + CrystalColours.BASE.filterValues { it in ids }.keys
+
+withColours(CrystalEquipment.INACTIVE_FOR.keys + CrystalEquipment.INACTIVE_FOR.values).forEach { id ->
     // "crystal shards must be used on it (this can be done before it is inactive as well)".
     on_item_on_item(item1 = Items.CRYSTAL_SHARD, item2 = id) {
         val first = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
