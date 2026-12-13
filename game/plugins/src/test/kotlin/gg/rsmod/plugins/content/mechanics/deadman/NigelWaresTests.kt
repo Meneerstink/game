@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.mechanics.deadman
 
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.content.items.osrs.CrystalColours
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import kotlin.test.Test
@@ -45,5 +46,22 @@ class NigelWaresTests {
         assertEquals(NigelWares.Result.ALREADY_LEARNED, NigelWares.buyScroll(f.player, scroll))
         assertEquals(5_000, points())
         assertEquals(0L, f.count(scroll.scroll))
+    }
+
+    @Test
+    fun `a clan crystal costs 500000 coins from the inventory`() {
+        val clan = CrystalColours.Clan.ITHELL
+        CrystalColours.Clan.values().forEach { f.define(it.crystal) }
+        f.inventory[0] = Item(995, 499_999)
+        assertEquals(NigelWares.Result.NOT_ENOUGH, NigelWares.buyCrystal(f.player, clan))
+        assertEquals(499_999L, f.count(995))
+        (1 until f.inventory.capacity).forEach { f.inventory[it] = Item(scrolls.first().scroll) }
+        f.inventory[0] = Item(995, 500_001)
+        assertEquals(NigelWares.Result.NO_SPACE, NigelWares.buyCrystal(f.player, clan))
+        assertEquals(500_001L, f.count(995))
+        f.inventory[0] = Item(995, 500_000) // a full inventory, but the paid coins free their slot
+        assertEquals(NigelWares.Result.OK, NigelWares.buyCrystal(f.player, clan))
+        assertEquals(0L, f.count(995))
+        assertEquals(1L, f.count(clan.crystal))
     }
 }
