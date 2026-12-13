@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.mechanics.run
 
-import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.attr.HAMSTRING
 import gg.rsmod.game.model.bits.INFINITE_VARS_STORAGE
 import gg.rsmod.game.model.bits.InfiniteVarsType
@@ -60,9 +59,6 @@ object RunEnergy {
 
     fun drain(p: Player) {
         if (p.isRunning() && p.hasMoveDestination()) {
-            if (p.movementQueue.peekLastStep()?.type == MovementQueue.StepType.FORCED_WALK) {
-                return
-            }
             // N463 Ruinous Grace: "When running, Prayer points are drained instead of run energy" - the prayer's own drain is the cost.
             if (!p.hasStorageBit(INFINITE_VARS_STORAGE, InfiniteVarsType.RUN) &&
                 !gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.graceKeepsRunEnergy(p)

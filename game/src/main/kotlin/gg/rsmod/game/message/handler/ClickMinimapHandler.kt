@@ -3,7 +3,6 @@ package gg.rsmod.game.message.handler
 import gg.rsmod.game.message.MessageHandler
 import gg.rsmod.game.message.impl.MoveMinimapClickMessage
 import gg.rsmod.game.message.impl.SetMapFlagMessage
-import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.LAST_KNOWN_RUN_STATE
 import gg.rsmod.game.model.attr.NO_CLIP_ATTR
@@ -48,8 +47,7 @@ class ClickMinimapHandler : MessageHandler<MoveMinimapClickMessage> {
                 wait(3)
                 client.varps.setState(173, client.attr[LAST_KNOWN_RUN_STATE]!!.toInt())
                 client.unlock()
-                val stepType =
-                    if (message.movementType == 1) MovementQueue.StepType.FORCED_RUN else MovementQueue.StepType.NORMAL
+                val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state)
                 val noClip = client.attr[NO_CLIP_ATTR] ?: false
                 client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
                 client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
@@ -63,8 +61,7 @@ class ClickMinimapHandler : MessageHandler<MoveMinimapClickMessage> {
         if (message.movementType == 2 && world.privileges.isEligible(client.privilege, Privilege.ADMIN_POWER)) {
             client.moveTo(message.x, message.z, client.tile.height)
         } else {
-            val stepType =
-                if (message.movementType == 1) MovementQueue.StepType.FORCED_RUN else MovementQueue.StepType.NORMAL
+            val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state)
             val noClip = client.attr[NO_CLIP_ATTR] ?: false
             client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
             client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
