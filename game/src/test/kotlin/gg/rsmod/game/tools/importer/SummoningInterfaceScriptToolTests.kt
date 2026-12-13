@@ -27,9 +27,14 @@ class SummoningInterfaceScriptToolTests {
         val code = ProductionTabClientScriptPatchTool.decode(tab)
         assertTrue(code.none { it.opcode == 42 && it.intOperand == 823 }, "clientscript 1766 still reads VARC 823")
         assertContentEquals(tab, SummoningInterfaceScriptTool.patchTabScript(tab))
-        // The Follower Details branch itself is untouched: summon sprite and label on both panes.
-        assertEquals(1200, code[460].intOperand)
-        assertEquals("Follower Details", code[467].stringOperand)
+        // The first bottom button shows Clan Chat or Follower Details (ClanAccountPolishTool.patchIconScript): icon and label
+        // always belong together, on both panes, and the third button has the other icon.
+        val clanFirst = code[467].stringOperand == BottomTabRowTool.NEW_NAME
+        val first = if (clanFirst) BottomTabRowTool.CLAN_CHAT_ICON else BottomTabRowTool.SUMMONING_ICON
+        val third = if (clanFirst) BottomTabRowTool.SUMMONING_ICON else BottomTabRowTool.CLAN_CHAT_ICON
+        if (!clanFirst) assertEquals(ClanAccountPolishTool.FOLLOWER_DETAILS, code[467].stringOperand)
+        assertEquals(code[467].stringOperand, code[471].stringOperand)
+        assertEquals(listOf(first, first, third, third), listOf(460, 463, 486, 489).map { code[it].intOperand })
     }
 
     @Test
