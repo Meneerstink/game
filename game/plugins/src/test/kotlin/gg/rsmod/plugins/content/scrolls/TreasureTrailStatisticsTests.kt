@@ -15,9 +15,6 @@ class TreasureTrailStatisticsTests {
     private fun count(p: Player, tier: ClueScrollTier, n: Int) {
         p.attr[AttributeKey<Int>(persistenceKey="clue_completions_${tier.name.lowercase()}")]=n
     }
-    private fun unlock(p: Player, flag: String) {
-        p.attr[AttributeKey<Boolean>(persistenceKey="clue_case_$flag")]=true
-    }
     @Test fun `all source rank boundaries include exactly100 in Beginner without overflow`() {
         for ((last,name) in listOf(100L to "Beginner",200L to "Novice",400L to "The Explorer",600L to "Treasure Hunter",
                 1000L to "Expert",1500L to "Elite",2000L to "Master",Long.MAX_VALUE to "Legend")) {
@@ -32,26 +29,16 @@ class TreasureTrailStatisticsTests {
         ClueScrollTier.values().forEach { count(p,it,Int.MAX_VALUE) }
         assertTrue(TreasureTrailStatistics.lines(p).any { "10737418235" in it && "Legend" in it })
     }
-    @Test fun `case progress uses permanent unlocks current counters and only the correct account`() {
-        val a=account();val b=account()
-        count(a,ClueScrollTier.EASY,99)
-        assertEquals(1,TreasureTrailStatistics.remaining(a,ClueScrollTier.EASY))
-        count(a,ClueScrollTier.EASY,100)
-        assertEquals(0,TreasureTrailStatistics.remaining(a,ClueScrollTier.EASY))
-        unlock(a,"easy_minor")
-        assertEquals(100,TreasureTrailStatistics.remaining(a,ClueScrollTier.EASY))
-        unlock(a,"easy_major");unlock(a,"mimic")
-        assertNull(TreasureTrailStatistics.remaining(a,ClueScrollTier.EASY))
-        val rows=TreasureTrailStatistics.lines(a)
-        assertEquals(12,rows.size)
-        assertTrue(rows[6].contains("<col=ffff00>5</col><col=ffffff> scrolls | No more scroll cases"))
-        assertTrue(rows.last().contains(">Obtained</col>"))
-        assertTrue(TreasureTrailStatistics.lines(b).last().contains(">Not obtained</col>"))
-        assertEquals(100,TreasureTrailStatistics.remaining(b,ClueScrollTier.EASY))
-        assertEquals(0,ClueCompletions.get(b,ClueScrollTier.EASY))
-        assertEquals(100,ClueCompletions.get(a,ClueScrollTier.EASY)) // reading does not count a casket
-        assertFalse(rows.any { "Beginner:" in it || "Master:" in it })
+    @Test fun `the board shows five per tier without advertising retired cases`() {
+        val player = account()
+        count(player, ClueScrollTier.EASY, 100)
+        val rows = TreasureTrailStatistics.lines(player)
+        assertEquals(12, rows.size)
+        assertTrue(rows[6].contains("<col=ffff00>5</col><col=ffffff> scrolls"))
+        assertEquals(5, rows.count { "5</col><col=ffffff> scrolls" in it })
+        assertFalse(rows.any { "case" in it.lowercase() })
         assertTrue(rows.any { it.startsWith("<col=ffffff>78:") })
+        assertEquals(100, ClueCompletions.get(player, ClueScrollTier.EASY))
     }
     @Test fun `paper opening writes only this player's12rows and requires the actual UI import`() {
         mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")

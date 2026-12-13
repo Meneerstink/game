@@ -65,9 +65,7 @@ object MimicCaskets {
             return null
         }
         val bonus = catalogue.roll(tier, MimicChallenge.failures(source), random)
-        val extra = bonus.map { Item(ClueItems.local(it.osrs)!!, it.amount) }.toMutableList()
-        val case = ClueContainers.cases.single { it.tier == null }
-        if (!ClueContainers.opened(player, case)) extra += Item(ClueItems.local(case.osrs) ?: return null)
+        val extra = bonus.map { Item(ClueItems.local(it.osrs)!!, it.amount) }
         val plan = ClueCasketRewards.planForPlayer(player, tier, random, MimicChallenge.remaining(source), extra) ?: return null
         return plan.copy(megaRare = plan.megaRare + bonus.filter { it.rare }.map { ClueItems.local(it.osrs)!! })
     }

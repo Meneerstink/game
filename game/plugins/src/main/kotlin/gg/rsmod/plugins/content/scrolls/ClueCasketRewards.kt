@@ -77,7 +77,7 @@ object ClueCasketRewards {
             return null
         }
         val completed = (ClueCompletions.get(player, tier).toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        val sourceExtras = ClueContainers.dueCases(player, tier, completed).toMutableList()
+        val sourceExtras = mutableListOf<Int>()
         val milestone = milestone(tier)
         if (milestone != null && completed >= milestone.first && !ClueContainers.held(player, ClueItems.local(milestone.second) ?: -1)) sourceExtras += milestone.second
         val mapped = sourceExtras.map { osrs ->

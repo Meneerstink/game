@@ -11,13 +11,8 @@ ClueContainers.boxes.forEach { (tier, osrs) ->
         }
     }
 }
-ClueContainers.cases.forEach { case ->
-    ClueItems.local(case.osrs)?.let { id ->
-        set_ground_item_condition(id) {
-            val allowed = !ClueContainers.opened(player, case) && !ClueContainers.held(player, id)
-            if (!allowed) player.message("You've already obtained this scroll case!")
-            allowed
-        }
-        on_item_option(id, "open") { ClueContainers.openCase(player, player.getInteractingItemSlot(), player.getInteractingItem(), case) }
-    }
+ClueContainers.retiredCaseIds.forEach { id ->
+    set_ground_item_condition(id) { false }
 }
+
+on_login { ClueContainers.removeRetiredCases(player) }
