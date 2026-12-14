@@ -9,52 +9,35 @@ import gg.rsmod.plugins.content.skills.farming.data.Patch
 import gg.rsmod.plugins.content.skills.farming.data.npcs.Farmer
 import gg.rsmod.plugins.content.skills.farming.logic.PatchManager
 
+fun quickProtect(player: Player, patch: Patch) {
+    player.queue {
+        val patchManager = player.farmingManager().getPatchManager(patch)
+        if (!patchManager.canProtect()) {
+            chatNpc("Please plant a healthy seed first.")
+            return@queue
+        }
+        val cost = patchManager.state.seed!!.growth.protectionPayment!!
+        val name = player.world.definitions.get(ItemDef::class.java, cost.id).name.lowercase()
+        val option = options(
+            "Ok.",
+            "No thank you.",
+            title = "Pay the farmer ${cost.amount} ${name.pluralSuffix(cost.amount)}?",
+        )
+        if (option != 1) return@queue
+
+        when {
+            !patchManager.hasEnoughItemsToProtect() -> chatNpc("You don't have enough $name!")
+            patchManager.protect() -> chatNpc(
+                *"Thank you, that will do. I will look after your crops for you.".splitForDialogue(),
+            )
+            else -> player.message("Something went wrong here. Please contact the discord.")
+        }
+    }
+}
+
 class FarmerDialogue(
     private val farmer: Farmer,
 ) {
-    fun quickProtect(
-        player: Player,
-        patch: Patch,
-    ) {
-        player.queue {
-            val patchManager = player.farmingManager().getPatchManager(patch)
-            if (!patchManager.canProtect()) {
-                chatNpc("Please plant a healthy seed first.")
-            } else {
-                val cost =
-                    patchManager.state.seed!!
-                        .growth.protectionPayment!!
-                val name =
-                    player.world.definitions
-                        .get(ItemDef::class.java, cost.id)
-                        .name
-                        .lowercase()
-                when (
-                    this.options(
-                        "Ok.",
-                        "No thank you.",
-                        title = "Pay the farmer ${cost.amount} ${name.pluralSuffix(cost.amount)}?",
-                    )
-                ) {
-                    1 -> {
-                        if (!patchManager.hasEnoughItemsToProtect()) {
-                            chatNpc("You don't have enough $name!")
-                        } else {
-                            if (patchManager.protect()) {
-                                chatNpc(
-                                    *"Thank you, that will do. I will look after your crops for you.".splitForDialogue(),
-                                )
-                            } else {
-                                player.message("Something went wrong here. Please contact the discord.")
-                            }
-                        }
-                    }
-                    2 -> Unit
-                }
-            }
-        }
-    }
-
     suspend fun mainChat(it: QueueTask) {
         when (
             it.options(
