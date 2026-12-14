@@ -50,7 +50,12 @@ SpecialAttacks.register(MoonSets.ECLIPSE_ENERGY, Items.ECLIPSE_ATLATL) {
     player.animate(gg.rsmod.plugins.content.items.osrs.OsrsSeq.HUMAN_SPECIAL_ATLATL_01)
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPECIAL_ATLATL_CAST)
     val (minHit, maxHit) = MoonSets.eclipseHit(RangedCombatFormula.getMaxHit(player, victim).toInt(), Burns.consumeRemaining(victim))
-    val landHit = MagicCombatFormula.getAccuracy(player, victim, MoonSets.ECLIPSE_ACCURACY) >= world.randomDouble()
+    val accuracy = MagicCombatFormula.getAccuracy(player, victim, MoonSets.ECLIPSE_ACCURACY)
+    val roll = world.randomDouble()
+    val landHit = accuracy >= roll
+    gg.rsmod.game.model.GearTrace.event("ACCURACY_ROLL", player, victim) {
+        "style=magic chance=$accuracy roll=$roll landed=$landHit multiplier=${MoonSets.ECLIPSE_ACCURACY}"
+    }
     player.dealHit(target = victim, minHit = minHit.toDouble(), maxHit = maxHit.toDouble(), landHit = landHit, delay = 1, hitType = HitType.MAGIC)
         .hit.addAction { victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPECIAL_ATLATL_IMPACT) }
 }

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.combat
 
 import gg.rsmod.game.action.PawnPathAction
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.attr.AGGRESSOR
 import gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
 import gg.rsmod.game.model.attr.FACING_PAWN_ATTR
@@ -407,55 +408,72 @@ suspend fun cycle(it: QueueTask): Boolean {
 
             ruling("allowed")
 
-            if (pawn is Player) {
-                if (target is Npc && Combat.slayerLevelTooLow(pawn, target)) {
-                    pawn.message(Combat.SLAYER_LEVEL_MESSAGE)
-                    Combat.reset(pawn)
-                    return false
-                }
-
-                if (AttackTab.isSpecialEnabled(pawn) &&
-                    pawn.getEquipment(EquipmentType.WEAPON) != null
-                ) {
-                    AttackTab.disableSpecial(pawn)
-                    when (SpecialAttacks.perform(pawn, target, world)) {
-                        SpecialAttacks.Outcome.PERFORMED -> {
-                            SwingAudit.after(pawn, target, "special")
-                            Combat.postAttack(pawn, target)
-                            return true
-                        }
-                        // Audit C-15: a special that could not be performed costs nothing and starts no attack delay; the special
-                        // bar is already off, so the fight simply continues with a normal attack from the next cycle.
-                        SpecialAttacks.Outcome.FAILED -> {
-                            gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.COMBAT) {
-                                "special refused ${pawn.username} weapon=${pawn.getEquipment(EquipmentType.WEAPON)?.id} energy=${gg.rsmod.plugins.content.inter.attack.AttackTab.getEnergy(pawn)} (the reason is the msg line just before)"
-                            }
-                            return true
-                        }
-                        SpecialAttacks.Outcome.NOT_USED -> {}
-                    }
-                }
+            val tracedPlayer = pawn as? Player
+            val special = tracedPlayer != null && AttackTab.isSpecialEnabled(tracedPlayer) &&
+                tracedPlayer.getEquipment(EquipmentType.WEAPON) != null
+            val action = GearTrace.attack(pawn, target, if (special) "special" else "normal") {
+                val spell = pawn.attr[Combat.CASTING_SPELL]
+                val autocast = tracedPlayer?.attr?.get(gg.rsmod.plugins.content.combat.magic.Autocast.AUTO_CAST) == true
+                "class=${strategy.javaClass.simpleName} spell=${spell?.uniqueId} autoCast=$autocast " +
+                    "style=${tracedPlayer?.let(CombatConfigs::getAttackStyle)} energy=${tracedPlayer?.let(AttackTab::getEnergy)}"
             }
-
-            // An attack that throws after its animation, runes and projectile have gone out must still start the attack delay:
-            // without it the next cycle attacked again at once (a crash turned into a 1-tick spam).
+            val previousTrace = GearTrace.switch(action)
             try {
-                if (pawn is Npc && gg.rsmod.plugins.content.combat.attack.NpcAttacks.handles(pawn)) {
-                    // RCV-005: the npc's own attack sections (Void Attack.kt) - style anims, gfx, projectiles,
-                    // sounds, hits and impact effects. No valid section from here: keep approaching.
-                    if (!gg.rsmod.plugins.content.combat.attack.NpcAttacks.attack(pawn, target)) {
-                        return true
+                if (pawn is Player) {
+                    if (target is Npc && Combat.slayerLevelTooLow(pawn, target)) {
+                        pawn.message(Combat.SLAYER_LEVEL_MESSAGE)
+                        Combat.reset(pawn)
+                        return false
                     }
-                } else {
-                    strategy.attack(pawn, target)
-                    SwingAudit.after(pawn, target, strategy.javaClass.simpleName.removeSuffix("CombatStrategy").lowercase())
+
+                    if (AttackTab.isSpecialEnabled(pawn) &&
+                        pawn.getEquipment(EquipmentType.WEAPON) != null
+                    ) {
+                        AttackTab.disableSpecial(pawn)
+                        when (SpecialAttacks.perform(pawn, target, world)) {
+                            SpecialAttacks.Outcome.PERFORMED -> {
+                                GearTrace.resources(pawn, target) { "specialEnergy=${AttackTab.getEnergy(pawn)}" }
+                                SwingAudit.after(pawn, target, "special")
+                                Combat.postAttack(pawn, target)
+                                return true
+                            }
+                            // Audit C-15: a special that could not be performed costs nothing and starts no attack delay; the special
+                            // bar is already off, so the fight simply continues with a normal attack from the next cycle.
+                            SpecialAttacks.Outcome.FAILED -> {
+                                GearTrace.event("REFUSED", pawn, target) { "special energy=${AttackTab.getEnergy(pawn)}" }
+                                gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.COMBAT) {
+                                    "special refused ${pawn.username} weapon=${pawn.getEquipment(EquipmentType.WEAPON)?.id} energy=${gg.rsmod.plugins.content.inter.attack.AttackTab.getEnergy(pawn)} (the reason is the msg line just before)"
+                                }
+                                return true
+                            }
+                            SpecialAttacks.Outcome.NOT_USED -> {}
+                        }
+                    }
                 }
-            } catch (e: Exception) {
+
+                // An attack that throws after its animation, runes and projectile have gone out must still start the attack delay:
+                // without it the next cycle attacked again at once (a crash turned into a 1-tick spam).
+                try {
+                    if (pawn is Npc && gg.rsmod.plugins.content.combat.attack.NpcAttacks.handles(pawn)) {
+                        // RCV-005: the npc's own attack sections (Void Attack.kt) - style anims, gfx, projectiles,
+                        // sounds, hits and impact effects. No valid section from here: keep approaching.
+                        if (!gg.rsmod.plugins.content.combat.attack.NpcAttacks.attack(pawn, target)) {
+                            return true
+                        }
+                    } else {
+                        strategy.attack(pawn, target)
+                        SwingAudit.after(pawn, target, strategy.javaClass.simpleName.removeSuffix("CombatStrategy").lowercase())
+                    }
+                } catch (e: Exception) {
+                    Combat.postAttack(pawn, target)
+                    throw e
+                }
                 Combat.postAttack(pawn, target)
-                throw e
+                GearTrace.resources(pawn, target) { "" }
+                gg.rsmod.plugins.content.areas.godwars.ZilyanaRetarget.swung(pawn)
+            } finally {
+                GearTrace.switch(previousTrace)
             }
-            Combat.postAttack(pawn, target)
-            gg.rsmod.plugins.content.areas.godwars.ZilyanaRetarget.swung(pawn)
         } else {
             Combat.reset(pawn)
             return false

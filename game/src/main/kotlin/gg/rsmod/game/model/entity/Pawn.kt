@@ -382,6 +382,7 @@ abstract class Pawn(
         target: Pawn,
         notifyRefusal: Boolean = true,
     ) {
+        val tracedAttack = GearTrace.intent(this, target, if (notifyRefusal) "attack-request" else "auto-retaliate")
         if (isAlive() && !invisible) {
             // Audit finding 13 (R14.26): refuse the whole attack (either direction) if a
             // registered plugin blocks it - see PluginRepository.canAttack's doc comment.
@@ -394,6 +395,7 @@ abstract class Pawn(
                         "attacker=${(this as? Player)?.username ?: this.toString()} target=${(target as? Player)?.username ?: target.toString()} by=can_attack-plugin"
                     }
                 }
+                GearTrace.refusal(this, target, tracedAttack, "attack-rule")
                 return
             }
 
@@ -417,6 +419,8 @@ abstract class Pawn(
             if (entityType.isPlayer || this is Npc && !world.plugins.executeNpcCombat(this)) {
                 world.plugins.executeCombat(this)
             }
+        } else {
+            GearTrace.refusal(this, target, tracedAttack, "dead or invisible")
         }
     }
 
@@ -427,6 +431,8 @@ abstract class Pawn(
             // A monster focused on an actor can splash the scene, without hurting the director or bystanders.
             if (source?.attr?.get(PHOTO_ACTOR_ATTR) == true || npcTarget?.attr?.get(PHOTO_ACTOR_ATTR) == true) return
         }
+        hit.gearAction = GearTrace.current()
+        GearTrace.event(hit.gearAction, "HIT_QUEUED", this) { "delay=${hit.damageDelay} clientDelay=${hit.clientDelay} splats=${hit.hitmarks}" }
         pendingHits.add(hit)
         if (this is Player && gg.rsmod.game.model.BreachTrace.active()) {
             // Breach conformance trace: every hit a player receives (burn, explosion, stings, flies, specials ...) with its source.
@@ -446,6 +452,7 @@ abstract class Pawn(
     }
 
     fun clearHits() {
+        pendingHits.forEach { GearTrace.event(it.gearAction, "HIT_CLEARED", this) { "clearHits" } }
         pendingHits.clear()
     }
 
@@ -543,6 +550,9 @@ abstract class Pawn(
                          * If the pawn has less than or equal to 0 health,
                          * terminate all queues and begin the death logic.
                          */
+                        GearTrace.event(hit.gearAction, "IMPACT", this, hit.source) {
+                            "type=${hitmark.type} damage=${hitmark.damage} shown=${hitmark.shownDamage} hpBefore=$hp hpAfter=${getCurrentLifepoints()}"
+                        }
                         if (getCurrentLifepoints() <= 0) {
                             invokeHitActions(hit)
                             // A scripted death (the new-player intro's guard scene): the hit takes the bar to 0, the scene plays
@@ -561,12 +571,14 @@ abstract class Pawn(
                         }
                     }
                     invokeHitActions(hit)
+                } else {
+                    GearTrace.event(hit.gearAction, "HIT_CANCELLED", this, hit.source) { "cancel predicate" }
                 }
                 pendingHits.remove(hit)
             }
         }
         if (isDead() && pendingHits.isNotEmpty()) {
-            pendingHits.clear()
+            clearHits()
         }
     }
 
@@ -577,7 +589,7 @@ abstract class Pawn(
      */
     private fun invokeHitActions(hit: Hit) {
         try {
-            hit.invokeActions()
+            GearTrace.within(hit.gearAction) { hit.invokeActions() }
         } catch (e: Throwable) {
             e.rethrowIfFatal()
             pawnCycleLogger.error(e) { "Error in a hit action on $this; the hit itself was applied." }
@@ -907,6 +919,7 @@ abstract class Pawn(
         blockBuffer.animationDelay = delay
         blockBuffer.idleOnly = idleOnly
         addBlock(UpdateBlockType.ANIMATION)
+        GearTrace.event("ANIMATION_QUEUED", this) { "id=$id delay=$delay priority=$priority" }
     }
 
     /** Debug toolkit: the animation this pawn sends this cycle, or -1 when none is pending (swing audits). */
@@ -974,6 +987,7 @@ abstract class Pawn(
         }
         if (slot >= 0) {
             addBlock(gg.rsmod.game.sync.block.GraphicBlock.SLOTS[slot])
+            GearTrace.event("GFX_QUEUED", this) { "id=$id delay=$delay height=$height slot=$slot" }
         }
     }
 

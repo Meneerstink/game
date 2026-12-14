@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.cmd.conformance
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import gg.rsmod.game.RspsPaths
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Client
@@ -20,7 +21,9 @@ import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.inter.attack.AttackTab
+import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
 import java.io.File
+import java.util.concurrent.CompletableFuture
 import kotlin.math.floor
 
 /**
@@ -45,6 +48,9 @@ object EquipmentSuite : Conformance.Suite {
     private const val DUMMY_LIFE = 1_000_000
     private const val STAT_SWINGS = 40
     private const val SHIELD = Items.RUNE_KITESHIELD
+    private val hitmark = Regex("type=(\\d+) dmg=(\\d+)")
+    private val nonAttackHits = setOf(HitType.POISON, HitType.VENOM, HitType.BURN, HitType.DISEASE, HitType.HEAL, HitType.REFLECTED)
+        .map(HitType::id).toSet()
 
     /** Ticks from a melee swing to its hitsplat on this server (OSRS melee hit delay 0), measured on the Abyssal whip. */
     private const val MELEE_BASELINE = 1
@@ -65,15 +71,20 @@ object EquipmentSuite : Conformance.Suite {
         args: List<String>,
     ) {
         val world = run.world
+        val selection = GearSelection(args)
+        val digest = CompletableFuture.supplyAsync { GearCoverage.fingerprint() }
+        val roster = GearInventory.export(run)
+        while (!digest.isDone) wait(1)
+        val output = selection.resume?.let { File(run.dir.parentFile, "gear-checkpoints/$it") } ?: File(run.dir, "gear-checkpoints")
+        val coverage = GearCoverage(output, roster, digest.join())
+        if (selection.inventoryOnly) {
+            coverage.export(run.dir)
+            return
+        }
         val ref = ObjectMapper().readTree(File(REF))["weapons"]
+        val byOsrsId = ref.flatMap { row -> row.path("osrs_ids").map { id -> id.asInt() to row } }.groupBy({ it.first }, { it.second })
         val byName = HashMap<String, JsonNode>()
         ref.forEach { w -> byName.putIfAbsent(w["name"].asText().lowercase(), w); byName.putIfAbsent(w["page"].asText().lowercase(), w) }
-        val opts = args.filter { it.contains('=') }.associate { it.substringBefore('=') to it.substringAfter('=') }
-        val words = args.filter { !it.contains('=') }
-        val kind = words.firstOrNull { it == "armour" || it == "weapons" }
-        // Owner 2026-09-29: a Deadman server - high-level PvP/PvM gear first, the bronze-to-rune tiers are not worth the time.
-        val high = words.contains("high")
-        val filter = words.filter { it != "armour" && it != "weapons" && it != "high" }.joinToString(" ").lowercase()
         val lowTier = Regex("\\b(bronze|iron|steel|black|white|mithril|adamant|rune|runite|wooden|training|oak|willow|maple|yew)\\b", RegexOption.IGNORE_CASE)
         fun isHigh(d: ItemDef): Boolean {
             if (lowTier.containsMatchIn(d.name)) return false
@@ -84,32 +95,29 @@ object EquipmentSuite : Conformance.Suite {
             val defence = listOf("stab_defence_bonus", "slash_defence_bonus", "crush_defence_bonus", "range_defence_bonus", "magic_defence_bonus").maxOf { v(it) }
             return offence >= 65 || v("strength_bonus") >= 40 || v("ranged_strength_bonus") >= 40 || v("magic_damage_bonus") > 0 || defence >= 60
         }
-        val lanes = opts["lanes"]?.toIntOrNull() ?: 8
-        val all =
-            (0 until world.definitions.getCount(ItemDef::class.java)).mapNotNull { id ->
-                val d = runCatching { world.definitions.getNullable(ItemDef::class.java, id) }.getOrNull() ?: return@mapNotNull null
-                if (d.equipSlot < 0 || d.noted || d.isPlaceholder || d.name.isBlank() || d.name == "null") return@mapNotNull null
-                if (kind == "weapons" && d.equipSlot != 3) return@mapNotNull null
-                if (kind == "armour" && d.equipSlot == 3) return@mapNotNull null
-                if (filter.isNotEmpty() && !d.name.lowercase().contains(filter)) return@mapNotNull null
-                if (high && !isHigh(d)) return@mapNotNull null
-                EquipmentReferences.exclusion(d)?.let { reason ->
-                    run.note("excluded ${d.id} ${d.name}: $reason")
-                    return@mapNotNull null
-                }
-                d
-            }
-        val items = all.drop(opts["from"]?.toIntOrNull() ?: 0).take(opts["count"]?.toIntOrNull() ?: Int.MAX_VALUE)
-        run.note("items: ${items.size} (${items.count { it.equipSlot == 3 }} weapons), lanes $lanes, reference rows ${ref.size()}")
+        val selected = roster.filter(selection::matches).mapNotNull { row ->
+            val definition = world.definitions.getNullable(ItemDef::class.java, row.id) ?: return@mapNotNull null
+            if (selection.high && !isHigh(definition)) null else row to definition
+        }.drop(selection.offset)
+        val remaining = selected.asSequence().filterNot { coverage.complete(it.first.id) }.toList()
+        val items = remaining.take(selection.count)
+        val lanes = minOf(items.size, selection.lanes)
+        run.note("equipment selected=${selected.size}, already checkpointed=${selected.size - remaining.size}, this batch=${items.size}, later=${remaining.size - items.size}")
+        if (items.isEmpty()) {
+            coverage.export(run.dir)
+            return
+        }
         // Lanes: each its own arena (32 tiles apart), bot and dummy; a world task per lane works through its share.
         val arenas = ArrayList<Tile>()
         var probe = run.origin.transform(3, 0)
-        while (arenas.size < lanes) {
-            val a = SummoningSuite.arenaFor(run, probe)
-            if (arenas.none { it.isWithinRadius(a, 24) }) arenas += a
-            probe = probe.transform(32, 0)
-            if (arenas.size == 0 && probe.x > run.origin.x + 2000) break
+        repeat(64) {
+            if (arenas.size < lanes) {
+                val a = SummoningSuite.arenaFor(run, probe)
+                if (arenas.none { it.isWithinRadius(a, 24) }) arenas += a
+                probe = probe.transform(32, 0)
+            }
         }
+        require(arenas.isNotEmpty()) { "No equipment test arena found." }
         val done = java.util.concurrent.atomic.AtomicInteger(0)
         val counter = java.util.concurrent.atomic.AtomicInteger(0)
         for ((lane, arena) in arenas.withIndex()) {
@@ -120,20 +128,47 @@ object EquipmentSuite : Conformance.Suite {
             world.queue {
                 try {
                     wait(2)
-                    for (def in share) {
+                    for ((row, def) in share) {
                         if (Conformance.stopRequested) break
-                        val entry = "${if (def.equipSlot == 3) "weapon" else "armour"} ${def.id} ${def.name}"
+                        val entry = "${if (def.equipSlot == 3) "weapon" else "armour"} ${def.id} ${row.name}"
                         val from = world.currentCycle
+                        val firstResult = run.results.size
+                        val botLabel = "W$lane"
+                        val dummyLabel = "D$lane"
                         run.laneStarts[lane] = from
+                        var finished = false
                         try {
-                            item(run, bot, dummy, arena, def, EquipmentReferences.resolve(def.id, def.name, byName), entry, "W$lane", "D$lane")
-                        } catch (e: Throwable) {
+                            val named = EquipmentReferences.resolve(def.id, def.name, byName)
+                            val wiki = when {
+                                named?.path("source")?.asText()?.startsWith("owner (") == true -> named
+                                row.osrsId != null && named?.path("osrs_ids")?.any { it.asInt() == row.osrsId } == true -> named
+                                else -> row.osrsId?.let(byOsrsId::get)?.singleOrNull()
+                            }
+                            when {
+                                RemovedItems.blocksSpawn(def) || row.availability == "SPAWN_BLOCKED" -> {
+                                    run.notTested(entry, "trade and availability", "The 78legacy spawn policy blocks this fixture.")
+                                    wait(1)
+                                }
+                                row.wearability != "EQUIP_CANDIDATE" -> refusal(run, bot, def, row, entry)
+                                else -> item(run, bot, dummy, arena, def, wiki, entry, botLabel, dummyLabel, row)
+                            }
+                            finished = true
+                        } catch (e: Exception) {
                             run.add(Result(entry, "scenario", Verdict.FAIL, "runs to the end", "threw $e"))
+                        } finally {
+                            run.laneStarts.remove(lane)
                         }
-                        run.laneStarts.remove(lane)
-                        run.window(entry, from)
+                        val timeline = run.window(entry, from, setOf(botLabel, dummyLabel))
+                        if (finished && timeline != null) {
+                            val checks = run.results.subList(firstResult, run.results.size).filter { it.entry == entry }
+                            try {
+                                coverage.save(row, checks, timeline, "conformance bots, lane $lane, ticks $from..${world.currentCycle}")
+                            } catch (e: Exception) {
+                                run.add(Result(entry, "save checkpoint", Verdict.FAIL, "saved with evidence", e.toString()))
+                            }
+                        }
                         val n = counter.incrementAndGet()
-                        if (n % 25 == 0) run.progress("equipment $n/${items.size}")
+                        if (n == 1 || n % 25 == 0 || n == items.size) run.progress("equipment $n/${items.size}, last ID ${row.id}")
                     }
                 } finally {
                     done.incrementAndGet()
@@ -141,19 +176,31 @@ object EquipmentSuite : Conformance.Suite {
             }
         }
         while (done.get() < arenas.size) wait(5)
-        listOf(
-            "wield requirements (levels, quests) per item",
-            "set effects (void, barrows, inquisitor, crystal, obsidian, ...)",
-            "passive effects (scythe, twisted bow, fang, lance, salve, slayer helm, ...)",
-            "special attack effects beyond energy (drains, heals, freezes, multi-hit damage modifiers)",
-            "poisoned weapons (p/p+/p++) and venom",
-            "charges and degradation",
-            "enchanted bolt effects",
-            "magic: autocast with every staff, powered staves",
-            "PvP: every weapon against a player, protection prayers",
-            "projectile clipping over obstacles, reach against a moving target",
-            "weapon stand/walk/run animations vs the OSRS/667 render set",
-        ).forEach { run.notTested("equipment", it, "no scenario yet") }
+        coverage.export(run.dir)
+        run.note("gear-coverage.tsv lists executed and open controls for every loaded inventory row; checkpoints: ${output.absolutePath}")
+    }
+
+    private suspend fun QueueTask.refusal(
+        run: Conformance.Run, bot: Client, def: ItemDef, row: GearInventory.Row, entry: String,
+    ) {
+        bot.inventory.removeAll()
+        bot.equipment.removeAll()
+        bot.inventory[0] = Item(def.id)
+        val option = listOf("Wield", "Wear", "Equip", "Hold").firstOrNull { option ->
+            def.inventoryMenu.any { it?.equals(option, ignoreCase = true) == true }
+        }
+        val sent = option?.let { Bots.itemOption(bot, 0, it) } ?: false
+        wait(2)
+        val equipped = (0 until bot.equipment.capacity).any { bot.equipment[it]?.id == def.id }
+        val ref = row.sourceDef
+        val expectsRefusal = row.wearability == "TEMPLATE" || ref != null && !gg.rsmod.game.tools.importer.OsrsEquipmentStatsAudit.osrsWearable(ref)
+        when {
+            option != null && !sent -> run.notTested(entry, "refusal or state transition", "Inventory input could not be dispatched.")
+            expectsRefusal -> run.check(entry, "refusal or state transition", equipped, (row.version ?: "78legacy local template") to false)
+            else -> run.notTested(entry, "refusal or state transition", "Equip outcome=$equipped; the expected state is unsourced.")
+        }
+        bot.inventory.removeAll()
+        bot.equipment.removeAll()
     }
 
     // ---- one item -----------------------------------------------------------------------------------------------------------
@@ -168,14 +215,15 @@ object EquipmentSuite : Conformance.Suite {
         e: String,
         botLabel: String,
         dummyLabel: String,
+        row: GearInventory.Row,
     ) {
         val world = run.world
-        if (ref == null) run.add(Result(e, "reference", Verdict.UNSOURCED, "no OSRS Wiki item of this exact name", "-"))
+        if (ref == null) run.add(Result(e, "reference", Verdict.UNSOURCED, "no unambiguous OSRS Wiki row for the confirmed OSRS ID", "-"))
         val b = ref?.get("bonuses")
         val source = ref?.get("source")?.asText() ?: "wiki"
         reset(bot, arena)
         val wikiSlot = b?.get("equipment_slot")?.asText()
-        val twoHanded = wikiSlot == "2h"
+        val twoHanded = wikiSlot == "2h" || row.sourceDef?.wearPos2 == 5 || row.sourceDef?.wearPos3 == 5
         if (def.equipSlot == 3) bot.equipment[5] = Item(SHIELD)
         // A charged weapon is tested charged (a powered staff's charged id with no charges is its uncharged form - the Trident of
         // the Swamp lane threw "Index -1" when the bare item turned uncharged, DMM run 2026-10-01, X4).
@@ -218,8 +266,11 @@ object EquipmentSuite : Conformance.Suite {
             run.add(Result(e, "equips (level 99 bot)", Verdict.FAIL, "in the equipment", "not equipped; messages: ${said.joinToString(" / ").take(160)}"))
             return
         }
-        run.check(e, "equipment slot", slot, source to wikiSlot?.let { SLOT[it] })
-        if (def.equipSlot == 3) run.check(e, "two-handed removes the shield", bot.equipment[5] == null, source to (twoHanded as Any?).takeIf { wikiSlot != null })
+        val slotReference = if (ref?.path("source")?.asText()?.startsWith("owner (") == true) wikiSlot?.let(SLOT::get)
+            else row.sourceDef?.wearPos1?.takeIf { it >= 0 } ?: wikiSlot?.let(SLOT::get)
+        run.check(e, "equip and slot", slot, (row.version ?: source) to slotReference)
+        if (def.equipSlot == 3) run.check(e, "shield remains or leaves on weapon equip", bot.equipment[5] == null,
+            (row.version ?: source) to twoHanded.takeIf { row.sourceDef != null || wikiSlot != null })
         run.expectTrue(e, "appearance updated on equip", run.recording.of(botLabel, "out").any { it.cycle >= c0 && it.text == "appearance" }, "no appearance block after equipping")
         // Bonuses on the player (all equipment is this item alone, the shield removed for armour-free numbers).
         if (!twoHanded && slot != 5) bot.equipment[5] = null
@@ -338,13 +389,14 @@ object EquipmentSuite : Conformance.Suite {
         bot.resetInteractions()
         Combat.reset(bot)
         wait(6)
-        val splats =
-            run.recording.of(dummyLabel, "out").filter { it.cycle >= c && it.text.startsWith("hits ") }
-                .flatMap { Regex("type=(\\d+) dmg=(\\d+)").findAll(it.text).map { m -> m.groupValues[1].toInt() to m.groupValues[2].toInt() }.toList() }
-                .filter { it.first != HitType.REFLECTED.id }
+        val hits = attackHits(run, dummyLabel, c)
+        val splats = hits.map { it.second }
         val scale = if (bot.getMaximumLifepoints() > 200) 10 else 1
-        run.add(Result(e, "damage sample", Verdict.PASS, "-", "${swings.size} swings, ${splats.size} hitsplats, max ${splats.maxOfOrNull { it.second }}, scale x$scale"))
-        if (b == null || splats.size < 15) return
+        if (splats.size < 15) {
+            run.add(Result(e, "damage sample", Verdict.NOT_TESTED, "at least 15 direct attack hitmarks", "${swings.size} swings, ${splats.size} direct hitmarks"))
+            return
+        }
+        if (b == null) return
         val style = runCatching { CombatConfigs.getAttackStyle(bot).name }.getOrDefault("")
         val styleAtt = if (style.contains("ACCURATE")) 3 else if (style.contains("CONTROLLED")) 1 else 0
         val styleStr = if (style.contains("AGGRESSIVE")) 3 else if (style.contains("CONTROLLED")) 1 else 0
@@ -361,10 +413,10 @@ object EquipmentSuite : Conformance.Suite {
             maxHit = floor(0.5 + effStr * (bot.equipmentBonuses[14] + 64) / 640.0).toInt()
             attBonus = listOf(0, 1, 2).maxOf { bot.equipmentBonuses[it] }
         }
-        val observedMax = splats.maxOf { it.second }
+        val observedMax = splats.max()
         run.expectTrue(e, "max hit never above the OSRS formula (x$scale)", observedMax <= maxHit * scale, "highest $observedMax", "<= ${maxHit * scale} (OSRS max $maxHit with the equipped bonuses, level 99, $style)")
-        val landed = splats.filter { it.second > 0 }
-        if (landed.size >= 20) run.expectTrue(e, "max hit approached", observedMax >= maxHit * scale * 0.75, "highest $observedMax of ${maxHit * scale} over ${landed.size} landed", ">= 75 %")
+        val landed = splats.count { it > 0 }
+        if (landed >= 20) run.expectTrue(e, "max hit approached", observedMax >= maxHit * scale * 0.75, "highest $observedMax of ${maxHit * scale} over $landed landed", ">= 75 %")
         val effAtt = lvl + styleAtt + 8
         val a = effAtt * (attBonus + 64.0)
         val defLvl = dummy.stats.getMaxLevel(if (ranged) gg.rsmod.plugins.api.NpcSkills.DEFENCE else gg.rsmod.plugins.api.NpcSkills.DEFENCE)
@@ -372,13 +424,12 @@ object EquipmentSuite : Conformance.Suite {
         val d = (defLvl + 9) * (defBonus + 64.0)
         val p = if (a > d) 1 - (d + 2) / (2 * (a + 1)) else a / (2 * (d + 1))
         val expectNonZero = p * maxHit / (maxHit + 1.0)
-        val measured = landed.size.toDouble() / splats.size
+        val measured = landed.toDouble() / splats.size
         val sigma = Math.sqrt(expectNonZero * (1 - expectNonZero) / splats.size)
         val ok = Math.abs(measured - expectNonZero) <= 3 * sigma + 0.05
         run.add(Result(e, "accuracy: non-zero hit rate (${splats.size} attacks)", if (ok) Verdict.PASS else Verdict.FAIL, "%.2f (OSRS formula, att roll %.0f vs def roll %.0f)".format(java.util.Locale.ENGLISH, expectNonZero, a, d), "%.2f".format(java.util.Locale.ENGLISH, measured)))
         // Hit delay: ticks from the swing animation to the dummy's hitsplat at this distance.
-        val delays =
-            swings.mapNotNull { s -> run.recording.of(dummyLabel, "out").firstOrNull { it.cycle >= s && it.text.startsWith("hits ") }?.cycle?.minus(s) }
+        val delays = swings.mapNotNull { s -> hits.firstOrNull { it.first >= s }?.first?.minus(s) }
         val dist = SummoningSuite.gap(bot.tile, 1, dummy.tile, dummy.getSize())
         val common = delays.groupBy { it }.maxByOrNull { it.value.size }?.key
         // The hitsplat goes out on the tick after the damage tick here: OSRS melee (delay 0) measures 1 (whip 4151). Ranged is
@@ -531,14 +582,17 @@ object EquipmentSuite : Conformance.Suite {
         while (t++ < 120) {
             keep(bot, dummy)
             wait(1)
-            if (run.recording.of(botLabel, "out").count { it.cycle >= c && it.text.startsWith("hits ") } >= STAT_SWINGS) break
+            if (attackHits(run, botLabel, c).size >= STAT_SWINGS) break
         }
         dummy.resetInteractions()
         Combat.reset(dummy)
         bot.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 0)
-        val splats = run.recording.of(botLabel, "out").filter { it.cycle >= c && it.text.startsWith("hits ") }.flatMap { damages(it.text) }
-        run.add(Result(e, "defence sample (dummy attacking)", Verdict.PASS, "-", "${splats.size} attacks, ${splats.count { it > 0 }} landed"))
-        if (ref == null || splats.size < 20) return
+        val splats = attackHits(run, botLabel, c).map { it.second }
+        if (splats.size < 20) {
+            run.add(Result(e, "defence sample", Verdict.NOT_TESTED, "at least 20 direct attack hitmarks", "${splats.size} direct hitmarks"))
+            return
+        }
+        if (ref == null) return
         // Man attacks with crush? The npc's attack style decides the defence bonus; the stab/slash/crush maximum is the bound.
         val attLvl = dummy.stats.getMaxLevel(gg.rsmod.plugins.api.NpcSkills.ATTACK)
         val a = (attLvl + 9) * (dummy.equipmentBonuses.getOrElse(0) { 0 } + 64.0)
@@ -678,6 +732,14 @@ object EquipmentSuite : Conformance.Suite {
 
     private fun idOf(text: String): Int = Regex("\\bid=(-?\\d+)").find(text)?.groupValues?.get(1)?.toInt() ?: -1
 
-    private fun damages(text: String): List<Int> = Regex("dmg=(\\d+)").findAll(text).map { it.groupValues[1].toInt() }.toList()
+    private fun attackHits(run: Conformance.Run, label: String, from: Int): List<Pair<Int, Int>> =
+        run.recording.of(label, "out")
+            .filter { it.cycle >= from && it.text.startsWith("hits ") }
+            .flatMap { event ->
+                hitmark.findAll(event.text)
+                    .filter { it.groupValues[1].toInt() !in nonAttackHits }
+                    .map { event.cycle to it.groupValues[2].toInt() }
+                    .toList()
+            }
 
 }

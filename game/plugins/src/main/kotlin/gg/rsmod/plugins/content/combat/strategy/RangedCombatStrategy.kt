@@ -410,7 +410,11 @@ object RangedCombatStrategy : CombatStrategy {
             }
         val accuracy = formula.getAccuracy(pawn, target, fuseFactor)
         val maxHit = formula.getMaxHit(pawn, target)
-        val landHit = accuracy >= world.randomDouble()
+        val accuracyRoll = world.randomDouble()
+        val landHit = accuracy >= accuracyRoll
+        gg.rsmod.game.model.GearTrace.event("ACCURACY_ROLL", pawn, target) {
+            "style=ranged chance=$accuracy roll=$accuracyRoll landed=$landHit"
+        }
         val hitDelay =
             if (firedBlowpipe) {
                 BlowpipeCombat.hitDelay(pawn.tile.getDistance(target.tile), special = false)
@@ -509,8 +513,11 @@ object RangedCombatStrategy : CombatStrategy {
         // Serpentine helm: a chance to envenom on every successful hit, whatever the style (SerpentineHelm).
         if (pawn is Player && landHit) pawnHit.hit.addAction { gg.rsmod.plugins.content.items.osrs.SerpentineHelm.rollVenom(pawn, target) }
         // Eclipse moon armour set effect: a successful eclipse atlatl attack has a 20 % chance to start a burn (MoonSets, Burns).
-        if (pawn is Player && landHit && gg.rsmod.plugins.content.items.osrs.MoonSets.eclipseBurnActive(pawn) &&
-            world.randomDouble() < gg.rsmod.plugins.content.items.osrs.MoonSets.BURN_CHANCE
+        if (pawn is Player && gg.rsmod.plugins.content.items.osrs.MoonSets.rollEclipseBurn(pawn, landHit) {
+                val roll = world.randomDouble()
+                gg.rsmod.game.model.GearTrace.event("ECLIPSE_PROC_ROLL", pawn, target) { "roll=$roll" }
+                roll
+            }
         ) {
             // Owner 2026-09-29 (set effect showed nothing): OSRS Wiki "Eclipse (set effect).gif" - the golden eclipse moon rises over
             // the player on the attack that triggers it, spotanim 2794 SPECIAL_ATLATL_SPOTANIM (imported, unused until now).
