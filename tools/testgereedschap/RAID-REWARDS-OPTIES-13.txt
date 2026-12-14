@@ -1,0 +1,32 @@
+# OpenGL repro of the purple sarcophagus. Run on a fresh rb server so the first raid uses the sampled instance.
+NAAM raid-rewards-flames-geometry
+SPELER teamtest1
+BEGIN uit
+HOOK detail gl
+HOOK detail wm1
+SETUP as ${SPELER} tele 3359 9114 0
+WACHT 3
+SETUP as ${SPELER} empty
+STAP Entry raid | as ${SPELER} toastart entry | event:ToA test start: true | 16
+STAP Enter Wardens | as ${SPELER} toawardens | event:unlocked=true enter=true | 12
+STAP Finish Wardens | as ${SPELER} toatest clear | event:Challenge complete: The Wardens | 12
+STAP Set purple reward | as ${SPELER} toatest purple | event:ToA test: true | 10
+STAP Enter vault | as ${SPELER} toatest reward | event:ToA test: true | 10
+SETUP as ${SPELER} toatest lootall 1
+SETUP as ${SPELER} tele 6559 23 0
+WACHT 3
+KLIK object Sarcophagus :: Open | event:found something special | 28
+WACHT 9
+SETUP as ${SPELER} tele 6559 23 0
+WACHT 3
+HOOK zoom 1000
+STAP Camera face | as ${SPELER} camat -2 2 900 0 -3 100 | event:camat ok | 8
+FOTO 05-geometry
+STAP Camera corner right | as ${SPELER} camat -3 1 500 0 -3 100 | event:camat ok | 8
+FOTO 02-geometry
+STAP Camera corner front | as ${SPELER} camat 0 3 500 0 -3 100 | event:camat ok | 8
+FOTO 00-geometry
+STAP Camera floor | as ${SPELER} camat 2 2 350 0 -3 100 | event:camat ok | 8
+FOTO 04-geometry
+SETUP as ${SPELER} camreset
+HOOK zoom
