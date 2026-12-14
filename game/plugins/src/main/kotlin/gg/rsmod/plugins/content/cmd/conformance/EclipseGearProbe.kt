@@ -42,7 +42,7 @@ internal class EclipseGearProbe(private val run: Conformance.Run) {
         for (id in setIds + listOf(Items.ATLATL_DART, Items.ECLIPSE_ATLATL)) {
             archer.inventory[0] = Item(id, if (id == Items.ATLATL_DART) 1_000 else 1)
             val option = if (id in setIds) "Wear" else "Wield"
-            val queued = Bots.itemOption(archer, 0, option) || Bots.itemOption(archer, 0, "Equip") || Bots.itemOption(archer, 0, "Wear")
+            val queued = queueEquip(0, option)
             wait(2)
             val slot = archer.world.definitions.get(ItemDef::class.java, id).equipSlot
             run.expectTrue(setup, "inventory route equips $id", queued && archer.equipment[slot]?.id == id,
@@ -74,6 +74,7 @@ internal class EclipseGearProbe(private val run: Conformance.Run) {
         checkBurnTimeline(full)
 
         val helm = EquipmentType.HEAD.id
+        val helmId = archer.equipment[helm]?.id
         val removed = EquipAction.unequip(archer, helm)
         run.expectTrue("eclipse partial set", "helm removed", archer.equipment[helm] == null, removed.name)
         run.check("eclipse partial set", "skips proc even on low roll",
@@ -84,10 +85,11 @@ internal class EclipseGearProbe(private val run: Conformance.Run) {
         run.check("eclipse partial set", "no new burn roll or stack",
             partial.count { it.kind in setOf("ECLIPSE_PROC_ROLL", "BURN_APPLIED") }, burnSource to 0)
 
-        archer.inventory[0] = Item(setIds[0])
-        Bots.itemOption(archer, 0, "Wear")
+        val inventorySlot = archer.inventory.rawItems.indexOfFirst { it != null && it.id == helmId }
+        val queued = queueEquip(inventorySlot, "Wear")
         wait(2)
-        run.expectTrue("eclipse special", "helm equipped again", archer.equipment[helm]?.id == setIds[0], "helm=${archer.equipment[helm]?.id}")
+        run.expectTrue("eclipse special", "helm equipped again", queued && archer.equipment[helm]?.id == helmId,
+            "inventorySlot=$inventorySlot queued=$queued helm=${archer.equipment[helm]?.id}")
         val special = traced("eclipse-special.tsv") {
             repeat(40) {
                 if (Burns.totalDamage(dummy) == 0) shot()
@@ -116,6 +118,9 @@ internal class EclipseGearProbe(private val run: Conformance.Run) {
             "id=$specialId events=${specialEvents.map { it.kind }}", source)
         run.notTested("eclipse special", "real client visuals and sound", "eclipse-special.tsv lists server events")
     }
+
+    private fun queueEquip(slot: Int, option: String): Boolean =
+        Bots.itemOption(archer, slot, option) || Bots.itemOption(archer, slot, "Equip") || Bots.itemOption(archer, slot, "Wear")
 
     private fun checkBurnTimeline(events: List<Event>) {
         val byAction = events.groupBy(Event::id)
