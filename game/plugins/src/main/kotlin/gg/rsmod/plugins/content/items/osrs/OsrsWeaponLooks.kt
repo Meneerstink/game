@@ -285,6 +285,7 @@ object OsrsWeaponLooks {
         register(
             Look(all(OsrsSeq.HUMAN_BOW), block = OsrsSeq.OSRS_DEFEND_RANGED),
             Items.TWISTED_BOW, Items.BOW_OF_FAERDHINEN, Items.BOW_OF_FAERDHINEN_INACTIVE, Items.BOW_OF_FAERDHINEN_C, Items.MAGIC_SHORTBOW_I,
+            *CrystalColours.Clan.values().map { it.bow }.filter { it != Items.BOW_OF_FAERDHINEN_C }.toIntArray(),
             Items.CRYSTAL_BOW_OSRS, Items.CRYSTAL_BOW_OSRS_INACTIVE, Items.CRAWS_BOW_U, Items.CRAWS_BOW, Items.WEBWEAVER_BOW_U, Items.WEBWEAVER_BOW,
             Items.VENATOR_BOW_UNCHARGED, Items.SCORCHING_BOW, Items.THIRDAGE_BOW, *DARK_BOWS,
         )

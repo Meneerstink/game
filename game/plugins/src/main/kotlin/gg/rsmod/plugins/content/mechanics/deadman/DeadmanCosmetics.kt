@@ -5,13 +5,17 @@ import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
+import gg.rsmod.plugins.content.items.osrs.CrystalColours
 import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
 import gg.rsmod.plugins.content.items.osrs.StaffOfTheDead
 
 /** Resolve behaviour through the exact base state; keep physical ids and attributes when a charge mechanic changes state. */
 object DeadmanCosmetics {
-    fun base(id: Int?): Int? = id?.let { NigelRewardStore.active?.baseItem(Item(it))?.id ?: it }
+    fun base(id: Int?): Int? = id?.let { baseItem(Item(it))?.id ?: it }
+    /** The standard item behind a Deadman skin or an Elven Clan colour ([CrystalColours]), attributes kept; null for a standard item. */
+    fun baseItem(item: Item): Item? = CrystalColours.baseItem(item) ?: NigelRewardStore.active?.baseItem(item)
     fun state(original: Item, result: Item): Item {
+        if (original.id in CrystalColours.BASE) return CrystalColours.keepColour(original, result)
         val store = NigelRewardStore.active ?: return result
         val from = store.contract.skins.firstOrNull { it.cosmetic == original.id } ?: return result
         val to = store.contract.skins.firstOrNull { it.unlock == from.unlock && it.base == result.id } ?: return result

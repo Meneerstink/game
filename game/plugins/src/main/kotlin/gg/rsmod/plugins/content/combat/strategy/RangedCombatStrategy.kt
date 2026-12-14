@@ -304,8 +304,10 @@ object RangedCombatStrategy : CombatStrategy {
                     setOf(gg.rsmod.plugins.api.cfg.Items.BOW_OF_FAERDHINEN, gg.rsmod.plugins.api.cfg.Items.BOW_OF_FAERDHINEN_C)
                 // Owner 2026-09-18: the shiny arrow did not leave the bow cleanly. Void's "height = 60" is in Void's own units;
                 // every arrow drawback in this server's RangedProjectile table uses 96, so these bows now match them.
-                pawn.graphic(if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_LAUNCH else 250, 96)
-                world.spawn(pawn.createProjectile(target, if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_TRAVEL else 249, ProjectileType.ARROW))
+                // SPELER-20261210-9/03: the corrupted bow shoots the arrow of its Elven Clan colour (standard = Hefin).
+                val clan = gg.rsmod.plugins.content.items.osrs.CrystalColours.bowClan(pawn.getEquipment(EquipmentType.WEAPON)?.id)
+                pawn.graphic(clan?.arrowLaunch ?: if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_LAUNCH else 250, 96)
+                world.spawn(pawn.createProjectile(target, clan?.arrowTravel ?: if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_TRAVEL else 249, ProjectileType.ARROW))
             }
 
             /*

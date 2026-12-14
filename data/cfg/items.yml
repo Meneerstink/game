@@ -308506,3 +308506,1696 @@
   tradeable: false
   weight: 0.015
   equipment: null
+- id: 25779
+  name: "Crystal of Ithell"
+  examine: "A crystal of the Ithell clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25780
+  name: "Crystal of Iorwerth"
+  examine: "A crystal of the Iorwerth clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25781
+  name: "Crystal of Trahaearn"
+  examine: "A crystal of the Trahaearn clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25782
+  name: "Crystal of Cadarn"
+  examine: "A crystal of the Cadarn clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25783
+  name: "Crystal of Crwys"
+  examine: "A crystal of the Crwys clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25784
+  name: "Crystal of Meilyr"
+  examine: "A crystal of the Meilyr clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25785
+  name: "Crystal of Hefin"
+  examine: "A crystal of the Hefin clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25786
+  name: "Crystal of Amlodd"
+  examine: "A crystal of the Amlodd clan."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25787
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7100
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25788
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7101
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25789
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7102
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25790
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7103
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25791
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7104
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25792
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7105
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25793
+  name: "Bow of Faerdhinen (c)"
+  examine: "A magical elven bow, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7106
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 16
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 128
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 106
+    magic_damage: 0
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}, {'skill': 16, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25794
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7107
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25795
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7108
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25796
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7109
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25797
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7110
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25798
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7111
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25799
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7112
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25800
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7113
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25801
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7114
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25802
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7115
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25803
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7116
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25804
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7117
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25805
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7118
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25806
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7119
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25807
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7120
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25808
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7121
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25809
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7122
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25810
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7123
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25811
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7124
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25812
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7125
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25813
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7126
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25814
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7127
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25815
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7128
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25816
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7129
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25817
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7130
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25818
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7131
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25819
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7132
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25820
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7133
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25821
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7134
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25822
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7135
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25823
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7136
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25824
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7137
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25825
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7138
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25826
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7139
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25827
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7140
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25828
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7141
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25829
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7142
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25830
+  name: "Crystal body"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7143
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -18
+    attack_ranged: 31
+    defence_stab: 46
+    defence_slash: 38
+    defence_crush: 48
+    defence_magic: 44
+    defence_ranged: 68
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25831
+  name: "Crystal body (inactive)"
+  examine: "Sturdier than it looks."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7144
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25832
+  name: "Crystal legs"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7145
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -12
+    attack_ranged: 18
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 30
+    defence_magic: 34
+    defence_ranged: 38
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25833
+  name: "Crystal legs (inactive)"
+  examine: "A bright, shiny set of leg armour."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7146
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25834
+  name: "Crystal helm"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7147
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 9
+    defence_stab: 12
+    defence_slash: 8
+    defence_crush: 14
+    defence_magic: 10
+    defence_ranged: 18
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25835
+  name: "Crystal helm (inactive)"
+  examine: "This helmet shines bright, like a diamond."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7148
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
