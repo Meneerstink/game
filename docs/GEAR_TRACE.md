@@ -13,6 +13,7 @@
 | `::conform equipment count=all lanes=4 resume=gear-1212` | Werkt alle resterende rijen voor de selectie af. |
 | `::conform stop` / `::conform status` | Stopt na het huidige item per testruimte, of toont de voortgang. |
 | `::conform systems eclipse` | Meet Eclipse aan de hand van de echte gevechtsroute, met volledige en onvolledige set en een special. |
+| `::conform systems dizana` | Meet voor zes Dizana-quivers de gekozen munitiestapel, het verbruik per stapel en de Sunfire-bonus en -ladingen tijdens aanvallen. |
 | `::conform combat blowpipe` / `::conform combat scorching` | Draait de afzonderlijke blowpipe- en Scorching bow-proeven. |
 
 `count` is standaard 50. `from` is een positie in de gefilterde inventaris vóór het overslaan van checkpoints. Gebruik een vaste `resume`-naam zonder `from` voor een ronde die in batches verdergaat. De hervatmap bewaart een controlewaarde van de geladen build, lokale cache en bronbestanden. Een afwijkende controlewaarde vereist een nieuwe naam. Een item met een ontbrekende of onvolledige checkpointregel wordt opnieuw geselecteerd. Een checkpoint geeft aan dat de uitgevoerde proef is opgeslagen. Open controles bij dat item blijven in de matrix staan.
@@ -22,6 +23,7 @@ Rapporten staan onder `C:\RSPS\bugs\conformance\<domein>-<datum-tijd>\`.
 - `gear-inventory.tsv` en `gear-inventory-summary.txt` geven de koppeling, variant, herkomst, draagbaarheid, spawnbeleid en bekende verkrijgingsroute. Een route in de winkelcatalogus geeft de configuratie weer. De aankoop zelf vereist afzonderlijk bewijs.
 - `gear-coverage.tsv` geeft per controle de verwachting, bron, meting, opstelling, tijdlijn, bewijs en status. `gear-coverage-summary.tsv` telt per familie, variant en slot.
 - `eclipse-full.tsv`, `eclipse-partial.tsv` en `eclipse-special.tsv` bevatten de actie-ID’s en ticks van de Eclipse-proef.
+- `dizana-<lokaal-id>.tsv` bevat de aanvalstrace per quiver. Het testclientscenario `tools/testgereedschap/dizana-client.txt` controleert voor item 22660 het openen, laden en dragen. De clientcontrole meldt ook de afmetingen van lokaal venster 1150 en OpenRS2 2686 groep 592.
 - `blowpipe-zero-accuracy.tsv` koppelt nulhits aan de nauwkeurigheidsworpen. De toepassing van venom op een echte OSRS-misser blijft onbevestigd zolang een expliciete bron ontbreekt.
 
 `FAIL`, `UNSOURCED` en `NOT_TESTED` tellen als open. `NVT` staat alleen op regels met een opgegeven reden. Raadpleeg de tijdlijn bij gemeten uitslagen. De inventaris telt geladen definities en kan ook local-only items, placeholders, verwijderde items en minigamekopieën tonen.

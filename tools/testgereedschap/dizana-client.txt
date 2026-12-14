@@ -1,0 +1,18 @@
+SPELER teamtest2
+SETUP as teamtest2 tele 3226 3230 0
+SETUP as teamtest2 master
+SETUP as teamtest2 empty all
+SETUP as teamtest2 item 22660 1
+SETUP as teamtest2 item 892 30
+KLIK knop 548 133
+KLIK item 22660 :: Open
+CONTROLE venster 1150
+CONTROLE osrs 1150
+FOTO dizana-quiver-leeg
+KLIK item 892 :: Store-All
+FOTO dizana-quiver-munitie
+KLIK knop 1150 13
+KLIK item 22660 :: Wear
+KLIK knop 548 134
+STAP quiver gedragen | teststate teamtest2 | reply:worn=.*1:22660 | 8
+FOTO dizana-quiver-gedragen
