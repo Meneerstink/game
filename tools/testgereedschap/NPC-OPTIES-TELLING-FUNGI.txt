@@ -1,0 +1,30 @@
+# NPC-OPTIES-TELLING 05: echte Pick-klikken op beide Zanaris-varianten.
+# Op een eigen testserver: zet per groep één doel neer zodat KLIK het bij naam kan kiezen.
+NAAM NPC-OPTIES-TELLING-FUNGI
+SPELER teamtest2
+STAP start-in-lumbridge | tp ${SPELER} 3222 3218 0 | state:@3222,3218,0 | 10
+SETUP as ${SPELER} warnings
+STAP waarschuwing-cosmic-altaar | tp ${SPELER} 2412 4370 0 | event:iftext .*'Enter' | 10
+KLIK tekst Enter
+STAP bij-cosmic-altaar | teststate ${SPELER} | state:@2412,4370,0 | 10
+SETUP npcdel 2412 4370 20
+STAP een-fungus-bij-altaar | as ${SPELER} npc 3345 | state:3345#\d+@2412,4370 | 10
+STAP zicht-op-fungus-altaar | tp ${SPELER} 2412 4372 0 | state:@2412,4372,0 | 10
+KLIK npc 3345 :: Pick
+STAP zygomite-cosmic-valt-aan | teststate ${SPELER} | state:3347#\d+@[\d,]+ hp=\d+ t=${SPELER} | 12
+FOTO 1-zygomite-cosmic
+STAP uit-gevechtsbereik | tp ${SPELER} 3222 3218 0 | state:@3222,3218,0 | 10
+WACHT 5
+STAP waarschuwing-bij-terugkomst | tp ${SPELER} 2412 4372 0 | event:iftext .*'Enter' | 10
+KLIK tekst Enter
+STAP terug-bij-cosmic-altaar | teststate ${SPELER} | state:@2412,4372,0 | 10
+STAP weer-fungi-cosmic | teststate ${SPELER} | state:^(?!.*3347#).*3345#\d+@2412,4370 | 8
+FOTO 2-fungi-terug
+STAP bij-oven | tp ${SPELER} 2412 4470 0 | state:@2412,4470,0 | 10
+SETUP npcdel 2412 4470 20
+STAP een-fungus-bij-oven | as ${SPELER} npc 3344 | state:3344#\d+@2412,4470 | 10
+STAP zicht-op-fungus-oven | tp ${SPELER} 2412 4472 0 | state:@2412,4472,0 | 10
+KLIK npc 3344 :: Pick
+STAP zygomite-oven-valt-aan | teststate ${SPELER} | state:3346#\d+@[\d,]+ hp=\d+ t=${SPELER} | 12
+FOTO 3-zygomite-oven
+STAP terug-naar-lumbridge | tp ${SPELER} 3222 3218 0 | state:@3222,3218,0 | 10
