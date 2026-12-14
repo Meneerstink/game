@@ -20,6 +20,7 @@ object CollectionLogUi {
     private val CATEGORY = AttributeKey<Int>()
     private val PAGE = AttributeKey<String>()
     private val SHOWN = AttributeKey<List<String>>()
+    private val SLOT_COUNT = AttributeKey<Int>()
 
     private const val EVENTS_OP1 = 0x2
 
@@ -28,13 +29,17 @@ object CollectionLogUi {
     fun open(player: Player, pageKey: String? = null) {
         val pages = CollectionLogPages.all(player)
         val page = pageKey?.let { k -> pages.firstOrNull { it.key == k } } ?: CollectionLogPages.byKey(player, player.attr[PAGE]) ?: pages.firstOrNull()
+        val lastSlotComponent = C.slot(C.SLOTS - 1) + C.SLOT_STRIDE - 1
+        val components = player.world.filestore.index(3).archive(INTERFACE)?.fileIds()
+        val slots = if (components?.contains(lastSlotComponent) == true) C.SLOTS else C.LEGACY_SLOTS
+        player.attr[SLOT_COUNT] = slots
         player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INTERFACE)
         player.setInterfaceEvents(INTERFACE, C.CLOSE, -1..-1, EVENTS_OP1)
         for (c in 0 until C.CATS) player.setInterfaceEvents(INTERFACE, C.cat(c) + 4, -1..-1, EVENTS_OP1)
         for (e in 0 until C.ENTRIES) player.setInterfaceEvents(INTERFACE, C.entry(e) + 2, -1..-1, EVENTS_OP1)
         // The items: "Inspect" (and with it the tooltip of the hovered item).
-        for (s in 0 until C.SLOTS) {
+        for (s in 0 until slots) {
             player.setInterfaceEvents(INTERFACE, C.slot(s), -1..-1, EVENTS_OP1)
             player.setInterfaceEvents(INTERFACE, C.slot(s) + 1, -1..-1, EVENTS_OP1)
         }
@@ -58,6 +63,7 @@ object CollectionLogUi {
 
     /** "Inspect" on an item: what it is and how many the player has collected. */
     fun inspect(player: Player, slot: Int) {
+        if (slot !in 0 until (player.attr[SLOT_COUNT] ?: C.LEGACY_SLOTS)) return
         val page = CollectionLogPages.byKey(player, player.attr[PAGE]) ?: return
         val item = page.itemAtSlot(slot) ?: return
         val entry = CollectionLog.entries(player)[item]
@@ -80,6 +86,7 @@ object CollectionLogUi {
     fun draw(player: Player) {
         if (!isOpen(player)) return
         val i = INTERFACE
+        val slots = player.attr[SLOT_COUNT] ?: C.LEGACY_SLOTS
         val all = CollectionLogPages.all(player)
         val cat = player.attr[CATEGORY] ?: 0
         val total = CollectionLogPages.allItems(player).size
@@ -118,7 +125,7 @@ object CollectionLogUi {
             N108Ui.text(player, i, C.KILLS, "")
             N108Ui.hidden(player, i, C.EMPTY, false)
             N108Ui.text(player, i, C.EMPTY, "Nothing to collect here yet.")
-            for (s in 0 until C.SLOTS) for (c in 0 until C.SLOT_STRIDE) N108Ui.hidden(player, i, C.slot(s) + c, true)
+            for (s in 0 until slots) for (c in 0 until C.SLOT_STRIDE) N108Ui.hidden(player, i, C.slot(s) + c, true)
             return
         }
         N108Ui.hidden(player, i, C.EMPTY, true)
@@ -132,7 +139,7 @@ object CollectionLogUi {
             N108Ui.text(player, i, C.KILLS, "")
         }
         val tips = ArrayList<Pair<Int, String>>()
-        for (s in 0 until C.SLOTS) {
+        for (s in 0 until slots) {
             val base = C.slot(s)
             val item = selected.itemAtSlot(s)
             val entry = item?.let { entries[it] }
@@ -151,7 +158,7 @@ object CollectionLogUi {
             }
         }
         if (tips.isNotEmpty()) N108Ui.tooltips(player, tips)
-        val rows = selected.rows
+        val rows = minOf(selected.rows, (slots + C.COLUMNS - 1) / C.COLUMNS)
         N108Ui.scroll(player, i, C.ITEMS, C.ITEMS_SCROLLBAR, maxOf(8 + rows * C.PITCH_Y, C.ITEMS_H))
     }
 }
