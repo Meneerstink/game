@@ -9,6 +9,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.path.PathRequest
+import gg.rsmod.game.model.path.Route
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.model.timer.FROZEN_TIMER
@@ -342,23 +343,7 @@ object PawnPathAction {
             return inReachWithoutMoving(pawn, sourceTile, sourceSize, targetTile, targetSize, interactionRange, lineOfSight || projectile)
         }
 
-        val builder =
-            PathRequest
-                .Builder()
-                .setPoints(sourceTile, targetTile)
-                .setSourceSize(sourceSize, sourceSize)
-                .setTargetSize(targetSize, targetSize)
-                .setProjectilePath(lineOfSight || projectile)
-                .setTouchRadius(interactionRange)
-                .clipPathNodes(node = true, link = true)
-
-        if (!lineOfSight && !projectile) {
-            builder.clipDiagonalTiles()
-        }
-
-        builder.clipOverlapTiles()
-
-        val route = pawn.createPathFindingStrategy().calculateRoute(builder.build())
+        val route = planRoute(pawn, target, interactionRange, lineOfSight)
         if (pawn is gg.rsmod.game.model.entity.Npc && gg.rsmod.game.model.BreachTrace.watches(pawn.id)) {
             gg.rsmod.game.model.BreachTrace.log("route") {
                 "npc=${pawn.id}#${pawn.index} strategy=${if (pawn.smartPathfinding) "smart" else if (pawn.naivePathfinding) "naive" else "simple"} from=${sourceTile.x},${sourceTile.z} " +
@@ -435,6 +420,20 @@ object PawnPathAction {
             }
         }
         return route.success
+    }
+
+    internal fun planRoute(pawn: Pawn, target: Pawn, range: Int, lineOfSight: Boolean): Route {
+        val projectile = lineOfSight || range > 2
+        val builder = PathRequest.Builder()
+            .setPoints(pawn.tile, target.tile)
+            .setSourceSize(pawn.getSize(), pawn.getSize())
+            .setTargetSize(target.getSize(), target.getSize())
+            .setProjectilePath(projectile)
+            .setTouchRadius(range)
+            .clipPathNodes(node = true, link = true)
+            .clipOverlapTiles()
+        if (!projectile) builder.clipDiagonalTiles()
+        return pawn.createPathFindingStrategy().calculateRoute(builder.build())
     }
 
     /**

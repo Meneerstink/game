@@ -1,0 +1,21 @@
+# Fixed: run proef-a.txt. Resizable: TL_BEGIN="resizable 950 620" and
+# run proef-a.txt FRAME=746 SETTINGS=52 INVENTORY=43 ITEM=1755 MODE=resizable.
+NAAM TESTHOOK-WIDGET-A
+SPELER teamtest1
+VAR FRAME=548
+VAR SETTINGS=104
+VAR INVENTORY=133
+VAR ITEM=946
+VAR MODE=fixed
+KLIK knop ${FRAME} ${SETTINGS}
+KLIK tekst All Settings | event:ifopen .*1288 | 6
+FOTO ${MODE}-all-settings
+KLIK knop 1288 13 | event:ifclose | 6
+KLIK knop ${FRAME} ${INVENTORY}
+SETUP as ${SPELER} item ${ITEM} 1
+WACHT 1
+KLIK item ${ITEM} :: Examine | event:Object Definition id: ${ITEM}, type: ITEM | 6
+SETUP as ${SPELER} tele 3245 3198 0
+WACHT 2
+KLIK npc Nigel :: Talk-to | event:ifopen .*=(64|1184) | 6
+FOTO ${MODE}-nigel

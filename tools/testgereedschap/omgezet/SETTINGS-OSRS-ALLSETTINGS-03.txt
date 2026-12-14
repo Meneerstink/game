@@ -1,0 +1,39 @@
+# Overgezet uit scenarios/rb/SETTINGS-OSRS-ALLSETTINGS-03.txt.
+# SETTINGS-OSRS-ALLSETTINGS 19/20 na de 1288 her-import tx-20261211-223959 (Claude 11-12): de nieuwe rijen zijn niet meer grijs en
+# reageren op een echte klik. Meteen ook klikken + bewegen voor AC-6 (1 logregel in logs/botmeting na uitloggen).
+NAAM SETTINGS-OSRS-ALLSETTINGS-03-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+WACHT 2
+KLIK knop 548 104
+WACHT 1
+KLIK tekst All Settings
+WACHT 2
+KLIK knop 1288 232
+WACHT 1
+FOTO 01-warnings-boven
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+FOTO 02-warnings-2
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+FOTO 03-warnings-3
+KLIK knop 1288 132
+WACHT 1
+KLIK spel 499 280 # vast: de klik test naar welke scrollpagina de balk springt
+WACHT 1
+FOTO 04-chat-2
+KLIK knop 1288 35
+WACHT 1
+KLIK knop 1288 232
+WACHT 1
+FOTO 05-warnings-hide-locked
+KLIK spel 462 170 # vast: controle van de waarschuwing op deze scrollpositie
+WACHT 1
+FOTO 06-warnings-na-klik
+KLIK knop 1288 192
+WACHT 1
+FOTO 07-gameplay-hide-locked
+KLIK knop 1288 212
+WACHT 1
+FOTO 08-interfaces-hide-locked

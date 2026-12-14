@@ -81,6 +81,9 @@ class VasaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, flo
         }
     }
 
+    /** OSRS video 595L4MEheXc 13:40/13:55/14:25: no bar while he disappears for his teleport special. */
+    override fun hudHidden(npc: Npc): Boolean = npc === vasa && (state == State.SPECIAL || state == State.WAKING)
+
     private fun wake(v: Npc) {
         when (stage++) {
             0 -> { animate(v, 7408); areaSound(centre(), 1724, radius = 15); areaSound(centre(), 1595, radius = 15, delay = 15) }

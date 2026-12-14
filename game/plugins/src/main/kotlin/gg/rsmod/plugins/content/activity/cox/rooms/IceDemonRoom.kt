@@ -26,7 +26,8 @@ import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
  * (gfx 188), sound 1930, icefiends die (1580, sound 532) a tick later, the demon walks out and is hostile 8 ticks after the thaw; it attacks
  * every 3 ticks (anim 69): boulder projectile 1324 (gfx 1325, sound 1021), Ice Burst projectile 366 over the 3x3 (gfx 363, sound 170),
  * 'You have been frozen!' 2 ticks after a hit, 9 ticks; dying anim 67, the storm goes 5 ticks later.
- * ONZEKER (tsps): attack bases 30/25, prayer letting 1/2 (boulder) / 1/3 (burst) through; the storm's headbar is not shown.
+ * ONZEKER (tsps): attack bases 30/25, prayer letting 1/2 (boulder) / 1/3 (burst) through.
+ * HERCONTROLE-COX/23 (13-12): frozen it carries the blue storm bar (OSRS healthbar 7, CoxIceBarTool); its lifepoints mirror the storm.
  */
 class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid) {
     private enum class Stage { FROZEN, THAWING, FIGHTING, DEAD }
@@ -79,7 +80,15 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
             if (--b.burn <= 0) { b.burn = 8; b.kindling-- }
             if (b.kindling <= 0) extinguish(i)
         }
-        if (stormLeft <= 0) defreeze()
+        if (stormLeft <= 0) { defreeze(); return }
+        showStorm()
+    }
+
+    /** The frozen demon can't be hurt, so its lifepoints can carry the storm that is left (the client draws the bar from lifepoints/max). */
+    private fun showStorm() {
+        val d = demon ?: return
+        d.setCurrentLifepoints(stormLifepoints(stormLeft, d.getMaximumLifepoints()))
+        d.addHit(Hit.Builder().onlyShowHitbar().build())
     }
 
     /** Op 'Light' on an unlit brazier: retried every tick (Wiki chance by Firemaking), all kindling held (at most 28) goes in. */
@@ -142,6 +151,7 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
 
     private fun defreeze() {
         stage = Stage.THAWING
+        demon?.let { it.setCurrentLifepoints(it.getMaximumLifepoints()) }
         runCatching { gg.rsmod.plugins.content.activity.cox.CoxTimers.partial(raid, "Ice Demon pop", "showIcePopTime") } // RUNELITE-PLUGINS-12/11
         val firstLit = braziers.values.firstOrNull()?.obj?.tile
         braziers.keys.toList().forEach { extinguish(it) }
@@ -159,6 +169,7 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
             d.stopMovement()
             CoxIds.npc(7585)?.let { d.setTransmogId(it) }
             configure(d, 7585, 3, 67, keepHp = true)
+            d.addHit(Hit.Builder().onlyShowHitbar().build()) // else the client draws the last (empty) storm bar in red for a moment
             stage = Stage.FIGHTING
             attackWait = 1
         }
@@ -241,6 +252,9 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
     }
 
     companion object {
+        /** The storm (0-10000) as lifepoints of the frozen demon: never 0, that would kill it. */
+        internal fun stormLifepoints(storm: Int, max: Int): Int = (max.toLong() * storm.coerceIn(0, 10000) / 10000).toInt().coerceAtLeast(1)
+
         /** Demonbane weapons (tsps list = OSRS Silverlight, Darklight, Arclight, Burning claws, Emberlight, Scorching bow; our item ids). */
         val DEMONBANE = setOf(gg.rsmod.plugins.api.cfg.Items.SILVERLIGHT, gg.rsmod.plugins.api.cfg.Items.DARKLIGHT, gg.rsmod.plugins.api.cfg.Items.ARCLIGHT,
             gg.rsmod.plugins.api.cfg.Items.BURNING_CLAWS, gg.rsmod.plugins.api.cfg.Items.EMBERLIGHT, gg.rsmod.plugins.api.cfg.Items.SCORCHING_BOW)

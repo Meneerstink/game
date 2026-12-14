@@ -13,7 +13,7 @@ import gg.rsmod.plugins.content.quests.foundation.ShortQuest
  * ([ChoiceGroup], [QuestChoices], [QuestGuideUi]) - nothing is kept twice.
  */
 object DeadmanGroupsView {
-    const val CHOOSE_NOTE = "Choose your Deadman groups at the Quest Tutor in the mansion."
+    const val CHOOSE_NOTE = "Choose your Deadman groups from your quest list."
 
     enum class State { CHOSEN, UNLOCKED, LOCKED }
 
@@ -56,6 +56,6 @@ object DeadmanGroupsView {
         return View(showNote, groups)
     }
 
-    /** Group order on screen (same as the Quest Tutor's window). */
+    /** Group order on screen (same as the Choose your path window). */
     val ORDER: List<ChoiceGroup> get() = QuestGuideUi.ROWS
 }

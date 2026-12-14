@@ -520,7 +520,7 @@ class NewPlayerFoundationTests {
     @Test
     fun `every quest npc can be talked to and the basement stairs climb both ways`() {
         val npcs =
-            FoundationQuests.SHORT.flatMap { quest -> listOf(quest.startNpc) + quest.steps.map { it.npc } }.toSet() + NewPlayerConfig.DEFAULTS.choiceNpc
+            FoundationQuests.SHORT.flatMap { quest -> listOf(quest.startNpc) + quest.steps.map { it.npc } }.toSet()
         // Achietties (796): the server's decoder reads his option list as garbage; quest_foundation.plugin.kts sets "Talk-to" at boot.
         // Bracket quests may have steps without an npc (fight/search steps use -1) - those have nobody to talk to.
         val missing = ArrayList<String>()
@@ -534,6 +534,36 @@ class NewPlayerFoundationTests {
         val up = DEFINITIONS.get(gg.rsmod.game.fs.def.ObjectDef::class.java, AfkArea.BASEMENT_STAIRS_UP).options.filterNotNull().map { it.lowercase() }
         assertTrue("climb-down" in down, "$down")
         assertTrue("climb-up" in up, "$up")
+    }
+
+    /** SPELER-20261211-5: without the Quest Tutor every quest must really start at its npc: one post within 8 tiles of the start. */
+    @Test
+    fun `the start npc of every quest stands at its start place`() {
+        val posts = ArrayList<Pair<Int, gg.rsmod.game.model.Tile>>()
+        FoundationQuests.NPC_POSTS.forEach { posts += it.npc to it.tile }
+        BracketQuests.NPCS.forEach { n -> n.tile?.let { posts += n.npc to it } }
+        val ids = gg.rsmod.plugins.api.cfg.Npcs::class.java.declaredFields.filter { it.type == Int::class.javaPrimitiveType }.associate { it.isAccessible = true; it.name to it.getInt(null) }
+        val line = Regex("""spawn_npc\(\s*(?:npc = )?(?:Npcs\.)?(\w+),\s*(?:x = )?(\d+),\s*(?:z = )?(\d+)(?:,\s*(?:height = )?([0-3])\b)?""")
+        File("src/main/kotlin").walkTopDown().filter { it.name.endsWith(".kts") }.forEach { f ->
+            line.findAll(f.readText()).forEach { m ->
+                val id = m.groupValues[1].toIntOrNull() ?: ids[m.groupValues[1]] ?: return@forEach
+                posts += id to gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: 0)
+            }
+        }
+        com.fasterxml.jackson.databind.ObjectMapper().readTree(File("../../data/world_edits.json")).let { if (it.isArray) it else it.first { c -> c.isArray } }.forEach { e ->
+            val at = e["id"].asInt() to gg.rsmod.game.model.Tile(e["x"].asInt(), e["z"].asInt(), e["level"]?.asInt() ?: 0)
+            when (e["op"].asText()) {
+                "npc_spawn" -> posts += at
+                "npc_remove" -> posts.remove(at)
+            }
+        }
+        val missing =
+            FoundationQuests.SHORT.mapNotNull { quest ->
+                val start = quest.startLocation ?: return@mapNotNull "${quest.name}: no start place"
+                val near = posts.any { (id, t) -> id == quest.startNpc && maxOf(Math.abs(t.x - start.x), Math.abs(t.z - start.z)) <= 8 }
+                if (near) null else "${quest.name}: ${quest.startNpcName} (${quest.startNpc}) not at $start, posts ${posts.filter { it.first == quest.startNpc }.map { it.second }}"
+            }
+        assertTrue(missing.isEmpty(), missing.joinToString("\n"))
     }
 
     @Test

@@ -1,0 +1,29 @@
+# Overgezet uit scenarios/DMM-Sigils/NACHTRUN-0512-SPELERS-1.txt.
+# Nachtrun 05-12 ronde 1: spelersmeldingen SPELER-20261204-1 (Nigel kijkt je aan), -2 (startplek bij Nigel), -6 (IKOD-tekst korter)
+# + proef 'KLIK menu' (TESTHOOK-MENU-TEKST). rb: TL_SLOT=101 bash lib/rb_server.sh tl run scenarios/DMM-Sigils/NACHTRUN-0512-SPELERS-1.txt
+NAAM NACHTRUN-0512-SPELERS-1-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+# -2: de nieuwe startplek (3245,3198) staat 2 tegels ten zuiden van Nigel (3245,3200)
+SETUP as ${SPELER} tele 3245 3198 0
+WACHT 3
+FOTO 1-startplek-bij-nigel
+# -1: naast Nigel (oost) gaan staan; Nigel staat met zijn rug/zij naar ons (rot 4) tot je hem aanspreekt
+SETUP as ${SPELER} tele 3248 3200 0
+WACHT 3
+FOTO 2-voor-praten
+# praten via de commandopoort (opnpc slot 1 = Talk-to; een rechtsklik op 200,170 viel op de catacomb-ingang)
+KLIK npc Nigel :: Talk-to
+WACHT 7
+FOTO 4-praat-nigel-kijkt
+# gesprek sluiten door weg te lopen (closeall sluit de chatbox-dialoog niet)
+KLIK spel 150 120 # vast: loop naar vrije grond om de dialoog te beëindigen
+WACHT 2
+SETUP as ${SPELER} closeall
+# -6: Items Kept on Death-scherm (equipment tab -> doodskop-knop)
+KLIK knop 548 134
+WACHT 1
+FOTO 5-equipment-tab
+KLIK knop 387 45 :: Show Items Kept on Death
+WACHT 2
+FOTO 6-ikod

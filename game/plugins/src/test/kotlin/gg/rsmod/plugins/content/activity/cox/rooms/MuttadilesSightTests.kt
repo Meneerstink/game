@@ -56,6 +56,16 @@ class MuttadilesSightTests {
         verify { mutt.walkTo(Tile(3200, 3205)) }
     }
 
+    @Test fun `a hit from far away wakes the sleeping small muttadile`() {
+        val room = room()
+        cls.getDeclaredField("small").apply { isAccessible = true }.set(room, mutt)
+        val woken = cls.getDeclaredField("woken").apply { isAccessible = true }
+        assertFalse(woken.getBoolean(room))
+        val hit = gg.rsmod.game.model.Hit.Builder().addHit(5, 0).build().also { it.source = raider }
+        room.incoming(mutt, hit)
+        kotlin.test.assertTrue(woken.getBoolean(room))
+    }
+
     @Test fun `with line of sight in range it stops and attacks`() {
         sight = true
         val room = room()

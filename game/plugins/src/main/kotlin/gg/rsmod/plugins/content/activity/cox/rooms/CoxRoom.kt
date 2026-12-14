@@ -15,6 +15,7 @@ import gg.rsmod.game.message.impl.LocAnimMessage
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.cox.CoxIds
+import gg.rsmod.plugins.content.mechanics.hud.BossHpHud
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxMap
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
@@ -147,6 +148,7 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
             val source = hit.source
             if (source is Player && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
             else {
+                if (source is Player) attacked(source, npc)
                 val pays = paysPoints(npc)
                 if (!testClear) incoming(npc, hit)
                 if (source is Player && pays) {
@@ -164,6 +166,24 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
             }
         }
     }
+
+    /** HERCONTROLE-COX/24: the HUD boss each raider attacked last (OSRS keeps that one on the bar, also while he hits a crystal or a soldier). */
+    private val hudBoss = HashMap<String, Npc>()
+
+    internal fun attacked(player: Player, npc: Npc) { if (HUD_NAMES.containsKey(osrs(npc))) hudBoss[player.username] = npc }
+
+    /** True while OSRS takes the bar away although the boss lives (Vasa's teleport special, the Vanguards under the ground). */
+    open fun hudHidden(npc: Npc): Boolean = false
+
+    /** The OSRS boss HP HUD (interface 303) of this room for [player]: only the bosses OSRS gives a HUD name, see [HUD_NAMES]. */
+    fun hpHud(player: Player): BossHpHud.Bar? {
+        val npc = hudBoss[player.username]?.takeIf { alive(it) && !hudHidden(it) } ?: return null
+        return BossHpHud.Bar(npc, npc.getCurrentLifepoints(), npc.getMaximumLifepoints(), name = HUD_NAMES[osrs(npc)] ?: return null,
+            marks = hudMarks(npc))
+    }
+
+    /** The marks OSRS puts in that bar (only the Vanguards). */
+    open fun hudMarks(npc: Npc): BossHpHud.Marks? = null
 
     /** COX-TESTGATEN/26: false = damage to [npc] right now pays no raid points (OSRS Wiki: regrown Olm claw, Olm head before the final phase). */
     open fun paysPoints(npc: Npc): Boolean = true
@@ -460,6 +480,16 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
     }
 
     companion object {
+        /**
+         * OSRS npc param 510 (the HP HUD name) of every CoX npc that has one, read from the OSRS cache (openrs2 2686, config 9). Vespula,
+         * the shamans, mystics, guardians, crystals and the Ice demon have none, and the OSRS video 595L4MEheXc shows no bar there either.
+         * 7540 = Tekton's unnamed form at the anvil: the room keeps his normal form's stats under that id during the fight.
+         */
+        internal val HUD_NAMES: Map<Int, String> = (7540..7545).associateWith { "Tekton" } + mapOf(
+            7527 to "Vanguard - Melee", 7528 to "Vanguard - Ranged", 7529 to "Vanguard - Magic", 7533 to "Abyssal Portal",
+            7553 to "Great Olm - Right Hand", 7554 to "Great Olm - Head", 7555 to "Great Olm - Left Hand",
+            7562 to "Baby Muttadile", 7563 to "Big Muttadile", 7566 to "Vasa Nistirio", 7567 to "Vasa Nistirio")
+
         /** OSRS spotanims below 1000 that differ in the 667 cache and were imported (cox-fx). */
         val IMPORTED_LOW = setOf(40, 645, 659, 660)
     }

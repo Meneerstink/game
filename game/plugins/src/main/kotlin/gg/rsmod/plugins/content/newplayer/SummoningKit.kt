@@ -2,17 +2,21 @@ package gg.rsmod.plugins.content.newplayer
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 
 /**
- * The one-time Summoning start at the Quest Guide (owner 2026-09-26): Wolf Whistle's reward and enough supplies to
+ * The one-time Summoning start at Pikkupstix (SPELER-20261211-5; the Quest Tutor until 13-12) (owner 2026-09-26): Wolf Whistle's reward and enough supplies to
  * infuse pouches up to [NewPlayerConfig.summoningTargetLevel].
  *
  * Wolf Whistle (RuneScape Wiki / Void quests.toml): 276 Summoning XP and 275 gold charms, and the skill unlocked. The kit
@@ -56,6 +60,19 @@ object SummoningKit {
     }
 
     /** Wolf Whistle's reward (if Summoning was not unlocked yet) and the kit, once per account. */
+    const val OFFER = "Claim my Summoning start."
+
+    /** Pikkupstix hands the start out himself since the Quest Tutor is gone (SPELER-20261211-5, owner 2026-12-13). */
+    suspend fun offer(task: QueueTask) {
+        task.chatNpc(
+            "I see every newcomer off with a wolf whistle and",
+            "enough charms and shards to reach level 55",
+            "Summoning. Use them at an obelisk.",
+            facialExpression = FacialExpression.HAPPY,
+        )
+        claim(task.player)
+    }
+
     fun claim(player: Player, config: NewPlayerConfig = NewPlayerConfig.current): Boolean {
         if (player.attr[CLAIMED] == true) {
             player.message("You have already received your Summoning supplies.")

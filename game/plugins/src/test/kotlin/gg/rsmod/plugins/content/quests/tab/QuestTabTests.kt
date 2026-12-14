@@ -141,11 +141,11 @@ class QuestTabTests {
     private fun option(view: DeadmanGroupsView.View, quest: ShortQuest) = view.groups.flatMap { it.options }.first { it.quest == quest }
 
     @Test
-    fun `groups not chosen yet show the Quest Tutor note and every option locked`() {
+    fun `groups not chosen yet show the note and every option locked`() {
         val account = Account(isNew = true)
         val view = DeadmanGroupsView.view(account.player)
         assertTrue(view.showNote)
-        assertEquals("Choose your Deadman groups at the Quest Tutor in the mansion.", DeadmanGroupsView.CHOOSE_NOTE)
+        assertEquals("Choose your Deadman groups from your quest list.", DeadmanGroupsView.CHOOSE_NOTE)
         assertEquals(listOf("Magic", "Prayer", "Gear"), view.groups.map { it.label })
         view.groups.flatMap { it.options }.forEach { assertEquals(State.LOCKED, it.state, it.name) }
         assertEquals("Locked - complete Desert Treasure II", option(view, DesertTreasureII).status)
