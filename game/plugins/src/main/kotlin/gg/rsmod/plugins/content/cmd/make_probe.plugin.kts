@@ -28,9 +28,13 @@ import java.lang.ref.WeakReference
  *   '[makeprobe] RECEPT in=id:n,.. out=id:n,..' = everything that was made: probes/ge_recepten.py turns these into the house rules
  *   (resources/ge/make-recipes.tsv, read by GeStationRoutes).
  * All online bots with the prefix share the work (one pair per bot per 7 ticks). Test server only. Ends with 'EINDE ...'.
- * `npcs` uses registered item-on-NPC handlers. A list of extra `id:amount` supplies can follow the offset.
+ * `npcs` uses registered item-on-NPC handlers. `npcoptions` uses live NPCs and their registered
+ * option slots (NPC ID first, one-based option slot second). Dialogues use the probe's standard
+ * replies; a result of NIETS does not prove that the NPC has no other dialogue routes.
+ * Replace the offset with `only=first:second` to test one binding with exactly the supplied
+ * `id:amount` inventory, for example to leave one required ingredient out of a recipe.
  */
-gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
+gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = makeProbe@{ w, a ->
     val prefix = a.getOrNull(0)?.lowercase() ?: ""
     val bots = ArrayList<Client>()
     w.players.forEach { if (it is Client && it.channel is EmbeddedChannel && it.username.lowercase().startsWith(prefix)) bots += it }
@@ -38,7 +42,18 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
     val objects = mode == "objects"
     val options = mode == "options"
     val npcs = mode == "npcs"
-    val offset = a.getOrNull(2)?.toIntOrNull() ?: 0
+    val npcOptions = mode == "npcoptions"
+    val selection = a.getOrNull(2) ?: "0"
+    val exact = selection.startsWith("only=")
+    val selected = if (exact) {
+        val pair = selection.removePrefix("only=").split(':', limit = 2)
+        val first = pair.first().toIntOrNull()
+        val second = pair.getOrNull(1)?.toIntOrNull()
+        if (first != null && first > 0 && second != null && second > 0) first to second else null
+    } else {
+        null
+    }
+    val offset = if (exact) 0 else selection.toIntOrNull()
     val supplies = a.drop(3).map { entry ->
         val (id, amount) = entry.split(':', limit = 2).let { it.first().toIntOrNull() to it.getOrNull(1)?.toIntOrNull() }
         if (id != null && id > 0 && amount != null && amount > 0) id to amount else null
@@ -46,10 +61,11 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
     val ge = w.getService(GrandExchangeService::class.java)
     if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
         "makeprobe: test server only"
-    } else if (!prefix.startsWith("teamtest") || bots.isEmpty() || ge == null || offset < 0 ||
-        mode !in setOf("items", "objects", "options", "npcs") || supplies.any { it == null }
+    } else if (!prefix.startsWith("teamtest") || bots.isEmpty() || ge == null || offset == null || offset < 0 ||
+        (exact && selected == null) ||
+        mode !in setOf("items", "objects", "options", "npcs", "npcoptions") || supplies.any { it == null }
     ) {
-        "usage: makeprobe <teamtest bot prefix> items|objects|options|npcs [from] [item:amount ...]"
+        "usage: makeprobe <teamtest bot prefix> items|objects|options|npcs|npcoptions [from|only=first:second] [item:amount ...]"
     } else {
         val defs = w.definitions
         fun log(s: String) = gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[makeprobe] $s" }
@@ -64,36 +80,50 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
         val skip = listOf("drop", "destroy", "wear", "wield", "equip", "hold", "examine")
         val home = bots.associateWith { it.tile }
 
-        // first = the item used, second = the other item, the object, the option or the NPC
+        // NPC options use NPC ID and slot; all other bindings put the item used first.
         val jobs = ArrayList<Pair<Int, Int>>()
         val npcTargets = HashMap<Int, Npc>()
-        if (npcs) {
+        if (npcs || npcOptions) {
             w.npcs.forEach { npc -> if (!npc.isDead()) npcTargets.putIfAbsent(npc.id, npc) }
+        }
+        if (npcOptions) {
+            for (npc in npcTargets.keys) {
+                for (option in w.plugins.boundNpcOptions(npc)) jobs += npc to option
+            }
+        } else if (npcs) {
             for (hash in bindings("itemOnNpcPlugins").keys) {
                 val item = hash ushr 16
                 val npc = hash and 0xFFFF
-                if (dealt(item) && def(item)?.noted == false) jobs += item to npc
+                if ((exact || dealt(item)) && def(item)?.noted == false) jobs += item to npc
             }
         } else if (objects) {
             for ((item, byObject) in bindings("itemOnObjectPlugins")) {
-                if (!dealt(item)) continue
+                if (!exact && !dealt(item)) continue
                 @Suppress("UNCHECKED_CAST")
-                (byObject as Map<Int, Any>).entries.distinctBy { it.value.javaClass }.forEach { jobs += item to it.key }
+                val objectBindings = (byObject as Map<Int, Any>).entries
+                val variants = if (exact) objectBindings else objectBindings.distinctBy { it.value.javaClass }
+                variants.forEach { jobs += item to it.key }
             }
         } else if (options) {
             for (id in defs.getAllKeys(ItemDef::class.java)) {
                 val d = def(id) ?: continue
-                if (d.noted || !dealt(id)) continue
+                if (d.noted || (!exact && !dealt(id))) continue
                 d.inventoryMenu.forEachIndexed { i, o -> if (o != null && skip.none { o.startsWith(it, true) } && w.plugins.hasItemOption(id, i + 1)) jobs += id to i + 1 }
             }
         } else {
             for (hash in bindings("itemOnItemPlugins").keys) {
                 val pair = (hash ushr 16) to (hash and 0xFFFF)
-                if (def(pair.first) != null && def(pair.second) != null && (dealt(pair.first) || dealt(pair.second))) jobs += pair
+                if (def(pair.first) != null && def(pair.second) != null && (exact || dealt(pair.first) || dealt(pair.second))) jobs += pair
             }
         }
         jobs.sortWith(compareBy({ it.first }, { it.second }))
-        val todo = jobs.drop(offset)
+        val todo = if (selected == null) {
+            jobs.drop(offset)
+        } else {
+            val binding = if (mode == "items" && selected.first < selected.second) selected.second to selected.first else selected
+            if (binding !in jobs) return@makeProbe "makeprobe: no $mode binding for ${selected.first}:${selected.second}"
+            listOf(selected)
+        }
         val tools = listOf(Items.HAMMER, Items.KNIFE, Items.CHISEL, Items.NEEDLE, Items.PESTLE_AND_MORTAR)
         val stacks = listOf(Items.THREAD, Items.COINS_995, Items.NATURE_RUNE, Items.BLOOD_RUNE)
 
@@ -106,21 +136,34 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
         }
 
         fun prepare(p: Client, job: Pair<Int, Int>) {
+            if (npcOptions || exact) p.interruptQueues()
             p.interfaces.closeModal()
             if (!p.tile.isWithinRadius(home.getValue(p), 5)) p.moveTo(home.getValue(p))
             p.inventory.removeAll(); p.equipment.removeAll(); p.bank.removeAll()
-            for (id in setOfNotNull(job.first, job.second.takeIf { mode == "items" })) {
-                if (def(id)!!.stackable) p.inventory.add(Item(id, 2000)) else repeat(7) { p.inventory.add(Item(id, 1)) }
+            if (!exact) {
+                if (!npcOptions) {
+                    for (id in setOfNotNull(job.first, job.second.takeIf { mode == "items" })) {
+                        if (def(id)!!.stackable) p.inventory.add(Item(id, 2000)) else repeat(7) { p.inventory.add(Item(id, 1)) }
+                    }
+                }
+                for (id in tools) if (npcOptions || (id != job.first && id != job.second)) p.inventory.add(Item(id, 1))
+                for (id in stacks) if (npcOptions || (id != job.first && id != job.second)) p.inventory.add(Item(id, 100_000))
             }
-            for (id in tools) if (id != job.first && id != job.second) p.inventory.add(Item(id, 1))
-            for (id in stacks) if (id != job.first && id != job.second) p.inventory.add(Item(id, 100_000))
             for ((id, amount) in supplies.filterNotNull()) {
                 check(def(id) != null && p.inventory.add(Item(id, amount)).hasSucceeded()) { "cannot supply $id x$amount" }
             }
         }
 
         fun use(p: Client, job: Pair<Int, Int>) {
+            if (npcOptions) {
+                val target = npcTargets.getValue(job.first)
+                p.moveTo(target.tile)
+                p.attr[INTERACTING_NPC_ATTR] = WeakReference(target)
+                check(w.plugins.executeNpc(p, target.id, job.second)) { "NPC ${target.id} has no option ${job.second}" }
+                return
+            }
             val slot = p.inventory.rawItems.indexOfFirst { it?.id == job.first }
+            check(slot >= 0) { "missing trigger item ${job.first}" }
             p.attr[INTERACTING_ITEM] = WeakReference(p.inventory[slot])
             p.attr[INTERACTING_ITEM_ID] = job.first
             p.attr[INTERACTING_ITEM_SLOT] = slot
@@ -128,13 +171,16 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
                 w.plugins.executeItem(p, job.first, job.second)
             } else if (npcs) {
                 val target = checkNotNull(npcTargets[job.second]) { "NPC ${job.second} has no active spawn" }
+                if (exact) p.moveTo(target.tile)
                 p.attr[INTERACTING_NPC_ATTR] = WeakReference(target)
                 w.plugins.executeItemOnNpc(p, target.id, job.first)
             } else if (objects) {
                 p.attr[INTERACTING_OBJ_ATTR] = WeakReference(DynamicObject(job.second, 10, 0, Tile(p.tile.x, p.tile.z + 1, p.tile.height)))
                 w.plugins.executeItemOnObject(p, job.second, job.first)
             } else {
-                val other = p.inventory.rawItems.withIndex().firstOrNull { (i, it) -> it?.id == job.second && i != slot }?.index ?: return
+                val other = p.inventory.rawItems.withIndex().firstOrNull { (i, it) -> it?.id == job.second && i != slot }?.index
+                if (exact) checkNotNull(other) { "missing second trigger item ${job.second}" }
+                if (other == null) return
                 p.attr[OTHER_ITEM_ATTR] = WeakReference(p.inventory[other])
                 p.attr[OTHER_ITEM_ID_ATTR] = job.second
                 p.attr[OTHER_ITEM_SLOT_ATTR] = other
@@ -192,6 +238,9 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
                     }
                     counts.merge(verdict, 1, Int::plus)
                     if (npcs) log("NPC ${job.first} on ${job.second} $verdict in=${into.mapValues { -it.value }} out=$out")
+                    if (npcOptions || exact) {
+                        log("RESULT $mode ${job.first}:${job.second} $verdict in=${into.mapValues { -it.value }} out=$out")
+                    }
                     if (back > 0) {
                         log("RECEPT in=" + into.entries.joinToString(",") { "${it.key}:${-it.value}" } + " out=" + out.entries.joinToString(",") { "${it.key}:${it.value}" })
                     }
@@ -202,7 +251,18 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = { w, a ->
                 }
                 if (round % 20 == 19) log("VOORTGANG ${(round + 1) * bots.size}/${todo.size} $counts")
             }
-            bots.forEach { p -> p.inventory.removeAll(); p.equipment.removeAll(); p.bank.removeAll() }
+            val usedBots = if (exact || npcOptions) bots.take(todo.size) else bots
+            usedBots.forEach { p ->
+                if (exact || npcOptions) {
+                    p.interruptQueues()
+                    p.interfaces.closeModal()
+                    if (npcOptions || npcs) {
+                        p.attr.remove(INTERACTING_NPC_ATTR)
+                        p.moveTo(home.getValue(p))
+                    }
+                }
+                p.inventory.removeAll(); p.equipment.removeAll(); p.bank.removeAll()
+            }
             log("EINDE ${todo.size}: $counts")
         }
         "makeprobe: ${todo.size} paren met ${bots.size} bots, zie [makeprobe] in de serverlog"
