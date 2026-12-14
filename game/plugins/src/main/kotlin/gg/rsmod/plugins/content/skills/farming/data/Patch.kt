@@ -60,6 +60,7 @@ enum class Patch(
     GnomeVillageFruitTree(Objs.FRUIT_TREE_PATCH_7963, "fruit tree patch", SeedType.FruitTree),
     KaramjaFruitTree(Objs.FRUIT_TREE_PATCH_7964, "fruit tree patch", SeedType.FruitTree),
     CatherbyFruitTree(Objs.FRUIT_TREE_PATCH_7965, "fruit tree patch", SeedType.FruitTree),
+    LletyaFruitTree(28919, "fruit tree patch", SeedType.FruitTree),
 
     /**
      * Trees

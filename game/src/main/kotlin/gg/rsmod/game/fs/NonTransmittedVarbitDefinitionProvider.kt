@@ -425,6 +425,21 @@ object NonTransmittedVarbitDefinitionProvider {
                 it.startBit = 2
                 it.endBit = 6
             }, // Lives left on farm patch 7965
+            VarbitDef(228919).also {
+                it.varp = 128919
+                it.startBit = 0
+                it.endBit = 0
+            }, // Is farm patch 28919 protected
+            VarbitDef(328919).also {
+                it.varp = 128919
+                it.startBit = 7
+                it.endBit = 8
+            }, // Is farm patch 28919 composted
+            VarbitDef(428919).also {
+                it.varp = 128919
+                it.startBit = 2
+                it.endBit = 6
+            }, // Lives left on farm patch 28919
             VarbitDef(28388).also {
                 it.varp = 18388
                 it.startBit = 0
