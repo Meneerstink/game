@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.cmd
 
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.message.impl.ResumePauseButtonMessage
+import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.INTERACTING_ITEM
 import gg.rsmod.game.model.attr.INTERACTING_ITEM_ID
@@ -154,10 +155,22 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = makeProbe@{ w, a ->
             }
         }
 
+        fun approachNpc(p: Client, target: Npc) {
+            val cardinal = listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
+            val directions = Direction.values().filter { it != Direction.NONE }
+            val nearby = (1..3).asSequence().flatMap { distance ->
+                directions.asSequence().map { direction ->
+                    target.tile.transform(direction.getDeltaX() * distance, direction.getDeltaZ() * distance)
+                }
+            }
+            val tile = nearby.firstOrNull { candidate -> cardinal.any { w.collision.canStep(candidate, it) } }
+            p.moveTo(checkNotNull(tile) { "no walkable tile near NPC ${target.id}" })
+        }
+
         fun use(p: Client, job: Pair<Int, Int>) {
             if (npcOptions) {
                 val target = npcTargets.getValue(job.first)
-                p.moveTo(target.tile)
+                approachNpc(p, target)
                 p.attr[INTERACTING_NPC_ATTR] = WeakReference(target)
                 check(w.plugins.executeNpc(p, target.id, job.second)) { "NPC ${target.id} has no option ${job.second}" }
                 return
@@ -171,7 +184,7 @@ gg.rsmod.game.CommandServerCommands.handlers["makeprobe"] = makeProbe@{ w, a ->
                 w.plugins.executeItem(p, job.first, job.second)
             } else if (npcs) {
                 val target = checkNotNull(npcTargets[job.second]) { "NPC ${job.second} has no active spawn" }
-                if (exact) p.moveTo(target.tile)
+                if (exact) approachNpc(p, target)
                 p.attr[INTERACTING_NPC_ATTR] = WeakReference(target)
                 w.plugins.executeItemOnNpc(p, target.id, job.first)
             } else if (objects) {
