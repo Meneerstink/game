@@ -221,6 +221,9 @@ object DeadmanChestWorld {
         return tile.height == anchor.height && tile.x in anchor.x - 1..anchor.x + width && tile.z in anchor.z - 1..anchor.z + length
     }
 
+    fun isAtActiveChest(world: World, vararg tiles: Tile): Boolean =
+        chests.any { chest -> !chest.state.looted && tiles.any { adjacent(world, chest.tile, it) } }
+
     private fun perimeter(world: World, anchor: Tile): List<Tile> {
         val (width, length) = dimensions(world)
         return (-1..width).flatMap { dx -> (-1..length).map { dz -> Tile(anchor.x + dx, anchor.z + dz, anchor.height) } }
