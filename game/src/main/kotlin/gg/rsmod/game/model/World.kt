@@ -296,6 +296,7 @@ class World(
             logger.info("World cycle has been reset.")
         }
         BreachTrace.cycle = currentCycle
+        GearTrace.cycle(this)
         if (currentCycle >= pidReshuffleCycle) reshufflePid()
 
         /*
@@ -630,6 +631,7 @@ class World(
         AvTrace.log { "projectile gfx=${projectile.gfx} from=$tile to=${projectile.targetPawn?.let { "${it.entityType}#${it.index}" } ?: projectile.targetTile} cycle=$currentCycle" }
         if (BreachTrace.engineActive()) BreachTrace.log("projectile.spawn") { "gfx=${projectile.gfx} from=${tile.x},${tile.z} to=${projectile.targetPawn?.let { "${it.entityType}#${it.index}" } ?: projectile.targetTile}" }
 
+        GearTrace.projectile(this, projectile)
         Probe.projectile(projectile)
         chunk.addEntity(this, projectile, tile)
     }
@@ -652,6 +654,7 @@ class World(
         }
         if (BreachTrace.engineActive()) BreachTrace.log("areasound.spawn") { "id=${sound.id} at=${tile.x},${tile.z},${tile.height} radius=${sound.radius} delay=${sound.delay}" }
 
+        GearTrace.areaSound(this, sound)
         Probe.areaSound(sound)
         chunk.addEntity(this, sound, tile)
     }

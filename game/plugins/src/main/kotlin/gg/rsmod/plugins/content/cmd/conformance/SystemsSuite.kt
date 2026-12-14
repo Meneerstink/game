@@ -68,7 +68,7 @@ object SystemsSuite : Conformance.Suite {
         run: Conformance.Run,
         args: List<String>,
     ) {
-        val only = args.joinToString(" ").lowercase()
+        val only = args.filterNot { it == "bad-fixture" }.joinToString(" ").lowercase()
         suspend fun scenario(
             name: String,
             body: suspend QueueTask.() -> Unit,
@@ -87,7 +87,10 @@ object SystemsSuite : Conformance.Suite {
         scenario("burn") { burn(run, arena) }
         scenario("poison") { poison(run, arena) }
         scenario("venom") { venom(run, arena) }
-        scenario("eclipse") { eclipse(run, arena) }
+        scenario("eclipse") {
+            eclipse(run, arena)
+            with(EclipseGearProbe(run)) { probe(arena.transform(0, 8), negativeFixture = "bad-fixture" in args) }
+        }
         scenario("tentacle") { tentacle(run, arena) }
         scenario("colossal") { colossal(run, arena) }
         scenario("poh") { poh(run) }

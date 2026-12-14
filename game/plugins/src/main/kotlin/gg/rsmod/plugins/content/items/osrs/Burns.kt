@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
@@ -60,6 +61,7 @@ object Burns {
         var remaining: Int,
         val source: WeakReference<Pawn>? = null,
         val perCycle: Int = 1,
+        val origin: GearTrace.Action? = GearTrace.current(),
     )
 
     val ACTIVE = AttributeKey<MutableList<Burn>>()
@@ -91,11 +93,18 @@ object Burns {
         perCycle: Int = 1,
         severity: Severity = Severity.NORMAL,
     ): Boolean {
-        if (isImmune(target, severity)) return false
+        if (isImmune(target, severity)) {
+            GearTrace.event("BURN_IMMUNE", target, source) { "severity=$severity" }
+            return false
+        }
         val burns = target.attr[ACTIVE] ?: mutableListOf<Burn>().also { target.attr[ACTIVE] = it }
         burns.removeIf { it.remaining <= 0 }
-        if (burns.size >= MAX_STACKS) return false
+        if (burns.size >= MAX_STACKS) {
+            GearTrace.event("BURN_STACK_LIMIT", target, source) { "active=${burns.size}" }
+            return false
+        }
         burns.add(Burn(damage, source?.let { WeakReference(it) }, perCycle))
+        GearTrace.event("BURN_APPLIED", target, source) { "remaining=$damage perCycle=$perCycle severity=$severity stacks=${burns.size}" }
         if (target.attr[DRIVER] == null) startDriver(target)
         return true
     }
@@ -127,7 +136,13 @@ object Burns {
                     val damage = shares.sumOf { it.second }
                     val hit = target.hit(damage = damage, type = HitType.BURN)
                     hit.addAction {
-                        shares.forEach { (burn, share) -> burn.source?.get()?.let { src -> if (src !== target) target.damageMap.add(src, share) } }
+                        shares.forEach { (burn, share) ->
+                            val src = burn.source?.get()
+                            if (src != null && src !== target) target.damageMap.add(src, share)
+                            GearTrace.event(burn.origin, "BURN_IMPACT_SHARE", target, src) {
+                                "share=$share totalSplat=$damage remaining=${burn.remaining} hp=${target.getCurrentLifepoints()}"
+                            }
+                        }
                     }
                     if (target is Player) gg.rsmod.plugins.content.combat.Combat.holdLogout(target)
                     target.attr[NEXT_HIT_CYCLE] = target.world.currentCycle + INTERVAL_TICKS
@@ -159,6 +174,13 @@ object Burns {
     fun consumeRemaining(target: Pawn): Int {
         val burns = target.attr[ACTIVE] ?: return 0
         val total = burns.sumOf { it.remaining.coerceAtLeast(0) }
+        val consuming = GearTrace.current()
+        GearTrace.event(consuming, "BURN_CONSUMED", target) { "remaining=$total stacks=${burns.size}" }
+        burns.forEach { burn ->
+            GearTrace.event(burn.origin, "BURN_REMOVED_BY_SPECIAL", target, burn.source?.get()) {
+                "remaining=${burn.remaining} consumingAction=${consuming?.id}"
+            }
+        }
         burns.forEach { it.remaining = 0 }
         burns.clear()
         return total

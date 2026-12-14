@@ -55,7 +55,16 @@ object BlowpipeCombat {
         player: Player,
         target: Pawn,
     ) {
-        if (Blowpipe.Pipe.forItem(player.getEquipment(EquipmentType.WEAPON)?.id)?.toxic != true) return
-        if (player.world.randomDouble() < Blowpipe.VENOM_CHANCE) target.venom()
+        val weapon = player.getEquipment(EquipmentType.WEAPON)?.id
+        if (Blowpipe.Pipe.forItem(weapon)?.toxic != true) {
+            gg.rsmod.game.model.GearTrace.event("VENOM_INELIGIBLE", player, target) { "weaponAtImpact=$weapon" }
+            return
+        }
+        val roll = player.world.randomDouble()
+        val triggered = roll < Blowpipe.VENOM_CHANCE
+        gg.rsmod.game.model.GearTrace.event("VENOM_ROLL", player, target) {
+            "roll=$roll triggered=$triggered weaponAtImpact=$weapon"
+        }
+        if (triggered) target.venom()
     }
 }

@@ -77,6 +77,9 @@ object MoonSets {
     fun wieldingAtlatl(player: Player): Boolean = player.getEquipment(EquipmentType.WEAPON)?.id == Items.ECLIPSE_ATLATL
 
     fun eclipseBurnActive(player: Player): Boolean = wieldingAtlatl(player) && wearing(player, MoonSet.ECLIPSE)
+
+    fun rollEclipseBurn(player: Player, landed: Boolean, roll: () -> Double): Boolean =
+        landed && eclipseBurnActive(player) && roll() < BURN_CHANCE
     /**
      * The atlatl's PvP base attack speed (before Rapid): 5 without the full Eclipse set, else its normal item speed (4), so Rapid
      * gives the Wiki's 3. Owner 2026-09-30 (full Eclipse attacked too fast): the full set used to set the base to 3 and

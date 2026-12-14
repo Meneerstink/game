@@ -88,7 +88,9 @@ object EquipAction {
         inventorySlot: Int = -1,
     ): Result {
         p.recordAction()
-        val result = equipInner(p, item, inventorySlot)
+        val action = gg.rsmod.game.model.GearTrace.equip(p, item.id, "equip")
+        val result = gg.rsmod.game.model.GearTrace.within(action) { equipInner(p, item, inventorySlot) }
+        gg.rsmod.game.model.GearTrace.equipResult(p, action, result.name)
         traceResult(p, "equip", item.id, result)
         return result
     }
@@ -311,7 +313,9 @@ object EquipAction {
     ): Result {
         p.recordAction()
         val itemId = p.equipment[equipmentSlot]?.id ?: -1
-        val result = unequipInner(p, equipmentSlot)
+        val action = gg.rsmod.game.model.GearTrace.equip(p, itemId, "unequip")
+        val result = gg.rsmod.game.model.GearTrace.within(action) { unequipInner(p, equipmentSlot) }
+        gg.rsmod.game.model.GearTrace.equipResult(p, action, result.name)
         traceResult(p, "unequip", itemId, result)
         return result
     }
