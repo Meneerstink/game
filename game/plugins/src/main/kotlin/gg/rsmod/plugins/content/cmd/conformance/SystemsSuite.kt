@@ -91,6 +91,9 @@ object SystemsSuite : Conformance.Suite {
             eclipse(run, arena)
             with(EclipseGearProbe(run)) { probe(arena.transform(0, 8), negativeFixture = "bad-fixture" in args) }
         }
+        scenario("dizana") {
+            with(QuiverGearProbe(run)) { probe(arena.transform(0, 8)) }
+        }
         scenario("tentacle") { tentacle(run, arena) }
         scenario("colossal") { colossal(run, arena) }
         scenario("poh") { poh(run) }
