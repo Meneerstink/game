@@ -54,7 +54,8 @@ class MageArenaIITrackingTests {
     }
 
     @Test
-    fun `45 minutes of Wilderness time is 250 steps of 18 ticks`() {
-        assertEquals(4500, MageArenaIITracking.ROTATION_STEPS * MageArenaIITracking.STEP_TICKS)
+    fun `25 minutes of Wilderness time is 250 steps of 10 ticks`() {
+        assertEquals(250, MageArenaIITracking.ROTATION_STEPS)
+        assertEquals(10, MageArenaIITracking.STEP_TICKS)
     }
 }
