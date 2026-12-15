@@ -217,7 +217,6 @@ object WildernessLairs {
         return true
     }
 
-    /** A lair entrance or an Escape Caves surface cave: enters when paid, otherwise the donor prompt. */
     /** The lair's boss task (Krystilia groups Artio with Callisto, Spindel with Venenatis, Calvar'ion with Vet'ion). */
     private data class BossAccess(val diaryTier: Diaries.Tier, val task: SlayerAssignment)
 
@@ -236,6 +235,7 @@ object WildernessLairs {
             (Krystilia.active(player) && player.attr[SLAYER_ASSIGNMENT] == access.task.identifier)
     }
 
+    /** A lair entrance or an Escape Caves surface cave: enters when paid, otherwise the donor prompt. */
     fun enter(player: Player, entrance: Int? = null, enterAction: () -> Unit) {
         // DMM-OSRS-GELIJK 25: no wilderness boss lair during PvP protection (OSRS Wiki Deadman Mode, Protection).
         if (gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates.refuse(player)) return

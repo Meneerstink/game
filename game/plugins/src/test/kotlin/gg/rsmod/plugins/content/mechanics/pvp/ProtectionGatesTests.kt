@@ -43,7 +43,7 @@ class ProtectionGatesTests {
             assertTrue(g in 0 until body.indexOf(action), "$file: the protection gate must come before '$action'")
         }
         val gate = "ProtectionGates.refuse(player)"
-        before("areas/wilderness/bosses/WildernessLairs.kt", "fun enter(player: Player, task", gate, "enterAction()")
+        before("areas/wilderness/bosses/WildernessLairs.kt", "fun enter(", gate, "enterAction()")
         before("areas/wilderness/bosses/RevenantCaveFee.kt", "fun enter(player: Player, enterAction", gate, "enterAction()")
         before("areas/godwars/godwars_dungeon.plugin.kts", "on_obj_option(obj = god.doorId, option = \"open\")", gate, "KILLCOUNT_REQUIRED")
     }
