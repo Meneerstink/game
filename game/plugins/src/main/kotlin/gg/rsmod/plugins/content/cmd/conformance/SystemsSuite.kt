@@ -94,6 +94,9 @@ object SystemsSuite : Conformance.Suite {
         scenario("dizana") {
             with(QuiverGearProbe(run)) { probe(arena.transform(0, 8)) }
         }
+        scenario("venator") {
+            with(VenatorGearProbe(run)) { probe(arena) }
+        }
         scenario("tentacle") { tentacle(run, arena) }
         scenario("colossal") { colossal(run, arena) }
         scenario("poh") { poh(run) }

@@ -413,7 +413,7 @@ object RangedCombatStrategy : CombatStrategy {
         val accuracyRoll = world.randomDouble()
         val landHit = accuracy >= accuracyRoll
         gg.rsmod.game.model.GearTrace.event("ACCURACY_ROLL", pawn, target) {
-            "style=ranged chance=$accuracy roll=$accuracyRoll landed=$landHit"
+            "style=ranged chance=$accuracy roll=$accuracyRoll landed=$landHit maxHit=$maxHit"
         }
         val hitDelay =
             if (firedBlowpipe) {
@@ -565,11 +565,18 @@ object RangedCombatStrategy : CombatStrategy {
                 // ADAPTED_TO_667: crystal bow arrow graphic for the ricochet (OSRS ARROW_VENATOR01_* not imported).
                 world.spawn(from.createProjectile(next, 249, ProjectileType.ARROW))
                 delay += getHitDelay(from.getCentreTile(), next.getCentreTile())
+                val bounceMaxHit = gg.rsmod.plugins.content.items.osrs.VenatorBow.bounceMaxHit(maxHit)
+                val bounceAccuracy = formula.getAccuracy(pawn, next)
+                val bounceRoll = world.randomDouble()
+                val bounceLanded = bounceAccuracy >= bounceRoll
+                gg.rsmod.game.model.GearTrace.event("VENATOR_BOUNCE_ROLL", pawn, next) {
+                    "bounce=${it + 1} chance=$bounceAccuracy roll=$bounceRoll landed=$bounceLanded maxHit=$bounceMaxHit delay=$delay"
+                }
                 val bounce =
                     pawn.dealHit(
                         target = next,
-                        maxHit = gg.rsmod.plugins.content.items.osrs.VenatorBow.bounceMaxHit(maxHit),
-                        landHit = formula.getAccuracy(pawn, next) >= world.randomDouble(),
+                        maxHit = bounceMaxHit,
+                        landHit = bounceLanded,
                         delay = delay,
                         hitType = HitType.RANGE,
                     )
