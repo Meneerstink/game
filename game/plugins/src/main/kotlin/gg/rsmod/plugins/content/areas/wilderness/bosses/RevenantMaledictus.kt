@@ -164,6 +164,18 @@ object RevenantMaledictus {
         return list
     }
 
+    /** Air Surge hits occupants of the blast at impact, including players who entered after the cast. */
+    internal fun forEachSurgeVictim(world: World, centre: Tile, hit: (Player) -> Unit) {
+        world.players.forEach { player ->
+            val tile = player.tile
+            if (player.isOnline && !player.isDead() && !player.invisible &&
+                RevenantCaveFee.inCaves(tile) && tile.isWithinRadius(centre, 2)
+            ) {
+                hit(player)
+            }
+        }
+    }
+
     /** The players who damaged it, the top damager first. */
     fun damagers(npc: Npc): List<Player> {
         val list = mutableListOf<Player>()
@@ -252,7 +264,7 @@ object RevenantMaledictus {
                     // The ice attack also prevents attacking; a normal freeze only stops walking.
                     p.timers[ICE_ATTACK_LOCK] = FREEZE_TICKS
                 }
-                "surge" -> surge(npc, players[npc.world.random(players.size - 1)], players)
+                "surge" -> surge(npc, players[npc.world.random(players.size - 1)])
                 else -> standard(npc, players)
             }
         }
@@ -287,7 +299,7 @@ object RevenantMaledictus {
         }
 
         /** Air surge at one player's tile: up to 25 to everyone within 2 tiles (5x5), halved by Protect from Magic. */
-        private fun surge(npc: Npc, aim: Player, players: List<Player>) {
+        private fun surge(npc: Npc, aim: Player) {
             npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
             npc.animate(ANIM_SURGE)
             val world = npc.world
@@ -303,9 +315,7 @@ object RevenantMaledictus {
                     if (dx == 0 && dz == 0) continue
                     world.spawn(TileGraphic(tile.transform(dx, dz), GFX_SURGE_RING, 0, delay = if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) == 1) 15 else 25))
                 }
-                players.forEach { p ->
-                    if (!p.isOnline || p.isDead() || p.tile.height != tile.height) return@forEach
-                    if (kotlin.math.abs(p.tile.x - tile.x) > 2 || kotlin.math.abs(p.tile.z - tile.z) > 2) return@forEach
+                forEachSurgeVictim(world, tile) { p ->
                     val max = if (p.isProtectedFrom(CombatClass.MAGIC)) SURGE_MAX / 2.0 else SURGE_MAX.toDouble()
                     npc.dealHit(target = p, maxHit = max, landHit = true, delay = 0, hitType = HitType.REGULAR_HIT, applyDeflectProtection = false)
                 }

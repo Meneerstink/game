@@ -1,11 +1,13 @@
 package gg.rsmod.plugins.content.areas.wilderness
 
 import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.PawnList
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.collision.CollisionManager
 import gg.rsmod.game.model.collision.CollisionUpdate
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.region.ChunkSet
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.cfg.Npcs
@@ -333,6 +335,33 @@ class WildernessBossSpindelTests : WildernessBossContractTests(VenenatisCombat.S
 }
 
 class WildernessBossMaledictusTests {
+    @Test fun `air surge hits a player who moves into its blast before impact`() {
+        val world = mockk<World>()
+        val players = PawnList(arrayOfNulls<Player>(8))
+        every { world.players } returns players
+        val centre = Tile(3243, 10171)
+        val originalTarget = mockk<Player>(relaxed = true)
+        val arrivingPlayer = mockk<Player>(relaxed = true)
+        val otherFloor = mockk<Player>(relaxed = true)
+        listOf(originalTarget, arrivingPlayer, otherFloor).forEach { player ->
+            every { player.isOnline } returns true
+            players.add(player)
+        }
+        every { originalTarget.tile } returns centre
+        every { arrivingPlayer.tile } returns centre.transform(3, 0)
+        every { otherFloor.tile } returns Tile(centre.x, centre.z, 1)
+
+        val victims = mutableListOf<Player>()
+        RevenantMaledictus.forEachSurgeVictim(world, centre) { victims.add(it) }
+        assertEquals(listOf(originalTarget), victims)
+
+        every { originalTarget.tile } returns centre.transform(3, 0)
+        every { arrivingPlayer.tile } returns centre.transform(2, 0)
+        victims.clear()
+        RevenantMaledictus.forEachSurgeVictim(world, centre) { victims.add(it) }
+        assertEquals(listOf(arrivingPlayer), victims)
+    }
+
     @Test fun `Maledictus has his own boss source count and a shared Revenants log instead of counting two dragon kills`() {
         val f = WildernessBossTestSupport.Fixture()
         val sources = gg.rsmod.plugins.content.quests.tab.DropSources
