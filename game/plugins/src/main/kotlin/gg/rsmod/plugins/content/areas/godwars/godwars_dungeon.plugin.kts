@@ -202,10 +202,11 @@ God.values().filter { it.doorId != -1 && it != God.ZAROS }.forEach { god ->
 God.values().filter { it.altarId != -1 }.forEach { god ->
     on_obj_option(obj = god.altarId, option = "Pray-at") {
         // RCV-011 Q-043-b: Void GodwarsAltars.kt order and texts, persisted 10-minute clock (see GodWars).
+        val rechargeTicksLeft = if (player.timers.has(GodWars.ALTAR_RECHARGE_TIMER)) player.timers[GodWars.ALTAR_RECHARGE_TIMER] else 0
         val refusal =
             GodWars.altarRefusal(
                 prayerFull = player.getCurrentPrayerPoints() >= player.getMaximumPrayerPoints(),
-                recharging = player.timers.has(GodWars.ALTAR_RECHARGE_TIMER),
+                rechargeTicksLeft = rechargeTicksLeft,
                 underAttack = player.timers.has(ACTIVE_COMBAT_TIMER),
             )
         if (refusal != null) {

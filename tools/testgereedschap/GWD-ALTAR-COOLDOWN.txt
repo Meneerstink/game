@@ -1,0 +1,18 @@
+NAAM AANVUL-GWD-ALTAR-04
+SPELER teamtest1
+SETUP npcdel 2869 5370 20
+SETUP as ${SPELER} tele 2869 5369 2
+WACHT 2
+SETUP npcdel 2869 5370 20
+SETUP as ${SPELER} setlvl prayer 70
+SETUP as ${SPELER} restore
+SETUP as ${SPELER} prayerbook normal
+SETUP as ${SPELER} pray protect from magic
+WACHT 12
+SETUP as ${SPELER} pray off
+KLIK object Bandos altar :: Pray-at | event:Your prayer points feel rejuvenated | 10
+SETUP as ${SPELER} pray protect from magic
+WACHT 12
+SETUP as ${SPELER} pray off
+KLIK object Bandos altar :: Pray-at | event:The altar will recharge in 9:[0-5][0-9] | 10
+FOTO altar-countdown

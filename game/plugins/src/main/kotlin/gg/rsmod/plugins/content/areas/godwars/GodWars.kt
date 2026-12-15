@@ -43,19 +43,22 @@ object GodWars {
     val ALTAR_RECHARGE_TIMER = TimerKey(persistenceKey = "gwd_altar_recharge", tickOffline = true)
 
     const val MSG_ALTAR_FULL = "You already have full Prayer points."
-    const val MSG_ALTAR_WAIT = "You must wait a total of 10 minutes before being able to recharge your prayer points."
     const val MSG_ALTAR_COMBAT = "You cannot recharge your prayer while engaged in combat."
     const val MSG_ALTAR_DONE = "Your prayer points feel rejuvenated."
 
     /** Void's check order; null when the altar may recharge. */
     fun altarRefusal(
         prayerFull: Boolean,
-        recharging: Boolean,
+        rechargeTicksLeft: Int,
         underAttack: Boolean,
     ): String? =
         when {
             prayerFull -> MSG_ALTAR_FULL
-            recharging -> MSG_ALTAR_WAIT
+            rechargeTicksLeft > 0 -> {
+                val secondsLeft = (rechargeTicksLeft * 600L + 999) / 1000
+                val seconds = (secondsLeft % 60).toString().padStart(2, '0')
+                "The altar will recharge in ${secondsLeft / 60}:$seconds."
+            }
             underAttack -> MSG_ALTAR_COMBAT
             else -> null
         }
