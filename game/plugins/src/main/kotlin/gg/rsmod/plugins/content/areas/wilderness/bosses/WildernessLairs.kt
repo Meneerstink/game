@@ -3,11 +3,15 @@ package gg.rsmod.plugins.content.areas.wilderness.bosses
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT
+import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.combat.*
+import gg.rsmod.plugins.content.diaries.Diaries
+import gg.rsmod.plugins.content.skills.slayer.Krystilia
 
 /**
  * N522 bundle 4a: the OSRS Wilderness boss lairs and the Escape Caves (OsrsRegionImportTool batch silk-chasm).
@@ -19,8 +23,9 @@ import gg.rsmod.plugins.content.combat.*
  * their most recent visit to a boss lair or the Escape Caves. If this happens, the fee is dropped as loot for the killer" and "Players
  * can decrease the fee by killing the six bosses; each kill in which the player deals the most damage to it reduces the fee by 10,000".
  * The prompt, its options and messages: Near Reality WildernessBossEntrance.java (the OSRS wording is in no source). The Wilderness
- * Diary requirement (DIARIES-OSRS D6, OSRS Wiki Silk Chasm / Callisto's Den): "Entering the boss lair requires completion of the medium
- * Wilderness diary OR a <boss> boss Slayer task, and a fee" - [entryAllowed]; the Escape Caves from the surface need only the fee.
+ * Diary requirement (DIARIES-OSRS decision 4): medium for the multi-combat lairs, hard for the singles-plus lairs
+ * (Jagex 28 January 2026). An active boss task bypasses the diary requirement (Jagex 11 February 2026 for singles-plus).
+ * The Escape Caves from the surface need only the fee.
  *
  * The ways: OSRS map placements (openrs2 2499) - the Silk Chasm entrance 47077 (3321,3794 rot 1), the Escape Caves' four surface caves
  * 47175 (rot 0) and their exits inside (47147 3358,10244 / 47148 3336,10287 and 3382,10287 / 47149 3361,10273); the arrival tiles and
@@ -214,26 +219,29 @@ object WildernessLairs {
 
     /** A lair entrance or an Escape Caves surface cave: enters when paid, otherwise the donor prompt. */
     /** The lair's boss task (Krystilia groups Artio with Callisto, Spindel with Venenatis, Calvar'ion with Vet'ion). */
-    fun bossTask(lairName: String): gg.rsmod.game.model.combat.SlayerAssignment? = when (lairName) {
-        "Callisto's Den", "Hunter's End" -> gg.rsmod.game.model.combat.SlayerAssignment.CALLISTO
-        "Vet'ion's Rest", "Skeletal Tomb" -> gg.rsmod.game.model.combat.SlayerAssignment.VETION
-        "Silk Chasm", "Web Chasm" -> gg.rsmod.game.model.combat.SlayerAssignment.VENENATIS
-        else -> null
+    private data class BossAccess(val diaryTier: Diaries.Tier, val task: SlayerAssignment)
+
+    private val bossAccess = mapOf(
+        CALLISTO_DEN_ENTRANCE to BossAccess(Diaries.Tier.MEDIUM, SlayerAssignment.CALLISTO),
+        VETION_REST_ENTRANCE to BossAccess(Diaries.Tier.MEDIUM, SlayerAssignment.VETION),
+        SILK_CHASM_ENTRANCE to BossAccess(Diaries.Tier.MEDIUM, SlayerAssignment.VENENATIS),
+        HUNTERS_END_ENTRANCE to BossAccess(Diaries.Tier.HARD, SlayerAssignment.CALLISTO),
+        SKELETAL_TOMB_ENTRANCE to BossAccess(Diaries.Tier.HARD, SlayerAssignment.VETION),
+        WEB_CHASM_ENTRANCE to BossAccess(Diaries.Tier.HARD, SlayerAssignment.VENENATIS),
+    )
+
+    fun entryAllowed(player: Player, entrance: Int): Boolean {
+        val access = bossAccess.getValue(entrance)
+        return Diaries.hasClaimed(player, Diaries.Diary.WILDERNESS, access.diaryTier) ||
+            (Krystilia.active(player) && player.attr[SLAYER_ASSIGNMENT] == access.task.identifier)
     }
 
-    /** OSRS: the medium Wilderness diary (claimed) OR an active boss Slayer task for this lair's boss. */
-    fun entryAllowed(player: Player, task: gg.rsmod.game.model.combat.SlayerAssignment?): Boolean {
-        if (task == null) return true
-        if (gg.rsmod.plugins.content.diaries.Diaries.hasClaimed(player, gg.rsmod.plugins.content.diaries.Diaries.Diary.WILDERNESS, gg.rsmod.plugins.content.diaries.Diaries.Tier.MEDIUM)) return true
-        return gg.rsmod.plugins.content.skills.slayer.Krystilia.active(player) &&
-            player.attr[gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT] == task.identifier
-    }
-
-    fun enter(player: Player, task: gg.rsmod.game.model.combat.SlayerAssignment? = null, enterAction: () -> Unit) {
+    fun enter(player: Player, entrance: Int? = null, enterAction: () -> Unit) {
         // DMM-OSRS-GELIJK 25: no wilderness boss lair during PvP protection (OSRS Wiki Deadman Mode, Protection).
         if (gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates.refuse(player)) return
-        if (!entryAllowed(player, task)) {
-            player.message("You need to have completed the medium Wilderness Diary, or be on a ${task!!.identifier} boss task, to enter.")
+        if (entrance != null && !entryAllowed(player, entrance)) {
+            val access = bossAccess.getValue(entrance)
+            player.message("You need to have completed the ${access.diaryTier.title.lowercase()} Wilderness Diary, or be on a ${access.task.identifier} boss task, to enter.")
             return
         }
         val go = {
