@@ -84,6 +84,13 @@ object MageArena {
 
     fun completed(player: Player): Boolean = player.attr[COMPLETED_MAGE_ARENA] == true
     fun canStart(player: Player): Boolean = !completed(player) && player.skills.getMaxLevel(Skills.MAGIC) >= 60
+
+    fun claimCape(player: Player, cape: Int): Boolean {
+        if (!completed(player) || cape !in STAFF_BY_CAPE || !player.inventory.add(cape).hasSucceeded()) return false
+        player.attr[prayedAtStatue] = true
+        return true
+    }
+
     fun active(player: Player): Npc? = player.attr[ACTIVE]?.get()?.takeIf { it.isSpawned() && it.isAlive() }
     fun ownsDuelNpc(player: Player, npc: Npc): Boolean = npc.owner === player && npc.attr[DUEL_FORM] != null
 

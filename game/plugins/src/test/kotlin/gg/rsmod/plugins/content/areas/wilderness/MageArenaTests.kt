@@ -344,6 +344,27 @@ class MageArenaTests {
         }
     }
 
+    @Test fun `statue gives the cape directly and a full backpack preserves the prayer state`() {
+        val a = Account()
+        assertFalse(MageArena.claimCape(a.player, Items.ZAMORAK_CAPE))
+        a.attrs[COMPLETED_MAGE_ARENA] = true
+        a.inventory.add(Items.SHARK, 28)
+
+        assertFalse(MageArena.claimCape(a.player, Items.ZAMORAK_CAPE))
+        assertEquals(0, a.inventory.getItemCount(Items.ZAMORAK_CAPE))
+        assertNull(a.attrs[prayedAtStatue])
+
+        a.inventory.remove(Items.SHARK, 1)
+        assertTrue(MageArena.claimCape(a.player, Items.ZAMORAK_CAPE))
+        assertEquals(1, a.inventory.getItemCount(Items.ZAMORAK_CAPE))
+        assertEquals(true, a.attrs[prayedAtStatue])
+        assertEquals(MageArena.StaffResult.INVENTORY_FULL, MageArena.claimFirstStaff(a.player))
+
+        a.inventory.remove(Items.SHARK, 1)
+        assertEquals(MageArena.StaffResult.GRANTED, MageArena.claimFirstStaff(a.player))
+        assertEquals(1, a.inventory.getItemCount(Items.ZAMORAK_STAFF))
+    }
+
     @Test fun `first staff cannot be claimed by visiting the room or by dropping the cape`() {
         val a = Account()
         a.inventory.add(Items.SARADOMIN_CAPE)

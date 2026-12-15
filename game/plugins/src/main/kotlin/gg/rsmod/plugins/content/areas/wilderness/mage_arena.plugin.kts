@@ -1,7 +1,6 @@
 package gg.rsmod.plugins.content.areas.wilderness
 
 import gg.rsmod.game.model.combat.SlayerAssignment
-import gg.rsmod.game.model.attr.prayedAtStatue
 import gg.rsmod.plugins.content.skills.agility.darkanForceMove
 
 // OSRS overhead lines per form, in duel order (human, ogre, spider, ethereal, demon).
@@ -101,149 +100,34 @@ fun stepIntoPool2(
     return true
 }
 
-fun prayToSaradomin(
-    p: Player,
-    obj: GameObject,
-): Boolean {
-    p.lockingQueue {
-        var ticks = 0
-        while (true) {
-            when (ticks) {
-                1 -> p.moveTo(2500, 4719, 0)
-                2 -> p.faceTile(obj.tile)
-                3 -> {
-                    messageBox("You kneel and begin to chant to Saradomin.")
-                    p.animate(Anims.ALTAR_PRAY)
-                }
-                4 -> wait(1)
-                5 -> {
-                    val floorSpawnTile = Tile(x = 2500, z = 4720)
-                    val SARADOMIN_CAPE = GroundItem(Items.SARADOMIN_CAPE, 1, Tile(x = 2500, z = 4720, 0), p)
-                    player.world.spawn(SARADOMIN_CAPE)
-                    player.world.spawn(TileGraphic(floorSpawnTile, id = Gfx.SMALL_SMOKE_POOF, height = 0))
-                }
-                6 -> {
-                    p.unlock()
-                    break
-                }
+fun registerCapeStatue(statue: Int, god: String, cape: Int, stand: Tile) {
+    on_obj_option(obj = statue, option = "pray at", lineOfSightDistance = 2) {
+        val obj = player.getInteractingGameObj()
+        if (!obj.isSpawned(world)) return@on_obj_option
+        val p = player
+        p.lockingQueue {
+            if (!MageArena.completed(p)) {
+                messageBox("$god is disappointed in your resolve...")
+                return@lockingQueue
             }
-            ticks++
+            p.moveTo(stand)
             wait(1)
-        }
-    }
-    return true
-}
-
-fun prayToGuthix(
-    p: Player,
-    obj: GameObject,
-): Boolean {
-    p.lockingQueue {
-        var ticks = 0
-        while (true) {
-            when (ticks) {
-                1 -> p.moveTo(2507, 4722, 0)
-                2 -> p.faceTile(obj.tile)
-                3 -> {
-                    messageBox("You kneel and begin to chant to Guthix.")
-                    p.animate(Anims.ALTAR_PRAY)
-                }
-                4 -> wait(1)
-                5 -> {
-                    val floorSpawnTile = Tile(x = 2507, z = 4723)
-                    val GUTHIX_CAPE = GroundItem(Items.GUTHIX_CAPE, 1, Tile(x = 2507, z = 4723, 0), p)
-                    player.world.spawn(GUTHIX_CAPE)
-                    player.world.spawn(TileGraphic(floorSpawnTile, id = Gfx.SMALL_SMOKE_POOF, height = 0))
-                }
-                6 -> {
-                    p.unlock()
-                    break
-                }
+            p.faceTile(obj.tile, 3, 3)
+            p.animate(Anims.ALTAR_PRAY)
+            wait(2)
+            val result = if (MageArena.claimCape(p, cape)) {
+                "You feel a rush of energy charge through your veins. Suddenly a cape appears in your pack."
+            } else {
+                "... but there is no response. You feel that making space in your inventory could help."
             }
-            ticks++
-            wait(1)
-        }
-    }
-    return true
-}
-
-fun prayToZamorak(
-    p: Player,
-    obj: GameObject,
-): Boolean {
-    p.lockingQueue {
-        var ticks = 0
-        while (true) {
-            when (ticks) {
-                1 -> p.moveTo(2516, 4719, 0)
-                2 -> p.faceTile(obj.tile)
-                3 -> {
-                    messageBox("You kneel and begin to chant to Zamorak.")
-                    p.animate(Anims.ALTAR_PRAY)
-                }
-                4 -> wait(1)
-                5 -> {
-                    val floorSpawnTile = Tile(x = 2516, z = 4720)
-                    val ZAMORAK_CAPE = GroundItem(Items.ZAMORAK_CAPE, 1, Tile(x = 2516, z = 4720, 0), p)
-                    player.world.spawn(ZAMORAK_CAPE)
-                    player.world.spawn(TileGraphic(floorSpawnTile, id = Gfx.SMALL_SMOKE_POOF, height = 0))
-                }
-                6 -> {
-                    p.unlock()
-                    break
-                }
-            }
-            ticks++
-            wait(1)
-        }
-    }
-    return true
-}
-
-on_obj_option(obj = Objs.STATUE_OF_GUTHIX, option = "pray at", lineOfSightDistance = 2) {
-    val obj = player.getInteractingGameObj()
-    if (obj.isSpawned(world)) {
-        player.faceTile(obj.tile, 3, 3)
-        player.queue {
-            if (!MageArena.completed(player)) {
-                messageBox("Guthix is disappointed in your resolve...")
-                return@queue
-            }
-            prayToGuthix(player, obj)
-            player.attr[prayedAtStatue] = true
+            messageBox("You kneel and chant to $god...", result)
         }
     }
 }
 
-on_obj_option(obj = Objs.STATUE_OF_ZAMORAK_2874, option = "pray at", lineOfSightDistance = 2) {
-    val obj = player.getInteractingGameObj()
-    if (obj.isSpawned(world)) {
-        player.faceTile(obj.tile, 3, 3)
-        player.queue {
-            if (!MageArena.completed(player)) {
-                messageBox("Zamorak is disappointed in your resolve...")
-                return@queue
-            }
-            prayToZamorak(player, obj)
-            player.attr[prayedAtStatue] = true
-        }
-    }
-}
-
-on_obj_option(obj = Objs.STATUE_OF_SARADOMIN_2873, option = "pray at", lineOfSightDistance = 2) {
-    val obj = player.getInteractingGameObj()
-    if (obj.isSpawned(world)) {
-        player.faceTile(obj.tile, 3, 3)
-        player.queue {
-            if (!MageArena.completed(player)) {
-                messageBox("Saradomin is disappointed in your resolve...")
-                return@queue
-            }
-            prayToSaradomin(player, obj)
-            player.attr[prayedAtStatue] = true
-        }
-    }
-}
+registerCapeStatue(Objs.STATUE_OF_GUTHIX, "Guthix", Items.GUTHIX_CAPE, Tile(2507, 4722, 0))
+registerCapeStatue(Objs.STATUE_OF_ZAMORAK_2874, "Zamorak", Items.ZAMORAK_CAPE, Tile(2516, 4719, 0))
+registerCapeStatue(Objs.STATUE_OF_SARADOMIN_2873, "Saradomin", Items.SARADOMIN_CAPE, Tile(2500, 4719, 0))
 
 on_obj_option(obj = Objs.SPARKLING_POOL, option = "step-into", lineOfSightDistance = 1) {
     val obj = player.getInteractingGameObj()
