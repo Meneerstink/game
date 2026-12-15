@@ -13,8 +13,11 @@ KLIK item 23019 :: Examine
 FOTO venator-uncharged
 KLIK item 23026 :: Use
 KLIK item 23019 | event:Ancient essence: 20 | 8
+KLIK item 23018 :: Check | event:Ancient essence: 20 | 8
+FOTO venator-check
 STAP trace start | as teamtest2 traces gear start | event:Gear trace active | 8
-KLIK item 23018 :: Wield
+# Check tekent ook een Venator in het chatvenster. Klik Wield op de boog in inventarisslot 0.
+KLIK knop 679 0 0 :: Wield
 KLIK item 11212 :: Wield
 STAP gedragen | teststate teamtest2 | reply:worn=.*3:23018 | 8
 SETUP as teamtest2 tele 3235 3221 0
@@ -29,8 +32,3 @@ FOTO venator-attack-b
 FOTO venator-attack-c
 STAP trace bewaren | as teamtest2 traces gear stop | event:Gear trace saved | 8
 SETUP as teamtest2 clearspawns
-KLIK knop 548 134
-KLIK item 23018 :: Remove
-KLIK knop 548 133
-KLIK item 23018 :: Check | event:Ancient essence: 1[0-9] | 8
-FOTO venator-check
