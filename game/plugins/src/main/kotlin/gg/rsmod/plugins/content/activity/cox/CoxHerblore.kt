@@ -38,8 +38,8 @@ object CoxHerblore {
         Mix("prayer enhance potion", BUCHU, CICELY, intArrayOf(20964, 20968, 20972), BUCHU_LEVELS, BUCHU_XP),
         Mix("xeric's aid potion", BUCHU, ENDARKENED, intArrayOf(20976, 20980, 20984), BUCHU_LEVELS, BUCHU_XP),
     )
-    /** Checked after the overload (noxifer is also the overload's herb): only when no overload set is held. */
     val ANTIPOISON = Mix("antipoison", NOXIFER, CICELY, intArrayOf(25757, 25761, 25765), intArrayOf(60, 75, 90), doubleArrayOf(13.5, 20.0, 26.5))
+    private val GOURD_MIXES = MIXES + ANTIPOISON
     private val OVERLOAD_OUT = intArrayOf(20988, 20992, 20996)
     private val OVERLOAD_LEVELS = intArrayOf(60, 75, 90)
     private val OVERLOAD_XP = doubleArrayOf(33.5, 50.0, 66.5)
@@ -71,42 +71,38 @@ object CoxHerblore {
     }
 
     /** Using two ingredients together: every potion they and the rest of the inventory make, one at a time. */
-    fun mix(p: Player) {
+    fun mix(p: Player, first: Int, second: Int) {
         val level = p.skills.getCurrentLevel(Skills.HERBLORE)
-        val recipe = MIXES.firstOrNull { m -> tier(m.levels, level) >= 0 && has(p, m.herb.clean) && has(p, m.secondary) && has(p, WATER_GOURD) }
+        val recipe = GOURD_MIXES.firstOrNull { mix ->
+            val inputs = setOf(mix.herb.clean, mix.secondary, WATER_GOURD)
+            first in inputs && second in inputs && tier(mix.levels, level) >= 0 && inputs.all { has(p, it) }
+        }
         if (recipe != null) {
             val t = tier(recipe.levels, level)
+            val output = CoxIds.item(recipe.fourDose[t]) ?: return
             take(p, recipe.herb.clean); take(p, recipe.secondary); take(p, WATER_GOURD)
-            CoxIds.item(recipe.fourDose[t])?.let { p.inventory.add(it, 1) }
+            p.inventory.add(output, 1)
             p.animate(363); p.playSound(2608)
             p.addXp(Skills.HERBLORE, recipe.xp[t])
-            val second = p.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, CoxIds.item(recipe.secondary) ?: return).name.lowercase()
-            p.message("You mix your ${recipe.herb.name} together with your $second into a potion perfectly!")
+            val secondaryName = p.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, CoxIds.item(recipe.secondary) ?: return).name.lowercase()
+            p.message("You mix your ${recipe.herb.name} together with your $secondaryName into a potion perfectly!")
             return
         }
         val cap = tier(OVERLOAD_LEVELS, level)
-        if (cap >= 0 && has(p, NOXIFER.clean)) {
+        if (cap >= 0) {
             for (set in 2 downTo 0) {
-                val inputs = MIXES.take(3).map { it.fourDose[set] }
+                val inputs = listOf(NOXIFER.clean) + MIXES.take(3).map { it.fourDose[set] }
+                if (first !in inputs || second !in inputs) continue
                 if (!inputs.all { has(p, it) }) continue
                 val t = minOf(set, cap)
-                take(p, NOXIFER.clean); inputs.forEach { take(p, it) }
-                CoxIds.item(OVERLOAD_OUT[t])?.let { p.inventory.add(it, 1) }
+                val output = CoxIds.item(OVERLOAD_OUT[t]) ?: return
+                inputs.forEach { take(p, it) }
+                p.inventory.add(output, 1)
                 p.animate(363); p.playSound(2608)
                 p.addXp(Skills.HERBLORE, OVERLOAD_XP[t])
                 p.message("You mix your noxifer together with your elder potion, twisted potion and kodai potion into a potion perfectly!")
                 return
             }
-        }
-        val a = ANTIPOISON
-        if (tier(a.levels, level) >= 0 && has(p, a.herb.clean) && has(p, a.secondary) && has(p, WATER_GOURD)) {
-            val t = tier(a.levels, level)
-            take(p, a.herb.clean); take(p, a.secondary); take(p, WATER_GOURD)
-            CoxIds.item(a.fourDose[t])?.let { p.inventory.add(it, 1) }
-            p.animate(363); p.playSound(2608)
-            p.addXp(Skills.HERBLORE, a.xp[t])
-            p.message("You mix your noxifer together with your cicely into a potion perfectly!")
-            return
         }
         p.message("Nothing interesting happens.")
     }
