@@ -23,7 +23,7 @@ SETUP as teamtest2 npc 110 0
 SETUP as teamtest2 tele 3231 3221 0
 KLIK knop 548 129
 FOTO venator-attack-tab
-KLIK npc Fire giant :: Attack | geluid:2700 | 10
+KLIK npc Fire giant :: Attack | geluid:2702 | 10
 FOTO venator-attack
 STAP trace bewaren | as teamtest2 traces gear stop | event:Gear trace saved | 8
 SETUP as teamtest2 clearspawns
