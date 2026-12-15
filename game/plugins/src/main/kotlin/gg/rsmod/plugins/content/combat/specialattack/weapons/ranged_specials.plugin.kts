@@ -92,9 +92,15 @@ SpecialAttacks.register(55, *DARK_BOWS) {
     val maxHit = RangedCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = multiplier).toInt()
     repeat(2) { arrow ->
         // Calculator: the normal hit distribution (0..max on an accurate roll, 0 on a miss), then limited to [minimum, 48].
-        val lands = RangedCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 1.0) >= world.randomDouble()
+        val accuracy = RangedCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 1.0)
+        val roll = world.randomDouble()
+        val lands = accuracy >= roll
         val rolled = if (lands) world.random(maxHit.coerceAtLeast(0)) else 0
         val damage = rolled.coerceIn(minimum.toInt(), 48).toDouble()
+        gg.rsmod.game.model.GearTrace.event("ACCURACY_ROLL", player, victim) {
+            "special=dark-bow arrow=${arrow + 1} ammo=${fired.item.id} accuracy=$accuracy roll=$roll " +
+                "landed=$lands maxHit=$maxHit damageRoll=$rolled minHit=${minimum.toInt()} damage=${damage.toInt()}"
+        }
         rangedShot(
             player,
             victim,

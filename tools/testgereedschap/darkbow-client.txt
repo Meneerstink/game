@@ -1,0 +1,30 @@
+NAAM darkbow-client
+SPELER teamtest2
+SETUP as teamtest2 traces gear stop
+SETUP as teamtest2 clearspawns
+SETUP as teamtest2 tele 3226 3230 0
+SETUP as teamtest2 master
+SETUP as teamtest2 empty all
+SETUP as teamtest2 restore
+SETUP as teamtest2 item 11235 1
+SETUP as teamtest2 item 11212 2
+KLIK knop 548 133
+KLIK item 11235 :: Wield
+KLIK item 11212 :: Wield
+STAP gedragen | teststate teamtest2 | reply:worn=.*3:11235 | 8
+SETUP as teamtest2 tele 3237 3221 0
+SETUP as teamtest2 npc 110 0
+SETUP as teamtest2 tele 3232 3221 0
+WACHT 1
+KLIK knop 548 129
+FOTO volle-specialbalk
+STAP trace start | as teamtest2 traces gear start | event:Gear trace active | 8
+KLIK knop 884 4
+KLIK npc Fire giant :: Attack | geluid:3733 | 8
+FOTO donkere-draken-a
+FOTO donkere-draken-b
+FOTO donkere-draken-c
+FOTO donkere-draken-d
+STAP special-gespeeld | as teamtest2 botstate | event:spec=45% | 7
+STAP trace bewaren | as teamtest2 traces gear stop | event:Gear trace saved | 8
+SETUP as teamtest2 clearspawns

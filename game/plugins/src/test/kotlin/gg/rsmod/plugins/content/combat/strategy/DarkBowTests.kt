@@ -26,7 +26,8 @@ class DarkBowTests {
         val specials = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/ranged_specials.plugin.kts").readText()
         assertTrue("fired.item.amount < 2" in specials)
         assertTrue("rolled.coerceIn(minimum.toInt(), 48)" in specials)
-        assertTrue("specialAttackMultiplier = 1.0) >= world.randomDouble()" in specials)
+        assertTrue("val accuracy = RangedCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 1.0)" in specials)
+        assertTrue("val lands = accuracy >= roll" in specials)
         assertTrue("accuracy = 1.15" !in specials.substringAfter("Descent of Darkness").substringBefore("Seercull"))
     }
 
