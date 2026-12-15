@@ -39,6 +39,7 @@ import gg.rsmod.game.plugin.Plugin
 import gg.rsmod.game.model.attr.INTERACTING_OBJ_ATTR
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
@@ -460,6 +461,7 @@ class MageArenaTests {
         spawn.isAccessible = true
         spawn.invoke(MageArena, a.player, 0, MageArena.FOE_TILE)
         assertEquals(1, spawns.size)
+        val battleMage = Npc(Npcs.BATTLE_MAGE_913, MageArena.FOE_TILE, a.world)
         repeat(5) { form ->
             val foe = spawns.last()
             assertSame(a.player, foe.owner)
@@ -467,6 +469,8 @@ class MageArenaTests {
             assertEquals(MageArena.FORMS[form].npc, foe.id)
             foe.damageMap.add(a.player, 10)
             foe.setCurrentLifepoints(0)
+            assertNull(MageArena.active(a.player), "a dead form cannot be attacked")
+            assertTrue(MageArenaBattleMages.tolerates(battleMage, a.player), "the duel continues during the death animation")
             MageArena.killed(foe)
             val count = spawns.size
             MageArena.killed(foe)
@@ -477,6 +481,7 @@ class MageArenaTests {
         assertEquals(5, spawns.size)
         assertTrue(MageArena.completed(a.player))
         assertNull(MageArena.active(a.player))
+        assertFalse(MageArena.dueling(a.player))
         verify(exactly = 1) {
             a.player.write(match<Message> {
                 it is MessageGameMessage &&
