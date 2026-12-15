@@ -102,10 +102,10 @@ class GodWarsGatesTests {
 
     @Test
     fun `altar refuses in Void's order with the sourced texts`() {
-        assertEquals(GodWars.MSG_ALTAR_FULL, GodWars.altarRefusal(prayerFull = true, recharging = true, underAttack = true))
-        assertEquals(GodWars.MSG_ALTAR_WAIT, GodWars.altarRefusal(prayerFull = false, recharging = true, underAttack = true))
-        assertEquals(GodWars.MSG_ALTAR_COMBAT, GodWars.altarRefusal(prayerFull = false, recharging = false, underAttack = true))
-        assertNull(GodWars.altarRefusal(prayerFull = false, recharging = false, underAttack = false))
+        assertEquals(GodWars.MSG_ALTAR_FULL, GodWars.altarRefusal(prayerFull = true, rechargeTicksLeft = 100, underAttack = true))
+        assertEquals("The altar will recharge in 1:00.", GodWars.altarRefusal(prayerFull = false, rechargeTicksLeft = 100, underAttack = true))
+        assertEquals(GodWars.MSG_ALTAR_COMBAT, GodWars.altarRefusal(prayerFull = false, rechargeTicksLeft = 0, underAttack = true))
+        assertNull(GodWars.altarRefusal(prayerFull = false, rechargeTicksLeft = 0, underAttack = false))
     }
 
     @Test

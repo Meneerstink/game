@@ -14,9 +14,16 @@ class GodWarsInteractionTests {
         // RCV-011 Q-043-b: the world-cycle attribute became the persisted countdown ALTAR_RECHARGE_TIMER (no cycle
         // arithmetic left to overflow). A never-used altar has no running clock, so the first recharge is allowed;
         // a running clock refuses; the window stays 1000 ticks.
-        assertNull(GodWars.altarRefusal(prayerFull = false, recharging = false, underAttack = false))
-        assertEquals(GodWars.MSG_ALTAR_WAIT, GodWars.altarRefusal(prayerFull = false, recharging = true, underAttack = false))
+        assertNull(GodWars.altarRefusal(prayerFull = false, rechargeTicksLeft = 0, underAttack = false))
         assertEquals(1000, GodWars.ALTAR_RECHARGE_TICKS)
+    }
+
+    @Test
+    fun `altar reports the remaining cooldown rounded up to seconds`() {
+        assertEquals("The altar will recharge in 10:00.", GodWars.altarRefusal(false, 1000, false))
+        assertEquals("The altar will recharge in 9:59.", GodWars.altarRefusal(false, 998, false))
+        assertEquals("The altar will recharge in 1:01.", GodWars.altarRefusal(false, 101, false))
+        assertEquals("The altar will recharge in 0:01.", GodWars.altarRefusal(false, 1, false))
     }
 
     @Test
