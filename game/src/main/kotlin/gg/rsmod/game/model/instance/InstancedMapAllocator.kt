@@ -120,6 +120,7 @@ class InstancedMapAllocator {
             configs.exitTile,
             configs.owner,
             configs.attributes,
+            configs.groundItemDespawnCycles,
         )
 
     /**
