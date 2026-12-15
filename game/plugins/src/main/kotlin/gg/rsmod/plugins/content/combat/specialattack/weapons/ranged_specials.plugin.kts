@@ -68,6 +68,9 @@ SpecialAttacks.register(55, *DARK_BOWS) {
     val victim = target
     val fired = gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.fired(player)
     if (fired == null || fired.item.amount < 2) {
+        gg.rsmod.game.model.GearTrace.event("DARK_BOW_AMMO_REFUSAL", player, victim) {
+            "ammo=${fired?.item?.id} remaining=${fired?.item?.amount ?: 0}"
+        }
         player.message("You need at least two arrows in your quiver to use this special attack.")
         specialFailed() // Audit C-15: the energy stays and no attack delay follows.
         return@register

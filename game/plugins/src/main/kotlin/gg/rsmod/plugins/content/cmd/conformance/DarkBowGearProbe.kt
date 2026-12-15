@@ -68,8 +68,9 @@ internal class DarkBowGearProbe(private val run: Conformance.Run) {
 
             run.check(entry, "special energy after one attempt", AttackTab.getEnergy(archer),
                 source to if (arrows == 1) 100 else 45)
-            run.check(entry, "arrow stack after one attempt", archer.equipment[ammoSlot]?.amount ?: 0,
-                source to if (arrows == 1) 1 else 0)
+            if (arrows > 1) {
+                run.check(entry, "arrow stack after the special", archer.equipment[ammoSlot]?.amount ?: 0, source to 0)
+            }
             if (switchWeapon) {
                 archer.inventory.add(replacement)
                 val slot = archer.inventory.getItemIndex(replacement.id, skipAttrItems = false)
@@ -94,7 +95,15 @@ internal class DarkBowGearProbe(private val run: Conformance.Run) {
         if (arrows == 1) {
             run.check(entry, "refusal on the special action",
                 rows.count { it.event == "REFUSED" && it.action == attack?.action }, source to 1)
-            run.check(entry, "no roll, projectile or impact on refusal", rolls.size + launches.size + impacts.size, source to 0)
+            val refusal = rows.singleOrNull { it.event == "DARK_BOW_AMMO_REFUSAL" && it.action == attack?.action }
+            run.check(entry, "arrow left at the refusal", refusal?.value("remaining"), source to "1")
+            run.check(entry, "no roll, projectile or impact on the refused special action",
+                (rolls + launches + impacts).count { it.action == attack?.action }, source to 0)
+            val normal = rows.filter { it.event == "ATTACK_PROCESS" && it.detail.startsWith("kind=normal ") }
+            val normalActions = normal.filter { it.action != "-" && it.action != attack?.action && it.tick >= (attack?.tick ?: started) }
+            run.expectTrue(entry, "a fallback shot has its own normal attack action",
+                (launches + impacts).all { event -> normalActions.any { it.action == event.action } },
+                "special=${attack?.action}, normal=${normalActions.map(Row::action)}")
             run.window(entry, started)
             return
         }
