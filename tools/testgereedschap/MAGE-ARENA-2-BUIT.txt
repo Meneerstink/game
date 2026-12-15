@@ -1,0 +1,9 @@
+# Open het rechtsklikmenu op de grond waar de bewaker viel.
+# Voor Derwen: BUIT="Ent's roots" ITEM=24743. Voor Porazdir: BUIT="Demon's heart" ITEM=24744.
+NAAM mage-arena-2-buit
+SPELER teamtest1
+BEGIN uit
+VAR BUIT=Justiciar's hand
+VAR ITEM=24742
+KLIK menu Take ${BUIT} | state:inv=\d+/28 \[[^]]*${ITEM} x1 | 12
+FOTO 01-buit-in-rugzak

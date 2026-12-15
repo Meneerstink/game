@@ -1,0 +1,21 @@
+# Start met alle drie de overblijfselen in je rugzak en lever ze in een gesprek in.
+NAAM mage-arena-2-inleveren
+SPELER teamtest1
+BEGIN uit
+STAP buit van alle bewakers | ma2where ${SPELER} | reply:completed=false delivered=0.*held=\[SARADOMIN, GUTHIX, ZAMORAK\]
+STAP Mage Bank | tp ${SPELER} 2540 4716 0 | state:@2540,4716,0
+KLIK npc Kolodion :: Talk-to | event:ifopen 752:13=65 | 20
+KLIK tekst Click here to continue | event:ifopen 752:12=519 | 8
+KLIK spel 306 450 # vast: de onderste pixel van de bevestiging in 519:2 valt buiten het clipgebied.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue | event:ifopen 752:12=519 | 8
+KLIK spel 306 450 # vast: de onderste pixel van de bevestiging in 519:2 valt buiten het clipgebied.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue | event:ifopen 752:12=519 | 8
+KLIK spel 306 450 # vast: de onderste pixel van de bevestiging in 519:2 valt buiten het clipgebied.
+KLIK tekst Click here to continue
+KLIK tekst Thanks, bye.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+STAP alle overblijfselen afgegeven | ma2where ${SPELER} | reply:completed=true delivered=7
+FOTO 01-ma2-voltooid

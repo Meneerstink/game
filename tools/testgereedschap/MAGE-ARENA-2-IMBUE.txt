@@ -1,0 +1,11 @@
+# Start na het inleveren van alle drie overblijfselen, bij Kolodion met een gewone Guthix cape in de rugzak.
+NAAM mage-arena-2-imbue
+SPELER teamtest1
+BEGIN uit
+STAP alle overblijfselen afgegeven | ma2where ${SPELER} | reply:completed=true delivered=7
+STAP voor Kolodion | tp ${SPELER} 2541 4715 0 | state:@2541,4715,0 stand=true
+HOOK zoom 300
+KLIK item Guthix cape :: Use
+KLIK npc Kolodion :: Use | event:ifopen 752:13=228 | 20
+KLIK tekst Yes. | state:inv=\d+/28 \[[^]]*22390 x1 | 12
+FOTO 01-imbued-guthix-cape
