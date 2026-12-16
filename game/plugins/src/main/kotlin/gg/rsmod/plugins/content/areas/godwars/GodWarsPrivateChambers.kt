@@ -75,6 +75,8 @@ object GodWarsPrivateChambers {
 
     fun enter(player: Player, chamber: Chamber) {
         val god = chamber.god
+        if (!player.tile.sameAs(god.chamberExit) || player.isDead() || isInside(player)) return
+
         val count = GodWars.getKillCount(player, god)
         if (count < ESSENCE) {
             player.message("You don't have enough kills to enter the lair of the gods.")

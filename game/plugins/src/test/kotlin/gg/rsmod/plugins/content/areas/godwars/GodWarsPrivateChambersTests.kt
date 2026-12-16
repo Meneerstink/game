@@ -52,6 +52,28 @@ class GodWarsPrivateChambersTests {
     }
 
     @Test
+    fun `a stale confirmation cannot rent a second room`() {
+        val chamber = GodWarsPrivateChambers.chambers.first()
+        val god = chamber.god
+        val player = BacklogBundleWorld.player()
+        player.uid = PlayerUID(3)
+        player.tile = god.chamberExit
+        player.inventory.add(Items.COINS_995, 300_000)
+        GodWars.setKillCount(player, god, 80)
+
+        GodWarsPrivateChambers.enter(player, chamber)
+        val room = assertNotNull(player.world.instanceAllocator.getMap(player.tile))
+        try {
+            GodWarsPrivateChambers.enter(player, chamber)
+            assertTrue(player.world.instanceAllocator.getMap(player.tile) === room)
+            assertEquals(40, GodWars.getKillCount(player, god))
+            assertEquals(150_000, player.inventory.getItemCount(Items.COINS_995))
+        } finally {
+            player.world.instanceAllocator.release(player.world, room)
+        }
+    }
+
+    @Test
     fun `entry with short essence or rent leaves both balances alone`() {
         val chamber = GodWarsPrivateChambers.chambers.first()
         val god = chamber.god
