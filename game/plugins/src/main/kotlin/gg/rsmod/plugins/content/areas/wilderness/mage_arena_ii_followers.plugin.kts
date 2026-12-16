@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.areas.wilderness
 import gg.rsmod.plugins.content.drops.DropTableFactory
 
 /**
- * N415 Mage Arena II wiring: the enchanted symbol's Activate, its 45-minute rotation step, the three followers (combat
+ * N415 Mage Arena II wiring: the enchanted symbol's Activate, its rotation timer, the three followers (combat
  * definitions, fight script, death) and Derwen's energy balls. Bindings resolve only through data/cfg/mage-arena/ids.tsv
  * (MageArenaBindingsTool): without the finalized import nothing is registered.
  */

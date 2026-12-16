@@ -1,0 +1,32 @@
+# De testopzet zet alleen de vereisten voor MA2 klaar. Kolodion start de miniquest en geeft het symbool.
+NAAM mage-arena-2-start
+SPELER teamtest1
+STAP godspreuken geleerd | ma2state ${SPELER} trained | reply:Mage Arena state trained
+SETUP as ${SPELER} setlvl magic 99
+SETUP as ${SPELER} setlvl hitpoints 99
+STAP Mage Bank | tp ${SPELER} 2540 4716 0 | state:@2540,4716,0
+KLIK npc Kolodion :: Talk-to | event:ifopen 752:13=64 | 20
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Are there any more challenges available?
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Great, I've been waiting for an improvement!
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue | state:inv=\d+/28 \[[^]]*24745 x1 | 12
+FOTO 01-kolodion-geeft-het-enchanted-symbol
+KLIK spel 306 450 # vast: TestHook weigert de benoemde bevestiging in 519:2 omdat de onderste pixel buiten het clipgebied ligt.
+KLIK tekst Click here to continue
+KLIK tekst Thanks, bye.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+STAP Wilderness | tp ${SPELER} 3094 3957 0 | state:@3094,3957,0
+KLIK item Enchanted symbol :: Activate
+KLIK tekst Saradomin
+FOTO 02-eerste-metingen-in-de-wilderness
+STAP drie volgers gekozen | ma2where ${SPELER} | reply:SARADOMIN@.*GUTHIX@.*ZAMORAK@.*started=true completed=false

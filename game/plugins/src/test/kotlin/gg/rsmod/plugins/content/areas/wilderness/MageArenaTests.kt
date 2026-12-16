@@ -39,6 +39,7 @@ import gg.rsmod.game.plugin.Plugin
 import gg.rsmod.game.model.attr.INTERACTING_OBJ_ATTR
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
@@ -344,6 +345,27 @@ class MageArenaTests {
         }
     }
 
+    @Test fun `statue gives the cape directly and a full backpack preserves the prayer state`() {
+        val a = Account()
+        assertFalse(MageArena.claimCape(a.player, Items.ZAMORAK_CAPE))
+        a.attrs[COMPLETED_MAGE_ARENA] = true
+        a.inventory.add(Items.SHARK, 28)
+
+        assertFalse(MageArena.claimCape(a.player, Items.ZAMORAK_CAPE))
+        assertEquals(0, a.inventory.getItemCount(Items.ZAMORAK_CAPE))
+        assertNull(a.attrs[prayedAtStatue])
+
+        a.inventory.remove(Items.SHARK, 1)
+        assertTrue(MageArena.claimCape(a.player, Items.ZAMORAK_CAPE))
+        assertEquals(1, a.inventory.getItemCount(Items.ZAMORAK_CAPE))
+        assertEquals(true, a.attrs[prayedAtStatue])
+        assertEquals(MageArena.StaffResult.INVENTORY_FULL, MageArena.claimFirstStaff(a.player))
+
+        a.inventory.remove(Items.SHARK, 1)
+        assertEquals(MageArena.StaffResult.GRANTED, MageArena.claimFirstStaff(a.player))
+        assertEquals(1, a.inventory.getItemCount(Items.ZAMORAK_STAFF))
+    }
+
     @Test fun `first staff cannot be claimed by visiting the room or by dropping the cape`() {
         val a = Account()
         a.inventory.add(Items.SARADOMIN_CAPE)
@@ -439,6 +461,7 @@ class MageArenaTests {
         spawn.isAccessible = true
         spawn.invoke(MageArena, a.player, 0, MageArena.FOE_TILE)
         assertEquals(1, spawns.size)
+        val battleMage = Npc(Npcs.BATTLE_MAGE_913, MageArena.FOE_TILE, a.world)
         repeat(5) { form ->
             val foe = spawns.last()
             assertSame(a.player, foe.owner)
@@ -446,6 +469,8 @@ class MageArenaTests {
             assertEquals(MageArena.FORMS[form].npc, foe.id)
             foe.damageMap.add(a.player, 10)
             foe.setCurrentLifepoints(0)
+            assertNull(MageArena.active(a.player), "a dead form cannot be attacked")
+            assertTrue(MageArenaBattleMages.tolerates(battleMage, a.player), "the duel continues during the death animation")
             MageArena.killed(foe)
             val count = spawns.size
             MageArena.killed(foe)
@@ -456,6 +481,7 @@ class MageArenaTests {
         assertEquals(5, spawns.size)
         assertTrue(MageArena.completed(a.player))
         assertNull(MageArena.active(a.player))
+        assertFalse(MageArena.dueling(a.player))
         verify(exactly = 1) {
             a.player.write(match<Message> {
                 it is MessageGameMessage &&

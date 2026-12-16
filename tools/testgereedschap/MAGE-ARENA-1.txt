@@ -1,0 +1,61 @@
+# Speel het duel vanaf Kolodions dialoog. Alleen gevechtsuitrusting en runen komen uit de testopzet.
+# Gebruik een verse testsessie: ma2state fresh wist de opgeslagen duelvorm niet.
+NAAM mage-arena-1
+SPELER teamtest1
+STAP verse voortgang | ma2state ${SPELER} fresh | reply:Mage Arena state fresh
+SETUP as ${SPELER} setlvl magic 99
+SETUP as ${SPELER} setlvl hitpoints 99
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} gear_ancestral
+SETUP as ${SPELER} item 554 2000
+SETUP as ${SPELER} item 556 2000
+SETUP as ${SPELER} item 560 2000
+SETUP as ${SPELER} god
+STAP Fire Wave | ma2cast ${SPELER} fire_wave | reply:FIRE_WAVE -> FIRE_WAVE
+STAP Mage Bank | tp ${SPELER} 2540 4716 0 | state:@2540,4716,0
+KLIK npc Kolodion :: Talk-to | event:ifopen 752:13=64 | 20
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Can I fight here?
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Yes indeedy.
+CONTROLE venster
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Okay, let's fight.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue | state:15222# | 18
+KLIK npc Kolodion :: Attack | state:target=15222#|15223# | 8
+FOTO 01-mens
+STAP ogre | teststate ${SPELER} | state:15223# | 50
+KLIK npc Kolodion :: Attack | state:target=15223# | 8
+FOTO 02-ogre
+STAP spin | teststate ${SPELER} | state:15224# | 90
+KLIK npc Kolodion :: Attack | state:target=15224# | 8
+FOTO 03-spin
+STAP geest | teststate ${SPELER} | state:15225# | 90
+KLIK npc Kolodion :: Attack | state:target=15225# | 8
+FOTO 04-geest
+STAP demon | teststate ${SPELER} | state:15226# | 90
+KLIK npc Kolodion :: Attack | state:target=15226# | 8
+FOTO 05-demon
+STAP teleport na de overwinning | teststate ${SPELER} | state:@2541,4715,0 | 240
+FOTO 06-terug-in-mage-bank
+KLIK object Sparkling pool :: Step-into | geluid:2496 && state:@2509,4689,0 | 22
+STAP bij de godenbeelden | tp ${SPELER} 2514 4717 0 | state:@2514,4717,0 stand=true
+KLIK object Statue of Zamorak :: Pray at | state:inv=\d+/28 \[[^]]*2414 x1 | 50
+FOTO 07-zamorak-cape-in-rugzak
+KLIK tekst Click here to continue
+STAP terug bij de guardian | tp ${SPELER} 2509 4697 0 | state:@2509,4697,0 stand=true
+KLIK npc Chamber guardian :: Talk-to | event:ifopen 752:13=64 | 12
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue | state:inv=\d+/28 \[[^]]*2417 x1 | 10
+FOTO 08-eerste-godstaf

@@ -1,0 +1,16 @@
+# Roep de bewaker op met het symbool en kies de passende godspreuk voordat je dit draait.
+# Geef voor Derwen BEWAKER=Derwen NPC=15232 GELUID=1653 en voor Porazdir BEWAKER=Porazdir NPC=15233 GELUID=1655 mee.
+NAAM mage-arena-2-gevecht
+SPELER teamtest1
+BEGIN uit
+VAR BEWAKER=Justiciar Zachariah
+VAR NPC=15231
+VAR GELUID=1659
+STAP bewaker opgeroepen | teststate ${SPELER} | state:${NPC}# | 12
+HOOK zoom 300
+KLIK npc ${BEWAKER} :: Attack | state:target=${NPC}# | 12
+FOTO 01-gevecht
+STAP godspreuk hoorbaar | teststate ${SPELER} | geluid:${GELUID} | 50
+FOTO 02-godspreuk
+STAP overblijfsel op de grond | teststate ${SPELER} | event:msg.*Your ${BEWAKER} kill count | 220
+FOTO 03-overblijfsel
