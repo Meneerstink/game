@@ -54,4 +54,13 @@ class CoxWeaponSpecialsTests {
         listOf("CoxWeaponSpecials.TektonFirstSpecial()", "tektonFirst.claim(victim)", "val landHit = firstOnTekton ||")
             .forEach { assertTrue(it in src, "statiuss_warhammer.plugin.kts must contain '$it'") }
     }
+    /** DWH-TEKTON-EERSTE: "Like the dragon warhammer, the first special ... is guaranteed to hit against Tekton" - the DWH uses its own guard. */
+    @Test fun `dragon warhammer guarantees its first special on tekton`() {
+        val roots = listOf("src/main/kotlin", "game/plugins/src/main/kotlin")
+        val rel = "gg/rsmod/plugins/content/combat/specialattack/weapons/dragon_warhammer.plugin.kts"
+        val src = roots.map { File(it, rel) }.first { it.isFile }.readText()
+        listOf("private val tektonFirst = CoxWeaponSpecials.TektonFirstSpecial()", "CoxWeaponSpecials.isTektonName(", "tektonFirst.claim(victim)",
+            "val landHit = firstOnTekton ||")
+            .forEach { assertTrue(it in src, "dragon_warhammer.plugin.kts must contain '$it'") }
+    }
 }

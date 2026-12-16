@@ -12,13 +12,22 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
  * current level. No accuracy change is stated. Look: the imported OSRS sequence DRAGON_WARHAMMER_SA_PLAYER, spotanim
  * DRAGON_WARHAMMER_SA_SPOTANIM and sound 2520 (Zenyte-lineage SMASH_SOUND). The page describes monsters; players are drained the same way (SOURCE_GAP).
  */
+/**
+ * DWH-TEKTON-EERSTE: OSRS Wiki "Statius's warhammer (Deadman Mode)": "Like the dragon warhammer, the first special attack from
+ * Statius's warhammer is guaranteed to hit against Tekton in the Chambers of Xeric". Same per-weapon guard as Statius.
+ */
+private val tektonFirst = CoxWeaponSpecials.TektonFirstSpecial()
+
 SpecialAttacks.register(50, Items.DRAGON_WARHAMMER) {
     val victim = target
     player.animate(gg.rsmod.plugins.content.items.osrs.OsrsSeq.DRAGON_WARHAMMER_SA_PLAYER)
     player.playSound(Sfx.TZHAAR_KET_OM_CRUSH)
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.DRAGON_WARHAMMER_SPECIAL) // OSRS DRAGON_WARHAMMER_SA_SPOTANIM (fxpilot)
     val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = 1.5)
-    val landHit = MeleeCombatFormula.getAccuracy(player, victim) >= world.randomDouble()
+    val firstOnTekton = victim is Npc &&
+        CoxWeaponSpecials.isTektonName(world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, victim.id).name) &&
+        tektonFirst.claim(victim)
+    val landHit = firstOnTekton || MeleeCombatFormula.getAccuracy(player, victim) >= world.randomDouble()
     val pawnHit = player.dealHit(target = victim, maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)
     val dealt = pawnHit.hit.hitmarks.sumOf { it.damage }
     if (landHit && dealt > 0) {
