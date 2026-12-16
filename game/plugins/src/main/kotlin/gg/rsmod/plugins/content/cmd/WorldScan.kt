@@ -11,6 +11,7 @@ import gg.rsmod.game.model.combat.NpcCombatDef
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.plugins.content.combat.attack.NpcAttacks
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
+import gg.rsmod.plugins.content.combat.audio.WildernessBossAudio
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -108,19 +109,26 @@ object WorldScan {
                 }
                 if (attackable) {
                     val row = NpcAttacks.rowFor(npc.id)
-                    val sectionSound = row?.attacks?.any { it.sounds.isNotEmpty() || it.targetSounds.isNotEmpty() || it.impactSounds.isNotEmpty() } == true
-                    val tableSound = NpcCombatAudio.rowFor(npc.id)?.attack?.isNotEmpty() == true
-                    // A radius-0 frame sound counts: NpcCombatAudio sends it to the player itself (sound audit 2026-09-29).
-                    val frameSound = NpcCombatAudio.hasAudibleFrameSounds(npc, combat.attackAnimation) || NpcCombatAudio.unheardFrameSound(npc, combat.attackAnimation) >= 0
-                    if (!sectionSound && !tableSound && !frameSound) add("npc-combat", "npc ${npc.id} '$name' attacks silently (no section, sound-table or frame sound)")
                     if (combat.attackAnimation < 0 && row?.attacks?.all { it.anim < 0 } != false) add("npc-combat", "npc ${npc.id} '$name' has no attack animation")
-                    if (NpcCombatAudio.rowFor(npc.id)?.defend ?: -1 < 0 && !NpcCombatAudio.hasAudibleFrameSounds(npc, combat.blockAnimation) &&
-                        NpcCombatAudio.unheardFrameSound(npc, combat.blockAnimation) < 0
-                    ) {
-                        add("npc-combat", "npc ${npc.id} '$name' has no hit/defend sound")
-                    }
-                    if (NpcCombatAudio.rowFor(npc.id)?.death ?: -1 < 0 && combat.deathAnimation.none { NpcCombatAudio.hasAudibleFrameSounds(npc, it) }) {
-                        add("npc-combat", "npc ${npc.id} '$name' has no death sound")
+                    if (!WildernessBossAudio.handles(npc.id)) {
+                        val audio = NpcCombatAudio.rowFor(npc.id)
+                        val where = "at ${npc.tile.x},${npc.tile.z},${npc.tile.height}"
+                        val frameAttack = NpcCombatAudio.hasAudibleFrameSounds(npc, combat.attackAnimation) ||
+                            (audio?.attackBlocked == null && NpcCombatAudio.unheardFrameSound(npc, combat.attackAnimation) >= 0)
+                        if (!NpcAttacks.hasSectionSound(npc.id) && audio?.attack.isNullOrEmpty() && !frameAttack) {
+                            add("npc-combat", "npc ${npc.id} '$name' attacks silently (no section, sound-table or frame sound) $where")
+                        }
+                        if ((audio?.defend ?: -1) < 0 && !NpcCombatAudio.hasAudibleFrameSounds(npc, combat.blockAnimation) &&
+                            NpcCombatAudio.unheardFrameSound(npc, combat.blockAnimation) < 0
+                        ) {
+                            add("npc-combat", "npc ${npc.id} '$name' has no hit/defend sound $where")
+                        }
+                        if ((audio?.death ?: -1) < 0 && !NpcCombatAudio.hasScriptedDeathSound(npc.id) &&
+                            combat.deathAnimation.none { NpcCombatAudio.hasAudibleFrameSounds(npc, it) } &&
+                            NpcCombatAudio.unheardDeathFrameSound(npc) < 0
+                        ) {
+                            add("npc-combat", "npc ${npc.id} '$name' has no death sound $where")
+                        }
                     }
                 }
             }

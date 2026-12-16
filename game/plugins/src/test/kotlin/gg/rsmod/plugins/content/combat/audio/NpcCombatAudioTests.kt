@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.combat.audio
 
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.AnimDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.message.impl.SynthSoundMessage
@@ -59,6 +60,14 @@ class NpcCombatAudioTests {
             }
         }
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+    }
+
+    @Test
+    fun `creature and human fallback cues exist in the 667 sound cache`() {
+        val ids = CreatureSounds.cues().flatMap { listOf(it.attack, it.hit, it.death) } +
+            CreatureSounds.HUMAN_SWING.values + listOf(505, 506, 512, 513)
+        val missing = ids.filter { it >= 0 }.distinct().filter { store.data(SYNTH_SOUNDS_INDEX, it, 0)?.isNotEmpty() != true }
+        assertTrue(missing.isEmpty(), "Missing synth sounds: $missing")
     }
 
     @Test
@@ -265,7 +274,7 @@ class NpcCombatAudioTests {
         assertEquals(472, NpcCombatAudio.rowFor(100)?.defend) // same name, same animations
         assertEquals(471, NpcCombatAudio.rowFor(100)?.death)
         assertEquals(listOf(469), NpcCombatAudio.rowFor(101)?.attack?.map { it.id }) // other animations: two agreeing Goblin donors
-        assertNull(NpcCombatAudio.rowFor(102)) // other name
+        assertNull(NpcCombatAudio.rowFor(102)) // other name, no family donor (the mock cache supplies no fallback sounds)
         // The Guard rows disagree on the attack sound: no guess for it, only the slots they share.
         NpcCombatAudio.rowFor(200)!!.let {
             assertTrue(it.attack.isEmpty())
@@ -275,21 +284,59 @@ class NpcCombatAudioTests {
     }
 
     @Test
+    fun `creature audio fills an empty attack while keeping the existing hit and death sounds`() {
+        loadRows("""[{"id":111,"name":"Mountain troll","defend":849,"death":867},{"id":112,"attack_blocked":"script"}]""")
+        val f = Fixture(npcId = 111)
+        val def = combatDef(123, 124, listOf(125))
+        every { f.world.plugins.allNpcCombatDefs() } returns (111..114).associateWith { def }
+        every { f.world.plugins.hasNpcCombatPlugin(113) } returns true
+        every { f.world.definitions.get(NpcDef::class.java, any()) } returns mockk<NpcDef> {
+            every { name } returns "Mountain troll"
+        }
+        every { f.world.soundExists(any()) } returns true
+        NpcCombatAudio.resolveFamilies(f.world)
+        val row = assertNotNull(NpcCombatAudio.rowFor(111))
+        assertEquals(listOf(861), row.attack.map { it.id })
+        assertEquals(849, row.defend)
+        assertEquals(867, row.death)
+        assertTrue(NpcCombatAudio.rowFor(112)!!.attack.isEmpty())
+        assertTrue(NpcCombatAudio.rowFor(113)!!.attack.isEmpty())
+        assertEquals(866, NpcCombatAudio.rowFor(114)?.death)
+    }
+
+    @Test
     fun `a radius-0 frame sound on an npc animation is sent to the player when the table has no cue`() {
         // The client plays a radius-0 frame sound only for the local player's own animation (rev-667 Static431).
         loadRows("[]")
         val f = Fixture(npcId = 34)
-        val punch = mockk<gg.rsmod.game.fs.def.AnimDef>(relaxed = true)
+        val punch = mockk<AnimDef>(relaxed = true)
         every { punch.hasFrameSounds } returns true
         every { punch.hasAudibleFrameSounds } returns false
         every { punch.firstFrameSound } returns 4282
-        every { f.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, 422) } returns punch
+        every { f.world.definitions.getNullable(AnimDef::class.java, 422) } returns punch
         every { f.npc.combatDef } returns combatDef(422, 422, listOf(836))
         every { f.world.currentCycle } returns 3
         NpcCombatAudio.onAttack(f.npc, f.player, 422)
         NpcCombatAudio.onAttack(f.npc, f.player, 422) // once per tick
         NpcCombatAudio.onDefend(f.player, f.npc)
         assertEquals(listOf(4282, 4282), f.sounds)
+    }
+
+    @Test
+    fun `death uses a silent frame cue for a 667 npc without a scripted death sound`() {
+        loadRows("[]")
+        val death = mockk<AnimDef> {
+            every { hasFrameSounds } returns true
+            every { hasAudibleFrameSounds } returns false
+            every { firstFrameSound } returns 866
+        }
+        for (id in listOf(34, 14000)) {
+            val f = Fixture(npcId = id)
+            every { f.world.definitions.getNullable(AnimDef::class.java, 836) } returns death
+            every { f.npc.combatDef } returns combatDef(422, 422, listOf(836))
+            NpcCombatAudio.onDeath(f.player, f.npc)
+            assertEquals(if (id < 14000) listOf(866) else emptyList(), f.sounds)
+        }
     }
 
     private fun npcConst(name: String): Int? = runCatching { Npcs::class.java.getField(name).getInt(null) }.getOrNull()
