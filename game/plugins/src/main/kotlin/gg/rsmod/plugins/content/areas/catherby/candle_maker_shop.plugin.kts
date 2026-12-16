@@ -1,6 +1,8 @@
 package gg.rsmod.plugins.content.areas.catherby
 
-import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
+import gg.rsmod.plugins.content.diaries.Diaries
+import gg.rsmod.plugins.content.mechanics.shops.PurchaseRule
+import gg.rsmod.plugins.content.mechanics.shops.RequirementCoinCurrency
 
 /**
  * @author MrSlayerGod <https://github.com/MrSlayerGod>
@@ -8,7 +10,7 @@ import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 
 create_shop(
     "Candle Maker Shop",
-    CoinCurrency(),
+    RequirementCoinCurrency(mapOf(Items.CANDLE to PurchaseRule(afterPurchase = { Diaries.event(it, "chandler:buy-candle") }))),
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_TRADEABLES,
 ) {

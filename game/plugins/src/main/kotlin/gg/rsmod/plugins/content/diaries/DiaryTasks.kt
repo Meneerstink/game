@@ -275,13 +275,13 @@ object DiaryTasks {
     init {
         val K = Diary.KANDARIN
         t(K, Tier.EASY, 1, "Catch a Mackerel at Catherby.", Gain(s("Raw mackerel"), CATHERBY), "Fishing 16")
-        t(K, Tier.EASY, 2, "Buy a candle from the Chandler in Catherby.", Gain(s("Candle"), CATHERBY))
+        t(K, Tier.EASY, 2, "Buy a candle from the Chandler in Catherby.", Ev("chandler:buy-candle", CATHERBY))
         t(K, Tier.EASY, 3, "Collect five Flax from the Seers' flax fields.", Gain(s("Flax"), SEERS, count = 5))
         t(K, Tier.EASY, 4, "Play the Organ in Seers' church.", Ev("organ:seers"))
         t(K, Tier.EASY, 5, "Plant some Jute seeds in the patch north of McGrubor's Wood.", Ev("plant:jute seed", MCGRUBOR), "Farming 13")
         t(K, Tier.EASY, 6, "Have Galahad make you a cup of tea.", Gain(s("Cup of tea"), GALAHAD))
         t(K, Tier.EASY, 7, "Pickpocket a Man in Seers' Village.", Ev("pickpocket:man", SEERS), osrs = "Defeat one of each elemental in the workshop.")
-        t(K, Tier.EASY, 8, "Get a pet fish from Harry in Catherby.", Gain(emptySet(), CATHERBY, ids = setOf(6670, 6671, 6672)))
+        t(K, Tier.EASY, 8, "Get a pet fish from Harry in Catherby.", Ev("harry:catch-pet-fish", CATHERBY), "Fishing 10")
         t(K, Tier.EASY, 9, "Buy a Stew from the Seers' pub.", Gain(s("Stew"), SEERS))
         t(K, Tier.EASY, 10, "Speak to Sherlock.", Talk(s("Sherlock")))
         t(K, Tier.EASY, 11, "Cross the Coal truck log shortcut.", Xp(Skills.AGILITY, COAL_TRUCKS), "Agility 20")
