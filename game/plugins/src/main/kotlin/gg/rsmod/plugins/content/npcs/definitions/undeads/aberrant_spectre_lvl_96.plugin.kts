@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.npcs.definitions.undeads
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Herbs
-import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Seeds
 
 val ids =
@@ -22,31 +22,30 @@ val table = DropTableFactory
 val aberrantSpectre =
     table.build {
         main {
+            // DROPS-OSRS-DIFF-1612: OSRS Wiki 'Aberrant spectre' (dropsline 2026-12-16), x/128 times 4. Was 4x too often on the weapons,
+            // coins and robe, herbs 58/128 instead of 78/128 and the full rare table (Dragon spear 1/9224) instead of the gem table (5/128).
             total(512)
-            // Drop rate reference: 1/8 1/32 1/128 1/256 1/512 1/1024 1/5000 1/10000
             // WEAPONS AND ARMOUR
-            obj(Items.STEEL_HATCHET, slots = 16)
-            obj(Items.MITHRIL_KITESHIELD, slots = 16)
-            obj(Items.LAVA_BATTLESTAFF, slots = 16)
-            obj(Items.ADAMANT_PLATELEGS, slots = 16)
-            obj(Items.RUNE_FULL_HELM, slots = 16)
-            obj(Items.MYSTIC_ROBE_BOTTOM_4103, slots = 4)
+            obj(Items.STEEL_HATCHET, slots = 12) // 3/128
+            obj(Items.MITHRIL_KITESHIELD, slots = 4) // 1/128
+            obj(Items.LAVA_BATTLESTAFF, slots = 4) // 1/128
+            obj(Items.ADAMANT_PLATELEGS, slots = 4) // 1/128
+            obj(Items.RUNE_FULL_HELM, slots = 4) // 1/128
+            obj(Items.MYSTIC_ROBE_BOTTOM_4103, slots = 1) // 1/512
             // COINS
-            val coins = listOf(313, 350, 367, 380, 460)
-            val coinsQuantity = coins.random()
-            obj(Items.COINS_995, quantity = coinsQuantity, slots = 16)
-            // OTHER
+            obj(Items.COINS_995, quantity = 460, slots = 4) // 460, 1/128
+            // OTHER (effigy + court summons: 667 extras, kept)
             obj(Items.STARVED_ANCIENT_EFFIGY, slots = 4)
-            obj(Items.CLUE_SCROLL_HARD, slots = 4)
+            obj(Items.CLUE_SCROLL_HARD, slots = 4) // 1/128
             obj(Items.COURT_SUMMONS, slots = 4)
-            // SEEDS
+            // SEEDS 19/128
             table(Seeds.uncommonSeedTable, slots = 76)
-            // HERBS
-            table(Herbs.minorMultipleHerbTable, slots = 232)
-            // RARE
-            table(Rare.rareTable, slots = 20)
+            // HERBS 78/128, 1-3 unnoted
+            table(Herbs.minorMultipleHerbTable, slots = 312)
+            // GEM TABLE 5/128 (holds the mega-rare table)
+            table(Gems.gemTable, slots = 20)
             // NOTHING
-            nothing(slots = 72)
+            nothing(slots = 59)
         }
         table("Charms") {
             total(1000)
