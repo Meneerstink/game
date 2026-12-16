@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
-import gg.rsmod.plugins.content.combat.CombatConfigs
+import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -24,27 +25,50 @@ SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD) 
     player.playSound(gg.rsmod.plugins.content.items.osrs.OsrsSfx.GODWARS_GODSWORD_SPECIAL_ATTACK)
     val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, victim)
     // Godsword specials roll against the target's slash defence (wiki DPS calculator `defenceStyle = 'slash'`).
-    val landHit =
-        MeleeCombatFormula.getAccuracyAgainst(
-            player,
-            victim,
-            specialAttackMultiplier = AncientGodsword.SPECIAL_ACCURACY,
-            defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH,
-        ) >= world.randomDouble()
+    val accuracy = MeleeCombatFormula.getAccuracyAgainst(
+        player,
+        victim,
+        specialAttackMultiplier = AncientGodsword.SPECIAL_ACCURACY,
+        defenceStyle = StyleType.SLASH,
+    )
+    val roll = world.randomDouble()
+    val landHit = accuracy >= roll
+    val gearAction = GearTrace.current()
+    GearTrace.event("ACCURACY_ROLL", attacker, victim) {
+        "special=blood-sacrifice strike=1 accuracy=$accuracy roll=$roll landed=$landHit maxHit=$maxHit defence=slash"
+    }
     player.dealHit(target = victim, maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)
     if (!landHit) return@register
     AncientGodsword.markTint(victim)
+    GearTrace.event(gearAction, "SACRIFICE_MARK", attacker, victim) {
+        "ticks=${AncientGodsword.MARK_TICKS} escapeDistance=${AncientGodsword.ESCAPE_DISTANCE}"
+    }
     attacker.world.queue {
         wait(AncientGodsword.MARK_TICKS)
-        if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
-        if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= AncientGodsword.ESCAPE_DISTANCE) return@queue
+        if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) {
+            GearTrace.event(gearAction, "SACRIFICE_CANCEL", attacker, victim) { "reason=inactive" }
+            return@queue
+        }
+        if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= AncientGodsword.ESCAPE_DISTANCE) {
+            GearTrace.event(gearAction, "SACRIFICE_CANCEL", attacker, victim) {
+                "reason=out-of-range distance=${victim.tile.getDistance(attacker.tile)}"
+            }
+            return@queue
+        }
         val before = victim.getCurrentLifepoints()
         // DONATOR-WAPENS-CHECK/12: the OSRS blood streams on the marked target at the sacrifice (SPELL_BLOOD_SIPHON_IMPACT 2003).
-        victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)
-        // source = attacker: kill credit (damage map, breach record) - a sacrifice kill was a death without a killer before.
-        victim.hit(damage = AncientGodsword.SACRIFICE_DAMAGE, type = HitType.REGULAR_HIT, source = attacker)
+        val hit = GearTrace.within(gearAction) {
+            victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)
+            // source = attacker: kill credit (damage map, breach record) - a sacrifice kill was a death without a killer before.
+            victim.hit(damage = AncientGodsword.SACRIFICE_DAMAGE, type = HitType.REGULAR_HIT, source = attacker)
+        }
         val dealt = minOf(AncientGodsword.SACRIFICE_DAMAGE, before)
         val heal = AncientGodsword.heal(victim.getMaximumLifepoints(), victim is Player, dealt)
+        val attackerHp = attacker.getCurrentLifepoints()
         if (heal > 0) attacker.heal(heal)
+        GearTrace.event(gearAction, "SACRIFICE_RESOLVE", attacker, victim) {
+            "damage=${hit.hitmarks.first().damage} targetHp=$before targetMaxHp=${victim.getMaximumLifepoints()} " +
+                "heal=$heal healed=${attacker.getCurrentLifepoints() - attackerHp}"
+        }
     }
 }

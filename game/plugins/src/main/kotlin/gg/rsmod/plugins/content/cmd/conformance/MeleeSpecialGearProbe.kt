@@ -83,6 +83,24 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.ancientGodsword(arena: Tile) {
+        val sacrifice = Mechanics("blood-sacrifice", "https://oldschool.runescape.wiki/w/Ancient_godsword", 50, 2.0,
+            OsrsSeq.NGS_SPECIAL_PLAYER, OsrsGfx.NGS_SPECIAL)
+        sample(arena, Items.ANCIENT_GODSWORD, sacrifice, hitDelays = listOf(1))
+        val wilderness = Tile(3096, 3530, 0)
+        for (escape in listOf(false, true)) {
+            if (Conformance.stopRequested) return
+            var marked = false
+            repeat(3) {
+                if (!marked && !Conformance.stopRequested) {
+                    marked = sample(wilderness, Items.ANCIENT_GODSWORD, sacrifice, hitDelays = listOf(1), pvp = true, escape = escape)
+                }
+            }
+            if (Conformance.stopRequested) return
+            run.expectTrue("blood-sacrifice PvP", "observed successful mark (escape=$escape)", marked, "marked=$marked")
+        }
+    }
+
     suspend fun QueueTask.dragonClaws(arena: Tile) {
         val source = "https://oldschool.runescape.wiki/w/Dragon_claws"
         val claws = Mechanics("slice-and-dice", source, 50, 1.0, Anims.DRAGON_CLAWS_SPECIAL, graphic = null)
@@ -93,9 +111,16 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
-    private suspend fun QueueTask.sample(tile: Tile, weapon: Int, mechanics: Mechanics, hitDelays: List<Int>, pvp: Boolean = false) {
+    private suspend fun QueueTask.sample(
+        tile: Tile,
+        weapon: Int,
+        mechanics: Mechanics,
+        hitDelays: List<Int>,
+        pvp: Boolean = false,
+        escape: Boolean = false,
+    ): Boolean {
         val source = mechanics.source
-        val opponent = if (pvp) "player" else "npc"
+        val opponent = if (escape) "escaping-player" else if (pvp) "player" else "npc"
         val label = "${mechanics.special} $weapon $opponent"
         val start = run.world.currentCycle
         val attacker = run.bot(tile, "MSA")
@@ -111,7 +136,8 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
         attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1)
         attacker.equipment[EquipmentType.WEAPON.id] = Item(weapon)
-        val trace = File(run.dir, "${mechanics.special}-$weapon-$opponent.tsv")
+        val suffix = if (mechanics.special == "blood-sacrifice") "-$start" else ""
+        val trace = File(run.dir, "${mechanics.special}-$weapon-$opponent$suffix.tsv")
         val targetProcessedLater = mutableMapOf<Int, Boolean>()
         fun recordPidOrder() {
             if (target is Player) {
@@ -126,6 +152,10 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 PvpSkull.applyTestSkull(attacker)
                 check(DeadmanRaidLobby.alchemyRisk(attacker) >= AttackRisk.MIN_RISK) { "PvP fixture must carry the minimum alchemy risk" }
             }
+            if (mechanics.special == "blood-sacrifice") {
+                attacker.setCurrentLifepoints(attacker.getMaximumLifepoints() / 2)
+                if (target is Player) target.skills.setCurrentLevel(Skills.DEFENCE, 1)
+            }
             check(GearTrace.start(attacker, target, emptySet(), trace).startsWith("Gear trace active:"))
             wait(2)
             val formula = MeleeCombatFormula
@@ -136,6 +166,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
                 "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
                 "warstrike" -> formula.getGodswordSpecialMaxHit(attacker, target, 11, 10)
+                "blood-sacrifice" -> formula.getGodswordSpecialMaxHit(attacker, target)
                 "abyssal-puncture" -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 0.85)
                 "slice-and-dice" -> formula.getMaxHit(attacker, target).toInt().toDouble()
                 else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
@@ -152,7 +183,11 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             attacker.resetInteractions()
             Combat.reset(attacker)
             run.check(label, "energy remaining", AttackTab.getEnergy(attacker), source to (100 - mechanics.energyCost))
-            wait(4)
+            if (escape) {
+                wait(2)
+                target.moveTo(attacker.tile.transform(5, 0))
+            }
+            wait(if (mechanics.special == "blood-sacrifice") 10 else 4)
         } finally {
             GearTrace.stop(attacker)
             run.retire(attacker)
@@ -164,8 +199,13 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val rows = trace.readLines().drop(1).map { Row(it.split('\t', limit = 7)) }
         val attack = rows.singleOrNull { it.event == "ATTACK_PROCESS" && it.detail.startsWith("kind=special ") }
         val rolls = rows.filter { it.event == "ACCURACY_ROLL" && it.detail.startsWith("special=${mechanics.special} ") }
-        val queued = rows.filter { it.event == "HIT_QUEUED" }
-        val hits = rows.filter { it.event == "IMPACT" }
+        val sacrifice = rows.singleOrNull { it.event == "SACRIFICE_RESOLVE" && it.action == attack?.action }
+        val primary = if (sacrifice == null) rows else rows.filter { it.tick < sacrifice.tick }
+        val queued = primary.filter { it.event == "HIT_QUEUED" }
+        val hits = primary.filter { it.event == "IMPACT" }
+        val marked = if (mechanics.special == "blood-sacrifice") {
+            verifySacrifice(label, source, rows.filter { it.action == attack?.action }, pvp, escape)
+        } else false
         if (mechanics.special == "warstrike") {
             val resolved = rows.singleOrNull { it.event == "HIT_RESOLVE" && it.action == attack?.action }
             val damage = resolved?.value("damage")?.toIntOrNull()
@@ -247,6 +287,40 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             }),
             "animation=${mechanics.animation} graphic=${mechanics.graphic}")
         run.window(label, start)
+        return marked
+    }
+
+    private fun verifySacrifice(label: String, source: String, rows: List<Row>, pvp: Boolean, escape: Boolean): Boolean {
+        val roll = rows.singleOrNull { it.event == "ACCURACY_ROLL" }
+        val marked = roll?.value("landed") == "true"
+        val mark = rows.singleOrNull { it.event == "SACRIFICE_MARK" }
+        val result = rows.singleOrNull { it.event in setOf("SACRIFICE_RESOLVE", "SACRIFICE_CANCEL") }
+        run.check(label, "only an accurate hit marks the target", mark != null, source to marked)
+        if (!marked || mark == null) {
+            run.check(label, "no delayed effect on a miss", result == null, source to true)
+            return false
+        }
+        run.check(label, "mark duration and escape distance", mark.value("ticks") to mark.value("escapeDistance"), source to ("8" to "5"))
+        // The world queue counts the mark tick towards wait(8). See GEAR-ANCIENT-SACRIFICE-TICKS.
+        run.check(label, "current server ticks from mark to outcome", result?.let { it.tick - mark.tick },
+            "GEAR-ANCIENT-SACRIFICE-TICKS (OSRS: 8 ticks, $source)" to 7)
+        val impact = rows.singleOrNull { it.event == "IMPACT" && result != null && it.tick >= result.tick }
+        if (escape) {
+            run.check(label, "moving five tiles cancels the sacrifice",
+                result?.value("reason") to result?.value("distance"), source to ("out-of-range" to "5"))
+            run.check(label, "no follow-up damage after escaping", impact == null, source to true)
+        } else {
+            run.check(label, "typeless follow-up applies 25 damage", impact?.value("damage")?.toIntOrNull(), source to 25)
+            run.check(label, "blood siphon graphic on follow-up", rows.any {
+                it.event == "GFX_QUEUED" && it.tick == result?.tick && it.value("id") == OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT.toString()
+            }, source to true)
+            val hp = result?.value("targetHp")?.toIntOrNull()
+            val maxHp = result?.value("targetMaxHp")?.toIntOrNull()
+            val expectedHeal = if (hp != null && maxHp != null) minOf(hp, 25, maxHp * 15 / 100, if (pvp) 15 else 25) else -1
+            run.check(label, "actual healing uses target HP and the mode cap",
+                result?.value("healed")?.toIntOrNull(), source to expectedHeal)
+        }
+        return true
     }
 
     private fun verifyWarstrikeDrain(drains: List<Row>, order: List<Int>, damage: Int): Boolean {
