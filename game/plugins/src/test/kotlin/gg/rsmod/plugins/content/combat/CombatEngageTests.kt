@@ -43,7 +43,16 @@ import kotlin.test.assertTrue
 class CombatEngageTests {
     /** COMBATENGAGE-FLAKY: multi comes from mocked multi.yml chunks here; a class that loaded the plugins (multiway_combat) leaves the real surface map in this JVM. */
     @kotlin.test.BeforeTest
-    fun unloadMultiZones() = gg.rsmod.plugins.content.mechanics.multi.MultiCombatZones.unload()
+    fun unloadMultiZones() {
+        gg.rsmod.plugins.content.mechanics.multi.MultiCombatZones.unload()
+        // NACHT-COMBAT-ENGAGE: since DMM-OSRS-GELIJK/40 (13-12) a PvP attack needs 100,000 GP at risk (AttackRisk, own tests in
+        // AttackRiskTests). These mocked players carry nothing, so every allowed PvP case was refused; this class tests areas + brackets only.
+        io.mockk.mockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
+        every { gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby.alchemyRisk(any()) } returns 1_000_000L
+    }
+
+    @kotlin.test.AfterTest
+    fun restoreRisk() = io.mockk.unmockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
 
     @Test
     fun `an opponent can attack a public familiar in multi combat even without an Attack cache option`() {
