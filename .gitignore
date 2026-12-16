@@ -10,6 +10,10 @@ gen/
 **/logs/botmeting/
 /data/banned_ips.txt
 /data/banned_ips.txt.tmp
+# AC-PRIVACY-GITIGNORE: anti-cheat records hold player names, IPs and pc codes (LinkedAccounts, ActivityLog); never in git.
+/data/linked_accounts.tsv
+/data/linked_accounts.tsv.*
+/logs/spelers/
 # N462: runtime server records (AtomicFiles writes the sibling temporary file).
 /data/toa/records.json
 /data/toa/records.json.tmp
