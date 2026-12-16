@@ -177,8 +177,8 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 resolved?.value("type") == "MAGIC" && resolved.value("outcome").startsWith("LANDED"),
                 resolved?.detail.orEmpty())
             run.check(label, "50–150% of the melee max hit",
-                guaranteed?.value("min")?.toIntOrNull() to guaranteed?.value("max")?.toIntOrNull(),
-                source to (minimum to maximum))
+                guaranteed?.value("min")?.toIntOrNull() to guaranteed?.value("max")?.toDoubleOrNull(),
+                source to (minimum to maximum.toDouble()))
             run.expectTrue(label, "damage within the guaranteed range",
                 resolved?.value("damage")?.toIntOrNull()?.let { it in minimum..maximum } == true, resolved?.detail.orEmpty())
             run.expectTrue(label, "target impact graphic", rows.any {
