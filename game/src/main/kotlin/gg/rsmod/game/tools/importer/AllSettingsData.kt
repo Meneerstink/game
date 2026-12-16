@@ -205,7 +205,7 @@ object AllSettingsData {
             67, 68, 69, 70, 71, 72, 73, 74, 75, // tablet warnings = the tablet's Configure switch (AllSettings.TABLET_WARN_ITEM) + Disable/Enable all
             76, 77, // Disable / Enable Wilderness teleport warnings (the spell rows 61-64)
             297, 298, // Grand Exchange price warnings (opt-in, owner 13-12)
-            234, // Examine price info - Grand Exchange
+            234, 235, // Examine price info - Grand Exchange and Alchemy
         )
 
     fun locked(row: Row) = row.type != HEADER && row.type != TEXT && row.osrs !in WORKING
