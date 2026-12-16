@@ -1,0 +1,18 @@
+NAAM AANVUL-RAIDS-1512-01
+SPELER teamtest1
+SETUP as ${SPELER} coxstart 0 1
+SETUP as ${SPELER} empty all
+SETUP as ${SPELER} setlvl herblore 99
+SETUP as ${SPELER} item 24807 1
+SETUP as ${SPELER} item 24820 1
+SETUP as ${SPELER} item 24822 1
+SETUP as ${SPELER} item 24757 1
+KLIK knop 548 133
+KLIK item 24820 :: Use
+KLIK item 24822 | event:Nothing interesting happens | 8
+STAP voorraad na ongeldig paar | teststate ${SPELER} | reply:inv=4/28.*24807.*24820.*24822.*24757 | 8
+KLIK item 24807 :: Use
+KLIK item 24822 | event:You mix your golpar together with your cicely | 8
+STAP juiste potion en ongebruikte Stinkhorn | teststate ${SPELER} | reply:inv=2/28.*248(20.*24846|46.*24820) | 8
+FOTO twisted-met-stinkhorn-over
+SETUP as ${SPELER} coxleave
