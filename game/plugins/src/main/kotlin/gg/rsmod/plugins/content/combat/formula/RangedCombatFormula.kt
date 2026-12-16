@@ -2,6 +2,7 @@
 
 package gg.rsmod.plugins.content.combat.formula
 
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.WeaponStyle
 import gg.rsmod.game.model.entity.Npc
@@ -282,7 +283,11 @@ object RangedCombatFormula : CombatFormula {
         // Void Knight equipment: ranged void +10 % damage, elite ranged void 12.5 %; "⌊(…) × Void Modifier⌋".
         if (VoidKnight.wearing(player, VoidKnight.RANGER_HELMS)) {
             val modifier = if (VoidKnight.wearingElite(player, VoidKnight.RANGER_HELMS)) 1.125 else 1.10
-            effectiveLevel = floor(effectiveLevel * modifier)
+            val modifiedLevel = floor(effectiveLevel * modifier)
+            GearTrace.event("VOID_RANGER_MODIFIER", player) {
+                "stat=damage multiplier=$modifier before=$effectiveLevel after=$modifiedLevel"
+            }
+            effectiveLevel = modifiedLevel
         }
 
         return effectiveLevel
@@ -304,7 +309,12 @@ object RangedCombatFormula : CombatFormula {
 
         // Void accuracy is 1.1 for both ranged void variants.
         if (VoidKnight.wearing(player, VoidKnight.RANGER_HELMS)) {
-            effectiveLevel = floor(effectiveLevel * 1.10)
+            val modifier = 1.10
+            val modifiedLevel = floor(effectiveLevel * modifier)
+            GearTrace.event("VOID_RANGER_MODIFIER", player) {
+                "stat=accuracy multiplier=$modifier before=$effectiveLevel after=$modifiedLevel"
+            }
+            effectiveLevel = modifiedLevel
         }
 
         return effectiveLevel
