@@ -31,5 +31,5 @@ on_button(interfaceId = D.INTERFACE_ID, component = D.DROPDOWN_CLOSE) { AllSetti
 
 on_button(interfaceId = D.INTERFACE_ID, component = D.HIDE_LOCKED) { AllSettings.toggleHideLocked(player) }
 // Less info (descriptions as tooltips) and the search bar come in the next part of SETTINGS-OSRS-ALLSETTINGS.
-on_button(interfaceId = D.INTERFACE_ID, component = D.LESS_INFO) { AllSettings.clickNotYet(player) }
+on_button(interfaceId = D.INTERFACE_ID, component = D.LESS_INFO) { AllSettings.toggleInfoMode(player) }
 on_button(interfaceId = D.INTERFACE_ID, component = D.SEARCH_BAR) { AllSettings.clickNotYet(player) }

@@ -1,0 +1,24 @@
+NAAM SETTINGS-OSRS-ALLSETTINGS-INFO
+SPELER teamtest1
+KLIK knop 548 104
+FOTO controls-zijpaneel
+KLIK knop 1258 17
+FOTO audio-zijpaneel
+KLIK knop 1258 33 | event:ifopen .*742 | 6
+FOTO graphics-742
+KLIK tekst All Settings | event:ifopen .*1288 | 6
+CONTROLE venster 1288
+CONTROLE osrs 1288
+KLIK knop 1288 112
+FOTO audio-met-uitleg
+KLIK tekst Less info
+# Vast: dit testgereedschap ondersteunt hover alleen op spelcoordinaten.
+# In fixed staat bovenaan Audio de mastervolumeregel direct onder de kop Volume.
+MUIS spel 280 119
+WACHT 1
+FOTO audio-compact-tooltip
+KLIK knop 1288 232
+KLIK tekst Hide locked
+FOTO warnings-compact-werkend
+KLIK tekst More info
+FOTO warnings-met-uitleg

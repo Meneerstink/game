@@ -100,10 +100,13 @@ object AllSettingsInterfaceImportTool {
     private const val IF_GETHIDE = 2504
     private const val IF_GETLAYER = 2505
     private const val IF_GETSCROLLY = 2601
+    private const val IF_GETTEXT = 2602
     private const val IF_GETTRANS = 2609
     private const val WHEEL_SET = 7954
     private const val WHEEL_GET = 7955
     private const val SCROLLBAR_SCRIPT = 30
+    private const val INFO_WIDTH = 208
+    private const val INFO_TEXT_WIDTH = INFO_WIDTH - 16
 
     private fun packed(component: Int) = (INTERFACE_ID shl 16) or component
 
@@ -164,10 +167,12 @@ object AllSettingsInterfaceImportTool {
             id: Int, x: Int, y: Int, w: Int, h: Int, parent: Int, hidden: Boolean = false, ops: List<String> = emptyList(),
             over: List<Int> = emptyList(), leave: List<Int> = emptyList(), onLoad: List<Int> = emptyList(),
             onClick: List<Int> = emptyList(), onClickRepeat: List<Int> = emptyList(), rw: Int = 0, rh: Int = 0,
+            repeat: List<Int> = emptyList(),
         ) = add(
             Comp(
                 id, LAYER, x, y, w, h, parent, resizeX = rw, resizeY = rh, hidden = hidden, ops = ops, onMouseOver = over, onMouseLeave = leave,
                 onLoad = onLoad, onClick = onClick, onClickRepeat = onClickRepeat,
+                onMouseRepeat = repeat,
             ),
         )
 
@@ -235,7 +240,7 @@ object AllSettingsInterfaceImportTool {
     }
 
     // ---- the window ----
-    fun build(fonts: Fonts): List<Comp> {
+    fun build(fonts: Fonts, compact: Boolean = false): List<Comp> {
         val d = AllSettingsData
         val b = B(fonts)
         // frame 0..13 (steelborder "Settings", close button 13) - the same builder as every steelborder window here
@@ -350,7 +355,7 @@ object AllSettingsInterfaceImportTool {
                 continue
             }
             endGroup()
-            val h = b.row(slot, y, stripe, parent, locked, firstInCategory)
+            val h = b.row(slot, y, stripe, parent, locked, firstInCategory, compact)
             y += h
             stripe = if (stripe == 220) 200 else 220
             firstInCategory = false
@@ -374,6 +379,11 @@ object AllSettingsInterfaceImportTool {
             )
         }
         b.thinbox(d.dropdownOption(d.DROPDOWN_OPTIONS), panel)
+        val popup = d.INFO_POPUP
+        b.layer(popup, 0, 0, INFO_WIDTH, 0, d.CONTENT, hidden = true)
+        b.rect(popup + 1, 0, 0, 0, 0, popup, 0x25231d, true, rw = 1, rh = 1)
+        b.rect(popup + 2, 0, 0, 0, 0, popup, 0xc49953, false, rw = 1, rh = 1)
+        b.text(d.INFO_TEXT, 8, 0, INFO_TEXT_WIDTH, 0, popup, fonts.p12, "", 0xf1dfbc, 0, rh = 1)
         return b.done(d.COUNT)
     }
 
@@ -406,23 +416,28 @@ object AllSettingsInterfaceImportTool {
         v2Button(first, x, y, w, h, parent, label, "Select", locked, inset = 0)
 
     /** One row (not a button) at [y] in [parent]; returns its height. Children follow the OSRS row builders (see the class doc). */
-    private fun B.row(slot: AllSettingsData.Slot, y: Int, stripe: Int, parent: Int, locked: Boolean, first: Boolean): Int {
+    private fun B.row(slot: AllSettingsData.Slot, y: Int, stripe: Int, parent: Int, locked: Boolean, first: Boolean, compact: Boolean): Int {
         val d = AllSettingsData
         val row = slot.row
         val id = slot.holder
         val nameColour = if (locked) GREY else ORANGE
-        fun holder(h: Int, ops: List<String> = emptyList(), hover: Boolean = false) =
-            layer(
-                id, 0, y, WIDTH, h, parent, ops = ops,
-                over = if (hover) listOf(d.HOVER_TRANS_SCRIPT, packed(id + 1), packed(id + 2), 1) else emptyList(),
-                leave = if (hover) listOf(d.HOVER_TRANS_SCRIPT, packed(id + 1), packed(id + 2), 0) else emptyList(),
-            )
+        val p12 = fonts.p12m
+        val desc = if (row.type == TOGGLE) d.TOGGLE_DESC else d.ROW_DESC
+        val infoHeight = p12.height(row.description, INFO_TEXT_WIDTH) + 10
+        fun holder(h: Int, ops: List<String> = emptyList(), hover: Boolean = false) {
+            val over = if (hover) listOf(d.HOVER_TRANS_SCRIPT, packed(id + 1), packed(id + 2), 1) else emptyList()
+            val leave = if (hover) listOf(d.HOVER_TRANS_SCRIPT, packed(id + 1), packed(id + 2), 0) else emptyList()
+            val hasInfo = row.type != HEADER && row.type != TEXT && row.description.isNotEmpty()
+            val args = listOf(d.ROW_INFO_SCRIPT, packed(id), packed(id + desc), infoHeight, if (hover) 1 else 0)
+            layer(id, 0, y, WIDTH, h, parent, ops = ops, over = over,
+                leave = if (hasInfo) args + 0 else leave, repeat = if (hasInfo) args + 1 else emptyList())
+        }
         fun stripe(x: Int, sy: Int, w: Int, h: Int) {
             rect(id + 1, x, sy, w, h, id, 0, true, trans = stripe)
             rect(id + 2, 0, 0, 1, 1, id, 0, true, trans = stripe, hidden = true)
         }
-        val p12 = fonts.p12m
         val b12 = fonts.b12m
+        fun descriptionHeight(width: Int) = if (compact) 0 else p12.height(row.description, width)
         when (row.type) {
             HEADER -> {
                 val gap = if (first) 0 else 10
@@ -441,25 +456,25 @@ object AllSettingsInterfaceImportTool {
             }
             TOGGLE -> {
                 val nh = b12.height(row.name, WIDTH - 45)
-                val dh = p12.height(row.description, WIDTH - 45)
+                val dh = descriptionHeight(WIDTH - 45)
                 val h = nh + 12 + dh
                 holder(h, listOf("Toggle"), hover = !locked)
                 stripe(5, 0, WIDTH - 10, h)
                 text(id + 3, 10, 6, WIDTH - 45, nh, id, fonts.b12, row.name, nameColour, 0)
                 graphic(id + d.TOGGLE_BOX, WIDTH - 10 - 18, h / 2 - 9, 18, 18, id, d.toggleSprite(false, locked))
-                text(id + d.TOGGLE_DESC, 10, nh + 6, WIDTH - 45, dh, id, fonts.p12, row.description, GREY, 0)
+                text(id + d.TOGGLE_DESC, 10, nh + 6, WIDTH - 45, dh, id, fonts.p12, row.description, GREY, 0, hidden = compact)
                 return h
             }
             DROPDOWN, INPUT -> {
                 val valueWidth = if (row.type == DROPDOWN) p12.width(row.wide) + 14 else p12.width("2,147,483,647 coins")
                 val box = if (row.type == DROPDOWN) valueWidth + 20 else valueWidth + 10
                 val nh = b12.height(row.name, WIDTH - (box + 25))
-                val dh = p12.height(row.description, WIDTH - (box + 25))
-                val h = nh + 12 + dh
+                val dh = descriptionHeight(WIDTH - (box + 25))
+                val h = maxOf(nh + 12 + dh, if (compact && row.type == INPUT) 30 else 0)
                 holder(h)
                 stripe(5, 0, WIDTH - 10, h)
                 text(id + 3, 10, 6, WIDTH - (box + 25), nh, id, fonts.b12, row.name, nameColour, 0)
-                text(id + 4, 10, nh + 6, WIDTH - (box + 25), dh, id, fonts.p12, row.description, GREY, 0)
+                text(id + 4, 10, nh + 6, WIDTH - (box + 25), dh, id, fonts.p12, row.description, GREY, 0, hidden = compact)
                 val bx = WIDTH - 10 - box
                 val by = h / 2 - 10
                 graphic(id + 5, bx, by, box, 20, id, TRADEBACKING, tiling = true)
@@ -481,12 +496,12 @@ object AllSettingsInterfaceImportTool {
             }
             COLOUR -> {
                 val nh = b12.height(row.name, WIDTH - 75)
-                val dh = p12.height(row.description, WIDTH - 75)
+                val dh = descriptionHeight(WIDTH - 75)
                 val h = nh + 12 + dh
                 holder(h)
                 stripe(5, 0, WIDTH - 10, h)
                 text(id + 3, 10, 6, WIDTH - 75, nh, id, fonts.b12, row.name, nameColour, 0)
-                text(id + 4, 10, nh + 6, WIDTH - 75, dh, id, fonts.p12, row.description, GREY, 0)
+                text(id + 4, 10, nh + 6, WIDTH - 75, dh, id, fonts.p12, row.description, GREY, 0, hidden = compact)
                 rect(id + d.COLOUR_SWATCH, WIDTH - 60, h / 2 - 10, 50, 20, id, row.extra, true)
                 rect(id + d.COLOUR_OUTLINE, WIDTH - 60, h / 2 - 10, 50, 20, id, WHITE, false, hidden = true)
                 rect(id + d.COLOUR_CLICK, WIDTH - 60, h / 2 - 10, 50, 20, id, 0, true, trans = 255, ops = listOf("Select"))
@@ -494,12 +509,12 @@ object AllSettingsInterfaceImportTool {
             }
             SLIDER -> {
                 val nh = b12.height(row.name, WIDTH - 20)
-                val dh = p12.height(row.description, WIDTH - 20)
+                val dh = descriptionHeight(WIDTH - 20)
                 val h = nh + dh + 34
                 holder(h)
                 stripe(5, 0, WIDTH - 10, h)
                 text(id + 3, 5, 6, WIDTH - 10, nh, id, fonts.b12, row.name, nameColour, 1)
-                text(id + 4, 5, nh + 6, WIDTH - 10, dh, id, fonts.p12, row.description, GREY, 1)
+                text(id + 4, 5, nh + 6, WIDTH - 10, dh, id, fonts.p12, row.description, GREY, 1, hidden = compact)
                 val ty = dh + nh + 12
                 val x0 = WIDTH / 2 - 19 * 16 / 2
                 for (i in 0 until 19) {
@@ -665,7 +680,59 @@ object AllSettingsInterfaceImportTool {
         return c.encode(intArgs = 9, intLocals = 14)
     }
 
-    fun scripts(): Map<Int, ByteArray> {
+    /** Applies the component differences between the two layouts. The existing list script positions row holders afterward. */
+    private fun infoModeScript(full: List<Comp>, compact: List<Comp>): ByteArray {
+        val d = AllSettingsData
+        val holders = d.SLOTS.map { it.holder }.toSet()
+        val c = Cs2()
+        c.push(1).push(packed(d.INFO_POPUP)).op(IF_SETHIDE)
+        c.load(0).push(0).jump(BRANCH_EQUALS, "full")
+        fun apply(from: List<Comp>, to: List<Comp>) {
+            from.zip(to).forEach { (old, new) ->
+                val target = packed(new.id)
+                if (old.hidden != new.hidden) c.push(if (new.hidden) 1 else 0).push(target).op(IF_SETHIDE)
+                if (old.width != new.width || old.height != new.height) {
+                    c.push(new.width).push(new.height).push(new.resizeX).push(new.resizeY).push(target).op(IF_SETSIZE)
+                }
+                if (new.id !in holders && (old.x != new.x || old.y != new.y)) {
+                    c.push(new.x).push(new.y).push(0).push(0).push(target).op(IF_SETPOSITION)
+                }
+            }
+            c.ret()
+        }
+        apply(full, compact)
+        c.label("full")
+        apply(compact, full)
+        return c.encode(intArgs = 1, intLocals = 1)
+    }
+
+    /** Shows a description below the hovered row, or above it when it would run off the list. */
+    private fun rowInfoScript(): ByteArray {
+        val d = AllSettingsData
+        val popup = packed(d.INFO_POPUP)
+        val settings = packed(d.SETTINGS)
+        val c = Cs2()
+        c.load(4).push(0).jump(BRANCH_EQUALS, "leave")
+        c.load(1).op(IF_GETHIDE).push(0).jump(BRANCH_EQUALS, "return")
+        c.push(packed(d.DROPDOWN_PANEL)).op(IF_GETHIDE).push(0).jump(BRANCH_EQUALS, "return")
+        // Local 5 is the row's visible y in the content layer.
+        c.load(0).op(IF_GETY).push(settings).op(IF_GETY).op(ADD).push(settings).op(IF_GETSCROLLY).op(SUB).store(5)
+        c.load(5).load(0).op(IF_GETHEIGHT).op(ADD).push(2).op(ADD).store(6)
+        c.load(6).load(2).op(ADD).push(settings).op(IF_GETY).push(settings).op(IF_GETHEIGHT).op(ADD)
+            .jump(BRANCH_GREATER_THAN, "above").goto("show")
+        c.label("above").load(5).load(2).op(SUB).push(2).op(SUB).push(0).op(MAX).store(6)
+        c.label("show").push(96).load(6).push(0).push(0).push(popup).op(IF_SETPOSITION)
+        c.push(INFO_WIDTH).load(2).push(0).push(0).push(popup).op(IF_SETSIZE)
+        c.load(1).op(IF_GETTEXT).push(packed(d.INFO_TEXT)).op(IF_SETTEXT)
+        c.push(0).push(popup).op(IF_SETHIDE).ret()
+        c.label("leave").push(1).push(popup).op(IF_SETHIDE)
+        c.load(3).push(0).jump(BRANCH_EQUALS, "return")
+        c.load(0).push(1).op(ADD).load(0).push(2).op(ADD).push(0).gosub(d.HOVER_TRANS_SCRIPT)
+        c.label("return").ret()
+        return c.encode(intArgs = 5, intLocals = 7)
+    }
+
+    fun scripts(fonts: Fonts): Map<Int, ByteArray> {
         val d = AllSettingsData
         return linkedMapOf(
             d.LAYOUT_SCRIPT to layoutScript(),
@@ -675,6 +742,8 @@ object AllSettingsInterfaceImportTool {
             d.SLIDER_SCRIPT to sliderScript(),
             d.WHEEL_BOX_SCRIPT to wheelBoxScript(),
             d.DROPDOWN_SCRIPT to dropdownScript(),
+            d.INFO_MODE_SCRIPT to infoModeScript(build(fonts), build(fonts, compact = true)),
+            d.ROW_INFO_SCRIPT to rowInfoScript(),
         )
     }
 
@@ -691,24 +760,33 @@ object AllSettingsInterfaceImportTool {
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        val layoutOnly = "--layout-only" in args
         val previous = args.filter { it.startsWith("--replace-from-journal=") }
             .flatMap { it.substringAfter('=').split(',') }
             .map(LootKeyInterfaceImportTool::journalIntendedSha1s)
             .fold(emptyMap<String, String>()) { a, b -> a + b }
         val mutations = mutableListOf<CacheMutation>()
         val check = CacheLibrary(OsrsItemImportTool.TARGETS[0])
-        val source = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE))
         val comps: List<Comp>
         try {
             val fonts = fonts(check)
-            AllSettingsData.OSRS_SPRITES.forEachIndexed { i, osrs ->
-                val id = AllSettingsData.SPRITE_FIRST + i
-                val key = "idx${INDEX_SPRITES}_grp${id}_file0"
-                require(check.index(INDEX_SPRITES).archive(id) == null || key in previous) { "sprite $id already exists" }
-                val bytes = source.file(INDEX_SPRITES, osrs, 0) ?: error("OSRS sprite $osrs missing")
-                mutations += CacheMutation(INDEX_SPRITES, id, 0, bytes, "sprite osrs:$osrs -> 667:$id", expectedCurrentSha1 = previous[key])
+            if (layoutOnly) {
+                require(check.index(INDEX_INTERFACES).archive(INTERFACE_ID) != null) { "layout-only requires an existing All Settings interface" }
+            } else {
+                val source = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE))
+                try {
+                    AllSettingsData.OSRS_SPRITES.forEachIndexed { i, osrs ->
+                        val id = AllSettingsData.SPRITE_FIRST + i
+                        val key = "idx${INDEX_SPRITES}_grp${id}_file0"
+                        require(check.index(INDEX_SPRITES).archive(id) == null || key in previous) { "sprite $id already exists" }
+                        val bytes = source.file(INDEX_SPRITES, osrs, 0) ?: error("OSRS sprite $osrs missing")
+                        mutations += CacheMutation(INDEX_SPRITES, id, 0, bytes, "sprite osrs:$osrs -> 667:$id", expectedCurrentSha1 = previous[key])
+                    }
+                } finally {
+                    source.close()
+                }
             }
-            scripts().forEach { (id, bytes) ->
+            scripts(fonts).forEach { (id, bytes) ->
                 val key = "idx${INDEX_CLIENTSCRIPTS}_grp${id}_file0"
                 require(check.index(INDEX_CLIENTSCRIPTS).archive(id) == null || key in previous) { "clientscript $id already exists" }
                 mutations += CacheMutation(INDEX_CLIENTSCRIPTS, id, 0, bytes, "clientscript $id (all settings)", expectedCurrentSha1 = previous[key])
@@ -724,7 +802,6 @@ object AllSettingsInterfaceImportTool {
             comps = built + pad.list
         } finally {
             check.close()
-            source.close()
         }
         comps.forEach { c ->
             mutations += CacheMutation(

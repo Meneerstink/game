@@ -11,7 +11,8 @@ import org.junit.Test
  */
 class AllSettingsInterfaceImportToolTests {
     private val metrics = AllSettingsInterfaceImportTool.Metrics(ByteArray(256) { 6 })
-    private val comps = AllSettingsInterfaceImportTool.build(AllSettingsInterfaceImportTool.Fonts(494, 495, metrics, metrics))
+    private val fonts = AllSettingsInterfaceImportTool.Fonts(494, 495, metrics, metrics)
+    private val comps = AllSettingsInterfaceImportTool.build(fonts)
     private val byId = comps.associateBy { it.id }
     private val d = AllSettingsData
 
@@ -63,9 +64,25 @@ class AllSettingsInterfaceImportToolTests {
 
     @Test
     fun `scripts encode`() {
-        val scripts = AllSettingsInterfaceImportTool.scripts()
-        assertEquals((5456..5462).toList(), scripts.keys.toList())
+        val scripts = AllSettingsInterfaceImportTool.scripts(fonts)
+        assertEquals((5456..5464).toList(), scripts.keys.toList())
         scripts.values.forEach { assertTrue(it.size > 10) }
+    }
+
+    @Test
+    fun `compact rows retain their descriptions as hover text and keep their component ids`() {
+        val compact = AllSettingsInterfaceImportTool.build(fonts, compact = true)
+        assertEquals(comps.map { it.id }, compact.map { it.id })
+        assertTrue(compact[d.INFO_POPUP].hidden)
+        val describedTypes = setOf(d.TOGGLE, d.DROPDOWN, d.INPUT, d.COLOUR, d.SLIDER)
+        d.SLOTS.filter { it.row.type in describedTypes && it.row.description.isNotEmpty() }.forEach { slot ->
+            val row = slot.holder
+            val desc = row + if (slot.row.type == d.TOGGLE) d.TOGGLE_DESC else d.ROW_DESC
+            assertTrue(slot.row.name, compact[row].height < comps[row].height)
+            assertEquals(slot.row.description, compact[desc].text)
+            assertTrue(compact[desc].hidden)
+            assertEquals(d.ROW_INFO_SCRIPT, compact[row].onMouseRepeat.first())
+        }
     }
 
     @Test
