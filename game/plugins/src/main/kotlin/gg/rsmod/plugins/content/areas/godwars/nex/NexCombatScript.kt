@@ -106,7 +106,7 @@ object NexCombatScript : CombatScript() {
                 } else {
                     enc.players().filter { npc.canEngageCombat(it) }.randomOrNull()?.also { npc.setCombatTarget(it) } ?: break
                 }
-            if (enc.awaitingMinion || enc.intro || enc.siphoning || busy || !npc.isAttackDelayReady()) {
+            if (enc.intro || enc.siphoning || busy || !npc.isAttackDelayReady()) {
                 it.wait(1)
                 continue
             }
@@ -147,13 +147,6 @@ object NexCombatScript : CombatScript() {
         }
         npc.resetFacePawn()
         npc.removeCombatTarget()
-    }
-
-    /** Zaros phase, Soul Split form only (Novite NexCombat.sendSoulSplit: id 13448): Nex heals from the damage she deals. */
-    private fun soulSplit(npc: Npc, damage: Int) {
-        if (NexEncounter.phase == Phase.ZAROS && NexZarosForms.soulSplitActive(NexZarosForms.formOf(npc)) && damage > 0) {
-            NexEncounter.heal(npc, soulSplitAmount(damage))
-        }
     }
 
     /** Novite's Player.sendSoulSplit heals one fifth of the incoming damage. */
@@ -197,6 +190,7 @@ object NexCombatScript : CombatScript() {
                 if (world.currentCycle - lastAttackCycle > NexDarkanRules.STOP_MELEEING_TICKS) followTarget = false
                 return false
             }
+            if (phase != NexEncounter.phase) return false
             followTarget = world.random(1) == 0
             meleeAttack(npc, target)
         } else {
@@ -209,11 +203,11 @@ object NexCombatScript : CombatScript() {
                 Phase.ZAROS -> magicAttack(npc, ANIM_CALL_MINION, poison = false)
             }
         }
-        // Darkan NexCombat.java:138-139: in the Zaros phase the prayer form switches on every third attack count.
-        if (phase == Phase.ZAROS && NexDarkanRules.zarosSwitch(attackCount)) {
-            NexZarosForms.apply(npc, NexZarosForms.next(NexZarosForms.formOf(npc)))
-        }
         attackCount++
+        if (phase == Phase.ZAROS) {
+            val form = NexZarosForms.formAfterAttacks(attackCount)
+            if (form != NexZarosForms.formOf(npc)) NexZarosForms.apply(npc, form)
+        }
         lastAttackCycle = world.currentCycle
         return true
     }
@@ -241,11 +235,15 @@ object NexCombatScript : CombatScript() {
         val land = accuracy >= npc.world.randomDouble()
         val prayer = target.isProtectedFrom(style) && !AncientCurses.deflects(target, style)
         val realMax = if (prayer) max * NexDarkanRules.PROTECTION_MULTIPLIER else max
+        val phase = NexEncounter.phase
+        val soulSplit = phase == Phase.ZAROS && NexZarosForms.soulSplitActive(NexZarosForms.formOf(npc))
         npc.dealHit(target = target, maxHit = realMax, landHit = land, delay = delay, hitType = hitType, onHit = { hit ->
             val damage = hit.hit.hitmarks.sumOf { it.damage }
-            soulSplit(npc, damage)
+            if (soulSplit && damage > 0 && npc.isAlive() && npc.isSpawned() && NexEncounter.nex === npc) {
+                NexEncounter.heal(npc, soulSplitAmount(damage))
+            }
             if (style != CombatClass.RANGED) {
-                val heal = NexDarkanRules.bloodHeal(NexEncounter.phase, damage)
+                val heal = NexDarkanRules.bloodHeal(phase, damage)
                 if (heal > 0) NexEncounter.heal(npc, heal)
             }
             onHit(damage)
@@ -386,7 +384,6 @@ object NexCombatScript : CombatScript() {
                     player.animate(10070)
                     val damage = world.random(NexDarkanRules.NO_ESCAPE_DAMAGE.first..NexDarkanRules.NO_ESCAPE_DAMAGE.last)
                     player.hit(damage, HitType.REGULAR_HIT, source = npc)
-                    soulSplit(npc, damage)
                     // C4: Darkan NoEscape.java:66-67 forceMove(player.getTile(), 10070, ...) - the victim is knocked back on his
                     // own tile, never moved (the earlier random tile around the centre could put him under Nex's body, where her
                     // melee walk-in found no route: 22-tick gaps in GREEN try 1).
