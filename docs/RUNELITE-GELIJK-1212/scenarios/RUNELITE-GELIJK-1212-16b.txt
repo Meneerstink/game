@@ -1,0 +1,15 @@
+# RUNELITE-GELIJK-1212 16 + 17a: teller op de actieve blood essence; tegel rond de stok in het Werewolf-parcours (3540,9911).
+NAAM RUNELITE-GELIJK-1212-16b
+SPELER teamtest1
+SETUP as ${SPELER} empty inventory
+SETUP as ${SPELER} item 24738 2
+WACHT 2
+KLIK item 24738 :: Activate
+WACHT 3
+FOTO 1-blood-essence
+SETUP as ${SPELER} tele 3540 9908 0
+WACHT 4
+FOTO 2-voor-stok
+SETUP as ${SPELER} gitem 4179 1 0 3
+WACHT 3
+FOTO 3-stok

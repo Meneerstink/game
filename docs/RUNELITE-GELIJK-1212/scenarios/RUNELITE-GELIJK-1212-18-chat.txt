@@ -1,0 +1,14 @@
+NAAM RUNELITE-GELIJK-1212-18-chat
+SPELER teamtest1
+SETUP as teamtest1 hud reset chatnotification
+SETUP as teamtest1 tele 3222 3218 0
+SETUP botlogin teamtest3 3223 3218 0 admin
+HOOK sidebar open chatnotification
+WACHT 2
+HOOK sidebar text chatnotification.highlightWordsString dragon
+HOOK sidebar click toggle.chatnotification
+HOOK sidebar click chatnotification.notifyOnHighlight
+WACHT 2
+STAP chat | botsay teamtest3 teamtest1 saw a dragon! | reply:says | 3
+WACHT 2
+FOTO chat-met-naam-en-zoekwoord
