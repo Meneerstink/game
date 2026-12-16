@@ -184,6 +184,7 @@ object ClientHudConfig {
             choice("opponent.hitpointsDisplayStyle", "HITPOINTS", "HITPOINTS", "PERCENTAGE", "BOTH"),
             bool("opponent.showOpponentsInMenu", false),
             bool("opponent.showOpponentHealthOverlay", true),
+            bool("opponent.showMaxHitHitsplats", true),
             // Ground Items (GroundItemsConfig).
             bool("grounditems.showHighlightedOnly", false),
             bool("grounditems.dontHideUntradeables", true),
