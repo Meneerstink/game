@@ -86,7 +86,7 @@ class ClueDropOwnershipTests {
             assertEquals(mapOf(box to 1, 995 to 7), loot())
             player.deathRecovery.add(tier.scrollId)
             assertEquals(mapOf(box to 1, 995 to 7), loot()) // one active clue leaves one box slot
-            player.bank.add(box)
+            player.bank.add(box, ClueContainers.BASE_CAPACITY - 1) // 13-12 (705aaeced): five slots per tier, the active clue fills the last
             assertEquals(mapOf(995 to 7), loot())
             player.deathRecovery[0] = null
             player.inventory.add(tier.casketId)

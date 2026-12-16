@@ -38,7 +38,8 @@ class N11LootTests {
         every { f.world.random(any<IntRange>()) } answers {
             val range = firstArg<IntRange>()
             when (range) {
-                0..9 -> if (broken) 0 else 1
+                // 12-12 (6ca5e2eb2) the jar break and the rare roll share 0..99: break < 10 (EMPTY_JAR_PERCENT 90), rare < 30.
+                0..99 -> if (broken) 0 else 20
                 0..49 -> if (clue) 0 else 1
                 ImplingData.dragonJar.common.indices -> row
                 else -> range.first
