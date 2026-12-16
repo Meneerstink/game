@@ -7,6 +7,7 @@ import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.EquipmentType
@@ -111,6 +112,12 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1)
         attacker.equipment[EquipmentType.WEAPON.id] = Item(weapon)
         val trace = File(run.dir, "${mechanics.special}-$weapon-$opponent.tsv")
+        val targetProcessedLater = mutableMapOf<Int, Boolean>()
+        fun recordPidOrder() {
+            if (target is Player) {
+                targetProcessedLater[run.world.currentCycle] = run.world.pid(attacker) < run.world.pid(target)
+            }
+        }
         val expectedAccuracy: Double?
         val expectedMaxHit: Double
         try {
@@ -135,9 +142,11 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             }
             AttackTab.setEnergy(attacker, 100)
             attacker.setVarp(AttackTab.SPECIAL_ATTACK_VARP, 1)
+            recordPidOrder()
             attacker.attack(target)
             for (tick in 1..6) {
                 wait(1)
+                recordPidOrder()
                 if (!AttackTab.isSpecialEnabled(attacker)) break
             }
             attacker.resetInteractions()
@@ -221,9 +230,14 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                     "first success=${successfulRoll + 1} splats=$splats")
             }
         }
+        val expectedDelays = if (attack != null && targetProcessedLater[attack.tick] == true) {
+            hitDelays.map { (it - 1).coerceAtLeast(0) }
+        } else {
+            hitDelays
+        }
         run.check(label, "queue and impact timing",
             queued.map { it.value("delay").toInt() } to hits.map { it.tick - (attack?.tick ?: start) },
-            "78legacy $opponent timing" to (hitDelays to hitDelays))
+            "78legacy $opponent timing in processing order" to (expectedDelays to expectedDelays))
         run.expectTrue(label, "one action links the rolls and hits", attack != null && attack.action != "-" &&
             (rolls + queued + hits).all { it.action == attack.action }, "action=${attack?.action}")
         run.expectTrue(label, "special animation and graphic", attack != null &&
