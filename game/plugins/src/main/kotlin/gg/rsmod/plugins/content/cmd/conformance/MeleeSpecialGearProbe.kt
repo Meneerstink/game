@@ -101,6 +101,15 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.vestasLongsword(arena: Tile) {
+        val feint = Mechanics("feint", "https://oldschool.runescape.wiki/w/Vesta%27s_blighted_longsword", 25, 1.0,
+            Anims.VESTAS_LONGSWORD_SPECIAL, graphic = null, defenceStyle = StyleType.STAB)
+        sample(arena, Items.VESTAS_LONGSWORD, feint, hitDelays = listOf(1))
+        if (!Conformance.stopRequested) {
+            sample(Tile(3096, 3530, 0), Items.VESTAS_LONGSWORD_DEG, feint, hitDelays = listOf(1), pvp = true)
+        }
+    }
+
     suspend fun QueueTask.dragonClaws(arena: Tile) {
         val source = "https://oldschool.runescape.wiki/w/Dragon_claws"
         val claws = Mechanics("slice-and-dice", source, 50, 1.0, Anims.DRAGON_CLAWS_SPECIAL, graphic = null)
@@ -146,6 +155,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
         val expectedAccuracy: Double?
         val expectedMaxHit: Double
+        val expectedMinHit: Double?
         try {
             if (pvp) {
                 attacker.inventory.add(Item(Items.COINS_995, 200_000))
@@ -160,13 +170,20 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             wait(2)
             val formula = MeleeCombatFormula
             expectedAccuracy = mechanics.accuracyMultiplier?.let {
-                formula.getAccuracyAgainst(attacker, target, specialAttackMultiplier = it, defenceStyle = StyleType.SLASH)
+                if (mechanics.special == "feint") {
+                    formula.getAccuracyAgainstReducedDefence(attacker, target, 0.25, mechanics.defenceStyle)
+                } else {
+                    formula.getAccuracyAgainst(attacker, target, specialAttackMultiplier = it, defenceStyle = mechanics.defenceStyle)
+                }
             }
+            val feintBaseMax = if (mechanics.special == "feint") formula.getMaxHit(attacker, target) else null
+            expectedMinHit = feintBaseMax?.times(0.2)
             expectedMaxHit = when (mechanics.special) {
                 "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
                 "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
                 "warstrike" -> formula.getGodswordSpecialMaxHit(attacker, target, 11, 10)
                 "blood-sacrifice" -> formula.getGodswordSpecialMaxHit(attacker, target)
+                "feint" -> checkNotNull(feintBaseMax) * 1.2
                 "abyssal-puncture" -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 0.85)
                 "slice-and-dice" -> formula.getMaxHit(attacker, target).toInt().toDouble()
                 else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
@@ -240,13 +257,26 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 mechanics.special == "slice-and-dice" && successfulRoll >= 0 -> successfulRoll + 1
                 else -> hitDelays.size
             }
-            run.check(label, "accuracy rolls against slash defence", rolls.map { it.value("strike") to it.value("defence") },
-                source to (1..rollCount).map { it.toString() to "slash" })
+            val defence = mechanics.defenceStyle.name.lowercase()
+            run.check(label, "accuracy rolls against $defence defence", rolls.map { it.value("strike") to it.value("defence") },
+                source to (1..rollCount).map { it.toString() to defence })
             run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == rollCount && rolls.all { it.validRoll() },
                 rolls.joinToString { it.detail })
             run.check(label, "OSRS accuracy multiplier and max-hit formula",
                 rolls.map { it.value("accuracy").toDoubleOrNull() to it.value("maxHit").toDoubleOrNull() },
                 source to List(rollCount) { expectedAccuracy to expectedMaxHit })
+            if (expectedMinHit != null) {
+                val resolved = rows.singleOrNull { it.event == "HIT_RESOLVE" && it.action == attack?.action }
+                val damage = resolved?.value("damage")?.toIntOrNull()
+                val maximum = kotlin.math.floor(expectedMaxHit + 1e-9).toInt()
+                val minimum = kotlin.math.ceil(expectedMinHit - 1e-9).toInt().coerceIn(0, maximum)
+                run.check(label, "Feint passes its 20–120% damage bounds to the roll",
+                    resolved?.value("min")?.toDoubleOrNull() to resolved?.value("max")?.toDoubleOrNull(),
+                    source to (expectedMinHit to expectedMaxHit))
+                run.expectTrue(label, "Feint damage agrees with the accuracy outcome and bounds",
+                    if (rolls.singleOrNull()?.value("landed") == "true") damage != null && damage in minimum..maximum
+                    else damage == 0, resolved?.detail.orEmpty())
+            }
             if (mechanics.sharedAccuracy) {
                 val landed = rolls.singleOrNull()?.value("landed")?.toBooleanStrictOrNull()
                 val resolved = rows.filter { it.event == "HIT_RESOLVE" && it.action == attack?.action }
@@ -347,6 +377,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val animation: Int,
         val graphic: Int?,
         val sharedAccuracy: Boolean = false,
+        val defenceStyle: StyleType = StyleType.SLASH,
     )
 
     private val puncture = Mechanics("puncture", "https://oldschool.runescape.wiki/w/Dragon_dagger", 25, 1.15,

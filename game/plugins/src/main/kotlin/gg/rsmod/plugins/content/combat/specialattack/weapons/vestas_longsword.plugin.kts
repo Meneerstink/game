@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
+import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -23,8 +25,12 @@ SpecialAttacks.register(25, Items.VESTAS_LONGSWORD, Items.VESTAS_LONGSWORD_DEG) 
     val normalMax = MeleeCombatFormula.getMaxHit(player, target)
     val minHit = normalMax * 0.2
     val maxHit = normalMax * 1.2
-    val accuracy = MeleeCombatFormula.getAccuracyAgainstReducedDefence(player, target, defenceMultiplier = 0.25, defenceStyle = gg.rsmod.game.model.combat.StyleType.STAB)
-    val landHit = accuracy >= world.randomDouble()
+    val accuracy = MeleeCombatFormula.getAccuracyAgainstReducedDefence(player, target, defenceMultiplier = 0.25, defenceStyle = StyleType.STAB)
+    val roll = world.randomDouble()
+    val landHit = accuracy >= roll
+    GearTrace.event("ACCURACY_ROLL", player, target) {
+        "special=feint strike=1 accuracy=$accuracy roll=$roll landed=$landHit minHit=$minHit maxHit=$maxHit defence=stab"
+    }
     val delay = 1
     player.dealHit(target = target, minHit = minHit, maxHit = maxHit, landHit = landHit, delay = delay, hitType = HitType.MELEE)
 }
