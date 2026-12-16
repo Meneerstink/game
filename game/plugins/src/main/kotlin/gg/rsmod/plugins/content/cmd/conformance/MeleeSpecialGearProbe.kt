@@ -20,6 +20,7 @@ import gg.rsmod.plugins.content.cmd.Sweeps
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.inter.attack.AttackTab
+import gg.rsmod.plugins.content.items.osrs.AbyssalDagger
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.mechanics.pvp.AttackRisk
@@ -68,6 +69,19 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.abyssalDagger(arena: Tile) {
+        val source = "https://oldschool.runescape.wiki/w/Abyssal_dagger"
+        val abyssalPuncture = Mechanics("abyssal-puncture", source, 25, 1.25, OsrsSeq.ABYSSAL_DAGGER_SPECIAL,
+            OsrsGfx.ABYSSAL_DAGGER_SPECIAL, sharedAccuracy = true)
+        for (dagger in AbyssalDagger.IDS) {
+            if (Conformance.stopRequested) return
+            sample(arena, dagger, abyssalPuncture, hitDelays = listOf(1, 2))
+        }
+        if (!Conformance.stopRequested) {
+            sample(Tile(3096, 3530, 0), Items.ABYSSAL_DAGGER, abyssalPuncture, hitDelays = listOf(1, 1), pvp = true)
+        }
+    }
+
     private suspend fun QueueTask.sample(tile: Tile, weapon: Int, mechanics: Mechanics, hitDelays: List<Int>, pvp: Boolean = false) {
         val source = mechanics.source
         val opponent = if (pvp) "player" else "npc"
@@ -105,6 +119,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
                 "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
                 "warstrike" -> formula.getGodswordSpecialMaxHit(attacker, target, 11, 10)
+                "abyssal-puncture" -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 0.85)
                 else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
             }
             AttackTab.setEnergy(attacker, 100)
@@ -159,13 +174,23 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 it.action == attack?.action && it.event == "GFX_QUEUED" && it.value("id") == OsrsGfx.VOIDWAKER_IMPACT.toString()
             }, "graphic=${OsrsGfx.VOIDWAKER_IMPACT}")
         } else {
+            val rollCount = if (mechanics.sharedAccuracy) 1 else hitDelays.size
             run.check(label, "accuracy rolls against slash defence", rolls.map { it.value("strike") to it.value("defence") },
-                source to hitDelays.indices.map { (it + 1).toString() to "slash" })
-            run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == hitDelays.size && rolls.all { it.validRoll() },
+                source to (1..rollCount).map { it.toString() to "slash" })
+            run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == rollCount && rolls.all { it.validRoll() },
                 rolls.joinToString { it.detail })
             run.check(label, "OSRS accuracy multiplier and max-hit formula",
                 rolls.map { it.value("accuracy").toDoubleOrNull() to it.value("maxHit").toDoubleOrNull() },
-                source to List(hitDelays.size) { expectedAccuracy to expectedMaxHit })
+                source to List(rollCount) { expectedAccuracy to expectedMaxHit })
+            if (mechanics.sharedAccuracy) {
+                val landed = rolls.singleOrNull()?.value("landed")?.toBooleanStrictOrNull()
+                val resolved = rows.filter { it.event == "HIT_RESOLVE" && it.action == attack?.action }
+                run.expectTrue(label, "both hits use the same accuracy outcome", landed != null &&
+                    resolved.size == hitDelays.size && resolved.all {
+                        val outcome = it.value("outcome")
+                        if (landed) outcome.startsWith("LANDED") else outcome == "MISS"
+                    }, resolved.joinToString { it.detail })
+            }
         }
         run.check(label, "queue and impact timing",
             queued.map { it.value("delay").toInt() } to hits.map { it.tick - (attack?.tick ?: start) },
@@ -202,6 +227,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val accuracyMultiplier: Double?,
         val animation: Int,
         val graphic: Int,
+        val sharedAccuracy: Boolean = false,
     )
 
     private val puncture = Mechanics("puncture", "https://oldschool.runescape.wiki/w/Dragon_dagger", 25, 1.15,
