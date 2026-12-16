@@ -1,0 +1,153 @@
+package gg.rsmod.plugins.content.cmd.conformance
+
+import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.LockState
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.game.model.entity.Client
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Pawn
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.cfg.Anims
+import gg.rsmod.plugins.api.cfg.Gfx
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.setVarp
+import gg.rsmod.plugins.content.cmd.Sweeps
+import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
+import gg.rsmod.plugins.content.inter.attack.AttackTab
+import gg.rsmod.plugins.content.items.osrs.OsrsSeq
+import gg.rsmod.plugins.content.mechanics.pvp.AttackRisk
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
+import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
+import java.io.File
+
+internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
+    suspend fun QueueTask.dragonDagger(arena: Tile) {
+        val daggers = listOf(Items.DRAGON_DAGGER, Items.DRAGON_DAGGER_P, Items.DRAGON_DAGGER_P_5680, Items.DRAGON_DAGGER_P_5698)
+        for (dagger in daggers) {
+            if (Conformance.stopRequested) return
+            sample(arena, dagger, puncture, hitDelays = listOf(1, 2))
+        }
+        if (!Conformance.stopRequested) sample(Tile(3096, 3530, 0), Items.DRAGON_DAGGER, puncture, hitDelays = listOf(1, 1), pvp = true)
+    }
+
+    suspend fun QueueTask.armadylGodsword(arena: Tile) {
+        val source = "https://oldschool.runescape.wiki/w/Armadyl_godsword"
+        val judgement = Mechanics("judgement", source, 50, 2.0, 11989, 2113)
+        sample(arena, Items.ARMADYL_GODSWORD, judgement, hitDelays = listOf(1))
+        if (!Conformance.stopRequested) {
+            sample(arena, Items.ARMADYL_GODSWORD_OR, judgement.copy(animation = OsrsSeq.AGS_SPECIAL_ORNATE_PLAYER),
+                hitDelays = listOf(1))
+        }
+    }
+
+    private suspend fun QueueTask.sample(tile: Tile, weapon: Int, mechanics: Mechanics, hitDelays: List<Int>, pvp: Boolean = false) {
+        val source = mechanics.source
+        val opponent = if (pvp) "player" else "npc"
+        val label = "${mechanics.special} $weapon $opponent"
+        val start = run.world.currentCycle
+        val attacker = run.bot(tile, "MSA")
+        val targetTile = tile.transform(1, 0)
+        val target: Pawn = if (pvp) {
+            run.bot(targetTile, "MST").apply { setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1) }
+        } else {
+            run.npc(1, targetTile, "MST").apply {
+                attr[Sweeps.SWEEP_DUMMY_ATTR] = true
+                lock = LockState.FULL
+                setCurrentLifepoints(1_000_000)
+            }
+        }
+        attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1)
+        attacker.equipment[EquipmentType.WEAPON.id] = Item(weapon)
+        val trace = File(run.dir, "${mechanics.special}-$weapon-$opponent.tsv")
+        val expectedAccuracy: Double
+        val expectedMaxHit: Double
+        try {
+            if (pvp) {
+                attacker.inventory.add(Item(Items.COINS_995, 200_000))
+                PvpSkull.applyTestSkull(attacker)
+                check(DeadmanRaidLobby.alchemyRisk(attacker) >= AttackRisk.MIN_RISK) { "PvP fixture must carry the minimum alchemy risk" }
+            }
+            check(GearTrace.start(attacker, target, emptySet(), trace).startsWith("Gear trace active:"))
+            wait(2)
+            val formula = MeleeCombatFormula
+            expectedAccuracy = formula.getAccuracyAgainst(attacker, target,
+                specialAttackMultiplier = mechanics.accuracyMultiplier, defenceStyle = StyleType.SLASH)
+            expectedMaxHit = when (mechanics.special) {
+                "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
+                else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
+            }
+            AttackTab.setEnergy(attacker, 100)
+            attacker.setVarp(AttackTab.SPECIAL_ATTACK_VARP, 1)
+            attacker.attack(target)
+            for (tick in 1..6) {
+                wait(1)
+                if (!AttackTab.isSpecialEnabled(attacker)) break
+            }
+            attacker.resetInteractions()
+            Combat.reset(attacker)
+            run.check(label, "energy remaining", AttackTab.getEnergy(attacker), source to (100 - mechanics.energyCost))
+            wait(4)
+        } finally {
+            GearTrace.stop(attacker)
+            run.retire(attacker)
+            when (target) {
+                is Client -> run.retire(target)
+                is Npc -> run.remove(target)
+            }
+        }
+
+        val rows = trace.readLines().drop(1).map { Row(it.split('\t', limit = 7)) }
+        val attack = rows.singleOrNull { it.event == "ATTACK_PROCESS" && it.detail.startsWith("kind=special ") }
+        val rolls = rows.filter { it.event == "ACCURACY_ROLL" && it.detail.startsWith("special=${mechanics.special} ") }
+        val queued = rows.filter { it.event == "HIT_QUEUED" }
+        val hits = rows.filter { it.event == "IMPACT" }
+        run.check(label, "accuracy rolls against slash defence", rolls.map { it.value("strike") to it.value("defence") },
+            source to hitDelays.indices.map { (it + 1).toString() to "slash" })
+        run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == hitDelays.size && rolls.all { it.validRoll() },
+            rolls.joinToString { it.detail })
+        run.check(label, "OSRS accuracy multiplier and max-hit formula",
+            rolls.map { it.value("accuracy").toDoubleOrNull() to it.value("maxHit").toDoubleOrNull() },
+            source to List(hitDelays.size) { expectedAccuracy to expectedMaxHit })
+        run.check(label, "queue and impact timing",
+            queued.map { it.value("delay").toInt() } to hits.map { it.tick - (attack?.tick ?: start) },
+            "78legacy $opponent timing" to (hitDelays to hitDelays))
+        run.expectTrue(label, "one action links the rolls and hits", attack != null && attack.action != "-" &&
+            (rolls + queued + hits).all { it.action == attack.action }, "action=${attack?.action}")
+        run.expectTrue(label, "special animation and graphic", attack != null &&
+            rows.any { it.action == attack.action && it.event == "ANIMATION_QUEUED" && it.value("id") == mechanics.animation.toString() } &&
+            rows.any { it.action == attack.action && it.event == "GFX_QUEUED" && it.value("id") == mechanics.graphic.toString() },
+            "animation=${mechanics.animation} graphic=${mechanics.graphic}")
+        run.window(label, start)
+    }
+
+    private data class Mechanics(
+        val special: String,
+        val source: String,
+        val energyCost: Int,
+        val accuracyMultiplier: Double,
+        val animation: Int,
+        val graphic: Int,
+    )
+
+    private val puncture = Mechanics("puncture", "https://oldschool.runescape.wiki/w/Dragon_dagger", 25, 1.15,
+        Anims.DRAGON_DAGGER_SPECIAL, Gfx.DRAGON_DAGGER_SPECIAL)
+
+    private class Row(private val fields: List<String>) {
+        val tick get() = fields[0].toInt()
+        val action get() = fields[2]
+        val event get() = fields[3]
+        val detail get() = fields[6]
+
+        fun value(key: String) = detail.substringAfter("$key=", "").substringBefore(' ')
+
+        fun validRoll(): Boolean {
+            val accuracy = value("accuracy").toDoubleOrNull() ?: return false
+            val roll = value("roll").toDoubleOrNull() ?: return false
+            return roll >= 0.0 && roll < 1.0 && value("landed").toBooleanStrictOrNull() == (accuracy >= roll)
+        }
+    }
+}
