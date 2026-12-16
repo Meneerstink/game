@@ -115,6 +115,9 @@ object SystemsSuite : Conformance.Suite {
         scenario("granite-maul") {
             with(GraniteMaulGearProbe(run)) { probe(arena) }
         }
+        scenario("heavy-ballista") {
+            with(HeavyBallistaGearProbe(run)) { probe(arena) }
+        }
         scenario("void-ranger") {
             with(VoidRangerGearProbe(run)) { probe(arena) }
         }
