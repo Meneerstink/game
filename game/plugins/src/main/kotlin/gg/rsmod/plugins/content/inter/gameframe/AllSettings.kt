@@ -32,6 +32,7 @@ object AllSettings {
 
     /** OSRS option_settings_declutter ("Hide locked"). */
     private val HIDE_LOCKED = AttributeKey<Boolean>(persistenceKey = "allsettings_hide_locked")
+    private val LESS_INFO = AttributeKey<Boolean>(persistenceKey = "allsettings_less_info")
 
     /** The OSRS setting id of the dropdown that is open. */
     private val OPEN_DROPDOWN = AttributeKey<Int>()
@@ -128,6 +129,7 @@ object AllSettings {
         D.CATEGORIES.indices.forEach { player.setComponentHidden(IFACE, D.categoryLayer(it), it != category) }
         render(player)
         if (player.attr[HIDE_LOCKED] == true) applyHideLocked(player)
+        if (player.attr[LESS_INFO] == true) applyInfoMode(player)
         layout(player, category)
         // client-side values: layout text, scroll-wheel box (sliders draw themselves on load)
         player.runClientScript(ControlsSettingsInterfaceImportTool.LAYOUT_SCRIPT, 0, packed(slot(12).holder + D.DROPDOWN_VALUE))
@@ -142,6 +144,7 @@ object AllSettings {
 
     /** Stacks the shown rows of [category] (OSRS re-populate) and resets the scrollbar. */
     private fun layout(player: Player, category: Int) {
+        if (player.attr[LESS_INFO] == true) player.setComponentHidden(IFACE, D.INFO_POPUP, true)
         val range = D.categoryRange(category)
         player.runClientScript(D.LAYOUT_SCRIPT, packed(D.categoryLayer(category)), packed(range.first), packed(range.last), 1, packed(D.SETTINGS), packed(D.SCROLLBAR))
     }
@@ -419,6 +422,7 @@ object AllSettings {
         closeDropdown(player)
         if (open == osrs) return
         val dropdown = dropdown(osrs) ?: return
+        if (player.attr[LESS_INFO] == true) player.setComponentHidden(IFACE, D.INFO_POPUP, true)
         val options = options(slot.row).take(D.DROPDOWN_OPTIONS)
         options.forEachIndexed { i, text ->
             val o = D.dropdownOption(i)
@@ -466,6 +470,20 @@ object AllSettings {
     }
 
     // ---- title bar ----
+    fun toggleInfoMode(player: Player) {
+        closeDropdown(player)
+        player.attr[LESS_INFO] = player.attr[LESS_INFO] != true
+        applyInfoMode(player)
+        layout(player, player.attr[CATEGORY] ?: 0)
+    }
+
+    private fun applyInfoMode(player: Player) {
+        val compact = player.attr[LESS_INFO] == true
+        player.runClientScript(D.INFO_MODE_SCRIPT, if (compact) 1 else 0)
+        val action = if (compact) "More" else "Less"
+        player.setComponentText(IFACE, D.LESS_INFO + D.V2_TEXT, "<col=ffffff>$action <col=ff981f>info")
+    }
+
     fun toggleHideLocked(player: Player) {
         closeDropdown(player)
         player.attr[HIDE_LOCKED] = player.attr[HIDE_LOCKED] != true

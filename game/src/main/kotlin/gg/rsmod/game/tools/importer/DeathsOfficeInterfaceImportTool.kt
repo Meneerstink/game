@@ -315,6 +315,7 @@ object DeathsOfficeInterfaceImportTool {
         /** Mouse-over / mouse-leave hooks, same shape as [onLoad] (the OSRS `cc_colour_swapper` text highlight). */
         val onMouseOver: List<Int> = emptyList(),
         val onMouseLeave: List<Int> = emptyList(),
+        val onMouseRepeat: List<Int> = emptyList(),
         /**
          * SETTINGS-OSRS-ALLSETTINGS: click hooks (legacy hook slots 11 / 12, same shape as [onLoad]) - a client-side click like the OSRS
          * settings sliders (if_setonclick); [onClickRepeat] runs every cycle while the button stays down over the component (drag).
@@ -446,6 +447,7 @@ object DeathsOfficeInterfaceImportTool {
         hooks[1] = c.onMouseOver
         hooks[2] = c.onMouseLeave
         hooks[9] = c.onOp
+        hooks[10] = c.onMouseRepeat
         hooks[11] = c.onClick
         hooks[12] = c.onClickRepeat
         hooks.forEach { hook ->

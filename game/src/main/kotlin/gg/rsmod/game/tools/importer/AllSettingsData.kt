@@ -275,6 +275,8 @@ object AllSettingsData {
     const val WHEEL_BOX_SCRIPT = 5461
     /** DROPDOWN_SCRIPT(panel, close, settings, x, y, width, height): sizes and places the dropdown panel under (or above) its box. */
     const val DROPDOWN_SCRIPT = 5462
+    const val INFO_MODE_SCRIPT = 5463
+    const val ROW_INFO_SCRIPT = 5464
 
     // ---- fixed component ids ----
     /** v2 stone buttons in the title bar: +0 layer (op), +1..9 out pieces, +10 'in' layer (mouse-over), +11..19 in pieces, +20 text. */
@@ -419,5 +421,7 @@ object AllSettingsData {
 
     fun dropdownTrans(i: Int) = if (i % 2 == 0) 220 else 200
 
-    val COUNT = DROPDOWN_PANEL + 4 + DROPDOWN_OPTIONS * 3 + 2
+    val INFO_POPUP = DROPDOWN_PANEL + 4 + DROPDOWN_OPTIONS * 3 + 2
+    val INFO_TEXT = INFO_POPUP + 3
+    val COUNT = INFO_TEXT + 1
 }
