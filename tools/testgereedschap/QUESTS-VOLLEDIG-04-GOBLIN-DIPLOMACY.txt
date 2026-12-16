@@ -1,0 +1,47 @@
+NAAM QUESTS-VOLLEDIG-04-GOBLIN-DIPLOMACY
+SPELER a
+SETUP as ${SPELER} empty all
+SETUP as ${SPELER} setlvl crafting 1
+STAP quest open | as ${SPELER} p48 reset 6 | event:Goblin Diplomacy: reset | 8
+STAP goblin village | tp ${SPELER} 2957 3510 0 | state:@2957,3510,0 | 10
+KLIK npc General Bentnoze :: Talk-to
+KLIK tekst Goblin Diplomacy.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst I'll help you settle this.
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+STAP started | as ${SPELER} p48 status 6 | event:state=IN_PROGRESS step=1/3 | 8
+SETUP as ${SPELER} item 288 3
+SETUP as ${SPELER} item 1763 1
+SETUP as ${SPELER} item 1765 1
+SETUP as ${SPELER} item 1767 1
+KLIK knop 548 129
+KLIK item Red dye :: Use
+KLIK item Yellow dye | state:1769 x1 | 8
+KLIK item Orange dye :: Use
+KLIK item 288 | state:286 x1 | 8
+KLIK item Blue dye :: Use
+KLIK item 288 | state:287 x1 | 8
+KLIK npc General Wartface :: Talk-to
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+STAP orange | as ${SPELER} p48 status 6 | event:state=IN_PROGRESS step=2/3 | 8
+KLIK npc General Bentnoze :: Talk-to
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+STAP blue | as ${SPELER} p48 status 6 | event:state=IN_PROGRESS step=3/3 | 8
+KLIK npc General Wartface :: Talk-to
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue
+KLIK tekst Click here to continue | event:You have completed Goblin Diplomacy | 10
+CONTROLE venster 277
+FOTO 1-quest-complete
+STAP reward | teststate ${SPELER} | state:2357 x1 | 8
+SETUP as ${SPELER} closeall
+KLIK spel 630 187 # vast: gameframetab met enkel een icoon, zoals QUEST-FILTER-KNOP-1
+KLIK knop 1171 10
+CONTROLE venster 1173
+FOTO 2-questlijst
