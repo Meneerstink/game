@@ -43,6 +43,7 @@ object SpecialAttackSupport {
         forceLand: Boolean = false,
         /** Forced defence style of the accuracy roll (OSRS DPS calculator `getNPCDefenceRoll`); `null` = the current style. */
         defenceStyle: gg.rsmod.game.model.combat.StyleType? = null,
+        traceSpecial: String? = null,
         onHit: (Int) -> Unit = {},
     ): Int {
         val world = player.world
@@ -53,7 +54,13 @@ object SpecialAttackSupport {
             } else {
                 MeleeCombatFormula.getAccuracy(player, target, specialAttackMultiplier = accuracy)
             }
-        val landHit = forceLand || acc >= world.randomDouble()
+        val roll = if (forceLand) null else world.randomDouble()
+        val landHit = roll == null || acc >= roll
+        if (traceSpecial != null && roll != null) {
+            GearTrace.event("ACCURACY_ROLL", player, target) {
+                "special=$traceSpecial accuracy=$acc roll=$roll landed=$landHit maxHit=$maxHit"
+            }
+        }
         val pawnHit =
             player.dealHit(
                 target = target,

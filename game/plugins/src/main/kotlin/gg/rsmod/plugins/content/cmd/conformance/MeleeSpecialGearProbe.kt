@@ -82,6 +82,16 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.dragonClaws(arena: Tile) {
+        val source = "https://oldschool.runescape.wiki/w/Dragon_claws"
+        val claws = Mechanics("slice-and-dice", source, 50, 1.0, Anims.DRAGON_CLAWS_SPECIAL, graphic = null)
+        val delays = listOf(1, 1, 2, 2)
+        sample(arena, Items.DRAGON_CLAWS, claws, hitDelays = delays)
+        if (!Conformance.stopRequested) {
+            sample(Tile(3096, 3530, 0), Items.DRAGON_CLAWS, claws, hitDelays = delays, pvp = true)
+        }
+    }
+
     private suspend fun QueueTask.sample(tile: Tile, weapon: Int, mechanics: Mechanics, hitDelays: List<Int>, pvp: Boolean = false) {
         val source = mechanics.source
         val opponent = if (pvp) "player" else "npc"
@@ -120,6 +130,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
                 "warstrike" -> formula.getGodswordSpecialMaxHit(attacker, target, 11, 10)
                 "abyssal-puncture" -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 0.85)
+                "slice-and-dice" -> formula.getMaxHit(attacker, target).toInt().toDouble()
                 else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
             }
             AttackTab.setEnergy(attacker, 100)
@@ -174,7 +185,12 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 it.action == attack?.action && it.event == "GFX_QUEUED" && it.value("id") == OsrsGfx.VOIDWAKER_IMPACT.toString()
             }, "graphic=${OsrsGfx.VOIDWAKER_IMPACT}")
         } else {
-            val rollCount = if (mechanics.sharedAccuracy) 1 else hitDelays.size
+            val successfulRoll = rolls.indexOfFirst { it.value("landed") == "true" }
+            val rollCount = when {
+                mechanics.sharedAccuracy -> 1
+                mechanics.special == "slice-and-dice" && successfulRoll >= 0 -> successfulRoll + 1
+                else -> hitDelays.size
+            }
             run.check(label, "accuracy rolls against slash defence", rolls.map { it.value("strike") to it.value("defence") },
                 source to (1..rollCount).map { it.toString() to "slash" })
             run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == rollCount && rolls.all { it.validRoll() },
@@ -191,6 +207,19 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                         if (landed) outcome.startsWith("LANDED") else outcome == "MISS"
                     }, resolved.joinToString { it.detail })
             }
+            if (mechanics.special == "slice-and-dice") {
+                val damage = rows.singleOrNull { it.event == "SPECIAL_DAMAGE" && it.action == attack?.action }
+                val splats = damage?.value("splats")?.split(',')?.mapNotNull { it.toIntOrNull() }.orEmpty()
+                val patternMatches = splats.size == 4 && when (successfulRoll) {
+                    0 -> splats[1] == splats[0] / 2 && splats[2] == splats[1] / 2 && splats[3] == splats[2] + 1
+                    1 -> splats[0] == 0 && splats[2] == splats[1] / 2 && splats[3] == splats[2] + 1
+                    2 -> splats.take(2).all { it == 0 } && splats[3] == splats[2] + 1
+                    3 -> splats.take(3).all { it == 0 } && splats[3] > 0
+                    else -> splats == listOf(1, 1, 0, 0) || splats.all { it == 0 }
+                }
+                run.expectTrue(label, "four damage splats follow the accuracy branch", patternMatches,
+                    "first success=${successfulRoll + 1} splats=$splats")
+            }
         }
         run.check(label, "queue and impact timing",
             queued.map { it.value("delay").toInt() } to hits.map { it.tick - (attack?.tick ?: start) },
@@ -199,7 +228,9 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             (rolls + queued + hits).all { it.action == attack.action }, "action=${attack?.action}")
         run.expectTrue(label, "special animation and graphic", attack != null &&
             rows.any { it.action == attack.action && it.event == "ANIMATION_QUEUED" && it.value("id") == mechanics.animation.toString() } &&
-            rows.any { it.action == attack.action && it.event == "GFX_QUEUED" && it.value("id") == mechanics.graphic.toString() },
+            (mechanics.graphic == null || rows.any {
+                it.action == attack.action && it.event == "GFX_QUEUED" && it.value("id") == mechanics.graphic.toString()
+            }),
             "animation=${mechanics.animation} graphic=${mechanics.graphic}")
         run.window(label, start)
     }
@@ -226,14 +257,14 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val energyCost: Int,
         val accuracyMultiplier: Double?,
         val animation: Int,
-        val graphic: Int,
+        val graphic: Int?,
         val sharedAccuracy: Boolean = false,
     )
 
     private val puncture = Mechanics("puncture", "https://oldschool.runescape.wiki/w/Dragon_dagger", 25, 1.15,
         Anims.DRAGON_DAGGER_SPECIAL, Gfx.DRAGON_DAGGER_SPECIAL)
 
-    private class Row(private val fields: List<String>) {
+    internal class Row(private val fields: List<String>) {
         val tick get() = fields[0].toInt()
         val action get() = fields[2]
         val event get() = fields[3]

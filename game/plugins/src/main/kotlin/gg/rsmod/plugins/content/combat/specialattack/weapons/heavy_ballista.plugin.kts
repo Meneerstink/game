@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
-import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.rangedShot
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 
@@ -13,5 +12,5 @@ SpecialAttacks.register(65, Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR) {
     player.animate(if (target is Npc) gg.rsmod.plugins.content.items.osrs.OsrsSeq.BALLISTA_SPECIAL_ATTACK_PVN else gg.rsmod.plugins.content.items.osrs.OsrsSeq.BALLISTA_SPECIAL_ATTACK)
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.BALLISTA_SPECIAL) // OSRS BALLISTA_SPECIAL (fxpilot)
     player.playSound(Sfx.POWERSHOT)
-    rangedShot(player, target, accuracy = 1.25, damage = 1.25)
+    rangedShot(player, target, accuracy = 1.25, damage = 1.25, traceShot = "concentrated-shot")
 }

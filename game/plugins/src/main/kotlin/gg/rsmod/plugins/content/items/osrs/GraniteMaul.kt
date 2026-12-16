@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
@@ -140,17 +141,27 @@ object GraniteMaul {
             player.message(NO_ENERGY_MESSAGE)
             return false
         }
-        repeat(count) {
-            if (drain) AttackTab.setEnergy(player, AttackTab.getEnergy(player) - cost)
-            player.animate(ANIMATION)
-            player.graphic(GRAPHIC, 96)
-            player.playSound(Sfx.QUICKSMASH)
-            SpecialAttackSupport.meleeHit(player, target, delay = 0)
+        // The maul can bypass ordinary attack processing through either the special bar or the combat cycle.
+        val action = GearTrace.current() ?: GearTrace.attack(player, target, "special") {
+            "special=quick-smash energy=${AttackTab.getEnergy(player)} smashes=$count"
         }
-        // "does not give the player any attack cooldown": combat bookkeeping, attack delay left as it was.
-        val remaining = if (player.timers.has(ATTACK_DELAY)) player.timers[ATTACK_DELAY] else null
-        Combat.postAttack(player, target)
-        if (remaining != null) player.timers[ATTACK_DELAY] = remaining else player.timers.remove(ATTACK_DELAY)
+        GearTrace.within(action) {
+            repeat(count) {
+                if (drain) AttackTab.setEnergy(player, AttackTab.getEnergy(player) - cost)
+                player.animate(ANIMATION)
+                player.graphic(GRAPHIC, 96)
+                player.playSound(Sfx.QUICKSMASH)
+                SpecialAttackSupport.meleeHit(player, target, delay = 0, traceSpecial = "quick-smash")
+            }
+            // Quick Smash leaves the existing attack delay in place.
+            val remaining = if (player.timers.has(ATTACK_DELAY)) player.timers[ATTACK_DELAY] else null
+            Combat.postAttack(player, target)
+            if (remaining != null) player.timers[ATTACK_DELAY] = remaining else player.timers.remove(ATTACK_DELAY)
+            GearTrace.resources(player, target) {
+                "special=quick-smash specialEnergy=${AttackTab.getEnergy(player)} cooldownBefore=$remaining " +
+                    "cooldownAfter=${if (player.timers.has(ATTACK_DELAY)) player.timers[ATTACK_DELAY] else null}"
+            }
+        }
         return true
     }
 }

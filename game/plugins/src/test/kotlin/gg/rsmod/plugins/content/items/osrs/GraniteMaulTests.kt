@@ -46,7 +46,7 @@ class GraniteMaulTests {
         assertFalse("SpecialAttacks.register(50, Items.GRANITE_MAUL)" in File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/melee_specials.plugin.kts").readText())
         val model = File("src/main/kotlin/gg/rsmod/plugins/content/items/osrs/GraniteMaul.kt").readText()
         assertTrue("if (remaining != null) player.timers[ATTACK_DELAY] = remaining else player.timers.remove(ATTACK_DELAY)" in model, "no attack cooldown")
-        assertTrue("SpecialAttackSupport.meleeHit(player, target, delay = 0)" in model, "no accuracy increase, instant hit")
+        assertTrue("SpecialAttackSupport.meleeHit(player, target, delay = 0, traceSpecial = \"quick-smash\")" in model, "no accuracy increase, instant hit")
     }
 
     @Test

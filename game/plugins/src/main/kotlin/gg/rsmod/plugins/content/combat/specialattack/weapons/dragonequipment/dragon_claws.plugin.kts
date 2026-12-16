@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons.dragonequipment
 
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
@@ -35,9 +36,19 @@ fun splat(
 
 SpecialAttacks.register(50, Items.DRAGON_CLAWS) {
     player.animate(Anims.DRAGON_CLAWS_SPECIAL)
-    val maxHit = MeleeCombatFormula.getMaxHit(player, target)
+    val maxHit = MeleeCombatFormula.getMaxHit(player, target).toInt()
     val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, 1.0, StyleType.SLASH)
-    val splats = DragonClaws.sliceAndDice(maxHit.toInt(), { accuracy >= world.randomDouble() }, kotlin.random.Random.Default)
+    var strike = 0
+    val splats = DragonClaws.sliceAndDice(maxHit, {
+        val roll = world.randomDouble()
+        val landed = accuracy >= roll
+        strike++
+        GearTrace.event("ACCURACY_ROLL", player, target) {
+            "special=slice-and-dice strike=$strike defence=slash accuracy=$accuracy roll=$roll landed=$landed maxHit=$maxHit"
+        }
+        landed
+    }, kotlin.random.Random.Default)
+    GearTrace.event("SPECIAL_DAMAGE", player, target) { "special=slice-and-dice splats=${splats.joinToString(",")}" }
     // Audit C-06: hits land on 1, 1, 2, 2 instead of 1-4.
     splats.forEachIndexed { i, damage -> splat(player, target, damage, DragonClaws.HIT_DELAYS[i]) }
 }
