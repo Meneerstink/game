@@ -44,6 +44,10 @@ class NpcMissingAttackAnimFixTests {
         private val FIXED = listOf(
             1121, 1196, 1197, 6771, 7610, 7611, 7612, 14339,
             14084, 14086, 14088, 14090, 14092, 14094, 14096, 14098,
+            // 02: broer-npc met dezelfde naam/familie (Vyrewatch 14084, Vampyre Juvinate 3521, Khazard Guard 255), skelet gecontroleerd
+            14120, 14121, 14122, 14123, 14124, 14125, 14126, 14127, 14128, 14129,
+            14130, 14131, 14132, 14133, 14134, 14135, 14136, 14137, 14138, 14139, 14100,
+            7613, 7622, 7623, 7624, 7625, 14072, 7528,
         )
         private val definitions = DefinitionSet()
         private lateinit var store: CacheLibrary
