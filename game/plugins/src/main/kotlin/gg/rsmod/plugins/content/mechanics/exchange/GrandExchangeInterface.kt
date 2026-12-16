@@ -52,6 +52,7 @@ data class GeSelection(
  */
 object GrandExchangeInterface {
     val WARN_HIGH_BUY_PRICE = AttributeKey<Boolean>(persistenceKey = "ge_warn_high_buy_price")
+    val WARN_LOW_SELL_PRICE = AttributeKey<Boolean>(persistenceKey = "ge_warn_low_sell_price")
 
     const val MAIN = 105
     const val SELL_INVENTORY = 107
@@ -723,7 +724,8 @@ object GrandExchangeInterface {
         return when (selection.type) {
             OfferType.BUY ->
                 if (player.attr[WARN_HIGH_BUY_PRICE] == true && price > guide * 10) "Buy above 10 times the guide price?" else null
-            OfferType.SELL -> null
+            OfferType.SELL ->
+                if (player.attr[WARN_LOW_SELL_PRICE] == true && price * 10 < guide) "Sell below 10% of the guide price?" else null
         }
     }
 
