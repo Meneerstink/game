@@ -134,3 +134,58 @@ gg.rsmod.game.CommandServerCommands.handlers["shopdump"] = { w, _ ->
     f.writeText(rows.joinToString("\n") + "\n")
     "SHOPDUMP ${shops.size} shops, ${rows.size - 1} rows -> $f"
 }
+
+/**
+ * LANCERING-TESTPLAN/45 (16-12, drops-kolom): `dropdump <player>` (command port only) -> C:/RSPS/bugs/drops-<stamp>.tsv, one row per item
+ * line of every registered KILL table, built for that player at rate 1.0 (the Drop Viewer's tables + lineChances): npc id, npc name,
+ * table name, item id, item name, quantity ("5" or "1-6"), chance of one kill (nested tables multiplied, their rolls counted; the
+ * guaranteed table = 1). The main-replacement order of getDrop is not modelled: good enough to flag a wrong rarity next to the Wiki.
+ * probes/drop_diff.py lays it next to reference/osrs-wiki-dropsline-*.json.
+ */
+gg.rsmod.game.CommandServerCommands.handlers["dropdump"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "")
+    if (p == null) {
+        "usage: dropdump <online player>"
+    } else {
+        val defs = w.definitions
+        val factory = gg.rsmod.plugins.content.drops.DropTableFactory
+        val rows = ArrayList<String>()
+        rows += listOf("npc", "npcname", "table", "item", "name", "qty", "chance").joinToString("\t")
+        var npcs = 0
+        var errors = 0
+        fun row(npc: Int, npcName: String, table: String, item: gg.rsmod.game.model.item.Item, qty: String, chance: Double) {
+            if (chance <= 0.0) return
+            val name = defs.getNullable(ItemDef::class.java, item.id)?.name ?: "?"
+            rows += listOf(npc.toString(), npcName, table, item.id.toString(), name, qty, "%.8f".format(java.util.Locale.ROOT, chance)).joinToString("\t")
+        }
+        fun walk(npc: Int, npcName: String, tableName: String, table: gg.rsmod.plugins.content.drops.DropTable, factor: Double, depth: Int) {
+            if (depth > 6) return
+            val guaranteed = table.name == gg.rsmod.plugins.content.drops.GUARANTEED_TABLE_NAME
+            val chances = if (guaranteed) null else factory.lineChances(table, 1.0)
+            table.entries.forEachIndexed { i, entry ->
+                val c = factor * (chances?.getOrNull(i) ?: 1.0)
+                when (val d = entry.drop) {
+                    is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> row(npc, npcName, tableName, d.item, d.item.amount.toString(), c)
+                    is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop ->
+                        row(npc, npcName, tableName, d.item, "${d.quantityRange.first}-${d.quantityRange.last}", c)
+                    is gg.rsmod.plugins.content.drops.DropEntry.MultiDrop -> d.items.forEach { row(npc, npcName, tableName, it, it.amount.toString(), c) }
+                    is gg.rsmod.plugins.content.drops.DropEntry.TableDrop ->
+                        walk(npc, npcName, d.label ?: d.table.name ?: tableName, d.table, c * d.rolls, depth + 1)
+                    else -> {}
+                }
+            }
+        }
+        for (id in factory.tableIds().sorted()) {
+            val npcName = runCatching { defs.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, id)?.name }.getOrNull() ?: "?"
+            val built = runCatching { factory.tables(p, id) }.getOrNull()
+            if (built == null) { errors++; continue }
+            npcs++
+            built.forEach { t -> walk(id, npcName, t.name ?: "main", t, 1.0, 0) }
+        }
+        val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
+        val f = java.io.File(gg.rsmod.game.RspsPaths.root("bugs/drops-$stamp.tsv"))
+        f.parentFile.mkdirs()
+        f.writeText(rows.joinToString("\n") + "\n")
+        "DROPDUMP $npcs tables, ${rows.size - 1} rows, $errors without a build -> $f"
+    }
+}
