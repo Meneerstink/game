@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.quests.foundation
 
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
+import gg.rsmod.plugins.content.quests.foundation.bracket.GoblinDiplomacy
 import gg.rsmod.plugins.content.quests.foundation.bracket.MurderMystery
 
 import com.displee.cache.CacheLibrary
@@ -826,8 +827,13 @@ class NewPlayerFoundationTests {
             .map { it.asJsonObject }.associateBy { it.get("id").asInt }
         FoundationQuests.SHORT.forEach { quest ->
             val fights = quest.steps.mapNotNull { it.fight }
-            // Desert Treasure: Dessous, Kamil, Damis and Fareed; the others one or two fights.
-            assertEquals(if (quest == DesertTreasure) 4 else if (quest.ownSteps) fights.size else fights.size.coerceIn(1, 2), fights.size, "${quest.name} fights")
+            val expectedFights = when {
+                quest == DesertTreasure -> 4 // Dessous, Kamil, Damis and Fareed.
+                quest == GoblinDiplomacy -> 0
+                quest.ownSteps -> fights.size
+                else -> fights.size.coerceIn(1, 2)
+            }
+            assertEquals(expectedFights, fights.size, "${quest.name} fights")
             // PROJECT48 Q41 + X1-X6: the imported OSRS foes of Secrets of the North and of the six X quests get their combat definition
             // from secrets_of_the_north.plugin.kts / x_quests.plugin.kts (set_combat_def, wiki stats), not from combat-defs.json; the
             // OSRS level is in the cache.
