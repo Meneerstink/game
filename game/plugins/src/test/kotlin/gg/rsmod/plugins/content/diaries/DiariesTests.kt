@@ -16,6 +16,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.shop.Shop
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.catherby.HarryPetFish
 import gg.rsmod.plugins.content.diaries.Diaries.Diary
 import gg.rsmod.plugins.content.diaries.Diaries.Tier
 import io.mockk.every
@@ -283,6 +284,56 @@ class DiariesTests {
         str = 37
         agility(top); agility(foot)
         assertTrue(Diaries.isDone(player, task.id), "done again with the levels: the task completes")
+    }
+
+    @Test
+    fun `Kandarin easy requires the Chandler purchase and a fish caught at Harry's aquarium`() {
+        trackProductionAt(Tile(2831, 3445))
+        Diaries.tick(player)
+        nameItem(Items.CANDLE, "Candle")
+        inv.add(Items.CANDLE)
+        inv.add(Items.FISHBOWL_6670)
+        Diaries.tick(player)
+        assertFalse(Diaries.isDone(player, "KAN_EA2"))
+        assertFalse(Diaries.isDone(player, "KAN_EA8"))
+
+        Diaries.event(player, "chandler:buy-candle")
+        assertTrue(Diaries.isDone(player, "KAN_EA2"))
+        inv.add(Items.FISHBOWL_6669)
+        HarryPetFish.fish(player)
+        assertFalse(Diaries.isDone(player, "KAN_EA8"))
+        assertEquals(1, inv.getItemCount(Items.FISHBOWL_6669))
+
+        inv.add(Items.TINY_NET)
+        HarryPetFish.fish(player)
+        assertTrue(Diaries.isDone(player, "KAN_EA8"))
+        assertEquals(0, inv.getItemCount(Items.FISHBOWL_6669))
+        assertEquals(2, (Items.FISHBOWL_6670..Items.FISHBOWL_6672).sumOf { inv.getItemCount(it) })
+        assertEquals(1, inv.getItemCount(Items.TINY_NET))
+        HarryPetFish.fish(player)
+        assertEquals(2, (Items.FISHBOWL_6670..Items.FISHBOWL_6672).sumOf { inv.getItemCount(it) })
+    }
+
+    @Test
+    fun `Harry charges for the net only when the player gets one`() {
+        every { definitions.get(ItemDef::class.java, Items.COINS_995) } returns ItemDef(Items.COINS_995).apply { stacks = true }
+        inv.add(Items.FISHBOWL_6668)
+        inv.add(Items.SEAWEED)
+        assertTrue(HarryPetFish.addSeaweed(inv))
+        assertFalse(HarryPetFish.addSeaweed(inv))
+        assertEquals(1, inv.getItemCount(Items.FISHBOWL_6669))
+        inv.add(Items.COINS_995, 9)
+        assertFalse(HarryPetFish.buyNet(inv))
+        assertEquals(9, inv.getItemCount(Items.COINS_995))
+        inv.add(Items.COINS_995, 2)
+        repeat(inv.freeSlotCount) { inv.add(Items.CANDLE) }
+        assertFalse(HarryPetFish.buyNet(inv))
+        assertEquals(11, inv.getItemCount(Items.COINS_995))
+        assertEquals(0, inv.getItemCount(Items.TINY_NET))
+        inv.remove(Items.CANDLE)
+        assertTrue(HarryPetFish.buyNet(inv))
+        assertEquals(1, inv.getItemCount(Items.COINS_995))
+        assertEquals(1, inv.getItemCount(Items.TINY_NET))
     }
 
     @Test
