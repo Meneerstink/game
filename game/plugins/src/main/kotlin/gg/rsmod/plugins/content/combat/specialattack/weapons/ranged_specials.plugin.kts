@@ -40,11 +40,15 @@ listOf(Items.MAGIC_SHORTBOW, Items.MAGIC_SHORTBOW_I).forEach { bow ->
             gg.rsmod.plugins.content.items.osrs.MagicShortbowSnapshot.maxHit(player.skills.getCurrentLevel(Skills.RANGED), ammoStrength)
         }
         val accuracy = gg.rsmod.plugins.content.items.osrs.MagicShortbowSnapshot.ACCURACY
-        if (rangedShot(player, victim, accuracy = accuracy, projectileGfx = 249, maxHitOverride = snapshotMax) == -1) {
+        fun shoot(arrow: Int) = rangedShot(
+            player, victim, accuracy = accuracy, projectileGfx = 249,
+            projectileDelayOffset = arrow - 1, maxHitOverride = snapshotMax, traceShot = "snapshot arrow=$arrow",
+        )
+        if (shoot(1) == -1) {
             specialFailed() // Audit C-15: no ammo - the special costs nothing and no attack follows.
             return@register
         }
-        rangedShot(player, victim, accuracy = accuracy, projectileGfx = 249, projectileDelayOffset = 1, maxHitOverride = snapshotMax)
+        shoot(2)
     }
 }
 
