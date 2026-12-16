@@ -285,23 +285,24 @@ class NpcCombatAudioTests {
 
     @Test
     fun `creature audio fills an empty attack while keeping the existing hit and death sounds`() {
-        loadRows("""[{"id":111,"name":"Mountain troll","defend":849,"death":867},{"id":112,"attack_blocked":"script"}]""")
-        val f = Fixture(npcId = 111)
+        loadRows("""[{"id":13990,"name":"Mountain troll","defend":849,"death":867},{"id":13991,"attack_blocked":"script"}]""")
+        val f = Fixture(npcId = 13990)
         val def = combatDef(123, 124, listOf(125))
-        every { f.world.plugins.allNpcCombatDefs() } returns (111..114).associateWith { def }
-        every { f.world.plugins.hasNpcCombatPlugin(113) } returns true
+        every { f.world.plugins.allNpcCombatDefs() } returns (13990..13993).associateWith { def }
+        every { f.world.plugins.hasNpcCombatPlugin(any()) } answers { firstArg<Int>() == 13992 }
+        every { f.world.definitions.getNullable(AnimDef::class.java, any()) } returns null
         every { f.world.definitions.get(NpcDef::class.java, any()) } returns mockk<NpcDef> {
             every { name } returns "Mountain troll"
         }
         every { f.world.soundExists(any()) } returns true
         NpcCombatAudio.resolveFamilies(f.world)
-        val row = assertNotNull(NpcCombatAudio.rowFor(111))
+        val row = assertNotNull(NpcCombatAudio.rowFor(13990))
         assertEquals(listOf(861), row.attack.map { it.id })
         assertEquals(849, row.defend)
         assertEquals(867, row.death)
-        assertTrue(NpcCombatAudio.rowFor(112)!!.attack.isEmpty())
-        assertTrue(NpcCombatAudio.rowFor(113)!!.attack.isEmpty())
-        assertEquals(866, NpcCombatAudio.rowFor(114)?.death)
+        assertTrue(NpcCombatAudio.rowFor(13991)!!.attack.isEmpty())
+        assertTrue(NpcCombatAudio.rowFor(13992)!!.attack.isEmpty())
+        assertEquals(866, NpcCombatAudio.rowFor(13993)?.death)
     }
 
     @Test

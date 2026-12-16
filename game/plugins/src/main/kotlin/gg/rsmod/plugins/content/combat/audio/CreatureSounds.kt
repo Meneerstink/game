@@ -17,9 +17,9 @@ object CreatureSounds {
             put(879, 884, 882, "vyrelord", "vyrelady", "vampyre juvinate") // VAMPIRE_*
             put(832, 834, 833, "warped terrorbird", "mounted terrorbird gnome") // TERRORBIRD_*
             put(469, 472, 471, "goblin", "hobgoblin", "revenant goblin", "revenant hobgoblin") // GOBLIN_*
-            put(870, 849, 866, "thrower troll") // TROLL_THROW_ROCK; hit and death as our mountain troll rows
+            put(-1, 849, 866, "thrower troll") // TROLL_THROW_ROCK is absent from the 667 sound cache
             put(861, 849, 866, "mountain troll", "troll spectator", "undead troll", "kraka", "pee hat", "stick", "dad", "twig", "berry") // TROLL_*
-            put(2399, 849, 866, "ice troll", "ice troll male", "ice troll female", "ice troll runt", "ice troll grunt") // ICE_TROLL_*
+            put(-1, 849, 866, "ice troll", "ice troll male", "ice troll female", "ice troll runt", "ice troll grunt") // shared troll hit and death; 2399 is absent from the 667 cache
             put(453, 455, 454, "gnome", "gnome troop", "gnome child", "gnome woman", "gnome guard") // GNOME_*
             put(909, 912, 911, "wolf", "ice wolf", "desert wolf", "big wolf", "jungle wolf") // WOLF_*
             put(605, 607, 606, "desert lizard", "cave lizard") // LIZARD_*
