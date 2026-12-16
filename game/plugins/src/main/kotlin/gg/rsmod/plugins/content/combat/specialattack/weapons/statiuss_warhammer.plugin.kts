@@ -15,6 +15,12 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
  * roll, not a 25%..125% range), reduced Defence by 30% (the Dragon warhammer's percentage, not this
  * weapon's 75%), and boosted accuracy by an unsourced 1.25x. Fixed to match the wiki exactly.
  */
+/**
+ * STATIUS-SMASH-TEKTON: OSRS Wiki "Statius's warhammer (Deadman Mode)": "Like the dragon warhammer, the first special attack from
+ * Statius's warhammer is guaranteed to hit against Tekton in the Chambers of Xeric" (changelog 12 March 2025).
+ */
+private val tektonFirst = CoxWeaponSpecials.TektonFirstSpecial()
+
 SpecialAttacks.register(35, Items.STATIUSS_WARHAMMER, Items.STATIUS_WARHAMMER_DEG) {
     val victim = target
     player.animate(Anims.STATIUSS_WARHAMMER_SPECIAL)
@@ -25,8 +31,10 @@ SpecialAttacks.register(35, Items.STATIUSS_WARHAMMER, Items.STATIUS_WARHAMMER_DE
     val normalMax = MeleeCombatFormula.getMaxHit(player, victim)
     val minHit = normalMax * 0.25
     val maxHit = normalMax * 1.25
-    val accuracy = MeleeCombatFormula.getAccuracy(player, victim)
-    val landHit = accuracy >= world.randomDouble()
+    val firstOnTekton = victim is Npc &&
+        CoxWeaponSpecials.isTektonName(world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, victim.id).name) &&
+        tektonFirst.claim(victim)
+    val landHit = firstOnTekton || MeleeCombatFormula.getAccuracy(player, victim) >= world.randomDouble()
     val pawnHit = player.dealHit(target = victim, minHit = minHit, maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)
     val dealt = pawnHit.hit.hitmarks.sumOf { it.damage }
 

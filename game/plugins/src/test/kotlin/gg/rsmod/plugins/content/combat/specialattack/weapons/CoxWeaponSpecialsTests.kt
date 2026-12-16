@@ -39,4 +39,19 @@ class CoxWeaponSpecialsTests {
             "CoxWeaponSpecials.bashDrains(", "specialAttackMultiplier = 1.25", "SpecialAttacks.register(50, maul)", "SpecialAttacks.register(50, bulwark)")
             .forEach { assertTrue(it in src, "cox_weapon_specials.plugin.kts must contain '$it'") }
     }
+    /** STATIUS-SMASH-TEKTON: OSRS Wiki Statius's warhammer (Deadman Mode) - the first special on Tekton always hits, later ones roll. */
+    @Test fun `statius warhammer guarantees only its first special on each tekton`() {
+        val guard = CoxWeaponSpecials.TektonFirstSpecial()
+        val tekton = Any(); val other = Any()
+        assertTrue(guard.claim(tekton))
+        assertEquals(false, guard.claim(tekton))
+        assertTrue(guard.claim(other))
+        assertTrue(CoxWeaponSpecials.isTektonName("Tekton") && CoxWeaponSpecials.isTektonName("tekton"))
+        assertEquals(false, CoxWeaponSpecials.isTektonName("Tekton (enraged)") || CoxWeaponSpecials.isTektonName(null))
+        val roots = listOf("src/main/kotlin", "game/plugins/src/main/kotlin")
+        val rel = "gg/rsmod/plugins/content/combat/specialattack/weapons/statiuss_warhammer.plugin.kts"
+        val src = roots.map { File(it, rel) }.first { it.isFile }.readText()
+        listOf("CoxWeaponSpecials.TektonFirstSpecial()", "tektonFirst.claim(victim)", "val landHit = firstOnTekton ||")
+            .forEach { assertTrue(it in src, "statiuss_warhammer.plugin.kts must contain '$it'") }
+    }
 }
