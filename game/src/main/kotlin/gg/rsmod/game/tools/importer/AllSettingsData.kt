@@ -196,6 +196,7 @@ object AllSettingsData {
             38, 39, 40, // Loot drop notifications + its value, Untradeable loot notifications (DropNotifications)
             85, // Collection log - New addition notification (CollectionLog.NOTIFY, SETTINGS-OSRS-ALLSETTINGS/20)
             41, // Filter out boss kill-count (KillCounts.FILTER_BOSS_KC)
+            296, // Deep Wilderness lever default option (AllSettings.DEEP_LEVER_EDGEVILLE, levers.plugin.kts; default off)
             380, // Automatically smash empty vials (AllSettings.SMASH_VIALS, Potions.drinkAt; default off)
             66, // Minimum item value for the Alchemy spells warning (alchemy.plugin.kts, default 50,000)
             389, // Energy threshold to re-enable running (RunEnergy.REENABLE_AT, default 0 = do not enable)

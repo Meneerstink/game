@@ -70,6 +70,17 @@ class AllSettingsWiringTests {
     }
 
     @Test
+    fun `row 296 sends the diary lever straight to Edgeville, only after the easy Wilderness Diary`() {
+        assertTrue(296 in AllSettingsData.WORKING)
+        val lever = File("src/main/kotlin/gg/rsmod/plugins/content/objs/levers/levers.plugin.kts").readText()
+        val diary = lever.indexOf("Diaries.Tier.EASY")
+        val setting = lever.indexOf("AllSettings.deepLeverEdgeville(player)")
+        val choice = lever.indexOf("options(\"East Ardougne\", \"Edgeville\"")
+        assertTrue("setting checked inside the diary branch, before the choice", diary in 0 until setting && setting < choice)
+        assertTrue(lever.substring(setting, choice).contains("pullLever(player, obj, 3090, 3473)"))
+    }
+
+    @Test
     fun `the accept trade delay holds the accept click for 3 seconds after a change`() {
         val t = gg.rsmod.plugins.content.mechanics.trading.ACCEPT_TRADE_DELAY_CYCLES
         assertEquals(5, t) // 3 s / 0.6 s
