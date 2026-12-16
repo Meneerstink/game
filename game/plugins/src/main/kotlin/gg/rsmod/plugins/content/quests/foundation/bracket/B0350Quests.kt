@@ -6,7 +6,6 @@ import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.Skills
-import gg.rsmod.plugins.api.cfg.Varbits
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
@@ -55,107 +54,7 @@ object B0350Quests {
 
 // Q01 Ernest the Chicken: B0350Ernest.kt (the full quest, QUESTS-VOLLEDIG/03)
 
-// ------------------------------------------------------------------------------------------ Q02 Goblin Diplomacy
-
-private val GOBLIN_VILLAGE = Tile(2957, 3512, 0)
-private val AGGIE_POST = Tile(3086, 3261, 0)
-
-object GoblinDiplomacy : ShortQuest(
-    name = "Goblin Diplomacy",
-    startPoint = "Speak to General Bentnoze or General Wartface in Goblin Village.",
-    rewards = "5 Quest Points, 200 Crafting XP, a gold bar.",
-    pointReward = 5,
-    questId = Varbits.GOBLIN_DIPLOMACY_PROGRESS,
-    slot = 6,
-    completedValue = 4, // internal: steps.size + 1 (ownSteps)
-    usesVarbits = true,
-    startNpc = Npcs.GENERAL_BENTNOZE_4493,
-    startNpcName = "General Bentnoze",
-    startPlace = "Goblin Village",
-    startLocation = GOBLIN_VILLAGE,
-) {
-    override val ownSteps: Boolean get() = true
-
-    override val reward =
-        QuestReward(
-            icon = Items.GOBLIN_MAIL,
-            xp = listOf(Skills.CRAFTING to 200.0),
-            items = listOf(Items.GOLD_BAR to 1),
-            lines = listOf("200 Crafting XP", "A gold bar"),
-        )
-
-    override suspend fun QueueTask.intro(): Boolean {
-        chatNpc(
-            "The goblin race is on the brink of civil war!",
-            "Our armour must be orange, but General Wartface",
-            "insists it stays the colour it always was.",
-            facialExpression = FacialExpression.ANGRY,
-        )
-        chatNpc("Surely a human can settle this? Take a look at", "the armour, and make a suggestion.", facialExpression = FacialExpression.CALM_TALK)
-        if (options("I'll help you settle this.", "Not right now.", title = "Start Goblin Diplomacy?") != 1) return false
-        chatPlayer("Maybe I can find some orange armour for you.", facialExpression = FacialExpression.CALM_TALK)
-        chatNpc("Aggie in Draynor Village dyes things for a living.", "Ask her.", facialExpression = FacialExpression.HAPPY)
-        return true
-    }
-
-    override val steps =
-        listOf(
-            QuestStep(
-                npc = Npcs.AGGIE,
-                journal = listOf("I should visit ${red("Aggie")} in Draynor Village: she can", "dye goblin mail for the generals."),
-                done = listOf("Aggie dyed me an orange and a blue goblin mail."),
-                place = "Draynor Village",
-                location = AGGIE_POST,
-                gives = listOf(Items.ORANGE_GOBLIN_MAIL to 1, Items.BLUE_GOBLIN_MAIL to 1, Items.GOBLIN_MAIL to 1),
-                talk = {
-                    chatNpc("So the goblins are quarrelling over their armour", "again? Hold still, dearie...", facialExpression = FacialExpression.EVIL)
-                    chatNpc("There: one orange, one blue, and a plain one as", "well. Do take them back to those silly generals.", facialExpression = FacialExpression.HAPPY)
-                    FoundationRewards.grant(player, Items.ORANGE_GOBLIN_MAIL, 1)
-                    FoundationRewards.grant(player, Items.BLUE_GOBLIN_MAIL, 1)
-                    FoundationRewards.grant(player, Items.GOBLIN_MAIL, 1)
-                    true
-                },
-            ),
-            QuestStep(
-                npc = Npcs.GENERAL_BENTNOZE_4493,
-                journal = listOf("I should show the orange and blue goblin mail to", "${red("General Bentnoze")} in Goblin Village."),
-                done = listOf("The generals refused both the orange and the blue mail."),
-                place = "Goblin Village",
-                location = GOBLIN_VILLAGE,
-                talk = {
-                    if (!player.inventory.contains(Items.ORANGE_GOBLIN_MAIL) || !player.inventory.contains(Items.BLUE_GOBLIN_MAIL)) {
-                        chatNpc("Where is the orange armour? And the blue one?", facialExpression = FacialExpression.ANGRY)
-                        false
-                    } else {
-                        player.inventory.remove(Items.ORANGE_GOBLIN_MAIL)
-                        player.inventory.remove(Items.BLUE_GOBLIN_MAIL)
-                        chatNpc("Orange? That is NOT the colour I wanted!", "Blue is no better. Bah!", facialExpression = FacialExpression.ANGRY)
-                        chatPlayer("Then what about the plain goblin mail?", facialExpression = FacialExpression.THINKING)
-                        chatNpc("Plain? Hmm... show it to General Wartface, there.", facialExpression = FacialExpression.CALM_TALK)
-                        true
-                    }
-                },
-            ),
-            QuestStep(
-                npc = Npcs.GENERAL_WARTFACE_4494,
-                journal = listOf("I should offer the plain goblin mail to ${red("General Wartface")}."),
-                done = listOf("Both generals agreed to wear the plain brown mail."),
-                place = "Goblin Village",
-                location = GOBLIN_VILLAGE,
-                talk = {
-                    if (!player.inventory.contains(Items.GOBLIN_MAIL)) {
-                        chatNpc("I want to see the brown goblin mail first!", facialExpression = FacialExpression.ANGRY)
-                        false
-                    } else {
-                        player.inventory.remove(Items.GOBLIN_MAIL)
-                        chatNpc("Brown, the colour we always wore. I like it!", facialExpression = FacialExpression.HAPPY)
-                        chatNpc("The war is over. You have the goblins' thanks.", "Take this gold bar, human.", facialExpression = FacialExpression.HAPPY)
-                        true
-                    }
-                },
-            ),
-        )
-}
+// Q02 Goblin Diplomacy: B0350GoblinDiplomacy.kt (QUESTS-VOLLEDIG/04)
 
 // ------------------------------------------------------------------------------------------ Q03 Shield of Arrav
 

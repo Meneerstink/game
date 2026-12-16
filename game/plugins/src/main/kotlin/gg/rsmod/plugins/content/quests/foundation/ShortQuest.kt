@@ -146,6 +146,8 @@ abstract class ShortQuest(
      */
     open fun helperStep(player: Player, stage: Int): QuestStep? = steps.getOrNull(stage - 1)
 
+    open fun matchesNpc(expected: Int, actual: Int): Boolean = expected == actual
+
     /**
      * PROJECT48 F2: what a player needs to PLAY this quest (skills, quests, quest points). Checked by [FoundationQuests] before the
      * start conversation; the combat bracket unlocks the quest without any of it. The old short quests keep [QuestRequirements.NONE].
