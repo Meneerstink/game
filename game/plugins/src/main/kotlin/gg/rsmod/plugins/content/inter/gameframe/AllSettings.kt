@@ -431,6 +431,7 @@ object AllSettings {
             57 -> ClientHudConfig.bool(player, "keybinding.escCloses")
             59 -> player.getVarp(ControlsSettings.ACCEPT_AID_VARP) != 0
             42 -> dropWarning(player)
+            311 -> player.attr[PRECISE_COMBAT_LEVEL] == true
             372 -> player.attr[ReportAbuseOsrs.PLAYER_REPORT_OPTIONS] != false
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] != false
             35 -> player.getVarp(SPLIT_PRIVATE_VARP) > 0
@@ -696,6 +697,10 @@ object AllSettings {
             }
             59 -> ControlsSettings.toggleAcceptAid(player)
             42 -> player.attr[DROP_WARNING] = !dropWarning(player)
+            311 -> {
+                player.attr[PRECISE_COMBAT_LEVEL] = !toggleOn(player, osrs)
+                player.refreshCombatLevelDisplay()
+            }
             372 -> {
                 player.attr[ReportAbuseOsrs.PLAYER_REPORT_OPTIONS] = !toggleOn(player, osrs)
                 ReportAbuseOsrs.applyReportOption(player)

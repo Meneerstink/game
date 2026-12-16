@@ -852,6 +852,63 @@ object AllSettingsInterfaceImportTool {
         return Fonts(f.p12, f.b12, metrics(f.p12), metrics(f.b12), f.p11)
     }
 
+    const val COMBAT_LEVEL_VARC = 1000
+    private const val COMBAT_LEVEL_SCRIPT = 1131
+
+    private fun preciseCombatLevelScript(current: ByteArray): ByteArray {
+        val script = ClientScriptEditor.decode(current)
+        // The combat tab already reruns this script when varc 1000 changes.
+        // Negative values carry hundredths. Nonnegative values retain the original +level behaviour.
+        val stock = script.code.first()
+        if (stock.opcode == 42 && script.code.getOrNull(2)?.opcode == BRANCH_GREATER_OR_EQUALS &&
+            script.code.getOrNull(10)?.string == "."
+        ) return current
+        require(script.code.size == 23 && script.intArgs == 1 && stock.opcode == 42 && stock.int == COMBAT_LEVEL_VARC) {
+            "Unexpected combat-level CS2 $COMBAT_LEVEL_SCRIPT"
+        }
+        val int = ClientScriptEditor.PUSH_CONSTANT_INT
+        val string = ClientScriptEditor.STRING_CONSTANT
+        val loadVarc = 42
+        val subtract = 4001
+        val modulo = 4011
+        val noPadding = ClientScriptEditor.Ins(string, string = "")
+        val getFraction = ClientScriptEditor.Ins(int, 0)
+        script.insert(0, listOf(
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(int, 0),
+            ClientScriptEditor.Ins(BRANCH_GREATER_OR_EQUALS, target = stock),
+            ClientScriptEditor.Ins(string, string = "Combat Lvl: "),
+            ClientScriptEditor.Ins(int, 0),
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(subtract),
+            ClientScriptEditor.Ins(int, 100),
+            ClientScriptEditor.Ins(DIVIDE),
+            ClientScriptEditor.Ins(TOSTRING),
+            ClientScriptEditor.Ins(string, string = "."),
+            ClientScriptEditor.Ins(int, 0),
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(subtract),
+            ClientScriptEditor.Ins(int, 100),
+            ClientScriptEditor.Ins(modulo),
+            ClientScriptEditor.Ins(int, 10),
+            ClientScriptEditor.Ins(BRANCH_GREATER_OR_EQUALS, target = noPadding),
+            ClientScriptEditor.Ins(string, string = "0"),
+            ClientScriptEditor.Ins(ClientScriptEditor.BRANCH, target = getFraction),
+            noPadding,
+            getFraction,
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(subtract),
+            ClientScriptEditor.Ins(int, 100),
+            ClientScriptEditor.Ins(modulo),
+            ClientScriptEditor.Ins(TOSTRING),
+            ClientScriptEditor.Ins(JOIN_STRING, 5),
+            ClientScriptEditor.Ins(33, 0),
+            ClientScriptEditor.Ins(IF_SETTEXT),
+            ClientScriptEditor.Ins(ClientScriptEditor.RETURN),
+        ))
+        return script.encode()
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
@@ -886,6 +943,12 @@ object AllSettingsInterfaceImportTool {
                 require(check.index(INDEX_CLIENTSCRIPTS).archive(id) == null || key in previous) { "clientscript $id already exists" }
                 mutations += CacheMutation(INDEX_CLIENTSCRIPTS, id, 0, bytes, "clientscript $id (all settings)", expectedCurrentSha1 = previous[key])
             }
+            val combatScript = requireNotNull(check.data(INDEX_CLIENTSCRIPTS, COMBAT_LEVEL_SCRIPT, 0))
+            mutations += CacheMutation(
+                INDEX_CLIENTSCRIPTS, COMBAT_LEVEL_SCRIPT, 0, preciseCombatLevelScript(combatScript),
+                "clientscript $COMBAT_LEVEL_SCRIPT (precise combat level)",
+                expectedCurrentSha1 = CacheItemProbeTool.sha1(combatScript),
+            )
             val existing = check.index(INDEX_INTERFACES).archive(INTERFACE_ID)
             require(existing == null || previous.keys.any { it.startsWith("idx${INDEX_INTERFACES}_grp${INTERFACE_ID}_") }) { "interface $INTERFACE_ID already exists" }
             val built = build(fonts)
