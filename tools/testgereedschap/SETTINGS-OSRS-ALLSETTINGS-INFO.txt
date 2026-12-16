@@ -12,9 +12,9 @@ CONTROLE osrs 1288
 KLIK knop 1288 112
 FOTO audio-met-uitleg
 KLIK tekst Less info
-# Vast: dit testgereedschap ondersteunt hover alleen op spelcoordinaten.
+# vast: dit testgereedschap ondersteunt hover alleen op spelcoordinaten.
 # In fixed staat bovenaan Audio de mastervolumeregel direct onder de kop Volume.
-MUIS spel 280 119
+MUIS spel 280 119  # vast: hover kan alleen op spelcoordinaten (mastervolumeregel Audio)
 WACHT 1
 FOTO audio-compact-tooltip
 KLIK knop 1288 232
