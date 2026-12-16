@@ -822,10 +822,20 @@ class World(
     /** N436: a second examine line for an item, per player (the bound burden trinket of an "Upgraded" pet item); null = none. */
     var itemExamineExtra: ((player: Player, item: Int) -> String?)? = null
 
+    @Volatile
+    var itemExaminePrice: ((player: Player, item: Int, quantity: Int) -> String?)? = null
+
     fun sendExamine(
         p: Player,
         id: Int,
         type: ExamineEntityType,
+    ) = sendExamine(p, id, type, 1)
+
+    fun sendExamine(
+        p: Player,
+        id: Int,
+        type: ExamineEntityType,
+        quantity: Int,
     ) {
         try {
             val examine =
@@ -847,8 +857,17 @@ class World(
                 }
             if (examine != null) {
                 val extension = if (devContext.debugExamines) " ($id)" else ""
-                p.writeMessage(examine + extension)
-                if (type == ExamineEntityType.ITEM) itemExamineExtra?.invoke(p, id)?.let { p.writeMessage(it) }
+                val description = if (type == ExamineEntityType.ITEM && quantity >= 100_000) {
+                    val name = definitions.get(ItemDef::class.java, id).name
+                    "${String.format(java.util.Locale.US, "%,d", quantity)} x $name."
+                } else {
+                    examine
+                }
+                p.writeMessage(description + extension)
+                if (type == ExamineEntityType.ITEM) {
+                    itemExamineExtra?.invoke(p, id)?.let { p.writeMessage(it) }
+                    itemExaminePrice?.invoke(p, id, quantity)?.let { p.writeMessage(it) }
+                }
                 p.writeConsoleMessage(
                     "Object Definition id: $id, type: $type, interactive: $interactive, solid: $solid",
                 )
