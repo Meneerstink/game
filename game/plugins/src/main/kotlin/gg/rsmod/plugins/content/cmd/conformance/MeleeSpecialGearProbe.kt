@@ -19,6 +19,7 @@ import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
+import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.mechanics.pvp.AttackRisk
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
 import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
@@ -44,6 +45,15 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.voidwaker(arena: Tile) {
+        val disrupt = Mechanics("disrupt", "https://oldschool.runescape.wiki/w/Voidwaker", 50, null,
+            OsrsSeq.HUMAN_SPECIAL02_VOIDWAKER, OsrsGfx.VOIDWAKER_SPECIAL)
+        sample(arena, Items.VOIDWAKER, disrupt, hitDelays = listOf(1))
+        if (!Conformance.stopRequested) {
+            sample(Tile(3096, 3530, 0), Items.VOIDWAKER, disrupt, hitDelays = listOf(1), pvp = true)
+        }
+    }
+
     private suspend fun QueueTask.sample(tile: Tile, weapon: Int, mechanics: Mechanics, hitDelays: List<Int>, pvp: Boolean = false) {
         val source = mechanics.source
         val opponent = if (pvp) "player" else "npc"
@@ -63,7 +73,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1)
         attacker.equipment[EquipmentType.WEAPON.id] = Item(weapon)
         val trace = File(run.dir, "${mechanics.special}-$weapon-$opponent.tsv")
-        val expectedAccuracy: Double
+        val expectedAccuracy: Double?
         val expectedMaxHit: Double
         try {
             if (pvp) {
@@ -74,10 +84,12 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             check(GearTrace.start(attacker, target, emptySet(), trace).startsWith("Gear trace active:"))
             wait(2)
             val formula = MeleeCombatFormula
-            expectedAccuracy = formula.getAccuracyAgainst(attacker, target,
-                specialAttackMultiplier = mechanics.accuracyMultiplier, defenceStyle = StyleType.SLASH)
+            expectedAccuracy = mechanics.accuracyMultiplier?.let {
+                formula.getAccuracyAgainst(attacker, target, specialAttackMultiplier = it, defenceStyle = StyleType.SLASH)
+            }
             expectedMaxHit = when (mechanics.special) {
                 "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
+                "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
                 else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
             }
             AttackTab.setEnergy(attacker, 100)
@@ -105,13 +117,33 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val rolls = rows.filter { it.event == "ACCURACY_ROLL" && it.detail.startsWith("special=${mechanics.special} ") }
         val queued = rows.filter { it.event == "HIT_QUEUED" }
         val hits = rows.filter { it.event == "IMPACT" }
-        run.check(label, "accuracy rolls against slash defence", rolls.map { it.value("strike") to it.value("defence") },
-            source to hitDelays.indices.map { (it + 1).toString() to "slash" })
-        run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == hitDelays.size && rolls.all { it.validRoll() },
-            rolls.joinToString { it.detail })
-        run.check(label, "OSRS accuracy multiplier and max-hit formula",
-            rolls.map { it.value("accuracy").toDoubleOrNull() to it.value("maxHit").toDoubleOrNull() },
-            source to List(hitDelays.size) { expectedAccuracy to expectedMaxHit })
+        if (expectedAccuracy == null) {
+            val guaranteed = rows.singleOrNull { it.event == "GUARANTEED_HIT" && it.action == attack?.action }
+            val resolved = rows.singleOrNull { it.event == "HIT_RESOLVE" && it.action == attack?.action }
+            val meleeMax = kotlin.math.floor(expectedMaxHit + 1e-9).toInt()
+            val minimum = meleeMax / 2
+            val maximum = meleeMax + minimum
+            run.expectTrue(label, "guaranteed Magic hit skips the accuracy draw", guaranteed?.value("type") == "MAGIC" &&
+                rows.none { it.event == "ACCURACY_ROLL" && it.action == attack?.action } &&
+                resolved?.value("type") == "MAGIC" && resolved.value("outcome").startsWith("LANDED"),
+                resolved?.detail.orEmpty())
+            run.check(label, "50–150% of the melee max hit",
+                guaranteed?.value("min")?.toIntOrNull() to guaranteed?.value("max")?.toIntOrNull(),
+                source to (minimum to maximum))
+            run.expectTrue(label, "damage within the guaranteed range",
+                resolved?.value("damage")?.toIntOrNull()?.let { it in minimum..maximum } == true, resolved?.detail.orEmpty())
+            run.expectTrue(label, "target impact graphic", rows.any {
+                it.action == attack?.action && it.event == "GFX_QUEUED" && it.value("id") == OsrsGfx.VOIDWAKER_IMPACT.toString()
+            }, "graphic=${OsrsGfx.VOIDWAKER_IMPACT}")
+        } else {
+            run.check(label, "accuracy rolls against slash defence", rolls.map { it.value("strike") to it.value("defence") },
+                source to hitDelays.indices.map { (it + 1).toString() to "slash" })
+            run.expectTrue(label, "accuracy outcomes match the draws", rolls.size == hitDelays.size && rolls.all { it.validRoll() },
+                rolls.joinToString { it.detail })
+            run.check(label, "OSRS accuracy multiplier and max-hit formula",
+                rolls.map { it.value("accuracy").toDoubleOrNull() to it.value("maxHit").toDoubleOrNull() },
+                source to List(hitDelays.size) { expectedAccuracy to expectedMaxHit })
+        }
         run.check(label, "queue and impact timing",
             queued.map { it.value("delay").toInt() } to hits.map { it.tick - (attack?.tick ?: start) },
             "78legacy $opponent timing" to (hitDelays to hitDelays))
@@ -128,7 +160,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val special: String,
         val source: String,
         val energyCost: Int,
-        val accuracyMultiplier: Double,
+        val accuracyMultiplier: Double?,
         val animation: Int,
         val graphic: Int,
     )

@@ -1,7 +1,6 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
-import gg.rsmod.plugins.content.combat.Combat
-import gg.rsmod.plugins.content.combat.CombatConfigs
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -28,13 +27,19 @@ SpecialAttacks.register(Voidwaker.SPECIAL_ENERGY, Items.VOIDWAKER) {
     victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.VOIDWAKER_IMPACT)
     // Magic damage from the melee max hit: Protect from Melee does not apply, Protect from Magic does (x0.6 against a player,
     // the PvP protection-prayer reduction; Deflect Magic is applied by dealHit from the MAGIC hit type).
-    val (minimum, maximum) = Voidwaker.disruptRange(MeleeCombatFormula.getMaxHitIgnoringMeleeProtection(player, victim))
+    val meleeMaxHit = MeleeCombatFormula.getMaxHitIgnoringMeleeProtection(player, victim)
+    val (minimum, maximum) = Voidwaker.disruptRange(meleeMaxHit)
     val prayer =
         if (victim is Player && victim.isProtectedFrom(CombatClass.MAGIC) && !AncientCurses.deflects(victim, CombatClass.MAGIC)) 0.6 else 1.0
+    val protectedMinimum = kotlin.math.floor(minimum * prayer).toInt()
+    val protectedMaximum = kotlin.math.floor(maximum * prayer)
+    GearTrace.event("GUARANTEED_HIT", player, victim) {
+        "special=disrupt type=MAGIC meleeMax=$meleeMaxHit min=$protectedMinimum max=$protectedMaximum prayer=$prayer"
+    }
     player.dealHit(
         target = victim,
-        minHit = Voidwaker.minHitArgument(kotlin.math.floor(minimum * prayer).toInt()),
-        maxHit = kotlin.math.floor(maximum * prayer),
+        minHit = Voidwaker.minHitArgument(protectedMinimum),
+        maxHit = protectedMaximum,
         landHit = true,
         delay = 1,
         hitType = HitType.MAGIC,
