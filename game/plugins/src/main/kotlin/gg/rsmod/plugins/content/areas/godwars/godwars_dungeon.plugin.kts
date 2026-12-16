@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.WeaponType
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.sendRunEnergy
 import gg.rsmod.plugins.content.areas.godwars.GodWars.God
 import gg.rsmod.plugins.content.combat.CombatConfigs
@@ -19,6 +20,8 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.teleport
 import gg.rsmod.plugins.content.magic.teleportRefusal
+import gg.rsmod.plugins.content.mechanics.doors.DoorCrossing
+import gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates
 
 /**
  * God Wars Dungeon (2011): overlay, kill counts, faction aggression, altars, boss chamber doors,
@@ -72,6 +75,19 @@ GWD_REGIONS.forEach { region ->
         }
     }
     on_exit_region(region) {
+        if (!GodWars.inDungeon(player.tile) && !GodWarsPrivateChambers.isInside(player)) {
+            player.closeInterface(dest = InterfaceDestination.PVP_OVERLAY)
+            GodWars.resetKillCounts(player)
+            player.message(FrozenKey.MSG_KILLCOUNT_DRAINED)
+        }
+    }
+}
+
+on_timer(GodWarsPrivateChambers.EXIT_CHECK) {
+    if (GodWarsPrivateChambers.isInside(player)) {
+        player.timers[GodWarsPrivateChambers.EXIT_CHECK] = 1
+    } else {
+        GodWarsPrivateChambers.finishExit(player)
         if (!GodWars.inDungeon(player.tile)) {
             player.closeInterface(dest = InterfaceDestination.PVP_OVERLAY)
             GodWars.resetKillCounts(player)
@@ -127,7 +143,12 @@ on_timer(GWD_CHILL_TIMER) {
 
 on_npc_killed { killer, npc ->
     val god = God.forNpc(npc) ?: return@on_npc_killed
-    if (GodWars.inDungeon(npc.tile) || god == God.ZAROS) {
+    if (!GodWars.inDungeon(GodWarsPrivateChambers.sourceTile(world, npc.tile))) return@on_npc_killed
+    if (god == God.ZAROS) {
+        val base = ZarosEssence.base(npc.id)
+        val bonus = ZarosEssence.bonus(ZarosEssence.wearing(killer)) { world.random(99) }
+        GodWars.incrementKillCount(killer, god, base + bonus)
+    } else {
         GodWars.incrementKillCount(killer, god)
         // Darkan Player.sendGodwarsKill: the follower's Frozen key piece, on the ground for the killer.
         GodWars.rollFrozenKeyPiece(npc, world.random(GodWars.KEY_PIECE_ROLL_BOUND), DropTableFactory.killRate(killer))?.let { piece ->
@@ -161,13 +182,14 @@ can_attack { attacker, target ->
 }
 
 /* ------------------------------------------------------------------------------------------
- * Boss chamber doors: 40 kills of the faction to enter, free to leave.
+ * Boss chamber doors: 40 essence to enter either room, plus rent for a private room.
  * ---------------------------------------------------------------------------------------- */
 
-God.values().filter { it.doorId != -1 && it != God.ZAROS }.forEach { god ->
+GodWarsPrivateChambers.chambers.forEach { chamber ->
+    val god = chamber.god
     on_obj_option(obj = god.doorId, option = "open") {
         val obj = player.getInteractingGameObj()
-        if (god.inChamber(player.tile)) {
+        if (GodWarsPrivateChambers.isInside(player) || god.inChamber(player.tile)) {
             // Owner decision RCV-005 2026-09-13: the chamber door is entered once and cannot be used
             // to leave; the altar's Teleport option is the way out. (The old exit tiles also put the
             // player inside a wall.) Message text is provisional - no 667 source found yet.
@@ -175,22 +197,34 @@ God.values().filter { it.doorId != -1 && it != God.ZAROS }.forEach { god ->
             return@on_obj_option
         }
         // DMM-OSRS-GELIJK 25: no general's chamber during PvP protection (OSRS Wiki Deadman Mode, Protection).
-        if (gg.rsmod.plugins.content.mechanics.pvp.ProtectionGates.refuse(player)) return@on_obj_option
-        val kc = GodWars.getKillCount(player, god)
-        if (kc < KILLCOUNT_REQUIRED) {
+        if (ProtectionGates.refuse(player)) return@on_obj_option
+        if (GodWars.getKillCount(player, god) < GodWarsPrivateChambers.ESSENCE) {
             player.message("You don't have enough kills to enter the lair of the gods.")
             return@on_obj_option
         }
-        // Void GodwarsDoors `enterDoor`: up to the door with collision, the door swings open (big_door_*_opened 26851, 3 ticks), the
-        // player walks through the doorway. The old route walked onto the shut door's tile through its model and then teleported
-        // to a fixed chamber tile (audit 2026-10-04 section 1). The kill count is paid once the player is through.
-        player.lockingQueue(lockState = LockState.FULL) {
-            val crossed =
-                gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.enter(
-                    this, player, obj,
-                    open = { gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.swingOpenFor(player, obj, GodWars.CHAMBER_DOOR_OPENED, ticks = 3) },
+        player.queue {
+            val start = Tile(player.tile)
+            val room = options("Open (normal)", "Open (private)", "Cancel")
+            if (room !in 1..2) return@queue
+            if (room == 2 && options("Pay 150,000 coins", "Cancel", title = "Rent a private chamber?") != 1) return@queue
+            if (!player.tile.sameAs(start) || player.isDead() || GodWarsPrivateChambers.isInside(player)) return@queue
+            if (ProtectionGates.refuse(player)) return@queue
+            if (room == 2) {
+                if (DoorCrossing.nearSide(player.tile, obj)?.sameAs(god.chamberExit) == true) {
+                    GodWarsPrivateChambers.enter(player, chamber)
+                }
+                return@queue
+            }
+            player.lockingQueue(lockState = LockState.FULL) {
+                if (GodWars.getKillCount(player, god) < GodWarsPrivateChambers.ESSENCE) return@lockingQueue
+                val crossed = DoorCrossing.enter(
+                    this, player, obj, farSide = god.chamberEntry,
+                    open = { DoorCrossing.swingOpenFor(player, obj, GodWars.CHAMBER_DOOR_OPENED, ticks = 3) },
                 )
-            if (crossed) GodWars.setKillCount(player, god, GodWars.getKillCount(player, god) - KILLCOUNT_REQUIRED)
+                if (crossed) {
+                    GodWars.setKillCount(player, god, GodWars.getKillCount(player, god) - GodWarsPrivateChambers.ESSENCE)
+                }
+            }
         }
     }
 }

@@ -13,10 +13,9 @@ import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.message
 
 /**
- * God Wars Dungeon faction model (2011): each faction npc counts towards a per-god kill count
- * shown on overlay interface 601, boss chamber doors consume 40 kills (the Ancient Prison door
- * included, with the 667 client's 40 kill requirement), and wearing an item aligned with a
- * god makes that god's followers non-aggressive.
+ * God Wars Dungeon faction model: each faction NPC contributes to the count on interface 601.
+ * Each of the four general doors consumes 40 essence. The Ancient Prison has its own entry
+ * rules, and wearing an item aligned with a god makes that god's followers non-aggressive.
  *
  * Kill count varbits and object ids come from the Void donor data (634 cache, identical in 667);
  * Zaros kill count varbit 8725 and the Ancient Prison access rules come from the Novite donor.
@@ -374,7 +373,8 @@ object GodWars {
         player.setVarbit(god.varbit, amount.coerceAtLeast(0))
     }
 
-    fun incrementKillCount(player: Player, god: God) = setKillCount(player, god, getKillCount(player, god) + 1)
+    fun incrementKillCount(player: Player, god: God, amount: Int = 1) =
+        setKillCount(player, god, getKillCount(player, god) + amount)
 
     fun refreshKillCounts(player: Player) {
         God.values().forEach { player.setVarbit(it.varbit, getKillCount(player, it)) }

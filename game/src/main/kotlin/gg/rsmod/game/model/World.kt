@@ -588,6 +588,9 @@ class World(
         if (item.fromPhotoActor) return
 
         val tile = item.tile
+        if (item.despawnCycles == null) {
+            item.despawnCycles = instanceAllocator.getMap(tile)?.groundItemDespawnCycles
+        }
         val chunk = chunks.getOrCreate(tile)
 
         val def = definitions.get(ItemDef::class.java, item.item)

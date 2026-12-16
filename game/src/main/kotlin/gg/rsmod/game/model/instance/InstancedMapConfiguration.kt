@@ -38,6 +38,7 @@ class InstancedMapConfiguration private constructor(
     val attributes: EnumSet<InstancedMapAttribute>,
     val bypassObjectChunkBounds: Boolean,
     val npcs: List<Npc>,
+    val groundItemDespawnCycles: Int? = null,
 ) {
     class Builder {
         private var exitTile: Tile? = null
@@ -49,6 +50,7 @@ class InstancedMapConfiguration private constructor(
         private var bypassObjectChunkBounds: Boolean = false
 
         private val npcs = mutableListOf<Npc>()
+        private var groundItemDespawnCycles: Int? = null
 
         fun build(): InstancedMapConfiguration {
             val ownerRequired =
@@ -62,7 +64,7 @@ class InstancedMapConfiguration private constructor(
                 owner != null || attributes.none { it in ownerRequired },
             ) { "One or more attributes require an owner to be set." }
 
-            return InstancedMapConfiguration(exitTile!!, owner, attributes, bypassObjectChunkBounds, npcs)
+            return InstancedMapConfiguration(exitTile!!, owner, attributes, bypassObjectChunkBounds, npcs, groundItemDespawnCycles)
         }
 
         fun setExitTile(tile: Tile): Builder {
@@ -72,6 +74,12 @@ class InstancedMapConfiguration private constructor(
 
         fun setOwner(owner: PlayerUID): Builder {
             this.owner = owner
+            return this
+        }
+
+        fun setGroundItemDespawnCycles(cycles: Int): Builder {
+            require(cycles > 0)
+            groundItemDespawnCycles = cycles
             return this
         }
 

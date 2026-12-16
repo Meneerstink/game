@@ -67,6 +67,11 @@ object GodWarsBodyguards {
         present: (Int) -> Boolean,
     ): List<Bodyguard> = BY_GENERAL[generalId].orEmpty().filterNot { present(it.id) }
 
+    fun sameRoom(general: Npc, guard: Npc): Boolean {
+        val allocator = general.world.instanceAllocator
+        return general.tile.height == guard.tile.height && allocator.getMap(general.tile) === allocator.getMap(guard.tile)
+    }
+
     /**
      * BOSSES-BARROWS-GWD 29: the bodyguards turn to the player who last damaged their general, the killing blow included (OSRS Wiki
      * "General Graardor/Strategies"; Zenyte GodwarsBossNPC.applyHit does it for all four generals). Only a player's own hit counts:
@@ -81,7 +86,7 @@ object GodWarsBodyguards {
         if (general !is Npc || attacker !is Player || damage <= 0) return
         val roster = BY_GENERAL[general.id] ?: return
         roster.forEach { entry ->
-            val guard = general.world.npcs.firstOrNull { it.id == entry.id && it.tile.height == general.tile.height } ?: return@forEach
+            val guard = general.world.npcs.firstOrNull { it.id == entry.id && sameRoom(general, it) } ?: return@forEach
             if (guard.getCombatTarget() === attacker || !guard.lock.canAttack()) return@forEach
             if (!Combat.canEngage(guard, attacker) || !NpcLeash.mayPursue(guard, attacker, NpcAttacks.attackRange(guard) ?: 1)) return@forEach
             guard.attack(attacker, notifyRefusal = false)
