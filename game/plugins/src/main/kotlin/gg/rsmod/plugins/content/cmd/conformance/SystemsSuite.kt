@@ -103,6 +103,9 @@ object SystemsSuite : Conformance.Suite {
         scenario("snapshot") {
             with(SnapshotGearProbe(run)) { probe(arena) }
         }
+        scenario("dragon-dagger") {
+            with(DragonDaggerGearProbe(run)) { probe(arena) }
+        }
         scenario("tentacle") { tentacle(run, arena) }
         scenario("colossal") { colossal(run, arena) }
         scenario("poh") { poh(run) }
