@@ -9,6 +9,7 @@ import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.drops.DropNotifications
+import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
 import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
 
 /**
@@ -181,6 +182,7 @@ object AllSettings {
             85 -> player.attr[gg.rsmod.plugins.content.quests.tab.CollectionLog.NOTIFY] != false
             41 -> player.attr[gg.rsmod.plugins.content.quests.tab.KillCounts.FILTER_BOSS_KC] == true
             205 -> player.attr[gg.rsmod.plugins.content.mechanics.trading.ACCEPT_TRADE_DELAY] == true
+            297 -> player.attr[GrandExchangeInterface.WARN_HIGH_BUY_PRICE] == true
             61, 62, 63, 64 -> player.attr[WILD_SPELL_WARN_OFF.getValue(osrs)] != true
             67, 68, 69, 70, 71, 72, 73 -> tabletWarnOn(player, osrs)
             253 -> !player.attr.has(gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING)
@@ -361,6 +363,7 @@ object AllSettings {
                 val key = WILD_SPELL_WARN_OFF.getValue(osrs)
                 player.attr[key] = player.attr[key] != true
             }
+            297 -> player.attr[GrandExchangeInterface.WARN_HIGH_BUY_PRICE] = !toggleOn(player, osrs)
             67, 68, 69, 70, 71, 72, 73 -> setTabletWarn(player, osrs, !tabletWarnOn(player, osrs))
             // The lever plugin tests attr.has (not the value): on = the attribute absent.
             253 -> {

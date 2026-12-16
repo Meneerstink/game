@@ -118,7 +118,7 @@ on_button(GE.MAIN, GE.EDIT_PRICE) {
     }
 }
 
-on_button(GE.MAIN, GE.CONFIRM) { GE.confirm(player) }
+on_button(GE.MAIN, GE.CONFIRM) { GE.confirmFromInterface(player) }
 on_button(GE.MAIN, GE.CHOOSE_ITEM) {
     if (player.attr[GE.SELECTION_ATTR]?.type == OfferType.BUY) GE.openItemSearch(player)
 }

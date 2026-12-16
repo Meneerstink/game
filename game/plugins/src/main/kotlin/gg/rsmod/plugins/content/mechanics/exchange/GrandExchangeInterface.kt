@@ -8,6 +8,7 @@ import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.INVENTORY_INTERFACE_KEY
@@ -15,6 +16,7 @@ import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.playJingle
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.removeStateless
@@ -49,6 +51,8 @@ data class GeSelection(
  * Void's `selectItem`.
  */
 object GrandExchangeInterface {
+    val WARN_HIGH_BUY_PRICE = AttributeKey<Boolean>(persistenceKey = "ge_warn_high_buy_price")
+
     const val MAIN = 105
     const val SELL_INVENTORY = 107
     const val COLLECTION_BOX = 109
@@ -686,6 +690,41 @@ object GrandExchangeInterface {
             return true
         }
         return false
+    }
+
+    fun confirmFromInterface(player: Player) {
+        val selection = player.attr[SELECTION_ATTR]
+        if (selection == null || validate(selection) != null) {
+            confirm(player)
+            return
+        }
+        val warning = guidePriceWarning(player, selection)
+        if (warning == null) {
+            confirm(player)
+            return
+        }
+
+        val offered = selection.copy()
+        // The confirmation belongs to the open exchange, just like its price and quantity prompts.
+        player.queue(TaskPriority.WEAK) {
+            if (player.attr[SELECTION_ATTR] !== selection || selection != offered || !player.interfaces.isVisible(MAIN)) return@queue
+            if (options("Place offer", "Cancel", title = warning) != 1) return@queue
+            // Confirm only the offer the player saw, then recheck the normal escrow guards.
+            if (player.interfaces.isVisible(MAIN) && player.attr[SELECTION_ATTR] === selection && selection == offered) {
+                confirm(player)
+            }
+        }
+    }
+
+    internal fun guidePriceWarning(player: Player, selection: GeSelection): String? {
+        if (selection.guide <= 0) return null
+        val price = selection.price.toLong()
+        val guide = selection.guide.toLong()
+        return when (selection.type) {
+            OfferType.BUY ->
+                if (player.attr[WARN_HIGH_BUY_PRICE] == true && price > guide * 10) "Buy above 10 times the guide price?" else null
+            OfferType.SELL -> null
+        }
     }
 
     /** Novite/Void confirm: escrow the coins or items first, then submit; anything refused is handed straight back. */
