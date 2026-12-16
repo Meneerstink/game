@@ -54,6 +54,18 @@ object ReportAbuseOsrs {
     fun ruleComponent(row: Int) = RULES_FIRST + 3 * row
 
     private val NAME = AttributeKey<String>()
+    val PLAYER_REPORT_OPTIONS = AttributeKey<Boolean>(persistenceKey = "player_report_options")
+    const val PLAYER_REPORT_OPTION = "Report"
+    private const val PLAYER_REPORT_SLOT = 7
+
+    fun applyReportOption(player: Player) {
+        if (WINDOW != null && player.attr[PLAYER_REPORT_OPTIONS] != false) {
+            player.sendOption(PLAYER_REPORT_OPTION, PLAYER_REPORT_SLOT)
+        } else {
+            player.removeOption(PLAYER_REPORT_SLOT)
+        }
+    }
+
     private val IGNORE_ATTR = AttributeKey<Boolean>()
     private val MUTE_ATTR = AttributeKey<Boolean>()
 

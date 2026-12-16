@@ -221,6 +221,7 @@ object AllSettingsData {
             66, // Minimum item value for the Alchemy spells warning (alchemy.plugin.kts, default 50,000)
             389, // Energy threshold to re-enable running (RunEnergy.REENABLE_AT, default 0 = do not enable)
             205, // Accept trade delay (trading ACCEPT_TRADE_DELAY, 3 s after a change, default off)
+            372, // Player Report options
             315, // Level-up pop-up notifications (AllSettings.LEVEL_UP_POPUP: Disabled / Show level only)
             61, 62, 63, 64, // Show warning when casting Dareeyak / Carrallanger / Annakarl / Ghorrock Teleport (AllSettings.WILD_SPELL_WARN_OFF)
             253, // Show warning on Wilderness teleport levers (DISABLE_LEVER_WARNING, levers.plugin.kts)
