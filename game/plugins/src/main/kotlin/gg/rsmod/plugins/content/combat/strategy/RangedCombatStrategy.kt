@@ -422,6 +422,8 @@ object RangedCombatStrategy : CombatStrategy {
                 pawn.getEquipment(EquipmentType.WEAPON)?.id?.let { gg.rsmod.plugins.content.items.osrs.Tonalztics.isTonalztics(it) } != true
             ) {
                 2 + gg.rsmod.plugins.content.combat.Combat.tileDistance(pawn, target) / 6
+            } else if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id in BALLISTAS) {
+                getBallistaHitDelay(gg.rsmod.plugins.content.combat.Combat.tileDistance(pawn, target))
             } else {
                 2 + (3 + gg.rsmod.plugins.content.combat.Combat.tileDistance(pawn, target)) / 6
             }
@@ -624,6 +626,16 @@ object RangedCombatStrategy : CombatStrategy {
         start: Tile,
         target: Tile,
     ): Int = 2 + (3 + gg.rsmod.plugins.content.combat.Combat.tileDistance(start, target)) / 6
+
+    /** Heavy ballista and its ornament version (the 667 cache has no light ballista). */
+    val BALLISTAS = setOf(Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR)
+
+    /**
+     * OSRS Wiki "Hit delay" (BALLISTA-HITVERTRAGING): ballistae hit after 2 ticks at 1-4 squares and 3 ticks at 5-10, for the
+     * normal shot and Concentrated Shot alike; + 1 server offset like [getHitDelay]. They used the bow formula (3 at 1-2 squares
+     * too early, 4 at 9-10 too late) and the special used 1 + ceil(0.3 x distance).
+     */
+    fun getBallistaHitDelay(distance: Int): Int = (if (distance <= 4) 2 else 3) + 1
 
     /**
      * OSRS Wiki "Hit delay": "ThrownDelay = 1 + floor(Distance / 6)" for darts, knives and thrownaxes (bows and crossbows use

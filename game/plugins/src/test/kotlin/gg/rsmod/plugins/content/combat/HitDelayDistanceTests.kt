@@ -45,4 +45,20 @@ class HitDelayDistanceTests {
         every { npc.tile } returns Tile(3200, 3200)
         assertEquals(0, Combat.tileDistance(player, npc))
     }
+    @Test
+    fun `ballistae hit after 2 ticks up to 4 squares and 3 ticks from 5 squares, plus the server offset`() {
+        // BALLISTA-HITVERTRAGING: OSRS Wiki "Hit delay", Ballistae 2 (1-4) / 3 (5-10).
+        for (d in 1..4) assertEquals(3, RangedCombatStrategy.getBallistaHitDelay(d), "distance $d")
+        for (d in 5..10) assertEquals(4, RangedCombatStrategy.getBallistaHitDelay(d), "distance $d")
+    }
+
+    @Test
+    fun `dark bow special treats every dragon arrow the Dark bow accepts as a dragon arrow`() {
+        // DARK-BOW-DRAGON-ARROW-PPLUS: dragon arrow(p+) 11228 was missing, so it fired Descent of Darkness.
+        val src = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/ranged_specials.plugin.kts").readText()
+        val line = src.lines().first { it.startsWith("private val DRAGON_ARROWS") }
+        for (name in listOf("DRAGON_ARROW,", "DRAGON_ARROW_P,", "DRAGON_ARROW_P_11228", "DRAGON_ARROW_P_11229")) {
+            kotlin.test.assertTrue(line.contains("Items.$name"), "missing Items.$name in $line")
+        }
+    }
 }
