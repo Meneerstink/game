@@ -146,7 +146,7 @@ object AllSettingsData {
             Row(6, 0, "Deadman blighted overload", "When enabled, shows how long blighted Overload potions will last.", emptyList(), 385, "", 0),
             Row(7, 5, "Teleports", "", emptyList(), -1, "", 0),
             Row(7, 8, "The following options control the warning messages for <col=ffffff>teleport spells</col> that take you to the wilderness. When enabled, you will be shown a warning message when you cast a teleport spell to the wilderness.", "", emptyList(), -1, "", 0),
-            Row(7, 0, "Show warning when casting: Teleport to Target", "When enabled, shows a warning before using this teleport.", emptyList(), 60, "", 0),
+            // OSRS 60 "Show warning when casting: Teleport to Target" weg: Bounty Hunter-spreuk, bestaat hier niet (SETTINGS-OSRS-ALLSETTINGS/19).
             Row(7, 0, "Show warning when casting: Dareeyak Teleport", "When enabled, shows a warning before using this teleport.", emptyList(), 61, "", 0),
             Row(7, 0, "Show warning when casting: Carrallanger Teleport", "When enabled, shows a warning before using this teleport.", emptyList(), 62, "", 0),
             Row(7, 0, "Show warning when casting: Annakarl Teleport", "When enabled, shows a warning before using this teleport.", emptyList(), 63, "", 0),
@@ -196,6 +196,8 @@ object AllSettingsData {
             38, 39, 40, // Loot drop notifications + its value, Untradeable loot notifications (DropNotifications)
             85, // Collection log - New addition notification (CollectionLog.NOTIFY, SETTINGS-OSRS-ALLSETTINGS/20)
             41, // Filter out boss kill-count (KillCounts.FILTER_BOSS_KC)
+            296, // Deep Wilderness lever default option (AllSettings.DEEP_LEVER_EDGEVILLE, levers.plugin.kts; default off)
+            380, // Automatically smash empty vials (AllSettings.SMASH_VIALS, Potions.drinkAt; default off)
             66, // Minimum item value for the Alchemy spells warning (alchemy.plugin.kts, default 50,000)
             389, // Energy threshold to re-enable running (RunEnergy.REENABLE_AT, default 0 = do not enable)
             205, // Accept trade delay (trading ACCEPT_TRADE_DELAY, 3 s after a change, default off)

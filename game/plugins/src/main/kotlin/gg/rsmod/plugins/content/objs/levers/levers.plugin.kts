@@ -158,6 +158,11 @@ on_obj_option(obj = Objs.LEVER_1815, option = "pull", lineOfSightDistance = 1) {
                         gg.rsmod.plugins.content.diaries.Diaries.Tier.EASY)) {
                     // DIARIES-OSRS Wilderness easy (OSRS Wiki): "You can now use the Wilderness lever to teleport to Edgeville, as an
                     // alternative to East Ardougne". Edgeville lever 1814 stands at 3090,3474; the landing is the tile south of it.
+                    // All Settings 296 "Deep Wilderness lever default option": on = straight to Edgeville (OSRS Wiki, Lever (Deserted Keep)).
+                    if (gg.rsmod.plugins.content.inter.gameframe.AllSettings.deepLeverEdgeville(player)) {
+                        pullLever(player, obj, 3090, 3473)
+                        return@on_obj_option
+                    }
                     player.queue {
                         when (options("East Ardougne", "Edgeville", title = "Where would you like to teleport to?")) {
                             1 -> pullLever(player, obj, 2561, 3311)

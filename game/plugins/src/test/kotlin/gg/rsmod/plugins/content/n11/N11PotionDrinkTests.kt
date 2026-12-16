@@ -38,6 +38,29 @@ class N11PotionDrinkTests {
         }
     }
 
+    @Test fun `All Settings smash empty vials leaves no vial after the last dose only when on`() {
+        N11Fixture().use { f ->
+            prepare(f)
+            val messages = mutableListOf<String>()
+            every { f.player.write(*varargAll<Message> { (it as? MessageGameMessage)?.let { m -> messages.add(m.message) }; true }) } returns Unit
+            val smash = "You quickly smash the empty vial using the trick a Barbarian taught you."
+            f.inventory[0] = Item(4848)
+            Potions.drinkAt(f.player, Potion.RELICYMS_BALM1, 0)
+            assertEquals(Items.VIAL, f.inventory[0]?.id)
+            assertFalse(messages.contains(smash))
+            f.timers.remove(POTION_DELAY)
+            f.attrs[gg.rsmod.plugins.content.inter.gameframe.AllSettings.SMASH_VIALS] = true
+            f.inventory[0] = Item(4846)
+            Potions.drinkAt(f.player, Potion.RELICYMS_BALM2, 0)
+            assertEquals(4848, f.inventory[0]?.id)
+            assertFalse(messages.contains(smash))
+            f.timers.remove(POTION_DELAY)
+            Potions.drinkAt(f.player, Potion.RELICYMS_BALM1, 0)
+            assertNull(f.inventory[0])
+            assertTrue(messages.contains(smash))
+        }
+    }
+
     @Test fun `rapid clicks and stale slots cannot spend two doses or consume a noted balm`() {
         N11Fixture().use { f ->
             prepare(f)

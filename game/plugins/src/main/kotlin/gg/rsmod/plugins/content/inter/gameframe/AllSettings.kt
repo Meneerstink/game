@@ -45,6 +45,18 @@ object AllSettings {
 
     fun dropWarningValue(player: Player): Long = (player.attr[DROP_WARNING_VALUE] ?: 30_000).toLong()
 
+    /** OSRS 380 "Automatically smash empty vials" (off by default): the last dose leaves no vial (Potions.drinkAt; donor logic Zenyte-NR
+     *  Drinkable, read only). SETTINGS-OSRS-ALLSETTINGS/16. */
+    val SMASH_VIALS = AttributeKey<Boolean>(persistenceKey = "smash_vials")
+
+    fun smashVials(player: Player): Boolean = player.attr[SMASH_VIALS] == true
+
+    /** OSRS 296 "Deep Wilderness lever default option" (off by default): with the easy Wilderness Diary the Deserted Keep lever
+     *  takes you to Edgeville instead of East Ardougne (OSRS Wiki, Lever (Deserted Keep); levers.plugin.kts). SETTINGS-OSRS-ALLSETTINGS/16. */
+    val DEEP_LEVER_EDGEVILLE = AttributeKey<Boolean>(persistenceKey = "deep_lever_edgeville")
+
+    fun deepLeverEdgeville(player: Player): Boolean = player.attr[DEEP_LEVER_EDGEVILLE] == true
+
     /** OSRS 66 "Minimum item value needed for Alchemy spells warning"; default 50,000 = owner 2026-09-18 (alchemy.plugin.kts). */
     val ALCH_WARNING_VALUE = AttributeKey<Int>(persistenceKey = "warn_alch_value")
 
@@ -193,6 +205,8 @@ object AllSettings {
             61, 62, 63, 64 -> player.attr[WILD_SPELL_WARN_OFF.getValue(osrs)] != true
             67, 68, 69, 70, 71, 72, 73 -> tabletWarnOn(player, osrs)
             253 -> !player.attr.has(gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING)
+            380 -> smashVials(player)
+            296 -> deepLeverEdgeville(player)
             else -> false
         }
 
@@ -375,6 +389,8 @@ object AllSettings {
             297 -> player.attr[GrandExchangeInterface.WARN_HIGH_BUY_PRICE] = !toggleOn(player, osrs)
             298 -> player.attr[GrandExchangeInterface.WARN_LOW_SELL_PRICE] = !toggleOn(player, osrs)
             67, 68, 69, 70, 71, 72, 73 -> setTabletWarn(player, osrs, !tabletWarnOn(player, osrs))
+            380 -> player.attr[SMASH_VIALS] = !smashVials(player)
+            296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
             // The lever plugin tests attr.has (not the value): on = the attribute absent.
             253 -> {
                 val key = gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING
