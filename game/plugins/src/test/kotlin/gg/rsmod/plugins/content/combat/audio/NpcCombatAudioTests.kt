@@ -291,8 +291,9 @@ class NpcCombatAudioTests {
         every { f.world.plugins.allNpcCombatDefs() } returns (13990..13993).associateWith { def }
         every { f.world.plugins.hasNpcCombatPlugin(any()) } answers { firstArg<Int>() == 13992 }
         every { f.world.definitions.getNullable(AnimDef::class.java, any()) } returns null
-        every { f.world.definitions.get(NpcDef::class.java, any()) } returns mockk<NpcDef> {
-            every { name } returns "Mountain troll"
+        every { f.world.definitions.get(NpcDef::class.java, any()) } answers {
+            val npcName = if (secondArg<Int>() == 13993) "Wolf" else "Mountain troll"
+            mockk<NpcDef> { every { name } returns npcName }
         }
         every { f.world.soundExists(any()) } returns true
         NpcCombatAudio.resolveFamilies(f.world)
@@ -302,7 +303,7 @@ class NpcCombatAudioTests {
         assertEquals(867, row.death)
         assertTrue(NpcCombatAudio.rowFor(13991)!!.attack.isEmpty())
         assertTrue(NpcCombatAudio.rowFor(13992)!!.attack.isEmpty())
-        assertEquals(866, NpcCombatAudio.rowFor(13993)?.death)
+        assertEquals(911, NpcCombatAudio.rowFor(13993)?.death)
     }
 
     @Test
