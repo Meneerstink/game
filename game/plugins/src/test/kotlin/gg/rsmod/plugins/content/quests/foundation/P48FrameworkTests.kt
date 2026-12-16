@@ -15,6 +15,8 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.getVarp
@@ -24,8 +26,10 @@ import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.QuestStatus.State
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
 import gg.rsmod.plugins.content.quests.foundation.bracket.ErnestTheChicken
+import gg.rsmod.plugins.content.quests.foundation.bracket.GoblinDiplomacy
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.junit.BeforeClass
 import java.nio.file.Paths
 import kotlin.test.Test
@@ -141,6 +145,55 @@ class P48FrameworkTests {
     }
 
     @Test
+    fun `Goblin Diplomacy consumes each colour in order and pays the reward once`() {
+        val player = Account(QuestChoices.ARMAGEDDON).player
+        val quest = GoblinDiplomacy
+        BracketQuests.setTestOpen(player, quest.slot, true)
+        val pointsBefore = QuestStatus.points(player)
+        assertEquals(0, quest.stage(player))
+        assertTrue(quest.matchesNpc(quest.startNpc, Npcs.GENERAL_WARTFACE_4494))
+        quest.setStage(player, 1)
+        assertEquals(1, player.getVarbit(quest.questId))
+        assertEquals(State.IN_PROGRESS, QuestStatus.state(player, quest))
+
+        player.inventory.add(Items.GOBLIN_MAIL, 3)
+        player.inventory.add(Items.RED_DYE, 1)
+        player.inventory.add(Items.YELLOW_DYE, 1)
+        player.inventory.add(Items.BLUE_DYE, 1)
+        assertFalse(quest.takeMail(player, 1))
+        assertFalse(quest.takeMail(player, 3))
+        quest.mix(player, Items.RED_DYE, Items.YELLOW_DYE, Items.ORANGE_DYE)
+        quest.mix(player, Items.GOBLIN_MAIL, Items.ORANGE_DYE, Items.ORANGE_GOBLIN_MAIL)
+        quest.mix(player, Items.GOBLIN_MAIL, Items.BLUE_DYE, Items.BLUE_GOBLIN_MAIL)
+
+        for ((stage, mail) in listOf(Items.ORANGE_GOBLIN_MAIL, Items.BLUE_GOBLIN_MAIL, Items.GOBLIN_MAIL).withIndex()) {
+            val current = stage + 1
+            assertEquals(current, player.getVarbit(quest.questId))
+            assertTrue(quest.takeMail(player, current))
+            assertFalse(player.inventory.contains(mail))
+            FoundationQuests.completeStep(player, quest, current)
+        }
+
+        assertEquals(6, player.getVarbit(quest.questId))
+        assertEquals(State.COMPLETED, QuestStatus.state(player, quest))
+        assertEquals(pointsBefore + 5, QuestStatus.points(player))
+        assertFalse(quest.takeMail(player, 3))
+        assertFalse(FoundationRewards.complete(player, quest))
+        assertEquals(1, player.inventory.getItemCount(Items.GOLD_BAR))
+        verify(exactly = 1) { player.addXp(Skills.CRAFTING, 200.0, any(), false) }
+    }
+
+    @Test
+    fun `Goblin Diplomacy keeps the brown hand-in on an old save`() {
+        val player = Account(QuestChoices.ARMAGEDDON).player
+        val quest = GoblinDiplomacy
+        player.attr[quest.stepKey] = 3
+        quest.migrate(player)
+        assertEquals(3, player.getVarbit(quest.questId))
+        assertEquals(null, player.attr[quest.stepKey])
+    }
+
+    @Test
     fun `the eight old short quests keep the cache variable`() {
         val account = Account(QuestChoices.CHOICE)
         FoundationQuests.OLD_SHORT.forEach { assertFalse(it.ownSteps, it.name) }
@@ -156,8 +209,10 @@ class P48FrameworkTests {
         BracketQuests.ALL.forEach { q ->
             assertTrue(QuestList.ENTRIES.any { it.slot == q.slot && it.name == q.name }, "${q.name}: slot ${q.slot} is not its list entry")
             q.needs.quests.forEach { name -> assertTrue(QuestList.ENTRIES.any { it.name == name }, "${q.name} needs unknown quest $name") }
-            assertTrue(q.ownSteps, q.name)
-            assertEquals(q.steps.size + 1, q.completedValue, "${q.name}: internal completed value = steps + 1")
+            if (q != GoblinDiplomacy) {
+                assertTrue(q.ownSteps, q.name)
+                assertEquals(q.steps.size + 1, q.completedValue, "${q.name}: internal completed value = steps + 1")
+            }
         }
         assertEquals(BracketQuests.ALL.map { it.slot }.distinct().size, BracketQuests.ALL.size)
     }

@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.quests.foundation.QuestBrackets
 import gg.rsmod.plugins.content.quests.foundation.QuestChoices
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
+import gg.rsmod.plugins.content.quests.foundation.bracket.GoblinDiplomacy
 import gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster
 
 /**
@@ -107,6 +108,7 @@ object QuestStatus {
         gg.rsmod.plugins.content.areas.wilderness.MageArenaII.migrate(player)
         // N462 owner E2: the old always-complete Beneath Cursed Sands entry stays completed (once, before anything reads it).
         BeneathCursedSands.migrate(player)
+        GoblinDiplomacy.migrate(player)
         if (QuestChoices.isLegacy(player)) QuestChoices.applyLegacy(player)
         // DMM-ARMAGEDDON D7: the short quests of every reached bracket (idempotent).
         QuestBrackets.ensure(player)
