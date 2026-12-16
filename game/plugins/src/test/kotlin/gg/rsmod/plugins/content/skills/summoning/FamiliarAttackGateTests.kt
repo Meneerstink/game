@@ -30,7 +30,16 @@ import kotlin.test.assertTrue
 class FamiliarAttackGateTests {
     /** COMBATENGAGE-FLAKY: multi comes from mocked multi.yml chunks here; a class that loaded the plugins (multiway_combat) leaves the real surface map in this JVM. */
     @kotlin.test.BeforeTest
-    fun unloadMultiZones() = gg.rsmod.plugins.content.mechanics.multi.MultiCombatZones.unload()
+    fun unloadMultiZones() {
+        gg.rsmod.plugins.content.mechanics.multi.MultiCombatZones.unload()
+        // NACHT-FAMILIAR-ATTACK-GATE: since DMM-OSRS-GELIJK/40 (13-12) a PvP attack needs 100,000 GP at risk (AttackRisk, own tests in
+        // AttackRiskTests). These mocked owners carry nothing, so every allowed case was refused; this class tests bracket + safe zone only.
+        io.mockk.mockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
+        every { gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby.alchemyRisk(any()) } returns 1_000_000L
+    }
+
+    @kotlin.test.AfterTest
+    fun restoreRisk() = io.mockk.unmockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
 
     private val danger = Tile(3300, 3900)
     private val guarded = Tile(3165, 3487)
