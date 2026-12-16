@@ -1,0 +1,15 @@
+# INTERFACES-OSRS-GROOTTE/62: Sawmill operator Buy-plank opent het Make-X-venster (OSRS sinds april 2020), 5 oak logs + 2000 gp
+# -> 5 oak planks en 750 gp over (fee 250, ongewijzigd).
+NAAM interfaces-osrs-grootte-62-sawmill
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP as ${SPELER} empty
+SETUP as ${SPELER} tele 3301 3490 0
+SETUP as ${SPELER} item 1521 5
+SETUP as ${SPELER} item 995 2000
+WACHT 2
+KLIK npc Sawmill operator :: Buy-plank
+WACHT 2
+FOTO 62-1-make-x-planken
+KLIK item 8778 | state:inv=\d+/28 \[[^]]*8778 x5 && state:inv=\d+/28 \[[^]]*995 x750 | 12
+FOTO 62-2-vijf-oak-planks
