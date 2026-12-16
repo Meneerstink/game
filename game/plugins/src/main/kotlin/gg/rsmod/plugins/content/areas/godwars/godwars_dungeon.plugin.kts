@@ -143,7 +143,12 @@ on_timer(GWD_CHILL_TIMER) {
 
 on_npc_killed { killer, npc ->
     val god = God.forNpc(npc) ?: return@on_npc_killed
-    if (GodWars.inDungeon(GodWarsPrivateChambers.sourceTile(world, npc.tile)) || god == God.ZAROS) {
+    if (!GodWars.inDungeon(GodWarsPrivateChambers.sourceTile(world, npc.tile))) return@on_npc_killed
+    if (god == God.ZAROS) {
+        val base = ZarosEssence.base(npc.id)
+        val bonus = ZarosEssence.bonus(ZarosEssence.wearing(killer)) { world.random(99) }
+        GodWars.incrementKillCount(killer, god, base + bonus)
+    } else {
         GodWars.incrementKillCount(killer, god)
         // Darkan Player.sendGodwarsKill: the follower's Frozen key piece, on the ground for the killer.
         GodWars.rollFrozenKeyPiece(npc, world.random(GodWars.KEY_PIECE_ROLL_BOUND), DropTableFactory.killRate(killer))?.let { piece ->
