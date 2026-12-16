@@ -164,7 +164,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
     private val puncture = Mechanics("puncture", "https://oldschool.runescape.wiki/w/Dragon_dagger", 25, 1.15,
         Anims.DRAGON_DAGGER_SPECIAL, Gfx.DRAGON_DAGGER_SPECIAL)
 
-    private class Row(private val fields: List<String>) {
+    internal class Row(private val fields: List<String>) {
         val tick get() = fields[0].toInt()
         val action get() = fields[2]
         val event get() = fields[3]

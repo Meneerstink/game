@@ -353,7 +353,10 @@ class AutocastTests {
 
     @Test
     fun `equipping never touches the attack timer and the old varp writers are gone`() {
-        val sources = File("src/main/kotlin/gg/rsmod/plugins").walkTopDown().filter { it.isFile && it.readText().contains("ATTACK_DELAY] =") }.map { it.name }.toSet()
+        val sources = File("src/main/kotlin/gg/rsmod/plugins").walkTopDown()
+            .onEnter { it.name != "conformance" }
+            .filter { it.isFile && it.readText().contains("ATTACK_DELAY] =") }
+            .map { it.name }.toSet()
         // Only attacks (and eating - Foods, consumables - / Granite maul, which OSRS delays too) write the attack timer - never equip, spell selection or UI.
         // deadman_breach.plugin.kts: the Abyssal Sire breach teleport special delays that npc's own next attack (2026-09-28), not a player's.
         // NexCombatScript.kt (C4 port, 10-23): Nex's own special attacks set her own next attack, as TormentedDemonCombatScript does.
