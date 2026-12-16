@@ -55,6 +55,17 @@ class InteractionApproachLoopTests {
     private val players = mutableListOf<Client>()
     private val npcs = mutableListOf<Npc>()
 
+    /** NACHT-INTERACTION-APPROACH-LOOP: since DMM-OSRS-GELIJK/40 (13-12) a PvP attack needs 100,000 GP at risk (AttackRisk, own tests in
+     *  AttackRiskTests). These test players carry nothing, so the PvP chases were refused; this class tests pathing only. */
+    @org.junit.Before
+    fun enoughRisk() {
+        io.mockk.mockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
+        every { gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby.alchemyRisk(any()) } returns 1_000_000L
+    }
+
+    @After
+    fun restoreRisk() = io.mockk.unmockkObject(gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby)
+
     @After
     fun cleanUp() {
         players.forEach { world.unregister(it) }
