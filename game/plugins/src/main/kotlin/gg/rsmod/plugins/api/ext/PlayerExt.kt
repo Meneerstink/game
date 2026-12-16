@@ -639,7 +639,11 @@ fun Player.getInterfaceAt(dest: InterfaceDestination): Int {
 fun Player.isInterfaceVisible(interfaceId: Int): Boolean = interfaces.isVisible(interfaceId)
 
 /** Panes without an interface of their own that minigames mount their overlays in (Pest Control, GWD, Barrows, ...). */
-private val OVERLAY_PANES = listOf(InterfaceDestination.PVP_OVERLAY, InterfaceDestination.MAIN_SCREEN_OVERLAY)
+private val OVERLAY_PANES = listOf(
+    InterfaceDestination.PVP_OVERLAY,
+    InterfaceDestination.MAIN_SCREEN_OVERLAY,
+    InterfaceDestination.COLLECTION_NOTIFICATION,
+)
 
 fun Player.toggleDisplayInterface(newMode: DisplayMode) {
     if (interfaces.displayMode != newMode) {

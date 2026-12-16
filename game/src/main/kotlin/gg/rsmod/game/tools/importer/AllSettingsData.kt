@@ -222,6 +222,7 @@ object AllSettingsData {
             389, // Energy threshold to re-enable running (RunEnergy.REENABLE_AT, default 0 = do not enable)
             205, // Accept trade delay (trading ACCEPT_TRADE_DELAY, 3 s after a change, default off)
             311, // Precise combat level
+            171, // Collection log pop-up
             372, // Player Report options
             315, // Level-up pop-up notifications (AllSettings.LEVEL_UP_POPUP: Disabled / Show level only)
             61, 62, 63, 64, // Show warning when casting Dareeyak / Carrallanger / Annakarl / Ghorrock Teleport (AllSettings.WILD_SPELL_WARN_OFF)

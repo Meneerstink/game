@@ -852,6 +852,38 @@ object AllSettingsInterfaceImportTool {
         return Fonts(f.p12, f.b12, metrics(f.p12), metrics(f.b12), f.p11)
     }
 
+    const val COLLECTION_NOTIFICATION = 1296
+    const val COLLECTION_FIXED_CHILD = 241
+    const val COLLECTION_RESIZE_CHILD = 246
+    const val COLLECTION_TITLE = 4
+    const val COLLECTION_BODY = 8
+
+    // OSRS cache 2686, notification_display (660). The parent panes supply the centre alignment.
+    private fun collectionNotification(fonts: Fonts): List<Comp> = listOf(
+        Comp(0, 0, 0, 0, 178, 100, -1),
+        Comp(1, 0, 0, 0, 178, 100, 0),
+        Comp(2, 0, 0, 0, 178, 100, 1),
+        Comp(3, 0, 0, 0, 178, 100, 1),
+        Comp(COLLECTION_TITLE, 4, 5, 0, 152, 20, 6, font = fonts.b12, colour = 0xff981f),
+        Comp(5, 5, 0, 0, 178, 100, 2, graphic = TRADEBACKING_DARK),
+        Comp(6, 0, 8, 8, 162, 20, 2),
+        Comp(7, 0, 8, 28, 162, 64, 2),
+        Comp(COLLECTION_BODY, 4, 5, 0, 152, 64, 7, font = fonts.p12, colour = 0xff981f, lineHeight = 12),
+    )
+
+    private fun collectionNotificationMutations(fonts: Fonts, previous: Map<String, String>): List<CacheMutation> {
+        val fixed = Comp(COLLECTION_FIXED_CHILD, 0, 0, 10, 178, 100, 2, reposX = 1)
+        val resized = Comp(COLLECTION_RESIZE_CHILD, 0, 0, 10, 178, 100, -1, reposX = 1)
+        val components = collectionNotification(fonts).map { COLLECTION_NOTIFICATION to it } + listOf(548 to fixed, 746 to resized)
+        return components.map { (id, component) ->
+            CacheMutation(
+                INDEX_INTERFACES, id, component.id, DeathsOfficeInterfaceImportTool.encode(component),
+                "interface $id:${component.id} (Collection Log notification)",
+                expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${id}_file${component.id}"],
+            )
+        }
+    }
+
     const val COMBAT_LEVEL_VARC = 1000
     private const val COMBAT_LEVEL_SCRIPT = 1131
 
@@ -925,6 +957,7 @@ object AllSettingsInterfaceImportTool {
             if (layoutOnly) {
                 require(check.index(INDEX_INTERFACES).archive(INTERFACE_ID) != null) { "layout-only requires an existing All Settings interface" }
             } else {
+                mutations += collectionNotificationMutations(fonts, previous)
                 val source = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE))
                 try {
                     AllSettingsData.OSRS_SPRITES.forEachIndexed { i, osrs ->
