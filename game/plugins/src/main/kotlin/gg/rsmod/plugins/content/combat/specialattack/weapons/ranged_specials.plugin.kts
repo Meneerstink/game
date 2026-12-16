@@ -24,7 +24,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.Prayers
 
 // Every dark bow variant (Bows.DARK_BOWS: Items.DARK_BOW, the 667 recolours and the OSRS painted bows).
 private val DARK_BOWS = (setOf(Items.DARK_BOW) + gg.rsmod.plugins.content.combat.strategy.ranged.weapon.Bows.DARK_BOWS).toIntArray()
-private val DRAGON_ARROWS = intArrayOf(Items.DRAGON_ARROW, Items.DRAGON_ARROW_P, Items.DRAGON_ARROW_P_11229, Items.DRAGON_FIRE_ARROWS, Items.DRAGON_FIRE_ARROWS_11222)
+private val DRAGON_ARROWS = intArrayOf(Items.DRAGON_ARROW, Items.DRAGON_ARROW_P, Items.DRAGON_ARROW_P_11228, Items.DRAGON_ARROW_P_11229, Items.DRAGON_FIRE_ARROWS, Items.DRAGON_FIRE_ARROWS_11222)
 
 /* Magic shortbow / Magic shortbow (i) - Snapshot (OSRS rules in MagicShortbowSnapshot): 55 % / 50 %, two arrows, accuracy ×10/7, own max hit. */
 listOf(Items.MAGIC_SHORTBOW, Items.MAGIC_SHORTBOW_I).forEach { bow ->
