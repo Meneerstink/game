@@ -2,10 +2,10 @@ package gg.rsmod.plugins.content.npcs.definitions.demons
 
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Herbs
-import gg.rsmod.plugins.content.drops.global.Rare
 
 val ids = intArrayOf(Npcs.BLOODVELD, Npcs.BLOODVELD_1619, Npcs.BLOODVELD_6215)
 
@@ -16,40 +16,38 @@ val bloodveldTable =
             obj(Items.BONES)
         }
         main {
-            total(124)
-            // Weapons and armour
-            obj(Items.STEEL_HATCHET, quantity = 1, slots = 8)
-            obj(Items.STEEL_SCIMITAR, quantity = 1, slots = 4)
-            obj(Items.RUNE_JAVELIN, quantity = 5, slots = 1)
-            obj(Items.STEEL_FULL_HELM, quantity = 1, slots = 8)
-            obj(Items.MITHRIL_SQ_SHIELD, quantity = 1, slots = 4)
-            obj(Items.MITHRIL_CHAINBODY, quantity = 1, slots = 4)
-            obj(Items.BLACK_BOOTS, quantity = 1, slots = 4)
-            obj(Items.RUNE_MED_HELM, quantity = 1, slots = 4)
-            obj(Items.RUNE_FULL_HELM, quantity = 1, slots = 1)
-            // Runes
+            // DROPS-OSRS-DIFF-REST2: OSRS Wiki 'Bloodveld' (?action=raw, 17-12-2026), 128 slots, sum = 128. Was the 667 table (total 124):
+            // rune full helm 1/124, gold ring, jangerberry seed, noted bones, the full rare table 2/124 and the gem table 8/124.
+            // OSRS also drops Vile ashes always (since A Kingdom Divided, 2021) instead of bones: not in our cache yet, so the bones stay.
+            total(128)
+            // Weapons and armour 14/128
+            obj(Items.STEEL_HATCHET, quantity = 1, slots = 4)
+            obj(Items.STEEL_FULL_HELM, quantity = 1, slots = 4)
+            obj(Items.STEEL_SCIMITAR, quantity = 1, slots = 2)
+            obj(Items.BLACK_BOOTS, quantity = 1, slots = 1)
+            obj(Items.MITHRIL_SQ_SHIELD, quantity = 1, slots = 1)
+            obj(Items.MITHRIL_CHAINBODY, quantity = 1, slots = 1)
+            obj(Items.RUNE_MED_HELM, quantity = 1, slots = 1)
+            // Runes 17/128
             obj(Items.FIRE_RUNE, quantity = 60, slots = 8)
-            obj(Items.BLOOD_RUNE, quantity = 3, slots = 8)
-            obj(Items.BLOOD_RUNE, quantity = 10, slots = 8)
-            obj(Items.BLOOD_RUNE, quantity = 30, slots = 4)
-            // Coins
-            obj(Items.COINS_995, quantity = 10, slots = 7)
-            obj(Items.COINS_995, quantity = 40, slots = 6)
-            obj(Items.COINS_995, quantity = 120, slots = 5)
-            obj(Items.COINS_995, quantity = 200, slots = 4)
-            obj(Items.COINS_995, quantity = 460, slots = 3)
-            // Other
-            obj(Items.GOLD_ORE, quantity = 1, slots = 4)
-            obj(Items.BONES_NOTED, quantityRange = 1..3, slots = 4)
-            obj(Items.BIG_BONES_NOTED, quantity = 1, slots = 4)
-            obj(Items.BIG_BONES_NOTED, quantityRange = 4..5, slots = 4)
-            obj(Items.GOLD_RING, quantity = 1, slots = 1)
-            obj(Items.MEAT_PIZZA, quantity = 1, slots = 1)
-            obj(Items.JANGERBERRY_SEED, quantity = 1, slots = 4)
-            // Tables
+            obj(Items.BLOOD_RUNE, quantity = 3, slots = 3)
+            obj(Items.BLOOD_RUNE, quantity = 10, slots = 5)
+            obj(Items.BLOOD_RUNE, quantity = 30, slots = 1)
+            // Herbs 1/128
             table(Herbs.minorHerbTable, slots = 1)
-            table(Gems.gemTable, slots = 8)
-            table(Rare.rareTable, slots = 2)
+            // Coins 77/128 (Wiki: 'The overall chance of rolling a coin drop is 77/128')
+            obj(Items.COINS_995, quantity = 10, slots = 7)
+            obj(Items.COINS_995, quantity = 40, slots = 29)
+            obj(Items.COINS_995, quantity = 120, slots = 30)
+            obj(Items.COINS_995, quantity = 200, slots = 10)
+            obj(Items.COINS_995, quantity = 450, slots = 1)
+            // Other 15/128. Wiki: 'Players will receive big bones together with an extra drop of regular bones' (Bones 10/128 = 7 + 3).
+            objs(Item(Items.BIG_BONES), Item(Items.BONES), slots = 7)
+            objs(Item(Items.BIG_BONES, 3), Item(Items.BONES), slots = 3)
+            obj(Items.GOLD_ORE, quantity = 1, slots = 2)
+            obj(Items.MEAT_PIZZA, quantity = 1, slots = 3)
+            // Gem drop table 1/32 (holds the talismans and the mega-rare table)
+            table(Gems.gemTable, slots = 4)
         }
         table("Charms") {
             total(1000)
