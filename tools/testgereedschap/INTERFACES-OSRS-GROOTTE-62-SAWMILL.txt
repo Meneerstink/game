@@ -4,7 +4,8 @@ NAAM interfaces-osrs-grootte-62-sawmill
 SPELER teamtest1
 SETUP as ${SPELER} closeall
 SETUP as ${SPELER} empty
-SETUP as ${SPELER} tele 3301 3490 0
+SETUP as ${SPELER} tele 3302 3488 0
+STAP naast de operator | tpnpc ${SPELER} 4250 3302 3492 0 | - | 3
 SETUP as ${SPELER} item 1521 5
 SETUP as ${SPELER} item 995 2000
 WACHT 2
