@@ -1,5 +1,5 @@
 NAAM QUESTS-VOLLEDIG-04-GOBLIN-DIPLOMACY
-SPELER a
+SPELER teamtest1
 SETUP as ${SPELER} empty all
 SETUP as ${SPELER} setlvl crafting 1
 STAP quest open | as ${SPELER} p48 reset 6 | event:Goblin Diplomacy: reset | 8
