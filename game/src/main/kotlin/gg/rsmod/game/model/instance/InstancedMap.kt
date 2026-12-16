@@ -34,6 +34,7 @@ class InstancedMap internal constructor(
     val exitTile: Tile,
     val owner: PlayerUID?,
     val attr: EnumSet<InstancedMapAttribute>,
+    val groundItemDespawnCycles: Int? = null,
 ) {
     /**
      * Get the [InstancedChunk.packed] values in relation to the [relative] tile.

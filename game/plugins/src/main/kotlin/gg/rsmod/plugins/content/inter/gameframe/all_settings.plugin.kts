@@ -1,6 +1,11 @@
 package gg.rsmod.plugins.content.inter.gameframe
 
 import gg.rsmod.game.tools.importer.AllSettingsData as D
+import gg.rsmod.plugins.content.mechanics.exchange.ItemExaminePrice
+
+on_world_init {
+    world.itemExaminePrice = ItemExaminePrice::line
+}
 
 /*
  * SETTINGS-OSRS-ALLSETTINGS (owner 11-12): the OSRS All Settings window (interface 1288); AllSettings holds the logic.

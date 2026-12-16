@@ -3,12 +3,14 @@ package gg.rsmod.plugins.content.cmd
 import gg.rsmod.game.CommandServerCommands
 import gg.rsmod.game.model.Probe
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.content.combat.getCombatTarget
+import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 import gg.rsmod.plugins.content.mechanics.prayer.Prayer
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
@@ -70,6 +72,51 @@ fun stateLine(p: Player): String {
 
 CommandServerCommands.handlers["teststate"] = { _, a ->
     findPlayer(a)?.let { stateLine(it) } ?: "usage: teststate <name> (player not online)"
+}
+
+fun routeWatch(p: Player, a: List<String>): String {
+    val playerTile = p.tile
+    val range: Int
+    val plan: Probe.RoutePlan
+    val liveTarget: () -> Tile?
+    when (a.getOrNull(1)) {
+        "stop" -> {
+            TestLib.stopRoute(p)
+            return "ok"
+        }
+        "npc" -> {
+            val index = a.getOrNull(2)?.toIntOrNull() ?: return "err npc index required"
+            val npc = if (index in 0 until world.npcs.capacity) world.npcs[index] else null
+            if (npc == null || npc.isDead() || npc.tile.height != playerTile.height) return "err npc unavailable"
+            range = if (a.getOrNull(3) == "attack") CombatConfigs.getCombatStrategy(p).getAttackRange(p) else 1
+            plan = Probe.routePlan(p, npc, range)
+            liveTarget = { npc.takeIf { world.npcs[index] === it && !it.isDead() }?.tile }
+        }
+        "object" -> {
+            val x = a.getOrNull(2)?.toIntOrNull() ?: return "err object x required"
+            val z = a.getOrNull(3)?.toIntOrNull() ?: return "err object z required"
+            val type = a.getOrNull(4)?.toIntOrNull()
+            val id = a.getOrNull(5)?.toIntOrNull()
+            if (kotlin.math.abs(x - playerTile.x) > 40 || kotlin.math.abs(z - playerTile.z) > 40) return "err object too far"
+            val objectType = ObjectType.values.firstOrNull { it.value == type } ?: return "err unknown object shape"
+            val obj = world.getObject(Tile(x, z, playerTile.height), objectType)?.takeIf { it.id == id }
+                ?: return "err object unavailable"
+            range = 1
+            plan = Probe.routePlan(p, obj)
+            liveTarget = { plan.target }
+        }
+        else -> return "err expected npc, object or stop"
+    }
+    val seq = TestLib.events(p, Long.MAX_VALUE).first
+    TestLib.watchRoute(p, liveTarget)
+    val target = plan.target
+    return "route $seq ${world.currentCycle} ${playerTile.x},${playerTile.z},${playerTile.height} " +
+        "${target.x},${target.z},${target.height} ${plan.width} ${plan.length} $range ${plan.distance ?: -1}"
+}
+
+CommandServerCommands.handlers["testroute"] = { _, a ->
+    if (System.getProperty("rsps.testServer") != "true") "err testserver only"
+    else findPlayer(a)?.let { routeWatch(it, a) } ?: "err player not online"
 }
 
 // `lootkeys <name>` (SALVE-EI-DOOD 07 / DUPE-ECONOMIE-GEREEDSCHAP, 01-12): what each loot key slot of a player holds, read-only, as

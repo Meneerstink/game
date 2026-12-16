@@ -59,6 +59,7 @@ object ClientHudSync {
         var lastPayload: String? = null
         var endedCycle = -1
         var bossBar: String? = null
+        var bossMarks: String = "hpmarks|none"
     }
 
     private val STATE = AttributeKey<State>()
@@ -118,6 +119,12 @@ object ClientHudSync {
         if (bossBar != state.bossBar) {
             ClientHud.send(player, bossBar)
             state.bossBar = bossBar
+        }
+        // HERCONTROLE-COX/25: the marks in that bar. While it fades out the client keeps the last ones.
+        val bossMarks = BossHpHud.marksPayload(player)
+        if (bossMarks != state.bossMarks && bossBar != "hpbar|none") {
+            ClientHud.send(player, bossMarks)
+            state.bossMarks = bossMarks
         }
 
         // RUNELITE-PLUGINS-12/30: the Slayer plugin's task + the npcs in view that count for it.

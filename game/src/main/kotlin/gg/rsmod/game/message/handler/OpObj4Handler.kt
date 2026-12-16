@@ -2,10 +2,12 @@ package gg.rsmod.game.message.handler
 
 import gg.rsmod.game.message.MessageHandler
 import gg.rsmod.game.message.impl.OpObj4Message
+import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.ExamineEntityType
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Client
+import gg.rsmod.game.model.entity.GroundItem
 
 /**
  * @author Tom <rspsmods@gmail.com>
@@ -36,6 +38,9 @@ class OpObj4Handler : MessageHandler<OpObj4Message> {
             message.z,
             message.movementType,
         )
-        world.sendExamine(client, message.item, ExamineEntityType.ITEM)
+        val item = world.chunks.getOrCreate(tile).getEntities<GroundItem>(tile, EntityType.GROUND_ITEM).firstOrNull {
+            it.item == message.item && it.canBeViewedBy(client)
+        }
+        world.sendExamine(client, message.item, ExamineEntityType.ITEM, item?.amount ?: 1)
     }
 }

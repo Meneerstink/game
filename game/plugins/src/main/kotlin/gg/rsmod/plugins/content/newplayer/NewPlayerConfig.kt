@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.newplayer
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
-import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
@@ -20,9 +19,6 @@ data class NewPlayerConfig(
     val afkLevelCap: Int,
     val summoningTargetLevel: Int,
     val summoningPlan: List<PlanRow>,
-    val choiceNpc: Int,
-    val choiceNpcTile: Tile,
-    val choiceNpcFacing: Direction,
     val starterChestItem: Int,
     val starterChestContents: List<Pair<Int, Int>>,
     /** Where a brand-new character stands at its first login (INTRO-NIEUW/04, owner 04-12: Lumbridge as in OSRS). */
@@ -65,11 +61,6 @@ data class NewPlayerConfig(
                         PlanRow(SummoningPouchData.BULL_ANT, 40),
                         PlanRow(SummoningPouchData.SPIRIT_TERRORBIRD, 52),
                     ),
-                choiceNpc = gg.rsmod.game.tools.importer.QuestGuideNpcTool.NPC_ID,
-                // Owner 2026-09-30 (developer mode, world edit group 571): the Royal Hall's ground floor west of the fountain,
-                // facing south towards the south entrance - the first stop for new players.
-                choiceNpcTile = Tile(3162, 3491, 0),
-                choiceNpcFacing = Direction.SOUTH,
                 // OSRS item 22330 "Deadman starter pack", imported as 23881 (OsrsItemImportTool batch starter-pack).
                 starterChestItem = 23881,
                 // STARTERPACK-OSRS (owner 06-12): 50k once per IP address, no more house tablets.
@@ -99,7 +90,6 @@ data class NewPlayerConfig(
             fun Map<*, *>.num(key: String) = (this[key] as? Number) ?: error("$file: missing number '$key'")
             val afk = section("afk_area")
             val kit = section("summoning_kit")
-            val npc = section("choice_npc")
             val chest = section("starter_chest")
             val plan =
                 (kit["plan"] as? List<*> ?: error("$file: summoning_kit.plan missing")).map { row ->
@@ -121,15 +111,6 @@ data class NewPlayerConfig(
                 afkLevelCap = afk.num("level_cap").toInt(),
                 summoningTargetLevel = kit.num("target_level").toInt(),
                 summoningPlan = plan,
-                choiceNpc = npc.num("npc").toInt(),
-                choiceNpcTile = Tile(npc.num("x").toInt(), npc.num("z").toInt(), npc.num("level").toInt()),
-                choiceNpcFacing =
-                    when (npc["facing"]?.toString()?.lowercase()) {
-                        "e" -> Direction.EAST
-                        "s" -> Direction.SOUTH
-                        "w" -> Direction.WEST
-                        else -> Direction.NORTH
-                    },
                 starterChestItem = chest.num("item").toInt(),
                 starterChestContents = contents,
                 firstLoginTile =

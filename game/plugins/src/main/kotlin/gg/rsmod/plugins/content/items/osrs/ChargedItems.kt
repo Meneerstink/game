@@ -24,6 +24,10 @@ object ChargedItems {
             gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { map[charged] = it }
         }
         map.putAll(CrystalEquipment.INACTIVE_FOR)
+        // SPELER-20261210-9/03: the same in every Elven Clan colour.
+        CrystalColours.Clan.values().forEach { clan ->
+            CrystalEquipment.ARMOUR.forEach { piece -> map[clan.items.getValue(piece.active)] = clan.items.getValue(piece.inactive) }
+        }
         RevenantBows.CHARGED_FOR.forEach { (uncharged, charged) -> map[charged] = uncharged }
         RevenantWeapons.CHARGED_FOR.forEach { (uncharged, charged) -> map[charged] = uncharged }
         map[Items.SERPENTINE_HELM] = Items.SERPENTINE_HELM_UNCHARGED

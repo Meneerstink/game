@@ -1,0 +1,41 @@
+# Overgezet uit scenarios/rb/SETTINGS-OSRS-ALLSETTINGS-01.txt.
+# SETTINGS-OSRS-ALLSETTINGS (Claude 11-12): tandwiel-tab (OSRS zijpaneel, 3 tabs) + het OSRS All Settings-venster (1288).
+# TL_SLOT=101 bash lib/rb_server.sh tl run scenarios/rb/SETTINGS-OSRS-ALLSETTINGS-01.txt  (vaste modus 765x503)
+# Venster 512x334 vult het speelveld (4,4); categorie i: tekst op x 54, y 57 + 26*i; Hide locked op 134,21; sluiten rechtsboven.
+NAAM SETTINGS-OSRS-ALLSETTINGS-01-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+WACHT 2
+KLIK knop 548 104
+WACHT 1
+FOTO 01-zijpaneel-controls
+KLIK tekst All Settings
+WACHT 2
+FOTO 02-allsettings-activities
+KLIK knop 1288 112
+WACHT 1
+FOTO 03-audio
+KLIK knop 1288 132
+WACHT 1
+FOTO 04-chat
+KLIK knop 1288 152
+WACHT 1
+FOTO 05-controls
+KLIK knop 1288 172
+WACHT 1
+FOTO 06-display
+KLIK knop 1288 192
+WACHT 1
+FOTO 07-gameplay
+KLIK knop 1288 212
+WACHT 1
+FOTO 08-interfaces
+KLIK knop 1288 232
+WACHT 1
+FOTO 09-warnings
+KLIK knop 1288 35
+WACHT 1
+FOTO 10-warnings-hide-locked
+KLIK knop 1288 152
+WACHT 1
+FOTO 11-controls-hide-locked

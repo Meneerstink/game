@@ -29,6 +29,10 @@ class IceDemonRoomTests {
         assertEquals(16, hit.hitmarks.single().damage)
     }
 
+    @Test fun `the frozen bar follows the storm and never reaches zero`() {
+        kotlin.test.assertEquals(listOf(140, 70, 1, 1, 140), listOf(10000, 5000, 1, -30, 12000).map { IceDemonRoom.stormLifepoints(it, 140) })
+    }
+
     private fun spellHit(spell: CombatSpell, damage: Int): Hit {
         val player = mockk<Player>(relaxed = true)
         every { player.attr } returns AttributeMap().also { it[Combat.CASTING_SPELL] = spell }

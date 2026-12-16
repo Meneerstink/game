@@ -2,12 +2,16 @@ package gg.rsmod.plugins.content.combat.audio
 
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import gg.rsmod.game.fs.def.AnimDef
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.AreaSound
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.content.combat.attack.NpcAttacks
 import gg.rsmod.plugins.content.skills.summoning.FamiliarAudio
 import java.io.File
 import java.io.FileReader
@@ -61,6 +65,7 @@ object NpcCombatAudio {
         val loaded: Array<Row> = FileReader(file).use { Gson().fromJson(it, Array<Row>::class.java) }
         rows = loaded.associateBy { it.id }
         families.clear() // resolved against the old rows; resolveFamilies runs again after every combat definition is merged
+        creatureRows = emptyMap()
         return rows.size
     }
 
@@ -109,7 +114,14 @@ object NpcCombatAudio {
         return deathByScript.size
     }
 
-    fun rowFor(npcId: Int): Row? = familiars[npcId] ?: rows[npcId] ?: registered[npcId] ?: aliases[npcId]?.let { rows[it] } ?: families[npcId]
+    @Volatile
+    private var creatureRows: Map<Int, Row> = emptyMap()
+
+    fun hasScriptedDeathSound(npcId: Int): Boolean = npcId in deathByScript
+
+    fun rowFor(npcId: Int): Row? = familiars[npcId] ?: creatureRows[npcId] ?: baseRow(npcId)
+
+    private fun baseRow(npcId: Int): Row? = rows[npcId] ?: registered[npcId] ?: aliases[npcId]?.let { rows[it] } ?: families[npcId]
 
     /**
      * Overnight 2026-10-02 block 6 (owner: "every familiar, every moment ... never leave a moment silent"): conform summoning
@@ -161,7 +173,7 @@ object NpcCombatAudio {
             name(id)?.let { byName.getOrPut(it) { mutableListOf() } += id to row }
         }
         familiarSet.forEach { id ->
-            val own = rows[id] ?: registered[id] ?: aliases[id]?.let { rows[it] } ?: families[id]
+            val own = baseRow(id)
             // A familiar whose attack cue FamiliarCombat sends itself (NORMAL_ATTACK_SOUNDS, Steel titan) never borrows one too.
             val needsAttack = !ownAttackSound(id) && own?.attack.isNullOrEmpty()
             if (own != null && !needsAttack && own.defend >= 0 && own.death >= 0) return@forEach
@@ -195,7 +207,7 @@ object NpcCombatAudio {
         return familiars.size
     }
 
-    fun resolveFamilies(world: gg.rsmod.game.model.World): Int {
+    fun resolveFamilies(world: World): Int {
         families.clear()
         val defs = world.plugins.allNpcCombatDefs()
         fun key(id: Int): String? {
@@ -219,6 +231,45 @@ object NpcCombatAudio {
             val row = key(id)?.let { byAnims[it] }?.let { unanimous(id, it, minDonors = 1) } ?: name(id)?.let { byName[it] }?.let { unanimous(id, it, minDonors = 2) }
             if (row != null) families[id] = row
         }
+        creatureRows =
+            buildMap {
+                defs.forEach { (id, def) ->
+                    if (def === gg.rsmod.game.model.combat.NpcCombatDef.DEFAULT || WildernessBossAudio.handles(id) || FamiliarAudio.isFamiliarNpc(id)) return@forEach
+                    val npcName = name(id) ?: return@forEach
+                    val named = CreatureSounds.forName(npcName)
+                    val humanBlock = def.blockAnimation in CreatureSounds.HUMAN_BLOCK
+                    val humanDeath = def.deathAnimation.any { it in CreatureSounds.HUMAN_DEATH }
+                    if (named == null && !humanBlock && !humanDeath) return@forEach
+
+                    val female = npcName == "woman" || npcName.startsWith("woman ") || npcName.endsWith(" woman") || npcName.endsWith(" female")
+                    val attack = named?.attack ?: CreatureSounds.HUMAN_SWING[def.attackAnimation] ?: -1
+                    val defend = named?.hit ?: if (!humanBlock) -1 else if (female) Sfx.FEMALE_HIT else Sfx.HUMAN_HIT
+                    val death = named?.death ?: if (!humanDeath) -1 else if (female) Sfx.FEMALE_DEATH else Sfx.HUMAN_DEATH
+                    val own = baseRow(id)
+                    fun hasFrameSound(anim: Int) = animation(world, anim)?.let { it.hasAudibleFrameSounds || it.hasFrameSounds } == true
+                    val addAttack = attack >= 0 && own?.attack.isNullOrEmpty() && own?.attackBlocked == null &&
+                        !world.plugins.hasNpcCombatPlugin(id) && !NpcAttacks.hasSectionSound(id) &&
+                        !hasFrameSound(def.attackAnimation) && world.soundExists(attack)
+                    val addDefend = defend >= 0 && (own?.defend ?: -1) < 0 && !hasFrameSound(def.blockAnimation) && world.soundExists(defend)
+                    val addDeath = death >= 0 && (own?.death ?: -1) < 0 && !hasScriptedDeathSound(id) &&
+                        def.deathAnimation.none(::hasFrameSound) && world.soundExists(death)
+                    if (addAttack || addDefend || addDeath) {
+                        put(
+                            id,
+                            Row(
+                                id = id,
+                                name = own?.name ?: npcName,
+                                voidKey = own?.voidKey ?: "creature-sounds",
+                                combatDef = own?.combatDef.orEmpty(),
+                                attack = if (addAttack) listOf(Sound(attack)) else own?.attack.orEmpty(),
+                                attackBlocked = own?.attackBlocked,
+                                defend = if (addDefend) defend else own?.defend ?: -1,
+                                death = if (addDeath) death else own?.death ?: -1,
+                            ),
+                        )
+                    }
+                }
+            }
         return families.size
     }
 
@@ -246,9 +297,16 @@ object NpcCombatAudio {
         npc: Npc,
         anim: Int,
     ): Int {
-        if (anim < 0) return -1
-        val def = runCatching { npc.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, anim) }.getOrNull() ?: return -1
+        val def = animation(npc.world, anim) ?: return -1
         return if (def.hasFrameSounds && !def.hasAudibleFrameSounds) def.firstFrameSound else -1
+    }
+
+    private fun animation(world: World, anim: Int): AnimDef? =
+        if (anim < 0) null else runCatching { world.definitions.getNullable(AnimDef::class.java, anim) }.getOrNull()
+
+    fun unheardDeathFrameSound(npc: Npc): Int {
+        if (npc.id >= 14000 || hasScriptedDeathSound(npc.id)) return -1
+        return npc.combatDef.deathAnimation.firstNotNullOfOrNull { anim -> unheardFrameSound(npc, anim).takeIf { it >= 0 } } ?: -1
     }
 
     /**
@@ -317,7 +375,7 @@ object NpcCombatAudio {
         npc: Npc,
         anim: Int,
     ): Boolean =
-        anim >= 0 && runCatching { npc.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, anim)?.hasAudibleFrameSounds == true }.getOrDefault(false)
+        animation(npc.world, anim)?.hasAudibleFrameSounds == true
 
     /**
      * Breach monsters are OSRS npcs whose attack, hit and death sounds every player nearby hears (breach audit 2026-09-27, A5):
@@ -374,7 +432,7 @@ object NpcCombatAudio {
         if (WildernessBossAudio.handles(npc.id)) { WildernessBossAudio.dispatch(npc, "death", killer); return }
         // A familiar's death is voiced once, for its owner and everyone near it, by Familiar.onDeath (also when no player killed it).
         if (FamiliarAudio.isFamiliarNpc(npc.id)) return
-        val id = rowFor(npc.id)?.death ?: -1
+        val id = (rowFor(npc.id)?.death ?: -1).takeIf { it >= 0 } ?: unheardDeathFrameSound(npc)
         val frame = id >= 0 && npc.combatDef.deathAnimation.any { hasAudibleFrameSounds(npc, it) }
         if (gg.rsmod.game.model.BreachTrace.watches(npc.id)) {
             gg.rsmod.game.model.BreachTrace.log("sound.death") {

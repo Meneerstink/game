@@ -1,0 +1,13 @@
+# Punt 05: klik op de geplaatste rots en de bestaande grotuitgang.
+NAAM NPC-OPTIES-TELLING-BOULDER
+SPELER teamtest2
+STAP start in de grot | tp ${SPELER} 2692 10123 0 | state:@2692,10123,0 | 10
+KLIK npc Boulder :: Roll | state:@2691,10125,0 && geluid:3554 | 12
+FOTO 1-passage-vrij
+KLIK object 23157 :: Exit | state:@2729,3734,0 | 10
+FOTO 2-op-de-oever
+STAP terug voor routecontrole | tp ${SPELER} 2692 10123 0 | state:@2692,10123,0 | 10
+STAP rots terug op zijn plaats | teststate ${SPELER} | state:3708#\d+@2691,10124 | 15
+CONTROLE lopen npc Boulder :: Roll
+STAP passage bereikt | teststate ${SPELER} | state:@2691,10125,0 | 10
+KLIK object 23158 :: Exit | state:@2729,3734,0 | 10

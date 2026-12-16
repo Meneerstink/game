@@ -5,12 +5,17 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.SLAYER_AMOUNT
+import gg.rsmod.game.model.attr.SLAYER_ASSIGNMENT
+import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessLairs
+import gg.rsmod.plugins.content.diaries.Diaries
+import gg.rsmod.plugins.content.skills.slayer.Krystilia
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -38,6 +43,41 @@ class WildernessLairsTests {
         if (inventory > 0) player.inventory.add(Items.COINS_995, inventory)
         if (bank > 0) player.bank.add(Items.COINS_995, bank)
         return player
+    }
+
+    @Test
+    fun `medium diary opens multi lairs and hard diary opens singles plus lairs`() {
+        val p = player(0, 0)
+        val multi = listOf(WildernessLairs.CALLISTO_DEN_ENTRANCE, WildernessLairs.VETION_REST_ENTRANCE, WildernessLairs.SILK_CHASM_ENTRANCE)
+        val singles = listOf(WildernessLairs.HUNTERS_END_ENTRANCE, WildernessLairs.SKELETAL_TOMB_ENTRANCE, WildernessLairs.WEB_CHASM_ENTRANCE)
+
+        Diaries.setClaimed(p, Diaries.Diary.WILDERNESS, 2)
+        multi.forEach { assertTrue(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+        singles.forEach { assertFalse(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+
+        Diaries.setClaimed(p, Diaries.Diary.WILDERNESS, 3)
+        (multi + singles).forEach { assertTrue(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+    }
+
+    @Test
+    fun `matching active Krystilia boss task opens both lairs without a diary`() {
+        val p = player(0, 0)
+        val entrances = mapOf(
+            SlayerAssignment.CALLISTO to listOf(WildernessLairs.CALLISTO_DEN_ENTRANCE, WildernessLairs.HUNTERS_END_ENTRANCE),
+            SlayerAssignment.VETION to listOf(WildernessLairs.VETION_REST_ENTRANCE, WildernessLairs.SKELETAL_TOMB_ENTRANCE),
+            SlayerAssignment.VENENATIS to listOf(WildernessLairs.SILK_CHASM_ENTRANCE, WildernessLairs.WEB_CHASM_ENTRANCE),
+        )
+        p.attr[Krystilia.TASK] = true
+        p.attr[SLAYER_AMOUNT] = 2
+        for ((task, allowed) in entrances) {
+            p.attr[SLAYER_ASSIGNMENT] = task.identifier
+            for (entrance in entrances.values.flatten()) {
+                assertEquals(entrance in allowed, WildernessLairs.entryAllowed(p, entrance), "task $task, entrance $entrance")
+            }
+        }
+
+        p.attr[SLAYER_AMOUNT] = 0
+        entrances.values.flatten().forEach { assertFalse(WildernessLairs.entryAllowed(p, it), "entrance $it") }
     }
 
     @Test

@@ -219,7 +219,7 @@ on_item_option(item = Items.VENATOR_SHARD, option = "Combine") {
 // instruction (`cRYSTAL.rtf`, 2026-09-16).
 if (bowHasOption(Items.CRYSTAL_BOW_OSRS_INACTIVE, "Revert", worn = false)) {
     gg.rsmod.plugins.content.items.ItemActionGuard.selfConfirming("revert", Items.CRYSTAL_BOW_OSRS_INACTIVE, Items.CRYSTAL_BOW_OSRS)
-    gg.rsmod.plugins.content.items.ItemActionGuard.selfConfirming("uncharge", Items.BOW_OF_FAERDHINEN_C)
+    gg.rsmod.plugins.content.items.ItemActionGuard.selfConfirming("uncharge", *CrystalColours.withColours(Items.BOW_OF_FAERDHINEN_C).toIntArray())
     on_item_option(item = Items.CRYSTAL_BOW_OSRS_INACTIVE, option = "Revert") {
         val slot = player.getInteractingItemSlot()
         if (player.inventory[slot]?.id != Items.CRYSTAL_BOW_OSRS_INACTIVE) return@on_item_option
@@ -251,16 +251,19 @@ if (bowHasOption(Items.CRYSTAL_BOW_OSRS, "Revert", worn = false)) {
 }
 
 // Bow of Faerdhinen (c): "it can be reverted to an uncharged state at any time, but the shards used will be permanently lost in doing so".
-if (bowHasOption(Items.BOW_OF_FAERDHINEN_C, "Uncharge", worn = false)) {
-    on_item_option(item = Items.BOW_OF_FAERDHINEN_C, option = "Uncharge") {
-        val slot = player.getInteractingItemSlot()
-        if (player.inventory[slot]?.id != Items.BOW_OF_FAERDHINEN_C) return@on_item_option
-        player.queue {
-            val choice =
-                options("Yes - the crystal shards used are lost.", "No, cancel.", title = "Revert the bow to its uncharged state?")
-            if (choice != 1) return@queue
-            if (player.inventory[slot]?.id != Items.BOW_OF_FAERDHINEN_C) return@queue
-            player.inventory[slot] = Item(Items.BOW_OF_FAERDHINEN_INACTIVE)
+// In another Elven Clan colour too; the uncharged bow has no colours, so that one is the standard bow.
+CrystalColours.withColours(Items.BOW_OF_FAERDHINEN_C).forEach { bow ->
+    if (bowHasOption(bow, "Uncharge", worn = false)) {
+        on_item_option(item = bow, option = "Uncharge") {
+            val slot = player.getInteractingItemSlot()
+            if (player.inventory[slot]?.id != bow) return@on_item_option
+            player.queue {
+                val choice =
+                    options("Yes - the crystal shards used are lost.", "No, cancel.", title = "Revert the bow to its uncharged state?")
+                if (choice != 1) return@queue
+                if (player.inventory[slot]?.id != bow) return@queue
+                player.inventory[slot] = Item(Items.BOW_OF_FAERDHINEN_INACTIVE)
+            }
         }
     }
 }

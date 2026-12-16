@@ -1,0 +1,9 @@
+# Hans zwerft rond. Zet de camera hoog en zoom uit zoals in proef-c.txt.
+# De starttegel ligt verder weg zodat Hans tijd heeft om tijdens het lopen te bewegen.
+NAAM TESTHOOK-WIDGET-C-HANS
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+SETUP tp ${SPELER} 3231 3213 0
+WACHT 2
+CONTROLE lopen npc Hans :: Talk-to | reply:NPC bewoog ja
+FOTO bewegende-npc

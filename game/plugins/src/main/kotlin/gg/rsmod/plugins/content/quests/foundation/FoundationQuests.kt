@@ -32,7 +32,7 @@ import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 const val KNIGHT_WAVES_VARBIT = 3909
 const val KNIGHT_WAVES_COMPLETE = 8
 
-// In front of the Quest Tutor: 3164,3491 is under the Fountain of Heroes (loc 62778), a fallback landing stood in the water
+// South of the fountain: 3164,3491 is under the Fountain of Heroes (loc 62778), a fallback landing stood in the water
 // (NewPlayerFoundationTests, quests run 2026-10-10).
 private val GE_HALL = Tile(3162, 3489, 0)
 private val BEDABIN_CAMP = Tile(3178, 3043, 0)
@@ -1666,22 +1666,22 @@ object FoundationQuests {
             if (quest.isFinished(player)) continue
             val stage = quest.stage(player)
             if (stage <= 0) {
-                if (quest.startNpc == npc && canStartAt(quest, player.tile)) {
+                if (quest.matchesNpc(quest.startNpc, npc) && canStartAt(quest, player.tile)) {
                     actions += Action("${quest.name}.") { runStart(this, quest) }
                 } else if (quest in worldStartPosts && QuestHelperPanel.inHall(player) && player.tile.height > 0 &&
                     hallQuestNpc(quest) == npc
                 ) {
                     actions += Action("${quest.name}.") {
-                        chatNpc("Ask the Quest Tutor where to start ${quest.name}.")
+                        chatNpc("${quest.name} starts with ${quest.startNpcName},", "at ${quest.startPlace}.", "Your Quest Helper can send you there from here.")
                     }
                 }
                 continue
             }
             val step = quest.steps.getOrNull(stage - 1) ?: continue
-            if (step.npc == npc) {
+            if (quest.matchesNpc(step.npc, npc)) {
                 actions += Action("${quest.name}.") { runStep(this, quest, stage) }
                 direct = true
-            } else if (quest.startNpc == npc || quest.steps.take(stage - 1).any { it.npc == npc }) {
+            } else if (quest.matchesNpc(quest.startNpc, npc) || quest.steps.take(stage - 1).any { quest.matchesNpc(it.npc, npc) }) {
                 actions += Action("${quest.name}.") { runReminder(this, quest, stage) }
             }
         }

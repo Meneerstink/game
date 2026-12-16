@@ -1,14 +1,14 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
+import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 
 /**
- * R04.10/R06.9: Armadyl Godsword special - 50% energy, +25% accuracy / +10% max hit, a single
- * hit. Real, stable, revision-independent AGS mechanic (no healing/draining side effect, unlike
- * Bandos/Saradomin/Zamorak/Guthix's variants - those are NOT implemented this pass, only this
- * one, to avoid guessing the others' exact numbers under time pressure).
+ * The Judgement spends 50% energy on one hit. It doubles the accuracy roll against slash defence
+ * and applies the 1.25 multiplier after the standard godsword special's rounded 1.1 multiplier.
  *
  * Special look (owner report 2026-09-14 "godswords have no special animations"): animation 11989 and graphic 2113 from the
  * Novite 667 donor (`PlayerCombat` case 11694), graphic confirmed by the Void donor (`the_judgement_special` = 2113); sound
@@ -22,8 +22,12 @@ SpecialAttacks.register(50, Items.ARMADYL_GODSWORD, Items.ARMADYL_GODSWORD_OR) {
     if (player.getEquipment(EquipmentType.WEAPON)?.id == Items.ARMADYL_GODSWORD_OR) player.playSound(3865)
     // Audit C-03: OSRS "The Judgement" is +37.5 % damage (1.1 x 1.25) and doubled accuracy, rolled against slash (C-04).
     val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, target, 5, 4)
-    val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)
-    val landHit = accuracy >= world.randomDouble()
+    val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = StyleType.SLASH)
+    val roll = world.randomDouble()
+    val landHit = accuracy >= roll
+    GearTrace.event("ACCURACY_ROLL", player, target) {
+        "special=judgement strike=1 accuracy=$accuracy roll=$roll landed=$landHit maxHit=$maxHit defence=slash"
+    }
     player.dealHit(
         target = target,
         maxHit = maxHit,

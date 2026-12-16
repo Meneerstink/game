@@ -167,6 +167,7 @@ on_command("traces", Privilege.ADMIN_POWER) {
     val args = player.getCommandArgs()
     val first = args.getOrNull(0)?.lowercase()
     when {
+        first == "gear" -> player.message(gg.rsmod.plugins.content.cmd.conformance.GearTraceCommand.run(player, args.drop(1)))
         first == "status" -> player.message("Traces: ${Trace.status()}")
         first != null && first != "on" && first != "off" -> {
             val cat = Trace.Cat.values().firstOrNull { it.key == first }

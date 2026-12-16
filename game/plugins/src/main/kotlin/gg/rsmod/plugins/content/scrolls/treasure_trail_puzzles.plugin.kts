@@ -5,8 +5,8 @@ TreasureTrailStepCatalogue.current.rows.filter { row ->
 }.forEach { ClueScrollManager.registerStep(TreasureTrailSourceStep(it)) }
 
 ClueNpcs.local(306)?.let { guide ->
-    // Wiki Lumbridge Guide map x3238/y3220/r3, with the source306 ordinary appearance.
-    spawn_npc(npc = guide, x = 3238, z = 3220, height = 0, walkRadius = 3)
+    val tile = TreasureTrailPuzzleDialogue.lumbridgeGuideSpawn
+    spawn_npc(npc = guide, x = tile.x, z = tile.z, height = tile.height, walkRadius = 3)
 }
 on_world_init {
     world.plugins.bindNpcOverride { player, npc, option -> TreasureTrailPuzzleDialogue.talk(player, npc, option) }

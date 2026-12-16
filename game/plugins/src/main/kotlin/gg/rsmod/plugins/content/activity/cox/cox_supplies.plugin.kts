@@ -1,7 +1,7 @@
 package gg.rsmod.plugins.content.activity.cox
 
 /**
- * CoX supplies: Herblore in the raid (CoxHerblore) - Clean on the grimy herbs, any two ingredients used together mix.
+ * CoX supplies: clean grimy herbs and mix potions using the selected ingredients.
  */
 fun hasOp(item: Int, op: String): Boolean =
     world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).inventoryMenu.any { it == op }
@@ -10,9 +10,12 @@ CoxHerblore.HERBS.forEach { herb ->
     CoxIds.item(herb.grimy)?.takeIf { hasOp(it, "Clean") }?.let { id -> on_item_option(item = id, option = "Clean") { CoxHerblore.clean(player, herb) } }
 }
 
-val ingredients = CoxHerblore.INGREDIENTS.mapNotNull(CoxIds::item).distinct().sorted()
+val ingredients = CoxHerblore.INGREDIENTS.mapNotNull { osrs -> CoxIds.item(osrs)?.let { it to osrs } }
+    .distinctBy { it.first }
 for (i in ingredients.indices) for (j in i + 1 until ingredients.size) {
-    on_item_on_item(item1 = ingredients[i], item2 = ingredients[j]) { CoxHerblore.mix(player) }
+    val (firstId, firstOsrs) = ingredients[i]
+    val (secondId, secondOsrs) = ingredients[j]
+    on_item_on_item(item1 = firstId, item2 = secondId) { CoxHerblore.mix(player, firstOsrs, secondOsrs) }
 }
 
 /** Storage units (CoxStorage): Private / Shared / Build / Upgrade on every tier (only the ops the cache gives), the mountain's unit 30107. */

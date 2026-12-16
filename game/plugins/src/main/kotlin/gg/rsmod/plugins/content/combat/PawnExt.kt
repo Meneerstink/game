@@ -379,6 +379,15 @@ fun Pawn.dealHit(
     }
 
     // Create the hit object with the calculated damage, type, and delay
+    gg.rsmod.game.model.GearTrace.event("HIT_RESOLVE", this, target) {
+        val outcome = when {
+            !landHit -> "MISS"
+            !executeHit -> "IMMUNE_OR_BLOCKED"
+            damage.toInt() == 0 -> "LANDED_ZERO"
+            else -> "LANDED"
+        }
+        "type=$hitType outcome=$outcome damage=${if (executeHit) damage.toInt() else 0} min=$minHit max=$maxHit delay=$delay spell=$sourceSpellId rule=$attackRule"
+    }
     val hit =
         if (executeHit) {
             target.hit(damage = damage.toInt(), type = hitType.id, delay = delay)

@@ -1,5 +1,6 @@
 package gg.rsmod.game.tools.importer
 
+import gg.rsmod.game.RspsPaths
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.tools.importer.ClientScriptEditor.Ins
 import gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.Builder
@@ -515,5 +516,5 @@ object FriendsListOsrsTool {
         println("VERIFY_OK transaction=${transaction.id}")
     }
 
-    private const val OSRS_CACHE = "C:/RSPS/import-source/openrs2-2686/cache"
+    private val OSRS_CACHE = RspsPaths.root("import-source/openrs2-2686/cache")
 }

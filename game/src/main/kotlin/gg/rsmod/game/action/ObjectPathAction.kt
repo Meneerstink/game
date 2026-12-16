@@ -3,6 +3,7 @@ package gg.rsmod.game.action
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.message.impl.SetMapFlagMessage
 import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.attr.INTERACTING_ITEM
 import gg.rsmod.game.model.attr.INTERACTING_OBJ_ATTR
@@ -225,7 +226,80 @@ object ObjectPathAction {
         lineOfSightRange: Int?,
     ): Route {
         val pawn = ctx as Pawn
+        val plan = planRoute(pawn, obj, lineOfSightRange)
+        if (plan.alreadyThere) return plan.route
+        val (route, tile, wall, blockedWallDirections) = plan
 
+        if (pawn.timers.has(FROZEN_TIMER) && !pawn.tile.sameAs(route.tail)) {
+            return Route(ArrayDeque(), success = false, tail = pawn.tile)
+        }
+
+        pawn.walkPath(route.path, MovementQueue.StepType.NORMAL, detectCollision = true)
+
+        val last = pawn.movementQueue.peekLast()
+
+        // N245 (GPT-A onderzoek C3): the mover clears the queue when a step is refused (a MoveGate, a barricade or door that
+        // changed after the route was planned); the pawn then never reaches [last] and this loop waited for it for ever. Stop
+        // waiting once nothing is left to walk and the pawn has stood still for PawnPathAction.STALL_TICKS ticks.
+        var stalled = 0
+        var lastTile = pawn.tile
+        var blocked = false
+        while (last != null &&
+            !pawn.tile.sameAs(last) &&
+            !pawn.timers.has(FROZEN_TIMER) &&
+            !pawn.timers.has(STUN_TIMER) &&
+            pawn.lock.canMove()
+        ) {
+            wait(1)
+            if (pawn.tile.sameAs(lastTile)) {
+                if (++stalled >= PawnPathAction.STALL_TICKS && !pawn.hasMoveDestination()) {
+                    blocked = true
+                    break
+                }
+            } else {
+                stalled = 0
+                lastTile = pawn.tile
+            }
+        }
+
+        if (pawn.timers.has(STUN_TIMER)) {
+            pawn.stopMovement()
+            return Route(ArrayDeque(), success = false, tail = pawn.tile)
+        }
+
+        if (pawn.timers.has(FROZEN_TIMER) && !pawn.tile.sameAs(route.tail)) {
+            return Route(ArrayDeque(), success = false, tail = pawn.tile)
+        }
+
+        if (wall && !route.success && pawn.tile.isWithinRadius(tile, 1) &&
+            Direction.between(tile, pawn.tile) !in blockedWallDirections
+        ) {
+            if (pawn is Player && pawn.world.devContext.debugInteractions) {
+                pawn.writeConsoleMessage(
+                    "[object-route] id=${obj.id} tile=${obj.tile} wall-route-exception: real route failed " +
+                        "but pawn is bordering from a non-blocked direction - treated as success.",
+                )
+            }
+            return Route(route.path, success = true, tail = route.tail)
+        }
+
+        // Stopped short of the planned tile: not there (the caller says it cannot reach it instead of using it from afar).
+        if (blocked) return Route(ArrayDeque(), success = false, tail = pawn.tile)
+
+        return route
+    }
+
+    internal data class ObjectRoute(
+        val route: Route,
+        val tile: Tile,
+        val wall: Boolean,
+        val blockedWallDirections: Set<Direction>,
+        val width: Int,
+        val length: Int,
+        val alreadyThere: Boolean = false,
+    )
+
+    internal fun planRoute(pawn: Pawn, obj: GameObject, lineOfSightRange: Int?): ObjectRoute {
         val def = obj.getDef(pawn.world.definitions)
         var tile = obj.tile
         val type = obj.type
@@ -324,7 +398,7 @@ object ObjectPathAction {
                             )
                     )
                 ) {
-                    return Route(ArrayDeque(), success = true, tail = pawn.tile)
+                    return ObjectRoute(Route(ArrayDeque(), success = true, tail = pawn.tile), tile, wall, blockedWallDirections, width, length, alreadyThere = true)
                 }
             }
 
@@ -378,63 +452,7 @@ object ObjectPathAction {
 
         val route = pawn.createPathFindingStrategy().calculateRoute(builder.build())
 
-        if (pawn.timers.has(FROZEN_TIMER) && !pawn.tile.sameAs(route.tail)) {
-            return Route(ArrayDeque(), success = false, tail = pawn.tile)
-        }
-
-        pawn.walkPath(route.path, MovementQueue.StepType.NORMAL, detectCollision = true)
-
-        val last = pawn.movementQueue.peekLast()
-
-        // N245 (GPT-A onderzoek C3): the mover clears the queue when a step is refused (a MoveGate, a barricade or door that
-        // changed after the route was planned); the pawn then never reaches [last] and this loop waited for it for ever. Stop
-        // waiting once nothing is left to walk and the pawn has stood still for PawnPathAction.STALL_TICKS ticks.
-        var stalled = 0
-        var lastTile = pawn.tile
-        var blocked = false
-        while (last != null &&
-            !pawn.tile.sameAs(last) &&
-            !pawn.timers.has(FROZEN_TIMER) &&
-            !pawn.timers.has(STUN_TIMER) &&
-            pawn.lock.canMove()
-        ) {
-            wait(1)
-            if (pawn.tile.sameAs(lastTile)) {
-                if (++stalled >= PawnPathAction.STALL_TICKS && !pawn.hasMoveDestination()) {
-                    blocked = true
-                    break
-                }
-            } else {
-                stalled = 0
-                lastTile = pawn.tile
-            }
-        }
-
-        if (pawn.timers.has(STUN_TIMER)) {
-            pawn.stopMovement()
-            return Route(ArrayDeque(), success = false, tail = pawn.tile)
-        }
-
-        if (pawn.timers.has(FROZEN_TIMER) && !pawn.tile.sameAs(route.tail)) {
-            return Route(ArrayDeque(), success = false, tail = pawn.tile)
-        }
-
-        if (wall && !route.success && pawn.tile.isWithinRadius(tile, 1) &&
-            Direction.between(tile, pawn.tile) !in blockedWallDirections
-        ) {
-            if (pawn is Player && pawn.world.devContext.debugInteractions) {
-                pawn.writeConsoleMessage(
-                    "[object-route] id=${obj.id} tile=${obj.tile} wall-route-exception: real route failed " +
-                        "but pawn is bordering from a non-blocked direction - treated as success.",
-                )
-            }
-            return Route(route.path, success = true, tail = route.tail)
-        }
-
-        // Stopped short of the planned tile: not there (the caller says it cannot reach it instead of using it from afar).
-        if (blocked) return Route(ArrayDeque(), success = false, tail = pawn.tile)
-
-        return route
+        return ObjectRoute(route, tile, wall, blockedWallDirections, width, length)
     }
 
     private fun faceObj(

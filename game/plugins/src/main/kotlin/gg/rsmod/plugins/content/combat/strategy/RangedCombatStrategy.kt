@@ -304,8 +304,10 @@ object RangedCombatStrategy : CombatStrategy {
                     setOf(gg.rsmod.plugins.api.cfg.Items.BOW_OF_FAERDHINEN, gg.rsmod.plugins.api.cfg.Items.BOW_OF_FAERDHINEN_C)
                 // Owner 2026-09-18: the shiny arrow did not leave the bow cleanly. Void's "height = 60" is in Void's own units;
                 // every arrow drawback in this server's RangedProjectile table uses 96, so these bows now match them.
-                pawn.graphic(if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_LAUNCH else 250, 96)
-                world.spawn(pawn.createProjectile(target, if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_TRAVEL else 249, ProjectileType.ARROW))
+                // SPELER-20261210-9/03: the corrupted bow shoots the arrow of its Elven Clan colour (standard = Hefin).
+                val clan = gg.rsmod.plugins.content.items.osrs.CrystalColours.bowClan(pawn.getEquipment(EquipmentType.WEAPON)?.id)
+                pawn.graphic(clan?.arrowLaunch ?: if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_LAUNCH else 250, 96)
+                world.spawn(pawn.createProjectile(target, clan?.arrowTravel ?: if (bowfa) gg.rsmod.plugins.content.items.osrs.OsrsGfx.FAERDHINEN_ARROW_TRAVEL else 249, ProjectileType.ARROW))
             }
 
             /*
@@ -408,7 +410,11 @@ object RangedCombatStrategy : CombatStrategy {
             }
         val accuracy = formula.getAccuracy(pawn, target, fuseFactor)
         val maxHit = formula.getMaxHit(pawn, target)
-        val landHit = accuracy >= world.randomDouble()
+        val accuracyRoll = world.randomDouble()
+        val landHit = accuracy >= accuracyRoll
+        gg.rsmod.game.model.GearTrace.event("ACCURACY_ROLL", pawn, target) {
+            "style=ranged chance=$accuracy roll=$accuracyRoll landed=$landHit maxHit=$maxHit"
+        }
         val hitDelay =
             if (firedBlowpipe) {
                 BlowpipeCombat.hitDelay(pawn.tile.getDistance(target.tile), special = false)
@@ -507,8 +513,11 @@ object RangedCombatStrategy : CombatStrategy {
         // Serpentine helm: a chance to envenom on every successful hit, whatever the style (SerpentineHelm).
         if (pawn is Player && landHit) pawnHit.hit.addAction { gg.rsmod.plugins.content.items.osrs.SerpentineHelm.rollVenom(pawn, target) }
         // Eclipse moon armour set effect: a successful eclipse atlatl attack has a 20 % chance to start a burn (MoonSets, Burns).
-        if (pawn is Player && landHit && gg.rsmod.plugins.content.items.osrs.MoonSets.eclipseBurnActive(pawn) &&
-            world.randomDouble() < gg.rsmod.plugins.content.items.osrs.MoonSets.BURN_CHANCE
+        if (pawn is Player && gg.rsmod.plugins.content.items.osrs.MoonSets.rollEclipseBurn(pawn, landHit) {
+                val roll = world.randomDouble()
+                gg.rsmod.game.model.GearTrace.event("ECLIPSE_PROC_ROLL", pawn, target) { "roll=$roll" }
+                roll
+            }
         ) {
             // Owner 2026-09-29 (set effect showed nothing): OSRS Wiki "Eclipse (set effect).gif" - the golden eclipse moon rises over
             // the player on the attack that triggers it, spotanim 2794 SPECIAL_ATLATL_SPOTANIM (imported, unused until now).
@@ -556,11 +565,18 @@ object RangedCombatStrategy : CombatStrategy {
                 // ADAPTED_TO_667: crystal bow arrow graphic for the ricochet (OSRS ARROW_VENATOR01_* not imported).
                 world.spawn(from.createProjectile(next, 249, ProjectileType.ARROW))
                 delay += getHitDelay(from.getCentreTile(), next.getCentreTile())
+                val bounceMaxHit = gg.rsmod.plugins.content.items.osrs.VenatorBow.bounceMaxHit(maxHit)
+                val bounceAccuracy = formula.getAccuracy(pawn, next)
+                val bounceRoll = world.randomDouble()
+                val bounceLanded = bounceAccuracy >= bounceRoll
+                gg.rsmod.game.model.GearTrace.event("VENATOR_BOUNCE_ROLL", pawn, next) {
+                    "bounce=${it + 1} chance=$bounceAccuracy roll=$bounceRoll landed=$bounceLanded maxHit=$bounceMaxHit delay=$delay"
+                }
                 val bounce =
                     pawn.dealHit(
                         target = next,
-                        maxHit = gg.rsmod.plugins.content.items.osrs.VenatorBow.bounceMaxHit(maxHit),
-                        landHit = formula.getAccuracy(pawn, next) >= world.randomDouble(),
+                        maxHit = bounceMaxHit,
+                        landHit = bounceLanded,
                         delay = delay,
                         hitType = HitType.RANGE,
                     )

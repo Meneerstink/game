@@ -6,10 +6,14 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.timer.ATTACK_DELAY
+import gg.rsmod.game.model.timer.FROZEN_TIMER
+import gg.rsmod.game.model.timer.SPECIAL_ATTACK_TIMER
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.freeze
 import gg.rsmod.plugins.api.ext.setSpellbook
 import gg.rsmod.plugins.api.ext.setVarbit
@@ -18,11 +22,16 @@ import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.api.ext.stun
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Result
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Verdict
+import gg.rsmod.plugins.content.areas.poh.PlayerHouse
 import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.getCombatTarget
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.inter.attack.AttackTab
+import gg.rsmod.plugins.content.items.osrs.OsrsGfx
+import gg.rsmod.plugins.content.items.osrs.ScorchingBow
 import gg.rsmod.plugins.content.magic.MagicSpells
 import gg.rsmod.plugins.content.mechanics.prayer.Prayer
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
@@ -115,6 +124,17 @@ object CombatSuite : Conformance.Suite {
         scenario("stun") { shoveStun(run, a, b, arena) }
         scenario("damage responses") { damageResponses(run, a, b, arena) }
         scenario("venom") { venom(run, a, b, arena) }
+        scenario("scorching burn") { scorchingBurn(run, a, dummy, arena) }
+        // Explicit opt-in: the source caches for the inventory are only available in the tooling workspace.
+        if (only == "gear inventory") scenario("gear inventory") { GearInventory.export(run) }
+        if (only == "gear toxic blowpipe" || only == "blowpipe") scenario("gear toxic blowpipe") {
+            var coverage = emptyMap<Int, String>()
+            try {
+                coverage = with(ToxicBlowpipeProbe(run, a, b, dummy)) { measure() }
+            } finally {
+                GearInventory.export(run, coverage)
+            }
+        }
         // Covered by the deadman domain (DeadmanSuite.kt), not repeated here:
         run.note("death items kept/lost, loot key, skull timing: conform deadman - scenarios death, keys, dupe, skull")
         run.note("multi-way vs single-way attack rules, PJ timer: conform deadman - scenarios single, aoe, familiar")
@@ -123,6 +143,93 @@ object CombatSuite : Conformance.Suite {
     }
 
     // ---- scenarios ----------------------------------------------------------------------------------------------------------
+
+    private suspend fun QueueTask.scorchingBurn(run: Conformance.Run, attacker: Client, control: Npc, arena: Tile) {
+        val entry = "combat scorching burn"
+        val world = run.world
+        val bow = Items.SCORCHING_BOW
+        val initialAmmo = 10
+        attacker.skills.setBaseLevel(Skills.RANGED, 99)
+        attacker.inventory.add(bow, 1)
+        Bots.itemOption(attacker, attacker.inventory.getItemIndex(bow, false), "Wield")
+        wait(2)
+        val equipped = attacker.equipment[3]?.id
+        run.check(entry, "wielded weapon", equipped, "78legacy item ID" to bow)
+        if (equipped != bow) return
+
+        attacker.equipment[13] = Item(Items.RUNE_ARROW, initialAmmo)
+        val animation = CombatConfigs.getAttackAnimation(attacker)
+        val targetTile = arena.transform(2, 0)
+        val demon = run.npc(PlayerHouse.Dummy.UNDEAD.npc, targetTile, "ScorchingDemon")
+        demon.attr[gg.rsmod.plugins.content.cmd.Sweeps.SWEEP_DUMMY_ATTR] = true
+        val autoRetaliate = attacker.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP)
+        attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1)
+        wait(1)
+
+        // Fire through the combat loop and stop as soon as the special toggle is consumed, before a normal shot.
+        val from = world.currentCycle
+        try {
+            attacker.timers.remove(ATTACK_DELAY)
+            attacker.timers[SPECIAL_ATTACK_TIMER] = 1000
+            AttackTab.setEnergy(attacker, 100)
+            attacker.setVarp(AttackTab.SPECIAL_ATTACK_VARP, 1)
+            attacker.attack(demon)
+            var waited = 0
+            while (AttackTab.isSpecialEnabled(attacker) && waited++ < 8) wait(1)
+            val attempted = !AttackTab.isSpecialEnabled(attacker)
+            attacker.resetInteractions()
+            Combat.reset(attacker)
+            AttackTab.disableSpecial(attacker)
+            run.expectTrue(entry, "demon: special attempted", attempted, "special toggle consumed=$attempted")
+            run.check(entry, "demon: special energy spent", 100 - AttackTab.getEnergy(attacker), "OSRS Scorching bow" to 25)
+            run.check(entry, "demon: arrows used", initialAmmo - (attacker.equipment[13]?.amount ?: 0), "one shot, no Ava's device" to 1)
+            val bindStart = world.currentCycle.takeIf { demon.timers.has(FROZEN_TIMER) }
+            var bindEnd: Int? = null
+            repeat(27) {
+                if (bindStart != null && bindEnd == null && !demon.timers.has(FROZEN_TIMER)) bindEnd = world.currentCycle
+                wait(1)
+            }
+            val boundTicks = bindStart?.let { start -> bindEnd?.minus(start) }
+            run.check(entry, "demon: bind duration (ticks)", boundTicks, "OSRS Scorching bow" to 20)
+            val burns = hitEvents(run, "ScorchingDemon", from).filter { it.second == HitType.BURN.id }
+            run.check(entry, "demon: burn hits", burns.map { it.third }, "OSRS Scorching bow" to List(5) { 1 })
+            run.check(entry, "demon: burn tick spacing", burns.zipWithNext { a, b -> b.first - a.first }, "OSRS Burn" to List(4) { 4 })
+            run.note("Scorching bow burn ticks relative to the attack attempt: ${burns.map { it.first - from }}")
+
+            val projectiles = run.recording.events.filter { it.cycle >= from && it.kind == "proj" && it.text.contains("to=ScorchingDemon ") }
+            val launch = projectiles.firstOrNull { it.text.startsWith("gfx=${OsrsGfx.SCORCHING_BOW_PROJECTILE} ") }
+            // Correlate sound and graphics with the special's launch, not any later attack during its burn.
+            val launchWindow = launch?.let { it.cycle..it.cycle + 1 } ?: IntRange.EMPTY
+            val out = run.recording.of("C1", "out").filter { it.cycle in launchWindow }
+            val targetOut = run.recording.of("ScorchingDemon", "out").filter { it.cycle in launchWindow }
+            val sounds = run.recording.of("C1", "msg").filter { it.cycle in launchWindow && it.text.startsWith("SynthSoundMessage(") }
+            run.expectTrue(entry, "server: bow animation", animation >= 0 && out.any { it.text.startsWith("anim id=$animation ") }, out.filter { it.text.startsWith("anim ") }.toString())
+            run.expectTrue(entry, "server: special launch GFX", out.any { it.text.startsWith("gfx id=${OsrsGfx.SCORCHING_BOW_SPECIAL_ATTACK} ") }, out.filter { it.text.startsWith("gfx ") }.toString())
+            run.expectTrue(entry, "server: special projectile", launch != null, projectiles.toString())
+            run.expectTrue(entry, "server: special impact GFX", targetOut.any { it.text.startsWith("gfx id=${OsrsGfx.SCORCHING_BOW_IMPACT} ") }, targetOut.filter { it.text.startsWith("gfx ") }.toString())
+            run.check(entry, "server: bow sound packets (ID ${Sfx.SHORTBOW})", sounds.count { it.text.startsWith("SynthSoundMessage(sound=${Sfx.SHORTBOW},") }, "local shortbow sample" to 1)
+            run.expectTrue(entry, "cache: bow sound ID", world.soundExists(Sfx.SHORTBOW), "synth/vorbis sound ${Sfx.SHORTBOW}")
+            run.notTested(entry, "client audio playback", "headless scenario records sound packets")
+        } finally {
+            run.remove(demon)
+            attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, autoRetaliate)
+        }
+
+        control.moveTo(targetTile)
+        wait(1)
+        val controlFrom = world.currentCycle
+        val controlAmmo = attacker.equipment[13]?.amount
+        // A rejected special can be followed by a normal attack. Isolate the special handler's own costs on the control.
+        AttackTab.setEnergy(attacker, 100)
+        val outcome = SpecialAttacks.perform(attacker, control, world)
+        run.check(entry, "non-demon: special refused", outcome, "rejected special" to SpecialAttacks.Outcome.FAILED)
+        wait(24)
+        val messages = run.recording.of("C1", "msg").filter { it.cycle >= controlFrom }
+        run.expectTrue(entry, "non-demon: refusal message", messages.any { ScorchingBow.NOT_DEMON_MESSAGE in it.text }, messages.filter { it.text.startsWith("MessageGameMessage") }.toString())
+        run.check(entry, "non-demon: energy kept", AttackTab.getEnergy(attacker), "rejected special" to 100)
+        run.check(entry, "non-demon: ammo kept", attacker.equipment[13]?.amount, "rejected special" to controlAmmo)
+        run.check(entry, "non-demon: burn hits", hitEvents(run, "CD", controlFrom).count { it.second == HitType.BURN.id }, "rejected special" to 0)
+    }
 
     private suspend fun QueueTask.eatDelay(
         run: Conformance.Run,

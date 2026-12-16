@@ -1,0 +1,34 @@
+NAAM venator-client
+SPELER teamtest2
+SETUP as teamtest2 traces gear stop
+SETUP as teamtest2 clearspawns
+SETUP as teamtest2 tele 3226 3230 0
+SETUP as teamtest2 master
+SETUP as teamtest2 empty all
+SETUP as teamtest2 item 23019 1
+SETUP as teamtest2 item 23026 20
+SETUP as teamtest2 item 11212 30
+KLIK knop 548 133
+KLIK item 23019 :: Examine
+FOTO venator-uncharged
+KLIK item 23026 :: Use
+KLIK item 23019 | event:Ancient essence: 20 | 8
+KLIK item 23018 :: Check | event:Ancient essence: 20 | 8
+FOTO venator-check
+STAP trace start | as teamtest2 traces gear start | event:Gear trace active | 8
+# Check tekent ook een Venator in het chatvenster. Klik Wield op de boog in inventarisslot 0.
+KLIK knop 679 0 0 :: Wield
+KLIK item 11212 :: Wield
+STAP gedragen | teststate teamtest2 | reply:worn=.*3:23018 | 8
+SETUP as teamtest2 tele 3235 3221 0
+SETUP as teamtest2 npc 110 0
+SETUP as teamtest2 tele 3232 3221 0
+WACHT 1
+KLIK knop 548 129
+FOTO venator-attack-tab
+KLIK npc Fire giant :: Attack
+FOTO venator-attack-a
+FOTO venator-attack-b
+FOTO venator-attack-c
+STAP trace bewaren | as teamtest2 traces gear stop | event:Gear trace saved | 8
+SETUP as teamtest2 clearspawns

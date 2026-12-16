@@ -84,16 +84,23 @@ object MageArena {
 
     fun completed(player: Player): Boolean = player.attr[COMPLETED_MAGE_ARENA] == true
     fun canStart(player: Player): Boolean = !completed(player) && player.skills.getMaxLevel(Skills.MAGIC) >= 60
+
+    fun claimCape(player: Player, cape: Int): Boolean {
+        if (!completed(player) || cape !in STAFF_BY_CAPE || !player.inventory.add(cape).hasSucceeded()) return false
+        player.attr[prayedAtStatue] = true
+        return true
+    }
+
     fun active(player: Player): Npc? = player.attr[ACTIVE]?.get()?.takeIf { it.isSpawned() && it.isAlive() }
     fun ownsDuelNpc(player: Player, npc: Npc): Boolean = npc.owner === player && npc.attr[DUEL_FORM] != null
 
-    /** In (or entering) their own Kolodion duel: battle mages do not acquire them (Kolodion engages at once in OSRS). */
-    fun dueling(player: Player): Boolean = active(player) != null || player.attr[PENDING] == true
+    /** Keep battle mages out of the duel through the death animation that precedes each transformation. */
+    fun dueling(player: Player): Boolean = player.attr[ACTIVE]?.get()?.isSpawned() == true || player.attr[PENDING] == true
 
     /** Progress is saved at each transformation, including across retreat, death and logout. */
     fun start(player: Player): Boolean {
         if (!canStart(player)) return false
-        if (active(player) != null) return false
+        if (dueling(player)) return false
         if (!player.attr.has(FORM)) {
             player.attr[FORM] = 0
             player.announceQuestStart(NAME)

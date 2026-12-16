@@ -13,7 +13,7 @@ class UnavailableAreasTests {
     @Test
     fun `the text is the owner's line`() {
         assertEquals("This area is not available yet.", UnavailableAreas.MESSAGE)
-        assertTrue(20226 in UnavailableAreas.LOCS && 26017 in UnavailableAreas.LOCS)
+        assertTrue(20226 in UnavailableAreas.LOCS && 26017 in UnavailableAreas.LOCS && 11309 in UnavailableAreas.LOCS)
     }
 
     @Test

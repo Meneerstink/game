@@ -551,9 +551,16 @@ class NexPullFightTests {
     /** The phase's minion dies (the plugin's on_npc_death hook): Nex switches to the next element. */
     private fun nextPhase() {
         val index = NexEncounter.phase.ordinal
-        NexEncounter.minions[index]?.let { if (it.isSpawned()) world.remove(it) }
-        NexEncounter.onMinionDeath(index)
-        tick(3)
+        checkNotNull(NexEncounter.nex).setCurrentLifepoints(NexEncounter.phaseFloor(NexEncounter.phase))
+        NexEncounter.cycle()
+        check(NexEncounter.awaitingMinion)
+        val minion = checkNotNull(NexEncounter.minions[index])
+        minion.hit(minion.getCurrentLifepoints(), gg.rsmod.plugins.api.HitType.REGULAR_HIT)
+        repeat(15) {
+            tick(1)
+            if (NexEncounter.phase.ordinal != index) return
+        }
+        error("Nex did not switch phase after ${minion.id} died")
     }
 
     /** A player walks into the arena; the arena timer (on_login) registers him and the fight starts. */

@@ -88,11 +88,11 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         player.timers[POINTS_TIMER] = 2
     }
 
-    private fun layout(player: Player, component: Int, x: Int, y: Int, w: Int, h: Int,
+    /** [main] = the window of this store or its copy for the sigils ([SigilStoreUi]). */
+    internal fun layout(player: Player, main: Int, component: Int, x: Int, y: Int, w: Int, h: Int,
                        wm: Int = 0, hm: Int = 0, xm: Int = 0, ym: Int = 0) {
-        val view = player.attr[VIEW] ?: return
         val script = Dmm2Ids.script(W.LAYOUT_SOURCE) ?: return
-        player.runClientScript(script,(view.main shl 16) or component,x,y,w,h,wm,hm,xm,ym)
+        player.runClientScript(script,(main shl 16) or component,x,y,w,h,wm,hm,xm,ym)
     }
 
     /**
@@ -101,58 +101,62 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
      * the buttons 44 px at a 48 px pitch (4..192); expanded keeps Desktop7245's 51 px at 55. Each button's 8-slice frame + label are its
      * 9 children 156 + 9*i (Dmm2WindowPort.button: corners, sides, then the label) and are resized with it.
      */
-    private fun buyButtons(player: Player, expanded: Boolean) {
+    private fun buyButtons(player: Player, main: Int, expanded: Boolean) {
         val width = if (expanded) 51 else 44
         val pitch = if (expanded) 55 else 48
         val height = 18
-        layout(player, 24, 0, 0, if (expanded) 225 else 200, 44, 0, 0, 1, 0)
+        layout(player, main, 24, 0, 0, if (expanded) 225 else 200, 44, 0, 0, 1, 0)
         (0 until 4).forEach { i ->
-            layout(player, 26 + i, 4 + i * pitch, 26, width, height)
+            layout(player, main, 26 + i, 4 + i * pitch, 26, width, height)
             val first = 156 + i * 9
             listOf(intArrayOf(0, 0, 9, 9), intArrayOf(width - 9, 0, 9, 9), intArrayOf(0, height - 9, 9, 9),
                 intArrayOf(width - 9, height - 9, 9, 9), intArrayOf(0, 9, 9, height - 18), intArrayOf(9, 0, width - 18, 9),
                 intArrayOf(width - 9, 9, 9, height - 18), intArrayOf(9, height - 9, width - 18, 9)).forEachIndexed { k, r ->
-                layout(player, first + k, r[0], r[1], r[2].coerceAtLeast(0), r[3].coerceAtLeast(0))
+                layout(player, main, first + k, r[0], r[1], r[2].coerceAtLeast(0), r[3].coerceAtLeast(0))
             }
         }
     }
 
     private fun applyLayout(player: Player) {
         val view = player.attr[VIEW] ?: return
-        val expanded = view.expanded
+        frameLayout(player, view.main, view.expanded)
+        PRODUCTS.indices.forEach { index ->
+            W.cardLayout(view.expanded,index).forEachIndexed { child, r ->
+                layout(player,view.main,W.REWARD_FIRST+index*W.REWARD_STRIDE+child,r.x,r.y,r.w,r.h)
+            }
+            player.setComponentHidden(view.main,W.REWARD_FIRST+index*W.REWARD_STRIDE+11,view.expanded)
+        }
+        scroll(player,view.main,38,39,if (view.expanded) 53 else 311)
+    }
+
+    /** Everything around the cards: filter row, info pane, points box, buttons and the view icon. */
+    internal fun frameLayout(player: Player, main: Int, expanded: Boolean) {
         // Desktop7142: normal uses V23=200; expanded V23=-6,V26=12,V27=29.
-        layout(player,10,6,6,if (expanded) 12 else 218,20,1,0)
-        layout(player,13,0,0,if (expanded) 200 else 26,0,if (expanded) 0 else 1,1)
-        layout(player,15,6,6,if (expanded) 12 else 218,38,1,1,0,2)
-        if (expanded) layout(player,9,0,0,0,0,1,1)
-        else layout(player,9,12,35,200,53,0,1,2,0)
-        layout(player,21,0,if (expanded) 41 else 0,if (expanded) 24 else 0,if (expanded) 153 else 100,1,1,1,0)
-        layout(player,22,0,if (expanded) 62 else 50,if (expanded) 24 else 0,44,1,0,1,2)
-        layout(player,23,0,if (expanded) 12 else 0,if (expanded) 24 else 0,44,1,0,1,2)
-        buyButtons(player, expanded)
+        layout(player,main,10,6,6,if (expanded) 12 else 218,20,1,0)
+        layout(player,main,13,0,0,if (expanded) 200 else 26,0,if (expanded) 0 else 1,1)
+        layout(player,main,15,6,6,if (expanded) 12 else 218,38,1,1,0,2)
+        if (expanded) layout(player,main,9,0,0,0,0,1,1)
+        else layout(player,main,9,12,35,200,53,0,1,2,0)
+        layout(player,main,21,0,if (expanded) 41 else 0,if (expanded) 24 else 0,if (expanded) 153 else 100,1,1,1,0)
+        layout(player,main,22,0,if (expanded) 62 else 50,if (expanded) 24 else 0,44,1,0,1,2)
+        layout(player,main,23,0,if (expanded) 12 else 0,if (expanded) 24 else 0,44,1,0,1,2)
+        buyButtons(player, main, expanded)
         // SPELER-20261204-4: 'Welcome to the Deadman' is 163 px in b12; at width-20 (161) it wrapped to 3 lines and the first line rose
         // over the pane's top edge (owner photo 19:34). OSRS shows 2 lines (reward-store.png): 4 px margins give 173.
-        layout(player,W.REWARD_INFO_TITLE,4,10,8,32,1,0)
+        layout(player,main,W.REWARD_INFO_TITLE,4,10,8,32,1,0)
         // SPELER-20261204-4 (testclient 21:03): stock/cost were width-50 at x 0 = 25 px left of the pane's centre, and
         // "12,000 Deadman Points" (135 px) wrapped to a third line against the bottom; the same 10 px margins as the help text.
-        layout(player,W.REWARD_INFO_STOCK,10,85,20,18,1,0)
-        layout(player,W.REWARD_INFO_COST,10,107,20,36,1,0)
-        layout(player,W.REWARD_INFO_TEXT,10,52,20,300,1,0)
-        layout(player,W.REWARD_INFO_ITEM,if (expanded) 200 else 72,48,36,32)
-        PRODUCTS.indices.forEach { index ->
-            W.cardLayout(expanded,index).forEachIndexed { child, r ->
-                layout(player,W.REWARD_FIRST+index*W.REWARD_STRIDE+child,r.x,r.y,r.w,r.h)
-            }
-            player.setComponentHidden(view.main,W.REWARD_FIRST+index*W.REWARD_STRIDE+11,expanded)
-        }
-        player.setComponentHidden(view.main,14,!expanded)
-        player.setComponentHidden(view.main,12,!expanded) // source7142: Help exists only in the small-card layout
+        layout(player,main,W.REWARD_INFO_STOCK,10,85,20,18,1,0)
+        layout(player,main,W.REWARD_INFO_COST,10,107,20,36,1,0)
+        layout(player,main,W.REWARD_INFO_TEXT,10,52,20,300,1,0)
+        layout(player,main,W.REWARD_INFO_ITEM,if (expanded) 200 else 72,48,36,32)
+        player.setComponentHidden(main,14,!expanded)
+        player.setComponentHidden(main,12,!expanded) // source7142: Help exists only in the small-card layout
         val control = Dmm2Ids.script(W.CONTROL_SOURCE)
         Dmm2Ids.sprite(if (expanded) 4737 else 4735)?.let { sprite ->
-            if (control != null) player.runClientScript(control,(view.main shl 16) or 11,(view.main shl 16) or W.VIEW_ICON,
+            if (control != null) player.runClientScript(control,(main shl 16) or 11,(main shl 16) or W.VIEW_ICON,
                 sprite,if (expanded) "Expand" else "Compact")
         }
-        scroll(player,view.main,38,39,if (expanded) 53 else 311)
     }
 
     fun toggleView(player: Player) {

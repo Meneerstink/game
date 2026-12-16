@@ -1,0 +1,40 @@
+# Solo Bandos door: public access, fee confirmation, private boss room and altar exit.
+NAAM AANVUL-GWD-PRIVATE-CHAMBER
+SPELER a
+SETUP as ${SPELER} empty all
+SETUP npcdel 2869 5358 22
+SETUP as ${SPELER} setlvl constitution 99
+STAP start-outside-dungeon | tp ${SPELER} 3164 3495 0 | state:@3164,3495,0 | 10
+STAP public-door | tp ${SPELER} 2863 5354 2 | state:@2863,5354,2 | 10
+SETUP gwdkc ${SPELER} bandos 39
+KLIK object Big door :: Open | event:You don't have enough kills | 10
+SETUP gwdkc ${SPELER} bandos 40
+SETUP as ${SPELER} item 995 149999
+KLIK object Big door :: Open | event:iftext .*Open \(private\) | 10
+CONTROLE venster 230
+FOTO 1-room-choice
+KLIK tekst Open (private) | event:iftext .*Pay 150,000 coins | 10
+CONTROLE venster 228
+KLIK tekst Pay 150,000 coins | event:You need 150,000 coins in your inventory | 10
+STAP short-coins | teststate ${SPELER} | state:@2863,5354,2 .*995 x149999\b | 8
+SETUP as ${SPELER} item 995 2
+KLIK object Big door :: Open | event:iftext .*Open \(private\) | 10
+KLIK tekst Open (private) | event:iftext .*Pay 150,000 coins | 10
+FOTO 2-rent-confirmation
+KLIK tekst Cancel
+STAP cancelled-rent | teststate ${SPELER} | state:@2863,5354,2 .*995 x150001\b | 8
+KLIK object Big door :: Open | event:iftext .*Open \(private\) | 10
+KLIK tekst Open (private) | event:iftext .*Pay 150,000 coins | 10
+KLIK tekst Pay 150,000 coins
+STAP private-door | teststate ${SPELER} | state:@[6-9]\d{3},\d+,2 .*995 x1\b | 12
+STAP private-general | nearnpcs ${SPELER} 12 | reply:6260# | 10
+CONTROLE venster 601
+FOTO 3-private-bandos
+CONTROLE lopen object Bandos altar :: Teleport | reply:afstand
+STAP back-outside | teststate ${SPELER} | state:@2863,5354,2 .*995 x1\b | 10
+KLIK object Big door :: Open | event:You don't have enough kills | 10
+SETUP gwdkc ${SPELER} bandos 40
+KLIK object Big door :: Open | event:iftext .*Open \(normal\) | 10
+KLIK tekst Open (normal)
+STAP public-room | teststate ${SPELER} | state:@2864,5354,2 .*995 x1\b | 10
+FOTO 4-public-bandos

@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.quests.foundation.QuestBrackets
 import gg.rsmod.plugins.content.quests.foundation.QuestChoices
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
+import gg.rsmod.plugins.content.quests.foundation.bracket.GoblinDiplomacy
 import gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster
 
 /**
@@ -107,12 +108,13 @@ object QuestStatus {
         gg.rsmod.plugins.content.areas.wilderness.MageArenaII.migrate(player)
         // N462 owner E2: the old always-complete Beneath Cursed Sands entry stays completed (once, before anything reads it).
         BeneathCursedSands.migrate(player)
+        GoblinDiplomacy.migrate(player)
         if (QuestChoices.isLegacy(player)) QuestChoices.applyLegacy(player)
         // DMM-ARMAGEDDON D7: the short quests of every reached bracket (idempotent).
         QuestBrackets.ensure(player)
         sync(player)
         QuestBrackets.openChoices(player).firstOrNull()?.let {
-            player.message("<col=ef1020>You can still unlock a storyline of the ${it.bracket.label} bracket at the Quest Guide.</col>")
+            player.message("<col=ef1020>You can still unlock a storyline of the ${it.bracket.label} bracket: click the bracket in your quest list.</col>")
         }
         // N501: a finished Desert Treasure II without the Ring of shadows anywhere gets it once.
         gg.rsmod.plugins.content.quests.foundation.RingOfShadowsReclaim.onLogin(player)

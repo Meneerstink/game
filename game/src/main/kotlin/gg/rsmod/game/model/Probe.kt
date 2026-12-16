@@ -1,10 +1,14 @@
 package gg.rsmod.game.model
 
+import gg.rsmod.game.action.ObjectPathAction
+import gg.rsmod.game.action.PawnPathAction
 import gg.rsmod.game.message.Message
 import gg.rsmod.game.model.entity.AreaSound
+import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.Projectile
+import gg.rsmod.game.model.path.Route
 import gg.rsmod.game.sync.block.UpdateBlockType
 
 /**
@@ -83,6 +87,31 @@ object Probe {
             "lock" to pawn.lock.name,
             "facing" to pawn.lastFacingDirection.name,
         )
+
+    data class RoutePlan(val target: Tile, val width: Int, val length: Int, val distance: Int?)
+
+    fun routePlan(pawn: Pawn, target: Pawn, range: Int): RoutePlan =
+        RoutePlan(target.tile, target.getSize(), target.getSize(), routeDistance(pawn.tile, PawnPathAction.planRoute(pawn, target, range, range > 2)))
+
+    fun routePlan(pawn: Pawn, target: GameObject): RoutePlan {
+        val plan = ObjectPathAction.planRoute(pawn, target, null)
+        return RoutePlan(plan.tile, plan.width.coerceAtLeast(1), plan.length.coerceAtLeast(1), routeDistance(pawn.tile, plan.route))
+    }
+
+    private fun routeDistance(start: Tile, route: Route): Int? {
+        if (!route.success) return null
+        var from = start
+        return route.path.sumOf { to ->
+            val distance = maxOf(kotlin.math.abs(to.x - from.x), kotlin.math.abs(to.z - from.z))
+            from = to
+            distance
+        }
+    }
+
+    fun movementSteps(pawn: Pawn): Int {
+        val steps = pawn.steps ?: return 0
+        return listOfNotNull(steps.walkDirection, steps.runDirection).size
+    }
 
     /**
      * Everything [pawn] sends this cycle, one entry per block, plus its true (server) tile and the steps it took: the block

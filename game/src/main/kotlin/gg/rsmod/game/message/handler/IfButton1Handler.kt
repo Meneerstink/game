@@ -197,7 +197,7 @@ class IfButton1Handler : MessageHandler<IfButtonMessage> {
             }
 
             if (option == 8) {
-                world.sendExamine(client, item.id, ExamineEntityType.ITEM)
+                world.sendExamine(client, item.id, ExamineEntityType.ITEM, item.amount)
                 return
             }
 

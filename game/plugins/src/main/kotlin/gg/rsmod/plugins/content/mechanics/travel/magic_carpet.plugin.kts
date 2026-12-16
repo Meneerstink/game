@@ -58,6 +58,7 @@ val UZER = Station("uzer", intArrayOf(2295, 2296), Tile(3469, 3113), Tile(3469, 
 val POLL_SOUTH = Station("south_pollnivneach", intArrayOf(Npcs.RUG_MERCHANT_2293), Tile(3351, 2942), Tile(3351, 2943), listOf(Tile(3351, 2939)), emptyList(), Tile(3352, 2941))
 val SOPHANEM = Station("sophanem", intArrayOf(Npcs.RUG_MERCHANT_2298, 2297), Tile(3285, 2813), Tile(3285, 2814), listOf(Tile(3285, 2816), Tile(3289, 2820)), listOf(Tile(3289, 2817), Tile(3288, 2813)), Tile(3286, 2813))
 val NARDAH = Station("nardah", intArrayOf(Npcs.RUG_MERCHANT_3020), Tile(3401, 2916), Tile(3402, 2916), listOf(Tile(3400, 2916), Tile(3393, 2915)), listOf(Tile(3396, 2915), Tile(3399, 2915)), Tile(3402, 2916))
+val COLONY = Station("monkey_colony", intArrayOf(MonkeyColonyCarpet.MERCHANT), MonkeyColonyCarpet.departure, Tile(3229, 2988), emptyList(), emptyList(), Tile(3229, 2988))
 
 fun golem(player: Player) = QuestStatus.isCompleted(player, "The Golem")
 
@@ -78,6 +79,12 @@ fun routes(player: Player, from: Station): List<Pair<String, Station>> =
                 if (ilh(player)) "I want to travel to Sophanem." to SOPHANEM else null,
             )
         UZER, BEDABIN, POLL_NORTH -> listOf("I want to travel to Shantay Pass." to SHANTAY)
+        COLONY -> MonkeyColonyCarpet.destinations(player).map { destination ->
+            destination.option to when (destination) {
+                MonkeyColonyCarpet.Destination.SHANTAY_PASS -> SHANTAY
+                MonkeyColonyCarpet.Destination.SOUTH_POLLNIVNEACH -> POLL_SOUTH
+            }
+        }
         else -> listOf("I want to travel to Pollnivneach." to POLL_SOUTH)
     }
 
@@ -87,6 +94,10 @@ val STATIONS = listOf(SHANTAY, BEDABIN, POLL_NORTH, UZER, POLL_SOUTH, SOPHANEM, 
 suspend fun QueueTask.travelMenu(station: Any, npcId: Int) {
     station as Station
     val list = routes(player, station)
+    if (station == COLONY && list.isEmpty()) {
+        player.message("You need to complete Do No Evil to use this carpet.")
+        return
+    }
     val endText = if (station == SHANTAY || (station == POLL_SOUTH && ilh(player))) "I don't want to travel to any of those places." else "Actually, I've changed my mind."
     val pick = options(*(list.map { it.first } + endText).toTypedArray(), title = "Where do you wish to travel?")
     if (pick < 1 || pick > list.size) return
@@ -265,4 +276,11 @@ STATIONS.forEach { station ->
             player.queue { talk(station, npcId) }
         }
     }
+}
+
+// The option belongs to the visible transform, not the spawn's hidden base definition (13237).
+on_login { MonkeyColonyCarpet.showUnlockedMerchant(player) }
+
+on_npc_option(npc = MonkeyColonyCarpet.MERCHANT, option = "Travel") {
+    player.queue { travelMenu(COLONY, MonkeyColonyCarpet.MERCHANT) }
 }

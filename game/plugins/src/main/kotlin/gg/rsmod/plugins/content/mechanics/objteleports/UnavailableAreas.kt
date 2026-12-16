@@ -8,6 +8,7 @@ import gg.rsmod.plugins.api.cfg.Objs
  * data_osrs transports) lies in a map square or minigame we do not have. The op stays, the player gets this line and stays put.
  *  - 20226 Barbarian Outpost ladder -> Barbarian Assault lobby 2593,5261 (no minigame, no return ladder 20227 in the 667 map)
  *  - 26017 Seers' Village courthouse stairs -> the trial instance 1821,4271 (King's Ransom; no safe return yet)
+ *  - 11309 ship's ladder at Mos Le'Harmless 3678,2948,1 -> the lower deck 3677,2948,0 (only water in the 667 map)
  * When an area is imported, its row moves to the object-teleport table and leaves this list.
  */
 object UnavailableAreas {
@@ -17,5 +18,6 @@ object UnavailableAreas {
     val LOCS: Map<Int, String> = linkedMapOf(
         Objs.LADDER_20226 to "climb-down",
         Objs.STAIRS_26017 to "climb-down",
+        Objs.SHIPS_LADDER_11309 to "climb-down",
     )
 }

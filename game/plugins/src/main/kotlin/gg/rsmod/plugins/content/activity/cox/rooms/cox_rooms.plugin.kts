@@ -12,6 +12,11 @@ import gg.rsmod.plugins.content.combat.dealHit
  */
 CoxRooms.DRIVEN_OSRS.mapNotNull(CoxIds::npc).distinct().forEach { id -> on_npc_combat(npc = id) { } }
 
+// HERCONTROLE-COX/24: the OSRS boss HP HUD (interface 303) for the raid bosses OSRS shows it for.
+gg.rsmod.plugins.content.mechanics.hud.BossHpHud.providers += { p ->
+    CoxRaids.raidAt(p.tile)?.let { raid -> CoxRooms.rooms(raid).firstOrNull { it.contains(p.tile) }?.hpHud(p) }
+}
+
 /** Skeletal Mystics' portals (tsps rsprox: 49996 Travel-End, 49997 Travel / Travel-End / Travel-Start, 49998 Travel-Start). */
 fun mysticsRoom(p: gg.rsmod.game.model.entity.Player): MysticsRoom? =
     CoxRaids.raidAt(p.tile)?.let { raid -> CoxRooms.rooms(raid).filterIsInstance<MysticsRoom>().firstOrNull { it.contains(p.tile) } }

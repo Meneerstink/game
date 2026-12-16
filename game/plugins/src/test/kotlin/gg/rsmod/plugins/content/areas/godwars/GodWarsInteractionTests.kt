@@ -1,7 +1,11 @@
 package gg.rsmod.plugins.content.areas.godwars
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.testutil.BacklogBundleWorld
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -10,13 +14,56 @@ import kotlin.test.assertTrue
 
 class GodWarsInteractionTests {
     @Test
+    fun `every Zaros follower awards its OSRS base essence`() {
+        val awards = mapOf(
+            Npcs.ANCIENT_WARRIOR to 2, Npcs.ANCIENT_RANGER to 2,
+            Npcs.FUMUS to 2, Npcs.UMBRA to 2, Npcs.CRUOR to 2, Npcs.GLACIES to 2,
+            Npcs.BLOOD_REAVER to 3, Npcs.ANCIENT_MAGE to 5, Npcs.NEX to 5,
+        )
+        assertEquals(GodWars.God.ZAROS.npcs, awards.keys)
+        awards.forEach { (npc, essence) -> assertEquals(essence, ZarosEssence.base(npc), "NPC $npc") }
+        assertEquals(0, ZarosEssence.base(Npcs.SPIRITUAL_MAGE))
+    }
+
+    @Test
+    fun `Zaros equipment guarantees one bonus per five pieces and rolls for the remainder`() {
+        assertEquals(0, ZarosEssence.bonus(0) { error("No roll needed") })
+        assertEquals(1, ZarosEssence.bonus(2) { 39 })
+        assertEquals(0, ZarosEssence.bonus(2) { 40 })
+        assertEquals(1, ZarosEssence.bonus(5) { error("No roll needed") })
+        assertEquals(2, ZarosEssence.bonus(6) { 19 })
+        assertEquals(1, ZarosEssence.bonus(6) { 20 })
+        assertEquals(2, ZarosEssence.bonus(10) { error("No roll needed") })
+    }
+
+    @Test
+    fun `only worn Zaros equipment counts for the bonus`() {
+        val player = BacklogBundleWorld.player()
+        player.equipment[EquipmentType.WEAPON.id] = Item(Items.ANCIENT_MACE)
+        player.equipment[EquipmentType.HEAD.id] = Item(Items.ANCIENT_COIF)
+        player.equipment[EquipmentType.SHIELD.id] = Item(Items.DAMAGED_BOOK_19616)
+        player.inventory.add(Items.ANCIENT_CEREMONIAL_BOOTS, 1)
+        assertEquals(2, ZarosEssence.wearing(player))
+
+        player.equipment[EquipmentType.WEAPON.id] = Item(Items.ANCIENT_STAFF)
+        assertEquals(3, ZarosEssence.wearing(player))
+    }
+
+    @Test
     fun `unused altars allow first recharge without integer overflow`() {
         // RCV-011 Q-043-b: the world-cycle attribute became the persisted countdown ALTAR_RECHARGE_TIMER (no cycle
         // arithmetic left to overflow). A never-used altar has no running clock, so the first recharge is allowed;
         // a running clock refuses; the window stays 1000 ticks.
-        assertNull(GodWars.altarRefusal(prayerFull = false, recharging = false, underAttack = false))
-        assertEquals(GodWars.MSG_ALTAR_WAIT, GodWars.altarRefusal(prayerFull = false, recharging = true, underAttack = false))
+        assertNull(GodWars.altarRefusal(prayerFull = false, rechargeTicksLeft = 0, underAttack = false))
         assertEquals(1000, GodWars.ALTAR_RECHARGE_TICKS)
+    }
+
+    @Test
+    fun `altar reports the remaining cooldown rounded up to seconds`() {
+        assertEquals("The altar will recharge in 10:00.", GodWars.altarRefusal(false, 1000, false))
+        assertEquals("The altar will recharge in 9:59.", GodWars.altarRefusal(false, 998, false))
+        assertEquals("The altar will recharge in 1:01.", GodWars.altarRefusal(false, 101, false))
+        assertEquals("The altar will recharge in 0:01.", GodWars.altarRefusal(false, 1, false))
     }
 
     @Test

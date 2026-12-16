@@ -46,8 +46,7 @@ import kotlin.math.floor
  * - Reverting the bow to its seed: inactive bow + 250 shards at the singing bowl -> enhanced crystal weapon seed (the
  *   existing plain "Uncharge" stays a shard-losing discharge only, per the Wiki's "not recommended" framing).
  * SOURCE_GAP (not built, recorded): Bow of Faerdhinen (c)'s own Uncharge result (stated to stay charged permanently, so
- * discharging it is unstated); crystal/Elven-Clan armour recolouring via Lliann's Wares and the crystal of Meilyr revert
- * (needs colour-variant item ids this cache does not carry - not invented). "Non-monster sources" is read as: only NPC
+ * discharging it is unstated). The Elven Clan colours: [CrystalColours]. "Non-monster sources" is read as: only NPC
  * hits use armour charges.
  */
 object CrystalEquipment {
@@ -91,7 +90,7 @@ object CrystalEquipment {
      * "the body will revert to 3 crystal armour seeds"; legs 2, helm 1 (= [ARMOUR_CREATION] seeds). Was always 1 (body/legs lost seeds).
      */
     fun revertSeedCount(itemId: Int): Int =
-        ARMOUR.firstOrNull { itemId == it.active || itemId == it.inactive }?.let { ARMOUR_CREATION[it.active]?.seeds } ?: 1
+        (CrystalColours.BASE[itemId] ?: itemId).let { id -> ARMOUR.firstOrNull { id == it.active || id == it.inactive } }?.let { ARMOUR_CREATION[it.active]?.seeds } ?: 1
 
     fun isCrystalBow(weaponId: Int?): Boolean = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(weaponId)?.let { it in Bows.CRYSTAL_BOWS || it in BOWFA } == true
 

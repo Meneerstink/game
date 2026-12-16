@@ -236,10 +236,10 @@ spawn_npc(
 ) // Brine rat
 spawn_npc(
     npc = Npcs.BOULDER_3708,
-    x = 2692,
-    z = 10125,
+    x = 2691,
+    z = 10124,
     height = 0,
-    walkRadius = 5,
+    walkRadius = 0,
     direction = Direction.NORTH,
     static = false,
 ) // Boulder

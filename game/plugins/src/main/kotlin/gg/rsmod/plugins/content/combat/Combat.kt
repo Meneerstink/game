@@ -31,6 +31,7 @@ import gg.rsmod.plugins.content.combat.strategy.RangedCombatStrategy
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
+import gg.rsmod.plugins.content.mechanics.pvp.AttackRisk
 import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
 import gg.rsmod.plugins.content.mechanics.pvp.BossNpcs
 import gg.rsmod.plugins.content.mechanics.pvp.KillGrace
@@ -208,6 +209,7 @@ object Combat {
         }
         // S66 Sigil of the Feral Fighter: a remaining charge makes the next melee swing come after 1.2 seconds.
         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.feralAfterAttack(pawn)
+        gg.rsmod.game.model.GearTrace.event("ATTACK_DELAY", pawn, target) { "base=$attackDelay effective=${pawn.timers[ATTACK_DELAY]}" }
         // Granite maul homing: "for 5 ticks after attacking a target with any weapon" (GraniteMaul).
         pawn.attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE] = pawn.world.currentCycle
         target.timers[ACTIVE_COMBAT_TIMER] = 17 // 10,2 seconds
@@ -261,7 +263,7 @@ object Combat {
             if (target.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP) == 0) {
                 target.interruptQueues()
                 target.closeComponent(parent = 752, child = 13)
-                if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn)) {
+                if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn) && autoRetaliationAllowed(target, pawn)) {
                     target.attack(pawn, notifyRefusal = false) // auto-retaliate (never skulls: PvpSkull.isRetaliation)
                 }
             }
@@ -309,7 +311,8 @@ object Combat {
                 if (target.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP) == 0 &&
                     target.getCombatTarget() == null &&
                     !target.hasMoveDestination() &&
-                    gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn)
+                    gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn) &&
+                    autoRetaliationAllowed(target, pawn)
                 ) {
                     // OSRS Wiki "Auto Retaliate": "When a player is attacked, their attack delay is set to their current weapon's
                     // attack speed divided by two, rounded up, regardless of what it was prior." The retaliation used to swing on
@@ -322,6 +325,12 @@ object Combat {
                 }
             }
         }
+    }
+
+    private fun autoRetaliationAllowed(player: Player, target: Pawn): Boolean {
+        val refusal = AttackRisk.refusal(player, target) ?: return true
+        player.message(refusal)
+        return false
     }
 
     fun getNpcXpMultiplier(npc: Npc): Double {
@@ -684,6 +693,11 @@ object Combat {
                 if (!CityGuards.mayAttack(pawn, target)) {
                     return false
                 }
+            }
+            val refusal = AttackRisk.refusal(pawn, target)
+            if (refusal != null) {
+                if (pawn.world.plugins.notifyAttackRefusal) actingFor(pawn)?.message(refusal)
+                return false
             }
         }
         return true

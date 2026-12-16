@@ -1,0 +1,16 @@
+# Overgezet uit scenarios/rb/TANDWIEL-MENU-01.txt.
+# TANDWIEL-MENU-OPSCHONEN (Claude 10-12): VOOR-foto's van het tandwiel-menu (1258) en All Settings (261) + Chat Setup (982).
+# TL_SLOT=101 bash lib/rb_server.sh tl run scenarios/rb/TANDWIEL-MENU-01.txt
+NAAM TANDWIEL-MENU-01-OP-NAAM
+SPELER teamtest1
+SETUP as ${SPELER} closeall
+WACHT 2
+FOTO 01-start
+# Tandwiel-tab (667 fixed onderste rij)
+KLIK knop 548 104
+WACHT 1
+FOTO 02-tandwiel
+# All Settings-knop (onder in het paneel, 1258 y ~236)
+KLIK tekst All Settings
+WACHT 1
+FOTO 03-allsettings

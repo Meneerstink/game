@@ -19,8 +19,13 @@ GodWarsGenerals.installAttackHooks()
 
 GodWarsBodyguards.BY_GENERAL.keys.forEach { general ->
     on_npc_spawn(general) {
-        GodWarsBodyguards.missing(npc.id) { id -> world.npcs.any { it.id == id } }.forEach { guard ->
-            val bodyguard = Npc(guard.id, Tile(guard.x, guard.z, guard.height), world)
+        val source = GodWarsPrivateChambers.sourceTile(world, npc.spawnTile)
+        val dx = npc.spawnTile.x - source.x
+        val dz = npc.spawnTile.z - source.z
+        GodWarsBodyguards.missing(npc.id) { id ->
+            world.npcs.any { it.id == id && GodWarsBodyguards.sameRoom(npc, it) }
+        }.forEach { guard ->
+            val bodyguard = Npc(guard.id, Tile(guard.x + dx, guard.z + dz, guard.height), world)
             bodyguard.respawnOverride = false
             bodyguard.walkRadius = GodWarsBodyguards.WALK_RADIUS
             world.spawn(bodyguard)

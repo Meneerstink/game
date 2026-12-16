@@ -14,15 +14,15 @@ import gg.rsmod.plugins.api.cfg.Npcs
  * south-east "death and repair" (Death's Domain, Bob, a deposit box), south-west "skills" (the Skilling Basement, Max,
  * Kuradal, the Wise Old Man, Pikkupstix), north-west "PvP" (Skully, the Quartermaster, Perdu, the Breach Trader,
  * Mandrith), north-east "stores" (Loyalty, Donator and Deadman Store, Ava, Aleck) - and the quest start beside the south
- * entrance (Quest Guide, Archaeologist, Oneiromancer, Azzanadra). The arms of the carpet cross stay free. The first upper
+ * entrance (Archaeologist, Oneiromancer, Azzanadra). The arms of the carpet cross stay free. The first upper
  * floor (level 1) is the lounge with the thrones and King Narnode. The second upper floor (level 2, owner 2026-09-27: "bouw
  * een extra verdieping") has three rooms: the casino in the big middle room (four card tables, each with its dealer and a
  * gilded sign), a small west room for other npcs and a small east room; the staircases rise into the side rooms. The owner
  * rearranges the upper floors himself in developer mode.
  *
  * ONE SOURCE PER NPC. Every hall npc is posted by a single `npc_spawn` line of `data/world_edits.json` (so the owner moves
- * it himself in developer mode); no code spawns one. The exceptions own their npc for a reason: Skully and his Loot Chest
- * (SkullyRoster, the chest comes with him) and the Quest Guide (`data/cfg/new_player.yml`, the intro sends players to it).
+ * it himself in developer mode); no code spawns one. The exception owns its npc for a reason: Skully and his Loot Chest
+ * (SkullyRoster, the chest comes with him).
  */
 object GeHomeHall {
     /** Npc 11679 (cache "Shop assistant"), renamed "Quartermaster" in both caches (tx-20260922-141234). */

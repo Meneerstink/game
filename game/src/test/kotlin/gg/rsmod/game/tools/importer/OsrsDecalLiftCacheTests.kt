@@ -40,6 +40,38 @@ class OsrsDecalLiftCacheTests {
         assertNull(OsrsDecalLiftTool.liftAll(out), "a second lift finds nothing")
     }
 
+    /** A floor quad (priority 2) with a painted triangle (priority 3) at [height] above its plane; [colour] of that triangle. */
+    private fun floorWithDecal(
+        height: Int,
+        colour: Short,
+    ): ModelData {
+        val m = ModelData(7, 3, 0)
+        intArrayOf(0, 64, 64, 0, 20, 40, 30).copyInto(m.vertexX)
+        intArrayOf(0, 0, 64, 64, 20, 20, 40).copyInto(m.vertexY)
+        intArrayOf(0, 0, 0, 0, height, height, height).copyInto(m.vertexZ)
+        intArrayOf(0, 0, 4).copyInto(m.faceA); intArrayOf(1, 2, 5).copyInto(m.faceB); intArrayOf(2, 3, 6).copyInto(m.faceC)
+        shortArrayOf(100, 100, colour).copyInto(m.faceColour)
+        m.facePriority = byteArrayOf(2, 2, 3)
+        return m
+    }
+
+    @Test
+    fun `a map object's detail in exactly the plane of its floor comes two units forward and the floor stays`() {
+        val (out, lift) = assertNotNull(OsrsDecalLiftTool.liftAll(floorWithDecal(0, 900), OsrsDecalLiftTool.LOC_RULE))
+        assertEquals(1, lift.faces)
+        assertEquals(listOf(0, 0, 0, 0, 2, 2, 2), out.vertexZ.toList())
+        assertNull(OsrsDecalLiftTool.liftAll(out, OsrsDecalLiftTool.LOC_RULE), "a second run finds nothing")
+    }
+
+    @Test
+    fun `the map object rule leaves faces alone that do not share a plane, look the same or are invisible`() {
+        assertNull(OsrsDecalLiftTool.liftAll(floorWithDecal(1, 900), OsrsDecalLiftTool.LOC_RULE), "already in front")
+        assertNull(OsrsDecalLiftTool.liftAll(floorWithDecal(-5, 900), OsrsDecalLiftTool.LOC_RULE), "five units below: shape, not a shared plane")
+        assertNull(OsrsDecalLiftTool.liftAll(floorWithDecal(0, 100), OsrsDecalLiftTool.LOC_RULE), "same colour: nothing to see")
+        val hull = floorWithDecal(0, 900).also { it.faceAlpha = byteArrayOf(0, 0, 254.toByte()) }
+        assertNull(OsrsDecalLiftTool.liftAll(hull, OsrsDecalLiftTool.LOC_RULE), "invisible hull face")
+    }
+
     @Test
     fun `no imported OSRS item mesh still hides a liftable detail face`() {
         val models = OsrsDecalLiftTool.importedModels()

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.scrolls
 
 import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.ItemAttribute
@@ -8,6 +9,9 @@ import gg.rsmod.plugins.api.ext.*
 
 /** The pinned Gunnjorn and Lumbridge Guide transcripts; no automatic clue award on Solve. */
 object TreasureTrailPuzzleDialogue {
+    // One tile west of the OSRS marker, on open ground within the Guide's roaming area.
+    val lumbridgeGuideSpawn = Tile(3237, 3220)
+
     fun npcs(row: TreasureTrailStepCatalogue.Step): Set<Int> = row.existingNpcs +
         if (row.key == "Clue scroll (hard) - BLUE GRIM GUIDED") setOfNotNull(ClueNpcs.local(306)) else emptySet()
 

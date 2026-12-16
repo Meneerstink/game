@@ -51,6 +51,36 @@ import kotlin.test.assertTrue
  * [GrandExchangeInterface] / [GrandExchangeHistory]); layouts from the 667 cache.
  */
 class GrandExchangeOsrsButtonsTests {
+    @Test
+    fun `high buy prices are warned only after opting in and above exactly ten times the guide`() {
+        val player = mockk<Player>()
+        val attributes = AttributeMap()
+        every { player.attr } returns attributes
+        val offer = GeSelection(0, OfferType.BUY, price = 101, guide = 10)
+
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer))
+        attributes[GrandExchangeInterface.WARN_HIGH_BUY_PRICE] = true
+        assertNotNull(GrandExchangeInterface.guidePriceWarning(player, offer))
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer.copy(price = 100)))
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer.copy(guide = 0)))
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer.copy(price = Int.MAX_VALUE, guide = Int.MAX_VALUE)))
+    }
+
+    @Test
+    fun `low sell prices have an independent opt in and fractional guide thresholds are exact`() {
+        val player = mockk<Player>()
+        val attributes = AttributeMap()
+        every { player.attr } returns attributes
+        val offer = GeSelection(0, OfferType.SELL, price = 10, guide = 101)
+
+        attributes[GrandExchangeInterface.WARN_HIGH_BUY_PRICE] = true
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer))
+        attributes[GrandExchangeInterface.WARN_LOW_SELL_PRICE] = true
+        assertNotNull(GrandExchangeInterface.guidePriceWarning(player, offer))
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer.copy(guide = 100)))
+        assertNull(GrandExchangeInterface.guidePriceWarning(player, offer.copy(price = Int.MAX_VALUE)))
+    }
+
     private val sent = mutableListOf<Message>()
     private val serializer = mockk<PlayerSerializerService>(relaxed = true)
 

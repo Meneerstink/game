@@ -16,7 +16,7 @@ import kotlin.math.max
  * Sources (docs/n415/RESEARCH.md, dossier N415 14-11 20:2x):
  * - OSRS Wiki Enchanted_symbol / Mage_Arena_II: above-ground Wilderness only (underground message verbatim), hot/cold
  *   readings, "visibly shaking" = the follower appears and attacks, up to 16 damage that can kill, the god prompt is skipped
- *   when one god is left, followers rotate about every 45 minutes of Wilderness time and the player is told on the next use,
+ *   when one god is left, followers rotate about every 25 minutes of Wilderness time and the player is told on the next use,
  *   one follower per spawn place at a time, a defeated follower is not tracked again until the miniquest is complete.
  * - Wiki Map:God_followers_spawn_locations: the 17 centres below, radius 5.
  * - Temperature bands: RuneLite Quest Helper MageArenaTemperature (b9b9370: shaking 0-14 ... very cold 200+) and the
@@ -32,9 +32,9 @@ object MageArenaIITracking {
     )
     const val RADIUS = 5
     const val FOLLOWER_SIZE = 3
-    /** Wiki ~45 minutes: 250 steps of 18 Wilderness ticks (the recorded varbit 6062 starts at 250). */
+    /** Wiki Mage Arena II §Tracking and Quest Helper: 250 steps of 10 Wilderness ticks. */
     const val ROTATION_STEPS = 250
-    const val STEP_TICKS = 18
+    const val STEP_TICKS = 10
     const val MIN_DAMAGE = 8
     const val MAX_DAMAGE = 16
     const val SHAKING_BELOW = 15

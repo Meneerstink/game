@@ -1,5 +1,5 @@
 # New-player foundation (2026-09-26): XP rates, the AFK skill area under the Grand Exchange hall, the Summoning kit the
-# Quest Guide hands out once, the quest-choice npc and the Deadman Mode starter chest. The running server reads this file
+# Pikkupstix hands out once and the Deadman Mode starter chest. The running server reads this file
 # at boot (NewPlayerConfig); a value missing here falls back to the default written next to it.
 
 # N92 (owner 2026-10-17): the XP rate is the Deadman Annihilation tier (combat 10x/15x/15x/20x per combat bracket, skilling
@@ -18,7 +18,7 @@ afk_area:
   level_cap: 55
 
 summoning_kit:
-  # The Quest Guide hands every account this kit once, together with the Wolf Whistle completion. The amounts are
+  # Pikkupstix hands every account this kit once, together with the Wolf Whistle completion. The amounts are
   # computed from the plan below: pouches are infused level by level (each pouch's cache XP times
   # the account's own Annihilation XP rate) until target_level is reached, and each pouch needs its charm, its
   # spirit shards, one empty pouch and its tertiary. A plan row uses the pouch from its level until the next row starts.
@@ -28,17 +28,6 @@ summoning_kit:
     - { pouch: GRANITE_CRAB, from_level: 16 }
     - { pouch: BULL_ANT, from_level: 40 }
     - { pouch: SPIRIT_TERRORBIRD, from_level: 52 }
-
-choice_npc:
-  # The Quest Tutor offers the permanent quest choices, the Summoning kit and quest lamps.
-  # Change the id or the tile here to move or replace it (14482 = the quest-cape "Quest Guide", QuestGuideNpcTool;
-  # 949 = the plain cache one); facing is n, e, s or w.
-  # Owner 2026-09-30 (developer mode): west of the fountain, facing south.
-  npc: 14482
-  x: 3162
-  z: 3491
-  level: 0
-  facing: s
 
 starter_chest:
   # The Deadman Mode starter chest granted on first login (NewPlayerStart.grantStarterPack). item 23881 = OSRS item 22330 "Deadman

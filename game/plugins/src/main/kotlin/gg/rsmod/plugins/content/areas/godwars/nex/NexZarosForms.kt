@@ -15,8 +15,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
  * lasts 36 ticks and the first transform happens on the phase's first tick), `NexCombat.sendSoulSplit` heals only in
  * 13448, `Nex.handleIngoingHit` deflects melee in 13449, and `Nex.sendDeath` turns her into 13450.
  *
- * C4 (2026-10-21): WHEN the form switches is Darkan's rule now - every third Zaros attack (NexCombat.java:138-139, see
- * NexCombatScript.autoAttack); Novite's 36-tick timer is gone.
+ * OSRS Nex/Strategies: Soul Split on entry, then Deflect Melee and no curse, four auto-attacks each.
  *
  * SOURCE_BLOCKED (not ported): Novite's random 15776 ranged-deflect form (15776 is not a 667 npc) and its x1.23 damage
  * factor in the Zaros phase (no second source).
@@ -25,10 +24,7 @@ object NexZarosForms {
     val CYCLE = intArrayOf(Npcs.NEX, Npcs.NEX_13448, Npcs.NEX_13449)
     const val DEATH_FORM = Npcs.NEX_13450
 
-    fun next(form: Int): Int {
-        val index = CYCLE.indexOf(form)
-        return if (index < 0) CYCLE[1] else CYCLE[(index + 1) % CYCLE.size]
-    }
+    fun formAfterAttacks(completedAttacks: Int): Int = CYCLE[(completedAttacks / 4 + 1) % CYCLE.size]
 
     /** The overhead of [form], equal to its 667 cache headIcon; drives the server-side protection checks. */
     fun prayerIcon(form: Int): Int =

@@ -334,7 +334,9 @@ object N108InterfaceImportTool {
         const val ENTRIES = 50
         const val SLOT_FIRST = ENTRY_FIRST + ENTRIES * ENTRY_STRIDE
         const val SLOT_STRIDE = 3 // got, missing, count
-        const val SLOTS = 91
+        const val LEGACY_SLOTS = 91
+        // The imported hard clue page has 134 rewards (data/cfg/clue/collection-log.json).
+        const val SLOTS = 134
         const val COUNT = SLOT_FIRST + SLOTS * SLOT_STRIDE
 
         val CAT_X = intArrayOf(7, 105, 202, 300, 397)
@@ -381,7 +383,16 @@ object N108InterfaceImportTool {
             b.g(base + 1, C.CAT_X[i], 29, 1, "cl_cat_off_$w", hidden = i == 0)
             b.t(base + 2, C.CAT_X[i], 29, w, 20, 1, fonts.b12, ORANGE, names[i], alignX = 1, hidden = i != 0)
             b.t(base + 3, C.CAT_X[i], 29, w, 20, 1, fonts.p11, 0xA29680, names[i], alignX = 1, hidden = i == 0)
-            b.hit(base + 4, C.CAT_X[i], 29, w, 20, 1, "View")
+            // OSRS collection_hover_tab (2729) changes the inactive background while the tab is hovered.
+            val inactive = (LOG shl 16) or (base + 1)
+            b.add(
+                Comp(
+                    base + 4, TYPE_LAYER, C.CAT_X[i], 29, w, 20, 1,
+                    ops = listOf("View"),
+                    onMouseOver = listOf(TAB_HOVER_SCRIPT, inactive, spriteId("cl_cat_on_$w")),
+                    onMouseLeave = listOf(TAB_HOVER_SCRIPT, inactive, spriteId("cl_cat_off_$w")),
+                ),
+            )
         }
         b.layer(C.LIST, C.LIST_X, C.LIST_Y, C.LIST_W, C.LIST_H, 1)
         b.scrollbarFor(C.LIST_SCROLLBAR, C.LIST_X + C.LIST_W, C.LIST_Y, C.LIST_H, 1, LOG, C.LIST)
@@ -1090,9 +1101,17 @@ object N108InterfaceImportTool {
 
     // ================================================================== import
 
+    private const val TAB_HOVER_SCRIPT = 44
+    // Same native IF_SETGRAPHIC verified by the clue import (docs/CLUE/cache/hover.json).
+    private const val TAB_HOVER_SCRIPT_SHA1 = "31fa82b591efec6f85896573068371868d9dfd39"
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        if ("--collection-log-only" in args) {
+            patchCollectionLog(apply)
+            return
+        }
         val index = DeathsOfficeInterfaceImportTool.INDEX_INTERFACES
         val spritesIndex = DeathsOfficeInterfaceImportTool.INDEX_SPRITES
         val library = CacheLibrary(LootKeyInterfaceImportTool.TARGETS[0])
@@ -1168,6 +1187,57 @@ object N108InterfaceImportTool {
         val problems = transaction.verify()
         println("APPLIED ${applied.applied} skipped=${applied.skipped} journal=${applied.journalDir}")
         check(problems.isEmpty()) { "verify failed: $problems" }
+        println("VERIFY_OK transaction=${transaction.id}")
+    }
+
+    private fun patchCollectionLog(apply: Boolean) {
+        val targets = LootKeyInterfaceImportTool.TARGETS
+        targets.forEach { path ->
+            val cache = CacheLibrary(path)
+            try {
+                val script = requireNotNull(cache.data(12, TAB_HOVER_SCRIPT, 0)) { "Tab hover script missing in $path" }
+                check(CacheItemProbeTool.sha1(script) == TAB_HOVER_SCRIPT_SHA1) { "Unexpected tab hover script in $path" }
+            } finally {
+                cache.close()
+            }
+        }
+        val index = DeathsOfficeInterfaceImportTool.INDEX_INTERFACES
+        val cache = CacheLibrary(targets.first())
+        val mutations = try {
+            val tabs = (0 until C.CATS).map { C.cat(it) + 4 }.toSet()
+            val firstNewSlot = C.slot(C.LEGACY_SLOTS)
+            log(LootKeyInterfaceImportTool.fonts(cache)).filter { it.id in tabs || it.id >= firstNewSlot }.map { component ->
+                val before = cache.data(index, LOG, component.id)
+                val after = DeathsOfficeInterfaceImportTool.encode(component)
+                if (component.id in tabs) {
+                    val withoutHover = DeathsOfficeInterfaceImportTool.encode(
+                        component.copy(onMouseOver = emptyList(), onMouseLeave = emptyList()),
+                    )
+                    check(before != null && (before.contentEquals(withoutHover) || before.contentEquals(after))) {
+                        "Collection Log tab ${component.id} differs from the supported layout"
+                    }
+                } else {
+                    check(before == null || before.contentEquals(after)) {
+                        "Collection Log item component ${component.id} is already in use"
+                    }
+                }
+                check(component.id in tabs || before == null || before.contentEquals(after)) {
+                    "Collection Log slot component ${component.id} already exists with different content"
+                }
+                CacheMutation(index, LOG, component.id, after, "Collection Log component ${component.id}", expectedCurrentSha1 = before?.let(CacheItemProbeTool::sha1))
+            }
+        } finally {
+            cache.close()
+        }
+        val transaction = CacheTransaction(targets = targets, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        check(errors.isEmpty()) { "Collection Log preflight blocked: $errors" }
+        println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        if (!apply) return
+        transaction.apply(plan)
+        val problems = transaction.verify()
+        check(problems.isEmpty()) { "Collection Log verification failed: $problems" }
         println("VERIFY_OK transaction=${transaction.id}")
     }
 }

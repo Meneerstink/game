@@ -68,7 +68,7 @@ object SystemsSuite : Conformance.Suite {
         run: Conformance.Run,
         args: List<String>,
     ) {
-        val only = args.joinToString(" ").lowercase()
+        val only = args.filterNot { it == "bad-fixture" }.joinToString(" ").lowercase()
         suspend fun scenario(
             name: String,
             body: suspend QueueTask.() -> Unit,
@@ -87,7 +87,31 @@ object SystemsSuite : Conformance.Suite {
         scenario("burn") { burn(run, arena) }
         scenario("poison") { poison(run, arena) }
         scenario("venom") { venom(run, arena) }
-        scenario("eclipse") { eclipse(run, arena) }
+        scenario("eclipse") {
+            eclipse(run, arena)
+            with(EclipseGearProbe(run)) { probe(arena.transform(0, 8), negativeFixture = "bad-fixture" in args) }
+        }
+        scenario("dizana") {
+            with(QuiverGearProbe(run)) { probe(arena.transform(0, 8)) }
+        }
+        scenario("venator") {
+            with(VenatorGearProbe(run)) { probe(arena) }
+        }
+        scenario("darkbow") {
+            with(DarkBowGearProbe(run)) { probe(arena) }
+        }
+        scenario("snapshot") {
+            with(SnapshotGearProbe(run)) { probe(arena) }
+        }
+        scenario("dragon-dagger") {
+            with(MeleeSpecialGearProbe(run)) { dragonDagger(arena) }
+        }
+        scenario("armadyl-godsword") {
+            with(MeleeSpecialGearProbe(run)) { armadylGodsword(arena) }
+        }
+        scenario("void-ranger") {
+            with(VoidRangerGearProbe(run)) { probe(arena) }
+        }
         scenario("tentacle") { tentacle(run, arena) }
         scenario("colossal") { colossal(run, arena) }
         scenario("poh") { poh(run) }

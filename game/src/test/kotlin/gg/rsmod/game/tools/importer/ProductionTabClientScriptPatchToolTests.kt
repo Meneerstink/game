@@ -10,16 +10,30 @@ import kotlin.test.assertNotNull
 /**
  * [ProductionTabClientScriptPatchTool] against the real game cache, read-only: the patch touches only the
  * four spare-tab instructions of clientscript 1766, keeps the instruction count, decodes cleanly and is
- * idempotent (works whether or not the transaction has already been applied).
+ * idempotent. The approved tab design of 2026-12-11 (ClanAccountPolishTool) gave this button another icon and label since,
+ * so the test first puts the spare tab's original operands back.
  */
 class ProductionTabClientScriptPatchToolTests {
     private fun script(): ByteArray {
         val library = CacheLibrary(Paths.get("..", "data", "cache").toFile().toString())
         return try {
-            assertNotNull(library.data(ProductionTabClientScriptPatchTool.CLIENTSCRIPT_INDEX, ProductionTabClientScriptPatchTool.SCRIPT_ID, 0))
+            spareTab(assertNotNull(library.data(ProductionTabClientScriptPatchTool.CLIENTSCRIPT_INDEX, ProductionTabClientScriptPatchTool.SCRIPT_ID, 0)))
         } finally {
             library.close()
         }
+    }
+
+    /** The script as it was before this tool: the Production sprite and label on both panes. */
+    private fun spareTab(current: ByteArray): ByteArray {
+        val editor = ClientScriptEditor.decode(current)
+        listOf(460, 463).forEach { editor.code[it].int = ProductionTabClientScriptPatchTool.OLD_SPRITE }
+        listOf(467, 471).forEach { i ->
+            val old = editor.code[i]
+            assertEquals(3, old.opcode, "instruction $i is not the tab's label")
+            editor.code[i] = ClientScriptEditor.Ins(3, string = ProductionTabClientScriptPatchTool.OLD_LABEL)
+            editor.retarget(old, editor.code[i])
+        }
+        return editor.encode()
     }
 
     @Test
@@ -38,8 +52,7 @@ class ProductionTabClientScriptPatchToolTests {
         val changed = before.indices.filter { i ->
             before[i].opcode != after[i].opcode || before[i].intOperand != after[i].intOperand || before[i].stringOperand != after[i].stringOperand
         }
-        val expectedChanged = if (before[460].intOperand == ProductionTabClientScriptPatchTool.NEW_SPRITE) emptyList() else listOf(460, 463, 467, 471)
-        assertEquals(expectedChanged, changed)
+        assertEquals(listOf(460, 463, 467, 471), changed)
 
         assertContentEquals(patched, ProductionTabClientScriptPatchTool.patch(patched))
     }

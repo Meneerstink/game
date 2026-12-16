@@ -1,0 +1,66 @@
+# Leg de donkere stroken vast op 3357,2714 bij pitch 128 en vergelijk met de hogere camerahoeken.
+NAAM nacht-b-necropolis-camera
+SPELER teamtest1
+SETUP as ${SPELER} tele 3357 2714 0
+WACHT 5
+HOOK zoom 896
+HOOK detail gl
+WACHT 4
+STAP Camera gl noord pitch 128 | as ${SPELER} camangle 128 0 | reply:handled=true
+WACHT 1
+FOTO gl-p0-noord-128
+STAP Camera gl noord pitch 180 | as ${SPELER} camangle 180 0 | reply:handled=true
+WACHT 1
+FOTO gl-p0-noord-180
+STAP Camera gl noord pitch 256 | as ${SPELER} camangle 256 0 | reply:handled=true
+WACHT 1
+FOTO gl-p0-noord-256
+STAP Camera gl noord pitch 320 | as ${SPELER} camangle 320 0 | reply:handled=true
+WACHT 1
+FOTO gl-p0-noord-320
+STAP Camera gl noord pitch 370 | as ${SPELER} camangle 370 0 | reply:handled=true
+WACHT 1
+FOTO gl-p0-noord-370
+STAP Camera gl yaw 24 | as ${SPELER} camangle 256 24 | reply:handled=true
+WACHT 1
+FOTO gl-p0-pitch256-yaw-24
+STAP Camera gl yaw 512 | as ${SPELER} camangle 256 512 | reply:handled=true
+WACHT 1
+FOTO gl-p0-pitch256-yaw-512
+STAP Camera gl yaw 1024 | as ${SPELER} camangle 256 1024 | reply:handled=true
+WACHT 1
+FOTO gl-p0-pitch256-yaw-1024
+STAP Camera gl yaw 1536 | as ${SPELER} camangle 256 1536 | reply:handled=true
+WACHT 1
+FOTO gl-p0-pitch256-yaw-1536
+HOOK detail dx
+WACHT 4
+STAP Camera dx noord pitch 128 | as ${SPELER} camangle 128 0 | reply:handled=true
+WACHT 1
+FOTO dx-p0-noord-128
+STAP Camera dx noord pitch 180 | as ${SPELER} camangle 180 0 | reply:handled=true
+WACHT 1
+FOTO dx-p0-noord-180
+STAP Camera dx noord pitch 256 | as ${SPELER} camangle 256 0 | reply:handled=true
+WACHT 1
+FOTO dx-p0-noord-256
+STAP Camera dx noord pitch 320 | as ${SPELER} camangle 320 0 | reply:handled=true
+WACHT 1
+FOTO dx-p0-noord-320
+STAP Camera dx noord pitch 370 | as ${SPELER} camangle 370 0 | reply:handled=true
+WACHT 1
+FOTO dx-p0-noord-370
+STAP Camera dx yaw 24 | as ${SPELER} camangle 256 24 | reply:handled=true
+WACHT 1
+FOTO dx-p0-pitch256-yaw-24
+STAP Camera dx yaw 512 | as ${SPELER} camangle 256 512 | reply:handled=true
+WACHT 1
+FOTO dx-p0-pitch256-yaw-512
+STAP Camera dx yaw 1024 | as ${SPELER} camangle 256 1024 | reply:handled=true
+WACHT 1
+FOTO dx-p0-pitch256-yaw-1024
+STAP Camera dx yaw 1536 | as ${SPELER} camangle 256 1536 | reply:handled=true
+WACHT 1
+FOTO dx-p0-pitch256-yaw-1536
+SETUP as ${SPELER} camreset
+HOOK zoom

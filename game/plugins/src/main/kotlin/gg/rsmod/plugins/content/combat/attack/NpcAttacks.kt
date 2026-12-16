@@ -310,6 +310,9 @@ object NpcAttacks {
 
     fun rowFor(npcId: Int): Row? = rows[npcId]
 
+    fun hasSectionSound(npcId: Int): Boolean =
+        rowFor(npcId)?.attacks?.any { it.sounds.isNotEmpty() || it.targetSounds.isNotEmpty() || it.impactSounds.isNotEmpty() } == true
+
     fun rows(): Collection<Row> = rows.values
 
     /**

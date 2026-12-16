@@ -296,6 +296,7 @@ class World(
             logger.info("World cycle has been reset.")
         }
         BreachTrace.cycle = currentCycle
+        GearTrace.cycle(this)
         if (currentCycle >= pidReshuffleCycle) reshufflePid()
 
         /*
@@ -587,6 +588,9 @@ class World(
         if (item.fromPhotoActor) return
 
         val tile = item.tile
+        if (item.despawnCycles == null) {
+            item.despawnCycles = instanceAllocator.getMap(tile)?.groundItemDespawnCycles
+        }
         val chunk = chunks.getOrCreate(tile)
 
         val def = definitions.get(ItemDef::class.java, item.item)
@@ -630,6 +634,7 @@ class World(
         AvTrace.log { "projectile gfx=${projectile.gfx} from=$tile to=${projectile.targetPawn?.let { "${it.entityType}#${it.index}" } ?: projectile.targetTile} cycle=$currentCycle" }
         if (BreachTrace.engineActive()) BreachTrace.log("projectile.spawn") { "gfx=${projectile.gfx} from=${tile.x},${tile.z} to=${projectile.targetPawn?.let { "${it.entityType}#${it.index}" } ?: projectile.targetTile}" }
 
+        GearTrace.projectile(this, projectile)
         Probe.projectile(projectile)
         chunk.addEntity(this, projectile, tile)
     }
@@ -652,6 +657,7 @@ class World(
         }
         if (BreachTrace.engineActive()) BreachTrace.log("areasound.spawn") { "id=${sound.id} at=${tile.x},${tile.z},${tile.height} radius=${sound.radius} delay=${sound.delay}" }
 
+        GearTrace.areaSound(this, sound)
         Probe.areaSound(sound)
         chunk.addEntity(this, sound, tile)
     }
@@ -819,10 +825,20 @@ class World(
     /** N436: a second examine line for an item, per player (the bound burden trinket of an "Upgraded" pet item); null = none. */
     var itemExamineExtra: ((player: Player, item: Int) -> String?)? = null
 
+    @Volatile
+    var itemExaminePrice: ((player: Player, item: Int, quantity: Int) -> String?)? = null
+
     fun sendExamine(
         p: Player,
         id: Int,
         type: ExamineEntityType,
+    ) = sendExamine(p, id, type, 1)
+
+    fun sendExamine(
+        p: Player,
+        id: Int,
+        type: ExamineEntityType,
+        quantity: Int,
     ) {
         try {
             val examine =
@@ -844,8 +860,17 @@ class World(
                 }
             if (examine != null) {
                 val extension = if (devContext.debugExamines) " ($id)" else ""
-                p.writeMessage(examine + extension)
-                if (type == ExamineEntityType.ITEM) itemExamineExtra?.invoke(p, id)?.let { p.writeMessage(it) }
+                val description = if (type == ExamineEntityType.ITEM && quantity >= 100_000) {
+                    val name = definitions.get(ItemDef::class.java, id).name
+                    "${String.format(java.util.Locale.US, "%,d", quantity)} x $name."
+                } else {
+                    examine
+                }
+                p.writeMessage(description + extension)
+                if (type == ExamineEntityType.ITEM) {
+                    itemExamineExtra?.invoke(p, id)?.let { p.writeMessage(it) }
+                    itemExaminePrice?.invoke(p, id, quantity)?.let { p.writeMessage(it) }
+                }
                 p.writeConsoleMessage(
                     "Object Definition id: $id, type: $type, interactive: $interactive, solid: $solid",
                 )

@@ -16,7 +16,7 @@ WildernessLairs.SURFACE.forEach { p -> spawn_obj(obj = p.id, x = p.tile.x, z = p
 listOf(WildernessLairs.SILK_CHASM_ENTRANCE, WildernessLairs.WEB_CHASM_ENTRANCE).forEach { entrance ->
     on_obj_option(obj = entrance, option = "enter") {
         val arrival = WildernessLairs.LAIR_ARRIVAL.getValue(entrance)
-        WildernessLairs.enter(player, gg.rsmod.game.model.combat.SlayerAssignment.VENENATIS) { WildernessLairs.crawl(player, arrival) }
+        WildernessLairs.enter(player, entrance) { WildernessLairs.crawl(player, arrival) }
     }
 
     on_obj_option(obj = entrance, option = "peek") {
