@@ -108,9 +108,6 @@ object NexDarkanRules {
         damage: Int,
     ): Int = if (phase == Phase.BLOOD && damage * 10 > 15) (damage * 0.15).toInt() else 0
 
-    /** NexCombat.java:138-139 in the Zaros phase the prayer form switches when the counter is a multiple of 3. */
-    fun zarosSwitch(attackCount: Int): Boolean = attackCount % 3 == 0
-
     /** Nex.java:378-380 shouldStopMeleeing: Nex stops chasing for melee after 20 ticks without an attack. */
     const val STOP_MELEEING_TICKS = 20
 

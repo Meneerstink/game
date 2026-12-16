@@ -1,0 +1,39 @@
+# AANVUL-GWD-NEX-MA-1512/05. Enter the arena to spawn the encounter before running.
+# Pass NEX=<NPC index> from teststate at the centre of the arena.
+# NPC HP and finishing hits speed up the trial. Every Attack is a click on the named NPC.
+VAR PLAYER=teamtest1
+SPELER ${PLAYER}
+SETUP as ${SPELER} god on
+SETUP tpnpc ${SPELER} 13447 2924 5202 0
+STAP Nex starts at 3400 HP | npcstats ${NEX} | reply:hp=3400 | 3
+KLIK npc Nex :: Attack | state:target=13447#${NEX} | 6
+SETUP as ${SPELER} tele 2921 5202 0
+STAP Fumus threshold | npchp ${NEX} 2720 | reply:hp=2720/3400 | 3
+WACHT 1.2
+FOTO fumus-threshold
+SETUP tpnpc ${SPELER} 13451 2913 5215 0
+KLIK npc Fumus :: Attack | state:target=13451# | 6
+STAP Fumus defeated | as ${SPELER} killnpc 13451 | nostate:13451# | 10
+WACHT 3
+STAP Umbra threshold | npchp ${NEX} 2040 | reply:hp=2040/3400 | 3
+SETUP tpnpc ${SPELER} 13452 2937 5215 0
+KLIK npc Umbra :: Attack | state:target=13452# | 6
+STAP Umbra defeated | as ${SPELER} killnpc 13452 | nostate:13452# | 10
+WACHT 3
+STAP Cruor threshold | npchp ${NEX} 1360 | reply:hp=1360/3400 | 3
+SETUP tpnpc ${SPELER} 13453 2937 5191 0
+KLIK npc Cruor :: Attack | state:target=13453# | 6
+STAP Cruor defeated | as ${SPELER} killnpc 13453 | nostate:13453# | 10
+WACHT 3
+STAP Glacies threshold | npchp ${NEX} 680 | reply:hp=680/3400 | 3
+SETUP tpnpc ${SPELER} 13454 2913 5191 0
+KLIK npc Glacies :: Attack | state:target=13454# | 6
+STAP Glacies defeated | as ${SPELER} killnpc 13454 | nostate:13454# | 10
+ZOLANG 8 | npcstats ${NEX} | hp=1180
+SETUP tpnpc ${SPELER} 13447 2924 5202 0
+FOTO zaros-soul-split
+WACHT 12
+FOTO zaros-deflect-melee
+WACHT 12
+FOTO zaros-no-curse
+SETUP as ${SPELER} god off

@@ -31,20 +31,10 @@ class NexZarosFormsTests {
     }
 
     @Test
-    fun `forms cycle on every third Zaros attack like Darkan, soul split first`() {
-        // C4: Darkan NexCombat.java:138-139 + Nex.switchPrayers (13447 -> 13448 -> 13449 -> 13447) on attack counts 0, 3, 6, ...
-        // (was Novite's 36-tick timer).
-        var form = Npcs.NEX
-        val seen = ArrayList<Int>()
-        for (count in 0 until 10) {
-            if (gg.rsmod.plugins.content.areas.godwars.nex.NexDarkanRules.zarosSwitch(count)) form = NexZarosForms.next(form)
-            seen += form
+    fun `Zaros starts in Soul Split and cycles forms after every four completed attacks`() {
+        for ((group, form) in listOf(Npcs.NEX_13448, Npcs.NEX_13449, Npcs.NEX, Npcs.NEX_13448).withIndex()) {
+            assertEquals(List(4) { form }, (group * 4 until group * 4 + 4).map(NexZarosForms::formAfterAttacks))
         }
-        assertEquals(Npcs.NEX_13448, seen[0], "the first Zaros attack turns Nex into her Soul Split form")
-        assertEquals(
-            listOf(Npcs.NEX_13448, Npcs.NEX_13448, Npcs.NEX_13448, Npcs.NEX_13449, Npcs.NEX_13449, Npcs.NEX_13449, Npcs.NEX, Npcs.NEX, Npcs.NEX, Npcs.NEX_13448),
-            seen,
-        )
         assertTrue(NexZarosForms.soulSplitActive(Npcs.NEX_13448))
         assertFalse(NexZarosForms.soulSplitActive(Npcs.NEX))
         assertFalse(NexZarosForms.soulSplitActive(Npcs.NEX_13449))
@@ -71,7 +61,6 @@ class NexZarosFormsTests {
         assertTrue(script.contains("NexZarosForms.soulSplitActive("))
         val encounter = File(nex, "NexEncounter.kt").readText()
         assertTrue(encounter.contains("NexZarosForms.DEATH_FORM"))
-        assertTrue(script.contains("NexDarkanRules.zarosSwitch(attackCount)"), "C4: the form switches on the attack counter")
         val response = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/combatresponse/DamageResponse.kt").readText()
         assertTrue(response.contains("NpcDeflect.onIncomingHit("))
     }

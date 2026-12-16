@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.godwars
 
+import gg.rsmod.game.model.Hit
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
 import gg.rsmod.plugins.content.areas.godwars.nex.NexCombatScript
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.Phase
@@ -9,13 +10,27 @@ import kotlin.test.assertEquals
 class NexEncounterTests {
     @Test
     fun `phase thresholds use the engine lifepoint unit`() {
-        assertEquals(3000, NexEncounter.MAX_LIFEPOINTS)
-        assertEquals(2400, NexEncounter.phaseFloor(Phase.SMOKE))
-        assertEquals(1800, NexEncounter.phaseFloor(Phase.SHADOW))
-        assertEquals(1200, NexEncounter.phaseFloor(Phase.BLOOD))
-        assertEquals(600, NexEncounter.phaseFloor(Phase.ICE))
+        assertEquals(3400, NexEncounter.MAX_LIFEPOINTS)
+        assertEquals(2720, NexEncounter.phaseFloor(Phase.SMOKE))
+        assertEquals(2040, NexEncounter.phaseFloor(Phase.SHADOW))
+        assertEquals(1360, NexEncounter.phaseFloor(Phase.BLOOD))
+        assertEquals(680, NexEncounter.phaseFloor(Phase.ICE))
         assertEquals(0, NexEncounter.phaseFloor(Phase.ZAROS))
-        assertEquals(600, NexEncounter.ZAROS_HEAL)
+        assertEquals(500, NexEncounter.ZAROS_HEAL)
+    }
+
+    @Test
+    fun `a multi-hit attack cannot exceed the remaining phase transition damage`() {
+        val hitmarks = listOf(Hit.Hitmark(0, 40), Hit.Hitmark(0, 40), Hit.Hitmark(0, 40))
+        NexEncounter.limitDamage(Phase.SMOKE, 2610, hitmarks)
+        assertEquals(listOf(40, 20, 0), hitmarks.map { it.damage })
+        val nextHit = Hit.Hitmark(0, 40)
+        NexEncounter.limitDamage(Phase.SMOKE, 2550, listOf(nextHit))
+        assertEquals(0, nextHit.damage)
+
+        val finalHit = Hit.Hitmark(0, 40)
+        NexEncounter.limitDamage(Phase.ZAROS, 35, listOf(finalHit))
+        assertEquals(35, finalHit.damage)
     }
 
     @Test

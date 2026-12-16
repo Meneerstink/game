@@ -21,13 +21,9 @@ import gg.rsmod.plugins.api.ext.setVarc
  * Nex (Ancient Prison) encounter manager. One fight per world, started when the first player enters
  * the arena and torn down once the arena is empty.
  *
- * Phase model (2011): Nex has 3,000 runtime lifepoints, split in five phases. The hand-written
- * combat DSL converts the donor's historical x10 values at the definition boundary. When her
- * life points drop to
- * the next threshold she calls a minion ("Fumus, don't fail me!") and becomes immune until that
- * minion is killed, after which she switches element. In the final phase she shouts
- * "NOW, THE POWER OF ZAROS!", regains 600 lifepoints and fights with Soul Split, Deflect Melee
- * and Turmoil until she dies, unleashing Wrath around her.
+ * The OSRS phase thresholds unlock each mage in turn. Nex can lose another 170 hitpoints
+ * below a threshold before becoming immune until the mage dies (Jagex, 25 June 2025).
+ * In the Zaros phase she heals 500 hitpoints and starts with Soul Split.
  *
  * Ids, tiles, animations and graphics ported from the Novite donor (ZarosGodwars, Nex, NexCombat,
  * Fumus/Umbra/Cruor/GlaciesCombat) and the Matrix 718 combat definitions.
@@ -47,9 +43,10 @@ object NexEncounter {
     val MINION_IDS = intArrayOf(Npcs.FUMUS, Npcs.UMBRA, Npcs.CRUOR, Npcs.GLACIES)
 
     // The DSL divides historical hand-written x10 source values by ten before runtime.
-    const val MAX_LIFEPOINTS = 3000
-    const val PHASE_LIFEPOINTS = 600
-    const val ZAROS_HEAL = 600
+    const val MAX_LIFEPOINTS = 3400
+    internal const val PHASE_LIFEPOINTS = MAX_LIFEPOINTS / 5
+    private const val TRANSITION_DAMAGE = 170
+    const val ZAROS_HEAL = 500
     const val SOUND_START = 3295
     const val SOUND_DEATH = 3323
     const val SOUND_VIRUS = 3296
@@ -181,9 +178,6 @@ object NexEncounter {
         cycleDarkness(boss)
     }
 
-    // C4: the Zaros prayer form switches on Nex's attack counter (Darkan NexCombat.java:138-139, NexCombatScript.autoAttack),
-    // no longer on Novite's 36-tick timer.
-
     fun start() {
         if (fightActive) return
         // N25 round 2: a fight starts from Nex's clean rotation state - a No Escape rush left over from the last fight must not
@@ -216,7 +210,7 @@ object NexEncounter {
                 val minion = Npc(MINION_IDS[index], Tile(MINION_SPAWNS[index]), world)
                 minion.respawns = false
                 minion.walkRadius = 0
-                minion.hitModifier = { hit -> if (awaitingMinion.not() || minionIndex(minion) != phase.ordinal) hit.hitmarks.forEach { it.damage = 0 } }
+                minion.hitModifier = { hit -> if (!awaitingMinion || index != phase.ordinal) hit.hitmarks.forEach { it.damage = 0 } }
                 world.spawn(minion)
                 minions[index] = minion
                 val phase = Phase.values()[index]
@@ -259,8 +253,7 @@ object NexEncounter {
     }
 
     /**
-     * Nex cannot be damaged below the next phase threshold until the corresponding minion is
-     * dead, and every hit (also a hit that heals her during Siphon) is capped at 50 in every phase (Darkan setCapDamage(500), x10).
+     * The transition damage budget is shared by all splats, including multiple splats from one attack.
      */
     private fun modifyHit(boss: Npc, hit: gg.rsmod.game.model.Hit) {
         val damage = hit.hitmarks.sumOf { it.damage }
@@ -281,18 +274,7 @@ object NexEncounter {
             }
             return
         }
-        val floor = phaseFloor(phase)
-        hit.hitmarks.forEach { mark ->
-            // C4: Darkan Nex.java:31/210-228 setCapDamage(500) (x10) = 50 per hit in EVERY phase (was `> 500` outside Zaros only:
-            // an x10 leftover in this 1:1 fight that never capped - ROOT_CAUSES #72).
-            if (mark.damage > NexDarkanRules.HIT_CAP) mark.damage = NexDarkanRules.HIT_CAP
-            if (awaitingMinion) {
-                mark.damage = 0
-            } else {
-                val remaining = boss.getCurrentLifepoints() - floor
-                if (mark.damage > remaining) mark.damage = remaining.coerceAtLeast(0)
-            }
-        }
+        limitDamage(phase, boss.getCurrentLifepoints(), hit.hitmarks)
     }
 
     private fun checkPhaseThreshold(boss: Npc) {
@@ -312,10 +294,9 @@ object NexEncounter {
 
     /** Called from the plugin when Fumus/Umbra/Cruor/Glacies die. */
     fun onMinionDeath(index: Int) {
-        minions[index] = null
         val boss = nex ?: return
-        if (!fightActive || boss.isDead()) return
-        if (index != phase.ordinal) return
+        if (!fightActive || boss.isDead() || !awaitingMinion || index != phase.ordinal) return
+        minions[index] = null
         awaitingMinion = false
         when (phase) {
             Phase.SHADOW -> applyDarkness(false)
@@ -333,7 +314,7 @@ object NexEncounter {
             boss.animate(ANIM_ZAROS)
             boss.graphic(GFX_ZAROS)
             heal(boss, ZAROS_HEAL)
-            // C4: Darkan - the Zaros counter starts at 0, so her first Zaros attack turns her into the Soul Split form.
+            NexZarosForms.apply(boss, NexZarosForms.formAfterAttacks(0))
         }
         world.queue {
             wait(2)
@@ -348,6 +329,15 @@ object NexEncounter {
 
     fun phaseFloor(phase: Phase): Int =
         if (phase == Phase.ZAROS) 0 else MAX_LIFEPOINTS - PHASE_LIFEPOINTS * (phase.ordinal + 1)
+
+    internal fun limitDamage(phase: Phase, hitpoints: Int, hitmarks: Iterable<gg.rsmod.game.model.Hit.Hitmark>) {
+        val floor = (phaseFloor(phase) - TRANSITION_DAMAGE).coerceAtLeast(0)
+        var remaining = (hitpoints - floor).coerceAtLeast(0)
+        hitmarks.forEach { mark ->
+            mark.damage = minOf(mark.damage, remaining, NexDarkanRules.HIT_CAP)
+            remaining -= mark.damage.coerceAtLeast(0)
+        }
+    }
 
     private fun playSound(npc: Npc, id: Int) {
         if (id >= 0) npc.world.spawn(AreaSound(tile = npc.tile, id = id, radius = 10, volume = 1))

@@ -1,13 +1,14 @@
 package gg.rsmod.plugins.content.npcs.definitions.godwars
 
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Rare
 
 /**
  * Nex, behind the Ancient Prison's Frozen Door. The fight itself (phases, minions, arena entry)
  * lives in areas/godwars/nex; this file holds her definition, drops and the minion definitions.
- * Stats: Matrix 718 NPCCombatDefinitions via the Novite donor (30,000 life points, 5-tick attacks).
+ * Nex's hitpoints follow OSRS. The combat DSL divides its input by ten.
  */
 val NEX = Npcs.NEX
 val NexMinionIds = intArrayOf(Npcs.FUMUS, Npcs.UMBRA, Npcs.CRUOR, Npcs.GLACIES)
@@ -72,7 +73,7 @@ set_combat_def(npc = NEX) {
     // C4: Darkan data/npcs/combatdefs/uncategorized/nex.json combatLevels (ATTACK 315, STRENGTH 260, DEFENSE 260, MAGE 350,
     // RANGE 350); the defence bonuses below are not in that file and stay as they were.
     stats {
-        hitpoints = 30000
+        hitpoints = NexEncounter.MAX_LIFEPOINTS * 10
         attack = 315
         strength = 260
         defence = 260
