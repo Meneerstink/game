@@ -1,0 +1,40 @@
+NAAM void-ranger-client
+SPELER teamtest2
+SETUP as teamtest2 traces msg on
+SETUP as teamtest2 traces gear stop
+SETUP as teamtest2 clearspawns
+SETUP as teamtest2 tele 3226 3230 0
+SETUP as teamtest2 master
+SETUP as teamtest2 empty all
+SETUP as teamtest2 restore
+SETUP as teamtest2 varp 172 1
+SETUP as teamtest2 item 11664 1
+SETUP as teamtest2 item 19785 1
+SETUP as teamtest2 item 19786 1
+SETUP as teamtest2 item 8842 1
+SETUP as teamtest2 item 861 1
+SETUP as teamtest2 item 892 10
+WACHT 5
+KLIK knop 548 133
+CONTROLE venster 679
+STAP trace start | as teamtest2 traces gear start | event:Gear trace active | 8
+KLIK item 11664 :: Wear
+KLIK item 19785 :: Wear
+KLIK item 19786 :: Wear
+KLIK item 8842 :: Wear
+KLIK item 861 :: Wield
+KLIK item 892 :: Wield
+STAP volledige set | teststate teamtest2 | reply:worn=.*11664.*861.*19785.*19786.*8842.*892 | 8
+KLIK knop 548 134
+CONTROLE venster 387
+FOTO elite-void-ranger
+SETUP as teamtest2 tele 3235 3221 0
+SETUP as teamtest2 npc 110 0
+SETUP as teamtest2 tele 3232 3221 0
+WACHT 1
+KLIK npc Fire giant :: Attack
+WACHT 3
+FOTO elite-void-ranger-schot
+FOTO elite-void-ranger-inslag
+STAP trace bewaren | as teamtest2 traces gear stop | reply:handled=true | 8
+SETUP as teamtest2 clearspawns

@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons.dragonequipment
 
+import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -20,8 +22,12 @@ SpecialAttacks.register(
     for (i in 0 until 2) {
         val maxHit = MeleeCombatFormula.getMaxHit(player, target, specialAttackMultiplier = 1.15)
         // Audit C-04: the Puncture rolls against slash defence (osrs-dps-calc), whatever style is selected.
-        val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 1.15, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)
-        val landHit = accuracy >= world.randomDouble()
+        val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 1.15, defenceStyle = StyleType.SLASH)
+        val roll = world.randomDouble()
+        val landHit = accuracy >= roll
+        GearTrace.event("ACCURACY_ROLL", player, target) {
+            "special=puncture strike=${i + 1} accuracy=$accuracy roll=$roll landed=$landHit maxHit=$maxHit defence=slash"
+        }
         val delay = if (target.entityType.isNpc) i + 1 else 1
         player.dealHit(
             target = target,

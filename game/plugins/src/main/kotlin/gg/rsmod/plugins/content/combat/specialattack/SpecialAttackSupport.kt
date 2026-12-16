@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack
 
 import gg.rsmod.game.model.EntityType
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
@@ -89,6 +90,7 @@ object SpecialAttackSupport {
         boltSpecial: gg.rsmod.plugins.content.combat.strategy.ranged.ammo.EnchantedBolts.Special? = null,
         /** A special with its own max hit formula (Snapshot) replaces the formula's max hit; [damage] is then ignored. */
         maxHitOverride: ((ammoId: Int) -> Double)? = null,
+        traceShot: String? = null,
         onHit: (Int) -> Unit = {},
     ): Int {
         val world = player.world
@@ -119,7 +121,13 @@ object SpecialAttackSupport {
 
         val maxHit = maxHitOverride?.invoke(ammo.id) ?: RangedCombatFormula.getMaxHit(player, target, specialAttackMultiplier = damage)
         val acc = RangedCombatFormula.getAccuracy(player, target, specialAttackMultiplier = accuracy)
-        val rolledHit = forceLand || acc >= world.randomDouble()
+        val roll = if (forceLand) null else world.randomDouble()
+        val rolledHit = roll == null || acc >= roll
+        if (traceShot != null && roll != null) {
+            GearTrace.event("ACCURACY_ROLL", player, target) {
+                "special=$traceShot ammo=${ammo.id} accuracy=$acc roll=$roll landed=$rolledHit maxHit=$maxHit"
+            }
+        }
         val shot =
             boltSpecial?.let {
                 gg.rsmod.plugins.content.combat.strategy.ranged.ammo.EnchantedBolts

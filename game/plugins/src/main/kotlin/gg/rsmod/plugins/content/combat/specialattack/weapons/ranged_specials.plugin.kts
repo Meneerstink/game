@@ -40,11 +40,15 @@ listOf(Items.MAGIC_SHORTBOW, Items.MAGIC_SHORTBOW_I).forEach { bow ->
             gg.rsmod.plugins.content.items.osrs.MagicShortbowSnapshot.maxHit(player.skills.getCurrentLevel(Skills.RANGED), ammoStrength)
         }
         val accuracy = gg.rsmod.plugins.content.items.osrs.MagicShortbowSnapshot.ACCURACY
-        if (rangedShot(player, victim, accuracy = accuracy, projectileGfx = 249, maxHitOverride = snapshotMax) == -1) {
+        fun shoot(arrow: Int) = rangedShot(
+            player, victim, accuracy = accuracy, projectileGfx = 249,
+            projectileDelayOffset = arrow - 1, maxHitOverride = snapshotMax, traceShot = "snapshot arrow=$arrow",
+        )
+        if (shoot(1) == -1) {
             specialFailed() // Audit C-15: no ammo - the special costs nothing and no attack follows.
             return@register
         }
-        rangedShot(player, victim, accuracy = accuracy, projectileGfx = 249, projectileDelayOffset = 1, maxHitOverride = snapshotMax)
+        shoot(2)
     }
 }
 
@@ -68,6 +72,9 @@ SpecialAttacks.register(55, *DARK_BOWS) {
     val victim = target
     val fired = gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.fired(player)
     if (fired == null || fired.item.amount < 2) {
+        gg.rsmod.game.model.GearTrace.event("DARK_BOW_AMMO_REFUSAL", player, victim) {
+            "ammo=${fired?.item?.id} remaining=${fired?.item?.amount ?: 0}"
+        }
         player.message("You need at least two arrows in your quiver to use this special attack.")
         specialFailed() // Audit C-15: the energy stays and no attack delay follows.
         return@register
@@ -92,9 +99,15 @@ SpecialAttacks.register(55, *DARK_BOWS) {
     val maxHit = RangedCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = multiplier).toInt()
     repeat(2) { arrow ->
         // Calculator: the normal hit distribution (0..max on an accurate roll, 0 on a miss), then limited to [minimum, 48].
-        val lands = RangedCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 1.0) >= world.randomDouble()
+        val accuracy = RangedCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 1.0)
+        val roll = world.randomDouble()
+        val lands = accuracy >= roll
         val rolled = if (lands) world.random(maxHit.coerceAtLeast(0)) else 0
         val damage = rolled.coerceIn(minimum.toInt(), 48).toDouble()
+        gg.rsmod.game.model.GearTrace.event("ACCURACY_ROLL", player, victim) {
+            "special=dark-bow arrow=${arrow + 1} ammo=${fired.item.id} accuracy=$accuracy roll=$roll " +
+                "landed=$lands maxHit=$maxHit damageRoll=$rolled minHit=${minimum.toInt()} damage=${damage.toInt()}"
+        }
         rangedShot(
             player,
             victim,
