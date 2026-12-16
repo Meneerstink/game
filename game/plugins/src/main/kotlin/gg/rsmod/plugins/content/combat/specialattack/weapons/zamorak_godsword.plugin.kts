@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
+import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -25,7 +27,11 @@ SpecialAttacks.register(50, Items.ZAMORAK_GODSWORD, Items.ZAMORAK_GODSWORD_OR) {
     val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, target)
     // Audit C-04: godsword specials roll against the target's slash defence, whatever style is selected.
     val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)
-    val landHit = accuracy >= world.randomDouble()
+    val roll = world.randomDouble()
+    val landHit = accuracy >= roll
+    GearTrace.event("ACCURACY_ROLL", player, target) {
+        "special=ice-cleave strike=1 accuracy=$accuracy roll=$roll landed=$landHit maxHit=$maxHit defence=slash"
+    }
     val victim = target
     val pawnHit =
         player.dealHit(
@@ -38,8 +44,14 @@ SpecialAttacks.register(50, Items.ZAMORAK_GODSWORD, Items.ZAMORAK_GODSWORD_OR) {
     // Audit I-03: a successful Ice Cleave freezes the target for 32 ticks when the hit lands (graphic 2104, Void `ice_cleave_impact`).
     if (landHit) {
         pawnHit.hit.addAction {
-            if (!victim.isDead() && victim.freeze(ZGS_FREEZE_TICKS, player) { if (victim is Player) victim.message("You have been frozen.") }) {
+            val frozen = !victim.isDead() && victim.freeze(ZGS_FREEZE_TICKS, player) {
+                if (victim is Player) victim.message("You have been frozen.")
+            }
+            if (frozen) {
                 victim.graphic(2104)
+            }
+            GearTrace.event("SPECIAL_FREEZE", player, victim) {
+                "applied=$frozen ticks=${if (victim.timers.has(FROZEN_TIMER)) victim.timers[FROZEN_TIMER] else 0}"
             }
         }
     }

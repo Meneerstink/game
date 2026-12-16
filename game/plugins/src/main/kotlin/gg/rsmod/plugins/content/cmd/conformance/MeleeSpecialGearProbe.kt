@@ -10,6 +10,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.NpcSkills
 import gg.rsmod.plugins.api.Skills
@@ -110,6 +111,27 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.zamorakGodsword(arena: Tile) {
+        val source = "https://oldschool.runescape.wiki/w/Zamorak_godsword"
+        val cleave = Mechanics("ice-cleave", source, 50, 2.0, 7070, 1221)
+        sample(arena, Items.ZAMORAK_GODSWORD, cleave, hitDelays = listOf(1))
+        if (!Conformance.stopRequested) {
+            sample(arena, Items.ZAMORAK_GODSWORD_OR, cleave.copy(animation = OsrsSeq.ZGS_SPECIAL_ORNATE_PLAYER), hitDelays = listOf(1))
+        }
+        val wilderness = Tile(3096, 3530, 0)
+        for (immune in listOf(false, true)) {
+            if (Conformance.stopRequested) return
+            var landed = false
+            repeat(3) {
+                if (!landed && !Conformance.stopRequested) {
+                    landed = sample(wilderness, Items.ZAMORAK_GODSWORD, cleave, hitDelays = listOf(1), pvp = true, freezeImmune = immune)
+                }
+            }
+            if (Conformance.stopRequested) return
+            run.expectTrue("ice-cleave PvP", "observed accurate hit (freeze immunity=$immune)", landed, "landed=$landed")
+        }
+    }
+
     suspend fun QueueTask.dragonClaws(arena: Tile) {
         val source = "https://oldschool.runescape.wiki/w/Dragon_claws"
         val claws = Mechanics("slice-and-dice", source, 50, 1.0, Anims.DRAGON_CLAWS_SPECIAL, graphic = null)
@@ -127,9 +149,15 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         hitDelays: List<Int>,
         pvp: Boolean = false,
         escape: Boolean = false,
+        freezeImmune: Boolean = false,
     ): Boolean {
         val source = mechanics.source
-        val opponent = if (escape) "escaping-player" else if (pvp) "player" else "npc"
+        val opponent = when {
+            escape -> "escaping-player"
+            freezeImmune -> "freeze-immune-player"
+            pvp -> "player"
+            else -> "npc"
+        }
         val label = "${mechanics.special} $weapon $opponent"
         val start = run.world.currentCycle
         val attacker = run.bot(tile, "MSA")
@@ -145,7 +173,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
         attacker.setVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP, 1)
         attacker.equipment[EquipmentType.WEAPON.id] = Item(weapon)
-        val suffix = if (mechanics.special == "blood-sacrifice") "-$start" else ""
+        val suffix = if (mechanics.special in setOf("blood-sacrifice", "ice-cleave")) "-$start" else ""
         val trace = File(run.dir, "${mechanics.special}-$weapon-$opponent$suffix.tsv")
         val targetProcessedLater = mutableMapOf<Int, Boolean>()
         fun recordPidOrder() {
@@ -164,8 +192,11 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             }
             if (mechanics.special == "blood-sacrifice") {
                 attacker.setCurrentLifepoints(attacker.getMaximumLifepoints() / 2)
-                if (target is Player) target.skills.setCurrentLevel(Skills.DEFENCE, 1)
             }
+            if (target is Player && mechanics.special in setOf("blood-sacrifice", "ice-cleave")) {
+                target.skills.setCurrentLevel(Skills.DEFENCE, 1)
+            }
+            if (freezeImmune) target.timers[FREEZE_IMMUNITY_TIMER] = 20
             check(GearTrace.start(attacker, target, emptySet(), trace).startsWith("Gear trace active:"))
             wait(2)
             val formula = MeleeCombatFormula
@@ -182,7 +213,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
                 "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
                 "warstrike" -> formula.getGodswordSpecialMaxHit(attacker, target, 11, 10)
-                "blood-sacrifice" -> formula.getGodswordSpecialMaxHit(attacker, target)
+                "blood-sacrifice", "ice-cleave" -> formula.getGodswordSpecialMaxHit(attacker, target)
                 "feint" -> checkNotNull(feintBaseMax) * 1.2
                 "abyssal-puncture" -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 0.85)
                 "slice-and-dice" -> formula.getMaxHit(attacker, target).toInt().toDouble()
@@ -220,9 +251,11 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         val primary = if (sacrifice == null) rows else rows.filter { it.tick < sacrifice.tick }
         val queued = primary.filter { it.event == "HIT_QUEUED" }
         val hits = primary.filter { it.event == "IMPACT" }
-        val marked = if (mechanics.special == "blood-sacrifice") {
-            verifySacrifice(label, source, rows.filter { it.action == attack?.action }, pvp, escape)
-        } else false
+        val landed = rolls.singleOrNull()?.value("landed") == "true"
+        when (mechanics.special) {
+            "blood-sacrifice" -> verifySacrifice(label, source, rows.filter { it.action == attack?.action }, pvp, escape)
+            "ice-cleave" -> verifyIceCleave(label, source, rows.filter { it.action == attack?.action }, landed, freezeImmune)
+        }
         if (mechanics.special == "warstrike") {
             val resolved = rows.singleOrNull { it.event == "HIT_RESOLVE" && it.action == attack?.action }
             val damage = resolved?.value("damage")?.toIntOrNull()
@@ -278,12 +311,12 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                     else damage == 0, resolved?.detail.orEmpty())
             }
             if (mechanics.sharedAccuracy) {
-                val landed = rolls.singleOrNull()?.value("landed")?.toBooleanStrictOrNull()
+                val sharedRollLanded = rolls.singleOrNull()?.value("landed")?.toBooleanStrictOrNull()
                 val resolved = rows.filter { it.event == "HIT_RESOLVE" && it.action == attack?.action }
-                run.expectTrue(label, "both hits use the same accuracy outcome", landed != null &&
+                run.expectTrue(label, "both hits use the same accuracy outcome", sharedRollLanded != null &&
                     resolved.size == hitDelays.size && resolved.all {
                         val outcome = it.value("outcome")
-                        if (landed) outcome.startsWith("LANDED") else outcome == "MISS"
+                        if (sharedRollLanded) outcome.startsWith("LANDED") else outcome == "MISS"
                     }, resolved.joinToString { it.detail })
             }
             if (mechanics.special == "slice-and-dice") {
@@ -317,10 +350,21 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             }),
             "animation=${mechanics.animation} graphic=${mechanics.graphic}")
         run.window(label, start)
-        return marked
+        return landed
     }
 
-    private fun verifySacrifice(label: String, source: String, rows: List<Row>, pvp: Boolean, escape: Boolean): Boolean {
+    private fun verifyIceCleave(label: String, source: String, rows: List<Row>, landed: Boolean, immune: Boolean) {
+        val freeze = rows.singleOrNull { it.event == "SPECIAL_FREEZE" }
+        run.check(label, "only an accurate hit attempts the freeze", freeze != null, source to landed)
+        if (!landed) return
+        run.check(label, "Ice Cleave freezes on the impact tick", freeze?.tick, source to rows.singleOrNull { it.event == "IMPACT" }?.tick)
+        run.check(label, "freeze lasts 32 ticks unless the target is immune",
+            freeze?.value("applied") to freeze?.value("ticks"), source to (if (immune) "false" to "0" else "true" to "32"))
+        run.check(label, "ice graphic appears on a frozen target",
+            rows.any { it.event == "GFX_QUEUED" && it.value("id") == "2104" }, source to !immune)
+    }
+
+    private fun verifySacrifice(label: String, source: String, rows: List<Row>, pvp: Boolean, escape: Boolean) {
         val roll = rows.singleOrNull { it.event == "ACCURACY_ROLL" }
         val marked = roll?.value("landed") == "true"
         val mark = rows.singleOrNull { it.event == "SACRIFICE_MARK" }
@@ -328,7 +372,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         run.check(label, "only an accurate hit marks the target", mark != null, source to marked)
         if (!marked || mark == null) {
             run.check(label, "no delayed effect on a miss", result == null, source to true)
-            return false
+            return
         }
         run.check(label, "mark duration and escape distance", mark.value("ticks") to mark.value("escapeDistance"), source to ("8" to "5"))
         // The world queue counts the mark tick towards wait(8). See GEAR-ANCIENT-SACRIFICE-TICKS.
@@ -350,7 +394,6 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             run.check(label, "actual healing uses target HP and the mode cap",
                 result?.value("healed")?.toIntOrNull(), source to expectedHeal)
         }
-        return true
     }
 
     private fun verifyWarstrikeDrain(drains: List<Row>, order: List<Int>, damage: Int): Boolean {
