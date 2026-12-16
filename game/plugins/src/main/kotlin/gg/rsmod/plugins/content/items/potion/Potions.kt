@@ -49,6 +49,11 @@ object Potions {
             // PROJECT48 S16 Potion Master: a saved dose stays in the vial.
             if (gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilConsumables.keepsPotionDose(player)) {
                 player.inventory.add(item = potion.item, beginSlot = slot)
+            } else if (potion.replacement == Items.VIAL &&
+                gg.rsmod.plugins.content.inter.gameframe.AllSettings.smashVials(player)
+            ) {
+                // OSRS All Settings 380 "Automatically smash empty vials": the empty vial is destroyed.
+                player.filterableMessage("You quickly smash the empty vial using the trick a Barbarian taught you.")
             } else if (potion.replacement != -1) {
                 player.inventory.add(item = potion.replacement, beginSlot = slot)
             }
