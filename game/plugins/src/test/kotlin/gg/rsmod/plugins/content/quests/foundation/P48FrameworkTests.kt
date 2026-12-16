@@ -162,9 +162,9 @@ class P48FrameworkTests {
         player.inventory.add(Items.BLUE_DYE, 1)
         assertFalse(quest.takeMail(player, 1))
         assertFalse(quest.takeMail(player, 3))
-        quest.mix(player, Items.RED_DYE, Items.YELLOW_DYE, Items.ORANGE_DYE)
-        quest.mix(player, Items.GOBLIN_MAIL, Items.ORANGE_DYE, Items.ORANGE_GOBLIN_MAIL)
-        quest.mix(player, Items.GOBLIN_MAIL, Items.BLUE_DYE, Items.BLUE_GOBLIN_MAIL)
+        quest.mixOrangeDye(player)
+        quest.dyeOrangeMail(player)
+        quest.dyeBlueMail(player)
 
         for ((stage, mail) in listOf(Items.ORANGE_GOBLIN_MAIL, Items.BLUE_GOBLIN_MAIL, Items.GOBLIN_MAIL).withIndex()) {
             val current = stage + 1

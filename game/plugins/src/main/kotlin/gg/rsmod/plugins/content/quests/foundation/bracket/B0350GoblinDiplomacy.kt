@@ -126,7 +126,13 @@ object GoblinDiplomacy : ShortQuest(
         }
     }
 
-    internal fun mix(player: Player, first: Int, second: Int, result: Int) {
+    fun mixOrangeDye(player: Player) = mix(player, Items.RED_DYE, Items.YELLOW_DYE, Items.ORANGE_DYE)
+
+    fun dyeOrangeMail(player: Player) = mix(player, Items.GOBLIN_MAIL, Items.ORANGE_DYE, Items.ORANGE_GOBLIN_MAIL)
+
+    fun dyeBlueMail(player: Player) = mix(player, Items.GOBLIN_MAIL, Items.BLUE_DYE, Items.BLUE_GOBLIN_MAIL)
+
+    private fun mix(player: Player, first: Int, second: Int, result: Int) {
         val inventory = player.inventory
         if (!inventory.contains(first) || !inventory.contains(second)) return
         inventory.remove(first, 1)

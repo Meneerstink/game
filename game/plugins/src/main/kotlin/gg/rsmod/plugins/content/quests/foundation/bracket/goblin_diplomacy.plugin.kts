@@ -7,11 +7,11 @@ listOf(Objs.CRATE_16559, Objs.CRATE_16560, Objs.CRATE_16561).forEachIndexed { in
 }
 
 on_item_on_item(Items.RED_DYE, Items.YELLOW_DYE) {
-    GoblinDiplomacy.mix(player, Items.RED_DYE, Items.YELLOW_DYE, Items.ORANGE_DYE)
+    GoblinDiplomacy.mixOrangeDye(player)
 }
 on_item_on_item(Items.GOBLIN_MAIL, Items.ORANGE_DYE) {
-    GoblinDiplomacy.mix(player, Items.GOBLIN_MAIL, Items.ORANGE_DYE, Items.ORANGE_GOBLIN_MAIL)
+    GoblinDiplomacy.dyeOrangeMail(player)
 }
 on_item_on_item(Items.GOBLIN_MAIL, Items.BLUE_DYE) {
-    GoblinDiplomacy.mix(player, Items.GOBLIN_MAIL, Items.BLUE_DYE, Items.BLUE_GOBLIN_MAIL)
+    GoblinDiplomacy.dyeBlueMail(player)
 }
