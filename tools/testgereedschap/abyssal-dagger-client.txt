@@ -21,7 +21,7 @@ WACHT 1
 KLIK knop 548 129
 FOTO volle-specialbalk
 STAP trace start | as teamtest2 traces gear start | event:Gear trace active | 8
-KLIK knop 884 4
+KLIK spel 570 413 # vast: de vulling van de specialbalk bedekt het midden van de knop
 STAP special-aangezet | as teamtest2 botstate | event:specOn=true | 6
 KLIK npc Fire giant :: Attack | geluid:2537 | 8
 FOTO puncture-a
