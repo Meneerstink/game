@@ -10,6 +10,8 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.NpcSkills
+import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Gfx
 import gg.rsmod.plugins.api.cfg.Items
@@ -54,6 +56,18 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
         }
     }
 
+    suspend fun QueueTask.bandosGodsword(arena: Tile) {
+        val warstrike = Mechanics("warstrike", "https://oldschool.runescape.wiki/w/Bandos_godsword", 50, 2.0, 11991, 2114)
+        sample(arena, Items.BANDOS_GODSWORD, warstrike, hitDelays = listOf(1))
+        if (!Conformance.stopRequested) {
+            sample(arena, Items.BANDOS_GODSWORD_OR, warstrike.copy(animation = OsrsSeq.BGS_SPECIAL_ORNATE_PLAYER),
+                hitDelays = listOf(1))
+        }
+        if (!Conformance.stopRequested) {
+            sample(Tile(3096, 3530, 0), Items.BANDOS_GODSWORD, warstrike, hitDelays = listOf(1), pvp = true)
+        }
+    }
+
     private suspend fun QueueTask.sample(tile: Tile, weapon: Int, mechanics: Mechanics, hitDelays: List<Int>, pvp: Boolean = false) {
         val source = mechanics.source
         val opponent = if (pvp) "player" else "npc"
@@ -90,6 +104,7 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             expectedMaxHit = when (mechanics.special) {
                 "judgement" -> formula.getGodswordSpecialMaxHit(attacker, target, 5, 4)
                 "disrupt" -> formula.getMaxHitIgnoringMeleeProtection(attacker, target)
+                "warstrike" -> formula.getGodswordSpecialMaxHit(attacker, target, 11, 10)
                 else -> formula.getMaxHit(attacker, target, specialAttackMultiplier = 1.15)
             }
             AttackTab.setEnergy(attacker, 100)
@@ -111,12 +126,20 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
                 is Npc -> run.remove(target)
             }
         }
-
         val rows = trace.readLines().drop(1).map { Row(it.split('\t', limit = 7)) }
         val attack = rows.singleOrNull { it.event == "ATTACK_PROCESS" && it.detail.startsWith("kind=special ") }
         val rolls = rows.filter { it.event == "ACCURACY_ROLL" && it.detail.startsWith("special=${mechanics.special} ") }
         val queued = rows.filter { it.event == "HIT_QUEUED" }
         val hits = rows.filter { it.event == "IMPACT" }
+        if (mechanics.special == "warstrike") {
+            val resolved = rows.singleOrNull { it.event == "HIT_RESOLVE" && it.action == attack?.action }
+            val damage = resolved?.value("damage")?.toIntOrNull()
+            val drains = rows.filter { it.event == "STAT_DRAIN" && it.action == attack?.action }
+            val order = if (pvp) listOf(Skills.DEFENCE, Skills.STRENGTH, Skills.PRAYER, Skills.ATTACK, Skills.MAGIC, Skills.RANGED)
+                else listOf(NpcSkills.DEFENCE, NpcSkills.STRENGTH, NpcSkills.ATTACK, NpcSkills.MAGIC, NpcSkills.RANGED)
+            run.expectTrue(label, "Warstrike spends damage in stat drain order", damage != null &&
+                verifyWarstrikeDrain(drains, order, damage), "damage=$damage drains=${drains.joinToString { it.detail }}")
+        }
         if (expectedAccuracy == null) {
             val guaranteed = rows.singleOrNull { it.event == "GUARANTEED_HIT" && it.action == attack?.action }
             val resolved = rows.singleOrNull { it.event == "HIT_RESOLVE" && it.action == attack?.action }
@@ -154,6 +177,22 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             rows.any { it.action == attack.action && it.event == "GFX_QUEUED" && it.value("id") == mechanics.graphic.toString() },
             "animation=${mechanics.animation} graphic=${mechanics.graphic}")
         run.window(label, start)
+    }
+
+    private fun verifyWarstrikeDrain(drains: List<Row>, order: List<Int>, damage: Int): Boolean {
+        var remaining = damage
+        var previousIndex = -1
+        for (row in drains) {
+            val skill = row.value("skill").toIntOrNull() ?: return false
+            val index = order.indexOf(skill)
+            val before = row.value("before").toIntOrNull() ?: return false
+            val after = row.value("after").toIntOrNull() ?: return false
+            if (index <= previousIndex || before <= 0 || remaining <= 0 || after != (before - remaining).coerceAtLeast(0)) return false
+            remaining -= before - after
+            if (row.value("remaining").toIntOrNull() != remaining) return false
+            previousIndex = index
+        }
+        return remaining == 0 || previousIndex == order.lastIndex
     }
 
     private data class Mechanics(

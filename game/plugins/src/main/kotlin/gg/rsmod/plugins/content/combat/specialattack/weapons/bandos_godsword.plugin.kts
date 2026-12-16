@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
+import gg.rsmod.game.model.GearTrace
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -27,7 +28,11 @@ SpecialAttacks.register(50, Items.BANDOS_GODSWORD, Items.BANDOS_GODSWORD_OR) {
     val maxHit = MeleeCombatFormula.getGodswordSpecialMaxHit(player, target, 11, 10)
     // Audit C-04: godsword specials roll against the target's slash defence, whatever style is selected.
     val accuracy = MeleeCombatFormula.getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)
-    val landHit = accuracy >= world.randomDouble()
+    val roll = world.randomDouble()
+    val landHit = accuracy >= roll
+    GearTrace.event("ACCURACY_ROLL", player, target) {
+        "special=warstrike strike=1 defence=slash accuracy=$accuracy roll=$roll landed=$landHit maxHit=$maxHit"
+    }
     val hit = player.dealHit(
         target = target,
         maxHit = maxHit,
@@ -49,12 +54,18 @@ SpecialAttacks.register(50, Items.BANDOS_GODSWORD, Items.BANDOS_GODSWORD_OR) {
                     val drain = currentRealPoints.coerceAtMost(remaining)
                     p.decreasePrayerPoints(drain)
                     remaining -= drain
+                    GearTrace.event("STAT_DRAIN", player, target) {
+                        "special=warstrike skill=$skill before=$currentRealPoints after=${p.getCurrentPrayerPoints()} remaining=$remaining"
+                    }
                 } else {
                     val currentLevel = p.skills.getCurrentLevel(skill)
                     if (currentLevel <= 0) continue
                     val drain = currentLevel.coerceAtMost(remaining)
                     p.skills.setCurrentLevel(skill, currentLevel - drain)
                     remaining -= drain
+                    GearTrace.event("STAT_DRAIN", player, target) {
+                        "special=warstrike skill=$skill before=$currentLevel after=${p.skills.getCurrentLevel(skill)} remaining=$remaining"
+                    }
                 }
             }
         } else {
@@ -67,6 +78,9 @@ SpecialAttacks.register(50, Items.BANDOS_GODSWORD, Items.BANDOS_GODSWORD_OR) {
                 val drain = currentLevel.coerceAtMost(remaining)
                 npc.stats.setCurrentLevel(skill, currentLevel - drain)
                 remaining -= drain
+                GearTrace.event("STAT_DRAIN", player, target) {
+                    "special=warstrike skill=$skill before=$currentLevel after=${npc.stats.getCurrentLevel(skill)} remaining=$remaining"
+                }
             }
         }
     }

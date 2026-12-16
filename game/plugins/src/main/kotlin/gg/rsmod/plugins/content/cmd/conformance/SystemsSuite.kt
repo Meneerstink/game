@@ -106,6 +106,9 @@ object SystemsSuite : Conformance.Suite {
         scenario("dragon-dagger") {
             with(MeleeSpecialGearProbe(run)) { dragonDagger(arena) }
         }
+        scenario("bandos-godsword") {
+            with(MeleeSpecialGearProbe(run)) { bandosGodsword(arena) }
+        }
         scenario("armadyl-godsword") {
             with(MeleeSpecialGearProbe(run)) { armadylGodsword(arena) }
         }
