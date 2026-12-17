@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.npcs.definitions.other
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.drops.global.Gems
 
 val ids =
     intArrayOf(
@@ -22,40 +22,39 @@ val table = DropTableFactory
 val crawlinghand =
     table.build {
 
+        // DROPS-OSRS-DIFF-REST2: OSRS Wiki 'Crawling Hand' (?action=raw, 17-12-2026), 128 slots, sum = 128. Was the 667 table (total 512):
+        // grey gloves, mystic gloves (light), ruby ring, 5/312 coins, ashes, hand bone, starved ancient effigy, the full rare table and
+        // the STUFFED crawling hand 7982 instead of the item 7975. Energy potion(4) was missing. Crawling hand (item) 1/500 = tertiary.
         guaranteed {
             obj(Items.BONES)
         }
         main {
-            total(total = 512)
+            total(total = 128)
 
-            // WEAPONS AND ARMOUR
-            obj(Items.LEATHER_GLOVES, quantity = 1, slots = 64)
-            obj(Items.GLOVES, quantity = 1, slots = 16)
-            obj(Items.GLOVES_2912, quantity = 1, slots = 16)
-            obj(Items.GLOVES_2922, quantity = 1, slots = 16)
-            obj(Items.GLOVES_2932, quantity = 1, slots = 16)
-            obj(Items.GLOVES_2942, quantity = 1, slots = 16)
-            obj(Items.MYSTIC_GLOVES_4115, quantity = 1, slots = 1)
+            // GLOVES (2912 red, 2922 yellow, 2932 teal, 2942 purple)
+            obj(Items.LEATHER_GLOVES, quantity = 1, slots = 21)
+            obj(Items.GLOVES_2942, quantity = 1, slots = 2)
+            obj(Items.GLOVES_2922, quantity = 1, slots = 2)
+            obj(Items.GLOVES_2912, quantity = 1, slots = 2)
+            obj(Items.GLOVES_2932, quantity = 1, slots = 2)
 
             // JEWELLERY
-            obj(Items.GOLD_RING, quantity = 1, slots = 16)
-            obj(Items.SAPPHIRE_RING, quantity = 1, slots = 16)
-            obj(Items.EMERALD_RING, quantity = 1, slots = 16)
-            obj(Items.RUBY_RING, quantity = 1, slots = 16)
+            obj(Items.GOLD_RING, quantity = 1, slots = 3)
+            obj(Items.SAPPHIRE_RING, quantity = 1, slots = 2)
+            obj(Items.EMERALD_RING, quantity = 1, slots = 2)
 
             // OTHER
-            obj(Items.COINS_995, quantity = 5, slots = 16)
-            obj(Items.COINS_995, quantity = 8, slots = 16)
-            obj(Items.COINS_995, quantity = 312, slots = 16)
-            obj(Items.ASHES, quantity = 1, slots = 16)
-            obj(Items.HAND_BONE, quantity = 1, slots = 16)
-            obj(Items.CRAWLING_HAND_7982, quantity = 1, slots = 1)
-            obj(Items.STARVED_ANCIENT_EFFIGY, quantity = 1, slots = 1)
+            nothing(slots = 53)
+            obj(Items.COINS_995, quantity = 8, slots = 24)
+            obj(Items.ENERGY_POTION_4, quantity = 1, slots = 13)
 
-            nothing(slots = 218)
-
-            // RARE TABLE
-            table(Rare.rareTable, slots = 3)
+            // Gem drop table 2/128 (talismans + mega-rare table)
+            table(Gems.gemTable, slots = 2)
+        }
+        table("Crawling hand (item)") {
+            total(500)
+            obj(Items.CRAWLING_HAND_7975, quantity = 1, slots = 1)
+            nothing(slots = 499)
         }
         table("Charms") {
             total(1000)
