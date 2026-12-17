@@ -38,7 +38,11 @@ SpecialAttacks.register(RevenantBows.SWARM_ENERGY, Items.WEBWEAVER_BOW) {
     RevenantBows.afterShot(player)
 }
 
-/* Scorching bow - Scorching shackles: 25 %, demons only; a normal shot, a 20-tick bind and 5 burn damage (1 every 4 ticks). */
+/*
+ * Scorching bow - Scorching shackles: 25 %, demons only; a normal shot landing 3 ticks after the shot, a 21-tick bind from shot+2 and
+ * a 6-pulse burn (first pulse shot+3, then every 4 ticks) - WAPENS-GEAR-GEREEDSCHAP/03, donor scimgg registry.ts:298-315 (OSRS
+ * captures). Bind and burn are on-fire effects: they land "regardless of whether it is a successful hit or not".
+ */
 SpecialAttacks.register(ScorchingBow.SHACKLES_ENERGY, Items.SCORCHING_BOW) {
     val victim = target
     if (!ScorchingBow.isDemon(victim)) {
@@ -50,7 +54,7 @@ SpecialAttacks.register(ScorchingBow.SHACKLES_ENERGY, Items.SCORCHING_BOW) {
     player.animate(CombatConfigs.getAttackAnimation(player))
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SCORCHING_BOW_SPECIAL_ATTACK)
     player.playSound(Sfx.SHORTBOW)
-    val delay = RangedCombatStrategy.getHitDelay(player.getCentreTile(), victim.getCentreTile())
+    val delay = ScorchingBow.HIT_DELAY_TICKS
     if (gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.rangedShot(
             player,
             victim,
@@ -62,13 +66,14 @@ SpecialAttacks.register(ScorchingBow.SHACKLES_ENERGY, Items.SCORCHING_BOW) {
         return@register
     }
     victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SCORCHING_BOW_IMPACT, delay = delay * 30)
-    victim.freeze(ScorchingBow.BIND_TICKS, player)
+    victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SCORCHING_BOW_SPOTANIM, delay = delay * 30)
     // The shackles burn is a normal burn stack (Burns): it counts toward the five-burn cap and the Eclipse special can consume it.
+    Burns.apply(victim, ScorchingBow.BURN_HITS, source = player, firstPulseTicks = ScorchingBow.BURN_FIRST_PULSE_TICKS)
     // QUEUE-PLAYER-SHADOW (28-11): inside world.queue { } a bare 'player' is QueueTask.player (ctx = World -> ClassCastException).
     val attacker = player
     world.queue {
-        wait(delay)
-        if (!victim.isDead()) Burns.apply(victim, ScorchingBow.BURN_HITS, source = attacker)
+        wait(ScorchingBow.BIND_DELAY_TICKS)
+        if (!victim.isDead()) victim.freeze(ScorchingBow.BIND_TICKS, attacker)
     }
 }
 

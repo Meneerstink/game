@@ -40,8 +40,12 @@ class OsrsBowsImportTests {
         assertEquals(2, Tonalztics.hits(Tonalztics.withCharges(Item(Items.TONALZTICS_OF_RALOS_UNCHARGED), 5)))
         assertEquals(1, Tonalztics.hits(Item(Items.TONALZTICS_OF_RALOS_UNCHARGED)))
         assertEquals(30, ScorchingBow.DEMONBANE_PERCENT)
-        assertEquals(20, ScorchingBow.BIND_TICKS)
-        assertEquals(5, ScorchingBow.BURN_HITS)
+        // WAPENS-GEAR-GEREEDSCHAP/03: scimgg registry.ts:298-315 (OSRS captures) - bind 21 from shot+2, 6 burn pulses from shot+3, hit at +3.
+        assertEquals(21, ScorchingBow.BIND_TICKS)
+        assertEquals(2, ScorchingBow.BIND_DELAY_TICKS)
+        assertEquals(6, ScorchingBow.BURN_HITS)
+        assertEquals(3, ScorchingBow.BURN_FIRST_PULSE_TICKS)
+        assertEquals(3, ScorchingBow.HIT_DELAY_TICKS)
     }
 
     @Test

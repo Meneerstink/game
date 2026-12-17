@@ -153,8 +153,17 @@ object VenatorBow {
 object ScorchingBow {
     const val DEMONBANE_PERCENT = 30
     const val SHACKLES_ENERGY = 25
-    const val BIND_TICKS = 20
-    const val BURN_HITS = 5
+    /**
+     * WAPENS-GEAR-GEREEDSCHAP/03 (donor scimgg src/core/combat/player/specialAttacks/registry.ts:298-315, measured off OSRS packet
+     * captures, which "outrank the wiki"): the bind starts [BIND_DELAY_TICKS] after the shot and lasts 21 ticks; the burn runs SIX
+     * pulses, the first [BURN_FIRST_PULSE_TICKS] after the shot; the special's hit lands a fixed [HIT_DELAY_TICKS] after the shot; the
+     * target also shows spotanim 2808 ([OsrsGfx.SCORCHING_BOW_SPOTANIM]) with the impact.
+     */
+    const val BIND_TICKS = 21
+    const val BIND_DELAY_TICKS = 2
+    const val BURN_HITS = 6
+    const val BURN_FIRST_PULSE_TICKS = 3
+    const val HIT_DELAY_TICKS = 3
     const val BURN_INTERVAL_TICKS = 4
     const val FLETCHING_LEVEL = 74
     const val EXPERIENCE = 73.0
