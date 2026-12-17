@@ -202,6 +202,35 @@ class CombatEngageTests {
         )
     }
 
+    @Test
+    fun `FC-MONSTER-STIL - an npc stops at the 15-tile view distance unless it carries NO_DISTANCE_CHECK_ATTR`() {
+        val home = Tile(3140, 3640, 0)
+        val player = newPlayer(tile = Tile(2400, 5088, 0), combatLevel = 100, home = home)
+        fun npcAt(tile: Tile, attrs: AttributeMap): Npc {
+            val npc = mockk<Npc>(relaxed = true)
+            every { npc.world } returns player.world
+            every { npc.tile } returns tile
+            every { npc.id } returns 2735
+            every { npc.entityType } returns EntityType.NPC
+            every { npc.owner } returns null
+            every { npc.isDead() } returns false
+            every { npc.isSpawned() } returns true
+            every { npc.invisible } returns false
+            every { npc.lock } returns LockState.NONE
+            every { npc.def } returns NpcDef(2735)
+            every { npc.combatDef } returns NpcCombatDef.DEFAULT
+            every { npc.attr } returns attrs
+            return npc
+        }
+        val near = npcAt(Tile(2410, 5088, 0), AttributeMap())
+        val far = npcAt(Tile(2419, 5080, 0), AttributeMap())
+        val cave = npcAt(Tile(2419, 5080, 0), AttributeMap().also { it[Combat.NO_DISTANCE_CHECK_ATTR] = true })
+
+        assertTrue(Combat.canEngage(near, player), "10 tiles: in view")
+        assertFalse(Combat.canEngage(far, player), "19 tiles: an ordinary npc stops at the view distance")
+        assertTrue(Combat.canEngage(cave, player), "19 tiles: a Fight Caves monster hunts on")
+    }
+
     private fun newPlayer(
         tile: Tile,
         combatLevel: Int,

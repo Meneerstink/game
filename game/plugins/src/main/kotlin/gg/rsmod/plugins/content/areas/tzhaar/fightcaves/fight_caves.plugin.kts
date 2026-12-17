@@ -29,13 +29,7 @@ on_timer(FIGHT_CAVE_TIMER) {
 
 on_obj_option(obj = Objs.CAVE_ENTRANCE_9356, option = "enter") {
     player.queue {
-        val cooldown = FightCaves.isOnCooldown(player)
-        if (cooldown > 0) {
-            val seconds = cooldown * 600 / 1000
-            val remaining = if (seconds >= 60) "${seconds / 60} minute${if (seconds / 60 == 1) "" else "s"}" else "$seconds second${if (seconds == 1) "" else "s"}"
-            chatNpc("Hey, JalYt, you were in the cave only a moment ago.", "You wait $remaining before going in again.", npc = Npcs.TZHAARMEJJAL, facialExpression = FacialExpression.ANGRY)
-            return@queue
-        }
+        // FC-COOLDOWN-1712: no re-entry wait any more (OSRS Wiki, 12 August 2026).
         if (Familiar.current(player) != null) {
             chatNpc("No Kimit-Zil in the cave! This is a fight for YOU,", "not your friends!", npc = Npcs.TZHAARMEJJAL, facialExpression = FacialExpression.ANGRY)
             return@queue

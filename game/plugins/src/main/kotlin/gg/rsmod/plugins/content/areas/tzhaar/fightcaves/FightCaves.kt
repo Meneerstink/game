@@ -20,6 +20,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.hit
+import gg.rsmod.plugins.content.combat.getCombatTarget
 
 /**
  * TzHaar Fight Cave (2011): a private instanced copy of region 9551 in which 63 waves of
@@ -35,8 +36,25 @@ object FightCaves {
     const val REGION_BASE_Z = 5056
     const val OVERLAY_INTERFACE = 316
     const val WAVE_VARBIT = 1549
-    const val COOLDOWN_TICKS = 200
     const val WAVE_DELAY_TICKS = 10
+
+    /**
+     * FC-TOKKUL-DOOD-1712: TokKul for [completed] waves (OSRS Wiki TzHaar Fight Cave, Mod Kieren: N*(N+1), +4000 for Jad).
+     * Rule from Kronos FightCaves.java:108-135 stop(): it counts the waves before the current one (lastWave = wave - 1), nothing
+     * for 0; Kronos' own formula 2 + (lastWave-50)*(3+lastWave) is negative below wave 50, so the Wiki formula is used.
+     */
+    fun tokkulFor(completed: Int, defeatedJad: Boolean): Int =
+        if (completed <= 0) 0 else completed * (completed + 1) + if (defeatedJad) 4000 else 0
+
+    /** Waves this session finished: the wave being fought is not done yet; between waves [Session.pendingWave] is the next one. */
+    fun completedWaves(session: Session, defeatedJad: Boolean): Int = when {
+        defeatedJad -> FightCaveWaves.TOTAL_WAVES
+        session.pendingWave != -1 -> session.pendingWave - 1
+        else -> session.wave - 1
+    }
+
+    /** FC-JADPET-1712: set on the cave's Jad when the player had the TzHaar slayer task at spawn (OSRS Wiki: pet 1/100 on task). */
+    val JAD_ON_TASK = AttributeKey<Boolean>()
 
     val CENTRE = Tile(2400, 5088)
     val ENTRANCE = Tile(2413, 5117)
@@ -48,7 +66,6 @@ object FightCaves {
 
     /** Ticks spent on this attempt before a logout (RuneLite pauses its Fight Caves timer there). */
     val ELAPSED_ATTR = AttributeKey<Int>(persistenceKey = "fight_cave_elapsed")
-    val COOLDOWN_ATTR = AttributeKey<Int>()
 
     /** Live sessions keyed by player. */
     private val sessions = HashMap<Player, Session>()
@@ -96,11 +113,6 @@ object FightCaves {
     fun sessionFor(npc: Npc): Session? = sessions.values.firstOrNull { it.map.area.contains(npc.tile) }
 
     fun inCave(player: Player): Boolean = sessions[player]?.map?.area?.contains(player.tile) == true
-
-    fun isOnCooldown(player: Player): Int {
-        val until = player.attr[COOLDOWN_ATTR] ?: return 0
-        return (until - player.world.currentCycle).coerceAtLeast(0)
-    }
 
     /** Allocates the instance and moves the player inside; [wave] is the wave to (re)start. */
     fun enter(player: Player, wave: Int, resume: Boolean) {
@@ -179,6 +191,7 @@ object FightCaves {
                 continue
             }
             session.npcs.removeAll { !it.isSpawned() || it.isDead() }
+            retarget(session)
             if (session.remaining <= 0 && session.npcs.isEmpty()) {
                 onWaveCleared(session)
             }
@@ -211,7 +224,25 @@ object FightCaves {
             val direction = directions.getOrElse(i) { Direction.NONE }
             val tile = randomTile(session, SpawnArea.of(direction), world, size = world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, id).size)
             val npc = spawn(session, id, tile)
-            if (id == Npcs.TZTOKJAD) session.jad = npc
+            if (id == Npcs.TZTOKJAD) {
+                session.jad = npc
+                if (gg.rsmod.plugins.content.skills.slayer.SlayerJad.active(player)) npc.attr[JAD_ON_TASK] = true
+            }
+        }
+    }
+
+    /**
+     * FC-MONSTER-STIL-1712: every wave monster keeps hunting the player across the whole cave. Kronos FightCaves.java:216-222 gives
+     * each spawn npc.targetPlayer(player, false).attackTargetPlayer() - a lasting target - and the Void donor has hunt_range 64.
+     * Ours attacked once a tick after the spawn; a far corner spawn lost that attack (path/range) and stood still, so the wave
+     * never cleared. A wave monster without a target attacks the player again; healers are left alone (they heal Jad until hit).
+     */
+    fun retarget(session: Session) {
+        val player = session.player
+        if (player.isDead()) return
+        for (npc in session.npcs) {
+            if (npc.id == Npcs.YTHURKOT || npc.isDead() || !npc.isSpawned()) continue
+            if (npc.getCombatTarget() == null) npc.attack(player)
         }
     }
 
@@ -220,6 +251,8 @@ object FightCaves {
         val npc = Npc(id, tile, world)
         npc.respawns = false
         npc.walkRadius = 3
+        // FC-MONSTER-STIL-1712 (B3): hunts across the whole cave, also from 16+ tiles (Darkan FightCavesNPC setNoDistanceCheck(true)).
+        npc.attr[gg.rsmod.plugins.content.combat.Combat.NO_DISTANCE_CHECK_ATTR] = true
         if (id == Npcs.TZKEK_2736 || id == Npcs.TZKEK_2737 || id == Npcs.TZKEK_2738) {
             // Tz-Kek recoil (OSRS Wiki "Tz-Kek": "if attacked with melee, it will reflect 1 point of damage (regardless of the damage
             // inflicted and distance)"). Was 10 - the x10 life-point value left over after hitpoints became 1:1 (ROOT_CAUSES #72).
@@ -302,6 +335,7 @@ object FightCaves {
             val healer = Npc(Npcs.YTHURKOT, tile, world)
             healer.respawns = false
             healer.walkRadius = 6
+            healer.attr[gg.rsmod.plugins.content.combat.Combat.NO_DISTANCE_CHECK_ATTR] = true
             world.spawn(healer)
             session.npcs.add(healer)
             world.queue {
@@ -312,7 +346,7 @@ object FightCaves {
     }
 
     /**
-     * Ends the attempt: TokKul for the wave reached, a Fire cape for defeating Jad, cooldown and
+     * Ends the attempt: TokKul for the waves completed, a Fire cape for defeating Jad, and a
      * teleport outside. [alreadyOutside] means the player left by other means (teleport/death).
      */
     fun leave(session: Session, defeatedJad: Boolean, alreadyOutside: Boolean) {
@@ -321,7 +355,7 @@ object FightCaves {
         sessions.remove(session.player)
         val player = session.player
         val world = player.world
-        val wave = session.wave
+        val completed = completedWaves(session, defeatedJad)
         if (!defeatedJad) gg.rsmod.plugins.content.skills.slayer.SlayerJad.failed(player)
         session.npcs.forEach { if (it.isSpawned()) world.remove(it) }
         session.npcs.clear()
@@ -329,14 +363,14 @@ object FightCaves {
         player.attr.remove(ROTATION_ATTR)
         player.attr.remove(ELAPSED_ATTR)
         player.attr.remove(LOGOUT_WARNED)
-        player.attr[COOLDOWN_ATTR] = world.currentCycle + COOLDOWN_TICKS
+        // FC-COOLDOWN-1712: no re-entry wait (OSRS Wiki TzHaar Fight Cave, 12 August 2026: "You can now re-enter the Fight Caves
+        // immediately after leaving, with no cooldown"; Kronos FightCaves.java has none either).
         player.closeInterface(dest = InterfaceDestination.PVP_OVERLAY)
         if (!alreadyOutside) {
             player.teleportTo(OUTSIDE)
         }
-        var tokkul = wave * (wave + 1)
+        var tokkul = tokkulFor(completed, defeatedJad)
         if (defeatedJad) {
-            tokkul += 4000
             addOrDrop(player, Item(Items.FIRE_CAPE))
             runCatching { gg.rsmod.plugins.content.quests.tab.CollectionLog.record(player, gg.rsmod.plugins.content.quests.tab.DropSources.forNpc(player, 2745)?.key ?: "jad", listOf(Items.FIRE_CAPE to 1)) }
         }

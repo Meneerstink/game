@@ -56,6 +56,12 @@ object Combat {
      * your spawn, so they are world-visible). Without this the public-familiar rule refused exactly the owner (14-11 23:3x).
      */
     val OWNER_ONLY_TARGET_ATTR = AttributeKey<Boolean>()
+    /**
+     * FC-MONSTER-STIL-1712: an npc that hunts its target across a whole arena, beyond the 15-tile view distance (Darkan
+     * FightCavesNPC: setNoDistanceCheck(true)). Without it a Fight Caves monster spawning 16+ tiles away was refused by [canEngage]
+     * every tick and stood at its spawn for ever (B2 testclient 17-12 21:19: Tz-Kih 2735 at 22 tiles, 'Queues: 0n').
+     */
+    val NO_DISTANCE_CHECK_ATTR = AttributeKey<Boolean>()
 
     /**
      * The single-way "already under attack" window. OSRS Wiki "PJ timer": "In single-way combat when under attack by a monster,
@@ -552,7 +558,8 @@ object Combat {
                 pawn is Player && pawn.hasLargeViewport() -> Player.LARGE_VIEW_DISTANCE
                 else -> Player.NORMAL_VIEW_DISTANCE
             }
-        if (!pawn.tile.isWithinRadius(target.tile, maxDistance)) {
+        val noDistanceCheck = pawn is Npc && pawn.attr[NO_DISTANCE_CHECK_ATTR] == true
+        if (!noDistanceCheck && !pawn.tile.isWithinRadius(target.tile, maxDistance)) {
             return false
         }
 

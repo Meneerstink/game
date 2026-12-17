@@ -773,9 +773,11 @@ object Pets {
     fun roll(
         player: Player,
         npcId: Int,
+        taskFactor: Double = 1.0,
     ) {
         val info = dropFor(npcId) ?: return
-        val rate = gg.rsmod.plugins.content.drops.DropTableFactory.killRate(player)
+        // taskFactor: FC-JADPET-1712 - OSRS Wiki TzRek-Jad 1/200, 1/100 when Jad is killed on a TzHaar slayer task.
+        val rate = gg.rsmod.plugins.content.drops.DropTableFactory.killRate(player) * taskFactor
         if (player.world.randomDouble() < dropChance(npcId, rate)) award(player, info.pet, source = gg.rsmod.plugins.content.quests.tab.DropSources.forNpc(player, npcId)?.key)
     }
 
