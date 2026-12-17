@@ -96,7 +96,21 @@ object SpellbookCompletionCacheTool {
 
     val ICONS = SPELLS.flatMap { it.icons }.distinct()
     val DESCRIPTORS = listOf(27089, 28180, 19475, 33138, 33139, 20589, 1741, 2529, 6797, 33141)
-    fun sprite(osrs: Int): Int = SPRITE_BASE + ICONS.indexOf(osrs).also { require(it >= 0) }
+    /**
+     * N72/04 (A5 17-12): the Lunar processing icons landed on 9216..9227 by index, but N108InterfaceImportTool took that range on
+     * 27-11 (qt_ic_diary = 9220, "9216..9227 free in both caches"). They get their own range instead: 9990.. was free in
+     * work/cache-a, game/game/data/cache and file-server/cache on 17-12 (FreeSprites probe: free 9981..17939).
+     */
+    const val LUNAR_PROCESSING_SPRITE_BASE = 9990
+    private val LUNAR_PROCESSING_ICONS: List<Int> by lazy {
+        SPELLS.filter { it.name in LUNAR_PROCESSING }.flatMap { it.icons }.distinct()
+    }
+
+    fun sprite(osrs: Int): Int {
+        val lunar = LUNAR_PROCESSING_ICONS.indexOf(osrs)
+        if (lunar >= 0) return LUNAR_PROCESSING_SPRITE_BASE + lunar
+        return SPRITE_BASE + ICONS.indexOf(osrs).also { require(it >= 0) }
+    }
 
     /** Inspect uses an NPC-target template, but belongs to the native utility category. */
     fun sortTemplate(spell: Spell): Int = if (spell.name == "Monster Inspect") 38 else spell.template
