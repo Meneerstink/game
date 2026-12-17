@@ -8,29 +8,23 @@ val table = DropTableFactory
 val tzhaarKet =
     table.build {
         main {
-            total(128)
+            // DROPS-OSRS-DIFF-REST2 (17-12-2026): OSRS Wiki TzHaar-Ket (level 149) main table, 512 slots:
+            // 3 obsidian weapons/cape 1/512 each, uncut gems 16/8/4/1, tokkul 1-64 160/512, nothing 320/512 (=1280/2048).
+            // Was a 667 table (tokkul 100-2000, potions, lobster, chilli potato, battlestaff, essence, onyx tips) + separate obsidian roll.
+            total(512)
 
-            obj(Items.TOKKUL, quantity = world.random(100..2000), slots = 69)
-
-            obj(Items.FIRE_BATTLESTAFF, slots = 1)
-
-            obj(Items.SUPER_STRENGTH_1, slots = 4)
-            obj(Items.SUPER_DEFENCE_1, slots = 4)
-            obj(Items.UNCUT_SAPPHIRE, slots = 12)
-            obj(Items.UNCUT_EMERALD, slots = 12)
-            obj(Items.UNCUT_RUBY, slots = 6)
-            obj(Items.UNCUT_DIAMOND, slots = 6)
-            obj(Items.LOBSTER, slots = 6)
-            obj(Items.CHILLI_POTATO, slots = 6)
-            obj(Items.PURE_ESSENCE_NOTED, quantity = world.random(5..10), slots = 1)
-            obj(Items.ONYX_BOLT_TIPS, quantity = world.random(1..4), slots = 1)
-        }
-        table("Obsidian") {
-            total(total = 512)
             obj(Items.TZHAARKETOM, slots = 1)
             obj(Items.TOKTZKETXIL, slots = 1)
             obj(Items.OBSIDIAN_CAPE, slots = 1)
-            nothing(slots = 509)
+
+            obj(Items.UNCUT_SAPPHIRE, slots = 16)
+            obj(Items.UNCUT_EMERALD, slots = 8)
+            obj(Items.UNCUT_RUBY, slots = 4)
+            obj(Items.UNCUT_DIAMOND, slots = 1)
+
+            obj(Items.TOKKUL, quantityRange = 1..64, slots = 160)
+
+            nothing(slots = 320)
         }
         table("Charms") {
             total(1000)
