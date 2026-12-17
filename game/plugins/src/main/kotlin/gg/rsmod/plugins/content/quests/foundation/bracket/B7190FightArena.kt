@@ -103,14 +103,13 @@ object FightArena : ShortQuest(
             QuestStep(
                 npc = Npcs.JEREMY_SERVIL,
                 journal = listOf(
-                    "Lady Servil's husband and child have been taken captive!",
                     "I should find a way into the ${red("Khazard prison")} by wearing the",
                     "soldiers' armour - there may be a ${red("suit of armour")} around here.",
                 ),
                 done = listOf("I sneaked into the prison in the Khazard armour and found Jeremy."),
                 place = "the Khazard prison cells",
                 location = JEREMY_POST,
-                tip = "Borrow the Khazard helmet and armour from the suit of armour north of the arena and wear both: the prison doors only open for a guard.",
+                tip = "Borrow and wear the Khazard armour north of the arena.",
                 talk = {
                     chatPlayer("Hello.", facialExpression = FacialExpression.CALM_TALK)
                     chatNpc("Please, don't hurt me.", facialExpression = FacialExpression.SAD)
@@ -132,7 +131,7 @@ object FightArena : ShortQuest(
                 done = listOf("I stole the cell keys from the lazy guard and opened Jeremy's cell."),
                 place = "the Khazard prison cells",
                 location = CELL_DOOR,
-                tip = "Buy a Khali brew (5 coins) from Angor at the bar, give it to the lazy guard, steal his keys while he sleeps and use them on Jeremy's cell door.",
+                tip = "Get the lazy guard drunk on Angor's Khali brew.",
             ),
             QuestStep(
                 npc = Npcs.JEREMY_SERVIL,
