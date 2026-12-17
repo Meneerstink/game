@@ -7,8 +7,8 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.npc
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Herbs
-import gg.rsmod.plugins.content.drops.global.Rare
 
 /**
  * @author Harley <https://github.com/HarleyGilpin>
@@ -38,7 +38,8 @@ val fleshCrawler =
             obj(Items.BOTTOM_OF_SCEPTRE, quantity = 1, slots = 3)
             // Tables
             table(Herbs.minorHerbTable, slots = 35)
-            table(Rare.rareTable, slots = 2)
+            // DROPS-OSRS-DIFF-REST2 (17-12-2026): OSRS Wiki gem drop table 2/100 (nature talisman), not the rare table
+            table(Gems.gemTable, slots = 2)
             nothing(2)
         }
         table("Charms") {
