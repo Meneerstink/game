@@ -3,61 +3,28 @@ package gg.rsmod.plugins.content.npcs.definitions.demons
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.global.Gems
 
 val ids = intArrayOf(Npcs.ICEFIEND_7715)
 
 val table = DropTableFactory
 val icefiendDrops =
     table.build {
-        guaranteed {
-            obj(Items.IMPIOUS_ASHES, quantity = 1)
-        }
-
         main {
-            // Source: https://runescape.wiki/w/Icefiend?oldid=4567016
-            // https://www.youtube.com/watch?v=35dF-TbIXMY
+            // DROPS-OSRS-DIFF-REST2: OSRS Wiki 'Icefiend' (?action=raw, 17-12-2026), 128 slots, sum = 128; the same table the
+            // bulk data already gives Icefiend 3406/7714. Was the RS3 table (runescape.wiki oldid 4567016): guaranteed Impious
+            // ashes, water talisman, bronze/iron tools and armour, silver ore/bar, food, staves, chaos/death runes. OSRS has no
+            // always-drop for icefiends. Tertiary (looting bag in the Wilderness, ecumenical key, easy clue) are separate systems.
             total(128)
-
-            // Very common
-            obj(Items.WATER_TALISMAN, 1, 8)
-
-            // Common
-            obj(Items.BRONZE_SWORD, 1, 4)
-            obj(Items.BRONZE_HATCHET, 1, 4)
-            obj(Items.IRON_HATCHET, 1, 4)
-            obj(Items.BRONZE_PICKAXE, 1, 4)
-            obj(Items.IRON_PICKAXE, 1, 4)
-
-            obj(Items.BRONZE_ARROW, quantityRange = 2..9, 4)
-            obj(Items.IRON_ARROW, quantityRange = 1..5, 4)
-            obj(Items.STEEL_ARROW, 1, 4)
-            obj(Items.BRONZE_BOLTS, quantityRange =  1..10, 4)
-
-            obj(Items.BRONZE_MED_HELM, 1, 4)
-            obj(Items.BRONZE_FULL_HELM, 1, 4)
-            obj(Items.IRON_CHAINBODY, 1, 4)
-
-            obj(Items.SILVER_ORE, 1, 4)
-            obj(Items.SILVER_BAR, 1, 4)
-
-            // Uncommon
-            obj(Items.STEEL_MED_HELM, 1, 2)
-            obj(Items.JUG_OF_WINE, 1, 2)
-
-            // Rare
-            obj(Items.STEEL_HATCHET, 1, 1)
-            obj(Items.STEEL_PICKAXE, 1, 1)
-            obj(Items.STAFF_OF_AIR, 1, 1)
-            obj(Items.STAFF_OF_WATER, 1, 1)
-
-            obj(Items.DWARVEN_STOUT, 1, 1)
-            obj(Items.CAKE, 1, 1)
-            obj(Items.BEER, 1, 1)
-
-            obj(Items.CHAOS_RUNE, quantityRange = 1..6, 1)
-            obj(Items.DEATH_RUNE, quantityRange = 1..2, 1)
-
-            nothing(51)
+            // Runes 5/128
+            obj(Items.AIR_RUNE, quantityRange = 1..5, slots = 1)
+            obj(Items.WATER_RUNE, quantityRange = 1..5, slots = 4)
+            // Other 8/128
+            obj(Items.COINS_995, quantityRange = 1..30, slots = 4)
+            obj(Items.COINS_995, quantityRange = 1..20, slots = 4)
+            // Gem drop table 3/128 (holds the chaos/nature talisman and the mega-rare table)
+            table(Gems.gemTable, slots = 3)
+            nothing(112)
         }
     }
 
