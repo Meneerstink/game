@@ -29,6 +29,9 @@ on_item_on_obj(Objs.PRISON_DOOR_3780, Items.PRISON_KEY) {
     player.queue { TrollStronghold.prisonDoor(this, door) }
 }
 
+// TROLL-PRISONKEY-1712: a Troll General killed in the prison step drops a new prison key (2009scape-530 TrollGeneralsNpc).
+on_npc_killed { killer, npc -> TrollStronghold.generalKilled(killer, npc) }
+
 on_npc_option(Npcs.TWIG_1128, "Pickpocket") {
     val guard = player.getInteractingNpc()
     player.queue { TrollStronghold.pickpocket(this, guard, Items.CELL_KEY_1) }

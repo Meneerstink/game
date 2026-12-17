@@ -170,6 +170,22 @@ object TrollStronghold : ShortQuest(
         DoorCrossing.enter(task, p, door, openedId = PRISON_DOOR_OPENED)
     }
 
+    /** The three Troll Generals of the stronghold (world spawns; the quest fight's own foe is the first id). */
+    val GENERALS = setOf(Npcs.TROLL_GENERAL, Npcs.TROLL_GENERAL_1116, Npcs.TROLL_GENERAL_1117)
+
+    /**
+     * TROLL-PRISONKEY-1712: a prison key lost before the Prison Door was unlocked left the quest stuck (only the quest fight
+     * gave one). As 2009scape-530 TrollGeneralsNpc (finalizeDeath: PRISON_KEY on the ground while the quest runs): a Troll
+     * General killed in the prison step drops a new key for its killer, unless he still has one (inventory or bank).
+     * The quest fight's own foe (owned npc) is left to [gg.rsmod.plugins.content.quests.foundation.QuestFights].
+     */
+    fun generalKilled(p: Player, npc: Npc) {
+        if (npc.id !in GENERALS || npc.owner != null) return
+        if (!inPrisonStep(p) || p.attr[PRISON_UNLOCKED] == true) return
+        if (p.inventory.contains(Items.PRISON_KEY) || p.bank.contains(Items.PRISON_KEY)) return
+        p.world.spawn(gg.rsmod.game.model.entity.GroundItem(Items.PRISON_KEY, 1, npc.tile, p))
+    }
+
     /** Twig (cell key 1) and Berry (cell key 2): Thieving 30; a key only while the prisoner it frees is still locked up. */
     suspend fun pickpocket(task: QueueTask, guard: Npc, key: Int) {
         val p = task.player
