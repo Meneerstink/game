@@ -453,6 +453,8 @@ suspend fun cycle(it: QueueTask): Boolean {
 
                 // An attack that throws after its animation, runes and projectile have gone out must still start the attack delay:
                 // without it the next cycle attacked again at once (a crash turned into a 1-tick spam).
+                // QUESTS-VOLLEDIG/43: Dad's giant swing (OSRS Wiki 1 in 3) - his melee swing, then the push back and stun (DadPush).
+                val dadPush = pawn is Npc && target is Player && gg.rsmod.plugins.content.quests.foundation.bracket.DadPush.rolls(pawn, target)
                 try {
                     if (pawn is Npc && gg.rsmod.plugins.content.combat.attack.NpcAttacks.handles(pawn)) {
                         // RCV-005: the npc's own attack sections (Void Attack.kt) - style anims, gfx, projectiles,
@@ -468,6 +470,7 @@ suspend fun cycle(it: QueueTask): Boolean {
                     Combat.postAttack(pawn, target)
                     throw e
                 }
+                if (dadPush) gg.rsmod.plugins.content.quests.foundation.bracket.DadPush.push(pawn as Npc, target as Player)
                 Combat.postAttack(pawn, target)
                 GearTrace.resources(pawn, target) { "" }
                 gg.rsmod.plugins.content.areas.godwars.ZilyanaRetarget.swung(pawn)
