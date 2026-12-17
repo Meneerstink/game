@@ -355,6 +355,7 @@ object PvpDeathBreakables {
             gg.rsmod.plugins.content.items.osrs.PoweredStaves.chargedTierOf(itemId) != null ||
             gg.rsmod.plugins.content.items.osrs.RevenantWeapons.isCharged(itemId) ||
             itemId in gg.rsmod.plugins.content.items.osrs.RevenantBows.UNCHARGED_FOR || itemId == Items.SERPENTINE_HELM ||
+            itemId == Items.BRACELET_OF_ETHEREUM ||
             pointsDeath(itemId) || crystalSeedOnDeath(itemId) != null
     }
 
@@ -528,6 +529,14 @@ object PvpDeathBreakables {
             val loot = mutableListOf(Item(gg.rsmod.plugins.content.items.osrs.RevenantBows.UNCHARGED_FOR.getValue(id), 1))
             revenantBowEther(item).takeIf { it > 0 }?.let { loot += Item(Items.REVENANT_ETHER, it) }
             return loot
+        }
+        if (id == Items.BRACELET_OF_ETHEREUM) {
+            // HERC-DOODREGELS-ZENYTE: OSRS Wiki "Bracelet of ethereum": "always lost on death, and any ether stored within it will be
+            // dropped as well ... player killers will always receive the remaining ether within it as loot". Zenyte
+            // BraceletOfEthereumItemAction.kt:15-21: the uncharged bracelet plus the stored ether. Before, the charged (untradeable)
+            // bracelet went the untradeable route (killer got High Alchemy coins, the ether vanished).
+            val ether = gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.ether(item)
+            return listOfNotNull(Item(Items.BRACELET_OF_ETHEREUM_UNCHARGED, item.amount), ether.takeIf { it > 0 }?.let { Item(Items.REVENANT_ETHER, it) })
         }
         if (id == Items.SERPENTINE_HELM) {
             // OSRS Wiki "Serpentine helm": "If a player dies with the helmet in PvP and it is not protected, any scales that were
