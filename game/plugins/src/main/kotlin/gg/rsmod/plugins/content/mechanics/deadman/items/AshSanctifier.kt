@@ -14,14 +14,14 @@ import gg.rsmod.plugins.content.skills.prayer.scattering.AshData
 /**
  * PROJECT48 DMM-ITEMS I-A09, Ash sanctifier (OSRS Wiki, read 21-11): charged with death runes (10 charges each); carried and charged, it purifies
  * the demonic ashes that drop from monsters at once for HALF the Prayer XP of scattering them (full XP needs the Elite Kourend diary, which this
- * server does not have), one charge per ash. The Activity option toggles it; the charges are kept on death. Only the infernal ashes are
+ * server does not have), one charge per ash. The Activity option toggles it; the charges are kept on death. The infernal, vile and abyssal ashes are
  * "demonic ashes" on this server (the 667 impious/accursed ashes are not).
  */
 object AshSanctifier {
     const val CHARGES_PER_RUNE = 10
     val OFF = AttributeKey<Boolean>(persistenceKey = "ash_sanctifier_off")
 
-    private val DEMONIC = intArrayOf(Items.INFERNAL_ASHES, Items.INFERNAL_ASHES_22312)
+    private val DEMONIC = intArrayOf(Items.INFERNAL_ASHES, Items.INFERNAL_ASHES_22312, Items.VILE_ASHES, Items.ABYSSAL_ASHES)
 
     fun charges(item: Item?): Int = item?.attr?.get(ItemAttribute.CHARGES) ?: 0
 

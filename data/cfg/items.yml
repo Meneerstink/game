@@ -310199,3 +310199,27 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 25836
+  name: "Vile ashes"
+  examine: "A heap of ashes."
+  tradeable: true
+  weight: 0.056
+  equipment: null
+- id: 25837
+  name: "Vile ashes"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25838
+  name: "Abyssal ashes"
+  examine: "A heap of ashes."
+  tradeable: true
+  weight: 0.056
+  equipment: null
+- id: 25839
+  name: "Abyssal ashes"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
