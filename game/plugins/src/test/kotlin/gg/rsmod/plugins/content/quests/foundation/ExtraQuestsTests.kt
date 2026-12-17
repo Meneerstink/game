@@ -288,7 +288,7 @@ class ExtraQuestsTests {
         assertEquals(3, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
         assertTrue(q.capture(p, 387, 457, slot))
         assertEquals(4, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
-        assertTrue(q.capture(p, 386, 462, slot))
+        assertTrue(q.capture(p, 386, 459, slot))
         assertEquals(5, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
         assertEquals(463, p.inventory[slot]?.id)
         every { p.tile } returns q.startLocation!!
