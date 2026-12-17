@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.npcs.definitions.other.minotaur
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.drops.global.Gems
 
 /**
  * @author Harley <https://github.com/HarleyGilpin>
@@ -18,33 +18,24 @@ val minotaurTable =
             obj(Items.BONES, quantity = 1)
         }
         main {
-            total(459)
-            // Weapons, armour, and ammunition.
-            obj(Items.BRONZE_SPEAR, quantity = 1, slots = 51)
-            obj(Items.BRONZE_FULL_HELM, quantity = 1, slots = 51)
-            obj(Items.IRON_ARROW, quantityRange = 5..20, slots = 51)
-            obj(Items.BRONZE_DAGGER, quantity = 1, slots = 20)
-            obj(Items.BRONZE_ARROW, quantity = 3, slots = 15)
-            obj(Items.SLING, quantity = 1, slots = 16)
-            obj(Items.STAFF_OF_AIR, quantity = 1, slots = 16)
-            obj(Items.RUNE_JAVELIN, quantity = 5, slots = 4)
-            // Gems, ores and bars
-            obj(Items.TIN_ORE_NOTED, quantity = 1, slots = 32)
-            obj(Items.COPPER_ORE_NOTED, quantity = 1, slots = 32)
-            obj(Items.PURE_ESSENCE_NOTED, quantityRange = 5..15, slots = 25)
-            obj(Items.RUNE_ESSENCE_NOTED, quantityRange = 5..30, slots = 25)
-            obj(Items.GOLD_BAR, quantity = 1, slots = 4)
-            // Other
-            obj(Items.COINS_995, quantityRange = 1..229, slots = 25)
-            obj(Items.WATER_RUNE, quantity = 5, slots = 16)
-            obj(Items.EARTH_RUNE, quantity = 5, slots = 16)
-            obj(Items.COOKED_MEAT_NOTED, quantity = 1, slots = 4)
-            obj(Items.MIND_RUNE, quantity = 1, slots = 25)
-            obj(Items.FIRE_TALISMAN, quantity = 1, slots = 4)
-            obj(Items.NATURE_TALISMAN, quantity = 1, slots = 4)
-            obj(Items.RIGHT_SKULL_HALF, quantity = 1, slots = 15)
-            obj(Items.CLUE_SCROLL_EASY, quantity = 1, slots = 4)
-            table(Rare.rareTable, slots = 4)
+            // DROPS-OSRS-DIFF-REST2 (17-12-2026): OSRS Wiki Minotaur main table 101 slots (members); was the 2011 table + rare table
+            total(101)
+            obj(Items.IRON_ARROW, quantityRange = 5..14, slots = 10)
+            obj(Items.BRONZE_SPEAR, quantity = 1, slots = 10)
+            obj(Items.BRONZE_FULL_HELM, quantity = 1, slots = 10)
+            obj(Items.BRONZE_DAGGER, quantity = 1, slots = 4)
+            obj(Items.BRONZE_ARROW, quantity = 3, slots = 3)
+            obj(Items.MIND_RUNE, quantity = 1, slots = 1)
+            obj(Items.COINS_995, quantity = 2, slots = 11)
+            obj(Items.COINS_995, quantity = 7, slots = 20)
+            obj(Items.COINS_995, quantityRange = 5..84, slots = 7)
+            obj(Items.COPPER_ORE_NOTED, quantity = 1, slots = 6)
+            obj(Items.TIN_ORE_NOTED, quantity = 1, slots = 6)
+            obj(Items.PURE_ESSENCE_NOTED, quantity = 15, slots = 5)
+            obj(Items.COOKED_MEAT, quantity = 1, slots = 3)
+            obj(Items.RIGHT_SKULL_HALF, quantity = 1, slots = 3)
+            obj(Items.CLUE_SCROLL_EASY, quantity = 1, slots = 1)
+            table(Gems.gemTable, slots = 1)
         }
     }
 
