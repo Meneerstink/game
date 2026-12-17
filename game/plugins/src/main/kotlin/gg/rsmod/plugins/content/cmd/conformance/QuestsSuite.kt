@@ -895,6 +895,9 @@ object QuestsSuite : Conformance.Suite {
                 bot.gameSystem.inject(gg.rsmod.game.message.impl.OpLocTMessage((679 shl 16), slot, trigger.item, obj.tile.x, obj.tile.z, trigger.obj, 0))
             }
         }
+        // QUESTS-VOLLEDIG 17 deel B: a challenge foe (Dad) fights only after "I accept your challenge!" in its conversation; the
+        // conversation itself is the klikproef's job, here the accepted challenge is what the bot does.
+        if (fight.challenge && QuestFights.active(bot) == null) QuestFights.start(bot, quest, stage)
         var n = 0
         while (n++ < 12 && QuestFights.active(bot) == null && quest.stage(bot) == stage) wait(1)
         val first = QuestFights.active(bot)

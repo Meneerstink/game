@@ -40,3 +40,8 @@ on_npc_option(Npcs.BERRY_1129, "Pickpocket") {
     val guard = player.getInteractingNpc()
     player.queue { TrollStronghold.pickpocket(this, guard, Items.CELL_KEY_2) }
 }
+
+// QUESTS-VOLLEDIG 17 deel B: Dad (1125, cache ops Talk-to/Attack) challenges the player in his arena (Darkan-727 DadD).
+on_npc_option(Npcs.DAD, "Talk-to") {
+    player.queue { TrollStronghold.talkToDad(this) }
+}

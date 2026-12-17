@@ -1737,7 +1737,7 @@ object FoundationQuests {
             val stepLocation = step.location
             if (trigger != null && player.tile.height == fight.tile.height && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
                 player.message(trigger.hint)
-            } else if (trigger == null && player.tile.height == fight.tile.height && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
+            } else if (trigger == null && !fight.challenge && player.tile.height == fight.tile.height && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
                 QuestFights.start(player, quest, stage)
             } else if (stepLocation != null && stepPlace != null) {
                 with(quest) { task.offerTravel(stepPlace, stepLocation) }
@@ -1799,7 +1799,7 @@ object FoundationQuests {
         // N211: the next step's summoning item is in the inventory before any trip to it.
         val nextFight = next.fight
         nextFight?.let { QuestFights.handTriggerItem(player, it) }
-        if (nextFight != null && nextFight.trigger == null && next.npc == step.npc && player.tile.height == nextFight.tile.height &&
+        if (nextFight != null && nextFight.trigger == null && !nextFight.challenge && next.npc == step.npc && player.tile.height == nextFight.tile.height &&
             player.tile.isWithinRadius(nextFight.tile, QuestFights.REACH)
         ) {
             QuestFights.start(player, quest, stage + 1)

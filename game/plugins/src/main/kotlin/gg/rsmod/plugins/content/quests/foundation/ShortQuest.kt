@@ -82,6 +82,11 @@ class QuestFight(
      * blessed pot on the Vampyre tomb) - never by just arriving or talking. The step hands the item out ([FightTrigger.item]).
      */
     val trigger: FightTrigger? = null,
+    /**
+     * QUESTS-VOLLEDIG 17 deel B: a foe that only fights after the player accepts its challenge in its own conversation (Dad:
+     * "I accept your challenge!", Darkan-727 DadD / Transcript:Troll Stronghold) - never by just arriving at the fight tile.
+     */
+    val challenge: Boolean = false,
 ) {
     /** The foe after [npc] in the fight, or null when [npc] is the last one. */
     fun next(npc: Int): Pair<Int, String>? {

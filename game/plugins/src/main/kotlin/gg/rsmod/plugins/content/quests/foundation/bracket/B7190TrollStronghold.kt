@@ -17,6 +17,7 @@ import gg.rsmod.plugins.content.mechanics.doors.DoorCrossing
 import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.plugins.content.quests.foundation.QuestFight
+import gg.rsmod.plugins.content.quests.foundation.QuestFights
 import gg.rsmod.plugins.content.quests.foundation.QuestRequirements
 import gg.rsmod.plugins.content.quests.foundation.QuestReward
 import gg.rsmod.plugins.content.quests.foundation.QuestStep
@@ -91,7 +92,7 @@ object TrollStronghold : ShortQuest(
                 place = "the Trollheim pass",
                 location = DAD_FIGHT,
                 tip = "Dad hits hard in melee and can be safespotted.",
-                fight = QuestFight(Npcs.DAD, "Dad", 101, DAD_FIGHT, "Raaargh! Nobody passes Dad!"),
+                fight = QuestFight(Npcs.DAD, "Dad", 101, DAD_FIGHT, "Raaargh! Nobody passes Dad!", challenge = true),
                 talk = {
                     chatNpc("Dad is the troll on the Trollheim pass. Beat", "him and the way to the stronghold is open.", facialExpression = FacialExpression.CALM_TALK)
                     true
@@ -151,6 +152,38 @@ object TrollStronghold : ShortQuest(
         player.attr.remove(PRISON_UNLOCKED)
         player.attr.remove(EADGAR_FREED)
         player.attr.remove(GODRIC_FREED)
+    }
+
+    // QUESTS-VOLLEDIG 17 deel B: Dad's challenge in his arena, after Darkan-727 DadD (lines as in Transcript:Troll Stronghold). Dad
+    // (1125, cache ops Talk-to/Attack) only fights the player who accepts; the quest foe then appears (QuestFight.challenge).
+    private const val DAD_STAGE = 1
+
+    suspend fun talkToDad(task: QueueTask) {
+        val p = task.player
+        if (isFinished(p) || stage(p) != DAD_STAGE || QuestFights.active(p) != null) {
+            p.message("He doesn't seem interested in talking right now.")
+            return
+        }
+        task.chatNpc("What tiny human do in troll arena? Dad challenge", "human to fight!", npc = Npcs.DAD, facialExpression = FacialExpression.CALM_TALK)
+        while (true) {
+            when (task.options("Why are you called Dad?", "I accept your challenge!", "Eek! No thanks.")) {
+                1 -> {
+                    task.chatPlayer("Why are you called Dad?", facialExpression = FacialExpression.CONFUSED)
+                    task.chatNpc("Troll named after first thing try to eat!", npc = Npcs.DAD, facialExpression = FacialExpression.HAPPY_TALKING)
+                }
+                2 -> {
+                    task.chatPlayer("I accept your challenge!", facialExpression = FacialExpression.CALM_TALK)
+                    task.chatNpc("Tiny human brave. Dad squish!", npc = Npcs.DAD, facialExpression = FacialExpression.SHOCK)
+                    QuestFights.start(p, this, DAD_STAGE)
+                    return
+                }
+                else -> {
+                    task.chatPlayer("Eek! No thanks.", facialExpression = FacialExpression.SCARED)
+                    task.chatNpc("Coward. Dad wait for braver fighter.", npc = Npcs.DAD, facialExpression = FacialExpression.LAUGH)
+                    return
+                }
+            }
+        }
     }
 
     /** Prison door 3780: the prison key unlocks it once (the key is used up); afterwards, and after the quest, it simply opens. */
