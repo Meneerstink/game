@@ -28,8 +28,7 @@ class RegionEnterInstanceSourceTests {
         @Suppress("UNCHECKED_CAST")
         val maps = InstancedMapAllocator::class.java.getDeclaredField("maps").apply { isAccessible = true }.get(world.instanceAllocator) as MutableList<InstancedMap>
         val chunks = InstancedChunkSet.Builder().set(0, 0, 0, 0, Tile(1856, 5056, 0)).build()
-        val ctor = InstancedMap::class.java.declaredConstructors.first().apply { isAccessible = true }
-        maps += ctor.newInstance(Area(6400, 0, 6463, 63), chunks, Tile(3222, 3222), null, EnumSet.noneOf(InstancedMapAttribute::class.java)) as InstancedMap
+        maps += InstancedMap(Area(6400, 0, 6463, 63), chunks, Tile(3222, 3222), null, EnumSet.noneOf(InstancedMapAttribute::class.java))
 
         val repo = PluginRepository(world)
         val houseMusic: Plugin.() -> Unit = {}
