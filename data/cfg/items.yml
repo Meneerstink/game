@@ -310223,3 +310223,79 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25840
+  name: "Light ballista"
+  examine: "A weapon forged from the wreckage of an airship."
+  tradeable: true
+  weight: 3.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7149
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 17
+    attack_speed: 7
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 110
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: 2700
+    skill_reqs: [{'skill': 4, 'level': 65}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25841
+  name: "Light ballista"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25842
+  name: "Light frame"
+  examine: "A light wooden frame."
+  tradeable: true
+  weight: 2.25
+  equipment: null
+- id: 25843
+  name: "Light frame"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25844
+  name: "Incomplete light ballista"
+  examine: "The limbs have been attached to the frame."
+  tradeable: true
+  weight: 2.5
+  equipment: null
+- id: 25845
+  name: "Incomplete light ballista"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25846
+  name: "Unstrung light ballista"
+  examine: "Needs a suitably simian rope."
+  tradeable: true
+  weight: 2.75
+  equipment: null
+- id: 25847
+  name: "Unstrung light ballista"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null

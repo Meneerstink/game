@@ -71,6 +71,8 @@ enum class CrossbowType(
     HEAVY_BALLISTA(item = Items.HEAVY_BALLISTA, ammo = Javelins.BALLISTA_JAVELINS),
     // OSRS Wiki "Heavy ballista (or)": "a cosmetic variant of the heavy ballista".
     HEAVY_BALLISTA_OR(item = Items.HEAVY_BALLISTA_OR, ammo = Javelins.BALLISTA_JAVELINS),
+    // HERC-LIGHT-BALLISTA: OSRS Wiki "Light ballista": "Ammo: All Javelins" (Kronos skill guide), same javelins as the heavy one.
+    LIGHT_BALLISTA(item = Items.LIGHT_BALLISTA, ammo = Javelins.BALLISTA_JAVELINS),
 
     BLURITE_CROSSBOW(item = Items.BLURITE_CROSSBOW, ammo = BRONZE_BOLTS + BLURITE_BOLTS + OPAL_GEM_BOLTS + JADE_GEM_BOLTS),
     DORGESHUUN_CROSSBOW(item = Items.DORGESHUUN_CBOW, ammo = BONE_BOLTS),
