@@ -201,6 +201,29 @@ class NpcAttacksTests {
     }
 
     @Test
+    fun `K'ril and Kree'arra hit like the OSRS Wiki`() {
+        // OSRS Wiki K'ril Tsutsaroth: 2/3 melee, 1/3 magic; the slam replaces 1 in 9 melee hits (2/27) at 35-49; poisonous 16.
+        val kril = assertNotNull(NpcAttacks.rowFor(Npcs.KRIL_TSUTSAROTH)).attacks.associateBy { it.id }
+        val melee = listOf("melee", "melee_poison", "melee_slam", "melee_slam_poison").sumOf { kril.getValue(it).chance }
+        val slam = kril.getValue("melee_slam").chance + kril.getValue("melee_slam_poison").chance
+        val magic = kril.getValue("magic").chance
+        assertEquals(9 * slam, melee, "slam = 1 in 9 melee attacks")
+        assertEquals(2 * magic, melee, "melee 2/3, magic 1/3")
+        listOf("melee_slam", "melee_slam_poison").forEach {
+            assertEquals(350, kril.getValue(it).hits.single().min)
+            assertEquals(490, kril.getValue(it).hits.single().max)
+        }
+        assertEquals(460, kril.getValue("melee").hits.single().max)
+        assertEquals(300, kril.getValue("magic").hits.single().max)
+        assertEquals(160, kril.getValue("melee_poison").poison) // tenths: starts at 16
+        // OSRS Wiki Kree'arra: max hit 69 (Ranged), 21 (Magic), 25 (Melee).
+        val kree = assertNotNull(NpcAttacks.rowFor(Npcs.KREEARRA)).attacks.associateBy { it.id }
+        assertEquals(250, kree.getValue("melee").hits.single().max)
+        assertEquals(690, kree.getValue("ranged").hits.single().max)
+        assertEquals(210, kree.getValue("magic").hits.single().max)
+    }
+
+    @Test
     fun `npc definition clones inherit their base combat definition`() {
         assertEquals("frost_dragon", NpcAttacks.rowFor(Npcs.FROST_DRAGON)?.combatDef) // Void frost_dragon_5 clone, id 51
         assertEquals("tormented_demon", NpcAttacks.rowFor(8354)?.combatDef) // Void tormented_demon_range clone
