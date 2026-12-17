@@ -69,6 +69,10 @@ object FishingContest : ShortQuest(
     val PIPE_GARLIC = AttributeKey<Boolean>(persistenceKey = "fishing_contest_pipe_garlic")
     /** The spot by the pipes where the Sinister stranger stands (Darkan: npc 233 in region 10549; ours is spot 234 by the pipes). */
     val PIPE_SPOT = Tile(2637, 3444, 0)
+    /** Where the player stands to put garlic in the wall pipe (Darkan-727 walkToAndExecute 2638,3445). */
+    val PIPE_STAND = Tile(2638, 3445, 0)
+    /** The pipe sits in the wall (no route to it): a click within this many tiles starts the walk to [PIPE_STAND]. */
+    const val PIPE_APPROACH = 10
     /** Fishing spots of the contest platform (spawns_10549). */
     private val CONTEST_AREA_SW = Tile(2620, 3410, 0)
     private val CONTEST_AREA_NE = Tile(2645, 3450, 0)
