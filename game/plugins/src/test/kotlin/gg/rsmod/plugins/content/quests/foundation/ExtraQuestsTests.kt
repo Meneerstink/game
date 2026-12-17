@@ -5,11 +5,19 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.fs.def.ObjectDef
+import gg.rsmod.game.message.Message
+import gg.rsmod.game.message.impl.IfSetTextMessage
+import gg.rsmod.game.message.impl.ResumePauseButtonMessage
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.INTERACTING_NPC_ATTR
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.*
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.plugins.api.Skills
@@ -20,8 +28,12 @@ import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests
 import gg.rsmod.plugins.content.quests.foundation.extra.*
 import io.mockk.every
+import io.mockk.coEvery
 import io.mockk.mockk
+import io.mockk.spyk
+import kotlinx.coroutines.runBlocking
 import org.junit.BeforeClass
+import java.lang.ref.WeakReference
 import java.nio.file.Paths
 import kotlin.test.*
 
@@ -190,22 +202,98 @@ class ExtraQuestsTests {
     @Test fun `scorpions can be caught out of order and a lost cage requires recapture`() {
         val a = Account(); val q = ScorpionCatcher; a.open(q)
         q.setStage(a.player, 2)
-        q.reclaimCage(a.player)
-        assertFalse(q.capture(a.player, 123))
-        assertTrue(q.capture(a.player, 386))
+        assertTrue(q.reclaimCage(a.player))
+        val slot = a.player.inventory.getItemIndex(Items.SCORPION_CAGE)
+        assertFalse(q.capture(a.player, 123, 456, slot))
+        assertFalse(q.capture(a.player, 386, 457, slot))
+        assertTrue(q.capture(a.player, 386, 456, slot))
         assertEquals(2, q.stage(a.player))
-        assertFalse(q.capture(a.player, 386))
-        assertTrue(q.capture(a.player, 385))
+        assertFalse(q.capture(a.player, 386, 460, slot))
+        assertTrue(q.capture(a.player, 385, 460, slot))
         assertEquals(3, q.stage(a.player))
-        assertTrue(q.capture(a.player, 387))
+        assertTrue(q.capture(a.player, 387, 458, slot))
         assertEquals(5, q.stage(a.player))
-        assertTrue(a.player.inventory.contains(463))
+        assertEquals(463, a.player.inventory[slot]?.id)
+        a.player.bank.add(463, 1)
         a.player.inventory.remove(463)
-        q.reclaimCage(a.player)
+        assertFalse(q.reclaimCage(a.player))
+        assertEquals(5, q.stage(a.player))
+        a.player.bank.remove(463)
+        assertTrue(q.reclaimCage(a.player))
         assertEquals(2, q.stage(a.player))
         assertTrue(a.player.inventory.contains(456))
-        q.reclaimCage(a.player)
+        assertFalse(q.reclaimCage(a.player))
         assertEquals(1, a.player.inventory.getItemCount(456))
+    }
+
+    @Test fun `Scorpion Catcher starts at Thormac and pays the full cage reward once`() = runBlocking {
+        val a = Account(); val q = ScorpionCatcher; a.open(q)
+        val p = a.player
+        p.skills.setBaseLevel(Skills.PRAYER, 31)
+        val initialPoints = QuestStatus.points(p)
+        a.attributes[QuestHelper.OFF] = true
+        val npc = mockk<Npc>(relaxed = true)
+        var optionsOpen = false
+        var accept = false
+        val texts = mutableListOf<IfSetTextMessage>()
+        every { npc.getTransmogId() } returns -1
+        every { p.interfaces.optionsOpen } answers { optionsOpen }
+        every { p.interfaces.optionsOpen = any() } answers { optionsOpen = firstArg() }
+        every { p.write(*anyVararg<Message>()) } answers {
+            texts += firstArg<Array<Message>>().filterIsInstance<IfSetTextMessage>()
+        }
+        val task = spyk(QueueTask(p, TaskPriority.STANDARD))
+        coEvery { task.waitReturnValue() } answers {
+            if (optionsOpen) {
+                val title = texts.last { it.parent in 228..240 && it.child == 1 }
+                val target = when (title.text) {
+                    "Travel" -> "I'll find my own way."
+                    "Start Scorpion Catcher?" -> if (accept) "I'll find them." else "Not now."
+                    else -> "Scorpion Catcher."
+                }
+                val row = texts.last { it.parent == title.parent && it.child >= 2 && it.text == target }
+                task.requestReturnValue = ResumePauseButtonMessage(title.parent, 0, row.child)
+            }
+        }
+        suspend fun talk(id: Int): Boolean {
+            every { npc.id } returns id
+            every { npc.getTransform(p) } returns id
+            a.attributes[INTERACTING_NPC_ATTR] = WeakReference(npc)
+            return FoundationQuests.talk(task, id)
+        }
+
+        assertFalse(q.reclaimCage(p))
+        assertTrue(talk(Npcs.THORMAC))
+        assertEquals(0, q.stage(p))
+        assertFalse(p.inventory.contains(456))
+        accept = true
+        p.inventory.add(Items.BRONZE_DAGGER, 28)
+        assertTrue(talk(Npcs.THORMAC))
+        assertEquals(0, q.stage(p))
+        p.inventory.remove(Items.BRONZE_DAGGER, 1)
+        assertTrue(talk(Npcs.THORMAC))
+        assertEquals(1, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
+        val slot = p.inventory.getItemIndex(456)
+        assertTrue(slot >= 0)
+        every { p.tile } returns Tile(2875, 9799)
+        assertNull(q.wallLanding(p))
+        assertFalse(q.capture(p, 385, 456, slot))
+        assertTrue(talk(Npcs.SEER))
+        assertEquals(q.WALL, q.wallLanding(p))
+        every { p.tile } returns q.WALL
+        assertEquals(Tile(2875, 9799), q.wallLanding(p))
+        assertTrue(q.capture(p, 385, 456, slot))
+        assertTrue(q.capture(p, 387, 457, slot))
+        assertTrue(q.capture(p, 386, 462, slot))
+        assertEquals(5, q.stage(p))
+        assertEquals(463, p.inventory[slot]?.id)
+        assertTrue(talk(Npcs.THORMAC))
+        assertEquals(6, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
+        assertNull(p.inventory[slot])
+        assertFalse(talk(Npcs.THORMAC))
+        assertFalse(q.reclaimCage(p))
+        assertEquals(6_625.0, p.skills.getCurrentXp(Skills.STRENGTH))
+        assertEquals(initialPoints + 1, QuestStatus.points(p))
     }
 
     @Test fun `Haunted Mine has the wiki requirements fight reward and completion mirror`() {
