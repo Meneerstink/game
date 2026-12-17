@@ -65,6 +65,21 @@ ScorpionCatcher.SCORPIONS.keys.forEach { id ->
     }
 }
 on_npc_option(Npcs.BONZO, "Pay") { player.queue { FishingContest.pay(this) } }
+on_item_on_obj(obj = Objs.WALL_PIPE, item = Items.GARLIC) {
+    if (!player.getInteractingGameObj().tile.isWithinRadius(FishingContest.PIPE_SPOT, 3)) {
+        player.message("Nothing interesting happens.")
+        return@on_item_on_obj
+    }
+    if (!FishingContest.placeGarlic(player)) return@on_item_on_obj
+    val stranger = world.npcs.firstOrNull { it.id == Npcs.SINISTER_STRANGER && it.tile.isWithinRadius(player.tile, 12) }
+    player.queue {
+        wait(1)
+        stranger?.forceChat("What is that ghastly smell?")
+        wait(1)
+        chatNpc("Can I take the spot by the willow tree?", npc = Npcs.SINISTER_STRANGER)
+        chatPlayer("Sure...")
+    }
+}
 
 on_npc_option(Npcs.ZEALOT, "Talk-to") {
     player.queue { if (!FoundationQuests.talk(this, Npcs.ZEALOT)) HauntedMine.returnKey(this) }
