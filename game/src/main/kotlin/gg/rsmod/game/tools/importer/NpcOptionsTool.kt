@@ -75,7 +75,7 @@ object NpcOptionsTool {
                 }
                 113, 164, 155 -> skip(4)
                 114, 115 -> skip(2)
-                121 -> skip(u8() * 3)
+                121 -> skip(u8() * 4) // Model index plus three signed translation bytes.
                 134 -> skip(9)
                 135, 136 -> skip(3)
                 249 -> {
