@@ -61,19 +61,47 @@ class MimicAttackTests {
         assertFalse(MimicAttacks.forward(s))
         verify(exactly=1) { npc.moveTo(any<Tile>()) }
     }
-    @Test fun `six actual candy projectiles preserve measured deadline source colours and fixed launch position`() {
+    @Test fun `six actual candy projectiles preserve measured deadline Zenyte colour order and fixed launch position`() {
         val s=account();val world=s.player.world
-        // Synthetic offsets/ballistics test the transport contract; these are NOT OSRS constants.
+        every { world.collision.isClipped(any()) } returns false
+        every { world.collision.raycast(any(),any(),any()) } returns true
+        // Synthetic ballistics test the transport contract; these are NOT OSRS constants.
         val pattern=MimicAttacks.Plan(listOf(0 to 0,1 to 0,2 to 0,0 to 1,1 to 1,2 to 1),MimicAttacks.Flight(80,0,32,0,30))
         val projectiles=mutableListOf<Projectile>()
         every { world.spawn(capture(projectiles)) } just Runs
         assertTrue(MimicAttacks.candy(s,MimicEncounter.Assets(true,1,0.0,4,0.0,true),pattern))
         assertEquals(6,projectiles.size)
-        assertEquals(listOf(3012,3012,3012,3014,3015,3013),projectiles.map { it.gfx })
+        // HERC-MIMIC-ZENYTE: Zenyte Candy.immutableCandyList PINK, PINK, PINK, RED, GREEN, BLUE.
+        assertEquals(listOf(3012,3012,3012,3014,3013,3015),projectiles.map { it.gfx })
         assertTrue(projectiles.all { it.delay==30 && it.lifespan==120 && it.tile==Tile(6412,6412,1) })
-        assertEquals(pattern.tiles(Tile(6417,6412,1)),projectiles.map { it.targetTile })
+        val targets=projectiles.map { it.targetTile }
+        assertEquals(Tile(6417,6412,1),targets.first()) // findLocations: the player's tile first (pink)
+        assertEquals(6,targets.distinct().size)
+        assertTrue(targets.all { kotlin.math.abs(it.x-6417)<=3 && kotlin.math.abs(it.z-6412)<=3 })
+        assertTrue(targets.none { it.x in 6410..6414 && it.z in 6410..6414 }) // never under the Mimic
         every { s.player.tile } returns Tile(6440,6440,1)
         assertEquals(Tile(6417,6412,1),projectiles.first().targetTile)
         MimicCandies.cancel(s)
+    }
+    private fun pick(v:Int)=object:Random() { override fun nextBits(bitCount:Int)=0;override fun nextInt(until:Int)=v.also { require(it<until) } }
+    @Test fun `Zenyte attack choice - in melee 1 in 3 melee walk candy, out of melee 1 in 2 walk candy`() {
+        assertEquals(MimicAttacks.Choice.CANDY,MimicAttacks.choose(true,pick(0)))
+        assertEquals(MimicAttacks.Choice.FORWARD,MimicAttacks.choose(true,pick(1)))
+        assertEquals(MimicAttacks.Choice.MELEE,MimicAttacks.choose(true,pick(2)))
+        assertEquals(MimicAttacks.Choice.CANDY,MimicAttacks.choose(false,pick(0)))
+        assertEquals(MimicAttacks.Choice.FORWARD,MimicAttacks.choose(false,pick(1)))
+        assertTrue((1..2000).none { MimicAttacks.choose(false,Random(it)) == MimicAttacks.Choice.MELEE }) // out of melee: never melee
+        val counts=IntArray(3);val r=Random(7)
+        repeat(30000) { counts[MimicAttacks.choose(true,r).ordinal]++ }
+        assertTrue(counts.all { it in 9000..11000 },counts.toList().toString())
+        assertEquals(8,MimicAttacks.PINK_MIN);assertEquals(12,MimicAttacks.PINK_MAX)
+    }
+    @Test fun `no candy volley when six free in-sight landing tiles cannot be found`() {
+        val s=account();val world=s.player.world
+        every { world.collision.isClipped(any()) } returns true
+        assertNull(MimicAttacks.landingTiles(s,s.boss!!,Random(1)))
+        every { world.collision.isClipped(any()) } returns false
+        every { world.collision.raycast(any(),any(),any()) } returns false
+        assertNull(MimicAttacks.landingTiles(s,s.boss!!,Random(1)))
     }
 }
