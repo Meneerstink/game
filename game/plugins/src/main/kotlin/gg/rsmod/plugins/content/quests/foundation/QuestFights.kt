@@ -23,6 +23,9 @@ object QuestFights {
     private val ACTIVE_FOE = AttributeKey<WeakReference<Npc>>()
     private val NOT_ARRIVED = AttributeKey<Long>()
 
+    /** QUESTS-VOLLEDIG/41: the player a world npc fights as his quest foe (a challenge step). */
+    private val FOE_FOR = AttributeKey<WeakReference<Player>>()
+
     /** How close the player has to be to the fight tile for the foe to appear. */
     const val REACH = 15
 
@@ -62,6 +65,22 @@ object QuestFights {
         // starts the fight once the player is free (conform quests 2026-10-07, Song of the Elves armed Mourner).
         if (player.isLocked()) return false
         val world = player.world
+        // QUESTS-VOLLEDIG/41 (hoofdchat 20: two Dads during the fight): a challenger that stands in the world (Dad 1125 in his
+        // arena) fights the player himself, as in OSRS and Darkan-727 Dad.kt - no second, owned copy next to him.
+        if (fight.challenge) {
+            val own = worldFoe(player, fight.npc)
+            if (own != null) {
+                own.attr[FOE_QUEST] = quest.slot
+                own.attr[FOE_STAGE] = stage
+                own.attr[FOE_FOR] = WeakReference(player)
+                player.attr[ACTIVE_FOE] = WeakReference(own)
+                own.forceChat(fight.shout)
+                player.message("<col=ef1020>${fight.subject} ${if (fight.level > 0) "(level ${fight.level}) " else ""}attacks! Dying here follows the normal death rules of this area.")
+                own.attack(player)
+                leash(player, quest, stage, own, fight)
+                return true
+            }
+        }
         val at = spawnTile(player, fight.npc, fight.tile)
         // Not there yet on foot (Q14-DEMON-ONBEREIKBAAR): the foe comes when the player has walked round.
         if (!arrivedOnFoot(player, fight, at)) return false
@@ -78,17 +97,51 @@ object QuestFights {
         return true
     }
 
+    /** The world npc [npcId] near [player] that nobody fights as a quest foe now; null when there is none. */
+    private fun worldFoe(
+        player: Player,
+        npcId: Int,
+    ): Npc? =
+        player.world.npcs.firstOrNull {
+            it.id == npcId && it.owner == null && it.isSpawned() && it.isAlive() && it.tile.height == player.tile.height &&
+                it.tile.isWithinRadius(player.tile, REACH) && it.attr[FOE_FOR]?.get().let { p -> p == null || p == player || !p.isOnline }
+        }
+
+    /** The player [npc] fights as a quest foe ([owner][Npc.owner] or a world challenger); null for any other npc. */
+    fun foeOf(npc: Npc): Player? = npc.owner as? Player ?: npc.attr[FOE_FOR]?.get()
+
+    /** QUESTS-VOLLEDIG/41: a world challenger stops being [player]'s quest foe and stays where it is for everyone else. */
+    private fun release(foe: Npc) {
+        foe.attr.remove(FOE_QUEST)
+        foe.attr.remove(FOE_STAGE)
+        foe.attr.remove(FOE_FOR)
+        foe.hitModifier = null
+        foe.resetInteractions()
+    }
+
+    /**
+     * QUESTS-VOLLEDIG/40: [player]'s foe gives up (Dad: "Stop! You win."): it stops being his foe without a kill - a world
+     * challenger stays for everyone else, an owned copy goes. The caller completes the step.
+     */
+    fun yielded(
+        player: Player,
+        foe: Npc,
+    ) {
+        player.attr.remove(ACTIVE_FOE)
+        if (foe.owner == null) release(foe) else if (foe.isSpawned()) player.world.remove(foe)
+    }
+
     /** The foe leaves when its player goes (20 tiles), logs out, dies or the stage moves on; it comes back on return. */
     private fun leash(player: Player, quest: ShortQuest, stage: Int, foe: Npc, fight: QuestFight) {
         val world = player.world
         // A world task, never foe.queue: an npc runs only the head of its own queue, so this endless watcher sat in front of the
         // foe's combat loop and the foe never followed or hit (owner 2026-09-27: "dharok the wretched volgt niet").
         world.queue {
-            while (foe.isSpawned() && foe.isAlive()) {
+            while (foe.isSpawned() && foe.isAlive() && (foe.owner != null || foe.attr[FOE_FOR]?.get() == player)) {
                 wait(5)
                 val gone = !player.isOnline || player.isDead() || !player.tile.isWithinRadius(foe.tile, LEASH) || quest.stage(player) != stage
                 if (gone && foe.isSpawned() && foe.isAlive()) {
-                    world.remove(foe)
+                    if (foe.owner == null) release(foe) else world.remove(foe)
                     player.attr.remove(ACTIVE_FOE)
                     if (player.isOnline && !player.isDead()) player.message("${fight.subject} has fled. Return to ${quest.steps[stage - 1].place ?: "the quest location"} to face it again.")
                 }
@@ -140,7 +193,11 @@ object QuestFights {
     fun onKilled(killer: Player, npc: Npc) {
         val slot = npc.attr[FOE_QUEST] ?: return
         val stage = npc.attr[FOE_STAGE] ?: return
-        if (npc.owner != killer) return
+        if (foeOf(npc) != killer) return
+        if (npc.owner == null) {
+            npc.attr.remove(FOE_FOR)
+            npc.hitModifier = null
+        }
         val quest = FoundationQuests.SHORT.firstOrNull { it.slot == slot } ?: return
         if (quest.stage(killer) != stage) return
         val fight = quest.steps[stage - 1].fight ?: return

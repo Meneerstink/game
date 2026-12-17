@@ -174,7 +174,7 @@ object TrollStronghold : ShortQuest(
                 2 -> {
                     task.chatPlayer("I accept your challenge!", facialExpression = FacialExpression.CALM_TALK)
                     task.chatNpc("Tiny human brave. Dad squish!", npc = Npcs.DAD, facialExpression = FacialExpression.SHOCK)
-                    QuestFights.start(p, this, DAD_STAGE)
+                    if (QuestFights.start(p, this, DAD_STAGE)) QuestFights.active(p)?.let { watchSurrender(p, it) }
                     return
                 }
                 else -> {
@@ -183,6 +183,56 @@ object TrollStronghold : ShortQuest(
                     return
                 }
             }
+        }
+    }
+
+    /** Darkan-727 Dad.kt: at 330 lifepoints or less Dad gives up, unless the player chose to fight on. */
+    private const val SURRENDER_LIFEPOINTS = 330
+    private val SURRENDERED = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
+    private val FIGHT_ON = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
+
+    /**
+     * QUESTS-VOLLEDIG/40 (Darkan-727 Dad.kt processNPC/handlePreHit/killDialogue): the hit that brings Dad to 330 lifepoints or
+     * less - a killing hit leaves him 1 - makes him stop: "Stop! You win. Not hurt Dad." "I'll be going now." passes the step
+     * ("You have defeated Dad.") and he stays at his post; "I'm not done yet! Prepare to die!" fights on to the kill.
+     */
+    private fun watchSurrender(p: Player, dad: Npc) {
+        dad.attr.remove(SURRENDERED)
+        dad.attr.remove(FIGHT_ON)
+        dad.hitModifier = hit@{ hit ->
+            if (QuestFights.foeOf(dad) != p || dad.attr[FIGHT_ON] == true || dad.attr[SURRENDERED] == true) return@hit
+            val hp = dad.getCurrentLifepoints()
+            val damage = hit.hitmarks.sumOf { it.damage.coerceAtLeast(0) }
+            if (hp - damage > SURRENDER_LIFEPOINTS) return@hit
+            var left = (hp - 1).coerceAtLeast(0)
+            hit.hitmarks.forEach { mark ->
+                mark.damage = minOf(mark.damage, left)
+                left -= mark.damage.coerceAtLeast(0)
+            }
+            dad.attr[SURRENDERED] = true
+            dad.resetInteractions()
+            p.resetInteractions()
+            p.queue(gg.rsmod.game.model.queue.TaskPriority.STRONG) { surrender(this, dad) }
+        }
+    }
+
+    private suspend fun surrender(task: QueueTask, dad: Npc) {
+        val p = task.player
+        dad.facePawn(p)
+        task.chatNpc("Stop! You win. Not hurt Dad.", npc = Npcs.DAD, facialExpression = FacialExpression.SCARED)
+        if (QuestFights.foeOf(dad) != p || stage(p) != DAD_STAGE) return
+        if (task.options("I'll be going now.", "I'm not done yet! Prepare to die!") == 1) {
+            task.chatPlayer("I'll be going now.", facialExpression = FacialExpression.CALM_TALK)
+            if (QuestFights.foeOf(dad) != p || stage(p) != DAD_STAGE) return
+            QuestFights.yielded(p, dad)
+            dad.setCurrentLifepoints(dad.getMaximumLifepoints())
+            p.message("You have defeated Dad.")
+            FoundationQuests.completeStep(p, this, DAD_STAGE)
+        } else {
+            task.chatPlayer("I'm not done yet! Prepare to die!", facialExpression = FacialExpression.ANGRY)
+            if (QuestFights.foeOf(dad) != p || !dad.isAlive()) return
+            dad.attr[FIGHT_ON] = true
+            dad.attack(p)
         }
     }
 

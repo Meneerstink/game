@@ -63,6 +63,58 @@ object CreatureChathead {
     fun animation(expression: FacialExpression): Int = if (expression in SAD) SAD_TALK else TALK
 }
 
+/**
+ * QUESTS-VOLLEDIG/42 (hoofdchat 20: Dad's head in the dialogue was a small grey block): the troll heads (Dad, Cliff, Aga,
+ * Burntmeat, My Arm, Arrg, the Trollheim trolls; models 62654/62655 and 64484-64493, vertex labels up to 103) are skinned for
+ * their own head rig, base 266. Neither the classic nor the HD human pose moves them. The cache has the troll poses 12936-12977
+ * (all on base 266); Darkan-727 HeadE names them T_CALM_TALK 12936 ... T_SURPRISED 12977 and its Troll Stronghold uses them.
+ */
+object TrollChathead {
+    const val CALM_TALK = 12936
+    const val ANGRY = 12940
+    const val VERY_SAD = 12944
+    const val SAD = 12948
+    const val HAPPY_TALK = 12952
+    const val CONFUSED = 12957
+    const val LAUGH = 12964
+    const val SCARED = 12968
+    const val ANGRY_NO = 12973
+    const val SURPRISED = 12977
+
+    private val HEADS = setOf(62654, 62655) + (64484..64493)
+
+    private val troll = java.util.concurrent.ConcurrentHashMap<Int, Boolean>()
+
+    fun isTroll(
+        world: World,
+        npcId: Int,
+    ): Boolean =
+        troll.getOrPut(npcId) {
+            world.definitions.getNullable(NpcDef::class.java, npcId)?.chatheadModels?.any { it in HEADS } == true
+        }
+
+    fun animation(expression: FacialExpression): Int =
+        when (expression) {
+            FacialExpression.ANGRY, FacialExpression.ANGRY_2, FacialExpression.FURIOUS, FacialExpression.MAD, FacialExpression.GRUMPY,
+            FacialExpression.ANNOYED, FacialExpression.MEAN_FACE, FacialExpression.MEAN_HEAD_BANG, FacialExpression.EVIL,
+            -> ANGRY
+            FacialExpression.DISAGREE -> ANGRY_NO
+            FacialExpression.SAD, FacialExpression.SAD_2, FacialExpression.DISTRESSED, FacialExpression.UPSET, FacialExpression.WORRIED -> SAD
+            FacialExpression.REALLY_SAD, FacialExpression.DEPRESSED, FacialExpression.CRYING, FacialExpression.WAILING,
+            FacialExpression.NEARLY_CRYING, FacialExpression.TEARY,
+            -> VERY_SAD
+            FacialExpression.HAPPY, FacialExpression.HAPPY_TALKING, FacialExpression.CHEERFUL, FacialExpression.DRUNK_HAPPY_TIRED -> HAPPY_TALK
+            FacialExpression.CONFUSED, FacialExpression.UNCERTAIN, FacialExpression.THINK, FacialExpression.SUSPICIOUS,
+            FacialExpression.CONFLICTED, FacialExpression.WHAT_THE_CRAP,
+            -> CONFUSED
+            FacialExpression.LAUGH, FacialExpression.LAUGHING, FacialExpression.HYSTERICS, FacialExpression.GOOFY -> LAUGH
+            FacialExpression.SCARED, FacialExpression.AFRAID -> SCARED
+            FacialExpression.SHOCK, FacialExpression.DISBELIEF -> SURPRISED
+            FacialExpression.NONE -> -1
+            else -> CALM_TALK
+        }
+}
+
 /** The pose [expression] plays on [npcId]'s own head rig. */
 fun FacialExpression.chatheadAnimation(
     world: World,
@@ -70,6 +122,7 @@ fun FacialExpression.chatheadAnimation(
 ): Int =
     when {
         CreatureChathead.isCreaturePet(npcId) -> CreatureChathead.animation(this)
+        TrollChathead.isTroll(world, npcId) -> TrollChathead.animation(this)
         // K02: an OSRS pet plays its own OSRS chathead sequence or stays still - the human poses only for PetChatheads.HUMAN_POSE.
         gg.rsmod.plugins.content.skills.summoning.PetChatheads.animation(npcId) != null -> gg.rsmod.plugins.content.skills.summoning.PetChatheads.animation(npcId)!!
         ChatheadRig.isClassic(world, npcId) -> classic
