@@ -13,7 +13,7 @@ class N11ScatterTests {
     }
 
     @Test fun `imported ashes award 110 once in full inventory and native ashes retain their XP`() {
-        listOf(22312 to 110.0, AshData.INFERNAL_ASHES.ash to 62.5).forEach { (id, xp) ->
+        listOf(22312 to 110.0, AshData.INFERNAL_ASHES.ash to 62.5, 25836 to 25.0, 25838 to 85.0).forEach { (id, xp) ->
             N11Fixture().use { f ->
                 load(f)
                 repeat(28) { f.inventory[it] = Item(100000 + it) }
