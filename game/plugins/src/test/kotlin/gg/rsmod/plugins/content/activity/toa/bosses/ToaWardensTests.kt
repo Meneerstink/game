@@ -255,6 +255,24 @@ class ToaWardensTests {
         s.phase = WardensCombat.Phase.P2; s.phaseTwoWarden = WardensCombat.Warden.TUMEKEN
         repeat(17) { s.cycle() }; assertEquals(3, autos)
     }
+    @Test fun `obelisk death blast runs down the central trough towards the fallen Warden (TOA-1911 29, OpenRune laneTiles)`() {
+        val east = WardensCombat.obeliskBlastLane(WardensCombat.Warden.TUMEKEN)
+        val west = WardensCombat.obeliskBlastLane(WardensCombat.Warden.ELIDINIS)
+        // OpenRune: 8 middle tiles + 2 joints at x+2 + 2 x 6 side tiles = 22, 6 client cycles per tile outwards.
+        assertEquals(22, east.size); assertEquals(22, east.map { it.first }.distinct().size)
+        assertEquals(gg.rsmod.game.model.Tile(3811, 5154, 1) to 6, east.first())
+        assertTrue(east.any { it.first == gg.rsmod.game.model.Tile(3818, 5154, 1) && it.second == 48 })
+        assertTrue(east.any { it.first == gg.rsmod.game.model.Tile(3812, 5153, 1) && it.second == 12 })
+        assertTrue(east.any { it.first == gg.rsmod.game.model.Tile(3813, 5156, 1) })
+        assertFalse(east.any { it.first.z == 5156 && it.first.x == 3812 }, "the outer rows start at x+3")
+        assertTrue(east.all { it.first.x in 3811..3818 && it.first.z in 5152..5156 })
+        // Elidinis stands west: the same trough mirrored around the obelisk centre x3808, same delays.
+        assertEquals(east.map { gg.rsmod.game.model.Tile(7616 - it.first.x, it.first.z, 1) to it.second }, west)
+        assertTrue(west.all { it.first.x in 3798..3805 })
+        assertEquals(11, WardensCombat.OBELISK_BLAST_DAMAGE)
+        assertEquals(7, WardensCombat.OBELISK_BLAST_SCARABS.size)
+    }
+
     @Test fun `west disrupted warden is destroyed so west block selects Tumeken for P2`() {
         assertEquals(WardensCombat.Warden.TUMEKEN, WardensCombat.phaseTwo(true))
         assertEquals(WardensCombat.Warden.ELIDINIS, WardensCombat.phaseTwo(false))

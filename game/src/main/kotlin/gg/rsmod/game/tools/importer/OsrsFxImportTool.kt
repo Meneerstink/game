@@ -273,6 +273,9 @@ object OsrsFxImportTool {
             "toa-crondis-poison" to listOf(2129, 2130, 2131),
             // SHAKING-GFX-1448 (29-11): Ba-Ba 'Shaking Things Up' bigger shockwave spotanim (1446/1447 = toa-shadow, already in).
             "toa-baba-shake" to listOf(1448),
+            // TOA-1911/29 (17-12): Wardens obelisk death blast down the trough = gameval SpotanimID OBELISK_EXPLODE_ENERGY 2196
+            // (OpenRune WardensObeliskBlast "spotanim.obelisk_explode_energy"); its thunder synth is in SYNTH_BATCHES under the same name.
+            "toa-obelisk-blast" to listOf(2196),
             // CoX rooms (dossier COX.txt 15-11 22:5x): RuneLite gameval SpotanimID LIZARDMAN_SPIT 1291, LIZARDSHAMAN_SPIT_ACID /
             // _ACID_SPLASH / _SPAWN_EXPLODE 1293-1295, SKELETON_BIG_CASTING_PURPLE / _RED 1321-1322, RAIDS_ICEDEMON_* 1324-1325,
             // RAIDS_LASERCRABS_SHATTERCRYSTAL 1326, RAIDS_VASANISTIRIO_* 1327-1330, RAIDS_VANGUARD_* 1331-1334, RAIDS_OLM_* / OLM_*
@@ -564,6 +567,8 @@ object OsrsFxImportTool {
             "toa-apmeken-skull-synth" to listOf(6574),
             // Crondis puzzle actions, palm transitions and spear launch (OpenRune-242 and RuneLite SoundEffectID).
             "toa-crondis-synth" to listOf(6493, 6516, 6522, 6524, 6529, 6534),
+            // TOA-1911/29: gameval SoundEffectID TOA_WARDENS_THUNDER_TRAVELLING_WARDEN_01 6191 (OpenRune WardensObeliskBlast SOUND).
+            "toa-obelisk-blast" to listOf(6191),
             // NIGEL-XP-GELUID 05-12: RuneLite SoundEffectID DEADMAN_RESUME 4023 / DEADMAN_PAUSE 4024 (Nigel XP enable / disable confirm).
             "dmm-nigel-xp-synth" to listOf(4023, 4024),
             // TOA-1911 20-11: ambient loc sounds of the ToA rooms (frogs, wind, water, bats, rumble ...; LocAmbientSoundTool): the OSRS loc import drops them.

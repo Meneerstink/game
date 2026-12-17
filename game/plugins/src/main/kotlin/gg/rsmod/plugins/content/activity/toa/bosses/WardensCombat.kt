@@ -64,6 +64,35 @@ object WardensCombat : CombatScript() {
     fun obeliskEvery(acceleration: Boolean) = if (acceleration) 3 else 4
     /** Penetration (Strategies 1613): obelisk hits deal more (39 = the 1.5 fallback in the T20 note) and disable overhead prayers. */
     fun obeliskMax(penetration: Boolean) = if (penetration) 39 else 26
+
+    /** TOA-1911/29 obelisk death blast, OpenRune WardensObeliskBlast companion (source coords, east = Tumeken's side). */
+    const val OBELISK_BLAST_DAMAGE = 11 // OpenRune BLAST_DAMAGE 11 x raid damage multiplier, spread 0.
+    const val OBELISK_BLAST_SOUND = 6191 // gameval SYNTH TOA_WARDENS_THUNDER_TRAVELLING_WARDEN_01.
+    const val OBELISK_BLAST_EDGE_X = 3810
+    const val OBELISK_BLAST_LENGTH = 8
+    const val OBELISK_BLAST_DELAY_PER_TILE = 6 // client cycles
+    private const val OBELISK_BLAST_MIRROR_SUM = 7616 // 2 x OBELISK_CENTRE.x
+    class BlastScarab(val spot: Int, val delay: Int, val height: Int, val x: Int, val z: Int)
+    /** gameval VFX_SCARAB_EXPLOSION01 2156 / 03 2158 / 04 2159, positions + delays + heights as OpenRune SCARABS. */
+    val OBELISK_BLAST_SCARABS = listOf(
+        BlastScarab(2156, 54, 25, 3819, 5152), BlastScarab(2158, 54, 25, 3819, 5154), BlastScarab(2156, 54, 25, 3819, 5156),
+        BlastScarab(2158, 60, 105, 3820, 5153), BlastScarab(2158, 60, 176, 3820, 5154), BlastScarab(2156, 60, 159, 3820, 5155),
+        BlastScarab(2159, 66, 105, 3821, 5154))
+    /** Elidinis stands west (orbSide -1), Tumeken east: the trough runs towards the Warden that fell. */
+    fun mirrorBlast(tile: Tile, loser: Warden): Tile =
+        if (loser == Warden.TUMEKEN) tile else Tile(OBELISK_BLAST_MIRROR_SUM - tile.x, tile.z, tile.height)
+    /** The central trough (OpenRune laneTiles): middle row x+1..8, the two side rows from x+3 and their x+2 joints. */
+    fun obeliskBlastLane(loser: Warden): List<Pair<Tile, Int>> {
+        val mid = OBELISK_CENTRE.z
+        val lane = mutableListOf<Pair<Tile, Int>>()
+        for (d in 1..OBELISK_BLAST_LENGTH) lane += Tile(OBELISK_BLAST_EDGE_X + d, mid, 1) to d * OBELISK_BLAST_DELAY_PER_TILE
+        for (z in listOf(mid - 1, mid + 1)) lane += Tile(OBELISK_BLAST_EDGE_X + 2, z, 1) to 2 * OBELISK_BLAST_DELAY_PER_TILE
+        for (d in 3..OBELISK_BLAST_LENGTH) {
+            lane += Tile(OBELISK_BLAST_EDGE_X + d, mid - 2, 1) to d * OBELISK_BLAST_DELAY_PER_TILE
+            lane += Tile(OBELISK_BLAST_EDGE_X + d, mid + 2, 1) to d * OBELISK_BLAST_DELAY_PER_TILE
+        }
+        return lane.map { (t, delay) -> mirrorBlast(t, loser) to delay }
+    }
     /** Insanity: floor rows go faster (OpenRune 18 -> 12 = two thirds: ours 8 -> 5), phantoms attack faster in the enrage
      *  (OpenRune 5 -> 4: ours 6 -> 4) and the siphon window is only a few ticks over what is needed (2 per siphon + 4; groups
      *  keep more time because they have more siphons). ONZEKER: exact OSRS ticks are not published. */
@@ -746,6 +775,28 @@ object WardensCombat : CombatScript() {
             }
             return true
         }
+        /**
+         * TOA-1911/29: at 0 HP the obelisk "will discharge a blast of energy down the corridors, dealing damage to anyone standing
+         * in the central trough" (Wiki ToA/Strategies). Taken over from OpenRune WardensObeliskBlast.detonate (donor
+         * import-source/donors/github-2811/OpenRune_OpenRune-Server/.../wardens/WardensObeliskBlast.kt): the trough runs from
+         * the obelisk towards the FALLEN Warden's side, OBELISK_EXPLODE_ENERGY 2196 per tile 6 client cycles apart, the scarab
+         * explosions 2156/2158/2159 at its end, thunder synth 6191, and every party member on a trough tile takes the hit.
+         */
+        fun obeliskBlast(loser: Warden) {
+            val lane = obeliskBlastLane(loser)
+            lane.forEach { (tile, delay) -> ToaBossFx.spot(2196)?.let { npc.world.spawn(gg.rsmod.game.model.TileGraphic(fromSource(tile), it, 0, delay)) } }
+            OBELISK_BLAST_SCARABS.forEach { s ->
+                ToaBossFx.spot(s.spot)?.let { npc.world.spawn(gg.rsmod.game.model.TileGraphic(fromSource(mirrorBlast(Tile(s.x, s.z, 1), loser)), it, s.height, s.delay)) }
+            }
+            val blastCentre = fromSource(mirrorBlast(Tile(OBELISK_BLAST_EDGE_X + OBELISK_BLAST_LENGTH / 2, OBELISK_CENTRE.z, 1), loser))
+            gg.rsmod.plugins.content.activity.toa.ToaIds.synth(OBELISK_BLAST_SOUND)?.let { id ->
+                players().filter { it.tile.isWithinRadius(blastCentre, 15) }.forEach { it.playSound(id) }
+            }
+            val hit = lane.map { fromSource(it.first) }.map { it.x to it.z }.toSet()
+            val damage = ToaScale.damage(OBELISK_BLAST_DAMAGE, context, path = false)
+            players().filter { (it.tile.x to it.tile.z) in hit }.forEach { attack(it, damage, null, accuracy = false, minHit = damage) }
+        }
+
         fun startPhaseTwo() {
             if (phase != Phase.OBELISK) return
             phaseTwoStarted = tick
@@ -770,6 +821,7 @@ object WardensCombat : CombatScript() {
                 animate(9662, f)
             }
             ToaBossNpcs.local(11752)?.let { rootNpc.setTransmogId(it) }
+            obeliskBlast(phaseThreeWarden)
             activate(if (phaseTwoWarden == Warden.ELIDINIS) ToaBossNpcs.ELIDINIS_P2 else ToaBossNpcs.TUMEKEN_P2,
                 phaseTwoTile(phaseTwoWarden), if (phaseTwoWarden == Warden.ELIDINIS) ELIDINIS_P2_STATS else TUMEKEN_P2_STATS)
             animate(9663); lastShieldHit = tick; nextAttack = tick + 13; phaseChanged?.invoke(phase) // measured wake9663=13ticks.
