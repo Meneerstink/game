@@ -5,9 +5,13 @@ package gg.rsmod.plugins.content.quests.foundation.bracket
 // Prison door 80 Open, Lazy Khazard Guard 7524/7525/7527 Talk-to and 7526 Steal-keys (multi-npc 7550, varbit 5627). These bindings
 // are top-level, so the late Void door pass (doors.plugin.kts bind_void_sourced_doors) skips doors 80/81.
 
-spawn_npc(npc = FightArena.LAZY_GUARD_NPC, x = FightArena.LAZY_GUARD_POST.x, z = FightArena.LAZY_GUARD_POST.z, height = 0, walkRadius = 0, direction = Direction.SOUTH, static = true)
+// The lazy guard (multi-npc 7550) is the cache spawn in spawns_10289 (walkRadius 0 since QUESTS-VOLLEDIG 12); no second spawn here.
 
 on_login { FightArena.syncVarbits(player) }
+
+// Jeremy stands in his cell as the 667 cache spawn multi-npc 265 (varbit 6163: 0 -> 7531, spawns_10289); the quest no longer spawns a
+// second 7531 on his tile. He is spoken to through the bars of Prison door 80, like Darkan-727 (jeremyJailDistance 2).
+listOf(265, Npcs.JEREMY_SERVIL).forEach { world.plugins.setNpcInteractionDistance(it, 2) }
 
 on_obj_option(FightArena.SUIT_OF_ARMOUR, "Borrow") { FightArena.borrowArmour(player) }
 
