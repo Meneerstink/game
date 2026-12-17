@@ -191,7 +191,7 @@ object QuestHelper {
             }
             val fight = step.fight ?: return@forEach
             // N211: a triggered foe (Dessous) waits for its item-on-object, never for the player's arrival.
-            if (fight.trigger == null && !fight.challenge && QuestFights.active(player) == null && player.tile.height == fight.tile.height && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
+            if (fight.trigger == null && QuestFights.active(player) == null && !fight.challenge && player.tile.height == fight.tile.height && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
                 QuestFights.start(player, quest, stage)
             }
         }

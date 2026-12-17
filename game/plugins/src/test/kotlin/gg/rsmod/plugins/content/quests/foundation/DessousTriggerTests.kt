@@ -30,6 +30,10 @@ class DessousTriggerTests {
         assertTrue("nextFight.trigger == null && next.npc == step.npc" in quests, "the next-step auto-start skips it")
         assertTrue("trigger == null && player.tile.height == fight.tile.height" in quests, "talking to the step npc skips it")
         assertTrue("QuestFights.handTriggerItem(player, it)" in quests, "the pot is handed out when the step begins")
+        // QUESTS-VOLLEDIG 17 deel B: a challenge foe (Dad) is skipped by the same three auto-start paths.
+        assertTrue("QuestFights.active(player) == null && !fight.challenge" in helper, "the helper tick waits for the challenge")
+        assertTrue("next.npc == step.npc && !nextFight.challenge" in quests, "the next-step auto-start skips a challenge")
+        assertTrue("player.tile.height == fight.tile.height && !fight.challenge" in quests, "talking to the step npc skips a challenge")
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/quests/foundation/quest_foundation.plugin.kts").readText()
         assertTrue("on_item_on_obj(obj = DESSOUS_TOMB, item = Items.BLESSED_POT_4665)" in plugin)
     }
