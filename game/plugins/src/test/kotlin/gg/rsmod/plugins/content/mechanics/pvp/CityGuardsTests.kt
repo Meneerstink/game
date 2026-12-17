@@ -41,13 +41,15 @@ class CityGuardsTests {
     fun `every guard id has exactly one attack style and every guarded zone has its OSRS variant`() {
         assertTrue((CityGuards.MELEE_GUARD_IDS intersect CityGuards.RANGED_GUARD_IDS).isEmpty(), "an id must not sit in two style sets")
         assertEquals(CityGuards.GUARD_IDS, CityGuards.MELEE_GUARD_IDS + CityGuards.RANGED_GUARD_IDS + CityGuards.WIZGUARD_ID)
-        GuardedZones.ZONES.filter { it.name != "Tutorial Island" }.forEach { zone ->
+        // Kourend Castle (DMM-OSRS-GELIJK/52): its own OSRS pair (DEADMAN_GUARD_ZEAH 3361/11210) is not imported yet -> Lumbridge pair.
+        GuardedZones.ZONES.filter { it.name != "Tutorial Island" && it.name != "Kourend Castle" }.forEach { zone ->
             assertTrue(zone.name in CityGuards.VARIANTS, "${zone.name} has no OSRS guard variant")
         }
         // Wiki: Seers' Village and Catherby only have a ranged guard version.
         assertEquals(null, CityGuards.VARIANTS.getValue("Seers' Village bank").melee)
         assertEquals(null, CityGuards.VARIANTS.getValue("Catherby bank").melee)
         assertEquals(CityGuards.VARIANTS.getValue("Lumbridge"), CityGuards.variantFor("Tutorial Island"))
+        assertEquals(CityGuards.VARIANTS.getValue("Lumbridge"), CityGuards.variantFor("Kourend Castle"))
         assertEquals(8, CityGuards.PATROL_RADIUS, "owner: alle guards 8 tiles kunnen roamen")
     }
 
