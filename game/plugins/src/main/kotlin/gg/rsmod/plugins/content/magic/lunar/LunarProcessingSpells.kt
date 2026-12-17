@@ -17,8 +17,9 @@ import gg.rsmod.plugins.content.skills.crafting.tanning.TanningData
  * Processing uses the ordinary rune, pouch and staff payment.
  * No quest or diary requirement, per the owner's N72 decision.
  *
- * The corresponding widgets are hidden and have no actions in the current 667 spellbook.
- * The donor descriptors identify the spot effects, but do not identify the player cast animations.
+ * N72/04 (17-12): cast animation, spot graphic, sound, hide list and messages from Zenyte
+ * core/.../magic/spells/lunar/SpinFlax.java:20-52, TanLeather.java:22-74, RechargeDragonstone.java:21-78.
+ * These pre-2007 ids are shared by the 667 cache (Superglass Make uses 4413/729 in lunar_spells.plugin.kts).
  */
 object LunarProcessingSpells {
     const val MAX_BATCH = 5
@@ -28,6 +29,12 @@ object LunarProcessingSpells {
     const val RECHARGE_MAGIC_XP = 97.5
     const val SPIN_TICKS = 5
     const val TAN_TICKS = 3
+    /** Zenyte RechargeDragonstone.getDelay() = 2000 ms. */
+    const val RECHARGE_TICKS = 3
+    const val SPIN_ANIM = 4413; const val SPIN_GFX = 729; const val SPIN_SOUND = 3615
+    const val TAN_ANIM = 712; const val TAN_GFX = 322; const val TAN_SOUND = 2879
+    const val RECHARGE_ANIM = 712; const val RECHARGE_GFX = 282; const val RECHARGE_SOUND = 139
+    const val GFX_HEIGHT = 92
     private val HARD_LEATHER = AttributeKey<Boolean>("spell_tan_hard_leather")
     private val CAST = TimerKey("spell_lunar_processing_delay", tickOffline = true)
 
@@ -45,11 +52,11 @@ object LunarProcessingSpells {
      */
     fun spin(player: Player): Int = process(player, SpellbookData.SPIN_FLAX,
         mapOf(Items.FLAX to Items.BOW_STRING), SPIN_TICKS, SPIN_MAGIC_XP, SPIN_CRAFTING_XP,
-        "You don't have any flax to spin.")
+        "You have no flax to turn to bow strings.", effect = Triple(SPIN_ANIM, SPIN_GFX, SPIN_SOUND))
 
     fun tan(player: Player): Int = process(player, SpellbookData.TAN_LEATHER,
         tanningProducts(hardLeather(player)), TAN_TICKS, TAN_MAGIC_XP, 0.0,
-        "You have no hides to tan.")
+        "You do not have any leather that could be tanned.", effect = Triple(TAN_ANIM, TAN_GFX, TAN_SOUND))
 
     private val rechargeProducts = buildMap {
         listOf(Items.AMULET_OF_GLORY, Items.AMULET_OF_GLORY_1, Items.AMULET_OF_GLORY_2, Items.AMULET_OF_GLORY_3)
@@ -63,8 +70,11 @@ object LunarProcessingSpells {
     }
 
     fun recharge(player: Player): Int = process(player, SpellbookData.RECHARGE_DRAGONSTONE,
-        rechargeProducts, null, RECHARGE_MAGIC_XP, 0.0,
-        "You have no dragonstone jewellery to recharge.", player.inventory.capacity)
+        rechargeProducts, RECHARGE_TICKS, RECHARGE_MAGIC_XP, 0.0,
+        "You have no dragonstone items capable of being charged.", player.inventory.capacity,
+        effect = Triple(RECHARGE_ANIM, RECHARGE_GFX, RECHARGE_SOUND)).also {
+            if (it > 0) player.message("You recharge all your dragonstone jewellery.")
+        }
 
     private fun process(
         player: Player,
@@ -75,6 +85,7 @@ object LunarProcessingSpells {
         craftingXp: Double,
         emptyMessage: String,
         limit: Int = MAX_BATCH,
+        effect: Triple<Int, Int, Int>? = null,
     ): Int {
         if (player.isLocked() || player.getCurrentLifepoints() <= 0 || player.timers.has(CAST)) return 0
         if (ActivityRestrictions.refuse(player, RestrictedAction.UTILITY_SPELL)) return 0
@@ -91,6 +102,7 @@ object LunarProcessingSpells {
         if (ticks != null) player.timers[CAST] = ticks
         MagicSpells.removeRunes(player, data.runes, data.sprite)
         batch.forEach { (slot, item) -> player.inventory[slot] = item }
+        effect?.let { (anim, gfx, sound) -> player.animate(anim); player.graphic(gfx, GFX_HEIGHT); player.playSound(sound) }
         player.addXp(Skills.MAGIC, magicXp, checkBrawlingGloves = true)
         if (craftingXp > 0) player.addXp(Skills.CRAFTING, craftingXp * batch.size, checkBrawlingGloves = true)
         return batch.size

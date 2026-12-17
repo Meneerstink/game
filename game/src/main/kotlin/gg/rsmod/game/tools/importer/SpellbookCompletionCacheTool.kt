@@ -243,9 +243,17 @@ object SpellbookCompletionCacheTool {
         return out
     }
 
-    fun plan(sourceJson: File? = null, monsterInfoOnly: Boolean = false, restReady: Boolean = false): List<CacheMutation> {
+    /** N72/04 (17-12): the three OSRS Lunar processing spells, replacing the hidden placeholders 430:80..82. */
+    val LUNAR_PROCESSING = setOf("Spin Flax", "Tan Leather", "Recharge Dragonstone")
+
+    fun reservedPlaceholder(id: Int): ByteArray =
+        OsrsInterfacePortTool.encode(OsrsInterfacePortTool.C(id, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, true))
+
+    fun plan(sourceJson: File? = null, monsterInfoOnly: Boolean = false, restReady: Boolean = false,
+             lunarProcessing: Boolean = false): List<CacheMutation> {
         val mutations = mutableListOf<CacheMutation>()
         val activeSpells = when {
+            lunarProcessing -> SPELLS.filter { it.name in LUNAR_PROCESSING }
             monsterInfoOnly -> SPELLS.filter { it.name == "Monster Inspect" }
             restReady -> SPELLS.filter { it.name in setOf("Jewellery Enchantments", "Lvl-7 Enchant", "Geomancy", "Minigame Teleport") }
             else -> SPELLS
@@ -276,7 +284,7 @@ object SpellbookCompletionCacheTool {
             }
             // Keep unsupported Lunar slots inert while retaining the reviewed component ids. A gap crashes the 667 client.
             if (restReady) for (id in 80..82) {
-                val reserved = OsrsInterfacePortTool.encode(OsrsInterfacePortTool.C(id, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, true))
+                val reserved = reservedPlaceholder(id)
                 val old = library.data(3, 430, id)
                 require(old == null || old.contentEquals(reserved)) { "430:$id already has content; review its import before replacing it" }
                 add(3, 430, id, reserved, "N72C reserved hidden430:$id (no icon/op/cast until source exists)")
@@ -299,7 +307,8 @@ object SpellbookCompletionCacheTool {
                 // is enforced by server requirements, never by importing OSRS quest/diary hooks.
                 val bytes = component(original, spell.copy(description = descriptions.getValue(spell.packed)))
                 val existing = library.data(3, spell.book, spell.component)
-                require(existing == null || existing.contentEquals(bytes)) { "${spell.book}:${spell.component} already taken" }
+                val placeholder = lunarProcessing && existing != null && existing.contentEquals(reservedPlaceholder(spell.component))
+                require(existing == null || placeholder || existing.contentEquals(bytes)) { "${spell.book}:${spell.component} already taken" }
                 add(3, spell.book, spell.component, bytes, "N72C ${spell.book}:${spell.component} ${spell.name} L${spell.level} icons=${spell.icons.map(::sprite)} runes=${spell.runes} ops=${InterfaceHookProbeTool.componentOps(bytes)}")
             }
             fun enum(id: Int): RemovedContentCacheTool.EnumDef {
@@ -340,7 +349,7 @@ object SpellbookCompletionCacheTool {
                     }
                 }
             }
-            if (!restReady) mutations += monsterInfoPlan(library, sourceJson)
+            if (!restReady && !lunarProcessing) mutations += monsterInfoPlan(library, sourceJson)
             if (restReady) mutations += restPanelsPlan(library)
         }
         finally { library.close() }
@@ -361,12 +370,13 @@ object SpellbookCompletionCacheTool {
         val jsonAt = args.indexOf("--interface-json")
         val sourceJson = if (jsonAt >= 0) File(args.getOrNull(jsonAt + 1) ?: error("--interface-json requires a path")) else null
         val modes = args.filterIndexed { i, _ -> i != jsonAt && (jsonAt < 0 || i != jsonAt + 1) }
-        require(modes.all { it in setOf("--dry-run", "--apply", "--monster-info-only", "--rest-ready") }) {
+        require(modes.all { it in setOf("--dry-run", "--apply", "--monster-info-only", "--rest-ready", "--lunar-processing") }) {
             "Usage: [--dry-run|--apply] [--monster-info-only] [--interface-json <2686 decode>]"
         }
         require(!("--apply" in args && "--dry-run" in args))
         require(!("--rest-ready" in args && "--monster-info-only" in args)) { "choose one batch mode" }
-        val mutations = plan(sourceJson, "--monster-info-only" in args, "--rest-ready" in args)
+        require(listOf("--rest-ready", "--monster-info-only", "--lunar-processing").count { it in args } <= 1) { "choose one batch mode" }
+        val mutations = plan(sourceJson, "--monster-info-only" in args, "--rest-ready" in args, "--lunar-processing" in args)
         mutations.forEach { println("PLAN ${it.label}") }
         val transaction = CacheTransaction(OsrsItemImportTool.TARGETS, mutations)
         val preflight = transaction.preflight()
