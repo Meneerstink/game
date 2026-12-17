@@ -65,6 +65,7 @@ object OsrsWeaponLooks {
             Look(all(OsrsSeq.BALLISTA_ATTACK), attackPvn = all(OsrsSeq.BALLISTA_ATTACK_PVN), block = OsrsSeq.BALLISTA_DEFEND),
             Items.HEAVY_BALLISTA,
             Items.HEAVY_BALLISTA_OR,
+            Items.LIGHT_BALLISTA,
         )
         register(Look(all(OsrsSeq.SNAKEBOSS_BLOWPIPE_ATTACK)), Items.TOXIC_BLOWPIPE)
         register(Look(all(OsrsSeq.SNAKEBOSS_BLOWPIPE_ATTACK_ORNAMENT)), Items.BLAZING_BLOWPIPE)

@@ -106,6 +106,9 @@ class MessagePublicHandler : MessageHandler<MessagePublicMessage> {
             return
         }
 
+        // AC/12 (Zenyte yellmute): a yell-muted player keeps public chat but not the global (.) chat.
+        if (unpacked.startsWith(".") && gg.rsmod.game.model.priv.Punishments.refuseYell(client)) return
+
         if (unpacked.startsWith(".")) {
             val player = client as Player
             val icon =

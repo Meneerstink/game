@@ -18,9 +18,11 @@ object MimicCandies {
     data class Candy(val colour: Colour, val tile: Tile)
     private class Volley(val session: MimicEncounter.Session, val boss: Npc, val due: Int,
                          val candies: List<Candy>, val impact: (Candy) -> Unit,
-                         val spawn: (Colour,Tile) -> Npc?, val damage: Int)
+                         val spawn: (Colour,Tile) -> Npc?, val damage: Int, val damageMax: Int)
     private val pending=ArrayList<Volley>()
-    private val colours=listOf(Colour.PURPLE,Colour.PURPLE,Colour.PURPLE,Colour.RED,Colour.BLUE,Colour.GREEN)
+    // HERC-MIMIC-ZENYTE: Zenyte Mimic.java Candy.immutableCandyList = PINK, PINK, PINK, RED, GREEN, BLUE; index 0 lands on the
+    // player's tile (findLocations adds the target tile first).
+    private val colours=listOf(Colour.PURPLE,Colour.PURPLE,Colour.PURPLE,Colour.RED,Colour.GREEN,Colour.BLUE)
 
     private fun current(session: MimicEncounter.Session, boss: Npc): Boolean =
         !session.finished && !session.won && session.boss===boss && boss.isSpawned() && !boss.isDead() &&
@@ -32,15 +34,16 @@ object MimicCandies {
 
     /** No hidden radius or attack probability is guessed. Multiple in-flight volleys are allowed. */
     fun launch(session: MimicEncounter.Session, tiles: List<Tile>, delayTicks: Int, damage: Int,
-               release: (List<Candy>) -> Unit, impact: (Candy) -> Unit, spawn: (Colour,Tile) -> Npc?): Boolean {
+               release: (List<Candy>) -> Unit, impact: (Candy) -> Unit, spawn: (Colour,Tile) -> Npc?,
+               damageMax: Int = damage): Boolean {
         val boss=session.boss ?: return false
-        if(delayTicks<=0 || damage<0 || !current(session,boss) || tiles.size!=6 || tiles.distinct().size!=6 ||
+        if(delayTicks<=0 || damage<0 || damageMax<damage || !current(session,boss) || tiles.size!=6 || tiles.distinct().size!=6 ||
             tiles.any { it.height!=boss.tile.height || !session.map.area.contains(it) }) return false
         val candies=colours.zip(tiles).map { (colour,tile)->Candy(colour,tile) }
         // Publish only after validation; the same exact boss/session/token owns every delayed effect.
         release(candies)
         if(!current(session,boss))return false
-        pending+=Volley(session,boss,boss.world.currentCycle+delayTicks,candies,impact,spawn,damage)
+        pending+=Volley(session,boss,boss.world.currentCycle+delayTicks,candies,impact,spawn,damage,damageMax)
         return true
     }
 
@@ -56,7 +59,9 @@ object MimicCandies {
                 volley.impact(candy)
             }
             if(!current(s,volley.boss))return@forEach
-            if(volley.candies.any { it.tile==s.player.tile } && volley.damage>0) s.player.hit(volley.damage, source = volley.boss)
+            // Zenyte Mimic.java attack(): a pink candy on the player's tile hits Utils.random(8, 12).
+            if(volley.candies.any { it.colour==Colour.PURPLE && it.tile==s.player.tile } && volley.damageMax>0)
+                s.player.hit(kotlin.random.Random.nextInt(volley.damage, volley.damageMax + 1), source = volley.boss)
             if(!current(s,volley.boss))return@forEach
             s.minions.removeAll { it.isDead() || !it.isSpawned() }
             for(candy in volley.candies) {

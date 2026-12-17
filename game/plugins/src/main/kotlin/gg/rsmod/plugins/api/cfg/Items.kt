@@ -20686,4 +20686,14 @@ object Items {
     const val VILE_ASHES_NOTED = 25837 // OSRS 25770
     const val ABYSSAL_ASHES = 25838 // OSRS 25775
     const val ABYSSAL_ASHES_NOTED = 25839 // OSRS 25776
+
+    // HERC-LIGHT-BALLISTA (17-12): OSRS Light ballista chain, imported by OsrsItemImportTool (cache tx-20261217-212140 in work/cache-a).
+    const val LIGHT_BALLISTA = 25840 // OSRS 19478
+    const val LIGHT_BALLISTA_NOTED = 25841 // OSRS 19479
+    const val LIGHT_FRAME = 25842 // OSRS 19586
+    const val LIGHT_FRAME_NOTED = 25843 // OSRS 19587
+    const val INCOMPLETE_LIGHT_BALLISTA = 25844 // OSRS 19595
+    const val INCOMPLETE_LIGHT_BALLISTA_NOTED = 25845 // OSRS 19596
+    const val UNSTRUNG_LIGHT_BALLISTA = 25846 // OSRS 19604
+    const val UNSTRUNG_LIGHT_BALLISTA_NOTED = 25847 // OSRS 19605
 }

@@ -8,7 +8,9 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
  * increased accuracy and damage. Look: the imported OSRS sequences BALLISTA_SPECIAL_ATTACK (against players) /
  * BALLISTA_SPECIAL_ATTACK_PVN (against npcs), spotanim BALLISTA_SPECIAL and sound 2536 (Zenyte-lineage CONCENTRATED_SHOT_SOUND).
  */
-SpecialAttacks.register(65, Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR) {
+// HERC-LIGHT-BALLISTA: Zenyte SpecialAttack.java:946 CONCENTRATED_SHOT = LIGHT_BALLISTA + HEAVY_BALLISTA + _OR; OSRS Wiki
+// "Light ballista": Concentrated Shot, shared with the heavy ballista (65%, +25% accuracy and damage).
+SpecialAttacks.register(65, Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR, Items.LIGHT_BALLISTA) {
     player.animate(if (target is Npc) gg.rsmod.plugins.content.items.osrs.OsrsSeq.BALLISTA_SPECIAL_ATTACK_PVN else gg.rsmod.plugins.content.items.osrs.OsrsSeq.BALLISTA_SPECIAL_ATTACK)
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.BALLISTA_SPECIAL) // OSRS BALLISTA_SPECIAL (fxpilot)
     player.playSound(Sfx.POWERSHOT)

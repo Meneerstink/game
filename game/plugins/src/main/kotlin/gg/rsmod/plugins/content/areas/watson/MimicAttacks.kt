@@ -33,6 +33,36 @@ object MimicAttacks {
                 flight["steepness"].asInt,flight["releaseDelay"].asInt))
     }
     enum class Choice { MELEE,CANDY,FORWARD }
+    /**
+     * HERC-MIMIC-ZENYTE: Zenyte Mimic.java attack() :218-247 - Utils.random(inMelee ? 2 : 1) (inclusive): in melee distance 1/3 melee,
+     * 1/3 walk towards the player, 1/3 candy; out of melee distance 1/2 walk, 1/2 candy. Replaces the video estimate 0.17/0.10.
+     */
+    fun choose(inMelee: Boolean,random: Random): Choice = when(random.nextInt(if(inMelee) 3 else 2)) {
+        0 -> Choice.CANDY
+        1 -> Choice.FORWARD
+        else -> Choice.MELEE
+    }
+    /** Zenyte Mimic.java DAMAGE of a pink candy on the player's tile: Utils.random(8, 12). */
+    const val PINK_MIN = 8
+    const val PINK_MAX = 12
+    /**
+     * Zenyte Mimic.java findLocations :117-132: the player's tile first, then random tiles within 3 of it (500 tries) that are not
+     * under the Mimic, not taken yet, reachable by a projectile from the player's tile and free floor. Null when 6 are not found.
+     */
+    fun landingTiles(session: MimicEncounter.Session,boss: gg.rsmod.game.model.entity.Npc,random: Random): List<Tile>? {
+        val centre=Tile(session.player.tile)
+        val list=mutableListOf(centre)
+        val size=boss.getSize()
+        var tries=500
+        while(list.size<6 && --tries>0) {
+            val t=centre.transform(random.nextInt(-3,4),random.nextInt(-3,4))
+            val underBoss=t.x in boss.tile.x until boss.tile.x+size && t.z in boss.tile.z until boss.tile.z+size
+            if(underBoss || t in list || !session.map.area.contains(t))continue
+            if(boss.world.collision.isClipped(t) || !boss.world.collision.raycast(centre,t,true))continue
+            list+=t
+        }
+        return list.takeIf { it.size==6 }
+    }
     /** Caller supplies measured probabilities. Their sum is validated; no guessed equal weighting. */
     fun choose(candy: Double,step: Double,random: Random): Choice {
         require(candy.isFinite() && step.isFinite() && candy>=0 && step>=0 && candy+step<=1.0)
@@ -57,8 +87,8 @@ object MimicAttacks {
         val boss=session.boss ?: return false
         val ticks=assets.impactDelay ?: return false
         if(ticks*30<=pattern.flight.releaseDelay)return false
-        val centre=Tile(session.player.tile)
-        return MimicCandies.launch(session,pattern.tiles(centre),ticks,10,
+        val tiles=landingTiles(session,boss,Random.Default) ?: return false
+        return MimicCandies.launch(session,tiles,ticks,PINK_MIN,
             release={ candies ->
                 boss.animate(15405)
                 boss.world.spawn(AreaSound(boss.tile,SFX_CANDY_THROW,10,1))
@@ -73,7 +103,7 @@ object MimicAttacks {
                 boss.world.spawn(TileGraphic(candy.tile,sweets.getValue(candy.colour.impactSpot),0))
                 boss.world.spawn(AreaSound(candy.tile,SFX_CANDY_LAND,6,1))
             },
-            spawn={ colour,tile -> MimicMinions.spawn(session,colour,tile) })
+            spawn={ colour,tile -> MimicMinions.spawn(session,colour,tile) },damageMax=PINK_MAX)
     }
     /** One actual body step, respecting freeze and every footprint tile/edge. */
     fun forward(session: MimicEncounter.Session): Boolean {
@@ -101,8 +131,11 @@ object MimicAttacks {
             npc.getCombatTarget()===player && player.isOnline && !player.isDead() && session.map.area.contains(player.tile) &&
             npc.canEngageCombat(player)) {
             npc.facePawn(player)
-            when(choose(assets.candyChance!!,assets.stepChance!!,Random.Default)) {
-                Choice.CANDY -> candy(session,assets,pattern)
+            val inMelee=npc.canAttackMelee(task,player,false)
+            var wait=npc.combatDef.attackSpeed
+            when(choose(inMelee,Random.Default)) {
+                // Zenyte: the candy attack returns attackSpeed << 1.
+                Choice.CANDY -> if(candy(session,assets,pattern)) wait*=2
                 Choice.FORWARD -> forward(session)
                 Choice.MELEE -> {
                     if(!npc.canAttackMelee(task,player,true)) { task.wait(1);continue }
@@ -111,7 +144,7 @@ object MimicAttacks {
                 }
             }
             npc.postAttackLogic(player)
-            task.wait(npc.combatDef.attackSpeed)
+            task.wait(wait)
         }
         npc.resetFacePawn()
         npc.removeCombatTarget()

@@ -16,6 +16,7 @@ import gg.rsmod.plugins.api.ext.getCommandArgs
 import gg.rsmod.plugins.api.ext.getInteractingOpcode
 import gg.rsmod.plugins.api.ext.inputString
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.game.tools.importer.StaffCommandsInterfaceImportTool as Ui
 
@@ -166,6 +167,105 @@ on_command("unmute", Privilege.MOD_POWER) {
     target.message("You have been unmuted.")
     player.message("${target.username} is unmuted.")
     Moderation.log(player, "unmute", target.username)
+}
+
+// ---- AC/12 (17-12): yellmute, ipmute, revoke - Zenyte SanctionCommands.kt:11-17 + SanctionPlayerHandler.kt:56-110 -----------
+
+on_command("yellmute", Privilege.MOD_POWER) {
+    val target = onlineTarget("::yellmute <player> <minutes> (0 = permanent)") ?: return@on_command
+    if (!mayPunish(target)) return@on_command
+    val minutes = player.getCommandArgs().getOrNull(1)?.toIntOrNull() ?: 60
+    val until = Punishments.untilMinutes(minutes)
+    target.attr[Punishments.YELL_MUTED_UNTIL] = until
+    target.message("You have been muted from the global chat ${Punishments.remaining(until)} for breaking a rule.")
+    player.message("${target.username} is muted from the global chat ${Punishments.remaining(until)}.")
+    Moderation.log(player, "yellmute", target.username, if (minutes <= 0) "permanent" else "$minutes min")
+}
+
+on_command("unyellmute", Privilege.MOD_POWER) {
+    val target = onlineTarget("::unyellmute <player>") ?: return@on_command
+    target.attr.remove(Punishments.YELL_MUTED_UNTIL)
+    target.message("You may use the global chat again.")
+    player.message("${target.username} may use the global chat again.")
+    Moderation.log(player, "unyellmute", target.username)
+}
+
+on_command("ipmute", Privilege.MOD_POWER) {
+    val args = player.getCommandArgs()
+    val argument = args.getOrNull(0)
+    if (argument == null) {
+        player.message("Usage: ::ipmute <online player or IP> <minutes> (0 = permanent)")
+        return@on_command
+    }
+    val target = world.getPlayerForName(argument.replace('_', ' ')) as? Client
+    val address = BannedAddresses.parse(argument) ?: target?.ipAddress
+    if (address == null) {
+        player.message("Enter an IP address or the name of an online player.")
+        return@on_command
+    }
+    if (world.players.any { it is Client && it.ipAddress == address && !Moderation.mayPunish(player, it) }) {
+        player.message("You can't mute this address because it is shared by a protected account.")
+        return@on_command
+    }
+    val minutes = args.getOrNull(1)?.toIntOrNull() ?: 60
+    val until = Punishments.untilMinutes(minutes)
+    Punishments.mutedAddresses.mute(address, until)
+    val ip = address.hostAddress
+    world.players.forEach {
+        if (it is Client && it.ipAddress == address) it.message("You have been muted ${Punishments.remaining(until)} for breaking a rule.")
+    }
+    player.message("IP $ip is muted ${Punishments.remaining(until)}.")
+    Moderation.log(player, "ipmute", ip, if (minutes <= 0) "permanent" else "$minutes min")
+}
+
+on_command("unipmute", Privilege.MOD_POWER) {
+    val argument = player.getCommandArgs().singleOrNull()
+    val address = argument?.let { BannedAddresses.parse(it) ?: (world.getPlayerForName(it.replace('_', ' ')) as? Client)?.ipAddress }
+    if (address == null) {
+        player.message("Usage: ::unipmute <IP or online player>")
+        return@on_command
+    }
+    val ip = address.hostAddress
+    if (Punishments.mutedAddresses.unmute(address)) {
+        player.message("IP $ip is unmuted.")
+        Moderation.log(player, "unipmute", ip)
+    } else {
+        player.message("IP $ip is not muted.")
+    }
+}
+
+/** Zenyte startSanctionRevoke: pick one of the player's active sanctions from a list and lift it. */
+on_command("revoke", Privilege.MOD_POWER) {
+    val target = onlineTarget("::revoke <player>") ?: return@on_command
+    val now = Punishments.epochSeconds()
+    val active = buildList<Pair<String, () -> Unit>> {
+        target.attr[Punishments.MUTED_UNTIL]?.takeIf { it > now }?.let { until ->
+            add("Mute ${Punishments.remaining(until)}" to { target.attr.remove(Punishments.MUTED_UNTIL); target.message("You have been unmuted.") })
+        }
+        target.attr[Punishments.YELL_MUTED_UNTIL]?.takeIf { it > now }?.let { until ->
+            add("Yell mute ${Punishments.remaining(until)}" to { target.attr.remove(Punishments.YELL_MUTED_UNTIL); target.message("You may use the global chat again.") })
+        }
+        val address = (target as? Client)?.ipAddress
+        Punishments.mutedAddresses.until(address)?.let { until ->
+            add("IP mute ${Punishments.remaining(until)}" to { Punishments.mutedAddresses.unmute(address!!); target.message("You have been unmuted.") })
+        }
+        // Zenyte sanction.eligible(revoker.privilege): jail is an admin punishment here, so only admins lift it.
+        if (Privilege.ADMIN_POWER in player.privilege.powers) target.attr[Punishments.JAILED_UNTIL]?.takeIf { it > now }?.let { until ->
+            add("Jail ${Punishments.remaining(until)}" to { Moderation.release(target) })
+        }
+    }
+    if (active.isEmpty()) {
+        player.message("${target.username} has no active sanctions.")
+        return@on_command
+    }
+    if (!mayPunish(target)) return@on_command
+    player.queue {
+        val choice = options(*active.map { it.first }.toTypedArray(), title = "Select the punishment to revoke")
+        val picked = active.getOrNull(choice - 1) ?: return@queue
+        picked.second()
+        player.message("Revoked from ${target.username}: ${picked.first}.")
+        Moderation.log(player, "revoke", target.username, picked.first)
+    }
 }
 
 // ---- ban (online or offline, by name) ----------------------------------------------------------------------------------

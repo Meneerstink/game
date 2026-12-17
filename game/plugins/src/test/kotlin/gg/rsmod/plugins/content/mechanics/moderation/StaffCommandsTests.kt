@@ -112,7 +112,8 @@ class StaffCommandsTests {
         val all = StaffCommands.entries(registry, texts)
         val mod = StaffCommands.Rank.MODERATOR
         fun tab(c: StaffCommands.Category) = StaffCommands.visible(all, mod, "", c).map { it.name }.toSet()
-        assertEquals(setOf("kick", "mute", "unmute"), tab(StaffCommands.Category.PUNISH))
+        // AC/12 (17-12): Zenyte SanctionCommands - yell mute, IP mute and the ::revoke list are moderator commands too.
+        assertEquals(setOf("kick", "mute", "unmute", "yellmute", "unyellmute", "ipmute", "unipmute", "revoke"), tab(StaffCommands.Category.PUNISH))
         assertEquals(setOf("teleto", "teletome"), tab(StaffCommands.Category.TELEPORT))
         assertEquals(setOf("players", "locate", "linked"), tab(StaffCommands.Category.PLAYERS))
         assertEquals(setOf("zone", "mypos", "breachinfo", "hotspot"), tab(StaffCommands.Category.INFO))

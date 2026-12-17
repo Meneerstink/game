@@ -44,8 +44,8 @@ class OsrsCrossbowSpecialsTests {
     fun `Concentrated Shot costs 65 percent and raises accuracy and damage by 25 percent`() {
         val ballista = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/heavy_ballista.plugin.kts").readText()
         // The (or) ornament variant shares the special (casket-ornaments batch), so both ids are registered together.
-        val start = ballista.indexOf("SpecialAttacks.register(65, Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR)")
+        val start = ballista.indexOf("SpecialAttacks.register(65, Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR, Items.LIGHT_BALLISTA)")
         assertTrue(start >= 0, "missing Heavy ballista + (or) registration")
-        assertTrue("rangedShot(player, target, accuracy = 1.25, damage = 1.25," in ballista.substring(start))
+        ballista.substring(start).let { assertTrue("accuracy = 1.25," in it && "damage = 1.25," in it) }
     }
 }

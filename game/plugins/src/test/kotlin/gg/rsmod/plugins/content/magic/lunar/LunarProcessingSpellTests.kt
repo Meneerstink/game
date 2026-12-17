@@ -227,6 +227,22 @@ class LunarProcessingSpellTests {
         assertEquals(0, LunarProcessingSpells.recharge(p))
         assertEquals(after, snapshot(p))
         verify(exactly = 1) { p.addXp(Skills.MAGIC, 97.5, true, false) }
+        assertEquals(LunarProcessingSpells.RECHARGE_TICKS, p.timers.getTimers().values.single())
+    }
+
+    @Test
+    fun `N72-04 Zenyte cast effects are played once per successful cast`() {
+        assertEquals(listOf(4413, 729, 3615), listOf(LunarProcessingSpells.SPIN_ANIM, LunarProcessingSpells.SPIN_GFX, LunarProcessingSpells.SPIN_SOUND))
+        assertEquals(listOf(712, 322, 2879), listOf(LunarProcessingSpells.TAN_ANIM, LunarProcessingSpells.TAN_GFX, LunarProcessingSpells.TAN_SOUND))
+        assertEquals(listOf(712, 282, 139), listOf(LunarProcessingSpells.RECHARGE_ANIM, LunarProcessingSpells.RECHARGE_GFX, LunarProcessingSpells.RECHARGE_SOUND))
+        val p = player(SpellbookData.SPIN_FLAX)
+        p.inventory.add(Items.FLAX, 3)
+        assertEquals(3, LunarProcessingSpells.spin(p))
+        verify(exactly = 1) { p.animate(4413, any(), any(), any()) }
+        verify(exactly = 1) { p.graphic(729, 92, any(), any()) }
+        val empty = player(SpellbookData.SPIN_FLAX)
+        assertEquals(0, LunarProcessingSpells.spin(empty))
+        verify(exactly = 0) { empty.animate(any<Int>(), any(), any(), any()) }
     }
 
     @Test

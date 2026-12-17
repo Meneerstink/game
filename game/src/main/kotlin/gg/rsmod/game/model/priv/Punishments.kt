@@ -29,7 +29,19 @@ object Punishments {
     fun untilMinutes(minutes: Int): Int =
         if (minutes <= 0) PERMANENT else (epochSeconds().toLong() + TimeUnit.MINUTES.toSeconds(minutes.toLong())).coerceAtMost(PERMANENT - 1L).toInt()
 
-    fun isMuted(player: Player): Boolean = (player.attr[MUTED_UNTIL] ?: 0) > epochSeconds()
+    /** AC/12 (17-12, Zenyte SanctionCommands.kt:12 yellmute = SanctionType.YELL_MUTE): only the global (.) chat is refused. */
+    val YELL_MUTED_UNTIL = AttributeKey<Int>(persistenceKey = "yell_muted_until")
+
+    /** AC/12 (Zenyte SanctionCommands.kt:14 ipmute = MUTE at SanctionLevel.IP): every account on the address is muted. */
+    val mutedAddresses by lazy { MutedAddresses(gg.rsmod.util.io.SharedDataFiles.of("data/muted_ips.txt")) }
+
+    fun address(player: Player): java.net.InetAddress? = (player as? gg.rsmod.game.model.entity.Client)?.ipAddress
+
+    fun ipMutedUntil(player: Player): Int? = mutedAddresses.until(address(player))
+
+    fun isMuted(player: Player): Boolean = (player.attr[MUTED_UNTIL] ?: 0) > epochSeconds() || ipMutedUntil(player) != null
+
+    fun isYellMuted(player: Player): Boolean = (player.attr[YELL_MUTED_UNTIL] ?: 0) > epochSeconds()
 
     fun isJailed(player: Player): Boolean = (player.attr[JAILED_UNTIL] ?: 0) > epochSeconds()
 
@@ -50,12 +62,49 @@ object Punishments {
     }
 
     /** Void `sendMuteMessage`: why a muted player's chat was not sent. */
-    fun muteMessage(player: Player): String = "You are muted ${remaining(player.attr[MUTED_UNTIL] ?: PERMANENT)} for breaking a rule."
+    fun muteMessage(player: Player): String {
+        val own = (player.attr[MUTED_UNTIL] ?: 0).takeIf { it > epochSeconds() }
+        return "You are muted ${remaining(maxOf(own ?: 0, ipMutedUntil(player) ?: 0).takeIf { it > 0 } ?: PERMANENT)} for breaking a rule."
+    }
+
+    /** True (and the player is told) when a yell-muted [player] tries the global chat. */
+    fun refuseYell(player: Player): Boolean {
+        if (!isYellMuted(player)) return false
+        player.writeMessage("You are muted from the global chat ${remaining(player.attr[YELL_MUTED_UNTIL] ?: PERMANENT)}.")
+        return true
+    }
 
     /** True (and the player is told) when a muted [player] tries to chat. */
     fun refuseChat(player: Player): Boolean {
         if (!isMuted(player)) return false
         player.writeMessage(muteMessage(player))
         return true
+    }
+}
+
+/** AC/12: persistent IP mutes ("ip until" per line, until in epoch seconds like [Punishments.MUTED_UNTIL]); expired lines drop out. */
+class MutedAddresses(private val file: java.io.File) {
+    private var muted: Map<java.net.InetAddress, Int> = if (file.exists()) file.readLines().mapNotNull { line ->
+        val parts = line.trim().split(' ')
+        val ip = parts.getOrNull(0)?.let(gg.rsmod.game.service.world.BannedAddresses::parse) ?: return@mapNotNull null
+        ip to (parts.getOrNull(1)?.toIntOrNull() ?: Punishments.PERMANENT)
+    }.toMap() else emptyMap()
+
+    @Synchronized
+    fun until(address: java.net.InetAddress?): Int? = address?.let { muted[it] }?.takeIf { it > Punishments.epochSeconds() }
+
+    @Synchronized
+    fun all(): Map<java.net.InetAddress, Int> = muted.filterValues { it > Punishments.epochSeconds() }
+
+    @Synchronized
+    fun mute(address: java.net.InetAddress, until: Int) = replace(all() + (address to until))
+
+    @Synchronized
+    fun unmute(address: java.net.InetAddress): Boolean = (address in all()).also { if (it) replace(all() - address) }
+
+    private fun replace(next: Map<java.net.InetAddress, Int>) {
+        gg.rsmod.util.io.AtomicFiles.writeText(file, next.entries.sortedBy { it.key.hostAddress }
+            .joinToString("\n") { "${com.google.common.net.InetAddresses.toAddrString(it.key)} ${it.value}" })
+        muted = next
     }
 }

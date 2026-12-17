@@ -871,6 +871,36 @@
   usage: "::unmute <player>"
   description: "Lift a player's mute."
   example: "::unmute anudd"
+- name: yellmute
+  rank: moderator
+  category: punish
+  usage: "::yellmute <player> <minutes>"
+  description: "Mute a player in the global (.) chat only; 0 minutes = permanent."
+  example: "::yellmute Zezima 60"
+- name: unyellmute
+  rank: moderator
+  category: punish
+  usage: "::unyellmute <player>"
+  description: "Lift a global chat mute."
+  example: "::unyellmute Zezima"
+- name: ipmute
+  rank: moderator
+  category: punish
+  usage: "::ipmute <online player or IP> <minutes>"
+  description: "Mute every account on an IP address; 0 minutes = permanent."
+  example: "::ipmute Zezima 60"
+- name: unipmute
+  rank: moderator
+  category: punish
+  usage: "::unipmute <IP or online player>"
+  description: "Lift an IP mute."
+  example: "::unipmute 192.0.2.10"
+- name: revoke
+  rank: moderator
+  category: punish
+  usage: "::revoke <player>"
+  description: "Pick one of a player's active punishments from a list and lift it."
+  example: "::revoke Zezima"
 - name: ipban
   rank: admin
   category: punish
