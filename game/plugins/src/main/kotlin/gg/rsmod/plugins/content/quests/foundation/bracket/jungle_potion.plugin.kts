@@ -1,6 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
-// QUESTS-VOLLEDIG 22 Jungle Potion (2009scape-530 JunglePotionPlugin): the herb objects, the cave rocks and the hand holds.
+// QUESTS-VOLLEDIG 22 Jungle Potion (2009scape-530 JunglePotionPlugin): the herb objects, the cave rocks.
 // Every option name checked against the revision-667 cache (tools/cache667 locs).
 mapOf(
     Objs.MARSHY_JUNGLE_VINE to "Marshy jungle vine",
@@ -26,9 +26,4 @@ on_obj_option(Objs.ROCKS_2584, "Search") {
     }
 }
 
-on_obj_option(Objs.HAND_HOLDS, "Climb") {
-    player.queue {
-        messageBox("You attempt to climb the rocks back out.")
-        player.moveTo(JunglePotion.CAVE_OUTSIDE)
-    }
-}
+// The hand holds 2585 back out (2823,3120) are the shortcut in traversal/batch3/batch3_obstacles.plugin.kts.
