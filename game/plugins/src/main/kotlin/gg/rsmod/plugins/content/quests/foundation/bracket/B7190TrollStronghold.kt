@@ -1,13 +1,20 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.doors.DoorCrossing
+import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.plugins.content.quests.foundation.QuestFight
 import gg.rsmod.plugins.content.quests.foundation.QuestRequirements
@@ -48,7 +55,7 @@ object TrollStronghold : ShortQuest(
             skills = listOf(Skills.AGILITY to 15),
             quests = listOf("Death Plateau"),
             boostable = setOf(Skills.AGILITY),
-            extra = listOf("Must be able to defeat a level 113 Troll General (it can be safespotted)."),
+            extra = listOf("Must be able to defeat a level 113 Troll General (it can be safespotted).", "Level 30 Thieving might be useful."),
         )
 
     override val recommendation = Recommendation.combat(70)
@@ -106,19 +113,14 @@ object TrollStronghold : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.GODRIC,
-                journal = listOf("I should free ${red("Godric")} in his cell with the ${red("prison key")}."),
-                done = listOf("I freed Godric from the prison."),
+                journal = listOf("I should free ${red("Godric")} and ${red("Eadgar")} from their cells. The guards", "${red("Twig")} and ${red("Berry")} carry the cell keys."),
+                done = listOf("I freed Godric and Eadgar from the prison."),
                 place = "the Troll Stronghold prison",
                 location = GODRIC_POST,
+                tip = "Pickpocket Twig and Berry for the cell keys.",
                 talk = {
-                    if (!player.inventory.contains(Items.PRISON_KEY)) {
-                        chatNpc("The cell is locked. You need the prison key.", facialExpression = FacialExpression.SAD)
-                        false
-                    } else {
-                        player.inventory.remove(Items.PRISON_KEY)
-                        chatNpc("You came for me! Thank you - Dunstan will be so", "relieved. I will find my own way out.", facialExpression = FacialExpression.HAPPY)
-                        true
-                    }
+                    chatNpc("The guards Twig and Berry carry the keys to our", "cells. Please get us out of here!", facialExpression = FacialExpression.WORRIED)
+                    false
                 },
             ),
             QuestStep(
@@ -133,6 +135,93 @@ object TrollStronghold : ShortQuest(
                 },
             ),
         )
+
+    // QUESTS-VOLLEDIG 17 deel A: the prison, after 2009scape-530 TrollStrongholdListeners (same loc/npc/item ids in revision 667:
+    // Prison Door 3780 'Unlock' -> opened 3781, Cell Door 3765 Eadgar / 3767 Godric 'Unlock' -> opened 3766 / 3768, Twig 1128 and
+    // Berry 1129 'Pickpocket', Cell key 1 3136 / Cell key 2 3137). Step 3 stays one step (completedValue 5): saves keep their stage.
+    val PRISON_UNLOCKED = AttributeKey<Boolean>(persistenceKey = "troll_stronghold_prison_unlocked")
+    val EADGAR_FREED = AttributeKey<Boolean>(persistenceKey = "troll_stronghold_eadgar_freed")
+    val GODRIC_FREED = AttributeKey<Boolean>(persistenceKey = "troll_stronghold_godric_freed")
+    const val PRISON_DOOR_OPENED = 3781
+    private const val PRISON_STAGE = 3
+
+    private fun inPrisonStep(p: Player): Boolean = !isFinished(p) && stage(p) == PRISON_STAGE
+
+    override fun onReset(player: Player) {
+        player.attr.remove(PRISON_UNLOCKED)
+        player.attr.remove(EADGAR_FREED)
+        player.attr.remove(GODRIC_FREED)
+    }
+
+    /** Prison door 3780: the prison key unlocks it once (the key is used up); afterwards, and after the quest, it simply opens. */
+    suspend fun prisonDoor(task: QueueTask, door: GameObject) {
+        val p = task.player
+        if (isFinished(p) || stage(p) > PRISON_STAGE || p.attr[PRISON_UNLOCKED] == true) {
+            DoorCrossing.enter(task, p, door, openedId = PRISON_DOOR_OPENED)
+            return
+        }
+        if (!p.inventory.contains(Items.PRISON_KEY)) {
+            p.message("The prison door is locked.")
+            return
+        }
+        p.inventory.remove(Items.PRISON_KEY)
+        p.attr[PRISON_UNLOCKED] = true
+        p.message("You unlock the prison door.")
+        DoorCrossing.enter(task, p, door, openedId = PRISON_DOOR_OPENED)
+    }
+
+    /** Twig (cell key 1) and Berry (cell key 2): Thieving 30; a key only while the prisoner it frees is still locked up. */
+    suspend fun pickpocket(task: QueueTask, guard: Npc, key: Int) {
+        val p = task.player
+        val name = if (key == Items.CELL_KEY_1) "Twig" else "Berry"
+        if (p.skills.getCurrentLevel(Skills.THIEVING) < 30) {
+            p.message("You need to be a level 30 thief to pickpocket $name.")
+            return
+        }
+        p.animate(881)
+        task.wait(3)
+        val level = p.skills.getCurrentLevel(Skills.THIEVING).toDouble()
+        val chance = kotlin.math.ceil((level * 50 - 30) / 30 / 3 * 4)
+        if (chance < kotlin.random.Random.nextInt(100)) {
+            guard.forceChat("What you think you doing?")
+            guard.attack(p)
+            return
+        }
+        val freed = if (key == Items.CELL_KEY_1) EADGAR_FREED else GODRIC_FREED
+        if (inPrisonStep(p) && p.attr[freed] != true && !p.inventory.contains(key)) {
+            if (p.inventory.freeSlotCount < 1) {
+                p.message("You don't have enough inventory space.")
+                return
+            }
+            p.inventory.add(key, 1)
+            p.message("You find a small key on $name.")
+        } else {
+            p.message("You find nothing on $name.")
+        }
+    }
+
+    /** Cell door 3765 (Eadgar, cell key 1) or 3767 (Godric, cell key 2); both freed = step 3 done. */
+    suspend fun cellDoor(task: QueueTask, door: GameObject) {
+        val p = task.player
+        val eadgar = door.id == Objs.CELL_DOOR_3765
+        val key = if (eadgar) Items.CELL_KEY_1 else Items.CELL_KEY_2
+        val freed = if (eadgar) EADGAR_FREED else GODRIC_FREED
+        if (!p.inventory.contains(key) || !inPrisonStep(p) || p.attr[freed] == true) {
+            p.message("The cell door is locked.")
+            return
+        }
+        p.message("You unlock the cell door.")
+        DoorCrossing.swingOpenFor(p, door, if (eadgar) 3766 else 3768, ticks = 2)
+        p.attr[freed] = true
+        if (eadgar) {
+            task.chatNpc("Thanks! I'm off back home!", npc = Npcs.EADGAR, facialExpression = FacialExpression.HAPPY)
+        } else {
+            task.chatNpc("Thank you, my friend.", npc = Npcs.GODRIC, facialExpression = FacialExpression.HAPPY)
+        }
+        if (p.attr[EADGAR_FREED] == true && p.attr[GODRIC_FREED] == true && inPrisonStep(p)) {
+            FoundationQuests.completeStep(p, this, PRISON_STAGE)
+        }
+    }
 }
 
 /**
