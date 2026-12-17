@@ -179,6 +179,13 @@ object ObjectTeleports {
             travel(player, def.name, it)
             return true
         }
+        // SWEEP-LOCS-LADDERS 13: 667-only stairs/ladders (not in OSRS) answer with the owner's line instead of 'Nothing interesting'.
+        if (find(obj.tile, ids, "climb-up") == null && find(obj.tile, ids, "climb-down") == null &&
+            UnavailableAreas.isUnavailable(ids, obj.tile.x, obj.tile.z, obj.tile.height)
+        ) {
+            player.message(UnavailableAreas.MESSAGE)
+            return true
+        }
         if (normalise(option) != "climb") {
             return false
         }

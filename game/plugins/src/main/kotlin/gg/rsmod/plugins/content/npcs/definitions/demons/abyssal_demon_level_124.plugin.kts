@@ -12,11 +12,11 @@ val ids = intArrayOf(Npcs.ABYSSAL_DEMON, Npcs.ABYSSAL_DEMON_4230, Npcs.ABYSSAL_D
 val table = DropTableFactory
 val abyssalDemon =
     table.build {
-        // N614 (15-11): OSRS Wiki 'Abyssal demon' drops, Standard version (x/128). Abyssal ashes -> INFERNAL_ASHES (our ashes for
-        // OSRS abyssal ashes). The /128 lines fill 128 exactly, so the whip (1/512) and dagger (1/32000) are separate rolls.
+        // N614 (15-11): OSRS Wiki 'Abyssal demon' drops, Standard version (x/128). DROPS-OSRS-DIFF-REST2/02 (17-12): the real
+        // OSRS Abyssal ashes (imported) instead of the 667 Infernal ashes stand-in. The /128 lines fill 128 exactly, so the whip (1/512) and dagger (1/32000) are separate rolls.
         // NVT: ensouled abyssal head (no Arceuus), brimstone key (no Konar), Catacombs/Wilderness Slayer Cave tables (not in our game).
         guaranteed {
-            obj(Items.INFERNAL_ASHES)
+            obj(Items.ABYSSAL_ASHES)
         }
         main {
             total(128)

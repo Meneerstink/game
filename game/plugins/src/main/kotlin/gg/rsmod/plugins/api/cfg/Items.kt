@@ -20680,4 +20680,10 @@ object Items {
     const val CRYSTAL_LEGS_AMLODD_INACTIVE = 25833 // OSRS 27775
     const val CRYSTAL_HELM_AMLODD = 25834 // OSRS 27777
     const val CRYSTAL_HELM_AMLODD_INACTIVE = 25835 // OSRS 27779
+
+    // DROPS-OSRS-DIFF-REST2/02 (17-12): OSRS demonic ashes, imported by OsrsItemImportTool (cache tx-20261217-201848 in work/cache-a).
+    const val VILE_ASHES = 25836 // OSRS 25769
+    const val VILE_ASHES_NOTED = 25837 // OSRS 25770
+    const val ABYSSAL_ASHES = 25838 // OSRS 25775
+    const val ABYSSAL_ASHES_NOTED = 25839 // OSRS 25776
 }

@@ -87,6 +87,29 @@ class BulkNpcDropTablesTests {
     }
 
     @Test
+    fun `Ankou 4381 and 4382 have the OSRS members table without the f2p rows`() {
+        // DROPS-OSRS-DIFF-REST2/47 (A3 17-12): OSRS Wiki 'Ankou#Regular' minus the level-86 Dark fishing bait = oldschooljs Ankou.ts.
+        // Was a merge of the f2p and members tables: Fishing bait 313, Rune essence 1436 and the f2p coin rows.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        for (npc in listOf(4381, 4382)) {
+            val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+            val mainItems =
+                built.first { it.name == "main" }.entries.mapNotNull {
+                    when (val d = it.drop) {
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> d.item.id
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop -> d.item.id
+                        else -> null
+                    }
+                }
+            for (id in listOf(9008, 560, 565, 1249, 2366)) {
+                assertTrue(id in mainItems, "item $id missing from Ankou $npc main table")
+            }
+            assertTrue(313 !in mainItems, "Ankou $npc drops the f2p Fishing bait")
+            assertTrue(1436 !in mainItems, "Ankou $npc drops the f2p Rune essence")
+        }
+    }
+
+    @Test
     fun `noted drops resolve to the 667 noted item id`() {
         // Coins (995) cannot be noted; Rune scimitar (1333) notes to 1334 in this cache.
         val rows =

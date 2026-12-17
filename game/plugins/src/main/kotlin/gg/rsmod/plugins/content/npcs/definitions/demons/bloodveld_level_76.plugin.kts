@@ -13,12 +13,12 @@ val table = DropTableFactory
 val bloodveldTable =
     table.build {
         guaranteed {
-            obj(Items.BONES)
+            obj(Items.VILE_ASHES)
         }
         main {
             // DROPS-OSRS-DIFF-REST2: OSRS Wiki 'Bloodveld' (?action=raw, 17-12-2026), 128 slots, sum = 128. Was the 667 table (total 124):
             // rune full helm 1/124, gold ring, jangerberry seed, noted bones, the full rare table 2/124 and the gem table 8/124.
-            // OSRS also drops Vile ashes always (since A Kingdom Divided, 2021) instead of bones: not in our cache yet, so the bones stay.
+            // OSRS drops Vile ashes always (since A Kingdom Divided, 2021) instead of bones: imported 17-12 (DROPS-OSRS-DIFF-REST2/02).
             total(128)
             // Weapons and armour 14/128
             obj(Items.STEEL_HATCHET, quantity = 1, slots = 4)
