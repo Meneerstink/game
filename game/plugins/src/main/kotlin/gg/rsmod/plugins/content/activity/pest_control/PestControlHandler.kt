@@ -28,11 +28,12 @@ import kotlin.random.Random
  *   500-tick departure timer, the 5..25 team size, the priority queue for players left behind and the lander overlay (407);
  * - every game runs in its own copy of the island (an [InstancedMap] of region 10536), so all three landers - and several
  *   games of one lander - run at the same time;
- * - the game overlay (408): time left, the knight's and the four portals' health, the shields and the player's zeal;
+ * - the game overlay (408): time left, the knight's and the four portals' health, the shields and the player's activity (%);
  * - shielded portals that drop one by one (ticks 25/75/125/175 = OSRS 15 s then every 30 s, random order), monster waves from every portal, the
  *   monsters' own behaviour (PestControlMonsters.kt), barricades and gates (PestControlBarricades.kt);
- * - zeal from every hit on a portal or monster (PawnExt.dealHit -> [onDamage]) and from repairs; at the end a won game pays
- *   the lander's commendation points plus combat level x 10 coins to every player with 50 zeal or more;
+ * - the OSRS activity bar (Zenyte, see PC_ACTIVITY_FULL): every landed hit on a portal/spinner or monster (PawnExt.dealHit ->
+ *   [onDamage]) and every repair raise it, it drains over time; at the end a won game pays the lander's commendation points plus
+ *   combat level x 10 coins to every player whose activity is above 0%;
  * - dying in the game is safe and puts the player back at the landing; the rewards are spent at the Void Knights (267).
  *
  * PROBLEM lines are logged through [PestControlTrace] for every refused or failed route.
@@ -43,13 +44,13 @@ object PestControlHandler {
     /** Set on a player while they are in a game: the game they belong to. */
     val GAME_ATTR = AttributeKey<PestControlGame>()
 
-    /**
-     * Zeal in the current game (2009scape attribute "pc_zeal"): 2009scape counts hitpoints of damage. Hits are 1:1 hitpoints since the
-     * HP unit migration, so one point of damage is one zeal (the old x10 lifepoint bookkeeping needed 500 damage for 50 zeal).
-     */
-    val ZEAL_ATTR = AttributeKey<Int>()
+    /** PC-ACTIVITEITSBALK-1712: activity in the current game, 0..[PC_ACTIVITY_FULL] (Zenyte PestControlStatistic.activity). */
+    val ACTIVITY_ATTR = AttributeKey<Int>()
 
-    fun zealOf(player: Player): Int = player.attr[ZEAL_ATTR] ?: 0
+    fun activityOf(player: Player): Int = player.attr[ACTIVITY_ATTR] ?: 0
+
+    /** The bar as the player sees it: 0..100 %. */
+    fun activityPercent(activity: Int): Int = (activity.coerceIn(0, PC_ACTIVITY_FULL) * 100) / PC_ACTIVITY_FULL
 
     private class Lobby(
         val tier: PestControlTier,
@@ -260,7 +261,7 @@ object PestControlHandler {
 
     // ---- in the game ------------------------------------------------------------------------------------------------
 
-    /** PawnExt.dealHit, for every landed hit: zeal for a player's damage on a portal or a monster of their own game. */
+    /** PawnExt.dealHit, for every landed hit: activity for a player's damage on a portal or a monster of their own game. */
     fun onDamage(
         target: Pawn,
         source: Pawn,
@@ -274,7 +275,8 @@ object PestControlHandler {
         val game = source.attr[GAME_ATTR] ?: return
         if (!game.active || !game.owns(target)) return
         if (game.isPortal(target)) game.portalHit(target)
-        addZeal(source, dealt)
+        // Zenyte PestControlInstance.addDamageDealt: portal or spinner = HIGH (10), any other pest = MODERATE (5).
+        addActivity(source, if (game.isPortal(target) || game.spinnerPortal.containsKey(target)) PC_ACTIVITY_HIGH else PC_ACTIVITY_MODERATE)
     }
 
     /** N232: rounded at random so even one-point hits receive the small team's exact average share. */
@@ -292,22 +294,50 @@ object PestControlHandler {
     /** N232: fewer direct knight attackers for small teams; identical on every boat. */
     fun knightShifterCap(players: Int): Int = PestControlBalance.profile(players, PestControlTier.NOVICE).knightShifters
 
-    /** [zeal] whole zeal: damage dealt, or 5 for a repair. */
-    fun addZeal(
+    /** Zenyte PestControlStatistic.incrementActivity: nothing once it reached 0, never above [PC_ACTIVITY_FULL]. */
+    fun addActivity(
         player: Player,
-        zeal: Int,
+        amount: Int,
     ) {
-        if (zeal <= 0) return
-        player.attr[ZEAL_ATTR] = zealOf(player) + zeal
-        sendZeal(player, zealOf(player))
+        if (amount <= 0 || player.attr[GAME_ATTR] == null) return
+        val now = activityOf(player)
+        val next = raisedActivity(now, amount)
+        if (next == now) return
+        player.attr[ACTIVITY_ATTR] = next
+        sendActivity(player, next)
     }
 
-    fun sendZeal(
+    /** Zenyte PestControlStatistic.decrementActivity. */
+    fun drainActivity(player: Player) {
+        val now = activityOf(player)
+        if (now <= 0) return
+        player.attr[ACTIVITY_ATTR] = drainedActivity(now)
+        sendActivity(player, drainedActivity(now))
+    }
+
+    /** Zenyte PestControlStatistic.incrementActivity: locked at 0, capped at [PC_ACTIVITY_FULL]. */
+    fun raisedActivity(
+        now: Int,
+        amount: Int,
+    ): Int = if (now <= 0 || amount <= 0) now else minOf(PC_ACTIVITY_FULL, now + amount)
+
+    fun drainedActivity(now: Int): Int = if (now > 0) now - 1 else now
+
+    /** Zenyte PestControlInstance.process: whether this game tick drains everyone's bar by 1. */
+    fun drainsOn(tick: Int): Boolean = tick > PC_ACTIVITY_DECAY_AFTER && tick % PC_ACTIVITY_DECAY_EVERY == 0
+
+    /** Overlay 408 child 11 (the 667 overlay has no bar component): the bar's fill as a percentage, red at 0. */
+    fun sendActivity(
         player: Player,
-        total: Int,
+        activity: Int,
     ) {
-        val col = if (total > PC_MIN_ZEAL) "<col=00FF00>" else ""
-        player.setComponentText(PC_GAME_INTERFACE, 11, if (total > 350) "${col}LOTS!" else "$col$total")
+        val pct = activityPercent(activity)
+        val col = when {
+            pct <= 0 -> "<col=FF0000>"
+            pct < 50 -> "<col=FF981F>"
+            else -> "<col=00FF00>"
+        }
+        player.setComponentText(PC_GAME_INTERFACE, 11, "$col$pct%")
     }
 
     /** Squire 3781 "Leave", or anything else that takes a player out of their game. */
@@ -330,7 +360,7 @@ object PestControlHandler {
 
     fun cleanUp(player: Player) {
         player.attr.remove(GAME_ATTR)
-        player.attr.remove(ZEAL_ATTR)
+        player.attr.remove(ACTIVITY_ATTR)
         player.closeInterface(InterfaceDestination.PVP_OVERLAY)
     }
 
@@ -340,7 +370,7 @@ object PestControlHandler {
         game: PestControlGame,
         success: Boolean,
     ) {
-        val zeal = zealOf(player)
+        val activity = activityOf(player)
         cleanUp(player)
         player.moveTo(game.tier.leaveTile)
         restore(player)
@@ -349,7 +379,7 @@ object PestControlHandler {
                 player.playJingle(PC_JINGLE_DEFEAT)
                 player.message("The Void Knight was killed, another of our Order has fallen and that Island is lost.")
             }
-            zeal >= PC_MIN_ZEAL -> {
+            activity > 0 -> {
                 player.attr[PEST_WINS] = (player.attr[PEST_WINS] ?: 0) + 1
                 gg.rsmod.plugins.content.diaries.Diaries.event(player, "pest_control:${game.tier.name.lowercase()}") // DIARIES-OSRS: a won game with commendation
                 player.playJingle(PC_JINGLE_WIN)
@@ -367,8 +397,7 @@ object PestControlHandler {
             else -> {
                 player.attr[PEST_WINS] = (player.attr[PEST_WINS] ?: 0) + 1
                 player.playJingle(PC_JINGLE_WIN)
-                player.message("Congratulations! You managed to destroy all the portals! However, you did not succeed in reaching")
-                player.message("the required amount of damage dealt, so we cannot grant you a reward.")
+                player.message(PC_ACTIVITY_FAILED_MESSAGE)
             }
         }
     }
@@ -443,7 +472,7 @@ class PestControlGame(
     fun addPlayer(p: Player) {
         players.add(p)
         p.attr[PestControlHandler.GAME_ATTR] = this
-        p.attr[PestControlHandler.ZEAL_ATTR] = 0
+        p.attr[PestControlHandler.ACTIVITY_ATTR] = PC_ACTIVITY_START
         p.closeInterface(InterfaceDestination.PVP_OVERLAY)
         p.moveTo(landingTile())
         p.openInterface(PC_GAME_INTERFACE, InterfaceDestination.PVP_OVERLAY)
@@ -453,7 +482,7 @@ class PestControlGame(
             p.setComponentText(PC_GAME_INTERFACE, 13 + i, "<col=00FF00>${tier.portalLifepoints}")
             p.setComponentHidden(PC_GAME_INTERFACE, 18 + (i shl 1), false)
         }
-        PestControlHandler.sendZeal(p, 0)
+        PestControlHandler.sendActivity(p, PC_ACTIVITY_START)
         val defs = world.definitions
         val songId = defs.get(gg.rsmod.game.fs.def.EnumDef::class.java, 1351).getInt(PC_MUSIC_INDEX)
         if (songId > 0) p.playSong(songId, defs.get(gg.rsmod.game.fs.def.EnumDef::class.java, 1345).getString(PC_MUSIC_INDEX))
@@ -541,6 +570,8 @@ class PestControlGame(
             end(success = true, reason = "time up")
             return
         }
+        // Zenyte PestControlInstance.process :417-423: after tick 30, every 3 ticks everyone's activity drops by 1.
+        if (PestControlHandler.drainsOn(ticks)) players.forEach { PestControlHandler.drainActivity(it) }
         monsters.removeIf { !it.isSpawned() || it.isDead() }
         spinnerPortal.keys.removeIf { it !in monsters }
         rebalancePopulation()
@@ -658,7 +689,7 @@ class PestControlGame(
         }
     }
 
-    /** Apply departures to pests already alive, not only the next wave. No drops/zeal for despawning excess pests. */
+    /** Apply departures to pests already alive, not only the next wave. No drops/activity for despawning excess pests. */
     internal fun rebalancePopulation() {
         fun remove(monster: Npc) {
             monster.resetInteractions()

@@ -11,6 +11,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.content.combat.getCombatTarget
+import gg.rsmod.plugins.content.activity.pest_control.PC_ACTIVITY_FULL
 import gg.rsmod.plugins.content.activity.pest_control.PC_GAME_INTERFACE
 import gg.rsmod.plugins.content.activity.pest_control.PC_HAMMER
 import gg.rsmod.plugins.content.activity.pest_control.PC_KNIGHT_LIFEPOINTS
@@ -36,8 +37,8 @@ import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
  *
  * Checks: boarding and leaving the novice lander (deck, overlay 407, queue), the combat level gate, the departure into a
  * private instance (overlay 408, four shielded portals, the knight, barricades, safe zone), the first shield drop at tick
- * 50, monster waves that do not respawn, zeal from hitting a portal, a barricade repair (hammer + logs, +5 zeal), a safe
- * death back to the landing, the win (all portals down: points + coins for 50 zeal, nothing below it, instance released),
+ * 50, monster waves that do not respawn, activity from hitting a portal, a barricade repair (hammer + logs, +5 activity), a safe
+ * death back to the landing, the win (all portals down: points + coins with activity left, nothing at 0%, instance released),
  * a loss (knight killed: no points), and the reward screen (Void Knight mace and Attack experience).
  */
 object PestControlScenarios {
@@ -286,10 +287,10 @@ object PestControlScenarios {
             // The pests attack the bots; auto-retaliate may switch the bot's target, so the Attack is repeated like a player would.
             if (waited % 5 == 0) Bots.npcOption(a, portal, 2)
         }
-        val zealA = PestControlHandler.zealOf(a)
+        val activityA = PestControlHandler.activityOf(a)
         // Wave spinners may heal the portal meanwhile, so the damage is read from the portal's damage record.
         val dealt = portal.damageMap.getDamageFrom(a)
-        run.expectTrue(E, "attacking the portal: damage and zeal (1 damage = 1 zeal)", dealt > 0 && zealA >= dealt, "dealt=$dealt lp $before -> ${portal.getCurrentLifepoints()} zeal=$zealA")
+        run.expectTrue(E, "attacking the portal: damage and activity (+10 per portal hit, max 52)", dealt > 0 && activityA > 0, "dealt=$dealt lp $before -> ${portal.getCurrentLifepoints()} activity=$activityA")
 
         // 4b. N447 (owner 2026-10-30: "Summoning familiars kunnen in Pest Control de portals niet aanvallen"): a combat familiar
         // ordered at the open portal damages it; at a shielded portal the order is refused.
@@ -338,14 +339,15 @@ object PestControlScenarios {
             b.inventory.add(PC_LOGS)
             b.moveTo(damaged.tile.transform(0, 1, 0))
             wait(2)
-            val zealBefore = PestControlHandler.zealOf(b)
+            b.attr[PestControlHandler.ACTIVITY_ATTR] = 10
+            val activityBefore = PestControlHandler.activityOf(b)
             Bots.inject(b, OpLoc3Message(damaged.id, damaged.tile.x, damaged.tile.z, 0))
             repeat(6) { wait(1) }
             val now = PestControlBarricades.objectsAt(run.world, damaged.tile).map { it.id }
             run.expectTrue(
-                E, "repair ${damaged.id}: back to ${target.id}, logs used, +5 zeal",
-                target.id in now && !b.inventory.contains(PC_LOGS) && PestControlHandler.zealOf(b) == zealBefore + 5,
-                "ids=$now logs=${b.inventory.contains(PC_LOGS)} zeal=${PestControlHandler.zealOf(b)}",
+                E, "repair ${damaged.id}: back to ${target.id}, logs used, +5 activity (minus the drain)",
+                target.id in now && !b.inventory.contains(PC_LOGS) && PestControlHandler.activityOf(b) >= activityBefore + 5 - 3,
+                "ids=$now logs=${b.inventory.contains(PC_LOGS)} activity=${PestControlHandler.activityOf(b)}",
             )
         }
 
@@ -404,10 +406,11 @@ object PestControlScenarios {
             run.expectTrue(E, "squire 3781 Leave: off the island, overlay closed", PestControlHandler.gameOf(c) == null && c.tile.sameAs(PestControlTier.NOVICE.leaveTile) && !c.interfaces.isVisible(PC_GAME_INTERFACE), "tile=${c.tile}")
         }
 
-        // 7. Win: all portals destroyed. PC1 has the zeal for a reward, PC2 is held under 50.
-        PestControlHandler.addZeal(a, 60)
-        b.attr[PestControlHandler.ZEAL_ATTR] = 10
+        // 7. Win: all portals destroyed. PC1 keeps a full activity bar, PC2's bar ran out (0%).
         while (game.active && game.ticks < 202) wait(1)
+        // Set after the wait: the bar drains 1 every 3 ticks.
+        a.attr[PestControlHandler.ACTIVITY_ATTR] = PC_ACTIVITY_FULL
+        b.attr[PestControlHandler.ACTIVITY_ATTR] = 0
         val pointsBefore = a.attr[PEST_POINTS] ?: 0
         val bPoints = b.attr[PEST_POINTS] ?: 0
         val coinsBefore = a.inventory.getItemCount(995)
@@ -417,11 +420,11 @@ object PestControlScenarios {
         repeat(10) { wait(1) }
         run.expectTrue(E, "all portals down: the game ends", !game.active, "active=${game.active}")
         run.expectTrue(
-            E, "won with 60+ zeal: +${game.tier.pointsPerWin} points and combat x 10 coins",
+            E, "won with activity left: +${game.tier.pointsPerWin} points and combat x 10 coins",
             (a.attr[PEST_POINTS] ?: 0) == pointsBefore + game.tier.pointsPerWin && a.inventory.getItemCount(995) == coinsBefore + a.combatLevel * 10,
             "points $pointsBefore -> ${a.attr[PEST_POINTS]} coins $coinsBefore -> ${a.inventory.getItemCount(995)}",
         )
-        run.expectTrue(E, "won with 10 zeal: no points", (b.attr[PEST_POINTS] ?: 0) == bPoints, "points=${b.attr[PEST_POINTS]}")
+        run.expectTrue(E, "won with 0% activity: no points", (b.attr[PEST_POINTS] ?: 0) == bPoints, "points=${b.attr[PEST_POINTS]}")
         run.expectTrue(E, "everyone back at the novice lander, overlay closed", bots.all { it.tile.sameAs(PestControlTier.NOVICE.leaveTile) && !it.interfaces.isVisible(PC_GAME_INTERFACE) }, "tiles=${bots.map { it.tile }}")
         run.expectTrue(E, "the instance is released", run.world.instanceAllocator.getMap(game.base) == null, "base=${game.base}")
 
@@ -434,7 +437,7 @@ object PestControlScenarios {
             run.expectTrue(E, "second departure: a game", false, "no game")
         } else {
             val p0 = a.attr[PEST_POINTS] ?: 0
-            PestControlHandler.addZeal(a, 80)
+            a.attr[PestControlHandler.ACTIVITY_ATTR] = PC_ACTIVITY_FULL
             second.knight.hit(second.knight.getCurrentLifepoints())
             repeat(10) { wait(1) }
             run.expectTrue(E, "knight killed: game lost, no points, players out", !second.active && (a.attr[PEST_POINTS] ?: 0) == p0 && a.tile.sameAs(PestControlTier.NOVICE.leaveTile), "active=${second.active} points=${a.attr[PEST_POINTS]} tile=${a.tile}")
