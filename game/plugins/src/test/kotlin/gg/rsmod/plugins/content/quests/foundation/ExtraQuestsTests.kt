@@ -203,6 +203,9 @@ class ExtraQuestsTests {
         assertEquals(1, a.player.inventory.getItemCount(Items.RED_VINE_WORM))
         assertFalse(q.catchCarp(a.player))
         assertEquals(1, a.player.inventory.getItemCount(Items.RAW_GIANT_CARP))
+        q.setStage(a.player, 0)
+        assertFalse(q.entered(a.player))
+        assertFalse(q.garlicInPipe(a.player))
     }
 
     @Test fun `Bonzo swaps the giant carp for one trophy and the contest state is cleared`() {

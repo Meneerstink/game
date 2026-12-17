@@ -73,6 +73,8 @@ object FishingContest : ShortQuest(
     private val CONTEST_AREA_SW = Tile(2620, 3410, 0)
     private val CONTEST_AREA_NE = Tile(2645, 3450, 0)
 
+    override fun onReset(player: Player) { player.attr.remove(ENTERED, PIPE_GARLIC) }
+
     fun entered(p: Player) = p.attr[ENTERED] == true
     fun garlicInPipe(p: Player) = p.attr[PIPE_GARLIC] == true
 
