@@ -4,6 +4,7 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.items.ItemContents
@@ -71,12 +72,57 @@ object Zahur {
         for ((id, count) in confirmed) {
             if (!staged.add(allowed.getValue(id), count).hasSucceeded()) return ItemContents.NO_SPACE
         }
+        commit(inventory, staged)
+        if (selectedSlot == null) Diaries.event(player, "zahur:clean")
+        return "I've cleaned your herbs."
+    }
+
+    fun makeUnfinished(player: Player): String {
+        val cape = player.equipment[EquipmentType.CAPE.id]?.id
+        if (!notedUnlocked(player) && cape != Items.HERBLORE_CAPE && cape != Items.HERBLORE_CAPE_T) {
+            return "I can make unfinished potions once you complete the hard Desert Diary or wear the Herblore cape."
+        }
+
+        val inventory = player.inventory
+        val staged = ItemContainer(inventory)
+        var affordable = staged.getItemCount(Items.COINS_995) / PRICE
+        val outputs = linkedMapOf<Int, Int>()
+        // Consume ingredients before adding outputs, so their freed slots can hold the finished stacks.
+        for (herb in sharedHerbs) {
+            val notedHerb = inventory.definitions.noteFor(herb.clean)
+            val notedPotion = inventory.definitions.noteFor(herb.unf)
+            val recipes = listOf(
+                Triple(herb.clean, herb.unf, listOf(Items.VIAL_OF_WATER, Items.VIAL_OF_WATER_NOTED)),
+                Triple(notedHerb, notedPotion, listOf(Items.VIAL_OF_WATER_NOTED, Items.VIAL_OF_WATER)),
+            )
+            for ((input, output, vialIds) in recipes) {
+                if (input <= 0 || output <= 0) continue
+                for (vial in vialIds) {
+                    val count = minOf(affordable, staged.getItemCount(input), staged.getItemCount(vial))
+                    if (count == 0) continue
+                    if (!staged.remove(input, count).hasSucceeded() || !staged.remove(vial, count).hasSucceeded()) {
+                        return "I couldn't make any unfinished potions."
+                    }
+                    outputs.merge(output, count, Int::plus)
+                    affordable -= count
+                }
+            }
+        }
+        if (outputs.isEmpty()) return "Bring me clean herbs, vials of water and 200 coins for each potion."
+        val price = outputs.values.sum() * PRICE
+        if (!staged.remove(Items.COINS_995, price).hasSucceeded()) return "You don't have enough coins."
+        for ((id, count) in outputs) {
+            if (!staged.add(id, count).hasSucceeded()) return ItemContents.NO_SPACE
+        }
+        commit(inventory, staged)
+        return "I've made your unfinished potions."
+    }
+
+    internal fun commit(inventory: ItemContainer, staged: ItemContainer) {
         for (slot in 0 until inventory.capacity) {
             if (inventory[slot]?.id != staged[slot]?.id || inventory[slot]?.amount != staged[slot]?.amount) {
                 inventory[slot] = staged[slot]
             }
         }
-        if (selectedSlot == null) Diaries.event(player, "zahur:clean")
-        return "I've cleaned your herbs."
     }
 }
