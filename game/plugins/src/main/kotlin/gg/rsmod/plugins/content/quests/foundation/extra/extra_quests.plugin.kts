@@ -26,11 +26,30 @@ spawn_npc(npc = Npcs.THORMAC, x = 2702, z = 3406, height = 3, direction = Direct
 spawn_npc(npc = Npcs.KHARID_SCORPION, x = 2877, z = 9796, direction = Direction.SOUTH)
 on_npc_option(Npcs.THORMAC, "Talk-to") {
     player.queue {
-        if (!ScorpionCatcher.isFinished(player)) ScorpionCatcher.reclaimCage(player)
-        if (!FoundationQuests.talk(this, Npcs.THORMAC)) ScorpionCatcher.enchant(this)
+        if (!ScorpionCatcher.reclaimCage(player) && !FoundationQuests.talk(this, Npcs.THORMAC)) {
+            ScorpionCatcher.enchant(this)
+        }
     }
 }
-on_npc_option(Npcs.SEER, "Talk-to") { player.queue { FoundationQuests.talk(this, Npcs.SEER) } }
+on_npc_option(Npcs.SEER, "Talk-to") {
+    player.queue {
+        if (ScorpionCatcher.stage(player) in 3..4) {
+            chatNpc("One scorpion was picked up by a merchant in", "Barbarian Village. Another is in an upstairs", "room with brown robes at the monastery.")
+        } else {
+            FoundationQuests.talk(this, Npcs.SEER)
+        }
+    }
+}
+on_obj_option(Objs.OLD_WALL, "Search") {
+    if (player.getInteractingGameObj().tile != ScorpionCatcher.WALL) return@on_obj_option
+    val landing = ScorpionCatcher.wallLanding(player)
+    if (landing == null) {
+        player.message("You search the wall but find nothing.")
+    } else {
+        if (landing == ScorpionCatcher.WALL) player.message("You find a secret door.")
+        player.moveTo(landing)
+    }
+}
 ScorpionCatcher.SCORPIONS.keys.forEach { id ->
     // OSRS Pick-up always stings; catching uses the cage on the npc, even when a cage is carried.
     on_npc_option(id, "Pick-up") {
@@ -39,7 +58,9 @@ ScorpionCatcher.SCORPIONS.keys.forEach { id ->
     }
     ScorpionCatcher.CAGES.forEach { cage ->
         on_item_on_npc(item = cage, npc = id) {
-            if (ScorpionCatcher.capture(player, id)) player.queue { FoundationQuests.offerNextStep(this, ScorpionCatcher, false) }
+            if (ScorpionCatcher.capture(player, id, cage, player.getInteractingItemSlot())) {
+                player.queue { FoundationQuests.offerNextStep(this, ScorpionCatcher, false) }
+            }
         }
     }
 }
