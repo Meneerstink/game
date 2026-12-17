@@ -109,6 +109,32 @@ class ZahurTests {
     }
 
     @Test
+    fun `cup and keg drinks are never decanted as vial potions`() {
+        val guthix = intArrayOf(Items.GUTHIX_REST_4, Items.GUTHIX_REST_3, Items.GUTHIX_REST_2, Items.GUTHIX_REST_1)
+        val ale = intArrayOf(Items.ASGARNIAN_ALE_4, Items.ASGARNIAN_ALE_3, Items.ASGARNIAN_ALE_2, Items.ASGARNIAN_ALE_1)
+        val decanting = ZahurDecanting(definitions, listOf(attack, guthix, ale))
+        inventory.add(Items.GUTHIX_REST_4)
+        inventory.add(Items.ASGARNIAN_ALE_4)
+        inventory.add(Items.VIAL, 3)
+        inventory.add(Items.COINS_995, 30)
+
+        assertEquals("You don't have any potions for me to decant.", decanting.decant(inventory, 1, 4))
+        assertEquals(1, inventory.getItemCount(Items.GUTHIX_REST_4))
+        assertEquals(0, inventory.getItemCount(Items.GUTHIX_REST_1))
+        assertEquals(1, inventory.getItemCount(Items.ASGARNIAN_ALE_4))
+        assertEquals(3, inventory.getItemCount(Items.VIAL))
+        assertEquals(30, inventory.getItemCount(Items.COINS_995))
+
+        inventory.add(Items.ATTACK_POTION_4)
+        decanting.decant(inventory, 1, 4)
+        assertEquals(4, inventory.getItemCount(Items.ATTACK_POTION_1))
+        assertEquals(1, inventory.getItemCount(Items.GUTHIX_REST_4))
+        assertEquals(1, inventory.getItemCount(Items.ASGARNIAN_ALE_4))
+        assertEquals(0, inventory.getItemCount(Items.VIAL))
+        assertEquals(30, inventory.getItemCount(Items.COINS_995))
+    }
+
+    @Test
     fun `no potions leaves the inventory alone`() {
         val decanting = ZahurDecanting(definitions, listOf(attack))
         inventory.add(Items.VIAL, 2)

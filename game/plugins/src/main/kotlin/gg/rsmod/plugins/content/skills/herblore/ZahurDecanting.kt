@@ -18,7 +18,9 @@ class ZahurDecanting(definitions: DefinitionSet, families: List<IntArray> = Poti
         }
         for (family in families) {
             val container = PotionDecanting.emptyContainer(family.last())
-            if (container != -1 && container != Items.VIAL) continue
+            // Only real vial potions: an unknown drink (-1, e.g. Guthix rest in a cup or keg ales) is never a vial family,
+            // otherwise decanting turns cups/kegs into vials and buys 'missing' vials for them (tester FAIL 17-12 03:24).
+            if (container != Items.VIAL) continue
             register(family.toList(), Items.VIAL)
             val notes = family.map { definitions.noteFor(it) }
             if (notes.all { it > 0 }) register(notes, Items.VIAL_NOTED)
