@@ -20700,4 +20700,11 @@ object Items {
     // AANVUL-GWD-NEX-MA-1512/10 (17-12): OSRS Ecumenical key + shard, imported by OsrsItemImportTool (cache tx-20261217-224545 in work/cache-a).
     const val ECUMENICAL_KEY = 25848 // OSRS 11942
     const val ECUMENICAL_KEY_SHARD = 25849 // OSRS 26388
+
+    // WILDY-TABLETS-IMPORT/17 (18-12): OSRS dark crab fishing items, imported by OsrsItemImportTool (cache tx-20261217-225743 in work/cache-a).
+    const val RAW_DARK_CRAB = 25850 // OSRS 11934
+    const val RAW_DARK_CRAB_NOTED = 25851 // OSRS 11935
+    const val BURNT_DARK_CRAB = 25852 // OSRS 11938
+    const val BURNT_DARK_CRAB_NOTED = 25853 // OSRS 11939
+    const val DARK_FISHING_BAIT = 25854 // OSRS 11940
 }

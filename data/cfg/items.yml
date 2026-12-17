@@ -310311,3 +310311,33 @@
   tradeable: false
   weight: 0.0
   equipment: null
+- id: 25850
+  name: "Raw dark crab"
+  examine: "I should try cooking this."
+  tradeable: true
+  weight: 0.35
+  equipment: null
+- id: 25851
+  name: "Raw dark crab"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25852
+  name: "Burnt dark crab"
+  examine: "Oops!"
+  tradeable: true
+  weight: 0.35
+  equipment: null
+- id: 25853
+  name: "Burnt dark crab"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25854
+  name: "Dark fishing bait"
+  examine: "What on earth would eat this?"
+  tradeable: true
+  weight: 0.0
+  equipment: null
