@@ -71,6 +71,12 @@ object ScorpionCatcher : ShortQuest(
         tip = "Use your scorpion cage on it. Picking it up stings for 3 Hitpoints.",
     )
 
+    override fun onStepDone(player: Player, stage: Int) {
+        // Keep the 667 progress varp in step with the saved foundation quest stage.
+        // The shared reward writes the final value after the cage has been handed in.
+        if (stage < steps.size) player.setVarp(questId, stage + 1)
+    }
+
     private fun giveCage(p: Player): Boolean {
         if (CAGES.any { ExtraQuests.held(p, it) }) return true
         if (p.inventory.add(Items.SCORPION_CAGE, 1).completed != 1) {
@@ -86,7 +92,10 @@ object ScorpionCatcher : ShortQuest(
         if (stage !in 1 until completedValue || CAGES.any { ExtraQuests.held(p, it) }) return false
         if (!giveCage(p)) return false
         // OSRS: losing a cage loses its occupants. The Seer's information remains known.
-        if (stage > 2) setStage(p, 2)
+        if (stage > 2) {
+            p.setVarp(questId, 2)
+            setStage(p, 2)
+        }
         return true
     }
 

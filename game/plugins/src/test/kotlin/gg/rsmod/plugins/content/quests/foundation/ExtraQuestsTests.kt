@@ -232,6 +232,7 @@ class ExtraQuestsTests {
         p.skills.setBaseLevel(Skills.PRAYER, 31)
         val initialPoints = QuestStatus.points(p)
         a.attributes[QuestHelper.OFF] = true
+        every { p.tile } returns q.startLocation!!
         val npc = mockk<Npc>(relaxed = true)
         var optionsOpen = false
         var accept = false
@@ -279,13 +280,16 @@ class ExtraQuestsTests {
         assertNull(q.wallLanding(p))
         assertFalse(q.capture(p, 385, 456, slot))
         assertTrue(talk(Npcs.SEER))
+        assertEquals(2, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
         assertEquals(q.WALL, q.wallLanding(p))
         every { p.tile } returns q.WALL
         assertEquals(Tile(2875, 9799), q.wallLanding(p))
         assertTrue(q.capture(p, 385, 456, slot))
+        assertEquals(3, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
         assertTrue(q.capture(p, 387, 457, slot))
+        assertEquals(4, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
         assertTrue(q.capture(p, 386, 462, slot))
-        assertEquals(5, q.stage(p))
+        assertEquals(5, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
         assertEquals(463, p.inventory[slot]?.id)
         assertTrue(talk(Npcs.THORMAC))
         assertEquals(6, p.getVarp(Varps.SCORPION_CATCHER_PROGRESS))
