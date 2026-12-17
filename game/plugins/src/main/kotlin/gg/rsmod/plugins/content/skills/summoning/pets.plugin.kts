@@ -176,7 +176,9 @@ on_npc_completed { killer, npc ->
     // Scorpia's pet is rolled after her shard pre-roll; it cannot accompany a shard.
     if (npc.id == Npcs.SCORPIA) return@on_npc_completed
     if (gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessBossLoot.manages(npc.id)) return@on_npc_completed
-    gg.rsmod.plugins.content.areas.wilderness.bosses.OldWildernessBosses.rewardNpc(npc.id)?.let { Pets.roll(killer, it) }
+    // FC-JADPET-1712: the Fight Cave's Jad rolls TzRek-Jad at twice the chance on a TzHaar slayer task (set at its spawn).
+    val taskFactor = if (npc.attr[gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves.JAD_ON_TASK] == true) 2.0 else 1.0
+    gg.rsmod.plugins.content.areas.wilderness.bosses.OldWildernessBosses.rewardNpc(npc.id)?.let { Pets.roll(killer, it, taskFactor) }
 }
 
 on_world_init {
