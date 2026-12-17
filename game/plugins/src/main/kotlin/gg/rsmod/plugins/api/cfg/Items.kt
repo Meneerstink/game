@@ -20696,4 +20696,8 @@ object Items {
     const val INCOMPLETE_LIGHT_BALLISTA_NOTED = 25845 // OSRS 19596
     const val UNSTRUNG_LIGHT_BALLISTA = 25846 // OSRS 19604
     const val UNSTRUNG_LIGHT_BALLISTA_NOTED = 25847 // OSRS 19605
+
+    // AANVUL-GWD-NEX-MA-1512/10 (17-12): OSRS Ecumenical key + shard, imported by OsrsItemImportTool (cache tx-20261217-224545 in work/cache-a).
+    const val ECUMENICAL_KEY = 25848 // OSRS 11942
+    const val ECUMENICAL_KEY_SHARD = 25849 // OSRS 26388
 }

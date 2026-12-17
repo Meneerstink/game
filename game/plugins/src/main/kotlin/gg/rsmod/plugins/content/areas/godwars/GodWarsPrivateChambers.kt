@@ -77,8 +77,7 @@ object GodWarsPrivateChambers {
         val god = chamber.god
         if (!player.tile.sameAs(god.chamberExit) || player.isDead() || isInside(player)) return
 
-        val count = GodWars.getKillCount(player, god)
-        if (count < ESSENCE) {
+        if (!EcumenicalKey.canEnter(player, god, ESSENCE)) {
             player.message("You don't have enough kills to enter the lair of the gods.")
             return
         }
@@ -115,7 +114,7 @@ object GodWarsPrivateChambers {
         }
         player.attr[currentRoom] = map
         player.inventory.remove(Items.COINS_995, RENT)
-        GodWars.setKillCount(player, god, count - ESSENCE)
+        EcumenicalKey.pay(player, god, ESSENCE)
         player.timers[EXIT_CHECK] = 1
     }
 }

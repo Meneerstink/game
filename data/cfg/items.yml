@@ -310299,3 +310299,15 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25848
+  name: "Ecumenical key"
+  examine: "An icy key that can be used to access a boss room in the God Wars Dungeon."
+  tradeable: false
+  weight: 0.015
+  equipment: null
+- id: 25849
+  name: "Ecumenical key shard"
+  examine: "Shards from an ecumenical key."
+  tradeable: false
+  weight: 0.0
+  equipment: null
