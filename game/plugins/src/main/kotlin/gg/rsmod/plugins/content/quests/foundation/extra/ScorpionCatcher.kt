@@ -1,4 +1,4 @@
-package gg.rsmod.plugins.content.quests.foundation.extra
+﻿package gg.rsmod.plugins.content.quests.foundation.extra
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
@@ -8,7 +8,11 @@ import gg.rsmod.plugins.api.cfg.*
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.quests.foundation.*
 
-/** OSRS Wiki Scorpion Catcher / Scorpion cage / Kharid Scorpion. No prerequisite is silently waived. */
+/**
+ * Quest flow reference: 2009scape-530 SCThormacDialogue, SCSeerDialogue, SCWallListener and
+ * ScorpionCatcherUseListener. Darkan-727 independently confirms the Seer gates and return to Thormac.
+ * The stages and cage IDs follow our saved varp and the OSRS Wiki's Scorpion cage variants.
+ */
 object ScorpionCatcher : ShortQuest(
     name = "Scorpion Catcher", startPoint = "Speak to Thormac atop the Sorcerer's Tower.",
     rewards = "1 Quest Point, 6,625 Strength XP, Thormac's mystic staff service.", pointReward = 1,
@@ -101,3 +105,4 @@ object ScorpionCatcher : ShortQuest(
         p.inventory.add(pair.second, 1)
     }
 }
+
