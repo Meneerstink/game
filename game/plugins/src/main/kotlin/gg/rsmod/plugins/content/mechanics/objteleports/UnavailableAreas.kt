@@ -20,4 +20,35 @@ object UnavailableAreas {
         Objs.STAIRS_26017 to "climb-down",
         Objs.SHIPS_LADDER_11309 to "climb-down",
     )
+
+    /**
+     * SWEEP-LOCS-LADDERS 11/13 (same owner choice 09-12 'Nette melding geven'; praat-chat 17-12: apply it per TILE): 667-only
+     * stairs and ladders that do not exist in OSRS (probe work/claude-scripts/probes/ladder_osrs_plek.py, OSRS cache 2686: no
+     * climbable loc within 2 tiles, or the map square is not in OSRS). Per tile, because 287 / 20356 / 39191 / 46936 have a
+     * sourced route on other tiles. Checked by [ObjectTeleports.tryTeleport] AFTER the table, so a route always wins.
+     */
+    val TILES: Set<Placed> = setOf(
+        Placed(287, 2663, 2675, 1), // ship ladder, OSRS: nothing climbable there
+        Placed(20356, 3260, 2781, 0), Placed(20356, 3260, 2788, 0), // Sophanem, OSRS: no ladder at these two
+        Placed(28444, 3432, 9259, 1), Placed(28444, 3434, 9264, 1), // OSRS: no locs in this spot
+        Placed(39191, 3241, 9990, 1), // OSRS: no locs; the plane-0 39191 keeps its batch-17 route
+        Placed(41383, 3017, 9922, 1), // OSRS: nothing climbable
+        Placed(43790, 4231, 5920, 0), Placed(43790, 4231, 5942, 0), Placed(43790, 4245, 5920, 0), // map square not in OSRS
+        Placed(43790, 4245, 5942, 0), Placed(43790, 3998, 5922, 0), Placed(43790, 3870, 5922, 0),
+        Placed(43899, 2425, 2827, 0), // OSRS: no locs
+        Placed(46936, 3744, 5288, 0), // map square not in OSRS; 46936 at 3809,5276 keeps its batch-6 route
+        Placed(63376, 3154, 3743, 0), // wilderness, OSRS: LADDER_BROKEN 17028 (no way down)
+        Placed(64375, 3682, 3231, 0), // Ver Sinhaza, OSRS: the ToB-quest crypt entrance (area not in our map)
+    )
+
+    /**
+     * 31221 'Tunnel entrance' (Go-through-wall): wall decor on ~60 tiles (TzHaar, GWD, MM2); OSRS has cave wall there. Every tile
+     * without a table route (the TzHaar cave exit tiles in batch-8 have one) gets the line.
+     */
+    val ALL_UNROUTED_TILES: Set<Int> = setOf(31221)
+
+    data class Placed(val id: Int, val x: Int, val z: Int, val height: Int)
+
+    fun isUnavailable(ids: Set<Int>, x: Int, z: Int, height: Int): Boolean =
+        ids.any { it in ALL_UNROUTED_TILES || Placed(it, x, z, height) in TILES }
 }
