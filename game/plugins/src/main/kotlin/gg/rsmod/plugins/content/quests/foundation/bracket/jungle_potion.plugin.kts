@@ -19,6 +19,7 @@ on_obj_option(Objs.ROCKS_2584, "Search") {
         messageBox("You search the rocks... You find an entrance into some caves.")
         if (options("Yes, I'll enter the cave.", "No thanks, I'll give it a miss.") == 1) {
             messageBox("You decide to enter the caves. You climb down several steep rock", "faces into the cavern below.")
+            // NOT-QUEST-TRAVEL: climbing down through the rocks is an ordinary object move (OSRS gives no warning).
             player.moveTo(JunglePotion.CAVE_INSIDE)
         } else {
             messageBox("You decide to stay where you are!")

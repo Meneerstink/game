@@ -49,6 +49,7 @@ on_obj_option(Objs.OLD_WALL, "Search") {
         player.message("You search the wall but find nothing.")
     } else {
         if (landing == ScorpionCatcher.WALL) player.message("You find a secret door.")
+        // NOT-QUEST-TRAVEL: a secret door one step through the wall (OSRS gives no warning).
         player.moveTo(landing)
     }
 }

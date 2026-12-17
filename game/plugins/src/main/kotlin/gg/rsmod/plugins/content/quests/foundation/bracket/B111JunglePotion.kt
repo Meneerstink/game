@@ -94,7 +94,7 @@ object JunglePotion : ShortQuest(
             done = listOf("I found some ${red(herb.herbName)}."),
             place = place,
             location = location,
-            tip = tip ?: "Search the ${place.removePrefix("the ")} for the herb, then clean it (Herblore 3).",
+            tip = tip ?: "Search here for the grimy herb, then clean it (Herblore 3).",
         )
 
     private fun handInStep(herb: Herb, next: suspend QueueTask.() -> Unit) =
@@ -138,7 +138,7 @@ object JunglePotion : ShortQuest(
     override val steps =
         listOf(
             searchStep(Herb.SNAKE_WEED, listOf("I should search the ${red("marshy jungle vines")} south-west of", "Tai Bwo Wannai for ${red("Snake Weed")}."),
-                "the marshy jungle vines", Tile(2762, 3040, 0)),
+                "the marshy jungle vines", Tile(2761, 3039, 0)),
             handInStep(Herb.SNAKE_WEED) {
                 chatNpc("Great, you have the Snake Weed! Many thanks. Ok,", "the next herb is called Ardrigal. It is related to the palm", "and grows to the east in its brother's shady profusion.")
                 chatNpc("To the east you will find a small peninsula, it is just", "after the cliffs come down to meet the sands, here is", "where you should search for it.")
@@ -165,7 +165,7 @@ object JunglePotion : ShortQuest(
             },
             searchStep(Herb.ROGUES_PURSE, listOf("I should search the ${red("rocks")} in the northern cliffs for the", "cave entrance and find ${red("Rogues Purse")} on the cavern walls."),
                 "the rocks in the northern cliffs", CAVE_OUTSIDE,
-                tip = "Search the rocks for the cave entrance; the Rogues Purse grows on the fungus covered cavern walls (Jogres, level 53)."),
+                tip = "Enter by the cliff rocks; search a fungus wall (Jogres)."),
             handInStep(Herb.ROGUES_PURSE) {
                 chatNpc("Most excellent Bwana! You have returned all the herbs", "to me and, I can finish the preparations for the potion,", "and at last divine with the gods.")
                 chatNpc("Many blessings on you! I must now prepare, please", "excuse me while I make the arrangements.")
