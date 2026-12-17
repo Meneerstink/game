@@ -93,11 +93,19 @@ object FoundationRewards {
         if (reward.lamps.isNotEmpty()) {
             player.message("<col=ef1020>Your quest experience lamps are in your inventory - rub them to choose a skill.</col>")
         }
-        val lines = mutableListOf("${quest.pointReward} Quest Point${if (quest.pointReward == 1) "" else "s"}")
-        lines += reward.lines
-        player.buildQuestFinish(quest, reward.icon, *lines.toTypedArray())
+        player.buildQuestFinish(quest, reward.icon, *scrollLines(quest.pointReward, reward.lines).toTypedArray())
         return true
     }
+
+    private val QUEST_POINT_LINE = Regex("""\d+ Quest Points?""", RegexOption.IGNORE_CASE)
+
+    /**
+     * The lines of the quest-complete scroll: the quest-point line first (once, as OSRS), then the quest's own reward lines.
+     * QUEST-BELONING-TEKST-1712/01 (Jungle Potion 17-12): quests that also list "1 Quest Point" in [QuestReward.lines] (that list
+     * doubles as the Quest Helper reward list) showed it twice on the scroll.
+     */
+    fun scrollLines(points: Int, rewardLines: List<String>): List<String> =
+        listOf("$points Quest Point${if (points == 1) "" else "s"}") + rewardLines.filterNot { QUEST_POINT_LINE.matches(it.trim()) }
 
     /**
      * DMM-ARMAGEDDON D7: a quest unlocked by the combat brackets ([QuestBrackets]) - completed with what it unlocks, but "No
