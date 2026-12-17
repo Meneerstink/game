@@ -21,7 +21,7 @@ val CORE = CorporealBeastCombatScript.DARK_ENERGY_CORE
 val table = DropTableFactory
 
 // DROPS-OSRS-DIFF-REST2 (hc63, 17-12): main/sigils/tertiary = OSRS Wiki Corporeal Beast (dropsline 2026-12-16).
-// No always-drop (OSRS has no bones); sigils are their own roll (Spectral 1/1365, Arcane 1/1365, Elysian 1/4095);
+// No always-drop (OSRS has no bones); sigils are a pre-roll that replaces the main drop (Spectral 1/1365, Arcane 1/1365, Elysian 1/4095);
 // main 512 = Wiki numerators incl. the gem drop table (12/512); only the Elite clue 1/200. Not in our cache:
 // Jar of spirits (1/1000), Pet dark core (1/5000). The 667 charm roll stays (summoning).
 val drops =
@@ -63,7 +63,7 @@ val drops =
             table(Gems.gemTable, slots = 12)
         }
 
-        table("sigils") {
+        table("pre_roll") {
             total(4095)
             obj(Items.SPECTRAL_SIGIL, slots = 3)
             obj(Items.ARCANE_SIGIL, slots = 3)
