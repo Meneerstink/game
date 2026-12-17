@@ -61,4 +61,13 @@ class FightCavesFixesTests {
         assertTrue(body.contains("Npcs.YTHURKOT"))
         assertTrue(body.contains("getCombatTarget() == null) npc.attack(player)"))
     }
+
+    @Test
+    fun `FC-MONSTER-STIL - cave monsters skip the 15-tile view distance in canEngage (Darkan setNoDistanceCheck)`() {
+        val kt = File("$src/FightCaves.kt").readText()
+        assertEquals("wave spawn + Jad healers", 2, Regex("NO_DISTANCE_CHECK_ATTR] = true").findAll(kt).count())
+        val combat = File("src/main/kotlin/gg/rsmod/plugins/content/combat/Combat.kt").readText()
+        val engage = combat.substringAfter("fun canEngage(").substringBefore("val pvp =")
+        assertTrue(engage.contains("!noDistanceCheck && !pawn.tile.isWithinRadius(target.tile, maxDistance)"))
+    }
 }

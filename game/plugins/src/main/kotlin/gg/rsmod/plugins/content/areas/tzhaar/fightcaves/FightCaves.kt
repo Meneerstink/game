@@ -251,6 +251,8 @@ object FightCaves {
         val npc = Npc(id, tile, world)
         npc.respawns = false
         npc.walkRadius = 3
+        // FC-MONSTER-STIL-1712 (B3): hunts across the whole cave, also from 16+ tiles (Darkan FightCavesNPC setNoDistanceCheck(true)).
+        npc.attr[gg.rsmod.plugins.content.combat.Combat.NO_DISTANCE_CHECK_ATTR] = true
         if (id == Npcs.TZKEK_2736 || id == Npcs.TZKEK_2737 || id == Npcs.TZKEK_2738) {
             // Tz-Kek recoil (OSRS Wiki "Tz-Kek": "if attacked with melee, it will reflect 1 point of damage (regardless of the damage
             // inflicted and distance)"). Was 10 - the x10 life-point value left over after hitpoints became 1:1 (ROOT_CAUSES #72).
@@ -333,6 +335,7 @@ object FightCaves {
             val healer = Npc(Npcs.YTHURKOT, tile, world)
             healer.respawns = false
             healer.walkRadius = 6
+            healer.attr[gg.rsmod.plugins.content.combat.Combat.NO_DISTANCE_CHECK_ATTR] = true
             world.spawn(healer)
             session.npcs.add(healer)
             world.queue {
