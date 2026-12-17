@@ -1,0 +1,17 @@
+# Werklaptop met de Zahur-cache op server en fileserver.
+NAAM zahur-decant
+SPELER teamtest1
+SETUP as ${SPELER} tele 3442 2885 0
+SETUP as ${SPELER} empty inventory
+SETUP as ${SPELER} item 2428 1
+SETUP as ${SPELER} item 123 1
+SETUP as ${SPELER} item 2429 1
+SETUP as ${SPELER} item 126 1
+SETUP as ${SPELER} item 229 1
+SETUP as ${SPELER} item 230 1
+STAP voor | invof ${SPELER} | reply:2428x1 && reply:123x1 && reply:2429x1 && reply:126x1 && reply:229x1 && reply:230x1 | 4
+FOTO 1-inventaris-voor
+KLIK npc Zahur :: Decant
+KLIK tekst 2 doses
+STAP na | invof ${SPELER} | reply:123x1.*123x1.*123x1 && reply:124x2 && reply:126x1 && reply:^(?!.*(?:2428|2429|229|230)x) | 5
+FOTO 2-inventaris-na
