@@ -1,7 +1,6 @@
 package gg.rsmod.plugins.content.npcs.definitions.other
 
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Rare
 
 val ids =
     intArrayOf(
@@ -13,32 +12,26 @@ val table = DropTableFactory
 val tzhaarMej =
     table.build {
         main {
-            total(128)
+            // DROPS-OSRS-DIFF-REST2 (17-12-2026): OSRS Wiki TzHaar-Mej main table (2048 = runes x/128, gems x/2048, nothing 707/2048);
+            // was a 667 table with staves, talisman, law/blood/smoke runes, pure essence and the rare table
+            total(2048)
 
-            obj(Items.TOKKUL, quantity = world.random(150..990), slots = 32)
+            obj(Items.TOKKUL, quantityRange = 1..21, slots = 992)
+            obj(Items.TOKKUL, quantity = 22, slots = 32)
 
-            obj(Items.FIRE_BATTLESTAFF, slots = 1)
-            obj(Items.STAFF_OF_FIRE, slots = 1)
+            obj(Items.EARTH_RUNE, quantity = 25, slots = 64)
+            obj(Items.FIRE_RUNE, quantity = 25, slots = 64)
+            obj(Items.AIR_RUNE, quantity = 25, slots = 64)
+            obj(Items.CHAOS_RUNE, quantity = 5, slots = 32)
+            obj(Items.NATURE_RUNE, quantity = 2, slots = 32)
+            obj(Items.DEATH_RUNE, quantity = 2, slots = 32)
 
-            obj(Items.EARTH_RUNE, quantity = world.random(10..80), slots = 6)
-            obj(Items.FIRE_RUNE, quantity = world.random(10..80), slots = 12)
-            obj(Items.AIR_RUNE, quantity = world.random(10..80), slots = 6)
-            obj(Items.CHAOS_RUNE, quantity = world.random(5..10), slots = 4)
-            obj(Items.NATURE_RUNE, quantity = world.random(1..8), slots = 6)
-            obj(Items.LAW_RUNE, quantity = world.random(1..5), slots = 6)
-            obj(Items.DEATH_RUNE, quantity = world.random(1..6), slots = 5)
-            obj(Items.BLOOD_RUNE, quantity = world.random(1..6), slots = 6)
-            obj(Items.SMOKE_RUNE, quantity = world.random(1..10), slots = 4)
-
-            obj(Items.FIRE_TALISMAN, slots = 1)
-
-            obj(Items.UNCUT_SAPPHIRE, slots = 12)
-            obj(Items.UNCUT_EMERALD, slots = 12)
-            obj(Items.UNCUT_RUBY, slots = 1)
+            obj(Items.UNCUT_SAPPHIRE, slots = 16)
+            obj(Items.UNCUT_EMERALD, slots = 8)
+            obj(Items.UNCUT_RUBY, slots = 4)
             obj(Items.UNCUT_DIAMOND, slots = 1)
-            obj(Items.PURE_ESSENCE_NOTED, quantity = world.random(4..10), slots = 11)
 
-            table(Rare.rareTable, slots = 1)
+            nothing(slots = 707)
         }
         table("Obsidian") {
             total(total = 4096)
