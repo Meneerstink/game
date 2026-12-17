@@ -65,6 +65,28 @@ class BulkNpcDropTablesTests {
     }
 
     @Test
+    fun `Black Guard level 48 has the OSRS gem table and the normal keg of beer`() {
+        // DROPS-OSRS-DIFF-REST2 (hc64): OSRS Wiki 'Black Guard#Level 48' (dropsline 2026-12-16) incl. the gem/rare drop table;
+        // ours missed uncut gems, talismans, rune/dragon spear. Keg of beer = 3801, not the Viking beer keg 3711.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        for (npc in listOf(2130, 2131, 2132, 2133, 8772, 8773, 8774)) {
+            val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+            val mainItems =
+                built.first { it.name == "main" }.entries.mapNotNull {
+                    when (val d = it.drop) {
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> d.item.id
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop -> d.item.id
+                        else -> null
+                    }
+                }
+            for (id in listOf(1623, 1621, 1619, 1617, 1462, 1452, 1247, 1249, 3801)) {
+                assertTrue(id in mainItems, "item $id missing from Black Guard $npc main table")
+            }
+            assertTrue(3711 !in mainItems, "Black Guard $npc drops the Viking beer keg 3711")
+        }
+    }
+
+    @Test
     fun `noted drops resolve to the 667 noted item id`() {
         // Coins (995) cannot be noted; Rune scimitar (1333) notes to 1334 in this cache.
         val rows =

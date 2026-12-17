@@ -20,68 +20,61 @@ val CORP = Npcs.CORPOREAL_BEAST
 val CORE = CorporealBeastCombatScript.DARK_ENERGY_CORE
 val table = DropTableFactory
 
-val sigils =
-    table.build {
-        main {
-            total(5)
-            obj(Items.SPECTRAL_SIGIL, slots = 2)
-            obj(Items.ARCANE_SIGIL, slots = 1)
-            obj(Items.ELYSIAN_SIGIL, slots = 1)
-            obj(Items.DIVINE_SIGIL, slots = 1)
-        }
-    }
-
+// DROPS-OSRS-DIFF-REST2 (hc63, 17-12): main/sigils/tertiary = OSRS Wiki Corporeal Beast (dropsline 2026-12-16).
+// No always-drop (OSRS has no bones); sigils are a pre-roll that replaces the main drop (Spectral 1/1365, Arcane 1/1365, Elysian 1/4095);
+// main 512 = Wiki numerators incl. the gem drop table (12/512); only the Elite clue 1/200. Not in our cache:
+// Jar of spirits (1/1000), Pet dark core (1/5000). The 667 charm roll stays (summoning).
 val drops =
     table.build {
-        guaranteed {
-            obj(Items.BIG_BONES)
-        }
-
         main {
-            total(513)
-            obj(Items.MYSTIC_AIR_STAFF, slots = 10)
-            obj(Items.MYSTIC_WATER_STAFF, slots = 10)
-            obj(Items.MYSTIC_EARTH_STAFF, slots = 10)
-            obj(Items.MYSTIC_FIRE_STAFF, slots = 10)
+            total(512)
+            obj(Items.MYSTIC_ROBE_TOP, slots = 18)
+            obj(Items.MYSTIC_ROBE_BOTTOM, slots = 18)
+            obj(Items.MYSTIC_AIR_STAFF, slots = 12)
+            obj(Items.MYSTIC_WATER_STAFF, slots = 12)
+            obj(Items.MYSTIC_EARTH_STAFF, slots = 12)
+            obj(Items.MYSTIC_FIRE_STAFF, slots = 12)
             obj(Items.SPIRIT_SHIELD, slots = 8)
             obj(Items.HOLY_ELIXIR, slots = 3)
-            obj(Items.ADAMANT_ARROW, quantity = 750, slots = 16)
-            obj(Items.RUNITE_BOLTS, quantity = 250, slots = 25)
-            obj(Items.CANNONBALL, quantity = 2000, slots = 17)
-            obj(Items.MYSTIC_ROBE_TOP, slots = 18)
-            obj(Items.MYSTIC_ROBE_BOTTOM, quantityRange = 1..2, slots = 18)
-            obj(Items.REGEN_BRACELET, slots = 19)
+            obj(Items.SOUL_RUNE, quantity = 250, slots = 32)
+            obj(Items.RUNITE_BOLTS, quantity = 250, slots = 24)
+            obj(Items.DEATH_RUNE, quantity = 300, slots = 22)
             obj(Items.ONYX_BOLTS_E, quantity = 175, slots = 20)
-            obj(Items.PURE_ESSENCE_NOTED, quantity = 2500, slots = 21)
+            obj(Items.CANNONBALL, quantity = 2000, slots = 17)
+            obj(Items.ADAMANT_ARROW, quantity = 750, slots = 17)
             obj(Items.LAW_RUNE, quantity = 250, slots = 17)
             obj(Items.COSMIC_RUNE, quantity = 500, slots = 17)
-            obj(Items.DEATH_RUNE, quantity = 300, slots = 17)
-            obj(Items.SOUL_RUNE, quantity = 250, slots = 32)
+            obj(Items.RAW_SHARK_NOTED, quantity = 70, slots = 21)
+            obj(Items.PURE_ESSENCE_NOTED, quantity = 2500, slots = 21)
+            obj(Items.ADAMANT_BAR_NOTED, quantity = 35, slots = 18)
+            obj(Items.GREEN_DRAGONHIDE_NOTED, quantity = 100, slots = 18)
             obj(Items.ADAMANTITE_ORE_NOTED, quantity = 125, slots = 17)
             obj(Items.RUNITE_ORE_NOTED, quantity = 20, slots = 12)
-            obj(Items.ADAMANT_BAR_NOTED, quantity = 35, slots = 18)
-            obj(Items.TEAK_PLANK_NOTED, quantity = 100, slots = 10)
+            obj(Items.TEAK_PLANK_NOTED, quantity = 100, slots = 12)
             obj(Items.MAHOGANY_LOGS_NOTED, quantity = 150, slots = 12)
             obj(Items.MAGIC_LOGS_NOTED, quantity = 75, slots = 12)
-            obj(Items.RAW_SHARK_NOTED, quantity = 70, slots = 21)
-            obj(Items.WHITE_BERRIES_NOTED, quantity = 120, slots = 15)
-            obj(Items.DESERT_GOAT_HORN_NOTED, quantity = 120, slots = 15)
+            obj(Items.TUNA_POTATO, quantity = 30, slots = 20)
+            obj(Items.WHITE_BERRIES_NOTED, quantity = 120, slots = 17)
+            obj(Items.DESERT_GOAT_HORN_NOTED, quantity = 120, slots = 17)
             obj(Items.WATERMELON_SEED, quantity = 24, slots = 15)
-            obj(Items.RANARR_SEED, quantityRange = 10..15, slots = 5)
-            obj(Items.TUNA_POTATO, quantity = 30, slots = 21)
-            obj(Items.GREEN_DRAGONHIDE_NOTED, quantity = 100, slots = 18)
+            obj(Items.COINS_995, quantityRange = 20000..50000, slots = 12)
             obj(Items.ANTIPOISON_4_NOTED_5953, quantity = 40, slots = 10)
-            obj(Items.COINS_995, quantityRange = 20000..50000, slots = 10)
-            obj(Items.CRYSTAL_KEY, slots = 1)
-            table(sigils, slots = 1)
+            obj(Items.RANARR_SEED, quantity = 10, slots = 5)
             table(Gems.gemTable, slots = 12)
         }
 
+        table("pre_roll") {
+            total(4095)
+            obj(Items.SPECTRAL_SIGIL, slots = 3)
+            obj(Items.ARCANE_SIGIL, slots = 3)
+            obj(Items.ELYSIAN_SIGIL, slots = 1)
+            nothing(4088)
+        }
+
         table("tertiary") {
-            total(512)
-            obj(Items.CLUE_SCROLL_HARD, slots = 2)
-            obj(Items.CLUE_SCROLL_ELITE, slots = 2)
-            nothing(508)
+            total(200)
+            obj(Items.CLUE_SCROLL_ELITE, slots = 1)
+            nothing(199)
         }
 
         table("charms") {
