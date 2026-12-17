@@ -36,26 +36,54 @@ val citizen =
         }
 
         main {
-            total(128)
-            // FOOD
-            obj(Items.RAW_CHICKEN, quantity = 5, slots = 16)
-            obj(Items.RAW_BEEF, quantity = 5, slots = 16)
-            obj(Items.RAW_BEAR_MEAT, quantity = 5, slots = 16)
-            obj(Items.JUG_OF_WINE, quantity = 1, slots = 16)
-            // WEAPONS AND ARMOUR
-            obj(Items.STEEL_SCIMITAR, quantity = 1, slots = 16)
-            obj(Items.STEEL_HATCHET, quantity = 1, slots = 16)
-            obj(Items.STEEL_ARROW_P, quantity = 5, slots = 4)
-            obj(Items.STEEL_ARROW, quantity = 50, slots = 4)
-            obj(Items.STEEL_FULL_HELM, quantity = 1, slots = 4)
-            obj(Items.MITHRIL_SCIMITAR, quantity = 1, slots = 4)
-            obj(Items.MITHRIL_SQ_SHIELD, quantity = 1, slots = 4)
-            obj(Items.RUNE_MED_HELM, quantity = 1, slots = 4)
-            obj(Items.RUNE_JAVELIN, quantity = 1, slots = 1)
-            // OTHER
-            table(Herbs.minorHerbTable, slots = 3)
-            table(Gems.gemTable, slots = 3)
+            // DROPS-OSRS-DIFF-REST2 (17-12-2026): OSRS Wiki Werewolf / Canifis citizen (level 24) main table, 512 slots.
+            // Was a 667 table (jug of wine, steel/mithril scimitar, steel full helm, mithril sq shield, rune med helm, raw meat x5).
+            // Herb table 2/512 (guam 1/1024) and gem table 1/512 (uncut sapphire 1/2048) = Wiki; 1 slot over = nothing.
+            total(512)
+            // Weapons
+            obj(Items.STEEL_HATCHET, slots = 10)
+            obj(Items.STEEL_ARROW, quantity = 50, slots = 10)
+            obj(Items.STEEL_ARROW_P, quantity = 5, slots = 10)
+            // Herbs
+            table(Herbs.minorHerbTable, slots = 2)
+            obj(Items.EYE_OF_NEWT, slots = 2)
+            obj(Items.SNAPE_GRASS, slots = 2)
+            obj(Items.JANGERBERRIES, slots = 2)
+            obj(Items.WHITE_BERRIES, slots = 2)
+            obj(Items.LIMPWURT_ROOT, slots = 2)
+            obj(Items.WINE_OF_ZAMORAK, slots = 2)
+            // Ores and bars
+            obj(Items.IRON_ORE, quantity = 5, slots = 10)
+            obj(Items.COAL, quantity = 2, slots = 10)
+            obj(Items.STEEL_BAR, quantity = 2, slots = 10)
+            // Food
+            obj(Items.RAW_CHICKEN, quantity = 2, slots = 10)
+            obj(Items.RAW_BEEF, quantity = 2, slots = 10)
+            obj(Items.RAW_BEAR_MEAT, quantity = 2, slots = 10)
+            obj(Items.VIAL_OF_WATER, quantity = 2, slots = 50)
+            // Coins
+            obj(Items.COINS_995, quantity = 6, slots = 20)
+            obj(Items.COINS_995, quantity = 15, slots = 5)
+            obj(Items.COINS_995, quantity = 16, slots = 5)
+            obj(Items.COINS_995, quantity = 20, slots = 10)
+            obj(Items.COINS_995, quantity = 38, slots = 5)
+            obj(Items.COINS_995, quantity = 50, slots = 5)
+            obj(Items.COINS_995, quantity = 96, slots = 5)
+            obj(Items.COINS_995, quantity = 120, slots = 5)
+            // Other
+            obj(Items.BUCKET, quantity = 2, slots = 25)
+            obj(Items.TINDERBOX_590, quantity = 2, slots = 20)
+            obj(Items.VIAL, quantity = 2, slots = 50)
+            obj(Items.FUR, slots = 100)
+            obj(Items.GREY_WOLF_FUR, slots = 100)
+            obj(Items.BLAMISH_OIL, slots = 1)
+            table(Gems.gemTable, slots = 1)
             nothing(1)
+        }
+        table("Tertiary") {
+            total(128)
+            obj(Items.CLUE_SCROLL_EASY, slots = 1)
+            nothing(127)
         }
     }
 
