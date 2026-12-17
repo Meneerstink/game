@@ -14,7 +14,8 @@ import gg.rsmod.game.model.Tile
  * outside the city walls, which is why guards "teleported onto you in a dangerous zone" - those
  * tiles were inside a rectangle but outside the real Deadman city.
  *
- * Wiki areas that do not exist in this revision-667 world (Kourend Castle, Prifddinas) are omitted.
+ * Wiki areas that do not exist in this world (Prifddinas) are omitted; Kourend Castle was added 17-12 after the
+ * Great Kourend import.
  * Wiki: "No dungeons or Rooftop Agility Courses are considered safezones, even if
  * accessible from safe city limits" - dungeons live at z >= 6400 in this map data, outside every
  * polygon; upper floors (height 1-3) of buildings inside a city are treated as part of the city.
@@ -250,6 +251,21 @@ object GuardedZones {
             // old rectangle (x < 2688, z < 2681) left the outpost's north tip and its east shore and islet dangerous. Now the whole
             // island with margin: north to z 2696 west of x 2690, east to x 2712 south of z 2684 - clear of Ape Atoll to the north-east.
             Zone("Void Knights' Outpost", intArrayOf(2624, 2560, 2624, 2696, 2690, 2696, 2690, 2684, 2712, 2684, 2712, 2560)),
+            // DMM-OSRS-GELIJK/52 (17-12): Kourend Castle was left out while Great Kourend was not in this world; the 'kourend-kebos'
+            // import (OsrsRegionImportTool, square 6457) added it. Wiki mapdata 'Kourend Castle' (fetched 17-12), vertex for vertex.
+            // Donor Zenyte MapLocations.defineDeadmanSafeZones has the older RuneLite outline of the same castle (stepped
+            // corners); the wiki line is the measure. The wiki lists no stationed Kourend guards: they "only spawn if a skulled
+            // player enters" - our reactive guard (CityGuards) does exactly that for every guarded zone.
+            Zone(
+                "Kourend Castle",
+                intArrayOf(
+                    1623, 3678, 1623, 3668, 1618, 3663, 1619, 3661, 1627, 3661, 1627, 3658, 1620, 3658, 1618, 3656, 1615, 3656,
+                    1613, 3658, 1613, 3661, 1611, 3663, 1600, 3663, 1598, 3661, 1595, 3661, 1593, 3663, 1593, 3666, 1595, 3668,
+                    1595, 3671, 1598, 3671, 1598, 3676, 1595, 3676, 1595, 3679, 1593, 3681, 1593, 3684, 1595, 3686, 1598, 3686,
+                    1600, 3684, 1613, 3684, 1613, 3689, 1615, 3691, 1618, 3691, 1620, 3689, 1627, 3689, 1627, 3686, 1620, 3686,
+                    1619, 3685, 1619, 3683, 1623, 3679,
+                ),
+            ),
         )
 
     fun zoneAt(tile: Tile): Zone? =
