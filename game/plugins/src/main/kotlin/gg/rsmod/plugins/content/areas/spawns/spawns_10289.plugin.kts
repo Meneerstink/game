@@ -3,11 +3,11 @@ package gg.rsmod.plugins.content.areas.spawns
 spawn_npc(npc = 258, x = 2569, z = 3199, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Lady Servil added by jazneta
 spawn_npc(npc = 7541, x = 2567, z = 3199, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Justin Servil added by jazneta
 spawn_npc(npc = 7533, x = 2568, z = 3199, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Jeremy Servil added by jazneta
-spawn_npc(npc = 265, x = 2616, z = 3167, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Jeremy Servil
+spawn_npc(npc = 265, x = 2616, z = 3167, height = 0, walkRadius = 0, direction = Direction.EAST, static = true) // Jeremy Servil: stays behind Prison door 80 so he is spoken to through the bars (QUESTS-VOLLEDIG 12)
 spawn_npc(npc = 267, x = 2601, z = 3168, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Slave fighter
 spawn_npc(npc = 7521, x = 2609, z = 3163, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bouncer
 spawn_npc(npc = 7522, x = 2609, z = 3166, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Khazard ogre
-spawn_npc(npc = 7550, x = 2616, z = 3143, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Lazy Khazard Guard
+spawn_npc(npc = 7550, x = 2616, z = 3143, height = 0, walkRadius = 0, direction = Direction.SOUTH, static = true) // Lazy Khazard Guard
 spawn_npc(npc = Npcs.ANGOR, x = 2566, z = 3140, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Angor
 spawn_npc(
     npc = Npcs.CITIZEN,

@@ -43,7 +43,7 @@ object B7190Quests {
             BracketNpc(Npcs.CLIVET, Tile(2567, 9683, 0), Direction.SOUTH, listOf("You have no business here. Leave now.")),
             BracketNpc(Npcs.LADY_SERVIL, Tile(2575, 3205, 0), Direction.SOUTH, listOf("Hello there. My husband and son are resting while I wait for the cart fixer.")),
             BracketNpc(Npcs.KHAZARD_GUARD_254, null, Direction.SOUTH, listOf("I don't know you, stranger. Get off our land.")),
-            BracketNpc(Npcs.JEREMY_SERVIL, Tile(2617, 3169, 0), Direction.SOUTH, listOf("I just want to go home.")),
+            BracketNpc(Npcs.JEREMY_SERVIL, null, Direction.SOUTH, listOf("I just want to go home.")),
             BracketNpc(Npcs.LAZIM, Tile(3191, 2926, 0), Direction.SOUTH, listOf("The desert is harsh, but it has its beauty.")),
             BracketNpc(Npcs.LAZIM, Tile(3127, 9325, 0), Direction.SOUTH, listOf("The temple is quiet at last.")),
             BracketNpc(Npcs.BONEGUARD_3140, Tile(3105, 9299, 1), Direction.SOUTH, listOf("...")),
