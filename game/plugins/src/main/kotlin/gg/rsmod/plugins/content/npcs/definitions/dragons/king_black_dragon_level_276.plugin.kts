@@ -17,56 +17,34 @@ val dragon =
         }
 
         main {
-            total(256) // running total 251
-            // Weapons
-            obj(Items.RUNE_LONGSWORD, quantity = 1, slots = 9)
-            obj(Items.MITHRIL_BATTLEAXE, quantity = 1, slots = 9)
-            obj(Items.MITHRIL_2H_SWORD, quantity = 1, slots = 9)
-            obj(Items.ADAMANT_2H_SWORD, quantity = 1, slots = 8)
-            obj(Items.ADAMANT_HATCHET, quantity = 1, slots = 8)
-            obj(Items.BLACK_HATCHET, quantity = 1, slots = 8)
-            obj(Items.RUNE_BATTLEAXE, quantity = 1, slots = 2)
-            obj(Items.RUNE_2H_SWORD, quantity = 1, slots = 2)
-            // Arrows and Runes
-            obj(Items.BLOOD_RUNE, quantity = 15, slots = 9)
-            obj(Items.BLOOD_RUNE, quantity = 50, slots = 9)
-            obj(Items.DEATH_RUNE, quantityRange = 7..45, slots = 9)
-            obj(Items.AIR_RUNE, quantity = 105, slots = 9)
-            obj(Items.FIRE_RUNE, quantity = 105, slots = 9)
-            obj(Items.IRON_ARROW, quantity = 690, slots = 9)
-            obj(Items.EARTH_RUNE, quantity = 105, slots = 8)
-            obj(Items.LAW_RUNE, quantity = 15, slots = 8)
-            obj(Items.LAW_RUNE, quantity = 45, slots = 8)
-            obj(Items.STEEL_ARROW, quantity = 150, slots = 8)
-            obj(Items.RUNITE_BOLTS, quantityRange = 1..12, slots = 8)
-            obj(Items.NATURE_RUNE, quantityRange = 20..78, slots = 2)
-            obj(Items.RUNE_ARROW, quantity = 45, slots = 2)
-            // Armour
-            obj(Items.AMULET_OF_STRENGTH, quantity = 1, slots = 9)
+            // OSRS Wiki King_Black_Dragon (dropsline 2026-12-16): 118/128 own rolls + gem table 2/128 + rare drop table 8/128.
+            total(128)
+            // Weapons and armour
+            obj(Items.RUNE_LONGSWORD, quantity = 1, slots = 10)
             obj(Items.ADAMANT_PLATEBODY, quantity = 1, slots = 9)
-            obj(Items.RUNE_PLATEBODY, quantity = 1, slots = 2)
-            obj(Items.RUNE_SQ_SHIELD, quantity = 1, slots = 2)
-            obj(Items.DRAGON_MED_HELM, quantity = 1, slots = 2)
-            // Ores and bars
-            obj(Items.COAL_NOTED, quantity = 100, slots = 2)
-            obj(Items.IRON_ORE_NOTED, quantity = 100, slots = 8)
-            obj(Items.ADAMANT_BAR, quantity = 1, slots = 8)
-            obj(Items.SILVER_ORE_NOTED, quantity = 100, slots = 2)
-            obj(Items.RUNE_BAR, quantity = 1, slots = 2)
+            obj(Items.ADAMANT_KITESHIELD, quantity = 1, slots = 3)
+            obj(Items.DRAGON_MED_HELM, quantity = 1, slots = 1)
+            // Runes and ammunition
+            obj(Items.AIR_RUNE, quantity = 300, slots = 10)
+            obj(Items.IRON_ARROW, quantity = 690, slots = 10)
+            obj(Items.RUNITE_BOLTS, quantityRange = 10..20, slots = 10)
+            obj(Items.FIRE_RUNE, quantity = 300, slots = 5)
+            obj(Items.LAW_RUNE, quantity = 30, slots = 5)
+            obj(Items.BLOOD_RUNE, quantity = 30, slots = 5)
             // Other
-            obj(Items.COINS_995, quantityRange = 1..3000, slots = 9)
-            obj(Items.YEW_LOGS_NOTED, quantityRange = 100..507, slots = 9)
-            obj(Items.RUNITE_LIMBS, quantity = 1, slots = 9)
-            obj(Items.SHARK, quantity = 4, slots = 8)
-            obj(Items.OYSTER, quantity = 1, slots = 2)
-            obj(Items.OYSTER_PEARLS, quantity = 1, slots = 2)
-            // Quests
-            obj(Items.BLACK_DRAGON_TAILBONE, quantity = 1, slots = 8)
+            obj(Items.YEW_LOGS_NOTED, quantity = 150, slots = 10)
+            obj(Items.AMULET_OF_POWER, quantity = 1, slots = 7)
+            obj(Items.ADAMANT_BAR, quantity = 3, slots = 5)
+            obj(Items.DRAGON_ARROWTIPS, quantityRange = 5..14, slots = 5)
+            obj(Items.DRAGON_DART_TIP, quantityRange = 5..14, slots = 5)
+            obj(Items.DRAGON_JAVELIN_TIPS, quantity = 15, slots = 5)
+            obj(Items.RUNITE_LIMBS, quantity = 1, slots = 4)
+            obj(Items.SHARK, quantity = 4, slots = 4)
+            obj(Items.RUNE_BAR, quantity = 1, slots = 3)
+            obj(Items.GOLD_ORE_NOTED, quantity = 100, slots = 2)
 
-            table(Gems.gemTable, slots = 1)
-            table(Rare.rareTable, slots = 4)
-
-            nothing(5)
+            table(Gems.gemTable, slots = 2)
+            table(Rare.rareTable, slots = 8)
         }
 
         table("Charms") {
@@ -79,15 +57,13 @@ val dragon =
         }
 
         table("Tertiary") {
-            total(10_000)
-            obj(Items.CLUE_SCROLL_HARD, slots = 78)
-            obj(Items.CLUE_SCROLL_HARD, slots = 156)
-            obj(Items.CLUE_SCROLL_ELITE, slots = 20)
-            obj(Items.CLUE_SCROLL_ELITE, slots = 40)
-            obj(Items.KBD_HEADS, slots = 80)
-            obj(Items.DRAGON_PICKAXE, slots = 10) // TODO: Remove dragon pickaxe after adding Chaos Dwarf Battlefield.
-            obj(Items.DRACONIC_VISAGE, slots = 2)
-            nothing(9614)
+            // OSRS: Kbd heads 1/128, Dragon pickaxe 1/1,000, Draconic visage 1/5,000. Clue scroll (elite) 1/450 = ClueNpcSources
+            // (data/cfg/clue/npc-sources.json); OSRS has no hard clue here. Prince Black Dragon pet is not in our cache.
+            total(80_000)
+            obj(Items.KBD_HEADS, slots = 625)
+            obj(Items.DRAGON_PICKAXE, slots = 80)
+            obj(Items.DRACONIC_VISAGE, slots = 16)
+            nothing(79_279)
         }
     }
 
