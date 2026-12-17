@@ -25,6 +25,12 @@ object Fishing {
     ) {
         val player = task.player
 
+        // Fishing Contest (QUESTS-VOLLEDIG 24): the Hemenster contest spots belong to the quest during its contest step.
+        if (tool.option.equals("Bait", ignoreCase = true) &&
+            gg.rsmod.plugins.content.quests.foundation.extra.FishingContest.fishContest(task, fishingSpot)) {
+            return
+        }
+
         if (!canFish(player, tool, fishingSpot)) {
             return
         }

@@ -166,15 +166,73 @@ class ExtraQuestsTests {
         listOf(Items.FISHING_PASS, Items.FISHING_ROD, Items.GARLIC, Items.RED_VINE_WORM).forEach { a.player.inventory.add(it, 1) }
         a.player.inventory.add(Items.COINS_995, 4)
         assertFalse(FishingContest.enter(a.player))
-        assertTrue(a.player.inventory.contains(Items.GARLIC))
-        assertTrue(a.player.inventory.contains(Items.RED_VINE_WORM))
+        assertFalse(FishingContest.entered(a.player))
         assertEquals(4, a.player.inventory.getItemCount(Items.COINS_995))
         a.player.inventory.add(Items.COINS_995, 1)
         assertTrue(FishingContest.enter(a.player))
-        assertEquals(3, FishingContest.stage(a.player))
-        assertEquals(1, a.player.inventory.getItemCount(Items.FISHING_TROPHY))
+        assertTrue(FishingContest.entered(a.player))
+        assertEquals(0, a.player.inventory.getItemCount(Items.COINS_995))
+        // Entering spends only the fee: garlic and worm are for the pipe and the carp.
+        assertTrue(a.player.inventory.contains(Items.GARLIC))
+        assertTrue(a.player.inventory.contains(Items.RED_VINE_WORM))
+        assertEquals(2, FishingContest.stage(a.player))
+        a.player.inventory.add(Items.COINS_995, 5)
         assertFalse(FishingContest.enter(a.player))
+        assertEquals(5, a.player.inventory.getItemCount(Items.COINS_995))
+    }
+
+    @Test fun `Fishing Contest pipe spot needs payment and garlic before the red vine worm catches one giant carp`() {
+        val a = Account(); val q = FishingContest; a.open(q)
+        q.setStage(a.player, 2)
+        listOf(Items.FISHING_PASS, Items.FISHING_ROD, Items.GARLIC).forEach { a.player.inventory.add(it, 1) }
+        a.player.inventory.add(Items.RED_VINE_WORM, 2)
+        a.player.inventory.add(Items.COINS_995, 5)
+        val elsewhere = Tile(3087, 3228, 0)
+        assertEquals(FishingContest.SpotResult.NORMAL, q.spotResult(a.player, elsewhere))
+        assertEquals(FishingContest.SpotResult.PAY_FIRST, q.spotResult(a.player, q.PIPE_SPOT))
+        assertTrue(q.enter(a.player))
+        assertEquals(FishingContest.SpotResult.NORMAL, q.spotResult(a.player, Tile(2630, 3435, 0)))
+        assertEquals(FishingContest.SpotResult.STRANGER_SPOT, q.spotResult(a.player, q.PIPE_SPOT))
+        assertFalse(q.catchCarp(a.player))
+        assertTrue(q.placeGarlic(a.player))
+        assertFalse(a.player.inventory.contains(Items.GARLIC))
+        assertFalse(q.placeGarlic(a.player))
+        assertEquals(FishingContest.SpotResult.CARP, q.spotResult(a.player, q.PIPE_SPOT))
+        assertTrue(q.catchCarp(a.player))
+        assertEquals(1, a.player.inventory.getItemCount(Items.RAW_GIANT_CARP))
+        assertEquals(1, a.player.inventory.getItemCount(Items.RED_VINE_WORM))
+        assertFalse(q.catchCarp(a.player))
+        assertEquals(1, a.player.inventory.getItemCount(Items.RAW_GIANT_CARP))
+        q.setStage(a.player, 0)
+        assertFalse(q.entered(a.player))
+        assertFalse(q.garlicInPipe(a.player))
+    }
+
+    @Test fun `Bonzo swaps the giant carp for one trophy and the contest state is cleared`() {
+        val a = Account(); val q = FishingContest; a.open(q)
+        q.setStage(a.player, 2)
+        a.player.inventory.add(Items.FISHING_PASS, 1)
+        a.player.inventory.add(Items.COINS_995, 5)
+        a.player.inventory.add(Items.RAW_GIANT_CARP, 1)
+        assertFalse(q.handIn(a.player))
+        assertTrue(q.enter(a.player))
+        a.player.attr[FishingContest.PIPE_GARLIC] = true
+        assertTrue(q.handIn(a.player))
+        assertEquals(3, q.stage(a.player))
         assertEquals(1, a.player.inventory.getItemCount(Items.FISHING_TROPHY))
+        assertEquals(0, a.player.inventory.getItemCount(Items.RAW_GIANT_CARP))
+        assertFalse(q.entered(a.player))
+        assertFalse(q.garlicInPipe(a.player))
+        a.player.inventory.add(Items.RAW_GIANT_CARP, 1)
+        assertFalse(q.handIn(a.player))
+        assertEquals(1, a.player.inventory.getItemCount(Items.FISHING_TROPHY))
+    }
+
+    @Test fun `Fishing Contest cache ids exist - wall pipe and Bait on the pipe spot`() {
+        assertNotNull(DEFINITIONS.getNullable(ObjectDef::class.java, Objs.WALL_PIPE))
+        val spot = DEFINITIONS.get(NpcDef::class.java, Npcs.FISHING_SPOT_234)
+        assertTrue(spot.options.any { it?.equals("Bait", ignoreCase = true) == true }, spot.options.joinToString())
+        assertNotNull(DEFINITIONS.getNullable(ItemDef::class.java, Items.RAW_GIANT_CARP))
     }
 
     @Test fun `Scorpion Catcher keeps its wiki prerequisites and exact wiki reward`() {

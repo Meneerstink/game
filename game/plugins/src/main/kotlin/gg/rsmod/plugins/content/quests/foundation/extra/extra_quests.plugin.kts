@@ -6,6 +6,8 @@ import gg.rsmod.plugins.content.quests.foundation.QuestFights
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.plugins.api.NpcSpecies
+import gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed
+import gg.rsmod.plugins.content.skills.agility.walkToTile
 
 spawn_npc(npc = Npcs.VESTRI, x = 2821, z = 3487, direction = Direction.SOUTH)
 
@@ -65,6 +67,32 @@ ScorpionCatcher.SCORPIONS.keys.forEach { id ->
     }
 }
 on_npc_option(Npcs.BONZO, "Pay") { player.queue { FishingContest.pay(this) } }
+// De pijp zit in de muur: geen route ernaartoe ('I can't reach that!' van 2638,3444, testclient 17-12). Darkan-727 doet het zo: geen
+// afstandscheck, eerst naar 2638,3445 lopen en dan de knoflook erin. Dus: van dichtbij aanklikken mag, de speler loopt zelf naar die tegel.
+world.plugins.setObjApproachDistance(Objs.WALL_PIPE, FishingContest.PIPE_APPROACH)
+on_item_on_obj(obj = Objs.WALL_PIPE, item = Items.GARLIC) {
+    val pipe = player.getInteractingGameObj().tile
+    if (!pipe.isWithinRadius(FishingContest.PIPE_SPOT, 3)) {
+        player.message("Nothing interesting happens.")
+        return@on_item_on_obj
+    }
+    player.queue {
+        try {
+            walkToTile(player, FishingContest.PIPE_STAND)
+        } catch (e: ObstacleApproachFailed) {
+            player.message("I can't reach that!")
+            return@queue
+        }
+        player.faceTile(pipe)
+        if (!FishingContest.placeGarlic(player)) return@queue
+        val stranger = world.npcs.firstOrNull { it.id == Npcs.SINISTER_STRANGER && it.tile.isWithinRadius(player.tile, 12) }
+        wait(1)
+        stranger?.forceChat("What is that ghastly smell?")
+        wait(1)
+        chatNpc("Can I take the spot by the willow tree?", npc = Npcs.SINISTER_STRANGER)
+        chatPlayer("Sure...")
+    }
+}
 
 on_npc_option(Npcs.ZEALOT, "Talk-to") {
     player.queue { if (!FoundationQuests.talk(this, Npcs.ZEALOT)) HauntedMine.returnKey(this) }
