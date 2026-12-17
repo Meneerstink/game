@@ -40,6 +40,9 @@ class GuardedZonesTests {
             // Owner 2026-10-10: the outpost's north tip and east shore / islet were outside the old rectangle.
             "Void Knights' Outpost" to Tile(2645, 2686, 0),
             "Void Knights' Outpost" to Tile(2699, 2665, 0),
+            // DMM-OSRS-GELIJK/52: Kourend Castle (wiki mapdata 17-12), courtyard and the first floor.
+            "Kourend Castle" to Tile(1610, 3673, 0),
+            "Kourend Castle" to Tile(1616, 3688, 1),
         ).forEach { (name, tile) ->
             assertEquals(name, GuardedZones.zoneAt(tile)?.name, "$tile must be inside $name")
         }
@@ -60,6 +63,9 @@ class GuardedZonesTests {
             Tile(2856, 3546, 0), // Warriors' Guild is not an OSRS Deadman safe zone
             Tile(2970, 3300, 0), // south of Falador wall
             Tile(3212, 3428 + 6400, 0), // Varrock sewers
+            Tile(1588, 3673, 0), // west of Kourend Castle (DMM-OSRS-GELIJK/52)
+            Tile(1596, 3673, 0), // Kourend Castle west gate notch: outside the wiki line
+            Tile(1640, 3673, 0), // east of Kourend Castle
         ).forEach { tile ->
             assertFalse(GuardedZones.contains(tile), "$tile must be a death zone")
         }

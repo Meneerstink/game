@@ -105,7 +105,8 @@ object CityGuards {
             "Rellekka" to Variant(14434, 14435),
         )
 
-    /** Tutorial Island has no guard in the wiki tables; a skulled intruder there gets the Lumbridge pair. */
+    /** Tutorial Island has no guard in the wiki tables; a skulled intruder there gets the Lumbridge pair. So does Kourend
+     *  Castle until its own 'Kourend guard (Deadman Mode)' pair is imported (DMM-OSRS-GELIJK/52, 17-12). */
     private val FALLBACK_VARIANT = VARIANTS.getValue("Lumbridge")
 
     fun variantFor(zone: String?): Variant = zone?.let { VARIANTS[it] } ?: FALLBACK_VARIANT
