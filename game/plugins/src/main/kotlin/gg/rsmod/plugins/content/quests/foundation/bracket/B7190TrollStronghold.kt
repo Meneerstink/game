@@ -186,13 +186,16 @@ object TrollStronghold : ShortQuest(
         }
     }
 
-    /** Darkan-727 Dad.kt: at 330 lifepoints or less Dad gives up, unless the player chose to fight on. */
-    private const val SURRENDER_LIFEPOINTS = 330
+    /**
+     * Darkan-727 Dad.kt: at 330 of his 1200 lifepoints or less Dad gives up, unless the player chose to fight on. Our lifepoints
+     * are x1 (Dad 120), so 33: at 330 the first hit already made him give up (hoofdchat 22, server log 14:05:18).
+     */
+    private const val SURRENDER_LIFEPOINTS = 33
     private val SURRENDERED = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
     private val FIGHT_ON = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
 
     /**
-     * QUESTS-VOLLEDIG/40 (Darkan-727 Dad.kt processNPC/handlePreHit/killDialogue): the hit that brings Dad to 330 lifepoints or
+     * QUESTS-VOLLEDIG/40 (Darkan-727 Dad.kt processNPC/handlePreHit/killDialogue): the hit that brings Dad to 33 (Darkan 330) lifepoints or
      * less - a killing hit leaves him 1 - makes him stop: "Stop! You win. Not hurt Dad." "I'll be going now." passes the step
      * ("You have defeated Dad.") and he stays at his post; "I'm not done yet! Prepare to die!" fights on to the kill.
      */
@@ -200,7 +203,12 @@ object TrollStronghold : ShortQuest(
         dad.attr.remove(SURRENDERED)
         dad.attr.remove(FIGHT_ON)
         dad.hitModifier = hit@{ hit ->
-            if (QuestFights.foeOf(dad) != p || dad.attr[FIGHT_ON] == true || dad.attr[SURRENDERED] == true) return@hit
+            if (QuestFights.foeOf(dad) != p || dad.attr[FIGHT_ON] == true) return@hit
+            // Darkan handlePreHit: no damage while he begs (a hit still on its way when he gave up).
+            if (dad.attr[SURRENDERED] == true) {
+                hit.hitmarks.forEach { it.damage = 0 }
+                return@hit
+            }
             val hp = dad.getCurrentLifepoints()
             val damage = hit.hitmarks.sumOf { it.damage.coerceAtLeast(0) }
             if (hp - damage > SURRENDER_LIFEPOINTS) return@hit
@@ -211,12 +219,43 @@ object TrollStronghold : ShortQuest(
             }
             dad.attr[SURRENDERED] = true
             dad.resetInteractions()
+            // Darkan killDialogue combat.target = null: Dad stops hitting during the talk (hoofdchat 22: he kept swinging every
+            // 5 s - Combat.kt retaliation re-targets an npc only when it is not locked). An npc lock has no owning task, so
+            // [holdDad] frees him at the end of the talk and a world task frees him after a minute whatever happens.
+            holdDad(dad)
             p.resetInteractions()
-            p.queue(gg.rsmod.game.model.queue.TaskPriority.STRONG) { surrender(this, dad) }
+            // Darkan killDialogue: target.lock() for the talk - a click on Dad (Attack) closed the talk and the fight went on to
+            // the kill (hoofdchat 22). The locking queue releases the lock when the talk ends or is cut off.
+            p.lockingQueue(gg.rsmod.game.model.queue.TaskPriority.STRONG, gg.rsmod.game.model.LockState.FULL) { surrender(this, dad) }
         }
     }
 
+    private val HELD = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
+
+    private fun holdDad(dad: Npc) {
+        dad.lock = gg.rsmod.game.model.LockState.FULL
+        dad.attr[HELD] = true
+        dad.world.queue {
+            wait(100)
+            freeDad(dad)
+        }
+    }
+
+    private fun freeDad(dad: Npc) {
+        if (dad.attr[HELD] != true) return
+        dad.attr.remove(HELD)
+        dad.unlock()
+    }
+
     private suspend fun surrender(task: QueueTask, dad: Npc) {
+        try {
+            surrenderTalk(task, dad)
+        } finally {
+            freeDad(dad)
+        }
+    }
+
+    private suspend fun surrenderTalk(task: QueueTask, dad: Npc) {
         val p = task.player
         dad.facePawn(p)
         task.chatNpc("Stop! You win. Not hurt Dad.", npc = Npcs.DAD, facialExpression = FacialExpression.SCARED)
@@ -232,6 +271,7 @@ object TrollStronghold : ShortQuest(
             task.chatPlayer("I'm not done yet! Prepare to die!", facialExpression = FacialExpression.ANGRY)
             if (QuestFights.foeOf(dad) != p || !dad.isAlive()) return
             dad.attr[FIGHT_ON] = true
+            freeDad(dad)
             dad.attack(p)
         }
     }
