@@ -356,6 +356,25 @@ class BulkNpcDropTablesTests {
         }
     }
 
+    @Test
+    fun `pickpocket coins are not an always-drop on kill`() {
+        // DROPS-OSRS-DIFF-REST2 punt 80 (18-12): 71 rows (50 Guards, Man-likes 3, Fremennik citizens 40, Knight of Ardougne 50,
+        // Menaphite Thug/Watchman 60, Paladin 80, Warrior woman 18) dropped their PICKPOCKET coins always on kill. Wiki kill tables
+        // have no always-coins (the dropsline 'Coins Always' rows carry the Thieving level); oldschooljs Guard.ts: pickpocketTable.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        val withCoins =
+            tables.keys.filter { npc -> built(npc).firstOrNull { it.name == "guaranteed" }?.let { 995 in ids(it) } == true }
+        assertTrue(withCoins.isEmpty(), "always-coins on kill: ${withCoins.take(10)}")
+        for (npc in listOf(9, 3715, 4993)) {
+            val b = built(npc)
+            assertEquals(setOf(526), ids(b.first { it.name == "guaranteed" }).toSet(), "guard $npc always-drops")
+            assertTrue(995 in ids(b.first { it.name == "main" }), "guard $npc still rolls coins in main")
+        }
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
