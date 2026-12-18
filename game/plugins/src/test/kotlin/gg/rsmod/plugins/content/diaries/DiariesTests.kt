@@ -187,6 +187,18 @@ class DiariesTests {
     }
 
     @Test
+    fun `PC-DIARY-DUBBEL-1712 a won novice game gives only the novice task, the Minigame teleport gives Western easy 7`() {
+        val novice = Diaries.TASKS.single { it.diary == Diaries.Diary.WESTERN && it.tier == Diaries.Tier.EASY && it.text.startsWith("Complete a novice game") }
+        val tele = Diaries.TASKS.single { it.diary == Diaries.Diary.WESTERN && it.tier == Diaries.Tier.EASY && it.text == "Teleport to Pest Control using the Minigame teleports." }
+        assertTrue(tele.trigger is Diaries.Trigger.Ev, "OSRS task 7 is the Minigame teleport, not any arrival on the island")
+        assertEquals("pest_control:novice", (novice.trigger as Diaries.Trigger.Ev).key)
+        Diaries.event(player, "pest_control:novice")
+        assertFalse(Diaries.isDone(player, tele.id))
+        Diaries.event(player, "minigame_tele:pest control")
+        assertTrue(Diaries.isDone(player, tele.id))
+    }
+
+    @Test
     fun `an event finishes its task once and is saved`() {
         val task = Diaries.TASKS.first { it.trigger is Diaries.Trigger.Ev && (it.trigger as Diaries.Trigger.Ev).area == null }
         val key = (task.trigger as Diaries.Trigger.Ev).key
