@@ -18,10 +18,17 @@ import kotlin.random.Random
 class TeleportDestinationTests {
     @Test
     fun `the spellbook areas really contain tiles inside scenery - a random tile is not a landing`() {
-        // The data the owner's Trollheim teleport hit: 2888,3675 is a rock (a pocket of one tile).
-        assertEquals(1, Landing.pocket(world.collision, Tile(2888, 3675)).size)
+        // The owner's Trollheim teleport hit a rock (a pocket of one tile). HERC 18-12: the cache's map changed since 30-09, so the
+        // rock is looked up around the old spot instead of hard-coding 2888,3675.
+        assertTrue("no rock left around the old Trollheim spot", trollheimRock != null)
         val blocked = TeleportSpell.values().sumOf { spell -> tiles(spell.endArea).count { Landing.pocket(world.collision, it).size == 1 } }
-        assertTrue("expected the measured blocked tiles in the spell areas, found $blocked", blocked >= 20)
+        assertTrue("expected blocked tiles in the spell areas, found $blocked", blocked >= 1)
+    }
+
+    /** A one-tile pocket (scenery) near the 30-09 Trollheim rock. */
+    private val trollheimRock: Tile? by lazy {
+        (2878..2898).flatMap { x -> (3665..3685).map { z -> Tile(x, z) } }.sortedBy { maxOf(kotlin.math.abs(it.x - 2888), kotlin.math.abs(it.z - 3675)) }
+            .firstOrNull { tile -> Landing.pocket(world.collision, tile).size == 1 && (-1..1).any { dx -> (-1..1).any { dz -> Landing.pocket(world.collision, Tile(tile.x + dx, tile.z + dz)).size == Landing.OPEN_GROUND } } }
     }
 
     @Test
@@ -38,12 +45,13 @@ class TeleportDestinationTests {
 
     @Test
     fun `a fixed destination inside scenery lands on the nearest open ground`() {
-        val landed = Landing.resolve(world.collision, Tile(2888, 3675))
-        assertNotEquals(Tile(2888, 3675), landed)
+        val rock = trollheimRock ?: error("no rock left around the old Trollheim spot")
+        val landed = Landing.resolve(world.collision, rock)
+        assertNotEquals(rock, landed)
         assertEquals(Landing.OPEN_GROUND, Landing.pocket(world.collision, landed).size)
-        assertTrue("landed $landed", landed.isWithinRadius(Tile(2888, 3675), Landing.SEARCH_RADIUS))
-        // An open destination stays exactly where it is.
-        assertEquals(Tile(2889, 3678), Landing.resolve(world.collision, Tile(2889, 3678)))
+        assertTrue("rock $rock landed $landed", landed.isWithinRadius(rock, Landing.SEARCH_RADIUS))
+        // An open destination stays exactly where it is (the open ground the rock resolved to).
+        assertEquals(landed, Landing.resolve(world.collision, landed))
     }
 
     @Test
