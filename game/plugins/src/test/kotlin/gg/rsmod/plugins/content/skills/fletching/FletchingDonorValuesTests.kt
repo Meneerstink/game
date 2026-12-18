@@ -50,11 +50,16 @@ class FletchingDonorValuesTests {
     }
 
     @Test
-    fun `normal logs cut 15 arrow shafts and javelin shafts (higher-log shafts held back 18-12, GE price)`() {
+    fun `every log tier cuts OSRS arrow shafts and normal logs cut javelin shafts`() {
         fun shaft(log: Int) = LogData.logDefinitions[log]!![Items.ARROW_SHAFT]!!
         val expected =
             mapOf(
                 Items.LOGS to Triple(15, 1, 5.0),
+                Items.OAK_LOGS to Triple(30, 15, 10.0),
+                Items.WILLOW_LOGS to Triple(45, 30, 15.0),
+                Items.MAPLE_LOGS to Triple(60, 45, 20.0),
+                Items.YEW_LOGS to Triple(75, 60, 25.0),
+                Items.MAGIC_LOGS to Triple(90, 75, 30.0),
             )
         expected.forEach { (log, v) ->
             val s = shaft(log)

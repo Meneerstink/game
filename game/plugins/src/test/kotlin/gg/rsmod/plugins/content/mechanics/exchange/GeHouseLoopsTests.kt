@@ -190,6 +190,8 @@ class GeHouseLoopsTests {
                 base.getOrPut(id) {
                     val def = definitions.getNullable(ItemDef::class.java, id) ?: return@getOrPut null
                     if (def.noted) return@getOrPut null
+                    // As GrandExchangeService.baseHouseQuote: the house never deals in these (gift, arrow shafts).
+                    if (id in GeRepackRoutes.NOT_DEALT) return@getOrPut null
                     val seed = GePrice.seed(definitions, def)
                     if (seed <= 0) null else GeHousePricing.quote(seed, def.cost)
                 }

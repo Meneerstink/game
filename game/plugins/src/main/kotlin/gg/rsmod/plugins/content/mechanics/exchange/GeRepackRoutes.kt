@@ -23,8 +23,10 @@ object GeRepackRoutes {
     /**
      * Never sold or bought by the house: a Random event gift costs 100 gp there (no OSRS price) while opening it gives runes, herbs, gems
      * or a lamp of the player's choice, and nothing limits how many are bought. Players can still trade it.
+     * Arrow shafts (SHAFTS-OSRS-AANTAL-1812, owner 18-12 'OSRS-aantal + shaftprijs omlaag'): a willow log cuts 45 and a maple log 60
+     * as in OSRS, so even the lowest house bid (1 gp, never 0) pays more than the log costs. The house keeps out of shafts; players trade them.
      */
-    val NOT_DEALT = setOf(Items.RANDOM_EVENT_GIFT_14664)
+    val NOT_DEALT = setOf(Items.RANDOM_EVENT_GIFT_14664, Items.ARROW_SHAFT)
 
     fun routes(definitions: DefinitionSet): List<GeHouseLoops.Route> {
         val out = mutableListOf<GeHouseLoops.Route>()
