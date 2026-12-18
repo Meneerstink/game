@@ -95,7 +95,7 @@ object NigelDialogue {
      * a few lines on the essentials (safe zones and skulls, what a death costs); everything else stays in his Talk-to menu.
      * Server rules as NigelDialogue's death answers: a player kill takes what you carry, the bank is never lost.
      */
-    suspend fun greetNewPlayer(task: QueueTask) = with(task) {
+    suspend fun greetNewPlayer(task: QueueTask): Unit = with(task) {
         val nigel = 15316
         // NIGEL-FACE-SCHOENEN-1812 (owner 18-12 'player facet nigel niet'): this greeting comes without a click on him (the
         // Delegate's teleport lands the player beside him), so the two turn to each other here - as a Talk-to would
