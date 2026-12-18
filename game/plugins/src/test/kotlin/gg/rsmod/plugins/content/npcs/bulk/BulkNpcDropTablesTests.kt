@@ -203,6 +203,8 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(412, 10906, 10907)) {
             assertEquals(setOf(530, 7833), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "bat $npc always-drops")
         }
+        // Donor oldschooljs Hellhound.ts '.every("Vile ashes")' + Wiki 'Hellhound#God Wars Dungeon': GWD hellhound 6210 dropped nothing.
+        assertEquals(setOf(25836), ids(built(6210).first { it.name == "guaranteed" }).toSet(), "gwd hellhound vile ashes")
     }
 
     @Test
@@ -257,6 +259,9 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(1608, 1609)) {
             assertEquals(Math.round(100000 / 384.0).toInt() * m, mainSlots(npc, 13290), "kurask $npc leaf-bladed sword = 1/384")
         }
+        // Donor Friendscape CrocodileDropTable.kt (herb 1/20) + OSRS Wiki 'Crocodile': guam 1/80, ranarr 1/232.7.
+        assertEquals(1250 * m, mainSlots(1993, 199), "crocodile guam = 1/20 x 32/128")
+        assertEquals(430 * m, mainSlots(1993, 207), "crocodile ranarr = 1/20 x 11/128")
     }
 
     @Test
