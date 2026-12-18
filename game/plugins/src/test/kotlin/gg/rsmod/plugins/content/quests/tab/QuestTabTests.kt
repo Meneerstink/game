@@ -400,13 +400,12 @@ class QuestTabTests {
         assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.TASKS, InterfaceDestination.ACHIEVEMENTS_TAB.interfaceId)
         assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.CONTAINER, InterfaceDestination.QUEST_TAB.interfaceId)
         assertEquals(with(gg.rsmod.game.tools.importer.N108InterfaceImportTool) { listOf(DEADMAN, DROPS_LOG, QUESTS, DIARIES) }, QuestTab.Tab.values().map { it.panel })
-        // DMM-TAB-BENDE-1812: four OSRS side_journal tabs (34 x 24, 37 apart) centred in the 190 px pane, bottoms on the box (y 27).
+        // DMM-TAB-BENDE-1812 (owner 18-12 ~21:45 'de 4 vakjes zijn kleiner gemaakt'): four OSRS tabs over the full pane, bottoms on the box (y 27).
         val q = gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q
-        assertEquals(listOf(22, 59, 96, 133), q.TAB_X.toList())
-        // 4 x 34 + 3 x 3 = 145 of 190: 45 px margin, 22 left and 23 right (odd, 1 px is unavoidable)
-        assertEquals(22 to 23, q.TAB_X.first() to 190 - (q.TAB_X.last() + q.TAB_W))
+        assertEquals(listOf(1, 49, 96, 144), q.TAB_X.toList())
+        assertEquals(listOf(46, 45, 46, 45), q.TAB_W.toList())
         assertEquals(27, q.TAB_Y + q.TAB_H)
-        assertEquals(8 to 5, q.ICON_X to q.ICON_Y)
+        assertEquals(listOf(14, 13, 14, 13), q.TAB_W.map { q.iconX(it) })
     }
 
     @Test
