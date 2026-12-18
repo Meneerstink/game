@@ -36,6 +36,7 @@ import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.plugins.content.quests.foundation.KingsRansom
 import gg.rsmod.plugins.content.quests.foundation.QuestChoices
+import gg.rsmod.plugins.content.quests.foundation.QuestHelperPanel
 import gg.rsmod.plugins.content.quests.foundation.SongOfTheElves
 import gg.rsmod.plugins.content.quests.impl.CooksAssistant
 import gg.rsmod.plugins.content.quests.impl.DoricsQuest
@@ -266,6 +267,39 @@ class QuestStatusTests {
             assertEquals(QuestStatus.isCompleted(account.player, quest), DeadmanGroupsView.questFinished(account.player, quest), quest.name)
         }
         assertFalse(QuestStatus.isCompleted(account.player, DesertTreasure))
+    }
+
+    /**
+     * SPELER-20261211-6 (owner 11-12: "the questhelper list at a new account does not match ..."): the Quest Helper panel's list
+     * (qhq rows) shows the same state as the quest tab, for a legacy account, an account of the choice cohort, an account made
+     * today and a started quest. Donor Zoinkwiz quest-helper QuestHelperQuest.java:868 does the same: its list asks the quest
+     * tab's status (clientscript QUEST_STATUS_GET, 2 = finished) instead of keeping its own.
+     */
+    @Test
+    fun `the Quest Helper list shows the same state as the quest tab for every account kind`() {
+        fun tabState(player: Player, quest: gg.rsmod.plugins.content.quests.foundation.ShortQuest): Int =
+            when (QuestStatus.state(player, quest.slot)) {
+                State.COMPLETED -> 2
+                State.IN_PROGRESS -> 1
+                State.NOT_STARTED -> 0
+            }
+        val legacy = Account(isNew = false).player
+        val choice = Account(isNew = true).player
+        val today = Account(isNew = true, cohort = null).player
+        val started = Account(isNew = true).player
+        listOf(legacy, choice, today, started).forEach { QuestStatus.login(it) }
+        KingsRansom.setStage(started, 2)
+        mapOf("legacy" to legacy, "choice cohort" to choice, "made today" to today, "King's Ransom started" to started).forEach { (kind, player) ->
+            FoundationQuests.HELPERS.forEach { quest ->
+                assertEquals(tabState(player, quest), QuestHelperPanel.state(player, quest), "$kind: ${quest.name} (slot ${quest.slot})")
+            }
+        }
+        // A new account must not see the choice quests completed in the helper (the 'Anus' photo was a 30-08 legacy save).
+        QuestStatus.CHOICE_QUESTS.values.filter { it in FoundationQuests.HELPERS }.forEach { quest ->
+            assertTrue(QuestHelperPanel.state(choice, quest) != 2, "choice cohort: ${quest.name} must be earned")
+            assertEquals(2, QuestHelperPanel.state(legacy, quest), "legacy: ${quest.name}")
+        }
+        assertEquals(1, QuestHelperPanel.state(started, KingsRansom))
     }
 
     @Test
