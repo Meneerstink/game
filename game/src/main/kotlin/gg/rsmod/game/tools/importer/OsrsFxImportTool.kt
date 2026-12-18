@@ -71,6 +71,9 @@ object OsrsFxImportTool {
             // N415: gameval GUTHIX_CLAW_GREEN, MA2_GUTHIX_PROJ(_SMALL), MA2_ZAMORAK_PROJ,
             // WILD_ZEALOT_SWORD_PROJ and WILD_ZEALOT_LIGHTNING. Includes specials omitted by Breach.
             "mage-arena" to listOf(1511, 1512, 1513, 1514, 1515, 1518),
+            // VENATOR-RICOCHET-AV/01: the Venator bow ricochet hop = SpotanimID NEX_FINALE_ATTACK_PROJ 2007 (scimgg ricochet.ts:50-53,
+            // verified on 116/116 OSRS hops: leaves as the previous projectile lands, 15 cycles per hop); synths in SYNTH_BATCHES.
+            "venator-ricochet" to listOf(2007),
             "fxpilot" to
                 listOf(
                     1228, 1229, // SOTD_SPECIAL_START / EXTRA (Power of Death)
@@ -515,6 +518,9 @@ object OsrsFxImportTool {
 
             // OSRS Wiki List of sound IDs/12001-13000 rev15411172 (Jagex spells it zaryas).
             "p48-archive-sfx" to listOf(12648, 12660, 12661, 12662),
+            // VENATOR-RICOCHET-AV/01: scimgg coreAudioRules.ts:69-74 VENATOR_BOW_RICOCHETS = 6672 (1st), 6735 (2nd ricochet), both on the
+            // shot's launch tick (OSRS Wiki Venator bow, Sound effects: ricochet 1, ricochet 2).
+            "venator-ricochet" to listOf(6672, 6735),
             // RAID-REWARDS-OPTIES 12: gameval TOA_LOOT_INV_01 5925, _CHEST_TURN_02 5930, _CHEST_OPEN_01 5934, _CHEST_SLIDE_04 5939, _ORB_03 5942.
             "toa-sarcophagus-sfx" to listOf(5925, 5930, 5934, 5939, 5942),
             // DMM-ITEMS Soulflame horn Entice: gameval SoundEffectID YAMA_SOULFLAME_HORN_WHOOSH_01 10220, _FIRE_01 10233, _BUFF_01 10236.
