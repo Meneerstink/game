@@ -438,16 +438,19 @@ object N108InterfaceImportTool {
         const val TAB_STRIDE = 4
         const val BOX = TAB_FIRST + 4 * TAB_STRIDE // 18
         const val COUNT = BOX + 1
-        /** Four OSRS tabs (34 wide, 37 apart as side_journal x -74/-37/0/37/74) centred in the 190 px pane, bottoms on the box at y 27. */
-        val TAB_X = intArrayOf(22, 59, 96, 133)
+        /**
+         * Owner 18-12 ~21:45 ('de 4 vakjes zijn kleiner gemaakt', OSRS DeadmanApocalypse-Tab.png, 'laten we 4 vakjes behouden'): the
+         * four tabs fill the pane as before (46 / 45 / 46 / 45, 2 px apart like the OSRS tabs), 24 high with their bottoms on the box.
+         */
+        val TAB_X = intArrayOf(1, 49, 96, 144)
+        val TAB_W = intArrayOf(46, 45, 46, 45)
         const val TAB_Y = 3
-        const val TAB_W = 34
         const val TAB_H = 24
         /** The tabs_short pieces: 21 high at the tab's bottom. */
         const val PIECE_H = 21
         /** side_journal tab_icon_N: 18 x 18, x abs_centre, y 1 abs_bottom. */
         const val ICON = 18
-        const val ICON_X = (TAB_W - ICON) / 2
+        fun iconX(w: Int) = (w - ICON) / 2
         const val ICON_Y = TAB_H - ICON - 1
         /**
          * DIARIES-OSRS D2 (owner 27-11, ontwerp v4): left to right Deadman, Drops & Collection Log, Quests, Achievement Diaries (the
@@ -472,18 +475,19 @@ object N108InterfaceImportTool {
         val pieceY = Q.TAB_H - Q.PIECE_H
         for (i in 0 until 4) {
             val base = Q.tab(i)
+            val w = Q.TAB_W[i]
             val off = (CONTAINER shl 16) or (base + 1)
             b.add(
                 Comp(
-                    base, TYPE_LAYER, Q.TAB_X[i], Q.TAB_Y, Q.TAB_W, Q.TAB_H, 0,
+                    base, TYPE_LAYER, Q.TAB_X[i], Q.TAB_Y, w, Q.TAB_H, 0,
                     ops = listOf(Q.TOOLTIPS[i]),
-                    onMouseOver = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.TAB_HOVER),
-                    onMouseLeave = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.TAB_OFF),
+                    onMouseOver = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.tabHover(w)),
+                    onMouseLeave = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.tabOff(w)),
                 ),
             )
-            b.add(Comp(base + 1, TYPE_GRAPHIC, 0, pieceY, Q.TAB_W, Q.PIECE_H, base, graphic = DeadmanJournalTabsCacheTool.TAB_OFF))
-            b.add(Comp(base + 2, TYPE_GRAPHIC, 0, pieceY, Q.TAB_W, Q.PIECE_H, base, hidden = true, graphic = DeadmanJournalTabsCacheTool.TAB_ON))
-            b.add(Comp(base + 3, TYPE_GRAPHIC, Q.ICON_X, Q.ICON_Y, Q.ICON, Q.ICON, base, graphic = Q.ICONS[i]))
+            b.add(Comp(base + 1, TYPE_GRAPHIC, 0, pieceY, w, Q.PIECE_H, base, graphic = DeadmanJournalTabsCacheTool.tabOff(w)))
+            b.add(Comp(base + 2, TYPE_GRAPHIC, 0, pieceY, w, Q.PIECE_H, base, hidden = true, graphic = DeadmanJournalTabsCacheTool.tabOn(w)))
+            b.add(Comp(base + 3, TYPE_GRAPHIC, Q.iconX(w), Q.ICON_Y, Q.ICON, Q.ICON, base, graphic = Q.ICONS[i]))
         }
         b.layer(Q.BOX, 3, 27, 184, 233, 0)
         return b.done(Q.COUNT)

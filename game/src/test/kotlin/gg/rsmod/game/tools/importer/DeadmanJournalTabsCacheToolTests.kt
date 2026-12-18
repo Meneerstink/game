@@ -55,14 +55,15 @@ class DeadmanJournalTabsCacheToolTests {
     }
 
     @Test
-    fun `the four tabs are the OSRS side_journal size with the icon centred`() {
+    fun `the four tabs fill the pane 2 px apart with the icon centred`() {
         val q = N108InterfaceImportTool.Q
-        assertEquals(listOf(22, 59, 96, 133), q.TAB_X.toList())
-        // Centred in the 190 px pane: margins 22 left, 23 right.
-        assertTrue(kotlin.math.abs((190 - (q.TAB_X.last() + q.TAB_W)) - q.TAB_X.first()) <= 1)
-        assertEquals(37, q.TAB_X[1] - q.TAB_X[0])
+        assertEquals(listOf(1, 49, 96, 144), q.TAB_X.toList())
+        assertEquals(listOf(46, 45, 46, 45), q.TAB_W.toList())
+        (1 until 4).forEach { assertEquals(2, q.TAB_X[it] - (q.TAB_X[it - 1] + q.TAB_W[it - 1])) }
+        assertEquals(189, q.TAB_X.last() + q.TAB_W.last())
         assertEquals(27, q.TAB_Y + q.TAB_H)
-        assertEquals(8, q.ICON_X)
+        assertEquals(listOf(14, 13, 14, 13), q.TAB_W.map { q.iconX(it) })
         assertEquals(5, q.ICON_Y)
+        assertEquals(listOf(tool.TAB_OFF_46, tool.TAB_OFF_45), listOf(tool.tabOff(46), tool.tabOff(45)))
     }
 }

@@ -137,6 +137,7 @@ class DeathsDelegateTests {
 
         mockkStatic("gg.rsmod.plugins.api.ext.QueueTaskExtKt")
         mockkStatic("gg.rsmod.plugins.api.ext.PlayerExtKt")
+        val welcomeLock = DeathsDelegate.WELCOME_LOCK // read before mockkObject: a mocked object returns a child mock for the getter
         mockkObject(DeathsDelegate, NigelDialogue, DmmStartLocation)
         try {
             every { DeathsDelegate.npcIn(player) } returns npc
@@ -150,7 +151,7 @@ class DeathsDelegateTests {
 
             val teleport = TeleportType.MODERN
             verifyOrder {
-                player.lock = DeathsDelegate.WELCOME_LOCK
+                player.lock = welcomeLock
                 player.facePawn(npc)
                 npc.facePawn(player)
                 player.animate(teleport.animation)

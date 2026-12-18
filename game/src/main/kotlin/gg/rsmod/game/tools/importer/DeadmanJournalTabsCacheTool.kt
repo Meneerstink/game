@@ -23,22 +23,39 @@ import javax.imageio.ImageIO
  */
 object DeadmanJournalTabsCacheTool {
     /** Free in both caches on 18-12 (SpellbookTabIconCacheTool took 18200..18202; checked again by [main]: empty or ours). */
-    const val TAB_OFF = 18203
-    const val TAB_HOVER = 18204
-    const val TAB_ON = 18205
+    /** 18203..18205 were the 34 px transparent-style tabs of release 20261218-212201 (owner: 'de 4 vakjes zijn kleiner gemaakt'); unused now. */
+    const val OLD_TAB_FIRST = 18203
     const val SKULL_ICON = 18206
     const val BOOK_ICON = 18207
     const val COG_HOVER = 18208
 
+    /**
+     * Owner 18-12 ~21:45 (OSRS DeadmanApocalypse-Tab.png, 'laten we 4 vakjes behouden'): the OSRS opaque side_journal tabs over the
+     * full width (46 / 45 wide as before), made by work/claude-scripts/probes/dmmtab_opaque.py from tabs_short 2277/2278 (selected,
+     * the pane colour, no bottom line), 2279/2280 (unselected, dark with a light outline) and 2281/2282 (mouse-over).
+     */
+    const val TAB_OFF_46 = 18209
+    const val TAB_HOVER_46 = 18210
+    const val TAB_ON_46 = 18211
+    const val TAB_OFF_45 = 18212
+    const val TAB_HOVER_45 = 18213
+    const val TAB_ON_45 = 18214
+
+    fun tabOff(w: Int) = if (w == 46) TAB_OFF_46 else TAB_OFF_45
+    fun tabHover(w: Int) = if (w == 46) TAB_HOVER_46 else TAB_HOVER_45
+    fun tabOn(w: Int) = if (w == 46) TAB_ON_46 else TAB_ON_45
+
     val SPRITES = linkedMapOf(
-        TAB_OFF to "dmm_tab_off", TAB_HOVER to "dmm_tab_hover", TAB_ON to "dmm_tab_on",
         SKULL_ICON to "dmm_ic_skull", BOOK_ICON to "dmm_ic_book", COG_HOVER to "ql_cog_hover",
+        TAB_OFF_46 to "dmm_tab_off_46", TAB_HOVER_46 to "dmm_tab_hover_46", TAB_ON_46 to "dmm_tab_on_46",
+        TAB_OFF_45 to "dmm_tab_off_45", TAB_HOVER_45 to "dmm_tab_hover_45", TAB_ON_45 to "dmm_tab_on_45",
     )
 
     /** Expected sizes (the component boxes are exactly these: the 667 client scales a graphic into its box). */
     val SIZES = mapOf(
-        TAB_OFF to (34 to 21), TAB_HOVER to (34 to 21), TAB_ON to (34 to 21),
         SKULL_ICON to (18 to 18), BOOK_ICON to (18 to 18), COG_HOVER to (48 to 30),
+        TAB_OFF_46 to (46 to 21), TAB_HOVER_46 to (46 to 21), TAB_ON_46 to (46 to 21),
+        TAB_OFF_45 to (45 to 21), TAB_HOVER_45 to (45 to 21), TAB_ON_45 to (45 to 21),
     )
 
     val ART_DIR get() = RspsPaths.data("art/dmm-journal")

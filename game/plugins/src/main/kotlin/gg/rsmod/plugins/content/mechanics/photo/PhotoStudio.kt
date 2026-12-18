@@ -2,6 +2,9 @@ package gg.rsmod.plugins.content.mechanics.photo
 
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Appearance
+import gg.rsmod.game.model.Gender
+import gg.rsmod.game.model.LegendaryLooks
+import gg.rsmod.game.model.SkinColours
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
@@ -19,6 +22,7 @@ import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.NEVER_SAVE_ATTR
+import gg.rsmod.plugins.api.ext.calculateAndSetCombatLevel
 import gg.rsmod.plugins.api.ext.closeModalInterface
 import gg.rsmod.plugins.api.ext.inputInt
 import gg.rsmod.plugins.api.ext.inputString
@@ -49,6 +53,7 @@ import gg.rsmod.plugins.api.SkullIcon
 import gg.rsmod.plugins.content.combat.poison
 import gg.rsmod.plugins.content.combat.venom
 import gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance
+import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.plugins.content.mechanics.pvp.RiskSkull
@@ -81,6 +86,8 @@ object PhotoStudio {
         "red" to SkullIcon.DMM_VERY_HIGH_RISK_SKULLED,
     )
     const val SAVE_SLOTS = 5
+    /** FOTOTOOL-GEAR-1812 (owner 'een knop om 1 speler helemaal te gearen en dan de speler saven in zijn toestand'): saved single bots. */
+    const val BOT_SLOTS = 10
     /** FOTOBOTS 05-12 (owner 'Live, alleen voor mij'): on the live world only the owner's own accounts may direct photo bots. */
     private val LIVE_DIRECTORS = setOf("anudd", "anudd2", "anudd22")
     private val names = PhotoCrowd.NAMES
@@ -90,6 +97,8 @@ object PhotoStudio {
     private val ANCHOR = AttributeKey<Tile>()
     /** Set by the bot's own Stop button: auto-attack leaves this bot alone until it gets a new order. */
     private val HOLD = AttributeKey<Boolean>()
+    /** The bot's own plain kits while it wears a Legendary Look, so "Look: own" gives them back. */
+    private val PLAIN_LOOKS = AttributeKey<IntArray>()
     private const val AUTO_RADIUS = 8
     private const val STROLL_RADIUS = 4
     private val slots = EquipmentType.values
@@ -233,6 +242,11 @@ object PhotoStudio {
     fun upkeep(actor: Player) {
         if (ownerOf(actor) == null || !actor.isOnline) return
         if (shouldEat(actor)) Foods.eat(actor, Food.SHARK)
+        // FOTOTOOL-BOTPRAYER-1812: a chosen overhead stays on for the photo (points never run out).
+        if (actor.attr[OVERHEAD] != null) {
+            val max = actor.skills.getMaxLevel(Skills.PRAYER)
+            if (actor.getCurrentPrayerPoints() < max) actor.setCurrentPrayerPoints(max)
+        }
         actor.attr[FOLLOWER]?.let { npc -> if (actor.world.npcs.contains(npc) && actor.isAlive()) Familiar.follow(actor, npc) }
         (actor as? Client)?.let { crowd(it) }
         actor.timers[upkeepTimer] = 1
@@ -310,6 +324,18 @@ object PhotoStudio {
                 spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2), args.getOrNull(3))
             }
             "crowd" -> crowdUp(player, scene)
+            // FOTOTOOL-BOTVARIATIE-1812: "random <n> [tier] [budget]" = n bots, each its own gear, look, follower, overhead and keys.
+            "random" -> {
+                val want = (args.getOrNull(1)?.toIntOrNull() ?: 5).coerceIn(1, MAX_ACTORS)
+                spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2) ?: "mix", args.getOrNull(3) ?: "mix", spread = true)
+            }
+            "randomall" -> {
+                scene.actors.forEach { randomize(it, args.getOrNull(1), args.getOrNull(2)) }
+                player.message("Every photo bot has new random gear, a look, a follower and an overhead.")
+                pushRoster(scene)
+            }
+            "loadbot" -> args.getOrNull(1)?.toIntOrNull()?.let { loadBot(player, scene, it) }
+            "botslots" -> pushSlots(player)
             "autofight" -> {
                 scene.autoFight = args.getOrNull(1) != "off"
                 if (scene.autoFight) scene.actors.forEach { it.attr.remove(HOLD) }
@@ -325,7 +351,7 @@ object PhotoStudio {
             "skullsall" -> {
                 val random = args.getOrNull(1) == "random"
                 scene.actors.forEach { setSkull(it, if (random) PhotoCrowd.randomSkull() else "off") }
-                player.message(if (random) "Random DMM skulls on every photo bot." else "Skulls back to normal.")
+                player.message(if (random) "Random DMM skulls on every photo bot." else "Every photo bot shows the skull colour of its own gear.")
                 pushRoster(scene)
             }
             "regearall" -> {
@@ -348,7 +374,7 @@ object PhotoStudio {
                 pushRoster(scene)
             }
             "clear" -> scene.actors.toList().forEach { remove(scene, it) }
-            "roster" -> pushRoster(scene)
+            "roster" -> { pushRoster(scene); pushSlots(player) }
             "deaths" -> {
                 scene.despawnOnDeath = args.getOrNull(1) != "off"
                 player.message(if (scene.despawnOnDeath) "A photo bot that dies now leaves the scene." else "A photo bot that dies now stands up again.")
@@ -381,13 +407,18 @@ object PhotoStudio {
                     "stop" -> { stopFight(actor); actor.attr[HOLD] = true; player.message("${actor.username} stopped.") }
                     "remove" -> remove(scene, actor)
                     "tier" -> applyTier(actor, rest.getOrNull(1), rest.getOrNull(2))
+                    "random" -> randomize(actor, rest.getOrNull(1), rest.getOrNull(2))
+                    "skin" -> rest.getOrNull(1)?.toIntOrNull()?.let { setSkin(actor, it) }
+                    "look" -> setLegendaryLook(actor, rest.getOrNull(1)?.toIntOrNull() ?: -1)
+                    "sex" -> setGender(actor, rest.getOrNull(1) == "female")
+                    "savebot" -> rest.getOrNull(1)?.toIntOrNull()?.let { saveBot(player, actor, it) }
                     "copy" -> {
                         slots.forEach { slot -> actor.equipment[slot.id] = player.equipment[slot.id]?.let(::Item) }
                         refreshGear(actor)
                     }
                     "preset" -> {
                         val presets = GearPresets.ALL.filter { it.worn.isNotEmpty() }
-                        rest.getOrNull(1)?.toIntOrNull()?.let { presets.getOrNull(it) }?.let { GearPresets.apply(actor, it) }
+                        rest.getOrNull(1)?.toIntOrNull()?.let { presets.getOrNull(it) }?.let { GearPresets.apply(actor, it); RiskSkull.refresh(actor) }
                     }
                     "overhead" -> setOverhead(actor, rest.getOrNull(1)?.toIntOrNull() ?: -1, rest.getOrNull(2)?.toIntOrNull() ?: -1)
                     "eat" -> rest.getOrNull(1)?.toIntOrNull()?.let { if (!setEatBelow(actor, it)) player.message("Enter an HP level from 0 to ${actor.skills.getMaxLevel(Skills.CONSTITUTION)}.") }
@@ -551,18 +582,25 @@ object PhotoStudio {
         spawn(player, scene, pick)
     }
 
-    private fun spawn(player: Player, scene: Scene, pick: Int, tierKey: String? = null, budgetKey: String? = null, spread: Boolean = false) {
+    /**
+     * FOTOTOOL-BOTVARIATIE-1812 (owner 'bots spawnen nu altijd met max gear en er zit geen variatie in'): every new bot gets a
+     * random tier kit (mix like a busy DMM world unless [tierKey]/[budgetKey] say otherwise), look, follower, overhead and keys;
+     * [dress] false = a bare bot for a saved scene/bot that dresses it itself.
+     */
+    private fun spawn(player: Player, scene: Scene, pick: Int, tierKey: String? = null, budgetKey: String? = null, spread: Boolean = false,
+        dress: Boolean = true, fixedName: String? = null): List<Client> {
         if (pick <= 0) {
             player.message("The scene already has $MAX_ACTORS photo bots.")
-            return
+            return emptyList()
         }
+        val made = mutableListOf<Client>()
         val positions = availableTiles(player, if (spread) 6 else 3).filter { tile -> scene.actors.none { it.tile == tile } }
             .let { if (spread) it.shuffled() else it }
         val used = player.world.players.entries.filterNotNull().map { it.username.lowercase() }.toMutableSet()
         repeat(pick) { offset ->
             val index = scene.actors.size
-            if (scene.remaining <= 0) return
-            val base = names.firstOrNull { it.lowercase() !in used } ?: "Scene Cast"
+            if (scene.remaining <= 0) return made
+            val base = fixedName?.takeIf { it.lowercase() !in used } ?: names.firstOrNull { it.lowercase() !in used } ?: "Scene Cast"
             val name = generateSequence(0) { it + 1 }.map { if (it == 0) base else "Cast ${it + index}" }
                 .first { used.add(it.lowercase()) }
             val tile = positions.getOrElse(offset) { player.tile }
@@ -572,18 +610,15 @@ object PhotoStudio {
                 it.appearance = appearance.copy(looks = appearance.looks.copyOf(), colors = appearance.colors.copyOf())
             }
             scene.add(actor)
-            if (tierKey != null) {
-                applyTier(actor, tierKey, budgetKey)
-            } else {
-                val kit = GearPresets.ALL.filter { it.worn.isNotEmpty() }.getOrNull(index % 7)
-                if (kit != null) GearPresets.apply(actor, kit)
-            }
+            made += actor
+            if (dress) randomize(actor, tierKey ?: "mix", budgetKey ?: "mix")
             actor.teleportTo(tile)
             actor.attr[ANCHOR] = tile
             actor.faceTile(player.tile)
         }
         pushRoster(scene)
-        player.message("$pick photo bot(s) ready.")
+        if (dress) player.message("${made.size} photo bot(s) ready.")
+        return made
     }
 
     private fun availableTiles(player: Player, radius: Int = 3): List<Tile> {
@@ -768,6 +803,7 @@ object PhotoStudio {
         actor.refreshBonuses()
         actor.addBlock(UpdateBlockType.APPEARANCE)
         Autocast.onWeaponChanged(actor)
+        RiskSkull.refresh(actor) // SKULLKLEUR-BOT-1812: the skull colour follows the gear at once
     }
 
     private suspend fun QueueTask.prayerMenu(actor: Client) {
@@ -799,7 +835,21 @@ object PhotoStudio {
         if (pick !in 0..4) return
         actor.attr[OVERHEAD] = bookIndex * 5 + pick
         AncientCurses.setPhotoBook(actor, book)
-        actor.setCurrentPrayerPoints(actor.skills.getMaxLevel(Skills.PRAYER))
+        // FOTOTOOL-BOTPRAYER-1812 (owner 'bots kunnen soms geen bepaalde prayers aandoen zoals ancient curses met name puur bots'):
+        // a curse/prayer checks the Prayer level (Deflects 65-71, Soul Split 92, Wrath 89); a photo bot wears any overhead, so the
+        // level is lifted to 99 only for the switch and put back at once (combat level and tier stay what they were).
+        val prayerLevel = actor.skills.getMaxLevel(Skills.PRAYER)
+        if (prayerLevel < 99) actor.skills.setBaseLevel(Skills.PRAYER, 99)
+        actor.setCurrentPrayerPoints(99)
+        try {
+            activateOverhead(actor, book, pick)
+        } finally {
+            if (prayerLevel < 99) actor.skills.setBaseLevel(Skills.PRAYER, prayerLevel)
+            actor.setCurrentPrayerPoints(prayerLevel)
+        }
+    }
+
+    private fun activateOverhead(actor: Client, book: PrayerBook, pick: Int) {
         when (book) {
             PrayerBook.NORMAL -> Prayers.activate(actor, listOf(Prayer.PROTECT_FROM_MELEE, Prayer.PROTECT_FROM_MISSILES,
                 Prayer.PROTECT_FROM_MAGIC, Prayer.SMITE, Prayer.RETRIBUTION)[pick])
@@ -854,12 +904,19 @@ object PhotoStudio {
             ClientHud.send(scene.director,
                 "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:" +
                     "${a.attr[EAT_BELOW] ?: 0}:$weapon:${if (a.hitModifier != null) 1 else 0}:${a.attr[SKULL] ?: "off"}:" +
-                    "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower:${tierLabel(a)}:${a.combatLevel}")
+                    "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower:${tierLabel(a)}:${a.combatLevel}:${a.attr[OVERHEAD] ?: -1}:" +
+                    "${a.appearance.colors.getOrElse(SKIN) { 0 }}:${legendaryOf(a)}:${if (a.appearance.gender == Gender.FEMALE) 1 else 0}:" +
+                    clean(RiskSkull.iconFor(a).name.lowercase(), 40))
             slots.forEachIndexed { i, slot ->
                 a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
             }
         }
         presetTitles().forEach { ClientHud.send(scene.director, "photopreset|" + clean(it, 60)) }
+        // Owner 18-12: the bots choose from the character creator's skins (also the special ones) and the Legendary Looks (Ankou).
+        runCatching { skinChoices(scene.director) }.getOrDefault(emptyList()).forEach { (index, name) -> ClientHud.send(scene.director, "photoskin|$index:${clean(name, 40)}") }
+        LegendaryLooks.LOOKS.forEach { ClientHud.send(scene.director, "photolook|${it.index}:${clean(it.name, 40)}") }
+        // FOTOTOOL-BOTSPRONG-1812: the client shows the new list only when it is complete (a half list made the selection jump).
+        ClientHud.send(scene.director, "photoend|${scene.actors.size}")
     }
 
     /** Pet or Summoning familiar behind a bot: type part of the name, pick one. */
@@ -924,13 +981,148 @@ object PhotoStudio {
     private fun crowdUp(player: Player, scene: Scene) {
         val added = scene.remaining
         if (added > 0) spawn(player, scene, added, "mix", "mix", spread = true)
-        scene.actors.forEach { setSkull(it, PhotoCrowd.randomSkull()) }
         scene.autoFight = true
         scene.roam = true
         scene.despawnOnDeath = false
         scene.actors.forEach { it.attr.remove(HOLD); it.attr[ANCHOR] = it.tile }
-        player.message("Busy DMM world: ${scene.actors.size} photo bots, random skulls, auto attack and walking on (dead bots stand up again).")
+        player.message("Busy DMM world: ${scene.actors.size} photo bots, each its own gear, look and skull, auto attack and walking on (dead bots stand up again).")
         pushRoster(scene)
+    }
+
+    // ---- variation, looks and single saved bots (owner 18-12) ---------------------------------------------------------------
+
+    private const val SKIN = 5
+
+    /** Every skin of the character creator: the 12 normal ones, the free special ones, the member and the unlock skins. */
+    fun skinChoices(player: Player): List<Pair<Int, String>> =
+        (CharacterCreator.freeSkins(player).toList() + CharacterCreator.memberSkins + CharacterCreator.unlockSkins).distinct()
+            .map { it to CharacterCreator.skinName(player, it) }
+
+    private fun legendaryOf(actor: Player): Int =
+        LegendaryLooks.lookOf(actor.appearance.looks, actor.appearance.gender == Gender.FEMALE)?.index ?: -1
+
+    private fun setLooks(actor: Player, looks: IntArray, colors: IntArray, gender: Gender) {
+        val renderAnim = actor.appearance.renderAnim
+        actor.appearance = Appearance(looks, colors, gender).also { it.renderAnim = renderAnim }
+        actor.addBlock(UpdateBlockType.APPEARANCE)
+    }
+
+    internal fun setSkin(actor: Player, skin: Int) {
+        if (skin !in skinChoices(actor).map { it.first }) return
+        val colors = actor.appearance.colors.copyOf()
+        if (SKIN !in colors.indices) return
+        colors[SKIN] = skin
+        setLooks(actor, actor.appearance.looks.copyOf(), colors, actor.appearance.gender)
+    }
+
+    /** A Legendary Look (Ankou sets) with its own skin; -1 = the bot's plain kits again. */
+    internal fun setLegendaryLook(actor: Player, look: Int) {
+        val a = actor.appearance
+        val female = a.gender == Gender.FEMALE
+        if (look < 0) {
+            val plain = actor.attr[PLAIN_LOOKS] ?: (if (female) Appearance.DEFAULT_FEMALE else Appearance.DEFAULT).looks
+            actor.attr.remove(PLAIN_LOOKS)
+            if (legendaryOf(actor) >= 0) setLooks(actor, plain.copyOf(), a.colors.copyOf(), a.gender)
+            return
+        }
+        val chosen = LegendaryLooks.LOOKS.getOrNull(look) ?: return
+        if (legendaryOf(actor) < 0) actor.attr[PLAIN_LOOKS] = a.looks.copyOf()
+        val colors = a.colors.copyOf()
+        if (SKIN in colors.indices) colors[SKIN] = chosen.skin
+        setLooks(actor, LegendaryLooks.looksFor(chosen.index, female), colors, a.gender)
+    }
+
+    internal fun setGender(actor: Player, female: Boolean) {
+        if ((actor.appearance.gender == Gender.FEMALE) == female) return
+        val look = legendaryOf(actor)
+        val base = if (female) Appearance.DEFAULT_FEMALE else Appearance.DEFAULT
+        actor.attr.remove(PLAIN_LOOKS)
+        setLooks(actor, base.looks.copyOf(), actor.appearance.colors.copyOf(), if (female) Gender.FEMALE else Gender.MALE)
+        if (look >= 0) setLegendaryLook(actor, look)
+    }
+
+    /** A random character-creator look: gender, clothes, colours, a skin (sometimes a special one) and now and then an Ankou set. */
+    internal fun randomLook(actor: Client) {
+        val a = actor.appearance
+        val s = CharacterCreator.State(a.gender == Gender.FEMALE, a.looks.copyOf(), a.colors.copyOf(), false, actor.tile, actor.interfaces.displayMode)
+        CharacterCreator.randomise(actor, s, memberSkinStart = false)
+        actor.attr.remove(PLAIN_LOOKS)
+        val look = s.legendaryLook
+        s.legendaryLook = -1
+        setLooks(actor, s.looks.copyOf(), s.colours.copyOf(), if (s.female) Gender.FEMALE else Gender.MALE)
+        if (look >= 0) setLegendaryLook(actor, look)
+    }
+
+    /**
+     * FOTOTOOL-BOTVARIATIE-1812 (owner 'elke bot andere gear andere follower andere prayer aan juiste skullkleur en meer variatie'):
+     * a tier kit, a look, often a pet or familiar, often an overhead, sometimes loot keys; the skull is the real one of the gear.
+     */
+    internal fun randomize(actor: Client, tierKey: String?, budgetKey: String?) {
+        if (!actor.isOnline) return
+        val rnd = kotlin.random.Random
+        randomLook(actor)
+        applyTier(actor, tierKey, budgetKey)
+        setSkull(actor, "off")
+        setKeys(actor, if (rnd.nextInt(100) < 25) 1 + rnd.nextInt(3) else 0)
+        when (rnd.nextInt(100)) {
+            in 0 until 30 -> Pets.allVariants().map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
+            in 30 until 50 -> SummoningPouchData.values.map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
+            else -> clearFollower(actor)
+        }
+        if (rnd.nextInt(100) < 30) {
+            setOverhead(actor, -1, -1)
+        } else {
+            val book = PhotoCrowd.weighted(arrayOf(0, 1, 2), { listOf(45, 35, 20)[it] }, rnd)
+            val pick = PhotoCrowd.weighted(arrayOf(0, 1, 2, 3, 4), { listOf(30, 25, 25, 12, 8)[it] }, rnd)
+            setOverhead(actor, book, pick)
+        }
+    }
+
+    private fun botFile(player: Player, slot: Int) =
+        java.io.File("data/photostudio", "${player.username.lowercase().replace(Regex("[^a-z0-9_]"), "_")}-bot$slot.txt")
+
+    /** FOTOTOOL-GEAR-1812: one bot in its whole state (name, levels, look, gear, overhead, skull, keys, follower, eat, god). */
+    private fun saveBot(player: Player, actor: Client, slot: Int) {
+        if (slot !in 1..BOT_SLOTS) return
+        val file = botFile(player, slot)
+        try {
+            file.parentFile.mkdirs()
+            file.writeText(savedLine(player, actor) + "\n")
+            player.message("${actor.username} saved in bot slot $slot (gear, levels, look, overhead, skull, keys and follower).")
+        } catch (e: java.io.IOException) {
+            player.message("Bot slot $slot could not be saved.")
+        }
+        pushSlots(player)
+    }
+
+    private fun loadBot(player: Player, scene: Scene, slot: Int) {
+        if (slot !in 1..BOT_SLOTS) return
+        val line = botFile(player, slot).takeIf { it.exists() }?.let { runCatching { it.readLines().firstOrNull { l -> l.isNotBlank() } }.getOrNull() }
+        if (line == null) {
+            player.message("Bot slot $slot is empty: select a bot and press Save bot first.")
+            return
+        }
+        if (scene.remaining <= 0) {
+            player.message("The scene already has $MAX_ACTORS photo bots.")
+            return
+        }
+        val actor = spawn(player, scene, 1, dress = false, fixedName = line.split('|').getOrNull(11)?.takeIf { it.isNotBlank() }).firstOrNull() ?: return
+        runCatching { applySaved(player, actor, line, keepPlace = false) }
+        pushRoster(scene)
+        player.message("${actor.username} spawned from bot slot $slot.")
+    }
+
+    /** Panel: `photoslot|<slot>:<label>` per bot slot ("" = empty). */
+    private fun pushSlots(player: Player) {
+        for (slot in 1..BOT_SLOTS) {
+            val f = botFile(player, slot).takeIf { it.exists() }?.let { runCatching { it.readLines().firstOrNull() }.getOrNull() }?.split('|')
+            val label = if (f == null) "" else {
+                val name = f.getOrNull(11)?.takeIf { it.isNotBlank() } ?: "Bot"
+                val tier = f.getOrNull(9)?.split(':')?.let { t -> PhotoCrowd.tier(t.getOrNull(0))?.label?.let { it + " " + (PhotoCrowd.budget(t.getOrNull(1))?.label ?: "") } } ?: ""
+                "$name $tier".replace(Regex("[:|]"), " ").trim().take(50)
+            }
+            ClientHud.send(player, "photoslot|$slot:$label")
+        }
     }
 
     // ---- saving a scene (owner 05-12 'en saven van de instellingen') --------------------------------------------------------
@@ -947,12 +1139,7 @@ object PhotoStudio {
             player.message("There are no photo bots to save.")
             return
         }
-        val lines = scene.actors.map { a ->
-            val gear = slots.joinToString(",") { s -> a.equipment[s.id]?.let { "${it.id}x${it.amount}" } ?: "-" }
-            listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
-                a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
-                if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-").joinToString("|")
-        }
+        val lines = scene.actors.map { savedLine(player, it) }
         val file = sceneFile(player, slot)
         try {
             file.parentFile.mkdirs()
@@ -976,15 +1163,37 @@ object PhotoStudio {
             return
         }
         scene.actors.toList().forEach { remove(scene, it) }
-        spawn(player, scene, lines.size)
+        spawn(player, scene, lines.size, dress = false)
         scene.actors.forEach { it.attr.remove(TIER) }
         scene.actors.zip(lines).forEach { (actor, line) -> runCatching { applySaved(player, actor, line) } }
         pushRoster(scene)
         player.message("Scene $slot loaded: ${scene.actors.size} photo bot(s).")
     }
 
-    private fun applySaved(player: Player, actor: Client, line: String) {
+    /**
+     * dx|dz|gear|overhead|skull|keys|eatBelow|follower|god|tier|look|name|levels (look = gender_looks_colours, levels = the 7 combat
+     * skills; fields 10-12 since 18-12, an older line simply has no look, name or own levels).
+     */
+    private fun savedLine(player: Player, a: Client): String {
+        val gear = slots.joinToString(",") { s -> a.equipment[s.id]?.let { "${it.id}x${it.amount}" } ?: "-" }
+        val ap = a.appearance
+        val look = "${if (ap.gender == Gender.FEMALE) "f" else "m"}_${ap.looks.joinToString(".")}_${ap.colors.joinToString(".")}"
+        val levels = COMBAT_SKILLS.joinToString(".") { a.skills.getMaxLevel(it).toString() }
+        return listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
+            a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
+            if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-", look, a.username.replace(Regex("[|]"), ""), levels).joinToString("|")
+    }
+
+    private val COMBAT_SKILLS = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.RANGED, Skills.MAGIC, Skills.PRAYER)
+
+    private fun applySaved(player: Player, actor: Client, line: String, keepPlace: Boolean = true) {
         val f = line.split('|')
+        f.getOrNull(10)?.split('_')?.takeIf { it.size == 3 }?.let { (g, looks, colors) ->
+            runCatching {
+                setLooks(actor, looks.split('.').map { it.toInt() }.toIntArray(), colors.split('.').map { it.toInt() }.toIntArray(),
+                    if (g == "f") Gender.FEMALE else Gender.MALE)
+            }
+        }
         val gear = f[2].split(',')
         slots.forEachIndexed { i, slot ->
             val g = gear.getOrNull(i)
@@ -999,8 +1208,16 @@ object PhotoStudio {
         setFollower(actor, f[7].toInt())
         setGod(actor, f.getOrNull(8) == "1")
         f.getOrNull(9)?.split(':')?.let { t -> PhotoCrowd.tier(t.getOrNull(0))?.let { tier -> setTierLevels(actor, tier, t.getOrNull(1)) } }
+        f.getOrNull(12)?.split('.')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == COMBAT_SKILLS.size }?.let { levels ->
+            COMBAT_SKILLS.zip(levels).forEach { (skill, level) -> actor.skills.setBaseLevel(skill, level.coerceIn(1, 99)) }
+            actor.setCurrentLifepoints(actor.getMaximumLifepoints())
+            actor.calculateAndSetCombatLevel()
+            actor.addBlock(UpdateBlockType.APPEARANCE)
+        }
+        setEatBelow(actor, f[6].toInt())
+        RiskSkull.refresh(actor)
         val tile = player.tile.transform(f[0].toInt(), f[1].toInt(), 0)
-        if (player.world.instanceAllocator.getMap(tile) === player.world.instanceAllocator.getMap(player.tile) && canStand(player, tile)) {
+        if (keepPlace && player.world.instanceAllocator.getMap(tile) === player.world.instanceAllocator.getMap(player.tile) && canStand(player, tile)) {
             actor.teleportTo(tile)
         }
         actor.faceTile(player.tile)
