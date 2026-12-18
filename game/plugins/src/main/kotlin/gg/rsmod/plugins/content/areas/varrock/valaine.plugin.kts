@@ -8,6 +8,7 @@ create_shop("Valaine's Shop of Champions", CoinCurrency(), purchasePolicy = Purc
     items[1] = ShopItem(Items.BLACK_FULL_HELM, 1)
     items[2] = ShopItem(Items.BLACK_PLATELEGS, 1, sellPrice = 2496)
     items[3] = ShopItem(Items.ADAMANT_PLATEBODY, 1, sellPrice = 21632)
+    items[4] = ShopItem(Items.CAPE_1021, 2, sellPrice = 41)
 }
 
 on_npc_option(Npcs.VALAINE, "Talk-to") {

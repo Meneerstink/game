@@ -25,6 +25,10 @@ create_shop(
     items[12] = ShopItem(Items.STEEL_PLATEBODY, 1)
     items[13] = ShopItem(Items.BLACK_PLATEBODY, 1)
     items[14] = ShopItem(Items.MITHRIL_PLATEBODY, 1)
+    items[15] = ShopItem(Items.STEEL_CHAINBODY, 3, sellPrice = 750)
+    items[16] = ShopItem(Items.MITHRIL_CHAINBODY, 1, sellPrice = 1950)
+    items[17] = ShopItem(Items.STUDDED_BODY, 1, sellPrice = 850)
+    items[18] = ShopItem(Items.STUDDED_CHAPS, 1, sellPrice = 750)
 }
 
 shopkeepers.forEach {

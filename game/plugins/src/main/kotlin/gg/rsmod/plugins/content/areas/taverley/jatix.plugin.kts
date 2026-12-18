@@ -16,6 +16,7 @@ create_shop(
     items[2] = ShopItem(Items.PESTLE_AND_MORTAR, 3)
     items[3] = ShopItem(Items.EYE_OF_NEWT, 800)
     items[4] = ShopItem(Items.EYE_OF_NEWT_PACK, 100, sellPrice = 300)
+    items[5] = ShopItem(Items.VIAL_OF_WATER, 750, sellPrice = 2)
 }
 
 on_npc_option(npc = Npcs.JATIX, option = "talk-to") {

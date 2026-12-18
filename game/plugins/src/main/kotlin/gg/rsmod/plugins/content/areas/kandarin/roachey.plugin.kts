@@ -23,6 +23,12 @@ create_shop("Fishing Guild Shop", currency = CoinCurrency(), purchasePolicy = Pu
     items[11] = ShopItem(Items.TUNA, 0, sellPrice = 40)
     items[12] = ShopItem(Items.LOBSTER, 0, sellPrice = 70)
     items[13] = ShopItem(Items.SWORDFISH, 0, sellPrice = 80)
+    items[14] = ShopItem(Items.SMALL_FISHING_NET, 5, sellPrice = 5)
+    items[15] = ShopItem(Items.BIG_FISHING_NET, 5, sellPrice = 20)
+    items[16] = ShopItem(Items.FISHING_ROD, 5, sellPrice = 5)
+    items[17] = ShopItem(Items.FLY_FISHING_ROD, 5, sellPrice = 5)
+    items[18] = ShopItem(Items.HARPOON, 2, sellPrice = 5)
+    items[19] = ShopItem(Items.LOBSTER_POT, 2, sellPrice = 20)
 }
 
 on_npc_option(Npcs.ROACHEY, "trade") {

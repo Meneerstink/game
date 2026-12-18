@@ -19,6 +19,9 @@ create_shop("Lumbridge General Store", CoinCurrency()) {
     items[8] = ShopItem(Items.HAMMER, 5)
     items[9] = ShopItem(Items.NEWCOMER_MAP, 5)
     items[10] = ShopItem(Items.SECURITY_BOOK, 5)
+    items[11] = ShopItem(Items.KNIFE, 5, sellPrice = 7)
+    items[12] = ShopItem(Items.SPADE, 5, sellPrice = 3)
+    items[13] = ShopItem(Items.BRONZE_PICKAXE, 5, sellPrice = 1)
 }
 
 shopkeepers.forEach {

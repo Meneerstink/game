@@ -28,6 +28,18 @@ class OsrsShopPriceTests {
         )
     }
 
+    /** MIST: 60 wiki items our linked shops lacked, added with wiki stock + price (work/nacht1812/n3/winkel_mist.py). */
+    @Test
+    fun `missing wiki items are stocked`() {
+        assertTrue("ShopItem(Items.HARPOON, 2, sellPrice = 5)" in text("areas/kandarin/roachey.plugin.kts"), "Fishing Guild harpoon")
+        assertTrue("ShopItem(Items.KNIFE, 5, sellPrice = 7)" in text("areas/lumbridge/lumbridge_general_store.plugin.kts"), "Lumbridge knife")
+        assertTrue("ShopItem(Items.CAPE_1021, 2, sellPrice = 41)" in text("areas/varrock/valaine.plugin.kts"), "Valaine blue cape = OSRS id 1021")
+        val bulk = text("mechanics/shops/bulk_shops.plugin.kts")
+        val esoterican = bulk.substringAfter("BulkShop(\"The Esoterican Arms\"", "").substringBefore("\n")
+        assertTrue("1978 to 5" in esoterican, "Esoterican Arms cup of tea = OSRS id 1978 - $esoterican")
+        assertEquals(10, BulkShopPrices.of("The Esoterican Arms", 1978))
+    }
+
     @Test
     fun `bulk shops take the wiki price table`() {
         assertEquals(2, BulkShopPrices.of("Aemad's Adventuring Supplies", 227), "Aemad's vial of water 2 coins")
