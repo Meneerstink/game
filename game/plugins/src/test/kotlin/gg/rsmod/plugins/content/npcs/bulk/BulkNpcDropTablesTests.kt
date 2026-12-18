@@ -242,6 +242,17 @@ class BulkNpcDropTablesTests {
             assertEquals(25000 * m, mainSlots(npc, 1985), "mouse $npc cheese = 1/4")
             assertEquals(75000 * m, mainSlots(npc, 995), "mouse $npc coins = 3/4")
         }
+        // Donor oldschooljs Suqah.ts (limit 129): Suqah tooth 69/129, no A special tiara (9103) in main (ours rolled it 1/8.9).
+        for (npc in 4527..4533) {
+            assertEquals(Math.round(69 * 100000 / 129.0).toInt() * m, mainSlots(npc, 9079), "suqah $npc tooth = 69/129")
+            assertEquals(0, mainSlots(npc, 9103), "suqah $npc no tiara")
+        }
+        // OSRS Wiki 'Farmer' members table (level 7): Rake 3/128; the F2P bronze med helm / bronze arrows are not in it.
+        for (npc in listOf(7, 1757, 1758, 1760)) {
+            assertEquals(Math.round(3 * 100000 / 128.0).toInt() * m, mainSlots(npc, 5341), "farmer $npc rake = 3/128")
+            assertEquals(0, mainSlots(npc, 1139), "farmer $npc no bronze med helm")
+            assertEquals(0, mainSlots(npc, 882), "farmer $npc no bronze arrows")
+        }
     }
 
     @Test
