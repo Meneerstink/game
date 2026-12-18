@@ -205,6 +205,8 @@ class BulkNpcDropTablesTests {
         }
         // Donor oldschooljs Hellhound.ts '.every("Vile ashes")' + Wiki 'Hellhound#God Wars Dungeon': GWD hellhound 6210 dropped nothing.
         assertEquals(setOf(25836), ids(built(6210).first { it.name == "guaranteed" }).toSet(), "gwd hellhound vile ashes")
+        // Donor oldschooljs Waterfiend.ts .oneIn(3000, "Mist battlestaff"): its own roll (a tertiary), not in main.
+        assertTrue(built(5361).any { it.name?.startsWith("tertiary") == true && 23751 in ids(it) }, "waterfiend mist battlestaff roll")
     }
 
     @Test
@@ -262,6 +264,14 @@ class BulkNpcDropTablesTests {
         // Donor Friendscape CrocodileDropTable.kt (herb 1/20) + OSRS Wiki 'Crocodile': guam 1/80, ranarr 1/232.7.
         assertEquals(1250 * m, mainSlots(1993, 199), "crocodile guam = 1/20 x 32/128")
         assertEquals(430 * m, mainSlots(1993, 207), "crocodile ranarr = 1/20 x 11/128")
+        // Donor oldschooljs SpiritualMage.ts .add("Dragon boots", 1, 1) (/128): GWD spiritual mages missed the Dragon boots.
+        for (npc in listOf(6221, 6231, 6257, 6278)) {
+            assertEquals(Math.round(100000 / 128.0).toInt() * m, mainSlots(npc, 11732), "spiritual mage $npc dragon boots = 1/128")
+        }
+        // OSRS Wiki 'Jelly#Regular' Steel axe 3/128; Wiki 'Tribesman' Superantipoison(2) 3/138, (3) 1/138, Bronze bolts (p) 2/138.
+        assertEquals(Math.round(3 * 100000 / 128.0).toInt() * m, mainSlots(1637, 1353), "jelly steel axe = 3/128")
+        assertEquals(Math.round(3 * 100000 / 138.0).toInt() * m, mainSlots(191, 183), "tribesman superantipoison(2) = 3/138")
+        assertEquals(Math.round(2 * 100000 / 138.0).toInt() * m, mainSlots(191, 878), "tribesman bronze bolts (p) = 2/138")
     }
 
     @Test
