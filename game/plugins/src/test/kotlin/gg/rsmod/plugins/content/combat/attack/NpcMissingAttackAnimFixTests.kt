@@ -69,6 +69,8 @@ class NpcMissingAttackAnimFixTests {
             7613, 7622, 7623, 7624, 7625, 14072, 7528,
             // 03/04 (nacht 18-12): Fight Arena Bouncer/ogre (Darkan combatdefs), Desert Lizard OSRS import, Gull (gameval bird seqs), Shades block 1286
             270, 7521, 7522, 15200, 15201, 15202, 1400, 1241, 1244, 1246, 1248, 1250,
+            // 05 (nacht 18-12): Black chinchompa, OSRS seqs 5185/5183 imported on its skeleton 3495 (batch black-chinchompa-seqs)
+            15379,
         )
         private val definitions = DefinitionSet()
         private lateinit var store: CacheLibrary

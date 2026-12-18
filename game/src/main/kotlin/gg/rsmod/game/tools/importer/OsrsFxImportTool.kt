@@ -296,6 +296,10 @@ object OsrsFxImportTool {
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
             "n72c-geomancy" to listOf(7118), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
+            // NPC-ZONDER-ANIMATIE-1312/05: Black chinchompa (OSRS npc 2912, local 15379, OSRS base 1203 = local base 3495) - gameval
+            // HUNTING_CHINCHOMPA_DEATH 5183 / _APPROACHING 5184 / _BACKOFF 5185 (attack, as Matrix gives the carnivorous chinchompa).
+            // Not 5188: that is FERRET_READY on the ferret skeleton 1205, no chinchompa block exists in OSRS.
+            "black-chinchompa-seqs" to listOf(5183, 5184, 5185),
 
             "p48-archive-seq" to (15110..15116).toList() + (15135..15148).toList() + listOf(15158),
             // DMM-ITEMS Soulflame horn Entice: gameval AnimationID SOULFLAME_HORN_BLOW_03 12158 + _BLOW_03_NO_FIRE 12159 (wiki: with
