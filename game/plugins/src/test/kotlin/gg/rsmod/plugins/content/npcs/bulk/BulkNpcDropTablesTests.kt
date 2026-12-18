@@ -272,6 +272,12 @@ class BulkNpcDropTablesTests {
         assertEquals(Math.round(3 * 100000 / 128.0).toInt() * m, mainSlots(1637, 1353), "jelly steel axe = 3/128")
         assertEquals(Math.round(3 * 100000 / 138.0).toInt() * m, mainSlots(191, 183), "tribesman superantipoison(2) = 3/138")
         assertEquals(Math.round(2 * 100000 / 138.0).toInt() * m, mainSlots(191, 878), "tribesman bronze bolts (p) = 2/138")
+        // OSRS Wiki 'Sea Snake Hatchling'/'Sea Snake Young' + donor oldschooljs SeaSnakeHatchling.ts .add("Broad arrows", 4, 2):
+        // Broad arrows (4160) x4 at 2/128 = the same rate as their Water rune (555). Young's row is scaled, so compare inside the row.
+        assertEquals(Math.round(2 * 100000 / 128.0).toInt() * m, mainSlots(3940, 4160), "sea snake hatchling broad arrows = 2/128")
+        assertEquals(mainSlots(3939, 555), mainSlots(3939, 4160), "sea snake young broad arrows = water rune rate (2/128)")
+        // OSRS Wiki 'Black Heather': Mind rune x5 1/128 = the same rate as her Steel longsword (1295, 1/128).
+        assertEquals(mainSlots(202, 1295), mainSlots(202, 558), "black heather mind rune = 1/128")
     }
 
     @Test
