@@ -1445,6 +1445,7 @@ object OsrsItemImportTool {
             27189 to 4755, 27190 to 4757, 27191 to 3842, 27192 to 22490, 27193 to 22878, 27194 to 22880, 29843 to 23096,
             29844 to 23097, 29845 to 23095, 29846 to 23099, 29847 to 23100, 29848 to 23098, 29849 to 23137, 25486 to 22946,
             25487 to 22948,
+            27188 to 25840, // NACHT-OSRS-SAME-NAME-COPIES 18-12: Light ballista main item imported 17-12 (25840 = OSRS 19478)
         )
     // Not copies although the planning roster listed them: 21634 (Ancient wyvern shield), 22003 (Dragonfire ward) and 29037-29045
     // (moon armour) are the definitions batches magegearb and moons imported (OsrsSameNameCopiesTests).
@@ -1452,7 +1453,6 @@ object OsrsItemImportTool {
     /** Same-name copies whose main item does not exist on this server (nothing to map to; not imported either). */
     val SAME_NAME_COPIES_WITHOUT_MAIN: Map<Int, String> =
         mapOf(
-            27188 to "Light ballista: no main item in items.yml",
             28555 to "Starter bow: no main item in items.yml",
         )
 
