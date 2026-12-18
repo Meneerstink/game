@@ -222,7 +222,11 @@ object WildernessMapOsrsTool {
             val labelTemplate = library.data(CONFIG_INDEX, MAP_ELEMENT_GROUP, LABEL_TEMPLATE)!!
             LABELS.forEach { put(CONFIG_INDEX, MAP_ELEMENT_GROUP, it.element, labelElement(labelTemplate, it.text), "element ${it.element} label '${it.text}'") }
             LINKS.forEach { l ->
-                put(CONFIG_INDEX, MAP_ELEMENT_GROUP, l.element, if (l.up) upTemplate else downTemplate, "element ${l.element} ${if (l.up) "surface" else "dungeon"} link (${l.note})")
+                // WILDY-BAZEN-1512/08: keep the OSRS Open Map icon once WildernessMapLinkIconTool imported it (else the 667 arrow)
+                val template = if (l.up) upTemplate else downTemplate
+                val osrsIcon = library.data(WildernessMapLinkIconTool.SPRITE_INDEX, WildernessMapLinkIconTool.spriteFor(l.up), 0) != null
+                val wanted = if (osrsIcon) WildernessMapLinkIconTool.patched(template, WildernessMapLinkIconTool.spriteFor(l.up)) else template
+                put(CONFIG_INDEX, MAP_ELEMENT_GROUP, l.element, wanted, "element ${l.element} ${if (l.up) "surface" else "dungeon"} link (${l.note})")
             }
 
             // ---- link scripts ----------------------------------------------------------------------------------------------
