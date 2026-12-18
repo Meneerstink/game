@@ -300,7 +300,7 @@ enum class PotionData(
         secondaryAlt = Items.ROE,
         product = Items.ATTACK_MIX_2,
         levelRequirement = 4,
-        experience = 7.0,
+        experience = 8.0,
     ),
 
     ANTIPOISON_MIX(

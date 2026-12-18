@@ -95,7 +95,7 @@ enum class CombinationRune(
     STEAM_WATER(
         id = Items.STEAM_RUNE,
         level = 19,
-        xp = 9.5,
+        xp = 9.3,
         talisman = Items.FIRE_TALISMAN,
         rune = Items.FIRE_RUNE,
         altar = Altar.WATER,

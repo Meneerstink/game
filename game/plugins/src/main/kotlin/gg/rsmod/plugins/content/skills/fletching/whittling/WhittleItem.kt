@@ -27,7 +27,7 @@ enum class WhittleItem(
     OGRE_ARROW_SHAFT(
         product = Items.OGRE_ARROW_SHAFT,
         levelRequirement = 5,
-        experience = 1.6,
+        experience = 6.4,
         itemName = "Ogre arrow shaft<br>(Set of 15)",
     ),
     UNSTRUNG_COMP_BOW(
