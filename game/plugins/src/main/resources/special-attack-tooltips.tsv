@@ -41,7 +41,7 @@
 22411	Armadyl Eye: Deal an attack with double accuracy, also doubles the base activation chance of enchanted bolt effects.
 22413	Evoke: Perform an attack with double accuracy, with a guaranteed enchanted bolt activation rate on successful hit.
 22415	Annihilate: Hit your target with 20% extra damage and in multicombat zones, hit all adjacent targets by 20% less damage.
-22536,23034	Concentrated Shot: Deal an attack with 25% increased accuracy and damage, but takes an additional 2.4 seconds to fire.
+22536,23034,25840	Concentrated Shot: Deal an attack with 25% increased accuracy and damage, but takes an additional 2.4 seconds to fire.
 22623,23035	Toxic Siphon: Deal an attack with 100% increased accuracy that inflicts 50% more damage and heals you for 50% of the damage dealt.
 22638	Smash: Deal an attack that inflicts 50% more damage and lowers your target's Defence level by 30%.
 22670	Eviscerate: Perform an attack with your true maximum hit and a 50% accuracy bonus.
