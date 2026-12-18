@@ -26,6 +26,15 @@ class GearDpsCalcBonusTests {
             10858 to mapOf("attack_speed" to 6), // Shadow sword (10858)
             23918 to mapOf("defence_slash" to 1), // Viggora's chainmace (22542)
             23921 to mapOf("defence_slash" to 0), // Ursine chainmace (27657)
+            // GEAR-DIFF-REST-1812: salamanders have no ranged strength in OSRS (Flare); Scorch/Blaze get their own max hit.
+            10146 to mapOf("ranged_strength" to 0, "melee_strength" to 31), // Orange salamander (10146)
+            10147 to mapOf("ranged_strength" to 0, "melee_strength" to 49), // Red salamander (10147)
+            10148 to mapOf("ranged_strength" to 0, "melee_strength" to 71), // Black salamander (10148)
+            10149 to mapOf("ranged_strength" to 0, "melee_strength" to 22), // Swamp lizard (10149)
+            10501 to mapOf("attack_ranged" to 0, "ranged_strength" to 0), // Snowball (10501)
+            23926 to mapOf("attack_speed" to 5), // Thammaron's sceptre (a) (27785)
+            23931 to mapOf("attack_speed" to 5), // Accursed sceptre (a) (27676)
+            25710 to mapOf("attack_speed" to 5), // Western banner 2 (13142)
             24653 to mapOf("attack_stab" to 108, "attack_slash" to -2, "attack_crush" to 57, "melee_strength" to 67), // Keris partisan of amascut (30891)
         )
 
@@ -39,5 +48,15 @@ class GearDpsCalcBonusTests {
                 assertEquals(value, equipment.path(field).asInt(), "item $id $field")
             }
         }
+    }
+
+    @Test
+    fun `salamander Blaze max hit follows the OSRS dps-calc formula`() {
+        val f = gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
+        // dps-calc: trunc((magic * (factor + 64) + 320) / 640); at 99 Magic: lizard 19, orange 19, red 22, black 24.
+        assertEquals(19, f.salamanderBlazeMaxHit(99, f.salamanderBlazeFactor(gg.rsmod.plugins.api.cfg.Items.SWAMP_LIZARD)!!))
+        assertEquals(19, f.salamanderBlazeMaxHit(99, f.salamanderBlazeFactor(gg.rsmod.plugins.api.cfg.Items.ORANGE_SALAMANDER)!!))
+        assertEquals(22, f.salamanderBlazeMaxHit(99, f.salamanderBlazeFactor(gg.rsmod.plugins.api.cfg.Items.RED_SALAMANDER)!!))
+        assertEquals(24, f.salamanderBlazeMaxHit(99, f.salamanderBlazeFactor(gg.rsmod.plugins.api.cfg.Items.BLACK_SALAMANDER)!!))
     }
 }
