@@ -278,6 +278,40 @@ class BulkNpcDropTablesTests {
         assertEquals(mainSlots(3939, 555), mainSlots(3939, 4160), "sea snake young broad arrows = water rune rate (2/128)")
         // OSRS Wiki 'Black Heather': Mind rune x5 1/128 = the same rate as her Steel longsword (1295, 1/128).
         assertEquals(mainSlots(202, 1295), mainSlots(202, 558), "black heather mind rune = 1/128")
+        // OSRS Wiki 'Lizard'/'Desert Lizard'/'Small Lizard': Energy potion(2) x6 noted 13/128 + Energy potion(3) 13/128 at the
+        // Kebab rate (13/128); the old Coal (453) 13/128 and Waterskin(0) (1831) x2 13/128 (oldschooljs Lizard.ts) are gone.
+        for (npc in 2803..2808) {
+            val kebab = mainSlots(npc, 1971)
+            assertTrue(kebab > 0, "lizard $npc kebab")
+            assertEquals(kebab, mainSlots(npc, 3010), "lizard $npc energy potion(3) = kebab rate")
+            assertEquals(kebab, mainSlots(npc, 3012) + mainSlots(npc, 3013), "lizard $npc energy potion(2) = kebab rate")
+            assertEquals(0, mainSlots(npc, 453), "lizard $npc no coal")
+            assertEquals(0, mainSlots(npc, 1831), "lizard $npc no waterskin")
+        }
+        // OSRS Wiki 'Zombie pirate (Braindeath Island)': the Braindeath pirates (2837-2842) roll Karamthulhu (6716) 3/128 and no
+        // Harmony Island bandanas (8925); Harmony pirate 5629 keeps its table. Wiki 'Rock lobster' has no Fremennik blade (3757).
+        for (npc in 2837..2842) {
+            assertEquals(Math.round(3 * 778.2).toInt() * m, mainSlots(npc, 6716), "braindeath zombie pirate $npc karamthulhu = 3/128")
+            assertEquals(0, mainSlots(npc, 8925), "braindeath zombie pirate $npc no bandana")
+        }
+        assertTrue(mainSlots(5629, 8925) > 0, "harmony zombie pirate keeps the bandana")
+        assertEquals(0, mainSlots(2889, 3757), "rock lobster no fremennik blade")
+    }
+
+    @Test
+    fun `Lizards and Basilisk roll their Mystic piece 1 in 512`() {
+        // OSRS Wiki + donor oldschooljs Lizard.ts/DesertLizard.ts/SmallLizard.ts .oneIn(512, "Mystic gloves (light)") and
+        // Basilisk.ts .oneIn(512, "Mystic hat (light)"): an own roll (tertiary), missing from our rows.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        for (npc in 2803..2808) {
+            assertTrue(built(npc).any { it.name?.startsWith("tertiary") == true && 4115 in ids(it) }, "lizard $npc mystic gloves (light)")
+        }
+        for (npc in listOf(1616, 1617)) {
+            assertTrue(built(npc).any { it.name?.startsWith("tertiary") == true && 4109 in ids(it) }, "basilisk $npc mystic hat (light)")
+        }
     }
 
     @Test
