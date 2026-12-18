@@ -40,7 +40,8 @@ import kotlin.math.max
  *   the follower's death; Justiciar's blue wave (7966 + 1515) at the cast tile drags into melee and binds, sword every 3 ticks;
  *   Porazdir's energy ball (1514) through prayer, up to 30 beside him, 0 from 12 tiles; Derwen's energy balls (1512 -> npc 7514,
  *   20 HP, any style) on his 2nd attack and every 6th after (recorded), healing him 5 (1513) "every few seconds".
- * - remains always drop for the killer ("Untradeable drop" line as OSRS); death/logout/rotation remove the follower.
+ * - remains always drop for the killer ("Untradeable drop" line as OSRS); death/logout/rotation remove the follower, and so do 200 ticks without a combat target
+ *   (MA-OSRS-1512/03, donor Zenyte MageArenaBossBase).
  *
  * OWNER QUESTION (no OSRS number, dossier N415 20:4x, advice used until answered): a special replaces one attack in five,
  * specials land 2 ticks after the cast, the bind lasts 8 ticks, a ball heals every 10 ticks, the follower goes when the owner is
@@ -59,6 +60,20 @@ object MageArenaIIEncounter {
     const val ENERGY_BALL_RANGE = 12
     const val TELE_BLOCK_TICKS = 200
     const val TELE_BLOCK_PROTECTED_TICKS = 100
+
+    /**
+     * MA-OSRS-1512/03 (Wiki "the fight times out after a while"): donor Zenyte MageArenaBossBase.processNPC
+     * `(!isUnderCombat() && ++counter > 200)` - every tick without a combat target counts (the count never resets) and past 200
+     * the follower leaves without a drop. isUnderCombat there = NPCCombat.underCombat() = `target != null`.
+     */
+    const val IDLE_DESPAWN_TICKS = 200
+
+    /** One tick of the donor counter: the new count and whether the follower leaves now. */
+    fun idleTick(count: Int, inCombat: Boolean): Pair<Int, Boolean> {
+        if (inCombat) return count to false
+        val next = count + 1
+        return next to (next > IDLE_DESPAWN_TICKS)
+    }
 
     data class Follower(
         val god: MageArenaII.God,
@@ -144,12 +159,18 @@ object MageArenaIIEncounter {
         return npc
     }
 
-    /** Leaves with its owner: logout, death, out of view (as the Mage Arena I duel), or a symbol rotation. */
+    /**
+     * Leaves with its owner: logout, death, out of view (as the Mage Arena I duel), a symbol rotation, or after
+     * [IDLE_DESPAWN_TICKS] ticks without a combat target (donor Zenyte, MA-OSRS-1512/03).
+     */
     private fun watch(npc: Npc, player: Player) {
         player.world.queue {
+            var idle = 0
             while (npc.isSpawned() && npc.isAlive()) {
                 wait(1)
-                if (!player.isOnline || player.isDead() || !player.tile.isWithinRadius(npc.tile, Player.NORMAL_VIEW_DISTANCE)) {
+                val (count, timedOut) = idleTick(idle, npc.getCombatTarget() != null)
+                idle = count
+                if (timedOut || !player.isOnline || player.isDead() || !player.tile.isWithinRadius(npc.tile, Player.NORMAL_VIEW_DISTANCE)) {
                     dismiss(npc)
                     return@queue
                 }
