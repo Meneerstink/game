@@ -8,10 +8,10 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.WOODEN_SHIELD, 10)
-    items[1] = ShopItem(Items.BRONZE_SQ_SHIELD, 10)
-    items[2] = ShopItem(Items.BRONZE_KITESHIELD, 10)
-    items[3] = ShopItem(Items.IRON_SQ_SHIELD, 10)
+    items[0] = ShopItem(Items.WOODEN_SHIELD, 5)
+    items[1] = ShopItem(Items.BRONZE_SQ_SHIELD, 3)
+    items[2] = ShopItem(Items.BRONZE_KITESHIELD, 3)
+    items[3] = ShopItem(Items.IRON_SQ_SHIELD, 2)
     items[4] = ShopItem(Items.IRON_KITESHIELD, 10)
     items[5] = ShopItem(Items.STEEL_SQ_SHIELD, 10)
     items[6] = ShopItem(Items.STEEL_KITESHIELD, 10)

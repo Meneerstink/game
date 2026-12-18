@@ -174,6 +174,12 @@ class Npc private constructor(
     var stats = Stats(world.gameContext.npcStatCount)
 
     /**
+     * HERC-NPC-REGEN-OPENRUNE: this npc's own regeneration clock (donor OpenRune Npc.kt:145 `regenClock`), counted down by the
+     * npc-regen plugin; at 0 the stats step one level back toward their base.
+     */
+    var regenClock: Int = 0
+
+    /**
      * Check if the npc will be aggressive towards the parameter player.
      */
     var aggroCheck: ((Npc, Player) -> Boolean)? = null

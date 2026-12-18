@@ -44,7 +44,9 @@ object ClueNpcSources {
                 is DropEntry.MultiDrop -> d.items.filterNot(::isClue).let {
                     if (it.isEmpty()) DropEntry.NothingDrop else DropEntry.MultiDrop(*it.toTypedArray())
                 }
-                is DropEntry.TableDrop -> DropEntry.TableDrop(table(d.table), d.label)
+                // DROPS-OSRS-DIFF-REST2 (18-12): keep the nested table's rolls - dropping them made the Nechryael rare seed table (2 rolls)
+                // and the Corporeal Beast gem table (10 rolls) roll once for every npc with a verified clue source.
+                is DropEntry.TableDrop -> DropEntry.TableDrop(table(d.table), d.label, d.rolls)
                 DropEntry.NothingDrop -> d
             }
             entry.copy(drop = drop)

@@ -12,15 +12,12 @@ val wizard =
         }
 
         main {
+            // DROPS-OSRS-DIFF-REST2 (18-12): OSRS Wiki 'Dark wizard' level 20 table x/128 (here x8 of 1024). The 667 Chaos rune 2 /
+            // Nature rune 2 / Coins 29 lines were the Wiki Energy potion lines; Wizard hat 6/128.
             total(1024)
-
             obj(Items.STAFF, slots = 32)
+            obj(Items.WIZARD_HAT_1017, slots = 48)
             obj(Items.BLACK_ROBE, slots = 24)
-            obj(Items.WIZARD_HAT_1017, slots = 32)
-
-            obj(Items.CHAOS_RUNE, quantity = 2, slots = 64)
-            obj(Items.NATURE_RUNE, quantity = 2, slots = 64)
-
             obj(Items.EARTH_RUNE, quantity = 36, slots = 32)
             obj(Items.AIR_RUNE, quantity = 10, slots = 24)
             obj(Items.WATER_RUNE, quantity = 10, slots = 24)
@@ -30,9 +27,8 @@ val wizard =
             obj(Items.WATER_RUNE, quantity = 18, slots = 16)
             obj(Items.EARTH_RUNE, quantity = 18, slots = 16)
             obj(Items.FIRE_RUNE, quantity = 18, slots = 16)
-
             obj(Items.NATURE_RUNE, quantity = 4, slots = 56)
-            obj(Items.CHAOS_RUNE, quantity = 5, slots = 48)
+            obj(Items.CHAOS_RUNE, quantity = 4, slots = 48)
             obj(Items.MIND_RUNE, quantity = 10, slots = 24)
             obj(Items.BODY_RUNE, quantity = 10, slots = 24)
             obj(Items.MIND_RUNE, quantity = 18, slots = 16)
@@ -40,16 +36,14 @@ val wizard =
             obj(Items.BLOOD_RUNE, quantity = 2, slots = 16)
             obj(Items.COSMIC_RUNE, quantity = 2, slots = 8)
             obj(Items.LAW_RUNE, quantity = 3, slots = 8)
-
             obj(Items.WATER_TALISMAN, slots = 16)
             obj(Items.FIRE_TALISMAN, slots = 16)
-
             obj(Items.COINS_995, quantity = 1, slots = 136)
             obj(Items.COINS_995, quantity = 4, slots = 72)
-            obj(Items.COINS_995, quantity = 29, slots = 24)
             obj(Items.COINS_995, quantity = 30, slots = 8)
-
-            nothing(slots = 128)
+            obj(Items.ENERGY_POTION_3, slots = 128)
+            obj(Items.ENERGY_POTION_4, slots = 24)
+            nothing(slots = 112)
         }
     }
 

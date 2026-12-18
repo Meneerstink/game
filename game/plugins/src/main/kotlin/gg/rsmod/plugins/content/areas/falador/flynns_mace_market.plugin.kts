@@ -8,11 +8,11 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.BRONZE_MACE, 10)
-    items[1] = ShopItem(Items.IRON_MACE, 10)
-    items[2] = ShopItem(Items.STEEL_MACE, 10)
-    items[3] = ShopItem(Items.MITHRIL_MACE, 10)
-    items[4] = ShopItem(Items.ADAMANT_MACE, 10)
+    items[0] = ShopItem(Items.BRONZE_MACE, 5)
+    items[1] = ShopItem(Items.IRON_MACE, 4)
+    items[2] = ShopItem(Items.STEEL_MACE, 4)
+    items[3] = ShopItem(Items.MITHRIL_MACE, 3)
+    items[4] = ShopItem(Items.ADAMANT_MACE, 2)
 }
 
 on_npc_option(Npcs.FLYNN, "trade") {

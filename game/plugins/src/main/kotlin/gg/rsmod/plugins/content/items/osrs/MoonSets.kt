@@ -45,6 +45,12 @@ object MoonSets {
 
     const val ATLATL_RANGE = 5
 
+    /**
+     * ECLIPSE-SPECIAL-GELUID: OSRS packet captures (donor scimgg src/audio/coreAudioRules.ts:63 ECLIPSE_ATLATL_ATTACK + 755-756): the
+     * atlatl sends sound 2699 on every attack, the Eclipse special included (no separate special sound). Same id in this cache (Sfx 2699).
+     */
+    const val ATLATL_ATTACK_SOUND = 2699
+
     /** OSRS Wiki "Eclipse atlatl": "During player versus player combat, its base attack speed is 5, unless the full
      * Eclipse armour set is worn" - "the Atlatl has an attack speed of 3" only then (audit round 2026-09-17b: the
      * old code applied speed 3 to every PvP attack regardless of the armour set, an unearned buff without it). */

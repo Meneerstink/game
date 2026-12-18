@@ -10,15 +10,18 @@ create_shop("Lumbridge General Store", CoinCurrency()) {
     sampleItems[2] = ShopItem(Items.BRONZE_DAGGER, 1, resupplyCycles = 1000)
     items[0] = ShopItem(Items.EMPTY_POT, 5)
     items[1] = ShopItem(Items.JUG, 2)
-    items[2] = ShopItem(Items.SHEARS, 2)
+    items[2] = ShopItem(Items.SHEARS, 5)
     items[3] = ShopItem(Items.BUCKET, 3)
-    items[4] = ShopItem(Items.BOWL, 2)
-    items[5] = ShopItem(Items.CAKE_TIN, 2)
-    items[6] = ShopItem(Items.TINDERBOX_590, 2)
-    items[7] = ShopItem(Items.CHISEL, 2)
+    items[4] = ShopItem(Items.BOWL, 2, sellPrice = 5)
+    items[5] = ShopItem(Items.CAKE_TIN, 2, sellPrice = 13)
+    items[6] = ShopItem(Items.TINDERBOX_590, 5)
+    items[7] = ShopItem(Items.CHISEL, 5, sellPrice = 1)
     items[8] = ShopItem(Items.HAMMER, 5)
     items[9] = ShopItem(Items.NEWCOMER_MAP, 5)
     items[10] = ShopItem(Items.SECURITY_BOOK, 5)
+    items[11] = ShopItem(Items.KNIFE, 5, sellPrice = 7)
+    items[12] = ShopItem(Items.SPADE, 5, sellPrice = 3)
+    items[13] = ShopItem(Items.BRONZE_PICKAXE, 5, sellPrice = 1)
 }
 
 shopkeepers.forEach {

@@ -23,26 +23,41 @@ import gg.rsmod.plugins.content.mechanics.travel.SpiritTrees
 // ------------------------------------------------------------------ the portal chamber
 
 /*
- * The OSRS Portal Nexus (crystalline, OSRS 33410). Its "Teleport" and "Teleport Menu" both open the OSRS Portal Nexus
- * Teleport Menu ([PohTeleportUi.openNexus], owner bug 2026-10-06 183223) with the full directory ([PohTeleports]), which
- * holds every teleport in the game (owner 2026-09-19: "all the teleports in the game must be in the POH").
+ * The OSRS Portal Nexus (crystalline, OSRS 33410). "Teleport Menu" opens the OSRS Portal Nexus Teleport Menu
+ * ([PohTeleportUi.openNexus], owner bug 2026-10-06 183223) with the full directory ([PohTeleports]), which holds every
+ * teleport in the game (owner 2026-09-19: "all the teleports in the game must be in the POH"). "Teleport" goes to the
+ * left-click teleport set under "Configuration" and opens the menu while none is set ([PohNexusLeftClick],
+ * RUNELITE-GELIJK-1212/19-20).
  */
-listOf("teleport", "teleport menu").forEach { option ->
-    on_obj_option(obj = PlayerHouse.NEXUS, option = option) {
-        PohTeleportUi.openNexus(player)
+on_obj_option(obj = PlayerHouse.NEXUS, option = "teleport") {
+    PohNexusLeftClick.teleport(player)
+}
+
+on_obj_option(obj = PlayerHouse.NEXUS, option = "teleport menu") {
+    PohTeleportUi.openNexus(player)
+}
+
+// Bound only while the cache's nexus has OSRS's op3 (PohObjectOptionTool edit 62925).
+if (if_obj_has_option(obj = PlayerHouse.NEXUS, option = PohNexusLeftClick.OPTION)) {
+    on_obj_option(obj = PlayerHouse.NEXUS, option = PohNexusLeftClick.OPTION) {
+        PohNexusLeftClick.configure(player)
     }
 }
 
 (0 until PohTeleportInterfaceImportTool.Nexus.ROWS).forEach { r ->
     on_button(interfaceId = PohTeleportUi.NEXUS, component = PohTeleportInterfaceImportTool.Nexus.row(r)) {
         val leaf = PohTeleportUi.NEXUS_ROWS.getOrNull(r) ?: return@on_button
-        PohTeleportUi.go(player, PohTeleportUi.NEXUS, leaf)
+        if (PohNexusLeftClick.isChoosing(player)) {
+            PohNexusLeftClick.choose(player, leaf)
+        } else {
+            PohTeleportUi.go(player, PohTeleportUi.NEXUS, leaf)
+        }
     }
 }
 
 listOf(PohTeleportUi.NEXUS, PohTeleportUi.JEWELLERY_BOX).forEach { screen ->
     on_button(interfaceId = screen, component = PohTeleportUi.CLOSE) {
-        player.closeInterface(screen)
+        PohTeleportUi.close(player, screen)
     }
 }
 

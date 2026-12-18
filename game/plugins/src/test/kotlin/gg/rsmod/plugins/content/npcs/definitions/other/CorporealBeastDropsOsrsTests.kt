@@ -20,7 +20,8 @@ class CorporealBeastDropsOsrsTests {
         val main = block("main {")
         assertTrue("total(512)" in main)
         assertEquals(512, slots(main))
-        assertTrue("table(Gems.gemTable, slots = 12)" in main)
+        // DROPS-OSRS-DIFF-REST2/52 (18-12): the gem table slot rolls the gem table 10 times (Wiki Rolls 10, oldschooljs add(GemTable, 10, 12)).
+        assertTrue("table(Gems.gemTable, slots = 12, rolls = 10)" in main)
         assertTrue("obj(Items.SOUL_RUNE, quantity = 250, slots = 32)" in main)
         assertTrue("obj(Items.MYSTIC_ROBE_BOTTOM, slots = 18)" in main)
         assertTrue("obj(Items.RANARR_SEED, quantity = 10, slots = 5)" in main)

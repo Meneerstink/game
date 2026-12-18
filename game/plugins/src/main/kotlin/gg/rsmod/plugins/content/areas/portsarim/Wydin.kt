@@ -42,17 +42,17 @@ class Wydin(r: PluginRepository, world: World, server: Server) : KotlinPlugin(r,
             purchasePolicy = PurchasePolicy.BUY_STOCK,
             containsSamples = false,
         ) {
-            items[0] = ShopItem(Items.POT_OF_FLOUR, amount = 500)
-            items[1] = ShopItem(Items.RAW_BEEF, amount = 10)
-            items[2] = ShopItem(Items.RAW_CHICKEN, amount = 10)
-            items[3] = ShopItem(Items.CABBAGE, amount = 10)
-            items[4] = ShopItem(Items.BANANA, amount = 0)
-            items[5] = ShopItem(Items.REDBERRIES, amount = 0)
-            items[6] = ShopItem(Items.BREAD, amount = 10)
-            items[7] = ShopItem(Items.CHOCOLATE_BAR, amount = 10)
-            items[8] = ShopItem(Items.CHEESE, amount = 10)
-            items[9] = ShopItem(Items.TOMATO, amount = 10)
-            items[10] = ShopItem(Items.POTATO, amount = 10)
+            items[0] = ShopItem(Items.POT_OF_FLOUR, amount = 3, sellPrice = 10)
+            items[1] = ShopItem(Items.RAW_BEEF, amount = 1, sellPrice = 1)
+            items[2] = ShopItem(Items.RAW_CHICKEN, amount = 1, sellPrice = 1)
+            items[3] = ShopItem(Items.CABBAGE, amount = 3)
+            items[4] = ShopItem(Items.BANANA, amount = 3)
+            items[5] = ShopItem(Items.REDBERRIES, amount = 1)
+            items[6] = ShopItem(Items.BREAD, amount = 10, sellPrice = 12)
+            items[7] = ShopItem(Items.CHOCOLATE_BAR, amount = 1, sellPrice = 10)
+            items[8] = ShopItem(Items.CHEESE, amount = 3, sellPrice = 4)
+            items[9] = ShopItem(Items.TOMATO, amount = 3, sellPrice = 4)
+            items[10] = ShopItem(Items.POTATO, amount = 1, sellPrice = 1)
             items[11] = ShopItem(Items.GARLIC, amount = 10)
         }
 

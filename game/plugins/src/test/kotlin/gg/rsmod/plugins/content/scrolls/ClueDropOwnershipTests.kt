@@ -37,6 +37,14 @@ class ClueDropOwnershipTests {
         assertTrue(nested.entries.first().drop is DropEntry.ItemDrop) // source is not mutated
     }
 
+    @Test fun `replacing clue slots keeps the rolls of a nested table`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): Nechryael rare seed table rolls 2x, Corporeal Beast gem table 10x (OSRS Wiki).
+        val nested = DropTable("seeds", arrayOf(TableBuilder.Entry(1, DropEntry.ItemDrop(gg.rsmod.game.model.item.Item(995)))), 1)
+        val table = DropTable("main", arrayOf(TableBuilder.Entry(36, DropEntry.TableDrop(nested, null, 2))), 232)
+        val replaced = ClueNpcSources.strip(listOf(table), setOf(ClueScrollTier.HARD)).single()
+        assertEquals(2, (replaced.entries.single().drop as DropEntry.TableDrop).rolls)
+    }
+
     @Test fun `skilling formulas use visible level independent tier rolls and no beginner or master`() {
         assertEquals(6335, ClueSkilling.denominator(741600, 99, ClueScrollTier.EASY))
         assertEquals(7453, ClueSkilling.denominator(741600, 99, ClueScrollTier.MEDIUM))

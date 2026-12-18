@@ -81,6 +81,25 @@ class AllSettingsWiringTests {
     }
 
     @Test
+    fun `rows 312 and 255 switch the trade option and the Ferox barrier warning (n3 18-12, donor TSPS)`() {
+        assertTrue(312 in AllSettingsData.WORKING && 255 in AllSettingsData.WORKING)
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        io.mockk.every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        assertTrue("Trade with shown by default (OSRS tradeoption_disabled 0)", AllSettings.tradeOptionShown(player))
+        player.attr[AllSettings.TRADE_OPTION_HIDDEN] = true
+        assertTrue(!AllSettings.tradeOptionShown(player))
+        val login = File("src/main/kotlin/gg/rsmod/plugins/content/runetek5.plugin.kts").readText()
+        assertTrue("login sends Trade with only when shown", login.contains("AllSettings.tradeOptionShown(player)"))
+        val click = body("toggle")
+        assertTrue(click.contains("312 -> setTradeOption(player, !tradeOptionShown(player))"))
+        assertTrue(src.contains("player.removeOption(TRADE_OPTION_SLOT)") && src.contains("player.sendOption(TRADE_OPTION, TRADE_OPTION_SLOT)"))
+        // The barrier's "Yes, and don't ask again." and the row share FeroxExitWarning.NO_WARNING.
+        val ferox = gg.rsmod.plugins.content.areas.home.FeroxExitWarning
+        assertTrue(ferox.answer(player, 2) && player.attr[ferox.NO_WARNING] == true)
+        assertTrue(body("toggleOn").contains("255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true"))
+    }
+
+    @Test
     fun `the accept trade delay holds the accept click for 3 seconds after a change`() {
         val t = gg.rsmod.plugins.content.mechanics.trading.ACCEPT_TRADE_DELAY_CYCLES
         assertEquals(5, t) // 3 s / 0.6 s

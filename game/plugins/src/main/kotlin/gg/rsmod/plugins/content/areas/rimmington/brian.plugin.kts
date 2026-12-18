@@ -13,9 +13,9 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_TRADEABLES,
 ) {
-    items[0] = ShopItem(Items.STEEL_ARROW, 1500)
-    items[1] = ShopItem(Items.MITHRIL_ARROW, 1000)
-    items[2] = ShopItem(Items.ADAMANT_ARROW, 800)
+    items[0] = ShopItem(Items.STEEL_ARROW, 1500, sellPrice = 12)
+    items[1] = ShopItem(Items.MITHRIL_ARROW, 1000, sellPrice = 32)
+    items[2] = ShopItem(Items.ADAMANT_ARROW, 800, sellPrice = 80)
     items[3] = ShopItem(Items.OAK_SHORTBOW, 4)
     items[4] = ShopItem(Items.OAK_LONGBOW, 4)
     items[5] = ShopItem(Items.WILLOW_SHORTBOW, 3)

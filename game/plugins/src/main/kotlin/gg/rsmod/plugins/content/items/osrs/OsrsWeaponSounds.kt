@@ -33,6 +33,15 @@ object OsrsWeaponSounds {
     val AXE = Category(slash = Sfx.BAXE_SLASH, crush = Sfx.BAXE_CRUSH)
     val PICKAXE = Category(stab = Sfx.HACKSWORD_STAB, crush = Sfx.HACKSWORD_CRUSH)
     val SPEAR = Category(stab = Sfx.STABSWORD_STAB, slash = Sfx.STABSWORD_SLASH, crush = Sfx.STABSWORD_CRUSH)
+
+    /**
+     * HERC-SPEER-GELUID (18-12): OSRS packet captures (donor scimgg src/audio/coreAudioRules.ts:509-541,
+     * ZAMORAKIAN_SPEAR_STYLE_SOUNDS for 11824 and the 22978 entry): the Zamorakian spear swings staff_stab 2562 / 2556 / newstaff 2555,
+     * the Dragon hunter lance staff_stab 2562 / scythe_slash 2524 / newstaff 2555. Plain spears are not in any capture and keep the
+     * xrsps stabsword set above.
+     */
+    val ZAMORAKIAN_SPEAR = Category(stab = Sfx.STAFF_STAB, slash = Sfx.STAFF_CRUSH, crush = Sfx.NEWSTAFF)
+    val LANCE = Category(stab = Sfx.STAFF_STAB, slash = Sfx.SCYTHE_SLASH, crush = Sfx.NEWSTAFF)
     val STAFF = Category(stab = Sfx.STAFF_STAB, crush = Sfx.STAFF_CRUSH)
     val BLUNT = Category(crush = Sfx.WARHAMMER_CRUSH)
     val CLAW = Category(stab = Sfx.HACKSWORD_STAB, slash = Sfx.HACKSWORD_SLASH)
@@ -67,14 +76,16 @@ object OsrsWeaponSounds {
             PICKAXE, Items.BRONZE_PICKAXE, Items.IRON_PICKAXE, Items.STEEL_PICKAXE, Items.MITHRIL_PICKAXE, Items.ADAMANT_PICKAXE,
             Items.RUNE_PICKAXE, Items.DRAGON_PICKAXE, Items.GILDED_DRAGON_PICKAXE,
         )
-        register(SPEAR, Items.DRAGON_HUNTER_LANCE, Items.GILDED_SPEAR, Items.GILDED_HASTA)
+        register(LANCE, Items.DRAGON_HUNTER_LANCE)
+        register(SPEAR, Items.GILDED_SPEAR, Items.GILDED_HASTA)
         register(
             SPEAR,
             Items.BRONZE_SPEAR, Items.IRON_SPEAR, Items.STEEL_SPEAR, Items.BLACK_SPEAR, Items.MITHRIL_SPEAR,
-            Items.ADAMANT_SPEAR, Items.RUNE_SPEAR, Items.DRAGON_SPEAR, Items.ZAMORAKIAN_SPEAR,
+            Items.ADAMANT_SPEAR, Items.RUNE_SPEAR, Items.DRAGON_SPEAR,
             Items.GUTHANS_WARSPEAR, Items.GUTHANS_WARSPEAR_100, Items.GUTHANS_WARSPEAR_75,
             Items.GUTHANS_WARSPEAR_50, Items.GUTHANS_WARSPEAR_25,
         )
+        register(ZAMORAKIAN_SPEAR, Items.ZAMORAKIAN_SPEAR)
         // SPELER-20261212-1 "vesta spear maakt geen geluid" (trace: silent swing weapon=13905 anim=440): its 667 spear sequences 428 / 429 /
         // 440 carry no frame sounds and it has no attack_audio, so it takes the same category sounds as the other spears.
         register(SPEAR, Items.VESTAS_SPEAR, Items.VESTAS_SPEAR_DEG)

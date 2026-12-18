@@ -60,7 +60,7 @@ val drops =
             obj(Items.COINS_995, quantityRange = 20000..50000, slots = 12)
             obj(Items.ANTIPOISON_4_NOTED_5953, quantity = 40, slots = 10)
             obj(Items.RANARR_SEED, quantity = 10, slots = 5)
-            table(Gems.gemTable, slots = 12)
+            table(Gems.gemTable, slots = 12, rolls = 10) // Wiki dropsline Rolls 10 (sapphire 1/170.67 per roll), oldschooljs CorporealBeast.ts add(GemTable, 10, 12)
         }
 
         table("pre_roll") {

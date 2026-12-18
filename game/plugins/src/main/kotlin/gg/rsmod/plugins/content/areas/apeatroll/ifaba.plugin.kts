@@ -17,7 +17,7 @@ create_shop(
     items[2] = ShopItem(Items.ROPE, 8)
     items[3] = ShopItem(Items.BUCKET, 2)
     items[4] = ShopItem(Items.TINDERBOX_590, 2)
-    items[5] = ShopItem(Items.HAMMER, 5)
+    items[5] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
 }
 
 on_npc_option(npc = Npcs.IFABA, option = "talk-to") {
