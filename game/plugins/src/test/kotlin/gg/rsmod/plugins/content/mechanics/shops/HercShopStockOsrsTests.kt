@@ -24,7 +24,8 @@ class HercShopStockOsrsTests {
 
     @Test
     fun `Aubury and the bulk Aemad shop stock the OSRS amounts`() {
-        assertTrue(text("areas/varrock/aubury.plugin.kts").contains("ShopItem(Items.FIRE_RUNE, 5000)"))
+        // n3 WINKELS-OSRS-AFWIJKING adds sellPrice = 4 to the same row (proef ronde 2): only the stock is checked here.
+        assertTrue(Regex("ShopItem\\(Items\\.FIRE_RUNE, 5000[,)]").containsMatchIn(text("areas/varrock/aubury.plugin.kts")))
         val aemad = text("mechanics/shops/bulk_shops.plugin.kts").lines().first { it.contains("BulkShop(\"Aemad's Adventuring Supplies\"") }
         listOf("227 to 500", "1265 to 2", "1759 to 30", "882 to 500", "954 to 20", "970 to 50").forEach { assertTrue(it, aemad.contains(it)) }
     }
