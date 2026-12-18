@@ -188,6 +188,23 @@ class BulkNpcDropTablesTests {
         }
     }
 
+    @Test
+    fun `Possessed Priest drops four potions always and Bat drops bones and wing always`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): OSRS Wiki 'Possessed Priest' + OpenRune possessed_priest.toml:4-18 = Defence (2432),
+        // Attack (2428), Agility (3032), Magic potion(4) (3040) Always, no Strength potion; ours rolled five potions 1/513 each.
+        // OSRS Wiki 'Bat' = Bat bones + Bat wing (7833) Always (ours rolled the wing 1/4).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        val priest = built(1991)
+        assertEquals(setOf(526, 2432, 2428, 3032, 3040), ids(priest.first { it.name == "guaranteed" }).toSet())
+        assertTrue(priest.none { t -> t.name != "guaranteed" && (113 in ids(t) || 2432 in ids(t)) }, "priest still rolls potions")
+        for (npc in listOf(412, 10906, 10907)) {
+            assertEquals(setOf(530, 7833), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "bat $npc always-drops")
+        }
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
