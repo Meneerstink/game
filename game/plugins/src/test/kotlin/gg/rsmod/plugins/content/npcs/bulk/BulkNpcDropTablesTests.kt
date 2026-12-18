@@ -373,6 +373,10 @@ class BulkNpcDropTablesTests {
             assertEquals(setOf(526), ids(b.first { it.name == "guaranteed" }).toSet(), "guard $npc always-drops")
             assertTrue(995 in ids(b.first { it.name == "main" }), "guard $npc still rolls coins in main")
         }
+        // Gorak claws 1/3 on its own roll (OSRS Wiki Gorak, Gems and Full tables) for the Gorak plane and God Wars goraks.
+        for (npc in listOf(4418, 6218)) {
+            assertTrue(built(npc).any { it.name?.startsWith("tertiary") == true && 9016 in ids(it) }, "gorak $npc claws roll")
+        }
     }
 
     companion object {
