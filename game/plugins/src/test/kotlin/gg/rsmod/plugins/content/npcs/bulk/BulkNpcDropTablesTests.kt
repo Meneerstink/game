@@ -392,9 +392,9 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(1456, 1457, 1458)) assertEquals(setOf(3179), always(npc), "monkey archer $npc small ninja bones")
         assertEquals(setOf(3181), always(1459), "monkey guard gorilla bones")
         assertEquals(setOf(3182), always(1460), "bearded monkey guard bearded gorilla bones")
-        for (npc in listOf(1465, 1466)) assertEquals(setOf(3186, 7854), always(npc), "large monkey zombie $npc")
-        assertEquals(setOf(3185, 7854), always(1467), "small monkey zombie")
-        for (npc in listOf(132, 4344)) assertEquals(setOf(3183, 3166, 7854), always(npc), "monkey $npc bones, corpse, paw")
+        for (npc in listOf(1465, 1466)) assertEquals(setOf(3186), always(npc), "large monkey zombie $npc")
+        assertEquals(setOf(3185), always(1467), "small monkey zombie")
+        for (npc in listOf(132, 4344)) assertEquals(setOf(3183, 3166), always(npc), "monkey $npc bones, corpse (paw: RAGBONE-BOTTEN-ZONDER-QUEST)")
     }
 
     @Test
