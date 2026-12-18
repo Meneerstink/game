@@ -562,9 +562,12 @@ object DeathsOfficeInterfaceImportTool {
             graphic(CLOSE, w - 26 - 3, 6, 26, 23, WINDOW, sprite(535), ops = listOf("Close"))
         }
 
-        /** OSRS v2 stone button: tradebacking plus the eight 9 px border pieces of [firstPiece] (0-3 corners, 4-7 edges). */
-        fun stoneButton(firstId: Int, w: Int, h: Int, parent: Int, firstPiece: Int) {
-            graphic(firstId, 1, 1, w - 2, h - 2, parent, sprite(297), tiling = true)
+        /**
+         * OSRS v2 stone button: tradebacking plus the eight 9 px border pieces of [firstPiece] (0-3 corners, 4-7 edges). OSRS
+         * v2_stone_button_in_filled uses [backing] 897 (tradebacking_dark) with the _in pieces.
+         */
+        fun stoneButton(firstId: Int, w: Int, h: Int, parent: Int, firstPiece: Int, backing: Int = 297) {
+            graphic(firstId, 1, 1, w - 2, h - 2, parent, sprite(backing), tiling = true)
             graphic(firstId + 1, 0, 0, 9, 9, parent, sprite(firstPiece), tiling = true)
             graphic(firstId + 2, w - 9, 0, 9, 9, parent, sprite(firstPiece + 1), tiling = true)
             graphic(firstId + 3, 0, h - 9, 9, 9, parent, sprite(firstPiece + 2), tiling = true)
