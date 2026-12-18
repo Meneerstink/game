@@ -414,6 +414,78 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(131, 3783, 753)) assertEquals(setOf(526), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "npc $npc bones")
     }
 
+    @Test
+    fun `kopje 7 spawned npcs get their OSRS wiki or void donor table`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): Ice troll runt/male/female (Wiki Variant 1), Elite Black Knight, Elite Dark Warrior/Ranger/Mage,
+        // City guard (Wiki), Tarn's Lair + Ullek skeletons (void drop_table "skeleton" = bones), Lumbridge Catacombs skeleton 7921
+        // (void skeleton_catacombs_secondary) and Mourner 371 (void "mourner" = the existing lvl 11 mourner row 347).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull {
+                (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id
+                    ?: (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop)?.item?.id
+            }
+        fun shape(npc: Int) = built(npc).map { t -> t.name to t.entries.size }
+        fun named(npc: Int, name: String) = ids(built(npc).first { it.name == name }).toSet()
+        for (npc in listOf(5521, 5522, 5523, 5525, 5526, 5527)) {
+            assertEquals(shape(5521), shape(npc), "ice troll $npc")
+            assertEquals(setOf(532), named(npc, "guaranteed"))
+            assertTrue(named(npc, "main").containsAll(setOf(1357, 3122, 1201, 1347, 5304, 25380, 563)), "ice troll $npc main")
+            assertTrue(named(npc, "tertiary_0").single() in setOf(10810, 10811), "ice troll $npc arctic pine logs")
+        }
+        assertTrue(named(8324, "main").containsAll(setOf(9193, 1615, 9194, 2878)), "elite black knight")
+        for (npc in listOf(8312, 8316, 8320)) assertEquals(setOf(379, 143, 149, 161, 2327, 995, 1643), named(npc, "main"), "elite dark $npc")
+        assertEquals(setOf(532), named(862, "guaranteed")); assertTrue(5304 in named(862, "main"), "city guard seeds")
+        for (npc in listOf(5387, 5388, 5389, 5390, 5391, 6764, 6765, 6766, 6767, 6768)) {
+            assertEquals(listOf("guaranteed"), built(npc).filter { it.entries.isNotEmpty() }.map { it.name }, "skeleton $npc bones only")
+            assertEquals(setOf(526), named(npc, "guaranteed"))
+        }
+        assertTrue(named(7921, "main").containsAll(setOf(15592, 1718, 19830, 1381)), "catacombs skeleton")
+        assertEquals(shape(347), shape(371), "mourner 371")
+    }
+
+    @Test
+    fun `TzHaar Hur Xil Ket and Giant lobster match the OSRS Wiki kill table`() {
+        // DROPS-OSRS-DIFF-REST2 kopje 7 (18-12): OSRS Wiki kill tables (dropsline 16-12). TzHaar-Hur = the level-74 kill block only
+        // (the 182/195 Tokkul block is its pickpocket table, which had been mixed in: gems 4-11x too often); Xil Tokkul 1-32 72/128
+        // (ours 1-59 1/8); Ket 'Level 149' had no Tokkul at all. Giant lobster Dead sea slug 1/128 (ours 1/64).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun mainSlots(npc: Int, item: Int): Int {
+            val main = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().first { it.name == "main" }
+            var previous = 0
+            var slots = 0
+            main.entries.forEach { e ->
+                val id =
+                    when (val d = e.drop) {
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> d.item.id
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop -> d.item.id
+                        else -> -1
+                    }
+                if (id == item) slots += e.index - previous
+                previous = e.index
+            }
+            return slots
+        }
+        val m = BulkNpcDropTables.MAIN_SCALE
+        for (npc in listOf(2600, 2601, 2602, 2603, 7767, 7768, 7769)) {
+            assertEquals(50000 * m, mainSlots(npc, 6529), "tzhaar-hur $npc tokkul 64/128")
+            assertEquals(6250 * m, mainSlots(npc, 1931), "tzhaar-hur $npc pot 8/128")
+            assertEquals(781 * m, mainSlots(npc, 1623), "tzhaar-hur $npc sapphire 16/2048")
+            assertEquals(49 * m, mainSlots(npc, 1617), "tzhaar-hur $npc diamond 1/2048")
+        }
+        for (npc in 2605..2609) {
+            assertEquals(56250 * m, mainSlots(npc, 6529), "tzhaar-xil $npc tokkul 72/128")
+            assertEquals(195 * m, mainSlots(npc, 1617), "tzhaar-xil $npc diamond 1/512")
+            assertEquals(293 * m, mainSlots(npc, 6568), "tzhaar-xil $npc obsidian cape 6/2048")
+        }
+        for (npc in listOf(2611, 2614, 2615, 2616)) {
+            assertEquals(31250 * m, mainSlots(npc, 6529), "tzhaar-ket $npc tokkul 160/512")
+            assertEquals(1562 * m, mainSlots(npc, 1621), "tzhaar-ket $npc emerald 8/512")
+        }
+        assertEquals(781 * m, mainSlots(1693, 9683), "giant lobster dead sea slug 1/128")
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }

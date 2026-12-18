@@ -803,6 +803,9 @@ class NewPlayerFoundationTests {
         val tables = com.google.gson.JsonParser().parse(File("../../data/cfg/npcs/drop-tables.json").readText()).asJsonArray
             .map { it.asJsonObject }.associateBy { it.get("id").asInt }
         val problems = mutableListOf<String>()
+        // DROPS-OSRS-DIFF-REST2 (18-12, lead ok): foes whose OSRS drop table really has the step's item (OSRS Wiki dropsline 16-12):
+        // Ice Queen 795 -> Ice gloves 1580 'Always' (Heroes' Quest), Gorak 4418/6218 -> Gorak claws 9016 1/3 (Gorak#Gems + #Full, Fairy Tale II).
+        val osrsDrops = setOf(795 to 1580, 4418 to 9016, 6218 to 9016)
         FoundationQuests.SHORT.forEach { quest ->
             quest.steps.forEach { step ->
                 val fight = step.fight ?: return@forEach
@@ -812,7 +815,7 @@ class NewPlayerFoundationTests {
                     listOf("guaranteed", "main", "tertiary").forEach { part ->
                         table.getAsJsonArray(part)?.forEach { e ->
                             val item = e.asJsonObject.get("item")?.asInt
-                            if (item != null && item in handed) problems += "${quest.name}: foe $foe drops item $item ($part) that the step hands out"
+                            if (item != null && item in handed && (foe to item) !in osrsDrops) problems += "${quest.name}: foe $foe drops item $item ($part) that the step hands out"
                         }
                     }
                 }
