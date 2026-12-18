@@ -7,7 +7,6 @@ import gg.rsmod.plugins.content.combat.isBeingAttacked
 import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
 
 val SEARCH_FOR_PATH_TIMER = NpcRandomWalk.TIMER
-val SEARCH_FOR_PATH_DELAY = NpcRandomWalk.DELAY
 
 on_global_npc_spawn {
     // Owner 2026-09-18: "all guards we have in our rsps in a safezone need to be able to roam! max
@@ -17,7 +16,7 @@ on_global_npc_spawn {
         npc.walkRadius = CityGuards.PATROL_RADIUS
     }
     if (npc.walkRadius > 0) {
-        npc.timers[SEARCH_FOR_PATH_TIMER] = world.random(SEARCH_FOR_PATH_DELAY)
+        npc.timers[SEARCH_FOR_PATH_TIMER] = NpcRandomWalk.nextDelay { world.random(it) }
     }
 }
 
@@ -54,5 +53,5 @@ on_timer(SEARCH_FOR_PATH_TIMER) {
         }
     }
 
-    npc.timers[SEARCH_FOR_PATH_TIMER] = world.random(SEARCH_FOR_PATH_DELAY)
+    npc.timers[SEARCH_FOR_PATH_TIMER] = NpcRandomWalk.nextDelay { world.random(it) }
 }
