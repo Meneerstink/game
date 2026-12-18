@@ -233,6 +233,10 @@ object DeadmanEmblem {
         val victimTier = lostTiers.maxOrNull() ?: 0
         if (result.suspicious.isNotEmpty()) {
             EmblemLog.write("SUSPICIOUS", victim, "killer" to (killer?.username ?: "-"), "victim" to victim.username, "risk" to risk, "verdict" to verdict.name, "notes" to result.suspicious.joinToString("; "), "area" to area(victim))
+            // AC/01: kill farming is flagged for the moderators (ActivityLog + red staff line), not only in the emblem log.
+            if (killer != null) {
+                gg.rsmod.game.service.world.StaffAlerts.world.suspiciousKill(world, killer.username, victim.username, verdict.name, result.suspicious.joinToString("; "))
+            }
         }
         if (killer != null) {
             gg.rsmod.plugins.content.mechanics.deadman.BloodMoney.onJudgedKill(killer, victim, verdict)
