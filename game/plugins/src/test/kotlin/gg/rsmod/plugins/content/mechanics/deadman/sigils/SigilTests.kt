@@ -515,13 +515,9 @@ class SigilTests {
         Sigils.reconcile(player)
 
         assertEquals(Sigil.THE_FERAL_FIGHTER.attunedId, bank[0]?.id)
-        assertEquals(
-            listOf(
-                AttunedSigilsUi.Row(Sigil.CONSISTENCY, AttunedSigilsUi.RowAction.UNATTUNE),
-                AttunedSigilsUi.Row(Sigil.RESILIENCE, AttunedSigilsUi.RowAction.ATTUNE),
-            ),
-            AttunedSigilsUi.rows(player),
-        )
+        assertFalse(Sigils.mayClaimStart(player))
+        assertTrue(AttunedSigilsUi.choices(player).isEmpty(), "no second free choice")
+        assertEquals(listOf(Sigil.CONSISTENCY), Sigils.attuned(player))
     }
 
     @Test
@@ -714,103 +710,138 @@ class SigilTests {
     }
 
     @Test
-    fun `window shows only the 3 attuned sigils when all slots are full (SPELER-20261205-6)`() {
+    fun `window slots show the attuned sigils and no free choice once it is claimed (SIGIL-1OP1-OSRS)`() {
         val player = newPlayer()
         every { player.bank } returns container(100)
         player.attr[Sigils.START_CHOSEN] = true
         val three = listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.ARCANE_SWIFTNESS)
         player.attr[Sigils.ATTUNED] = three.joinToString(",") { it.number.toString() }
         player.bank[0] = Item(Sigil.RESILIENCE.unattunedId)
-        player.bank[1] = Item(Sigil.DEFT_STRIKES.unattunedId)
-        assertEquals(three, AttunedSigilsUi.rows(player).map { it.sigil })
-        assertTrue(AttunedSigilsUi.rows(player).all { it.action == AttunedSigilsUi.RowAction.UNATTUNE })
-        // A free slot: the sigils in the INVENTORY follow with Select; the bank ones never show (SPELER-20261206-4, owner 06-12
-        // 'hij hoort alleen de sigils te laten zien die je in je inventory hebt').
-        player.attr[Sigils.ATTUNED] = three.take(2).joinToString(",") { it.number.toString() }
-        assertEquals(listOf(Sigil.FINALITY, Sigil.CONSISTENCY), AttunedSigilsUi.rows(player).map { it.sigil })
         player.inventory[5] = Item(Sigil.PRECISION.unattunedId)
-        assertEquals(listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.PRECISION), AttunedSigilsUi.rows(player).map { it.sigil })
+        assertEquals(three, (0 until 3).map { AttunedSigilsUi.sigilAt(player, it) })
+        assertTrue(AttunedSigilsUi.choices(player).isEmpty(), "like OSRS: no top box once the free sigil is claimed")
+        player.attr[Sigils.ATTUNED] = three.take(2).joinToString(",") { it.number.toString() }
+        assertEquals(three.take(2) + null, (0 until 3).map { AttunedSigilsUi.sigilAt(player, it) }, "owned sigils never fill a slot")
     }
 
     @Test
-    fun `3 sigils always fit the list without a scrollbar, long texts cut (SPELER-20261206-2)`() {
-        val lines = AttunedSigilsUi::rowHeight
-        // Three of the longest texts (7 lines each at the full width): every row gets a third, none scrolls.
-        val long = AttunedSigilsUi.lineBudget(listOf(7, 6, 6))
-        assertTrue(long.sumOf { lines(it) } <= gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.LIST_H, "3 long rows fit: ${'$'}long")
-        assertTrue(long.all { it >= 3 }, "each still shows 3 lines: ${'$'}long")
-        // A short text keeps all its lines and gives the rest to the long ones.
-        val mixed = AttunedSigilsUi.lineBudget(listOf(1, 7, 6))
-        assertEquals(1, mixed[0])
-        assertTrue(mixed.sumOf { lines(it) } <= gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.LIST_H)
-        assertTrue(mixed[1] >= 4, "the long rows get the room of the short one: ${'$'}mixed")
-        // Texts that fit stay whole; more than 3 rows (a free slot, many sigils) keep every line and may scroll.
-        assertEquals(listOf(1, 2, 2), AttunedSigilsUi.lineBudget(listOf(1, 2, 2)))
-        assertEquals(listOf(7, 7, 7, 7), AttunedSigilsUi.lineBudget(listOf(7, 7, 7, 7)))
+    fun `the free choice block shows the 3 start sigils until one is claimed, also with 3 attuned (SIGIL-1OP1-OSRS)`() {
+        val player = newPlayer()
+        every { player.bank } returns container(100)
+        val three = listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.ARCANE_SWIFTNESS)
+        player.attr[Sigils.ATTUNED] = three.joinToString(",") { it.number.toString() }
+        assertTrue(Sigils.mayClaimStart(player))
+        assertEquals(Sigils.START_CHOICES, AttunedSigilsUi.choices(player))
+        assertEquals(three, (0 until 3).map { AttunedSigilsUi.sigilAt(player, it) })
+        player.attr[Sigils.START_CHOSEN] = true
+        assertTrue(AttunedSigilsUi.choices(player).isEmpty())
+    }
+
+    @Test
+    fun `the window texts are the OSRS ones (deadman_sigils buildoffer and buildslot)`() {
+        val s = Sigil.FINALITY
+        val kind = AttunedSigilsUi.kindName(s)
+        assertTrue(kind in setOf("Combat", "Skilling", "Utility"), kind)
+        assertEquals("$kind: <col=ffb83f>${s.label}</col>", AttunedSigilsUi.title(s))
+        assertEquals(
+            "Type: <col=ffb83f>$kind</col><br>Tier: <col=ffb83f>${s.tier}</col><br><br>${SigilTexts.of(s)}",
+            AttunedSigilsUi.slotText(s),
+        )
+        assertEquals("<col=9f9f9f>Empty slot</col>", AttunedSigilsUi.slotName(null))
+        assertEquals(
+            "<col=9f9f9f>You can attune 3 of sigils to give you various advantages.</col>",
+            AttunedSigilsUi.slotText(null),
+        )
+        assertEquals(s.label, AttunedSigilsUi.slotName(s))
+        val a = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool
+        assertEquals(a.FILL_EMPTY, AttunedSigilsUi.fill(null))
+        assertEquals(a.FILL_COMBAT, AttunedSigilsUi.fill(Sigil.values().first { it.kind == Sigil.Kind.COMBAT }))
+        assertEquals(a.FILL_SKILLING, AttunedSigilsUi.fill(Sigil.values().first { it.kind == Sigil.Kind.SKILLING }))
+        assertEquals(a.FILL_UTILITY, AttunedSigilsUi.fill(Sigil.values().first { it.kind == Sigil.Kind.UTILITY }))
+    }
+
+    @Test
+    fun `the window grows like OSRS applysize - 320 minimum, the frame minus 8 at most, free choices at most 160 (SIGIL-1OP1-OSRS)`() {
+        val a = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
+        val one = AttunedSigilsUi.Lines { _, _, _ -> 1 }
+        val empty = listOf<Sigil?>(null, null, null)
+        // No free choice, short texts: the OSRS 504 x 320 window, the slot box from y 40 to the bottom.
+        val plain = AttunedSigilsUi.layout(emptyList(), empty, AttunedSigilsUi.FIXED_PARENT_H, one)
+        assertEquals(0, plain.offerBox)
+        assertEquals(a.WIN_H, plain.windowHeight)
+        assertEquals(a.BOX_Y, plain.attunedY)
+        assertEquals(a.WIN_H - 50, plain.attunedHeight)
+        assertTrue(plain.slotContent <= plain.listHeight, "no scrollbar: ${plain.slotContent} in ${plain.listHeight}")
+        // The free choices on top: three rows (title 21 + effect 22), the window grows to the fixed frame minus 8.
+        val offer = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, AttunedSigilsUi.FIXED_PARENT_H, one)
+        assertEquals(listOf(28, 71, 114), offer.choices.map { it.y })
+        assertTrue(offer.choices.all { it.height == 43 && it.titleHeight == 21 && it.textHeight == 22 })
+        assertEquals(28 + 3 * 43 + 2, offer.offerBox)
+        assertEquals(AttunedSigilsUi.FIXED_PARENT_H - 8, offer.windowHeight)
+        assertEquals(a.BOX_Y + offer.offerBox + 3, offer.attunedY)
+        assertEquals(offer.windowHeight - 50 - offer.offerBox - 3, offer.attunedHeight)
+        // Resizable with room: the window takes what it needs, no scrolling.
+        val big = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, 1000, one)
+        assertEquals(offer.slotContent + 50 + offer.offerBox + 3 + 4, big.windowHeight)
+        assertTrue(big.slotContent <= big.listHeight)
+        // Long texts: the choice box stops at 160 and scrolls; a short choice row is at least 32 high.
+        val long = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, 1000, AttunedSigilsUi.Lines { _, _, _ -> 6 })
+        assertEquals(a.OFF_MAX, long.offerBox)
+        assertTrue(long.offerContent > long.offerBox)
+        assertTrue(long.windowHeight <= a.WIN_H_MAX)
+        val tiny = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, 1000, AttunedSigilsUi.Lines { _, _, _ -> 0 })
+        assertTrue(tiny.choices.all { it.height == a.CHOICE_H_MIN }, "${tiny.choices}")
+        // A fixed frame never gets a taller window, the slots scroll instead.
+        val tall = AttunedSigilsUi.layout(emptyList(), empty, AttunedSigilsUi.FIXED_PARENT_H, AttunedSigilsUi.Lines { _, _, _ -> 12 })
+        assertEquals(AttunedSigilsUi.FIXED_PARENT_H - 8, tall.windowHeight)
+        assertTrue(tall.slotContent > tall.listHeight && tall.slotHeight == tall.slotContent)
+    }
+
+    @Test
+    fun `a slot text counts every br as a new line like OSRS paraheight, so Type never slides over the name (SIGIL-1OP1-OSRS)`() {
+        // "Type<br>Tier<br><br>effect": 3 lines + the effect's own wrapped lines (here 4), not one wrapped run.
+        val hunter = Sigil.values().first { it.kind == Sigil.Kind.SKILLING }
+        val text = AttunedSigilsUi.slotText(hunter)
+        assertEquals(3 + 4, AttunedSigilsUi.paraheight(text) { if (it.startsWith("Type") || it.startsWith("Tier")) 1 else 4 })
+        assertEquals(1, AttunedSigilsUi.paraheight("") { 99 })
+        assertEquals(3, AttunedSigilsUi.paraheight("a<br><br>b") { 1 })
     }
 
     @Test
     fun `the Attuned Sigils window has the OSRS size 504 x 320 and its parts fit inside (INTERFACES-OSRS-GROOTTE 28)`() {
         val a = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
-        assertEquals(504 to 320, a.WIN_W to a.WIN_H, "OpenRS2 2686 interface 719:1")
-        assertTrue(a.LIST_Y + a.LIST_H < a.SLOTS_Y && a.SLOTS_Y + a.SLOTS_H <= a.WIN_H - 6, "list and slot row inside the frame")
-        assertTrue(a.IN_X + a.IN_W < a.BAR_X && a.BAR_X + 16 <= a.WIN_W - 8, "content and scrollbar inside the frame")
-        assertTrue(a.colX(2) + a.COL_W <= a.IN_W, "three slot columns fit")
-        assertTrue(a.CROSS_Y + a.CROSS <= a.SLOTS_H && a.PICTURE_Y + a.PICTURE_H <= a.SLOTS_H, "the slot picture fits the slot row")
+        assertEquals(504 to 320, a.WIN_W to a.WIN_H, "OSRS interface 719 deadman_sigils")
+        assertEquals(a.WIN_W - 10, a.BOX_X + a.BOX_W, "the thinboxes end 10 from the right")
+        assertEquals(376, a.BTN_X, "the Select button sits where OSRS puts it")
+        assertTrue(a.BTN_X + a.BTN_W <= a.OFF_LIST_W, "the button fits the choice list")
+        assertTrue(a.OFF_LIST_X + a.OFF_LIST_W <= a.BAR_X, "choice list left of its scrollbar")
+        assertEquals(listOf(0, 155, 310), (0 until 3).map { a.slotX(it) })
+        assertTrue(a.slotX(2) + a.SLOT_W <= a.ATT_LIST_W, "three slots fit")
+        assertTrue(a.PICTURE_Y + a.PICTURE <= a.NAME_Y && a.CROSS <= a.PICTURE, "picture above the name")
+        assertEquals(127, a.COUNT)
+        assertTrue(a.slot(2) + a.SLOT_STRIDE <= a.COUNT && a.choice(2) + a.CHOICE_STRIDE <= a.ATT_BOX, "no id overlaps")
     }
 
     @Test
-    fun `3 of 3 attuned shows only those 3 even before the free start sigil is claimed (SPELER-20261205-6 T4 FAIL GPT-B)`() {
-        val player = newPlayer()
-        every { player.bank } returns container(100)
-        // A fresh player (free sigil not claimed) who attuned three bought sigils.
-        val three = listOf(Sigil.FINALITY, Sigil.CONSISTENCY, Sigil.ARCANE_SWIFTNESS)
-        player.attr[Sigils.ATTUNED] = three.joinToString(",") { it.number.toString() }
-        assertTrue(Sigils.mayClaimStart(player))
-        assertEquals(three, AttunedSigilsUi.rows(player).map { it.sigil })
-        assertTrue(AttunedSigilsUi.rows(player).all { it.action == AttunedSigilsUi.RowAction.UNATTUNE })
-        // A free slot: the attuned ones first, then the free start choices with Select.
-        player.attr[Sigils.ATTUNED] = three.take(1).joinToString(",") { it.number.toString() }
-        val rows = AttunedSigilsUi.rows(player)
-        assertEquals(listOf(Sigil.FINALITY) + Sigils.START_CHOICES, rows.map { it.sigil })
-        assertEquals(AttunedSigilsUi.RowAction.UNATTUNE, rows[0].action)
-        assertTrue(rows.drop(1).all { it.action == AttunedSigilsUi.RowAction.SELECT })
-        // SPELER-20261205-6/04: owned sigils show too (before the start choices), not hidden by the unclaimed free choice.
-        player.inventory[4] = Item(Sigil.ENHANCED_HARVEST.unattunedId)
-        val withOwned = AttunedSigilsUi.rows(player)
-        assertEquals(listOf(Sigil.FINALITY, Sigil.ENHANCED_HARVEST) + Sigils.START_CHOICES, withOwned.map { it.sigil })
-        assertEquals(AttunedSigilsUi.RowAction.ATTUNE, withOwned[1].action)
-    }
-
-    @Test
-    fun `window rows say Select and Unselect and work for sigils in the bank (SPELER-20261204-9-10-11)`() {
+    fun `sigils kept in the bank attune and unattune in their own bank slot (SPELER-20261204-9-10-11)`() {
         val player = newPlayer()
         every { player.bank } returns container(100)
         player.attr[Sigils.START_CHOSEN] = true
         player.inventory[0] = Item(Sigil.RESILIENCE.unattunedId)
         player.bank[3] = Item(Sigil.CONSISTENCY.unattunedId)
-        // SPELER-20261206-4: only the inventory sigil is a Select row; the bank one is still attunable through its item (Use on bank).
+        // SPELER-20261206-4: only the inventory sigil counts as owned; the bank one is still attunable through its item.
         assertEquals(listOf(Sigil.RESILIENCE), Sigils.owned(player))
-        val before = AttunedSigilsUi.rows(player)
-        assertEquals(listOf(AttunedSigilsUi.RowAction.ATTUNE), before.map { it.action })
-        assertTrue(before.all { AttunedSigilsUi.buttonText(it.action) == "Select" }, "never 'Attune' on the button")
         // Not in a bank: refused, nothing changes.
         assertEquals(Sigils.Result.NOT_AT_BANK, Sigils.attuneOwned(player, Sigil.CONSISTENCY, atBank = false))
         assertEquals(Sigil.CONSISTENCY.unattunedId, player.bank[3]?.id)
-        // Select on a sigil kept in the bank attunes it in its own bank slot.
-        assertEquals(Sigils.Result.OK, AttunedSigilsUi.attune(player, Sigil.CONSISTENCY, atBank = true))
+        assertEquals(Sigils.Result.OK, Sigils.attuneOwned(player, Sigil.CONSISTENCY, atBank = true))
         assertEquals(Sigil.CONSISTENCY.attunedId, player.bank[3]?.id)
         assertEquals(listOf(Sigil.CONSISTENCY), Sigils.attuned(player))
-        val after = AttunedSigilsUi.rows(player)
-        assertEquals(Sigil.CONSISTENCY, after[0].sigil)
-        assertEquals("Unselect", AttunedSigilsUi.buttonText(after[0].action))
-        assertEquals(Sigil.RESILIENCE, after[1].sigil)
-        assertEquals("Select", AttunedSigilsUi.buttonText(after[1].action))
         assertEquals(Sigil.CONSISTENCY, AttunedSigilsUi.sigilAt(player, 0), "slot 1 shows it right away")
-        // Unselect from the bank puts the unattuned item back in the same slot.
-        assertEquals(Sigils.Result.OK, AttunedSigilsUi.unattune(player, Sigil.CONSISTENCY, atBank = true))
+        assertEquals(Sigils.Result.OK, Sigils.unattuneOwned(player, Sigil.CONSISTENCY, atBank = true))
         assertEquals(Sigil.CONSISTENCY.unattunedId, player.bank[3]?.id)
         assertTrue(Sigils.attuned(player).isEmpty())
+        assertNull(AttunedSigilsUi.sigilAt(player, 0))
         // A sigil that is gone: no change, an answer.
         assertEquals(Sigils.Result.ITEM_CHANGED, Sigils.attuneOwned(player, Sigil.PRECISION, atBank = true))
     }

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
+import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool
 import gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
@@ -7,54 +8,152 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
-import gg.rsmod.plugins.api.ext.setComponentItem
 import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.content.quests.tab.N108Ui
 
 /**
- * SIGIL-VENSTER-OSRS (owner 04-12: "dit is hoe de sigil gui eruit moet zien", his photo of the OSRS window in video B0aty
- * 1cCnKkMGLPc 2:58, work/claude-scripts/bewijs/dmm-video-0412): the "Attuned Sigils" window as OSRS draws it.
+ * SIGIL-1OP1-OSRS (owner 18-12 'ja 1 op 1 overnemen', his picture = the OSRS newspost of 16-08-2023, SigilInterface.png): the
+ * "Attuned Sigils" window exactly as OSRS draws it - the OSRS source, interface 719 deadman_sigils and its scripts
+ * [proc,deadman_sigils_draw|buildoffer|buildslot|applysize] (import-source/donors/github-2811/Joshua-F_osrs-dumps, rev 243).
  *
- * Top: a scrolling list, one row per sigil - item icon, orange "Combat: Sigil of X", the effect text ([SigilTexts]) and a stone
- * button. While the player may still claim the free starting sigil the rows are the three [Sigils.START_CHOICES] with a green
- * "Select" (OSRS: "You are eligible to receive a free Sigil. Click the Sigils button on the Worn Items side-panel to open the menu.");
- * after that (agent choice 04-12, no OSRS source for this state - owner to review) the rows are the player's attuned sigils with
- * "Unselect" and then every other sigil in the player's inventory with "Select" (not the bank: SPELER-20261206-4) (owner ::bug 04-12 19:53, SPELER-20261204-11:
- * "in sigil gui zie ik attune dit moet zijn select of unselect"); both follow the item options' rules (in a bank, not skulled) and
- * redraw the window at once (SPELER-20261204-10). One grey line when the player owns no sigil.
- * Bottom: "Slot 1/2/3" with the big red cross of an empty slot, or the sigil's picture and name. Layout: [AttunedSigilsInterfaceImportTool].
+ * Top, only while the free sigil can be claimed ([Sigils.mayClaimStart]): "First, choose a free sigil:" with the three
+ * [Sigils.START_CHOICES], each with a stone "Select" button (at most 160 high, then it scrolls). Bottom: "Slot 1/2/3" - the sigil's
+ * skull with its icon, its name and "Type / Tier / effect", or the red cross, "Empty slot" and the grey line of an empty slot. Like
+ * OSRS the window itself never attunes or unattunes: that is the sigil item's own option (in a bank). Layout ids and pixels:
+ * [AttunedSigilsInterfaceImportTool.AS]; the server places and sizes what OSRS creates with cc_create.
  */
 object AttunedSigilsUi {
     const val INTERFACE_ID = AttunedSigilsInterfaceImportTool.INTERFACE_ID
 
     private const val EVENTS_OP1 = 0x2
-    private const val P11 = "p11_full"
-    private const val P12 = "p12_full"
-    const val EMPTY_TEXT = "Look out for sigils as you explore the world. You can attune 3 of them to give you various advantages."
-    const val EMPTY_HINT = "Select a sigil here while you are safely in a bank."
+    const val P11 = "p11_full"
+    const val P12 = "p12_full"
+    const val EMPTY_NAME = "<col=9f9f9f>Empty slot</col>"
 
-    /** What a list row offers: SELECT = claim the free sigil, ATTUNE = "Select" an owned sigil, UNATTUNE = "Unselect". */
-    enum class RowAction { SELECT, ATTUNE, UNATTUNE }
+    /** OSRS, literally (also its "3 of sigils"). */
+    const val EMPTY_TEXT = "<col=9f9f9f>You can attune 3 of sigils to give you various advantages.</col>"
+    const val TITLE_LINE = "First, choose a free sigil:"
 
-    /** The button text of a row, as the OSRS window writes it. */
-    fun buttonText(action: RowAction): String = if (action == RowAction.UNATTUNE) "Unselect" else "Select"
+    /** The game frame's height in fixed mode (OSRS applysize: 334 without a parent). */
+    const val FIXED_PARENT_H = 334
 
-    data class Row(val sigil: Sigil, val action: RowAction)
+    /** Paragraph lines of [text] in [font] at [width] (OSRS paraheight). */
+    fun interface Lines {
+        fun of(
+            font: String,
+            text: String,
+            width: Int,
+        ): Int
+    }
+
+    data class ChoiceRow(val y: Int, val height: Int, val titleHeight: Int, val textHeight: Int)
+
+    data class Layout(
+        /** 0 = no free choice: the top box is hidden. Else the top box height (at most [AS.OFF_MAX]). */
+        val offerBox: Int,
+        /** The full height of the free-choice list (it scrolls when it is more than [offerBox] - 4). */
+        val offerContent: Int,
+        val choices: List<ChoiceRow>,
+        val windowHeight: Int,
+        /** The top of the slot box inside the window. */
+        val attunedY: Int,
+        val attunedHeight: Int,
+        val nameHeight: Int,
+        val textHeights: List<Int>,
+        /** The slots' content height (OSRS $int27); it scrolls when it is more than [listHeight]. */
+        val slotContent: Int,
+    ) {
+        val listHeight: Int get() = attunedHeight - 4
+        val slotHeight: Int get() = maxOf(listHeight, slotContent)
+    }
 
     fun isOpen(player: Player) = player.interfaces.isVisible(INTERFACE_ID)
 
+    /** The free choices the window offers (OSRS varbits if1-3): the three start sigils until one is claimed. */
+    fun choices(player: Player): List<Sigil> = if (Sigils.mayClaimStart(player)) Sigils.START_CHOICES else emptyList()
+
+    /** The sigil in window slot [slot] (0-2), or null for an empty slot. */
+    fun sigilAt(
+        player: Player,
+        slot: Int,
+    ): Sigil? = Sigils.attuned(player).getOrNull(slot)
+
+    /** OSRS enum_4041: 1 Combat, 2 Skilling, the rest Utility. */
+    fun kindName(sigil: Sigil): String = sigil.kind.name.lowercase().replaceFirstChar { it.uppercase() }
+
+    /** The choice title, as OSRS writes it: "Combat: <col=ffb83f>Sigil of the Ruthless Ranger</col>". */
+    fun title(sigil: Sigil): String = "${kindName(sigil)}: <col=ffb83f>${sigil.label}</col>"
+
+    /** The text under a filled slot's name (OSRS buildslot). */
+    fun slotText(sigil: Sigil?): String =
+        if (sigil == null) {
+            EMPTY_TEXT
+        } else {
+            "Type: <col=ffb83f>${kindName(sigil)}</col><br>Tier: <col=ffb83f>${sigil.tier}</col><br><br>${SigilTexts.of(sigil)}"
+        }
+
+    fun slotName(sigil: Sigil?): String = sigil?.label ?: EMPTY_NAME
+
+    /**
+     * OSRS paraheight: every `<br>` starts a new line (an empty one counts too) and each part wraps on its own.
+     * N108Ui.lines drops `<br>` with the other tags, so "Type ...<br>Tier ...<br><br>effect" was measured as one wrapped
+     * run: the slot text box came out too low and the centred text slid up over the sigil's name (photo 6, slot 2).
+     */
+    fun paraheight(
+        text: String,
+        wrapped: (String) -> Int,
+    ): Int = text.split("<br>").sumOf { if (it.isEmpty()) 1 else wrapped(it) }
+
+    /** The frame height the window may grow to: the game frame minus 8 (OSRS applysize), 800 at most. */
+    fun parentHeight(player: Player): Int {
+        if (!player.interfaces.displayMode.isResizable()) return FIXED_PARENT_H
+        return (player as? Client)?.clientHeight?.takeIf { it > FIXED_PARENT_H } ?: FIXED_PARENT_H
+    }
+
+    /** The OSRS sizes: deadman_sigils_draw + buildoffer + buildslot + applysize. */
+    fun layout(
+        choices: List<Sigil>,
+        slots: List<Sigil?>,
+        parentHeight: Int,
+        lines: Lines,
+    ): Layout {
+        var y = 0
+        var offerBox = 0
+        var offerContent = 0
+        val rows = mutableListOf<ChoiceRow>()
+        if (choices.isNotEmpty()) {
+            y = 3 + 25
+            for (sigil in choices) {
+                val titleH = 9 + 12 * lines.of(P12, title(sigil), AS.TEXT_W)
+                var textH = 12 + 10 * lines.of(P11, SigilTexts.of(sigil), AS.TEXT_W)
+                var h = titleH + textH
+                if (h < AS.CHOICE_H_MIN) {
+                    textH += AS.CHOICE_H_MIN - h
+                    h = AS.CHOICE_H_MIN
+                }
+                rows += ChoiceRow(y, h, titleH, textH)
+                y += h
+            }
+            y += 2
+            offerContent = y
+            offerBox = minOf(y, AS.OFF_MAX)
+            y = offerBox + 3
+        }
+        val nameH = 4 + 12 * slots.maxOf { lines.of(P12, slotName(it), AS.SLOT_TEXT_W) }
+        val textH = slots.map { 4 + 12 * lines.of(P12, slotText(it), AS.SLOT_TEXT_W) }
+        val content = textH.maxOf { AS.NAME_Y + nameH + 12 + it + 5 }
+        val wanted = maxOf(AS.WIN_H, content + 50 + y + 4)
+        val height = minOf(minOf(AS.WIN_H_MAX, parentHeight - 8), wanted).coerceAtLeast(AS.WIN_H)
+        return Layout(offerBox, offerContent, rows, height, AS.BOX_Y + y, height - 50 - y, nameH, textH, content)
+    }
+
     fun open(player: Player) {
-        // SIGILS-VOLLEDIG/10 (05-12): an attuned sigil whose item is gone (death, staff) frees its slot when the window opens, not only
-        // at the next login or on a click of its Unattune.
+        // SIGILS-VOLLEDIG/10 (05-12): an attuned sigil whose item is gone (death, staff) frees its slot when the window opens.
         Sigils.reconcile(player).forEach { player.message(Sigils.fadedMessage(it)) }
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INTERFACE_ID)
-        val hits = mutableListOf(AS.CLOSE)
-        for (i in 0 until AS.ROWS) {
-            hits += AS.row(i) + AS.R_HIT_SELECT
-            hits += AS.row(i) + AS.R_HIT_UNATTUNE
-        }
+        val hits = listOf(AS.CLOSE) + (0 until AS.CHOICES).map { AS.choice(it) + AS.C_BUTTON }
         hits.forEach { player.setInterfaceEvents(INTERFACE_ID, it, -1..-1, EVENTS_OP1) }
         draw(player)
     }
@@ -63,60 +162,7 @@ object AttunedSigilsUi {
         if (isOpen(player)) player.closeInterface(INTERFACE_ID)
     }
 
-    /** The sigil in window slot [slot] (0-2), or null for an empty slot. */
-    fun sigilAt(
-        player: Player,
-        slot: Int,
-    ): Sigil? = Sigils.attuned(player).getOrNull(slot)
-
-    /** The rows of the top list, in order (at most [AS.ROWS]). */
-    fun rows(player: Player): List<Row> {
-        // SPELER-20261205-6 (owner 05-12 'laat alle sigils zien hij mag er maar 3 laten zien', choice '3 vol = alleen die 3'):
-        // the attuned sigils always come first; with all 3 slots attuned the list is only those 3 (Select on another sigil could
-        // not succeed anyway). With a free slot the free start choices follow (not claimed yet), else the owned sigils with Select.
-        // (GPT-B T4 17:04: a player who had not claimed the free sigil saw the start choices even with 3/3 attuned.)
-        val on = Sigils.attuned(player)
-        val rest =
-            when {
-                on.size >= Sigils.MAX_ATTUNED -> emptyList()
-                // SPELER-20261205-6/04 (T4 05-12): the player's own sigils show next to the free start choices - before, an unclaimed
-                // start choice hid every owned sigil, which could then only be attuned through the item.
-                else -> {
-                    val owned = Sigils.owned(player).filter { it !in on }
-                    owned.map { Row(it, RowAction.ATTUNE) } +
-                        (if (Sigils.mayClaimStart(player)) Sigils.START_CHOICES.filter { it !in on && it !in owned }.map { Row(it, RowAction.SELECT) } else emptyList())
-                }
-            }
-        return (on.map { Row(it, RowAction.UNATTUNE) } + rest).take(AS.ROWS)
-    }
-
-    /** The row title, as the OSRS window writes it: "Combat: Sigil of the Feral Fighter". */
-    fun title(sigil: Sigil): String = sigil.kind.name.lowercase().replaceFirstChar { it.uppercase() } + ": " + sigil.label
-
-    /** Unselect: the item's Unattune rules ([Sigils.unattuneOwned]) for the attuned item in the inventory or the bank. */
-    fun unattune(
-        player: Player,
-        sigil: Sigil,
-        atBank: Boolean,
-    ): Sigils.Result = redrawAfter(player) { Sigils.unattuneOwned(player, sigil, atBank) }
-
-    /** Select on an owned sigil: the item's Attune rules ([Sigils.attuneOwned]) for the unattuned item in the inventory or the bank. */
-    fun attune(
-        player: Player,
-        sigil: Sigil,
-        atBank: Boolean,
-    ): Sigils.Result = redrawAfter(player) { Sigils.attuneOwned(player, sigil, atBank) }
-
-    private fun redrawAfter(
-        player: Player,
-        action: () -> Sigils.Result,
-    ): Sigils.Result {
-        val result = action()
-        refresh(player)
-        return result
-    }
-
-    /** Redraws the open window from scratch (every attune/unattune, also through the item options - SPELER-20261204-10). */
+    /** Redraws the open window (every attune/unattune through the item options - SPELER-20261204-10 - and a claimed free sigil). */
     fun refresh(player: Player) {
         if (!isOpen(player)) return
         N108Ui.reset(player, INTERFACE_ID)
@@ -124,125 +170,109 @@ object AttunedSigilsUi {
     }
 
     fun draw(player: Player) {
-        drawList(player)
-        drawSlots(player)
-    }
-
-    /** The height of a sigil row whose effect text takes [lines] lines: the title line with the button, then the text. */
-    fun rowHeight(lines: Int): Int = maxOf(AS.ROW_MIN_H, AS.TEXT_Y + lines * AS.LINE_P11 + 2)
-
-    /**
-     * SPELER-20261206-2 (owner 06-12 'kun je nog steeds scrollen bij de 3 sigils', klikvraag 'Ja, zo'): how many text lines each row may
-     * show. Up to [Sigils.MAX_ATTUNED] rows always fit in [AS.LIST_H] without a scrollbar: the short texts keep all their lines and the
-     * rest of the height is shared by the long ones, which are cut with "..." (the full text stays on the sigil's Inspect). More rows
-     * (a free slot and many sigils in the inventory) keep every line and scroll.
-     */
-    fun lineBudget(need: List<Int>): List<Int> {
-        if (need.size > Sigils.MAX_ATTUNED || need.sumOf { rowHeight(it) } <= AS.LIST_H) return need
-        val budget = IntArray(need.size)
-        var left = AS.LIST_H
-        need.indices.sortedBy { need[it] }.forEachIndexed { done, i ->
-            val share = left / (need.size - done)
-            val fits = maxOf(1, (share - AS.TEXT_Y - 2) / AS.LINE_P11)
-            budget[i] = minOf(need[i], fits)
-            left -= rowHeight(budget[i])
-        }
-        return budget.toList()
-    }
-
-    /** [text] cut at a word with "..." so it wraps to at most [max] lines in p11 at [width]. */
-    fun cutToLines(
-        world: gg.rsmod.game.model.World,
-        text: String,
-        width: Int,
-        max: Int,
-    ): String {
-        if (N108Ui.lines(world, P11, text, width) <= max) return text
-        var words = text.split(' ')
-        while (words.size > 1 && N108Ui.lines(world, P11, words.joinToString(" ") + "...", width) > max) words = words.dropLast(1)
-        return words.joinToString(" ").trimEnd(',', '.', ';', ':') + "..."
-    }
-
-    private fun drawList(player: Player) {
-        val p = INTERFACE_ID
         val world = player.world
-        val rows = rows(player)
-        val budget = lineBudget(rows.map { N108Ui.lines(world, P11, SigilTexts.of(it.sigil), AS.TEXT_FULL_W) })
-        var y = 0
-        for (i in 0 until AS.ROWS) {
-            val base = AS.row(i)
-            val row = rows.getOrNull(i)
-            val info = row == null && i == 0 && rows.isEmpty()
-            val shown = row != null || info
-            listOf(AS.R_BG, AS.R_TEXT).forEach { N108Ui.hidden(player, p, base + it, !shown) }
-            listOf(AS.R_ICON, AS.R_TITLE, AS.R_BUTTON, AS.R_BUTTON_TEXT).forEach { N108Ui.hidden(player, p, base + it, row == null) }
-            N108Ui.hidden(player, p, base + AS.R_HIT_SELECT, row == null || row.action == RowAction.UNATTUNE)
-            N108Ui.hidden(player, p, base + AS.R_HIT_UNATTUNE, row?.action != RowAction.UNATTUNE)
-            if (!shown) continue
-            val textW = if (row != null) AS.TEXT_FULL_W else AS.IN_W - 20
-            val text = if (row != null) cutToLines(world, SigilTexts.of(row.sigil), textW, budget[i]) else "<col=9a9083>$EMPTY_TEXT</col><br><col=9a9083>$EMPTY_HINT</col>"
-            val textX = if (row != null) AS.TITLE_X else 10
-            val textY = if (row != null) AS.TEXT_Y else 10
-            val lines = N108Ui.lines(world, P11, text, textW)
-            val h = if (row != null) rowHeight(lines) else maxOf(AS.ROW_MIN_H, textY + lines * AS.LINE_P11 + 8)
-            N108Ui.pos(player, p, base + AS.R_BG, 0, y)
-            N108Ui.size(player, p, base + AS.R_BG, AS.IN_W, h)
-            N108Ui.pos(player, p, base + AS.R_TEXT, textX, y + textY)
-            N108Ui.size(player, p, base + AS.R_TEXT, textW, lines * AS.LINE_P11 + 2)
-            N108Ui.text(player, p, base + AS.R_TEXT, text)
-            if (row != null) {
-                val mid = y + h / 2
-                player.setComponentItem(p, base + AS.R_ICON, row.sigil.unattunedId, 1)
-                N108Ui.pos(player, p, base + AS.R_ICON, AS.ICON_X, mid - 16)
-                N108Ui.pos(player, p, base + AS.R_TITLE, AS.TITLE_X, y + 4)
-                N108Ui.text(player, p, base + AS.R_TITLE, title(row.sigil))
-                // SPELER-20261206-2: the button on the title line, so the effect text below gets the full width.
-                val by = y + AS.BTN_Y
-                N108Ui.pos(player, p, base + AS.R_BUTTON, AS.BTN_X, by)
-                N108Ui.pos(player, p, base + AS.R_BUTTON_TEXT, AS.BTN_X, by + 5)
-                N108Ui.text(player, p, base + AS.R_BUTTON_TEXT, buttonText(row.action))
-                N108Ui.colour(
-                    player, p, base + AS.R_BUTTON_TEXT,
-                    // Owner 04-12 20:2x: "ook groene tekst met select unselect net als osrs op de foto" - both buttons green.
-                    AttunedSigilsInterfaceImportTool.GREEN,
-                )
-                val hit = base + if (row.action == RowAction.UNATTUNE) AS.R_HIT_UNATTUNE else AS.R_HIT_SELECT
-                N108Ui.pos(player, p, hit, AS.BTN_X, by)
-            }
-            y += h
-        }
-        N108Ui.scroll(player, p, AS.LIST, AS.LIST_BAR, maxOf(AS.LIST_H, y))
-        // SPELER-20261206-2: no scrollbar when everything fits (always with up to 3 sigils, see [lineBudget]).
-        N108Ui.hidden(player, p, AS.LIST_BAR, y <= AS.LIST_H)
+        val choices = choices(player)
+        val slots = (0 until AS.SLOTS).map { sigilAt(player, it) }
+        val l = layout(choices, slots, parentHeight(player)) { font, text, width -> paraheight(text) { N108Ui.lines(world, font, it, width) } }
+        drawFrame(player, l.windowHeight)
+        drawChoices(player, choices, l)
+        drawSlots(player, slots, l)
     }
 
-    private fun drawSlots(player: Player) {
+    private fun drawFrame(
+        player: Player,
+        h: Int,
+    ) {
         val p = INTERFACE_ID
-        val world = player.world
-        var content = AS.SLOTS_H
+        val w = AS.WIN_W
+        N108Ui.size(player, p, AS.WINDOW, w, h)
+        N108Ui.size(player, p, AS.FRAME_BG, w - 2, h - 2)
+        N108Ui.pos(player, p, AS.CORNER_BL, 0, h - 30)
+        N108Ui.pos(player, p, AS.CORNER_BR, w - 25, h - 30)
+        N108Ui.size(player, p, AS.EDGE_LEFT, 36, h - 60)
+        N108Ui.size(player, p, AS.EDGE_RIGHT, 36, h - 60)
+        N108Ui.pos(player, p, AS.EDGE_BOTTOM, 25, h - 21)
+    }
+
+    private fun drawChoices(
+        player: Player,
+        choices: List<Sigil>,
+        l: Layout,
+    ) {
+        val p = INTERFACE_ID
+        N108Ui.hidden(player, p, AS.OFF_BOX, choices.isEmpty())
+        if (choices.isEmpty()) return
+        val box = l.offerBox
+        N108Ui.size(player, p, AS.OFF_BOX, AS.BOX_W, box)
+        N108Ui.size(player, p, AS.OFF_OUTER, AS.BOX_W, box)
+        N108Ui.size(player, p, AS.OFF_INNER, AS.BOX_W - 2, box - 2)
+        N108Ui.size(player, p, AS.OFF_LIST, AS.OFF_LIST_W, box - 4)
+        N108Ui.size(player, p, AS.OFF_BAR, AS.BAR_W, box - 4)
+        for (i in 0 until AS.CHOICES) {
+            val c = AS.choice(i)
+            val sigil = choices.getOrNull(i)
+            val row = l.choices.getOrNull(i)
+            N108Ui.hidden(player, p, c + AS.C_LAYER, sigil == null)
+            if (sigil == null || row == null) continue
+            N108Ui.pos(player, p, c + AS.C_LAYER, 0, row.y)
+            N108Ui.size(player, p, c + AS.C_LAYER, AS.OFF_LIST_W, row.height)
+            N108Ui.size(player, p, c + AS.C_FILL, AS.OFF_LIST_W, row.height)
+            N108Ui.item(player, p, c + AS.C_ICON, sigil.unattunedId)
+            N108Ui.pos(player, p, c + AS.C_ICON, AS.ICON_X, (row.height - 32) / 2)
+            N108Ui.size(player, p, c + AS.C_TITLE, AS.TEXT_W, row.titleHeight)
+            N108Ui.text(player, p, c + AS.C_TITLE, title(sigil))
+            N108Ui.pos(player, p, c + AS.C_TEXT, AS.TEXT_X, row.titleHeight)
+            N108Ui.size(player, p, c + AS.C_TEXT, AS.TEXT_W, row.textHeight)
+            N108Ui.text(player, p, c + AS.C_TEXT, SigilTexts.of(sigil))
+            N108Ui.pos(player, p, c + AS.C_BUTTON, AS.BTN_X, (row.height - AS.BTN_H) / 2)
+        }
+        N108Ui.scroll(player, p, AS.OFF_LIST, AS.OFF_BAR, maxOf(box - 4, l.offerContent))
+    }
+
+    private fun drawSlots(
+        player: Player,
+        slots: List<Sigil?>,
+        l: Layout,
+    ) {
+        val p = INTERFACE_ID
+        N108Ui.pos(player, p, AS.ATT_BOX, AS.BOX_X, l.attunedY)
+        N108Ui.size(player, p, AS.ATT_BOX, AS.BOX_W, l.attunedHeight)
+        N108Ui.size(player, p, AS.ATT_OUTER, AS.BOX_W, l.attunedHeight)
+        N108Ui.size(player, p, AS.ATT_INNER, AS.BOX_W - 2, l.attunedHeight - 2)
+        N108Ui.size(player, p, AS.ATT_LIST, AS.ATT_LIST_W, l.listHeight)
+        N108Ui.size(player, p, AS.ATT_BAR, AS.BAR_W, l.listHeight)
+        val h = l.slotHeight
         for (i in 0 until AS.SLOTS) {
-            val base = AS.slot(i)
-            val x = AS.colX(i)
-            val sigil = sigilAt(player, i)
-            listOf(AS.S_TYPE, AS.S_TIER, AS.S_EFFECT, AS.S_BUTTON, AS.S_BUTTON_TEXT, AS.S_BUTTON_HIT, AS.S_HINT).forEach {
-                N108Ui.hidden(player, p, base + it, true)
-            }
-            N108Ui.hidden(player, p, base + AS.S_NAME, sigil == null)
+            val s = AS.slot(i)
+            val sigil = slots[i]
+            N108Ui.size(player, p, s + AS.S_LAYER, AS.SLOT_W, h)
+            N108Ui.size(player, p, s + AS.S_FILL, AS.SLOT_W - 2, h - 2)
+            N108Ui.colour(player, p, s + AS.S_FILL, fill(sigil))
+            (0 until 4).forEach { N108Ui.size(player, p, s + AS.S_LINE + it, 1, h) }
             if (sigil == null) {
-                player.setComponentSprite(p, base + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.spriteId("cross"))
-                N108Ui.size(player, p, base + AS.S_PICTURE, AS.CROSS, AS.CROSS)
-                N108Ui.pos(player, p, base + AS.S_PICTURE, x + (AS.COL_W - AS.CROSS) / 2, AS.CROSS_Y)
+                player.setComponentSprite(p, s + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.spriteId("cross"))
+                N108Ui.size(player, p, s + AS.S_PICTURE, AS.CROSS, AS.CROSS)
+                N108Ui.pos(player, p, s + AS.S_PICTURE, (AS.SLOT_W - AS.CROSS) / 2, AS.PICTURE_Y + (AS.PICTURE - AS.CROSS) / 2)
             } else {
-                player.setComponentSprite(p, base + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.sigil(sigil.number))
-                N108Ui.size(player, p, base + AS.S_PICTURE, AS.PICTURE_W, AS.PICTURE_H)
-                // SPELER-20261206-2: a small picture on the left, the name (up to 3 lines) beside it - the slot row is 76 high.
-                N108Ui.pos(player, p, base + AS.S_PICTURE, x + AS.PICTURE_X, AS.PICTURE_Y)
-                N108Ui.pos(player, p, base + AS.S_NAME, x + AS.NAME_X, AS.NAME_Y)
-                N108Ui.text(player, p, base + AS.S_NAME, sigil.label)
-                content = maxOf(content, AS.NAME_Y + N108Ui.lines(world, P12, sigil.label, AS.NAME_W) * AS.LINE_P12 + 2)
+                player.setComponentSprite(p, s + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.sigil(sigil.number))
+                N108Ui.size(player, p, s + AS.S_PICTURE, AS.PICTURE, AS.PICTURE)
+                N108Ui.pos(player, p, s + AS.S_PICTURE, (AS.SLOT_W - AS.PICTURE) / 2, AS.PICTURE_Y)
             }
+            N108Ui.size(player, p, s + AS.S_NAME, AS.SLOT_TEXT_W, l.nameHeight)
+            N108Ui.text(player, p, s + AS.S_NAME, slotName(sigil))
+            N108Ui.pos(player, p, s + AS.S_TEXT, 5, AS.NAME_Y + l.nameHeight + 12)
+            N108Ui.size(player, p, s + AS.S_TEXT, AS.SLOT_TEXT_W, l.textHeights[i])
+            N108Ui.text(player, p, s + AS.S_TEXT, slotText(sigil))
         }
-        N108Ui.scroll(player, p, AS.SLOTS_LAYER, AS.SLOTS_BAR, content)
-        N108Ui.hidden(player, p, AS.SLOTS_BAR, content <= AS.SLOTS_H)
+        N108Ui.scroll(player, p, AS.ATT_LIST, AS.ATT_BAR, maxOf(l.listHeight, l.slotContent))
     }
+
+    /** OSRS buildslot: red combat, blue skilling, yellow utility, black empty (all transparency 235). */
+    fun fill(sigil: Sigil?): Int =
+        when (sigil?.kind) {
+            null -> AttunedSigilsInterfaceImportTool.FILL_EMPTY
+            Sigil.Kind.COMBAT -> AttunedSigilsInterfaceImportTool.FILL_COMBAT
+            Sigil.Kind.SKILLING -> AttunedSigilsInterfaceImportTool.FILL_SKILLING
+            Sigil.Kind.UTILITY -> AttunedSigilsInterfaceImportTool.FILL_UTILITY
+        }
 }

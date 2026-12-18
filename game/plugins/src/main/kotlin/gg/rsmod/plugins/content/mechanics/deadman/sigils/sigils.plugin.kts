@@ -199,34 +199,12 @@ on_button(interfaceId = SigilWornSlot.INTERFACE_ID, component = SigilWornSlot.LA
 on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.CLOSE) {
     AttunedSigilsUi.close(player)
 }
-for (row in 0 until gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.ROWS) {
-    val base = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.row(row)
-    on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = base + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.R_HIT_SELECT) {
-        val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
-        when (pick.action) {
-            AttunedSigilsUi.RowAction.SELECT -> confirmStart(player, pick.sigil)
-            AttunedSigilsUi.RowAction.ATTUNE ->
-                when (val result = AttunedSigilsUi.attune(player, pick.sigil, nearBank(player))) {
-                    Sigils.Result.ITEM_CHANGED -> player.message("You no longer have that sigil.")
-                    Sigils.Result.NOT_AT_BANK -> player.message("You can only attune to Sigils while you are safely in a bank.")
-                    else -> sigilMessage(player, result, attuning = true)
-                }
-            else -> {}
-        }
-    }
-    // Unattune = the item option's rules (bank, no skull).
-    on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = base + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.R_HIT_UNATTUNE) {
-        val pick = AttunedSigilsUi.rows(player).getOrNull(row) ?: return@on_button
-        if (pick.action != AttunedSigilsUi.RowAction.UNATTUNE) return@on_button
-        when (val result = AttunedSigilsUi.unattune(player, pick.sigil, nearBank(player))) {
-            // SIGILS-VOLLEDIG punt 10 (05-12): the item is gone (staff/broken account) -> free its slot now, not only at the next login.
-            Sigils.Result.ITEM_CHANGED -> {
-                val faded = Sigils.reconcile(player)
-                if (faded.isEmpty()) player.message("You no longer have that sigil.")
-                faded.forEach { player.message(Sigils.fadedMessage(it)) }
-                AttunedSigilsUi.refresh(player)
-            }
-            else -> sigilMessage(player, result, attuning = false)
-        }
+// SIGIL-1OP1-OSRS (owner 18-12): like OSRS the window only offers the free sigil (choice0..2 "Select"); attuning and unattuning is the
+// item's own option, never a button in the window.
+for (i in 0 until gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.CHOICES) {
+    val button = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.choice(i) + gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.C_BUTTON
+    on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = button) {
+        val pick = AttunedSigilsUi.choices(player).getOrNull(i) ?: return@on_button
+        confirmStart(player, pick)
     }
 }

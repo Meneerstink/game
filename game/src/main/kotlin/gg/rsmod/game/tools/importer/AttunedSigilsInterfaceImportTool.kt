@@ -61,168 +61,207 @@ object AttunedSigilsInterfaceImportTool {
     fun column(kind: String?): Int = spriteId("col_${kind?.lowercase() ?: "empty"}")
 
     /**
-     * Component ids and window pixels. SIGIL-VENSTER-OSRS (owner 04-12, his photo of the OSRS window = video B0aty 1cCnKkMGLPc 2:58,
-     * work/claude-scripts/bewijs/dmm-video-0412/attuned-sigils-venster.png): the OSRS layout replaces the three-column design of 21-11.
-     * Top: a scrolling LIST of sigils, one row each (item icon, orange "Combat: Sigil of X", the effect text, a stone button with a
-     * green label: "Select" for the free starting sigil, "Attune" for an unattuned sigil the player carries). Bottom: the three
-     * SLOTS ("Slot 1/2/3", the big red cross of an empty slot; a filled one shows its picture, name, type, tier, effect and
-     * Unattune), with their own scrollbar. Art: make_sigil_bg_osrs.py (bg), make_sigil_66.py (Feral Fighter picture).
+     * SIGIL-1OP1-OSRS (owner 18-12 'ja 1 op 1 overnemen', his picture = OSRS newspost 2023-08-16 SigilInterface.png): component ids and
+     * pixels of OSRS interface 719 deadman_sigils, from the OSRS source (import-source/donors/github-2811/Joshua-F_osrs-dumps rev 243:
+     * deadman_sigils.if3, [proc,deadman_sigils_draw|buildoffer|buildslot|applysize]). OSRS builds the rows with cc_create; this cache
+     * has them as fixed components that the server places (the plugins module's AttunedSigilsUi).
+     *
+     * Frame: steelborder "Attuned Sigils" 504 wide, height 320..parent-8 (the server sets it). Top, only while the free sigil can be
+     * claimed: a thinbox with "First, choose a free sigil:" and the three free choices (item icon, "Combat: Sigil of X", the effect text,
+     * a v2 stone button "Select"), at most 160 high, then it scrolls. Bottom: a thinbox with the three slots - "Slot N", the 96x96 skull
+     * with the sigil's icon (an empty slot: the red cross), the name, and "Type / Tier / effect".
      */
     object AS {
-        const val WINDOW = 1
-        const val BG = 2
-        const val CLOSE = 3
-        const val TITLE = 4
-        const val LIST = 5
-        const val LIST_BAR = 6
-        const val SLOTS_LAYER = 7
-        const val SLOTS_BAR = 8
-        const val ROW_FIRST = 9
-        const val ROW_STRIDE = 8
-        const val ROWS = 10
-        const val SLOT_FIRST = ROW_FIRST + ROWS * ROW_STRIDE
-        const val SLOT_STRIDE = 10
+        // the steelborder frame ([DeathsOfficeInterfaceImportTool.Builder.frame]): 0 root, 1 window, 2 background, 3 title, 4-12 border, 13 close
+        const val WINDOW = DeathsOfficeInterfaceImportTool.WINDOW
+        const val FRAME_BG = DeathsOfficeInterfaceImportTool.FRAME_BG
+        const val TITLE = DeathsOfficeInterfaceImportTool.TITLE
+        const val CORNER_BL = 6
+        const val CORNER_BR = 7
+        const val EDGE_LEFT = 8
+        const val EDGE_RIGHT = 9
+        const val EDGE_BOTTOM = 11
+        const val CLOSE = DeathsOfficeInterfaceImportTool.CLOSE
+
+        // 719:3 offered_container (thinbox) + 719:4 offered_scrolling + 719:9 offered_scrollbar
+        const val OFF_BOX = 14
+        const val OFF_OUTER = 15
+        const val OFF_INNER = 16
+        const val OFF_LIST = 17
+        const val OFF_BAR = 18
+        const val OFF_TITLE = 19
+        const val CHOICE_FIRST = 20
+        const val CHOICES = 3
+        const val CHOICE_STRIDE = 24
+
+        // per free choice (inside OFF_LIST)
+        const val C_LAYER = 0
+        const val C_FILL = 1 // white, transparency 235 / 255 / 235
+        const val C_ICON = 2
+        const val C_TITLE = 3
+        const val C_TEXT = 4
+        const val C_BUTTON = 5 // 719:6..8 choice0..2: the 80x30 stone button, op "Select"
+        const val C_STONE = 6 // 8 pieces v2_stone_button
+        const val C_IN = 14 // the mouse-over look: hidden layer with the 8 pieces v2_stone_button_in
+        const val C_LABEL = 23
+
+        // 719:10 attuned (thinbox) + 719:11 list + 719:15 scrollbar
+        const val ATT_BOX = CHOICE_FIRST + CHOICES * CHOICE_STRIDE // 92
+        const val ATT_OUTER = ATT_BOX + 1
+        const val ATT_INNER = ATT_BOX + 2
+        const val ATT_LIST = ATT_BOX + 3
+        const val ATT_BAR = ATT_BOX + 4
+        const val SLOT_FIRST = ATT_BOX + 5 // 97
         const val SLOTS = 3
-        const val COUNT = SLOT_FIRST + SLOTS * SLOT_STRIDE
+        const val SLOT_STRIDE = 10
+        const val COUNT = SLOT_FIRST + SLOTS * SLOT_STRIDE // 127
 
-        // per row (inside LIST)
-        const val R_BG = 0 // filled rectangle, alternating shade
-        const val R_ICON = 1 // the sigil's item icon (IF_SETITEM)
-        const val R_TITLE = 2
-        const val R_TEXT = 3
-        const val R_BUTTON = 4
-        const val R_BUTTON_TEXT = 5
-        const val R_HIT_SELECT = 6 // "Select": the free starting sigil
-        const val R_HIT_UNATTUNE = 7 // "Unselect": an attuned sigil (the item option's rules)
+        // per slot (719:12..14 slot0..2, inside ATT_LIST)
+        const val S_LAYER = 0
+        const val S_FILL = 1 // red / blue / yellow / black, transparency 235
+        const val S_HEAD = 2
+        const val S_PICTURE = 3
+        const val S_NAME = 4
+        const val S_TEXT = 5
+        const val S_LINE = 6 // 4 one-pixel lines: x0 0x0e0e0c, x1 0x474745, right 0x0e0e0c, right-1 0x474745
 
-        // per slot (inside SLOTS_LAYER)
-        const val S_HEAD = 0
-        const val S_PICTURE = 1 // the sigil's picture, or the red cross of an empty slot
-        const val S_NAME = 2
-        const val S_TYPE = 3
-        const val S_TIER = 4
-        const val S_EFFECT = 5
-        const val S_BUTTON = 6
-        const val S_BUTTON_TEXT = 7
-        const val S_BUTTON_HIT = 8
-        const val S_HINT = 9
-
-        // window pixels (make_sigil_bg_osrs.py). INTERFACES-OSRS-GROOTTE 28 (owner 09-12 15:3x 'Naar OSRS-maat'): the window is the
-        // OSRS size 504 x 320 (OpenRS2 2686 719:1; was 500 x 334): list 203 high (was 207), slot row 66 (was 76), 4 px wider.
+        // pixels (OSRS)
         const val WIN_W = 504
-        const val WIN_H = 320
-        const val IN_X = 11
-        const val LIST_Y = 37
-        // SPELER-20261206-2 (owner 06-12 klikvraag 'Ja, zo'): 3 sigils fit without a scrollbar (the list was 159 high); the slot row
-        // below with a small picture and the name beside it.
-        const val LIST_H = 203
-        const val SLOTS_Y = 246
-        const val SLOTS_H = 66
-        const val IN_W = 466
-        const val BAR_X = 478
+        const val WIN_H = 320 // the minimum (applysize: max(320, ...))
+        const val WIN_H_MAX = 800
+        const val BOX_X = 10
+        const val BOX_Y = 40
+        const val BOX_W = WIN_W - 20 // 484
+        const val OFF_MAX = 160
+        const val OFF_LIST_X = 2
+        const val OFF_LIST_W = BOX_W - 20 // 464
+        const val BAR_W = 16
+        const val BAR_X = BOX_W - 2 - BAR_W // 466
+        const val ATT_LIST_X = 1
+        const val ATT_LIST_W = BOX_W - 18 // 466
+        const val CHOICE_H_MIN = 32
+        const val ICON_X = 8
+        const val TEXT_X = 8 + 36 + 3 // 47
+        const val TEXT_W = BOX_W - (28 + 36 + 3 + 5 + 80 + 8) // 324
+        const val BTN_W = 80
+        const val BTN_H = 30
+        const val BTN_X = TEXT_X + TEXT_W + 5 // 376
+        const val SLOT_W = 156
+        const val SLOT_TEXT_W = SLOT_W - 10 // 146
+        const val HEAD_Y = 5
+        const val PICTURE = 96
+        const val PICTURE_Y = HEAD_Y + 25 + 3 // 33
+        const val CROSS = 72
+        const val NAME_Y = PICTURE_Y + PICTURE + 8 // 137
+        const val LINE_P12 = 12
+        const val LINE_P11 = 10
 
-        // a row
-        const val ROW_MIN_H = 44
-        const val ICON_X = 12
-        const val TITLE_X = 58
-        const val TEXT_W = 290 // the title (left of the button)
-        const val BTN_Y = 2 // the button sits on the title line, top right
-        const val TEXT_Y = 26 // the effect text below the title line, the full width
-        const val TEXT_FULL_W = IN_W - TITLE_X - 10
-        const val BTN_W = 96
-        const val BTN_H = 24
-        const val BTN_X = IN_W - BTN_W - 10
-        const val LINE_P12 = 14
-        const val LINE_P11 = 13
-
-        // a slot column
-        const val COL_W = 154
-        const val COL_STEP = 155
-        const val HEAD_Y = 3
-        const val CROSS = 44
-        const val CROSS_Y = 20
-        const val PICTURE_W = 40 // the 76x81 art drawn scaled (InterfaceManager: a graphic is scaled to its component size)
-        const val PICTURE_H = 43
-        const val PICTURE_X = 10
-        const val PICTURE_Y = 20
-        const val NAME_X = PICTURE_X + PICTURE_W + 6
-        const val NAME_Y = 19
-        const val NAME_W = COL_W - NAME_X - 4
-        const val EFFECT_W = COL_W - 12
-        const val SLOT_BTN_W = 96
-
-        fun row(i: Int) = ROW_FIRST + i * ROW_STRIDE
+        fun choice(i: Int) = CHOICE_FIRST + i * CHOICE_STRIDE
 
         fun slot(i: Int) = SLOT_FIRST + i * SLOT_STRIDE
 
-        /** A column's left edge inside [SLOTS_LAYER]. */
-        fun colX(i: Int) = i * COL_STEP
+        /** A slot's left edge in ATT_LIST: abs_left / abs_centre / abs_right of 156 in 466. */
+        fun slotX(i: Int) = i * (ATT_LIST_W - SLOT_W) / 2
     }
 
     private const val TYPE_LAYER = 0
+    private const val TYPE_RECT = 3
+    private const val TYPE_TEXT = 4
     private const val TYPE_GRAPHIC = 5
     const val ORANGE = 0xFF981F
-    const val WHITE = 0xFFFFFF
-    const val BUTTON_TEXT = 0xDFDFDF
-    /** The OSRS window's text colours (video 2:58): effect text a lighter orange, the button label green, an empty line grey. */
-    const val TEXT = 0xFFB040
-    const val GREEN = 0x1FAF1F
-    const val GREY_TEXT = 0x9A9083
-    const val ROW_LIGHT = 0x4E4538
-    const val ROW_DARK = 0x443C30
+    const val YELLOW_TEXT = 0xFFB83F
+    const val THIN_OUTER = 0x0E0E0C
+    const val THIN_INNER = 0x474745
+    const val GREEN = 0x0DC10D
+    const val GREY = 0x9F9F9F
+    const val FILL_COMBAT = 0xFF0000
+    const val FILL_SKILLING = 0x0070FF
+    const val FILL_UTILITY = 0xFFFF00
+    const val FILL_EMPTY = 0x000000
+    const val SELECT_LABEL = "<col=0dc10d>Select</col>"
 
-    private fun Builder.g(
-        id: Int,
-        x: Int,
-        y: Int,
-        w: Int,
-        h: Int,
-        sprite: String,
-        hidden: Boolean = false,
-        parent: Int = AS.WINDOW,
-    ) = add(Comp(id, TYPE_GRAPHIC, x, y, w, h, parent, hidden = hidden, graphic = spriteId(sprite)))
+    private fun packed(component: Int) = (INTERFACE_ID shl 16) or component
+
+    private fun Builder.fillRect(id: Int, x: Int, y: Int, w: Int, h: Int, parent: Int, colour: Int, filled: Boolean, trans: Int = 0) =
+        add(Comp(id, TYPE_RECT, x, y, w, h, parent, colour = colour, filled = filled, transparency = trans))
+
+    private fun Builder.txt(id: Int, x: Int, y: Int, w: Int, h: Int, parent: Int, font: Int, text: String, colour: Int, alignX: Int, alignY: Int) =
+        add(Comp(id, TYPE_TEXT, x, y, w, h, parent, font = font, text = text, colour = colour, alignX = alignX, alignY = alignY, lineHeight = 0))
+
+    /** OSRS [proc,thinbox]: two unfilled rectangles, 0x0e0e0c the full size and 0x474745 one pixel in. */
+    private fun Builder.thinbox(first: Int, parent: Int, w: Int, h: Int) {
+        fillRect(first, 0, 0, w, h, parent, THIN_OUTER, false)
+        fillRect(first + 1, 1, 1, w - 2, h - 2, parent, THIN_INNER, false)
+    }
+
+    /** OSRS [proc,v2_stone_button]: the eight 9 px pieces from [piece] (no backing). */
+    private fun Builder.stone(first: Int, w: Int, h: Int, parent: Int, piece: Int) {
+        fun s(n: Int, x: Int, y: Int, sw: Int, sh: Int) =
+            add(Comp(first + n, TYPE_GRAPHIC, x, y, sw, sh, parent, graphic = DeathsOfficeInterfaceImportTool.sprite(piece + n), tiling = true))
+        s(0, 0, 0, 9, 9)
+        s(1, w - 9, 0, 9, 9)
+        s(2, 0, h - 9, 9, 9)
+        s(3, w - 9, h - 9, 9, 9)
+        s(4, 0, 9, 9, h - 18)
+        s(5, 9, 0, w - 18, 9)
+        s(6, w - 9, 9, 9, h - 18)
+        s(7, 9, h - 9, w - 18, 9)
+    }
+
+    private const val STONE = 913
+    private const val STONE_IN = 921
 
     fun window(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
-        b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
-        b.add(Comp(AS.WINDOW, TYPE_LAYER, 0, 0, AS.WIN_W, AS.WIN_H, 0, reposX = 1, reposY = 1))
-        b.g(AS.BG, 0, 0, AS.WIN_W, AS.WIN_H, "bg")
-        b.layer(AS.CLOSE, AS.WIN_W - 30, 4, 26, 24, AS.WINDOW, ops = listOf("Close"))
-        b.text(AS.TITLE, 0, 10, AS.WIN_W, 16, AS.WINDOW, fonts.b12, "Attuned Sigils", colour = ORANGE, alignX = 1, alignY = 0)
-        b.layer(AS.LIST, AS.IN_X, AS.LIST_Y, AS.IN_W, AS.LIST_H, AS.WINDOW)
-        b.scrollbarFor(AS.LIST_BAR, AS.BAR_X, AS.LIST_Y, AS.LIST_H, AS.WINDOW, INTERFACE_ID, AS.LIST)
-        b.layer(AS.SLOTS_LAYER, AS.IN_X, AS.SLOTS_Y, AS.IN_W, AS.SLOTS_H, AS.WINDOW)
-        b.scrollbarFor(AS.SLOTS_BAR, AS.BAR_X, AS.SLOTS_Y, AS.SLOTS_H, AS.WINDOW, INTERFACE_ID, AS.SLOTS_LAYER)
-        for (i in 0 until AS.ROWS) {
-            val base = AS.row(i)
-            val y = i * AS.ROW_MIN_H
-            b.rect(base + AS.R_BG, 0, y, AS.IN_W, AS.ROW_MIN_H, AS.LIST, if (i % 2 == 0) ROW_LIGHT else ROW_DARK, filled = true, hidden = true)
-            b.item(base + AS.R_ICON, AS.ICON_X, y + 12, AS.LIST, ops = emptyList(), outline = 0, hidden = true)
-            b.text(base + AS.R_TITLE, AS.TITLE_X, y + 4, AS.TEXT_W, 16, AS.LIST, fonts.p12, "", colour = ORANGE, alignX = 0, alignY = 0, hidden = true)
-            b.text(base + AS.R_TEXT, AS.TITLE_X, y + AS.TEXT_Y, AS.TEXT_FULL_W, 4 * AS.LINE_P11, AS.LIST, fonts.p11, "", colour = TEXT, alignX = 0, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
-            b.g(base + AS.R_BUTTON, AS.BTN_X, y + AS.BTN_Y, AS.BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.LIST)
-            b.text(base + AS.R_BUTTON_TEXT, AS.BTN_X, y + AS.BTN_Y + 5, AS.BTN_W, 14, AS.LIST, fonts.p12, "Select", colour = GREEN, alignX = 1, alignY = 0, hidden = true)
-            b.layer(base + AS.R_HIT_SELECT, AS.BTN_X, y + AS.BTN_Y, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Select"))
-            b.layer(base + AS.R_HIT_UNATTUNE, AS.BTN_X, y + AS.BTN_Y, AS.BTN_W, AS.BTN_H, AS.LIST, hidden = true, ops = listOf("Unselect")) // owner 04-12: OSRS hover text Select / Unselect (SPELER-20261204-11)
+        b.frame(AS.WIN_W, AS.WIN_H, "Attuned Sigils")
+        // top: the free choices (hidden until the server shows them)
+        val offH = 160
+        b.add(Comp(AS.OFF_BOX, TYPE_LAYER, AS.BOX_X, AS.BOX_Y, AS.BOX_W, offH, AS.WINDOW, hidden = true))
+        b.thinbox(AS.OFF_OUTER, AS.OFF_BOX, AS.BOX_W, offH)
+        b.layer(AS.OFF_LIST, AS.OFF_LIST_X, 2, AS.OFF_LIST_W, offH - 4, AS.OFF_BOX)
+        b.scrollbarFor(AS.OFF_BAR, AS.BAR_X, 2, offH - 4, AS.OFF_BOX, INTERFACE_ID, AS.OFF_LIST)
+        b.txt(AS.OFF_TITLE, 3, 3, AS.OFF_LIST_W - 6, 25, AS.OFF_LIST, fonts.p12, "First, choose a free sigil:", ORANGE, 1, 1)
+        for (i in 0 until AS.CHOICES) {
+            val c = AS.choice(i)
+            val y = 28 + i * 40
+            val h = 40
+            b.add(Comp(c + AS.C_LAYER, TYPE_LAYER, 0, y, AS.OFF_LIST_W, h, AS.OFF_LIST))
+            b.fillRect(c + AS.C_FILL, 0, 0, AS.OFF_LIST_W, h, c + AS.C_LAYER, 0xFFFFFF, true, trans = if (i == 1) 255 else 235)
+            b.item(c + AS.C_ICON, AS.ICON_X, (h - 32) / 2, c + AS.C_LAYER, ops = emptyList(), outline = 1, hidden = false)
+            b.txt(c + AS.C_TITLE, AS.TEXT_X, 0, AS.TEXT_W, 21, c + AS.C_LAYER, fonts.p12, "", ORANGE, 0, 2)
+            b.txt(c + AS.C_TEXT, AS.TEXT_X, 21, AS.TEXT_W, 22, c + AS.C_LAYER, fonts.p11, "", ORANGE, 0, 1)
+            val btn = c + AS.C_BUTTON
+            val over = listOf(QuestGuideInterfaceImportTool.HOVER_SCRIPT, packed(c + AS.C_IN), 0, packed(c + AS.C_LABEL), ORANGE)
+            val leave = listOf(QuestGuideInterfaceImportTool.HOVER_SCRIPT, packed(c + AS.C_IN), 1, packed(c + AS.C_LABEL), ORANGE)
+            b.add(Comp(btn, TYPE_LAYER, AS.BTN_X, (h - AS.BTN_H) / 2, AS.BTN_W, AS.BTN_H, c + AS.C_LAYER, ops = listOf("Select"), onMouseOver = over, onMouseLeave = leave))
+            b.stone(c + AS.C_STONE, AS.BTN_W, AS.BTN_H, btn, STONE)
+            b.add(Comp(c + AS.C_IN, TYPE_LAYER, 0, 0, AS.BTN_W, AS.BTN_H, btn, hidden = true))
+            b.stone(c + AS.C_IN + 1, AS.BTN_W, AS.BTN_H, c + AS.C_IN, STONE_IN)
+            b.txt(c + AS.C_LABEL, 0, 0, AS.BTN_W, AS.BTN_H, btn, fonts.p12, SELECT_LABEL, ORANGE, 1, 1)
         }
+        // bottom: the three slots
+        val attY = AS.BOX_Y
+        val attH = AS.WIN_H - 50
+        b.add(Comp(AS.ATT_BOX, TYPE_LAYER, AS.BOX_X, attY, AS.BOX_W, attH, AS.WINDOW))
+        b.thinbox(AS.ATT_OUTER, AS.ATT_BOX, AS.BOX_W, attH)
+        b.layer(AS.ATT_LIST, AS.ATT_LIST_X, 2, AS.ATT_LIST_W, attH - 4, AS.ATT_BOX)
+        b.scrollbarFor(AS.ATT_BAR, AS.BAR_X, 2, attH - 4, AS.ATT_BOX, INTERFACE_ID, AS.ATT_LIST)
         for (i in 0 until AS.SLOTS) {
-            val base = AS.slot(i)
-            val x = AS.colX(i)
-            b.text(base + AS.S_HEAD, x, AS.HEAD_Y, AS.COL_W, 16, AS.SLOTS_LAYER, fonts.b12, "Slot ${i + 1}", colour = ORANGE, alignX = 1, alignY = 0)
-            b.g(base + AS.S_PICTURE, x + (AS.COL_W - AS.CROSS) / 2, AS.CROSS_Y, AS.CROSS, AS.CROSS, "cross", parent = AS.SLOTS_LAYER)
-            b.text(base + AS.S_NAME, x + AS.NAME_X, AS.NAME_Y, AS.NAME_W, 3 * AS.LINE_P12 + 2, AS.SLOTS_LAYER, fonts.p12, "", colour = ORANGE, alignX = 0, alignY = 1, lineHeight = AS.LINE_P12, hidden = true)
-            b.text(base + AS.S_TYPE, x, AS.NAME_Y + 19, AS.COL_W, 14, AS.SLOTS_LAYER, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
-            b.text(base + AS.S_TIER, x, AS.NAME_Y + 32, AS.COL_W, 14, AS.SLOTS_LAYER, fonts.p11, "", colour = ORANGE, alignX = 1, alignY = 0, hidden = true)
-            b.text(base + AS.S_EFFECT, x + 6, AS.NAME_Y + 49, AS.EFFECT_W, 6 * AS.LINE_P11, AS.SLOTS_LAYER, fonts.p11, "", colour = TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
-            val bx = x + (AS.COL_W - AS.SLOT_BTN_W) / 2
-            b.g(base + AS.S_BUTTON, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, "btn", hidden = true, parent = AS.SLOTS_LAYER)
-            b.text(base + AS.S_BUTTON_TEXT, bx, 5, AS.SLOT_BTN_W, 14, AS.SLOTS_LAYER, fonts.p11, "Unselect", colour = BUTTON_TEXT, alignX = 1, alignY = 0, hidden = true)
-            b.layer(base + AS.S_BUTTON_HIT, bx, 0, AS.SLOT_BTN_W, AS.BTN_H, AS.SLOTS_LAYER, hidden = true, ops = listOf("Unselect"))
-            b.text(base + AS.S_HINT, x + 6, AS.CROSS_Y + AS.CROSS + 2, AS.EFFECT_W, 2 * AS.LINE_P11 + 2, AS.SLOTS_LAYER, fonts.p11, "", colour = GREY_TEXT, alignX = 1, alignY = 0, lineHeight = AS.LINE_P11, hidden = true)
+            val s = AS.slot(i)
+            val h = attH - 4
+            val layer = s + AS.S_LAYER
+            b.add(Comp(layer, TYPE_LAYER, AS.slotX(i), 0, AS.SLOT_W, h, AS.ATT_LIST))
+            b.fillRect(s + AS.S_FILL, 1, 1, AS.SLOT_W - 2, h - 2, layer, FILL_EMPTY, true, trans = 235)
+            b.txt(s + AS.S_HEAD, 5, AS.HEAD_Y, AS.SLOT_TEXT_W, 25, layer, fonts.b12, "Slot ${i + 1}", ORANGE, 1, 1)
+            b.add(Comp(s + AS.S_PICTURE, TYPE_GRAPHIC, (AS.SLOT_W - AS.CROSS) / 2, AS.PICTURE_Y + (AS.PICTURE - AS.CROSS) / 2, AS.CROSS, AS.CROSS, layer, graphic = spriteId("cross")))
+            b.txt(s + AS.S_NAME, 5, AS.NAME_Y, AS.SLOT_TEXT_W, 16, layer, fonts.p12, "<col=9f9f9f>Empty slot</col>", YELLOW_TEXT, 1, 1)
+            b.txt(s + AS.S_TEXT, 5, AS.NAME_Y + 28, AS.SLOT_TEXT_W, 40, layer, fonts.p12, "", ORANGE, 1, 1)
+            b.fillRect(s + AS.S_LINE, 0, 0, 1, h, layer, THIN_OUTER, false)
+            b.fillRect(s + AS.S_LINE + 1, 1, 0, 1, h, layer, THIN_INNER, false)
+            b.fillRect(s + AS.S_LINE + 2, AS.SLOT_W - 1, 0, 1, h, layer, THIN_OUTER, false)
+            b.fillRect(s + AS.S_LINE + 3, AS.SLOT_W - 2, 0, 1, h, layer, THIN_INNER, false)
         }
-        return b.list.sortedBy { it.id }.also { list ->
-            require(list.size == AS.COUNT && list.withIndex().all { (i, c) -> c.id == i }) { "component ids are not 0..${AS.COUNT - 1}" }
-        }
+        return b.done(AS.COUNT)
     }
 
     @JvmStatic
