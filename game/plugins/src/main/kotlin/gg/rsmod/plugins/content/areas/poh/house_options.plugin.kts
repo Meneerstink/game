@@ -22,11 +22,11 @@ on_button(interfaceId = 398, component = 19) {
 }
 
 on_button(interfaceId = 398, component = 15) {
-    PohBuild.setBuildMode(player, true)
+    PohBuild.toggleFromOptions(player, true)
 }
 
 on_button(interfaceId = 398, component = 1) {
-    PohBuild.setBuildMode(player, false)
+    PohBuild.toggleFromOptions(player, false)
 }
 
 on_button(interfaceId = 398, component = 25) {
@@ -40,7 +40,7 @@ on_button(interfaceId = 398, component = 26) {
 }
 
 // A40 (owner 10-11, "house options alleen in het eigen house"): the buttons that act on the house itself answer outside it like
-// Darkan HousePlayerManager.expelGuests / House.leaveHouse; building mode and the arrival choice stay settable anywhere (OSRS Wiki
+// Darkan HousePlayerManager.expelGuests / House.leaveHouse; the arrival choice stays settable anywhere (building mode: CON-WERKING-OSRS-1812, PohBuild.toggleFromOptions) (OSRS Wiki
 // Player-owned house: the choice applies at the next Teleport to House).
 on_button(interfaceId = 398, component = 27) {
     if (!PlayerHouse.isSafeTile(player.tile)) {

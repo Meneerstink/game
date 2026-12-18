@@ -172,7 +172,7 @@ object PohConstruct {
         if (!PohBuild.requireBuildMode(player)) return
         val existing = PohRooms.roomAt(player, cellX, cellZ, plane)
         if (existing != null) {
-            manageRoom(task, existing, side)
+            manageRoom(task, existing)
             return
         }
         val level = player.skills.getCurrentLevel(Skills.CONSTRUCTION)
@@ -204,7 +204,7 @@ object PohConstruct {
             return
         }
         if (player.inventory.getItemCount(Items.COINS_995) < type.cost) {
-            task.messageBox("You need ${"%,d".format(type.cost)} coins to build ${PohRooms.aRoom(type)}.")
+            player.message(CANT_AFFORD_ROOM)
             return
         }
         val rotations = rotationsFacing(player, type, side)
@@ -212,7 +212,7 @@ object PohConstruct {
             task.messageBox("That room has no doorway that could face this way.")
             return
         }
-        val rot = previewRoom(task, type, cellX, cellZ, plane, rotations) ?: return
+        val rot = previewRoom(task, type, cellX, cellZ, plane, rotations, oneDoor = doorSides(player, type, 0).size == 1) ?: return
         // Re-check after the preview (the coins may have gone, the cell may be taken).
         if (PohRooms.roomAt(player, cellX, cellZ, plane) != null || player.inventory.getItemCount(Items.COINS_995) < type.cost) return
         player.inventory.remove(Items.COINS_995, type.cost)
@@ -234,6 +234,7 @@ object PohConstruct {
         cellZ: Int,
         plane: Int,
         rotations: List<Int>,
+        oneDoor: Boolean = false,
     ): Int? {
         val player = task.player
         var i = 0
@@ -261,11 +262,14 @@ object PohConstruct {
         task.terminateAction = { clear() }
         show()
         while (true) {
+            // CON-WERKING-OSRS-1812 punt 04 (TSPS House.Construction.js:864-888, rsprox captures poh_add_room:list): "Select an option"
+            // with Rotate clockwise / Rotate anticlockwise / Build / Cancel; a one-door room only Build / Cancel.
             val choice =
-                task.options(
-                    "Rotate clockwise", "Rotate anticlockwise", "Build (${"%,d".format(type.cost)} coins)", "Cancel",
-                    title = "Build ${PohRooms.aRoom(type)} here?",
-                )
+                if (oneDoor) {
+                    if (task.options(*ONE_DOOR_ROOM_MENU.toTypedArray(), title = ROOM_MENU_TITLE) == 1) 3 else 4
+                } else {
+                    task.options(*ROOM_MENU.toTypedArray(), title = ROOM_MENU_TITLE)
+                }
             when (choice) {
                 1, 2 -> {
                     if (rotations.size == 1) {
@@ -317,68 +321,60 @@ object PohConstruct {
             }
     }
 
-    /** A built room's doorway: rotate it (keeping a doorway onto the room the player stands in) or remove it. */
+    /** CON-WERKING-OSRS-1812 punten 04/05/07: TSPS House.Construction.js:823, 873-888, 978-1000 (rsprox captures). */
+    const val ROOM_MENU_TITLE = "Select an option"
+    val ROOM_MENU = listOf("Rotate clockwise", "Rotate anticlockwise", "Build", "Cancel")
+    val ONE_DOOR_ROOM_MENU = listOf("Build", "Cancel")
+    const val CANT_AFFORD_ROOM = "You can't afford to build that room."
+    const val ROOM_DELETED = "Room deleted!"
+
+    fun removeRoomTitle(roomName: String): String = "Remove the ${roomName.lowercase()}?"
+
+    /** Before the OSRS question, only for a room holding pieces with no Remove of their own ([stuckPieces], CON99-REMOVE). */
+    val STUCK_MENU = listOf("Remove the room", "Remove furniture", "Cancel")
+
+    /**
+     * A built room's doorway (CON-WERKING-OSRS-1812 punt 07, TSPS removeRoomPrompt / Zenyte RoomRemovingD): "Remove the parlour?"
+     * Yes / No, the Yes says "Room deleted!". Turning a room is the House Viewer's (PohViewer Rotate), as in OSRS. A room holding
+     * pieces whose loc has no Remove ([stuckPieces]) first offers "Remove furniture", or those could never be taken down.
+     */
     private suspend fun manageRoom(
         task: QueueTask,
         room: PohRooms.Built,
-        side: Int,
     ) {
         val player = task.player
-        var current = room
-        while (true) {
-            val name = current.type.displayName.lowercase()
-            val stuck = stuckPieces(player, current)
-            val labels = listOf("Rotate clockwise", "Rotate anticlockwise", "Remove room") + (if (stuck.isEmpty()) emptyList() else listOf("Remove furniture")) + "Done"
-            val choice =
-                when (labels.getOrNull(task.options(*labels.toTypedArray(), title = "The $name") - 1)) {
-                    "Rotate clockwise" -> 1
-                    "Rotate anticlockwise" -> 2
-                    "Remove room" -> 3
-                    "Remove furniture" -> 4
-                    else -> 5
-                }
-            when (choice) {
-                4 -> {
+        val name = room.type.displayName.lowercase()
+        val stuck = stuckPieces(player, room)
+        if (stuck.isNotEmpty()) {
+            when (task.options(*STUCK_MENU.toTypedArray(), title = ROOM_MENU_TITLE)) {
+                1 -> Unit
+                2 -> {
                     val pieces = stuck.mapIndexed { i, (_, deco) -> PohBuild.Piece(i, deco.name, deco.level, 0.0, emptyList()) }
                     val picked = PohBuild.choose(task, pieces, "Remove which piece?") { it.name } ?: return
-                    removeFurniture(task, current, stuck[picked.obj].first)
-                    return
-                }
-                1, 2 -> {
-                    val clockwise = choice == 1
-                    val allowed = rotationsFacing(player, current.type, side)
-                    if (allowed.size < 2) {
-                        task.messageBox("The $name can only face this way: it must keep a doorway onto this room.")
-                        return
-                    }
-                    val idx = allowed.indexOf(current.rot).coerceAtLeast(0)
-                    val next = allowed[(idx + if (clockwise) 1 else allowed.size - 1) % allowed.size]
-                    current = current.copy(rot = next)
-                    PohRooms.addRoom(player, current)
-                    player.playSound(Sfx.POH_BUILD_WOOD)
-                    if (!PlayerHouse.rebuild(player)) return
-                }
-                3 -> {
-                    if (PohRooms.holdsUp(player, current)) {
-                        task.messageBox("You can't remove the $name: it holds up the room above it.")
-                        return
-                    }
-                    if (current.type == PohRooms.RoomType.COSTUME_ROOM && PohCostume.anyStored(player)) {
-                        task.messageBox("You'll have to empty the furniture before you can remove the $name.")
-                        return
-                    }
-                    if (current.type == PohRooms.RoomType.MENAGERIE && PohMenagerie.stored(player) > 0) {
-                        task.messageBox("You'll have to take your pets out of the pet house before you can remove the $name.")
-                        return
-                    }
-                    if (task.options("Yes", "No", title = "Really remove the $name and everything in it?") != 1) return
-                    PohRooms.removeRoom(player, current)
-                    PlayerHouse.rebuild(player)
+                    removeFurniture(task, room, stuck[picked.obj].first)
                     return
                 }
                 else -> return
             }
         }
+        if (PohRooms.holdsUp(player, room)) {
+            task.messageBox("You can't remove the $name: it holds up the room above it.")
+            return
+        }
+        if (room.type == PohRooms.RoomType.COSTUME_ROOM && PohCostume.anyStored(player)) {
+            task.messageBox("You'll have to empty the furniture before you can remove the $name.")
+            return
+        }
+        if (room.type == PohRooms.RoomType.MENAGERIE && PohMenagerie.stored(player) > 0) {
+            task.messageBox("You'll have to take your pets out of the pet house before you can remove the $name.")
+            return
+        }
+        if (task.options("Yes", "No", title = removeRoomTitle(name)) != 1) return
+        // Read again after the question: the room may have gone or changed meanwhile.
+        if (!PohBuild.requireBuildMode(player) || PohRooms.roomAt(player, room.x, room.z, room.plane) != room) return
+        PohRooms.removeRoom(player, room)
+        player.message(ROOM_DELETED)
+        PlayerHouse.rebuild(player)
     }
 
     /**
@@ -462,7 +458,7 @@ object PohConstruct {
         val flatpack = cost == null && deco.flatpack > 0 && player.inventory.contains(deco.flatpack)
         if (flatpack) {
             if (player.skills.getCurrentLevel(Skills.CONSTRUCTION) < deco.level) {
-                task.messageBox("You need to have a Construction level of ${deco.level} to build that.")
+                player.message(PohBuild.levelMessage(deco.level))
                 return
             }
             if (!player.inventory.contains(Items.HAMMER)) {

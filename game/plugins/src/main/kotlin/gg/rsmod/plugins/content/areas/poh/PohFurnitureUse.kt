@@ -167,6 +167,11 @@ object PohFurnitureUse {
         return true
     }
 
+    /** The chair tile a player sits on (CON-WERKING-OSRS-1812 punt 10: no building mode change while sitting). */
+    private val SEAT = gg.rsmod.game.model.attr.AttributeKey<gg.rsmod.game.model.Tile>()
+
+    fun isSitting(player: Player): Boolean = player.attr[SEAT]?.let { it == player.tile } == true
+
     private fun sit(
         player: Player,
         chair: GameObject,
@@ -175,10 +180,12 @@ object PohFurnitureUse {
         val origin = player.tile
         player.queue {
             terminateAction = {
+                player.attr.remove(SEAT)
                 player.animate(-1)
                 if (player.tile == chair.tile) player.moveTo(origin)
             }
             player.moveTo(chair.tile)
+            player.attr[SEAT] = chair.tile
             // Facing as the chair: rotation 0 west .. 3 south of a type-10/11 loc faces the opposite way.
             val face =
                 when (chair.rot) {

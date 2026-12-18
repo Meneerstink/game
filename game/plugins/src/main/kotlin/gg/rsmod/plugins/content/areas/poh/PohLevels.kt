@@ -219,7 +219,7 @@ object PohLevels {
                 return false
             }
             player.inventory.getItemCount(Items.COINS_995) < type.cost -> {
-                task.messageBox("You need ${"%,d".format(type.cost)} coins to build ${PohRooms.aRoom(type)}.")
+                player.message(PohConstruct.CANT_AFFORD_ROOM)
                 return false
             }
         }
