@@ -71,6 +71,13 @@ class TileExtWildernessLevelTests {
     }
 
     @Test
+    fun `DUNGEON-3005-WILDY-1812 the agility pit and the deep wilderness dungeon are Wilderness like Darkan`() {
+        assertEquals(56, Tile(3005, 10362, 0).getWildernessLevel()) // pit under the Wilderness Agility Course
+        assertEquals(51, Tile(3045, 10323, 0).getWildernessLevel()) // Deep Wilderness Dungeon
+        assertEquals(43, Tile(3069, 10257, 0).getWildernessLevel()) // KBD entrance dungeon
+    }
+
+    @Test
     fun `a tile outside every listed wilderness region is never in the Wilderness`() {
         val tile = Tile(3200, 3300, 0)
         assertEquals(false, wildernessRegionIds.contains(tile.regionId), "sanity check: must not be a listed region")

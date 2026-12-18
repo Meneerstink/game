@@ -95,9 +95,9 @@ SpecialAttacks.register(MoonSets.BREAK_SHACKLES_ENERGY, Items.BLUE_MOON_SPEAR) {
     val ticks = if (victim.timers.has(FROZEN_TIMER)) victim.timers[FROZEN_TIMER] else 0
     victim.timers.remove(FROZEN_TIMER)
     player.animate(CombatConfigs.getAttackAnimation(player))
-    // N3: the spear sequences (OSRS 1710-1712) are silent. ADAPTED: the OSRS spear-category stab sound (xrsps weapon table, as
-    // OsrsWeaponSounds.SPEAR); Break Shackles' own sound is undocumented.
-    player.playSound(Sfx.STABSWORD_STAB)
+    // BLUE-MOON-SPEC-GELUID: Break Shackles plays newstaff 2555 alone at delay 0, in place of the style's swing sound (scimgg
+    // coreAudioRules.ts:500-508, OSRS capture yama-bluemoonspear tick 888); was the spear stab 2549.
+    player.playSound(Sfx.NEWSTAFF)
     val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = MoonSets.shacklesDamage(ticks))
     val landHit = MeleeCombatFormula.getAccuracy(player, victim, MoonSets.shacklesAccuracy(ticks)) >= world.randomDouble()
     player.dealHit(target = victim, maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)

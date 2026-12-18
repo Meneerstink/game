@@ -47695,7 +47695,7 @@
     "osrs_id": 2911,
     "source": "osrs+matrix",
     "attack_anim": 5185,
-    "block_anim": 5188,
+    "block_anim": -1,
     "death_anim": 5183,
     "death_delay": 1,
     "respawn_delay": 25,
