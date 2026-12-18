@@ -253,6 +253,10 @@ class BulkNpcDropTablesTests {
             assertEquals(0, mainSlots(npc, 1139), "farmer $npc no bronze med helm")
             assertEquals(0, mainSlots(npc, 882), "farmer $npc no bronze arrows")
         }
+        // Donors oldschooljs Kurask.ts oneIn(384) + OpenRune KuraskDropTable.kt '1 outOf 384': Leaf-bladed sword (13290) 1/384.
+        for (npc in listOf(1608, 1609)) {
+            assertEquals(Math.round(100000 / 384.0).toInt() * m, mainSlots(npc, 13290), "kurask $npc leaf-bladed sword = 1/384")
+        }
     }
 
     @Test
