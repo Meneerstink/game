@@ -6,6 +6,7 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.plugins.content.drops.DropTableBuilder
+import gg.rsmod.plugins.content.drops.global.MegaRare
 import java.io.File
 import java.io.FileReader
 
@@ -23,6 +24,46 @@ import java.io.FileReader
 object BulkNpcDropTables {
     const val DEFAULT_PATH = "./data/cfg/npcs/drop-tables.json"
     const val TOTAL = 100_000
+
+    /**
+     * DROPS-OSRS-DIFF-REST2 (18-12): the main table rolls in 1/[MAIN_TOTAL] so the shared mega-rare table fits exactly.
+     * osrsbox inlined the OSRS gem drop table per kill; its mega-rare lines (Rune spear 8/128, Shield left half 4/128, Dragon
+     * spear 3/128 of 1/128 of the gem roll, ~1/233k-1/700k) were rounded up to 1 slot of 100 000 (1/100 000, 2-7x too common).
+     * Every json slot is multiplied by [MAIN_SCALE]; the three spear lines of an inlined gem block become the shared
+     * [MegaRare.megaRareTable] (OpenRune MegaRareDropTable, OSRS 8/4/3 of 128 + ring of wealth) at the OSRS gem-table access:
+     * access = uncut sapphire x 128/32, mega-rare = access/128 = sapphire/32 of [TOTAL] = sapphire slots of [MAIN_TOTAL].
+     */
+    const val MAIN_SCALE = 32
+    const val MAIN_TOTAL = TOTAL * MAIN_SCALE
+
+    private const val UNCUT_SAPPHIRE = 1623
+    private val MEGA_RARE_LINES = setOf(1247, 2366, 1249) // rune spear, shield left half, dragon spear
+    private val GEM_BLOCK_CORE = setOf(1623, 1621, 1619, 1617, 830, 987, 985) + MEGA_RARE_LINES
+    private val GEM_BLOCK_OPTIONAL = setOf(1452, 1462) // chaos / nature talisman
+
+    /** Index ranges of inlined OSRS gem drop tables in a json main list: a run that starts with an uncut sapphire and holds every core line once. */
+    fun gemBlocks(main: List<Drop>): List<IntRange> {
+        val blocks = ArrayList<IntRange>()
+        var i = 0
+        while (i < main.size) {
+            if (main[i].item != UNCUT_SAPPHIRE) {
+                i++
+                continue
+            }
+            var j = i + 1
+            while (j < main.size && main[j].item != UNCUT_SAPPHIRE && (main[j].item in GEM_BLOCK_CORE || main[j].item in GEM_BLOCK_OPTIONAL)) j++
+            val ids = (i until j).map { main[it].item }
+            if (ids.containsAll(GEM_BLOCK_CORE) && ids.size == ids.toSet().size) blocks += i until j
+            i = j
+        }
+        return blocks
+    }
+
+    private sealed class MainLine {
+        class Obj(val id: Int, val range: IntRange, var slots: Int) : MainLine()
+
+        class MegaRare(var slots: Int) : MainLine()
+    }
 
     class Drop(
         val item: Int = -1,
@@ -98,13 +139,33 @@ object BulkNpcDropTables {
                 return@forEach
             }
             val guaranteed = row.guaranteed.mapNotNull(::resolve)
-            val main = row.main.mapNotNull { d -> resolve(d)?.let { Triple(it.first, it.second, d.slots.coerceAtLeast(1)) } }
+            val blocks = gemBlocks(row.main)
+            val main = ArrayList<MainLine>()
+            row.main.forEachIndexed { index, d ->
+                val block = blocks.firstOrNull { index in it }
+                if (block != null && d.item in MEGA_RARE_LINES) {
+                    if (index == block.last || (block.last downTo index + 1).none { row.main[it].item in MEGA_RARE_LINES }) {
+                        main += MainLine.MegaRare(row.main[block.first].slots.coerceAtLeast(1) * MAIN_SCALE / 32)
+                    }
+                    return@forEachIndexed
+                }
+                resolve(d)?.let { main += MainLine.Obj(it.first, it.second, d.slots.coerceAtLeast(1) * MAIN_SCALE) }
+            }
+            // The mega-rare share is bigger than the 1-slot lines it replaces; a json row that already fills the table gives way on the mega-rare line.
+            var over = main.sumOf { if (it is MainLine.Obj) it.slots else (it as MainLine.MegaRare).slots } - MAIN_TOTAL
+            main.filterIsInstance<MainLine.MegaRare>().sortedByDescending { it.slots }.forEach { m ->
+                if (over > 0) {
+                    val cut = minOf(over, m.slots - 1)
+                    m.slots -= cut
+                    over -= cut
+                }
+            }
             val tertiary = row.tertiary.mapNotNull { d -> resolve(d)?.let { Triple(it.first, it.second, d.slots.coerceAtLeast(1)) } }
             if (guaranteed.isEmpty() && main.isEmpty() && tertiary.isEmpty()) {
                 return@forEach
             }
-            val mainSlots = main.sumOf { it.third }
-            require(mainSlots <= TOTAL) { "drop-tables.json row ${row.id} (${row.name}): main table uses $mainSlots of $TOTAL slots" }
+            val mainSlots = main.sumOf { if (it is MainLine.Obj) it.slots else (it as MainLine.MegaRare).slots }
+            require(mainSlots <= MAIN_TOTAL) { "drop-tables.json row ${row.id} (${row.name}): main table uses $mainSlots of $MAIN_TOTAL slots" }
 
             tables[row.id] = {
                 if (guaranteed.isNotEmpty()) {
@@ -116,12 +177,20 @@ object BulkNpcDropTables {
                 }
                 if (main.isNotEmpty()) {
                     main {
-                        total(TOTAL)
-                        main.forEach { (id, range, slots) ->
-                            if (range.first == range.last) obj(id, quantity = range.first, slots = slots) else obj(id, quantityRange = range, slots = slots)
+                        total(MAIN_TOTAL)
+                        main.forEach { line ->
+                            when (line) {
+                                is MainLine.MegaRare -> table(MegaRare.megaRareTable, slots = line.slots)
+                                is MainLine.Obj ->
+                                    if (line.range.first == line.range.last) {
+                                        obj(line.id, quantity = line.range.first, slots = line.slots)
+                                    } else {
+                                        obj(line.id, quantityRange = line.range, slots = line.slots)
+                                    }
+                            }
                         }
-                        if (mainSlots < TOTAL) {
-                            nothing(TOTAL - mainSlots)
+                        if (mainSlots < MAIN_TOTAL) {
+                            nothing(MAIN_TOTAL - mainSlots)
                         }
                     }
                 }

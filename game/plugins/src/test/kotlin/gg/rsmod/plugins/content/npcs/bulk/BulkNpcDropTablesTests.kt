@@ -36,11 +36,8 @@ class BulkNpcDropTablesTests {
             val built = DropTableBuilder(player, SecureRandom()).apply(table).build()
             assertTrue(built.isNotEmpty(), "npc $npc produced no tables")
             built.filter { it.name != "guaranteed" }.forEach { t ->
-                assertEquals(
-                    BulkNpcDropTables.TOTAL,
-                    t.entries.last().index,
-                    "npc $npc table ${t.name} must use exactly ${BulkNpcDropTables.TOTAL} slots",
-                )
+                val total = if (t.name == "main") BulkNpcDropTables.MAIN_TOTAL else BulkNpcDropTables.TOTAL
+                assertEquals(total, t.entries.last().index, "npc $npc table ${t.name} must use exactly $total slots")
             }
         }
     }
@@ -79,7 +76,8 @@ class BulkNpcDropTablesTests {
                         else -> null
                     }
                 }
-            for (id in listOf(1623, 1621, 1619, 1617, 1462, 1452, 1247, 1249, 3801)) {
+            assertTrue(megaRareSlots(built) > 0, "Black Guard $npc has no mega-rare table (rune/dragon spear)")
+            for (id in listOf(1623, 1621, 1619, 1617, 1462, 1452, 3801)) {
                 assertTrue(id in mainItems, "item $id missing from Black Guard $npc main table")
             }
             assertTrue(3711 !in mainItems, "Black Guard $npc drops the Viking beer keg 3711")
@@ -101,12 +99,33 @@ class BulkNpcDropTablesTests {
                         else -> null
                     }
                 }
-            for (id in listOf(9008, 560, 565, 1249, 2366)) {
+            assertTrue(megaRareSlots(built) > 0, "Ankou $npc has no mega-rare table (dragon spear, shield left half)")
+            for (id in listOf(9008, 560, 565)) {
                 assertTrue(id in mainItems, "item $id missing from Ankou $npc main table")
             }
             assertTrue(313 !in mainItems, "Ankou $npc drops the f2p Fishing bait")
             assertTrue(1436 !in mainItems, "Ankou $npc drops the f2p Rune essence")
         }
+    }
+
+    @Test
+    fun `the inlined gem table rolls the shared mega-rare table at the OSRS per-kill chance`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12, drop_diff 03:05: 185 KANS rows Rune spear / Shield left half / Dragon spear at 1/100 000).
+        // OSRS Wiki per kill (reference/osrs-wiki-dropsline-20261216.json): Paladin Dragon spear 1/349 525.3, Shield left half 1/262 144;
+        // gem access 2/128 -> mega-rare 2/128/128, then OpenRune MegaRareDropTable 3/128 and 4/128 (ours 24 and 32 of 1024).
+        val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(BulkNpcDropTables.load(definitions, TABLE).tables.getValue(20)).build()
+        val main = built.first { it.name == "main" }
+        val items =
+            main.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        assertTrue(items.none { it == 1247 || it == 2366 || it == 1249 }, "the 1-slot spear lines are replaced: $items")
+        val mega = megaRareSlots(built).toDouble() / BulkNpcDropTables.MAIN_TOTAL
+        val dragonSpear = mega * 24 / 1024
+        val shieldHalf = mega * 32 / 1024
+        assertTrue(kotlin.math.abs(dragonSpear * 349_525.3 - 1) < 0.02, "Paladin Dragon spear 1/${(1 / dragonSpear).toInt()}, Wiki 1/349525")
+        assertTrue(kotlin.math.abs(shieldHalf * 262_144.0 - 1) < 0.02, "Paladin Shield left half 1/${(1 / shieldHalf).toInt()}, Wiki 1/262144")
+        // the uncut gems keep their osrsbox per-kill slots (391 of 100 000 = 1/256 sapphire)
+        val sapphire = main.entries.toList().zipWithNext().firstOrNull { (it.second.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id == 1623 }
+        if (sapphire != null) assertEquals(391 * BulkNpcDropTables.MAIN_SCALE, sapphire.second.index - sapphire.first.index)
     }
 
     @Test
@@ -128,6 +147,22 @@ class BulkNpcDropTablesTests {
     }
 
     companion object {
+        private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
+            val main = built.first { it.name == "main" }
+            var previous = 0
+            var slots = 0
+            main.entries.forEach { e ->
+                val d = e.drop
+                if (d is gg.rsmod.plugins.content.drops.DropEntry.TableDrop &&
+                    d.table.entries.any { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id == 1249 }
+                ) {
+                    slots += e.index - previous
+                }
+                previous = e.index
+            }
+            return slots
+        }
+
         private val TABLE = Paths.get("..", "..", "data", "cfg", "npcs", "drop-tables.json").toFile()
 
         private val definitions = DefinitionSet()
