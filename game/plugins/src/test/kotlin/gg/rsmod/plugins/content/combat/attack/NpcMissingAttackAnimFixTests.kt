@@ -71,6 +71,8 @@ class NpcMissingAttackAnimFixTests {
             270, 7521, 7522, 15200, 15201, 15202, 1400, 1241, 1244, 1246, 1248, 1250,
             // 05 (nacht 18-12): Black chinchompa, OSRS seqs 5185/5183 imported on its skeleton 3495 (batch black-chinchompa-seqs)
             15379,
+            // OGRE-374-ANIMS (nacht 18-12): GWD-ogre 374 had skeleton-3474 seqs, now Darkan ogre_(58) 2100/8578/8576
+            374,
         )
         private val definitions = DefinitionSet()
         private lateinit var store: CacheLibrary
