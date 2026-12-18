@@ -529,6 +529,9 @@ object OsrsFxImportTool {
             "toa-sarcophagus-sfx" to listOf(5925, 5930, 5934, 5939, 5942),
             // DMM-ITEMS Soulflame horn Entice: gameval SoundEffectID YAMA_SOULFLAME_HORN_WHOOSH_01 10220, _FIRE_01 10233, _BUFF_01 10236.
             "p48-soulflame" to listOf(10220, 10233, 10236),
+            // VENATOR-SCHOT-GELUID: the Venator bow shot = gameval SoundEffectID SOTN_MUSPAH_VENATOR_BOW_FIRE_07 6797 (scimgg
+            // coreAudioRules.ts:73 + 812-813 VENATOR_BOW_ATTACK on every shot, 124/124 OSRS recordings; OSRS Wiki Venator bow, Sound effects).
+            "venator-shot-sfx" to listOf(6797),
             // PROJECT48 SIGILS: gameval SoundEffectID DMM_LAST_RECALL_TELE_REAPPEAR 5064 .. DMM_GUARDIAN_WING_RETREAT 5094 (attune 5078,
             // deattune 5066, activate 5069, combat activation 5074, no longer active 5090, cooldown finish 5092, Rampage, Guardian).
             "sigil-fx" to (5064..5094).toList(),
