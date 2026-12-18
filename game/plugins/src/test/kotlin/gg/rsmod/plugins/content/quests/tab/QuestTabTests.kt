@@ -223,10 +223,43 @@ class QuestTabTests {
         account.attributes[QuestTab.HIDE_DONE] = true
         val filtered = QuestTab.questRows(account.player)
         assertFalse(filtered.any { it.kind == QuestTab.ROW_QUEST && it.text.startsWith(green) }, "a completed quest is still listed")
-        // Headers and storylines stay; only completed quest rows go.
-        assertEquals(shown.count { it.kind != QuestTab.ROW_QUEST }, filtered.count { it.kind != QuestTab.ROW_QUEST })
+        // Storylines stay; a header stays while something is listed under it (QUEST-FILTER-1812, OSRS questlist_draw).
+        assertEquals(shown.count { it.kind == QuestTab.ROW_STORY }, filtered.count { it.kind == QuestTab.ROW_STORY })
+        assertEveryHeaderHasRows(filtered)
         // The list is cut at the panel's row count, so with the filter at least as many open quests fit.
         assertTrue(filtered.count { it.kind == QuestTab.ROW_QUEST } >= shown.count { it.kind == QuestTab.ROW_QUEST && !it.text.startsWith(green) })
+    }
+
+    /** OSRS [proc,questlist_draw] adds a header only before a row that is shown: no header without rows under it. */
+    private fun assertEveryHeaderHasRows(rows: List<QuestTab.QuestRow>) {
+        rows.forEachIndexed { i, r ->
+            if (r.kind == QuestTab.ROW_HEAD || r.kind == QuestTab.ROW_OTHER_HEAD) {
+                val next = rows.getOrNull(i + 1)
+                assertTrue(next != null && (next.kind == QuestTab.ROW_QUEST || next.kind == QuestTab.ROW_STORY), "header '${r.text}' has nothing under it")
+            }
+        }
+    }
+
+    @Test
+    fun `QUEST-FILTER-1812 - no header without quests under it, and the OSRS note when no quest is left`() {
+        val account = Account(isNew = false)
+        // Only miniquests left: the Other Quests header only when a miniquest is listed under it.
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_QUESTS, 1)
+        val minis = QuestTab.questRows(account.player)
+        assertEveryHeaderHasRows(minis)
+        assertEquals(questTexts(minis).any { it.bracket < 0 }, minis.any { it.kind == QuestTab.ROW_OTHER_HEAD })
+        // Every quest hidden: only the note of OSRS questlist_draw, in orange, nothing to click.
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_MINI, 1)
+        val none = QuestTab.questRows(account.player)
+        assertTrue(none.all { it.kind == QuestTab.ROW_NOTE && it.text.startsWith("<col=ff981f>") })
+        assertEquals("There are no quests available that match your current filters.", none.joinToString(" ") { it.text.replace(Regex("<[^>]*>"), "") })
+        // The same with every status hidden instead.
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_QUESTS, 0)
+        QuestListSettings.set(account.player, QuestListSettings.HIDE_MINI, 0)
+        listOf(QuestListSettings.HIDE_UNSTARTED, QuestListSettings.HIDE_IN_PROGRESS, QuestListSettings.HIDE_COMPLETED).forEach {
+            QuestListSettings.set(account.player, it, 1)
+        }
+        assertTrue(QuestTab.questRows(account.player).all { it.kind == QuestTab.ROW_NOTE })
     }
 
     // ------------------------------------------------------------------ QUEST-FILTER-KNOP: OSRS Settings > Quest List

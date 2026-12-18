@@ -190,6 +190,12 @@ object QuestTab {
     const val ROW_STORY = 3
     const val ROW_OTHER_HEAD = 4
 
+    /** QUEST-FILTER-1812: a line of the 'no quests match' note (OSRS [proc,questlist_draw]: orange p12, nothing to click). */
+    const val ROW_NOTE = 5
+
+    /** OSRS questlist_draw: "There are no quests available that match your current filters.", in lines that fit the tab. */
+    val NO_MATCH_LINES = listOf("There are no quests", "available that match", "your current filters.")
+
     private const val C_GREEN = "0dc10d"
     private const val C_YELLOW = "ffff00"
     private const val C_RED = "ff0000"
@@ -221,10 +227,8 @@ object QuestTab {
         DeadmanBrackets.Bracket.values().forEach { bracket ->
             val step = QuestBrackets.step(bracket)
             val open = legacy || CombatBracketsUi.reached(player, bracket)
-            if (headers) {
-                if (out.isNotEmpty()) out += QuestRow(ROW_GAP, "", "")
-                out += QuestRow(ROW_HEAD, bracket.name, "<col=$C_ORANGE>Combat ${bracket.levels.first} - ${bracket.levels.last}</col>", bracket.ordinal)
-            }
+            // QUEST-FILTER-1812: OSRS [proc,questlist_draw] adds a header only before its first quest that is not hidden
+            val group = ArrayList<QuestRow>()
             val quests = CombatBracketsUi.bracketQuests(bracket)
             inBrackets += quests
             // an RFD subquest (or a name without a quest entry) counts as done once its bracket is reached (it was always drawn green then)
@@ -235,7 +239,7 @@ object QuestTab {
                 val lack = st == QuestStatus.State.NOT_STARTED && lacking(q, open)
                 val lackStats = st == QuestStatus.State.NOT_STARTED && QuestListSettings.lacksStats(player, q)
                 if (QuestListSettings.hidden(v, q, st, lack, lackStats)) return@forEach
-                out += QuestRow(ROW_QUEST, q, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack, lackStats))}>${display(q)}</col>", bracket.ordinal)
+                group += QuestRow(ROW_QUEST, q, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack, lackStats))}>${display(q)}</col>", bracket.ordinal)
             }
             val chosen = QuestBrackets.chosenOption(player, bracket)
             step.options.forEachIndexed { k, story ->
@@ -248,21 +252,33 @@ object QuestTab {
                         chosen == k + 1 -> C_GREEN
                         else -> C_RED
                     }
-                out += QuestRow(ROW_STORY, story.label, "<col=$col>Story: ${story.label.substringBefore(" storyline")}</col>", bracket.ordinal)
+                group += QuestRow(ROW_STORY, story.label, "<col=$col>Story: ${story.label.substringBefore(" storyline")}</col>", bracket.ordinal)
             }
+            if (group.isEmpty()) return@forEach
+            if (headers) {
+                if (out.isNotEmpty()) out += QuestRow(ROW_GAP, "", "")
+                out += QuestRow(ROW_HEAD, bracket.name, "<col=$C_ORANGE>Combat ${bracket.levels.first} - ${bracket.levels.last}</col>", bracket.ordinal)
+            }
+            out += group
         }
-        if (headers) {
-            out += QuestRow(ROW_GAP, "", "")
-            out += QuestRow(ROW_OTHER_HEAD, "", "<col=$C_ORANGE>Other Quests</col>")
-        }
+        val otherRows = ArrayList<QuestRow>()
         val others = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.filter { it.name !in inBrackets }.sortedBy { it.name.removePrefix("The ") }
         QuestListSettings.sort(sort, others, { it.name }, { QuestStatus.state(player, it.slot) }).forEach { e ->
             val st = QuestStatus.state(player, e.slot)
             val lack = st == QuestStatus.State.NOT_STARTED && lacking(e.name, true)
             val lackStats = st == QuestStatus.State.NOT_STARTED && QuestListSettings.lacksStats(player, e.name)
             if (QuestListSettings.hidden(v, e.name, st, lack, lackStats)) return@forEach
-            out += QuestRow(ROW_QUEST, e.name, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack, lackStats))}>${e.name}</col>")
+            otherRows += QuestRow(ROW_QUEST, e.name, "<col=${QuestListSettings.hex(QuestListSettings.rowColour(v, st, lack, lackStats))}>${e.name}</col>")
         }
+        if (otherRows.isNotEmpty()) {
+            if (headers) {
+                if (out.isNotEmpty()) out += QuestRow(ROW_GAP, "", "")
+                out += QuestRow(ROW_OTHER_HEAD, "", "<col=$C_ORANGE>Other Quests</col>")
+            }
+            out += otherRows
+        }
+        // OSRS questlist_draw: no quest left after the filters = only the orange note (the list itself is hidden there)
+        if (out.none { it.kind == ROW_QUEST }) return NO_MATCH_LINES.map { QuestRow(ROW_NOTE, "", "<col=$C_ORANGE>$it</col>") }
         return out.take(QP.ROWS)
     }
 
@@ -309,7 +325,7 @@ object QuestTab {
                 fonts += base to font
                 N108Ui.text(player, p, base, N108Ui.fit(world, font, text, 150))
             }
-            N108Ui.hidden(player, p, base + 1, row == null || row.kind == ROW_GAP || row.kind == ROW_OTHER_HEAD)
+            N108Ui.hidden(player, p, base + 1, row == null || row.kind == ROW_GAP || row.kind == ROW_OTHER_HEAD || row.kind == ROW_NOTE)
         }
         N108Ui.fonts(player, p, fonts)
         questSummary(player).forEachIndexed { k, line -> N108Ui.text(player, p, QP.BOTTOM_FIRST + k, line) }
