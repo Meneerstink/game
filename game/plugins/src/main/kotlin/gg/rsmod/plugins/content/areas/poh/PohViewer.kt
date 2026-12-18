@@ -698,7 +698,7 @@ object PohViewer {
                     !type.buildableOn(plane) -> "You can't build that room on this floor."
                     !PohRooms.onlyOne(player, type) -> "You can only build one ${type.displayName.lowercase()}."
                     level < type.level -> "You need to have a Construction level of ${type.level} to build that room."
-                    player.inventory.getItemCount(Items.COINS_995) < type.cost -> "You need ${"%,d".format(type.cost)} coins to build ${PohRooms.aRoom(type)}."
+                    player.inventory.getItemCount(Items.COINS_995) < type.cost -> PohConstruct.CANT_AFFORD_ROOM
                     else -> null
                 }
             if (type == null || reason != null) {

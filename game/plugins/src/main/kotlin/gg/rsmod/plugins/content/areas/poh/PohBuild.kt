@@ -173,9 +173,13 @@ object PohBuild {
     private fun nameOf(
         player: Player,
         item: Int,
-    ): String = if (item == ANY_NAILS) "nails" else player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).name
+    ): String = if (item == ANY_NAILS) "Nails" else player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).name
 
-    /** Level, materials and tools, with 2009scape `ConstructionInterface`'s messages. */
+    /**
+     * CON-WERKING-OSRS-1812 punt 02/03 (TSPS-241 House.Construction.js getBuildMaterials, rsprox captures rev 226-236): level, then
+     * tools, then materials. Level and tools are game messages; missing materials a message box listing every material with the
+     * missing ones in red ("You don't have the right materials:<br>2 x Plank, <col=ef1020>2 x Nails</col>").
+     */
     internal suspend fun canBuild(
         task: QueueTask,
         piece: Piece,
@@ -184,15 +188,7 @@ object PohBuild {
         // OSRS Wiki "Crystal saw": in the inventory, +3 for furniture that needs a hammer and saw (nachtrun 27-11, C7).
         val boost = if (piece.needsTools && !piece.plant) MahoganyHomes.crystalSawBoost(player) else 0
         if (player.skills.getCurrentLevel(Skills.CONSTRUCTION) + boost < piece.level) {
-            task.messageBox("You need to have a Construction level of ${piece.level} to build that.")
-            return false
-        }
-        val missing = piece.materials.filter { (item, qty) -> countOf(player, item) < qty }
-        if (missing.isNotEmpty()) {
-            task.messageBox(
-                "You don't have the right materials. The ${piece.name} needs " +
-                    piece.materials.joinToString(", ") { (item, qty) -> "$qty x ${nameOf(player, item)}" } + ".",
-            )
+            player.message(levelMessage(piece.level))
             return false
         }
         if (piece.plant) {
@@ -201,11 +197,26 @@ object PohBuild {
                 return false
             }
         } else if (piece.needsTools && (!player.inventory.contains(Items.HAMMER) || !MahoganyHomes.hasSaw(player))) {
-            task.messageBox("You will need a hammer and saw to build furniture.")
+            player.message(TOOLS_MESSAGE)
+            return false
+        }
+        if (piece.materials.any { (item, qty) -> countOf(player, item) < qty }) {
+            task.messageBox(materialsMessage(piece.materials.map { (item, qty) -> Triple(qty, nameOf(player, item), countOf(player, item) < qty) }))
             return false
         }
         return true
     }
+
+    /** TSPS House.Construction.js:1438 (rsprox captures). */
+    fun levelMessage(level: Int): String = "You need Construction level $level to build that."
+
+    /** TSPS House.Construction.js:1450 (rsprox captures). */
+    const val TOOLS_MESSAGE = "You need a saw and a hammer in order to make furniture."
+
+    /** TSPS House.Construction.js:1476-1481: (amount, name, missing) per material, the missing ones in red. */
+    fun materialsMessage(materials: List<Triple<Int, String, Boolean>>): String =
+        "You don't have the right materials:<br>" +
+            materials.joinToString(", ") { (qty, name, missing) -> "$qty x $name".let { if (missing) "<col=ef1020>$it</col>" else it } }
 
     /** Every material of [piece] still carried (and a watering can for a plant) - checked again right before [takeMaterials]. */
     internal fun hasMaterials(
@@ -319,6 +330,38 @@ object PohBuild {
             player.playSound(Sfx.POH_BUILD_WOOD)
             if (!PlayerHouse.rebuild(player)) return
         }
+    }
+
+    /** CON-WERKING-OSRS-1812 punt 10: TSPS House.Construction.js:313, 1109, 1142 (rsprox captures). */
+    const val BUILD_MODE_ON = "Building mode is now on."
+    const val BUILD_MODE_OFF = "Building mode is now off."
+    const val BUILD_MODE_SITTING = "You cannot enter or leave building mode while sitting down."
+    const val BUILD_MODE_NO_HOUSE = "Building mode really only helps if you're in a house."
+    const val BUILD_MODE_NOT_OWN = "You must be inside your own house to do that."
+
+    /**
+     * The House Options building mode buttons (TSPS handleHouseOptions / toggleBuildingMode): outside a house only the message and
+     * the setting stays; sitting refuses; a change says "Building mode is now on/off." The panel's varbit is put back on a refusal.
+     */
+    fun toggleFromOptions(
+        player: Player,
+        on: Boolean,
+    ) {
+        val current = PlayerHouse.isBuildMode(player)
+        val refusal =
+            when {
+                !PlayerHouse.isSafeTile(player.tile) -> BUILD_MODE_NO_HOUSE
+                !PlayerHouse.ownsHouseAt(player) -> BUILD_MODE_NOT_OWN
+                current == on -> ""
+                PohFurnitureUse.isSitting(player) -> BUILD_MODE_SITTING
+                else -> null
+            }
+        if (refusal != null) {
+            if (refusal.isNotEmpty()) player.message(refusal)
+            player.setVarbit(PlayerHouse.BUILD_MODE_VARBIT, if (current) 1 else 0)
+            return
+        }
+        if (setBuildMode(player, on)) player.message(if (on) BUILD_MODE_ON else BUILD_MODE_OFF)
     }
 
     /**
