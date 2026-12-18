@@ -60,7 +60,8 @@ object DmmStartLocationInterfaceImportTool {
 
     const val COMPONENT_COUNT = FIRST_BUTTON + 5 * BUTTON_STRIDE
 
-    const val TITLE = "Welcome to Deadman: Annihilation!"
+    /** STARTPLEK-TITEL-1812 (owner 18-12 choice): our own title; OSRS 419 says 'Welcome to Deadman: Annihilation!' (Jagex season). */
+    const val TITLE = "Welcome to 78 Legacy Deadman!"
     const val TEXT_STRING = "Now begin your journey by choosing your starting location.<br>Where would you like to teleport to?"
 
     private const val ORANGE = 0xFF981F

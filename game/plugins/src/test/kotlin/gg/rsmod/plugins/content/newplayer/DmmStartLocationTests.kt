@@ -55,7 +55,9 @@ class DmmStartLocationTests {
         val comps = tool.components(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(494, 495, 496, 497))
         assertEquals(tool.COMPONENT_COUNT, comps.size)
         assertEquals(DmmStartLocation.PLACES.map { it.label }, tool.LABELS)
-        assertEquals("Welcome to Deadman: Annihilation!", comps.single { it.id == 3 }.text)
+        // STARTPLEK-TITEL-1812: owner 18-12 chose our own title instead of the OSRS season name.
+        assertEquals("Welcome to 78 Legacy Deadman!", comps.single { it.id == 3 }.text)
+        assertTrue(comps.none { it.text.contains("Annihilation") }, "no OSRS season name on the start page")
         assertTrue(comps.single { it.id == 13 }.hidden, "OSRS 419 has no close button")
         assertEquals(tool.SKULL_SPRITE, comps.single { it.id == tool.SKULL }.graphic)
         // 419:37-41: 150x30, centre x -120/+120 of the 480 wide window, y 120/70/20 above the bottom of the 315 high window.
