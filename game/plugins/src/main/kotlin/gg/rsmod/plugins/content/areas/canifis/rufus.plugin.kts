@@ -15,14 +15,14 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.RAW_BEEF, 100)
-    items[1] = ShopItem(Items.RAW_CHICKEN, 30)
+    items[0] = ShopItem(Items.RAW_BEEF, 10)
+    items[1] = ShopItem(Items.RAW_CHICKEN, 10)
     items[2] = ShopItem(Items.RAW_RAT_MEAT, 10)
     items[3] = ShopItem(Items.RAW_BEAR_MEAT, 10)
-    items[4] = ShopItem(Items.RAW_TROUT, 0)
-    items[5] = ShopItem(Items.RAW_PIKE, 0)
-    items[6] = ShopItem(Items.RAW_SALMON, 0)
-    items[7] = ShopItem(Items.RAW_SHARK, 0)
+    items[4] = ShopItem(Items.RAW_TROUT, 5)
+    items[5] = ShopItem(Items.RAW_PIKE, 5)
+    items[6] = ShopItem(Items.RAW_SALMON, 5)
+    items[7] = ShopItem(Items.RAW_SHARK, 1)
 }
 
 on_npc_option(npc = Npcs.RUFUS, option = "trade") {

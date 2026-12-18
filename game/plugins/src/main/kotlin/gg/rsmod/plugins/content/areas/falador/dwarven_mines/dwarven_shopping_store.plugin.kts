@@ -10,7 +10,7 @@ import gg.rsmod.game.model.shop.PurchasePolicy
 val shopkeepers = arrayOf(Npcs.DWARF_582)
 
 create_shop("Dwarven Shopping Store", CoinCurrency(), containsSamples = false, purchasePolicy = PurchasePolicy.BUY_STOCK) {
-    items[0] = ShopItem(Items.EMPTY_POT, 5)
+    items[0] = ShopItem(Items.EMPTY_POT, 3)
     items[1] = ShopItem(Items.JUG, 2)
     items[2] = ShopItem(Items.SHEARS, 2)
     items[3] = ShopItem(Items.BUCKET, 3)

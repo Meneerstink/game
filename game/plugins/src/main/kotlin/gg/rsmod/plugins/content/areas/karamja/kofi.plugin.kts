@@ -14,15 +14,15 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_TRADEABLES,
 ) {
-    items[0] = ShopItem(Items.EMPTY_POT, 30)
-    items[1] = ShopItem(Items.JUG, 10)
+    items[0] = ShopItem(Items.EMPTY_POT, 5)
+    items[1] = ShopItem(Items.JUG, 2)
     items[2] = ShopItem(Items.SHEARS, 10)
     items[2] = ShopItem(Items.BUCKET, 30)
     items[2] = ShopItem(Items.BOWL, 10)
     items[2] = ShopItem(Items.CAKE_TIN, 10)
     items[2] = ShopItem(Items.TINDERBOX_590, 10)
     items[2] = ShopItem(Items.CHISEL, 10)
-    items[2] = ShopItem(Items.HAMMER, 10)
+    items[2] = ShopItem(Items.HAMMER, 5)
 }
 
 shopkeeper.forEach {

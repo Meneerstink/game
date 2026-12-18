@@ -9,13 +9,13 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.PIE_RECIPE_BOOK, 10)
-    items[1] = ShopItem(Items.REDBERRY_PIE, 1)
-    items[2] = ShopItem(Items.MEAT_PIE, 0)
+    items[0] = ShopItem(Items.PIE_RECIPE_BOOK, 50)
+    items[1] = ShopItem(Items.REDBERRY_PIE, 5)
+    items[2] = ShopItem(Items.MEAT_PIE, 4)
     items[3] = ShopItem(Items.MUD_PIE, 0)
-    items[4] = ShopItem(Items.APPLE_PIE, 0)
-    items[5] = ShopItem(Items.GARDEN_PIE, 0)
-    items[6] = ShopItem(Items.FISH_PIE, 0)
+    items[4] = ShopItem(Items.APPLE_PIE, 3)
+    items[5] = ShopItem(Items.GARDEN_PIE, 2)
+    items[6] = ShopItem(Items.FISH_PIE, 1)
     items[7] = ShopItem(Items.ADMIRAL_PIE, 0)
     items[8] = ShopItem(Items.WILD_PIE, 0)
     items[9] = ShopItem(Items.SUMMER_PIE, 0)

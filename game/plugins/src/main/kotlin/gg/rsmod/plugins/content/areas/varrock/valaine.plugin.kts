@@ -5,9 +5,9 @@ import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 create_shop("Valaine's Shop of Champions", CoinCurrency(), purchasePolicy = PurchasePolicy.BUY_TRADEABLES, containsSamples =
     false) {
     items[0] = ShopItem(Items.CAPE_1019, 10)
-    items[1] = ShopItem(Items.BLACK_FULL_HELM, 10)
-    items[2] = ShopItem(Items.BLACK_PLATELEGS, 10)
-    items[3] = ShopItem(Items.ADAMANT_PLATEBODY, 10)
+    items[1] = ShopItem(Items.BLACK_FULL_HELM, 1)
+    items[2] = ShopItem(Items.BLACK_PLATELEGS, 1)
+    items[3] = ShopItem(Items.ADAMANT_PLATEBODY, 1)
 }
 
 on_npc_option(Npcs.VALAINE, "Talk-to") {

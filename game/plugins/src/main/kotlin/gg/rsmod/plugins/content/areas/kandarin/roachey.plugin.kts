@@ -9,8 +9,8 @@ on_npc_option(npc = Npcs.ROACHEY, option = "talk-to") {
 }
 
 create_shop("Fishing Guild Shop", currency = CoinCurrency(), purchasePolicy = PurchasePolicy.BUY_STOCK) {
-    items[0] = ShopItem(Items.FISHING_BAIT, 1000)
-    items[1] = ShopItem(Items.FEATHER, 1000)
+    items[0] = ShopItem(Items.FISHING_BAIT, 2000)
+    items[1] = ShopItem(Items.FEATHER, 1500)
     items[2] = ShopItem(Items.RAW_COD, 0)
     items[3] = ShopItem(Items.RAW_MACKEREL, 0)
     items[4] = ShopItem(Items.RAW_BASS, 0)

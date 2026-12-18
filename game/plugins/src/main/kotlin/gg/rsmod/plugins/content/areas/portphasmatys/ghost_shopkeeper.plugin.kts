@@ -12,13 +12,13 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_TRADEABLES,
 ) {
-    items[0] = ShopItem(Items.EMPTY_POT, 300)
-    items[1] = ShopItem(Items.BUCKET, 300)
-    items[2] = ShopItem(Items.SHEARS, 10)
-    items[3] = ShopItem(Items.JUG, 10)
-    items[4] = ShopItem(Items.TINDERBOX_590, 10)
-    items[5] = ShopItem(Items.CHISEL, 10)
-    items[6] = ShopItem(Items.HAMMER, 10)
+    items[0] = ShopItem(Items.EMPTY_POT, 100)
+    items[1] = ShopItem(Items.BUCKET, 100)
+    items[2] = ShopItem(Items.SHEARS, 2)
+    items[3] = ShopItem(Items.JUG, 2)
+    items[4] = ShopItem(Items.TINDERBOX_590, 2)
+    items[5] = ShopItem(Items.CHISEL, 2)
+    items[6] = ShopItem(Items.HAMMER, 5)
 }
 
 on_npc_option(npc = Npcs.GHOST_SHOPKEEPER, option = "talk-to") {
