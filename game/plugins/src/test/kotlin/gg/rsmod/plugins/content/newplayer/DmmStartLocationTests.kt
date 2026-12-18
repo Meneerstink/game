@@ -48,4 +48,34 @@ class DmmStartLocationTests {
         assertTrue(delegate.indexOf("greetNewPlayer(this)") < delegate.indexOf("DmmStartLocation.open(player)"))
         assertTrue(File(root, "areas/deathsoffice/deaths_office.plugin.kts").readText().contains("DmmStartLocation.open(player)"))
     }
+
+    @Test
+    fun `the OSRS 419 start page has the five buttons at the OSRS spots in PLACES order with Kourend greyed`() {
+        val tool = gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool
+        val comps = tool.components(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(494, 495, 496, 497))
+        assertEquals(tool.COMPONENT_COUNT, comps.size)
+        assertEquals(DmmStartLocation.PLACES.map { it.label }, tool.LABELS)
+        assertEquals("Welcome to Deadman: Annihilation!", comps.single { it.id == 3 }.text)
+        assertTrue(comps.single { it.id == 13 }.hidden, "OSRS 419 has no close button")
+        assertEquals(tool.SKULL_SPRITE, comps.single { it.id == tool.SKULL }.graphic)
+        // 419:37-41: 150x30, centre x -120/+120 of the 480 wide window, y 120/70/20 above the bottom of the 315 high window.
+        val expected = listOf(45 to 165, 45 to 215, 45 to 265, 285 to 165, 285 to 215)
+        tool.LABELS.indices.forEach { i ->
+            val b = comps.single { it.id == tool.button(i) }
+            assertEquals(expected[i], b.x to b.y, tool.LABELS[i])
+            assertEquals(150 to 30, b.width to b.height)
+            assertEquals(i, tool.buttonIndex(b.id))
+            assertEquals(tool.LABELS[i], comps.single { it.id == tool.button(i) + 10 }.text)
+            assertEquals(if (i == 3) emptyList() else listOf(tool.LABELS[i]), b.ops, "ops of ${tool.LABELS[i]}")
+        }
+        assertEquals(-1, tool.buttonIndex(tool.button(0) + 1))
+    }
+
+    @Test
+    fun `a click on the Varrock button of the window moves the player to Varrock`() {
+        val player = mockk<Player>(relaxed = true)
+        every { player.tile } returns NewPlayerConfig.current.firstLoginTile
+        DmmStartLocation.click(player, gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool.button(1))
+        verify { player.moveTo(Tile(3213, 3424, 0)) }
+    }
 }
