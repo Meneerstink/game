@@ -37,8 +37,8 @@ object SpellbookTabIconCacheTool {
     const val JOURNAL_SPRITE_BASE = 18200
     const val DEADMAN_JOURNAL_SPRITE = JOURNAL_SPRITE_BASE
     const val QUESTS_JOURNAL_SPRITE = JOURNAL_SPRITE_BASE + 1
-    const val DIARY_SPRITE = 9220
-    val JOURNAL_SPRITES = linkedMapOf(DEADMAN_JOURNAL_SPRITE to 3611, QUESTS_JOURNAL_SPRITE to 835)
+    const val DIARY_SPRITE = JOURNAL_SPRITE_BASE + 2 // OSRS 836; our 9220 has a bigger canvas and shrank in the 18x18 box
+    val JOURNAL_SPRITES = linkedMapOf(DEADMAN_JOURNAL_SPRITE to 3611, QUESTS_JOURNAL_SPRITE to 835, DIARY_SPRITE to 836)
 
     /** OSRS tab icons are 33x36 (tab row) and 18x18 (journal tabs). */
     const val TAB_W = 33
@@ -138,7 +138,6 @@ object SpellbookTabIconCacheTool {
                     }
                 }
             }
-            check(library.data(SPRITE_INDEX, DIARY_SPRITE, 0) != null) { "667 sprite $DIARY_SPRITE missing" }
             ICONS.forEach { (icon, modes) ->
                 val now = library.data(INTERFACE_INDEX, icon.iface, icon.comp) ?: error("${icon.iface}:${icon.comp} missing")
                 val next = BottomTabRowTool.patchIcon(now, icon, modes)
