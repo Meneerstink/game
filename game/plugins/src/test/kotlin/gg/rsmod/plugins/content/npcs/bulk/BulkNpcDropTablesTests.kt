@@ -244,6 +244,28 @@ class BulkNpcDropTablesTests {
         }
     }
 
+    @Test
+    fun `no bulk table drops the same always-drop twice`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): merged 667 rows listed Bones 2-5 times (Hobgoblin, Farmer, Pirate, Dwarf, Mugger, Zombie,
+        // White Knight, Dungeon rat, Seagull, Giant bat; 137 rows) and every guaranteed line drops (DropTableFactory.guaranteedItems).
+        // OSRS Wiki for each of them: Bones 1 Always.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        val doubled =
+            tables.mapNotNull { (npc, table) ->
+                val g = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(table).build().firstOrNull { it.name == "guaranteed" }
+                val lines =
+                    g?.entries.orEmpty().mapNotNull { e ->
+                        (e.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.let { it.id to it.amount }
+                    }
+                if (lines.size != lines.toSet().size) npc to lines else null
+            }
+        assertTrue(doubled.isEmpty(), "always-drops listed twice: ${doubled.take(10)}")
+        for (npc in listOf(2685, 7, 73)) {
+            val g = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().first { it.name == "guaranteed" }
+            assertEquals(1, g.entries.count { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id == 526 }, "npc $npc bones once")
+        }
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
