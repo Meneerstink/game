@@ -515,10 +515,19 @@ object MeleeCombatFormula : CombatFormula {
 
     private fun isKalphite(pawn: Pawn): Boolean {
         if (pawn.entityType.isNpc) {
-            return (pawn as Npc).isSpecies(NpcSpecies.KALPHITE)
+            val npc = pawn as Npc
+            return npc.isSpecies(NpcSpecies.KALPHITE) || isKalphiteName(npc.def.name)
         }
         return false
     }
+
+    /**
+     * DONORS-HERCONTROLE-ALLES-1712 (18-12): the monsters with the 'kalphite' attribute in the OSRS Wiki DPS calculator data
+     * (weirdgloop osrs-dps-calc cdn/json/monsters.json) whose combat definition here carries no KALPHITE/SCARAB species.
+     */
+    private val KALPHITE_NAMES = setOf("kalphite soldier", "locust rider", "giant scarab", "small scarab")
+
+    fun isKalphiteName(name: String?): Boolean = name != null && name.trim().lowercase() in KALPHITE_NAMES
 
     private fun isScarab(pawn: Pawn): Boolean {
         if (pawn.entityType.isNpc) {

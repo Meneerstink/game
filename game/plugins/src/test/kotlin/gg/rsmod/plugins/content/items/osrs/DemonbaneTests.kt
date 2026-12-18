@@ -47,6 +47,15 @@ class DemonbaneTests {
     }
 
     @Test
+    fun `the dps calculator demons and kalphites count by name (DONORS-HERCONTROLE-ALLES-1712)`() {
+        listOf("Agrith Naar", "Blood reaver", "Chronozon", "Nezikchened").forEach { assertTrue(Demonbane.isDemonName(it), it) }
+        listOf("Kalphite Soldier", "Locust rider", "Giant scarab", "Small scarab").forEach {
+            assertTrue(gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula.isKalphiteName(it), it)
+        }
+        listOf("Kalphite Queen", "Man", null).forEach { assertFalse(gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula.isKalphiteName(it), "$it") }
+    }
+
+    @Test
     fun `arclight charges, shards, cap, inactive state and infusion`() {
         assertEquals(1_000, Demonbane.charges(Demonbane.created()))
         assertEquals(333, Demonbane.chargesForShards(1))
