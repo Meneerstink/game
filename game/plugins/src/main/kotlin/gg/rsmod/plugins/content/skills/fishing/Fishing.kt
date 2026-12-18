@@ -18,6 +18,17 @@ import gg.rsmod.util.Misc.formatWithIndefiniteArticle
 object Fishing {
     private const val waitTime = 2
 
+    /** Void-634 BarbarianTraining.NOT_STARTED_MESSAGE. */
+    const val BARBARIAN_NOT_STARTED = "You must begin the relevant section of Otto Godblessed's barbarian training."
+
+    /** First missing (skill, level) for the leaping-fish spot, or null (Void-634 BarbarianFishing: 48 Fishing, 15 Strength, 15 Agility). */
+    fun barbarianLevelMissing(fishing: Int, strength: Int, agility: Int): Pair<String, Int>? = when {
+        fishing < 48 -> "Fishing" to 48
+        strength < 15 -> "Strength" to 15
+        agility < 15 -> "Agility" to 15
+        else -> null
+    }
+
     suspend fun fish(
         task: QueueTask,
         fishingSpot: Npc,
@@ -66,15 +77,21 @@ object Fishing {
             return false
         }
 
-        if (fishingSpot.id == Npcs.BARBARIAN_FISHING_SPOT &&
-            player.skills.getCurrentLevel(Skills.AGILITY) < 15 &&
-            player.skills.getCurrentLevel(Skills.STRENGTH) < 15 &&
-            player.attr.has(
-                learnedBarbarianRod,
+        // HERC-BARBARIAN-OTTO-1812: the old check only showed a box (inverted, no return). Donor Void-634 BarbarianFishing.kt:
+        // the spot needs Otto's rod lesson first, then Fishing 48 + Strength 15 + Agility 15 (leaping trout).
+        if (fishingSpot.id == Npcs.BARBARIAN_FISHING_SPOT) {
+            if (!player.attr.has(learnedBarbarianRod)) {
+                player.queue { messageBox(BARBARIAN_NOT_STARTED) }
+                return false
+            }
+            val missing = barbarianLevelMissing(
+                player.skills.getCurrentLevel(Skills.FISHING),
+                player.skills.getCurrentLevel(Skills.STRENGTH),
+                player.skills.getCurrentLevel(Skills.AGILITY),
             )
-        ) {
-            player.queue {
-                messageBox("You must learn barbarian fishing to catch these fish.")
+            if (missing != null) {
+                player.message("You need to have a${if (missing.first == "Agility") "n" else ""} ${missing.first} level of ${missing.second}.")
+                return false
             }
         }
 

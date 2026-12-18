@@ -15,8 +15,13 @@ on_npc_option(ottoGodblessed, option = "talk-to") {
 }
 
 on_obj_option(obj = Objs.BARBARIAN_BED, option = "search") {
-    if (player.hasItem(Items.BARBARIAN_ROD)) {
-        player.message("You find nothing under the bed.")
+    // HERC-BARBARIAN-OTTO-1812: donor Void-634 BarbarianFishing.kt - the rod is only there after Otto's rod lesson.
+    if (!player.attr.has(learnedBarbarianRod) || player.hasItem(Items.BARBARIAN_ROD)) {
+        player.message("You don't find anything that interests you.")
+        return@on_obj_option
+    }
+    if (player.inventory.isFull) {
+        player.message("You don't have enough inventory space.")
         return@on_obj_option
     }
     player.queue {
