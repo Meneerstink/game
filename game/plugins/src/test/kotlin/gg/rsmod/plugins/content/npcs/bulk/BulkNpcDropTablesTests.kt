@@ -379,6 +379,24 @@ class BulkNpcDropTablesTests {
         }
     }
 
+    @Test
+    fun `monkeys drop their own OSRS monkey bones always`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): OSRS Wiki 'Always' bones per monkey; variant ids from Kronos-184 drops/eco
+        // (Monkey_Guard.json 5275 -> 3181, 5276 bearded -> 3182) and OSRS cache 2686 models (5275 = 4812 = our 1459, 5276 = 4813 = 1460).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        fun always(npc: Int) = ids(built(npc).first { it.name == "guaranteed" }).toSet()
+        assertEquals(setOf(3180), always(1447), "Padulah medium ninja monkey bones")
+        for (npc in listOf(1456, 1457, 1458)) assertEquals(setOf(3179), always(npc), "monkey archer $npc small ninja bones")
+        assertEquals(setOf(3181), always(1459), "monkey guard gorilla bones")
+        assertEquals(setOf(3182), always(1460), "bearded monkey guard bearded gorilla bones")
+        for (npc in listOf(1465, 1466)) assertEquals(setOf(3186, 7854), always(npc), "large monkey zombie $npc")
+        assertEquals(setOf(3185, 7854), always(1467), "small monkey zombie")
+        for (npc in listOf(132, 4344)) assertEquals(setOf(3183, 3166, 7854), always(npc), "monkey $npc bones, corpse, paw")
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
