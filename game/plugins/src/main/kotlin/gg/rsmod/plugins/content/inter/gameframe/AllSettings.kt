@@ -70,6 +70,45 @@ object AllSettings {
         if (shown) player.sendOption(TRADE_OPTION, TRADE_OPTION_SLOT) else player.removeOption(TRADE_OPTION_SLOT)
     }
 
+    /**
+     * SETTINGS-OSRS-ALLSETTINGS/16 (bouwer1 18-12): OSRS rows whose feature this client already has as a RuneLite-style plugin
+     * (RspsHudTimers / RspsBuffTimers / RspsAntiDrag / HitmarkType) switch that plugin's ClientHudConfig key, the way 57 (Esc) does.
+     * OSRS ids: 115 Anti Drag, 279 Max hit hitsplats, 124 Display buff bar (the Timers plugin as a whole), 125 Home teleport cooldown,
+     * 129 Teleport block, 133 Imbued heart, 134 Vengeance cooldown, 135 Vengeance active, 136 Stamina, 141 Freeze, 144 Antifire,
+     * 145 Anti-venom/poison, 385 Deadman blighted overload (the Overload timer).
+     */
+    val HUD_TOGGLES: Map<Int, String> =
+        mapOf(
+            115 to "antidrag.enabled",
+            279 to "opponent.showMaxHitHitsplats",
+            124 to "timers.enabled",
+            125 to "timers.showHomeMinigameTeleports",
+            129 to "timers.showTeleblock",
+            133 to "timers.showImbuedHeart",
+            134 to "timers.showVengeance",
+            135 to "timers.showVengeanceActive",
+            136 to "timers.showStamina",
+            141 to "timers.showFreezes",
+            144 to "timers.showAntiFire",
+            145 to "timers.showAntipoison",
+            385 to "timers.showOverload",
+        )
+
+    /** OSRS Anti Drag works without a key held: switching it on also clears the plugin's "On shift only" (RuneLite default on). */
+    fun hudToggleOn(player: Player, osrs: Int): Boolean =
+        ClientHudConfig.bool(player, HUD_TOGGLES.getValue(osrs)) && (osrs != 115 || !ClientHudConfig.bool(player, "antidrag.onShiftOnly"))
+
+    fun setHudToggle(player: Player, osrs: Int, on: Boolean) {
+        ClientHudConfig.set(player, HUD_TOGGLES.getValue(osrs), on.toString())
+        if (osrs == 115 && on) ClientHudConfig.set(player, "antidrag.onShiftOnly", "false")
+        ClientHudConfig.push(player)
+    }
+
+    /** OSRS 236 "Anti Drag - Delay" in ms, "rounded to the nearest 20ms (max 5000)"; the plugin counts 20 ms client ticks. */
+    fun antiDragDelayMs(player: Player): Int = (ClientHudConfig.get(player, "antidrag.dragDelay").toIntOrNull() ?: 30) * 20
+
+    fun antiDragTicks(ms: Int): Int = (ms.coerceIn(0, 5000) + 10) / 20
+
     /** OSRS 66 "Minimum item value needed for Alchemy spells warning"; default 50,000 = owner 2026-09-18 (alchemy.plugin.kts). */
     val ALCH_WARNING_VALUE = AttributeKey<Int>(persistenceKey = "warn_alch_value")
 
@@ -222,6 +261,7 @@ object AllSettings {
             296 -> deepLeverEdgeville(player)
             312 -> tradeOptionShown(player)
             255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385 -> hudToggleOn(player, osrs)
             else -> false
         }
 
@@ -293,6 +333,7 @@ object AllSettings {
                         43 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(dropWarningValue(player)))
                         39 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(DropNotifications.lootValue(player)))
                         66 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(alchWarningValue(player)))
+                        236 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, "%,d ms".format(antiDragDelayMs(player)))
                         389 -> {
                             val at = gg.rsmod.plugins.content.mechanics.run.RunEnergy.reenableAt(player)
                             player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, if (at == 0) row.wide.substringBefore('|') else "$at")
@@ -352,6 +393,14 @@ object AllSettings {
                         render(player)
                     }
                 }
+                if (row.osrs == 236) {
+                    player.queue {
+                        val value = inputInt("Enter the Anti Drag delay in milliseconds (0-5000, rounded to 20 ms):")
+                        ClientHudConfig.set(player, "antidrag.dragDelay", antiDragTicks(value).toString())
+                        ClientHudConfig.push(player)
+                        render(player)
+                    }
+                }
                 if (row.osrs == 389) {
                     player.queue {
                         val value = inputInt("Enter the run energy at which running re-enables (0-100, 0 = do not enable):")
@@ -407,6 +456,7 @@ object AllSettings {
             380 -> player.attr[SMASH_VIALS] = !smashVials(player)
             296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
             312 -> setTradeOption(player, !tradeOptionShown(player))
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
             // "Yes, and don't ask again." of the Ferox barrier sets NO_WARNING; the row turns the warning back on (or off).
             255 -> {
                 val key = gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING
