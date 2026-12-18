@@ -9,7 +9,7 @@ import kotlin.math.min
  *  Set on_button plugins for all the buttons on the silver crafting interface
  *  @author Kevin Senez <ksenez94@gmail.com>
  */
-SilverData.values.forEach { data ->
+SilverData.windowRows.forEach { data ->
     on_button(interfaceId = 438, component = data.componentArray[1]) {
         val silverData = SilverData.getDataByComponent(player.getInteractingButton())!!
         val inventory = player.inventory
