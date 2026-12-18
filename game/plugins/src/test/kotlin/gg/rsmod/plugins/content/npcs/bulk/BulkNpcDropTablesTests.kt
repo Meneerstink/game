@@ -150,6 +150,44 @@ class BulkNpcDropTablesTests {
         assertTrue(definitions.get(ItemDef::class.java, 1334).noted)
     }
 
+    @Test
+    fun `Cave goblin guard drops the skull always and six 20 of 128 main rolls, Bush snake hide and spine always`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): OSRS Wiki 'Cave goblin guard' = Bones + Cave goblin skull (7905) Always, Bone club,
+        // Bone spear, Iron chainbody, Coins 12, Oil lantern, Tinderbox each 20/128 (8/128 nothing); oldschooljs
+        // CaveGoblinGuard.ts:6-17 has the same 20-slot rows but shares club/spear and lacks the skull, so the Wiki wins.
+        // 'Bush snake' = Snake hide (6287) + Snake spine (7860) both Always (ours rolled the spine 1/4).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        for (npc in listOf(2073, 2074)) {
+            val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+            assertEquals(setOf(526, 7905), ids(built.first { it.name == "guaranteed" }).toSet(), "guard $npc always-drops")
+            val main = built.first { it.name == "main" }
+            assertEquals(listOf(5018, 5016, 1101, 995, 4537, 590), ids(main), "guard $npc main rows")
+            var previous = 0
+            main.entries.forEach { e ->
+                if (e.drop is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop) {
+                    assertEquals(BulkNpcDropTables.MAIN_TOTAL * 20 / 128, e.index - previous, "guard $npc row is not 20/128")
+                }
+                previous = e.index
+            }
+        }
+        // 'Cave goblin miner' = Bones + skull Always; Mining helmet, Coins 6, Iron ore 7, Tinderbox 20/128, Iron ore 2 15/128,
+        // Silver ore 5/128 (ours rolled the skull 1/4).
+        for (npc in listOf(2069, 2070, 2071, 2072)) {
+            val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+            assertEquals(setOf(526, 7905), ids(built.first { it.name == "guaranteed" }).toSet(), "miner $npc always-drops")
+            val main = built.first { it.name == "main" }
+            assertEquals(listOf(5013, 995, 440, 590, 440, 442), ids(main), "miner $npc main rows")
+            assertEquals(BulkNpcDropTables.MAIN_TOTAL * 100 / 128, main.entries.filter { it.drop is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop }.last().index, "miner $npc fills 100/128")
+        }
+        for (npc in listOf(2489, 2490)) {
+            val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+            assertEquals(setOf(6287, 7860), ids(built.first { it.name == "guaranteed" }).toSet(), "bush snake $npc always-drops")
+            assertTrue(built.filter { it.name == "main" }.all { ids(it).isEmpty() }, "bush snake $npc rolls nothing else")
+        }
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
