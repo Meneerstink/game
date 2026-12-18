@@ -95,4 +95,25 @@ class OsrsBowsImportTests {
         assertTrue(loopStart in 0 until loopEnd, "hit loop must be found")
         assertTrue(deferredCallIndex > loopEnd, "the deferred player drain must run after the hit loop closes, not inside it")
     }
+
+    /** VENATOR-RICOCHET-AV/01: donor scimgg values (ricochet.ts:50-53+151, playerEffectDescriptors.ts:77-112, coreAudioRules.ts:69-74). */
+    @Test
+    fun `Venator ricochet flies the OSRS hop projectile with the donor timing and plays one ricochet sound per hop`() {
+        assertEquals(15, VenatorBow.RICOCHET_FLIGHT_CYCLES)
+        assertEquals(listOf(48, 63), listOf(0, 1).map { VenatorBow.ricochetStartCycles(48, it) }, "scimgg ricochet.test.ts:135")
+        assertEquals(127, VenatorBow.RICOCHET_HEIGHT)
+        assertEquals(127, VenatorBow.RICOCHET_ANGLE)
+        assertEquals(0, VenatorBow.RICOCHET_PROGRESS)
+        assertEquals(listOf(11124, 11125), VenatorBow.RICOCHET_SOUNDS, "OSRS 6672 / 6735 -> local synths of batch venator-ricochet")
+        assertEquals(VenatorBow.BOUNCES, VenatorBow.RICOCHET_SOUNDS.size)
+        assertEquals(3575, OsrsGfx.VENATOR_RICOCHET, "OSRS 2007 -> local spotanim of batch venator-ricochet")
+        val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
+        val ricochet = strategy.substringAfter("VenatorBow.BOUNCES)").substringBefore("from = next")
+        assertTrue("OsrsGfx.VENATOR_RICOCHET" in ricochet && "249" !in ricochet, "no 667 crystal-arrow stand-in any more")
+        assertTrue("ricochetStartCycles(venatorPrimaryEnd, it)" in ricochet && "lifespan = hopStart + venatorBow.RICOCHET_FLIGHT_CYCLES" in ricochet)
+        assertTrue("RICOCHET_SOUNDS[it]" in ricochet && "soundToBystanders(sound)" in ricochet)
+        assertTrue("venatorPrimaryEnd = primary.lifespan" in strategy)
+        val tool = File("../src/main/kotlin/gg/rsmod/game/tools/importer/OsrsFxImportTool.kt").readText()
+        assertTrue("\"venator-ricochet\" to listOf(2007)" in tool && "\"venator-ricochet\" to listOf(6672, 6735)" in tool)
+    }
 }

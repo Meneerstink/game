@@ -220,6 +220,7 @@ object RangedCombatStrategy : CombatStrategy {
          */
         var ammoDropAction: ((PawnHit).() -> Unit) = {}
         var boltAmmoId: Int? = null
+        var venatorPrimaryEnd = 0
 
         // Dark bow: arrows available before the first arrow is used (a second arrow only fires when at least two were equipped).
         val darkBowArrows = if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id in Bows.DARK_BOWS) RangedAmmo.fired(pawn)?.item?.amount ?: 0 else 0
@@ -270,7 +271,9 @@ object RangedCombatStrategy : CombatStrategy {
                 gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.sound(12648)?.let { pawn.playSound(it); pawn.soundToBystanders(it) }
             } else if (ammoProjectile != null && venator) {
                 pawn.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_ARROW_LAUNCH, ammoProjectile.drawback?.height ?: 96)
-                world.spawn(pawn.createProjectile(target, gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_ARROW_TRAVEL, ammoProjectile.type))
+                val primary = pawn.createProjectile(target, gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_ARROW_TRAVEL, ammoProjectile.type)
+                venatorPrimaryEnd = primary.lifespan
+                world.spawn(primary)
             } else if (ammoProjectile != null) {
                 val projectile = pawn.createProjectile(target, ammoProjectile.gfx, ammoProjectile.type)
                 ammoProjectile.drawback?.let { drawback -> pawn.graphic(drawback) }
@@ -564,8 +567,23 @@ object RangedCombatStrategy : CombatStrategy {
                     )
                 if (options.isEmpty()) return@repeat
                 val next = options[world.random(options.size - 1)]
-                // ADAPTED_TO_667: crystal bow arrow graphic for the ricochet (OSRS ARROW_VENATOR01_* not imported).
-                world.spawn(from.createProjectile(next, 249, ProjectileType.ARROW))
+                // VENATOR-RICOCHET-AV/01 (scimgg ricochet.ts + playerEffectDescriptors.ts): OSRS hop projectile 2007, sent on the shot
+                // tick, leaving as the previous projectile lands and flying 15 cycles; its ricochet sound plays now (launch tick).
+                val venatorBow = gg.rsmod.plugins.content.items.osrs.VenatorBow
+                val hopStart = venatorBow.ricochetStartCycles(venatorPrimaryEnd, it)
+                world.spawn(
+                    from.createProjectile(
+                        target = next,
+                        gfx = gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_RICOCHET,
+                        startHeight = venatorBow.RICOCHET_HEIGHT,
+                        endHeight = venatorBow.RICOCHET_HEIGHT,
+                        angle = venatorBow.RICOCHET_ANGLE,
+                        steepness = venatorBow.RICOCHET_PROGRESS,
+                        delay = hopStart,
+                        lifespan = hopStart + venatorBow.RICOCHET_FLIGHT_CYCLES,
+                    ),
+                )
+                venatorBow.RICOCHET_SOUNDS[it].let { sound -> pawn.playSound(sound); pawn.soundToBystanders(sound) }
                 delay += getHitDelay(from.getCentreTile(), next.getCentreTile())
                 val bounceMaxHit = gg.rsmod.plugins.content.items.osrs.VenatorBow.bounceMaxHit(maxHit)
                 val bounceAccuracy = formula.getAccuracy(pawn, next)
