@@ -89,4 +89,47 @@ class SlayerMonstersOsrsTests {
             assertEquals(-10, b["defence_ranged"].asInt())
         }
     }
+
+    // SLAYER6-OSRS-1812/02: drops = OSRS Wiki dropsline 20261216 (slots per 100000, 1/128 = 781).
+    private val drops = ObjectMapper().readTree(File("../../data/cfg/npcs/drop-tables.json"))
+
+    private fun drop(npc: Int, item: Int, qty: Int, slots: Int, section: String = "main", noted: Boolean = false) {
+        val table = drops.firstOrNull { it["id"].asInt() == npc } ?: throw AssertionError("npc $npc has no drop table")
+        val row = table[section].firstOrNull { it["item"].asInt() == item && it["min"].asInt() == qty }
+            ?: throw AssertionError("npc $npc misses item $item x$qty in $section")
+        assertEquals(slots, row["slots"].asInt(), "npc $npc item $item x$qty rate")
+        assertEquals(noted, row["noted"].asBoolean(), "npc $npc item $item noted")
+    }
+
+    @Test
+    fun `slayer monster drops equal the wiki`() {
+        drop(1624, 562, 65, 5469)
+        drop(1624, 566, 15, 3125)
+        drop(1624, 1357, 1, 2344)
+        drop(1624, 2361, 4, 781, noted = true)
+        drop(1624, 23755, 1, 25)
+        (4353..4357).forEach { npc ->
+            drop(npc, 1355, 1, 2344)
+            drop(npc, 8901, 1, 195)
+            drop(npc, 25380, 3, 258)
+        }
+        listOf(1623, 1626, 1627, 1628, 1629, 1630).forEach { npc ->
+            drop(npc, 1355, 1, 2326)
+            drop(npc, 13290, 1, 200)
+            drop(npc, 4113, 1, 195)
+            drop(npc, 22958, 1, 775)
+        }
+        ((1648..1657) + 10694).forEach { npc ->
+            drop(npc, 3008, 1, 10156)
+            listOf(2912, 2922, 2932, 2942).forEach { drop(npc, it, 1, 1562) }
+            drop(npc, 7975, 1, 200, section = "tertiary")
+        }
+        drop(7643, 2363, 1, 92)
+        drop(7643, 565, 30, 10156)
+        drops.forEach { t ->
+            if (t["id"].asInt() in listOf(1624, 1623, 1648, 4353, 7642, 7643)) {
+                assert(t["main"].sumOf { it["slots"].asInt() } <= 100000) { "npc ${t["id"]} main table over 100000 slots" }
+            }
+        }
+    }
 }
