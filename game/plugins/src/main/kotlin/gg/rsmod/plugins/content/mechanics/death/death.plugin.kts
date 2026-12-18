@@ -63,6 +63,8 @@ fun resolveDeath(victim: Player) {
     if (abuseKill) {
         playerKiller!!.message("<col=ef1020>This kill gives you nothing: both accounts play from the same address, or a staff account was involved.")
         gg.rsmod.plugins.content.mechanics.pvp.emblem.EmblemLog.write("ABUSE_KILL", victim, "killer" to playerKiller.username, "victim" to victim.username, "rule" to "items to the victim's gravestone")
+        // AC/01: an alt kill (same IP/PC) or a staff-involved kill is flagged for the moderators too.
+        gg.rsmod.game.service.world.StaffAlerts.world.suspiciousKill(world, playerKiller.username, victim.username, "ABUSE_KILL", "same address or staff account")
     }
     val killer = if (abuseKill) null else playerKiller
     // Audit D-06: kill grace is granted once, by DeathExecutor, for a resolved PvP death only.

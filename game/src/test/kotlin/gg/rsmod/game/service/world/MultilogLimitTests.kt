@@ -91,6 +91,34 @@ class MultilogLimitTests {
     }
 
     @Test
+    fun `AC-01 a suspicious kill is one red staff line per pair per five minutes, players see nothing`() {
+        var now = 0L
+        val alerts = StaffAlerts { now }
+        val fixture = Fixture()
+        val mod = client("test-staff", ip = "192.0.2.30", rank = Privilege(1, 0, "Moderator", setOf(Privilege.MOD_POWER)))
+        val player = client("test-one", ip = "192.0.2.31")
+        listOf(mod, player).forEach { assertNull(fixture.join(it)) }
+        val world = fixture.world
+        val line =
+            MessageGameMessage(
+                type = 0,
+                message = "<col=ff0000>[Anti-cheat] Suspicious kill: test-a killed test-b (victim dealt no damage to the killer). ::linked test-a",
+                username = null,
+            )
+        assertTrue(alerts.suspiciousKill(world, "test-a", "test-b", "FED_KILL", "victim dealt no damage to the killer"))
+        // The same pair the other way round, or again, inside the window: logged only, staff not spammed.
+        assertEquals(false, alerts.suspiciousKill(world, "Test-B", "test-a", "REPEAT_VICTIM", "repeat victim inside the cooldown"))
+        assertEquals(false, alerts.suspiciousKill(world, "test-a", "test-b", "FED_KILL", "victim dealt no damage to the killer"))
+        verify(exactly = 1) { mod.write(line) }
+        verify(exactly = 0) { player.write(*anyVararg<Message>()) }
+        // Another pair is a new line at once; the first pair again after the window.
+        assertTrue(alerts.suspiciousKill(world, "test-a", "test-c", "DAILY_CAP", "killer reached the daily valid-kill cap"))
+        now = StaffAlerts.REPEAT_MS
+        assertTrue(alerts.suspiciousKill(world, "test-a", "test-b", "FED_KILL", "victim dealt no damage to the killer"))
+        verify(exactly = 2) { mod.write(line) }
+    }
+
+    @Test
     fun `unknown UIDs never match across IPs and different UIDs on the same IP still count`() {
         for (unknown in listOf("", "00".repeat(24), "ff".repeat(24))) {
             val fixture = Fixture()
@@ -219,7 +247,7 @@ class MultilogLimitTests {
         capacity: Int = 16,
     ) {
         val players = PawnList(arrayOfNulls<Player>(capacity))
-        private val world = mockk<World> {
+        val world = mockk<World> {
             every { rebootTimer } returns -1
             every { players } returns this@Fixture.players
             every { getPlayerForName(any()) } returns null

@@ -32,6 +32,42 @@ class StaffAlerts(private val clock: () -> Long = System::currentTimeMillis) {
         }
     }
 
+    /**
+     * AC/01 (spec 11-12 'killcap 15' + skill rsps-anticheat 2: kill farming 'flagged for mods'): a PvP kill the kill rules
+     * did not count or found suspicious (alt on the same IP/PC, fed kill, repeat victim, daily cap, gifted risk) used to go only
+     * to the emblem log. Now it is a PK_SUSPICIOUS line in the [ActivityLog] (always) and a red line for online staff, at most
+     * once per killer/victim pair per [REPEAT_MS] so a farming pair does not flood the staff chat. Returns true when staff were told.
+     */
+    fun suspiciousKill(
+        world: World,
+        killer: String,
+        victim: String,
+        verdict: String,
+        notes: String,
+    ): Boolean {
+        ActivityLog.write(
+            "PK_SUSPICIOUS",
+            "killer" to ActivityLog.quoted(killer),
+            "victim" to ActivityLog.quoted(victim),
+            "verdict" to verdict,
+            "notes" to ActivityLog.quoted(notes),
+        )
+        val now = clock()
+        lastShown.values.removeIf { now - it >= REPEAT_MS }
+        val a = killer.lowercase()
+        val b = victim.lowercase()
+        val key = "pk:" + if (a < b) "$a|$b" else "$b|$a"
+        if (lastShown.putIfAbsent(key, now) != null) return false
+        val line = "<col=ff0000>[Anti-cheat] Suspicious kill: $killer killed $victim ($notes). ::linked $killer"
+        // Called from inside the death pipeline (exactly-once item transfer): an alert may never break a death.
+        return runCatching {
+            for (staff in world.players.entries) {
+                if (staff == null || Privilege.MOD_POWER !in staff.privilege.powers) continue
+                staff.write(MessageGameMessage(type = 0, message = line, username = null))
+            }
+        }.isSuccess
+    }
+
     companion object {
         const val REPEAT_MS = 5 * 60 * 1000L
 
