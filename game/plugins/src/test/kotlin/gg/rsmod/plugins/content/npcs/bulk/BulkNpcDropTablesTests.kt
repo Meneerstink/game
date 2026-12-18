@@ -77,7 +77,9 @@ class BulkNpcDropTablesTests {
                     }
                 }
             assertTrue(megaRareSlots(built) > 0, "Black Guard $npc has no mega-rare table (rune/dragon spear)")
-            for (id in listOf(1623, 1621, 1619, 1617, 1462, 1452, 3801)) {
+            // 18-12: one talisman of the gem table (nature above ground, chaos underground), as Gems.kt.
+            assertTrue((1462 in mainItems) != (1452 in mainItems), "Black Guard $npc: exactly one gem-table talisman")
+            for (id in listOf(1623, 1621, 1619, 1617, 3801)) {
                 assertTrue(id in mainItems, "item $id missing from Black Guard $npc main table")
             }
             assertTrue(3711 !in mainItems, "Black Guard $npc drops the Viking beer keg 3711")
@@ -118,6 +120,8 @@ class BulkNpcDropTablesTests {
         val items =
             main.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
         assertTrue(items.none { it == 1247 || it == 2366 || it == 1249 }, "the 1-slot spear lines are replaced: $items")
+        // osrsbox listed the chaos AND the nature talisman (37 each); OSRS gives one: nature above ground (the mock player stands at z 0)
+        assertTrue(1462 in items && 1452 !in items, "Paladin above ground: nature talisman only, $items")
         val mega = megaRareSlots(built).toDouble() / BulkNpcDropTables.MAIN_TOTAL
         val dragonSpear = mega * 24 / 1024
         val shieldHalf = mega * 32 / 1024

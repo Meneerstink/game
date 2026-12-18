@@ -6,6 +6,7 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.plugins.content.drops.DropTableBuilder
+import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.MegaRare
 import java.io.File
 import java.io.FileReader
@@ -60,10 +61,18 @@ object BulkNpcDropTables {
     }
 
     private sealed class MainLine {
-        class Obj(val id: Int, val range: IntRange, var slots: Int) : MainLine()
+        abstract var slots: Int
 
-        class MegaRare(var slots: Int) : MainLine()
+        class Obj(val id: Int, val range: IntRange, override var slots: Int) : MainLine()
+
+        class MegaRare(override var slots: Int) : MainLine()
+
+        /** Chaos talisman underground (z >= [Gems.UNDERGROUND_Z]), nature talisman above: never both (OpenRune GemDropTable + UndergroundDropChecks). */
+        class Talisman(override var slots: Int) : MainLine()
     }
+
+    private const val CHAOS_TALISMAN = 1452
+    private const val NATURE_TALISMAN = 1462
 
     class Drop(
         val item: Int = -1,
@@ -143,6 +152,13 @@ object BulkNpcDropTables {
             val main = ArrayList<MainLine>()
             row.main.forEachIndexed { index, d ->
                 val block = blocks.firstOrNull { index in it }
+                // osrsbox listed both talismans of the gem table at 3/128 each; OSRS gives one of them (same rule as Gems.kt).
+                if (block != null && (d.item == CHAOS_TALISMAN || d.item == NATURE_TALISMAN) &&
+                    block.any { row.main[it].item == CHAOS_TALISMAN } && block.any { row.main[it].item == NATURE_TALISMAN }
+                ) {
+                    if (d.item == NATURE_TALISMAN) main += MainLine.Talisman(d.slots.coerceAtLeast(1) * MAIN_SCALE)
+                    return@forEachIndexed
+                }
                 if (block != null && d.item in MEGA_RARE_LINES) {
                     if (index == block.last || (block.last downTo index + 1).none { row.main[it].item in MEGA_RARE_LINES }) {
                         main += MainLine.MegaRare(row.main[block.first].slots.coerceAtLeast(1) * MAIN_SCALE / 32)
@@ -152,7 +168,7 @@ object BulkNpcDropTables {
                 resolve(d)?.let { main += MainLine.Obj(it.first, it.second, d.slots.coerceAtLeast(1) * MAIN_SCALE) }
             }
             // The mega-rare share is bigger than the 1-slot lines it replaces; a json row that already fills the table gives way on the mega-rare line.
-            var over = main.sumOf { if (it is MainLine.Obj) it.slots else (it as MainLine.MegaRare).slots } - MAIN_TOTAL
+            var over = main.sumOf { it.slots } - MAIN_TOTAL
             main.filterIsInstance<MainLine.MegaRare>().sortedByDescending { it.slots }.forEach { m ->
                 if (over > 0) {
                     val cut = minOf(over, m.slots - 1)
@@ -164,7 +180,7 @@ object BulkNpcDropTables {
             if (guaranteed.isEmpty() && main.isEmpty() && tertiary.isEmpty()) {
                 return@forEach
             }
-            val mainSlots = main.sumOf { if (it is MainLine.Obj) it.slots else (it as MainLine.MegaRare).slots }
+            val mainSlots = main.sumOf { it.slots }
             require(mainSlots <= MAIN_TOTAL) { "drop-tables.json row ${row.id} (${row.name}): main table uses $mainSlots of $MAIN_TOTAL slots" }
 
             tables[row.id] = {
@@ -181,6 +197,8 @@ object BulkNpcDropTables {
                         main.forEach { line ->
                             when (line) {
                                 is MainLine.MegaRare -> table(MegaRare.megaRareTable, slots = line.slots)
+                                is MainLine.Talisman ->
+                                    obj(if (player.tile.z >= Gems.UNDERGROUND_Z) CHAOS_TALISMAN else NATURE_TALISMAN, quantity = 1, slots = line.slots)
                                 is MainLine.Obj ->
                                     if (line.range.first == line.range.last) {
                                         obj(line.id, quantity = line.range.first, slots = line.slots)
