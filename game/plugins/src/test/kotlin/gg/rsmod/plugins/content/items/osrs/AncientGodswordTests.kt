@@ -51,7 +51,7 @@ class AncientGodswordTests {
         assertEquals(0, AncientGodsword.heal(targetMaxHitpoints = 99, targetIsPlayer = true, dealt = 0))
         val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/ancient_godsword.plugin.kts").readText()
         assertTrue("SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD)" in script)
-        assertTrue("wait(AncientGodsword.MARK_TICKS)" in script && "if (!landHit) return@register" in script)
+        assertTrue("wait(AncientGodsword.SACRIFICE_QUEUE_WAIT)" in script && "if (!landHit) return@register" in script)
     }
 
     @Test
@@ -60,7 +60,7 @@ class AncientGodswordTests {
         assertEquals(1, Regex("\\.playSound\\(").findAll(script).count(), "one swing cue, no extra cue for attacker or player victim")
         assertTrue("player.playSound(gg.rsmod.plugins.content.items.osrs.OsrsSfx.GODWARS_GODSWORD_SPECIAL_ATTACK)" in script)
         assertTrue(script.indexOf(".playSound(") < script.indexOf("if (!landHit)"), "a miss still plays the special cue")
-        assertTrue(".playSound(" !in script.substringAfter("wait(AncientGodsword.MARK_TICKS)"), "the delayed damage and heal stay silent")
+        assertTrue(".playSound(" !in script.substringAfter("wait(AncientGodsword.SACRIFICE_QUEUE_WAIT)"), "the delayed damage and heal stay silent")
     }
 
     /** DONATOR-WAPENS-CHECK/12: the sacrifice hit shows the OSRS blood streams (SpotanimID SPELL_BLOOD_SIPHON_IMPACT 2003) on the target. */
@@ -69,7 +69,7 @@ class AncientGodswordTests {
         assertEquals(3531, OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)
         for (name in listOf("ancient_godsword", "dogsword")) {
             val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/$name.plugin.kts").readText()
-            val delayed = script.substringAfter("MARK_TICKS)")
+            val delayed = script.substring(sacrificeWait(script))
             val gfx = delayed.indexOf("victim.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPELL_BLOOD_SIPHON_IMPACT)")
             assertTrue(gfx > 0 && gfx < delayed.indexOf("victim.hit("), "$name: blood streams after the escape check, with the sacrifice hit")
             assertTrue(delayed.indexOf("return@queue") < gfx, "$name: no blood streams when the target escaped")
@@ -86,7 +86,7 @@ class AncientGodswordTests {
             val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/$name.plugin.kts").readText()
             val tint = script.indexOf("AncientGodsword.markTint(victim)")
             assertTrue(tint > script.indexOf("if (!landHit) return@register"), "$name: tint only after a landed hit")
-            assertTrue(tint < script.indexOf("MARK_TICKS)"), "$name: tint when the mark starts, not at the sacrifice")
+            assertTrue(tint < sacrificeWait(script), "$name: tint when the mark starts, not at the sacrifice")
         }
     }
 
@@ -96,5 +96,32 @@ class AncientGodswordTests {
         assertTrue("victim is Player && !victim.isOnline" in script)
         assertTrue("!attacker.isOnline" in script)
         assertTrue(script.indexOf("isOnline") < script.indexOf("victim.hit"))
+    }
+
+    /** Index of the delayed-sacrifice wait in a Blood Sacrifice script (Ancient godsword or dogsword). */
+    private fun sacrificeWait(script: String): Int =
+        Regex("wait\\(\\w+\\.(MARK_TICKS|SACRIFICE_QUEUE_WAIT)\\)").find(script)!!.range.first
+
+    /**
+     * GEAR-ANCIENT-SACRIFICE-TICKS/01: donor Zenyte SpecialAttack.java:1137-1164 resolves the sacrifice 8 ticks after the special.
+     * A world task queued outside the world cycle (a player's special) is invoked and counted on the same cycle, so the real
+     * WorldQueueTaskSet must resolve wait(SACRIFICE_QUEUE_WAIT) on the 8th cycle after the special's cycle.
+     */
+    @Test
+    fun `the sacrifice resolves eight world ticks after the special`() {
+        assertEquals(9, AncientGodsword.SACRIFICE_QUEUE_WAIT)
+        val set = gg.rsmod.game.model.queue.impl.WorldQueueTaskSet()
+        var resolvedOnTick = -1
+        var tick = 0
+        // tick 0 = the special: the world queue is created by the player's attack, then the world cycle of that same tick runs.
+        set.queue(Any(), kotlinx.coroutines.Dispatchers.Unconfined, gg.rsmod.game.model.queue.TaskPriority.STANDARD, block = {
+            wait(AncientGodsword.SACRIFICE_QUEUE_WAIT)
+            resolvedOnTick = tick
+        })
+        while (tick <= 12 && resolvedOnTick < 0) {
+            set.cycle()
+            if (resolvedOnTick < 0) tick++
+        }
+        assertEquals(AncientGodsword.MARK_TICKS, resolvedOnTick, "OSRS/Zenyte: 8 ticks to escape, not 7")
     }
 }

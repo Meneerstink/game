@@ -44,7 +44,7 @@ SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD) 
         "ticks=${AncientGodsword.MARK_TICKS} escapeDistance=${AncientGodsword.ESCAPE_DISTANCE}"
     }
     attacker.world.queue {
-        wait(AncientGodsword.MARK_TICKS)
+        wait(AncientGodsword.SACRIFICE_QUEUE_WAIT)
         if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) {
             GearTrace.event(gearAction, "SACRIFICE_CANCEL", attacker, victim) { "reason=inactive" }
             return@queue
