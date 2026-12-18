@@ -16,9 +16,14 @@ import java.util.concurrent.ConcurrentHashMap
  * for 5 minutes, then healing 50). Item ids: 4 doses ascending per strength (-) / normal / (+) from the first-dose ids below (cache names).
  * Only usable inside the raid (tsps message 'You can only sip this potion while inside the Chambers of Xeric.'); the gourd is gone with the
  * last sip.
- * ONZEKER (donor tsps Potions.plugin.js, not on the Wiki per strength): Elder/Twisted/Kodai flat+percent = the overload's per strength;
- * Revitalisation restores 6+20% / 8+25% / 11+30%; Prayer enhance a point every 6 ticks for 268 / 375 / 483 ticks; Xeric's aid +10/15/20%
- * Defence and Hitpoints, -5/7.5/10% of the others (+2). Antipoison (-) / potion / (+) = antipoison / superantipoison / antidote+ (Wiki). LATER: potion points (Wiki gives no numbers).
+ * AANVUL-RAIDS-1512/02 OVERGENOMEN van OpenRune (ISC) content/other/consumables/.../potion/cox/CoxPotionTier.kt + CoxPotionEffect.kt +
+ * CoxPrayerEnhanceEffect.kt + overload/OverloadRegistry.kt + OverloadEffectService.kt: Elder = Att/Str/Def, Twisted = Ranged + Defence,
+ * Kodai = Magic + Defence (4+10% / 5+13% / 6+16%); Revitalisation restores every drained stat but Hitpoints by 5+20% / 8+25% / 11+30% of
+ * the base; Xeric's aid boosts Hitpoints 2+10% / 3+12% / 5+15% and Defence 2+15% / 3+18% / 5+20% of the base and drains Att/Str/Ranged/
+ * Magic by 2+8% / 2+9% / 4+10% of the current level (never below 1); Prayer enhance = (base Prayer * 30/40/50% + 13/22/31) activations of
+ * 1 Prayer point over 500 ticks, one per min(500 / activations, 63) ticks, warning 50 ticks before the end; Overload = 5 hits of 10
+ * every 2 ticks (first after 2), boosts refreshed every 25 ticks for 500 ticks, warning 17 ticks before the end, then heal 50.
+ * Antipoison (-) / potion / (+) = antipoison / superantipoison / antidote+ (Wiki). LATER: potion points (Wiki gives no numbers).
  */
 object CoxPotions {
     enum class Kind(val firstDose: IntArray) {
@@ -30,21 +35,50 @@ object CoxPotions {
 
     data class Dose(val kind: Kind, val tier: Int, val doses: Int, val osrs: Int)
 
-    private val FLAT = intArrayOf(4, 5, 6)
-    private val PERCENT = intArrayOf(10, 13, 16)
-    private val RESTORE_FLAT = intArrayOf(6, 8, 11)
-    private val RESTORE_PERCENT = intArrayOf(20, 25, 30)
-    private val ENHANCE_TICKS = intArrayOf(268, 375, 483)
-    private val AID_UP = intArrayOf(100, 150, 200)
-    private val AID_DOWN = intArrayOf(50, 75, 100)
+    // OpenRune CoxPotionTier.kt (Weak / Normal / Strong).
+    internal val FLAT = intArrayOf(4, 5, 6)
+    internal val PERCENT = intArrayOf(10, 13, 16)
+    internal val RESTORE_FLAT = intArrayOf(5, 8, 11)
+    internal val RESTORE_PERCENT = intArrayOf(20, 25, 30)
+    internal val AID_HEAL_FLAT = intArrayOf(2, 3, 5)
+    internal val AID_HEAL_PERCENT = intArrayOf(10, 12, 15)
+    internal val AID_DEFENCE_FLAT = intArrayOf(2, 3, 5)
+    internal val AID_DEFENCE_PERCENT = intArrayOf(15, 18, 20)
+    internal val AID_DRAIN_FLAT = intArrayOf(2, 2, 4)
+    internal val AID_DRAIN_PERCENT = intArrayOf(8, 9, 10)
+    internal val ENHANCE_PERCENT = intArrayOf(30, 40, 50)
+    internal val ENHANCE_FLAT = intArrayOf(13, 22, 31)
+
+    // OpenRune CoxPrayerEnhanceEffect.kt companion.
+    internal const val ENHANCE_EFFECT_TICKS = 500
+    internal const val ENHANCE_MAX_INTERVAL = 63
+    internal const val ENHANCE_WARNING_LEAD = 50
+
+    // OpenRune OverloadRegistry.kt.
+    internal const val OVERLOAD_DURATION = 500
+    internal const val OVERLOAD_REFRESH = 25
+    internal const val OVERLOAD_WARNING_LEAD = 17
+    internal const val OVERLOAD_DAMAGE_INTERVAL = 2
+    internal const val OVERLOAD_DAMAGE_HITS = 5
+    internal const val OVERLOAD_DAMAGE_PER_HIT = 10
+
+    /** OpenRune CoxPotionTier.prayerEnhanceActivations (at least 1). */
+    fun enhanceActivations(tier: Int, basePrayer: Int): Int = maxOf(1, basePrayer * ENHANCE_PERCENT[tier] / 100 + ENHANCE_FLAT[tier])
+
+    /** OpenRune CoxPrayerEnhanceEffect.apply: min(EFFECT_TICKS / activations, MAX_INTERVAL), at least 1. */
+    fun enhanceInterval(activations: Int): Int = minOf(ENHANCE_EFFECT_TICKS / activations, ENHANCE_MAX_INTERVAL).coerceAtLeast(1)
+
+    /** OpenRune drainCurrentStat: current * percent / 100 + constant, never below 1. */
+    fun aidDrained(tier: Int, current: Int): Int =
+        if (current <= 1) current else current - minOf(current * AID_DRAIN_PERCENT[tier] / 100 + AID_DRAIN_FLAT[tier], current - 1)
 
     /** OSRS id -> dose. */
     val DOSES: Map<Int, Dose> = Kind.values().flatMap { k -> k.firstDose.flatMapIndexed { tier, first -> (0..3).map { d -> first + d to Dose(k, tier, d + 1, first + d) } } }.toMap()
 
     fun local(d: Dose): Int? = CoxIds.item(d.osrs)
 
-    private class Overload(var endsAt: Int, var nextBoostAt: Int, val tier: Int)
-    private class Enhance(val endsAt: Int, var nextAt: Int)
+    private class Overload(val endsAt: Int, var nextBoostAt: Int, val tier: Int, var warned: Boolean = false)
+    private class Enhance(val endsAt: Int, var nextAt: Int, val interval: Int, var remaining: Int, var warned: Boolean = false)
     private val overloads = ConcurrentHashMap<String, Overload>()
     private val enhances = ConcurrentHashMap<String, Enhance>()
 
@@ -78,28 +112,33 @@ object CoxPotions {
         val t = d.tier
         when (d.kind) {
             Kind.ELDER -> intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).forEach { boost(p, it, FLAT[t], PERCENT[t]) }
-            Kind.TWISTED -> boost(p, Skills.RANGED, FLAT[t], PERCENT[t])
-            Kind.KODAI -> boost(p, Skills.MAGIC, FLAT[t], PERCENT[t])
+            Kind.TWISTED -> intArrayOf(Skills.RANGED, Skills.DEFENCE).forEach { boost(p, it, FLAT[t], PERCENT[t]) }
+            Kind.KODAI -> intArrayOf(Skills.MAGIC, Skills.DEFENCE).forEach { boost(p, it, FLAT[t], PERCENT[t]) }
             Kind.REVITALISATION -> {
-                p.restorePrayer(RESTORE_FLAT[t] + p.skills.getMaxLevel(Skills.PRAYER) * RESTORE_PERCENT[t] / 100)
+                // OpenRune applyRevitalisation: every stat but Hitpoints, only when drained (Prayer: its points and its level).
+                val prayerBase = p.skills.getMaxLevel(Skills.PRAYER)
+                if (p.getCurrentPrayerPoints() < p.getMaximumPrayerPoints()) p.restorePrayer(RESTORE_FLAT[t] + prayerBase * RESTORE_PERCENT[t] / 100)
                 for (s in 0..24) {
-                if (s == Skills.CONSTITUTION) continue
-                val base = p.skills.getMaxLevel(s)
-                val cur = p.skills.getCurrentLevel(s)
-                if (cur < base) p.skills.setCurrentLevel(s, minOf(base, cur + RESTORE_FLAT[t] + base * RESTORE_PERCENT[t] / 100))
+                    if (s == Skills.CONSTITUTION) continue
+                    val base = p.skills.getMaxLevel(s)
+                    val cur = p.skills.getCurrentLevel(s)
+                    if (cur < base) p.skills.setCurrentLevel(s, minOf(base, cur + RESTORE_FLAT[t] + base * RESTORE_PERCENT[t] / 100))
+                }
             }
+            Kind.PRAYER_ENHANCE -> {
+                val activations = enhanceActivations(t, p.skills.getMaxLevel(Skills.PRAYER))
+                val interval = enhanceInterval(activations)
+                val now = p.world.currentCycle
+                enhances[p.username.lowercase()] = Enhance(now + ENHANCE_EFFECT_TICKS, now + interval, interval, activations)
             }
-                        Kind.PRAYER_ENHANCE -> enhances[p.username.lowercase()] = Enhance(p.world.currentCycle + ENHANCE_TICKS[t], p.world.currentCycle + 6)
             Kind.XERICS_AID -> {
-                val up = AID_UP[t]; val down = AID_DOWN[t]
-                val def = 2 + p.skills.getMaxLevel(Skills.DEFENCE) * up / 1000
+                val def = AID_DEFENCE_FLAT[t] + p.skills.getMaxLevel(Skills.DEFENCE) * AID_DEFENCE_PERCENT[t] / 100
                 p.skills.alterCurrentLevel(Skills.DEFENCE, def, def)
                 val hpMax = p.getMaximumLifepoints()
-                val heal = hpMax * up / 1000
-                p.setCurrentLifepoints(minOf(hpMax + heal, p.getCurrentLifepoints() + heal))
+                val heal = AID_HEAL_FLAT[t] + hpMax * AID_HEAL_PERCENT[t] / 100
+                p.setCurrentLifepoints(maxOf(p.getCurrentLifepoints(), minOf(hpMax + heal, p.getCurrentLifepoints() + heal)))
                 intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.MAGIC, Skills.RANGED).forEach { s ->
-                    val cur = p.skills.getCurrentLevel(s)
-                    p.skills.setCurrentLevel(s, maxOf(0, cur - (2 + cur * down / 1000)))
+                    p.skills.setCurrentLevel(s, aidDrained(t, p.skills.getCurrentLevel(s)))
                 }
             }
             Kind.ANTIPOISON -> {
@@ -111,8 +150,9 @@ object CoxPotions {
             }
             Kind.OVERLOAD -> {
                 COMBAT.forEach { boost(p, it, FLAT[t], PERCENT[t]) }
-                overloads[p.username.lowercase()] = Overload(p.world.currentCycle + 500, p.world.currentCycle + 25, t)
-                p.queue { repeat(5) { if (p.getCurrentLifepoints() > 10) p.hit(10); wait(1) } }
+                overloads[p.username.lowercase()] = Overload(p.world.currentCycle + OVERLOAD_DURATION, p.world.currentCycle + OVERLOAD_REFRESH, t)
+                // OpenRune OverloadEffectService.processDamage: 5 hits of 10, every 2 ticks, the first 2 ticks after the sip.
+                p.queue { repeat(OVERLOAD_DAMAGE_HITS) { wait(OVERLOAD_DAMAGE_INTERVAL); p.hit(OVERLOAD_DAMAGE_PER_HIT) } }
             }
         }
     }
@@ -129,21 +169,41 @@ object CoxPotions {
                 p.message("<col=ef1020>The effects of overload have worn off, and you feel normal again.</col>")
                 continue
             }
-            if (now >= o.nextBoostAt) { o.nextBoostAt = now + 25; COMBAT.forEach { boost(p, it, FLAT[o.tier], PERCENT[o.tier]) } }
+            if (!o.warned && o.endsAt - now <= OVERLOAD_WARNING_LEAD) {
+                o.warned = true
+                p.message("The effects of overload will wear off in 10 seconds.")
+            }
+            if (now >= o.nextBoostAt) { o.nextBoostAt = now + OVERLOAD_REFRESH; COMBAT.forEach { boost(p, it, FLAT[o.tier], PERCENT[o.tier]) } }
         }
         for ((name, e) in enhances.entries.toList()) {
             val p = world.getPlayerForName(name) ?: continue
-            if (now >= e.endsAt) { enhances.remove(name); continue }
+            if (now >= e.endsAt) {
+                enhances.remove(name)
+                p.message("Your prayer enhance effect has worn off.")
+                continue
+            }
+            if (!e.warned && e.endsAt - now <= ENHANCE_WARNING_LEAD) {
+                e.warned = true
+                p.message("Your prayer enhance potion is about to expire.")
+            }
             if (now >= e.nextAt) {
-                e.nextAt = now + 6
-                p.restorePrayer(1)
+                e.nextAt = now + e.interval
+                if (p.getCurrentPrayerPoints() < p.getMaximumPrayerPoints()) p.restorePrayer(1)
+                e.remaining--
+                if (e.remaining <= 0) {
+                    enhances.remove(name)
+                    p.message("Your prayer enhance effect has worn off.")
+                }
             }
         }
     }
 
     /** Client Timers & Buffs (RUNELITE-GELIJK-1212/13): ticks until the running overload / prayer enhance ends, 0 = none. */
     fun overloadTicks(p: Player): Int = if (overloads.isEmpty()) 0 else overloads[p.username.lowercase()]?.let { maxOf(0, it.endsAt - p.world.currentCycle) } ?: 0
-    fun prayerEnhanceTicks(p: Player): Int = if (enhances.isEmpty()) 0 else enhances[p.username.lowercase()]?.let { maxOf(0, it.endsAt - p.world.currentCycle) } ?: 0
+    fun prayerEnhanceTicks(p: Player): Int = if (enhances.isEmpty()) 0 else enhances[p.username.lowercase()]?.let {
+        val now = p.world.currentCycle
+        maxOf(0, minOf(it.endsAt - now, it.nextAt - now + (it.remaining - 1) * it.interval))
+    } ?: 0
 
     /** Leaving the raid ends the raid's potion effects. */
     fun clear(p: Player) { overloads.remove(p.username.lowercase()); enhances.remove(p.username.lowercase()) }
