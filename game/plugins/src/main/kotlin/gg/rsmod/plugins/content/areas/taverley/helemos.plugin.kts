@@ -18,8 +18,8 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.DRAGON_BATTLEAXE, 10)
-    items[1] = ShopItem(Items.DRAGON_MACE, 10)
+    items[0] = ShopItem(Items.DRAGON_BATTLEAXE, 1)
+    items[1] = ShopItem(Items.DRAGON_MACE, 1)
 }
 
 on_npc_option(npc = Npcs.HELEMOS, option = "trade") {

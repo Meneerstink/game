@@ -18,7 +18,7 @@ create_shop(
     items[1] = ShopItem(Items.IRON_SCIMITAR, 10)
     items[2] = ShopItem(Items.STEEL_SCIMITAR, 8)
     items[3] = ShopItem(Items.MITHRIL_SCIMITAR, 6)
-    items[4] = ShopItem(Items.DRAGON_SCIMITAR, 0)
+    items[4] = ShopItem(Items.DRAGON_SCIMITAR, 4)
 }
 
 // TODO If the player has not yet completed Monkey Madness I, there will be 0 stock of dragon scimitars.

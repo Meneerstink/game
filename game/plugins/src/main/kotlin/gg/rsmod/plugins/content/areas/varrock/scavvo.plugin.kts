@@ -4,15 +4,15 @@ import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 
 
 create_shop("Scavvo's Rune Store", CoinCurrency(), purchasePolicy = PurchasePolicy.BUY_STOCK, containsSamples = false) {
-    items[0] = ShopItem(Items.RUNE_PLATESKIRT, 10)
-    items[1] = ShopItem(Items.RUNE_PLATELEGS, 10)
-    items[2] = ShopItem(Items.RUNE_MACE, 10)
-    items[3] = ShopItem(Items.RUNE_CHAINBODY, 10)
-    items[4] = ShopItem(Items.RUNE_LONGSWORD, 10)
+    items[0] = ShopItem(Items.RUNE_PLATESKIRT, 1)
+    items[1] = ShopItem(Items.RUNE_PLATELEGS, 1)
+    items[2] = ShopItem(Items.RUNE_MACE, 1)
+    items[3] = ShopItem(Items.RUNE_CHAINBODY, 1)
+    items[4] = ShopItem(Items.RUNE_LONGSWORD, 1)
     items[5] = ShopItem(Items.RUNE_SWORD, 10)
-    items[6] = ShopItem(Items.GREEN_DHIDE_CHAPS, 10)
-    items[7] = ShopItem(Items.GREEN_DHIDE_VAMBRACES, 10)
-    items[8] = ShopItem(Items.COIF, 10)
+    items[6] = ShopItem(Items.GREEN_DHIDE_CHAPS, 1)
+    items[7] = ShopItem(Items.GREEN_DHIDE_VAMBRACES, 1)
+    items[8] = ShopItem(Items.COIF, 2)
 }
 
 on_npc_option(Npcs.SCAVVO, "Trade") {

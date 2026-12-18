@@ -11,12 +11,12 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.SMALL_FISHING_NET, 10)
-    items[1] = ShopItem(Items.FISHING_ROD, 10)
-    items[2] = ShopItem(Items.HARPOON, 1000)
-    items[3] = ShopItem(Items.LOBSTER_POT, 10)
-    items[4] = ShopItem(Items.FISHING_BAIT, 1000)
-    items[5] = ShopItem(Items.BIG_FISHING_NET, 10)
+    items[0] = ShopItem(Items.SMALL_FISHING_NET, 5)
+    items[1] = ShopItem(Items.FISHING_ROD, 5)
+    items[2] = ShopItem(Items.HARPOON, 2)
+    items[3] = ShopItem(Items.LOBSTER_POT, 2)
+    items[4] = ShopItem(Items.FISHING_BAIT, 1200)
+    items[5] = ShopItem(Items.BIG_FISHING_NET, 5)
     items[6] = ShopItem(Items.RAW_SHRIMPS, 0)
     items[7] = ShopItem(Items.RAW_SARDINE, 0)
     items[8] = ShopItem(Items.RAW_HERRING, 0)

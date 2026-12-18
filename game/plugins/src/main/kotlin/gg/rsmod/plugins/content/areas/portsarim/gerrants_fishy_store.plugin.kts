@@ -8,16 +8,16 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.SMALL_FISHING_NET, 10)
-    items[1] = ShopItem(Items.FISHING_ROD, 10)
-    items[2] = ShopItem(Items.FLY_FISHING_ROD, 10)
-    items[3] = ShopItem(Items.HARPOON, 1000)
-    items[4] = ShopItem(Items.LOBSTER_POT, 10)
+    items[0] = ShopItem(Items.SMALL_FISHING_NET, 5)
+    items[1] = ShopItem(Items.FISHING_ROD, 5)
+    items[2] = ShopItem(Items.FLY_FISHING_ROD, 5)
+    items[3] = ShopItem(Items.HARPOON, 2)
+    items[4] = ShopItem(Items.LOBSTER_POT, 2)
     items[5] = ShopItem(Items.CRAYFISH_CAGE, 10)
-    items[6] = ShopItem(Items.FISHING_BAIT, 1000)
+    items[6] = ShopItem(Items.FISHING_BAIT, 1500)
     items[7] = ShopItem(Items.FEATHER, 1000)
     items[8] = ShopItem(Items.RAW_SHRIMPS, 0)
-    items[9] = ShopItem(Items.RAW_SARDINE, 10)
+    items[9] = ShopItem(Items.RAW_SARDINE, 200)
     items[10] = ShopItem(Items.RAW_HERRING, 0)
     items[11] = ShopItem(Items.RAW_ANCHOVIES, 0)
     items[12] = ShopItem(Items.RAW_TROUT, 0)
