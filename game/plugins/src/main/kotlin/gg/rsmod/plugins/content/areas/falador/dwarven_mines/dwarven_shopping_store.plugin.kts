@@ -17,8 +17,8 @@ create_shop("Dwarven Shopping Store", CoinCurrency(), containsSamples = false, p
     items[4] = ShopItem(Items.BOWL, 2)
     items[5] = ShopItem(Items.CAKE_TIN, 2)
     items[6] = ShopItem(Items.TINDERBOX_590, 2)
-    items[7] = ShopItem(Items.CHISEL, 2)
-    items[8] = ShopItem(Items.HAMMER, 5)
+    items[7] = ShopItem(Items.CHISEL, 2, sellPrice = 1)
+    items[8] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
 }
 
 shopkeepers.forEach {

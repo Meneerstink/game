@@ -11,22 +11,22 @@ create_shop(
     containsSamples = false,
 ) {
     var index = 0
-    items[index++] = ShopItem(Items.AIR_RUNE, 5000, false, 22, 5)
-    items[index++] = ShopItem(Items.WATER_RUNE, 5000, false, 22, 5)
-    items[index++] = ShopItem(Items.EARTH_RUNE, 5000, false, 22, 5)
-    items[index++] = ShopItem(Items.FIRE_RUNE, 5000, false, 22, 5)
-    items[index++] = ShopItem(Items.MIND_RUNE, 5000, false, 22, 5)
-    items[index++] = ShopItem(Items.BODY_RUNE, 5000, false, 20, 4)
-    items[index++] = ShopItem(Items.CHAOS_RUNE, 250, false, 182, 42)
-    items[index++] = ShopItem(Items.NATURE_RUNE, 250, false, 563, 111)
-    items[index++] = ShopItem(Items.DEATH_RUNE, 250, false, 403, 93)
-    items[index++] = ShopItem(Items.LAW_RUNE, 250, false, 504, 113)
-    items[index++] = ShopItem(Items.BLOOD_RUNE, 250, false, 733, 165)
-    items[index++] = ShopItem(Items.SOUL_RUNE, 250, false, 546, 123)
-    items[index++] = ShopItem(Items.STAFF_OF_AIR, 2, false, 1950, 450)
-    items[index++] = ShopItem(Items.STAFF_OF_WATER, 2, false, 1950, 450)
-    items[index++] = ShopItem(Items.STAFF_OF_EARTH, 2, false, 1950, 450)
-    items[index] = ShopItem(Items.STAFF_OF_FIRE, 2, false, 1950, 450)
+    items[index++] = ShopItem(Items.AIR_RUNE, 5000, false, 4, 5)
+    items[index++] = ShopItem(Items.WATER_RUNE, 5000, false, 4, 5)
+    items[index++] = ShopItem(Items.EARTH_RUNE, 5000, false, 4, 5)
+    items[index++] = ShopItem(Items.FIRE_RUNE, 5000, false, 4, 5)
+    items[index++] = ShopItem(Items.MIND_RUNE, 5000, false, 3, 5)
+    items[index++] = ShopItem(Items.BODY_RUNE, 5000, false, 3, 4)
+    items[index++] = ShopItem(Items.CHAOS_RUNE, 250, false, 90, 42)
+    items[index++] = ShopItem(Items.NATURE_RUNE, 250, false, 180, 111)
+    items[index++] = ShopItem(Items.DEATH_RUNE, 250, false, 180, 93)
+    items[index++] = ShopItem(Items.LAW_RUNE, 250, false, 240, 113)
+    items[index++] = ShopItem(Items.BLOOD_RUNE, 250, false, 400, 165)
+    items[index++] = ShopItem(Items.SOUL_RUNE, 250, false, 300, 123)
+    items[index++] = ShopItem(Items.STAFF_OF_AIR, 2, false, 1500, 450)
+    items[index++] = ShopItem(Items.STAFF_OF_WATER, 2, false, 1500, 450)
+    items[index++] = ShopItem(Items.STAFF_OF_EARTH, 2, false, 1500, 450)
+    items[index] = ShopItem(Items.STAFF_OF_FIRE, 2, false, 1500, 450)
 }
 
 on_npc_option(Npcs.MAGIC_STORE_OWNER, "trade") {

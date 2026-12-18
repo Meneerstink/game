@@ -33,11 +33,11 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.FEATHER, 1000)
-    items[1] = ShopItem(Items.IRON_ARROW, 40)
-    items[2] = ShopItem(Items.STEEL_ARROW, 10)
-    items[3] = ShopItem(Items.IRON_ARROWTIPS, 30)
-    items[4] = ShopItem(Items.STEEL_ARROWTIPS, 20)
+    items[0] = ShopItem(Items.FEATHER, 1000, sellPrice = 2)
+    items[1] = ShopItem(Items.IRON_ARROW, 40, sellPrice = 3)
+    items[2] = ShopItem(Items.STEEL_ARROW, 10, sellPrice = 15)
+    items[3] = ShopItem(Items.IRON_ARROWTIPS, 30, sellPrice = 2)
+    items[4] = ShopItem(Items.STEEL_ARROWTIPS, 20, sellPrice = 7)
 }
 
 /**

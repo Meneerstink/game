@@ -17,9 +17,9 @@ create_shop(
     items[2] = ShopItem(Items.SHEARS, amount = 2)
     items[3] = ShopItem(Items.BUCKET, amount = 2)
     items[4] = ShopItem(Items.TINDERBOX_590, amount = 2)
-    items[5] = ShopItem(Items.CHISEL, amount = 2)
-    items[6] = ShopItem(Items.HAMMER, amount = 5)
-    items[7] = ShopItem(Items.KNIFE, amount = 2)
+    items[5] = ShopItem(Items.CHISEL, amount = 2, sellPrice = 1)
+    items[6] = ShopItem(Items.HAMMER, amount = 5, sellPrice = 1)
+    items[7] = ShopItem(Items.KNIFE, amount = 2, sellPrice = 7)
     items[8] = ShopItem(Items.EMPTY_CUP, amount = 20)
 }
 

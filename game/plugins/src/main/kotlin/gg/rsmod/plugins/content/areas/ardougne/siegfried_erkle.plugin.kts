@@ -10,7 +10,7 @@ create_shop("Legends' Guild Shop of Useful Items", currency = CoinCurrency(), co
     items[1] = ShopItem(Items.DUSTY_KEY, 5, resupplyCycles = 1)
     items[2] = ShopItem(Items.MAZE_KEY, 3, resupplyCycles = 1)
     items[3] = ShopItem(Items.SHIELD_RIGHT_HALF, 1, resupplyCycles = 1)
-    items[4] = ShopItem(Items.CAPE_OF_LEGENDS, 3, resupplyCycles = 1)
+    items[4] = ShopItem(Items.CAPE_OF_LEGENDS, 3, resupplyCycles = 1, sellPrice = 675)
 }
 
 on_npc_option(Npcs.SIEGFRIED_ERKLE, "Talk-to") {

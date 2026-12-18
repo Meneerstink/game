@@ -13,12 +13,12 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_TRADEABLES,
 ) {
-    items[0] = ShopItem(Items.CHISEL, 2)
+    items[0] = ShopItem(Items.CHISEL, 2, sellPrice = 1)
     items[1] = ShopItem(Items.RING_MOULD, 4)
     items[2] = ShopItem(Items.NECKLACE_MOULD, 2)
     items[3] = ShopItem(Items.AMULET_MOULD, 2)
     items[4] = ShopItem(Items.NEEDLE, 3)
-    items[5] = ShopItem(Items.THREAD, 100)
+    items[5] = ShopItem(Items.THREAD, 100, sellPrice = 1)
     items[6] = ShopItem(Items.HOLY_MOULD, 3)
     items[7] = ShopItem(Items.SICKLE_MOULD, 6)
     items[8] = ShopItem(Items.TIARA_MOULD, 10)

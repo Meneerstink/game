@@ -10,11 +10,11 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
     items[0] = ShopItem(Items.PIE_RECIPE_BOOK, 50)
-    items[1] = ShopItem(Items.REDBERRY_PIE, 5)
-    items[2] = ShopItem(Items.MEAT_PIE, 4)
+    items[1] = ShopItem(Items.REDBERRY_PIE, 5, sellPrice = 12)
+    items[2] = ShopItem(Items.MEAT_PIE, 4, sellPrice = 15)
     items[3] = ShopItem(Items.MUD_PIE, 0)
-    items[4] = ShopItem(Items.APPLE_PIE, 3)
-    items[5] = ShopItem(Items.GARDEN_PIE, 2)
+    items[4] = ShopItem(Items.APPLE_PIE, 3, sellPrice = 30)
+    items[5] = ShopItem(Items.GARDEN_PIE, 2, sellPrice = 24)
     items[6] = ShopItem(Items.FISH_PIE, 1)
     items[7] = ShopItem(Items.ADMIRAL_PIE, 0)
     items[8] = ShopItem(Items.WILD_PIE, 0)

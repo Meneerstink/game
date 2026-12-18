@@ -8,14 +8,14 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.FIRE_RUNE, 5000)
-    items[1] = ShopItem(Items.WATER_RUNE, 5000)
-    items[2] = ShopItem(Items.AIR_RUNE, 5000)
-    items[3] = ShopItem(Items.EARTH_RUNE, 5000)
-    items[4] = ShopItem(Items.MIND_RUNE, 5000)
-    items[5] = ShopItem(Items.BODY_RUNE, 5000)
-    items[6] = ShopItem(Items.CHAOS_RUNE, 250)
-    items[7] = ShopItem(Items.DEATH_RUNE, 250)
+    items[0] = ShopItem(Items.FIRE_RUNE, 5000, sellPrice = 4)
+    items[1] = ShopItem(Items.WATER_RUNE, 5000, sellPrice = 4)
+    items[2] = ShopItem(Items.AIR_RUNE, 5000, sellPrice = 4)
+    items[3] = ShopItem(Items.EARTH_RUNE, 5000, sellPrice = 4)
+    items[4] = ShopItem(Items.MIND_RUNE, 5000, sellPrice = 3)
+    items[5] = ShopItem(Items.BODY_RUNE, 5000, sellPrice = 3)
+    items[6] = ShopItem(Items.CHAOS_RUNE, 250, sellPrice = 90)
+    items[7] = ShopItem(Items.DEATH_RUNE, 250, sellPrice = 180)
     items[8] = ShopItem(Items.EYE_OF_NEWT, 300)
     items[9] = ShopItem(Items.WIZARD_HAT, 10)
     items[10] = ShopItem(Items.WIZARD_HAT_1017, 10)

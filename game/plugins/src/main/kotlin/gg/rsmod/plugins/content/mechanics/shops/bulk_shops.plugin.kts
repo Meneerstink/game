@@ -313,7 +313,7 @@ on_world_init_late {
             stockSize = maxOf(40, validItems.size),
             containsSamples = false,
         ) {
-            validItems.forEachIndexed { index, pair -> items[index] = ShopItem(pair.first, pair.second) }
+            validItems.forEachIndexed { index, pair -> items[index] = ShopItem(pair.first, pair.second, sellPrice = BulkShopPrices.of(shop.title, pair.first)) }
         }
         created++
         keepers.forEach { (id, slot) ->

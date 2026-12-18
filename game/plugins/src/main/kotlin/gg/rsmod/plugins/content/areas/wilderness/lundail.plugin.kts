@@ -8,17 +8,17 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.FIRE_RUNE, amount = 200, sellPrice = 17, buyPrice = 5)
-    items[1] = ShopItem(Items.WATER_RUNE, amount = 200, sellPrice = 17, buyPrice = 5)
-    items[2] = ShopItem(Items.AIR_RUNE, amount = 200, sellPrice = 17, buyPrice = 5)
-    items[3] = ShopItem(Items.EARTH_RUNE, amount = 200, sellPrice = 17, buyPrice = 5)
-    items[4] = ShopItem(Items.MIND_RUNE, amount = 140, sellPrice = 17, buyPrice = 5)
-    items[5] = ShopItem(Items.BODY_RUNE, amount = 140, sellPrice = 16, buyPrice = 4)
-    items[6] = ShopItem(Items.NATURE_RUNE, amount = 250, sellPrice = 372, buyPrice = 111)
-    items[7] = ShopItem(Items.CHAOS_RUNE, amount = 250, sellPrice = 140, buyPrice = 42)
-    items[8] = ShopItem(Items.LAW_RUNE, amount = 250, sellPrice = 378, buyPrice = 113)
-    items[9] = ShopItem(Items.COSMIC_RUNE, amount = 20, sellPrice = 232, buyPrice = 69)
-    items[10] = ShopItem(Items.DEATH_RUNE, amount = 250, sellPrice = 310, buyPrice = 93)
+    items[0] = ShopItem(Items.FIRE_RUNE, amount = 200, sellPrice = 4, buyPrice = 5)
+    items[1] = ShopItem(Items.WATER_RUNE, amount = 200, sellPrice = 4, buyPrice = 5)
+    items[2] = ShopItem(Items.AIR_RUNE, amount = 200, sellPrice = 4, buyPrice = 5)
+    items[3] = ShopItem(Items.EARTH_RUNE, amount = 200, sellPrice = 4, buyPrice = 5)
+    items[4] = ShopItem(Items.MIND_RUNE, amount = 140, sellPrice = 3, buyPrice = 5)
+    items[5] = ShopItem(Items.BODY_RUNE, amount = 140, sellPrice = 3, buyPrice = 4)
+    items[6] = ShopItem(Items.NATURE_RUNE, amount = 250, sellPrice = 180, buyPrice = 111)
+    items[7] = ShopItem(Items.CHAOS_RUNE, amount = 250, sellPrice = 90, buyPrice = 42)
+    items[8] = ShopItem(Items.LAW_RUNE, amount = 250, sellPrice = 240, buyPrice = 113)
+    items[9] = ShopItem(Items.COSMIC_RUNE, amount = 20, sellPrice = 50, buyPrice = 69)
+    items[10] = ShopItem(Items.DEATH_RUNE, amount = 250, sellPrice = 180, buyPrice = 93)
 }
 
 on_npc_option(lundail, option = "talk-to") {

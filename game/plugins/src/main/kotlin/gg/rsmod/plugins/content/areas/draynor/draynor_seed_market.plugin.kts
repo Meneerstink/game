@@ -8,22 +8,22 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.POTATO_SEED, 20)
-    items[1] = ShopItem(Items.ONION_SEED, 10)
-    items[2] = ShopItem(Items.CABBAGE_SEED, 5)
+    items[0] = ShopItem(Items.POTATO_SEED, 20, sellPrice = 2)
+    items[1] = ShopItem(Items.ONION_SEED, 10, sellPrice = 3)
+    items[2] = ShopItem(Items.CABBAGE_SEED, 5, sellPrice = 3)
     items[3] = ShopItem(Items.TOMATO_SEED, 0)
-    items[4] = ShopItem(Items.SWEETCORN_SEED, 0)
-    items[5] = ShopItem(Items.STRAWBERRY_SEED, 0)
-    items[6] = ShopItem(Items.WATERMELON_SEED, 0)
-    items[7] = ShopItem(Items.BARLEY_SEED, 20)
-    items[8] = ShopItem(Items.JUTE_SEED, 5)
-    items[9] = ShopItem(Items.MARIGOLD_SEED, 20)
-    items[10] = ShopItem(Items.ROSEMARY_SEED, 20)
-    items[11] = ShopItem(Items.HAMMERSTONE_SEED, 20)
-    items[12] = ShopItem(Items.ASGARNIAN_SEED, 10)
-    items[13] = ShopItem(Items.YANILLIAN_SEED, 5)
-    items[14] = ShopItem(Items.KRANDORIAN_SEED, 10)
-    items[15] = ShopItem(Items.WILDBLOOD_SEED, 10)
+    items[4] = ShopItem(Items.SWEETCORN_SEED, 0, sellPrice = 9)
+    items[5] = ShopItem(Items.STRAWBERRY_SEED, 0, sellPrice = 21)
+    items[6] = ShopItem(Items.WATERMELON_SEED, 0, sellPrice = 67)
+    items[7] = ShopItem(Items.BARLEY_SEED, 20, sellPrice = 2)
+    items[8] = ShopItem(Items.JUTE_SEED, 5, sellPrice = 6)
+    items[9] = ShopItem(Items.MARIGOLD_SEED, 20, sellPrice = 2)
+    items[10] = ShopItem(Items.ROSEMARY_SEED, 20, sellPrice = 4)
+    items[11] = ShopItem(Items.HAMMERSTONE_SEED, 20, sellPrice = 2)
+    items[12] = ShopItem(Items.ASGARNIAN_SEED, 10, sellPrice = 3)
+    items[13] = ShopItem(Items.YANILLIAN_SEED, 5, sellPrice = 7)
+    items[14] = ShopItem(Items.KRANDORIAN_SEED, 10, sellPrice = 9)
+    items[15] = ShopItem(Items.WILDBLOOD_SEED, 10, sellPrice = 16)
 }
 
 on_npc_option(Npcs.OLIVIA_2572, "trade") {

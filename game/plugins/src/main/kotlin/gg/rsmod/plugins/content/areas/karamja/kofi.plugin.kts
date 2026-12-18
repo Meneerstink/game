@@ -22,7 +22,7 @@ create_shop(
     items[2] = ShopItem(Items.CAKE_TIN, 10)
     items[2] = ShopItem(Items.TINDERBOX_590, 10)
     items[2] = ShopItem(Items.CHISEL, 10)
-    items[2] = ShopItem(Items.HAMMER, 5)
+    items[2] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
 }
 
 shopkeeper.forEach {

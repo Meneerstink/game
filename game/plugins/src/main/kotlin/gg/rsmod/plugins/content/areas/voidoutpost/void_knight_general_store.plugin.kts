@@ -9,12 +9,12 @@ create_shop("Void Knight General Store", CoinCurrency()) {
     items[1] = ShopItem(Items.JUG, 2)
     items[2] = ShopItem(Items.SHEARS, 2)
     items[3] = ShopItem(Items.BUCKET, 3)
-    items[4] = ShopItem(Items.BOWL, 2)
-    items[5] = ShopItem(Items.CAKE_TIN, 2)
+    items[4] = ShopItem(Items.BOWL, 2, sellPrice = 5)
+    items[5] = ShopItem(Items.CAKE_TIN, 2, sellPrice = 13)
     items[6] = ShopItem(Items.TINDERBOX_590, 2)
-    items[7] = ShopItem(Items.CHISEL, 2)
-    items[8] = ShopItem(Items.HAMMER, 5)
-    items[9] = ShopItem(Items.BRONZE_HATCHET, 10)
+    items[7] = ShopItem(Items.CHISEL, 2, sellPrice = 1)
+    items[8] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
+    items[9] = ShopItem(Items.BRONZE_HATCHET, 10, sellPrice = 20)
     items[10] = ShopItem(Items.FIELD_RATION, 25)
 }
 

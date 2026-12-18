@@ -11,11 +11,11 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.VIAL, 800)
+    items[0] = ShopItem(Items.VIAL, 800, sellPrice = 2)
     items[1] = ShopItem(Items.VIAL_PACK, 6)
     items[2] = ShopItem(Items.PESTLE_AND_MORTAR, 3)
     items[3] = ShopItem(Items.EYE_OF_NEWT, 800)
-    items[4] = ShopItem(Items.EYE_OF_NEWT_PACK, 100)
+    items[4] = ShopItem(Items.EYE_OF_NEWT_PACK, 100, sellPrice = 300)
 }
 
 on_npc_option(npc = Npcs.JATIX, option = "talk-to") {

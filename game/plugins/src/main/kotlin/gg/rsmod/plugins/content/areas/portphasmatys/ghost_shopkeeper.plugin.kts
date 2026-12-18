@@ -17,8 +17,8 @@ create_shop(
     items[2] = ShopItem(Items.SHEARS, 2)
     items[3] = ShopItem(Items.JUG, 2)
     items[4] = ShopItem(Items.TINDERBOX_590, 2)
-    items[5] = ShopItem(Items.CHISEL, 2)
-    items[6] = ShopItem(Items.HAMMER, 5)
+    items[5] = ShopItem(Items.CHISEL, 2, sellPrice = 1)
+    items[6] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
 }
 
 on_npc_option(npc = Npcs.GHOST_SHOPKEEPER, option = "talk-to") {

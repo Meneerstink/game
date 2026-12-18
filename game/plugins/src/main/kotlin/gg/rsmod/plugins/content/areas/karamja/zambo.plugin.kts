@@ -14,7 +14,7 @@ create_shop(
 ) {
     items[0] = ShopItem(Items.BEER, 3)
     items[1] = ShopItem(Items.KARAMJAN_RUM, 3)
-    items[2] = ShopItem(Items.JUG_OF_WINE, 1)
+    items[2] = ShopItem(Items.JUG_OF_WINE, 1, sellPrice = 1)
 }
 
 on_npc_option(npc = Npcs.ZAMBO, option = "talk-to") {

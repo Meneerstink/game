@@ -8,12 +8,12 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.CHISEL, amount = 2)
+    items[0] = ShopItem(Items.CHISEL, amount = 2, sellPrice = 1)
     items[1] = ShopItem(Items.RING_MOULD, amount = 4)
     items[2] = ShopItem(Items.NECKLACE_MOULD, amount = 2)
     items[3] = ShopItem(Items.AMULET_MOULD, amount = 2)
     items[4] = ShopItem(Items.NEEDLE, amount = 3)
-    items[5] = ShopItem(Items.THREAD, amount = 100)
+    items[5] = ShopItem(Items.THREAD, amount = 100, sellPrice = 1)
     items[6] = ShopItem(Items.HOLY_MOULD, amount = 3)
     items[7] = ShopItem(Items.SICKLE_MOULD, amount = 6)
     items[8] = ShopItem(Items.TIARA_MOULD, amount = 10)

@@ -189,12 +189,12 @@ create_shop("Thessalia's Fine Clothes", CoinCurrency(), containsSamples = false,
     items[5] = ShopItem(Items.PINK_SKIRT, 5)
     items[6] = ShopItem(Items.BLACK_SKIRT, 3)
     items[7] = ShopItem(Items.BLUE_SKIRT, 2)
-    items[8] = ShopItem(Items.CAPE, 4)
-    items[9] = ShopItem(Items.SILK, 5)
+    items[8] = ShopItem(Items.CAPE, 4, sellPrice = 2)
+    items[9] = ShopItem(Items.SILK, 5, sellPrice = 30)
     items[10] = ShopItem(Items.PRIEST_GOWN_428, 10)
     items[11] = ShopItem(Items.PRIEST_GOWN, 10)
     items[12] = ShopItem(Items.NEEDLE, 3)
-    items[13] = ShopItem(Items.THREAD, 100)
+    items[13] = ShopItem(Items.THREAD, 100, sellPrice = 1)
 }
 
 on_npc_option(npc = Npcs.THESSALIA, option = "Talk-to") {
