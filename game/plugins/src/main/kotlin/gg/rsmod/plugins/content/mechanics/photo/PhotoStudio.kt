@@ -110,8 +110,11 @@ object PhotoStudio {
         val placeQueue = ArrayDeque<Client>()
         /** The bot whose next target is the npc or bot the director clicks in the game. */
         var targeting: Client? = null
-        /** Owner 05-12: a bot that dies leaves the scene after its death animation (off = it stands up again). */
-        var despawnOnDeath = true
+        /**
+         * Owner 05-12: a bot that dies leaves the scene after its death animation (off = it stands up again).
+         * FOTOTOOL2-1812 (owner 'soms verdwijnen bots zomaar'): off by default - a bot killed by a monster stood in a busy scene and vanished.
+         */
+        var despawnOnDeath = false
         /** FOTOSTUDIO-DMM-DRUKTE: idle bots pick a random monster nearby by themselves. */
         var autoFight = false
         /** FOTOSTUDIO-DMM-DRUKTE: idle bots stroll around their spot. */
@@ -365,7 +368,20 @@ object PhotoStudio {
                 if (scene.actors.isEmpty()) player.message("Spawn a photo bot first.") else placeNext(player, scene)
             }
             "bring" -> bring(player, scene)
-            "faceall" -> scene.actors.forEach { stopFight(it); it.faceTile(player.tile) }
+            // FOTOTOOL2-1812 (owner 'alle bots hetzelfde prayen'): "prayall <book 0-2> <pick 0-4>" (-1 = off) = one overhead on every bot.
+            "prayall" -> {
+                val book = args.getOrNull(1)?.toIntOrNull() ?: -1
+                val pick = args.getOrNull(2)?.toIntOrNull() ?: -1
+                scene.actors.forEach { setOverhead(it, book, pick) }
+                player.message(if (book < 0) "Every photo bot turned its overhead off." else "Every photo bot now prays the same overhead.")
+                pushRoster(scene)
+            }
+            // FOTOTOOL2-1812 (owner 'mij zelf teleporteren naar elke boss, met vinkje bring all bots'): "boss <key> [bring]".
+            "boss" -> {
+                val key = args.getOrNull(1) ?: return
+                if (!PhotoBosses.teleport(player, key)) { player.message("That boss room could not be opened."); return }
+                if (args.getOrNull(2) == "bring" && scene.actors.isNotEmpty()) player.world.queue { wait(2); bring(player, scene) }
+            }
             "stopall" -> {
                 scene.autoFight = false
                 scene.roam = false
@@ -1055,7 +1071,7 @@ object PhotoStudio {
 
     /**
      * FOTOTOOL-BOTVARIATIE-1812 (owner 'elke bot andere gear andere follower andere prayer aan juiste skullkleur en meer variatie'):
-     * a tier kit, a look, often a pet or familiar, often an overhead, sometimes loot keys; the skull is the real one of the gear.
+     * a tier kit, a look, often a pet or familiar, often an overhead, no loot keys; the skull is the real one of the gear.
      */
     internal fun randomize(actor: Client, tierKey: String?, budgetKey: String?) {
         if (!actor.isOnline) return
@@ -1063,7 +1079,8 @@ object PhotoStudio {
         randomLook(actor)
         applyTier(actor, tierKey, budgetKey)
         setSkull(actor, "off")
-        setKeys(actor, if (rnd.nextInt(100) < 25) 1 + rnd.nextInt(3) else 0)
+        // FOTOTOOL2-1812 (owner 'random knop die geen sleutels boven hoofden doet'): random bots carry no loot keys.
+        setKeys(actor, 0)
         when (rnd.nextInt(100)) {
             in 0 until 30 -> Pets.allVariants().map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
             in 30 until 50 -> SummoningPouchData.values.map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
