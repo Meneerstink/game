@@ -92,6 +92,11 @@ object Burns {
         source: Pawn? = null,
         perCycle: Int = 1,
         severity: Severity = Severity.NORMAL,
+        /**
+         * WAPENS-GEAR-GEREEDSCHAP/03: ticks until the first pulse when this burn starts a new driver (scimgg registry.ts:314, Scorching
+         * shackles: firstPulseDelayTicks 3). A burn that joins a running driver follows its 4-tick schedule.
+         */
+        firstPulseTicks: Int = INTERVAL_TICKS,
     ): Boolean {
         if (isImmune(target, severity)) {
             GearTrace.event("BURN_IMMUNE", target, source) { "severity=$severity" }
@@ -105,19 +110,21 @@ object Burns {
         }
         burns.add(Burn(damage, source?.let { WeakReference(it) }, perCycle))
         GearTrace.event("BURN_APPLIED", target, source) { "remaining=$damage perCycle=$perCycle severity=$severity stacks=${burns.size}" }
-        if (target.attr[DRIVER] == null) startDriver(target)
+        if (target.attr[DRIVER] == null) startDriver(target, firstPulseTicks.coerceAtLeast(1))
         return true
     }
 
-    private fun startDriver(target: Pawn) {
+    private fun startDriver(target: Pawn, firstPulseTicks: Int = INTERVAL_TICKS) {
         val token = Any()
         val houseAtStart = inHouse(target)
         target.attr[DRIVER] = token
-        target.attr[NEXT_HIT_CYCLE] = target.world.currentCycle + INTERVAL_TICKS
+        target.attr[NEXT_HIT_CYCLE] = target.world.currentCycle + firstPulseTicks
         target.world.queue {
             try {
+                var first = true
                 while (true) {
-                    wait(INTERVAL_TICKS)
+                    wait(if (first) firstPulseTicks else INTERVAL_TICKS)
+                    first = false
                     if (target.attr[DRIVER] !== token) return@queue
                     val burns = target.attr[ACTIVE] ?: return@queue
                     burns.removeIf { it.remaining <= 0 }

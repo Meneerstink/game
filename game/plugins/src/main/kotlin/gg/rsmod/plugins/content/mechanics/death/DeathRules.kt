@@ -74,9 +74,12 @@ object DeathRules {
     // DOOD-HOUDEN-WENS/12 (owner 06-12 'als die in je inventory is dus je hebt em bij je verlies je em altijd'): every carried sigil,
     // attuned or not, is lost on every unsafe death and never takes a kept place; the death un-attunes it first
     // (Sigils.dropCarriedAttunements), so the killer or the gravestone gets a plain sigil. Sigils in the bank are safe.
+    // HERC-DOODREGELS-ZENYTE: OSRS Wiki "Bracelet of ethereum": "It is always lost on death, and any ether stored within it will be
+    // dropped as well" (Zenyte BraceletOfEthereumItemAction.kt: setAlwaysLostOnDeath for the charged and the uncharged bracelet).
     fun alwaysLost(itemId: Int): Boolean = LootKeys.isKey(itemId) || isEmblem(itemId) ||
         gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(itemId) ||
-        itemId == gg.rsmod.plugins.content.skills.slayer.LarransChests.KEY
+        itemId == gg.rsmod.plugins.content.skills.slayer.LarransChests.KEY ||
+        itemId == gg.rsmod.plugins.api.cfg.Items.BRACELET_OF_ETHEREUM || itemId == gg.rsmod.plugins.api.cfg.Items.BRACELET_OF_ETHEREUM_UNCHARGED
 
     /**
      * DOOD-HOUDEN-WENS/07+08 (owner 06-12 'ornament kits en pets hou je zoiezo', klik 'Altijd houden'; replaces N503 D13/D14 "to the

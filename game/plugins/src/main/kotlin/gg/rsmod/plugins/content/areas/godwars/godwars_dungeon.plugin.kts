@@ -198,7 +198,8 @@ GodWarsPrivateChambers.chambers.forEach { chamber ->
         }
         // DMM-OSRS-GELIJK 25: no general's chamber during PvP protection (OSRS Wiki Deadman Mode, Protection).
         if (ProtectionGates.refuse(player)) return@on_obj_option
-        if (GodWars.getKillCount(player, god) < GodWarsPrivateChambers.ESSENCE) {
+        // AANVUL-GWD-NEX-MA-1512/10: an Ecumenical key opens the door when the kills are short (EcumenicalKey, Zenyte).
+        if (!EcumenicalKey.canEnter(player, god, GodWarsPrivateChambers.ESSENCE)) {
             player.message("You don't have enough kills to enter the lair of the gods.")
             return@on_obj_option
         }
@@ -216,13 +217,13 @@ GodWarsPrivateChambers.chambers.forEach { chamber ->
                 return@queue
             }
             player.lockingQueue(lockState = LockState.FULL) {
-                if (GodWars.getKillCount(player, god) < GodWarsPrivateChambers.ESSENCE) return@lockingQueue
+                if (!EcumenicalKey.canEnter(player, god, GodWarsPrivateChambers.ESSENCE)) return@lockingQueue
                 val crossed = DoorCrossing.enter(
                     this, player, obj, farSide = god.chamberEntry,
                     open = { DoorCrossing.swingOpenFor(player, obj, GodWars.CHAMBER_DOOR_OPENED, ticks = 3) },
                 )
                 if (crossed) {
-                    GodWars.setKillCount(player, god, GodWars.getKillCount(player, god) - GodWarsPrivateChambers.ESSENCE)
+                    EcumenicalKey.pay(player, god, GodWarsPrivateChambers.ESSENCE)
                 }
             }
         }
