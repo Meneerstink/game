@@ -36,6 +36,9 @@ class ObjectTeleportsTests {
             Triple(4627, "Climb-up", Tile(2205, 4935, 1)) to Tile(2898, 3565, 0),
             Triple(22164, "Climb-down", Tile(3819, 2843, 0)) to Tile(3830, 9254, 0),
             Triple(22372, "Climb", Tile(3831, 9254, 0)) to Tile(3819, 2844, 0),
+            // SWEEP-LOCS-LADDERS/12: Skretzo shortest-path transports.tsv:1174 'Climb-up Goo covered vine 23703' 2150,5279,0 -> 2123,5252,0;
+            // the 667 vine is 16112 on plane 0 (16113 is its stacked Climb-down copy on planes 1-3, unreachable).
+            Triple(16112, "Climb-up", Tile(2150, 5278, 0)) to Tile(2123, 5252, 0),
         )
         for ((origin, landing) in routes) {
             val (id, option, tile) = origin
