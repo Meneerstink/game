@@ -17,10 +17,12 @@ enum class Prayer(
     val level: Int,
     val sound: Int,
     /**
-     * Drain per tick against a resistance of 60 + 2 x prayer bonus (x10 here: points are whole, Prayers.drainPrayer). Smite,
-     * Chivalry, Rapid Renewal, Rigour and Augury follow Novite's 667 table (Prayer.prayerDrainRate: 0.18 / 0.18 / 0.24 / 0.2 /
-     * 0.18 s per tenth) and Darkan's (Prayer.java: 10/3, 10/3, 5/2, 3, 10/3 per tick), which agree: 1.8 / 1.8 / 2.4 / 2.0 /
-     * 1.8 s per point at bonus 0 (conform curses 2026-10-09; they were 180 / 240 guesses, Rigour/Augury "TODO MAKE SURE FINE").
+     * Drain per tick against a resistance of 60 + 2 x prayer bonus (x10 here: points are whole, Prayers.drainPrayer).
+     * Standard-book values = the OSRS cache param prayer_drain_effect x10 (friendscape .data/raw-cache/server/items.toml,
+     * prayer objs in original book order: 1 1 1 6 6 6 1 2 2 12x6 3 6 18 1 1 6 6 12 12 2 24 24 24 24) = OSRS Wiki Prayer
+     * table (Thick Skin "1 point per 36 seconds", drain effect 1). HERC-PRAYER-DRAIN-OSRS 18-12: tier-1 30->10, Smite
+     * 200->180, Chivalry/Rigour/Augury ->240 (were the Novite/Darkan 667 table). Rapid Renewal + Protect from Summoning
+     * have no OSRS counterpart and keep the 667 values.
      */
     val drainEffect: Int,
     val group: PrayerGroup?,
@@ -34,7 +36,7 @@ enum class Prayer(
         qpVarbit = Varbits.THICK_SKIN_QUICK_PRAYER,
         level = 1,
         sound = Sfx.THICK_SKIN,
-        drainEffect = 30,
+        drainEffect = 10,
         group = PrayerGroup.DEFENCE,
         curse = false,
         overlap = arrayOf(PrayerGroup.MELEE_COMBAT),
@@ -47,7 +49,7 @@ enum class Prayer(
         qpVarbit = Varbits.BURST_OF_STRENGTH_QUICK_PRAYER,
         level = 4,
         sound = Sfx.STRENGTH_BURST,
-        drainEffect = 30,
+        drainEffect = 10,
         group = PrayerGroup.STRENGTH,
         curse = false,
         overlap = arrayOf(PrayerGroup.RANGED, PrayerGroup.MAGIC, PrayerGroup.MELEE_COMBAT),
@@ -60,7 +62,7 @@ enum class Prayer(
         qpVarbit = Varbits.CLARITY_OF_THOUGHT_QUICK_PRAYER,
         level = 7,
         sound = Sfx.CLARITY,
-        drainEffect = 30,
+        drainEffect = 10,
         group = PrayerGroup.ATTACK,
         curse = false,
         overlap = arrayOf(PrayerGroup.RANGED, PrayerGroup.MAGIC, PrayerGroup.MELEE_COMBAT),
@@ -73,7 +75,7 @@ enum class Prayer(
         qpVarbit = Varbits.SHARP_EYE_QUICK_PRAYER,
         level = 8,
         sound = Sfx.SHARP_EYE,
-        drainEffect = 30,
+        drainEffect = 10,
         group = PrayerGroup.RANGED,
         curse = false,
         overlap = arrayOf(PrayerGroup.ATTACK, PrayerGroup.STRENGTH, PrayerGroup.MAGIC, PrayerGroup.MELEE_COMBAT),
@@ -86,7 +88,7 @@ enum class Prayer(
         qpVarbit = Varbits.MYSTIC_WILL_QUICK_PRAYER,
         level = 9,
         sound = Sfx.MYSTIC_WILL,
-        drainEffect = 30,
+        drainEffect = 10,
         group = PrayerGroup.MAGIC,
         curse = false,
         overlap = arrayOf(PrayerGroup.ATTACK, PrayerGroup.STRENGTH, PrayerGroup.RANGED, PrayerGroup.MELEE_COMBAT),
@@ -340,7 +342,7 @@ enum class Prayer(
         qpVarbit = Varbits.SMITE_QUICK_PRAYER,
         level = 52,
         sound = Sfx.SMITE,
-        drainEffect = 200,
+        drainEffect = 180,
         group = PrayerGroup.OVERHEAD,
         curse = false,
     ),
@@ -352,7 +354,7 @@ enum class Prayer(
         qpVarbit = Varbits.CHIVALRY_QUICK_PRAYER,
         level = 60,
         sound = 3826,
-        drainEffect = 200,
+        drainEffect = 240,
         group = PrayerGroup.MELEE_COMBAT,
         curse = false,
         overlap =
@@ -405,7 +407,7 @@ enum class Prayer(
         qpVarbit = Varbits.RIGOUR_QUICK_PRAYER,
         level = 74,
         sound = Sfx.RIGOUR,
-        drainEffect = 180,
+        drainEffect = 240,
         group = PrayerGroup.RANGED,
         curse = false,
         overlap =
@@ -425,7 +427,7 @@ enum class Prayer(
         qpVarbit = Varbits.AUGURY_QUICK_PRAYER,
         level = 77,
         sound = Sfx.AUGURY,
-        drainEffect = 200,
+        drainEffect = 240,
         group = PrayerGroup.MAGIC,
         curse = false,
         overlap =
