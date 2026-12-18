@@ -66,4 +66,13 @@ class DeadmanJournalTabsCacheToolTests {
         assertEquals(5, q.ICON_Y)
         assertEquals(listOf(tool.TAB_OFF_46, tool.TAB_OFF_45), listOf(tool.tabOff(46), tool.tabOff(45)))
     }
+
+    @Test
+    fun `owner 18-12 the Deadman tab is on the right - Drops, Quests, Diaries, Deadman`() {
+        val q = N108InterfaceImportTool.Q
+        // tab index 0 Deadman, 1 Drops, 2 Quests, 3 Diaries
+        assertEquals(listOf(144, 1, 49, 96), (0 until 4).map { q.x(it) })
+        assertEquals(listOf(45, 46, 45, 46), (0 until 4).map { q.w(it) })
+        assertEquals((0 until 4).toSet(), q.PLACE.toSet())
+    }
 }

@@ -466,6 +466,14 @@ object N108InterfaceImportTool {
         )
 
         fun tab(i: Int) = TAB_FIRST + i * TAB_STRIDE
+
+        /**
+         * Owner 18-12 23:3x ('ik wil de dmm tab helemaal rechts: Drops en collection log > quest tab > Diary tab > dmm tab'): the place
+         * (0 = left) of tab i (Deadman, Drops, Quests, Diaries). The components and their ids stay the same, only x / width move.
+         */
+        val PLACE = intArrayOf(3, 0, 1, 2)
+        fun x(i: Int) = TAB_X[PLACE[i]]
+        fun w(i: Int) = TAB_W[PLACE[i]]
     }
 
     fun container(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
@@ -475,11 +483,11 @@ object N108InterfaceImportTool {
         val pieceY = Q.TAB_H - Q.PIECE_H
         for (i in 0 until 4) {
             val base = Q.tab(i)
-            val w = Q.TAB_W[i]
+            val w = Q.w(i)
             val off = (CONTAINER shl 16) or (base + 1)
             b.add(
                 Comp(
-                    base, TYPE_LAYER, Q.TAB_X[i], Q.TAB_Y, w, Q.TAB_H, 0,
+                    base, TYPE_LAYER, Q.x(i), Q.TAB_Y, w, Q.TAB_H, 0,
                     ops = listOf(Q.TOOLTIPS[i]),
                     onMouseOver = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.tabHover(w)),
                     onMouseLeave = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.tabOff(w)),
