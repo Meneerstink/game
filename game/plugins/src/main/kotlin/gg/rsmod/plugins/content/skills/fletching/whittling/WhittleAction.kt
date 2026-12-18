@@ -48,11 +48,12 @@ class WhittleAction(
             if (!inventory.remove(raw, assureFullRemoval = true).hasSucceeded()) {
                 return
             }
-            if (!player.grantOrRefund(Item(whittleItem.product, whittleItem.amount), listOf(Item(raw, 1)))) {
+            val made = player.world.random(whittleItem.amountRange)
+            if (!player.grantOrRefund(Item(whittleItem.product, made), listOf(Item(raw, 1)))) {
                 return
             }
             val message =
-                "You carefully cut the $rawName into ${if (whittleItem.amount > 1) "${whittleItem.amount} ${productName}s" else "a $productName"}."
+                "You carefully cut the $rawName into ${if (made > 1) "$made ${productName}s" else "a $productName"}."
             player.filterableMessage(message)
             player.addXp(Skills.FLETCHING, whittleItem.experience)
             task.wait(1)
