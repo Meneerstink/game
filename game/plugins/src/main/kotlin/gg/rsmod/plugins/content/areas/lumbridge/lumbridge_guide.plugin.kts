@@ -194,7 +194,7 @@ suspend fun guideFoodAdvice(it: QueueTask): Boolean {
 
 suspend fun guideFishingAdvice(it: QueueTask) {
     it.chatPlayer("How do I fish?")
-    if (it.player.getSkills().getMaxLevel(Skills.FISHING) >= LumbridgeGuide.EXPERIENCED_LEVEL) {
+    if (it.player.skills.getMaxLevel(Skills.FISHING) >= LumbridgeGuide.EXPERIENCED_LEVEL) {
         it.chatNpc(
             "I am confused. You are already an experienced fisher. You should know the answer to " +
                 "that already.",
@@ -261,7 +261,7 @@ suspend fun guideWeaponAdvice(it: QueueTask): Boolean {
 
 suspend fun guideSmithingAdvice(it: QueueTask) {
     it.chatPlayer("How do I make a weapon?")
-    if (it.player.getSkills().getMaxLevel(Skills.SMITHING) >= LumbridgeGuide.EXPERIENCED_LEVEL) {
+    if (it.player.skills.getMaxLevel(Skills.SMITHING) >= LumbridgeGuide.EXPERIENCED_LEVEL) {
         it.chatNpc("You already have a reasonable Smithing level, so I think you know that already.")
         return
     }
