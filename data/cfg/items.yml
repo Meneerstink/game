@@ -45331,7 +45331,7 @@
   equipment: null
 - id: 4207
   name: "Crystal seed"
-  examine: "This crystal seed looks grey and dead."
+  examine: "A seed to be sung into the finest crystal weapons."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -240115,7 +240115,7 @@
   equipment: null
 - id: 19612
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of Bandos."
   tradeable: true
   weight: 0.0
   equipment:
@@ -240177,7 +240177,7 @@
     attack_audio: -1
 - id: 19614
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of Armadyl."
   tradeable: true
   weight: 0.0
   equipment:
@@ -240239,7 +240239,7 @@
     attack_audio: -1
 - id: 19616
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of a forgotten god."
   tradeable: true
   weight: 0.0
   equipment: null
