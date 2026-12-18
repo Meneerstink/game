@@ -66,6 +66,8 @@ object DeathsDelegate {
         sendOn(player)
         wait(3)
         gg.rsmod.plugins.content.mechanics.deadman.NigelDialogue.greetNewPlayer(this)
+        // DMM-STARTPLEK-KEUZE: then, as OSRS Deadman: Annihilation after the tutorial, the start-location menu.
+        if (!pending(player)) DmmStartLocation.open(player)
     }
 
     /** The end of the welcome: next to Nigel in the Lumbridge graveyard; the welcome is done for good. */

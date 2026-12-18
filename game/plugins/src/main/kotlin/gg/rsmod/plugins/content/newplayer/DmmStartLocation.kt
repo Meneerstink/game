@@ -1,0 +1,84 @@
+package gg.rsmod.plugins.content.newplayer
+
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool
+import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.setInterfaceEvents
+import gg.rsmod.plugins.content.mechanics.travel.ScrollMenu
+
+/**
+ * DMM-STARTPLEK-KEUZE (owner 15-12 + klikvraag 17-12 'Exact het OSRS-venster; Kourend grijs tot de import'): after the intro the new
+ * player picks where to start, as in OSRS Deadman: Annihilation ("After the tutorial, players will be able to choose from the following
+ * starting locations: Varrock, Lumbridge, East Ardougne, Gnome Stronghold and Kourend Castle." -
+ * https://oldschool.runescape.wiki/w/Deadman:_Annihilation, Bracket worlds / Starting out). The window is the OSRS parchment menu
+ * (OSRS interface 187, [ScrollMenu]). Kourend Castle is greyed and cannot be picked: Kourend is not on our map yet (punt 01).
+ * Closing the menu keeps the player at Lumbridge, where Death's Delegate already put him.
+ * Punt 02 (18-12): the exact OSRS window 419 (start page) as 667 interface [INTERFACE_ID] ([DmmStartLocationInterfaceImportTool]);
+ * the parchment menu stays only as the fallback for a cache without that interface.
+ */
+object DmmStartLocation {
+    const val TITLE = "Where would you like to teleport to?"
+
+    data class Place(val label: String, val tile: Tile?)
+
+    /** Lumbridge = the intro's own end tile (next to Nigel); the others are the standard teleport/spirit-tree arrival tiles. */
+    val PLACES: List<Place>
+        get() =
+            listOf(
+                Place("Lumbridge", NewPlayerConfig.current.firstLoginTile),
+                Place("Varrock", Tile(3213, 3424, 0)),
+                Place("East Ardougne", Tile(2662, 3305, 0)),
+                Place("Kourend Castle", null),
+                Place("Gnome Stronghold", Tile(2462, 3444, 0)),
+            )
+
+    fun lines(): List<String> = ScrollMenu.keyed(PLACES.map { it.label }).mapIndexed { i, line -> if (PLACES[i].tile == null) ScrollMenu.GREY + line else line }
+
+    const val INTERFACE_ID = DmmStartLocationInterfaceImportTool.INTERFACE_ID
+    private const val EVENTS_OP1 = 0x2
+
+    /** True when the cache holds the imported OSRS 419 start page (all its components). */
+    fun windowInCache(player: Player): Boolean =
+        runCatching { player.world.filestore.index(3).archive(INTERFACE_ID)?.fileIds()?.size ?: 0 }.getOrDefault(0) >=
+            DmmStartLocationInterfaceImportTool.COMPONENT_COUNT
+
+    fun open(player: Player) {
+        if (!windowInCache(player)) {
+            ScrollMenu.open(player, TITLE, lines()) { p, row -> pick(p, row) }
+            return
+        }
+        player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
+        PLACES.indices.filter { PLACES[it].tile != null }.forEach {
+            player.setInterfaceEvents(INTERFACE_ID, DmmStartLocationInterfaceImportTool.button(it), -1..-1, EVENTS_OP1)
+        }
+    }
+
+    /** A click on component [component] of the OSRS 419 window. */
+    fun click(
+        player: Player,
+        component: Int,
+    ) {
+        val row = DmmStartLocationInterfaceImportTool.buttonIndex(component)
+        if (row >= 0) pick(player, row)
+    }
+
+    fun pick(
+        player: Player,
+        row: Int,
+    ) {
+        val place = PLACES.getOrNull(row) ?: return
+        val tile = place.tile
+        if (tile == null) {
+            player.message("Kourend Castle is not available yet.")
+            return
+        }
+        ScrollMenu.close(player)
+        player.closeInterface(INTERFACE_ID)
+        if (player.tile != tile) player.moveTo(tile)
+        player.message("You start your adventure in ${place.label}.")
+    }
+}
