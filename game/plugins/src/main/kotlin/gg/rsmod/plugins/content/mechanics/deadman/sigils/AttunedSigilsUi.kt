@@ -95,6 +95,16 @@ object AttunedSigilsUi {
 
     fun slotName(sigil: Sigil?): String = sigil?.label ?: EMPTY_NAME
 
+    /**
+     * OSRS paraheight: every `<br>` starts a new line (an empty one counts too) and each part wraps on its own.
+     * N108Ui.lines drops `<br>` with the other tags, so "Type ...<br>Tier ...<br><br>effect" was measured as one wrapped
+     * run: the slot text box came out too low and the centred text slid up over the sigil's name (photo 6, slot 2).
+     */
+    fun paraheight(
+        text: String,
+        wrapped: (String) -> Int,
+    ): Int = text.split("<br>").sumOf { if (it.isEmpty()) 1 else wrapped(it) }
+
     /** The frame height the window may grow to: the game frame minus 8 (OSRS applysize), 800 at most. */
     fun parentHeight(player: Player): Int {
         if (!player.interfaces.displayMode.isResizable()) return FIXED_PARENT_H
@@ -163,7 +173,7 @@ object AttunedSigilsUi {
         val world = player.world
         val choices = choices(player)
         val slots = (0 until AS.SLOTS).map { sigilAt(player, it) }
-        val l = layout(choices, slots, parentHeight(player)) { font, text, width -> N108Ui.lines(world, font, text, width) }
+        val l = layout(choices, slots, parentHeight(player)) { font, text, width -> paraheight(text) { N108Ui.lines(world, font, it, width) } }
         drawFrame(player, l.windowHeight)
         drawChoices(player, choices, l)
         drawSlots(player, slots, l)

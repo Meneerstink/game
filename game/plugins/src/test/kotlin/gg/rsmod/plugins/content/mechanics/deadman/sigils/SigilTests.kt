@@ -798,6 +798,16 @@ class SigilTests {
     }
 
     @Test
+    fun `a slot text counts every br as a new line like OSRS paraheight, so Type never slides over the name (SIGIL-1OP1-OSRS)`() {
+        // "Type<br>Tier<br><br>effect": 3 lines + the effect's own wrapped lines (here 4), not one wrapped run.
+        val hunter = Sigil.values().first { it.kind == Sigil.Kind.SKILLING }
+        val text = AttunedSigilsUi.slotText(hunter)
+        assertEquals(3 + 4, AttunedSigilsUi.paraheight(text) { if (it.startsWith("Type") || it.startsWith("Tier")) 1 else 4 })
+        assertEquals(1, AttunedSigilsUi.paraheight("") { 99 })
+        assertEquals(3, AttunedSigilsUi.paraheight("a<br><br>b") { 1 })
+    }
+
+    @Test
     fun `the Attuned Sigils window has the OSRS size 504 x 320 and its parts fit inside (INTERFACES-OSRS-GROOTTE 28)`() {
         val a = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
         assertEquals(504 to 320, a.WIN_W to a.WIN_H, "OSRS interface 719 deadman_sigils")
