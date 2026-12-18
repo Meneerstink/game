@@ -82,7 +82,9 @@ import gg.rsmod.plugins.content.mechanics.death.ItemRiskValueProvider
         player: Player,
         valueProvider: ItemRiskValueProvider = DeathRules.rankValue(player.world),
     ): SkullIcon {
-        if (AreaState.isDangerous(player.zoneTile())) {
+        // SKULLKLEUR-BOT-1812 (owner: 'een bot spawnt altijd met bronze skull ookal heeft die dure gear aan'): a photo bot never
+        // stood in a dangerous area, so its frozen colour stayed bronze; a photo bot always shows the colour of what it wears now.
+        if (player.attr[gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR] == true || AreaState.isDangerous(player.zoneTile())) {
             val live = tierFor(calculateRiskedValue(player, valueProvider)).let { if (it == SkullIcon.NONE) SkullIcon.DMM_VERY_LOW_RISK else it }
             player.attr[FROZEN_TIER] = live.id
             return live
