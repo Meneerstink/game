@@ -44,6 +44,19 @@ object KingBlackDragonCombatScript : CombatScript() {
     private val skills = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGED, Skills.MAGIC)
 
     /**
+     * WILDY-BAZEN-1512/03: the poison, freeze and shock side effects of the coloured breaths land 1 in 3, not on every breath.
+     * Donors: OpenRune-Server content/bosses/kbd/KingBlackDragon.kt:39/49/62 (chance = 1, outOf = 3; odds(1, 3)) and
+     * Kronos-184 miscpvm/dragons/KingBlackDragon.java:47/52/57 (Random.rollDie(3, 1)). The OSRS Wiki quotes a protection
+     * dependent chance from Mod Ash, but no source gives the exact numbers per protection.
+     */
+    internal const val SPECIAL_EFFECT_OUT_OF = 3
+
+    internal fun specialEffectLands(roll: Int): Boolean = roll == 0
+
+    // World.random(n) is inclusive (0..n), so 0..2 gives the 1 in 3 roll.
+    private fun rollSpecialEffect(world: World): Boolean = specialEffectLands(world.random(SPECIAL_EFFECT_OUT_OF - 1))
+
+    /**
      * Method to handle all special combat attacks & etc.
      */
     override suspend fun handleSpecialCombat(it: QueueTask) {
@@ -129,11 +142,13 @@ object KingBlackDragonCombatScript : CombatScript() {
             val player = target
             target.playSound(Sfx.DRAGONSLAYER_DRAGONBREATH, delay = 2)
             npc.dealHit(target = target, formula = DragonfireFormula(DragonfireTable.Type.KING_BLACK_DRAGON_SPECIAL), delay = hitDelay)
-            skills.forEach {
-                val drain = 2
-                player.skills.decrementCurrentLevel(it, drain, capped = false)
+            if (rollSpecialEffect(npc.world)) {
+                skills.forEach {
+                    val drain = 2
+                    player.skills.decrementCurrentLevel(it, drain, capped = false)
+                }
+                player.message("You are Shocked!", ChatMessageType.GAME_MESSAGE)
             }
-            player.message("You are Shocked!", ChatMessageType.GAME_MESSAGE)
             npc.postAttackLogic(target)
         }
     }
@@ -154,9 +169,11 @@ object KingBlackDragonCombatScript : CombatScript() {
             formula = DragonfireFormula(DragonfireTable.Type.KING_BLACK_DRAGON_SPECIAL),
             delay = hitDelay,
         ) {
-            target.freeze(cycles = 6) {
-                if (target is Player) {
-                    target.message("You have been frozen.")
+            if (rollSpecialEffect(npc.world)) {
+                target.freeze(cycles = 6) {
+                    if (target is Player) {
+                        target.message("You have been frozen.")
+                    }
                 }
             }
         }
@@ -180,6 +197,8 @@ object KingBlackDragonCombatScript : CombatScript() {
             delay = hitDelay,
             type = HitType.REGULAR_HIT,
         )
-        target.poison(8)
+        if (rollSpecialEffect(npc.world)) {
+            target.poison(8)
+        }
     }
 }
