@@ -4,6 +4,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.dealHit
+import gg.rsmod.plugins.content.combat.soundToBystanders
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
@@ -49,6 +50,9 @@ SpecialAttacks.register(MoonSets.ECLIPSE_ENERGY, Items.ECLIPSE_ATLATL) {
     }
     player.animate(gg.rsmod.plugins.content.items.osrs.OsrsSeq.HUMAN_SPECIAL_ATLATL_01)
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.SPECIAL_ATLATL_CAST)
+    // ECLIPSE-SPECIAL-GELUID: the special sends the atlatl's own attack sound 2699 too (scimgg OSRS captures, MoonSets.ATLATL_ATTACK_SOUND).
+    player.playSound(MoonSets.ATLATL_ATTACK_SOUND)
+    player.soundToBystanders(MoonSets.ATLATL_ATTACK_SOUND)
     val (minHit, maxHit) = MoonSets.eclipseHit(RangedCombatFormula.getMaxHit(player, victim).toInt(), Burns.consumeRemaining(victim))
     val accuracy = MagicCombatFormula.getAccuracy(player, victim, MoonSets.ECLIPSE_ACCURACY)
     val roll = world.randomDouble()

@@ -353,10 +353,14 @@ object RangedCombatStrategy : CombatStrategy {
                     ?.takeIf { gg.rsmod.plugins.content.items.osrs.CrystalEquipment.isCrystalBow(it) }
                     ?.let { world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it).attackAudio }
                     ?.takeIf { it > 0 }
-            if (sequenceSilent && pawn.hasWeaponType(WeaponType.BOW)) shot(crystalSound ?: Sfx.SHORTBOW) // bow sound
+            // ECLIPSE-SPECIAL-GELUID (18-12): OSRS packet captures (donor scimgg src/audio/coreAudioRules.ts:63+755-756) - the Eclipse atlatl
+            // (29000) sends 2699 on every attack (2384/2384 in the inferno captures), whatever its weapon class.
+            val atlatl = pawn.getEquipment(EquipmentType.WEAPON)?.id == Items.ECLIPSE_ATLATL
+            if (atlatl) shot(gg.rsmod.plugins.content.items.osrs.MoonSets.ATLATL_ATTACK_SOUND)
+            if (sequenceSilent && !atlatl && pawn.hasWeaponType(WeaponType.BOW)) shot(crystalSound ?: Sfx.SHORTBOW) // bow sound
             // OSRS throws a chinchompa with chinchompa_attack 359 (xrsps weapon table); 361 chinchompa_hit is the damage sound.
             if (sequenceSilent && pawn.hasWeaponType(WeaponType.CHINCHOMPA)) shot(Sfx.CHINCHOMPA_ATTACK)
-            if (sequenceSilent && pawn.hasWeaponType(WeaponType.THROWN)) {
+            if (sequenceSilent && !atlatl && pawn.hasWeaponType(WeaponType.THROWN)) {
                 // OSRS per-weapon thrown sounds (Jagex names, gameval sound table; xrsps weapon data): darts "dart" 2696, knives
                 // "throwingknife" 2707, thrownaxes and the rest "thrown" 2708 - the same ids in this 667 cache.
                 val thrownId = pawn.getEquipment(EquipmentType.WEAPON)?.id
