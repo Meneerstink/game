@@ -4,17 +4,44 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.drops.DropTableFactory
 
 object Seeds {
+    /**
+     * DROPS-ALLOTMENT-SEED-TABEL (18-12): OSRS 'Fixed allotment seed drop table' (Guard, Hill Giant, Black/White Knight, H.A.M. Guard,
+     * Cockatrice, Rockslug, unarmed Hobgoblin), copied from Zenyte near-reality AllotmentSeedTable.java:17-24 (x/263, fixed amounts;
+     * Wiki dropsline Guard: potato 4 at 1/19 = 18/128 * 96/263). Snape grass seed (2/263) is not plantable in our game yet -> nothing,
+     * so every other seed keeps its exact OSRS rate (same as the rare seed table).
+     */
     val allotmentSeedTable =
         DropTableFactory.build {
             main {
-                total(90)
-                obj(Items.POTATO_SEED, quantity = 4, slots = 32)
-                obj(Items.ONION_SEED, quantity = 4, slots = 25)
-                obj(Items.CABBAGE_SEED, quantity = 4, slots = 16)
-                obj(Items.TOMATO_SEED, quantity = 3, slots = 9)
-                obj(Items.SWEETCORN_SEED, quantity = 3, slots = 5)
-                obj(Items.STRAWBERRY_SEED, quantity = 2, slots = 2)
-                obj(Items.WATERMELON_SEED, quantity = 2, slots = 1)
+                total(263)
+                obj(Items.POTATO_SEED, quantity = 4, slots = 96)
+                obj(Items.ONION_SEED, quantity = 4, slots = 72)
+                obj(Items.CABBAGE_SEED, quantity = 4, slots = 48)
+                obj(Items.TOMATO_SEED, quantity = 3, slots = 24)
+                obj(Items.SWEETCORN_SEED, quantity = 3, slots = 12)
+                obj(Items.STRAWBERRY_SEED, quantity = 2, slots = 6)
+                obj(Items.WATERMELON_SEED, quantity = 2, slots = 3)
+                nothing(2)
+            }
+        }
+
+    /**
+     * DROPS-ALLOTMENT-SEED-TABEL (18-12): OSRS 'Allotment seed drop table' with random amounts (Cave crawler, members Farmer,
+     * Catablepon), copied from Zenyte near-reality AllotmentSeedDropTable.kt:8-15 (x/128; Wiki dropsline Cave crawler potato 1-4 at
+     * 1/9.8 = 26/128 * 64/128). Snape grass seed (1/128) not plantable yet -> nothing.
+     */
+    val variableAllotmentSeedTable =
+        DropTableFactory.build {
+            main {
+                total(128)
+                obj(Items.POTATO_SEED, quantityRange = 1..4, slots = 64)
+                obj(Items.ONION_SEED, quantityRange = 1..3, slots = 32)
+                obj(Items.CABBAGE_SEED, quantityRange = 1..3, slots = 16)
+                obj(Items.TOMATO_SEED, quantityRange = 1..2, slots = 8)
+                obj(Items.SWEETCORN_SEED, quantityRange = 1..2, slots = 4)
+                obj(Items.STRAWBERRY_SEED, quantity = 1, slots = 2)
+                obj(Items.WATERMELON_SEED, quantity = 1, slots = 1)
+                nothing(1)
             }
         }
 
