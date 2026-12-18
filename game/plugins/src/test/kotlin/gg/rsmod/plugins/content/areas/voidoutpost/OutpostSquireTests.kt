@@ -12,12 +12,24 @@ class OutpostSquireTests {
         val spawns = File("src/main/kotlin/gg/rsmod/plugins/content/areas/spawns/spawns_10537.plugin.kts").readText()
         val spawned = Regex("""Npcs\.SQUIRE_(\d+)""").findAll(spawns).map { it.groupValues[1].toInt() }.toSet()
         assertTrue(spawned.isNotEmpty())
-        // 3800 = the boat squire (Travel in void_outpost_boat.plugin.kts), not one of the wandering squires of the melding.
-        val unhandled = spawned - OutpostSquire.IDS.toSet() - setOf(3800)
+        // 3800 = the boat squire (Travel in void_outpost_boat.plugin.kts), 3799 = the general store squire (own Talk-to + Trade).
+        val unhandled = spawned - OutpostSquire.IDS.toSet() - setOf(3799, 3800)
         assertTrue(unhandled.isEmpty(), "squires without dialogue: $unhandled")
-        assertEquals((3790..3799).toList(), OutpostSquire.IDS)
+        assertEquals((3790..3798).toList(), OutpostSquire.IDS)
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/areas/voidoutpost/squire.plugin.kts").readText()
         assertTrue("OutpostSquire.IDS.forEach" in plugin && "OutpostSquire.talk(this)" in plugin)
+    }
+
+    @Test
+    fun `no other plugin binds a squire of IDS (double binding crashes the boot)`() {
+        // 18-12 live round: squire.plugin.kts bound Talk-to on 3799 which void_knight_general_store already binds -> boot crash.
+        val dir = File("src/main/kotlin/gg/rsmod/plugins/content")
+        val others = dir.walkTopDown().filter { it.name.endsWith(".plugin.kts") && it.name != "squire.plugin.kts" && !it.name.startsWith("spawns_") }
+        for (file in others) {
+            val bound = Regex("""Npcs\.SQUIRE_(\d+)""").findAll(file.readText()).map { it.groupValues[1].toInt() }.toSet()
+            val clash = bound intersect OutpostSquire.IDS.toSet()
+            assertTrue(clash.isEmpty(), "${file.name} also uses squires $clash")
+        }
     }
 
     @Test

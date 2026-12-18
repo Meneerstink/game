@@ -11,8 +11,9 @@ import gg.rsmod.plugins.api.ext.options
  * outpost Void Knights): Who are you? / What is this place? / I'm fine thanks.
  */
 object OutpostSquire {
-    /** The wandering outpost squires of spawns_10537 (were without a Talk-to handler). */
-    val IDS = (3790..3799).toList()
+    /** The wandering outpost squires of spawns_10537 (were without a Talk-to handler). 3799 is the Void Knight General Store
+     *  squire (own Talk-to + Trade in void_knight_general_store.plugin.kts; binding it twice crashed the server boot 18-12). */
+    val IDS = (3790..3798).toList()
 
     const val GREETING = "Hi, how can I help you?"
     const val WHO = "I'm a Squire for the Void Knights."
