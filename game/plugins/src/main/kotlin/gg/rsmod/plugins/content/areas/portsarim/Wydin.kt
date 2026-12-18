@@ -48,7 +48,7 @@ class Wydin(r: PluginRepository, world: World, server: Server) : KotlinPlugin(r,
             items[3] = ShopItem(Items.CABBAGE, amount = 3)
             items[4] = ShopItem(Items.BANANA, amount = 3)
             items[5] = ShopItem(Items.REDBERRIES, amount = 1)
-            items[6] = ShopItem(Items.BREAD, amount = 10, sellPrice = 12)
+            items[6] = ShopItem(Items.BREAD, amount = 0, sellPrice = 12)
             items[7] = ShopItem(Items.CHOCOLATE_BAR, amount = 1, sellPrice = 10)
             items[8] = ShopItem(Items.CHEESE, amount = 3, sellPrice = 4)
             items[9] = ShopItem(Items.TOMATO, amount = 3, sellPrice = 4)

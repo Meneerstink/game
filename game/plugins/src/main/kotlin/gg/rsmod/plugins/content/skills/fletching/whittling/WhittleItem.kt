@@ -8,6 +8,8 @@ enum class WhittleItem(
     val levelRequirement: Int,
     val experience: Double,
     val itemName: String = "",
+    /** Highest amount per log; above [amount] = random amount..maxAmount (OSRS ogre arrow shafts 2-6). */
+    val maxAmount: Int = amount,
 ) {
     ARROW_SHAFT_15(
         product = Items.ARROW_SHAFT,
@@ -24,11 +26,14 @@ enum class WhittleItem(
     OAK_LONGBOW_U(product = Items.OAK_LONGBOW_U, levelRequirement = 25, experience = 25.0, itemName = "Oak longbow"),
     OAK_STOCK(product = Items.OAK_STOCK, levelRequirement = 24, experience = 16.0, itemName = "Crossbow Stock"),
 
+    // OSRS Wiki + 2009scape CraftItemWithLogScript.kt#L52: 2-6 ogre arrow shafts per achey log.
     OGRE_ARROW_SHAFT(
         product = Items.OGRE_ARROW_SHAFT,
+        amount = 2,
+        maxAmount = 6,
         levelRequirement = 5,
-        experience = 1.6,
-        itemName = "Ogre arrow shaft<br>(Set of 15)",
+        experience = 6.4,
+        itemName = "Ogre arrow shafts",
     ),
     UNSTRUNG_COMP_BOW(
         product = Items.UNSTRUNG_COMP_BOW,
@@ -94,4 +99,7 @@ enum class WhittleItem(
     // OSRS-IMPORT dragon crossbow (OSRS Wiki "Dragon crossbow", fetched 2026-09-16): "cut a magic stock for the
     // crossbow from magic logs, granting 70 Fletching experience"; "Dragon crossbows can be made ... at level 78".
     MAGIC_STOCK(product = Items.MAGIC_STOCK, levelRequirement = 78, experience = 70.0, itemName = "Crossbow Stock"),
+    ;
+
+    val amountRange: IntRange get() = amount..maxOf(amount, maxAmount)
 }

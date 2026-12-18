@@ -12,12 +12,12 @@ create_shop(
     items[1] = ShopItem(Items.BRONZE_SQ_SHIELD, 3)
     items[2] = ShopItem(Items.BRONZE_KITESHIELD, 3)
     items[3] = ShopItem(Items.IRON_SQ_SHIELD, 2)
-    items[4] = ShopItem(Items.IRON_KITESHIELD, 10)
-    items[5] = ShopItem(Items.STEEL_SQ_SHIELD, 10)
-    items[6] = ShopItem(Items.STEEL_KITESHIELD, 10)
+    items[4] = ShopItem(Items.IRON_KITESHIELD, 0)
+    items[5] = ShopItem(Items.STEEL_SQ_SHIELD, 0)
+    items[6] = ShopItem(Items.STEEL_KITESHIELD, 0)
     items[7] = ShopItem(Items.BLACK_SQ_SHIELD, 10)
     items[8] = ShopItem(Items.BLACK_KITESHIELD, 10)
-    items[9] = ShopItem(Items.MITHRIL_SQ_SHIELD, 10)
+    items[9] = ShopItem(Items.MITHRIL_SQ_SHIELD, 0)
     items[10] = ShopItem(Items.MITHRIL_KITESHIELD, 10)
 }
 

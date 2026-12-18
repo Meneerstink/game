@@ -22,8 +22,8 @@ create_shop(
     items[11] = ShopItem(Items.HAMMERSTONE_SEED, 20, sellPrice = 2)
     items[12] = ShopItem(Items.ASGARNIAN_SEED, 10, sellPrice = 3)
     items[13] = ShopItem(Items.YANILLIAN_SEED, 5, sellPrice = 7)
-    items[14] = ShopItem(Items.KRANDORIAN_SEED, 10, sellPrice = 9)
-    items[15] = ShopItem(Items.WILDBLOOD_SEED, 10, sellPrice = 16)
+    items[14] = ShopItem(Items.KRANDORIAN_SEED, 0, sellPrice = 9)
+    items[15] = ShopItem(Items.WILDBLOOD_SEED, 0, sellPrice = 16)
 }
 
 on_npc_option(Npcs.OLIVIA_2572, "trade") {

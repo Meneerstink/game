@@ -43,7 +43,7 @@ create_shop(
     items[22] = ShopItem(Items.CROSSBOW, 2)
     items[23] = ShopItem(Items.OAK_SHORTBOW, 4)
     items[24] = ShopItem(Items.OAK_LONGBOW, 4)
-    items[25] = ShopItem(Items.COMP_OGRE_BOW, 10)
+    items[25] = ShopItem(Items.COMP_OGRE_BOW, 0)
     items[26] = ShopItem(Items.STUDDED_BODY, 2)
     items[27] = ShopItem(Items.STUDDED_CHAPS, 2)
     // DMM-OSRS-GELIJK 43: OSRS Wiki Deadman Mode r313 - Hickton's sells the Dorgeshuun crossbow and its bolts in Deadman. No Deadman

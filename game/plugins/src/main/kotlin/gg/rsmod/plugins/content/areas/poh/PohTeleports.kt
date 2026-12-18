@@ -84,7 +84,7 @@ object PohTeleports {
                             "Amulet of glory",
                             fixed(
                                 Items.AMULET_OF_GLORY_4,
-                                "Edgeville" to Tile(3086, 3503, 0), "Karamja" to Tile(2917, 3175, 0),
+                                "Edgeville" to Tile(3087, 3496, 0), "Karamja" to Tile(2917, 3175, 0),
                                 "Draynor Village" to Tile(3104, 3249, 0), "Al Kharid" to Tile(3293, 3162, 0),
                             ),
                         ),
@@ -92,7 +92,7 @@ object PohTeleports {
                             "Games necklace",
                             fixed(
                                 Items.GAMES_NECKLACE_8,
-                                "Burthorpe" to Tile(2899, 3546, 0), "Barbarian Outpost" to Tile(2520, 3571, 0),
+                                "Burthorpe" to Tile(2899, 3553, 0), "Barbarian Outpost" to Tile(2520, 3571, 0),
                                 "Gamers' Grotto" to Tile(2970, 9673, 0), "Corporeal Beast" to Tile(2885, 4372, 2),
                             ),
                         ),
@@ -108,7 +108,7 @@ object PohTeleports {
                             "Skills necklace",
                             fixed(
                                 Items.SKILLS_NECKLACE_4,
-                                "Fishing Guild" to Tile(2614, 3383, 0), "Mining Guild" to Tile(3017, 3339, 0),
+                                "Fishing Guild" to Tile(2611, 3390, 0), "Mining Guild" to Tile(3049, 9763, 0),
                                 "Crafting Guild" to Tile(2933, 3294, 0), "Cooking Guild" to Tile(3143, 3441, 0),
                             ),
                         ),
@@ -116,7 +116,7 @@ object PohTeleports {
                             "Combat bracelet",
                             fixed(
                                 Items.COMBAT_BRACELET_4,
-                                "Warriors' Guild" to Tile(2881, 3542, 0), "Champions' Guild" to Tile(3191, 3367, 0),
+                                "Warriors' Guild" to Tile(2882, 3547, 0), "Champions' Guild" to Tile(3191, 3367, 0),
                                 "Monastery" to Tile(3052, 3490, 0), "Ranging Guild" to Tile(2654, 3441, 0),
                             ),
                         ),

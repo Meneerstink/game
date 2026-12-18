@@ -13,7 +13,7 @@ private val LOCATIONS =
         Items.LUMBRIDGE_TELEPORT to Area(3221, 3218, 3222, 3219),
         Items.CAMELOT_TELEPORT to Area(2756, 3476, 2758, 3480),
         Items.ARDOUGNE_TELEPORT to Area(2659, 3300, 2665, 3310),
-        Items.WATCHTOWER_TPORT to Area(2551, 3113, 2553, 3116),
+        Items.WATCHTOWER_TPORT to TeleportSpell.WATCHTOWER.endArea,
         Items.RIMMINGTON_TABLET to Area(2953, 3222, 2956, 3226),
         Items.TAVERLEY_TABLET to Area(2893, 3463, 2894, 3467),
         Items.POLLNIVNEACH_TABLET to Area(3338, 3003, 3342, 3004),
@@ -44,8 +44,8 @@ private val LOCATIONS =
         // SPELER-20261205-19/09 (OSRS Wiki, e.g. 'Paddewwa teleport (tablet)': the tablet "teleports the player to the same location as
         // the spell"): the Ancient and Lunar tablets land in the area of the spell of the same name.
         // Wilderness tablet landing areas from the OSRS Wiki maps on the individual tablet pages.
-        Items.ANNAKARL_TELEPORT_TABLET to Area(3287, 3886, 3288, 3887),
-        Items.CARRALLANGER_TELEPORT_TABLET to Area(3157, 3665, 3159, 3667),
+        Items.ANNAKARL_TELEPORT_TABLET to TeleportSpell.ANNAKARL.endArea,
+        Items.CARRALLANGER_TELEPORT_TABLET to TeleportSpell.CARRALLANGAR.endArea,
         Items.DAREEYAK_TELEPORT_TABLET to TeleportSpell.DAREEYAK.endArea,
         Items.GHORROCK_TELEPORT_TABLET to TeleportSpell.GHORROCK.endArea,
         Items.KHARYRLL_TELEPORT_TABLET to TeleportSpell.KHARYRLL.endArea,
@@ -59,15 +59,16 @@ private val LOCATIONS =
         Items.KHAZARD_TELEPORT_TABLET to TeleportSpell.KHAZARD.endArea,
         Items.FISHING_GUILD_TELEPORT_TABLET to TeleportSpell.FISHING_GUILD.endArea,
         Items.CATHERBY_TELEPORT_TABLET to TeleportSpell.CATHERBY.endArea,
-        Items.ICE_PLATEAU_TELEPORT_TABLET to Area(2974, 3937, 2976, 3939),
-        // SPELER-20261205-19/10: the Arceuus tablets (OSRS 19615-19627, imported 25742-25748). Landing squares: Zenyte TeleportTablet
-        // (coordinates only); Cemetery uses the OSRS Wiki map on the tablet page.
-        Items.DRAYNOR_MANOR_TELEPORT_TABLET to Area(3111, 3326, 3111, 3326),
-        Items.MIND_ALTAR_TELEPORT_TABLET to Area(2976, 3519, 2976, 3519),
-        Items.SALVE_GRAVEYARD_TELEPORT_TABLET to Area(3439, 3487, 3439, 3487),
-        Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET to Area(3549, 3528, 3549, 3528),
-        Items.WEST_ARDOUGNE_TELEPORT_TABLET to Area(2524, 3306, 2524, 3306),
-        Items.HARMONY_ISLAND_TELEPORT_TABLET to Area(3801, 2857, 3801, 2857),
+        Items.ICE_PLATEAU_TELEPORT_TABLET to TeleportSpell.ICE_PLATEAU.endArea,
+        // SPELER-20261205-19/10: the Arceuus tablets (OSRS 19615-19627, imported 25742-25748). HERC stap 6 N1 18-12: landing tiles
+        // from RuneLite shortest-path transports/teleportation_tablets.tsv (live OSRS; Zenyte's Draynor 3111,3326, Salve 3439,3487,
+        // West Ardougne 2524,3306, Mind altar 2976,3519 and Harmony 3801,2857 lay 9-26 tiles off); Cemetery = OSRS Wiki map.
+        Items.DRAYNOR_MANOR_TELEPORT_TABLET to Area(3109, 3351, 3109, 3351),
+        Items.MIND_ALTAR_TELEPORT_TABLET to Area(2979, 3510, 2979, 3510),
+        Items.SALVE_GRAVEYARD_TELEPORT_TABLET to Area(3433, 3461, 3433, 3461),
+        Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET to Area(3548, 3529, 3548, 3529),
+        Items.WEST_ARDOUGNE_TELEPORT_TABLET to Area(2500, 3290, 2500, 3290),
+        Items.HARMONY_ISLAND_TELEPORT_TABLET to Area(3797, 2866, 3797, 2866),
         Items.CEMETERY_TELEPORT_TABLET to Area(2979, 3762, 2981, 3764),
         Items.WILDERNESS_CRABS_TELEPORT to Area(3351, 3781, 3353, 3783),
     )

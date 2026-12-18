@@ -56,7 +56,7 @@ enum class Fish(
         level = 70,
         minChance = 25,
         maxChance = 70,
-        xp = 90.0,
+        xp = 80.0,
         strengthLevel = 45,
         strengthXp = 7.0,
         agilityLevel = 45,

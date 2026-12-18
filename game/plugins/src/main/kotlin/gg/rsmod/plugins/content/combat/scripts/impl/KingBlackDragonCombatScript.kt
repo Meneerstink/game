@@ -44,6 +44,19 @@ object KingBlackDragonCombatScript : CombatScript() {
     private val skills = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGED, Skills.MAGIC)
 
     /**
+     * WILDY-BAZEN-1512/03: the poison, freeze and shock side effects of the coloured breaths land 1 in 3, not on every breath.
+     * Donors: OpenRune-Server content/bosses/kbd/KingBlackDragon.kt:39/49/62 (chance = 1, outOf = 3; odds(1, 3)) and
+     * Kronos-184 miscpvm/dragons/KingBlackDragon.java:47/52/57 (Random.rollDie(3, 1)). The OSRS Wiki quotes a protection
+     * dependent chance from Mod Ash, but no source gives the exact numbers per protection.
+     */
+    internal const val SPECIAL_EFFECT_OUT_OF = 3
+
+    internal fun specialEffectLands(roll: Int): Boolean = roll == 0
+
+    // World.random(n) is inclusive (0..n), so 0..2 gives the 1 in 3 roll.
+    private fun rollSpecialEffect(world: World): Boolean = specialEffectLands(world.random(SPECIAL_EFFECT_OUT_OF - 1))
+
+    /**
      * Method to handle all special combat attacks & etc.
      */
     override suspend fun handleSpecialCombat(it: QueueTask) {
@@ -56,15 +69,10 @@ object KingBlackDragonCombatScript : CombatScript() {
             val distance = npc.getFrontFacingTile(target).getDistance(target.tile)
             // If the target is within 4 tiles, attempt to move into melee range
             if (distance < 2 && npc.moveToAttackRange(it, target, distance = 1, projectile = false)) {
-                // 1 in 3 chance to perform a melee attack
-                if (world.random(3) == 0) {
-                    sendMeleeAttack(npc, target)
-                } else {
-                    fireAttack(npc, target, world)
-                }
+                sendAttack(npc, target, pickAttack(world.random(attackWeightTotal(inMelee = true) - 1), inMelee = true))
             } else if (npc.moveToAttackRange(it, target, distance = 9, projectile = true)) {
                 // If not in melee range, proceed with ranged attack
-                fireAttack(npc, target, world)
+                sendAttack(npc, target, pickAttack(world.random(attackWeightTotal(inMelee = false) - 1), inMelee = false))
             }
 
             npc.postAttackLogic(target)
@@ -76,16 +84,39 @@ object KingBlackDragonCombatScript : CombatScript() {
         npc.removeCombatTarget()
     }
 
-    private fun fireAttack(
+    /**
+     * KBD-AANVAL-OVERGESLAGEN-1812: attack choice taken over from OpenRune/friendscape content/bosses/kbd/KingBlackDragon.kt:74-80
+     * (weightedSelectorRandom): melee 3 (only within melee range), dragonfire 3, poison breath 1, freeze breath 1, shock breath 1.
+     * The old roll used World.random(6) (0..6 inclusive) against cases 0..5, so 1 in 7 attacks was skipped, and melee was 1 in 4.
+     */
+    internal enum class KbdAttack(val weight: Int) { MELEE(3), DRAGONFIRE(3), POISON(1), FREEZE(1), SHOCK(1) }
+
+    private fun attacks(inMelee: Boolean): List<KbdAttack> =
+        KbdAttack.values().filter { inMelee || it != KbdAttack.MELEE }
+
+    internal fun attackWeightTotal(inMelee: Boolean): Int = attacks(inMelee).sumOf { it.weight }
+
+    /** [roll] in 0 until [attackWeightTotal]; every roll maps to an attack. */
+    internal fun pickAttack(roll: Int, inMelee: Boolean): KbdAttack {
+        var left = roll
+        for (attack in attacks(inMelee)) {
+            if (left < attack.weight) return attack
+            left -= attack.weight
+        }
+        return KbdAttack.DRAGONFIRE
+    }
+
+    private fun sendAttack(
         npc: Npc,
         target: Pawn,
-        world: World,
+        attack: KbdAttack,
     ) {
-        when (world.random(6)) { // Random number between 0 and 5
-            0, 1, 2 -> sendRedFireAttack(npc, target) // 50% chance (3 out of 6)
-            3 -> sendWhiteFireAttack(npc, target) // Special fire attack approximately 16.7% chance
-            4 -> sendBlueFireAttack(npc, target)
-            5 -> sendPoisonAttack(npc, target)
+        when (attack) {
+            KbdAttack.MELEE -> sendMeleeAttack(npc, target)
+            KbdAttack.DRAGONFIRE -> sendRedFireAttack(npc, target)
+            KbdAttack.FREEZE -> sendWhiteFireAttack(npc, target)
+            KbdAttack.SHOCK -> sendBlueFireAttack(npc, target)
+            KbdAttack.POISON -> sendPoisonAttack(npc, target)
         }
     }
 
@@ -129,11 +160,13 @@ object KingBlackDragonCombatScript : CombatScript() {
             val player = target
             target.playSound(Sfx.DRAGONSLAYER_DRAGONBREATH, delay = 2)
             npc.dealHit(target = target, formula = DragonfireFormula(DragonfireTable.Type.KING_BLACK_DRAGON_SPECIAL), delay = hitDelay)
-            skills.forEach {
-                val drain = 2
-                player.skills.decrementCurrentLevel(it, drain, capped = false)
+            if (rollSpecialEffect(npc.world)) {
+                skills.forEach {
+                    val drain = 2
+                    player.skills.decrementCurrentLevel(it, drain, capped = false)
+                }
+                player.message("You are Shocked!", ChatMessageType.GAME_MESSAGE)
             }
-            player.message("You are Shocked!", ChatMessageType.GAME_MESSAGE)
             npc.postAttackLogic(target)
         }
     }
@@ -154,9 +187,11 @@ object KingBlackDragonCombatScript : CombatScript() {
             formula = DragonfireFormula(DragonfireTable.Type.KING_BLACK_DRAGON_SPECIAL),
             delay = hitDelay,
         ) {
-            target.freeze(cycles = 6) {
-                if (target is Player) {
-                    target.message("You have been frozen.")
+            if (rollSpecialEffect(npc.world)) {
+                target.freeze(cycles = 6) {
+                    if (target is Player) {
+                        target.message("You have been frozen.")
+                    }
                 }
             }
         }
@@ -180,6 +215,8 @@ object KingBlackDragonCombatScript : CombatScript() {
             delay = hitDelay,
             type = HitType.REGULAR_HIT,
         )
-        target.poison(8)
+        if (rollSpecialEffect(npc.world)) {
+            target.poison(8)
+        }
     }
 }

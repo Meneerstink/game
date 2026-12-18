@@ -429,11 +429,7 @@ listOf(
     gg.rsmod.game.model.Tile(3376, 10256), gg.rsmod.game.model.Tile(3379, 10283),
 ).forEach { t -> if (WildernessLairs.ESCAPE_CAVES_OPEN) spawn_npc(npc = Npcs.GRIZZLY_BEAR_ESCAPE_CAVES, x = t.x, z = t.z, walkRadius = 4) }
 
-listOf(
-    3335 to 10264, 3336 to 10277, 3338 to 10282, 3339 to 10258, 3347 to 10251, 3349 to 10265, 3357 to 10248, 3357 to 10294,
-    3358 to 10277, 3360 to 10286, 3365 to 10267, 3368 to 10248, 3369 to 10293, 3373 to 10262, 3375 to 10289, 3380 to 10261,
-    3381 to 10265, 3382 to 10278,
-).forEach { (x, z) -> if (WildernessLairs.ESCAPE_CAVES_OPEN) spawn_npc(npc = Npcs.POISON_SPIDER_ESCAPE_CAVES, x = x, z = z, walkRadius = 4) }
+WildernessLairs.ESCAPE_CAVE_SPIDER_SPAWNS.forEach { (x, z) -> if (WildernessLairs.ESCAPE_CAVES_OPEN) spawn_npc(npc = Npcs.POISON_SPIDER_ESCAPE_CAVES, x = x, z = z, walkRadius = 4) }
 
 on_npc_combat(*EscapeCaveMonsters.ids) {
     npc.queue { EscapeCaveMonsters.handleSpecialCombat(this) }

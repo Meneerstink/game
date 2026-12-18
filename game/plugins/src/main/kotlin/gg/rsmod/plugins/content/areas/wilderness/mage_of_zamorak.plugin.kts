@@ -97,8 +97,8 @@ create_shop(
     items[3] = ShopItem(Items.EARTH_RUNE, amount = 100, sellPrice = 17, buyPrice = 5)
     items[4] = ShopItem(Items.MIND_RUNE, amount = 100, sellPrice = 3, buyPrice = 5)
     items[5] = ShopItem(Items.BODY_RUNE, amount = 100, sellPrice = 3, buyPrice = 5)
-    items[6] = ShopItem(Items.CHAOS_RUNE, amount = 30, sellPrice = 140, buyPrice = 42)
-    items[7] = ShopItem(Items.DEATH_RUNE, amount = 30, sellPrice = 310, buyPrice = 93)
+    items[6] = ShopItem(Items.CHAOS_RUNE, amount = 50, sellPrice = 140, buyPrice = 42)
+    items[7] = ShopItem(Items.DEATH_RUNE, amount = 50, sellPrice = 310, buyPrice = 93)
 }
 
 on_npc_option(npc = mageOfZamorak, option = "teleport") {

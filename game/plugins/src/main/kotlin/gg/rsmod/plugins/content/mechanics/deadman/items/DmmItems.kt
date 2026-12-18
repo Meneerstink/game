@@ -208,7 +208,7 @@ object DmmItems {
     /** Amulet of eternal glory: the glory amulet's four teleports with no charges to lose; works up to level 30 Wilderness (JEWELRY). */
     val ETERNAL_GLORY_TELEPORTS =
         linkedMapOf(
-            "Edgeville" to Tile(3086, 3503, 0),
+            "Edgeville" to Tile(3087, 3496, 0),
             "Karamja" to Tile(2917, 3175, 0),
             "Draynor Village" to Tile(3104, 3249, 0),
             "Al Kharid" to Tile(3293, 3162, 0),

@@ -61,7 +61,7 @@ enum class TippedBoltData(
         tip = Items.SAPPHIRE_BOLT_TIPS,
         product = Items.SAPPHIRE_BOLTS,
         levelRequirement = 56,
-        experience = 2.4,
+        experience = 4.7,
     ),
     RUBY(
         plainBolt = Items.ADAMANT_BOLTS,
