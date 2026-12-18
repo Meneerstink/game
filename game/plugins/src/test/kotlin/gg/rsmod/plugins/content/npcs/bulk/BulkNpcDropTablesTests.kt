@@ -296,6 +296,14 @@ class BulkNpcDropTablesTests {
         }
         assertTrue(mainSlots(5629, 8925) > 0, "harmony zombie pirate keeps the bandana")
         assertEquals(0, mainSlots(2889, 3757), "rock lobster no fremennik blade")
+        // OSRS Wiki 'Breoca'/'Ocga'/'Penda'/'Hygd'/'Ceolburg'/'Afflicted': Energy potion(3) (3010) 9/128 where ours rolled Coins x5.
+        for (npc in listOf(1084, 1085, 1087, 1088, 1089, 1257)) {
+            assertEquals(7031 * m, mainSlots(npc, 3010), "afflicted $npc energy potion(3) = 9/128")
+            assertEquals(Math.round((38 + 4 + 1) * 100000 / 128.0).toInt() * m, mainSlots(npc, 995), "afflicted $npc coins = 43/128")
+        }
+        // Snape grass seed (25380) was missing from converted seed tables; OSRS Wiki 'Ogre' 1/176.5, 'Farmer' 1/606.
+        assertEquals(Math.round(100000 / 176.5).toInt() * m, mainSlots(115, 25380), "ogre snape grass seed = 1/176.5")
+        assertTrue(mainSlots(7, 25380) > 0, "farmer snape grass seed")
     }
 
     @Test
