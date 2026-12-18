@@ -101,6 +101,9 @@ object OsrsNpcImportTool {
                     6574, 11199, 6575, 6576, 6579, 11200, 6580, 11201, 6581, 11202, 6583, 11204,
                     6698, 11205, 6699, 11206, 6700, 11207, 6701, 11208, 6702, 11209,
                 ),
+            // DMM-ZEAH-WACHTERS-1712 / DMM-KOUREND-BEWAKERS: the Kourend Castle pair of the same infobox, RuneLite gameval NpcID
+            // DEADMAN_GUARD_ZEAH_VIS 3361 (melee) and DEADMAN_GUARD_ZEAH_RANGE_VIS 11210 (same _VIS kind as Lumbridge 6583/11204).
+            "deadman-guard-zeah" to listOf(3361, 11210),
             // Owner 2026-09-19 ("import the exact osrs deadman breaches ... fully workable"): every OSRS Wiki breach monster with a
             // "Permanent" infobox version (ids from each infobox = RuneLite gameval NpcID DEADMAN_BREACH_*), plus the six Zemouregal
             // Summons (NpcID DEADMAN_BREACH_*_MINION 15558-15563). Not imported: Kree'arra 12443 (no Permanent version) and the seven
