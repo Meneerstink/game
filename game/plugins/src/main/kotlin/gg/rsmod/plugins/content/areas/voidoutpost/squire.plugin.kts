@@ -171,3 +171,10 @@ fun getCombatRequirement(npcId: Int): Int = when (npcId) {
     Npcs.SQUIRE_VETERAN -> 100
     else -> 0
 }
+
+// PC-SQUIRES-PRATEN-1712: the wandering outpost squires (3790-3799) - Zenyte Squire.java dialogue, see OutpostSquire.
+OutpostSquire.IDS.forEach { id ->
+    if (if_npc_has_option(npc = id, option = "talk-to")) {
+        on_npc_option(npc = id, option = "talk-to") { player.queue { OutpostSquire.talk(this) } }
+    }
+}
