@@ -292860,7 +292860,7 @@
   equipment: null
 - id: 24663
   name: "Masori armour set (f)"
-  examine: "A set containing a Masori mask (f), Masori body (f), Masori chaps (f)"
+  examine: "A set containing a Masori mask (f), Masori body (f), Masori chaps (f)."
   tradeable: true
   weight: 0.05
   equipment: null
