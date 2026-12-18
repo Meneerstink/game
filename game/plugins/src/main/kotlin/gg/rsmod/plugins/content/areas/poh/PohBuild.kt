@@ -191,6 +191,10 @@ object PohBuild {
             player.message(levelMessage(piece.level))
             return false
         }
+        secondSkillRefusal(player, piece.obj)?.let {
+            player.message(it)
+            return false
+        }
         if (piece.plant) {
             if (WATERING_CANS.none { player.inventory.contains(it) }) {
                 task.messageBox("You need a watering can with some water in it to plant this.")
@@ -209,6 +213,53 @@ object PohBuild {
 
     /** TSPS House.Construction.js:1438 (rsprox captures). */
     fun levelMessage(level: Int): String = "You need Construction level $level to build that."
+
+    /**
+     * CON-TWEEDE-SKILL-1812: the second skill a piece needs, from the OSRS cache (dbtable furniture, column level_requirement;
+     * import-source/donors/github-2811/Joshua-F_osrs-dumps/config/dump.dbrow, rows poh_barrel_1-6, poh_trophy_armour_*,
+     * poh_trophy_runecrafting_*). Keyed by our PohFurnitureData key. The spirit tree pieces' Farming 83 is in PohSuperiorGarden.
+     */
+    val SECOND_SKILL: Map<String, Pair<Int, Int>> =
+        mapOf(
+            "BASIC_BEER_BARREL" to (Skills.COOKING to 5),
+            "CIDER_BARREL" to (Skills.COOKING to 14),
+            "ASGARNIAN_ALE_BARREL" to (Skills.COOKING to 24),
+            "GREENMANS_ALE_BARREL" to (Skills.COOKING to 29),
+            "DRAGON_BITTER_BARREL" to (Skills.COOKING to 39),
+            "CHEFS_DELIGHT_BARREL" to (Skills.COOKING to 44),
+            "MITHRIL_ARMOUR" to (Skills.SMITHING to 68),
+            "ADAMANT_ARMOUR" to (Skills.SMITHING to 88),
+            "RUNE_ARMOUR" to (Skills.SMITHING to 99),
+            "RUNE_CASE1" to (Skills.RUNECRAFTING to 14),
+            "RUNE_CASE2" to (Skills.RUNECRAFTING to 44),
+        )
+
+    /** [SECOND_SKILL] by the piece's loc ([Piece.obj] = the deco's first loc). */
+    private val SECOND_SKILL_BY_OBJ: Map<Int, Pair<Int, Int>> by lazy {
+        SECOND_SKILL.mapNotNull { (key, req) -> PohFurniture.DECOS[key]?.let { it.objs.first() to req } }.toMap()
+    }
+
+    fun secondSkillOf(obj: Int): Pair<Int, Int>? = SECOND_SKILL_BY_OBJ[obj]
+
+    /**
+     * TSPS-241 House.Construction.js:1436-1443: boostable (the current level counts), "You need <skill> level N to build that."
+     * with the game's name Runecraft. Null when the piece has no second skill or the player has it.
+     */
+    fun secondSkillRefusal(
+        player: Player,
+        obj: Int,
+    ): String? {
+        val (skill, level) = secondSkillOf(obj) ?: return null
+        if (player.skills.getCurrentLevel(skill) >= level) return null
+        val name =
+            when (skill) {
+                Skills.COOKING -> "Cooking"
+                Skills.SMITHING -> "Smithing"
+                Skills.RUNECRAFTING -> "Runecraft"
+                else -> "Farming"
+            }
+        return "You need $name level $level to build that."
+    }
 
     /** TSPS House.Construction.js:1450 (rsprox captures). */
     const val TOOLS_MESSAGE = "You need a saw and a hammer in order to make furniture."

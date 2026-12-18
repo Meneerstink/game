@@ -565,7 +565,9 @@ object AncientCurses {
         Prayers.confirmQuickPrayerSelection(player)
         // N546 (owner 2026-11-05 12:5x, choice A - no OSRS sound exists for it): every book change sounds like the hymnal unlock (N198,
         // Trailblazer 'unlock power') and says so in red, at every route (Azzanadra, altars, house altar, command).
-        player.playSound(gg.rsmod.plugins.api.cfg.Sfx.TRAILBLAZER_UNLOCK_POWER)
+        // GELUID-PRAYERBOOK-1812 (owner 18-12 'prayer book switch sound verkeerd haal de juiste uit de donors'): the OSRS book-change
+        // sound LUNAR_CHANGE_SPELLBOOK 3613 (reference/runelite/gameval/SoundEffectID.java:3619) instead of the Trailblazer unlock.
+        player.playSound(gg.rsmod.plugins.api.cfg.Sfx.LUNAR_CHANGE_SPELLBOOK)
         player.message("<col=ef1020>Your prayer book is now the ${bookTitle(book)}.</col>")
     }
 

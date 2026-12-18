@@ -30,4 +30,13 @@ class KingBlackDragonLadderRouteTests {
         assertTrue(source.contains("3017 to 10249 -> player.handleLadder(x = 3069, z = 3857)"))
         assertTrue(source.contains("else -> player.handleLadder(x = 3017, z = 3850)"))
     }
+
+    @Test
+    fun `TRAP-3005-10362-1812 the agility pit ladder climbs to the surface and not to the Wizards Tower`() {
+        val source = sharedLadders.readText()
+        assertTrue(source.contains("11937 -> { // TRAP-3005-10362-1812"))
+        assertTrue(source.contains("player.handleLadder(x = 3005, z = 3962)"))
+        assertTrue(source.contains("Objs.LADDER_14758, option = \"climb-down\""))
+        assertTrue(source.contains("player.handleLadder(x = 3005, z = 10362)"))
+    }
 }

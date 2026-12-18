@@ -35,6 +35,8 @@ class NpcContactTests {
             assertTrue(f.player.isInterfaceVisible(NpcContact.INTERFACE))
 
             f.player.closeInterface(NpcContact.INTERFACE)
+            // LUNAR-SPAM-1812: the shared Lunar cast delay (NPC Contact 6000 ms = 10 ticks) has to run out first.
+            f.tick(LunarCastDelay.ticks(spell.spellName))
             assertTrue(f.f.repo.executeButton(f.player, spell.interfaceId, spell.component))
             f.tick(3)
             assertTrue(f.player.isInterfaceVisible(NpcContact.INTERFACE))

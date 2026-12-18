@@ -100,7 +100,10 @@ fun nearbyPlayers(
     radius: Int,
 ): List<Player> = world.playersAround(player.tile, radius, exclude = player)
 
-/** Common preflight: level + runes, then consume runes and award [xp]. Returns false when refused. */
+/**
+ * Common preflight: shared Lunar delay ([LunarCastDelay], LUNAR-SPAM-1812), level + runes, then consume runes and award [xp].
+ * Returns false when refused. [repeatCast] = a later cast of the same auto-repeating batch (it waits its own ticks).
+ */
 fun Player.castLunar(
     metadata: SpellMetadata,
     xp: Double,
@@ -108,10 +111,15 @@ fun Player.castLunar(
     graphic: Int,
     height: Int = 0,
     sound: Int = -1,
+    repeatCast: Boolean = false,
 ): Boolean {
+    if (!repeatCast && LunarCastDelay.busy(this)) {
+        return false
+    }
     if (!MagicSpells.canCast(this, metadata.lvl, metadata.runes, spellId = metadata.sprite)) {
         return false
     }
+    LunarCastDelay.start(this, metadata.name)
     MagicSpells.removeRunes(this, metadata.runes, metadata.sprite)
     if (animation > -1) animate(animation)
     if (graphic > -1) graphic(graphic, height)
@@ -352,7 +360,9 @@ on_magic_spell_button("Bake Pie") { metadata ->
         player.message("You don't have any uncooked pies to bake.")
         return@on_magic_spell_button
     }
+    if (LunarCastDelay.busy(player)) return@on_magic_spell_button
     player.queue {
+        var repeatCast = false
         while (true) {
             val next = player.inventory.rawItems.filterNotNull().firstOrNull { item -> pies.any { it.raw == item.id } } ?: break
             val data = pies.first { it.raw == next.id }
@@ -360,12 +370,13 @@ on_magic_spell_button("Bake Pie") { metadata ->
                 player.message("You need a Cooking level of ${data.levelRequirement} to bake that pie.")
                 break
             }
-            if (!player.castLunar(metadata, xp = 60.0, animation = 4413, graphic = 746, height = 75, sound = Sfx.LUNAR_BAKE_PIE)) break
+            if (!player.castLunar(metadata, xp = 60.0, animation = 4413, graphic = 746, height = 75, sound = Sfx.LUNAR_BAKE_PIE, repeatCast = repeatCast)) break
+            repeatCast = true
             if (player.inventory.remove(data.raw).hasSucceeded()) {
                 player.inventory.add(data.cooked)
                 player.addXp(Skills.COOKING, data.experience)
             }
-            wait(5)
+            wait(LunarCastDelay.ticks(metadata.name))
         }
     }
 }
@@ -409,7 +420,9 @@ private val PLANK_MAKE =
     )
 
 on_magic_spell_button("Plank Make") { metadata ->
+    if (LunarCastDelay.busy(player)) return@on_magic_spell_button
     player.queue {
+        var repeatCast = false
         while (true) {
             val log = player.inventory.rawItems.filterNotNull().firstOrNull { it.id in PLANK_MAKE } ?: break
             val (plank, fee) = PLANK_MAKE.getValue(log.id)
@@ -417,7 +430,8 @@ on_magic_spell_button("Plank Make") { metadata ->
                 player.message("You need $fee coins to make that plank.")
                 break
             }
-            if (!player.castLunar(metadata, xp = 90.0, animation = 6298, graphic = 1063, height = 120, sound = 3617)) break
+            if (!player.castLunar(metadata, xp = 90.0, animation = 6298, graphic = 1063, height = 120, sound = 3617, repeatCast = repeatCast)) break
+            repeatCast = true
             player.inventory.remove(Items.COINS_995, fee)
             if (player.inventory.remove(log.id).hasSucceeded()) {
                 player.inventory.add(plank)
@@ -441,15 +455,18 @@ private val STRING_JEWELLERY =
     )
 
 on_magic_spell_button("String Jewellery") { metadata ->
+    if (LunarCastDelay.busy(player)) return@on_magic_spell_button
     player.queue {
+        var repeatCast = false
         while (true) {
             val item = player.inventory.rawItems.filterNotNull().firstOrNull { it.id in STRING_JEWELLERY } ?: break
-            if (!player.castLunar(metadata, xp = 83.0, animation = 4412, graphic = 730, height = 100, sound = Sfx.LUNAR_STRING_AMULET)) break
+            if (!player.castLunar(metadata, xp = 83.0, animation = 4412, graphic = 730, height = 100, sound = Sfx.LUNAR_STRING_AMULET, repeatCast = repeatCast)) break
+            repeatCast = true
             if (player.inventory.remove(item.id).hasSucceeded()) {
                 player.inventory.add(STRING_JEWELLERY.getValue(item.id))
                 player.addXp(Skills.CRAFTING, 4.0)
             }
-            wait(3)
+            wait(LunarCastDelay.ticks(metadata.name))
         }
     }
 }
@@ -515,7 +532,7 @@ listOf(SpellbookData.MONSTER_INSPECT to 30.5, SpellbookData.MONSTER_EXAMINE to 6
             return@on_spell_on_npc
         }
         val metadata = spell(data)
-        if (!MagicSpells.canCast(player, metadata.lvl, metadata.runes, metadata.sprite) || !MonsterInformation.claim(player)) return@on_spell_on_npc
+        if (LunarCastDelay.busy(player) || !MagicSpells.canCast(player, metadata.lvl, metadata.runes, metadata.sprite) || !MonsterInformation.claim(player)) return@on_spell_on_npc
         if (player.castLunar(metadata, xp = xp, animation = 6293, graphic = 1060, sound = 3620)) {
             MonsterInformation.open(player, npc, examine = data == SpellbookData.MONSTER_EXAMINE)
         }
@@ -533,11 +550,12 @@ on_spell_on_player(430, SpellbookData.STAT_SPY.component) {
     val metadata = spell(SpellbookData.STAT_SPY)
     if (player.castLunar(metadata, xp = 75.0, animation = 6293, graphic = 1060, sound = 3620)) {
         target.graphic(734, 0)
-        val names = listOf("Attack", "Defence", "Strength", "Constitution", "Ranged", "Prayer", "Magic")
-        val stats = names.mapIndexed { i, n -> "$n: ${target.skills.getCurrentLevel(i)}/${target.skills.getMaxLevel(i)}" }
-        player.message("${target.username}'s combat stats: ${stats.joinToString(", ")}")
+        StatSpy.open(player, target) // STAT-SPY-CHATBOX-1812: the cache's Stat Spy window 523 (Darkan), no longer a chat line
     }
 }
+
+on_button(StatSpy.INTERFACE, StatSpy.CLOSE) { StatSpy.close(player) }
+on_timer(StatSpy.WATCH) { StatSpy.watch(player) }
 
 /**
  * Dream: sit and recover life points until moved or attacked. N72 deel C (OSRS Wiki Dream: "1 HP every 20 seconds", three times
@@ -611,8 +629,9 @@ on_spell_on_item(430, SpellbookData.SPIRITUALISE_FOOD.component) {
  * level gate - see SpellbookSwap.kt for the revert mechanics.
  */
 on_magic_spell_button("Spellbook Swap") { metadata ->
+    if (LunarCastDelay.busy(player)) return@on_magic_spell_button
     player.queue {
-        if (!MagicSpells.canCast(player, metadata.lvl, metadata.runes)) {
+        if (LunarCastDelay.busy(player) || !MagicSpells.canCast(player, metadata.lvl, metadata.runes)) {
             return@queue
         }
         val book =
@@ -627,6 +646,7 @@ on_magic_spell_button("Spellbook Swap") { metadata ->
             return@queue
         }
         MagicSpells.removeRunes(player, metadata.runes, metadata.sprite)
+        LunarCastDelay.start(player, metadata.name)
         // N72 deel C (OSRS Wiki Spellbook Swap: 130 XP, a cast; Void SpellbookSwap seq 6299 / gfx 1062; was 96 XP, no cast).
         player.animate(6299)
         player.graphic(1062)
@@ -665,6 +685,7 @@ fun potionShare(
         return
     }
     val metadata = spell(data)
+    if (LunarCastDelay.busy(player)) return
     if (!MagicSpells.canCast(player, metadata.lvl, metadata.runes, spellId = metadata.sprite)) return
     val recipients = PotionShare.recipients(nearbyPlayers(player, radius = PotionShare.RADIUS), potion)
     if (recipients.isEmpty()) {
@@ -678,6 +699,7 @@ fun potionShare(
     if (!player.inventory.remove(item = potion.item, beginSlot = slot).hasSucceeded()) return
     player.inventory.add(item = left, beginSlot = slot)
     MagicSpells.removeRunes(player, metadata.runes, metadata.sprite)
+    LunarCastDelay.start(player, metadata.name)
     player.animate(4413)
     player.playSound(sound)
     player.addXp(Skills.MAGIC, xp, checkBrawlingGloves = true)

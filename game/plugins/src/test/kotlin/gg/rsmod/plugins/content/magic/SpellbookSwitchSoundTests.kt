@@ -40,7 +40,8 @@ import kotlin.test.assertTrue
  * messages but dropped the sound (ROOT_CAUSES #177), so every altar switch was silent. Neither cache plays it: 667 seq 645
  * and OSRS seq 7303 (occult loc animation) have no frame sounds, so the server must send it.
  *
- * Class: every successful switch to every book (from every other book, and the altar's toggle back) sends sound 2674 exactly
+ * GELUID-SPELLBOOK-1812 (owner 18-12): the sound is now OSRS LUNAR_CHANGE_SPELLBOOK 3613 instead of 2674.
+ * Class: every successful switch to every book (from every other book, and the altar's toggle back) sends that sound exactly
  * once; a refused switch (quest gate, Magic level) stays silent; no route switches the book outside [Spellbooks.select]
  * except the Spellbook Swap spell (own Void route), the scripted intro npcs and test-only setup (conformance, sweeps).
  */
@@ -69,9 +70,19 @@ class SpellbookSwitchSoundTests {
     }
 
     @Test
-    fun `the switch sound is the 2009scape altar sound 2674`() {
-        assertEquals(2674, Sfx.PRAYER_RECHARGE)
+    fun `the switch sound is the OSRS book-change sound 3613`() {
+        assertEquals(3613, Sfx.LUNAR_CHANGE_SPELLBOOK)
+        assertEquals(Sfx.LUNAR_CHANGE_SPELLBOOK, Spellbooks.SWITCH_SOUND)
         assertEquals(645, Spellbooks.SWITCH_ANIM)
+    }
+
+    @Test
+    fun `the prayer book change plays the same OSRS book-change sound, not the Trailblazer unlock`() {
+        // GELUID-PRAYERBOOK-1812 (owner 18-12): AncientCurses.switchBook is the one route for every prayer book change.
+        val source = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/prayer/AncientCurses.kt").readText()
+        val body = source.substringAfter("fun switchBook(").substringBefore("internal fun setPhotoBook")
+        assertTrue("Sfx.LUNAR_CHANGE_SPELLBOOK)" in body, "switchBook must play LUNAR_CHANGE_SPELLBOOK")
+        assertFalse("TRAILBLAZER_UNLOCK_POWER" in body, "switchBook must not play the Trailblazer unlock any more")
     }
 
     @Test
@@ -83,7 +94,7 @@ class SpellbookSwitchSoundTests {
                 account.player.setSpellbook(from)
                 assertTrue(Spellbooks.select(account.player, to), "$from -> $to")
                 assertEquals(to, account.player.getSpellbook(), "$from -> $to")
-                assertEquals(listOf(Sfx.PRAYER_RECHARGE), account.sounds, "$from -> $to must sound once")
+                assertEquals(listOf(Spellbooks.SWITCH_SOUND), account.sounds, "$from -> $to must sound once")
             }
         }
     }
@@ -96,7 +107,7 @@ class SpellbookSwitchSoundTests {
             assertEquals(book, account.player.getSpellbook())
             Spellbooks.toggle(account.player, book)
             assertEquals(Spellbook.STANDARD, account.player.getSpellbook())
-            assertEquals(listOf(Sfx.PRAYER_RECHARGE, Sfx.PRAYER_RECHARGE), account.sounds, "$book altar there and back")
+            assertEquals(listOf(Spellbooks.SWITCH_SOUND, Spellbooks.SWITCH_SOUND), account.sounds, "$book altar there and back")
         }
     }
 

@@ -100,6 +100,11 @@ val wildernessRegionIds =
         13371,
         13372,
         13373,
+        // DUNGEON-3005-WILDY-1812: Darkan WildernessController.java:233-244 RANGES {3008,3071,10240,10367} Deep Wilderness Dungeon
+        // + {2988,3009,10337,10366} the pit under the Wilderness Agility Course (3005,10362). Level = (z-9920)/8+1 like Darkan :258-261.
+        11937,
+        12192,
+        12193,
     )
 
 /**

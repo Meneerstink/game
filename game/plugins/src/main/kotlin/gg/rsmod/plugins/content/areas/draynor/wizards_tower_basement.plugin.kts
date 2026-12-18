@@ -24,6 +24,9 @@ on_obj_option(obj = Objs.LADDER_32015, option = "climb-up") {
                 else -> player.handleLadder(x = 3017, z = 3850)
             }
         }
+        11937 -> { // TRAP-3005-10362-1812: the pit under the Wilderness Agility Course (Darkan WildernessAgility.kt:23-25)
+            player.handleLadder(x = 3005, z = 3962)
+        }
         12439 -> { // Draynor Sewer
             player.handleLadder(x = player.tile.x, z = player.tile.z - 6400)
         }
@@ -37,4 +40,9 @@ on_obj_option(obj = Objs.LADDER_2147, option = "climb-down") {
 
 on_obj_option(obj = Objs.LADDER_1756, option = "climb-down") {
     player.handleLadder(height = 0, underground = true)
+}
+
+// TRAP-3005-10362-1812: the ladder down into the Wilderness Agility Course pit (Darkan WildernessAgility.kt:18-21).
+on_obj_option(obj = Objs.LADDER_14758, option = "climb-down") {
+    player.handleLadder(x = 3005, z = 10362)
 }
