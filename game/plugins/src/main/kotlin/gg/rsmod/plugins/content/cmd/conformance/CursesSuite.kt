@@ -116,7 +116,9 @@ object CursesSuite : Conformance.Suite {
                     put("slot", p.slot)
                     put("name", p.name)
                     putObject("level").put("novite", levels.getOrNull(p.slot) ?: -1)
-                    putObject("drain_s_per_tenth").put("novite", drains.getOrNull(p.slot) ?: -1.0)
+                    // HERC-PRAYER-DRAIN-OSRS 18-12: the standard book drains at the OSRS cache prayer_drain_effect (36 / drainEffect
+                    // s per tenth at bonus 0, see Prayer.drainEffect); Novite stays in the report for reference.
+                    putObject("drain_s_per_tenth").put("novite", drains.getOrNull(p.slot) ?: -1.0).put("osrs_cache", 36.0 / p.drainEffect)
                 }
             if (p == Prayer.PROTECT_ITEM) {
                 protectItemRefused(run, bot, "prayer ${p.name.lowercase()}", curse = false)
@@ -191,14 +193,15 @@ object CursesSuite : Conformance.Suite {
         // An owner decision wins over Novite (Turmoil drains like Piety, balance plan 2026-10-31).
         val drain = c["drain_s_per_tenth"]
         val owner = drain?.get("owner_2026_10_31") != null
-        (drain?.get("owner_2026_10_31") ?: drain?.get("novite"))?.asDouble()?.takeIf { it > 0 }?.let { rate ->
+        val osrs = !owner && drain?.get("osrs_cache") != null
+        (drain?.get("owner_2026_10_31") ?: drain?.get("osrs_cache") ?: drain?.get("novite"))?.asDouble()?.takeIf { it > 0 }?.let { rate ->
             // Points are whole numbers (varbit 9816); 30 s gives 1.6 to 15 points, judged within 1 point.
             val p0 = bot.getCurrentPrayerPoints()
             val ms = 30_000L
             wait((ms / world.gameContext.cycleTime).toInt())
             val points = p0 - bot.getCurrentPrayerPoints()
             val expected = ms / 1000.0 / rate / 10.0
-            run.check(e, "drain in 30 s (prayer points, bonus 0)", points, (if (owner) "owner 2026-10-31" else "novite") to "%.1f".format(java.util.Locale.ENGLISH, expected), same = { a, b -> a != null && b != null && Math.abs(a.toString().toDouble() - b.toString().toDouble()) <= 1.0 })
+            run.check(e, "drain in 30 s (prayer points, bonus 0)", points, (if (owner) "owner 2026-10-31" else if (osrs) "osrs cache" else "novite") to "%.1f".format(java.util.Locale.ENGLISH, expected), same = { a, b -> a != null && b != null && Math.abs(a.toString().toDouble() - b.toString().toDouble()) <= 1.0 })
         }
         // Off again (click), and it really goes off.
         Bots.button(bot, BOOK, BOOK_GRID, 1, slot)

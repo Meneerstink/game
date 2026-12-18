@@ -19,14 +19,18 @@ object TheRestlessGhost : Quest( // Adds Quest Info
     requirements = emptyList(),
     requiredItems = "Armour to survive a level 11 skeleton warlock attack.",
     combat = "Face a level 11 skeleton warlock.",
-    rewards = "1 Quest Point, 125 Prayer XP and five ancient bones that each give 200 Prayer XP.",
+    rewards = "1 Quest Point, 1,125 Prayer XP.",
     pointReward = 1,
     questId = Varps.THE_RESTLESS_GHOST_PROGRESS,
     spriteId = 2381,
     slot = 11,
     stages = 5,
 ) {
+    /** Kept for old saves only (it marked accounts that missed the RS3 ancient bones); nothing reads it any more. */
     val notGivenBones = AttributeKey<Boolean>(persistenceKey = "not_given_bones")
+
+    /** OSRS Wiki The Restless Ghost: 1,125 Prayer experience. */
+    const val REWARD_PRAYER_XP = 1125.0
 
     init { // inits the quest to the server
         addQuest(this)
@@ -117,18 +121,14 @@ object TheRestlessGhost : Quest( // Adds Quest Info
 
     override fun finishQuest(player: Player) {
         player.advanceToQuestCompletion(this)
-        player.addXp(Skills.PRAYER, 125.0, modifiers = false) // N184: quest XP is exact
-        if (player.inventory.freeSlotCount >= 5) {
-            player.inventory.add(Items.ANCIENT_BONES, 5)
-        }
-        else {
-            player.attr[notGivenBones] = true
-        }
+        // HERC-QUEST-RESTLESS-GHOST-XP 18-12: OSRS = 1,125 Prayer XP and no items (OSRS Wiki The Restless Ghost; quest-helper
+        // TheRestlessGhost.java:186 ExperienceReward(PRAYER, 1125)). The 125 XP + five ancient bones were the RS3 reward.
+        player.addXp(Skills.PRAYER, REWARD_PRAYER_XP, modifiers = false) // N184: quest XP is exact
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list
         player.buildQuestFinish(
             this,
             item = Items.SKULL,
-            rewards = arrayOf("1 Quest Point", "125 Prayer XP and five", "ancient bones"),
+            rewards = arrayOf("1 Quest Point", "1,125 Prayer XP"),
         )
     }
 }

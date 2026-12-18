@@ -92,6 +92,10 @@ object RangedCombatStrategy : CombatStrategy {
                     Items.CHINCHOMPA_10033, Items.RED_CHINCHOMPA_10034, Items.BLACK_CHINCHOMPA, Items.HEAVY_BALLISTA, Items.HEAVY_BALLISTA_OR, Items.LIGHT_BALLISTA -> 9
                     // OSRS Wiki infoboxes "Longbow" ... "Magic longbow": attack range 10 (reference\weapons\osrs_weapons.json); was 9.
                     in Bows.LONG_BOWS -> 10
+                    // HERC-WAPENBEREIK-OSRS (nachtrun 18-12): OSRS cache param attack_range (donor friendscape items.toml):
+                    // ogre bow, signed oak bow and the three comp bows are long bows (10); mud pie 6. These fell back to 7.
+                    Items.OGRE_BOW, Items.SIGNED_OAK_BOW, Items.WILLOW_COMPOSITE_BOW, Items.YEW_COMPOSITE_BOW, Items.MAGIC_COMPOSITE_BOW -> 10
+                    Items.MUD_PIE -> 6
                     // S4, 2026-09-03: OSRS Wiki "Twisted bow" - "attack range of 10 tiles ...
                     // matching the maximum range in the game", also matches A4's own sourced
                     // param 13 = 10 read from the pinned upstream item def.
