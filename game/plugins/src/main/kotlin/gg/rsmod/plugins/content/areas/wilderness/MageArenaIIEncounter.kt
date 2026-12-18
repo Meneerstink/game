@@ -40,14 +40,16 @@ import kotlin.math.max
  *   the follower's death; Justiciar's blue wave (7966 + 1515) at the cast tile drags into melee and binds, sword every 3 ticks;
  *   Porazdir's energy ball (1514) through prayer, up to 30 beside him, 0 from 12 tiles; Derwen's energy balls (1512 -> npc 7514,
  *   20 HP, any style) on his 2nd attack and every 6th after (recorded), healing him 5 (1513) "every few seconds".
- * - remains always drop for the killer ("Untradeable drop" line as OSRS); death/logout/rotation remove the follower.
+ * - remains always drop for the killer ("Untradeable drop" line as OSRS); death/logout/rotation remove the follower, and so do 200 ticks without a combat target
+ *   (MA-OSRS-1512/03, donor Zenyte MageArenaBossBase).
  *
  * DONOR (MA-OSRS-1512/05, overgenomen uit Kronos-184 io/ruin/model/activities/wilderness/bosses/magearena/Derwen.java:52-102,
  * Porazdir.java:148-202, JusticiarZachariah.java:248-306): a special is 1 in 5 for Derwen and 1 in 3 for Porazdir and Justiciar,
  * then cools down 50 ticks (Derwen, Porazdir) or 20 (Justiciar); Derwen and Justiciar only special when not beside the player;
  * a god spell that deals damage drains 1 in 5 times down to 95% of the base level; Justiciar's drag locks 2 ticks then roots 4;
  * a healing ball heals Derwen 5 every 3 ticks, starting 3 ticks after it appears. Specials land 2 ticks after the cast (Kronos
- * event.delay(2)). No donor has an expiry: the follower still goes when the owner is out of view (as the Mage Arena I duel).
+ * event.delay(2)). The follower goes when the owner is more than 25 tiles away or on another floor (MA-OSRS-1512/06, donor
+ * Zenyte) or after 200 ticks without a target (MA-OSRS-1512/03).
  */
 object MageArenaIIEncounter {
     const val ATTACK_TICKS = 6
@@ -69,6 +71,34 @@ object MageArenaIIEncounter {
     const val ENERGY_BALL_RANGE = 12
     const val TELE_BLOCK_TICKS = 200
     const val TELE_BLOCK_PROTECTED_TICKS = 100
+
+    /**
+     * MA-OSRS-1512/03 (Wiki "the fight times out after a while"): donor Zenyte MageArenaBossBase.processNPC
+     * `(!isUnderCombat() && ++counter > 200)` - every tick without a combat target counts (the count never resets) and past 200
+     * the follower leaves without a drop. isUnderCombat there = NPCCombat.underCombat() = `target != null`.
+     */
+    const val IDLE_DESPAWN_TICKS = 200
+
+    /** One tick of the donor counter: the new count and whether the follower leaves now. */
+    fun idleTick(count: Int, inCombat: Boolean): Pair<Int, Boolean> {
+        if (inCombat) return count to false
+        val next = count + 1
+        return next to (next > IDLE_DESPAWN_TICKS)
+    }
+
+    /**
+     * MA-OSRS-1512/06 (lead 18-12: take the donor): Zenyte MageArenaBossBase.processNPC:87 removes the follower when
+     * `owner.getLocation().getDistance(getLocation()) > 25 || owner.getPlane() != getPlane()`; Location.getDistance is the
+     * straight-line (Euclidean) distance.
+     */
+    const val OWNER_LEAVE_DISTANCE = 25
+
+    fun ownerOutOfReach(owner: Tile, npc: Tile): Boolean {
+        if (owner.height != npc.height) return true
+        val dx = (owner.x - npc.x).toDouble()
+        val dz = (owner.z - npc.z).toDouble()
+        return Math.sqrt(dx * dx + dz * dz) > OWNER_LEAVE_DISTANCE
+    }
 
     data class Follower(
         val god: MageArenaII.God,
@@ -160,12 +190,18 @@ object MageArenaIIEncounter {
         return npc
     }
 
-    /** Leaves with its owner: logout, death, out of view (as the Mage Arena I duel), or a symbol rotation. */
+    /**
+     * Leaves with its owner: logout, death, more than 25 tiles away or another floor (Zenyte, MA-OSRS-1512/06), a symbol rotation, or after
+     * [IDLE_DESPAWN_TICKS] ticks without a combat target (donor Zenyte, MA-OSRS-1512/03).
+     */
     private fun watch(npc: Npc, player: Player) {
         player.world.queue {
+            var idle = 0
             while (npc.isSpawned() && npc.isAlive()) {
                 wait(1)
-                if (!player.isOnline || player.isDead() || !player.tile.isWithinRadius(npc.tile, Player.NORMAL_VIEW_DISTANCE)) {
+                val (count, timedOut) = idleTick(idle, npc.getCombatTarget() != null)
+                idle = count
+                if (timedOut || !player.isOnline || player.isDead() || ownerOutOfReach(player.tile, npc.tile)) {
                     dismiss(npc)
                     return@queue
                 }

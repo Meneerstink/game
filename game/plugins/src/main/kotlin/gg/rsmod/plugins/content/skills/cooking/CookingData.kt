@@ -13,6 +13,12 @@ enum class CookingData(
     val secondaryCooked: Int? = null,
     val leftover: Int? = null,
     val rangeOnly: Boolean = false,
+    // OSRS burn curves (friendscape or-cache Cooking.kt = OSRS Wiki burn charts): lowChance/highChance are the fire
+    // curve and every surface without its own curve; range* only on a range, gauntlet* with gauntlets of cooking worn.
+    val rangeLowChance: Int? = null,
+    val rangeHighChance: Int? = null,
+    val gauntletLowChance: Int? = null,
+    val gauntletHighChance: Int? = null,
 ) {
     // OSRS Wiki Mixed saturday (heated) / Drunk dragon: heat on a range, never produce a burnt item.
     // Dragon's 118/492 roll controls XP only; the drink is still finished on a failed roll.
@@ -93,8 +99,10 @@ enum class CookingData(
         burnt = Items.BURNT_FISH_343,
         levelRequirement = 18,
         experience = 75.0,
-        lowChance = 88,
-        highChance = 432,
+        lowChance = 83,
+        highChance = 422,
+        rangeLowChance = 88,
+        rangeHighChance = 432,
     ),
     PIKE(
         raw = Items.RAW_PIKE,
@@ -131,6 +139,8 @@ enum class CookingData(
         experience = 120.0,
         lowChance = 38,
         highChance = 332,
+        gauntletLowChance = 55,
+        gauntletHighChance = 368,
     ),
     BASS(
         raw = Items.RAW_BASS,
@@ -149,6 +159,10 @@ enum class CookingData(
         experience = 140.0,
         lowChance = 18,
         highChance = 292,
+        rangeLowChance = 30,
+        rangeHighChance = 310,
+        gauntletLowChance = 30,
+        gauntletHighChance = 310,
     ),
     MONKFISH(
         raw = Items.RAW_MONKFISH,
@@ -156,8 +170,12 @@ enum class CookingData(
         burnt = Items.BURNT_MONKFISH,
         levelRequirement = 62,
         experience = 150.0,
-        lowChance = 13,
-        highChance = 280,
+        lowChance = 11,
+        highChance = 275,
+        rangeLowChance = 13,
+        rangeHighChance = 280,
+        gauntletLowChance = 24,
+        gauntletHighChance = 290,
     ),
     SHARK(
         raw = Items.RAW_SHARK,
@@ -166,7 +184,11 @@ enum class CookingData(
         levelRequirement = 80,
         experience = 210.0,
         lowChance = 1,
-        highChance = 232,
+        highChance = 202,
+        rangeLowChance = 1,
+        rangeHighChance = 232,
+        gauntletLowChance = 15,
+        gauntletHighChance = 270,
     ),
 
     // KARAMBWAN-KOKEN (skills census 28-11: raw karambwan was fishable at 65 but could not be cooked). OSRS Wiki Cooked karambwan:
@@ -199,7 +221,9 @@ enum class CookingData(
         levelRequirement = 82,
         experience = 211.3,
         lowChance = 1,
-        highChance = 222,
+        highChance = 202,
+        rangeLowChance = 1,
+        rangeHighChance = 222,
     ),
     MANTA_RAY(
         raw = Items.RAW_MANTA_RAY,
@@ -208,7 +232,9 @@ enum class CookingData(
         levelRequirement = 91,
         experience = 216.3,
         lowChance = 1,
-        highChance = 222,
+        highChance = 202,
+        rangeLowChance = 1,
+        rangeHighChance = 222,
     ),
     CAVEFISH(
         raw = Items.RAW_CAVEFISH,
@@ -281,7 +307,7 @@ enum class CookingData(
         burnt = Items.BURNT_BREAD,
         levelRequirement = 1,
         experience = 40.0,
-        lowChance = 11,
+        lowChance = 118,
         highChance = 492,
         rangeOnly = true,
     ),
@@ -564,6 +590,16 @@ enum class CookingData(
         experience = 40.0,
         lowChance = 30,
         highChance = 253,
+    ),
+    // OSRS Wiki Lava eel: Cooking 53, 30 xp, never burns (friendscape cooking_lava_eel 256/256).
+    LAVA_EEL(
+        raw = Items.RAW_LAVA_EEL,
+        cooked = Items.LAVA_EEL,
+        burnt = Items.BURNT_EEL,
+        levelRequirement = 53,
+        experience = 30.0,
+        lowChance = 256,
+        highChance = 256,
     ),
     YAK(
         raw = Items.RAW_YAK_MEAT,

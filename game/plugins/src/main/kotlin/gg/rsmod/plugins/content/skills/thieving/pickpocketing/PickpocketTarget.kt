@@ -249,7 +249,7 @@ enum class PickpocketTarget(
                 obj(Items.IRON_DAGGER_P, slots = 1)
             }
         },
-        damage = 2..2,
+        damage = 20..20, // OSRS Wiki Pickpocketing: Rogue stun damage 2 (hitpoints x10 here, like Man 10 = 1); was 2 = 0.2 hp
         stunnedTicks = 8,
     ), // N522 report section 5; 667 id187 keeps the OSRS table; lvl135 has no Pickpocket option. Existing engine controls modifiers/pet.
     CaveGoblin(
@@ -613,7 +613,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 60)
                 }
             },
-        damage = 40..40,
+        damage = 50..50, // OSRS Wiki Pickpocketing + Zenyte PocketData.MENAPHITE_THUG: stun damage 5 (was 4)
         stunnedTicks = 8,
     ),
     MonkeyKnifeFighter(

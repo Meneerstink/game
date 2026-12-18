@@ -22,6 +22,8 @@ enum class FiremakingData(
     MAHOGANY_LOGS(raw = Items.MAHOGANY_LOGS, levelRequired = 50, experience = 157.5, life = 70),
     EUCALYPTUS_LOGS(raw = Items.EUCALYPTUS_LOGS, levelRequired = 58, experience = 193.5, life = 70),
     YEW_LOGS(raw = Items.YEW_LOGS, levelRequired = 60, experience = 202.5, life = 80),
+    // OSRS Wiki Blisterwood logs: Firemaking 62, 96 xp (friendscape or-cache Firemaking.kt firemaking_blisterwood_logs 960 tenths).
+    BLISTERWOOD_LOGS(raw = Items.BLISTERWOOD_LOGS, levelRequired = 62, experience = 96.0),
     MAGIC_LOGS(raw = Items.MAGIC_LOGS, levelRequired = 75, experience = 303.8, life = 90),
     CURLY_ROOT(raw = Items.CURLY_ROOT, levelRequired = 75, experience = 161.6),
     CURSED_MAGIC_LOGS(raw = Items.CURSED_MAGIC_LOGS, levelRequired = 82, experience = 303.8, life = 100),

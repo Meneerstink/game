@@ -58,6 +58,22 @@ enum class WhittleItem(
 
     TEAK_STOCK(product = Items.TEAK_STOCK, levelRequirement = 46, experience = 27.0, itemName = "Crossbow Stock"),
 
+    // DONORS-HERCONTROLE-ALLES-1712: OSRS arrow shafts from higher logs + javelin shafts from normal logs were missing
+    // (friendscape FletchingTables.kt CUTTING rows = OSRS Wiki recipe bucket: oak 30 @15/10xp ... magic 90 @75/30xp,
+    // javelin shafts 15 @3/5xp).
+    JAVELIN_SHAFT_15(
+        product = Items.JAVELIN_SHAFT,
+        amount = 15,
+        levelRequirement = 3,
+        experience = 5.0,
+        itemName = "Javelin shafts<br>(Set of 15)",
+    ),
+    OAK_ARROW_SHAFT_30(product = Items.ARROW_SHAFT, amount = 30, levelRequirement = 15, experience = 10.0, itemName = "Arrow shafts<br>(Set of 30)"),
+    WILLOW_ARROW_SHAFT_45(product = Items.ARROW_SHAFT, amount = 45, levelRequirement = 30, experience = 15.0, itemName = "Arrow shafts<br>(Set of 45)"),
+    MAPLE_ARROW_SHAFT_60(product = Items.ARROW_SHAFT, amount = 60, levelRequirement = 45, experience = 20.0, itemName = "Arrow shafts<br>(Set of 60)"),
+    YEW_ARROW_SHAFT_75(product = Items.ARROW_SHAFT, amount = 75, levelRequirement = 60, experience = 25.0, itemName = "Arrow shafts<br>(Set of 75)"),
+    MAGIC_ARROW_SHAFT_90(product = Items.ARROW_SHAFT, amount = 90, levelRequirement = 75, experience = 30.0, itemName = "Arrow shafts<br>(Set of 90)"),
+
     MAPLE_SHORTBOW_U(
         product = Items.MAPLE_SHORTBOW_U,
         levelRequirement = 50,

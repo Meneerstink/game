@@ -71,6 +71,9 @@ object Demonbane {
             "greater demon", "reanimated demon", "greater nechryael", "nechryael", "nechryarch", "hellhound", "ice demon", "icefiend",
             "imp", "judge of yama", "jungle demon", "k'ril tsutsaroth", "lesser demon", "lesser demon champion", "porazdir",
             "pyrefiend", "skotizo", "tormented demon", "tstanon karlak", "waterfiend", "zakl'n gritch",
+            // DONORS-HERCONTROLE-ALLES-1712 (18-12): the OSRS Wiki DPS calculator monster data (weirdgloop osrs-dps-calc
+            // cdn/json/monsters.json, attribute 'demon') also lists these four; osrsbox missed them.
+            "agrith naar", "blood reaver", "chronozon", "nezikchened",
         )
 
     fun isDemonName(name: String): Boolean = name.trim().lowercase() in DEMON_NAMES
