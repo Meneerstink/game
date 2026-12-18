@@ -111050,7 +111050,7 @@
     summoning: 0
     melee_strength: 31
     prayer: 0
-    ranged_strength: 22
+    ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
     skill_reqs: [{'skill': 0, 'level': 50}, {'skill': 4, 'level': 50}, {'skill': 6, 'level': 50}]
@@ -111084,7 +111084,7 @@
     summoning: 0
     melee_strength: 49
     prayer: 0
-    ranged_strength: 31
+    ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
     skill_reqs: [{'skill': 0, 'level': 60}, {'skill': 4, 'level': 60}, {'skill': 6, 'level': 60}]
@@ -111118,7 +111118,7 @@
     summoning: 0
     melee_strength: 71
     prayer: 0
-    ranged_strength: 49
+    ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
     skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 4, 'level': 70}, {'skill': 6, 'level': 70}]
@@ -111152,7 +111152,7 @@
     summoning: 0
     melee_strength: 22
     prayer: 0
-    ranged_strength: 16
+    ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
     skill_reqs: [{'skill': 0, 'level': 30}, {'skill': 4, 'level': 30}, {'skill': 6, 'level': 30}]
@@ -116149,7 +116149,7 @@
     attack_slash: 0
     attack_crush: 0
     attack_magic: 0
-    attack_ranged: 10
+    attack_ranged: 0
     defence_stab: 0
     defence_slash: 0
     defence_crush: 0
@@ -116158,7 +116158,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 1
+    ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
 - id: 10502
@@ -289716,7 +289716,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 1
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -289749,7 +289749,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 1
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -289856,7 +289856,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 1
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -289889,7 +289889,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 1
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -307203,7 +307203,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 1
-    attack_speed: 6
+    attack_speed: 5
     attack_stab: 15
     attack_slash: 15
     attack_crush: 15

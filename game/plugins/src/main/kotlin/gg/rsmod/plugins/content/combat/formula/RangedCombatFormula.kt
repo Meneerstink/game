@@ -74,6 +74,12 @@ object RangedCombatFormula : CombatFormula {
         if (pawn is Npc && target is Player && gg.rsmod.plugins.content.mechanics.pvp.CityGuards.isGuard(pawn)) {
             return gg.rsmod.plugins.content.mechanics.pvp.CityGuards.rampedMaxHit(pawn, target).toDouble()
         }
+        // GEAR-DIFF-REST-1812: every salamander style runs through this ranged path, but OSRS gives each style its own max hit
+        // (Wiki dps-calc PlayerVsNPCCalc.ts: Scorch = the melee formula with the salamander's Strength bonus, Flare = the
+        // ranged formula with ranged strength 0, Blaze = trunc((magic * (factor + 64) + 320) / 640)).
+        if (pawn is Player) {
+            salamanderMaxHit(pawn, target, specialAttackMultiplier, specialPassiveMultiplier)?.let { return it }
+        }
         val a =
             if (pawn is Player) {
                 getEffectiveRangedLevel(pawn)
@@ -90,6 +96,30 @@ object RangedCombatFormula : CombatFormula {
             base = applyRangedSpecials(pawn, target, base, specialAttackMultiplier, specialPassiveMultiplier)
         }
         return base
+    }
+
+    /** OSRS Wiki dps-calc (PlayerVsNPCCalc.ts getPlayerMaxMagicHit): the Blaze factor per salamander. */
+    fun salamanderBlazeFactor(weaponId: Int?): Int? =
+        when (weaponId) {
+            gg.rsmod.plugins.api.cfg.Items.SWAMP_LIZARD -> 56
+            gg.rsmod.plugins.api.cfg.Items.ORANGE_SALAMANDER -> 59
+            gg.rsmod.plugins.api.cfg.Items.RED_SALAMANDER -> 77
+            gg.rsmod.plugins.api.cfg.Items.BLACK_SALAMANDER -> 92
+            else -> null
+        }
+
+    /** OSRS Blaze max hit: trunc((visible Magic level * (factor + 64) + 320) / 640). */
+    fun salamanderBlazeMaxHit(magicLevel: Int, factor: Int): Int = (magicLevel * (factor + 64) + 320) / 640
+
+    private fun salamanderMaxHit(player: Player, target: Pawn, specialAttackMultiplier: Double, specialPassiveMultiplier: Double): Double? {
+        val weaponId = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(player.getEquipment(EquipmentType.WEAPON)?.id)
+        val factor = salamanderBlazeFactor(weaponId) ?: return null
+        return when (runCatching { gg.rsmod.plugins.content.combat.CombatConfigs.getCombatStyle(player) }.getOrNull()) {
+            gg.rsmod.game.model.combat.StyleType.MAGIC ->
+                salamanderBlazeMaxHit(player.skills.getCurrentLevel(Skills.MAGIC), factor).toDouble()
+            gg.rsmod.game.model.combat.StyleType.RANGED, null -> null
+            else -> MeleeCombatFormula.getMaxHit(player, target, specialAttackMultiplier, specialPassiveMultiplier)
+        }
     }
 
     /** RAIDTIJD-OSRS/06: the raw attack and npc defence rolls, for content that scales damage by accuracy (ToA P2 Wardens). */

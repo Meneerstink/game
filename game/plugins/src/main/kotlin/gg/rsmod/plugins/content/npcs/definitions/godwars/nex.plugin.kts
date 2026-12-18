@@ -70,7 +70,8 @@ on_npc_death(NEX) {
 
 set_combat_def(npc = NEX) {
     configs {
-        attackSpeed = 5
+        // AANVUL-GWD-NEX-MA-1512/11 (eigenaar 18-12 'OSRS-waarden'): OSRS Wiki dps-calc monsters.json Nex 11278 speed 4.
+        attackSpeed = 4
         attackStyle = StyleType.MAGIC
         respawnDelay = 200
     }
@@ -79,9 +80,10 @@ set_combat_def(npc = NEX) {
     stats {
         hitpoints = NexEncounter.MAX_LIFEPOINTS * 10
         attack = 315
-        strength = 260
+        // AANVUL-GWD-NEX-MA-1512/11: OSRS str 200 and magic 230 (dps-calc monsters.json Nex 11278); attack/defence/ranged equal.
+        strength = 200
         defence = 260
-        magic = 350
+        magic = 230
         ranged = 350
     }
     bonuses {
