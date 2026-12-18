@@ -39,6 +39,7 @@ class MageArenaIIGuardianMechanicsTests {
         every { MageArenaIIEncounter["godSpell"](any<Npc>(), any<Pawn>(), any<MageArenaIIEncounter.Follower>()) } returns Unit
         every { MageArenaIIEncounter["hit"](any<Npc>(), any<Pawn>(), any<CombatClass>(), any<Int>(), any<Int>(), any<Boolean>()) } returns 0
         every { world.random(MageArenaIIEncounter.SPECIAL_ONE_IN - 1) } returns 1 // no special this attack
+        every { world.random(2) } returns 1 // Porazdir/Justiciar 1 in 3: no special this attack
         every { world.random(1) } returns 0 // beside: choose melee
         every { world.currentCycle } returns 100
         val definitions = mockk<DefinitionSet>()
@@ -113,7 +114,7 @@ class MageArenaIIGuardianMechanicsTests {
     }
 
     /** MA-NIET-GETEST 12: the shock wave lands 2 ticks after the cast, drags the player beside Justiciar and binds him for 8 ticks. */
-    @Test fun `justiciar's shock wave drags the player beside him and binds him for 8 ticks`() {
+    @Test fun `justiciar's shock wave drags the player beside him and binds him for 6 ticks`() {
         val timers = gg.rsmod.game.model.timer.TimerMap()
         var at = Tile(3206, 3900)
         val p = mockk<Player>(relaxed = true)
@@ -132,7 +133,7 @@ class MageArenaIIGuardianMechanicsTests {
         val size = npc.getSize()
         val beside = (0 until size).flatMap { i -> listOf(npc.tile.transform(i, -1), npc.tile.transform(i, size), npc.tile.transform(-1, i), npc.tile.transform(size, i)) }
         kotlin.test.assertTrue(at in beside, "dragged beside Justiciar, was at $at")
-        assertEquals(8, MageArenaIIEncounter.BIND_TICKS)
+        assertEquals(6, MageArenaIIEncounter.BIND_TICKS, "Kronos: lock 2 + root 4")
         assertEquals(100 + MageArenaIIEncounter.BIND_TICKS, state.boundUntil)
         assertEquals(MageArenaIIEncounter.BIND_TICKS, timers[gg.rsmod.game.model.timer.FROZEN_TIMER])
         verify { p.message("You have been bound.") }
@@ -168,6 +169,44 @@ class MageArenaIIGuardianMechanicsTests {
         kotlin.test.assertTrue(toFirst in MageArenaIIEncounter.HEAL_EVERY_TICKS - 1..MageArenaIIEncounter.HEAL_EVERY_TICKS, "first heal ~10 ticks after it appears (was $toFirst)")
         until { npc.getCurrentLifepoints() != max - 2 }
         assertEquals(max, npc.getCurrentLifepoints(), "never above his maximum")
+    }
+
+    /** MA-OSRS-1512/05: Kronos Derwen/Porazdir/JusticiarZachariah special chance + cooldown, heal 5 per 3 ticks, drain 1/5 to 95%. */
+    @Test fun `donor numbers from Kronos`() {
+        val by = MageArenaIIEncounter.FOLLOWERS.associateBy { it.god }
+        assertEquals(5, by.getValue(MageArenaII.God.GUTHIX).specialOneIn)
+        assertEquals(3, by.getValue(MageArenaII.God.ZAMORAK).specialOneIn)
+        assertEquals(3, by.getValue(MageArenaII.God.SARADOMIN).specialOneIn)
+        assertEquals(50, by.getValue(MageArenaII.God.GUTHIX).specialCooldown)
+        assertEquals(50, by.getValue(MageArenaII.God.ZAMORAK).specialCooldown)
+        assertEquals(20, by.getValue(MageArenaII.God.SARADOMIN).specialCooldown)
+        assertEquals(3, MageArenaIIEncounter.HEAL_EVERY_TICKS)
+        assertEquals(5, MageArenaIIEncounter.HEAL_AMOUNT)
+        assertEquals(5, MageArenaIIEncounter.DRAIN_ONE_IN)
+        assertEquals(95, MageArenaIIEncounter.DRAIN_FLOOR_PERCENT)
+    }
+
+    @Test fun `after a special the guardian waits its cooldown before the next`() {
+        val p = player(Tile(3210, 3900))
+        val (npc, state) = guardian(MageArenaII.God.ZAMORAK, p)
+        every { world.random(2) } returns 0 // would special every attack
+        every { world.random(any<IntRange>()) } returns 0
+        every { MageArenaIIEncounter["barrage"](any<Npc>(), any<Player>()) } returns Unit
+        every { MageArenaIIEncounter["teleBlock"](any<Npc>(), any<Player>(), any<MageArenaIIEncounter.State>()) } returns Unit
+        MageArenaIIEncounter.attack(npc, p)
+        assertEquals(150, state.specialReadyAt, "Porazdir cools down 50 ticks")
+        MageArenaIIEncounter.attack(npc, p) // still cooling down: god spell
+        verify(exactly = 1) { MageArenaIIEncounter["godSpell"](npc, p, any<MageArenaIIEncounter.Follower>()) }
+    }
+
+    @Test fun `the god spell drain goes down to 95 percent of the base level and no further`() {
+        val skills = gg.rsmod.game.model.skill.SkillSet(25)
+        skills.setBaseLevel(gg.rsmod.plugins.api.Skills.MAGIC, 99)
+        val p = mockk<Player>(relaxed = true) { every { this@mockk.skills } returns skills }
+        assertEquals(5, MageArenaIIEncounter.drainTo95(p, gg.rsmod.plugins.api.Skills.MAGIC, "x"))
+        assertEquals(94, skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.MAGIC))
+        assertEquals(0, MageArenaIIEncounter.drainTo95(p, gg.rsmod.plugins.api.Skills.MAGIC, "x"))
+        assertEquals(94, skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.MAGIC))
     }
 
     @Test fun `out of melee reach the guardian casts its god spell`() {

@@ -18,6 +18,15 @@ object AncientGodsword {
     const val SPECIAL_ENERGY = 50
     const val SPECIAL_ACCURACY = 2.0
     const val MARK_TICKS = 8
+
+    /**
+     * GEAR-ANCIENT-SACRIFICE-TICKS/01: the world-queue wait that puts the sacrifice [MARK_TICKS] ticks after the special.
+     * Donor Zenyte SpecialAttack.java:1137-1164 (BLOOD_SACRIFICE) schedules the sacrifice 8 ticks after the hit. Our
+     * world.queue from a player's special is invoked and counted on the same world cycle as the special
+     * (WorldQueueTaskSet.cycle: resume + task.cycle in one pass, WaitCondition decrements at once), so wait(8) resolved
+     * 7 ticks later (conformance systems-20261216-185158: mark/outcome ticks 6/13, 19/26, 32/39). One extra cycle = 8.
+     */
+    const val SACRIFICE_QUEUE_WAIT = MARK_TICKS + 1
     const val ESCAPE_DISTANCE = 5
     const val SACRIFICE_DAMAGE = 25
     const val HEAL_CAP_NPC = 25

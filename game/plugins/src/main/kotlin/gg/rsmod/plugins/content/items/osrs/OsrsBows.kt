@@ -112,6 +112,21 @@ object VenatorBow {
     const val BOUNCE_RADIUS = 2
     const val BOUNCES = 2
 
+    /**
+     * VENATOR-RICOCHET-AV/01, donor scimgg (measured on OSRS packet captures): ricochet.ts:50-53 a hop flies
+     * NEX_FINALE_ATTACK_PROJ for 15 client cycles and leaves as the previous projectile lands (ricochetStartCycles:151);
+     * playerEffectDescriptors.ts:77-112 heights 127/127, angle 127, progress 0; coreAudioRules.ts:69-74 + 813 the ricochet
+     * sounds 6672 (1st) / 6735 (2nd) play on the shot's launch tick, one per hop that happened.
+     */
+    const val RICOCHET_FLIGHT_CYCLES = 15
+    const val RICOCHET_HEIGHT = 127
+    const val RICOCHET_ANGLE = 127
+    const val RICOCHET_PROGRESS = 0
+    val RICOCHET_SOUNDS = listOf(OsrsSfx.VENATOR_RICOCHET_1, OsrsSfx.VENATOR_RICOCHET_2)
+
+    /** Client cycle a hop leaves: when the primary arrow (ends at [primaryEndCycles]) or the previous hop lands. */
+    fun ricochetStartCycles(primaryEndCycles: Int, hop: Int): Int = primaryEndCycles + hop * RICOCHET_FLIGHT_CYCLES
+
     fun essence(item: Item): Int = if (item.id == Items.VENATOR_BOW) item.attr[ItemAttribute.CHARGES] ?: 0 else 0
 
     fun essenceToAdd(

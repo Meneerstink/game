@@ -43,7 +43,7 @@ set_combat_def(npc = Npcs.ELDER_CHAOS_DRUID_OSRS) {
     }
     slayer { experience = 150.0 }
     anims {
-        attack = 711
+        attack = 1167 // Kronos ElderChaosDruid.java:37 npc.animate(1167) (Wind Wave cast)
         block = 424
         death = 836
     }

@@ -65,6 +65,7 @@ object OsrsGfx {
     const val SP_ATTACK_ABYSSAL_WHIP = 3532 // OSRS 341
     const val VENATOR_ARROW_LAUNCH = 3026 // OSRS 2289
     const val VENATOR_ARROW_TRAVEL = 3027 // OSRS 2291
+    const val VENATOR_RICOCHET = 3575 // OSRS 2007 NEX_FINALE_ATTACK_PROJ (VENATOR-RICOCHET-AV, batch venator-ricochet, tx-20261218-012612 in work/claude-n2-cache)
     const val WEBWEAVER_LAUNCH = 3028 // OSRS 2354
     const val WEBWEAVER_IMPACT = 3029 // OSRS 2355
     const val SPECIAL_DUAL_MACUAHUITL = 3030 // OSRS 2792

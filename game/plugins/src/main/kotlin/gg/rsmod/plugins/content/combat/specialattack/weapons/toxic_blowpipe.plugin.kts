@@ -46,10 +46,10 @@ SpecialAttacks.register(Blowpipe.SPECIAL_ENERGY, Items.TOXIC_BLOWPIPE, Items.BLA
     }
     val victim = target
     player.animate(CombatConfigs.getAttackAnimation(player))
-    player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.TOXIC_BLOWPIPE_SPECIALATTACK) // OSRS TOXIC_BLOWPIPE_SPECIALATTACK (fxpilot)
+    // Kronos special/ranged/ToxicBlowpipe.java: the siphon is a PROJECTILE (OSRS 1043 = local 2995) sent instead of the dart.
     player.playSound(Sfx.DART)
     player.playSound(Sfx.SNAKE_HIT, delay = 32)
-    if (!BlowpipeCombat.fire(player, victim)) {
+    if (!BlowpipeCombat.fire(player, victim, siphon = true)) {
         specialFailed()
         return@register
     }
