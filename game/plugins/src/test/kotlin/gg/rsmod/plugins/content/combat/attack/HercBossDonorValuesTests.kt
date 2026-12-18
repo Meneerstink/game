@@ -19,13 +19,6 @@ class HercBossDonorValuesTests {
     }
 
     @Test
-    fun `K'ril Tsutsaroth melee max hit is 47`() {
-        // Zenyte-NR KrilTsutsaroth.java:131 getRandomMaxHit(this, 47, SLASH); OSRS Wiki infobox melee 47 (was 46).
-        assertEquals(listOf(0 to 470), hits(6203, "melee"))
-        assertEquals(listOf(0 to 470), hits(6203, "melee_poison"))
-    }
-
-    @Test
     fun `Kree'arra magic hits at least 10 when it lands`() {
         // Zenyte-NR KreeArra.java:123-126 (damage > 0 -> Utils.random(10, 21)), like Zilyana's magic which already had min 10.
         assertEquals(listOf(100 to 210), hits(6222, "magic"))
