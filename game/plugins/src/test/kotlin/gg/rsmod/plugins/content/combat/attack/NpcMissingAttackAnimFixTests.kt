@@ -39,6 +39,25 @@ class NpcMissingAttackAnimFixTests {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
+    @Test
+    fun `shadows fight with sequences of the shade they turn into`() {
+        val text = File(DEFS).readText()
+        val problems = mutableListOf<String>()
+        gg.rsmod.plugins.content.npcs.definitions.undeads.MortonShadows.SHADE_OF.forEach { (shadow, shade) ->
+            val start = Regex("""\n  \{\s*"id": $shadow,""").find(text)!!.range.first
+            val block = text.substring(start, text.indexOf("\n  }", start))
+            val shadeSkeleton = AnimSkeletons.skeletonOfNpc(definitions, store, shade)
+            listOf("attack_anim", "block_anim", "death_anim").forEach { key ->
+                val anim = Regex(""""$key": (-?\d+)""").find(block)!!.groupValues[1].toInt()
+                val skel = AnimSkeletons.skeletonOfAnim(definitions, store, anim)
+                if (anim < 0 || skel != shadeSkeleton) problems.add("$shadow $key $anim: skelet $skel, shade $shade $shadeSkeleton")
+            }
+            val rise = AnimSkeletons.skeletonOfAnim(definitions, store, gg.rsmod.plugins.content.npcs.definitions.undeads.MortonShadows.ANIM_RISE)
+            if (rise != shadeSkeleton) problems.add("rise $rise != shade $shadeSkeleton")
+        }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
     companion object {
         private val DEFS = Paths.get("..", "..", "data", "cfg", "npcs", "combat-defs.json").toFile().toString()
         private val FIXED = listOf(
@@ -48,6 +67,12 @@ class NpcMissingAttackAnimFixTests {
             14120, 14121, 14122, 14123, 14124, 14125, 14126, 14127, 14128, 14129,
             14130, 14131, 14132, 14133, 14134, 14135, 14136, 14137, 14138, 14139, 14100,
             7613, 7622, 7623, 7624, 7625, 14072, 7528,
+            // 03/04 (nacht 18-12): Fight Arena Bouncer/ogre (Darkan combatdefs), Desert Lizard OSRS import, Gull (gameval bird seqs), Shades block 1286
+            270, 7521, 7522, 15200, 15201, 15202, 1400, 1241, 1244, 1246, 1248, 1250,
+            // 05 (nacht 18-12): Black chinchompa, OSRS seqs 5185/5183 imported on its skeleton 3495 (batch black-chinchompa-seqs)
+            15379,
+            // OGRE-374-ANIMS (nacht 18-12): GWD-ogre 374 had skeleton-3474 seqs, now Darkan ogre_(58) 2100/8578/8576
+            374,
         )
         private val definitions = DefinitionSet()
         private lateinit var store: CacheLibrary

@@ -120,4 +120,15 @@ class OsrsBowsImportTests {
         val tool = File("../src/main/kotlin/gg/rsmod/game/tools/importer/OsrsFxImportTool.kt").readText()
         assertTrue("\"venator-ricochet\" to listOf(2007)" in tool && "\"venator-ricochet\" to listOf(6672, 6735)" in tool)
     }
+
+    /** VENATOR-SCHOT-GELUID: every Venator bow shot plays OSRS 6797 (scimgg coreAudioRules.ts:73 + 812-813), not the shortbow cue. */
+    @Test
+    fun `Venator bow shoots with the OSRS venator bow fire sound`() {
+        assertEquals(11126, OsrsSfx.VENATOR_BOW_ATTACK, "OSRS 6797 -> local synth of batch venator-shot-sfx")
+        val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
+        assertTrue("OsrsSfx.VENATOR_BOW_ATTACK" in strategy && "id == Items.VENATOR_BOW }" in strategy)
+        assertTrue("shot(venatorSound ?: crystalSound ?: Sfx.SHORTBOW)" in strategy)
+        val tool = File("../src/main/kotlin/gg/rsmod/game/tools/importer/OsrsFxImportTool.kt").readText()
+        assertTrue("\"venator-shot-sfx\" to listOf(6797)" in tool)
+    }
 }

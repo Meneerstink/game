@@ -356,7 +356,10 @@ object RangedCombatStrategy : CombatStrategy {
                     ?.takeIf { gg.rsmod.plugins.content.items.osrs.CrystalEquipment.isCrystalBow(it) }
                     ?.let { world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it).attackAudio }
                     ?.takeIf { it > 0 }
-            if (sequenceSilent && pawn.hasWeaponType(WeaponType.BOW)) shot(crystalSound ?: Sfx.SHORTBOW) // bow sound
+            // VENATOR-SCHOT-GELUID: the Venator bow fires with OSRS 6797 (scimgg coreAudioRules.ts:812-813), not the shortbow cue.
+            val venatorSound = gg.rsmod.plugins.content.items.osrs.OsrsSfx.VENATOR_BOW_ATTACK
+                .takeIf { pawn.getEquipment(EquipmentType.WEAPON)?.id == Items.VENATOR_BOW }
+            if (sequenceSilent && pawn.hasWeaponType(WeaponType.BOW)) shot(venatorSound ?: crystalSound ?: Sfx.SHORTBOW) // bow sound
             // OSRS throws a chinchompa with chinchompa_attack 359 (xrsps weapon table); 361 chinchompa_hit is the damage sound.
             if (sequenceSilent && pawn.hasWeaponType(WeaponType.CHINCHOMPA)) shot(Sfx.CHINCHOMPA_ATTACK)
             if (sequenceSilent && pawn.hasWeaponType(WeaponType.THROWN)) {
