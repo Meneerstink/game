@@ -64,10 +64,9 @@ class SpecialAttackSoundTests {
                 "playSound(Sfx.QUICKSMASH)",
             ),
             // N3 2026-10-23: these were listed silent, but their own cache data plays the sound - Shove: graphic 253's sequence 2039
-            // (synth 5274); Eclipse atlatl / Noxious halberd: the special sequences' OSRS frame sounds; Power of Death: graphic 2319
-            // (Staff of light, vorbis 7237) and the OSRS graphic 2982 (same sound, PowerOfDeathSoundTool tx-20261023-134211).
+            // (synth 5274); Noxious halberd: the special sequence' OSRS frame sounds; Power of Death: graphic 2319
+            // (Staff of light, vorbis 7237) and the OSRS graphic 2982 (same sound, PowerOfDeathSoundTool tx-20261023-134211). Eclipse atlatl left the list 18-12 (ECLIPSE-SPECIAL-GELUID: playSound 2699).
             Exemption.GraphicSound("melee_specials.plugin.kts", "animate(1064", 253),
-            Exemption.FrameSound("moon_specials.plugin.kts", "Items.ECLIPSE_ATLATL", 15456),
             Exemption.FrameSound("noxious_halberd.plugin.kts", "Items.NOXIOUS_HALBERD", 15463),
             Exemption.GraphicSound("staff_of_the_dead.plugin.kts", "StaffOfTheDead.POWER_OF_DEATH_ENERGY", 2319, 2982),
             // CoX 16-11: Shield Bash (Dinh's bulwark) - no sound in the Wiki 'List of sound IDs', the imported OSRS sequence 7511 is
