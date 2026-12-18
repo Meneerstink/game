@@ -211,6 +211,9 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(1471, 2036, 2037, 5381, 5385, 5386, 5422)) {
             assertEquals(setOf(526), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "skeleton $npc bones")
         }
+        // Crab 2706 (Port Sarim coast, combat def 'crab' = level 23) had no row: Wiki 'Crab#Level 23' = row 3421 (crab meat always).
+        assertEquals(setOf(7518), ids(built(2706).first { it.name == "guaranteed" }).toSet(), "crab 2706 crab meat")
+        assertTrue(built(2706).any { 407 in ids(it) }, "crab 2706 oyster")
         // Donor oldschooljs Waterfiend.ts .oneIn(3000, "Mist battlestaff"): its own roll (a tertiary), not in main.
         assertTrue(built(5361).any { it.name?.startsWith("tertiary") == true && 23751 in ids(it) }, "waterfiend mist battlestaff roll")
     }
