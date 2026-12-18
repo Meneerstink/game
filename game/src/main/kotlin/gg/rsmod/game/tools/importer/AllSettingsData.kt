@@ -210,6 +210,8 @@ object AllSettingsData {
             234, 235, // Examine price info - Grand Exchange and Alchemy
             312, // Player Trade options (AllSettings.TRADE_OPTION_HIDDEN; donor TSPS docs/settings.md: the server sends/removes "Trade with" on the click)
             255, // Show warning on exiting Ferox Enclave (FeroxExitWarning.NO_WARNING = the barrier's "Yes, and don't ask again.", TSPS Barriers.FeroxEnclave.js)
+            // bouwer1 18-12: rows the client's RuneLite-style plugins already do (AllSettings.HUD_TOGGLES + the Anti Drag delay)
+            115, 236, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385,
         )
 
     fun locked(row: Row) = row.type != HEADER && row.type != TEXT && row.osrs !in WORKING

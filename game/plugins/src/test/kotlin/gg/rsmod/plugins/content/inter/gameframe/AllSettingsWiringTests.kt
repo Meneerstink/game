@@ -118,4 +118,32 @@ class AllSettingsWiringTests {
         assertTrue(!r.shouldReenable(depleted = true, threshold = 0, energy = 100.0, runState = 0)) // "Do not enable"
         assertTrue(!r.shouldReenable(depleted = true, threshold = 30, energy = 50.0, runState = 3)) // resting
     }
+
+    @Test
+    fun `the plugin rows switch the client plugin keys (bouwer1 18-12)`() {
+        val ids = listOf(115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
+        ids.forEach { assertTrue("row $it in WORKING", it in AllSettingsData.WORKING) }
+        assertEquals(ids.toSet(), AllSettings.HUD_TOGGLES.keys)
+        assertTrue(236 in AllSettingsData.WORKING)
+        // every key is a real ClientHudConfig setting (a typo would make set() a silent no-op)
+        AllSettings.HUD_TOGGLES.values.forEach { assertTrue("known key $it", gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig.SETTINGS.any { s -> s.key == it }) }
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        io.mockk.every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        // defaults: timers on, Anti Drag off (RuneLite enabledByDefault = false)
+        assertTrue(AllSettings.hudToggleOn(player, 134))
+        assertTrue(!AllSettings.hudToggleOn(player, 115))
+        AllSettings.setHudToggle(player, 134, false)
+        assertTrue(!AllSettings.hudToggleOn(player, 134))
+        assertEquals("false", gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig.get(player, "timers.showVengeance"))
+        // OSRS Anti Drag works without shift: switching it on clears "On shift only"
+        AllSettings.setHudToggle(player, 115, true)
+        assertTrue(AllSettings.hudToggleOn(player, 115))
+        assertEquals("false", gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig.get(player, "antidrag.onShiftOnly"))
+        // the delay: ms in the row, 20 ms client ticks in the plugin, max 5000 ms
+        assertEquals(600, AllSettings.antiDragDelayMs(player))
+        assertEquals(25, AllSettings.antiDragTicks(500))
+        assertEquals(1, AllSettings.antiDragTicks(15))
+        assertEquals(250, AllSettings.antiDragTicks(99_999))
+        assertEquals(0, AllSettings.antiDragTicks(-5))
+    }
 }
