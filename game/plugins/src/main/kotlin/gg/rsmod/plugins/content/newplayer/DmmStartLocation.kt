@@ -52,7 +52,9 @@ object DmmStartLocation {
             return
         }
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
-        PLACES.indices.filter { PLACES[it].tile != null }.forEach {
+        // Every button, also the greyed Kourend one: its click must reach pick() for the 'not available yet' line
+        // (STARTPLEK-KOUREND-CHAT-1812).
+        PLACES.indices.forEach {
             player.setInterfaceEvents(INTERFACE_ID, DmmStartLocationInterfaceImportTool.button(it), -1..-1, EVENTS_OP1)
         }
     }

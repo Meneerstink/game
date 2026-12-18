@@ -65,10 +65,79 @@ class DmmStartLocationTests {
             assertEquals(expected[i], b.x to b.y, tool.LABELS[i])
             assertEquals(150 to 30, b.width to b.height)
             assertEquals(i, tool.buttonIndex(b.id))
-            assertEquals(tool.LABELS[i], comps.single { it.id == tool.button(i) + 10 }.text)
-            assertEquals(if (i == 3) emptyList() else listOf(tool.LABELS[i]), b.ops, "ops of ${tool.LABELS[i]}")
+            assertEquals(tool.LABELS[i], comps.single { it.id == tool.labelOf(tool.button(i)) }.text)
+            // STARTPLEK-KOUREND-CHAT-1812: Kourend too has its op, so the click reaches the server.
+            assertEquals(listOf(tool.LABELS[i]), b.ops, "ops of ${tool.LABELS[i]}")
         }
         assertEquals(-1, tool.buttonIndex(tool.button(0) + 1))
+        assertEquals(-1, tool.buttonIndex(tool.hover(tool.button(0))))
+    }
+
+    @Test
+    fun `STARTPLEK-HOVER - each button has the OSRS normal look shown and the OSRS hover look hidden, swapped by its hooks`() {
+        val tool = gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool
+        val office = gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool
+        val comps = tool.components(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(494, 495, 496, 497)).associateBy { it.id }
+        tool.LABELS.indices.forEach { i ->
+            val button = tool.button(i)
+            val normal = comps.getValue(tool.normal(button))
+            val hover = comps.getValue(tool.hover(button))
+            assertEquals(button, normal.parent)
+            assertEquals(button, hover.parent)
+            assertEquals(false, normal.hidden)
+            assertEquals(true, hover.hidden, "the hover look starts hidden")
+            // OSRS v2_stone_button_filled: tradebacking 297 + v2_stone_button 913-920; v2_stone_button_in_filled: tradebacking_dark 897 + 921-928.
+            assertEquals(listOf(297) + (913..920), (1..9).map { reverseSprite(comps.getValue(normal.id + it).graphic) })
+            assertEquals(listOf(897) + (921..928), (1..9).map { reverseSprite(comps.getValue(hover.id + it).graphic) })
+            (1..9).forEach { assertEquals(normal.id, comps.getValue(normal.id + it).parent); assertEquals(hover.id, comps.getValue(hover.id + it).parent) }
+            // The label is the button's last child: drawn over both looks.
+            assertEquals(comps.values.filter { it.parent == button }.maxOf { it.id }, tool.labelOf(button))
+            val packed = { c: Int -> (tool.INTERFACE_ID shl 16) or c }
+            assertEquals(listOf(tool.HOVER_SCRIPT, packed(normal.id), packed(hover.id)), tool.mouseOver(button))
+            assertEquals(listOf(tool.HOVER_SCRIPT, packed(hover.id), packed(normal.id)), tool.mouseLeave(button))
+            // The encoded button carries both hooks; the plain encoding (no hooks) is the same minus those bytes.
+            val plain = office.encode(comps.getValue(button))
+            val hooked = tool.encoded(comps.getValue(button))
+            assertEquals(plain.size + 2 * (3 * 5), hooked.size)
+            assertTrue(hooked.toList().windowed(5).contains(listOf(0, 0, 0, 0x15, 0x5C).map { it.toByte() }), "script 5468 in the hooks")
+        }
+        // Only the button layers get hooks.
+        val other = comps.getValue(tool.labelOf(tool.button(0)))
+        assertTrue(tool.encoded(other).contentEquals(office.encode(other)))
+    }
+
+    @Test
+    fun `STARTPLEK-HOVER - the hover script hides its first argument and shows its second`() {
+        val bytes = gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool.hoverScript()
+        // name 0, then: push 1, iload 0, if_sethide | push 0, iload 1, if_sethide | return
+        val expected =
+            byteArrayOf(0) +
+                byteArrayOf(0, 0, 0, 0, 0, 1) + byteArrayOf(0, 33, 0, 0, 0, 0) + byteArrayOf(0x07, 0xD3.toByte(), 0) +
+                byteArrayOf(0, 0, 0, 0, 0, 0) + byteArrayOf(0, 33, 0, 0, 0, 1) + byteArrayOf(0x07, 0xD3.toByte(), 0) +
+                byteArrayOf(0, 21, 0)
+        assertTrue(bytes.copyOfRange(0, expected.size).contentEquals(expected), bytes.joinToString(" "))
+    }
+
+    @Test
+    fun `STARTPLEK-KOUREND-CHAT - a click on the greyed Kourend button tells the player in the chatbox and keeps him in place`() {
+        val player = mockk<Player>(relaxed = true)
+        every { player.tile } returns NewPlayerConfig.current.firstLoginTile
+        DmmStartLocation.click(player, gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool.button(3))
+        verify { player.write(match<gg.rsmod.game.message.impl.MessageGameMessage> { it.message == "Kourend Castle is not available yet." }) }
+        verify(exactly = 0) { player.moveTo(any<Tile>()) }
+    }
+
+    @Test
+    fun `STARTPLEK-KOUREND-CHAT - opening the window enables the click on all five buttons, Kourend included`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content/newplayer/DmmStartLocation.kt").readText()
+        val open = src.substringAfter("fun open(").substringBefore("fun click(")
+        assertTrue(open.contains("PLACES.indices.forEach"), "events for every button")
+        assertTrue(!open.contains("tile != null"), "no button left without events")
+    }
+
+    private fun reverseSprite(id: Int): Int {
+        val office = gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool
+        return listOf(297, 897).plus(913..928).first { office.sprite(it) == id }
     }
 
     @Test
