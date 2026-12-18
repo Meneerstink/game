@@ -32,4 +32,48 @@ class WildernessElderChaosDruidTests : WildernessNpcContractTests(listOf(15102))
             kotlin.test.assertEquals(weight / (129.0 * 4), guam.getValue(amount.toString()), 1e-12)
         }
     }
+
+    /** N522/21: Kronos ElderChaosDruid.java Wind Wave + pull values. */
+    @kotlin.test.Test fun `kronos wind wave and pull values`() {
+        val m = WildernessNpcMechanics
+        kotlin.test.assertEquals(1167, m.DRUID_CAST_SEQ)
+        kotlin.test.assertEquals(17, m.DRUID_MAX_HIT)
+        kotlin.test.assertEquals(8, m.DRUID_RANGE)
+        kotlin.test.assertEquals(3117, m.DRUID_PROJ, "OSRS 159 as CombatSpell.WIND_WAVE")
+        kotlin.test.assertEquals(3116, m.DRUID_CAST_GFX)
+        kotlin.test.assertEquals(3118, m.DRUID_IMPACT_GFX)
+        kotlin.test.assertEquals(222, m.DRUID_CAST_SOUND)
+        kotlin.test.assertEquals(223, m.DRUID_IMPACT_SOUND)
+        kotlin.test.assertEquals(56, m.druidProjectileDuration(1))
+        kotlin.test.assertEquals(126, m.druidProjectileDuration(8))
+        kotlin.test.assertEquals(1, m.druidHitDelay(1))
+        kotlin.test.assertEquals(3, m.druidHitDelay(8))
+        kotlin.test.assertEquals(409, m.DRUID_PULL_GFX)
+        kotlin.test.assertEquals("You dare run from us!", m.DRUID_PULL_TEXT)
+    }
+
+    @kotlin.test.Test fun `druid pulls 80 percent within 6 tiles only when the player stopped attacking and not again for 15 ticks`() {
+        val f = WildernessNpcTestSupport.Fixture()
+        val n = f.npc(15102)
+        val world = n.world
+        val now = world.currentCycle
+        var at = gg.rsmod.game.model.Tile(n.tile.x + 5, n.tile.z, n.tile.height)
+        val p = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val attr = gg.rsmod.game.model.attr.AttributeMap()
+        io.mockk.every { p.attr } returns attr
+        io.mockk.every { p.tile } answers { at }
+        val m = WildernessNpcMechanics
+        kotlin.test.assertTrue(m.druidMayPull(n, p, 79))
+        kotlin.test.assertFalse(m.druidMayPull(n, p, 80), "the other 20%")
+        at = gg.rsmod.game.model.Tile(n.tile.x + 7, n.tile.z, n.tile.height)
+        kotlin.test.assertFalse(m.druidMayPull(n, p, 0), "beyond 6 tiles")
+        at = gg.rsmod.game.model.Tile(n.tile.x + 5, n.tile.z, n.tile.height)
+        attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE] = now - 4
+        kotlin.test.assertFalse(m.druidMayPull(n, p, 0), "attacked within 5 ticks")
+        attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE] = now - 5
+        kotlin.test.assertTrue(m.druidMayPull(n, p, 0))
+        attr[m.DRUID_PULL_READY] = now + m.DRUID_PULL_COOLDOWN
+        kotlin.test.assertFalse(m.druidMayPull(n, p, 0), "15-tick pull cooldown")
+        kotlin.test.assertEquals(15, m.DRUID_PULL_COOLDOWN)
+    }
 }

@@ -19,7 +19,7 @@ val GAMES_NECKLACE =
 
 private val LOCATIONS =
     mapOf(
-        "Burthorpe" to Tile(2899, 3546, 0),
+        "Burthorpe" to Tile(2899, 3553, 0),
         "Barbarian Outpost" to Tile(2520, 3571, 0),
         "Gamers' Grotto" to Tile(2970, 9673, 0),
         "Corporeal Beast" to Tile(2885, 4372, 2),

@@ -145,7 +145,11 @@ class BulkNpcCombatDefsTests {
             rows.flatMap { r ->
                 val id = r["id"].asInt
                 listOf("attack_anim", "block_anim", "death_anim").map { it to r[it].asInt }
-                    .filter { (_, anim) -> anim >= 0 && !AnimSkeletons.fits(definitions, store, id, anim) }
+                    // NPC-ZONDER-ANIMATIE-1312: a Mort'ton Shadow fights as its Shade (MortonShadows), so its sequences fit the shade.
+                    .filter { (_, anim) ->
+                        val shown = gg.rsmod.plugins.content.npcs.definitions.undeads.MortonShadows.SHADE_OF[id] ?: id
+                        anim >= 0 && !AnimSkeletons.fits(definitions, store, shown, anim)
+                    }
                     .map { (field, anim) -> "$id ${r["name"].asString} $field $anim" }
             }
         assertTrue(wrong.isEmpty(), "${wrong.size} filled animations on another skeleton: $wrong")

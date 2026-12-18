@@ -152,7 +152,7 @@ class SpellTeleportTabletTests {
         assertTrue("item == Items.MOONCLAN_TELEPORT_TABLET && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.LUNAR)" in brk)
         assertTrue("Items.CEMETERY_TELEPORT_TABLET" in src.substringAfter("private val CONFIGURABLE =").substringBefore("\n"))
         // The other six land outside the Wilderness.
-        for ((x, z) in listOf(3111 to 3326, 2976 to 3519, 3439 to 3487, 3549 to 3528, 2524 to 3306, 3801 to 2857)) {
+        for ((x, z) in listOf(3109 to 3351, 2979 to 3510, 3433 to 3461, 3548 to 3529, 2500 to 3290, 3797 to 2866)) {
             assertEquals(0, gg.rsmod.game.model.Tile(x, z).getWildernessLevel(), "($x, $z) must not be Wilderness")
         }
     }

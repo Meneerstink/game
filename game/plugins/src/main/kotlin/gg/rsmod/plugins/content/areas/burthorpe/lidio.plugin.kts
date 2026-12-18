@@ -29,11 +29,11 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.TROUT, 10)
-    items[1] = ShopItem(Items.BASS, 10)
-    items[2] = ShopItem(Items.PLAIN_PIZZA, 5)
-    items[3] = ShopItem(Items.POTATO_WITH_CHEESE, 10)
-    items[4] = ShopItem(Items.STEW, 10)
+    items[0] = ShopItem(Items.TROUT, 10, sellPrice = 12)
+    items[1] = ShopItem(Items.BASS, 10, sellPrice = 48)
+    items[2] = ShopItem(Items.PLAIN_PIZZA, 5, sellPrice = 48)
+    items[3] = ShopItem(Items.POTATO_WITH_CHEESE, 10, sellPrice = 9)
+    items[4] = ShopItem(Items.STEW, 10, sellPrice = 24)
 }
 
 on_npc_option(Npcs.LIDIO, option = "trade") {

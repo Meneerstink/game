@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.npcs.definitions.other
 
+import gg.rsmod.plugins.content.drops.AbyssalPouchDrop.pouchRoll
 import gg.rsmod.plugins.content.drops.DropTableFactory
 
 val ids = intArrayOf(Npcs.ABYSSAL_WALKER)
@@ -12,6 +13,7 @@ val guard =
         }
 
         main {
+            // DROPS-OSRS-DIFF-REST2/53 (18-12): OSRS Wiki Abyssal walker drop table (256); the pouches are their own roll below.
             total(256)
             // Talismans
             obj(Items.AIR_TALISMAN, slots = 5)
@@ -19,52 +21,25 @@ val guard =
             obj(Items.EARTH_TALISMAN, slots = 5)
             obj(Items.FIRE_TALISMAN, slots = 5)
             obj(Items.MIND_TALISMAN, slots = 5)
-            obj(Items.COSMIC_TALISMAN, slots = 5)
-            obj(Items.CHAOS_TALISMAN, slots = 5)
             obj(Items.BODY_TALISMAN, slots = 5)
+            obj(Items.COSMIC_TALISMAN, slots = 2)
+            obj(Items.CHAOS_TALISMAN, slots = 2)
             obj(Items.NATURE_TALISMAN, slots = 2)
-            obj(Items.LAW_TALISMAN, slots = 2)
             obj(Items.ELEMENTAL_TALISMAN, slots = 1)
             // Runecrafting Items
-            obj(Items.PURE_ESSENCE, slots = 36)
             obj(Items.PURE_ESSENCE_NOTED, quantity = 1, slots = 36)
+            obj(Items.PURE_ESSENCE, slots = 34)
             obj(Items.PURE_ESSENCE_NOTED, quantity = 5, slots = 4)
             obj(Items.PURE_ESSENCE_NOTED, quantity = 10, slots = 4)
-            obj(Items.PURE_ESSENCE_NOTED, quantity = 25, slots = 4)
+            obj(Items.PURE_ESSENCE_NOTED, quantity = 15, slots = 4)
             obj(Items.BINDING_NECKLACE, quantity = 1, slots = 3)
-            // Pouches
-            if (!player.hasItem(Items.SMALL_POUCH)) {
-                obj(Items.SMALL_POUCH, quantity = 1, slots = 6)
-            } else {
-                nothing(6)
-            }
-            if (!player.hasItem(Items.MEDIUM_POUCH) && player.hasItem(Items.SMALL_POUCH)) {
-                obj(Items.MEDIUM_POUCH, quantity = 1, slots = 6)
-            } else {
-                nothing(6)
-            }
-            if (!player.hasItem(Items.LARGE_POUCH) &&
-                player.hasItem(Items.SMALL_POUCH) &&
-                player.hasItem(Items.MEDIUM_POUCH)
-            ) {
-                obj(Items.LARGE_POUCH, quantity = 1, slots = 6)
-            } else {
-                nothing(6)
-            }
-            if (!player.hasItem(Items.GIANT_POUCH) &&
-                player.hasItem(Items.SMALL_POUCH) &&
-                player.hasItem(Items.MEDIUM_POUCH) &&
-                player.hasItem(Items.LARGE_POUCH)
-            ) {
-                obj(Items.GIANT_POUCH, quantity = 1, slots = 6)
-            } else {
-                nothing(6)
-            }
             // Others
-            obj(Items.PLAIN_PIZZA, quantity = 1, slots = 8)
-            obj(Items.CLUE_SCROLL_MEDIUM, quantity = 1, slots = 6)
-            nothing(2)
+            obj(Items.CLUE_SCROLL_MEDIUM, quantity = 1, slots = 1)
+            nothing(133)
         }
+
+        // Wiki: Small/Medium/Large/Giant pouch 1/5 = one roll giving the smallest pouch the player does not own yet.
+        pouchRoll(5)
 
         table("Charms") {
             total(1000)

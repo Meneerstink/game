@@ -181,20 +181,20 @@ on_interface_close(interfaceId = 729) {
  * Handle the npc
  */
 create_shop("Thessalia's Fine Clothes", CoinCurrency(), containsSamples = false, purchasePolicy = PurchasePolicy.BUY_STOCK) {
-    items[0] = ShopItem(Items.WHITE_APRON, 10)
-    items[1] = ShopItem(Items.LEATHER_BODY, 10)
+    items[0] = ShopItem(Items.WHITE_APRON, 3)
+    items[1] = ShopItem(Items.LEATHER_BODY, 12)
     items[2] = ShopItem(Items.LEATHER_GLOVES, 10)
     items[3] = ShopItem(Items.LEATHER_BOOTS, 10)
-    items[4] = ShopItem(Items.BROWN_APRON, 10)
-    items[5] = ShopItem(Items.PINK_SKIRT, 10)
-    items[6] = ShopItem(Items.BLACK_SKIRT, 10)
-    items[7] = ShopItem(Items.BLUE_SKIRT, 10)
-    items[8] = ShopItem(Items.CAPE, 10)
-    items[9] = ShopItem(Items.SILK, 10)
+    items[4] = ShopItem(Items.BROWN_APRON, 1)
+    items[5] = ShopItem(Items.PINK_SKIRT, 5)
+    items[6] = ShopItem(Items.BLACK_SKIRT, 3)
+    items[7] = ShopItem(Items.BLUE_SKIRT, 2)
+    items[8] = ShopItem(Items.CAPE, 4, sellPrice = 2)
+    items[9] = ShopItem(Items.SILK, 5, sellPrice = 30)
     items[10] = ShopItem(Items.PRIEST_GOWN_428, 10)
     items[11] = ShopItem(Items.PRIEST_GOWN, 10)
-    items[12] = ShopItem(Items.NEEDLE, 10)
-    items[13] = ShopItem(Items.THREAD, 1000)
+    items[12] = ShopItem(Items.NEEDLE, 3)
+    items[13] = ShopItem(Items.THREAD, 100, sellPrice = 1)
 }
 
 on_npc_option(npc = Npcs.THESSALIA, option = "Talk-to") {

@@ -208,6 +208,8 @@ object AllSettingsData {
             76, 77, // Disable / Enable Wilderness teleport warnings (the spell rows 61-64)
             297, 298, // Grand Exchange price warnings (opt-in, owner 13-12)
             234, 235, // Examine price info - Grand Exchange and Alchemy
+            312, // Player Trade options (AllSettings.TRADE_OPTION_HIDDEN; donor TSPS docs/settings.md: the server sends/removes "Trade with" on the click)
+            255, // Show warning on exiting Ferox Enclave (FeroxExitWarning.NO_WARNING = the barrier's "Yes, and don't ask again.", TSPS Barriers.FeroxEnclave.js)
         )
 
     fun locked(row: Row) = row.type != HEADER && row.type != TEXT && row.osrs !in WORKING

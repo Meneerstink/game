@@ -61,7 +61,7 @@ enum class TippedBoltData(
         tip = Items.SAPPHIRE_BOLT_TIPS,
         product = Items.SAPPHIRE_BOLTS,
         levelRequirement = 56,
-        experience = 2.4,
+        experience = 4.7,
     ),
     RUBY(
         plainBolt = Items.ADAMANT_BOLTS,
@@ -90,6 +90,15 @@ enum class TippedBoltData(
         product = Items.ONYX_BOLTS,
         levelRequirement = 73,
         experience = 9.4,
+    ),
+    // DONORS-HERCONTROLE-ALLES-1712: emerald bolts were missing (Zenyte FletchingDefinitions.java:140
+    // EMERALD_BOLT(58, 5.5, mithril bolts + emerald tips) = friendscape FletchingTables 58 / 55 per 10).
+    EMERALD(
+        plainBolt = Items.MITHRIL_BOLTS,
+        tip = Items.EMERALD_BOLT_TIPS,
+        product = Items.EMERALD_BOLTS,
+        levelRequirement = 58,
+        experience = 5.5,
     ),
 
     /**

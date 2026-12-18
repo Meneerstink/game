@@ -243,6 +243,45 @@ class PvpSkullTests {
         assertTrue(player.timers.exists(PvpSkull.SKULL_PAUSE_CHECK_TIMER))
     }
 
+    /** DUEL-SKULL-1712: OSRS a duel never skulls (Kronos PlayerCombat.java:1352-1354); the winner left the arena skulled. */
+    @Test
+    fun `DUEL-SKULL-1712 - hits between the two fighters of one duel never skull or mark aggression`() {
+        val home = Tile(3140, 3640, 0)
+        val a = newPlayer(tile = home, home = home)
+        val b = newPlayer(tile = home, home = home)
+        val match = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaMatch(a, b)
+        match.stage = gg.rsmod.plugins.content.activity.duel_arena.DuelStage.FIGHTING
+        a.attr[gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR] = match
+        b.attr[gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR] = match
+
+        PvpSkull.markAggression(a, b) // Combat.kt marks at the swing
+        PvpSkull.onHitRegistered(a, b)
+        PvpSkull.onHitRegistered(b, a)
+
+        assertFalse(PvpSkull.isSkulled(a), "duel opener must not be skulled")
+        assertFalse(PvpSkull.isSkulled(b), "duel opponent must not be skulled")
+        assertFalse(PvpSkull.isRetaliation(b, a), "no PvP aggressor recorded inside a duel")
+        assertEquals(null, PvpSkull.cyclesSincePvpHit(b))
+
+        // A third player outside this duel is still an ordinary unprovoked attack.
+        val bystander = newPlayer(tile = home, home = home)
+        PvpSkull.onHitRegistered(a, bystander)
+        assertTrue(PvpSkull.isSkulled(a))
+    }
+
+    @Test
+    fun `DUEL-SKULL-1712 - a duel still being configured does not exempt the pair`() {
+        val home = Tile(3140, 3640, 0)
+        val a = newPlayer(tile = home, home = home)
+        val b = newPlayer(tile = home, home = home)
+        val match = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaMatch(a, b)
+        a.attr[gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR] = match
+        b.attr[gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR] = match
+
+        PvpSkull.onHitRegistered(a, b)
+        assertTrue(PvpSkull.isSkulled(a))
+    }
+
     private fun newSkulledPlayer(tile: Tile): Player {
         val home = Tile(3140, 3640, 0)
         val player = newPlayer(tile = tile, home = home)

@@ -26,7 +26,7 @@ import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
  * N522 bundle 1 (owner 2026-11-01 "alle osrs wilderness bosses ... volledig"): the OSRS Chaos Fanatic (OSRS npc 6619, imported as
  * [Npcs.CHAOS_FANATIC]).
  *
- * Mechanics - OSRS Wiki "Chaos Fanatic" (2026-11-01): magic only, attack speed 2; the standard red magic attack (max 21, Protect from
+ * Mechanics - OSRS Wiki "Chaos Fanatic" (2026-11-01): magic only, attack speed 2; the standard red magic attack (max 31, Protect from
  * Magic negates it); an unavoidable green attack that removes a worn item into the inventory (a full inventory prevents it; "similar
  * to the chaos elemental, he can unequip your items", Strategies); three slow green projectiles that explode on the ground, one on the
  * target's tile (max 31), only on the last player who engaged him (Poll 83, 2 April 2025). Pattern: at the start and after each
@@ -53,7 +53,8 @@ object ChaosFanaticCombat : CombatScript() {
     const val GFX_EXPLOSION_CENTRE = 3198 // OSRS 552 (667 552 uses seq 3152 that shows nothing)
     const val GFX_EXPLOSION = 3127 // OSRS 157
 
-    const val MAX_RED = 21
+    /** WILDY-BAZEN-1512/01 (eigenaar 17-12 "31"): Kronos-184 Chaos_Fanatic.json max_damage 31 = the red attack (ChaosFanatic.java:43). */
+    const val MAX_RED = 31
     const val MAX_EXPLOSION = 31
     const val MAX_DISARM = 5
     const val ATTACK_RANGE = 8

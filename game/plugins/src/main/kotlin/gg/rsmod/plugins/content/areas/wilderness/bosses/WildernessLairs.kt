@@ -74,6 +74,19 @@ object WildernessLairs {
     const val ESCAPE_CAVES_OPEN = true
 
     /**
+     * The Escape Caves poison spider spawns (OSRS Wiki spawn list, OpenRune 2021-spawns.csv "Poison spider (Escape Caves)").
+     * WILDY-BAZEN-1512/09: the Wiki tile 3381,10265 is the tile of rock loc 63095 (OSRS 47158, opcode 27 blockwalk). OSRS only
+     * checks the tile a step goes TO, so its spider walks off and "pursues players"; our CollisionManager also checks the tile it
+     * leaves, so the spider stood still. That one spider starts 1 tile east (3382,10265, free) instead.
+     */
+    val ESCAPE_CAVE_SPIDER_SPAWNS: List<Pair<Int, Int>> =
+        listOf(
+            3335 to 10264, 3336 to 10277, 3338 to 10282, 3339 to 10258, 3347 to 10251, 3349 to 10265, 3357 to 10248, 3357 to 10294,
+            3358 to 10277, 3360 to 10286, 3365 to 10267, 3368 to 10248, 3369 to 10293, 3373 to 10262, 3375 to 10289, 3380 to 10261,
+            3382 to 10265, 3382 to 10278,
+        )
+
+    /**
      * The Web Chasm entrance at its OSRS place 3183,3744 (rot 1, OSRS map square 12602). Until 2026-11-04 the rev-667 volcano made
      * 3176-3190 x 3735-3752 unwalkable and it stood at 3193,3744; the volcano is gone (OsrsRegionImportTool 'wilderness-volcano').
      */

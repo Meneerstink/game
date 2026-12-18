@@ -24,8 +24,9 @@ class NpcServiceLogoutTests {
     @Test
     fun `logout cancels Zahurs pending cleaning`() {
         checkLogout(
+            // Zahur's menu has 4 entries since the decanting service (8c80165fd): interface 232 = 224 + 2 * 4.
             "skills.herblore.Zahur_plugin", Npcs.ZAHUR, Items.GRIMY_GUAM, 2,
-            "Pay 200 coins?", "DES_EA6",
+            "Pay 200 coins?", "DES_EA6", menu = 232,
         )
     }
 
@@ -33,11 +34,11 @@ class NpcServiceLogoutTests {
     fun `logout cancels Templetons pending sale`() {
         checkLogout(
             "skills.agility.Simon_templeton_plugin", Npcs.SIMON_TEMPLETON, Items.IVORY_COMB, 3,
-            "Sell for 50 coins?", "DES_EA8",
+            "Sell for 50 coins?", "DES_EA8", menu = 230,
         )
     }
 
-    private fun checkLogout(script: String, npcId: Int, item: Int, serviceButton: Int, confirmation: String, diary: String) {
+    private fun checkLogout(script: String, npcId: Int, item: Int, serviceButton: Int, confirmation: String, diary: String, menu: Int) {
         val world = BacklogBundleWorld.world
         BacklogBundleWorld.bind("gg.rsmod.plugins.content.$script")
         val player = BacklogBundleWorld.player()
@@ -59,8 +60,8 @@ class NpcServiceLogoutTests {
             assertTrue(intro in 241..244, "NPC introduction is open")
             queues.submitReturnValue(ResumePauseButtonMessage(intro, 0, 0))
             queues.cycle()
-            assertTrue(player.interfaces.isVisible(230), "Service menu is open")
-            queues.submitReturnValue(ResumePauseButtonMessage(230, serviceButton, serviceButton))
+            assertTrue(player.interfaces.isVisible(menu), "Service menu $menu is open")
+            queues.submitReturnValue(ResumePauseButtonMessage(menu, serviceButton, serviceButton))
             queues.cycle()
             verify { player.gameSystem.write(match<IfSetTextMessage> { it.parent == 228 && it.text == confirmation }) }
 

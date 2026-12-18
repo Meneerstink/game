@@ -31158,7 +31158,7 @@
   equipment: null
 - id: 2832
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31170,7 +31170,7 @@
   equipment: null
 - id: 2834
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31182,7 +31182,7 @@
   equipment: null
 - id: 2836
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31194,7 +31194,7 @@
   equipment: null
 - id: 2838
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31206,7 +31206,7 @@
   equipment: null
 - id: 2840
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -35367,8 +35367,8 @@
     attack_magic: -4
     attack_ranged: 0
     defence_stab: -1
-    defence_slash: 2
-    defence_crush: 3
+    defence_slash: 1
+    defence_crush: 2
     defence_magic: 0
     defence_ranged: 0
     summoning: 0
@@ -38794,7 +38794,7 @@
   equipment: null
 - id: 3606
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -38806,7 +38806,7 @@
   equipment: null
 - id: 3608
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -45331,7 +45331,7 @@
   equipment: null
 - id: 4207
   name: "Crystal seed"
-  examine: "This crystal seed looks grey and dead."
+  examine: "A seed to be sung into the finest crystal weapons."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -76175,7 +76175,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 3
-    attack_speed: 5
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 11
@@ -76215,7 +76215,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 3
-    attack_speed: 5
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 11
@@ -76255,7 +76255,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 3
-    attack_speed: 5
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 11
@@ -81162,7 +81162,7 @@
   equipment: null
 - id: 7297
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -81174,7 +81174,7 @@
   equipment: null
 - id: 7299
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -81192,7 +81192,7 @@
   equipment: null
 - id: 7302
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -83272,7 +83272,7 @@
     defence_magic: 0
     defence_ranged: -1
     summoning: 0
-    melee_strength: 22
+    melee_strength: 26
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
@@ -84420,8 +84420,8 @@
     attack_crush: 0
     attack_magic: -3
     attack_ranged: -1
-    defence_stab: 4
-    defence_slash: 5
+    defence_stab: 5
+    defence_slash: 4
     defence_crush: 3
     defence_magic: -1
     defence_ranged: 4
@@ -85041,7 +85041,7 @@
   equipment: null
 - id: 7620
   name: "Silvthrill rod"
-  examine: "A silvery rod of mithril and silver with sapphire on top."
+  examine: "A silvery rod of mithril and silver with a sapphire on the top."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -89723,7 +89723,7 @@
   equipment: null
 - id: 8279
   name: "Silverlight"
-  examine: "The magical sword 'Silverlight'. / The magical sword 'Silverlight', stained black with mushroom ink. (during Shadow of the Storm)"
+  examine: "The magical sword 'Silverlight'."
   tradeable: false
   weight: 1.8
   equipment: null
@@ -95528,7 +95528,7 @@
     defence_slash: 9
     defence_crush: 7
     defence_magic: 0
-    defence_ranged: 8
+    defence_ranged: 7
     summoning: 0
     melee_strength: 0
     prayer: 0
@@ -102162,7 +102162,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 117
+    ranged_strength: 122
     magic_damage: 0
     attack_audio: -1
     skill_reqs: [{'skill': 4, 'level': 61}]
@@ -116231,7 +116231,7 @@
   equipment: null
 - id: 10509
   name: "Snowball"
-  examine: "Made from snow. / It's a ball of snow! Uncanny. / How did this not melt in the box?"
+  examine: "Made from snow."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -123644,7 +123644,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 7
-    attack_speed: 7
+    attack_speed: 6
     attack_stab: -4
     attack_slash: 27
     attack_crush: 21
@@ -134426,7 +134426,7 @@
   equipment: null
 - id: 11951
   name: "Snowball"
-  examine: "Made from snow. / It's a ball of snow! Uncanny. / How did this not melt in the box?"
+  examine: "Made from snow."
   tradeable: false
   weight: 0.0
   equipment:
@@ -180367,7 +180367,7 @@
   equipment: null
 - id: 15259
   name: "Dragon pickaxe"
-  examine: "A very fancy cloak made from black silk and gossamer."
+  examine: "If rocks could feel fear, they'd fear this."
   tradeable: true
   weight: 2.2
   equipment:
@@ -180850,25 +180850,25 @@
   equipment: null
 - id: 15332
   name: "Overload (4)"
-  examine: "X doses of overload potion."
+  examine: "4 doses of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
 - id: 15333
   name: "Overload (3)"
-  examine: "X doses of overload potion."
+  examine: "3 doses of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
 - id: 15334
   name: "Overload (2)"
-  examine: "X doses of overload potion."
+  examine: "2 doses of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
 - id: 15335
   name: "Overload (1)"
-  examine: "X doses of overload potion."
+  examine: "1 dose of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
@@ -240115,7 +240115,7 @@
   equipment: null
 - id: 19612
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of Bandos."
   tradeable: true
   weight: 0.0
   equipment:
@@ -240177,7 +240177,7 @@
     attack_audio: -1
 - id: 19614
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of Armadyl."
   tradeable: true
   weight: 0.0
   equipment:
@@ -240239,7 +240239,7 @@
     attack_audio: -1
 - id: 19616
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of a forgotten god."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -240469,7 +240469,7 @@
   equipment: null
 - id: 19650
   name: "Toolkit"
-  examine: "Good for repairing a broken cannon."
+  examine: "Good for repairing broken cannons."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -289543,7 +289543,7 @@
     attack_magic: 0
     attack_ranged: 0
     defence_stab: 0
-    defence_slash: 0
+    defence_slash: 1
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -289616,7 +289616,7 @@
     attack_magic: 0
     attack_ranged: 0
     defence_stab: 0
-    defence_slash: 1
+    defence_slash: 0
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -292700,7 +292700,7 @@
     remove_arms: false
     weapon_type: 28
     attack_speed: 4
-    attack_stab: 58
+    attack_stab: 108
     attack_slash: -2
     attack_crush: 57
     attack_magic: 2
@@ -292711,7 +292711,7 @@
     defence_magic: 0
     defence_ranged: 0
     summoning: 0
-    melee_strength: 45
+    melee_strength: 67
     prayer: 3
     ranged_strength: 0
     magic_damage: 0.0
@@ -310295,6 +310295,1302 @@
   equipment: null
 - id: 25847
   name: "Unstrung light ballista"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25848
+  name: "Ecumenical key"
+  examine: "An icy key that can be used to access a boss room in the God Wars Dungeon."
+  tradeable: false
+  weight: 0.015
+  equipment: null
+- id: 25849
+  name: "Ecumenical key shard"
+  examine: "Shards from an ecumenical key."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25850
+  name: "Raw dark crab"
+  examine: "I should try cooking this."
+  tradeable: true
+  weight: 0.35
+  equipment: null
+- id: 25851
+  name: "Raw dark crab"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25852
+  name: "Burnt dark crab"
+  examine: "Oops!"
+  tradeable: true
+  weight: 0.35
+  equipment: null
+- id: 25853
+  name: "Burnt dark crab"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25854
+  name: "Dark fishing bait"
+  examine: "What on earth would eat this?"
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25855
+  name: "Opal ring"
+  examine: "A valuable ring."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 1}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25856
+  name: "Opal ring"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25857
+  name: "Jade ring"
+  examine: "A valuable ring."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 13}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25858
+  name: "Jade ring"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25859
+  name: "Topaz ring"
+  examine: "A valuable ring."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 16}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25860
+  name: "Topaz ring"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25861
+  name: "Opal necklace"
+  examine: "I wonder if this is valuable."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7150
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 16}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25862
+  name: "Opal necklace"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25863
+  name: "Jade necklace"
+  examine: "I wonder if this is valuable."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7151
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 25}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25864
+  name: "Jade necklace"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25865
+  name: "Topaz necklace"
+  examine: "I wonder if this is valuable."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7152
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 32}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25866
+  name: "Topaz necklace"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25867
+  name: "Opal amulet (u)"
+  examine: "It needs a string so I can wear it."
+  tradeable: true
+  weight: 0.004
+  equipment: null
+- id: 25868
+  name: "Opal amulet (u)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25869
+  name: "Jade amulet (u)"
+  examine: "It needs a string so I can wear it."
+  tradeable: true
+  weight: 0.004
+  equipment: null
+- id: 25870
+  name: "Jade amulet (u)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25871
+  name: "Topaz amulet (u)"
+  examine: "It needs a string so I can wear it."
+  tradeable: true
+  weight: 0.004
+  equipment: null
+- id: 25872
+  name: "Topaz amulet (u)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25873
+  name: "Opal amulet"
+  examine: "I wonder if I can get this enchanted."
+  tradeable: true
+  weight: 0.007
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7153
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25874
+  name: "Opal amulet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25875
+  name: "Jade amulet"
+  examine: "I wonder if I can get this enchanted."
+  tradeable: true
+  weight: 0.007
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7154
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25876
+  name: "Jade amulet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25877
+  name: "Topaz amulet"
+  examine: "I wonder if I can get this enchanted."
+  tradeable: true
+  weight: 0.007
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7155
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25878
+  name: "Topaz amulet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25879
+  name: "Opal bracelet"
+  examine: "I wonder if this is valuable."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7156
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 22}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25880
+  name: "Opal bracelet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25881
+  name: "Jade bracelet"
+  examine: "I wonder if this is valuable."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7157
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 29}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25882
+  name: "Jade bracelet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25883
+  name: "Topaz bracelet"
+  examine: "I wonder if this is valuable."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7158
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 12, 'level': 38}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25884
+  name: "Topaz bracelet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25885
+  name: "Ring of pursuit"
+  examine: "This ring can reveal a hunter creature's track."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25886
+  name: "Ring of pursuit"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25887
+  name: "Ring of returning(5)"
+  examine: "This ring returns you to your spawn point."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25888
+  name: "Ring of returning(5)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25889
+  name: "Ring of returning(4)"
+  examine: "This ring returns you to your spawn point."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25890
+  name: "Ring of returning(4)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25891
+  name: "Ring of returning(3)"
+  examine: "This ring returns you to your spawn point."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25892
+  name: "Ring of returning(3)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25893
+  name: "Ring of returning(2)"
+  examine: "This ring returns you to your spawn point."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25894
+  name: "Ring of returning(2)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25895
+  name: "Ring of returning(1)"
+  examine: "This ring returns you to your spawn point."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25896
+  name: "Ring of returning(1)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25897
+  name: "Efaritay's aid"
+  examine: "Aids the user against vampyres."
+  tradeable: true
+  weight: 0.006
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25898
+  name: "Efaritay's aid"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25899
+  name: "Dodgy necklace"
+  examine: "Lets you get away with it - sometimes."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7159
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25900
+  name: "Dodgy necklace"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25901
+  name: "Necklace of passage(5)"
+  examine: "This necklace can really take you places."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7160
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25902
+  name: "Necklace of passage(5)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25903
+  name: "Necklace of passage(4)"
+  examine: "This necklace can really take you places."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7161
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25904
+  name: "Necklace of passage(4)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25905
+  name: "Necklace of passage(3)"
+  examine: "This necklace can really take you places."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7162
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25906
+  name: "Necklace of passage(3)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25907
+  name: "Necklace of passage(2)"
+  examine: "This necklace can really take you places."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7163
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25908
+  name: "Necklace of passage(2)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25909
+  name: "Necklace of passage(1)"
+  examine: "This necklace can really take you places."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7164
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25910
+  name: "Necklace of passage(1)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25911
+  name: "Necklace of faith"
+  examine: "Can grant me prayer in an emergency."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7165
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25912
+  name: "Necklace of faith"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25913
+  name: "Amulet of bounty"
+  examine: "Saves seeds when planting in allotments."
+  tradeable: true
+  weight: 0.007
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7166
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25914
+  name: "Amulet of bounty"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25915
+  name: "Amulet of chemistry"
+  examine: "Useful when making potions - has the chance of giving an extra dose."
+  tradeable: true
+  weight: 0.007
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7167
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25916
+  name: "Amulet of chemistry"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25917
+  name: "Expeditious bracelet"
+  examine: "Allows one slayer kill to count as two."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7168
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25918
+  name: "Expeditious bracelet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25919
+  name: "Flamtaer bracelet"
+  examine: "Helps when building the Shades of Mort'ton temple."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7169
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25920
+  name: "Flamtaer bracelet"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25921
+  name: "Bracelet of slaughter"
+  examine: "Occasionally prevents slayer kill count being decremented."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7170
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25922
+  name: "Bracelet of slaughter"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0

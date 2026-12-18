@@ -1822,6 +1822,9 @@ fun Player.getSlayerKillsRemaining() {
  * @author Kevin Senez <ksenez94@gmail.com>
  */
 fun Player.openSilverCraftingInterface() {
+    // ZILVER-EDELSTEEN-SIERADEN 18-12: a gem + jewellery mould opens the OSRS opal/jade/topaz menu (no slot in window 438).
+    if (gg.rsmod.plugins.content.skills.crafting.silver.SilverGemJewellery.tryOpen(this)) return
+
     /**
      * Hides the silver key option (not used)
      */
@@ -1830,7 +1833,7 @@ fun Player.openSilverCraftingInterface() {
     /**
      * Sends the related data on interface open
      */
-    SilverData.values.forEach { data ->
+    SilverData.windowRows.forEach { data ->
         if (!inventory.contains(data.mould.id)) {
             setComponentHidden(interfaceId = 438, component = data.componentArray[0], hidden = true)
             setComponentHidden(interfaceId = 438, component = data.componentArray[4], hidden = false)

@@ -208,7 +208,7 @@ on_equipment_option(Items.PHARAOHS_SCEPTRE, option = "Teleport") { player.messag
 
 // Ardougne cloaks: Kandarin Monastery ({{Teleport map|2606,3219}}); cloak 2+ also Manor Farm ({{Teleport map|2671,3376}}).
 val MONASTERY = Dest("Kandarin Monastery", Tile(2606, 3219))
-val ARDOUGNE_FARM = Dest("Ardougne Farm", Tile(2671, 3376))
+val ARDOUGNE_FARM = Dest("Ardougne Farm", Tile(2665, 3374))
 bindTeleport(Items.ARDOUGNE_CLOAK_1, "Teleport", null, null, listOf(MONASTERY), TeleportType.MONASTERY)
 bindTeleport(Items.ARDOUGNE_CLOAK_1, "Kandarin Monastery", EquipmentType.CAPE, null, listOf(MONASTERY), TeleportType.MONASTERY)
 listOf(Items.ARDOUGNE_CLOAK_2, Items.ARDOUGNE_CLOAK_3, Items.ARDOUGNE_CLOAK_4).forEach { cloak ->

@@ -161,6 +161,11 @@ object OsrsSfx {
     const val ZARYTE_CROSSBOW_SPECIAL = 10270 // OSRS 5306 zaryte_crossbow_special (tx-20260918-221303)
     const val GODWARS_GODSWORD_SPECIAL_ATTACK = 10271 // OSRS 3869 godwars_godsword_special_attack (tx-20260918-221303)
     const val NEX2021_SACRIFICE_ATTACK_IMPACT = 10345 // OSRS 5239 nex2021_sacrifice_attack_impact (agssfx, tx-20260929-000022)
+    // VENATOR-RICOCHET-AV: scimgg coreAudioRules.ts:69-74 (batch venator-ricochet, tx-20261218-012612 in work/claude-n2-cache).
+    const val VENATOR_RICOCHET_1 = 11124 // OSRS 6672, first ricochet
+    const val VENATOR_RICOCHET_2 = 11125 // OSRS 6735, second ricochet
+    // VENATOR-SCHOT-GELUID: scimgg coreAudioRules.ts:73 + 812-813 (batch venator-shot-sfx, tx-20261218-031641 in work/claude-n2-cache).
+    const val VENATOR_BOW_ATTACK = 11126 // OSRS 6797 sotn_muspah_venator_bow_fire_07, every shot
     const val NOXIOUS_HALBERD_SPECIAL_BUILD = 10242 // OSRS 9403 noxious_halberd_special_attack_build_01
     const val NOXIOUS_HALBERD_SPECIAL_IMPACT = 10243 // OSRS 9404 noxious_halberd_special_attack_impact_01
     const val MACUAHUITL_SPECIAL = 10244 // OSRS 7917 varlamore_pm_macuahuitl_special_01

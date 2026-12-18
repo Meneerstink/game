@@ -2,7 +2,9 @@ package gg.rsmod.plugins.content.inter.magic
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.getVarp
+import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.setVarp
 
 /**
@@ -157,5 +159,7 @@ object SpellFilters {
     ) {
         val action = Action.forSlot(slot) ?: return
         toggle(player, action)
+        // HERC-FILTERS-OPENRUNE: donor OpenRune MagicTabFilterScript.kt:31-38 selectStoneOp - the stone's Enable/Disable plays synth.interface_select1.
+        if (action == Action.TOGGLE_FILTERING) player.playSound(Sfx.INTERFACE_SELECT1)
     }
 }

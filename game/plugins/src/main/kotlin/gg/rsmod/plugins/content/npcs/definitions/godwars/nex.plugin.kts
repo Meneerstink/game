@@ -54,7 +54,11 @@ val drops =
             obj(Items.AIR_BATTLESTAFF, quantityRange = 5..10, slots = 100)
             obj(Items.WATER_BATTLESTAFF, quantityRange = 5..10, slots = 100)
             table(Rare.rareTable, slots = 200)
-            nothing(485)
+            // AANVUL-GWD-NEX-MA-1512/10: Ecumenical key shards 6..39 (Zenyte NexDropTable.kt:142; OSRS Wiki Nex: 'Common', no exact
+            // rate - OpenRune _unknown_drop_rates.txt:281). Weight 300 = this table's other common supply rows, taken from the
+            // "nothing" tail so every other row keeps its rate. 50 shards combine into one key (EcumenicalKey).
+            obj(gg.rsmod.plugins.content.areas.godwars.EcumenicalKey.SHARD, quantityRange = 6..39, slots = 300)
+            nothing(185)
         }
     }
 

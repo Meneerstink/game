@@ -48,6 +48,24 @@ class PrayerFiltersTests {
     }
 
     @Test
+    fun `HERC-FILTERS-OPENRUNE donor message on the locked second line and the stone sound`() {
+        // Donor OpenRune PrayerTabFilterScript.kt:53-54, letterlijk.
+        assertEquals(
+            "This option can only be toggled when the \"Show lower tiers of tiered prayers\" is off.",
+            PrayerFilters.COMBINED_TIER_LOCKED,
+        )
+        val prayer = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/prayer/PrayerFilters.kt").readText()
+        assertTrue("player.message(COMBINED_TIER_LOCKED)" in prayer)
+        assertTrue("if (action == Action.TOGGLE_FILTERING) player.playSound(Sfx.INTERFACE_SELECT1)" in prayer)
+        val spells = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/inter/magic/SpellFilters.kt").readText()
+        assertTrue("if (action == Action.TOGGLE_FILTERING) player.playSound(Sfx.INTERFACE_SELECT1)" in spells)
+        assertEquals(2266, gg.rsmod.plugins.api.cfg.Sfx.INTERFACE_SELECT1) // RuneLite gameval SoundEffectID.INTERFACE_SELECT1
+        // Same filter lists as the donor: 5 prayer lines + master switch, 7 spell lines + master switch.
+        assertEquals(6, PrayerFilters.Action.values().size)
+        assertEquals(8, SpellFilters.Action.values().size)
+    }
+
+    @Test
     fun `N482 the spell filters keep the prayer filter bits`() {
         val prayers = (1 shl 26) or (1 shl 29) or (1 shl 31)
         assertEquals(prayers, SpellFilters.project(prayers) and SpellFilters.PRAYER_MASK)

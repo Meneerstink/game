@@ -152,6 +152,21 @@ enum class EnchantmentData(
         spell = SpellbookData.LVL_6_ENCHANT,
         sound = 144,
     ),
+    // ZILVER-EDELSTEEN-SIERADEN 18-12: OSRS silver gem jewellery (Zenyte-NR JewelleryEnchantment.java:33-55: opal = Lvl-1,
+    // jade = Lvl-2, topaz = Lvl-3; the topaz amulet gives Burning amulet(5), here our 23849). Sound = the same jewellery type
+    // of the same spell tier above.
+    OPAL_RING(Items.OPAL_RING, Items.RING_OF_PURSUIT, SpellbookData.LVL_1_ENCHANT, 147),
+    OPAL_NECKLACE(Items.OPAL_NECKLACE, Items.DODGY_NECKLACE, SpellbookData.LVL_1_ENCHANT, 136),
+    OPAL_BRACELET(Items.OPAL_BRACELET, Items.EXPEDITIOUS_BRACELET, SpellbookData.LVL_1_ENCHANT, 147),
+    OPAL_AMULET(Items.OPAL_AMULET, Items.AMULET_OF_BOUNTY, SpellbookData.LVL_1_ENCHANT, 136),
+    JADE_RING(Items.JADE_RING, Items.RING_OF_RETURNING_5, SpellbookData.LVL_2_ENCHANT, 142),
+    JADE_NECKLACE(Items.JADE_NECKLACE, Items.NECKLACE_OF_PASSAGE_5, SpellbookData.LVL_2_ENCHANT, 141),
+    JADE_BRACELET(Items.JADE_BRACELET, Items.FLAMTAER_BRACELET, SpellbookData.LVL_2_ENCHANT, 142),
+    JADE_AMULET(Items.JADE_AMULET, Items.AMULET_OF_CHEMISTRY, SpellbookData.LVL_2_ENCHANT, 141),
+    TOPAZ_RING(Items.TOPAZ_RING, Items.EFARITAYS_AID, SpellbookData.LVL_3_ENCHANT, 146),
+    TOPAZ_NECKLACE(Items.TOPAZ_NECKLACE, Items.NECKLACE_OF_FAITH, SpellbookData.LVL_3_ENCHANT, 145),
+    TOPAZ_BRACELET(Items.TOPAZ_BRACELET, Items.BRACELET_OF_SLAUGHTER, SpellbookData.LVL_3_ENCHANT, 146),
+    TOPAZ_AMULET(Items.TOPAZ_AMULET, Items.BURNING_AMULET_5, SpellbookData.LVL_3_ENCHANT, 145),
     // N72C paired dry-run: n72c-zenyte. Every pending id is checked against its exact
     // cache name by JewelleryEnchantment before use; a changed allocation fails closed.
     ZENYTE_BRACELET(25690, Items.TORMENTED_BRACELET, SpellbookData.LVL_7_ENCHANT, 143),

@@ -1,7 +1,10 @@
 package gg.rsmod.plugins.content.mechanics.prayer
 
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.getVarp
+import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.content.inter.magic.SpellFilters
 
@@ -58,7 +61,17 @@ object PrayerFilters {
     ) {
         val action = Action.forSlot(slot) ?: return
         val value = player.getVarp(VARP)
-        if (action == Action.COMBINED_TIERS && !isSet(value, Action.LOWER_TIERS)) return
+        if (action == Action.COMBINED_TIERS && !isSet(value, Action.LOWER_TIERS)) {
+            // HERC-FILTERS-OPENRUNE: donor OpenRune PrayerTabFilterScript.kt:37-41 tells the player why nothing changed.
+            player.message(COMBINED_TIER_LOCKED)
+            return
+        }
         player.setVarp(VARP, SpellFilters.project(value xor (1 shl action.bit)))
+        // HERC-FILTERS-OPENRUNE: donor PrayerTabFilterScript.kt:27-33 selectStoneOp - the stone's Enable/Disable plays synth.interface_select1.
+        if (action == Action.TOGGLE_FILTERING) player.playSound(Sfx.INTERFACE_SELECT1)
     }
+
+    /** Donor OpenRune PrayerTabFilterScript.kt:53-54 COMBINED_TIER_LOCKED, letterlijk. */
+    const val COMBINED_TIER_LOCKED =
+        "This option can only be toggled when the \"Show lower tiers of tiered prayers\" is off."
 }

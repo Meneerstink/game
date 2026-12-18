@@ -19,7 +19,7 @@ create_shop(
     items[3] = ShopItem(Items.NOOSE_WAND, 50)
     items[4] = ShopItem(Items.BIRD_SNARE, 50)
     items[5] = ShopItem(Items.BOX_TRAP, 25)
-    items[6] = ShopItem(Items.TEASING_STICK, 5)
+    items[6] = ShopItem(Items.TEASING_STICK, 5, sellPrice = 60)
     items[7] = ShopItem(Items.UNLIT_TORCH, 20)
     items[8] = ShopItem(Items.RABBIT_SNARE, 10)
     items[9] = ShopItem(Items.GRENWALL_SPIKES, 1)

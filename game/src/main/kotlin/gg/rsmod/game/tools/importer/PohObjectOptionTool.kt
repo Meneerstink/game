@@ -82,6 +82,10 @@ object PohObjectOptionTool {
             // N506 (bug 20261101-000426, OSRS jewellery box): the Ornate Jewellery Box repeats the last destination from its menu
             // (JewelleryBoxRecent, bound in poh_furniture.plugin.kts only while the cache has this option).
             Edit(62926, emptyList(), listOf(32 to "Last-destination"), null, listOf(null, "Teleport Menu", "Last-destination", null, null)),
+            // RUNELITE-GELIJK-1212/20 (owner 17-12 "Ja, zoals OSRS"): the Portal Nexus gets OSRS 33410's op3 "Configuration"
+            // (OSRS dump.loc poh_nexus_portal_3: op1 Teleport, op2 Teleport Menu, op3 Configuration), which sets the left-click
+            // teleport (OSRS varbit poh_nexus_left_click; PohNexusLeftClick, bound only while the cache has this option).
+            Edit(62925, emptyList(), listOf(32 to "Configuration"), null, listOf("Teleport", "Teleport Menu", "Configuration", null, null)),
         )
 
     fun isApplied(edit: Edit, def: Rev667LocType): Boolean =

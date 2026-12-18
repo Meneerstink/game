@@ -57,7 +57,7 @@ class DeadmanTimerGateTests {
     fun `unskulled and hit by a player - blocked for 10 cycles from the attack, then instant`() {
         val player = newPlayer()
         every { player.world.currentCycle } returns 300
-        PvpSkull.markAggression(mockk(relaxed = true), player)
+        PvpSkull.markAggression(newPlayer(), player) // DUEL-SKULL-1712: a real attr map (markAggression reads duel/practice state)
         assertEquals(DeadmanTimerGate.Teleport.BLOCKED_IN_COMBAT, DeadmanTimerGate.teleportDecision(player))
         assertEquals("You must be out of combat for another 6 seconds to teleport.", DeadmanTimerGate.blockedMessage(player))
         assertTrue(DeadmanTimerGate.needsCountdown(player), "logout gets the 6 s countdown while in combat")
@@ -127,7 +127,7 @@ class DeadmanTimerGateTests {
     fun `a player hit followed by a boss hit keeps the longer player window`() {
         val player = newPlayer(bossHere = true)
         every { player.world.currentCycle } returns 500
-        PvpSkull.markAggression(mockk(relaxed = true), player)
+        PvpSkull.markAggression(newPlayer(), player) // DUEL-SKULL-1712: a real attr map (markAggression reads duel/practice state)
         every { player.world.currentCycle } returns 503
         player.attr[LAST_HIT_BY_ATTR] = WeakReference(npc(Npcs.KING_BLACK_DRAGON, "King Black Dragon"))
         DeadmanTimerGate.markNpcHit(player)

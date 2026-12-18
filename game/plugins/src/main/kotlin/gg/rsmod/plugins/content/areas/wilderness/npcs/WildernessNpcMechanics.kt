@@ -79,21 +79,87 @@ object WildernessNpcMechanics {
         npc.removeCombatTarget()
     }
 
+    /**
+     * N522/21 Elder Chaos druid, overgenomen uit Kronos-184 io/ruin/model/activities/miscpvm/ElderChaosDruid.java:13-70: Wind Wave
+     * (OSRS spotanims 158 cast / 159 projectile / 160 impact = local 3116/3117/3118 as CombatSpell.WIND_WAVE, splash 85, sounds
+     * 222/223 = SpellSounds WIND_WAVE), cast seq 1167, max 17, range 8; projectile Projectile(159, 43, 31, 51, 56, 10, 16, 64),
+     * hit after max(1, duration * 16 / 600) ticks. The pull (teleportAttack): 80% when the target is within 6 tiles, has not
+     * attacked for 5 ticks and was not pulled in the last 15 ticks: moved to a tile next to the druid, 'You dare run from us!',
+     * graphic 409. Kronos has no Tele Block for the druid, so none is cast.
+     */
+    const val DRUID_CAST_SEQ = 1167
+    const val DRUID_CAST_GFX = 3116 // OSRS 158
+    const val DRUID_PROJ = 3117 // OSRS 159
+    const val DRUID_IMPACT_GFX = 3118 // OSRS 160
+    const val DRUID_SPLASH_GFX = 85
+    const val DRUID_CAST_SOUND = 222
+    const val DRUID_IMPACT_SOUND = 223
+    const val DRUID_MAX_HIT = 17
+    const val DRUID_RANGE = 8
+    const val DRUID_PULL_PERCENT = 80
+    const val DRUID_PULL_RADIUS = 6
+    const val DRUID_PULL_COOLDOWN = 15
+    const val DRUID_PULL_NOT_ATTACKING_TICKS = 5
+    const val DRUID_PULL_GFX = 409
+    const val DRUID_PULL_TEXT = "You dare run from us!"
+    val DRUID_PULL_READY = AttributeKey<Int>()
+
+    /** Kronos Projectile.send: durationStart 56 + 10 per tile after the first; Hit.clientDelay(d) = max(1, d * 16 / 600). */
+    fun druidProjectileDuration(distance: Int): Int = 56 + 10 * maxOf(0, distance - 1)
+    fun druidHitDelay(distance: Int): Int = maxOf(1, druidProjectileDuration(distance) * 16 / 600)
+
+    /** Kronos attack(): rollPercent(80) && within 6 && !elderChaosDruidTeleport.isDelayed() && !getCombat().isAttacking(5). */
+    fun druidMayPull(npc: Npc, target: Player, percentRoll: Int): Boolean {
+        val now = npc.world.currentCycle
+        if (percentRoll >= DRUID_PULL_PERCENT) return false
+        if (!npc.tile.isWithinRadius(target.tile, DRUID_PULL_RADIUS)) return false
+        if ((target.attr[DRUID_PULL_READY] ?: -1) > now) return false
+        val lastAttack = target.attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE]
+        return lastAttack == null || now - lastAttack >= DRUID_PULL_NOT_ATTACKING_TICKS
+    }
+
+    /** Kronos teleportAttack(): a tile next to the druid (dx, dz in -1..1), not the target's own tile, in line of sight. */
+    fun druidPull(npc: Npc, target: Player): Boolean {
+        val dest = npc.tile.transform(npc.world.random(-1..1), npc.world.random(-1..1))
+        if (dest == target.tile) return false
+        if (npc.world.collision.isClipped(dest) || !npc.world.collision.raycast(npc.tile, dest, projectile = true)) return false
+        target.moveTo(dest)
+        npc.forceChat(DRUID_PULL_TEXT)
+        target.graphic(DRUID_PULL_GFX, 0, 4)
+        target.attr[DRUID_PULL_READY] = npc.world.currentCycle + DRUID_PULL_COOLDOWN
+        return true
+    }
+
     suspend fun druidCombat(task: QueueTask) {
         val npc = task.npc
         var target = npc.getCombatTarget() ?: return
         while (task.awaitAttackDelay(npc) && npc.canEngageCombat(target)) {
             npc.facePawn(target)
-            if (npc.moveToAttackRange(task, target, distance = 8, projectile = true)) {
-                npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
-                npc.animate(711)
-                // A sourced magic max of 17; choosing a named player spell would invent its projectile and base max.
-                val lands = MagicCombatFormula.getAccuracy(npc, target) >= npc.world.randomDouble()
-                npc.dealHit(target = target, maxHit = 17.0, landHit = lands, delay = 1, hitType = HitType.MAGIC)
-                npc.postAttackLogic(target)
+            if (npc.moveToAttackRange(task, target, distance = DRUID_RANGE, projectile = true)) {
+                val t = target
+                if (t is Player && druidMayPull(npc, t, npc.world.random(99)) && druidPull(npc, t)) {
+                    npc.postAttackLogic(t)
+                } else {
+                    npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
+                    npc.graphic(DRUID_CAST_GFX, 92)
+                    npc.animate(DRUID_CAST_SEQ)
+                    if (t is Player) t.playSound(DRUID_CAST_SOUND)
+                    val distance = gg.rsmod.plugins.content.combat.Combat.tileDistance(npc, t)
+                    npc.world.spawn(npc.createProjectile(t, DRUID_PROJ, 43, 31, 51, 16, druidProjectileDuration(distance), 64))
+                    val lands = MagicCombatFormula.getAccuracy(npc, t) >= npc.world.randomDouble()
+                    val delay = druidHitDelay(distance)
+                    npc.dealHit(target = t, maxHit = DRUID_MAX_HIT.toDouble(), landHit = lands, delay = delay, hitType = HitType.MAGIC)
+                    val impact = if (lands) DRUID_IMPACT_GFX else DRUID_SPLASH_GFX
+                    npc.world.queue {
+                        wait(delay)
+                        if (t.isAlive()) {
+                            t.graphic(impact, 124)
+                            if (t is Player) t.playSound(if (lands) DRUID_IMPACT_SOUND else gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds.SPLASH)
+                        }
+                    }
+                    npc.postAttackLogic(t)
+                }
             }
-            // Tele Block duration/frequency/accuracy and pull timing/landing tile are unknown in section 9.
-            // Do not apply a player-spell duration or randomly teleport the target. These remain release blockers.
             task.wait(npc.combatDef.attackSpeed)
             target = npc.getCombatTarget() ?: break
         }
@@ -101,7 +167,7 @@ object WildernessNpcMechanics {
         npc.removeCombatTarget()
     }
 
-    /** Report's target selection, available for the pull once timing and landing tile have been sourced. */
+    /** Report's target selection (multi-player); the Kronos pull above acts on the druid's own target. */
     fun pullCandidate(npc: Npc, players: Iterable<Player>, anchored: (Player) -> Boolean): Player? =
         players.filter { p ->
             p.isOnline && !p.isDead() && p.tile.height == npc.tile.height &&

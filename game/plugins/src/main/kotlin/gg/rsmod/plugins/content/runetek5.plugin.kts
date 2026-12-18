@@ -132,7 +132,13 @@ on_login {
     player.sendTabs()
 
     player.sendOption("Follow", 3)
-    player.sendOption("Trade with", 4)
+    // All Settings 312 "Player Trade options" (SETTINGS-OSRS-ALLSETTINGS, n3 18-12): hidden = no "Trade with" op.
+    if (gg.rsmod.plugins.content.inter.gameframe.AllSettings.tradeOptionShown(player)) {
+        player.sendOption(
+            gg.rsmod.plugins.content.inter.gameframe.AllSettings.TRADE_OPTION,
+            gg.rsmod.plugins.content.inter.gameframe.AllSettings.TRADE_OPTION_SLOT,
+        )
+    }
     // A21 (owner 10-11): the Assist System is removed, so no Req Assist option (Darkan/Novite send only Follow + Trade with).
 
     player.setVarp(Varps.UNSTABLE_FOUNDATIONS_PROGRESS, 1000) // unlocks tutorial settings

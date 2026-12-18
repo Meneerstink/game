@@ -12,11 +12,11 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_TRADEABLES,
 ) {
-    items[0] = ShopItem(Items.FIRE_RUNE, 1000)
-    items[1] = ShopItem(Items.WATER_RUNE, 1000)
-    items[2] = ShopItem(Items.AIR_RUNE, 1000)
-    items[3] = ShopItem(Items.EARTH_RUNE, 1000)
-    items[4] = ShopItem(Items.LAW_RUNE, 250)
+    items[0] = ShopItem(Items.FIRE_RUNE, 1000, sellPrice = 4)
+    items[1] = ShopItem(Items.WATER_RUNE, 1000, sellPrice = 4)
+    items[2] = ShopItem(Items.AIR_RUNE, 1000, sellPrice = 4)
+    items[3] = ShopItem(Items.EARTH_RUNE, 1000, sellPrice = 4)
+    items[4] = ShopItem(Items.LAW_RUNE, 250, sellPrice = 240)
     items[5] = ShopItem(Items.EYE_OF_GNOME, 10)
     items[6] = ShopItem(Items.MONKEY_DENTURES, 100)
     items[7] = ShopItem(Items.MONKEY_TALISMAN, 50)

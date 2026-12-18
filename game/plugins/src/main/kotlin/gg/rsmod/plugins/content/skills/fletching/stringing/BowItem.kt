@@ -42,7 +42,7 @@ enum class BowItem(
     WILLOW_SHORTBOW(
         product = Items.WILLOW_SHORTBOW,
         levelRequirement = 35,
-        experience = 33.3,
+        experience = 33.2,
         itemName = "Willow shortbow",
     ),
     WILLOW_LONGBOW(
@@ -70,7 +70,7 @@ enum class BowItem(
         experience = 50.0,
         itemName = "Maple shortbow",
     ),
-    MAPLE_LONGBOW(product = Items.MAPLE_LONGBOW, levelRequirement = 55, experience = 58.3, itemName = "Maple longbow"),
+    MAPLE_LONGBOW(product = Items.MAPLE_LONGBOW, levelRequirement = 55, experience = 58.2, itemName = "Maple longbow"),
 
     YEW_SHORTBOW_U(product = Items.YEW_SHORTBOW_U, levelRequirement = 65, experience = 67.5, itemName = "Yew shortbow"),
     YEW_LONGBOW_U(product = Items.YEW_LONGBOW_U, levelRequirement = 70, experience = 75.0, itemName = "Yew longbow"),

@@ -12,6 +12,9 @@ import gg.rsmod.plugins.content.combat.dealHit
  */
 CoxRooms.DRIVEN_OSRS.mapNotNull(CoxIds::npc).distinct().forEach { id -> on_npc_combat(npc = id) { } }
 
+// FREEZE-BEWEGING-GEREEDSCHAP/09: Zenyte isFreezeable() = false for Ice demon, Jewelled crabs, Tekton, Vasa and Vespula.
+gg.rsmod.plugins.api.ext.FREEZE_RESISTANT_NPCS += gg.rsmod.plugins.content.activity.cox.CoxFreezeImmune.local()
+
 // HERCONTROLE-COX/24: the OSRS boss HP HUD (interface 303) for the raid bosses OSRS shows it for.
 gg.rsmod.plugins.content.mechanics.hud.BossHpHud.providers += { p ->
     CoxRaids.raidAt(p.tile)?.let { raid -> CoxRooms.rooms(raid).firstOrNull { it.contains(p.tile) }?.hpHud(p) }

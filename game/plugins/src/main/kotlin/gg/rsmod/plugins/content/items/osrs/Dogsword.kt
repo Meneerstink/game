@@ -26,6 +26,13 @@ object Dogsword {
     const val FREEZE_TICKS = 32
     const val MARK_TICKS = 8
 
+    /**
+     * DOGSWORD-SACRIFICE-TICKS: the world-queue wait that resolves the sacrifice [MARK_TICKS] ticks after the special - same fix
+     * as [AncientGodsword.SACRIFICE_QUEUE_WAIT] (donor Zenyte SpecialAttack.java:1137-1164 schedules it 8 ticks after the hit;
+     * a world.queue started by the special is counted on the special's own cycle, so wait(8) resolved after 7).
+     */
+    const val SACRIFICE_QUEUE_WAIT = MARK_TICKS + 1
+
     /** OSRS spotanims LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052), imported as local 3526-3530 (tx-20261207-144746). */
     val TRAILS = intArrayOf(3526, 3527, 3528, 3529, 3530)
     const val ESCAPE_DISTANCE = 5

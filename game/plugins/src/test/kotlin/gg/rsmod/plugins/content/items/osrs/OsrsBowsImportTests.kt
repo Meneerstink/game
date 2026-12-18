@@ -40,8 +40,12 @@ class OsrsBowsImportTests {
         assertEquals(2, Tonalztics.hits(Tonalztics.withCharges(Item(Items.TONALZTICS_OF_RALOS_UNCHARGED), 5)))
         assertEquals(1, Tonalztics.hits(Item(Items.TONALZTICS_OF_RALOS_UNCHARGED)))
         assertEquals(30, ScorchingBow.DEMONBANE_PERCENT)
-        assertEquals(20, ScorchingBow.BIND_TICKS)
-        assertEquals(5, ScorchingBow.BURN_HITS)
+        // WAPENS-GEAR-GEREEDSCHAP/03: scimgg registry.ts:298-315 (OSRS captures) - bind 21 from shot+2, 6 burn pulses from shot+3, hit at +3.
+        assertEquals(21, ScorchingBow.BIND_TICKS)
+        assertEquals(2, ScorchingBow.BIND_DELAY_TICKS)
+        assertEquals(6, ScorchingBow.BURN_HITS)
+        assertEquals(3, ScorchingBow.BURN_FIRST_PULSE_TICKS)
+        assertEquals(3, ScorchingBow.HIT_DELAY_TICKS)
     }
 
     @Test
@@ -94,5 +98,37 @@ class OsrsBowsImportTests {
         val deferredCallIndex = divisionBlock.indexOf("repeat(deferredPlayerDrains)")
         assertTrue(loopStart in 0 until loopEnd, "hit loop must be found")
         assertTrue(deferredCallIndex > loopEnd, "the deferred player drain must run after the hit loop closes, not inside it")
+    }
+
+    /** VENATOR-RICOCHET-AV/01: donor scimgg values (ricochet.ts:50-53+151, playerEffectDescriptors.ts:77-112, coreAudioRules.ts:69-74). */
+    @Test
+    fun `Venator ricochet flies the OSRS hop projectile with the donor timing and plays one ricochet sound per hop`() {
+        assertEquals(15, VenatorBow.RICOCHET_FLIGHT_CYCLES)
+        assertEquals(listOf(48, 63), listOf(0, 1).map { VenatorBow.ricochetStartCycles(48, it) }, "scimgg ricochet.test.ts:135")
+        assertEquals(127, VenatorBow.RICOCHET_HEIGHT)
+        assertEquals(127, VenatorBow.RICOCHET_ANGLE)
+        assertEquals(0, VenatorBow.RICOCHET_PROGRESS)
+        assertEquals(listOf(11124, 11125), VenatorBow.RICOCHET_SOUNDS, "OSRS 6672 / 6735 -> local synths of batch venator-ricochet")
+        assertEquals(VenatorBow.BOUNCES, VenatorBow.RICOCHET_SOUNDS.size)
+        assertEquals(3575, OsrsGfx.VENATOR_RICOCHET, "OSRS 2007 -> local spotanim of batch venator-ricochet")
+        val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
+        val ricochet = strategy.substringAfter("VenatorBow.BOUNCES)").substringBefore("from = next")
+        assertTrue("OsrsGfx.VENATOR_RICOCHET" in ricochet && "249" !in ricochet, "no 667 crystal-arrow stand-in any more")
+        assertTrue("ricochetStartCycles(venatorPrimaryEnd, it)" in ricochet && "lifespan = hopStart + venatorBow.RICOCHET_FLIGHT_CYCLES" in ricochet)
+        assertTrue("RICOCHET_SOUNDS[it]" in ricochet && "soundToBystanders(sound)" in ricochet)
+        assertTrue("venatorPrimaryEnd = primary.lifespan" in strategy)
+        val tool = File("../src/main/kotlin/gg/rsmod/game/tools/importer/OsrsFxImportTool.kt").readText()
+        assertTrue("\"venator-ricochet\" to listOf(2007)" in tool && "\"venator-ricochet\" to listOf(6672, 6735)" in tool)
+    }
+
+    /** VENATOR-SCHOT-GELUID: every Venator bow shot plays OSRS 6797 (scimgg coreAudioRules.ts:73 + 812-813), not the shortbow cue. */
+    @Test
+    fun `Venator bow shoots with the OSRS venator bow fire sound`() {
+        assertEquals(11126, OsrsSfx.VENATOR_BOW_ATTACK, "OSRS 6797 -> local synth of batch venator-shot-sfx")
+        val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
+        assertTrue("OsrsSfx.VENATOR_BOW_ATTACK" in strategy && "id == Items.VENATOR_BOW }" in strategy)
+        assertTrue("shot(venatorSound ?: crystalSound ?: Sfx.SHORTBOW)" in strategy)
+        val tool = File("../src/main/kotlin/gg/rsmod/game/tools/importer/OsrsFxImportTool.kt").readText()
+        assertTrue("\"venator-shot-sfx\" to listOf(6797)" in tool)
     }
 }

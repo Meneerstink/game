@@ -27,22 +27,6 @@ on_spell_on_item(fromInterface = 192, fromComponent = 50) {
  */
 private val SUPERHEAT_TIMER_DURATION = 2
 
-fun calculateSmithingExperience(
-    barId: Int,
-    player: Player,
-): Double {
-    return when (barId) {
-        Items.BRONZE_BAR -> 12.5
-        Items.IRON_BAR -> if (player.inventory.getItemCount(Items.COAL) >= 2) 17.5 else 12.5
-        Items.SILVER_BAR -> 13.7
-        Items.GOLD_BAR -> 22.5
-        Items.MITHRIL_BAR -> 30.0
-        Items.ADAMANT_BAR -> 37.5
-        Items.RUNE_BAR -> 50.0
-        else -> 0.0
-    }
-}
-
 /**
  * Performs Superheat on the item the player is interacting with, smelt ore without a furnace.
  *
@@ -77,8 +61,9 @@ fun performSuperheat(player: Player): Boolean {
             Items.COPPER_ORE -> SuperheatRequirements(Items.BRONZE_BAR, 0, Items.TIN_ORE, 1)
             Items.TIN_ORE -> SuperheatRequirements(Items.BRONZE_BAR, 0, Items.COPPER_ORE, 1)
             Items.IRON_ORE -> {
-                if (player.inventory.getItemCount(Items.COAL) >= 2) {
-                    SuperheatRequirements(Items.STEEL_BAR, 2, null, 15)
+                // HERC-SUPERHEAT-STAAL-1812 (Kronos SuperheatItem.java:46): steel only from Smithing 30 with coal, then 2 coal.
+                if (Superheat.ironMakesSteel(player.skills.getCurrentLevel(Skills.SMITHING), player.inventory.getItemCount(Items.COAL))) {
+                    SuperheatRequirements(Items.STEEL_BAR, 2, null, Superheat.STEEL_LEVEL)
                 } else {
                     SuperheatRequirements(Items.IRON_BAR, 0, null, 15)
                 }
@@ -90,6 +75,11 @@ fun performSuperheat(player: Player): Boolean {
             Items.RUNITE_ORE -> SuperheatRequirements(Items.RUNE_BAR, 8, null, 85)
             else -> SuperheatRequirements(null, 0, null, 1)
         }
+
+    if (unnoted.id == Items.COAL) {
+        player.message(Superheat.COAL_MESSAGE)
+        return false
+    }
 
     if (requirements.barId == null) {
         player.message("You need to cast superheat item on ore.")
@@ -114,7 +104,7 @@ fun performSuperheat(player: Player): Boolean {
     }
 
     if (requirements.requiredCoal > 0 && player.inventory.getItemCount(Items.COAL) < requirements.requiredCoal) {
-        player.message("You need ${requirements.requiredCoal} coal to superheat this item!")
+        player.message("You don't have enough coal to superheat that ore.")
         return false
     }
 
@@ -139,7 +129,8 @@ fun performSuperheat(player: Player): Boolean {
         player.inventory.add(Item(requirements.barId, 1))
         player.addXp(Skills.MAGIC, magicExperience, checkBrawlingGloves = true)
 
-        val smithingExperience = calculateSmithingExperience(requirements.barId, player)
+        val goldsmith = gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.SMITHING)
+        val smithingExperience = Superheat.smithingXp(requirements.barId, goldsmith)
         player.addXp(Skills.SMITHING, smithingExperience)
     }
     return true

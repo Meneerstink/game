@@ -201,9 +201,76 @@ class NpcAttacksTests {
     }
 
     @Test
+    fun `K'ril dies with the OSRS death animation on his own skeleton`() {
+        // Matrix-4 CustomNPCs.java:84-93: K'ril 14961 -> OSRS 6949 GODWARS_ZAMORAK_DEATH (gameval AnimationID); 14964 is not in the 667 cache.
+        val plugin = Paths.get("src", "main", "kotlin", "gg", "rsmod", "plugins", "content", "npcs", "definitions", "godwars", "kril_tsutsaroth.plugin.kts").toFile().readText()
+        assertTrue(plugin.contains("death = 14961"), "K'ril definition uses death animation 14961")
+        val skel = AnimSkeletons.skeletonOfAnim(definitions, store, 14961)
+        assertTrue(skel != -1, "14961 is in the 667 cache")
+        assertEquals(AnimSkeletons.skeletonOfNpc(definitions, store, Npcs.KRIL_TSUTSAROTH), skel, "14961 animates K'ril's 667 skeleton")
+    }
+
+    @Test
+    fun `K'ril and Kree'arra hit like the OSRS Wiki`() {
+        // OSRS Wiki K'ril Tsutsaroth: 2/3 melee, 1/3 magic; the slam replaces 1 in 9 melee hits (2/27) at 35-49; poisonous 16.
+        val kril = assertNotNull(NpcAttacks.rowFor(Npcs.KRIL_TSUTSAROTH)).attacks.associateBy { it.id }
+        val melee = listOf("melee", "melee_poison", "melee_slam", "melee_slam_poison").sumOf { kril.getValue(it).chance }
+        val slam = kril.getValue("melee_slam").chance + kril.getValue("melee_slam_poison").chance
+        val magic = kril.getValue("magic").chance
+        assertEquals(9 * slam, melee, "slam = 1 in 9 melee attacks")
+        assertEquals(2 * magic, melee, "melee 2/3, magic 1/3")
+        listOf("melee_slam", "melee_slam_poison").forEach {
+            assertEquals(350, kril.getValue(it).hits.single().min)
+            assertEquals(490, kril.getValue(it).hits.single().max)
+        }
+        assertEquals(460, kril.getValue("melee").hits.single().max)
+        assertEquals(300, kril.getValue("magic").hits.single().max)
+        assertEquals(160, kril.getValue("melee_poison").poison) // tenths: starts at 16
+        // OSRS Wiki Kree'arra: max hit 69 (Ranged), 21 (Magic), 25 (Melee).
+        val kree = assertNotNull(NpcAttacks.rowFor(Npcs.KREEARRA)).attacks.associateBy { it.id }
+        assertEquals(250, kree.getValue("melee").hits.single().max)
+        assertEquals(690, kree.getValue("ranged").hits.single().max)
+        assertEquals(210, kree.getValue("magic").hits.single().max)
+    }
+
+    @Test
+    fun `Bree and Zakl'n Gritch play their GWD attack sound like Zenyte`() {
+        // Zenyte godwars/npcs/Bree.java:31+39 SoundEffect(3841, 10, 0); ZaklNGritch.java:26+33 SoundEffect(3874, 10, 0).
+        mapOf(6252 to 3841, 6206 to 3874).forEach { (npc, sound) ->
+            val attack = assertNotNull(NpcAttacks.rowFor(npc)).attacks.single { it.id == "ranged" }
+            val s = attack.sounds.single()
+            assertEquals(sound, s.id, "npc $npc attack sound")
+            assertEquals(10, s.radius, "npc $npc sound radius")
+            assertEquals(0, s.delay, "npc $npc sound delay")
+        }
+    }
+
+    @Test
     fun `npc definition clones inherit their base combat definition`() {
         assertEquals("frost_dragon", NpcAttacks.rowFor(Npcs.FROST_DRAGON)?.combatDef) // Void frost_dragon_5 clone, id 51
         assertEquals("tormented_demon", NpcAttacks.rowFor(8354)?.combatDef) // Void tormented_demon_range clone
+    }
+
+    @Test
+    fun `KBD breath effects equal OpenRune KingBlackDragon kt - 1 in 3 per landed breath`() {
+        // OpenRune content/bosses/kbd/KingBlackDragon.kt:32-79 (WILDY-BAZEN-1512/10).
+        val kbd = NpcAttacks.rows().single { it.combatDef == "king_black_dragon" }.attacks.associateBy { it.id }
+        assertEquals(mapOf("melee" to 30, "dragonfire" to 30, "toxic" to 10, "ice" to 10, "shock" to 10), kbd.mapValues { it.value.chance })
+        assertEquals(80, kbd.getValue("toxic").poison) // poison(damage = 8, ...)
+        assertEquals(3, kbd.getValue("toxic").effectChance)
+        assertEquals(10, kbd.getValue("ice").freeze) // freeze(ticks = 10, ...)
+        assertEquals(3, kbd.getValue("ice").effectChance)
+        assertEquals(1, kbd.getValue("shock").effectChance)
+        assertEquals(
+            mapOf("attack" to 1, "strength" to 2, "defence" to 2, "ranged" to 2, "magic" to 2),
+            kbd.getValue("shock").drains.associate { it.skill to it.min },
+        )
+        assertTrue(kbd.getValue("shock").drains.all { it.chance == 3 && it.max == it.min })
+        listOf("melee", "dragonfire").forEach { assertEquals(1, kbd.getValue(it).effectChance) }
+        assertTrue(NpcAttacks.effectRolls(3) { 0 })
+        assertFalse(NpcAttacks.effectRolls(3) { 1 })
+        assertFalse(NpcAttacks.effectRolls(3) { 2 })
+        assertTrue(NpcAttacks.effectRolls(1) { 2 })
     }
 
     companion object {

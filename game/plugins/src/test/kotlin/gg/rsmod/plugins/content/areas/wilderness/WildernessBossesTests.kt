@@ -69,6 +69,10 @@ class WildernessBossesTests {
         }
         assertEquals(12, ChaosFanaticCombat.COOLDOWN_ATTACKS)
         assertEquals(6, ChaosFanaticCombat.SHOUTS.size)
+        // WILDY-BAZEN-1512/01: Kronos-184 Chaos_Fanatic.json max_damage 31 on the red attack, the explosion 31, the disarm 5.
+        assertEquals(31, ChaosFanaticCombat.MAX_RED)
+        assertEquals(31, ChaosFanaticCombat.MAX_EXPLOSION)
+        assertEquals(5, ChaosFanaticCombat.MAX_DISARM)
     }
 
     @Test
@@ -442,5 +446,17 @@ class WildernessBossesTests {
         assertEquals(1.0 / 1500, Pets.dropChance(o.VETION), 1e-12)
         assertEquals(listOf("Callisto cub", "Tyrannical ring", "Dragon pickaxe", "Dragon 2h sword", "Claws of Callisto", "Voidwaker hilt"), CollectionLogPages.OSRS["callisto"])
         assertEquals(listOf("Vet'ion Jr.", "Ring of the gods", "Dragon pickaxe", "Dragon 2h sword", "Skull of Vet'ion", "Voidwaker blade"), CollectionLogPages.OSRS["vet'ion"])
+    }
+
+    @Test
+    fun `WILDY-BAZEN-1512-09 no Escape Caves spider spawns on the walk-blocking rock 63095 so it can pursue players`() {
+        val definitions = DefinitionSet()
+        definitions.load(library, ObjectDef::class.java)
+        // OSRS 47158 / our 63095 carries opcode 27 (blockwalk); the Wiki tile 3381,10265 is that rock's tile.
+        assertTrue(definitions.get(ObjectDef::class.java, 63095).solid, "63095 blocks walking")
+        val spawns = gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessLairs.ESCAPE_CAVE_SPIDER_SPAWNS
+        assertEquals(18, spawns.size)
+        assertFalse((3381 to 10265) in spawns, "the spider on the rock tile could not step off it")
+        assertTrue((3382 to 10265) in spawns)
     }
 }

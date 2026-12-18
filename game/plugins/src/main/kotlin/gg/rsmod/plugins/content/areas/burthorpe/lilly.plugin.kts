@@ -31,9 +31,9 @@ create_shop(
     containsSamples = false,
     purchasePolicy = PurchasePolicy.BUY_STOCK,
 ) {
-    items[0] = ShopItem(Items.STRENGTH_POTION_3, 10)
-    items[1] = ShopItem(Items.ATTACK_POTION_3, 10)
-    items[2] = ShopItem(Items.DEFENCE_POTION_3, 10)
+    items[0] = ShopItem(Items.STRENGTH_POTION_3, 10, sellPrice = 15)
+    items[1] = ShopItem(Items.ATTACK_POTION_3, 10, sellPrice = 14)
+    items[2] = ShopItem(Items.DEFENCE_POTION_3, 10, sellPrice = 144)
 }
 
 on_npc_option(Npcs.LILLY, option = "trade") {

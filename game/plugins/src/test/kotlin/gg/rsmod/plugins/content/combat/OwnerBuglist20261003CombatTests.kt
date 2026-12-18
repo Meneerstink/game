@@ -204,6 +204,9 @@ class OwnerBuglist20261003CombatTests {
             val target = mockk<Npc>(relaxed = true)
             every { target.attr } returns AttributeMap()
             every { target.tile } returns Tile(3201, 3200)
+            // A real stats block (npc stats 0..4): a relaxed child mock of the final Npc$Stats failed in the full run with
+            // "MockKAgentException: Value for this result is not assigned" (agent order, proef 18-12); the sounds come before the drain.
+            every { target.stats } returns Npc.Stats(5)
             AncientCurses.onDamageDealt(fixture.player, target, damage = 30, style = style)
             val (cast, impact) = if (curse.category == AncientCurse.Category.SAP) 8115 to 8116 else 8109 to 8110
             val sounds = fixture.sounds.map { it.id to it.delay }

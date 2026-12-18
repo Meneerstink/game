@@ -30,7 +30,7 @@ anvils.forEach {
             return@on_any_item_on_obj
         }
 
-        if (player.skills.getCurrentLevel(Skills.SMITHING) < 60) {
+        if (player.skills.getCurrentLevel(Skills.SMITHING) < DragonSqShield.SMITHING_LEVEL) {
             player.message("You need 60 smithing to fix the Dragon square shield.")
             return@on_any_item_on_obj
         }
@@ -49,7 +49,7 @@ anvils.forEach {
             player.inventory.remove(Items.SHIELD_LEFT_HALF)
             player.inventory.remove(Items.SHIELD_RIGHT_HALF)
             player.inventory.add(Items.DRAGON_SQ_SHIELD)
-            player.addXp(Skills.SMITHING, 70.0)
+            player.addXp(Skills.SMITHING, DragonSqShield.SMITHING_XP)
         }
     }
 }

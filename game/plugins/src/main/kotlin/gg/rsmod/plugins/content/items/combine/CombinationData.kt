@@ -180,6 +180,25 @@ enum class CombinationData(
         experience = 4.0,
         message = "You put some string on your amulet.",
     ),
+    // ZILVER-EDELSTEEN-SIERADEN 18-12: OSRS silver gem amulets (Zenyte-NR CraftingDefinitions.java:53 AmuletStringingData 21099/21102/21105 -> 21108/21111/21114).
+    OPAL_AMULET(
+        items = intArrayOf(Items.UNSTRUNG_OPAL_AMULET, Items.BALL_OF_WOOL),
+        resultItem = Items.OPAL_AMULET,
+        experience = 4.0,
+        message = "You put some string on your amulet.",
+    ),
+    JADE_AMULET(
+        items = intArrayOf(Items.UNSTRUNG_JADE_AMULET, Items.BALL_OF_WOOL),
+        resultItem = Items.JADE_AMULET,
+        experience = 4.0,
+        message = "You put some string on your amulet.",
+    ),
+    TOPAZ_AMULET(
+        items = intArrayOf(Items.UNSTRUNG_TOPAZ_AMULET, Items.BALL_OF_WOOL),
+        resultItem = Items.TOPAZ_AMULET,
+        experience = 4.0,
+        message = "You put some string on your amulet.",
+    ),
     UNBLESSED_SYMBOL(
         items = intArrayOf(Items.UNSTRUNG_SYMBOL, Items.BALL_OF_WOOL),
         resultItem = Items.UNBLESSED_SYMBOL,

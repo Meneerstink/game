@@ -183,17 +183,19 @@ object CombatSuite : Conformance.Suite {
             run.expectTrue(entry, "demon: special attempted", attempted, "special toggle consumed=$attempted")
             run.check(entry, "demon: special energy spent", 100 - AttackTab.getEnergy(attacker), "OSRS Scorching bow" to 25)
             run.check(entry, "demon: arrows used", initialAmmo - (attacker.equipment[13]?.amount ?: 0), "one shot, no Ava's device" to 1)
-            val bindStart = world.currentCycle.takeIf { demon.timers.has(FROZEN_TIMER) }
+            // WAPENS-GEAR-GEREEDSCHAP/03 (scimgg registry.ts:298-315, OSRS captures): the bind starts 2 ticks after the shot, lasts 21.
+            var bindStart: Int? = world.currentCycle.takeIf { demon.timers.has(FROZEN_TIMER) }
             var bindEnd: Int? = null
-            repeat(27) {
+            repeat(32) {
+                if (bindStart == null && demon.timers.has(FROZEN_TIMER)) bindStart = world.currentCycle
                 if (bindStart != null && bindEnd == null && !demon.timers.has(FROZEN_TIMER)) bindEnd = world.currentCycle
                 wait(1)
             }
             val boundTicks = bindStart?.let { start -> bindEnd?.minus(start) }
-            run.check(entry, "demon: bind duration (ticks)", boundTicks, "OSRS Scorching bow" to 20)
+            run.check(entry, "demon: bind duration (ticks)", boundTicks, "OSRS capture (scimgg)" to ScorchingBow.BIND_TICKS)
             val burns = hitEvents(run, "ScorchingDemon", from).filter { it.second == HitType.BURN.id }
-            run.check(entry, "demon: burn hits", burns.map { it.third }, "OSRS Scorching bow" to List(5) { 1 })
-            run.check(entry, "demon: burn tick spacing", burns.zipWithNext { a, b -> b.first - a.first }, "OSRS Burn" to List(4) { 4 })
+            run.check(entry, "demon: burn hits", burns.map { it.third }, "OSRS capture (scimgg)" to List(ScorchingBow.BURN_HITS) { 1 })
+            run.check(entry, "demon: burn tick spacing", burns.zipWithNext { a, b -> b.first - a.first }, "OSRS Burn" to List(ScorchingBow.BURN_HITS - 1) { 4 })
             run.note("Scorching bow burn ticks relative to the attack attempt: ${burns.map { it.first - from }}")
 
             val projectiles = run.recording.events.filter { it.cycle >= from && it.kind == "proj" && it.text.contains("to=ScorchingDemon ") }

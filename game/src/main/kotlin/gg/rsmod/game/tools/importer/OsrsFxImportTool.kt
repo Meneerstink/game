@@ -71,6 +71,9 @@ object OsrsFxImportTool {
             // N415: gameval GUTHIX_CLAW_GREEN, MA2_GUTHIX_PROJ(_SMALL), MA2_ZAMORAK_PROJ,
             // WILD_ZEALOT_SWORD_PROJ and WILD_ZEALOT_LIGHTNING. Includes specials omitted by Breach.
             "mage-arena" to listOf(1511, 1512, 1513, 1514, 1515, 1518),
+            // VENATOR-RICOCHET-AV/01: the Venator bow ricochet hop = SpotanimID NEX_FINALE_ATTACK_PROJ 2007 (scimgg ricochet.ts:50-53,
+            // verified on 116/116 OSRS hops: leaves as the previous projectile lands, 15 cycles per hop); synths in SYNTH_BATCHES.
+            "venator-ricochet" to listOf(2007),
             "fxpilot" to
                 listOf(
                     1228, 1229, // SOTD_SPECIAL_START / EXTRA (Power of Death)
@@ -296,6 +299,10 @@ object OsrsFxImportTool {
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
             "n72c-geomancy" to listOf(7118), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
+            // NPC-ZONDER-ANIMATIE-1312/05: Black chinchompa (OSRS npc 2912, local 15379, OSRS base 1203 = local base 3495) - gameval
+            // HUNTING_CHINCHOMPA_DEATH 5183 / _APPROACHING 5184 / _BACKOFF 5185 (attack, as Matrix gives the carnivorous chinchompa).
+            // Not 5188: that is FERRET_READY on the ferret skeleton 1205, no chinchompa block exists in OSRS.
+            "black-chinchompa-seqs" to listOf(5183, 5184, 5185),
 
             "p48-archive-seq" to (15110..15116).toList() + (15135..15148).toList() + listOf(15158),
             // DMM-ITEMS Soulflame horn Entice: gameval AnimationID SOULFLAME_HORN_BLOW_03 12158 + _BLOW_03_NO_FIRE 12159 (wiki: with
@@ -515,10 +522,20 @@ object OsrsFxImportTool {
 
             // OSRS Wiki List of sound IDs/12001-13000 rev15411172 (Jagex spells it zaryas).
             "p48-archive-sfx" to listOf(12648, 12660, 12661, 12662),
+            // VENATOR-RICOCHET-AV/01: scimgg coreAudioRules.ts:69-74 VENATOR_BOW_RICOCHETS = 6672 (1st), 6735 (2nd ricochet), both on the
+            // shot's launch tick (OSRS Wiki Venator bow, Sound effects: ricochet 1, ricochet 2).
+            "venator-ricochet" to listOf(6672, 6735),
             // RAID-REWARDS-OPTIES 12: gameval TOA_LOOT_INV_01 5925, _CHEST_TURN_02 5930, _CHEST_OPEN_01 5934, _CHEST_SLIDE_04 5939, _ORB_03 5942.
             "toa-sarcophagus-sfx" to listOf(5925, 5930, 5934, 5939, 5942),
             // DMM-ITEMS Soulflame horn Entice: gameval SoundEffectID YAMA_SOULFLAME_HORN_WHOOSH_01 10220, _FIRE_01 10233, _BUFF_01 10236.
             "p48-soulflame" to listOf(10220, 10233, 10236),
+            // VENATOR-SCHOT-GELUID: the Venator bow shot = gameval SoundEffectID SOTN_MUSPAH_VENATOR_BOW_FIRE_07 6797 (scimgg
+            // coreAudioRules.ts:73 + 812-813 VENATOR_BOW_ATTACK on every shot, 124/124 OSRS recordings; OSRS Wiki Venator bow, Sound effects).
+            "venator-shot-sfx" to listOf(6797),
+            // BOSSES-BARROWS-GWD/21: attack sounds of the GWD minions Bree and Zakl'n Gritch (donor Zenyte godwars/npcs Bree.java:31
+            // SoundEffect(3841, 10, 0) = GODWARS_AXE_THROW, ZaklNGritch.java:26 SoundEffect(3874, 10, 0) = GODWARS_ARMADYL_RANGED).
+            // Our 667 synths 3841/3874 hold other bytes than OSRS cache 2686 (probes/synth_zelfde.py), so they are imported.
+            "gwd-minion-attack-sfx" to listOf(3841, 3874),
             // PROJECT48 SIGILS: gameval SoundEffectID DMM_LAST_RECALL_TELE_REAPPEAR 5064 .. DMM_GUARDIAN_WING_RETREAT 5094 (attune 5078,
             // deattune 5066, activate 5069, combat activation 5074, no longer active 5090, cooldown finish 5092, Rampage, Guardian).
             "sigil-fx" to (5064..5094).toList(),

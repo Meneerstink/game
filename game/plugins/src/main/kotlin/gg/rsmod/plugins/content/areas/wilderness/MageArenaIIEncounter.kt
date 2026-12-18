@@ -40,25 +40,65 @@ import kotlin.math.max
  *   the follower's death; Justiciar's blue wave (7966 + 1515) at the cast tile drags into melee and binds, sword every 3 ticks;
  *   Porazdir's energy ball (1514) through prayer, up to 30 beside him, 0 from 12 tiles; Derwen's energy balls (1512 -> npc 7514,
  *   20 HP, any style) on his 2nd attack and every 6th after (recorded), healing him 5 (1513) "every few seconds".
- * - remains always drop for the killer ("Untradeable drop" line as OSRS); death/logout/rotation remove the follower.
+ * - remains always drop for the killer ("Untradeable drop" line as OSRS); death/logout/rotation remove the follower, and so do 200 ticks without a combat target
+ *   (MA-OSRS-1512/03, donor Zenyte MageArenaBossBase).
  *
- * OWNER QUESTION (no OSRS number, dossier N415 20:4x, advice used until answered): a special replaces one attack in five,
- * specials land 2 ticks after the cast, the bind lasts 8 ticks, a ball heals every 10 ticks, the follower goes when the owner is
- * out of view (as the Mage Arena I duel).
+ * DONOR (MA-OSRS-1512/05, overgenomen uit Kronos-184 io/ruin/model/activities/wilderness/bosses/magearena/Derwen.java:52-102,
+ * Porazdir.java:148-202, JusticiarZachariah.java:248-306): a special is 1 in 5 for Derwen and 1 in 3 for Porazdir and Justiciar,
+ * then cools down 50 ticks (Derwen, Porazdir) or 20 (Justiciar); Derwen and Justiciar only special when not beside the player;
+ * a god spell that deals damage drains 1 in 5 times down to 95% of the base level; Justiciar's drag locks 2 ticks then roots 4;
+ * a healing ball heals Derwen 5 every 3 ticks, starting 3 ticks after it appears. Specials land 2 ticks after the cast (Kronos
+ * event.delay(2)). The follower goes when the owner is more than 25 tiles away or on another floor (MA-OSRS-1512/06, donor
+ * Zenyte) or after 200 ticks without a target (MA-OSRS-1512/03).
  */
 object MageArenaIIEncounter {
     const val ATTACK_TICKS = 6
     const val BOUND_SWORD_TICKS = 3
+    /** Derwen's special chance (Kronos Derwen.java:56 rollDie(5, 1)); the others use [Follower.specialOneIn]. */
     const val SPECIAL_ONE_IN = 5
     const val SPECIAL_LAND_TICKS = 2
-    const val BIND_TICKS = 8
-    const val HEAL_EVERY_TICKS = 10
+    /** Kronos JusticiarZachariah.java:295-302: lock 2 ticks while dragged, then root(4). */
+    const val BIND_TICKS = 6
+    /** Kronos Derwen.java:93-97: e.delay(3) before the first heal and between heals. */
+    const val HEAL_EVERY_TICKS = 3
+    const val HEAL_AMOUNT = 5
+    /** Kronos magicAttack postDamage: rollDie(5, 1), drain to (int)(fixedLevel * 0.95). */
+    const val DRAIN_ONE_IN = 5
+    const val DRAIN_FLOOR_PERCENT = 95
     const val BARRAGE_MAX = 30
     const val BARRAGE_FREEZE = 32
     const val ENERGY_BALL_MAX = 30
     const val ENERGY_BALL_RANGE = 12
     const val TELE_BLOCK_TICKS = 200
     const val TELE_BLOCK_PROTECTED_TICKS = 100
+
+    /**
+     * MA-OSRS-1512/03 (Wiki "the fight times out after a while"): donor Zenyte MageArenaBossBase.processNPC
+     * `(!isUnderCombat() && ++counter > 200)` - every tick without a combat target counts (the count never resets) and past 200
+     * the follower leaves without a drop. isUnderCombat there = NPCCombat.underCombat() = `target != null`.
+     */
+    const val IDLE_DESPAWN_TICKS = 200
+
+    /** One tick of the donor counter: the new count and whether the follower leaves now. */
+    fun idleTick(count: Int, inCombat: Boolean): Pair<Int, Boolean> {
+        if (inCombat) return count to false
+        val next = count + 1
+        return next to (next > IDLE_DESPAWN_TICKS)
+    }
+
+    /**
+     * MA-OSRS-1512/06 (lead 18-12: take the donor): Zenyte MageArenaBossBase.processNPC:87 removes the follower when
+     * `owner.getLocation().getDistance(getLocation()) > 25 || owner.getPlane() != getPlane()`; Location.getDistance is the
+     * straight-line (Euclidean) distance.
+     */
+    const val OWNER_LEAVE_DISTANCE = 25
+
+    fun ownerOutOfReach(owner: Tile, npc: Tile): Boolean {
+        if (owner.height != npc.height) return true
+        val dx = (owner.x - npc.x).toDouble()
+        val dz = (owner.z - npc.z).toDouble()
+        return Math.sqrt(dx * dx + dz * dz) > OWNER_LEAVE_DISTANCE
+    }
 
     data class Follower(
         val god: MageArenaII.God,
@@ -75,15 +115,19 @@ object MageArenaIIEncounter {
         val meleeStyle: StyleType,
         val drain: Int?,
         val drainMessage: String?,
+        val specialOneIn: Int,
+        val specialCooldown: Int,
+        val specialBeside: Boolean,
     )
 
     val FOLLOWERS = listOf(
         // Sounds: the 667 god-spell impact synths the Breach followers already use (BreachMonsters SFX_*).
-        Follower(MageArenaII.God.SARADOMIN, 7858, 5977, 7964, 2, 7962, 1518, 1659, 26, 7853, 43, StyleType.SLASH, null, null),
+        Follower(MageArenaII.God.SARADOMIN, 7858, 5977, 7964, 2, 7962, 1518, 1659, 26, 7853, 43, StyleType.SLASH, null, null,
+            specialOneIn = 3, specialCooldown = 20, specialBeside = false),
         Follower(MageArenaII.God.GUTHIX, 7859, 7513, 7844, 3, 7849, 1511, 1653, 43, 7848, 16, StyleType.CRUSH,
-            Skills.DEFENCE, "You feel weakened."),
+            Skills.DEFENCE, "You feel weakened.", specialOneIn = SPECIAL_ONE_IN, specialCooldown = 50, specialBeside = false),
         Follower(MageArenaII.God.ZAMORAK, 7860, 7515, 7842, 5, 7841, 78, 1655, 43, 7840, 16, StyleType.SLASH,
-            Skills.MAGIC, "You feel your magical powers weaken."),
+            Skills.MAGIC, "You feel your magical powers weaken.", specialOneIn = 3, specialCooldown = 50, specialBeside = true),
     )
     const val HEALER = 7514
     /** Ice Barrage impact: SpotanimID ICE_BARRAGE_IMPACT 369, the same id in the 667 cache. */
@@ -98,6 +142,8 @@ object MageArenaIIEncounter {
     class State(val follower: Follower, val owner: WeakReference<Player>, val point: Int) {
         var attacks = 0
         var boundUntil = -1
+        /** World cycle from which the next special may be rolled (Kronos specialCooldown TickDelay). */
+        var specialReadyAt = -1
         val healers = mutableListOf<Npc>()
     }
 
@@ -144,12 +190,18 @@ object MageArenaIIEncounter {
         return npc
     }
 
-    /** Leaves with its owner: logout, death, out of view (as the Mage Arena I duel), or a symbol rotation. */
+    /**
+     * Leaves with its owner: logout, death, more than 25 tiles away or another floor (Zenyte, MA-OSRS-1512/06), a symbol rotation, or after
+     * [IDLE_DESPAWN_TICKS] ticks without a combat target (donor Zenyte, MA-OSRS-1512/03).
+     */
     private fun watch(npc: Npc, player: Player) {
         player.world.queue {
+            var idle = 0
             while (npc.isSpawned() && npc.isAlive()) {
                 wait(1)
-                if (!player.isOnline || player.isDead() || !player.tile.isWithinRadius(npc.tile, Player.NORMAL_VIEW_DISTANCE)) {
+                val (count, timedOut) = idleTick(idle, npc.getCombatTarget() != null)
+                idle = count
+                if (timedOut || !player.isOnline || player.isDead() || ownerOutOfReach(player.tile, npc.tile)) {
                     dismiss(npc)
                     return@queue
                 }
@@ -237,7 +289,10 @@ object MageArenaIIEncounter {
             return ATTACK_TICKS
         }
         val isBound = bound(npc)
-        if (!isBound && target is Player && npc.world.random(SPECIAL_ONE_IN - 1) == 0) {
+        val specialAllowed = !isBound && target is Player && npc.world.currentCycle >= state.specialReadyAt &&
+            (f.specialBeside || !besideSide(npc, target))
+        if (specialAllowed && target is Player && npc.world.random(f.specialOneIn - 1) == 0) {
+            state.specialReadyAt = npc.world.currentCycle + f.specialCooldown
             val options = mutableListOf("barrage")
             if (!target.timers.has(TELEBLOCK_TIMER)) options += "teleblock"
             if (f.god == MageArenaII.God.SARADOMIN) options += "wave"
@@ -267,12 +322,20 @@ object MageArenaIIEncounter {
         // Recorded: the hit lands a tick after the cast; the god-spell graphic on a hit, the splash (85) on a miss.
         target.graphic(Graphic(if (land) gfx(f.castGfx) else 85, if (land) 0 else 124, 30))
         if (target is Player) target.playSound(if (land) f.castSound else 227, delay = 30)
-        hit(npc, target, CombatClass.MAGIC, f.magicMax, delay = 1, landed = land)
-        if (land && f.drain != null && target is Player) {
-            val level = target.skills.getCurrentLevel(f.drain)
-            target.skills.setCurrentLevel(f.drain, max(0, level - (1 + level * 5 / 100)))
-            f.drainMessage?.let { target.message(it) }
+        val damage = hit(npc, target, CombatClass.MAGIC, f.magicMax, delay = 1, landed = land)
+        if (damage > 0 && f.drain != null && target is Player && npc.world.random(DRAIN_ONE_IN - 1) == 0) {
+            drainTo95(target, f.drain, f.drainMessage)
         }
+    }
+
+    /** Kronos magicAttack postDamage: down to (int)(base * 0.95), never a further drain once there. Returns the levels drained. */
+    fun drainTo95(target: Player, skill: Int, message: String?): Int {
+        val floor = target.skills.getMaxLevel(skill) * DRAIN_FLOOR_PERCENT / 100
+        val drain = target.skills.getCurrentLevel(skill) - floor
+        if (drain <= 0) return 0
+        target.skills.setCurrentLevel(skill, floor)
+        message?.let { target.message(it) }
+        return drain
     }
 
     private fun barrage(npc: Npc, target: Player) {
@@ -364,7 +427,7 @@ object MageArenaIIEncounter {
                 wait(HEAL_EVERY_TICKS)
                 if (!ball.isSpawned() || !ball.isAlive() || !npc.isAlive()) break
                 MageArenaAssets.spotanim(HEAL_PROJ)?.let { ball.world.spawn(ball.createProjectile(npc.getCentreTile(), it, ProjectileType.MAGIC)) }
-                npc.setCurrentLifepoints(minOf(npc.getMaximumLifepoints(), npc.getCurrentLifepoints() + 5))
+                npc.setCurrentLifepoints(minOf(npc.getMaximumLifepoints(), npc.getCurrentLifepoints() + HEAL_AMOUNT))
             }
             state.healers.remove(ball)
         }

@@ -220,6 +220,7 @@ object RangedCombatStrategy : CombatStrategy {
          */
         var ammoDropAction: ((PawnHit).() -> Unit) = {}
         var boltAmmoId: Int? = null
+        var venatorPrimaryEnd = 0
 
         // Dark bow: arrows available before the first arrow is used (a second arrow only fires when at least two were equipped).
         val darkBowArrows = if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id in Bows.DARK_BOWS) RangedAmmo.fired(pawn)?.item?.amount ?: 0 else 0
@@ -270,7 +271,9 @@ object RangedCombatStrategy : CombatStrategy {
                 gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.sound(12648)?.let { pawn.playSound(it); pawn.soundToBystanders(it) }
             } else if (ammoProjectile != null && venator) {
                 pawn.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_ARROW_LAUNCH, ammoProjectile.drawback?.height ?: 96)
-                world.spawn(pawn.createProjectile(target, gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_ARROW_TRAVEL, ammoProjectile.type))
+                val primary = pawn.createProjectile(target, gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_ARROW_TRAVEL, ammoProjectile.type)
+                venatorPrimaryEnd = primary.lifespan
+                world.spawn(primary)
             } else if (ammoProjectile != null) {
                 val projectile = pawn.createProjectile(target, ammoProjectile.gfx, ammoProjectile.type)
                 ammoProjectile.drawback?.let { drawback -> pawn.graphic(drawback) }
@@ -353,10 +356,17 @@ object RangedCombatStrategy : CombatStrategy {
                     ?.takeIf { gg.rsmod.plugins.content.items.osrs.CrystalEquipment.isCrystalBow(it) }
                     ?.let { world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it).attackAudio }
                     ?.takeIf { it > 0 }
-            if (sequenceSilent && pawn.hasWeaponType(WeaponType.BOW)) shot(crystalSound ?: Sfx.SHORTBOW) // bow sound
+            // VENATOR-SCHOT-GELUID: the Venator bow fires with OSRS 6797 (scimgg coreAudioRules.ts:812-813), not the shortbow cue.
+            val venatorSound = gg.rsmod.plugins.content.items.osrs.OsrsSfx.VENATOR_BOW_ATTACK
+                .takeIf { pawn.getEquipment(EquipmentType.WEAPON)?.id == Items.VENATOR_BOW }
+            // ECLIPSE-SPECIAL-GELUID (18-12): OSRS packet captures (donor scimgg src/audio/coreAudioRules.ts:63+755-756) - the Eclipse atlatl
+            // (29000) sends 2699 on every attack (2384/2384 in the inferno captures), whatever its weapon class.
+            val atlatl = pawn.getEquipment(EquipmentType.WEAPON)?.id == Items.ECLIPSE_ATLATL
+            if (atlatl) shot(gg.rsmod.plugins.content.items.osrs.MoonSets.ATLATL_ATTACK_SOUND)
+            if (sequenceSilent && !atlatl && pawn.hasWeaponType(WeaponType.BOW)) shot(venatorSound ?: crystalSound ?: Sfx.SHORTBOW) // bow sound
             // OSRS throws a chinchompa with chinchompa_attack 359 (xrsps weapon table); 361 chinchompa_hit is the damage sound.
             if (sequenceSilent && pawn.hasWeaponType(WeaponType.CHINCHOMPA)) shot(Sfx.CHINCHOMPA_ATTACK)
-            if (sequenceSilent && pawn.hasWeaponType(WeaponType.THROWN)) {
+            if (sequenceSilent && !atlatl && pawn.hasWeaponType(WeaponType.THROWN)) {
                 // OSRS per-weapon thrown sounds (Jagex names, gameval sound table; xrsps weapon data): darts "dart" 2696, knives
                 // "throwingknife" 2707, thrownaxes and the rest "thrown" 2708 - the same ids in this 667 cache.
                 val thrownId = pawn.getEquipment(EquipmentType.WEAPON)?.id
@@ -564,8 +574,23 @@ object RangedCombatStrategy : CombatStrategy {
                     )
                 if (options.isEmpty()) return@repeat
                 val next = options[world.random(options.size - 1)]
-                // ADAPTED_TO_667: crystal bow arrow graphic for the ricochet (OSRS ARROW_VENATOR01_* not imported).
-                world.spawn(from.createProjectile(next, 249, ProjectileType.ARROW))
+                // VENATOR-RICOCHET-AV/01 (scimgg ricochet.ts + playerEffectDescriptors.ts): OSRS hop projectile 2007, sent on the shot
+                // tick, leaving as the previous projectile lands and flying 15 cycles; its ricochet sound plays now (launch tick).
+                val venatorBow = gg.rsmod.plugins.content.items.osrs.VenatorBow
+                val hopStart = venatorBow.ricochetStartCycles(venatorPrimaryEnd, it)
+                world.spawn(
+                    from.createProjectile(
+                        target = next,
+                        gfx = gg.rsmod.plugins.content.items.osrs.OsrsGfx.VENATOR_RICOCHET,
+                        startHeight = venatorBow.RICOCHET_HEIGHT,
+                        endHeight = venatorBow.RICOCHET_HEIGHT,
+                        angle = venatorBow.RICOCHET_ANGLE,
+                        steepness = venatorBow.RICOCHET_PROGRESS,
+                        delay = hopStart,
+                        lifespan = hopStart + venatorBow.RICOCHET_FLIGHT_CYCLES,
+                    ),
+                )
+                venatorBow.RICOCHET_SOUNDS[it].let { sound -> pawn.playSound(sound); pawn.soundToBystanders(sound) }
                 delay += getHitDelay(from.getCentreTile(), next.getCentreTile())
                 val bounceMaxHit = gg.rsmod.plugins.content.items.osrs.VenatorBow.bounceMaxHit(maxHit)
                 val bounceAccuracy = formula.getAccuracy(pawn, next)

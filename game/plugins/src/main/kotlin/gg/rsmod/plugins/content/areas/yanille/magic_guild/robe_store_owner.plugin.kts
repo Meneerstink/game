@@ -12,11 +12,11 @@ create_shop(
     containsSamples = false,
 ) {
     var index = 0
-    items[index++] = ShopItem(Items.MYSTIC_HAT, 1, false, 15000, 3000)
-    items[index++] = ShopItem(Items.MYSTIC_ROBE_TOP, 1, false, 120000, 4500)
-    items[index++] = ShopItem(Items.MYSTIC_ROBE_BOTTOM, 1, false, 80000, 3000)
-    items[index++] = ShopItem(Items.MYSTIC_GLOVES, 1, false, 10000, 1500)
-    items[index] = ShopItem(Items.MYSTIC_BOOTS, 1, false, 10000, 1500)
+    items[index++] = ShopItem(Items.MYSTIC_HAT, 1000, false, 15000, 3000)
+    items[index++] = ShopItem(Items.MYSTIC_ROBE_TOP, 1000, false, 120000, 4500)
+    items[index++] = ShopItem(Items.MYSTIC_ROBE_BOTTOM, 1000, false, 80000, 3000)
+    items[index++] = ShopItem(Items.MYSTIC_GLOVES, 1000, false, 10000, 1500)
+    items[index] = ShopItem(Items.MYSTIC_BOOTS, 1000, false, 10000, 1500)
 }
 
 on_npc_option(Npcs.ROBE_STORE_OWNER, "trade") {

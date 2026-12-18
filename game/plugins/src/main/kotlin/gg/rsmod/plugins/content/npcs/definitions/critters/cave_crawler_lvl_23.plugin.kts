@@ -21,31 +21,34 @@ val table = DropTableFactory
 val caveCrawler =
     table.build {
         main {
+            // DROPS-OSRS-DIFF-REST2 (18-12): OSRS Wiki 'Cave crawler' x/128. The 667 Vial of water 13 / Coins 3 (5) / Coins 8 (3) lines
+            // were the Wiki Energy potion(3) 13, Energy potion(4) 5 and Vial of water 3; Nature rune 3, Earth rune 9, herb table 23
+            // (Wiki Grimy guam 1/22.3), nothing 28.
             total(total = 128)
 
             obj(Items.BRONZE_BOOTS, slots = 1)
 
-            obj(Items.NATURE_RUNE, quantity = world.random(3..4), slots = 6)
+            obj(Items.NATURE_RUNE, quantity = 3, slots = 6)
             obj(Items.FIRE_RUNE, quantity = 12, slots = 5)
-            obj(Items.EARTH_RUNE, quantity = 12, slots = 2)
+            obj(Items.EARTH_RUNE, quantity = 9, slots = 2)
 
             table(Seeds.allotmentSeedTable, slots = 26)
-            table(Herbs.minorHerbTable, slots = 22)
+            table(Herbs.minorHerbTable, slots = 23)
 
-            obj(Items.VIAL_OF_WATER, slots = 13)
+            obj(Items.ENERGY_POTION_3, slots = 13)
+            obj(Items.ENERGY_POTION_4, slots = 5)
             obj(Items.WHITE_BERRIES, slots = 5)
+            obj(Items.VIAL_OF_WATER, slots = 3)
             obj(Items.UNICORN_HORN_DUST, slots = 2)
             obj(Items.EYE_OF_NEWT, slots = 1)
             obj(Items.RED_SPIDERS_EGGS, slots = 1)
             obj(Items.LIMPWURT_ROOT, slots = 1)
             obj(Items.SNAPE_GRASS, slots = 1)
 
-            obj(Items.COINS_995, quantity = 3, slots = 5)
-            obj(Items.COINS_995, quantity = 8, slots = 3)
             obj(Items.COINS_995, quantity = 29, slots = 3)
             obj(Items.COINS_995, quantity = 10, slots = 1)
 
-            nothing(slots = 29)
+            nothing(slots = 28)
 
             table(Gems.gemTable, slots = 1)
         }

@@ -60,6 +60,16 @@ object CoxRooms {
         byRaid.remove(raid.id)?.forEach { it.close() }
     }
 
+    /**
+     * RAID-REWARDS-OPTIES/06+15: the raid-wide line when a mini-boss dies (OSRS Wiki 'Chambers of Xeric': "Whenever a mini-boss is
+     * killed, a broadcast will go out to player as to who obtained its drops"). Text and colour taken over from Zenyte
+     * import-source/donors/github-2811/kurdowns_RSPS-NEAR-REALITY/near-reality-server-main/core/src/main/java/com/zenyte/game/content/
+     * chambersofxeric/npc/RaidNPC.java:101-102 (announce), SmallMuttadile.java:169, LargeMuttadile.java:283, Raid.java:327-330
+     * (sendGlobalMessage = every raider, Colour.RS_PINK "FC02E7").
+     */
+    fun suppliesMessage(bossName: String, killerName: String): String =
+        "<col=fc02e7>As the $bossName is slain, supplies are dropped for $killerName.</col>"
+
     /** Prayer blocks (Vasa's special, the Olm's Lightning): username -> (until cycle, refusal line). Read by ActivityRestrictions PRAYER. */
     private val prayerBlocks = ConcurrentHashMap<String, Pair<Int, String>>()
 

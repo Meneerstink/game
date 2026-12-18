@@ -7,7 +7,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Gems
+import gg.rsmod.plugins.content.drops.global.Rare
 
 /**
  * Kalphite Queen - see `KalphiteQueenCombatScript.kt` for combat-stat sourcing and the front/back
@@ -54,31 +54,37 @@ val drops =
             obj(Items.BIG_BONES)
         }
 
-        // Consumables (OSRS Wiki: 1/9 each). Dark crab, Super combat potion(2) and
-        // Superantipoison(2) are not present anywhere in this cache's items.yml (checked directly,
-        // not guessed) so are omitted rather than substituted with an unsourced id.
+        // Consumables (OSRS Wiki: 1/9 each). DROPS-OSRS-DIFF-REST2 (18-12): Dark crab, Super combat potion(2) and Superantipoison(2)
+        // are in the cache now (23882, 23163, 183) - the table was total(6), which made every other consumable 1/6.
         table("Consumables") {
-            total(6)
+            total(9)
             obj(Items.MONKFISH, quantity = 3, slots = 1)
             obj(Items.SHARK, quantity = 2, slots = 1)
+            obj(Items.DARK_CRAB, quantity = 2, slots = 1)
             obj(Items.SARADOMIN_BREW_4, quantity = 1, slots = 1)
             obj(Items.PRAYER_POTION_4, quantity = 2, slots = 1)
             obj(Items.SUPER_RESTORE_4, quantity = 1, slots = 1)
+            obj(Items.SUPER_COMBAT_POTION_2, quantity = 1, slots = 1)
             obj(Items.RANGING_POTION_3, quantity = 1, slots = 1)
+            obj(Items.SUPER_ANTIPOISON_2, quantity = 1, slots = 1)
         }
 
-        // Main table, OSRS Wiki rates converted to their own stated /126 denominator.
+        // Main table = OSRS Wiki 'Kalphite Queen' x/126. DROPS-OSRS-DIFF-REST2 (18-12): Rune knife(p++), Grimy ranarr weed and
+        // Weapon poison(++) were missing, Runite bar is noted, and the 1/126 slot is the rare drop table (Wiki: Coins 3000 1/768 =
+        // 1/126 x 168/1024, Nature rune 67 1/5,376, Uncut sapphire 1/3,225.6 via its gem slot) instead of 3/126 gem table + 4 nothing.
         main {
             total(126)
             obj(Items.BATTLESTAFF_NOTED, quantity = 10, slots = 5)
             obj(Items.RUNE_CHAINBODY, quantity = 1, slots = 4)
             obj(Items.RED_DHIDE_BODY, quantity = 1, slots = 4)
+            obj(Items.RUNE_KNIFE_P_5667, quantity = 25, slots = 4)
             obj(Items.LAVA_BATTLESTAFF, quantity = 1, slots = 2)
             obj(Items.DEATH_RUNE, quantity = 150, slots = 6)
             obj(Items.BLOOD_RUNE, quantity = 100, slots = 6)
             obj(Items.MITHRIL_ARROW, quantity = 500, slots = 5)
             obj(Items.RUNE_ARROW, quantity = 250, slots = 3)
             obj(Items.GRIMY_TOADFLAX_NOTED, quantity = 25, slots = 2)
+            obj(Items.GRIMY_RANARR_NOTED, quantity = 25, slots = 2)
             obj(Items.GRIMY_SNAPDRAGON_NOTED, quantity = 25, slots = 2)
             obj(Items.GRIMY_TORSTOL_NOTED, quantity = 25, slots = 2)
             obj(Items.TORSTOL_SEED, quantity = 2, slots = 4)
@@ -86,7 +92,7 @@ val drops =
             obj(Items.PAPAYA_TREE_SEED, quantity = 2, slots = 3)
             obj(Items.PALM_TREE_SEED, quantity = 2, slots = 3)
             obj(Items.MAGIC_SEED, quantity = 2, slots = 3)
-            obj(Items.RUNE_BAR, quantity = 3, slots = 5)
+            obj(Items.RUNE_BAR_NOTED, quantity = 3, slots = 5)
             obj(Items.BUCKET_OF_SAND_NOTED, quantity = 100, slots = 4)
             obj(Items.GOLD_ORE_NOTED, quantity = 250, slots = 4)
             obj(Items.MAGIC_LOGS_NOTED, quantity = 60, slots = 4)
@@ -97,11 +103,10 @@ val drops =
             obj(Items.POTATO_CACTUS_NOTED, quantity = 100, slots = 8)
             obj(Items.COINS_995, quantityRange = 15000..20000, slots = 5)
             obj(Items.GRAPES_NOTED, quantity = 100, slots = 5)
+            obj(Items.WEAPON_POISON_NOTED_5941, quantity = 5, slots = 5)
             obj(Items.CACTUS_SPINE_NOTED, quantity = 10, slots = 3)
 
-            table(Gems.gemTable, slots = 3)
-
-            nothing(4)
+            table(Rare.rareTable, slots = 1)
         }
 
         // Rare Drop Table - the same shared, unchanged-since-classic mechanic every other boss in

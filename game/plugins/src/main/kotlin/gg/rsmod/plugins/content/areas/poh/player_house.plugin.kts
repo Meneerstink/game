@@ -207,7 +207,7 @@ on_timer(PohServant.TRIP_TIMER) {
 // Mounted amulet of glory: the four glory destinations (amulet_of_glory.plugin.kts), never runs out of charges.
 private val GLORY_DESTINATIONS =
     listOf(
-        Tile(3086, 3503, 0), // Edgeville
+        Tile(3087, 3496, 0), // Edgeville
         Tile(2917, 3175, 0), // Karamja
         Tile(3104, 3249, 0), // Draynor Village
         Tile(3293, 3162, 0), // Al Kharid
