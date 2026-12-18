@@ -445,6 +445,47 @@ class BulkNpcDropTablesTests {
         assertEquals(shape(347), shape(371), "mourner 371")
     }
 
+    @Test
+    fun `TzHaar Hur Xil Ket and Giant lobster match the OSRS Wiki kill table`() {
+        // DROPS-OSRS-DIFF-REST2 kopje 7 (18-12): OSRS Wiki kill tables (dropsline 16-12). TzHaar-Hur = the level-74 kill block only
+        // (the 182/195 Tokkul block is its pickpocket table, which had been mixed in: gems 4-11x too often); Xil Tokkul 1-32 72/128
+        // (ours 1-59 1/8); Ket 'Level 149' had no Tokkul at all. Giant lobster Dead sea slug 1/128 (ours 1/64).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun mainSlots(npc: Int, item: Int): Int {
+            val main = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().first { it.name == "main" }
+            var previous = 0
+            var slots = 0
+            main.entries.forEach { e ->
+                val id =
+                    when (val d = e.drop) {
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> d.item.id
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop -> d.item.id
+                        else -> -1
+                    }
+                if (id == item) slots += e.index - previous
+                previous = e.index
+            }
+            return slots
+        }
+        val m = BulkNpcDropTables.MAIN_SCALE
+        for (npc in listOf(2600, 2601, 2602, 2603, 7767, 7768, 7769)) {
+            assertEquals(50000 * m, mainSlots(npc, 6529), "tzhaar-hur $npc tokkul 64/128")
+            assertEquals(6250 * m, mainSlots(npc, 1931), "tzhaar-hur $npc pot 8/128")
+            assertEquals(781 * m, mainSlots(npc, 1623), "tzhaar-hur $npc sapphire 16/2048")
+            assertEquals(49 * m, mainSlots(npc, 1617), "tzhaar-hur $npc diamond 1/2048")
+        }
+        for (npc in 2605..2609) {
+            assertEquals(56250 * m, mainSlots(npc, 6529), "tzhaar-xil $npc tokkul 72/128")
+            assertEquals(195 * m, mainSlots(npc, 1617), "tzhaar-xil $npc diamond 1/512")
+            assertEquals(293 * m, mainSlots(npc, 6568), "tzhaar-xil $npc obsidian cape 6/2048")
+        }
+        for (npc in listOf(2611, 2614, 2615, 2616)) {
+            assertEquals(31250 * m, mainSlots(npc, 6529), "tzhaar-ket $npc tokkul 160/512")
+            assertEquals(1562 * m, mainSlots(npc, 1621), "tzhaar-ket $npc emerald 8/512")
+        }
+        assertEquals(781 * m, mainSlots(1693, 9683), "giant lobster dead sea slug 1/128")
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
