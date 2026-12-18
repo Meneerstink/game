@@ -60,7 +60,8 @@ import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
 object PhotoStudio {
     const val PLAYER_OPTION = "Photo bot"
     const val PLAYER_OPTION_INDEX = 8
-    private const val MAX_ACTORS = 7
+    /** FOTOSTUDIO-DMM-DRUKTE (owner 10-12: 'liefst 22 bots'): a busy DMM screen. */
+    const val MAX_ACTORS = 22
     private const val RANGE = 15
     val upkeepTimer = TimerKey(persistenceKey = "photo_actor_upkeep")
     private val OWNER = AttributeKey<Player>()
@@ -82,7 +83,15 @@ object PhotoStudio {
     const val SAVE_SLOTS = 5
     /** FOTOBOTS 05-12 (owner 'Live, alleen voor mij'): on the live world only the owner's own accounts may direct photo bots. */
     private val LIVE_DIRECTORS = setOf("anudd", "anudd2", "anudd22")
-    private val names = listOf("Ashen Vale", "Mire Rowan", "Rook Ember", "Vera Flint", "Iris Gale", "Kestrel Oak", "Sable Wren")
+    private val names = PhotoCrowd.NAMES
+    /** FOTOSTUDIO-DMM-DRUKTE: the bot's gear tier + budget ("void:mid"), shown in the panel and kept in a saved scene. */
+    private val TIER = AttributeKey<String>()
+    /** Where an idle bot strolls around (its spawn or placed tile). */
+    private val ANCHOR = AttributeKey<Tile>()
+    /** Set by the bot's own Stop button: auto-attack leaves this bot alone until it gets a new order. */
+    private val HOLD = AttributeKey<Boolean>()
+    private const val AUTO_RADIUS = 8
+    private const val STROLL_RADIUS = 4
     private val slots = EquipmentType.values
 
     internal class Scene(val director: Player) {
@@ -94,6 +103,10 @@ object PhotoStudio {
         var targeting: Client? = null
         /** Owner 05-12: a bot that dies leaves the scene after its death animation (off = it stands up again). */
         var despawnOnDeath = true
+        /** FOTOSTUDIO-DMM-DRUKTE: idle bots pick a random monster nearby by themselves. */
+        var autoFight = false
+        /** FOTOSTUDIO-DMM-DRUKTE: idle bots stroll around their spot. */
+        var roam = false
 
         val remaining: Int get() = MAX_ACTORS - actors.size
 
@@ -221,8 +234,39 @@ object PhotoStudio {
         if (ownerOf(actor) == null || !actor.isOnline) return
         if (shouldEat(actor)) Foods.eat(actor, Food.SHARK)
         actor.attr[FOLLOWER]?.let { npc -> if (actor.world.npcs.contains(npc) && actor.isAlive()) Familiar.follow(actor, npc) }
+        (actor as? Client)?.let { crowd(it) }
         actor.timers[upkeepTimer] = 1
     }
+
+    /** FOTOSTUDIO-DMM-DRUKTE: a busy world - idle bots attack a random monster or stroll (every 5 ticks, staggered per bot). */
+    private fun crowd(actor: Client) {
+        val director = ownerOf(actor) ?: return
+        val scene = director.attr[SCENE] ?: return
+        if (!scene.autoFight && !scene.roam) return
+        if ((actor.world.currentCycle + actor.index) % 5 != 0 || !PhotoCrowd.idle(actor) || !near(director, actor)) return
+        if (scene.autoFight && actor.attr[HOLD] != true) {
+            val target = PhotoCrowd.randomTarget(actor, AUTO_RADIUS, { npc ->
+                (npc.owner == null || npc.owner === director) && near(director, npc) &&
+                    scene.actors.count { it.attr[ORDER] === npc } < 2
+            })
+            if (target != null) {
+                actor.attr.remove(PAUSED)
+                actor.attr[ORDER] = target
+                if (Combat.canEngage(actor, target)) {
+                    actor.attack(target)
+                    return
+                }
+                actor.attr.remove(ORDER)
+            }
+        }
+        if (scene.roam && actor.world.random(3) == 0) {
+            val anchor = actor.attr[ANCHOR] ?: actor.tile.also { actor.attr[ANCHOR] = it }
+            PhotoCrowd.strollTile(actor, anchor, STROLL_RADIUS, { canStand(director, it) && sameMap(director, it) })?.let { actor.walkTo(it) }
+        }
+    }
+
+    private fun sameMap(player: Player, tile: Tile): Boolean =
+        player.world.instanceAllocator.getMap(player.tile) === player.world.instanceAllocator.getMap(tile)
 
     fun isDirectedAttack(attacker: Pawn, target: Pawn): Boolean =
         ownerOf(attacker) != null && canAttack(attacker, target)
@@ -262,7 +306,32 @@ object PhotoStudio {
         when (action) {
             "spawn" -> {
                 val want = (args.getOrNull(1)?.toIntOrNull() ?: 1).coerceIn(1, MAX_ACTORS)
-                spawn(player, scene, minOf(want, scene.remaining))
+                // FOTOSTUDIO-DMM-DRUKTE: "spawn <n> <tier|mix> <budget|mix>"; without a tier the old gear presets.
+                spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2), args.getOrNull(3))
+            }
+            "crowd" -> crowdUp(player, scene)
+            "autofight" -> {
+                scene.autoFight = args.getOrNull(1) != "off"
+                if (scene.autoFight) scene.actors.forEach { it.attr.remove(HOLD) }
+                player.message(if (scene.autoFight) "Auto attack on: idle photo bots pick a random monster nearby." else "Auto attack off.")
+                pushRoster(scene)
+            }
+            "roam" -> {
+                scene.roam = args.getOrNull(1) != "off"
+                scene.actors.forEach { it.attr[ANCHOR] = it.tile }
+                player.message(if (scene.roam) "Walk around on: idle photo bots stroll near their spot." else "Walk around off.")
+                pushRoster(scene)
+            }
+            "skullsall" -> {
+                val random = args.getOrNull(1) == "random"
+                scene.actors.forEach { setSkull(it, if (random) PhotoCrowd.randomSkull() else "off") }
+                player.message(if (random) "Random DMM skulls on every photo bot." else "Skulls back to normal.")
+                pushRoster(scene)
+            }
+            "regearall" -> {
+                scene.actors.forEach { applyTier(it, args.getOrNull(1), args.getOrNull(2)) }
+                player.message("New gear for every photo bot.")
+                pushRoster(scene)
             }
             "placeall" -> {
                 scene.placeQueue.clear()
@@ -271,7 +340,13 @@ object PhotoStudio {
             }
             "bring" -> bring(player, scene)
             "faceall" -> scene.actors.forEach { stopFight(it); it.faceTile(player.tile) }
-            "stopall" -> { scene.actors.forEach { stopFight(it) }; player.message("All photo bots stopped.") }
+            "stopall" -> {
+                scene.autoFight = false
+                scene.roam = false
+                scene.actors.forEach { stopFight(it) }
+                player.message("All photo bots stopped (auto attack and walking off).")
+                pushRoster(scene)
+            }
             "clear" -> scene.actors.toList().forEach { remove(scene, it) }
             "roster" -> pushRoster(scene)
             "deaths" -> {
@@ -303,8 +378,9 @@ object PhotoStudio {
                         player.message("Click where you want ${actor.username} to stand.")
                     }
                     "face" -> { stopFight(actor); actor.faceTile(player.tile) }
-                    "stop" -> { stopFight(actor); player.message("${actor.username} stopped.") }
+                    "stop" -> { stopFight(actor); actor.attr[HOLD] = true; player.message("${actor.username} stopped.") }
                     "remove" -> remove(scene, actor)
+                    "tier" -> applyTier(actor, rest.getOrNull(1), rest.getOrNull(2))
                     "copy" -> {
                         slots.forEach { slot -> actor.equipment[slot.id] = player.equipment[slot.id]?.let(::Item) }
                         refreshGear(actor)
@@ -406,6 +482,7 @@ object PhotoStudio {
         scene.placing = null
         stopFight(actor)
         actor.teleportTo(tile)
+        actor.attr[ANCHOR] = tile
         actor.attr.remove(PAUSED)
         actor.faceTile(player.tile)
         player.message("${actor.username} placed.")
@@ -466,7 +543,7 @@ object PhotoStudio {
     private suspend fun QueueTask.spawnMenu(player: Player, scene: Scene) {
         val room = scene.remaining
         if (room == 0) {
-            player.message("The scene already has seven photo bots.")
+            player.message("The scene already has $MAX_ACTORS photo bots.")
             return
         }
         val pick = options(*(1..room).map { "Spawn $it" }.toTypedArray(), title = "How many photo bots?")
@@ -474,12 +551,13 @@ object PhotoStudio {
         spawn(player, scene, pick)
     }
 
-    private fun spawn(player: Player, scene: Scene, pick: Int) {
+    private fun spawn(player: Player, scene: Scene, pick: Int, tierKey: String? = null, budgetKey: String? = null, spread: Boolean = false) {
         if (pick <= 0) {
-            player.message("The scene already has seven photo bots.")
+            player.message("The scene already has $MAX_ACTORS photo bots.")
             return
         }
-        val positions = availableTiles(player).filter { tile -> scene.actors.none { it.tile == tile } }
+        val positions = availableTiles(player, if (spread) 6 else 3).filter { tile -> scene.actors.none { it.tile == tile } }
+            .let { if (spread) it.shuffled() else it }
         val used = player.world.players.entries.filterNotNull().map { it.username.lowercase() }.toMutableSet()
         repeat(pick) { offset ->
             val index = scene.actors.size
@@ -494,19 +572,24 @@ object PhotoStudio {
                 it.appearance = appearance.copy(looks = appearance.looks.copyOf(), colors = appearance.colors.copyOf())
             }
             scene.add(actor)
-            val kit = GearPresets.ALL.filter { it.worn.isNotEmpty() }.getOrNull(index)
-            if (kit != null) GearPresets.apply(actor, kit)
+            if (tierKey != null) {
+                applyTier(actor, tierKey, budgetKey)
+            } else {
+                val kit = GearPresets.ALL.filter { it.worn.isNotEmpty() }.getOrNull(index % 7)
+                if (kit != null) GearPresets.apply(actor, kit)
+            }
             actor.teleportTo(tile)
+            actor.attr[ANCHOR] = tile
             actor.faceTile(player.tile)
         }
         pushRoster(scene)
         player.message("$pick photo bot(s) ready.")
     }
 
-    private fun availableTiles(player: Player): List<Tile> {
+    private fun availableTiles(player: Player, radius: Int = 3): List<Tile> {
         val origin = player.tile
         val map = player.world.instanceAllocator.getMap(origin)
-        return (-2..2).flatMap { x -> (-2..2).map { z -> origin.transform(x, z, 0) } }
+        return (-radius..radius).flatMap { x -> (-radius..radius).map { z -> origin.transform(x, z, 0) } }
             .filter { it != origin && player.world.instanceAllocator.getMap(it) === map && canStand(player, it) }
             .sortedWith(compareBy({ it.getDistance(origin) }, { it.x }, { it.z }))
     }
@@ -521,6 +604,7 @@ object PhotoStudio {
         scene.actors.forEachIndexed { index, actor ->
             stopFight(actor)
             actor.teleportTo(nearby.getOrElse(index) { origin })
+            actor.attr[ANCHOR] = actor.tile
             actor.attr.remove(PAUSED)
             actor.faceTile(origin)
         }
@@ -601,6 +685,7 @@ object PhotoStudio {
         if (actor.getCombatTarget() === target) return
         stopFight(actor)
         actor.attr.remove(PAUSED)
+        actor.attr.remove(HOLD)
         if (target is Player) target.attr.remove(PAUSED)
         actor.attr[ORDER] = target
         if (!Combat.canEngage(actor, target)) {
@@ -760,7 +845,8 @@ object PhotoStudio {
         val defs = scene.director.world.definitions
         // Scene row: despawnOnDeath (1/0). Bot row: index:name:hp:maxhp:eatBelow:weapon:god:skull:keys:follower.
         // Gear row (one per worn slot): index:slot:item name.
-        ClientHud.send(scene.director, "photoroster|${if (scene.despawnOnDeath) 1 else 0}")
+        // FOTOSTUDIO-DMM-DRUKTE: scene row = despawnOnDeath:autoFight:roam (an older client reads only the first field).
+        ClientHud.send(scene.director, "photoroster|${if (scene.despawnOnDeath) 1 else 0}:${if (scene.autoFight) 1 else 0}:${if (scene.roam) 1 else 0}")
         fun clean(text: String, max: Int) = text.replace(Regex("[:;|]"), " ").take(max)
         scene.actors.forEach { a ->
             val weapon = clean(a.equipment[EquipmentType.WEAPON.id]?.getName(defs) ?: "Unarmed", 40)
@@ -768,7 +854,7 @@ object PhotoStudio {
             ClientHud.send(scene.director,
                 "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:" +
                     "${a.attr[EAT_BELOW] ?: 0}:$weapon:${if (a.hitModifier != null) 1 else 0}:${a.attr[SKULL] ?: "off"}:" +
-                    "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower")
+                    "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower:${tierLabel(a)}:${a.combatLevel}")
             slots.forEachIndexed { i, slot ->
                 a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
             }
@@ -809,6 +895,44 @@ object PhotoStudio {
         player.attr[SCENE]?.let { pushRoster(it) }
     }
 
+    // ---- DMM crowd (FOTOSTUDIO-DMM-DRUKTE) ------------------------------------------------------------------------------------
+
+    /** Levels + a random kit of [tierKey]/[budgetKey] ("mix" or null = weighted random, like a busy DMM world). */
+    internal fun applyTier(actor: Client, tierKey: String?, budgetKey: String?) {
+        if (!actor.isOnline) return
+        val tier = PhotoCrowd.pickTier(tierKey)
+        val budget = PhotoCrowd.pickBudget(budgetKey)
+        setTierLevels(actor, tier, budget.key)
+        PhotoCrowd.wear(actor, PhotoCrowd.kitFor(tier, budget))
+        refreshGear(actor)
+    }
+
+    private fun setTierLevels(actor: Client, tier: PhotoCrowd.Tier, budgetKey: String?) {
+        PhotoCrowd.applyLevels(actor, tier)
+        actor.attr[TIER] = tier.key + ":" + (PhotoCrowd.budget(budgetKey)?.key ?: "mid")
+        actor.attr[EAT_BELOW] = actor.skills.getMaxLevel(Skills.CONSTITUTION) / 2
+        actor.addBlock(UpdateBlockType.APPEARANCE)
+    }
+
+    private fun tierLabel(actor: Player): String {
+        val t = actor.attr[TIER]?.split(':') ?: return ""
+        val tier = PhotoCrowd.tier(t.getOrNull(0)) ?: return ""
+        return tier.label + " " + (PhotoCrowd.budget(t.getOrNull(1))?.label ?: "")
+    }
+
+    /** One click: fill the scene to [MAX_ACTORS] mixed DMM players spread around you, random skulls, auto attack + walking on. */
+    private fun crowdUp(player: Player, scene: Scene) {
+        val added = scene.remaining
+        if (added > 0) spawn(player, scene, added, "mix", "mix", spread = true)
+        scene.actors.forEach { setSkull(it, PhotoCrowd.randomSkull()) }
+        scene.autoFight = true
+        scene.roam = true
+        scene.despawnOnDeath = false
+        scene.actors.forEach { it.attr.remove(HOLD); it.attr[ANCHOR] = it.tile }
+        player.message("Busy DMM world: ${scene.actors.size} photo bots, random skulls, auto attack and walking on (dead bots stand up again).")
+        pushRoster(scene)
+    }
+
     // ---- saving a scene (owner 05-12 'en saven van de instellingen') --------------------------------------------------------
     // One file per director and slot: data/photostudio/<name>-<slot>.txt, a line per bot:
     // dx|dz|gear (id x amount per slot, '-' empty)|overhead|skull|keys|eatBelow|follower npc|god.
@@ -827,7 +951,7 @@ object PhotoStudio {
             val gear = slots.joinToString(",") { s -> a.equipment[s.id]?.let { "${it.id}x${it.amount}" } ?: "-" }
             listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
                 a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
-                if (a.hitModifier != null) 1 else 0).joinToString("|")
+                if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-").joinToString("|")
         }
         val file = sceneFile(player, slot)
         try {
@@ -853,6 +977,7 @@ object PhotoStudio {
         }
         scene.actors.toList().forEach { remove(scene, it) }
         spawn(player, scene, lines.size)
+        scene.actors.forEach { it.attr.remove(TIER) }
         scene.actors.zip(lines).forEach { (actor, line) -> runCatching { applySaved(player, actor, line) } }
         pushRoster(scene)
         player.message("Scene $slot loaded: ${scene.actors.size} photo bot(s).")
@@ -873,6 +998,7 @@ object PhotoStudio {
         setEatBelow(actor, f[6].toInt())
         setFollower(actor, f[7].toInt())
         setGod(actor, f.getOrNull(8) == "1")
+        f.getOrNull(9)?.split(':')?.let { t -> PhotoCrowd.tier(t.getOrNull(0))?.let { tier -> setTierLevels(actor, tier, t.getOrNull(1)) } }
         val tile = player.tile.transform(f[0].toInt(), f[1].toInt(), 0)
         if (player.world.instanceAllocator.getMap(tile) === player.world.instanceAllocator.getMap(player.tile) && canStand(player, tile)) {
             actor.teleportTo(tile)

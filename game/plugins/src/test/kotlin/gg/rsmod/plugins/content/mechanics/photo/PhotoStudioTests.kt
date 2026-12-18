@@ -20,10 +20,10 @@ import kotlin.test.assertTrue
 
 class PhotoStudioTests {
     @Test
-    fun `seven actors fit and removal clears placement and frees a slot`() {
+    fun `twenty-two actors fit and removal clears placement and frees a slot`() {
         val scene = PhotoStudio.Scene(client())
-        val cast = List(8) { client() }
-        cast.take(7).forEach { assertTrue(scene.add(it)) }
+        val cast = List(PhotoStudio.MAX_ACTORS + 1) { client() }
+        cast.take(PhotoStudio.MAX_ACTORS).forEach { assertTrue(scene.add(it)) }
         assertFalse(scene.add(cast.last()))
         scene.placing = cast.first()
 
@@ -32,7 +32,22 @@ class PhotoStudioTests {
         assertNull(scene.placing)
         verify(exactly = 1) { cast.first().handleLogout() }
         assertTrue(scene.add(cast.last()))
-        assertEquals(7, scene.actors.size)
+        assertEquals(PhotoStudio.MAX_ACTORS, scene.actors.size)
+    }
+
+    @Test
+    fun `FOTOSTUDIO-DMM-DRUKTE every tier has cheap mid and high gear and 22 names`() {
+        assertEquals(22, PhotoStudio.MAX_ACTORS)
+        assertEquals(PhotoStudio.MAX_ACTORS, PhotoCrowd.NAMES.distinct().size)
+        PhotoCrowd.Tier.values().forEach { tier ->
+            PhotoCrowd.Budget.values().forEach { budget -> assertTrue(PhotoCrowd.KITS.getValue(tier).getValue(budget).isNotEmpty(), "$tier $budget") }
+        }
+        assertEquals(listOf(1, 20, 42, 70, 99), PhotoCrowd.Tier.values().map { it.defence })
+        val random = kotlin.random.Random(7)
+        val tiers = List(500) { PhotoCrowd.pickTier("mix", random) }.toSet()
+        assertEquals(PhotoCrowd.Tier.values().toSet(), tiers)
+        assertSame(PhotoCrowd.Tier.VOID, PhotoCrowd.pickTier("void"))
+        assertSame(PhotoCrowd.Budget.HIGH, PhotoCrowd.pickBudget("high"))
     }
 
     @Test
