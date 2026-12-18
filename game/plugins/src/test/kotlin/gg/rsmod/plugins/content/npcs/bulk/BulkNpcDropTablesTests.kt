@@ -237,6 +237,11 @@ class BulkNpcDropTablesTests {
             assertEquals(Math.round(15 * u).toInt() * m, mainSlots(npc, 995), "killerwatt $npc coins = 15/139")
             assertEquals(Math.round(29 * u).toInt() * m, mainSlots(npc, 3008), "killerwatt $npc energy potion(4) = 29/139")
         }
+        // OSRS Wiki 'Mouse' (dropsline 16-12): Cheese (1985) 1/4, Coins 12-131 3/4; ours was 1/8 + 1/8 and 3/4 nothing.
+        for (npc in listOf(5994, 5995)) {
+            assertEquals(25000 * m, mainSlots(npc, 1985), "mouse $npc cheese = 1/4")
+            assertEquals(75000 * m, mainSlots(npc, 995), "mouse $npc coins = 3/4")
+        }
     }
 
     companion object {
