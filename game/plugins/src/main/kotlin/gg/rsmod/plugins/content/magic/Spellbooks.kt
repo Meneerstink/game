@@ -20,6 +20,7 @@ import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
  */
 object Spellbooks {
     const val SWITCH_ANIM = 645
+    const val SWITCH_SOUND = Sfx.LUNAR_CHANGE_SPELLBOOK
 
     fun requiredLevel(book: Spellbook): Int =
         when (book) {
@@ -86,8 +87,10 @@ object Spellbooks {
             player.message("You need a Magic level of at least $level in order to do this.")
             return false
         }
-        // 2009scape MagicAltarListener.swapSpellBook: the sound plays after the gates, right before the pray animation.
-        player.playSound(Sfx.PRAYER_RECHARGE)
+        // GELUID-SPELLBOOK-1812 (owner 18-12 'verkeerd geluid haal de juiste uit donors'): not the altar recharge 2674 any more but
+        // the OSRS book-change sound LUNAR_CHANGE_SPELLBOOK 3613 (reference/runelite/gameval/SoundEffectID.java:3619), after the
+        // gates, right before the pray animation.
+        player.playSound(SWITCH_SOUND)
         player.animate(SWITCH_ANIM)
         player.switchSpellbook(book)
         player.message(if (ancientDrain) "You feel a strange drain upon your memory..." else activationMessage(book))

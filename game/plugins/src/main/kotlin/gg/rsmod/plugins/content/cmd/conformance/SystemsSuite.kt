@@ -518,7 +518,7 @@ object SystemsSuite : Conformance.Suite {
     /**
      * A24 (owner 2026-10-10 "altar of occult in poh maakt geen geluid"): the bot clicks the Altar of the Occult in its own
      * house the way the client does (multiloc 62924, the slot of the book's option on the variant it sees) and every switch
-     * sends sound 2674 exactly once - 2009scape MagicAltarListener.swapSpellBook `playAudio(PRAYER_RECHARGE_2674)`.
+     * sends sound 3613 exactly once (GELUID-SPELLBOOK-1812: OSRS LUNAR_CHANGE_SPELLBOOK, was 2674).
      */
     private suspend fun QueueTask.occultAltarSound(
         run: Conformance.Run,
@@ -555,12 +555,12 @@ object SystemsSuite : Conformance.Suite {
             val c0 = run.world.currentCycle
             if (slot in 1..5) Bots.inject(a, opLocAt(slot, house.OCCULT_ALTAR, altar.tile))
             repeat(12) { wait(1) }
-            val sounds = run.recording.of("HA", "msg").filter { it.cycle >= c0 && it.text.startsWith("SynthSoundMessage(sound=${Sfx.PRAYER_RECHARGE},") }
+            val sounds = run.recording.of("HA", "msg").filter { it.cycle >= c0 && it.text.startsWith("SynthSoundMessage(sound=${Spellbooks.SWITCH_SOUND},") }
             run.check(
                 "poh",
-                "occult altar $current -> $target (option $slot): book + sound 2674 once",
+                "occult altar $current -> $target (option $slot): book + sound 3613 once",
                 "${a.getSpellbook()} sounds=${sounds.size}",
-                "2009scape MagicAltarListener: PRAYER_RECHARGE_2674" to "$target sounds=1",
+                "OSRS LUNAR_CHANGE_SPELLBOOK 3613 (GELUID-SPELLBOOK-1812)" to "$target sounds=1",
             )
         }
     }
