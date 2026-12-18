@@ -1,0 +1,39 @@
+package gg.rsmod.plugins.content.skills.thieving.pickpocketing
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * DONORS-HERCONTROLE-ALLES-1712 (systeemkaart SKILLS): stun damage when caught pickpocketing, OSRS Wiki "Pickpocketing"
+ * table (damage column) and Zenyte PocketData (min/max damage), hitpoints x10 on this server (Man 1 hp = 10).
+ * Rogue was 2 (0.2 hp) and Menaphite Thug 40; Hero is left out (Project Rebalance changed it, see HERC-THIEVING-REBALANCE).
+ */
+class PickpocketStunDamageTests {
+    private val osrs =
+        mapOf(
+            PickpocketTarget.ManWoman to 1..1,
+            PickpocketTarget.Farmer to 1..1,
+            PickpocketTarget.FemaleHamMember to 1..3,
+            PickpocketTarget.MaleHamMember to 1..3,
+            PickpocketTarget.Warrior to 2..2,
+            PickpocketTarget.Rogue to 2..2,
+            PickpocketTarget.CaveGoblin to 1..1,
+            PickpocketTarget.MasterFarmer to 3..3,
+            PickpocketTarget.Guard to 2..2,
+            PickpocketTarget.FremennikCitizen to 2..2,
+            PickpocketTarget.DesertBandit to 3..3,
+            PickpocketTarget.KnightOfArdougne to 3..3,
+            PickpocketTarget.YanilleWatchman to 3..3,
+            PickpocketTarget.MenaphiteThug to 5..5,
+            PickpocketTarget.Paladin to 3..3,
+            PickpocketTarget.Gnome to 1..1,
+            PickpocketTarget.Elf to 5..5,
+        )
+
+    @Test
+    fun `stun damage matches the OSRS pickpocketing table in tenths of hitpoints`() {
+        osrs.forEach { (target, hp) ->
+            assertEquals(hp.first * 10..hp.last * 10, target.damage, "${target.name} stun damage")
+        }
+    }
+}

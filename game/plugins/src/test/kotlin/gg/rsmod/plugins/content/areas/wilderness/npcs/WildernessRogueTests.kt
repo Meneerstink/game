@@ -18,7 +18,7 @@ class WildernessRogueTests : WildernessNpcContractTests(listOf(187, 15097)) {
         kotlin.test.assertTrue(gg.rsmod.plugins.content.skills.thieving.pickpocketing.PickpocketTarget.values().none { 15096 in it.objectIds || 15097 in it.objectIds })
         kotlin.test.assertEquals(32,target.level)
         kotlin.test.assertEquals(36.5,target.xp)
-        kotlin.test.assertEquals(2..2,target.damage)
+        kotlin.test.assertEquals(20..20,target.damage) // OSRS stun damage 2 = 20 here (hitpoints x10)
         kotlin.test.assertEquals(8,target.stunnedTicks)
         kotlin.test.assertEquals(257211,gg.rsmod.plugins.content.skills.summoning.SkillingPets.PICKPOCKET[target])
         val f = WildernessNpcTestSupport.Fixture()
