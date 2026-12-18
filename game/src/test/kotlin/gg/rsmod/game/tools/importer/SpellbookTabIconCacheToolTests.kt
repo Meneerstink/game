@@ -23,11 +23,8 @@ class SpellbookTabIconCacheToolTests {
         val (resizable, resizableModes) = icons.getValue(746 to 30)
         assertEquals(listOf(239, 1, 33, 36, 17940), listOf(resizable.x, resizable.y, resizable.w, resizable.h, resizable.sprite()))
         assertEquals(2 to 2, resizableModes)
-        // Deadman / Quests / Diaries tab inside 1171: 18x18 centred in the 46/46/45 wide tabs, on the old 26x24 area (y 2..26)
-        assertEquals(listOf(14, 5, 18, 18, 18200), icons.getValue(1171 to 5).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
-        assertEquals(listOf(14, 5, 18, 18, 18201), icons.getValue(1171 to 13).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
-        assertEquals(listOf(13, 5, 18, 18, 18202), icons.getValue(1171 to 17).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
-        assertEquals(null, icons[1171 to 9], "Drops & Collection Log has no OSRS original and stays")
+        // DMM-TAB-BENDE-1812: the 1171 tab icons are DeadmanJournalTabsCacheTool's now.
+        assertEquals(emptyList(), icons.keys.filter { it.first == 1171 })
     }
 
     @Test

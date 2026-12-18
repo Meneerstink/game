@@ -15,8 +15,8 @@ import java.io.File
  *    and the icon box 548:145 / 746:30 becomes the OSRS 33x36 box, placed like the Deadman tab icon 548:141 / 746:26 (2 px left
  *    of its 30x37 button, top 0 / 1) four buttons (4 x 30 px) further.
  *  - Deadman tab (1171, the four tabs inside): the OSRS side_journal tab icons (Joshua-F osrs-dumps interface/side_journal.if3
- *    tab_icon_N): Deadman 3611 and Quests 835 byte for byte into [JOURNAL_SPRITE_BASE]..; the Diaries gem 9220 is already OSRS
- *    836. Each gets an 18x18 box centred on the old 26x24 icon area. Drops & Collection Log has no OSRS original and stays.
+ *    tab_icon_N): Deadman 3611 and Quests 835 byte for byte into [JOURNAL_SPRITE_BASE]..; the Diaries gem is OSRS 836 (18202).
+ *    The 1171 components themselves are written by [DeadmanJournalTabsCacheTool] (DMM-TAB-BENDE-1812).
  *  - Friends 905, Clan Chat (friends chat) 904, Account 1709 and the Deadman tab 4815 are already the OSRS sprites pixel for pixel
  *    (probe work/claude-scripts/probes/tabicoon_gelijk.py, 18-12): untouched.
  *
@@ -63,20 +63,14 @@ object SpellbookTabIconCacheTool {
     private const val SET_GRAPHIC = 2105
     private const val PUSH = ClientScriptEditor.PUSH_CONSTANT_INT
 
-    /** Journal tab icon box: centred in the tab width, on the old 26x24 icon area that starts at y 2. */
-    fun journalIcon(comp: Int, tabWidth: Int, sprite: Int, label: String) =
-        BottomTabRowTool.Icon(N108InterfaceImportTool.CONTAINER, comp, (tabWidth - JOURNAL_ICON) / 2, 2 + (24 - JOURNAL_ICON) / 2,
-            JOURNAL_ICON, JOURNAL_ICON, { sprite }, label)
-
-    /** Icon component -> new box and sprite, with the x/y modes the component must have. */
+    /**
+     * Icon component -> new box and sprite, with the x/y modes the component must have. DMM-TAB-BENDE-1812: the 1171 journal tab
+     * icons are no longer patched here - [DeadmanJournalTabsCacheTool] writes the whole tab row (OSRS side_journal layout).
+     */
     val ICONS: List<Pair<BottomTabRowTool.Icon, Pair<Int, Int>>> by lazy {
-        val q = N108InterfaceImportTool.Q
         listOf(
             BottomTabRowTool.Icon(548, FIXED_ICON, FIXED_DEADMAN_X + 4 * BUTTON_STRIDE, 0, TAB_W, TAB_H, { STANDARD_SPRITE }, "Magic (fixed)") to (0 to 0),
             BottomTabRowTool.Icon(746, RESIZABLE_ICON, RESIZABLE_DEADMAN_X - 4 * BUTTON_STRIDE, 1, TAB_W, TAB_H, { STANDARD_SPRITE }, "Magic (resizable)") to (2 to 2),
-            journalIcon(q.tab(0) + 3, q.TAB_W[0], DEADMAN_JOURNAL_SPRITE, "Deadman (journal)") to (0 to 0),
-            journalIcon(q.tab(2) + 3, q.TAB_W[2], QUESTS_JOURNAL_SPRITE, "Quests (journal)") to (0 to 0),
-            journalIcon(q.tab(3) + 3, q.TAB_W[3], DIARY_SPRITE, "Achievement Diaries (journal)") to (0 to 0),
         )
     }
 
