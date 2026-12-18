@@ -207,6 +207,10 @@ class BulkNpcDropTablesTests {
         assertEquals(setOf(25836), ids(built(6210).first { it.name == "guaranteed" }).toSet(), "gwd hellhound vile ashes")
         // Wiki 'Ice Queen' (Ice gloves, Always) + Darkan-727 drops/ice_queen.json + Void-634 ice_queens_lair.drops.toml: 795 dropped nothing.
         assertEquals(setOf(1580), ids(built(795).first { it.name == "guaranteed" }).toSet(), "ice queen ice gloves")
+        // Wiki 'Skeleton' (every variant: Bones, Always) + oldschooljs Skeleton.ts .every("Bones"): these spawned rows dropped none.
+        for (npc in listOf(1471, 2036, 2037, 5381, 5385, 5386, 5422)) {
+            assertEquals(setOf(526), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "skeleton $npc bones")
+        }
         // Donor oldschooljs Waterfiend.ts .oneIn(3000, "Mist battlestaff"): its own roll (a tertiary), not in main.
         assertTrue(built(5361).any { it.name?.startsWith("tertiary") == true && 23751 in ids(it) }, "waterfiend mist battlestaff roll")
     }
