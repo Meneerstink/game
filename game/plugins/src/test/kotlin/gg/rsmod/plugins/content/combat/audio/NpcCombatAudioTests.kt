@@ -187,6 +187,24 @@ class NpcCombatAudioTests {
         every { it.deathAnimation } returns death
     }
 
+    /**
+     * BOSSES-BARROWS-GWD/21: Bree (6252) and Zakl'n Gritch (6206) shot silently (attack: []). Donor Zenyte godwars/npcs
+     * Bree.java:31 SoundEffect(3841, 10, 0) and ZaklNGritch.java:26 SoundEffect(3874, 10, 0), sent at the npc with radius 10.
+     * OSRS synths 3841/3874 differ from our 667 ones, so batch gwd-minion-attack-sfx imports them as 11127/11128.
+     * Their attack animations (7009, 7033) carry no audible frame sound, so the table cue is not skipped.
+     */
+    @Test
+    fun `bree and zakln gritch shoot with the Zenyte God Wars attack sounds`() {
+        loadReal()
+        assertEquals(listOf(Triple(11127, 10, "npc")), NpcCombatAudio.rowFor(6252)!!.attack.map { Triple(it.id, it.radius, it.on) })
+        assertEquals(listOf(Triple(11128, 10, "npc")), NpcCombatAudio.rowFor(6206)!!.attack.map { Triple(it.id, it.radius, it.on) })
+        listOf(7009, 7033).forEach { anim ->
+            assertTrue(definitions.getNullable(AnimDef::class.java, anim)?.hasAudibleFrameSounds != true, "anim $anim has frame sounds")
+        }
+        val tool = File("../src/main/kotlin/gg/rsmod/game/tools/importer/OsrsFxImportTool.kt").readText()
+        assertTrue("\"gwd-minion-attack-sfx\" to listOf(3841, 3874)" in tool)
+    }
+
     /** BOSSES-BARROWS-GWD 21: Tstanon Karlak (greater demon, animation 64) had no row and swung silently. */
     @Test
     fun `tstanon karlak sounds like the greater demons`() {

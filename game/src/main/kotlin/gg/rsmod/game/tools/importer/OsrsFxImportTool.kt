@@ -532,6 +532,10 @@ object OsrsFxImportTool {
             // VENATOR-SCHOT-GELUID: the Venator bow shot = gameval SoundEffectID SOTN_MUSPAH_VENATOR_BOW_FIRE_07 6797 (scimgg
             // coreAudioRules.ts:73 + 812-813 VENATOR_BOW_ATTACK on every shot, 124/124 OSRS recordings; OSRS Wiki Venator bow, Sound effects).
             "venator-shot-sfx" to listOf(6797),
+            // BOSSES-BARROWS-GWD/21: attack sounds of the GWD minions Bree and Zakl'n Gritch (donor Zenyte godwars/npcs Bree.java:31
+            // SoundEffect(3841, 10, 0) = GODWARS_AXE_THROW, ZaklNGritch.java:26 SoundEffect(3874, 10, 0) = GODWARS_ARMADYL_RANGED).
+            // Our 667 synths 3841/3874 hold other bytes than OSRS cache 2686 (probes/synth_zelfde.py), so they are imported.
+            "gwd-minion-attack-sfx" to listOf(3841, 3874),
             // PROJECT48 SIGILS: gameval SoundEffectID DMM_LAST_RECALL_TELE_REAPPEAR 5064 .. DMM_GUARDIAN_WING_RETREAT 5094 (attune 5078,
             // deattune 5066, activate 5069, combat activation 5074, no longer active 5090, cooldown finish 5092, Rampage, Guardian).
             "sigil-fx" to (5064..5094).toList(),

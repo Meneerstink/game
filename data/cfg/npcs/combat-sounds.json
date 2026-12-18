@@ -26475,7 +26475,14 @@
   "name": "Zakl'n Gritch",
   "void_key": "zakln_gritch",
   "combat_def": "zakln_gritch",
-  "attack": [],
+  "attack": [
+   {
+    "id": 11128,
+    "radius": 10,
+    "delay": 0,
+    "on": "npc"
+   }
+  ],
   "attack_blocked": null,
   "defend": 404,
   "death": 403
@@ -27025,7 +27032,14 @@
   "name": "Bree",
   "void_key": "bree",
   "combat_def": "bree",
-  "attack": [],
+  "attack": [
+   {
+    "id": 11127,
+    "radius": 10,
+    "delay": 0,
+    "on": "npc"
+   }
+  ],
   "attack_blocked": null,
   "defend": 3866,
   "death": 3827
