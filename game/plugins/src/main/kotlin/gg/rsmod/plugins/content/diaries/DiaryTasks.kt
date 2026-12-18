@@ -325,7 +325,8 @@ object DiaryTasks {
         t(W, Tier.EASY, 4, "Complete a lap of the Gnome agility course.", Ev("lap:35609"))
         t(W, Tier.EASY, 5, "Chop some logs in the Gnome Stronghold.", Gain(s("Logs"), GNOME), osrs = "Score a goal in a Gnomeball match.")
         t(W, Tier.EASY, 6, "Catch a Crimson swift.", Ev("hunt:crimson swift"), "Hunter 9", osrs = "Claim any Chompy bird hat from Rantz.")
-        t(W, Tier.EASY, 7, "Travel to the Void Knights' Outpost.", Tele(PEST_ISLAND))
+        // PC-DIARY-DUBBEL-1712: OSRS task = the Minigame teleport only (Wiki Western Provinces Diary easy 7); arriving back from a game is not it.
+        t(W, Tier.EASY, 7, "Teleport to Pest Control using the Minigame teleports.", Ev("minigame_tele:pest control"))
         t(W, Tier.EASY, 8, "Collect a swamp toad at the Gnome Stronghold.", Gain(s("Swamp toad"), GNOME))
         t(W, Tier.EASY, 9, "Have Brimstail teleport you to the Essence Mine.", Tele(ESSENCE_MINE, from = GNOME))
         t(W, Tier.EASY, 10, "Fletch an Oak Shortbow in the Gnome Stronghold.", Gain(s("Oak shortbow (u)", "Oak shortbow"), GNOME), "Fletching 20")

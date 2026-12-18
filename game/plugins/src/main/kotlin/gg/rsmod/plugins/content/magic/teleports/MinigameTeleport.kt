@@ -73,6 +73,7 @@ object MinigameTeleport {
                 player.moveTo(landing)
                 HomeTeleportSequence.arrivalSound(player, landing)
                 SpellbookSwap.onSpellCast(player, spell.uniqueId)
+                gg.rsmod.plugins.content.diaries.Diaries.event(player, "minigame_tele:${destination.name.lowercase()}") // PC-DIARY-DUBBEL-1712 Western easy 7
             }
         }
     }
