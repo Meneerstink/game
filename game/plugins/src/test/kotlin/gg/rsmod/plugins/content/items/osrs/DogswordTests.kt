@@ -67,4 +67,25 @@ class DogswordTests {
             assertTrue("graphic(2113)" !in text, "no Armadyl godsword special gfx")
         }
     }
+
+    /** DOGSWORD-SACRIFICE-TICKS: the target gets 8 world ticks to escape (Zenyte SpecialAttack.java:1137-1164), not 7. */
+    @Test
+    fun `the blood sacrifice resolves eight world ticks after the special`() {
+        assertEquals(9, Dogsword.SACRIFICE_QUEUE_WAIT)
+        val script = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/dogsword.plugin.kts").readText()
+        assertTrue("wait(Dogsword.SACRIFICE_QUEUE_WAIT)" in script && "wait(Dogsword.MARK_TICKS)" !in script)
+        val set = gg.rsmod.game.model.queue.impl.WorldQueueTaskSet()
+        var resolvedOnTick = -1
+        var tick = 0
+        // tick 0 = the special: the world queue is created by the player's attack, then the world cycle of that same tick runs.
+        set.queue(Any(), kotlinx.coroutines.Dispatchers.Unconfined, gg.rsmod.game.model.queue.TaskPriority.STANDARD, block = {
+            wait(Dogsword.SACRIFICE_QUEUE_WAIT)
+            resolvedOnTick = tick
+        })
+        while (tick <= 12 && resolvedOnTick < 0) {
+            set.cycle()
+            if (resolvedOnTick < 0) tick++
+        }
+        assertEquals(Dogsword.MARK_TICKS, resolvedOnTick, "OSRS/Zenyte: 8 ticks to escape, not 7")
+    }
 }

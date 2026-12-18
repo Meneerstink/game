@@ -68,7 +68,7 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     // Ancient: the mark (PvP: 15 damage, heal up to 10) - the target glows red while marked (DONATOR-WAPENS-CHECK/13).
     gg.rsmod.plugins.content.items.osrs.AncientGodsword.markTint(victim)
     attacker.world.queue {
-        wait(Dogsword.MARK_TICKS)
+        wait(Dogsword.SACRIFICE_QUEUE_WAIT)
         if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
         if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= Dogsword.ESCAPE_DISTANCE) return@queue
         val before = victim.getCurrentLifepoints()
