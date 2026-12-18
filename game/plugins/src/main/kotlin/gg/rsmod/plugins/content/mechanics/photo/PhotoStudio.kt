@@ -110,8 +110,11 @@ object PhotoStudio {
         val placeQueue = ArrayDeque<Client>()
         /** The bot whose next target is the npc or bot the director clicks in the game. */
         var targeting: Client? = null
-        /** Owner 05-12: a bot that dies leaves the scene after its death animation (off = it stands up again). */
-        var despawnOnDeath = true
+        /**
+         * Owner 05-12: a bot that dies leaves the scene after its death animation (off = it stands up again).
+         * FOTOTOOL2-1812 (owner 'soms verdwijnen bots zomaar'): off by default - a bot killed by a monster stood in a busy scene and vanished.
+         */
+        var despawnOnDeath = false
         /** FOTOSTUDIO-DMM-DRUKTE: idle bots pick a random monster nearby by themselves. */
         var autoFight = false
         /** FOTOSTUDIO-DMM-DRUKTE: idle bots stroll around their spot. */
@@ -324,7 +327,7 @@ object PhotoStudio {
                 spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2), args.getOrNull(3))
             }
             "crowd" -> crowdUp(player, scene)
-            // FOTOTOOL-BOTVARIATIE-1812: "random <n> [tier] [budget]" = n bots, each its own gear, look, follower, overhead and keys.
+            // FOTOTOOL-BOTVARIATIE-1812: "random <n> [tier] [budget]" = n bots, each its own gear, look, follower and overhead (no keys since FOTOTOOL2-1812).
             "random" -> {
                 val want = (args.getOrNull(1)?.toIntOrNull() ?: 5).coerceIn(1, MAX_ACTORS)
                 spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2) ?: "mix", args.getOrNull(3) ?: "mix", spread = true)
@@ -365,7 +368,20 @@ object PhotoStudio {
                 if (scene.actors.isEmpty()) player.message("Spawn a photo bot first.") else placeNext(player, scene)
             }
             "bring" -> bring(player, scene)
-            "faceall" -> scene.actors.forEach { stopFight(it); it.faceTile(player.tile) }
+            // FOTOTOOL2-1812 (owner 'alle bots hetzelfde prayen'): "prayall <book 0-2> <pick 0-4>" (-1 = off) = one overhead on every bot.
+            "prayall" -> {
+                val book = args.getOrNull(1)?.toIntOrNull() ?: -1
+                val pick = args.getOrNull(2)?.toIntOrNull() ?: -1
+                scene.actors.forEach { setOverhead(it, book, pick) }
+                player.message(if (book < 0) "Every photo bot turned its overhead off." else "Every photo bot now prays the same overhead.")
+                pushRoster(scene)
+            }
+            // FOTOTOOL2-1812 (owner 'mij zelf teleporteren naar elke boss, met vinkje bring all bots'): "boss <key> [bring]".
+            "boss" -> {
+                val key = args.getOrNull(1) ?: return
+                if (!PhotoBosses.teleport(player, key)) { player.message("That boss room could not be opened."); return }
+                if (args.getOrNull(2) == "bring" && scene.actors.isNotEmpty()) player.world.queue { wait(2); bring(player, scene) }
+            }
             "stopall" -> {
                 scene.autoFight = false
                 scene.roam = false
@@ -462,6 +478,7 @@ object PhotoStudio {
                         val text = rest.drop(1).joinToString(" ").replace(Regex("[|<>]"), "").trim().take(80)
                         if (text.isNotEmpty()) actor.forceChat(text)
                     }
+                    "rename" -> rename(player, actor, rest.drop(1).joinToString(" "))
                 }
                 pushRoster(scene)
             }
@@ -1055,7 +1072,7 @@ object PhotoStudio {
 
     /**
      * FOTOTOOL-BOTVARIATIE-1812 (owner 'elke bot andere gear andere follower andere prayer aan juiste skullkleur en meer variatie'):
-     * a tier kit, a look, often a pet or familiar, often an overhead, sometimes loot keys; the skull is the real one of the gear.
+     * a tier kit, a look, often a pet or familiar, often an overhead, no loot keys; the skull is the real one of the gear.
      */
     internal fun randomize(actor: Client, tierKey: String?, budgetKey: String?) {
         if (!actor.isOnline) return
@@ -1063,7 +1080,8 @@ object PhotoStudio {
         randomLook(actor)
         applyTier(actor, tierKey, budgetKey)
         setSkull(actor, "off")
-        setKeys(actor, if (rnd.nextInt(100) < 25) 1 + rnd.nextInt(3) else 0)
+        // FOTOTOOL2-1812 (owner 'random knop die geen sleutels boven hoofden doet'): random bots carry no loot keys.
+        setKeys(actor, 0)
         when (rnd.nextInt(100)) {
             in 0 until 30 -> Pets.allVariants().map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
             in 30 until 50 -> SummoningPouchData.values.map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
@@ -1144,9 +1162,9 @@ object PhotoStudio {
         try {
             file.parentFile.mkdirs()
             file.writeText(lines.joinToString("\n") + "\n")
-            player.message("Scene $slot saved: ${lines.size} photo bot(s) with their gear, overheads, skulls, keys, followers and places.")
+            player.message("Save slot $slot: ${lines.size} photo bot(s) saved with their names, gear, overheads, skulls, keys, followers and places.")
         } catch (e: java.io.IOException) {
-            player.message("Scene $slot could not be saved.")
+            player.message("Save slot $slot could not be saved.")
         }
     }
 
@@ -1159,15 +1177,18 @@ object PhotoStudio {
             emptyList()
         }
         if (lines.isEmpty()) {
-            player.message("Scene $slot is empty: save a scene there first.")
+            player.message("Save slot $slot is empty: press Save bots there first.")
             return
         }
         scene.actors.toList().forEach { remove(scene, it) }
         spawn(player, scene, lines.size, dress = false)
         scene.actors.forEach { it.attr.remove(TIER) }
-        scene.actors.zip(lines).forEach { (actor, line) -> runCatching { applySaved(player, actor, line) } }
+        scene.actors.zip(lines).forEach { (actor, line) ->
+            runCatching { applySaved(player, actor, line) }
+            line.split('|').getOrNull(11)?.takeIf { it.isNotBlank() }?.let { rename(player, actor, it, quiet = true) }
+        }
         pushRoster(scene)
-        player.message("Scene $slot loaded: ${scene.actors.size} photo bot(s).")
+        player.message("Save slot $slot loaded: ${scene.actors.size} photo bot(s).")
     }
 
     /**
@@ -1182,6 +1203,34 @@ object PhotoStudio {
         return listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
             a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
             if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-", look, a.username.replace(Regex("[|]"), ""), levels).joinToString("|")
+    }
+
+    /** FOTOTOOL2-1812 (owner 'bots kun je niet hernoemen en saven'): 1-12 letters, digits, spaces, '-' or '_', not used by anyone online. */
+    internal fun cleanName(raw: String): String? {
+        val name = raw.replace(Regex("[^A-Za-z0-9 _-]"), "").replace(Regex("\\s+"), " ").trim().take(12).trim()
+        return name.takeIf { it.isNotEmpty() && it.any { c -> c.isLetter() } }
+    }
+
+    private fun rename(player: Player, actor: Client, raw: String, quiet: Boolean = false): Boolean {
+        val name = cleanName(raw)
+        if (name == null) {
+            if (!quiet) player.message("Use 1-12 letters, digits or spaces for a bot name.")
+            return false
+        }
+        if (name.equals(actor.username, ignoreCase = true)) {
+            actor.username = name
+            actor.addBlock(UpdateBlockType.APPEARANCE)
+            return true
+        }
+        if (player.world.players.entries.filterNotNull().any { it !== actor && it.username.equals(name, ignoreCase = true) }) {
+            if (!quiet) player.message("Someone online is already called $name.")
+            return false
+        }
+        val old = actor.username
+        actor.username = name
+        actor.addBlock(UpdateBlockType.APPEARANCE)
+        if (!quiet) player.message("$old is now called $name. Save bots (or Save bot) keeps the name.")
+        return true
     }
 
     private val COMBAT_SKILLS = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.RANGED, Skills.MAGIC, Skills.PRAYER)

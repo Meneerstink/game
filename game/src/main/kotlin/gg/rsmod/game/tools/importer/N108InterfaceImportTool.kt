@@ -16,7 +16,7 @@ import javax.imageio.ImageIO
  * 667 sprites from [SPRITE_BASE] in the order of `manifest.json` (sorted by name); the server reads the same order from that
  * manifest ([spriteId]). Text is drawn by the game (p11 / p12 / b12, the fonts the designs' RuneLite TTFs copy). The geometry below
  * is the designs' pixel positions: windows 500 x 322 (fixed-mode main screen), the quest tab pane 190 x 261 with its panel box
- * 184 x 233 at (3, 27) - the HTML pane minus its 1 px border.
+ * 184 x 238 at (3, 22) - the HTML pane minus its 1 px border (owner 18-12: 5 px less empty space above the tabs).
  *
  * Interfaces (the server fills and moves everything):
  *  - [CONTAINER] 1171 the tab row and the panel box; [QUESTS] 1173, [DEADMAN] 1172, [TASKS] 1174, [DROPS_LOG] 1182 the four panels;
@@ -444,14 +444,22 @@ object N108InterfaceImportTool {
          */
         val TAB_X = intArrayOf(1, 49, 96, 144)
         val TAB_W = intArrayOf(46, 45, 46, 45)
-        const val TAB_Y = 3
-        const val TAB_H = 24
+        /**
+         * Owner 18-12 23:3x (screenshot with a red line: 'daar zit iets teveel lege ruimte tussen'): no empty band above the tabs any
+         * more - the tabs start 1 px below the pane top and are exactly the 21 px pieces; the box frame moved up 5 px (pane sprite
+         * [DeadmanJournalTabsCacheTool.PANE], the box 5 px taller).
+         */
+        const val TAB_Y = 1
+        const val TAB_H = 21
         /** The tabs_short pieces: 21 high at the tab's bottom. */
         const val PIECE_H = 21
         /** side_journal tab_icon_N: 18 x 18, x abs_centre, y 1 abs_bottom. */
         const val ICON = 18
         fun iconX(w: Int) = (w - ICON) / 2
         const val ICON_Y = TAB_H - ICON - 1
+        /** The box (the frame of the pane sprite) right under the tabs, down to the old bottom (260). */
+        const val BOX_Y = TAB_Y + TAB_H
+        const val BOX_H = 260 - BOX_Y
         /**
          * DIARIES-OSRS D2 (owner 27-11, ontwerp v4): left to right Deadman, Drops & Collection Log, Quests, Achievement Diaries (the
          * green gem); Deadman Tasks moved to the gameframe Tasks tab (1056). N288 design A3: the Deadman tab carries the DMM skull.
@@ -466,20 +474,28 @@ object N108InterfaceImportTool {
         )
 
         fun tab(i: Int) = TAB_FIRST + i * TAB_STRIDE
+
+        /**
+         * Owner 18-12 23:3x ('ik wil de dmm tab helemaal rechts: Drops en collection log > quest tab > Diary tab > dmm tab'): the place
+         * (0 = left) of tab i (Deadman, Drops, Quests, Diaries). The components and their ids stay the same, only x / width move.
+         */
+        val PLACE = intArrayOf(3, 0, 1, 2)
+        fun x(i: Int) = TAB_X[PLACE[i]]
+        fun w(i: Int) = TAB_W[PLACE[i]]
     }
 
     fun container(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
         b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
-        b.g(Q.BG, 0, 0, 0, "qt_pane")
+        b.add(Comp(Q.BG, TYPE_GRAPHIC, 0, 0, DeadmanJournalTabsCacheTool.PANE_W, DeadmanJournalTabsCacheTool.PANE_H, 0, graphic = DeadmanJournalTabsCacheTool.PANE))
         val pieceY = Q.TAB_H - Q.PIECE_H
         for (i in 0 until 4) {
             val base = Q.tab(i)
-            val w = Q.TAB_W[i]
+            val w = Q.w(i)
             val off = (CONTAINER shl 16) or (base + 1)
             b.add(
                 Comp(
-                    base, TYPE_LAYER, Q.TAB_X[i], Q.TAB_Y, w, Q.TAB_H, 0,
+                    base, TYPE_LAYER, Q.x(i), Q.TAB_Y, w, Q.TAB_H, 0,
                     ops = listOf(Q.TOOLTIPS[i]),
                     onMouseOver = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.tabHover(w)),
                     onMouseLeave = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.tabOff(w)),
@@ -489,7 +505,7 @@ object N108InterfaceImportTool {
             b.add(Comp(base + 2, TYPE_GRAPHIC, 0, pieceY, w, Q.PIECE_H, base, hidden = true, graphic = DeadmanJournalTabsCacheTool.tabOn(w)))
             b.add(Comp(base + 3, TYPE_GRAPHIC, Q.iconX(w), Q.ICON_Y, Q.ICON, Q.ICON, base, graphic = Q.ICONS[i]))
         }
-        b.layer(Q.BOX, 3, 27, 184, 233, 0)
+        b.layer(Q.BOX, 3, Q.BOX_Y, 184, Q.BOX_H, 0)
         return b.done(Q.COUNT)
     }
 

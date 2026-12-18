@@ -99,6 +99,17 @@ class PhotoStudioTests {
         assertEquals(listOf(0, 10, 18, 26, 33, 36, 42), appearance.looks.toList())
     }
 
+    @Test
+    fun `FOTOTOOL2-1812 bot names are cleaned to 12 safe characters and every boss has a key`() {
+        assertEquals("Zezima", PhotoStudio.cleanName("  Zezima  "))
+        assertEquals("Bad Name", PhotoStudio.cleanName("Bad|<Name>"))
+        assertEquals("Abcdefghijkl", PhotoStudio.cleanName("Abcdefghijklmnop"))
+        assertNull(PhotoStudio.cleanName("|||"))
+        assertNull(PhotoStudio.cleanName("1234"))
+        assertEquals(PhotoBosses.ALL.size, PhotoBosses.ALL.map { it.key }.distinct().size)
+        assertTrue(PhotoBosses.ALL.map { it.key }.containsAll(listOf("bandos", "armadyl", "saradomin", "zamorak", "nex", "corp", "kq", "olm", "wardens")))
+    }
+
     private fun client(): Client = mockk<Client>(relaxed = true).also { client ->
         every { client.attr } returns AttributeMap()
         every { client.timers } returns TimerMap()
