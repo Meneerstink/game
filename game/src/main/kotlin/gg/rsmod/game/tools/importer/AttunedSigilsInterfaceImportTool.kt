@@ -64,7 +64,7 @@ object AttunedSigilsInterfaceImportTool {
      * SIGIL-1OP1-OSRS (owner 18-12 'ja 1 op 1 overnemen', his picture = OSRS newspost 2023-08-16 SigilInterface.png): component ids and
      * pixels of OSRS interface 719 deadman_sigils, from the OSRS source (import-source/donors/github-2811/Joshua-F_osrs-dumps rev 243:
      * deadman_sigils.if3, [proc,deadman_sigils_draw|buildoffer|buildslot|applysize]). OSRS builds the rows with cc_create; this cache
-     * has them as fixed components that the server places ([gg.rsmod.plugins...AttunedSigilsUi]).
+     * has them as fixed components that the server places (the plugins module's AttunedSigilsUi).
      *
      * Frame: steelborder "Attuned Sigils" 504 wide, height 320..parent-8 (the server sets it). Top, only while the free sigil can be
      * claimed: a thinbox with "First, choose a free sigil:" and the three free choices (item icon, "Combat: Sigil of X", the effect text,
@@ -263,7 +263,6 @@ object AttunedSigilsInterfaceImportTool {
         }
         return b.done(AS.COUNT)
     }
-
 
     @JvmStatic
     fun main(args: Array<String>) {
