@@ -69,6 +69,10 @@ class WildernessBossesTests {
         }
         assertEquals(12, ChaosFanaticCombat.COOLDOWN_ATTACKS)
         assertEquals(6, ChaosFanaticCombat.SHOUTS.size)
+        // WILDY-BAZEN-1512/01: Kronos-184 Chaos_Fanatic.json max_damage 31 on the red attack, the explosion 31, the disarm 5.
+        assertEquals(31, ChaosFanaticCombat.MAX_RED)
+        assertEquals(31, ChaosFanaticCombat.MAX_EXPLOSION)
+        assertEquals(5, ChaosFanaticCombat.MAX_DISARM)
     }
 
     @Test
