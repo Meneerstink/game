@@ -112,7 +112,7 @@ object PvpSkull {
         if (attacker === victim || attacker.attr[PHOTO_ACTOR_ATTR] == true || victim.attr[PHOTO_ACTOR_ATTR] == true ||
             // N559 D11 (07-12): Practice PvP is consequence-free - a match hit neither skulls (the skull outlived the match and
             // set the city guards on the player) nor marks a PvP aggressor (that turned a later monster death into a PvP death).
-            gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.areMatched(attacker, victim) ||
+            isConsensualMatch(attacker, victim) ||
             !AreaState.canPlayersFight(attacker, victim)) {
             return
         }
@@ -128,6 +128,23 @@ object PvpSkull {
             applySkull(attacker)
         }
         markAggression(attacker, victim)
+    }
+
+    /**
+     * DUEL-SKULL-1712: hits between the two players of one consensual match never skull and never mark aggression.
+     * N559 D11: Practice PvP ([gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.areMatched]). Duel Arena: the two
+     * participants of the same [gg.rsmod.plugins.content.activity.duel_arena.DuelArenaMatch] - OSRS a duel never skulls;
+     * donor Kronos import-source/donors/github-2811/Leif-Yggdrasil_Kronos-184-Fixed/Kronos-master/kronos-server/src/main/java/
+     * io/ruin/model/entity/player/PlayerCombat.java:1352-1354 (skull() returns outside the wilderness/pvp zone, so never in
+     * the arena). Before this a won stake duel left the winner skulled in the lobby (Deadman guards, full loss on death).
+     */
+    fun isConsensualMatch(
+        attacker: Player,
+        victim: Player,
+    ): Boolean {
+        if (gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.areMatched(attacker, victim)) return true
+        val duel = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.fighting(attacker) ?: return false
+        return duel.other(attacker) === victim && victim.attr[gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR] === duel
     }
 
     /**
@@ -156,6 +173,8 @@ object PvpSkull {
         attacker: Player,
         victim: Player,
     ) {
+        // DUEL-SKULL-1712: a duel / Practice PvP opponent is never recorded as a PvP aggressor (Combat.kt marks at the swing too).
+        if (isConsensualMatch(attacker, victim)) return
         victim.attr[PVP_AGGRESSOR_ATTR] = WeakReference(attacker)
         victim.timers[PVP_AGGRESSOR_WINDOW_TIMER] = AGGRESSOR_WINDOW_CYCLES
         // Audit D-11: remembered separately from the boss-overwritable LAST_HIT_BY, for the boss-area teleport gate.
