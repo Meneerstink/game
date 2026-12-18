@@ -23,7 +23,7 @@ object PhotoBosses {
         Boss("bandos", "GWD: General Graardor", Tile(2868, 5358, 2)),
         Boss("armadyl", "GWD: Kree'arra", Tile(2832, 5297, 2)),
         Boss("saradomin", "GWD: Commander Zilyana", Tile(2899, 5260, 0)),
-        Boss("zamorak", "GWD: K'ril Tsutsaroth", Tile(2925, 5317, 2)),
+        Boss("zamorak", "GWD: K'ril Tsutsaroth", Tile(2920, 5328, 2)),
         Boss("nex", "GWD: Nex", Tile(2914, 5202, 0)),
         Boss("corp", "Corporeal Beast", Tile(2978, 4383, 2)),
         Boss("kq", "Kalphite Queen", Tile(3484, 9496, 0)),
