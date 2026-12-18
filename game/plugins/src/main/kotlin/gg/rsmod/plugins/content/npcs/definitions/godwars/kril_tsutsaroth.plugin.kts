@@ -31,10 +31,10 @@ set_combat_def(npc = KRIL) {
         attackBonus = 160
     }
     anims {
-        // melee 14962, special 14963, block 14965. Death: the donor carries none and 14964 is absent from the 667 cache - SOURCE_BLOCKED, so no animation rather than a human one. Matrix 718 NPCCombatDefinitions / combat script ids; each id verified present in the 667 cache AnimDefs.
+        // melee 14962, special 14963, block 14965. Death 14961 = his 667 death (Matrix-4 CustomNPCs.java:84-93 maps 14961 -> OSRS 6949 GODWARS_ZAMORAK_DEATH, 14965 -> 6947 DEFEND, 14963 -> 6948 ATTACK, 14384 -> 6950 MAGIC); same skeleton 2973 as his attacks. 14964 (718 defs) is absent from the 667 cache, 6949 itself is on the old skeleton 1590. Matrix 718 NPCCombatDefinitions / combat script ids; each id verified present in the 667 cache AnimDefs.
         attack = 14962
         block = 14965
-        death = -1
+        death = 14961
     }
     aggro {
         radius = 15

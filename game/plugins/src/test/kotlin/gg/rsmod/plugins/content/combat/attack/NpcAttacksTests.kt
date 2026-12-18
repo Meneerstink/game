@@ -201,6 +201,16 @@ class NpcAttacksTests {
     }
 
     @Test
+    fun `K'ril dies with the OSRS death animation on his own skeleton`() {
+        // Matrix-4 CustomNPCs.java:84-93: K'ril 14961 -> OSRS 6949 GODWARS_ZAMORAK_DEATH (gameval AnimationID); 14964 is not in the 667 cache.
+        val plugin = Paths.get("src", "main", "kotlin", "gg", "rsmod", "plugins", "content", "npcs", "definitions", "godwars", "kril_tsutsaroth.plugin.kts").toFile().readText()
+        assertTrue(plugin.contains("death = 14961"), "K'ril definition uses death animation 14961")
+        val skel = AnimSkeletons.skeletonOfAnim(definitions, store, 14961)
+        assertTrue(skel != -1, "14961 is in the 667 cache")
+        assertEquals(AnimSkeletons.skeletonOfNpc(definitions, store, Npcs.KRIL_TSUTSAROTH), skel, "14961 animates K'ril's 667 skeleton")
+    }
+
+    @Test
     fun `K'ril and Kree'arra hit like the OSRS Wiki`() {
         // OSRS Wiki K'ril Tsutsaroth: 2/3 melee, 1/3 magic; the slam replaces 1 in 9 melee hits (2/27) at 35-49; poisonous 16.
         val kril = assertNotNull(NpcAttacks.rowFor(Npcs.KRIL_TSUTSAROTH)).attacks.associateBy { it.id }
@@ -221,6 +231,18 @@ class NpcAttacksTests {
         assertEquals(250, kree.getValue("melee").hits.single().max)
         assertEquals(690, kree.getValue("ranged").hits.single().max)
         assertEquals(210, kree.getValue("magic").hits.single().max)
+    }
+
+    @Test
+    fun `Bree and Zakl'n Gritch play their GWD attack sound like Zenyte`() {
+        // Zenyte godwars/npcs/Bree.java:31+39 SoundEffect(3841, 10, 0); ZaklNGritch.java:26+33 SoundEffect(3874, 10, 0).
+        mapOf(6252 to 3841, 6206 to 3874).forEach { (npc, sound) ->
+            val attack = assertNotNull(NpcAttacks.rowFor(npc)).attacks.single { it.id == "ranged" }
+            val s = attack.sounds.single()
+            assertEquals(sound, s.id, "npc $npc attack sound")
+            assertEquals(10, s.radius, "npc $npc sound radius")
+            assertEquals(0, s.delay, "npc $npc sound delay")
+        }
     }
 
     @Test
