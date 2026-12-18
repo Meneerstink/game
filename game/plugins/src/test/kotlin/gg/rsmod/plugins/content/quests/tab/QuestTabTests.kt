@@ -403,7 +403,8 @@ class QuestTabTests {
         // DMM-TAB-BENDE-1812: four OSRS side_journal tabs (34 x 24, 37 apart) centred in the 190 px pane, bottoms on the box (y 27).
         val q = gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q
         assertEquals(listOf(22, 59, 96, 133), q.TAB_X.toList())
-        assertEquals(190, q.TAB_X.first() + q.TAB_X.last() + q.TAB_W)
+        // 4 x 34 + 3 x 3 = 145 of 190: 45 px margin, 22 left and 23 right (odd, 1 px is unavoidable)
+        assertEquals(22 to 23, q.TAB_X.first() to 190 - (q.TAB_X.last() + q.TAB_W))
         assertEquals(27, q.TAB_Y + q.TAB_H)
         assertEquals(8 to 5, q.ICON_X to q.ICON_Y)
     }
