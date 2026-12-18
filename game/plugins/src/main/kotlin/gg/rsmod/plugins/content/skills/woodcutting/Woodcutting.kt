@@ -94,6 +94,10 @@ object Woodcutting {
         while (canChop(player, obj, tree)) {
             player.animate(axeAnimation, idleOnly = true)
             it.wait(2)
+            // HERC-WOODCUTTING-FORESTRY-TIMER: every swing on a world tree advances its OSRS Forestry timer (rsmod).
+            if (farmingTreeState == null && ForestryTimer.hasTimer(tree)) {
+                ForestryTimer.swing(obj.tile, obj.id, player.world.currentCycle)
+            }
             val success =
                 interpolate(
                     (tree.lowChance * axe.ratio).toInt(),
@@ -168,7 +172,16 @@ object Woodcutting {
         val nestChance =
             (1.0 / 256) * if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.WOODCUTTING)) 1.1 else 1.0
         if (!tryBirdNest(player, nestChance, if (tree == TreeType.IVY) "ivy" else "tree")) return false
-        if (tree.depleteChance == 0 || player.world.random(1..tree.depleteChance) == 1) {
+        // HERC-WOODCUTTING-FORESTRY-TIMER: oak/willow/teak/maple/mahogany/yew/magic/hollow world trees fall on the OSRS
+        // Forestry timer (rsmod Woodcutting.kt isTreeDespawnRequired); the rest keep their deplete chance.
+        val felled =
+            if (farmingTreeState == null && ForestryTimer.hasTimer(tree)) {
+                ForestryTimer.despawnRequired(obj.tile, tree)
+            } else {
+                tree.depleteChance == 0 || player.world.random(1..tree.depleteChance) == 1
+            }
+        if (felled) {
+            if (farmingTreeState == null) ForestryTimer.clear(obj.tile)
             if (farmingTreeState != null) {
                 farmingTreeState.chopDown()
                 player.world.queue {
