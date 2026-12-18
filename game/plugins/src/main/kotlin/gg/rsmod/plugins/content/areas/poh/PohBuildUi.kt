@@ -184,6 +184,7 @@ object PohBuildUi {
     ): Boolean {
         val boost = if (piece.needsTools && !piece.plant) MahoganyHomes.crystalSawBoost(player) else 0
         if (player.skills.getCurrentLevel(Skills.CONSTRUCTION) + boost < piece.level) return false
+        if (PohBuild.secondSkillRefusal(player, piece.obj) != null) return false
         return piece.materials.all { (item, qty) -> PohBuild.countOf(player, item) >= qty }
     }
 

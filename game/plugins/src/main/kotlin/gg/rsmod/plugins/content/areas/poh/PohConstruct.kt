@@ -461,6 +461,10 @@ object PohConstruct {
                 player.message(PohBuild.levelMessage(deco.level))
                 return
             }
+            PohBuild.secondSkillRefusal(player, deco.objs.first())?.let {
+                player.message(it)
+                return
+            }
             if (!player.inventory.contains(Items.HAMMER)) {
                 task.messageBox("You need a hammer to assemble the flatpack.")
                 return
