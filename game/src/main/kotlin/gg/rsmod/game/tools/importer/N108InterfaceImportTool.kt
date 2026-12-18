@@ -423,20 +423,44 @@ object N108InterfaceImportTool {
 
     // ================================================================== Quest tab container (questtab-4-tabs.html)
 
+    /**
+     * DMM-TAB-BENDE-1812 (owner 18-12 'correcte formaat correcte centering alles zoveel mogelijk uit de donors'): the four tabs are
+     * the OSRS side_journal tabs (Joshua-F osrs-dumps interface/side_journal.if3 + [proc,script2595/2596] +
+     * [proc,side_journal_tab_highlight(_reset)]): a 34 x 24 tab, 3 px apart, the 20 x 21 tabs_short pieces at its bottom and an
+     * 18 x 18 icon centred 1 px above its bottom. The pieces of one state are one sprite ([DeadmanJournalTabsCacheTool]):
+     * unselected = outline 6319/6320 over the black backing 6321 at trans 200, mouse-over = the white backing 6323 instead (script
+     * 44 IF_SETGRAPHIC on the unselected graphic, as OSRS side_journal_mouseover_tab), selected = the open outline 6317/6318.
+     * The server still shows base + 1 (unselected) or base + 2 (selected).
+     */
     object Q {
         const val BG = 1
         const val TAB_FIRST = 2 // per tab: hit layer, off, on, icon
         const val TAB_STRIDE = 4
         const val BOX = TAB_FIRST + 4 * TAB_STRIDE // 18
         const val COUNT = BOX + 1
-        val TAB_X = intArrayOf(1, 49, 96, 144)
-        val TAB_W = intArrayOf(46, 45, 46, 45)
+        /** Four OSRS tabs (34 wide, 37 apart as side_journal x -74/-37/0/37/74) centred in the 190 px pane, bottoms on the box at y 27. */
+        val TAB_X = intArrayOf(22, 59, 96, 133)
+        const val TAB_Y = 3
+        const val TAB_W = 34
+        const val TAB_H = 24
+        /** The tabs_short pieces: 21 high at the tab's bottom. */
+        const val PIECE_H = 21
+        /** side_journal tab_icon_N: 18 x 18, x abs_centre, y 1 abs_bottom. */
+        const val ICON = 18
+        const val ICON_X = (TAB_W - ICON) / 2
+        const val ICON_Y = TAB_H - ICON - 1
         /**
          * DIARIES-OSRS D2 (owner 27-11, ontwerp v4): left to right Deadman, Drops & Collection Log, Quests, Achievement Diaries (the
          * green gem); Deadman Tasks moved to the gameframe Tasks tab (1056). N288 design A3: the Deadman tab carries the DMM skull.
          */
         val TOOLTIPS = listOf("Deadman", "Drops & Collection Log", "Quests", "Achievement Diaries")
-        val ICONS = listOf("zj_ic_dmm", "qt_ic_log", "qt_ic_quests", "qt_ic_diary")
+        /** The 18 x 18 icons: the skull of the Deadman tab icon (OSRS 4815) and a book, both [DeadmanJournalTabsCacheTool]; OSRS 835 / 836. */
+        val ICONS = listOf(
+            DeadmanJournalTabsCacheTool.SKULL_ICON,
+            DeadmanJournalTabsCacheTool.BOOK_ICON,
+            SpellbookTabIconCacheTool.QUESTS_JOURNAL_SPRITE,
+            SpellbookTabIconCacheTool.DIARY_SPRITE,
+        )
 
         fun tab(i: Int) = TAB_FIRST + i * TAB_STRIDE
     }
@@ -445,13 +469,21 @@ object N108InterfaceImportTool {
         val b = Builder(fonts)
         b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
         b.g(Q.BG, 0, 0, 0, "qt_pane")
+        val pieceY = Q.TAB_H - Q.PIECE_H
         for (i in 0 until 4) {
             val base = Q.tab(i)
-            val w = Q.TAB_W[i]
-            b.layer(base, Q.TAB_X[i], 0, w, 27, 0, ops = listOf(Q.TOOLTIPS[i]))
-            b.g(base + 1, 0, 0, base, "qt_tab_off_$w")
-            b.g(base + 2, 0, 0, base, "qt_tab_on_$w", hidden = true)
-            b.g(base + 3, (w - 26) / 2, 2, base, Q.ICONS[i])
+            val off = (CONTAINER shl 16) or (base + 1)
+            b.add(
+                Comp(
+                    base, TYPE_LAYER, Q.TAB_X[i], Q.TAB_Y, Q.TAB_W, Q.TAB_H, 0,
+                    ops = listOf(Q.TOOLTIPS[i]),
+                    onMouseOver = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.TAB_HOVER),
+                    onMouseLeave = listOf(TAB_HOVER_SCRIPT, off, DeadmanJournalTabsCacheTool.TAB_OFF),
+                ),
+            )
+            b.add(Comp(base + 1, TYPE_GRAPHIC, 0, pieceY, Q.TAB_W, Q.PIECE_H, base, graphic = DeadmanJournalTabsCacheTool.TAB_OFF))
+            b.add(Comp(base + 2, TYPE_GRAPHIC, 0, pieceY, Q.TAB_W, Q.PIECE_H, base, hidden = true, graphic = DeadmanJournalTabsCacheTool.TAB_ON))
+            b.add(Comp(base + 3, TYPE_GRAPHIC, Q.ICON_X, Q.ICON_Y, Q.ICON, Q.ICON, base, graphic = Q.ICONS[i]))
         }
         b.layer(Q.BOX, 3, 27, 184, 233, 0)
         return b.done(Q.COUNT)
@@ -570,7 +602,15 @@ object N108InterfaceImportTool {
         const val ROWS = 230
         const val BOTTOM_FIRST = ROW_FIRST + ROWS * ROW_STRIDE // 3 lines
         const val FILTER = BOTTOM_FIRST + 3
-        const val COUNT = FILTER + 1
+        /**
+         * DMM-TAB-BENDE-1812: the filter button's mouse-over, OSRS questlist_settings_button_init (v2_stone_button_change_in: the
+         * _in stone pieces 921-928 on tradebacking_dark 897, cog 2410) as one 48 x 30 sprite over the button zz_ql_bg has at
+         * (136, 188); hidden, shown by script 5380 while the mouse is on [FILTER].
+         */
+        const val COG_HOVER = FILTER + 1
+        const val COUNT = COG_HOVER + 1
+        const val COG_X = 136
+        const val COG_Y = 188
         const val LIST_X = 6
         const val LIST_Y = 22
         const val LIST_W = 155
@@ -593,9 +633,24 @@ object N108InterfaceImportTool {
             b.hit(base + 1, 0, 2 + i * QP.ROW_H, QP.LIST_W, QP.ROW_H, QP.LIST, "View", hidden = true)
         }
         for (k in 0 until 3) b.t(QP.BOTTOM_FIRST + k, 4, 184 + k * 14, 132, 16, 0, fonts.p12, ORANGE, alignY = 0)
-        b.hit(QP.FILTER, 136, 187, 48, 34, 0, "Filter")
+        b.add(filterButton())
+        b.add(cogHover())
         return b.done(QP.COUNT)
     }
+
+    /** The filter hit layer (136, 187, 48 x 34) with the OSRS mouse-over (script 5380 shows / hides [QP.COG_HOVER]). */
+    fun filterButton(): Comp {
+        val hover = (QUESTS shl 16) or QP.COG_HOVER
+        val script = QuestGuideInterfaceImportTool.HOVER_SCRIPT
+        return Comp(
+            QP.FILTER, TYPE_LAYER, 136, 187, 48, 34, 0, ops = listOf("Filter"),
+            onMouseOver = listOf(script, hover, 0, hover, WHITE),
+            onMouseLeave = listOf(script, hover, 1, hover, WHITE),
+        )
+    }
+
+    fun cogHover(): Comp =
+        Comp(QP.COG_HOVER, TYPE_GRAPHIC, QP.COG_X, QP.COG_Y, 48, 30, 0, hidden = true, graphic = DeadmanJournalTabsCacheTool.COG_HOVER)
 
     // ================================================================== 2 Deadman
 
