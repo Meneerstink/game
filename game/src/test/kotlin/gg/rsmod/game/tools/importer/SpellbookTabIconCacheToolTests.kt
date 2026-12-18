@@ -11,7 +11,7 @@ class SpellbookTabIconCacheToolTests {
     fun `tab icons are the OSRS sprites byte for byte, no recolour or crop`() {
         val tool = SpellbookTabIconCacheTool
         assertEquals(mapOf(17940 to 780, 17941 to 1583, 17942 to 1584), tool.SPELLBOOK_SPRITES)
-        assertEquals(mapOf(18200 to 3611, 18201 to 835), tool.JOURNAL_SPRITES)
+        assertEquals(mapOf(18200 to 3611, 18201 to 835, 18202 to 836), tool.JOURNAL_SPRITES)
     }
 
     @Test
@@ -26,7 +26,7 @@ class SpellbookTabIconCacheToolTests {
         // Deadman / Quests / Diaries tab inside 1171: 18x18 centred in the 46/46/45 wide tabs, on the old 26x24 area (y 2..26)
         assertEquals(listOf(14, 5, 18, 18, 18200), icons.getValue(1171 to 5).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
         assertEquals(listOf(14, 5, 18, 18, 18201), icons.getValue(1171 to 13).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
-        assertEquals(listOf(13, 5, 18, 18, 9220), icons.getValue(1171 to 17).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
+        assertEquals(listOf(13, 5, 18, 18, 18202), icons.getValue(1171 to 17).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
         assertEquals(null, icons[1171 to 9], "Drops & Collection Log has no OSRS original and stays")
     }
 
