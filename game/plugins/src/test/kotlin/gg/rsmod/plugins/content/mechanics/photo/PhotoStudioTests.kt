@@ -83,6 +83,22 @@ class PhotoStudioTests {
         assertFalse(PhotoStudio.shouldEat(actor))
     }
 
+    @Test
+    fun `owner 18-12 a bot wears an Ankou Legendary Look with its skin and gets its own kits back`() {
+        val actor = client()
+        var appearance = gg.rsmod.game.model.Appearance.DEFAULT.copy(looks = intArrayOf(0, 10, 18, 26, 33, 36, 42), colors = IntArray(11))
+        every { actor.appearance } answers { appearance }
+        every { actor.appearance = any() } answers { appearance = firstArg() }
+
+        PhotoStudio.setLegendaryLook(actor, 0)
+
+        val toxic = gg.rsmod.game.model.LegendaryLooks.LOOKS[0]
+        assertEquals(toxic.index, gg.rsmod.game.model.LegendaryLooks.lookOf(appearance.looks, false)?.index)
+        assertEquals(toxic.skin, appearance.colors[5])
+        PhotoStudio.setLegendaryLook(actor, -1)
+        assertEquals(listOf(0, 10, 18, 26, 33, 36, 42), appearance.looks.toList())
+    }
+
     private fun client(): Client = mockk<Client>(relaxed = true).also { client ->
         every { client.attr } returns AttributeMap()
         every { client.timers } returns TimerMap()
