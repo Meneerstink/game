@@ -21,8 +21,16 @@ class DeadmanJournalTabsCacheToolTests {
         } finally {
             library.close()
         }
+        val decoded = ClientScriptEditor.decode(original).code
+        if (decoded.none { it.toString().contains(tool.OLD_TOOLTIP) }) {
+            // The shared cache already carries the patch (applied live): the tool must leave it alone.
+            assertContentEquals(original, tool.patchTooltip(original))
+            val done = decoded.indices.filter { decoded[it].opcode == 3 && decoded[it].string == tool.NEW_TOOLTIP }
+            assertEquals(tool.TOOLTIP_COMPONENTS, done.map { decoded[it + 1].int })
+            return
+        }
         val patched = tool.patchTooltip(original)
-        val before = ClientScriptEditor.decode(original).code
+        val before = decoded
         val after = ClientScriptEditor.decode(patched).code
         assertEquals(before.size, after.size)
         val changed = before.indices.filter { before[it].toString() != after[it].toString() }
