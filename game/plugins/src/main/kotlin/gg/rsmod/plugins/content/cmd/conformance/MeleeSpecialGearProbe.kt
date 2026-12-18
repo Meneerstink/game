@@ -375,9 +375,8 @@ internal class MeleeSpecialGearProbe(private val run: Conformance.Run) {
             return
         }
         run.check(label, "mark duration and escape distance", mark.value("ticks") to mark.value("escapeDistance"), source to ("8" to "5"))
-        // The world queue counts the mark tick towards wait(8). See GEAR-ANCIENT-SACRIFICE-TICKS.
-        run.check(label, "current server ticks from mark to outcome", result?.let { it.tick - mark.tick },
-            "GEAR-ANCIENT-SACRIFICE-TICKS (OSRS: 8 ticks, $source)" to 7)
+        // GEAR-ANCIENT-SACRIFICE-TICKS/01 fixed: wait(SACRIFICE_QUEUE_WAIT) = 8 ticks from mark to outcome (Zenyte schedule 8).
+        run.check(label, "ticks from mark to outcome", result?.let { it.tick - mark.tick }, source to 8)
         val impact = rows.singleOrNull { it.event == "IMPACT" && result != null && it.tick >= result.tick }
         if (escape) {
             run.check(label, "moving five tiles cancels the sacrifice",
