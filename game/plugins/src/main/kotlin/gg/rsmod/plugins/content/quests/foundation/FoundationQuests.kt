@@ -1366,7 +1366,10 @@ object MonkeyMadnessII : ShortQuest(
             // OSRS Wiki "Monkey Madness II" rewards: 2x 50,000 XP from Duke in Magic, Ranged, Attack, Defence, Strength or
             // Hitpoints; no level requirement is given.
             lamps = List(2) { QuestLamp(50_000, FoundationRewards.COMBAT_SKILLS, 1, "50,000 XP Duke combat training") },
-            lines = listOf("80,000 Slayer XP", "60,000 Agility XP", "50,000 Thieving XP", "50,000 Hunter XP", "Two 50,000 XP combat rewards", "Ability to wield the heavy ballista", "Ability to craft and wear zenyte jewellery"),
+            // HERC-QUEST-ITEMS-OSRS 18-12: OSRS hands out the Royal seed pod (quest-helper MonkeyMadnessII getItemRewards; the pod's
+            // teleport is DmmItems.royalSeedPod).
+            items = listOf(gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems.ROYAL_SEED_POD to 1),
+            lines = listOf("A Royal seed pod", "80,000 Slayer XP", "60,000 Agility XP", "50,000 Thieving XP", "50,000 Hunter XP", "Two 50,000 XP combat rewards", "Ability to wield the heavy ballista", "Ability to craft and wear zenyte jewellery"),
         )
 
     override suspend fun QueueTask.intro(): Boolean {

@@ -56,8 +56,9 @@ object ATailOfTwoCats : ShortQuest(
         QuestReward(
             icon = Items.DOCTORS_HAT,
             lamps = List(2) { QuestLamp(2_500, FoundationRewards.ALL_SKILLS, 30, "A Tail of Two Cats") },
-            items = listOf(Items.DOCTORS_HAT to 1),
-            lines = listOf("2 Quest Points", "A Doctor's hat", "Two lamps of 2,500 XP (skills of level 30+)"),
+            // HERC-QUEST-ITEMS-OSRS 18-12: OSRS also gives the Nurse hat and the Mouse toy (quest-helper ATailOfTwoCats getItemRewards).
+            items = listOf(Items.DOCTORS_HAT to 1, Items.NURSE_HAT to 1, Items.MOUSE_TOY to 1),
+            lines = listOf("2 Quest Points", "A Doctor's hat and a Nurse hat", "A Mouse toy", "Two lamps of 2,500 XP (skills of level 30+)"),
         )
 
     override suspend fun QueueTask.intro(): Boolean {
