@@ -131,9 +131,20 @@ const val PC_GAME_DURATION_TICKS = 2000
  */
 val PC_SHIELD_DROP_TICKS = intArrayOf(25, 75, 125, 175)
 
-/** 2009scape: a won game pays only players with at least 50 zeal (damage dealt, in hitpoints, plus 5 per repair). */
-const val PC_MIN_ZEAL = 50
-const val PC_REPAIR_ZEAL = 5
+/**
+ * PC-ACTIVITEITSBALK-1712: the OSRS activity bar (was 2009scape zeal). Taken over from Zenyte/Near-Reality
+ * pestcontrol/PestControlUtilities.java:35-39 + PestControlInstance.java:99-124/:417-423 + PestControlStatistic.java: activity runs
+ * 0..52 (varbit 5662), every player starts at half (26); a landed hit on a portal or spinner gives +10, on any other pest +5, a
+ * barricade/gate repair +5; after tick 30 every 3 ticks it drops by 1; once it is 0 it stays 0 and a won game pays nothing
+ * ("You failed to keep your activity up during the game.").
+ */
+const val PC_ACTIVITY_FULL = 52
+const val PC_ACTIVITY_START = PC_ACTIVITY_FULL / 2
+const val PC_ACTIVITY_HIGH = 10
+const val PC_ACTIVITY_MODERATE = PC_ACTIVITY_HIGH / 2
+const val PC_ACTIVITY_DECAY_AFTER = 30
+const val PC_ACTIVITY_DECAY_EVERY = 3
+const val PC_ACTIVITY_FAILED_MESSAGE = "You failed to keep your activity up during the game."
 
 /** Interfaces (667 cache layout probe 2026-10-02 matches 2009scape's component use): lander, game overlay, rewards. */
 const val PC_LANDER_INTERFACE = 407

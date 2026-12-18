@@ -31158,7 +31158,7 @@
   equipment: null
 - id: 2832
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31170,7 +31170,7 @@
   equipment: null
 - id: 2834
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31182,7 +31182,7 @@
   equipment: null
 - id: 2836
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31194,7 +31194,7 @@
   equipment: null
 - id: 2838
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -31206,7 +31206,7 @@
   equipment: null
 - id: 2840
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -38794,7 +38794,7 @@
   equipment: null
 - id: 3606
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -38806,7 +38806,7 @@
   equipment: null
 - id: 3608
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -45331,7 +45331,7 @@
   equipment: null
 - id: 4207
   name: "Crystal seed"
-  examine: "This crystal seed looks grey and dead."
+  examine: "A seed to be sung into the finest crystal weapons."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -81162,7 +81162,7 @@
   equipment: null
 - id: 7297
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -81174,7 +81174,7 @@
   equipment: null
 - id: 7299
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -81192,7 +81192,7 @@
   equipment: null
 - id: 7302
   name: "Key"
-  examine: "It's a Key."
+  examine: "A key to unlock a treasure chest."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -85041,7 +85041,7 @@
   equipment: null
 - id: 7620
   name: "Silvthrill rod"
-  examine: "A silvery rod of mithril and silver with sapphire on top."
+  examine: "A silvery rod of mithril and silver with a sapphire on the top."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -89723,7 +89723,7 @@
   equipment: null
 - id: 8279
   name: "Silverlight"
-  examine: "The magical sword 'Silverlight'. / The magical sword 'Silverlight', stained black with mushroom ink. (during Shadow of the Storm)"
+  examine: "The magical sword 'Silverlight'."
   tradeable: false
   weight: 1.8
   equipment: null
@@ -116231,7 +116231,7 @@
   equipment: null
 - id: 10509
   name: "Snowball"
-  examine: "Made from snow. / It's a ball of snow! Uncanny. / How did this not melt in the box?"
+  examine: "Made from snow."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -134426,7 +134426,7 @@
   equipment: null
 - id: 11951
   name: "Snowball"
-  examine: "Made from snow. / It's a ball of snow! Uncanny. / How did this not melt in the box?"
+  examine: "Made from snow."
   tradeable: false
   weight: 0.0
   equipment:
@@ -180367,7 +180367,7 @@
   equipment: null
 - id: 15259
   name: "Dragon pickaxe"
-  examine: "A very fancy cloak made from black silk and gossamer."
+  examine: "If rocks could feel fear, they'd fear this."
   tradeable: true
   weight: 2.2
   equipment:
@@ -180850,25 +180850,25 @@
   equipment: null
 - id: 15332
   name: "Overload (4)"
-  examine: "X doses of overload potion."
+  examine: "4 doses of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
 - id: 15333
   name: "Overload (3)"
-  examine: "X doses of overload potion."
+  examine: "3 doses of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
 - id: 15334
   name: "Overload (2)"
-  examine: "X doses of overload potion."
+  examine: "2 doses of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
 - id: 15335
   name: "Overload (1)"
-  examine: "X doses of overload potion."
+  examine: "1 dose of overload potion."
   tradeable: true
   weight: 0.5
   equipment: null
@@ -240115,7 +240115,7 @@
   equipment: null
 - id: 19612
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of Bandos."
   tradeable: true
   weight: 0.0
   equipment:
@@ -240177,7 +240177,7 @@
     attack_audio: -1
 - id: 19614
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of Armadyl."
   tradeable: true
   weight: 0.0
   equipment:
@@ -240239,7 +240239,7 @@
     attack_audio: -1
 - id: 19616
   name: "Damaged book"
-  examine: "An incomplete book of Saradomin/Guthix/Zamorak/Bandos/Armadyl. OR An incomplete ancient book."
+  examine: "An incomplete book of a forgotten god."
   tradeable: true
   weight: 0.0
   equipment: null
@@ -240469,7 +240469,7 @@
   equipment: null
 - id: 19650
   name: "Toolkit"
-  examine: "Good for repairing a broken cannon."
+  examine: "Good for repairing broken cannons."
   tradeable: true
   weight: 0.0
   equipment: null

@@ -300,13 +300,13 @@ CommandServerCommands.handlers["sigilgather"] = { _, a ->
     }
 }
 
-// `pcwin <name>` (PROJECT48 S61): ends the Pest Control game this player is in as a WIN with enough zeal, through the real
+// `pcwin <name>` (PROJECT48 S61): ends the Pest Control game this player is in as a WIN with a full activity bar, through the real
 // PestControlGame.end -> PestControlHandler.pay (points incl. the Sigil of Hoarding x1.5) - no need to kill 4 portals with a bot.
 CommandServerCommands.handlers["pcwin"] = { _, a ->
     val p = findPlayer(a)
     val game = p?.let { gg.rsmod.plugins.content.activity.pest_control.PestControlHandler.gameOf(it) }
     if (p == null || game == null) "usage: pcwin <name> (player must be inside a running Pest Control game: board + pcstart)" else {
-        p.attr[gg.rsmod.plugins.content.activity.pest_control.PestControlHandler.ZEAL_ATTR] = 100
+        p.attr[gg.rsmod.plugins.content.activity.pest_control.PestControlHandler.ACTIVITY_ATTR] = gg.rsmod.plugins.content.activity.pest_control.PC_ACTIVITY_FULL
         game.end(true, reason = "pcwin test command")
         "pcwin ${p.username}: game ended as a win"
     }

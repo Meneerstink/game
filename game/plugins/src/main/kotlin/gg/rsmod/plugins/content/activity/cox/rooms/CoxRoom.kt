@@ -440,6 +440,20 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
 
     fun message(text: String) = raiders().forEach { it.message(text) }
 
+    /** Every player in this raid (Zenyte Raid.sendGlobalMessage sends to all raiders, not only this room). */
+    fun raidMessage(text: String) =
+        world.players.entries.filterNotNull().filter { it.isOnline && raid.map.area.contains(it.tile) }.ifEmpty { raiders() }.forEach { it.message(text) }
+
+    /**
+     * RAID-REWARDS-OPTIES/15: "As the [bossName] is slain, supplies are dropped for <killer>." - the killer is the player with the most
+     * damage (Zenyte VasaNistirio.java:460 getMostDamagePlayer; Tekton.java:300 getDropRecipient); no player on record = no line (Zenyte
+     * returns before announce).
+     */
+    fun announceSupplies(npc: Npc, bossName: String) {
+        val killer = npc.damageMap.getMostDamage(gg.rsmod.game.model.EntityType.PLAYER) as? Player ?: return
+        raidMessage(CoxRooms.suppliesMessage(bossName, killer.username))
+    }
+
     /** Blocks (or frees) walking on [t] - for npcs that stand in a gap (shaman blockers). */
     fun blockTile(t: Tile, on: Boolean) {
         val b = gg.rsmod.game.model.collision.CollisionUpdate.Builder()

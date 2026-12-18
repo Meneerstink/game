@@ -12,6 +12,19 @@ import kotlin.test.assertTrue
 class CoxRoomsTests {
     private val solo = CoxScaling(size = 1, maxCombat = 126, maxHitpoints = 99, averageMining = 99)
 
+    /** RAID-REWARDS-OPTIES/15: Zenyte RaidNPC.java:102 / SmallMuttadile.java:169 / LargeMuttadile.java:283, colour Raid.java:329 RS_PINK FC02E7. */
+    @Test
+    fun `RAID-REWARDS-OPTIES 15 - mini-boss supplies line is the Zenyte text in RS pink`() {
+        assertEquals(
+            "<col=fc02e7>As the Tekton is slain, supplies are dropped for Bob.</col>",
+            gg.rsmod.plugins.content.activity.cox.rooms.CoxRooms.suppliesMessage("Tekton", "Bob"),
+        )
+        assertEquals(
+            "<col=fc02e7>As the Muttadile is slain, supplies are dropped for a b.</col>",
+            gg.rsmod.plugins.content.activity.cox.rooms.CoxRooms.suppliesMessage("Muttadile", "a b"),
+        )
+    }
+
     @Test
     fun `solo max Tekton keeps his Wiki hitpoints before the 35-minute share`() {
         // 300 x 126/126 = 300, +0 for one raider (RAIDTIJD-OSRS 29-11: 100%), levels 390 x 99/99.

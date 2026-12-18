@@ -13,7 +13,7 @@ import gg.rsmod.plugins.api.ext.message
  * Barricades, gates and the camp's tower ladders (2009scape PCObjectHandler + PestControlSession barricade list).
  *
  * Every game tracks its own barricade objects (they live in its instance). Damage moves an id one step along its chain
- * (barricades +3, gates +4) until it reaches a destroyed id ([PC_DESTROYED_IDS]); a repair (hammer + logs, 5 zeal) moves it
+ * (barricades +3, gates +4) until it reaches a destroyed id ([PC_DESTROYED_IDS]); a repair (hammer + logs, +5 activity) moves it
  * one step back. Gates open and close in pairs and cannot be moved once damaged.
  */
 object PestControlBarricades {
@@ -97,7 +97,7 @@ object PestControlBarricades {
             player.message("You'll need some logs to make any repairs!")
             return
         }
-        PestControlHandler.addZeal(player, PC_REPAIR_ZEAL)
+        PestControlHandler.addActivity(player, PC_ACTIVITY_MODERATE)
         player.animate(PC_REPAIR_ANIM)
         // 2009scape getObjectType: the diagonal barricade pieces are type 9, the rest type 0; the repaired piece blocks again.
         val type = if (newId == 14225 || newId == 14226 || newId == 14228 || newId == 14229) 9 else if (obj.type == 22) 0 else obj.type

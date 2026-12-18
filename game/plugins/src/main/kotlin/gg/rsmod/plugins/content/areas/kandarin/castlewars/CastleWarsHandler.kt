@@ -42,6 +42,15 @@ object CastleWarsHandler {
     }
 
     /** [preferred] is null for the balanced (Guthix portal) join option. */
+    const val NO_FOOD_MESSAGE = "You cannot bring food into the arena."
+
+    /** Darkan/Matrix Food.forId(item) != null over the inventory: our [gg.rsmod.plugins.content.items.food.Food] list. */
+    fun isFood(item: Int): Boolean = FOOD_IDS.contains(item)
+
+    private val FOOD_IDS: Set<Int> by lazy { gg.rsmod.plugins.content.items.food.Food.values().map { it.item }.toSet() }
+
+    fun carriesFood(player: Player): Boolean = player.inventory.rawItems.any { it != null && isFood(it.id) }
+
     fun joinPortal(
         player: Player,
         preferred: CastleWarsTeam?,
@@ -52,6 +61,12 @@ object CastleWarsHandler {
         }
         if (player.inventory.contains(Items.SARADOMIN_FLAG) || player.inventory.contains(Items.ZAMORAK_FLAG)) {
             player.message("You cannot take flags in the arena.")
+            return
+        }
+        // CW-ETEN-MEE-1712: OSRS Wiki Castle_Wars 'Food cannot be brought in' - Darkan castlewars/CastleWars.kt:243-244 and Matrix-4
+        // CastleWars.java:141-147 joinPortal: any food in the inventory refuses the portal.
+        if (carriesFood(player)) {
+            player.message(NO_FOOD_MESSAGE)
             return
         }
         val strongest = powerfullestTeam()

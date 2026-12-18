@@ -23,7 +23,7 @@ class CombatCoreAuditTests {
     fun `C-03 the Armadyl godsword special is x1_1 then x1_25 damage (OSRS two-step floor) and x2 accuracy against slash`() {
         val ags = read("$weapons/armadyl_godsword.plugin.kts")
         assertTrue("getGodswordSpecialMaxHit(player, target, 5, 4)" in ags, "GODSWORD-SPEC-AFRONDING: floor(floor(base*1.1)*1.25)")
-        assertTrue("getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = gg.rsmod.game.model.combat.StyleType.SLASH)" in ags)
+        assertTrue("getAccuracyAgainst(player, target, specialAttackMultiplier = 2.0, defenceStyle = StyleType.SLASH)" in ags) // imported StyleType (AGS-C03-TEST-ASSERT)
     }
 
     @Test

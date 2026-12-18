@@ -62,6 +62,21 @@ class CastleWarsLobbyTests {
     }
 
     @Test
+    fun `CW-ETEN-MEE-1712 food in the inventory refuses the portal like Darkan and Matrix`() {
+        val p = player("eter")
+        p.inventory.add(Items.SHARK, 3)
+        CastleWarsHandler.joinPortal(p, CastleWarsTeam.SARADOMIN)
+        assertTrue(CastleWarsRound.waiting[CastleWarsTeam.SARADOMIN]!!.isEmpty(), "with sharks: not in the waiting room")
+        assertNull(p.attr[CW_TEAM])
+        assertEquals("You cannot bring food into the arena.", CastleWarsHandler.NO_FOOD_MESSAGE)
+        assertTrue(CastleWarsHandler.isFood(Items.SHARK) && CastleWarsHandler.isFood(Items.LOBSTER))
+        assertFalse(CastleWarsHandler.isFood(Items.BANDAGES), "bandages are not food")
+        p.inventory.remove(Items.SHARK, 3)
+        CastleWarsHandler.joinPortal(p, CastleWarsTeam.SARADOMIN)
+        assertEquals(1, CastleWarsRound.waiting[CastleWarsTeam.SARADOMIN]!!.size, "without food: in")
+    }
+
+    @Test
     fun `one against one counts down and starts, and the countdown stops when a team empties`() {
         val sara = player("sara")
         val zam = player("zam")
