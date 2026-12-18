@@ -53,8 +53,21 @@ object PohTeleportUi {
         return if (row < NEXUS_ROWS.size && row < Nexus.ROWS) row else -1
     }
 
-    fun openNexus(player: Player) {
+    /** The nexus title (the steelborder frame's title text, `PohTeleportInterfaceImportTool` frame "Portal Nexus"). */
+    const val NEXUS_TITLE = DeathsOfficeInterfaceImportTool.TITLE
+
+    /**
+     * [choosing]: the nexus's "Configuration" ([PohNexusLeftClick]) - the same rows, but a click sets the left-click teleport;
+     * the row already set is marked and clears it.
+     */
+    fun openNexus(
+        player: Player,
+        choosing: Boolean = false,
+    ) {
+        if (choosing) player.attr[PohNexusLeftClick.CHOOSING] = true else player.attr.remove(PohNexusLeftClick.CHOOSING)
+        val left = if (choosing) PohNexusLeftClick.current(player) else null
         player.openInterface(NEXUS, InterfaceDestination.MAIN_SCREEN)
+        player.setComponentText(NEXUS, NEXUS_TITLE, if (choosing) PohNexusLeftClick.CHOOSE_TITLE else "Portal Nexus")
         player.setInterfaceEvents(NEXUS, CLOSE, -1..-1, OP1)
         if (NEXUS_ROWS.size > Nexus.ROWS) {
             Trace.problem(Trace.Cat.INTERFACE) { "nexus for ${player.username}: ${NEXUS_ROWS.size} teleports but the screen has ${Nexus.ROWS} rows - the last ones are missing" }
@@ -77,7 +90,8 @@ object PohTeleportUi {
                     player.setComponentHidden(NEXUS, row + Nexus.ROW_SPELL, true)
                 }
             }
-            player.setComponentText(NEXUS, row + Nexus.ROW_NAME, rowText(r, leaf.name))
+            val name = if (left != null && leaf == left) "${leaf.name} <col=00ff00>(left-click)</col>" else leaf.name
+            player.setComponentText(NEXUS, row + Nexus.ROW_NAME, rowText(r, name))
             player.setInterfaceEvents(NEXUS, row, -1..-1, OP1)
         }
         player.runClientScript(
@@ -126,13 +140,22 @@ object PohTeleportUi {
         PohTeleports.ROOT.children.filterIsInstance<PohTeleports.Branch>().firstOrNull { it.name == "Jewellery" }
             ?.children?.filterIsInstance<PohTeleports.Branch>() ?: emptyList()
 
+    /** Close a house teleport screen; the nexus also leaves its choosing mode. */
+    fun close(
+        player: Player,
+        interfaceId: Int = NEXUS,
+    ) {
+        if (interfaceId == NEXUS) player.attr.remove(PohNexusLeftClick.CHOOSING)
+        player.closeInterface(interfaceId)
+    }
+
     /** A click on a destination: close the screen and teleport like the real spell or item. */
     fun go(
         player: Player,
         interfaceId: Int,
         leaf: PohTeleports.Leaf,
     ) {
-        player.closeInterface(interfaceId)
+        close(player, interfaceId)
         val tile = leaf.tile(player)
         if (tile == null) {
             Trace.problem(Trace.Cat.INTERFACE) { "house teleport ${leaf.name} for ${player.username}: no landing tile (requirement message or no free tile)" }
