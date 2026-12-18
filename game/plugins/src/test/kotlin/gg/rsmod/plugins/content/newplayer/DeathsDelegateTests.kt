@@ -167,6 +167,29 @@ class DeathsDelegateTests {
         }
     }
 
+    @Test
+    fun `NIGEL-FACE-SCHOENEN Nigel and the new player turn to each other for his greeting`() = runBlocking {
+        val player = mockk<Player>(relaxed = true)
+        val nigel = mockk<Npc>(relaxed = true)
+        val task = mockk<QueueTask>()
+        every { task.ctx } returns player
+        mockkStatic("gg.rsmod.plugins.api.ext.QueueTaskExtKt")
+        mockkObject(NigelDialogue)
+        try {
+            every { NigelDialogue.nearbyNigel(player, any()) } returns nigel
+            coEvery { task.chatNpc(*anyVararg(), npc = any(), facialExpression = any(), title = any(), wrap = any(), animationOverride = any()) } just Runs
+            NigelDialogue.greetNewPlayer(task)
+            coVerifyOrder {
+                player.facePawn(nigel)
+                nigel.facePawn(player)
+                task.chatNpc(*anyVararg(), npc = 15316, facialExpression = any(), title = any(), wrap = any(), animationOverride = any())
+                nigel.resetFacePawn()
+            }
+        } finally {
+            unmockkAll()
+        }
+    }
+
     private fun assertInOrder(source: String, vararg statements: String) {
         var start = 0
         for (statement in statements) {
