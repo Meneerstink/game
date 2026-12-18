@@ -45,7 +45,7 @@ import kotlin.math.max
  *
  * OWNER QUESTION (no OSRS number, dossier N415 20:4x, advice used until answered): a special replaces one attack in five,
  * specials land 2 ticks after the cast, the bind lasts 8 ticks, a ball heals every 10 ticks, the follower goes when the owner is
- * out of view (as the Mage Arena I duel).
+ * more than 25 tiles away or on another floor (donor Zenyte).
  */
 object MageArenaIIEncounter {
     const val ATTACK_TICKS = 6
@@ -73,6 +73,20 @@ object MageArenaIIEncounter {
         if (inCombat) return count to false
         val next = count + 1
         return next to (next > IDLE_DESPAWN_TICKS)
+    }
+
+    /**
+     * MA-OSRS-1512/06 (lead 18-12: take the donor): Zenyte MageArenaBossBase.processNPC:87 removes the follower when
+     * `owner.getLocation().getDistance(getLocation()) > 25 || owner.getPlane() != getPlane()`; Location.getDistance is the
+     * straight-line (Euclidean) distance.
+     */
+    const val OWNER_LEAVE_DISTANCE = 25
+
+    fun ownerOutOfReach(owner: Tile, npc: Tile): Boolean {
+        if (owner.height != npc.height) return true
+        val dx = (owner.x - npc.x).toDouble()
+        val dz = (owner.z - npc.z).toDouble()
+        return Math.sqrt(dx * dx + dz * dz) > OWNER_LEAVE_DISTANCE
     }
 
     data class Follower(
@@ -160,7 +174,7 @@ object MageArenaIIEncounter {
     }
 
     /**
-     * Leaves with its owner: logout, death, out of view (as the Mage Arena I duel), a symbol rotation, or after
+     * Leaves with its owner: logout, death, more than 25 tiles away or another floor (Zenyte, MA-OSRS-1512/06), a symbol rotation, or after
      * [IDLE_DESPAWN_TICKS] ticks without a combat target (donor Zenyte, MA-OSRS-1512/03).
      */
     private fun watch(npc: Npc, player: Player) {
@@ -170,7 +184,7 @@ object MageArenaIIEncounter {
                 wait(1)
                 val (count, timedOut) = idleTick(idle, npc.getCombatTarget() != null)
                 idle = count
-                if (timedOut || !player.isOnline || player.isDead() || !player.tile.isWithinRadius(npc.tile, Player.NORMAL_VIEW_DISTANCE)) {
+                if (timedOut || !player.isOnline || player.isDead() || ownerOutOfReach(player.tile, npc.tile)) {
                     dismiss(npc)
                     return@queue
                 }
