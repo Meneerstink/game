@@ -57,6 +57,19 @@ object AllSettings {
 
     fun deepLeverEdgeville(player: Player): Boolean = player.attr[DEEP_LEVER_EDGEVILLE] == true
 
+    /** OSRS 312 "Player Trade options" (varbit tradeoption_disabled, on = shown, the default). Donor TSPS docs/settings.md:593-597: the
+     *  server sends the "Trade with" player op at login and sends/removes it on the click. Others can still trade you. */
+    val TRADE_OPTION_HIDDEN = AttributeKey<Boolean>(persistenceKey = "trade_option_hidden")
+    const val TRADE_OPTION = "Trade with"
+    const val TRADE_OPTION_SLOT = 4
+
+    fun tradeOptionShown(player: Player): Boolean = player.attr[TRADE_OPTION_HIDDEN] != true
+
+    private fun setTradeOption(player: Player, shown: Boolean) {
+        player.attr[TRADE_OPTION_HIDDEN] = !shown
+        if (shown) player.sendOption(TRADE_OPTION, TRADE_OPTION_SLOT) else player.removeOption(TRADE_OPTION_SLOT)
+    }
+
     /** OSRS 66 "Minimum item value needed for Alchemy spells warning"; default 50,000 = owner 2026-09-18 (alchemy.plugin.kts). */
     val ALCH_WARNING_VALUE = AttributeKey<Int>(persistenceKey = "warn_alch_value")
 
@@ -207,6 +220,8 @@ object AllSettings {
             253 -> !player.attr.has(gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING)
             380 -> smashVials(player)
             296 -> deepLeverEdgeville(player)
+            312 -> tradeOptionShown(player)
+            255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
             else -> false
         }
 
@@ -391,6 +406,12 @@ object AllSettings {
             67, 68, 69, 70, 71, 72, 73 -> setTabletWarn(player, osrs, !tabletWarnOn(player, osrs))
             380 -> player.attr[SMASH_VIALS] = !smashVials(player)
             296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
+            312 -> setTradeOption(player, !tradeOptionShown(player))
+            // "Yes, and don't ask again." of the Ferox barrier sets NO_WARNING; the row turns the warning back on (or off).
+            255 -> {
+                val key = gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING
+                player.attr[key] = player.attr[key] != true
+            }
             // The lever plugin tests attr.has (not the value): on = the attribute absent.
             253 -> {
                 val key = gg.rsmod.game.model.attr.DISABLE_LEVER_WARNING
