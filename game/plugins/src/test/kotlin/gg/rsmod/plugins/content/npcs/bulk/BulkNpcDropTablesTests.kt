@@ -205,6 +205,40 @@ class BulkNpcDropTablesTests {
         }
     }
 
+    @Test
+    fun `Ice troll and Killerwatt main rows match the OSRS Wiki chances`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): OSRS Wiki 'Ice troll' Adamant kiteshield (1199) 1/128 (ours 8/128), Adamant axe (1357)
+        // 2/128 (missing). Wiki 'Killerwatt' (dropsline 16-12) = x/139 with Coins 200 11, 11 3, 127 1 and Energy potion(4) 29,
+        // 10 noted 1; ours was oldschooljs Killerwatt.ts:32-36 (older: coins 44 x28, 11 x23, /156 scale).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun mainSlots(npc: Int, item: Int): Int {
+            val main = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().first { it.name == "main" }
+            var previous = 0
+            var slots = 0
+            main.entries.forEach { e ->
+                val id =
+                    when (val d = e.drop) {
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> d.item.id
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop -> d.item.id
+                        else -> -1
+                    }
+                if (id == item) slots += e.index - previous
+                previous = e.index
+            }
+            return slots
+        }
+        val m = BulkNpcDropTables.MAIN_SCALE
+        for (npc in 1936..1942) {
+            assertEquals(780 * m, mainSlots(npc, 1199), "ice troll $npc adamant kiteshield")
+            assertEquals(1560 * m, mainSlots(npc, 1357), "ice troll $npc adamant axe")
+        }
+        for (npc in listOf(3201, 3202)) {
+            val u = 100000 / 139.0
+            assertEquals(Math.round(15 * u).toInt() * m, mainSlots(npc, 995), "killerwatt $npc coins = 15/139")
+            assertEquals(Math.round(29 * u).toInt() * m, mainSlots(npc, 3008), "killerwatt $npc energy potion(4) = 29/139")
+        }
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
