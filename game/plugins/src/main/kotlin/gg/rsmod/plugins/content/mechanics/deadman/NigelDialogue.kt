@@ -90,11 +90,24 @@ object NigelDialogue {
      */
     suspend fun greetNewPlayer(task: QueueTask) = with(task) {
         val nigel = 15316
+        // NIGEL-FACE-SCHOENEN-1812 (owner 18-12 'player facet nigel niet'): this greeting comes without a click on him (the
+        // Delegate's teleport lands the player beside him), so the two turn to each other here - as a Talk-to would
+        // (Friendscape LumbridgeAdvisors: startDialogue(npc)).
+        val npc = nearbyNigel(player, nigel)
+        npc?.let {
+            player.facePawn(it)
+            it.facePawn(player)
+        }
         chatNpc("Welcome to Deadman Mode! I'm Nigel. Out here almost anyone can attack you, almost anywhere, so stay alert.", npc = nigel)
         chatNpc("Cities and banks are safe zones with very strong guards. They attack anyone who has a PK skull.", npc = nigel)
         chatNpc("If another player kills you, they get the items you carry. Your bank is never lost.", npc = nigel)
         chatNpc("You'll find me by the Lumbridge graveyard. Talk to me any time to learn more or to buy Deadman rewards.", npc = nigel)
+        npc?.resetFacePawn()
     }
+
+    /** The Nigel standing next to a player who has just landed at the Lumbridge graveyard (NewPlayerConfig.firstLoginTile). */
+    fun nearbyNigel(player: gg.rsmod.game.model.entity.Player, id: Int = 15316): Npc? =
+        player.world.npcs.firstOrNull { (it.id == id || Dmm2Interactions.isNigel(it)) && it.tile.height == player.tile.height && it.tile.getDistance(player.tile) <= 5 }
 
     /** One 'Select an option' menu of at most 5 rows; longer lists show 4 rows + 'More options...' and back. */
     private suspend fun QueueTask.paged(all: List<String>): String? {
