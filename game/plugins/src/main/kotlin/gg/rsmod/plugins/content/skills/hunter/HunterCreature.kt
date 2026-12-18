@@ -65,10 +65,10 @@ object HunterCreatures {
             bird("Copper longtail", Npcs.COPPER_LONGTAIL, Objs.BIRD_SNARE_19186, 9, 61.2, 85, 390, Items.ORANGE_FEATHER),
             bird("Cerulean twitch", Npcs.CERULEAN_TWITCH, Objs.BIRD_SNARE_19182, 11, 64.5, 82, 380, Items.BLUE_FEATHER),
             bird("Tropical wagtail", Npcs.TROPICAL_WAGTAIL, Objs.BIRD_SNARE_19178, 19, 95.2, 75, 370, Items.STRIPY_FEATHER),
-            // Ferret: level 27 / 115.2 xp (Wiki Ferret (Hunter)); the Ferret page has NO success chart - 40/270 is our own pick between the
-            // tropical wagtail and the grey chinchompa curves (BUGLIJST HUNTER-CORE).
+            // Ferret: level 27 / 115.2 xp (Wiki Ferret (Hunter)); the Wiki has no success chart, the catch chance 70/310 is the OSRS
+            // dbrow hunter_ferret from donor friendscape HunterTrapTables.kt:117 (was our own pick 40/270, DONORS-HERCONTROLE-ALLES-1712).
             HunterCreature(
-                "Ferret", setOf(Npcs.FERRET), Items.BOX_TRAP, Objs.SHAKING_BOX_19191, 27, 115.2, 40, 270,
+                "Ferret", setOf(Npcs.FERRET), Items.BOX_TRAP, Objs.SHAKING_BOX_19191, 27, 115.2, 70, 310,
                 listOf(Items.FERRET to 1..1),
             ),
             HunterCreature(
