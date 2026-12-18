@@ -12,7 +12,8 @@ class OutpostSquireTests {
         val spawns = File("src/main/kotlin/gg/rsmod/plugins/content/areas/spawns/spawns_10537.plugin.kts").readText()
         val spawned = Regex("""Npcs\.SQUIRE_(\d+)""").findAll(spawns).map { it.groupValues[1].toInt() }.toSet()
         assertTrue(spawned.isNotEmpty())
-        val unhandled = spawned - OutpostSquire.IDS.toSet()
+        // 3800 = the boat squire (Travel in void_outpost_boat.plugin.kts), not one of the wandering squires of the melding.
+        val unhandled = spawned - OutpostSquire.IDS.toSet() - setOf(3800)
         assertTrue(unhandled.isEmpty(), "squires without dialogue: $unhandled")
         assertEquals((3790..3799).toList(), OutpostSquire.IDS)
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/areas/voidoutpost/squire.plugin.kts").readText()
