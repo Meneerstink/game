@@ -1,15 +1,18 @@
 package gg.rsmod.plugins.content.newplayer
 
 import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.FIRST_LOGIN_STAGE
 import gg.rsmod.game.model.attr.FIRST_LOGIN_WELCOME
 import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
+import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 
 /**
@@ -28,8 +31,12 @@ object DeathsDelegate {
     /** Where a brand-new character is created: the office's own arrival tile in front of the portal. */
     val START_TILE: Tile = DeathsOfficeArea.ARRIVAL
 
-    /** Two tiles east of the arrival tile, looking west at the player (Death's model looks west at the default orientation). */
-    val NPC_TILE = Tile(DeathsOfficeArea.ARRIVAL.x + 2, DeathsOfficeArea.ARRIVAL.z, 0)
+    /**
+     * DELEGATE-FACE-AFSTAND-1812 (owner 18-12 'nieuwe player facen death delegate niet ook staan ze ver van hem weg'): right next
+     * to the arrival tile (was 2 east, an empty tile between them). 3172,6110 is free in map square 12639 (maplocs: only the
+     * floor decorations at local 36,28/36,33 and the walls at 36,27/36,34 in that column; terrain_flags 'ok').
+     */
+    val NPC_TILE = Tile(DeathsOfficeArea.ARRIVAL.x + 1, DeathsOfficeArea.ARRIVAL.z, 0)
     val NPC_FACING = Direction.SOUTH
 
     /** Set at the first login, cleared when the Delegate (or the portal) has sent the player on: a relog in between starts him again. */
@@ -52,22 +59,74 @@ object DeathsDelegate {
 
     const val FAREWELL = "Now go. Nigel waits for you in Lumbridge and can tell you much more. Death will be seeing you."
 
+    /**
+     * DELEGATE-WEGKLIKKEN-1812 (owner 18-12 'je kan nu nog wegklikken van death delegate dat mag niet'): the welcome holds the
+     * player - no walking, objects, npcs or Esc (ClickMapHandler/OpLoc/OpNpc/KeyTyped refuse under a lock), the dialogue's own
+     * click-to-continue still works (ResumePauseButtonHandler has no lock gate), logging out still works (a relog starts him
+     * again, deaths_delegate.plugin.kts). The lock belongs to this queue task and ends with it (QueueTaskSet.onLockChanged).
+     */
+    val WELCOME_LOCK = LockState.FULL_WITH_LOGOUT
+
+    /** The Delegate standing in the office (one shared npc; he turns to whoever he is welcoming). */
+    fun npcIn(player: Player): Npc? =
+        player.world.npcs.firstOrNull { it.id == NPC && DeathsOfficeArea.inOffice(it.tile) && it.tile.height == player.tile.height }
+
+    /**
+     * DELEGATE-FACE-AFSTAND-1812: a new player who is not next to him (moved since his creation) is put back on the arrival tile,
+     * and both turn to each other for the whole welcome.
+     */
+    fun faceEachOther(player: Player): Npc? {
+        val npc = npcIn(player) ?: return null
+        if (DeathsOfficeArea.inOffice(player.tile) && player.tile.getDistance(npc.tile) > 1) {
+            player.moveTo(START_TILE)
+        }
+        player.facePawn(npc)
+        npc.facePawn(player)
+        return npc
+    }
+
     suspend fun talk(task: QueueTask) = with(task) {
         if (!pending(player)) {
             chatNpc("Greetings, mortal.", npc = NPC)
             return@with
         }
         if (player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return@with
+        player.lock = WELCOME_LOCK
+        val npc = faceEachOther(player)
         chatNpc("Greetings, mortal.", npc = NPC)
         chatPlayer("Who are you? And where am I?")
         chatNpc("I am Death's Delegate. Death sent me to welcome every new soul.", npc = NPC)
         RULES.forEach { chatNpc(it, npc = NPC) }
         chatNpc(FAREWELL, npc = NPC)
-        sendOn(player)
+        npc?.resetFacePawn()
+        player.resetFacePawn()
+        teleportOn(this)
         wait(3)
+        // Only after the landing animation: an unlock resets a looping animation (Pawn.lock setter).
+        player.lock = LockState.NONE
         gg.rsmod.plugins.content.mechanics.deadman.NigelDialogue.greetNewPlayer(this)
         // DMM-STARTPLEK-KEUZE: then, as OSRS Deadman: Annihilation after the tutorial, the start-location menu.
         if (!pending(player)) DmmStartLocation.open(player)
+    }
+
+    /** What the player sees when he is sent on: the standard spellbook teleport (TeleportType.MODERN, the 'teleport icon'). */
+    val TELEPORT = TeleportType.MODERN
+
+    /**
+     * DELEGATE-TELEPORT-ICOON-1812 (owner 18-12 'death delegate teleport je na nigel maar er is geen teleport icoon'): the same
+     * start animation, graphic and sound as Pawn.teleport with [TELEPORT], then [sendOn], then the landing animation/graphic.
+     * Inline instead of Pawn.teleport: that one queues its own STRONG task, which would end this welcome task before Nigel.
+     */
+    suspend fun teleportOn(task: QueueTask) = with(task) {
+        player.stopMovement()
+        TELEPORT.startSound?.let { player.playSound(it) }
+        player.animate(TELEPORT.animation)
+        TELEPORT.graphic?.let { player.graphic(it) }
+        wait(TELEPORT.teleportDelay)
+        sendOn(player)
+        TELEPORT.landSound?.let { player.playSound(it) }
+        TELEPORT.endAnimation?.let { player.animate(it) }
+        TELEPORT.endGraphic?.let { player.graphic(it) }
     }
 
     /** The end of the welcome: next to Nigel in the Lumbridge graveyard; the welcome is done for good. */
