@@ -397,6 +397,23 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(132, 4344)) assertEquals(setOf(3183, 3166, 7854), always(npc), "monkey $npc bones, corpse, paw")
     }
 
+    @Test
+    fun `spawned npcs without a row get the table of their same-name rows`() {
+        // DROPS-OSRS-DIFF-REST2 (18-12): 45 spawned attackable npcs had no row while every existing row of the same cache name
+        // shares one table (Waterbirth Dagannoth, Zombie, Vyrewatch, Ardougne Man/Woman, Moss giant, Troll general, Cave crawler,
+        // Jungle spider); Penguin, Frog and Melzar the Mad drop Bones (oldschooljs Penguin.ts, Kronos Frog.json, Wiki).
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        fun shape(npc: Int) = built(npc).map { t -> t.name to t.entries.size }
+        for ((npc, same) in listOf(2455 to 1338, 2456 to 1338, 2887 to 1338, 5393 to 73, 5409 to 73, 14084 to 4805, 7610 to 4805,
+            351 to 1, 363 to 4, 1681 to 112, 1117 to 1115, 7787 to 1600, 6376 to 62)) {
+            assertEquals(shape(same), shape(npc), "npc $npc has the table of $same")
+        }
+        for (npc in listOf(131, 3783, 753)) assertEquals(setOf(526), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "npc $npc bones")
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }
