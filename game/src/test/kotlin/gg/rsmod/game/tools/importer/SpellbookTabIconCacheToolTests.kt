@@ -8,21 +8,43 @@ import kotlin.test.assertNotNull
 
 class SpellbookTabIconCacheToolTests {
     @Test
-    fun `fits the artwork to the tab without changing the coloured pixels`() {
-        val codec = ProtectItemDeadmanIconCacheTool
-        val purple = 0xff69447d.toInt()
-        val white = 0xfff0eee0.toInt()
-        val original = IntArray(33 * 36).apply {
-            this[6 * 33 + 4] = purple
-            this[29 * 33 + 28] = white
+    fun `tab icons are the OSRS sprites byte for byte, no recolour or crop`() {
+        val tool = SpellbookTabIconCacheTool
+        assertEquals(mapOf(17940 to 780, 17941 to 1583, 17942 to 1584), tool.SPELLBOOK_SPRITES)
+        assertEquals(mapOf(18200 to 3611, 18201 to 835), tool.JOURNAL_SPRITES)
+    }
+
+    @Test
+    fun `every icon box is exactly its sprite size and centred like the Deadman tab icon`() {
+        val icons = SpellbookTabIconCacheTool.ICONS.associate { (icon, modes) -> (icon.iface to icon.comp) to (icon to modes) }
+        val (fixed, fixedModes) = icons.getValue(548 to 145)
+        assertEquals(listOf(214, 0, 33, 36, 17940), listOf(fixed.x, fixed.y, fixed.w, fixed.h, fixed.sprite()))
+        assertEquals(0 to 0, fixedModes)
+        val (resizable, resizableModes) = icons.getValue(746 to 30)
+        assertEquals(listOf(239, 1, 33, 36, 17940), listOf(resizable.x, resizable.y, resizable.w, resizable.h, resizable.sprite()))
+        assertEquals(2 to 2, resizableModes)
+        // Deadman / Quests / Diaries tab inside 1171: 18x18 centred in the 46/46/45 wide tabs, on the old 26x24 area (y 2..26)
+        assertEquals(listOf(14, 5, 18, 18, 18200), icons.getValue(1171 to 5).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
+        assertEquals(listOf(14, 5, 18, 18, 18201), icons.getValue(1171 to 13).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
+        assertEquals(listOf(13, 5, 18, 18, 9220), icons.getValue(1171 to 17).first.let { listOf(it.x, it.y, it.w, it.h, it.sprite()) })
+        assertEquals(null, icons[1171 to 9], "Drops & Collection Log has no OSRS original and stays")
+    }
+
+    @Test
+    fun `patching a component only changes its box and graphic`() {
+        val library = CacheLibrary("../data/cache")
+        try {
+            SpellbookTabIconCacheTool.ICONS.forEach { (icon, modes) ->
+                val now = assertNotNull(library.data(3, icon.iface, icon.comp))
+                val next = BottomTabRowTool.patchIcon(now, icon, modes)
+                assertEquals(now.size, next.size)
+                val changed = now.indices.filter { now[it] != next[it] }
+                assertEquals(emptyList<Int>(), changed.filter { it !in 4..11 && it !in 19..22 }, "${icon.iface}:${icon.comp}")
+                assertContentEquals(next, BottomTabRowTool.patchIcon(next, icon, modes))
+            }
+        } finally {
+            library.close()
         }
-        val encoded = codec.encode(ProtectItemDeadmanIconCacheTool.Image(33, 36, original))
-        val fitted = codec.decode(SpellbookTabIconCacheTool.fitTabBox(encoded))
-        assertEquals(25, fitted.width)
-        assertEquals(25, fitted.height)
-        assertEquals(purple, fitted.argb[0])
-        assertEquals(white, fitted.argb[23 * 25 + 24])
-        assertEquals(2, fitted.argb.count { it != 0 })
     }
 
     @Test
