@@ -157,6 +157,11 @@ object NpcAttacks {
         val poison: Int = 0,
         val disease: Int = 0,
         val message: String = "",
+        /**
+         * One in [effectChance] landed hits applies the freeze, poison and message (1 = every landed hit). OpenRune
+         * KingBlackDragon.kt:32-49: poison(damage = 8, chance = 1, outOf = 3), freeze(ticks = 10, chance = 1, outOf = 3).
+         */
+        @SerializedName("effect_chance") val effectChance: Int = 1,
     )
 
     class Row(
@@ -891,6 +896,7 @@ object NpcAttacks {
         if (attack.impactAnim >= 0) target.animate(attack.impactAnim)
         if (!attack.impactRegardless && !landed) return
         attack.drains.forEach { drain(target, it) }
+        if (!effectRolls(attack.effectChance)) return
         val freeze = freezeTicks(row.combatDef, attack)
         if (freeze != 0 && !(target is Player && freezeBlocked(row.combatDef, attack, target))) {
             target.freeze(freeze)
@@ -903,6 +909,12 @@ object NpcAttacks {
             }
         }
     }
+
+    /** True when the 1-in-[chance] effect roll succeeds ([Attack.effectChance]); [roll] is injectable for tests. */
+    fun effectRolls(
+        chance: Int,
+        roll: (Int) -> Int = { Random.nextInt(it) },
+    ): Boolean = chance <= 1 || roll(chance) == 0
 
     private val SKILLS =
         mapOf(

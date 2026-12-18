@@ -206,6 +206,28 @@ class NpcAttacksTests {
         assertEquals("tormented_demon", NpcAttacks.rowFor(8354)?.combatDef) // Void tormented_demon_range clone
     }
 
+    @Test
+    fun `KBD breath effects equal OpenRune KingBlackDragon kt - 1 in 3 per landed breath`() {
+        // OpenRune content/bosses/kbd/KingBlackDragon.kt:32-79 (WILDY-BAZEN-1512/10).
+        val kbd = NpcAttacks.rows().single { it.combatDef == "king_black_dragon" }.attacks.associateBy { it.id }
+        assertEquals(mapOf("melee" to 30, "dragonfire" to 30, "toxic" to 10, "ice" to 10, "shock" to 10), kbd.mapValues { it.value.chance })
+        assertEquals(80, kbd.getValue("toxic").poison) // poison(damage = 8, ...)
+        assertEquals(3, kbd.getValue("toxic").effectChance)
+        assertEquals(10, kbd.getValue("ice").freeze) // freeze(ticks = 10, ...)
+        assertEquals(3, kbd.getValue("ice").effectChance)
+        assertEquals(1, kbd.getValue("shock").effectChance)
+        assertEquals(
+            mapOf("attack" to 1, "strength" to 2, "defence" to 2, "ranged" to 2, "magic" to 2),
+            kbd.getValue("shock").drains.associate { it.skill to it.min },
+        )
+        assertTrue(kbd.getValue("shock").drains.all { it.chance == 3 && it.max == it.min })
+        listOf("melee", "dragonfire").forEach { assertEquals(1, kbd.getValue(it).effectChance) }
+        assertTrue(NpcAttacks.effectRolls(3) { 0 })
+        assertFalse(NpcAttacks.effectRolls(3) { 1 })
+        assertFalse(NpcAttacks.effectRolls(3) { 2 })
+        assertTrue(NpcAttacks.effectRolls(1) { 2 })
+    }
+
     companion object {
         private const val SYNTH_SOUNDS_INDEX = 4
         private val definitions = DefinitionSet()
