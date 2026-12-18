@@ -41,6 +41,14 @@ object DeadmanJournalTabsCacheTool {
     const val TAB_HOVER_45 = 18213
     const val TAB_ON_45 = 18214
 
+    /**
+     * Owner 18-12 23:3x ('te veel lege ruimte' above the tabs): the quest-tab pane (data/art/n108/qt_pane.png) with the 5 empty rows
+     * 22..26 above the box frame taken out (rows 0-21 + 27-257 + 5x row 257 + 258-260), so the frame sits right under the tabs.
+     */
+    const val PANE = 18215
+    const val PANE_W = 190
+    const val PANE_H = 261
+
     fun tabOff(w: Int) = if (w == 46) TAB_OFF_46 else TAB_OFF_45
     fun tabHover(w: Int) = if (w == 46) TAB_HOVER_46 else TAB_HOVER_45
     fun tabOn(w: Int) = if (w == 46) TAB_ON_46 else TAB_ON_45
@@ -49,6 +57,7 @@ object DeadmanJournalTabsCacheTool {
         SKULL_ICON to "dmm_ic_skull", BOOK_ICON to "dmm_ic_book", COG_HOVER to "ql_cog_hover",
         TAB_OFF_46 to "dmm_tab_off_46", TAB_HOVER_46 to "dmm_tab_hover_46", TAB_ON_46 to "dmm_tab_on_46",
         TAB_OFF_45 to "dmm_tab_off_45", TAB_HOVER_45 to "dmm_tab_hover_45", TAB_ON_45 to "dmm_tab_on_45",
+        PANE to "dmm_pane",
     )
 
     /** Expected sizes (the component boxes are exactly these: the 667 client scales a graphic into its box). */
@@ -56,6 +65,7 @@ object DeadmanJournalTabsCacheTool {
         SKULL_ICON to (18 to 18), BOOK_ICON to (18 to 18), COG_HOVER to (48 to 30),
         TAB_OFF_46 to (46 to 21), TAB_HOVER_46 to (46 to 21), TAB_ON_46 to (46 to 21),
         TAB_OFF_45 to (45 to 21), TAB_HOVER_45 to (45 to 21), TAB_ON_45 to (45 to 21),
+        PANE to (PANE_W to PANE_H),
     )
 
     val ART_DIR get() = RspsPaths.data("art/dmm-journal")

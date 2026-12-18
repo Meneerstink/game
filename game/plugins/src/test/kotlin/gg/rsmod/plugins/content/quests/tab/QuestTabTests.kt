@@ -607,7 +607,7 @@ class QuestTabTests {
         try {
             val box = gg.rsmod.game.tools.importer.N108InterfaceImportTool.container(LootKeyInterfaceImportTool.fonts(library)).first { it.id == gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q.BOX }
             assertEquals(184, box.width)
-            assertEquals(233, box.height)
+            assertEquals(238, box.height)
             fun u2(b: ByteArray, at: Int) = ((b[at].toInt() and 0xFF) shl 8) or (b[at + 1].toInt() and 0xFF)
             library.index(3).archive(190)!!.fileIds().forEach { f ->
                 val b = library.data(3, 190, f)!!
