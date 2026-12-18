@@ -20,7 +20,7 @@ val COMBAT_BRACELET =
 
 private val LOCATIONS =
     mapOf(
-        "Warriors' Guild" to Tile(2881, 3542, 0),
+        "Warriors' Guild" to Tile(2882, 3547, 0),
         "Champions' Guild" to Tile(3191, 3367, 0),
         "Monastery" to Tile(3052, 3490, 0),
         "Ranging Guild" to Tile(2654, 3441, 0),

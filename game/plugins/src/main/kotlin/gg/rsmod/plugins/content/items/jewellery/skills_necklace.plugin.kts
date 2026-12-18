@@ -9,8 +9,8 @@ import gg.rsmod.plugins.content.magic.teleport
 
 private val LOCATIONS =
     mapOf(
-        "Fishing Guild" to Tile(2614, 3383, 0),
-        "Mining Guild" to Tile(3017, 3339, 0),
+        "Fishing Guild" to Tile(2611, 3390, 0),
+        "Mining Guild" to Tile(3049, 9763, 0),
         "Crafting Guild" to Tile(2933, 3294, 0),
         "Cooking Guild" to Tile(3143, 3441, 0),
     )
