@@ -1,0 +1,205 @@
+# SKILLGIDS-ECHT-OSRS-1912: per skill de OSRS-tabs en -rijen (dbtables 212/213, cache 2762) + onze extra's -> osrs_exact.tsv
+# python -I gen.py   (cwd = tmp/skillgids)
+import sys, re, ast, json, os, collections
+os.chdir('C:/RSPS/tmp/skillgids')
+exec(open('vergelijk.py').read().split("out = open")[0])  # o, names667, byname, pairs, tabs, local()
+
+SK = [None, 'Attack', 'Strength', 'Ranged', 'Magic', 'Defence', 'Hitpoints', 'Prayer', 'Agility', 'Herblore', 'Thieving', 'Crafting',
+      'Runecrafting', 'Mining', 'Smithing', 'Fishing', 'Cooking', 'Firemaking', 'Woodcutting', 'Fletching', 'Slayer', 'Farming',
+      'Construction', 'Hunter', 'Sailing']
+TEXT_ICON = 7620
+def norm(n): return re.sub(r'[^a-z0-9]', '', n.lower().replace('hatchet', 'axe'))
+bynorm = {}
+for i, n in sorted(names667.items(), reverse=True): bynorm[norm(n)] = i
+_local = local
+def local(osrs):
+    if osrs is not None and osrs < 11680 and osrs in names667: return osrs, 'zelfde-id'
+    lid, how = _local(osrs)
+    if lid is None and osrs is not None:
+        try: d = o.get(osrs)
+        except Exception: d = None
+        if d and d.get('name') and norm(d['name']) in bynorm: return bynorm[norm(d['name'])], 'norm'
+    return lid, how
+INTRO = 'Introduction'
+
+# OSRS quest names (dbtable 0, col 2)
+quests = {}
+if os.path.exists('osrsgids/quests.json'):
+    quests = {int(k): v for k, v in json.load(open('osrsgids/quests.json')).items()}
+else:
+    sys.argv = ['x', '0']
+    src = open('dbrow2762.py', encoding='utf-8').read().split("want=int")[0]
+    g = {}; exec(src, g)
+    for k, b in g['rows'].items():
+        try: t, c = g['row'](b)
+        except Exception: continue
+        if t == 0 and 2 in c: quests[k] = c[2][0]
+    json.dump(quests, open('osrsgids/quests.json', 'w'))
+
+# OSRS item names (is iets een OSRS-item?)
+if os.path.exists('osrsgids/osrsnames.json'):
+    osrsnames = set(json.load(open('osrsgids/osrsnames.json')))
+else:
+    import struct
+    C = o.c; fl = C.reference(2).get(10); data = C.decompress(C.raw(2, 10))
+    chunks = data[-1]; p0 = len(data) - 1 - chunks * len(fl) * 4; p = p0
+    out = [bytearray() for _ in fl]; off = 0
+    for _ in range(chunks):
+        acc = 0
+        for i in range(len(fl)):
+            acc += struct.unpack(">i", data[p:p + 4])[0]; p += 4
+            out[i] += data[off:off + acc]; off += acc
+    osrsnames = set()
+    for b in out:
+        try: d = osrs_items.decode(bytes(b))
+        except Exception: continue
+        if d and d.get('name') and d['name'] != 'null': osrsnames.add(norm(d['name']))
+    print('osrs items', len(osrsnames))
+    json.dump(sorted(osrsnames), open('osrsgids/osrsnames.json', 'w'))
+
+# OSRS rows
+osrs_tabs = collections.defaultdict(list)   # skill -> [(sub, name)]
+for (sk, sub), nm in tabs.items(): osrs_tabs[sk].append((sub, nm))
+feat = collections.defaultdict(list)        # (skill, sub) -> rows
+for l in open('osrs_feat.txt'):
+    if '{' not in l: continue
+    k, r = l.split(' ', 1); c = ast.literal_eval(r); s = c.get(3, [])
+    trip = [(s[i], s[i + 1], s[i + 2]) for i in range(0, len(s), 3)]
+    for sk, lvl, sub in trip:
+        if sub < 0 or sk == 24: continue
+        others = [(a, b) for a, b, _ in reversed(trip) if a != sk and a != 24 and b > 0]
+        feat[(sk, sub)].append(dict(id=int(k), lvl=lvl, icon=c.get(0, [None])[0], sprite=1 in c, text=c.get(2, [''])[0],
+                                    others=others, quests=c.get(4, []), extra=c.get(5, [])))
+
+def lvls(pairs):
+    # 'Level 42 Ranged, Magic, Defence' - zelfde level achter elkaar samen (kort, past op 2 regels)
+    out = []; last = None
+    for lv, nm in pairs:
+        out.append(nm if lv == last else f"Level {lv} {nm}"); last = lv
+    return out
+def requires(r):
+    parts = lvls([(b, SK[a]) for a, b in r['others']]) + [quests.get(q, f'quest {q}') for q in r['quests']] + list(r['extra'])
+    if not parts: return ''
+    s = ', '.join(parts)
+    s = s[0].upper() + s[1:]
+    return f"Requires: <col=000080>{s}</col>"
+
+# onze huidige gids (ons_nu.txt)
+ours = collections.defaultdict(lambda: collections.OrderedDict())  # skill -> tab -> rows
+cur = None; curtab = None
+for l in open('osrsgids/ons_nu.txt', encoding='utf-8', errors='replace'):
+    m = re.match(r'##### (\d+) ', l)
+    if m: cur = int(m.group(1)); continue
+    m = re.match(r"=== tab (\d+) '(.*)': ", l)
+    if m: curtab = m.group(2); ours[cur][curtab] = []; continue
+    m = re.match(r'\s+\d+: \[(-?\d+), (-?\d+)\] (.*)', l)
+    if m and cur:
+        parts = m.group(3).split(' | ')
+        ours[cur][curtab].append(dict(lvl=int(m.group(1)), item=int(m.group(2)), name=parts[0], rest=parts[1:]))
+
+# bestemming van onze extra's: (skill, onze tab) -> OSRS tab; anders Other/Miscellaneous/laatste
+DEST = {
+    (1, '*'): 'Weapons', (2, 'Armour'): 'Armour', (2, 'Weaponry'): 'Weapons', (5, '*'): 'Armour',
+    (3, 'Armour'): 'Armour', (3, 'Bows'): 'Bows', (3, 'Thrown'): 'Thrown', (3, 'Crossbows'): 'Crossbows',
+    (4, 'Armour'): 'Armour', (4, 'Weapons'): 'Weapons', (4, 'Books and wands'): 'Weapons', (4, 'Enchantment'): 'Equipment',
+    (6, 'Hitpoints'): 'Healing', (6, 'Armour'): 'Equipment', (7, 'Equipment'): 'Equipment',
+    (9, 'Potions'): 'Potions', (9, 'Herbs'): 'Herbs', (9, 'Barbarian potions'): 'Barbarian Potions',
+    (10, 'Pickpocket'): 'Pickpocket', (10, 'Stalls'): 'Stalls', (10, 'Chests'): 'Chests',
+    (13, 'Ores'): 'Rocks', (13, 'Equipment'): 'Equipment', (15, 'Catches'): 'Other', (15, 'Barbarian'): 'Barbarian',
+    (18, 'Trees'): 'Trees', (18, 'Hatchets'): 'Axes', (20, 'Monsters'): 'Monsters', (20, 'Equipment'): 'Equipment',
+    (20, 'Slayer Masters'): 'Slayer Masters',
+}
+KEEP = {(4, 1): 'Standard Spellbook', (4, 2): 'Ancient Magicks', (4, 3): 'Lunar Spells', (7, 1): 'Standard Prayers', (7, 2): 'Ancient Curses', (7, 3): 'Ruinous Powers'}
+SKIP_TABS = {(4, 'Arceuus Spells')}
+SKIP_TAB_NAMES = {'Boat cannons', 'Vale Totems'}  # Sailing / Varlamore-boten
+
+SKILLNAMES = {'Attack','Strength','Defence','Ranged','Prayer','Magic','Hitpoints','Agility','Herblore','Thieving','Crafting','Fletching','Slayer','Hunter','Mining','Smithing','Fishing','Cooking','Firemaking','Woodcutting','Farming','Runecrafting','Construction','Summoning'}
+def req667(t):
+    m = re.fullmatch(r'\((.*)\)', t)
+    if not m: return t
+    body = m.group(1); quests_ = []; skills_ = []
+    if 'every skill' in body: return 'Requires: <col=000080>Level 99 in every skill</col>'
+    body = re.sub(r'\bafter\s+(.+?)\s+(?:and\s+)?with\s+', lambda m: 'after ' + m.group(1) + ', with ', body)
+    lastn = None
+    for part in re.split(r',\s*|\s+and\s+', body):
+        part = part.strip()
+        if not part: continue
+        part = re.sub(r'^(and\s+)?with\s+', '', part)
+        q = re.match(r'^after\s+(.*)', part)
+        if q: quests_.append(q.group(1)); continue
+        sm = re.match(r'^(\d+)\s+(.*)', part)
+        if sm: lastn = sm.group(1); skills_.append((sm.group(1), sm.group(2)))
+        elif lastn and part in SKILLNAMES: skills_.append((lastn, part))
+        else: quests_.append(part)
+    parts = lvls(skills_) + quests_
+    if not parts: return t
+    x = ', '.join(parts); x = x[0].upper() + x[1:]
+    return f"Requires: <col=000080>{x}</col>"
+out = []; report = []
+for sk in range(1, 24):
+    subs = sorted(osrs_tabs[sk])
+    newtabs = []  # [name, rows]
+    for sub, nm in subs:
+        if (sk, nm) in SKIP_TABS or nm in SKIP_TAB_NAMES: continue
+        name = INTRO if nm == 'Overview' else nm
+        rows = []
+        for r in sorted(feat[(sk, sub)], key=lambda r: (r['lvl'] if nm != 'Overview' else 0, r['id'])):
+            text = r['text'].replace('Members: ', '')
+            if nm == 'Overview':
+                rows.append((-1, TEXT_ICON, text, '')); continue
+            lid, how = local(r['icon'])
+            if lid is None:
+                if r['sprite']: lid = TEXT_ICON
+                else: continue
+            req = requires(r)
+            full = text + (('<br>' + req) if req else '')
+            rows.append((r['lvl'], lid, full, ''))
+        newtabs.append([name, rows])
+    # spreuk-/prayer-tabs op hun vaste plek (1..3) houden
+    for (ks, idx), nm in KEEP.items():
+        if ks != sk: continue
+        names = [t[0] for t in newtabs]
+        if nm in names: newtabs.pop(names.index(nm))
+        newtabs.insert(idx, [nm, '@keep'])
+    # extra's van ons: item bestaat niet in OSRS en staat nog niet in deze gids
+    have = {r[1] for t in newtabs if t[1] != '@keep' for r in t[1]}
+    tabnames = [t[0] for t in newtabs]
+    fallback = next((n for n in ('Other', 'Miscellaneous') if n in tabnames), tabnames[-1])
+    extras = collections.Counter()
+    for otab, rows in ours[sk].items():
+        if otab in ('Overview',) or (sk, otab) in [(4, 'Normal'), (4, 'Ancient'), (4, 'Lunar')]: continue
+        for r in rows:
+            nm = norm(names667.get(r['item'], ''))
+            if r['item'] in have or r['item'] == TEXT_ICON: continue
+            if otab != 'Milestones' and nm in osrsnames: continue
+            dest = DEST.get((sk, otab)) or DEST.get((sk, '*')) or fallback
+            if dest not in tabnames or newtabs[tabnames.index(dest)][1] == '@keep': dest = fallback
+            if sk == 5 and 'shield' in nm and 'Shields' in tabnames: dest = 'Shields'
+            t = newtabs[tabnames.index(dest)]
+            line = r['name'] + ''.join(r['rest'][:0])
+            # tweede regel (with ..) uit onze naam houden
+            if r['rest'] and r['rest'][0] == '<br>' and len(r['rest']) > 1: line = r['name'] + '<br>' + req667(r['rest'][1].strip())
+            mm = re.fullmatch(r'(.*?)\s*(\((?:after|with) .*\))', line)
+            if '<br>' not in line and mm and req667(mm.group(2)) != mm.group(2): line = mm.group(1) + '<br>' + mm.group(2)
+            elif '<br>' in line:
+                h, rest = line.split('<br>', 1); mh = re.fullmatch(r'(.*?)\s*(\((?:after|with) .*\))', h)
+                if mh and req667(mh.group(2)) != mh.group(2): line = mh.group(1) + '<br>' + req667(mh.group(2)) + '<br>' + rest
+            if '<br>' in line:
+                a, b = line.split('<br>', 1); line = a + '<br>' + req667(b.strip())
+            t[1].append((r['lvl'], r['item'], line, ''))
+            have.add(r['item']); extras[(otab, dest)] += 1
+    for t in newtabs:
+        if t[1] != '@keep': t[1].sort(key=lambda x: x[0] if t[0] != INTRO else 0)
+    newtabs = [t for t in newtabs if t[1] == '@keep' or t[1]]
+    assert len(newtabs) <= 16, (sk, len(newtabs))
+    report.append(f"{sk} {SK[sk]}: " + ', '.join(f"{t[0]}({'keep' if t[1]=='@keep' else len(t[1])})" for t in newtabs) +
+                  (f"\n    extra's: {dict(extras)}" if extras else ''))
+    for ti, (nm, rows) in enumerate(newtabs):
+        if rows == '@keep':
+            out.append(f"{sk}\t{ti}\t{nm}\t@keep\t\t\t"); continue
+        for lvl, icon, text, lu in rows:
+            out.append(f"{sk}\t{ti}\t{nm}\t{lvl}\t{icon}\t{text}\t{lu}")
+open('osrsgids/osrs_exact.tsv', 'w', encoding='utf-8').write(
+    "# SKILLGIDS-ECHT-OSRS-1912: skill\ttab\ttabnaam\tlevel(@keep=spreuktab)\ticoon\ttekst\tlevel-up\n" + '\n'.join(out) + '\n')
+open('osrsgids/rapport.txt', 'w', encoding='utf-8').write('\n'.join(report) + '\n')
+print('\n'.join(report)); print(len(out), 'regels')
