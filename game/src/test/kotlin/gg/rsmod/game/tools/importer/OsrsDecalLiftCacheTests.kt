@@ -92,4 +92,41 @@ class OsrsDecalLiftCacheTests {
             }
         }
     }
+
+    /** CAPE-ICOON-ZAMMY-MA2-1812: the worn imbued god capes (version 13 = fine units): Saradomin, Guthix, Zamorak, male + female. */
+    private val wornImbuedGodCapes = listOf(33582, 33590, 33760, 33765, 33792, 33794)
+
+    @Test
+    fun `a worn fine-unit emblem one unit in front of the cloth comes eight units forward and the cloth stays`() {
+        // Make the emblem a sheet of its own (no shared vertex), 1 unit in front: the item rule calls that shown.
+        val sheet = ModelData(7, 3, 0)
+        intArrayOf(0, 20, 20, 0, 5, 15, 10).copyInto(sheet.vertexX)
+        intArrayOf(0, 0, 20, 20, 5, 5, 15).copyInto(sheet.vertexY)
+        intArrayOf(0, 0, 0, 0, 1, 1, 1).copyInto(sheet.vertexZ)
+        intArrayOf(0, 0, 4).copyInto(sheet.faceA); intArrayOf(1, 2, 5).copyInto(sheet.faceB); intArrayOf(2, 3, 6).copyInto(sheet.faceC)
+        sheet.facePriority = byteArrayOf(0, 0, 6)
+        assertNull(OsrsDecalLiftTool.liftAll(sheet), "item rule: 1 unit in front counts as shown")
+        val (out, lift) = assertNotNull(OsrsDecalLiftTool.liftAll(sheet, OsrsDecalLiftTool.wornRule()))
+        assertEquals(1, lift.faces)
+        assertEquals(listOf(0, 0, 0, 0), (0..3).map { out.vertexZ[it] }, "the cloth never moves")
+        assertTrue((4..6).all { out.vertexZ[it] >= OsrsDecalLiftTool.WORN_CLEARANCE }, "emblem ${(4..6).map { out.vertexZ[it] }}")
+        assertNull(OsrsDecalLiftTool.liftAll(out, OsrsDecalLiftTool.wornRule()), "a second run finds nothing")
+    }
+
+    @Test
+    fun `the worn imbued god capes keep their emblem well in front of the cloth in both caches`() {
+        for (cache in OsrsItemImportTool.TARGETS.filter { File(it).isDirectory }) {
+            val library = CacheLibrary(cache)
+            try {
+                val thin =
+                    wornImbuedGodCapes.filter { id ->
+                        val model = Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, id), "model $id"))
+                        OsrsDecalLiftTool.liftAll(model, OsrsDecalLiftTool.wornRule()) != null
+                    }
+                assertTrue(thin.isEmpty(), "$cache: emblem too close to (or behind) the cape in $thin - run OsrsDecalLiftTool apply-worn")
+            } finally {
+                library.close()
+            }
+        }
+    }
 }

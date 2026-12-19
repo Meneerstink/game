@@ -57,6 +57,17 @@ object OsrsDecalLiftTool {
      */
     val LOC_RULE = Rule(maxDepth = 1.0, clearance = 2.0, visibleOnly = true)
 
+    /**
+     * CAPE-ICOON-ZAMMY-MA2-1812 (owner 2026-12-18: 'zamorak ma2 cape achterkant icoon wordt afgesneden'). The worn imbued god
+     * capes are version-13 meshes: fine units, the client does NOT multiply them by 4 as it does a version-12 mesh. [CLEARANCE] 1
+     * there is a quarter of what it is on a version-12 mesh, and the Zamorak emblem lay 1-3 fine units in front of the back of the
+     * cape (one face 3 behind): too little for this client's depth buffer, so part of the emblem vanished in the cloth.
+     * [wornRule] lifts such faces [WORN_CLEARANCE] fine units (2 OSRS units) in front. Usage: `plan-worn|apply-worn <ids>`.
+     */
+    const val WORN_CLEARANCE = 8.0
+
+    fun wornRule(clearance: Double = WORN_CLEARANCE) = Rule(MAX_DEPTH * 4, clearance, visibleOnly = false)
+
     private fun invisible(
         m: ModelData,
         face: Int,
@@ -328,7 +339,9 @@ object OsrsDecalLiftTool {
         val mode = args.firstOrNull().orEmpty()
         val apply = mode.startsWith("apply")
         val locs = mode.endsWith("-loc")
-        val rule = if (locs) LOC_RULE else ITEM_RULE
+        val worn = mode.endsWith("-worn")
+        val rule = if (locs) LOC_RULE else if (worn) wornRule() else ITEM_RULE
+        require(!worn || args.size > 1) { "plan-worn|apply-worn needs model ids" }
         val only =
             if (locs) {
                 val listed = File(args[1]).readText().split(Regex("[^0-9]+")).mapNotNull { it.toIntOrNull() }
