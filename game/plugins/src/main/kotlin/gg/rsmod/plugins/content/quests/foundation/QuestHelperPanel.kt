@@ -30,11 +30,16 @@ object QuestHelperPanel {
 
     private const val PART = 150
 
+    /**
+     * The row's state is the quest tab's state (SPELER-20261211-6/04): donor Zoinkwiz quest-helper QuestHelperQuest.java:868 asks the
+     * quest list's status too. Its own stage alone missed what the quest list knows besides it - Recipe for Disaster is in progress
+     * from the 51-70 bracket (its subquests) while its own steps are still 0.
+     */
     fun state(player: Player, quest: ShortQuest): Int =
-        when {
-            quest.isFinished(player) -> 2
-            quest.stage(player) > 0 -> 1
-            else -> 0
+        when (gg.rsmod.plugins.content.quests.QuestStatus.state(player, quest.slot)) {
+            gg.rsmod.plugins.content.quests.QuestStatus.State.COMPLETED -> 2
+            gg.rsmod.plugins.content.quests.QuestStatus.State.IN_PROGRESS -> 1
+            gg.rsmod.plugins.content.quests.QuestStatus.State.NOT_STARTED -> 0
         }
 
     /** The quest the overview shows: the one the player opened, else the tracked one, else none (the list). */
@@ -81,14 +86,14 @@ object QuestHelperPanel {
         if (!QuestHelper.enabled(player)) return
         val shown = shown(player)
         val signature =
-            FoundationQuests.HELPERS.joinToString(",") { "${it.slot}:${it.stage(player)}" } +
+            FoundationQuests.HELPERS.joinToString(",") { "${it.slot}:${it.stage(player)}:${state(player, it)}" } +
                 "|t${QuestHelper.tracked(player)?.slot}|v${shown?.slot}|h${shown?.let { travelTarget(player, it) != null && inHall(player) }}"
         if (!force && player.attr[SIGNATURE] == signature) return
         player.attr[SIGNATURE] = signature
         val tracked = QuestHelper.tracked(player)
         // PROJECT48 F7: the list keeps the old quests and shows a bracket mini-quest only while it is started, tracked or open in the
         // overview (the 41+ others are listed in the Quest Guide); so the list never grows past a dozen rows.
-        FoundationQuests.HELPERS.filter { q -> !q.ownSteps || q == tracked || q == shown || (!q.isFinished(player) && q.stage(player) > 0) }.forEach { q ->
+        FoundationQuests.HELPERS.filter { q -> !q.ownSteps || q == tracked || q == shown || state(player, q) == 1 }.forEach { q ->
             ClientHud.send(player, "qhq|${q.slot}|${state(player, q)}|${if (q == tracked) 1 else 0}|${clean(q.name)}")
         }
         ClientHud.send(player, "qhqe")
