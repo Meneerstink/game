@@ -44,4 +44,23 @@ class OutpostSquireTests {
             assertTrue(option in source, option)
         }
     }
+
+    @Test
+    fun `VOID-KNIGHT-PRAAT-1812 the outpost Void Knights talk (Zenyte Squire java + 2009scape VoidKnightDialogue)`() {
+        assertEquals(listOf(3786, 3788, 3789, 5956), OutpostSquire.KNIGHT_IDS)
+        assertEquals(
+            "I'm a Void Knight, one of the order of Guthix. We are warriors of balance who do Guthix's work here in Gielinor.",
+            OutpostSquire.KNIGHT_WHO,
+        )
+        val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/areas/voidoutpost/squire.plugin.kts").readText()
+        assertTrue("OutpostSquire.KNIGHT_IDS.forEach" in plugin && "OutpostSquire.talk(this, knight = true)" in plugin)
+        // Only Exchange is bound elsewhere; a second Talk-to binding would crash the boot.
+        val dir = File("src/main/kotlin/gg/rsmod/plugins/content")
+        for (file in dir.walkTopDown().filter { it.name.endsWith(".plugin.kts") && it.name != "squire.plugin.kts" }) {
+            val text = file.readText()
+            for (id in OutpostSquire.KNIGHT_IDS) {
+                assertTrue(!Regex("""on_npc_option\([^)]*VOID_KNIGHT_$id[^)]*talk-to""", RegexOption.IGNORE_CASE).containsMatchIn(text), "${file.name} binds Talk-to on $id")
+            }
+        }
+    }
 }

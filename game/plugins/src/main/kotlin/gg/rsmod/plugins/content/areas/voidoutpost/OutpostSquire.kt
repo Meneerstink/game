@@ -33,13 +33,26 @@ object OutpostSquire {
         "Recently there have been breaches into our realm from somewhere else, and strange creatures have been pouring through. " +
             "We can't let that happen, and we'd be very grateful if you'd help us."
 
-    suspend fun talk(task: QueueTask) {
+    /** VOID-KNIGHT-PRAAT-1812: the outpost Void Knights (Exchange npcs) had no Talk-to of their own. Zenyte Squire.java:94 binds
+     *  them to this same conversation; only "Who are you?" differs - the knight speaks for himself (2009scape
+     *  pestcontrol/reward/VoidKnightDialogue.java:79-81, ids 3786/3788/3789/5956). */
+    val KNIGHT_IDS = listOf(3786, 3788, 3789, 5956)
+    const val KNIGHT_WHO =
+        "I'm a Void Knight, one of the order of Guthix. We are warriors of balance who do Guthix's work here in Gielinor."
+
+    suspend fun talk(task: QueueTask, knight: Boolean = false) {
         task.chatNpc(GREETING)
         when (task.options("Who are you?", "What is this place?", "I'm fine thanks.")) {
-            1 -> whoAreYou(task)
+            1 -> if (knight) knightWho(task) else whoAreYou(task)
             2 -> whatIsThisPlace(task)
             3 -> task.chatPlayer("I'm fine thanks.")
         }
+    }
+
+    private suspend fun knightWho(task: QueueTask) {
+        task.chatPlayer("Who are you?")
+        task.chatNpc(KNIGHT_WHO)
+        joinOptions(task)
     }
 
     private suspend fun whoAreYou(task: QueueTask) {
@@ -47,6 +60,10 @@ object OutpostSquire {
         task.chatNpc(WHO)
         task.chatPlayer("The who?")
         task.chatNpc(VOID_KNIGHTS)
+        joinOptions(task)
+    }
+
+    private suspend fun joinOptions(task: QueueTask) {
         when (task.options("Wow, can I join?", "What kind of work?", "What's 'Gielinor'?", "Uh huh, sure.")) {
             1 -> {
                 task.chatPlayer("Wow, can I join?")

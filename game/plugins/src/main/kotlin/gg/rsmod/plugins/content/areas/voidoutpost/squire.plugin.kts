@@ -178,3 +178,10 @@ OutpostSquire.IDS.forEach { id ->
         on_npc_option(npc = id, option = "talk-to") { player.queue { OutpostSquire.talk(this) } }
     }
 }
+
+// VOID-KNIGHT-PRAAT-1812: the outpost Void Knights (Exchange in pest_control.plugin.kts) talk like Zenyte Squire.java / 2009scape.
+OutpostSquire.KNIGHT_IDS.forEach { id ->
+    if (if_npc_has_option(npc = id, option = "talk-to")) {
+        on_npc_option(npc = id, option = "talk-to") { player.queue { OutpostSquire.talk(this, knight = true) } }
+    }
+}
