@@ -102,7 +102,8 @@ class PhotoStudioTests {
     @Test
     fun `FOTOTOOL2-1812 bot names are cleaned to 12 safe characters and every boss has a key`() {
         assertEquals("Zezima", PhotoStudio.cleanName("  Zezima  "))
-        assertEquals("Bad Name", PhotoStudio.cleanName("Bad|<Name>"))
+        assertEquals("BadName", PhotoStudio.cleanName("Bad|<Name>"))
+        assertEquals("Bad Name", PhotoStudio.cleanName("Bad <|> Name"))
         assertEquals("Abcdefghijkl", PhotoStudio.cleanName("Abcdefghijklmnop"))
         assertNull(PhotoStudio.cleanName("|||"))
         assertNull(PhotoStudio.cleanName("1234"))
@@ -115,5 +116,17 @@ class PhotoStudioTests {
         every { client.timers } returns TimerMap()
         every { client.isOnline } returns true
         every { client.isAlive() } returns true
+    }
+
+    @Test
+    fun `FOTOTOOL3-1912 the panel emotes are emote tab names with their own animation`() {
+        val panelEmotes = listOf("YES", "NO", "BOW", "ANGRY", "THINK", "WAVE", "SHRUG", "CHEER", "BECKON", "LAUGH", "JUMP_FOR_JOY", "DANCE",
+            "JIG", "SPIN", "HEADBANG", "CRY", "BLOW_KISS", "PANIC", "RASPBERRY", "CLAP", "SALUTE", "ZOMBIE_DANCE", "SCARED", "AIR_GUITAR",
+            "DRAMATIC_POINT", "FAINT", "FREEZE")
+        panelEmotes.forEach { assertTrue(PhotoStudio.emoteOf(it) != null, it) }
+        assertEquals(gg.rsmod.plugins.content.inter.emotes.Emote.WAVE, PhotoStudio.emoteOf("wave"))
+        assertNull(PhotoStudio.emoteOf("SKILLCAPE"))
+        assertNull(PhotoStudio.emoteOf("nope"))
+        assertNull(PhotoStudio.emoteOf(null))
     }
 }

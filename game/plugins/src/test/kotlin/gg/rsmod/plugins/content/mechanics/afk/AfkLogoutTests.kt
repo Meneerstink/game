@@ -23,4 +23,13 @@ class AfkLogoutTests {
         assertFalse(AfkLogout.idleTooLong(2999, 30))
         assertTrue(AfkLogout.idleTooLong(3000, 30))
     }
+
+    @Test
+    fun `a photo studio bot is never afk-logged out - FOTOTOOL3-1912`() {
+        val bot = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        io.mockk.every { bot.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        assertFalse(AfkLogout.exempt(bot))
+        bot.attr[gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR] = true
+        assertTrue(AfkLogout.exempt(bot))
+    }
 }
