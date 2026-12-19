@@ -187,6 +187,10 @@ object ControlsSettingsInterfaceImportTool {
     /** All Settings (OSRS 116:32): +0 layer (op), +1..+9 stone pieces, +10 label. Every tab. */
     val ALL_SETTINGS = button(4)
 
+    /** ALLSETTINGS-HOVER-1912 (owner 19-12 'de all settings knop moet ook hoveren'): OSRS 116:32 gets the stone mouse-over ([StoneHover]). */
+    fun encoded(c: Comp, interfaceId: Int = INTERFACE_ID): ByteArray =
+        if (interfaceId == INTERFACE_ID) StoneHover.encoded(c, INTERFACE_ID, listOf(ALL_SETTINGS)) else DeathsOfficeInterfaceImportTool.encode(c)
+
     /** Dropdown list: +0 layer (hidden), +1 fill, +2 outline, then per option +0 layer (op Select) +1 text. */
     val PLAYER_LIST = ALL_SETTINGS + 11
     val NPC_LIST get() = PLAYER_LIST + LIST_SIZE
@@ -733,7 +737,7 @@ object ControlsSettingsInterfaceImportTool {
             comps.forEach { c ->
                 mutations +=
                     CacheMutation(
-                        INDEX_INTERFACES, interfaceId, c.id, DeathsOfficeInterfaceImportTool.encode(c), "interface $interfaceId:${c.id} type=${c.type}",
+                        INDEX_INTERFACES, interfaceId, c.id, encoded(c, interfaceId), "interface $interfaceId:${c.id} type=${c.type}",
                         expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${interfaceId}_file${c.id}"],
                     )
             }

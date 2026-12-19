@@ -64,5 +64,50 @@ class FriendsChatTabOsrsToolTests {
         assertTrue(loot.y + loot.height <= FriendsChatTabOsrsTool.FRAME_Y)
     }
 
+    @Test
+    fun `CLANCHAT-HOVER-1812 the Join Setup and bag stones swap their 8 pieces to the OSRS pressed-in stone under the mouse`() {
+        val built = FriendsChatTabOsrsTool.build(fonts).associateBy { it.id }
+        FriendsChatTabOsrsTool.HOVER_BUTTONS.forEach { button ->
+            // the hooked components are the 8 stone pieces (913..920 now), in the same order as the sprites
+            (0 until 8).forEach { k ->
+                assertEquals(DeathsOfficeInterfaceImportTool.sprite(913 + k), built.getValue(button + 2 + k).graphic, "$button piece $k")
+            }
+            val over = StoneHover.hook(1109, button, StoneHover.STONE_IN)
+            val leave = StoneHover.hook(1109, button, StoneHover.STONE_OUT)
+            assertEquals(StoneHover.SCRIPT, over[0])
+            // OSRS v2_stone_button_change_in/_out: backing (+1) tradebacking_dark 897 / tradebacking 297, then the 8 pieces
+            assertEquals(DeathsOfficeInterfaceImportTool.sprite(297), built.getValue(button + 1).graphic, "$button backing")
+            assertEquals((0 until 9).map { (1109 shl 16) or (button + 1 + it) }, over.subList(1, 10))
+            assertEquals((listOf(897) + (921..928)).map { DeathsOfficeInterfaceImportTool.sprite(it) }, over.subList(10, 19))
+            assertEquals((listOf(297) + (913..920)).map { DeathsOfficeInterfaceImportTool.sprite(it) }, leave.subList(10, 19))
+            assertEquals(19, over.size)
+            val plain = DeathsOfficeInterfaceImportTool.encode(built.getValue(button))
+            val hooked = FriendsChatTabOsrsTool.encoded(built.getValue(button))
+            assertTrue(hooked.size > plain.size, "$button has no hooks")
+        }
+        // other components keep their plain bytes
+        val label = built.getValue(FriendsChatTabOsrsTool.JOIN + FriendsChatTabOsrsTool.LABEL)
+        assertContentEquals(DeathsOfficeInterfaceImportTool.encode(label), FriendsChatTabOsrsTool.encoded(label))
+        // the script: 9x (load sprite, load component, if_setgraphic) + return, 18 int arguments
+        val script = StoneHover.script()
+        assertEquals(0, script[0].toInt(), "no name")
+        assertTrue(script.size >= 9 * 15 + 3, "script ${script.size} bytes: 9x (load, load, if_setgraphic) + return")
+    }
+
+    @Test
+    fun `ALLSETTINGS-HOVER-1912 the All Settings stone gets the same hover and nothing else in 1258 changes`() {
+        val built = ControlsSettingsInterfaceImportTool.build(fonts)
+        val all = ControlsSettingsInterfaceImportTool.ALL_SETTINGS
+        val byId = built.associateBy { it.id }
+        (0 until 8).forEach { k -> assertEquals(DeathsOfficeInterfaceImportTool.sprite(913 + k), byId.getValue(all + 2 + k).graphic, "piece $k") }
+        built.forEach { c ->
+            val plain = DeathsOfficeInterfaceImportTool.encode(c)
+            val enc = ControlsSettingsInterfaceImportTool.encoded(c)
+            if (c.id == all) assertTrue(enc.size > plain.size, "All Settings has no hooks") else assertContentEquals(plain, enc, "1258:${c.id}")
+        }
+        assertEquals((1258 shl 16) or (all + 1), StoneHover.hook(1258, all, StoneHover.STONE_IN)[1])
+        assertEquals(DeathsOfficeInterfaceImportTool.sprite(897), StoneHover.hook(1258, all, StoneHover.STONE_IN)[10])
+    }
+
     private fun ByteArray.indexOf(value: Int, from: Int): Int = (from until size).first { this[it].toInt() == value }
 }
