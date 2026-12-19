@@ -19,7 +19,7 @@ class ClientScriptEditor private constructor(
     var intArgs: Int,
     var stringArgs: Int,
     var longArgs: Int,
-    private val switches: List<MutableList<Pair<Int, Ins>>>,
+    private val switches: MutableList<MutableList<Pair<Int, Ins>>>,
     /** The script had no switch-table section at all (footer length 0); kept so an unchanged script encodes byte for byte. */
     private val footerless: Boolean,
 ) {
@@ -61,6 +61,12 @@ class ClientScriptEditor private constructor(
 
     /** The switch tables (key -> landing instruction), editable: an added case is encoded with its offset (N463 Ruinous book). */
     fun switchTables(): List<MutableList<Pair<Int, Ins>>> = switches
+
+    /** A new, empty switch table; returns its number (the operand of the SWITCH instruction that uses it). */
+    fun addSwitchTable(): Int {
+        switches += ArrayList<Pair<Int, Ins>>()
+        return switches.size - 1
+    }
 
     /** Indices where [pattern] (opcode, operand or null for any) starts. */
     fun find(vararg pattern: Pair<Int, Any?>): List<Int> =

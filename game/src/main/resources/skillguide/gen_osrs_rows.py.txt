@@ -1,0 +1,75 @@
+# Maakt osrs_rows.tsv: per nieuwe OSRS-regel: skill, onze tabnaam, level, icoon (ons item), naam, members
+import sys, re, json, collections
+exec(open('vergelijk.py').read().split("out = open")[0])  # feat, tabs, local(), names667, byname
+ons = json.load(open('ons.json'))
+_local = local
+def local(osrs):
+    if osrs is not None and osrs < 11680 and osrs in names667: return osrs, 'zelfde-id'
+    return _local(osrs)
+CAPE = {1:9747,2:9750,3:9756,4:9762,5:9753,6:9768,7:9759,8:9771,9:9774,10:9777,11:9780,12:9765,13:9792,14:9795,15:9798,16:9801,17:9804,18:9807,19:9783,20:9786,21:9810,22:9789,23:9948}
+SAME = lambda *n: {x: x for x in n}
+MAP = {
+ 1: {'Weapons':'Special','Armour':'Special'},
+ 2: {'Weapons':'Weaponry','Armour':'Armour','Shortcuts':'Shortcuts','Areas':'Areas','Barbarian':'Barbarian','Prayers':'Weaponry'},
+ 3: {'Bows':'Bows','Thrown':'Thrown','Crossbows':'Crossbows','Armour':'Armour','Miscellaneous':'Other','Shortcuts':'Shortcuts','Salamanders':'Salamanders'},
+ 4: {'Armour':'Armour','Bolts':'Enchantment','Weapons':'Weapons','Equipment':'Books and wands'},
+ 5: {'Armour':'Equipment','Penance':'Minigames','Prayers':'Equipment','Shields':'Equipment','Other':'Equipment'},
+ 6: {'Healing':'Constitution','Equipment':'Armour','Miscellaneous':'Constitution'},
+ 7: {'Equipment':'Equipment','Other':'Equipment'},
+ 8: {'Courses':'Courses','Areas':'Areas','Shortcuts':'Shortcuts','Barbarian':'Barbarian','Other':'Other'},
+ 9: {'Potions':'Potions','Herbs':'Herbs','Barbarian Potions':'Barbarian potions','Raids':'Other','Other':'Other'},
+ 10: {'Pickpocket':'Pickpocket','Stalls':'Stalls','Chests':'Chests','Other':'Other'},
+ 11: {'Weaving':'Weaving','Armour':'Armour','Spinning':'Spinning','Pottery':'Pottery','Glass':'Glass','Jewellery':'Jewellery','Weaponry':'Weaponry','Crystal':'Other','Other':'Other'},
+ 12: {'Runes':'Runes','Multiple Runes':'Multiple Runes','Rune Pouches':'Equipment','Infusing':'Other','Other':'Other'},
+ 13: {'Rocks':'Ores','Equipment':'Equipment','Areas':'Other','Shooting Stars':'Shooting Stars'},
+ 14: {'Smelting':'Smelting','Bronze':'Bronze','Iron':'Iron','Steel':'Steel','Mithril':'Mithril','Adamant':'Adamantite','Rune':'Rune','Lovakite':'Other','Crystal':'Other','Other':'Other'},
+ 15: {'Small Net':'Catches','Big Net':'Catches','Rod':'Catches','Harpoon':'Catches','Aerial':'Catches','Cage':'Catches','Barbarian':'Barbarian','Equipment':'Other','Raids':'Other','Other':'Other'},
+ 16: {'Meats':'Meats','Bread':'Bread','Pies':'Pies','Stews':'Stews','Pizzas':'Pizzas','Cakes':'Cakes','Wine':'Wine','Hot Drinks':'Hot Drinks','Brewing':'Brewing','Vegetable':'Potatoes & Toppings','Dairy':'Dairy','Gnome':'Gnome','Other':'Other'},
+ 17: {'Burning':'Firemaking','Barbarian':'Barbarian fires','Equipment':'Equipment','Other':'Other'},
+ 18: {'Trees':'Trees','Axes':'Hatchets','Forestry':'Other','Other':'Other'},
+ 19: {'Arrows':'Arrows','Bows':'Bows','Bolts':'Bolts','Darts':'Darts','Crossbows':'Crossbows','Javelins':'Other','Shields':'Other','Vale Totems':'Other','Other':'Other'},
+ 20: {'Monsters':'Monsters','Equipment':'Equipment','Slayer Masters':'Slayer Masters'},
+ 21: {'Allotments':'Allotments','Hops':'Hops','Trees':'Trees','Fruit Trees':'Fruit Trees','Bushes':'Bushes','Flowers':'Flowers','Herbs':'Herbs','Special':'Special','Scarecrows':'Other','Multiple roots':'Other','Tithe Farm':'Minigames','Raids':'Other','Other':'Other'},
+ 22: {'Rooms':'Rooms','Skills':'Skills','Surfaces':'Surfaces','Storage':'Storage','Decorative':'Decorative','Trophies':'Trophies','Games':'Games & Sport','Garden':'Garden','Dungeon':'Dungeon','Chapel':'Chapel','Other':'Other','Servants':'Servants','House Size':'Rooms'},
+ 23: {'Tracking':'Tracking','Birds':'Birds','Insect Net':'Butterfly net','Implings':'Imp box','Deadfall':'Deadfall','Box Trap':'Box trap','Net Trap':'Net trap','Pitfalls':'Pitfalls','Crab Traps':'Other','Aerial':'Falconry','Birdhouses':'Other','Traps':'Traps','Other':'Other'},
+}
+def norm(s):
+    s = re.sub(r'<[^>]+>', ' ', s).lower().replace('members: ', '')
+    s = re.sub(r'\(.*?\)', '', s); s = re.sub(r'[^a-z0-9 ]', '', s); return ' '.join(s.split())
+def ourtabs(sk):
+    t = ons[str(sk)]['tabs']
+    if sk == 6: return {0:'Constitution',1:'Armour',2:'Milestones'}, t
+    return {x['tab']: x['name'] for x in t}, t
+out = []; stats = collections.Counter(); unmapped = collections.Counter()
+for (sk, tb), rows in sorted(feat.items()):
+    if sk not in MAP or tb == 0: continue
+    tname = tabs.get((sk, tb))
+    dest = MAP[sk].get(tname)
+    if not dest: unmapped[(sk, tname)] += len(rows); continue
+    names, ttabs = ourtabs(sk)
+    if dest not in names.values(): raise SystemExit(f"skill {sk}: geen tab {dest}")
+    items = set(); nm = set()
+    for t in ttabs:
+        if t['name'] == 'Dungeoneering': continue
+        for r in t['rows']:
+            if len(r['ints']) > 1: items.add(r['ints'][1])
+            if r['strs']: nm.add(norm(r['strs'][0]))
+    for lvl, icon, text, mem in sorted(rows, key=lambda r: r[0]):
+        lid, how = local(icon)
+        try: oname = o.get(icon)['name'] if icon else None
+        except Exception: oname = None
+        if (lid is not None and lid in items) or norm(text) in nm or (oname and norm(oname) in nm):
+            stats['al'] += 1; continue
+        if lid is None:
+            cand = byname.get(text.lower()) or byname.get(re.sub(r'<.*', '', text).strip().lower())
+            if cand: lid, how = cand[0], 'tekstnaam'
+        fb = lid is None
+        if fb: lid = CAPE[sk]
+        stats['cape' if fb else 'item'] += 1
+        text = text.replace('\t', ' ').replace('\n', ' ')
+        out.append((sk, dest, lvl, lid, text, mem, int(fb)))
+        nm.add(norm(text))  # geen dubbele binnen OSRS zelf
+with open('osrs_rows.tsv', 'w', encoding='utf-8') as f:
+    f.write("# skill\ttab\tlevel\ticon\tname\tmembers\tcape(geen eigen item)\n")
+    for r in out: f.write('\t'.join(map(str, r)) + '\n')
+print(stats, len(out)); print('niet gekoppeld:', dict(unmapped))
