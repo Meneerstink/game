@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentNpcHead
+import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentText
 import java.lang.ref.WeakReference
 import gg.rsmod.plugins.content.skills.slayer.Krystilia
@@ -66,6 +67,82 @@ object NpcContact {
      */
     const val WATSON_ZOOM = 1100
 
+    /**
+     * NPC-CONTACT-POPPETJES-1812 (owner 18-12 'sommige popetjes zijn niet goed gecentreerd'): the 667 window (cache 429) has 18
+     * places; with Void's hidden contacts (the donor does the same, `npc_contact.ifaces.toml` + hide) the rest kept their cache spots,
+     * so the window had holes and Watson's head sat in Cyrisus' place above Larry's name box. [layout] puts the shown contacts in two
+     * even rows of five, each head centred above its own name.
+     *
+     * Cache values of 429 (x, y, width of the head or of its layer; the head sits at 0,0 in its layer), name box width and height,
+     * and the cache row (0 = names at y 155, 1 = names at y 271).
+     */
+    class Slot(
+        val head: Int,
+        val label: Int,
+        val layer: Int,
+        val x: Int,
+        val y: Int,
+        val width: Int,
+        val labelWidth: Int,
+        val labelHeight: Int,
+        val row: Int,
+        /** Layered only: the name's cache y inside the layer (kept: a lower name would be clipped by the layer's height). */
+        val labelInLayerY: Int = 0,
+    ) {
+        /** The component that moves the head: its layer when it has one. */
+        val box get() = if (layer >= 0) layer else head
+    }
+
+    val TURAEL = Slot(13, 41, 14, 216, 73, 87, 51, 31, 0, labelInLayerY = 82)
+    val MAZCHNA = Slot(18, 44, 19, 405, 73, 85, 65, 31, 0, labelInLayerY = 82)
+    val VANNAKA = Slot(28, 46, -1, 88, 197, 60, 61, 26, 1)
+    val CHAELDAR = Slot(29, 48, -1, 219, 195, 63, 73, 26, 1)
+    val DURADEL = Slot(23, 45, 24, 20, 195, 59, 63, 26, 1, labelInLayerY = 76)
+    val KRYSTILIA = Slot(12, 40, -1, 162, 81, 55, 67, 31, 0)
+    val SUMONA = Slot(27, 42, -1, 352, 81, 66, 51, 31, 0)
+    val DARK_MAGE = Slot(30, 47, -1, 154, 189, 65, 68, 26, 1)
+    val WATSON = Slot(31, 49, -1, 286, 198, 62, 67, 26, 1)
+    val RANDOM = Slot(35, 51, -1, 436, 208, 34, 67, 26, 1)
+
+    /** Rows of the cache window: name boxes 116 px apart; the inner panel 429:1 is x 12, width 488. */
+    const val ROW_STEP = 116
+    const val PANEL_X = 12
+    const val PANEL_WIDTH = 488
+    const val COLUMNS = 5
+
+    /** A component move: [component] to [x], [y] inside its parent. */
+    data class Move(val component: Int, val x: Int, val y: Int)
+
+    /**
+     * The moves for [rows] of shown contacts: column centres at panel width / 5 apart, each row centred; a head keeps its cache height
+     * in its row (moved [ROW_STEP] when it changes row), its name box is centred under it at the row's name line (y 155 / 271 for the
+     * 31 / 26 high boxes, kept on the same centre for the other height).
+     */
+    fun layout(rows: List<List<Slot>>): List<Move> {
+        val moves = ArrayList<Move>()
+        rows.forEachIndexed { r, row ->
+            row.forEachIndexed { i, s ->
+                // centre x * 2, so the half pixels of a fifth of 488 stay exact until the last division
+                val cx2 = 2 * PANEL_X + PANEL_WIDTH + (2 * i - (row.size - 1)) * PANEL_WIDTH / COLUMNS
+                val headX = (cx2 - s.width) / 2
+                val headY = s.y + (r - s.row) * ROW_STEP
+                val labelCentre2 = if (r == 0) 2 * 155 + 31 else 2 * 271 + 26
+                val labelY = (labelCentre2 - s.labelHeight) / 2
+                val labelX = (cx2 - s.labelWidth) / 2
+                moves += Move(s.box, headX, headY)
+                moves += if (s.layer >= 0) Move(s.label, labelX - headX, s.labelInLayerY) else Move(s.label, labelX, labelY)
+            }
+        }
+        return moves
+    }
+
+    /** Masters by level on top, the others (Krystilia only when she is in the world) below; Random last. */
+    fun rows(krystilia: Boolean): List<List<Slot>> =
+        listOf(
+            listOf(TURAEL, MAZCHNA, VANNAKA, CHAELDAR, DURADEL),
+            listOfNotNull(KRYSTILIA.takeIf { krystilia }, SUMONA, DARK_MAGE, WATSON, RANDOM),
+        )
+
     fun open(player: Player) {
         player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
         HIDDEN.forEach { player.setComponentHidden(INTERFACE, it, true) }
@@ -86,6 +163,7 @@ object NpcContact {
             player.write(gg.rsmod.game.message.impl.IfSetAngleMessage(hash = (INTERFACE shl 16) or 12, zoom = KRYSTILIA_ZOOM, xan = 15, yan = 1999))
             player.setComponentText(INTERFACE, 40, "Krystilia")
         }
+        layout(rows(krystilia = Krystilia.npcId(player.world) != null)).forEach { player.setComponentPosition(INTERFACE, it.component, it.x, it.y) }
     }
 
     /** The npc option index (1-based) of Talk-to on [npcId], or -1. */

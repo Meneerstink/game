@@ -98,4 +98,50 @@ class NpcContactTests {
         assertEquals(63.0, NpcContact.XP)
         assertEquals(listOf(4413, 728, 130, 3618), listOf(NpcContact.ANIMATION, NpcContact.GRAPHIC, NpcContact.GRAPHIC_HEIGHT, NpcContact.SOUND))
     }
+
+    @Test
+    fun `NPC-CONTACT-POPPETJES-1812 the shown contacts stand in two even rows with each head centred above its name`() {
+        val rows = NpcContact.rows(krystilia = true)
+        assertEquals(listOf(5, 5), rows.map { it.size })
+        val moves = NpcContact.layout(rows).associateBy { it.component }
+        rows.forEachIndexed { r, row ->
+            val centres =
+                row.map { s ->
+                    val head = moves.getValue(s.box)
+                    val label = moves.getValue(s.label)
+                    val headCentre2 = 2 * head.x + s.width
+                    val labelCentre2 = if (s.layer >= 0) 2 * (head.x + label.x) + s.labelWidth else 2 * label.x + s.labelWidth
+                    assertTrue(kotlin.math.abs(headCentre2 - labelCentre2) <= 2, "name of ${s.head} centred under its head")
+                    if (s.layer < 0) assertEquals(if (r == 0) 341 else 568, 2 * label.y + s.labelHeight, "name line of row $r")
+                    headCentre2
+                }
+            // centres a fifth of the 488 px panel apart (+-1 px rounding), the row centred on the panel
+            centres.zipWithNext().forEach { (a, b) -> assertTrue(kotlin.math.abs(b - a - 2 * 488 / 5) <= 2, "spacing $centres") }
+            assertTrue(kotlin.math.abs(centres.first() + centres.last() - 2 * 512) <= 4, "row $r centred: $centres")
+        }
+        // Watson's head and name share one column now (was Cyrisus' head place over Larry's name box)
+        val watsonHead = moves.getValue(31)
+        val watsonName = moves.getValue(49)
+        assertTrue(kotlin.math.abs((2 * watsonHead.x + 62) - (2 * watsonName.x + 67)) <= 2)
+    }
+
+    @Test
+    fun `without Krystilia the lower row of four is centred`() {
+        val rows = NpcContact.rows(krystilia = false)
+        assertEquals(4, rows[1].size)
+        val moves = NpcContact.layout(rows).associateBy { it.component }
+        val first = rows[1].first().let { 2 * moves.getValue(it.box).x + it.width }
+        val last = rows[1].last().let { 2 * moves.getValue(it.box).x + it.width }
+        assertTrue(kotlin.math.abs(first + last - 2 * 512) <= 4)
+    }
+
+    @Test
+    fun `opening the window moves Watson into his own column`() {
+        N72Fixture(Spellbook.LUNAR).use { f ->
+            every { f.f.definitions.getAll(NpcDef::class.java) } returns emptyMap<Int, NpcDef>()
+            NpcContact.open(f.player)
+            val expected = NpcContact.layout(NpcContact.rows(gg.rsmod.plugins.content.skills.slayer.Krystilia.npcId(f.player.world) != null)).first { it.component == 31 }
+            verify { f.player.write(gg.rsmod.game.message.impl.IfSetPositionMessage((NpcContact.INTERFACE shl 16) or 31, expected.x, expected.y)) }
+        }
+    }
 }
