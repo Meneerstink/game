@@ -72,7 +72,11 @@ class DeathsDelegateTests {
         val all = DeathsDelegate.RULES + DeathsDelegate.FAREWELL
         assertTrue(all.all { it.length <= 130 }, all.filter { it.length > 130 }.toString())
         val text = all.joinToString(" ")
-        listOf("Guardian Angel", "bank", "bots", "safe zones", "Nigel").forEach { assertTrue(it in text, it) }
+        // DELEGATE-TEKST-1812 (owner 19-12, voorstel B): the OSRS Deadman tutorial points, no sigil or rule list in minute one
+        listOf("attack you", "guarded towns", "bank", "skull", "six seconds", "Nigel").forEach { assertTrue(it in text, it) }
+        listOf("sigil", "Guardian Angel", "bots", "macros").forEach { assertFalse(it in text, it) }
+        assertEquals(3, DeathsDelegate.RULES.size)
+        assertTrue((all + DeathsDelegate.INTRO + DeathsDelegate.PLAYER_REPLY).all { it.length <= 130 })
     }
 
     @Test
