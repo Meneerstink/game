@@ -64,19 +64,33 @@ class SkillGuideOsrsTabToolTests {
         assertEquals(listOf("Hitpoints", "Armour", "OSRS", "Milestones"), tabNames(6))
     }
 
-    @Test
-    fun `no row is lost, steadfast and the attack duplicates are gone`() {
-        for (skill in 1..24) {
-            val before = rows(skill, after = false).values.flatten().map { it.second }
-            val after = rows(skill).values.flatten().map { it.second }
-            val gone = before - after.toSet()
-            gone.forEach { g ->
-                assertTrue("Steadfast" in g || g in SkillGuideOsrsTabTool.DROP_EXACT[skill].orEmpty(), "skill $skill lost '$g'")
-            }
-            assertTrue(after.none { "Steadfast" in it }, "skill $skill still has Steadfast")
+    /** tab -> all strings of each row. */
+    private fun allStrings(skill: Int, after: Boolean = true): List<List<String>> {
+        val s = script(rowScripts().getValue(skill), after)
+        val tabT = SkillGuideOsrsTool.tabTable(s) ?: return emptyList()
+        return s.switchTables()[tabT].flatMap { (tab, _) ->
+            val rt = SkillGuideOsrsTool.rowTable(s, tab) ?: return@flatMap emptyList()
+            s.switchTables()[rt].map { (_, t) -> SkillGuideOsrsTool.rowStrings(s, t) }
         }
-        val attack = rows(1).values.flatten().map { it.second }
-        assertTrue(SkillGuideOsrsTabTool.DROP_EXACT.getValue(1).none { it in attack })
+    }
+
+    @Test
+    fun `no row is lost, steadfast, beacons, in pyre need and the attack duplicates are gone`() {
+        var dropped = 0
+        for (skill in 1..24) {
+            val before = allStrings(skill, after = false)
+            val after = allStrings(skill).map { it.first() }.toSet()
+            for (row in before) {
+                if (row.first() in after) continue
+                assertTrue(SkillGuideOsrsTabTool.drops(skill, row), "skill $skill lost '${row.first()}'")
+                dropped++
+            }
+            for (row in allStrings(skill)) assertTrue(!SkillGuideOsrsTabTool.drops(skill, row), "skill $skill still has '${row.first()}'")
+        }
+        // Steadfast 2 (Attack, Defence), Attack groups 3, beacons 1, In Pyre Need 5 (Slayer, Summoning x4).
+        assertEquals(11, dropped)
+        val firemaking = tabNames(17)
+        assertTrue("Beacons" !in firemaking, "$firemaking")
     }
 
     @Test

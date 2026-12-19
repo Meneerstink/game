@@ -34,11 +34,18 @@ object SkillGuideOsrsTabTool {
         22 to Sort.KIND, 23 to Sort.KIND, 24 to Sort.LEVEL,
     )
 
-    /** First string contains one of these -> the row goes (every skill). */
-    val DROP_ANY = listOf("Steadfast")
+    /**
+     * A string of the row contains one of these -> the row goes (every skill). Steadfast: SKILLGIDS-STEADFAST-WEG-1912. The
+     * beacons and Phoenix lair went in the cleanup (owner's pick A 19-12: 'fire beacons', 'Phoenix lair'); what is left of them:
+     * the Firemaking 'Beacons' explanation row (its tab then goes) and the In Pyre Need rows (phoenix, pouch, scroll, egglings).
+     */
+    val DROP_ANY = listOf("Steadfast", "To use the beacons", "In Pyre Need")
 
-    /** skill -> exact first strings that go. */
+    /** skill -> exact first strings that go (Attack: owner 19-12 '1+2 weg' = the group rows next to the single ones). */
     val DROP_EXACT: Map<Int, Set<String>> = mapOf(1 to setOf("Battlestaves", "Crystal weaponry", "Variants of Keris partisan"))
+
+    fun drops(skill: Int, strings: List<String>): Boolean =
+        strings.firstOrNull() in DROP_EXACT[skill].orEmpty() || strings.any { s -> DROP_ANY.any { it in s } }
 
     /** Max cape variants in OSRS order (after the plain Max cape). */
     val MAX_CAPE_ORDER = listOf(
@@ -113,14 +120,13 @@ object SkillGuideOsrsTabTool {
         val tabs = script.switchTables()[tabT].map { it.first }.sorted()
         val existing = tabNames.indexOf(OSRS_TAB).takeIf { it >= 0 }
         val milestones = tabNames.indexOf(MILESTONES).takeIf { it >= 0 }
-        val exact = DROP_EXACT[skill].orEmpty()
         val moved = ArrayList<Triple<Int, Int, Ins>>() // (source tab, order, row)
         val empty = ArrayList<Int>()
         for (tab in tabs) {
             val rt = SkillGuideOsrsTool.rowTable(script, tab) ?: continue
             val cases = script.switchTables()[rt]
             val before = cases.sortedBy { it.first }.map { it.second }
-            var kept = before.filterNot { t -> first(script, t)?.let { f -> f in exact || DROP_ANY.any { it in f } } == true }
+            var kept = before.filterNot { t -> drops(skill, SkillGuideOsrsTool.rowStrings(script, t)) }
             report.dropped += before.size - kept.size
             if (tab != existing && tab != milestones) {
                 val (osrs, own) = kept.partition { first(script, it) in labels }

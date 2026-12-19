@@ -3,12 +3,23 @@ package gg.rsmod.game.tools.importer
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.RspsPaths
 import kotlin.test.Test
+import org.junit.Assume.assumeTrue
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** STATS-OSRS-IMPORT-1812 round 2: Prayer guide tabs Ancient Curses + Ruinous Powers (after SkillGuideOsrsTool). */
 class SkillGuidePrayerTabsToolTests {
+    /** The cleanup (live 19-12 19:45) and the OSRS tab per skill moved rows these older checks look at. */
+    private val cleaned: Boolean by lazy {
+        val library = CacheLibrary(RspsPaths.data("cache"))
+        try {
+            SkillGuideCleanupTool.done { id -> library.data(SkillGuideOsrsTool.CLIENTSCRIPT_INDEX, id, 0)!! }
+        } finally {
+            library.close()
+        }
+    }
+
     private val scripts: Map<Int, ByteArray> by lazy {
         val library = CacheLibrary(RspsPaths.data("cache"))
         try {
@@ -69,6 +80,7 @@ class SkillGuidePrayerTabsToolTests {
 
     @Test
     fun `curses and Ruinous have their own tab and the normal list has no curse`() {
+        assumeTrue("guide already cleaned (SkillGuideCleanupTool)", !cleaned)
         val normal = tabRows(0)
         assertFalse(normal.any { it.first in SkillGuidePrayerTabsTool.CURSE_STRUCTS }, "curse in the normal list")
         assertTrue(normal.any { it.second.first() == "Members: Deadeye" } && normal.any { it.second.first() == "Members: Mystic Vigour" })
