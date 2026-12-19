@@ -302,6 +302,137 @@ class QuestStatusTests {
         assertEquals(1, QuestHelperPanel.state(started, KingsRansom))
     }
 
+    /**
+     * SPELER-20261211-6/04 (owner 19-12: "complete bracket check per bracket 1, 2, 3 ... does it match Quest Helper, quest list and
+     * bracket viewer"). The photo (OSRS Wiki Deadman: Armageddon "Automatic quest unlocks", read again 19-12) column by column, and
+     * its eight storylines from the Wiki's [Show quests] lists. Our quest list writes Dragon Slayer I / Monkey Madness I / Desert
+     * Treasure I without the "I". The Wiki lists Mahjarrat #7-#11 in another order, so storylines compare as sets.
+     */
+    @Test
+    fun `the brackets and storylines are the OSRS Wiki's automatic quest unlocks`() {
+        val brackets = gg.rsmod.plugins.content.quests.foundation.QuestBrackets
+        val wikiFixed =
+            listOf(
+                setOf(
+                    "Ernest the Chicken", "Goblin Diplomacy", "Rune Mysteries", "Shield of Arrav", "Druidic Ritual", "Priest in Peril",
+                    "The Restless Ghost", "Animal Magnetism", "Holy Grail", "Merlin's Crystal", "Fairy Tale II - Cure a Queen",
+                    "Fairy Tale I - Growing Pains", "Lost City", "Nature Spirit",
+                ),
+                emptySet(),
+                setOf("Tree Gnome Village", "The Grand Tree", "Monkey Madness", "Troll Stronghold"),
+                setOf("Dragon Slayer", "Heroes' Quest"),
+                setOf("Recipe for Disaster", "Black Knights' Fortress", "Murder Mystery", "One Small Favour", "Shilo Village", "Jungle Potion", "King's Ransom"),
+            )
+        val wikiStorylines =
+            listOf(
+                null,
+                setOf("The Fremennik Trials", "The Fremennik Isles", "Lunar Diplomacy", "The Fremennik Exiles") to
+                    setOf("Plague City", "Biohazard", "Underground Pass", "Regicide", "Roving Elves"),
+                setOf("The Grand Tree", "The Eyes of Glouphrie", "Monkey Madness", "Monkey Madness II") to
+                    setOf("The Dig Site", "Hazeel Cult", "Fight Arena", "Enakhra's Lament", "Temple of Ikov", "Desert Treasure"),
+                setOf("Prince Ali Rescue", "Icthlarin's Little Helper", "Contact!", "Beneath Cursed Sands") to
+                    setOf("In Search of the Myreque", "In Aid of the Myreque", "Darkness of Hallowvale", "A Taste of Hope", "A Night at the Theatre"),
+                setOf("Dragon Slayer", "A Tail of Two Cats", "Dragon Slayer II") to
+                    setOf(
+                        "Making Friends with My Arm", "Hazeel Cult", "Fight Arena", "The General's Shadow", "Devious Minds", "His Faithful Servants",
+                        "Secrets of the North",
+                    ),
+            )
+        // RFD subquests per column: 7 in 51-70, King Awowogei in 71-90, Sir Amik Varze in 91-110, the whole quest in 111-126.
+        val wikiRfd = listOf(-1, 6, 7, 8, brackets.RFD_COMPLETE)
+        assertEquals(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values().toList(), brackets.STEPS.map { it.bracket })
+        brackets.STEPS.forEachIndexed { i, step ->
+            assertEquals(wikiFixed[i], step.fixed.toSet(), "${step.bracket} fixed quests")
+            assertEquals(wikiFixed[i].size, step.fixed.size, "${step.bracket}: no quest twice")
+            assertEquals(wikiStorylines[i]?.first, step.option1?.quests?.toSet(), "${step.bracket} option 1")
+            assertEquals(wikiStorylines[i]?.second, step.option2?.quests?.toSet(), "${step.bracket} option 2")
+            assertEquals(wikiRfd[i], step.rfdSubquests, "${step.bracket} RFD subquests")
+            step.options.forEach { assertEquals(it.quests.toSet().size, it.quests.size, "${it.label}: no quest twice") }
+        }
+        assertEquals(listOf("Alfred Grimhand's Barcrawl"), brackets.STEPS[0].notOnServer)
+        // Every photo name is a quest of our list (slot() throws on an unknown name).
+        brackets.STEPS.flatMap { s -> s.fixed + s.options.flatMap { it.quests } }.forEach { brackets.slot(it) }
+    }
+
+    /**
+     * SPELER-20261211-6/04: for an account made today, at every bracket (3-50 up to 111-126) and with every storyline pattern (none,
+     * all option 1, all option 2, alternating both ways), the three views say the same about each quest of the photo:
+     *  - bracket viewer ([CombatBracketsUi.bracketQuests] green once reached, the chosen storyline "Chosen - n quests unlocked"),
+     *  - quest list (QuestStatus + the varp/varbit value clientscript 2193 reads),
+     *  - Quest Helper (QuestHelperPanel.state, the qhq rows the client's RspsQuestHelper only draws).
+     * A quest the viewer does not show as unlocked must not be completed anywhere; Recipe for Disaster is in progress from 51-70.
+     */
+    @Test
+    fun `per bracket and storyline the bracket viewer, quest list and Quest Helper agree`() {
+        val brackets = gg.rsmod.plugins.content.quests.foundation.QuestBrackets
+        val viewer = gg.rsmod.plugins.content.quests.tab.CombatBracketsUi
+        val all = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values()
+        val rfdSlot = gg.rsmod.plugins.content.quests.foundation.bracket.RecipeForDisaster.slot
+        val photoNames = brackets.STEPS.flatMap { s -> s.fixed + s.options.flatMap { it.quests } }.toSet()
+        val patterns = mapOf("none" to { _: Int -> 0 }, "all 1" to { _: Int -> 1 }, "all 2" to { _: Int -> 2 }, "1-2" to { i: Int -> 1 + i % 2 }, "2-1" to { i: Int -> 2 - i % 2 })
+        fun tabState(state: State) = when (state) { State.COMPLETED -> 2; State.IN_PROGRESS -> 1; State.NOT_STARTED -> 0 }
+        for ((patternName, pick) in patterns) for (top in all) {
+            val account = Account(isNew = true, cohort = null)
+            val player = account.player
+            QuestStatus.login(player)
+            assertTrue(brackets.applies(player), "an account made today follows the brackets")
+            // Climb bracket by bracket like a player levelling, choosing as the pattern says once a bracket is reached.
+            var previous = 0
+            for (b in all.filter { it.ordinal <= top.ordinal }) {
+                if (b.ordinal > 0) {
+                    account.attributes[gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED] = b.ordinal
+                    brackets.onBracketReached(player, previous)
+                    previous = b.ordinal
+                }
+                val option = pick(b.ordinal)
+                if (brackets.step(b).options.isNotEmpty() && option > 0) {
+                    assertEquals(gg.rsmod.plugins.content.quests.foundation.QuestBrackets.Result.CHOSEN, brackets.choose(player, b, option), "$patternName $b")
+                }
+            }
+            QuestStatus.login(player)
+            val where = "$patternName, bracket $top"
+            // What the bracket viewer shows as unlocked: every reached bracket's quests + its chosen storyline.
+            val viewerUnlocked = HashSet<String>()
+            all.forEach { b ->
+                val step = brackets.step(b)
+                val reached = viewer.reached(player, b)
+                assertEquals(b.ordinal <= top.ordinal, reached, "$where: viewer reached $b")
+                val chosen = brackets.chosenOption(player, b)
+                val (done, total) = viewer.progress(player, b)
+                if (reached) {
+                    viewerUnlocked += viewer.bracketQuests(b).filterNot { it.startsWith("RFD: ") }
+                    chosen?.let { viewerUnlocked += step.options[it - 1].quests }
+                    assertEquals(total - if (step.options.isNotEmpty() && chosen == null) 1 else 0, done, "$where: viewer $b $done/$total")
+                } else {
+                    assertEquals(null, chosen, "$where: no storyline before $b")
+                    assertEquals(0, done, "$where: viewer $b locked")
+                }
+            }
+            photoNames.forEach { name ->
+                val slot = brackets.slot(name)
+                val state = QuestStatus.state(player, slot)
+                val listValue = QuestList.ENTRIES.first { it.slot == slot }.progress.read(player)
+                val expected =
+                    when {
+                        name in viewerUnlocked -> State.COMPLETED
+                        slot == rfdSlot && top.ordinal >= 1 -> State.IN_PROGRESS
+                        else -> State.NOT_STARTED
+                    }
+                assertEquals(expected, state, "$where: quest list status of $name")
+                assertEquals(expected == State.COMPLETED, listValue == QuestStatus.COMPLETE, "$where: client quest list value of $name = $listValue")
+                FoundationQuests.HELPERS.filter { it.slot == slot }.forEach { quest ->
+                    assertEquals(tabState(state), QuestHelperPanel.state(player, quest), "$where: Quest Helper row of $name")
+                }
+            }
+            // Every Quest Helper quest (also the Quest Guide choices that are not on the photo) reads like the quest tab.
+            FoundationQuests.HELPERS.forEach { quest ->
+                assertEquals(tabState(QuestStatus.state(player, quest.slot)), QuestHelperPanel.state(player, quest), "$where: Quest Helper ${quest.name}")
+            }
+            // Quest points follow the list.
+            assertEquals(QuestStatus.points(player), player.getVarp(Varps.QUEST_POINTS), "$where: quest points")
+        }
+    }
+
     @Test
     fun `playing the last step announces completion once across another click and login`() {
         val player = Account(isNew = true).player
