@@ -106,6 +106,14 @@ def build(base, output, logo=BRAND):
         """Scale with premultiplied alpha, so transparent pixels do not darken the rim."""
         return image.convert("RGBa").resize(size, Image.Resampling.LANCZOS).convert("RGBA")
 
+    def crisp(image, height):
+        """ACCOUNT-CUSTOM-LOWQ-1812 ontwerp A: BOX to 4x, then LANCZOS, then a hard alpha edge = sharp at true pixel size."""
+        width = round(image.width * height / image.height)
+        big = image.convert("RGBa").resize((width * 4, height * 4), Image.Resampling.BOX)
+        small = big.resize((width, height), Image.Resampling.LANCZOS).convert("RGBA")
+        small.putalpha(small.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        return small
+
     def emblem(name, size):
         with Image.open(ASSETS / f"{name}.png") as source:
             scale = min(size[0] / source.width, size[1] / source.height)
@@ -154,6 +162,20 @@ def build(base, output, logo=BRAND):
         mask = Image.new("L", (diameter * 8,) * 2)
         ImageDraw.Draw(mask).ellipse((0, 0, diameter * 8 - 1, diameter * 8 - 1), fill=255)
         small.putalpha(mask.resize((diameter, diameter), Image.Resampling.BOX).point(lambda a: 255 if a else 0))
+        if diameter >= 15:
+            # ACCOUNT-CUSTOM-LOWQ-1812 ontwerp A: round instead of flat - light top-left, shadow bottom-right, inside the disc only.
+            centre, radius = (diameter - 1) / 2, diameter / 2 - 1.6
+            for py in range(diameter):
+                for px in range(diameter):
+                    dx, dy = px - centre, py - centre
+                    if dx * dx + dy * dy > radius * radius:
+                        continue
+                    *rgb, alpha = small.getpixel((px, py))
+                    t = max(0.0, (dx + dy) / (2 * radius))
+                    glow = max(0.0, 1 - ((dx + 3) ** 2 + (dy + 3.5) ** 2) / 9.0) * 0.55
+                    rgb = [round(c * (1 - t * 0.38)) for c in rgb]
+                    rgb = [round(c + (255 - c) * glow) for c in rgb]
+                    small.putpixel((px, py), (*rgb, alpha))
         return small
 
     def selection_mark(diameter):
@@ -187,7 +209,27 @@ def build(base, output, logo=BRAND):
     draw.line((111, 5, 111, 20), fill=INK)
     with Image.open(logo) as source:
         brand = source.convert("RGBA")
-    centred(frame, shrink(brand, (22, 22)), 21, 13)
+    # ACCOUNT-CUSTOM-LOWQ-1812 ontwerp A (eigenaar 19-12 'optie a'): only the shield with the skull, sharp at 20 px (the ring text
+    # LEGACY/DEADMAN was unreadable at 22 px); OSRS-style bevels on the two buttons; a shadow line inside the three boxes.
+    with Image.open(ASSETS / "shield.png") as source:
+        shield = source.convert("RGBA")
+    title_logo = crisp(shield, 20)
+    frame.paste(title_logo, (21 - title_logo.width // 2, 3), title_logo)
+
+    def bevel(box, light, shade):
+        x0, y0, x1, y1 = box
+        draw.line((x0 + 2, y0 + 1, x1 - 2, y0 + 1), fill=light)
+        draw.line((x0 + 1, y0 + 2, x0 + 1, y1 - 2), fill=light)
+        draw.line((x0 + 2, y1 - 1, x1 - 2, y1 - 1), fill=shade)
+        draw.line((x1 - 1, y0 + 2, x1 - 1, y1 - 2), fill=shade)
+        draw.line((x0 + 2, y1 + 1, x1 + 1, y1 + 1), fill="#1f282c")
+        draw.line((x1 + 1, y0 + 2, x1 + 1, y1 + 1), fill="#1f282c")
+
+    bevel((34, 302, 135, 323), "#d6dee0", "#7f8e93")
+    bevel((353, 302, 487, 323), "#ffe7b0", "#c98a1a")
+    for x0, y0, x1, y1 in ((8, 53, 159, 290), (165, 53, 336, 290), (342, 53, 504, 290)):
+        draw.line((x0 + 3, y1 - 1, x1 - 3, y1 - 1), fill="#8b9aa0")
+        draw.line((x1 - 1, y0 + 3, x1 - 1, y1 - 3), fill="#8b9aa0")
 
     place(2, 0, 0, WIDTH, HEIGHT, repos=1, block=1)
     place(3, 0, 0, WIDTH, HEIGHT)
@@ -239,6 +281,7 @@ def build(base, output, logo=BRAND):
         (91, 93, 94, 119, 120, 122, 1399, 250, 200, 4250, 0),
     ):
         panel(frame, (x, 64, x + 56, 129), "#a6b3b7", EDGE, bottom=GROUP)
+        draw.line((x + 3, 127, x + 53, 127), fill="#8d9ca2")  # ACCOUNT-CUSTOM-LOWQ-1812: depth under the portraits
         place(head, x + dx, 69, 53, 48, "model", npcHead=npc, yaw=yaw, zoom=zoom)
         for index in range(first, last + 1):
             hide(index)
@@ -307,7 +350,10 @@ def build(base, output, logo=BRAND):
         name = PLAIN_SKINS[index] if index < 12 else ("Periwinkle", "Bubblegum")[index - 12]
         place(1403 + index, x, y, SKIN_SWATCH, SKIN_SWATCH, ops=f"Select {name}")
 
-    picture(164, shrink(brand, (14, 14)))
+    member_icon = Image.new("RGBA", (14, 14))  # ACCOUNT-CUSTOM-LOWQ-1812: the same sharp shield, 14 px
+    small_shield = crisp(shield, 14)
+    member_icon.alpha_composite(small_shield, (7 - small_shield.width // 2, 0))
+    picture(164, member_icon)
     place(164, 377, 196, 14, 14)
     place(165, 395, 195, 80, 14, text="78 member", col=MEMBER_TITLE[1:], font="b12", ax=0, shadow=0)
     for index, name in enumerate(MEMBER_SKINS):
