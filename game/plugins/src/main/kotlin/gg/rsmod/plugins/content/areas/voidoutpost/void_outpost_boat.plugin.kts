@@ -33,6 +33,27 @@ on_npc_option(npc = Npcs.SQUIRE_3800, option = "travel") {
     sailVoid(player, CharterType.PEST_CONTROLL_TO_PORT_SARIM, TO_PORT_SARIM, "The ship arrives at Port Sarim.")
 }
 
+// VOID-KNIGHT-PRAAT-1812 deel 2: Talk-to on the boat squires = the OSRS conversation (OutpostSquire), ending in the same trip.
+if (if_npc_has_option(npc = Npcs.SQUIRE_3801, option = "talk-to")) {
+    on_npc_option(npc = Npcs.SQUIRE_3801, option = "talk-to") {
+        player.queue {
+            if (OutpostSquire.portSarimSquire(this)) {
+                sailVoid(player, CharterType.PORT_SARIM_TO_PEST_CONTROLL, TO_OUTPOST, "The ship arrives at the Void Knight outpost.")
+            }
+        }
+    }
+}
+
+if (if_npc_has_option(npc = Npcs.SQUIRE_3800, option = "talk-to")) {
+    on_npc_option(npc = Npcs.SQUIRE_3800, option = "talk-to") {
+        player.queue {
+            if (OutpostSquire.outpostBoatSquire(this)) {
+                sailVoid(player, CharterType.PEST_CONTROLL_TO_PORT_SARIM, TO_PORT_SARIM, "The ship arrives at Port Sarim.")
+            }
+        }
+    }
+}
+
 fun sailVoid(player: Player, charter: CharterType, destination: Tile, arrival: String) {
     player.interruptQueues()
     DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {

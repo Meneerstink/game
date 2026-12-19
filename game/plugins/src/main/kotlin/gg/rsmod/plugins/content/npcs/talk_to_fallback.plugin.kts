@@ -53,6 +53,7 @@ on_world_init {
     // dialogue plays its real sourced conversation (TranscriptDialogue); the lines below are only for npcs no transcript covers.
     val transcripts = TranscriptDialogue.load()
     var bound = 0
+    val greetingIds = mutableSetOf<Int>()
     world.definitions.getAllKeys(NpcDef::class.java).forEach { id ->
         val def = world.definitions.get(NpcDef::class.java, id)
         val slot = def.options.indexOfFirst { it?.lowercase() == "talk-to" }
@@ -62,6 +63,11 @@ on_world_init {
             val service =
                 def.options.withIndex().firstOrNull { (i, o) -> o != null && o.lowercase() in SERVICE_OPTIONS && i != slot }
             val isBanker = def.name.lowercase().contains("banker") || def.options.any { it?.lowercase() == "bank" }
+            if (service == null && !isBanker && !TranscriptDialogue.has(id) && !ServiceDialogues.has(id) &&
+                id !in gg.rsmod.plugins.content.skills.SkillcapeSeller.SELLERS
+            ) {
+                greetingIds += id
+            }
             on_npc_option(npc = id, option = "talk-to") {
                 val bound = service != null && (service.index + 1) in world.plugins.boundNpcOptions(id)
                 player.queue {
@@ -97,4 +103,14 @@ on_world_init {
         }
     }
     println("R04.5 talk_to_fallback: $bound npcs without hand-written dialogue; $transcripts sourced transcript conversations loaded.")
+    // VOID-KNIGHT-PRAAT-1812 deel 2 (owner: 'kijk of er meer npcs die geen opties hebben'): the spawned npcs whose Talk-to still
+    // ends in ONE generic line, so they can be filled from donors. One log line, most-spawned first.
+    val greetingOnly =
+        world.npcs.entries.filterNotNull().map { it.id }.groupingBy { it }.eachCount()
+            .filter { (id, _) -> id in greetingIds }
+            .entries.sortedByDescending { it.value }
+    println(
+        "VOID-KNIGHT-PRAAT talk_to census: ${greetingOnly.size} spawned npc types answer Talk-to with one greeting: " +
+            greetingOnly.joinToString(" ") { (id, n) -> "$id'${world.definitions.get(NpcDef::class.java, id).name}'x$n" },
+    )
 }

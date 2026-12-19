@@ -63,4 +63,14 @@ class OutpostSquireTests {
             }
         }
     }
+    @Test
+    fun `the boat squires talk like OSRS and sail like Travel (VOID-KNIGHT-PRAAT deel 2)`() {
+        assertEquals("To the Void Knight outpost. It's a small island just off Karamja.", OutpostSquire.WHERE)
+        val boat = File("src/main/kotlin/gg/rsmod/plugins/content/areas/voidoutpost/void_outpost_boat.plugin.kts").readText()
+        assertTrue("OutpostSquire.portSarimSquire(this)" in boat && "OutpostSquire.outpostBoatSquire(this)" in boat)
+        assertEquals(2, Regex("""on_npc_option\(npc = Npcs\.SQUIRE_3801, option = "travel"\)|on_npc_option\(npc = Npcs\.SQUIRE_3800, option = "travel"\)""").findAll(boat).count())
+        assertEquals(1, Regex("""on_npc_option\(npc = Npcs\.SQUIRE_3801, option = "talk-to"\)""").findAll(boat).count())
+        val census = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/talk_to_fallback.plugin.kts").readText()
+        assertTrue("talk_to census" in census && "greetingIds" in census)
+    }
 }
