@@ -1,0 +1,85 @@
+# SKILLGIDS-OVERVIEW-1912: OSRS skill guide 'Overview' tab text (dbtables 212/213, OpenRS2 cache 2762), per skill in dbrow order.
+# skill	text
+1	Your Attack level is used to determine how likely you are to hit your target in melee combat. A higher Attack level will give you a better chance to hit.
+1	Additionally, a higher Attack level will allow you to wield more powerful weapons. A weapon with a higher Attack bonus will give you more accuracy in combat.
+1	You can select your Attack style from the Combat Options side panel. Different enemies are weaker or stronger against different Attack styles, so choose carefully.
+2	Your Strength level determines your max hit in combat. Whenever you hit your opponent, you will deal a random amount of damage up to your max hit.
+2	Most weapons have a Strength bonus that will also increase your max hit. You can view your Strength bonus (and all of your equipment's stats) by selecting 'View equipment stats' under the Worn Equipment side panel.
+3	Your Ranged level determines how accurate you are with ranged weapons, as well as how much damage they do. A higher Ranged level will result in more hits that do more damage.
+3	Most ranged weapons will need a specific kind of ammunition to go with them; for instance, bows will need arrows and crossbows will need bolts.
+3	As your Ranged level increases, you will also get access to more powerful weapons and ammunition. Typically, each ranged weapon can only handle ammo up to a certain level; for instance, an oak bow can only fire bronze, iron or steel arrows, but not mithril.
+4	Magic grants you access to a wide variety of spells. To cast each spell, you will need a specific set of runes.<br>Select a spell in this guide to see what runes it requires.
+4	Select a spell on the 'Magic' side-panel to begin casting it.<br>If a spell is supposed to work on a nearby monster, player or object, you should select the spell, then select the target on which you wish to cast the spell.
+4	Staves can also be used to auto-cast certain offensive spells in combat. To enable this, equip your staff, go to the 'Combat Options' side panel, and select one of the 'Spell' options.
+4	You can use certain pieces of equipment to replace runes in order to cast spells. For instance, an equipped Staff of Air counts as an infinite supply of air runes.
+5	Your Defence level determines how likely you are to block enemy attacks. The chances of this happening increase with your level, but be careful; you are never guaranteed to block every attack!
+5	Additionally, a higher Defence level will allow you to equip more powerful shields and armour. As well as giving you better defensive stats, some armour will also increase your Attack or Strength bonuses as well.
+6	Hitpoints are used to tell you how healthy your character is. A character who reaches 0 Hitpoints has died, but will reappear in their chosen respawn location (normally Lumbridge).
+6	As with any skill, you will restore 1 missing Hitpoint every minute, but the best way of recovering Hitpoints is by eating food.
+6	If you see any red 'hit splats' during combat, the number shown corresponds to the number of Hitpoints lost as a result of that strike.
+6	Blue hit splats mean no damage has been dealt.
+6	Green hit splats are poison damage.
+6	Teal hit splats are venom damage.
+6	Orange hit splats are disease damage.
+6	Dark purple hit splats are corruption damage.
+7	Prayer allows you to access different prayers, available from the Prayer side panel. Each prayer offers a different powerful benefit.
+7	Using prayers will drain your prayer points over time. Once you run out of prayer points, you will be unable to use any prayers. You can restore your prayer points by praying at an altar.
+7	Some pieces of equipment will grant you a Prayer bonus, which will reduce the rate at which your prayer points are drained.
+7	The most common way to increase your Prayer level is to offer the remains of the enemies you kill. Burying their bones and scattering their ashes will award you Prayer experience.
+8	Agility both increases the rate at which your Run Energy replenishes while not running and decreases the rate at which it drains while you run.
+8	You will also gain access to useful shortcuts across Gielinor; these are marked with a green arrow on your map.
+8	In order to train your Agility skill, you will need an Agility course; these are a series of obstacles that reward experience upon completion.
+9	You must complete the Druidic Ritual quest to unlock the Herblore skill.
+9	Herblore allows you to make potions with herbs and ingredients found across Gielinor.
+9	To make a potion, you first need to clean a grimy herb, then combine it with a vial of water to make an unfinished potion. You can then add the secondary ingredient(s) to complete the potion.
+10	Thieving lets you steal items from various people and stalls. Be careful, as people won't take too kindly to you going through their pockets, and might call the guards on you, or may take matters into their own hands.
+10	As your Thieving level increases, the odds of you successfully stealing from your target will increase. You will also gain access to more lucrative targets with more valuable loot.
+11	Crafting is a wide-ranging skill that allows you to create various pieces of armour, jewellery, equipment and more.
+11	To craft armour out of animal hides, you'll typically first need to take the hides to a tanner to get them tanned, then combine them with a needle and thread, which can be acquired from certain Crafting shops in the world.
+11	To make pottery, you'll need to obtain some soft clay, obtained by adding water to clay. You can then use a pottery wheel to shape the clay into an unfired item, which you can then finish in a pottery oven.
+11	To make jewellery, you'll need to first get a crafting mould. You can then take that mould and some gold or silver bars to a furnace to craft your jewellery. At higher Crafting levels, you can cut gems and mould them simultaneously to create jewellery, which you can enchant with Magic!
+12	Runecraft is the skill that allows you to convert essences into runes, which you can use to cast spells.
+12	To create runes, you'll first need some essence and a talisman of the rune you want to make. You can use the talisman to both locate and access the runic altar, which is where the runes are crafted.
+12	Higher Runecraft levels will allow you to craft more kinds of runes. At higher levels, you'll also be able to make multiple runes per essence.
+13	Mining allows you to get various minerals from the world for use in other skills, primarily Smithing.
+13	To mine a rock, simply interact with it while holding a pickaxe you have the level to use and you'll start mining it. Eventually, you'll collect the ore and the rock will deplete. Low-level rocks will replenish themselves fairly quickly, but higher-level ones will take longer and longer to come back.
+13	At higher Mining levels, you'll have an increased chance of successfully mining a rock. You'll also be able to use more powerful pickaxes, which decrease the amount of time between mining attempts.
+13	Note that while most pickaxes have an Attack level requirement to equip them, you're still able to use them from within your inventory if you have the required Mining level.
+14	Smithing lets you convert raw ores into useful metals, then use those metals to make your own weapons and armour.
+14	To smelt ores, simply take the mix of ores you need to any furnace and you'll be able to convert them into bars.
+14	Once you have your bars, grab a hammer and take them to an anvil. Bigger items will need more bars to make.
+14	As you advance your Smithing level, you'll be able to make make more gear out of higher quality metals.
+15	Fishing allows you to gather fish at various points across Gielinor. Typically, these will be indicated by moving bubbles on the surface of the water.
+15	Different fish require different equipment to catch; for instance, you need a fishing net to catch shrimp, but a fishing rod and bait to catch sardines.
+15	As your Fishing level increases, you'll gain access to more varieties of fish to catch, as well as having a higher chance of successfully catching fish when you try.
+16	Cooking is a skill that lets you make all kinds of delicious food that will typically restore your Hitpoints, amongst providing other benefits.
+16	At its most basic, Cooking can be done by simply taking raw meats and fish to either a fire or a range. You'll get better results overall if you use a range, though.
+16	Some foods will require you to prepare your ingredients before you can cook them. For example, you first need to mix flour and water into a dough before you can bake them into bread.
+16	As your Cooking level increases, you'll get access to an increasing list of recipes. You'll also find that you accidentally burn your food less of the time as well.
+17	Firemaking is a skill that allows you to make fires. Simply use a tinderbox on a set of logs, and you'll attempt to set them on fire.
+17	Higher Firemaking levels will allow you to burn logs that grant more experience, as well as allowing you to burn them quicker.
+18	Woodcutting allows you to chop down trees to obtain logs. Most trees in the game can be chopped down with an axe.
+18	Increasing your Woodcutting level will give you a higher chance of successfully chopping a tree. You'll also gain access to more trees to cut down.
+18	In addition to this, higher Woodcutting levels grant access to more powerful axes, which also increase the chance of chopping trees. Note that you can still use an axe in your inventory if you have the Woodcutting level for it, even if you don't have the Attack level to equip it.
+19	Fletching allows you to create various ranged weapons, as well as ammunition to go with them.
+19	Making bows requires bowstring, which can be made from flax at a spinning wheel. You can use a knife on some logs to carve an unfinished bow, then add the bowstring to complete the weapon.
+19	To create arrows, you'll first need to carve logs into arrow shafts with a knife, then tip the arrow shafts with feathers. Finally, you'll need to add some arrow heads.
+19	To make bolts, you only need to combine unfinished bolts with feathers. You can also chisel gemstones down into bolt tips, with each gemstone being able to top a different bolt.
+20	Slayer is a skill that lets you fight increasingly dangerous and lucrative monsters. Some monsters can only be fought if you have a high enough Slayer level.
+20	To get started with Slayer, you'll first need a Slayer task, which can be obtained by speaking to a Slayer Master. You can then kill the assigned target to get Slayer experience.
+20	Once you've completed five tasks, you can start earning reward points. These can be used to skip or block tasks you don't want, or to purchase useful equipment, or to unlock benefits such as extended tasks.
+21	Farming allows you to grow various flowers, vegetables, trees, herbs and more in farming patches across Gielinor.
+21	To get started, you'll need some seeds and a seed dibber, as well as a rake to remove weeds from the patch you want to use.
+21	Once you've cleared the patch, you can add your seed to it. You can also optionally water it with a watering can or add a bucket of compost to decrease the chances of your plant becoming diseased.
+21	It'll take a while for your plant to grow, so feel free to explore the world and come back to it later!
+21	Once your plant has grown, you might need another tool to collect the harvest. For instance, you'll need a spade to dig up potatoes.
+21	If you're worried about your crops becoming diseased, most crops can be protected by the nearby gardeners. They'll usually want you to give them specific produce in payment.
+21	As your Farming level increases, you'll gain access to more crops to grow, as well as obtaining greater yields when harvesting.
+22	Construction gives you access to your very owned Player-Owned House. To get started, you'll need to buy a house from an Estate agent.
+22	Once you have a house, you'll need to build furniture. Most furniture can be built with planks, which can be obtained via taking logs to a sawmill.
+22	To build furniture, grab a hammer and a saw, enter your house in build mode, select a hotspot and select the furniture you want to build.
+22	As your Construction level increases, you'll be able to build bigger houses, gain access to more kinds of room in your house, and be able to build fancier furniture.
+22	You'll also become able to build better facilities for boats.
+23	Hunter lets you track and catch a wide variety of wildlife, granting access to various unique materials in the process.
+23	Each animal you can hunt will typically be found in a specfic locale, and will require different gear. Make sure you come prepared!
+23	As your Hunter level improves, not only will you be able to hunt a wider variety of creatures, but you'll also be able to maintain more traps simultaneously, and they will successfully trap creatures more often.
