@@ -36,6 +36,20 @@ class BottomTabRowToolTests {
         assertEquals(DmmWorldLabels.WORLD, decoded[1].intOperand)
     }
 
+    @Test
+    fun `account sub-tab hover script swaps the three fills like OSRS 3265`() {
+        // ACCOUNT-MGMT-HOVER-1812: (left, middle, right, end sprite, middle sprite) -> IF_SETGRAPHIC 3x (sprite pushed first, like script 44)
+        val decoded = ProductionTabClientScriptPatchTool.decode(AccountLogoutInterfaces.tabHoverScript())
+        assertEquals(listOf(33, 33, 2105, 33, 33, 2105, 33, 33, 2105, 21), decoded.map { it.opcode })
+        assertEquals(listOf(3, 0, 4, 1, 3, 2), decoded.filter { it.opcode == 33 }.map { it.intOperand })
+        assertEquals(18216, BottomTabRowTool.sprite(6331))
+        assertEquals(18217, BottomTabRowTool.sprite(6332))
+        assertEquals(setOf(6329, 6330), AccountLogoutInterfaces.HOVER_SPRITES.keys)
+        assertEquals(AccountLogoutInterfaces.FILL_SPRITES, AccountLogoutInterfaces.HOVER_SPRITES.keys)
+        // the OSRS list (and so the sprites already in the cache) stays as it was
+        assertEquals(24, BottomTabRowTool.OSRS_SPRITES.size)
+    }
+
     private fun op(code: Int) = byteArrayOf((code ushr 8).toByte(), code.toByte())
 
     private fun int(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())

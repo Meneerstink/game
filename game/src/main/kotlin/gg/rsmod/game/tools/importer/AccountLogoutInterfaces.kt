@@ -18,6 +18,9 @@ import java.io.File
  *    the other tabs, the light outline (2283 / 2284) on the chosen one, and one page (28 Account, 56 Community, 84 Useful Links).
  *    The Useful Links page gets three buttons (OSRS button 1701, 132x28, text 0xf7f0df) as extra components from [FIRST_EXTRA] on.
  *    OSRS hover script 45 (colour of a text) = our clientscript [PohTeleportInterfaceImportTool.COLOUR_SCRIPT].
+ *    ACCOUNT-MGMT-HOVER-1812: OSRS 3205 gives the three sub-tabs a mouse-over on desktop (3263/3265/3266): an unchosen tab's dark fills
+ *    turn into the lighter 6331 / 6332 under the mouse and back to 6329 / 6330 when it leaves; the chosen tab's fills are hidden, so
+ *    the swap shows nothing there. Ours: [TAB_HOVER_SCRIPT] on the sub-tab layers.
  *  - [LOGOUT] = the classic logout panel of the design: three orange lines and a red button "Click here to logout" (OSRS 177 / 1049 /
  *    178: the tiled middle drawn last over the inner halves of the 36 px end pieces, so only their outer 18 px show - no seam).
  */
@@ -58,6 +61,10 @@ object AccountLogoutInterfaces {
     val FILL_SPRITES = setOf(6329, 6330)
     val OUTLINE_SPRITES = setOf(2283, 2284)
     const val FILL_TRANSPARENCY = 110
+    /** OSRS hover fill per normal fill (scripts 3265 / 3266). */
+    val HOVER_SPRITES = mapOf(6329 to 6331, 6330 to 6332)
+    /** Free 667 clientscript (19-12: 5465..5467 and 5469.. free, 5468 = DMM start location): TAB_HOVER_SCRIPT(left, middle, right, end, middle sprite). */
+    const val TAB_HOVER_SCRIPT = 5469
     private const val LINK_TEXT = 0xf7f0df
     private const val LINK_HOVER = 0xc0c0c0
 
@@ -78,7 +85,7 @@ object AccountLogoutInterfaces {
     private fun hash(iface: Int, comp: Int) = iface shl 16 or comp
 
     /** Interface [ACCOUNT]; [sprite] maps an OSRS sprite id to its local id. */
-    fun account(fonts: LootKeyInterfaceImportTool.Fonts, sprite: (Int) -> Int, node: JsonNode = group()): List<C> {
+    fun account(fonts: LootKeyInterfaceImportTool.Fonts, sprite: (Int) -> Int, node: JsonNode = group(), tabHover: Boolean = true): List<C> {
         val font = mapOf(494 to fonts.p11, 495 to fonts.p12, 496 to fonts.b12, 497 to fonts.q8)
         val ids = node.fieldNames().asSequence().map { it.toInt() }.sorted().toList()
         require(ids == (0 until FIRST_EXTRA).toList()) { "OSRS 109 has ${ids.size} components, expected $FIRST_EXTRA" }
@@ -98,9 +105,13 @@ object AccountLogoutInterfaces {
             val common = arrayOf(i(n, "x"), i(n, "y"), i(n, "width"), i(n, "height"))
             out +=
                 when (type) {
-                    0 ->
+                    0 -> {
+                        val fills = SUBTABS.indexOf(id).takeIf { it >= 0 && tabHover }?.let { t -> TAB_FILLS[t].map { hash(ACCOUNT, it) } }
                         C(id, 0, common[0], common[1], common[2], common[3], parent, i(n, "widthMode"), i(n, "heightMode"), i(n, "xMode"), i(n, "yMode"),
-                            hidden, i(n, "scrollWidth"), i(n, "scrollHeight"), i(n, "noClickThrough") != 0, ops = ops)
+                            hidden, i(n, "scrollWidth"), i(n, "scrollHeight"), i(n, "noClickThrough") != 0, ops = ops,
+                            mouseOver = fills?.let { listOf(TAB_HOVER_SCRIPT) + it + listOf(sprite(HOVER_SPRITES.getValue(6329)), sprite(HOVER_SPRITES.getValue(6330))) }.orEmpty(),
+                            mouseLeave = fills?.let { listOf(TAB_HOVER_SCRIPT) + it + listOf(sprite(6329), sprite(6330)) }.orEmpty())
+                    }
                     5 -> {
                         val osrs = i(n, "sprite")
                         val tab = parent in SUBTABS
@@ -162,10 +173,54 @@ object AccountLogoutInterfaces {
         )
     }
 
+    /** [TAB_HOVER_SCRIPT]: IF_SETGRAPHIC(arg 3 / 4 / 3 on components arg 0 / 1 / 2), like the native setgraphic script 44. */
+    fun tabHoverScript(): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        fun u16(v: Int) {
+            out.write(v ushr 8 and 0xFF)
+            out.write(v and 0xFF)
+        }
+        fun i32(v: Int) {
+            u16(v ushr 16)
+            u16(v and 0xFFFF)
+        }
+        var count = 0
+        fun op(opcode: Int, operand: Int, byteOperand: Boolean = false) {
+            u16(opcode)
+            if (byteOperand) out.write(operand and 0xFF) else i32(operand)
+            count++
+        }
+        val pushLocal = 33
+        out.write(0) // no name
+        listOf(0 to 3, 1 to 4, 2 to 3).forEach { (component, sprite) ->
+            op(pushLocal, sprite)
+            op(pushLocal, component)
+            op(SETGRAPHIC, 0, byteOperand = true)
+        }
+        op(21, 0, byteOperand = true) // return
+        i32(count)
+        u16(5) // int locals
+        u16(0)
+        u16(0)
+        u16(5) // int arguments
+        u16(0)
+        u16(0)
+        out.write(0) // switch table count
+        u16(1) // switch section length (the count byte)
+        return out.toByteArray()
+    }
+
+    /** 667 IF_SETGRAPHIC (the opcode of the native script 44). */
+    const val SETGRAPHIC = 2105
+
     /** Mutations for both interfaces: each file pinned on what is there (absent, or this tool's earlier bytes). */
     fun mutations(library: CacheLibrary, sprite: (Int) -> Int): List<CacheMutation> {
         val fonts = LootKeyInterfaceImportTool.fonts(library)
         val out = ArrayList<CacheMutation>()
+        val script = tabHoverScript()
+        val haveScript = library.data(BottomTabRowTool.INDEX_SCRIPTS, TAB_HOVER_SCRIPT, 0)
+        check(haveScript == null || haveScript.contentEquals(script)) { "clientscript $TAB_HOVER_SCRIPT is already something else - pick a free one" }
+        if (haveScript == null) out += CacheMutation(BottomTabRowTool.INDEX_SCRIPTS, TAB_HOVER_SCRIPT, 0, script, "clientscript $TAB_HOVER_SCRIPT: account sub-tab hover", expectedCurrentSha1 = null)
         listOf(ACCOUNT to account(fonts, sprite), LOGOUT to logout(fonts)).forEach { (iface, comps) ->
             val have = library.index(BottomTabRowTool.INDEX_INTERFACES).archive(iface)?.fileIds()?.toList().orEmpty()
             check(have.isEmpty() || have.size == comps.size) { "interface $iface already holds ${have.size} other components" }
