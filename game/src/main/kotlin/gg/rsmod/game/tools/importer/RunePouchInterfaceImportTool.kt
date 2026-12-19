@@ -44,7 +44,64 @@ object RunePouchInterfaceImportTool {
     const val BUTTON_FIRST = 19
     const val BUTTON_STRIDE = 3
     val BUTTON_LABELS = listOf("1", "5", "X", "All")
-    const val COMPONENT_COUNT = BUTTON_FIRST + 4 * BUTTON_STRIDE
+
+    /**
+     * DIVINE-RUNEPOUCH-1812 (owner 18-12: "divine runepouch interface uit de donors halen"), from OSRS [proc,rune_pouch_toplayout]:
+     * the pouch box is 2 + g + n*36 + (n-1)*g + g + 2 wide with g = 3 + 5 * (6 - n) - 184 for the 3-slot pouch ([POUCH_BOX] /
+     * [POUCH_GRID]), 213 for the 4-slot divine pouch ([POUCH_BOX_DIVINE] / [POUCH_GRID_DIVINE]); the server shows the right one.
+     */
+    const val POUCH_BOX_DIVINE = 31
+    const val POUCH_GRID_DIVINE = 32
+
+    /** The big pouch model left and right of the pouch box (OSRS 190:3 children 0/1); the server sets the item and its zoom. */
+    const val MODEL_LEFT = 33
+    const val MODEL_RIGHT = 34
+
+    /** 28 fade rectangles over the Inventory cells: OSRS draws items that are no rune at transparency 150 (rune_pouch_drawinventory_slot). */
+    const val FADE_FIRST = 35
+    const val INVENTORY_SLOTS = 28
+    const val INVENTORY_COLUMNS = 7
+    const val COMPONENT_COUNT = FADE_FIRST + INVENTORY_SLOTS
+
+    /** Pouch box geometry per slot count, OSRS rune_pouch_toplayout. */
+    fun pouchWidth(slots: Int): Int {
+        val gap = 3 + 5 * (6 - slots)
+        return maxOf(150, 2 + gap + slots * 36 + (slots - 1) * gap + gap + 2)
+    }
+
+    fun pouchGridWidth(slots: Int): Int {
+        val gap = 3 + 5 * (6 - slots)
+        return slots * 36 + (slots - 1) * gap
+    }
+
+    /** Left edge of a pouch box inside the window. */
+    fun pouchX(slots: Int): Int = CONTENTS_X + (CONTENTS_W - pouchWidth(slots)) / 2
+
+    /** The pouch model: min(margin, 60) - 6 square, centred in the margin beside the box. */
+    fun modelSize(slots: Int): Int = minOf((CONTENTS_W - pouchWidth(slots)) / 2, 60) - 6
+
+    fun modelLeftX(slots: Int): Int = CONTENTS_X + maxOf(0, ((CONTENTS_W - pouchWidth(slots)) / 2 - modelSize(slots)) / 2)
+
+    fun modelRightX(slots: Int): Int = CONTENTS_X + CONTENTS_W - (modelLeftX(slots) - CONTENTS_X) - modelSize(slots)
+
+    const val MODEL_Y = 40 + 3
+
+    /** Inventory grid (clientscript 150 spreads 7 x 4 cells over it): cell i at gapX/gapY as script 153 computes them. */
+    const val INVENTORY_GRID_X = 10 + 8
+    const val INVENTORY_GRID_Y = 40 + 65 + 22
+    const val INVENTORY_GRID_W = 332 - 16
+    const val INVENTORY_GRID_H = 276 - 108 - 28
+
+    fun cellX(slot: Int): Int = INVENTORY_GRID_X + (36 + (INVENTORY_GRID_W - 36 * INVENTORY_COLUMNS) / (INVENTORY_COLUMNS - 1)) * (slot % INVENTORY_COLUMNS)
+
+    fun cellY(slot: Int): Int {
+        val rows = INVENTORY_SLOTS / INVENTORY_COLUMNS
+        return INVENTORY_GRID_Y + (32 + (INVENTORY_GRID_H - 32 * rows) / (rows - 1)) * (slot / INVENTORY_COLUMNS)
+    }
+
+    /** The box backing (OSRS sprite 1040, 0x4E453A measured on the OSRS window) over an item at 255 - 150 left visible. */
+    const val FADE_COLOUR = 0x4E453A
+    const val FADE_TRANSPARENCY = 105
 
     /** Contents layer 190:2 inside the window. */
     const val CONTENTS_X = 10
@@ -87,20 +144,26 @@ object RunePouchInterfaceImportTool {
         text(TITLE, 0, 8, WIDTH, 20, fonts.b12, "Rune Pouch")
         graphic(CLOSE, WIDTH - 26 - 6, 6, 26, 23, DizanasQuiverInterfaceImportTool.CLOSE_SPRITE, ops = listOf("Close"))
 
-        // 190:3/4/5/6: the pouch box, 150 narrower than the contents, centred, 60 high, the title in its top 20.
-        val pouchW = CONTENTS_W - 150
-        val pouchX = CONTENTS_X + (CONTENTS_W - pouchW) / 2
+        // 190:3/4/5/6: the pouch box (width per slot count, rune_pouch_toplayout), centred, 60 high, the title in its top 20; the
+        // rune cells start (boxW + 1 - cellsW) / 2 + 1 in and 23 down.
         val pouchY = CONTENTS_Y
-        graphic(POUCH_BOX, pouchX + 1, pouchY + 1, pouchW - 2, 60 - 2, BACKING_SPRITE, tiling = true)
-        text(POUCH_TITLE, pouchX, pouchY, pouchW, 20, TITLE_FONT, "Pouch")
-        add(Component(POUCH_GRID, TYPE_LAYER, pouchX + 6, pouchY + 22, pouchW - 12, 32, WINDOW))
+        fun pouch(box: Int, grid: Int, slots: Int, hidden: Boolean) {
+            val w = pouchWidth(slots)
+            val x = pouchX(slots)
+            val cells = pouchGridWidth(slots)
+            add(Component(box, TYPE_GRAPHIC, x + 1, pouchY + 1, w - 2, 60 - 2, WINDOW, graphic = BACKING_SPRITE, tiling = true, hidden = hidden))
+            add(Component(grid, TYPE_LAYER, x + (w + 1 - cells) / 2 + 1, pouchY + 23, cells, 32, WINDOW))
+        }
+        pouch(POUCH_BOX, POUCH_GRID, 3, hidden = false)
+        text(POUCH_TITLE, CONTENTS_X, pouchY, CONTENTS_W, 20, TITLE_FONT, "Pouch")
 
         // 190:7/8/9: the inventory box, 332 wide at y 65, 108 shorter than the contents.
         val invY = CONTENTS_Y + 65
         val invH = CONTENTS_H - 108
         graphic(INVENTORY_BOX, CONTENTS_X + 1, invY + 1, CONTENTS_W - 2, invH - 2, BACKING_SPRITE, tiling = true)
         text(INVENTORY_TITLE, CONTENTS_X, invY, CONTENTS_W, 20, TITLE_FONT, "Inventory")
-        add(Component(INVENTORY_GRID, TYPE_LAYER, CONTENTS_X + 8, invY + 22, CONTENTS_W - 16, invH - 28, WINDOW))
+        add(Component(INVENTORY_GRID, TYPE_LAYER, INVENTORY_GRID_X, INVENTORY_GRID_Y, INVENTORY_GRID_W, INVENTORY_GRID_H, WINDOW))
+        check(INVENTORY_GRID_X == CONTENTS_X + 8 && INVENTORY_GRID_Y == invY + 22 && INVENTORY_GRID_W == CONTENTS_W - 16 && INVENTORY_GRID_H == invH - 28)
 
         // 190:10-14: four 38x38 quantity buttons, bottom row of the contents, centred at -105 / -35 / 35 / 105.
         val rowY = CONTENTS_Y + CONTENTS_H - 38
@@ -110,6 +173,20 @@ object RunePouchInterfaceImportTool {
             graphic(base, bx, rowY, 38, 38, s(170), ops = listOf("Select"))
             add(Component(base + 1, TYPE_RECTANGLE, bx + 2, rowY + 2, 34, 34, WINDOW, colour = 0xFFFFFF, filled = true, transparency = 200, hidden = true))
             text(base + 2, bx, rowY, 38, 38, fonts.b12, BUTTON_LABELS[i])
+        }
+
+        pouch(POUCH_BOX_DIVINE, POUCH_GRID_DIVINE, 4, hidden = true)
+        // The pouch models; drawn over the window, the item set by the server (IF_SETOBJECT on a model component uses its zoom).
+        add(Component(MODEL_LEFT, LootKeyInterfaceImportTool.TYPE_MODEL, modelLeftX(3), MODEL_Y, modelSize(3), modelSize(3), WINDOW, xan = 512, yan = 475, zoom = 350))
+        add(Component(MODEL_RIGHT, LootKeyInterfaceImportTool.TYPE_MODEL, modelRightX(3), MODEL_Y, modelSize(3), modelSize(3), WINDOW, xan = 512, yan = 475, zoom = 350))
+        // Fade rectangles last, so they draw over the inventory grid's cells; no ops, so the cell below keeps its menu.
+        (0 until INVENTORY_SLOTS).forEach { slot ->
+            add(
+                Component(
+                    FADE_FIRST + slot, TYPE_RECTANGLE, cellX(slot), cellY(slot), 36, 32, WINDOW,
+                    colour = FADE_COLOUR, filled = true, transparency = FADE_TRANSPARENCY, hidden = true,
+                ),
+            )
         }
 
         require(list.size == COMPONENT_COUNT) { "expected $COMPONENT_COUNT components, built ${list.size}" }

@@ -160,8 +160,10 @@ gg.rsmod.game.model.entity.Player.inventoryFlushHook = { p ->
 
 // The OSRS rune pouch window (RunePouchInterface, interface 1177): Withdraw from the Pouch box, Store from the Inventory box, the
 // 1 / 5 / X / All quantity buttons and Close.
-on_button(RunePouchInterface.WINDOW, RunePouchInterface.POUCH_GRID) {
-    RunePouchInterface.withdraw(player, player.getInteractingSlot(), player.getInteractingOpcode())
+listOf(RunePouchInterface.POUCH_GRID, RunePouchInterface.POUCH_GRID_DIVINE).forEach { grid ->
+    on_button(RunePouchInterface.WINDOW, grid) {
+        RunePouchInterface.withdraw(player, player.getInteractingSlot(), player.getInteractingOpcode())
+    }
 }
 
 on_button(RunePouchInterface.WINDOW, RunePouchInterface.INVENTORY_GRID) {

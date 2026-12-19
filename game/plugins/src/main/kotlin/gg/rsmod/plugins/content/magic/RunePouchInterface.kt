@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.magic
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.message.impl.IfSetAngleMessage
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
@@ -12,6 +13,8 @@ import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.sendItemContainer
 import gg.rsmod.plugins.api.ext.setComponentHidden
+import gg.rsmod.plugins.api.ext.setComponentItem
+import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 
@@ -30,6 +33,44 @@ object RunePouchInterface {
     const val CLOSE = 12
     const val POUCH_GRID = 15
     const val INVENTORY_GRID = 18
+    const val POUCH_BOX = 13
+
+    /** DIVINE-RUNEPOUCH-1812 (RunePouchInterfaceImportTool): the wider 4-slot box + grid, the two pouch models, the fade cells. */
+    const val POUCH_BOX_DIVINE = 31
+    const val POUCH_GRID_DIVINE = 32
+    const val MODEL_LEFT = 33
+    const val MODEL_RIGHT = 34
+    const val FADE_FIRST = 35
+
+    /** Item zoom2d of the pouch models (cache: rune pouch 350, divine 850, xan 512 / yan 475) scaled from a 32-high icon to 54. */
+    private const val MODEL_XAN = 512
+    private const val MODEL_YAN = 475
+    private const val MODEL_SIZE = 54
+
+    fun modelZoom(pouchId: Int): Int = (if (RunePouch.slots(pouchId) == 4) 850 else 350) * 32 / MODEL_SIZE
+
+    /** OSRS rune_pouch_toplayout: left the pouch, right its (l) version; x from the import tool's geometry (3 vs 4 slots). */
+    fun models(pouchId: Int): Pair<Int, Int> =
+        if (RunePouch.slots(pouchId) == 4) {
+            gg.rsmod.plugins.api.cfg.Items.DIVINE_RUNE_POUCH to gg.rsmod.plugins.api.cfg.Items.DIVINE_RUNE_POUCH_L
+        } else {
+            gg.rsmod.plugins.api.cfg.Items.RUNE_POUCH to gg.rsmod.plugins.api.cfg.Items.RUNE_POUCH_L
+        }
+
+    fun modelX(slots: Int): Pair<Int, Int> {
+        val margin = (332 - pouchWidth(slots)) / 2
+        val size = minOf(margin, 60) - 6
+        val left = 10 + maxOf(0, (margin - size) / 2)
+        return left to 10 + 332 - (left - 10) - size
+    }
+
+    /** rune_pouch_toplayout: 2 + g + n*36 + (n-1)*g + g + 2, g = 3 + 5 * (6 - n). */
+    fun pouchWidth(slots: Int): Int {
+        val gap = 3 + 5 * (6 - slots)
+        return maxOf(150, 2 + gap + slots * 36 + (slots - 1) * gap + gap + 2)
+    }
+
+    fun pouchGrid(pouchId: Int): Int = if (RunePouch.slots(pouchId) == 4) POUCH_GRID_DIVINE else POUCH_GRID
 
     /** Quantity buttons 1 / 5 / X / All (RunePouchInterfaceImportTool): button 19 + 3i, its highlight one above it. */
     const val BUTTON_FIRST = 19
@@ -39,7 +80,10 @@ object RunePouchInterface {
     /** Client-side inventory of the opened pouch's slots (the spellbook's own pouch inventory is 30001). */
     const val GRID_INV = 30002
 
-    /** Client-side inventory of the runes the player carries, in backpack order, packed (OSRS shows only runes there). */
+    /**
+     * Client-side copy of the whole backpack, every item on its own slot as OSRS draws it (rune_pouch_drawinventory_slot): runes
+     * normal, everything else faded under its [FADE_FIRST] cell.
+     */
     const val CARRIED_INV = 30003
     private const val CARRIED_SLOTS = 28
 
@@ -58,7 +102,7 @@ object RunePouchInterface {
     /** The chosen quantity (index into [QUANTITIES]); kept like OSRS's own setting. */
     private val QUANTITY = AttributeKey<Int>(persistenceKey = "rune_pouch_quantity")
 
-    /** Rune ids in [CARRIED_INV] slot order, as last sent. */
+    /** Item ids in [CARRIED_INV] slot order (-1 empty), as last sent. */
     private val CARRIED = AttributeKey<List<Int>>()
 
     fun isOpen(player: Player): Boolean = player.attr[OPEN_SLOT] != null
@@ -85,8 +129,26 @@ object RunePouchInterface {
         // if3 ops are clickable only once the server enables them (op1 = bit 1), as the quiver / grave windows do.
         player.setInterfaceEvents(WINDOW, CLOSE, -1..-1, 0x2)
         QUANTITIES.indices.forEach { i -> player.setInterfaceEvents(WINDOW, BUTTON_FIRST + i * BUTTON_STRIDE, -1..-1, 0x2) }
+        drawPouch(player, pouch.id)
         drawGrids(player)
         refresh(player)
+    }
+
+    /** The box, grid and models of this pouch type (the other type's box stays hidden, its grid empty). */
+    private fun drawPouch(
+        player: Player,
+        pouchId: Int,
+    ) {
+        val divine = RunePouch.slots(pouchId) == 4
+        player.setComponentHidden(WINDOW, POUCH_BOX, divine)
+        player.setComponentHidden(WINDOW, POUCH_BOX_DIVINE, !divine)
+        val (left, right) = models(pouchId)
+        val (leftX, rightX) = modelX(RunePouch.slots(pouchId))
+        listOf(MODEL_LEFT to (left to leftX), MODEL_RIGHT to (right to rightX)).forEach { (component, item) ->
+            player.setComponentItem(WINDOW, component, item.first, 1)
+            player.write(IfSetAngleMessage(hash = (WINDOW shl 16) or component, zoom = modelZoom(pouchId), xan = MODEL_XAN, yan = MODEL_YAN))
+            player.setComponentPosition(WINDOW, component, item.second, 43)
+        }
     }
 
     /** The two grids and their ops for the chosen quantity, and the button highlight. */
@@ -96,8 +158,9 @@ object RunePouchInterface {
         val withdraw = order.map { "Withdraw-${QUANTITIES[it]}" }
         val store = order.map { "Store-${QUANTITIES[it]}" }
         val slots = RunePouch.slots(pouch.id)
-        player.runClientScript(GRID_SCRIPT, (WINDOW shl 16) or POUCH_GRID, GRID_INV, slots, 1, 0, *withdraw.toTypedArray())
-        player.setInterfaceEvents(WINDOW, POUCH_GRID, 0 until slots, ITEM_EVENTS)
+        val grid = pouchGrid(pouch.id)
+        player.runClientScript(GRID_SCRIPT, (WINDOW shl 16) or grid, GRID_INV, slots, 1, 0, *withdraw.toTypedArray())
+        player.setInterfaceEvents(WINDOW, grid, 0 until slots, ITEM_EVENTS)
         player.runClientScript(GRID_SCRIPT, (WINDOW shl 16) or INVENTORY_GRID, CARRIED_INV, 7, 4, 0, *store.toTypedArray())
         player.setInterfaceEvents(WINDOW, INVENTORY_GRID, 0 until CARRIED_SLOTS, ITEM_EVENTS)
         QUANTITIES.indices.forEach { i -> player.setComponentHidden(WINDOW, BUTTON_FIRST + i * BUTTON_STRIDE + 1, i != quantity(player)) }
@@ -108,13 +171,22 @@ object RunePouchInterface {
         val stored = arrayOfNulls<Item>(RunePouch.slots(pouch.id))
         RunePouch.contents(pouch).forEachIndexed { i, rune -> if (i < stored.size) stored[i] = rune }
         player.sendItemContainer(GRID_INV, stored)
-        val carried = RunePouch.RUNES.let { runes -> player.inventory.rawItems.filterNotNull().filter { it.id in runes } }.take(CARRIED_SLOTS)
-        player.attr[CARRIED] = carried.map { it.id }
-        val shown = arrayOfNulls<Item>(CARRIED_SLOTS)
-        carried.forEachIndexed { i, rune -> shown[i] = Item(rune.id, rune.amount) }
+        val shown = carried(player)
+        player.attr[CARRIED] = shown.map { it?.id ?: -1 }
         player.sendItemContainer(CARRIED_INV, shown)
+        shown.forEachIndexed { slot, item -> player.setComponentHidden(WINDOW, FADE_FIRST + slot, !faded(item)) }
         player.inventory.dirty = true
     }
+
+    /** The backpack as the window's Inventory box shows it: every item on its own slot (OSRS, not only the runes packed). */
+    fun carried(player: Player): Array<Item?> {
+        val shown = arrayOfNulls<Item>(CARRIED_SLOTS)
+        player.inventory.rawItems.take(CARRIED_SLOTS).forEachIndexed { slot, item -> if (item != null) shown[slot] = Item(item.id, item.amount) }
+        return shown
+    }
+
+    /** OSRS fades (trans 150) every item that is no rune; empty cells stay clear. */
+    fun faded(item: Item?): Boolean = item != null && item.id !in RunePouch.RUNES
 
     /** A quantity button (1 / 5 / X / All). */
     fun selectQuantity(
@@ -191,9 +263,14 @@ object RunePouchInterface {
         carriedSlot: Int,
         opcode: Int,
     ) {
-        val runeId = player.attr[CARRIED]?.getOrNull(carriedSlot) ?: return
+        val runeId = player.attr[CARRIED]?.getOrNull(carriedSlot)?.takeIf { it >= 0 } ?: return
         if (opcode == EXAMINE) {
             player.world.sendExamine(player, runeId, gg.rsmod.game.model.ExamineEntityType.ITEM)
+            return
+        }
+        if (runeId !in RunePouch.RUNES) {
+            // A faded (non-rune) cell: OSRS offers only "Store", which refuses it.
+            player.message("You can only store runes in the pouch.")
             return
         }
         val available = player.inventory.getItemCount(runeId)
