@@ -45,7 +45,11 @@ object BottomTabRowTool {
     /** The 109 sprite list as the JSON gives it, for the check in [main]. */
     fun osrsSpritesFromJson(): List<Int> = OWN_SPRITES + AccountLogoutInterfaces.osrsSprites().filter { it !in OWN_SPRITES }
 
+    /** ACCOUNT-MGMT-HOVER-1812: the OSRS hover fills of the 109 sub-tabs (not in the 109 JSON: script 3265 sets them); free 19-12 (18200..18215 taken). */
+    val HOVER_SPRITE_IDS = mapOf(6331 to 18216, 6332 to 18217)
+
     fun sprite(osrsId: Int): Int {
+        HOVER_SPRITE_IDS[osrsId]?.let { return it }
         val i = OSRS_SPRITES.indexOf(osrsId)
         require(i >= 0) { "OSRS sprite $osrsId is not part of the tab row import" }
         return SPRITE_BASE + i
@@ -320,9 +324,8 @@ object BottomTabRowTool {
             val sha = { b: ByteArray? -> b?.let { CacheItemProbeTool.sha1(it) } }
             check(osrsSpritesFromJson() == OSRS_SPRITES) { "OSRS_SPRITES differs from the 109 JSON: ${osrsSpritesFromJson()} - fix the list (ids already in the cache must keep their place)" }
             ModernCacheReader(File(LootKeyInterfaceImportTool.SOURCE_CACHE)).use { source ->
-                OSRS_SPRITES.forEachIndexed { i, osrsId ->
+                (OSRS_SPRITES.mapIndexed { i, osrsId -> osrsId to SPRITE_BASE + i } + HOVER_SPRITE_IDS.toList()).forEach { (osrsId, id) ->
                     val bytes = source.file(INDEX_SPRITES, osrsId, 0) ?: error("OSRS sprite $osrsId missing")
-                    val id = SPRITE_BASE + i
                     val have = library.data(INDEX_SPRITES, id, 0)
                     check(have == null || have.contentEquals(bytes)) { "sprite $id is already something else - pick a new SPRITE_BASE" }
                     if (have == null) mutations += CacheMutation(INDEX_SPRITES, id, 0, bytes, "sprite osrs:$osrsId -> 667:$id", expectedCurrentSha1 = null)
