@@ -6,10 +6,10 @@ import gg.rsmod.game.tools.importer.ClientScriptEditor.Ins
 /**
  * SKILLGIDS-INDELING-SYSTEEM-1912 (owner 19-12 evening: 'voor elke skillgids aparte kopje OSRS waarin alles van osrs in staat' +
  * 'per skillgids ga je me vragen hoe t gaan sorteren'). Runs on the guide as the cleanup (SkillGuideCleanupTool) left it:
- *  1. Every row SkillGuideOsrsTool added (resources skillguide/osrs_rows.tsv, all tabs but Milestones) leaves its 667 tab and goes to
- *     one tab 'OSRS' per skill, right in front of Milestones (Attack already has one: the rows join it). The 667 tabs are 667 again.
- *     A tab left without rows goes. Per skill the OSRS tab is sorted by level, or by kind (= the tab the row came from, in tab
- *     order) and then by level: [SORT].
+ *  1. Owner 19-12 ~22:00: 'de osrs kopje hoeft niet bij elke skill guide he alleen bij attack skillguide' -> only the skills in
+ *     [OSRS_TAB_SKILLS] (Attack): every row SkillGuideOsrsTool added there (resources skillguide/osrs_rows.tsv, all tabs but
+ *     Milestones) joins its OSRS tab, which moves to right in front of Milestones, sorted on level ([SORT]). In every other skill
+ *     the OSRS rows stay in their own tabs (as live). A tab left without rows goes.
  *  2. Rows that go everywhere: Steadfast (SKILLGIDS-STEADFAST-WEG-1912); Attack: the duplicate group rows [DROP_EXACT].
  *  3. Milestones: per skill only the Max cape + the variants that belong to that skill ([RELATED_MAX_CAPES]); the OSRS max capes we
  *     do not have as an item get the Max cape icon ([MISSING_MAX_CAPES]).
@@ -25,6 +25,9 @@ object SkillGuideOsrsTabTool {
     const val MAX_CAPE_ICON = 20767
 
     enum class Sort { LEVEL, KIND }
+
+    /** Skills with an OSRS tab (owner 19-12 ~22:00: only Attack). */
+    val OSRS_TAB_SKILLS = setOf(1)
 
     /** Owner picks 19-12 evening (photos ronde6): every OSRS tab on level, only Ranged on kind (bows, thrown, crossbows, armour, rest). */
     val SORT: Map<Int, Sort> = (1..24).associateWith { if (it == 3) Sort.KIND else Sort.LEVEL }
@@ -248,10 +251,11 @@ object SkillGuideOsrsTabTool {
 
     fun patchSkillScript(data: ByteArray, delta: Map<Int, Int>): ByteArray = SkillGuideCleanupTool.patchSkillScript(data, delta)
 
-    /** Already done = Strength has the OSRS tab. */
+    /** Already done = Attack's OSRS tab is right in front of Milestones (before: in front of Salamanders). */
     fun done(read: (Int) -> ByteArray): Boolean {
-        val ts = SkillGuideOsrsTool.gosubs(read(SkillGuideOsrsTool.TAB_SCRIPT_SWITCH)).getValue(2)
-        return OSRS_TAB in tabNames(ClientScriptEditor.decode(read(ts)))
+        val ts = SkillGuideOsrsTool.gosubs(read(SkillGuideOsrsTool.TAB_SCRIPT_SWITCH)).getValue(1)
+        val names = tabNames(ClientScriptEditor.decode(read(ts)))
+        return names.indexOf(OSRS_TAB).let { it >= 0 && it == names.indexOf(MILESTONES) - 1 }
     }
 
     fun plan(read: (Int) -> ByteArray, labels: Map<Int, Set<String>> = osrsLabels(), log: (String) -> Unit = ::println): Map<Int, ByteArray> {
@@ -271,7 +275,8 @@ object SkillGuideOsrsTabTool {
             val names = tabNames(ClientScriptEditor.decode(read(ts)))
             val report = Report(skill, skillNames[skill] ?: "?")
             val rs = rowScripts.getValue(skill)
-            put(rs, patchRowScript(read(rs), skill, names, labels[skill].orEmpty(), report))
+            val own = if (skill in OSRS_TAB_SKILLS) labels[skill].orEmpty() else emptySet()
+            put(rs, patchRowScript(read(rs), skill, names, own, report))
             val newNames = names.toMutableList()
             if (report.newTab) newNames.add(names.indexOf(MILESTONES).takeIf { it >= 0 } ?: names.size, OSRS_TAB)
             if (report.movedTab) {
@@ -298,7 +303,7 @@ object SkillGuideOsrsTabTool {
         val read = { id: Int -> originals.getOrPut(id) { requireNotNull(library.data(SkillGuideOsrsTool.CLIENTSCRIPT_INDEX, id, 0)) { "missing clientscript $id" } } }
         if (done(read)) {
             library.close()
-            println("ALREADY_DONE Strength has the OSRS tab")
+            println("ALREADY_DONE Attack's OSRS tab is in front of Milestones")
             return
         }
         val patched =

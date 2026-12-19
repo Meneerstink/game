@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** SKILLGIDS-INDELING-SYSTEEM-1912: one OSRS tab per skill on top of the cleaned guide (owner 19-12 evening). */
+/** SKILLGIDS-INDELING-SYSTEEM-1912: only Attack has an OSRS tab (owner 19-12 ~22:00), the rest keeps its OSRS rows in its own tabs. */
 class SkillGuideOsrsTabToolTests {
     private val state: Pair<Map<Int, ByteArray>, Map<Int, ByteArray>> by lazy {
         val library = CacheLibrary(RspsPaths.data("cache"))
@@ -46,14 +46,26 @@ class SkillGuideOsrsTabToolTests {
     }
 
     @Test
-    fun `every skill with OSRS rows has one OSRS tab in front of Milestones and the counts agree`() {
+    fun `only Attack has an OSRS tab in front of Milestones, the other skills keep their OSRS rows in their own tabs`() {
         val labels = SkillGuideOsrsTabTool.osrsLabels()
         for (skill in 1..24) {
             val names = tabNames(skill)
             assertEquals(tabCount(skill), names.size, "skill $skill tab count vs $names")
             assertEquals(names.size, names.toSet().size, "skill $skill duplicate tab names $names")
-            if (labels[skill].isNullOrEmpty()) continue
             val osrs = names.indexOf(SkillGuideOsrsTabTool.OSRS_TAB)
+            if (skill !in SkillGuideOsrsTabTool.OSRS_TAB_SKILLS) {
+                assertTrue(osrs < 0, "skill $skill has an OSRS tab: $names")
+                // Same OSRS rows as before, in the same tabs (by name).
+                fun osrsRows(after: Boolean): Map<String, List<String>> {
+                    val n = tabNames(skill, after)
+                    return rows(skill, after).mapKeys { n[it.key] }.mapValues { (_, r) -> r.map { it.second }.filter { it in labels[skill].orEmpty() } }
+                        .filterValues { it.isNotEmpty() }
+                }
+                val before = osrsRows(false).filterKeys { it !in SkillGuideOsrsTabTool.DROP_TABS[skill].orEmpty() }
+                    .mapValues { (_, r) -> r.filterNot { SkillGuideOsrsTabTool.drops(skill, listOf(it)) } }.filterValues { it.isNotEmpty() }
+                assertEquals(before, osrsRows(true), "skill $skill OSRS rows moved")
+                continue
+            }
             assertTrue(osrs >= 0, "skill $skill has no OSRS tab: $names")
             assertEquals(names.indexOf(SkillGuideOsrsTabTool.MILESTONES) - 1, osrs, "skill $skill: $names")
             val outside = rows(skill).filterKeys { it != osrs && names[it] != SkillGuideOsrsTabTool.MILESTONES }
@@ -61,8 +73,8 @@ class SkillGuideOsrsTabToolTests {
             assertTrue(outside.isEmpty(), "skill $skill OSRS rows outside the OSRS tab: ${outside.take(10)}")
             assertTrue(rows(skill).getValue(osrs).isNotEmpty(), "skill $skill empty OSRS tab")
         }
-        assertEquals(listOf("Hitpoints", "Armour", "OSRS", "Milestones"), tabNames(6))
         assertEquals(listOf("Special", "Salamanders", "OSRS", "Milestones"), tabNames(1).takeLast(4))
+        assertEquals(tabNames(6, after = false), tabNames(6))
     }
 
     /** tab -> all strings of each row. */
@@ -117,11 +129,10 @@ class SkillGuideOsrsTabToolTests {
     }
 
     @Test
-    fun `OSRS tab is sorted on level everywhere but Ranged`() {
-        for (skill in 1..24) {
-            if (skill == 3) continue
+    fun `Attack OSRS tab is sorted on level`() {
+        for (skill in SkillGuideOsrsTabTool.OSRS_TAB_SKILLS) {
             val names = tabNames(skill)
-            val osrs = names.indexOf("OSRS").takeIf { it >= 0 } ?: continue
+            val osrs = names.indexOf("OSRS")
             val levels = rows(skill).getValue(osrs).map { it.first }
             assertEquals(levels.sorted(), levels, "skill $skill OSRS tab not on level")
         }
