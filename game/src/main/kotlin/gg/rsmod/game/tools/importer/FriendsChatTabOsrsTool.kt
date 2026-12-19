@@ -19,6 +19,11 @@ import gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.Comp
  * the list background colour ([patchColour]) and the LootShare bag's parent ([patchParent]: into its stone [BAG]). New components
  * are appended from [FIRST_NEW]. No clientscript refers to 18 (checked: 1593/1596-1598/194/195/4213/2688 use 1, 3-11, 15, 27, 28, 36).
  *
+ * CLANCHAT-HOVER-1812 (owner 18-12 23:45 'clanchat knoppen hebben ook geen hover highlight'): OSRS 7 gives the Join / Setup stones
+ * onMouseRepeat 94 (stone pieces -> v2_stone_button_in 921-928) and onMouseLeave 92 (back to v2_stone_button 913-920), set up by
+ * script 1658. Ours: the stone layers [HOVER_BUTTONS] get [StoneHover] ([encoded]); the LootShare bag stone gets the same look.
+ * Written on a live cache by [StoneHoverTool].
+ *
  * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.FriendsChatTabOsrsTool [--apply] [--replace-from-journal=<tx>]`, servers stopped.
  */
 object FriendsChatTabOsrsTool {
@@ -213,6 +218,12 @@ object FriendsChatTabOsrsTool {
         return out
     }
 
+    /** CLANCHAT-HOVER-1812: the stone layers with a mouse-over ([StoneHover]). */
+    val HOVER_BUTTONS = listOf(JOIN, SETUP, BAG)
+
+    /** The cache bytes of [c]: the stone layers get their hover hooks. */
+    fun encoded(c: Comp): ByteArray = StoneHover.encoded(c, INTERFACE_ID, HOVER_BUTTONS)
+
     private fun Builder.stone(
         base: Int,
         x: Int,
@@ -270,10 +281,12 @@ object FriendsChatTabOsrsTool {
         build(fonts).forEach { c ->
             mutations +=
                 CacheMutation(
-                    INDEX_INTERFACES, INTERFACE_ID, c.id, DeathsOfficeInterfaceImportTool.encode(c), "interface $INTERFACE_ID:${c.id} type=${c.type}",
+                    INDEX_INTERFACES, INTERFACE_ID, c.id, encoded(c), "interface $INTERFACE_ID:${c.id} type=${c.type}",
                     expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${INTERFACE_ID}_file${c.id}"],
                 )
         }
+        mutations += CacheMutation(BottomTabRowTool.INDEX_SCRIPTS, StoneHover.SCRIPT, 0, StoneHover.script(), "clientscript ${StoneHover.SCRIPT} (stone hover)",
+            expectedCurrentSha1 = previous["idx${BottomTabRowTool.INDEX_SCRIPTS}_grp${StoneHover.SCRIPT}_file0"])
         val transaction = CacheTransaction(targets = OsrsItemImportTool.TARGETS, mutations = mutations)
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
