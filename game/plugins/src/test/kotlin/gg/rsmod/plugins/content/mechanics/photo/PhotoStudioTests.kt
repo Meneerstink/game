@@ -116,4 +116,16 @@ class PhotoStudioTests {
         every { client.isOnline } returns true
         every { client.isAlive() } returns true
     }
+
+    @Test
+    fun `FOTOTOOL3-1912 the panel emotes are emote tab names with their own animation`() {
+        val panelEmotes = listOf("YES", "NO", "BOW", "ANGRY", "THINK", "WAVE", "SHRUG", "CHEER", "BECKON", "LAUGH", "JUMP_FOR_JOY", "DANCE",
+            "JIG", "SPIN", "HEADBANG", "CRY", "BLOW_KISS", "PANIC", "RASPBERRY", "CLAP", "SALUTE", "ZOMBIE_DANCE", "SCARED", "AIR_GUITAR",
+            "DRAMATIC_POINT", "FAINT", "FREEZE")
+        panelEmotes.forEach { assertTrue(PhotoStudio.emoteOf(it) != null, it) }
+        assertEquals(gg.rsmod.plugins.content.inter.emotes.Emote.WAVE, PhotoStudio.emoteOf("wave"))
+        assertNull(PhotoStudio.emoteOf("SKILLCAPE"))
+        assertNull(PhotoStudio.emoteOf("nope"))
+        assertNull(PhotoStudio.emoteOf(null))
+    }
 }

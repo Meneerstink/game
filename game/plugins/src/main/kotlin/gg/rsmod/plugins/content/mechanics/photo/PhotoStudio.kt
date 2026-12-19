@@ -20,6 +20,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.NEVER_SAVE_ATTR
 import gg.rsmod.plugins.api.ext.calculateAndSetCombatLevel
@@ -37,6 +38,7 @@ import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.magic.Autocast
 import gg.rsmod.plugins.content.inter.attack.AttackTab
+import gg.rsmod.plugins.content.inter.emotes.Emote
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.food.Foods
 import gg.rsmod.plugins.content.mechanics.moderation.GearPresets
@@ -408,6 +410,16 @@ object PhotoStudio {
                 player.message(if (on) "God mode on for every photo bot: they take no damage." else "God mode off: the photo bots lose Hitpoints again.")
                 pushRoster(scene)
             }
+            // FOTOTOOL3-1912 (owner 19-12 'iets meer opties'): one emote on every bot, and every bot back to full health.
+            "emoteall" -> {
+                val emote = emoteOf(args.getOrNull(1)) ?: return
+                scene.actors.forEach { playEmote(it, emote) }
+            }
+            "healall" -> {
+                scene.actors.forEach { heal(it) }
+                player.message("Every photo bot has full Hitpoints and Prayer again.")
+                pushRoster(scene)
+            }
             "save" -> args.getOrNull(1)?.toIntOrNull()?.let { save(player, scene, it) }
             "load" -> args.getOrNull(1)?.toIntOrNull()?.let { load(player, scene, it) }
             "bot" -> {
@@ -479,10 +491,47 @@ object PhotoStudio {
                         if (text.isNotEmpty()) actor.forceChat(text)
                     }
                     "rename" -> rename(player, actor, rest.drop(1).joinToString(" "))
+                    // FOTOTOOL3-1912: an emote for the photo, full health, and a copy of this bot (gear, levels, look, icons) next to it.
+                    "emote" -> emoteOf(rest.getOrNull(1))?.let { stopFight(actor); playEmote(actor, it) }
+                    "heal" -> heal(actor)
+                    "clone" -> cloneBot(player, scene, actor)
                 }
                 pushRoster(scene)
             }
         }
+    }
+
+    /** FOTOTOOL3-1912: the emotes the panel offers (an emote tab name such as "WAVE"); emotes without their own animation are left out. */
+    internal fun emoteOf(name: String?): Emote? =
+        name?.let { n -> Emote.values().firstOrNull { it.name.equals(n, ignoreCase = true) } }?.takeIf { it.anim != Anims.RESET }
+
+    private fun playEmote(actor: Client, emote: Emote) {
+        actor.animate(emote.anim)
+        if (emote.gfx >= 0) actor.graphic(emote.gfx)
+    }
+
+    private fun heal(actor: Client) {
+        actor.setCurrentLifepoints(actor.getMaximumLifepoints())
+        actor.setCurrentPrayerPoints(actor.skills.getMaxLevel(Skills.PRAYER))
+        Poison.cure(actor)
+        Venom.cure(actor, 0, announce = false)
+    }
+
+    /** FOTOTOOL3-1912: a second bot in exactly the same state (Save bot + Spawn saved bot in one click), on a free tile next to the first. */
+    private fun cloneBot(player: Player, scene: Scene, actor: Client) {
+        if (scene.remaining <= 0) {
+            player.message("The scene already has $MAX_ACTORS photo bots.")
+            return
+        }
+        val line = savedLine(player, actor)
+        val copy = spawn(player, scene, 1, dress = false).firstOrNull() ?: return
+        runCatching { applySaved(player, copy, line, keepPlace = false) }
+        val spot = Direction.values().asSequence().filter { it != Direction.NONE }.map { actor.tile.step(it) }
+            .firstOrNull { tile -> canStand(player, tile) && scene.actors.none { it.tile == tile } }
+        if (spot != null) { copy.teleportTo(spot); copy.attr[ANCHOR] = spot }
+        copy.faceTile(player.tile)
+        pushRoster(scene)
+        player.message("${copy.username} is a copy of ${actor.username}.")
     }
 
     /** A bot by world index ("1234", from the roster) or by its place in the scene ("#1" = the first bot; scenarios). */
