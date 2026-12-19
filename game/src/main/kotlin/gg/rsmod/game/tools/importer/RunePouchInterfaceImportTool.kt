@@ -34,7 +34,8 @@ object RunePouchInterfaceImportTool {
     const val TITLE = 11
     const val CLOSE = 12
     const val POUCH_BOX = 13
-    const val POUCH_TITLE = 14
+    /** DIVINE-RUNEPOUCH-1812: after both pouch boxes (667 draws siblings in id order), else the divine box hides it. */
+    const val POUCH_TITLE = 31
     const val POUCH_GRID = 15
     const val INVENTORY_BOX = 16
     const val INVENTORY_TITLE = 17
@@ -50,7 +51,7 @@ object RunePouchInterfaceImportTool {
      * the pouch box is 2 + g + n*36 + (n-1)*g + g + 2 wide with g = 3 + 5 * (6 - n) - 184 for the 3-slot pouch ([POUCH_BOX] /
      * [POUCH_GRID]), 213 for the 4-slot divine pouch ([POUCH_BOX_DIVINE] / [POUCH_GRID_DIVINE]); the server shows the right one.
      */
-    const val POUCH_BOX_DIVINE = 31
+    const val POUCH_BOX_DIVINE = 14
     const val POUCH_GRID_DIVINE = 32
 
     /** The big pouch model left and right of the pouch box (OSRS 190:3 children 0/1); the server sets the item and its zoom. */
@@ -62,6 +63,9 @@ object RunePouchInterfaceImportTool {
     const val INVENTORY_SLOTS = 28
     const val INVENTORY_COLUMNS = 7
     const val COMPONENT_COUNT = FADE_FIRST + INVENTORY_SLOTS
+
+    /** The first version of this window (2026-10): 19 + 4 * 3 components; [main] may replace it. */
+    const val FIRST_VERSION_COMPONENTS = 31
 
     /** Pouch box geometry per slot count, OSRS rune_pouch_toplayout. */
     fun pouchWidth(slots: Int): Int {
@@ -202,16 +206,41 @@ object RunePouchInterfaceImportTool {
             val bytes = source.file(LootKeyInterfaceImportTool.INDEX_SPRITES, OSRS_BACKING_SPRITE, 0) ?: error("OSRS sprite $OSRS_BACKING_SPRITE missing")
             mutations += CacheMutation(LootKeyInterfaceImportTool.INDEX_SPRITES, BACKING_SPRITE, 0, bytes, "sprite osrs:$OSRS_BACKING_SPRITE -> 667:$BACKING_SPRITE")
         }
+        // DIVINE-RUNEPOUCH-1812: the first version (31 components, 2026-10) may already be in the caches; it is ours, so its
+        // components may be replaced - only when every target holds exactly that 31-file layout with the same bytes.
+        val replaceable = mutableMapOf<Int, String>()
         val fonts =
             com.displee.cache.CacheLibrary(LootKeyInterfaceImportTool.TARGETS[0]).let { library ->
                 try {
+                    LootKeyInterfaceImportTool.TARGETS.forEach { path ->
+                        val lib = if (path == LootKeyInterfaceImportTool.TARGETS[0]) library else com.displee.cache.CacheLibrary(path)
+                        try {
+                            val existing = lib.index(LootKeyInterfaceImportTool.INDEX_INTERFACES).archive(INTERFACE_ID)
+                            if (existing != null) {
+                                val ids = existing.fileIds().toList()
+                                require(ids == (0 until FIRST_VERSION_COMPONENTS).toList() || ids == (0 until COMPONENT_COUNT).toList()) {
+                                    "$path: interface $INTERFACE_ID has files $ids - not the rune pouch layout, refusing"
+                                }
+                                ids.forEach { id ->
+                                    val sha = CacheItemProbeTool.sha1(lib.data(LootKeyInterfaceImportTool.INDEX_INTERFACES, INTERFACE_ID, id) ?: ByteArray(0))
+                                    val prev = replaceable.putIfAbsent(id, sha)
+                                    require(prev == null || prev == sha) { "$path: interface $INTERFACE_ID:$id differs between the caches, refusing" }
+                                }
+                            }
+                        } finally {
+                            if (lib !== library) lib.close()
+                        }
+                    }
                     LootKeyInterfaceImportTool.fonts(library)
                 } finally {
                     library.close()
                 }
             }
         components(fonts).forEach { c ->
-            mutations += CacheMutation(LootKeyInterfaceImportTool.INDEX_INTERFACES, INTERFACE_ID, c.id, LootKeyInterfaceImportTool.encode(c), "interface $INTERFACE_ID:${c.id} type=${c.type}")
+            mutations += CacheMutation(
+                LootKeyInterfaceImportTool.INDEX_INTERFACES, INTERFACE_ID, c.id, LootKeyInterfaceImportTool.encode(c), "interface $INTERFACE_ID:${c.id} type=${c.type}",
+                expectedCurrentSha1 = replaceable[c.id],
+            )
         }
         val transaction = CacheTransaction(targets = LootKeyInterfaceImportTool.TARGETS, mutations = mutations)
         val plan = transaction.preflight()

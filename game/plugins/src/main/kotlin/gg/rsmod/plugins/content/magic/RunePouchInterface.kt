@@ -36,18 +36,20 @@ object RunePouchInterface {
     const val POUCH_BOX = 13
 
     /** DIVINE-RUNEPOUCH-1812 (RunePouchInterfaceImportTool): the wider 4-slot box + grid, the two pouch models, the fade cells. */
-    const val POUCH_BOX_DIVINE = 31
+    const val POUCH_BOX_DIVINE = 14
     const val POUCH_GRID_DIVINE = 32
     const val MODEL_LEFT = 33
     const val MODEL_RIGHT = 34
     const val FADE_FIRST = 35
 
-    /** Item zoom2d of the pouch models (cache: rune pouch 350, divine 850, xan 512 / yan 475) scaled from a 32-high icon to 54. */
+    /** Item zoom2d of the pouch models (cache: rune pouch 350, divine 850, xan 512 / yan 475) scaled from a 32-high icon to the 54 box. */
     private const val MODEL_XAN = 512
     private const val MODEL_YAN = 475
-    private const val MODEL_SIZE = 54
 
-    fun modelZoom(pouchId: Int): Int = (if (RunePouch.slots(pouchId) == 4) 850 else 350) * 32 / MODEL_SIZE
+    /** Measured on rb 19-12: a 667 model component draws ~1.35x the inventory-icon size at the same box, so scale to 40 not 54. */
+    private const val MODEL_FIT = 40
+
+    fun modelZoom(pouchId: Int): Int = (if (RunePouch.slots(pouchId) == 4) 850 else 350) * 32 / MODEL_FIT
 
     /** OSRS rune_pouch_toplayout: left the pouch, right its (l) version; x from the import tool's geometry (3 vs 4 slots). */
     fun models(pouchId: Int): Pair<Int, Int> =
