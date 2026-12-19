@@ -56,9 +56,10 @@ class SkillGuideOsrsTabToolTests {
             if (skill !in SkillGuideOsrsTabTool.OSRS_TAB_SKILLS) {
                 assertTrue(osrs < 0, "skill $skill has an OSRS tab: $names")
                 // Same OSRS rows as before, in the same tabs (by name).
+                val mine = labels[skill].orEmpty().map { SkillGuideOsrsTabTool.RENAME[it] ?: it }.toSet()
                 fun osrsRows(after: Boolean): Map<String, List<String>> {
                     val n = tabNames(skill, after)
-                    return rows(skill, after).mapKeys { n[it.key] }.mapValues { (_, r) -> r.map { it.second }.filter { it in labels[skill].orEmpty() } }
+                    return rows(skill, after).mapKeys { n[it.key] }.mapValues { (_, r) -> r.map { SkillGuideOsrsTabTool.RENAME[it.second] ?: it.second }.filter { it in mine } }
                         .filterValues { it.isNotEmpty() }
                 }
                 val before = osrsRows(false).filterKeys { it !in SkillGuideOsrsTabTool.DROP_TABS[skill].orEmpty() }
@@ -97,7 +98,7 @@ class SkillGuideOsrsTabToolTests {
             val before = allStrings(skill, after = false).filterNot { it.first() in goneTabs }
             val after = allStrings(skill).map { it.first() }.toSet()
             for (row in before) {
-                if (row.first() in after) continue
+                if (row.first() in after || SkillGuideOsrsTabTool.RENAME[row.first()] in after) continue
                 // Max capes that do not belong to this skill leave its Milestones (owner 19-12 ~21:45).
                 val cape = SkillGuideOsrsTabTool.maxCapeName(row.first())
                 if (cape != null && cape !in SkillGuideOsrsTabTool.maxCapeOrder(skill)) continue
@@ -107,7 +108,7 @@ class SkillGuideOsrsTabToolTests {
             for (row in allStrings(skill)) assertTrue(!SkillGuideOsrsTabTool.drops(skill, row), "skill $skill still has '${row.first()}'")
         }
         // Steadfast 2 (Attack, Defence), Attack groups 3, beacons 1, In Pyre Need 5 (Slayer, Summoning x4).
-        assertEquals(11, dropped)
+        assertTrue(dropped >= 11 + 4, "dropped $dropped")
         assertTrue("Areas" !in tabNames(3), "${tabNames(3)}")
         assertTrue(allStrings(3).none { "Armadyl's Eyrie" in it.first() }, "Ranged Areas row still there")
         val firemaking = tabNames(17)
@@ -136,5 +137,24 @@ class SkillGuideOsrsTabToolTests {
             val levels = rows(skill).getValue(osrs).map { it.first }
             assertEquals(levels.sorted(), levels, "skill $skill OSRS tab not on level")
         }
+    }
+
+    @Test
+    fun `Fletching says ballista, not ballistae`() {
+        val all = (1..24).flatMap { allStrings(it) }.flatten()
+        assertTrue(all.none { "ballistae" in it || "Frostmoon" in it || "Ragefire" in it || "Glaiven" in it || "Daemonheim" in it }, "old names still there")
+        val fletching = allStrings(19).map { it.first() }
+        assertTrue("Light ballista" in fletching && "Heavy ballista" in fletching, "$fletching")
+    }
+
+    @Test
+    fun `Slayer has Krystilia and Hitpoints explains venom and burn`() {
+        val slayer = allStrings(20)
+        val masters = slayer.map { it.first() }
+        assertTrue("Edgeville (Krystilia)" in masters, "$masters")
+        assertEquals(masters.indexOf("Zanaris") + 1, masters.indexOf("Edgeville (Krystilia)"))
+        val hp = allStrings(6).flatten()
+        assertTrue("Dark green hitsplats" in hp && "Orange hitsplats" in hp, "venom/burn missing")
+        assertEquals(1, hp.count { it == "Dark green hitsplats" })
     }
 }

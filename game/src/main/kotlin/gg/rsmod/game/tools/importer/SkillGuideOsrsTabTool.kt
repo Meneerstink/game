@@ -37,13 +37,61 @@ object SkillGuideOsrsTabTool {
      * beacons and Phoenix lair went in the cleanup (owner's pick A 19-12: 'fire beacons', 'Phoenix lair'); what is left of them:
      * the Firemaking 'Beacons' explanation row (its tab then goes) and the In Pyre Need rows (phoenix, pouch, scroll, egglings).
      */
-    val DROP_ANY = listOf("Steadfast", "To use the beacons", "In Pyre Need")
+    val DROP_ANY = listOf(
+        "Steadfast", "To use the beacons", "In Pyre Need",
+        // Owner 19-12 ~22:30: 'ragefire boots waar komen die vandaan' - the 2011 Glacor boots, out of the drops since 2026-10-24 (N271).
+        "Ragefire boots", "Glaiven boots",
+        // 'blue moon en frost moon robes wat is t verschil': Frostmoon robes = the Blue moon armour again (same icon 23095).
+        "Frostmoon robes",
+    )
 
     /** skill -> exact first strings that go (Attack: owner 19-12 '1+2 weg' = the group rows next to the single ones). */
     val DROP_EXACT: Map<Int, Set<String>> = mapOf(1 to setOf("Battlestaves", "Crystal weaponry", "Variants of Keris partisan"))
 
     /** skill -> tabs that go with all their rows (owner 19-12 ~21:50: 'areas haal je weg bij ranged skill guide'). */
     val DROP_TABS: Map<Int, Set<String>> = mapOf(3 to setOf("Areas"))
+
+    /** Texts (also inside a longer string) that get a new text (owner 19-12 ~22:10: 'heavy ballista verkeerd geschreven onder fletching'). */
+    val RENAME: Map<String, String> = mapOf(
+        "Light ballistae" to "Light ballista", "Heavy ballistae" to "Heavy ballista",
+        "Frostmoon Spear" to "Blue moon spear", "You can now use: <col=000080>Frostmoon Spear</col>" to "You can now use: <col=000080>Blue moon spear</col>",
+        // Dungeoneering is gone (owner 19-12): the Hitpoints hitsplat row no longer names Daemonheim.
+        " show hitpoints restored through healing (while in Daemonheim)." to " show hitpoints restored through healing.",
+    )
+
+    /** Swaps the string constants in [RENAME] (never one that a branch or switch lands on); returns how many. */
+    fun rename(script: ClientScriptEditor): Int {
+        val targets = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Ins, Boolean>())
+        script.code.forEach { it.target?.let(targets::add) }
+        script.switchTables().forEach { table -> table.forEach { targets += it.second } }
+        var n = 0
+        script.code.forEachIndexed { i, x ->
+            val from = x.string ?: return@forEachIndexed
+            val to = RENAME.entries.fold(from) { t, (old, new) -> t.replace(old, new) }.takeIf { it != from } ?: return@forEachIndexed
+            if (x in targets) return@forEachIndexed
+            script.code[i] = Ins(x.opcode, x.int, to, x.long)
+            n++
+        }
+        return n
+    }
+
+    /** New row: right after the row with string [after], in the shape (strings, ints) of the row with string [shape]. */
+    data class AddRow(val skill: Int, val after: String, val shape: String, val strings: List<String>, val level: Int? = null, val icon: Int? = null)
+
+    /**
+     * Owner 19-12 ~22:15: 'we hebben ook nog geen krystilia onder slayer guide' + 'onder hitpoints zie ik geen venom of burn'.
+     * Krystilia = the Wilderness slayer master in Edgeville (Slayer.Krystilia), level 1 like OSRS, after the other level-1 masters.
+     * Venom/burn: next to the hitsplat colours (OSRS: venom dark green, 6 rising by 2 up to 20, anti-venom cures; burn orange).
+     */
+    val ADD: List<AddRow> = listOf(
+        AddRow(20, after = "Zanaris", shape = "Burthorpe", strings = listOf(
+            "Edgeville (Krystilia)", "<br>", " (Wilderness tasks)", "You can now receive ", "<col=000080>", "Wilderness slayer assignments",
+            "</col>", " from ", "<col=000080>", "Krystilia in Edgeville", "</col>", ". Her tasks are always in the Wilderness.")),
+        AddRow(6, after = "Green hitsplats", shape = "Blue hitsplats", strings = listOf(
+            "<col=800000>", "Dark green hitsplats", "</col>", " are venom damage: 6 at first, 2 more every hit up to 20. Anti-venom cures it.", "")),
+        AddRow(6, after = "Yellow hitsplats", shape = "Blue hitsplats", strings = listOf(
+            "<col=800000>", "Orange hitsplats", "</col>", " are burn damage: fire that keeps hurting you for a few seconds.", "")),
+    )
 
     fun drops(skill: Int, strings: List<String>): Boolean =
         strings.firstOrNull() in DROP_EXACT[skill].orEmpty() || strings.any { s -> DROP_ANY.any { it in s } }
@@ -59,16 +107,17 @@ object SkillGuideOsrsTabTool {
     val MISSING_MAX_CAPES = setOf("Saradomin max cape", "Zamorak max cape", "Guthix max cape", "Ardougne max cape", "Mythical max cape")
 
     private val MELEE = listOf("Infernal max cape", "Fire max cape")
+    /** Owner 19-12 ~22:25: per god together (plain, then imbued); the ancient one only exists imbued, last. */
     private val GODS = listOf(
-        "Imbued Saradomin max cape", "Imbued Zamorak max cape", "Imbued Guthix max cape", "Imbued ancient max cape",
-        "Saradomin max cape", "Zamorak max cape", "Guthix max cape",
+        "Saradomin max cape", "Imbued Saradomin max cape", "Zamorak max cape", "Imbued Zamorak max cape",
+        "Guthix max cape", "Imbued Guthix max cape", "Imbued ancient max cape",
     )
 
     /** skill -> the variants that belong to it (they come right after the Max cape). */
     val RELATED_MAX_CAPES: Map<Int, List<String>> = mapOf(
         1 to MELEE, 2 to MELEE, 5 to MELEE, 6 to MELEE,
         3 to listOf("Dizana's max cape", "Masori assembler max cape", "Assembler max cape", "Accumulator max cape"),
-        4 to GODS, 7 to GODS.drop(4) + GODS.take(4),
+        4 to GODS, 7 to GODS,
         8 to listOf("Ardougne max cape"), 10 to listOf("Ardougne max cape"),
     )
 
@@ -113,12 +162,13 @@ object SkillGuideOsrsTabTool {
     }
 
     data class Report(val skill: Int, val name: String, var moved: Int = 0, var dropped: Int = 0, var capes: Int = 0,
-                      var osrsTab: Int? = null, var newTab: Boolean = false, var movedTab: Boolean = false, val droppedTabs: MutableList<Int> = ArrayList())
+                      var osrsTab: Int? = null, var renamed: Int = 0, var newTab: Boolean = false, var movedTab: Boolean = false, val droppedTabs: MutableList<Int> = ArrayList())
 
     /** Row script; [tabNames] = the tab names before. Fills [report] (osrsTab/droppedTabs in the numbering after the change). */
     fun patchRowScript(data: ByteArray, skill: Int, tabNames: List<String>, labels: Set<String>, report: Report): ByteArray {
         val script = ClientScriptEditor.decode(data)
-        val tabT = SkillGuideOsrsTool.tabTable(script) ?: return data
+        report.renamed = rename(script)
+        val tabT = SkillGuideOsrsTool.tabTable(script) ?: return script.encode()
         val tabs = script.switchTables()[tabT].map { it.first }.sorted()
         val existing = tabNames.indexOf(OSRS_TAB).takeIf { it >= 0 }
         val milestones = tabNames.indexOf(MILESTONES).takeIf { it >= 0 }
@@ -170,6 +220,7 @@ object SkillGuideOsrsTabTool {
             sorted.forEachIndexed { i, r -> cases += i to r.third }
         }
         // Owner 19-12 'gelijk trekken': an existing OSRS tab (Attack, in front of Salamanders) moves to right in front of Milestones.
+        for (add in ADD.filter { it.skill == skill }) addRow(script, tabs, add)
         if (existing != null && milestones != null && existing < milestones - 1) {
             val last = milestones - 1
             script.switchTables()[tabT].replaceAll { (k, x) -> (if (k == existing) last else if (k in existing + 1..last) k - 1 else k) to x }
@@ -186,6 +237,39 @@ object SkillGuideOsrsTabTool {
         val count = script.switchTables()[tabT].size
         check(count <= MAX_TABS) { "skill $skill: $count tabs (max $MAX_TABS)" }
         return script.encode()
+    }
+
+    private fun addRow(script: ClientScriptEditor, tabs: List<Int>, add: AddRow) {
+        fun find(key: String): Pair<Int, Ins> = tabs.mapNotNull { tab ->
+            SkillGuideOsrsTool.rowTable(script, tab)?.let { rt -> script.switchTables()[rt].firstOrNull { (_, t) -> key in SkillGuideOsrsTool.rowStrings(script, t) }?.let { rt to it.second } }
+        }.singleOrNull() ?: error("skill ${add.skill}: no single row with '$key'")
+        val key = add.strings.first { it != "<col=800000>" && it != "<br>" }
+        if (tabs.any { tab -> SkillGuideOsrsTool.rowTable(script, tab)?.let { rt -> script.switchTables()[rt].any { (_, t) -> key in SkillGuideOsrsTool.rowStrings(script, t) } } == true }) return
+        val (rt, anchor) = find(add.after)
+        val shape = find(add.shape).second
+        var i = script.indexOf(shape)
+        val block = ArrayList<Ins>()
+        val want = SkillGuideOsrsTool.rowStrings(script, shape).size
+        check(want == add.strings.size) { "skill ${add.skill}: shape '${add.shape}' has $want strings ${SkillGuideOsrsTool.rowStrings(script, shape)}, given ${add.strings.size}" }
+        val strings = add.strings.iterator()
+        while (true) {
+            val x = script.code[i++]
+            check(x.target == null) { "skill ${add.skill}: branch inside the row shape" }
+            block += when {
+                x.string != null -> Ins(x.opcode, x.int, strings.next(), x.long)
+                block.isEmpty() && add.level != null -> Ins(x.opcode, add.level)
+                block.size == 1 && add.icon != null && x.opcode == PUSH -> Ins(x.opcode, add.icon)
+                else -> Ins(x.opcode, x.int, null, x.long)
+            }
+            if (x.opcode == RET) break
+        }
+        check(!strings.hasNext()) { "skill ${add.skill}: the shape of '${add.shape}' has fewer strings than ${add.strings}" }
+        script.code.addAll(block)
+        val cases = script.switchTables()[rt]
+        val order = cases.sortedBy { it.first }.map { it.second }.toMutableList()
+        order.add(order.indexOfFirst { it === anchor } + 1, block.first())
+        cases.clear()
+        order.forEachIndexed { n, t -> cases += n to t }
     }
 
     /** Milestones rows: every max cape row out, then all of them back in [maxCapeOrder] right behind the last row up to level 99. */
@@ -287,7 +371,7 @@ object SkillGuideOsrsTabTool {
             report.droppedTabs.sortedDescending().forEach { newNames.removeAt(it) }
             if (newNames != names) put(ts, patchTabScript(read(ts), newNames))
             delta[skill] = newNames.size - names.size
-            log("skill $skill ${report.name}: naar OSRS=${report.moved} weg=${report.dropped} max capes=${report.capes} " +
+            log("skill $skill ${report.name}: naar OSRS=${report.moved} weg=${report.dropped} max capes=${report.capes} hernoemd=${report.renamed} " +
                 "tabs weg=${report.droppedTabs} osrs-tab=${report.osrsTab} tabs=${newNames.size} ${if (report.newTab) "(nieuw)" else ""}${if (report.movedTab) "(verplaatst)" else ""}")
         }
         put(SkillGuideOsrsTool.SKILL_SCRIPT, patchSkillScript(read(SkillGuideOsrsTool.SKILL_SCRIPT), delta))
