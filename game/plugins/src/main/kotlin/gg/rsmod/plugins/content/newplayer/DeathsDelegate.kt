@@ -46,18 +46,22 @@ object DeathsDelegate {
         player.attr[PENDING] == true &&
             (player.attr[FIRST_LOGIN_STAGE] == FIRST_LOGIN_WELCOME || player.attr[NEW_ACCOUNT_ATTR] == true)
 
-    /** The rules, one chatbox each (667 chatbox: short lines). */
+    /**
+     * DELEGATE-TEKST-1812 (owner 19-12: tekstvoorstel B): the OSRS Deadman tutorial order (deadman_tutorial.if3: danger almost
+     * everywhere, guarded areas are safe, the skull wait on logout/teleport, then Nigel) in plain speech, no sigils or rule list
+     * in minute one. The opening lines are in [talk]; these are his explanations after "Deadman lands? ...", one chatbox each.
+     */
+    const val INTRO = "I am Death's Delegate. My master sent me to welcome you to the Deadman lands."
+    const val PLAYER_REPLY = "Deadman lands? That doesn't sound very welcoming."
+
     val RULES =
         listOf(
-            "Welcome to Death's Office. My master watches over everyone who enters these Deadman lands.",
-            "Out there almost anyone can attack you, almost anywhere. Cities and banks are safe zones, guarded by very strong guards.",
-            "If you die, you lose the items you carry. Only one item can be kept: attune the Guardian Angel sigil to protect it.",
-            "Your bank is never lost. Bank your valuables before you go somewhere dangerous.",
-            "Death has rules too: no bots, macros or cheat clients, and no farming kills on your own accounts.",
-            "Treat other players with respect. Those who break these rules will meet my master sooner than they think.",
+            "It isn't. Out there, almost anyone can attack you. Only the guarded towns and banks are safe: nobody can hurt you there.",
+            "If you die, you drop whatever you're carrying. Your bank stays yours, so keep your best things there.",
+            "And if you have a skull over your head, teleporting or logging out takes six seconds. Don't wait until the last moment.",
         )
 
-    const val FAREWELL = "Now go. Nigel waits for you in Lumbridge and can tell you much more. Death will be seeing you."
+    const val FAREWELL = "Now off you go. Nigel is waiting in Lumbridge, and he'll tell you the rest. Death will be seeing you."
 
     /**
      * DELEGATE-WEGKLIKKEN-1812 (owner 18-12 'je kan nu nog wegklikken van death delegate dat mag niet'): the welcome holds the
@@ -95,7 +99,8 @@ object DeathsDelegate {
         val npc = faceEachOther(player)
         chatNpc("Greetings, mortal.", npc = NPC)
         chatPlayer("Who are you? And where am I?")
-        chatNpc("I am Death's Delegate. Death sent me to welcome every new soul.", npc = NPC)
+        chatNpc(INTRO, npc = NPC)
+        chatPlayer(PLAYER_REPLY)
         RULES.forEach { chatNpc(it, npc = NPC) }
         chatNpc(FAREWELL, npc = NPC)
         npc?.resetFacePawn()
