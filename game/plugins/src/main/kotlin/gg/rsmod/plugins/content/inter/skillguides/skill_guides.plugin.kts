@@ -88,6 +88,7 @@ fun openSkillMenu(
         player.setVarp(SKILL_ID_VARBIT, bit)
         player.attr[SKILL_MENU] = guide.bit
         player.openInterface(interfaceId = 499, dest = InterfaceDestination.MAIN_SCREEN_FULL)
+        player.setComponentHidden(SkillGuideWindow.INTERFACE, SkillGuideWindow.MORE_INFO, hidden = true)
     }
 }
 
