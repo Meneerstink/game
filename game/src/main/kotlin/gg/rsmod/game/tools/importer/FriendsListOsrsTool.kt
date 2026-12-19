@@ -219,6 +219,7 @@ object FriendsListOsrsTool {
     private const val GOSUB = 40
     private const val POP_VARC = 43
     private const val IF_SETHIDE = 2003
+    private const val IF_GETHIDE = 2504
     private const val IF_SETTRANS = 2103
     private const val IF_SETGRAPHIC = 2105
     private const val IF_SETTEXT = 2112
@@ -368,6 +369,26 @@ object FriendsListOsrsTool {
         return s.encode()
     }
 
+    /**
+     * FRIENDS-LEEG-IGNORETEKST-1912: 125 and 129 share the message component (46). On opening, 123 runs 125 and then 127 runs 129, so
+     * an empty friends list showed the ignore text (and a friends update while the ignore list is open the friends text). Each row
+     * script now stops at once while its own panel is hidden; 4553 runs it again (via 4551 / 4552) when its panel is shown.
+     */
+    fun onlyWhenShown(
+        data: ByteArray,
+        panel: Int,
+    ): ByteArray {
+        val s = ClientScriptEditor.decode(data)
+        if (s.code.take(5).any { it.opcode == IF_GETHIDE }) return data
+        val first = s.code[0]
+        s.insert(0, listOf(push(uid(panel)), Ins(IF_GETHIDE), push(0), Ins(BRANCH_EQUALS, target = first), Ins(RETURN)))
+        return s.encode()
+    }
+
+    fun patchFriendsShown(data: ByteArray): ByteArray = onlyWhenShown(data, FRIENDS)
+
+    fun patchIgnoresShown(data: ByteArray): ByteArray = onlyWhenShown(data, IGNORES)
+
     /** 4552 drew dark stripes behind 200 friend rows: none on the OSRS list. */
     fun patchFriendsInit(data: ByteArray): ByteArray {
         val s = ClientScriptEditor.decode(data)
@@ -487,8 +508,8 @@ object FriendsListOsrsTool {
                 id: Int,
                 change: (ByteArray) -> ByteArray,
             ) = put(INDEX_SCRIPTS, id, 0, change(now(INDEX_SCRIPTS, id, 0)!!), "clientscript $id")
-            patch(SCRIPT_FRIENDS) { patchFriends(it, fonts.p12) }
-            patch(SCRIPT_IGNORES) { patchIgnores(it, fonts.p12) }
+            patch(SCRIPT_FRIENDS) { patchFriendsShown(patchFriends(it, fonts.p12)) }
+            patch(SCRIPT_IGNORES) { patchIgnoresShown(patchIgnores(it, fonts.p12)) }
             patch(SCRIPT_FRIENDS_INIT, ::patchFriendsInit)
             patch(SCRIPT_RANKS, ::patchRanks)
         } finally {

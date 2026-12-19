@@ -66,6 +66,16 @@ class FriendsListOsrsToolTests {
         // running the tool again changes nothing
         assertContentEquals(friends, FriendsListOsrsTool.patchFriends(friends, fonts.p12))
         assertContentEquals(ignores, FriendsListOsrsTool.patchIgnores(ignores, fonts.p12))
+        // FRIENDS-LEEG-IGNORETEKST-1912: each row script stops while its own panel is hidden (if_gethide 550:9 / 550:30, return)
+        val friendsShown = FriendsListOsrsTool.patchFriendsShown(friends)
+        val ignoresShown = FriendsListOsrsTool.patchIgnoresShown(ignores)
+        val gate = ClientScriptEditor.decode(ignoresShown).code.take(5).map { it.opcode to it.int }
+        assertEquals(listOf(0 to ((550 shl 16) or 30), 2504 to 0, 0 to 0), gate.take(3))
+        assertEquals(listOf(8, 21), gate.drop(3).map { it.first })
+        assertEquals((550 shl 16) or 9, ClientScriptEditor.decode(friendsShown).code[0].int)
+        assertContentEquals(friendsShown, FriendsListOsrsTool.patchFriendsShown(friendsShown))
+        assertContentEquals(ignoresShown, FriendsListOsrsTool.patchIgnoresShown(ignoresShown))
+        assertContentEquals(ignoresShown, FriendsListOsrsTool.patchIgnoresShown(FriendsListOsrsTool.patchIgnores(ignoresShown, fonts.p12)))
         val init = FriendsListOsrsTool.patchFriendsInit(script(FriendsListOsrsTool.SCRIPT_FRIENDS_INIT))
         assertTrue(200 !in init.ints())
         assertContentEquals(init, FriendsListOsrsTool.patchFriendsInit(init))
