@@ -62,6 +62,14 @@ object NpcHuntModes {
 
     val table: Table by lazy { load() }
 
+    /**
+     * SPELER-20261217-3 (owner: ice warriors in the Wilderness not aggressive): the combat-level cap (player combat > npc level * 2
+     * = left alone). OSRS Wiki Aggressiveness: "Most monsters in the Wilderness are aggressive regardless of level." - so an
+     * aggressive npc standing in the Wilderness skips the cap (the 10-minute tolerance still applies).
+     */
+    fun levelAllows(playerCombatLevel: Int, npcCombatLevel: Int, inWilderness: Boolean): Boolean =
+        inWilderness || playerCombatLevel <= npcCombatLevel * 2
+
     /** Void `Hunting.canHunt` for a player target, with the visual check already resolved by the caller. */
     fun allows(
         mode: Mode,
@@ -71,9 +79,10 @@ object NpcHuntModes {
         playerInMulti: Boolean,
         playerMenuOpen: Boolean,
         visible: Boolean,
+        inWilderness: Boolean = false,
     ): Boolean {
         if (mode.checkVisual != "none" && !visible) return false
-        if (mode.checkNotTooStrong && playerCombatLevel > npcCombatLevel * 2) return false
+        if (mode.checkNotTooStrong && !levelAllows(playerCombatLevel, npcCombatLevel, inWilderness)) return false
         if (mode.checkNotCombat && playerUnderAttack && !playerInMulti) return false
         if (mode.checkNotBusy && playerMenuOpen) return false
         return true

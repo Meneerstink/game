@@ -12,6 +12,10 @@ on_npc_pre_death(Npcs.GHOST_5370, Npcs.GHOST_5371) {
 
 ids.forEach {
     set_combat_def(it) {
+        // SPELER-20261217-3: aggressive in OSRS (osrsbox monsters-complete / OSRS Wiki infobox "Aggressive: Yes").
+        aggro {
+            radius = 4
+        }
         configs {
             attackSpeed = 4
             respawnDelay = 40

@@ -16,6 +16,13 @@ on_npc_pre_death(Npcs.GHOST_5349, Npcs.GHOST_5350, Npcs.GHOST_5351, Npcs.GHOST_5
 
 ghosts.forEach {
     set_combat_def(it) {
+        // SPELER-20261217-3: aggressive in OSRS (osrsbox monsters-complete / OSRS Wiki infobox "Aggressive: Yes").
+        // The Talk-to ghosts (6094-6098) are not hunting ghosts.
+        if (it !in intArrayOf(Npcs.GHOST_6094, Npcs.GHOST_6095, Npcs.GHOST_6096, Npcs.GHOST_6097, Npcs.GHOST_6098)) {
+            aggro {
+                radius = 4
+            }
+        }
         configs {
             attackSpeed = 4
             respawnDelay = 40

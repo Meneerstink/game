@@ -72,4 +72,33 @@ class NpcHuntModesTests {
             assertFalse(NpcHuntModes.allows(mode, playerCombatLevel = 138, npcCombatLevel = 28, playerUnderAttack = false, playerInMulti = false, playerMenuOpen = false, visible = false), "needs line of sight")
         }
     }
+
+    /** SPELER-20261217-3: ice warriors (level 57) in the Wilderness ignored a level-138 player; OSRS Wiki: aggressive regardless of level there. */
+    @Test
+    fun `wilderness npcs ignore the combat level cap`() {
+        assertFalse(NpcHuntModes.levelAllows(playerCombatLevel = 138, npcCombatLevel = 57, inWilderness = false))
+        assertTrue(NpcHuntModes.levelAllows(playerCombatLevel = 138, npcCombatLevel = 57, inWilderness = true))
+        assertTrue(NpcHuntModes.levelAllows(playerCombatLevel = 114, npcCombatLevel = 57, inWilderness = false))
+        val cowardly = NpcHuntModes.Mode("none", checkNotTooStrong = true, checkNotCombat = false, checkNotCombatSelf = false, checkNotBusy = false)
+        assertFalse(NpcHuntModes.allows(cowardly, 138, 57, playerUnderAttack = false, playerInMulti = false, playerMenuOpen = false, visible = true))
+        assertTrue(NpcHuntModes.allows(cowardly, 138, 57, playerUnderAttack = false, playerInMulti = false, playerMenuOpen = false, visible = true, inWilderness = true))
+        val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/aggro/npc_aggro.plugin.kts").readText()
+        assertTrue("val inWilderness = n.tile.getWildernessLevel() > 0" in plugin)
+        assertTrue("NpcHuntModes.levelAllows(p.combatLevel, npcLvl, inWilderness)" in plugin)
+        assertTrue("inWilderness = inWilderness," in plugin)
+    }
+
+    /** SPELER-20261217-3 audit: spawned npcs that are aggressive in OSRS (osrsbox / Wiki) but had no aggro radius here. */
+    @Test
+    fun `osrs aggressive npcs have an aggro radius`() {
+        val dir = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions")
+        listOf(
+            "critters/deadly_red_spider_level_34", "undeads/skeleton_level_45", "undeads/ghost_level_19", "other/earth_warrior_level_51",
+            "humanoids/thug_level_10", "humanoids/monks_of_zamorak", "critters/cave_crawler_lvl_23", "other/hobgoblin_unarmed_level_28",
+            "undeads/ghost_level_77", "undeads/banshee_level_23", "other/ice_warrior_level_57",
+        ).forEach { name ->
+            val text = File(dir, "$name.plugin.kts").readText()
+            assertTrue(Regex("""aggro \{\s*radius = [1-9]""").containsMatchIn(text), "$name has no aggro radius")
+        }
+    }
 }
