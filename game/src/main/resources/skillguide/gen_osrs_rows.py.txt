@@ -36,6 +36,11 @@ MAP = {
 def norm(s):
     s = re.sub(r'<[^>]+>', ' ', s).lower().replace('members: ', '')
     s = re.sub(r'\(.*?\)', '', s); s = re.sub(r'[^a-z0-9 ]', '', s); return ' '.join(s.split())
+def keys(s):
+    k = norm(re.split(r'<br>', s, flags=re.I)[0]); out = {k, k.replace('antidote', 'antipoison')}
+    for suf in (' potion', ' potions', ' mix'):
+        if k.endswith(suf): out.add(k[:-len(suf)])
+    return out
 def ourtabs(sk):
     t = ons[str(sk)]['tabs']
     if sk == 6: return {0:'Constitution',1:'Armour',2:'Milestones'}, t
@@ -53,12 +58,14 @@ for (sk, tb), rows in sorted(feat.items()):
         if t['name'] == 'Dungeoneering': continue
         for r in t['rows']:
             if len(r['ints']) > 1: items.add(r['ints'][1])
-            if r['strs']: nm.add(norm(r['strs'][0]))
+            if r['strs']: nm.add(norm(r['strs'][0])); nm.update(keys(r['strs'][0])); nm.add(norm(r['strs'][0]).replace('anti poison', 'antipoison'))
+    nm0 = set(nm)  # alleen onze eigen gids (icoonnaam-check)
     for lvl, icon, text, mem in sorted(rows, key=lambda r: r[0]):
         lid, how = local(icon)
         try: oname = o.get(icon)['name'] if icon else None
         except Exception: oname = None
-        if (lid is not None and lid in items) or norm(text) in nm or (oname and norm(oname) in nm):
+        if 'leagues' in text.lower(): stats['leagues'] += 1; continue
+        if (lid is not None and lid in items) or norm(text) in nm or (keys(text) & nm) or (oname and norm(oname) in nm0):
             stats['al'] += 1; continue
         if lid is None:
             cand = byname.get(text.lower()) or byname.get(re.sub(r'<.*', '', text).strip().lower())

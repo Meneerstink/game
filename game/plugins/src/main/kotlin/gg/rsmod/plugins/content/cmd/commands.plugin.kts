@@ -504,7 +504,7 @@ on_command("rate") {
             var name = values[0].lowercase()
             when (name) {
                 "con" -> name = "construction"
-                "cons", "hp", "hitpoints" -> name = "constitution" // 667 calls Hitpoints "Constitution"
+                "cons", "hp", "constitution" -> name = "hitpoints" // OSRS name (cache enum 680 says Hitpoints)
                 "craft" -> name = "crafting"
                 "hunt" -> name = "hunter"
                 "slay" -> name = "slayer"

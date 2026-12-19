@@ -346,7 +346,6 @@
 7	Equipment	54	9759	Hallowed Sepulchre - Portal sacrifice	1	1
 7	Equipment	70	9759	Use superior dragon bones	1	1
 7	Equipment	90	22935	Fortify Elidinis' Ward	1	0
-8	Courses	-1	9771	Yama's Lair Stones (Leagues only)	1	1
 8	Courses	1	9771	Shayzien Basic Course	1	1
 8	Courses	1	9771	Draynor Village Rooftop Course	1	1
 8	Courses	20	9771	Al Kharid Rooftop Course	1	1
@@ -375,55 +374,27 @@
 8	Other	70	25469	Ring of Endurance	1	0
 8	Other	70	22733	Bow of Faerdhinen	1	0
 8	Other	99	9771	Skillcape<br>See Cap'n Izzy No-Beard in the Brimhaven Agility Arena	1	0
-9	Potions	3	221	Attack potion<br>Guam leaf & eye of newt	1	0
-9	Potions	5	235	Anti-poison potion<br>Marrentill & ground unicorn horn	1	0
-9	Potions	12	225	Strength potion<br>Tarromin & limpwurt root	1	0
 9	Potions	15	592	Serum 207<br>Tarromin & ashes	1	0
 9	Potions	22	9774	Compost potion<br>Harralander & volcanic ash	1	1
-9	Potions	22	223	Stat restore potion<br>Harralander & red spiders' eggs	1	0
-9	Potions	22	1550	Guthix balance potion<br>Restore potion, garlic & silver dust	1	0
-9	Potions	26	1975	Energy potion<br>Harralander & chocolate dust	1	0
-9	Potions	30	239	Defence potion<br>Ranarr weed & white berries	1	0
-9	Potions	34	2152	Agility potion<br>Toadflax & toad legs	1	0
-9	Potions	36	9736	Combat potion<br>Harralander & ground goat horn	1	0
-9	Potions	38	231	Prayer restore potion<br>Ranarr weed & snape grass	1	0
 9	Potions	38	9774	Moonlight Potion<br>Vial of water & moonlight grub paste	1	1
-9	Potions	45	221	Super attack potion<br>Irit leaf & eye of newt	1	0
-9	Potions	48	235	Super anti-poison potion<br>Irit leaf & ground unicorn horn	1	0
 9	Potions	49	9774	Anti-odour salt<br>Unprocessed elkhorn coral & crab paste	1	1
-9	Potions	50	231	Fishing potion<br>Avantoe & snape grass	1	0
-9	Potions	52	2970	Super energy potion<br>Avantoe & Mort Myre fungi	1	0
 9	Potions	54	9774	Goading potion<br>Harralander & aldarium	1	1
-9	Potions	55	225	Super strength potion<br>Kwuarm & limpwurt root	1	0
 9	Potions	55	9774	Irit tar<br>Irit leaf & swamp tar	1	1
 9	Potions	56	9774	Haemostatic dressing<br>Elkhorn coral, squid paste & cotton yarn	1	1
-9	Potions	57	9016	Magic essence potion<br>Star flower & ground gorak's claw	1	0
 9	Potions	58	9774	Prayer regeneration potion<br>Huasca & aldarium	1	1
-9	Potions	60	241	Weapon poison<br>Kwuarm & ground blue dragon scale	1	0
 9	Potions	62	9774	Super fishing potion<br>Pillar coral & haddock eye	1	1
-9	Potions	63	223	Super restore potion<br>Snapdragon & red spiders' eggs	1	0
-9	Potions	65	10937	Sanfew serum<br>Super restore potion, snake weed, ground unicorn horn & nail beast nails	1	0
-9	Potions	66	239	Super defence potion<br>Cadantine & white berries	1	0
 9	Potions	66	9774	Extreme energy potion<br>Super energy potion & yellow fin	1	1
 9	Potions	67	9774	Super hunter potion<br>Pillar coral & crab paste	1	1
-9	Potions	68	6049	Antidote+<br>Coconut milk, toadflax & yew roots	1	0
 9	Potions	69	241	Anti-firebreath potion<br>Lantadyme & ground blue dragon scale	1	0
 9	Potions	70	9774	Divine super attack potion<br>Crystal dust & super attack potion	1	1
 9	Potions	70	9774	Divine super strength potion<br>Crystal dust & super strength potion	1	1
 9	Potions	70	9774	Divine super defence potion<br>Crystal dust & super defence potion	1	1
-9	Potions	72	245	Ranging potion<br>Dwarf weed & wine of Zamorak	1	0
-9	Potions	73	6016	Weapon poison(+)<br>Coconut milk, cactus spine & red spiders' eggs	1	0
 9	Potions	74	9774	Divine ranging potion<br>Crystal dust & ranging potion	1	1
-9	Potions	76	3138	Magic potion<br>Lantadyme & potato cactus	1	0
 9	Potions	77	3961	Stamina potion<br>Amylase & super energy potion	1	0
-9	Potions	78	247	Zamorak brew<br>Torstol & jangerberries	1	0
 9	Potions	78	9774	Divine magic potion<br>Crystal dust & magic potion	1	1
-9	Potions	79	6051	Antidote++<br>Coconut milk, irit leaf & magic tree roots	1	0
 9	Potions	80	245	Bastion potion<br>Cadantine & wine of Zamorak mixed in a vial of blood	1	0
 9	Potions	80	3138	Battlemage potion<br>Cadantine & potato cactus mixed in a vial of blood	1	0
-9	Potions	81	6693	Saradomin brew<br>Toadflax & crushed birdnest	1	0
 9	Potions	81	9774	Surge potion<br>Torstol & demonic tallow	1	1
-9	Potions	82	6018	Weapon poison(++)<br>Coconut milk, nightshade & poison ivy berries	1	0
 9	Potions	84	3256	Extended antifire potion<br>Antifire potion & lava scale shards	1	0
 9	Potions	85	9774	Ancient brew<br>Dwarf weed & nihil dust	1	1
 9	Potions	85	9774	Extended stamina potion<br>Stamina potion & marlin scales	1	1
@@ -433,7 +404,6 @@
 9	Potions	88	24736	Menaphite remedy<br>Dwarf weed & lily of the sands	1	0
 9	Potions	89	9774	Armadyl brew<br>Umbral coral & rainbow crab paste	1	1
 9	Potions	91	23026	Forgotten brew<br>Ancient brew & ancient essence	1	0
-9	Potions	92	9774	Super antifire potion<br>Antifire potion & crushed superior dragon bones	1	1
 9	Potions	94	9774	Extended anti-venom+<br>Anti-venom+ & araxyte venom sack	1	1
 9	Potions	97	9774	Divine super combat potion<br>Crystal dust & super combat potion	1	1
 9	Potions	98	3256	Extended super antifires<br>Super antifire potion & lava scale shards	1	0
@@ -441,7 +411,6 @@
 9	Barbarian potions	86	23279	Stamina mix	1	0
 9	Barbarian potions	91	23709	Extended antifire mix	1	0
 9	Barbarian potions	92	23312	Ancient mix	1	0
-9	Barbarian potions	98	23713	Super antifire mix	1	0
 9	Barbarian potions	99	23725	Extended super antifire mix	1	0
 9	Other	-1	24757	In the Chambers of Xeric, potions are mixed in water-filled gourd vials that may be found in the caverns.	1	0
 9	Other	47	24826	Elder (-)<br>Golpar & Stinkhorn mushroom	1	0
@@ -450,7 +419,6 @@
 9	Other	52	24862	Revitalisation (-)<br>Buchu leaf & Stinkhorn mushroom	1	0
 9	Other	52	24886	Xeric's Aid (-)<br>Buchu leaf & Endarkened juice	1	0
 9	Other	52	24874	Prayer enhance (-)<br>Buchu leaf & Cicely	1	0
-9	Other	75	24931	Antipoison<br>Noxifer & Cicely	1	0
 9	Other	31	9774	Herbiboar	1	1
 9	Other	58	25472	Herb Sack<br>Tithe Farm or Slayer Masters	1	0
 9	Other	60	9774	Mammoth-might mix<br>Mastering Mixology	1	1
@@ -1054,7 +1022,6 @@
 22	Trophies	47	8283	Mounted Amulet of Glory	1	0
 22	Trophies	47	8284	Mounted Cape of Legends	1	0
 22	Trophies	47	9789	Mounted Mythical Cape	1	1
-22	Trophies	48	9789	Leagues accomplishment scroll	1	1
 22	Trophies	56	11603	Teak mounted fish display	1	0
 22	Trophies	64	9789	Ornate trophy pedestal	1	1
 22	Trophies	64	11574	Mounted giant blue krill	1	0

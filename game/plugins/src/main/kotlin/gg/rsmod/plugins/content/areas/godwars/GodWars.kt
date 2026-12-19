@@ -97,7 +97,7 @@ object GodWars {
      * 70 Hitpoints rule. SOURCE_CONFLICT recorded: Novite `GodWars.java` uses Agility 70, which the port had copied.
      */
     const val ZAMORAK_RIVER_LIFEPOINTS = 70
-    const val MSG_ZAMORAK_RIVER = "You need to have a Constitution level of 70."
+    const val MSG_ZAMORAK_RIVER = "You need to have a Hitpoints level of 70."
 
     fun canCrossZamorakRiver(currentLifepoints: Int): Boolean = currentLifepoints >= ZAMORAK_RIVER_LIFEPOINTS
 

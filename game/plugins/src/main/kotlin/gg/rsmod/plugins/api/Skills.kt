@@ -235,8 +235,11 @@ object Skills {
         maxSkills: Int,
         skillName: String,
     ): Int {
+        // STATS-OSRS-IMPORT-1812: the cache enum 680 now says "Hitpoints" (667: "Constitution"); both names find the skill.
+        val wanted = skillName.lowercase().let { if (it == "constitution") "hitpoints" else it }
         for (i in 0 until maxSkills) {
-            if (getSkillName(world, i).lowercase() == skillName) {
+            val name = getSkillName(world, i).lowercase().let { if (it == "constitution") "hitpoints" else it }
+            if (name == wanted) {
                 return i
             }
         }
