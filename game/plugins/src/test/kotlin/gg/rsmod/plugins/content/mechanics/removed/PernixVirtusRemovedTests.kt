@@ -44,7 +44,8 @@ class PernixVirtusRemovedTests {
         // N424: the two looting bag ids are unobtainable too (LootingBagRemovedTests).
         // T8 (2026-11-06): owner 2026-11-04 15:1x took the Forinthry bracelet (5 charge ids) out of the game the same way.
         val forinthry = setOf(Items.FORINTHRY_BRACE_1, Items.FORINTHRY_BRACE_2, Items.FORINTHRY_BRACE_3, Items.FORINTHRY_BRACE_4, Items.FORINTHRY_BRACE_5)
-        assertEquals(removed + zaryteBow, RemovedItems.UNOBTAINABLE_IDS - gg.rsmod.plugins.content.items.armor.DeadmanGear.CONVERT.keys - gg.rsmod.plugins.content.mechanics.pvp.LootingBag.IDS - RemovedItems.CORRUPT_IDS - forinthry)
+        // DRAGON-KNIFE-SCHILDVAK-1812: the 667 shield-slot dragon knives 23811/23812 too (DragonKnife667RemovedTests).
+        assertEquals(removed + zaryteBow, RemovedItems.UNOBTAINABLE_IDS - gg.rsmod.plugins.content.items.armor.DeadmanGear.CONVERT.keys - gg.rsmod.plugins.content.mechanics.pvp.LootingBag.IDS - RemovedItems.CORRUPT_IDS - forinthry - setOf(23811, 23812))
         // Owner 2026-10-06 "Delete on login": the login purge takes them through isUnobtainable; IDS stays the removed runes.
         assertTrue(RemovedItems.UNOBTAINABLE_IDS.none { it in RemovedItems.IDS })
         removed.forEach { id ->

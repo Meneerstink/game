@@ -25,6 +25,19 @@ class TranscriptDialogueTests {
     }
 
     @Test
+    fun `the census npcs that answered with one greeting now hold their wiki conversation`() {
+        // VOID-KNIGHT-PRAAT-1812 deel 3 (tools/npc-dialogue fetch_missing.py + merge_missing.py): H.A.M. guards, Kelvin (Fight Arena),
+        // Finlay + Cadmus, the chompy ogres, the Wall guard and the camp dwellers.
+        val ids = listOf(260, 1710, 1711, 1712, 1814, 1815, 1816, 1817, 1818, 2063, 2064, 2065, 4900, 4901, 13696)
+        ids.forEach { id ->
+            val row = root["$id"]?.asJsonObject
+            assertTrue("$id has no conversation", row != null && row["nodes"].asJsonArray.size() > 0)
+        }
+        val ham = root["1711"].asJsonObject["nodes"].toString()
+        assertTrue("H.A.M. Guard keeps its options", ham.contains("What are all you people doing here?"))
+    }
+
+    @Test
     fun `every node is well formed, every expression exists and every exchange takes something`() {
         val problems = ArrayList<String>()
         val expressions = FacialExpression.values().map { it.name }.toSet()

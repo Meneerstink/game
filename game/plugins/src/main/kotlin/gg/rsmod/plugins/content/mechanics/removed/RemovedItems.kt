@@ -81,7 +81,11 @@ object RemovedItems {
             gg.rsmod.plugins.content.mechanics.pvp.LootingBag.IDS +
             // Owner 2026-11-04 15:1x: the Forinthry bracelet (667 revenant-cave item) is OUT of the game - no drop, shop or recipe,
             // existing copies gone at login (like the looting bag). OSRS has no such item.
-            setOf(Items.FORINTHRY_BRACE_1, Items.FORINTHRY_BRACE_2, Items.FORINTHRY_BRACE_3, Items.FORINTHRY_BRACE_4, Items.FORINTHRY_BRACE_5)
+            setOf(Items.FORINTHRY_BRACE_1, Items.FORINTHRY_BRACE_2, Items.FORINTHRY_BRACE_3, Items.FORINTHRY_BRACE_4, Items.FORINTHRY_BRACE_5) +
+            // DRAGON-KNIFE-SCHILDVAK-1812: 23811/23812 are the native 667 "Dragon knife" off-hand copies (shield slot, ranged attack 28,
+            // so worn next to a weapon they would stack). OSRS has one Dragon knife: the weapon-slot knife 22798 (+ p/p+/p++), ranged
+            // strength 30 (donor Kronos item_info.json 22804 = our 22798). No drop, shop or recipe offers the 667 copies; now nothing can.
+            setOf(23811, 23812)
 
     /**
      * N464 (owner 2026-10-30: the Zaryte bow "staat nog in de grand exc"): the client's Grand Exchange item search lists every item
