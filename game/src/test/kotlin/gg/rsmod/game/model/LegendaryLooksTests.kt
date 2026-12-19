@@ -7,18 +7,18 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** INTRO-NIEUW/17: Legendary Looks = eigen kits 652-707; een kit per lichaamsdeel (punt 28: uitrusting bedekt alleen zijn deel). */
+/** INTRO-NIEUW/17 + CHARCUST-SETS-1912: Legendary Looks = eigen kits 652-777; een kit per lichaamsdeel (punt 28: uitrusting bedekt alleen zijn deel). */
 class LegendaryLooksTests {
     @Test
     fun `kit ids start after the 652 cache kits and do not overlap`() {
         assertEquals(652, LegendaryLooks.kitId(0, false, 0))
         assertEquals(659, LegendaryLooks.kitId(0, true, 0))
-        assertEquals(707, LegendaryLooks.LAST_KIT)
+        assertEquals(777, LegendaryLooks.LAST_KIT)  // CHARCUST-SETS-1912: 9 looks x 2 x 7 parts = 652..777
         val all = LegendaryLooks.LOOKS.flatMap { l -> listOf(false, true).flatMap { f -> LegendaryLooks.looksFor(l.index, f).toList() } }
         assertEquals(all.size, all.toSet().size)
         assertTrue(all.all(LegendaryLooks::isLegendaryKit))
         assertFalse(LegendaryLooks.isLegendaryKit(651))
-        assertFalse(LegendaryLooks.isLegendaryKit(708))
+        assertFalse(LegendaryLooks.isLegendaryKit(778))
     }
 
     @Test
