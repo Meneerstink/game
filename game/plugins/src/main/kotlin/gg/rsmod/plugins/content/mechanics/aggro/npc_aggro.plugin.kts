@@ -65,9 +65,11 @@ val defaultAggressiveness: (Npc, Player) -> Boolean = boolean@{ n, p ->
     }
 
     val npcLvl = n.def.combatLevel
+    // SPELER-20261217-3: OSRS Wiki Aggressiveness "Most monsters in the Wilderness are aggressive regardless of level."
+    val inWilderness = n.tile.getWildernessLevel() > 0
     // RCV-012.B14: an npc that also has a Void player hunt mode applies that mode's checks (Void Hunting.canHunt) - e.g. "aggressive"
     // has no level cap - instead of the one "cowardly" level rule every other npc keeps (NpcHuntModes).
-    val mode = NpcHuntModes.table.mode(n.id) ?: return@boolean p.combatLevel <= npcLvl * 2
+    val mode = NpcHuntModes.table.mode(n.id) ?: return@boolean NpcHuntModes.levelAllows(p.combatLevel, npcLvl, inWilderness)
     val visible =
         when (mode.checkVisual) {
             "line_of_sight" -> n.tile.height == p.tile.height && world.collision.raycast(n.tile, p.tile, projectile = true)
@@ -82,6 +84,7 @@ val defaultAggressiveness: (Npc, Player) -> Boolean = boolean@{ n, p ->
         playerInMulti = p.tile.isMulti(world),
         playerMenuOpen = world.plugins.isMenuOpened(p),
         visible = visible,
+        inWilderness = inWilderness,
     )
 }
 

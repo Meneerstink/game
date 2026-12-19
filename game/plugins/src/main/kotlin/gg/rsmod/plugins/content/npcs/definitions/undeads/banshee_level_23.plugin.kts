@@ -71,6 +71,10 @@ on_npc_death(banshee) {
 }
 
 set_combat_def(banshee) {
+    // SPELER-20261217-3: aggressive in OSRS (osrsbox monsters-complete / OSRS Wiki infobox "Aggressive: Yes").
+    aggro {
+        radius = 4
+    }
     configs {
         attackSpeed = 6
         respawnDelay = 15

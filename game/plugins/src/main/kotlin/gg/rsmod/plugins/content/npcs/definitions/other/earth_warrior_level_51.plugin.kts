@@ -51,6 +51,10 @@ on_npc_death(NPC_ID) {
 }
 
 set_combat_def(npc = NPC_ID) {
+    // SPELER-20261217-3: aggressive in OSRS (osrsbox monsters-complete / OSRS Wiki infobox "Aggressive: Yes").
+    aggro {
+        radius = 4
+    }
     configs {
         attackSpeed = 4
         respawnDelay = 30
