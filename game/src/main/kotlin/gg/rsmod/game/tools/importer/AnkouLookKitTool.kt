@@ -128,10 +128,16 @@ object AnkouLookKitTool {
         }
 
     /**
-     * De vier model-ids voor de geknipte ghost-robe (man romp, man mouwen, vrouw romp, vrouw mouwen), eenmalig gekozen uit de
-     * census-kandidaten (<= 0xFFFF, kit-code 2 is een u16). Het hulpmiddel weigert als zo'n id iets anders bevat dan ons eigen model.
+     * De vier model-ids voor de geknipte ghost-robe (man romp, man mouwen, vrouw romp, vrouw mouwen). Kit-code 2 is een u16
+     * (IDKType.decode: meshes[i] = g2), maar de census van 19-12 vond GEEN vrij gat <= 0xFFFF (0..71223 allemaal bezet). Daarom
+     * vier oude 667-modellen die nergens meer gebruikt worden: in beide caches door geen enkele definitie verwezen
+     * (ModelNamespaceCensusTool physical-but-unreferenced), niet in OSRS_IMPORT_MASTER, niet in een import-journal, hun nummer
+     * staat nergens in server/data/client-bron. Het hulpmiddel overschrijft zo'n id alleen als hij nog byte-gelijk is aan het
+     * origineel in [ORIGINAL_667] (of al ons eigen model is); de journal bewaart het origineel (terugzetten kan).
      */
-    val GHOST_SPLIT = intArrayOf(-1, -1, -1, -1)
+    val GHOST_SPLIT = intArrayOf(64090, 63796, 63795, 63794)
+
+    const val ORIGINAL_667 = "C:/RSPS/reference/openrs2_667/cache"
 
     /** de 667 armlabels (mouwen 17-26, gemeten in 49005 = Ankou-mouwen) */
     val ARM_LABELS = 17..26
@@ -299,9 +305,13 @@ object AnkouLookKitTool {
                 check(!apply) { "GHOST_SPLIT not chosen yet" }
                 return
             }
+            val original = CacheLibrary(ORIGINAL_667)
+            val originals = try { GHOST_SPLIT.map { ModelArchive.read(original, it) } } finally { original.close() }
             GHOST_SPLIT.forEachIndexed { i, id ->
                 val current = ModelArchive.read(library, id)
-                check(current == null || current.contentEquals(split[i])) { "model $id is not free and not ours - refusing" }
+                check(current == null || current.contentEquals(split[i]) || current.contentEquals(originals[i])) {
+                    "model $id is not free, not ours and not the unused 667 original - refusing"
+                }
                 mutations += CacheMutation(INDEX_MODELS, id, 0, split[i], "ghost robe split ${GHOST_SPLIT_SOURCES[i]} -> $id",
                     expectedCurrentSha1 = current?.let(CacheItemProbeTool::sha1))
             }
