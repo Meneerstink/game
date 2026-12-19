@@ -28,6 +28,8 @@ object SkillGuideCleanupTool {
     const val TITLE_SCRIPT = 23
     const val LEVEL_UP_SCRIPT = 973
     const val PRAYER_ROWS = 2788
+    const val SPELL_ROWS = 2787
+    const val LEVEL_UP_COMBAT = 976
 
     /** skill name -> first strings of the rows that go. */
     fun loadRules(): Map<String, Set<String>> {
@@ -46,6 +48,8 @@ object SkillGuideCleanupTool {
             .replace("Members who are versed", "Players who are versed").replace("Members versed", "Players versed")
             .replace("Members can ", "You can ").replace("Members now have", "You now have").replace("Members will now", "You will now")
             .replace("(They also need", "(You also need").replace(" (members)", "")
+            .replace("Members using the Lunar or Dungeoneering spellbook", "Players using the Lunar spellbook")
+            .replace("Members using", "Players using").replace("Member: ", "")
 
     fun renameAll(script: ClientScriptEditor): Boolean {
         var changed = false
@@ -203,12 +207,12 @@ object SkillGuideCleanupTool {
             put(ts, patchTabScript(read(ts), specialTab, report.droppedTabs))
             delta[skill] = (if (specialTab != null) 1 else 0) - report.droppedTabs.size
             removed += report.removed
-            log("skill $skill $name: weg=${report.removed} gesorteerd=${report.resorted} tabs weg=${report.droppedTabs.map { names[it] }} osrs-tab=${report.osrsTab}")
+            log("skill $skill $name: weg=${report.removed} gesorteerd=${report.resorted} tabs weg=${report.droppedTabs.map { names[if (specialTab != null && it > specialTab) it - 1 else it] }} osrs-tab=${report.osrsTab}")
         }
         val wanted = rules.values.sumOf { it.size }
         log("regels weg: $removed (regels in de lijst: $wanted)")
         put(SkillGuideOsrsTool.SKILL_SCRIPT, patchSkillScript(read(SkillGuideOsrsTool.SKILL_SCRIPT), delta))
-        for (id in listOf(TITLE_SCRIPT, LEVEL_UP_SCRIPT, PRAYER_ROWS)) put(id, renamed(read(id)))
+        for (id in listOf(TITLE_SCRIPT, LEVEL_UP_SCRIPT, LEVEL_UP_COMBAT, SPELL_ROWS, PRAYER_ROWS)) put(id, renamed(read(id)))
         return out
     }
 
