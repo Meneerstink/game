@@ -65,6 +65,7 @@ object CharacterCreator {
     private const val NORMAL_TEXT = "161d21"
     private const val GREEN = "0c5a1c"
     private const val TRY_ON = "6b0a12"
+    private const val UNDO_EMPTY = "6e7d83"
 
     /** INTRO-NIEUW/60: names of the twelve plain skin tones in the order of the free row (the design calls the fourth 'Warm tan') */
     /**
@@ -114,6 +115,41 @@ object CharacterCreator {
         /** per list key: the row shown yellow + radio on (client state since the window opened) */
         val highlighted = HashMap<String, Int>()
         val shownColour = HashMap<String, Int>()
+
+        /**
+         * CHARCUST-TERUGKNOP-1812 (eigenaar 18-12: 'niet echt een knop om terug te gaan naar de kleuren'): every change pushes the
+         * look it replaces; Undo steps back, down to the look he had before the window opened (opening starts random).
+         */
+        val history = ArrayDeque<Snapshot>()
+    }
+
+    class Snapshot(val female: Boolean, val looks: IntArray, val colours: IntArray, val legendaryLook: Int)
+
+    const val UNDO_STEPS = 50
+
+    fun remember(s: State) {
+        s.history.addLast(Snapshot(s.female, s.looks.copyOf(), s.colours.copyOf(), s.legendaryLook))
+        while (s.history.size > UNDO_STEPS) s.history.removeFirst()
+    }
+
+    /** Back to the look before the last change; false when there is nothing left to undo. */
+    fun undo(s: State): Boolean {
+        val last = s.history.removeLastOrNull() ?: return false
+        s.female = last.female
+        last.looks.copyInto(s.looks)
+        last.colours.copyInto(s.colours)
+        s.legendaryLook = last.legendaryLook
+        s.random = false
+        return true
+    }
+
+    fun undo(player: Player) {
+        val s = state(player) ?: return
+        if (!undo(s)) {
+            player.message("There is nothing to undo.")
+            return
+        }
+        refreshAll(player, s)
     }
 
     val STATE = AttributeKey<State>()
@@ -372,6 +408,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (s.female == female) return
+        remember(s)
         // keep every list position (clamped), like the makeover mage keeps the clothing close (swapLook)
         val rows = IntArray(7) { -1 }
         for (part in PART_HAIR..PART_LEGS) {
@@ -402,6 +439,7 @@ object CharacterCreator {
         val list = styleList(key)
         if (row !in list.names.indices) return
         if ((part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))) return
+        remember(s)
         s.looks[lookSlot(part)] = kitOf(player, list, row)
         s.clickedRow = true
         if (part == PART_TOP) fixSleeves(player, s)
@@ -417,6 +455,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (index !in 0 until 16) return
+        remember(s)
         s.colours[colourSlot(set)] = colourValues(player, set)[index]
         s.legendaryLook = -1
         s.random = false
@@ -429,6 +468,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (SkinColours.tierOf(index) == null || SkinColours.tierOf(index) == SkinColours.Tier.CANDIDATE) return
+        remember(s)
         s.colours[CharacterCreatorRules.SKIN_COLOUR] = index
         if (CharacterCreatorRules.skinAllowed(index, CharacterCreatorRules.Rights(member = false, legendary = false, unlockedMask = 0))) {
             s.lastFreeSkin = index
@@ -446,6 +486,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (look !in LegendaryLooks.LOOKS.indices) return
+        remember(s)
         s.legendaryLook = if (s.legendaryLook == look) -1 else look
         s.random = false
         refreshAll(player, s)
@@ -467,6 +508,7 @@ object CharacterCreator {
         memberSkinStart: Boolean = false,
     ) {
         val rnd = java.util.concurrent.ThreadLocalRandom.current()
+        remember(s)
         val oldLook = s.legendaryLook
         val oldSkin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         s.female = rnd.nextBoolean()
@@ -621,6 +663,7 @@ object CharacterCreator {
             else -> drawList(player, s)
         }
         drawPlay(player)
+        text(player, Ui.UNDO_TEXT, col(if (s.history.isEmpty()) UNDO_EMPTY else NORMAL_TEXT, "Undo"))
     }
 
     /** The approved design has one fixed button text; the status box says whether the tried look is available. */

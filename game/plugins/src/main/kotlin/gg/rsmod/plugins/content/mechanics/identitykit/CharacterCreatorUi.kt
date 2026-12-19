@@ -175,8 +175,9 @@ object CharacterCreatorUi {
     const val LIST_SEPARATOR = 1293
     const val LIST_SEL_1 = 1294
     const val LIST_SEL_2 = 1295
-    const val LIST_INFO_1 = 1296
-    const val LIST_INFO_2 = 1297
+    /** CHARCUST-TERUGKNOP-1812: the unused info lines 1296/1297 are the Undo button (label + click layer, tools/character-creator-modal.py). */
+    const val UNDO_TEXT = 1296
+    const val CLICK_UNDO = 1297
     const val PANEL_LOOKS = 1298
     const val LOOKS_TITLE = 1299
     const val LOOKS_SUB = 1300
