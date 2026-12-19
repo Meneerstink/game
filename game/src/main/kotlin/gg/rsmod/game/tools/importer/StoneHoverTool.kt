@@ -24,7 +24,7 @@ object StoneHoverTool {
         if (haveScript == null) {
             out += CacheMutation(BottomTabRowTool.INDEX_SCRIPTS, StoneHover.SCRIPT, 0, script, "clientscript ${StoneHover.SCRIPT}: stone hover", expectedCurrentSha1 = null)
         }
-        (StoneHover.STONE_OUT until StoneHover.STONE_IN + 8).forEach { osrs ->
+        ((StoneHover.STONE_OUT until StoneHover.STONE_IN + 8) + StoneHover.BACKING_OUT + StoneHover.BACKING_IN).forEach { osrs ->
             val id = DeathsOfficeInterfaceImportTool.sprite(osrs)
             checkNotNull(library.data(BottomTabRowTool.INDEX_SPRITES, id, 0)) { "stone sprite osrs:$osrs (667:$id) missing" }
         }

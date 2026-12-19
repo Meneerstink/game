@@ -75,9 +75,12 @@ class FriendsChatTabOsrsToolTests {
             val over = StoneHover.hook(1109, button, StoneHover.STONE_IN)
             val leave = StoneHover.hook(1109, button, StoneHover.STONE_OUT)
             assertEquals(StoneHover.SCRIPT, over[0])
-            assertEquals((0 until 8).map { (1109 shl 16) or (button + 2 + it) }, over.subList(1, 9))
-            assertEquals((921..928).map { DeathsOfficeInterfaceImportTool.sprite(it) }, over.subList(9, 17))
-            assertEquals((913..920).map { DeathsOfficeInterfaceImportTool.sprite(it) }, leave.subList(9, 17))
+            // OSRS v2_stone_button_change_in/_out: backing (+1) tradebacking_dark 897 / tradebacking 297, then the 8 pieces
+            assertEquals(DeathsOfficeInterfaceImportTool.sprite(297), built.getValue(button + 1).graphic, "$button backing")
+            assertEquals((0 until 9).map { (1109 shl 16) or (button + 1 + it) }, over.subList(1, 10))
+            assertEquals((listOf(897) + (921..928)).map { DeathsOfficeInterfaceImportTool.sprite(it) }, over.subList(10, 19))
+            assertEquals((listOf(297) + (913..920)).map { DeathsOfficeInterfaceImportTool.sprite(it) }, leave.subList(10, 19))
+            assertEquals(19, over.size)
             val plain = DeathsOfficeInterfaceImportTool.encode(built.getValue(button))
             val hooked = FriendsChatTabOsrsTool.encoded(built.getValue(button))
             assertTrue(hooked.size > plain.size, "$button has no hooks")
@@ -85,10 +88,10 @@ class FriendsChatTabOsrsToolTests {
         // other components keep their plain bytes
         val label = built.getValue(FriendsChatTabOsrsTool.JOIN + FriendsChatTabOsrsTool.LABEL)
         assertContentEquals(DeathsOfficeInterfaceImportTool.encode(label), FriendsChatTabOsrsTool.encoded(label))
-        // the script: 8x (load sprite, load component, if_setgraphic) + return, 16 int arguments
+        // the script: 9x (load sprite, load component, if_setgraphic) + return, 18 int arguments
         val script = StoneHover.script()
         assertEquals(0, script[0].toInt(), "no name")
-        assertTrue(script.size >= 8 * 15 + 3, "script ${script.size} bytes: 8x (load, load, if_setgraphic) + return")
+        assertTrue(script.size >= 9 * 15 + 3, "script ${script.size} bytes: 9x (load, load, if_setgraphic) + return")
     }
 
     @Test
@@ -102,7 +105,8 @@ class FriendsChatTabOsrsToolTests {
             val enc = ControlsSettingsInterfaceImportTool.encoded(c)
             if (c.id == all) assertTrue(enc.size > plain.size, "All Settings has no hooks") else assertContentEquals(plain, enc, "1258:${c.id}")
         }
-        assertEquals((1258 shl 16) or (all + 2), StoneHover.hook(1258, all, StoneHover.STONE_IN)[1])
+        assertEquals((1258 shl 16) or (all + 1), StoneHover.hook(1258, all, StoneHover.STONE_IN)[1])
+        assertEquals(DeathsOfficeInterfaceImportTool.sprite(897), StoneHover.hook(1258, all, StoneHover.STONE_IN)[10])
     }
 
     private fun ByteArray.indexOf(value: Int, from: Int): Int = (from until size).first { this[it].toInt() == value }
