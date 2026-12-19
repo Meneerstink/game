@@ -23,7 +23,7 @@ object EquipAction {
             "attack",
             "defence",
             "strength",
-            "constitution",
+            "hitpoints",
             "ranged",
             "prayer",
             "magic",

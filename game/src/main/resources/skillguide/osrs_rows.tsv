@@ -1,0 +1,1553 @@
+# skill	tab	level	icon	name	members	cape(geen eigen item)
+1	Special	30	1391	Battlestaves	1	0
+1	Special	30	9747	Bryophyta's staff	0	1
+1	Special	40	9747	Barronite mace	0	1
+1	Special	40	13143	Ivandis Flail	1	0
+1	Special	50	9747	Blisterwood	1	1
+1	Special	50	9747	Bone mace	1	1
+1	Special	50	22971	Ancient sceptre	1	0
+1	Special	50	22976	Upgraded Ancient Sceptre	1	0
+1	Special	50	23002	Purging staff	1	0
+1	Special	50	9747	Granite longsword	1	1
+1	Special	55	9747	Sulphur blades	1	1
+1	Special	55	9747	Glacial temotli	1	1
+1	Special	55	9747	Earthbound tecpatl	1	1
+1	Special	60	9747	Arkan blade	1	1
+1	Special	60	23739	Burning claws	1	0
+1	Special	60	23918	Viggora's Chainmace	1	0
+1	Special	60	23891	Colossal Blade	1	0
+1	Special	60	9747	Crimson Kisten	1	1
+1	Special	65	23614	3rd Age weapons	1	0
+1	Special	65	9747	Sarachnis cudgel	1	1
+1	Special	65	9747	Zombie axe	1	1
+1	Special	65	22337	Belle's Folly	1	0
+1	Special	65	24649	Keris partisan	1	0
+1	Special	70	9747	Crystal weaponry	1	1
+1	Special	70	9747	Crystal halberd	1	1
+1	Special	70	23921	Ursine Chainmace	1	0
+1	Special	70	22335	Avernic defender	1	0
+1	Special	70	23137	Frostmoon Spear	1	0
+1	Special	70	9747	Abyssal bludgeon	1	1
+1	Special	70	23135	Dual Macuahuitl	1	0
+1	Special	75	9747	Hallowfell	1	1
+1	Special	75	23735	Arclight	1	0
+1	Special	75	22325	Abyssal tentacle	1	0
+1	Special	75	9747	Blessed Saradomin sword	1	1
+1	Special	75	24938	Dinh's bulwark	1	0
+1	Special	75	9747	Vesta's blighted longsword	1	1
+1	Special	75	22672	Voidwaker	1	0
+1	Special	75	22759	Staff of the Dead	1	0
+1	Special	75	22950	Staff of Balance	1	0
+1	Special	75	24936	Elder maul	1	0
+1	Special	77	23738	Emberlight	1	0
+1	Special	78	22636	Dragon hunter lance	1	0
+1	Special	80	9747	Ghrazi rapier	1	1
+1	Special	80	9747	Inquisitor's mace	1	1
+1	Special	80	9747	Blade of Saeldor	1	1
+1	Special	80	22680	Noxious Halberd	1	0
+1	Special	80	24651	Variants of Keris partisan	1	0
+1	Special	80	9747	Tecu salamander	1	1
+1	Special	80	9747	Soulreaper axe	1	1
+1	Special	80	9747	Scythe of Vitur	1	1
+1	Special	82	22670	Osmumten's Fang	1	0
+1	Special	85	9747	Obligator	1	1
+1	Special	80	22361	Ferocious Gloves	1	0
+2	Weaponry	1	1337	Bronze warhammer	0	0
+2	Weaponry	1	1335	Iron warhammer	0	0
+2	Weaponry	5	1339	Steel warhammer	0	0
+2	Weaponry	10	1341	Black warhammer	0	0
+2	Weaponry	10	6613	White warhammer	1	0
+2	Weaponry	20	1343	Mithril warhammer	0	0
+2	Weaponry	30	1345	Adamant warhammer	0	0
+2	Weaponry	30	9750	Hunter's spear	1	1
+2	Weaponry	40	1347	Rune warhammer	0	0
+2	Weaponry	40	10887	Barrelchest Anchor	1	0
+2	Weaponry	50	23128	Eclipse Atlatl<br>Ammo: Atlatl darts	1	0
+2	Weaponry	50	9750	Granite longsword	1	1
+2	Weaponry	60	22971	Ancient sceptre	1	0
+2	Weaponry	60	22976	Upgraded Ancient Sceptre	1	0
+2	Weaponry	60	22638	Dragon warhammer	1	0
+2	Weaponry	70	9750	Abyssal bludgeon	1	1
+2	Weaponry	75	24936	Elder maul	1	0
+2	Weaponry	75	23135	Dual Macuahuitl	1	0
+2	Weaponry	80	9750	Soulreaper axe	1	1
+2	Weaponry	85	9750	Crimson Kisten	1	1
+2	Weaponry	90	9750	Scythe of Vitur	1	1
+2	Armour	50	9750	Zombie helmet	1	1
+2	Armour	70	9750	Inquisitor's armour	1	1
+2	Armour	75	22915	Primordial boots	1	0
+2	Armour	75	23098	Bloodrager set	1	0
+2	Armour	80	22917	Avernic treads	1	0
+2	Armour	99	9750	Skillcape<br>See the custodian of the shot put room in the Warriors' Guild	1	0
+2	Areas	60	9750	Access the God Wars Dungeon via the Strength route	1	1
+2	Areas	70	9750	Enter the Bandos area of the God Wars Dungeon	1	1
+2	Barbarian	35	9750	Harpoonfish (barehanded)	1	1
+2	Weaponry	75	6657	Zeal<br>Increases your defence by 25%, strength by 28%, and attack by 25%.	1	0
+3	Bows	50	9756	Bone shortbow<br>Ammo: Arrows up to amethyst	1	1
+3	Bows	60	23007	Craw's bow<br>Ammo: None	1	0
+3	Bows	65	23612	3rd Age bow<br>Ammo: Arrows up to dragon	1	0
+3	Bows	70	23010	Webweaver bow<br>Ammo: None	1	0
+3	Bows	77	23027	Scorching bows<br>Ammo: Arrows up to dragon	1	0
+3	Bows	80	22733	Bow of Faerdhinen	1	0
+3	Bows	80	23018	Venator bow<br>Ammo: Arrows up to dragon	1	0
+3	Bows	85	22326	Twisted bow<br>Ammo: Arrows up to dragon	1	0
+3	Thrown	45	23039	Camphor blowpipe	1	0
+3	Thrown	50	22633	Amethyst darts	1	0
+3	Thrown	55	23042	Ironwood blowpipe	1	0
+3	Thrown	55	9756	Hunter's spear	1	1
+3	Thrown	60	22798	Dragon knives	1	0
+3	Thrown	61	22802	Dragon thrownaxes	1	0
+3	Thrown	65	22803	Black chinchompas	1	0
+3	Thrown	65	23045	Rosewood blowpipe	1	0
+3	Thrown	75	23128	Eclipse Atlatl<br>Ammo: Atlatl darts	1	0
+3	Thrown	75	22624	Toxic blowpipe	1	0
+3	Thrown	75	23032	Tonalztics of Ralos	1	0
+3	Crossbows	64	22415	Dragon crossbow<br>Ammo: Bolts up to dragon	1	0
+3	Crossbows	66	22640	Sunlight hunters' crossbow<br>Ammo: Antler bolts	1	0
+3	Crossbows	70	22634	Dragon hunter crossbow<br>Ammo: Bolts up to dragon	1	0
+3	Crossbows	70	22411	Armadyl crossbow<br>Ammo: Bolts up to dragon	1	0
+3	Crossbows	80	22413	Zaryte crossbow<br>Ammo: Bolts up to dragon	1	0
+3	Crossbows	80	25651	Ascension crossbows<br>Ammo: Ascension bolts	1	0
+3	Armour	20	9756	Hard leather shield	1	1
+3	Armour	30	9756	Snakeskin shield	1	1
+3	Armour	40	23568	Rangers' tunic	1	0
+3	Armour	40	23564	Ranger gloves	1	0
+3	Armour	40	23566	Rangers' tights	1	0
+3	Armour	40	9756	Green dragonhide shield	1	1
+3	Armour	50	9756	Blue dragonhide shield	1	1
+3	Armour	60	10555	Penance skirt	1	0
+3	Armour	60	9756	Red dragonhide shield	1	1
+3	Armour	60	23840	Mixed hide legs	1	0
+3	Armour	60	23838	Mixed hide top, cape, and boots	1	0
+3	Armour	70	9756	Boots of Brimstone	1	1
+3	Armour	70	22656	Ava's Assembler	1	0
+3	Armour	70	9756	Black dragonhide shield	1	1
+3	Armour	70	25382	God dragonhide shields	1	0
+3	Armour	70	10378	God dragonhide armour	1	0
+3	Armour	70	25500	Hueycoatl hide vambraces	1	0
+3	Armour	70	25499	Hueycoatl hide chaps	1	0
+3	Armour	70	25498	Hueycoatl hide body	1	0
+3	Armour	70	25497	Hueycoatl hide coif	1	0
+3	Armour	70	22954	Dragonfire ward	1	0
+3	Armour	75	22662	Dizana's Quiver<br>Storage: Bolts or Arrows	1	0
+3	Armour	75	23092	Eclipse set	1	0
+3	Armour	75	22913	Pegasian boots	1	0
+3	Armour	75	22931	Twisted buckler	1	0
+3	Armour	80	22380	Fortified Masori armour	1	0
+3	Armour	80	22917	Avernic treads	1	0
+3	Armour	80	22364	Zaryte vambraces	1	0
+3	Armour	80	22374	Masori armour	1	0
+3	Other	60	22966	Aquanite hoppers	1	0
+3	Other	65	25840	Light ballista<br>Ammo: All Javelins	1	0
+3	Other	70	9756	Enter the Armadyl area of the God Wars Dungeon	1	1
+3	Other	75	22536	Heavy ballista<br>Ammo: All Javelins	1	0
+3	Shortcuts	62	6514	Hallowed Sepulchre - Grapple swing	1	0
+3	Salamanders	80	9756	Tecu salamander	1	1
+4	Armour	20	9762	Xerician armour	1	1
+4	Armour	40	22862	Elder chaos druid robes	1	0
+4	Armour	40	23574	Robes of darkness	1	0
+4	Armour	50	23141	Swampbark armour	1	0
+4	Armour	59	9762	Elemental amulets	1	1
+4	Armour	60	23151	Bloodbark armour	1	0
+4	Armour	70	22328	Occult necklace	1	0
+4	Armour	70	9762	Boots of Brimstone	1	1
+4	Armour	75	22911	Eternal boots	1	0
+4	Armour	75	23095	Frostmoon robes	1	0
+4	Armour	75	22878	Ancestral robes	1	0
+4	Armour	80	22917	Avernic treads	1	0
+4	Weapons	30	1391	Battlestaves	1	0
+4	Weapons	30	9762	Bryophyta's staff	0	1
+4	Weapons	50	9762	Bone staff	1	1
+4	Weapons	60	23924	Thammaron's Sceptre	1	0
+4	Weapons	60	25494	Twinflame staff	1	0
+4	Weapons	62	9762	Warped sceptre	1	1
+4	Weapons	65	23616	3rd Age wand	1	0
+4	Weapons	65	23000	Dragon Hunter wand	1	0
+4	Weapons	70	22971	Ancient sceptre	1	0
+4	Weapons	70	23929	Accursed Sceptre	1	0
+4	Weapons	72	23081	Nightmare Staff (without orb)	1	0
+4	Weapons	75	22759	Staff of the Dead	1	0
+4	Weapons	75	22976	Upgraded Ancient Sceptre	1	0
+4	Weapons	75	22950	Staff of Balance	1	0
+4	Weapons	75	22698	Trident of the Seas	1	0
+4	Weapons	75	23137	Frostmoon Spear	1	0
+4	Weapons	77	23002	Purging staff	1	0
+4	Weapons	78	22702	Trident of the Swamp	1	0
+4	Weapons	80	22929	Kodai Wand	1	0
+4	Weapons	80	25493	Soulflame Horn	1	0
+4	Weapons	80	9762	Tecu salamander	1	1
+4	Weapons	82	22713	Sanguinesti staff	1	0
+4	Weapons	83	9762	Eye of Ayak	1	1
+4	Weapons	85	24658	Tumeken's Shadow	1	0
+4	Weapons	85	25647	Zorya's Tome	1	0
+4	Books and wands	50	22727	Tome of Water	1	0
+4	Books and wands	50	25495	Tome of Earth	1	0
+4	Books and wands	50	22723	Tome of Fire	1	0
+4	Books and wands	66	22952	Make Ancient Wyvern shield	1	0
+4	Books and wands	70	22952	Wield Ancient Wyvern shield	1	0
+4	Books and wands	80	22933	Elidinis' Ward	1	0
+5	Equipment	10	9753	Xerician armour	1	1
+5	Equipment	10	1131	Hard leather body	0	0
+5	Equipment	20	9753	Shayzien armour	1	1
+5	Equipment	20	23574	Robes of darkness	1	0
+5	Equipment	30	22374	Masori armour	1	0
+5	Equipment	30	9753	Inquisitor's armour	1	1
+5	Equipment	35	23590	Samurai armour	1	0
+5	Equipment	40	9753	Sunfire Fanatic armour	1	1
+5	Equipment	40	10378	God dragonhide armour	1	0
+5	Equipment	40	25498	Hueycoatl hide body	1	0
+5	Equipment	40	25497	Hueycoatl hide coif	1	0
+5	Equipment	45	10330	3rd Age range armour	1	0
+5	Equipment	45	22364	Zaryte vambraces	1	0
+5	Equipment	50	23141	Swampbark armour	1	0
+5	Equipment	50	23095	Frostmoon robes	1	0
+5	Equipment	50	23838	Mixed hide top, cape, and boots	1	0
+5	Equipment	50	23092	Eclipse set	1	0
+5	Equipment	50	9753	Zombie helmet	1	1
+5	Equipment	50	23098	Bloodrager set	1	0
+5	Equipment	60	9753	Obsidian armour	1	1
+5	Equipment	60	23151	Bloodbark armour	1	0
+5	Equipment	65	22878	Ancestral robes	1	0
+5	Equipment	70	22737	Crystal armour	1	0
+5	Equipment	70	23895	Neitiznot faceguard	1	0
+5	Equipment	70	9753	Boots of Brimstone	1	1
+5	Equipment	75	9753	Justiciar armour	1	1
+5	Equipment	75	23898	Serpentine helm	1	0
+5	Equipment	75	9753	Guardian boots	1	1
+5	Equipment	75	9753	Echo boots	1	1
+5	Equipment	75	22911	Eternal boots	1	0
+5	Equipment	75	22913	Pegasian boots	1	0
+5	Equipment	75	22915	Primordial boots	1	0
+5	Equipment	78	9753	Oathplate armour	1	1
+5	Equipment	80	22361	Ferocious Gloves	1	0
+5	Equipment	80	22380	Fortified Masori armour	1	0
+5	Equipment	80	22917	Avernic treads	1	0
+5	Equipment	65	6657	Chivalry<br>Increases your defence by 20%, strength by 18%, and attack by 15%.	1	0
+5	Equipment	70	6657	Piety<br>Increases your defence by 25%, strength by 23%, and attack by 20%.	1	0
+5	Equipment	70	6657	Rigour<br>Increases your ranged attack by 20% and damage by 23%, and your defence by 25%.	1	0
+5	Equipment	70	6657	Augury<br>Increases your magical attack and defence by 25%, also increases your magic strength by 4% and your defence by 25%.	1	0
+5	Equipment	70	6657	Zeal<br>Increases your defence by 25%, strength by 28%, and attack by 25%.	1	0
+5	Equipment	10	9753	Oak shield	1	1
+5	Equipment	10	9753	Hard leather shield	1	1
+5	Equipment	30	9753	Willow shield	1	1
+5	Equipment	30	9753	Snakeskin shield	1	1
+5	Equipment	40	9753	Maple shield	1	1
+5	Equipment	40	9753	Yew shield	1	1
+5	Equipment	40	9753	Magic shield	1	1
+5	Equipment	40	9753	Redwood shield	1	1
+5	Equipment	40	9753	Green dragonhide shield	1	1
+5	Equipment	40	9753	Blue dragonhide shield	1	1
+5	Equipment	40	9753	Red dragonhide shield	1	1
+5	Equipment	40	9753	Black dragonhide shield	1	1
+5	Equipment	40	25382	God dragonhide shields	1	0
+5	Equipment	40	9753	V's shield	1	1
+5	Equipment	60	22888	Odium & Malediction wards	1	0
+5	Equipment	75	24938	Dinh's bulwark	1	0
+5	Equipment	75	22952	Wield Ancient Wyvern shield	1	0
+5	Equipment	75	22954	Dragonfire ward	1	0
+5	Equipment	75	22931	Twisted buckler	1	0
+5	Equipment	80	22933	Elidinis' Ward	1	0
+5	Equipment	80	9753	Rondache	1	1
+5	Equipment	70	22335	Avernic defender	1	0
+6	Constitution	-1	10476	Purple Sweets: Restores 1-3 Hitpoints	1	0
+6	Constitution	-1	319	Anchovies: Restores 1 Hitpoint	0	0
+6	Constitution	-1	315	Shrimp: Restores 3 Hitpoints	0	0
+6	Constitution	-1	2140	Cooked chicken: Restores 3 Hitpoints	0	0
+6	Constitution	-1	325	Sardine: Restores 3 Hitpoints	0	0
+6	Constitution	-1	2142	Cooked meat: Restores 3 Hitpoints	0	0
+6	Constitution	-1	9768	Cooked mystery meat: Restores 5 Hitpoints	1	1
+6	Constitution	-1	2309	Bread: Restores 5 Hitpoints	0	0
+6	Constitution	-1	347	Herring: Restores 5 Hitpoints	0	0
+6	Constitution	-1	3228	Cooked Rabbit: Restores 5 Hitpoints	1	0
+6	Constitution	-1	9768	Steak Sandwich: Restores 6 Hitpoints	0	1
+6	Constitution	-1	355	Mackerel: Restores 6 Hitpoints	1	0
+6	Constitution	-1	9768	Botanical Pie: Restores 6 Hitpoints	1	1
+6	Constitution	-1	3381	Slimy Eel: Restores 6-10 Hitpoints	1	0
+6	Constitution	-1	333	Trout: Restores 7 Hitpoints	0	0
+6	Constitution	-1	339	Cod: Restores 7 Hitpoints	1	0
+6	Constitution	-1	7223	Roast Rabbit: Restores 7 Hitpoints	1	0
+6	Constitution	-1	5003	Cave Eel: Restores 7-11 Hitpoints	1	0
+6	Constitution	-1	351	Pike: Restores 8 Hitpoints	0	0
+6	Constitution	-1	9768	Wild kebbit: Restores 8 Hitpoints	1	1
+6	Constitution	-1	329	Salmon: Restores 9 Hitpoints	0	0
+6	Constitution	-1	2325	Redberry pie: Restores 9 Hitpoints	0	0
+6	Constitution	-1	9768	T-bone Steak: Restores 9 Hitpoints	0	1
+6	Constitution	-1	361	Tuna: Restores 10 Hitpoints	0	0
+6	Constitution	-1	7518	Crab meat: Restores 10 Hitpoints	1	0
+6	Constitution	-1	7530	Cooked fishcake: Restores 11 Hitpoints	1	0
+6	Constitution	-1	1993	Jug of wine: Restores 11 Hitpoints	0	0
+6	Constitution	-1	2327	Meat pie: Restores 11 Hitpoints	0	0
+6	Constitution	-1	2149	Lava Eel: Restores 11 Hitpoints	1	0
+6	Constitution	-1	9768	Larupia: Restores 11 Hitpoints	1	1
+6	Constitution	-1	7178	Garden pie: Restores 12 Hitpoints	1	0
+6	Constitution	-1	7188	Fish pie: Restores 12 Hitpoints	1	0
+6	Constitution	-1	1891	Cake: Restores 12 Hitpoints	0	0
+6	Constitution	-1	379	Lobster: Restores 12 Hitpoints	0	0
+6	Constitution	-1	9768	Barb-tailed kebbit: Restores 12 Hitpoints	1	1
+6	Constitution	-1	365	Bass: Restores 13 Hitpoints	1	0
+6	Constitution	-1	373	Swordfish: Restores 14 Hitpoints	0	0
+6	Constitution	-1	2289	Plain pizza: Restores 14 Hitpoints	0	0
+6	Constitution	-1	2323	Apple pie: Restores 14 Hitpoints	0	0
+6	Constitution	-1	6703	Potato with butter: Restores 14 Hitpoints	1	0
+6	Constitution	-1	7054	Chilli Potato: Restores 14 Hitpoints	1	0
+6	Constitution	-1	9768	Graahk: Restores 14 Hitpoints	1	1
+6	Constitution	-1	1897	Chocolate Cake: Restores 15 Hitpoints	0	0
+6	Constitution	-1	7946	Monkfish: Restores 16 Hitpoints	1	0
+6	Constitution	-1	7198	Admiral pie: Restores 16 Hitpoints	1	0
+6	Constitution	-1	2293	Meat pizza: Restores 16 Hitpoints	0	0
+6	Constitution	-1	6705	Potato with cheese: Restores 16 Hitpoints	1	0
+6	Constitution	-1	7056	Egg Potato: Restores 16 Hitpoints	1	0
+6	Constitution	-1	9768	Kyatt: Restores 17 Hitpoints	1	1
+6	Constitution	-1	3144	Cooked karambwan: Restores 18 Hitpoints	1	0
+6	Constitution	-1	2297	Anchovy pizza: Restores 18 Hitpoints	0	0
+6	Constitution	-1	1885	Ugthanki kebab: Restores 19 Hitpoints	1	0
+6	Constitution	-1	9768	Pyre fox: Restores 19 Hitpoints	1	1
+6	Constitution	-1	385	Shark: Restores 20 Hitpoints	1	0
+6	Constitution	-1	7058	Mushroom Potato: Restores 20 Hitpoints	1	0
+6	Constitution	-1	397	Sea Turtle: Restores 21 Hitpoints	1	0
+6	Constitution	-1	9768	Sunlight antelope: Restores 21 Hitpoints	1	1
+6	Constitution	-1	391	Manta Ray: Restores 22 Hitpoints	1	0
+6	Constitution	-1	23882	Dark Crab: Restores 22 Hitpoints	1	0
+6	Constitution	-1	7060	Tuna Potato: Restores 22 Hitpoints	1	0
+6	Constitution	-1	7208	Wild pie: Restores 22 Hitpoints	1	0
+6	Constitution	-1	7218	Summer pie: Restores 22 Hitpoints	1	0
+6	Constitution	-1	2301	Pineapple pizza: Restores 22 Hitpoints	1	0
+6	Constitution	-1	9768	Dashing kebbit: Restores 23 Hitpoints and 10 Run Energy	1	1
+6	Constitution	-1	9768	Moonlight antelope: Restores 26 Hitpoints and cures 1 level of poison	1	1
+6	Constitution	-1	23826	Anglerfish: Restores Hitpoints based on your Hitpoints level up to a maximum of 22 - can boost beyond your level	1	0
+6	Constitution	-1	6687	Saradomin brew: Restores 15% of your Hitpoints level plus 2 - can boost beyond your level	1	0
+6	Constitution	-1	9768	Giant Krill: Restores 17 Hitpoints	1	1
+6	Constitution	-1	9768	Haddock: Restores 18 Hitpoints, can boost up to 10 beyond your level based on your Hitpoints level	1	1
+6	Constitution	-1	9768	Yellowfin: Restores 19 Hitpoints and 20 Run Energy	1	1
+6	Constitution	-1	23888	Halibut: Restores 20 Hitpoints	1	0
+6	Constitution	-1	23886	Bluefin: Restores 22 Hitpoints and 5 Prayer points	1	0
+6	Constitution	-1	23884	Marlin: Restores 24 Hitpoints	1	0
+6	Armour	50	23081	Nightmare Staff (without orb)	1	0
+6	Armour	75	22404	Enchanted zenyte jewellery	1	0
+6	Armour	90	22356	Amulet of Rancour	1	0
+6	Armour	90	22969	Confliction gauntlets	1	0
+6	Armour	90	22962	Necklace of Rupture	1	0
+6	Constitution	70	22983	Enter the Zamorak area of the God Wars Dungeon	1	0
+7	Equipment	10	6613	White warhammer	1	0
+7	Equipment	31	23508	Holy wrap	1	0
+7	Equipment	31	25264	Holy sandals	1	0
+7	Equipment	40	9759	Ectoplasmator	1	1
+7	Equipment	50	9759	Use Bologa's grape blessings.	1	1
+7	Equipment	50	22956	Antler Guard	1	0
+7	Equipment	60	9759	Devout boots	1	1
+7	Equipment	60	9759	Sunfire Fanatic armour	1	1
+7	Equipment	65	9759	3rd Age Druidic robes	1	1
+7	Equipment	65	9759	3rd Age Druidic staff	1	1
+7	Equipment	70	9759	Soul cape	1	1
+7	Equipment	70	9759	Dragonbone necklace	1	1
+7	Equipment	70	9759	Bonecrusher necklace	1	1
+7	Equipment	80	22933	Elidinis' Ward	1	0
+7	Equipment	30	9759	Ralos' Rise sacrifices	1	1
+7	Equipment	54	9759	Hallowed Sepulchre - Portal sacrifice	1	1
+7	Equipment	70	9759	Use superior dragon bones	1	1
+7	Equipment	90	22935	Fortify Elidinis' Ward	1	0
+8	Courses	1	9771	Shayzien Basic Course	1	1
+8	Courses	1	9771	Draynor Village Rooftop Course	1	1
+8	Courses	20	9771	Al Kharid Rooftop Course	1	1
+8	Courses	30	9771	Varrock Rooftop Course	1	1
+8	Courses	40	9771	Canifis Rooftop Course	1	1
+8	Courses	45	9771	Shayzien Advanced Course	1	1
+8	Courses	50	9771	Falador Rooftop Course	1	1
+8	Courses	50	9771	Colossal Wyrm Basic Course	1	1
+8	Courses	60	9771	Seers' Village Rooftop Course	1	1
+8	Courses	62	9771	Colossal Wyrm Advanced Course	1	1
+8	Courses	70	9771	Pollnivneach Rooftop Course	1	1
+8	Courses	75	22750	Prifddinas Agility Course	1	0
+8	Courses	80	9771	Rellekka Rooftop Course	1	1
+8	Courses	90	9771	Ardougne Rooftop Course	1	1
+8	Areas	15	9771	Monkey bars under Edgeville	1	1
+8	Areas	57	9771	Monkey bars under Yanille	1	1
+8	Shortcuts	52	9771	Arceuus Library middle level railing jump	1	1
+8	Shortcuts	62	9771	Arceuus Library top level railing jump	1	1
+8	Shortcuts	74	9771	Fossil Island zipline	1	1
+8	Other	50	9771	Crystal weaponry	1	1
+8	Other	50	9771	Crystal halberd	1	1
+8	Other	50	23003	Crystal bows	1	0
+8	Other	50	22737	Crystal armour	1	0
+8	Other	50	9771	Crystal shield	1	1
+8	Other	52	9771	Hallowed Sepulchre (Floor 1)	1	1
+8	Other	70	25469	Ring of Endurance	1	0
+8	Other	70	22733	Bow of Faerdhinen	1	0
+8	Other	99	9771	Skillcape<br>See Cap'n Izzy No-Beard in the Brimhaven Agility Arena	1	0
+9	Potions	15	592	Serum 207<br>Tarromin & ashes	1	0
+9	Potions	22	6470	Compost potion<br>Harralander & volcanic ash	1	0
+9	Potions	38	9774	Moonlight Potion<br>Vial of water & moonlight grub paste	1	1
+9	Potions	49	9774	Anti-odour salt<br>Unprocessed elkhorn coral & crab paste	1	1
+9	Potions	54	23356	Goading potion<br>Harralander & aldarium	1	0
+9	Potions	55	9774	Irit tar<br>Irit leaf & swamp tar	1	1
+9	Potions	56	23380	Haemostatic dressing<br>Elkhorn coral, squid paste & cotton yarn	1	0
+9	Potions	58	23340	Prayer regeneration potion<br>Huasca & aldarium	1	0
+9	Potions	62	23364	Super fishing potion<br>Pillar coral & haddock eye	1	0
+9	Potions	66	23291	Extreme energy potion<br>Super energy potion & yellow fin	1	0
+9	Potions	67	23372	Super hunter potion<br>Pillar coral & crab paste	1	0
+9	Potions	69	241	Anti-firebreath potion<br>Lantadyme & ground blue dragon scale	1	0
+9	Potions	70	23175	Divine super attack potion<br>Crystal dust & super attack potion	1	0
+9	Potions	70	23183	Divine super strength potion<br>Crystal dust & super strength potion	1	0
+9	Potions	70	23191	Divine super defence potion<br>Crystal dust & super defence potion	1	0
+9	Potions	74	23199	Divine ranging potion<br>Crystal dust & ranging potion	1	0
+9	Potions	77	3961	Stamina potion<br>Amylase & super energy potion	1	0
+9	Potions	78	23207	Divine magic potion<br>Crystal dust & magic potion	1	0
+9	Potions	80	245	Bastion potion<br>Cadantine & wine of Zamorak mixed in a vial of blood	1	0
+9	Potions	80	3138	Battlemage potion<br>Cadantine & potato cactus mixed in a vial of blood	1	0
+9	Potions	81	23348	Surge potion<br>Torstol & demonic tallow	1	0
+9	Potions	84	3256	Extended antifire potion<br>Antifire potion & lava scale shards	1	0
+9	Potions	85	23304	Ancient brew<br>Dwarf weed & nihil dust	1	0
+9	Potions	85	23283	Extended stamina potion<br>Stamina potion & marlin scales	1	0
+9	Potions	86	23239	Divine bastion potion<br>Crystal dust & bastion potion	1	0
+9	Potions	86	23231	Divine battlemage potion<br>Crystal dust & battlemage potion	1	0
+9	Potions	87	3997	Anti-venom<br>Antidote++ & Zulrah's scales	1	0
+9	Potions	88	24736	Menaphite remedy<br>Dwarf weed & lily of the sands	1	0
+9	Potions	89	23324	Armadyl brew<br>Umbral coral & rainbow crab paste	1	0
+9	Potions	91	23026	Forgotten brew<br>Ancient brew & ancient essence	1	0
+9	Potions	94	23263	Extended anti-venom+<br>Anti-venom+ & araxyte venom sack	1	0
+9	Potions	97	23167	Divine super combat potion<br>Crystal dust & super combat potion	1	0
+9	Potions	98	3256	Extended super antifires<br>Super antifire potion & lava scale shards	1	0
+9	Herbs	58	9774	Huasca	1	1
+9	Barbarian potions	86	23279	Stamina mix	1	0
+9	Barbarian potions	91	23709	Extended antifire mix	1	0
+9	Barbarian potions	92	23312	Ancient mix	1	0
+9	Barbarian potions	99	23725	Extended super antifire mix	1	0
+9	Other	-1	24757	In the Chambers of Xeric, potions are mixed in water-filled gourd vials that may be found in the caverns.	1	0
+9	Other	47	24826	Elder (-)<br>Golpar & Stinkhorn mushroom	1	0
+9	Other	47	24850	Kodai (-)<br>Golpar & Endarkened juice	1	0
+9	Other	47	24838	Twisted (-)<br>Golpar & Cicely	1	0
+9	Other	52	24862	Revitalisation (-)<br>Buchu leaf & Stinkhorn mushroom	1	0
+9	Other	52	24886	Xeric's Aid (-)<br>Buchu leaf & Endarkened juice	1	0
+9	Other	52	24874	Prayer enhance (-)<br>Buchu leaf & Cicely	1	0
+9	Other	31	9774	Herbiboar	1	1
+9	Other	58	25472	Herb Sack<br>Tithe Farm or Slayer Masters	1	0
+9	Other	60	9774	Mammoth-might mix<br>Mastering Mixology	1	1
+9	Other	60	9774	Alco-augmentator<br>Mastering Mixology	1	1
+9	Other	60	9774	Liplack liquor<br>Mastering Mixology	1	1
+9	Other	63	9774	Mystic mana amalgam<br>Mastering Mixology	1	1
+9	Other	66	9774	Marley's moonlight<br>Mastering Mixology	1	1
+9	Other	69	9774	Azure aura mix<br>Mastering Mixology	1	1
+9	Other	72	9774	Aqualux amalgam<br>Mastering Mixology	1	1
+9	Other	75	9774	Megalite liquid<br>Mastering Mixology	1	1
+9	Other	78	9774	Anti-leech lotion<br>Mastering Mixology	1	1
+9	Other	81	9774	Mixalot<br>Mastering Mixology	1	1
+10	Pickpocket	30	9777	Villager	1	1
+10	Pickpocket	50	9777	Wealthy citizen	1	1
+10	Pickpocket	60	9777	Pirate	1	1
+10	Pickpocket	82	9777	Vyre	1	1
+10	Pickpocket	90	9777	TzHaar	1	1
+10	Stalls	25	9777	Fruit stall	1	1
+10	Stalls	82	451	Ore stall	1	0
+10	Stalls	87	2	Cannonball stall	1	0
+10	Chests	13	1000	Chests in Ardougne, Rellekka and the Wilderness	1	0
+10	Chests	28	9777	Chest at the Isle of Souls	1	1
+10	Chests	33	9777	Rusty Pirate Chests	1	1
+10	Chests	36	9777	Chests in Aldarin Villas	1	1
+10	Chests	43	1002	Chest upstairs in Ardougne	1	0
+10	Chests	54	2	Tarnished Pirate Chests	1	0
+10	Chests	64	9777	Lizardman Temple chest beneath Molch	1	1
+10	Chests	76	9777	Reinforced Pirate Chests	1	1
+10	Chests	84	1615	Wilderness Rogues' Castle chest	1	0
+10	Other	49	9777	Can pick locks in Port Piscarilius.	1	1
+10	Other	50	9777	Can rob houses in Civitas illa Fortis	1	1
+10	Other	57	13758	Can pick-lock the door to the Grubby Chest in the Forthos Dungeon.	1	0
+10	Other	66	9777	Hallowed Sepulchre - Can pick-lock the coffins found on each floor.	1	1
+11	Weaving	12	9780	Bolt of linen	1	1
+11	Weaving	26	9780	Drift net	1	1
+11	Weaving	39	9780	Bolt of canvas	1	1
+11	Weaving	73	9780	Bolt of cotton	1	1
+11	Armour	2	9780	Pheasant clothing	1	1
+11	Armour	14	9780	Xerician hat	1	1
+11	Armour	17	9780	Xerician robe	1	1
+11	Armour	22	9780	Xerician top	1	1
+11	Armour	41	9780	Hard leather shield	1	1
+11	Armour	52	23898	Serpentine helm	1	0
+11	Armour	56	9780	Snakeskin shield	1	1
+11	Armour	60	3391	Splitbark gauntlets	1	0
+11	Armour	60	3393	Splitbark boots	1	0
+11	Armour	61	3385	Splitbark helm	1	0
+11	Armour	62	9780	Green dragonhide shield	1	1
+11	Armour	62	3387	Splitbark body	1	0
+11	Armour	62	3389	Splitbark legs	1	0
+11	Armour	68	23844	Mixed hide cape	1	0
+11	Armour	69	23842	Mixed hide boots	1	0
+11	Armour	69	9780	Blue dragonhide shield	1	1
+11	Armour	71	23840	Mixed hide legs	1	0
+11	Armour	72	23838	Mixed hide body	1	0
+11	Armour	76	9780	Red dragonhide shield	1	1
+11	Armour	76	25500	Hueycoatl hide vambraces	1	0
+11	Armour	76	25497	Hueycoatl hide coif	1	0
+11	Armour	77	25499	Hueycoatl hide chaps	1	0
+11	Armour	78	25498	Hueycoatl hide body	1	0
+11	Armour	83	9780	Black dragonhide shield	1	1
+11	Armour	83	22969	Confliction gauntlets	1	0
+11	Armour	90	22380	Break down Armadylean armour and fortify Masori armour	1	0
+11	Spinning	12	9780	Spin flax into linen yarn	1	1
+11	Spinning	39	9780	Spin hemp into hemp yarn	1	1
+11	Spinning	73	9780	Spin cotton boll into cotton yarn	1	1
+11	Pottery	3	1980	Cup	1	0
+11	Jewellery	1	25855	Opal ring	1	0
+11	Jewellery	13	25857	Jade ring	1	0
+11	Jewellery	16	25859	Red topaz ring	1	0
+11	Jewellery	16	25861	Opal necklace	1	0
+11	Jewellery	22	25879	Opal bracelet	1	0
+11	Jewellery	25	25863	Jade necklace	1	0
+11	Jewellery	27	25873	Opal amulet	1	0
+11	Jewellery	29	25881	Jade bracelet	1	0
+11	Jewellery	32	25865	Red topaz necklace	1	0
+11	Jewellery	34	25875	Jade amulet	1	0
+11	Jewellery	38	25883	Red topaz bracelet	1	0
+11	Jewellery	42	9780	Gold Tiara	1	1
+11	Jewellery	45	25877	Red topaz amulet	1	0
+11	Jewellery	75	9780	Slayer ring	1	1
+11	Jewellery	80	9780	Icon Removal	1	1
+11	Jewellery	80	23890	Ultor, Venator, Bellator, Magus rings	1	0
+11	Jewellery	84	22962	Necklace of Rupture	1	0
+11	Jewellery	86	22356	Amulet of Rancour	1	0
+11	Jewellery	89	22370	Cut zenyte	1	0
+11	Jewellery	89	25694	Zenyte ring	1	0
+11	Jewellery	92	25692	Zenyte necklace	1	0
+11	Jewellery	95	25690	Zenyte bracelet	1	0
+11	Jewellery	98	25696	Zenyte amulet	1	0
+11	Weaponry	21	9414	Silver crossbow bolts	1	0
+11	Weaponry	35	9780	Bone staff	1	1
+11	Weaponry	59	22763	Toxic Staff of the Dead	1	0
+11	Weaponry	59	22702	Trident of the Swamp	1	0
+11	Weaponry	72	22680	Noxious Halberd	1	0
+11	Weaponry	74	23002	Purging staff	1	0
+11	Weaponry	83	4768	Amethyst bolt tips	1	0
+11	Weaponry	85	9780	Amethyst arrowtips	1	1
+11	Weaponry	85	23929	Accursed Sceptre	1	0
+11	Weaponry	87	22589	Amethyst javelin tips	1	0
+11	Weaponry	89	9780	Amethyst dart tips	1	1
+11	Other	70	9780	Celestial signet	1	1
+11	Other	70	22737	Crystal helm	1	0
+11	Other	72	22741	Crystal legs	1	0
+11	Other	74	22739	Crystal body	1	0
+11	Other	76	9780	Crystal pickaxe	1	1
+11	Other	76	9780	Crystal axe	1	1
+11	Other	76	9780	Crystal felling axe	1	1
+11	Other	76	9780	Crystal harpoon	1	1
+11	Other	78	23003	Crystal bow	1	0
+11	Other	78	9780	Crystal halberd	1	1
+11	Other	78	9780	Crystal shield	1	1
+11	Other	80	9780	Enhanced crystal key	1	1
+11	Other	80	25468	Eternal teleport crystal	1	0
+11	Other	82	9780	Blade of Saeldor	1	1
+11	Other	82	22733	Bow of Faerdhinen	1	0
+11	Other	5	9780	Craft a birdhouse trap from normal logs	1	1
+11	Other	10	9780	Extract sinew from monkey tails	1	1
+11	Other	12	9780	Craft a gem pouch	1	1
+11	Other	15	9780	Craft a birdhouse trap from oak logs	1	1
+11	Other	25	9780	Craft a birdhouse trap from willow logs	1	1
+11	Other	30	2347	Repair Piscarilius fishing cranes	1	0
+11	Other	35	9780	Craft a birdhouse trap from teak logs	1	1
+11	Other	35	9780	Craft small hunters' pouches	1	1
+11	Other	38	9780	Dense essence	1	1
+11	Other	39	9780	Craft a gem satchel	1	1
+11	Other	45	9780	Craft a birdhouse trap from maple logs	1	1
+11	Other	50	9780	Craft a birdhouse trap from mahogany logs	1	1
+11	Other	50	9780	Craft medium hunters' pouches	1	1
+11	Other	50	9780	Clothes Pouch	1	1
+11	Other	51	9780	Craft a knife from a narwhal horn.	1	1
+11	Other	56	9780	Craft a colossal pouch from essence pouches	1	1
+11	Other	60	9780	Craft a Sunstone Golem on Wyrmscraig	1	1
+11	Other	60	9780	Craft a birdhouse trap from yew logs	1	1
+11	Other	62	9780	Craft a crate from camphor logs.	1	1
+11	Other	65	9780	Craft large hunters' pouches	1	1
+11	Other	75	9780	Craft a birdhouse trap from magic logs	1	1
+11	Other	75	23747	Craft a divine rune pouch from a Thread of Elidinis	1	0
+11	Other	81	9780	Craft a gem tote	1	1
+11	Other	81	9780	Craft a gem sack	1	1
+11	Other	90	9780	Craft a birdhouse trap from redwood logs	1	1
+12	Runes	33	9765	Sunfire runes	1	1
+12	Runes	90	566	Soul runes	1	0
+12	Runes	90	23744	Aether runes	1	0
+12	Runes	95	23743	Wrath runes	1	0
+12	Multiple Runes	49	9765	2 Sunfire runes per essence	1	1
+12	Multiple Runes	98	9765	3 Sunfire runes per essence	1	1
+12	Equipment	25	9765	Colossal pouch<br>Holds up to 40 essence, depending on your Runecraft level.	1	1
+12	Equipment	50	9765	Colossal pouch capacity increase<br>Now holds up to 16 essence.	1	1
+12	Equipment	75	9765	Colossal pouch capacity increase<br>Now holds up to 27 essence.	1	1
+12	Equipment	85	9765	Colossal pouch capacity increase<br>Now holds up to 40 essence.	1	1
+12	Other	18	9765	Amulet of air	1	1
+12	Other	19	9765	Amulet of water	1	1
+12	Other	20	9765	Amulet of earth	1	1
+12	Other	21	25018	Amulet of fire	1	0
+12	Other	30	9765	Elemental amulet	1	1
+12	Other	42	23147	Swampbark boots and gauntlets	1	0
+12	Other	46	23139	Swampbark helm	1	0
+12	Other	48	23141	Swampbark body and legs	1	0
+12	Other	50	22726	Burnt page (via desiccated pages)	1	0
+12	Other	50	22730	Soaked page (via desiccated pages)	1	0
+12	Other	50	25631	Soiled page (via desiccated pages)	1	0
+12	Other	60	22911	Eternal boots	1	0
+12	Other	60	22913	Pegasian boots	1	0
+12	Other	60	22915	Primordial boots	1	0
+12	Other	60	22925	Avernic treads	1	0
+12	Other	77	23157	Bloodbark boots and gauntlets	1	0
+12	Other	79	23149	Bloodbark helm	1	0
+12	Other	81	23151	Bloodbark body and legs	1	0
+12	Other	27	9765	Guardians of the Rift	1	1
+13	Ores	14	9792	Barronite	0	1
+13	Ores	22	9792	Volcanic ash	1	1
+13	Ores	25	9792	Lead ore	1	1
+13	Ores	30	9792	Motherlode Mine paydirt	1	1
+13	Ores	38	9792	Dense essence	1	1
+13	Ores	41	9792	Calcified rocks	1	1
+13	Ores	42	9792	Volcanic sulphur	1	1
+13	Ores	48	9792	Rubium splinters	1	1
+13	Ores	50	9792	Sunstone	1	1
+13	Ores	60	9792	Daeyalt essence	1	1
+13	Ores	64	9792	Tainted essence chunk	1	1
+13	Ores	65	9792	Lovakite ore	1	1
+13	Ores	68	9792	Rubium geode	1	1
+13	Ores	70	1761	Soft clay	1	0
+13	Ores	72	9792	Te, Efh & Urt Salts	1	1
+13	Ores	72	9792	Basalt	1	1
+13	Ores	74	9792	Nickel ore	1	1
+13	Ores	75	23023	Ancient essence	1	0
+13	Ores	78	9792	Infernal shale	1	1
+13	Ores	80	25678	Ascension rocks	1	0
+13	Ores	92	9792	Amethyst	1	1
+13	Equipment	11	25150	Black pickaxe	0	0
+13	Equipment	20	9792	Mining gloves	1	1
+13	Equipment	41	23632	Gilded pickaxe	0	0
+13	Equipment	55	9792	Superior mining gloves	1	1
+13	Equipment	61	23620	3rd age pickaxe	1	0
+13	Equipment	61	9792	Infernal pickaxe	1	1
+13	Equipment	70	9792	Expert mining gloves	1	1
+13	Equipment	71	9792	Crystal pickaxe	1	1
+13	Other	30	9792	Motherlode Mine	1	1
+13	Other	43	24922	Lovakengj Blast Mine	1	0
+13	Other	50	9792	Volcanic Mine	1	1
+13	Other	57	9792	Motherlode Mine upper area	1	1
+14	Smelting	25	9795	Lead<br>2 lead ore	1	1
+14	Smelting	45	9795	Lovakite<br>2 coal & 1 lovakite ore	1	1
+14	Smelting	74	9795	Cupronickel<br>2 copper ore & 1 nickel ore	1	1
+14	Bronze	1	9795	Convert bronze felling axes	1	1
+14	Bronze	5	9795	Bronze cannonballs<br>1 bar makes 4	1	1
+14	Bronze	6	3072	Bronze javelin tips<br>1 bar makes 5	1	0
+14	Bronze	10	9795	Bronze keel parts<br>5 bars	1	1
+14	Iron	1	9795	Convert iron felling axes	1	1
+14	Iron	20	9795	Iron cannonballs<br>1 bar makes 4	1	1
+14	Iron	21	3082	Iron javelin tips<br>1 bar makes 5	1	0
+14	Iron	22	9795	Iron keel parts<br>5 bars	1	1
+14	Steel	6	9795	Convert steel felling axes	1	1
+14	Steel	34	20682	Chain<br>1 bar	1	0
+14	Steel	36	3090	Steel javelin tips<br>1 bar makes 5	1	0
+14	Steel	38	9795	Steel keel parts<br>5 bars	1	1
+14	Mithril	21	9795	Convert mithril felling axes	1	1
+14	Mithril	55	9795	Mithril cannonballs<br>1 bar makes 4	1	1
+14	Mithril	56	3246	Mithril javelin tips<br>1 bar makes 5	1	0
+14	Mithril	56	9795	Mithril keel parts<br>5 bars	1	1
+14	Adamantite	31	9795	Convert adamant felling axes	1	1
+14	Adamantite	74	9795	Adamant keel parts<br>5 bars	1	1
+14	Adamantite	75	9795	Adamant cannonballs<br>1 bar makes 4	1	1
+14	Adamantite	76	3909	Adamant javelin tips<br>1 bar makes 5	1	0
+14	Rune	41	9795	Convert rune felling axes	1	1
+14	Rune	86	9795	Rune keel parts<br>5 bars	1	1
+14	Rune	90	9795	Rune cannonballs<br>1 bar makes 4	1	1
+14	Rune	91	3917	Rune javelin tips<br>1 bar makes 5	1	0
+14	Other	45	9795	Shayzien gloves (1)<br>1 bar	1	1
+14	Other	47	9795	Shayzien boots (1)<br>1 bar	1	1
+14	Other	49	9795	Shayzien helm (1)<br>2 bars	1	1
+14	Other	51	9795	Shayzien greaves (1)<br>3 bars	1	1
+14	Other	53	9795	Shayzien platebody (1)<br>4 bars	1	1
+14	Other	70	9795	Celestial signet	1	1
+14	Other	70	22737	Crystal helm	1	0
+14	Other	71	9795	Reshape crystal felling axes	1	1
+14	Other	72	22741	Crystal legs	1	0
+14	Other	74	22739	Crystal body	1	0
+14	Other	76	9795	Crystal pickaxe	1	1
+14	Other	76	9795	Crystal axe	1	1
+14	Other	76	9795	Crystal felling axe	1	1
+14	Other	76	9795	Crystal harpoon	1	1
+14	Other	78	23003	Crystal bow	1	0
+14	Other	78	9795	Crystal halberd	1	1
+14	Other	78	9795	Crystal shield	1	1
+14	Other	80	9795	Enhanced crystal key	1	1
+14	Other	80	25468	Eternal teleport crystal	1	0
+14	Other	82	9795	Blade of Saeldor	1	1
+14	Other	82	22733	Bow of Faerdhinen	1	0
+14	Other	8	9376	Blurite crossbow bolts<br>1 bar makes 10	1	0
+14	Other	11	9795	Convert black felling axes	1	1
+14	Other	13	9422	Blurite crossbow limbs	1	0
+14	Other	14	9795	Crush barronite deposits	0	1
+14	Other	35	9795	Bone mace	1	1
+14	Other	35	9795	Secateurs Attachment	1	1
+14	Other	60	22966	Aquanite hoppers	1	0
+14	Other	61	9795	Convert dragon felling axes	1	1
+14	Other	61	9795	Convert 3rd Age felling axes	1	1
+14	Other	66	22952	Ancient Wyvern shield	1	0
+14	Other	70	9795	Zombie axes and helmets	1	1
+14	Other	70	22969	Confliction gauntlets	1	0
+14	Other	72	22680	Noxious Halberd	1	0
+14	Other	74	23738	Emberlight	1	0
+14	Other	75	23677	Dragon kite shield	1	0
+14	Other	83	9795	Oathplate	1	1
+14	Other	92	9795	Dragon nails	1	1
+14	Other	94	9795	Dragon keel parts	1	1
+15	Catches	7	9798	Guppy<br>Small fishing net	0	1
+15	Catches	33	9798	Tetra<br>Small fishing net	0	1
+15	Catches	82	10572	Minnow<br>Small fishing net	0	0
+15	Catches	20	9798	Bream<br>Big fishing net	1	1
+15	Catches	46	9798	Catfish<br>Big fishing net	1	1
+15	Catches	78	9798	Leechfin<br>Big fishing net	1	1
+15	Catches	69	9798	Shimmering shoal<br>Fishing rod & fish offcuts	1	1
+15	Catches	69	9798	Giant krill shoal<br>Fishing rod & fish offcuts	1	1
+15	Catches	73	9798	Haddock shoal<br>Fishing rod & fish offcuts	1	1
+15	Catches	76	9798	Glistening shoal<br>Fishing rod & fine fish offcuts	1	1
+15	Catches	79	9798	Yellowfin shoal<br>Fishing rod & fine fish offcuts	1	1
+15	Catches	80	9798	Infernal eel<br>Oily fishing rod & fishing bait	1	1
+15	Catches	82	23826	Anglerfish<br>Fishing rod & sandworms	1	0
+15	Catches	83	9798	Halibut shoal<br>Fishing rod & fine fish offcuts	1	1
+15	Catches	86	9798	Vibrant shoal<br>Fishing rod & fine fish offcuts	1	1
+15	Catches	87	9798	Sacred eel<br>Fishing rod & fishing bait	1	1
+15	Catches	87	9798	Bluefin shoal<br>Fishing rod & fine fish offcuts	1	1
+15	Catches	91	9798	Marlin shoal<br>Fishing rod & fine fish offcuts	1	1
+15	Catches	52	9798	Swordtip squid<br>Harpoon & lantern	1	1
+15	Catches	69	9798	Jumbo squid<br>Harpoon & lantern	1	1
+15	Catches	43	9798	Bluegill<br>Aerial fishing	1	1
+15	Catches	56	9798	Common tench<br>Aerial fishing	1	1
+15	Catches	73	9798	Mottled eel<br>Aerial fishing	1	1
+15	Catches	91	9798	Greater siren<br>Aerial fishing	1	1
+15	Catches	85	25850	Dark crab<br>Lobster pot & dark fishing bait	1	0
+15	Barbarian	55	9798	Harpoonfish (barehanded)	1	1
+15	Other	34	9798	Angler's outfit	1	1
+15	Other	43	9798	Cormorant's glove	1	1
+15	Other	61	9798	Dragon harpoon	1	1
+15	Other	71	9798	Crystal harpoon	1	1
+15	Other	75	9798	Infernal harpoon	1	1
+15	Other	1	24760	Pysk fish	1	0
+15	Other	15	24762	Suphi fish	1	0
+15	Other	30	24764	Leckish fish	1	0
+15	Other	45	24766	Brawk fish	1	0
+15	Other	60	24768	Mycil fish	1	0
+15	Other	75	24770	Roqed fish	1	0
+15	Other	90	24772	Kyren fish	1	0
+15	Other	35	9798	Fighting Tempoross	1	1
+15	Other	47	9798	Accessing drift net fishing on Fossil Island	1	1
+16	Meats	13	9801	T-bone Steak	0	1
+16	Meats	21	9801	Red crab	1	1
+16	Meats	23	9801	Wild kebbit	1	1
+16	Meats	30	9801	Mossy Lizard	1	1
+16	Meats	30	9801	Bream	1	1
+16	Meats	31	9801	Larupia	1	1
+16	Meats	32	9801	Barb-tailed kebbit	1	1
+16	Meats	35	9801	Forester's ration	1	1
+16	Meats	41	9801	Graahk	1	1
+16	Meats	48	18175	Blue crab	1	0
+16	Meats	51	9801	Kyatt	1	1
+16	Meats	56	9801	Swordtip squid	1	1
+16	Meats	59	9801	Pyre fox	1	1
+16	Meats	68	9801	Sunlight antelope	1	1
+16	Meats	69	9801	Giant krill	1	1
+16	Meats	71	9801	Jumbo squid	1	1
+16	Meats	72	9801	Dissect sacred eels	1	1
+16	Meats	73	9801	Haddock	1	1
+16	Meats	77	9801	Rainbow crab	1	1
+16	Meats	79	9801	Yellowfin	1	1
+16	Meats	82	9801	Dashing kebbit	1	1
+16	Meats	83	23888	Halibut	1	0
+16	Meats	84	23826	Anglerfish	1	0
+16	Meats	87	23886	Bluefin	1	0
+16	Meats	90	23882	Dark crab	1	0
+16	Meats	91	23884	Marlin	1	0
+16	Meats	92	9801	Moonlight antelope	1	1
+16	Bread	100	1947	Pick some grain and take it to a windmill to make flour.	0	0
+16	Bread	100	1933	Use a pot to collect the flour you have made.	0	0
+16	Bread	100	1937	Fill a bucket or jug with water from a sink or fountain.	0	0
+16	Bread	100	2307	Mix the flour and water to make some bread dough.	0	0
+16	Pies	52	9801	Botanical pie	1	1
+16	Pies	60	9801	Mushroom pie	1	1
+16	Pies	73	9801	Dragonfruit pie	1	1
+16	Pies	100	1933	Mix flour and water to make pastry dough.	0	0
+16	Pies	100	2315	Place the dough in an empty pie dish.	0	0
+16	Pies	100	2321	Use your choice of filling on the empty pie.	0	0
+16	Pies	100	7162	A Pie Recipe Book lists various recipes you may like to try.	1	0
+16	Stews	100	1921	Obtain a bowl and fill it with water from a sink or fountain.	0	0
+16	Stews	100	1942	Place a potato in the bowl.	0	0
+16	Stews	100	7484	Coloured spices may be obtained from Evil Dave's basement and added to cooked stew, giving it additional benefits.	1	0
+16	Stews	100	2007	To make curry rather than stew, add a pot of spice or 3 curry leaves to the uncooked stew before cooking it.	1	0
+16	Pizzas	100	1933	Mix flour and water to make a pizza base.	0	0
+16	Pizzas	100	1982	Add a tomato to the pizza.	0	0
+16	Cakes	100	1889	Mix flour, eggs and milk together in a cake tin.	0	0
+16	Cakes	100	1973	Optionally, buy some chocolate and add it to the cake to make a chocolate cake.	0	0
+16	Wine	65	245	Wine of Zamorak	1	0
+16	Wine	100	1937	Fill a jug with water.	0	0
+16	Wine	100	1987	Use grapes with the jug of water.	0	0
+16	Wine	100	2575	Wait until the wine ferments.<br>Wine will ferment when left in your inventory or the bank for a while.	0	0
+16	Hot Drinks	36	712	Damiana tea	1	0
+16	Hot Drinks	100	1921	Fill a bowl with water.	1	0
+16	Hot Drinks	100	4241	Add the flavouring to the bowl of water.	1	0
+16	Hot Drinks	100	1927	If desired, add milk from a bucket.	1	0
+16	Potatoes & Toppings	100	1923	If needed, combine topping ingredients by chopping them into a bowl with a knife.	1	0
+16	Dairy	100	1927	Get a bucket of milk, a pot of cream or a pot of butter.	1	0
+16	Other	1	24761	Chambers of Xeric - Pysk fish	1	0
+16	Other	1	24776	Chambers of Xeric - Guanic bat	1	0
+16	Other	7	9801	Ritual Offering - Guppy	0	1
+16	Other	15	24763	Chambers of Xeric - Suphi fish	1	0
+16	Other	15	24778	Chambers of Xeric - Prael bat	1	0
+16	Other	30	24765	Chambers of Xeric - Leckish fish	1	0
+16	Other	30	24780	Chambers of Xeric - Giral bat	1	0
+16	Other	33	9801	Ritual Offering - Tetra	0	1
+16	Other	45	24767	Chambers of Xeric - Brawk fish	1	0
+16	Other	45	24782	Chambers of Xeric - Phluxia bat	1	0
+16	Other	46	9801	Ritual Offering - Catfish	1	1
+16	Other	60	24769	Chambers of Xeric - Mycil fish	1	0
+16	Other	60	24784	Chambers of Xeric - Kryket bat	1	0
+16	Other	75	24771	Chambers of Xeric - Roqed fish	1	0
+16	Other	75	24786	Chambers of Xeric - Murng bat	1	0
+16	Other	90	24773	Chambers of Xeric - Kyren fish	1	0
+16	Other	90	24788	Chambers of Xeric - Psykk bat	1	0
+17	Firemaking	40	9804	Jatoba logs	1	1
+17	Firemaking	66	9804	Camphor logs	1	1
+17	Firemaking	71	9804	Camphor pyre logs	1	1
+17	Firemaking	80	9804	Ironwood logs	1	1
+17	Firemaking	85	9804	Ironwood pyre logs	1	1
+17	Firemaking	90	9804	Redwood logs	1	1
+17	Firemaking	92	9804	Rosewood logs	1	1
+17	Firemaking	95	9804	Redwood pyre logs	1	1
+17	Firemaking	97	9804	Rosewood pyre logs	1	1
+17	Barbarian fires	60	9804	Jatoba logs (barbarian technique)	1	1
+17	Barbarian fires	76	9804	Camphor pyre ships	1	1
+17	Barbarian fires	86	9804	Camphor logs (barbarian technique)	1	1
+17	Barbarian fires	90	9804	Ironwood pyre ships	1	1
+17	Barbarian fires	95	9804	Redwood pyre ships	1	1
+17	Barbarian fires	97	9804	Rosewood pyre ships	1	1
+17	Barbarian fires	99	9804	Ironwood logs (barbarian technique)	1	1
+17	Barbarian fires	99	9804	Redwood logs (barbarian technique)	1	1
+17	Barbarian fires	99	9804	Rosewood logs (barbarian technique)	1	1
+17	Equipment	1	9804	Abyssal Lantern (with normal logs)	1	1
+17	Equipment	50	9804	Bruma torches	1	1
+17	Equipment	85	9804	Infernal axe	1	1
+17	Other	50	9804	Wintertodt	1	1
+17	Other	66	9804	Fire of Eternal Light	1	1
+17	Other	66	9804	Fire of Nourishment	1	1
+17	Other	66	9804	Fire of Dehumidification	1	1
+17	Other	66	9804	Fire of Unseasonal Warmth	1	1
+18	Trees	40	9807	Jatoba trees	1	1
+18	Trees	42	9807	Juniper trees	1	1
+18	Trees	65	9807	Sulliuscep mushroom trees	1	1
+18	Trees	66	9807	Camphor trees	1	1
+18	Trees	77	9807	Bloodwood trees	1	1
+18	Trees	80	9807	Ironwood trees	1	1
+18	Trees	80	22926	Infected tree roots	1	0
+18	Trees	90	9807	Redwood trees	1	1
+18	Trees	92	9807	Rosewood trees	1	1
+18	Hatchets	1	9807	Bronze felling axe	1	1
+18	Hatchets	1	9807	Iron felling axe	1	1
+18	Hatchets	6	9807	Steel felling axe	1	1
+18	Hatchets	11	9807	Black felling axe	1	1
+18	Hatchets	21	9807	Mithril felling axe	1	1
+18	Hatchets	31	9807	Adamant felling axe	1	1
+18	Hatchets	41	9807	Rune felling axe	1	1
+18	Hatchets	41	23630	Gilded axe	0	0
+18	Hatchets	61	9807	Infernal axe	1	1
+18	Hatchets	61	9807	Dragon felling axe	1	1
+18	Hatchets	61	23618	3rd age axe	1	0
+18	Hatchets	61	9807	3rd age felling axe	1	1
+18	Hatchets	71	9807	Crystal axe	1	1
+18	Hatchets	71	9807	Crystal felling axe	1	1
+18	Other	1	9807	Forestry kit	0	1
+18	Other	35	9807	Forester's ration	1	1
+18	Other	35	9807	Secateurs Attachment	1	1
+18	Other	50	9807	Clothes Pouch	1	1
+18	Other	68	9807	Nature Offerings	1	1
+18	Other	75	9807	Sturdy Harness	1	1
+18	Other	56	10826	Fremennik round shield	1	0
+18	Other	56	10812	Split arctic pine logs	1	0
+19	Arrows	1	6443	15 Arrow shafts (Logs)	1	0
+19	Arrows	15	6443	30 Arrow shafts (Oak logs)	1	0
+19	Arrows	30	6443	45 Arrow shafts (Willow logs)	1	0
+19	Arrows	45	6443	60 Arrow shafts (Maple logs)	1	0
+19	Arrows	52	4160	Broad arrows	1	0
+19	Arrows	60	6443	75 Arrow shafts (Yew logs)	1	0
+19	Arrows	75	6443	90 Arrow shafts (Magic logs)	1	0
+19	Arrows	82	22773	Amethyst arrows	1	0
+19	Arrows	90	6443	105 Arrow shafts (Redwood logs)	1	0
+19	Bows	35	9783	Bone shortbow	1	1
+19	Bows	74	23027	Scorching bows	1	0
+19	Bows	85	23010	Webweaver bow	1	0
+19	Bolts	55	9783	Broad bolts	1	1
+19	Bolts	62	22646	Sunlight bolts	1	0
+19	Bolts	72	22651	Moonlight bolts	1	0
+19	Bolts	76	22768	Amethyst broad bolts	1	0
+19	Bolts	84	22430	Dragon bolts	1	0
+19	Bolts	86	25657	Ascension bolts	1	0
+19	Darts	1	9783	Wasp darts	1	1
+19	Darts	15	9783	Killer wasp darts	1	1
+19	Darts	58	23039	Camphor blowpipe	1	0
+19	Darts	72	23042	Ironwood blowpipe	1	0
+19	Darts	74	23134	Atlatl darts	1	0
+19	Darts	78	22623	Toxic blowpipe	1	0
+19	Darts	84	23045	Rosewood blowpipe	1	0
+19	Darts	90	22633	Amethyst darts	1	0
+19	Crossbows	74	22640	Sunlight hunters' crossbow	1	0
+19	Crossbows	78	22421	Dragon/magic crossbows	1	0
+19	Other	3	825	Bronze javelins	1	0
+19	Other	17	826	Iron javelins	1	0
+19	Other	32	827	Steel javelins	1	0
+19	Other	47	25840	Light ballistae	1	0
+19	Other	47	828	Mithril javelins	1	0
+19	Other	62	829	Adamant javelins	1	0
+19	Other	72	22536	Heavy ballistae	1	0
+19	Other	77	830	Rune javelins	1	0
+19	Other	84	22615	Amethyst javelins	1	0
+19	Other	92	22619	Dragon javelins	1	0
+19	Other	27	9783	Oak shield	1	1
+19	Other	42	9783	Willow shield	1	1
+19	Other	57	9783	Maple shield	1	1
+19	Other	72	9783	Yew shield	1	1
+19	Other	87	9783	Magic shield	1	1
+19	Other	92	9783	Redwood shield	1	1
+19	Other	20	1521	Oak vale totems	1	0
+19	Other	35	1519	Willow vale totems	1	0
+19	Other	50	1517	Maple vale totems	1	0
+19	Other	65	1515	Yew vale totems	1	0
+19	Other	80	1513	Magic vale totems	1	0
+19	Other	90	9783	Redwood vale totems	1	1
+19	Other	40	1391	Battlestaves	1	0
+19	Other	53	9783	Greenman statue	1	1
+19	Other	60	9783	Hunter's spears	1	1
+19	Other	79	9783	Greenman carving	1	1
+19	Other	90	9783	Redwood hiking staff	1	1
+20	Monsters	38	9786	Vyres	1	1
+20	Monsters	40	5089	Sea snakes	1	0
+20	Monsters	44	9786	Sulphur & Grimy Lizards	1	1
+20	Monsters	48	9786	Lesser Nagua	1	1
+20	Monsters	51	9786	Gryphons	1	1
+20	Monsters	54	9786	Juvenile custodian stalkers	1	1
+20	Monsters	56	9786	Warped creatures	1	1
+20	Monsters	60	9786	Basilisk Knights	1	1
+20	Monsters	62	9786	Wyrms & Strykewyrms	1	1
+20	Monsters	63	9786	Spiritual rangers	1	1
+20	Monsters	66	9786	Fossil Island wyverns	1	1
+20	Monsters	67	9786	Mature custodian stalkers	1	1
+20	Monsters	68	9786	Spiritual warriors	1	1
+20	Monsters	74	9786	Venators	1	1
+20	Monsters	76	9786	Elder custodian stalkers	1	1
+20	Monsters	77	9786	Brutal black dragons	1	1
+20	Monsters	82	9786	Ancient wyverns	1	1
+20	Monsters	83	24646	Spiritual mages	1	0
+20	Monsters	84	9786	Drakes	1	1
+20	Monsters	87	3272	Cave kraken	1	0
+20	Monsters	91	23954	Cerberus	1	0
+20	Monsters	92	9786	Araxytes	1	1
+20	Monsters	93	5349	Smoke devil	1	0
+20	Monsters	95	9786	Hydras	1	1
+20	Equipment	1	9786	Reinforced Goggles	1	1
+20	Equipment	44	9786	Boots of Stone	1	1
+20	Equipment	55	9786	Leaf-bladed battleaxe	1	1
+20	Equipment	55	4296	Broad bolts	1	0
+20	Equipment	60	9786	V's shield	1	1
+20	Equipment	65	3902	Amethyst broad bolts	1	0
+21	Allotments	61	231	Snape grass<br>Payment: Jangerberries x5	1	0
+21	Hops	18	1779	Flax<br>Payment: Grain x6	1	0
+21	Hops	37	9810	Hemp<br>Payment: Flax x6	1	1
+21	Hops	71	9810	Cotton bolls<br>Payment: Hemp x6	1	1
+21	Fruit Trees	81	9810	Dragonfruit trees<br>Payment: Coconut x15	1	1
+21	Herbs	65	9810	Huasca	1	1
+21	Special	23	9810	Giant Seaweed<br>Payment: Numulites x200	1	1
+21	Special	28	9810	Elkhorn coral<br>Payment: Giant seaweed x5	1	1
+21	Special	35	6333	Teak trees<br>Payment: Limpwurt root x15	1	0
+21	Special	36	1987	Grapes	1	0
+21	Special	52	9810	Pillar coral<br>Payment: Elkhorn coral x5	1	1
+21	Special	55	6332	Mahogany trees<br>Payment: Yanillian hops x25	1	0
+21	Special	64	3138	Potato Cacti<br>Payment: Snape grass x8	1	0
+21	Special	65	9810	Hespori	1	1
+21	Special	66	9810	Camphor trees<br>Payment: White berries x10	1	1
+21	Special	74	22750	Crystal trees	1	0
+21	Special	76	9810	Anima: Kronos<br>Increases speed of growth for other Farming patches	1	1
+21	Special	76	9810	Anima: Iasor<br>Decreases chance of disease for other Farming patches	1	1
+21	Special	76	9810	Anima: Attas<br>Increases yield of other Farming patches	1	1
+21	Special	77	9810	Umbral coral<br>Payment: Pillar coral x5	1	1
+21	Special	80	9810	Ironwood trees<br>Payment: Curry leaf x10	1	1
+21	Special	85	9810	Celastrus trees<br>Payment: Potato Cactus x8	1	1
+21	Special	90	9810	Redwood trees<br>Payment: Dragonfruit x6	1	1
+21	Special	92	9810	Rosewood trees<br>Payment: Dragonfruit x8	1	1
+21	Other	23	6043	2x oak roots	1	0
+21	Other	31	6043	3x oak roots	1	0
+21	Other	38	6045	2x willow roots	1	0
+21	Other	39	6043	4x oak roots	1	0
+21	Other	46	6045	3x willow roots	1	0
+21	Other	53	6047	2x maple roots	1	0
+21	Other	54	6045	4x willow roots	1	0
+21	Other	61	6047	3x maple roots	1	0
+21	Other	68	6049	2x yew roots	1	0
+21	Other	69	6047	4x maple roots	1	0
+21	Other	76	6049	3x yew roots	1	0
+21	Other	83	6051	2x magic roots	1	0
+21	Other	84	6049	4x yew roots	1	0
+21	Other	91	6051	3x magic roots	1	0
+21	Other	99	6051	4x magic roots	1	0
+21	Minigames	34	9810	Golovanova fruit	1	1
+21	Minigames	54	9810	Bologano fruit	1	1
+21	Minigames	74	9810	Logavano fruit	1	1
+21	Other	27	24807	Golpar	1	0
+21	Other	39	24814	Buchu leaf	1	0
+21	Other	55	24800	Noxifer	1	0
+21	Other	36	9810	Sulphurous fertiliser	1	1
+21	Other	45	9810	Farming Guild - Low tier	1	1
+21	Other	50	9810	Nature Offerings	1	1
+21	Other	65	9810	Farming Guild - Mid tier	1	1
+21	Other	85	9810	Farming Guild - High tier	1	1
+22	Rooms	27	9789	League hall	1	1
+22	Rooms	50	9789	Use the Advertisement noticeboard	1	1
+22	Rooms	72	9789	Portal nexus	1	1
+22	Skills	47	9789	Gold Sink	1	1
+22	Skills	80	9789	Ancient Altar	1	1
+22	Skills	80	9789	Lunar Altar	1	1
+22	Skills	80	9789	Dark Altar	1	1
+22	Skills	90	9789	Occult Altar (upgrade from Ancient)	1	1
+22	Storage	58	9789	Servant's money bag	1	1
+22	Storage	60	9789	Spice Rack	1	1
+22	Storage	81	9789	Basic jewellery box	1	1
+22	Storage	86	9789	Fancy jewellery box	1	1
+22	Storage	91	9789	Ornate jewellery box	1	1
+22	Decorative	28	9789	Deadman rug	1	1
+22	Decorative	40	9789	S.T.A.S.H chart	1	1
+22	Decorative	73	9789	Raging Echoes rug	1	1
+22	Decorative	77	9789	Marble lectern	1	1
+22	Trophies	27	9789	Trophy pedestal	1	1
+22	Trophies	28	9789	Trailblazer rug	1	1
+22	Trophies	30	9789	Banner stand	1	1
+22	Trophies	32	9789	League statue	1	1
+22	Trophies	32	9789	Trailblazer globe	1	1
+22	Trophies	34	9789	Oak outfit stand	1	1
+22	Trophies	36	9789	Oak trophy case	1	1
+22	Trophies	36	11599	Oak mounted fish display	1	0
+22	Trophies	47	8282	Mounted Anti-Dragon Shield	1	0
+22	Trophies	47	8283	Mounted Amulet of Glory	1	0
+22	Trophies	47	8284	Mounted Cape of Legends	1	0
+22	Trophies	47	9789	Mounted Mythical Cape	1	1
+22	Trophies	56	11603	Teak mounted fish display	1	0
+22	Trophies	64	9789	Ornate trophy pedestal	1	1
+22	Trophies	64	11574	Mounted giant blue krill	1	0
+22	Trophies	66	11578	Mounted Harpoonfish	1	0
+22	Trophies	66	9789	Ornate banner stand	1	1
+22	Trophies	68	9789	Ornate league statue	1	1
+22	Trophies	68	11580	Mounted golden haddock	1	0
+22	Trophies	72	9789	Mounted Xeric's Talisman	1	1
+22	Trophies	74	9789	Mahogany outfit stand	1	1
+22	Trophies	74	11600	Mounted orangefin	1	0
+22	Trophies	76	11601	Mahogany mounted fish display	1	0
+22	Trophies	78	9789	Mahogany trophy case	1	1
+22	Trophies	78	11604	Mounted huge halibut	1	0
+22	Trophies	80	9789	Quest list	1	1
+22	Trophies	80	9789	Mounted emblem	1	1
+22	Trophies	80	9789	Mounted coins	1	1
+22	Trophies	80	9789	Cape hanger	1	1
+22	Trophies	82	9789	Mounted Digsite Pendant	1	1
+22	Trophies	82	22659	Mounted Vorkath head	1	0
+22	Trophies	82	9789	Mounted Alchemical Hydra head	1	1
+22	Trophies	82	11605	Mounted purplefin	1	0
+22	Trophies	83	9789	Mahogany adventure log	1	1
+22	Trophies	86	11606	Mounted swift marlin	1	0
+22	Trophies	87	9789	Boss lair display	1	1
+22	Trophies	88	9789	Gilded adventure log	1	1
+22	Trophies	93	9789	Marble adventure log	1	1
+22	Games & Sport	48	9789	Combat dummy	1	1
+22	Games & Sport	58	9789	Ornate combat dummy (Undead and Slayer)	1	1
+22	Games & Sport	63	9789	Simple pet arena	1	1
+22	Games & Sport	73	9789	Advanced pet arena	1	1
+22	Games & Sport	83	9789	Glorious pet arena	1	1
+22	Garden	37	9789	Grassland pet habitat	1	1
+22	Garden	40	9789	Tip jar	1	1
+22	Garden	47	9789	Forest pet habitat	1	1
+22	Garden	65	9789	Restoration pool	1	1
+22	Garden	65	9789	Zen theme	1	1
+22	Garden	65	9789	Topiary bush	1	1
+22	Garden	66	9789	Teak garden bench	1	1
+22	Garden	70	9789	Revitalisation pool	1	1
+22	Garden	75	9789	Otherworldly theme	1	1
+22	Garden	75	9789	Redwood fence	1	1
+22	Garden	77	9789	Gnome bench	1	1
+22	Garden	80	9789	Obelisk	1	1
+22	Garden	80	9789	Rejuvenation pool	1	1
+22	Garden	83	9789	Obsidian fence	1	1
+22	Garden	85	9789	Fairy ring	1	1
+22	Garden	85	9789	Fancy rejuvenation pool	1	1
+22	Garden	85	9789	Volcanic theme	1	1
+22	Garden	88	9789	Marble garden bench (decoration only)	1	1
+22	Garden	90	9789	Ornate rejuvenation pool	1	1
+22	Garden	95	9789	Spirit tree & fairy ring	1	1
+22	Garden	98	9789	Obsidian garden bench (decoration only)	1	1
+22	Dungeon	99	9789	Rune dragon	1	1
+22	Chapel	45	9789	Icon of Gnome Child	1	1
+22	Other	1	1978	Mahogany Homes (beginner)	1	0
+22	Other	10	9789	Crab traps	1	1
+22	Other	12	9789	STASH units (beginner)	1	1
+22	Other	17	11547	Water pump	1	0
+22	Other	19	11548	Cooking pot	1	0
+22	Other	24	11645	Spinning wheel	1	0
+22	Other	24	11549	Pottery wheel	1	0
+22	Other	30	24909	Chambers of Xeric - Small storage unit	1	0
+22	Other	31	11550	Loom	1	0
+22	Other	35	9789	Fire of Eternal Light	1	1
+22	Other	35	9789	Fire of Nourishment	1	1
+22	Other	37	11551	Pottery oven	1	0
+22	Other	38	9789	Pet list (for one-off pets)	1	1
+22	Other	39	9789	Oak pet scratching post	1	1
+22	Other	43	11646	Anvil	1	0
+22	Other	49	9789	Teak pet scratching post	1	1
+22	Other	50	11552	Rowboat	1	0
+22	Other	50	9789	Fire of Dehumidification	1	1
+22	Other	56	9789	Hallowed Sepulchre - Repair bridge	1	1
+22	Other	56	11553	Furnace	1	0
+22	Other	59	11527	Mausoleum - Reinforce bridge	1	0
+22	Other	59	9789	Mahogany pet scratching post	1	1
+22	Other	60	24910	Chambers of Xeric - Medium storage unit	1	0
+22	Other	60	9789	Fire of Unseasonal Warmth	1	1
+22	Other	70	11647	Bank chest	1	0
+22	Other	72	9789	Marble portal nexus	1	1
+22	Other	82	9789	Gilded portal nexus	1	1
+22	Other	90	24911	Chambers of Xeric - Large storage unit	1	0
+22	Other	92	9789	Crystalline portal nexus	1	1
+22	Other	99	9789	Chambers of Xeric - Massive storage unit	1	1
+22	Servants	-1	7620	Servants can be hired at the Ardougne Domestic Service Agency, north of the marketplace in East Ardougne.	1	0
+23	Tracking	80	9948	Herbiboar	1	1
+23	Birds	1	9948	Honey buzzards<br>Habitat: Woodland	1	1
+23	Birds	17	9948	Black honey buzzards<br>Habitat: Woodland	1	1
+23	Birds	82	9948	Stymphikes<br>Habitat: Vampyrium	1	1
+23	Butterfly net	1	9948	Wasps<br>Habitat: Woodland	1	1
+23	Butterfly net	12	9948	Killer wasps<br>Habitat: Woodland	1	1
+23	Butterfly net	65	23414	Sunlight moths<br>Habitat: Savannah	1	0
+23	Butterfly net	75	23416	Moonlight moths<br>Habitat: Caverns	1	0
+23	Imp box	80	9948	Crystal implings	1	1
+23	Imp box	89	9948	Lucky implings	1	1
+23	Deadfall	57	9948	Pyre foxes<br>Habitat: Savannah<br>Preferred bait: Embertailed jerboa tail	1	1
+23	Box trap	39	9948	Embertailed jerboa<br>Habitat: Savannah	1	1
+23	Box trap	73	5091	Black chinchompas<br>Habitat: Woodland<br>Preferred bait: Spicy minced meat	1	0
+23	Box trap	76	9948	Letvek<br>Habitat: Vampyrium	1	1
+23	Net trap	79	9948	Tecu salamanders<br>Habitat: Mountain<br>Preferred bait: Irit tar	1	1
+23	Pitfalls	72	9948	Sunlight antelope<br>Habitat: Savannah	1	1
+23	Pitfalls	91	9948	Moonlight antelope<br>Habitat: Caverns	1	1
+23	Other	21	9948	Red crabs	1	1
+23	Other	48	18175	Blue crabs	1	0
+23	Other	77	9948	Rainbow crabs	1	1
+23	Falconry	35	9948	Bluegill<br>Aerial fishing	1	1
+23	Falconry	51	9948	Common tench<br>Aerial fishing	1	1
+23	Falconry	57	9963	Dark kebbits<br>Habitat: Woodland	1	0
+23	Falconry	68	9948	Mottled eel<br>Aerial fishing	1	1
+23	Falconry	69	9964	Dashing kebbits<br>Habitat: Woodland	1	0
+23	Falconry	87	9948	Greater siren<br>Aerial fishing	1	1
+23	Other	5	9948	Normal Birdhouse Trap	1	1
+23	Other	14	9948	Oak Birdhouse Trap	1	1
+23	Other	24	9948	Willow Birdhouse Trap	1	1
+23	Other	34	9948	Teak Birdhouse Trap	1	1
+23	Other	44	9948	Maple Birdhouse Trap	1	1
+23	Other	49	9948	Mahogany Birdhouse Trap	1	1
+23	Other	59	9948	Yew Birdhouse Trap	1	1
+23	Other	74	9948	Magic Birdhouse Trap	1	1
+23	Other	89	9948	Redwood Birdhouse Trap	1	1
+23	Traps	21	9948	Crab traps	1	1
+23	Traps	29	9948	Net traps<br>Use a net on some rope to create a net trap	1	1
+23	Other	1	24775	Chambers of Xeric - Guanic bat	1	0
+23	Other	15	9948	Dig for sandworms<br>Habitat: Piscarillius Beach	1	1
+23	Other	15	24777	Chambers of Xeric - Prael bat	1	0
+23	Other	20	9948	Mossy Lizards traps<br>Habitat: Neypotzli	1	1
+23	Other	30	24779	Chambers of Xeric - Giral bat	1	0
+23	Other	35	9948	Cormorant's glove	1	1
+23	Other	44	9948	Accessing drift net fishing on Fossil Island	1	1
+23	Other	45	24781	Chambers of Xeric - Phluxia bat	1	0
+23	Other	50	9948	Horn of Plenty	1	1
+23	Other	50	22640	Sunlight hunters' crossbow<br>Ammo: Antler bolts	1	0
+23	Other	60	9948	Wyrmscraig Goat Pit	1	1
+23	Other	60	24783	Chambers of Xeric - Kryket bat	1	0
+23	Other	75	24785	Chambers of Xeric - Murng bat	1	0
+23	Other	90	24787	Chambers of Xeric - Psykk bat	1	0
+23	Other	99	24787	Chambers of Xeric - Barehanded bat-catching	1	0
+6	Armour	75	22341	Necklace of anguish	1	0
+6	Armour	75	22346	Amulet of torture	1	0
+6	Armour	75	22351	Tormented bracelet	1	0
+4	Armour	75	22389	Imbued Saradomin cape	1	0
+4	Armour	75	22390	Imbued Guthix cape	1	0
+4	Armour	75	22391	Imbued Zamorak cape	1	0
+6	Armour	75	22406	Ring of suffering (i)	1	0
+3	Crossbows	64	22440	Opal dragon bolts	1	0
+3	Crossbows	64	22445	Jade dragon bolts	1	0
+3	Crossbows	64	22450	Pearl dragon bolts	1	0
+3	Crossbows	64	22455	Topaz dragon bolts	1	0
+3	Crossbows	64	22460	Sapphire dragon bolts	1	0
+3	Crossbows	64	22465	Emerald dragon bolts	1	0
+3	Crossbows	64	22470	Ruby dragon bolts	1	0
+3	Crossbows	64	22475	Diamond dragon bolts	1	0
+3	Crossbows	64	22480	Dragonstone dragon bolts	1	0
+3	Crossbows	64	22485	Onyx dragon bolts	1	0
+19	Other	3	22550	Javelin shaft	1	0
+3	Armour	75	22664	Blessed Dizana's quiver	1	0
+1	Special	75	22685	Ancient godsword	1	0
+1	Special	70	22689	Abyssal dagger	1	0
+4	Weapons	75	22700	Trident	1	0
+4	Weapons	78	22703	Toxic trident	1	0
+4	Weapons	40	22731	Mystic smoke staff<br>(with 40 Attack)	1	0
+1	Special	40	22731	Mystic smoke staff<br>(with 40 Magic)	1	0
+1	Special	75	22761	Toxic staff<br>(with 75 Magic)	1	0
+4	Weapons	75	22761	Toxic staff<br>(with 75 Attack)	1	0
+3	Bows	50	22851	Seeking broad arrows	1	0
+4	Armour	50	22852	Light infinity hat<br>(with 25 Defence)	1	0
+5	Magic	25	22852	Light infinity hat<br>(with 50 Magic)	1	0
+4	Armour	50	22853	Light infinity top<br>(with 25 Defence)	1	0
+5	Magic	25	22853	Light infinity top<br>(with 50 Magic)	1	0
+4	Armour	50	22854	Light infinity bottoms<br>(with 25 Defence)	1	0
+5	Magic	25	22854	Light infinity bottoms<br>(with 50 Magic)	1	0
+4	Armour	50	22855	Dark infinity hat<br>(with 25 Defence)	1	0
+5	Magic	25	22855	Dark infinity hat<br>(with 50 Magic)	1	0
+4	Armour	50	22856	Dark infinity top<br>(with 25 Defence)	1	0
+5	Magic	25	22856	Dark infinity top<br>(with 50 Magic)	1	0
+4	Armour	50	22857	Dark infinity bottoms<br>(with 25 Defence)	1	0
+5	Magic	25	22857	Dark infinity bottoms<br>(with 50 Magic)	1	0
+4	Armour	75	22876	Ancestral hat<br>(with 65 Defence)	1	0
+5	Magic	65	22876	Ancestral hat<br>(with 75 Magic)	1	0
+4	Armour	75	22880	Ancestral robe bottom<br>(with 65 Defence)	1	0
+5	Magic	65	22880	Ancestral robe bottom<br>(with 75 Magic)	1	0
+5	Equipment	60	22886	Malediction ward	1	0
+5	Equipment	60	22904	Odium ward	1	0
+4	Weapons	75	22974	Blood ancient sceptre<br>(with 60 Strength and 50 Attack)	1	0
+2	Weaponry	60	22974	Blood ancient sceptre<br>(with 75 Magic and 50 Attack)	1	0
+1	Special	50	22974	Blood ancient sceptre<br>(with 75 Magic and 60 Strength)	1	0
+4	Weapons	75	22975	Ice ancient sceptre<br>(with 60 Strength and 50 Attack)	1	0
+2	Weaponry	60	22975	Ice ancient sceptre<br>(with 75 Magic and 50 Attack)	1	0
+1	Special	50	22975	Ice ancient sceptre<br>(with 75 Magic and 60 Strength)	1	0
+4	Weapons	75	22977	Shadow ancient sceptre<br>(with 60 Strength and 50 Attack)	1	0
+2	Weaponry	60	22977	Shadow ancient sceptre<br>(with 75 Magic and 50 Attack)	1	0
+1	Special	50	22977	Shadow ancient sceptre<br>(with 75 Magic and 60 Strength)	1	0
+3	Thrown	75	23035	Blazing blowpipe	1	0
+4	Weapons	82	23083	Harmonised Nightmare staff<br>(with 50 Hitpoints)	1	0
+6	Armour	50	23083	Harmonised Nightmare staff<br>(with 82 Magic)	1	0
+4	Weapons	82	23084	Volatile Nightmare staff<br>(with 50 Hitpoints)	1	0
+6	Armour	50	23084	Volatile Nightmare staff<br>(with 82 Magic)	1	0
+4	Weapons	82	23085	Eldritch Nightmare staff<br>(with 50 Hitpoints)	1	0
+6	Armour	50	23085	Eldritch Nightmare staff<br>(with 82 Magic)	1	0
+5	Magic	50	23096	Blue moon chestplate<br>(with 75 Magic)	1	0
+4	Armour	75	23096	Blue moon chestplate<br>(with 50 Defence)	1	0
+5	Magic	50	23097	Blue moon tassets<br>(with 75 Magic)	1	0
+4	Armour	75	23097	Blue moon tassets<br>(with 50 Defence)	1	0
+5	Equipment	50	23099	Blood moon chestplate<br>(with 75 Strength)	1	0
+2	Armour	75	23099	Blood moon chestplate<br>(with 50 Defence)	1	0
+5	Equipment	50	23100	Blood moon tassets<br>(with 75 Strength)	1	0
+2	Armour	75	23100	Blood moon tassets<br>(with 50 Defence)	1	0
+5	Magic	50	23104	Blue moon helm<br>(with 75 Magic)	1	0
+4	Armour	75	23104	Blue moon helm<br>(with 50 Defence)	1	0
+5	Equipment	50	23107	Blood moon helm<br>(with 75 Strength)	1	0
+2	Armour	75	23107	Blood moon helm<br>(with 50 Defence)	1	0
+9	Potions	56	23388	Haemostatic poultice	1	0
+7	Equipment	65	23422	3rd Age cloak	1	0
+7	Equipment	65	23424	3rd Age druidic robe bottoms	1	0
+5	Equipment	65	23426	3rd Age plateskirt	1	0
+5	Equipment	40	23450	Black d'hide body (g)<br>(with 70 Ranged)	1	0
+3	Armour	70	23450	Black d'hide body (g)<br>(with 40 Defence)	1	0
+3	Armour	70	23454	Black d'hide chaps (g)	1	0
+5	Equipment	40	23486	Gilded boots	1	0
+5	Equipment	40	23488	Gilded chainbody	1	0
+3	Armour	40	23490	Gilded coif	1	0
+5	Equipment	40	23492	Gilded d'hide body<br>(with 40 Ranged)	1	0
+3	Armour	40	23492	Gilded d'hide body<br>(with 40 Defence)	1	0
+3	Armour	40	23494	Gilded d'hide chaps	1	0
+3	Armour	40	23496	Gilded d'hide vambraces	1	0
+5	Equipment	40	23498	Gilded med helm	1	0
+5	Equipment	40	23500	Gilded sq shield	1	0
+1	Special	40	23622	Gilded scimitar	1	0
+1	Special	40	23624	Gilded 2h sword	1	0
+1	Special	40	23626	Gilded spear	1	0
+1	Special	40	23628	Gilded hasta	1	0
+1	Special	40	23636	Katana	1	0
+9	Potions	98	23717	Extended super antifire	1	0
+1	Special	30	23749	Smoke battlestaff<br>(with 30 Magic)	1	0
+4	Weapons	30	23749	Smoke battlestaff<br>(with 30 Attack)	1	0
+1	Special	30	23751	Mist battlestaff<br>(with 30 Magic)	1	0
+4	Weapons	30	23751	Mist battlestaff<br>(with 30 Attack)	1	0
+1	Special	40	23753	Mystic mist staff<br>(with 40 Magic)	1	0
+4	Weapons	40	23753	Mystic mist staff<br>(with 40 Attack)	1	0
+1	Special	30	23755	Dust battlestaff<br>(with 30 Magic)	1	0
+4	Weapons	30	23755	Dust battlestaff<br>(with 30 Attack)	1	0
+1	Special	40	23757	Mystic dust staff<br>(with 40 Magic)	1	0
+4	Weapons	40	23757	Mystic dust staff<br>(with 40 Attack)	1	0
+1	Special	70	23784	Frozen abyssal whip	1	0
+1	Special	70	23785	Volcanic abyssal whip	1	0
+4	Armour	75	24749	Imbued ancient cape	1	0
+1	Special	65	24958	Corrupted voidwaker	1	0
+1	Special	40	24960	Corrupted dragon claws	1	0
+1	Special	65	24962	Corrupted armadyl godsword	1	0
+3	Bows	70	24964	Corrupted twisted bow	1	0
+1	Special	60	24966	Corrupted scythe of vitur<br>(with 70 Strength)	1	0
+2	Weaponry	70	24966	Corrupted scythe of vitur<br>(with 60 Attack)	1	0
+4	Weapons	75	24969	Corrupted tumeken's shadow	1	0
+3	Bows	50	24976	Corrupted dark bow	1	0
+4	Weapons	50	24978	Corrupted Volatile Nightmare staff<br>(with 20 Hitpoints)	1	0
+6	Armour	20	24978	Corrupted Volatile Nightmare staff<br>(with 50 Magic)	1	0
+1	Special	60	25010	Thunder khopesh	1	0
+3	Armour	70	25240	Ancient bracers	1	0
+3	Armour	70	25242	Ancient d'hide body<br>(with 40 Defence)	1	0
+5	Equipment	40	25242	Ancient d'hide body<br>(with 70 Ranged)	1	0
+3	Crossbows	80	25662	Diamond ascension bolts	1	0
+3	Crossbows	80	25672	Onyx ascension bolts	1	0
+1	Special	60	25723	The dogsword	1	0
+3	Armour	30	25763	Decorative armour	1	0
+11	Jewellery	45	25871	Topaz amulet	1	0
+1	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0

@@ -150,7 +150,7 @@ suspend fun QueueTask.useGeLamp(item: Int, fixedXp: Double, combatOnly: Boolean)
                 "Defence" to Skills.DEFENCE,
                 "Ranged" to Skills.RANGED,
                 "Magic" to Skills.MAGIC,
-                "Constitution" to Skills.CONSTITUTION,
+                "Hitpoints" to Skills.CONSTITUTION,
             )
         } else {
             arrayOf(
