@@ -34,6 +34,10 @@ class FriendsListOsrsToolTests {
         assertTrue(list.y + list.height <= FriendsListOsrsTool.FRAME_Y + FriendsListOsrsTool.FRAME_H - 6)
         // the DMM star (16 high) on the second title line stays off the first line
         assertTrue(comps.getValue(19).lineHeight >= 16)
+        // FRIENDS-IGNORE-ACHTERGROND-1812: 'Ignore List' on the same line as 'Friends List', nothing jumps when switching
+        val ignoreTitle = comps.getValue(32)
+        assertEquals(comps.getValue(19).y, ignoreTitle.y)
+        assertEquals(comps.getValue(19).lineHeight, ignoreTitle.height)
         val options = comps.values.filter { it.ops.isNotEmpty() }.associate { it.ops.single() to it.onOp }
         assertEquals(listOf(4553, 1), options["View Ignore List"])
         assertEquals(listOf(4553, 0), options["View Friends List"])

@@ -119,7 +119,9 @@ object FriendsListOsrsTool {
             if (id == FRIENDS) {
                 b.text(title, 0, 0, 190, 2 * TITLE_LINE, id, fonts.b12, text, lineHeight = TITLE_LINE)
             } else {
-                b.text(title, 0, 1, 190, 30, id, fonts.b12, text)
+                // FRIENDS-IGNORE-ACHTERGROND-1812 (owner 18-12: switching to the ignore list changes the look): on the friends
+                // title's first line, so 'Ignore List' does not drop 8 px; OSRS 429 / 432 put both titles at the same place.
+                b.text(title, 0, 0, 190, TITLE_LINE, id, fonts.b12, text)
             }
         }
 
