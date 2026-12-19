@@ -652,6 +652,9 @@ object AllSettingsInterfaceImportTool {
      * not -1, inside [holder]), 20 px per option up to 120 px (+4) with the list scrolling past that, under the box - or above it when
      * it would leave the view - and the close layer over the visible part of the settings column.
      */
+    /** The dropdown scrollbar's x = panel width - this (16 px bar + 2 px border), right of the list (x 2, panel width - 20). */
+    const val SCROLLBAR_RIGHT = 18
+
     fun dropdownScript(): ByteArray {
         val c = Cs2()
         c.load(2).op(IF_GETX).store(9)
@@ -672,6 +675,8 @@ object AllSettingsInterfaceImportTool {
         c.push(0).push(0).load(6).op(IF_SETSCROLLSIZE)
         c.push(1).load(7).op(IF_SETHIDE).goto("show")
         c.label("scroll").push(0).load(13).load(6).op(IF_SETSCROLLSIZE)
+        // SETTINGS-KEYBIND-DROPDOWN-1812: the scrollbar sits at the panel's right edge (OSRS setting_show_dropdown), not over the text.
+        c.load(11).push(SCROLLBAR_RIGHT).op(SUB).push(2).push(0).push(0).load(7).op(IF_SETPOSITION)
         c.push(0).load(7).op(IF_SETHIDE)
         c.load(7).load(6).gosub(SCROLLBAR_SCRIPT)
         c.label("show").push(0).load(4).op(IF_SETHIDE)
