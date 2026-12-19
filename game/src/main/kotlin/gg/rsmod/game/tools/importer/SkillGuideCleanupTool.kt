@@ -96,7 +96,8 @@ object SkillGuideCleanupTool {
                 val rt = SkillGuideOsrsTool.rowTable(script, tab) ?: continue
                 val cases = script.switchTables()[rt]
                 val before = cases.sortedBy { it.first }.map { it.second }
-                val kept = before.filterNot { firstString(script, it) in drop }
+                // Match with and without 'Members: ' (some OSRS rows carry it in the cache, the list has the plain text).
+                val kept = before.filterNot { t -> firstString(script, t)?.let { it in drop || members(it) in drop } == true }
                 report.removed += before.size - kept.size
                 kept.forEach { t ->
                     val icon = script.code[script.indexOf(t) + 1]

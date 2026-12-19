@@ -60,7 +60,7 @@ class SkillGuideCleanupToolTests {
         val unmatched = ArrayList<String>()
         for ((skill, id) in rowScripts()) {
             val drop = rules[names[skill]].orEmpty()
-            val before = rows(id, after = false).values.flatten().mapNotNull { it.second.firstOrNull() }.toSet()
+            val before = rows(id, after = false).values.flatten().mapNotNull { it.second.firstOrNull() }.flatMap { listOf(it, SkillGuideCleanupTool.members(it)) }.toSet()
             drop.filter { it !in before }.forEach { unmatched += "${names[skill]}: $it" }
             val left = rows(id).values.flatten().mapNotNull { it.second.firstOrNull() }.filter { it in drop || SkillGuideCleanupTool.members(it) in drop.map(SkillGuideCleanupTool::members) }
             assertTrue(left.isEmpty(), "${names[skill]} still has $left")
