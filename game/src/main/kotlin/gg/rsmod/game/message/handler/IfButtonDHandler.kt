@@ -37,6 +37,11 @@ class IfButtonDHandler : MessageHandler<IfButtonDMessage> {
             return
         }
 
+        // PRAYER-IN-GUI-1812: dragging items in the inventory closes the open window first (OSRS HeldOpScript.dragHeld ifClose).
+        if (fromInterfaceId == ModalCloseClicks.INVENTORY && toInterfaceId == ModalCloseClicks.INVENTORY) {
+            client.closeInterfaceModal()
+        }
+
         if (fromInterfaceId != 763 && fromInterfaceId != 762) {
             toSlot = message.dstSlot - 28
         }

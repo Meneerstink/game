@@ -84,6 +84,12 @@ class IfButton1Handler : MessageHandler<IfButtonMessage> {
         client.attr[INTERACTING_SLOT_ATTR] = message.slot
         client.attr[INTERACTING_OPCODE_ATTR] = message.opcode
 
+        // PRAYER-IN-GUI-1812: a prayer, the quick-prayer or run orb, a combat style, an emote, logout and an inventory or worn
+        // item action close the open window first, as walking already did (OSRS ifClose, see ModalCloseClicks).
+        if (ModalCloseClicks.closes(interfaceId, component, message.opcode)) {
+            client.closeInterfaceModal()
+        }
+
         if (interfaceId == 679) {
             when (message.opcode) {
                 FIRST_OPTION -> {
