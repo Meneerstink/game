@@ -11,7 +11,7 @@ import gg.rsmod.game.tools.importer.ClientScriptEditor.Ins
  *     Kayle's sling) and the check groups A (667 content this server does not have) + B (items RemovedItems/RemovedPotions took out).
  *     A tab left without rows goes (tab switch, tab-name script, script 12 count).
  *  2. Everyone is a member here: 'Members: X' -> 'X', 'Members can' -> 'You can', ' - Members Only' in the title -> '', ...
- *  3. The Void knight row gets the Void knight top icon (7620 is an empty icon).
+ *  3. The Void knight row gets the Void knight top icon (7620 is an empty icon); rows with an empty item icon get the skillcape.
  *  4. Every row tab is sorted by level (stable, so equal levels keep their order).
  *  5. Attack 'Special' (170 rows) splits: the OSRS rows (osrs_rows.tsv skill 1 tab Special) move to a new tab 'OSRS' right behind it.
  */
@@ -30,6 +30,13 @@ object SkillGuideCleanupTool {
     const val PRAYER_ROWS = 2788
     const val SPELL_ROWS = 2787
     const val LEVEL_UP_COMBAT = 976
+
+    /**
+     * Rows whose icon is an item without a model ('Null'/'null'): the 667 prayer rows in Defence/Strength (6657) and three OSRS rows
+     * whose import id is empty here (Amethyst javelin tips, Ancient essence, Spiritual mages). They get the skillcape like the other
+     * OSRS rows without an own item (Prayer cape 9759, Crafting 9780, Mining 9792, Slayer 9786).
+     */
+    val EMPTY_ICONS = mapOf(6657 to 9759, 22589 to 9780, 23023 to 9792, 24646 to 9786)
 
     /** skill name -> first strings of the rows that go. */
     fun loadRules(): Map<String, Set<String>> {
@@ -96,6 +103,7 @@ object SkillGuideCleanupTool {
                     if (firstString(script, t)?.contains("Void knight equipment requires") == true && icon.opcode == PUSH && icon.int == VOID_EMPTY_ICON) {
                         icon.int = VOID_TOP
                     }
+                    if (icon.opcode == PUSH) EMPTY_ICONS[icon.int]?.let { icon.int = it }
                 }
                 val sorted = sortedByLevel(script, kept)
                 if (sorted != kept) report.resorted++

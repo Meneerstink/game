@@ -119,6 +119,16 @@ class SkillGuideCleanupToolTests {
         }
         val void = rowScripts().values.flatMap { id -> script(id).let { s -> s.code.withIndex().filter { it.value.string?.contains("Void knight equipment requires") == true }.map { s.code[it.index - 1] } } }
         assertTrue(void.none { it.int == SkillGuideCleanupTool.VOID_EMPTY_ICON }, "void row still has the empty icon")
+        // Row icons (second push of each row) are never an empty item any more; Dungeoneering (25) is not shown.
+        val empty = rowScripts().filterKeys { it != 25 }.flatMap { (skill, id) ->
+            val s = script(id)
+            val tabT = SkillGuideOsrsTool.tabTable(s) ?: return@flatMap emptyList()
+            s.switchTables()[tabT].mapNotNull { SkillGuideOsrsTool.rowTable(s, it.first) }.flatMap { rt ->
+                s.switchTables()[rt].map { s.code[s.indexOf(it.second) + 1] }
+                    .filter { it.opcode == ClientScriptEditor.PUSH_CONSTANT_INT && it.int in SkillGuideCleanupTool.EMPTY_ICONS }.map { "$skill:${it.int}" }
+            }
+        }
+        assertTrue(empty.isEmpty(), "empty icons left: $empty")
         println(log.last())
     }
 }
