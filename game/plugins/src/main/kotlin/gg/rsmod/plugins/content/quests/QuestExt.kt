@@ -187,7 +187,7 @@ fun Player.buildQuestStages(quest: Quest) {
     val scrollbarComponent = 275 shl 16 or 7
     val mainTextComponent = 275 shl 16 or 6
     runClientScript(id = 1208, scrollbarComponent, mainTextComponent, (objectives.size) * 25, 0)
-    openInterface(dest = InterfaceDestination.MAIN_SCREEN_FULL, interfaceId = 275)
+    openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 275)
 }
 
 /**

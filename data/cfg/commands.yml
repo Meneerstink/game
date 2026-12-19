@@ -1722,3 +1722,8 @@
   usage: "::creatorcam [zoom] [pitch]"
   description: "Test tool: show or set the zoom and pitch of the character creator preview."
   example: "::creatorcam"
+- name: legendlook
+  rank: admin
+  usage: "::legendlook <0-8>"
+  description: "Test tool (CHARCUST-SETS-1912): wear one of the Legendary looks of the character creator; no number or an unknown one = off."
+  example: "::legendlook 4"

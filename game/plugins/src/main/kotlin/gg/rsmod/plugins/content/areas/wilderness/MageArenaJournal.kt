@@ -34,6 +34,6 @@ object MageArenaJournal {
             player.setComponentText(275, 17 + index, line)
         }
         player.runClientScript(1208, 275 shl 16 or 7, 275 shl 16 or 6, lines.size * 25, 0)
-        player.openInterface(275, InterfaceDestination.MAIN_SCREEN_FULL)
+        player.openInterface(275, InterfaceDestination.MAIN_SCREEN)
     }
 }
