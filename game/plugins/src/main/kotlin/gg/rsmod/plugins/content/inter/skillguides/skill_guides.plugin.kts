@@ -83,11 +83,11 @@ fun openSkillMenu(
         player.skills.setLastLevel(skill, player.skills.getMaxLevel(skill))
 
         // open the skill advance guide
-        player.openInterface(interfaceId = 741, dest = InterfaceDestination.MAIN_SCREEN_FULL)
+        player.openInterface(interfaceId = 741, dest = InterfaceDestination.MAIN_SCREEN)
     } else {
         player.setVarp(SKILL_ID_VARBIT, bit)
         player.attr[SKILL_MENU] = guide.bit
-        player.openInterface(interfaceId = 499, dest = InterfaceDestination.MAIN_SCREEN_FULL)
+        player.openInterface(interfaceId = 499, dest = InterfaceDestination.MAIN_SCREEN)
         player.setComponentHidden(SkillGuideWindow.INTERFACE, SkillGuideWindow.MORE_INFO, hidden = true)
     }
 }

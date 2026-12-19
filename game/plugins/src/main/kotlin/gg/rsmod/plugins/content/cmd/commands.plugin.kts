@@ -218,7 +218,7 @@ on_command("players") {
     // Check if the player initiating the command is not in combat and not interacting with an interface
     if (!player.timers.has(ACTIVE_COMBAT_TIMER) && player.interfaces.currentModal == -1) {
         // Open scroll interface to display player information
-        player.openInterface(dest = InterfaceDestination.MAIN_SCREEN_FULL, interfaceId = 275)
+        player.openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 275)
 
         // Hide a specific component in the interface
         player.setComponentHidden(interfaceId = 275, component = 14, hidden = true)
@@ -2015,7 +2015,7 @@ fun displayKillCounts(
     title: String,
 ) {
     // Open interface
-    player.openInterface(dest = InterfaceDestination.MAIN_SCREEN_FULL, interfaceId = 275)
+    player.openInterface(dest = InterfaceDestination.MAIN_SCREEN, interfaceId = 275)
     player.setComponentText(interfaceId = 275, component = 2, title)
 
     // Clear components for displaying data
