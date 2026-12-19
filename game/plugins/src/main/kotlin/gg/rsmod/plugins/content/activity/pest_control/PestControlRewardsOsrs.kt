@@ -17,6 +17,7 @@ import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.content.activity.pest_control.PestControlRewards.Reward
 import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
+import gg.rsmod.plugins.content.quests.tab.N108Ui
 
 /**
  * INTERFACES-OSRS-GROOTTE/09: the OSRS Void Knights' reward window (pest_rewardshop 243, 490x320, OsrsUiWindowsPort 243) in place of
@@ -151,6 +152,23 @@ object PestControlRewardsOsrs {
         PestKind.ITEM -> slot.label
     }
 
+    /** The name text's width in a row: the row half (225) minus the 40 px item/icon column ([proc,pest_rewards_itemdraw] $int3 - 40). */
+    const val NAME_WIDTH = 225 - 40
+
+    /**
+     * VOID-WINKEL-GLOVES-1812 (owner 18-12): OSRS draws the red "<name> - <n> points" / "<name> - requires level 25" on one line, but our
+     * longer 78 rows ("Void Knight Deflector - 150 points") wrapped onto the "150 Pts" line under it. A name that would wrap shows only
+     * the reward's name, still in the same colour; the cost is right under it anyway.
+     */
+    fun oneLine(text: String, label: String, fits: (String) -> Boolean): String {
+        if (fits(text)) return text
+        val colour = Regex("^<col=[0-9a-fA-F]+>").find(text)?.value
+        return if (colour != null) "$colour$label</col>" else label
+    }
+
+    private fun fitsName(player: Player, text: String): Boolean =
+        N108Ui.lines(player.world, "p12_full", text, NAME_WIDTH) <= 1
+
     fun draw(player: Player) {
         val id = iface ?: return
         val pts = PestControlRewards.points(player)
@@ -167,7 +185,7 @@ object PestControlRewardsOsrs {
                         s.kind == PestKind.STAT -> col(if (mine) WHITE else GREEN, "${s.label} - ${PestControlRewards.experience(player, r.skill, 1)} XP")
                         else -> col(if (mine) WHITE else GREEN, "${s.label} - x1, x14, x28")
                     }
-                    player.setComponentText(id, b + 1, name)
+                    player.setComponentText(id, b + 1, oneLine(name, s.label) { fitsName(player, it) })
                     for (k in 1..3) {
                         val colour = when {
                             mine && chosen?.second == k -> WHITE
@@ -187,7 +205,7 @@ object PestControlRewardsOsrs {
                         pts < cost -> col(RED, "${s.label} - ${OsrsUiWindowsPort.points(cost)}")
                         else -> col(if (mine) WHITE else GREEN, s.label)
                     }
-                    player.setComponentText(id, b + 2, name)
+                    player.setComponentText(id, b + 2, oneLine(name, s.label) { fitsName(player, it) })
                     val colour = if (mine) WHITE else if (refusal(player, s, 1) != null) GREY else ORANGE
                     player.setComponentText(id, b + 3, col(colour, OsrsUiWindowsPort.pts(cost)))
                 }

@@ -41,4 +41,13 @@ class PestControlRewardsOsrsTests {
         assertEquals("Void Knight Robes", PestControlRewardsOsrs.chosenName(slot("VOID_ROBE"), 1))
         assertEquals("Torcher Charm x14", PestControlRewardsOsrs.chosenName(slot("TORCHER_CHARM"), 2))
     }
+
+    @Test
+    fun `a red name that would wrap onto the cost line shows only the reward name (VOID-WINKEL-GLOVES-1812)`() {
+        val red = "<col=ff0000>Void Knight Deflector - 150 points</col>"
+        assertEquals("<col=ff0000>Void Knight Deflector</col>", PestControlRewardsOsrs.oneLine(red, "Void Knight Deflector") { false })
+        assertEquals(red, PestControlRewardsOsrs.oneLine(red, "Void Knight Deflector") { true })
+        assertEquals("Seed Pack", PestControlRewardsOsrs.oneLine("Seed Pack - requires level 25", "Seed Pack") { false })
+        assertEquals(185, PestControlRewardsOsrs.NAME_WIDTH)
+    }
 }
