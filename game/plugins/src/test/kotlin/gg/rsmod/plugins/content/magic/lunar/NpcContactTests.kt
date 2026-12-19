@@ -112,7 +112,7 @@ class NpcContactTests {
                     val headCentre2 = 2 * head.x + s.width
                     val labelCentre2 = if (s.layer >= 0) 2 * (head.x + label.x) + s.labelWidth else 2 * label.x + s.labelWidth
                     assertTrue(kotlin.math.abs(headCentre2 - labelCentre2) <= 2, "name of ${s.head} centred under its head")
-                    if (s.layer < 0) assertEquals(if (r == 0) 341 else 568, 2 * label.y + s.labelHeight, "name line of row $r")
+                    if (s.layer < 0) assertTrue(kotlin.math.abs((if (r == 0) 341 else 568) - (2 * label.y + s.labelHeight)) <= 1, "name line of row $r") // odd height: half a pixel
                     headCentre2
                 }
             // centres a fifth of the 488 px panel apart (+-1 px rounding), the row centred on the panel
