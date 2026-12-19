@@ -108,4 +108,15 @@ class AllSettingsInterfaceImportToolTests {
             assertEquals(listOf("Select"), byId.getValue(d.dropdownOption(i) + 2).ops)
         }
     }
+
+    @Test
+    fun `the dropdown scrollbar is placed at the panel's right edge before it is shown`() {
+        val code = ClientScriptEditor.decode(AllSettingsInterfaceImportTool.dropdownScript()).code.map { it.opcode to it.int }
+        // SETTINGS-KEYBIND-DROPDOWN-1812: x = width (local 11) - 18, y 2, absolute modes, on the scrollbar (arg 7); then unhidden.
+        val place = listOf(33 to 11, 0 to AllSettingsInterfaceImportTool.SCROLLBAR_RIGHT, 4001 to 0, 0 to 2, 0 to 0, 0 to 0, 33 to 7, 2000 to 0)
+        val at = (0..code.size - place.size).firstOrNull { code.subList(it, it + place.size) == place }
+        assertTrue("IF_SETPOSITION of the scrollbar", at != null)
+        assertEquals(listOf(0 to 0, 33 to 7, 2003 to 0), code.subList(at!! + place.size, at + place.size + 3))
+        assertEquals(18, AllSettingsInterfaceImportTool.SCROLLBAR_RIGHT)
+    }
 }

@@ -646,6 +646,9 @@ object AllSettingsInterfaceImportTool {
         return c.encode(intArgs = 4, intLocals = 5)
     }
 
+    /** The dropdown scrollbar's x = panel width - this (16 px bar + 2 px border), right of the list (x 2, panel width - 20). */
+    const val SCROLLBAR_RIGHT = 18
+
     /**
      * [AllSettingsData.DROPDOWN_SCRIPT](holder 0, mid 1, click 2, panel 3, close 4, settings 5, list 6, scrollbar 7, options 8); locals
      * x 9, y 10, w 11, h 12, listH 13 (OSRS setting_show_dropdown): the panel as wide as the box ([click], inside [mid] when that is
@@ -672,6 +675,8 @@ object AllSettingsInterfaceImportTool {
         c.push(0).push(0).load(6).op(IF_SETSCROLLSIZE)
         c.push(1).load(7).op(IF_SETHIDE).goto("show")
         c.label("scroll").push(0).load(13).load(6).op(IF_SETSCROLLSIZE)
+        // SETTINGS-KEYBIND-DROPDOWN-1812: the scrollbar sits at the panel's right edge (OSRS setting_show_dropdown), not over the text.
+        c.load(11).push(SCROLLBAR_RIGHT).op(SUB).push(2).push(0).push(0).load(7).op(IF_SETPOSITION)
         c.push(0).load(7).op(IF_SETHIDE)
         c.load(7).load(6).gosub(SCROLLBAR_SCRIPT)
         c.label("show").push(0).load(4).op(IF_SETHIDE)
