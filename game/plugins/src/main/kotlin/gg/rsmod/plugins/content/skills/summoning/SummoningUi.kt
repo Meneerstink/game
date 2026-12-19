@@ -436,7 +436,7 @@ object SummoningUi {
         // animation alone for exactly this value, so the server's animation below is the only one a pet's head gets.
         player.setVarbit(SummoningChatheadAnimations.SELECTOR_VARBIT, selector ?: SummoningChatheadAnimations.NO_SELECTOR)
         // Scurry's chathead includes the other two rats, normally separated by an unsupported skeletal animation.
-        if (Pets.baseNpc(npcId) == SCURRY_NPC) {
+        if (showsFollowerModel(npcId)) {
             showScurryModel(player, npcId)
             player.world.queue {
                 repeat(2) {
@@ -467,6 +467,13 @@ object SummoningUi {
     }
 
     private const val SCURRY_NPC = 14651
+
+    /**
+     * FOLLOWER-DETAILS-TAB/06: Scurry's OSRS chathead (model 50157) holds Scurry, Chewy and Nibbles; OSRS splits them with a skeletal
+     * animation this client cannot play, so the tab showed three rat heads on top of each other. Scurry (and its variants) shows
+     * its follower model instead.
+     */
+    internal fun showsFollowerModel(npcId: Int) = Pets.baseNpc(npcId) == SCURRY_NPC
 
     private fun showScurryModel(player: Player, npcId: Int) {
         val surface = NpcChatheadFit.PANEL
