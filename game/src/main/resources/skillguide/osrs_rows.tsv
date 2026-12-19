@@ -2,7 +2,7 @@
 1	Special	30	1391	Battlestaves	1	0
 1	Special	30	9747	Bryophyta's staff	0	1
 1	Special	40	9747	Barronite mace	0	1
-1	Special	40	9747	Ivandis Flail	1	1
+1	Special	40	13143	Ivandis Flail	1	0
 1	Special	50	9747	Blisterwood	1	1
 1	Special	50	9747	Bone mace	1	1
 1	Special	50	22971	Ancient sceptre	1	0
@@ -375,37 +375,37 @@
 8	Other	70	22733	Bow of Faerdhinen	1	0
 8	Other	99	9771	Skillcape<br>See Cap'n Izzy No-Beard in the Brimhaven Agility Arena	1	0
 9	Potions	15	592	Serum 207<br>Tarromin & ashes	1	0
-9	Potions	22	9774	Compost potion<br>Harralander & volcanic ash	1	1
+9	Potions	22	6470	Compost potion<br>Harralander & volcanic ash	1	0
 9	Potions	38	9774	Moonlight Potion<br>Vial of water & moonlight grub paste	1	1
 9	Potions	49	9774	Anti-odour salt<br>Unprocessed elkhorn coral & crab paste	1	1
-9	Potions	54	9774	Goading potion<br>Harralander & aldarium	1	1
+9	Potions	54	23356	Goading potion<br>Harralander & aldarium	1	0
 9	Potions	55	9774	Irit tar<br>Irit leaf & swamp tar	1	1
-9	Potions	56	9774	Haemostatic dressing<br>Elkhorn coral, squid paste & cotton yarn	1	1
-9	Potions	58	9774	Prayer regeneration potion<br>Huasca & aldarium	1	1
-9	Potions	62	9774	Super fishing potion<br>Pillar coral & haddock eye	1	1
-9	Potions	66	9774	Extreme energy potion<br>Super energy potion & yellow fin	1	1
-9	Potions	67	9774	Super hunter potion<br>Pillar coral & crab paste	1	1
+9	Potions	56	23380	Haemostatic dressing<br>Elkhorn coral, squid paste & cotton yarn	1	0
+9	Potions	58	23340	Prayer regeneration potion<br>Huasca & aldarium	1	0
+9	Potions	62	23364	Super fishing potion<br>Pillar coral & haddock eye	1	0
+9	Potions	66	23291	Extreme energy potion<br>Super energy potion & yellow fin	1	0
+9	Potions	67	23372	Super hunter potion<br>Pillar coral & crab paste	1	0
 9	Potions	69	241	Anti-firebreath potion<br>Lantadyme & ground blue dragon scale	1	0
-9	Potions	70	9774	Divine super attack potion<br>Crystal dust & super attack potion	1	1
-9	Potions	70	9774	Divine super strength potion<br>Crystal dust & super strength potion	1	1
-9	Potions	70	9774	Divine super defence potion<br>Crystal dust & super defence potion	1	1
-9	Potions	74	9774	Divine ranging potion<br>Crystal dust & ranging potion	1	1
+9	Potions	70	23175	Divine super attack potion<br>Crystal dust & super attack potion	1	0
+9	Potions	70	23183	Divine super strength potion<br>Crystal dust & super strength potion	1	0
+9	Potions	70	23191	Divine super defence potion<br>Crystal dust & super defence potion	1	0
+9	Potions	74	23199	Divine ranging potion<br>Crystal dust & ranging potion	1	0
 9	Potions	77	3961	Stamina potion<br>Amylase & super energy potion	1	0
-9	Potions	78	9774	Divine magic potion<br>Crystal dust & magic potion	1	1
+9	Potions	78	23207	Divine magic potion<br>Crystal dust & magic potion	1	0
 9	Potions	80	245	Bastion potion<br>Cadantine & wine of Zamorak mixed in a vial of blood	1	0
 9	Potions	80	3138	Battlemage potion<br>Cadantine & potato cactus mixed in a vial of blood	1	0
-9	Potions	81	9774	Surge potion<br>Torstol & demonic tallow	1	1
+9	Potions	81	23348	Surge potion<br>Torstol & demonic tallow	1	0
 9	Potions	84	3256	Extended antifire potion<br>Antifire potion & lava scale shards	1	0
-9	Potions	85	9774	Ancient brew<br>Dwarf weed & nihil dust	1	1
-9	Potions	85	9774	Extended stamina potion<br>Stamina potion & marlin scales	1	1
-9	Potions	86	9774	Divine bastion potion<br>Crystal dust & bastion potion	1	1
-9	Potions	86	9774	Divine battlemage potion<br>Crystal dust & battlemage potion	1	1
+9	Potions	85	23304	Ancient brew<br>Dwarf weed & nihil dust	1	0
+9	Potions	85	23283	Extended stamina potion<br>Stamina potion & marlin scales	1	0
+9	Potions	86	23239	Divine bastion potion<br>Crystal dust & bastion potion	1	0
+9	Potions	86	23231	Divine battlemage potion<br>Crystal dust & battlemage potion	1	0
 9	Potions	87	3997	Anti-venom<br>Antidote++ & Zulrah's scales	1	0
 9	Potions	88	24736	Menaphite remedy<br>Dwarf weed & lily of the sands	1	0
-9	Potions	89	9774	Armadyl brew<br>Umbral coral & rainbow crab paste	1	1
+9	Potions	89	23324	Armadyl brew<br>Umbral coral & rainbow crab paste	1	0
 9	Potions	91	23026	Forgotten brew<br>Ancient brew & ancient essence	1	0
-9	Potions	94	9774	Extended anti-venom+<br>Anti-venom+ & araxyte venom sack	1	1
-9	Potions	97	9774	Divine super combat potion<br>Crystal dust & super combat potion	1	1
+9	Potions	94	23263	Extended anti-venom+<br>Anti-venom+ & araxyte venom sack	1	0
+9	Potions	97	23167	Divine super combat potion<br>Crystal dust & super combat potion	1	0
 9	Potions	98	3256	Extended super antifires<br>Super antifire potion & lava scale shards	1	0
 9	Herbs	58	9774	Huasca	1	1
 9	Barbarian potions	86	23279	Stamina mix	1	0
@@ -1159,3 +1159,395 @@
 23	Other	75	24785	Chambers of Xeric - Murng bat	1	0
 23	Other	90	24787	Chambers of Xeric - Psykk bat	1	0
 23	Other	99	24787	Chambers of Xeric - Barehanded bat-catching	1	0
+6	Armour	75	22341	Necklace of anguish	1	0
+6	Armour	75	22346	Amulet of torture	1	0
+6	Armour	75	22351	Tormented bracelet	1	0
+4	Armour	75	22389	Imbued Saradomin cape	1	0
+4	Armour	75	22390	Imbued Guthix cape	1	0
+4	Armour	75	22391	Imbued Zamorak cape	1	0
+6	Armour	75	22406	Ring of suffering (i)	1	0
+3	Crossbows	64	22440	Opal dragon bolts	1	0
+3	Crossbows	64	22445	Jade dragon bolts	1	0
+3	Crossbows	64	22450	Pearl dragon bolts	1	0
+3	Crossbows	64	22455	Topaz dragon bolts	1	0
+3	Crossbows	64	22460	Sapphire dragon bolts	1	0
+3	Crossbows	64	22465	Emerald dragon bolts	1	0
+3	Crossbows	64	22470	Ruby dragon bolts	1	0
+3	Crossbows	64	22475	Diamond dragon bolts	1	0
+3	Crossbows	64	22480	Dragonstone dragon bolts	1	0
+3	Crossbows	64	22485	Onyx dragon bolts	1	0
+19	Other	3	22550	Javelin shaft	1	0
+3	Armour	75	22664	Blessed Dizana's quiver	1	0
+1	Special	75	22685	Ancient godsword	1	0
+1	Special	70	22689	Abyssal dagger	1	0
+4	Weapons	75	22700	Trident	1	0
+4	Weapons	78	22703	Toxic trident	1	0
+4	Weapons	40	22731	Mystic smoke staff<br>(with 40 Attack)	1	0
+1	Special	40	22731	Mystic smoke staff<br>(with 40 Magic)	1	0
+1	Special	75	22761	Toxic staff<br>(with 75 Magic)	1	0
+4	Weapons	75	22761	Toxic staff<br>(with 75 Attack)	1	0
+3	Bows	50	22851	Seeking broad arrows	1	0
+4	Armour	50	22852	Light infinity hat<br>(with 25 Defence)	1	0
+5	Magic	25	22852	Light infinity hat<br>(with 50 Magic)	1	0
+4	Armour	50	22853	Light infinity top<br>(with 25 Defence)	1	0
+5	Magic	25	22853	Light infinity top<br>(with 50 Magic)	1	0
+4	Armour	50	22854	Light infinity bottoms<br>(with 25 Defence)	1	0
+5	Magic	25	22854	Light infinity bottoms<br>(with 50 Magic)	1	0
+4	Armour	50	22855	Dark infinity hat<br>(with 25 Defence)	1	0
+5	Magic	25	22855	Dark infinity hat<br>(with 50 Magic)	1	0
+4	Armour	50	22856	Dark infinity top<br>(with 25 Defence)	1	0
+5	Magic	25	22856	Dark infinity top<br>(with 50 Magic)	1	0
+4	Armour	50	22857	Dark infinity bottoms<br>(with 25 Defence)	1	0
+5	Magic	25	22857	Dark infinity bottoms<br>(with 50 Magic)	1	0
+4	Armour	75	22876	Ancestral hat<br>(with 65 Defence)	1	0
+5	Magic	65	22876	Ancestral hat<br>(with 75 Magic)	1	0
+4	Armour	75	22880	Ancestral robe bottom<br>(with 65 Defence)	1	0
+5	Magic	65	22880	Ancestral robe bottom<br>(with 75 Magic)	1	0
+5	Equipment	60	22886	Malediction ward	1	0
+5	Equipment	60	22904	Odium ward	1	0
+4	Weapons	75	22974	Blood ancient sceptre<br>(with 60 Strength and 50 Attack)	1	0
+2	Weaponry	60	22974	Blood ancient sceptre<br>(with 75 Magic and 50 Attack)	1	0
+1	Special	50	22974	Blood ancient sceptre<br>(with 75 Magic and 60 Strength)	1	0
+4	Weapons	75	22975	Ice ancient sceptre<br>(with 60 Strength and 50 Attack)	1	0
+2	Weaponry	60	22975	Ice ancient sceptre<br>(with 75 Magic and 50 Attack)	1	0
+1	Special	50	22975	Ice ancient sceptre<br>(with 75 Magic and 60 Strength)	1	0
+4	Weapons	75	22977	Shadow ancient sceptre<br>(with 60 Strength and 50 Attack)	1	0
+2	Weaponry	60	22977	Shadow ancient sceptre<br>(with 75 Magic and 50 Attack)	1	0
+1	Special	50	22977	Shadow ancient sceptre<br>(with 75 Magic and 60 Strength)	1	0
+3	Thrown	75	23035	Blazing blowpipe	1	0
+4	Weapons	82	23083	Harmonised Nightmare staff<br>(with 50 Hitpoints)	1	0
+6	Armour	50	23083	Harmonised Nightmare staff<br>(with 82 Magic)	1	0
+4	Weapons	82	23084	Volatile Nightmare staff<br>(with 50 Hitpoints)	1	0
+6	Armour	50	23084	Volatile Nightmare staff<br>(with 82 Magic)	1	0
+4	Weapons	82	23085	Eldritch Nightmare staff<br>(with 50 Hitpoints)	1	0
+6	Armour	50	23085	Eldritch Nightmare staff<br>(with 82 Magic)	1	0
+5	Magic	50	23096	Blue moon chestplate<br>(with 75 Magic)	1	0
+4	Armour	75	23096	Blue moon chestplate<br>(with 50 Defence)	1	0
+5	Magic	50	23097	Blue moon tassets<br>(with 75 Magic)	1	0
+4	Armour	75	23097	Blue moon tassets<br>(with 50 Defence)	1	0
+5	Equipment	50	23099	Blood moon chestplate<br>(with 75 Strength)	1	0
+2	Armour	75	23099	Blood moon chestplate<br>(with 50 Defence)	1	0
+5	Equipment	50	23100	Blood moon tassets<br>(with 75 Strength)	1	0
+2	Armour	75	23100	Blood moon tassets<br>(with 50 Defence)	1	0
+5	Magic	50	23104	Blue moon helm<br>(with 75 Magic)	1	0
+4	Armour	75	23104	Blue moon helm<br>(with 50 Defence)	1	0
+5	Equipment	50	23107	Blood moon helm<br>(with 75 Strength)	1	0
+2	Armour	75	23107	Blood moon helm<br>(with 50 Defence)	1	0
+9	Potions	56	23388	Haemostatic poultice	1	0
+7	Equipment	65	23422	3rd Age cloak	1	0
+7	Equipment	65	23424	3rd Age druidic robe bottoms	1	0
+5	Equipment	65	23426	3rd Age plateskirt	1	0
+5	Equipment	40	23450	Black d'hide body (g)<br>(with 70 Ranged)	1	0
+3	Armour	70	23450	Black d'hide body (g)<br>(with 40 Defence)	1	0
+3	Armour	70	23454	Black d'hide chaps (g)	1	0
+5	Equipment	40	23486	Gilded boots	1	0
+5	Equipment	40	23488	Gilded chainbody	1	0
+3	Armour	40	23490	Gilded coif	1	0
+5	Equipment	40	23492	Gilded d'hide body<br>(with 40 Ranged)	1	0
+3	Armour	40	23492	Gilded d'hide body<br>(with 40 Defence)	1	0
+3	Armour	40	23494	Gilded d'hide chaps	1	0
+3	Armour	40	23496	Gilded d'hide vambraces	1	0
+5	Equipment	40	23498	Gilded med helm	1	0
+5	Equipment	40	23500	Gilded sq shield	1	0
+1	Special	40	23622	Gilded scimitar	1	0
+1	Special	40	23624	Gilded 2h sword	1	0
+1	Special	40	23626	Gilded spear	1	0
+1	Special	40	23628	Gilded hasta	1	0
+1	Special	40	23636	Katana	1	0
+9	Potions	98	23717	Extended super antifire	1	0
+1	Special	30	23749	Smoke battlestaff<br>(with 30 Magic)	1	0
+4	Weapons	30	23749	Smoke battlestaff<br>(with 30 Attack)	1	0
+1	Special	30	23751	Mist battlestaff<br>(with 30 Magic)	1	0
+4	Weapons	30	23751	Mist battlestaff<br>(with 30 Attack)	1	0
+1	Special	40	23753	Mystic mist staff<br>(with 40 Magic)	1	0
+4	Weapons	40	23753	Mystic mist staff<br>(with 40 Attack)	1	0
+1	Special	30	23755	Dust battlestaff<br>(with 30 Magic)	1	0
+4	Weapons	30	23755	Dust battlestaff<br>(with 30 Attack)	1	0
+1	Special	40	23757	Mystic dust staff<br>(with 40 Magic)	1	0
+4	Weapons	40	23757	Mystic dust staff<br>(with 40 Attack)	1	0
+1	Special	70	23784	Frozen abyssal whip	1	0
+1	Special	70	23785	Volcanic abyssal whip	1	0
+4	Armour	75	24749	Imbued ancient cape	1	0
+1	Special	65	24958	Corrupted voidwaker	1	0
+1	Special	40	24960	Corrupted dragon claws	1	0
+1	Special	65	24962	Corrupted armadyl godsword	1	0
+3	Bows	70	24964	Corrupted twisted bow	1	0
+1	Special	60	24966	Corrupted scythe of vitur<br>(with 70 Strength)	1	0
+2	Weaponry	70	24966	Corrupted scythe of vitur<br>(with 60 Attack)	1	0
+4	Weapons	75	24969	Corrupted tumeken's shadow	1	0
+3	Bows	50	24976	Corrupted dark bow	1	0
+4	Weapons	50	24978	Corrupted Volatile Nightmare staff<br>(with 20 Hitpoints)	1	0
+6	Armour	20	24978	Corrupted Volatile Nightmare staff<br>(with 50 Magic)	1	0
+1	Special	60	25010	Thunder khopesh	1	0
+3	Armour	70	25240	Ancient bracers	1	0
+3	Armour	70	25242	Ancient d'hide body<br>(with 40 Defence)	1	0
+5	Equipment	40	25242	Ancient d'hide body<br>(with 70 Ranged)	1	0
+3	Crossbows	80	25662	Diamond ascension bolts	1	0
+3	Crossbows	80	25672	Onyx ascension bolts	1	0
+1	Special	60	25723	The dogsword	1	0
+3	Armour	30	25763	Decorative armour	1	0
+11	Jewellery	45	25871	Topaz amulet	1	0
+1	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+1	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+2	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+3	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+4	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+5	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+6	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+7	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+8	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+9	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+10	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+11	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+12	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+13	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+14	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+15	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+16	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+17	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+18	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+19	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+20	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+21	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+22	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+23	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	20767	Max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23814	Fire max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23818	Infernal max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23063	Assembler max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23071	Masori assembler max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23075	Dizana's max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23816	Accumulator max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23048	Imbued Saradomin max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23052	Imbued Guthix max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	23050	Imbued Zamorak max cape<br>(with 99 in every skill)	1	0
+24	Milestones	99	24746	Imbued ancient max cape<br>(with 99 in every skill)	1	0
