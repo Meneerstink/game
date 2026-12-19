@@ -646,15 +646,15 @@ object AllSettingsInterfaceImportTool {
         return c.encode(intArgs = 4, intLocals = 5)
     }
 
+    /** The dropdown scrollbar's x = panel width - this (16 px bar + 2 px border), right of the list (x 2, panel width - 20). */
+    const val SCROLLBAR_RIGHT = 18
+
     /**
      * [AllSettingsData.DROPDOWN_SCRIPT](holder 0, mid 1, click 2, panel 3, close 4, settings 5, list 6, scrollbar 7, options 8); locals
      * x 9, y 10, w 11, h 12, listH 13 (OSRS setting_show_dropdown): the panel as wide as the box ([click], inside [mid] when that is
      * not -1, inside [holder]), 20 px per option up to 120 px (+4) with the list scrolling past that, under the box - or above it when
      * it would leave the view - and the close layer over the visible part of the settings column.
      */
-    /** The dropdown scrollbar's x = panel width - this (16 px bar + 2 px border), right of the list (x 2, panel width - 20). */
-    const val SCROLLBAR_RIGHT = 18
-
     fun dropdownScript(): ByteArray {
         val c = Cs2()
         c.load(2).op(IF_GETX).store(9)
