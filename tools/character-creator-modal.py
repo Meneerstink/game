@@ -203,6 +203,8 @@ def build(base, output, logo=BRAND):
     panel(frame, (2, 296, 509, 331), "#8a9a9f", SOFT_EDGE, bottom=FOOTER, light="#9dabaf")
     panel(frame, (34, 302, 135, 323), "#b0bcc0", bottom="#9fabb0", light="#cbd4d7")
     panel(frame, (353, 302, 487, 323), "#ffc95a", "#6e5a2c", bottom="#fbb535", light="#ffe1a0")
+    # CHARCUST-TERUGKNOP-1812: Undo between Randomise and Enter (same grey button as Randomise)
+    panel(frame, (145, 302, 225, 323), "#b0bcc0", bottom="#9fabb0", light="#cbd4d7")
     draw.rectangle((0, 0, 511, 333), outline="#43545c")
     draw.line((1, 1, 510, 1), fill="#9eadb1")
     draw.line((15, 137, 152, 137), fill=EDGE)
@@ -227,6 +229,7 @@ def build(base, output, logo=BRAND):
 
     bevel((34, 302, 135, 323), "#d6dee0", "#7f8e93")
     bevel((353, 302, 487, 323), "#ffe7b0", "#c98a1a")
+    bevel((145, 302, 225, 323), "#d6dee0", "#7f8e93")
     for x0, y0, x1, y1 in ((8, 53, 159, 290), (165, 53, 336, 290), (342, 53, 504, 290)):
         draw.line((x0 + 3, y1 - 1, x1 - 3, y1 - 1), fill="#8b9aa0")
         draw.line((x1 - 1, y0 + 3, x1 - 1, y1 - 3), fill="#8b9aa0")
@@ -454,8 +457,9 @@ def build(base, output, logo=BRAND):
     hide(1293)
     place(1294, 348, 263, 151, 12, font="p11", ax=1, col=INK[1:], shadow=0)
     place(1295, 348, 274, 151, 12, font="p11", ax=1, col=INK[1:], shadow=0)
-    hide(1296)
-    hide(1297)
+    # CHARCUST-TERUGKNOP-1812: the unused list info lines become the Undo button (CharacterCreatorUi.UNDO_TEXT / CLICK_UNDO)
+    place(1296, 145, 307, 81, 14, parent=2, hidden=False, font="p11", text="Undo", col=INK[1:], ax=1, ay=0, shadow=0)
+    place(1297, 145, 302, 81, 22, "layer", parent=2, hidden=False, ops="Undo")
     place(1387, 353, 305, 135, 16, text="Enter 78 Deadman", col=INK[1:], shadow=0)
     place(1388, 353, 301, 135, 12, font="p11", col=INK[1:], shadow=0)
     place(1389, 353, 311, 135, 12, font="p11", col=INK[1:], shadow=0)

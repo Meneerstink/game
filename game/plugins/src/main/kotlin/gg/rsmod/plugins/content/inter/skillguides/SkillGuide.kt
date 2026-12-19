@@ -36,3 +36,11 @@ enum class SkillGuide(
         val values = enumValues<SkillGuide>()
     }
 }
+
+/** The skill guide window (667 interface 499). */
+object SkillGuideWindow {
+    const val INTERFACE = 499
+
+    /** STATS-MORE-INFO-1812 (eigenaar 18-12): 'More Info' (op 'Go to') opened the RuneScape website; OSRS has no such button. */
+    const val MORE_INFO = 28
+}
