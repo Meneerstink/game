@@ -1,0 +1,559 @@
+# skill	tab	label (first string of the row, exact) - SKILLGIDS-RONDE2-1912, owner 19-12: items 1-10 + check groups A+B (tmp/skillgids/r3/groups.py)
+Agility	Courses	High-level Agility arena obstacles
+Agility	Courses	Low-level Agility arena obstacles
+Agility	Courses	Medium-level Agility arena obstacles
+Agility	Other	Members: Skillcape<br>See Cap'n Izzy No-Beard in the Brimhaven Agility Arena
+Agility	Other	Members: access to the Livid Farm (with 70 Magic, 60 Crafting, 60 Farming, 50 Construction and Lunar Diplomacy)
+Attack	Barrows	Members: Akrisae's war mace
+Attack	Dragon	Corrupt dragon battleaxe
+Attack	Dragon	Corrupt dragon dagger
+Attack	Dragon	Corrupt dragon longsword
+Attack	Dragon	Corrupt dragon mace
+Attack	Dragon	Corrupt dragon scimitar
+Attack	Dragon	Corrupt dragon spear
+Attack	Minigames	Members: Stealing Creation - class 1 dagger
+Attack	Minigames	Members: Stealing Creation - class 1 scimitar
+Attack	Minigames	Members: Stealing Creation - class 1 warhammer
+Attack	Minigames	Members: Stealing Creation - class 2 dagger
+Attack	Minigames	Members: Stealing Creation - class 2 scimitar
+Attack	Minigames	Members: Stealing Creation - class 2 warhammer
+Attack	Minigames	Members: Stealing Creation - class 3 dagger
+Attack	Minigames	Members: Stealing Creation - class 3 scimitar
+Attack	Minigames	Members: Stealing Creation - class 3 warhammer
+Attack	Minigames	Members: Stealing Creation - class 4 dagger
+Attack	Minigames	Members: Stealing Creation - class 4 scimitar
+Attack	Minigames	Members: Stealing Creation - class 4 warhammer
+Attack	Minigames	Members: Stealing Creation - class 5 dagger
+Attack	Minigames	Members: Stealing Creation - class 5 scimitar
+Attack	Minigames	Members: Stealing Creation - class 5 warhammer
+Attack	Special	Members: Blood ancient sceptre<br>(with 75 Magic and 60 Strength)
+Attack	Special	Members: Corrupt Statius's warhammer
+Attack	Special	Members: Corrupt Vesta's longsword
+Attack	Special	Members: Corrupt Vesta's spear
+Attack	Special	Members: Corrupt Zuriel's staff
+Attack	Special	Members: Ice ancient sceptre<br>(with 75 Magic and 60 Strength)
+Attack	Special	Members: Penance master trident (with 70 Magic)
+Attack	Special	Members: Sacred clay sword
+Attack	Special	Members: Shadow ancient sceptre<br>(with 75 Magic and 60 Strength)
+Construction	Minigames	Members: access to the Livid Farm (with 70 Magic, 60 Agility, 60 Crafting, 60 Farming and Lunar Diplomacy)
+Construction	Minigames	Stealing Creation - class 1 barriers
+Construction	Minigames	Stealing Creation - class 2 barriers
+Construction	Minigames	Stealing Creation - class 3 barriers
+Construction	Minigames	Stealing Creation - class 4 barriers
+Construction	Minigames	Stealing Creation - class 5 barriers
+Cooking	Minigames	Members: Stealing Creation - class 1 food
+Cooking	Minigames	Members: Stealing Creation - class 2 food
+Cooking	Minigames	Members: Stealing Creation - class 3 food
+Cooking	Minigames	Members: Stealing Creation - class 4 food
+Cooking	Minigames	Members: Stealing Creation - class 5 food
+Crafting	Minigames	Members: Phoenix lair - funeral pyre
+Crafting	Minigames	Members: Stealing Creation - class 1 butterfly net
+Crafting	Minigames	Members: Stealing Creation - class 1 chaps
+Crafting	Minigames	Members: Stealing Creation - class 1 coif
+Crafting	Minigames	Members: Stealing Creation - class 1 harpoon
+Crafting	Minigames	Members: Stealing Creation - class 1 hat
+Crafting	Minigames	Members: Stealing Creation - class 1 leather body
+Crafting	Minigames	Members: Stealing Creation - class 1 robe bottom
+Crafting	Minigames	Members: Stealing Creation - class 1 robe top
+Crafting	Minigames	Members: Stealing Creation - class 1 staff
+Crafting	Minigames	Members: Stealing Creation - class 2 butterfly net
+Crafting	Minigames	Members: Stealing Creation - class 2 chaps
+Crafting	Minigames	Members: Stealing Creation - class 2 coif
+Crafting	Minigames	Members: Stealing Creation - class 2 harpoon
+Crafting	Minigames	Members: Stealing Creation - class 2 hat
+Crafting	Minigames	Members: Stealing Creation - class 2 leather body
+Crafting	Minigames	Members: Stealing Creation - class 2 robe bottom
+Crafting	Minigames	Members: Stealing Creation - class 2 robe top
+Crafting	Minigames	Members: Stealing Creation - class 2 staff
+Crafting	Minigames	Members: Stealing Creation - class 3 butterfly net
+Crafting	Minigames	Members: Stealing Creation - class 3 chaps
+Crafting	Minigames	Members: Stealing Creation - class 3 coif
+Crafting	Minigames	Members: Stealing Creation - class 3 harpoon
+Crafting	Minigames	Members: Stealing Creation - class 3 hat
+Crafting	Minigames	Members: Stealing Creation - class 3 leather body
+Crafting	Minigames	Members: Stealing Creation - class 3 robe bottom
+Crafting	Minigames	Members: Stealing Creation - class 3 robe top
+Crafting	Minigames	Members: Stealing Creation - class 3 staff
+Crafting	Minigames	Members: Stealing Creation - class 4 butterfly net
+Crafting	Minigames	Members: Stealing Creation - class 4 chaps
+Crafting	Minigames	Members: Stealing Creation - class 4 coif
+Crafting	Minigames	Members: Stealing Creation - class 4 harpoon
+Crafting	Minigames	Members: Stealing Creation - class 4 hat
+Crafting	Minigames	Members: Stealing Creation - class 4 leather body
+Crafting	Minigames	Members: Stealing Creation - class 4 robe bottom
+Crafting	Minigames	Members: Stealing Creation - class 4 robe top
+Crafting	Minigames	Members: Stealing Creation - class 4 staff
+Crafting	Minigames	Members: Stealing Creation - class 5 butterfly net
+Crafting	Minigames	Members: Stealing Creation - class 5 chaps
+Crafting	Minigames	Members: Stealing Creation - class 5 coif
+Crafting	Minigames	Members: Stealing Creation - class 5 harpoon
+Crafting	Minigames	Members: Stealing Creation - class 5 hat
+Crafting	Minigames	Members: Stealing Creation - class 5 leather body
+Crafting	Minigames	Members: Stealing Creation - class 5 robe bottom
+Crafting	Minigames	Members: Stealing Creation - class 5 robe top
+Crafting	Minigames	Members: Stealing Creation - class 5 staff
+Crafting	Other	Members: access to the Livid Farm (with 70 Magic, 60 Agility, 60 Farming, 50 Construction and Lunar Diplomacy)
+Defence	Barrows	Members: Akrisae's hood
+Defence	Barrows	Members: Akrisae's robe skirt
+Defence	Barrows	Members: Akrisae's robe top
+Defence	Dragon	Corrupt dragon chainbody
+Defence	Dragon	Corrupt dragon medium helm
+Defence	Dragon	Corrupt dragon platelegs
+Defence	Dragon	Corrupt dragon plateskirt
+Defence	Dragon	Corrupt dragon square shield
+Defence	Equipment	Members: Agile legs
+Defence	Equipment	Members: Agile top
+Defence	Equipment	Members: Corrupt Morrigan's coif
+Defence	Equipment	Members: Corrupt Morrigan's leather body
+Defence	Equipment	Members: Corrupt Morrigan's leather chaps
+Defence	Equipment	Members: Corrupt Statius's full helm
+Defence	Equipment	Members: Corrupt Statius's platebody
+Defence	Equipment	Members: Corrupt Statius's platelegs
+Defence	Equipment	Members: Corrupt Vesta's chainbody
+Defence	Equipment	Members: Corrupt Vesta's plateskirt
+Defence	Equipment	Members: Fighter hat
+Defence	Equipment	Members: Healer hat
+Defence	Equipment	Members: Penance gloves
+Defence	Equipment	Members: Penance skirt
+Defence	Equipment	Members: Pernix body
+Defence	Equipment	Members: Pernix chaps
+Defence	Equipment	Members: Pernix cowl
+Defence	Equipment	Members: Ranger hat
+Defence	Equipment	Members: Runner boots
+Defence	Equipment	Members: Runner hat
+Defence	Equipment	Members: Sacred Clay Shield
+Defence	Equipment	Members: Sacred clay body
+Defence	Equipment	Members: Sacred clay chaps
+Defence	Equipment	Members: Sacred clay coif
+Defence	Equipment	Members: Sacred clay helmet
+Defence	Equipment	Members: Sacred clay platebody
+Defence	Equipment	Members: Sacred clay platelegs
+Defence	Magic	Druidic mage bottom
+Defence	Magic	Druidic mage hood
+Defence	Magic	Druidic mage top
+Defence	Magic	Members: Body equipment (after Elemental Workshop III and with 33 Smithing)
+Defence	Magic	Members: Chaos body
+Defence	Magic	Members: Chaos boots
+Defence	Magic	Members: Chaos gloves
+Defence	Magic	Members: Chaos helmet
+Defence	Magic	Members: Chaos shield
+Defence	Magic	Members: Corrupt Zuriel's hood
+Defence	Magic	Members: Corrupt Zuriel's robe bottom
+Defence	Magic	Members: Corrupt Zuriel's robe top
+Defence	Magic	Members: Cosmic body
+Defence	Magic	Members: Cosmic boots
+Defence	Magic	Members: Cosmic gloves
+Defence	Magic	Members: Cosmic helmet
+Defence	Magic	Members: Cosmic shield
+Defence	Magic	Members: Elemental equipment
+Defence	Magic	Members: Mind equipment
+Defence	Magic	Members: Sacred clay hat
+Defence	Magic	Members: Sacred clay robe bottom
+Defence	Magic	Members: Sacred clay robe top
+Defence	Magic	Members: Virtus mask
+Defence	Magic	Members: Virtus robe legs
+Defence	Magic	Members: Virtus robe top
+Defence	Minigames	Members: Battle-mage boots
+Defence	Minigames	Members: Battle-mage gloves
+Defence	Minigames	Members: Battle-mage helm
+Defence	Minigames	Members: Battle-mage legs
+Defence	Minigames	Members: Battle-mage robe
+Defence	Minigames	Members: Stealing Creation - class 1 helmet
+Defence	Minigames	Members: Stealing Creation - class 1 platebody
+Defence	Minigames	Members: Stealing Creation - class 1 platelegs
+Defence	Minigames	Members: Stealing Creation - class 2 helmet
+Defence	Minigames	Members: Stealing Creation - class 2 platebody
+Defence	Minigames	Members: Stealing Creation - class 2 platelegs
+Defence	Minigames	Members: Stealing Creation - class 3 helmet
+Defence	Minigames	Members: Stealing Creation - class 3 platebody
+Defence	Minigames	Members: Stealing Creation - class 3 platelegs
+Defence	Minigames	Members: Stealing Creation - class 4 helmet
+Defence	Minigames	Members: Stealing Creation - class 4 platebody
+Defence	Minigames	Members: Stealing Creation - class 4 platelegs
+Defence	Minigames	Members: Stealing Creation - class 5 helmet
+Defence	Minigames	Members: Stealing Creation - class 5 platebody
+Defence	Minigames	Members: Stealing Creation - class 5 platelegs
+Defence	Minigames	Members: Trickster boots
+Defence	Minigames	Members: Trickster gloves
+Defence	Minigames	Members: Trickster hood
+Defence	Minigames	Members: Trickster legs
+Defence	Minigames	Members: Trickster robe
+Defence	Minigames	Members: Vanguard body
+Defence	Minigames	Members: Vanguard boots
+Defence	Minigames	Members: Vanguard gloves
+Defence	Minigames	Members: Vanguard helm
+Defence	Minigames	Members: Vanguard legs
+Farming	Minigames	Members: Bologano fruit
+Farming	Minigames	Members: Golovanova fruit
+Farming	Minigames	Members: Logavano fruit
+Farming	Minigames	Nurture basic evil tree saplings
+Farming	Minigames	Nurture elder evil tree saplings
+Farming	Minigames	Nurture evil magic tree saplings
+Farming	Minigames	Nurture evil maple tree saplings
+Farming	Minigames	Nurture evil oak tree saplings
+Farming	Minigames	Nurture evil willow tree saplings
+Farming	Minigames	Nurture evil yew tree saplings
+Farming	Minigames	Vinesweeper
+Farming	Other	Members: access to the Livid Farm (with 70 Magic, 60 Agility, 60 Crafting, 50 Construction and Lunar Diplomacy)
+Firemaking	Beacons	Members: Beacon east of Death Plateau
+Firemaking	Beacons	Members: Beacon near Burthorpe
+Firemaking	Beacons	Members: Beacon near Edgeville
+Firemaking	Beacons	Members: Beacon near Goblin Village
+Firemaking	Beacons	Members: Beacon near small temple in the Wilderness
+Firemaking	Beacons	Members: Beacon near the Grand Exchange
+Firemaking	Beacons	Members: Beacon near the Jolly Boar
+Firemaking	Beacons	Members: Beacon near the Monastery
+Firemaking	Beacons	Members: Beacon near the Rag and Bone Man
+Firemaking	Beacons	Members: Beacon near the River Salve
+Firemaking	Beacons	Members: Beacon near the Trollheim shortcut
+Firemaking	Beacons	Members: Beacon near the entrance to the God Wars Dungeon
+Firemaking	Beacons	Members: Beacon north of Varrock Palace
+Firemaking	Beacons	Members: Beacon on the Frozen Waste Plateau
+Firemaking	Equipment	Members: Flame Gloves
+Firemaking	Equipment	Members: Ring of Fire
+Firemaking	Minigames	Members: Burn basic evil tree
+Firemaking	Minigames	Members: Burn elder evil tree
+Firemaking	Minigames	Members: Burn evil magic tree
+Firemaking	Minigames	Members: Burn evil maple tree
+Firemaking	Minigames	Members: Burn evil oak tree
+Firemaking	Minigames	Members: Burn evil willow tree
+Firemaking	Minigames	Members: Burn evil yew tree
+Firemaking	Minigames	Members: Phoenix Lair - funeral pyre
+Fishing	Catches	Members: Manta ray - Fishing Trawler
+Fishing	Catches	Members: Sea turtle - Fishing Trawler
+Fishing	Catches	Members: Tiger shark - Fishing Trawler
+Fishing	Minigames	Members: Stealing Creation - catch class 2 sacred clay
+Fishing	Minigames	Members: Stealing Creation - catch class 3 sacred clay
+Fishing	Minigames	Members: Stealing Creation - catch class 4 sacred clay
+Fishing	Minigames	Members: Stealing Creation - catch class 5 sacred clay
+Fishing	Minigames	Members: Stealing Creation - class 1 harpoon
+Fishing	Minigames	Members: Stealing Creation - class 2 harpoon
+Fishing	Minigames	Members: Stealing Creation - class 3 harpoon
+Fishing	Minigames	Members: Stealing Creation - class 4 harpoon
+Fishing	Minigames	Members: Stealing Creation - class 5 harpoon
+Fishing	Techniques	Members: Sacred clay harpoon
+Fishing	Techniques	Members: Shark gloves
+Fishing	Techniques	Members: Volatile harpoon
+Fishing	Techniques	Swordfish gloves
+Fletching	Minigames	Phoenix lair - ailanthus weaving ribbon
+Fletching	Minigames	Phoenix lair - cedar weaving ribbon
+Fletching	Minigames	Phoenix lair - cinnamon weaving ribbon
+Fletching	Minigames	Phoenix lair - mastic weaving ribbon
+Fletching	Minigames	Phoenix lair - sassafras weaving ribbon
+Fletching	Minigames	Stealing Creation - class 1 arrow
+Fletching	Minigames	Stealing Creation - class 1 bow
+Fletching	Minigames	Stealing Creation - class 2 arrow
+Fletching	Minigames	Stealing Creation - class 2 bow
+Fletching	Minigames	Stealing Creation - class 3 arrow
+Fletching	Minigames	Stealing Creation - class 3 bow
+Fletching	Minigames	Stealing Creation - class 4 arrow
+Fletching	Minigames	Stealing Creation - class 4 bow
+Fletching	Minigames	Stealing Creation - class 5 arrow
+Fletching	Minigames	Stealing Creation - class 5 bow
+Fletching	Other	Bolas
+Herblore	Equipment	Avantoe gloves
+Herblore	Equipment	Cadantine gloves
+Herblore	Equipment	Irit gloves
+Herblore	Equipment	Kwuarm gloves
+Herblore	Minigames	Stealing Creation - class 1 sacred clay
+Herblore	Minigames	Stealing Creation - class 2 sacred clay
+Herblore	Minigames	Stealing Creation - class 3 sacred clay
+Herblore	Minigames	Stealing Creation - class 4 sacred clay
+Herblore	Minigames	Stealing Creation - class 5 sacred clay
+Herblore	Potions	Extreme attack
+Herblore	Potions	Extreme defence
+Herblore	Potions	Extreme ranging
+Herblore	Potions	Extreme strength
+Herblore	Potions	Members: Divine bastion potion<br>Crystal dust & bastion potion
+Herblore	Potions	Members: Divine battlemage potion<br>Crystal dust & battlemage potion
+Herblore	Potions	Members: Divine magic potion<br>Crystal dust & magic potion
+Herblore	Potions	Members: Divine ranging potion<br>Crystal dust & ranging potion
+Herblore	Potions	Members: Divine super attack potion<br>Crystal dust & super attack potion
+Herblore	Potions	Members: Divine super combat potion<br>Crystal dust & super combat potion
+Herblore	Potions	Members: Divine super defence potion<br>Crystal dust & super defence potion
+Herblore	Potions	Members: Divine super strength potion<br>Crystal dust & super strength potion
+Herblore	Potions	Overload
+Herblore	Potions	Prayer renewal
+Herblore	Potions	Recover special
+Hitpoints	?	Members: Agile legs (with 35 Defence)
+Hitpoints	?	Members: Agile top (with 35 Defence)
+Hitpoints	?	Members: Pernix body
+Hitpoints	?	Members: Pernix chaps
+Hitpoints	?	Members: Pernix cowl
+Hitpoints	?	Members: Virtus mask
+Hitpoints	?	Members: Virtus robe legs
+Hitpoints	?	Members: Virtus robe top
+Hunter	Minigames	Stealing Creation - class 1 butterfly net
+Hunter	Minigames	Stealing Creation - class 2 butterfly net
+Hunter	Minigames	Stealing Creation - class 3 butterfly net
+Hunter	Minigames	Stealing Creation - class 4 butterfly net
+Hunter	Minigames	Stealing Creation - class 5 butterfly net
+Hunter	Minigames	Stealing Creation - net class 2 sacred clay
+Hunter	Minigames	Stealing Creation - net class 3 sacred clay
+Hunter	Minigames	Stealing Creation - net class 4 sacred clay
+Hunter	Minigames	Stealing Creation - net class 5 sacred clay
+Hunter	Traps	Sacred clay butterfly net
+Hunter	Traps	Volatile butterfly net
+Magic	Armour	Druidic mage bottom
+Magic	Armour	Druidic mage hood
+Magic	Armour	Druidic mage top
+Magic	Armour	Members: Akrisae's hood
+Magic	Armour	Members: Akrisae's robe skirt
+Magic	Armour	Members: Akrisae's robe top
+Magic	Armour	Members: Corrupt Zuriel's hood
+Magic	Armour	Members: Corrupt Zuriel's robe bottom
+Magic	Armour	Members: Corrupt Zuriel's robe top
+Magic	Armour	Members: Elemental mind equipment (After Elemental Workshop II and with level 30 Smithing)
+Magic	Armour	Members: Sacred clay hat
+Magic	Armour	Members: Sacred clay robe bottom
+Magic	Armour	Members: Sacred clay robe top
+Magic	Armour	Members: Virtus mask
+Magic	Armour	Members: Virtus robe legs
+Magic	Armour	Members: Virtus robe top
+Magic	Milestones	Members: access to the Livid Farm (with 60 Agility, 60 Crafting, 60 Farming, 50 Construction and Lunar Diplomacy)
+Magic	Minigames	Members: Battle-mage boots
+Magic	Minigames	Members: Battle-mage gloves
+Magic	Minigames	Members: Battle-mage helm
+Magic	Minigames	Members: Battle-mage legs
+Magic	Minigames	Members: Battle-mage robe
+Magic	Minigames	Members: Stealing Creation - class 1 hat
+Magic	Minigames	Members: Stealing Creation - class 1 robe bottom
+Magic	Minigames	Members: Stealing Creation - class 1 robe top
+Magic	Minigames	Members: Stealing Creation - class 1 staff
+Magic	Minigames	Members: Stealing Creation - class 2 hat
+Magic	Minigames	Members: Stealing Creation - class 2 robe bottom
+Magic	Minigames	Members: Stealing Creation - class 2 robe top
+Magic	Minigames	Members: Stealing Creation - class 2 staff
+Magic	Minigames	Members: Stealing Creation - class 3 hat
+Magic	Minigames	Members: Stealing Creation - class 3 robe bottom
+Magic	Minigames	Members: Stealing Creation - class 3 robe top
+Magic	Minigames	Members: Stealing Creation - class 3 staff
+Magic	Minigames	Members: Stealing Creation - class 4 hat
+Magic	Minigames	Members: Stealing Creation - class 4 robe bottom
+Magic	Minigames	Members: Stealing Creation - class 4 robe top
+Magic	Minigames	Members: Stealing Creation - class 4 staff
+Magic	Minigames	Members: Stealing Creation - class 5 hat
+Magic	Minigames	Members: Stealing Creation - class 5 robe bottom
+Magic	Minigames	Members: Stealing Creation - class 5 robe top
+Magic	Minigames	Members: Stealing Creation - class 5 staff
+Magic	Minigames	Members: Trickster boots
+Magic	Minigames	Members: Trickster gloves
+Magic	Minigames	Members: Trickster hood
+Magic	Minigames	Members: Trickster legs
+Magic	Minigames	Members: Trickster robe
+Magic	Weapons	Members: Akrisae's war mace
+Magic	Weapons	Members: Blood ancient sceptre<br>(with 60 Strength and 50 Attack)
+Magic	Weapons	Members: Corrupt Zuriel's staff
+Magic	Weapons	Members: Ice ancient sceptre<br>(with 60 Strength and 50 Attack)
+Magic	Weapons	Members: Penance Master Trident
+Magic	Weapons	Members: Penance Trident
+Magic	Weapons	Members: Sacred clay staff
+Magic	Weapons	Members: Shadow ancient sceptre<br>(with 60 Strength and 50 Attack)
+Mining	Equipment	Members: Sacred clay pickaxe
+Mining	Equipment	Members: Volatile pickaxe
+Mining	Minigames	Members: Stealing Creation - class 1 pickaxe
+Mining	Minigames	Members: Stealing Creation - class 2 pickaxe
+Mining	Minigames	Members: Stealing Creation - class 3 pickaxe
+Mining	Minigames	Members: Stealing Creation - class 4 pickaxe
+Mining	Minigames	Members: Stealing Creation - class 5 pickaxe
+Mining	Minigames	Members: Stealing Creation - mine class 2 sacred clay
+Mining	Minigames	Members: Stealing Creation - mine class 3 sacred clay
+Mining	Minigames	Members: Stealing Creation - mine class 4 sacred clay
+Mining	Minigames	Members: Stealing Creation - mine class 5 sacred clay
+Mining	Ores	Members: Elemental ore
+Mining	Ores	Members: Rubium geode
+Mining	Ores	Members: Rubium ore
+Mining	Ores	Members: Rubium splinters
+Prayer	Equipment	Members: Akrisae's hood
+Prayer	Equipment	Members: Akrisae's robe skirt
+Prayer	Equipment	Members: Akrisae's robe top
+Prayer	Equipment	Members: Akrisae's war mace
+Ranged	Armour	Members: Corrupt Morrigan's coif
+Ranged	Armour	Members: Corrupt Morrigan's leather body
+Ranged	Armour	Members: Corrupt Morrigan's leather chaps
+Ranged	Armour	Members: Penance skirt
+Ranged	Armour	Members: Pernix body
+Ranged	Armour	Members: Pernix chaps
+Ranged	Armour	Members: Pernix cowl
+Ranged	Armour	Members: Ranger boots
+Ranged	Armour	Members: Sacred clay body
+Ranged	Armour	Members: Sacred clay chaps
+Ranged	Armour	Members: Sacred clay coif
+Ranged	Bows	Members: Sacred clay bow
+Ranged	Bows	Members: Zaryte bow
+Ranged	Minigames	Members: Stealing Creation - class 1 bow
+Ranged	Minigames	Members: Stealing Creation - class 1 chaps
+Ranged	Minigames	Members: Stealing Creation - class 1 coif
+Ranged	Minigames	Members: Stealing Creation - class 1 leather body
+Ranged	Minigames	Members: Stealing Creation - class 2 bow
+Ranged	Minigames	Members: Stealing Creation - class 2 chaps
+Ranged	Minigames	Members: Stealing Creation - class 2 coif
+Ranged	Minigames	Members: Stealing Creation - class 2 leather body
+Ranged	Minigames	Members: Stealing Creation - class 3 bow
+Ranged	Minigames	Members: Stealing Creation - class 3 chaps
+Ranged	Minigames	Members: Stealing Creation - class 3 coif
+Ranged	Minigames	Members: Stealing Creation - class 3 leather body
+Ranged	Minigames	Members: Stealing Creation - class 4 bow
+Ranged	Minigames	Members: Stealing Creation - class 4 chaps
+Ranged	Minigames	Members: Stealing Creation - class 4 coif
+Ranged	Minigames	Members: Stealing Creation - class 4 leather body
+Ranged	Minigames	Members: Stealing Creation - class 5 bow
+Ranged	Minigames	Members: Stealing Creation - class 5 chaps
+Ranged	Minigames	Members: Stealing Creation - class 5 coif
+Ranged	Minigames	Members: Stealing Creation - class 5 leather body
+Ranged	Minigames	Members: Trickster boots
+Ranged	Minigames	Members: Trickster gloves
+Ranged	Minigames	Members: Trickster hood
+Ranged	Minigames	Members: Trickster legs
+Ranged	Minigames	Members: Trickster robe
+Ranged	Minigames	Members: Vanguard body
+Ranged	Minigames	Members: Vanguard boots
+Ranged	Minigames	Members: Vanguard gloves
+Ranged	Minigames	Members: Vanguard helm
+Ranged	Minigames	Members: Vanguard legs
+Ranged	Other	Kayle's sling (after The Blood Pact)
+Ranged	Thrown	Members: Bolas
+Ranged	Thrown	Members: Corrupt Morrigan's javelin
+Ranged	Thrown	Members: Corrupt Morrigan's throwing axe
+Runecrafting	Equipment	Members: Master Runecrafter hat
+Runecrafting	Equipment	Members: Master Runecrafter robe
+Runecrafting	Milestones	Runecrafting Guild
+Runecrafting	Minigames	Members: Stealing Creation - class 1 sacred clay
+Runecrafting	Minigames	Members: Stealing Creation - class 2 sacred clay
+Runecrafting	Minigames	Members: Stealing Creation - class 3 sacred clay
+Runecrafting	Minigames	Members: Stealing Creation - class 4 sacred clay
+Runecrafting	Minigames	Members: Stealing Creation - class 5 sacred clay
+Runecrafting	Runes	Members: Aether runes
+Runecrafting	Runes	Members: Armadyl runes
+Smithing	Elemental	Members: Body body
+Smithing	Elemental	Members: Body boots
+Smithing	Elemental	Members: Body gloves
+Smithing	Elemental	Members: Body helmet
+Smithing	Elemental	Members: Body shield
+Smithing	Elemental	Members: Chaos body
+Smithing	Elemental	Members: Chaos boots
+Smithing	Elemental	Members: Chaos gloves
+Smithing	Elemental	Members: Chaos helmet
+Smithing	Elemental	Members: Chaos shield
+Smithing	Elemental	Members: Cosmic body
+Smithing	Elemental	Members: Cosmic boots
+Smithing	Elemental	Members: Cosmic gloves
+Smithing	Elemental	Members: Cosmic helmet
+Smithing	Elemental	Members: Cosmic shield
+Smithing	Elemental	Members: Elemental body
+Smithing	Elemental	Members: Elemental boots
+Smithing	Elemental	Members: Elemental gloves
+Smithing	Elemental	Members: Elemental helmet
+Smithing	Elemental	Members: Elemental shield
+Smithing	Elemental	Members: Mind body
+Smithing	Elemental	Members: Mind boots
+Smithing	Elemental	Members: Mind gloves
+Smithing	Elemental	Members: Mind helmet
+Smithing	Elemental	Members: Mind shield
+Smithing	Minigames	Members: Blast Furnace - Anvils
+Smithing	Minigames	Members: Stealing Creation - class 1 dagger
+Smithing	Minigames	Members: Stealing Creation - class 1 hatchet
+Smithing	Minigames	Members: Stealing Creation - class 1 helmet
+Smithing	Minigames	Members: Stealing Creation - class 1 pickaxe
+Smithing	Minigames	Members: Stealing Creation - class 1 platebody
+Smithing	Minigames	Members: Stealing Creation - class 1 platelegs
+Smithing	Minigames	Members: Stealing Creation - class 1 scimitar
+Smithing	Minigames	Members: Stealing Creation - class 1 warhammer
+Smithing	Minigames	Members: Stealing Creation - class 2 dagger
+Smithing	Minigames	Members: Stealing Creation - class 2 hatchet
+Smithing	Minigames	Members: Stealing Creation - class 2 helmet
+Smithing	Minigames	Members: Stealing Creation - class 2 pickaxe
+Smithing	Minigames	Members: Stealing Creation - class 2 platebody
+Smithing	Minigames	Members: Stealing Creation - class 2 platelegs
+Smithing	Minigames	Members: Stealing Creation - class 2 scimitar
+Smithing	Minigames	Members: Stealing Creation - class 2 warhammer
+Smithing	Minigames	Members: Stealing Creation - class 3 dagger
+Smithing	Minigames	Members: Stealing Creation - class 3 hatchet
+Smithing	Minigames	Members: Stealing Creation - class 3 helmet
+Smithing	Minigames	Members: Stealing Creation - class 3 pickaxe
+Smithing	Minigames	Members: Stealing Creation - class 3 platebody
+Smithing	Minigames	Members: Stealing Creation - class 3 platelegs
+Smithing	Minigames	Members: Stealing Creation - class 3 scimitar
+Smithing	Minigames	Members: Stealing Creation - class 3 warhammer
+Smithing	Minigames	Members: Stealing Creation - class 4 dagger
+Smithing	Minigames	Members: Stealing Creation - class 4 hatchet
+Smithing	Minigames	Members: Stealing Creation - class 4 helmet
+Smithing	Minigames	Members: Stealing Creation - class 4 pickaxe
+Smithing	Minigames	Members: Stealing Creation - class 4 platebody
+Smithing	Minigames	Members: Stealing Creation - class 4 platelegs
+Smithing	Minigames	Members: Stealing Creation - class 4 scimitar
+Smithing	Minigames	Members: Stealing Creation - class 4 warhammer
+Smithing	Minigames	Members: Stealing Creation - class 5 dagger
+Smithing	Minigames	Members: Stealing Creation - class 5 hatchet
+Smithing	Minigames	Members: Stealing Creation - class 5 helmet
+Smithing	Minigames	Members: Stealing Creation - class 5 pickaxe
+Smithing	Minigames	Members: Stealing Creation - class 5 platebody
+Smithing	Minigames	Members: Stealing Creation - class 5 platelegs
+Smithing	Minigames	Members: Stealing Creation - class 5 scimitar
+Smithing	Minigames	Members: Stealing Creation - class 5 warhammer
+Smithing	Smelting	Members: Elemental metal
+Strength	Minigames	Members: Battle-mage boots
+Strength	Minigames	Members: Battle-mage gloves
+Strength	Minigames	Members: Battle-mage helm
+Strength	Minigames	Members: Battle-mage legs
+Strength	Minigames	Members: Battle-mage robe
+Strength	Minigames	Members: Vanguard body
+Strength	Minigames	Members: Vanguard boots
+Strength	Minigames	Members: Vanguard gloves
+Strength	Minigames	Members: Vanguard helm
+Strength	Minigames	Members: Vanguard legs
+Strength	Weaponry	Members: Blood ancient sceptre<br>(with 75 Magic and 50 Attack)
+Strength	Weaponry	Members: Ice ancient sceptre<br>(with 75 Magic and 50 Attack)
+Strength	Weaponry	Members: Shadow ancient sceptre<br>(with 75 Magic and 50 Attack)
+Summoning	Minigames	Stealing Creation - class 1 clay being - Strength XP
+Summoning	Minigames	Stealing Creation - class 2 clay being - Strength XP
+Summoning	Minigames	Stealing Creation - class 3 clay being - Strength XP
+Summoning	Minigames	Stealing Creation - class 4 clay being - Strength XP
+Summoning	Minigames	Stealing Creation - class 5 clay being - Strength XP
+Summoning	Pets	Creeping hand
+Thieving	Minigames	In Stealing Creation, you can pickpocket players 20 levels above your own.
+Woodcutting	Hatchets	Members: Sacred clay hatchet
+Woodcutting	Hatchets	Members: Volatile hatchet
+Woodcutting	Minigames	Chop basic evil tree
+Woodcutting	Minigames	Chop elder evil tree
+Woodcutting	Minigames	Chop evil magic tree
+Woodcutting	Minigames	Chop evil maple tree
+Woodcutting	Minigames	Chop evil oak tree
+Woodcutting	Minigames	Chop evil willow tree
+Woodcutting	Minigames	Chop evil yew tree
+Woodcutting	Minigames	Stealing Creation - class 1 hatchet
+Woodcutting	Minigames	Stealing Creation - class 2 hatchet
+Woodcutting	Minigames	Stealing Creation - class 3 hatchet
+Woodcutting	Minigames	Stealing Creation - class 4 hatchet
+Woodcutting	Minigames	Stealing Creation - class 5 hatchet
+Woodcutting	Minigames	Stealing Creation - woodcut class 2 sacred clay
+Woodcutting	Minigames	Stealing Creation - woodcut class 3 sacred clay
+Woodcutting	Minigames	Stealing Creation - woodcut class 4 sacred clay
+Woodcutting	Minigames	Stealing Creation - woodcut class 5 sacred clay
+Woodcutting	Trees	Members: Cursed willow tree roots
+Woodcutting	Woodcraft	Lumberjack clothing
+# Cooking: OSRS how-to rows imported at level 100 (the 667 tab already explains it at the top) - owner check 19-12 ronde 2
+Cooking	Bread	Pick some grain and take it to a windmill to make flour.
+Cooking	Bread	Use a pot to collect the flour you have made.
+Cooking	Bread	Fill a bucket or jug with water from a sink or fountain.
+Cooking	Bread	Mix the flour and water to make some bread dough.
+Cooking	Pies	Mix flour and water to make pastry dough.
+Cooking	Pies	Place the dough in an empty pie dish.
+Cooking	Pies	Use your choice of filling on the empty pie.
+Cooking	Pies	A Pie Recipe Book lists various recipes you may like to try.
+Cooking	Stews	Obtain a bowl and fill it with water from a sink or fountain.
+Cooking	Stews	Place a potato in the bowl.
+Cooking	Stews	Coloured spices may be obtained from Evil Dave's basement and added to cooked stew, giving it additional benefits.
+Cooking	Stews	To make curry rather than stew, add a pot of spice or 3 curry leaves to the uncooked stew before cooking it.
+Cooking	Pizzas	Mix flour and water to make a pizza base.
+Cooking	Pizzas	Add a tomato to the pizza.
+Cooking	Cakes	Mix flour, eggs and milk together in a cake tin.
+Cooking	Cakes	Optionally, buy some chocolate and add it to the cake to make a chocolate cake.
+Cooking	Wine	Fill a jug with water.
+Cooking	Wine	Use grapes with the jug of water.
+Cooking	Wine	Wait until the wine ferments.<br>Wine will ferment when left in your inventory or the bank for a while.
+Cooking	Hot Drinks	Fill a bowl with water.
+Cooking	Hot Drinks	Add the flavouring to the bowl of water.
+Cooking	Hot Drinks	If desired, add milk from a bucket.
+Cooking	Potatoes & Toppings	If needed, combine topping ingredients by chopping them into a bowl with a knife.
+Cooking	Dairy	Get a bucket of milk, a pot of cream or a pot of butter.
