@@ -11,8 +11,8 @@ import gg.rsmod.game.tools.importer.ClientScriptEditor.Ins
  *     A tab left without rows goes. Per skill the OSRS tab is sorted by level, or by kind (= the tab the row came from, in tab
  *     order) and then by level: [SORT].
  *  2. Rows that go everywhere: Steadfast (SKILLGIDS-STEADFAST-WEG-1912); Attack: the duplicate group rows [DROP_EXACT].
- *  3. Milestones: the max capes are rebuilt per skill: the Max cape first, then the variants that belong to that skill, then the rest;
- *     the OSRS max capes we do not have as an item get the Max cape icon ([MISSING_MAX_CAPES]).
+ *  3. Milestones: per skill only the Max cape + the variants that belong to that skill ([RELATED_MAX_CAPES]); the OSRS max capes we
+ *     do not have as an item get the Max cape icon ([MISSING_MAX_CAPES]).
  */
 object SkillGuideOsrsTabTool {
     private const val ILOAD = 33
@@ -26,13 +26,8 @@ object SkillGuideOsrsTabTool {
 
     enum class Sort { LEVEL, KIND }
 
-    /** Owner picks (Strength LEVEL, Ranged KIND) + the advice for the rest (KIND for long or mixed lists), shown to him as photos. */
-    val SORT: Map<Int, Sort> = mapOf(
-        1 to Sort.LEVEL, 2 to Sort.LEVEL, 3 to Sort.KIND, 4 to Sort.KIND, 5 to Sort.KIND, 6 to Sort.KIND, 7 to Sort.LEVEL,
-        8 to Sort.LEVEL, 9 to Sort.KIND, 10 to Sort.LEVEL, 11 to Sort.KIND, 12 to Sort.LEVEL, 13 to Sort.LEVEL, 14 to Sort.KIND,
-        15 to Sort.LEVEL, 16 to Sort.KIND, 17 to Sort.LEVEL, 18 to Sort.LEVEL, 19 to Sort.KIND, 20 to Sort.KIND, 21 to Sort.KIND,
-        22 to Sort.KIND, 23 to Sort.KIND, 24 to Sort.LEVEL,
-    )
+    /** Owner picks 19-12 evening (photos ronde6): every OSRS tab on level, only Ranged on kind (bows, thrown, crossbows, armour, rest). */
+    val SORT: Map<Int, Sort> = (1..24).associateWith { if (it == 3) Sort.KIND else Sort.LEVEL }
 
     /**
      * A string of the row contains one of these -> the row goes (every skill). Steadfast: SKILLGIDS-STEADFAST-WEG-1912. The
@@ -43,6 +38,9 @@ object SkillGuideOsrsTabTool {
 
     /** skill -> exact first strings that go (Attack: owner 19-12 '1+2 weg' = the group rows next to the single ones). */
     val DROP_EXACT: Map<Int, Set<String>> = mapOf(1 to setOf("Battlestaves", "Crystal weaponry", "Variants of Keris partisan"))
+
+    /** skill -> tabs that go with all their rows (owner 19-12 ~21:50: 'areas haal je weg bij ranged skill guide'). */
+    val DROP_TABS: Map<Int, Set<String>> = mapOf(3 to setOf("Areas"))
 
     fun drops(skill: Int, strings: List<String>): Boolean =
         strings.firstOrNull() in DROP_EXACT[skill].orEmpty() || strings.any { s -> DROP_ANY.any { it in s } }
@@ -71,10 +69,11 @@ object SkillGuideOsrsTabTool {
         8 to listOf("Ardougne max cape"), 10 to listOf("Ardougne max cape"),
     )
 
-    fun maxCapeOrder(skill: Int): List<String> {
-        val related = RELATED_MAX_CAPES[skill].orEmpty()
-        return listOf("Max cape") + related + MAX_CAPE_ORDER.filterNot { it in related }
-    }
+    /**
+     * Owner 19-12 ~21:45: 'voor elke skill alleen de capes die ermee te maken hebben' (Ranged: Max cape, Dizana, assembler, ...):
+     * the Max cape + the variants of that skill; the other max cape rows leave that Milestones tab.
+     */
+    fun maxCapeOrder(skill: Int): List<String> = listOf("Max cape") + RELATED_MAX_CAPES[skill].orEmpty()
 
     private val MAX_CAPE_LABEL = Regex("^(.*max cape)<br>\\(with 99 in every skill\\)$", RegexOption.IGNORE_CASE)
 
@@ -111,7 +110,7 @@ object SkillGuideOsrsTabTool {
     }
 
     data class Report(val skill: Int, val name: String, var moved: Int = 0, var dropped: Int = 0, var capes: Int = 0,
-                      var osrsTab: Int? = null, var newTab: Boolean = false, val droppedTabs: MutableList<Int> = ArrayList())
+                      var osrsTab: Int? = null, var newTab: Boolean = false, var movedTab: Boolean = false, val droppedTabs: MutableList<Int> = ArrayList())
 
     /** Row script; [tabNames] = the tab names before. Fills [report] (osrsTab/droppedTabs in the numbering after the change). */
     fun patchRowScript(data: ByteArray, skill: Int, tabNames: List<String>, labels: Set<String>, report: Report): ByteArray {
@@ -126,7 +125,8 @@ object SkillGuideOsrsTabTool {
             val rt = SkillGuideOsrsTool.rowTable(script, tab) ?: continue
             val cases = script.switchTables()[rt]
             val before = cases.sortedBy { it.first }.map { it.second }
-            var kept = before.filterNot { t -> drops(skill, SkillGuideOsrsTool.rowStrings(script, t)) }
+            val dropTab = tabNames.getOrNull(tab) in DROP_TABS[skill].orEmpty()
+            var kept = if (dropTab) emptyList() else before.filterNot { t -> drops(skill, SkillGuideOsrsTool.rowStrings(script, t)) }
             report.dropped += before.size - kept.size
             if (tab != existing && tab != milestones) {
                 val (osrs, own) = kept.partition { first(script, it) in labels }
@@ -165,6 +165,15 @@ object SkillGuideOsrsTabTool {
             }
             cases.clear()
             sorted.forEachIndexed { i, r -> cases += i to r.third }
+        }
+        // Owner 19-12 'gelijk trekken': an existing OSRS tab (Attack, in front of Salamanders) moves to right in front of Milestones.
+        if (existing != null && milestones != null && existing < milestones - 1) {
+            val last = milestones - 1
+            script.switchTables()[tabT].replaceAll { (k, x) -> (if (k == existing) last else if (k in existing + 1..last) k - 1 else k) to x }
+            script.switchTables()[tabT].sortBy { it.first }
+            empty.replaceAll { if (it in existing + 1..last) it - 1 else it }
+            osrsTab = last
+            report.movedTab = true
         }
         for (tab in empty.sortedDescending()) {
             SkillGuideOsrsTool.dropTab(script, tabT, tab)
@@ -265,12 +274,16 @@ object SkillGuideOsrsTabTool {
             put(rs, patchRowScript(read(rs), skill, names, labels[skill].orEmpty(), report))
             val newNames = names.toMutableList()
             if (report.newTab) newNames.add(names.indexOf(MILESTONES).takeIf { it >= 0 } ?: names.size, OSRS_TAB)
+            if (report.movedTab) {
+                newNames.remove(OSRS_TAB)
+                newNames.add(newNames.indexOf(MILESTONES), OSRS_TAB)
+            }
             // droppedTabs are numbered after the OSRS tab went in.
             report.droppedTabs.sortedDescending().forEach { newNames.removeAt(it) }
             if (newNames != names) put(ts, patchTabScript(read(ts), newNames))
             delta[skill] = newNames.size - names.size
             log("skill $skill ${report.name}: naar OSRS=${report.moved} weg=${report.dropped} max capes=${report.capes} " +
-                "tabs weg=${report.droppedTabs} osrs-tab=${report.osrsTab} tabs=${newNames.size} ${if (report.newTab) "(nieuw)" else ""}")
+                "tabs weg=${report.droppedTabs} osrs-tab=${report.osrsTab} tabs=${newNames.size} ${if (report.newTab) "(nieuw)" else ""}${if (report.movedTab) "(verplaatst)" else ""}")
         }
         put(SkillGuideOsrsTool.SKILL_SCRIPT, patchSkillScript(read(SkillGuideOsrsTool.SKILL_SCRIPT), delta))
         return out

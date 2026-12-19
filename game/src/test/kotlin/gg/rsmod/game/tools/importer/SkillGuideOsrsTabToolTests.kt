@@ -55,13 +55,14 @@ class SkillGuideOsrsTabToolTests {
             if (labels[skill].isNullOrEmpty()) continue
             val osrs = names.indexOf(SkillGuideOsrsTabTool.OSRS_TAB)
             assertTrue(osrs >= 0, "skill $skill has no OSRS tab: $names")
-            if (skill != 1) assertEquals(names.indexOf(SkillGuideOsrsTabTool.MILESTONES) - 1, osrs, "skill $skill: $names")
+            assertEquals(names.indexOf(SkillGuideOsrsTabTool.MILESTONES) - 1, osrs, "skill $skill: $names")
             val outside = rows(skill).filterKeys { it != osrs && names[it] != SkillGuideOsrsTabTool.MILESTONES }
                 .values.flatten().map { it.second }.filter { it in labels.getValue(skill) }
             assertTrue(outside.isEmpty(), "skill $skill OSRS rows outside the OSRS tab: ${outside.take(10)}")
             assertTrue(rows(skill).getValue(osrs).isNotEmpty(), "skill $skill empty OSRS tab")
         }
         assertEquals(listOf("Hitpoints", "Armour", "OSRS", "Milestones"), tabNames(6))
+        assertEquals(listOf("Special", "Salamanders", "OSRS", "Milestones"), tabNames(1).takeLast(4))
     }
 
     /** tab -> all strings of each row. */
@@ -78,10 +79,16 @@ class SkillGuideOsrsTabToolTests {
     fun `no row is lost, steadfast, beacons, in pyre need and the attack duplicates are gone`() {
         var dropped = 0
         for (skill in 1..24) {
-            val before = allStrings(skill, after = false)
+            val names = tabNames(skill, after = false)
+            val goneTabs = rows(skill, after = false).filterKeys { names[it] in SkillGuideOsrsTabTool.DROP_TABS[skill].orEmpty() }
+                .values.flatten().map { it.second }.toSet()
+            val before = allStrings(skill, after = false).filterNot { it.first() in goneTabs }
             val after = allStrings(skill).map { it.first() }.toSet()
             for (row in before) {
                 if (row.first() in after) continue
+                // Max capes that do not belong to this skill leave its Milestones (owner 19-12 ~21:45).
+                val cape = SkillGuideOsrsTabTool.maxCapeName(row.first())
+                if (cape != null && cape !in SkillGuideOsrsTabTool.maxCapeOrder(skill)) continue
                 assertTrue(SkillGuideOsrsTabTool.drops(skill, row), "skill $skill lost '${row.first()}'")
                 dropped++
             }
@@ -89,12 +96,14 @@ class SkillGuideOsrsTabToolTests {
         }
         // Steadfast 2 (Attack, Defence), Attack groups 3, beacons 1, In Pyre Need 5 (Slayer, Summoning x4).
         assertEquals(11, dropped)
+        assertTrue("Areas" !in tabNames(3), "${tabNames(3)}")
+        assertTrue(allStrings(3).none { "Armadyl's Eyrie" in it.first() }, "Ranged Areas row still there")
         val firemaking = tabNames(17)
         assertTrue("Beacons" !in firemaking, "$firemaking")
     }
 
     @Test
-    fun `max capes per skill start with the Max cape then the related ones and all 16 are there`() {
+    fun `max capes per skill are the Max cape and only the ones of that skill`() {
         for (skill in 1..24) {
             val names = tabNames(skill)
             val ms = rows(skill).getValue(names.indexOf(SkillGuideOsrsTabTool.MILESTONES))
@@ -102,15 +111,19 @@ class SkillGuideOsrsTabToolTests {
             assertEquals(SkillGuideOsrsTabTool.maxCapeOrder(skill), capes, "skill $skill")
             assertEquals(ms.map { it.first }, ms.map { it.first }.sorted(), "skill $skill Milestones not on level")
         }
-        val ranged = SkillGuideOsrsTabTool.maxCapeOrder(3)
-        assertEquals(listOf("Max cape", "Dizana's max cape"), ranged.take(2))
+        assertEquals(listOf("Max cape", "Dizana's max cape", "Masori assembler max cape", "Assembler max cape", "Accumulator max cape"),
+            SkillGuideOsrsTabTool.maxCapeOrder(3))
+        assertEquals(listOf("Max cape"), SkillGuideOsrsTabTool.maxCapeOrder(16))
     }
 
     @Test
-    fun `OSRS tab is sorted by level or by kind`() {
-        val s = rows(2)
-        val names = tabNames(2)
-        val levels = s.getValue(names.indexOf("OSRS")).map { it.first }
-        assertEquals(levels.sorted(), levels, "Strength OSRS tab not on level")
+    fun `OSRS tab is sorted on level everywhere but Ranged`() {
+        for (skill in 1..24) {
+            if (skill == 3) continue
+            val names = tabNames(skill)
+            val osrs = names.indexOf("OSRS").takeIf { it >= 0 } ?: continue
+            val levels = rows(skill).getValue(osrs).map { it.first }
+            assertEquals(levels.sorted(), levels, "skill $skill OSRS tab not on level")
+        }
     }
 }
