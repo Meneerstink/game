@@ -3,6 +3,7 @@ package gg.rsmod.game.tools.importer
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.RspsPaths
 import kotlin.test.Test
+import org.junit.Assume.assumeTrue
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -10,6 +11,16 @@ import kotlin.test.assertTrue
 /** STATS-DUNG-ITEMS-1812 + STATS-OSRS-IMPORT-1812: skill guide without Dungeoneering, Hitpoints, OSRS rows added by level. */
 class SkillGuideOsrsToolTests {
     /** The guide scripts as they are after the tool (patched in memory when the cache does not have it yet). */
+    /** The cleanup (live 19-12 19:45) and the OSRS tab per skill moved rows these older checks look at. */
+    private val cleaned: Boolean by lazy {
+        val library = CacheLibrary(RspsPaths.data("cache"))
+        try {
+            SkillGuideCleanupTool.done { id -> library.data(SkillGuideOsrsTool.CLIENTSCRIPT_INDEX, id, 0)!! }
+        } finally {
+            library.close()
+        }
+    }
+
     private val scripts: Map<Int, ByteArray> by lazy {
         val library = CacheLibrary(RspsPaths.data("cache"))
         try {
@@ -74,6 +85,7 @@ class SkillGuideOsrsToolTests {
 
     @Test
     fun `old rows keep their order and OSRS rows are in, by level`() {
+        assumeTrue("guide already cleaned (SkillGuideCleanupTool)", !cleaned)
         val special = rows(1, "Special")
         // Bludgeon (OSRS, 70) sits behind the last 667 row of level <= 70 and in front of the first one above.
         val names = special.map { it.second.first() }

@@ -3,6 +3,7 @@ package gg.rsmod.game.tools.importer
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.RspsPaths
 import kotlin.test.Test
+import org.junit.Assume.assumeTrue
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -24,7 +25,8 @@ class SkillGuideCleanupToolTests {
             if (!osrsDone) cache.putAll(SkillGuideOsrsTool.plan(read, SkillGuideOsrsTool.loadRows()) {})
             if (!SkillGuidePrayerTabsTool.done(read(SkillGuidePrayerTabsTool.TAB_NAMES))) cache.putAll(SkillGuidePrayerTabsTool.plan(read))
             cache.replaceAll { _, b -> HitpointsNameTool.rename(b) }
-            check(!SkillGuideCleanupTool.done(read)) { "cache already cleaned" }
+            // Live since 19-12 19:45 (release 20261219-194250): on a cleaned cache there is nothing left to test.
+            assumeTrue("cache already cleaned", !SkillGuideCleanupTool.done(read))
             val before = HashMap(cache)
             cache.putAll(SkillGuideCleanupTool.plan(read, SkillGuideCleanupTool.loadRules(), SkillGuideCleanupTool.attackOsrsLabels()) { log += it; println(it) })
             before to cache
