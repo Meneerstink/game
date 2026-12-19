@@ -4,7 +4,6 @@ package gg.rsmod.plugins.content.inter.gameframe
  * VarBits
  */
 val GAME_FILTER_VARBIT = 6161
-val XP_ORB_COUNTER_VARP = 1801
 
 /**
  * Interface ids
@@ -13,18 +12,13 @@ val RESIZABLE_GAME_FRAME = 746
 val FIXED_GAME_FRAME = 548
 val CHAT_OPTIONS_INTERFACE = 751
 
-on_button(interfaceId = FIXED_GAME_FRAME, component = 0) {
-    when (player.getInteractingOpcode()) {
-        10 -> {
-            player.setVarp(XP_ORB_COUNTER_VARP, 0)
-        }
-    }
+// RESET-TOTAL-XP-1812: "Reset XP Total" is op 2 of the XP counter orb (XpCounterOrb).
+on_button(interfaceId = XpCounterOrb.FIXED_FRAME, component = XpCounterOrb.FIXED_COMPONENT) {
+    XpCounterOrb.click(player, player.getInteractingOpcode())
 }
 
-on_button(interfaceId = RESIZABLE_GAME_FRAME, component = 229) {
-    when (player.getInteractingOpcode()) {
-        10 -> player.setVarp(XP_ORB_COUNTER_VARP, 0)
-    }
+on_button(interfaceId = XpCounterOrb.RESIZABLE_FRAME, component = XpCounterOrb.RESIZABLE_COMPONENT) {
+    XpCounterOrb.click(player, player.getInteractingOpcode())
 }
 
 // 751:31 Game "All" / "Filter" (varbit 6161): chat_tabs.plugin.kts.
