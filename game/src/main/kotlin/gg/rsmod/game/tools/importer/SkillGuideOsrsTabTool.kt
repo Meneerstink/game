@@ -1,0 +1,314 @@
+package gg.rsmod.game.tools.importer
+
+import com.displee.cache.CacheLibrary
+import gg.rsmod.game.tools.importer.ClientScriptEditor.Ins
+
+/**
+ * SKILLGIDS-INDELING-SYSTEEM-1912 (owner 19-12 evening: 'voor elke skillgids aparte kopje OSRS waarin alles van osrs in staat' +
+ * 'per skillgids ga je me vragen hoe t gaan sorteren'). Runs on the guide as the cleanup (SkillGuideCleanupTool) left it:
+ *  1. Every row SkillGuideOsrsTool added (resources skillguide/osrs_rows.tsv, all tabs but Milestones) leaves its 667 tab and goes to
+ *     one tab 'OSRS' per skill, right in front of Milestones (Attack already has one: the rows join it). The 667 tabs are 667 again.
+ *     A tab left without rows goes. Per skill the OSRS tab is sorted by level, or by kind (= the tab the row came from, in tab
+ *     order) and then by level: [SORT].
+ *  2. Rows that go everywhere: Steadfast (SKILLGIDS-STEADFAST-WEG-1912); Attack: the duplicate group rows [DROP_EXACT].
+ *  3. Milestones: the max capes are rebuilt per skill: the Max cape first, then the variants that belong to that skill, then the rest;
+ *     the OSRS max capes we do not have as an item get the Max cape icon ([MISSING_MAX_CAPES]).
+ */
+object SkillGuideOsrsTabTool {
+    private const val ILOAD = 33
+    private const val PUSH = ClientScriptEditor.PUSH_CONSTANT_INT
+    private const val STR = ClientScriptEditor.STRING_CONSTANT
+    private const val RET = ClientScriptEditor.RETURN
+    const val OSRS_TAB = "OSRS"
+    const val MILESTONES = "Milestones"
+    const val MAX_TABS = 16
+    const val MAX_CAPE_ICON = 20767
+
+    enum class Sort { LEVEL, KIND }
+
+    /** Owner picks (Strength LEVEL, Ranged KIND) + the advice for the rest (KIND for long or mixed lists), shown to him as photos. */
+    val SORT: Map<Int, Sort> = mapOf(
+        1 to Sort.LEVEL, 2 to Sort.LEVEL, 3 to Sort.KIND, 4 to Sort.KIND, 5 to Sort.KIND, 6 to Sort.KIND, 7 to Sort.LEVEL,
+        8 to Sort.LEVEL, 9 to Sort.KIND, 10 to Sort.LEVEL, 11 to Sort.KIND, 12 to Sort.LEVEL, 13 to Sort.LEVEL, 14 to Sort.KIND,
+        15 to Sort.LEVEL, 16 to Sort.KIND, 17 to Sort.LEVEL, 18 to Sort.LEVEL, 19 to Sort.KIND, 20 to Sort.KIND, 21 to Sort.KIND,
+        22 to Sort.KIND, 23 to Sort.KIND, 24 to Sort.LEVEL,
+    )
+
+    /** First string contains one of these -> the row goes (every skill). */
+    val DROP_ANY = listOf("Steadfast")
+
+    /** skill -> exact first strings that go. */
+    val DROP_EXACT: Map<Int, Set<String>> = mapOf(1 to setOf("Battlestaves", "Crystal weaponry", "Variants of Keris partisan"))
+
+    /** Max cape variants in OSRS order (after the plain Max cape). */
+    val MAX_CAPE_ORDER = listOf(
+        "Fire max cape", "Infernal max cape", "Accumulator max cape", "Assembler max cape", "Masori assembler max cape", "Dizana's max cape",
+        "Saradomin max cape", "Zamorak max cape", "Guthix max cape", "Imbued Saradomin max cape", "Imbued Zamorak max cape",
+        "Imbued Guthix max cape", "Imbued ancient max cape", "Ardougne max cape", "Mythical max cape",
+    )
+
+    /** OSRS max capes this cache has no item for: shown with the Max cape icon. */
+    val MISSING_MAX_CAPES = setOf("Saradomin max cape", "Zamorak max cape", "Guthix max cape", "Ardougne max cape", "Mythical max cape")
+
+    private val MELEE = listOf("Infernal max cape", "Fire max cape")
+    private val GODS = listOf(
+        "Imbued Saradomin max cape", "Imbued Zamorak max cape", "Imbued Guthix max cape", "Imbued ancient max cape",
+        "Saradomin max cape", "Zamorak max cape", "Guthix max cape",
+    )
+
+    /** skill -> the variants that belong to it (they come right after the Max cape). */
+    val RELATED_MAX_CAPES: Map<Int, List<String>> = mapOf(
+        1 to MELEE, 2 to MELEE, 5 to MELEE, 6 to MELEE,
+        3 to listOf("Dizana's max cape", "Masori assembler max cape", "Assembler max cape", "Accumulator max cape"),
+        4 to GODS, 7 to GODS.drop(4) + GODS.take(4),
+        8 to listOf("Ardougne max cape"), 10 to listOf("Ardougne max cape"),
+    )
+
+    fun maxCapeOrder(skill: Int): List<String> {
+        val related = RELATED_MAX_CAPES[skill].orEmpty()
+        return listOf("Max cape") + related + MAX_CAPE_ORDER.filterNot { it in related }
+    }
+
+    private val MAX_CAPE_LABEL = Regex("^(.*max cape)<br>\\(with 99 in every skill\\)$", RegexOption.IGNORE_CASE)
+
+    fun maxCapeName(first: String?): String? = first?.let { MAX_CAPE_LABEL.find(it)?.groupValues?.get(1) }
+
+    /** skill -> first strings of the rows SkillGuideOsrsTool added outside Milestones (as the cache has them after the cleanup). */
+    fun osrsLabels(): Map<Int, Set<String>> =
+        SkillGuideOsrsTool.loadRows().filter { it.tab != MILESTONES }.groupBy { it.skill }
+            .mapValues { (_, rows) -> rows.flatMap { listOf(it.label, SkillGuideCleanupTool.members(it.label)) }.toSet() }
+
+    private fun first(script: ClientScriptEditor, t: Ins): String? = SkillGuideOsrsTool.rowStrings(script, t).firstOrNull()
+
+    private fun level(script: ClientScriptEditor, t: Ins): Int = t.takeIf { it.opcode == PUSH }?.int ?: Int.MIN_VALUE
+
+    /** Tab names of a tab-name script, switch or if-chain (Hitpoints 993: `iload 0; if_false|if_true|push k; if_eq; jump; push name`). */
+    fun tabNames(script: ClientScriptEditor): List<String> {
+        SkillGuideOsrsTool.tabTable(script)?.let { t ->
+            val names = SkillGuideOsrsTool.tabNames(script)
+            return (0 until (names.keys.maxOrNull() ?: -1) + 1).map { names[it] ?: "?" }.also { check(names.size == it.size) { "tab gap: $names" } }
+        }
+        val out = ArrayList<String>()
+        val code = script.code
+        var i = 0
+        while (i + 3 < code.size && code[i].opcode == ILOAD && code[i].int == 0) {
+            val at = when {
+                (code[i + 1].opcode == 86 || code[i + 1].opcode == 87) && code[i + 2].opcode == ClientScriptEditor.BRANCH -> i + 3
+                code[i + 1].opcode == PUSH && code[i + 2].opcode == 8 && code[i + 3].opcode == ClientScriptEditor.BRANCH -> i + 4
+                else -> break
+            }
+            out += requireNotNull(code[at].string) { "if-chain tab name at $at: ${code[at]}" }
+            i = at + 3
+        }
+        return out
+    }
+
+    data class Report(val skill: Int, val name: String, var moved: Int = 0, var dropped: Int = 0, var capes: Int = 0,
+                      var osrsTab: Int? = null, var newTab: Boolean = false, val droppedTabs: MutableList<Int> = ArrayList())
+
+    /** Row script; [tabNames] = the tab names before. Fills [report] (osrsTab/droppedTabs in the numbering after the change). */
+    fun patchRowScript(data: ByteArray, skill: Int, tabNames: List<String>, labels: Set<String>, report: Report): ByteArray {
+        val script = ClientScriptEditor.decode(data)
+        val tabT = SkillGuideOsrsTool.tabTable(script) ?: return data
+        val tabs = script.switchTables()[tabT].map { it.first }.sorted()
+        val existing = tabNames.indexOf(OSRS_TAB).takeIf { it >= 0 }
+        val milestones = tabNames.indexOf(MILESTONES).takeIf { it >= 0 }
+        val exact = DROP_EXACT[skill].orEmpty()
+        val moved = ArrayList<Triple<Int, Int, Ins>>() // (source tab, order, row)
+        val empty = ArrayList<Int>()
+        for (tab in tabs) {
+            val rt = SkillGuideOsrsTool.rowTable(script, tab) ?: continue
+            val cases = script.switchTables()[rt]
+            val before = cases.sortedBy { it.first }.map { it.second }
+            var kept = before.filterNot { t -> first(script, t)?.let { f -> f in exact || DROP_ANY.any { it in f } } == true }
+            report.dropped += before.size - kept.size
+            if (tab != existing && tab != milestones) {
+                val (osrs, own) = kept.partition { first(script, it) in labels }
+                osrs.forEach { moved += Triple(tab, moved.size, it) }
+                kept = own
+            }
+            if (tab == milestones) kept = rebuildMaxCapes(script, skill, kept, report)
+            cases.clear()
+            kept.forEachIndexed { i, t -> cases += i to t }
+            if (kept.isEmpty() && tab != existing) empty += tab
+        }
+        report.moved = moved.size
+        var osrsTab = existing
+        if (moved.isNotEmpty()) {
+            val table = if (existing != null) {
+                requireNotNull(SkillGuideOsrsTool.rowTable(script, existing))
+            } else {
+                val t = script.addSwitchTable()
+                val head = listOf(Ins(ILOAD, 1), Ins(ClientScriptEditor.SWITCH, t), Ins(PUSH, 0), Ins(PUSH, -1), Ins(STR, string = ""), Ins(STR, string = ""), Ins(RET, 0))
+                script.code.addAll(head)
+                val at = milestones ?: (tabs.maxOrNull()!! + 1)
+                val tabCases = script.switchTables()[tabT]
+                tabCases.replaceAll { (k, x) -> (if (k >= at) k + 1 else k) to x }
+                tabCases += at to head.first()
+                tabCases.sortBy { it.first }
+                empty.replaceAll { if (it >= at) it + 1 else it }
+                report.newTab = true
+                osrsTab = at
+                t
+            }
+            val cases = script.switchTables()[table]
+            val all = cases.sortedBy { it.first }.map { Triple(-1, it.first, it.second) } + moved
+            val sorted = when (SORT[skill] ?: Sort.LEVEL) {
+                Sort.LEVEL -> all.sortedWith(compareBy({ level(script, it.third) }, { it.first }, { it.second }))
+                Sort.KIND -> all.sortedWith(compareBy({ it.first }, { level(script, it.third) }, { it.second }))
+            }
+            cases.clear()
+            sorted.forEachIndexed { i, r -> cases += i to r.third }
+        }
+        for (tab in empty.sortedDescending()) {
+            SkillGuideOsrsTool.dropTab(script, tabT, tab)
+            report.droppedTabs += tab
+        }
+        report.osrsTab = osrsTab?.let { o -> o - empty.count { it < o } }
+        val count = script.switchTables()[tabT].size
+        check(count <= MAX_TABS) { "skill $skill: $count tabs (max $MAX_TABS)" }
+        return script.encode()
+    }
+
+    /** Milestones rows: every max cape row out, then all of them back in [maxCapeOrder] right behind the last row up to level 99. */
+    private fun rebuildMaxCapes(script: ClientScriptEditor, skill: Int, rows: List<Ins>, report: Report): List<Ins> {
+        val capes = rows.filter { maxCapeName(first(script, it)) != null }
+        if (capes.isEmpty()) return rows
+        val byName = capes.associateBy { maxCapeName(first(script, it))!!.lowercase() }
+        val template = requireNotNull(byName["max cape"]) { "skill $skill: no Max cape row in Milestones" }
+        val tStrings = SkillGuideOsrsTool.rowStrings(script, template)
+        val rest = rows.filterNot { it in capes }
+        val out = ArrayList<Ins>()
+        for (name in maxCapeOrder(skill)) {
+            val row = byName[name.lowercase()] ?: run {
+                check(name in MISSING_MAX_CAPES) { "skill $skill: no row for $name" }
+                val block = listOf(
+                    Ins(PUSH, 99), Ins(PUSH, MAX_CAPE_ICON),
+                    Ins(STR, string = tStrings[0].replace("Max cape", name)),
+                    Ins(STR, string = tStrings[1].replace("Max cape", name)),
+                    Ins(RET, 0),
+                )
+                script.code.addAll(block)
+                block.first()
+            }
+            out += row
+        }
+        report.capes = out.size
+        val at = rest.indexOfLast { level(script, it) <= 99 } + 1
+        return rest.subList(0, at) + out + rest.subList(at, rest.size)
+    }
+
+    /** Tab-name script: [names] become the tabs (the existing cases are reused, OSRS copies the Milestones case shape). */
+    fun patchTabScript(data: ByteArray, names: List<String>): ByteArray {
+        val script = ClientScriptEditor.decode(data)
+        val tabT = SkillGuideOsrsTool.tabTable(script)
+        if (tabT == null) {
+            // If-chain (Hitpoints): becomes a switch.
+            script.code.clear()
+            val t = script.addSwitchTable()
+            script.code.addAll(listOf(Ins(ILOAD, 0), Ins(ClientScriptEditor.SWITCH, t), Ins(STR, string = ""), Ins(PUSH, -1), Ins(RET, 0)))
+            names.forEachIndexed { i, n ->
+                val block = listOf(Ins(STR, string = n), Ins(PUSH, 0), Ins(RET, 0))
+                script.code.addAll(block)
+                script.switchTables()[t] += i to block.first()
+            }
+            return script.encode()
+        }
+        val cases = script.switchTables()[tabT]
+        val byName = cases.associate { (_, x) -> requireNotNull(x.string) { "tab case $x" } to x }
+        cases.clear()
+        names.forEachIndexed { i, n ->
+            val target = byName[n] ?: run {
+                val shape = byName[MILESTONES] ?: byName.values.first()
+                val flag = script.code[script.indexOf(shape) + 1]
+                check(flag.opcode == PUSH) { "tab case shape $shape $flag" }
+                val block = listOf(Ins(STR, string = n), Ins(PUSH, flag.int), Ins(RET, 0))
+                script.code.addAll(block)
+                block.first()
+            }
+            cases += i to target
+        }
+        return script.encode()
+    }
+
+    fun patchSkillScript(data: ByteArray, delta: Map<Int, Int>): ByteArray = SkillGuideCleanupTool.patchSkillScript(data, delta)
+
+    /** Already done = Strength has the OSRS tab. */
+    fun done(read: (Int) -> ByteArray): Boolean {
+        val ts = SkillGuideOsrsTool.gosubs(read(SkillGuideOsrsTool.TAB_SCRIPT_SWITCH)).getValue(2)
+        return OSRS_TAB in tabNames(ClientScriptEditor.decode(read(ts)))
+    }
+
+    fun plan(read: (Int) -> ByteArray, labels: Map<Int, Set<String>> = osrsLabels(), log: (String) -> Unit = ::println): Map<Int, ByteArray> {
+        val out = LinkedHashMap<Int, ByteArray>()
+        fun put(id: Int, bytes: ByteArray) {
+            if (!bytes.contentEquals(read(id))) out[id] = bytes
+        }
+        val tabScripts = SkillGuideOsrsTool.gosubs(read(SkillGuideOsrsTool.TAB_SCRIPT_SWITCH))
+        val rowScripts = SkillGuideOsrsTool.gosubs(read(SkillGuideOsrsTool.ROW_SCRIPT_SWITCH))
+        val skillNames = ClientScriptEditor.decode(read(SkillGuideOsrsTool.SKILL_SCRIPT)).let { s ->
+            s.switchTables()[0].associate { (k, t) -> k to (t.string ?: "?") }
+        }
+        val delta = HashMap<Int, Int>()
+        for (skill in rowScripts.keys.sorted()) {
+            if (skill == SkillGuideOsrsTool.DUNGEONEERING_SKILL) continue
+            val ts = requireNotNull(tabScripts[skill])
+            val names = tabNames(ClientScriptEditor.decode(read(ts)))
+            val report = Report(skill, skillNames[skill] ?: "?")
+            val rs = rowScripts.getValue(skill)
+            put(rs, patchRowScript(read(rs), skill, names, labels[skill].orEmpty(), report))
+            val newNames = names.toMutableList()
+            if (report.newTab) newNames.add(names.indexOf(MILESTONES).takeIf { it >= 0 } ?: names.size, OSRS_TAB)
+            // droppedTabs are numbered after the OSRS tab went in.
+            report.droppedTabs.sortedDescending().forEach { newNames.removeAt(it) }
+            if (newNames != names) put(ts, patchTabScript(read(ts), newNames))
+            delta[skill] = newNames.size - names.size
+            log("skill $skill ${report.name}: naar OSRS=${report.moved} weg=${report.dropped} max capes=${report.capes} " +
+                "tabs weg=${report.droppedTabs} osrs-tab=${report.osrsTab} tabs=${newNames.size} ${if (report.newTab) "(nieuw)" else ""}")
+        }
+        put(SkillGuideOsrsTool.SKILL_SCRIPT, patchSkillScript(read(SkillGuideOsrsTool.SKILL_SCRIPT), delta))
+        return out
+    }
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val apply = "--apply" in args
+        val targets = args.firstOrNull { it.startsWith("--targets=") }?.substringAfter('=')?.split(';') ?: LootKeyInterfaceImportTool.TARGETS
+        val library = CacheLibrary(targets[0])
+        val originals = HashMap<Int, ByteArray>()
+        val read = { id: Int -> originals.getOrPut(id) { requireNotNull(library.data(SkillGuideOsrsTool.CLIENTSCRIPT_INDEX, id, 0)) { "missing clientscript $id" } } }
+        if (done(read)) {
+            library.close()
+            println("ALREADY_DONE Strength has the OSRS tab")
+            return
+        }
+        val patched =
+            try {
+                plan(read)
+            } finally {
+                library.close()
+            }
+        val mutations = patched.map { (id, bytes) ->
+            CacheMutation(
+                SkillGuideOsrsTool.CLIENTSCRIPT_INDEX, id, 0, bytes,
+                "clientscript $id: skill guide OSRS tab per skill (SKILLGIDS-INDELING-SYSTEEM-1912)",
+                expectedCurrentSha1 = CacheItemProbeTool.sha1(originals.getValue(id)),
+            )
+        }
+        val transaction = CacheTransaction(targets = targets, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        println("PREFLIGHT transaction=${transaction.id} scripts=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        errors.forEach { println("  BLOCKED: $it") }
+        check(errors.isEmpty()) { "preflight blocked; nothing written" }
+        if (!apply) {
+            println("DRY RUN: pass --apply to write ${mutations.size} clientscripts")
+            return
+        }
+        val applied = transaction.apply(plan)
+        val problems = transaction.verify()
+        println("APPLIED ${applied.applied} skipped=${applied.skipped} journal=${applied.journalDir}")
+        check(problems.isEmpty()) { "verify failed: $problems" }
+        println("VERIFY_OK transaction=${transaction.id}")
+    }
+}
