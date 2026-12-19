@@ -4,35 +4,61 @@ import com.displee.cache.CacheLibrary
 import java.io.ByteArrayOutputStream
 
 /**
- * INTRO-NIEUW/17 (Character Creator v3.1, goedgekeurd 11-12; punt 28/29): de Legendary Looks (Toxic/Frost Ankou + kandidaten
- * Void/Gilded) als EIGEN lichaamsdelen (identity kits, config-archief 2 groep 3), GEEN item. Modellen = de Ankou-set uit onze
- * cache (OSRS-import 23432-23440): masker 48871/48949 (chathead 48956), top 48995+29538 / 49011, mouwen 49005 / 49019,
- * handschoenen 48799/48803, broek 49022/49036, sokken 48982/48990. Een kit per lichaamsdeel, zodat uitrusting alleen zijn
- * eigen deel bedekt (helm = kop, platebody = romp (+ armen als het item ze weghaalt), enz.) en de rest van de look blijft.
- * Kaak = lege kit (geen model: IDKType.model() geeft null, isModelLoaded true) zodat er geen baard door het masker steekt.
- * Kleur: elke bronkleur krijgt de tint/verzadiging van de look, lichtheid x1.08 + 5 (zelfde rekensom als ontwerp-looks-v31.png,
- * make_looks_v31.render_look); de doorzichtigheid (alpha 150) zit al in de modellen. Alle kits 'niet kiesbaar' (code 3), zodat
- * het oude 1028-venster ze niet toont.
+ * INTRO-NIEUW/17 (Character Creator v3.1, goedgekeurd 11-12; punt 28/29): de Legendary Looks als EIGEN lichaamsdelen (identity
+ * kits, config-archief 2 groep 3), GEEN item. Een kit per lichaamsdeel, zodat uitrusting alleen zijn eigen deel bedekt (helm = kop,
+ * platebody = romp (+ armen als het item ze weghaalt), enz.) en de rest van de look blijft. Kaak = lege kit (geen model:
+ * IDKType.model() geeft null, isModelLoaded true) zodat er geen baard door het masker/de kap steekt. Alle kits 'niet kiesbaar'
+ * (code 3), zodat het oude 1028-venster ze niet toont.
+ *
+ * Sets (CHARCUST-SETS-1912, eigenaar 19-12: "bij special naast de Ankou-set meer unieke stijlen, mummy-set, ghost-set, diverse
+ * kleuren, goed gedragen zoals de Ankou-set"):
+ * - ANKOU = de Ankou-set uit onze cache (OSRS-import 23432-23440): masker 48871/48949 (chathead 48956), top 48995+29538 / 49011,
+ *   mouwen 49005 / 49019, handschoenen 48799/48803, broek 49022/49036, sokken 48982/48990. Kleur: elke bronkleur krijgt de
+ *   tint/verzadiging van de look, lichtheid x1.08 + 5 (make_looks_v31.render_look); de doorzichtigheid (alpha 150) zit al in de
+ *   modellen. DEZE kits (looks 0-3, 652-707) blijven byte-gelijk.
+ * - MUMMY = Mummy's head/body/hands/legs/feet (OSRS 20080-20092, bij ons 23546/23540/23544/23548/23542, zelfde opbouw als Ankou:
+ *   romp + aparte mouwen + nekvuller 29538). De nekvuller (huid 4550) krijgt de windselkleur 8381.
+ * - GHOST = de 667 Ghostly robes 6106-6110 (kap 8391+8381 / 8392+8387, chathead 39614/39130; doorzichtig, alpha 137). De robe-top
+ *   8383/8389 heeft de mouwen in hetzelfde model: [GHOST_SPLIT] knipt hem in een romp- en een mouwenmodel (vlakken op de armlabels
+ *   17-26 = mouw), anders zou een top die de armen laat staan kale/lege armen geven. Het gezicht in de kap blijft huid (4550/4540),
+ *   die krijgt via [gg.rsmod.game.model.LegendaryLooks.Look.skin] de spookkleur.
  *
  * Kit-id = FIRST_KIT + (look * 2 + gender) * 7 + deel (deel 0 kop, 1 kaak, 2 romp, 3 armen, 4 handen, 5 benen, 6 voeten).
  * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.AnkouLookKitTool [--apply]` - beide caches, een transactie;
- * opnieuw draaien vervangt alleen zijn eigen kits (de bestaande 0-651 worden nooit aangeraakt).
+ * opnieuw draaien vervangt alleen zijn eigen kits/modellen (de bestaande kits 0-651 worden nooit aangeraakt).
  */
 object AnkouLookKitTool {
     const val INDEX_CONFIG = 2
     const val GROUP_IDK = 3
+    const val INDEX_MODELS = 7
+
     /** 11-12: de cache heeft kits 0-651 (gemeten in INTRO-NIEUW kopje 2). */
     const val FIRST_KIT = gg.rsmod.game.model.LegendaryLooks.FIRST_KIT
     const val PARTS = gg.rsmod.game.model.LegendaryLooks.PARTS
+
+    enum class Set { ANKOU, MUMMY, GHOST }
+
+    /** HUE = tint/verzadiging van de look op elke bronkleur (Ankou-rekensom); FIXED = elke kledingkleur wordt [fixed]; NONE = eigen kleuren. */
+    enum class Paint { HUE, FIXED, NONE }
 
     data class Look(
         val name: String,
         /** tint 0-1 (zoals make_looks_v31.LOOKS) */
         val hue: Double,
         val sat: Double,
-        /** true = alleen kandidaat (nog niet gekozen door de eigenaar): wel in de cache, niet in het venster */
+        /** true = alleen kandidaat (nog niet gekozen door de eigenaar): wel in de cache, niet te koop */
         val candidate: Boolean,
+        val set: Set = Set.ANKOU,
+        val paint: Paint = Paint.HUE,
+        /** [Paint.FIXED]: de hsl16-kleur van alle kleding */
+        val fixed: Int = 0,
     )
+
+    fun hsl16(
+        h: Int,
+        s: Int,
+        l: Int,
+    ): Int = (h shl 10) or (s shl 7) or l
 
     val LOOKS =
         listOf(
@@ -40,17 +66,86 @@ object AnkouLookKitTool {
             Look("Frost Ankou", 0.50, 0.80, false),
             Look("Void Ankou", 0.77, 0.80, true),
             Look("Gilded Ankou", 0.13, 0.85, true),
+            Look("Mummy", 0.125, 0.15, false, Set.MUMMY, Paint.NONE),
+            Look("Pharaoh Mummy", 0.11, 0.85, false, Set.MUMMY, Paint.HUE),
+            Look("Ghost", 0.56, 0.1, false, Set.GHOST, Paint.FIXED, hsl16(36, 1, 104)),
+            Look("Ecto Ghost", 0.30, 0.9, false, Set.GHOST, Paint.FIXED, hsl16(19, 6, 74)),
+            Look("Shadow Ghost", 0.70, 0.4, false, Set.GHOST, Paint.FIXED, hsl16(45, 3, 30)),
         )
 
+    /** een kit-deel: modellen of null (lege kit); negatief model = [GHOST_SPLIT]-model (zie [splitModel]) */
+    class SetModels(
+        val male: List<IntArray?>,
+        val female: List<IntArray?>,
+        val chatheadMale: Int,
+        val chatheadFemale: Int,
+        /** bronkleuren die de look verft; de rest (huid, ogen) blijft */
+        val sourceColours: IntArray,
+        /** vaste vervangingen voor elke look van deze set (bv. nekvuller-huid -> windsel) */
+        val fixedSwaps: Map<Int, Int> = emptyMap(),
+    )
+
     /** modellen per deel [kop, kaak, romp, armen, handen, benen, voeten]; null = lege kit */
-    private val MALE: List<IntArray?> =
-        listOf(intArrayOf(48871), null, intArrayOf(48995, 29538), intArrayOf(49005), intArrayOf(48799), intArrayOf(49022), intArrayOf(48982))
-    private val FEMALE: List<IntArray?> =
-        listOf(intArrayOf(48949), null, intArrayOf(49011), intArrayOf(49019), intArrayOf(48803), intArrayOf(49036), intArrayOf(48990))
+    private val ANKOU_MODELS =
+        SetModels(
+            male = listOf(intArrayOf(48871), null, intArrayOf(48995, 29538), intArrayOf(49005), intArrayOf(48799), intArrayOf(49022), intArrayOf(48982)),
+            female = listOf(intArrayOf(48949), null, intArrayOf(49011), intArrayOf(49019), intArrayOf(48803), intArrayOf(49036), intArrayOf(48990)),
+            chatheadMale = 48956,
+            chatheadFemale = 48956,
+            // alle bronkleuren in deze modellen (modelfaces.py 11-12); 4550 = de huid-bron (4,3,70) in de nekvuller 29538
+            sourceColours = intArrayOf(960, 13541, 14554, 12500, 12492, 13532, 4550),
+        )
+
+    private val MUMMY_MODELS =
+        SetModels(
+            male = listOf(intArrayOf(50563), null, intArrayOf(50448, 29538), intArrayOf(50449), intArrayOf(50555), intArrayOf(50571), intArrayOf(50525)),
+            female = listOf(intArrayOf(50564), null, intArrayOf(50459), intArrayOf(50460), intArrayOf(50557), intArrayOf(50572), intArrayOf(50534)),
+            chatheadMale = 50565,
+            chatheadFemale = 50565,
+            // modelfaces.py 19-12 over alle mummy-modellen; 24 en 920 = de donkere ogen/naden in de kop (blijven)
+            sourceColours = intArrayOf(14387, 7510, 7502, 7506, 8381, 9686, 8084, 103),
+            fixedSwaps = mapOf(4550 to 8381),
+        )
+
+    /** [GHOST_SPLIT] index -> (bronmodel, mouw?) */
+    val GHOST_SPLIT_SOURCES = listOf(8383 to false, 8383 to true, 8389 to false, 8389 to true)
+
+    private val GHOST_MODELS =
+        SetModels(
+            male = listOf(intArrayOf(8391, 8381), null, intArrayOf(-1), intArrayOf(-2), intArrayOf(8379), intArrayOf(8382), intArrayOf(8380)),
+            female = listOf(intArrayOf(8392, 8387), null, intArrayOf(-3), intArrayOf(-4), intArrayOf(8385), intArrayOf(8388), intArrayOf(8386)),
+            chatheadMale = 39614,
+            chatheadFemale = 39130,
+            // 10266 = de robe (alle delen), 40099 = de rand van de vrouwenkap; 38015 = de kaprand in de chatheads
+            sourceColours = intArrayOf(10266, 40099, 38015),
+        )
+
+    fun models(set: Set): SetModels =
+        when (set) {
+            Set.ANKOU -> ANKOU_MODELS
+            Set.MUMMY -> MUMMY_MODELS
+            Set.GHOST -> GHOST_MODELS
+        }
+
+    /**
+     * De vier model-ids voor de geknipte ghost-robe (man romp, man mouwen, vrouw romp, vrouw mouwen). Kit-code 2 is een u16
+     * (IDKType.decode: meshes[i] = g2), maar de census van 19-12 vond GEEN vrij gat <= 0xFFFF (0..71223 allemaal bezet). Daarom
+     * vier oude 667-modellen die nergens meer gebruikt worden: in beide caches door geen enkele definitie verwezen
+     * (ModelNamespaceCensusTool physical-but-unreferenced), niet in OSRS_IMPORT_MASTER, niet in een import-journal, hun nummer
+     * staat nergens in server/data/client-bron. Het hulpmiddel overschrijft zo'n id alleen als hij nog byte-gelijk is aan het
+     * origineel in [ORIGINAL_667] (of al ons eigen model is); de journal bewaart het origineel (terugzetten kan).
+     */
+    val GHOST_SPLIT = intArrayOf(64090, 63796, 63795, 63794)
+
+    const val ORIGINAL_667 = "C:/RSPS/reference/openrs2_667/cache"
+
+    /** de 667 armlabels (mouwen 17-26, gemeten in 49005 = Ankou-mouwen) */
+    val ARM_LABELS = 17..26
+
     const val CHATHEAD = 48956
 
-    /** alle bronkleuren in deze modellen (modelfaces.py 11-12); 4550 = de huid-bron (4,3,70) in de nekvuller 29538 */
-    val SOURCE_COLOURS = intArrayOf(960, 13541, 14554, 12500, 12492, 13532, 4550)
+    /** Ankou: alle bronkleuren (oude naam, tests) */
+    val SOURCE_COLOURS: IntArray get() = ANKOU_MODELS.sourceColours
 
     fun kitId(
         look: Int,
@@ -64,6 +159,7 @@ object AnkouLookKitTool {
         src: Int,
         look: Look,
     ): Int {
+        if (look.paint == Paint.FIXED) return look.fixed
         val s = (src shr 7) and 7
         val l = src and 127
         val h2 = ((look.hue * 64).let { Math.round(it).toInt() }) and 63
@@ -73,12 +169,21 @@ object AnkouLookKitTool {
         return (h2 shl 10) or (s2 shl 7) or l2
     }
 
+    /** de kleurvervangingen (bron -> doel) van een look, in vaste volgorde */
+    fun swaps(look: Look): List<Pair<Int, Int>> {
+        val m = models(look.set)
+        val painted = if (look.paint == Paint.NONE) emptyList() else m.sourceColours.map { it to recolour(it, look) }
+        val fixed = m.fixedSwaps.map { (src, dst) -> src to if (look.paint == Paint.NONE) dst else recolour(dst, look) }
+        return fixed.filter { (src, _) -> painted.none { it.first == src } } + painted
+    }
+
     fun encode(
         lookIndex: Int,
         female: Boolean,
         part: Int,
     ): ByteArray {
         val look = LOOKS[lookIndex]
+        val set = models(look.set)
         val out = ByteArrayOutputStream()
         fun p1(v: Int) = out.write(v and 0xFF)
         fun p2(v: Int) {
@@ -87,22 +192,25 @@ object AnkouLookKitTool {
         }
         p1(1)
         p1(part + if (female) 7 else 0)
-        val models = (if (female) FEMALE else MALE)[part]
+        val models = (if (female) set.female else set.male)[part]
         if (models != null) {
             p1(2)
             p1(models.size)
-            models.forEach { p2(it) }
+            models.forEach { p2(if (it < 0) GHOST_SPLIT[-it - 1] else it) }
         }
         p1(3) // niet kiesbaar in het oude 1028-venster
-        p1(40)
-        p1(SOURCE_COLOURS.size)
-        SOURCE_COLOURS.forEach {
-            p2(it)
-            p2(recolour(it, look))
+        val swaps = swaps(look)
+        if (swaps.isNotEmpty()) {
+            p1(40)
+            p1(swaps.size)
+            swaps.forEach { (src, dst) ->
+                p2(src)
+                p2(dst)
+            }
         }
         if (part == 0) {
             p1(60)
-            p2(CHATHEAD)
+            p2(if (female) set.chatheadFemale else set.chatheadMale)
         }
         p1(0)
         return out.toByteArray()
@@ -130,6 +238,44 @@ object AnkouLookKitTool {
         }
     }
 
+    /**
+     * Knipt een robe-top met ingebouwde mouwen: [sleeves] = alleen de vlakken waarvan alle drie hoekpunten een armlabel hebben,
+     * anders de rest. Alle hoekpunten blijven (ongebruikte hoekpunten tekent de client niet), labels/alpha/prioriteit per vlak mee.
+     */
+    fun splitModel(
+        model: ModelData,
+        sleeves: Boolean,
+    ): ModelData {
+        val labels = requireNotNull(model.vertexLabel) { "model without vertex labels" }
+        require(model.texSpaceCount == 0 && (model.faceTexture?.all { it.toInt() == -1 } != false)) { "textured robe: not supported" }
+        val keep =
+            (0 until model.faceCount).filter { f ->
+                val arm = listOf(model.faceA[f], model.faceB[f], model.faceC[f]).all { labels[it] in ARM_LABELS }
+                arm == sleeves
+            }
+        val out = ModelData(model.vertexCount, keep.size, 0)
+        // 667 mesh version 14/15 only changes the texture-space sizes (Mesh.decodeNew); untextured (checked above) = same bytes as 13
+        out.version = if (model.version >= 14) 13 else model.version
+        for (v in 0 until model.vertexCount) {
+            out.vertexX[v] = model.vertexX[v]
+            out.vertexY[v] = model.vertexY[v]
+            out.vertexZ[v] = model.vertexZ[v]
+        }
+        keep.forEachIndexed { i, f ->
+            out.faceA[i] = model.faceA[f]
+            out.faceB[i] = model.faceB[f]
+            out.faceC[i] = model.faceC[f]
+            out.faceColour[i] = model.faceColour[f]
+        }
+        out.vertexLabel = labels.clone()
+        out.shadingType = model.shadingType?.let { s -> ByteArray(keep.size) { s[keep[it]] } }
+        out.faceAlpha = model.faceAlpha?.let { a -> ByteArray(keep.size) { a[keep[it]] } }
+        out.faceLabel = model.faceLabel?.let { l -> IntArray(keep.size) { l[keep[it]] } }
+        out.facePriority = model.facePriority?.let { p -> ByteArray(keep.size) { p[keep[it]] } }
+        out.globalPriority = model.globalPriority
+        return out
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
@@ -141,6 +287,34 @@ object AnkouLookKitTool {
             val foreign = existing.filter { it >= FIRST_KIT && it !in ours }
             check(foreign.isEmpty()) { "kits $foreign above $FIRST_KIT are not ours - refusing" }
             println("cache kits: ${existing.size} (max ${existing.maxOrNull()}); ours $FIRST_KIT..$LAST_KIT")
+            // de geknipte ghost-robe
+            val split =
+                GHOST_SPLIT_SOURCES.map { (src, sleeves) ->
+                    val model = Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, src)) { "model $src missing" })
+                    val cut = splitModel(model, sleeves)
+                    val bytes = Rev667ModelEncoder.encode(cut)
+                    check(ModelConvertTool.compare(cut, Rev667ModelDecoder.decode(bytes)).isEmpty()) { "split $src round-trip" }
+                    println("SPLIT $src ${if (sleeves) "sleeves" else "torso"}: faces ${cut.faceCount}/${model.faceCount}")
+                    bytes
+                }
+            if (GHOST_SPLIT.any { it < 0 }) {
+                val targets = OsrsItemImportTool.TARGETS
+                val census = ModelNamespaceCensusTool.census(targets[0], targets[1], java.io.File(OsrsItemImportTool.ASSET_MAP))
+                val pick = OsrsItemImportTool.meshModelCandidates(census).filter { it <= 0xFFFF }.take(4)
+                println("PICK GHOST_SPLIT = $pick (zet ze in GHOST_SPLIT en draai opnieuw)")
+                check(!apply) { "GHOST_SPLIT not chosen yet" }
+                return
+            }
+            val original = CacheLibrary(ORIGINAL_667)
+            val originals = try { GHOST_SPLIT.map { ModelArchive.read(original, it) } } finally { original.close() }
+            GHOST_SPLIT.forEachIndexed { i, id ->
+                val current = ModelArchive.read(library, id)
+                check(current == null || current.contentEquals(split[i]) || current.contentEquals(originals[i])) {
+                    "model $id is not free, not ours and not the unused 667 original - refusing"
+                }
+                mutations += CacheMutation(INDEX_MODELS, id, 0, split[i], "ghost robe split ${GHOST_SPLIT_SOURCES[i]} -> $id",
+                    expectedCurrentSha1 = current?.let(CacheItemProbeTool::sha1))
+            }
             LOOKS.indices.forEach { li ->
                 listOf(false, true).forEach { female ->
                     (0 until PARTS).forEach { part ->
@@ -167,7 +341,7 @@ object AnkouLookKitTool {
         val transaction = CacheTransaction(targets = OsrsItemImportTool.TARGETS, mutations = mutations)
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
-        println("PREFLIGHT transaction=${transaction.id} kits=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
         errors.forEach { println("  BLOCKED: $it") }
         check(errors.isEmpty()) { "preflight blocked; nothing written" }
         if (!apply) {

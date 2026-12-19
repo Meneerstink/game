@@ -1082,7 +1082,7 @@ object PhotoStudio {
     }
 
     /** A Legendary Look (Ankou sets) with its own skin; -1 = the bot's plain kits again. */
-    internal fun setLegendaryLook(actor: Player, look: Int) {
+    fun setLegendaryLook(actor: Player, look: Int) {
         val a = actor.appearance
         val female = a.gender == Gender.FEMALE
         if (look < 0) {

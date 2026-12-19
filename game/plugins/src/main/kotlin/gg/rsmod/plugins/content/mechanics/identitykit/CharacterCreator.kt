@@ -678,7 +678,7 @@ object CharacterCreator {
         val index = s.legendaryLook
         Ui.LOOK_SEL.forEachIndexed { i, comp -> hide(player, comp, i != index) }
         LegendaryLooks.LOOKS.forEachIndexed { i, look ->
-            text(player, Ui.LOOK_TEXT[i], col(if (i == index) SELECTED_TEXT else NORMAL_TEXT, look.name))
+            text(player, Ui.LOOK_TEXT[i], col(if (i == index) SELECTED_TEXT else NORMAL_TEXT, look.tile))
         }
         if (index < 0) {
             text(player, Ui.LOOKS_SEL_1, "Choose a Legendary look")

@@ -13,7 +13,10 @@ object LegendaryLooks {
      * [skin] (INTRO-NIEUW/28, 11-12): de huidkleur (SkinColours-index) die bij de look hoort. Een helm die de kop vervangt (coif,
      * kap) heeft een eigen gezicht in de huidkleur van de speler; met deze kleur is dat gezicht Ankou-gekleurd i.p.v. mensenhuid.
      */
-    data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int)
+    data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int) {
+        /** CHARCUST-SETS-1912: the name on the small 3x3 tile in the creator (the full name shows under the grid) */
+        val tile: String get() = name.substringBefore(' ')
+    }
 
     val LOOKS =
         listOf(
@@ -21,6 +24,12 @@ object LegendaryLooks {
             Look(1, "Frost Ankou", false, 17), // Aqua Spirit
             Look(2, "Void Ankou", false, 16), // Void
             Look(3, "Gilded Ankou", false, 18), // Royal Gold
+            // CHARCUST-SETS-1912 (eigenaar 19-12): mummy- en ghost-sets onder Special, elk in kleuren
+            Look(4, "Mummy", false, 18), // Royal Gold (windselkleur; de kop is helemaal ingepakt)
+            Look(5, "Pharaoh Mummy", false, 18), // Royal Gold
+            Look(6, "Ghost", false, 19), // Ghost
+            Look(7, "Ecto Ghost", false, 13), // Toxic Green
+            Look(8, "Shadow Ghost", false, 21), // Midnight
         )
 
     val LAST_KIT = kitId(LOOKS.size - 1, true, PARTS - 1)

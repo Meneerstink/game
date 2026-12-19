@@ -29,7 +29,21 @@ class CharacterCreatorUiTests {
     @Test
     fun `one look tile per legendary look`() {
         assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_CLICK.size)
-        assertEquals(LegendaryLooks.LOOKS.size, ui.PODIUM_LOOK.size)
+        assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_SEL.size)
+        assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_TEXT.size)
+        // CHARCUST-SETS-1912: every tile has its own components
+        val all = ui.LOOK_CLICK.toList() + ui.LOOK_SEL.toList() + ui.LOOK_TEXT.toList()
+        assertEquals(all.size, all.distinct().size)
+    }
+
+    @Test
+    fun `CHARCUST-SETS-1912 nine looks with short tile names that fit a 49 px tile`() {
+        assertEquals(9, LegendaryLooks.LOOKS.size)
+        assertEquals(
+            listOf("Toxic", "Frost", "Void", "Gilded", "Mummy", "Pharaoh", "Ghost", "Ecto", "Shadow"),
+            LegendaryLooks.LOOKS.map { it.tile },
+        )
+        LegendaryLooks.LOOKS.forEach { assertTrue(it.tile.length <= 7, it.name) }
     }
 
     @Test
