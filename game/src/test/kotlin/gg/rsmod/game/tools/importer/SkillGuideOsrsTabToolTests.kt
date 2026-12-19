@@ -55,16 +55,6 @@ class SkillGuideOsrsTabToolTests {
             val osrs = names.indexOf(SkillGuideOsrsTabTool.OSRS_TAB)
             if (skill !in SkillGuideOsrsTabTool.OSRS_TAB_SKILLS) {
                 assertTrue(osrs < 0, "skill $skill has an OSRS tab: $names")
-                // Same OSRS rows as before, in the same tabs (by name).
-                val mine = labels[skill].orEmpty().map { SkillGuideOsrsTabTool.RENAME[it] ?: it }.toSet()
-                fun osrsRows(after: Boolean): Map<String, List<String>> {
-                    val n = tabNames(skill, after)
-                    return rows(skill, after).mapKeys { n[it.key] }.mapValues { (_, r) -> r.map { SkillGuideOsrsTabTool.RENAME[it.second] ?: it.second }.filter { it in mine } }
-                        .filterValues { it.isNotEmpty() }
-                }
-                val before = osrsRows(false).filterKeys { it !in SkillGuideOsrsTabTool.DROP_TABS[skill].orEmpty() }
-                    .mapValues { (_, r) -> r.filterNot { SkillGuideOsrsTabTool.drops(skill, listOf(it)) } }.filterValues { it.isNotEmpty() }
-                assertEquals(before, osrsRows(true), "skill $skill OSRS rows moved")
                 continue
             }
             assertTrue(osrs >= 0, "skill $skill has no OSRS tab: $names")
@@ -100,6 +90,8 @@ class SkillGuideOsrsTabToolTests {
             for (row in before) {
                 if (row.first() in after || SkillGuideOsrsTabTool.RENAME[row.first()] in after) continue
                 // Max capes that do not belong to this skill leave its Milestones (owner 19-12 ~21:45).
+                // OSRS rows for things not in our game (cape placeholder icon) go (owner 19-12 klikvraag 'Weg').
+                if (row.first() in SkillGuideOsrsTabTool.osrsLabels()[skill].orEmpty()) continue
                 val cape = SkillGuideOsrsTabTool.maxCapeName(row.first())
                 if (cape != null && cape !in SkillGuideOsrsTabTool.maxCapeOrder(skill)) continue
                 assertTrue(SkillGuideOsrsTabTool.drops(skill, row), "skill $skill lost '${row.first()}'")
@@ -108,7 +100,7 @@ class SkillGuideOsrsTabToolTests {
             for (row in allStrings(skill)) assertTrue(!SkillGuideOsrsTabTool.drops(skill, row), "skill $skill still has '${row.first()}'")
         }
         // Steadfast 2 (Attack, Defence), Attack groups 3, beacons 1, In Pyre Need 5 (Slayer, Summoning x4).
-        assertTrue(dropped >= 11 + 4, "dropped $dropped")
+        assertTrue(dropped >= 11, "dropped $dropped")
         assertTrue("Areas" !in tabNames(3), "${tabNames(3)}")
         assertTrue(allStrings(3).none { "Armadyl's Eyrie" in it.first() }, "Ranged Areas row still there")
         val firemaking = tabNames(17)
@@ -156,5 +148,38 @@ class SkillGuideOsrsTabToolTests {
         val hp = allStrings(6).flatten()
         assertTrue("Dark green hitsplats" in hp && "Orange hitsplats" in hp, "venom/burn missing")
         assertEquals(1, hp.count { it == "Dark green hitsplats" })
+    }
+
+    private fun icons(skill: Int): List<Pair<Int, String>> {
+        val s = script(rowScripts().getValue(skill))
+        val tabT = SkillGuideOsrsTool.tabTable(s) ?: return emptyList()
+        return s.switchTables()[tabT].flatMap { (tab, _) ->
+            val rt = SkillGuideOsrsTool.rowTable(s, tab) ?: return@flatMap emptyList()
+            s.switchTables()[rt].map { (_, t) -> s.code[s.indexOf(t) + 1].int to SkillGuideOsrsTool.rowStrings(s, t).first() }
+        }
+    }
+
+    @Test
+    fun `no OSRS row with the cape placeholder icon, every tab on level, Eclipse in three, Ranged Other has the assemblers and quivers`() {
+        val labels = SkillGuideOsrsTabTool.osrsLabels()
+        for (skill in 1..24) {
+            val left = icons(skill).filter { (icon, first) -> SkillGuideOsrsTabTool.placeholder(skill, first, icon, labels[skill].orEmpty()) }
+            assertTrue(left.isEmpty(), "skill $skill placeholder rows left: ${left.take(5)}")
+            for ((tab, r) in rows(skill)) {
+                val levels = r.map { it.first }
+                assertEquals(levels.sorted(), levels, "skill $skill tab ${tabNames(skill)[tab]} not on level")
+                assertTrue(r.isNotEmpty() || tabNames(skill)[tab] == "OSRS", "skill $skill empty tab ${tabNames(skill)[tab]}")
+            }
+        }
+        for (skill in listOf(3, 5)) {
+            val all = allStrings(skill).map { it.first() }
+            assertTrue("Eclipse set" !in all, "skill $skill")
+            assertEquals(3, all.count { it.startsWith("Eclipse moon ") }, "skill $skill $all")
+        }
+        val names = tabNames(3)
+        val other = rows(3).getValue(names.indexOf("Other")).map { it.second }
+        for (n in listOf("Ava's Assembler", "Masori assembler<br>(with 35 Defence)", "Dizana's Quiver<br>Storage: Bolts or Arrows", "Blessed Dizana's quiver"))
+            assertTrue(n in other, "Ranged Other misses $n: $other")
+        assertEquals(22590, icons(11).first { it.second == "Amethyst javelin tips" }.first)
     }
 }

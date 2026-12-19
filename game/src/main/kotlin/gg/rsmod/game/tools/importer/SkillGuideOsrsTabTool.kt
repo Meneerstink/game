@@ -46,7 +46,34 @@ object SkillGuideOsrsTabTool {
     )
 
     /** skill -> exact first strings that go (Attack: owner 19-12 '1+2 weg' = the group rows next to the single ones). */
-    val DROP_EXACT: Map<Int, Set<String>> = mapOf(1 to setOf("Battlestaves", "Crystal weaponry", "Variants of Keris partisan"))
+    val DROP_EXACT: Map<Int, Set<String>> = mapOf(
+        1 to setOf("Battlestaves", "Crystal weaponry", "Variants of Keris partisan"),
+        // Owner 19-12 ~22:50: 'eclipse set zie ik alleen de helm' -> helm, chestplate and tassets as their own rows (ADD), like Blood moon.
+        3 to setOf("Eclipse set"), 5 to setOf("Eclipse set"),
+    )
+
+    /**
+     * Owner 19-12 ~22:55 (klikvraag, 'Weg'): the OSRS rows for things that are not in our game go. SkillGuideOsrsTool gave them the
+     * skill's own cape as icon (no item): an OSRS row (osrs_rows.tsv) with that icon goes, the skillcape rows themselves stay.
+     */
+    val CAPE_ICON: Map<Int, Int> = mapOf(
+        1 to 9747, 2 to 9750, 3 to 9756, 4 to 9762, 5 to 9753, 6 to 9768, 7 to 9759, 8 to 9771, 9 to 9774, 10 to 9777, 11 to 9780,
+        12 to 9765, 13 to 9792, 14 to 9795, 15 to 9798, 16 to 9801, 17 to 9804, 18 to 9807, 19 to 9783, 20 to 9786, 21 to 9810,
+        22 to 9789, 23 to 9948,
+    )
+
+    /** Rows whose item we do have: the right icon instead of the cape. */
+    val ICON_FIX: Map<Int, Map<String, Int>> = mapOf(11 to mapOf("Amethyst javelin tips" to 22590), 13 to mapOf("Ancient essence" to 23026))
+
+    fun placeholder(skill: Int, first: String?, icon: Int, osrs: Set<String>): Boolean =
+        first != null && first in osrs && icon == CAPE_ICON[skill] && !first.contains("cape", ignoreCase = true) &&
+            first !in ICON_FIX[skill].orEmpty()
+
+    /** skill -> first string -> tab it moves to (owner 19-12 ~22:40: 'onder other bij ranged zie ik nog geen quiver assembler masori assembler'). */
+    val MOVE: Map<Int, Map<String, String>> = mapOf(
+        3 to listOf("Ava's Assembler", "Masori assembler<br>(with 35 Defence)", "Dizana's Quiver<br>Storage: Bolts or Arrows", "Blessed Dizana's quiver")
+            .associateWith { "Other" },
+    )
 
     /** skill -> tabs that go with all their rows (owner 19-12 ~21:50: 'areas haal je weg bij ranged skill guide'). */
     val DROP_TABS: Map<Int, Set<String>> = mapOf(3 to setOf("Areas"))
@@ -84,6 +111,21 @@ object SkillGuideOsrsTabTool {
      * Venom/burn: next to the hitsplat colours (OSRS: venom dark green, 6 rising by 2 up to 20, anti-venom cures; burn orange).
      */
     val ADD: List<AddRow> = listOf(
+        // Inserted right after 'after': listed backwards so they read chestplate, tassets, helm.
+        AddRow(3, after = "Eclipse set", shape = "Eclipse set", level = 75, icon = 23092, strings = listOf(
+            "Eclipse moon helm<br>(with 50 Defence)", "You can now use: <col=000080>Eclipse moon helm (with 50 Defence)</col>")),
+        AddRow(3, after = "Eclipse set", shape = "Eclipse set", level = 75, icon = 23094, strings = listOf(
+            "Eclipse moon tassets<br>(with 50 Defence)", "You can now use: <col=000080>Eclipse moon tassets (with 50 Defence)</col>")),
+        AddRow(3, after = "Eclipse set", shape = "Eclipse set", level = 75, icon = 23093, strings = listOf(
+            "Eclipse moon chestplate<br>(with 50 Defence)", "You can now use: <col=000080>Eclipse moon chestplate (with 50 Defence)</col>")),
+        AddRow(5, after = "Eclipse set", shape = "Eclipse set", level = 50, icon = 23092, strings = listOf(
+            "Eclipse moon helm<br>(with 75 Ranged)", "You can now use: <col=000080>Eclipse moon helm (with 75 Ranged)</col>")),
+        AddRow(5, after = "Eclipse set", shape = "Eclipse set", level = 50, icon = 23094, strings = listOf(
+            "Eclipse moon tassets<br>(with 75 Ranged)", "You can now use: <col=000080>Eclipse moon tassets (with 75 Ranged)</col>")),
+        AddRow(5, after = "Eclipse set", shape = "Eclipse set", level = 50, icon = 23093, strings = listOf(
+            "Eclipse moon chestplate<br>(with 75 Ranged)", "You can now use: <col=000080>Eclipse moon chestplate (with 75 Ranged)</col>")),
+        AddRow(3, after = "Ava's Assembler", shape = "Ava's Assembler", level = 70, icon = 23068, strings = listOf(
+            "Masori assembler<br>(with 35 Defence)", "You can now use: <col=000080>Masori assembler (with 35 Defence)</col>")),
         AddRow(20, after = "Zanaris", shape = "Burthorpe", strings = listOf(
             "Edgeville (Krystilia)", "<br>", " (Wilderness tasks)", "You can now receive ", "<col=000080>", "Wilderness slayer assignments",
             "</col>", " from ", "<col=000080>", "Krystilia in Edgeville", "</col>", ". Her tasks are always in the Wilderness.")),
@@ -165,11 +207,14 @@ object SkillGuideOsrsTabTool {
                       var osrsTab: Int? = null, var renamed: Int = 0, var newTab: Boolean = false, var movedTab: Boolean = false, val droppedTabs: MutableList<Int> = ArrayList())
 
     /** Row script; [tabNames] = the tab names before. Fills [report] (osrsTab/droppedTabs in the numbering after the change). */
-    fun patchRowScript(data: ByteArray, skill: Int, tabNames: List<String>, labels: Set<String>, report: Report): ByteArray {
+    fun patchRowScript(data: ByteArray, skill: Int, tabNames: List<String>, labels: Set<String>, report: Report, osrs: Set<String> = emptySet()): ByteArray {
         val script = ClientScriptEditor.decode(data)
         report.renamed = rename(script)
         val tabT = SkillGuideOsrsTool.tabTable(script) ?: return script.encode()
         val tabs = script.switchTables()[tabT].map { it.first }.sorted()
+        for (add in ADD.filter { it.skill == skill }) addRow(script, tabs, add)
+        fun icon(t: Ins): Int = script.code[script.indexOf(t) + 1].let { if (it.opcode == PUSH) it.int else Int.MIN_VALUE }
+        val moving = ArrayList<Pair<String, Ins>>() // (target tab name, row)
         val existing = tabNames.indexOf(OSRS_TAB).takeIf { it >= 0 }
         val milestones = tabNames.indexOf(MILESTONES).takeIf { it >= 0 }
         val moved = ArrayList<Triple<Int, Int, Ins>>() // (source tab, order, row)
@@ -179,8 +224,16 @@ object SkillGuideOsrsTabTool {
             val cases = script.switchTables()[rt]
             val before = cases.sortedBy { it.first }.map { it.second }
             val dropTab = tabNames.getOrNull(tab) in DROP_TABS[skill].orEmpty()
-            var kept = if (dropTab) emptyList() else before.filterNot { t -> drops(skill, SkillGuideOsrsTool.rowStrings(script, t)) }
+            var kept = if (dropTab) emptyList() else before.filterNot { t ->
+                drops(skill, SkillGuideOsrsTool.rowStrings(script, t)) || (tab != milestones && placeholder(skill, first(script, t), icon(t), osrs))
+            }
             report.dropped += before.size - kept.size
+            for (t in kept) ICON_FIX[skill]?.get(first(script, t))?.let { script.code[script.indexOf(t) + 1].int = it }
+            MOVE[skill]?.let { mv ->
+                val (go, stay) = kept.partition { t -> mv[first(script, t)].let { it != null && it != tabNames.getOrNull(tab) } }
+                go.forEach { moving += mv.getValue(first(script, it)!!) to it }
+                kept = stay
+            }
             if (tab != existing && tab != milestones) {
                 val (osrs, own) = kept.partition { first(script, it) in labels }
                 osrs.forEach { moved += Triple(tab, moved.size, it) }
@@ -220,7 +273,19 @@ object SkillGuideOsrsTabTool {
             sorted.forEachIndexed { i, r -> cases += i to r.third }
         }
         // Owner 19-12 'gelijk trekken': an existing OSRS tab (Attack, in front of Salamanders) moves to right in front of Milestones.
-        for (add in ADD.filter { it.skill == skill }) addRow(script, tabs, add)
+        // Moved rows join their tab; then every tab is on level (owner 19-12 'perfecte sortering'), explanation rows (-1) on top.
+        for ((name, t) in moving) {
+            val rt = requireNotNull(SkillGuideOsrsTool.rowTable(script, tabNames.indexOf(name))) { "skill $skill: no tab $name" }
+            val cases = script.switchTables()[rt]
+            cases += cases.size to t
+        }
+        for (tab in tabs) {
+            val rt = SkillGuideOsrsTool.rowTable(script, tab) ?: continue
+            val cases = script.switchTables()[rt]
+            val sorted = cases.sortedBy { it.first }.map { it.second }.sortedBy { level(script, it) }
+            cases.clear()
+            sorted.forEachIndexed { i, t -> cases += i to t }
+        }
         if (existing != null && milestones != null && existing < milestones - 1) {
             val last = milestones - 1
             script.switchTables()[tabT].replaceAll { (k, x) -> (if (k == existing) last else if (k in existing + 1..last) k - 1 else k) to x }
@@ -360,7 +425,7 @@ object SkillGuideOsrsTabTool {
             val report = Report(skill, skillNames[skill] ?: "?")
             val rs = rowScripts.getValue(skill)
             val own = if (skill in OSRS_TAB_SKILLS) labels[skill].orEmpty() else emptySet()
-            put(rs, patchRowScript(read(rs), skill, names, own, report))
+            put(rs, patchRowScript(read(rs), skill, names, own, report, labels[skill].orEmpty()))
             val newNames = names.toMutableList()
             if (report.newTab) newNames.add(names.indexOf(MILESTONES).takeIf { it >= 0 } ?: names.size, OSRS_TAB)
             if (report.movedTab) {
