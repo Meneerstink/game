@@ -13,7 +13,10 @@ object LegendaryLooks {
      * [skin] (INTRO-NIEUW/28, 11-12): de huidkleur (SkinColours-index) die bij de look hoort. Een helm die de kop vervangt (coif,
      * kap) heeft een eigen gezicht in de huidkleur van de speler; met deze kleur is dat gezicht Ankou-gekleurd i.p.v. mensenhuid.
      */
-    data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int)
+    data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int) {
+        /** CHARCUST-SETS-1912: the name on the small 3x3 tile in the creator (the full name shows under the grid) */
+        val tile: String get() = name.substringBefore(' ')
+    }
 
     val LOOKS =
         listOf(

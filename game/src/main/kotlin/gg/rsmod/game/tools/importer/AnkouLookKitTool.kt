@@ -248,7 +248,8 @@ object AnkouLookKitTool {
                 arm == sleeves
             }
         val out = ModelData(model.vertexCount, keep.size, 0)
-        out.version = model.version
+        // 667 mesh version 14/15 only changes the texture-space sizes (Mesh.decodeNew); untextured (checked above) = same bytes as 13
+        out.version = if (model.version >= 14) 13 else model.version
         for (v in 0 until model.vertexCount) {
             out.vertexX[v] = model.vertexX[v]
             out.vertexY[v] = model.vertexY[v]

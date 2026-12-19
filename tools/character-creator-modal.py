@@ -34,6 +34,8 @@ BRAND = Path("C:/RSPS/tools/78-branding-approved/78-logo-definitief.png")
 ASSETS = Path(__file__).resolve().parent / "creator-assets"
 MEMBER_ORDER = (7, 2, 6, 8, 0, 1, 5, 3, 4, 9)
 UNLOCK_ORDER = (4, 1, 3, 2, 0, 5)
+# CHARCUST-SETS-1912: Legendary looks 4-8 (LegendaryLooks.LOOKS), thumbnails creator-assets/look_<index>.png
+EXTRA_LOOKS = ("Mummy", "Pharaoh Mummy", "Ghost", "Ecto Ghost", "Shadow Ghost")
 MEMBER_SKINS = (
     "Toxic Pink", "Toxic Green", "Toxic Yellow", "Electric Blue", "Void", "Aqua Spirit",
     "Royal Gold", "Ghost", "Hellfire", "Midnight",
@@ -333,24 +335,41 @@ def build(base, output, logo=BRAND):
     place(1298, 0, 0, WIDTH, HEIGHT, parent=2, hidden=True)
     hide(1299)
     place(1300, 343, 56, 161, 15, text="Legendary looks", font="b12", col=INK[1:], ax=1, shadow=0)
-    for index, (tile, marker, label) in enumerate(((1301, 1320, 1321), (1322, 1340, 1341),
-                                                  (1342, 1360, 1361), (1362, 1380, 1381))):
-        x, y = 347 + (index % 2) * 78, 76 + (index // 2) * 91
-        art = Image.new("RGBA", (75, 87))
-        panel(art, (0, 0, 74, 86), "#a3b0b5", SOFT_EDGE, bottom=GROUP, light="#b5c1c5")
-        centred(art, emblem(f"ankou_{index}", (60, 64)), 37.5, 37)
-        for child in original_children[tile]:
-            hide(child)
-        figure = original_children[tile][0]
+    # CHARCUST-SETS-1912: 9 looks in a 3x3 grid (Ankou x4, Mummy x2, Ghost x3). Tiles 0-3 keep their components; tiles 4-8
+    # reuse the hidden sprite pieces of the old Ankou tiles (figure, marker, label, click layer - in that id order, so the
+    # marker and the label draw over the figure). Same ids as CharacterCreatorUi.LOOK_SEL/LOOK_TEXT/LOOK_CLICK.
+    tile_w, tile_h = 49, 58
+    old_tiles = [(None, 1320, 1321, 1481, 1301), (None, 1340, 1341, 1482, 1322),
+                 (None, 1360, 1361, 1483, 1342), (None, 1380, 1381, 1484, 1362)]
+    spare = [*range(1303, 1320), *range(1324, 1340)]
+    new_tiles = [tuple(spare[i * 4:i * 4 + 4]) + (None,) for i in range(len(EXTRA_LOOKS))]
+    for index, (figure, marker, label, click, tile) in enumerate(old_tiles + new_tiles):
+        x, y = 347 + (index % 3) * (tile_w + 3), 76 + (index // 3) * (tile_h + 3)
+        art = Image.new("RGBA", (tile_w, tile_h))
+        panel(art, (0, 0, tile_w - 1, tile_h - 1), "#a3b0b5", SOFT_EDGE, bottom=GROUP, light="#b5c1c5")
+        centred(art, emblem(f"look_{index}" if index >= 4 else f"ankou_{index}", (44, 43)), tile_w / 2, 23)
+        if tile is not None:
+            for child in original_children[tile]:
+                hide(child)
+            figure = original_children[tile][0]
+            place(tile, x, y, tile_w, tile_h)
+            place(figure, 0, 0, tile_w, tile_h, hidden=False)
+            name = extras(label)["text"]
+        else:
+            name = EXTRA_LOOKS[index - 4]
+            sprite = extras(figure)
+            place(figure, x, y, tile_w, tile_h, "graphic", parent=1298, hidden=False, sprite=sprite["sprite"], piece=sprite["piece"])
+            place(marker, x, y, tile_w, tile_h, "graphic", parent=1298, hidden=True, sprite=extras(1320)["sprite"],
+                  piece=extras(1320)["piece"])
+            place(label, x, y + tile_h - 14, tile_w, 14, "text", parent=1298, hidden=False, font="p11", col=INK[1:], ax=1, ay=0,
+                  shadow=0, text=name.split(" ")[0])
+            place(click, x, y, tile_w, tile_h, "layer", parent=1298, hidden=False, ops=f"Try on {name}")
         picture(figure, art)
-        place(tile, x, y, 75, 87)
-        place(figure, 0, 0, 75, 87, hidden=False)
         if index == 0:
-            picture(marker, ring((75, 87), 2, 3))
-        place(marker, x, y, 75, 87)
-        name = extras(label)["text"]
-        place(label, x, y + 71, 75, 14, ax=1, col=INK[1:], shadow=0)
-        place(1481 + index, x, y, 75, 87, ops=f"Try on {name}")
+            picture(marker, ring((tile_w, tile_h), 2, 3))
+        place(marker, x, y, tile_w, tile_h)
+        place(label, x, y + tile_h - 14, tile_w, 14, ax=1, col=INK[1:], shadow=0, text=name.split(" ")[0])
+        place(click, x, y, tile_w, tile_h, ops=f"Try on {name}")
     place(1383, 343, 259, 161, 14, font="p11", ax=1, col=INK[1:], shadow=0)
     place(1384, 343, 272, 161, 14, font="p11", ax=1, col=INK[1:], shadow=0)
 

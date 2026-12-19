@@ -171,6 +171,12 @@ on_command("creatorpick", Privilege.ADMIN_POWER) {
     }
     a.getOrNull(2)?.toIntOrNull()?.let { CharacterCreator.selectColour(player, CharacterCreator.colourSet(part)!!, it) }
 }
+// CHARCUST-SETS-1912: ::legendlook <0-8|-1> - wear a Legendary look for real (staff; photos of the new Mummy/Ghost sets, -1 = back)
+on_command("legendlook", Privilege.ADMIN_POWER) {
+    val look = player.getCommandArgs().firstOrNull()?.toIntOrNull() ?: -1
+    gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.setLegendaryLook(player, look)
+    player.message("Legendary look: ${gg.rsmod.game.model.LegendaryLooks.LOOKS.getOrNull(look)?.name ?: "off"}")
+}
 on_command("creatorcam", Privilege.ADMIN_POWER) {
     val a = player.getCommandArgs().mapNotNull { it.toIntOrNull() }
     if (a.isNotEmpty()) CharacterCreator.dollZoom = a[0]

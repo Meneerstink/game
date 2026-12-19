@@ -268,9 +268,11 @@ object CharacterCreatorUi {
     val SKIN_MEMBER_CLICK = intArrayOf(1417, 1418, 1419, 1420, 1421, 1422, 1423, 1424, 1425, 1426)
     val SKIN_UNLOCK_SEL = intArrayOf(191, 193, 195, 197, 199, 201)
     val SKIN_UNLOCK_CLICK = intArrayOf(1427, 1428, 1429, 1430, 1431, 1432)
-    val LOOK_SEL = intArrayOf(1320, 1340, 1360, 1380)
-    val LOOK_TEXT = intArrayOf(1321, 1341, 1361, 1381)
-    val LOOK_CLICK = intArrayOf(1481, 1482, 1483, 1484)
+    // CHARCUST-SETS-1912: 3x3 Legendary looks; looks 4-8 reuse the hidden sprite pieces of the old Ankou tiles
+    // (tools/character-creator-modal.py: figure, marker, label, click per tile from 1303-1319 and 1324-1339)
+    val LOOK_SEL = intArrayOf(1320, 1340, 1360, 1380, 1304, 1308, 1312, 1316, 1324)
+    val LOOK_TEXT = intArrayOf(1321, 1341, 1361, 1381, 1305, 1309, 1313, 1317, 1325)
+    val LOOK_CLICK = intArrayOf(1481, 1482, 1483, 1484, 1306, 1310, 1314, 1318, 1326)
     val PODIUM_SKIN = mapOf(12 to 14, 13 to 15, 14 to 16, 15 to 17, 16 to 18, 17 to 19, 18 to 20, 19 to 21, 20 to 22, 21 to 23, 22 to 24, 23 to 25, 24 to 26, 25 to 27, 26 to 28, 27 to 29, 28 to 30, 29 to 31)
     val PODIUM_LOOK = intArrayOf(10, 11, 12, 13)
 
