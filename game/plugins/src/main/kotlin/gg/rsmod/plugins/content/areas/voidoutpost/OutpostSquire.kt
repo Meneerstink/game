@@ -49,6 +49,44 @@ object OutpostSquire {
         }
     }
 
+    /** VOID-KNIGHT-PRAAT-1812 deel 2: the boat squires (3801 Port Sarim, 3800 outpost) answered Talk-to with one generic line.
+     *  OSRS conversation word for word from OpenRune VoidKnightFerryScript.kt:18-45 (Port Sarim) and :147-162 (outpost).
+     *  Returns true when the player asked to sail; the caller starts the same trip as the Travel option. */
+    const val WHERE = "To the Void Knight outpost. It's a small island just off Karamja."
+
+    suspend fun portSarimSquire(task: QueueTask): Boolean {
+        task.chatNpc(GREETING)
+        when (task.options("Who are you?", "Where does this ship go?", "I'd like to go to your outpost.", "I'm fine thanks.")) {
+            1 -> whoAreYou(task)
+            2 -> {
+                task.chatPlayer("Where does this ship go?")
+                task.chatNpc(WHERE)
+                if (task.options("I'd like to go to your outpost.", "That's nice.") == 1) return goToOutpost(task)
+                task.chatPlayer("That's nice.")
+            }
+            3 -> return goToOutpost(task)
+            4 -> task.chatPlayer("I'm fine thanks.")
+        }
+        return false
+    }
+
+    private suspend fun goToOutpost(task: QueueTask): Boolean {
+        task.chatPlayer("I'd like to go to your outpost.")
+        task.chatNpc("Certainly, right this way.")
+        return true
+    }
+
+    suspend fun outpostBoatSquire(task: QueueTask): Boolean {
+        task.chatNpc(GREETING)
+        if (task.options("I'd like to go back to Port Sarim please.", "I'm fine thanks.") != 1) {
+            task.chatPlayer("I'm fine thanks.")
+            return false
+        }
+        task.chatPlayer("I'd like to go back to Port Sarim please.")
+        task.chatNpc("Ok, but please come back soon and help us.")
+        return true
+    }
+
     private suspend fun knightWho(task: QueueTask) {
         task.chatPlayer("Who are you?")
         task.chatNpc(KNIGHT_WHO)
