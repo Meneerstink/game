@@ -102,7 +102,8 @@ class PhotoStudioTests {
     @Test
     fun `FOTOTOOL2-1812 bot names are cleaned to 12 safe characters and every boss has a key`() {
         assertEquals("Zezima", PhotoStudio.cleanName("  Zezima  "))
-        assertEquals("Bad Name", PhotoStudio.cleanName("Bad|<Name>"))
+        assertEquals("BadName", PhotoStudio.cleanName("Bad|<Name>"))
+        assertEquals("Bad Name", PhotoStudio.cleanName("Bad <|> Name"))
         assertEquals("Abcdefghijkl", PhotoStudio.cleanName("Abcdefghijklmnop"))
         assertNull(PhotoStudio.cleanName("|||"))
         assertNull(PhotoStudio.cleanName("1234"))
