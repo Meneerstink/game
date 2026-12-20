@@ -4857,8 +4857,6 @@
   depleted: 2950
 - id: 2949
   examine: "A dead Yommi tree. You'll need a tough, sharp axe to remove this."
-             A dead fully grown Yommi tree, you'll need a tough, sharp axe to remove
-             this."
 - id: 2950
   examine: "A felled adult Yommi tree. Perhaps you should trim those branches?"
 - id: 2951
@@ -9221,8 +9219,6 @@
 - id: 5814
 - id: 5815
   examine: "A candle, a lens and some sort of crystal all precariously balanced together."
-    A candle, a lens and some sort of crystal all precariously balanced
-    together."
 - id: 5816
   examine: "A beacon so gnome gliders can safely land."
 - id: 5817
@@ -9356,8 +9352,6 @@
   examine: "Uh oh, someone is going to be in trouble!"
 - id: 5897
   examine: "The pool looks very peaceful. You can also hear faint singing coming from it."
-    The pool looks very peaceful. You can also hear faint singing coming from
-    it."
 - id: 5898
 - id: 5899
 - id: 5900
@@ -20671,8 +20665,6 @@
   examine: "A pile of rubble."
 - id: 12747
   examine: "Just a bit pile of rubble, probably from the fallen down building which surrounds you."
-    Just a bit pile of rubble, probably from the fallen down building which
-    surrounds you."
 - id: 12748
   examine: "I can climb this."
 - id: 12749
