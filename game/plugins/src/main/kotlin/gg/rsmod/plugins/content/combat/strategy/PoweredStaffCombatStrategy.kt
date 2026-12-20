@@ -51,6 +51,10 @@ object PoweredStaffCombatStrategy : CombatStrategy {
                 Look(Graphic(ids.spot(2125) ?: -1, castHeight), ids.spot(2126) ?: -1, Graphic(ids.spot(2127) ?: -1, impactHeight),
                     ids.seq(9543) ?: animation)
             }
+            // OSRS-ONTBREKEND-2012/03 Eye of Ayak (batch ayak-fx): VFX_AYAK_PLAYER_NORMAL_SPOTANIM / _NORMAL_PROJECTILE / _NORMAL_IMPACT
+            // with HUMAN_EYE_OF_AYAK_NORMAL; the OSRS spotanims carry their own offsets (height 0).
+            staff.ayak -> Look(Graphic(OsrsGfx.AYAK_PLAYER_NORMAL, 0), OsrsGfx.AYAK_NORMAL_PROJECTILE, Graphic(OsrsGfx.AYAK_NORMAL_IMPACT, 0),
+                gg.rsmod.plugins.content.items.osrs.OsrsSeq.HUMAN_EYE_OF_AYAK_NORMAL)
             // Revenant sceptres (batch revfx, gameval SPELLS_THAMMARON01_TRAVEL01 2340 / SPELLS_VETION01_TRAVEL 2337): the spell
             // projectile only - no cast or impact spotanim is named for them (ADAPTED: none played).
             staff == PoweredStaves.Staff.THAMMARON -> Look(Graphic(-1, 0), OsrsGfx.THAMMARON_TRAVEL, Graphic(-1, 0), animation)
@@ -63,7 +67,7 @@ object PoweredStaffCombatStrategy : CombatStrategy {
 
     override fun getAttackRange(pawn: Pawn): Int {
         val player = pawn as? Player ?: return PoweredStaves.ATTACK_RANGE
-        val base = if (PoweredStaves.wielded(player)?.shadow == true) PoweredStaves.SHADOW_ATTACK_RANGE else PoweredStaves.ATTACK_RANGE
+        val base = PoweredStaves.attackRangeFor(PoweredStaves.wielded(player))
         val range = base + if (PoweredStaves.isLongrange(player)) PoweredStaves.LONGRANGE_EXTRA_RANGE else 0
         return minOf(10, range)
     }
@@ -154,7 +158,7 @@ object PoweredStaffCombatStrategy : CombatStrategy {
     }
 
     /** rsmod `giveStaffCombatXp`: 2 Magic + 1.33 Hitpoints per damage, capped at an NPC's remaining hitpoints. */
-    private fun addCombatXp(
+    fun addCombatXp(
         player: Player,
         target: Pawn,
         damage: Int,

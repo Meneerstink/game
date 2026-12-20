@@ -56,6 +56,8 @@ object NigelWares {
         XERICIAN_HAT(OsrsRaidUpgrades.XERICIAN_HAT, 300, "Xerician hat"),
         XERICIAN_TOP(OsrsRaidUpgrades.XERICIAN_TOP, 500, "Xerician top"),
         XERICIAN_ROBE(OsrsRaidUpgrades.XERICIAN_ROBE, 400, "Xerician robe"),
+        // OSRS-ONTBREKEND-2012/03: no Doom of Mokhaiotl here - the Eye of Ayak (uncharged; charge it with runes) for 10,000.
+        EYE_OF_AYAK(OsrsRaidUpgrades.EYE_OF_AYAK_UNCHARGED, 10_000, "Eye of Ayak"),
     }
 
     /**

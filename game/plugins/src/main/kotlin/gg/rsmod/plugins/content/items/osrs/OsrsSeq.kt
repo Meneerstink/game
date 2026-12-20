@@ -154,6 +154,9 @@ object OsrsSeq {
     const val HUMAN_BANNER_BLOCK = 17950 // OSRS 1429
     const val ATTACKING_CASKET = 17951 // OSRS 7275
     const val BLOCKING_CASKET = 17952 // OSRS 7276
+    // OSRS-ONTBREKEND-2012/03 Eye of Ayak (batch ayak-fx, tx-20261220-064043; RuneLite AnimationID names).
+    const val HUMAN_EYE_OF_AYAK_SPECIAL = 17983 // OSRS 12394
+    const val HUMAN_EYE_OF_AYAK_NORMAL = 17984 // OSRS 12397
 }
 
 /** OSRS synth sounds of the same batch; names from the OSRS Wiki "List of sound IDs" (Jagex config names). */

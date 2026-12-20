@@ -288,6 +288,9 @@ object OsrsFxImportTool {
             // Elder maul special 'Pulverize' (Wiki: added 29 May 2024): gameval SpotanimID SPOTANIM_ELDER_MAUL_SPECIAL 2804 (seq 11125
             // VFX_ELDER_MAUL_SPECIAL) and SPOTANIM_ELDER_MAUL_SPECIAL_IMPACT 2805 (seq 11126).
             "cox-maul-fx" to listOf(2804, 2805),
+            // OSRS-ONTBREKEND-2012/03 Eye of Ayak: SpotanimID VFX_AYAK_PLAYER_SPECIAL_SPOTANIM 3364, VFX_AYAK_IMPACT_SPECIAL_SPOTANIM 3365,
+            // VFX_AYAK_PLAYER_NORMAL_SPOTANIM 3366, VFX_AYAK_NORMAL_PROJECTILE 3367, VFX_AYAK_NORMAL_IMPACT 3368.
+            "ayak-fx" to (3364..3368).toList(),
         )
 
     /**
@@ -298,6 +301,8 @@ object OsrsFxImportTool {
      */
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
+            // OSRS-ONTBREKEND-2012/03 Eye of Ayak: AnimationID HUMAN_EYE_OF_AYAK_SPECIAL 12394, HUMAN_EYE_OF_AYAK_NORMAL 12397.
+            "ayak-fx" to listOf(12394, 12397),
             "n72c-geomancy" to listOf(7118), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // NPC-ZONDER-ANIMATIE-1312/05: Black chinchompa (OSRS npc 2912, local 15379, OSRS base 1203 = local base 3495) - gameval
             // HUNTING_CHINCHOMPA_DEATH 5183 / _APPROACHING 5184 / _BACKOFF 5185 (attack, as Matrix gives the carnivorous chinchompa).

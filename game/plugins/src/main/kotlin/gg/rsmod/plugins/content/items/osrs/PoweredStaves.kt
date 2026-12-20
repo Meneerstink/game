@@ -63,6 +63,8 @@ object PoweredStaves {
         val shadow: Boolean = false,
         val corrupted: Boolean = false,
         val zorya: Boolean = false,
+        /** OSRS-ONTBREKEND-2012/03 Eye of Ayak: speed 3, range 6, special Soul Rend ([SOUL_REND_ENERGY]). */
+        val ayak: Boolean = false,
     ) {
         SEAS(
             Items.TRIDENT_OF_THE_SEAS, Items.UNCHARGED_TRIDENT, Items.TRIDENT_OF_THE_SEAS_FULL, 2_500, 75,
@@ -89,6 +91,14 @@ object PoweredStaves {
         HOLY_SANGUINESTI(
             OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF, OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF_UNCHARGED, null, 20_000, 82,
             listOf(Item(Items.BLOOD_RUNE, 2)), setOf(Items.BLOOD_RUNE), 0, 0.0, leech = true,
+        ),
+        // OSRS-ONTBREKEND-2012/03 (owner 20-12 'eye of ayak'): OSRS Wiki "Eye of Ayak" - "requires 83 Magic to wield", charged with
+        // "2 Death runes and 1 Chaos rune per charge" up to "50,000 charges", "Uncharge ... returning all demon tears or runes used to
+        // charge it", max hit "floor(MagicLevel / 3) - 6". ADAPTED: no Doom of Mokhaiotl here, so no demon-tear charges and no
+        // Dismantle into tears (the uncharged eye's Dismantle only says so).
+        AYAK(
+            OsrsRaidUpgrades.EYE_OF_AYAK, OsrsRaidUpgrades.EYE_OF_AYAK_UNCHARGED, null, 50_000, 83,
+            listOf(Item(Items.DEATH_RUNE, 2), Item(Items.CHAOS_RUNE, 1)), setOf(Items.DEATH_RUNE, Items.CHAOS_RUNE), -6, 0.0, ayak = true,
         ),
 
         // Revenant sceptres (OSRS Wiki): Thammaron's "⌊Magic/3⌋ - 8", Accursed "Magic/3 - 6"; 1 ether per cast.
@@ -134,6 +144,38 @@ object PoweredStaves {
 
     /** Tumeken's shadow: "attack range is 8" (OSRS Wiki). */
     const val SHADOW_ATTACK_RANGE = 8
+
+    /** Eye of Ayak: "Attack range 6" (8 on Longrange: + [LONGRANGE_EXTRA_RANGE]). */
+    const val AYAK_ATTACK_RANGE = 6
+
+    /** The base built-in spell range of [staff]. */
+    fun attackRangeFor(staff: Staff?): Int =
+        when {
+            staff?.shadow == true -> SHADOW_ATTACK_RANGE
+            staff?.ayak == true -> AYAK_ATTACK_RANGE
+            else -> ATTACK_RANGE
+        }
+
+    /**
+     * Eye of Ayak special "Soul Rend" (OSRS Wiki): "50%" special energy, "attack speed of 5 ticks", "double the accuracy of a normal
+     * attack and a 30% higher max hit"; "If the attack deals damage, it reduces the target's Magic Defence by an amount equal to the
+     * damage dealt", lasting "until the target is killed or despawns", stacking down to 0.
+     */
+    const val SOUL_REND_ENERGY = 50
+    const val SOUL_REND_SPEED = 5
+    const val SOUL_REND_ACCURACY = 2.0
+    const val SOUL_REND_MAX_HIT = 1.3
+
+    /** Magic defence bonus the target lost to Soul Rend (on the npc instance, so it is gone when it dies or despawns). */
+    val SOUL_REND_DRAIN = gg.rsmod.game.model.attr.AttributeKey<Int>()
+
+    /** Set by the Soul Rend special so [gg.rsmod.plugins.content.combat.Combat.postAttack] starts its 5-tick delay. */
+    val SOUL_REND_CAST = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
+
+    /** The magic defence bonus after Soul Rend: lowered by the drain, never below 0 (a negative bonus is left alone). */
+    fun soulRendDefence(bonus: Int, drain: Int): Int = if (drain <= 0 || bonus <= 0) bonus else maxOf(0, bonus - drain)
+
+    const val AYAK_DISMANTLE_MESSAGE = "There are no demon tears to be had from the Eye of Ayak here."
 
     /**
      * Tumeken's shadow passive (OSRS Wiki): the magic attack bonus and magic damage of the worn equipment "multiplied by three (four within
