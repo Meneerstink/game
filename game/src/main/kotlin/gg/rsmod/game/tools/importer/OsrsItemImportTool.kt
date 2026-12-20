@@ -1172,6 +1172,9 @@ object OsrsItemImportTool {
             // Owner 2026-09-24 ("Importeer Adamant Seeds ... zorg voor correcte werking!"): OSRS Wiki "Adamant seeds" id 29458 -
             // options Plant/Drop, stackable, tradeable, not noteable; planting handled with the Mithril seeds in FlowerSeeds.
             "adamant-seeds" to listOf(Spec(29458)),
+            // KQ-PRINCESS-JAR-IMPORT (nachtrun 20-12): boss jars missing here - OSRS Wiki "Jar of sand" 12885 (Kalphite Queen 1/2,000) and
+            // "Jar of spirits" 25521 (Corporeal Beast 1/1,000); both tradeable, a note is taken when upstream has one (runelite gameval ItemID).
+            "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),
             // N522 bundle 3b: OSRS revenant drops that are missing here - OSRS Wiki ids Bracelet of ethereum 21816 / (uncharged) 21817,
