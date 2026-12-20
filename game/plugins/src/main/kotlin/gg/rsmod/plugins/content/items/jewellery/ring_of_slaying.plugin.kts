@@ -45,6 +45,25 @@ RING_OF_SLAYING.forEach { ring ->
     }
 }
 
+// OSRS-ONTBREKEND-2012/13: Slayer ring (eternal) 26159 - the ring of slaying's teleports without charges, plus the gem options.
+// Only the menus the cache really has (tx-20261220-091338: bag Wear/Rub/Teleport/Check, worn Check/Teleport/Master/Partner/Log).
+run {
+    val ring = gg.rsmod.plugins.content.skills.slayer.SlayerRings.ETERNAL_RING
+    val def = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, ring)
+    val bag = def.inventoryMenu.filterNotNull().map { it.lowercase() }
+    val worn = def.equipmentMenu.filterNotNull().map { it.lowercase() }
+    if ("rub" in bag) on_item_option(item = ring, option = "rub") { teleportInterface(player, false) }
+    if ("teleport" in bag) on_item_option(item = ring, option = "teleport") { teleportInterface(player, false) }
+    if ("check" in bag) on_item_option(item = ring, option = "check") { gg.rsmod.plugins.content.skills.slayer.SlayerGem.check(player) }
+    if ("teleport" in worn) on_equipment_option(item = ring, option = "teleport") { teleportInterface(player, true) }
+    if ("check" in worn) on_equipment_option(item = ring, option = "check") { gg.rsmod.plugins.content.skills.slayer.SlayerGem.check(player) }
+    if ("master" in worn) on_equipment_option(item = ring, option = "master") {
+        gg.rsmod.plugins.content.skills.slayer.SlayerGem.open(player, fromRing = true)
+    }
+    if ("partner" in worn) on_equipment_option(item = ring, option = "partner") { gg.rsmod.plugins.content.skills.slayer.SlayerPartners.menu(player) }
+    if ("log" in worn) on_equipment_option(item = ring, option = "log") { gg.rsmod.plugins.content.skills.slayer.SlayerLog.show(player) }
+}
+
 fun teleportInterface(
     player: Player,
     isEquipped: Boolean,

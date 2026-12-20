@@ -15,6 +15,8 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.NpcSpecies
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.npc
+import gg.rsmod.plugins.api.ext.prepareAttack
 import gg.rsmod.plugins.content.combat.*
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula

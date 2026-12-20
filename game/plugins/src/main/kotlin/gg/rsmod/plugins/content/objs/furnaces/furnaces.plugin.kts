@@ -121,6 +121,11 @@ standardFurnaces.forEach { furnace ->
         player.openJewelleryCraftingInterface()
     }
 
+    // OSRS-ONTBREKEND-2012/13: eternal gem on a furnace -> Slayer ring (eternal).
+    on_item_on_obj(obj = furnace, item = gg.rsmod.plugins.content.skills.slayer.SlayerRings.ETERNAL_GEM) {
+        gg.rsmod.plugins.content.skills.slayer.SlayerRings.craftEternal(player)
+    }
+
     /**
      * If silver bar is used on furnace, sends the Silver crafting interface
      */

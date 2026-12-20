@@ -18,4 +18,15 @@ if (gemDef.inventoryMenu.any { it.equals("Check", true) }) on_item_option(Items.
 if (gemDef.inventoryMenu.any { it.equals("Partner", true) }) on_item_option(Items.ENCHANTED_GEM, "Partner") { SlayerPartners.menu(player) }
 if (gemDef.inventoryMenu.any { it.equals("Log", true) }) on_item_option(Items.ENCHANTED_GEM, "Log") { SlayerLog.show(player) }
 
+// OSRS-ONTBREKEND-2012/13: the eternal gem 26157 works as the enchanted gem (cache menu Activate/Check/Partner/Log).
+val eternalDef = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, SlayerRings.ETERNAL_GEM)
+eternalDef.inventoryMenu.filterNotNull().map { it.lowercase() }.forEach { option ->
+    when (option) {
+        "activate" -> on_item_option(SlayerRings.ETERNAL_GEM, option) { SlayerGem.open(player) }
+        "check", "kills-left" -> on_item_option(SlayerRings.ETERNAL_GEM, option) { SlayerGem.check(player) }
+        "partner" -> on_item_option(SlayerRings.ETERNAL_GEM, option) { SlayerPartners.menu(player) }
+        "log" -> on_item_option(SlayerRings.ETERNAL_GEM, option) { SlayerLog.show(player) }
+    }
+}
+
 on_npc_completed { killer, npc -> SlayerLog.record(killer, npc) }
