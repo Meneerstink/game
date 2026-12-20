@@ -1,0 +1,11 @@
+{
+ "provenance": "ZONES-LADDERS-CONTROLE-2012/13: matching staircases in the 667 and OpenRS2 2686 landscapes, with walkable landings verified in the 667 cache.",
+ "teleports": [
+  {"id": 1722, "name": "stairs_2640_4682_up", "option": "Climb-up", "tile": {"x": 2640, "z": 4682, "height": 1}, "to": {"x": 2640, "z": 4685, "height": 2}, "source": "Skretzo shortest-path transports.tsv:6835"},
+  {"id": 1723, "name": "stairs_2640_4683_down", "option": "Climb-down", "tile": {"x": 2640, "z": 4683, "height": 2}, "to": {"x": 2640, "z": 4681, "height": 1}, "source": "Skretzo shortest-path transports.tsv:6836"},
+  {"id": 1722, "name": "stairs_2841_5093_up", "option": "Climb-up", "tile": {"x": 2841, "z": 5093, "height": 0}, "to": {"x": 2842, "z": 5096, "height": 1}, "source": "mejrs data_osrs transports_osrs.json, reverse of rawDataRownumber 474800"},
+  {"id": 1723, "name": "stairs_2841_5094_down", "option": "Climb-down", "tile": {"x": 2841, "z": 5094, "height": 1}, "to": {"x": 2841, "z": 5092, "height": 0}, "source": "mejrs data_osrs transports_osrs.json, rawDataRownumber 474800"},
+  {"id": 1722, "name": "stairs_2853_5093_up", "option": "Climb-up", "tile": {"x": 2853, "z": 5093, "height": 0}, "to": {"x": 2853, "z": 5096, "height": 1}, "source": "mejrs data_osrs transports_osrs.json, rawDataRownumber 915785"},
+  {"id": 1723, "name": "stairs_2853_5094_down", "option": "Climb-down", "tile": {"x": 2853, "z": 5094, "height": 1}, "to": {"x": 2853, "z": 5092, "height": 0}, "source": "mejrs data_osrs transports_osrs.json, rawDataRownumber 408217"}
+ ]
+}

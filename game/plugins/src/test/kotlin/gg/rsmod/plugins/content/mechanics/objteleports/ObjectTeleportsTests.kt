@@ -8,6 +8,8 @@ import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.plugins.content.mechanics.ladders.GenericLadders
+import gg.rsmod.plugins.content.mechanics.stairs.GenericStairs
 import gg.rsmod.plugins.content.quests.foundation.extra.HauntedMine
 import gg.rsmod.plugins.testutil.RealMapWorld
 import org.junit.Assume.assumeTrue
@@ -62,6 +64,127 @@ class ObjectTeleportsTests {
             assertObject(world, origin, 32015)
             assertObject(world, entranceTile, entranceId)
             assertTrue(source.contains("Tile(${origin.x}, ${origin.z}) -> player.handleLadder(x = ${landing.x}, z = ${landing.z})"))
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
+    fun `the Hermit cave has its own entrance and exit apart from the Fremennik dungeon`() {
+        val source = Files.readString(Paths.get("src/main/kotlin/gg/rsmod/plugins/content/areas/fremennik/fremmenik_slayer_dungeon.plugin.kts"))
+        val world = worldWithLandscapeKeys()
+        val slayerEntrance = Tile(2796, 3614)
+        val hermitEntrance = Tile(2857, 3578)
+        val hermitExit = Tile(2268, 4750)
+        assertObject(world, slayerEntrance, 34395)
+        assertObject(world, hermitEntrance, 34395)
+        assertObject(world, hermitExit, 32738)
+        assertTrue(source.contains("Tile(2796, 3614) -> Tile(2808, 10002)"))
+        assertTrue(source.contains("Tile(2857, 3578) -> Tile(2269, 4752)"))
+        assertTrue(source.contains("if (obj.tile != Tile(2268, 4750)) return@bindObjectOverride false"))
+        assertTrue(source.contains("Tile(2858, 3577)"))
+        for (landing in listOf(Tile(2808, 10002), Tile(2269, 4752), Tile(2858, 3577))) {
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
+    fun `stairs reused outside the Magic Guild stay in their own buildings`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+
+        for ((x, z) in listOf(2669 to 3243, 2914 to 3539)) {
+            val bottom = Tile(x, z, 0)
+            val top = Tile(x, z + 1, 1)
+            assertObject(world, bottom, 1722)
+            assertObject(world, top, 1723)
+            val up = assertNotNull(ObjectTeleports.find(bottom, setOf(1722), "Climb-up"))
+            val down = assertNotNull(ObjectTeleports.find(top, setOf(1723), "Climb-down"))
+            assertEquals(Tile(x, z + 3, 1), ObjectTeleports.destination(up, Tile(x, z - 1, 0)))
+            assertEquals(Tile(x, z - 1, 0), ObjectTeleports.destination(down, Tile(x, z + 3, 1)))
+        }
+
+        for ((topZ, bottomZ) in listOf(4685 to 4685, 4697 to 4696)) {
+            val top = Tile(2921, topZ, 1)
+            val bottom = Tile(2921, bottomZ, 0)
+            assertObject(world, bottom, 26208)
+            val stairs = world.chunks.getOrCreate(top).getEntities<GameObject>(top, EntityType.STATIC_OBJECT).first { it.id == 1723 }
+            val from = Tile(2921, topZ + if (topZ == 4685) -1 else 2, 1)
+            val landing = assertNotNull(
+                GenericStairs.destination(world, stairs, from, GenericStairs.Direction.DOWN)
+                    ?: GenericLadders.destination(world, stairs, from, GenericLadders.Direction.DOWN),
+            )
+            assertEquals(0, landing.height)
+            assertTrue(landing.isWithinRadius(bottom, 4), "unexpected landing $landing near $bottom")
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
+    fun `ladders shared with the Barbarian Outpost descend locally`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        for (tile in listOf(Tile(2423, 3442, 1), Tile(2515, 3173, 1), Tile(2630, 3386, 2))) {
+            assertObject(world, tile, 3205)
+            val entry = assertNotNull(ObjectTeleports.find(tile, setOf(3205), "Climb-down"))
+            assertEquals(Tile(tile.x, tile.z, tile.height - 1), ObjectTeleports.destination(entry, tile))
+        }
+
+        val outside = Tile(2766, 3121, 1)
+        val ladder = world.chunks.getOrCreate(outside)
+            .getEntities<GameObject>(outside, EntityType.STATIC_OBJECT).first { it.id == 3205 }
+        val landing = assertNotNull(GenericLadders.destination(world, ladder, Tile(2767, 3121, 1), GenericLadders.Direction.DOWN))
+        assertEquals(0, landing.height)
+        assertTrue(landing.x in 2764..2768 && landing.z in 3119..3123)
+    }
+
+    @Test
+    fun `staircases shared with the Magic Guild walk onto the correct floors`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val routes = listOf(
+            Triple(1722, "Climb-up", Tile(2640, 4682, 1)) to Tile(2640, 4685, 2),
+            Triple(1723, "Climb-down", Tile(2640, 4683, 2)) to Tile(2640, 4681, 1),
+            Triple(1722, "Climb-up", Tile(2841, 5093, 0)) to Tile(2842, 5096, 1),
+            Triple(1723, "Climb-down", Tile(2841, 5094, 1)) to Tile(2841, 5092, 0),
+            Triple(1722, "Climb-up", Tile(2853, 5093, 0)) to Tile(2853, 5096, 1),
+            Triple(1723, "Climb-down", Tile(2853, 5094, 1)) to Tile(2853, 5092, 0),
+        )
+        for ((origin, landing) in routes) {
+            val (id, option, tile) = origin
+            assertObject(world, tile, id)
+            val entry = assertNotNull(ObjectTeleports.find(tile, setOf(id), option))
+            assertEquals(landing, ObjectTeleports.destination(entry, tile))
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
+    fun `both Stronghold of Security bone chains exit beside the surface entrance`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val landing = Tile(3081, 3421, 0)
+        assertObject(world, Tile(3081, 3420, 0), 16154)
+        assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        for (tile in listOf(Tile(2309, 5240, 0), Tile(2350, 5215, 0))) {
+            assertObject(world, tile, 16048)
+            val entry = assertNotNull(ObjectTeleports.find(tile, setOf(16048), "Climb-up"))
+            assertEquals(landing, ObjectTeleports.destination(entry, tile))
+        }
+    }
+
+    @Test
+    fun `Stronghold of Security stairs back up reach the previous floors entrance rooms`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val routes = listOf(
+            Triple(16080, Tile(2042, 5246, 0), Tile(1859, 5243, 0)),
+            Triple(16114, Tile(2123, 5251, 0), Tile(2042, 5245, 0)),
+            Triple(16049, Tile(2358, 5216, 0), Tile(2123, 5252, 0)),
+        )
+        for ((id, tile, landing) in routes) {
+            assertObject(world, tile, id)
+            val entry = assertNotNull(ObjectTeleports.find(tile, setOf(id), "Climb-up"))
+            assertEquals(landing, ObjectTeleports.destination(entry, tile))
             assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
         }
     }

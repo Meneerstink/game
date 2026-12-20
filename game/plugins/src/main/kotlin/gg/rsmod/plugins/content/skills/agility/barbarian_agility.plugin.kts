@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.skills.agility
 
 import gg.rsmod.game.model.attr.ADVANCED_BARBARIAN_AGILITY_STAGE
 import gg.rsmod.game.model.attr.BARBARIAN_AGILITY_STAGE
+import gg.rsmod.game.model.attr.INTERACTING_OPT_ATTR
+import gg.rsmod.game.model.entity.Entity
 
 /**
  * Barbarian Outpost agility course, basic and advanced - ported from Darkan on 2026-10-04 (owner: "port everything from Darkan";
@@ -110,6 +112,12 @@ on_obj_option(obj = Objs.BALANCING_LEDGE, option = "Walk-across") {
 
 // The course ladder down from the ledge (Void ObjectTeleports/Stairs: climb_down 827, two ticks; Darkan has no own handler).
 on_obj_option(obj = Objs.LADDER_3205, option = "Climb-down") {
+    val ladder = player.getInteractingGameObj()
+    if (ladder.tile != Tile(2532, 3545, 1)) {
+        val opt = player.attr[INTERACTING_OPT_ATTR]!!
+        if (!world.plugins.executeObjectFallback(player, ladder, opt)) player.message(Entity.NOTHING_INTERESTING_HAPPENS)
+        return@on_obj_option
+    }
     obstacle {
         player.animate(827)
         wait(2)
