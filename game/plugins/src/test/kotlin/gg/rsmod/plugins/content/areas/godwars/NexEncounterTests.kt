@@ -49,16 +49,16 @@ class NexEncounterTests {
     @Test
     fun `OSRS schedule - phase opens with a special, then one after 5 autos, lanes take turns`() {
         val r = gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules
-        val sch = r.Schedule()
+        val sch = gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Schedule()
         sch.phaseStarted(Phase.SMOKE)
-        assertEquals(r.Special.VIRUS, sch.next(Phase.SMOKE))
+        assertEquals(gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Special.VIRUS, sch.next(Phase.SMOKE))
         sch.specialDone(Phase.SMOKE)
         repeat(5) { assertEquals(null, sch.next(Phase.SMOKE)); sch.autoDone() }
-        assertEquals(r.Special.DASH, sch.next(Phase.SMOKE))
+        assertEquals(gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Special.DASH, sch.next(Phase.SMOKE))
         sch.specialDone(Phase.SMOKE)
         // the next phase starts in the lane of the last special (lane 1)
         sch.phaseStarted(Phase.SHADOW)
-        assertEquals(r.Special.SMASH, sch.next(Phase.SHADOW))
+        assertEquals(gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Special.SMASH, sch.next(Phase.SHADOW))
         sch.phaseStarted(Phase.ZAROS)
         assertEquals(null, sch.next(Phase.ZAROS))
         assertEquals(60.0, r.shadowMax(1))
@@ -67,7 +67,7 @@ class NexEncounterTests {
         assertEquals(0.2, r.protectionMultiplier(true, Phase.SMOKE))
         assertEquals(0.5, r.protectionMultiplier(false, Phase.ICE))
         assertEquals(2, r.reavers(4))
-        assertEquals(12, r.Special.DASH.hold)
+        assertEquals(12, gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Special.DASH.hold)
     }
 
     @Test
