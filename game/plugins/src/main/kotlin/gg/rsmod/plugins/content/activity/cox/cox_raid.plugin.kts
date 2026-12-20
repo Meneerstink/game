@@ -154,6 +154,25 @@ CoxIds.loc(29995)?.let { rope ->
     }
 }
 
+/*
+ * The Great Olm's emergency exit (RAIDS_BOSSEXIT 29996 'Rope' op 'Climb-up', examine 'Emergency exit.'; SPELER-20261220-9 'I can't
+ * reach that' / 'Nothing interesting happens'): back up to the last floor's end room (Kronos ChambersOfXeric 29996 -> leaveOlmFloor).
+ */
+CoxIds.loc(29996)?.let { rope ->
+    on_obj_option(obj = rope, option = "climb-up") {
+        val raid = CoxRaids.raidAt(player.tile) ?: return@on_obj_option
+        val landing = CoxRaids.olmRopeLanding(raid) ?: return@on_obj_option
+        player.lock()
+        player.queue {
+            player.animate(828)
+            wait(2)
+            player.teleportTo(landing)
+            player.unlock()
+            CoxMusic.floor(player, raid.layout.floors.size - 1)
+        }
+    }
+}
+
 // OSRS Wiki, Deadman: Annihilation § Raids: the CoX lobby room's bank chest is disabled.
 CoxIds.loc(47420)?.let { chest ->
     on_obj_option(obj = chest, option = "use") { player.message("Nothing interesting happens.") }
