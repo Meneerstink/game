@@ -20,13 +20,18 @@ class PohObjectRouteTests {
     private val routes: Map<Int, Map<String, String>> =
         mapOf(
             13199 to mapOf("pray" to "player_house.plugin.kts"),
-            13629 to mapOf("enter" to "player_house.plugin.kts"),
+            // SPELER-20261220-7: VarrockPortalToggleTool adds op2 "Toggle" (bound as option 2 in player_house.plugin.kts).
+            13629 to mapOf("enter" to "player_house.plugin.kts", "toggle" to "player_house.plugin.kts"),
             13631 to mapOf("enter" to "player_house.plugin.kts"),
             13632 to mapOf("enter" to "player_house.plugin.kts"),
             13405 to mapOf("enter" to "player_house.plugin.kts"),
             PlayerHouse.POOL to mapOf("drink" to "player_house.plugin.kts"),
             13523 to mapOf("rub" to "player_house.plugin.kts"),
-            PlayerHouse.NEXUS to mapOf("teleport" to "poh_furniture.plugin.kts", "teleport menu" to "poh_furniture.plugin.kts"),
+            PlayerHouse.NEXUS to mapOf(
+                "teleport" to "poh_furniture.plugin.kts", "teleport menu" to "poh_furniture.plugin.kts",
+                // PohObjectOptionTool gave the cache nexus OSRS op3 "Configuration" (PohNexusLeftClick.OPTION).
+                "configuration" to "poh_furniture.plugin.kts",
+            ),
             13715 to mapOf("repair" to "poh_furniture.plugin.kts"),
             PlayerHouse.JEWELLERY_BOX to listOf("teleport menu", JewelleryBoxRecent.OPTION.lowercase())
                 .associateWith { "poh_furniture.plugin.kts" },
