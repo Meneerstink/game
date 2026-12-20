@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.areas.godwars.nex
 
-import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.CombatScript
@@ -13,9 +12,9 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.HitType
-import gg.rsmod.plugins.api.PrayerIcon
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.ANIM_CALL_MINION
@@ -32,57 +31,59 @@ import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.GFX_NO_ESCAPE
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.GFX_PLAYER_SACRIFICE
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.GFX_SHADOW_TRAP
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.GFX_SIPHON
-import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.NO_ESCAPE_TILES
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.PROJ_BLOOD
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.PROJ_MAGIC
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.PROJ_SHADOW
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.PROJ_SMOKE_ZAROS
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.Phase
+import gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Special
 import gg.rsmod.plugins.content.combat.*
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
-import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
 
 /**
- * Nex's per-phase attack rotation, ported from the Novite donor NexCombat with 2011 mechanics:
+ * SPELER-20261220-2 (eigenaar 20-12 'nex compleet nakijken langs de donors'): Nex fights by the OSRS rules ([NexOsrsRules], source
+ * TSPS-241 = OSRS rev 234 captures + Wiki). Replaces the Darkan rev-727 port (attack-counter specials, 50 hit cap, x0.6 prayer).
+ * The 667 animations, graphics, projectiles and sounds stay.
  *
- * - Smoke: magic barrages (poison chance), "Let the virus flow through you!" (spreading cough),
- *   pull attack on the farthest player, melee, and "There is... NO ESCAPE!" rush.
- * - Shadow: distance-scaled shadow bolts, "Fear the shadow!" traps, "Embrace darkness!".
- * - Blood: blood barrages healing Nex, "A siphon will solve this!" reavers, "I demand a blood
- *   sacrifice!".
- * - Ice: ice barrages that freeze, "Die now, in a prison of ice!", "Contain this!" stalagmites.
- * - Zaros: all attacks with Soul Split, Turmoil and Deflect Melee.
+ * - An attack every 4 ticks. Each phase opens with a special (4 ticks after its line), then a special after every 5 auto attacks;
+ *   the phase's two specials take turns and the next phase starts in the lane of the last special ([NexOsrsRules.Schedule]).
+ *   Every special sets its own wait until her next attack ([Special.hold]).
+ * - Auto attack: melee (27) only on a target straight beside her body, at most 3 in a row; otherwise the phase's spell (33; the
+ *   shadow arrows 60 beside her down to 2 at 10 tiles). Protection: melee x0.2 (Zaros x1/3), magic/ranged x0.5. She keeps a
+ *   target 4 attacks, then turns to the nearest other player within 10.
+ * - Smoke: poison on damage, and a landing may drag someone 2-6 tiles away to her (1 in 4, 1 in 8 praying magic).
+ *   Shadow drains prayer by a tenth of the damage, blood hits the 3x3 around her target and heals a quarter, ice drains half the
+ *   damage from prayer and freezes (not through Protect from Magic), Zaros drains 5 prayer.
  */
 object NexCombatScript : CombatScript() {
     override val ids = intArrayOf(gg.rsmod.plugins.api.cfg.Npcs.NEX)
 
-    /** C4: Darkan Nex.attackCount (1 at spawn, 0 at every phase change, +1 per attack). */
-    var attackCount = NexDarkanRules.SPAWN_ATTACK_COUNT
+    private val schedule = NexOsrsRules.Schedule()
+
+    /** Attacks (auto or special) in the current phase: the trace's count=, and the Zaros form cycle (4 attacks a form). */
+    var phaseAttacks = 0
         private set
     private var countPhase: Phase? = null
-
-    /** Darkan Nex.followTarget: the next auto attack walks in for melee (re-rolled 1 in 2 after every auto attack). */
-    private var followTarget = false
-    private var lastAttackCycle = 0
-    private var shadowTrapsActive = false
+    private var meleeChain = 0
+    private var attacksOnTarget = 0
+    private var lastTarget: Pawn? = null
     private var busy = false
 
-    /** The running No Escape rush (world-owned, see [noEscape]); [busy] is set while it runs. */
+    /** The running Dash (world-owned, see [dash]); [busy] is set while it runs. */
     private var rush: Any? = null
 
-    /** NEX-PULL-FLAKY: tests fix Darkan's smoke-rush roll (true = Drag, false = No Escape); null = the random roll. */
+    /** Tests fix the drag roll of a smoke landing (true = always, false = never); null = the OSRS chance. */
     internal var dragRollForTests: Boolean? = null
 
+    /** Tests that check one mechanic switch the specials off (auto attacks only). */
+    internal var onlyAutosForTests = false
+
     /**
-     * N25 (LC10 2026-10-16: after a pull Nex stood still for minutes). The old loop `while (canEngage && isAttackDelayReady ...)` +
-     * `wait(attackSpeed)` woke one tick before its own ATTACK_DELAY ran out and quit after every attack (class 191, N24/N84): only a
-     * player's hit made her attack again, so a frozen, pulled or passive player was never attacked. Ported Darkan's per-tick npc
-     * combat process (NPCCombat.java:48-61: the delay counts down each tick, an attack fires when it is 0) as for the strykewyrm
-     * (N24, 99a3ecc32). Darkan's Nex fights every player in her arena (aggressive, Nex.getPossibleTargets): a lost target is
+     * N25: Darkan's per-tick npc combat process (the delay counts down each tick, an attack fires when it is 0); a lost target is
      * replaced by another arena player instead of ending her fight.
      */
     override suspend fun handleSpecialCombat(it: QueueTask) {
@@ -93,14 +94,13 @@ object NexCombatScript : CombatScript() {
 
         while (true) {
             if (!enc.fightActive || enc.nex !== npc) { exit = "fight-over"; break }
-            // C4: the No Escape rush owns Nex while it runs. Its start is the arena edge itself (Darkan NoEscape.java:58), 16 tiles
-            // from a player on the far side - beyond canEngage's 15 - so picking a target mid-rush ended her fight for good.
+            // The Dash owns Nex while it runs (its start is an aisle end, possibly beyond canEngage's reach).
             if (busy) {
                 it.wait(1)
                 continue
             }
             val current = npc.getCombatTarget()
-            val target: Pawn =
+            var target: Pawn =
                 if (current != null && npc.canEngageCombat(current)) {
                     current
                 } else {
@@ -110,35 +110,35 @@ object NexCombatScript : CombatScript() {
                 it.wait(1)
                 continue
             }
+            if (countPhase != enc.phase) phaseStarted(enc.phase)
+            target = retarget(npc, target)
             npc.facePawn(target)
-            // C4: Darkan Nex.java:73/336 - the counter starts at 1 at spawn and is 0 again at every phase change.
-            if (countPhase != enc.phase) {
-                // 0 at every phase change - also when the phase changed before her first attack of the old phase (a fast kill of
-                // a minion's phase: with `countPhase != null` the Shadow phase began at 1 and Embrace darkness never came).
-                if (enc.phase != Phase.SMOKE) attackCount = NexDarkanRules.PHASE_ATTACK_COUNT
-                countPhase = enc.phase
-            }
-            enc.consumeFirstStageAttack() // Darkan has no separate first attack: the schedule starts at count 1.
-            val count = attackCount
-            // C4: Darkan NexCombat.java:42-76 - the special is a pure function of (phase, attack count); Drag on Utils.random(4) == 0.
-            val special = NexDarkanRules.special(enc.phase, count, dragRollForTests ?: (world.random(3) == 0))
+            enc.consumeFirstStageAttack()
+            val phase = enc.phase
+            val special = if (onlyAutosForTests) null else schedule.next(phase)
+            val count = phaseAttacks
             if (special != null) {
-                attackCount++ // Nex.performAttack -> incrementAttack
-                lastAttackCycle = world.currentCycle // Nex.incrementAttack -> refreshTicksAttacked (shouldStopMeleeing)
                 traceAttack(npc, count, special.name)
                 performSpecial(npc, target, special)
+                schedule.specialDone(phase)
+                meleeChain = 0
             } else {
                 if (!autoAttack(it, npc, target)) {
                     it.wait(1)
                     continue
                 }
+                schedule.autoDone()
                 traceAttack(npc, count, "AUTO")
             }
-            npc.postAttackLogic(target)
-            // Darkan: Blood sacrifice, Contain this and Ice prison return attackSpeed * 2.
-            if (special != null && special.speedFactor > 1) {
-                npc.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] = npc.combatDef.attackSpeed * special.speedFactor
+            phaseAttacks++
+            noteTargetAttack(target)
+            if (phase == Phase.ZAROS) {
+                val form = NexZarosForms.formAfterAttacks(phaseAttacks)
+                if (form != NexZarosForms.formOf(npc)) NexZarosForms.apply(npc, form)
             }
+            npc.postAttackLogic(target)
+            // TSPS Specials: every special returns its own wait until her next attack (nex.json nextAttackTicks).
+            if (special != null) npc.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] = special.hold
             it.wait(1)
         }
         // N25: why Nex stopped attacking - breach trace (watched npc ids).
@@ -149,7 +149,44 @@ object NexCombatScript : CombatScript() {
         npc.removeCombatTarget()
     }
 
-    /** Novite's Player.sendSoulSplit heals one fifth of the incoming damage. */
+    /**
+     * Fight.startPhase: the phase opens with a special 4 ticks after its line (NexEncounter: the end of the intro and every minion's
+     * death), in the lane of the last special.
+     */
+    fun phaseStarted(phase: Phase, npc: Npc? = null) {
+        if (countPhase == phase) return
+        countPhase = phase
+        phaseAttacks = 0
+        meleeChain = 0
+        schedule.phaseStarted(phase)
+        npc?.timers?.set(gg.rsmod.game.model.timer.ATTACK_DELAY, NexOsrsRules.PHASE_START_TICKS)
+    }
+
+    /** Fight.retarget: after 4 attacks on one player she turns to the nearest other player within 10 tiles. */
+    private fun retarget(npc: Npc, target: Pawn): Pawn {
+        if (target !== lastTarget) {
+            lastTarget = target
+            attacksOnTarget = 0
+            return target
+        }
+        if (attacksOnTarget < NexOsrsRules.RETARGET_EVERY) return target
+        val next =
+            NexEncounter.players()
+                .filter { it !== target && NexEncounter.distanceToBody(npc, it.tile) <= NexOsrsRules.MAGIC_RANGE && npc.canEngageCombat(it) }
+                .minByOrNull { NexEncounter.distanceToBody(npc, it.tile) }
+        attacksOnTarget = 0
+        if (next == null) return target
+        npc.setCombatTarget(next)
+        lastTarget = next
+        meleeChain = 0
+        return next
+    }
+
+    private fun noteTargetAttack(target: Pawn) {
+        if (target === lastTarget) attacksOnTarget++
+    }
+
+    /** Soul Split (Zaros form 13448) heals one fifth of the incoming damage. */
     fun soulSplitAmount(damage: Int): Int = damage / 5
 
     private fun traceAttack(npc: Npc, count: Int, what: String) {
@@ -158,64 +195,67 @@ object NexCombatScript : CombatScript() {
         }
     }
 
-    private fun performSpecial(npc: Npc, target: Pawn, special: NexDarkanRules.Special) {
+    private fun performSpecial(npc: Npc, target: Pawn, special: Special) {
         when (special) {
-            NexDarkanRules.Special.DRAG -> pullAttack(npc)
-            NexDarkanRules.Special.NO_ESCAPE -> noEscape(npc)
-            NexDarkanRules.Special.VIRUS -> virusAttack(npc, target)
-            NexDarkanRules.Special.EMBRACE_DARKNESS -> embraceDarkness(npc)
-            NexDarkanRules.Special.SHADOW_TRAPS -> shadowTraps(npc)
-            NexDarkanRules.Special.SIPHON -> siphon(npc, target)
-            NexDarkanRules.Special.BLOOD_SACRIFICE -> bloodSacrifice(npc, target)
-            NexDarkanRules.Special.CONTAIN_THIS -> {
+            Special.VIRUS -> virusAttack(npc)
+            Special.DASH -> dash(npc)
+            Special.DARKNESS -> embraceDarkness(npc)
+            Special.SMASH -> shadowSmash(npc)
+            Special.SIPHON -> siphon(npc)
+            Special.SACRIFICE -> bloodSacrifice(npc, target)
+            Special.PRISON -> icePrison(npc, target)
+            Special.CONTAINMENT -> {
                 npc.forceChat("Contain this!")
                 NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_ICE_BARRICADE)
                 npc.animate(ANIM_SPECIAL)
                 npc.stopMovement()
-                NexEncounter.icePrison(npc)
+                NexEncounter.containment(npc)
             }
-            NexDarkanRules.Special.ICE_PRISON -> icePrison(npc, target)
         }
     }
 
     /**
-     * Darkan NexCombat.autoAttack (:78-142). False = Nex is still walking in for melee (Darkan returns 0: no attack this tick).
+     * Attacks.attack: melee when her target stands straight beside her body (at most 3 in a row), otherwise the phase's spell.
+     * False = she is still walking towards a target beyond 10 tiles (no attack this tick).
      */
     private suspend fun autoAttack(it: QueueTask, npc: Npc, target: Pawn): Boolean {
-        val world = npc.world
         val phase = NexEncounter.phase
-        if (followTarget) {
-            // Darkan inMeleeRange / calcFollow: walk in (the walk itself suspends until she borders the target or gives up).
-            if (!npc.moveToAttackRange(it, target, distance = 1, projectile = false)) {
-                if (world.currentCycle - lastAttackCycle > NexDarkanRules.STOP_MELEEING_TICKS) followTarget = false
-                return false
-            }
+        if (NexEncounter.distanceToBody(npc, target.tile) > NexOsrsRules.MAGIC_RANGE) {
+            if (!npc.moveToAttackRange(it, target, distance = NexOsrsRules.MAGIC_RANGE, projectile = true)) return false
             if (phase != NexEncounter.phase) return false
-            followTarget = world.random(1) == 0
+        }
+        if (meleeChain < NexOsrsRules.MELEE_CHAIN && straightBeside(npc, target.tile)) {
+            meleeChain++
             meleeAttack(npc, target)
-        } else {
-            followTarget = world.random(1) == 0
-            when (phase) {
-                Phase.SMOKE -> magicAttack(npc, ANIM_CALL_MINION, poison = true)
-                Phase.SHADOW -> shadowAttack(npc)
-                Phase.BLOOD -> bloodAttack(npc, target)
-                Phase.ICE -> iceAttack(npc)
-                Phase.ZAROS -> magicAttack(npc, ANIM_CALL_MINION, poison = false)
-            }
+            return true
         }
-        attackCount++
-        if (phase == Phase.ZAROS) {
-            val form = NexZarosForms.formAfterAttacks(attackCount)
-            if (form != NexZarosForms.formOf(npc)) NexZarosForms.apply(npc, form)
+        meleeChain = 0
+        when (phase) {
+            Phase.SMOKE -> smokeAttack(npc)
+            Phase.SHADOW -> shadowAttack(npc)
+            Phase.BLOOD -> bloodAttack(npc, target)
+            Phase.ICE -> iceAttack(npc)
+            Phase.ZAROS -> zarosAttack(npc)
         }
-        lastAttackCycle = world.currentCycle
         return true
     }
 
+    /** A tile touching one side of her body (not a diagonal corner, not under her). */
+    internal fun straightBeside(npc: Npc, tile: Tile): Boolean {
+        if (tile.height != npc.tile.height) return false
+        val size = npc.getSize()
+        val minX = npc.tile.x
+        val minZ = npc.tile.z
+        val maxX = minX + size - 1
+        val maxZ = minZ + size - 1
+        val besideX = (tile.x == minX - 1 || tile.x == maxX + 1) && tile.z in minZ..maxZ
+        val besideZ = (tile.z == minZ - 1 || tile.z == maxZ + 1) && tile.x in minX..maxX
+        return besideX || besideZ
+    }
+
     /**
-     * One Nex hit (Darkan getMaxHit + Player hit processing): the accuracy roll ignores the "npc never lands on a protection prayer"
-     * rule, a protection PRAYER cuts the max hit to 60% (Nex.java:305-320, Nex only); a Deflect curse keeps its own 60%
-     * (AncientCurses.deflectDamageTaken in dealHit). BLOOD phase heals 15% of melee/magic hits above 1.5 (Nex.java:325-327).
+     * One Nex hit: the accuracy roll ignores the "npc never lands on a protection prayer" rule; a protection PRAYER cuts the max
+     * ([NexOsrsRules.protectionMultiplier]), a Deflect curse keeps its own cut (AncientCurses.deflectDamageTaken in dealHit).
      */
     private fun nexHit(
         npc: Npc,
@@ -233,18 +273,14 @@ object NexCombatScript : CombatScript() {
                 else -> MeleeCombatFormula.getUnprotectedAccuracy(npc, target)
             }
         val land = accuracy >= npc.world.randomDouble()
-        val prayer = target.isProtectedFrom(style) && !AncientCurses.deflects(target, style)
-        val realMax = if (prayer) max * NexDarkanRules.PROTECTION_MULTIPLIER else max
         val phase = NexEncounter.phase
+        val prayer = target.isProtectedFrom(style) && !AncientCurses.deflects(target, style)
+        val realMax = if (prayer) max * NexOsrsRules.protectionMultiplier(style == CombatClass.MELEE, phase) else max
         val soulSplit = phase == Phase.ZAROS && NexZarosForms.soulSplitActive(NexZarosForms.formOf(npc))
         npc.dealHit(target = target, maxHit = realMax, landHit = land, delay = delay, hitType = hitType, onHit = { hit ->
             val damage = hit.hit.hitmarks.sumOf { it.damage }
             if (soulSplit && damage > 0 && npc.isAlive() && npc.isSpawned() && NexEncounter.nex === npc) {
                 NexEncounter.heal(npc, soulSplitAmount(damage))
-            }
-            if (style != CombatClass.RANGED) {
-                val heal = NexDarkanRules.bloodHeal(phase, damage)
-                if (heal > 0) NexEncounter.heal(npc, heal)
             }
             onHit(damage)
         })
@@ -252,48 +288,81 @@ object NexCombatScript : CombatScript() {
 
     /* ------------------------------- shared ------------------------------- */
 
-    /** Darkan NexCombat.java:89-91: melee 360 (x10) in every phase, anim 6354. */
+    /** Attacks.melee: 27 in every phase, anim 6354 (her 667 attack animation); Zaros: Turmoil on 1 in 4 outside Soul Split. */
     private fun meleeAttack(npc: Npc, target: Pawn) {
         npc.prepareAttack(CombatClass.MELEE, StyleType.SLASH, WeaponStyle.AGGRESSIVE)
         npc.animate(npc.combatDef.attackAnimation)
-        nexHit(npc, target, CombatClass.MELEE, NexDarkanRules.MELEE_MAX, 1, HitType.MELEE)
-    }
-
-    /** Darkan NexCombat.java:94-101 (smoke: 250, poison 1 in 6 on damage) and :129-134 (Zaros: 350) - every arena player. */
-    private fun magicAttack(npc: Npc, anim: Int, poison: Boolean) {
-        npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
-        npc.animate(anim)
-        if (poison) npc.graphic(1214)
-        for (player in NexEncounter.players()) {
-            npc.world.spawn(npc.createProjectile(player, PROJ_SMOKE_ZAROS, ProjectileType.MAGIC))
-            nexHit(npc, player, CombatClass.MAGIC, NexDarkanRules.magicMax(NexEncounter.phase), 2, HitType.MAGIC) { damage ->
-                player.graphic(NexEncounter.GFX_MAGIC_IMPACT)
-                if (poison && damage > 0 && npc.world.random(NexDarkanRules.EFFECT_ROLL_BOUND) == 0) player.poison(8)
+        val zaros = NexEncounter.phase == Phase.ZAROS
+        val turmoil = zaros && !NexZarosForms.soulSplitActive(NexZarosForms.formOf(npc))
+        nexHit(npc, target, CombatClass.MELEE, NexOsrsRules.MELEE_MAX, 1, HitType.MELEE) { damage ->
+            if (turmoil && damage > 0 && target is Player && npc.world.randomDouble() < NexOsrsRules.TURMOIL_CHANCE) {
+                for (stat in DRAIN_STATS) target.skills.decrementCurrentLevel(stat, NexOsrsRules.TURMOIL_DRAIN, capped = false)
             }
         }
     }
 
-    /** Pulls the farthest player to Nex, disabling protection prayers and stunning them. */
+    /** Attacks.smoke: smoke barrage at every arena player, poison on damage; a landing may drag someone in. */
+    private fun smokeAttack(npc: Npc) {
+        npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
+        npc.animate(ANIM_CALL_MINION)
+        npc.graphic(1214)
+        var dragged = false
+        for (player in NexEncounter.players()) {
+            npc.world.spawn(npc.createProjectile(player, PROJ_SMOKE_ZAROS, ProjectileType.MAGIC))
+            nexHit(npc, player, CombatClass.MAGIC, NexOsrsRules.MAGIC_MAX, 2, HitType.MAGIC) { damage ->
+                player.graphic(NexEncounter.GFX_MAGIC_IMPACT)
+                if (damage > 0) player.poison(8)
+                if (!dragged && dragRoll(npc, player)) {
+                    dragged = true
+                    pullPlayer(npc, player)
+                }
+            }
+        }
+    }
+
+    /** Wiki/drag: a player 2-6 tiles from her body, 1 in 4 (1 in 8 praying against magic). */
+    private fun dragRoll(npc: Npc, player: Player): Boolean {
+        if (!npc.isSpawned() || npc.isDead() || NexEncounter.nex !== npc || NexEncounter.phase != Phase.SMOKE || busy) return false
+        if (NexEncounter.distanceToBody(npc, player.tile) !in NexOsrsRules.DRAG_DISTANCE) return false
+        dragRollForTests?.let { return it }
+        return npc.world.randomDouble() < NexOsrsRules.dragChance(player.isProtectedFrom(CombatClass.MAGIC))
+    }
+
+    /** Attacks.zaros: a magic attack (33) at every arena player, 5 prayer off a damaging hit. */
+    private fun zarosAttack(npc: Npc) {
+        npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
+        npc.animate(ANIM_CALL_MINION)
+        for (player in NexEncounter.players()) {
+            npc.world.spawn(npc.createProjectile(player, PROJ_SMOKE_ZAROS, ProjectileType.MAGIC))
+            nexHit(npc, player, CombatClass.MAGIC, NexOsrsRules.MAGIC_MAX, 2, HitType.MAGIC) { damage ->
+                player.graphic(NexEncounter.GFX_MAGIC_IMPACT)
+                drainPrayer(player, NexOsrsRules.prayerDrain(Phase.ZAROS, damage))
+            }
+        }
+    }
+
+    private fun drainPrayer(player: Player, amount: Int) {
+        if (amount > 0) player.decreasePrayerPoints(amount.coerceAtMost(player.getCurrentPrayerPoints()))
+    }
+
+    /** The drag on the farthest arena player (the reflection entry of the tests; the fight drags through [smokeAttack]). */
     private fun pullAttack(npc: Npc) {
-        val player = NexEncounter.players().maxByOrNull { it.tile.getDistance(npc.tile) } ?: return
-        // N25: the fight the player was in when he was pulled. Darkan (InteractionManager/PlayerCombat) and Novite
-        // (sendPullAttack: actionManager delay, action kept) keep the victim's combat through the 3-tick lock; our full lock ends
-        // the player's combat loop (combat.plugin.kts cycle: !canAttack -> Combat.reset), so it is handed back when the lock ends.
+        val player = NexEncounter.players().maxByOrNull { NexEncounter.distanceToBody(npc, it.tile) } ?: return
+        pullPlayer(npc, player)
+    }
+
+    /**
+     * Drag: "Nex draws you in..." - the player lands beside her body; one praying is injured and cannot use protection prayers
+     * for 8 ticks. The pull is owned by the player (a world queue could outlive his death or logout).
+     */
+    private fun pullPlayer(npc: Npc, player: Player) {
+        // N25: the fight the player was in when he was pulled is handed back when the lock ends.
         val fighting = player.getCombatTarget()
         player.stopMovement()
-        // Darkan Drag.java:47-48: Nex animates (6986) and only SETS her combat target. The old `npc.attack(player)` ran
-        // Pawn.attack -> interruptQueues on Nex, which killed this running combat loop; the fresh loop then quit on the still
-        // running attack delay and Nex stood still until a player hit her again (LC10).
         npc.animate(ANIM_MAGIC)
         npc.setCombatTarget(player)
         npc.facePawn(player)
-        // She drags the player to her, so she stands still: a walk queued towards the old target would carry her away from
-        // the tile he lands on (NexPullFightTests: pulled beside her, then she walked three tiles on).
         npc.stopMovement()
-        // Keep the delayed pull owned by the player. A world queue outlives the player death/
-        // logout queue and could otherwise leave a stale lock or apply the special after the
-        // victim had already respawned. STRONG also prevents an open standard menu from pausing
-        // the action while its full lock is active.
         player.lockingQueue(priority = TaskPriority.STRONG) {
             wait(1)
             if (!npc.isSpawned() || npc.isDead() || !player.isOnline || player.isDead() || !NexEncounter.inArena(player.tile)) {
@@ -306,13 +375,11 @@ object NexCombatScript : CombatScript() {
                 return@lockingQueue
             }
             besideBody(npc)?.let { player.moveTo(it) }
-            player.message("You've been injured and you cannot use ${if (AncientCurses.getBook(player) == AncientCurses.PrayerBook.ANCIENT) "protective curses" else "protective prayers"}!")
-            // Darkan Drag.java:55-57: protection prayers blocked 12 ticks + "You're stunned." (the 3-tick lock), no freeze.
-            NexPrayer.disableProtection(player, NexDarkanRules.PROTECTION_BLOCK_TICKS)
-            player.message("You're stunned.")
-            // The stun ends with this task (Darkan lock(3) / Novite lock(3)): the queue releases the lock when the task completes, and
-            // the player's queue then runs the combat loop queued here in the same tick, unlocked. The player fights on against
-            // whatever he was fighting, without a new click - unless a live combat loop of his still holds a target.
+            player.message(DRAG_MESSAGE)
+            if (protectionOn(player)) {
+                player.message(INJURED_MESSAGE)
+                NexPrayer.disableProtection(player, NexOsrsRules.PRAYER_BLOCK_TICKS)
+            }
             if (fighting != null && fighting.isAlive() && (fighting !is Npc || fighting.isSpawned()) && player.getCombatTarget() == null) {
                 player.setCombatTarget(fighting)
                 player.world.plugins.executeCombat(player)
@@ -320,11 +387,13 @@ object NexCombatScript : CombatScript() {
         }
     }
 
-    /**
-     * A free tile touching Nex's body (Darkan Drag.java:46 `nex.getNearestTeleTile(1)` - a free tile next to Nex). The old
-     * `findRandomTileAround(centre, 2)` also picked the nine tiles under her 3x3 body (class test: pulled to 2925,5204 with Nex
-     * on 2924,5202), from where no melee attack can reach her. The four diagonal corners are left out too (no melee reach).
-     */
+    const val DRAG_MESSAGE = "<col=ff3045>Nex draws you in...</col>"
+    const val INJURED_MESSAGE = "You've been injured and can't use protection prayers!"
+
+    private fun protectionOn(player: Player): Boolean =
+        player.isProtectedFrom(CombatClass.MELEE) || player.isProtectedFrom(CombatClass.MAGIC) || player.isProtectedFrom(CombatClass.RANGED)
+
+    /** A free tile straight beside Nex's body (no diagonal corner, never under her). */
     private fun besideBody(npc: Npc): Tile? {
         val size = npc.getSize()
         val ring = ArrayList<Tile>()
@@ -340,16 +409,11 @@ object NexCombatScript : CombatScript() {
     }
 
     /**
-     * "There is... NO ESCAPE!": rush from a random edge through the centre, hitting anyone in the path.
-     *
-     * N25 round 2 (AUDIT 10-17): the rush ran inside Nex's own combat queue and cleared [busy] only on its last line, so any
-     * Pawn.attack on Nex mid-rush (npc retaliation Combat.kt:275, a phase change's NexEncounter.engageRandomPlayer) killed it with
-     * busy=true for ever - her loop waits on busy, she never attacked again, not even in the next fight. Darkan NoEscape.java:42-79
-     * (and Novite NexCombat.java:532-560) run the rush in a WORLD task and return Nex's attack speed: her combat cycle cannot strand
-     * it. The rush is world-owned here too, keyed by its own [rush] token (a new fight's [reset] retires an old rush), and every step
-     * checks that the fight is still this Nex's.
+     * Dash: "There is..." - on tick 5 she stands at the end of an aisle, "NO ESCAPE!", and charges through it on tick 6: up to 50 to
+     * anyone in the aisle. Then back to her centre tile. The rush is world-owned (N25 round 2: an interrupt of her combat queue
+     * must never strand it), keyed by its own [rush] token; every step checks that the fight is still this Nex's.
      */
-    private fun noEscape(npc: Npc) {
+    private fun dash(npc: Npc) {
         val token = Any()
         rush = token
         busy = true
@@ -360,40 +424,22 @@ object NexCombatScript : CombatScript() {
         val world = npc.world
         world.queue {
             try {
-                wait(1)
+                wait(NexOsrsRules.DASH_ESCAPE_TICK - 1)
                 if (!rushing(token, npc)) return@queue
-                val index = world.random(NO_ESCAPE_TILES.size - 1)
-                val start = NO_ESCAPE_TILES[index]
-                // C4: Darkan NoEscape.java:58 nex.tele(dir) - the edge tile itself, no -1 (Darkan's npc tile is its SW tile, as ours).
-                npc.moveTo(start)
+                val aisle = NexOsrsRules.AISLES[world.random(NexOsrsRules.AISLES.size - 1)]
+                npc.moveTo(Tile(aisle.end))
                 npc.forceChat("NO ESCAPE!")
                 NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_NO_ESCAPE_HIT)
-                val vertical = index == 0 || index == 2
-                val victims = NexEncounter.players().filter { player ->
-                    if (vertical) {
-                        player.tile.x in (CENTRE.x - 2)..(CENTRE.x + 2) && player.tile.z in minOf(start.z, CENTRE.z)..maxOf(start.z, CENTRE.z)
-                    } else {
-                        player.tile.z in (CENTRE.z - 2)..(CENTRE.z + 2) && player.tile.x in minOf(start.x, CENTRE.x)..maxOf(start.x, CENTRE.x)
-                    }
-                }
                 wait(1)
                 if (!rushing(token, npc)) return@queue
-                for (player in victims) {
-                    // A victim who died, logged out or left the arena in the meantime is not hit or moved back in.
-                    if (!player.isOnline || player.isDead() || !NexEncounter.inArena(player.tile)) continue
+                for (player in NexEncounter.players()) {
+                    if (!aisle.contains(player.tile)) continue
                     player.animate(10070)
-                    val damage = world.random(NexDarkanRules.NO_ESCAPE_DAMAGE.first..NexDarkanRules.NO_ESCAPE_DAMAGE.last)
-                    player.hit(damage, HitType.REGULAR_HIT, source = npc)
-                    // C4: Darkan NoEscape.java:66-67 forceMove(player.getTile(), 10070, ...) - the victim is knocked back on his
-                    // own tile, never moved (the earlier random tile around the centre could put him under Nex's body, where her
-                    // melee walk-in found no route: 22-tick gaps in GREEN try 1).
+                    player.hit(world.random(0..NexOsrsRules.DASH_MAX), HitType.REGULAR_HIT, source = npc)
                 }
                 wait(1)
                 if (!rushing(token, npc)) return@queue
-                // C4: Darkan NoEscape.java:68 nex.tele(center) with center 2924,5202 = her spawn tile (NexArena.java:151). The old
-                // CENTRE-1 put her on 2923,5201, a blocked tile: from there no route exists and her melee walk-in never moved.
                 npc.moveTo(Tile(CENTRE))
-                wait(1)
             } finally {
                 if (rush === token) {
                     rush = null
@@ -410,85 +456,104 @@ object NexCombatScript : CombatScript() {
     /* ------------------------------- smoke ------------------------------- */
 
     /**
-     * C4: Darkan Virus.java:34-58 - "Let the virus flow through you." (anim 6987, voice 3296) infects Nex's TARGET: he and every arena
-     * player straight beside him cough once, take 0-10 true damage and lose 5% of Magic, Ranged, Attack, Strength and Defence. (Was the
-     * Novite version: the farthest player + radius 2, '!' text, anim 6986 and a 20-tick cough infection that Darkan does not have.)
+     * Specials.virus "Let the virus flow through you!": the player with the lowest magic defence (the farthest on a tie) is infected
+     * for 11 ticks; he coughs on tick 2, 5 and 8 and passes it to anyone beside him ([NexEncounter.infect]).
      */
-    private fun virusAttack(npc: Npc, target: Pawn) {
-        npc.forceChat("Let the virus flow through you.")
+    private fun virusAttack(npc: Npc) {
+        npc.forceChat("Let the virus flow through you!")
         NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_VIRUS)
         npc.animate(ANIM_CALL_MINION)
-        val infected = Tile(target.tile)
-        NexEncounter.players().filter { NexDarkanRules.virusReaches(infected, it.tile) }.forEach { player ->
-            player.forceChat("*Cough*")
-            player.hit(npc.world.random(NexDarkanRules.VIRUS_DAMAGE), HitType.REGULAR_HIT, source = npc)
-            for (stat in VIRUS_STATS) {
-                val drain = (player.skills.getCurrentLevel(stat) * NexDarkanRules.VIRUS_DRAIN).toInt()
-                if (drain > 0) player.skills.decrementCurrentLevel(stat, drain, capped = false)
-            }
-        }
+        val victim =
+            NexEncounter.players().sortedWith(
+                compareBy<Player> { it.getBonus(gg.rsmod.plugins.api.BonusSlot.DEFENCE_MAGIC) }
+                    .thenByDescending { NexEncounter.distanceToBody(npc, it.tile) },
+            ).firstOrNull() ?: return
+        NexEncounter.infect(victim)
     }
 
-    /** Virus.java:48-52: Constants.MAGIC, RANGE, ATTACK, STRENGTH, DEFENSE. */
-    private val VIRUS_STATS = intArrayOf(Skills.MAGIC, Skills.RANGED, Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
+    /** The virus drains 4 (2 behind a gas mask, facemask or slayer helmet) of prayer and of the player's best combat stat. */
+    fun virusCough(player: Player) {
+        player.forceChat("*Cough*")
+        val drain = NexOsrsRules.virusDrain(virusProtected(player))
+        drainPrayer(player, drain)
+        val best = VIRUS_STATS.maxByOrNull { player.skills.getCurrentLevel(it) } ?: return
+        player.skills.decrementCurrentLevel(best, drain, capped = false)
+    }
+
+    private fun virusProtected(player: Player): Boolean =
+        VIRUS_MASKS.any { player.equipment.contains(it) }
+
+    private val VIRUS_MASKS = intArrayOf(Items.GAS_MASK, Items.FACE_MASK, Items.SLAYER_HELMET, Items.FULL_SLAYER_HELMET)
+    private val VIRUS_STATS = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGED, Skills.MAGIC)
+    private val DRAIN_STATS = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGED, Skills.MAGIC)
 
     /* ------------------------------- shadow ------------------------------- */
 
-    /** Darkan NexCombat.java:103-111: ranged arrows only to players within 10 tiles, max 800 - d*800/11 (x10). */
+    /** Attacks.shadow: arrows at every player within 10 tiles, 60 beside her down to 2 at 10; prayer -ceil(damage / 10). */
     private fun shadowAttack(npc: Npc) {
         npc.prepareAttack(CombatClass.RANGED, StyleType.RANGED, WeaponStyle.ACCURATE)
         npc.animate(ANIM_CALL_MINION)
         for (player in NexEncounter.players()) {
-            val max = NexDarkanRules.shadowMax(player.tile.getDistance(npc.tile)) ?: continue
+            val max = NexOsrsRules.shadowMax(NexEncounter.distanceToBody(npc, player.tile)) ?: continue
             npc.world.spawn(npc.createProjectile(player, PROJ_SHADOW, ProjectileType.ARROW))
-            nexHit(npc, player, CombatClass.RANGED, max, 2, HitType.RANGE) { player.graphic(NexEncounter.GFX_MAGIC_IMPACT) }
+            nexHit(npc, player, CombatClass.RANGED, max, 2, HitType.RANGE) { damage ->
+                player.graphic(NexEncounter.GFX_MAGIC_IMPACT)
+                drainPrayer(player, NexOsrsRules.prayerDrain(Phase.SHADOW, damage))
+            }
         }
     }
 
-    private fun shadowTraps(npc: Npc) {
-        shadowTrapsActive = true
+    /** Specials.smash "Fear the shadow!": a shadow under every player; it erupts after 4 ticks, up to 50 to anyone still on it. */
+    private fun shadowSmash(npc: Npc) {
         npc.forceChat("Fear the shadow!")
         NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_SHADOW_TRAPS)
         npc.animate(ANIM_SPECIAL)
         npc.graphic(GFX_ICE_PRISON)
         val world = npc.world
         val tiles = NexEncounter.players().map { Tile(it.tile) }.distinct()
-        tiles.forEach { world.spawnTemporaryObject(DynamicObject(Objs.SHADOW_57261, 10, 0, it), 4) }
+        tiles.forEach { world.spawnTemporaryObject(DynamicObject(Objs.SHADOW_57261, 10, 0, it), NexOsrsRules.SMASH_ERUPT_TICKS) }
         world.queue {
-            wait(3)
+            wait(NexOsrsRules.SMASH_ERUPT_TICKS)
+            if (!NexEncounter.fightActive) return@queue
             tiles.forEach { tile ->
                 world.spawn(gg.rsmod.game.model.TileGraphic(tile, GFX_SHADOW_TRAP, 0))
-                NexEncounter.players().filter { it.tile == tile }.forEach { player ->
-                    player.hit(40 + world.random(40), HitType.REGULAR_HIT, source = npc)
+                NexEncounter.players().filter { it.tile.sameAs(tile) }.forEach { player ->
+                    player.hit(world.random(0..NexOsrsRules.SMASH_MAX), HitType.REGULAR_HIT, source = npc)
                 }
             }
-            wait(3)
-            shadowTrapsActive = false
         }
     }
 
+    /** Specials.darkness "Embrace darkness!": 31 ticks of darkness, darker near her ([NexEncounter.startDarkness]). */
     private fun embraceDarkness(npc: Npc) {
         npc.forceChat("Embrace darkness!")
         NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_DARKNESS)
-        // C4: Darkan EmbraceDarkness.java:36-37 anim 6355 + spotanim 1217; the darkness lasts until the shadow phase ends.
         npc.animate(NexEncounter.ANIM_START)
         npc.graphic(GFX_DARKNESS)
-        NexEncounter.applyDarkness(true)
+        NexEncounter.startDarkness()
     }
 
     /* ------------------------------- blood ------------------------------- */
 
-    /** Darkan NexCombat.java:113-115: ONE blood barrage (250, x10) at her target; the 15% heal is the phase rule in [nexHit]. */
+    /** Attacks.blood: a blood barrage on her target and the 3x3 around him; a quarter of the damage heals her, 5 prayer off. */
     private fun bloodAttack(npc: Npc, target: Pawn) {
         npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
         npc.animate(ANIM_MAGIC)
         npc.world.spawn(npc.createProjectile(target, PROJ_BLOOD, ProjectileType.MAGIC))
-        nexHit(npc, target, CombatClass.MAGIC, NexDarkanRules.MAGIC_MAX, 2, HitType.MAGIC) { damage ->
-            if (damage > 0) target.graphic(GFX_BLOOD_HIT)
+        val centre = Tile(target.tile)
+        val victims = NexEncounter.players().filter { it === target || NexOsrsRules.virusReaches(centre, it.tile) }
+        for (victim in victims) {
+            nexHit(npc, victim, CombatClass.MAGIC, NexOsrsRules.MAGIC_MAX, 2, HitType.MAGIC) { damage ->
+                if (damage > 0) victim.graphic(GFX_BLOOD_HIT)
+                val heal = NexOsrsRules.bloodHeal(damage)
+                if (heal > 0 && npc.isAlive() && npc.isSpawned() && NexEncounter.nex === npc) NexEncounter.heal(npc, heal)
+                drainPrayer(victim, NexOsrsRules.prayerDrain(Phase.BLOOD, damage))
+            }
         }
     }
 
-    private fun siphon(npc: Npc, target: Pawn) {
+    /** Specials.siphon "A siphon will solve this!": she kneels 8 ticks, every hit on her heals her; reavers join (1 per 3 players). */
+    private fun siphon(npc: Npc) {
         NexEncounter.clearReavers()
         npc.forceChat("A siphon will solve this!")
         NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_SIPHON)
@@ -497,11 +562,15 @@ object NexCombatScript : CombatScript() {
         NexEncounter.siphoning = true
         NexEncounter.spawnReavers(npc)
         npc.world.queue {
-            wait(NexDarkanRules.SIPHON_TICKS)
+            wait(NexOsrsRules.SIPHON_TICKS)
             NexEncounter.siphoning = false
         }
     }
 
+    /**
+     * Specials.sacrifice "I demand a blood sacrifice!": her target has 6 ticks to get 7 tiles from her; else he takes up to 50 and
+     * loses a third of his prayer, those beside him up to 12, and she heals the total.
+     */
     private fun bloodSacrifice(npc: Npc, target: Pawn) {
         val player = target as? Player ?: return
         npc.forceChat("I demand a blood sacrifice!")
@@ -511,41 +580,47 @@ object NexCombatScript : CombatScript() {
         player.message("<col=480000>Nex has marked you as a sacrifice, RUN!")
         val world = npc.world
         world.queue {
-            wait(npc.combatDef.attackSpeed)
+            wait(NexOsrsRules.SACRIFICE_TICKS)
             player.attr.remove(NexEncounter.SACRIFICE_TARGET)
             if (!NexEncounter.fightActive || !player.isOnline || player.isDead() || !npc.isSpawned() || npc.isDead()) return@queue
-            // Darkan BloodSacrifice.java:44-52: still closer than 5 tiles -> every target loses 10% of its hitpoints (true damage)
-            // and Nex heals by that target's hitpoints.
-            if (player.tile.getDistance(npc.tile) < NexDarkanRules.SACRIFICE_SAFE_DISTANCE) {
-                player.message("You didn't make it far enough in time - Nex fires a punishing attack!")
-                npc.animate(ANIM_CALL_MINION)
-                for (victim in NexEncounter.players()) {
-                    world.spawn(npc.createProjectile(victim, PROJ_BLOOD, ProjectileType.MAGIC))
-                    NexEncounter.heal(npc, victim.getCurrentLifepoints())
-                    victim.hit(NexDarkanRules.sacrificeDamage(victim.getCurrentLifepoints()), HitType.REGULAR_HIT, 1, source = npc)
-                }
+            if (NexEncounter.distanceToBody(npc, player.tile) >= NexOsrsRules.SACRIFICE_ESCAPE) return@queue
+            player.message("You didn't make it far enough in time - Nex fires a punishing attack!")
+            npc.animate(ANIM_CALL_MINION)
+            var total = 0
+            val marked = world.random(0..NexOsrsRules.SACRIFICE_MAX)
+            world.spawn(npc.createProjectile(player, PROJ_BLOOD, ProjectileType.MAGIC))
+            player.hit(marked, HitType.REGULAR_HIT, 1, source = npc)
+            total += marked
+            drainPrayer(player, player.getCurrentPrayerPoints() / 3)
+            val centre = Tile(player.tile)
+            NexEncounter.players().filter { it !== player && NexOsrsRules.virusReaches(centre, it.tile) }.forEach { other ->
+                val splash = world.random(0..NexOsrsRules.SACRIFICE_SPLASH_MAX)
+                other.hit(splash, HitType.REGULAR_HIT, 1, source = npc)
+                total += splash
             }
+            if (total > 0) NexEncounter.heal(npc, total)
         }
     }
 
     /* ------------------------------- ice ------------------------------- */
 
-    /** Darkan NexCombat.java:117-128: ice barrage (250, x10) at every player; 1 in 6 damaging hits freezes 18 s (3 s praying magic). */
+    /** Attacks.ice: an ice barrage at every player; prayer -damage/2, a 15-tick freeze unless praying against magic. */
     private fun iceAttack(npc: Npc) {
         npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
         npc.animate(ANIM_MAGIC)
         for (player in NexEncounter.players()) {
             npc.world.spawn(npc.createProjectile(player, PROJ_MAGIC, ProjectileType.MAGIC))
-            nexHit(npc, player, CombatClass.MAGIC, NexDarkanRules.MAGIC_MAX, 1, HitType.MAGIC) { damage ->
-                if (damage > 0 && npc.world.random(NexDarkanRules.EFFECT_ROLL_BOUND) == 0) {
-                    player.freeze(NexDarkanRules.iceFreezeTicks(player.isProtectedFrom(CombatClass.MAGIC)))
+            nexHit(npc, player, CombatClass.MAGIC, NexOsrsRules.MAGIC_MAX, 1, HitType.MAGIC) { damage ->
+                drainPrayer(player, NexOsrsRules.prayerDrain(Phase.ICE, damage))
+                if (damage > 0 && !player.isProtectedFrom(CombatClass.MAGIC)) {
+                    player.freeze(NexOsrsRules.ICE_FREEZE_TICKS)
                     player.graphic(GFX_ICE_HIT)
                 }
             }
         }
     }
 
-    /** Darkan IcePrison.java: the prison is cast on her target; the centre tile stays free, 60-80 (x10) after 8 ticks. */
+    /** Specials.prison "Die now, in a prison of ice!": stalagmites around her target, they shatter after 8 ticks for up to 75. */
     private fun icePrison(npc: Npc, target: Pawn) {
         npc.forceChat("Die now, in a prison of ice!")
         NexEncounter.playEncounterSound(npc, NexEncounter.SOUND_ICE_PRISON)
@@ -565,63 +640,68 @@ object NexCombatScript : CombatScript() {
             }
         }
         world.queue {
-            wait(NexDarkanRules.ICE_PRISON_DELAY)
+            wait(NexOsrsRules.PRISON_TICKS)
             if (!player.isOnline || player.isDead()) {
                 prison.forEach { world.remove(it) }
                 return@queue
             }
-            if (player.tile == base) {
+            if (player.tile.sameAs(base) && NexEncounter.fightActive) {
                 player.message("The centre of the ice prison freezes you to the bone!")
                 player.stopMovement()
-                player.hit(world.random(NexDarkanRules.ICE_PRISON_DAMAGE.first..NexDarkanRules.ICE_PRISON_DAMAGE.last), HitType.REGULAR_HIT, source = npc)
+                player.hit(world.random(0..NexOsrsRules.PRISON_MAX), HitType.REGULAR_HIT, source = npc)
             }
             prison.forEach { world.remove(it) }
         }
     }
 
     fun reset() {
-        attackCount = NexDarkanRules.SPAWN_ATTACK_COUNT
+        schedule.reset()
+        phaseAttacks = 0
         countPhase = null
-        followTarget = false
-        lastAttackCycle = 0
-        shadowTrapsActive = false
+        meleeChain = 0
+        attacksOnTarget = 0
+        lastTarget = null
         busy = false
         rush = null
         dragRollForTests = null
+        onlyAutosForTests = false
     }
 }
 
 /**
- * Nex minion magic attacks (Novite Fumus/Umbra/Cruor/GlaciesCombat): each barrages every player
- * with its element — smoke poisons, shadow drains Attack, blood heals the minion, ice freezes.
+ * Nex's mages (Mages.Nex.js / nex.json mages): Fumus, Umbra, Cruor and Glacies fight only after Nex's "X, don't fail me!" and only
+ * their own target, max 29 every 5 ticks: Fumus poisons, Umbra lowers Attack by 15%, Cruor heals a quarter, Glacies freezes 6 ticks.
  */
 object NexMinionCombatScript : CombatScript() {
     override val ids = NexEncounter.MINION_IDS
-
-    private const val MAX_HIT = 16.4
 
     override suspend fun handleSpecialCombat(it: QueueTask) {
         val npc = it.npc
         var target = npc.getCombatTarget() ?: return
         val world = npc.world
-        while (it.awaitAttackDelay(npc) && npc.canEngageCombat(target) && NexEncounter.fightActive) {
+        while (it.awaitAttackDelay(npc) && npc.canEngageCombat(target) && NexEncounter.fightActive && NexEncounter.mageActive(npc)) {
             npc.facePawn(target)
             if (npc.moveToAttackRange(it, target, distance = 8, projectile = true)) {
                 npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
                 npc.animate(NexEncounter.ANIM_MAGIC)
                 val (projectile, effect) = when (npc.id) {
-                    gg.rsmod.plugins.api.cfg.Npcs.FUMUS -> 386 to { p: Player, d: Int -> if (d > 0 && world.random(4) == 0) { p.poison(8); p.graphic(388) } }
-                    gg.rsmod.plugins.api.cfg.Npcs.UMBRA -> 380 to { p: Player, d: Int -> if (d > 0 && world.random(4) == 0) { p.skills.decrementCurrentLevel(Skills.ATTACK, p.skills.getCurrentLevel(Skills.ATTACK) / 10, capped = false); p.graphic(381) } }
-                    gg.rsmod.plugins.api.cfg.Npcs.CRUOR -> 374 to { p: Player, d: Int -> if (d > 0) { p.graphic(375); npc.setCurrentLifepoints((npc.getCurrentLifepoints() + d / 4).coerceAtMost(npc.getMaximumLifepoints())) } }
-                    else -> 362 to { p: Player, d: Int -> if (d > 0 && world.random(4) == 0) { p.freeze(25); p.graphic(369) } }
+                    gg.rsmod.plugins.api.cfg.Npcs.FUMUS -> 386 to { p: Pawn, d: Int -> if (d > 0) { p.poison(8); p.graphic(388) } }
+                    gg.rsmod.plugins.api.cfg.Npcs.UMBRA -> 380 to { p: Pawn, d: Int ->
+                        if (d > 0 && p is Player) {
+                            val drain = (p.skills.getCurrentLevel(Skills.ATTACK) * NexOsrsRules.UMBRA_ATTACK_DRAIN).toInt()
+                            if (drain > 0) p.skills.decrementCurrentLevel(Skills.ATTACK, drain, capped = false)
+                            p.graphic(381)
+                        }
+                    }
+                    gg.rsmod.plugins.api.cfg.Npcs.CRUOR -> 374 to { p: Pawn, d: Int -> if (d > 0) { p.graphic(375); npc.setCurrentLifepoints((npc.getCurrentLifepoints() + NexOsrsRules.cruorHeal(d)).coerceAtMost(npc.getMaximumLifepoints())) } }
+                    else -> 362 to { p: Pawn, d: Int -> if (d > 0) { p.freeze(NexOsrsRules.GLACIES_FREEZE_TICKS); p.graphic(369) } }
                 }
-                for (player in NexEncounter.players()) {
-                    world.spawn(npc.createProjectile(player, projectile, ProjectileType.MAGIC))
-                    val land = MagicCombatFormula.getAccuracy(npc, player) >= world.randomDouble()
-                    npc.dealHit(target = player, maxHit = MAX_HIT, landHit = land, delay = 1, hitType = HitType.MAGIC, onHit = { hit ->
-                        effect(player, hit.hit.hitmarks.sumOf { it.damage })
-                    })
-                }
+                world.spawn(npc.createProjectile(target, projectile, ProjectileType.MAGIC))
+                val land = MagicCombatFormula.getAccuracy(npc, target) >= world.randomDouble()
+                val victim = target
+                npc.dealHit(target = victim, maxHit = NexOsrsRules.MAGE_MAX, landHit = land, delay = 1, hitType = HitType.MAGIC, onHit = { hit ->
+                    effect(victim, hit.hit.hitmarks.sumOf { it.damage })
+                })
             }
             npc.postAttackLogic(target)
             it.wait(npc.combatDef.attackSpeed)

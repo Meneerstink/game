@@ -85,6 +85,14 @@ object NexOsrsRules {
         fun autoDone() {
             autosSinceSpecial++
         }
+
+        /** A new fight starts in lane 0. */
+        fun reset() {
+            lane = 0
+            lastLane = null
+            autosSinceSpecial = 0
+            specialDue = false
+        }
     }
 
     const val MELEE_MAX = 27.0
