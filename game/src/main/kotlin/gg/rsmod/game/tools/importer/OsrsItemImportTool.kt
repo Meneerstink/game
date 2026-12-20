@@ -133,6 +133,11 @@ object OsrsItemImportTool {
             // OSRS-ONTBREKEND-2012/14a (owner 20-12 'optie 1': the 667 Virtus replaced by OSRS Virtus, dropped by Nex): Virtus mask 26241,
             // robe top 26243, robe bottom 26245 (RuneLite ItemID VIRTUS_MASK / VIRTUS_ROBE_TOP / VIRTUS_ROBE_BOTTOM).
             "virtus" to listOf(Spec(26241), Spec(26243), Spec(26245)),
+            // OSRS-ONTBREKEND-2012/13 (20-12): the superior slayer monsters' unique, Eternal gem (gameval SLAYER_ETERNAL_GEM 21270, noted
+            // 21271), and what it is cut into, Slayer ring (eternal) (SLAYER_RING_ETERNAL 21268, untradeable, ring slot, no worn model).
+            "slayer-superior-items" to listOf(Spec(21270, noted = true), Spec(21268)),
+            // OSRS-ONTBREKEND-2012/13: the icon object of the Slayer Rewards unlock 'Bigger and Badder' (dbtable 117 row 6428, column 2).
+            "slayer-reward-icons-3" to listOf(Spec(26248)),
             // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
             // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
             // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).

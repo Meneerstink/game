@@ -145,3 +145,127 @@ NOG (opvolger):
  3) Test OsrsOrnaments2012Tests: ROUTES -> ALL bevat ze; KITS untradeable + in StoreCatalogue; DeadmanCosmetics.base(26122)==whip;
     PoweredStaves.charges/withCharges SEAS_O; VoidKnight lijsten bevatten (or); converts(void(or))==false, converts(whip(or))==true.
     Dan rgradle :game:plugins:test (ook *PvpDeath*, *Untradeable*, *Store*, *PoweredStaves*, *OrnamentKit*, *GeHouse*), trein.
+
+=== STAND 20-12 ~09:50 (chat 8, vol) ===
+PUNT 11 AF + getest (commit e667d3d82): Iban (o) Check, (or)-wapens sta/loop als basis (osrs_weapon_looks.plugin.kts), serpentine helm
+  telt swamp (o), void/torso (or) pvpConvert=false, OsrsOrnaments2012Tests + testaanpassingen (SBS block-stijl als godswords disputed,
+  OsrsWeaponLooksTests sluit (or) uit, PoweredStavesTests swamp = naam SWAMP*, PvpDeathBreakablesTests killer krijgt wat de basis geeft).
+  Trein gestart 09:35 (zetlive --tak claude/run-boots, uitvoer work/run-boots/trein.log). Opvolger: trein.log nakijken; groen = bugs_in.py
+  + nachtlijst_erbij.py --nieuw; rood = repareren.
+PUNT 13 verkend (niets gebouwd): Imbued/Saturated heart bestaan al (DmmItems 25477/25478, invigorate werkt) maar hebben GEEN bron.
+  Superiors bestaan niet en 'Bigger and Badder' ook niet. Donor: OpenRune-242
+  import-source/donors/github-2811/OpenRune_OpenRune-Server/.data/raw-cache/server/slayer/slayer_superior.toml (superior->normale npcs) +
+  content/skills/slayer/.../superior/SlayerSuperiorManager.kt (kans 1/200, eigenaar, despawn); Zenyte-NR SuperiorMonster.java/SuperiorNPC.java.
+  NPC-import: game/src/main/kotlin/gg/rsmod/game/tools/importer/OsrsNpcImportTool.kt (BATCHES-map, '<batch> [--apply]').
+  Slayer-taak match: SlayerTaskTable.matches(player, npc) (slayer99/variants.tsv op naam). Combat/drops: data/cfg/npcs/combat-defs.json,
+  drop-tables.json.
+TREIN 09:35 ROOD BIJ LIVE: server-boot faalde ("Dismantle" niet gevonden voor 26122, cache heeft "Dismantle kit"); VPS rolde terug naar
+  20261220-084920 (log /c/RSPS/tmp/zetlive-20261220-093341.log). FIX gecommit (osrs_pilot_items.plugin.kts: optie uit de cache). OPVOLGER:
+  eerst een BOOT-CHECK (testserver op rb volgens skill rsps-testclient, of de boot-smoke als die bestaat) zodat er geen 2e boot-fout in zit
+  (alleen de 1e fout wordt gemeld!), pas dan de trein: zetlive --tak claude/run-boots.
+
+=== STAND 20-12 ~10:05 (chat 9, vol) ===
+PUNT 11 LIVE: boot-check op rb schoon, trein 09:54 groen, release 20261220-095910. bugs_in 0 nieuw, nachtlijst 69.
+PUNT 13 verkenning (niets gebouwd, geen cache-wijziging):
+- Inferiors die bij ons bestaan (cache-naam + Attack): Crawling Hand, Cave crawler, Banshee, Rockslug, Cockatrice, Pyrefiend, Basilisk,
+  Infernal Mage, Bloodveld, Mutated Bloodveld, Jelly, Cave horror, Aberrant spectre, Dust devil, Kurask, Gargoyle, Nechryael,
+  Abyssal demon, Dark beast, Smoke devil, Turoth. NIET: Twisted banshee, Warped jelly, Deviant spectre, Greater nechryael, Basilisk knight,
+  wyrm/drake. npc-namen dump: work/run-boots/npcnames.tsv (id, naam, op2).
+- Superior OSRS-ids (RuneLite gameval): 7388 crushing hand, 7389 chasm crawler, 7390 screaming banshee, 7392 giant rockslug,
+  7393 cockathrice, 7394 flaming pyrelord, 7395 monstrous basilisk, 7396 malevolent mage, 7397 insatiable bloodveld, 7398 insatiable
+  mutated bloodveld, 7399 vitreous jelly, 7401 cave abomination, 7402 abhorrent spectre, 7404 choke devil, 7405 king kurask,
+  7406 nuclear smoke devil, 7407 marble gargoyle (7408 = dood-vorm), 7409 night beast, 7410 greater abyssal demon, 7411 nechryarch,
+  10397 spiked turoth.
+- Stats: Zenyte-NR data/osrsbox-db/monsters-complete.json (hp/max/stats/def/slayer_xp per id). Anims (attack/block/death OSRS):
+  Zenyte-NR cache/data/npcs/combat/<id>.npc.json (bv 7410: att 1537 block 2309 death 1538).
+- Voorbeeld-infra: BreachMonsters.kt + deadman_breach.plugin.kts (set_combat_def per geimporteerde npc, Template = kloon inferior
+  npc-attacks-rij met nieuwe anims/maxhits). Breach heeft al 6 superior-modellen (14449 greater abyssal demon, 14451 flaming pyrelord,
+  14452 cave abomination, 14454 malevolent mage, 14455 vitreous warped jelly, 14457 night beast) maar met DMM-stats.
+- Plan: (1) OsrsNpcImportTool batch 'slayer-superiors' + EXTRA_SEQS (attack/block/death), CacheTransaction; (2) SlayerSuperiors.kt
+  roster + combat defs (OSRS stats) + attacks; (3) spawn in set_slayer_logic/handleDecrease: kans 1/200 op taak, 'A superior foe has
+  appeared...', eigenaar, despawn na 200 ticks/weg; (4) drops: 3x inferior-tabel + unieke rol 1/(200-(lvl+55)^2/125): imbued heart 1/8,
+  eternal gem 1/8, mist/dust battlestaff 3/8 elk (Zenyte SuperiorProcessor); (5) reward 'Bigger and Badder' 150 pt (SlayerRewards +
+  SlayerRewardsInterfaceImportTool UNLOCKS, cache-herbak); (6) saturated heart = imbued heart + 150k ancient essence (Items.ANCIENT_ESSENCE
+  23026 bestaat? eerst cache-naam checken).
+
+=== STAND 20-12 ~10:15 (chat 10, vol) - PUNT 13 superiors: CACHE-IMPORT GEDAAN ===
+Cache: OsrsNpcImportTool batch 'slayer-superiors' APPLIED tx-20261220-090757 (script work/claude-scripts/virtus/applysup.sh, log
+work/run-boots/sup-apply.log). Nog GEEN boot-check op rb gedaan (moet voor de trein). npcs.yml: examines (osrsbox) erbij voor 15383-15403.
+Local npc ids (OSRS -> local): 7388 Crushing hand 15383, 7389 Chasm Crawler 15384, 7390 Screaming banshee 15385, 7392 Giant rockslug 15386,
+7393 Cockathrice 15387, 7394 Flaming pyrelord 15388, 7395 Monstrous basilisk 15389, 7396 Malevolent Mage 15390, 7397 Insatiable Bloodveld
+15391, 7398 Insatiable mutated Bloodveld 15392, 7399 Vitreous Jelly 15393, 7401 Cave abomination 15394, 7402 Abhorrent spectre 15395,
+7404 Choke devil 15396, 7405 King kurask 15397, 7406 Nuclear smoke devil 15398, 7407 Marble gargoyle 15399, 7409 Night beast 15400,
+7410 Greater abyssal demon 15401, 7411 Nechryarch 15402, 10397 Spiked Turoth 15403.
+Local seqs (attack/defend/death): hand 18034/18035/18036; crawler 18037/18038/18039; banshee 18040/18041/18042; rockslug 18043/18044/18045;
+cockathrice 18046/18047/18048; pyrelord 15646/15645/15644; basilisk 17826/18049/17827; mal.mage 15704/15706/15707; bloodvelds
+18050/18051/18052; jelly 15654/15653/15655; cave abom + king kurask 15649/15647/15648; abhorrent spectre 18053 (7550) of 18054 (7173)
+/16149/16150; nechryarch 16148/16149/16150; choke devil 18055/18056/18057; nuclear smoke devil 15666/15667/15668; marble gargoyle
+melee 18058 ranged 18059 def 18060 death 18061; night beast 15658/15659/15660; greater abyssal 15638/15640/15639; turoth 18062/18063/18064.
+STATS = OSRS-cache (staan in sup-apply.log 'DROPPED npc X: stat N': 0=att 1=def 2=str 3=hp 4=rng 5=mag; combat-lvl klopt ermee;
+osrsbox wijkt soms af, NIET gebruiken voor hp). Max hit/def-bonussen/slayer-xp/examine: osrsbox (work/run-boots/sup_table.py drukt alles af).
+Bonus: osrsbox-attributes: demon (pyrelord, bloodvelds, greater abyssal, nechryarch), undead (hand, banshee, spectre), leafy (kurask, turoth).
+Unieke drop (Zenyte SuperiorNPC.drop = OSRS Wiki): kans 1/(200-(slayerlvl+55)^2/125), dan 3/8 dust bstaff (local 23755), 3/8 mist (23751),
+1/8 imbued heart (25477, DmmItems.IMBUED_HEART, werkt al), 1/8 eternal gem (NIET in cache: OSRS 21270 importeren + eternal slayer ring 21268?).
+Plus 3x de tabel van de inferior (alleen 1e keer de 'always'). Spawn: 1/200 per taak-kill met 'Bigger and Badder' (SlayerRewards.unlocks +
+SlayerRewardsInterfaceImportTool UNLOCKS + cache-herbak), eigenaar-only, weg na 200 ticks zonder gevecht (50 als eigenaar >15 tiles weg).
+Code-aanpak (nog te schrijven): voorbeeld XFoes.kt + x_quests.plugin.kts (set_combat_def met slayer { level; experience; assignment },
+CombatScript met melee/magic/ranged). SlayerAssignment: CRAWLING_HAND, CAVE_CRAWLER, BANSHEE, ROCK_SLUG, COCKATRICE, PYREFIEND, BASILISKS,
+INFERNAL_MAGE, BLOODVELD, JELLY, CAVE_HORRORS, ABERRANT_SPECTRE, DUST_DEVIL, KURASK, SMOKE_DEVILS, GARGOYLE, DARK_BEASTS, ABYSSAL_DEMON,
+NECHRYAEL, TUROTH. Spawn-haak: SlayerExt.handleDecrease (ownKill). Saturated heart: ancient essence 23026 (bestaat) x150.000 op imbued heart.
+
+=== STAND 20-12 ~10:30 (chat 11, vol) - PUNT 13 superiors: ITEMS + ICON IN CACHE, CODE NOG NIET ===
+Cache (beide, servers waren dicht): tx-20261220-091338 batch 'slayer-superior-items': Eternal gem 26157 (noted 26158), Slayer ring
+(eternal) 26159 (rows in data/cfg/items.yml gezet). tx-20261220-092001 batch 'slayer-reward-icons-3': icoon-object 26160 ('Null',
+OSRS 26248 = dbtable-117 icoon van Bigger and Badder). Scripts: work/claude-scripts/virtus/applysupitems.sh + applyicon.sh.
+NOG GEEN boot-check op rb (moet voor de trein, ook voor de npc-import tx-20261220-090757).
+FEITEN (OSRS cache dbtable 117 rij 6428): Bigger and Badder = id 35, 50 punten (NIET 150), niet uit te zetten, Unlock-tab volgorde
+[0,12] = direct na 'Like a Boss', omschrijving 'Increase the risk against certain Slayer monsters with the chance of a superior version
+spawning whilst on a Slayer task.'
+Wiki: eternal gem = werkt als enchanted gem (Activate/Check/Partner/Log), Slayer ring (eternal) = 75 Crafting + Ring Bling (CRAFT_ROS),
+eternal gem + gold bar + ring mould aan een oven, 15 xp; ring = onbeperkte ladingen, teleports als ring of slaying (ring_of_slaying.plugin.kts
+LOCATIONS + SlayerRings.teleport, die nu ladingen telt -> eternal zonder lading), werkt tot wildy 30, untradeable.
+TE DOEN (in volgorde):
+1 SlayerRewardsInterfaceImportTool: UNLOCKS + Reward(35, "Bigger and Badder", <omschrijving>, 50, icon(26248), false) na 'Like a Boss';
+  ICON_IMPORTS + (26248 to 26160). SlayerRewards.unlocks + Unlock("Bigger and Badder", 50, AttributeKey<Boolean>(persistenceKey=...)).
+  Herbakken: kc_tool SlayerRewardsInterfaceImportTool --apply --replace-from-journal=tx-20261209-031423 (laatste tx van interface 1185),
+  servers dicht (zie applyicon.sh). Tests SlayerRewardsTests/SlayerRewardsTransactionsTests nalopen (aantal unlocks).
+2 SlayerSuperiors.kt (content/skills/slayer): roster (local id, inferior-naam lowercase, SlayerAssignment, wildy-ok: alleen jelly,
+  dust devil, abyssal demon), spawn in SlayerExt.handleDecrease (ownKill, unlock aan, 1/200; Krystilia-taak 1/180), eigen npc
+  Npc(player, id, tile, world) zoals QuestFights.start (spawnTile), respawnOverride=false, attack(player), 'A superior foe has appeared...',
+  weg na 200 ticks zonder gevecht of 50 ticks als eigenaar >16 tiles weg (world.queue leash zoals QuestFights.leash).
+  Combat: superiors.plugin.kts set_combat_def per id: stats = cache (sup-apply.log, hp x10!), bonuses/max/slvl/sxp = osrsbox
+  (python work/run-boots/sup_table.py <NR>/data/osrsbox-db/monsters-complete.json <NR>/cache/data/npcs/combat, NR=import-source/donors/
+  github-2811/kurdowns_RSPS-NEAR-REALITY/near-reality-server-main), slayer { level; experience; assignment = inferior's }, CombatScript zoals
+  XFoes (melee/magic/ranged). Gargoyle: deathBlowLifepoints + on_item_on_npc ROCK_HAMMER smash zoals gargoyle_lvl_111.plugin.kts.
+  Drops: DropTableFactory.register(superior table met alleen tabel "superior": total = round(8*(200-(slvl+55)^2/125)), dust bstaff
+  23755 3, mist 23751 3, IMBUED_HEART 25477 1, eternal gem 26157 1, rest nothing) -> staat dan vanzelf in de Drop Viewer; on_npc_death:
+  getDrop(superior) + 3x getDrop(inferior-id, attr bij spawn) zonder de guaranteed-items van rol 2/3; giveDrop(world, player, superiorId,...).
+  Collection log: page 'Slayer' (Category.OTHER) in CollectionLogPages met de 4 uniques, sources = superior-keys.
+3 Eternal gem = enchanted gem-opties (enchanted_gem.plugin.kts); eternal ring = ring_of_slaying-opties zonder lading + crafting
+  (JewelleryAction SLAYER_RING-voorbeeld).
+4 Saturated heart: ANCIENT_ESSENCE 23026 x150.000 op IMBUED_HEART -> SATURATED_HEART.
+5 Unit-test SlayerSuperiorsTests, rgradle, boot-check rb, trein.
+
+=== STAND 20-12 ~10:55 (chat 12, vol) - PUNT 13 superiors: CODE GESCHREVEN, NIET GECOMPILEERD/GETEST ===
+Gecommit (niet gebouwd!): SlayerSuperiors.kt (roster 21 superiors met cache-stats/osrsbox max+def+slvl+sxp/anims, roll 1/200 (Krystilia 1/180),
+spawn eigen npc op de plek van de kill, watch: weg na 200 ticks zonder gevecht / 50 ticks >16 tiles, drop = superior-tabel + 3x inferior
+(always 1x), SlayerSuperiorCombat CombatScript), superiors.plugin.kts (set_combat_def per id, registerDrops, on_npc_combat, on_npc_death,
+rock hammer op marble gargoyle 15399). SlayerExt.handleDecrease: 'if (ownKill) SlayerSuperiors.roll(this, npc)'. Krystilia.matches telt
+superiors mee. SlayerEquipment.finisher: marble gargoyle + giant rockslug. SlayerRewards.unlocks + SlayerRewardsInterfaceImportTool:
+Reward(35,'Bigger and Badder',50,icon(26248)) na Like a Boss + ICON_IMPORTS 26248->26160; SlayerRewardsTests: ids-lijst + 16 boxes.
+CollectionLogPages: page 'slayer' (OTHER) met de 4 uniques.
+NOG TE DOEN: (a) eternal gem-opties (zoals enchanted_gem.plugin.kts, conditioneel op cache-menu) + Slayer ring (eternal) 26159:
+teleports via ring_of_slaying.plugin.kts teleportInterface zonder lading (SlayerRings.teleport: eternal = geen consume), opties
+conditioneel uit def.inventoryMenu/equipmentMenu; maken: eternal gem op een furnace (furnaces.plugin.kts standardFurnaces) met gold bar +
+ring mould, 75 Crafting + CRAFT_ROS, 15 xp (446-venster heeft geen eternal-slot). (b) saturated heart (ancient essence 23026 x150.000 op
+imbued heart; saturated heart staat NIET in de cache -> eerst checken/importeren of overslaan). (c) unit-test SlayerSuperiorsTests
+(uniqueTotal, forInferior, roster ids == 15383..15403, BY_ID). (d) rgradle :game:plugins:test --tests '*SlayerRewards*' + '*SlayerSuperiors*'
+(compileren!). (e) interface 1185 herbakken VLAK VOOR de trein: kc_tool SlayerRewardsInterfaceImportTool --apply
+--replace-from-journal=tx-20261209-031423 (servers dicht, zie applyicon.sh). (f) boot-check rb, trein.
+
+=== STAND 20-12 ~11:05 (chat 13) - PUNT 13 superiors KLAAR VOOR DE TREIN ===
+Gecompileerd + SlayerSuperiorsTests/SlayerRewardsTests/SlayerRewardsTransactionsTests groen (26). Eternal gem-opties, Slayer ring (eternal)
+(teleports zonder lading, Check/Master/Partner/Log, maken: eternal gem op een oven), saturated heart (150k ancient essence op imbued heart).
+Interface 1185 herbakken: tx-20261220-093822 (VERIFY_OK). Boot-check rb OK (cache + jars van deze werkmap). Bottest rb: ::superior 1615 ->
+'A superior foe has appeared...', eigen npc vecht (max 31, bot zonder gebed dood), dood -> as van de abyssal demon op de grond;
+droproll 15401 x20000 = uniques 1/42 (wiki 1/43.2). Testcommando ::superior <monster-id> (admin).

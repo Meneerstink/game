@@ -230,6 +230,22 @@ object DmmItems {
         saturated: Boolean,
     ): Int = level / 10 + if (saturated) 4 else 1
 
+    const val SATURATE_ESSENCE = 150_000
+
+    /** Imbued heart + 150,000 ancient essence -> saturated heart (OSRS Wiki). */
+    fun saturate(player: Player) {
+        val inv = player.inventory
+        if (inv.getItemCount(gg.rsmod.plugins.api.cfg.Items.ANCIENT_ESSENCE) < SATURATE_ESSENCE) {
+            player.message("You need 150,000 ancient essence to saturate the imbued heart.")
+            return
+        }
+        val slot = inv.getItemIndex(IMBUED_HEART, skipAttrItems = false)
+        if (slot == -1) return
+        if (inv.remove(gg.rsmod.plugins.api.cfg.Items.ANCIENT_ESSENCE, SATURATE_ESSENCE, assureFullRemoval = true).hasFailed()) return
+        inv[slot] = gg.rsmod.game.model.item.Item(SATURATED_HEART)
+        player.message("You infuse the imbued heart with ancient essence. It becomes a saturated heart.")
+    }
+
     fun invigorate(player: Player, saturated: Boolean) {
         if (player.timers.has(HEART_COOLDOWN)) {
             val minutes = (player.timers[HEART_COOLDOWN] + 99) / 100

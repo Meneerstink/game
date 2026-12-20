@@ -54,6 +54,8 @@ fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = 
     if (ownKill && attr[Krystilia.TASK] == true) LarransChests.rollKey(this, npc)
     // N570: Slayer's enchantment, Krystilia's second unusual loot (not tied to Larran's switch).
     if (ownKill && attr[Krystilia.TASK] == true) SlayersStaffE.rollEnchantment(this, npc)
+    // OSRS-ONTBREKEND-2012/13: Bigger and Badder - a 1/200 chance the superior of the killed monster appears.
+    if (ownKill) SlayerSuperiors.roll(this, npc)
     if (attr.has(SLAYER_AMOUNT)) {
         if (awardXp) addXp(Skills.SLAYER, (if (jadTask) SlayerJad.experience(npc) else SlayerXp.forKill(npc)) * gg.rsmod.plugins.content.diaries.DiaryItems.slayerTowerFactor(this))
         val amount = attr.getOrDefault(SLAYER_AMOUNT, 0)

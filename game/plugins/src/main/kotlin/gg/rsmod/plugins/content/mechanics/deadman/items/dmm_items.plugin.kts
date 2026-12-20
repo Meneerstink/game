@@ -89,6 +89,9 @@ run {
 on_item_option(DmmItems.IMBUED_HEART, "invigorate") { DmmItems.invigorate(player, saturated = false) }
 on_item_option(DmmItems.SATURATED_HEART, "invigorate") { DmmItems.invigorate(player, saturated = true) }
 
+// OSRS-ONTBREKEND-2012/13 (OSRS Wiki 'Saturated heart'): 150,000 ancient essence used on an imbued heart saturates it.
+on_item_on_item(item1 = Items.ANCIENT_ESSENCE, item2 = DmmItems.IMBUED_HEART) { DmmItems.saturate(player) }
+
 /* Ring of wealth (i): rub from the inventory / the worn options, one charge per teleport. */
 DmmItems.RING_OF_WEALTH_I_CHARGED.forEach { ring ->
     on_item_option(ring, "rub") {
