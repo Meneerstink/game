@@ -312236,3 +312236,27 @@
   tradeable: false
   weight: 0.453
   equipment: null
+- id: 25965
+  name: "Jar of Sand"
+  examine: "It's just a jar of sand."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 25966
+  name: "Jar of Sand"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25967
+  name: "Jar of Spirits"
+  examine: "How does someone jar this?"
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 25968
+  name: "Jar of Spirits"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null

@@ -23,7 +23,7 @@ val table = DropTableFactory
 // DROPS-OSRS-DIFF-REST2 (hc63, 17-12): main/sigils/tertiary = OSRS Wiki Corporeal Beast (dropsline 2026-12-16).
 // No always-drop (OSRS has no bones); sigils are a pre-roll that replaces the main drop (Spectral 1/1365, Arcane 1/1365, Elysian 1/4095);
 // main 512 = Wiki numerators incl. the gem drop table (12/512); only the Elite clue 1/200. Not in our cache:
-// Jar of spirits (1/1000), Pet dark core (1/5000). The 667 charm roll stays (summoning).
+// Pet dark core (1/5000) (Jar of spirits imported 20-12). The 667 charm roll stays (summoning).
 val drops =
     table.build {
         main {
@@ -75,6 +75,13 @@ val drops =
             total(200)
             obj(Items.CLUE_SCROLL_ELITE, slots = 1)
             nothing(199)
+        }
+
+        // KQ-PRINCESS-JAR-IMPORT (20-12): OSRS Wiki Jar of spirits 1/1,000, its own tertiary roll.
+        table("jar") {
+            total(1000)
+            obj(Items.JAR_OF_SPIRITS, slots = 1)
+            nothing(999)
         }
 
         table("charms") {

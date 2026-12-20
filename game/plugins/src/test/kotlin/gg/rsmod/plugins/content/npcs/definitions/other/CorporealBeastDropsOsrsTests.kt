@@ -43,4 +43,10 @@ class CorporealBeastDropsOsrsTests {
         val tert = block("table(\"tertiary\") {")
         assertTrue("total(200)" in tert && "obj(Items.CLUE_SCROLL_ELITE, slots = 1)" in tert)
     }
+
+    @Test
+    fun `jar of spirits is its own 1 in 1000 roll`() {
+        val jar = block("table(\"jar\") {")
+        assertTrue("total(1000)" in jar && "obj(Items.JAR_OF_SPIRITS, slots = 1)" in jar && "nothing(999)" in jar)
+    }
 }
