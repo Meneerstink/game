@@ -296,6 +296,75 @@ object OsrsWeaponLooks {
         )
     }
 
+    init {
+        // OSRS-ONTBREKEND-2012/01 ([OsrsMeleeWeapons]). Source per weapon: the RuneLite weapon-animation-replacer poseanim sets
+        // (test resource osrs/weapon-animation-replacer-data.json: stab / slash / crush / special / defend as observed in OSRS) and
+        // RuneLite gameval AnimationID; the attack-style order is the OSRS Wiki weapon category of each weapon.
+        val w = OsrsMeleeWeapons
+        // Saradomin sword set (= the godsword DH_SWORD_UPDATE sequences 7045 / 7054 / 7055, defend 7056): Chop / Slash / Smash / Block.
+        register(
+            Look(
+                intArrayOf(OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_SMASH, OsrsSeq.DH_SWORD_UPDATE_BLOCK),
+                block = OsrsSeq.DH_SWORD_UPDATE_DEFEND,
+            ),
+            w.SARAS_BLESSED_SWORD_FULL, w.SARADOMINS_BLESSED_SWORD,
+        )
+        // Ghrazi rapier set: stab 8145, slash 390, defend 388 (Stab sword: Stab / Lunge / Slash / Block).
+        register(
+            Look(intArrayOf(OsrsSeq.GHRAZI_RAPIER_ATTACK, OsrsSeq.GHRAZI_RAPIER_ATTACK, HUMAN_SWORD_SLASH, OsrsSeq.GHRAZI_RAPIER_ATTACK), block = HUMAN_SWORD_DEF),
+            w.GHRAZI_RAPIER, w.HOLY_GHRAZI_RAPIER,
+        )
+        // Scythe of Vitur set: slash = crush = SCYTHE_OF_VITUR_ATTACK 8056 (every style); no own defend -> the banner/scythe block 1429.
+        register(
+            Look(all(OsrsMeleeWeapons.SCYTHE_OF_VITUR_ATTACK), block = OsrsSeq.HUMAN_BANNER_BLOCK),
+            *OsrsMeleeWeapons.SCYTHE_UNCHARGED_FOR.flatMap { listOf(it.key, it.value) }.toIntArray(),
+        )
+        // "Dragon longsword/Saeldor" set: stab 386, slash 390, defend 388 (Slash sword / longsword: Chop / Slash / Lunge / Block).
+        // Vesta's blighted longsword, Granite longsword and the Arkan blade are longswords / slash swords with the same set.
+        register(
+            Look(intArrayOf(HUMAN_SWORD_SLASH, HUMAN_SWORD_SLASH, HUMAN_SWORD_STAB, HUMAN_SWORD_SLASH), block = HUMAN_SWORD_DEF),
+            w.BLADE_OF_SAELDOR, w.BLADE_OF_SAELDOR_INACTIVE, *w.BLADE_OF_SAELDOR_C.toIntArray(), w.VESTAS_BLIGHTED_LONGSWORD,
+            w.GRANITE_LONGSWORD, w.ARKAN_BLADE,
+        )
+        // Dragon sword set: stab 386, slash 390, defend 388 (Stab sword: Stab / Lunge / Slash / Block).
+        register(
+            Look(intArrayOf(HUMAN_SWORD_STAB, HUMAN_SWORD_STAB, HUMAN_SWORD_SLASH, HUMAN_SWORD_STAB), block = HUMAN_SWORD_DEF),
+            w.DRAGON_SWORD,
+        )
+        // Abyssal bludgeon set: crush 3298 on every style, defend SLAYER_GRANITE_MAUL_DEFEND 1666.
+        register(Look(all(OsrsSeq.ABYSSAL_BLUDGEON_CRUSH), block = OsrsSeq.SLAYER_GRANITE_MAUL_DEFEND), w.ABYSSAL_BLUDGEON)
+        // Zamorakian hasta set: stab 381, slash 440, crush 393, defend 420 (Spear: Lunge / Swipe / Pound / Block).
+        register(
+            Look(intArrayOf(381, HUMAN_SCYTHE_SWEEP, OsrsSeq.HUMAN_AXE_CHOP, 381), block = OsrsSeq.OSRS_DEFEND_STAFF),
+            w.ZAMORAKIAN_HASTA,
+        )
+        // "Spear" set (dragon hasta, keris): stab 381, slash 380, crush 382, defend 383 - the classic ids, the same in both caches.
+        register(
+            Look(intArrayOf(381, 380, 382, 381), block = OsrsSeq.OSRS_DEFEND_SPEAR),
+            *w.DRAGON_HASTAS, w.SUNLIGHT_SPEAR, w.SUNSPEAR,
+        )
+        // "Dragon mace" set (granite hammer): crush HUMAN_BLUNT_POUND 401, defend 403 (Blunt: Pound / Pummel / Block, all crush).
+        // Glacial temotli (weapon type blunt, no own sequence in any source): the same blunt set.
+        register(Look(all(OsrsSeq.HUMAN_BLUNT_POUND), block = OsrsSeq.OSRS_DEFEND_BLUNT), w.GRANITE_HAMMER, w.GLACIAL_TEMOTLI)
+        // Halberd set (as the Noxious halberd): Jab 428 / Swipe 440 / Fend 428.
+        register(Look(intArrayOf(HUMAN_SPEAR_SPIKE, HUMAN_SCYTHE_SWEEP, HUMAN_SPEAR_SPIKE, HUMAN_SPEAR_SPIKE)), w.CRYSTAL_HALBERD, w.CRYSTAL_HALBERD_INACTIVE)
+        // Soulreaper axe: HUMAN_2H_AXE_ATTACK 10602 on every style, HUMAN_2H_AXE_DEFEND 10603.
+        register(Look(all(OsrsSeq.HUMAN_2H_AXE_ATTACK), block = OsrsSeq.HUMAN_2H_AXE_DEFEND), w.SOULREAPER_AXE)
+        // Leaf-bladed battleaxe set: slash 7004, crush BATTLEAXE_CRUSH 3852, defend 397 (Axe: Chop / Hack / Smash / Block).
+        register(
+            Look(
+                intArrayOf(OsrsSeq.GODWARS_GODSWORD_ZAMORAK_PLAYER, OsrsSeq.GODWARS_GODSWORD_ZAMORAK_PLAYER, OsrsSeq.BATTLEAXE_CRUSH, OsrsSeq.GODWARS_GODSWORD_ZAMORAK_PLAYER),
+                block = OsrsSeq.OSRS_DEFEND_AXE,
+            ),
+            w.LEAF_BLADED_BATTLEAXE,
+        )
+        // Tecpatls: TECPATL_STAB 12342 on the stab styles, the sword slash on Slash; the infernal tecpatl its own attack 13763.
+        register(Look(intArrayOf(OsrsSeq.TECPATL_STAB, OsrsSeq.TECPATL_STAB, HUMAN_SWORD_SLASH, OsrsSeq.TECPATL_STAB), block = HUMAN_SWORD_DEF), w.EARTHBOUND_TECPATL)
+        register(Look(all(OsrsSeq.HUMAN_INFERNAL_TECPATL_ATTACK), block = HUMAN_SWORD_DEF), w.INFERNAL_TECPATL)
+        // Sulphur blades: SULPHUR_BLADE_SLASH 10990.
+        register(Look(all(OsrsSeq.SULPHUR_BLADE_SLASH), block = HUMAN_SWORD_DEF), w.SULPHUR_BLADES)
+    }
+
     /** Every imported OSRS weapon with its own OSRS look (guard: `OsrsWeaponLooksTests`). */
     val COVERED: Set<Int> get() = looks.keys + fangIds + lateLooks.keys
 

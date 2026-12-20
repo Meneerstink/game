@@ -474,8 +474,9 @@ Dmm2Ids.ItemId.ADVANCED_WEAPONRY.local?.let { id -> itemOption(id, "Open") {
         }
     }
 } }
-Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { empty -> Dmm2Ids.ItemId.SCYTHE.local?.let { charged ->
-    listOf(empty, charged).forEach { id ->
+// OSRS-ONTBREKEND-2012/01: every scythe pair (DMM corrupted + OSRS Scythe of Vitur / holy / sanguine), CorruptedWeapons.SCYTHE_PAIRS.
+CorruptedWeapons.SCYTHE_PAIRS.forEach { (charged, empty) -> run {
+    listOf(empty, charged).filter { world.definitions.getNullable(ItemDef::class.java, it) != null }.forEach { id ->
         on_item_on_item(item1 = Items.BLOOD_RUNE, item2 = id) {
             val first = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
             val second = player.attr[OTHER_ITEM_SLOT_ATTR] ?: return@on_item_on_item

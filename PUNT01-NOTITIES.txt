@@ -1,0 +1,70 @@
+PUNT 01 melee (OSRS-ONTBREKEND-2012/01) - uitzoekwerk 20-12 08:10 (niet gecommit, alleen notities)
+
+DRY-RUN batch punt-01-melee: schoon, 42 items. Script: bash /c/RSPS/work/claude-scripts/virtus/apply01.sh --apply apply
+(dry: zonder args). Log p01-<tag>.log, yml-rijen -> C:/RSPS/work/run-boots/p01.yml. Pas NA de trein toepassen (cache!). Lokale ids
+in de dry-run: 26038 SBS(full) 26039 SBS, 26040 rapier 26041 holy rapier, 26042-26047 scythe/holy/sanguine (+uncharged),
+26048 Saeldor 26049 inactive 26050-26057 Saeldor (c) kleuren, 26058 bludgeon, 26059 Zam hasta, 26060-26064 dragon hasta (p/p+/p++/kp),
+26065 dragon sword, 26066 granite hammer, 26067 granite longsword, 26068/26069 crystal halberd (+inactive), 26070 soulreaper,
+26071 vesta's blighted, 26072 leaf-bladed battleaxe, 26073 arkan, 26074 earthbound tecpatl, 26075 infernal tecpatl, 26076 glacial temotli,
+26077 sulphur blades, 26078 sunlight spear, 26079 sunspear. (Na de apply de echte PLAN-regels nakijken; ids kunnen schuiven.)
+
+WIKI reqs: infernal tecpatl / sunlight spear / sunspear: Wiki toont geen eisen -> 70 laten. Sunlight spear = leagues, uit het spel 12-11-2025.
+Infernal tecpatl = 2H multi-melee, spec Brand 50% (4 hits +25%). Sunspear spec Seeking Lunge 50%.
+
+ANIMATIES (OSRS ids; bron Near-Reality ItemDefinitions.json + RuneLite gameval AnimationID + test-resource weapon-animation-replacer-data.json
+ (poseanims-sets: Scythe of Vitur, Leaf-bladed battleaxe, Ghrazi rapier, Zamorakian hasta, Dragon mace(granite hammer), Dragon sword
+ (dragon sword + granite longsword), Abyssal bludgeon, Saradomin sword (SBS), Dragon longsword/Saeldor (Saeldor + vesta's blighted), Spear (dragon hasta))):
+- SBS: godsword-rij (DH_SWORD_UPDATE_* al ge-importeerd) + render OsrsSeq.GODSWORD 2215 (meleeSpec twoH gebruikt nu 1579 -> 2215 maken).
+  Spec: SARADOMIN_SWORD_SPECIAL_PLAYER 1132 / BLESSED_... 1133; 65%, x1.25, magic-schade tegen magic def.
+- Rapier: Belle's folly-rij (GHRAZI_RAPIER_ATTACK x2, HUMAN_SWORD_SLASH, ..., block WARGUILD_PARRY_DEFEND). Geen spec.
+- Scythes: aanval Dmm2Ids.seq(8056)=17753, stand 8057=17754, block HUMAN_BANNER_BLOCK(1429). 3-hit mechaniek bestaat al voor de DMM corrupted
+  scythe: CorruptedWeapons.isScythe/scytheTargets + MeleeCombatStrategy regels 53/92 -> uitbreiden met de nieuwe geladen scythes; ladingen
+  (Vial of blood + 300 blood runes = 100, max 20.000) + ChargedItems.UNCHARGED_FOR.
+- Saeldor + Vesta's blighted + granite longsword: slash-sword-rij (390,390,386,390 block 388).
+- Bludgeon: ABYSSAL_BLUDGEON_CRUSH 3298 (alle stijlen), block SLAYER_GRANITE_MAUL_DEFEND 1666, READY 1652/WALK 3293/RUN 2847, spec 3299. Moet
+  via OsrsFxImportTool (nieuwe SEQ_BATCH) geimporteerd worden.
+- Hastas: spear-rij (428,440,429,428, block OSRS_DEFEND_SPEAR); render halberd/spear. Zam hasta spec = zammy spear shove.
+- Dragon sword: stab-sword-rij (25394-rij); spec HUMAN_DRAGON_SWORD_SPEC 7515 (importeren).
+- Granite hammer: blunt-rij (401, block 403); spec hammer blow.
+- Crystal halberd: halberd-rij zoals Noxious (428,440,428,428); spec DRAGON_HALBERD_SPECIAL_ATTACK 1203 (+ spot 1204).
+- Soulreaper: 2H axe: HUMAN_2H_AXE_ATTACK 10602, DEFEND 10603, READY 10598, WALK 10599, RUN 10600 (importeren). VFX spec 609.
+- Leaf-bladed battleaxe: 7004/7004/BATTLEAXE_CRUSH 3852/7004, block 397 (OSRS_DEFEND_AXE) - 7004 + 3852 importeren.
+- Arkan blade: spec VMQ4_ARKAN_BLADE_SPECIAL 12297 (+spot 12298/12299). Tecpatls: TECPATL_STAB 12342; infernal: HUMAN_INFERNAL_TECPATL_ATTACK
+  13763, spec 13762. Sulphur blades: SULPHUR_BLADE_SLASH 10990. Sunspear spec HUMAN_WEAPONS_SUNSPEAR_SPEC 14259. Glacial temotli: niets gevonden.
+
+=== STAND 20-12 ~08:25 (chat 2, vol) ===
+GEDAAN + gecommit:
+- Cache: items tx-20261220-071430 (42 items 26038-26079, zelfde ids als dry-run); items.yml rijen erbij (p01.yml + eisen aangevuld:
+  holy rapier 80, scythes 80/90, dhasta(kp) 60, crystal halberd 70+50 agility, Vesta's 78, infernal tecpatl 70, sunlight spear 70).
+- Seqs/spots batch 'punt01-fx' (OsrsFxImportTool): seq OSRS->lokaal 1652->17990 3293->17991 2847->17992 3298->17993 3299->17994
+  1666->17995 1133->17996 7515->17997 10598..10603->17998..18003 7004->18004 3852->18005 12297->18006 12342->18007 13762->18008
+  13763->18009 10990->18010 14259->18011. Spots: 1284->3581 1369->3582 1450->3583 3336->3584 3337->3585 3941->3586.
+- BAS (OsrsBasImportTool tx-20261220-072203): bludgeon 2577, soulreaper 2578. Render param 644 (MeleeRenderParamTool tx-20261220-072255):
+  SBS 26038/26039 -> 2215 (godsword), bludgeon 26058 -> 2577, soulreaper 26070 -> 2578.
+NOG TE DOEN (servercode, niets daarvan gestart):
+1 OsrsSeq + OsrsGfx constanten voor bovenstaande ids; object OsrsMeleeWeapons (ids 26038-26079).
+2 OsrsWeaponLooks register() per wapen (zie ANIMATIES hierboven; COVERED-test OsrsWeaponLooksTests eist alle).
+  Scythe: aanval Dmm2Ids.seq(8056), block HUMAN_BANNER_BLOCK. Bludgeon all(17993) block 17995. Soulreaper all(18002) block 18003.
+  Leaf-bladed: 18004,18004,18005,18004 block OSRS_DEFEND_AXE. Tecpatl all(18007); infernal all(18009); sulphur all(18010).
+3 Scythe 3-hit: CorruptedWeapons.isScythe/scytheCharges/consumeScythe/chargeScythe/unchargeScythe + dmm2.plugin.kts r477 lus
+  uitbreiden met paren 26042->26043, 26044->26045, 26046->26047; ChargedItems.UNCHARGED_FOR; PvpDeathBreakables r490.
+4 Specials (donor NR SpecialAttack.java: PENANCE bludgeon 3299, UNLEASH dragon hasta, WILD_STAB dragon sword 7515+gfx1369 x1.25/1.25,
+  SHOVE zam hasta (melee_specials r71 lijst uitbreiden), SWEEP crystal halberd (r58), FEINT Vesta's blighted (vestas_longsword),
+  HAMMER_BLOW granite hammer 1378+gfx1450, BLESSED_SARADOMINS_LIGHTNING SBS 65% anim 17996), Arkan/infernal tecpatl/sunspear/soulreaper
+  = wiki. Zonder register toont de balk niets te doen.
+5 Nigel/dropviewer/collection log; unit-test; rgradle; commit; trein.
+
+=== STAND 20-12 ~08:50 (chat 3, vol) - gecommit, NIET getest (geen rgradle gedraaid) ===
+GEDAAN: stap 1 (OsrsSeq/OsrsGfx/OsrsBas constanten + object OsrsMeleeWeapons), stap 2 (OsrsWeaponLooks init-blok voor alle 42,
+  bron = test-resource weapon-animation-replacer-data.json), stap 3 (scythe: CorruptedWeapons.SCYTHE_PAIRS/isChargedScythe/scytheEmptyOf/
+  scytheChargedOf; MeleeCombatStrategy canAttack, ChargedItems, PvpDeathBreakables, dmm2.plugin.kts laad-blok over alle paren).
+  MeleeCombatFormula: StyleType.MAGIC_MELEE -> DEFENCE_MAGIC in getEquipmentDefenceBonus (voor SBS-spec, defenceStyle MAGIC_MELEE).
+NOG: stap 4 specials -> nieuw bestand weapons/osrs_melee_specials.plugin.kts (NR SpecialAttack.java r243/512/640/646/713/864/1013):
+  SBS 65% (anim OsrsSeq.BLESSED_SARADOMIN_SWORD_SPECIAL_PLAYER, target gfx 1194, meleeHit damage 1.25 defenceStyle MAGIC_MELEE, sound 3853);
+  bludgeon PENANCE 50% (anim 17994, gfx OsrsGfx.ABYSSAL_MIASMA_SPOTANIM_BLUDGEON op target, +0.5% per missend prayerpunt, Sfx.QUICKSMASH 2715);
+  dragon sword WILD_STAB 40% (anim 17997, gfx 3582 h96, acc/dmg 1.25, sound 3552 OLAF2_BRINESABRE_STAB);
+  dragon hastas UNLEASH min 5% alles (anim 17997 gfx 3582; acc +5%/dmg +2.5% per 5% energie; AttackTab.getEnergy/setEnergy);
+  granite hammer HAMMER_BLOW 60% (anim OsrsSeq.DRAGON_WARHAMMER_SA_PLAYER, gfx 3583, acc 1.5, +5 dmg, sound 2520);
+  zam hasta -> Shove-lijst melee_specials r71; crystal halberd (26068) -> Sweep r58; Vesta's blighted -> vestas_longsword.plugin.kts.
+  Elke special moet playSound (SpecialAttackSoundTests); energie wordt vergeleken met reference/weapons/osrs_weapons.json (SpecialAttackEnergyOsrsTests).
+Daarna stap 5 (Nigel/dropviewer/collection log), rgradle OsrsWeaponLooksTests + specials-tests + PvpDeathBreakablesTests, commit, trein.

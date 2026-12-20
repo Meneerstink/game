@@ -355,7 +355,7 @@ object PvpDeathBreakables {
             // Imbued god capes break/Perdu like their base, handled by UntradeableDeathProtection.
             return skin?.unlock != gg.rsmod.plugins.content.mechanics.deadman.NigelRewardStore.Reward.CAPE_FABRIC || converts(base)
         }
-        return gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(itemId) || gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.matches(itemId) ||
+        return gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(itemId) || gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.isChargedScythe(itemId) ||
             petOrTrinket(itemId) || ClueDeathItems.contains(itemId) || itemId in PVP_BASE || itemId in RING_OF_WEALTH_I_PLAIN || itemId in PVP_COINS_FROM_PARTS || itemId == Items.VENATOR_BOW || itemId == Items.TONALZTICS_OF_RALOS ||
             OsrsOrnamentKits.forPvpConversion(itemId) != null || itemId in kitToGrave ||
             gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.isKit(itemId) || itemId == Items.TOXIC_BLOWPIPE ||
@@ -487,7 +487,7 @@ object PvpDeathBreakables {
         gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(item)?.let { base -> return killerItems(base, prices, victim) ?: listOf(base) }
         if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(id)) return listOfNotNull(
             gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY_EMPTY.local?.let { Item(it) }, Item(Items.COINS_995, gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.FORTUITY_DEPOSIT))
-        if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.matches(id)) return listOfNotNull(gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { Item(it) })
+        gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.scytheEmptyOf(id)?.let { return listOf(Item(it)) }
         if (ClueDeathItems.contains(id)) return emptyList()
         PVP_BASE[id]?.let { parts -> return parts.map { Item(it, item.amount) } + listOfNotNull(victim?.let { storedScrolls(it, item) }) }
         RING_OF_WEALTH_I_PLAIN[id]?.let { plain ->

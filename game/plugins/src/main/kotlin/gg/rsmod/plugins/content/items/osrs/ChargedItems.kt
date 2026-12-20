@@ -20,9 +20,7 @@ object ChargedItems {
         Blowpipe.Pipe.values().forEach { map[it.charged] = it.empty }
         map.putAll(DizanasQuiver.UNCHARGED_FOR)
         PoweredStaves.Staff.values().filter { it.available }.forEach { map[it.charged] = it.uncharged }
-        gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.local?.let { charged ->
-            gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE_EMPTY.local?.let { map[charged] = it }
-        }
+        map.putAll(gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.SCYTHE_PAIRS)
         map.putAll(CrystalEquipment.INACTIVE_FOR)
         // SPELER-20261210-9/03: the same in every Elven Clan colour.
         CrystalColours.Clan.values().forEach { clan ->

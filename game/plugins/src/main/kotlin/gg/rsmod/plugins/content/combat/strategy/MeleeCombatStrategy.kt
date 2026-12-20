@@ -52,8 +52,8 @@ object MeleeCombatStrategy : CombatStrategy {
     ): Boolean {
         if (pawn is Player && gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.isScythe(pawn.equipment[3]?.id)) {
             val weapon = pawn.equipment[3]!!
-            val empty = gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE_EMPTY.local ?: return false
-            if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.SCYTHE.matches(weapon.id) &&
+            val empty = gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.scytheEmptyOf(weapon.id)
+            if (empty != null &&
                 gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.scytheCharges(weapon) <= 0) {
                 pawn.equipment[3] = gg.rsmod.game.model.item.Item(empty).copyAttr(weapon).also { it.attr.remove(gg.rsmod.game.model.item.ItemAttribute.CHARGES) }
                 return false // Recompute the empty weapon's bonuses before permitting the next swing.
