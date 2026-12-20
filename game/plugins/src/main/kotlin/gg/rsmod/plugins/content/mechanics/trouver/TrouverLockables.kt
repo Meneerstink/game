@@ -73,6 +73,25 @@ object TrouverLockables {
             locked(Items.VOID_RANGER_HELM, Items.VOID_RANGER_HELM_L, Items.VOID_RANGER_HELM_L_BROKEN, Items.VOID_RANGER_HELM_L_MANGLED),
             locked(Items.VOID_MELEE_HELM, Items.VOID_MELEE_HELM_L, Items.VOID_MELEE_HELM_L_BROKEN, Items.VOID_MELEE_HELM_L_MANGLED),
             locked(Items.INFERNAL_MAX_CAPE, Items.INFERNAL_MAX_CAPE_L, Items.INFERNAL_MAX_CAPE_L_BROKEN, Items.INFERNAL_MAX_CAPE_L_MANGLED),
+            // HERC-TROUVER-LOCKABLES-ZENYTE (nachtrun 20-12): OSRS gameval ItemID *_TROUVER (CASTLEWARS_*_3, CASTLEWARS_*_HALO,
+            // BARBASSAULT_PENANCE_*_HAT / _RANGER_LEGS, SKILLCAPE_MAX_FIRECAPE) and Zenyte TrouverData (DECORATIVE_ARMOUR, *_HALO,
+            // *_HAT, PENANCE_SKIRT, FIRE_MAX_CAPE): Castle Wars gold decorative armour, the three Castle Wars halos, the Penance hats
+            // and skirt and the Fire max cape lock too. Only the pieces this cache has (the OSRS Castle Wars mage/range/boots/full helm,
+            // the god-wars halos and the barronite mace are not in the game). Clones: tools/cache-batches/trouver-lockables-2012.txt.
+            locked(Items.INTRICATE_DECORATIVE_SWORD, Items.INTRICATE_DECORATIVE_SWORD_L, Items.INTRICATE_DECORATIVE_SWORD_L_BROKEN, Items.INTRICATE_DECORATIVE_SWORD_L_MANGLED),
+            locked(Items.INTRICATE_DECORATIVE_PLATEBODY, Items.INTRICATE_DECORATIVE_PLATEBODY_L, Items.INTRICATE_DECORATIVE_PLATEBODY_L_BROKEN, Items.INTRICATE_DECORATIVE_PLATEBODY_L_MANGLED),
+            locked(Items.INTRICATE_DECORATIVE_PLATELEGS, Items.INTRICATE_DECORATIVE_PLATELEGS_L, Items.INTRICATE_DECORATIVE_PLATELEGS_L_BROKEN, Items.INTRICATE_DECORATIVE_PLATELEGS_L_MANGLED),
+            locked(Items.INTRICATE_DECORATIVE_HELM, Items.INTRICATE_DECORATIVE_HELM_L, Items.INTRICATE_DECORATIVE_HELM_L_BROKEN, Items.INTRICATE_DECORATIVE_HELM_L_MANGLED),
+            locked(Items.INTRICATE_DECORATIVE_SHIELD, Items.INTRICATE_DECORATIVE_SHIELD_L, Items.INTRICATE_DECORATIVE_SHIELD_L_BROKEN, Items.INTRICATE_DECORATIVE_SHIELD_L_MANGLED),
+            locked(Items.GUTHIX_HALO, Items.GUTHIX_HALO_L, Items.GUTHIX_HALO_L_BROKEN, Items.GUTHIX_HALO_L_MANGLED),
+            locked(Items.SARADOMIN_HALO, Items.SARADOMIN_HALO_L, Items.SARADOMIN_HALO_L_BROKEN, Items.SARADOMIN_HALO_L_MANGLED),
+            locked(Items.ZAMORAK_HALO, Items.ZAMORAK_HALO_L, Items.ZAMORAK_HALO_L_BROKEN, Items.ZAMORAK_HALO_L_MANGLED),
+            locked(Items.HEALER_HAT, Items.HEALER_HAT_L, Items.HEALER_HAT_L_BROKEN, Items.HEALER_HAT_L_MANGLED),
+            locked(Items.FIGHTER_HAT, Items.FIGHTER_HAT_L, Items.FIGHTER_HAT_L_BROKEN, Items.FIGHTER_HAT_L_MANGLED),
+            locked(Items.RUNNER_HAT, Items.RUNNER_HAT_L, Items.RUNNER_HAT_L_BROKEN, Items.RUNNER_HAT_L_MANGLED),
+            locked(Items.RANGER_HAT, Items.RANGER_HAT_L, Items.RANGER_HAT_L_BROKEN, Items.RANGER_HAT_L_MANGLED),
+            locked(Items.PENANCE_SKIRT, Items.PENANCE_SKIRT_L, Items.PENANCE_SKIRT_L_BROKEN, Items.PENANCE_SKIRT_L_MANGLED),
+            locked(Items.FIRE_MAX_CAPE, Items.FIRE_MAX_CAPE_L, Items.FIRE_MAX_CAPE_L_BROKEN, Items.FIRE_MAX_CAPE_L_MANGLED),
         ) + gg.rsmod.plugins.content.items.osrs.AncientCape.lockables()
 
     /** The 667 duplicates of a lockable item; each locks as (and unlocks into) the main item. */
@@ -135,6 +154,6 @@ object TrouverLockables {
     private fun withArticle(name: String): String = (if (name.isNotEmpty() && name[0].lowercaseChar() in "aeiou") "An " else "A ") + name
 
     const val LOCKABLE_SUMMARY =
-        "I lock defenders from mithril up, Void Knight equipment, fighter torsos, fire and infernal capes, " +
-            "imbued god capes, max capes, assemblers, Dizana's quivers, ancient sceptres and rune pouches."
+        "I lock defenders from mithril up, Void Knight equipment, Penance hats and skirts, Castle Wars decorative armour and halos, " +
+            "fire and infernal capes, imbued god capes, max capes, assemblers, Dizana's quivers, ancient sceptres and rune pouches."
 }

@@ -47,6 +47,32 @@ class TrouverLockablesTests {
     }
 
     @Test
+    fun `castle wars decorative armour and halos, the penance hats and skirt and the fire max cape lock (HERC-TROUVER-LOCKABLES-ZENYTE)`() {
+        val expected =
+            mapOf(
+                Items.INTRICATE_DECORATIVE_SWORD to Items.INTRICATE_DECORATIVE_SWORD_L, Items.INTRICATE_DECORATIVE_PLATEBODY to Items.INTRICATE_DECORATIVE_PLATEBODY_L,
+                Items.INTRICATE_DECORATIVE_PLATELEGS to Items.INTRICATE_DECORATIVE_PLATELEGS_L, Items.INTRICATE_DECORATIVE_HELM to Items.INTRICATE_DECORATIVE_HELM_L,
+                Items.INTRICATE_DECORATIVE_SHIELD to Items.INTRICATE_DECORATIVE_SHIELD_L, Items.GUTHIX_HALO to Items.GUTHIX_HALO_L,
+                Items.SARADOMIN_HALO to Items.SARADOMIN_HALO_L, Items.ZAMORAK_HALO to Items.ZAMORAK_HALO_L, Items.HEALER_HAT to Items.HEALER_HAT_L,
+                Items.FIGHTER_HAT to Items.FIGHTER_HAT_L, Items.RUNNER_HAT to Items.RUNNER_HAT_L, Items.RANGER_HAT to Items.RANGER_HAT_L,
+                Items.PENANCE_SKIRT to Items.PENANCE_SKIRT_L, Items.FIRE_MAX_CAPE to Items.FIRE_MAX_CAPE_L,
+            )
+        expected.forEach { (base, locked) -> assertEquals(locked, TrouverRegistry.lockableFor(base)?.lockedItemId, "base $base") }
+        // the clone ids sit right after the last item of the cache (25922) with no gap: (l), (l) (broken), (l) (mangled) per base
+        assertEquals(25923, Items.INTRICATE_DECORATIVE_SWORD_L)
+        assertEquals(25964, Items.FIRE_MAX_CAPE_L_MANGLED)
+        assertTrue(Items.FIRE_MAX_CAPE_L in gg.rsmod.plugins.content.items.osrs.MaxCapes.WEARABLE_VARIANTS, "Fire max cape (l) keeps the max cape perks")
+        // items.yml: the locked form copies the base's equipment (same appearance_id = same worn clone), broken/mangled cannot be worn
+        val yml = java.io.File("../../data/cfg/items.yml").readText()
+        for ((base, locked) in expected) {
+            val baseRow = Regex("""(?ms)^- id: $base\n(.*?)(?=^- id: )""").find(yml)!!.groupValues[1]
+            val lockedRow = Regex("""(?ms)^- id: $locked\n(.*?)(?=^- id: |\z)""").find(yml)!!.groupValues[1]
+            assertEquals(baseRow.substringAfter("equipment:"), lockedRow.substringAfter("equipment:"), "equipment of $locked")
+            assertTrue(Regex("""(?m)^  name: ".* \(l\)"$""").containsMatchIn(lockedRow), "name of $locked")
+        }
+    }
+
+    @Test
     fun `every locked item but the rune pouches has its own broken and mangled form that repairs back to the locked item`() {
         // N416: the older locked items too (Fire cape (l), assemblers, imbued capes, quivers) - no hidden broken mark any more.
         TrouverLockables.ALL.filter { it.baseItemId != Items.RUNE_POUCH && it.baseItemId != Items.DIVINE_RUNE_POUCH }.forEach { pair ->

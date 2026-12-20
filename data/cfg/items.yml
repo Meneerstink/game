@@ -311595,3 +311595,644 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25923
+  name: "Intricate decorative sword (l)"
+  examine: "A very decorative sword."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 862
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 20
+    attack_slash: 29
+    attack_crush: -2
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 3
+    defence_crush: 2
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 31
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25924
+  name: "Intricate decorative sword (l) (broken)"
+  examine: "A broken intricate decorative sword."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25925
+  name: "Intricate decorative sword (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25926
+  name: "Intricate decorative platebody (l)"
+  examine: "It's an Intricate decorative platebody."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 863
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -30
+    attack_ranged: -10
+    defence_stab: 65
+    defence_slash: 63
+    defence_crush: 55
+    defence_magic: -6
+    defence_ranged: 63
+    summoning: 30
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 2
+    absorb_magic: 0
+    absorb_ranged: 4
+- id: 25927
+  name: "Intricate decorative platebody (l) (broken)"
+  examine: "A broken intricate decorative platebody."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25928
+  name: "Intricate decorative platebody (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25929
+  name: "Intricate decorative platelegs (l)"
+  examine: "It's an Intricate decorative platelegs."
+  tradeable: false
+  weight: 7.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 864
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -21
+    attack_ranged: -7
+    defence_stab: 33
+    defence_slash: 31
+    defence_crush: 29
+    defence_magic: -4
+    defence_ranged: 31
+    summoning: 10
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 1
+    absorb_magic: 0
+    absorb_ranged: 3
+- id: 25930
+  name: "Intricate decorative platelegs (l) (broken)"
+  examine: "A broken intricate decorative platelegs."
+  tradeable: false
+  weight: 7.0
+  equipment: null
+- id: 25931
+  name: "Intricate decorative platelegs (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 7.0
+  equipment: null
+- id: 25932
+  name: "Intricate decorative helm (l)"
+  examine: "A very decorative helm."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 865
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 14
+    defence_slash: 15
+    defence_crush: 13
+    defence_magic: -1
+    defence_ranged: 14
+    summoning: 6
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25933
+  name: "Intricate decorative helm (l) (broken)"
+  examine: "A broken intricate decorative helm."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25934
+  name: "Intricate decorative helm (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25935
+  name: "Intricate decorative shield (l)"
+  examine: "A very decorative shield."
+  tradeable: false
+  weight: 4.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 866
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -8
+    attack_ranged: -2
+    defence_stab: 27
+    defence_slash: 31
+    defence_crush: 29
+    defence_magic: -1
+    defence_ranged: 29
+    summoning: 30
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 3
+    absorb_magic: 0
+    absorb_ranged: 6
+- id: 25936
+  name: "Intricate decorative shield (l) (broken)"
+  examine: "A broken intricate decorative shield."
+  tradeable: false
+  weight: 4.0
+  equipment: null
+- id: 25937
+  name: "Intricate decorative shield (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 4.0
+  equipment: null
+- id: 25938
+  name: "Guthix halo (l)"
+  examine: "Halo with the protection of Guthix."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 4767
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 11
+    defence_slash: 12
+    defence_crush: 10
+    defence_magic: 11
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25939
+  name: "Guthix halo (l) (broken)"
+  examine: "A broken guthix halo."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25940
+  name: "Guthix halo (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25941
+  name: "Saradomin halo (l)"
+  examine: "Halo with the protection of Saradomin."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 4768
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 11
+    defence_slash: 12
+    defence_crush: 10
+    defence_magic: 11
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25942
+  name: "Saradomin halo (l) (broken)"
+  examine: "A broken saradomin halo."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25943
+  name: "Saradomin halo (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25944
+  name: "Zamorak halo (l)"
+  examine: "Halo with the protection of Zamorak."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 4769
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 11
+    defence_slash: 12
+    defence_crush: 10
+    defence_magic: 11
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25945
+  name: "Zamorak halo (l) (broken)"
+  examine: "A broken zamorak halo."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25946
+  name: "Zamorak halo (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25947
+  name: "Healer hat (l)"
+  examine: "A Penance Healer hat."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2176
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -5
+    attack_slash: -5
+    attack_crush: -5
+    attack_magic: 6
+    attack_ranged: -5
+    defence_stab: 6
+    defence_slash: 8
+    defence_crush: 10
+    defence_magic: 7
+    defence_ranged: 0
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 3
+    absorb_magic: 1
+    absorb_ranged: 0
+- id: 25948
+  name: "Healer hat (l) (broken)"
+  examine: "A broken healer hat."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25949
+  name: "Healer hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25950
+  name: "Fighter hat (l)"
+  examine: "A Penance Fighter hat."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2177
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 5
+    attack_slash: 5
+    attack_crush: 5
+    attack_magic: -7
+    attack_ranged: -7
+    defence_stab: 27
+    defence_slash: 29
+    defence_crush: 26
+    defence_magic: -3
+    defence_ranged: 28
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 1
+    absorb_magic: 0
+    absorb_ranged: 3
+- id: 25951
+  name: "Fighter hat (l) (broken)"
+  examine: "A broken fighter hat."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25952
+  name: "Fighter hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25953
+  name: "Runner hat (l)"
+  examine: "A Penance Runner hat."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2178
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 1
+    defence_ranged: 30
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 1
+    absorb_magic: 0
+    absorb_ranged: 3
+- id: 25954
+  name: "Runner hat (l) (broken)"
+  examine: "A broken runner hat."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25955
+  name: "Runner hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25956
+  name: "Ranger hat (l)"
+  examine: "A Penance ranger hat."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2179
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -5
+    attack_slash: -5
+    attack_crush: -5
+    attack_magic: -5
+    attack_ranged: 6
+    defence_stab: 7
+    defence_slash: 10
+    defence_crush: 11
+    defence_magic: 5
+    defence_ranged: 8
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 3
+    absorb_ranged: 1
+- id: 25957
+  name: "Ranger hat (l) (broken)"
+  examine: "A broken ranger hat."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25958
+  name: "Ranger hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25959
+  name: "Penance skirt (l)"
+  examine: "A skirt made from the skin of a Penance Ranger."
+  tradeable: false
+  weight: 3.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 2184
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 15
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 28
+    defence_magic: 19
+    defence_ranged: 26
+    summoning: 15
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 4
+    absorb_ranged: 2
+- id: 25960
+  name: "Penance skirt (l) (broken)"
+  examine: "A broken penance skirt."
+  tradeable: false
+  weight: 3.0
+  equipment: null
+- id: 25961
+  name: "Penance skirt (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 3.0
+  equipment: null
+- id: 25962
+  name: "Fire max cape (l)"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 6689
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 1
+    attack_slash: 1
+    attack_crush: 1
+    attack_magic: 1
+    attack_ranged: 1
+    defence_stab: 11
+    defence_slash: 11
+    defence_crush: 11
+    defence_magic: 11
+    defence_ranged: 11
+    summoning: 0
+    melee_strength: 4
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25963
+  name: "Fire max cape (l) (broken)"
+  examine: "A broken fire max cape."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25964
+  name: "Fire max cape (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.453
+  equipment: null
