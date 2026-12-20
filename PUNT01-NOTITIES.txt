@@ -145,3 +145,45 @@ NOG (opvolger):
  3) Test OsrsOrnaments2012Tests: ROUTES -> ALL bevat ze; KITS untradeable + in StoreCatalogue; DeadmanCosmetics.base(26122)==whip;
     PoweredStaves.charges/withCharges SEAS_O; VoidKnight lijsten bevatten (or); converts(void(or))==false, converts(whip(or))==true.
     Dan rgradle :game:plugins:test (ook *PvpDeath*, *Untradeable*, *Store*, *PoweredStaves*, *OrnamentKit*, *GeHouse*), trein.
+
+=== STAND 20-12 ~09:50 (chat 8, vol) ===
+PUNT 11 AF + getest (commit e667d3d82): Iban (o) Check, (or)-wapens sta/loop als basis (osrs_weapon_looks.plugin.kts), serpentine helm
+  telt swamp (o), void/torso (or) pvpConvert=false, OsrsOrnaments2012Tests + testaanpassingen (SBS block-stijl als godswords disputed,
+  OsrsWeaponLooksTests sluit (or) uit, PoweredStavesTests swamp = naam SWAMP*, PvpDeathBreakablesTests killer krijgt wat de basis geeft).
+  Trein gestart 09:35 (zetlive --tak claude/run-boots, uitvoer work/run-boots/trein.log). Opvolger: trein.log nakijken; groen = bugs_in.py
+  + nachtlijst_erbij.py --nieuw; rood = repareren.
+PUNT 13 verkend (niets gebouwd): Imbued/Saturated heart bestaan al (DmmItems 25477/25478, invigorate werkt) maar hebben GEEN bron.
+  Superiors bestaan niet en 'Bigger and Badder' ook niet. Donor: OpenRune-242
+  import-source/donors/github-2811/OpenRune_OpenRune-Server/.data/raw-cache/server/slayer/slayer_superior.toml (superior->normale npcs) +
+  content/skills/slayer/.../superior/SlayerSuperiorManager.kt (kans 1/200, eigenaar, despawn); Zenyte-NR SuperiorMonster.java/SuperiorNPC.java.
+  NPC-import: game/src/main/kotlin/gg/rsmod/game/tools/importer/OsrsNpcImportTool.kt (BATCHES-map, '<batch> [--apply]').
+  Slayer-taak match: SlayerTaskTable.matches(player, npc) (slayer99/variants.tsv op naam). Combat/drops: data/cfg/npcs/combat-defs.json,
+  drop-tables.json.
+TREIN 09:35 ROOD BIJ LIVE: server-boot faalde ("Dismantle" niet gevonden voor 26122, cache heeft "Dismantle kit"); VPS rolde terug naar
+  20261220-084920 (log /c/RSPS/tmp/zetlive-20261220-093341.log). FIX gecommit (osrs_pilot_items.plugin.kts: optie uit de cache). OPVOLGER:
+  eerst een BOOT-CHECK (testserver op rb volgens skill rsps-testclient, of de boot-smoke als die bestaat) zodat er geen 2e boot-fout in zit
+  (alleen de 1e fout wordt gemeld!), pas dan de trein: zetlive --tak claude/run-boots.
+
+=== STAND 20-12 ~10:05 (chat 9, vol) ===
+PUNT 11 LIVE: boot-check op rb schoon, trein 09:54 groen, release 20261220-095910. bugs_in 0 nieuw, nachtlijst 69.
+PUNT 13 verkenning (niets gebouwd, geen cache-wijziging):
+- Inferiors die bij ons bestaan (cache-naam + Attack): Crawling Hand, Cave crawler, Banshee, Rockslug, Cockatrice, Pyrefiend, Basilisk,
+  Infernal Mage, Bloodveld, Mutated Bloodveld, Jelly, Cave horror, Aberrant spectre, Dust devil, Kurask, Gargoyle, Nechryael,
+  Abyssal demon, Dark beast, Smoke devil, Turoth. NIET: Twisted banshee, Warped jelly, Deviant spectre, Greater nechryael, Basilisk knight,
+  wyrm/drake. npc-namen dump: work/run-boots/npcnames.tsv (id, naam, op2).
+- Superior OSRS-ids (RuneLite gameval): 7388 crushing hand, 7389 chasm crawler, 7390 screaming banshee, 7392 giant rockslug,
+  7393 cockathrice, 7394 flaming pyrelord, 7395 monstrous basilisk, 7396 malevolent mage, 7397 insatiable bloodveld, 7398 insatiable
+  mutated bloodveld, 7399 vitreous jelly, 7401 cave abomination, 7402 abhorrent spectre, 7404 choke devil, 7405 king kurask,
+  7406 nuclear smoke devil, 7407 marble gargoyle (7408 = dood-vorm), 7409 night beast, 7410 greater abyssal demon, 7411 nechryarch,
+  10397 spiked turoth.
+- Stats: Zenyte-NR data/osrsbox-db/monsters-complete.json (hp/max/stats/def/slayer_xp per id). Anims (attack/block/death OSRS):
+  Zenyte-NR cache/data/npcs/combat/<id>.npc.json (bv 7410: att 1537 block 2309 death 1538).
+- Voorbeeld-infra: BreachMonsters.kt + deadman_breach.plugin.kts (set_combat_def per geimporteerde npc, Template = kloon inferior
+  npc-attacks-rij met nieuwe anims/maxhits). Breach heeft al 6 superior-modellen (14449 greater abyssal demon, 14451 flaming pyrelord,
+  14452 cave abomination, 14454 malevolent mage, 14455 vitreous warped jelly, 14457 night beast) maar met DMM-stats.
+- Plan: (1) OsrsNpcImportTool batch 'slayer-superiors' + EXTRA_SEQS (attack/block/death), CacheTransaction; (2) SlayerSuperiors.kt
+  roster + combat defs (OSRS stats) + attacks; (3) spawn in set_slayer_logic/handleDecrease: kans 1/200 op taak, 'A superior foe has
+  appeared...', eigenaar, despawn na 200 ticks/weg; (4) drops: 3x inferior-tabel + unieke rol 1/(200-(lvl+55)^2/125): imbued heart 1/8,
+  eternal gem 1/8, mist/dust battlestaff 3/8 elk (Zenyte SuperiorProcessor); (5) reward 'Bigger and Badder' 150 pt (SlayerRewards +
+  SlayerRewardsInterfaceImportTool UNLOCKS, cache-herbak); (6) saturated heart = imbued heart + 150k ancient essence (Items.ANCIENT_ESSENCE
+  23026 bestaat? eerst cache-naam checken).
