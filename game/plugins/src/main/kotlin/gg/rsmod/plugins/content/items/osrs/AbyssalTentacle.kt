@@ -25,14 +25,17 @@ object AbyssalTentacle {
     const val CREATED_CHARGES = 10_000
     const val MAX_CHARGES = 20_000
 
-    fun isTentacle(itemId: Int?): Boolean = itemId == Items.ABYSSAL_TENTACLE
+    /** OSRS-ONTBREKEND-2012/11: the Abyssal tentacle (or) is the tentacle with the variety kit: same charges, special and poison. */
+    val IDS = setOf(Items.ABYSSAL_TENTACLE, OsrsOrnaments2012.ABYSSAL_TENTACLE_OR)
+
+    fun isTentacle(itemId: Int?): Boolean = itemId in IDS
 
     fun charges(item: Item): Int = if (isTentacle(item.id)) item.attr[ItemAttribute.CHARGES] ?: CREATED_CHARGES else 0
 
     fun withCharges(
         item: Item,
         charges: Int,
-    ): Item = Item(Items.ABYSSAL_TENTACLE, 1).copyAttr(item).also { it.attr[ItemAttribute.CHARGES] = charges.coerceIn(0, MAX_CHARGES) }
+    ): Item = Item(if (isTentacle(item.id)) item.id else Items.ABYSSAL_TENTACLE, 1).copyAttr(item).also { it.attr[ItemAttribute.CHARGES] = charges.coerceIn(0, MAX_CHARGES) }
 
     fun created(): Item = Item(Items.ABYSSAL_TENTACLE, 1).also { it.attr[ItemAttribute.CHARGES] = CREATED_CHARGES }
 
@@ -45,17 +48,19 @@ object AbyssalTentacle {
      * route of a tradeable item (the gravestone on a PvM death, the killer on a PvP death). Protected tentacles are untouched.
      */
     fun degradeLost(result: gg.rsmod.plugins.content.mechanics.death.DeathResolutionResult): gg.rsmod.plugins.content.mechanics.death.DeathResolutionResult {
-        if (result.itemRisk.lost.none { isTentacle(it.item.id) }) return result
+        // The (or) tentacle is not degraded here: on a PvP death it converts like every ornament (killer: the kraken tentacle,
+        // PvpDeathBreakables.killerItems; the variety kit to the gravestone), on a PvM death it waits in the gravestone.
+        if (result.itemRisk.lost.none { it.item.id == Items.ABYSSAL_TENTACLE }) return result
         val victim = result.victim
         val lost =
             result.itemRisk.lost.map { slotItem ->
-                if (!isTentacle(slotItem.item.id)) return@map slotItem
+                if (slotItem.item.id != Items.ABYSSAL_TENTACLE) return@map slotItem
                 val container =
                     when (slotItem.source) {
                         gg.rsmod.plugins.content.mechanics.death.DeathContainerSource.INVENTORY -> victim.inventory
                         gg.rsmod.plugins.content.mechanics.death.DeathContainerSource.EQUIPMENT -> victim.equipment
                     }
-                if (!isTentacle(container[slotItem.slot]?.id)) return@map slotItem
+                if (container[slotItem.slot]?.id != Items.ABYSSAL_TENTACLE) return@map slotItem
                 val kraken = Item(Items.KRAKEN_TENTACLE, 1)
                 container[slotItem.slot] = kraken
                 slotItem.copy(item = kraken)
@@ -74,6 +79,10 @@ object AbyssalTentacle {
         player.equipment[EquipmentType.WEAPON.id] = null
         player.refreshBonuses()
         player.message("<col=ff0000>Your abyssal tentacle has degraded; only the kraken tentacle is left.")
+        // OSRS-ONTBREKEND-2012/11: the variety kit of an (or) tentacle is never lost (K01 deel 5).
+        if (weapon.id == OsrsOrnaments2012.ABYSSAL_TENTACLE_OR && !player.inventory.add(OsrsOrnaments2012.VARIETY_KIT, 1).hasSucceeded()) {
+            player.world.spawn(gg.rsmod.game.model.entity.GroundItem(OsrsOrnaments2012.VARIETY_KIT, 1, player.tile, player))
+        }
         if (!player.inventory.add(Items.KRAKEN_TENTACLE, 1).hasSucceeded()) {
             player.world.spawn(gg.rsmod.game.model.entity.GroundItem(Items.KRAKEN_TENTACLE, 1, player.tile, player))
         }

@@ -269,6 +269,16 @@ object UntradeableDeathProtection {
                     UntradeableFate.MANGLED -> damagedCopy(slotItem.item, current, mangled = true)
                 }
             if (outcome.fate == UntradeableFate.BROKEN || outcome.fate == UntradeableFate.MANGLED) damaged = true
+            // OSRS-ONTBREKEND-2012/11 (K01 deel 5, a kit is never lost): a void / Fighter torso (or) breaks or is lost like its base
+            // piece and its ornament kit goes back to the victim (inventory, else bank, else a private ground item).
+            if (current.id in gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.KEPT_LIKE_BASE) {
+                gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.ROUTES[current.id]?.second?.let { kitId ->
+                    val kit = Item(kitId, current.amount)
+                    if (!victim.inventory.add(kit).hasSucceeded() && !victim.bank.add(kit).hasSucceeded()) {
+                        victim.world.spawn(GroundItem(kit, victim.tile, victim))
+                    }
+                }
+            }
             if (outcome.fate == UntradeableFate.DESTROYED) {
                 // Perdu's Lost Property keeps what was destroyed, at its repair price (PerduReclaim).
                 PerduReclaim.record(victim, reclaimItem, RepairPrices.repairPrice(victim.world.definitions, reclaimItem.id) * reclaimItem.amount)
@@ -315,7 +325,7 @@ object UntradeableDeathProtection {
         // Always the resolved item: it is the container's own item, or the copy QuiverDeathRules stripped of the ammo the
         // killer receives - never the live slot, which would keep that ammo a second time.
         val source = resolved
-        val lockable = TrouverRegistry.entryForLocked(current.id)
+        val lockable = TrouverRegistry.entryForLocked(gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(current.id)!!)
         val importedId =
             if (lockable != null) {
                 if (mangled) lockable.mangledItemId else lockable.brokenItemId

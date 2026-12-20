@@ -41,10 +41,14 @@ OsrsOrnamentKits.ALL.forEach { ornament ->
             player.message("You don't have enough inventory space to do that.")
             return@on_item_option
         }
+        val held = player.inventory[player.getInteractingItemSlot()]
         if (!player.inventory.remove(item = ornament.ornamented, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) {
             return@on_item_option
         }
-        player.inventory.add(item = ornament.base, assureFullInsertion = true)
+        // OSRS-ONTBREKEND-2012/11: charges (tentacle, tridents) stay on the item when the kit comes off.
+        val base = gg.rsmod.game.model.item.Item(ornament.base)
+        if (held != null && held.id == ornament.ornamented) base.copyAttr(held)
+        player.inventory.add(item = base, assureFullInsertion = true)
         player.inventory.add(item = ornament.kit, assureFullInsertion = true)
         // "Dismantle" already sounds through ItemActionGuard; the 667 "Split" option is not one of its options.
         if (!ornament.detachOption.equals("Dismantle", ignoreCase = true)) gg.rsmod.plugins.content.items.combine.ItemAttachSounds.detached(player)
@@ -83,8 +87,9 @@ OsrsOrnamentKits.ALL.filter { it.ornamented !in combinationResults }.forEach { o
         val kitSlot = if (player.inventory[first]?.id == ornament.kit) first else second
         val baseSlot = if (kitSlot == first) second else first
         if (player.inventory[kitSlot]?.id != ornament.kit || player.inventory[baseSlot]?.id != ornament.base) return@on_item_on_item
+        val baseItem = player.inventory[baseSlot]!!
         player.inventory.remove(item = ornament.kit, beginSlot = kitSlot)
-        player.inventory[baseSlot] = gg.rsmod.game.model.item.Item(ornament.ornamented)
+        player.inventory[baseSlot] = gg.rsmod.game.model.item.Item(ornament.ornamented).copyAttr(baseItem)
         gg.rsmod.plugins.content.items.combine.ItemAttachSounds.attached(player, ornament.kit, ornament.base)
         player.queue { itemMessageBox(ornament.attachMessage, item = ornament.ornamented) }
     }
@@ -112,8 +117,9 @@ OsrsOrnamentKits.ALL.filter { it.ornamented !in combinationResults }.groupBy { i
                     gg.rsmod.plugins.content.items.combine.AttachConfirm.detail(kitName))) return@queue
             val baseSlot = player.inventory.getItemIndex(ornament.base, skipAttrItems = false)
             if (player.inventory[kitSlot]?.id != kit || baseSlot == -1) return@queue
+            val baseItem = player.inventory[baseSlot]!!
             player.inventory.remove(item = kit, beginSlot = kitSlot)
-            player.inventory[baseSlot] = gg.rsmod.game.model.item.Item(ornament.ornamented)
+            player.inventory[baseSlot] = gg.rsmod.game.model.item.Item(ornament.ornamented).copyAttr(baseItem)
             gg.rsmod.plugins.content.items.combine.ItemAttachSounds.attached(player, kit, ornament.base)
             itemMessageBox(ornament.attachMessage, item = ornament.ornamented)
         }

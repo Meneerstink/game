@@ -299,7 +299,8 @@ object PvpDeathBreakables {
 
     /** Kitted items whose plain item goes to the killer and whose kit to the victim's gravestone (the rows without another rule). */
     private val kitToGrave: Set<Int> by lazy {
-        gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.KIT_TO_GRAVE - BOUNTY_HUNTER_KITTED - Items.ELIDINIS_WARD_OR - entries.keys
+        gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.KIT_TO_GRAVE - BOUNTY_HUNTER_KITTED - Items.ELIDINIS_WARD_OR - entries.keys -
+            gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.KEPT_LIKE_BASE
     }
 
     /**
@@ -347,6 +348,9 @@ object PvpDeathBreakables {
         if (petOrTrinket(item.id) || ClueDeathItems.contains(item.id)) listOf(Item(item)) else VICTIM_GRAVE[item.id]?.map { Item(it, item.amount) } ?: emptyList()
 
     fun converts(itemId: Int): Boolean {
+        // OSRS-ONTBREKEND-2012/11: an (or) item converts (plain item to the killer, kit to the gravestone) unless its base is one
+        // of the lockable untradeables, which keep the base's own rule (OsrsOrnaments2012.KEPT_LIKE_BASE).
+        if (itemId in gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.BASE_OF) return itemId in kitToGrave
         val base = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(itemId)!!
         if (base != itemId) {
             // An Elven Clan colour is only a look: it converts exactly when the standard item does.
@@ -485,6 +489,9 @@ object PvpDeathBreakables {
     ): List<Item>? {
         val id = item.id
         gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(item)?.let { base -> return killerItems(base, prices, victim) ?: listOf(base) }
+        // OSRS-ONTBREKEND-2012/11: an Abyssal tentacle (or) reaches here as its base: "If the abyssal tentacle is not protected upon
+        // death, it will fully degrade into a kraken tentacle" (the plain one degrades before the split, AbyssalTentacle.degradeLost).
+        if (id == Items.ABYSSAL_TENTACLE) return listOf(Item(Items.KRAKEN_TENTACLE, item.amount))
         if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(id)) return listOfNotNull(
             gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY_EMPTY.local?.let { Item(it) }, Item(Items.COINS_995, gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.FORTUITY_DEPOSIT))
         gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.scytheEmptyOf(id)?.let { return listOf(Item(it)) }

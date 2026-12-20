@@ -131,6 +131,10 @@ object MagicSpells {
                 if (item.id in RunePouch.RUNES || usingStaff(p, item.id)) {
                     continue
                 }
+                // OSRS-ONTBREKEND-2012/11: Iban's staff (o) (demonic staff kit) counts as Iban's staff.
+                if (item.id in STAFF_ITEMS && gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.ornamentsOf(item.id).any { p.equipment.contains(it) }) {
+                    continue
+                }
                 if (p.inventory.getItemCount(item.id) < item.amount &&
                     p.equipment.getItemCount(item.id) < item.amount
                 ) {

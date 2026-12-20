@@ -82,6 +82,25 @@ object PoweredStaves {
             Items.TRIDENT_OF_THE_SWAMP_E, Items.UNCHARGED_TOXIC_TRIDENT_E, null, 20_000, 78,
             swampCost(), setOf(Items.DEATH_RUNE, Items.CHAOS_RUNE, Items.FIRE_RUNE, Items.ZULRAHS_SCALES), -2, 0.25,
         ),
+        // OSRS-ONTBREKEND-2012/11: the demonic trident kit (OSRS Wiki "Trident of the seas (o)" etc.): purely cosmetic, same charges,
+        // spell and venom as the base trident ([OsrsOrnaments2012]). ADAPTED: cache 2686 has no "Uncharged trident (o)", so the
+        // Trident of the seas (o) is its own uncharged item at 0 charges.
+        SEAS_O(
+            OsrsOrnaments2012.TRIDENT_OF_THE_SEAS_O, OsrsOrnaments2012.TRIDENT_OF_THE_SEAS_O, OsrsOrnaments2012.TRIDENT_OF_THE_SEAS_FULL_O, 2_500, 75,
+            seasCost(), setOf(Items.DEATH_RUNE, Items.CHAOS_RUNE, Items.FIRE_RUNE), -5, 0.0,
+        ),
+        SEAS_E_O(
+            OsrsOrnaments2012.TRIDENT_OF_THE_SEAS_E_O, OsrsOrnaments2012.UNCHARGED_TRIDENT_E_O, null, 20_000, 75,
+            seasCost(), setOf(Items.DEATH_RUNE, Items.CHAOS_RUNE, Items.FIRE_RUNE), -5, 0.0,
+        ),
+        SWAMP_O(
+            OsrsOrnaments2012.TRIDENT_OF_THE_SWAMP_O, OsrsOrnaments2012.UNCHARGED_TOXIC_TRIDENT_O, null, 2_500, 78,
+            swampCost(), setOf(Items.DEATH_RUNE, Items.CHAOS_RUNE, Items.FIRE_RUNE, Items.ZULRAHS_SCALES), -2, 0.25,
+        ),
+        SWAMP_E_O(
+            OsrsOrnaments2012.TRIDENT_OF_THE_SWAMP_E_O, OsrsOrnaments2012.UNCHARGED_TOXIC_TRIDENT_E_O, null, 20_000, 78,
+            swampCost(), setOf(Items.DEATH_RUNE, Items.CHAOS_RUNE, Items.FIRE_RUNE, Items.ZULRAHS_SCALES), -2, 0.25,
+        ),
         SANGUINESTI(
             Items.SANGUINESTI_STAFF, Items.SANGUINESTI_STAFF_UNCHARGED, null, 20_000, 82,
             listOf(Item(Items.BLOOD_RUNE, 2)), setOf(Items.BLOOD_RUNE), 0, 0.0, leech = true,
@@ -223,8 +242,9 @@ object PoweredStaves {
     fun charges(item: Item): Int {
         val staff = staffFor(item.id) ?: return 0
         return when (item.id) {
-            staff.uncharged -> 0
             staff.full -> staff.maxCharges
+            // Trident of the seas (o): one id for charged and uncharged (SEAS_O).
+            staff.uncharged -> if (staff.uncharged == staff.charged) item.attr[ItemAttribute.CHARGES] ?: 0 else 0
             else -> item.attr[ItemAttribute.CHARGES] ?: 0
         }
     }

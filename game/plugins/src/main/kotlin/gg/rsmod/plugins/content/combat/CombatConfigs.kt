@@ -46,8 +46,9 @@ object CombatConfigs {
             gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_6,
         )
 
+    // OSRS-ONTBREKEND-2012/11: with the (or) books (variety kit) next to each book.
     val BOOKS =
-        intArrayOf(
+        gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.withOrnaments(
             Items.HOLY_BOOK,
             Items.BOOK_OF_BALANCE,
             Items.UNHOLY_BOOK,

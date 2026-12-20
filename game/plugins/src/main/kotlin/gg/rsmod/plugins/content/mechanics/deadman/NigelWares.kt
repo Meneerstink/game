@@ -99,6 +99,12 @@ object NigelWares {
         SULPHUR_BLADES(M.SULPHUR_BLADES, 2_500, "Sulphur blades"),
         SUNLIGHT_SPEAR(M.SUNLIGHT_SPEAR, 6_000, "Sunlight spear"),
         SUNSPEAR(M.SUNSPEAR, 6_000, "Sunspear"),
+        // OSRS-ONTBREKEND-2012/11: Mystic (dusk) comes from the Brimstone chest (Konar) in OSRS, absent here. Same stats as mystic.
+        MYSTIC_HAT_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_HAT_DUSK, 300, "Mystic hat (dusk)"),
+        MYSTIC_ROBE_TOP_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_ROBE_TOP_DUSK, 500, "Mystic robe top (dusk)"),
+        MYSTIC_ROBE_BOTTOM_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_ROBE_BOTTOM_DUSK, 400, "Mystic robe bottom (dusk)"),
+        MYSTIC_GLOVES_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_GLOVES_DUSK, 200, "Mystic gloves (dusk)"),
+        MYSTIC_BOOTS_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_BOOTS_DUSK, 200, "Mystic boots (dusk)"),
     }
 
     /**

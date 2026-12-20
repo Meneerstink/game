@@ -165,6 +165,22 @@ object OsrsOrnaments2012 {
     /** The base item id behind an (or) id; any other id is returned as is. */
     fun base(id: Int): Int = BASE_OF[id] ?: id
 
+    /**
+     * The base item behind an (or) item, attributes (charges) kept; null for any other item. Joins
+     * [gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem], so specials, weapon speed and sounds, autocast, spell
+     * staff checks (Iban blast), crossbow ammo and the death rules all treat the (or) item as its base.
+     */
+    fun baseItem(item: gg.rsmod.game.model.item.Item): gg.rsmod.game.model.item.Item? =
+        BASE_OF[item.id]?.let { gg.rsmod.game.model.item.Item(it, item.amount).copyAttr(item) }
+
+    /**
+     * The (or) pieces of the untradeable lockable sets (Void, elite void, Fighter torso, also their (l) forms): on a PvP death they
+     * break, lock or are kept exactly like the base piece ([gg.rsmod.plugins.content.mechanics.death.UntradeableDeathProtection]), and
+     * the kit goes back to the victim instead of the killer getting the plain piece.
+     */
+    val KEPT_LIKE_BASE: Set<Int> =
+        ROUTES.filter { (_, route) -> route.second == VOID_KIT || route.first == Items.FIGHTER_TORSO || route.first == Items.FIGHTER_TORSO_L }.keys
+
     val KITS: List<Int> =
         listOf(VARIETY_KIT, VOID_KIT, MYSTIC_KIT, DRAGON_CLAWS_KIT, DRAGON_WARHAMMER_KIT, ARMADYL_KIT, BANDOS_KIT, ELDER_MAUL_KIT,
             BOUNTY_HUNTER_KIT, DEMONIC_STAFF_KIT, DEMONIC_TRIDENT_KIT)

@@ -122,3 +122,26 @@ NOG:
     volgorde charged voor uncharged, powered_staves.plugin.kts listOf(uncharged,charged).distinct(), ChargedItems overslaan als gelijk;
     dood: chargedTierOf -> killer krijgt Item(uncharged) = (o)!! -> voor (o) de basis-uncharged geven + kit naar graf).
  d) Test OsrsOrnaments2012Tests (routes, kits untradeable, ALL bevat ze), rgradle, trein.
+
+=== STAND 20-12 (chat 7, vol) ===
+PUNT 11 stap 3 GECOMMIT, NOG NIET GETEST/GEBOUWD:
+ a) AF: attach/Dismantle houden de lading (copyAttr) in osrs_pilot_items.plugin.kts.
+ b) AF: Deadman Shop "OSRS kits" 750 untradeable (StoreCatalogue); Mystic (dusk) 5 rijen in NigelWares.Gear (300/500/400/200/200).
+ c) AF: KERN = DeadmanCosmetics.baseItem kent nu OsrsOrnaments2012.baseItem -> specials (CorruptedWeapons.specialBase), wapen-
+    snelheid/geluid (presentationBase), autocast, MagicCombatStrategy (Iban blast), RangedCombatStrategy (RCB), CombatConfigs,
+    dood (killerItems/fateOf/handles) gaan via het basis-item.
+    Dood: PvpDeathBreakables.converts: (or) -> itemId in kitToGrave; kitToGrave - OsrsOrnaments2012.KEPT_LIKE_BASE (void + fighter
+    torso (or), ook (l)): die breken/locken als de basis (UntradeableDeathProtection) en de kit gaat terug naar het slachtoffer
+    (execute); damagedCopy zoekt Trouver-entry op de basis. killerItems: ABYSSAL_TENTACLE -> kraken (voor de (or)).
+    VoidKnight: alle lijsten withOrnaments. CombatConfigs.BOOKS withOrnaments; god_book_preach ook op (or)-boeken.
+    AbyssalTentacle.IDS (+ (or)): isTentacle, withCharges houdt id, afterAttack 0 -> kit terug; degradeLost alleen gewone tentacle;
+    abyssal_tentacle.plugin.kts Check/Dissolve per IDS (Dissolve (or) geeft kit terug). WeaponPoison via isTentacle.
+    PoweredStaves: SEAS_O (uncharged==charged 26153; charges() aangepast), SEAS_E_O, SWAMP_O, SWAMP_E_O; plugin .distinct();
+    ChargedItems slaat charged==uncharged over; GeHouseLoops slaat (o) over. MagicSpells.castProblem: Iban (o) telt als Iban.
+NOG (opvolger):
+ 1) Iban (o) "check"-optie (never_degrading_checks.plugin.kts) als de cache die heeft (hasOption zoals elders, anders boot-fout!).
+ 2) Nakijken: CrossbowData/CrossbowType (RCB (or) ammo), OsrsWeaponLooks (look via basis?), dragon_claws/dragon_warhammer/elder
+    maul specials (attacks-map via specialBase: moet al werken), GWD-bescherming armadyl/bandos (or) (hoe telt GWD? per naam/id).
+ 3) Test OsrsOrnaments2012Tests: ROUTES -> ALL bevat ze; KITS untradeable + in StoreCatalogue; DeadmanCosmetics.base(26122)==whip;
+    PoweredStaves.charges/withCharges SEAS_O; VoidKnight lijsten bevatten (or); converts(void(or))==false, converts(whip(or))==true.
+    Dan rgradle :game:plugins:test (ook *PvpDeath*, *Untradeable*, *Store*, *PoweredStaves*, *OrnamentKit*, *GeHouse*), trein.

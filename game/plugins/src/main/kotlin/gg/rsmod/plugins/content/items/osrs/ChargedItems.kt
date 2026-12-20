@@ -19,7 +19,7 @@ object ChargedItems {
         val map = LinkedHashMap<Int, Int>()
         Blowpipe.Pipe.values().forEach { map[it.charged] = it.empty }
         map.putAll(DizanasQuiver.UNCHARGED_FOR)
-        PoweredStaves.Staff.values().filter { it.available }.forEach { map[it.charged] = it.uncharged }
+        PoweredStaves.Staff.values().filter { it.available && it.charged != it.uncharged }.forEach { map[it.charged] = it.uncharged }
         map.putAll(gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.SCYTHE_PAIRS)
         map.putAll(CrystalEquipment.INACTIVE_FOR)
         // SPELER-20261210-9/03: the same in every Elven Clan colour.
