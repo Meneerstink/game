@@ -149,6 +149,16 @@ const val PC_ACTIVITY_FAILED_MESSAGE = "You failed to keep your activity up duri
 /** Interfaces (667 cache layout probe 2026-10-02 matches 2009scape's component use): lander, game overlay, rewards. */
 const val PC_LANDER_INTERFACE = 407
 const val PC_GAME_INTERFACE = 408
+
+/** PC-ACTIVITEITSBALK-CACHE: the activity bar appended to 408 by the game module's PestControlActivityBarTool (same ids). */
+const val PC_BAR_FILL = 32
+const val PC_BAR_EMPTY_LINE = 33
+const val PC_BAR_OUTLINE_GREEN = 34
+const val PC_BAR_OUTLINE_RED = 35
+const val PC_BAR_FILL_WIDTH = 141
+
+/** OSRS [proc,pest_activity_update] scale(%pest_activity_counter, 50, ...): the bar is full at 50. */
+const val PC_BAR_OSRS_FULL = 50
 const val PC_REWARD_INTERFACE = 267
 
 /** Void `pest_control.jingles.toml`. */
