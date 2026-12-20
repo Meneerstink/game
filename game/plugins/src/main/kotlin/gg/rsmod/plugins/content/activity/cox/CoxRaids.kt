@@ -324,8 +324,12 @@ object CoxRaids : KLogging() {
     fun nearestOpen(world: World, t: Tile, r: Int = 6): Tile {
         // 16-11: first a tile open in ALL four directions - a half-wall edge tile (open one way) left a raider stuck on the Vespula ledge
         // ('I can't reach that!'); only when none is near, any tile one can step off.
-        fun fully(c: Tile) = gg.rsmod.game.model.Direction.NESW.all { d -> world.collision.canTraverse(tile = c, direction = d, projectile = false, water = false) }
-        fun open(c: Tile) = gg.rsmod.game.model.Direction.NESW.any { d -> world.collision.canTraverse(tile = c, direction = d, projectile = false, water = false) }
+        // SPELER-20261220-9 (20-12): canTraverse asks only the tile being left, so a tile INSIDE solid scenery passed - the Olm
+        // entrance (OSRS 3232,5719) lies under the 1x3 emergency-exit rope (RAIDS_BOSSEXIT 29996 at 3232,5718 rot 2) and the raider
+        // stood on it: 'I can't reach that!'. A landing must also be enterable from a neighbour (CollisionManager.canStep).
+        fun enterable(c: Tile) = gg.rsmod.game.model.Direction.NESW.any { d -> world.collision.canStep(c.step(d), d.getOpposite()) }
+        fun fully(c: Tile) = enterable(c) && gg.rsmod.game.model.Direction.NESW.all { d -> world.collision.canTraverse(tile = c, direction = d, projectile = false, water = false) }
+        fun open(c: Tile) = enterable(c) && gg.rsmod.game.model.Direction.NESW.any { d -> world.collision.canTraverse(tile = c, direction = d, projectile = false, water = false) }
         for (test in listOf(::fully, ::open)) {
             if (test(t)) return t
             for (d in 1..r) for (dx in -d..d) for (dz in -d..d) {
@@ -348,6 +352,12 @@ object CoxRaids : KLogging() {
         }
         return nearestOpen(raid.world, tile)
     }
+
+    /**
+     * Where the Great Olm's emergency-exit rope (RAIDS_BOSSEXIT 29996 'Rope' op 'Climb-up') leads: back up to the last floor's end
+     * room, at the bottom of its hole (Kronos ChambersOfXeric.leaveOlmFloor: getLowerFinishChamber().getEntrancePosition()).
+     */
+    fun olmRopeLanding(raid: CoxRaid): Tile? = ropeLanding(raid, raid.layout.floors.size)
 
     /** Where floor [floor]'s start rope leads: the floor above's end room, at the bottom of its hole. */
     fun ropeLanding(raid: CoxRaid, floor: Int): Tile? {
