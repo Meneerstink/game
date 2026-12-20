@@ -55,7 +55,7 @@ SpecialAttacks.register(55, Items.DRAGON_SCIMITAR, Items.DRAGON_SCIMITAR_OR) {
 }
 
 /* Dragon halberd - Sweep: 30%, +10% damage; a second hit lands on large (size >= 2) targets, and adjacent targets in multi. */
-SpecialAttacks.register(30, Items.DRAGON_HALBERD) {
+SpecialAttacks.register(30, Items.DRAGON_HALBERD, gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.CRYSTAL_HALBERD) {
     val victim = target
     player.animate(1203)
     player.graphic(282, 96)
@@ -71,7 +71,7 @@ SpecialAttacks.register(30, Items.DRAGON_HALBERD) {
 SpecialAttacks.register(
     25,
     Items.DRAGON_SPEAR, Items.DRAGON_SPEAR_P, Items.DRAGON_SPEAR_KP, Items.DRAGON_SPEAR_P_5716, Items.DRAGON_SPEAR_P_5730,
-    Items.ZAMORAKIAN_SPEAR,
+    Items.ZAMORAKIAN_SPEAR, gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.ZAMORAKIAN_HASTA,
 ) {
     val victim = target
     player.animate(1064)

@@ -5,12 +5,12 @@
 859,10284	Powershot: Deal an attack that is guaranteed to hit your target.
 861,22753	Snapshot: Fire two arrows within quick succession, but with reduced accuracy.
 1215,1231,5680,5698	Puncture: Deal two quick slashes with 15% increased accuracy and 15% increased damage.
-1249,1263,3176,5716,5730,11716	Shove: Push your target back and stun them for 3 seconds. This attack deals no damage.
+1249,1263,3176,5716,5730,11716,26059	Shove: Push your target back and stun them for 3 seconds. This attack deals no damage.
 1305	Cleave: Deal a powerful attack that inflicts 25% more damage.
 1377	Rampage: Drain your Attack, Defence, Ranged & Magic levels by 10%, while increasing your Strength by 10 levels, plus 25% of the drained levels.
 1434	Shatter: Increase damage by 50% and accuracy by 25% for one hit.
 3101	Impale: Deal an attack with 10% increased Attack and Strength, but with a slower speed.
-3204	Sweep: If your target is small, adjacent targets may be hit too. Otherwise, your target may be hit a second time, with 25% decreased accuracy. Damage in all cases is increased by 10% of your max hit.
+3204,26068	Sweep: If your target is small, adjacent targets may be hit too. Otherwise, your target may be hit a second time, with 25% decreased accuracy. Damage in all cases is increased by 10% of your max hit.
 4151,15441,15442,15443,15444,23784,23785	Energy Drain: Deal an attack with 25% increased accuracy that siphons 10% of your target's run energy.
 4153,22720	Quick Smash: Deal an extra attack instantly.
 4587,23670	Sever: Deal a slash with increased accuracy that prevents your target from using protection prayers for 5 seconds if it successfully hits.
@@ -31,7 +31,7 @@
 11730	Saradomin's Lightning: Call upon Saradomin's power to perform an attack that inflicts 10% more melee damage and 1-16 extra magic damage.
 13879,13880,13881,13882	Phantom Strike: This does nothing vs non-player targets. As well as dealing a regular attack, your target will suffer that damage again over time.
 13883	Hamstring: Deal a minimum of 20% extra damage and hamstring player targets, causing them to lose run energy 6x faster for 1 minute. A successful hit reduces your next attack delay by 1.
-13899,13901	Feint: Deal an attack which treats your target's defence as if it was reduced by 75%. It will deal a minimum of 20% extra damage.
+13899,13901,26071	Feint: Deal an attack which treats your target's defence as if it was reduced by 75%. It will deal a minimum of 20% extra damage.
 13902,13904	Smash: Deal an attack which deals a minimum of 25% extra damage and lowers your target's Defence level by 30%.
 13905,13907	Spear Wall: All damage dealt by this attack is reduced by 50%, but will damage up to sixteen targets surrounding you. After using this attack, you will be immune from melee and ranged attacks for 5 seconds.
 14484,24960	Slice and Dice: Hit 4 times in quick succession, with great accuracy.
@@ -65,8 +65,17 @@
 23921	Bear Down: Perform an attack with double accuracy, dealing additional damage over time, draining your target's agility level and preventing them from running.
 23929,23931	Condemn: Fire a powerful spell with increased accuracy and damage, lowering your target's magic and defence levels by up to 15%.
 24936	Pulverize: A crushing blow with 25% bonus accuracy that will reduce your target's defence by 35%.
-24938	Shield Bash: Hit surrounding targets within a 10x10 area with 20% increased accuracy.
+24938,26025	Shield Bash: Hit surrounding targets within a 10x10 area with 20% increased accuracy.
 25010	Lightning Strike: Against monsters, attacks twice. If either attack is successful an additional lightning bolt is summoned rolling up to 100% of the original attacks max hit. Against players, increases damage by 30% and summons a barrage of lightning. Each lightning bolt hits between 30% and 45% of your original damage.
 25493	Entice: Buffs yours and your allies next melee accuracy roll. Costs additional energy per ally affected.
 25647	It has a powerful special attack, firing off a spell with 150% increased accuracy and 60% increased damage.
 25723	Power of the Gods: Launch an attack that applies each of the other godswords' effects. The ancient godsword blood sacrifice effects are reduced against players to 15 damage, 10 heal.
+26038,26039	Saradomin's Lightning: Call upon Saradomin's power to perform an attack with 25% higher max hit.
+26058	Penance: Deal an attack that inflicts 0.5% more damage per prayer point that you have used.
+26060,26061,26062,26063,26064	Unleash: Deal an attack which has 5% increased accuracy and 2.5% increased strength per 5% of the special attack bar used.
+26065	Wild Stab: Deal an attack which hits through Protect from Melee with 25% increased accuracy and damage.
+26066	Hammer Blow: Deal an attack with 50% more accuracy and a guaranteed +5 damage.
+26073	Flames of Ralos: Perform a devastating blow to your enemy with 50% increased accuracy and damage. If your attack successfully hits, the target will burn for 10 damage over 24 seconds.
+26075	Brand: Unleash 4 melee hits in quick succession with 25% increased max hit and accuracy.
+26079	Seeking Lunge: Always deals 70% of your maximum damage on a successful hit. If a monster has less health than this attack would deal, the attack always rolls exactly 70% of its maximum accuracy roll.
+26021	Soul Rend: Deliver a strike with doubled accuracy and 30% higher max hit, draining Magic Defence equal to the damage dealt.

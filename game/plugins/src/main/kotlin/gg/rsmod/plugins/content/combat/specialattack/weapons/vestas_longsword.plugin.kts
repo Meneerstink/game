@@ -17,7 +17,7 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
  * roll, not a 20%..120% range) and boosted the attacker's own accuracy by an unsourced 1.75x
  * instead of reducing the target's defence. Fixed to match the wiki exactly.
  */
-SpecialAttacks.register(25, Items.VESTAS_LONGSWORD, Items.VESTAS_LONGSWORD_DEG) {
+SpecialAttacks.register(25, Items.VESTAS_LONGSWORD, Items.VESTAS_LONGSWORD_DEG, gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.VESTAS_BLIGHTED_LONGSWORD) {
     player.animate(Anims.VESTAS_LONGSWORD_SPECIAL)
     // Feint has no 667 frame cue. Darkan and 2009scape both send Cleave for sequence 10502.
     player.playSound(Sfx.CLEAVE)

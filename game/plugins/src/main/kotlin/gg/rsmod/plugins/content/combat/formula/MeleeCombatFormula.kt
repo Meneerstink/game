@@ -335,6 +335,9 @@ object MeleeCombatFormula : CombatFormula {
                 StyleType.STAB -> BonusSlot.DEFENCE_STAB
                 StyleType.SLASH -> BonusSlot.DEFENCE_SLASH
                 StyleType.CRUSH -> BonusSlot.DEFENCE_CRUSH
+                // OSRS-ONTBREKEND-2012/01 Saradomin's blessed sword "Saradomin's Lightning" (OSRS Wiki): the melee hit is rolled
+                // against the target's magic defence; only passed explicitly as a special's defenceStyle.
+                StyleType.MAGIC_MELEE -> BonusSlot.DEFENCE_MAGIC
                 else -> throw IllegalStateException("Invalid combat style. $combatStyle")
             }
         return (target.getBonus(bonus) + gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.defenceBonus(target, bonus)).toDouble()

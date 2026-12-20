@@ -71,7 +71,23 @@ object CorruptedWeapons {
         ItemId.DARK_BOW.matches(id) -> Items.DARK_BOW
         else -> DeadmanCosmetics.base(id)
     }
-    fun isScythe(id: Int?): Boolean = ItemId.SCYTHE.matches(id) || ItemId.SCYTHE_EMPTY.matches(id)
+    /**
+     * Charged scythe -> its uncharged item: the DMM corrupted scythe and the OSRS Scythe of Vitur family (OSRS-ONTBREKEND-2012/01,
+     * [gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons]: plain, holy, sanguine). Same OSRS rules for all: 3 hits on a large
+     * target / the arc, 1 charge per hit swing, 300 blood runes per 100 charges, max 20,000.
+     */
+    val SCYTHE_PAIRS: Map<Int, Int> by lazy {
+        val map = LinkedHashMap(gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.SCYTHE_UNCHARGED_FOR)
+        ItemId.SCYTHE.local?.let { charged -> ItemId.SCYTHE_EMPTY.local?.let { map[charged] = it } }
+        map
+    }
+    fun isChargedScythe(id: Int?): Boolean = id != null && id in SCYTHE_PAIRS.keys
+    fun isUnchargedScythe(id: Int?): Boolean = id != null && id in SCYTHE_PAIRS.values
+    /** The uncharged item of a charged scythe (null for anything else). */
+    fun scytheEmptyOf(id: Int): Int? = SCYTHE_PAIRS[id]
+    /** The charged item of a (charged or uncharged) scythe. */
+    fun scytheChargedOf(id: Int): Int? = if (id in SCYTHE_PAIRS.keys) id else SCYTHE_PAIRS.entries.firstOrNull { it.value == id }?.key
+    fun isScythe(id: Int?): Boolean = isChargedScythe(id) || isUnchargedScythe(id)
     /** Charged scythe hits a large target up to three times, each independent accuracy, max/2 rounded down at each step. */
     fun scytheMaxHits(max: Int, targetSize: Int): List<Int> = (0 until targetSize.coerceIn(1, 3)).map { max.coerceAtLeast(0) shr it }
     /** Wiki Scythe of Vitur rev15398553: three adjacent squares in the direction of the primary target. */
@@ -112,22 +128,21 @@ object CorruptedWeapons {
         }
         return out
     }
-    fun scytheCharges(item: Item): Int = if (ItemId.SCYTHE.matches(item.id)) (item.attr[ItemAttribute.CHARGES] ?: 0).coerceIn(0, SCYTHE_CAPACITY) else 0
+    fun scytheCharges(item: Item): Int = if (isChargedScythe(item.id)) (item.attr[ItemAttribute.CHARGES] ?: 0).coerceIn(0, SCYTHE_CAPACITY) else 0
     fun consumeScythe(item: Item): Item {
-        if (!ItemId.SCYTHE.matches(item.id)) return Item(item)
+        val empty = scytheEmptyOf(item.id) ?: return Item(item)
         val left = (scytheCharges(item) - 1).coerceAtLeast(0)
-        return Item(if (left == 0) ItemId.SCYTHE_EMPTY.local ?: return Item(item) else item.id).copyAttr(item).also {
+        return Item(if (left == 0) empty else item.id).copyAttr(item).also {
             if (left == 0) it.attr.remove(ItemAttribute.CHARGES) else it.attr[ItemAttribute.CHARGES] = left
         }
     }
     enum class Result { OK, NOT_READY, ITEM_CHANGED, INVALID_AMOUNT, NO_RUNES, NO_SPACE }
     /** Whole 100-charge batches, 300 blood runes each; no vial cost. */
     fun chargeScythe(player: Player, slot: Int, expectedId: Int, batches: Int): Result {
-        val charged = ItemId.SCYTHE.local ?: return Result.NOT_READY
-        val empty = ItemId.SCYTHE_EMPTY.local ?: return Result.NOT_READY
         if (slot !in 0 until player.inventory.capacity) return Result.ITEM_CHANGED
         val held = player.inventory[slot] ?: return Result.ITEM_CHANGED
-        if (held.id != expectedId || held.id !in setOf(charged, empty) || held.amount != 1 || held.getDef(player.world.definitions).noted) return Result.ITEM_CHANGED
+        val charged = scytheChargedOf(held.id) ?: return Result.ITEM_CHANGED
+        if (held.id != expectedId || held.amount != 1 || held.getDef(player.world.definitions).noted) return Result.ITEM_CHANGED
         val current = scytheCharges(held)
         if (batches <= 0 || batches.toLong() * 100 + current > SCYTHE_CAPACITY) return Result.INVALID_AMOUNT
         val inventory = ItemContainer(player.inventory)
@@ -137,10 +152,10 @@ object CorruptedWeapons {
         return Result.OK
     }
     fun unchargeScythe(player: Player, slot: Int, expectedId: Int, atWell: Boolean = false): Result {
-        val empty = ItemId.SCYTHE_EMPTY.local ?: return Result.NOT_READY
         if (slot !in 0 until player.inventory.capacity) return Result.ITEM_CHANGED
         val held = player.inventory[slot] ?: return Result.ITEM_CHANGED
-        if (!ItemId.SCYTHE.matches(held.id) || held.id != expectedId || held.amount != 1) return Result.ITEM_CHANGED
+        val empty = scytheEmptyOf(held.id) ?: return Result.ITEM_CHANGED
+        if (held.id != expectedId || held.amount != 1) return Result.ITEM_CHANGED
         val inventory = ItemContainer(player.inventory)
         inventory[slot] = Item(empty).copyAttr(held).also { it.attr.remove(ItemAttribute.CHARGES) }
         // Scythe wiki: outside a vyre well charges are destroyed; at a well only whole 100-charge batches return.
