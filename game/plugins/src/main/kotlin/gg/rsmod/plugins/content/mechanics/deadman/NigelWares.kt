@@ -9,6 +9,7 @@ import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
 import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
 import gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades
+import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons as M
 import gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
@@ -58,6 +59,46 @@ object NigelWares {
         XERICIAN_ROBE(OsrsRaidUpgrades.XERICIAN_ROBE, 400, "Xerician robe"),
         // OSRS-ONTBREKEND-2012/03: no Doom of Mokhaiotl here - the Eye of Ayak (uncharged; charge it with runes) for 10,000.
         EYE_OF_AYAK(OsrsRaidUpgrades.EYE_OF_AYAK_UNCHARGED, 10_000, "Eye of Ayak"),
+        // OSRS-ONTBREKEND-2012/01 ([gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons]): no Theatre of Blood, Gauntlet, Abyssal Sire,
+        // Grotesque Guardians, Kurask drop table, DT2 bosses, LMS or Varlamore/league content here. Prices (ours, logged on the bug):
+        // by the OSRS effort of the source. Scythes come uncharged (charge with a vial of blood + blood runes); Saeldor and the halberd do not degrade here.
+        SARADOMINS_BLESSED_SWORD(M.SARADOMINS_BLESSED_SWORD, 6_000, "Saradomin's blessed sword"),
+        SARAS_BLESSED_SWORD_FULL(M.SARAS_BLESSED_SWORD_FULL, 6_000, "Sara's blessed sword (full)"),
+        GHRAZI_RAPIER(M.GHRAZI_RAPIER, 12_000, "Ghrazi rapier"),
+        HOLY_GHRAZI_RAPIER(M.HOLY_GHRAZI_RAPIER, 12_500, "Holy ghrazi rapier"),
+        SCYTHE_OF_VITUR(M.SCYTHE_OF_VITUR_UNCHARGED, 20_000, "Scythe of vitur"),
+        HOLY_SCYTHE_OF_VITUR(M.HOLY_SCYTHE_OF_VITUR_UNCHARGED, 20_500, "Holy scythe of vitur"),
+        SANGUINE_SCYTHE_OF_VITUR(M.SANGUINE_SCYTHE_OF_VITUR_UNCHARGED, 21_000, "Sanguine scythe of vitur"),
+        BLADE_OF_SAELDOR(M.BLADE_OF_SAELDOR, 8_000, "Blade of saeldor"),
+        BLADE_OF_SAELDOR_C1(M.BLADE_OF_SAELDOR_C[0], 8_500, "Blade of saeldor (c)"),
+        BLADE_OF_SAELDOR_C2(M.BLADE_OF_SAELDOR_C[1], 8_500, "Blade of saeldor (c) Ithell"),
+        BLADE_OF_SAELDOR_C3(M.BLADE_OF_SAELDOR_C[2], 8_500, "Blade of saeldor (c) Iorwerth"),
+        BLADE_OF_SAELDOR_C4(M.BLADE_OF_SAELDOR_C[3], 8_500, "Blade of saeldor (c) Trahaearn"),
+        BLADE_OF_SAELDOR_C5(M.BLADE_OF_SAELDOR_C[4], 8_500, "Blade of saeldor (c) Cadarn"),
+        BLADE_OF_SAELDOR_C6(M.BLADE_OF_SAELDOR_C[5], 8_500, "Blade of saeldor (c) Crwys"),
+        BLADE_OF_SAELDOR_C7(M.BLADE_OF_SAELDOR_C[6], 8_500, "Blade of saeldor (c) Meilyr"),
+        BLADE_OF_SAELDOR_C8(M.BLADE_OF_SAELDOR_C[7], 8_500, "Blade of saeldor (c) Amlodd"),
+        ABYSSAL_BLUDGEON(M.ABYSSAL_BLUDGEON, 5_000, "Abyssal bludgeon"),
+        ZAMORAKIAN_HASTA(M.ZAMORAKIAN_HASTA, 3_000, "Zamorakian hasta"),
+        DRAGON_HASTA(M.DRAGON_HASTA, 4_000, "Dragon hasta"),
+        DRAGON_HASTA_P(M.DRAGON_HASTA_P, 4_000, "Dragon hasta(p)"),
+        DRAGON_HASTA_P_PLUS(M.DRAGON_HASTA_P_PLUS, 4_000, "Dragon hasta(p+)"),
+        DRAGON_HASTA_P_PLUS_PLUS(M.DRAGON_HASTA_P_PLUS_PLUS, 4_000, "Dragon hasta(p++)"),
+        DRAGON_HASTA_KP(M.DRAGON_HASTA_KP, 4_500, "Dragon hasta(kp)"),
+        DRAGON_SWORD(M.DRAGON_SWORD, 2_500, "Dragon sword"),
+        GRANITE_HAMMER(M.GRANITE_HAMMER, 2_000, "Granite hammer"),
+        GRANITE_LONGSWORD(M.GRANITE_LONGSWORD, 1_500, "Granite longsword"),
+        CRYSTAL_HALBERD(M.CRYSTAL_HALBERD, 5_000, "Crystal halberd"),
+        SOULREAPER_AXE(M.SOULREAPER_AXE, 10_000, "Soulreaper axe"),
+        VESTAS_BLIGHTED_LONGSWORD(M.VESTAS_BLIGHTED_LONGSWORD, 6_000, "Vesta's blighted longsword"),
+        LEAF_BLADED_BATTLEAXE(M.LEAF_BLADED_BATTLEAXE, 2_000, "Leaf-bladed battleaxe"),
+        ARKAN_BLADE(M.ARKAN_BLADE, 3_000, "Arkan blade"),
+        EARTHBOUND_TECPATL(M.EARTHBOUND_TECPATL, 2_000, "Earthbound tecpatl"),
+        INFERNAL_TECPATL(M.INFERNAL_TECPATL, 8_000, "Infernal tecpatl"),
+        GLACIAL_TEMOTLI(M.GLACIAL_TEMOTLI, 2_000, "Glacial temotli"),
+        SULPHUR_BLADES(M.SULPHUR_BLADES, 2_500, "Sulphur blades"),
+        SUNLIGHT_SPEAR(M.SUNLIGHT_SPEAR, 6_000, "Sunlight spear"),
+        SUNSPEAR(M.SUNSPEAR, 6_000, "Sunspear"),
     }
 
     /**
