@@ -44,13 +44,29 @@ object FlagEightFloorFlickerTool {
         return t.overlayShape == 0 || t.underlayId != 0
     }
 
-    /** Local (x, z) of every level-0 floor hidden under a level-1 flag-8 floor. */
+    /**
+     * Both tiles paint only their underlay part of the same shape (hidden overlay, same shape and rotation, both with an underlay):
+     * the lower one paints exactly the area the upper one paints (the ToA dune edges), so it is never seen in OSRS either.
+     */
+    fun sameMaskedShape(upper: Rev667Tile, lower: Rev667Tile, hidden: Set<Int>): Boolean =
+        upper.underlayId != 0 && lower.underlayId != 0 && overlayId(upper) in hidden && overlayId(lower) in hidden &&
+            upper.overlayShape == lower.overlayShape && upper.overlayRotation == lower.overlayRotation
+
+    /**
+     * The level-1 tile sits exactly on the level below: explicit height byte 0 or 1 (client Class306: 1 -> 0, level n =
+     * level n-1 - byte*32). No height byte = 960 units higher: no z-fight, and a raised floor can be seen from the side.
+     */
+    fun sameHeightAsBelow(t: Rev667Tile): Boolean = t.height == 0 || t.height == 1
+
+    /** Local (x, z) of every level-0 floor hidden under a level-1 flag-8 floor at the same height (the z-fight). */
     fun plan(map: Rev667TileMap, hidden: Set<Int>): List<Pair<Int, Int>> {
         val out = ArrayList<Pair<Int, Int>>()
         for (x in 0 until 64) for (z in 0 until 64) {
             val upper = map.tiles[1][x][z]
-            if (upper.flags and DRAW_ON_LEVEL_0 == 0 || !coversWholeTile(upper, hidden)) continue
-            if (drawsSomething(map.tiles[0][x][z], hidden)) out += x to z
+            if (upper.flags and DRAW_ON_LEVEL_0 == 0 || !sameHeightAsBelow(upper)) continue
+            val lower = map.tiles[0][x][z]
+            if (!drawsSomething(lower, hidden)) continue
+            if (coversWholeTile(upper, hidden) || sameMaskedShape(upper, lower, hidden)) out += x to z
         }
         return out
     }
