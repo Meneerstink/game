@@ -230,7 +230,7 @@ fun wrapQuestFinishLines(rewards: List<String>, width: (String) -> Int): List<St
 fun Player.buildQuestFinish(
     quest: Quest,
     item: Int,
-    vararg rewardLines: String,
+    vararg rewards: String,
 ) {
     setComponentText(interfaceId = 277, component = 4, "You have completed ${quest.name}!")
     setComponentItem(interfaceId = 277, component = 5, item = item, amountOrZoom = 1)
@@ -246,12 +246,12 @@ fun Player.buildQuestFinish(
     // QUEST-BELONING-TEKST-1712: a reward line wider than its 213 px slot (Scorpion Catcher "Thormac can enchant battlestaves for
     // 40,000 coins") was drawn centred past the slot, half under the quest item on the left. Long lines wrap over two slots,
     // the way OSRS writes such rewards as two short lines on its quest scroll.
-    val rewards = wrapQuestFinishLines(rewardLines.toList()) { gg.rsmod.plugins.content.quests.tab.N108Ui.textWidth(world, QUEST_FINISH_FONT, it) }
-    val shown = if (rewards.size > QUEST_FINISH_REWARD_SLOTS) QUEST_FINISH_REWARD_SLOTS - 1 else rewards.size
-    rewards.take(shown).forEachIndexed { index, string ->
+    val lines = wrapQuestFinishLines(rewards.toList()) { gg.rsmod.plugins.content.quests.tab.N108Ui.textWidth(world, QUEST_FINISH_FONT, it) }
+    val shown = if (lines.size > QUEST_FINISH_REWARD_SLOTS) QUEST_FINISH_REWARD_SLOTS - 1 else lines.size
+    lines.take(shown).forEachIndexed { index, string ->
         setComponentText(interfaceId = 277, component = QUEST_FINISH_REWARD_FIRST + index, text = string)
     }
-    val overflow = rewards.drop(shown)
+    val overflow = lines.drop(shown)
     if (overflow.isNotEmpty()) {
         setComponentText(
             interfaceId = 277,
