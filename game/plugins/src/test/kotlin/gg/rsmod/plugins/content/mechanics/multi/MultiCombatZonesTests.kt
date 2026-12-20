@@ -8,6 +8,7 @@ import io.mockk.mockk
 import kotlin.test.assertEquals
 import gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach
 import gg.rsmod.plugins.api.ext.isMulti
+import gg.rsmod.util.ServerProperties
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -65,6 +66,33 @@ class MultiCombatZonesTests {
         assertTrue(MultiCombatZones.contains(3331, 3902), "Fountain of Rune breach site")
         assertFalse(MultiCombatZones.contains(3052, 3767), "Forgotten Cemetery breach site is single")
         assertFalse(MultiCombatZones.covers(2900, 5300), "God Wars is not on the surface map")
+    }
+
+    @Test
+    fun `underground multiway chunks use the configured server hashes`() {
+        val areas = root.resolve("areas")
+        MultiCombatZones.load(areas.resolve("dmm-multicombat-zones.json").toFile())
+        val world = mockk<World>(relaxed = true)
+        val config = MultiService()
+        config.init(mockk(relaxed = true), world, ServerProperties().loadMap(mapOf(
+            "areas" to areas.resolve("multi.yml").toString()
+        )))
+        every { world.instanceAllocator.getMap(any()) } returns null
+        every { world.getMultiCombatRegions() } returns config.multiRegions.toSet()
+        every { world.getMultiCombatChunks() } returns config.multiChunks.toSet()
+
+        assertTrue(Tile(3220, 9887).isMulti(world), "Varrock Sewers")
+        assertTrue(Tile(3181, 4634).isMulti(world), "Tarn's Lair")
+        assertTrue(Tile(2638, 9906).isMulti(world), "Temple of Ikov")
+        assertTrue(Tile(2918, 4441).isMulti(world), "Dagannoth Kings arena, region 11589")
+        assertTrue(Tile(2986, 4383, 2).isMulti(world), "Corporeal Beast's lair")
+
+        assertFalse(Tile(3052, 3767).isMulti(world), "Forgotten Cemetery uses the surface map")
+        assertFalse(Tile(3198, 10134).isMulti(world), "Revenant Caves are singles-plus")
+        assertFalse(Tile(2538, 4716).isMulti(world), "Mage Arena bank stays single")
+        assertFalse(Tile(2906, 4383, 2).isMulti(world), "Region 11588 is part of the 667 Corp cave")
+        assertFalse(Tile(1664, 10048).isMulti(world), "Unimported Catacombs")
+        assertFalse(Tile(3370, 10139).isMulti(world), "Unimported Wilderness Slayer Cave")
     }
 
     /** MULTI-GEBIEDEN 24-11: the low-z dungeons follow multi.yml, the whole surface map stays covered. */
