@@ -100,6 +100,21 @@ class CastleWarsLobbyTests {
     }
 
     @Test
+    fun `CW-HUD-TIJD-1712 the game clock drops one minute per minute tick, never more`() {
+        assertEquals(100, CastleWarsRound.TICKS_PER_MINUTE, "1 game minute = 100 ticks of 600 ms (OSRS counts down per minute)")
+        val sara = player("sara")
+        val zam = player("zam")
+        CastleWarsHandler.joinPortal(sara, CastleWarsTeam.SARADOMIN)
+        CastleWarsHandler.joinPortal(zam, CastleWarsTeam.ZAMORAK)
+        repeat(CastleWarsRound.LOBBY_MINUTES) { CastleWarsHandler.tickMinute(world) }
+        assertTrue(CastleWarsRound.matchRunning)
+        for (expected in CastleWarsRound.MATCH_MINUTES - 1 downTo CastleWarsRound.MATCH_MINUTES - 10) {
+            CastleWarsHandler.tickMinute(world)
+            assertEquals(expected, CastleWarsRound.minutesLeft, "one tick = one minute off the HUD clock")
+        }
+    }
+
+    @Test
     fun `a waiting player who teleports out loses the colours where he is`() {
         val sara = player("sara")
         CastleWarsHandler.joinPortal(sara, CastleWarsTeam.SARADOMIN)
