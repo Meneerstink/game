@@ -20,7 +20,8 @@ class PohObjectRouteTests {
     private val routes: Map<Int, Map<String, String>> =
         mapOf(
             13199 to mapOf("pray" to "player_house.plugin.kts"),
-            13629 to mapOf("enter" to "player_house.plugin.kts"),
+            // SPELER-20261220-7: VarrockPortalToggleTool adds op2 "Toggle" (bound as option 2 in player_house.plugin.kts).
+            13629 to mapOf("enter" to "player_house.plugin.kts", "toggle" to "player_house.plugin.kts"),
             13631 to mapOf("enter" to "player_house.plugin.kts"),
             13632 to mapOf("enter" to "player_house.plugin.kts"),
             13405 to mapOf("enter" to "player_house.plugin.kts"),

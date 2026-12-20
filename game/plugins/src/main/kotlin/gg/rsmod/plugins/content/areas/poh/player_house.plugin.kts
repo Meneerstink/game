@@ -171,8 +171,16 @@ mapOf(
     on_obj_option(obj = portal, option = "enter") {
         // POH-PORTAAL-DIRECT (owner 28-11 14:5x 'Zoals OSRS: meteen weg', replaces his 2026-09-19 choice menu): Enter takes the
         // player straight to the portal's city; every other teleport stays on the Portal Nexus (PohTeleportUi.openNexus).
-        player.canTeleport(TeleportType.MODERN) { player.moveTo(gg.rsmod.game.model.collision.Landing.pick(player.world.collision, spell.endArea)) }
+        // SPELER-20261220-7 (OSRS Wiki 'Varrock Portal': "can be toggled to teleport to the Grand Exchange instead" once the medium
+        // Varrock Diary is done; the Toggle option sets the default for the portal AND the Varrock Teleport): same choice as the spell.
+        val area = if (spell == TeleportSpell.VARROCK && gg.rsmod.plugins.content.diaries.DiaryItems.varrockToGe(player)) PohPortals.GE_AREA else spell.endArea
+        player.canTeleport(TeleportType.MODERN) { player.moveTo(gg.rsmod.game.model.collision.Landing.pick(player.world.collision, area)) }
     }
+}
+
+// SPELER-20261220-7: the Varrock Portal's "Toggle" (op 2, added by VarrockPortalToggleTool), OSRS: Varrock Square <-> Grand Exchange.
+on_obj_option(obj = PlayerHouse.VARROCK_PORTAL, option = 2) {
+    PohPortals.toggleVarrock(player)
 }
 
 // Combat dummy and demon butler: appear once the owner is inside (see PlayerHouse.DUMMY_SPAWN_TIMER).
