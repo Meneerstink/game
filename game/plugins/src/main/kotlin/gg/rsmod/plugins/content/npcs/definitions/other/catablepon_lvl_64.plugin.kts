@@ -36,7 +36,7 @@ val catablepon =
             obj(Items.CLUE_SCROLL_MEDIUM, quantity = 1, slots = 2)
             obj(Items.COAL_NOTED, quantityRange = 3..7, slots = 2)
             obj(Items.TOP_OF_SCEPTRE, quantity = 1, slots = 2)
-            obj(Items.STARVED_ANCIENT_EFFIGY, quantity = 1, slots = 1)
+            nothing(slots = 1) // was Starved ancient effigy (667, geen OSRS): weg, eigenaar 20-12 SPELER-20261219-9
             obj(Items.RUNE_ESSENCE_NOTED, quantity = 30, slots = 25)
             table(Seeds.allotmentSeedTable, slots = 10)
             table(Herbs.minorHerbTable, slots = 10)

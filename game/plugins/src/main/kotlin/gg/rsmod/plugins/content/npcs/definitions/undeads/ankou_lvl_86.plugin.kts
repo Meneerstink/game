@@ -37,7 +37,7 @@ val ankou =
             obj(Items.WEAPON_POISON, quantity = 1, slots = 9)
             obj(Items.MITHRIL_ORE_NOTED, quantityRange = 3..7, slots = 9)
             obj(Items.FIRE_TALISMAN, quantity = 1, slots = 2)
-            obj(Items.STARVED_ANCIENT_EFFIGY, quantity = 1, slots = 2)
+            nothing(slots = 2) // was Starved ancient effigy (667, geen OSRS): weg, eigenaar 20-12 SPELER-20261219-9
             obj(Items.CLUE_SCROLL_HARD, quantity = 1, slots = 1)
             table(Seeds.uncommonSeedTable, slots = 3)
             table(Herbs.minorHerbTable, slots = 8)
