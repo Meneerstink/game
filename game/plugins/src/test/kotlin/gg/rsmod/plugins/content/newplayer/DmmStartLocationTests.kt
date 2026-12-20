@@ -71,7 +71,7 @@ class DmmStartLocationTests {
             // STARTPLEK-TEKST-WIT-1812: OSRS player_design_button_draw draws the label white with a shadow; Kourend stays grey.
             val label = comps.single { it.id == tool.labelOf(tool.button(i)) }
             assertEquals(if (tool.LABELS[i].startsWith("Kourend")) 0x9F9F9F else 0xFFFFFF, label.colour, "colour of ${tool.LABELS[i]}")
-            assertTrue(label.shadow, "shadow on ${tool.LABELS[i]}")
+            assertTrue(label.textShadow, "shadow on ${tool.LABELS[i]}")
             // STARTPLEK-KOUREND-CHAT-1812: Kourend too has its op, so the click reaches the server.
             assertEquals(listOf(tool.LABELS[i]), b.ops, "ops of ${tool.LABELS[i]}")
         }
