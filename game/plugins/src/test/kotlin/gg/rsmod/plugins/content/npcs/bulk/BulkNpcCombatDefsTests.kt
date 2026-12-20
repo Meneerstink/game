@@ -47,6 +47,16 @@ class BulkNpcCombatDefsTests {
     }
 
     @Test
+    fun `Ape Atoll monkey guards and the other OSRS-aggressive npcs hunt players`() {
+        // SPELER-20261219-11: Monkey Guard 167 (Darkan combatdefs monkey_guard_(167) AGGRESSIVE radius 4, Void ape_atoll.npcs.toml
+        // hunt_mode cowardly); Phrin/Asyn Shadow and Desert Lizard are aggressive in osrsreboxed-db monsters-complete.json.
+        val defs = BulkNpcCombatDefs.load(definitions, TABLE).defs
+        for (id in listOf(1455, 1456, 1457, 1458, 1459, 1460, 1243, 1247, 2804, 2805, 2806)) {
+            assertTrue(defs.getValue(id).aggressiveRadius > 0, "npc $id must be aggressive")
+        }
+    }
+
+    @Test
     fun `sourced rows reproduce the donor max hit through this codebase's melee formula`() {
         // Fire giant (110): OSRS/2007 stats hp 111, str 65, max hit 11; Matrix anims 4652/4651/4653.
         val def = BulkNpcCombatDefs.load(definitions, TABLE).defs.getValue(110)
