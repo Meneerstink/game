@@ -27,6 +27,9 @@ SpecialAttacks.registerInstant(100, Items.ENHANCED_EXCALIBUR) { p ->
     val boost = (p.skills.getMaxLevel(Skills.DEFENCE) * 0.15).toInt()
     p.skills.alterCurrentLevel(Skills.DEFENCE, boost, capValue = boost)
     p.world.queue {
+        // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle: this wait
+        // only uses up that cycle, so every pulse is 4 ticks apart from the special on (the first came after 3).
+        wait(1)
         repeat(10) {
             wait(4)
             if (p.isDead() || !p.isOnline) return@queue

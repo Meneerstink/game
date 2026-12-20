@@ -311595,3 +311595,2976 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25923
+  name: "Intricate decorative sword (l)"
+  examine: "A very decorative sword."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 862
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 20
+    attack_slash: 29
+    attack_crush: -2
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 3
+    defence_crush: 2
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 31
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25924
+  name: "Intricate decorative sword (l) (broken)"
+  examine: "A broken intricate decorative sword."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25925
+  name: "Intricate decorative sword (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25926
+  name: "Intricate decorative platebody (l)"
+  examine: "It's an Intricate decorative platebody."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 863
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -30
+    attack_ranged: -10
+    defence_stab: 65
+    defence_slash: 63
+    defence_crush: 55
+    defence_magic: -6
+    defence_ranged: 63
+    summoning: 30
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 2
+    absorb_magic: 0
+    absorb_ranged: 4
+- id: 25927
+  name: "Intricate decorative platebody (l) (broken)"
+  examine: "A broken intricate decorative platebody."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25928
+  name: "Intricate decorative platebody (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25929
+  name: "Intricate decorative platelegs (l)"
+  examine: "It's an Intricate decorative platelegs."
+  tradeable: false
+  weight: 7.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 864
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -21
+    attack_ranged: -7
+    defence_stab: 33
+    defence_slash: 31
+    defence_crush: 29
+    defence_magic: -4
+    defence_ranged: 31
+    summoning: 10
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 1
+    absorb_magic: 0
+    absorb_ranged: 3
+- id: 25930
+  name: "Intricate decorative platelegs (l) (broken)"
+  examine: "A broken intricate decorative platelegs."
+  tradeable: false
+  weight: 7.0
+  equipment: null
+- id: 25931
+  name: "Intricate decorative platelegs (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 7.0
+  equipment: null
+- id: 25932
+  name: "Intricate decorative helm (l)"
+  examine: "A very decorative helm."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 865
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 14
+    defence_slash: 15
+    defence_crush: 13
+    defence_magic: -1
+    defence_ranged: 14
+    summoning: 6
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25933
+  name: "Intricate decorative helm (l) (broken)"
+  examine: "A broken intricate decorative helm."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25934
+  name: "Intricate decorative helm (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25935
+  name: "Intricate decorative shield (l)"
+  examine: "A very decorative shield."
+  tradeable: false
+  weight: 4.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 866
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -8
+    attack_ranged: -2
+    defence_stab: 27
+    defence_slash: 31
+    defence_crush: 29
+    defence_magic: -1
+    defence_ranged: 29
+    summoning: 30
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
+    absorb_melee: 3
+    absorb_magic: 0
+    absorb_ranged: 6
+- id: 25936
+  name: "Intricate decorative shield (l) (broken)"
+  examine: "A broken intricate decorative shield."
+  tradeable: false
+  weight: 4.0
+  equipment: null
+- id: 25937
+  name: "Intricate decorative shield (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 4.0
+  equipment: null
+- id: 25938
+  name: "Guthix halo (l)"
+  examine: "Halo with the protection of Guthix."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 4767
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 11
+    defence_slash: 12
+    defence_crush: 10
+    defence_magic: 11
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25939
+  name: "Guthix halo (l) (broken)"
+  examine: "A broken guthix halo."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25940
+  name: "Guthix halo (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25941
+  name: "Saradomin halo (l)"
+  examine: "Halo with the protection of Saradomin."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 4768
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 11
+    defence_slash: 12
+    defence_crush: 10
+    defence_magic: 11
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25942
+  name: "Saradomin halo (l) (broken)"
+  examine: "A broken saradomin halo."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25943
+  name: "Saradomin halo (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25944
+  name: "Zamorak halo (l)"
+  examine: "Halo with the protection of Zamorak."
+  tradeable: false
+  weight: 0.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 4769
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 11
+    defence_slash: 12
+    defence_crush: 10
+    defence_magic: 11
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25945
+  name: "Zamorak halo (l) (broken)"
+  examine: "A broken zamorak halo."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25946
+  name: "Zamorak halo (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 25947
+  name: "Healer hat (l)"
+  examine: "A Penance Healer hat."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2176
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -5
+    attack_slash: -5
+    attack_crush: -5
+    attack_magic: 6
+    attack_ranged: -5
+    defence_stab: 6
+    defence_slash: 8
+    defence_crush: 10
+    defence_magic: 7
+    defence_ranged: 0
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 3
+    absorb_magic: 1
+    absorb_ranged: 0
+- id: 25948
+  name: "Healer hat (l) (broken)"
+  examine: "A broken healer hat."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25949
+  name: "Healer hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25950
+  name: "Fighter hat (l)"
+  examine: "A Penance Fighter hat."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2177
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 5
+    attack_slash: 5
+    attack_crush: 5
+    attack_magic: -7
+    attack_ranged: -7
+    defence_stab: 27
+    defence_slash: 29
+    defence_crush: 26
+    defence_magic: -3
+    defence_ranged: 28
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 1
+    absorb_magic: 0
+    absorb_ranged: 3
+- id: 25951
+  name: "Fighter hat (l) (broken)"
+  examine: "A broken fighter hat."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25952
+  name: "Fighter hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25953
+  name: "Runner hat (l)"
+  examine: "A Penance Runner hat."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2178
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 1
+    defence_ranged: 30
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 1
+    absorb_magic: 0
+    absorb_ranged: 3
+- id: 25954
+  name: "Runner hat (l) (broken)"
+  examine: "A broken runner hat."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25955
+  name: "Runner hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 25956
+  name: "Ranger hat (l)"
+  examine: "A Penance ranger hat."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 2179
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -5
+    attack_slash: -5
+    attack_crush: -5
+    attack_magic: -5
+    attack_ranged: 6
+    defence_stab: 7
+    defence_slash: 10
+    defence_crush: 11
+    defence_magic: 5
+    defence_ranged: 8
+    summoning: 7
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 3
+    absorb_ranged: 1
+- id: 25957
+  name: "Ranger hat (l) (broken)"
+  examine: "A broken ranger hat."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25958
+  name: "Ranger hat (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 2.0
+  equipment: null
+- id: 25959
+  name: "Penance skirt (l)"
+  examine: "A skirt made from the skin of a Penance Ranger."
+  tradeable: false
+  weight: 3.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 2184
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -10
+    attack_ranged: 15
+    defence_stab: 26
+    defence_slash: 21
+    defence_crush: 28
+    defence_magic: 19
+    defence_ranged: 26
+    summoning: 15
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 4
+    absorb_ranged: 2
+- id: 25960
+  name: "Penance skirt (l) (broken)"
+  examine: "A broken penance skirt."
+  tradeable: false
+  weight: 3.0
+  equipment: null
+- id: 25961
+  name: "Penance skirt (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 3.0
+  equipment: null
+- id: 25962
+  name: "Fire max cape (l)"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 6689
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 1
+    attack_slash: 1
+    attack_crush: 1
+    attack_magic: 1
+    attack_ranged: 1
+    defence_stab: 11
+    defence_slash: 11
+    defence_crush: 11
+    defence_magic: 11
+    defence_ranged: 11
+    summoning: 0
+    melee_strength: 4
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 25963
+  name: "Fire max cape (l) (broken)"
+  examine: "A broken fire max cape."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25964
+  name: "Fire max cape (l) (mangled)"
+  examine: "It has been mangled. Perdu can repair it for 500,000 coins."
+  tradeable: false
+  weight: 0.453
+  equipment: null
+- id: 25965
+  name: "Jar of Sand"
+  examine: "It's just a jar of sand."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 25966
+  name: "Jar of Sand"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25967
+  name: "Jar of Spirits"
+  examine: "How does someone jar this?"
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 25968
+  name: "Jar of Spirits"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 25969
+  name: "Black slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7185
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25970
+  name: "Black slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7186
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25971
+  name: "Green slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7187
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25972
+  name: "Green slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7188
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25973
+  name: "Red slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7189
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25974
+  name: "Red slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7190
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25975
+  name: "Purple slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7191
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25976
+  name: "Purple slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7192
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25977
+  name: "Turquoise slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7193
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25978
+  name: "Turquoise slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7194
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25979
+  name: "Hydra slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7195
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25980
+  name: "Hydra slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7196
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25981
+  name: "Twisted slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7197
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25982
+  name: "Twisted slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7198
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25983
+  name: "Tztok slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7199
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25984
+  name: "Tztok slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7200
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25985
+  name: "Vampyric slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7201
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25986
+  name: "Vampyric slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7202
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25987
+  name: "Tzkal slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7203
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25988
+  name: "Tzkal slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7204
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25989
+  name: "Araxyte slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7205
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25990
+  name: "Araxyte slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7206
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25991
+  name: "Hooded slayer helmet"
+  examine: "Absolutely slaying."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7207
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25992
+  name: "Hooded slayer helmet (i)"
+  examine: "Absolutely slaying."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7208
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25993
+  name: "Oathplate slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7209
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25994
+  name: "Oathplate slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7210
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25995
+  name: "Radiant slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7211
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25996
+  name: "Radiant slayer helmet (i)"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7212
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25997
+  name: "Boots of stone"
+  examine: "A pair of heat resistant boots with rocky soles."
+  tradeable: true
+  weight: 3.175
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7213
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 1
+    defence_crush: 1
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 18, 'level': 44}]
+- id: 25998
+  name: "Boots of Brimstone"
+  examine: "A pair of heat resistant boots charged with the claw of the ferocious Drake."
+  tradeable: true
+  weight: 3.175
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7214
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 3
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 5
+    defence_stab: 10
+    defence_slash: 10
+    defence_crush: 10
+    defence_magic: 5
+    defence_ranged: 5
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}, {'skill': 6, 'level': 70}, {'skill': 18, 'level': 44}]
+- id: 25999
+  name: "Devout boots"
+  examine: "A pair of Devout Boots."
+  tradeable: true
+  weight: 0.5
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7215
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26000
+  name: "Guardian boots"
+  examine: "Some sturdy Bandos boots, made sturdier with the blackened tourmaline core of the Grotesque Guardians."
+  tradeable: true
+  weight: 7.0
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7216
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 32
+    defence_slash: 32
+    defence_crush: 32
+    defence_magic: -3
+    defence_ranged: 24
+    summoning: 0
+    melee_strength: 3
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26001
+  name: "Granite boots"
+  examine: "These will protect my feet, but are a bit heavy."
+  tradeable: true
+  weight: 2.721
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7217
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 15
+    defence_slash: 16
+    defence_crush: 17
+    defence_magic: 0
+    defence_ranged: 8
+    summoning: 0
+    melee_strength: 3
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
+- id: 26002
+  name: "Aranea boots"
+  examine: "Boots that are surrounded with spider folicles. Great web resistance!"
+  tradeable: true
+  weight: 1.0
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7218
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 5
+    attack_ranged: 6
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 4
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26004
+  name: "Soul cape"
+  examine: "A silky cape infused with the power of souls."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7219
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 8
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 5, 'level': 70}]
+- id: 26005
+  name: "Music cape"
+  examine: "The cape worn by music aficionados."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7220
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 0
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 9
+    defence_slash: 9
+    defence_crush: 9
+    defence_magic: 9
+    defence_ranged: 9
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26006
+  name: "Music hood"
+  examine: "Music cape hood."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7221
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26007
+  name: "Saradomin max cape"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7222
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 10
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 1
+    defence_crush: 2
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26008
+  name: "Saradomin max hood"
+  examine: "The hood worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7223
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26009
+  name: "Zamorak max cape"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7224
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 10
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 1
+    defence_crush: 2
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26010
+  name: "Zamorak max hood"
+  examine: "The hood worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7225
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26011
+  name: "Guthix max cape"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7226
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 10
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 1
+    defence_crush: 2
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26012
+  name: "Guthix max hood"
+  examine: "The hood worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7227
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26013
+  name: "Ardougne max cape"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7228
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 6
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 6
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 6
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 6
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26014
+  name: "Ardougne max hood"
+  examine: "The hood worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7229
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26015
+  name: "Mythical max cape"
+  examine: "The cape worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7230
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 6
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 8
+    defence_slash: 8
+    defence_crush: 8
+    defence_magic: 8
+    defence_ranged: 8
+    summoning: 0
+    melee_strength: 1
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26016
+  name: "Mythical max hood"
+  examine: "The hood worn by only the most experienced players."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    skill_reqs: [{'skill': 0, 'level': 99}, {'skill': 1, 'level': 99}, {'skill': 2, 'level': 99}, {'skill': 3, 'level': 99}, {'skill': 4, 'level': 99}, {'skill': 5, 'level': 99}, {'skill': 6, 'level': 99}, {'skill': 7, 'level': 99}, {'skill': 8, 'level': 99}, {'skill': 9, 'level': 99}, {'skill': 10, 'level': 99}, {'skill': 11, 'level': 99}, {'skill': 12, 'level': 99}, {'skill': 13, 'level': 99}, {'skill': 14, 'level': 99}, {'skill': 15, 'level': 99}, {'skill': 16, 'level': 99}, {'skill': 17, 'level': 99}, {'skill': 18, 'level': 99}, {'skill': 19, 'level': 99}, {'skill': 20, 'level': 99}, {'skill': 21, 'level': 99}, {'skill': 22, 'level': 99}, {'skill': 23, 'level': 99}]
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7231
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26017
+  name: "Mythical cape"
+  examine: "The cape worn by members of the Myths' Guild."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7232
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 6
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 8
+    defence_slash: 8
+    defence_crush: 8
+    defence_magic: 8
+    defence_ranged: 8
+    summoning: 0
+    melee_strength: 1
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26018
+  name: "Virtus mask"
+  examine: "An ancient mage's mask."
+  tradeable: true
+  weight: 1.206
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7233
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 8
+    attack_ranged: -3
+    defence_stab: 15
+    defence_slash: 14
+    defence_crush: 16
+    defence_magic: 6
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 2.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26019
+  name: "Virtus robe top"
+  examine: "An ancient mage's robe top."
+  tradeable: true
+  weight: 2.895
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7234
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 35
+    attack_ranged: -11
+    defence_stab: 47
+    defence_slash: 36
+    defence_crush: 56
+    defence_magic: 31
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 2.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26020
+  name: "Virtus robe bottom"
+  examine: "An ancient mage's robe bottom."
+  tradeable: true
+  weight: 3.79
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7235
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 26
+    attack_ranged: -9
+    defence_stab: 31
+    defence_slash: 28
+    defence_crush: 34
+    defence_magic: 22
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 2.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26021
+  name: "Eye of Ayak"
+  examine: "This staff is imbued with demonic power."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7236
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 3
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 30
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 5
+    defence_crush: 5
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 83}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26022
+  name: "Eye of Ayak (uncharged)"
+  examine: "This staff is imbued with demonic power. It is currently uncharged."
+  tradeable: true
+  weight: 2.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7237
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 3
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 30
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 5
+    defence_crush: 5
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 83}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26023
+  name: "Holy sanguinesti staff"
+  examine: "A sacred staff imbued with the might of Saradomin to smite his foes."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7238
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: -4
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 82}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26024
+  name: "Holy sanguinesti staff (uncharged)"
+  examine: "A sacred staff imbued with the might of Saradomin to smite his foes. It is currently uncharged."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7239
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: -4
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 82}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26025
+  name: "Dinh's blazing bulwark"
+  examine: "Hot to the touch."
+  tradeable: false
+  weight: 30.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7240
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 29
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 124
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 106
+    defence_slash: 109
+    defence_crush: 109
+    defence_magic: -10
+    defence_ranged: 148
+    summoning: 0
+    melee_strength: 38
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2504
+    skill_reqs: [{'skill': 0, 'level': 75}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26026
+  name: "Ghommal's avernic defender 5"
+  examine: "A defensive weapon with sublime ornamentation."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7241
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 30
+    attack_slash: 29
+    attack_crush: 28
+    attack_magic: -5
+    attack_ranged: -4
+    defence_stab: 30
+    defence_slash: 29
+    defence_crush: 28
+    defence_magic: -5
+    defence_ranged: -4
+    summoning: 0
+    melee_strength: 8
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 1, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26027
+  name: "Ghommal's avernic defender 6"
+  examine: "A defensive weapon with prestigious ornamentation."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7242
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 30
+    attack_slash: 29
+    attack_crush: 28
+    attack_magic: -5
+    attack_ranged: -4
+    defence_stab: 30
+    defence_slash: 29
+    defence_crush: 28
+    defence_magic: -5
+    defence_ranged: -4
+    summoning: 0
+    melee_strength: 8
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 1, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26028
+  name: "Green d'hide shield"
+  examine: "A solid maple shield covered in green dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7243
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 4
+    defence_stab: 14
+    defence_slash: 12
+    defence_crush: 11
+    defence_magic: 9
+    defence_ranged: 11
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}, {'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26029
+  name: "Blue d'hide shield"
+  examine: "A solid yew shield covered in blue dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7244
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 5
+    defence_stab: 16
+    defence_slash: 14
+    defence_crush: 12
+    defence_magic: 12
+    defence_ranged: 12
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26030
+  name: "Red d'hide shield"
+  examine: "A solid magic wood shield covered in red dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7245
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 6
+    defence_stab: 18
+    defence_slash: 16
+    defence_crush: 14
+    defence_magic: 13
+    defence_ranged: 13
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26031
+  name: "Black d'hide shield"
+  examine: "A solid redwood shield covered in black dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7246
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 7
+    defence_stab: 21
+    defence_slash: 18
+    defence_crush: 16
+    defence_magic: 15
+    defence_ranged: 14
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26032
+  name: "Justiciar faceguard"
+  examine: "A helm that once belonged to a Justiciar, a loyal zealot of Saradomin."
+  tradeable: true
+  weight: 2.721
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7247
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 60
+    defence_slash: 63
+    defence_crush: 59
+    defence_magic: -6
+    defence_ranged: 67
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26033
+  name: "Justiciar chestguard"
+  examine: "A Justiciar's chestguard. They once roamed the land casting judgements on wrongdoers, their decisions were never questioned."
+  tradeable: true
+  weight: 9.979
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7248
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -40
+    attack_ranged: -20
+    defence_stab: 132
+    defence_slash: 130
+    defence_crush: 117
+    defence_magic: -16
+    defence_ranged: 142
+    summoning: 0
+    melee_strength: 0
+    prayer: 4
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26034
+  name: "Justiciar legguards"
+  examine: "A Justiciar's platelegs. Their once bright colours have since faded."
+  tradeable: true
+  weight: 9.071
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7249
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -31
+    attack_ranged: -17
+    defence_stab: 95
+    defence_slash: 92
+    defence_crush: 93
+    defence_magic: -14
+    defence_ranged: 102
+    summoning: 0
+    melee_strength: 0
+    prayer: 4
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26035
+  name: "Xerician hat"
+  examine: "The forgotten magicks of Xeric imbue this garment with a little power."
+  tradeable: true
+  weight: 0.2
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7250
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 3
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 20}, {'skill': 1, 'level': 10}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26036
+  name: "Xerician top"
+  examine: "The forgotten magicks of Xeric imbue this garment with a little power."
+  tradeable: true
+  weight: 0.2
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7251
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 6
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 20}, {'skill': 1, 'level': 10}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26037
+  name: "Xerician robe"
+  examine: "The forgotten magicks of Xeric imbue this garment with a little power."
+  tradeable: true
+  weight: 0.18
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7252
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 4
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 7
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 20}, {'skill': 1, 'level': 10}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

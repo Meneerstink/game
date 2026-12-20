@@ -792,9 +792,10 @@ object Pets {
             return
         }
         val npc = current(player) ?: return
-        if (PetPlaces.hiddenArea(player) != null) {
+        val area = PetPlaces.hiddenArea(player)
+        if (area != null) {
             hide(player)
-            player.message(PetPlaces.MSG_HIDDEN)
+            player.message(area.hideMessage)
             return
         }
         // A pet brought along after its owner TELEPORTED is heard arriving (N298) - not on the catch-up a walking pet gets every

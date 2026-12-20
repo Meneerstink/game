@@ -22,7 +22,8 @@ object DinhsBulwark {
 
     fun wields(p: Player): Boolean {
         val id = p.getEquipment(EquipmentType.WEAPON)?.id ?: return false
-        return id == CoxLootItems.local(OSRS)
+        // OSRS-ONTBREKEND-2012/04: Dinh's blazing bulwark is the same weapon.
+        return id == CoxLootItems.local(OSRS) || id == gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BLAZING_BULWARK
     }
 
     fun blocking(p: Player): Boolean = wields(p) && runCatching { CombatConfigs.getAttackStyle(p) == WeaponStyle.DEFENSIVE }.getOrDefault(false)

@@ -204,6 +204,29 @@ private const val QUEST_FINISH_REWARD_FIRST = 10
 private const val QUEST_FINISH_REWARD_LAST = 17
 private const val QUEST_FINISH_REWARD_SLOTS = QUEST_FINISH_REWARD_LAST - QUEST_FINISH_REWARD_FIRST + 1
 
+/** Interface 277 reward slots 10..17: x 162, width 213, font 495 (p12_full), centred, one line high (667 cache). */
+const val QUEST_FINISH_LINE_WIDTH = 213
+private const val QUEST_FINISH_FONT = "p12_full"
+
+/** Every reward line that is wider than [QUEST_FINISH_LINE_WIDTH] word-wrapped over as many slots as it needs. */
+fun wrapQuestFinishLines(rewards: List<String>, width: (String) -> Int): List<String> =
+    rewards.flatMap { line ->
+        if (width(line) <= QUEST_FINISH_LINE_WIDTH) return@flatMap listOf(line)
+        val out = mutableListOf<String>()
+        var current = ""
+        for (word in line.split(' ').filter { it.isNotEmpty() }) {
+            val next = if (current.isEmpty()) word else "$current $word"
+            if (current.isNotEmpty() && width(next) > QUEST_FINISH_LINE_WIDTH) {
+                out += current
+                current = word
+            } else {
+                current = next
+            }
+        }
+        if (current.isNotEmpty()) out += current
+        out
+    }
+
 fun Player.buildQuestFinish(
     quest: Quest,
     item: Int,
@@ -220,11 +243,15 @@ fun Player.buildQuestFinish(
     // 277 does not define - the client threw on the first missing component and dropped the connection. Never
     // address a component the interface does not have: show the first slots here and send the rest to the
     // chatbox, so any caller with any number of rewards is safe.
-    val shown = if (rewards.size > QUEST_FINISH_REWARD_SLOTS) QUEST_FINISH_REWARD_SLOTS - 1 else rewards.size
-    rewards.take(shown).forEachIndexed { index, string ->
+    // QUEST-BELONING-TEKST-1712: a reward line wider than its 213 px slot (Scorpion Catcher "Thormac can enchant battlestaves for
+    // 40,000 coins") was drawn centred past the slot, half under the quest item on the left. Long lines wrap over two slots,
+    // the way OSRS writes such rewards as two short lines on its quest scroll.
+    val lines = wrapQuestFinishLines(rewards.toList()) { gg.rsmod.plugins.content.quests.tab.N108Ui.textWidth(world, QUEST_FINISH_FONT, it) }
+    val shown = if (lines.size > QUEST_FINISH_REWARD_SLOTS) QUEST_FINISH_REWARD_SLOTS - 1 else lines.size
+    lines.take(shown).forEachIndexed { index, string ->
         setComponentText(interfaceId = 277, component = QUEST_FINISH_REWARD_FIRST + index, text = string)
     }
-    val overflow = rewards.drop(shown)
+    val overflow = lines.drop(shown)
     if (overflow.isNotEmpty()) {
         setComponentText(
             interfaceId = 277,

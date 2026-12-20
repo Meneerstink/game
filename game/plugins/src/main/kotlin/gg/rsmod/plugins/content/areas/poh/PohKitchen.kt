@@ -97,6 +97,14 @@ object PohKitchen {
         item: Int,
     ) {
         val cup = CUPS.firstOrNull { it.tea == item || it.milky == item }
+        // DUELARENA-CONTROLE/03: tea and beer are drinks too, so 'No Drinks' (and other activity rules) apply.
+        if ((cup != null || item in DRINKS) &&
+            gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
+                player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK,
+            )
+        ) {
+            return
+        }
         if (cup != null) {
             if (!replace(player, item, cup.empty)) return
             player.animate(829)

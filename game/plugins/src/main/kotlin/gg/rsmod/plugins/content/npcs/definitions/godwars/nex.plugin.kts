@@ -31,6 +31,11 @@ val drops =
             obj(Items.TORVA_FULL_HELM, slots = 10)
             obj(Items.TORVA_PLATEBODY, slots = 10)
             obj(Items.TORVA_PLATELEGS, slots = 10)
+            // OSRS-ONTBREKEND-2012/14a (owner 20-12: OSRS Virtus 'bij nex wordt gedropt'): OSRS has Virtus only from the DT2 bosses,
+            // which this server lacks; each piece drops here at the Torva rate (10 / 3,840 = 1/384), taken from the "nothing" tail.
+            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.MASK, slots = 10)
+            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_TOP, slots = 10)
+            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_BOTTOM, slots = 10)
             // Owner 2026-10-24 (N293): the Zaryte bow is gone from the game - no drop, no Drop Viewer line, no log slot.
             // Its 10 slots joined the unfilled tail, so every other row keeps its rate.
             // Owner 2026-10-24 (N269): the Zaryte crossbow drops whole, at the OSRS Nihil horn's 1/258 (15 / 3,840 = 1/256),
@@ -58,7 +63,7 @@ val drops =
             // rate - OpenRune _unknown_drop_rates.txt:281). Weight 300 = this table's other common supply rows, taken from the
             // "nothing" tail so every other row keeps its rate. 50 shards combine into one key (EcumenicalKey).
             obj(gg.rsmod.plugins.content.areas.godwars.EcumenicalKey.SHARD, quantityRange = 6..39, slots = 300)
-            nothing(185)
+            nothing(155)
         }
     }
 

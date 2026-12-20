@@ -111,6 +111,43 @@ object OsrsItemImportTool {
                 Spec(13108), Spec(13109), Spec(13110), Spec(13111),
                 Spec(11865), Spec(12017), Spec(12018), Spec(12785), Spec(20786), Spec(20787), Spec(20788), Spec(20789), Spec(20790),
             ),
+            // OSRS-ONTBREKEND-2012/09 (owner 20-12 'alle slayer helmets in kleur'): the 14 recoloured Slayer helmets and their (i) forms,
+            // per colour helmet then (i). Names verified in cache 2686 (RuneLite ItemID): black 19639/19641, green 19643/19645, red
+            // 19647/19649, purple 21264/21266, turquoise 21888/21890, hydra 23073/23075, twisted 24370/24444, tztok 25898/25900, vampyric
+            // 25904/25906, tzkal 25910/25912, araxyte 29816/29818, hooded 33066/33068, oathplate 33338/33439, radiant 33340/33445.
+            "slayer-colours" to listOf(
+                19639, 19641, 19643, 19645, 19647, 19649, 21264, 21266, 21888, 21890, 23073, 23075, 24370, 24444,
+                25898, 25900, 25904, 25906, 25910, 25912, 29816, 29818, 33066, 33068, 33338, 33439, 33340, 33445,
+            ).map { Spec(it) },
+            // OSRS-ONTBREKEND-2012/07 + 08 (owner 20-12 'van punt 7 willen we alle boots. van punt 8 willen we alle capes'): boots of
+            // stone 23037, brimstone 22951, devout 22954, guardian 21733, granite 21643, aranea 29806; mythical cape 21913, soul cape
+            // 25344, music cape 13221 + hood 13223, Saradomin/Zamorak/Guthix max cape + hood 13331-13336, Ardougne max cape 20760 +
+            // hood 20764, Mythical max cape 24855 + hood 24857 (RuneLite ItemID, names verified by the preflight).
+            "boots-capes" to listOf(
+                23037, 22951, 22954, 21733, 21643, 29806, 21913, 25344, 13221, 13223,
+                13331, 13332, 13333, 13334, 13335, 13336, 20760, 20764, 24855, 24857,
+            ).map { Spec(it) },
+            // 21913 above turned out to be the non-wearable Mythical cape (no equip slot; became 25997+6 = 26003, unused): the wearable
+            // one is 22114.
+            "boots-capes-fix" to listOf(Spec(22114)),
+            // OSRS-ONTBREKEND-2012/14a (owner 20-12 'optie 1': the 667 Virtus replaced by OSRS Virtus, dropped by Nex): Virtus mask 26241,
+            // robe top 26243, robe bottom 26245 (RuneLite ItemID VIRTUS_MASK / VIRTUS_ROBE_TOP / VIRTUS_ROBE_BOTTOM).
+            "virtus" to listOf(Spec(26241), Spec(26243), Spec(26245)),
+            // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
+            // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
+            // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).
+            // Ids: RuneLite ItemID (gameval for Eye of Ayak).
+            "punt-030405" to listOf(
+                31113, 31115, 25731, 25733, 28682, 27550, 27552, 22275, 22278, 22281, 22284, 22326, 22327, 22328, 13385, 13387, 13389,
+            ).map { Spec(it) },
+            // OSRS-ONTBREKEND-2012/01 (owner 20-12 'van punt 1 melee wapens willen we ze allemaal behalve ...'): the melee weapons, ids =
+            // RuneLite ItemID / cache 2686 names. 667 classes per OSRS Wiki combat style: 2h Sword = godsword set 7 (render 1579, audio
+            // 3846, SBS stands like a godsword), Stab Sword = sword set 5 (render 1381, audio 2500, as Belle's folly), Slash Sword = the
+            // scimitar/longsword set 6 (render 1582, audio 2500), Scythe = the 667 Scythe 1419 set 22 (render 1271), Spear = set 14
+            // (render 28, as Vesta's spear; the hastas are one-handed), Polearm = halberd set 15 (render 28), Axe = battleaxe set 2
+            // (Soulreaper is two-handed: render 1580 of Dharok's greataxe), Blunt / Bludgeon = hammer set 10 (Bludgeon render 27 of the
+            // Granite maul). Requirements = upstream 434-437; where upstream has none the Wiki's.
+            "punt-01-melee" to meleeBatch(),
             // PROJECT48 SIGILS S-K1 (SIGILS.tsv): alle 65 sigils, volgorde = tabel, per sigil attuned dan unattuned (21-11).
             "p48-sigils" to listOf(
                 Spec(25993), Spec(25994), Spec(26011), Spec(26012), Spec(26017), Spec(26018), Spec(26056), Spec(26057),
@@ -1172,6 +1209,9 @@ object OsrsItemImportTool {
             // Owner 2026-09-24 ("Importeer Adamant Seeds ... zorg voor correcte werking!"): OSRS Wiki "Adamant seeds" id 29458 -
             // options Plant/Drop, stackable, tradeable, not noteable; planting handled with the Mithril seeds in FlowerSeeds.
             "adamant-seeds" to listOf(Spec(29458)),
+            // KQ-PRINCESS-JAR-IMPORT (nachtrun 20-12): boss jars missing here - OSRS Wiki "Jar of sand" 12885 (Kalphite Queen 1/2,000) and
+            // "Jar of spirits" 25521 (Corporeal Beast 1/1,000); both tradeable, a note is taken when upstream has one (runelite gameval ItemID).
+            "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),
             // N522 bundle 3b: OSRS revenant drops that are missing here - OSRS Wiki ids Bracelet of ethereum 21816 / (uncharged) 21817,
@@ -1405,6 +1445,67 @@ object OsrsItemImportTool {
 
     /** Burning amulet worn menu (OSRS Wiki infobox worn options): the three Wilderness teleports, 667 worn options 528-530. */
     private fun burningAmuletWornOptions() = mapOf(528 to "Chaos Temple", 529 to "Bandit Camp", 530 to "Lava Maze")
+
+    /**
+     * OSRS-ONTBREKEND-2012/01 melee weapons (see the "punt-01-melee" comment for the class choice). [req] = attack level (skill 0) and,
+     * when set, the second requirement (skill, level) shown as 751/752. [special] adds the special bar (687).
+     */
+    private fun meleeSpec(
+        upstreamId: Int,
+        set: Int,
+        render: Int?,
+        audio: Int,
+        attack: Int?,
+        second: Pair<Int, Int>? = null,
+        special: Boolean = false,
+        worn: Map<Int, String> = emptyMap(),
+    ): Spec {
+        val params = linkedMapOf<Int, Int>()
+        render?.let { params[644] = it }
+        params[686] = set
+        if (special) params[687] = 1
+        attack?.let { params[749] = 0; params[750] = it }
+        second?.let { params[751] = it.first; params[752] = it.second }
+        return Spec(upstreamId, rev667Params = params, weaponType = set, attackAudio = audio, rev667StringParams = worn)
+    }
+
+    private fun meleeBatch(): List<Spec> {
+        val check = mapOf(528 to "Check")
+        val twoH = { id: Int, w: Map<Int, String> -> meleeSpec(id, 7, 1579, 3846, 75, special = true, worn = w) }
+        val stab = { id: Int, att: Int?, spec: Boolean -> meleeSpec(id, 5, 1381, 2500, att, special = spec) }
+        val slash = { id: Int, att: Int?, spec: Boolean, w: Map<Int, String> -> meleeSpec(id, 6, 1582, 2500, att, special = spec, worn = w) }
+        val scythe = { id: Int, w: Map<Int, String> -> meleeSpec(id, 22, 1271, -1, 80, 2 to 90, worn = w) }
+        val spear = { id: Int, att: Int? -> meleeSpec(id, 14, 28, -1, att, special = true) }
+        return listOf(
+            twoH(12808, emptyMap()), twoH(12809, check), // Sara's blessed sword (full), Saradomin's blessed sword
+            stab(22324, 80, false), stab(25734, 80, false), // Ghrazi rapier, Holy ghrazi rapier
+            scythe(22325, check), scythe(22486, emptyMap()), scythe(25736, check), scythe(25738, emptyMap()), // Scythe + Holy
+            scythe(25739, check), scythe(25741, emptyMap()), // Sanguine scythe of vitur (+ uncharged)
+            slash(23995, 80, false, check), slash(23997, 80, false, emptyMap()), // Blade of Saeldor, (inactive)
+            slash(24551, 80, false, emptyMap()), // Blade of Saeldor (c) and the seven clan colours
+            slash(25870, 80, false, emptyMap()), slash(25872, 80, false, emptyMap()), slash(25874, 80, false, emptyMap()),
+            slash(25876, 80, false, emptyMap()), slash(25878, 80, false, emptyMap()), slash(25880, 80, false, emptyMap()),
+            slash(25882, 80, false, emptyMap()),
+            meleeSpec(13263, 10, 27, -1, 70, 2 to 70, special = true), // Abyssal bludgeon (two-handed, Granite maul render)
+            spear(11889, 70), // Zamorakian hasta
+            spear(22731, 60), spear(22734, 60), spear(22737, 60), spear(22740, 60), spear(22743, 60), // Dragon hasta, (p), (p+), (p++), (kp)
+            stab(21009, 60, true), // Dragon sword
+            meleeSpec(21742, 10, null, 2504, 50, 2 to 50, special = true), // Granite hammer
+            meleeSpec(21646, 6, 1582, 2500, 50, 2 to 50), // Granite longsword
+            meleeSpec(23987, 15, 28, -1, 70, 16 to 50, special = true, worn = check), // Crystal halberd (70 Attack + 50 Agility)
+            meleeSpec(23989, 15, 28, -1, 70, 16 to 50), // Crystal halberd (inactive)
+            meleeSpec(28338, 2, 1580, -1, 80, 2 to 80, special = true), // Soulreaper axe (two-handed)
+            slash(24617, 78, true, emptyMap()), // Vesta's blighted longsword (Wiki: 78 Attack, as Vesta's longsword)
+            meleeSpec(20727, 2, null, -1, 65, 18 to 55), // Leaf-bladed battleaxe (65 Attack + 55 Slayer)
+            slash(30955, 60, true, emptyMap()), // Arkan blade
+            stab(30957, 55, false), // Earthbound tecpatl
+            stab(33243, 70, true), // Infernal tecpatl (league reward; Wiki: 70 Attack)
+            meleeSpec(29889, 10, null, -1, 55), // Glacial temotli (Blunt)
+            slash(29084, 55, false, emptyMap()), // Sulphur blades
+            meleeSpec(30369, 5, 28, -1, 70, special = true), // Sunlight spear (Wiki: Stab Sword styles; league reward, 70 Attack)
+            spear(33722, 50), // Sunspear
+        )
+    }
 
     /** 667 Staff of air 1381 class: render animation 28, staff style set 1, one Magic requirement shown client side. */
     private fun staffParams(requiredMagic: Int) = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to requiredMagic)

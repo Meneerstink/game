@@ -277,9 +277,9 @@ class MagicCombatFormulaTests {
             equipment[EquipmentType.GLOVES.id] = Item(Items.VOID_KNIGHT_GLOVES)
         }
         amulet?.let { equipment[EquipmentType.AMULET.id] = Item(it) }
-        if (virtusPieces >= 1) equipment[EquipmentType.HEAD.id] = Item(Items.VIRTUS_MASK)
-        if (virtusPieces >= 2) equipment[EquipmentType.CHEST.id] = Item(Items.VIRTUS_ROBE_TOP)
-        if (virtusPieces >= 3) equipment[EquipmentType.LEGS.id] = Item(Items.VIRTUS_ROBE_LEGS)
+        if (virtusPieces >= 1) equipment[EquipmentType.HEAD.id] = Item(gg.rsmod.plugins.content.items.osrs.VirtusRobes.MASK)
+        if (virtusPieces >= 2) equipment[EquipmentType.CHEST.id] = Item(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_TOP)
+        if (virtusPieces >= 3) equipment[EquipmentType.LEGS.id] = Item(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_BOTTOM)
         every { player.equipment } returns equipment
 
         if (prayer != null) {

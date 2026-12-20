@@ -85,7 +85,8 @@ object CityGuards {
      * East Ardougne 6579/11200 -> 14418/14419, Yanille 6580/11201 -> 14420/14421, Falador 6581/11202 ->
      * 14422/14423, Lumbridge 6583/11204 -> 14424/14425, Port Phasmatys 6698/11205 -> 14426/14427,
      * Sophanem 6699/11206 -> 14428/14429, Fremennik Isles 6700/11207 -> 14430/14431, Void Knights'
-     * Outpost 6701/11208 -> 14432/14433, Rellekka 6702/11209 -> 14434/14435.
+     * Outpost 6701/11208 -> 14432/14433, Rellekka 6702/11209 -> 14434/14435. Kourend Castle (DEADMAN_GUARD_ZEAH_VIS 3361 /
+     * _RANGE_VIS 11210, batch `deadman-guard-zeah`, DMM-ZEAH-WACHTERS-1712, 18-12) -> 15381/15382.
      */
     val VARIANTS: Map<String, Variant> =
         mapOf(
@@ -103,10 +104,10 @@ object CityGuards {
             "Neitiznot" to Variant(14430, 14431),
             "Void Knights' Outpost" to Variant(14432, 14433),
             "Rellekka" to Variant(14434, 14435),
+            "Kourend Castle" to Variant(15381, 15382),
         )
 
-    /** Tutorial Island has no guard in the wiki tables; a skulled intruder there gets the Lumbridge pair. So does Kourend
-     *  Castle until its own 'Kourend guard (Deadman Mode)' pair is imported (DMM-OSRS-GELIJK/52, 17-12). */
+    /** Tutorial Island has no guard in the wiki tables; a skulled intruder there gets the Lumbridge pair. */
     private val FALLBACK_VARIANT = VARIANTS.getValue("Lumbridge")
 
     fun variantFor(zone: String?): Variant = zone?.let { VARIANTS[it] } ?: FALLBACK_VARIANT

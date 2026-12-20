@@ -42,6 +42,8 @@ object CombatConfigs {
             // K01 2026-10-25: the Trouver-locked defenders block like the defender itself.
             Items.MITHRIL_DEFENDER_L, Items.ADAMANT_DEFENDER_L, Items.RUNE_DEFENDER_L, Items.RUNE_DEFENDER_LT,
             Items.DRAGON_DEFENDER_L, Items.DRAGON_DEFENDER_LT, Items.AVERNIC_DEFENDER_L,
+            gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_5,
+            gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_6,
         )
 
     val BOOKS =

@@ -268,5 +268,6 @@ fun targetSpecificBonuses(item: Int): Pair<String, String> =
         Items.FULL_SLAYER_HELMET,
         Items.FULL_SLAYER_HELMET_E,
         Items.FULL_SLAYER_HELMET_CHARGED -> "0%" to "16.7%"
+        in gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.ALL -> "0%" to "16.7%"
         else -> "0%" to "0%"
     }

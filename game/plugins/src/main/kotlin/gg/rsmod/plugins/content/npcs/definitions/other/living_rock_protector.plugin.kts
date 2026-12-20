@@ -45,7 +45,7 @@ val living_rock_protector =
             // Other
             obj(Items.ADAMANT_PICKAXE, quantity = 1, slots = 4)
             obj(Items.MITHRIL_PICKAXE, quantity = 1, slots = 4)
-            obj(Items.STARVED_ANCIENT_EFFIGY, quantity = 1, slots = 1)
+            nothing(slots = 1) // was Starved ancient effigy (667, geen OSRS): weg, eigenaar 20-12 SPELER-20261219-9
 
             nothing(slots = 60)
         }

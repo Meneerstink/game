@@ -34,4 +34,13 @@ class QuestRewardsOsrsTests {
     fun `Monkey Madness II gives the Royal seed pod`() {
         assertTrue(MonkeyMadnessII.reward.items.any { it.first == DmmItems.ROYAL_SEED_POD && it.second == 1 })
     }
+
+    @Test
+    fun `QUEST-BELONING-TEKST-1712 a reward line wider than the 213 px slot wraps over two slots`() {
+        val width: (String) -> Int = { it.length * 6 } // p12 averages about 6 px a character
+        val lines = wrapQuestFinishLines(listOf("1 Quest Point", "6,625 Strength XP", "Thormac can enchant battlestaves for 40,000 coins"), width)
+        assertEquals(listOf("1 Quest Point", "6,625 Strength XP", "Thormac can enchant battlestaves", "for 40,000 coins"), lines)
+        assertTrue(lines.all { width(it) <= QUEST_FINISH_LINE_WIDTH })
+        assertEquals(listOf("Short line"), wrapQuestFinishLines(listOf("Short line"), width))
+    }
 }

@@ -19,5 +19,6 @@ object ClueItems {
         existing + if (file.isFile) parse(file.readLines()) else emptyMap()
     }
 
-    fun local(osrs: Int): Int? = mappings[osrs]
+    /** SPELER-20261219-7: a roster row that points at an OSRS import copy of a 667 item gives the 667 item. */
+    fun local(osrs: Int): Int? = mappings[osrs]?.let(gg.rsmod.plugins.content.items.osrs.DuplicateItems::canonical)
 }

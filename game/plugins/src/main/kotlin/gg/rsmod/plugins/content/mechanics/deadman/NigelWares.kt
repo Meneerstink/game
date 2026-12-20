@@ -7,6 +7,9 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
+import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
+import gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades
+import gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 
@@ -20,7 +23,91 @@ object NigelWares {
     const val CRYSTAL_PRICE = 500_000
     private val POINTS = StoreCatalogue.Currency.DEADMAN.attr
 
-    enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE }
+    enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE, NO_HELMET, NO_ITEM }
+
+    /**
+     * OSRS-ONTBREKEND-2012 rule (owner 20-12): an OSRS item whose OSRS source this server does not have is sold at Nigel for
+     * Deadman Points. SPELER-20261219-8 (owner ::bug 'hueyl coat hides improteren de range armour'): the Hueycoatl hide armour
+     * (OSRS 30073/30076/30079/30082, imported as 25497-25500 with the OSRS stats and 70 Ranged / 40 Defence) is crafted in OSRS
+     * from Hueycoatl hides (coif 2, body 3, chaps 2, vambraces 1) and the Hueycoatl is not on this server. Price: 1,500 points
+     * per hide the OSRS recipe uses. Tradeable as in OSRS.
+     */
+    enum class Gear(val item: Int, val price: Int, val named: String, val extra: Int? = null) {
+        HUEYCOATL_HIDE_COIF(25497, 3_000, "Hueycoatl hide coif"),
+        HUEYCOATL_HIDE_BODY(25498, 4_500, "Hueycoatl hide body"),
+        HUEYCOATL_HIDE_CHAPS(25499, 3_000, "Hueycoatl hide chaps"),
+        HUEYCOATL_HIDE_VAMBRACES(25500, 1_500, "Hueycoatl hide vambraces"),
+        // OSRS-ONTBREKEND-2012/07 + 08 ([OsrsBootsCapes]): no drakes, Grotesque Guardians, Fossil Island wyverns, araxytes, Myths'
+        // Guild, Soul Wars or music cape route here. Prices (ours, logged on the bug): by the OSRS effort of the source.
+        BOOTS_OF_BRIMSTONE(OsrsBootsCapes.BOOTS_OF_BRIMSTONE, 3_000, "Boots of brimstone"),
+        DEVOUT_BOOTS(OsrsBootsCapes.DEVOUT_BOOTS, 3_000, "Devout boots"),
+        GUARDIAN_BOOTS(OsrsBootsCapes.GUARDIAN_BOOTS, 5_000, "Guardian boots"),
+        GRANITE_BOOTS(OsrsBootsCapes.GRANITE_BOOTS, 1_000, "Granite boots"),
+        ARANEA_BOOTS(OsrsBootsCapes.ARANEA_BOOTS, 3_000, "Aranea boots"),
+        MYTHICAL_CAPE(OsrsBootsCapes.MYTHICAL_CAPE, 1_000, "Mythical cape"),
+        SOUL_CAPE(OsrsBootsCapes.SOUL_CAPE, 2_500, "Soul cape"),
+        // OSRS: Olaf sells the Music cape with its hood.
+        MUSIC_CAPE(OsrsBootsCapes.MUSIC_CAPE, 2_500, "Music cape", extra = OsrsBootsCapes.MUSIC_HOOD),
+        // OSRS-ONTBREKEND-2012/05 ([OsrsRaidUpgrades]): no Theatre of Blood (Justiciar) or Lizardman shamans / Xerician fabric here.
+        // Xerician: by the fabric the OSRS recipe uses (hat 3, top 5, robe 4) x 100.
+        JUSTICIAR_FACEGUARD(OsrsRaidUpgrades.JUSTICIAR_FACEGUARD, 8_000, "Justiciar faceguard"),
+        JUSTICIAR_CHESTGUARD(OsrsRaidUpgrades.JUSTICIAR_CHESTGUARD, 8_000, "Justiciar chestguard"),
+        JUSTICIAR_LEGGUARDS(OsrsRaidUpgrades.JUSTICIAR_LEGGUARDS, 8_000, "Justiciar legguards"),
+        XERICIAN_HAT(OsrsRaidUpgrades.XERICIAN_HAT, 300, "Xerician hat"),
+        XERICIAN_TOP(OsrsRaidUpgrades.XERICIAN_TOP, 500, "Xerician top"),
+        XERICIAN_ROBE(OsrsRaidUpgrades.XERICIAN_ROBE, 400, "Xerician robe"),
+        // OSRS-ONTBREKEND-2012/03: no Doom of Mokhaiotl here - the Eye of Ayak (uncharged; charge it with runes) for 10,000.
+        EYE_OF_AYAK(OsrsRaidUpgrades.EYE_OF_AYAK_UNCHARGED, 10_000, "Eye of Ayak"),
+    }
+
+    /**
+     * OSRS-ONTBREKEND-2012/03+04: upgrades the first matching base item in the inventory in place ([OsrsRaidUpgrades.Upgrade]; a
+     * charged Sanguinesti staff keeps its charges).
+     */
+    fun upgrade(
+        player: Player,
+        upgrade: OsrsRaidUpgrades.Upgrade,
+    ): Result {
+        val slot = (0 until player.inventory.capacity).firstOrNull { (player.inventory[it]?.id ?: -1) in upgrade.accepted } ?: return Result.NO_ITEM
+        val held = player.inventory[slot] ?: return Result.NO_ITEM
+        val target = upgrade.resultFor(held.id) ?: return Result.NO_ITEM
+        if (!PointBalance.take(player.attr, POINTS, upgrade.price)) return Result.NOT_ENOUGH
+        player.inventory[slot] = Item(target, 1).copyAttr(held)
+        player.persistNow()
+        return Result.OK
+    }
+
+    fun buyGear(
+        player: Player,
+        gear: Gear,
+    ): Result {
+        if (NigelRewardStore.balance(player) < gear.price) return Result.NOT_ENOUGH
+        val inventory = ItemContainer(player.inventory)
+        if (!DeadmanInventory.add(inventory, Item(gear.item))) return Result.NO_SPACE
+        gear.extra?.let { if (!DeadmanInventory.add(inventory, Item(it))) return Result.NO_SPACE }
+        if (!PointBalance.take(player.attr, POINTS, gear.price)) return Result.NOT_ENOUGH
+        DeadmanInventory.publish(inventory, player.inventory)
+        player.persistNow()
+        return Result.OK
+    }
+
+    /** OSRS-ONTBREKEND-2012/09: the Slayer helmet colours whose OSRS source this server lacks ([SlayerHelmColours.Colour.nigelPrice]). */
+    val HELM_COLOURS: List<SlayerHelmColours.Colour> = SlayerHelmColours.Colour.values().filter { it.head == null && it.nigelPrice > 0 }
+
+    /** Recolours the first Slayer helmet or Slayer helmet (i) in the inventory in place (imbue kept) for Deadman Points. */
+    fun recolourHelm(
+        player: Player,
+        colour: SlayerHelmColours.Colour,
+    ): Result {
+        if (colour !in HELM_COLOURS) return Result.NO_HELMET
+        val slot = (0 until player.inventory.capacity).firstOrNull { (player.inventory[it]?.id ?: -1) in SlayerHelmColours.BASES } ?: return Result.NO_HELMET
+        val helm = player.inventory[slot] ?: return Result.NO_HELMET
+        val target = SlayerHelmColours.coloured(helm.id, colour) ?: return Result.NO_HELMET
+        if (!PointBalance.take(player.attr, POINTS, colour.nigelPrice)) return Result.NOT_ENOUGH
+        player.inventory[slot] = Item(target, 1).copyAttr(helm)
+        player.persistNow()
+        return Result.OK
+    }
 
     fun buyScroll(
         player: Player,

@@ -213,6 +213,11 @@ object Combat {
             pawn.attr.remove(NEXT_ATTACK_ONE_TICK_FASTER)
             pawn.timers[ATTACK_DELAY] = maxOf(1, attackDelay - 1)
         }
+        // OSRS-ONTBREKEND-2012/03 Eye of Ayak Soul Rend: "an attack speed of 5 ticks" (the eye itself attacks every 3).
+        if (pawn.attr[gg.rsmod.plugins.content.items.osrs.PoweredStaves.SOUL_REND_CAST] == true) {
+            pawn.attr.remove(gg.rsmod.plugins.content.items.osrs.PoweredStaves.SOUL_REND_CAST)
+            pawn.timers[ATTACK_DELAY] = gg.rsmod.plugins.content.items.osrs.PoweredStaves.SOUL_REND_SPEED
+        }
         // S66 Sigil of the Feral Fighter: a remaining charge makes the next melee swing come after 1.2 seconds.
         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.feralAfterAttack(pawn)
         gg.rsmod.game.model.GearTrace.event("ATTACK_DELAY", pawn, target) { "base=$attackDelay effective=${pawn.timers[ATTACK_DELAY]}" }

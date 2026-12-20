@@ -134,6 +134,15 @@ object SpecialAttacks {
         val weaponItem = player.getEquipment(EquipmentType.WEAPON) ?: return Outcome.NOT_USED
         val special = attacks[weaponItem.id] ?: attacks[gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.specialBase(weaponItem.id)] ?: return Outcome.NOT_USED
 
+        // DUELARENA-CONTROLE/03: a special bar switched on before 'No Special Attacks' applied (challenge screen, countdown) must not
+        // fire in the duel - the bar click is refused, so the swing itself is refused too and a normal attack follows.
+        if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
+                player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPECIAL_ATTACK,
+            )
+        ) {
+            return Outcome.NOT_USED
+        }
+
         if (!AttackTab.canAffordSpecial(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.specialCost(player, special.energyRequired))) {
             player.message("You don't have enough power left.")
             return Outcome.NOT_USED

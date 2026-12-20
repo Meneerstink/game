@@ -26,6 +26,8 @@ object NigelDialogue {
     /** SPELER-20261210-9/06 (owner 13-12 'Winkel bij Nigel'): our own line too. */
     private const val SCROLLS = "Can I buy a prayer scroll?"
     private const val CRYSTALS = "Can I buy a clan crystal?"
+    /** OSRS-ONTBREKEND-2012 / SPELER-20261219-8: OSRS gear whose OSRS source this server lacks ([NigelWares.Gear]). */
+    private const val GEAR = "Can I buy some rare gear?"
     private const val BLUEPRINTS = "Do you have any spare exit portal blueprints?"
     private const val ARMOUR = "Deadman armour."
     private const val GOODBYE = "Goodbye."
@@ -73,7 +75,7 @@ object NigelDialogue {
         chatNpc("I'm Nigel. It is my job to tell you about Deadman Mode.", npc = npc.id)
         repeat(20) {
             val blueprints = NigelRewardStore.unlocked(player, NigelRewardStore.Reward.BLUEPRINTS)
-            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, SCROLLS, CRYSTALS, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
+            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, SCROLLS, CRYSTALS, GEAR, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
             when (paged(menu)) {
                 QUESTION -> if (!question(npc)) return@with
                 XP -> { NigelExperience.adjust(this, npc.id); return@with }
@@ -81,6 +83,7 @@ object NigelDialogue {
                 SIGIL_STORE -> { sigils(npc); return@with }
                 SCROLLS -> { scrolls(npc); return@with }
                 CRYSTALS -> { crystals(npc); return@with }
+                GEAR -> { gear(npc); return@with }
                 BLUEPRINTS -> { blueprints(npc); return@with }
                 ARMOUR -> { armour(npc); return@with }
                 GOODBYE -> { chatPlayer("Goodbye."); return@with }
@@ -207,6 +210,7 @@ object NigelDialogue {
             NigelWares.Result.ALREADY_LEARNED -> chatNpc("You already know ${scroll.named}. You don't need another scroll.", npc = npc.id)
             NigelWares.Result.NOT_ENOUGH -> player.message("You don't have enough Deadman Points.")
             NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
+            NigelWares.Result.NO_HELMET, NigelWares.Result.NO_ITEM -> Unit
         }
     }
 
@@ -223,6 +227,54 @@ object NigelDialogue {
             NigelWares.Result.OK -> chatNpc("Here you go. Use it on a piece of crystal armour or on a corrupted bow.", npc = npc.id)
             NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
             else -> player.message("You don't have enough coins.")
+        }
+    }
+
+    private suspend fun QueueTask.gear(npc: Npc) {
+        chatPlayer(GEAR)
+        chatNpc("Certainly! This gear comes from places you can't reach here, so I sell it for Deadman Points.", npc = npc.id)
+        val wares = NigelWares.Gear.values()
+        val helms = NigelWares.HELM_COLOURS
+        val upgrades = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.Upgrade.values()
+        val rows = wares.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.price)})" } +
+            helms.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.nigelPrice)})" } +
+            upgrades.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.price)})" } + "Never mind."
+        val picked = paged(rows) ?: return
+        val index = rows.indexOf(picked)
+        // OSRS-ONTBREKEND-2012/09: a colour recolours the Slayer helmet (or (i)) the player brings.
+        helms.getOrNull(index - wares.size)?.takeIf { index >= wares.size }?.let { helmColour(npc, it); return }
+        // OSRS-ONTBREKEND-2012/03+04: an upgrade of the player's own item.
+        upgrades.getOrNull(index - wares.size - helms.size)?.takeIf { index >= wares.size + helms.size }?.let { upgradeItem(npc, it); return }
+        val gear = wares.getOrNull(index) ?: return
+        if (options("Yes.", "No.", title = "Buy a ${gear.named} for ${"%,d".format(java.util.Locale.ENGLISH, gear.price)} Deadman Points?") != 1) return
+        if (!Dmm2Interactions.near(player, npc)) return
+        when (NigelWares.buyGear(player, gear)) {
+            NigelWares.Result.OK -> chatNpc("Here you go. Use it well.", npc = npc.id)
+            NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
+            else -> player.message("You don't have enough Deadman Points.")
+        }
+    }
+
+    private suspend fun QueueTask.helmColour(npc: Npc, colour: gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.Colour) {
+        val price = "%,d".format(java.util.Locale.ENGLISH, colour.nigelPrice)
+        if (options("Yes.", "No.", title = "Make your Slayer helmet a ${colour.named} for $price Deadman Points?") != 1) return
+        if (!Dmm2Interactions.near(player, npc)) return
+        when (NigelWares.recolourHelm(player, colour)) {
+            NigelWares.Result.OK -> chatNpc("There you go, a ${colour.named}.", npc = npc.id)
+            NigelWares.Result.NO_HELMET -> chatNpc("Bring me a Slayer helmet or a Slayer helmet (i) and I'll recolour it.", npc = npc.id)
+            else -> player.message("You don't have enough Deadman Points.")
+        }
+    }
+
+    private suspend fun QueueTask.upgradeItem(npc: Npc, upgrade: gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.Upgrade) {
+        val price = "%,d".format(java.util.Locale.ENGLISH, upgrade.price)
+        val base = player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, upgrade.base).name
+        if (options("Yes.", "No.", title = "Turn your $base into a ${upgrade.named} for $price Deadman Points?") != 1) return
+        if (!Dmm2Interactions.near(player, npc)) return
+        when (NigelWares.upgrade(player, upgrade)) {
+            NigelWares.Result.OK -> chatNpc("There you go, a ${upgrade.named}.", npc = npc.id)
+            NigelWares.Result.NO_ITEM -> chatNpc("Bring me your $base and I'll do it.", npc = npc.id)
+            else -> player.message("You don't have enough Deadman Points.")
         }
     }
 

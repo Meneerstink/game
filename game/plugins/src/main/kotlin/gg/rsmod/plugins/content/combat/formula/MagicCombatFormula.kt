@@ -267,7 +267,10 @@ object MagicCombatFormula : CombatFormula {
         val level = if (useDefence) NpcSkills.DEFENCE else NpcSkills.MAGIC
         val skill = if (useDefence) Skills.DEFENCE else Skills.MAGIC
         val a = Math.floor(target.stats.getCurrentLevel(level) * AncientCurses.drainMultiplier(target, skill)) + 9.0
-        val b = getEquipmentDefenceBonus(target)
+        // OSRS-ONTBREKEND-2012/03 Eye of Ayak Soul Rend: the magic defence the npc lost (PoweredStaves.soulRendDefence).
+        val b = gg.rsmod.plugins.content.items.osrs.PoweredStaves.soulRendDefence(
+            getEquipmentDefenceBonus(target).toInt(), target.attr[gg.rsmod.plugins.content.items.osrs.PoweredStaves.SOUL_REND_DRAIN] ?: 0,
+        ).toDouble()
 
         val maxRoll = a * (b + 64.0)
         return maxRoll.toInt()

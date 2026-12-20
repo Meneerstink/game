@@ -64,4 +64,26 @@ class NigelWaresTests {
         assertEquals(0L, f.count(995))
         assertEquals(1L, f.count(clan.crystal))
     }
+
+    @Test
+    fun `Hueycoatl hide armour costs 1500 points per OSRS hide and is the imported OSRS item`() {
+        val hides = mapOf(
+            NigelWares.Gear.HUEYCOATL_HIDE_COIF to 2, NigelWares.Gear.HUEYCOATL_HIDE_BODY to 3,
+            NigelWares.Gear.HUEYCOATL_HIDE_CHAPS to 2, NigelWares.Gear.HUEYCOATL_HIDE_VAMBRACES to 1,
+        )
+        val yml = java.nio.file.Files.readAllLines(java.nio.file.Paths.get("..", "..", "data", "cfg", "items.yml"))
+        hides.forEach { (gear, count) ->
+            assertEquals(count * 1_500, gear.price, gear.name)
+            val at = yml.indexOf("- id: ${gear.item}")
+            assertEquals("  name: \"${gear.named}\"", yml[at + 1], gear.name)
+            f.define(gear.item)
+            points(gear.price - 1)
+            assertEquals(NigelWares.Result.NOT_ENOUGH, NigelWares.buyGear(f.player, gear))
+            assertEquals(0L, f.count(gear.item))
+            points(gear.price)
+            assertEquals(NigelWares.Result.OK, NigelWares.buyGear(f.player, gear))
+            assertEquals(0, points())
+            assertEquals(1L, f.count(gear.item))
+        }
+    }
 }

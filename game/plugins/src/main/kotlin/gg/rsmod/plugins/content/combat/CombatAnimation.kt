@@ -238,6 +238,9 @@ enum class CombatAnimation(
                 // K01 2026-10-25: the Trouver-locked defenders block like the defender itself.
                 Items.MITHRIL_DEFENDER_L, Items.ADAMANT_DEFENDER_L, Items.RUNE_DEFENDER_L, Items.RUNE_DEFENDER_LT,
                 Items.DRAGON_DEFENDER_L, Items.DRAGON_DEFENDER_LT, Items.AVERNIC_DEFENDER_L,
+                // OSRS-ONTBREKEND-2012/04: Ghommal's avernic defender 5 / 6.
+                gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_5,
+                gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_6,
             ),
     ),
 

@@ -69,7 +69,9 @@ fun disassemble(
 ) {
     val slot = player.getInteractingItemSlot()
     if (player.inventory[slot]?.id != helmet) return
-    val returnedParts = if (helmet == 25484) {
+    // OSRS-ONTBREKEND-2012/09: a recoloured helmet gives its head back too (KBD heads, KQ head, Abyssal head, Vorkath's head).
+    val head = gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.returnedHead(helmet)
+    val returnedParts = (if (gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.isImbued(helmet)) {
         val mask = world.definitions.getAll(ItemDef::class.java).values.filterIsInstance<ItemDef>()
             .singleOrNull { it.name.equals("Black mask (i)", true) }
         if (mask == null) {
@@ -78,7 +80,7 @@ fun disassemble(
             return
         }
         HELMET_PARTS + mask.id
-    } else parts
+    } else parts) + listOfNotNull(head)
     // The helmet's own slot is freed by the removal.
     if (player.inventory.freeSlotCount + 1 < returnedParts.size) {
         player.message("You don't have enough inventory space to do that.")
@@ -129,7 +131,7 @@ val SLAYER_HELMET_VARIANTS =
         Items.FULL_SLAYER_HELMET to FULL_SLAYER_HELMET_PARTS,
         Items.FULL_SLAYER_HELMET_E to FULL_SLAYER_HELMET_PARTS,
         Items.FULL_SLAYER_HELMET_CHARGED to FULL_SLAYER_HELMET_PARTS,
-    )
+    ) + gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.ALL.associateWith { SLAYER_HELMET_PARTS }
 
 fun hasMenu(
     id: Int,
@@ -174,5 +176,58 @@ SLAYER_HELMET_VARIANTS.forEach { (helmet, parts) ->
     }
     if (hasMenu(helmet, "Partner", worn = true)) {
         on_equipment_option(item = helmet, option = "Partner") { gg.rsmod.plugins.content.skills.slayer.SlayerPartners.menu(player) }
+    }
+}
+
+/*
+ * OSRS-ONTBREKEND-2012/09: a boss head on a Slayer helmet or Slayer helmet (i) recolours it (rules and ADAPTED unlock in
+ * [gg.rsmod.plugins.content.items.osrs.SlayerHelmColours]). Revert (OSRS League helmets carry it) gives the plain helmet back.
+ */
+val colours = gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
+gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.Colour.values().filter { it.head != null }.forEach { colour ->
+    val head = colour.head!!
+    colours.BASES.forEach { base ->
+        on_item_on_item(item1 = head, item2 = base) {
+            val a = player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
+            val b = player.attr[gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR] ?: return@on_item_on_item
+            val helmSlot = if ((player.inventory[a]?.id ?: -1) in colours.BASES) a else b
+            player.queue {
+                if (!colours.unlocked(player, colour)) {
+                    if (options(
+                            "Yes, pay ${"%,d".format(java.util.Locale.ENGLISH, colours.UNLOCK_COST)} Slayer points.",
+                            "No.",
+                            title = "Unlock ${colour.unlock} to recolour Slayer helmets?",
+                        ) != 1
+                    ) {
+                        return@queue
+                    }
+                    if (colours.unlocked(player, colour)) return@queue
+                    if (!player.subtractSlayerPoints(colours.UNLOCK_COST)) {
+                        player.message("You need ${"%,d".format(java.util.Locale.ENGLISH, colours.UNLOCK_COST)} Slayer points to unlock ${colour.unlock}.")
+                        return@queue
+                    }
+                    colours.setUnlocked(player, colour)
+                    player.message("You have unlocked ${colour.unlock}.")
+                }
+                when (colours.recolour(player, helmSlot, head)) {
+                    gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.Result.OK -> {
+                        gg.rsmod.plugins.content.items.combine.ItemAttachSounds.attached(player, head, base)
+                        player.message("You attach the ${world.definitions.get(ItemDef::class.java, head).name.lowercase()} to your Slayer helmet.")
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    }
+}
+colours.ALL.forEach { helmet ->
+    if (hasMenu(helmet, "Revert", worn = false)) {
+        on_item_option(item = helmet, option = "Revert") {
+            val slot = player.getInteractingItemSlot()
+            val item = player.inventory[slot]?.takeIf { it.id == helmet } ?: return@on_item_option
+            val base = colours.base(helmet) ?: return@on_item_option
+            player.inventory[slot] = Item(base, 1).copyAttr(item)
+            player.message("You revert your Slayer helmet.")
+        }
     }
 }

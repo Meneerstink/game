@@ -56,7 +56,9 @@ SpecialAttacks.register(BEAR_DOWN_ENERGY, Items.URSINE_CHAINMACE) {
     // and ctx is the World -> ClassCastException on the first bleed hit (no bleed damage ever landed).
     val attacker = player
     world.queue {
-        wait(1)
+        // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle, so
+        // wait(2) = one tick later, when the hit (delay 1) lands - the drain and first bleed no longer come before the hit.
+        wait(2)
         // "reduces the target's Agility level by 20" and "prevents running for 3.6 seconds (6 ticks)".
         if (victim is Player) {
             victim.skills.setCurrentLevel(Skills.AGILITY, maxOf(0, victim.skills.getCurrentLevel(Skills.AGILITY) - AGILITY_DRAIN))

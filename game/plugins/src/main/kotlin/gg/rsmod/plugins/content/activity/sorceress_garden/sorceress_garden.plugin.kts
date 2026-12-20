@@ -17,6 +17,13 @@ GardenSeason.values().forEach { season ->
         SorceressGardenHandler.pickHerb(player, season)
     }
     on_item_option(item = season.sqirkJuiceItem, option = "Drink") {
+        // DUELARENA-CONTROLE/03: sqirk juice is a drink, so 'No Drinks' (and other activity rules) apply.
+        if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
+                player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK,
+            )
+        ) {
+            return@on_item_option
+        }
         if (player.inventory.remove(season.sqirkJuiceItem).hasSucceeded()) {
             SorceressGardenHandler.drinkSqirkJuice(player, season)
         }

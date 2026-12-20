@@ -118,7 +118,8 @@ val drops =
             obj(Items.DRAGON_CHAINBODY_3140, slots = 78) // 1/128
             obj(Items.DRAGON_2H_SWORD, slots = 39) // 1/256
             obj(Items.DRAGON_PICKAXE, slots = 25) // 1/400
-            nothing(9680)
+            obj(Items.JAR_OF_SAND, slots = 5) // 1/2,000 (OSRS Wiki; KQ-PRINCESS-JAR-IMPORT 20-12)
+            nothing(9675)
         }
     }
 

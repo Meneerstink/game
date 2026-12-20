@@ -44,7 +44,20 @@ object MaxCapes {
             Variant(Items.AVAS_ACCUMULATOR, Items.ACCUMULATOR_MAX_CAPE, Items.ACCUMULATOR_MAX_HOOD),
         )
 
-    val VARIANTS = STORE_LOOK_VARIANTS + listOfNotNull(AncientCape.maxVariant())
+    /**
+     * OSRS-ONTBREKEND-2012/08 (OSRS Wiki 20-12 "Saradomin max cape" etc.: "a cosmetic combination of a [component], a max cape and
+     * a max hood"): the god capes, Ardougne cloak 4 and the Mythical cape on a max cape ([OsrsBootsCapes]). Not a store look.
+     */
+    val OSRS_CAPE_VARIANTS =
+        listOf(
+            Variant(Items.SARADOMIN_CAPE, OsrsBootsCapes.SARADOMIN_MAX_CAPE, OsrsBootsCapes.SARADOMIN_MAX_HOOD),
+            Variant(Items.ZAMORAK_CAPE, OsrsBootsCapes.ZAMORAK_MAX_CAPE, OsrsBootsCapes.ZAMORAK_MAX_HOOD),
+            Variant(Items.GUTHIX_CAPE, OsrsBootsCapes.GUTHIX_MAX_CAPE, OsrsBootsCapes.GUTHIX_MAX_HOOD),
+            Variant(Items.ARDOUGNE_CLOAK_4, OsrsBootsCapes.ARDOUGNE_MAX_CAPE, OsrsBootsCapes.ARDOUGNE_MAX_HOOD),
+            Variant(OsrsBootsCapes.MYTHICAL_CAPE, OsrsBootsCapes.MYTHICAL_MAX_CAPE, OsrsBootsCapes.MYTHICAL_MAX_HOOD),
+        )
+
+    val VARIANTS = STORE_LOOK_VARIANTS + OSRS_CAPE_VARIANTS + listOfNotNull(AncientCape.maxVariant())
 
     /** Every wearable max cape variant: the combined capes and their (l) versions (the broken ones cannot be worn). */
     val WEARABLE_VARIANTS: Set<Int> by lazy {
@@ -52,6 +65,7 @@ object MaxCapes {
             setOf(
                 Items.IMBUED_SARADOMIN_MAX_CAPE_L, Items.IMBUED_ZAMORAK_MAX_CAPE_L, Items.IMBUED_GUTHIX_MAX_CAPE_L,
                 Items.ASSEMBLER_MAX_CAPE_L, Items.MASORI_ASSEMBLER_MAX_CAPE_L, Items.DIZANAS_MAX_CAPE_L, Items.INFERNAL_MAX_CAPE_L,
+                Items.FIRE_MAX_CAPE_L,
             )
     }
 

@@ -35,7 +35,7 @@ val aberrantSpectre =
             // COINS
             obj(Items.COINS_995, quantity = 460, slots = 4) // 460, 1/128
             // OTHER (effigy + court summons: 667 extras, kept)
-            obj(Items.STARVED_ANCIENT_EFFIGY, slots = 4)
+            nothing(slots = 4) // was Starved ancient effigy (667, geen OSRS): weg, eigenaar 20-12 SPELER-20261219-9
             obj(Items.CLUE_SCROLL_HARD, slots = 4) // 1/128
             obj(Items.COURT_SUMMONS, slots = 4)
             // SEEDS 19/128

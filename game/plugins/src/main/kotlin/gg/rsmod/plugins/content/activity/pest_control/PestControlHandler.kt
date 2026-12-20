@@ -16,6 +16,7 @@ import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.playJingle
 import gg.rsmod.plugins.api.ext.playSong
 import gg.rsmod.plugins.api.ext.setComponentHidden
+import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentText
 import java.util.PriorityQueue
 import kotlin.random.Random
@@ -338,7 +339,17 @@ object PestControlHandler {
             else -> "<col=00FF00>"
         }
         player.setComponentText(PC_GAME_INTERFACE, 11, "$col$pct%")
+        // PC-ACTIVITEITSBALK-CACHE: the OSRS bar (408:29..35, PestControlActivityBarTool) - [proc,pest_activity_update]: green outline and
+        // a fill of activity/50 of the 141 px inner layer; at 0 a red outline with a 10 x 1 red line in the middle.
+        val fill = activityBarFill(activity)
+        player.setComponentHidden(PC_GAME_INTERFACE, PC_BAR_OUTLINE_GREEN, activity <= 0)
+        player.setComponentHidden(PC_GAME_INTERFACE, PC_BAR_OUTLINE_RED, activity > 0)
+        player.setComponentHidden(PC_GAME_INTERFACE, PC_BAR_EMPTY_LINE, activity > 0)
+        player.setComponentPosition(PC_GAME_INTERFACE, PC_BAR_FILL, fill - PC_BAR_FILL_WIDTH, 0)
     }
+
+    /** OSRS [proc,pest_activity_update]: scale(activity, 50, width) of the 141 px inner layer, never wider than the layer. */
+    fun activityBarFill(activity: Int): Int = if (activity <= 0) 0 else minOf(PC_BAR_FILL_WIDTH, activity * PC_BAR_FILL_WIDTH / PC_BAR_OSRS_FULL)
 
     /** Squire 3781 "Leave", or anything else that takes a player out of their game. */
     fun leaveGame(
