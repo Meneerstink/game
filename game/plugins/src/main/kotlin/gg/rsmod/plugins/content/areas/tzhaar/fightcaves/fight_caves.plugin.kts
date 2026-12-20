@@ -83,8 +83,10 @@ on_login {
 
 on_logout {
     val session = FightCaves.session(player) ?: return@on_logout
-    // Progress is kept: the player resumes this wave on their next login.
-    player.attr[FightCaves.WAVE_ATTR] = session.wave
+    // Progress is kept: the player resumes this wave on their next login. FIGHTCAVES-CONTROLE (20-12): between waves (wave cleared,
+    // next one pending) the next wave is saved, so a logout in the pause does not repeat the wave already beaten (Kronos FightCaves
+    // handleDeath: wave++ as soon as the wave is cleared).
+    player.attr[FightCaves.WAVE_ATTR] = FightCaves.resumeWave(session)
     if (session.clockFrom >= 0) player.attr[FightCaves.ELAPSED_ATTR] = FightCaves.elapsedTicks(player)
     FightCaves.clearSession(player)
 }

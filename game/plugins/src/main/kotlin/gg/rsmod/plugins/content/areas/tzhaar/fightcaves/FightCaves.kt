@@ -15,6 +15,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
@@ -52,6 +53,9 @@ object FightCaves {
         session.pendingWave != -1 -> session.pendingWave - 1
         else -> session.wave - 1
     }
+
+    /** The wave a logout saves: the pending one between waves, else the wave being fought (it has to be fought again). */
+    fun resumeWave(session: Session): Int = if (session.pendingWave != -1) session.pendingWave else session.wave
 
     /** FC-JADPET-1712: set on the cave's Jad when the player had the TzHaar slayer task at spawn (OSRS Wiki: pet 1/100 on task). */
     val JAD_ON_TASK = AttributeKey<Boolean>()
@@ -204,12 +208,16 @@ object FightCaves {
         session.wave = wave
         player.attr[WAVE_ATTR] = wave
         openOverlay(player, wave)
-        if (wave == 1) {
-            player.message("You're on your own now, JalYt. Prepare to fight for your life!")
-        } else if (wave == FightCaveWaves.TOTAL_WAVES) {
-            player.message("<col=ff0000>Look out, here comes TzTok-Jad!")
+        // FIGHTCAVES-CONTROLE (20-12): OSRS chat = a red "Wave: N" per wave (RuneLite's wave/timer plugins read it), "Final Challenge!"
+        // and TzHaar-Mej-Jal's "Look out, here comes TzTok-Jad!" for Jad (Kronos FightCaves.java beginWave). The entry line
+        // "You're on your own now" is only Mej-Jal's dialogue at the entrance, not a chat message.
+        player.message("<col=ef1020>Wave: $wave")
+        if (wave == FightCaveWaves.TOTAL_WAVES) {
+            player.message("<col=ef1020>Final Challenge!")
+            player.queue {
+                chatNpc("Look out, here comes TzTok-Jad!", npc = Npcs.TZHAARMEJJAL, facialExpression = gg.rsmod.plugins.api.cfg.FacialExpression.ANGRY)
+            }
         }
-        player.message("Wave: $wave")
         if (session.clockFrom < 0) {
             session.clockFrom = world.currentCycle - if (wave == 1) 0 else player.attr[ELAPSED_ATTR] ?: 0
             player.attr.remove(ELAPSED_ATTR)
@@ -320,7 +328,6 @@ object FightCaves {
         }
         session.pendingWave = session.wave + 1
         session.pendingTicks = WAVE_DELAY_TICKS
-        player.message("<col=ff0000>Wave ${session.wave} complete. The next wave will begin shortly.")
     }
 
     /** Spawns the four Yt-HurKot healers once Jad drops below half health. */
