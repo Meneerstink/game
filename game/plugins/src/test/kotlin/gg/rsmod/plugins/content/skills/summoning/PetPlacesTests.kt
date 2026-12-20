@@ -28,6 +28,9 @@ class PetPlacesTests {
         assertEquals("Your pet stays in your pack, frightened by something.", PetPlaces.HiddenArea.SORCERESS_GARDEN.dropRefusal)
         // N476: Castle Wars waits for the owner's N442 test.
         assertEquals(setOf("PEST_CONTROL", "SORCERESS_GARDEN", "CORP_CAVE"), PetPlaces.HiddenArea.values().map { it.name }.toSet())
+        // SPELER-20261219-5: a pet hidden by a teleport into the Corp lair hides in fear (Corp line), the minigames keep theirs.
+        assertEquals(PetPlaces.MSG_CORP_DROP, PetPlaces.HiddenArea.CORP_CAVE.hideMessage)
+        assertEquals(PetPlaces.MSG_HIDDEN, PetPlaces.HiddenArea.PEST_CONTROL.hideMessage)
     }
 
     @Test
