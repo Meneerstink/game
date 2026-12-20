@@ -72,7 +72,9 @@ SpecialAttacks.register(ScorchingBow.SHACKLES_ENERGY, Items.SCORCHING_BOW) {
     // QUEUE-PLAYER-SHADOW (28-11): inside world.queue { } a bare 'player' is QueueTask.player (ctx = World -> ClassCastException).
     val attacker = player
     world.queue {
-        wait(ScorchingBow.BIND_DELAY_TICKS)
+        // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle (+1), so
+        // the bind starts BIND_DELAY_TICKS after the shot as in the scimgg capture, not one tick earlier.
+        wait(ScorchingBow.BIND_DELAY_TICKS + 1)
         if (!victim.isDead()) victim.freeze(ScorchingBow.BIND_TICKS, attacker)
     }
 }

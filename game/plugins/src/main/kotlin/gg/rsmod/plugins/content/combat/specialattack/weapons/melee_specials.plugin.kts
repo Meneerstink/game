@@ -132,7 +132,9 @@ SpecialAttacks.register(50, Items.ABYSSAL_TENTACLE) {
         // QUEUE-PLAYER-SHADOW (28-11): inside world.queue { } a bare 'player' is QueueTask.player (ctx = World -> ClassCastException).
         val attacker = player
         world.queue {
-            wait(1)
+            // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle, so
+            // wait(2) = one tick later, when the melee hit (delay 1) lands.
+            wait(2)
             if (!victim.isDead() &&
                 gg.rsmod.plugins.content.mechanics.poison.Poison.poisonSeverity(victim, gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.WEAPON_POISON)
             ) {
@@ -199,6 +201,9 @@ SpecialAttacks.register(60, Items.ABYSSAL_VINE_WHIP) {
     vineStrike(attacker, victim)
     victim.graphic(2109)
     attacker.world.queue {
+        // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle: this wait
+        // only uses up that cycle, so the ten vine hits follow one per tick after the initial hit (was: two hits on the special's tick).
+        wait(1)
         repeat(VINE_HITS) {
             wait(1)
             if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
