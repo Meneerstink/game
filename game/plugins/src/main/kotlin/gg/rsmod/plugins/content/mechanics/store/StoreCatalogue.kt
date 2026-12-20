@@ -436,8 +436,9 @@ object StoreCatalogue {
             Items.BLUE_MOON_TASSETS, Items.ECLIPSE_MOON_HELM, Items.ECLIPSE_MOON_CHESTPLATE, Items.ECLIPSE_MOON_TASSETS)
             .forEach { list += itemEntry(l, it, 40_000, "Moon sets") }
         // Clue cosmetics (OsrsItemImportTool clue batch; no generated constants yet, ids as on the owner's layout page).
+        // SPELER-20261219-7: the Left eye patch is the 667 Left eyepatch 13355 (the import copy 23520 is a duplicate, DuplicateItems).
         listOf(23428, 23430, 23432, 23434, 23436, 23438, 23440, 23442, 23444, 23446, 23448, 23458, 23460, 23462, 23464, 23466, 23468, 23470,
-            23472, 23474, 23476, 23478, 23480, 23484, 23502, 23504, 23506, 23510, 23512, 23514, 23516, 23518, 23520, 23522, 23524, 23526,
+            23472, 23474, 23476, 23478, 23480, 23484, 23502, 23504, 23506, 23510, 23512, 23514, 23516, 23518, 13355, 23522, 23524, 23526,
             23528, 23530, 23532, 23534, 23536, 23538, 23540, 23542, 23544, 23546, 23548, 23550, 23552, 23554, 23556, 23558, 23560, 23562,
             23572, 23574, 23576, 23578, 23580, 23582, 23584, 23586, 23588, 23590, 23592, 23594, 23596, 23598, 23636, 23638, 23640, 23690,
             23692, 23694)
