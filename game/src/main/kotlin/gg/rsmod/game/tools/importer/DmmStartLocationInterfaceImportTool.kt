@@ -66,6 +66,7 @@ object DmmStartLocationInterfaceImportTool {
 
     private const val ORANGE = 0xFF981F
     private const val GREY = 0x9F9F9F
+    private const val WHITE = 0xFFFFFF
 
     /** The clickable layer of button [index] (0 = Lumbridge .. 4 = Gnome Stronghold). */
     fun button(index: Int): Int = FIRST_BUTTON + index * BUTTON_STRIDE
@@ -135,7 +136,8 @@ object DmmStartLocationInterfaceImportTool {
             b.stoneButton(normal(id) + 1, BUTTON_W, BUTTON_H, normal(id), 913) // OSRS v2_stone_button_filled
             b.layer(hover(id), 0, 0, BUTTON_W, BUTTON_H, id, hidden = true)
             b.stoneButton(hover(id) + 1, BUTTON_W, BUTTON_H, hover(id), 921, backing = 897) // OSRS v2_stone_button_in_filled
-            b.text(labelOf(id), 0, 0, BUTTON_W, BUTTON_H, id, fonts.p12, label, colour = if (enabled) ORANGE else GREY)
+            // STARTPLEK-TEKST-WIT-1812: OSRS player_design_button_draw cc_setcolour(^white) + cc_settextshadow(true) (Joshua-F/osrs-dumps script 3746).
+            b.text(labelOf(id), 0, 0, BUTTON_W, BUTTON_H, id, fonts.p12, label, colour = if (enabled) WHITE else GREY)
         }
         return b.done(COMPONENT_COUNT)
     }
