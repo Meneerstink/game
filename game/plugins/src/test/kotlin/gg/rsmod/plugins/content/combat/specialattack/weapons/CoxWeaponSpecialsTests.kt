@@ -36,7 +36,7 @@ class CoxWeaponSpecialsTests {
         val rel = "gg/rsmod/plugins/content/combat/specialattack/weapons/cox_weapon_specials.plugin.kts"
         val src = roots.map { File(it, rel) }.first { it.isFile }.readText()
         listOf("lowerDefence(victim, CoxWeaponSpecials.PULVERIZE_PERCENT)", "lowerDefence(victim, CoxWeaponSpecials.TEKTON_MISS_PERCENT)",
-            "CoxWeaponSpecials.bashDrains(", "specialAttackMultiplier = 1.25", "SpecialAttacks.register(50, maul)", "SpecialAttacks.register(50, bulwark)")
+            "CoxWeaponSpecials.bashDrains(", "specialAttackMultiplier = 1.25", "SpecialAttacks.register(50, maul)", "SpecialAttacks.register(50, bulwark")
             .forEach { assertTrue(it in src, "cox_weapon_specials.plugin.kts must contain '$it'") }
     }
     /** STATIUS-SMASH-TEKTON: OSRS Wiki Statius's warhammer (Deadman Mode) - the first special on Tekton always hits, later ones roll. */

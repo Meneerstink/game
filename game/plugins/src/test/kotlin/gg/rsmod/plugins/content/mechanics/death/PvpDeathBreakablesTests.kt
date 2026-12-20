@@ -81,6 +81,8 @@ class PvpDeathBreakablesTests {
             // Sourced Perdu repair costs (OSRS_IMPORT_MASTER.yml "Batch capesrings" / "Batch assembler" / "Batch capes" / pilot).
             mapOf(
                 Items.AVERNIC_DEFENDER to 600_000, Items.INFERNAL_CAPE to 225_000,
+                // OSRS-ONTBREKEND-2012/04: Ghommal's avernic defender 5 / 6 break like the Avernic defender they are built on.
+                26026 to 600_000, 26027 to 600_000,
                 Items.IMBUED_SARADOMIN_CAPE to 96_000, Items.IMBUED_GUTHIX_CAPE to 96_000, Items.IMBUED_ZAMORAK_CAPE to 96_000,
                 Items.AVAS_ASSEMBLER to 240_000,
                 Items.IMBUED_SARADOMIN_MAX_CAPE to 99_000, Items.IMBUED_GUTHIX_MAX_CAPE to 99_000, Items.IMBUED_ZAMORAK_MAX_CAPE to 99_000,

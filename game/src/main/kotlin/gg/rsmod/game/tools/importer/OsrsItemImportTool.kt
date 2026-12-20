@@ -140,6 +140,14 @@ object OsrsItemImportTool {
             "punt-030405" to listOf(
                 31113, 31115, 25731, 25733, 28682, 27550, 27552, 22275, 22278, 22281, 22284, 22326, 22327, 22328, 13385, 13387, 13389,
             ).map { Spec(it) },
+            // OSRS-ONTBREKEND-2012/01 (owner 20-12 'van punt 1 melee wapens willen we ze allemaal behalve ...'): the melee weapons, ids =
+            // RuneLite ItemID / cache 2686 names. 667 classes per OSRS Wiki combat style: 2h Sword = godsword set 7 (render 1579, audio
+            // 3846, SBS stands like a godsword), Stab Sword = sword set 5 (render 1381, audio 2500, as Belle's folly), Slash Sword = the
+            // scimitar/longsword set 6 (render 1582, audio 2500), Scythe = the 667 Scythe 1419 set 22 (render 1271), Spear = set 14
+            // (render 28, as Vesta's spear; the hastas are one-handed), Polearm = halberd set 15 (render 28), Axe = battleaxe set 2
+            // (Soulreaper is two-handed: render 1580 of Dharok's greataxe), Blunt / Bludgeon = hammer set 10 (Bludgeon render 27 of the
+            // Granite maul). Requirements = upstream 434-437; where upstream has none the Wiki's.
+            "punt-01-melee" to meleeBatch(),
             // PROJECT48 SIGILS S-K1 (SIGILS.tsv): alle 65 sigils, volgorde = tabel, per sigil attuned dan unattuned (21-11).
             "p48-sigils" to listOf(
                 Spec(25993), Spec(25994), Spec(26011), Spec(26012), Spec(26017), Spec(26018), Spec(26056), Spec(26057),
@@ -1437,6 +1445,67 @@ object OsrsItemImportTool {
 
     /** Burning amulet worn menu (OSRS Wiki infobox worn options): the three Wilderness teleports, 667 worn options 528-530. */
     private fun burningAmuletWornOptions() = mapOf(528 to "Chaos Temple", 529 to "Bandit Camp", 530 to "Lava Maze")
+
+    /**
+     * OSRS-ONTBREKEND-2012/01 melee weapons (see the "punt-01-melee" comment for the class choice). [req] = attack level (skill 0) and,
+     * when set, the second requirement (skill, level) shown as 751/752. [special] adds the special bar (687).
+     */
+    private fun meleeSpec(
+        upstreamId: Int,
+        set: Int,
+        render: Int?,
+        audio: Int,
+        attack: Int?,
+        second: Pair<Int, Int>? = null,
+        special: Boolean = false,
+        worn: Map<Int, String> = emptyMap(),
+    ): Spec {
+        val params = linkedMapOf<Int, Int>()
+        render?.let { params[644] = it }
+        params[686] = set
+        if (special) params[687] = 1
+        attack?.let { params[749] = 0; params[750] = it }
+        second?.let { params[751] = it.first; params[752] = it.second }
+        return Spec(upstreamId, rev667Params = params, weaponType = set, attackAudio = audio, rev667StringParams = worn)
+    }
+
+    private fun meleeBatch(): List<Spec> {
+        val check = mapOf(528 to "Check")
+        val twoH = { id: Int, w: Map<Int, String> -> meleeSpec(id, 7, 1579, 3846, 75, special = true, worn = w) }
+        val stab = { id: Int, att: Int?, spec: Boolean -> meleeSpec(id, 5, 1381, 2500, att, special = spec) }
+        val slash = { id: Int, att: Int?, spec: Boolean, w: Map<Int, String> -> meleeSpec(id, 6, 1582, 2500, att, special = spec, worn = w) }
+        val scythe = { id: Int, w: Map<Int, String> -> meleeSpec(id, 22, 1271, -1, 80, 2 to 90, worn = w) }
+        val spear = { id: Int, att: Int? -> meleeSpec(id, 14, 28, -1, att, special = true) }
+        return listOf(
+            twoH(12808, emptyMap()), twoH(12809, check), // Sara's blessed sword (full), Saradomin's blessed sword
+            stab(22324, 80, false), stab(25734, 80, false), // Ghrazi rapier, Holy ghrazi rapier
+            scythe(22325, check), scythe(22486, emptyMap()), scythe(25736, check), scythe(25738, emptyMap()), // Scythe + Holy
+            scythe(25739, check), scythe(25741, emptyMap()), // Sanguine scythe of vitur (+ uncharged)
+            slash(23995, 80, false, check), slash(23997, 80, false, emptyMap()), // Blade of Saeldor, (inactive)
+            slash(24551, 80, false, emptyMap()), // Blade of Saeldor (c) and the seven clan colours
+            slash(25870, 80, false, emptyMap()), slash(25872, 80, false, emptyMap()), slash(25874, 80, false, emptyMap()),
+            slash(25876, 80, false, emptyMap()), slash(25878, 80, false, emptyMap()), slash(25880, 80, false, emptyMap()),
+            slash(25882, 80, false, emptyMap()),
+            meleeSpec(13263, 10, 27, -1, 70, 2 to 70, special = true), // Abyssal bludgeon (two-handed, Granite maul render)
+            spear(11889, 70), // Zamorakian hasta
+            spear(22731, 60), spear(22734, 60), spear(22737, 60), spear(22740, 60), spear(22743, 60), // Dragon hasta, (p), (p+), (p++), (kp)
+            stab(21009, 60, true), // Dragon sword
+            meleeSpec(21742, 10, null, 2504, 50, 2 to 50, special = true), // Granite hammer
+            meleeSpec(21646, 6, 1582, 2500, 50, 2 to 50), // Granite longsword
+            meleeSpec(23987, 15, 28, -1, 70, 16 to 50, special = true, worn = check), // Crystal halberd (70 Attack + 50 Agility)
+            meleeSpec(23989, 15, 28, -1, 70, 16 to 50), // Crystal halberd (inactive)
+            meleeSpec(28338, 2, 1580, -1, 80, 2 to 80, special = true), // Soulreaper axe (two-handed)
+            slash(24617, 78, true, emptyMap()), // Vesta's blighted longsword (Wiki: 78 Attack, as Vesta's longsword)
+            meleeSpec(20727, 2, null, -1, 65, 18 to 55), // Leaf-bladed battleaxe (65 Attack + 55 Slayer)
+            slash(30955, 60, true, emptyMap()), // Arkan blade
+            stab(30957, 55, false), // Earthbound tecpatl
+            stab(33243, 70, true), // Infernal tecpatl (league reward; Wiki: 70 Attack)
+            meleeSpec(29889, 10, null, -1, 55), // Glacial temotli (Blunt)
+            slash(29084, 55, false, emptyMap()), // Sulphur blades
+            meleeSpec(30369, 5, 28, -1, 70, special = true), // Sunlight spear (Wiki: Stab Sword styles; league reward, 70 Attack)
+            spear(33722, 50), // Sunspear
+        )
+    }
 
     /** 667 Staff of air 1381 class: render animation 28, staff style set 1, one Magic requirement shown client side. */
     private fun staffParams(requiredMagic: Int) = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to requiredMagic)
