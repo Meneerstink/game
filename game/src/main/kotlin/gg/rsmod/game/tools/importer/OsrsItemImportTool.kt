@@ -111,6 +111,14 @@ object OsrsItemImportTool {
                 Spec(13108), Spec(13109), Spec(13110), Spec(13111),
                 Spec(11865), Spec(12017), Spec(12018), Spec(12785), Spec(20786), Spec(20787), Spec(20788), Spec(20789), Spec(20790),
             ),
+            // OSRS-ONTBREKEND-2012/09 (owner 20-12 'alle slayer helmets in kleur'): the 14 recoloured Slayer helmets and their (i) forms,
+            // per colour helmet then (i). Names verified in cache 2686 (RuneLite ItemID): black 19639/19641, green 19643/19645, red
+            // 19647/19649, purple 21264/21266, turquoise 21888/21890, hydra 23073/23075, twisted 24370/24444, tztok 25898/25900, vampyric
+            // 25904/25906, tzkal 25910/25912, araxyte 29816/29818, hooded 33066/33068, oathplate 33338/33439, radiant 33340/33445.
+            "slayer-colours" to listOf(
+                19639, 19641, 19643, 19645, 19647, 19649, 21264, 21266, 21888, 21890, 23073, 23075, 24370, 24444,
+                25898, 25900, 25904, 25906, 25910, 25912, 29816, 29818, 33066, 33068, 33338, 33439, 33340, 33445,
+            ).map { Spec(it) },
             // PROJECT48 SIGILS S-K1 (SIGILS.tsv): alle 65 sigils, volgorde = tabel, per sigil attuned dan unattuned (21-11).
             "p48-sigils" to listOf(
                 Spec(25993), Spec(25994), Spec(26011), Spec(26012), Spec(26017), Spec(26018), Spec(26056), Spec(26057),
