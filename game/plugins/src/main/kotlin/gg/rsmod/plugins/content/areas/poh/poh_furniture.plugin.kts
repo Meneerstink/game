@@ -187,4 +187,5 @@ PlayerHouse.Dummy.values().forEach { variant ->
 // Owner 2026-10-10 removed the costume room's storage: whatever a player had stored goes to the bank on login.
 on_login {
     PohStorage.returnToBank(player)
+    JewelleryBoxRecent.sync(player) // SPELER-20261220-6: the box's op3 names the last destination
 }
