@@ -54,7 +54,7 @@ object WeaponPoison {
         definitions: DefinitionSet,
         itemId: Int,
     ): Int {
-        if (itemId == Items.ABYSSAL_TENTACLE) return WEAPON_POISON
+        if (gg.rsmod.plugins.content.items.osrs.AbyssalTentacle.isTentacle(itemId)) return WEAPON_POISON
         return severityForName(definitions.getNullable(ItemDef::class.java, itemId)?.name ?: return 0)
     }
 
@@ -102,7 +102,7 @@ object WeaponPoison {
         val severity = severity(attacker.world.definitions, source)
         if (severity <= 0) return
         val ranged = hitType == HitType.RANGE
-        val tentacleSpecial = source == Items.ABYSSAL_TENTACLE && attacker.attr[SPECIAL_ATTACK_IN_PROGRESS] == true
+        val tentacleSpecial = gg.rsmod.plugins.content.items.osrs.AbyssalTentacle.isTentacle(source) && attacker.attr[SPECIAL_ATTACK_IN_PROGRESS] == true
         // Binding Tentacle rolls its own 1/2 poison, hit or miss (melee_specials); a second roll here would double the chance.
         if (tentacleSpecial) return
         if (attacker.world.random(chanceDenominator(ranged, tentacleSpecial) - 1) != 0) return

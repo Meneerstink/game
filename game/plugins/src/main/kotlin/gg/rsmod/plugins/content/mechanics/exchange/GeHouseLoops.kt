@@ -168,6 +168,8 @@ object GeHouseLoops {
         // to the cap costs the uncharged staff + the full charge cost (coins included).
         for (staff in PoweredStaves.Staff.values()) {
             if (!staff.available) continue
+            // The (o) tridents are untradeable (OSRS-ONTBREKEND-2012/11): no Grand Exchange loop.
+            if (staff.charged in gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.BASE_OF) continue
             val full = staff.full ?: continue
             val refund = mutableMapOf(staff.uncharged to 1)
             PoweredStaves.refund(staff, staff.maxCharges).forEach { refund.merge(it.id, it.amount, Int::plus) }

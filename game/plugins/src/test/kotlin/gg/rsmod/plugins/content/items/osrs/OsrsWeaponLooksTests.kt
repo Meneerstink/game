@@ -49,7 +49,9 @@ class OsrsWeaponLooksTests {
         // work/claude-scripts/grafisch/dmm2_weaponlooks.sh (no HD attack/block) instead.
         val dmm2 = File("../../data/cfg/dmm2/ids.tsv").takeIf { it.isFile }?.readLines().orEmpty()
             .mapNotNull { Regex("""^item\t\d+\t(\d+)""").find(it)?.groupValues?.get(1)?.toInt() }.toSet()
-        val missing = weapons.filterKeys { it !in OsrsWeaponLooks.COVERED && it !in noRowNeeded && it !in dmm2 }
+        // OSRS-ONTBREKEND-2012/11: an (or)/(o) weapon looks its base up at runtime (CorruptedWeapons.presentationBase -> DeadmanCosmetics).
+        val ornamented = OsrsOrnaments2012.BASE_OF.keys
+        val missing = weapons.filterKeys { it !in OsrsWeaponLooks.COVERED && it !in noRowNeeded && it !in dmm2 && it !in ornamented }
         assertEquals(emptyMap(), missing, "imported OSRS weapons without an OSRS look")
     }
 

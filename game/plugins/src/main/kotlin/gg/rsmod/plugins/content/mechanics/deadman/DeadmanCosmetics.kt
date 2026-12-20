@@ -12,8 +12,12 @@ import gg.rsmod.plugins.content.items.osrs.StaffOfTheDead
 /** Resolve behaviour through the exact base state; keep physical ids and attributes when a charge mechanic changes state. */
 object DeadmanCosmetics {
     fun base(id: Int?): Int? = id?.let { baseItem(Item(it))?.id ?: it }
-    /** The standard item behind a Deadman skin or an Elven Clan colour ([CrystalColours]), attributes kept; null for a standard item. */
-    fun baseItem(item: Item): Item? = CrystalColours.baseItem(item) ?: NigelRewardStore.active?.baseItem(item)
+    /**
+     * The standard item behind a Deadman skin, an Elven Clan colour ([CrystalColours]) or an OSRS ornament (OSRS-ONTBREKEND-2012/11,
+     * [gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012]), attributes kept; null for a standard item.
+     */
+    fun baseItem(item: Item): Item? =
+        CrystalColours.baseItem(item) ?: gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.baseItem(item) ?: NigelRewardStore.active?.baseItem(item)
     fun state(original: Item, result: Item): Item {
         if (original.id in CrystalColours.BASE) return CrystalColours.keepColour(original, result)
         val store = NigelRewardStore.active ?: return result

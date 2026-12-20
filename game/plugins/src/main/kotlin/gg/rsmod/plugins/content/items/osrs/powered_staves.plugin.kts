@@ -52,7 +52,7 @@ PoweredStaves.Staff.values().filter { it.available }.forEach staves@{ staff ->
     // Revenant sceptres charge, check and uncharge through revenant_weapons.plugin.kts (activation deposit, ether refund).
     if (staff.revenant || staff.zorya) return@staves
     // Charging: use any charge item on an uncharged or partially charged staff ((full) is at the cap).
-    listOf(staff.uncharged, staff.charged).forEach { staffId ->
+    listOf(staff.uncharged, staff.charged).distinct().forEach { staffId ->
         staff.chargeCost.map { it.id }.forEach { costId ->
             on_item_on_item(item1 = costId, item2 = staffId) {
                 val first = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_item

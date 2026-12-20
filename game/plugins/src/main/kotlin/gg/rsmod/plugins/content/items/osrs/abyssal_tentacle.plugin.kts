@@ -10,40 +10,49 @@ import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
  */
 
 fun tentacleHas(
+    id: Int,
     option: String,
     worn: Boolean = false,
 ): Boolean {
-    val def = world.definitions.get(ItemDef::class.java, Items.ABYSSAL_TENTACLE)
+    val def = world.definitions.get(ItemDef::class.java, id)
     return (if (worn) def.equipmentMenu else def.inventoryMenu).any { it.equals(option, true) }
 }
 
-if (tentacleHas("Check")) {
-    on_item_option(item = Items.ABYSSAL_TENTACLE, option = "Check") {
-        val tentacle = player.inventory[player.getInteractingItemSlot()] ?: return@on_item_option
-        player.message(AbyssalTentacle.checkMessage(tentacle))
+// OSRS-ONTBREKEND-2012/11: the same options on the Abyssal tentacle (or) (AbyssalTentacle.IDS).
+AbyssalTentacle.IDS.forEach { tentacleId ->
+    if (tentacleHas(tentacleId, "Check")) {
+        on_item_option(item = tentacleId, option = "Check") {
+            val tentacle = player.inventory[player.getInteractingItemSlot()] ?: return@on_item_option
+            player.message(AbyssalTentacle.checkMessage(tentacle))
+        }
     }
-}
 
-if (tentacleHas("Check", worn = true)) {
-    on_equipment_option(item = Items.ABYSSAL_TENTACLE, option = "Check") {
-        val tentacle = player.getEquipment(EquipmentType.WEAPON)?.takeIf { AbyssalTentacle.isTentacle(it.id) } ?: return@on_equipment_option
-        player.message(AbyssalTentacle.checkMessage(tentacle))
+    if (tentacleHas(tentacleId, "Check", worn = true)) {
+        on_equipment_option(item = tentacleId, option = "Check") {
+            val tentacle = player.getEquipment(EquipmentType.WEAPON)?.takeIf { AbyssalTentacle.isTentacle(it.id) } ?: return@on_equipment_option
+            player.message(AbyssalTentacle.checkMessage(tentacle))
+        }
     }
-}
 
-// OSRS destroy option: "Dissolve - This will dissolve your whip immediately. The whip will be permanently lost." The kraken tentacle
-// is what remains (the whip is the part that is lost).
-if (tentacleHas("Dissolve")) {
-    on_item_option(item = Items.ABYSSAL_TENTACLE, option = "Dissolve") {
-        val slot = player.getInteractingItemSlot()
-        if (!AbyssalTentacle.isTentacle(player.inventory[slot]?.id)) return@on_item_option
-        player.queue {
-            if (options("Yes, dissolve the whip.", "No.", title = "Dissolve your whip? It will be permanently lost.") != 1) {
-                return@queue
+    // OSRS destroy option: "Dissolve - This will dissolve your whip immediately. The whip will be permanently lost." The kraken tentacle
+    // is what remains (the whip is the part that is lost). An (or) tentacle also gives back its variety kit (a kit is never lost).
+    if (tentacleHas(tentacleId, "Dissolve")) {
+        on_item_option(item = tentacleId, option = "Dissolve") {
+            val slot = player.getInteractingItemSlot()
+            if (player.inventory[slot]?.id != tentacleId) return@on_item_option
+            player.queue {
+                if (options("Yes, dissolve the whip.", "No.", title = "Dissolve your whip? It will be permanently lost.") != 1) {
+                    return@queue
+                }
+                if (player.inventory[slot]?.id != tentacleId) return@queue
+                if (tentacleId != Items.ABYSSAL_TENTACLE && player.inventory.freeSlotCount < 1) {
+                    player.message("You don't have enough inventory space to do that.")
+                    return@queue
+                }
+                player.inventory[slot] = Item(Items.KRAKEN_TENTACLE, 1)
+                if (tentacleId != Items.ABYSSAL_TENTACLE) player.inventory.add(OsrsOrnaments2012.VARIETY_KIT, 1)
+                player.message("The abyssal whip dissolves, leaving the kraken tentacle.")
             }
-            if (!AbyssalTentacle.isTentacle(player.inventory[slot]?.id)) return@queue
-            player.inventory[slot] = Item(Items.KRAKEN_TENTACLE, 1)
-            player.message("The abyssal whip dissolves, leaving the kraken tentacle.")
         }
     }
 }

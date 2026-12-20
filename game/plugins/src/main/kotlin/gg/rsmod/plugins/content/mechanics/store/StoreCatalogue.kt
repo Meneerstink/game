@@ -363,6 +363,11 @@ object StoreCatalogue {
         // ---- Deadman Shop: PvP-earned; Elder chaos, Dagon'hai and Heavy ballista kits are exclusive here ----
         listOf(Items.ELDER_CHAOS_ROBES_ORNAMENT_KIT, Items.DAGONHAI_ROBES_ORNAMENT_KIT, Items.HEAVY_BALLISTA_ORNAMENT_KIT)
             .forEach { list += kitEntry(m, it, "Deadman kits", price = 750, tradeable = TradeablePolicy.UNTRADEABLE) }
+        // OSRS-ONTBREKEND-2012/11 (owner 20-12 'van punt 11 willen we alles'): the OSRS Leagues / Bounty Hunter kits (variety, void,
+        // mystic, dragon claws, dragon warhammer, Armadyl, Bandos, elder maul, Bounty Hunter, demonic staff/trident); no Leagues or
+        // Bounty Hunter here, so the Deadman Shop sells them (K01 deel 5), untradeable, at the same price as the other Deadman kits.
+        gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.KITS
+            .forEach { list += kitEntry(m, it, "OSRS kits", price = 750, tradeable = TradeablePolicy.UNTRADEABLE) }
         // Owner 2026-10-10: Void and elite void are earned only through Pest Control (Void Knights' rewards), never in a mansion store.
         // N415: the three imbued god capes left the Deadman Shop - Mage Arena II earns them (owner question V3, advice chosen).
         // Imbues (owner page 2026-09-29): the existing base ring + Deadman Points; the normal ring stays a PvM/GE product.

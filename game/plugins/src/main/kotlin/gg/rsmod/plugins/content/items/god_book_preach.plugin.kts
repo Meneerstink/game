@@ -59,7 +59,7 @@ fun preach(p: gg.rsmod.game.model.entity.Player, book: Int) {
         val choice = options("Wedding Ceremony", "Last Rites", "Blessings", "Preach", title = "Select a relevant passage")
         val lines = passages.getOrNull(choice - 1) ?: return@queue
         // The book must still be carried or worn when the passage is picked (dropped/banked during the dialogue = nothing).
-        if (!p.inventory.contains(book) && !p.equipment.contains(book)) return@queue
+        if (!p.inventory.contains(book) && !p.equipment.contains(book) && ornamentOf(book).none { p.inventory.contains(it) || p.equipment.contains(it) }) return@queue
         if (!AttackTab.canAffordSpecial(p, 25)) {
             p.message("You don't have enough power left.")
             return@queue
@@ -72,12 +72,17 @@ fun preach(p: gg.rsmod.game.model.entity.Player, book: Int) {
     }
 }
 
+/** OSRS-ONTBREKEND-2012/11: the (or) book of [book] (variety kit), which preaches the same passages. */
+fun ornamentOf(book: Int): List<Int> = gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.ornamentsOf(book).toList()
+
 PASSAGES.keys.forEach { book ->
-    // Bound only where the cache has the option (a missing option is a boot error).
-    val def = world.definitions.get(ItemDef::class.java, book)
-    if (def.inventoryMenu.any { it.equals("Preach", ignoreCase = true) }) on_item_option(book, option = "preach") { preach(player, book) }
-    if (def.equipmentMenu.any { it.equals("Preach", ignoreCase = true) }) on_equipment_option(item = book, option = "preach") { preach(player, book) }
-    // N537 stap 3a (census 25-11): the worn Book of Darkness (OSRS import) names this option "Read" and it did nothing; it is the
-    // same passage choice as the other worn god books' Preach.
-    if (def.equipmentMenu.any { it.equals("Read", ignoreCase = true) }) on_equipment_option(item = book, option = "read") { preach(player, book) }
+    (listOf(book) + ornamentOf(book)).forEach { id ->
+        // Bound only where the cache has the option (a missing option is a boot error).
+        val def = world.definitions.get(ItemDef::class.java, id)
+        if (def.inventoryMenu.any { it.equals("Preach", ignoreCase = true) }) on_item_option(id, option = "preach") { preach(player, book) }
+        if (def.equipmentMenu.any { it.equals("Preach", ignoreCase = true) }) on_equipment_option(item = id, option = "preach") { preach(player, book) }
+        // N537 stap 3a (census 25-11): the worn Book of Darkness (OSRS import) names this option "Read" and it did nothing; it is the
+        // same passage choice as the other worn god books' Preach.
+        if (def.equipmentMenu.any { it.equals("Read", ignoreCase = true) }) on_equipment_option(item = id, option = "read") { preach(player, book) }
+    }
 }
