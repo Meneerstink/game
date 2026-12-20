@@ -20820,4 +20820,9 @@ object Items {
     const val FIRE_MAX_CAPE_L = 25962
     const val FIRE_MAX_CAPE_L_BROKEN = 25963
     const val FIRE_MAX_CAPE_L_MANGLED = 25964
+    // KQ-PRINCESS-JAR-IMPORT (nachtrun 20-12): OSRS boss jars (import batch boss-jars, tx-20261220-052153).
+    const val JAR_OF_SAND = 25965 // OSRS 12885
+    const val JAR_OF_SAND_NOTED = 25966 // OSRS 12886
+    const val JAR_OF_SPIRITS = 25967 // OSRS 25521
+    const val JAR_OF_SPIRITS_NOTED = 25968 // OSRS 25522
 }

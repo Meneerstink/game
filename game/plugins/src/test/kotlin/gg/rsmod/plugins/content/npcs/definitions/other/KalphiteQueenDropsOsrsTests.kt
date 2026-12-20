@@ -36,4 +36,12 @@ class KalphiteQueenDropsOsrsTests {
         assertFalse("Gems.gemTable" in m)
         assertFalse("nothing(" in m)
     }
+
+    @Test
+    fun `tertiary has the jar of sand at 1 in 2000`() {
+        val t = block("table(\"Tertiary\") {")
+        assertTrue("total(10000)" in t)
+        assertEquals(10000, slots(t) + Regex("""nothing\((\d+)\)""").find(t)!!.groupValues[1].toInt())
+        assertTrue("obj(Items.JAR_OF_SAND, slots = 5)" in t)
+    }
 }
