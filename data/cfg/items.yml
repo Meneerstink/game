@@ -315996,3 +315996,2026 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26080
+  name: "Shattered relics variety ornament kit"
+  examine: "A kit that can be used to apply a Leagues III - Shattered Relics theme to an Abyssal whip or Tentacle, Rune crossbow or God book piece."
+  tradeable: true
+  weight: 0.1
+  equipment: null
+- id: 26081
+  name: "Shattered relics variety ornament kit"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26082
+  name: "Shattered relics void ornament kit"
+  examine: "A kit that can be used on void armour to theme it to Leagues III - Shattered Relics."
+  tradeable: true
+  weight: 0.1
+  equipment: null
+- id: 26083
+  name: "Shattered relics void ornament kit"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26084
+  name: "Shattered relics mystic ornament kit"
+  examine: "A kit that can be used to apply a Leagues III - Shattered Relics theme to a blue Mystic robe piece."
+  tradeable: true
+  weight: 0.1
+  equipment: null
+- id: 26085
+  name: "Shattered relics mystic ornament kit"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26086
+  name: "Dragon claws ornament kit"
+  examine: "Use on some dragon claws to make them look fancier!"
+  tradeable: false
+  weight: 0.5
+  equipment: null
+- id: 26087
+  name: "Dragon warhammer ornament kit"
+  examine: "Use on a dragon warhammer to make it look fancier!"
+  tradeable: false
+  weight: 0.5
+  equipment: null
+- id: 26088
+  name: "Armadyl armour ornament kit"
+  examine: "Use on an armadyl armour piece to make it look fancier!"
+  tradeable: false
+  weight: 0.5
+  equipment: null
+- id: 26089
+  name: "Bandos armour ornament kit"
+  examine: "Use on a bandos armour piece to make it look fancier!"
+  tradeable: false
+  weight: 0.5
+  equipment: null
+- id: 26090
+  name: "Elder maul ornament kit"
+  examine: "Use on an elder maul to make it look fancier!"
+  tradeable: false
+  weight: 0.5
+  equipment: null
+- id: 26091
+  name: "Bounty hunter ornament kit"
+  examine: "Use on various pieces of equipment to make them look fancier!"
+  tradeable: false
+  weight: 0.5
+  equipment: null
+- id: 26092
+  name: "Demonic staff ornament kit"
+  examine: "Used on Iban's Staff to decorate it in the style of Leagues VI: Demonic Pacts."
+  tradeable: true
+  weight: 0.1
+  equipment: null
+- id: 26093
+  name: "Demonic staff ornament kit"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26094
+  name: "Demonic trident ornament kit"
+  examine: "Used on a Trident of the Seas or Swamp, to decorate it in the style of Leagues VI: Demonic Pacts."
+  tradeable: true
+  weight: 0.1
+  equipment: null
+- id: 26095
+  name: "Demonic trident ornament kit"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26096
+  name: "Mystic hat (dusk)"
+  examine: "A dusky magical hat."
+  tradeable: true
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7295
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 4
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 4
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26097
+  name: "Mystic hat (dusk)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26098
+  name: "Mystic robe top (dusk)"
+  examine: "The upper half of a dusky magical robe."
+  tradeable: true
+  weight: 2.721
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7296
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 20
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 20
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26099
+  name: "Mystic robe top (dusk)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26100
+  name: "Mystic robe bottom (dusk)"
+  examine: "The lower half of a dusky magical robe."
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7297
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26101
+  name: "Mystic robe bottom (dusk)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26102
+  name: "Mystic gloves (dusk)"
+  examine: "Dusky magical gloves."
+  tradeable: true
+  weight: 0.453
+  equipment:
+    equip_slot: 9
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7298
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 3
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26103
+  name: "Mystic gloves (dusk)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26104
+  name: "Mystic boots (dusk)"
+  examine: "Dusky magical boots."
+  tradeable: true
+  weight: 0.453
+  equipment:
+    equip_slot: 10
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7299
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 3
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26105
+  name: "Mystic boots (dusk)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26106
+  name: "Void knight top (or)"
+  examine: "A void knight top plucked from the shattered abyss."
+  tradeable: false
+  weight: 6.803
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7300
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 45
+    defence_slash: 45
+    defence_crush: 45
+    defence_magic: 45
+    defence_ranged: 45
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26107
+  name: "Void knight robe (or)"
+  examine: "Void knight robes plucked from the shattered abyss."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7301
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 30
+    defence_slash: 30
+    defence_crush: 30
+    defence_magic: 30
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26108
+  name: "Void knight gloves (or)"
+  examine: "Void knight gloves plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 9
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7302
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 4
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26109
+  name: "Elite void top (or)"
+  examine: "An elite void knight top plucked from the shattered abyss."
+  tradeable: false
+  weight: 6.803
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7303
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 45
+    defence_slash: 45
+    defence_crush: 45
+    defence_magic: 45
+    defence_ranged: 45
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26110
+  name: "Elite void robe (or)"
+  examine: "Elite void knight robes plucked from the shattered abyss."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7304
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 30
+    defence_slash: 30
+    defence_crush: 30
+    defence_magic: 30
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26111
+  name: "Void mage helm (or)"
+  examine: "A mage helm plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7305
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 6
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26112
+  name: "Void ranger helm (or)"
+  examine: "A ranger helm plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7306
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 6
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26113
+  name: "Void melee helm (or)"
+  examine: "A melee helm plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7307
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 6
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26114
+  name: "Void knight top (l)(or)"
+  examine: "A void knight top plucked from the shattered abyss."
+  tradeable: false
+  weight: 6.803
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7308
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 45
+    defence_slash: 45
+    defence_crush: 45
+    defence_magic: 45
+    defence_ranged: 45
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26115
+  name: "Void knight robe (l)(or)"
+  examine: "Void knight robes plucked from the shattered abyss."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7309
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 30
+    defence_slash: 30
+    defence_crush: 30
+    defence_magic: 30
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26116
+  name: "Void knight gloves (l)(or)"
+  examine: "Void knight gloves plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 9
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7310
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 4
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26117
+  name: "Elite void top (l)(or)"
+  examine: "An elite void knight top plucked from the shattered abyss."
+  tradeable: false
+  weight: 6.803
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7311
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 45
+    defence_slash: 45
+    defence_crush: 45
+    defence_magic: 45
+    defence_ranged: 45
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26118
+  name: "Elite void robe (l)(or)"
+  examine: "Elite void knight robes plucked from the shattered abyss."
+  tradeable: false
+  weight: 8.164
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7312
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 30
+    defence_slash: 30
+    defence_crush: 30
+    defence_magic: 30
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26119
+  name: "Void mage helm (l)(or)"
+  examine: "A mage helm plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7313
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 6
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26120
+  name: "Void ranger helm (l)(or)"
+  examine: "A ranger helm plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7314
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 6
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26121
+  name: "Void melee helm (l)(or)"
+  examine: "A melee helm plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 0, 'level': 42}, {'skill': 1, 'level': 42}, {'skill': 2, 'level': 42}, {'skill': 3, 'level': 42}, {'skill': 4, 'level': 42}, {'skill': 6, 'level': 42}, {'skill': 5, 'level': 22}]
+    equip_type: -1
+    appearance_id: 7315
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 6
+    defence_slash: 6
+    defence_crush: 6
+    defence_magic: 6
+    defence_ranged: 6
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26122
+  name: "Abyssal whip (or)"
+  examine: "A weapon plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7316
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 11
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 82
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 82
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26123
+  name: "Abyssal tentacle (or)"
+  examine: "A weapon plucked from the shattered abyss, embedded in a spiked chain."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7317
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 11
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 90
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 86
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26124
+  name: "Rune crossbow (or)"
+  examine: "A weapon plucked from the shattered abyss."
+  tradeable: false
+  weight: 6.0
+  equipment:
+    equip_slot: 3
+    skill_reqs: [{'skill': 4, 'level': 61}]
+    equip_type: -1
+    appearance_id: 7318
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 17
+    attack_speed: 6
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 90
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2700
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26125
+  name: "Book of Balance (or)"
+  examine: "The holy book of Guthix, plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7319
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 4
+    attack_slash: 4
+    attack_crush: 4
+    attack_magic: 4
+    attack_ranged: 4
+    defence_stab: 4
+    defence_slash: 4
+    defence_crush: 4
+    defence_magic: 4
+    defence_ranged: 4
+    summoning: 0
+    melee_strength: 0
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26126
+  name: "Book of Darkness (or)"
+  examine: "The dark book of a forgotten god, plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7320
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 10
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26127
+  name: "Book of Law (or)"
+  examine: "The book of Armadyl's Law, plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7321
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 10
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26128
+  name: "Book of War (or)"
+  examine: "The short book of the wisdom of Bandos, plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7322
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 2
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26129
+  name: "Holy book (or)"
+  examine: "The holy book of Saradomin, plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7323
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 8
+    defence_slash: 8
+    defence_crush: 8
+    defence_magic: 8
+    defence_ranged: 8
+    summoning: 0
+    melee_strength: 0
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26130
+  name: "Unholy book (or)"
+  examine: "The unholy book of Zamorak, plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7324
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 8
+    attack_slash: 8
+    attack_crush: 8
+    attack_magic: 8
+    attack_ranged: 8
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 5
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26131
+  name: "Mystic hat (or)"
+  examine: "A magical hat plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7325
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 4
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 4
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26132
+  name: "Mystic robe top (or)"
+  examine: "The upper half of a magical robe plucked from the shattered abyss."
+  tradeable: false
+  weight: 2.721
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7326
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 20
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 20
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26133
+  name: "Mystic robe bottom (or)"
+  examine: "The lower half of a magical robe plucked from the shattered abyss."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7327
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26134
+  name: "Mystic gloves (or)"
+  examine: "Magical gloves plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 9
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7328
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 3
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26135
+  name: "Mystic boots (or)"
+  examine: "Magical boots plucked from the shattered abyss."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 10
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
+    equip_type: -1
+    appearance_id: 7329
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 3
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26136
+  name: "Dragon claws (or)"
+  examine: "A set of pretty fighting claws."
+  tradeable: false
+  weight: 0.907
+  equipment:
+    equip_slot: 3
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    equip_type: 5
+    appearance_id: 7330
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 9
+    attack_speed: 4
+    attack_stab: 41
+    attack_slash: 57
+    attack_crush: -4
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 13
+    defence_slash: 26
+    defence_crush: 7
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 56
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26137
+  name: "Dragon warhammer (or)"
+  examine: "Spikey and stylish, close combat weapon."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 3
+    skill_reqs: [{'skill': 2, 'level': 60}]
+    equip_type: -1
+    appearance_id: 7331
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 10
+    attack_speed: 6
+    attack_stab: -4
+    attack_slash: -4
+    attack_crush: 95
+    attack_magic: -4
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 85
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2504
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26138
+  name: "Armadyl helmet (or)"
+  examine: "A helmet of great craftsmanship."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}]
+    equip_type: -1
+    appearance_id: 7332
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -5
+    attack_slash: -5
+    attack_crush: -5
+    attack_magic: -5
+    attack_ranged: 10
+    defence_stab: 6
+    defence_slash: 8
+    defence_crush: 10
+    defence_magic: 10
+    defence_ranged: 8
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26139
+  name: "Armadyl chestplate (or)"
+  examine: "Armour of great craftsmanship."
+  tradeable: false
+  weight: 4.0
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}]
+    equip_type: -1
+    appearance_id: 7333
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -7
+    attack_slash: -7
+    attack_crush: -7
+    attack_magic: -15
+    attack_ranged: 33
+    defence_stab: 56
+    defence_slash: 48
+    defence_crush: 61
+    defence_magic: 70
+    defence_ranged: 57
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26140
+  name: "Armadyl chainskirt (or)"
+  examine: "A chainskirt of great craftsmanship."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}]
+    equip_type: -1
+    appearance_id: 7334
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -6
+    attack_slash: -6
+    attack_crush: -6
+    attack_magic: -10
+    attack_ranged: 20
+    defence_stab: 32
+    defence_slash: 26
+    defence_crush: 34
+    defence_magic: 40
+    defence_ranged: 33
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26141
+  name: "Bandos chestplate (or)"
+  examine: "A sturdy chestplate."
+  tradeable: false
+  weight: 12.0
+  equipment:
+    equip_slot: 4
+    skill_reqs: [{'skill': 1, 'level': 65}]
+    equip_type: -1
+    appearance_id: 7335
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -15
+    attack_ranged: -10
+    defence_stab: 98
+    defence_slash: 93
+    defence_crush: 105
+    defence_magic: -6
+    defence_ranged: 133
+    summoning: 0
+    melee_strength: 4
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26142
+  name: "Bandos tassets (or)"
+  examine: "A sturdy pair of tassets."
+  tradeable: false
+  weight: 8.0
+  equipment:
+    equip_slot: 7
+    skill_reqs: [{'skill': 1, 'level': 65}]
+    equip_type: -1
+    appearance_id: 7336
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -21
+    attack_ranged: -7
+    defence_stab: 71
+    defence_slash: 63
+    defence_crush: 66
+    defence_magic: -4
+    defence_ranged: 93
+    summoning: 0
+    melee_strength: 2
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26143
+  name: "Bandos boots (or)"
+  examine: "Some sturdy boots."
+  tradeable: false
+  weight: 6.0
+  equipment:
+    equip_slot: 10
+    skill_reqs: [{'skill': 1, 'level': 65}]
+    equip_type: -1
+    appearance_id: 7337
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -5
+    attack_ranged: -3
+    defence_stab: 17
+    defence_slash: 18
+    defence_crush: 19
+    defence_magic: 0
+    defence_ranged: 15
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26144
+  name: "Elder maul (or)"
+  examine: "A maul crafted from the component parts of Tekton and various decorative materials."
+  tradeable: false
+  weight: 5.443
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7338
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 10
+    attack_speed: 6
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 135
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 147
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2504
+    skill_reqs: [{'skill': 0, 'level': 75}, {'skill': 2, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26145
+  name: "Fighter torso (or)"
+  examine: "A Penance Fighter torso armour."
+  tradeable: false
+  weight: 4.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7339
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -40
+    attack_ranged: 0
+    defence_stab: 62
+    defence_slash: 85
+    defence_crush: 62
+    defence_magic: -10
+    defence_ranged: 67
+    summoning: 0
+    melee_strength: 4
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26146
+  name: "Fighter torso (l)(or)"
+  examine: "A Penance Fighter torso armour."
+  tradeable: false
+  weight: 4.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7340
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -40
+    attack_ranged: 0
+    defence_stab: 62
+    defence_slash: 85
+    defence_crush: 62
+    defence_magic: -10
+    defence_ranged: 67
+    summoning: 0
+    melee_strength: 4
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26147
+  name: "Helm of Neitiznot (or)"
+  examine: "A gift from Neitiznot's Burgher."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7341
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 31
+    defence_slash: 29
+    defence_crush: 34
+    defence_magic: 3
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 3
+    prayer: 3
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 55}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26148
+  name: "Iban's staff (o)"
+  examine: "A demonic staff, formerly the property of Iban."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7342
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 5
+    attack_stab: 10
+    attack_slash: -1
+    attack_crush: 40
+    attack_magic: 10
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 50
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2555
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26149
+  name: "Trident of the Swamp (o)"
+  examine: "A toxic weapon from the deep filled with demonic fury."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7343
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26150
+  name: "Uncharged toxic trident (o)"
+  examine: "It needs to be charged with death runes, chaos runes, fire runes and Zulrah's scales."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7344
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26151
+  name: "Trident of the Swamp (e) (o)"
+  examine: "An enhanced toxic weapon from the deep filled with demonic fury."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7345
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26152
+  name: "Uncharged toxic trident (e) (o)"
+  examine: "It needs to be charged with death runes, chaos runes, fire runes and Zulrah's scales."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7346
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26153
+  name: "Trident of the Seas (o)"
+  examine: "A weapon from the deep filled with demonic fury."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7347
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26154
+  name: "Trident of the Seas (full) (o)"
+  examine: "A weapon from the deep filled with demonic fury."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7348
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26155
+  name: "Trident of the Seas (e) (o)"
+  examine: "An enhanced weapon from the deep filled with demonic fury."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7349
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26156
+  name: "Uncharged trident (e) (o)"
+  examine: "It needs to be charged with death runes, chaos runes, fire runes and coins."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7350
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

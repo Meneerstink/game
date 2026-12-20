@@ -84,3 +84,22 @@ PUNT 11 ornament (verkend): OSRS-ids in work/osrs-ontbreekt-2012/miss2.json (reg
   23047-23059, Void (or) 26463-26477 + (l)(or) 27000-27007, whip/tentacle (or) 26482/26484, RCB (or) 26486, god books (or) 26488-26498,
   claws/DWH (or) 26708/26710, Armadyl/Bandos armour (or) 26714-26720, Elder maul (or) 27100, Fighter torso (or) 28067/28069,
   Neitiznot (or) 28070, Tridents (o) 33314-33328. AGS/BGS (or) bestaan al (Items.ARMADYL_GODSWORD_OR 23666). Niet: infernal/dragon tools (punt 10).
+
+=== STAND 20-12 ~09:05 (chat 5, vol) ===
+PUNT 01 LIVE 08:50 release 20261220-084920 (incl. special-tooltips uit OSRS enum 1739; tool work/claude-scripts/punt01/enum1739.py).
+PUNT 11 ornament stap 1 GEDAAN: cache tx-20261220-075806 (77 items 26080-26156; batch punt-11-ornament in OsrsItemImportTool,
+  script work/claude-scripts/virtus/apply11.sh) + items.yml-rijen (p11.yml, eisen van het basisitem erbij). Gecommit, NIET getest/live.
+  Ids: kits 26080 variety(+noot) 26082 void(+n) 26084 mystic(+n) 26086 claws 26087 DWH 26088 Armadyl 26089 Bandos 26090 elder maul
+  26091 bounty hunter (torso+neitiznot) 26092 demonic staff(+n) 26094 demonic trident(+n); Mystic dusk 26096/98/100/102/104 (+noten,
+  bron Brimstone chest ontbreekt -> Nigel); void (or) 26106-26113 (basis 8839 8840 8842 19785 19786 11663 11664 11665); void (l)(or)
+  26114-26121 (basis 24159 24161 24163 24160 24162 24164 24165 24166); whip(or) 26122 tentacle(or) 26123 RCB(or) 26124; boeken (or)
+  26125 Balance(3844) 26126 Darkness(23846) 26127 Law(19615) 26128 War(19613) 26129 Holy(3840) 26130 Unholy(3842); Mystic (or)
+  26131-26135 (basis 4089..4097); claws(or) 26136 (14484) DWH(or) 26137 (22638); Armadyl (or) 26138-26140 (11718/20/22); Bandos (or)
+  26141-26143 (11724/26/28); elder maul(or) 26144 (24936); torso(or) 26145 (10551) torso(l)(or) 26146 (24158); neitiznot(or) 26147
+  (10828); Iban (o) 26148 (1409); tridents (o) 26149 swamp(22702) 26150 unch toxic(22703) 26151 swamp e(22710) 26152 unch toxic e(22711)
+  26153 seas(22697) 26154 seas full(22698) 26155 seas e(22707) 26156 unch trident e(22708).
+  Wiki: alles 'kit op basis', Dismantle geeft beide terug, ornament-items untradeable.
+NOG punt 11: OsrsOrnamentKits.ALL + CombinationData-rijen (kit+basis -> or), Nigel verkoopt kits + Mystic dusk (NigelWares), mechaniek
+  van de basis ook voor de (or): void-setbonus, specials (whip/tentacle/claws/DWH/elder maul/RCB), tentacle-charges, trident-charges
+  (o) (geen 'Uncharged trident (o)'/'Seas (o) uncharged' in OSRS: kijk hoe OSRS dat doet), Iban blast, god-book preach, CombatConfigs,
+  OsrsWeaponLooks; grep per basis-constante. Dan unit-test, rgradle, trein.

@@ -148,6 +148,10 @@ object OsrsItemImportTool {
             // (Soulreaper is two-handed: render 1580 of Dharok's greataxe), Blunt / Bludgeon = hammer set 10 (Bludgeon render 27 of the
             // Granite maul). Requirements = upstream 434-437; where upstream has none the Wiki's.
             "punt-01-melee" to meleeBatch(),
+            // OSRS-ONTBREKEND-2012/11 (owner 20-12 'van punt 11 willen we alles'): the ornamented OSRS items, their ornament kits (OSRS Wiki:
+            // "<kit> on <base>", Dismantle returns both) and the Mystic (dusk) robes (Brimstone chest). Client params and server weapon
+            // type / attack audio copy the local base item (ItemParamProbeTool on the server cache 20-12 + items.yml); ids = cache 2686 names.
+            "punt-11-ornament" to ornamentBatch(),
             // PROJECT48 SIGILS S-K1 (SIGILS.tsv): alle 65 sigils, volgorde = tabel, per sigil attuned dan unattuned (21-11).
             "p48-sigils" to listOf(
                 Spec(25993), Spec(25994), Spec(26011), Spec(26012), Spec(26017), Spec(26018), Spec(26056), Spec(26057),
@@ -1504,6 +1508,54 @@ object OsrsItemImportTool {
             slash(29084, 55, false, emptyMap()), // Sulphur blades
             meleeSpec(30369, 5, 28, -1, 70, special = true), // Sunlight spear (Wiki: Stab Sword styles; league reward, 70 Attack)
             spear(33722, 50), // Sunspear
+        )
+    }
+
+    private fun ornamentBatch(): List<Spec> {
+        val whip = mapOf(644 to 1578, 686 to 11, 687 to 1, 749 to 0, 750 to 70)
+        val mystic = mapOf(749 to 6, 750 to 40, 751 to 1, 752 to 20)
+        val armadyl = mapOf(749 to 1, 750 to 70, 751 to 4, 752 to 70)
+        val bandos = mapOf(749 to 1, 750 to 65)
+        val torso = mapOf(749 to 1, 750 to 40, 954 to 1)
+        val preach = mapOf(528 to "Preach")
+        val check = mapOf(528 to "Check")
+        val swamp = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to 78)
+        val seas = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to 75)
+        return listOf(
+            // Kits: Shattered relics variety / void / mystic, Dragon claws, Dragon warhammer, Armadyl armour, Bandos armour, Elder maul,
+            // Bounty hunter (Fighter torso + Helm of Neitiznot), Demonic staff (Iban's staff), Demonic trident.
+            Spec(26421, noted = true), Spec(26479, noted = true), Spec(26541, noted = true), Spec(26707), Spec(26709), Spec(26713),
+            Spec(26717), Spec(27098, noted = true), Spec(28017, noted = true), Spec(33308, noted = true), Spec(33311, noted = true),
+            // Mystic (dusk) hat, robe top, robe bottom, gloves, boots (tradeable Brimstone chest robes; params of the 667 Mystic set).
+            Spec(23047, noted = true, rev667Params = mystic), Spec(23050, noted = true, rev667Params = mystic),
+            Spec(23053, noted = true, rev667Params = mystic), Spec(23056, noted = true, rev667Params = mystic),
+            Spec(23059, noted = true, rev667Params = mystic),
+            // Void knight top/robe/gloves, Elite void top/robe, Void mage/ranger/melee helm (or) and the (l)(or) copies (no params).
+            Spec(26463), Spec(26465), Spec(26467), Spec(26469), Spec(26471), Spec(26473), Spec(26475), Spec(26477),
+            Spec(27000), Spec(27001), Spec(27002), Spec(27003), Spec(27004), Spec(27005), Spec(27006), Spec(27007),
+            Spec(26482, rev667Params = whip, weaponType = 11), // Abyssal whip (or)
+            Spec(26484, rev667Params = whip, weaponType = 11, rev667StringParams = check), // Abyssal tentacle (or)
+            Spec(26486, rev667Params = mapOf(23 to 61, 644 to 175, 686 to 17, 749 to 4, 750 to 61), weaponType = 17, attackAudio = 2700), // Rune crossbow (or)
+            // Book of Balance / Darkness / Law / War, Holy book, Unholy book (or): the 667 god books' "Preach" (Darkness: "Read").
+            Spec(26488, rev667StringParams = preach), Spec(26490, rev667StringParams = mapOf(528 to "Read")), Spec(26492, rev667StringParams = preach),
+            Spec(26494, rev667StringParams = preach), Spec(26496, rev667StringParams = preach), Spec(26498, rev667StringParams = preach),
+            // Mystic hat / robe top / robe bottom / gloves / boots (or).
+            Spec(26531, rev667Params = mystic), Spec(26533, rev667Params = mystic), Spec(26535, rev667Params = mystic),
+            Spec(26537, rev667Params = mystic), Spec(26539, rev667Params = mystic),
+            Spec(26708, rev667Params = mapOf(686 to 9, 687 to 1, 749 to 0, 750 to 60), weaponType = 9), // Dragon claws (or)
+            Spec(26710, rev667Params = mapOf(644 to 1430, 686 to 10, 687 to 1, 749 to 2, 750 to 60), weaponType = 10, attackAudio = 2504), // Dragon warhammer (or)
+            Spec(26714, rev667Params = armadyl), Spec(26715, rev667Params = armadyl), Spec(26716, rev667Params = armadyl), // Armadyl (or)
+            Spec(26718, rev667Params = bandos), Spec(26719, rev667Params = bandos), Spec(26720, rev667Params = bandos), // Bandos (or)
+            Spec(27100, rev667Params = mapOf(686 to 10, 687 to 1, 749 to 0, 750 to 75, 751 to 2, 752 to 75), weaponType = 10, attackAudio = 2504), // Elder maul (or)
+            Spec(28067, rev667Params = torso), Spec(28069, rev667Params = torso), // Fighter torso (or), Fighter torso (l)(or)
+            Spec(28070, rev667Params = mapOf(743 to 118, 749 to 1, 750 to 55)), // Helm of Neitiznot (or)
+            Spec(33330, rev667Params = mapOf(644 to 28, 686 to 1), weaponType = 1, attackAudio = 2555), // Iban's staff (o)
+            // Trident of the Swamp (o), Uncharged toxic trident (o), Swamp (e) (o), Uncharged toxic (e) (o); Seas (o), Seas (full) (o),
+            // Seas (e) (o), Uncharged trident (e) (o).
+            Spec(33314, rev667Params = swamp, weaponType = 1, rev667StringParams = check), Spec(33316, rev667Params = swamp, weaponType = 1, rev667StringParams = check),
+            Spec(33318, rev667Params = swamp, weaponType = 1, rev667StringParams = check), Spec(33320, rev667Params = swamp, weaponType = 1, rev667StringParams = check),
+            Spec(33322, rev667Params = seas, weaponType = 1, rev667StringParams = check), Spec(33323, rev667Params = seas, weaponType = 1, rev667StringParams = check),
+            Spec(33326, rev667Params = seas, weaponType = 1, rev667StringParams = check), Spec(33328, rev667Params = seas, weaponType = 1, rev667StringParams = check),
         )
     }
 
