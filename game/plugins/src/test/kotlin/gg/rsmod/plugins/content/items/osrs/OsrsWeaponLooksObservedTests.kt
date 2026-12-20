@@ -49,6 +49,8 @@ class OsrsWeaponLooksObservedTests {
     private val disputed =
         mapOf(
             "22685:attack" to "Ancient godsword: the Block style swings DH_SWORD_UPDATE_BLOCK; the replacer has no slot for that style",
+            "26038:attack" to "Saradomin's blessed sword (full): godsword styles, the Block style swings DH_SWORD_UPDATE_BLOCK (as 22685)",
+            "26039:attack" to "Saradomin's blessed sword: godsword styles, the Block style swings DH_SWORD_UPDATE_BLOCK (as 22685)",
             "22731:attack" to "Mystic smoke staff: combat-logger observed HUMAN_AXE_CHOP 393 for a staff bash, the replacer 419",
             "23749:attack" to "Smoke battlestaff: combat-logger 393 vs replacer 419",
             "23751:attack" to "Mist battlestaff: combat-logger 393 vs replacer 419",

@@ -63,7 +63,8 @@ object SerpentineHelm {
     }
 
     fun venomChance(player: Player): Double {
-        val weapon = player.getEquipment(EquipmentType.WEAPON)?.id ?: return 1.0 / 6
+        // OSRS-ONTBREKEND-2012/11: an ornamented weapon (trident of the swamp (o)) counts as its base.
+        val weapon = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(player.getEquipment(EquipmentType.WEAPON)?.id) ?: return 1.0 / 6
         // OSRS Wiki "Serpentine helm": "100% chance if using the toxic blowpipe, trident of the swamp, or toxic staff of the dead".
         if (weapon == Items.TOXIC_STAFF_OF_THE_DEAD || weapon == Items.TOXIC_BLOWPIPE || weapon == Items.TRIDENT_OF_THE_SWAMP) return 1.0
         if (NoxiousHalberd.isWielding(player)) return 0.5

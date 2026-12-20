@@ -22,7 +22,7 @@ class PoweredStavesTests {
             assertEquals(1, cost[Items.DEATH_RUNE], "$staff")
             assertEquals(1, cost[Items.CHAOS_RUNE], "$staff")
             assertEquals(5, cost[Items.FIRE_RUNE], "$staff")
-            val swamp = staff == PoweredStaves.Staff.SWAMP || staff == PoweredStaves.Staff.SWAMP_E
+            val swamp = staff.name.startsWith("SWAMP") // also the (o) tridents (OSRS-ONTBREKEND-2012/11)
             assertEquals(if (swamp) 1 else null, cost[Items.ZULRAHS_SCALES], "$staff scales")
             assertEquals(if (swamp) null else 10, cost[Items.COINS_995], "$staff coins")
             assertTrue(Items.COINS_995 !in staff.refunded, "coins are never refunded: $staff")

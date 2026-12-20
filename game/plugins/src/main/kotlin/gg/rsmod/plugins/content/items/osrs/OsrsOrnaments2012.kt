@@ -151,7 +151,17 @@ object OsrsOrnaments2012 {
             UNCHARGED_TRIDENT_E_O to (Items.UNCHARGED_TRIDENT_E to DEMONIC_TRIDENT_KIT),
         )
 
-    val ORNAMENTS: List<OsrsOrnamentKits.Ornament> = ROUTES.map { (ornamented, route) -> OsrsOrnamentKits.Ornament(ornamented, route.first, route.second) }
+    /**
+     * The (or) pieces of the untradeable lockable sets (Void, elite void, Fighter torso, also their (l) forms): on a PvP death they
+     * break, lock or are kept exactly like the base piece ([gg.rsmod.plugins.content.mechanics.death.UntradeableDeathProtection]), and
+     * the kit goes back to the victim instead of the killer getting the plain piece.
+     */
+    val KEPT_LIKE_BASE: Set<Int> =
+        ROUTES.filter { (_, route) -> route.second == VOID_KIT || route.first == Items.FIGHTER_TORSO || route.first == Items.FIGHTER_TORSO_L }.keys
+
+    /** The [KEPT_LIKE_BASE] pieces do not convert on a PvP death ([OsrsOrnamentKits.Ornament.pvpConvert] false). */
+    val ORNAMENTS: List<OsrsOrnamentKits.Ornament> =
+        ROUTES.map { (ornamented, route) -> OsrsOrnamentKits.Ornament(ornamented, route.first, route.second, pvpConvert = ornamented !in KEPT_LIKE_BASE) }
 
     /** ornamented -> base (behaviour lookups). */
     val BASE_OF: Map<Int, Int> = ROUTES.mapValues { it.value.first }
@@ -172,14 +182,6 @@ object OsrsOrnaments2012 {
      */
     fun baseItem(item: gg.rsmod.game.model.item.Item): gg.rsmod.game.model.item.Item? =
         BASE_OF[item.id]?.let { gg.rsmod.game.model.item.Item(it, item.amount).copyAttr(item) }
-
-    /**
-     * The (or) pieces of the untradeable lockable sets (Void, elite void, Fighter torso, also their (l) forms): on a PvP death they
-     * break, lock or are kept exactly like the base piece ([gg.rsmod.plugins.content.mechanics.death.UntradeableDeathProtection]), and
-     * the kit goes back to the victim instead of the killer getting the plain piece.
-     */
-    val KEPT_LIKE_BASE: Set<Int> =
-        ROUTES.filter { (_, route) -> route.second == VOID_KIT || route.first == Items.FIGHTER_TORSO || route.first == Items.FIGHTER_TORSO_L }.keys
 
     val KITS: List<Int> =
         listOf(VARIETY_KIT, VOID_KIT, MYSTIC_KIT, DRAGON_CLAWS_KIT, DRAGON_WARHAMMER_KIT, ARMADYL_KIT, BANDOS_KIT, ELDER_MAUL_KIT,

@@ -144,7 +144,10 @@ class PvpDeathBreakablesTests {
             PvpDeathBreakables.execute(world, result, converting, toGrave = { grave += it })
 
             assertNull(victim.inventory[0])
-            verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == ornament.base && it.amount == 1 }) }
+            // The killer gets what the plain item gives (OSRS-ONTBREKEND-2012/11: tentacle (or) -> kraken tentacle, an uncharged
+            // trident (o) -> the uncharged trident).
+            val killerGets = PvpDeathBreakables.killerItems(Item(ornament.base, 1))?.firstOrNull()?.id ?: ornament.base
+            verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == killerGets && it.amount == 1 }) }
             verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == ornament.ornamented }) }
             if (ornament.kit in kits) {
                 verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == ornament.kit }) }
@@ -194,7 +197,9 @@ class PvpDeathBreakablesTests {
                 Items.DRAGON_DEFENDER_T,
                 // K01 deel 5: Rune defender (t) - OSRS Wiki "Rune defender (t)", the same broken rule.
                 Items.RUNE_DEFENDER_T,
-            ) + toaOrnamented,
+            ) + toaOrnamented +
+                // OSRS-ONTBREKEND-2012/11: Void / elite void / Fighter torso (or) break, lock or stay like their base piece.
+                gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.KEPT_LIKE_BASE,
             kept.map { it.ornamented }.toSet(),
         )
         // N621 (15-11): the ToA ornaments - OSRS Wiki "Osmumten's fang (or)": "If a player loses Osmumten's fang (or) in a PvP death, the

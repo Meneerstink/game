@@ -38,3 +38,15 @@ RenderAnimations.register(
     Items.DMM2_CORRUPTED_VOLATILE_NIGHTMARE_STAFF_OSRS_29602,
     Items.DMM2_VOLATILE_NIGHTMARE_STAFF_DEADMAN_OSRS_29609,
 )
+
+/*
+ * OSRS-ONTBREKEND-2012/11: an ornamented weapon (whip (or), claws (or), tridents (o), ...) stands, walks and runs like its base (OSRS
+ * Wiki: purely cosmetic). The imported (or) entries carry no 667 render param 644, so they take the base's: its registered set, else
+ * its param 644. Elder maul (or) follows the CoX maul (BAS 2530, cox_raid.plugin.kts).
+ */
+OsrsOrnaments2012.BASE_OF.forEach { (ornamented, base) ->
+    if (world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, ornamented).params.get(644) != null) return@forEach
+    val bas = if (base == OsrsOrnaments2012.ELDER_MAUL) 2530
+        else RenderAnimations.forWeapon(base) ?: world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, base).params.get(644) as? Int
+    bas?.let { RenderAnimations.register(it, ornamented) }
+}
