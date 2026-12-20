@@ -64,6 +64,22 @@ class ToaRaidProgress(
         return start(key)
     }
 
+    /**
+     * SPELER-20261220-8 (Photo Studio, staff only): open [target]'s boss room - or the Wardens when null - by settling every room in
+     * the way exactly like `::toatest clear` does (a path already in progress is finished first, then the target's puzzle is cleared).
+     * Without this the boss room stayed shut behind its unsolved puzzle and the photographer stood outside it.
+     */
+    fun photoOpen(target: ToaPath?, cycle: Int) {
+        fun finish(p: ToaPath) {
+            if (p in cleared) return
+            if (p !in challenges) challenge(p, cycle)?.clear(cycle)
+            boss(p)?.clear(cycle)
+        }
+        activePath?.takeIf { it != target }?.let(::finish)
+        if (target == null) ToaPath.values().forEach(::finish)
+        else if (target !in challenges && target !in cleared) challenge(target, cycle)?.clear(cycle)
+    }
+
     fun wardens(): ToaRoomRun? {
         if (closed || !wardensUnlocked || failed || finished) return null
         val key = ToaRoomKey(null, true)
