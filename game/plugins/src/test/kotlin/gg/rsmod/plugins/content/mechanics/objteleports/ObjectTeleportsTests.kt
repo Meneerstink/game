@@ -237,6 +237,76 @@ class ObjectTeleportsTests {
         assertNull(HauntedMine.deepestStairLanding(Tile(2692, 4436, 1), hasGlowingFungus = true))
     }
 
+    @Test
+    fun `Trollheim cave entrances and exits lead where Darkan sends them`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val routes = listOf(
+            Triple(34395, "Enter", Tile(2920, 3654, 0)) to Tile(2907, 10035, 0),
+            Triple(34395, "Enter", Tile(2910, 3637, 0)) to Tile(2907, 10019, 0),
+            Triple(34395, "Enter", Tile(2885, 3673, 0)) to Tile(2893, 10074, 0),
+            Triple(34395, "Enter", Tile(2847, 3688, 0)) to Tile(2837, 10090, 2),
+            Triple(3758, "Exit", Tile(2906, 10036, 0)) to Tile(2922, 3658, 0),
+            Triple(3758, "Exit", Tile(2906, 10017, 0)) to Tile(2911, 3636, 0),
+            Triple(32738, "Exit", Tile(2892, 10072, 0)) to Tile(2889, 3675, 0),
+            Triple(32738, "Exit", Tile(2892, 10072, 2)) to Tile(2889, 3675, 0),
+        )
+        for ((origin, landing) in routes) {
+            val (id, option, tile) = origin
+            assertObject(world, tile, id)
+            val entry = assertNotNull(ObjectTeleports.find(tile, setOf(id), option), "no entry for $id at $tile")
+            assertEquals(landing, ObjectTeleports.destination(entry, tile))
+            assertTrue(!world.collision.isClipped(landing), "clipped landing: $landing")
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+        // The Hermit cave exit keeps its own plugin route.
+        assertNull(ObjectTeleports.find(Tile(2268, 4750, 0), setOf(32738), "Exit"))
+    }
+
+    @Test
+    fun `Meiyerditch hideout ladder lands beside the hideout trapdoor as in OSRS`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        assertObject(world, Tile(3639, 3249, 0), 18120)
+        val routes = listOf(
+            Triple(17986, "Climb-up", Tile(3626, 9617, 0)) to Tile(3638, 3249, 0),
+        )
+        for ((origin, landing) in routes) {
+            val (id, option, tile) = origin
+            assertObject(world, tile, id)
+            val entry = assertNotNull(ObjectTeleports.find(tile, setOf(id), option), "no entry for $id at $tile")
+            assertEquals(landing, ObjectTeleports.destination(entry, tile))
+            assertTrue(!world.collision.isClipped(landing), "clipped landing: $landing")
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
+    fun `the walled Wilderness Agility Course is singles-plus and its walls hold the whole course`() {
+        val world = worldWithLandscapeKeys()
+        val start = Tile(3000, 3950, 0)
+        val seen = mutableSetOf(start)
+        val queue = ArrayDeque(listOf(start))
+        while (queue.isNotEmpty()) {
+            val tile = queue.removeFirst()
+            for (dir in Direction.NESW) {
+                if (!world.collision.canStep(tile, dir)) continue
+                val next = tile.step(dir)
+                if (next.x !in 2970..3030 || next.z !in 3900..3990 || !seen.add(next)) continue
+                queue.add(next)
+            }
+        }
+        val outside = seen.filterNot { gg.rsmod.plugins.content.combat.SinglesPlus.contains(it) }
+        assertTrue(seen.size > 50, "flood fill from $start reached only ${seen.size} tiles")
+        assertTrue(outside.isEmpty(), "course tiles outside singles-plus: ${outside.take(10)}")
+        for (tile in listOf(Tile(3004, 3937), Tile(3004, 3949), Tile(3005, 3952), Tile(3001, 3960), Tile(3001, 3945), Tile(2994, 3936), Tile(3005, 3963))) {
+            assertTrue(gg.rsmod.plugins.content.combat.SinglesPlus.contains(tile), "obstacle $tile outside singles-plus")
+        }
+        for (tile in listOf(Tile(2998, 3930), Tile(2998, 3918), Tile(3005, 10362), Tile(3000, 3950, 1))) {
+            assertTrue(!gg.rsmod.plugins.content.combat.SinglesPlus.contains(tile), "$tile is not the course")
+        }
+    }
+
     private fun worldWithLandscapeKeys(): World {
         assumeTrue(
             "The 667 landscape keys are required for the in-game object and collision checks",

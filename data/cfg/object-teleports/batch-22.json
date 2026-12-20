@@ -1,0 +1,13 @@
+{
+ "provenance": "ZONES-LADDERS-CONTROLE-2012/12: Trollheim cave entrances 34395 and their exits, placed at these tiles in the 667 map; destinations from Darkan Trollheim.kt (same map revision), confirmed by Matrix ObjectHandler.java.",
+ "teleports": [
+  {"id": 34395, "name": "trollheim_cave_2920_3654", "option": "Enter", "tile": {"x": 2920, "z": 3654, "height": 0}, "to": {"x": 2907, "z": 10035, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:100"},
+  {"id": 34395, "name": "trollheim_cave_2910_3637", "option": "Enter", "tile": {"x": 2910, "z": 3637, "height": 0}, "to": {"x": 2907, "z": 10019, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:101"},
+  {"id": 34395, "name": "trollheim_cave_2885_3673", "option": "Enter", "tile": {"x": 2885, "z": 3673, "height": 0}, "to": {"x": 2893, "z": 10074, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:103-106 (plane 2 only after the Troll Stronghold cells; we have no quest stage, plane 0)"},
+  {"id": 34395, "name": "trollheim_cave_2847_3688", "option": "Enter", "tile": {"x": 2847, "z": 3688, "height": 0}, "to": {"x": 2837, "z": 10090, "height": 2}, "source": "Darkan trollheim/Trollheim.kt:107"},
+  {"id": 3758, "name": "trollheim_cave_exit_2906_10036", "option": "Exit", "tile": {"x": 2906, "z": 10036, "height": 0}, "to": {"x": 2922, "z": 3658, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:47-50"},
+  {"id": 3758, "name": "trollheim_cave_exit_2906_10017", "option": "Exit", "tile": {"x": 2906, "z": 10017, "height": 0}, "to": {"x": 2911, "z": 3636, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:47-50"},
+  {"id": 32738, "name": "trollheim_cave_exit_2892_10072_0", "option": "Exit", "tile": {"x": 2892, "z": 10072, "height": 0}, "to": {"x": 2889, "z": 3675, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:113-117"},
+  {"id": 32738, "name": "trollheim_cave_exit_2892_10072_2", "option": "Exit", "tile": {"x": 2892, "z": 10072, "height": 2}, "to": {"x": 2889, "z": 3675, "height": 0}, "source": "Darkan trollheim/Trollheim.kt:113-117"}
+ ]
+}

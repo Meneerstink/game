@@ -299,11 +299,11 @@
     "height": 0
    },
    "to": {
-    "x": 3626,
-    "z": 3217,
+    "x": 3638,
+    "z": 3249,
     "height": 0
    },
-   "source": "RS3 Wiki 'Myreque Hideout' (Meiyerditch: a secret trapdoor in the floor of the house with the Silver Sickle lever leads to the base) + Drakan's medallion 'Meiyerditch' 3627,9617 = this hideout. CACHE: z-6400 mirror 3626,3217 is the floor of that house (Sickle logo 17647 at 3626,3220 level 1), walkable (MapProbe reach 38)"
+   "source": "ZONES-LADDERS-CONTROLE-2012/03: OSRS mejrs transports_osrs n=49073 (17986 3626,9618 -> 3638,3249,0), beside the hideout rug/trapdoor multiloc 18120 at 3639,3249, placed there in both the 667 map and OSRS 2686. Replaces the RS3-Wiki guess 3626,3217 (no trapdoor near it in either cache)."
   },
   {
    "id": 34978,

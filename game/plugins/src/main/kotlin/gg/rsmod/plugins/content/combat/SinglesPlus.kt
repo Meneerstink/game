@@ -12,7 +12,15 @@ import gg.rsmod.plugins.content.areas.wilderness.bosses.*
 object SinglesPlus {
     fun contains(tile: Tile): Boolean =
         WildernessLairs.LAIRS.any { it.surfaceExit != null && it.contains(tile) } ||
-            VenenatisCombat.SPINDEL_ARENA.inChasm(tile) || RevenantCaveFee.inCaves(tile)
+            VenenatisCombat.SPINDEL_ARENA.inChasm(tile) || RevenantCaveFee.inCaves(tile) || inWildernessAgilityCourse(tile)
+
+    /**
+     * OSRS Wiki Wilderness_Agility_Course (update 10-04-2024): "The entire course is ... singles-plus". The 667 map walls the
+     * course in from x 2988 to 3010 and z 3931 (gates 2307/2308) to 3967 (ZONES-LADDERS-CONTROLE-2012/05); the pit below is not
+     * part of the course.
+     */
+    fun inWildernessAgilityCourse(tile: Tile): Boolean =
+        tile.height == 0 && tile.x in 2988..3010 && tile.z in 3931..3967
 
     private data class Reservation(val opponent: WeakReference<Player>, val cycle: Int)
     private val PVP = AttributeKey<Reservation>()
