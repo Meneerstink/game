@@ -187,3 +187,28 @@ PUNT 13 verkenning (niets gebouwd, geen cache-wijziging):
   eternal gem 1/8, mist/dust battlestaff 3/8 elk (Zenyte SuperiorProcessor); (5) reward 'Bigger and Badder' 150 pt (SlayerRewards +
   SlayerRewardsInterfaceImportTool UNLOCKS, cache-herbak); (6) saturated heart = imbued heart + 150k ancient essence (Items.ANCIENT_ESSENCE
   23026 bestaat? eerst cache-naam checken).
+
+=== STAND 20-12 ~10:15 (chat 10, vol) - PUNT 13 superiors: CACHE-IMPORT GEDAAN ===
+Cache: OsrsNpcImportTool batch 'slayer-superiors' APPLIED tx-20261220-090757 (script work/claude-scripts/virtus/applysup.sh, log
+work/run-boots/sup-apply.log). Nog GEEN boot-check op rb gedaan (moet voor de trein). npcs.yml: examines (osrsbox) erbij voor 15383-15403.
+Local npc ids (OSRS -> local): 7388 Crushing hand 15383, 7389 Chasm Crawler 15384, 7390 Screaming banshee 15385, 7392 Giant rockslug 15386,
+7393 Cockathrice 15387, 7394 Flaming pyrelord 15388, 7395 Monstrous basilisk 15389, 7396 Malevolent Mage 15390, 7397 Insatiable Bloodveld
+15391, 7398 Insatiable mutated Bloodveld 15392, 7399 Vitreous Jelly 15393, 7401 Cave abomination 15394, 7402 Abhorrent spectre 15395,
+7404 Choke devil 15396, 7405 King kurask 15397, 7406 Nuclear smoke devil 15398, 7407 Marble gargoyle 15399, 7409 Night beast 15400,
+7410 Greater abyssal demon 15401, 7411 Nechryarch 15402, 10397 Spiked Turoth 15403.
+Local seqs (attack/defend/death): hand 18034/18035/18036; crawler 18037/18038/18039; banshee 18040/18041/18042; rockslug 18043/18044/18045;
+cockathrice 18046/18047/18048; pyrelord 15646/15645/15644; basilisk 17826/18049/17827; mal.mage 15704/15706/15707; bloodvelds
+18050/18051/18052; jelly 15654/15653/15655; cave abom + king kurask 15649/15647/15648; abhorrent spectre 18053 (7550) of 18054 (7173)
+/16149/16150; nechryarch 16148/16149/16150; choke devil 18055/18056/18057; nuclear smoke devil 15666/15667/15668; marble gargoyle
+melee 18058 ranged 18059 def 18060 death 18061; night beast 15658/15659/15660; greater abyssal 15638/15640/15639; turoth 18062/18063/18064.
+STATS = OSRS-cache (staan in sup-apply.log 'DROPPED npc X: stat N': 0=att 1=def 2=str 3=hp 4=rng 5=mag; combat-lvl klopt ermee;
+osrsbox wijkt soms af, NIET gebruiken voor hp). Max hit/def-bonussen/slayer-xp/examine: osrsbox (work/run-boots/sup_table.py drukt alles af).
+Bonus: osrsbox-attributes: demon (pyrelord, bloodvelds, greater abyssal, nechryarch), undead (hand, banshee, spectre), leafy (kurask, turoth).
+Unieke drop (Zenyte SuperiorNPC.drop = OSRS Wiki): kans 1/(200-(slayerlvl+55)^2/125), dan 3/8 dust bstaff (local 23755), 3/8 mist (23751),
+1/8 imbued heart (25477, DmmItems.IMBUED_HEART, werkt al), 1/8 eternal gem (NIET in cache: OSRS 21270 importeren + eternal slayer ring 21268?).
+Plus 3x de tabel van de inferior (alleen 1e keer de 'always'). Spawn: 1/200 per taak-kill met 'Bigger and Badder' (SlayerRewards.unlocks +
+SlayerRewardsInterfaceImportTool UNLOCKS + cache-herbak), eigenaar-only, weg na 200 ticks zonder gevecht (50 als eigenaar >15 tiles weg).
+Code-aanpak (nog te schrijven): voorbeeld XFoes.kt + x_quests.plugin.kts (set_combat_def met slayer { level; experience; assignment },
+CombatScript met melee/magic/ranged). SlayerAssignment: CRAWLING_HAND, CAVE_CRAWLER, BANSHEE, ROCK_SLUG, COCKATRICE, PYREFIEND, BASILISKS,
+INFERNAL_MAGE, BLOODVELD, JELLY, CAVE_HORRORS, ABERRANT_SPECTRE, DUST_DEVIL, KURASK, SMOKE_DEVILS, GARGOYLE, DARK_BEASTS, ABYSSAL_DEMON,
+NECHRYAEL, TUROTH. Spawn-haak: SlayerExt.handleDecrease (ownKill). Saturated heart: ancient essence 23026 (bestaat) x150.000 op imbued heart.

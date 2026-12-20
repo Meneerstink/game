@@ -208,6 +208,13 @@ object OsrsNpcImportTool {
             // 7587-7593, cave snake 7594, Captain Rimor 7595, Mountain Guides 7599/7600, Swamp Priest 7601, Corrupted scavengers
             // 7602/7603, Skeletal Mystics 7604-7606. (Normal mode only - Challenge Mode later, owner besluit 2a.)
             "cox-npcs" to (listOf(7489, 7490, 7491) + (7525..7545) + listOf(7548, 7549) + (7550..7595) + listOf(7599, 7600, 7601) + (7602..7606)),
+            // OSRS-ONTBREKEND-2012/13 (owner 20-12, punt 13): the superior slayer monsters whose inferior lives on this server
+            // (RuneLite gameval NpcID SUPERIOR_*; OSRS Wiki "Superior slayer monster"): Crushing hand, Chasm Crawler, Screaming banshee,
+            // Giant rockslug, Cockathrice, Flaming pyrelord, Monstrous basilisk, Malevolent Mage, Insatiable (mutated) Bloodveld,
+            // Vitreous Jelly, Cave abomination, Abhorrent spectre, Choke devil, King kurask, Nuclear smoke devil, Marble gargoyle,
+            // Night beast, Greater abyssal demon, Nechryarch, Spiked Turoth.
+            "slayer-superiors" to listOf(7388, 7389, 7390, 7392, 7393, 7394, 7395, 7396, 7397, 7398, 7399, 7401, 7402, 7404, 7405, 7406, 7407,
+                7409, 7410, 7411, 10397),
         )
     }
 
@@ -267,6 +274,17 @@ object OsrsNpcImportTool {
             // MYQ4_ABOMINATION_MELEE 8025 / RANGE 8026 / DEATH 8024; NPC_ARAXYTE01_ATTACK 9140 / DEATH 9141; HESPORI_ATTACK_RANGED 8224 /
             // DEATH 8225; Mother and Don't Know What stand on the My Arm troll rig: MY2ARM_TROLL_ATTACK_MELEE 8158 / RANGED 8159 / DEATH 8160.
             "p48x" to listOf(1546, 1548, 8499, 8500, 8501, 8510, 8511, 8516, 8025, 8026, 8024, 9140, 9141, 8224, 8225, 8158, 8159, 8160, 8033, 8034, 8039),
+            // OSRS-ONTBREKEND-2012/13 superiors: attack / defend / death of each superior's rig (RuneLite gameval AnimationID, the rig
+            // read from the superior's own stand/walk set): CRAWLINGHAND 1592/1591/1590, CRAWLER 227/1504/228, SCREAMING_BANSHEE
+            // 7547/7546/7548, ROCKSLUG 1567/1565/1568, COCKATRICE 1562/1560/1563, PYREFIEND 1582/1581/1580, BASILISK 1546/1547/1548,
+            // HUMAN_CASTSTRIKE_STAFF 1162 + HUMAN_UNARMEDBLOCK 424 + HUMAN_DEATH 836 (Malevolent Mage), BLOODVELD 1552/1550/1553,
+            // JELLY 1586/1585/1587, HARMLESS_ISLAND_JUNGLE_HORROR 4234/4232/4233 (Cave abomination and King kurask stand on the horror
+            // rig), ABHORRENT_SPECTRE_ATTACK 7550 + GIANT_BASIC_SPELL 7173 + GIANT_UPDATE_BASIC 4652/4651/4653 (Abhorrent spectre and
+            // Nechryarch stand on GIANT_CHAMPION), DUSTDEVIL 1557/1555/1558, LORE_DUST_DEVIL 3847/3848/3849, GARGOYLE_MARBLE
+            // 7811/7815/7814/7812, DARK_BEAST_UPDATE 2731/2732/2733, ABYSSAL 1537/2309/1538, TUROTH 1595/1596/1597.
+            "slayer-superiors" to listOf(1592, 1591, 1590, 227, 1504, 228, 7547, 7546, 7548, 1567, 1565, 1568, 1562, 1560, 1563, 1582, 1581,
+                1580, 1546, 1547, 1548, 1162, 424, 836, 1552, 1550, 1553, 1586, 1585, 1587, 4234, 4232, 4233, 7550, 7173, 4652, 4651, 4653,
+                1557, 1555, 1558, 3847, 3848, 3849, 7811, 7815, 7814, 7812, 2731, 2732, 2733, 1537, 2309, 1538, 1595, 1596, 1597),
             // deadman-guard: the gnome guards' combat on the OSRS gnome skeleton (base of GNOME_READY 2331): GNOME_ATTACKBOW 12043,
             // GNOME_ATTACKSWORD 12045, GNOME_BLOCK 12046, GNOME_DEATH 12048 (RuneLite gameval AnimationID, 2026-09-24).
             // The Sophanem / Rellekka guards stand with the imported HUMAN_STAFFREADY 813 (OSRS human skeleton), so their combat uses
