@@ -72,7 +72,7 @@ object NigelWares {
         colour: SlayerHelmColours.Colour,
     ): Result {
         if (colour !in HELM_COLOURS) return Result.NO_HELMET
-        val slot = (0 until player.inventory.capacity).firstOrNull { player.inventory[it]?.id in SlayerHelmColours.BASES } ?: return Result.NO_HELMET
+        val slot = (0 until player.inventory.capacity).firstOrNull { (player.inventory[it]?.id ?: -1) in SlayerHelmColours.BASES } ?: return Result.NO_HELMET
         val helm = player.inventory[slot] ?: return Result.NO_HELMET
         val target = SlayerHelmColours.coloured(helm.id, colour) ?: return Result.NO_HELMET
         if (!PointBalance.take(player.attr, POINTS, colour.nigelPrice)) return Result.NOT_ENOUGH
