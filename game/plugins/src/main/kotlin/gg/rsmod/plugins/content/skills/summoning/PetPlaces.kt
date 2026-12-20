@@ -40,12 +40,16 @@ object PetPlaces {
     }
 
     /** A minigame that hides a following pet; [dropRefusal] answers a pet item dropped inside. */
-    enum class HiddenArea(val dropRefusal: String) {
+    enum class HiddenArea(val dropRefusal: String, val hideMessage: String = MSG_HIDDEN) {
         PEST_CONTROL("Your follower hides in your pack, this is too violent an area for it."),
         SORCERESS_GARDEN("Your pet stays in your pack, frightened by something."),
 
-        /** The cave entrance refuses a following pet; a teleport in (games necklace, house portal) hides it instead. */
-        CORP_CAVE(MSG_CORP_DROP),
+        /**
+         * The cave entrance refuses a following pet; a teleport in (games necklace, house portal) hides it instead.
+         * SPELER-20261219-5 (owner 19-12, photo-studio teleport into the lair): OSRS is pet-free here (Wiki "Pet", Unable to enter
+         * with follower), so the hide says the Corp line, not the minigame's "hidden as you enter" - out again on leaving.
+         */
+        CORP_CAVE(MSG_CORP_DROP, hideMessage = MSG_CORP_DROP),
     }
 
     /** The Sorceress's Garden (all four seasons and the house between them, under Al Kharid). */
