@@ -212,3 +212,36 @@ Code-aanpak (nog te schrijven): voorbeeld XFoes.kt + x_quests.plugin.kts (set_co
 CombatScript met melee/magic/ranged). SlayerAssignment: CRAWLING_HAND, CAVE_CRAWLER, BANSHEE, ROCK_SLUG, COCKATRICE, PYREFIEND, BASILISKS,
 INFERNAL_MAGE, BLOODVELD, JELLY, CAVE_HORRORS, ABERRANT_SPECTRE, DUST_DEVIL, KURASK, SMOKE_DEVILS, GARGOYLE, DARK_BEASTS, ABYSSAL_DEMON,
 NECHRYAEL, TUROTH. Spawn-haak: SlayerExt.handleDecrease (ownKill). Saturated heart: ancient essence 23026 (bestaat) x150.000 op imbued heart.
+
+=== STAND 20-12 ~10:30 (chat 11, vol) - PUNT 13 superiors: ITEMS + ICON IN CACHE, CODE NOG NIET ===
+Cache (beide, servers waren dicht): tx-20261220-091338 batch 'slayer-superior-items': Eternal gem 26157 (noted 26158), Slayer ring
+(eternal) 26159 (rows in data/cfg/items.yml gezet). tx-20261220-092001 batch 'slayer-reward-icons-3': icoon-object 26160 ('Null',
+OSRS 26248 = dbtable-117 icoon van Bigger and Badder). Scripts: work/claude-scripts/virtus/applysupitems.sh + applyicon.sh.
+NOG GEEN boot-check op rb (moet voor de trein, ook voor de npc-import tx-20261220-090757).
+FEITEN (OSRS cache dbtable 117 rij 6428): Bigger and Badder = id 35, 50 punten (NIET 150), niet uit te zetten, Unlock-tab volgorde
+[0,12] = direct na 'Like a Boss', omschrijving 'Increase the risk against certain Slayer monsters with the chance of a superior version
+spawning whilst on a Slayer task.'
+Wiki: eternal gem = werkt als enchanted gem (Activate/Check/Partner/Log), Slayer ring (eternal) = 75 Crafting + Ring Bling (CRAFT_ROS),
+eternal gem + gold bar + ring mould aan een oven, 15 xp; ring = onbeperkte ladingen, teleports als ring of slaying (ring_of_slaying.plugin.kts
+LOCATIONS + SlayerRings.teleport, die nu ladingen telt -> eternal zonder lading), werkt tot wildy 30, untradeable.
+TE DOEN (in volgorde):
+1 SlayerRewardsInterfaceImportTool: UNLOCKS + Reward(35, "Bigger and Badder", <omschrijving>, 50, icon(26248), false) na 'Like a Boss';
+  ICON_IMPORTS + (26248 to 26160). SlayerRewards.unlocks + Unlock("Bigger and Badder", 50, AttributeKey<Boolean>(persistenceKey=...)).
+  Herbakken: kc_tool SlayerRewardsInterfaceImportTool --apply --replace-from-journal=tx-20261209-031423 (laatste tx van interface 1185),
+  servers dicht (zie applyicon.sh). Tests SlayerRewardsTests/SlayerRewardsTransactionsTests nalopen (aantal unlocks).
+2 SlayerSuperiors.kt (content/skills/slayer): roster (local id, inferior-naam lowercase, SlayerAssignment, wildy-ok: alleen jelly,
+  dust devil, abyssal demon), spawn in SlayerExt.handleDecrease (ownKill, unlock aan, 1/200; Krystilia-taak 1/180), eigen npc
+  Npc(player, id, tile, world) zoals QuestFights.start (spawnTile), respawnOverride=false, attack(player), 'A superior foe has appeared...',
+  weg na 200 ticks zonder gevecht of 50 ticks als eigenaar >16 tiles weg (world.queue leash zoals QuestFights.leash).
+  Combat: superiors.plugin.kts set_combat_def per id: stats = cache (sup-apply.log, hp x10!), bonuses/max/slvl/sxp = osrsbox
+  (python work/run-boots/sup_table.py <NR>/data/osrsbox-db/monsters-complete.json <NR>/cache/data/npcs/combat, NR=import-source/donors/
+  github-2811/kurdowns_RSPS-NEAR-REALITY/near-reality-server-main), slayer { level; experience; assignment = inferior's }, CombatScript zoals
+  XFoes (melee/magic/ranged). Gargoyle: deathBlowLifepoints + on_item_on_npc ROCK_HAMMER smash zoals gargoyle_lvl_111.plugin.kts.
+  Drops: DropTableFactory.register(superior table met alleen tabel "superior": total = round(8*(200-(slvl+55)^2/125)), dust bstaff
+  23755 3, mist 23751 3, IMBUED_HEART 25477 1, eternal gem 26157 1, rest nothing) -> staat dan vanzelf in de Drop Viewer; on_npc_death:
+  getDrop(superior) + 3x getDrop(inferior-id, attr bij spawn) zonder de guaranteed-items van rol 2/3; giveDrop(world, player, superiorId,...).
+  Collection log: page 'Slayer' (Category.OTHER) in CollectionLogPages met de 4 uniques, sources = superior-keys.
+3 Eternal gem = enchanted gem-opties (enchanted_gem.plugin.kts); eternal ring = ring_of_slaying-opties zonder lading + crafting
+  (JewelleryAction SLAYER_RING-voorbeeld).
+4 Saturated heart: ANCIENT_ESSENCE 23026 x150.000 op IMBUED_HEART -> SATURATED_HEART.
+5 Unit-test SlayerSuperiorsTests, rgradle, boot-check rb, trein.
