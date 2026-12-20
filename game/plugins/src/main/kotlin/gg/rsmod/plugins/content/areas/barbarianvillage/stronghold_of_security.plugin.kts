@@ -534,10 +534,6 @@ on_obj_option(obj = Objs.LADDER_16149, option = "climb-down") {
 }
 
 // Floor 2 - The Catacomb of Famine
-on_obj_option(obj = Objs.LADDER_16080, option = "climb-up") {
-    player.handleLadder(1902, 5223, 0)
-}
-
 on_obj_option(obj = Objs.ROPE_16078, option = "climb-up") {
     player.handleLadder(2042, 5245, 0)
 }
@@ -553,10 +549,6 @@ on_obj_option(obj = Objs.LADDER_16081, option = "climb-down") {
 }
 
 // Floor 3 - The Pit of Pestilence
-on_obj_option(obj = Objs.DRIPPING_VINE, option = "climb-up") {
-    player.handleLadder(2026, 5219, 0)
-}
-
 on_obj_option(obj = Objs.GOO_COVERED_VINE, option = "climb-up") {
     player.handleLadder(2122, 5251, 0)
 }
@@ -569,15 +561,6 @@ on_obj_option(obj = Objs.DRIPPING_VINE_16115, option = "climb-down") {
     } else {
         player.openInterface(interfaceId = 579, dest = InterfaceDestination.MAIN_SCREEN)
     }
-}
-
-// Floor 4 - Death
-on_obj_option(obj = Objs.BONEY_LADDER, option = "climb-up") {
-    player.handleLadder(2147, 5284, 0)
-}
-
-on_obj_option(obj = Objs.BONE_CHAIN, option = "climb-up") {
-    player.handleLadder(2147, 5284, 0)
 }
 
 // Warning Sign: "Are you sure you want to climb down?"

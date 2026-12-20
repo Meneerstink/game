@@ -70,22 +70,24 @@ on_obj_option(obj = Objs.GATE_2154, option = "Open") {
 on_obj_option(obj = Objs.GATE_2155, option = "Open") {
     player.message("The gate is locked")
 }
-// Staircases
-on_obj_option(obj = Objs.STAIRCASE_1722, option = "climb-Up") {
-    when (player.tile.height) {
-        1 -> {
-            player.handleStairs(x = 2591, z = 3087, 2)
+// These loc IDs also serve other stairs. Match the four guild placements in the 667 map.
+world.plugins.bindObjectOverride { player, obj, opt ->
+    if (opt != 1) return@bindObjectOverride false
+    val landing = when (obj.getTransform(player)) {
+        Objs.STAIRCASE_1722 -> when (obj.tile) {
+            Tile(2590, 3084, 1) -> Tile(2591, 3087, 2)
+            Tile(2590, 3089, 0) -> Tile(2591, 3092, 1)
+            else -> return@bindObjectOverride false
         }
-        else -> player.handleStairs(x = 2591, z = 3092, 1)
-    }
-}
-on_obj_option(obj = Objs.STAIRCASE_1723, option = "climb-down") {
-    when (player.tile.height) {
-        1 -> {
-            player.handleStairs(x = 2591, z = 3088, 0)
+        Objs.STAIRCASE_1723 -> when (obj.tile) {
+            Tile(2590, 3085, 2) -> Tile(2591, 3083, 1)
+            Tile(2590, 3090, 1) -> Tile(2591, 3088, 0)
+            else -> return@bindObjectOverride false
         }
-        else -> player.handleStairs(x = 2591, z = 3083, 1)
+        else -> return@bindObjectOverride false
     }
+    player.handleStairs(x = landing.x, z = landing.z, height = landing.height)
+    true
 }
 // Portals
 // East Portal
