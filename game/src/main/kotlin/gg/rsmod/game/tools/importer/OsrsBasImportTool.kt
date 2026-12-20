@@ -60,6 +60,10 @@ object OsrsBasImportTool {
             Stance("dinhs_bulwark", ready = 7508, walk = 7510, run = 7509),
             // TUMEKEN-HOUDING/02: TOA_SOT_READY 9494 on the 667 staff set (OSRS: shadow upright in front, staff walk/run - GPT-B 07-12).
             Stance("tumeken_shadow", ready = 9494, template = 28),
+            // OSRS-ONTBREKEND-2012/01 (seqs from OsrsFxImportTool 'punt01-fx'): ABYSSAL_BLUDGEON_READY / _WALK / _RUN and
+            // HUMAN_2H_AXE_READY / _WALK / _RUN (Soulreaper axe).
+            Stance("abyssal_bludgeon", ready = 1652, walk = 3293, run = 2847),
+            Stance("soulreaper_axe", ready = 10598, walk = 10599, run = 10600),
         )
 
     val ARCHIVE_STANCES = listOf(

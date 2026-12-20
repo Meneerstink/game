@@ -314568,3 +314568,1431 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26038
+  name: "Sara's blessed sword (full)"
+  examine: "The blade of an Icyene, blessed with a tear from Saradomin himself."
+  tradeable: false
+  weight: 3.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7253
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 7
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 100
+    attack_crush: 60
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 88
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 3846
+    skill_reqs: [{'skill': 0, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26039
+  name: "Saradomin's blessed sword"
+  examine: "The blade of an Icyene, blessed with a tear from Saradomin himself."
+  tradeable: false
+  weight: 3.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7254
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 7
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 100
+    attack_crush: 60
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 88
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 3846
+    skill_reqs: [{'skill': 0, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26040
+  name: "Ghrazi rapier"
+  examine: "A razor sharp rapier, smeared with vampyric blood."
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7255
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 4
+    attack_stab: 100
+    attack_slash: 55
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26041
+  name: "Holy ghrazi rapier"
+  examine: "A razor sharp rapier gifted with the light of Saradomin."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7256
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 4
+    attack_stab: 100
+    attack_slash: 55
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26042
+  name: "Scythe of Vitur"
+  examine: "A powerful scythe."
+  tradeable: false
+  weight: 3.175
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7257
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 22
+    attack_speed: 5
+    attack_stab: 70
+    attack_slash: 125
+    attack_crush: 30
+    attack_magic: -6
+    attack_ranged: 0
+    defence_stab: -2
+    defence_slash: 8
+    defence_crush: 10
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 75
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 90}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26043
+  name: "Scythe of Vitur (uncharged)"
+  examine: "A powerful scythe. It is currently uncharged."
+  tradeable: true
+  weight: 3.175
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7258
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 22
+    attack_speed: 5
+    attack_stab: 50
+    attack_slash: 75
+    attack_crush: 10
+    attack_magic: -6
+    attack_ranged: 0
+    defence_stab: -2
+    defence_slash: 6
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 50
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 90}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26044
+  name: "Holy scythe of vitur"
+  examine: "A powerful scythe cleansed in the light of Saradomin."
+  tradeable: false
+  weight: 3.175
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7259
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 22
+    attack_speed: 5
+    attack_stab: 70
+    attack_slash: 125
+    attack_crush: 30
+    attack_magic: -6
+    attack_ranged: 0
+    defence_stab: -2
+    defence_slash: 8
+    defence_crush: 10
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 75
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 90}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26045
+  name: "Holy scythe of vitur (uncharged)"
+  examine: "A powerful scythe cleansed in the light of Saradomin. It is currently uncharged."
+  tradeable: false
+  weight: 3.175
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7260
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 22
+    attack_speed: 5
+    attack_stab: 50
+    attack_slash: 75
+    attack_crush: 10
+    attack_magic: -6
+    attack_ranged: 0
+    defence_stab: -2
+    defence_slash: 6
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 50
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 90}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26046
+  name: "Sanguine scythe of vitur"
+  examine: "A powerful scythe that drips the blood of the slain."
+  tradeable: false
+  weight: 3.175
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7261
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 22
+    attack_speed: 5
+    attack_stab: 70
+    attack_slash: 125
+    attack_crush: 30
+    attack_magic: -6
+    attack_ranged: 0
+    defence_stab: -2
+    defence_slash: 8
+    defence_crush: 10
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 75
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 90}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26047
+  name: "Sanguine scythe of vitur (uncharged)"
+  examine: "A powerful scythe that drips the blood of the slain. It is currently uncharged."
+  tradeable: false
+  weight: 3.175
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7262
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 22
+    attack_speed: 5
+    attack_stab: 50
+    attack_slash: 75
+    attack_crush: 10
+    attack_magic: -6
+    attack_ranged: 0
+    defence_stab: -2
+    defence_slash: 6
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 50
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 90}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26048
+  name: "Blade of Saeldor"
+  examine: "A magical elven sword."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7263
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26049
+  name: "Blade of Saeldor (inactive)"
+  examine: "A magical elven sword."
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7264
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26050
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7265
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26051
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7266
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26052
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7267
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26053
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7268
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26054
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7269
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26055
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7270
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26056
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7271
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26057
+  name: "Blade of Saeldor (c)"
+  examine: "A magical elven sword, corrupted through the addition of too many shards."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7272
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 100
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 93
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26058
+  name: "Abyssal bludgeon"
+  examine: "Elements of deceased Abyssal Sires have been fused together."
+  tradeable: true
+  weight: 6.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7273
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 10
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 102
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 85
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 2, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26059
+  name: "Zamorakian hasta"
+  examine: "An evil one-handed spear."
+  tradeable: true
+  weight: 3.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7274
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 4
+    attack_stab: 85
+    attack_slash: 65
+    attack_crush: 65
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 13
+    defence_slash: 13
+    defence_crush: 12
+    defence_magic: 0
+    defence_ranged: 13
+    summoning: 0
+    melee_strength: 75
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26060
+  name: "Dragon hasta"
+  examine: "A one-handed dragon hasta."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7275
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 55
+    attack_crush: 55
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: -15
+    defence_slash: -15
+    defence_crush: -12
+    defence_magic: 0
+    defence_ranged: -15
+    summoning: 0
+    melee_strength: 60
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26061
+  name: "Dragon hasta(p)"
+  examine: "A poison-tipped, one-handed dragon hasta."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7276
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 55
+    attack_crush: 55
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: -15
+    defence_slash: -15
+    defence_crush: -12
+    defence_magic: 0
+    defence_ranged: -15
+    summoning: 0
+    melee_strength: 60
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26062
+  name: "Dragon hasta(p+)"
+  examine: "A poison-tipped, one-handed dragon hasta."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7277
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 55
+    attack_crush: 55
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: -15
+    defence_slash: -15
+    defence_crush: -12
+    defence_magic: 0
+    defence_ranged: -15
+    summoning: 0
+    melee_strength: 60
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26063
+  name: "Dragon hasta(p++)"
+  examine: "A poison-tipped, one-handed dragon hasta."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7278
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 55
+    attack_crush: 55
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: -15
+    defence_slash: -15
+    defence_crush: -12
+    defence_magic: 0
+    defence_ranged: -15
+    summoning: 0
+    melee_strength: 60
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26064
+  name: "Dragon hasta(kp)"
+  examine: "A karambwan poison-tipped, one-handed dragon hasta."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7279
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 55
+    attack_crush: 55
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: -15
+    defence_slash: -15
+    defence_crush: -12
+    defence_magic: 0
+    defence_ranged: -15
+    summoning: 0
+    melee_strength: 60
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26065
+  name: "Dragon sword"
+  examine: "A razor sharp sword."
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7280
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 4
+    attack_stab: 65
+    attack_slash: 55
+    attack_crush: -2
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 2
+    defence_crush: 1
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 63
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26066
+  name: "Granite hammer"
+  examine: "Hammer time."
+  tradeable: true
+  weight: 5.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7281
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 10
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 57
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 56
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2504
+    skill_reqs: [{'skill': 0, 'level': 50}, {'skill': 2, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26067
+  name: "Granite longsword"
+  examine: "A razor sharp longsword made of stone."
+  tradeable: true
+  weight: 2.721
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7282
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 5
+    attack_stab: 56
+    attack_slash: 65
+    attack_crush: -2
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 3
+    defence_crush: 2
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 62
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 50}, {'skill': 2, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26068
+  name: "Crystal halberd"
+  examine: "A nice sturdy pike."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7283
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 15
+    attack_speed: 7
+    attack_stab: 85
+    attack_slash: 110
+    attack_crush: 5
+    attack_magic: -4
+    attack_ranged: 0
+    defence_stab: -1
+    defence_slash: 4
+    defence_crush: 5
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 118
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26069
+  name: "Crystal halberd (inactive)"
+  examine: "A nice sturdy pike."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7284
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 15
+    attack_speed: 7
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26070
+  name: "Soulreaper axe"
+  examine: "An axe that manipulates the very lifeforce of those who touch it."
+  tradeable: true
+  weight: 2.825
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7285
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 2
+    attack_speed: 5
+    attack_stab: 28
+    attack_slash: 134
+    attack_crush: 66
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 125
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 80}, {'skill': 2, 'level': 80}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26071
+  name: "Vesta's blighted longsword"
+  examine: "Blighted so it can fight only in the Wilderness and Bounty Hunter on Bounty Hunter worlds."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7286
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 5
+    attack_stab: 106
+    attack_slash: 121
+    attack_crush: -2
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 4
+    defence_crush: 3
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 118
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 78}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26072
+  name: "Leaf-bladed battleaxe"
+  examine: "A razor-sharp battleaxe."
+  tradeable: true
+  weight: 2.721
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7287
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 2
+    attack_speed: 5
+    attack_stab: -2
+    attack_slash: 72
+    attack_crush: 72
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 92
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 65}, {'skill': 18, 'level': 55}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26073
+  name: "Arkan blade"
+  examine: "A powerful sword imbued with the fire of the sun."
+  tradeable: false
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7288
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 55
+    attack_slash: 70
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 64
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26074
+  name: "Earthbound tecpatl"
+  examine: "Shaped from rock that was sharpened by time."
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7289
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 4
+    attack_stab: 72
+    attack_slash: 11
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 64
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 55}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26075
+  name: "Infernal tecpatl"
+  examine: "Shaped from molten rock, tainted by demonic blood."
+  tradeable: false
+  weight: 3.628
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7290
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 4
+    attack_stab: 72
+    attack_slash: 72
+    attack_crush: 72
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 70
+    prayer: -1
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26076
+  name: "Glacial temotli"
+  examine: "It's clobbering time."
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7291
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 10
+    attack_speed: 4
+    attack_stab: 11
+    attack_slash: 0
+    attack_crush: 72
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 64
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 55}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26077
+  name: "Sulphur blades"
+  examine: "Are these explosive?"
+  tradeable: true
+  weight: 1.814
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7292
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 6
+    attack_speed: 4
+    attack_stab: 11
+    attack_slash: 72
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 64
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 55}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26078
+  name: "Sunlight spear"
+  examine: "A weapon from a being that truly worships gods."
+  tradeable: false
+  weight: 4.535
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7293
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 5
+    attack_stab: 125
+    attack_slash: 75
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 70
+    defence_slash: 70
+    defence_crush: 70
+    defence_magic: 28
+    defence_ranged: 70
+    summoning: 0
+    melee_strength: 113
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26079
+  name: "Sunspear"
+  examine: "A holy spear."
+  tradeable: false
+  weight: 3.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7294
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 14
+    attack_speed: 5
+    attack_stab: 100
+    attack_slash: 21
+    attack_crush: 60
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 42
+    defence_crush: 28
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 70
+    prayer: 7
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
