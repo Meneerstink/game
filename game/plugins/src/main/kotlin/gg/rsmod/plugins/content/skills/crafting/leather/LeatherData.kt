@@ -92,6 +92,15 @@ enum class LeatherData(
                     levelRequired = 63,
                     experience = 186.0,
                 ),
+                // OSRS-ONTBREKEND-2012/04 (OSRS Wiki "Green d'hide shield": 2 dragon leather + 15 nails, a hammer; level 62, 124.0 xp).
+                // ADAPTED (owner 20-12: no wooden shields): no maple/yew/magic/redwood shield needed, made with the needle like the body.
+                LeatherItem(
+                    resultItem = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GREEN_DHIDE_SHIELD,
+                    amountRequired = 2,
+                    levelRequired = 62,
+                    experience = 124.0,
+                    nails = Items.STEEL_NAILS,
+                ),
             ),
     ),
     BLUE_DRAGONHIDE(
@@ -110,6 +119,15 @@ enum class LeatherData(
                     amountRequired = 3,
                     levelRequired = 71,
                     experience = 210.0,
+                ),
+                // OSRS-ONTBREKEND-2012/04 (OSRS Wiki "Blue d'hide shield": 2 dragon leather + 15 nails, a hammer; level 69, 140.0 xp).
+                // ADAPTED (owner 20-12: no wooden shields): no maple/yew/magic/redwood shield needed, made with the needle like the body.
+                LeatherItem(
+                    resultItem = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.BLUE_DHIDE_SHIELD,
+                    amountRequired = 2,
+                    levelRequired = 69,
+                    experience = 140.0,
+                    nails = Items.MITHRIL_NAILS,
                 ),
             ),
     ),
@@ -130,6 +148,15 @@ enum class LeatherData(
                     levelRequired = 77,
                     experience = 234.0,
                 ),
+                // OSRS-ONTBREKEND-2012/04 (OSRS Wiki "Red d'hide shield": 2 dragon leather + 15 nails, a hammer; level 76, 156.0 xp).
+                // ADAPTED (owner 20-12: no wooden shields): no maple/yew/magic/redwood shield needed, made with the needle like the body.
+                LeatherItem(
+                    resultItem = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.RED_DHIDE_SHIELD,
+                    amountRequired = 2,
+                    levelRequired = 76,
+                    experience = 156.0,
+                    nails = Items.ADAMANTITE_NAILS,
+                ),
             ),
     ),
     BLACK_DRAGONHIDE(
@@ -148,6 +175,15 @@ enum class LeatherData(
                     amountRequired = 3,
                     levelRequired = 84,
                     experience = 258.0,
+                ),
+                // OSRS-ONTBREKEND-2012/04 (OSRS Wiki "Black d'hide shield": 2 dragon leather + 15 nails, a hammer; level 83, 172.0 xp).
+                // ADAPTED (owner 20-12: no wooden shields): no maple/yew/magic/redwood shield needed, made with the needle like the body.
+                LeatherItem(
+                    resultItem = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.BLACK_DHIDE_SHIELD,
+                    amountRequired = 2,
+                    levelRequired = 83,
+                    experience = 172.0,
+                    nails = Items.RUNE_NAILS,
                 ),
             ),
     ),

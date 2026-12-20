@@ -84,6 +84,12 @@ object PoweredStaves {
             Items.SANGUINESTI_STAFF, Items.SANGUINESTI_STAFF_UNCHARGED, null, 20_000, 82,
             listOf(Item(Items.BLOOD_RUNE, 2)), setOf(Items.BLOOD_RUNE), 0, 0.0, leech = true,
         ),
+        // OSRS-ONTBREKEND-2012/03: OSRS Wiki "Holy sanguinesti staff": the Sanguinesti staff with the holy ornament kit, same stats,
+        // charges and life leech ([OsrsRaidUpgrades]).
+        HOLY_SANGUINESTI(
+            OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF, OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF_UNCHARGED, null, 20_000, 82,
+            listOf(Item(Items.BLOOD_RUNE, 2)), setOf(Items.BLOOD_RUNE), 0, 0.0, leech = true,
+        ),
 
         // Revenant sceptres (OSRS Wiki): Thammaron's "⌊Magic/3⌋ - 8", Accursed "Magic/3 - 6"; 1 ether per cast.
         THAMMARON(

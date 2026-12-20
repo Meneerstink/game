@@ -170,7 +170,7 @@ object OsrsWeaponLooks {
             Items.TRIDENT_OF_THE_SEAS, Items.TRIDENT_OF_THE_SEAS_FULL, Items.UNCHARGED_TRIDENT, Items.TRIDENT_OF_THE_SWAMP,
             Items.UNCHARGED_TOXIC_TRIDENT, Items.TRIDENT_OF_THE_SEAS_E, Items.UNCHARGED_TRIDENT_E, Items.TRIDENT_OF_THE_SWAMP_E,
             Items.UNCHARGED_TOXIC_TRIDENT_E, Items.THAMMARONS_SCEPTRE, Items.THAMMARONS_SCEPTRE_U, Items.THAMMARONS_SCEPTRE_A, Items.THAMMARONS_SCEPTRE_AU,
-            Items.ACCURSED_SCEPTRE, Items.ACCURSED_SCEPTRE_U, Items.ACCURSED_SCEPTRE_A, Items.ACCURSED_SCEPTRE_AU, Items.SANGUINESTI_STAFF, Items.SANGUINESTI_STAFF_UNCHARGED, Items.MYSTIC_SMOKE_STAFF,
+            Items.ACCURSED_SCEPTRE, Items.ACCURSED_SCEPTRE_U, Items.ACCURSED_SCEPTRE_A, Items.ACCURSED_SCEPTRE_AU, Items.SANGUINESTI_STAFF, Items.SANGUINESTI_STAFF_UNCHARGED, OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF, OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF_UNCHARGED, Items.MYSTIC_SMOKE_STAFF,
             Items.ANCIENT_SCEPTRE, Items.ANCIENT_SCEPTRE_L, Items.BLOOD_ANCIENT_SCEPTRE, Items.ICE_ANCIENT_SCEPTRE, Items.SMOKE_ANCIENT_SCEPTRE,
             Items.SHADOW_ANCIENT_SCEPTRE, Items.BLOOD_ANCIENT_SCEPTRE_L, Items.ICE_ANCIENT_SCEPTRE_L, Items.SMOKE_ANCIENT_SCEPTRE_L,
             Items.SHADOW_ANCIENT_SCEPTRE_L, Items.PURGING_STAFF, Items.SMOKE_BATTLESTAFF, Items.MIST_BATTLESTAFF, Items.MYSTIC_MIST_STAFF,
@@ -319,6 +319,10 @@ object OsrsWeaponLooks {
             gg.rsmod.plugins.content.activity.cox.CoxIds.item(21015)?.let { id ->
                 val crush = gg.rsmod.plugins.content.activity.cox.CoxIds.seq(7511) ?: return@let null
                 id to Look(all(crush), block = OsrsSeq.ELDER_MAUL_DEFEND)
+            },
+            // OSRS-ONTBREKEND-2012/04: Dinh's blazing bulwark = the bulwark's look (recolour).
+            gg.rsmod.plugins.content.activity.cox.CoxIds.seq(7511)?.let { crush ->
+                OsrsRaidUpgrades.DINHS_BLAZING_BULWARK to Look(all(crush), block = OsrsSeq.ELDER_MAUL_DEFEND)
             },
         ).toMap() + kerisLooks()
     }

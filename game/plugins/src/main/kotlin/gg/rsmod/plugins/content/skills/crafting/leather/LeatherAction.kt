@@ -31,7 +31,9 @@ object LeatherAction {
         val leatherItem = LeatherData.getLeatherItemForId(item)!!
         val rawItem = leatherData.raw
 
-        val maxCount = min(amount, inventory.getItemCount(rawItem) / leatherItem.amountRequired)
+        val maxCount = min(amount, inventory.getItemCount(rawItem) / leatherItem.amountRequired).let { count ->
+            leatherItem.nails?.let { min(count, inventory.getItemCount(it) / LeatherItem.NAILS_PER_ITEM) } ?: count
+        }
 
         /**
          * Handles the pre-checking before looping crafting action.
@@ -48,6 +50,9 @@ object LeatherAction {
             player.animate(Anims.CRAFT_LEATHER)
             if (!inventory.remove(rawItem, leatherItem.amountRequired, assureFullRemoval = true).hasSucceeded()) {
                 return
+            }
+            leatherItem.nails?.let { nails ->
+                if (!inventory.remove(nails, LeatherItem.NAILS_PER_ITEM, assureFullRemoval = true).hasSucceeded()) return
             }
             if (player.world.random(1..5) == 1) {
                 inventory.remove(Items.THREAD, assureFullRemoval = true)
@@ -110,6 +115,17 @@ object LeatherAction {
                 )
             }
             return false
+        }
+        leatherItem.nails?.let { nails ->
+            if (!inventory.contains(Items.HAMMER)) {
+                player.message("You need a hammer to make ${Misc.formatWithIndefiniteArticle(resultName)}.")
+                return false
+            }
+            if (inventory.getItemCount(nails) < LeatherItem.NAILS_PER_ITEM) {
+                val nailName = player.world.definitions.get(ItemDef::class.java, nails).name.lowercase()
+                player.message("You need ${LeatherItem.NAILS_PER_ITEM} $nailName to make ${Misc.formatWithIndefiniteArticle(resultName)}.")
+                return false
+            }
         }
         if (player.skills.getCurrentLevel(Skills.CRAFTING) < leatherItem.levelRequired) {
             task.itemMessageBox(

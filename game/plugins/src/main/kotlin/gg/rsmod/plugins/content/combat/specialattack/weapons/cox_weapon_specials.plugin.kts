@@ -62,7 +62,7 @@ fun drainHighest(victim: Pawn) {
 }
 
 CoxLootItems.local(21015)?.let { bulwark ->
-    SpecialAttacks.register(50, bulwark) {
+    SpecialAttacks.register(50, bulwark, gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BLAZING_BULWARK) {
         val primary = target
         CoxIds.seq(7511)?.let { player.animate(it) }
         fun bash(victim: Pawn, drains: Boolean) {

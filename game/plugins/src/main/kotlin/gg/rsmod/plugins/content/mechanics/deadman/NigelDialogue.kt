@@ -235,12 +235,16 @@ object NigelDialogue {
         chatNpc("Certainly! This gear comes from places you can't reach here, so I sell it for Deadman Points.", npc = npc.id)
         val wares = NigelWares.Gear.values()
         val helms = NigelWares.HELM_COLOURS
+        val upgrades = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.Upgrade.values()
         val rows = wares.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.price)})" } +
-            helms.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.nigelPrice)})" } + "Never mind."
+            helms.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.nigelPrice)})" } +
+            upgrades.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.price)})" } + "Never mind."
         val picked = paged(rows) ?: return
         val index = rows.indexOf(picked)
         // OSRS-ONTBREKEND-2012/09: a colour recolours the Slayer helmet (or (i)) the player brings.
-        helms.getOrNull(index - wares.size)?.let { helmColour(npc, it); return }
+        helms.getOrNull(index - wares.size)?.takeIf { index >= wares.size }?.let { helmColour(npc, it); return }
+        // OSRS-ONTBREKEND-2012/03+04: an upgrade of the player's own item.
+        upgrades.getOrNull(index - wares.size - helms.size)?.takeIf { index >= wares.size + helms.size }?.let { upgradeItem(npc, it); return }
         val gear = wares.getOrNull(index) ?: return
         if (options("Yes.", "No.", title = "Buy a ${gear.named} for ${"%,d".format(java.util.Locale.ENGLISH, gear.price)} Deadman Points?") != 1) return
         if (!Dmm2Interactions.near(player, npc)) return
@@ -258,6 +262,18 @@ object NigelDialogue {
         when (NigelWares.recolourHelm(player, colour)) {
             NigelWares.Result.OK -> chatNpc("There you go, a ${colour.named}.", npc = npc.id)
             NigelWares.Result.NO_HELMET -> chatNpc("Bring me a Slayer helmet or a Slayer helmet (i) and I'll recolour it.", npc = npc.id)
+            else -> player.message("You don't have enough Deadman Points.")
+        }
+    }
+
+    private suspend fun QueueTask.upgradeItem(npc: Npc, upgrade: gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.Upgrade) {
+        val price = "%,d".format(java.util.Locale.ENGLISH, upgrade.price)
+        val base = player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, upgrade.base).name
+        if (options("Yes.", "No.", title = "Turn your $base into a ${upgrade.named} for $price Deadman Points?") != 1) return
+        if (!Dmm2Interactions.near(player, npc)) return
+        when (NigelWares.upgrade(player, upgrade)) {
+            NigelWares.Result.OK -> chatNpc("There you go, a ${upgrade.named}.", npc = npc.id)
+            NigelWares.Result.NO_ITEM -> chatNpc("Bring me your $base and I'll do it.", npc = npc.id)
             else -> player.message("You don't have enough Deadman Points.")
         }
     }

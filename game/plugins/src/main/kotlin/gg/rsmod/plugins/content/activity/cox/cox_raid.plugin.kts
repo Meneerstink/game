@@ -422,7 +422,7 @@ CoxInterfaces.of(CoxInterfaces.PARTY_DETAILS)?.let { iface ->
  * 'dinhs_bulwark' -> BAS 2531 = HUMAN_DINHS_BULWARK_READY 7508 / _WALK 7510 / _RUN 7509; cache round 5 tx in COX.txt).
  */
 CoxLootItems.local(21003)?.let { gg.rsmod.game.model.RenderAnimations.register(2530, it) }
-CoxLootItems.local(21015)?.let { gg.rsmod.game.model.RenderAnimations.register(2531, it) }
+CoxLootItems.local(21015)?.let { gg.rsmod.game.model.RenderAnimations.register(2531, it, gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BLAZING_BULWARK) }
 
 /*
  * CoX weapons' attack / block (OsrsWeaponLooks): Elder maul = HUMAN_ELDER_MAUL_ATTACK 7516 / _BLOCK 7517 on every style (OsrsSeq, imported
@@ -437,7 +437,8 @@ CoxLootItems.local(21003)?.let { maul ->
 CoxLootItems.local(21015)?.let { bulwark ->
     val crush = CoxIds.seq(7507) ?: return@let
     gg.rsmod.plugins.content.items.osrs.OsrsWeaponLooks.register(
-        gg.rsmod.plugins.content.items.osrs.OsrsWeaponLooks.Look(intArrayOf(crush, crush, crush, crush), block = CoxIds.seq(7512)), bulwark)
+        gg.rsmod.plugins.content.items.osrs.OsrsWeaponLooks.Look(intArrayOf(crush, crush, crush, crush), block = CoxIds.seq(7512)), bulwark, gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BLAZING_BULWARK)
 }
 // DinhsBulwark: equipping the bulwark starts the 8 ticks before Block reduces damage.
 CoxLootItems.local(DinhsBulwark.OSRS)?.let { bulwark -> on_item_equip(bulwark) { DinhsBulwark.changed(player, false, gg.rsmod.game.model.timer.ATTACK_DELAY) } }
+on_item_equip(gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BLAZING_BULWARK) { DinhsBulwark.changed(player, false, gg.rsmod.game.model.timer.ATTACK_DELAY) }

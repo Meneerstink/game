@@ -8,6 +8,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
 import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
+import gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades
 import gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
@@ -22,7 +23,7 @@ object NigelWares {
     const val CRYSTAL_PRICE = 500_000
     private val POINTS = StoreCatalogue.Currency.DEADMAN.attr
 
-    enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE, NO_HELMET }
+    enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE, NO_HELMET, NO_ITEM }
 
     /**
      * OSRS-ONTBREKEND-2012 rule (owner 20-12): an OSRS item whose OSRS source this server does not have is sold at Nigel for
@@ -47,6 +48,31 @@ object NigelWares {
         SOUL_CAPE(OsrsBootsCapes.SOUL_CAPE, 2_500, "Soul cape"),
         // OSRS: Olaf sells the Music cape with its hood.
         MUSIC_CAPE(OsrsBootsCapes.MUSIC_CAPE, 2_500, "Music cape", extra = OsrsBootsCapes.MUSIC_HOOD),
+        // OSRS-ONTBREKEND-2012/05 ([OsrsRaidUpgrades]): no Theatre of Blood (Justiciar) or Lizardman shamans / Xerician fabric here.
+        // Xerician: by the fabric the OSRS recipe uses (hat 3, top 5, robe 4) x 100.
+        JUSTICIAR_FACEGUARD(OsrsRaidUpgrades.JUSTICIAR_FACEGUARD, 8_000, "Justiciar faceguard"),
+        JUSTICIAR_CHESTGUARD(OsrsRaidUpgrades.JUSTICIAR_CHESTGUARD, 8_000, "Justiciar chestguard"),
+        JUSTICIAR_LEGGUARDS(OsrsRaidUpgrades.JUSTICIAR_LEGGUARDS, 8_000, "Justiciar legguards"),
+        XERICIAN_HAT(OsrsRaidUpgrades.XERICIAN_HAT, 300, "Xerician hat"),
+        XERICIAN_TOP(OsrsRaidUpgrades.XERICIAN_TOP, 500, "Xerician top"),
+        XERICIAN_ROBE(OsrsRaidUpgrades.XERICIAN_ROBE, 400, "Xerician robe"),
+    }
+
+    /**
+     * OSRS-ONTBREKEND-2012/03+04: upgrades the first matching base item in the inventory in place ([OsrsRaidUpgrades.Upgrade]; a
+     * charged Sanguinesti staff keeps its charges).
+     */
+    fun upgrade(
+        player: Player,
+        upgrade: OsrsRaidUpgrades.Upgrade,
+    ): Result {
+        val slot = (0 until player.inventory.capacity).firstOrNull { (player.inventory[it]?.id ?: -1) in upgrade.accepted } ?: return Result.NO_ITEM
+        val held = player.inventory[slot] ?: return Result.NO_ITEM
+        val target = upgrade.resultFor(held.id) ?: return Result.NO_ITEM
+        if (!PointBalance.take(player.attr, POINTS, upgrade.price)) return Result.NOT_ENOUGH
+        player.inventory[slot] = Item(target, 1).copyAttr(held)
+        player.persistNow()
+        return Result.OK
     }
 
     fun buyGear(

@@ -66,6 +66,10 @@ object PvpDeathBreakables {
             Breakable(Items.MASORI_ASSEMBLER, Items.MASORI_ASSEMBLER_BROKEN, killerCoins = 0, repairCost = 240_000),
             Breakable(Items.MASORI_ASSEMBLER_MAX_CAPE, Items.MASORI_ASSEMBLER_MAX_CAPE_BROKEN, killerCoins = 0, repairCost = 240_000),
             Breakable(Items.DIZANAS_MAX_CAPE, Items.DIZANAS_MAX_CAPE_BROKEN, killerCoins = 0, repairCost = 400_000),
+            // OSRS-ONTBREKEND-2012/04: Ghommal's avernic defender 5 / 6 break like the Avernic defender (after it in this list, so the
+            // broken defender still repairs into the plain Avernic defender - the Nigel upgrade is lost).
+            Breakable(gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_5, Items.AVERNIC_DEFENDER_BROKEN, killerCoins = 600_000, repairCost = 600_000),
+            Breakable(gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_6, Items.AVERNIC_DEFENDER_BROKEN, killerCoins = 600_000, repairCost = 600_000),
         ).associateBy { it.itemId } + N247_BREAKABLES.associateBy { it.itemId } +
             gg.rsmod.plugins.content.items.osrs.AncientCape.breakables().associateBy { it.itemId }
 
@@ -210,6 +214,11 @@ object PvpDeathBreakables {
             // so "Items Kept on Death" chargeable items: the killer gets the tradeable uncharged ring 25470; the stamina charges are lost
             // ("All of the stamina charges will not be refunded upon uncharging the ring").
             25469 to listOf(25470),
+            // OSRS-ONTBREKEND-2012/03+04 (Nigel upgrades, OsrsRaidUpgrades): the killer gets the plain item, the upgrade is lost - the
+            // holy staff as the uncharged Sanguinesti staff (charges lost, like the Sanguinesti), the blazing bulwark as Dinh's bulwark.
+            gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF to listOf(Items.SANGUINESTI_STAFF_UNCHARGED),
+            gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF_UNCHARGED to listOf(Items.SANGUINESTI_STAFF_UNCHARGED),
+            gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BLAZING_BULWARK to listOf(gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.DINHS_BULWARK),
             Items.NEITIZNOT_FACEGUARD to listOf(Items.HELM_OF_NEITIZNOT, Items.BASILISK_JAW),
             Items.AMULET_OF_RANCOUR_S to listOf(Items.AMULET_OF_RANCOUR),
             Items.VOLCANIC_ABYSSAL_WHIP to listOf(Items.ABYSSAL_WHIP),

@@ -313980,3 +313980,581 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26021
+  name: "Eye of Ayak"
+  examine: "This staff is imbued with demonic power."
+  tradeable: false
+  weight: 2.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7236
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 3
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 30
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 5
+    defence_crush: 5
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 83}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26022
+  name: "Eye of Ayak (uncharged)"
+  examine: "This staff is imbued with demonic power. It is currently uncharged."
+  tradeable: true
+  weight: 2.0
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7237
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 3
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 30
+    attack_ranged: 0
+    defence_stab: 1
+    defence_slash: 5
+    defence_crush: 5
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 83}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26023
+  name: "Holy sanguinesti staff"
+  examine: "A sacred staff imbued with the might of Saradomin to smite his foes."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7238
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: -4
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 82}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26024
+  name: "Holy sanguinesti staff (uncharged)"
+  examine: "A sacred staff imbued with the might of Saradomin to smite his foes. It is currently uncharged."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7239
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 25
+    attack_ranged: -4
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 82}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26025
+  name: "Dinh's blazing bulwark"
+  examine: "Hot to the touch."
+  tradeable: false
+  weight: 30.0
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7240
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 29
+    attack_speed: 5
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 124
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 106
+    defence_slash: 109
+    defence_crush: 109
+    defence_magic: -10
+    defence_ranged: 148
+    summoning: 0
+    melee_strength: 38
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2504
+    skill_reqs: [{'skill': 0, 'level': 75}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26026
+  name: "Ghommal's avernic defender 5"
+  examine: "A defensive weapon with sublime ornamentation."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7241
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 30
+    attack_slash: 29
+    attack_crush: 28
+    attack_magic: -5
+    attack_ranged: -4
+    defence_stab: 30
+    defence_slash: 29
+    defence_crush: 28
+    defence_magic: -5
+    defence_ranged: -4
+    summoning: 0
+    melee_strength: 8
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 1, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26027
+  name: "Ghommal's avernic defender 6"
+  examine: "A defensive weapon with prestigious ornamentation."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7242
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 30
+    attack_slash: 29
+    attack_crush: 28
+    attack_magic: -5
+    attack_ranged: -4
+    defence_stab: 30
+    defence_slash: 29
+    defence_crush: 28
+    defence_magic: -5
+    defence_ranged: -4
+    summoning: 0
+    melee_strength: 8
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 1, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26028
+  name: "Green d'hide shield"
+  examine: "A solid maple shield covered in green dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7243
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 4
+    defence_stab: 14
+    defence_slash: 12
+    defence_crush: 11
+    defence_magic: 9
+    defence_ranged: 11
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}, {'skill': 1, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26029
+  name: "Blue d'hide shield"
+  examine: "A solid yew shield covered in blue dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7244
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 5
+    defence_stab: 16
+    defence_slash: 14
+    defence_crush: 12
+    defence_magic: 12
+    defence_ranged: 12
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26030
+  name: "Red d'hide shield"
+  examine: "A solid magic wood shield covered in red dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7245
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 6
+    defence_stab: 18
+    defence_slash: 16
+    defence_crush: 14
+    defence_magic: 13
+    defence_ranged: 13
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26031
+  name: "Black d'hide shield"
+  examine: "A solid redwood shield covered in black dragon leather."
+  tradeable: true
+  weight: 8.0
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7246
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: -15
+    attack_slash: -15
+    attack_crush: -11
+    attack_magic: -10
+    attack_ranged: 7
+    defence_stab: 21
+    defence_slash: 18
+    defence_crush: 16
+    defence_magic: 15
+    defence_ranged: 14
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26032
+  name: "Justiciar faceguard"
+  examine: "A helm that once belonged to a Justiciar, a loyal zealot of Saradomin."
+  tradeable: true
+  weight: 2.721
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7247
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 60
+    defence_slash: 63
+    defence_crush: 59
+    defence_magic: -6
+    defence_ranged: 67
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26033
+  name: "Justiciar chestguard"
+  examine: "A Justiciar's chestguard. They once roamed the land casting judgements on wrongdoers, their decisions were never questioned."
+  tradeable: true
+  weight: 9.979
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7248
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -40
+    attack_ranged: -20
+    defence_stab: 132
+    defence_slash: 130
+    defence_crush: 117
+    defence_magic: -16
+    defence_ranged: 142
+    summoning: 0
+    melee_strength: 0
+    prayer: 4
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26034
+  name: "Justiciar legguards"
+  examine: "A Justiciar's platelegs. Their once bright colours have since faded."
+  tradeable: true
+  weight: 9.071
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7249
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -31
+    attack_ranged: -17
+    defence_stab: 95
+    defence_slash: 92
+    defence_crush: 93
+    defence_magic: -14
+    defence_ranged: 102
+    summoning: 0
+    melee_strength: 0
+    prayer: 4
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26035
+  name: "Xerician hat"
+  examine: "The forgotten magicks of Xeric imbue this garment with a little power."
+  tradeable: true
+  weight: 0.2
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7250
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 3
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 20}, {'skill': 1, 'level': 10}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26036
+  name: "Xerician top"
+  examine: "The forgotten magicks of Xeric imbue this garment with a little power."
+  tradeable: true
+  weight: 0.2
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7251
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 6
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 10
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 20}, {'skill': 1, 'level': 10}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26037
+  name: "Xerician robe"
+  examine: "The forgotten magicks of Xeric imbue this garment with a little power."
+  tradeable: true
+  weight: 0.18
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7252
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 4
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 7
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 20}, {'skill': 1, 'level': 10}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

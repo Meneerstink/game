@@ -299,6 +299,8 @@ fun Pawn.dealHit(
         damage = SpiritShields.modifyIncomingDamage(target, damage.toInt()).toDouble()
         // Dinh's bulwark 'Block': -20% from NPCs only (Wiki: not in PvP), 8 ticks after switching (DinhsBulwark).
         if (this is Npc) damage = gg.rsmod.plugins.content.activity.cox.DinhsBulwark.modifyIncoming(target, damage.toInt()).toDouble()
+        // OSRS-ONTBREKEND-2012/05 Justiciar set effect: defence bonus / 3,000 less damage from NPCs (OsrsRaidUpgrades).
+        damage = gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades.modifyIncoming(this, target, hitType, damage.toInt()).toDouble()
     }
     // Tormented demons: fire shield and style prayer (see TormentedDemonCombatScript).
     // RCV-012 B7: misses reach the rule too - both donors count every hit, a miss included, toward the prayer switch.
