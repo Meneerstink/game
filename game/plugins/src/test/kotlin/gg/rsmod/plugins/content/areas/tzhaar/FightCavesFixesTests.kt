@@ -70,4 +70,20 @@ class FightCavesFixesTests {
         val engage = combat.substringAfter("fun canEngage(").substringBefore("val pvp =")
         assertTrue(engage.contains("!noDistanceCheck && !pawn.tile.isWithinRadius(target.tile, maxDistance)"))
     }
+
+    @Test
+    fun `FIGHTCAVES-CONTROLE - logout between waves saves the next wave, mid-wave the current one`() {
+        assertEquals(6, FightCaves.resumeWave(session(5, pending = 6)))
+        assertEquals(5, FightCaves.resumeWave(session(5)))
+        val kts = File("$src/fight_caves.plugin.kts").readText()
+        assertTrue("logout uses resumeWave", kts.contains("WAVE_ATTR] = FightCaves.resumeWave(session)"))
+    }
+
+    @Test
+    fun `FIGHTCAVES-CONTROLE - OSRS chat lines (red Wave N, Final Challenge, no wave complete line)`() {
+        val kt = File("$src/FightCaves.kt").readText()
+        assertTrue(kt.contains("\"<col=ef1020>Wave: \$wave\""))
+        assertTrue(kt.contains("Final Challenge!"))
+        assertFalse(kt.contains("complete. The next wave will begin shortly"))
+    }
 }
