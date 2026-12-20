@@ -48,7 +48,7 @@ val infernalMage =
             obj(Items.COINS_995, quantity = 4, slots = 64)
             obj(Items.COINS_995, quantity = 29, slots = 24)
             // OTHER
-            obj(Items.STARVED_ANCIENT_EFFIGY, quantity = 1, slots = 2)
+            nothing(slots = 2) // was Starved ancient effigy (667, geen OSRS): weg, eigenaar 20-12 SPELER-20261219-9
             // NOTHING
             nothing(slots = 190)
         }
