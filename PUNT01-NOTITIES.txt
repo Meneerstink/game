@@ -262,3 +262,10 @@ imbued heart; saturated heart staat NIET in de cache -> eerst checken/importeren
 (uniqueTotal, forInferior, roster ids == 15383..15403, BY_ID). (d) rgradle :game:plugins:test --tests '*SlayerRewards*' + '*SlayerSuperiors*'
 (compileren!). (e) interface 1185 herbakken VLAK VOOR de trein: kc_tool SlayerRewardsInterfaceImportTool --apply
 --replace-from-journal=tx-20261209-031423 (servers dicht, zie applyicon.sh). (f) boot-check rb, trein.
+
+=== STAND 20-12 ~11:05 (chat 13) - PUNT 13 superiors KLAAR VOOR DE TREIN ===
+Gecompileerd + SlayerSuperiorsTests/SlayerRewardsTests/SlayerRewardsTransactionsTests groen (26). Eternal gem-opties, Slayer ring (eternal)
+(teleports zonder lading, Check/Master/Partner/Log, maken: eternal gem op een oven), saturated heart (150k ancient essence op imbued heart).
+Interface 1185 herbakken: tx-20261220-093822 (VERIFY_OK). Boot-check rb OK (cache + jars van deze werkmap). Bottest rb: ::superior 1615 ->
+'A superior foe has appeared...', eigen npc vecht (max 31, bot zonder gebed dood), dood -> as van de abyssal demon op de grond;
+droproll 15401 x20000 = uniques 1/42 (wiki 1/43.2). Testcommando ::superior <monster-id> (admin).

@@ -62,3 +62,16 @@ on_npc_death(*SlayerSuperiors.IDS) {
 on_item_on_npc(item = Items.ROCK_HAMMER, npc = 15399) {
     SlayerEquipment.finish(player, player.getInteractingNpc())
 }
+
+// Test/admin: `::superior <monster npc id>` = the superior of that monster appears for you as after a lucky task kill (owned, leaves,
+// loot = superior table + 3 rolls of the monster). For the testers and the owner; the real chance is SlayerSuperiors.roll.
+on_command("superior", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    val id = player.getCommandArgs().firstOrNull()?.toIntOrNull()
+    val name = id?.let { world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, it)?.name }
+    val superior = name?.let { SlayerSuperiors.forInferior(it) }
+    if (id == null || superior == null) {
+        player.message("Usage: ::superior <npc id of a monster with a superior, e.g. 1615 abyssal demon>")
+        return@on_command
+    }
+    if (!SlayerSuperiors.spawn(player, superior, id, player.tile)) player.message("No superior: it could not spawn here.")
+}
