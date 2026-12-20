@@ -139,11 +139,11 @@
     "height": 0
    },
    "to": {
-    "x": 3372,
-    "z": 2905,
+    "x": 3375,
+    "z": 2904,
     "height": 0
    },
-   "source": "RS3 Wiki 'Rope (Genie's Cave)' (id 10434 at 3373,9305: 'used to climb out of the Genie's Cave. The cave can be re-entered from the crevice outside'). CACHE: crevice 10416 cluster 3373-3374,2902-2907 (z+6400 mirror); landing 3372,2905 walkable west of it, connected to Nardah (MapProbe reach 81). NOTE batch1 not_applicable line 19 (box 3365,9298-3380,9312) assumed no surface entrance - the crevice is now bound"
+   "source": "Skretzo shortest-path transports.tsv:3720-3724: rope 10434 exits at 3375,2904, east of the crevice. The landing is walkable in the 667 map and crevice 10416 at 3374,2904 is in interaction range (RealMapWorld, 2026-12-20)."
   },
   {
    "id": 19425,

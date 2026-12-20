@@ -3,11 +3,14 @@ package gg.rsmod.plugins.content.mechanics.objteleports
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ObjectDef
+import gg.rsmod.game.message.Message
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.EntityType
+import gg.rsmod.game.model.Probe
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.mechanics.ladders.GenericLadders
 import gg.rsmod.plugins.content.mechanics.stairs.GenericStairs
 import gg.rsmod.plugins.content.quests.foundation.extra.HauntedMine
@@ -282,6 +285,60 @@ class ObjectTeleportsTests {
     }
 
     @Test
+    fun `Meiyerditch lab stairs land on the nearest free tile connected to the city`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val surfaceStairs = Tile(3643, 3304)
+        val labStairs = Tile(3637, 9696)
+        val surfaceLanding = Tile(3642, 3302)
+        val labLanding = Tile(3637, 9695)
+        val up = assertTeleport(world, labStairs, 18050, "Climb-up", surfaceLanding)
+        assertTeleport(world, surfaceStairs, 18049, "Climb-down", labLanding)
+
+        assertWalkableLanding(world, surfaceLanding)
+        // The landing is sqrt(5) tiles from the surface stairs. Check every strictly closer tile.
+        for (dx in -2..2) {
+            for (dz in -2..2) {
+                if (dx * dx + dz * dz >= 5) continue
+                val closer = surfaceStairs.transform(dx, dz)
+                assertTrue(world.collision.isClipped(closer), "closer landing is unclipped: $closer")
+            }
+        }
+
+        val reached = mutableSetOf(surfaceLanding)
+        val queue = ArrayDeque(listOf(surfaceLanding))
+        while (queue.isNotEmpty()) {
+            val tile = queue.removeFirst()
+            for (direction in Direction.RS_ORDER) {
+                val next = tile.step(direction)
+                if (next.x !in 3600..3690 || next.z !in 3255..3350) continue
+                if (world.collision.canStep(tile, direction) && reached.add(next)) queue.add(next)
+            }
+        }
+        assertTrue(reached.any { it.z <= 3275 }, "no route south into Meiyerditch from $surfaceLanding")
+        val player = routePlayer(world).apply { tile = labLanding }
+        assertNotNull(Probe.routePlan(player, up).distance, "could not reach the stairs from $labLanding")
+    }
+
+    @Test
+    fun `Genie Cave rope lands east of the crevice and the crevice leads back to the rope`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val surfaceLanding = Tile(3375, 2904)
+        val caveLanding = Tile(3373, 9306)
+        val rope = assertTeleport(world, Tile(3373, 9305), 10434, "Climb", surfaceLanding)
+        val crevice = assertTeleport(world, Tile(3374, 2904), 10416, "Climb-down", caveLanding)
+        assertWalkableLanding(world, surfaceLanding)
+        assertWalkableLanding(world, caveLanding)
+
+        val player = routePlayer(world)
+        player.tile = surfaceLanding
+        assertNotNull(Probe.routePlan(player, crevice).distance, "could not reach the crevice from $surfaceLanding")
+        player.tile = caveLanding
+        assertNotNull(Probe.routePlan(player, rope).distance, "could not reach the rope from $caveLanding")
+    }
+
+    @Test
     fun `the walled Wilderness Agility Course is singles-plus and its walls hold the whole course`() {
         val world = worldWithLandscapeKeys()
         val start = Tile(3000, 3950, 0)
@@ -315,12 +372,32 @@ class ObjectTeleportsTests {
         return RealMapWorld.world
     }
 
-    private fun assertObject(world: World, tile: Tile, id: Int) {
-        val placedIds = world.chunks.getOrCreate(tile)
-            .getEntities<GameObject>(tile, EntityType.STATIC_OBJECT)
-            .map { it.id }
-        assertTrue(id in placedIds, "expected object $id at $tile, found $placedIds")
+    private fun assertObject(world: World, tile: Tile, id: Int): GameObject {
+        val objects = world.chunks.getOrCreate(tile).getEntities<GameObject>(tile, EntityType.STATIC_OBJECT)
+        return assertNotNull(objects.firstOrNull { it.id == id }, "expected object $id at $tile, found ${objects.map { it.id }}")
     }
+
+    private fun assertTeleport(world: World, tile: Tile, id: Int, option: String, landing: Tile): GameObject {
+        val obj = assertObject(world, tile, id)
+        assertTrue(option in obj.getDef(world.definitions).options, "object $id lacks option $option")
+        val entry = assertNotNull(ObjectTeleports.find(tile, setOf(id), option), "no entry for $id at $tile")
+        assertEquals(landing, ObjectTeleports.destination(entry, tile))
+        return obj
+    }
+
+    private fun assertWalkableLanding(world: World, tile: Tile) {
+        assertTrue(!world.collision.isClipped(tile), "clipped landing: $tile")
+        assertTrue(Direction.NESW.any { world.collision.canStep(tile, it) }, "no walkable exit at $tile")
+    }
+
+    private fun routePlayer(world: World): Player =
+        object : Player(world) {
+            override fun handleMessages() = Unit
+            override fun write(vararg messages: Message) = Unit
+            override fun write(vararg messages: Any) = Unit
+            override fun channelFlush() = Unit
+            override fun channelClose() = Unit
+        }
 
     private data class MineStairs(
         val top: Tile,

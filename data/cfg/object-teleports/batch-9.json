@@ -779,11 +779,11 @@
     "height": 0
    },
    "to": {
-    "x": 3643,
-    "z": 3303,
+    "x": 3642,
+    "z": 3302,
     "height": 0
    },
-   "source": "667 map counterpart (placements_667.tsv / MapProbe 2026-10-03): Meiyerditch staircase 18049@3643,3304 (1x2, Climb-down) is the only staircase over the Meiyerditch Laboratories (OSRS Wiki Meiyerditch Laboratories: entered by a staircase in Meiyerditch); the labs are reachable (Drakan's medallion 'Meiyerditch Laboratories' 3633,9696, teleport_items.plugin.kts). Landing 3643,3303 = the walkable tile in front of 18049"
+   "source": "Skretzo shortest-path transports.tsv:2387-2388 pairs lab stairs 18050 and 18049. The OSRS landing 3643,3306 and former landing 3643,3303 are clipped in the 667 map. 3642,3302 is the nearest free tile to 18049 and connects to Meiyerditch (RealMapWorld flood fill, 2026-12-20). The surface stairs cannot be reached from this landing."
   },
   {
    "id": 18049,
