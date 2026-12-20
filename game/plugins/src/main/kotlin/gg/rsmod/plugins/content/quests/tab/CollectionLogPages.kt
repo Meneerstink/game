@@ -239,6 +239,9 @@ object CollectionLogPages {
         pages += Page("burden_trinkets", Category.OTHER, "Burden Trinkets", emptyList(), gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.item })
         // N490: includes Revenants and the chest guardian, which have no regular boss log page.
         pages += Page("ruinous", Category.OTHER, "Ruinous Powers", sources.filter { DropSources.ruinousSource(world, it) != null }.map { it.key }, listOf(Items.RUINOUS_POWERS))
+        // OSRS-ONTBREKEND-2012/13 (20-12): OSRS Collection log 'Slayer' - here the four superior uniques; the count is the superior kills.
+        val superiors = sources.filter { s -> s.npcs.any { it in gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors.BY_ID } }
+        if (superiors.isNotEmpty()) pages += Page("slayer", Category.OTHER, "Slayer", superiors.map { it.key }, gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors.UNIQUES, "Superior Slayer monster kills")
         // Fire ruby is an Infernal Mage tertiary, not a Deadman chest/reward-store item.
         // Source keys come from the existing real drop-table census; no extra kill counter invented.
         gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FIRE_RUBY.local?.let { ruby ->

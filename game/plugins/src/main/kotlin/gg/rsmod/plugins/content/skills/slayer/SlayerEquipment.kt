@@ -42,8 +42,8 @@ object SlayerEquipment {
         GARGOYLE(80, 90, "Gargoyle Smasher"), SALT(40, 30, "Slug Salter"), ICE(40, 40, "Reptile Freezer"), FUNGICIDE(80, 80, "'Shroom Sprayer")
     }
     fun finisher(npc: Npc): Finisher? = when (npc.def.name.lowercase()) {
-        "gargoyle" -> Finisher.GARGOYLE
-        "rockslug" -> Finisher.SALT
+        "gargoyle", "marble gargoyle" -> Finisher.GARGOYLE // OSRS-ONTBREKEND-2012/13: the superiors too
+        "rockslug", "giant rockslug" -> Finisher.SALT
         "desert lizard", "small lizard", "lizard" -> Finisher.ICE
         "mutated zygomite" -> Finisher.FUNGICIDE
         else -> null

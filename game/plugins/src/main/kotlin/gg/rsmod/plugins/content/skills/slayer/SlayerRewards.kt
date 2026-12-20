@@ -19,6 +19,8 @@ object SlayerRewards {
         Unlock("Broader Fletching", 300, BROAD_FLETCHING),
         Unlock("Watch the Birdie", 80, Krystilia.AVIANSIES, true),
         Unlock("Like a Boss", 200, Krystilia.BOSSES, true),
+        // OSRS-ONTBREKEND-2012/13: superior Slayer monsters (OSRS dbtable 117 id 35: 50 points, cannot be switched off).
+        Unlock(SlayerSuperiors.UNLOCK_NAME, 50, SlayerTaskTable.unlockKey(SlayerSuperiors.UNLOCK_NAME)),
         Unlock("Seeing Red", 50, SlayerTaskTable.unlockKey("Seeing Red"), true),
         Unlock("Basilocked", 80, SlayerTaskTable.unlockKey("Basilocked"), true),
         Unlock("Hot Stuff", 100, SlayerTaskTable.unlockKey("Hot Stuff"), true),

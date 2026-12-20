@@ -245,3 +245,20 @@ TE DOEN (in volgorde):
   (JewelleryAction SLAYER_RING-voorbeeld).
 4 Saturated heart: ANCIENT_ESSENCE 23026 x150.000 op IMBUED_HEART -> SATURATED_HEART.
 5 Unit-test SlayerSuperiorsTests, rgradle, boot-check rb, trein.
+
+=== STAND 20-12 ~10:55 (chat 12, vol) - PUNT 13 superiors: CODE GESCHREVEN, NIET GECOMPILEERD/GETEST ===
+Gecommit (niet gebouwd!): SlayerSuperiors.kt (roster 21 superiors met cache-stats/osrsbox max+def+slvl+sxp/anims, roll 1/200 (Krystilia 1/180),
+spawn eigen npc op de plek van de kill, watch: weg na 200 ticks zonder gevecht / 50 ticks >16 tiles, drop = superior-tabel + 3x inferior
+(always 1x), SlayerSuperiorCombat CombatScript), superiors.plugin.kts (set_combat_def per id, registerDrops, on_npc_combat, on_npc_death,
+rock hammer op marble gargoyle 15399). SlayerExt.handleDecrease: 'if (ownKill) SlayerSuperiors.roll(this, npc)'. Krystilia.matches telt
+superiors mee. SlayerEquipment.finisher: marble gargoyle + giant rockslug. SlayerRewards.unlocks + SlayerRewardsInterfaceImportTool:
+Reward(35,'Bigger and Badder',50,icon(26248)) na Like a Boss + ICON_IMPORTS 26248->26160; SlayerRewardsTests: ids-lijst + 16 boxes.
+CollectionLogPages: page 'slayer' (OTHER) met de 4 uniques.
+NOG TE DOEN: (a) eternal gem-opties (zoals enchanted_gem.plugin.kts, conditioneel op cache-menu) + Slayer ring (eternal) 26159:
+teleports via ring_of_slaying.plugin.kts teleportInterface zonder lading (SlayerRings.teleport: eternal = geen consume), opties
+conditioneel uit def.inventoryMenu/equipmentMenu; maken: eternal gem op een furnace (furnaces.plugin.kts standardFurnaces) met gold bar +
+ring mould, 75 Crafting + CRAFT_ROS, 15 xp (446-venster heeft geen eternal-slot). (b) saturated heart (ancient essence 23026 x150.000 op
+imbued heart; saturated heart staat NIET in de cache -> eerst checken/importeren of overslaan). (c) unit-test SlayerSuperiorsTests
+(uniqueTotal, forInferior, roster ids == 15383..15403, BY_ID). (d) rgradle :game:plugins:test --tests '*SlayerRewards*' + '*SlayerSuperiors*'
+(compileren!). (e) interface 1185 herbakken VLAK VOOR de trein: kc_tool SlayerRewardsInterfaceImportTool --apply
+--replace-from-journal=tx-20261209-031423 (servers dicht, zie applyicon.sh). (f) boot-check rb, trein.

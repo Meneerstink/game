@@ -101,7 +101,9 @@ object SlayerRewardsInterfaceImportTool {
      */
     val ICON_IMPORTS = mapOf(4455 to 24641, 3851 to 24642, 3064 to 24643, 23493 to 24636, 6784 to 24644, 1648 to 24645, 11844 to 24646, 1667 to 24647, 11634 to 24648,
         // INTERFACES-OSRS-GROOTTE/42 (09-12): batch 'slayer-reward-icons-2', tx-20261209-014858.
-        4761 to 25772, 3903 to 25773, 24708 to 25774)
+        4761 to 25772, 3903 to 25773, 24708 to 25774,
+        // OSRS-ONTBREKEND-2012/13 (20-12): batch 'slayer-reward-icons-3', tx-20261220-092001 (Bigger and Badder).
+        26248 to 26160)
 
     /**
      * INTERFACES-OSRS-GROOTTE/42 (09-12): the other pre-2011 Slayer icon objects are the same item in both caches (667 name checked with
@@ -132,6 +134,8 @@ object SlayerRewardsInterfaceImportTool {
             Reward(17, "Watch the Birdie", "Konar, Duradel, Nieve, Chaeldar and Krystilia will be able to assign Aviansies as your task.", 80, icon(3851), true),
             Reward(18, "Hot Stuff", "Duradel, Nieve and Chaeldar will be able to assign TzHaar as your task. You may also be offered a chance to slay TzTok-Jad or TzKal-Zuk.", 100, icon(3903), true),
             Reward(19, "Like a Boss", "Konar, Duradel, Nieve and Krystilia will be able to assign boss monsters as your task. They will choose which boss you must kill.", 200, icon(3064), true),
+            // OSRS-ONTBREKEND-2012/13 (20-12): column 6 [0, 12], straight after Like a Boss.
+            Reward(35, "Bigger and Badder", "Increase the risk against certain Slayer monsters with the chance of a superior version spawning whilst on a Slayer task.", 50, icon(26248), false),
             Reward(47, "Basilocked", "Konar, Duradel and Nieve will be able to assign Basilisks as your task.", 80, icon(4139), true),
             Reward(50, "Actual Vampyre Slayer", "Mortimer, Konar, Duradel, Nieve and Chaeldar will be able to assign Vampyres as your task.", 80, icon(24708), true),
             Reward(51, "Task Storage", "Gain the ability to store your task, allowing you to take it at a later point in time.", 500, icon(1841), false),

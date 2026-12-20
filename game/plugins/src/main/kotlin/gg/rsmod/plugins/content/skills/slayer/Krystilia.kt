@@ -99,7 +99,9 @@ object Krystilia {
         !BountyHunterHome.isSafe(tile, player.world.gameContext.home)
 
     fun matches(player: Player, npc: Npc): Boolean = active(player) && wilderness(player, player.tile) &&
-        wilderness(player, npc.tile) && current(player)?.names?.contains(npc.def.name.lowercase()) == true
+        wilderness(player, npc.tile) && current(player)?.names?.let { names ->
+            npc.def.name.lowercase() in names || SlayerSuperiors.BY_ID[npc.id]?.inferiors?.any { it in names } == true
+        } == true
 
     fun points(streak: Int): Int = when {
         streak < 5 -> 0
