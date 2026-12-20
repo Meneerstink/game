@@ -130,6 +130,16 @@ object OsrsItemImportTool {
             // 21913 above turned out to be the non-wearable Mythical cape (no equip slot; became 25997+6 = 26003, unused): the wearable
             // one is 22114.
             "boots-capes-fix" to listOf(Spec(22114)),
+            // OSRS-ONTBREKEND-2012/14a (owner 20-12 'optie 1': the 667 Virtus replaced by OSRS Virtus, dropped by Nex): Virtus mask 26241,
+            // robe top 26243, robe bottom 26245 (RuneLite ItemID VIRTUS_MASK / VIRTUS_ROBE_TOP / VIRTUS_ROBE_BOTTOM).
+            "virtus" to listOf(Spec(26241), Spec(26243), Spec(26245)),
+            // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
+            // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
+            // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).
+            // Ids: RuneLite ItemID (gameval for Eye of Ayak).
+            "punt-030405" to listOf(
+                31113, 31115, 25731, 25733, 28682, 27550, 27552, 22275, 22278, 22281, 22284, 22326, 22327, 22328, 13385, 13387, 13389,
+            ).map { Spec(it) },
             // PROJECT48 SIGILS S-K1 (SIGILS.tsv): alle 65 sigils, volgorde = tabel, per sigil attuned dan unattuned (21-11).
             "p48-sigils" to listOf(
                 Spec(25993), Spec(25994), Spec(26011), Spec(26012), Spec(26017), Spec(26018), Spec(26056), Spec(26057),

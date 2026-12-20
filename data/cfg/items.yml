@@ -313878,3 +313878,105 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26018
+  name: "Virtus mask"
+  examine: "An ancient mage's mask."
+  tradeable: true
+  weight: 1.206
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7233
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 8
+    attack_ranged: -3
+    defence_stab: 15
+    defence_slash: 14
+    defence_crush: 16
+    defence_magic: 6
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 2.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26019
+  name: "Virtus robe top"
+  examine: "An ancient mage's robe top."
+  tradeable: true
+  weight: 2.895
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7234
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 35
+    attack_ranged: -11
+    defence_stab: 47
+    defence_slash: 36
+    defence_crush: 56
+    defence_magic: 31
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 2
+    ranged_strength: 0
+    magic_damage: 2.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26020
+  name: "Virtus robe bottom"
+  examine: "An ancient mage's robe bottom."
+  tradeable: true
+  weight: 3.79
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7235
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 26
+    attack_ranged: -9
+    defence_stab: 31
+    defence_slash: 28
+    defence_crush: 34
+    defence_magic: 22
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 1
+    ranged_strength: 0
+    magic_damage: 2.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 75}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

@@ -7,6 +7,8 @@ register_container_key(gg.rsmod.plugins.content.mechanics.pvp.LootingBag.KEY)
 
 on_login {
     gg.rsmod.plugins.content.items.armor.DeadmanGear.migrate(player)
+    // OSRS-ONTBREKEND-2012/14a: a held 667 Virtus piece becomes the OSRS piece before the purge would take it.
+    gg.rsmod.plugins.content.items.osrs.VirtusRobes.migrate(player)
     // N424: before the purge takes the bag item itself.
     gg.rsmod.plugins.content.mechanics.pvp.LootingBag.retire(player)
     RemovedItems.purge(player)
