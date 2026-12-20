@@ -76,7 +76,7 @@ set_combat_def(npc = NEX) {
         respawnDelay = 200
     }
     // C4: Darkan data/npcs/combatdefs/uncategorized/nex.json combatLevels (ATTACK 315, STRENGTH 260, DEFENSE 260, MAGE 350,
-    // RANGE 350); the defence bonuses below are not in that file and stay as they were.
+    // RANGE 350).
     stats {
         hitpoints = NexEncounter.MAX_LIFEPOINTS * 10
         attack = 315
@@ -86,12 +86,20 @@ set_combat_def(npc = NEX) {
         magic = 230
         ranged = 350
     }
+    // NEX-BONUSSEN-OSRS-1812: OSRS dps-calc monsters.json Nex 11278 (weirdgloop/osrs-dps-calc cdn/json/monsters.json).
+    // Ranged defence: OSRS light/standard 190, heavy 150; one ranged slot here, so the standard 190.
     bonuses {
-        defenceStab = 120
-        defenceSlash = 120
-        defenceCrush = 120
-        defenceMagic = 120
-        defenceRanged = 120
+        attackBonus = 200
+        strengthBonus = 20
+        attackMagic = 100
+        magicDamageBonus = 22
+        attackRanged = 150
+        rangedStrengthBonus = 5
+        defenceStab = 40
+        defenceSlash = 140
+        defenceCrush = 35
+        defenceMagic = 300
+        defenceRanged = 190
     }
     anims {
         // Matrix 718 NPCCombatDefinitions / combat script ids; each id verified present in the 667 cache AnimDefs.

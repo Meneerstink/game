@@ -31,6 +31,7 @@ import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.content.areas.godwars.nex.NexCombatScript
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
+import gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.items.osrs.GraniteMaul
 import gg.rsmod.util.ServerProperties
@@ -114,12 +115,13 @@ class NexPullFightTests {
             )
             assertTrue("$phase: never a gap of more than $MAX_GAP ticks between two Nex attacks, longest $maxGap (ticks $attacks)${log(player, nex)}", maxGap <= MAX_GAP)
             if (phase == NexEncounter.Phase.SMOKE) {
-                // The LC10 stall: every pull. C4: Darkan's smoke schedule rushes on every 12th attack (Drag 1 in 4, else No Escape), so
-                // 400 ticks hold several rushes; every Drag in them reached the player (the pull message) and the gap check above held.
-                val rushes = traced.drop(tracedFrom).mapNotNull { NEX_ATTACK.find(it) }.map { it.groupValues[3] }.filter { it == "DRAG" || it == "NO_ESCAPE" }
-                assertTrue("smoke: >= 2 rushes (Drag / No Escape) in $ticks ticks, saw $rushes", rushes.size >= 2)
+                // The LC10 stall: every pull. OSRS: the smoke lanes alternate Virus / Dash every 6th attack, so 400 ticks hold
+                // several Dashes; her smoke barrages drag a player 2-6 tiles from her body (1 in 4) - he stood 6 away - and the gap
+                // check above held through all of it.
+                val rushes = traced.drop(tracedFrom).mapNotNull { NEX_ATTACK.find(it) }.map { it.groupValues[3] }.filter { it == "DASH" }
+                assertTrue("smoke: >= 2 Dashes in $ticks ticks, saw $rushes", rushes.size >= 2)
                 val pulls = messages(player).drop(from).count { it == PULL_MESSAGE }
-                assertEquals("smoke: every Drag pulled the player: $rushes, messages ${messages(player).drop(from)}", rushes.count { it == "DRAG" }, pulls)
+                assertTrue("smoke: a smoke barrage dragged the player in: messages ${messages(player).drop(from)}", pulls >= 1)
             }
             if (phase != NexEncounter.Phase.ZAROS) nextPhase()
         }
@@ -134,6 +136,8 @@ class NexPullFightTests {
         gg.rsmod.game.model.Trace.set(gg.rsmod.game.model.Trace.Cat.COMBAT, true)
         val player = enter("puller", Tile(2923, 5203))
         val nex = awaitFight(player)
+        // One mechanic: the pull. Her specials (a 12-tick Dash) would land inside the 30-tick windows below.
+        NexCombatScript.onlyAutosForTests = true
         player.fullInterruption(movement = true, interactions = true, queue = true)
         player.attack(nex)
         fight(player, nex, 20)
@@ -165,7 +169,9 @@ class NexPullFightTests {
         val nex = awaitFight(player)
         // NEX-PULL-ROOD-0712: set AFTER the fight starts - NexEncounter.start() -> NexCombatScript.reset() clears it, and with the
         // random roll a No Escape rush (Nex on an edge tile, then back to CENTRE) made the pull land beside her edge tile (2924,5216).
-        NexCombatScript.dragRollForTests = true
+        // OSRS: only this test's pull moves the player (no Dash, no drag from her own smoke barrages).
+        NexCombatScript.dragRollForTests = false
+        NexCombatScript.onlyAutosForTests = true
         repeat(12) {
             player.moveTo(Tile(2918, 5202))
             tick(1)
@@ -264,31 +270,37 @@ class NexPullFightTests {
     }
 
     /*
-     * C4 (BUGLIJST "Nex: aanvallen/fases tegen RS"): the whole fight against the first donor, Darkan rev 727 (the RS fight the owner
-     * chose). The class is every attack of every phase: the special comes from the attack counter (NexCombat.java:42-76; counter 1 at
-     * spawn, 0 at each phase change), the auto attacks hit at Darkan's max (melee 36, smoke/blood/ice magic 25, Zaros magic 35,
-     * shadow 80 - d*80/11), a protection prayer cuts her hits to 60% instead of blocking them (Nex.java:305-320) and no hit on Nex is
-     * above 50 in any phase (Nex.java:31 setCapDamage(500), x10). The numbers are Darkan's, written out here on purpose.
+     * SPELER-20261220-2 (eigenaar 20-12 'nex compleet nakijken langs de donors'): the whole fight against OSRS - TSPS-241 (rev 234,
+     * docs/nex.md + nex.json, recorded fights + Wiki) in NexOsrsRules. A special after every 5 auto attacks, the two lanes of each
+     * phase taking turns and a new phase opening with a special in the lane of the last one; melee 27, magic 33, shadow arrows 60
+     * beside her down to 2 at 10 tiles; a protection prayer takes 80% off melee and half off magic and ranged; no damage cap on her.
      */
 
     @Test
-    fun `C4 Nex follows Darkan's attack-counter schedule in every phase`() {
+    fun `OSRS Nex follows the special schedule in every phase`() {
         gg.rsmod.game.model.Trace.set(gg.rsmod.game.model.Trace.Cat.COMBAT, true)
         val player = enter("schedule", Tile(2918, 5202))
         player.setVarp(AUTO_RETALIATE_OFF_VARP, 1)
         val nex = awaitFight(player)
-        // The slice of a phase starts BEFORE nextPhase(): its 3 ticks already hold the phase's first attack (SHADOW count 0, Embrace).
         var from = 0
+        var lastLane: Int? = null
         for (phase in NexEncounter.Phase.values()) {
             fight(player, nex, 160)
             val attacks = traced.drop(from).mapNotNull { NEX_ATTACK.find(it) }.filter { it.groupValues[1] == phase.name }
                 .map { it.groupValues[2].toInt() to it.groupValues[3] }
-            assertTrue("$phase: Nex's attacks carry her attack counter (trace 'nex attack ... count=') - saw ${attacks.size}${log(player, nex)}", attacks.size >= 8)
-            val start = if (phase == NexEncounter.Phase.SMOKE) 1 else 0
-            assertEquals("$phase: the counter starts at $start: $attacks", start, attacks.first().first)
-            assertEquals("$phase: one count per attack, no gaps: $attacks", (start until start + attacks.size).toList(), attacks.map { it.first })
-            attacks.forEach { (count, special) ->
-                assertTrue("$phase count $count: Darkan does ${darkanSpecial(phase, count)}, Nex did $special ($attacks)", special in darkanSpecial(phase, count))
+            assertTrue("$phase: Nex's attacks carry her phase counter (trace 'nex attack ... count=') - saw ${attacks.size}${log(player, nex)}", attacks.size >= 8)
+            assertEquals("$phase: the counter starts at 0: $attacks", 0, attacks.first().first)
+            assertEquals("$phase: one count per attack, no gaps: $attacks", attacks.indices.toList(), attacks.map { it.first })
+            val lanes = NexOsrsRules.lanes(phase).map { it.name }
+            var lane = lastLane ?: 0
+            attacks.forEach { (count, what) ->
+                if (lanes.isNotEmpty() && count % 6 == 0) {
+                    assertEquals("$phase count $count: special in lane $lane of $lanes ($attacks)", lanes[lane], what)
+                    lastLane = lane
+                    lane = 1 - lane
+                } else {
+                    assertEquals("$phase count $count: an auto attack ($attacks)", "AUTO", what)
+                }
             }
             from = traced.size
             if (phase != NexEncounter.Phase.ZAROS) nextPhase()
@@ -296,11 +308,12 @@ class NexPullFightTests {
     }
 
     @Test
-    fun `C4 every Nex auto attack hits at Darkan's max in every phase`() {
+    fun `OSRS every Nex auto attack hits at the OSRS max in every phase`() {
         gg.rsmod.game.model.Trace.set(gg.rsmod.game.model.Trace.Cat.COMBAT, true)
         val player = enter("maxhits", Tile(2920, 5202))
         player.setVarp(AUTO_RETALIATE_OFF_VARP, 1)
         val nex = awaitFight(player)
+        NexCombatScript.dragRollForTests = false
         for (phase in NexEncounter.Phase.values()) {
             val from = traced.size
             fight(player, nex, 120)
@@ -309,24 +322,33 @@ class NexPullFightTests {
             hits.forEach { (type, max, _) ->
                 val ok =
                     when (type) {
-                        "MELEE" -> max == 36.0
-                        "MAGIC" -> max == (if (phase == NexEncounter.Phase.ZAROS) 35.0 else 25.0)
-                        "RANGE" -> max <= 80.0
+                        "MELEE" -> max == 27.0
+                        "MAGIC" -> max == 33.0
+                        "RANGE" -> phase == NexEncounter.Phase.SHADOW && max >= 2.0 && max <= 60.0
                         else -> false
                     }
-                assertTrue("$phase $type: max hit $max - Darkan melee 36, magic 25 (Zaros 35), shadow <= 80 ($hits)", ok)
+                assertTrue("$phase $type: max hit $max - OSRS melee 27, magic 33, shadow 60..2 ($hits)", ok)
             }
             if (phase != NexEncounter.Phase.ZAROS) nextPhase()
         }
     }
 
     @Test
-    fun `C4 a protection prayer cuts Nex's hits to 60 percent, it does not block them`() {
+    fun `OSRS shadow arrows hit 60 beside her down to 2 at 10 tiles`() {
+        assertEquals(60.0, NexOsrsRules.shadowMax(1)!!, 0.0)
+        assertEquals(2.0, NexOsrsRules.shadowMax(10)!!, 0.0)
+        assertTrue("beyond 10 tiles no arrow", NexOsrsRules.shadowMax(11) == null)
+        (1..9).forEach { d -> assertTrue("shadow max falls with distance at $d", NexOsrsRules.shadowMax(d)!! > NexOsrsRules.shadowMax(d + 1)!!) }
+    }
+
+    @Test
+    fun `OSRS a protection prayer halves Nex's magic, it does not block it`() {
         gg.rsmod.game.model.Trace.set(gg.rsmod.game.model.Trace.Cat.COMBAT, true)
         val player = enter("protect", Tile(2918, 5202))
         player.setVarp(AUTO_RETALIATE_OFF_VARP, 1)
         val nex = awaitFight(player)
         repeat(3) { nextPhase() } // ICE: barrages at every player, the cleanest magic phase
+        NexCombatScript.onlyAutosForTests = true
         val from = traced.size
         repeat(200) {
             player.prayerIcon = gg.rsmod.plugins.api.PrayerIcon.PROTECT_FROM_MAGIC.id
@@ -335,48 +357,42 @@ class NexPullFightTests {
         }
         val magic = nexHits(nex, player, traced.drop(from)).filter { it.first == "MAGIC" }
         assertTrue("ice: Nex cast magic at the praying player${log(player, nex)}", magic.size >= 5)
-        assertTrue("ice: Protect from Magic cuts the 25 max to 15 (Darkan x0.6): $magic", magic.all { it.second <= 15.0 + 1e-9 })
+        assertTrue("ice: Protect from Magic cuts the 33 max to 16.5 (OSRS half): $magic", magic.all { it.second <= 16.5 + 1e-9 })
         assertTrue("ice: Protect from Magic does not block Nex - some barrages still hit: $magic", magic.any { it.third > 0 })
+        assertEquals("melee: 80% off (two thirds in Zaros)", 0.2, NexOsrsRules.protectionMultiplier(true, NexEncounter.Phase.SMOKE), 1e-9)
+        assertEquals("melee in Zaros", 1.0 / 3.0, NexOsrsRules.protectionMultiplier(true, NexEncounter.Phase.ZAROS), 1e-9)
     }
 
     @Test
-    fun `C4 no hit on Nex is above 50 in any phase`() {
+    fun `OSRS no cap on hits on Nex and Siphon heals the whole hit`() {
         val player = enter("capper", Tile(2918, 5202))
         player.setVarp(AUTO_RETALIATE_OFF_VARP, 1)
         val nex = awaitFight(player)
         for (phase in NexEncounter.Phase.values()) {
-            // Darkan caps every incoming hit (NPC.handlePreHit:339) after Nex.handlePreHit made a siphon hit a heal hit: an ordinary
-            // hit takes at most 50 and, while she siphons (BLOOD), a hit heals her by at most 50. Both cases set explicitly.
             if (phase == NexEncounter.Phase.BLOOD) {
-                // BLOOD opens with Siphon (count 0 % 8): let it run out first, so the ordinary hit below is not turned into a heal.
+                // BLOOD may open with Siphon: let it run out first, so the ordinary hit below is not turned into a heal.
                 repeat(30) { if (NexEncounter.siphoning || it < 10) { tick(1); keepAlive(player, nex) } }
                 assertTrue("BLOOD: the opening Siphon ended", !NexEncounter.siphoning)
             }
             for (siphon in if (phase == NexEncounter.Phase.BLOOD) listOf(false, true) else listOf(false)) {
-                // Half a phase above the floor: room for the damage and for the heal (a heal stops at her maximum).
                 nex.setCurrentLifepoints(NexEncounter.phaseFloor(NexEncounter.phase) + NexEncounter.PHASE_LIFEPOINTS / 2)
                 NexEncounter.siphoning = siphon
-                // Measure exactly what THIS hit does inside Nex's own hit modifier: her BLOOD auto attacks heal her too (15% of
-                // a hit above 1.5, Nex.java:325-327), so the plain lifepoint delta of the next ticks can hold another heal (try4: 53).
+                // Exactly what THIS hit does inside Nex's own hit modifier (her blood barrages and Soul Split heal her too).
                 val modifier = nex.hitModifier
-                var effect: Int? = null
+                var applied: Pair<Int, Int>? = null
                 nex.hitModifier = { hit ->
                     val lp = nex.getCurrentLifepoints()
                     modifier?.invoke(hit)
-                    if (effect == null && hit.hitmarks.isNotEmpty()) effect = nex.getCurrentLifepoints() - lp - hit.hitmarks.sumOf { it.damage }
+                    if (applied == null && hit.hitmarks.isNotEmpty()) applied = (nex.getCurrentLifepoints() - lp) to hit.hitmarks.sumOf { it.damage }
                 }
-                val before = nex.getCurrentLifepoints()
                 nex.hit(200, gg.rsmod.plugins.api.HitType.REGULAR_HIT)
                 tick(2)
                 nex.hitModifier = modifier
-                val taken = before - nex.getCurrentLifepoints()
                 NexEncounter.siphoning = false
                 if (siphon) {
-                    // effect = heal applied by the modifier minus the damage still left on the hit (0 while siphoning).
-                    val healed = effect ?: 0
-                    assertTrue("$phase siphoning: a 200 hit heals Nex by at most 50 (Darkan heal hit, same cap), healed $healed (lifepoint delta ${-taken})", healed in 1..50)
+                    assertEquals("$phase siphoning: a 200 hit heals Nex by 200 and deals nothing (heal, damage)", 200 to 0, applied)
                 } else {
-                    assertTrue("$phase: a 200 hit on Nex takes at most 50 (Darkan setCapDamage(500), x10), took $taken", taken in 1..50)
+                    assertEquals("$phase: a 200 hit on Nex deals all 200 (no cap in OSRS) (heal, damage)", 0 to 200, applied)
                 }
             }
             if (phase != NexEncounter.Phase.ZAROS) nextPhase()
@@ -384,32 +400,36 @@ class NexPullFightTests {
     }
 
     @Test
-    fun `C4 the virus infects Nex's target and the players straight beside him, once, with Darkan's stat drain`() {
-        // Darkan Virus.java:34-58: the infected = Nex's target; every arena player at Utils.getDistance <= 1 of him (sqrt: not the
-        // diagonals) coughs, takes 0-10 and loses (int) (level * 0.05) Magic/Ranged/Attack/Strength/Defence - once, no lingering
-        // infection. The old Novite virus picked the FARTHEST player, hit everyone within 2 of him and drained nothing.
+    fun `OSRS the virus coughs 3 times and spreads to everyone a tile away`() {
+        // Specials.virus: 11 ticks of infection, a cough on tick 2, 5 and 8 takes 4 prayer and 4 of the best combat stat, and
+        // passes the virus to anyone at most one tile away (diagonals too); two tiles away stays clean.
         val target = enter("virusT", Tile(2918, 5203))
         val beside = enter("virusB", Tile(2918, 5204))
         val diagonal = enter("virusD", Tile(2919, 5202))
         val far = enter("virusF", Tile(2916, 5203))
-        listOf(target, beside, diagonal, far).forEach { it.setVarp(AUTO_RETALIATE_OFF_VARP, 1) }
-        val nex = awaitFight(target)
-        val stats = listOf(Skills.MAGIC, Skills.RANGED, Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
         val all = listOf(target, beside, diagonal, far)
-        all.forEach { p -> stats.forEach { p.skills.setCurrentLevel(it, 99) } }
-        val method = NexCombatScript::class.java.declaredMethods.first { it.name == "virusAttack" }.apply { isAccessible = true }
-        if (method.parameterCount == 2) method.invoke(NexCombatScript, nex, target) else method.invoke(NexCombatScript, nex)
-        tick(1)
-        for (p in listOf(target, beside)) {
-            stats.forEach { assertEquals("${p.username} infected: skill $it drops 99 -> 95 (Darkan lowerStat 0.05)", 95, p.skills.getCurrentLevel(it)) }
+        all.forEach { it.setVarp(AUTO_RETALIATE_OFF_VARP, 1) }
+        val nex = awaitFight(target)
+        NexCombatScript.onlyAutosForTests = true
+        NexCombatScript.dragRollForTests = false
+        val stats = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGED, Skills.MAGIC)
+        all.forEach { p -> stats.forEach { p.skills.setCurrentLevel(it, 99) }; p.setCurrentPrayerPoints(99) }
+        NexEncounter.infect(target)
+        repeat(16) { tick(1); all.forEach { keepAlive(it, nex) } }
+        for (p in listOf(target, beside, diagonal)) {
+            assertEquals("${p.username} infected: 3 coughs take 12 prayer", 87, p.getCurrentPrayerPoints())
+            // Each cough takes 4 of his best stat at that moment (99 everywhere: Attack, then Strength, then Defence); a stat
+            // restore tick may give one level back.
+            val drained = stats.sumOf { 99 - p.skills.getCurrentLevel(it) }
+            assertTrue("${p.username} infected: 3 coughs take 12 combat levels in all, took $drained", drained in 11..12)
         }
-        for (p in listOf(diagonal, far)) {
-            stats.forEach { assertEquals("${p.username} is not straight beside the target: skill $it stays 99", 99, p.skills.getCurrentLevel(it)) }
-        }
+        assertEquals("virusF stood 2 tiles away: no virus", 99, far.getCurrentPrayerPoints())
+        stats.forEach { assertEquals("virusF: skill $it stays 99", 99, far.skills.getCurrentLevel(it)) }
+        assertTrue("the infection ended after 11 ticks", all.none { NexEncounter.isInfected(it) })
     }
 
     @Test
-    fun `C4 embrace darkness darkens the screen through VARC 1435 for the whole shadow phase`() {
+    fun `OSRS embrace darkness darkens the screen through VARC 1435 for the whole shadow phase`() {
         // The 667 client reads VARC 1435 (CS2 1170: transparency of overlay 601:1); no client script reads varp 1435
         // (team\tmp-C4\c4_cs2_1435.py). Darkan EmbraceDarkness.java:38-57 sends varc 1435 = distance (max 30) * 255 / 30 on 1 in 3
         // ticks until the shadow phase ends, then 255. The old code set VARP 1435 = 100 for 50 ticks: nobody saw any darkness.
@@ -435,19 +455,6 @@ class NexPullFightTests {
         tick(2)
         assertEquals("the shadow phase ended: darkness off (255), saw ${darkness(blood)}", 255, darkness(blood).lastOrNull())
     }
-
-    /** Darkan NexCombat.java:42-76 written out per phase (smoke 12th: Drag 1 in 4 or No Escape). */
-    private fun darkanSpecial(
-        phase: NexEncounter.Phase,
-        c: Int,
-    ): Set<String> =
-        when (phase) {
-            NexEncounter.Phase.SMOKE -> if (c % 12 == 0) setOf("DRAG", "NO_ESCAPE") else if (c % 6 == 0) setOf("VIRUS") else setOf("AUTO")
-            NexEncounter.Phase.SHADOW -> if (c == 0) setOf("EMBRACE_DARKNESS") else if (c % 5 == 0) setOf("SHADOW_TRAPS") else setOf("AUTO")
-            NexEncounter.Phase.BLOOD -> if (c % 8 == 0) setOf("SIPHON") else if (c % 4 == 0) setOf("BLOOD_SACRIFICE") else setOf("AUTO")
-            NexEncounter.Phase.ICE -> if (c % 8 == 0) setOf("CONTAIN_THIS") else if (c % 4 == 0) setOf("ICE_PRISON") else setOf("AUTO")
-            NexEncounter.Phase.ZAROS -> setOf("AUTO")
-        }
 
     /** (type, maxHit, damage) of every hit Nex dealt [player] in [lines] (PawnExt.dealHit combat trace). */
     private fun nexHits(
@@ -501,7 +508,6 @@ class NexPullFightTests {
         alive: List<Client>,
         what: String,
     ) {
-        val speed = nex.combatDef.attackSpeed
         val attacks = mutableListOf<Int>()
         var last = nex.attr[GraniteMaul.LAST_ATTACK_CYCLE]
         var clearedAt = -1
@@ -537,9 +543,11 @@ class NexPullFightTests {
             }
             return sb.toString()
         }
-        assertTrue("$what: the rush ends within 5 ticks (busy cleared at tick $clearedAt, busy=${busy()})${log(alive.first(), nex)}", clearedAt in 1..5)
+        // OSRS Dash: "NO ESCAPE!" on tick 5, the charge on tick 6, then back to her centre; her next attack 12 ticks after the line.
+        val hold = gg.rsmod.plugins.content.areas.godwars.nex.NexOsrsRules.Special.DASH.hold
+        assertTrue("$what: the rush ends within 9 ticks (busy cleared at tick $clearedAt, busy=${busy()})${log(alive.first(), nex)}", clearedAt in 1..9)
         assertEquals("$what: Nex is back on her centre tile when the rush ends", centre, clearedTile)
-        assertTrue("$what: Nex attacks again within ${speed + 4} ticks, attack ticks $attacks${map()}${log(alive.first(), nex)}", attacks.isNotEmpty() && attacks.first() <= speed + 4)
+        assertTrue("$what: Nex attacks again within ${hold + 2} ticks, attack ticks $attacks${map()}${log(alive.first(), nex)}", attacks.isNotEmpty() && attacks.first() <= hold + 2)
         assertTrue("$what: Nex keeps attacking (>= 8 attacks in 60 ticks), saw $attacks${log(alive.first(), nex)}", attacks.size >= 8)
     }
 
@@ -655,13 +663,13 @@ class NexPullFightTests {
     }
 
     companion object {
-        const val PULL_MESSAGE = "You've been injured and you cannot use protective prayers!"
+        const val PULL_MESSAGE = NexCombatScript.DRAG_MESSAGE
 
-        /** C4: NexCombatScript's per-attack trace line (phase, Darkan attack counter, special or AUTO). */
+        /** NexCombatScript's per-attack trace line (phase, attack counter of the phase, special or AUTO). */
         val NEX_ATTACK = Regex("nex attack npc \\d+#\\d+ phase=(\\w+) count=(\\d+) special=(\\w+)")
 
         /**
-         * Longest pause between two Nex attacks: C4 Darkan - Blood sacrifice / Contain this / Ice prison return attackSpeed * 2 (10),
+         * Longest pause between two Nex attacks: OSRS nex.json - the Dash holds her 12 ticks (Siphon 10, Sacrifice/Prison 8),
          * plus a few ticks of walking in for melee (followTarget) or No Escape's rush.
          */
         const val MAX_GAP = 14

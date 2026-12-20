@@ -12,7 +12,9 @@ import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
+import gg.rsmod.plugins.api.ext.freeze
 import gg.rsmod.plugins.api.ext.hit
+import gg.rsmod.plugins.api.ext.isProtectedFrom
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.setVarc
 
@@ -144,7 +146,7 @@ object NexEncounter {
 
     /** Called from the arena plugin when a player enters; starts a fight if none is running. */
     fun playerEntered(player: Player) {
-        if (darkness) nex?.let { player.setVarc(DARKNESS_VARC, darknessFor(player, it)) }
+        if (darkness) player.setVarc(DARKNESS_VARC, darknessFor(player))
         if (!fightActive) {
             start()
         }
@@ -153,6 +155,9 @@ object NexEncounter {
     fun playerLeft(player: Player) {
         player.setVarc(DARKNESS_VARC, 255)
         player.attr.remove(SACRIFICE_TARGET)
+        infected.remove(player)
+        shades.remove(player)
+        engulfed.remove(player)
         if (players().isEmpty()) {
             end()
         }
@@ -176,6 +181,7 @@ object NexEncounter {
             checkPhaseThreshold(boss)
         }
         cycleDarkness(boss)
+        cycleVirus()
     }
 
     fun start() {
@@ -226,6 +232,7 @@ object NexEncounter {
             playSound(boss, Phase.SMOKE.transitionSound)
             firstStageAttack = true
             intro = false
+            NexCombatScript.phaseStarted(Phase.SMOKE, boss)
             engageRandomPlayer(boss)
         }
     }
@@ -243,9 +250,13 @@ object NexEncounter {
         minions.forEachIndexed { i, m -> m?.let { if (it.isSpawned()) world.remove(it) }; minions[i] = null }
         clearReavers()
         applyDarkness(false)
+        infected.clear()
     }
 
     fun minionIndex(npc: Npc): Int = minions.indexOfFirst { it === npc }
+
+    /** Mages.Nex.js: a mage fights only after Nex's "X, don't fail me!" (her phase waits on it). */
+    fun mageActive(npc: Npc): Boolean = awaitingMinion && minionIndex(npc) == phase.ordinal
 
     fun engageRandomPlayer(boss: Npc) {
         val target = players().randomOrNull() ?: return
@@ -265,10 +276,9 @@ object NexEncounter {
             return
         }
         if (siphoning) {
-            // C4: Darkan Nex.java handlePreHit makes a siphon hit a heal hit, then NPC.handlePreHit:339 caps it at 500 (x10): a
-            // hit during Siphon heals Nex by at most 50 (was the whole hit, uncapped).
+            // OSRS Siphon: every hit on her while she siphons heals her by the whole hit (no 50 cap in OSRS).
             var total = 0
-            hit.hitmarks.forEach { total += it.damage.coerceAtMost(NexDarkanRules.HIT_CAP); it.damage = 0 }
+            hit.hitmarks.forEach { total += it.damage.coerceAtLeast(0); it.damage = 0 }
             if (total > 0) {
                 heal(boss, total)
             }
@@ -310,6 +320,7 @@ object NexEncounter {
         // C4: Darkan Nex.nextPhase (Nex.java:208-236) - the new phase's minion sends its power (projectile 2244) to Nex; only the
         // Zaros phase has its own animation + graphic. (Was anim 6986 + spotanim 3375 on every change: 3375 is not in the 667 cache.)
         minions.getOrNull(phase.ordinal)?.takeIf { it.isSpawned() }?.let { world.spawn(it.createProjectile(boss, PROJ_MINION_POWER, ProjectileType.MAGIC)) }
+        NexCombatScript.phaseStarted(phase, boss)
         if (phase == Phase.ZAROS) {
             boss.animate(ANIM_ZAROS)
             boss.graphic(GFX_ZAROS)
@@ -334,7 +345,7 @@ object NexEncounter {
         val floor = (phaseFloor(phase) - TRANSITION_DAMAGE).coerceAtLeast(0)
         var remaining = (hitpoints - floor).coerceAtLeast(0)
         hitmarks.forEach { mark ->
-            mark.damage = minOf(mark.damage, remaining, NexDarkanRules.HIT_CAP)
+            mark.damage = minOf(mark.damage, remaining)
             remaining -= mark.damage.coerceAtLeast(0)
         }
     }
@@ -368,11 +379,11 @@ object NexEncounter {
                 world.spawn(boss.createProjectile(centre.transform(dx * 2, dz * 2), PROJ_WRATH, ProjectileType.MAGIC))
             }
         }
-        // C4: Darkan Nex.sendDeath (:126-150): the wrath lands 5 ticks after the shout, 0-600 (x10) to players within 5 tiles.
+        // OSRS Wrath: up to 50 on tick 7 to anyone within 2 tiles of her centre.
         world.queue {
-            wait(NexDarkanRules.WRATH_DELAY)
-            players().filter { it.tile.isWithinRadius(centre, NexDarkanRules.WRATH_RADIUS) }.forEach { player ->
-                player.hit(world.random(NexDarkanRules.WRATH_DAMAGE.first..NexDarkanRules.WRATH_DAMAGE.last), HitType.REGULAR_HIT, source = boss)
+            wait(NexOsrsRules.WRATH_DELAY)
+            players().filter { it.tile.isWithinRadius(centre, NexOsrsRules.WRATH_RADIUS) }.forEach { player ->
+                player.hit(world.random(NexOsrsRules.WRATH_DAMAGE), HitType.REGULAR_HIT, source = boss)
             }
         }
         minions.forEachIndexed { i, m -> m?.let { if (it.isSpawned()) world.remove(it) }; minions[i] = null }
@@ -389,32 +400,104 @@ object NexEncounter {
 
     /* ----------------------------- shadow phase: darkness ----------------------------- */
 
-    /**
-     * C4: Darkan EmbraceDarkness.java:38-57 - from "Embrace darkness!" until the shadow phase ends, every tick with a 1 in 3 chance
-     * each arena player's darkness follows his distance to Nex; off (255) when the phase or the fight ends. (Was varp 1435 = 100 for
-     * 50 ticks: the client never reads that varp, so nobody saw any darkness.)
-     */
-    fun applyDarkness(enabled: Boolean) {
-        darkness = enabled
-        if (!enabled) world.players.forEach { if (inArena(it.tile)) it.setVarc(DARKNESS_VARC, 255) }
+    /** Embrace darkness: ticks left (0 = none). Every player's shade moves toward his own goal ([NexOsrsRules.darknessGoal]). */
+    private var darknessTicks = 0
+    private val shades = HashMap<Player, Int>()
+    private val engulfed = HashMap<Player, Int>()
+
+    /** Specials.darkness: 31 ticks of darkness through VARC 1435 (CS2 1170: overlay 601:1's transparency, 255 = clear). */
+    fun startDarkness() {
+        darkness = true
+        darknessTicks = NexOsrsRules.DARKNESS_TICKS
+        shades.clear()
+        engulfed.clear()
     }
 
+    fun applyDarkness(enabled: Boolean) {
+        if (enabled) {
+            startDarkness()
+            return
+        }
+        darkness = false
+        darknessTicks = 0
+        shades.clear()
+        engulfed.clear()
+        if (::world.isInitialized) world.players.forEach { if (inArena(it.tile)) it.setVarc(DARKNESS_VARC, NexOsrsRules.DARKNESS_CLEAR) }
+    }
+
+    /**
+     * One tick of darkness: each player's shade steps 40 toward 50 beside her, 100 within 2, 150 within 4, else 200; after 7 ticks
+     * at the darkest he is engulfed for 9-17 a tick. Off when its 31 ticks, the shadow phase or the fight end.
+     */
     private fun cycleDarkness(boss: Npc) {
         if (!darkness) return
-        if (phase != Phase.SHADOW || !boss.isAlive()) {
+        if (phase != Phase.SHADOW || !boss.isAlive() || darknessTicks <= 0) {
             applyDarkness(false)
             return
         }
-        if (world.random(NexDarkanRules.DARKNESS_REFRESH_BOUND) != 0) return
-        players().forEach { it.setVarc(DARKNESS_VARC, darknessFor(it, boss)) }
+        darknessTicks--
+        for (player in players()) {
+            val current = shades[player] ?: NexOsrsRules.DARKNESS_CLEAR
+            val shade = NexOsrsRules.darknessStep(current, NexOsrsRules.darknessGoal(distanceToBody(boss, player.tile)))
+            shades[player] = shade
+            if (shade != current) player.setVarc(DARKNESS_VARC, shade)
+            val at = if (shade <= NexOsrsRules.DARKNESS_NEAR) (engulfed[player] ?: 0) + 1 else 0
+            engulfed[player] = at
+            if (at > NexOsrsRules.DARKNESS_ENGULF_AFTER) {
+                player.hit(world.random(NexOsrsRules.DARKNESS_DAMAGE), HitType.REGULAR_HIT, source = boss)
+            }
+        }
+        if (darknessTicks == 0) applyDarkness(false)
     }
 
-    private fun darknessFor(player: Player, boss: Npc): Int = NexDarkanRules.darknessLevel(player.tile.x - boss.tile.x, player.tile.z - boss.tile.z)
+    private fun darknessFor(player: Player): Int = shades[player] ?: NexOsrsRules.DARKNESS_CLEAR
+
+    /** Chebyshev distance from [tile] to the nearest tile of [boss]'s body (0 = under her, 1 = beside her). */
+    fun distanceToBody(boss: Npc, tile: Tile): Int {
+        val size = boss.getSize()
+        val dx = maxOf(boss.tile.x - tile.x, 0, tile.x - (boss.tile.x + size - 1))
+        val dz = maxOf(boss.tile.z - tile.z, 0, tile.z - (boss.tile.z + size - 1))
+        return maxOf(dx, dz)
+    }
+
+    /* ----------------------------- smoke phase: virus ----------------------------- */
+
+    /** Infected players and the world cycle they caught the virus. */
+    private val infected = HashMap<Player, Int>()
+
+    /** Specials.virus: [player] is infected for 11 ticks (a player already infected keeps his own infection). */
+    fun infect(player: Player) {
+        if (player in infected) return
+        infected[player] = world.currentCycle
+    }
+
+    fun isInfected(player: Player): Boolean = player in infected
+
+    /** Every infected player coughs on tick 2, 5 and 8 of his infection, passing it to anyone at most a tile away. */
+    private fun cycleVirus() {
+        if (infected.isEmpty()) return
+        val now = world.currentCycle
+        val coughing = ArrayList<Player>()
+        val iterator = infected.entries.iterator()
+        while (iterator.hasNext()) {
+            val (player, since) = iterator.next()
+            val age = now - since
+            if (age >= NexOsrsRules.VIRUS_TICKS || !player.isOnline || player.isDead() || !inArena(player.tile)) {
+                iterator.remove()
+                continue
+            }
+            if (age in NexOsrsRules.VIRUS_COUGH_TICKS) coughing += player
+        }
+        for (player in coughing) {
+            NexCombatScript.virusCough(player)
+            players().filter { it !== player && NexOsrsRules.virusReaches(player.tile, it.tile) }.forEach { infect(it) }
+        }
+    }
 
     /* ----------------------------- blood phase: reavers ----------------------------- */
 
     fun spawnReavers(boss: Npc) {
-        val count = 2 + world.random(2)
+        val count = NexOsrsRules.reavers(players().size)
         repeat(count) {
             val tile = world.findRandomTileAround(boss.getCentreTile(), radius = 3) ?: return@repeat
             val reaver = Npc(13458, tile, world)
@@ -433,27 +516,33 @@ object NexEncounter {
         reavers.clear()
     }
 
-    /* ----------------------------- ice phase: prison ----------------------------- */
+    /* ----------------------------- ice phase: containment ----------------------------- */
 
-    fun icePrison(boss: Npc) {
+    /**
+     * Specials.containment "Contain this!": 5 ticks after the line icicles rise on the 5x5 around her body; anyone on them takes up
+     * to 60 (half praying against missiles), is held 10 ticks and cannot use protection prayers for 8.
+     */
+    fun containment(boss: Npc) {
         val base = boss.getCentreTile()
         world.queue {
-            wait(NexDarkanRules.CONTAIN_DELAY) // Darkan ContainThis.java: the spikes come 6 ticks after the shout
-            if (!fightActive) return@queue
+            wait(NexOsrsRules.CONTAINMENT_TICKS)
+            if (!fightActive || nex !== boss) return@queue
             for (dz in -2..2) {
                 for (dx in -2..2) {
                     if (dx in -1..1 && dz in -1..1) continue
                     val tile = base.transform(dx, dz)
                     if (world.collision.isClipped(tile)) continue
-                    players().filter { it.tile == tile }.forEach { player ->
+                    players().filter { it.tile.sameAs(tile) }.forEach { player ->
+                        val max = NexOsrsRules.containmentMax(player.isProtectedFrom(gg.rsmod.game.model.combat.CombatClass.RANGED))
                         player.animate(1113)
-                        player.hit(world.random(NexDarkanRules.CONTAIN_DAMAGE.first..NexDarkanRules.CONTAIN_DAMAGE.last), HitType.REGULAR_HIT, source = boss)
+                        player.hit(world.random(0..max), HitType.REGULAR_HIT, source = boss)
                         player.message("The icicle spikes you to the spot!")
-                        player.message("You've been injured and can't use protection prayers!")
+                        player.message(NexCombatScript.INJURED_MESSAGE)
                         player.stopMovement()
-                        NexPrayer.disableProtection(player, NexDarkanRules.PROTECTION_BLOCK_TICKS)
+                        player.freeze(NexOsrsRules.CONTAINMENT_HOLD_TICKS)
+                        NexPrayer.disableProtection(player, NexOsrsRules.PRAYER_BLOCK_TICKS)
                     }
-                    world.spawnTemporaryObject(DynamicObject(Objs.STALAGMITE_57263, 10, 0, tile), 12)
+                    world.spawnTemporaryObject(DynamicObject(Objs.STALAGMITE_57263, 10, 0, tile), NexOsrsRules.CONTAINMENT_CLEAR_TICKS)
                 }
             }
         }
