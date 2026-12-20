@@ -66,6 +66,8 @@ object PhotoBosses {
             "zebak" -> ToaPath.CRONDIS
             else -> null
         }
+        // SPELER-20261220-8: settle the rooms in the way first, otherwise the boss room stays shut behind its unsolved puzzle.
+        raid.progress.photoOpen(path, player.world.currentCycle)
         val entered = if (path == null) raid.enterWardens(player) else raid.enterBoss(player, path)
         // A room the raid does not open yet: stand in it anyway (the room looks right for a photo, the boss may not be up).
         if (!entered) player.teleportTo(ToaMap.instance(raid.map, path?.bossEntry ?: ToaRaid.WARDENS_ENTRY))
