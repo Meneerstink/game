@@ -184,13 +184,13 @@ SLAYER_HELMET_VARIANTS.forEach { (helmet, parts) ->
  * [gg.rsmod.plugins.content.items.osrs.SlayerHelmColours]). Revert (OSRS League helmets carry it) gives the plain helmet back.
  */
 val colours = gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
-colours.Colour.values().filter { it.head != null }.forEach { colour ->
+gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.Colour.values().filter { it.head != null }.forEach { colour ->
     val head = colour.head!!
     colours.BASES.forEach { base ->
         on_item_on_item(item1 = head, item2 = base) {
             val a = player.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
             val b = player.attr[gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR] ?: return@on_item_on_item
-            val helmSlot = if (player.inventory[a]?.id in colours.BASES) a else b
+            val helmSlot = if ((player.inventory[a]?.id ?: -1) in colours.BASES) a else b
             player.queue {
                 if (!colours.unlocked(player, colour)) {
                     if (options(
@@ -210,7 +210,7 @@ colours.Colour.values().filter { it.head != null }.forEach { colour ->
                     player.message("You have unlocked ${colour.unlock}.")
                 }
                 when (colours.recolour(player, helmSlot, head)) {
-                    colours.Result.OK -> {
+                    gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.Result.OK -> {
                         gg.rsmod.plugins.content.items.combine.ItemAttachSounds.attached(player, head, base)
                         player.message("You attach the ${world.definitions.get(ItemDef::class.java, head).name.lowercase()} to your Slayer helmet.")
                     }

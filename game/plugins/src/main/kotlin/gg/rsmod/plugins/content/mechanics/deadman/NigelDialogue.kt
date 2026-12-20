@@ -210,7 +210,7 @@ object NigelDialogue {
             NigelWares.Result.ALREADY_LEARNED -> chatNpc("You already know ${scroll.named}. You don't need another scroll.", npc = npc.id)
             NigelWares.Result.NOT_ENOUGH -> player.message("You don't have enough Deadman Points.")
             NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
-            NigelWares.Result.NO_HELMET -> Unit
+            NigelWares.Result.NO_HELMET, NigelWares.Result.NO_ITEM -> Unit
         }
     }
 
