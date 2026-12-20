@@ -25,8 +25,8 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     // slots per tick, so trail 5 follows one tick later. Timing per trail ONZEKER (no donor; DONATOR-WAPENS-CHECK/10).
     Dogsword.TRAILS.take(4).forEach { player.graphic(it) }
     attacker.world.queue {
-        // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle (wait(1) =
-        // the same tick), so wait(2) = one tick later.
+        // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle (a wait of
+        // 1 = the same tick), so wait(2) = one tick later.
         wait(2)
         attacker.graphic(Dogsword.TRAILS[4])
     }

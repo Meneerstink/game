@@ -63,7 +63,7 @@ class TrouverLockablesTests {
         assertEquals(25964, Items.FIRE_MAX_CAPE_L_MANGLED)
         assertTrue(Items.FIRE_MAX_CAPE_L in gg.rsmod.plugins.content.items.osrs.MaxCapes.WEARABLE_VARIANTS, "Fire max cape (l) keeps the max cape perks")
         // items.yml: the locked form copies the base's equipment (same appearance_id = same worn clone), broken/mangled cannot be worn
-        val yml = java.io.File("../../data/cfg/items.yml").readText()
+        val yml = java.io.File("../../data/cfg/items.yml").readText().replace("\r\n", "\n") // CRLF checkouts (Windows build laptop)
         for ((base, locked) in expected) {
             val baseRow = Regex("""(?ms)^- id: $base\n(.*?)(?=^- id: )""").find(yml)!!.groupValues[1]
             val lockedRow = Regex("""(?ms)^- id: $locked\n(.*?)(?=^- id: |\z)""").find(yml)!!.groupValues[1]

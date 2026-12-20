@@ -26,8 +26,9 @@ class CityGuardsTests {
 
     @Test
     fun `isGuard recognises exactly the imported OSRS Deadman guard variants and the Wizguard`() {
-        val imported = (14407..14409) + (14414..14435)
-        assertEquals(imported.toSet(), CityGuards.GUARD_IDS, "tx-20260919-150209 imported ids")
+        // + the Kourend Castle pair (DMM-ZEAH-WACHTERS-1712, batch deadman-guard-zeah) 15381/15382.
+        val imported = (14407..14409) + (14414..14435) + (15381..15382)
+        assertEquals(imported.toSet(), CityGuards.GUARD_IDS, "tx-20260919-150209 + deadman-guard-zeah imported ids")
         imported.forEach { assertTrue(CityGuards.isGuard(npc(it)), "npc $it") }
         assertFalse(CityGuards.isGuard(npc(14404)), "Third Age Ranger is not a Deadman guard")
         assertFalse(CityGuards.isGuard(npc(14405)), "Third Age Mage is not a Deadman guard")
