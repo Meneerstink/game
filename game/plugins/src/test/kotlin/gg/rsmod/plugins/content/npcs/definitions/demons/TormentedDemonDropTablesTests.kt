@@ -75,7 +75,10 @@ class TormentedDemonDropTablesTests {
             val (props, drops) = toml.getValue(name)
             assertEquals(props["type"]?.lowercase() ?: "first", table.type, name)
             assertEquals(props["roll"]?.toInt() ?: 1, table.roll, name)
-            val kept = drops.filter { (it["table"] ?: it["id"]) !in DOC.excluded.filter { e -> e.table == name }.map { e -> e.entry } }
+            // SPELER-20261219-9 (owner 19-12): Ancient effigies are 667-only (no OSRS) and dropped from every table.
+            val kept =
+                drops.filter { (it["table"] ?: it["id"]) !in DOC.excluded.filter { e -> e.table == name }.map { e -> e.entry } }
+                    .filter { it["id"]?.contains("ancient_effigy") != true }
             assertEquals(kept.size, table.drops.size, "$name drop count")
             kept.zip(table.drops).forEachIndexed { i, (d, j) ->
                 val where = "$name[$i]"
