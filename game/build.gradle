@@ -610,6 +610,14 @@ task runPestControlRewardsInterfaceImportTool(type: JavaExec) {
     main = 'gg.rsmod.game.tools.importer.PestControlRewardsInterfaceImportTool'
 }
 
+task runPestControlActivityBarTool(type: JavaExec) {
+    group = 'tools'
+    description = 'PC-ACTIVITEITSBALK-CACHE: appends the OSRS activity bar (components 29..35) to the Pest Control overlay 408 ' +
+        'in both production caches (CacheTransaction). Usage: ./gradlew :game:runPestControlActivityBarTool --args="[--apply]"'
+    classpath = sourceSets.main.runtimeClasspath
+    main = 'gg.rsmod.game.tools.importer.PestControlActivityBarTool'
+}
+
 task runStaffCommandsInterfaceImportTool(type: JavaExec) {
     group = 'tools'
     description = 'Builds the staff command list (::commands, interface 1180) in both production caches (CacheTransaction). ' +

@@ -52,4 +52,26 @@ class PestControlActivityTests {
         assertEquals(0, PestControlHandler.activityPercent(0))
         assertEquals(100, PestControlHandler.activityPercent(60))
     }
+
+    @Test
+    fun `PC-ACTIVITEITSBALK-CACHE the bar fills activity of 50 of the 141 px layer as OSRS pest_activity_update`() {
+        assertEquals(0, PestControlHandler.activityBarFill(0))
+        assertEquals(70, PestControlHandler.activityBarFill(25))
+        assertEquals(PC_BAR_FILL_WIDTH, PestControlHandler.activityBarFill(50))
+        assertEquals(PC_BAR_FILL_WIDTH, PestControlHandler.activityBarFill(PC_ACTIVITY_FULL), "Zenyte's 52 never overflows the bar")
+    }
+
+    @Test
+    fun `PC-ACTIVITEITSBALK-CACHE the server addresses the components the cache tool appends`() {
+        val tool = gg.rsmod.game.tools.importer.PestControlActivityBarTool
+        assertEquals(PC_GAME_INTERFACE, tool.INTERFACE_ID)
+        assertEquals(tool.FILL, PC_BAR_FILL)
+        assertEquals(tool.EMPTY_LINE, PC_BAR_EMPTY_LINE)
+        assertEquals(tool.OUTLINE_GREEN, PC_BAR_OUTLINE_GREEN)
+        assertEquals(tool.OUTLINE_RED, PC_BAR_OUTLINE_RED)
+        assertEquals(tool.FILL_W, PC_BAR_FILL_WIDTH)
+        val comps = tool.components()
+        assertEquals((29..35).toList(), comps.map { it.id })
+        assertTrue(comps.first { it.id == tool.FILL }.parent == tool.FILL_CLIP, "the fill slides inside its own clipping layer")
+    }
 }
