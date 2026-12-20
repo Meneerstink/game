@@ -14,6 +14,13 @@ class KingBlackDragonLadderRouteTests {
     private val sharedLadders = File("src/main/kotlin/gg/rsmod/plugins/content/areas/draynor/wizards_tower_basement.plugin.kts")
 
     @Test
+    fun `Wizards Tower route only applies to its own 32015 placement`() {
+        val source = sharedLadders.readText()
+        assertTrue(source.contains("Tile(3103, 9576) -> player.handleLadder(x = 3104, z = 3161)"))
+        assertTrue(source.contains("else -> return@bindObjectOverride false"))
+    }
+
+    @Test
     fun `surface KBD ladders use the cache proven dungeon destinations`() {
         assertTrue(kbd.exists(), "KBD ladder plugin source is missing")
         val source = kbd.readText()
@@ -27,15 +34,14 @@ class KingBlackDragonLadderRouteTests {
     fun `KBD dungeon ladder distinguishes the two cache placements`() {
         assertTrue(sharedLadders.exists(), "Shared ladder plugin source is missing")
         val source = sharedLadders.readText()
-        assertTrue(source.contains("3017 to 10249 -> player.handleLadder(x = 3069, z = 3857)"))
-        assertTrue(source.contains("else -> player.handleLadder(x = 3017, z = 3850)"))
+        assertTrue(source.contains("Tile(3017, 10249) -> player.handleLadder(x = 3069, z = 3857)"))
+        assertTrue(source.contains("Tile(3069, 10256) -> player.handleLadder(x = 3017, z = 3850)"))
     }
 
     @Test
     fun `TRAP-3005-10362-1812 the agility pit ladder climbs to the surface and not to the Wizards Tower`() {
         val source = sharedLadders.readText()
-        assertTrue(source.contains("11937 -> { // TRAP-3005-10362-1812"))
-        assertTrue(source.contains("player.handleLadder(x = 3005, z = 3962)"))
+        assertTrue(source.contains("Tile(3005, 10363) -> player.handleLadder(x = 3005, z = 3962)"))
         assertTrue(source.contains("Objs.LADDER_14758, option = \"climb-down\""))
         assertTrue(source.contains("player.handleLadder(x = 3005, z = 10362)"))
     }

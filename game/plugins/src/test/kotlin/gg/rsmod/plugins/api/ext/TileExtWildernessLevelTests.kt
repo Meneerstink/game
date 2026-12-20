@@ -71,6 +71,16 @@ class TileExtWildernessLevelTests {
     }
 
     @Test
+    fun `Wilderness level starts beyond the Edgeville Dungeon approach`() {
+        for (x in 3129..3135) {
+            assertEquals(0, Tile(x, 9920).getWildernessLevel())
+            assertEquals(0, Tile(x, 9921).getWildernessLevel())
+            assertEquals(0, Tile(x, 9922).getWildernessLevel())
+            assertEquals(1, Tile(x, 9923).getWildernessLevel())
+        }
+    }
+
+    @Test
     fun `DUNGEON-3005-WILDY-1812 the agility pit and the deep wilderness dungeon are Wilderness like Darkan`() {
         assertEquals(56, Tile(3005, 10362, 0).getWildernessLevel()) // pit under the Wilderness Agility Course
         assertEquals(51, Tile(3045, 10323, 0).getWildernessLevel()) // Deep Wilderness Dungeon

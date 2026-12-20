@@ -28,6 +28,45 @@ import kotlin.test.assertTrue
  */
 class ObjectTeleportsTests {
     @Test
+    fun `shared 32015 ladders return to their own surface entrances`() {
+        val world = worldWithLandscapeKeys()
+        val monastery = Tile(2621, 9661)
+        val ardougne = Tile(2566, 9631)
+        assertObject(world, monastery, 32015)
+        assertObject(world, Tile(2621, 3261), 1754)
+        assertObject(world, ardougne, 32015)
+        assertObject(world, Tile(2566, 3231), 1754)
+
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val entry = assertNotNull(ObjectTeleports.find(monastery, setOf(32015), "Climb-up"))
+        val monasteryLanding = Tile(2622, 3261)
+        assertEquals(monasteryLanding, ObjectTeleports.destination(entry, monastery))
+        assertTrue(Direction.NESW.any { world.collision.canStep(monasteryLanding, it) })
+
+        val cellarEntry = assertNotNull(ObjectTeleports.find(ardougne, setOf(32015), "Climb-up"))
+        val ardougneLanding = Tile(2567, 3231)
+        assertEquals(ardougneLanding, ObjectTeleports.destination(cellarEntry, Tile(2567, 9631)))
+        assertTrue(Direction.NESW.any { world.collision.canStep(ardougneLanding, it) })
+    }
+
+    @Test
+    fun `shared ladder exits at the Shadow Dungeon and Grand Tree match their map entrances`() {
+        val source = Files.readString(Paths.get("src/main/kotlin/gg/rsmod/plugins/content/areas/draynor/wizards_tower_basement.plugin.kts"))
+        val routes = listOf(
+            Triple(Tile(2629, 5072), Tile(2547, 3422), 6560 to Tile(2547, 3421)),
+            Triple(Tile(2463, 9897), Tile(2464, 3497), 2446 to Tile(2463, 3497)),
+        )
+        val world = worldWithLandscapeKeys()
+        for ((origin, landing, entrance) in routes) {
+            val (entranceId, entranceTile) = entrance
+            assertObject(world, origin, 32015)
+            assertObject(world, entranceTile, entranceId)
+            assertTrue(source.contains("Tile(${origin.x}, ${origin.z}) -> player.handleLadder(x = ${landing.x}, z = ${landing.z})"))
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
     fun `sourced stairs and ladders have walkable landings in both directions`() {
         val world = worldWithLandscapeKeys()
         ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))

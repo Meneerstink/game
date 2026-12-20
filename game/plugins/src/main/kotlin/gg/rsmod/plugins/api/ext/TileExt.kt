@@ -40,7 +40,7 @@ val wildernessRegionIds =
         12092,
         12093,
         12190,
-        // N573: Edgeville Dungeon north of the Wilderness gate (y 9920+) - OSRS Wiki Black demon: 'Edgeville Dungeon (Wilderness)'.
+        // N573: Edgeville Dungeon north of the Wilderness boundary. The approach is excluded below.
         12443,
         12444,
         12343,
@@ -139,6 +139,8 @@ fun Tile.getWildernessLevel(): Int {
         return 0
     }
     FIXED_WILDERNESS_LEVELS[regionId]?.let { return it }
+    // Darkan WildernessController: the Edgeville Dungeon approach stays outside the Wilderness through z=9922.
+    if (x in 3129..3135 && z in 9920..9922) return 0
     val level =
         when (z) {
             in 3525..3967 -> (z - 3520) / 8 + 1
