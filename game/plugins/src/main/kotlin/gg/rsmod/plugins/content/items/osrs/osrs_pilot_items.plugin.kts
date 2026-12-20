@@ -36,7 +36,12 @@ OsrsOrnamentKits.CONSUMED.forEach { kit ->
 }
 
 OsrsOrnamentKits.ALL.forEach { ornament ->
-    on_item_option(item = ornament.ornamented, option = ornament.detachOption) {
+    // OSRS-ONTBREKEND-2012/11: some imported (or) items name it "Dismantle kit" (whip (or) 26122); bind the option the cache really
+    // has (a missing option is a boot error - live 20-12 09:42).
+    val menu = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, ornament.ornamented).inventoryMenu.filterNotNull()
+    val detach = menu.firstOrNull { it.equals(ornament.detachOption, ignoreCase = true) }
+        ?: menu.firstOrNull { it.startsWith(ornament.detachOption, ignoreCase = true) } ?: return@forEach
+    on_item_option(item = ornament.ornamented, option = detach) {
         if (player.inventory.freeSlotCount < 1) {
             player.message("You don't have enough inventory space to do that.")
             return@on_item_option
