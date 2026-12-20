@@ -119,6 +119,17 @@ object OsrsItemImportTool {
                 19639, 19641, 19643, 19645, 19647, 19649, 21264, 21266, 21888, 21890, 23073, 23075, 24370, 24444,
                 25898, 25900, 25904, 25906, 25910, 25912, 29816, 29818, 33066, 33068, 33338, 33439, 33340, 33445,
             ).map { Spec(it) },
+            // OSRS-ONTBREKEND-2012/07 + 08 (owner 20-12 'van punt 7 willen we alle boots. van punt 8 willen we alle capes'): boots of
+            // stone 23037, brimstone 22951, devout 22954, guardian 21733, granite 21643, aranea 29806; mythical cape 21913, soul cape
+            // 25344, music cape 13221 + hood 13223, Saradomin/Zamorak/Guthix max cape + hood 13331-13336, Ardougne max cape 20760 +
+            // hood 20764, Mythical max cape 24855 + hood 24857 (RuneLite ItemID, names verified by the preflight).
+            "boots-capes" to listOf(
+                23037, 22951, 22954, 21733, 21643, 29806, 21913, 25344, 13221, 13223,
+                13331, 13332, 13333, 13334, 13335, 13336, 20760, 20764, 24855, 24857,
+            ).map { Spec(it) },
+            // 21913 above turned out to be the non-wearable Mythical cape (no equip slot; became 25997+6 = 26003, unused): the wearable
+            // one is 22114.
+            "boots-capes-fix" to listOf(Spec(22114)),
             // PROJECT48 SIGILS S-K1 (SIGILS.tsv): alle 65 sigils, volgorde = tabel, per sigil attuned dan unattuned (21-11).
             "p48-sigils" to listOf(
                 Spec(25993), Spec(25994), Spec(26011), Spec(26012), Spec(26017), Spec(26018), Spec(26056), Spec(26057),

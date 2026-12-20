@@ -231,6 +231,23 @@ listOf(Items.ARDOUGNE_CLOAK_2, Items.ARDOUGNE_CLOAK_3, Items.ARDOUGNE_CLOAK_4).f
     }
 }
 
+// OSRS-ONTBREKEND-2012/08: the Ardougne max cape keeps the cloak 4 teleports (OSRS Wiki: "Monastery Teleport" / "Farm Teleport",
+// worn "Kandarin Monastery" / "Ardougne Farm"; unlimited farm teleports like cloak 4 - counted on cloak 4's daily key).
+run {
+    val cape = gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes.ARDOUGNE_MAX_CAPE
+    val farm: (Player) -> Boolean = { p -> gg.rsmod.plugins.content.diaries.DiaryItems.useFarmTele(p, Items.ARDOUGNE_CLOAK_4) }
+    on_item_option(item = cape, option = "Monastery Teleport") { player.itemTeleport(cape, null, null, MONASTERY.tile, TeleportType.MONASTERY) }
+    on_item_option(item = cape, option = "Farm Teleport") {
+        if (farm(player)) player.itemTeleport(cape, null, null, ARDOUGNE_FARM.tile, TeleportType.FARM_PATCH)
+        else player.message("You have used all of your Ardougne Farm teleports for today.")
+    }
+    bindTeleport(cape, "Kandarin Monastery", EquipmentType.CAPE, null, listOf(MONASTERY), TeleportType.MONASTERY)
+    on_equipment_option(cape, option = "Ardougne Farm") {
+        if (farm(player)) player.itemTeleport(cape, EquipmentType.CAPE, null, ARDOUGNE_FARM.tile, TeleportType.FARM_PATCH)
+        else player.message("You have used all of your Ardougne Farm teleports for today.")
+    }
+}
+
 // Karamja gloves 3/4: Shilo Village underground gem mine ({{Teleport map|2840,9386}}), unlimited. DIARIES-OSRS 27-11: gloves 4 also
 // teleport to Duradel (OSRS Wiki "Karamja gloves 4": "Unlimited teleports to Duradel/Kuradal").
 listOf(Items.KARAMJA_GLOVES_3, Items.KARAMJA_GLOVES_4).forEach { gloves ->

@@ -7,6 +7,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
+import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
 import gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
@@ -30,11 +31,22 @@ object NigelWares {
      * from Hueycoatl hides (coif 2, body 3, chaps 2, vambraces 1) and the Hueycoatl is not on this server. Price: 1,500 points
      * per hide the OSRS recipe uses. Tradeable as in OSRS.
      */
-    enum class Gear(val item: Int, val price: Int, val named: String) {
+    enum class Gear(val item: Int, val price: Int, val named: String, val extra: Int? = null) {
         HUEYCOATL_HIDE_COIF(25497, 3_000, "Hueycoatl hide coif"),
         HUEYCOATL_HIDE_BODY(25498, 4_500, "Hueycoatl hide body"),
         HUEYCOATL_HIDE_CHAPS(25499, 3_000, "Hueycoatl hide chaps"),
         HUEYCOATL_HIDE_VAMBRACES(25500, 1_500, "Hueycoatl hide vambraces"),
+        // OSRS-ONTBREKEND-2012/07 + 08 ([OsrsBootsCapes]): no drakes, Grotesque Guardians, Fossil Island wyverns, araxytes, Myths'
+        // Guild, Soul Wars or music cape route here. Prices (ours, logged on the bug): by the OSRS effort of the source.
+        BOOTS_OF_BRIMSTONE(OsrsBootsCapes.BOOTS_OF_BRIMSTONE, 3_000, "Boots of brimstone"),
+        DEVOUT_BOOTS(OsrsBootsCapes.DEVOUT_BOOTS, 3_000, "Devout boots"),
+        GUARDIAN_BOOTS(OsrsBootsCapes.GUARDIAN_BOOTS, 5_000, "Guardian boots"),
+        GRANITE_BOOTS(OsrsBootsCapes.GRANITE_BOOTS, 1_000, "Granite boots"),
+        ARANEA_BOOTS(OsrsBootsCapes.ARANEA_BOOTS, 3_000, "Aranea boots"),
+        MYTHICAL_CAPE(OsrsBootsCapes.MYTHICAL_CAPE, 1_000, "Mythical cape"),
+        SOUL_CAPE(OsrsBootsCapes.SOUL_CAPE, 2_500, "Soul cape"),
+        // OSRS: Olaf sells the Music cape with its hood.
+        MUSIC_CAPE(OsrsBootsCapes.MUSIC_CAPE, 2_500, "Music cape", extra = OsrsBootsCapes.MUSIC_HOOD),
     }
 
     fun buyGear(
@@ -44,6 +56,7 @@ object NigelWares {
         if (NigelRewardStore.balance(player) < gear.price) return Result.NOT_ENOUGH
         val inventory = ItemContainer(player.inventory)
         if (!DeadmanInventory.add(inventory, Item(gear.item))) return Result.NO_SPACE
+        gear.extra?.let { if (!DeadmanInventory.add(inventory, Item(it))) return Result.NO_SPACE }
         if (!PointBalance.take(player.attr, POINTS, gear.price)) return Result.NOT_ENOUGH
         DeadmanInventory.publish(inventory, player.inventory)
         player.persistNow()

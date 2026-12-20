@@ -34,6 +34,8 @@ create_shop(
     items[19] = ShopItem(Items.SLAYER_BELL, amount = 10)
     items[20] = ShopItem(Items.BROAD_ARROW_HEADS, amount = 3000)
     items[21] = ShopItem(Items.UNFINISHED_BROAD_BOLTS, amount = 3000)
+    // OSRS-ONTBREKEND-2012/07: OSRS Slayer Equipment sells Boots of stone (200 coins, the item's value).
+    items[22] = ShopItem(gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes.BOOTS_OF_STONE, amount = 10)
 }
 
 // Every Slayer master (one list: SlayerMaster), not only the first three.
