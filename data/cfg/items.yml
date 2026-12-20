@@ -312260,3 +312260,955 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 25969
+  name: "Black slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7185
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25970
+  name: "Black slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7186
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25971
+  name: "Green slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7187
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25972
+  name: "Green slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7188
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25973
+  name: "Red slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7189
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25974
+  name: "Red slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7190
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25975
+  name: "Purple slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7191
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25976
+  name: "Purple slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7192
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25977
+  name: "Turquoise slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7193
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25978
+  name: "Turquoise slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7194
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25979
+  name: "Hydra slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7195
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25980
+  name: "Hydra slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7196
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25981
+  name: "Twisted slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7197
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25982
+  name: "Twisted slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7198
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25983
+  name: "Tztok slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7199
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25984
+  name: "Tztok slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7200
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25985
+  name: "Vampyric slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7201
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25986
+  name: "Vampyric slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7202
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25987
+  name: "Tzkal slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7203
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25988
+  name: "Tzkal slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7204
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25989
+  name: "Araxyte slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7205
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25990
+  name: "Araxyte slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7206
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25991
+  name: "Hooded slayer helmet"
+  examine: "Absolutely slaying."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7207
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25992
+  name: "Hooded slayer helmet (i)"
+  examine: "Absolutely slaying."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7208
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25993
+  name: "Oathplate slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7209
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25994
+  name: "Oathplate slayer helmet (i)"
+  examine: "You really don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7210
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25995
+  name: "Radiant slayer helmet"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7211
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -6
+    attack_ranged: -2
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: -1
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]
+- id: 25996
+  name: "Radiant slayer helmet (i)"
+  examine: "You don't want to wear it inside-out."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7212
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 3
+    attack_ranged: 3
+    defence_stab: 30
+    defence_slash: 32
+    defence_crush: 27
+    defence_magic: 10
+    defence_ranged: 30
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+    skill_reqs: [{'skill': 1, 'level': 10}]

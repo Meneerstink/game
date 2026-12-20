@@ -7,6 +7,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
+import gg.rsmod.plugins.content.items.osrs.SlayerHelmColours
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 
@@ -20,7 +21,7 @@ object NigelWares {
     const val CRYSTAL_PRICE = 500_000
     private val POINTS = StoreCatalogue.Currency.DEADMAN.attr
 
-    enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE }
+    enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE, NO_HELMET }
 
     /**
      * OSRS-ONTBREKEND-2012 rule (owner 20-12): an OSRS item whose OSRS source this server does not have is sold at Nigel for
@@ -45,6 +46,24 @@ object NigelWares {
         if (!DeadmanInventory.add(inventory, Item(gear.item))) return Result.NO_SPACE
         if (!PointBalance.take(player.attr, POINTS, gear.price)) return Result.NOT_ENOUGH
         DeadmanInventory.publish(inventory, player.inventory)
+        player.persistNow()
+        return Result.OK
+    }
+
+    /** OSRS-ONTBREKEND-2012/09: the Slayer helmet colours whose OSRS source this server lacks ([SlayerHelmColours.Colour.nigelPrice]). */
+    val HELM_COLOURS: List<SlayerHelmColours.Colour> = SlayerHelmColours.Colour.values().filter { it.head == null && it.nigelPrice > 0 }
+
+    /** Recolours the first Slayer helmet or Slayer helmet (i) in the inventory in place (imbue kept) for Deadman Points. */
+    fun recolourHelm(
+        player: Player,
+        colour: SlayerHelmColours.Colour,
+    ): Result {
+        if (colour !in HELM_COLOURS) return Result.NO_HELMET
+        val slot = (0 until player.inventory.capacity).firstOrNull { player.inventory[it]?.id in SlayerHelmColours.BASES } ?: return Result.NO_HELMET
+        val helm = player.inventory[slot] ?: return Result.NO_HELMET
+        val target = SlayerHelmColours.coloured(helm.id, colour) ?: return Result.NO_HELMET
+        if (!PointBalance.take(player.attr, POINTS, colour.nigelPrice)) return Result.NOT_ENOUGH
+        player.inventory[slot] = Item(target, 1).copyAttr(helm)
         player.persistNow()
         return Result.OK
     }

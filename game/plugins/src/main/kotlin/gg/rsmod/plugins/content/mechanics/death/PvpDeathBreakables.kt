@@ -204,6 +204,8 @@ object PvpDeathBreakables {
             // SALVE-EI-DOOD (owner 30-11, A): the imported OSRS Slayer helmet (i) the same ("Slayer helmet (imbued or
             // non-imbued): Dropped to the PKer as a black mask"). No imbue refund: this server sells no imbue route for it.
             SLAYER_HELMET_I to listOf(Items.BLACK_MASK),
+            // OSRS-ONTBREKEND-2012/09: every recoloured Slayer helmet and its (i) the same (the head is lost with the colour).
+        ) + gg.rsmod.plugins.content.items.osrs.SlayerHelmColours.ALL.associateWith { listOf(Items.BLACK_MASK) } + mapOf(
             // ENDURANCE-RING-TRADEABLE (01-12): imported OSRS Ring of endurance 25469 (charged, untradeable) - Wiki has no own PvP rule,
             // so "Items Kept on Death" chargeable items: the killer gets the tradeable uncharged ring 25470; the stamina charges are lost
             // ("All of the stamina charges will not be refunded upon uncharging the ring").
