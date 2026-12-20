@@ -22,6 +22,33 @@ object NigelWares {
 
     enum class Result { OK, ALREADY_LEARNED, NOT_ENOUGH, NO_SPACE }
 
+    /**
+     * OSRS-ONTBREKEND-2012 rule (owner 20-12): an OSRS item whose OSRS source this server does not have is sold at Nigel for
+     * Deadman Points. SPELER-20261219-8 (owner ::bug 'hueyl coat hides improteren de range armour'): the Hueycoatl hide armour
+     * (OSRS 30073/30076/30079/30082, imported as 25497-25500 with the OSRS stats and 70 Ranged / 40 Defence) is crafted in OSRS
+     * from Hueycoatl hides (coif 2, body 3, chaps 2, vambraces 1) and the Hueycoatl is not on this server. Price: 1,500 points
+     * per hide the OSRS recipe uses. Tradeable as in OSRS.
+     */
+    enum class Gear(val item: Int, val price: Int, val named: String) {
+        HUEYCOATL_HIDE_COIF(25497, 3_000, "Hueycoatl hide coif"),
+        HUEYCOATL_HIDE_BODY(25498, 4_500, "Hueycoatl hide body"),
+        HUEYCOATL_HIDE_CHAPS(25499, 3_000, "Hueycoatl hide chaps"),
+        HUEYCOATL_HIDE_VAMBRACES(25500, 1_500, "Hueycoatl hide vambraces"),
+    }
+
+    fun buyGear(
+        player: Player,
+        gear: Gear,
+    ): Result {
+        if (NigelRewardStore.balance(player) < gear.price) return Result.NOT_ENOUGH
+        val inventory = ItemContainer(player.inventory)
+        if (!DeadmanInventory.add(inventory, Item(gear.item))) return Result.NO_SPACE
+        if (!PointBalance.take(player.attr, POINTS, gear.price)) return Result.NOT_ENOUGH
+        DeadmanInventory.publish(inventory, player.inventory)
+        player.persistNow()
+        return Result.OK
+    }
+
     fun buyScroll(
         player: Player,
         scroll: PrayerScrolls.Upgrade,
