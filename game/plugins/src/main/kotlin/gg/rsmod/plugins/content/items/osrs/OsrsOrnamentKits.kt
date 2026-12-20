@@ -128,6 +128,9 @@ object OsrsOrnamentKits {
             Ornament(Items.DRAGON_PLATELEGS_SP, Items.DRAGON_PLATELEGS, Items.DRAGON_PLATELEGSSKIRT_ORNAMENT_KIT_SP, detachOption = "Split"),
             Ornament(Items.DRAGON_PLATESKIRT_SP, Items.DRAGON_PLATESKIRT, Items.DRAGON_PLATELEGSSKIRT_ORNAMENT_KIT_SP, detachOption = "Split"),
             Ornament(Items.DRAGON_SQ_SHIELD_SP, Items.DRAGON_SQ_SHIELD, Items.DRAGON_SQ_SHIELD_ORNAMENT_KIT_SP, detachOption = "Split"),
+            // OSRS-ONTBREKEND-2012/11: void, whip/tentacle, RCB, god books, Mystic, claws, DWH, Armadyl, Bandos, elder maul, torso,
+            // Neitiznot, Iban's staff and trident ornaments ([OsrsOrnaments2012]).
+            *OsrsOrnaments2012.ORNAMENTS.toTypedArray(),
         )
 
     /**

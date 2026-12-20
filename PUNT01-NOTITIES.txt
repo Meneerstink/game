@@ -103,3 +103,22 @@ NOG punt 11: OsrsOrnamentKits.ALL + CombinationData-rijen (kit+basis -> or), Nig
   van de basis ook voor de (or): void-setbonus, specials (whip/tentacle/claws/DWH/elder maul/RCB), tentacle-charges, trident-charges
   (o) (geen 'Uncharged trident (o)'/'Seas (o) uncharged' in OSRS: kijk hoe OSRS dat doet), Iban blast, god-book preach, CombatConfigs,
   OsrsWeaponLooks; grep per basis-constante. Dan unit-test, rgradle, trein.
+
+=== STAND 20-12 ~09:40 (chat 6, vol) ===
+PUNT 11 stap 2 (gecommit, NIET getest): OsrsOrnaments2012.kt (alle ids + ROUTES ornamented->(basis,kit), BASE_OF, ornamentsOf(),
+  withOrnaments()) + rijen in OsrsOrnamentKits.ALL (de generieke ToA-route in osrs_pilot_items.plugin.kts doet attach + Dismantle
+  automatisch voor rijen die geen CombinationData zijn: GEEN enum-rijen nodig). Kits 26080/82/84/92/94 (+noten) tradeable:false in items.yml.
+  Elder maul basis = 24936 (cox ids.tsv), tentacle basis = Items.ABYSSAL_TENTACLE 22325 (NIET 12006).
+NOG:
+ a) osrs_pilot_items.plugin.kts: attach (2 plekken: on_item_on_item + Attach-optie) Item(ornamented).copyAttr(basisItem); Dismantle:
+    basis = Item(base).copyAttr(held) -> charges tentacle/trident blijven.
+ b) Winkel: StoreCatalogue Deadman Shop kitEntry(m, kit, "OSRS kits", price=?, tradeable=UNTRADEABLE) voor OsrsOrnaments2012.KITS;
+    Mystic dusk -> NigelWares.Gear (5 rijen).
+ c) Werking (grep per basis-constante): VoidKnight.kt (helms/tops/robes/gloves lijsten + withOrnaments), TrouverLockables,
+    PvpDeathBreakables 104-121 + UntradeableDeathProtection 90-95 (void), specials: melee_specials (whip, tentacle 121, claws, DWH),
+    cox_weapon_specials (elder maul via CoxLootItems.local(21003)), RCB, CombatConfigs, OsrsWeaponLooks/OsrsWeaponSounds,
+    AbyssalTentacle.isTentacle + abyssal_tentacle.plugin.kts (Check/Dissolve), WeaponPoison 57/105, god books preach, Iban blast,
+    PoweredStaves: nieuwe Staff SWAMP_O, SWAMP_E_O, SEAS_E_O (eigen uncharged (o)) en SEAS_O (uncharged = 26153 zelf; dan charges()
+    volgorde charged voor uncharged, powered_staves.plugin.kts listOf(uncharged,charged).distinct(), ChargedItems overslaan als gelijk;
+    dood: chargedTierOf -> killer krijgt Item(uncharged) = (o)!! -> voor (o) de basis-uncharged geven + kit naar graf).
+ d) Test OsrsOrnaments2012Tests (routes, kits untradeable, ALL bevat ze), rgradle, trein.

@@ -315999,37 +315999,37 @@
 - id: 26080
   name: "Shattered relics variety ornament kit"
   examine: "A kit that can be used to apply a Leagues III - Shattered Relics theme to an Abyssal whip or Tentacle, Rune crossbow or God book piece."
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 26081
   name: "Shattered relics variety ornament kit"
   examine: "Swap this note at any bank for the equivalent item."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 26082
   name: "Shattered relics void ornament kit"
   examine: "A kit that can be used on void armour to theme it to Leagues III - Shattered Relics."
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 26083
   name: "Shattered relics void ornament kit"
   examine: "Swap this note at any bank for the equivalent item."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 26084
   name: "Shattered relics mystic ornament kit"
   examine: "A kit that can be used to apply a Leagues III - Shattered Relics theme to a blue Mystic robe piece."
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 26085
   name: "Shattered relics mystic ornament kit"
   examine: "Swap this note at any bank for the equivalent item."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 26086
@@ -316071,25 +316071,25 @@
 - id: 26092
   name: "Demonic staff ornament kit"
   examine: "Used on Iban's Staff to decorate it in the style of Leagues VI: Demonic Pacts."
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 26093
   name: "Demonic staff ornament kit"
   examine: "Swap this note at any bank for the equivalent item."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 26094
   name: "Demonic trident ornament kit"
   examine: "Used on a Trident of the Seas or Swamp, to decorate it in the style of Leagues VI: Demonic Pacts."
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 26095
   name: "Demonic trident ornament kit"
   examine: "Swap this note at any bank for the equivalent item."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 26096
