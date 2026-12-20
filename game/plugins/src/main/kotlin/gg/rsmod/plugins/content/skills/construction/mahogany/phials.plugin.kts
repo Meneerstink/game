@@ -1,7 +1,6 @@
 package gg.rsmod.plugins.content.skills.construction.mahogany
 
 import gg.rsmod.game.fs.def.ItemDef
-import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 
 /**
@@ -23,12 +22,13 @@ on_npc_option(npc = PHIALS, option = "talk-to") {
 on_any_item_on_npc(PHIALS) {
     val used = player.getInteractingItem()
     val defs = world.definitions
-    val def = defs.get(ItemDef::class.java, used.id)
-    if (!def.noted) {
-        player.queue { chatNpc("Sorry, I only exchange banknotes.") }
+    // SPELER-20261220-3: only real banknotes, never food or potions (Deadman: noted food only at a bank) - PhialsExchange.
+    val refusal = PhialsExchange.refusal(defs, used.id)
+    if (refusal != null) {
+        player.queue { chatNpc(refusal) }
         return@on_any_item_on_npc
     }
-    val real = Item(used.id).toUnnoted(defs).id
+    val real = PhialsExchange.unnoted(defs, used.id) ?: return@on_any_item_on_npc
     val name = defs.get(ItemDef::class.java, real).name
     player.queue {
         val have = player.inventory.getItemCount(used.id)
@@ -36,7 +36,7 @@ on_any_item_on_npc(PHIALS) {
             options(
                 "Exchange '$name': $FEE coins",
                 "Exchange 5: ${5 * FEE} coins",
-                "Exchange All: ${have * FEE} coins",
+                "Exchange All: ${have.toLong() * FEE} coins",
                 "Exchange X",
                 title = "Select an option",
             )
