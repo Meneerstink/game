@@ -1,0 +1,7 @@
+{
+ "provenance": "AREA-1695-5465-1812 (2026-12-22): the Runecrafting Guild portals. Both ends are loc 38279 'Enter' on the 667 map (squares 6741 and 12337, tools/cache667/maplocs.py); landings from the donor Darkan.",
+ "teleports": [
+  {"id": 38279, "name": "runecrafting_guild_portal_exit", "option": "Enter", "tile": {"x": 1696, "z": 5460, "height": 2}, "to": {"x": 3106, "z": 3160, "height": 1}, "source": "Darkan runecrafting_guild/RunecraftingGuild.kt:31 (GUILD_PORTAL -> WIZARDS_TOWER_PORTAL)"},
+  {"id": 38279, "name": "wizards_tower_runecrafting_guild_portal", "option": "Enter", "tile": {"x": 3107, "z": 3160, "height": 1}, "to": {"x": 1696, "z": 5461, "height": 2}, "source": "Darkan runespan/RunespanController.java:359-360 'The Runecrafting Guild' (the Runespan choice does not exist in 667; one tile north of the portal itself)"}
+ ]
+}
