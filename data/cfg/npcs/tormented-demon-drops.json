@@ -1,503 +1,395 @@
 {
-    "source":  "Void area/misthalin/lumbridge/swamp/chasm_of_tears/guthix_temple/guthix_temple.drops.toml (npc drop_table tormented_demon); owner 2026-09-13 B7 decision 6: Void drops, 2011 filter = item present in the revision-667 cache; clue scrolls parked",
-    "npcs":  {
-                 "8349":  "tormented_demon_drop_table",
-                 "8350":  "tormented_demon_drop_table",
-                 "8351":  "tormented_demon_drop_table",
-                 "8352":  "tormented_demon_drop_table",
-                 "8353":  "tormented_demon_drop_table",
-                 "8354":  "tormented_demon_drop_table",
-                 "8355":  "tormented_demon_drop_table",
-                 "8356":  "tormented_demon_drop_table",
-                 "8357":  "tormented_demon_drop_table",
-                 "8358":  "tormented_demon_drop_table",
-                 "8359":  "tormented_demon_drop_table",
-                 "8360":  "tormented_demon_drop_table",
-                 "8361":  "tormented_demon_drop_table",
-                 "8362":  "tormented_demon_drop_table",
-                 "8363":  "tormented_demon_drop_table",
-                 "8364":  "tormented_demon_drop_table",
-                 "8365":  "tormented_demon_drop_table",
-                 "8366":  "tormented_demon_drop_table",
-                 "8367":  "tormented_demon_drop_table",
-                 "8368":  "tormented_demon_drop_table",
-                 "8369":  "tormented_demon_drop_table"
-             },
-    "tables":  {
-                   "tormented_demon_drop_table":  {
-                                                      "type":  "all",
-                                                      "roll":  1,
-                                                      "drops":  [
-                                                                    {
-                                                                        "key":  "ashes",
-                                                                        "item":  592,
-                                                                        "min":  1,
-                                                                        "max":  1,
-                                                                        "chance":  1
-                                                                    },
-                                                                    {
-                                                                        "table":  "tormented_demon_secondary",
-                                                                        "chance":  -1
-                                                                    },
-                                                                    {
-                                                                        "table":  "tormented_demon_tertiary",
-                                                                        "chance":  -1
-                                                                    },
-                                                                    {
-                                                                        "table":  "tormented_demon_charms",
-                                                                        "chance":  -1
-                                                                    }
-                                                                ]
-                                                  },
-                   "tormented_demon_secondary":  {
-                                                     "type":  "first",
-                                                     "roll":  512,
-                                                     "drops":  [
-                                                                   {
-                                                                       "key":  "dragon_claws",
-                                                                       "item":  14484,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  2
-                                                                   },
-                                                                   {
-                                                                       "key":  "adamant_battleaxe",
-                                                                       "item":  1371,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_mace",
-                                                                       "item":  1432,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_sword",
-                                                                       "item":  1289,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_battleaxe",
-                                                                       "item":  1373,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  1
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_2h_sword",
-                                                                       "item":  1319,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  1
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_sq_shield",
-                                                                       "item":  1185,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_chainbody",
-                                                                       "item":  1113,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_med_helm",
-                                                                       "item":  1147,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "dragon_med_helm",
-                                                                       "item":  1149,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  1
-                                                                   },
-                                                                   {
-                                                                       "key":  "rune_kiteshield",
-                                                                       "item":  1201,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  1
-                                                                   },
-                                                                   {
-                                                                       "key":  "shark",
-                                                                       "item":  385,
-                                                                       "min":  5,
-                                                                       "max":  15,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "super_defence_3",
-                                                                       "item":  163,
-                                                                       "min":  1,
-                                                                       "max":  6,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "prayer_potion_3",
-                                                                       "item":  139,
-                                                                       "min":  1,
-                                                                       "max":  3,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "avantoe_seed",
-                                                                       "item":  5298,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "belladonna_seed",
-                                                                       "item":  5281,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "harralander_seed",
-                                                                       "item":  5294,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "jangerberry_seed",
-                                                                       "item":  5104,
-                                                                       "min":  1,
-                                                                       "max":  3,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "marrentill_seed",
-                                                                       "item":  5292,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "bittercap_mushroom_spore",
-                                                                       "item":  5282,
-                                                                       "min":  1,
-                                                                       "max":  1,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "wildblood_seed",
-                                                                       "item":  5311,
-                                                                       "min":  1,
-                                                                       "max":  3,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "kwuarm_seed",
-                                                                       "item":  5299,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "cactus_seed",
-                                                                       "item":  5280,
-                                                                       "min":  4,
-                                                                       "max":  10,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "limpwurt_seed",
-                                                                       "item":  5100,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "ranarr_seed",
-                                                                       "item":  5295,
-                                                                       "min":  1,
-                                                                       "max":  3,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "spirit_weed_seed",
-                                                                       "item":  12176,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "strawberry_seed",
-                                                                       "item":  5323,
-                                                                       "min":  1,
-                                                                       "max":  4,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "toadflax_seed",
-                                                                       "item":  5296,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "whiteberry_seed",
-                                                                       "item":  5105,
-                                                                       "min":  1,
-                                                                       "max":  3,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "dwarf_weed_seed",
-                                                                       "item":  5303,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "lantadyme_seed",
-                                                                       "item":  5302,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "cadantine_seed",
-                                                                       "item":  5301,
-                                                                       "min":  1,
-                                                                       "max":  2,
-                                                                       "chance":  2
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_guam_noted",
-                                                                       "item":  200,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_marrentill_noted",
-                                                                       "item":  202,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_tarromin_noted",
-                                                                       "item":  204,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_harralander_noted",
-                                                                       "item":  206,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_irit_noted",
-                                                                       "item":  210,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_avantoe_noted",
-                                                                       "item":  212,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_kwuarm_noted",
-                                                                       "item":  214,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_cadantine_noted",
-                                                                       "item":  216,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_lantadyme_noted",
-                                                                       "item":  2486,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_ranarr_noted",
-                                                                       "item":  208,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "grimy_dwarf_weed_noted",
-                                                                       "item":  218,
-                                                                       "min":  1,
-                                                                       "max":  11,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "diamond_noted",
-                                                                       "item":  1602,
-                                                                       "min":  3,
-                                                                       "max":  5,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "adamant_bar",
-                                                                       "item":  2361,
-                                                                       "min":  3,
-                                                                       "max":  7,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "death_rune",
-                                                                       "item":  560,
-                                                                       "min":  20,
-                                                                       "max":  40,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "lava_rune",
-                                                                       "item":  4699,
-                                                                       "min":  20,
-                                                                       "max":  45,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "law_rune",
-                                                                       "item":  563,
-                                                                       "min":  20,
-                                                                       "max":  45,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "fire_talisman_noted",
-                                                                       "item":  1443,
-                                                                       "min":  2,
-                                                                       "max":  5,
-                                                                       "chance":  12
-                                                                   },
-                                                                   {
-                                                                       "key":  "blood_rune",
-                                                                       "item":  565,
-                                                                       "min":  10,
-                                                                       "max":  20,
-                                                                       "chance":  8
-                                                                   },
-                                                                   {
-                                                                       "key":  "soul_rune",
-                                                                       "item":  566,
-                                                                       "min":  20,
-                                                                       "max":  20,
-                                                                       "chance":  1
-                                                                   },
-                                                                   {
-                                                                       "key":  "coins",
-                                                                       "item":  995,
-                                                                       "min":  3000,
-                                                                       "max":  15000,
-                                                                       "chance":  12
-                                                                   }
-                                                               ]
-                                                 },
-                   "tormented_demon_tertiary":  {
-                                                    "type":  "first",
-                                                    "roll":  512,
-                                                    "drops":  [
-                                                                  {
-                                                                      "key":  "ruined_dragon_armour_slice",
-                                                                      "item":  14474,
-                                                                      "min":  1,
-                                                                      "max":  1,
-                                                                      "chance":  2
-                                                                  },
-                                                                  {
-                                                                      "key":  "ruined_dragon_armour_lump",
-                                                                      "item":  14472,
-                                                                      "min":  1,
-                                                                      "max":  1,
-                                                                      "chance":  2
-                                                                  },
-                                                                  {
-                                                                      "key":  "ruined_dragon_armour_shard",
-                                                                      "item":  14476,
-                                                                      "min":  1,
-                                                                      "max":  1,
-                                                                      "chance":  2
-                                                                  },
-                                                                  {
-                                                                      "key":  "court_summons",
-                                                                      "item":  18757,
-                                                                      "min":  1,
-                                                                      "max":  1,
-                                                                      "chance":  1
-                                                                  }
-                                                              ]
-                                                },
-                   "tormented_demon_charms":  {
-                                                  "type":  "first",
-                                                  "roll":  1000,
-                                                  "drops":  [
-                                                                {
-                                                                    "key":  "gold_charm",
-                                                                    "item":  12158,
-                                                                    "min":  3,
-                                                                    "max":  3,
-                                                                    "chance":  224
-                                                                },
-                                                                {
-                                                                    "key":  "green_charm",
-                                                                    "item":  12159,
-                                                                    "min":  3,
-                                                                    "max":  3,
-                                                                    "chance":  112
-                                                                },
-                                                                {
-                                                                    "key":  "crimson_charm",
-                                                                    "item":  12160,
-                                                                    "min":  3,
-                                                                    "max":  3,
-                                                                    "chance":  224
-                                                                },
-                                                                {
-                                                                    "key":  "blue_charm",
-                                                                    "item":  12163,
-                                                                    "min":  3,
-                                                                    "max":  3,
-                                                                    "chance":  358
-                                                                }
-                                                            ]
-                                              }
-               },
-    "excluded":  [
-                     {
-                         "table":  "tormented_demon_tertiary",
-                         "entry":  "hard_clue_scroll",
-                         "reason":  "PARKED: Treasure Trails (Q-057)"
-                     },
-                     {
-                         "table":  "tormented_demon_tertiary",
-                         "entry":  "elite_clue_scroll",
-                         "reason":  "PARKED: Treasure Trails (Q-057)"
-                     }
-                 ]
+  "source": "OSRS Wiki Tormented Demon (dropsline 2026-12-16) = oldschooljs TormentedDemon.ts + TreeHerbSeedTable.ts (watermelon 10.5 and magic 5.5 of 125 as on the Wiki); owner 2026-12-22 '1 osrs ja zet live' (replaces the Void table of 2026-09-13 B7 decision 6)",
+  "excluded": [
+    {
+      "table": "tormented_demon_main",
+      "entry": "smouldering_gland 2/51, smouldering_pile_of_flesh 2/51, smouldering_heart 1/51",
+      "reason": "item not in our cache: its slots give nothing"
+    },
+    {
+      "table": "tormented_demon_seeds",
+      "entry": "mahogany_seed 18/250",
+      "reason": "item not in our cache: its slots give nothing"
+    },
+    {
+      "table": "tormented_demon_seeds",
+      "entry": "teak_seed 18/250",
+      "reason": "item not in our cache: its slots give nothing"
+    },
+    {
+      "table": "tormented_demon_seeds",
+      "entry": "dragonfruit_tree_seed 6/250",
+      "reason": "item not in our cache: its slots give nothing"
+    },
+    {
+      "table": "tormented_demon_seeds",
+      "entry": "celastrus_seed 4/250",
+      "reason": "item not in our cache: its slots give nothing"
+    },
+    {
+      "table": "tormented_demon_seeds",
+      "entry": "redwood_tree_seed 4/250",
+      "reason": "item not in our cache: its slots give nothing"
+    },
+    {
+      "table": "tormented_demon_drop_table",
+      "entry": "guthixian_temple_teleport 2x 1/12",
+      "reason": "item not in our cache"
+    },
+    {
+      "table": "tormented_demon_drop_table",
+      "entry": "clue_scroll_elite 1/128",
+      "reason": "rolled by ClueNpcSources (data/cfg/clue/npc-sources.json)"
+    }
+  ],
+  "npcs": {
+    "8349": "tormented_demon_drop_table",
+    "8350": "tormented_demon_drop_table",
+    "8351": "tormented_demon_drop_table",
+    "8352": "tormented_demon_drop_table",
+    "8353": "tormented_demon_drop_table",
+    "8354": "tormented_demon_drop_table",
+    "8355": "tormented_demon_drop_table",
+    "8356": "tormented_demon_drop_table",
+    "8357": "tormented_demon_drop_table",
+    "8358": "tormented_demon_drop_table",
+    "8359": "tormented_demon_drop_table",
+    "8360": "tormented_demon_drop_table",
+    "8361": "tormented_demon_drop_table",
+    "8362": "tormented_demon_drop_table",
+    "8363": "tormented_demon_drop_table",
+    "8364": "tormented_demon_drop_table",
+    "8365": "tormented_demon_drop_table",
+    "8366": "tormented_demon_drop_table",
+    "8367": "tormented_demon_drop_table",
+    "8368": "tormented_demon_drop_table",
+    "8369": "tormented_demon_drop_table"
+  },
+  "tables": {
+    "tormented_demon_drop_table": {
+      "type": "all",
+      "roll": 1,
+      "drops": [
+        {
+          "key": "infernal_ashes",
+          "item": 22312,
+          "min": 1,
+          "max": 1,
+          "chance": 1
+        },
+        {
+          "table": "tormented_demon_synapse",
+          "chance": -1
+        }
+      ]
+    },
+    "tormented_demon_synapse": {
+      "type": "first",
+      "roll": 500,
+      "drops": [
+        {
+          "key": "tormented_synapse",
+          "item": 23028,
+          "min": 1,
+          "max": 1,
+          "chance": 1
+        },
+        {
+          "table": "tormented_demon_claw",
+          "chance": 499
+        }
+      ]
+    },
+    "tormented_demon_claw": {
+      "type": "first",
+      "roll": 500,
+      "drops": [
+        {
+          "key": "burning_claw",
+          "item": 23741,
+          "min": 1,
+          "max": 1,
+          "chance": 1
+        },
+        {
+          "table": "tormented_demon_main",
+          "chance": 499
+        }
+      ]
+    },
+    "tormented_demon_main": {
+      "type": "first",
+      "roll": 51,
+      "drops": [
+        {
+          "key": "rune_platebody",
+          "item": 1127,
+          "min": 1,
+          "max": 1,
+          "chance": 4
+        },
+        {
+          "key": "dragon_dagger",
+          "item": 1215,
+          "min": 1,
+          "max": 1,
+          "chance": 3
+        },
+        {
+          "key": "battlestaff_noted",
+          "item": 1392,
+          "min": 1,
+          "max": 1,
+          "chance": 3
+        },
+        {
+          "key": "rune_kiteshield",
+          "item": 1201,
+          "min": 1,
+          "max": 1,
+          "chance": 2
+        },
+        {
+          "key": "chaos_rune",
+          "item": 562,
+          "min": 25,
+          "max": 100,
+          "chance": 4
+        },
+        {
+          "key": "rune_arrow",
+          "item": 892,
+          "min": 65,
+          "max": 125,
+          "chance": 4
+        },
+        {
+          "key": "soul_rune",
+          "item": 566,
+          "min": 50,
+          "max": 75,
+          "chance": 2
+        },
+        {
+          "key": "manta_ray",
+          "item": 391,
+          "min": 1,
+          "max": 2,
+          "chance": 4
+        },
+        {
+          "key": "prayer_potion_4",
+          "item": 2434,
+          "min": 1,
+          "max": 1,
+          "chance": 1
+        },
+        {
+          "key": "prayer_potion_2",
+          "item": 141,
+          "min": 2,
+          "max": 2,
+          "chance": 1
+        },
+        {
+          "table": "tormented_demon_bows",
+          "chance": 6
+        },
+        {
+          "key": "malicious_ashes",
+          "item": 26163,
+          "min": 2,
+          "max": 3,
+          "chance": 2
+        },
+        {
+          "key": "fire_orb_noted",
+          "item": 570,
+          "min": 5,
+          "max": 7,
+          "chance": 2
+        },
+        {
+          "key": "dragon_arrowtips",
+          "item": 11237,
+          "min": 30,
+          "max": 40,
+          "chance": 1
+        },
+        {
+          "table": "tormented_demon_herbs",
+          "chance": 6
+        },
+        {
+          "table": "tormented_demon_seeds",
+          "chance": 1
+        }
+      ]
+    },
+    "tormented_demon_bows": {
+      "type": "first",
+      "roll": 30,
+      "drops": [
+        {
+          "key": "magic_shortbow_u_noted",
+          "item": 73,
+          "min": 1,
+          "max": 1,
+          "chance": 29
+        },
+        {
+          "key": "magic_longbow_u",
+          "item": 70,
+          "min": 1,
+          "max": 1,
+          "chance": 1
+        }
+      ]
+    },
+    "tormented_demon_herbs": {
+      "type": "first",
+      "roll": 48,
+      "drops": [
+        {
+          "key": "grimy_kwuarm",
+          "item": 213,
+          "min": 1,
+          "max": 1,
+          "chance": 10
+        },
+        {
+          "key": "grimy_dwarf_weed",
+          "item": 217,
+          "min": 1,
+          "max": 1,
+          "chance": 8
+        },
+        {
+          "key": "grimy_cadantine",
+          "item": 215,
+          "min": 1,
+          "max": 1,
+          "chance": 8
+        },
+        {
+          "key": "grimy_lantadyme",
+          "item": 2485,
+          "min": 1,
+          "max": 1,
+          "chance": 6
+        },
+        {
+          "key": "grimy_avantoe",
+          "item": 211,
+          "min": 1,
+          "max": 1,
+          "chance": 5
+        },
+        {
+          "key": "grimy_ranarr",
+          "item": 207,
+          "min": 1,
+          "max": 1,
+          "chance": 4
+        },
+        {
+          "key": "grimy_snapdragon",
+          "item": 3051,
+          "min": 1,
+          "max": 1,
+          "chance": 4
+        },
+        {
+          "key": "grimy_torstol",
+          "item": 219,
+          "min": 1,
+          "max": 1,
+          "chance": 3
+        }
+      ]
+    },
+    "tormented_demon_seeds": {
+      "type": "first",
+      "roll": 250,
+      "drops": [
+        {
+          "key": "ranarr_seed",
+          "item": 5295,
+          "min": 1,
+          "max": 1,
+          "chance": 30
+        },
+        {
+          "key": "snapdragon_seed",
+          "item": 5300,
+          "min": 1,
+          "max": 1,
+          "chance": 28
+        },
+        {
+          "key": "torstol_seed",
+          "item": 5304,
+          "min": 1,
+          "max": 1,
+          "chance": 22
+        },
+        {
+          "key": "watermelon_seed",
+          "item": 5321,
+          "min": 15,
+          "max": 15,
+          "chance": 21
+        },
+        {
+          "key": "willow_seed",
+          "item": 5313,
+          "min": 1,
+          "max": 1,
+          "chance": 20
+        },
+        {
+          "key": "maple_seed",
+          "item": 5314,
+          "min": 1,
+          "max": 1,
+          "chance": 18
+        },
+        {
+          "key": "yew_seed",
+          "item": 5315,
+          "min": 1,
+          "max": 1,
+          "chance": 18
+        },
+        {
+          "key": "papaya_tree_seed",
+          "item": 5288,
+          "min": 1,
+          "max": 1,
+          "chance": 14
+        },
+        {
+          "key": "magic_seed",
+          "item": 5316,
+          "min": 1,
+          "max": 1,
+          "chance": 11
+        },
+        {
+          "key": "palm_tree_seed",
+          "item": 5289,
+          "min": 1,
+          "max": 1,
+          "chance": 10
+        },
+        {
+          "key": "spirit_seed",
+          "item": 5317,
+          "min": 1,
+          "max": 1,
+          "chance": 8
+        }
+      ]
+    }
+  }
 }

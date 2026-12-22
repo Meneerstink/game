@@ -21,80 +21,28 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** RCV-012 B7 decision 6: all 21 tormented demon ids drop Void's guthix_temple tables, 2011 filter = the 667 cache. */
+/** Owner 2026-12-22: all 21 tormented demon ids drop the OSRS table. */
 class TormentedDemonDropTablesTests {
-    private val voidData = Paths.get("..", "..", "..", "..", "Donors", "void", "data").toFile()
-    private val tomlFile = File(voidData, "area/misthalin/lumbridge/swamp/chasm_of_tears/guthix_temple/guthix_temple.drops.toml")
-
-    private fun parseToml(file: File): Map<String, Pair<Map<String, String>, List<Map<String, String>>>> {
-        val out = LinkedHashMap<String, Pair<Map<String, String>, List<Map<String, String>>>>()
-        val entry = Regex("""(\w+)\s*=\s*("([^"]*)"|[\w.+-]+)""")
-        var name: String? = null
-        var props = LinkedHashMap<String, String>()
-        var drops = ArrayList<Map<String, String>>()
-        fun flush() = name?.let { out[it] = props to drops }
-        file.forEachLine { line ->
-            val section = Regex("""^\[([^\]]+)]""").find(line)
-            when {
-                section != null -> { flush(); name = section.groupValues[1]; props = LinkedHashMap(); drops = ArrayList() }
-                line.contains("{") && line.contains("}") ->
-                    drops += entry.findAll(line.substringAfter("{").substringBeforeLast("}")).associate { m ->
-                        m.groupValues[1] to (if (m.groupValues[2].startsWith("\"")) m.groupValues[3] else m.groupValues[2])
-                    }
-                Regex("""^(type|roll) = """).containsMatchIn(line) -> {
-                    val m = entry.find(line)!!
-                    props[m.groupValues[1]] = m.groupValues[3].ifEmpty { m.groupValues[2] }
-                }
-            }
-        }
-        flush()
-        return out
-    }
-
-    private fun voidItemIds(): Map<String, Int> {
-        val ids = HashMap<String, Int>()
-        voidData.walkTopDown().filter { it.name.endsWith(".items.toml") }.forEach { file ->
-            var key: String? = null
-            file.forEachLine { line ->
-                val section = Regex("""^\[([^\].]+)]""").find(line)
-                if (section != null) key = section.groupValues[1] else if (key != null && line.startsWith("id = ")) ids.putIfAbsent(key!!, line.removePrefix("id = ").trim().toInt())
-            }
-        }
-        return ids
-    }
-
+    /** OSRS Wiki, Tormented Demon (dropsline 2026-12-16): the chance of each row once neither unique was rolled. */
     @Test
-    fun `json equals the Void toml minus the parked clue scrolls`() {
-        assertTrue(tomlFile.isFile, "Void guthix_temple drops not found at ${tomlFile.absolutePath}")
-        val toml = parseToml(tomlFile)
-        val ids = voidItemIds()
-        assertEquals(toml.keys, DOC.tables.keys)
-        assertEquals(setOf("hard_clue_scroll", "elite_clue_scroll"), DOC.excluded.map { it.entry }.toSet())
-        DOC.excluded.forEach { assertEquals("PARKED: Treasure Trails (Q-057)", it.reason) }
-        DOC.tables.forEach { (name, table) ->
-            val (props, drops) = toml.getValue(name)
-            assertEquals(props["type"]?.lowercase() ?: "first", table.type, name)
-            assertEquals(props["roll"]?.toInt() ?: 1, table.roll, name)
-            // SPELER-20261219-9 (owner 19-12): Ancient effigies are 667-only (no OSRS) and dropped from every table.
-            val kept =
-                drops.filter { (it["table"] ?: it["id"]) !in DOC.excluded.filter { e -> e.table == name }.map { e -> e.entry } }
-                    .filter { it["id"]?.contains("ancient_effigy") != true }
-            assertEquals(kept.size, table.drops.size, "$name drop count")
-            kept.zip(table.drops).forEachIndexed { i, (d, j) ->
-                val where = "$name[$i]"
-                if (d["table"] != null) {
-                    assertEquals(d["table"], j.table, where)
-                    assertEquals(d["chance"]?.toInt() ?: -1, j.chance, where)
-                } else {
-                    assertEquals(d["id"], j.key, where)
-                    assertEquals(ids[d["id"]], j.item, "$where item id")
-                    val min = d["amount"]?.toInt() ?: d["min"]?.toInt() ?: 1
-                    val max = d["amount"]?.toInt() ?: d["max"]?.toInt() ?: 1
-                    assertEquals(min to max, j.min to j.max, where)
-                    assertEquals(d["chance"]?.toInt() ?: 1, j.chance, where)
-                }
-            }
-        }
+    fun `the main table has the wiki chances and amounts`() {
+        val main = HashMap<Int, Double>()
+        voidExpectation("tormented_demon_main", null, 1.0, main)
+        val wiki =
+            mapOf(
+                1127 to 51 / 4.0, 1215 to 51 / 3.0, 1392 to 51 / 3.0, 1201 to 51 / 2.0, 562 to 51 / 4.0, 892 to 51 / 4.0, 566 to 51 / 2.0,
+                391 to 51 / 4.0, 2434 to 51.0, 141 to 51.0, 73 to 255 / 29.0, 70 to 255.0, 26163 to 51 / 2.0, 570 to 51 / 2.0, 11237 to 51.0,
+                213 to 40.8, 217 to 51.0, 215 to 51.0, 2485 to 68.0, 211 to 81.6, 207 to 102.0, 3051 to 102.0, 219 to 136.0,
+                5295 to 425.0, 5300 to 455.4, 5304 to 579.5, 5321 to 607.1, 5313 to 637.5, 5314 to 708.3, 5315 to 708.3, 5288 to 910.7,
+                5316 to 1159.1, 5289 to 1275.0, 5317 to 1593.7,
+            )
+        assertEquals(wiki.keys, main.keys)
+        wiki.forEach { (item, oneIn) -> assertTrue(abs(1 / main.getValue(item) - oneIn) < 0.1, "item $item 1/${1 / main.getValue(item)}, wiki 1/$oneIn") }
+        val amounts = DOC.tables.values.flatMap { it.drops }.filter { it.table == null && it.max > 1 }.associate { it.item to (it.min to it.max) }
+        assertEquals(
+            mapOf(562 to (25 to 100), 892 to (65 to 125), 566 to (50 to 75), 391 to (1 to 2), 141 to (2 to 2), 26163 to (2 to 3), 570 to (5 to 7), 11237 to (30 to 40), 5321 to (15 to 15)),
+            amounts,
+        )
         assertEquals(TormentedDemonDrops.NPC_IDS.map { it.toString() }.toSet(), DOC.npcs.keys)
     }
 
@@ -151,7 +99,7 @@ class TormentedDemonDropTablesTests {
     }
 
     @Test
-    fun `every demon id reproduces Void's probabilities and is registered`() {
+    fun `every demon id reproduces the table and is registered`() {
         TormentedDemonDrops.tables(DOC).forEach { (npc, builder) ->
             val expected = HashMap<Int, Double>()
             voidExpectation(DOC.npcs.getValue(npc.toString()), null, 1.0, expected)
@@ -160,8 +108,10 @@ class TormentedDemonDropTablesTests {
             expected.forEach { (item, p) -> assertTrue(abs(p - built.getValue(item)) < 1e-12, "npc $npc item $item expected $p got ${built[item]}") }
         }
         val demon = builtExpectation(TormentedDemonDrops.tables(DOC).getValue(8349))
-        assertEquals(1.0, demon.getValue(592), "ashes always (Void)")
-        assertTrue(abs(demon.getValue(14484) - 2.0 / 512) < 1e-12, "dragon claws 2/512")
+        assertEquals(1.0, demon.getValue(22312), "OSRS Infernal ashes (110 xp) always")
+        assertTrue(abs(demon.getValue(23028) - 1.0 / 500) < 1e-12, "Tormented synapse 1/500")
+        assertTrue(abs(demon.getValue(23741) - 499.0 / 250_000) < 1e-12, "Burning claw 499/250,000")
+        assertTrue(14484 !in demon, "no Dragon claws (667 table)")
         TormentedDemonDrops.register(DOC)
         TormentedDemonDrops.NPC_IDS.forEach { assertTrue(DropTableFactory.hasTable(it), "npc $it registered") }
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/demons/tormented_demon.plugin.kts").readText()
