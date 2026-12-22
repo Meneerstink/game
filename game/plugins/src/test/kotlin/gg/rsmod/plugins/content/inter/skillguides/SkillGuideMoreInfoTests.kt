@@ -25,6 +25,16 @@ class SkillGuideMoreInfoTests {
         assertTrue("setComponentHidden(SkillGuideWindow.INTERFACE, SkillGuideWindow.MORE_INFO, hidden = true)" in plugin)
     }
 
+    /** SPELER-20261220-1: component 0 is the pane-sized rectangle (type 3, on the root), not a part of the scroll itself. */
+    @Test
+    fun `the hidden backdrop is a root rectangle in all three windows`() {
+        ScrollWindowBackdrop.INTERFACES.forEach { id ->
+            val data = requireNotNull(LIBRARY.data(3, id, ScrollWindowBackdrop.COMPONENT))
+            val type = if (data[0].toInt() == -1) data[1].toInt() and 0x7F else data[0].toInt() and 0x7F
+            assertEquals(3, type, "interface $id")
+        }
+    }
+
     companion object {
         private lateinit var LIBRARY: CacheLibrary
 
