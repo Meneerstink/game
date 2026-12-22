@@ -2,20 +2,39 @@ package gg.rsmod.plugins.content.activity.duel_arena
 
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
+import gg.rsmod.game.model.attr.DISRUPTION_SHIELD_ATTR
+import gg.rsmod.game.model.attr.VENGEANCE_ACTIVE_ATTR
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
+import gg.rsmod.game.model.timer.SUPER_ANTIFIRE_TIMER
+import gg.rsmod.game.model.timer.TimerMap
+import gg.rsmod.game.model.timer.VENGEANCE_COOLDOWN
 import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.poh.PohKitchen
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
+import gg.rsmod.plugins.content.items.potion.BrewPotions
+import gg.rsmod.plugins.content.items.potion.DivinePotions
+import gg.rsmod.plugins.content.items.potion.Potion
+import gg.rsmod.plugins.content.items.potion.PotionType
+import gg.rsmod.plugins.content.items.potion.StaminaPotions
+import gg.rsmod.plugins.content.magic.MagicSpells
+import gg.rsmod.plugins.content.mechanics.aid.AcceptAid
+import gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems
 import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
+import gg.rsmod.plugins.content.skills.hunter.HunterRelease
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.lang.ref.WeakReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * DUELARENA-CONTROLE/03 (nachtrun 20-12): routes that skipped the duel rules. POH tea/beer did not ask DRINK, and a special
@@ -69,5 +88,73 @@ class DuelLekkenTests {
         assertEquals(SpecialAttacks.Outcome.NOT_USED, SpecialAttacks.perform(player, null, player.world))
         assertEquals(listOf(RestrictedAction.SPECIAL_ATTACK), asked)
         assertFalse(fired, "the special must not run")
+    }
+
+    @Test
+    fun `healing drinks are food too and boosts are drinks`() {
+        val heal = listOf(Potion.SARADOMIN_BREW4, Potion.ZAMORAK_MIX2, Potion.values().first { it.potionType == PotionType.ARMADYL_BREW })
+        heal.forEach { assertTrue(it.heals, "$it heals") }
+        assertFalse(Potion.COMBAT4.heals)
+        assertFalse(Potion.values().first { it.potionType == PotionType.SUPER_RESTORE && it.mixHeal == 0 }.heals)
+
+        val player = refusedPlayer()
+        asked.clear()
+        DmmItems.invigorate(player, saturated = true)
+        assertEquals(listOf(RestrictedAction.DRINK), asked)
+        verify(exactly = 0) { player.skills }
+    }
+
+    @Test
+    fun `a jarred butterfly stays in the jar while drinks are refused`() {
+        val player = refusedPlayer()
+        val held = Item(Items.BLACK_WARLOCK)
+        val inventory = mockk<ItemContainer>(relaxed = true)
+        every { player.inventory } returns inventory
+        every { inventory[0] } returns held
+        asked.clear()
+        assertFalse(HunterRelease.release(player, 0, held, 1))
+        assertEquals(listOf(RestrictedAction.DRINK), asked)
+        verify(exactly = 0) { inventory[0] = any() }
+    }
+
+    @Test
+    fun `a duelist takes no aid and casts nothing under no magic`() {
+        val player = refusedPlayer()
+        every { player.varps.getState(AcceptAid.VARP) } returns AcceptAid.ON
+        assertFalse(AcceptAid.accepts(player))
+        assertEquals("refused SPELL", MagicSpells.castProblem(player, 1, emptyList()))
+        val free = mockk<Player>(relaxed = true)
+        every { free.varps.getState(AcceptAid.VARP) } returns AcceptAid.ON
+        assertTrue(AcceptAid.accepts(free))
+    }
+
+    @Test
+    fun `effects from the lobby are gone when the duel starts`() {
+        val player = mockk<Player>(relaxed = true)
+        val timers = TimerMap()
+        every { player.attr } returns AttributeMap()
+        every { player.timers } returns timers
+        player.attr[VENGEANCE_ACTIVE_ATTR] = true
+        player.attr[DISRUPTION_SHIELD_ATTR] = true
+        val running = DivinePotions.TIMERS.values + BrewPotions.PRAYER_REGEN_TIMER + SUPER_ANTIFIRE_TIMER + StaminaPotions.STAMINA_TIMER
+        running.forEach { timers[it] = 100 }
+        timers[VENGEANCE_COOLDOWN] = 20
+        DuelRestore.clearEffects(player)
+        running.forEach { assertFalse(timers.has(it)) }
+        assertFalse(player.attr.has(VENGEANCE_ACTIVE_ATTR) || player.attr.has(DISRUPTION_SHIELD_ATTR))
+        assertTrue(timers.has(VENGEANCE_COOLDOWN), "a cooldown is no advantage and stays")
+    }
+
+    @Test
+    fun `the fight does not go on in the lobby`() {
+        val player = mockk<Player>(relaxed = true)
+        val timers = TimerMap()
+        every { player.attr } returns AttributeMap()
+        every { player.timers } returns timers
+        timers[ACTIVE_COMBAT_TIMER] = 17
+        player.attr[COMBAT_TARGET_FOCUS_ATTR] = WeakReference(mockk<Player>(relaxed = true))
+        DuelRestore.stopFighting(player)
+        assertFalse(player.attr.has(COMBAT_TARGET_FOCUS_ATTR) || timers.has(ACTIVE_COMBAT_TIMER))
+        verify(exactly = 1) { player.clearHits() }
     }
 }

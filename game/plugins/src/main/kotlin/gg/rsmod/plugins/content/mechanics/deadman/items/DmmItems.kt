@@ -247,6 +247,8 @@ object DmmItems {
     }
 
     fun invigorate(player: Player, saturated: Boolean) {
+        // The heart boosts like a magic potion, so an activity without drinks forbids it too (Duel Arena).
+        if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK)) return
         if (player.timers.has(HEART_COOLDOWN)) {
             val minutes = (player.timers[HEART_COOLDOWN] + 99) / 100
             player.message("The heart is still drained of its power. Judging by how it feels, it will be ready in around $minutes minutes.")

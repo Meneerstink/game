@@ -62,7 +62,10 @@ object RangedAmmo {
         // Crystal bows and the Bow of Faerdhinen generate their own arrows: worn ammo is never fired or used.
         if (gg.rsmod.plugins.content.items.osrs.CrystalEquipment.isCrystalBow(player.getEquipment(EquipmentType.WEAPON)?.id)) return null
         val slot = player.getEquipment(EquipmentType.AMMO)
-        val stored = DizanasQuiver.storedAmmo(player.getEquipment(EquipmentType.CAPE))
+        // A duel with the ammunition slot disabled also disables the quiver's own ammunition.
+        val stored =
+            DizanasQuiver.storedAmmo(player.getEquipment(EquipmentType.CAPE))
+                ?.takeUnless { gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.ammoLocked(player) }
         val valid = validAmmo(player.getEquipment(EquipmentType.WEAPON)?.id)
         if (valid == null) {
             // No ammo list for this weapon: a bow fires arrows and a crossbow bolts, from the ammo slot first, then the quiver

@@ -658,5 +658,9 @@ enum class Potion(
     MAGIC_MIX2(item = Items.MAGIC_MIX_2, replacement = Items.MAGIC_MIX_1, potionType = PotionType.MAGIC, mixHeal = 6),
     MAGIC_MIX1(item = Items.MAGIC_MIX_1, replacement = Items.VIAL, potionType = PotionType.MAGIC, mixHeal = 6),
     ZAMORAK_MIX2(item = Items.ZAMORAK_MIX_2, replacement = Items.ZAMORAK_MIX_1, potionType = PotionType.ZAMORAK_BREW, mixHeal = 6),
-    ZAMORAK_MIX1(item = Items.ZAMORAK_MIX_1, replacement = Items.VIAL, potionType = PotionType.ZAMORAK_BREW, mixHeal = 6),
+    ZAMORAK_MIX1(item = Items.ZAMORAK_MIX_1, replacement = Items.VIAL, potionType = PotionType.ZAMORAK_BREW, mixHeal = 6), ;
+
+    /** Drinking this gives hitpoints back: it is food as well for a rule against eating (Duel Arena, OSRS Wiki: No Food covers brews). */
+    val heals: Boolean
+        get() = mixHeal > 0 || potionType.heals
 }

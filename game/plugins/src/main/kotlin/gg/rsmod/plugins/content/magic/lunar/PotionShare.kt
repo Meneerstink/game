@@ -93,6 +93,9 @@ object PotionShare {
             gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refusal(
                 p, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK,
             ) == null &&
+            (!type.heals || gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refusal(
+                p, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.EAT,
+            ) == null) &&
             type.canDrink(p)
 
     /** The delays a dose starts (Potions.drinkAt: 3 ticks for potions and food). */

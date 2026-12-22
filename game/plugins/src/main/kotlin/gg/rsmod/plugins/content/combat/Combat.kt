@@ -156,13 +156,13 @@ object Combat {
         pawn: Pawn,
         target: Pawn,
         combatClass: CombatClass,
-    ): Boolean = bulwarkAllows(pawn, combatClass == CombatClass.MAGIC) && canEngage(pawn, target) && getStrategy(combatClass).canAttack(pawn, target)
+    ): Boolean = bulwarkAllows(pawn, combatClass == CombatClass.MAGIC) && canEngage(pawn, target) && duelAllows(pawn, target) && getStrategy(combatClass).canAttack(pawn, target)
 
     fun canAttack(
         pawn: Pawn,
         target: Pawn,
         strategy: CombatStrategy,
-    ): Boolean = bulwarkAllows(pawn, strategy is MagicCombatStrategy) && canEngage(pawn, target) && strategy.canAttack(pawn, target)
+    ): Boolean = bulwarkAllows(pawn, strategy is MagicCombatStrategy) && canEngage(pawn, target) && duelAllows(pawn, target) && strategy.canAttack(pawn, target)
 
     /** Dinh's bulwark (DinhsBulwark): no attack in Block, no combat spells ('Your bulwark gets in the way.'). Others: always true. */
     private fun bulwarkAllows(pawn: Pawn, magic: Boolean): Boolean {
@@ -713,6 +713,23 @@ object Combat {
             }
         }
         return true
+    }
+
+    /**
+     * DUELARENA-CONTROLE/01: the duel rules on every swing. The can_attack hook only runs when a fight starts, so a player could start
+     * with an allowed weapon and switch to a forbidden style (a whip in a No Melee duel) while the fight went on.
+     */
+    private fun duelAllows(
+        pawn: Pawn,
+        target: Pawn,
+    ): Boolean {
+        if (pawn !is Player || target !is Player) return true
+        val duel = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules
+        if (duel.fighting(pawn) == null && duel.fighting(target) == null) return true
+        val weapon = pawn.getEquipment(gg.rsmod.plugins.api.EquipmentType.WEAPON)?.id ?: -1
+        val refusal = duel.attackRefusal(pawn, target, CombatConfigs.getCombatClass(pawn), weapon) ?: return true
+        pawn.message(refusal)
+        return false
     }
 
     private fun getStrategy(combatClass: CombatClass): CombatStrategy =

@@ -37,7 +37,10 @@ object AcceptAid {
 
     val DEFAULT_APPLIED = AttributeKey<Boolean>(persistenceKey = "accept_aid_default_applied")
 
-    fun accepts(player: Player): Boolean = player.getVarp(VARP) == ON
+    /** A player in an activity without outside help (a duelist) takes no aid, whatever the setting says. */
+    fun accepts(player: Player): Boolean =
+        player.getVarp(VARP) == ON &&
+            gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refusal(player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.AID) == null
 
     /** True when [target] accepts aid; otherwise tells [caster] and returns false. */
     fun check(

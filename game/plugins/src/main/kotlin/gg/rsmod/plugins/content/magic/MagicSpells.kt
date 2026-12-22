@@ -100,6 +100,8 @@ object MagicSpells {
         items: List<Item>,
         spellId: Int = -1,
     ): String? {
+        // DUELARENA-CONTROLE/01 (Near-Reality MagicSpell.canUse): an activity without magic forbids every spell, not only the attack spells.
+        gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refusal(p, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPELL)?.let { return it }
         // Audit S-02: a spell of another spellbook (sent by a modified client through spell-on-player/npc/item) is refused.
         val book = getMetadata(spellId)?.let { spellbookOf(it.interfaceId) }
         if (book != null && !p.hasSpellbook(book)) {
