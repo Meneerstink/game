@@ -16,6 +16,8 @@ import java.io.ByteArrayOutputStream
  *
  * Usage: `./gradlew :game:runNpcOptionsTool --args="<npcId> [npcId ...] --op1=Check --op3=Loot --op4=Bless --op5=Repair [--apply]"`
  * - slots not named keep their current option; `--opN=_` clears slot N.
+ * - `--clear=<file>` (NPC-OPTIES-TELLING/03: options that do nothing are hidden): one line `<npcId><tab><slot 1-5><tab><option>` per
+ *   option to clear, all in one transaction; a line whose slot holds another text than <option> aborts.
  */
 object NpcOptionsTool {
     const val INDEX_NPC = OsrsNpcImportTool.INDEX_NPC
@@ -94,6 +96,20 @@ object NpcOptionsTool {
         return out.toByteArray()
     }
 
+    /** The slots (0-based) to clear per npc id, with the text each slot must hold now. Blank and `#` lines are skipped. */
+    fun parseClearPlan(lines: List<String>): Map<Int, Map<Int, String>> {
+        val plan = LinkedHashMap<Int, LinkedHashMap<Int, String>>()
+        lines.map { it.trimEnd() }.filter { it.isNotBlank() && !it.startsWith("#") }.forEach { line ->
+            val parts = line.split('\t')
+            require(parts.size >= 3) { "clear plan line without <id> <slot> <option>: $line" }
+            val slot = parts[1].toInt()
+            require(slot in 1..5 && parts[2].isNotBlank()) { "bad clear plan line: $line" }
+            val previous = plan.getOrPut(parts[0].toInt()) { LinkedHashMap() }.put(slot - 1, parts[2])
+            require(previous == null) { "clear plan names a slot twice: $line" }
+        }
+        return plan
+    }
+
     private fun decode(
         id: Int,
         bytes: ByteArray,
@@ -101,7 +117,8 @@ object NpcOptionsTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val ids = args.filter { !it.startsWith("--") }.map { it.toInt() }
+        val clear = args.firstOrNull { it.startsWith("--clear=") }?.let { parseClearPlan(java.io.File(it.substringAfter('=')).readLines()) } ?: emptyMap()
+        val ids = (args.filter { !it.startsWith("--") }.map { it.toInt() } + clear.keys).distinct()
         require(ids.isNotEmpty()) { "Usage: <npcId> [npcId ...] --opN=Name ... [--apply]" }
         val apply = "--apply" in args
         val wanted = HashMap<Int, String?>()
@@ -110,7 +127,7 @@ object NpcOptionsTool {
             val name = it.substringAfter('=').replace('_', ' ').trim()
             wanted[slot] = name.ifEmpty { null }
         }
-        require(wanted.isNotEmpty()) { "name at least one --opN=Name" }
+        require(wanted.isNotEmpty() || clear.isNotEmpty()) { "name at least one --opN=Name" }
         val library = CacheLibrary(TARGETS[0])
         val mutations = ArrayList<CacheMutation>()
         try {
@@ -121,6 +138,10 @@ object NpcOptionsTool {
                 val before = decode(id, current)
                 val options = Array<String?>(5) { before.options.getOrNull(it)?.takeIf { o -> o.isNotEmpty() } }
                 wanted.forEach { (slot, name) -> options[slot] = name }
+                clear[id]?.forEach { (slot, expected) ->
+                    check(options[slot] == expected) { "npc $id slot ${slot + 1} holds '${options[slot]}', the plan expects '$expected'" }
+                    options[slot] = null
+                }
                 val patched = withOptions(current, options)
                 val after = decode(id, patched)
                 val problems = ArrayList<String>()
