@@ -1,12 +1,15 @@
 package gg.rsmod.plugins.content.items.potion
 
 import gg.rsmod.plugins.content.mechanics.aid.AcceptAid
+import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
+import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 
 /**
  * OSRS-IMPORT potions-skill: moth "Release" and haemostatic dressing "Apply" (rules and sources in [SkillPotions]).
  */
 
 on_item_option(item = Items.MOONLIGHT_MOTH, option = "Release") {
+    if (ActivityRestrictions.refuse(player, RestrictedAction.DRINK)) return@on_item_option
     if (player.inventory.remove(Items.MOONLIGHT_MOTH, 1).hasSucceeded()) {
         SkillPotions.moonlight(player)
         player.inventory.add(Items.BUTTERFLY_JAR, 1)
@@ -14,6 +17,7 @@ on_item_option(item = Items.MOONLIGHT_MOTH, option = "Release") {
 }
 
 on_item_option(item = Items.SUNLIGHT_MOTH, option = "Release") {
+    if (ActivityRestrictions.refuse(player, listOf(RestrictedAction.DRINK, RestrictedAction.EAT))) return@on_item_option
     if (player.inventory.remove(Items.SUNLIGHT_MOTH, 1).hasSucceeded()) {
         SkillPotions.sunlight(player)
         player.inventory.add(Items.BUTTERFLY_JAR, 1)

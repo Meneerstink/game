@@ -164,12 +164,79 @@ class DuelArenaRulesTests {
             "magic/PawnExt.kt" to "TELEPORT",
             "skills/summoning/Familiar.kt" to "SUMMON",
             "magic/alchemy/alchemy.plugin.kts" to "UTILITY_SPELL",
+            "mechanics/aid/AcceptAid.kt" to "AID",
+            "magic/MagicSpells.kt" to "SPELL",
         )
         val missing = consumers.filter { (path, action) ->
             !File(main, path).readText().contains(Regex("""ActivityRestrictions\.refus(e|al)\(\s*\w+,\s*gg\.rsmod\.plugins\.content\.mechanics\.restrictions\.RestrictedAction\.$action"""))
         }
         assertTrue(missing.isEmpty(), "consumers not wired to the shared gate: $missing")
         assertEquals(RestrictedAction.values().map { it.name }.toSet(), consumers.values.toSet(), "every restricted action has a consumer")
+    }
+
+    /* DUELARENA-CONTROLE/01 (22-12): the ways around the rules found in the audit. */
+
+    @Test
+    fun `an outsider can not attack a duelist and every fun weapon counts`() {
+        val (_, a, b) = fight(DuelRule.FUN_WEAPONS)
+        assertEquals("That player is fighting a duel.", DuelArenaRules.attackRefusal(player("outsider"), a, CombatClass.RANGED, -1))
+        assertNull(DuelArenaRules.attackRefusal(player("outsider"), player("free"), CombatClass.RANGED, -1))
+        DuelArenaRules.FUN_WEAPONS.forEach {
+            assertNull(DuelArenaRules.attackRefusal(a, b, CombatClass.MELEE, it), "$it is a fun weapon")
+            assertEquals("Wield", DEFINITIONS.get(ItemDef::class.java, it).inventoryMenu[1], "$it must be wieldable")
+        }
+    }
+
+    @Test
+    fun `aid is always refused in a duel and spells only with no magic`() {
+        assertNotNull(DuelArenaRules.activityRefusal(fight().second, RestrictedAction.AID))
+        assertNull(DuelArenaRules.activityRefusal(fight().second, RestrictedAction.SPELL))
+        assertNotNull(DuelArenaRules.activityRefusal(fight(DuelRule.NO_MAGIC).second, RestrictedAction.SPELL))
+    }
+
+    @Test
+    fun `a locked shield slot also locks two-handed weapons`() {
+        // The slots live in items.yml, which this test does not load: a bow is weapon slot 3 / type 5, a whip slot 3 / type -1 there.
+        listOf(Items.MAGIC_SHORTBOW to 5, Items.ABYSSAL_WHIP to -1).forEach { (id, type) ->
+            DEFINITIONS.get(ItemDef::class.java, id).apply { equipSlot = EquipmentType.WEAPON.id; equipType = type }
+        }
+        val (match, a, _) = fight()
+        a.equipment[EquipmentType.WEAPON.id] = Item(Items.MAGIC_SHORTBOW)
+        assertNull(DuelArenaRules.equipRefusal(a, Items.MAGIC_SHORTBOW))
+        assertTrue(DuelArenaRules.slotsToClear(match, a).isEmpty())
+        match.lockedSlots.add(DuelEquipLock.values().first { it.slot == EquipmentType.SHIELD })
+        assertNotNull(DuelArenaRules.equipRefusal(a, Items.MAGIC_SHORTBOW))
+        assertNull(DuelArenaRules.equipRefusal(a, Items.ABYSSAL_WHIP))
+        assertEquals(listOf(EquipmentType.WEAPON.id), DuelArenaRules.slotsToClear(match, a))
+        a.equipment[EquipmentType.WEAPON.id] = Item(Items.ABYSSAL_WHIP)
+        assertTrue(DuelArenaRules.slotsToClear(match, a).isEmpty())
+        listOf(Items.MAGIC_SHORTBOW, Items.ABYSSAL_WHIP).forEach { DEFINITIONS.get(ItemDef::class.java, it).apply { equipSlot = -1; equipType = 0 } }
+    }
+
+    @Test
+    fun `a duel nobody can win is not accepted`() {
+        val weapon = DuelEquipLock.values().first { it.slot == EquipmentType.WEAPON }
+        val none = "You have to be able to use atleast one combat style in a duel."
+        val (bare, a, _) = fight(DuelRule.ENABLE_SUMMONING, DuelRule.NO_MELEE, DuelRule.NO_MAGIC)
+        assertNull(DuelArenaRules.acceptRefusal(bare, a))
+        bare.lockedSlots.add(weapon)
+        assertEquals(none, DuelArenaRules.acceptRefusal(bare, a))
+
+        val (funny, c, _) = fight(DuelRule.ENABLE_SUMMONING, DuelRule.FUN_WEAPONS)
+        assertTrue(DuelArenaRules.acceptRefusal(funny, c)!!.startsWith("You need a fun weapon"))
+        c.inventory.add(DuelArenaRules.FUN_WEAPON)
+        assertNull(DuelArenaRules.acceptRefusal(funny, c))
+        funny.lockedSlots.add(weapon)
+        assertNotNull(DuelArenaRules.acceptRefusal(funny, c))
+    }
+
+    @Test
+    fun `locked ammunition also locks the quiver`() {
+        val (match, a, _) = fight()
+        assertEquals(false, DuelArenaRules.ammoLocked(a))
+        match.lockedSlots.add(DuelEquipLock.AMMO)
+        assertTrue(DuelArenaRules.ammoLocked(a))
+        assertEquals(false, DuelArenaRules.ammoLocked(player("free")))
     }
 
     companion object {

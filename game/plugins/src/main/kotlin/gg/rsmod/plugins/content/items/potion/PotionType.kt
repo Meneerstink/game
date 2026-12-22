@@ -510,6 +510,17 @@ enum class PotionType(
 
     abstract fun apply(p: Player)
 
+    /** Whether [apply] gives hitpoints back (the brews, beers, wine and the OSRS mixes that heal). */
+    val heals: Boolean
+        get() =
+            Skills.CONSTITUTION in alteredSkills ||
+                when (this) {
+                    STAMINA_MIX, ANCIENT_MIX, ARMADYL_BREW, SNOWY_KNIGHT_MIX, SUNLIGHT_MOTH_MIX,
+                    EXTENDED_ANTIFIRE_MIX, SUPER_ANTIFIRE_MIX, EXTENDED_SUPER_ANTIFIRE_MIX,
+                    -> true
+                    else -> false
+                }
+
     /** Pre-drink gate; a refusal consumes nothing (Novite 667 `Effects.canDrink`). */
     open fun canDrink(p: Player): Boolean = true
 

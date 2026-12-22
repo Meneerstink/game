@@ -45,6 +45,12 @@ fun consume(player: Player, food: Consumable, name: String) {
     if (player.timers.has(clock)) return
     val restriction = if (food.drink) gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK else gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.EAT
     if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(player, restriction)) return
+    // A drink that heals (wine, tea, the chalice 197) is food for a rule against healing.
+    if (food.drink && (food.healMax > 0 || food.id == GeDrinks.CHALICE) &&
+        gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.EAT)
+    ) {
+        return
+    }
     val slot = player.getInteractingSlot()
     if (player.inventory[slot]?.id != food.id || world.definitions.get(ItemDef::class.java, food.id).noted) return
     if (!player.inventory.remove(food.id, 1, beginSlot = slot).hasSucceeded()) return

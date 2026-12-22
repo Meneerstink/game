@@ -178,7 +178,8 @@ fun returnStakes(match: DuelArenaMatch) {
 fun startDuel(match: DuelArenaMatch) {
     val participants = listOf(match.challenger, match.opponent)
     for (participant in participants) {
-        val refusal = DuelArenaRules.startRefusal(participant) ?: continue
+        // The rules are checked again: a familiar summoned or gear put on after accepting them must not slip into the arena.
+        val refusal = DuelArenaRules.startRefusal(participant) ?: DuelArenaRules.acceptRefusal(match, participant) ?: continue
         participant.message(refusal)
         match.other(participant).message("<col=ff0000>The duel could not start: your opponent can't enter the arena right now.")
         cancelDuel(match)
@@ -199,12 +200,15 @@ fun startDuel(match: DuelArenaMatch) {
     match.arenaTile = centre
     val (first, second) = DuelArenaRules.battleTiles(match, centre)
     for (participant in participants) {
-        for (lock in match.lockedSlots) {
-            val existing = participant.equipment[lock.slot.id] ?: continue
-            participant.equipment[lock.slot.id] = null
+        for (slot in DuelArenaRules.slotsToClear(match, participant)) {
+            val existing = participant.equipment[slot] ?: continue
+            participant.equipment[slot] = null
             // Back with its attributes, and onto the floor rather than lost if the pack filled up since accepting.
             gg.rsmod.plugins.api.ext.giveOrDrop(participant, existing)
+            // The normal take-off hooks: autocast of a removed staff off, a skillcape's boost gone.
+            gg.rsmod.game.action.EquipAction.onItemUnequip(participant, existing.id, slot)
         }
+        DuelRestore.atStart(participant)
     }
     match.challenger.moveTo(first)
     match.opponent.moveTo(second)
@@ -243,7 +247,10 @@ fun endDuel(match: DuelArenaMatch, winner: Player, loser: Player) {
     DuelArenaRules.payout(match, winner)
     winner.message(DuelArenaRules.wonMessage(loser))
     loser.message(DuelArenaRules.lostMessage(winner))
-    listOf(winner, loser).forEach { DuelArenaRules.onFightEnd(it) }
+    listOf(winner, loser).forEach {
+        DuelArenaRules.onFightEnd(it)
+        DuelRestore.atEnd(it)
+    }
     winner.moveTo(DuelArenaLocations.LOBBY.random())
     loser.moveTo(DuelArenaLocations.LOBBY.random())
     match.clear()
@@ -256,6 +263,7 @@ fun drawDuel(match: DuelArenaMatch) {
     listOf(match.challenger, match.opponent).forEach {
         it.message("The duel has ended in a draw. Your stake has been returned.")
         DuelArenaRules.onFightEnd(it)
+        DuelRestore.atEnd(it)
         it.moveTo(DuelArenaLocations.LOBBY.random())
     }
     match.clear()
@@ -390,6 +398,8 @@ fun acceptRules(player: Player) {
     match.setAccepted(player, true)
     if (match.bothAccepted()) {
         DuelArenaInterfaces.openConfirmation(match)
+        // Near-Reality Duel.java: both are warned before the last accept.
+        if (DuelArenaRules.isLocked(gg.rsmod.plugins.api.EquipmentType.SHIELD, match)) challengerAndOpponentMessage(match, DuelArenaRules.TWO_HANDED_WARNING)
     } else {
         listOf(match.challenger, match.opponent).forEach { DuelArenaInterfaces.refreshStatus(match, it) }
     }

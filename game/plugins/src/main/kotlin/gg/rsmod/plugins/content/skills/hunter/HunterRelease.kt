@@ -5,6 +5,8 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
+import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 
 /** OSRS Wiki Black warlock (item), Red chinchompa + talk page; Void Butterfly.kt visuals. */
 object HunterRelease {
@@ -24,6 +26,9 @@ object HunterRelease {
         val butterfly = butterflies[held.id]
         if (butterfly != null) {
             if (amount != 1) return false
+            // A released butterfly boosts or heals like a potion, so it falls under the same activity rules (Duel Arena).
+            val actions = listOfNotNull(RestrictedAction.DRINK, RestrictedAction.EAT.takeIf { butterfly.first == Skills.CONSTITUTION })
+            if (ActivityRestrictions.refuse(player, actions)) return false
             // Same slot replacement also works when the inventory is full; no item can be lost.
             player.inventory[slot] = Item(Items.BUTTERFLY_JAR)
             if (butterfly.first == Skills.CONSTITUTION) {

@@ -11,6 +11,8 @@ import gg.rsmod.plugins.content.mechanics.run.RunEnergy
  * OSRS Wiki per-item sources and source conflicts: docs/N11-bundle-5.md.
  */
 object GeDrinks {
+    const val CHALICE = 197
+
     private val melee = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
 
     /** Only real, unnoted keg ids; consecutive even ids are notes. Index follows the brewing table. */
@@ -79,7 +81,7 @@ object GeDrinks {
             7730, 7731 -> boost(p, Skills.CONSTRUCTION, 1)
             7733, 7734 -> boost(p, Skills.CONSTRUCTION, 2)
             7736, 7737 -> boost(p, Skills.CONSTRUCTION, 3)
-            197 -> chalice(p, p.world.random(0..31))
+            CHALICE -> chalice(p, p.world.random(0..31))
             else -> return false
         }
         return true

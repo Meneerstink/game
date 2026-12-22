@@ -94,13 +94,20 @@ object DragonfireBlast {
         charges: Int,
         target: Pawn?,
     ): String? =
-        when {
+        activityRefusal(player) ?: when {
             charges <= 0 -> NO_CHARGES
             player.timers.has(COOLDOWN) -> RECHARGING
             target == null || target.isDead() || !Combat.canEngage(player, target) -> NOT_IN_COMBAT
             Combat.tileDistance(player, target) > RANGE -> TOO_FAR
             else -> null
         }
+
+    /** The blast is a magical special attack: an activity without magic or without specials (Duel Arena) forbids it. */
+    private fun activityRefusal(player: Player): String? =
+        listOf(
+            gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPECIAL_ATTACK,
+            gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPELL,
+        ).firstNotNullOfOrNull { gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refusal(player, it) }
 
     /** The worn shield's Activate: spends one charge and fires at the player's current combat target. */
     fun activate(player: Player) {
