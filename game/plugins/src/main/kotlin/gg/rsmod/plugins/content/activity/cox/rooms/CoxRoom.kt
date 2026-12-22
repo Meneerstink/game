@@ -478,7 +478,7 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
             if (tick < f.busyUntil) continue
             val target = nearest(npc) ?: continue
             val inReach = if (f.range <= 1) meleeReach(npc, target.tile) else distance(target.tile, npc) <= f.range &&
-                world.collision.raycast(npc.tile, target.tile, projectile = true)
+                world.collision.raycast(npc.tile, npc.getSize(), npc.getSize(), target.tile, 1, 1, projectile = true)
             if (!inReach) { if (f.range <= 1) chase(npc, target.tile) else npc.walkTo(target.tile); continue }
             npc.stopMovement()
             npc.facePawn(target)

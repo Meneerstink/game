@@ -121,64 +121,97 @@ class CollisionManager(
         return true
     }
 
-    /**
-     * Casts a line using Bresenham's Line Algorithm with point A [start] and
-     * point B [target] being its two points and makes sure that there's no
-     * collision flag that can block movement from and to both points.
-     *
-     * @param projectile
-     * Projectiles have a higher tolerance for certain objects when the object's
-     * metadata explicitly allows them to.
-     */
+    /** The line between two single tiles; see the sized [raycast]. */
     fun raycast(
         start: Tile,
         target: Tile,
         projectile: Boolean,
+    ): Boolean = raycast(start, 1, 1, target, 1, 1, projectile)
+
+    /**
+     * The OSRS line of sight ([projectile]) or line of walk between two bodies, given by their south-west tiles and sizes. Port of
+     * rsmod2 LineValidator.rayCast (PATHING-REST 06, 22-12): the line runs between the nearest tiles of both bodies with a fixed
+     * 16.16 slope along the longer axis, and each crossed x and z edge is tested on the tile being entered. The old Bresenham line
+     * took diagonal steps and needed both corner tiles free, and it started at the south-west tile of a large npc.
+     *
+     * Sight ignores solid scenery on the target's own tile (not a wall in front of it) and is refused from inside solid scenery. The
+     * latter only for a single-tile source: the edge tiles of large bosses overlap scenery in places of this cache's map.
+     */
+    fun raycast(
+        start: Tile,
+        startWidth: Int,
+        startLength: Int,
+        target: Tile,
+        targetWidth: Int,
+        targetLength: Int,
+        projectile: Boolean,
     ): Boolean {
         check(start.height == target.height) { "Tiles must be on the same height level." }
 
-        var x0 = start.x
-        var y0 = start.z
-        val x1 = target.x
-        val y1 = target.z
         val height = start.height
+        val startX = nearest(start.x, target.x, startWidth)
+        val startZ = nearest(start.z, target.z, startLength)
+        val endX = nearest(target.x, start.x, targetWidth)
+        val endZ = nearest(target.z, start.z, targetLength)
+        if (startX == endX && startZ == endZ) return true
+        if (projectile && startWidth <= 1 && startLength <= 1 && isSolid(Tile(startX, startZ, height))) return false
 
-        val dx = Math.abs(x1 - x0)
-        val dy = Math.abs(y1 - y0)
+        val deltaX = endX - startX
+        val deltaZ = endZ - startZ
+        // The side of the entered tile that the line crosses.
+        val sideX = if (deltaX >= 0) Direction.WEST else Direction.EAST
+        val sideZ = if (deltaZ >= 0) Direction.SOUTH else Direction.NORTH
 
-        val sx = if (x0 < x1) 1 else -1
-        val sy = if (y0 < y1) 1 else -1
-
-        var err = dx - dy
-        var err2: Int
-
-        var prev = Tile(x0, y0, height)
-
-        while (x0 != x1 || y0 != y1) {
-            err2 = err shl 1
-
-            if (err2 > -dy) {
-                err -= dy
-                x0 += sx
-            }
-
-            if (err2 < dx) {
-                err += dx
-                y0 += sy
-            }
-
-            val next = Tile(x0, y0, height)
-            val dir = Direction.between(prev, next)
-            if (!canTraverse(prev, dir, projectile, water = false) ||
-                !canTraverse(next, dir.getOpposite(), projectile, water = false)
-            ) {
-                return false
-            }
-            prev = next
+        fun blocked(x: Int, z: Int, side: Direction): Boolean {
+            val tile = Tile(x, z, height)
+            if (!isBlocked(tile, side, projectile)) return false
+            return !(projectile && x == endX && z == endZ && isSolid(tile))
         }
 
+        if (Math.abs(deltaX) > Math.abs(deltaZ)) {
+            val step = if (deltaX >= 0) 1 else -1
+            var scaledZ = (startZ shl 16) + HALF_TILE + if (deltaZ >= 0) 0 else -1
+            val tangent = (deltaZ shl 16) / Math.abs(deltaX)
+            var x = startX
+            while (x != endX) {
+                x += step
+                val z = scaledZ ushr 16
+                if (blocked(x, z, sideX)) return false
+                scaledZ += tangent
+                val nextZ = scaledZ ushr 16
+                if (nextZ != z && blocked(x, nextZ, sideZ)) return false
+            }
+        } else {
+            val step = if (deltaZ >= 0) 1 else -1
+            var scaledX = (startX shl 16) + HALF_TILE + if (deltaX >= 0) 0 else -1
+            val tangent = (deltaX shl 16) / Math.abs(deltaZ)
+            var z = startZ
+            while (z != endZ) {
+                z += step
+                val x = scaledX ushr 16
+                if (blocked(x, z, sideZ)) return false
+                scaledX += tangent
+                val nextX = scaledX ushr 16
+                if (nextX != x && blocked(nextX, z, sideX)) return false
+            }
+        }
         return true
     }
+
+    /** Solid scenery that stops projectiles: it closes all four sides of its tile (CollisionUpdate). */
+    private fun isSolid(tile: Tile): Boolean = Direction.NESW.all { isBlocked(tile, it, projectile = true) }
+
+    /** The coordinate of a body ([a], [size]) closest to [b] on one axis. */
+    private fun nearest(
+        a: Int,
+        b: Int,
+        size: Int,
+    ): Int =
+        when {
+            a >= b -> a
+            a + maxOf(1, size) - 1 <= b -> a + maxOf(1, size) - 1
+            else -> b
+        }
 
     /**
      * Gets the shortest path using Bresenham's Line Algorithm from [start] to [target],
@@ -314,6 +347,7 @@ class CollisionManager(
     }
 
     companion object {
+        private const val HALF_TILE = 1 shl 15
         const val BLOCKED_TILE = 0x1
         const val BRIDGE_TILE = 0x2
         const val UNKNOWN_TILE = 0x3

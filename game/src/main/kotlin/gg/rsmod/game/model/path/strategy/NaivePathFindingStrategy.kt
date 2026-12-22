@@ -77,7 +77,7 @@ class NaivePathFindingStrategy(
             val dx = maxOf(0, end.x - (tile.x + size - 1), tile.x - (end.x + targetSize - 1))
             val dz = maxOf(0, end.z - (tile.z + size - 1), tile.z - (end.z + targetSize - 1))
             val edge = maxOf(dx, dz)
-            return edge in 1..radius && collision.raycast(tile, end, request.projectilePath)
+            return edge in 1..radius && collision.raycast(tile, size, size, end, targetSize, targetSize, request.projectilePath)
         }
         if (!arrived(tile, size, end, targetSize, interaction)) return false
         if (interaction && radius == 1 && !request.projectilePath) {

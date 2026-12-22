@@ -36,7 +36,8 @@ enum class CollisionFlag(
     PROJECTILE_WEST(16),
     ;
 
-    fun getBitAsShort(): Short = (1 shl bit).toShort()
+    /** Bits 1..16 fill the 16 places of the matrix; `1 shl 16` fell off the end, so PROJECTILE_WEST was never stored (22-12). */
+    fun getBitAsShort(): Short = (1 shl (bit - 1)).toShort()
 
     companion object {
         val values = enumValues<CollisionFlag>()
