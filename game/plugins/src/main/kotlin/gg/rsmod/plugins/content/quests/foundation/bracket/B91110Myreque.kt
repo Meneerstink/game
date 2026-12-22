@@ -30,7 +30,7 @@ import gg.rsmod.plugins.content.quests.red
 // ONTGR built: fairy ring DLS needs In Search of the Myreque (FairyRings.questLock); Burgh de Rott bank + store open after the Gadderanks
 // step (BurghDeRottAmenities). Not built: the furnace (not on this map), Meiyerditch shortcut doors, Temple Trekking (dossier BRACKET-QUESTS). Tiles: Void donor spawns; Vanstrom Klause (no donor tile) stands in the Hair of the Dog.
 
-private val VANSTROM_POST = Tile(3496, 3492, 0)
+private val VANSTROM_POST = Tile(3503, 3477, 0)
 private val CYREG_POST = Tile(3522, 3284, 0)
 private val CURPILE_POST = Tile(3508, 3440, 0)
 private val HIDEOUT_VELIAF = Tile(3494, 9628, 0)
@@ -45,7 +45,7 @@ private val JUVINATE_FIGHT = IVAN_POST // the unit test demands fight tile == st
 private val RAL_POST = Tile(3602, 3209, 0)
 private val SAFALAAN_POST = Tile(3589, 3335, 0)
 private val LOOKOUT = Tile(3593, 3340, 0)
-private val SARIUS_POST = Tile(3590, 3337, 0)
+private val SARIUS_POST = Tile(3575, 3331, 0)
 private val ROALD_POST = Tile(3220, 3471, 0)
 
 object InSearchOfTheMyreque : ShortQuest(

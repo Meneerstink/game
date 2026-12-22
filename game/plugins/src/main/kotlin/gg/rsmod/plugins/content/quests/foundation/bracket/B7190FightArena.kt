@@ -29,7 +29,7 @@ import gg.rsmod.plugins.content.quests.red
 // drinking -> 7526 'Steal-keys' asleep -> 7527 keys gone), the cell keys on Jeremy's Prison door 80. Deel B (the arena cutscene)
 // still uses the QuestFight chain. Four steps as before (completedValue 5), so saves keep their stage.
 
-private val SERVIL_POST = Tile(2575, 3205, 0)
+private val SERVIL_POST = Tile(2566, 3199, 0)
 private val JEREMY_POST = Tile(2616, 3167, 0) // in his cell, behind Prison door 80 (667 cache spawn of multi-npc 265)
 private val ARENA = Tile(2608, 3163, 0)
 

@@ -113,8 +113,12 @@ object QuestStatus {
         // DMM-ARMAGEDDON D7: the short quests of every reached bracket (idempotent).
         QuestBrackets.ensure(player)
         sync(player)
+        // QUEST-LAMP: an account with an open choice gets its lamp once, also when it reached the bracket before the lamps existed.
+        val lamps = gg.rsmod.plugins.content.quests.foundation.StorylineLamps
+        lamps.trim(player)
+        if (lamps.giveNew(player) > 0) player.message("You receive a Quest lamp for every storyline you can still choose.")
         QuestBrackets.openChoices(player).firstOrNull()?.let {
-            player.message("<col=ef1020>You can still unlock a storyline of the ${it.bracket.label} bracket: click the bracket in your quest list.</col>")
+            player.message("<col=ef1020>You can still unlock a storyline of the ${it.bracket.label} bracket: rub a Quest lamp or click the bracket in your quest list.</col>")
         }
         // N501: a finished Desert Treasure II without the Ring of shadows anywhere gets it once.
         gg.rsmod.plugins.content.quests.foundation.RingOfShadowsReclaim.onLogin(player)

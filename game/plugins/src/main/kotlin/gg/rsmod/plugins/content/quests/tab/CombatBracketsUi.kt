@@ -159,6 +159,7 @@ object CombatBracketsUi {
                 all -> "<col=$GREEN>All unlocked</col>"
                 !open -> "<col=$LATER>Later</col>"
                 chosen != null -> "<col=$GREEN>Chosen</col>"
+                step.options.indices.all { QuestBrackets.hasStoryline(player, bracket, it + 1) } -> "<col=$GREEN>All unlocked</col>"
                 else -> "<col=$YELLOW>Click 1 to choose</col>"
             },
         )
@@ -170,6 +171,7 @@ object CombatBracketsUi {
                     all -> GREEN to "<col=$GREEN>Unlocked - $n quests</col>"
                     !open -> DIM to "<col=$LATER>${questLine(world, s.quests)}</col>"
                     chosen == k + 1 -> GREEN to "<col=$GREEN>Chosen - $n quests unlocked</col>"
+                    QuestBrackets.hasStoryline(player, bracket, k + 1) -> GREEN to "<col=$GREEN>Unlocked - $n quests</col>"
                     chosen != null -> RED to "<col=$RED>Not chosen - quest these $n yourself</col>"
                     else -> "ff981f" to "<col=$SUB>${questLine(world, s.quests)}</col>"
                 }
@@ -198,6 +200,7 @@ object CombatBracketsUi {
             !QuestBrackets.applies(player) -> { player.message("Every quest is already unlocked on your account."); return }
             !reached(player, bracket) -> { player.message("You need combat level ${bracket.levels.first} for the ${label(bracket)} bracket."); return }
             QuestBrackets.chosenOption(player, bracket) != null -> { player.message("You already chose your storyline for the ${label(bracket)} bracket."); return }
+            QuestBrackets.hasStoryline(player, bracket, option) -> { player.message("You have already completed this storyline."); return }
         }
         val name = storylineName(storyline)
         // A STANDARD queue waits while a modal window is open (test 20-11: the question never showed), so the window closes for the

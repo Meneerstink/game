@@ -23,15 +23,16 @@ import gg.rsmod.plugins.content.quests.red
 //    Catspeak amulet. ONTGR not built: the magic carpet rides to Sophanem/Menaphos (no carpet system on this server).
 //  - Contact!: Prince Ali Rescue + Icthlarin's Little Helper; a level 191 Giant scarab; 1 QP, 7,000 Thieving XP, a 2 x 7,000 combat
 //    lamp, the Keris. ONTGR: the Keris is only obtained here (the quest reward); Sophanem's shops are not gated.
-// Positions: Void donor spawns (wanderer 3315,2849 / sphinx / embalmer / jex); the High Priest (no donor tile) stands next to the Sphinx.
+// Positions: Void donor spawns (wanderer 3315,2849 / sphinx / embalmer / jex); the High Priest on his OSRS tile in the Great Temple. Maisa:
+// OSRS 3218,9246 is across the chasm, so she stands on the player's side of it, by Kaleef (ladder: object-teleports/batch-24.json).
 
 private val WANDERER_POST = Tile(3315, 2849, 0)
 private val SPHINX_POST = Tile(3298, 2787, 0)
-private val HIGH_PRIEST_POST = Tile(3296, 2790, 0)
+private val HIGH_PRIEST_POST = Tile(3281, 2770, 0)
 private val EMBALMER_POST = Tile(3282, 2766, 0)
 private val PRIEST_FIGHT = Tile(3305, 2796, 0)
 private val JEX_POST = Tile(3302, 2801, 0)
-private val MAISA_POST = Tile(3299, 2794, 0)
+private val MAISA_POST = Tile(3222, 9248, 0)
 private val OSMAN_POST = Tile(3286, 3180, 0)
 private val SCARAB_FIGHT = Tile(3306, 2806, 0)
 
@@ -201,7 +202,7 @@ object Contact : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.MAISA,
-                journal = listOf("I should find ${red("Maisa")} in the dungeon below Sophanem."),
+                journal = listOf("I should find ${red("Maisa")} in the dungeon below Sophanem:", "down the ladder in the temple, then west."),
                 done = listOf("Maisa told me to bring Osman."),
                 place = "the dungeon below Sophanem",
                 location = MAISA_POST,

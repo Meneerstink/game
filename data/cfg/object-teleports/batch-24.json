@@ -1,0 +1,9 @@
+{
+ "provenance": "QUESTLAMP-2212 (owner 22-12-2026 'alle npcs moeten op hun osrs plek'): the ladders to Mudknuckles and Maisa, both sides cache locs of this 667 map (tools/cache667/maplocs.py), landings next to the counterpart ladder.",
+ "teleports": [
+  {"id": 12389, "name": "goblin_kitchen_ladder_down", "option": "Climb-Down", "tile": {"x": 2960, "z": 3507, "height": 0}, "to": {"x": 2981, "z": 9875, "height": 0}, "source": "OSRS Wiki 'Freeing the Goblin generals': the ladder south of the generals leads to the kitchen"},
+  {"id": 12391, "name": "goblin_kitchen_ladder_up", "option": "Climb-up", "tile": {"x": 2981, "z": 9876, "height": 0}, "to": {"x": 2960, "z": 3506, "height": 0}, "source": "counterpart of 12389"},
+  {"id": 20275, "name": "sophanem_dungeon_ladder_down", "option": "Climb-down", "tile": {"x": 3315, "z": 2797, "height": 0}, "to": {"x": 3256, "z": 9226, "height": 0}, "source": "OSRS Wiki 'Contact!': ladder in the temple; lands at Kaleef's passage, the trap maze on plane 2 is not built"},
+  {"id": 20286, "name": "sophanem_dungeon_ladder_up", "option": "Climb-up", "tile": {"x": 3257, "z": 9225, "height": 0}, "to": {"x": 3315, "z": 2796, "height": 0}, "source": "counterpart of 20275"}
+ ]
+}

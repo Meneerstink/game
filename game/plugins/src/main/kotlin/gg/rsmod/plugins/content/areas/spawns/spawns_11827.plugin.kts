@@ -96,8 +96,8 @@ spawn_npc(npc = Npcs.GUARD, x = 3006, z = 3323, height = 0, walkRadius = 5, dire
 spawn_npc(npc = Npcs.GUARD, x = 3007, z = 3323, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Guard
 spawn_npc(
     npc = Npcs.MALIGNIUS_MORTIFER,
-    x = 3001,
-    z = 3267,
+    x = 2991,
+    z = 3269,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,

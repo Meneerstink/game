@@ -110,6 +110,7 @@ class NewPlayerFoundationTests {
             every { player.inventory } returns inventory
             every { player.bank } returns bank
             every { player.equipment } returns equipment
+            every { player.containers } returns hashMapOf(INVENTORY_KEY to inventory, BANK_KEY to bank, EQUIPMENT_KEY to equipment)
             every { player.addXp(any(), any(), any(), any()) } answers {
                 xpCalls++
                 val skill = firstArg<Int>()
@@ -255,6 +256,157 @@ class NewPlayerFoundationTests {
     private fun levelTo(account: Account, level: Int) {
         account.level = level
         gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.onCombatLevelRaised(account.player)?.let { QuestBrackets.onBracketReached(account.player) }
+    }
+
+    // ------------------------------------------------------------------------ QUEST-LAMP (owner 22-12)
+
+    private val brackets = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets
+    private val b51 = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B51_70
+    private val b71 = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B71_90
+
+    private fun held(account: Account, item: Int) = account.inventory.getItemCount(item) + account.bank.getItemCount(item)
+
+    private fun lampAccount(level: Int): Account {
+        val account = Account(isNew = true, cohort = null)
+        brackets.recordAtLogin(account.player)
+        levelTo(account, level)
+        return account
+    }
+
+    @Test
+    fun `a new bracket gives one lamp, a choice uses it up and a destroyed lamp only comes back at the tutor`() {
+        val account = lampAccount(60)
+        val player = account.player
+        assertEquals(1, held(account, Items.QUEST_LAMP))
+        assertEquals(0, StorylineLamps.giveNew(player), "a login gives no second lamp")
+        account.inventory.remove(Items.QUEST_LAMP)
+        assertEquals(0, StorylineLamps.giveNew(player), "a destroyed lamp does not come back by itself")
+        assertEquals(1, StorylineLamps.giveMissing(player))
+        assertEquals(0, StorylineLamps.giveMissing(player))
+        // The Combat Brackets choice makes the same unlock and takes the lamp.
+        assertEquals(QuestBrackets.Result.CHOSEN, QuestBrackets.choose(player, b51, 1))
+        assertEquals(0, held(account, Items.QUEST_LAMP))
+        // Two brackets at once with a full inventory: both lamps are in the bank.
+        account.inventory.rawItems.indices.forEach { account.inventory[it] = gg.rsmod.game.model.item.Item(Items.SHADOW_SWORD) }
+        levelTo(account, 100)
+        assertEquals(2, account.bank.getItemCount(Items.QUEST_LAMP))
+        assertEquals(0, account.inventory.getItemCount(Items.QUEST_LAMP))
+    }
+
+    @Test
+    fun `an account from before the lamps gets one at login and an older account never does`() {
+        val account = Account(isNew = true, cohort = null, combatLevel = 60)
+        brackets.recordAtLogin(account.player)
+        assertEquals(1, StorylineLamps.giveNew(account.player))
+        val old = Account(isNew = false, combatLevel = 126)
+        assertEquals(0, StorylineLamps.giveNew(old.player))
+        assertTrue(TutorQuestItems.waiting(old.player).isEmpty())
+        assertFalse(StorylineLamps.forSale(old.player, StorylineLamps.Lamp.ELF))
+    }
+
+    @Test
+    fun `a bought lamp unlocks its own storyline next to the free choice`() {
+        val account = lampAccount(60)
+        val player = account.player
+        val store = gg.rsmod.plugins.content.mechanics.deadman.SigilStore
+        val points = gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Currency.DEADMAN.attr
+        val elf = StorylineLamps.Lamp.ELF
+        account.attributes[points] = elf.price - 1
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.NOT_ENOUGH_POINTS, store.buy(player, elf))
+        account.attributes[points] = 20_000
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.NOT_REACHED, store.buy(player, StorylineLamps.Lamp.GNOME))
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OK, store.buy(player, elf))
+        assertEquals(20_000 - elf.price, account.attributes[points])
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OUT_OF_STOCK, store.buy(player, elf), "its lamp is still in the bag")
+        assertFalse(done(account, "Roving Elves"))
+        assertEquals(QuestBrackets.Result.CHOSEN, StorylineLamps.rub(player, elf))
+        assertEquals(0, held(account, elf.itemId))
+        assertTrue(done(account, "Roving Elves"))
+        assertFalse(done(account, "The Fremennik Isles"))
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OUT_OF_STOCK, store.buy(player, elf))
+        assertEquals(20_000 - elf.price, account.attributes[points])
+        // The free choice is still there, for the other storyline only.
+        assertEquals(1, held(account, Items.QUEST_LAMP))
+        assertEquals(QuestBrackets.Result.ALREADY_UNLOCKED, QuestBrackets.choose(player, b51, 2))
+        assertEquals(QuestBrackets.Result.CHOSEN, QuestBrackets.choose(player, b51, 1))
+        assertTrue(done(account, "The Fremennik Isles"))
+        assertTrue(done(account, "Roving Elves"))
+        // Both storylines of a bracket bought: nothing left to choose, so its lamp goes too.
+        levelTo(account, 80)
+        assertEquals(1, held(account, Items.QUEST_LAMP))
+        for (lamp in listOf(StorylineLamps.Lamp.GNOME, StorylineLamps.Lamp.MAHJARRAT_1)) {
+            assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OK, store.buy(player, lamp))
+            assertEquals(QuestBrackets.Result.CHOSEN, StorylineLamps.rub(player, lamp))
+        }
+        assertTrue(QuestBrackets.openChoices(player).none { it.bracket == b71 })
+        assertEquals(0, held(account, Items.QUEST_LAMP))
+        assertEquals(0.0, account.skills.getCurrentXp(Skills.SLAYER), "no quest experience")
+    }
+
+    @Test
+    fun `the tutors hand over lost quest items again but Iban's staff and the crystal weapons once`() {
+        val account = lampAccount(60)
+        val player = account.player
+        val first = TutorQuestItems.claim(player).map { it.item }
+        assertTrue(Items.GHOSTSPEAK_AMULET in first && Items.MAGIC_SECATEURS in first)
+        assertFalse(Items.IBANS_STAFF in first)
+        assertTrue(TutorQuestItems.claim(player).isEmpty())
+        account.inventory.remove(Items.GHOSTSPEAK_AMULET)
+        assertEquals(listOf(Items.GHOSTSPEAK_AMULET), TutorQuestItems.claim(player).map { it.item })
+        QuestBrackets.choose(player, b51, 2)
+        val elf = listOf(Items.IBANS_STAFF, Items.CRYSTAL_BOW_OSRS, Items.CRYSTAL_SHIELD_FULL)
+        assertEquals(elf, TutorQuestItems.claim(player).map { it.item })
+        elf.forEach { account.inventory.remove(it); account.bank.remove(it) }
+        assertTrue(TutorQuestItems.claim(player).isEmpty(), "only once")
+        // What comes back for free pays a PvP killer nothing; a one-time item and an old account's own item still do.
+        assertTrue(TutorQuestItems.freeAgain(player, Items.GHOSTSPEAK_AMULET))
+        assertFalse(TutorQuestItems.freeAgain(player, Items.KERIS), "Contact! is not unlocked yet")
+        assertFalse(TutorQuestItems.freeAgain(player, Items.CRYSTAL_SHIELD_FULL))
+        assertFalse(TutorQuestItems.freeAgain(Account(isNew = false, combatLevel = 126).player, Items.GHOSTSPEAK_AMULET))
+    }
+
+    @Test
+    fun `every quest item reclaim has a real quest and Ilfeen's price falls to a fifth`() {
+        val names = FoundationQuests.SHORT.map { it.name }.toSet()
+        QuestItemReclaim.OFFERS.forEach { offer ->
+            kotlin.test.assertTrue(offer.quest in names || gg.rsmod.plugins.content.quests.foundation.TutorQuestItems.CLAIMS.any { it.quest == offer.quest }, offer.quest)
+            kotlin.test.assertTrue(TutorQuestItems.CLAIMS.any { it.item == offer.item }, "tutors also hold ${offer.item}")
+        }
+        val ilfeen = gg.rsmod.plugins.content.items.osrs.IlfeenEnchanting
+        kotlin.test.assertEquals(listOf(900_000, 720_000, 540_000, 360_000, 180_000, 180_000), (0..5).map(ilfeen::bowPrice))
+        kotlin.test.assertEquals(listOf(750_000, 600_000, 450_000, 300_000, 150_000, 150_000), (0..5).map(ilfeen::shieldPrice))
+    }
+
+    @Test
+    fun `the tutors are no supply of tradeable items and every lamp is a real untradeable item`() {
+        val names = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.map { it.name }.toSet()
+        TutorQuestItems.CLAIMS.forEach { claim ->
+            assertTrue(claim.quest in names, claim.quest)
+            assertTrue(QuestBrackets.slot(claim.quest) in QuestBrackets.PHOTO_SLOTS, "${claim.quest} is never unlocked by a bracket")
+            assertTrue(claim.once || claim.item !in TRADEABLE, "item ${claim.item} can be traded, so it must be a one-time claim")
+        }
+        assertEquals(TutorQuestItems.CLAIMS.size, TutorQuestItems.CLAIMS.map { it.key }.toSet().size)
+        (StorylineLamps.Lamp.values().map { it.itemId } + Items.QUEST_LAMP).forEach { id ->
+            assertFalse(id in TRADEABLE, "lamp $id")
+            val menu = DEFINITIONS.get(ItemDef::class.java, id).inventoryMenu.toList()
+            assertTrue("Rub" in menu && "Destroy" in menu, "lamp $id: $menu")
+        }
+        assertEquals("Mahjarrat 1 quest lamp", StorylineLamps.Lamp.MAHJARRAT_1.label)
+        assertEquals(QuestBrackets.STEPS.flatMap { it.options }.map { it.label }.toSet(), StorylineLamps.MENU.keys)
+        assertEquals(8, StorylineLamps.Lamp.values().map { it.storyline }.toSet().size)
+        StorylineLamps.Lamp.values().forEach { assertEquals(it.label, DEFINITIONS.get(ItemDef::class.java, it.itemId).name) }
+    }
+
+    /** Ids items.yml calls tradeable. */
+    private val TRADEABLE: Set<Int> by lazy {
+        var id = -1
+        val out = HashSet<Int>()
+        val yml = listOf(Paths.get("..", "..", "data", "cfg", "items.yml"), Paths.get("data", "cfg", "items.yml"), Paths.get("..", "data", "cfg", "items.yml")).first { it.toFile().isFile }
+        yml.toFile().forEachLine {
+            if (it.startsWith("- id: ")) id = it.removePrefix("- id: ").trim().toInt()
+            if (it.trim() == "tradeable: true") out += id
+        }
+        out
     }
 
     /** Owner 20-11-2026 "precies de foto": an account made today gets the quests of the photo per combat bracket. */

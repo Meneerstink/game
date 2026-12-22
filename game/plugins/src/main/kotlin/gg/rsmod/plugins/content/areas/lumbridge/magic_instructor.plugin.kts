@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.lumbridge
 
+import gg.rsmod.plugins.content.quests.foundation.TutorQuestItems
 import gg.rsmod.plugins.content.quests.getCurrentStage
 import gg.rsmod.plugins.content.quests.impl.RuneMysteries
 
@@ -15,7 +16,8 @@ on_npc_option(npc = Npcs.MAGIC_INSTRUCTOR, option = "talk-to") {
 }
 
 suspend fun mainChat(it: QueueTask) {
-    when (it.options("Tell me about magic combat please.", "How do I make runes?", "Goodbye.")) {
+    when (it.options("Tell me about magic combat please.", "How do I make runes?", TutorQuestItems.OPTION, "Goodbye.")) {
+        THIRD_OPTION -> TutorQuestItems.talk(it)
         FIRST_OPTION -> {
             it.chatPlayer("Tell me about magic combat please.")
             it.chatNpc(
@@ -104,7 +106,7 @@ suspend fun mainChat(it: QueueTask) {
             it.terminateAction
             it.player.queue { mainChat(this) }
         }
-        THIRD_OPTION -> {
+        FOURTH_OPTION -> {
             it.chatPlayer("Goodbye.")
         }
     }

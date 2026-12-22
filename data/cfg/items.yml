@@ -318088,3 +318088,57 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 26165
+  name: "Quest lamp"
+  examine: "I wonder what happens if I rub it..."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26166
+  name: "Fremennik quest lamp"
+  examine: "Completes the Fremennik storyline, up to and including Fremennik Exiles."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26167
+  name: "Elf quest lamp"
+  examine: "Completes the Elf storyline, up to and including Roving Elves."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26168
+  name: "Gnome quest lamp"
+  examine: "Completes the Gnome storyline, up to and including Monkey Madness 2."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26169
+  name: "Mahjarrat 1 quest lamp"
+  examine: "Completes the Mahjarrat storyline, up to and including Desert Treasure."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26170
+  name: "Kharidian quest lamp"
+  examine: "Completes the Kharidian storyline, up to and including Beneath Cursed Sands."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26171
+  name: "Myreque quest lamp"
+  examine: "Completes the Myreque storyline, up to and including Night at the Theatre."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26172
+  name: "Dragonkin quest lamp"
+  examine: "Completes the Dragonkin storyline, up to and including Dragon Slayer 2."
+  tradeable: false
+  weight: 0.1
+  equipment: null
+- id: 26173
+  name: "Mahjarrat 2 quest lamp"
+  examine: "Completes the Mahjarrat storyline, up to and including His Faithful Servants."
+  tradeable: false
+  weight: 0.1
+  equipment: null

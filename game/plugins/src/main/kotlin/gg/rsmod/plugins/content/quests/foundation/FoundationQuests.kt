@@ -66,7 +66,7 @@ private val RELLEKKA_LONGHALL = Tile(2658, 3667, 0)
 // quest suqah a second one kept the player in combat and the trip home failed (quests run 2026-10-10).
 private val LUNAR_DOCK = Tile(2118, 3895, 0)
 private val LUNAR_ALTAR = Tile(2151, 3868, 0)
-private val DIGSITE = Tile(3361, 3341, 0)
+private val DIGSITE = Tile(3384, 3418, 0)
 private val GHORROCK = Tile(2978, 3872, 0)
 private val BARROWS = Tile(3565, 3289, 0)
 private val KNIGHT_WAVES = Tile(2758, 3508, 2)
@@ -76,7 +76,7 @@ private val LLETYA = Tile(2352, 3163, 0)
 private val GRAND_TREE = Tile(2390, 3514, 1)
 private val APE_ATOLL = Tile(2805, 2762, 0)
 private val APE_ATOLL_GUARD = Tile(2795, 2775, 0)
-private val MERLIN_CELL = Tile(2757, 3502, 0)
+private val MERLIN_CELL = Tile(2766, 3501, 0)
 
 /** Sir Lancelot's post on Camelot castle's first floor (spawns_11062), where the quest travel lands beside him. */
 private val LANCELOT_FLOOR = Tile(2758, 3516, 1)
@@ -1581,7 +1581,7 @@ object FoundationQuests {
             QuestNpcPost(Npcs.ANNA, Tile(2734, 3575), gg.rsmod.game.model.Direction.SOUTH, listOf("Thank you again for believing me.", "Father would have been proud of you.")),
             QuestNpcPost(Npcs.ELENA, Tile(2592, 3336), gg.rsmod.game.model.Direction.WEST, listOf("There's always another sickness to cure.", "Mind how you go.")),
             QuestNpcPost(Npcs.DAERO, Tile(2648, 4519), gg.rsmod.game.model.Direction.SOUTH, listOf("The gliders run on time again.", "Glough's gorillas won't trouble the hangar now.")),
-            QuestNpcPost(Npcs.WAYDAR, Tile(2891, 2724), gg.rsmod.game.model.Direction.EAST, listOf("Crash Island is quiet now.", "I rather miss the excitement.")),
+            QuestNpcPost(Npcs.WAYDAR, Tile(2897, 2727), gg.rsmod.game.model.Direction.EAST, listOf("Crash Island is quiet now.", "I rather miss the excitement.")),
             QuestNpcPost(Npcs.DR_NABANIK, DIGSITE, gg.rsmod.game.model.Direction.SOUTH, listOf("The Exam Centre keeps me busy.", "Mind the dig trenches on your way out.")),
             QuestNpcPost(Npcs.MERLIN, MERLIN_CELL, gg.rsmod.game.model.Direction.SOUTH, listOf("Camelot has never been safer.", "Well - not since the last time, anyway.")),
             // In Lletya's south porch, where the elf warrior fight takes place (Void's 2352,3172 post is in the hall behind the
@@ -1692,14 +1692,15 @@ object FoundationQuests {
         if (npc == Npcs.ARCHAEOLOGIST && DesertTreasureII.isFinished(player)) {
             actions += Action("I need another ring.") { RingOfShadowsReclaim.offer(this) }
         }
-        if (actions.isEmpty()) return false
+        // QUEST-LAMP 22-12: no quest business left - the npc gives a lost quest item back.
+        if (actions.isEmpty()) return QuestItemReclaim.talk(task, npc)
         if (actions.size == 1 && direct) {
             actions.single().run(task)
             return true
         }
         val labels = actions.take(4).map { it.label } + "Something else."
         val choice = task.options(*labels.toTypedArray(), title = "Quests")
-        val action = actions.getOrNull(choice - 1) ?: return false
+        val action = actions.getOrNull(choice - 1) ?: return QuestItemReclaim.talk(task, npc)
         action.run(task)
         return true
     }
