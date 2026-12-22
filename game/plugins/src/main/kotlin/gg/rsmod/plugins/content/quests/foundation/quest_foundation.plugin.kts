@@ -37,8 +37,9 @@ QuestBosses.SCRIPTS.forEach { script ->
 
 // Quest Helper (QuestHelper): arrows to the tracked quest's next step, and fight-step bosses appearing on arrival.
 on_login {
+    QuestHelper.Panel.forget(player)
     if (QuestHelper.needsTimer(player)) QuestHelper.start(player)
-    QuestHelperPanel.push(player, force = true)
+    QuestHelperPanel.push(player, force = true, list = true)
 }
 
 // The Quest Helper side panel (QuestHelperPanel, client RspsQuestHelper): its buttons send these.

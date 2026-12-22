@@ -221,7 +221,7 @@ object QuestHelper {
         var npcId: Int
         var place: Tile?
         if (stage <= 0) {
-            lines = listOf("Speak to ${quest.startNpcName} at ${quest.startPlace}.")
+            lines = listOf(QuestHelperPanel.startText(quest))
             npcId = quest.startNpc
             place = quest.startLocation
         } else {
@@ -285,8 +285,7 @@ object QuestHelper {
             }
         if (setting(player, "showOverlayPanel")) {
             val placeName = if (stage <= 0) quest.startPlace else step?.place
-            // Before the quest starts the tip line carries the recommended combat level (owner 2026-10-10).
-            val tip = if (stage <= 0) quest.recommendedLine() else step?.tip?.let { "Tip: $it" }
+            val tip = if (stage <= 0) null else step?.tip
             Panel.show(player, quest, stage, lines.joinToString(" ") + floorHint, placeName, place, tip)
         } else {
             Panel.close(player)
@@ -346,111 +345,75 @@ object QuestHelper {
     }
 
     /**
-     * The panel in the top-left corner of the game view (interface 1166, QuestHelperPanelImportTool): quest, "Step n of N"
-     * with a progress bar, the full instruction, where to go (red when the place is Dangerous) and the step's tip. It
-     * lives in the main-screen overlay slot and steps aside while another overlay (a dark cave's light, a minigame) needs
-     * that slot; the next helper tick puts it back.
+     * The step panel in the game view, drawn by the client like RuneLite's Quest Helper overlay (owner 22-12; steps/QuestStep.java
+     * makeOverlayHint + DetailedQuestStep.java): the quest's name, the step, then "Requirements:" with the step's items in green or
+     * red and "Recommended:". `qho|<title>`, `qhol|<kind>|<text>` lines and `qhoe` (draw), `qhoc` closes it. Kinds: `t` text,
+     * `h` heading, `g` had, `r` missing or a warning, `p` plain, `+` the rest of the line before it. It needs no interface, so it no
+     * longer steps aside for a dark cave's light or a minigame overlay.
      */
     object Panel {
-        private const val ID = gg.rsmod.game.tools.importer.QuestHelperPanelImportTool.INTERFACE_ID
         private val SHOWN = AttributeKey<String>()
-
-        private fun slot(player: Player): Pair<Int, Int> {
-            val mode = player.interfaces.displayMode
-            val parent = gg.rsmod.plugins.api.getDisplayComponentId(mode)
-            val child = gg.rsmod.plugins.api.getChildId(gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN_OVERLAY, mode)
-            return parent to child
-        }
+        private const val PART = 150
 
         fun show(player: Player, quest: ShortQuest, stage: Int, instruction: String, placeName: String?, place: Tile?, tip: String?) {
-            val (parent, child) = slot(player)
-            val there = player.interfaces.getInterfaceAt(parent, child)
-            if (there != -1 && there != ID) {
-                player.attr.remove(SHOWN)
-                return
+            val lines = mutableListOf<Pair<Char, String>>()
+            // RuneLite's step text names the place itself; ours says it apart when the journal's words do not.
+            val where = placeName?.takeIf { it.lowercase() !in instruction.lowercase() }?.let { " Go to: $it." } ?: ""
+            lines += 't' to instruction + where
+            tip?.let { lines += 't' to it }
+            if (place != null && gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(place)) lines += 'r' to QuestHelperPanel.DANGER
+            // Before the start: what the quest asks and is missing; on a step: that step's items.
+            val needs =
+                if (stage <= 0) {
+                    quest.needs.lines(player).filter { it.blocking && !it.met }.map { (it.text.removePrefix("level ")) to false }
+                } else {
+                    QuestHelperPanel.items(player, quest, stage, stage) + QuestHelperPanel.items(player, quest, 0, stage)
+                }
+            if (needs.isNotEmpty()) {
+                lines += 'h' to "Requirements:"
+                needs.forEach { (text, met) -> lines += (if (met) 'g' else 'r') to text }
             }
-            val dangerous = place != null && gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(place)
-            val total = quest.steps.size
-            val done = if (stage <= 0) 0 else stage - 1
-            val key = "${quest.slot}:$stage:$dangerous:${player.interfaces.displayMode}:$placeName:$instruction:$tip"
-            if (there == ID && player.attr[SHOWN] == key) return
-            if (there != ID) player.openInterface(ID, gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN_OVERLAY)
-            player.attr[SHOWN] = key
-            val L = gg.rsmod.game.tools.importer.QuestHelperPanelImportTool
-            val (title, step) = header(player.world, quest.name.substringBefore(" - "), if (stage <= 0) null else stage to total)
-            player.setComponentText(ID, L.TITLE, title)
-            player.setComponentText(ID, L.STEP, step)
-            val filled = if (total == 0) 0 else (L.SEGMENTS * done + total / 2) / total
-            for (i in 0 until L.SEGMENTS) player.setComponentHidden(ID, L.SEGMENT_FIRST + i, hidden = i >= filled)
-            player.setComponentText(ID, L.INSTRUCTION, instruction)
-            val where = placeName?.replaceFirstChar { it.uppercase() } ?: "-"
-            player.setComponentText(ID, L.GOTO, "Go to: $where" + if (dangerous) " <col=ff3030>(Dangerous)</col>" else "")
-            player.setComponentText(ID, L.TIP, tip ?: "")
+            // Before the quest starts: the recommended combat level (owner 2026-10-10).
+            val advice = if (stage <= 0) listOfNotNull(quest.recommendation?.text?.replaceFirstChar { it.uppercase() }) else quest.helperStep(player, stage)?.let { QuestHelperInfo.recommended(it) }.orEmpty()
+            if (advice.isNotEmpty()) {
+                lines += 'h' to "Recommended:"
+                advice.forEach { lines += 'p' to it }
+            }
+            send(player, quest.name, lines)
         }
 
         /**
          * CLUE-QH 18-11 (ClueHelper): the same panel for a read clue scroll - RuneLite's clue overlay title ("Anagram Clue"), the
-         * tier as the label, no progress bar (OSRS never shows a trail's length), the solution, its place and the answer/items.
+         * tier, the solution, its place and the answer/items.
          */
         fun showClue(player: Player, title: String, label: String, instruction: String, where: String?, tip: String?) {
-            val (parent, child) = slot(player)
-            val there = player.interfaces.getInterfaceAt(parent, child)
-            if (there != -1 && there != ID) {
-                player.attr.remove(SHOWN)
-                return
+            val lines = mutableListOf('p' to label, 't' to instruction)
+            where?.let { lines += 't' to "Go to: ${it.replaceFirstChar { c -> c.uppercase() }}" }
+            tip?.let { lines += 't' to it }
+            send(player, title, lines)
+        }
+
+        private fun send(player: Player, title: String, lines: List<Pair<Char, String>>) {
+            val out = mutableListOf("qho|${QuestHelperPanel.clean(title)}")
+            lines.forEach { (kind, text) ->
+                QuestHelperPanel.parts(QuestHelperPanel.clean(text), PART).forEachIndexed { i, part -> out += "qhol|${if (i == 0) kind else '+'}|$part" }
             }
-            val key = "clue:$title:$label:${player.interfaces.displayMode}:$where:$instruction:$tip"
-            if (there == ID && player.attr[SHOWN] == key) return
-            if (there != ID) player.openInterface(ID, gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN_OVERLAY)
+            out += "qhoe"
+            val key = out.joinToString("\n")
+            if (player.attr[SHOWN] == key) return
             player.attr[SHOWN] = key
-            val L = gg.rsmod.game.tools.importer.QuestHelperPanelImportTool
-            player.setComponentText(ID, L.TITLE, title)
-            player.setComponentText(ID, L.STEP, label)
-            for (i in 0 until L.SEGMENTS) player.setComponentHidden(ID, L.SEGMENT_FIRST + i, hidden = true)
-            player.setComponentText(ID, L.INSTRUCTION, instruction)
-            player.setComponentText(ID, L.GOTO, where?.let { "Go to: ${it.replaceFirstChar { c -> c.uppercase() }}" } ?: "")
-            player.setComponentText(ID, L.TIP, tip ?: "")
+            out.forEach { gg.rsmod.game.model.hud.ClientHud.send(player, it) }
         }
-
-        /**
-         * The header's quest name and step label, fitted side by side (title from x 6, step right-aligned up to x 198, 4 px
-         * apart), measured with the cache's own glyph widths (font metrics, index 13): "The Temple at Senntisten" (164 px in
-         * b12) ran into "Step 1 of 5" (quests run 2026-10-10). A long name keeps its full text and the label shortens to "1/5";
-         * only a name too long even for that loses a leading "The " and then its end ("...").
-         */
-        fun header(world: gg.rsmod.game.model.World, name: String, progress: Pair<Int, Int>?): Pair<String, String> {
-            val L = gg.rsmod.game.tools.importer.QuestHelperPanelImportTool
-            val long = progress?.let { (n, of) -> "Step $n of $of" } ?: "Not started"
-            val bold = glyphs(world, "b12_full") ?: return name to long
-            val plain = glyphs(world, "p11_full") ?: return name to long
-            fun room(step: String) = L.WIDTH - 6 - 6 - width(plain, step) - 4
-            if (width(bold, name) <= room(long)) return name to long
-            // Not started: the instruction below already says whom to speak to, so the label goes.
-            val step = progress?.let { (n, of) -> "$n/$of" } ?: ""
-            if (width(bold, name) <= room(step)) return name to step
-            val short = name.removePrefix("The ")
-            if (width(bold, short) <= room(step)) return short to step
-            var cut = short
-            while (cut.isNotEmpty() && width(bold, "$cut...") > room(step)) cut = cut.dropLast(1)
-            return cut.trimEnd() + "..." to step
-        }
-
-        private fun width(glyphs: IntArray, text: String): Int = text.sumOf { glyphs[it.code and 0xFF] }
-
-        private val GLYPHS = java.util.concurrent.ConcurrentHashMap<String, IntArray>()
-
-        /** A font's 256 glyph advances: its sprite group's id (index 8, by name) in the font metrics index 13, byte 2 on. */
-        private fun glyphs(world: gg.rsmod.game.model.World, font: String): IntArray? =
-            GLYPHS[font] ?: runCatching {
-                val id = world.filestore.index(8).archive(font)!!.id
-                val data = world.filestore.data(13, id, 0)!!
-                IntArray(256) { data[2 + it].toInt() and 0xFF }
-            }.getOrNull()?.also { GLYPHS[font] = it }
 
         fun close(player: Player) {
+            if (player.attr[SHOWN] == null) return
             player.attr.remove(SHOWN)
-            val (parent, child) = slot(player)
-            if (player.interfaces.getInterfaceAt(parent, child) == ID) player.closeInterface(ID)
+            gg.rsmod.game.model.hud.ClientHud.send(player, "qhoc")
+        }
+
+        /** A login: the client starts without a panel, so the next tick sends it again. */
+        fun forget(player: Player) {
+            player.attr.remove(SHOWN)
         }
     }
 

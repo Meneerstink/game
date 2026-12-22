@@ -940,43 +940,24 @@ class NewPlayerFoundationTests {
     }
 
     /**
-     * Quests run 2026-10-10: the Quest Helper overlay (interface 1166, QuestHelperPanelImportTool) cut 7 of the 15 tips after
-     * their second line ("... drink an antifire potion: Elvarg" - "breathes fire." was lost). Every tip fits the 2 tip lines and
-     * every step instruction, with the longest floor hint, the 6 instruction lines - word-wrapped at the boxes' 192 px in the
-     * cache's own p11 glyph widths (font metrics, index 13), as the client wraps them.
+     * Owner 22-12 ("onze questhelper gelijk maken aan osrs runelite quest helper"): every quest of the helper has its type,
+     * difficulty and place in the orders; every item belongs to a step that exists; and the pieces of a long text come back whole.
      */
     @Test
-    fun `every quest helper tip and instruction fits the overlay`() {
-        val library = CacheLibrary(CACHE_PATH)
-        val font = library.index(8).archive("p11_full")!!.id
-        val data = library.data(13, font, 0)!!
-        library.close()
-        val glyphs = IntArray(256) { data[2 + it].toInt() and 0xFF }
-        val box = gg.rsmod.game.tools.importer.QuestHelperPanelImportTool.WIDTH - 12
-        fun lines(text: String): Int {
-            var count = 1
-            var line = 0
-            for (word in text.replace(Regex("<[^>]+>"), "").split(' ')) {
-                val w = word.sumOf { glyphs[it.code and 0xFF] }
-                val space = if (line == 0) 0 else glyphs[' '.code]
-                if (line > 0 && line + space + w > box) {
-                    count++
-                    line = w
-                } else {
-                    line += space + w
-                }
-            }
-            return count
-        }
-        val problems = mutableListOf<String>()
-        FoundationQuests.SHORT.forEach { quest ->
-            quest.steps.forEachIndexed { i, step ->
-                step.tip?.let { if (lines("Tip: $it") > 2) problems += "${quest.name} step ${i + 1} tip: ${lines("Tip: $it")} lines" }
-                val text = step.journal.joinToString(" ") + " Ask ${FoundationQuests.NPC_NAMES[step.npc] ?: "Sir Lancelot"} (first floor) to take you there."
-                if (lines(text) > 6) problems += "${quest.name} step ${i + 1} instruction: ${lines(text)} lines"
+    fun `every quest helper quest has its RuneLite facts and items on real steps`() {
+        val names = FoundationQuests.HELPERS.map { it.name }.toSet()
+        assertEquals(names, QuestHelperInfo.QUESTS.keys)
+        assertTrue(names.containsAll(QuestHelperInfo.ITEMS.keys), "${QuestHelperInfo.ITEMS.keys - names}")
+        assertTrue(names.containsAll(QuestHelperInfo.OLD_REWARDS.keys), "${QuestHelperInfo.OLD_REWARDS.keys - names}")
+        FoundationQuests.HELPERS.forEach { quest ->
+            QuestHelperInfo.ITEMS[quest.name].orEmpty().forEach { assertTrue(it.step in 0..quest.steps.size, "${quest.name}: item on step ${it.step}") }
+            quest.steps.forEach { step ->
+                val text = QuestHelperPanel.clean(step.journal.joinToString(" "))
+                val parts = QuestHelperPanel.parts(text, 150)
+                assertEquals(text, parts.joinToString(""))
+                assertTrue(parts.all { it.length <= 150 && it == it.trim() }, "${quest.name}: $parts")
             }
         }
-        assertTrue(problems.isEmpty(), problems.joinToString("; "))
     }
 
     /**

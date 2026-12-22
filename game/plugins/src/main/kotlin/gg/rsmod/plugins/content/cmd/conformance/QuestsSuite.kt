@@ -8,7 +8,6 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
-import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Varps
@@ -16,8 +15,6 @@ import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.setVarp
-import gg.rsmod.plugins.api.getChildId
-import gg.rsmod.plugins.api.getDisplayComponentId
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Verdict
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.magic.TeleportType
@@ -48,7 +45,6 @@ import gg.rsmod.plugins.content.quests.foundation.SongOfTheElves
 import gg.rsmod.plugins.content.quests.foundation.TempleAtSenntisten
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 import gg.rsmod.game.tools.importer.QuestGuideInterfaceImportTool as GuideUi
-import gg.rsmod.game.tools.importer.QuestHelperPanelImportTool as HelperPanel
 
 /**
  * Quests (owner 2026-10-07: "you need to test all the quests we have in our server! please fix everything, play every
@@ -1067,17 +1063,21 @@ object QuestsSuite : Conformance.Suite {
                 }
             }
         run.expectTrue(entry, "$where arrow on the open step (npc ${ids.first()} or ${tile?.x},${tile?.z})", ok, "last arrow: $text", rule = "QuestHelper: npc/foe of the step when near, else the step's place; on another floor a staircase/ladder on the player's floor")
-        val stepText =
-            msgs.lastOrNull { SET_TEXT.find(it.text)?.let { m -> m.groupValues[1].toInt() == HelperPanel.INTERFACE_ID && m.groupValues[2].toInt() == HelperPanel.STEP } == true }
-                ?.let { SET_TEXT.find(it.text)!!.groupValues[3] }
-        val mode = bot.interfaces.displayMode
-        val occupant = bot.interfaces.getInterfaceAt(getDisplayComponentId(mode), getChildId(InterfaceDestination.MAIN_SCREEN_OVERLAY, mode))
-        // The header fits the quest name beside the label (QuestHelper.Panel.header): "Step n of N", or "n/N" beside a long name.
-        val header = gg.rsmod.plugins.content.quests.foundation.QuestHelper.Panel.header(run.world, quest.name.substringBefore(" - "), stage to quest.steps.size)
-        run.check(entry, "$where panel (1166) shows the step", stepText, "QuestHelper.Panel.header" to header.second)
-        if (stepText == null) run.note("$entry: overlay slot holds interface $occupant, so the helper panel stepped aside")
+        // The step panel in the game view (client RspsQuestHelper.overlay): the last qho..qhoe carries the quest and this step's words.
+        val hud = hudPayloads(run, bot)
+        val from = hud.indexOfLast { it.startsWith("qho|") }
+        val panel = if (from < 0 || hud.lastIndexOf("qhoc") > from) emptyList() else hud.drop(from).takeWhile { it != "qhoe" }
+        val panelText = panel.drop(1).mapNotNull { p -> p.split("|", limit = 3).takeIf { it[0] == "qhol" }?.let { (_, kind, text) -> (if (kind == "+") "" else "\n") + text } }.joinToString("")
+        val journalText = QuestHelperPanel.clean(quest.steps[stage - 1].journal.joinToString(" "))
+        run.expectTrue(entry, "$where step panel shows the quest and the step", panel.firstOrNull() == "qho|${QuestHelperPanel.clean(quest.name)}" && journalText in panelText, "panel ${panel.firstOrNull()} '${panelText.take(120)}'")
         sidePanel(run, entry, bot, quest, stage)
     }
+
+    private fun hudPayloads(run: Conformance.Run, bot: Client): List<String> =
+        run.recording.of(bot.username, "msg").mapNotNull { e ->
+            val at = e.text.indexOf("message=__RSPS_HUD__:")
+            if (at < 0) null else e.text.substring(at + "message=__RSPS_HUD__:".length).removeSuffix(")")
+        }
 
     /**
      * The 78 Plugins sidebar's Quest Helper panel (owner 2026-10-07 night run, QuestHelperPanel.kt -> client RspsQuestHelper):
@@ -1092,11 +1092,7 @@ object QuestsSuite : Conformance.Suite {
         stage: Int,
     ) {
         val where = "step $stage: Quest Helper side panel"
-        val payloads =
-            run.recording.of(bot.username, "msg").mapNotNull { e ->
-                val at = e.text.indexOf("message=__RSPS_HUD__:")
-                if (at < 0) null else e.text.substring(at + "message=__RSPS_HUD__:".length).removeSuffix(")")
-            }
+        val payloads = hudPayloads(run, bot)
         val begin = payloads.indexOfLast { it.startsWith("qhb|") }
         val end = payloads.indexOfLast { it == "qhe" }
         if (begin < 0 || end < begin) {
@@ -1116,7 +1112,7 @@ object QuestsSuite : Conformance.Suite {
         )
         val journal = quest.steps[stage - 1].journal.joinToString(" ").replace(Regex("<[^>]+>"), "").replace('|', '/').trim()
         run.expectTrue(entry, "$where current step text = the journal's open step", steps[stage] == journal, "panel '${steps[stage]?.take(80)}' journal '${journal.take(80)}'")
-        run.expectTrue(entry, "$where lists every step", steps.keys == (1..quest.steps.size).toSet(), "steps ${steps.keys}")
+        run.expectTrue(entry, "$where lists every step", steps.keys == (0..quest.steps.size).toSet(), "steps ${steps.keys}")
         val row = payloads.lastOrNull { it.startsWith("qhq|${quest.slot}|") }?.split("|")
         run.expectTrue(entry, "$where quest list: in progress and tracked", row != null && row[2] == "1" && row[3] == "1", "row $row")
         // RuneLite Quest Helper hints (owner 2026-10-08, client RspsQuestHelperHints): the world-map icon / minimap arrow /

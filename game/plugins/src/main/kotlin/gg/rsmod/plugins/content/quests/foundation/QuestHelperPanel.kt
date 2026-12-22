@@ -13,12 +13,16 @@ import gg.rsmod.plugins.content.mechanics.pvp.AreaState
  * from the quest definitions here (FoundationQuests - one source, no quest text in the client), pushed on the HUD side
  * channel (ClientHud, at most [ClientHud.MAX_PAYLOAD] characters a message):
  *
- *  - `qhq|<slot>|<state>|<tracked>|<name>` one row of the quest list per playable quest (state 0 not started, 1 in progress,
- *    2 completed), then `qhqe` (the list is complete)
+ *  - `qhq|<slot>|<state>|<tracked>|<name>|<type>|<difficulty>|<points>|<meets>|<skills>|<optimal>|<ironman>|<release>` one row of
+ *    the quest list per playable quest (state 0 not started, 1 in progress, 2 completed; type and difficulty = the ordinals of
+ *    [QuestInfo]; meets 1 when every requirement is met; skills = the skill ids it asks for or rewards, comma separated; then its place in
+ *    the three quest orders), then `qhqe` (the list is complete)
  *  - `qhb|<slot>|<state>|<stage>|<tracked>|<steps>|<travel>|<name>` an overview begins (stage 0 = not started; travel 1 when
- *    the panel may offer the quest travel), then `qhs|<kind>|<index>|<text>` lines - kind `start`, `req`, `enemy`, `reward`,
- *    `step` (index = step number; a long step is sent in several parts that the client joins), `place`, `danger`, `tip` -
- *    and `qhe` (draw it)
+ *    the panel may offer the quest travel), then `qhs|<kind>|<index>|<text>` lines and `qhe` (draw it). Kinds with a colour
+ *    ([MET], [MISSING], [PLAIN]) as index: `req`, `rec` (recommended), `item`, `recitem`; without: `enemy`, `note`, `reward`,
+ *    `wiki` (the page name); per step (index = step number, 0 = starting the quest): `section` (a new section begins at this
+ *    step), `bring1` / `bring2` (an item, had / missing), `option` (recommended item), `step` (a long step is sent in several
+ *    parts that the client joins), `danger`, `tip`
  *  - `qhn` no overview (the list is shown)
  *
  * The client asks with the command `questpanel list | view <slot> | track <slot> | stop | travel <slot>`.
@@ -27,6 +31,7 @@ object QuestHelperPanel {
     /** The quest the panel shows when it is not the tracked one (never saved). */
     val VIEW = AttributeKey<Int>()
     private val SIGNATURE = AttributeKey<String>()
+    private val LIST_SIGNATURE = AttributeKey<String>()
 
     private const val PART = 150
 
@@ -79,87 +84,136 @@ object QuestHelperPanel {
         return Triple(place, tile, step.npc.takeIf { step.fight == null })
     }
 
-    private fun clean(text: String): String = text.replace(Regex("<[^>]+>"), "").replace('|', '/').trim()
+    internal fun clean(text: String): String = text.replace(Regex("<[^>]+>"), "").replace('|', '/').trim()
 
-    /** Sends the list and the overview again when anything they show changed (or always with [force]). */
-    fun push(player: Player, force: Boolean = false) {
+    /** Colours of a requirement line: green, red, or gray for what the server cannot check. */
+    private const val PLAIN = 0
+    private const val MET = 1
+    private const val MISSING = 2
+
+    private fun colour(met: Boolean) = if (met) MET else MISSING
+
+    /**
+     * Sends the overview again when anything it shows changed (or always with [force]), and the list when a row changed (always with
+     * [list]: a login, the client starts empty). Both are compared as they are sent, so nothing they show can go stale.
+     */
+    fun push(player: Player, force: Boolean = false, list: Boolean = false) {
         if (!QuestHelper.enabled(player)) return
+        val rows = rows(player)
+        val rowKey = rows.joinToString("\n")
+        if (list || player.attr[LIST_SIGNATURE] != rowKey) {
+            player.attr[LIST_SIGNATURE] = rowKey
+            rows.forEach { ClientHud.send(player, it) }
+        }
         val shown = shown(player)
-        val signature =
-            FoundationQuests.HELPERS.joinToString(",") { "${it.slot}:${it.stage(player)}:${state(player, it)}" } +
-                "|t${QuestHelper.tracked(player)?.slot}|v${shown?.slot}|h${shown?.let { travelTarget(player, it) != null && inHall(player) }}"
-        if (!force && player.attr[SIGNATURE] == signature) return
-        player.attr[SIGNATURE] = signature
+        val overview = if (shown == null) listOf("qhn") else overview(player, shown, shown == QuestHelper.tracked(player))
+        val key = overview.joinToString("\n")
+        if (!force && player.attr[SIGNATURE] == key) return
+        player.attr[SIGNATURE] = key
+        overview.forEach { ClientHud.send(player, it) }
+    }
+
+    /** Every playable quest, as RuneLite lists them (its filters are in the client). */
+    private fun rows(player: Player): List<String> {
         val tracked = QuestHelper.tracked(player)
-        // PROJECT48 F7: the list keeps the old quests and shows a bracket mini-quest only while it is started, tracked or open in the
-        // overview (the 41+ others are listed in the Quest Guide); so the list never grows past a dozen rows.
-        FoundationQuests.HELPERS.filter { q -> !q.ownSteps || q == tracked || q == shown || state(player, q) == 1 }.forEach { q ->
-            ClientHud.send(player, "qhq|${q.slot}|${state(player, q)}|${if (q == tracked) 1 else 0}|${clean(q.name)}")
-        }
-        ClientHud.send(player, "qhqe")
-        if (shown == null) {
-            ClientHud.send(player, "qhn")
-        } else {
-            overview(player, shown, shown == tracked)
-        }
+        return FoundationQuests.HELPERS.map { q ->
+            val info = QuestHelperInfo.QUESTS[q.name]
+            val skills = (q.needs.skills.map { it.first } + q.reward.xp.map { it.first }).distinct().joinToString(",")
+            "qhq|${q.slot}|${state(player, q)}|${if (q == tracked) 1 else 0}|${clean(q.name)}|${info?.type?.ordinal ?: 1}|" +
+                "${info?.difficulty?.ordinal ?: 0}|${points(q)}|${if (q.needs.met(player)) 1 else 0}|$skills|" +
+                "${info?.optimal ?: LAST}|${info?.ironman ?: LAST}|${info?.release ?: LAST}"
+        } + "qhqe"
     }
 
-    private fun line(
-        player: Player,
-        kind: String,
-        index: Int,
-        text: String,
-    ) {
-        var rest = clean(text)
-        if (rest.isEmpty()) return
+    private const val LAST = 999
+
+    fun points(quest: ShortQuest): Int = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.firstOrNull { it.slot == quest.slot }?.points ?: 0
+
+    /** [text] in pieces of at most [size]: none starts or ends with a space, which the client would lose when it joins them. */
+    internal fun parts(text: String, size: Int): List<String> {
+        val out = mutableListOf<String>()
+        var rest = text
         while (rest.isNotEmpty()) {
-            ClientHud.send(player, "qhs|$kind|$index|${rest.take(PART)}")
-            rest = rest.drop(PART)
+            var cut = minOf(size, rest.length)
+            while (cut in 2 until rest.length && (rest[cut - 1] == ' ' || rest[cut] == ' ')) cut--
+            out += rest.take(cut)
+            rest = rest.drop(cut)
         }
+        return out
     }
 
-    private fun overview(
+    private fun MutableList<String>.line(kind: String, index: Int, text: String) {
+        parts(clean(text), PART).forEach { add("qhs|$kind|$index|$it") }
+    }
+
+    /** The open step as the player needs it now (O29: a route step can depend on what he carries), else the step as listed. */
+    private fun step(player: Player, quest: ShortQuest, n: Int, stage: Int): QuestStep = (if (n == stage) quest.helperStep(player, n) else null) ?: quest.steps[n - 1]
+
+    /** RuneLite's items of [step] (of the whole quest with null): the line and whether the player has it - a passed step is done with it. */
+    fun items(player: Player, quest: ShortQuest, step: Int?, stage: Int): List<Pair<String, Boolean>> {
+        val needs = QuestHelperInfo.ITEMS[quest.name].orEmpty().filter { step == null || it.step == step }
+        return needs.groupBy { it.text(player) }.map { (text, same) -> text to same.all { (it.step in 1 until stage) || stage > quest.steps.size || it.met(player) } }
+    }
+
+    internal fun overview(
         player: Player,
         quest: ShortQuest,
         tracked: Boolean,
-    ) {
+    ): List<String> {
+        val out = mutableListOf<String>()
         val stage = if (quest.isFinished(player)) quest.steps.size + 1 else quest.stage(player)
         val travel = travelTarget(player, quest) != null && inHall(player)
-        ClientHud.send(player, "qhb|${quest.slot}|${state(player, quest)}|$stage|${if (tracked) 1 else 0}|${quest.steps.size}|${if (travel) 1 else 0}|${clean(quest.name)}")
-        line(player, "start", 0, "Speak to ${quest.startNpcName} at ${quest.startPlace}.")
-        // The short quests ask nothing of a player: no levels, items or earlier quests (owner 2026-09-26).
-        // PROJECT48 F2/F7: a bracket mini-quest lists its real requirements, each marked done / needed.
-        if (quest.needs.isEmpty) {
-            line(player, "req", 0, "None - every player can do this quest.")
-        } else {
-            quest.needs.lines(player).forEach { line(player, "req", 0, it.text + if (!it.blocking) "" else if (it.met) " - done" else " - needed") }
+        out += "qhb|${quest.slot}|${state(player, quest)}|$stage|${if (tracked) 1 else 0}|${quest.steps.size}|${if (travel) 1 else 0}|${clean(quest.name)}"
+        val names = quest.needs.quests.toSet()
+        quest.needs.lines(player).forEach { need ->
+            val text =
+                when {
+                    !need.blocking -> need.text
+                    need.text in names -> "Finished ${need.text}"
+                    else -> need.text.removePrefix("level ").replace("Quest points", "Quest Points")
+                }
+            out.line("req", if (need.blocking) colour(need.met) else PLAIN, text)
         }
         // Owner 2026-10-10: the wiki's recommended level - advice, not a requirement.
-        quest.recommendedLine()?.let { line(player, "req", 0, it) }
+        quest.recommendation?.let { out.line("rec", colour(it.met(player)), it.text.replaceFirstChar { c -> c.uppercase() }) }
+        items(player, quest, null, stage).forEach { (text, met) -> out.line("item", colour(met), text) }
+        quest.steps.flatMap { QuestHelperInfo.recommended(it) }.distinct().forEach { out.line("recitem", PLAIN, it) }
         quest.steps.forEachIndexed { i, step ->
             val fight = step.fight ?: return@forEachIndexed
-            val more = fight.chain.size
-            val names =
-                if (more == 0) {
-                    "${fight.name} (level ${fight.level})"
-                } else {
-                    val defs = player.world.definitions
-                    val chain = fight.chain.joinToString(", ") { (id, _) -> defs.getNullable(NpcDef::class.java, id)?.name ?: "?" }
-                    "${fight.name} (level ${fight.level}), then $chain"
-                }
-            line(player, "enemy", i + 1, names)
+            out.line("enemy", i + 1, "${fight.name} (level ${fight.level})")
+            fight.chain.forEach { (id, _) -> player.world.definitions.getNullable(NpcDef::class.java, id)?.let { out.line("enemy", i + 1, it.name + if (it.combatLevel > 0) " (level ${it.combatLevel})" else "") } }
         }
-        quest.reward.lines.forEach { line(player, "reward", 0, it) }
-        quest.steps.forEachIndexed { i, listed ->
-            val n = i + 1
-            // O29: the open step as the player needs it now (a route step can depend on what he carries).
-            val step = if (n == stage) quest.helperStep(player, n) ?: listed else listed
-            line(player, "step", n, step.journal.joinToString(" "))
-            step.place?.let { line(player, "place", n, it) }
+        val rewards = QuestHelperInfo.OLD_REWARDS[quest.name] ?: quest.reward.lines
+        val points = points(quest)
+        if (points > 0 && rewards.none { "Quest Point" in it }) out.line("reward", 0, "$points Quest Point${if (points == 1) "" else "s"}")
+        rewards.forEach { out.line("reward", 0, it) }
+        out.line("section", 0, "Starting off")
+        out.line("step", 0, startText(quest))
+        var section: String? = null
+        val dangerous = linkedSetOf<String>()
+        for (n in 1..quest.steps.size) {
+            val step = step(player, quest, n, stage)
+            // The header follows the step as listed: an open route step elsewhere must not break its section in two.
+            val place = quest.steps[n - 1].place?.replaceFirstChar { it.uppercase() } ?: section ?: quest.name
+            if (place != section) out.line("section", n, place)
+            section = place
+            items(player, quest, n, stage).forEach { (text, met) -> out.line(if (met) "bring1" else "bring2", n, text) }
+            QuestHelperInfo.recommended(step).forEach { out.line("option", n, it) }
+            out.line("step", n, step.journal.joinToString(" "))
             val where = step.fight?.tile ?: step.location
-            if (where != null && AreaState.isDangerous(where)) line(player, "danger", n, "Dangerous area: other players can attack you here.")
-            step.tip?.let { line(player, "tip", n, it) }
+            if (where != null && AreaState.isDangerous(where)) {
+                out.line("danger", n, DANGER)
+                dangerous += step.place ?: place
+            }
+            step.tip?.let { out.line("tip", n, it) }
         }
-        ClientHud.send(player, "qhe")
+        dangerous.forEach { out.line("note", 0, "Other players can attack you at ${it.replaceFirstChar { c -> c.lowercase() }}.") }
+        out.line("wiki", 0, quest.name)
+        out += "qhe"
+        return out
     }
+
+    const val DANGER = "Dangerous area: other players can attack you here."
+
+    fun startText(quest: ShortQuest) = "Speak to ${quest.startNpcName} at ${quest.startPlace}."
 }
