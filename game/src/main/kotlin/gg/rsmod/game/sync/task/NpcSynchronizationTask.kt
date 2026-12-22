@@ -158,7 +158,7 @@ class NpcSynchronizationTask(
     private fun shouldRemove(
         player: Player,
         npc: Npc,
-    ): Boolean = !npc.isSpawned() || npc.invisible || !isWithinView(player, npc.tile)
+    ): Boolean = !npc.isSpawned() || npc.invisible || player.hiddenNpc === npc || !isWithinView(player, npc.tile)
 
     private fun shouldAdd(
         player: Player,
@@ -166,6 +166,7 @@ class NpcSynchronizationTask(
     ): Boolean =
         npc.isSpawned() &&
             !npc.invisible &&
+            player.hiddenNpc !== npc &&
             !npc.moved &&
             isWithinView(player, npc.tile) &&
             (npc.owner == null || npc.owner == player || npc.publicOwner)

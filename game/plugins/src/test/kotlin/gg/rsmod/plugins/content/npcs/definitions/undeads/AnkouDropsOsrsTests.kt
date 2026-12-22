@@ -43,4 +43,19 @@ class AnkouDropsOsrsTests {
                 .forEach { assertFalse(it in m, "$file: $it") }
         }
     }
+
+    @Test
+    fun `level 86 swaps coins, robe and skull half for dark fishing bait`() {
+        val m = main("ankou_lvl_86.plugin.kts").lines().filterNot { it.trim().startsWith("//") }.joinToString("\n")
+        assertTrue("total(total = 100)" in m)
+        assertEquals(100, slots(m))
+        listOf(
+            "obj(Items.DARK_FISHING_BAIT, quantity = 60, slots = 38)",
+            "obj(Items.LAW_RUNE, quantity = 2, slots = 3)",
+            "obj(Items.COINS_995, quantityRange = 5..204, slots = 10)",
+            "nothing(slots = 7)",
+        ).forEach { assertTrue(it in m, it) }
+        listOf("BATTLESTAFF", "WIZARD_HAT", "FIRE_RUNE", "RUNE_ESSENCE", "BLACK_ROBE", "LEFT_SKULL_HALF", "CLUE_SCROLL", "quantity = 8,")
+            .forEach { assertFalse(it in m, it) }
+    }
 }

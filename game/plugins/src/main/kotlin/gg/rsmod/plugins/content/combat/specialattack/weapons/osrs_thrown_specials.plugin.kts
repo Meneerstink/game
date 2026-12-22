@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.combat.specialattack.weapons
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
-import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.CombatConfigs
@@ -50,7 +49,7 @@ fun throwOne(
     val outcome = gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.outcome(player, world.random(99), victim)
     if (outcome != gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.AmmoOutcome.RECOVERED) player.equipment.remove(weapon.id, 1)
     if (outcome == gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.AmmoOutcome.DROPPED) {
-        world.spawn(GroundItem(weapon.id, 1, victim.tile, player))
+        gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.dropAmmo(player, weapon.id, 1, victim.tile)
     }
     return true
 }

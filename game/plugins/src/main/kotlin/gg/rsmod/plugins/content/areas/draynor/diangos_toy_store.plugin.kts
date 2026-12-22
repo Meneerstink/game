@@ -8,10 +8,10 @@ create_shop(
     purchasePolicy = PurchasePolicy.BUY_NONE,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.TOY_HORSEY, 10)
-    items[1] = ShopItem(Items.TOY_HORSEY_2522, 10)
-    items[2] = ShopItem(Items.TOY_HORSEY_2524, 10)
-    items[3] = ShopItem(Items.TOY_HORSEY_2526, 10)
+    items[0] = ShopItem(Items.TOY_HORSEY, 5)
+    items[1] = ShopItem(Items.TOY_HORSEY_2522, 5)
+    items[2] = ShopItem(Items.TOY_HORSEY_2524, 5)
+    items[3] = ShopItem(Items.TOY_HORSEY_2526, 5)
     items[4] = ShopItem(Items.SPINNING_PLATE, 250)
     items[5] = ShopItem(Items.TOY_KITE, 10)
     items[6] = ShopItem(Items.CELEBRATION_CAKE, 10)

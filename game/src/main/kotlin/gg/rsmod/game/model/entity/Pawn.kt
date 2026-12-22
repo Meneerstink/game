@@ -1199,7 +1199,7 @@ abstract class Pawn(
             return false
         }
 
-        return this.world.collision.raycast(this.tile, other.tile, projectile)
+        return this.world.collision.raycast(this.tile, getSize(), getSize(), other.tile, other.getSize(), other.getSize(), projectile)
     }
 
     fun faces(

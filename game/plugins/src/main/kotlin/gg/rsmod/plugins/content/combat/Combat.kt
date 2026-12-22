@@ -381,7 +381,8 @@ object Combat {
         val start = pawn.tile
         val end = target.tile
 
-        return start.isWithinRadius(end, distance) && world.collision.raycast(start, end, projectile = projectile)
+        return start.isWithinRadius(end, distance) &&
+            world.collision.raycast(start, pawn.getSize(), pawn.getSize(), end, target.getSize(), target.getSize(), projectile)
     }
 
     /**
@@ -406,7 +407,7 @@ object Combat {
         // N596 (2026-11-06): range 1 also needs a shared edge WITHOUT a wall between the bodies (OSRS: no melee over a wall, fence or
         // table edge) - the same MeleeReach rule the route search uses to "arrive". Geometry alone let a swing land through a wall.
         if (range <= 1) return gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(pawn.world.collision, s, sSize, sSize, t, tSize, tSize)
-        return maxOf(dx, dz) <= range && pawn.world.collision.raycast(s, t, projectile = true)
+        return maxOf(dx, dz) <= range && pawn.world.collision.raycast(s, sSize, sSize, t, tSize, tSize, projectile = true)
     }
 
     suspend fun moveToAttackRange(
@@ -440,7 +441,7 @@ object Combat {
                 if (distance == 1 && !projectile) {
                     gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(world.collision, start, srcSize, srcSize, end, target.getSize(), target.getSize())
                 } else {
-                    world.collision.raycast(start, end, projectile = projectile)
+                    world.collision.raycast(start, srcSize, srcSize, end, target.getSize(), target.getSize(), projectile)
                 }
         return withinRange || PawnPathAction.walkTo(it, pawn, target, interactionRange = distance, lineOfSight = false)
     }
@@ -554,6 +555,8 @@ object Combat {
         // An npc locked with damage immunity (a burrowed Giant Mole, a shielded Pest Control portal, a quest boss's shown-only last form)
         // cannot be engaged: only the Player branch below asked the lock, so a click still started a fight (run 4: Koschei's fourth form).
         if (target is Npc && !target.lock.canBeAttacked()) return false
+        // QUESTS-VOLLEDIG/44: the world npc a player does not see during his own quest fight and he leave each other alone.
+        if ((pawn is Player && pawn.hiddenNpc === target) || (target is Player && target.hiddenNpc === pawn)) return false
         if (pawn.isDead() || target.isDead() || pawn.invisible || target.invisible) {
             return false
         }

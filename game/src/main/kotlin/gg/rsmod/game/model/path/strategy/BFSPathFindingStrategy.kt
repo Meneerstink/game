@@ -116,7 +116,14 @@ class BFSPathFindingStrategy(
             val head = nodes.poll()
 
             val inRange =
-                head.tile in validEndTiles && (!projectile || collision.raycast(head.tile, end, projectilePath))
+                head.tile in validEndTiles &&
+                    (
+                        !projectile ||
+                            collision.raycast(
+                                head.tile, maxOf(1, sourceWidth), maxOf(1, sourceLength),
+                                end, maxOf(1, request.targetWidth), maxOf(1, request.targetLength), projectilePath,
+                            )
+                    )
             if (inRange) {
                 tail = head
                 success = true

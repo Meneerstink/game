@@ -26,4 +26,25 @@ class OsrsShopStockTests {
         val quality = bulk.substringAfter("BulkShop(\"Quality Weapons Shop\"", "").substringBefore("\n")
         assertTrue("1365 to 2," in quality && "888 to 800," in quality, "Quality Weapons Shop: steel battleaxe 2, mithril arrow 800 - $quality")
     }
+
+    @Test
+    fun `no hand-written shop puts two items in the same slot`() {
+        val slot = Regex("""^\s*(items|sampleItems)\[(\d+)] = """)
+        val doubles = mutableListOf<String>()
+        File(base).walkTopDown().filter { it.name.endsWith(".plugin.kts") }.forEach { file ->
+            val seen = mutableSetOf<String>()
+            file.forEachLine { line ->
+                if ("create_shop" in line) seen.clear()
+                slot.find(line)?.let { if (!seen.add(it.value.trim())) doubles += "${file.name}: ${it.value.trim()}" }
+            }
+        }
+        assertTrue(doubles.isEmpty(), "Kofi's Karamja General Store only showed its last item: $doubles")
+    }
+
+    @Test
+    fun `the rest of point 01 follows the wiki`() {
+        assertTrue("to 10," !in text("areas/wilderness/wilderness_cape_merchants.plugin.kts"), "team capes 100")
+        assertTrue("ShopItem(Items.UNLIT_TORCH, 10," in text("areas/karamja/jiminua.plugin.kts"), "Jiminua sells unlit torches")
+        assertTrue("ShopItem(Items.VIAL, 10," in text("areas/karamja/jiminua.plugin.kts"), "Jiminua sells the ordinary vial")
+    }
 }

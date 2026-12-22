@@ -179,6 +179,6 @@ SpecialAttacks.register(10, Items.RUNE_THROWNAXE) {
     val outcome = gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.outcome(player, world.random(99), victim)
     if (outcome != gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.AmmoOutcome.RECOVERED) player.equipment.remove(weapon.id, 1)
     if (outcome == gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.AmmoOutcome.DROPPED) {
-        world.spawn(gg.rsmod.game.model.entity.GroundItem(weapon.id, 1, previous.tile, player))
+        gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.dropAmmo(player, weapon.id, 1, previous.tile)
     }
 }

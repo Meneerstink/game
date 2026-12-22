@@ -16,13 +16,13 @@ create_shop(
 ) {
     items[0] = ShopItem(Items.EMPTY_POT, 5)
     items[1] = ShopItem(Items.JUG, 2)
-    items[2] = ShopItem(Items.SHEARS, 10)
-    items[2] = ShopItem(Items.BUCKET, 30)
-    items[2] = ShopItem(Items.BOWL, 10)
-    items[2] = ShopItem(Items.CAKE_TIN, 10)
-    items[2] = ShopItem(Items.TINDERBOX_590, 10)
-    items[2] = ShopItem(Items.CHISEL, 10)
-    items[2] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
+    items[2] = ShopItem(Items.SHEARS, 2)
+    items[3] = ShopItem(Items.BUCKET, 3)
+    items[4] = ShopItem(Items.BOWL, 2, sellPrice = 5)
+    items[5] = ShopItem(Items.CAKE_TIN, 2, sellPrice = 13)
+    items[6] = ShopItem(Items.TINDERBOX_590, 2)
+    items[7] = ShopItem(Items.CHISEL, 2, sellPrice = 1)
+    items[8] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
 }
 
 shopkeeper.forEach {

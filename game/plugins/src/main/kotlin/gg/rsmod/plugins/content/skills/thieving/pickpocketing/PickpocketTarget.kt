@@ -415,7 +415,7 @@ enum class PickpocketTarget(
         stunnedTicks = 8,
     ),
     DesertBandit(
-        objectIds = listOf(Npcs.BANDIT_1881, Npcs.BANDIT_1926, Npcs.BANDIT_1931, Npcs.BANDIT_6174, Npcs.BANDIT_6388),
+        objectIds = listOf(Npcs.BANDIT_1926, Npcs.BANDIT_1931),
         level = 53,
         minChance = 50,
         maxChance = 240,
@@ -430,6 +430,58 @@ enum class PickpocketTarget(
                 }
             },
         damage = 30..30,
+        stunnedTicks = 8,
+    ),
+    // NPC-OPTIES-TELLING/04: Pollnivneach (Void donor pollnivneach.npcs/drops.toml + thieving.tables.toml). The bandits used to carry
+    // the Bandit Camp values and 1880, the form every fresh player sees, had no handler. The donor has no villager success
+    // chance ("Unknown"), so the villagers use the level 25 warrior's.
+    PollnivnianVillager(
+        objectIds =
+            listOf(
+                Npcs.VILLAGER,
+                Npcs.VILLAGER_1889, Npcs.VILLAGER_1890, Npcs.VILLAGER_1892, Npcs.VILLAGER_1893, Npcs.VILLAGER_1894, Npcs.VILLAGER_1896, Npcs.VILLAGER_1897, Npcs.VILLAGER_1898,
+            ),
+        level = 30,
+        minChance = 100,
+        maxChance = 240,
+        xp = 8.0,
+        drops =
+            DropTableFactory.build {
+                guaranteed {
+                    obj(Items.COINS_995, quantity = 5)
+                }
+            },
+        damage = 10..10,
+        stunnedTicks = 8,
+    ),
+    PollnivnianBandit(
+        objectIds = listOf(Npcs.BANDIT_1880, Npcs.BANDIT_1881),
+        level = 55,
+        minChance = 50,
+        maxChance = 240,
+        xp = 84.3,
+        drops =
+            DropTableFactory.build {
+                guaranteed {
+                    obj(Items.COINS_995, quantity = 50)
+                }
+            },
+        damage = 20..20,
+        stunnedTicks = 8,
+    ),
+    BeardedPollnivnianBandit(
+        objectIds = listOf(Npcs.BANDIT_6174, Npcs.BANDIT_6388),
+        level = 45,
+        minChance = 90,
+        maxChance = 240,
+        xp = 65.0,
+        drops =
+            DropTableFactory.build {
+                guaranteed {
+                    obj(Items.COINS_995, quantity = 40)
+                }
+            },
+        damage = 10..10,
         stunnedTicks = 8,
     ),
     KnightOfArdougne(

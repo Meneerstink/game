@@ -137,7 +137,7 @@ object AnkouLookKitTool {
      */
     val GHOST_SPLIT = intArrayOf(64090, 63796, 63795, 63794)
 
-    const val ORIGINAL_667 = "C:/RSPS/reference/openrs2_667/cache"
+    val ORIGINAL_667: String get() = gg.rsmod.game.RspsPaths.root("reference/openrs2_667/cache")
 
     /** de 667 armlabels (mouwen 17-26, gemeten in 49005 = Ankou-mouwen) */
     val ARM_LABELS = 17..26

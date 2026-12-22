@@ -253,6 +253,7 @@ fun endDuel(match: DuelArenaMatch, winner: Player, loser: Player) {
     }
     winner.moveTo(DuelArenaLocations.LOBBY.random())
     loser.moveTo(DuelArenaLocations.LOBBY.random())
+    listOf(winner, loser).forEach { DuelArenaRules.returnAmmo(match, it) }
     match.clear()
 }
 
@@ -265,6 +266,7 @@ fun drawDuel(match: DuelArenaMatch) {
         DuelArenaRules.onFightEnd(it)
         DuelRestore.atEnd(it)
         it.moveTo(DuelArenaLocations.LOBBY.random())
+        DuelArenaRules.returnAmmo(match, it)
     }
     match.clear()
 }

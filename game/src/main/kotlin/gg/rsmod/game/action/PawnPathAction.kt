@@ -484,7 +484,7 @@ object PawnPathAction {
         if (range == 1 && !projectile) {
             return gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(pawn.world.collision, source, sourceSize, sourceSize, target, targetSize, targetSize)
         }
-        return pawn.world.collision.raycast(source, target, projectile)
+        return pawn.world.collision.raycast(source, sourceSize, sourceSize, target, targetSize, targetSize, projectile)
     }
 
     /**

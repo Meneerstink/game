@@ -90,12 +90,39 @@ object QuestFights {
         foe.attr[FOE_STAGE] = stage
         if (!world.spawn(foe)) return false
         player.attr[ACTIVE_FOE] = WeakReference(foe)
+        hideWorldTwin(player, fight)
         foe.forceChat(fight.shout)
         player.message("<col=ef1020>${fight.subject} ${if (fight.level > 0) "(level ${fight.level}) " else ""}attacks! Dying here follows the normal death rules of this area.")
         foe.attack(player)
         leash(player, quest, stage, foe, fight)
         return true
     }
+
+    /**
+     * QUESTS-VOLLEDIG/44: 17 fight steps (Elvarg, Melzar, the Khazard Warlord ...) have the same npc standing on the fight tile for
+     * everyone. While [player] fights his own copy he does not see that one, so there is one foe, as in OSRS.
+     */
+    private fun hideWorldTwin(
+        player: Player,
+        fight: QuestFight,
+    ) {
+        val world = player.world
+        val twin =
+            world.npcs.firstOrNull {
+                it.id == fight.npc && it.owner == null && it.isSpawned() && isTwinTile(it.spawnTile, fight.tile)
+            } ?: return
+        player.hiddenNpc = twin
+        world.queue {
+            while (player.isOnline && player.attr[ACTIVE_FOE] != null && player.tile.isWithinRadius(fight.tile, LEASH * 2)) wait(1)
+            if (player.hiddenNpc === twin) player.hiddenNpc = null
+        }
+    }
+
+    /** Whether a world npc that belongs on [spawn] is the one standing on the fight tile (not another one of a group). */
+    fun isTwinTile(
+        spawn: Tile,
+        fight: Tile,
+    ): Boolean = spawn.height == fight.height && spawn.isWithinRadius(fight, 2)
 
     /** The world npc [npcId] near [player] that nobody fights as a quest foe now; null when there is none. */
     private fun worldFoe(

@@ -23,6 +23,7 @@ create_shop(
     items[index++] = ShopItem(Items.LAW_RUNE, 250, false, 240, 113)
     items[index++] = ShopItem(Items.BLOOD_RUNE, 250, false, 400, 165)
     items[index++] = ShopItem(Items.SOUL_RUNE, 250, false, 300, 123)
+    items[index++] = ShopItem(Items.BATTLESTAFF, 5, sellPrice = 7000)
     items[index++] = ShopItem(Items.STAFF_OF_AIR, 2, false, 1500, 450)
     items[index++] = ShopItem(Items.STAFF_OF_WATER, 2, false, 1500, 450)
     items[index++] = ShopItem(Items.STAFF_OF_EARTH, 2, false, 1500, 450)

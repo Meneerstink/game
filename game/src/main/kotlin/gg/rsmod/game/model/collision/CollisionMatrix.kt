@@ -154,7 +154,7 @@ class CollisionMatrix private constructor(
 
         private const val FULL_COLLISION: Short = 65535.toShort()
 
-        private const val ALLOW_PROJECTILE_COLLISION: Short = 65280.toShort()
+        private const val ALLOW_PROJECTILE_COLLISION: Short = 0x00FF
 
         fun createMatrices(
             count: Int,

@@ -330,7 +330,7 @@ object DwarfMultiCannon {
             val focus = npc.attr[COMBAT_TARGET_FOCUS_ATTR]?.get()
             if (focus != null && focus !== player && !focus.isDead()) return false
         }
-        return world.collision.raycast(cannon.centre, npc.tile, projectile = true)
+        return world.collision.raycast(cannon.centre, 1, 1, npc.tile, npc.getSize(), npc.getSize(), projectile = true)
     }
 
     private fun findTarget(player: Player, cannon: Cannon): Npc? {
