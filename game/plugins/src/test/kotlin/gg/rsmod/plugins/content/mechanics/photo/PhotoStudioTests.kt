@@ -1,11 +1,14 @@
 package gg.rsmod.plugins.content.mechanics.photo
 
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.timer.FOOD_DELAY
 import gg.rsmod.game.model.timer.TimerMap
+import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.NEVER_SAVE_ATTR
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import io.mockk.every
@@ -19,6 +22,15 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class PhotoStudioTests {
+    @Test
+    fun `FOTOTOOL2-1812 the search never finds removed items`() {
+        fun def(id: Int) = ItemDef(id).apply { equipSlot = EquipmentType.HEAD.id }
+        assertTrue(PhotoStudio.findable(def(Items.RUNE_FULL_HELM), EquipmentType.HEAD))
+        assertFalse(PhotoStudio.findable(def(Items.RUNE_FULL_HELM), EquipmentType.CHEST))
+        assertFalse(PhotoStudio.findable(def(Items.PERNIX_COWL), EquipmentType.HEAD))
+        assertFalse(PhotoStudio.findable(def(Items.CORRUPT_DRAGON_MED_HELM), EquipmentType.HEAD))
+    }
+
     @Test
     fun `twenty-two actors fit and removal clears placement and frees a slot`() {
         val scene = PhotoStudio.Scene(client())

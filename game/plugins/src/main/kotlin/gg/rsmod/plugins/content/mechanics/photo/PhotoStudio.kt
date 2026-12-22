@@ -59,6 +59,7 @@ import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.plugins.content.mechanics.pvp.RiskSkull
+import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
@@ -832,12 +833,16 @@ object PhotoStudio {
         }
     }
 
+    /** FOTOTOOL2-1812/01 (owner 20-12: "de search functie vind soms dingen die verwijderd zijn uit onze server"): no removed items. */
+    internal fun findable(def: ItemDef, slot: EquipmentType): Boolean =
+        def.equipSlot == slot.id && def.noteTemplateId <= 0 && !RemovedItems.isUnobtainable(def)
+
     private suspend fun QueueTask.searchSlot(player: Player, actor: Client, slot: EquipmentType) {
         val name = inputString("Find an item for ${slot.name.lowercase()}").trim()
         if (name.length < 2) return
         val matches = actor.world.definitions.getAll(ItemDef::class.java).entries.asSequence()
             .mapNotNull { (id, value) -> (value as? ItemDef)?.let { id to it } }
-            .filter { (_, def) -> def.equipSlot == slot.id && def.noteTemplateId <= 0 && def.name.contains(name, ignoreCase = true) }
+            .filter { (_, def) -> findable(def, slot) && def.name.contains(name, ignoreCase = true) }
             .sortedWith(compareBy({ !it.second.name.equals(name, ignoreCase = true) }, { it.second.name }, { it.first }))
             .take(30).toList()
         if (matches.isEmpty()) {
@@ -854,6 +859,10 @@ object PhotoStudio {
         val def = actor.world.definitions.getNullable(ItemDef::class.java, id) ?: return
         if (def.equipSlot != slot.id) {
             player.message("${def.name} cannot be worn in that slot.")
+            return
+        }
+        if (RemovedItems.isUnobtainable(def)) { // the client's own item search also lists removed items
+            player.message("${def.name} is removed from the game.")
             return
         }
         val weapon = actor.equipment[EquipmentType.WEAPON.id]

@@ -123,8 +123,8 @@
                                                       "roll":  1,
                                                       "drops":  [
                                                                     {
-                                                                        "key":  "ashes",
-                                                                        "item":  592,
+                                                                        "key":  "infernal_ashes",
+                                                                        "item":  22312,
                                                                         "min":  1,
                                                                         "max":  1,
                                                                         "chance":  1
@@ -140,8 +140,8 @@
                                                         "roll":  1,
                                                         "drops":  [
                                                                       {
-                                                                          "key":  "ashes",
-                                                                          "item":  592,
+                                                                          "key":  "malicious_ashes",
+                                                                          "item":  26163,
                                                                           "min":  1,
                                                                           "max":  1,
                                                                           "chance":  1

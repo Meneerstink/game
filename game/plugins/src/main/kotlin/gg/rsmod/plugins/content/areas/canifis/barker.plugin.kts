@@ -39,11 +39,11 @@ create_shop(
     items[22] = ShopItem(Items.ROBE_BOTTOMS_2938, sellPrice = 650, buyPrice = 200, amount = 10) // PURPLE BOTTOMS
     items[23] = ShopItem(Items.HAT_2940, sellPrice = 650, buyPrice = 200, amount = 10) // PURPLE HAT
     items[24] = ShopItem(Items.GLOVES_2942, sellPrice = 650, buyPrice = 200, amount = 10) // PURPLE GLOVES
-    items[25] = ShopItem(Items.CAPE, sellPrice = 20, buyPrice = 200, amount = 10) // RED CAPE
-    items[26] = ShopItem(Items.CAPE_1019, sellPrice = 20, buyPrice = 8, amount = 10) // BLACK CAPE
-    items[27] = ShopItem(Items.CAPE_1021, sellPrice = 20, buyPrice = 8, amount = 10) // BLUE CAPE
-    items[28] = ShopItem(Items.CAPE_1023, sellPrice = 20, buyPrice = 8, amount = 10) // YELLOW CAPE
-    items[29] = ShopItem(Items.CAPE_1027, sellPrice = 20, buyPrice = 8, amount = 10) // GREEN CAPE
+    items[25] = ShopItem(Items.CAPE, sellPrice = 2, buyPrice = 1, amount = 10) // RED CAPE
+    items[26] = ShopItem(Items.CAPE_1019, sellPrice = 9, buyPrice = 8, amount = 10) // BLACK CAPE
+    items[27] = ShopItem(Items.CAPE_1021, sellPrice = 41, buyPrice = 8, amount = 10) // BLUE CAPE
+    items[28] = ShopItem(Items.CAPE_1023, sellPrice = 41, buyPrice = 8, amount = 10) // YELLOW CAPE
+    items[29] = ShopItem(Items.CAPE_1027, sellPrice = 41, buyPrice = 8, amount = 10) // GREEN CAPE
 }
 
 on_npc_option(npc = Npcs.BARKER, option = "trade") {

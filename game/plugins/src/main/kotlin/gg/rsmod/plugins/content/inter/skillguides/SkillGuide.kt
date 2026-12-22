@@ -44,3 +44,15 @@ object SkillGuideWindow {
     /** STATS-MORE-INFO-1812 (eigenaar 18-12): 'More Info' (op 'Go to') opened the RuneScape website; OSRS has no such button. */
     const val MORE_INFO = 28
 }
+
+/**
+ * SPELER-20261220-1 ("als je skill guide opent zit er een raar achtergrond"): component 0 of these 667 windows is a see-through
+ * brown rectangle as big as the pane, made to dim the whole screen. Since they open in the normal 512x334 window pane
+ * (SKILLGIDS-RESIZABLE-1912) it was left as a dark box around the scroll, so it is hidden after opening.
+ */
+object ScrollWindowBackdrop {
+    const val COMPONENT = 0
+
+    /** Skill guide, level-up guide and quest scroll. */
+    val INTERFACES = intArrayOf(SkillGuideWindow.INTERFACE, 741, 275)
+}

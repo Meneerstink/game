@@ -16,6 +16,11 @@ on_interface_close(LEVELUP_INTERFACE_ID) {
     player.setVarbit(Skills.SLAYER_MASTER_MILESTONE_VARBIT, 0)
 }
 
+// SPELER-20261220-1: no dark box around the skill guide, level-up guide and quest scroll.
+ScrollWindowBackdrop.INTERFACES.forEach { id ->
+    gg.rsmod.plugins.api.ext.PaneMountHooks.register(id) { p -> p.setComponentHidden(id, ScrollWindowBackdrop.COMPONENT, hidden = true) }
+}
+
 // DGN: a removed skill (Dungeoneering) has no stats-tab guide or target.
 SkillGuide.values.filterNot { SkillSet.isRemovedSkill(it.id) }.forEach { guide ->
     on_button(interfaceId = 320, component = guide.child) {

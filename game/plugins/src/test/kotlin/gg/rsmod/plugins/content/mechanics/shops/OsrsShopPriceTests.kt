@@ -51,4 +51,29 @@ class OsrsShopPriceTests {
             "bulk_shops uses the price table",
         )
     }
+
+    /** WINKELS-OSRS-AFWIJKING/05 (eigenaar 18-12 'Ja, naar OSRS'): the 88 rows n3 skipped; 2 wiki variants = the first. */
+    @Test
+    fun `the skipped rows follow the wiki too`() {
+        listOf("falador/falador_general_store", "lumbridge/lumbridge_general_store", "varrock/varrock_general_store", "zanaris/zanaris").forEach {
+            val t = text("areas/$it.plugin.kts")
+            assertEquals(2, Regex("ShopItem\\(Items\\.HAMMER\\b[^\\n]*sellPrice = 1\\)").findAll(t).count(), "$it hammer 1 coin (sample + stock)")
+        }
+        assertEquals(2, Regex("ShopItem\\(Items\\.AIR_RUNE\\b[^\\n]*sellPrice = 4\\)").findAll(text("areas/varrock/aubury.plugin.kts")).count(), "Aubury air rune 4")
+        val barker = text("areas/canifis/barker.plugin.kts")
+        assertTrue("ShopItem(Items.CAPE, sellPrice = 2, buyPrice = 1, amount = 10)" in barker, "Barkers' red cape 2")
+        assertTrue("ShopItem(Items.CAPE_1021, sellPrice = 41," in barker, "Barkers' blue cape 41")
+        assertTrue("ShopItem(Items.ROPE, 10, sellPrice = 23)" in text("areas/karamja/jiminua.plugin.kts"), "Jiminua rope 23")
+        val cellar = text("areas/lumbridge/lumbridge_celler.plugin.kts")
+        assertTrue("ShopItem(Items.GLOVES_7462, 10, sellPrice = 104000)" in cellar, "barrows gloves 104000")
+        assertTrue("ShopItem(Items.CHEESE, 18, sellPrice = 4)" in cellar, "Culinaromancer cheese 4")
+        assertEquals(4, BulkShopPrices.of("Battle Runes", 554))
+        assertEquals(3877, BulkShopPrices.of("Davon's Amulet Store", 1731))
+        assertEquals(520, BulkShopPrices.of("Lletya Archery Shop", 892))
+        assertEquals(250, BulkShopPrices.of("Miscellanian Clothes Shop", 3767))
+        assertEquals(41, BulkShopPrices.of("Fancy Clothes Store", 1023))
+        val json = File("../../data/cfg/shops/wiki-shops.json").readText()
+        val inn = json.substringAfter("\"title\": \"The Other Inn\"").substringBefore("\"title\":")
+        assertTrue(Regex("2003,\\s*5,\\s*20\\b").containsMatchIn(inn), "The Other Inn stew 20 - $inn")
+    }
 }

@@ -38,6 +38,14 @@ object BulkNpcDropTables {
     const val MAIN_TOTAL = TOTAL * MAIN_SCALE
 
     private const val UNCUT_SAPPHIRE = 1623
+
+    /**
+     * RAGBONE-BOTTEN-ZONDER-QUEST (owner 18-12 'Pas als de quest er is'): the 33 raw Rag and Bone Man bones (Goblin skull 7812 ...
+     * Big frog leg 7908, every third id; the vinegar/polished forms in between are never drops). OSRS only drops them while
+     * Rag and Bone Man I/II is in progress, and that quest does not exist here (QuestList only), so no bulk table drops them.
+     * Remove this filter when the quest is built.
+     */
+    val RAG_AND_BONE_BONES: Set<Int> = (7812..7908 step 3).toSet()
     private val MEGA_RARE_LINES = setOf(1247, 2366, 1249) // rune spear, shield left half, dragon spear
     private val GEM_BLOCK_CORE = setOf(1623, 1621, 1619, 1617, 830, 987, 985) + MEGA_RARE_LINES
     private val GEM_BLOCK_OPTIONAL = setOf(1452, 1462) // chaos / nature talisman
@@ -124,6 +132,7 @@ object BulkNpcDropTables {
         val tables = LinkedHashMap<Int, DropTableBuilder.() -> Unit>()
 
         fun resolve(drop: Drop): Pair<Int, IntRange>? {
+            if (drop.item in RAG_AND_BONE_BONES) return null
             if (drop.item < 0 || definitions.getNullable(ItemDef::class.java, drop.item) == null) {
                 unknownItem++
                 return null

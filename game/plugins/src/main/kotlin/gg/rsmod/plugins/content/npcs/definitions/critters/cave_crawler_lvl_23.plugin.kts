@@ -32,7 +32,7 @@ val caveCrawler =
             obj(Items.FIRE_RUNE, quantity = 12, slots = 5)
             obj(Items.EARTH_RUNE, quantity = 9, slots = 2)
 
-            table(Seeds.allotmentSeedTable, slots = 26)
+            table(Seeds.variableAllotmentSeedTable, slots = 26)
             table(Herbs.minorHerbTable, slots = 23)
 
             obj(Items.ENERGY_POTION_3, slots = 13)

@@ -119,8 +119,10 @@ class GodWarsDropTablesTests {
                     assertEquals(d["chance"]?.toInt() ?: -1, j.chance, where)
                     assertEquals(d["roll"]?.toInt(), j.roll, where)
                 } else {
-                    assertEquals(d["id"], j.key, where)
-                    assertEquals(ids[d["id"]], j.item, "$where item id")
+                    // DROPS-ASHES-REST-1712: Void has the 667 ashes, our demons drop the OSRS ashes of their kind.
+                    val osrsAsh = if (d["id"] == "ashes") OSRS_ASHES[name] else null
+                    assertEquals(osrsAsh?.first ?: d["id"], j.key, where)
+                    assertEquals(osrsAsh?.second ?: ids[d["id"]], j.item, "$where item id")
                     val min = d["amount"]?.toInt() ?: d["min"]?.toInt() ?: 1
                     val max = d["amount"]?.toInt() ?: d["max"]?.toInt() ?: 1
                     assertEquals(min to max, j.min to j.max, where)
@@ -256,6 +258,8 @@ class GodWarsDropTablesTests {
     }
 
     companion object {
+        private val OSRS_ASHES =
+            mapOf("kril_tsutsaroth_drop_table" to ("infernal_ashes" to 22312), "zamorak_bodyguard_drop_table" to ("malicious_ashes" to 26163))
         private val DEFINITIONS = DefinitionSet()
         private lateinit var LIBRARY: CacheLibrary
         private lateinit var DOC: VoidDropTables.Document

@@ -123,6 +123,19 @@ class ObjectTeleportsTests {
     }
 
     @Test
+    fun `the Runecrafting Guild and the Wizards Tower are joined by their portals`() {
+        val world = worldWithLandscapeKeys()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val routes = listOf(Tile(1696, 5460, 2) to Tile(3106, 3160, 1), Tile(3107, 3160, 1) to Tile(1696, 5461, 2))
+        for ((portal, landing) in routes) {
+            assertObject(world, portal, 38279)
+            val entry = assertNotNull(ObjectTeleports.find(portal, setOf(38279), "Enter"))
+            assertEquals(landing, ObjectTeleports.destination(entry, landing))
+            assertTrue(Direction.NESW.any { world.collision.canStep(landing, it) }, "no walkable exit at $landing")
+        }
+    }
+
+    @Test
     fun `ladders shared with the Barbarian Outpost descend locally`() {
         val world = worldWithLandscapeKeys()
         ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))

@@ -15,6 +15,9 @@ enum class AshData(
     // DROPS-OSRS-DIFF-REST2/02: XP from Tarnish AshData.java:9,11 / Zenyte Bones.java:50,52 (OSRS Wiki: Vile 25, Abyssal 85).
     VILE_ASHES(ash = Items.VILE_ASHES, gfx = Gfx.SCATTER_ACCURSED_ASHES, experience = 25.0),
     ABYSSAL_ASHES(ash = Items.ABYSSAL_ASHES, gfx = Gfx.SCATTER_INFERNAL_ASHES, experience = 85.0),
+    // DROPS-ASHES-REST-1712 (18-12): XP from Tarnish AshData.java:7,9 (Fiendish 10, Malicious 65; OSRS Wiki).
+    FIENDISH_ASHES(ash = Items.FIENDISH_ASHES, gfx = Gfx.SCATTER_IMPIOUS_ASHES, experience = 10.0),
+    MALICIOUS_ASHES(ash = Items.MALICIOUS_ASHES, gfx = Gfx.SCATTER_INFERNAL_ASHES, experience = 65.0),
     ;
 
     companion object {

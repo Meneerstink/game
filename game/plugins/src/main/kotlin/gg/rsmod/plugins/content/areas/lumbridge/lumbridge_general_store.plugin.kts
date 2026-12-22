@@ -6,7 +6,7 @@ val shopkeepers = arrayOf(Npcs.SHOPKEEPER, Npcs.SHOP_ASSISTANT)
 
 create_shop("Lumbridge General Store", CoinCurrency()) {
     sampleItems[0] = ShopItem(Items.TINDERBOX_590, 1, resupplyCycles = 1000)
-    sampleItems[1] = ShopItem(Items.HAMMER, 1, resupplyCycles = 1000)
+    sampleItems[1] = ShopItem(Items.HAMMER, 1, resupplyCycles = 1000, sellPrice = 1)
     sampleItems[2] = ShopItem(Items.BRONZE_DAGGER, 1, resupplyCycles = 1000)
     items[0] = ShopItem(Items.EMPTY_POT, 5)
     items[1] = ShopItem(Items.JUG, 2)
@@ -16,7 +16,7 @@ create_shop("Lumbridge General Store", CoinCurrency()) {
     items[5] = ShopItem(Items.CAKE_TIN, 2, sellPrice = 13)
     items[6] = ShopItem(Items.TINDERBOX_590, 5)
     items[7] = ShopItem(Items.CHISEL, 5, sellPrice = 1)
-    items[8] = ShopItem(Items.HAMMER, 5)
+    items[8] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
     items[9] = ShopItem(Items.NEWCOMER_MAP, 5)
     items[10] = ShopItem(Items.SECURITY_BOOK, 5)
     items[11] = ShopItem(Items.KNIFE, 5, sellPrice = 7)

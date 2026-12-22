@@ -11,7 +11,8 @@ val table = DropTableFactory
 val pyrefiend =
     table.build {
         guaranteed {
-            obj(Items.IMPIOUS_ASHES)
+            // HERC-OSRS-BOTTEN-ASSEN/DROPS-ASHES-REST-1712 (18-12): OSRS Wiki 'Always' = Fiendish ashes (imported).
+            obj(Items.FIENDISH_ASHES)
         }
 
         main {

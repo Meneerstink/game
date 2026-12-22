@@ -7,10 +7,10 @@ import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
  */
 
 create_shop("Lowe's Archery Emporium", CoinCurrency(), purchasePolicy = PurchasePolicy.BUY_STOCK) {
-    sampleItems[0] = ShopItem(Items.BRONZE_ARROW, 30, resupplyCycles = 99)
+    sampleItems[0] = ShopItem(Items.BRONZE_ARROW, 30, resupplyCycles = 99, sellPrice = 1)
     sampleItems[1] = ShopItem(Items.SHORTBOW, 1, resupplyCycles = 1000)
     sampleItems[2] = ShopItem(Items.LONGBOW, 1, resupplyCycles = 1000)
-    items[0] = ShopItem(Items.BRONZE_ARROW, 2000)
+    items[0] = ShopItem(Items.BRONZE_ARROW, 2000, sellPrice = 1)
     items[1] = ShopItem(Items.IRON_ARROW, 1500, sellPrice = 3)
     items[2] = ShopItem(Items.STEEL_ARROW, 1000, sellPrice = 12)
     items[3] = ShopItem(Items.MITHRIL_ARROW, 800, sellPrice = 32)

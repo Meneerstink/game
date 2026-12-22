@@ -400,11 +400,12 @@ class QuestTabTests {
         assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.TASKS, InterfaceDestination.ACHIEVEMENTS_TAB.interfaceId)
         assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.CONTAINER, InterfaceDestination.QUEST_TAB.interfaceId)
         assertEquals(with(gg.rsmod.game.tools.importer.N108InterfaceImportTool) { listOf(DEADMAN, DROPS_LOG, QUESTS, DIARIES) }, QuestTab.Tab.values().map { it.panel })
-        // DMM-TAB-BENDE-1812 (owner 18-12 ~21:45 'de 4 vakjes zijn kleiner gemaakt'): four OSRS tabs over the full pane, bottoms on the box (y 27).
+        // DMM-TAB-BENDE-1812 (owner 18-12 ~21:45 'de 4 vakjes zijn kleiner gemaakt'): four OSRS tabs over the full pane, bottoms on the box
+        // (y 22 since DMMTAB-RUIMTE-1812: no empty band above the tabs).
         val q = gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q
         assertEquals(listOf(1, 49, 96, 144), q.TAB_X.toList())
         assertEquals(listOf(46, 45, 46, 45), q.TAB_W.toList())
-        assertEquals(27, q.TAB_Y + q.TAB_H)
+        assertEquals(22, q.TAB_Y + q.TAB_H)
         assertEquals(listOf(14, 13, 14, 13), q.TAB_W.map { q.iconX(it) })
     }
 

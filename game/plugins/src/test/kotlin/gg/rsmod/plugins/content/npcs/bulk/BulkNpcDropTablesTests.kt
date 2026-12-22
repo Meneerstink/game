@@ -161,7 +161,7 @@ class BulkNpcDropTablesTests {
             t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
         for (npc in listOf(2073, 2074)) {
             val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
-            assertEquals(setOf(526, 7905), ids(built.first { it.name == "guaranteed" }).toSet(), "guard $npc always-drops")
+            assertEquals(setOf(526), ids(built.first { it.name == "guaranteed" }).toSet(), "guard $npc always-drops (skull: RAGBONE-BOTTEN-ZONDER-QUEST)")
             val main = built.first { it.name == "main" }
             assertEquals(listOf(5018, 5016, 1101, 995, 4537, 590), ids(main), "guard $npc main rows")
             var previous = 0
@@ -176,14 +176,14 @@ class BulkNpcDropTablesTests {
         // Silver ore 5/128 (ours rolled the skull 1/4).
         for (npc in listOf(2069, 2070, 2071, 2072)) {
             val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
-            assertEquals(setOf(526, 7905), ids(built.first { it.name == "guaranteed" }).toSet(), "miner $npc always-drops")
+            assertEquals(setOf(526), ids(built.first { it.name == "guaranteed" }).toSet(), "miner $npc always-drops (skull: RAGBONE-BOTTEN-ZONDER-QUEST)")
             val main = built.first { it.name == "main" }
             assertEquals(listOf(5013, 995, 440, 590, 440, 442), ids(main), "miner $npc main rows")
             assertEquals(BulkNpcDropTables.MAIN_TOTAL * 100 / 128, main.entries.filter { it.drop is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop }.last().index, "miner $npc fills 100/128")
         }
         for (npc in listOf(2489, 2490)) {
             val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
-            assertEquals(setOf(6287, 7860), ids(built.first { it.name == "guaranteed" }).toSet(), "bush snake $npc always-drops")
+            assertEquals(setOf(6287), ids(built.first { it.name == "guaranteed" }).toSet(), "bush snake $npc always-drops (spine: RAGBONE-BOTTEN-ZONDER-QUEST)")
             assertTrue(built.filter { it.name == "main" }.all { ids(it).isEmpty() }, "bush snake $npc rolls nothing else")
         }
     }
@@ -201,7 +201,7 @@ class BulkNpcDropTablesTests {
         assertEquals(setOf(526, 2432, 2428, 3032, 3040), ids(priest.first { it.name == "guaranteed" }).toSet())
         assertTrue(priest.none { t -> t.name != "guaranteed" && (113 in ids(t) || 2432 in ids(t)) }, "priest still rolls potions")
         for (npc in listOf(412, 10906, 10907)) {
-            assertEquals(setOf(530, 7833), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "bat $npc always-drops")
+            assertEquals(setOf(530), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "bat $npc always-drops (wing: RAGBONE-BOTTEN-ZONDER-QUEST)")
         }
         // Donor oldschooljs Hellhound.ts '.every("Vile ashes")' + Wiki 'Hellhound#God Wars Dungeon': GWD hellhound 6210 dropped nothing.
         assertEquals(setOf(25836), ids(built(6210).first { it.name == "guaranteed" }).toSet(), "gwd hellhound vile ashes")
@@ -392,9 +392,9 @@ class BulkNpcDropTablesTests {
         for (npc in listOf(1456, 1457, 1458)) assertEquals(setOf(3179), always(npc), "monkey archer $npc small ninja bones")
         assertEquals(setOf(3181), always(1459), "monkey guard gorilla bones")
         assertEquals(setOf(3182), always(1460), "bearded monkey guard bearded gorilla bones")
-        for (npc in listOf(1465, 1466)) assertEquals(setOf(3186, 7854), always(npc), "large monkey zombie $npc")
-        assertEquals(setOf(3185, 7854), always(1467), "small monkey zombie")
-        for (npc in listOf(132, 4344)) assertEquals(setOf(3183, 3166, 7854), always(npc), "monkey $npc bones, corpse, paw")
+        for (npc in listOf(1465, 1466)) assertEquals(setOf(3186), always(npc), "large monkey zombie $npc")
+        assertEquals(setOf(3185), always(1467), "small monkey zombie")
+        for (npc in listOf(132, 4344)) assertEquals(setOf(3183, 3166), always(npc), "monkey $npc bones, corpse (paw: RAGBONE-BOTTEN-ZONDER-QUEST)")
     }
 
     @Test
@@ -443,6 +443,29 @@ class BulkNpcDropTablesTests {
         }
         assertTrue(named(7921, "main").containsAll(setOf(15592, 1718, 19830, 1381)), "catacombs skeleton")
         assertEquals(shape(347), shape(371), "mourner 371")
+    }
+
+    @Test
+    fun `Aquanite has the OSRS table without Sailing items and no bulk table drops a Rag and Bone Man bone`() {
+        // DROPS-OSRS-DIFF-REST2/90 (owner 18-12): OpenRune-242 AquaniteDropTable.kt + Wiki 'Aquanite' minus the 27/128 Sailing rows
+        // (rune/dragon cannonball, coral frags, shark lure) and Snape grass seed (not in the 667 cache); Big bones always.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+        fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
+            t.entries.mapNotNull {
+                (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id
+                    ?: (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop)?.item?.id
+            }
+        val aq = built(9172)
+        assertEquals(setOf(532), ids(aq.first { it.name == "guaranteed" }).toSet())
+        assertEquals(setOf(555, 5295, 5297, 5298, 5299, 5301, 5321, 5287, 231, 401, 1395, 995, 1617), ids(aq.first { it.name == "main" }).toSet())
+        assertTrue(aq.any { t -> t.name?.startsWith("tertiary") == true && 22964 in ids(t) }, "aquanite tendon roll")
+        // RAGBONE-BOTTEN-ZONDER-QUEST (owner 18-12): the quest does not exist, so no bulk table drops its bones.
+        tables.forEach { (npc, table) ->
+            val all = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(table).build().flatMap { ids(it) }
+            assertTrue(all.none { it in BulkNpcDropTables.RAG_AND_BONE_BONES }, "npc $npc drops a Rag and Bone Man bone")
+        }
+        assertTrue(tables.containsKey(412), "bat keeps its table (bat bones)")
     }
 
     @Test

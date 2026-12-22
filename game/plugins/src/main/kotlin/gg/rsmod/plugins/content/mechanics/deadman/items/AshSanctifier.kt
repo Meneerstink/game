@@ -21,7 +21,7 @@ object AshSanctifier {
     const val CHARGES_PER_RUNE = 10
     val OFF = AttributeKey<Boolean>(persistenceKey = "ash_sanctifier_off")
 
-    private val DEMONIC = intArrayOf(Items.INFERNAL_ASHES, Items.INFERNAL_ASHES_22312, Items.VILE_ASHES, Items.ABYSSAL_ASHES)
+    private val DEMONIC = intArrayOf(Items.INFERNAL_ASHES, Items.INFERNAL_ASHES_22312, Items.VILE_ASHES, Items.ABYSSAL_ASHES, Items.FIENDISH_ASHES, Items.MALICIOUS_ASHES)
 
     fun charges(item: Item?): Int = item?.attr?.get(ItemAttribute.CHARGES) ?: 0
 

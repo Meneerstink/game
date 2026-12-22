@@ -28,7 +28,7 @@ object BulkShopPrices {
         "Dal's General Ogre Supplies" to mapOf(1755 to 1, 2347 to 1, 946 to 7),
         "Dorgesh-Kaan General Supplies" to mapOf(1923 to 5, 1887 to 13, 596 to 5, 954 to 23, 1785 to 2),
         "Drogo's Mining Emporium" to mapOf(2347 to 1, 436 to 3, 438 to 3),
-        "Fancy Clothes Store" to mapOf(958 to 65, 948 to 13, 1734 to 1, 1059 to 7, 1061 to 7, 10088 to 13, 10090 to 16, 10091 to 19, 10089 to 20, 10087 to 26),
+        "Fancy Clothes Store" to mapOf(958 to 65, 948 to 13, 1734 to 1, 1059 to 7, 1061 to 7, 10088 to 13, 10090 to 16, 10091 to 19, 10089 to 20, 10087 to 26, 1023 to 41, 1007 to 2, 426 to 6, 428 to 6),
         "Flosi's Fishmongers" to mapOf(377 to 77, 359 to 44, 331 to 33, 341 to 11, 383 to 187),
         "Fremennik Fishmonger" to mapOf(303 to 6, 307 to 6, 309 to 6, 311 to 6, 301 to 26, 314 to 2, 305 to 26, 327 to 13, 345 to 13, 353 to 19, 341 to 13, 321 to 19, 335 to 13, 331 to 39, 359 to 52, 377 to 91, 363 to 52, 371 to 104, 383 to 221),
         "Fremennik Fur Trader" to mapOf(948 to 12, 958 to 60),
@@ -53,7 +53,7 @@ object BulkShopPrices {
         "Lovecraft's Tackle" to mapOf(303 to 5, 311 to 5, 314 to 2, 317 to 5, 345 to 10, 321 to 15, 335 to 10, 349 to 20, 331 to 30, 359 to 40, 377 to 70, 371 to 80),
         "Martin Thwait's Lost and Found." to mapOf(1755 to 1, 946 to 6, 864 to 1, 863 to 3, 865 to 11, 3095 to 15),
         "Miltog's Lamps" to mapOf(596 to 6, 4525 to 37, 4535 to 180, 4546 to 600, 5013 to 900, 10973 to 525, 4522 to 42, 4537 to 187, 4548 to 630),
-        "Miscellanian Clothes Shop" to mapOf(3795 to 500, 5050 to 550, 5052 to 625, 5038 to 700, 5040 to 750, 5044 to 360, 5046 to 390, 5026 to 625, 5028 to 650, 5032 to 600, 5034 to 625, 3793 to 500),
+        "Miscellanian Clothes Shop" to mapOf(3795 to 500, 5050 to 550, 5052 to 625, 5038 to 700, 5040 to 750, 5044 to 360, 5046 to 390, 5026 to 625, 5028 to 650, 5032 to 600, 5034 to 625, 3793 to 500, 3767 to 250, 3769 to 250, 3771 to 250, 3773 to 250, 3775 to 250),
         "Miscellanian Food Shop" to mapOf(2309 to 12, 1985 to 4, 1942 to 1, 1957 to 3, 1933 to 10, 1973 to 10, 1927 to 6),
         "Miscellanian General Store" to mapOf(1923 to 5, 1887 to 13, 1755 to 1, 2347 to 1),
         "Moon Clan General Store" to mapOf(1755 to 1, 2347 to 1),
@@ -90,6 +90,11 @@ object BulkShopPrices {
         "Aurel's Supplies" to mapOf(3363 to 6, 353 to 19),
         "Pollnivneach General Store" to mapOf(1825 to 27, 1833 to 40, 1837 to 20, 4593 to 1, 1985 to 4, 2120 to 2, 2108 to 2, 1982 to 4, 1937 to 1, 1921 to 4, 1929 to 6),
         "Vigr's Warhammers" to mapOf(1345 to 5356),
+        "Battle Runes" to mapOf(554 to 4, 555 to 4, 556 to 4, 557 to 4, 562 to 90, 560 to 180),
+        "Davon's Amulet Store" to mapOf(1718 to 330, 1727 to 990, 1729 to 1402, 1725 to 2227, 1731 to 3877),
+        "Lletya Archery Shop" to mapOf(884 to 3, 886 to 15, 888 to 41, 890 to 104, 892 to 520, 877 to 1, 843 to 130, 837 to 91, 849 to 260),
+        "Grud's Herblore Stall." to mapOf(229 to 2, 233 to 5),
+        "Rok's Choc Box" to mapOf(1973 to 10),
     )
 
     fun of(title: String, item: Int): Int? = PRICES[title]?.get(item)
