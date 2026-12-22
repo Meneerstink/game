@@ -30,4 +30,14 @@ class NpcOptionsClearPlanTests {
         assertEquals("Talk-to", def.options[0])
         assertNull(def.options[3]?.ifEmpty { null })
     }
+
+    @Test
+    fun `a members option is cleared too and an unchanged one stays a members option`() {
+        val bytes = byteArrayOf(30) + "Talk-to".toByteArray() + byteArrayOf(0, 152.toByte()) + "Information".toByteArray() + byteArrayOf(0, 153.toByte()) + "Trade".toByteArray() + byteArrayOf(0, 0)
+        val patched = NpcOptionsTool.withOptions(bytes, arrayOf("Talk-to", null, null, "Trade", null))
+        val def = NpcDef(1).also { it.decode(Unpooled.wrappedBuffer(patched)) }
+        assertEquals(listOf("Talk-to", null, null, "Trade", null), def.options.toList().map { it?.ifEmpty { null } })
+        assertEquals(1, patched.count { it == 153.toByte() })
+        assertEquals(0, patched.count { it == 33.toByte() })
+    }
 }

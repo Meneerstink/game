@@ -30,6 +30,7 @@ object NpcOptionsTool {
     ): ByteArray {
         val out = ByteArrayOutputStream(bytes.size + 32)
         var pos = 0
+        val members = HashSet<Int>()
         fun u8(): Int = bytes[pos++].toInt() and 0xFF
         fun skip(n: Int) {
             pos += n
@@ -43,7 +44,7 @@ object NpcOptionsTool {
             val opcode = u8()
             if (opcode == 0) {
                 options.forEachIndexed { i, option ->
-                    if (option == null) return@forEachIndexed
+                    if (option == null || i in members) return@forEachIndexed
                     out.write(30 + i)
                     out.write(option.toByteArray(Charsets.ISO_8859_1))
                     out.write(0)
@@ -60,7 +61,12 @@ object NpcOptionsTool {
                     str()
                     drop = true
                 }
-                in 150 until 155 -> str()
+                // Members-only options: kept as they are while the text stays, else replaced like 30-34 (npc 5194 'Information').
+                in 150 until 155 -> {
+                    str()
+                    val text = String(bytes, segmentStart + 1, pos - segmentStart - 2, Charsets.ISO_8859_1)
+                    if (text == options[opcode - 150]) members += opcode - 150 else drop = true
+                }
                 40, 41 -> skip(u8() * 4)
                 42 -> skip(u8())
                 60, 160 -> skip(u8() * 2)
