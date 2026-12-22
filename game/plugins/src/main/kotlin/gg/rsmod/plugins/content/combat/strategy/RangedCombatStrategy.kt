@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.combat.strategy
 
+import gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules
 import gg.rsmod.plugins.content.combat.frameSoundToBystanders
 import gg.rsmod.plugins.content.combat.soundToBystanders
 import gg.rsmod.game.model.Tile
@@ -337,7 +338,9 @@ object RangedCombatStrategy : CombatStrategy {
                             if (fired != null) RangedAmmo.consume(pawn, fired, amount) else pawn.equipment.remove(ammo.id, amount)
                         }
                         if (dropAmmo && breakOnImpact == false) {
-                            ammoDropAction = { world.spawn(GroundItem(ammo.id, amount, target.tile, pawn)) }
+                            // In a duel it is kept at the shot itself: the hits in the air are cleared when the duel ends.
+                            val duel = DuelArenaRules.fighting(pawn)
+                            if (duel != null) duel.keepAmmo(pawn, ammo.id, amount) else ammoDropAction = { world.spawn(GroundItem(ammo.id, amount, target.tile, pawn)) }
                         }
                     }
                 }

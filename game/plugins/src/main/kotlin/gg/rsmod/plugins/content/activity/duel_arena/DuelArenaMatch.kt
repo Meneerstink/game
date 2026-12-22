@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
 
 val DUEL_MATCH_ATTR = AttributeKey<DuelArenaMatch>()
 
@@ -44,6 +45,19 @@ class DuelArenaMatch(
      * stake back to its owner (RuneScape Wiki 'Duel Arena': 'A duel ending in an honourable draw').
      */
     var draw = false
+
+    /**
+     * DUELARENA-CONTROLE/05: arrows, bolts and thrown weapons that would have landed on the arena floor, per duelist and item id.
+     * Near-Reality `Duel.ammunitions` (RangedCombat.java:789) keeps them off the floor and hands them back when the duel ends.
+     */
+    private val firedAmmo = hashMapOf<Player, LinkedHashMap<Int, Int>>()
+
+    fun keepAmmo(player: Player, item: Int, amount: Int) {
+        firedAmmo.getOrPut(player) { linkedMapOf() }.merge(item, amount, Int::plus)
+    }
+
+    /** The kept ammunition of [player]; a second call gives nothing. */
+    fun takeAmmo(player: Player): List<Item> = firedAmmo.remove(player).orEmpty().map { (id, amount) -> Item(id, amount) }
 
     fun other(player: Player): Player = if (player == challenger) opponent else challenger
 

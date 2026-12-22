@@ -157,4 +157,37 @@ class DuelLekkenTests {
         assertFalse(player.attr.has(COMBAT_TARGET_FOCUS_ATTR) || timers.has(ACTIVE_COMBAT_TIMER))
         verify(exactly = 1) { player.clearHits() }
     }
+
+    /** DUELARENA-CONTROLE/05: fired ammunition is kept off the arena floor and comes back once. */
+    @Test
+    fun `ammunition fired in a duel is kept for its owner instead of landing on the floor`() {
+        val world = mockk<World>(relaxed = true)
+        val player = mockk<Player>(relaxed = true)
+        val attr = AttributeMap()
+        every { player.world } returns world
+        every { player.attr } returns attr
+        val tile = gg.rsmod.game.model.Tile(3345, 3245)
+
+        DuelArenaRules.dropAmmo(player, 892, 1, tile)
+        verify(exactly = 1) { world.spawn(any<gg.rsmod.game.model.entity.GroundItem>()) }
+
+        val match = mockk<DuelArenaMatch>(relaxed = true)
+        every { match.stage } returns DuelStage.FIGHTING
+        attr[DUEL_MATCH_ATTR] = match
+        DuelArenaRules.dropAmmo(player, 892, 1, tile)
+        verify(exactly = 1) { match.keepAmmo(player, 892, 1) }
+        verify(exactly = 1) { world.spawn(any<gg.rsmod.game.model.entity.GroundItem>()) }
+    }
+
+    @Test
+    fun `a match hands back each duelist's own ammunition exactly once`() {
+        val challenger = mockk<Player>(relaxed = true)
+        val opponent = mockk<Player>(relaxed = true)
+        val match = DuelArenaMatch(challenger, opponent)
+        repeat(3) { match.keepAmmo(challenger, 892, 1) }
+        match.keepAmmo(opponent, 868, 1)
+        assertEquals(listOf(892 to 3), match.takeAmmo(challenger).map { it.id to it.amount })
+        assertEquals(emptyList(), match.takeAmmo(challenger).map { it.id to it.amount })
+        assertEquals(listOf(868 to 1), match.takeAmmo(opponent).map { it.id to it.amount })
+    }
 }

@@ -37,6 +37,16 @@ object DuelArenaRules {
 
     const val NO_MOVEMENT_MESSAGE = "You cannot move during this duel!"
 
+    /** Ammunition of [player] that misses the retrieval roll: kept for after the duel while fighting one, else on the floor at [tile]. */
+    fun dropAmmo(player: Player, item: Int, amount: Int, tile: gg.rsmod.game.model.Tile) {
+        val match = fighting(player)
+        if (match != null) match.keepAmmo(player, item, amount) else player.world.spawn(gg.rsmod.game.model.entity.GroundItem(item, amount, tile, player))
+    }
+
+    fun returnAmmo(match: DuelArenaMatch, player: Player) {
+        match.takeAmmo(player).forEach { gg.rsmod.plugins.api.ext.giveOrDrop(player, it) }
+    }
+
     fun fighting(player: Player): DuelArenaMatch? = player.getDuelMatch()?.takeIf { it.stage == DuelStage.FIGHTING }
 
     /** [gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions] rule for players in a duel. */

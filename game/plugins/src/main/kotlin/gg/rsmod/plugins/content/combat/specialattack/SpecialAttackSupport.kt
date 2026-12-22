@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.combat.specialattack
 
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.GearTrace
-import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
@@ -122,7 +121,7 @@ object SpecialAttackSupport {
                 gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.consume(player, fired!!, 1)
             }
             if (outcome == gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.AmmoOutcome.DROPPED) {
-                world.spawn(GroundItem(ammo.id, 1, target.tile, player))
+                gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.dropAmmo(player, ammo.id, 1, target.tile)
             }
         }
 
