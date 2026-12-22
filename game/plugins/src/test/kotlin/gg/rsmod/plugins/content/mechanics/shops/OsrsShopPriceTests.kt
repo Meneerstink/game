@@ -65,7 +65,7 @@ class OsrsShopPriceTests {
         assertTrue("ShopItem(Items.CAPE_1021, sellPrice = 41," in barker, "Barkers' blue cape 41")
         assertTrue("ShopItem(Items.ROPE, 10, sellPrice = 23)" in text("areas/karamja/jiminua.plugin.kts"), "Jiminua rope 23")
         val cellar = text("areas/lumbridge/lumbridge_celler.plugin.kts")
-        assertTrue("ShopItem(Items.GLOVES_7462, 10, sellPrice = 104000)" in cellar, "barrows gloves 104000")
+        assertTrue("ShopItem(Items.GLOVES_7462, 60, sellPrice = 104000)" in cellar, "barrows gloves 104000")
         assertTrue("ShopItem(Items.CHEESE, 18, sellPrice = 4)" in cellar, "Culinaromancer cheese 4")
         assertEquals(4, BulkShopPrices.of("Battle Runes", 554))
         assertEquals(3877, BulkShopPrices.of("Davon's Amulet Store", 1731))
