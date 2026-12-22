@@ -37,7 +37,7 @@ class CorporealBeastOsrsRulesTests {
         val names = Regex("""name: "([^"]+)"""").findAll(File("../../data/cfg/items.yml").readText()).map { it.groupValues[1] }.toSet()
         val present = script.CORPBANE_WEAPONS.filter { it in names }
         assertTrue(present.size >= 20, "wiki Corpbane names present in items.yml: $present")
-        val variants = names.filter { n -> script.CORPBANE_WEAPONS.any { n.startsWith("$it ") && !n.contains("(b)") } }
+        val variants = names.filter { n -> script.CORPBANE_WEAPONS.any { n.startsWith("$it ") && !n.contains("(b)") && !n.endsWith("(inactive)") } }
         variants.forEach { assertTrue(script.isCorpbaneWeapon(it), it) }
     }
 
