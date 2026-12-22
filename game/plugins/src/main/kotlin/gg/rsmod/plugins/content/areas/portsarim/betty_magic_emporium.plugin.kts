@@ -17,8 +17,8 @@ create_shop(
     items[6] = ShopItem(Items.CHAOS_RUNE, 250, sellPrice = 90)
     items[7] = ShopItem(Items.DEATH_RUNE, 250, sellPrice = 180)
     items[8] = ShopItem(Items.EYE_OF_NEWT, 300)
-    items[9] = ShopItem(Items.WIZARD_HAT, 10)
-    items[10] = ShopItem(Items.WIZARD_HAT_1017, 10)
+    items[9] = ShopItem(Items.WIZARD_HAT, 1)
+    items[10] = ShopItem(Items.WIZARD_HAT_1017, 1)
 }
 
 on_npc_option(Npcs.BETTY, option = "trade") {

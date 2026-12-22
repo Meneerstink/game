@@ -191,8 +191,8 @@ create_shop("Thessalia's Fine Clothes", CoinCurrency(), containsSamples = false,
     items[7] = ShopItem(Items.BLUE_SKIRT, 2)
     items[8] = ShopItem(Items.CAPE, 4, sellPrice = 2)
     items[9] = ShopItem(Items.SILK, 5, sellPrice = 30)
-    items[10] = ShopItem(Items.PRIEST_GOWN_428, 10)
-    items[11] = ShopItem(Items.PRIEST_GOWN, 10)
+    items[10] = ShopItem(Items.PRIEST_GOWN_428, 3)
+    items[11] = ShopItem(Items.PRIEST_GOWN, 3)
     items[12] = ShopItem(Items.NEEDLE, 3)
     items[13] = ShopItem(Items.THREAD, 100, sellPrice = 1)
 }

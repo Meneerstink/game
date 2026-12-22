@@ -36,4 +36,14 @@ class PickpocketStunDamageTests {
             assertEquals(hp.first * 10..hp.last * 10, target.damage, "${target.name} stun damage")
         }
     }
+
+    /** NPC-OPTIES-TELLING/04: every form of the Pollnivneach villagers and bandits has a pickpocket target of its own, once. */
+    @Test
+    fun `pollnivneach villagers and bandits can be pickpocketed`() {
+        val byId = PickpocketTarget.values().flatMap { target -> target.objectIds.map { it to target } }.groupBy({ it.first }, { it.second })
+        val villagers = listOf(1888, 1889, 1890, 1892, 1893, 1894, 1896, 1897, 1898).associateWith { PickpocketTarget.PollnivnianVillager }
+        val bandits = listOf(1880, 1881).associateWith { PickpocketTarget.PollnivnianBandit }
+        val bearded = listOf(6174, 6388).associateWith { PickpocketTarget.BeardedPollnivnianBandit }
+        (villagers + bandits + bearded).forEach { (id, target) -> assertEquals(listOf(target), byId[id], "npc $id") }
+    }
 }

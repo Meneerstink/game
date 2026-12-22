@@ -14,7 +14,7 @@ create_shop(
 ) {
     items[0] = ShopItem(Items.TINDERBOX_590, 2)
     items[1] = ShopItem(Items.CANDLE, 10)
-    items[2] = ShopItem(Items.TORCH, 10)
+    items[2] = ShopItem(Items.UNLIT_TORCH, 10, sellPrice = 6)
     items[3] = ShopItem(Items.EMPTY_POT, 3)
     items[4] = ShopItem(Items.ROPE, 10, sellPrice = 23)
     items[5] = ShopItem(Items.LEATHER_BODY, 12, sellPrice = 27)
@@ -22,7 +22,7 @@ create_shop(
     items[7] = ShopItem(Items.LEATHER_BOOTS, 10, sellPrice = 7)
     items[8] = ShopItem(Items.COOKED_MEAT, 2, sellPrice = 5)
     items[9] = ShopItem(Items.BREAD, 10, sellPrice = 15)
-    items[10] = ShopItem(Items.EMPTY_VIAL, 300)
+    items[10] = ShopItem(Items.VIAL, 10, sellPrice = 3)
     items[11] = ShopItem(Items.VIAL_OF_WATER, 50, sellPrice = 2)
     items[12] = ShopItem(Items.PESTLE_AND_MORTAR, 3, sellPrice = 5)
     items[13] = ShopItem(Items.ANTIPOISON_3, 10, sellPrice = 374)
@@ -36,6 +36,8 @@ create_shop(
     items[21] = ShopItem(Items.BRONZE_HATCHET, 2, sellPrice = 20)
     items[22] = ShopItem(Items.BRONZE_PICKAXE, 2)
     items[23] = ShopItem(Items.IRON_HATCHET, 5, sellPrice = 72)
+    items[24] = ShopItem(Items.BRONZE_BAR, 10, sellPrice = 12)
+    items[25] = ShopItem(Items.PURE_ESSENCE, 0, sellPrice = 6)
 }
 
 on_npc_option(npc = Npcs.JIMINUA, option = "talk-to") {

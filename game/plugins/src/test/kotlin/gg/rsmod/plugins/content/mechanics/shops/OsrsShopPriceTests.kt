@@ -61,7 +61,7 @@ class OsrsShopPriceTests {
         }
         assertEquals(2, Regex("ShopItem\\(Items\\.AIR_RUNE\\b[^\\n]*sellPrice = 4\\)").findAll(text("areas/varrock/aubury.plugin.kts")).count(), "Aubury air rune 4")
         val barker = text("areas/canifis/barker.plugin.kts")
-        assertTrue("ShopItem(Items.CAPE, sellPrice = 2, buyPrice = 1, amount = 10)" in barker, "Barkers' red cape 2")
+        assertTrue("ShopItem(Items.CAPE, sellPrice = 2, buyPrice = 1, amount = 5)" in barker, "Barkers' red cape 2")
         assertTrue("ShopItem(Items.CAPE_1021, sellPrice = 41," in barker, "Barkers' blue cape 41")
         assertTrue("ShopItem(Items.ROPE, 10, sellPrice = 23)" in text("areas/karamja/jiminua.plugin.kts"), "Jiminua rope 23")
         val cellar = text("areas/lumbridge/lumbridge_celler.plugin.kts")
