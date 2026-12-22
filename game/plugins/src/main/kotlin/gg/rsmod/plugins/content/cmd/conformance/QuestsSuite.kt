@@ -45,6 +45,7 @@ import gg.rsmod.plugins.content.quests.foundation.SongOfTheElves
 import gg.rsmod.plugins.content.quests.foundation.TempleAtSenntisten
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 import gg.rsmod.game.tools.importer.QuestGuideInterfaceImportTool as GuideUi
+import gg.rsmod.plugins.content.quests.foundation.QuestHelperPanel
 
 /**
  * Quests (owner 2026-10-07: "you need to test all the quests we have in our server! please fix everything, play every
