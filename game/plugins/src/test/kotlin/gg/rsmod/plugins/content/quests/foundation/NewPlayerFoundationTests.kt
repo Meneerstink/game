@@ -689,18 +689,17 @@ class NewPlayerFoundationTests {
         assertTrue("climb-up" in up, "$up")
     }
 
-    /** SPELER-20261211-5: without the Quest Tutor every quest must really start at its npc: one post within 8 tiles of the start. */
-    @Test
-    fun `the start npc of every quest stands at its start place`() {
+    /** Every fixed npc post: quest posts, bracket npcs, the plugins' spawns and the owner's world edits. */
+    private fun npcPosts(): List<Pair<Int, gg.rsmod.game.model.Tile>> {
         val posts = ArrayList<Pair<Int, gg.rsmod.game.model.Tile>>()
         FoundationQuests.NPC_POSTS.forEach { posts += it.npc to it.tile }
         BracketQuests.NPCS.forEach { n -> n.tile?.let { posts += n.npc to it } }
         val ids = gg.rsmod.plugins.api.cfg.Npcs::class.java.declaredFields.filter { it.type == Int::class.javaPrimitiveType }.associate { it.isAccessible = true; it.name to it.getInt(null) }
-        val line = Regex("""spawn_npc\(\s*(?:npc = )?(?:Npcs\.)?(\w+),\s*(?:x = )?(\d+),\s*(?:z = )?(\d+)(?:,\s*(?:height = )?([0-3])\b)?""")
+        val line = Regex("""spawn_npc\(\s*(?:npc = )?(?:Npcs\.)?(\w+),\s*(?:x = )?(\d+),\s*(?:z = )?(\d+)(?:,\s*(?:height = )?([0-3])\b|[^()]*?height = ([0-3])\b)?""")
         File("src/main/kotlin").walkTopDown().filter { it.name.endsWith(".kts") }.forEach { f ->
             line.findAll(f.readText()).forEach { m ->
                 val id = m.groupValues[1].toIntOrNull() ?: ids[m.groupValues[1]] ?: return@forEach
-                posts += id to gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: 0)
+                posts += id to gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: m.groupValues[5].toIntOrNull() ?: 0)
             }
         }
         com.fasterxml.jackson.databind.ObjectMapper().readTree(File("../../data/world_edits.json")).let { if (it.isArray) it else it.first { c -> c.isArray } }.forEach { e ->
@@ -710,6 +709,40 @@ class NewPlayerFoundationTests {
                 "npc_remove" -> posts.remove(at)
             }
         }
+        return posts
+    }
+
+    /** QUEST-LAMP 22-12: the Quest Helper points a talk step at its location, so the step's npc must stand there. */
+    @Test
+    fun `the quest helper points every talk step at the place where its npc stands`() {
+        val posts = npcPosts().groupBy({ it.first }, { it.second })
+        val wrong =
+            FoundationQuests.HELPERS.flatMap { quest ->
+                quest.steps.mapNotNull { step ->
+                    val place = step.location ?: return@mapNotNull null
+                    if (step.npc <= 0 || step.fight != null || step.search != null) return@mapNotNull null
+                    val at = posts[step.npc] ?: return@mapNotNull null
+                    // The Grand Exchange hall: its quest npcs stand on the first floor and the helper points at the stairs.
+                    if (place == gg.rsmod.game.model.Tile(3162, 3489, 0) && at.any { it.height == 1 && it.isWithinRadius(gg.rsmod.game.model.Tile(3162, 3489, 1), 12) }) return@mapNotNull null
+                    if (at.any { it.height == place.height && maxOf(Math.abs(it.x - place.x), Math.abs(it.z - place.z)) <= 8 }) null else "${quest.name}: npc ${step.npc} not at $place (${step.place}), stands at $at"
+                }
+            }.distinct()
+        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun `the quest helper shows the ladder of a dungeon step`() {
+        gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val tile = { x: Int, z: Int -> gg.rsmod.game.model.Tile(x, z, 0) }
+        assertEquals(tile(2960, 3507), QuestHelper.entranceTo(tile(2980, 9871)) { true }, "Mudknuckles")
+        assertEquals(tile(3315, 2797), QuestHelper.entranceTo(tile(3222, 9248)) { true }, "Maisa")
+        assertEquals(null, QuestHelper.entranceTo(tile(2980, 9871)) { false }, "no way in")
+    }
+
+    /** SPELER-20261211-5: without the Quest Tutor every quest must really start at its npc: one post within 8 tiles of the start. */
+    @Test
+    fun `the start npc of every quest stands at its start place`() {
+        val posts = npcPosts()
         val missing =
             FoundationQuests.SHORT.mapNotNull { quest ->
                 val start = quest.startLocation ?: return@mapNotNull "${quest.name}: no start place"

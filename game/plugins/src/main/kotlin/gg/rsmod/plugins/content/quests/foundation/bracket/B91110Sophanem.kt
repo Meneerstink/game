@@ -29,7 +29,7 @@ import gg.rsmod.plugins.content.quests.red
 private val WANDERER_POST = Tile(3315, 2849, 0)
 private val SPHINX_POST = Tile(3298, 2787, 0)
 private val HIGH_PRIEST_POST = Tile(3281, 2770, 0)
-private val EMBALMER_POST = Tile(3282, 2766, 0)
+private val EMBALMER_POST = Tile(3287, 2754, 0)
 private val PRIEST_FIGHT = Tile(3305, 2796, 0)
 private val JEX_POST = Tile(3302, 2801, 0)
 private val MAISA_POST = Tile(3222, 9248, 0)

@@ -21,6 +21,8 @@ on_item_on_obj(obj = Objs.DOOR_1804, item = Items.BRASS_KEY) {
 }
 
 on_obj_option(obj = Objs.LADDER_12389, option = "Climb-Down") {
+    // The Goblin Village ladder has the same id but its kitchen is not straight below (object-teleports/batch-24.json).
+    if (gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.tryTeleport(player, player.getInteractingGameObj(), player.attr[gg.rsmod.game.model.attr.INTERACTING_OPT_ATTR] ?: 1)) return@on_obj_option
     player.handleLadder(underground = true)
 }
 
