@@ -9,7 +9,8 @@ val table = DropTableFactory
 val deathSpawn =
     table.build {
         guaranteed {
-            obj(Items.ACCURSED_ASHES)
+            // HERC-OSRS-BOTTEN-ASSEN/DROPS-ASHES-REST-1712 (18-12): OSRS Wiki 'Always' = Fiendish ashes (imported).
+            obj(Items.FIENDISH_ASHES)
         }
     }
 

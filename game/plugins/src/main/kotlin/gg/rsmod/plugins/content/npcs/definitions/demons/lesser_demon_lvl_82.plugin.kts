@@ -18,7 +18,7 @@ val table = DropTableFactory
 val lesserDemon =
     table.build {
         guaranteed {
-            obj(Items.ACCURSED_ASHES)
+            obj(Items.VILE_ASHES) // OSRS Wiki: always (DROPS-ASHES-REST-1712)
         }
 
         main {

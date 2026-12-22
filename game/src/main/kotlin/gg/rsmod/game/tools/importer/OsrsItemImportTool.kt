@@ -1220,6 +1220,8 @@ object OsrsItemImportTool {
             "adamant-seeds" to listOf(Spec(29458)),
             // KQ-PRINCESS-JAR-IMPORT (nachtrun 20-12): boss jars missing here - OSRS Wiki "Jar of sand" 12885 (Kalphite Queen 1/2,000) and
             // "Jar of spirits" 25521 (Corporeal Beast 1/1,000); both tradeable, a note is taken when upstream has one (runelite gameval ItemID).
+            // DROPS-ASHES-REST-1712 (22-12): OSRS Fiendish ashes 25766 and Malicious ashes 25772 (tradeable, noteable).
+            "demonic-ashes" to listOf(Spec(25766, noted = true), Spec(25772, noted = true)),
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),

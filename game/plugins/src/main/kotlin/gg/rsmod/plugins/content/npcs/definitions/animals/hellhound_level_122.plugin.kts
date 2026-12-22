@@ -12,7 +12,7 @@ val table = DropTableFactory
 val hellhound =
     table.build {
         guaranteed {
-            obj(Items.BONES, quantity = 1)
+            obj(Items.VILE_ASHES) // OSRS Wiki: always, no bones (DROPS-ASHES-REST-1712)
         }
         main {
             total(1000)

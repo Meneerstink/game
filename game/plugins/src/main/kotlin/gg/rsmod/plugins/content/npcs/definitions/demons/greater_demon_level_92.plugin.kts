@@ -19,7 +19,7 @@ val table = DropTableFactory
 val greaterdemon =
     table.build {
         guaranteed {
-            obj(Items.ACCURSED_ASHES)
+            obj(Items.VILE_ASHES) // OSRS Wiki: always (DROPS-ASHES-REST-1712)
         }
         /** Running total: 246 **/
         main {

@@ -12,7 +12,8 @@ val blackDemon =
     table.build {
 
         guaranteed {
-            obj(Items.INFERNAL_ASHES)
+            // HERC-OSRS-BOTTEN-ASSEN/DROPS-ASHES-REST-1712 (18-12): OSRS Wiki 'Always' = Malicious ashes (imported).
+            obj(Items.MALICIOUS_ASHES)
         }
 
         main {

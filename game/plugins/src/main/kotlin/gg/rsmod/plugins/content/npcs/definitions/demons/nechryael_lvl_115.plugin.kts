@@ -16,7 +16,8 @@ val nechryael =
         // ACCURSED_ASHES (as the greater demon). Rare seed table 18/116 is rolled TWICE (wiki); limpwurt seed separately 6/116.
         // NVT: brimstone key (no Konar). Charms = our Summoning (kept).
         guaranteed {
-            obj(Items.ACCURSED_ASHES)
+            // HERC-OSRS-BOTTEN-ASSEN/DROPS-ASHES-REST-1712 (18-12): OSRS Wiki 'Always' = Malicious ashes (imported).
+            obj(Items.MALICIOUS_ASHES)
         }
         main {
             total(232)
