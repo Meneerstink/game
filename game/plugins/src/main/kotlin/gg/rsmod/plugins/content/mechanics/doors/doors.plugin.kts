@@ -170,6 +170,12 @@ fun bind_void_sourced_doors() {
         if (!is_wall_object(obj)) {
             return
         }
+        if (open) {
+            OneWayDoors.refusal(obj.id, obj.tile, player.tile)?.let {
+                player.message(it)
+                return
+            }
+        }
         if (!open && is_stuck(world, obj)) {
             player.message("The door seems to be stuck.")
             player.playSound(Sfx.DOOR_CREAK)
@@ -707,6 +713,12 @@ fun handle_double_doors(
     doors: DoubleDoorSet,
     open: Boolean,
 ) {
+    if (open) {
+        OneWayDoors.refusal(obj.id, obj.tile, p.tile)?.let {
+            p.message(it)
+            return
+        }
+    }
     val left = obj.id == doors.opened.left || obj.id == doors.closed.left
     val right = obj.id == doors.opened.right || obj.id == doors.closed.right
 

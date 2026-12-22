@@ -555,6 +555,8 @@ object Combat {
         // An npc locked with damage immunity (a burrowed Giant Mole, a shielded Pest Control portal, a quest boss's shown-only last form)
         // cannot be engaged: only the Player branch below asked the lock, so a click still started a fight (run 4: Koschei's fourth form).
         if (target is Npc && !target.lock.canBeAttacked()) return false
+        // QUESTS-VOLLEDIG/44: the world npc a player does not see during his own quest fight and he leave each other alone.
+        if ((pawn is Player && pawn.hiddenNpc === target) || (target is Player && target.hiddenNpc === pawn)) return false
         if (pawn.isDead() || target.isDead() || pawn.invisible || target.invisible) {
             return false
         }

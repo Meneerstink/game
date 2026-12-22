@@ -321,5 +321,6 @@ fun canAttack(
     if (ZombieSwabs.leavesAlone(target.attr, npc.id)) return false
     // N415: acquisition only. Keeping this here prevents spawn-order/aggroCheck replacement from losing cape tolerance.
     if (gg.rsmod.plugins.content.areas.wilderness.MageArenaBattleMages.tolerates(npc, target)) return false
+    if (target.hiddenNpc === npc) return false // QUESTS-VOLLEDIG/44
     return npc.aggroCheck == null || npc.aggroCheck?.invoke(npc, target) == true
 }

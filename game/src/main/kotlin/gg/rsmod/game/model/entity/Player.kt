@@ -298,6 +298,9 @@ abstract class Player(
 
     val aggressionTolerance = NpcAggressionTolerance()
 
+    /** QUESTS-VOLLEDIG/44: the world npc this player does not see, because he fights his own quest copy of it next to it. */
+    var hiddenNpc: Npc? = null
+
     override val entityType: EntityType = EntityType.PLAYER
 
     /**
