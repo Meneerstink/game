@@ -20826,8 +20826,8 @@ object Items {
     const val JAR_OF_SPIRITS = 25967 // OSRS 25521
     const val JAR_OF_SPIRITS_NOTED = 25968 // OSRS 25522
     // DROPS-ASHES-REST-1712 (22-12): OSRS demonic ashes (import batch demonic-ashes).
-    const val FIENDISH_ASHES = 26160 // OSRS 25766
-    const val FIENDISH_ASHES_NOTED = 26161 // OSRS 25767
-    const val MALICIOUS_ASHES = 26162 // OSRS 25772
-    const val MALICIOUS_ASHES_NOTED = 26163 // OSRS 25773
+    const val FIENDISH_ASHES = 26161 // OSRS 25766
+    const val FIENDISH_ASHES_NOTED = 26162 // OSRS 25767
+    const val MALICIOUS_ASHES = 26163 // OSRS 25772
+    const val MALICIOUS_ASHES_NOTED = 26164 // OSRS 25773
 }

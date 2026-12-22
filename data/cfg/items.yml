@@ -318064,25 +318064,25 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-- id: 26160
+- id: 26161
   name: "Fiendish ashes"
   examine: "A heap of ashes."
   tradeable: true
   weight: 0.056
   equipment: null
-- id: 26161
+- id: 26162
   name: "Fiendish ashes"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26162
+- id: 26163
   name: "Malicious ashes"
   examine: "A heap of ashes."
   tradeable: true
   weight: 0.056
   equipment: null
-- id: 26163
+- id: 26164
   name: "Malicious ashes"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
