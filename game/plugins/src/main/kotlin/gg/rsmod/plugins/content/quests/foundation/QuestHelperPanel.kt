@@ -180,7 +180,7 @@ object QuestHelperPanel {
         quest.steps.flatMap { QuestHelperInfo.recommended(it) }.distinct().forEach { out.line("recitem", PLAIN, it) }
         quest.steps.forEachIndexed { i, step ->
             val fight = step.fight ?: return@forEachIndexed
-            out.line("enemy", i + 1, "${fight.name} (level ${fight.level})")
+            out.line("enemy", i + 1, "${fight.name.replaceFirstChar { it.uppercase() }} (level ${fight.level})")
             fight.chain.forEach { (id, _) -> player.world.definitions.getNullable(NpcDef::class.java, id)?.let { out.line("enemy", i + 1, it.name + if (it.combatLevel > 0) " (level ${it.combatLevel})" else "") } }
         }
         val rewards = QuestHelperInfo.OLD_REWARDS[quest.name] ?: quest.reward.lines
@@ -207,7 +207,7 @@ object QuestHelperPanel {
             }
             step.tip?.let { out.line("tip", n, it) }
         }
-        dangerous.forEach { out.line("note", 0, "Other players can attack you at ${it.replaceFirstChar { c -> c.lowercase() }}.") }
+        dangerous.forEach { out.line("note", 0, "Other players can attack you at ${it.replace(Regex("^The "), "the ")}.") }
         out.line("wiki", 0, quest.name)
         out += "qhe"
         return out
