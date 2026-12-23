@@ -6,6 +6,7 @@ import gg.rsmod.game.model.attr.LAST_ACTIVE_CYCLE_ATTR
 import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.DEADMAN_LOGOUT_TIMER
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.newplayer.AfkArea
 
 /**
