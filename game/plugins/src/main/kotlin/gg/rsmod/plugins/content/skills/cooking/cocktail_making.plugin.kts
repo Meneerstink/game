@@ -20,6 +20,15 @@ CocktailMaking.MIXES.forEach { (button, recipe) ->
 }
 on_button(436, 95) { player.closeMainInterface(); player.attr.remove(CocktailMaking.SELECTION) }
 
+// INTERFACES-OSRS-GROOTTE/63: the OSRS window aluft_cooking 49 (ported id from data/cfg/osrsui/interfaces.tsv).
+val COCKTAIL_UI = CocktailMaking.iface
+if (COCKTAIL_UI != null) {
+    val w = gg.rsmod.game.tools.importer.OsrsUiWindowsPort
+    ((0 until CocktailMaking.MIXES.size).map { w.gnomeClick(it) } + w.GNOME_CREATE + w.GNOME_CLOSE).forEach { c ->
+        on_button(interfaceId = COCKTAIL_UI, component = c) { CocktailMaking.button(player, c) }
+    }
+}
+
 CocktailMaking.POURS.forEach { recipe ->
     on_item_option(recipe.input, "Pour") {
         val slot = player.getInteractingItemSlot()

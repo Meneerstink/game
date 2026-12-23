@@ -66,7 +66,7 @@ object OsrsInterfacePortTool {
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player; 720 wilderness_cave_mid_warning (DMM-OSRS-GELIJK 02). */
     // 465/467 = GE offers + side inventory (GE-OSRS-VOLLEDIG, GPT-B 10-12; source docs/GE-OSRS-VOLLEDIG/interfaces.json).
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94, 465, 467)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94, 465, 467, 49)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -352,6 +352,10 @@ object OsrsInterfacePortTool {
                     g(-15, 0, 0, 1, 36, 60, 0, 1, MISCGRAPHICS_2); g(-15, 0, 2, 1, 36, 60, 0, 1, STEELBORDER2[1])
                     g(0, -15, 1, 0, 50, 36, 1, 0, STEELBORDER2[0]); g(0, -15, 1, 2, 50, 36, 1, 0, MISCGRAPHICS_3)
                     extras += "steelbox parent=$id components=$first..${next - 1}"
+                } else if (osrsUi && event == "onLoad" && script == 3779) {
+                    // INTERFACES-OSRS-GROOTTE/63: [clientscript,gnome_cuisine_init] -> ~steelborder(frame, ~gnome_cuisine_title, 0);
+                    // we only have the cocktails (aluft_cooking_type 0). The rest of the script: OsrsUiWindowsPort.append 49.
+                    steelborder(args[1].asInt() and 0xFFFF, "Gnome Cocktails")
                 } else if (event == "onLoad" && script == 6609) {
                     // [clientscript,toa_invocations_init](scrollbar, invocations) -> [proc,script6610] per invocation: 5 children, row 7*12+3 = 87.
                     val parent = args[2].asInt() and 0xFFFF
@@ -809,7 +813,7 @@ object OsrsInterfacePortTool {
             val title = steelborder(2, "Grand Exchange")
             OsrsGeOffersPort.append(list, sprites, extras, title, ::font)
         }
-        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312, 240, 728, 894, 94)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
+        if (osrsUi && group in setOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 464, 14, 430, 446, 312, 240, 728, 894, 94, 49)) OsrsUiWindowsPort.append(group, list, sprites, extras, reports, ::font)
         if (runtimeWidgets && group in setOf(230, 232, 819, 806)) {
             Dmm2WindowPort.append(group, list, sprites, extras, fonts)
         }
