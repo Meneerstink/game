@@ -61,7 +61,7 @@ class LunarDiplomacyTests {
         val stage get() = player.getVarbit(LunarDiplomacy.questId)
     }
 
-    private val json by lazy { JsonParser.parseString(File("../../data/cfg/quests/transcripts/lunar_diplomacy.json").readText()).asJsonObject }
+    private val json by lazy { JsonParser().parse(File("../../data/cfg/quests/transcripts/lunar_diplomacy.json").readText()).asJsonObject }
     private val variants by lazy { json.getAsJsonObject("variants") }
 
     private val stages = LunarDiplomacy.Part.values().map { it.from } + LunarTalk.COMPLETE
