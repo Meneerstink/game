@@ -8,6 +8,8 @@ import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
 /** The Grubby Chest in the south-west of the Forthos Dungeon: OSRS Wiki 23-12-2026. */
 object GrubbyChest {
+    /** The entry in the Drop Viewer and the Collection log. */
+    const val KEY = "grubby_chest"
     const val CLOSED = 72405
     const val OPEN = 72406
     val TILE = Tile(1795, 9925, 0)

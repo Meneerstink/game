@@ -9,6 +9,8 @@ import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
 import gg.rsmod.plugins.content.combat.removeCombatTarget
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
+import gg.rsmod.plugins.content.mechanics.hud.LootTracker
+import gg.rsmod.plugins.content.quests.tab.CollectionLog
 import gg.rsmod.plugins.content.skills.agility.exactMove
 import gg.rsmod.plugins.content.skills.agility.face
 import gg.rsmod.plugins.content.skills.agility.hasAgility
@@ -331,10 +333,13 @@ fun openChest(player: Player) {
         if (!player.inventory.remove(KourendItems.GRUBBY_KEY, 1).hasSucceeded()) return@queue
         player.animate(536)
         player.attr[GrubbyChest.OPENED] = (player.attr[GrubbyChest.OPENED] ?: 0) + 1
-        GrubbyChest.roll { bound -> player.world.random(bound - 1) }.forEach { item ->
+        val loot = GrubbyChest.roll { bound -> player.world.random(bound - 1) }
+        loot.forEach { item ->
             val added = player.inventory.add(item.id, item.amount)
             if (added.completed < item.amount) player.world.spawn(GroundItem(item.id, item.amount - added.completed, player.tile, player))
         }
+        CollectionLog.record(player, GrubbyChest.KEY, loot.map { it.id to it.amount })
+        LootTracker.event(player, "Grubby Chest", loot)
         player.filterableMessage("You unlock the chest with your key.")
         if (chest.id == GrubbyChest.CLOSED && player.world.isSpawned(chest)) {
             player.world.spawnTemporaryObject(DynamicObject(GrubbyChest.OPEN, chest.type, chest.rot, chest.tile), 3)

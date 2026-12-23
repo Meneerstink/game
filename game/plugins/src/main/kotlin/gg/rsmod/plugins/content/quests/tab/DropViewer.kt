@@ -395,6 +395,7 @@ object DropViewer {
         val count = when (source.kind) {
             DropSources.Kind.CHEST -> line("Opened", kc)
             DropSources.Kind.BARROWS -> line("Chests", kc)
+            DropSources.Kind.GRUBBY -> line("Opened", kc)
             DropSources.Kind.CLUE -> line("Caskets opened", kc)
             DropSources.Kind.IMPLING_JAR -> null
             DropSources.Kind.TOA -> line("Raids", N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0))

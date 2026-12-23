@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.areas.kourend.forthos.GrubbyChest
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.areas.wilderness.bosses.OldWildernessBosses
@@ -24,6 +25,7 @@ object KillCounts {
         when (key) {
             "barrows" -> player.attr[Barrows.CHEST_COUNT] ?: 0
             "chest" -> player.attr[CHESTS] ?: 0
+            GrubbyChest.KEY -> player.attr[GrubbyChest.OPENED] ?: 0
             CollectionLogPages.TOA -> player.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0
             CollectionLogPages.COX -> player.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0
             CollectionLogPages.MAHOGANY_HOMES -> player.attr[gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes.CONTRACTS_DONE] ?: 0

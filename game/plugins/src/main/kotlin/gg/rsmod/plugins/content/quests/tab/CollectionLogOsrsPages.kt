@@ -82,11 +82,11 @@ object CollectionLogOsrsPages {
         return Found(items, items.flatMap { droppers.getValue(it) }.distinct())
     }
 
-    /** Every item an ordinary monster or boss drops (no breach, chest, raid or casket), unnoted, with its monsters. */
+    /** Every item an ordinary monster or boss drops (no breach, raid or casket), and the Grubby Chest, unnoted, with its monsters. */
     private fun droppers(player: Player): Map<Int, Set<String>> {
         val out = HashMap<Int, MutableSet<String>>()
         for (source in DropSources.all(player)) {
-            if (source.kind != DropSources.Kind.NPC) continue
+            if (source.kind != DropSources.Kind.NPC && source.kind != DropSources.Kind.GRUBBY) continue
             for ((id, chance) in DropSources.itemChances(DropSources.view(player, source, 1.0))) {
                 if (chance.second <= 0.0) continue
                 val def = player.world.definitions.getNullable(ItemDef::class.java, id) ?: continue

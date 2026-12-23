@@ -121,3 +121,4 @@ on_item_option(KourendItems.GIANT_EGG_SAC_FULL, "cut-open") { cut(player) }
 on_item_on_item(Items.KNIFE, KourendItems.GIANT_EGG_SAC_FULL) { cut(player) }
 on_item_option(KourendItems.GIANT_EGG_SAC_FULL, "check-eggs") { player.message("The egg sac holds $EGGS red spiders' eggs.") }
 on_item_option(KourendItems.GIANT_EGG_SAC, "remove-eggs") { removeEggs(player) }
+on_item_option(KourendItems.GIANT_EGG_SAC, "check-eggs") { player.message("The egg sac holds ${player.attr[EGGS_LEFT] ?: 0} red spiders' eggs.") }
