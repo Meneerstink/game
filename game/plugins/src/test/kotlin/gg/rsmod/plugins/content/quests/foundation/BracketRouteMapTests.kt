@@ -36,7 +36,7 @@ class BracketRouteMapTests {
         check(
             with(UndergroundPassCaves) {
                 mapOf("SURFACE" to SURFACE, "ENTRANCE" to ENTRANCE, "SWAMP_FALL" to SWAMP_FALL, "BRIDGE_WEST" to BRIDGE_WEST, "BRIDGE_EAST" to BRIDGE_EAST,
-                    "PEG_WEST" to PEG_WEST, "PEG_EAST" to PEG_EAST, "GRID_RETURN" to GRID_RETURN, "GRID_EXIT" to GRID_EXIT,
+                    "LEDGE_NORTH" to LEDGE_NORTH, "LEDGE_SOUTH" to LEDGE_SOUTH, "PEG_WEST" to PEG_WEST, "PEG_EAST" to PEG_EAST, "GRID_RETURN" to GRID_RETURN, "GRID_EXIT" to GRID_EXIT,
                     "TUNNEL_NORTH" to Tile(2370, 9666), "TUNNEL_UNICORN" to Tile(2401, 9610), "TUNNEL_SOUTH" to Tile(2376, 9610))
             } + with(UndergroundPassOrbs) {
                 mapOf("FIRST_WELL" to FIRST_WELL, "BELOW_FIRST_WELL" to BELOW_FIRST_WELL, "LAIR_ENTRY" to LAIR_ENTRY, "LAIR_RETURN" to LAIR_RETURN,
