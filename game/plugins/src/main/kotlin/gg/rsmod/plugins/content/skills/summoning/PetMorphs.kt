@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.skills.runecrafting.Rune
 
 /**
@@ -65,6 +66,8 @@ object PetMorphs {
                     Use(Items.ACORN, 20661, consumed = true), Use(Items.GUAM_SEED, 24559, consumed = true),
                     Use(Items.WHITE_LILY_SEED, 24561, consumed = true),
                 ),
+            // Sraracha: "in a scene so disgusting the artists refused to animate it" she eats an egg sac of the Grubby Chest.
+            "Sraracha" to listOf(Use(KourendItems.ORANGE_EGG_SAC, 25842, consumed = true), Use(KourendItems.BLUE_EGG_SAC, 25843, consumed = true)),
             // Rocky: redberries -> Red, poison ivy berries -> Ziggy, white berries revert.
             "Rocky" to listOf(Use(Items.REDBERRIES, 24847), Use(Items.POISON_IVY_BERRIES, 24849), Use(Items.WHITE_BERRIES, 20663)),
             // Phoenix: "using 250 of the desired gnomish firelighters on it while it is following ... unlocks that colour permanently".

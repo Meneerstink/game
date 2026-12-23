@@ -44,53 +44,55 @@ mapOf(15487 to 7, 15488 to 7, 15489 to 9, 15490 to 9, 15491 to 11, 15492 to 11).
 }
 LizardmanShamans.ids.forEach { NpcCombatAudio.register(NpcCombatAudio.Row(id = it, name = "Lizardman shaman", defend = 613, death = 612)) }
 
-set_combat_def(*LizardmanShamans.ids) {
-    configs {
-        attackSpeed = 4
-        respawnDelay = 27
-        attackStyle = StyleType.CRUSH
-        poisonImmune = true
-        venomImmune = true
-    }
-    aggro {
-        radius = 8
-        alwaysAggro()
-    }
-    stats {
-        hitpoints = 1_500
-        attack = 120
-        strength = 120
-        defence = 140
-        magic = 130
-        ranged = 120
-    }
-    bonuses {
-        attackStab = 45
-        attackSlash = 45
-        attackCrush = 45
-        strengthBonus = 38
-        attackRanged = 45
-        rangedStrengthBonus = 38
-        defenceStab = -20
-        defenceSlash = 40
-        defenceCrush = 30
-        defenceMagic = 50
-        defenceRanged = -10
-    }
-    anims {
-        attack = LizardmanShamans.MELEE
-        block = LizardmanShamans.BLOCK
-        death = LizardmanShamans.DEATH
-    }
-    slayer {
-        assignment = SlayerAssignment.LIZARDMEN
-        level = 1
-        experience = 157.5
+LizardmanShamans.ids.forEach { id ->
+    set_combat_def(id) {
+        configs {
+            attackSpeed = 4
+            respawnDelay = 27
+            attackStyle = StyleType.CRUSH
+            poisonImmune = true
+            venomImmune = true
+        }
+        aggro {
+            radius = 8
+            alwaysAggro()
+        }
+        stats {
+            hitpoints = 1_500
+            attack = 120
+            strength = 120
+            defence = 140
+            magic = 130
+            ranged = 120
+        }
+        bonuses {
+            attackStab = 45
+            attackSlash = 45
+            attackCrush = 45
+            strengthBonus = 38
+            attackRanged = 45
+            rangedStrengthBonus = 38
+            defenceStab = -20
+            defenceSlash = 40
+            defenceCrush = 30
+            defenceMagic = 50
+            defenceRanged = -10
+        }
+        anims {
+            attack = LizardmanShamans.MELEE
+            block = LizardmanShamans.BLOCK
+            death = LizardmanShamans.DEATH
+        }
+        slayer {
+            assignment = SlayerAssignment.LIZARDMEN
+            level = 1
+            experience = 157.5
+        }
     }
 }
 
-on_npc_combat(*LizardmanShamans.ids) { npc.queue { LizardmanShamans.handleSpecialCombat(this) } }
-on_npc_combat(LizardmanShamans.SPAWN) { npc.stopMovement() } // it only follows and bursts
+LizardmanShamans.ids.forEach { id -> on_npc_combat(npc = id) { npc.queue { LizardmanShamans.handleSpecialCombat(this) } } }
+on_npc_combat(npc = LizardmanShamans.SPAWN) { npc.stopMovement() } // it only follows and bursts
 
 DropTableFactory.register(LizardmenDrops.shaman, *LizardmanShamans.ids)
 LizardmanShamans.ids.forEach { id ->
@@ -161,20 +163,32 @@ mapOf(70400 to Tile(1292, 10057, 0), 70401 to Tile(1314, 10063, 0), 70402 to Til
     .forEach { (dwelling, to) -> shortcut(dwelling, "enter") { goTo(to, 844) } }
 shortcut(72096, "jump-in") { goTo(Tile(1292, 3676, 0), 3067) }
 
-/** The barriers by the first of their two lanes: vertical ones are passed north and south. */
-val BARRIERS = 72104..72108
-BARRIERS.forEach { barrier ->
-    if (!if_obj_has_option(barrier, "pass")) return@forEach
-    shortcut(barrier, "pass") {
+MysticalBarrier.Barrier.values().forEach { spawn_obj(obj = MysticalBarrier.GREEN, x = it.tile.x, z = it.tile.z, type = 10, rot = it.rot) }
+
+val COLOURS = TimerKey()
+fun startColours(player: Player) {
+    if (player.tile.regionId == 5277) player.timers[COLOURS] = 1
+}
+on_enter_region(5277) { startColours(player) }
+on_login { startColours(player) }
+on_timer(COLOURS) {
+    if (player.tile.regionId != 5277) return@on_timer
+    MysticalBarrier.show(player)
+    player.timers[COLOURS] = 5
+}
+
+/** The southern one is passed north and south, the other four east and west. */
+MysticalBarrier.COLOURS.forEach { id ->
+    shortcut(id, "pass") {
         val at = player.getInteractingGameObj().tile
+        val barrier = MysticalBarrier.Barrier.values().firstOrNull { it.tile.sameAs(at) } ?: return@shortcut
         val to =
-            if (at.z < 10095) {
-                Tile(player.tile.x.coerceIn(1292, 1293), if (player.tile.z >= 10092) 10091 else 10093, 0)
+            if (barrier == MysticalBarrier.Barrier.SOUTH) {
+                Tile(player.tile.x.coerceIn(at.x, at.x + 1), if (player.tile.z >= at.z) at.z - 1 else at.z + 1, 0)
             } else {
-                val low = intArrayOf(1296, 1307, 1316, 1324).minByOrNull { Math.abs(it + 1 - at.x) }!!
-                Tile(if (player.tile.x > low) low else low + 2, player.tile.z.coerceIn(10096, 10097), 0)
+                Tile(if (player.tile.x > at.x) at.x - 1 else at.x + 1, player.tile.z.coerceIn(at.z, at.z + 1), 0)
             }
-        val hurt = MysticalBarrier.pass(player)
+        val hurt = MysticalBarrier.pass(player, barrier)
         obstacle {
             walkOverTile(player, to, Render.NONE)
             if (hurt > 0) player.hit(hurt, HitType.REGULAR_HIT)

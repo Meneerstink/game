@@ -45,7 +45,7 @@ object Skotizo : CombatScript() {
 
     const val ALTAR_CLOSED = 71885
     const val ALTAR_OPEN = 71884
-    const val EXIT_PORTAL = 11368
+    const val EXIT_PORTAL = 72413 // OSRS 28925
 
     const val MAX_HIT = 38
     const val MELEE = 16154 // OSRS 64

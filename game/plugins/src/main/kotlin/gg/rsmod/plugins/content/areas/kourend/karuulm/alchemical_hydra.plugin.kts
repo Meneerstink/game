@@ -54,7 +54,7 @@ set_combat_def(KaruulmHydraIds.HYDRA) {
 
 ElementalWeakness.idOverrides[KaruulmHydraIds.HYDRA] = ElementalWeakness.Weakness(ElementalWeakness.Element.EARTH, 50)
 
-on_npc_combat(KaruulmHydraIds.HYDRA) {
+on_npc_combat(npc = KaruulmHydraIds.HYDRA) {
     npc.queue { AlchemicalHydra.handleSpecialCombat(this) }
 }
 

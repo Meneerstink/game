@@ -27,6 +27,9 @@ object KourendItems {
     const val JAR_OF_EYES = 26217 // 23525
     const val GIANT_EGG_SAC_FULL = 26219 // 23517
     const val GIANT_EGG_SAC = 26221 // 23520
+    const val GRUBBY_KEY = 26243 // 23499, batch 'kourend-grubby'
+    const val ORANGE_EGG_SAC = 26245 // 25844
+    const val BLUE_EGG_SAC = 26246 // 25846
 
     /** Already in the game before this area opened. */
     const val DRAGON_SHORTSWORD = 26065

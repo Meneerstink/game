@@ -6,7 +6,7 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Seeds
 
 /**
- * Drops of Sarachnis: OSRS Wiki 23-12-2026. Not in this world: the tattered pages, the grubby key, the brimstone key and the pristine
+ * Drops of Sarachnis: OSRS Wiki 23-12-2026. Not in this world: the tattered pages, the brimstone key and the pristine
  * spider silk. The pet Sraracha (1/3000) rolls with the other boss pets (pet_tiers.tsv).
  */
 object ForthosDrops {
@@ -63,6 +63,11 @@ object ForthosDrops {
                 total(20)
                 obj(KourendItems.GIANT_EGG_SAC_FULL)
                 nothing(19)
+            }
+            table("Grubby key") {
+                total(15)
+                obj(KourendItems.GRUBBY_KEY)
+                nothing(14)
             }
             table("Hard clue") {
                 total(40)

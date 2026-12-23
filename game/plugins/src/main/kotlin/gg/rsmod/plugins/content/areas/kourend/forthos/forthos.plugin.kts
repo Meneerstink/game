@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.kourend.forthos
 
+import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.content.combat.attack.NpcAttacks
@@ -7,6 +8,7 @@ import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
 import gg.rsmod.plugins.content.combat.removeCombatTarget
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.skills.agility.exactMove
 import gg.rsmod.plugins.content.skills.agility.face
 import gg.rsmod.plugins.content.skills.agility.hasAgility
@@ -14,6 +16,7 @@ import gg.rsmod.plugins.content.skills.agility.obstacle
 import gg.rsmod.plugins.content.skills.agility.passDoor
 import gg.rsmod.plugins.content.skills.agility.shortcut
 import gg.rsmod.plugins.content.skills.agility.walkToTile
+import gg.rsmod.plugins.content.skills.prayer.burying.BoneData
 
 // DONOR-2312-KOUREND-MONSTERS: the Forthos Dungeon and Sarachnis. Rules: OSRS Wiki 23-12-2026; places: the OSRS map and Zenyte.
 
@@ -149,7 +152,7 @@ NpcAttacks.register(
     ),
 )
 
-on_npc_combat(Sarachnis.SARACHNIS) { npc.queue { Sarachnis.handleSpecialCombat(this) } }
+on_npc_combat(npc = Sarachnis.SARACHNIS) { npc.queue { Sarachnis.handleSpecialCombat(this) } }
 on_npc_spawn(Sarachnis.SARACHNIS) { Sarachnis.reset(npc) }
 on_npc_pre_death(Sarachnis.SARACHNIS) { Sarachnis.died(npc) }
 
@@ -290,3 +293,92 @@ fun Plugin.throughWeb(ask: Boolean) {
 }
 shortcut(THICK_WEB, "enter-crypt") { throughWeb(ask = true) }
 shortcut(THICK_WEB, "quick-enter") { throughWeb(ask = false) }
+
+// ------------------------------------------------------------------------------------------------- the red dragons and their keys
+
+val RED_DRAGONS = listOf(1812 to 9933, 1815 to 9937, 1816 to 9927, 1821 to 9929, 1822 to 9937, 1823 to 9933)
+val BABY_RED_DRAGONS = listOf(1811 to 9937, 1818 to 9931, 1827 to 9930, 1827 to 9937, 1828 to 9928)
+RED_DRAGONS.forEach { (x, z) -> spawn_npc(npc = Npcs.RED_DRAGON, x = x, z = z, walkRadius = 4) }
+BABY_RED_DRAGONS.forEach { (x, z) -> spawn_npc(npc = Npcs.BABY_RED_DRAGON, x = x, z = z, walkRadius = 4) }
+
+on_npc_killed { killer, npc ->
+    val rate =
+        when (npc.id) {
+            Npcs.RED_DRAGON -> GrubbyChest.DRAGON_KEY
+            Npcs.BABY_RED_DRAGON -> GrubbyChest.BABY_KEY
+            else -> 0
+        }
+    if (rate > 0 && npc.tile.regionId == 7323 && world.random(rate - 1) == 0) {
+        DropTableFactory.giveDrop(world, killer, npc.id, npc.tile, mutableListOf(Item(KourendItems.GRUBBY_KEY)))
+    }
+}
+
+// --------------------------------------------------------------------------------------------------------------- the Grubby Chest
+
+spawn_obj(obj = GrubbyChest.CLOSED, x = GrubbyChest.TILE.x, z = GrubbyChest.TILE.z, type = 10, rot = 1)
+
+fun openChest(player: Player) {
+    val chest = player.getInteractingGameObj()
+    player.queue {
+        if (!player.inventory.contains(KourendItems.GRUBBY_KEY)) {
+            player.message("The chest is locked.")
+            return@queue
+        }
+        if (player.inventory.freeSlotCount < GrubbyChest.SPACES) {
+            messageBox("You have fewer than ${GrubbyChest.SPACES} free spaces. What does not fit falls to the ground.")
+            if (options("Open the chest.", "Leave it closed.") != 1) return@queue
+        }
+        if (!player.inventory.remove(KourendItems.GRUBBY_KEY, 1).hasSucceeded()) return@queue
+        player.animate(536)
+        player.attr[GrubbyChest.OPENED] = (player.attr[GrubbyChest.OPENED] ?: 0) + 1
+        GrubbyChest.roll { bound -> player.world.random(bound - 1) }.forEach { item ->
+            val added = player.inventory.add(item.id, item.amount)
+            if (added.completed < item.amount) player.world.spawn(GroundItem(item.id, item.amount - added.completed, player.tile, player))
+        }
+        player.filterableMessage("You unlock the chest with your key.")
+        if (chest.id == GrubbyChest.CLOSED && player.world.isSpawned(chest)) {
+            player.world.spawnTemporaryObject(DynamicObject(GrubbyChest.OPEN, chest.type, chest.rot, chest.tile), 3)
+        }
+    }
+}
+on_obj_option(GrubbyChest.CLOSED, "open") { openChest(player) }
+on_item_on_obj(GrubbyChest.CLOSED, KourendItems.GRUBBY_KEY) { openChest(player) }
+on_obj_option(GrubbyChest.CLOSED, "check") {
+    val times = player.attr[GrubbyChest.OPENED] ?: 0
+    player.message("You have opened the Grubby Chest $times time${if (times == 1) "" else "s"}.")
+}
+
+// ------------------------------------------------------------------------------------------------ the altar and the bone burner
+
+// The story of the Shaeded Beast (temple coin, faith, temple key) is not in this game: its altar is whole and the way to the burner open.
+val SUN_ALTAR = 72404
+val LEVER = 72407
+val RELIEF = 72408
+val PASSAGE = 72409
+val BURNER = 71974
+spawn_obj(obj = SUN_ALTAR, x = 1802, z = 9950, type = 10, rot = 1)
+spawn_obj(obj = LEVER, x = 1808, z = 9948, type = 10, rot = 0)
+spawn_obj(obj = RELIEF, x = 1809, z = 9959, type = 10, rot = 2)
+spawn_obj(obj = PASSAGE, x = 1810, z = 9955, type = 0, rot = 3)
+
+shortcut(RELIEF, "travel") { player.moveTo(Tile(1810, 9954, 0)) }
+shortcut(PASSAGE, "travel") { player.moveTo(Tile(1810, 9960, 0)) }
+on_obj_option(RELIEF, "inspect") { player.message("A stone relief depicting Ralos. The stone depicting Ranul has sunk into the ground.") }
+on_obj_option(BURNER, "check-faith") { player.message("The shrine is hot to the touch. Bones offered here give three times their Prayer experience.") }
+
+/** Three times the experience of burying, one bone after another. */
+fun offer(player: Player, bone: Int) {
+    val xp = BoneData.boneDefinitions.getValue(bone).experience * 3
+    val burner = player.getInteractingGameObj().tile
+    player.queue {
+        while (player.inventory.contains(bone) && player.tile.isWithinRadius(burner, 2)) {
+            player.animate(896)
+            player.world.spawn(TileGraphic(tile = burner, id = 624, height = 0))
+            if (!player.inventory.remove(bone, 1).hasSucceeded()) break
+            player.addXp(Skills.PRAYER, xp, checkBrawlingGloves = true)
+            player.filterableMessage("You offer the bones to the shrine.")
+            wait(3)
+        }
+    }
+}
+BoneData.values.forEach { data -> on_item_on_obj(BURNER, data.bone) { offer(player, data.bone) } }

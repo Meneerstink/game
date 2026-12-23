@@ -85,8 +85,6 @@ shortcut(ROCKS, "climb") {
     }
 }
 
-shortcut(71785, "climb") { cross(true, 10250, 10252, 1351..1352, CLIMB, 60, OVER_ROCKS) }
-
 // Into the wyrm and hydra halls that need a task.
 shortcut(LAVA_GAP, "jump") {
     val gap = player.getInteractingGameObj().tile

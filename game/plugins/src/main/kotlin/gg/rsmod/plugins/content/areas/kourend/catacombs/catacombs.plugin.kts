@@ -78,7 +78,7 @@ crab(CatacombsMonsters.KING_SAND_CRAB, delay = 0, sight = 4)
 crab(CatacombsMonsters.SANDY_BOULDER, delay = 50, sight = 2)
 
 // A sandy boulder is a king sand crab that waits for somebody to pass.
-on_npc_combat(CatacombsMonsters.SANDY_BOULDER) {
+on_npc_combat(npc = CatacombsMonsters.SANDY_BOULDER) {
     val boulder = npc
     val target = boulder.getCombatTarget() as? Player ?: return@on_npc_combat
     val crab = Npc(CatacombsMonsters.KING_SAND_CRAB, boulder.tile, world)
@@ -166,7 +166,7 @@ fun toSkotizo(player: Player) {
 }
 on_obj_option(ALTAR, "teleport") { toSkotizo(player) }
 on_item_on_obj(ALTAR, KourendItems.DARK_TOTEM) { toSkotizo(player) }
-on_obj_option(Skotizo.EXIT_PORTAL, "enter") { Skotizo.leave(player) }
+on_obj_option(Skotizo.EXIT_PORTAL, "use") { Skotizo.leave(player) }
 
 /** One shard brings you to the end of the dungeon you choose. */
 val SECTIONS =
@@ -210,10 +210,11 @@ val VINES =
     listOf(
         Vine(71876, Tile(1617, 10101, 0), Tile(1563, 3791, 0), Tile(1563, 3790, 0)),
         Vine(71877, Tile(1650, 9987, 0), Tile(1470, 3653, 0), Tile(1470, 3652, 0)),
-        Vine(71878, Tile(1726, 9994, 0), Tile(1804, 9968, 0), Tile(1803, 9968, 0)),
+        Vine(71878, Tile(1726, 9994, 0), Tile(1804, 9967, 0), Tile(1803, 9967, 0)), // the Strange passage of the Forthos Dungeon
         Vine(71879, Tile(1719, 10101, 0), Tile(1696, 3865, 0), Tile(1696, 3864, 0)),
     )
 val HOLE = 61525
+val PASSAGE = 72403
 
 VINES.forEach { vine ->
     shortcut(vine.id, "climb-up") {
@@ -221,15 +222,18 @@ VINES.forEach { vine ->
         climb(player, CLIMB_UP, vine.above, "You climb up the vine.")
     }
 }
-on_world_init { VINES.forEach { world.spawn(DynamicObject(HOLE, 10, 0, it.hole)) } }
-shortcut(HOLE, "climb-down") {
-    val vine = VINES.firstOrNull { it.hole.sameAs(player.getInteractingGameObj().tile) } ?: return@shortcut
+on_world_init { VINES.forEach { world.spawn(DynamicObject(if (it.id == 71878) PASSAGE else HOLE, 10, 0, it.hole)) } }
+
+fun Plugin.down() {
+    val vine = VINES.firstOrNull { it.hole.sameAs(player.getInteractingGameObj().tile) } ?: return
     if (player.attr[vine.found] != true) {
         player.message("There is nothing to hold on to. If you climb up from below first, you can use this way too.")
-        return@shortcut
+        return
     }
     climb(player, CLIMB_DOWN, vine.below, "You climb down.")
 }
+shortcut(HOLE, "climb-down") { down() }
+shortcut(PASSAGE, "enter") { down() }
 
 val STATUE = 69434
 val INSIDE = Tile(1666, 10050, 0)
@@ -395,8 +399,8 @@ set_combat_def(Skotizo.ALTAR) {
 demon(Skotizo.DARK_ANKOU, 60, 100, 70, 100, 4, 18188, 16113, 15707, StyleType.CRUSH, demon = false)
 demon(Skotizo.DEMON, 85, 80, 70, 71, 4, 16154, 16155, 16156, StyleType.SLASH, demon = true)
 
-on_npc_combat(Skotizo.SKOTIZO) { npc.queue { Skotizo.handleSpecialCombat(this) } }
-on_npc_combat(Skotizo.ALTAR) { npc.removeCombatTarget() } // it does not fight back
+on_npc_combat(npc = Skotizo.SKOTIZO) { npc.queue { Skotizo.handleSpecialCombat(this) } }
+on_npc_combat(npc = Skotizo.ALTAR) { npc.removeCombatTarget() } // it does not fight back
 on_npc_pre_death(Skotizo.ALTAR) { Skotizo.altarBroken(npc) }
 on_npc_pre_death(Skotizo.SKOTIZO) { Skotizo.died(npc) }
 

@@ -5,6 +5,7 @@ import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.api.NpcSpecies
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
+import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Herbs
 import gg.rsmod.plugins.content.drops.global.Seeds
@@ -167,10 +168,10 @@ ElementalWeakness.idOverrides[KaruulmIds.COLOSSAL_HYDRA] = ElementalWeakness.Wea
 
 // The wyrm's and hydra's attack sounds are inside their OSRS sequences; the drake's are played with the attack (KaruulmCombat).
 intArrayOf(KaruulmIds.WYRM, KaruulmIds.SHADOW_WYRM).forEach {
-    NpcCombatAudio.register(NpcCombatAudio.Row(id = it, name = "Wyrm", defend = listOf(NpcCombatAudio.Sound(id = KaruulmIds.SOUND_WYRM_HIT)), death = listOf(NpcCombatAudio.Sound(id = KaruulmIds.SOUND_WYRM_DEATH))))
+    NpcCombatAudio.register(NpcCombatAudio.Row(id = it, name = "Wyrm", defend = KaruulmIds.SOUND_WYRM_HIT, death = KaruulmIds.SOUND_WYRM_DEATH))
 }
 intArrayOf(KaruulmIds.DRAKE, KaruulmIds.GUARDIAN_DRAKE).forEach {
-    NpcCombatAudio.register(NpcCombatAudio.Row(id = it, name = "Drake", defend = listOf(NpcCombatAudio.Sound(id = KaruulmIds.SOUND_DRAKE_HIT)), death = listOf(NpcCombatAudio.Sound(id = KaruulmIds.SOUND_DRAKE_DEATH))))
+    NpcCombatAudio.register(NpcCombatAudio.Row(id = it, name = "Drake", defend = KaruulmIds.SOUND_DRAKE_HIT, death = KaruulmIds.SOUND_DRAKE_DEATH))
 }
 
 on_npc_combat(*KaruulmCombat.ids) {
