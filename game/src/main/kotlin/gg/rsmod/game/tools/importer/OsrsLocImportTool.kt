@@ -107,6 +107,10 @@ object OsrsLocImportTool {
             // DMM2 Annihilation exit portal (wiki 'Annihilation exit portal blueprints': built in the garden centrepiece space with
             // 10 iron bars + the blueprints; RuneLite gameval POH_EXIT_PORTAL_WILDERNESS = 60789; Claude 18-11).
             "dmm2-exit-portal" to listOf(60789),
+            // DONOR-2312-KOUREND-MONSTERS (owner 23-12): the shapes of the multilocs the Kourend dungeon imports left invisible (names of
+            // cache 2686): barriers of the Lizardman Temple green / orange / red, the Strange passage of Forthos to the Catacombs, its
+            // altar, grubby chest closed / open, lever, stone relief + passage, door of the temple, the Karuulm machines and Skotizo's exit.
+            "kourend-objects" to listOf(34432, 34433, 34434, 34860, 34837, 34838, 34839, 34845, 34852, 34853, 41869, 33495, 33501, 28925),
             // N462 ToA: every TOA_ / WARDENS / AKKHA / KEPHRI loc of RuneLite gameval ObjectID that the 'toa-map' region import did not
             // bring (not placed on the map - the raid places/swaps them: open/closed path doors, Wardens door open 46168, vault chests and
             // sarcophagi, Het mirrors/barriers/statues, Scabaras tiles/buttons, Kephri dung, Zebak water, Wardens platforms/warning tiles,

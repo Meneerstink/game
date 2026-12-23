@@ -1396,6 +1396,8 @@ object OsrsItemImportTool {
             // DONOR-2312-KOUREND-MONSTERS (owner 23-12): what the Kourend monsters drop in OSRS (Wiki 23-12) and this server lacked.
             // Sarachnis cudgel = the 667 Dragon mace class (686 8, spiked) with 65 Attack; Dragon harpoon = the Dragon dagger class
             // (stab sword) with 60 Attack to wield and 61 Fishing to use; the two necklaces need 70 Prayer.
+            // The key of the Grubby Chest in the Forthos Dungeon and the two egg sacs that recolour Sraracha.
+            "kourend-grubby" to listOf(Spec(23499, noted = true), Spec(25844), Spec(25846)),
             "kourend-items" to
                 listOf(
                     Spec(22780, noted = true), // Wyrm bones
