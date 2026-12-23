@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.smithing
 
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.cfg.SkillDialogueOption
 import gg.rsmod.plugins.api.ext.produceItemBox
 import gg.rsmod.plugins.content.skills.smithing.data.SmeltingData
