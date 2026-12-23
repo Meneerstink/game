@@ -1,0 +1,50 @@
+package gg.rsmod.plugins.content.quests.foundation.bracket
+
+import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
+import gg.rsmod.plugins.content.skills.mining.PickaxeType
+
+// QUESTS-VOLLEDIG: Lunar Diplomacy (LunarTalk.kt, LunarWorld.kt, LunarDream.kt).
+on_login {
+    LunarDiplomacy.convertOldStage(player)
+    LunarWorld.sync(player)
+}
+on_logout {
+    LunarDream.leave(player, logout = true)
+    LunarWorld.removeJack(player)
+}
+on_player_death { LunarDream.leave(player, logout = false) }
+on_npc_killed { killer, npc -> LunarDream.onKilled(killer, npc) }
+
+for (symbol in LunarWorld.SYMBOLS.keys) on_item_on_obj(obj = symbol, item = Items.EMERALD_LANTERN_9065) { LunarWorld.inspect(player, player.getInteractingGameObj()) }
+for ((herb, vial, _) in LunarWorld.HERBS) on_item_on_item(herb, vial) { LunarWorld.mix(player, herb, vial) }
+on_item_on_item(Items.GROUND_TOOTH, Items.GUAMMARR_VIAL) { LunarWorld.addTooth(player) }
+on_item_on_item(Items.WAKING_SLEEP_VIAL, Items.KINDLING) { LunarWorld.soak(player) }
+on_item_on_item(Items.NEEDLE, Items.SUQAH_LEATHER) { LunarWorld.sew(player) }
+for (sink in listOf(Objs.SINK_16704, Objs.SINK_16705)) on_item_on_obj(obj = sink, item = Items.EMPTY_VIAL) { LunarWorld.fillVial(player) }
+
+for (stalagmite in listOf(15250, 15251)) {
+    on_obj_option(obj = stalagmite, option = "Mine") {
+        val pick =
+            PickaxeType.values()
+                .filter { (player.inventory.contains(it.item) || player.equipment.contains(it.item)) && player.skills.getCurrentLevel(Skills.MINING) >= it.level }
+                .maxByOrNull { it.level }
+        LunarWorld.mineOre(player, pick?.animation)
+    }
+}
+
+for (brazier in listOf(Objs.CEREMONIAL_BRAZIER, 17025)) {
+    on_item_on_obj(obj = brazier, item = Items.TINDERBOX_590) { LunarWorld.lightBrazier(player) }
+}
+on_obj_option(obj = Objs.CEREMONIAL_BRAZIER, option = "Light") { LunarWorld.lightBrazier(player) }
+for (brazier in listOf(Objs.CEREMONIAL_BRAZIER, Objs.CEREMONIAL_BRAZIER_16811, 17025)) {
+    on_item_on_obj(obj = brazier, item = Items.SOAKED_KINDLING) { LunarWorld.kindlingOnBrazier(player) }
+}
+
+// The Dream World.
+on_obj_option(obj = Objs.MY_LIFE, option = "Read") { LunarDream.readMyLife(player) }
+for (challenge in LunarDream.Challenge.values()) on_obj_option(obj = challenge.platform, option = "Step-on") { LunarDream.step(player, player.getInteractingGameObj()) }
+on_obj_option(obj = Objs.HURDLE_16600, option = "Jump-over") { LunarDream.hurdle(player, player.getInteractingGameObj()) }
+for (digit in 0..9) on_obj_option(obj = Objs.ZERO + digit, option = "Press") { LunarDream.press(player, digit) }
+for (die in Objs.DICE..Objs.DICE_16848) on_obj_option(obj = die, option = "Roll") { LunarDream.roll(player, player.getInteractingGameObj()) }
+for (puff in listOf(Objs.DREAM_PUFF, Objs.PLATFORM_EDGE)) on_obj_option(obj = puff, option = "Jump-to") { LunarDream.jump(player, player.getInteractingGameObj()) }
+on_obj_option(obj = Objs.DREAM_TREE, option = "Chop") { LunarDream.chop(player, player.getInteractingGameObj()) }
