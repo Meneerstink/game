@@ -143,6 +143,7 @@ object EmotesTab {
 
         if (emote.anim != -1) {
             p.animate(emote.anim)
+            gg.rsmod.plugins.content.quests.foundation.bracket.LunarDream.emoted(p, emote.anim)
             markRunning(p, p.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, emote.anim)?.cycleLength ?: 0)
         }
 

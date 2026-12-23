@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.smithing
 
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.cfg.SkillDialogueOption
 import gg.rsmod.plugins.api.ext.produceItemBox
 import gg.rsmod.plugins.content.skills.smithing.data.SmeltingData
@@ -10,6 +11,26 @@ object Smelting {
      * The [Bar] enum values
      */
     val bars = SmeltingData.values
+
+    /** The standard furnaces (furnaces.plugin.kts), also for a quest's own ore. */
+    val FURNACES: Set<Int> =
+        setOf(
+            Objs.FURNACE_4304,
+            Objs.FURNACE_6189,
+            Objs.LAVA_FORGE,
+            Objs.FURNACE_11010,
+            Objs.FURNACE_11666,
+            Objs.FURNACE_12809,
+            Objs.SMALL_FURNACE_14921,
+            Objs.FURNACE_24720,
+            Objs.FURNACE_24887,
+            Objs.FURNACE_26814,
+            Objs.FURNACE_30510,
+            Objs.FURNACE_36956,
+            Objs.FURNACE_37651,
+            Objs.FURNACE_45310,
+            Objs.FURNACE_52574,
+        )
 
     /**
      * The map of [Bar] ids to their definition

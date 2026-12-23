@@ -149,6 +149,9 @@ abstract class ShortQuest(
     ) {
     abstract val steps: List<QuestStep>
 
+    /** The numbered step (1..steps.size) that belongs to [stage]; the same number, except for a quest that stores its live OSRS values. */
+    open fun stepNumber(stage: Int): Int = stage
+
     /**
      * PROJECT48 O29: the step the Quest Helper shows for [stage] (arrow, panel, map icon). Normally the stage's own step; a
      * [RouteQuest] (the old 2011Scape quests) can pick it from what the player has done inside one stage (Cook's Assistant: egg,
@@ -267,6 +270,7 @@ abstract class ShortQuest(
             return
         }
         if (usesVarbits) player.setVarbit(questId, value) else player.setVarp(questId, value)
+        if (value <= 0) onReset(player)
         FoundationQuests.refreshQuestList(player)
     }
 

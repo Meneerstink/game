@@ -56,6 +56,13 @@ enum class CombinationData(
         levelRequired = 49,
         experience = 0.0,
     ),
+    /** Lunar Diplomacy: the cabin boy gives the frame and the lens; no level is asked for putting them together. */
+    EMERALD_LANTERN_FRAME(
+        items = intArrayOf(Items.BULLSEYE_LANTERN, Items.EMERALD_LENS),
+        resultItem = Items.EMERALD_LANTERN,
+        levelRequired = 1,
+        experience = 0.0,
+    ),
     BULLYEYE_EMERALD_LANTERN(
         items = intArrayOf(Items.BULLSEYE_LANTERN_4546, Items.EMERALD_LENS),
         resultItem = Items.EMERALD_LANTERN,

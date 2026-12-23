@@ -555,6 +555,8 @@ class NewPlayerFoundationTests {
         val allowed =
             setOf(
                 "FoundationQuests.kt", "QuestChoices.kt", "FoundationRewards.kt", "ShortQuest.kt", "QuestsSuite.kt",
+                // The full quest gives its own spellbook as its reward (was in FoundationQuests.kt).
+                "LunarDiplomacy.kt",
                 "SystemsSuite.kt", "TeamAccountPresets.kt",
                 // ::prayerbook (ADMIN_POWER test command, N482) unlocks the Curses for the staff tester only.
                 "commands.plugin.kts",
@@ -999,6 +1001,7 @@ class NewPlayerFoundationTests {
             val expectedFights = when {
                 quest == DesertTreasure -> 4 // Dessous, Kamil, Damis and Fareed.
                 quest == GoblinDiplomacy -> 0
+                quest == LunarDiplomacy -> 0 // No step fight: "Me" stands in the dream (LunarDream.kt), the suqahs are ordinary spawns.
                 quest.ownSteps -> fights.size
                 else -> fights.size.coerceIn(1, 2)
             }

@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.runecrafting
 
 import gg.rsmod.plugins.content.quests.finishedQuest
 import gg.rsmod.plugins.content.quests.impl.RuneMysteries
+import gg.rsmod.plugins.content.quests.foundation.bracket.LunarWorld
 
 private val enterOption = "Enter"
 
@@ -91,6 +92,7 @@ Altar.values.forEach { altar ->
      * Handle the crafting action
      */
     on_obj_option(obj = altar.altar, option = altar.option) {
+        if (altar == Altar.ASTRAL && !LunarWorld.mayUseAltar(player)) return@on_obj_option player.message("You don't have permission yet to use this altar.")
         player.queue {
             RunecraftAction.craftRune(this, altar.rune)
         }
