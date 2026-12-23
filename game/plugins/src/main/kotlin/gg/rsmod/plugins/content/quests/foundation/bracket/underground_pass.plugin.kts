@@ -39,13 +39,13 @@ for (pipe in listOf(Objs.OBSTACLE_PIPE_3235, Objs.OBSTACLE_PIPE_3236, Objs.OBSTA
 on_obj_option(obj = Objs.LEVER_3337, option = "Pull") { obstacle { UndergroundPassCaves.run { pullGridLever() } } }
 on_obj_option(obj = Objs.PROTRUDING_ROCKS_3927, option = "Climb") { UndergroundPassCaves.climbOutOfPit(player, player.getInteractingGameObj().tile) }
 on_obj_option(obj = Objs.ODD_MARKINGS, option = "Search") { UndergroundPassCaves.disarm(player, player.getInteractingGameObj().tile) }
-for (area in listOf(UndergroundPassCaves.GRID_AREA, UndergroundPassCaves.TRAP_AREA)) {
+val watchedAreas = listOf(UndergroundPassCaves.GRID_AREA, UndergroundPassCaves.TRAP_AREA) + UndergroundPassOrbs.ROCK_AREAS
+for (area in watchedAreas) {
     on_enter_simple_polygon_area(area) { UndergroundPassCaves.startWatch(player) }
 }
 on_login {
-    if (UndergroundPassCaves.GRID_AREA.containsTile(player.tile) || UndergroundPassCaves.TRAP_AREA.containsTile(player.tile)) {
-        UndergroundPassCaves.startWatch(player)
-    }
+    if (watchedAreas.any { it.containsTile(player.tile) }) UndergroundPassCaves.startWatch(player)
+    UndergroundPassOrbs.ORBS.filter { UndergroundPassOrbs.orbArea(it).containsTile(player.tile) }.forEach { UndergroundPassOrbs.revealOrb(player, it) }
 }
 on_timer(UndergroundPassCaves.watchTimer) { UndergroundPassCaves.watch(player) }
 
@@ -62,4 +62,45 @@ for (tunnel in listOf(Objs.TUNNEL, Objs.TUNNEL_3219)) {
 }
 for (bridge in listOf(3254, 3255)) {
     on_obj_option(obj = bridge, option = "Cross") { obstacle { UndergroundPassCaves.run { crossBrokenBridge(it) } } }
+}
+
+// ---- deel 3: the orbs of light, the wells, the unicorn, the paladins and the slaves (UndergroundPassOrbs.kt) ----------------
+
+UndergroundPassOrbs.ORBS.forEach { orb ->
+    on_enter_simple_polygon_area(UndergroundPassOrbs.orbArea(orb)) { UndergroundPassOrbs.revealOrb(player, orb) }
+    set_ground_item_condition(orb.item) { UndergroundPassOrbs.mayTakeOrb(player, player.getInteractingGroundItem()) }
+    on_item_on_obj(obj = Objs.FURNACE_3294, item = orb.item) { UndergroundPassOrbs.burnOrb(player, orb) }
+}
+on_obj_option(obj = Objs.FLAT_ROCK_3339, option = "Search") { UndergroundPassOrbs.searchTrappedOrb(player) }
+on_obj_option(obj = Objs.FLAT_ROCK, option = "Search") { UndergroundPassOrbs.searchRock(player) }
+for (rock in listOf(Objs.FLAT_ROCK, Objs.STALAGMITES_3232)) {
+    on_item_on_obj(obj = rock, item = Items.PLANK) { obstacle { UndergroundPassOrbs.run { crossWithPlank(it) } } }
+}
+
+on_obj_option(obj = Objs.WELL_32024, option = "Climb-down") { UndergroundPassOrbs.climbDownFirstWell(player) }
+on_obj_option(obj = Objs.ROCKPILE, option = "Climb") { UndergroundPassOrbs.climbUpFirstWell(player) }
+on_obj_option(obj = Objs.WELL_32023, option = "Search") { UndergroundPassOrbs.searchSecondWell(player) }
+on_item_on_obj(obj = Objs.WELL_32023, item = Items.UNICORN_HORN_1487) { UndergroundPassOrbs.offer(player, Items.UNICORN_HORN_1487, UndergroundPass.Flag.HORN) }
+UndergroundPassOrbs.BADGES.forEach { (paladin, badge, flag) ->
+    on_item_on_obj(obj = Objs.WELL_32023, item = badge) { UndergroundPassOrbs.offer(player, badge, flag) }
+    on_npc_option(paladin, "Talk-to") { player.queue { UndergroundPassOrbs.run { talkToPaladin() } } }
+}
+for (door in listOf(Objs.DOOR_3220, Objs.DOOR_3221)) {
+    on_obj_option(obj = door, option = "Open") { UndergroundPassOrbs.enterLair(player) }
+}
+for (door in listOf(Objs.DOOR_34288, Objs.DOOR_34289)) {
+    on_obj_option(obj = door, option = "Open") { UndergroundPassOrbs.leaveLair(player) }
+}
+on_obj_option(obj = Objs.CAVE_STAIRS, option = "Descend") { UndergroundPassOrbs.descend(player, player.getInteractingGameObj().tile) }
+on_obj_option(obj = Objs.CAVE_STAIRS_3223, option = "Ascend") { UndergroundPassOrbs.ascend(player, player.getInteractingGameObj().tile) }
+on_obj_option(obj = Objs.CAVE_3224, option = "Enter") { UndergroundPassOrbs.leaveLastCave(player) }
+
+on_npc_option(Npcs.BOULDER_986, 2) { UndergroundPassOrbs.touchBoulder(player) }
+on_item_on_npc(item = Items.PIECE_OF_RAILING, npc = Npcs.BOULDER_986) { UndergroundPassOrbs.leverBoulder(player, player.getInteractingNpc()) }
+on_obj_option(obj = Objs.CAGE_3267, option = "Search") { UndergroundPassOrbs.searchUnicornCage(player) }
+on_obj_option(obj = Objs.SMASHED_CAGE, option = "Search") { UndergroundPassOrbs.searchSmashedCage(player) }
+
+on_npc_killed { killer, npc -> UndergroundPassOrbs.paladinKilled(killer, npc) }
+for (slave in UndergroundPassOrbs.SLAVES) {
+    on_npc_option(slave, "Talk-to") { player.queue { UndergroundPassOrbs.run { talkToSlave(slave) } } }
 }

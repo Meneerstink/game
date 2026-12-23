@@ -93,22 +93,22 @@ object UndergroundPassCaves {
         listOf(lastTileKey, idleSinceKey, disarmedKey, gridPathKey).forEach { player.attr.remove(it) }
     }
 
-    private fun success(player: Player, skill: Int, low: Int, high: Int): Boolean {
+    internal fun success(player: Player, skill: Int, low: Int, high: Int): Boolean {
         val level = player.skills.getCurrentLevel(skill).coerceIn(1, 99)
         return (low * (99 - level) + high * (level - 1)) / 98 > ThreadLocalRandom.current().nextInt(256)
     }
 
-    private fun Player.hurt(damage: Int) {
+    internal fun Player.hurt(damage: Int) {
         hit(damage)
         forceChat("Ouch!")
     }
 
     /** Shows (or with [id] -1 hides) a loc for this player only; the world keeps its own. */
-    private fun show(player: Player, id: Int, tile: Tile, rotation: Int) {
+    internal fun show(player: Player, id: Int, tile: Tile, rotation: Int, type: Int = 10) {
         val local = player.lastKnownRegionBase?.toLocal(tile) ?: return
         val zone = UpdateZonePartialFollowsMessage(local.x shr 3, local.z shr 3, tile.height)
         val hash = (tile.chunkOffsetX shl 4) or tile.chunkOffsetZ
-        val settings = (10 shl 2) or rotation
+        val settings = (type shl 2) or rotation
         player.write(zone, LocDelMessage(settings, hash))
         if (id != -1) player.write(zone, LocAddChangeMessage(id, settings, hash))
     }
@@ -310,7 +310,8 @@ object UndergroundPassCaves {
     fun watch(player: Player) {
         val inGrid = GRID_AREA.containsTile(player.tile)
         val inTraps = TRAP_AREA.containsTile(player.tile)
-        if (player.tile.height != 0 || !inGrid && !inTraps) return
+        val byRocks = UndergroundPassOrbs.ROCK_AREAS.any { it.containsTile(player.tile) }
+        if (player.tile.height != 0 || !inGrid && !inTraps && !byRocks) return
         player.timers[watchTimer] = 1
         val here = player.tile.as30BitInteger
         val before = player.attr[lastTileKey]?.let { Tile.from30BitHash(it) } ?: player.tile
@@ -319,6 +320,7 @@ object UndergroundPassCaves {
         // Pulling the lever, balancing, a forced walk: that crossing decides for itself.
         if (player.isLocked()) return
         if (inTraps) springTraps(player, before)
+        if (byRocks) UndergroundPassOrbs.springRocks(player, before)
         if (inGrid && player.tile.x in 2467..2476 && player.tile.z in 9673..9682) {
             val idle = player.world.currentCycle - (player.attr[idleSinceKey] ?: player.world.currentCycle)
             if (idle >= GRID_IDLE_CYCLES) player.message("You linger on the floor tile for too long.")
@@ -478,7 +480,7 @@ object UndergroundPassCaves {
         player.moveTo(
             when {
                 tunnel.z != 9665 -> Tile(2370, 9666)
-                UndergroundPass.has(player, Flag.HORN) || UndergroundPass.reached(player, Progress.PALADINS) -> Tile(2376, 9610)
+                UndergroundPass.has(player, Flag.UNICORN_DEAD) || UndergroundPass.reached(player, Progress.PALADINS) -> Tile(2376, 9610)
                 else -> Tile(2401, 9610)
             },
         )

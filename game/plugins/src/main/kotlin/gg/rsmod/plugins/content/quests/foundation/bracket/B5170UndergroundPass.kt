@@ -63,12 +63,15 @@ object UndergroundPass : ShortQuest(
     enum class Flag {
         KOFTIK_CHAT, GRID_FOOD, CRATE_FOOD, ORB_1, ORB_2, ORB_3, ORB_4, HORN, BADGE_1, BADGE_2, BADGE_3, DWARF_WARNING,
         CAT, BOOK, BLOOD, CONSCIENCE, FLESH, SHADOW, TOMB_BREW, TOMB_LIT, SEEN_TEMPLE,
+        UNICORN_DEAD, PALADIN_FOOD,
     }
 
     private val progressKey = AttributeKey<String>(persistenceKey = "underground_pass_progress")
     private val flagKey = AttributeKey<Int>(persistenceKey = "underground_pass_flags")
 
     val ORB_FLAGS = listOf(Flag.ORB_1, Flag.ORB_2, Flag.ORB_3, Flag.ORB_4)
+    /** The horn and the badges once they dissolved in the second well. */
+    val WELL_FLAGS = listOf(Flag.HORN, Flag.BADGE_1, Flag.BADGE_2, Flag.BADGE_3)
     val DOLL_FLAGS = listOf(Flag.BLOOD, Flag.CONSCIENCE, Flag.FLESH, Flag.SHADOW)
 
     override val ownSteps: Boolean get() = true
