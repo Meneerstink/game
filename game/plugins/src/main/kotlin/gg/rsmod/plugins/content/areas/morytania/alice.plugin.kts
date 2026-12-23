@@ -50,6 +50,7 @@ on_npc_option(npc = Npcs.ALICE, option = "trade") {
 
 on_npc_option(npc = Npcs.ALICE, option = "talk-to") {
     player.queue {
+        if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.ALICE)) return@queue
         chatNpc("Hello. How can I help you?")
         when (this.options("What are you selling?", "Can you give me any Farming advice?", "I'm okay, thank you.")) {
             1 -> player.openShop("Alice's Farming Shop")
