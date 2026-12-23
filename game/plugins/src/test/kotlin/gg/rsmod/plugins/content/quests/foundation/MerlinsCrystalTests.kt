@@ -69,6 +69,14 @@ class MerlinsCrystalTests {
     }
 
     @Test
+    fun `the crate brings a player back to the keep until Mordred is beaten`() {
+        assertFalse(quest.canRideCrate(Account(2, "LANCELOT").player))
+        assertTrue(quest.canRideCrate(Account(2, "CRATE").player))
+        assertTrue(quest.canRideCrate(Account(2, "KEEP").player))
+        assertFalse(quest.canRideCrate(Account(3, "CANDLE").player))
+    }
+
+    @Test
     fun `ritual consumes exactly one set of bat bones on the star`() {
         val account = Account(4, "RITUAL")
         account.inventory.add(Items.BAT_BONES, 2)

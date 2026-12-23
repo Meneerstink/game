@@ -208,13 +208,17 @@ object MerlinsCrystal : ShortQuest(
         advance(player, Progress.CRATE)
     }
 
+    /** Also while Mordred still has to be beaten: a player who died or left the keep has no other way back in. */
+    fun canRideCrate(player: Player): Boolean = progress(player).let { it == Progress.CRATE || it == Progress.KEEP }
+
     suspend fun QueueTask.hideInCrate(tile: Tile) {
-        if (tile.sameAs(crate) && progress(player) == Progress.CRATE) {
+        val current = progress(player)
+        if (tile.sameAs(crate) && canRideCrate(player)) {
             if (options("Hide in the crate.", "Stay outside.") != 1) return
             player.message("You crouch among the supplies. Footsteps approach.")
             wait(3)
             player.moveTo(keepCrate.transform(0, -1))
-            advance(player, Progress.KEEP)
+            if (current == Progress.CRATE) advance(player, Progress.KEEP)
             player.message("The crate has arrived at Keep Le Faye.")
             messageBox("You climb out and hear guards on the stairs.")
         } else if (tile.sameAs(keepCrate)) {
