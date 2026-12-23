@@ -238,7 +238,9 @@ class WildernessBossCollisionTests {
             assertTrue(canMelee(npc, player), "$id has open melee reach")
             collision.applyUpdate(CollisionUpdate.Builder().apply {
                 setType(CollisionUpdate.Type.ADD)
+                // Map walls flag both sides of the edge, including the tile the ray enters.
                 putTile(edge, false, Direction.EAST)
+                putTile(player, false, Direction.WEST)
             }.build())
             assertTrue(collision.raycast(edge, player, projectile = true), "a low wall does not block a projectile")
             assertFalse(canMelee(npc, player), "$id cannot use that projectile visibility for a melee hit through the wall")

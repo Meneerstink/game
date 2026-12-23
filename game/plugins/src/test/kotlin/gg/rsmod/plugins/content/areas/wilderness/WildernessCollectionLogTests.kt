@@ -16,7 +16,14 @@ class WildernessCollectionLogTests {
         try {
             for (rev in RevenantCaveRevenants.REVS) {
                 val source = assertNotNull(DropSources.forNpc(f.player, rev.id))
-                val lines = DropSources.view(f.player, source, 1.0).lines.filter { it.item == scroll }
+                val view = DropSources.view(f.player, source, 1.0)
+                val chances = DropSources.itemChances(view)
+                assertTrue(Items.ANCIENT_CRYSTAL in chances, rev.name)
+                // The independent Deadman roll still appears when the NPC qualifies.
+                val tableView = DropSources.View(view.always, view.lines.filterNot { it.key == "emblem" })
+                val emblems = DropSources.itemChances(tableView)
+                assertTrue((1..6).none { RevenantCaveRevenants.emblem(it) in emblems }, rev.name)
+                val lines = view.lines.filter { it.item == scroll }
                 assertEquals(2, lines.size, rev.name)
                 val cb = rev.combat
                 val a = RevenantCaveRevenants.a(cb)

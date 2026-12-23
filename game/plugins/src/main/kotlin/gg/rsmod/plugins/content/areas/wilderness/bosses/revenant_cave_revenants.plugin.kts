@@ -87,15 +87,10 @@ on_npc_combat(*RevenantCaveRevenants.Combat.ids) {
 
 on_npc_death(*RevenantCaveRevenants.ids) {
     // N522 bundle 3c: every revenant slain feeds the Revenant maledictus' rolling spawn chance (its combat level).
-    RevenantMaledictus.onRevenantDeath(world, RevenantCaveRevenants.BY_ID.getValue(npc.id).combat)
+    val combatLevel = RevenantCaveRevenants.BY_ID.getValue(npc.id).combat
+    RevenantMaledictus.onRevenantDeath(world, combatLevel)
     val killer = npc.damageMap.getMostDamage() as? Player ?: return@on_npc_death
-    DropTableFactory.getDrop(world, killer, npc.id, npc.tile)
-    // Toggled absorption: the ether (left out of the table for this player) goes into the bracelet.
-    if (RevenantGear.absorbsEther(killer)) {
-        val rev = RevenantCaveRevenants.BY_ID.getValue(npc.id)
-        val amount = RevenantCaveRevenants.rollEther(rev.combat)
-        RevenantGear.absorbEther(killer, amount, npc.tile)
-    }
+    RevenantCaveRevenants.dropLoot(npc, killer, combatLevel)
 }
 
 // ------------------------------------------------------------------ Bracelet of ethereum

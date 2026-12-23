@@ -215,7 +215,7 @@ object CollectionLogPages {
         // ---- Other: N423 (owner 2026-10-29 23:4x: "alle 5 in de Collection Log") the five burden trinkets - three drop, two are sold.
         val revenants = sources.filter { s -> s.npcs.any { it in gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantCaveRevenants.BY_ID || it == gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus.NPC } }
         if (revenants.isNotEmpty()) {
-            // OSRS Collection log: Revenants. The six artefacts are OUR Deadman emblems (owner N522 decision).
+            // The emblems still available here come from Revenant Maledictus's own drop.
             val wanted = listOf(Items.CRAWS_BOW_U, Items.THAMMARONS_SCEPTRE_U, Items.VIGGORAS_CHAINMACE_U, Items.AMULET_OF_AVARICE,
                 Items.BRACELET_OF_ETHEREUM_UNCHARGED, Items.ANCIENT_CRYSTAL, Items.REVENANT_CAVE_TELEPORT) + (1..6).map { gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantCaveRevenants.emblem(it) }
             val available = revenants.flatMap { DropSources.itemChances(DropSources.view(player, it, 1.0)).keys }.map { unnoted(world, it) }.toSet()
