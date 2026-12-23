@@ -122,7 +122,6 @@ on_npc_option(Npcs.KAMEN, "Talk-to") { player.queue { UndergroundPassIban.run { 
 on_npc_option(Npcs.KARDIA, "Talk-to") { player.queue { UndergroundPassIban.run { talkToKardia() } } }
 on_npc_option(Npcs.WITCHS_CAT, "Pick-up") { UndergroundPassIban.pickUpCat(player) }
 on_npc_option(Npcs.DISCIPLE_OF_IBAN, "Talk-to") { player.queue { UndergroundPassIban.run { talkToDisciple() } } }
-on_npc_option(Npcs.LORD_IBAN, "Talk-to") { player.queue { UndergroundPassIban.run { talkToIban() } } }
 
 on_obj_option(obj = Objs.DOOR_3270, option = "Open") { obstacle { UndergroundPassIban.run { openKardiasDoor(it) } } }
 on_obj_option(obj = Objs.DOOR_3270, option = "Knock") { UndergroundPassIban.knock(player) }

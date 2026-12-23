@@ -32,7 +32,7 @@ private val LATHAS_POST_R = Tile(2575, 3297, 1)
 internal val ELF_TRACKER_POST = Tile(2262, 3151, 0)
 internal val IORWERTH_POST = Tile(2204, 3252, 0)
 internal val TRACKS_POST = Tile(2242, 3150, 0)
-internal val GUARD_TILE = Tile(2229, 3150, 0)
+internal val GUARD_TILE = Tile(2230, 3149, 0)
 internal val HINING_POST = Tile(2189, 3148, 0)
 private val CHEMIST_POST_R = Tile(2932, 3212, 0)
 
