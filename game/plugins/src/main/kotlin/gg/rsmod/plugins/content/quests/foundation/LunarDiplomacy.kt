@@ -9,6 +9,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Varbits
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.quests.QuestStage
+import gg.rsmod.plugins.content.quests.announceQuestStart
 import gg.rsmod.plugins.content.quests.foundation.bracket.LunarDream
 import gg.rsmod.plugins.content.quests.foundation.bracket.LunarTalk
 import gg.rsmod.plugins.content.quests.foundation.bracket.LunarWorld
