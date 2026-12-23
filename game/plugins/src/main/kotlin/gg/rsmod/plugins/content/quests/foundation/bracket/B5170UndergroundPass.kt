@@ -63,7 +63,7 @@ object UndergroundPass : ShortQuest(
     enum class Flag {
         KOFTIK_CHAT, GRID_FOOD, CRATE_FOOD, ORB_1, ORB_2, ORB_3, ORB_4, HORN, BADGE_1, BADGE_2, BADGE_3, DWARF_WARNING,
         CAT, BOOK, BLOOD, CONSCIENCE, FLESH, SHADOW, TOMB_BREW, TOMB_LIT, SEEN_TEMPLE,
-        UNICORN_DEAD, PALADIN_FOOD,
+        UNICORN_DEAD, PALADIN_FOOD, NILOOF_FOOD, CHEST_LOOTED, SHADOW_RELEASED,
     }
 
     private val progressKey = AttributeKey<String>(persistenceKey = "underground_pass_progress")

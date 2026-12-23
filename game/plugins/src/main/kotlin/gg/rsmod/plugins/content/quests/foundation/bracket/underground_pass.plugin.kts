@@ -104,3 +104,41 @@ on_npc_killed { killer, npc -> UndergroundPassOrbs.paladinKilled(killer, npc) }
 for (slave in UndergroundPassOrbs.SLAVES) {
     on_npc_option(slave, "Talk-to") { player.queue { UndergroundPassOrbs.run { talkToSlave(slave) } } }
 }
+
+// ---- deel 4: the dwarves, Kardia, the doll and Iban's temple (UndergroundPassIban.kt) ---------------------------------------
+
+on_npc_option(Npcs.NILOOF, "Talk-to") { player.queue { UndergroundPassIban.run { talkToNiloof() } } }
+on_npc_option(Npcs.KLANK, "Talk-to") { player.queue { UndergroundPassIban.run { talkToKlank() } } }
+on_npc_option(Npcs.KAMEN, "Talk-to") { player.queue { UndergroundPassIban.run { talkToKamen() } } }
+on_npc_option(Npcs.KARDIA, "Talk-to") { player.queue { UndergroundPassIban.run { talkToKardia() } } }
+on_npc_option(Npcs.WITCHS_CAT, "Pick-up") { UndergroundPassIban.pickUpCat(player) }
+on_npc_option(Npcs.DISCIPLE_OF_IBAN, "Talk-to") { player.queue { UndergroundPassIban.run { talkToDisciple() } } }
+on_npc_option(Npcs.LORD_IBAN, "Talk-to") { player.queue { UndergroundPassIban.run { talkToIban() } } }
+
+on_obj_option(obj = Objs.DOOR_3270, option = "Open") { obstacle { UndergroundPassIban.run { openKardiasDoor(it) } } }
+on_obj_option(obj = Objs.DOOR_3270, option = "Knock") { UndergroundPassIban.knock(player) }
+on_item_on_obj(obj = Objs.DOOR_3270, item = Items.WITCHS_CAT) { UndergroundPassIban.returnCat(player) }
+on_obj_option(obj = Objs.WINDOW, option = "Search") { UndergroundPassIban.lookThroughWindow(player) }
+on_obj_option(obj = Objs.CHEST_3272, option = "Open") { UndergroundPassIban.openKardiasChest(player) }
+
+on_item_option(Items.DOLL_OF_IBAN, "Search") { UndergroundPassIban.searchDoll(player) }
+UndergroundPassIban.DOLL_PARTS.keys.forEach { part ->
+    on_item_on_item(Items.DOLL_OF_IBAN, part) { UndergroundPassIban.bindPart(player, part) }
+}
+on_npc_killed { killer, npc -> UndergroundPassIban.followerKilled(killer, npc) }
+on_obj_option(obj = Objs.CHEST_3274, option = "Open") { UndergroundPassIban.openShadowChest(player) }
+for (cage in listOf(Objs.CAGE_3351, Objs.CAGE_3352)) {
+    on_obj_option(obj = cage, option = "Search") { UndergroundPassIban.searchCage(player, player.getInteractingGameObj()) }
+}
+
+on_item_on_obj(obj = Objs.BARREL_3344, item = Items.BUCKET) { UndergroundPassIban.fillBucket(player) }
+on_item_on_obj(obj = Objs.TOMB, item = Items.DWARF_BREW) { UndergroundPassIban.pourBrew(player) }
+on_item_on_obj(obj = Objs.TOMB, item = Items.TINDERBOX_590) { UndergroundPassIban.lightTomb(player, player.getInteractingGameObj().tile) }
+on_obj_option(obj = Objs.TOMB, option = "Search") { UndergroundPassIban.searchTomb(player, player.getInteractingGameObj().tile) }
+
+for (door in listOf(Objs.DOOR_3333, Objs.DOOR_3334)) {
+    on_obj_option(obj = door, option = "Open") { obstacle { UndergroundPassIban.run { openTempleDoor(it) } } }
+}
+on_item_on_obj(obj = Objs.WELL_3359, item = Items.DOLL_OF_IBAN) { UndergroundPassIban.throwDoll(player) }
+on_npc_spawn(Npcs.LORD_IBAN) { npc.timers[UndergroundPassIban.ibanTimer] = 1 }
+on_timer(UndergroundPassIban.ibanTimer) { UndergroundPassIban.ibanPulse(npc) }
