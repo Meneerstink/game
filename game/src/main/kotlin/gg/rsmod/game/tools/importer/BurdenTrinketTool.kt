@@ -64,7 +64,11 @@ object BurdenTrinketTool {
     /** base pet npc -> its "Upgraded" copy, written by `npcs --apply` and read by the server (Pets). */
     const val UPGRADES_TABLE = "data/cfg/pets/pet_upgrades.tsv"
 
-    /** The first npc id the copies may use (the cache's highest npc was 14671 on 2026-10-30; checked free before writing). */
+    /**
+     * The first npc id the copies may use (the cache's highest npc was 14671 on 2026-10-30; checked free before writing).
+     * 2026-12-24: the eight donator pets ([DonatorPetTool]) have their copies on other ids at the end of the cache, so `npcs` and
+     * `items` here refuse to run ("differs from the plan") - that is intended, do not renumber.
+     */
     const val FIRST_UPGRADED_NPC = 14672
 
     /**
