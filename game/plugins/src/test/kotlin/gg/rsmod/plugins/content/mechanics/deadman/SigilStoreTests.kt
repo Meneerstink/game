@@ -10,6 +10,7 @@ import gg.rsmod.game.tools.importer.SigilStoreWindowTool
 import gg.rsmod.plugins.api.ext.GameframeRebuild
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import gg.rsmod.plugins.content.quests.foundation.StorylineLamps
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -40,6 +41,7 @@ class SigilStoreTests {
         every { nigel.isSpawned() } returns true
         Dmm2Ids.install(listOf("npc\t8391\t1602", "script\t7155\t2100", "script\t7153\t2101", "sprite\t4735\t3100", "sprite\t4737\t3101"))
         Sigil.values().forEach { f.define(it.unattunedId) }
+        StorylineLamps.Lamp.values().forEach { f.define(it.itemId) }
         f.define(995, true)
         points(20_000)
     }
@@ -51,7 +53,8 @@ class SigilStoreTests {
     fun `sells every working sigil once and never a retired one`() {
         assertEquals(Sigil.available.toSet(), SigilStore.products.toSet())
         assertEquals(SigilStore.products.size, SigilStore.products.toSet().size)
-        assertEquals(SigilStoreWindowTool.TILES, SigilStore.products.size)
+        assertEquals(SigilStoreWindowTool.TILES, SigilStore.catalogue.size)
+        assertEquals(SigilStore.products, SigilStore.catalogue.take(SigilStore.products.size).map { (it as SigilStore.Product.OfSigil).sigil })
         assertEquals(SigilStoreWindowTool.FILTERS, SigilStoreUi.Filter.values().size)
         Sigil.values().filterNot { it.enabled }.forEach {
             assertEquals(SigilStore.Result.NOT_FOR_SALE, SigilStore.buy(f.player, it))
@@ -84,7 +87,8 @@ class SigilStoreTests {
         assertEquals(20_000, points())
         assertTrue(SigilStoreUi.open(f.player, nigel))
         SigilStoreUi.product(f.player, true, 0, 2) // the hidden expanded grid
-        SigilStoreUi.product(f.player, false, 61, 2)
+        SigilStoreUi.product(f.player, false, SigilStore.catalogue.size, 2)
+        SigilStoreUi.product(f.player, false, 61, 2) // a storyline lamp: not for an account that has every quest
         SigilStoreUi.product(f.player, false, -1, 2)
         SigilStoreUi.product(f.player, false, 0, 3) // Buy-5 does not exist here
         SigilStoreUi.buySelected(f.player) // nothing selected
@@ -132,5 +136,15 @@ class SigilStoreTests {
         assertEquals("Arcane Swiftness", SigilStoreUi.shortName(Sigil.ARCANE_SWIFTNESS))
         assertEquals("Swashbuckler", SigilStoreUi.shortName(Sigil.THE_SWASHBUCKLER))
         assertEquals("Well Fed", SigilStoreUi.shortName(Sigil.THE_WELL_FED))
+    }
+
+    @Test
+    fun `the Quest Lamp group shows the eight storyline lamps with their own prices`() {
+        val lamps = SigilStore.catalogue.filter { SigilStoreUi.Filter.LAMP.shows(it) }
+        assertEquals(StorylineLamps.Lamp.values().toList(), lamps.map { (it as SigilStore.Product.OfLamp).lamp })
+        assertEquals(listOf(250, 500, 5_000, 1_500, 1_500, 1_000, 5_000, 5_000), lamps.map { it.price })
+        assertEquals("Quest Lamp", SigilStoreUi.Filter.LAMP.label)
+        assertTrue(SigilStore.catalogue.filter { SigilStoreUi.Filter.COMBAT.shows(it) }.all { it is SigilStore.Product.OfSigil })
+        assertEquals("Mahjarrat 1 lamp", SigilStoreUi.shortName(lamps[3]))
     }
 }

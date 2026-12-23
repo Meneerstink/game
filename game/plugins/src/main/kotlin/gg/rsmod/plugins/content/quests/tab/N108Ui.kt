@@ -160,10 +160,17 @@ object N108Ui {
 
     /**
      * Registers the in-window text field: [text] shows what is typed (the placeholder while empty), a click on [hit] focuses it
-     * and shows [onGraphic]; every change goes to the server as `::uisearch <text>`.
+     * and shows [onGraphic]; every change goes to the server as `::uisearch <text>`. [typing] (the OSRS search boxes): typed at once
+     * without a click, orange with a white '*' behind it, Delete empties it, and it stays that way until the next field line.
      */
-    fun field(player: Player, interfaceId: Int, text: Int, hit: Int, onGraphic: Int, clear: Int, placeholder: String, value: String) =
-        send(player, "field|${hash(interfaceId, text)}|${hash(interfaceId, hit)}|${hash(interfaceId, onGraphic)}|${hash(interfaceId, clear)}|$placeholder|$value")
+    fun field(player: Player, interfaceId: Int, text: Int, hit: Int, onGraphic: Int, clear: Int, placeholder: String, value: String, typing: Boolean = false) =
+        send(player, "field|${hash(interfaceId, text)}|${hash(interfaceId, hit)}|${hash(interfaceId, onGraphic)}|${hash(interfaceId, clear)}|$placeholder|$value" + if (typing) "|1" else "")
+
+    /** While [component] of [interfaceId] is in an open window the Tab key goes to the server as `::uitab` (client RspsUi `tab`). */
+    fun searchKey(player: Player, interfaceId: Int, component: Int) = send(player, "tab|${hash(interfaceId, component)}")
+
+    /** Opens the OSRS Wiki on [name] in the player's own browser (client RspsUi `wiki`; the client only ever opens that site). */
+    fun wiki(player: Player, name: String) = send(player, "wiki|$name")
 
     /** The first right-click option of a static component that has none in the cache (client RspsUi `op`). */
     fun op(player: Player, interfaceId: Int, component: Int, text: String) = send(player, "op|${hash(interfaceId, component)},$text")

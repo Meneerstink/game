@@ -23,4 +23,13 @@ class WorldMapYouAreHereTests {
             assertTrue("$it before the open", at < open)
         }
     }
+
+    @Test
+    fun `show on map sends its varcs before the map opens and zooms after it`() {
+        val text = File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/WorldMapPoint.kt").readText()
+        val open = text.indexOf("openFullscreenInterface(interfaceId")
+        assertTrue(open > 0)
+        listOf("setVarc(622,", "setVarc(674,").forEach { assertTrue(it, text.indexOf(it) in 1 until open) }
+        assertTrue(text.indexOf("runClientScript(DropViewerInterfaceTool.MAP_ZOOM") > open)
+    }
 }

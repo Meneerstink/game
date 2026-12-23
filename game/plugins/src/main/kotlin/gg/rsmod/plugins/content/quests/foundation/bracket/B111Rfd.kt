@@ -32,20 +32,20 @@ import gg.rsmod.plugins.content.quests.red
 
 private val COOK_POST = Tile(3209, 3215, 0)
 private val ROHAK_POST = Tile(2867, 9877, 0)
-private val GOBLIN_COOK_POST = Tile(2955, 3510, 0)
+private val GOBLIN_COOK_POST = Tile(2980, 9871, 0)
 private val MURPHY_POST = Tile(2668, 3162, 0)
 private val MUDSKIPPER_FIGHT = Tile(2671, 3161, 0)
 private val TRAIBORN_POST = Tile(3112, 3162, 1)
 private val DORIS_POST = Tile(3079, 3493, 0)
-private val RANTZ_POST = Tile(2629, 2994, 0)
+private val RANTZ_POST = Tile(2630, 2981, 0)
 private val JUBBLY_FIGHT = Tile(2640, 2990, 0)
-private val AWOWOGEI_POST = Tile(2802, 2755, 0)
+private val AWOWOGEI_POST = Tile(2803, 2764, 0)
 private val SNAKE_FIGHT = Tile(2796, 2760, 0)
 private val AMIK_POST = Tile(2962, 3337, 2)
 // ONTBREKEND 21 (OSRS Wiki "Freeing Sir Amik Varze" + "Evil Chicken's Lair"): the egg comes from the Evil Chicken in the northern cave
 // of the Evil Chicken's Lair (Zanaris, raw chicken on the Chicken Shrine; this map has the lair at 1540-1575, 4355-4405).
 private val CHICKEN_FIGHT = Tile(1566, 4401, 0)
-private val GYPSY_POST = Tile(3206, 3214, 0)
+private val GYPSY_POST = Tile(3211, 3225, 0)
 private val FINAL_FIGHT = Tile(3235, 3220, 0)
 
 object RecipeForDisaster : ShortQuest(
@@ -176,7 +176,7 @@ object RecipeForDisaster : ShortQuest(
             // Part 2: Freeing the Goblin generals
             QuestStep(
                 npc = Npcs.GOBLIN_COOK,
-                journal = listOf("I should speak to ${red("Mudknuckles")}, the goblin cook, in the Goblin Village."),
+                journal = listOf("I should speak to ${red("Mudknuckles")}, the goblin cook,", "in the kitchen down the ladder in the Goblin Village."),
                 done = listOf("I freed the Goblin generals: the slop of compromise ended their quarrel."),
                 place = "the Goblin Village",
                 location = GOBLIN_COOK_POST,
@@ -459,9 +459,9 @@ object B111Rfd {
     val NPCS: List<BracketNpc> =
         listOf(
             BracketNpc(Npcs.ROHAK, null, Direction.SOUTH, listOf("Hello there youngster.")),
-            BracketNpc(Npcs.GOBLIN_COOK, Tile(2955, 3510, 0), Direction.SOUTH, listOf("I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?")),
-            BracketNpc(Npcs.RANTZ, Tile(2629, 2994, 0), Direction.SOUTH, listOf("Bwa! Rantz hungry.")),
-            BracketNpc(Npcs.AWOWOGEI, Tile(2802, 2755, 0), Direction.SOUTH, listOf("Ook!")),
-            BracketNpc(Npcs.GYPSY, Tile(3206, 3214, 0), Direction.SOUTH, listOf("I see great things in your future.")),
+            BracketNpc(Npcs.GOBLIN_COOK, Tile(2980, 9871, 0), Direction.SOUTH, listOf("I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?")),
+            BracketNpc(Npcs.RANTZ, Tile(2630, 2981, 0), Direction.SOUTH, listOf("Bwa! Rantz hungry.")),
+            BracketNpc(Npcs.AWOWOGEI, Tile(2803, 2764, 0), Direction.SOUTH, listOf("Ook!")),
+            BracketNpc(Npcs.GYPSY, Tile(3211, 3225, 0), Direction.SOUTH, listOf("I see great things in your future.")),
         )
 }

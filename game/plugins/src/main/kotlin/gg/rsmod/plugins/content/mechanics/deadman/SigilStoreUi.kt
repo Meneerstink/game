@@ -11,9 +11,11 @@ import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilTexts
+import gg.rsmod.plugins.content.quests.foundation.StorylineLamps
 import gg.rsmod.plugins.content.quests.tab.N108Ui
 import java.lang.ref.WeakReference
 import java.util.Locale
+import gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Product
 import gg.rsmod.game.tools.importer.Dmm2WindowPort as W
 import gg.rsmod.game.tools.importer.SigilStoreWindowTool as S
 
@@ -31,18 +33,27 @@ object SigilStoreUi {
     /** Select (1), Buy-1 (2) and Examine (10): the stock is one, so the 5/10/50 options stay off. */
     private const val CARD_EVENTS = 0x406
 
-    /** OSRS enum 2767 names; its Attune / Permanent / Toggle / Early Game / Quest Lamp groups do not exist on this server. */
+    /** OSRS enum 2767 names; its Attune / Permanent / Toggle / Early Game groups do not exist on this server. */
     enum class Filter(val label: String, val kind: Sigil.Kind?) {
         ALL("Show all", null),
         COMBAT("Combat Sigil", Sigil.Kind.COMBAT),
         UTILITY("Utility Sigil", Sigil.Kind.UTILITY),
         SKILLING("Skilling Sigil", Sigil.Kind.SKILLING),
+        LAMP("Quest Lamp", null),
+        ;
+
+        fun shows(product: Product): Boolean =
+            when (this) {
+                ALL -> true
+                LAMP -> product is Product.OfLamp
+                else -> product is Product.OfSigil && product.sigil.kind == kind
+            }
     }
 
     private class View(val npc: WeakReference<Npc>) {
         var filter = Filter.ALL
-        var shown: List<Sigil> = SigilStore.products
-        var selected: Sigil? = null
+        var shown: List<Product> = SigilStore.catalogue
+        var selected: Product? = null
         var expanded = false
         var details = false
         var listOpen = false
@@ -112,20 +123,20 @@ object SigilStoreUi {
      * Card n always belongs to product n. The filter only hides and moves cards ([drawCards]), so a click that was sent before a filter
      * change and arrives after it still means the sigil the player saw.
      */
-    private fun fillCards(player: Player, expanded: Boolean) = SigilStore.products.forEachIndexed { index, sigil ->
+    private fun fillCards(player: Player, expanded: Boolean) = SigilStore.catalogue.forEachIndexed { index, product ->
         val first = card(expanded, index)
-        player.setComponentItem(MAIN, first + S.ITEM, sigil.unattunedId, 1)
-        if (!expanded) player.setComponentText(MAIN, first + S.NAME, shortName(sigil))
-        player.runClientScript(OPBASE_SCRIPT, (MAIN shl 16) or (first + S.CLICK), "<col=ff9040>${shortName(sigil)}")
+        player.setComponentItem(MAIN, first + S.ITEM, product.itemId, 1)
+        if (!expanded) player.setComponentText(MAIN, first + S.NAME, shortName(product))
+        player.runClientScript(OPBASE_SCRIPT, (MAIN shl 16) or (first + S.CLICK), "<col=ff9040>${shortName(product)}")
     }
 
     private fun drawCards(player: Player, view: View) {
-        view.shown = SigilStore.products.filter { view.filter.kind == null || it.kind == view.filter.kind }
+        view.shown = SigilStore.catalogue.filter { view.filter.shows(it) }
         player.setComponentText(MAIN, W.FILTER_LABEL, view.filter.label)
         showList(player, view, false)
         repeat(S.TILES) { index ->
             val first = card(view.expanded, index)
-            val place = view.shown.indexOf(SigilStore.products.getOrNull(index))
+            val place = view.shown.indexOf(SigilStore.catalogue.getOrNull(index))
             player.setComponentHidden(MAIN, first, place < 0)
             if (place >= 0) S.card(view.expanded, place).let { player.setComponentPosition(MAIN, first, it.x, it.y) }
         }
@@ -133,28 +144,28 @@ object SigilStoreUi {
     }
 
     private fun drawInfo(player: Player, view: View) {
-        val sigil = view.selected
-        val index = sigil?.let { view.shown.indexOf(it) } ?: -1
+        val product = view.selected
+        val index = product?.let { view.shown.indexOf(it) } ?: -1
         val frame = if (view.expanded) S.EXPANDED_FRAME else S.COMPACT_FRAME
         if (index >= 0) S.card(view.expanded, index).let { player.setComponentPosition(MAIN, frame, it.x, it.y) }
         player.setComponentHidden(MAIN, frame, index < 0)
         player.setComponentHidden(MAIN, 9, view.expanded && !view.details)
         player.setComponentHidden(MAIN, 20, !view.expanded)
-        player.setComponentText(MAIN, W.INFO_FRAME_TITLE, if (sigil == null) "Help" else "Item Info")
-        player.setComponentText(MAIN, W.REWARD_INFO_TITLE, if (sigil == null) "Welcome to the<br>$TITLE." else sigil.label)
-        player.setComponentHidden(MAIN, W.REWARD_INFO_ITEM, sigil == null)
-        if (sigil != null) player.setComponentItem(MAIN, W.REWARD_INFO_ITEM, sigil.unattunedId, 1)
-        player.setComponentText(MAIN, W.REWARD_INFO_STOCK, if (sigil == null) "" else "${SigilStore.stock(player, sigil)} in stock")
+        player.setComponentText(MAIN, W.INFO_FRAME_TITLE, if (product == null) "Help" else "Item Info")
+        player.setComponentText(MAIN, W.REWARD_INFO_TITLE, if (product == null) "Welcome to the<br>$TITLE." else label(product))
+        player.setComponentHidden(MAIN, W.REWARD_INFO_ITEM, product == null)
+        if (product != null) player.setComponentItem(MAIN, W.REWARD_INFO_ITEM, product.itemId, 1)
+        player.setComponentText(MAIN, W.REWARD_INFO_STOCK, if (product == null) "" else "${SigilStore.stock(player, product)} in stock")
         player.setComponentText(MAIN, W.REWARD_INFO_COST,
-            if (sigil == null) "" else "<col=ffffff>Cost<br><col=ffffff>${number(SigilStore.PRICE)} $CURRENCY")
-        val text = if (sigil == null) HELP else SigilTexts.of(sigil)
-        val top = if (sigil == null) 52 else 149
+            if (product == null) "" else "<col=ffffff>Cost<br><col=ffffff>${number(product.price)} $CURRENCY")
+        val text = if (product == null) HELP else describe(product)
+        val top = if (product == null) 52 else 149
         player.setComponentText(MAIN, W.REWARD_INFO_TEXT, text)
         player.setComponentPosition(MAIN, W.REWARD_INFO_TEXT, 10, top)
         val lines = text.split("<br>").sumOf { N108Ui.lines(player.world, "p12_full", it, if (view.expanded) 417 else 161) }
         scroll(player, 35, 36, top + lines * 16 + 10)
-        player.setComponentHidden(MAIN, 23, sigil == null)
-        player.setComponentHidden(MAIN, 26, sigil == null)
+        player.setComponentHidden(MAIN, 23, product == null)
+        player.setComponentHidden(MAIN, 26, product == null)
         drawPoints(player, view)
     }
 
@@ -222,36 +233,57 @@ object SigilStoreUi {
     fun product(player: Player, expanded: Boolean, index: Int, option: Int) {
         val view = session(player) ?: return
         if (view.expanded != expanded) return
-        val sigil = SigilStore.products.getOrNull(index)?.takeIf { it in view.shown } ?: return
+        val product = SigilStore.catalogue.getOrNull(index)?.takeIf { it in view.shown } ?: return
         when (option) {
             1 -> {
                 player.playSound(Sfx.INTERFACE_SELECT1)
-                view.selected = sigil
+                view.selected = product
                 view.details = true
                 showList(player, view, false)
                 drawInfo(player, view)
             }
-            2 -> buy(player, view, sigil)
-            10 -> player.world.sendExamine(player, sigil.unattunedId, ExamineEntityType.ITEM)
+            2 -> buy(player, view, product)
+            10 -> player.world.sendExamine(player, product.itemId, ExamineEntityType.ITEM)
         }
     }
 
     fun buySelected(player: Player) {
         val view = session(player) ?: return
-        val sigil = view.selected ?: return
+        val product = view.selected ?: return
         player.playSound(Sfx.INTERFACE_SELECT1)
-        buy(player, view, sigil)
+        buy(player, view, product)
     }
 
-    private fun buy(player: Player, view: View, sigil: Sigil) {
-        when (SigilStore.buy(player, sigil)) {
+    private fun buy(player: Player, view: View, product: Product) {
+        when (SigilStore.buy(player, product)) {
             SigilStore.Result.OK -> drawInfo(player, view)
-            SigilStore.Result.OUT_OF_STOCK -> player.message("The shop has run out of stock.")
+            SigilStore.Result.OUT_OF_STOCK ->
+                player.message(if (product is Product.OfLamp) "You already have this storyline." else "The shop has run out of stock.")
+            SigilStore.Result.NOT_REACHED -> player.message(StorylineLamps.needBracket((product as Product.OfLamp).lamp))
             SigilStore.Result.NOT_ENOUGH_POINTS -> player.message("You don't have enough Deadman Points.")
             SigilStore.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
             SigilStore.Result.NOT_FOR_SALE -> Unit
         }
     }
+
+    private fun label(product: Product): String =
+        when (product) {
+            is Product.OfSigil -> product.sigil.label
+            is Product.OfLamp -> product.lamp.label
+        }
+
+    private fun describe(product: Product): String =
+        when (product) {
+            is Product.OfSigil -> SigilTexts.of(product.sigil)
+            is Product.OfLamp -> StorylineLamps.storeText(product.lamp)
+        }
+
+    /** A lamp's card shows the item name; the text below it is one line of the card. */
+    fun shortName(product: Product): String =
+        when (product) {
+            is Product.OfSigil -> shortName(product.sigil)
+            is Product.OfLamp -> product.lamp.label.removeSuffix(" quest lamp") + " lamp"
+        }
 
     /** OSRS card names leave out 'Sigil of (the)'. */
     fun shortName(sigil: Sigil): String = sigil.label.removePrefix("Sigil of ").removePrefix("the ").removePrefix("The ")

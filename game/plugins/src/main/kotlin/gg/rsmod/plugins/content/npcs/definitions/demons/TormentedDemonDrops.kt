@@ -5,10 +5,10 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.VoidDropTables
 
 /**
- * RCV-012 B7, owner decision 6 (2026-09-13 "yes"): tormented demons drop Void's guthix_temple tables
- * (`data/cfg/npcs/tormented-demon-drops.json`), for every cache demon id 8349-8369. The 2011 filter is the revision-667
- * cache itself: every item is checked to exist there (TormentedDemonDropTablesTests). Only the hard and elite clue scroll
- * rows are excluded (Treasure Trails parked), listed in the JSON `excluded` block. Replaces the invented table.
+ * Owner 2026-12-22 ("1 osrs ja"): tormented demons drop the OSRS table (`data/cfg/npcs/tormented-demon-drops.json`), for every cache
+ * demon id 8349-8369. The Tormented synapse is rolled first (1/500), then the Burning claw (1/500 of the rest = the Wiki's
+ * 499/250,000), then the main table of 51. Items we do not have keep their slots as nothing, see the JSON `excluded` block.
+ * The elite clue (1/128) comes from ClueNpcSources. Replaces the Void table (RCV-012 B7, owner decision 6 of 2026-09-13).
  */
 object TormentedDemonDrops {
     const val PATH = "./data/cfg/npcs/tormented-demon-drops.json"

@@ -23,7 +23,7 @@ import gg.rsmod.plugins.content.quests.red
 
 private val LATHAS_POST_R = Tile(2575, 3297, 1)
 private val TRACKER_POST = Tile(2262, 3151, 0)
-private val IORWERTH_POST = Tile(2195, 3254, 0)
+private val IORWERTH_POST = Tile(2204, 3252, 0)
 private val TYRAS_PATH = Tile(2188, 3152, 0)
 private val HINING_POST = Tile(2189, 3148, 0)
 

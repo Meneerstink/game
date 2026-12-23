@@ -110,6 +110,7 @@ class NewPlayerFoundationTests {
             every { player.inventory } returns inventory
             every { player.bank } returns bank
             every { player.equipment } returns equipment
+            every { player.containers } returns hashMapOf(INVENTORY_KEY to inventory, BANK_KEY to bank, EQUIPMENT_KEY to equipment)
             every { player.addXp(any(), any(), any(), any()) } answers {
                 xpCalls++
                 val skill = firstArg<Int>()
@@ -255,6 +256,157 @@ class NewPlayerFoundationTests {
     private fun levelTo(account: Account, level: Int) {
         account.level = level
         gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.onCombatLevelRaised(account.player)?.let { QuestBrackets.onBracketReached(account.player) }
+    }
+
+    // ------------------------------------------------------------------------ QUEST-LAMP (owner 22-12)
+
+    private val brackets = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets
+    private val b51 = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B51_70
+    private val b71 = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B71_90
+
+    private fun held(account: Account, item: Int) = account.inventory.getItemCount(item) + account.bank.getItemCount(item)
+
+    private fun lampAccount(level: Int): Account {
+        val account = Account(isNew = true, cohort = null)
+        brackets.recordAtLogin(account.player)
+        levelTo(account, level)
+        return account
+    }
+
+    @Test
+    fun `a new bracket gives one lamp, a choice uses it up and a destroyed lamp only comes back at the tutor`() {
+        val account = lampAccount(60)
+        val player = account.player
+        assertEquals(1, held(account, Items.QUEST_LAMP))
+        assertEquals(0, StorylineLamps.giveNew(player), "a login gives no second lamp")
+        account.inventory.remove(Items.QUEST_LAMP)
+        assertEquals(0, StorylineLamps.giveNew(player), "a destroyed lamp does not come back by itself")
+        assertEquals(1, StorylineLamps.giveMissing(player))
+        assertEquals(0, StorylineLamps.giveMissing(player))
+        // The Combat Brackets choice makes the same unlock and takes the lamp.
+        assertEquals(QuestBrackets.Result.CHOSEN, QuestBrackets.choose(player, b51, 1))
+        assertEquals(0, held(account, Items.QUEST_LAMP))
+        // Two brackets at once with a full inventory: both lamps are in the bank.
+        account.inventory.rawItems.indices.forEach { account.inventory[it] = gg.rsmod.game.model.item.Item(Items.SHADOW_SWORD) }
+        levelTo(account, 100)
+        assertEquals(2, account.bank.getItemCount(Items.QUEST_LAMP))
+        assertEquals(0, account.inventory.getItemCount(Items.QUEST_LAMP))
+    }
+
+    @Test
+    fun `an account from before the lamps gets one at login and an older account never does`() {
+        val account = Account(isNew = true, cohort = null, combatLevel = 60)
+        brackets.recordAtLogin(account.player)
+        assertEquals(1, StorylineLamps.giveNew(account.player))
+        val old = Account(isNew = false, combatLevel = 126)
+        assertEquals(0, StorylineLamps.giveNew(old.player))
+        assertTrue(TutorQuestItems.waiting(old.player).isEmpty())
+        assertFalse(StorylineLamps.forSale(old.player, StorylineLamps.Lamp.ELF))
+    }
+
+    @Test
+    fun `a bought lamp unlocks its own storyline next to the free choice`() {
+        val account = lampAccount(60)
+        val player = account.player
+        val store = gg.rsmod.plugins.content.mechanics.deadman.SigilStore
+        val points = gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Currency.DEADMAN.attr
+        val elf = StorylineLamps.Lamp.ELF
+        account.attributes[points] = elf.price - 1
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.NOT_ENOUGH_POINTS, store.buy(player, elf))
+        account.attributes[points] = 20_000
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.NOT_REACHED, store.buy(player, StorylineLamps.Lamp.GNOME))
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OK, store.buy(player, elf))
+        assertEquals(20_000 - elf.price, account.attributes[points])
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OUT_OF_STOCK, store.buy(player, elf), "its lamp is still in the bag")
+        assertFalse(done(account, "Roving Elves"))
+        assertEquals(QuestBrackets.Result.CHOSEN, StorylineLamps.rub(player, elf))
+        assertEquals(0, held(account, elf.itemId))
+        assertTrue(done(account, "Roving Elves"))
+        assertFalse(done(account, "The Fremennik Isles"))
+        assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OUT_OF_STOCK, store.buy(player, elf))
+        assertEquals(20_000 - elf.price, account.attributes[points])
+        // The free choice is still there, for the other storyline only.
+        assertEquals(1, held(account, Items.QUEST_LAMP))
+        assertEquals(QuestBrackets.Result.ALREADY_UNLOCKED, QuestBrackets.choose(player, b51, 2))
+        assertEquals(QuestBrackets.Result.CHOSEN, QuestBrackets.choose(player, b51, 1))
+        assertTrue(done(account, "The Fremennik Isles"))
+        assertTrue(done(account, "Roving Elves"))
+        // Both storylines of a bracket bought: nothing left to choose, so its lamp goes too.
+        levelTo(account, 80)
+        assertEquals(1, held(account, Items.QUEST_LAMP))
+        for (lamp in listOf(StorylineLamps.Lamp.GNOME, StorylineLamps.Lamp.MAHJARRAT_1)) {
+            assertEquals(gg.rsmod.plugins.content.mechanics.deadman.SigilStore.Result.OK, store.buy(player, lamp))
+            assertEquals(QuestBrackets.Result.CHOSEN, StorylineLamps.rub(player, lamp))
+        }
+        assertTrue(QuestBrackets.openChoices(player).none { it.bracket == b71 })
+        assertEquals(0, held(account, Items.QUEST_LAMP))
+        assertEquals(0.0, account.skills.getCurrentXp(Skills.SLAYER), "no quest experience")
+    }
+
+    @Test
+    fun `the tutors hand over lost quest items again but Iban's staff and the crystal weapons once`() {
+        val account = lampAccount(60)
+        val player = account.player
+        val first = TutorQuestItems.claim(player).map { it.item }
+        assertTrue(Items.GHOSTSPEAK_AMULET in first && Items.MAGIC_SECATEURS in first)
+        assertFalse(Items.IBANS_STAFF in first)
+        assertTrue(TutorQuestItems.claim(player).isEmpty())
+        account.inventory.remove(Items.GHOSTSPEAK_AMULET)
+        assertEquals(listOf(Items.GHOSTSPEAK_AMULET), TutorQuestItems.claim(player).map { it.item })
+        QuestBrackets.choose(player, b51, 2)
+        val elf = listOf(Items.IBANS_STAFF, Items.CRYSTAL_BOW_OSRS, Items.CRYSTAL_SHIELD_FULL)
+        assertEquals(elf, TutorQuestItems.claim(player).map { it.item })
+        elf.forEach { account.inventory.remove(it); account.bank.remove(it) }
+        assertTrue(TutorQuestItems.claim(player).isEmpty(), "only once")
+        // What comes back for free pays a PvP killer nothing; a one-time item and an old account's own item still do.
+        assertTrue(TutorQuestItems.freeAgain(player, Items.GHOSTSPEAK_AMULET))
+        assertFalse(TutorQuestItems.freeAgain(player, Items.KERIS), "Contact! is not unlocked yet")
+        assertFalse(TutorQuestItems.freeAgain(player, Items.CRYSTAL_SHIELD_FULL))
+        assertFalse(TutorQuestItems.freeAgain(Account(isNew = false, combatLevel = 126).player, Items.GHOSTSPEAK_AMULET))
+    }
+
+    @Test
+    fun `every quest item reclaim has a real quest and Ilfeen's price falls to a fifth`() {
+        val names = FoundationQuests.SHORT.map { it.name }.toSet()
+        QuestItemReclaim.OFFERS.forEach { offer ->
+            kotlin.test.assertTrue(offer.quest in names || gg.rsmod.plugins.content.quests.foundation.TutorQuestItems.CLAIMS.any { it.quest == offer.quest }, offer.quest)
+            kotlin.test.assertTrue(TutorQuestItems.CLAIMS.any { it.item == offer.item }, "tutors also hold ${offer.item}")
+        }
+        val ilfeen = gg.rsmod.plugins.content.items.osrs.IlfeenEnchanting
+        kotlin.test.assertEquals(listOf(900_000, 720_000, 540_000, 360_000, 180_000, 180_000), (0..5).map(ilfeen::bowPrice))
+        kotlin.test.assertEquals(listOf(750_000, 600_000, 450_000, 300_000, 150_000, 150_000), (0..5).map(ilfeen::shieldPrice))
+    }
+
+    @Test
+    fun `the tutors are no supply of tradeable items and every lamp is a real untradeable item`() {
+        val names = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.map { it.name }.toSet()
+        TutorQuestItems.CLAIMS.forEach { claim ->
+            assertTrue(claim.quest in names, claim.quest)
+            assertTrue(QuestBrackets.slot(claim.quest) in QuestBrackets.PHOTO_SLOTS, "${claim.quest} is never unlocked by a bracket")
+            assertTrue(claim.once || claim.item !in TRADEABLE, "item ${claim.item} can be traded, so it must be a one-time claim")
+        }
+        assertEquals(TutorQuestItems.CLAIMS.size, TutorQuestItems.CLAIMS.map { it.key }.toSet().size)
+        (StorylineLamps.Lamp.values().map { it.itemId } + Items.QUEST_LAMP).forEach { id ->
+            assertFalse(id in TRADEABLE, "lamp $id")
+            val menu = DEFINITIONS.get(ItemDef::class.java, id).inventoryMenu.toList()
+            assertTrue("Rub" in menu && "Destroy" in menu, "lamp $id: $menu")
+        }
+        assertEquals("Mahjarrat 1 quest lamp", StorylineLamps.Lamp.MAHJARRAT_1.label)
+        assertEquals(QuestBrackets.STEPS.flatMap { it.options }.map { it.label }.toSet(), StorylineLamps.MENU.keys)
+        assertEquals(8, StorylineLamps.Lamp.values().map { it.storyline }.toSet().size)
+        StorylineLamps.Lamp.values().forEach { assertEquals(it.label, DEFINITIONS.get(ItemDef::class.java, it.itemId).name) }
+    }
+
+    /** Ids items.yml calls tradeable. */
+    private val TRADEABLE: Set<Int> by lazy {
+        var id = -1
+        val out = HashSet<Int>()
+        val yml = listOf(Paths.get("..", "..", "data", "cfg", "items.yml"), Paths.get("data", "cfg", "items.yml"), Paths.get("..", "data", "cfg", "items.yml")).first { it.toFile().isFile }
+        yml.toFile().forEachLine {
+            if (it.startsWith("- id: ")) id = it.removePrefix("- id: ").trim().toInt()
+            if (it.trim() == "tradeable: true") out += id
+        }
+        out
     }
 
     /** Owner 20-11-2026 "precies de foto": an account made today gets the quests of the photo per combat bracket. */
@@ -537,18 +689,17 @@ class NewPlayerFoundationTests {
         assertTrue("climb-up" in up, "$up")
     }
 
-    /** SPELER-20261211-5: without the Quest Tutor every quest must really start at its npc: one post within 8 tiles of the start. */
-    @Test
-    fun `the start npc of every quest stands at its start place`() {
+    /** Every fixed npc post: quest posts, bracket npcs, the plugins' spawns and the owner's world edits. */
+    private fun npcPosts(): List<Pair<Int, gg.rsmod.game.model.Tile>> {
         val posts = ArrayList<Pair<Int, gg.rsmod.game.model.Tile>>()
         FoundationQuests.NPC_POSTS.forEach { posts += it.npc to it.tile }
         BracketQuests.NPCS.forEach { n -> n.tile?.let { posts += n.npc to it } }
         val ids = gg.rsmod.plugins.api.cfg.Npcs::class.java.declaredFields.filter { it.type == Int::class.javaPrimitiveType }.associate { it.isAccessible = true; it.name to it.getInt(null) }
-        val line = Regex("""spawn_npc\(\s*(?:npc = )?(?:Npcs\.)?(\w+),\s*(?:x = )?(\d+),\s*(?:z = )?(\d+)(?:,\s*(?:height = )?([0-3])\b)?""")
+        val line = Regex("""spawn_npc\(\s*(?:npc = )?(?:Npcs\.)?(\w+),\s*(?:x = )?(\d+),\s*(?:z = )?(\d+)(?:,\s*(?:height = )?([0-3])\b|[^()]*?height = ([0-3])\b)?""")
         File("src/main/kotlin").walkTopDown().filter { it.name.endsWith(".kts") }.forEach { f ->
             line.findAll(f.readText()).forEach { m ->
                 val id = m.groupValues[1].toIntOrNull() ?: ids[m.groupValues[1]] ?: return@forEach
-                posts += id to gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: 0)
+                posts += id to gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: m.groupValues[5].toIntOrNull() ?: 0)
             }
         }
         com.fasterxml.jackson.databind.ObjectMapper().readTree(File("../../data/world_edits.json")).let { if (it.isArray) it else it.first { c -> c.isArray } }.forEach { e ->
@@ -558,6 +709,40 @@ class NewPlayerFoundationTests {
                 "npc_remove" -> posts.remove(at)
             }
         }
+        return posts
+    }
+
+    /** QUEST-LAMP 22-12: the Quest Helper points a talk step at its location, so the step's npc must stand there. */
+    @Test
+    fun `the quest helper points every talk step at the place where its npc stands`() {
+        val posts = npcPosts().groupBy({ it.first }, { it.second })
+        val wrong =
+            FoundationQuests.HELPERS.flatMap { quest ->
+                quest.steps.mapNotNull { step ->
+                    val place = step.location ?: return@mapNotNull null
+                    if (step.npc <= 0 || step.fight != null || step.search != null) return@mapNotNull null
+                    val at = posts[step.npc] ?: return@mapNotNull null
+                    // The Grand Exchange hall: its quest npcs stand on the first floor and the helper points at the stairs.
+                    if (place == gg.rsmod.game.model.Tile(3162, 3489, 0) && at.any { it.height == 1 && it.isWithinRadius(gg.rsmod.game.model.Tile(3162, 3489, 1), 12) }) return@mapNotNull null
+                    if (at.any { it.height == place.height && maxOf(Math.abs(it.x - place.x), Math.abs(it.z - place.z)) <= 8 }) null else "${quest.name}: npc ${step.npc} not at $place (${step.place}), stands at $at"
+                }
+            }.distinct()
+        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun `the quest helper shows the ladder of a dungeon step`() {
+        gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val tile = { x: Int, z: Int -> gg.rsmod.game.model.Tile(x, z, 0) }
+        assertEquals(tile(2960, 3507), QuestHelper.entranceTo(tile(2980, 9871)) { true }, "Mudknuckles")
+        assertEquals(tile(3315, 2797), QuestHelper.entranceTo(tile(3222, 9248)) { true }, "Maisa")
+        assertEquals(null, QuestHelper.entranceTo(tile(2980, 9871)) { false }, "no way in")
+    }
+
+    /** SPELER-20261211-5: without the Quest Tutor every quest must really start at its npc: one post within 8 tiles of the start. */
+    @Test
+    fun `the start npc of every quest stands at its start place`() {
+        val posts = npcPosts()
         val missing =
             FoundationQuests.SHORT.mapNotNull { quest ->
                 val start = quest.startLocation ?: return@mapNotNull "${quest.name}: no start place"
@@ -755,43 +940,24 @@ class NewPlayerFoundationTests {
     }
 
     /**
-     * Quests run 2026-10-10: the Quest Helper overlay (interface 1166, QuestHelperPanelImportTool) cut 7 of the 15 tips after
-     * their second line ("... drink an antifire potion: Elvarg" - "breathes fire." was lost). Every tip fits the 2 tip lines and
-     * every step instruction, with the longest floor hint, the 6 instruction lines - word-wrapped at the boxes' 192 px in the
-     * cache's own p11 glyph widths (font metrics, index 13), as the client wraps them.
+     * Owner 22-12 ("onze questhelper gelijk maken aan osrs runelite quest helper"): every quest of the helper has its type,
+     * difficulty and place in the orders; every item belongs to a step that exists; and the pieces of a long text come back whole.
      */
     @Test
-    fun `every quest helper tip and instruction fits the overlay`() {
-        val library = CacheLibrary(CACHE_PATH)
-        val font = library.index(8).archive("p11_full")!!.id
-        val data = library.data(13, font, 0)!!
-        library.close()
-        val glyphs = IntArray(256) { data[2 + it].toInt() and 0xFF }
-        val box = gg.rsmod.game.tools.importer.QuestHelperPanelImportTool.WIDTH - 12
-        fun lines(text: String): Int {
-            var count = 1
-            var line = 0
-            for (word in text.replace(Regex("<[^>]+>"), "").split(' ')) {
-                val w = word.sumOf { glyphs[it.code and 0xFF] }
-                val space = if (line == 0) 0 else glyphs[' '.code]
-                if (line > 0 && line + space + w > box) {
-                    count++
-                    line = w
-                } else {
-                    line += space + w
-                }
-            }
-            return count
-        }
-        val problems = mutableListOf<String>()
-        FoundationQuests.SHORT.forEach { quest ->
-            quest.steps.forEachIndexed { i, step ->
-                step.tip?.let { if (lines("Tip: $it") > 2) problems += "${quest.name} step ${i + 1} tip: ${lines("Tip: $it")} lines" }
-                val text = step.journal.joinToString(" ") + " Ask ${FoundationQuests.NPC_NAMES[step.npc] ?: "Sir Lancelot"} (first floor) to take you there."
-                if (lines(text) > 6) problems += "${quest.name} step ${i + 1} instruction: ${lines(text)} lines"
+    fun `every quest helper quest has its RuneLite facts and items on real steps`() {
+        val names = FoundationQuests.HELPERS.map { it.name }.toSet()
+        assertEquals(names, QuestHelperInfo.QUESTS.keys)
+        assertTrue(names.containsAll(QuestHelperInfo.ITEMS.keys), "${QuestHelperInfo.ITEMS.keys - names}")
+        assertTrue(names.containsAll(QuestHelperInfo.OLD_REWARDS.keys), "${QuestHelperInfo.OLD_REWARDS.keys - names}")
+        FoundationQuests.HELPERS.forEach { quest ->
+            QuestHelperInfo.ITEMS[quest.name].orEmpty().forEach { assertTrue(it.step in 0..quest.steps.size, "${quest.name}: item on step ${it.step}") }
+            quest.steps.forEach { step ->
+                val text = QuestHelperPanel.clean(step.journal.joinToString(" "))
+                val parts = QuestHelperPanel.parts(text, 150)
+                assertEquals(text, parts.joinToString(""))
+                assertTrue(parts.all { it.length <= 150 && it == it.trim() }, "${quest.name}: $parts")
             }
         }
-        assertTrue(problems.isEmpty(), problems.joinToString("; "))
     }
 
     /**

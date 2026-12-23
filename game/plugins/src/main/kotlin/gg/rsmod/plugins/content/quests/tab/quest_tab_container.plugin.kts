@@ -110,44 +110,53 @@ for (s in 0 until 5) {
 }
 
 // ---- Drop Viewer
-on_button(interfaceId = DropViewer.INTERFACE, component = N.V.CLOSE) {
+val DV = gg.rsmod.game.tools.importer.DropViewerInterfaceTool
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("CLOSE")) {
     if (DropViewer.isOpen(player)) player.closeInterface(DropViewer.INTERFACE)
 }
-on_button(interfaceId = DropViewer.INTERFACE, component = N.V.SEARCH_HIT) {
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("SEARCH_HIT")) {
     // The client focuses the field itself (RspsUi); nothing to do here.
 }
-on_button(interfaceId = DropViewer.INTERFACE, component = N.V.STAR_ON) { DropViewer.toggleFavourite(player) }
-on_button(interfaceId = DropViewer.INTERFACE, component = N.V.STAR_OFF) { DropViewer.toggleFavourite(player) }
-on_button(interfaceId = DropViewer.INTERFACE, component = N.V.MAP) { DropViewer.showOnMap(player) }
-for (s in 0 until N.V.LIST_SLOTS) {
-    on_button(interfaceId = DropViewer.INTERFACE, component = N.V.slot(s) + N.V.L_VIEW) { DropViewer.listClick(player, s, toggle = false) }
-    on_button(interfaceId = DropViewer.INTERFACE, component = N.V.slot(s) + N.V.L_TOGGLE) { DropViewer.listClick(player, s, toggle = true) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("SEARCH_CLEAR")) {
+    // The client empties the field itself and sends the empty search.
 }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("BURGER")) { DropViewer.menuOpen(player) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("OVERLAY")) { DropViewer.toggleMenu(player, false) }
+for (m in 0 until DV.MENU) {
+    on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("MENU$m")) { DropViewer.menu(player, m) }
+}
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("CARDS")) { DropViewer.cardClick(player, player.getInteractingSlot()) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("BACK")) { DropViewer.back(player) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("TAB0")) { DropViewer.tab(player, 0) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("TAB1")) { DropViewer.tab(player, 1) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("LOG")) { DropViewer.openLog(player) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("MAP")) { DropViewer.showOnMap(player) }
+on_button(interfaceId = DropViewer.INTERFACE, component = DV.id("WIKI")) { DropViewer.openWiki(player) }
 
 /** The in-window text field (client RspsUi) sends what is typed; never shown in the chat. */
 on_command("uisearch") {
     val args = player.attr[gg.rsmod.game.model.attr.COMMAND_ARGS_ATTR] ?: emptyArray()
-    DropViewer.search(player, args.joinToString(" "))
+    if (CollectionLogUi.isOpen(player)) CollectionLogUi.search(player, args.joinToString(" ")) else DropViewer.search(player, args.joinToString(" "))
 }
+
+/** The Tab key in an open Collection Log (client RspsUi): search on / off. */
+on_command("uitab") { CollectionLogUi.toggleSearch(player) }
 
 on_command("drops") { DropViewer.open(player) }
 
-/** `::dvzoom <thumb base> <thumb per tile> <head base> <head per tile>`: tunes the npc model zoom of the Drop Viewer live. */
+/** `::dvzoom <base> <per tile> [cox zoom, x angle, y angle]`: tunes the models of the Drop Viewer live. */
 on_command("dvzoom", Privilege.ADMIN_POWER) {
     val a = player.attr[gg.rsmod.game.model.attr.COMMAND_ARGS_ATTR]?.mapNotNull { it.toIntOrNull() } ?: emptyList()
-    if (a.size == 4 || a.size == 7) {
-        DropViewer.THUMB_BASE = a[0]
-        DropViewer.THUMB_PER = a[1]
-        DropViewer.HEAD_BASE = a[2]
-        DropViewer.HEAD_PER = a[3]
+    if (a.size == 2 || a.size == 5) {
+        DropViewer.HEAD_BASE = a[0]
+        DropViewer.HEAD_PER = a[1]
     }
-    // 16-11: 7 numbers = also the CoX Olm-head picture (zoom, xan, yan).
-    if (a.size == 7) {
-        DropViewer.COX_ZOOM = a[4]
-        DropViewer.COX_XAN = a[5]
-        DropViewer.COX_YAN = a[6]
+    if (a.size == 5) {
+        DropViewer.COX_ZOOM = a[2]
+        DropViewer.COX_XAN = a[3]
+        DropViewer.COX_YAN = a[4]
     }
-    player.message("Drop Viewer zoom: thumb ${DropViewer.THUMB_BASE}+${DropViewer.THUMB_PER}/tile, head ${DropViewer.HEAD_BASE}+${DropViewer.HEAD_PER}/tile, cox ${DropViewer.COX_ZOOM}/${DropViewer.COX_XAN}/${DropViewer.COX_YAN}")
+    player.message("Drop Viewer zoom: ${DropViewer.HEAD_BASE}+${DropViewer.HEAD_PER}/tile, cox ${DropViewer.COX_ZOOM}/${DropViewer.COX_XAN}/${DropViewer.COX_YAN}")
     if (DropViewer.isOpen(player)) DropViewer.open(player)
 }
 /** N279: `::dvaudit` checks every Drop Viewer entry (groups, order, open tables, fits, overlaps) - logs/dropviewer-audit.txt. */
@@ -169,19 +178,29 @@ on_command("collectionlog") { CollectionLogUi.open(player) }
 on_command("deadmantasks") { DeadmanTasksUi.open(player) }
 
 // ---- Collection Log
-on_button(interfaceId = CollectionLogUi.INTERFACE, component = N.C.CLOSE) {
+val CL = gg.rsmod.game.tools.importer.CollectionLogInterfaceTool
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("CLOSE")) {
     if (CollectionLogUi.isOpen(player)) player.closeInterface(CollectionLogUi.INTERFACE)
 }
-for (c in 0 until N.C.CATS) {
-    on_button(interfaceId = CollectionLogUi.INTERFACE, component = N.C.cat(c) + 4) { CollectionLogUi.category(player, c) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("BURGER")) { CollectionLogUi.toggleMenu(player, true) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("OVERLAY")) { CollectionLogUi.toggleMenu(player, false) }
+for (m in 0 until 2) {
+    on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("MENU$m")) { CollectionLogUi.menu(player, m) }
 }
-for (e in 0 until N.C.ENTRIES) {
-    on_button(interfaceId = CollectionLogUi.INTERFACE, component = N.C.entry(e) + 2) { CollectionLogUi.entry(player, e) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("SEARCH")) { CollectionLogUi.toggleSearch(player) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("BACK")) { CollectionLogUi.toggleSearch(player) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("FIELD")) {
+    // The client focuses the field itself (RspsUi); nothing to do here.
 }
-for (s in 0 until N.C.SLOTS) {
-    on_button(interfaceId = CollectionLogUi.INTERFACE, component = N.C.slot(s)) { CollectionLogUi.inspect(player, s) }
-    on_button(interfaceId = CollectionLogUi.INTERFACE, component = N.C.slot(s) + 1) { CollectionLogUi.inspect(player, s) }
+for (t in CL.TABS.indices) {
+    on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("TAB$t")) { CollectionLogUi.category(player, t) }
+    on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("CARD$t")) { CollectionLogUi.category(player, t) }
 }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("LIST")) { CollectionLogUi.entry(player, player.getInteractingSlot()) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("ITEMS")) { CollectionLogUi.inspect(player, player.getInteractingSlot()) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("RESULTS")) { CollectionLogUi.foundClick(player, player.getInteractingSlot()) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("LATEST")) { CollectionLogUi.latest(player, player.getInteractingSlot()) }
+on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("BOOK")) { CollectionLogUi.book(player) }
 
 // ---- live refresh and the tasks' own counters
 on_timer(QuestTab.REFRESH_TIMER) {

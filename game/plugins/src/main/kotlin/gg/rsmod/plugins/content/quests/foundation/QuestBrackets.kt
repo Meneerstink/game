@@ -137,8 +137,8 @@ object QuestBrackets {
     /**
      * DMM-OSRS-GELIJK 12: the OSRS Deadman: Annihilation quest lamps unlock the same storylines with "You rub the lamp and
      * <red>complete the Fremennik quest storyline, up to Fremmenik Exiles! Check the Quest List to see your new unlocks." (OSRS Wiki
-     * Fremennik/Elf/Gnome/Kharidian/Mahjarrat 1/Myreque/Dragonkin quest lamp). We have no lamp (storylines are chosen per bracket,
-     * owner 20-11), so the line is said without "You rub the lamp and"; the Wiki's typo "Fremmenik" is not copied. Mahjarrat #7-#11
+     * Fremennik/Elf/Gnome/Kharidian/Mahjarrat 1/Myreque/Dragonkin quest lamp). A choice in the
+     * Combat Brackets window says the line without "You rub the lamp and" ([StorylineLamps] = the lamps); the Wiki's typo "Fremmenik" is not copied. Mahjarrat #7-#11
      * ends at His Faithful Servants on our photo (the Annihilation lamp stops at Secrets of the North): own ending, same wording.
      */
     val LAMP_LINES: Map<String, String> =
@@ -155,6 +155,9 @@ object QuestBrackets {
 
     fun lampLine(storyline: Storyline): String =
         "You <col=ef1020>complete ${LAMP_LINES.getValue(storyline.label)}!</col> Check the Quest List to see your new unlocks."
+
+    /** The bought lamps' own line (OSRS Wiki, each named quest lamp). */
+    fun rubLine(storyline: Storyline): String = "You rub the lamp and " + lampLine(storyline).removePrefix("You ")
 
     /** Chat lines of at most [MAX_LINE] characters: [title], then the names comma-separated, wrapped between names. */
     const val MAX_LINE = 80
@@ -233,13 +236,23 @@ object QuestBrackets {
         bracket: Bracket,
     ): Int? = player.attr[optionKeys.getValue(bracket)]
 
+    /** Storylines unlocked with a bought lamp, next to the free choice (bit 0 = option 1, bit 1 = option 2). */
+    private val boughtKeys: Map<Bracket, AttributeKey<Int>> =
+        Bracket.values().associateWith { AttributeKey<Int>(persistenceKey = "armageddon_quest_bought_${it.name.lowercase()}") }
+
+    /** Storyline [option] (1 or 2) of [bracket] is unlocked: chosen or bought. */
+    fun hasStoryline(
+        player: Player,
+        bracket: Bracket,
+        option: Int,
+    ): Boolean = chosenOption(player, bracket) == option || (player.attr[boughtKeys.getValue(bracket)] ?: 0) and (1 shl (option - 1)) != 0
+
     /** The quest slots this account has unlocked through its brackets and storylines. */
     fun unlockedSlots(player: Player): Set<Int> {
         val out = HashSet<Int>()
         for (s in reached(player)) {
             s.fixed.forEach { out += slot(it) }
-            val option = chosenOption(player, s.bracket)?.let { s.options.getOrNull(it - 1) } ?: continue
-            option.quests.forEach { out += slot(it) }
+            s.options.forEachIndexed { i, story -> if (hasStoryline(player, s.bracket, i + 1)) story.quests.forEach { out += slot(it) } }
         }
         return out
     }
@@ -249,9 +262,11 @@ object QuestBrackets {
         slot: Int,
     ): Boolean = slot in unlockedSlots(player)
 
-    /** Brackets reached whose storyline is not chosen yet. */
+    /** Brackets reached whose storyline is not chosen yet (and that still have one to choose: both can be bought). */
     fun openChoices(player: Player): List<Step> =
-        if (!applies(player)) emptyList() else reached(player).filter { it.options.isNotEmpty() && chosenOption(player, it.bracket) == null }
+        if (!applies(player)) emptyList() else reached(player).filter { s ->
+                chosenOption(player, s.bracket) == null && s.options.indices.any { !hasStoryline(player, s.bracket, it + 1) }
+            }
 
     /** The RFD subquests this account has: [RFD_COMPLETE] when the quest is done, -1 before its first subquest. */
     fun rfdSubquests(player: Player): Int {
@@ -284,20 +299,25 @@ object QuestBrackets {
     fun resetForTest(player: Player) {
         player.attr[QuestChoices.COHORT] = QuestChoices.ARMAGEDDON
         player.attr[DeadmanBrackets.REACHED] = DeadmanBrackets.forCombatLevel(player.combatLevel).ordinal
-        Bracket.values().forEach { player.attr.remove(optionKeys.getValue(it)) }
+        Bracket.values().forEach {
+            player.attr.remove(optionKeys.getValue(it))
+            player.attr.remove(boughtKeys.getValue(it))
+        }
+        StorylineLamps.resetForTest(player)
         QuestList.ENTRIES.filter { it.slot in PHOTO_SLOTS && QuestStatus.CHOICE_QUESTS[it.slot] == null }.forEach { it.progress.reset(player) }
         BRACKET_SHORT_QUESTS.forEach { it.setStage(player, 0) }
         ensure(player)
         QuestStatus.sync(player)
     }
 
-    enum class Result { CHOSEN, NOT_ARMAGEDDON, NOT_REACHED, NO_OPTIONS, ALREADY_CHOSEN, BAD_OPTION }
+    enum class Result { CHOSEN, NOT_ARMAGEDDON, NOT_REACHED, NO_OPTIONS, ALREADY_CHOSEN, ALREADY_UNLOCKED, BAD_OPTION }
 
     /** Unlocks storyline [option] (1 or 2) of [bracket] - once per bracket, at any time after reaching it. */
     fun choose(
         player: Player,
         bracket: Bracket,
         option: Int,
+        line: String? = null,
     ): Result {
         if (!applies(player)) return Result.NOT_ARMAGEDDON
         val s = step(bracket)
@@ -305,12 +325,41 @@ object QuestBrackets {
         if (s !in reached(player)) return Result.NOT_REACHED
         val storyline = s.options.getOrNull(option - 1) ?: return Result.BAD_OPTION
         if (chosenOption(player, bracket) != null) return Result.ALREADY_CHOSEN
+        if (hasStoryline(player, bracket, option)) return Result.ALREADY_UNLOCKED
         player.attr[optionKeys.getValue(bracket)] = option
+        // The choice uses up its lamp, wherever it was made.
+        StorylineLamps.trim(player)
+        unlock(player, storyline, line ?: lampLine(storyline))
+        return Result.CHOSEN
+    }
+
+    /** A bought lamp: storyline [option] of [bracket] next to the free choice, once that bracket is reached. */
+    fun unlockBought(
+        player: Player,
+        bracket: Bracket,
+        option: Int,
+    ): Result {
+        if (!applies(player)) return Result.NOT_ARMAGEDDON
+        val s = step(bracket)
+        val storyline = s.options.getOrNull(option - 1) ?: return Result.BAD_OPTION
+        if (s !in reached(player)) return Result.NOT_REACHED
+        if (hasStoryline(player, bracket, option)) return Result.ALREADY_UNLOCKED
+        val key = boughtKeys.getValue(bracket)
+        player.attr[key] = (player.attr[key] ?: 0) or (1 shl (option - 1))
+        unlock(player, storyline, rubLine(storyline))
+        return Result.CHOSEN
+    }
+
+    private fun unlock(
+        player: Player,
+        storyline: Storyline,
+        line: String,
+    ) {
         storyline.quests.mapNotNull { QuestStatus.CHOICE_QUESTS[slot(it)] }.forEach { FoundationRewards.unlockOnly(player, it) }
         QuestStatus.sync(player)
-        player.message(lampLine(storyline))
+        player.message(line)
         announce(player, "${storyline.label} unlocked:", storyline.quests)
-        return Result.CHOSEN
+        if (TutorQuestItems.waiting(player).isNotEmpty()) player.message(TutorQuestItems.HOLDING)
     }
 
     /** Older logins wrote the chest stage before the player reached any Recipe for Disaster content. */
@@ -343,13 +392,16 @@ object QuestBrackets {
         if (!applies(player)) return
         ensure(player)
         QuestStatus.sync(player)
+        val lamps = StorylineLamps.giveNew(player)
         for (s in reached(player).filter { it.bracket.ordinal > previous }) {
             val names = s.fixed + if (s.rfdSubquests in 0 until RFD_COMPLETE) listOf("Recipe for Disaster subquests") else emptyList()
             if (names.isNotEmpty()) announce(player, "Quests unlocked by the ${s.bracket.label} bracket:", names)
             if (s.options.isNotEmpty() && chosenOption(player, s.bracket) == null) {
-                player.message("<col=ef1020>You may unlock one storyline of the ${s.bracket.label} bracket (click it in your quest list):</col>")
+                player.message("<col=ef1020>You may unlock one storyline of the ${s.bracket.label} bracket (rub your Quest lamp or click it in your quest list):</col>")
                 player.message("${s.option1!!.label} or ${s.option2!!.label}.")
             }
         }
+        if (lamps > 0) player.message("You receive ${if (lamps == 1) "a Quest lamp" else "$lamps Quest lamps"}.")
+        if (TutorQuestItems.waiting(player).isNotEmpty()) player.message(TutorQuestItems.HOLDING)
     }
 }

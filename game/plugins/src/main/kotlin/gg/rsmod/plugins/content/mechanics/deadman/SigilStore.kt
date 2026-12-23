@@ -8,6 +8,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import gg.rsmod.plugins.content.quests.foundation.StorylineLamps
 
 /**
  * SIGILS-WINKEL: OSRS Deadman's Skull Store (cache 2686 dbrow 9575) at Nigel. Owner 13-12: every sigil costs 5,000 Deadman Points and
@@ -17,7 +18,7 @@ object SigilStore {
     const val PRICE = 5_000
     private val POINTS = StoreCatalogue.Currency.DEADMAN.attr
 
-    enum class Result { OK, NOT_FOR_SALE, OUT_OF_STOCK, NOT_ENOUGH_POINTS, NO_SPACE }
+    enum class Result { OK, NOT_FOR_SALE, OUT_OF_STOCK, NOT_ENOUGH_POINTS, NO_SPACE, NOT_REACHED }
 
     /** The product order of dbrow 9575; our sigils that OSRS does not sell there follow after it. */
     private val OSRS_ORDER = listOf(
@@ -34,6 +35,37 @@ object SigilStore {
     /** Only sigils that still work ([Sigil.enabled]); the retired ones are never sold. */
     val products: List<Sigil> = OSRS_ORDER.filter { it.enabled } + (Sigil.available - OSRS_ORDER.toSet())
 
+    /** A card of the store: a sigil, or (QUEST-LAMP 22-12) one of the storyline lamps of the OSRS group "Quest Lamp". */
+    sealed class Product {
+        abstract val itemId: Int
+        abstract val price: Int
+
+        data class OfSigil(val sigil: Sigil) : Product() {
+            override val itemId get() = sigil.unattunedId
+            override val price get() = PRICE
+        }
+
+        data class OfLamp(val lamp: StorylineLamps.Lamp) : Product() {
+            override val itemId get() = lamp.itemId
+            override val price get() = lamp.price
+        }
+    }
+
+    /** Every card in order: the sigils keep their places, the lamps follow. */
+    val catalogue: List<Product> = products.map { Product.OfSigil(it) } + StorylineLamps.Lamp.values().map { Product.OfLamp(it) }
+
+    fun stock(player: Player, product: Product): Int =
+        when (product) {
+            is Product.OfSigil -> stock(player, product.sigil)
+            is Product.OfLamp -> if (StorylineLamps.forSale(player, product.lamp)) 1 else 0
+        }
+
+    fun buy(player: Player, product: Product): Result =
+        when (product) {
+            is Product.OfSigil -> buy(player, product.sigil)
+            is Product.OfLamp -> buy(player, product.lamp)
+        }
+
     private val SOLD = Sigil.values().associateWith { AttributeKey<Int>("sigil_store_${it.number}") }
 
     fun stock(player: Player, sigil: Sigil): Int = if (player.attr[SOLD.getValue(sigil)] == 1) 0 else 1
@@ -41,12 +73,23 @@ object SigilStore {
     fun buy(player: Player, sigil: Sigil): Result {
         if (sigil !in products) return Result.NOT_FOR_SALE
         if (stock(player, sigil) < 1) return Result.OUT_OF_STOCK
-        if (NigelRewardStore.balance(player) < PRICE) return Result.NOT_ENOUGH_POINTS
+        return pay(player, sigil.unattunedId, PRICE) { player.attr[SOLD.getValue(sigil)] = 1 }
+    }
+
+    /** A storyline lamp: only of a bracket this account reached, and only while the storyline is not unlocked. */
+    fun buy(player: Player, lamp: StorylineLamps.Lamp): Result {
+        if (!StorylineLamps.forSale(player, lamp)) return Result.OUT_OF_STOCK
+        if (!StorylineLamps.reached(player, lamp)) return Result.NOT_REACHED
+        return pay(player, lamp.itemId, lamp.price) {}
+    }
+
+    private fun pay(player: Player, itemId: Int, price: Int, sold: () -> Unit): Result {
+        if (NigelRewardStore.balance(player) < price) return Result.NOT_ENOUGH_POINTS
         val inventory = ItemContainer(player.inventory)
-        if (!DeadmanInventory.add(inventory, Item(sigil.unattunedId))) return Result.NO_SPACE
-        if (!PointBalance.take(player.attr, POINTS, PRICE)) return Result.NOT_ENOUGH_POINTS
+        if (!DeadmanInventory.add(inventory, Item(itemId))) return Result.NO_SPACE
+        if (!PointBalance.take(player.attr, POINTS, price)) return Result.NOT_ENOUGH_POINTS
         DeadmanInventory.publish(inventory, player.inventory)
-        player.attr[SOLD.getValue(sigil)] = 1
+        sold()
         player.persistNow()
         return Result.OK
     }

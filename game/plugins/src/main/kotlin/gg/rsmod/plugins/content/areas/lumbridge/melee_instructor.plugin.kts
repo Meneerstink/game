@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.lumbridge
 
+import gg.rsmod.plugins.content.quests.foundation.TutorQuestItems
 import gg.rsmod.plugins.content.skills.Skillcapes
 
 on_npc_option(npc = Npcs.MELEE_INSTRUCTOR, option = "talk-to") {
@@ -14,9 +15,11 @@ suspend fun mainChat(it: QueueTask) {
         it.options(
             "Who are you?",
             "What is that cape you're wearing?",
+            TutorQuestItems.OPTION,
             title = "What would you like to talk about?",
         )
     ) {
+        THIRD_OPTION -> TutorQuestItems.talk(it)
         FIRST_OPTION -> {
             it.chatPlayer("Who are you?")
             it.chatNpc("My name is Harlan, a master of defence!")

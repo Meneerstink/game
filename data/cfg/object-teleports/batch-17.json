@@ -42,14 +42,6 @@
    "source": "Darkan world/areas/wilderness/Wilderness.java handleArmouredZombieLadder: 39191 -> useStairs(828, Tile.of(3240, 3607, 0)) (Wilderness)"
   },
   {
-   "id": 20275,
-   "name": "sophanem_dungeon_ladder_down",
-   "option": "Climb-down",
-   "tile": {"x": 3315, "z": 2797, "height": 0},
-   "to": {"x": 2765, "z": 5131, "height": 0},
-   "source": "Darkan world/areas/sophanem/Sophanem.kt: 20275 -> useLadder(Tile.of(2765, 5131, 0)) without the Contact! quest (2799,5160 after it; that quest does not exist here)"
-  },
-  {
    "id": 3617,
    "name": "brimhaven_agility_ladder_down",
    "option": "Climb-Down",

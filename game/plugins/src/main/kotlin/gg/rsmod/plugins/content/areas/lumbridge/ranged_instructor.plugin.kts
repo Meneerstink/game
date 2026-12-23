@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.areas.lumbridge
 
+import gg.rsmod.plugins.content.quests.foundation.TutorQuestItems
+
 on_npc_option(npc = Npcs.RANGED_INSTRUCTOR, option = "talk-to") {
     player.queue {
         this.chatNpc(
@@ -11,7 +13,8 @@ on_npc_option(npc = Npcs.RANGED_INSTRUCTOR, option = "talk-to") {
 }
 
 suspend fun mainChat(it: QueueTask) {
-    when (it.options("How can I train my Ranged?", "How do I create a bow and arrows?", "Goodbye.")) {
+    when (it.options("How can I train my Ranged?", "How do I create a bow and arrows?", TutorQuestItems.OPTION, "Goodbye.")) {
+        THIRD_OPTION -> TutorQuestItems.talk(it)
         FIRST_OPTION -> {
             it.chatPlayer("How can I train my Ranged?")
             it.chatNpc(
@@ -92,7 +95,7 @@ suspend fun mainChat(it: QueueTask) {
             it.terminateAction
             it.player.queue { mainChat(this) }
         }
-        THIRD_OPTION -> {
+        FOURTH_OPTION -> {
             it.chatPlayer("Goodbye.")
         }
     }

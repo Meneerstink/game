@@ -29,7 +29,7 @@ object B5170Quests {
             BracketNpc(Npcs.KING_LATHAS, null, Direction.SOUTH, listOf("Leave me citizen. I'm far too busy to talk.")),
             BracketNpc(Npcs.KOFTIK, Tile(2438, 3313, 0), Direction.SOUTH, listOf("Hello adventurer, how's things?")),
             BracketNpc(Npcs.ELF_TRACKER, null, Direction.SOUTH, listOf("How goes it?")),
-            BracketNpc(Npcs.LORD_IORWERTH, Tile(2195, 3254, 0), Direction.SOUTH, listOf("Sorry, can't stop to talk. So much to do, so little time.")),
+            BracketNpc(Npcs.LORD_IORWERTH, Tile(2204, 3252, 0), Direction.SOUTH, listOf("Sorry, can't stop to talk. So much to do, so little time.")),
             BracketNpc(Npcs.GENERAL_HINING, null, Direction.SOUTH, listOf("Good day adventurer.")),
             BracketNpc(Npcs.ISLWYN, null, Direction.SOUTH, listOf("The forest remembers.")),
             BracketNpc(Npcs.ELUNED_2376, Tile(2292, 3141, 0), Direction.SOUTH, listOf("Sorry, I can't stop to talk.")),

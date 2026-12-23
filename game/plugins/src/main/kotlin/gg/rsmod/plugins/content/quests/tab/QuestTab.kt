@@ -248,8 +248,8 @@ object QuestTab {
                     when {
                         legacy -> C_GREEN
                         !open -> C_LATER
+                        QuestBrackets.hasStoryline(player, bracket, k + 1) -> C_GREEN
                         chosen == null -> C_YELLOW
-                        chosen == k + 1 -> C_GREEN
                         else -> C_RED
                     }
                 group += QuestRow(ROW_STORY, story.label, "<col=$col>Story: ${story.label.substringBefore(" storyline")}</col>", bracket.ordinal)

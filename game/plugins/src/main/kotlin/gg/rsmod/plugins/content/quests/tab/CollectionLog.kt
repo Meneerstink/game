@@ -20,17 +20,20 @@ object CollectionLog {
     /** "item:count:kc;..." */
     val ATTR = AttributeKey<String>(persistenceKey = "collection_log")
 
-    /** The last new items, newest first: "item:sourceKey:kc;..." (tab 4 "New in your log"). */
+    /**
+     * The last new items, newest first: "item:sourceKey:kc:day;..." (tab 4 "New in your log", the overview's Latest Collections); day =
+     * epoch day, missing on records from before 23-12-2026.
+     */
     val RECENT = AttributeKey<String>(persistenceKey = "collection_log_recent")
 
     /** All Settings 85 (OSRS "Collection log - New addition notification"). Default on here (the line was always sent before 11-12). */
     val NOTIFY = AttributeKey<Boolean>(persistenceKey = "collection_log_notify")
 
-    const val RECENT_SIZE = 5
+    const val RECENT_SIZE = 12
 
     class Entry(val count: Int, val kc: Int)
 
-    class Recent(val item: Int, val source: String, val kc: Int)
+    class Recent(val item: Int, val source: String, val kc: Int, val day: Long = 0L)
 
     private val PARSED = AttributeKey<LinkedHashMap<Int, Entry>>()
 
@@ -66,7 +69,7 @@ object CollectionLog {
         (player.attr[RECENT] ?: "").split(';').mapNotNull { part ->
             val f = part.split(':')
             val item = f.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
-            Recent(item, f.getOrNull(1) ?: "", f.getOrNull(2)?.toIntOrNull() ?: 0)
+            Recent(item, f.getOrNull(1) ?: "", f.getOrNull(2)?.toIntOrNull() ?: 0, f.getOrNull(3)?.toLongOrNull() ?: 0L)
         }
 
     /**
@@ -107,8 +110,8 @@ object CollectionLog {
         if (!changed) return emptyList()
         player.attr[ATTR] = format(map)
         if (fresh.isNotEmpty()) {
-            val recent = fresh.reversed().map { Recent(it, sourceKey ?: "", kc) } + recent(player)
-            player.attr[RECENT] = recent.take(RECENT_SIZE).joinToString(";") { "${it.item}:${it.source}:${it.kc}" }
+            val recent = fresh.reversed().map { Recent(it, sourceKey ?: "", kc, java.time.LocalDate.now().toEpochDay()) } + recent(player)
+            player.attr[RECENT] = recent.take(RECENT_SIZE).joinToString(";") { "${it.item}:${it.source}:${it.kc}:${it.day}" }
             if (player.attr[NOTIFY] != false) fresh.forEach { id ->
                 val name = player.world.definitions.getNullable(ItemDef::class.java, id)?.name ?: "item"
                 player.message("New item added to your collection log: <col=ef1020>$name</col>")

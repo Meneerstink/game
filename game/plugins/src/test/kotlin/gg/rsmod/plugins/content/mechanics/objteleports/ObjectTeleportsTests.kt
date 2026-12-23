@@ -447,6 +447,30 @@ class ObjectTeleportsTests {
         assertNull(ObjectTeleports.find(Tile(3165, 3561, 1), setOf(28892), "Enter"))
     }
 
+    /** QUESTLAMP-2212: an older rule for the same ladder won, so Maisa's ladder ended in a room without a way out. */
+    @Test
+    fun `the ladders to Mudknuckles and Maisa land beside their own way back`() {
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        listOf(
+            Triple(12389, Tile(2960, 3507), Tile(2981, 9875)),
+            Triple(20275, Tile(3315, 2797), Tile(3256, 9226)),
+        ).forEach { (id, ladder, landing) ->
+            val down = assertNotNull(ObjectTeleports.find(ladder, setOf(id), "Climb-down"))
+            assertEquals(landing, ObjectTeleports.destination(down, ladder))
+        }
+        listOf(
+            Triple(12391, Tile(2981, 9876), Tile(2960, 3506)),
+            Triple(20286, Tile(3257, 9225), Tile(3315, 2796)),
+        ).forEach { (id, ladder, landing) ->
+            val up = assertNotNull(ObjectTeleports.find(ladder, setOf(id), "Climb-up"))
+            assertEquals(landing, ObjectTeleports.destination(up, ladder))
+        }
+        // The older plugin of ladder 12389 goes straight down; it has to ask the table first.
+        val plugin = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/areas/edgeville/brass_key_door.plugin.kts").readText()
+        val ladder = plugin.substringAfter("Objs.LADDER_12389").substringBefore("handleLadder")
+        assertTrue(ladder.contains("ObjectTeleports.tryTeleport"))
+    }
+
     @Test
     fun `the whole table validates against the 667 cache and the Chaos Tunnels roster is complete`() {
         val path = Paths.get("..", "..", "data", "cfg", "object-teleports", "object-teleports.json")

@@ -37,6 +37,10 @@ object AccountLogoutInterfaces {
     const val NAME_TEXT = 50
     const val OPEN_STORE = 32
     const val BOND_POUCH = 37
+    /** MEMBER-BENEFITS-2312: the Bond Pouch button is 'View Benefits' (OSRS script 2503); layer, both icons and the text. */
+    val BENEFITS_PARTS = listOf(BOND_POUCH, 39, 40, 41)
+    private const val BENEFITS_LABEL = "View Benefits"
+    private const val BENEFITS_ICON = 2150
     const val VIEW_INBOX = 44
     const val NAME_CHANGER = 51
     const val VOTE_NOW = 60
@@ -85,7 +89,8 @@ object AccountLogoutInterfaces {
     private fun hash(iface: Int, comp: Int) = iface shl 16 or comp
 
     /** Interface [ACCOUNT]; [sprite] maps an OSRS sprite id to its local id. */
-    fun account(fonts: LootKeyInterfaceImportTool.Fonts, sprite: (Int) -> Int, node: JsonNode = group(), tabHover: Boolean = true): List<C> {
+    fun account(fonts: LootKeyInterfaceImportTool.Fonts, sprite: (Int) -> Int, node: JsonNode = group(), tabHover: Boolean = true,
+                benefits: Boolean = true): List<C> {
         val font = mapOf(494 to fonts.p11, 495 to fonts.p12, 496 to fonts.b12, 497 to fonts.q8)
         val ids = node.fieldNames().asSequence().map { it.toInt() }.sorted().toList()
         require(ids == (0 until FIRST_EXTRA).toList()) { "OSRS 109 has ${ids.size} components, expected $FIRST_EXTRA" }
@@ -99,6 +104,7 @@ object AccountLogoutInterfaces {
             var ops = n["actions"]?.map { if (it.isNull) "" else it.asText() }?.dropLastWhile { it.isEmpty() } ?: emptyList()
             if (id in SUBTABS) ops = listOf(listOf("Account", "Community", "Useful Links")[SUBTABS.indexOf(id)])
             if (ops == listOf("*")) ops = emptyList()
+            if (benefits && id == BOND_POUCH) ops = listOf(BENEFITS_LABEL)
             if (id in PAGES) hidden = id != PAGES[0]
             val hover = n["events"]?.get("onMouseOver")?.takeIf { it.size() == 3 && it[0].asInt() == 45 }?.let { listOf(it[2].asInt()) }
             val leave = n["events"]?.get("onMouseLeave")?.takeIf { it.size() == 3 && it[0].asInt() == 45 }?.let { listOf(it[2].asInt()) }
@@ -125,13 +131,14 @@ object AccountLogoutInterfaces {
                         if (tab && osrs in OUTLINE_SPRITES) hidden = parent != SUBTABS[0]
                         require(i(n, "angle") == 0 && i(n, "flipV") == 0 && i(n, "shadow") == 0 && i(n, "border") == 0) { "109:$id graphic extras" }
                         C(id, 5, common[0], common[1], common[2], common[3], parent, i(n, "widthMode"), i(n, "heightMode"), i(n, "xMode"), i(n, "yMode"),
-                            hidden, ops = ops, sprite = sprite(osrs), tiling = i(n, "tiling") != 0,
+                            hidden, ops = ops, sprite = if (benefits && id in BENEFITS_PARTS) MemberBenefitsInterfaceTool.OSRS_SPRITES.getValue(BENEFITS_ICON) else sprite(osrs), tiling = i(n, "tiling") != 0,
                             opacity = if (tab && osrs in FILL_SPRITES) FILL_TRANSPARENCY else i(n, "opacity"), flipH = i(n, "flipH") != 0)
                     }
                     4 -> {
                         val text = when (id) {
                             MEMBERSHIP_TEXT -> "Membership: None"
                             INBOX_TEXT -> "Inbox: 0 unread messages"
+                            in BENEFITS_PARTS -> if (benefits) BENEFITS_LABEL else n["text"]?.asText().orEmpty()
                             else -> n["text"]?.asText().orEmpty()
                         }
                         C(id, 4, common[0], common[1], common[2], common[3], parent, i(n, "widthMode"), i(n, "heightMode"), i(n, "xMode"), i(n, "yMode"),

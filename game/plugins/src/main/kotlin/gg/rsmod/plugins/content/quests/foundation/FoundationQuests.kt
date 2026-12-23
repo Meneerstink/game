@@ -47,6 +47,8 @@ private val EDGEVILLE = Tile(3068, 3513, 0)
 private val DRAYNOR = Tile(3097, 3253, 0)
 private val CRANDOR = Tile(2851, 3238, 0)
 private val EAST_ARDOUGNE = Tile(2568, 3331, 0)
+private val ANNA_POST = Tile(2734, 3575, 0)
+private val ELENA_POST = Tile(2592, 3336, 0)
 private val GLIDER_HANGAR = Tile(2648, 4517, 0)
 private val CRASH_ISLAND = Tile(2894, 2726, 0)
 
@@ -66,7 +68,7 @@ private val RELLEKKA_LONGHALL = Tile(2658, 3667, 0)
 // quest suqah a second one kept the player in combat and the trip home failed (quests run 2026-10-10).
 private val LUNAR_DOCK = Tile(2118, 3895, 0)
 private val LUNAR_ALTAR = Tile(2151, 3868, 0)
-private val DIGSITE = Tile(3361, 3341, 0)
+private val DIGSITE = Tile(3384, 3418, 0)
 private val GHORROCK = Tile(2978, 3872, 0)
 private val BARROWS = Tile(3565, 3289, 0)
 private val KNIGHT_WAVES = Tile(2758, 3508, 2)
@@ -76,7 +78,7 @@ private val LLETYA = Tile(2352, 3163, 0)
 private val GRAND_TREE = Tile(2390, 3514, 1)
 private val APE_ATOLL = Tile(2805, 2762, 0)
 private val APE_ATOLL_GUARD = Tile(2795, 2775, 0)
-private val MERLIN_CELL = Tile(2757, 3502, 0)
+private val MERLIN_CELL = Tile(2766, 3501, 0)
 
 /** Sir Lancelot's post on Camelot castle's first floor (spawns_11062), where the quest travel lands beside him. */
 private val LANCELOT_FLOOR = Tile(2758, 3516, 1)
@@ -555,11 +557,11 @@ object TempleAtSenntisten : ShortQuest(
                     chatNpc(
                         "Azzanadra sends a messenger now? He never did",
                         "learn patience. The temple lies under the Digsite,",
-                        "and the Exam Centre guards every stone of it.",
+                        "and the scholars guard every stone of it.",
                         facialExpression = FacialExpression.THINKING,
                     )
                     chatNpc(
-                        "Speak to Dr Nabanik at the Exam Centre. He will",
+                        "Speak to Dr Nabanik at the Digsite. He will",
                         "let you dig where others may not. Trust him - more",
                         "than you would trust his face.",
                         facialExpression = FacialExpression.SECRETLY_TALKING,
@@ -569,9 +571,9 @@ object TempleAtSenntisten : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.DR_NABANIK,
-                journal = listOf("I should speak to ${red("Dr Nabanik")} at the ${red("Digsite Exam Centre")}."),
+                journal = listOf("I should speak to ${red("Dr Nabanik")} at the ${red("Digsite")}, east of Varrock."),
                 done = listOf("Dr Nabanik - Azzanadra in disguise - explained the relics."),
-                place = "the Digsite Exam Centre",
+                place = "the Digsite",
                 location = DIGSITE,
                 talk = {
                     chatNpc(
@@ -709,7 +711,7 @@ object KingsRansom : ShortQuest(
                 journal = listOf("I should speak to ${red("Anna")} inside Sinclair Mansion."),
                 done = listOf("Anna told me she is on trial for a murder she did", "not commit."),
                 place = "Sinclair Mansion",
-                location = SINCLAIR_MANSION,
+                location = ANNA_POST,
                 talk = {
                     chatNpc(
                         "I didn't kill anyone! They found the",
@@ -733,7 +735,7 @@ object KingsRansom : ShortQuest(
                 journal = listOf("I should speak for ${red("Anna")} at her trial with what the ${red("Gossip")}", "saw: a man in black armour at the back door, and the", "butler had a wet boot."),
                 done = listOf("I proved at the trial that the Black Knights framed", "the Sinclairs."),
                 place = "Sinclair Mansion",
-                location = SINCLAIR_MANSION,
+                location = ANNA_POST,
                 talk = {
                     messageBox("The trial begins. The judge asks what you know of the night of the murder.")
                     val who = options("A man in black armour was seen at the back door.", "Anna was seen with the knife.", "The butler fell down the stairs.", title = "Your evidence")
@@ -1257,7 +1259,7 @@ object SongOfTheElves : ShortQuest(
                 journal = listOf("I should find ${red("Elena")} in ${red("East Ardougne")}."),
                 done = listOf("Elena told me the plague was a hoax."),
                 place = "East Ardougne",
-                location = EAST_ARDOUGNE,
+                location = ELENA_POST,
                 talk = {
                     chatNpc(
                         "Father sent you? I'm fine. I've seen",
@@ -1578,11 +1580,11 @@ object FoundationQuests {
             QuestNpcPost(Npcs.LOKAR_SEARUNNER, LOKAR_POST, gg.rsmod.game.model.Direction.WEST, listOf("Fair winds to you! If you ever need a ship to", "Pirates' Cove, you know where I'll be.")),
             QuestNpcPost(Npcs.ALI_THE_WISE, Tile(3420, 2938), gg.rsmod.game.model.Direction.SOUTH, listOf("Wisdom is knowing which doors to leave closed.", "Nardah has enough trouble without opening more.")),
             QuestNpcPost(Npcs.GOSSIP, Tile(2742, 3555), gg.rsmod.game.model.Direction.SOUTH, listOf("Did you hear about the Sinclairs? Oh, you were", "there? Then you know more than I do!")),
-            QuestNpcPost(Npcs.ANNA, Tile(2734, 3575), gg.rsmod.game.model.Direction.SOUTH, listOf("Thank you again for believing me.", "Father would have been proud of you.")),
-            QuestNpcPost(Npcs.ELENA, Tile(2592, 3336), gg.rsmod.game.model.Direction.WEST, listOf("There's always another sickness to cure.", "Mind how you go.")),
+            QuestNpcPost(Npcs.ANNA, ANNA_POST, gg.rsmod.game.model.Direction.SOUTH, listOf("Thank you again for believing me.", "Father would have been proud of you.")),
+            QuestNpcPost(Npcs.ELENA, ELENA_POST, gg.rsmod.game.model.Direction.WEST, listOf("There's always another sickness to cure.", "Mind how you go.")),
             QuestNpcPost(Npcs.DAERO, Tile(2648, 4519), gg.rsmod.game.model.Direction.SOUTH, listOf("The gliders run on time again.", "Glough's gorillas won't trouble the hangar now.")),
-            QuestNpcPost(Npcs.WAYDAR, Tile(2891, 2724), gg.rsmod.game.model.Direction.EAST, listOf("Crash Island is quiet now.", "I rather miss the excitement.")),
-            QuestNpcPost(Npcs.DR_NABANIK, DIGSITE, gg.rsmod.game.model.Direction.SOUTH, listOf("The Exam Centre keeps me busy.", "Mind the dig trenches on your way out.")),
+            QuestNpcPost(Npcs.WAYDAR, Tile(2897, 2727), gg.rsmod.game.model.Direction.EAST, listOf("Crash Island is quiet now.", "I rather miss the excitement.")),
+            QuestNpcPost(Npcs.DR_NABANIK, DIGSITE, gg.rsmod.game.model.Direction.SOUTH, listOf("The Digsite keeps me busy.", "Mind the dig trenches on your way out.")),
             QuestNpcPost(Npcs.MERLIN, MERLIN_CELL, gg.rsmod.game.model.Direction.SOUTH, listOf("Camelot has never been safer.", "Well - not since the last time, anyway.")),
             // In Lletya's south porch, where the elf warrior fight takes place (Void's 2352,3172 post is in the hall behind the
             // counter: the warrior in the porch found no way to the player - quests run 2026-10-10). The world's own Arianwyn
@@ -1692,14 +1694,15 @@ object FoundationQuests {
         if (npc == Npcs.ARCHAEOLOGIST && DesertTreasureII.isFinished(player)) {
             actions += Action("I need another ring.") { RingOfShadowsReclaim.offer(this) }
         }
-        if (actions.isEmpty()) return false
+        // QUEST-LAMP 22-12: no quest business left - the npc gives a lost quest item back.
+        if (actions.isEmpty()) return QuestItemReclaim.talk(task, npc)
         if (actions.size == 1 && direct) {
             actions.single().run(task)
             return true
         }
         val labels = actions.take(4).map { it.label } + "Something else."
         val choice = task.options(*labels.toTypedArray(), title = "Quests")
-        val action = actions.getOrNull(choice - 1) ?: return false
+        val action = actions.getOrNull(choice - 1) ?: return QuestItemReclaim.talk(task, npc)
         action.run(task)
         return true
     }

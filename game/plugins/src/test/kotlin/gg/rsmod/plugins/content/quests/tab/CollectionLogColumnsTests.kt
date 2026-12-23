@@ -1,43 +1,19 @@
 package gg.rsmod.plugins.content.quests.tab
 
-import gg.rsmod.game.tools.importer.N108InterfaceImportTool.C
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool
+import gg.rsmod.game.tools.importer.CollectionLogInterfaceTool as T
 import gg.rsmod.plugins.api.cfg.Items
-import gg.rsmod.plugins.content.scrolls.ClueLogCatalogue
+import io.mockk.every
+import io.mockk.mockk
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** N297/04 (owner 10-31 'Barrows: Ahrim's onder elkaar'): OSRS draws the Barrows log in 6 columns, one set per column. */
+/** The Collection Log window (owner 23-12: equal to OSRS) and the lists on it (N297). */
 class CollectionLogColumnsTests {
-    private val items = (1..25).toList()
-
-    @Test
-    fun `a 6 column page leaves the last grid column of every row empty`() {
-        val page = CollectionLogPages.Page("t", CollectionLogPages.Category.BOSSES, "T", emptyList(), items, columns = 6)
-        assertEquals(1, page.itemAtSlot(0))
-        assertEquals(6, page.itemAtSlot(5))
-        assertNull(page.itemAtSlot(6), "column 7 stays empty")
-        assertEquals(7, page.itemAtSlot(C.COLUMNS), "row 2 starts with item 7")
-        assertEquals(25, page.itemAtSlot(4 * C.COLUMNS), "bolt rack alone on row 5")
-        assertEquals(5, page.rows)
-    }
-
-    @Test
-    fun `a default page is the plain grid`() {
-        val page = CollectionLogPages.Page("t", CollectionLogPages.Category.BOSSES, "T", emptyList(), items)
-        for (s in items.indices) assertEquals(items[s], page.itemAtSlot(s))
-    }
-
-    @Test
-    fun `all imported clue rewards fit in the Collection Log item components`() {
-        val catalogue = ClueLogCatalogue.load(File("../../data/cfg/clue/collection-log.json"))
-        for ((tier, page) in catalogue.pages) {
-            assertTrue(page.osrsItems.size <= C.SLOTS, "$tier contains ${page.osrsItems.size} items but only ${C.SLOTS} are drawn")
-        }
-    }
-
     @Test
     fun `N297 06 KBD, Corp and DK lists match OSRS with our local item names`() {
         assertEquals(listOf("Prince black dragon", "Kbd heads", "Dragon pickaxe", "Draconic visage"), CollectionLogPages.OSRS["king black dragon"])
@@ -48,18 +24,83 @@ class CollectionLogColumnsTests {
     }
 
     @Test
-    fun `the barrows page uses the OSRS row order and 6 columns`() {
+    fun `the barrows page uses the OSRS row order and the window the OSRS 6 columns`() {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/CollectionLogPages.kt").readText()
         assertTrue("Barrows.Brother.KARIL, Barrows.Brother.AHRIM, Barrows.Brother.DHAROK, Barrows.Brother.GUTHAN, Barrows.Brother.TORAG, Barrows.Brother.VERAC" in src)
-        assertTrue("\"Barrows Chests opened\", columns = 6)" in src)
+        assertEquals(6, T.COLUMNS)
         assertTrue(Items.BOLT_RACK > 0)
     }
 
+    private val fonts = LootKeyInterfaceImportTool.Fonts(1, 2, 3, 4)
+
     @Test
-    fun `the Collection Log window is the OSRS height 314 and its lists end above the frame (INTERFACES-OSRS-GROOTTE 34)`() {
-        assertEquals(314, C.WINDOW_H, "OpenRS2 2686 interface 621:0 is 500 x 314")
-        assertTrue(C.LIST_Y + C.LIST_H <= C.WINDOW_H - 8 && C.ITEMS_Y + C.ITEMS_H <= C.WINDOW_H - 8)
-        val bg = javax.imageio.ImageIO.read(File("../../data/art/n108/cl_bg.png"))
-        assertEquals(500 to 314, bg.width to bg.height, "cl_bg.png fits the window")
+    fun `the window's components are in order, its scripts have their own numbers and the server's tabs are the window's`() {
+        val layout = T.layout(fonts) { 1 }
+        assertEquals((5482..5487).toSet(), T.scripts(layout, fonts).keys)
+        assertEquals(T.TABS.map { it.first }, CollectionLogPages.Category.values().map { it.title })
+        for (name in listOf("CLOSE", "BURGER", "SEARCH", "BACK", "LIST", "ITEMS", "RESULTS", "LATEST", "BOOK", "TAB5_ON", "CARD5_FILL", "RANK_STAFF", "NEXT_BORDER", "MENU1_ON")) assertTrue(T.id(name) > 0, name)
+        assertEquals(500 to 314, layout.components[T.id("WINDOW")].let { it.w to it.h }, "OpenRS2 2686 interface 621:0")
+        for (art in T.ART.keys) assertTrue(File("../../data/art/collection-log/$art.png").isFile, art)
+        val numbers = T.ART.values + gg.rsmod.game.tools.importer.DropViewerInterfaceTool.ART.values
+        assertEquals(numbers.size, numbers.toSet().size, "no sprite number twice")
+    }
+
+    @Test
+    fun `the header grows with the count lines like OSRS`() {
+        assertEquals(listOf(41, 46, 58, 70, 82), (0..4).map { T.headerHeight(it) })
+    }
+
+    @Test
+    fun `the ranks are OSRS' own on a log of OSRS' size and scale with ours`() {
+        val osrs = CollectionLogRanks.of(1738)
+        assertEquals(listOf(100, 300, 500, 700, 900, 1000, 1100, 1200, 1550), osrs.map { it.from })
+        assertEquals("Bronze" to "Gilded", osrs.first().title to osrs.last().title)
+        val ours = CollectionLogRanks.of(900).map { it.from }
+        assertEquals(ours.sorted().distinct(), ours)
+        assertEquals(800, ours.last())
+        for (total in listOf(1, 20, 300)) CollectionLogRanks.of(total).map { it.from }.let { assertEquals(it.sorted().distinct(), it) }
+    }
+
+    @Test
+    fun `the day of a new item is told like OSRS and old records without a day still read`() {
+        assertEquals(listOf("recently", "today", "yesterday", "3 days ago"), listOf(0L, 100L, 99L, 97L).map { CollectionLogUi.ago(it, 100L) })
+        val player = mockk<Player>(relaxed = true)
+        val attributes = AttributeMap()
+        every { player.attr } returns attributes
+        attributes[CollectionLog.RECENT] = "4151:kbd:12;11286:kbd:3:20445"
+        val recent = CollectionLog.recent(player)
+        assertEquals(listOf(0L, 20445L), recent.map { it.day })
+        assertEquals(listOf(12, 3), recent.map { it.kc })
+    }
+
+    @Test
+    fun `searching finds items by their name and whole pages by theirs, in the order of the tabs`() {
+        val pages = listOf(
+            CollectionLogPages.Page("chest", CollectionLogPages.Category.DEADMAN, "Deadman's Chest", emptyList(), listOf(Items.ABYSSAL_WHIP)),
+            CollectionLogPages.Page("kbd", CollectionLogPages.Category.BOSSES, "King Black Dragon", emptyList(), listOf(Items.KBD_HEADS, Items.DRACONIC_VISAGE)),
+        )
+        CollectionLogPages.install(pages)
+        val lib = com.displee.cache.CacheLibrary("../../data/cache")
+        try {
+            val world = mockk<gg.rsmod.game.model.World>(relaxed = true)
+            val definitions = gg.rsmod.game.fs.DefinitionSet().apply { loadAll(lib) }
+            every { world.definitions } returns definitions
+            val player = mockk<Player>(relaxed = true)
+            every { player.world } returns world
+            fun find(q: String) = CollectionLogUi.find(player, q).map { it.page.key to it.items }
+            assertEquals(emptyList(), find(""))
+            assertEquals(listOf("chest" to listOf(Items.ABYSSAL_WHIP)), find("Whip"))
+            assertEquals(listOf("kbd" to listOf(Items.KBD_HEADS, Items.DRACONIC_VISAGE)), find("king black"))
+            assertEquals(listOf("kbd" to listOf(Items.DRACONIC_VISAGE)), find("visage"))
+            assertEquals(emptyList(), find("no such thing"))
+        } finally {
+            CollectionLogPages.reset()
+            lib.close()
+        }
+    }
+
+    @Test
+    fun `the list stripes and the open page have the OSRS transparencies`() {
+        assertEquals(listOf(235, 255, 235, 200), listOf(CollectionLogUi.stripe(0, false), CollectionLogUi.stripe(1, false), CollectionLogUi.stripe(2, false), CollectionLogUi.stripe(1, true)))
     }
 }

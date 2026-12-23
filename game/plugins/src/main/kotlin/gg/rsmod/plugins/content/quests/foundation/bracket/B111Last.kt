@@ -134,7 +134,7 @@ object ATailOfTwoCats : ShortQuest(
         )
 }
 
-private val MONK_POST = Tile(3425, 3485, 0)
+private val MONK_POST = Tile(3406, 3492, 0)
 private val DORIC_POST = Tile(2953, 3450, 0)
 private val ENTRANA_ALTAR = Tile(2852, 3352, 0)
 private val PRIEST_POST = Tile(2851, 3349, 0)

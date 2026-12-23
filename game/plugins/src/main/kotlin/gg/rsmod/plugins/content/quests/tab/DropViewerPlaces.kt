@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessLairs
 import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach
@@ -48,6 +49,16 @@ object DropViewerPlaces {
                 else -> spawnOf(world, source.modelNpc)
             } ?: return null
         return place(world, tile)
+    }
+
+    /**
+     * Where "Show on map" looks: a Wilderness boss lair is on no world map (the client then falls back to the player), so its entrance on
+     * the surface; every other place is itself.
+     */
+    fun mapTile(tile: Tile): Tile {
+        val lair = WildernessLairs.LAIRS.firstOrNull { it.contains(tile) }
+        val entrance = lair?.entrance ?: WildernessLairs.LAIR_ARRIVAL.entries.firstOrNull { it.value.regionId == tile.regionId }?.key ?: return tile
+        return WildernessLairs.SURFACE.firstOrNull { it.id == entrance }?.tile ?: lair?.surfaceExit ?: tile
     }
 
     fun inWilderness(world: World, npcId: Int): Boolean = spawnOf(world, npcId)?.let { runCatching { it.getWildernessLevel() > 0 }.getOrDefault(false) } ?: false

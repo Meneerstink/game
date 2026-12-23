@@ -41,8 +41,8 @@ private val WEISS_FIGHT = Tile(2863, 3935, 0) // south-west corner of a free 3x3
 private val WISE_OLD_MAN_POST = Tile(3088, 3255, 0)
 private val APOTHECARY_POST = Tile(3195, 3404, 0)
 
-private val KHAZARD_POST = Tile(2712, 3628, 0)
-private val SIN_SEER_POST = Tile(2708, 3484, 0)
+private val KHAZARD_POST = Tile(2723, 3622, 0)
+private val SIN_SEER_POST = Tile(2700, 3475, 1)
 private val SCOUT_KARAMJA = Tile(2826, 3066, 0)
 private val SCOUT_GNOME = Tile(2461, 3374, 0)
 private val SCOUT_DRAYNOR = Tile(3072, 3344, 0)
