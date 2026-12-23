@@ -70,6 +70,8 @@ spawn_npc(npc = Npcs.IFFIE, x = 3204, z = 3419, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.HERALD_OF_VARROCK, x = 3240, z = 3433, direction = Direction.SOUTH_EAST, static = true)
 spawn_npc(npc = Npcs.FANCYDRESS_SHOP_OWNER, x = 3283, z = 3397, walkRadius = 3, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.DIMINTHEIS_8172, x = 3280, z = 3404, walkRadius = 3, direction = Direction.SOUTH)
+spawn_npc(npc = Npcs.DA_VINCI_337, x = 3272, z = 3389, walkRadius = 5, direction = Direction.SOUTH) // Biohazard, Dancing Donkey Inn (Void varrock.npc-spawns.toml)
+spawn_npc(npc = Npcs.CHANCY_339, x = 3271, z = 3388, walkRadius = 5, direction = Direction.SOUTH) // Biohazard
 spawn_npc(npc = Npcs.HOPS_341, x = 3269, z = 3389, walkRadius = 5, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.BARTENDER_732, x = 3270, z = 3393, walkRadius = 4, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.GIANT_RAT_2091, x = 3265, z = 3381, walkRadius = 5, direction = Direction.SOUTH)

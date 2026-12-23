@@ -177,7 +177,8 @@ object PlagueCity : ShortQuest(
         val now = progress(player)
         val done = isFinished(player)
         player.setVarbit(EDMOND_IN_SEWER, if (now != null && now >= Progress.GRILL && now < Progress.EDMOND) 1 else 0)
-        player.setVarbit(TUNNEL_DUG, if (done || now != null && now >= Progress.GRILL) 1 else 0)
+        // The mourners fill the tunnel in once Biohazard has started.
+        player.setVarbit(TUNNEL_DUG, if (!Biohazard.tunnelClosed(player) && (done || now != null && now >= Progress.GRILL)) 1 else 0)
         player.setVarbit(
             SEWER_GRILL,
             when {
