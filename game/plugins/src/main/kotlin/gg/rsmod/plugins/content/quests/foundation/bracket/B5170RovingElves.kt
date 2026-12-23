@@ -214,7 +214,7 @@ object RovingElves : ShortQuest(
     internal fun plantingProblem(player: Player): String? =
         when {
             progress(player) != Progress.PLANT_SEED -> "You have no reason to plant this seed."
-            !player.tile.isWithinRadius(PLANTING_SPOT, 3) -> "The seed must be planted near Glarial's remains, in the caves behind the waterfall."
+            !player.tile.isWithinRadius(PLANTING_SPOT, 5) -> "The seed must be planted near Glarial's remains, in the caves behind the waterfall."
             !player.inventory.contains(Items.SPADE) -> "You need a spade to plant the seed."
             else -> null
         }
