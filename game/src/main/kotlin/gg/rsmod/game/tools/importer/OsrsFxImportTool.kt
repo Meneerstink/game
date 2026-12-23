@@ -293,6 +293,9 @@ object OsrsFxImportTool {
             "ayak-fx" to (3364..3368).toList(),
             // OSRS-ONTBREKEND-2012/01 melee: SpotanimID ABYSSAL_MIASMA_SPOTANIM_BLUDGEON 1284, DRAGON_SWORD_SPEC_SPOTANIM 1369,
             // GRANITE_HAMMER_SA_SPOTANIM 1450, VMQ4_ARKAN_BLADE_SPECIAL_SPOTANIM 3336 / _F 3337, VFX_SUNSPEAR_SPECIAL 3941.
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): gameval SNAKEBOSS_* 1044-1047 + 1230, VORKATH_* 1460 1466 1470-1473 1477-1484,
+            // Cerberus' ranged/magic/lava 1242-1247 and the melee soul's bolt 1248.
+            "bosses-1-fx" to listOf(1044, 1045, 1046, 1047, 1230, 1460, 1466, 1470, 1471, 1472, 1473) + (1477..1484) + (1242..1248),
             "punt01-fx" to listOf(1284, 1369, 1450, 3336, 3337, 3941),
         )
 
@@ -652,6 +655,8 @@ object OsrsFxImportTool {
             // Owner 2026-09-29 ("ancient godsword has the wrong blood sacrifice sound"): 2911 blood_sacrifice is the Ruby bolts (e)
             // sound (wiki note). The Ancient godsword came with Nex 2021 and its Blood Sacrifice is Nex's sacrifice mechanic
             // (mark, explode unless 5+ tiles away, heal): 5239 nex2021_sacrifice_attack_impact - ADAPTED by name.
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): the ranged / magic soul's attack (TSPS rsprox npc-combat-sounds).
+            "bosses-1-synth" to listOf(10027, 10029),
             "agssfx" to listOf(5239),
             // Owner 2026-09-29 ("the 25 hit still sounds strange"): no source names the sound, so the other Nex 2021 sacrifice sounds
             // are imported for the owner to listen to and choose: 5182 nex2021_sacrifice_cast, 5192 nex2021_sacrifice_player_marked,
