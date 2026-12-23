@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
 import gg.rsmod.game.model.LockState
+import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.DynamicObject
@@ -390,7 +391,10 @@ object LunarDream {
         if (!race.jumping && z >= RACE_FINISH && x >= 1783) return finishRace(player, visit, true)
         if (race.expertZ < RACE_FINISH && race.ticks % 4 == 0) {
             race.expertZ++
-            visit.npcs[Npcs.ETHEREAL_EXPERT]?.walkTo(visit.tile(EXPERT_START.first to race.expertZ))
+            // His lane is closed on the map (every tile from 5082 up): a path would leave him standing at the start, so he steps through.
+            visit.npcs[Npcs.ETHEREAL_EXPERT]?.walkPath(
+                java.util.ArrayDeque(listOf(visit.tile(EXPERT_START.first to race.expertZ))), MovementQueue.StepType.NORMAL, detectCollision = false,
+            )
         }
         if (race.expertZ >= RACE_FINISH && !race.jumping) finishRace(player, visit, false)
     }
