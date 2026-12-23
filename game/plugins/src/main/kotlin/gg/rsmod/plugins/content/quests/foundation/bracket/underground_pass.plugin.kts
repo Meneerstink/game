@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
 import gg.rsmod.game.model.collision.CollisionUpdate
+import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.skills.agility.obstacle
 
 // QUESTS-VOLLEDIG 09: Underground Pass. Quest and conversations: B5170UndergroundPass.kt; obstacles: UndergroundPassCaves.kt.
@@ -10,6 +11,14 @@ on_world_init {
     update.setType(CollisionUpdate.Type.ADD)
     UndergroundPassCaves.SWAMP_BARRIER.forEach { update.putTile(it, false, *Direction.NESW) }
     world.collision.applyUpdate(update.build())
+}
+
+for (koftik in listOf(Npcs.KOFTIK_973, Npcs.KOFTIK_974, Npcs.KOFTIK_975, Npcs.KOFTIK_976)) {
+    on_npc_option(koftik, "Talk-to") {
+        player.queue {
+            if (!FoundationQuests.talk(this, koftik)) chatNpc("This place chills me to the bone. Stay on your guard.", npc = koftik)
+        }
+    }
 }
 
 on_obj_option(obj = Objs.CAVE_ENTRANCE_36000, option = "Enter") { UndergroundPassCaves.enter(player) }
