@@ -494,7 +494,7 @@ object HazeelCult : ShortQuest(
 
     /** Alomone as a cultist's own, peaceful npc in the hideout (Ceril's side meets him as the quest fight). */
     fun revealAlomone(player: Player) {
-        if (!isCult(player) || player.tile.height != hideout.height || !player.tile.isWithinRadius(hideout, 14)) return
+        if (!isCult(player) || player.tile.height != hideout.height || !player.tile.isWithinRadius(hideout, 32)) return
         val current = progress(player)
         if (!isFinished(player) && current != Progress.HIDEOUT && current != Progress.SCROLL && current != Progress.RETURN_SCROLL) return
         val standing = player.attr[alomone]
