@@ -36,5 +36,16 @@ create_shop(RAZMIRE_BUILDERS, CoinCurrency(), purchasePolicy = PurchasePolicy.BU
     items[4] = ShopItem(Items.PLANK, 10)
 }
 
-on_npc_option(npc = RAZMIRE, option = "trade-general-store") { player.openShop(RAZMIRE_GENERAL) }
-on_npc_option(npc = RAZMIRE, option = "trade-builders-store") { player.openShop(RAZMIRE_BUILDERS) }
+/**
+ * 7899 is a multi-npc without a name or options of its own: varbit 4839 picks what the player sees, 0 = "Afflicted(Razmire)" 1253
+ * (Talk-to only) and 1 = Razmire Keelgan 1254 (Talk-to, -, Trade-General-Store, Trade-Builders-Store). Everyone gets the cured
+ * Razmire, and the two Trade options are bound on the slots of 1254 (a name lookup on 7899 itself finds no options and stops the boot).
+ */
+val RAZMIRE_CURED_VARBIT = 4839
+val RAZMIRE_GENERAL_SLOT = 3
+val RAZMIRE_BUILDERS_SLOT = 4
+
+on_login { player.setVarbit(RAZMIRE_CURED_VARBIT, 1) }
+
+on_npc_option(npc = RAZMIRE, option = RAZMIRE_GENERAL_SLOT) { player.openShop(RAZMIRE_GENERAL) }
+on_npc_option(npc = RAZMIRE, option = RAZMIRE_BUILDERS_SLOT) { player.openShop(RAZMIRE_BUILDERS) }
