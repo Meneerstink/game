@@ -13,7 +13,7 @@ import gg.rsmod.plugins.content.npcs.definitions.barrows.Barrows
 import gg.rsmod.plugins.content.skills.summoning.Pets
 
 /**
- * The Collection Log's pages (N104, owner "net als OSRS", GOEDGEKEURD 04): categories Bosses, Deadman, Clues, Minigames, Other;
+ * The Collection Log's pages (N104, owner "net als OSRS", GOEDGEKEURD 04): categories Bosses, Raids, Clues, Minigames, Other (the OSRS tabs) and Deadman;
  * per page the OSRS log items that really drop HERE - a list item that no reward on this server gives is left out, so every
  * page lists only what can be obtained (owner: "alleen onderdelen die op onze server bestaan").
  *
@@ -27,7 +27,7 @@ import gg.rsmod.plugins.content.skills.summoning.Pets
  *  - Other: the five Beast of burden trinkets (N423), every pet.
  */
 object CollectionLogPages {
-    enum class Category(val title: String) { BOSSES("Bosses"), DEADMAN("Deadman"), CLUES("Clues"), MINIGAMES("Minigames"), OTHER("Other") }
+    enum class Category(val title: String) { BOSSES("Bosses"), RAIDS("Raids"), CLUES("Clues"), MINIGAMES("Minigames"), OTHER("Other"), DEADMAN("Deadman") }
 
     class Page(
         val key: String,
@@ -38,22 +38,7 @@ object CollectionLogPages {
         val items: List<Int>,
         /** The count line's label ("King Black Dragon kills"); null = "<name> kills". */
         val countLabel: String? = null,
-        /**
-         * N297/04: items per row (the cache grid has [gg.rsmod.game.tools.importer.N108InterfaceImportTool.C.COLUMNS] slots per
-         * row; a smaller value leaves the rest of each row empty). OSRS draws Barrows with 6 columns so each set stands in a column.
-         */
-        val columns: Int = gg.rsmod.game.tools.importer.N108InterfaceImportTool.C.COLUMNS,
-    ) {
-        /** The item drawn in grid slot [slot] (grid rows of C.COLUMNS), or null for a slot this page leaves empty. */
-        fun itemAtSlot(slot: Int): Int? {
-            val grid = gg.rsmod.game.tools.importer.N108InterfaceImportTool.C.COLUMNS
-            val col = slot % grid
-            if (col >= columns) return null
-            return items.getOrNull((slot / grid) * columns + col)
-        }
-
-        val rows: Int get() = (items.size + columns - 1) / columns
-    }
+    )
 
     /** OSRS Wiki "Collection log" boss pages (item names as the OSRS log lists them). */
     val OSRS: Map<String, List<String>> =
@@ -178,7 +163,7 @@ object CollectionLogPages {
                 // weapon rows in that brother order, the bolt rack last; drawn with 6 columns so every set stands in one column.
                 val order = listOf(Barrows.Brother.KARIL, Barrows.Brother.AHRIM, Barrows.Brother.DHAROK, Barrows.Brother.GUTHAN, Barrows.Brother.TORAG, Barrows.Brother.VERAC)
                 val items = (0 until 4).flatMap { piece -> order.mapNotNull { Barrows.REWARD_ARMOUR[it]?.getOrNull(piece) } } + Items.BOLT_RACK
-                pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened", columns = 6)
+                pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened")
                 continue
             }
             val items = bossItems(player, boss, OSRS[boss.name.lowercase()], ::name)
@@ -217,15 +202,15 @@ object CollectionLogPages {
         // the contracts completed). VERVANGING: the Hosidius blueprints are Kourend (parked) and not in the shop, so not on the page.
         pages += Page(MAHOGANY_HOMES, Category.MINIGAMES, "Mahogany Homes", listOf(MAHOGANY_HOMES), MAHOGANY_HOMES_ITEMS, "Contracts completed")
         // ---- N462 Tombs of Amascut: the 27 slots of the OSRS log in cache order (cache 2686 enum 4805; GPT-A 30-enums-structs.tsv), shown under
-        // Bosses (our log has no Raids tab); the count is the account's raid completions (ToaChest.COMPLETIONS, all modes together).
+        // Raids; the count is the account's raid completions (ToaChest.COMPLETIONS, all modes together).
         TOA_ITEMS.mapNotNull(gg.rsmod.plugins.content.activity.toa.core.ToaLootItems::local).takeIf { it.isNotEmpty() }?.let {
-            pages += Page(TOA, Category.BOSSES, "Tombs of Amascut", listOf(TOA), it, "Tombs of Amascut completions")
+            pages += Page(TOA, Category.RAIDS, "Tombs of Amascut", listOf(TOA), it, "Tombs of Amascut completions")
         }
-        // ---- CoX: the 23 slots of the OSRS log in cache order (cache 2686 enum 2139 = CoxLootItems.LOG_ITEMS), under Bosses like ToA, once
+        // ---- CoX: the 23 slots of the OSRS log in cache order (cache 2686 enum 2139 = CoxLootItems.LOG_ITEMS), under Raids like ToA, once
         // the raid is released (CoxRelease.OPEN); the count is the account's completions (CoxRewards.COMPLETIONS).
         if (gg.rsmod.plugins.content.activity.cox.CoxRelease.OPEN) {
             gg.rsmod.plugins.content.activity.cox.CoxLootItems.LOG_ITEMS.mapNotNull(gg.rsmod.plugins.content.activity.cox.CoxLootItems::local)
-                .takeIf { it.isNotEmpty() }?.let { pages += Page(COX, Category.BOSSES, "Chambers of Xeric", listOf(COX), it, "Chambers of Xeric completions") }
+                .takeIf { it.isNotEmpty() }?.let { pages += Page(COX, Category.RAIDS, "Chambers of Xeric", listOf(COX), it, "Chambers of Xeric completions") }
         }
         // ---- Other: N423 (owner 2026-10-29 23:4x: "alle 5 in de Collection Log") the five burden trinkets - three drop, two are sold.
         val revenants = sources.filter { s -> s.npcs.any { it in gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantCaveRevenants.BY_ID || it == gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus.NPC } }

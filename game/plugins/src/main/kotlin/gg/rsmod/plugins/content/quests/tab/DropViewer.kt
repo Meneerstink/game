@@ -1,12 +1,13 @@
 package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.game.tools.importer.N108InterfaceImportTool
-import gg.rsmod.game.tools.importer.N108InterfaceImportTool.V
+import gg.rsmod.game.tools.importer.DropViewerInterfaceTool
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier
@@ -14,47 +15,52 @@ import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestIds
 import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestWorld
 
 /**
- * The Drop Viewer window (N108 + A37, owner design 2026-10-24 GOEDGEKEURD 01-03): left the search field and the groups
- * (Favourites, Deadman, Bosses, Monsters A-Z), right the entry's model, name, favourite star, level + kill count, place labels and
- * "Show on map", the player's own bracket, the Always items and every other line with his chance and the normal chance - rarest
- * first, nested tables folding open in place. What can drop and how likely: [DropSources] (the reward code's own numbers).
+ * The Drop Viewer, v7 (owner 23-12, screens/DROPVIEWER-VOORSTEL-2312/voorstel-2.png GOEDGEKEURD): the OSRS Combat Achievements window.
+ *  - The list: cards of the Bosses, Monsters, Deadman or Clues ([Category], burger menu) with the Collection Log progress, and a search field.
+ *  - The entry: tabs Drops / Overview, the turning model, Combat Level and Kill Count, buttons Collection Log / Show on map / Wiki.
  *
- * Typing happens in the window (client RspsUi): every change arrives as `::uisearch <text>` ([search]); a search finds monsters by
- * name and items by name - the item group, then every entry that can give the chosen item with the player's chance.
+ * The window and its clientscripts: [DropViewerInterfaceTool]. What can drop and how likely: [DropSources] (the reward code's own numbers).
+ * Typing happens in the window (client RspsUi): every change arrives as `::uisearch <text>` ([search]); a search finds entries by name
+ * and, from three letters, items: a card for every entry that gives the item, with the player's own chance.
  */
 object DropViewer {
-    const val INTERFACE = N108InterfaceImportTool.VIEWER
+    const val INTERFACE = DropViewerInterfaceTool.INTERFACE_ID
 
     val SELECTED = AttributeKey<String>(persistenceKey = "drop_viewer_selected")
+    /** v6's favourite star; the approved v7 window has none. The keys stay, so a save keeps them. */
     val FAVOURITES = AttributeKey<String>(persistenceKey = "drop_viewer_favourites")
-    /** N267 (owner 2026-10-24): "Recently viewed" is gone - nothing writes it any more; the key stays so older saves load as before. */
     val RECENT = AttributeKey<String>(persistenceKey = "drop_viewer_recent")
 
-    private val OPEN_GROUPS = AttributeKey<MutableSet<String>>()
+    enum class Category(val title: String, val group: DropSources.Group, val list: String) {
+        BOSSES("Bosses", DropSources.Group.BOSSES, "Boss list"),
+        MONSTERS("Monsters", DropSources.Group.MONSTERS, "Monster list"),
+        DEADMAN("Deadman", DropSources.Group.DEADMAN, "Deadman list"),
+        CLUES("Clues", DropSources.Group.CLUES, "Clue list"),
+    }
+
+    private val CATEGORY = AttributeKey<Category>()
     private val QUERY = AttributeKey<String>()
     private val PICKED_ITEM = AttributeKey<Int>()
-    private val LIST = AttributeKey<List<Slot>>()
+    private val CARDS = AttributeKey<List<Card>>()
+    private val OVERVIEW_TAB = AttributeKey<Boolean>()
+    /** Counts the lists drawn: a long list still being sent stops when another one starts. */
+    private val DRAWN = AttributeKey<Int>()
 
     private const val EVENTS_OP1 = 0x2
-
-    /** King Black Dragon first (the design's example), else the first boss. */
-    private const val DEFAULT_KEY = "npc:50"
-
-    private val DEFAULT_OPEN = setOf("FAVOURITES", "BOSSES")
 
     /** The Deadman group: the chest and its guardian first, then the breach monsters by name. */
     private val DEADMAN_ORDER = listOf(DropSources.Kind.CHEST, DropSources.Kind.GUARDIAN, DropSources.Kind.BREACH)
 
-    /** A list entry's model area (N319: no box, the whole 24 x 22 left of the name). */
-    const val LIST_PIC_W = 24
-    const val LIST_PIC_H = 22
+    /** Entries only RuneScape 3 has (no OSRS Wiki page). */
+    private val NOT_OSRS = setOf("glacor", "wildywyrm", "bork")
 
-    /** N411: the list names start where the picture was and get its room (30 - 8 = 22 px more). */
-    const val LIST_TEXT_X = 8
-    const val LIST_NAME_W = 122
+    private const val ORANGE = 0xff981f
+    private const val WHITE = 0xffffff
+    private const val GREEN = 0x0dc10d
+    private const val YELLOW = 0xffff00
+    private const val GREY = 0xa0a0a0
 
-    /** [indent] 1 = a God Wars bodyguard under its general (N311). */
-    class Slot(val header: Boolean, val key: String, val text: String, val sub: String?, val icon: String?, val open: Boolean, val gold: Boolean, val model: Int, val item: Int = -1, val selected: Boolean = false, val indent: Int = 0)
+    private fun id(name: String): Int = DropViewerInterfaceTool.id(name)
 
     /**
      * N311 (owner 2026-10-24): the God Wars bodyguards stand right under their general in Bosses, a little indented, each with its
@@ -71,209 +77,197 @@ object DropViewer {
 
     fun recent(player: Player): List<String> = (player.attr[RECENT] ?: "").split(';').filter { it.isNotBlank() }
 
-    private fun openGroups(player: Player): MutableSet<String> = player.attr[OPEN_GROUPS] ?: DEFAULT_OPEN.toMutableSet().also { player.attr[OPEN_GROUPS] = it }
+    fun categoryOf(source: DropSources.Source): Category = Category.values().firstOrNull { it.group == source.group } ?: Category.MONSTERS
 
+    // ------------------------------------------------------------------ open, menu, buttons
+
+    /** The Bosses list; with [key] that entry's own page. */
     fun open(player: Player, key: String? = null) {
-        val sources = DropSources.all(player)
-        val chosen = DropSources.byKey(player, key) ?: DropSources.byKey(player, player.attr[SELECTED]) ?: DropSources.byKey(player, DEFAULT_KEY) ?: sources.firstOrNull() ?: return
+        val chosen = DropSources.byKey(player, key)
         player.openInterface(INTERFACE, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INTERFACE)
-        player.setInterfaceEvents(INTERFACE, V.CLOSE, -1..-1, EVENTS_OP1)
-        player.setInterfaceEvents(INTERFACE, V.SEARCH_HIT, -1..-1, EVENTS_OP1)
-        player.setInterfaceEvents(INTERFACE, V.STAR_ON, -1..-1, EVENTS_OP1)
-        player.setInterfaceEvents(INTERFACE, V.STAR_OFF, -1..-1, EVENTS_OP1)
-        player.setInterfaceEvents(INTERFACE, V.MAP, -1..-1, EVENTS_OP1)
-        for (s in 0 until V.LIST_SLOTS) {
-            player.setInterfaceEvents(INTERFACE, V.slot(s) + V.L_VIEW, -1..-1, EVENTS_OP1)
-            player.setInterfaceEvents(INTERFACE, V.slot(s) + V.L_TOGGLE, -1..-1, EVENTS_OP1)
-        }
-        player.attr.remove(QUERY)
+        val buttons = listOf("CLOSE", "BURGER", "LOG", "MAP", "WIKI", "TAB0", "TAB1", "BACK", "SEARCH_HIT", "SEARCH_CLEAR", "OVERLAY") + (0 until DropViewerInterfaceTool.MENU).map { "MENU$it" }
+        buttons.forEach { player.setInterfaceEvents(INTERFACE, id(it), -1..-1, EVENTS_OP1) }
         player.attr.remove(PICKED_ITEM)
-        N108Ui.op(player, INTERFACE, V.SEARCH_CLEAR, "Clear")
-        player.setInterfaceEvents(INTERFACE, V.SEARCH_CLEAR, -1..-1, EVENTS_OP1)
-        N108Ui.field(player, INTERFACE, V.SEARCH_TEXT, V.SEARCH_HIT, V.SEARCH_ON, V.SEARCH_CLEAR, "Search monster or item", "")
-        show(player, chosen.key)
-        // N319: the fonts once more two ticks after opening (a first open now and then drew the table in the boxes' own fonts).
-        player.queue {
-            wait(2)
-            if (isOpen(player)) N108Ui.resendFonts(player, INTERFACE)
-        }
+        player.attr.remove(CARDS)
+        player.attr.remove(QUERY)
+        toggleMenu(player, false)
+        if (chosen != null) show(player, chosen.key) else showList(player, Category.BOSSES)
     }
 
-    /** Shows [key] on the right and redraws the list (its selection follows). */
-    fun show(player: Player, key: String) {
-        val source = DropSources.byKey(player, key) ?: return
-        // N319: another entry starts at the top of its table.
-        if (player.attr[SELECTED] != key) N108Ui.scrollTop(player, INTERFACE, V.ROWS, V.ROWS_SCROLLBAR, V.ROWS_H)
-        player.attr[SELECTED] = key
-        drawList(player)
-        drawHead(player, source)
-        drawRows(player, source)
-        QuestTab.refreshDropsPanel(player)
+    fun toggleMenu(player: Player, open: Boolean) {
+        N108Ui.hidden(player, INTERFACE, id("OVERLAY"), !open)
+        N108Ui.hidden(player, INTERFACE, id("MENU"), !open)
+    }
+
+    fun menuOpen(player: Player) = toggleMenu(player, true)
+
+    fun menu(player: Player, index: Int) {
+        toggleMenu(player, false)
+        showList(player, Category.values().getOrNull(index) ?: return)
+    }
+
+    /** The button under the model: back to the list this entry stands in (a search stays). */
+    fun back(player: Player) {
+        val source = DropSources.byKey(player, player.attr[SELECTED])
+        val category = player.attr[CATEGORY] ?: source?.let { categoryOf(it) } ?: Category.BOSSES
+        if (player.attr[CARDS] != null) page(player, list = true, category) else showList(player, category)
+    }
+
+    private fun page(player: Player, list: Boolean, category: Category) {
+        N108Ui.hidden(player, INTERFACE, id("PAGE"), list)
+        N108Ui.hidden(player, INTERFACE, id("LIST"), !list)
+        for (c in Category.values()) N108Ui.hidden(player, INTERFACE, id("MENU${c.ordinal}_ON"), c != category)
+        if (list) {
+            N108Ui.text(player, INTERFACE, id("TITLE"), "Drop Viewer - ${category.title}")
+            val cards = player.attr[CARDS].orEmpty()
+            player.runClientScript(DropViewerInterfaceTool.CARDS_HEIGHT, contentHeight(cards.size))
+        } else {
+            player.runClientScript(DropViewerInterfaceTool.PAGE_START)
+        }
     }
 
     // ------------------------------------------------------------------ the list
 
-    private fun groupOf(source: DropSources.Source): String = source.group.name
+    /** One card. [level] / [count] its two lines; [have] of [total] the Collection Log progress (total 0: no bar). */
+    class Card(val source: DropSources.Source, val level: String, val count: String, val countColour: Int, val have: Int, val total: Int, val item: Int = -1)
 
-    fun buildList(player: Player): List<Slot> {
-        val world = player.world
-        val query = player.attr[QUERY]?.trim()?.lowercase().orEmpty()
-        val selected = player.attr[SELECTED]
-        val sources = DropSources.all(player)
-        val out = ArrayList<Slot>()
-        fun entry(s: DropSources.Source, sub: String? = null) =
-            Slot(false, s.key, s.name, sub, null, false, false, s.modelNpc, selected = s.key == selected && sub == null)
-        if (query.length >= 2) {
-            val npcs = sources.filter { it.name.lowercase().contains(query) }.sortedBy { it.name.lowercase() }
-            if (npcs.isNotEmpty()) {
-                out += Slot(true, "Q:MONSTERS", "Monsters", null, null, true, true, -1)
-                // N319: a breach monster has the same name as its normal self (two "King Black Dragon"): it says "Breach" under it.
-                npcs.take(40).forEach { s ->
-                    out += if (s.kind == DropSources.Kind.BREACH) {
-                        Slot(false, s.key, s.name, "<col=ff5a3c>Breach</col>", null, false, false, s.modelNpc, selected = s.key == selected)
-                    } else {
-                        entry(s)
-                    }
-                }
-            }
-            // Items: every item a source can give whose name holds the text (one row per item), from the item index.
-            val index = DropSources.itemIndex(player)
-            val items = index.names.filter { it.value.lowercase().contains(query) }
-            if (items.isNotEmpty()) {
-                val sorted = items.entries.sortedWith(compareBy({ !it.value.lowercase().startsWith(query) }, { it.value.lowercase() })).take(30)
-                val picked = player.attr[PICKED_ITEM]?.takeIf { it in items } ?: sorted.first().key
-                player.attr[PICKED_ITEM] = picked
-                out += Slot(true, "Q:ITEM", "Item", null, null, true, true, -1)
-                sorted.forEach { (id, name) -> out += Slot(false, "item:$id", name, null, null, false, false, -1, item = DropSources.picture(world, id), selected = id == picked) }
-                out += Slot(true, "Q:BY", "Dropped by", null, null, true, false, -1)
-                val by = index.sources[picked].orEmpty().sortedByDescending { it.second }
-                by.take(60).forEach { (s, your, _) ->
-                    val prefix = if (s.kind == DropSources.Kind.BREACH) "<col=ff5a3c>Breach</col><col=9a9083> · </col>" else "<col=9a9083>Your chance </col>"
-                    out += Slot(false, s.key, s.name, prefix + "<col=${N108Ui.rarityColour(your)}>${N108Ui.chance(your)}</col>", null, false, false, s.modelNpc, selected = s.key == selected)
-                }
-            } else {
-                player.attr.remove(PICKED_ITEM)
-            }
-            if (out.isEmpty()) out += Slot(true, "Q:NONE", "Nothing found", null, null, false, false, -1)
-            return out.take(V.LIST_SLOTS)
-        }
-        val open = openGroups(player)
-        fun group(id: String, title: String, icon: String?, gold: Boolean, members: List<DropSources.Source>) {
-            val isOpen = id in open
-            out += Slot(true, "G:$id", title, null, icon, isOpen, gold, -1)
-            if (isOpen) members.forEach { out += entry(it) }
-        }
-        val favs = favourites(player).mapNotNull { k -> sources.firstOrNull { it.key == k } }
-        group("FAVOURITES", "Favourites", "star_gold", true, favs)
-        group("DEADMAN", "Deadman", "skull12", true, sources.filter { it.group == DropSources.Group.DEADMAN }.sortedWith(compareBy({ DEADMAN_ORDER.indexOf(it.kind) }, { it.name.lowercase() })))
-        val bosses = sources.filter { it.group == DropSources.Group.BOSSES }.sortedBy { it.name.lowercase() }
-        val minions = bosses.associateWith { minionsOf(sources, it) }
-        val bossesOpen = "BOSSES" in open
-        out += Slot(true, "G:BOSSES", "Bosses", null, null, bossesOpen, false, -1)
-        if (bossesOpen) {
-            bosses.forEach { b ->
-                out += entry(b)
-                minions.getValue(b).forEach { m -> out += entry(m).let { e -> Slot(false, e.key, e.text, null, null, false, false, e.model, selected = e.selected, indent = 1) } }
-            }
-        }
-        val underBoss = minions.values.flatten().map { it.key }.toSet()
-        group("CLUES", "Clues", null, false, sources.filter { it.group == DropSources.Group.CLUES })
-        val monsters = sources.filter { it.group == DropSources.Group.MONSTERS && it.key !in underBoss }.sortedWith(compareBy({ it.name.lowercase() }, { it.level }))
-        val monstersOpen = "MONSTERS" in open
-        out += Slot(true, "G:MONSTERS", "Monsters", null, null, monstersOpen, false, -1)
-        if (monstersOpen) {
-            monsters.groupBy { it.name.first().uppercaseChar().let { c -> if (c in 'A'..'Z') c.toString() else "#" } }.toSortedMap().forEach { (letter, list) ->
-                val id = "L:$letter"
-                val isOpen = id in open
-                out += Slot(true, "G:$id", "   $letter", null, null, isOpen, false, -1)
-                if (isOpen) list.forEach { s -> out += entry(s).let { e -> if (list.count { it.name == s.name } > 1) Slot(false, e.key, "${s.name} (${s.level})", null, null, false, false, s.modelNpc, selected = e.selected) else e } }
-            }
-        }
-        return out.take(V.LIST_SLOTS)
+    /** The Collection Log progress of [source]: every item of its page(s) once. */
+    fun progress(player: Player, source: DropSources.Source): Pair<Int, Int> {
+        val items = runCatching { CollectionLogPages.pagesFor(player, source.key).flatMap { it.items }.toSet() }.getOrDefault(emptySet())
+        return items.count { CollectionLog.has(player, it) } to items.size
     }
 
-    private fun drawList(player: Player) {
-        val slots = buildList(player)
-        player.attr[LIST] = slots
-        val i = INTERFACE
-        var y = 0
-        val models = ArrayList<N108Ui.Model>()
-        val fonts = ArrayList<Pair<Int, String>>()
-        for (s in 0 until V.LIST_SLOTS) {
-            val base = V.slot(s)
-            val slot = slots.getOrNull(s)
-            if (slot == null) {
-                for (c in 0 until V.LIST_STRIDE) N108Ui.hidden(player, i, base + c, true)
-                continue
-            }
-            if (slot.header) {
-                N108Ui.sprite(player, i, base + V.L_BG, "dv_grp")
-                N108Ui.pos(player, i, base + V.L_BG, 0, y)
-                N108Ui.hidden(player, i, base + V.L_BG, false)
-                val arrow = slot.open
-                N108Ui.sprite(player, i, base + V.L_ARROW, if (arrow) "ar_open" else "ar_shut")
-                N108Ui.pos(player, i, base + V.L_ARROW, if (arrow) 5 else 7, y + if (arrow) 7 else 5)
-                N108Ui.hidden(player, i, base + V.L_ARROW, slot.key.startsWith("Q:"))
-                var textX = if (slot.key.startsWith("Q:")) 6 else 18
-                if (slot.icon != null) {
-                    N108Ui.sprite(player, i, base + V.L_ICON, slot.icon)
-                    N108Ui.pos(player, i, base + V.L_ICON, textX, y + (18 - N108Ui.height(slot.icon)) / 2 - if (slot.icon == "skull12") 1 else 0)  // N319: measured centred on the heading text
-                    N108Ui.hidden(player, i, base + V.L_ICON, false)
-                    textX += N108Ui.width(slot.icon) + 3
-                } else {
-                    N108Ui.hidden(player, i, base + V.L_ICON, true)
-                }
-                N108Ui.hidden(player, i, base + V.L_THUMB, true)
-                N108Ui.hidden(player, i, base + V.L_MODEL, true)
-                // N279 design B5: every heading the same quiet gold over a thin line.
-                N108Ui.text(player, i, base + V.L_TEXT, "<col=ffcf4a>${slot.text}</col>")
-                fonts += (base + V.L_TEXT) to "b12_full"
-                N108Ui.pos(player, i, base + V.L_TEXT, textX, y - 3)
-                N108Ui.hidden(player, i, base + V.L_TEXT, false)
-                N108Ui.hidden(player, i, base + V.L_SUB, true)
-                N108Ui.hidden(player, i, base + V.L_VIEW, true)
-                N108Ui.pos(player, i, base + V.L_TOGGLE, 0, y)
-                N108Ui.hidden(player, i, base + V.L_TOGGLE, slot.key.startsWith("Q:"))
-                y += 18
-                continue
-            }
-            // An entry: 24 high, one line or name + chance; a bodyguard 10 px in (N311).
-            val dx = slot.indent * 10
-            N108Ui.sprite(player, i, base + V.L_BG, "dv_lisel")
-            N108Ui.pos(player, i, base + V.L_BG, 0, y)
-            N108Ui.hidden(player, i, base + V.L_BG, !slot.selected)
-            N108Ui.hidden(player, i, base + V.L_ARROW, true)
-            N108Ui.hidden(player, i, base + V.L_ICON, true)
-            // N411 (owner 2026-10-24/25: "ik wil gewoon namen in de linker scrol lijst en de fotos blijven"): no picture in the list -
-            // the npc / chest / item picture stays only in the big box at the top; the name takes the room the picture had.
-            N108Ui.hidden(player, i, base + V.L_THUMB, true)
-            N108Ui.hidden(player, i, base + V.L_MODEL, true)
-            N108Ui.size(player, i, base + V.L_TEXT, LIST_NAME_W + 2 - dx, 24)
-            N108Ui.size(player, i, base + V.L_SUB, LIST_NAME_W + 2 - dx, 12)
-            val colour = if (slot.selected) "fff4d8" else "f3ead6"
-            fonts += (base + V.L_TEXT) to "p11_full"
-            if (slot.sub != null) {
-                N108Ui.text(player, i, base + V.L_TEXT, "<col=$colour>${N108Ui.fitP11(player.world, slot.text, LIST_NAME_W - dx)}</col>")
-                N108Ui.pos(player, i, base + V.L_SUB, LIST_TEXT_X + dx, y + 12)
-                N108Ui.text(player, i, base + V.L_SUB, slot.sub)
-                N108Ui.hidden(player, i, base + V.L_SUB, false)
-                // the name on the upper line
-                N108Ui.pos(player, i, base + V.L_TEXT, LIST_TEXT_X + dx, y - 6)
-            } else {
-                N108Ui.pos(player, i, base + V.L_TEXT, LIST_TEXT_X + dx, y)
-                N108Ui.text(player, i, base + V.L_TEXT, "<col=${if (slot.item >= 0) "ffe7a8" else colour}>${listName(player.world, slot.text, LIST_NAME_W - dx)}</col>")
-                N108Ui.hidden(player, i, base + V.L_SUB, true)
-            }
-            N108Ui.hidden(player, i, base + V.L_TEXT, false)
-            N108Ui.pos(player, i, base + V.L_VIEW, 0, y)
-            N108Ui.hidden(player, i, base + V.L_VIEW, false)
-            N108Ui.hidden(player, i, base + V.L_TOGGLE, true)
-            y += 24
+    private fun card(player: Player, s: DropSources.Source): Card {
+        val (have, total) = progress(player, s)
+        val level = when {
+            s.level > 0 -> "Level: <col=ffffff>${s.level}</col>"
+            s.kind == DropSources.Kind.TOA || s.kind == DropSources.Kind.COX -> "Raid"
+            else -> ""
         }
-        if (models.isNotEmpty()) N108Ui.models(player, models)
-        N108Ui.fonts(player, i, fonts)
-        scroll(player, V.LIST, V.LIST_SCROLLBAR, maxOf(y, V.LIST_H))
+        return Card(s, level, if (total > 0) "$have/$total" else "", if (have > 0) GREEN else GREY, have, total)
+    }
+
+    fun members(player: Player, category: Category): List<DropSources.Source> {
+        val all = DropSources.all(player).filter { it.group == category.group }
+        return when (category) {
+            Category.BOSSES -> all.sortedBy { it.name.lowercase() }
+            Category.MONSTERS -> all.sortedWith(compareBy({ it.name.lowercase() }, { it.level }))
+            Category.DEADMAN -> all.sortedWith(compareBy({ DEADMAN_ORDER.indexOf(it.kind) }, { it.name.lowercase() }))
+            Category.CLUES -> all
+        }
+    }
+
+    /** The cards a search shows: names in the open list first, then the other lists, then (three letters) who drops the item. */
+    fun buildCards(player: Player, category: Category, query: String): List<Card> {
+        val q = query.trim().lowercase()
+        if (q.length < 2) return members(player, category).map { card(player, it) }
+        val out = ArrayList<Card>()
+        for (c in listOf(category) + (Category.values().toList() - category)) {
+            members(player, c).filter { it.name.lowercase().contains(q) }.forEach { out += card(player, it) }
+        }
+        if (q.length >= 3) {
+            val index = DropSources.itemIndex(player)
+            val items = index.names.filter { it.value.lowercase().contains(q) }.entries.sortedWith(compareBy({ !it.value.lowercase().startsWith(q) }, { it.value.lowercase() }))
+            for ((item, name) in items) {
+                for ((s, your, _) in index.sources[item].orEmpty().sortedByDescending { it.second }) {
+                    if (out.size >= MAX_FOUND) return out
+                    out += Card(s, wrapTwo(player.world, "p12_full", name, 74).first, N108Ui.chance(your), chanceColour(your), 0, 0, item)
+                }
+            }
+        }
+        return out
+    }
+
+    /** A search shows at most this many cards. */
+    private const val MAX_FOUND = 150
+    /** Cards sent per tick: the first screens at once, the rest of the Monsters in the ticks after it. */
+    private const val CARDS_PER_TICK = 75
+
+    fun contentHeight(cards: Int): Int = (cards + 2) / 3 * (DropViewerInterfaceTool.CARD_H + DropViewerInterfaceTool.CARD_GAP)
+
+    fun showList(player: Player, category: Category) {
+        player.attr.remove(QUERY)
+        player.attr.remove(PICKED_ITEM)
+        N108Ui.field(player, INTERFACE, id("SEARCH_TEXT"), id("SEARCH_HIT"), id("SEARCH_ON"), id("SEARCH_CLEAR"), "Name or item", "")
+        drawCards(player, category)
+    }
+
+    private fun drawCards(player: Player, category: Category) {
+        val cards = buildCards(player, category, player.attr[QUERY].orEmpty())
+        player.attr[CATEGORY] = category
+        player.attr[CARDS] = cards
+        val drawn = (player.attr[DRAWN] ?: 0) + 1
+        player.attr[DRAWN] = drawn
+        page(player, list = true, category)
+        player.runClientScript(DropViewerInterfaceTool.CARDS_START, contentHeight(cards.size))
+        N108Ui.hidden(player, INTERFACE, id("NONE"), cards.isNotEmpty())
+        if (cards.isEmpty()) {
+            N108Ui.text(player, INTERFACE, id("NONE"), "There is nothing<br>that matches your search.")
+            return
+        }
+        player.setInterfaceEvents(INTERFACE, id("CARDS"), 0..cards.size * DropViewerInterfaceTool.CARD_STRIDE, EVENTS_OP1)
+        cards.take(CARDS_PER_TICK).forEachIndexed { i, c -> send(player, i, c) }
+        if (cards.size <= CARDS_PER_TICK) return
+        player.world.queue {
+            var at = CARDS_PER_TICK
+            while (at < cards.size) {
+                wait(1)
+                if (player.attr[DRAWN] != drawn || !isOpen(player)) return@queue
+                for (i in at until minOf(at + CARDS_PER_TICK, cards.size)) send(player, i, cards[i])
+                at += CARDS_PER_TICK
+            }
+        }
+    }
+
+    /** A card's name: bold, smaller when it is long, cut only when even that does not fit. */
+    fun cardName(world: World, name: String): Pair<String, String> {
+        val room = DropViewerInterfaceTool.CARD_W - 8
+        if (N108Ui.b12(world, name) <= room) return name to "b12_full"
+        return N108Ui.fit(world, "p11_full", name, room) to "p11_full"
+    }
+
+    private fun send(player: Player, index: Int, card: Card) {
+        val world = player.world
+        val s = card.source
+        val T = DropViewerInterfaceTool
+        val x = 4 + index % 3 * (T.CARD_W + T.CARD_GAP)
+        val y = index / 3 * (T.CARD_H + T.CARD_GAP)
+        val (name, font) = cardName(world, s.name)
+        val bar = card.total > 0
+        val complete = bar && card.have >= card.total
+        val picture = picture(player, s, card.item)
+        player.runClientScript(
+            T.CARD, index * T.CARD_STRIDE, x, y,
+            T.ART.getValue(if (bar) "card.png" else "card_plain.png"), T.ART.getValue(if (bar) "card_over.png" else "card_over_plain.png"),
+            picture[0], picture[1], picture[2], picture[3], picture[4], picture[5],
+            card.countColour, if (bar) T.CARD_BAR_W * card.have / card.total else 0, N108Ui.fontId(world, font),
+            if (complete) "<col=0dc10d>$name</col>" else name, card.level, card.count, s.name,
+        )
+    }
+
+    /** The boss photo of [s]; "The Mimic (elite)" and "The Mimic (78)" share the Mimic's, the Big Evil Chicken has the Evil Chicken's. */
+    fun photoOf(s: DropSources.Source): Int? = DropViewerInterfaceTool.PHOTOS[s.name.lowercase().substringBefore(" (").removePrefix("big ")]
+
+    /** kind (0 photo, 1 npc, 2 item, 3 model), id, zoom, x angle, y angle, animation. */
+    private fun picture(player: Player, s: DropSources.Source, item: Int): IntArray {
+        val world = player.world
+        if (item >= 0) return intArrayOf(2, DropSources.picture(world, item), 0, 0, 0, -1)
+        if (s.kind == DropSources.Kind.CHEST) {
+            val model = chestModel(player)
+            if (model >= 0) return intArrayOf(3, model, CHEST_ZOOM, CHEST_XAN, CHEST_YAN, -1)
+        }
+        if (s.modelItem >= 0) return intArrayOf(2, s.modelItem, 0, 0, 0, -1)
+        photoOf(s)?.let { return intArrayOf(0, it, 0, 0, 0, -1) }
+        return intArrayOf(1, maxOf(s.modelNpc, 0), headZoom(player, s.modelNpc), MODEL_XAN, MODEL_YAN, N108Ui.standAnim(world, s.modelNpc))
+    }
+
+    /** A click on a card ([child] = the clicked piece of it). */
+    fun cardClick(player: Player, child: Int) {
+        val card = player.attr[CARDS]?.getOrNull(child / DropViewerInterfaceTool.CARD_STRIDE) ?: return
+        if (child < 0) return
+        if (card.item >= 0) player.attr[PICKED_ITEM] = card.item else player.attr.remove(PICKED_ITEM)
+        show(player, card.source.key)
     }
 
     /**
@@ -281,9 +275,6 @@ object DropViewer {
      * it - fitted to the box, the chest itself came out a few pixels small at the bottom.
      */
     fun chestModel(player: Player): Int = N108Ui.locModel(player.world, DeadmanChestIds.openLoc)
-
-    /** The sub line under the name: from [V.NAME_X] to 4 px before the window's right edge (V.SUB is 232 wide). */
-    private const val SUB_WIDTH = 228
 
     /** The chest's camera: a 4 x 4 loc seen from a little above (the client fits it to the box). */
     private const val CHEST_ZOOM = 2600
@@ -311,234 +302,150 @@ object DropViewer {
     @Volatile var COX_XAN = 160
     @Volatile var COX_YAN = 512
 
-    /** Model camera distance (client zoom2d: bigger = further away): base + per extra tile of npc size. `::dvzoom` tunes it live. */
-    @Volatile var THUMB_BASE = 1500
-    @Volatile var THUMB_PER = 1100
+    /** Model camera distance (client zoom2d: bigger = further away): base + per extra tile of npc size; the client fits it to its box. */
     @Volatile var HEAD_BASE = 1500
     @Volatile var HEAD_PER = 1100
 
     private fun size(player: Player, npc: Int) = player.world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npc)?.size ?: 1
 
-    /** Zoom of a full npc model in a 20 x 20 thumb: bigger npcs further away. */
-    fun thumbZoom(player: Player, npc: Int): Int = THUMB_BASE + THUMB_PER * (size(player, npc) - 1)
-
     fun headZoom(player: Player, npc: Int): Int = HEAD_BASE + HEAD_PER * (size(player, npc) - 1)
 
-    private fun scroll(player: Player, layer: Int, scrollbar: Int, height: Int) = N108Ui.scroll(player, INTERFACE, layer, scrollbar, height)
+    // ------------------------------------------------------------------ the entry page
 
-    /** A click in the list. */
-    fun listClick(player: Player, slotIndex: Int, toggle: Boolean) {
-        val slot = player.attr[LIST]?.getOrNull(slotIndex) ?: return
-        if (toggle || slot.header) {
-            if (!slot.key.startsWith("G:")) return
-            val id = slot.key.removePrefix("G:")
-            val open = openGroups(player)
-            if (!open.remove(id)) {
-                // One letter of the Monsters list open at a time (the list holds [V.LIST_SLOTS] lines).
-                if (id.startsWith("L:")) open.removeIf { it.startsWith("L:") }
-                open += id
-            }
-            drawList(player)
-            return
-        }
-        if (slot.key.startsWith("item:")) {
-            player.attr[PICKED_ITEM] = slot.key.removePrefix("item:").toInt()
-            drawList(player)
-            DropSources.byKey(player, player.attr[SELECTED])?.let { drawRows(player, it) }
-            return
-        }
-        show(player, slot.key)
+    fun show(player: Player, key: String) {
+        val source = DropSources.byKey(player, key) ?: return
+        player.attr[SELECTED] = key
+        if (player.attr[CARDS] == null) player.attr[CATEGORY] = categoryOf(source)
+        page(player, list = false, player.attr[CATEGORY] ?: categoryOf(source))
+        drawHead(player, source)
+        drawRows(player, source)
+        tab(player, 0)
+        QuestTab.refreshDropsPanel(player)
     }
 
-    // ------------------------------------------------------------------ the head
+    fun tab(player: Player, index: Int) {
+        val i = INTERFACE
+        for (t in 0..1) N108Ui.hidden(player, i, id("TAB${t}_ON"), t != index)
+        N108Ui.hidden(player, i, id("ROWS"), index != 0)
+        N108Ui.hidden(player, i, id("ROWS_SCROLLBAR"), index != 0)
+        N108Ui.hidden(player, i, id("OVERVIEW"), index != 1)
+        N108Ui.hidden(player, i, id("EMPTY"), index != 0 || player.attr[NO_DROPS] != true)
+    }
+
+    private val NO_DROPS = AttributeKey<Boolean>()
+
+    /** The page's three buttons stand against the right edge; one that does not apply is not there. */
+    private val BUTTONS_RIGHT = 470
+    private const val BUTTON_STEP = 55
+    private const val NAME_X = 10
+
+    fun hasWiki(source: DropSources.Source): Boolean = source.kind != DropSources.Kind.CHEST && source.name.lowercase() !in NOT_OSRS
 
     private fun drawHead(player: Player, source: DropSources.Source) {
         val world = player.world
         val i = INTERFACE
+        N108Ui.text(player, i, id("TITLE"), "Drop Viewer - ${source.name}")
+        val (have, total) = progress(player, source)
+        N108Ui.text(player, i, id("BAR_TEXT"), if (total > 0) "Collection Log: $have/$total" else "Not in the Collection Log")
+        N108Ui.size(player, i, id("BAR_FILL"), if (total > 0) 458 * have / total else 0, 27)
+        val place = DropViewerPlaces.of(world, source)
+        var x = BUTTONS_RIGHT
+        for ((name, there) in listOf("WIKI" to hasWiki(source), "MAP" to (place != null), "LOG" to (total > 0))) {
+            N108Ui.hidden(player, i, id(name), !there)
+            if (!there) continue
+            x -= if (x == BUTTONS_RIGHT) BUTTON_STEP - 5 else BUTTON_STEP
+            N108Ui.pos(player, i, id(name), x, 75)
+        }
+        N108Ui.text(player, i, id("NAME"), N108Ui.fit(world, "b12_full", source.name, x - 5 - NAME_X))
         // Model: the npc; the Deadman's Chest its own loc model (N277, owner 2026-10-24 - it showed Zemouregal before).
         val chestModel = if (source.kind == DropSources.Kind.CHEST) chestModel(player) else -1
         val modelNpc = if (source.kind == DropSources.Kind.CHEST && chestModel < 0) DeadmanChestIds.guardianNpc else source.modelNpc
         val coxModel = if (source.kind == DropSources.Kind.COX) {
             gg.rsmod.plugins.content.activity.cox.CoxIds.loc(29881)?.let { N108Ui.locModel(world, it) } ?: -1
         } else -1
+        val model = id("MODEL")
+        val hash = N108Ui.hash(i, model)
+        N108Ui.hidden(player, i, model, source.modelItem < 0 && coxModel < 0 && chestModel < 0 && modelNpc <= 0)
+        // Owner 23-12: the model turns, slowly and evenly (client RspsUi: about 21 s a turn).
         if (source.modelItem >= 0) {
-            N108Ui.item(player, i, V.MODEL, source.modelItem, N108Ui.NO_COUNT)
-            N108Ui.anim(player, i, V.MODEL, -1)
-            N108Ui.hidden(player, i, V.MODEL, false)
+            N108Ui.item(player, i, model, source.modelItem, N108Ui.NO_COUNT)
+            N108Ui.anim(player, i, model, -1)
         } else if (coxModel >= 0) {
-            N108Ui.plainModel(player, N108Ui.hash(i, V.MODEL), coxModel, COX_ZOOM, COX_XAN, false, COX_YAN)
-            N108Ui.anim(player, i, V.MODEL, -1)
-            N108Ui.hidden(player, i, V.MODEL, false)
+            N108Ui.plainModel(player, hash, coxModel, COX_ZOOM, COX_XAN, true, COX_YAN)
+            N108Ui.anim(player, i, model, -1)
         } else if (chestModel >= 0) {
-            // N283 (owner 2026-10-24): the model stands still.
-            N108Ui.plainModel(player, N108Ui.hash(i, V.MODEL), chestModel, CHEST_ZOOM, CHEST_XAN, false, CHEST_YAN)
-            N108Ui.anim(player, i, V.MODEL, -1)
-            N108Ui.hidden(player, i, V.MODEL, false)
+            N108Ui.plainModel(player, hash, chestModel, CHEST_ZOOM, CHEST_XAN, true, CHEST_YAN)
+            N108Ui.anim(player, i, model, -1)
         } else if (modelNpc > 0) {
-            N108Ui.models(player, listOf(N108Ui.Model(N108Ui.hash(i, V.MODEL), modelNpc, headZoom(player, modelNpc), MODEL_XAN, false, MODEL_YAN)))
-            N108Ui.anim(player, i, V.MODEL, N108Ui.standAnim(world, modelNpc))
-            N108Ui.hidden(player, i, V.MODEL, false)
-        } else {
-            N108Ui.hidden(player, i, V.MODEL, true)
+            N108Ui.models(player, listOf(N108Ui.Model(hash, modelNpc, headZoom(player, modelNpc), MODEL_XAN, true, MODEL_YAN)))
+            N108Ui.anim(player, i, model, N108Ui.standAnim(world, modelNpc))
         }
-        // N279: a long name is cut so the star stays clear of "Show on map" (the whole name in the tooltip).
-        val name = headName(world, source.name)
-        N108Ui.text(player, i, V.NAME, name)
-        // Always sent: the client keeps a tooltip until it is replaced, so a short name must overwrite a long one's.
-        N108Ui.tooltips(player, listOf(N108Ui.hash(i, V.NAME) to source.name))
-        val starX = starX(world, name)
-        val fav = source.key in favourites(player)
-        N108Ui.pos(player, i, V.STAR_ON, starX, 29)
-        N108Ui.pos(player, i, V.STAR_OFF, starX, 29)
-        N108Ui.hidden(player, i, V.STAR_ON, !fav)
-        N108Ui.hidden(player, i, V.STAR_OFF, fav)
-        N108Ui.text(player, i, V.SUB, subLine(player, source))
-        // Labels.
-        val place = DropViewerPlaces.of(world, source)
-        val tags = ArrayList<Triple<String, String, String>>() // sprite, text, colour
-        if (source.kind == DropSources.Kind.BREACH) {
-            tags += Triple("tag_breach", "Breach", "ff5a3c")
-            if (place?.multi != false) tags += Triple("tag_multi", "Multi", "ffdc6a") else tags += Triple("tag_singles", "Singles", "ece2cf")
-            tags += Triple("tag_top16", "Top 16 loot", "ffcf4a")
-        } else if (place != null) {
-            if (place.wilderness > 0) tags += Triple("tag_wild", "Wild ${place.wilderness}", "ff5a3c")
-            tags += if (place.multi) Triple("tag_multi", "Multi", "ffdc6a") else Triple("tag_singles", "Singles", "ece2cf")
-            tags += if (place.safe) Triple("tag_safe", "Safe", "56e156") else Triple("tag_dangerous", "Dangerous", "ff5a3c")
+        val stats = stats(player, source)
+        N108Ui.text(player, i, id("STAT1"), stats.getOrElse(0) { "" })
+        N108Ui.text(player, i, id("STAT2"), stats.getOrElse(1) { "" })
+        N108Ui.text(player, i, id("BACK_TEXT"), (player.attr[CATEGORY] ?: categoryOf(source)).list)
+        N108Ui.text(player, i, id("OVERVIEW"), overview(player, source, place).joinToString("<br>"))
+    }
+
+    /** The lines under the model: the combat level (when it has one) and how often. */
+    fun stats(player: Player, source: DropSources.Source): List<String> {
+        val kc = N108Ui.number(KillCounts.get(player, source.key))
+        fun line(label: String, value: String) = "$label: <col=ffffff>$value</col>"
+        val count = when (source.kind) {
+            DropSources.Kind.CHEST -> line("Opened", kc)
+            DropSources.Kind.BARROWS -> line("Chests", kc)
+            DropSources.Kind.CLUE -> line("Caskets opened", kc)
+            DropSources.Kind.IMPLING_JAR -> null
+            DropSources.Kind.TOA -> line("Raids", N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0))
+            DropSources.Kind.COX -> line("Raids", N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0))
+            else -> line("Kill Count", kc)
         }
-        var x = V.NAME_X
-        for (t in 0 until V.TAGS) {
-            val box = V.TAG_FIRST + t * 2
-            val tag = tags.getOrNull(t)
-            N108Ui.hidden(player, i, box, tag == null)
-            N108Ui.hidden(player, i, box + 1, tag == null)
-            if (tag == null) continue
-            val w = N108Ui.width(tag.first)
-            N108Ui.sprite(player, i, box, tag.first)
-            N108Ui.pos(player, i, box, x, V.TAGS_Y)
-            val design = mapOf("tag_wild" to "Wild 44", "tag_multi" to "Multi")[tag.first]
-            val textX = if (design != null) x + w - 5 - N108Ui.p11(world, design) else x + 5
-            N108Ui.pos(player, i, box + 1, textX, V.TAGS_Y)
-            N108Ui.text(player, i, box + 1, "<col=${tag.third}>${tag.second}</col>")
-            x += w + 3
+        return listOfNotNull(if (source.level > 0) line("Combat Level", "${source.level}") else null, count)
+    }
+
+    /** The Overview tab: where it is, what the player's bracket does here and what the chances stand for. */
+    fun overview(player: Player, source: DropSources.Source, place: DropViewerPlaces.Place?): List<String> {
+        fun line(label: String, value: String) = "$label: <col=ffffff>$value</col>"
+        val out = ArrayList<String>()
+        when (source.kind) {
+            DropSources.Kind.CHEST -> {
+                val active = DeadmanChestWorld.activeTimed()
+                out += if (active != null) line("Now at", QuestTab.placeLabel(player.world, active.name, 200))
+                else if (DeadmanChestWorld.ticksUntilTimed >= 0) line("Next in", DeadmanTabValues.duration((DeadmanChestWorld.ticksUntilTimed * 6L + 9) / 10))
+                else line("Appears", "every 30 min, random spot")
+            }
+            DropSources.Kind.BREACH -> out += line("Appears", if (place != null) "in the breach open now" else "in a Deadman breach")
+            DropSources.Kind.IMPLING_JAR -> out += line("Chances", "for the loot of one jar")
+            DropSources.Kind.TOA -> out += line("Chances", "solo Normal, ${N108Ui.number(DropSources.TOA_REFERENCE_POINTS)} points")
+            DropSources.Kind.COX -> out += line("Chances", "solo, ${N108Ui.number(DropSources.COX_REFERENCE_POINTS)} points")
+            DropSources.Kind.BARROWS -> out += line("Chances", "with all six brothers killed")
+            else -> {}
         }
-        // N314 (owner 2026-10-24): no place (a breach that is closed, an npc nobody spawned) = no button at all, not a grey one.
-        N108Ui.hidden(player, i, V.MAP, place == null)
-        N108Ui.hidden(player, i, V.MAP_TEXT, place == null)
-        N108Ui.text(player, i, V.MAP_TEXT, "Show on map")
-        // The player's own bracket only (owner), as gold text in the head (N279 design B5); no "Combat 138" (N284).
+        if (place != null) {
+            out += line("Wilderness", if (place.wilderness > 0) "level ${place.wilderness}" else "no")
+            out += line("Combat", if (place.multi) "multi-way" else "single-way")
+            out += line("Area", if (place.safe) "<col=0dc10d>safe</col>" else "<col=ff5a3c>dangerous</col>")
+        }
+        val guards = minionsOf(DropSources.all(player), source)
+        if (guards.isNotEmpty()) out += line("Bodyguards", guards.joinToString(", ") { it.name })
+        out += ""
         val (a, b, c) = bracketLine(player, source)
-        // N319 (owner 2026-10-24: "de skull naast your bracket staat beetje laag"): measured 2 px under the text - 2 px up.
-        N108Ui.pos(player, i, V.BRK_ICON, V.NAME_X, BRACKET_Y + 1)
-        N108Ui.text(player, i, V.BRK_A, a)
-        val bx = BRACKET_X + N108Ui.p11(world, a) + 4
-        N108Ui.pos(player, i, V.BRK_B, bx, BRACKET_Y)
-        N108Ui.text(player, i, V.BRK_B, b)
-        val cx = bx + N108Ui.b12(world, b) + 4
-        N108Ui.pos(player, i, V.BRK_C, cx, BRACKET_Y)
-        N108Ui.size(player, i, V.BRK_C, WINDOW_RIGHT - cx, 17)
-        N108Ui.text(player, i, V.BRK_C, c)
+        out += "$a: <col=ffffff>$b</col>"
+        out += "<col=ffffff>$c</col>"
+        return out
     }
 
-    /** "Show on map" starts at x 408: the star (12 wide) ends 3 px before it, 3 px after the name. */
-    private const val MAP_X = 408
-    /** The OSRS favourite star (sprites 1130 / 1131, 16 x 16 - N319: the drawn text star was "low quality"). */
-    const val STAR_W = 16
-
-    fun starX(world: gg.rsmod.game.model.World, shownName: String): Int = V.NAME_X + N108Ui.b12(world, shownName) + 3
-
-    /** The name as the head shows it: whole, or cut with "..." so name, star and the gaps fit before "Show on map". */
-    fun headName(world: gg.rsmod.game.model.World, name: String): String = N108Ui.fit(world, "b12_full", name, MAP_X - 3 - STAR_W - 3 - V.NAME_X)
-
-    /** The Always bar's first item x: after "Always:" (p11, 37 px) and 5 px. */
-    const val ALWAYS_X = 169 + 37 + 5
-
-    /**
-     * N310 / N319 (owner 2026-10-24 17:5x, A "inventory-grootte"): an item picture is the item's own 36 x 32 sprite, unscaled - as
-     * sharp as the inventory; the rows are 32 px for it.
-     */
-    const val PIC_W = V.ITEM_W
-    const val PIC_H = V.ITEM_H
-
-    /** An Always item's picture and the gap after it. */
-    const val ALWAYS_PIC = PIC_W + 2
-
-    /** N319 (owner: "centreer alles goed"): a row's texts sat 1 px above the middle of their 31 px cell (measured) - 1 px down. */
-    const val TEXT_DY = 1
-
-    /** A row name's text box: wider than any name the server lets through, so the client never breaks a line itself. */
-    const val NAME_BOX_W = 260
-
-    /** Two lines in a 32 px row or bar: the name 7 px up (its centre at 9), the smaller second line from 17 (its centre at 23). */
-    const val TWO_LINE_SHIFT = 7
-    const val SUB_Y = 17
-
-    /** The gap after an Always item's text. */
-    const val ALWAYS_GAP = 10
-
-    /** The bar's right edge: 3 px inside the table. */
-    const val ALWAYS_RIGHT = 489
-
-    /**
-     * The smaller second line under an Always item: its quantity when it is more than one ("5,000-25,000" coins of Nex, N319: the
-     * bar showed no amount) and its note (N307: "(250+ dmg, 1x per breach)").
-     */
-    fun alwaysNote(l: DropSources.Line): String? =
-        listOfNotNull(l.quantity.takeIf { it != "1" }?.let { qtyLabel(it) }, l.note?.let { "($it)" }).joinToString(" ").ifEmpty { null }
-
-    /** A quantity written out for a text line: "5000-25000" -> "5,000-25,000". */
-    fun qtyLabel(quantity: String): String =
-        quantity.replace(",", "").split('-').joinToString("-") { p -> p.trim().toIntOrNull()?.let { String.format(java.util.Locale.US, "%,d", it) } ?: p }
-
-    /** The width an Always item takes in the bar: picture, then the wider of its name (p12) and note (p11). */
-    fun alwaysWidth(world: gg.rsmod.game.model.World, l: DropSources.Line): Int =
-        ALWAYS_PIC + maxOf(N108Ui.textWidth(world, "p12_full", l.name), alwaysNote(l)?.let { N108Ui.p11(world, it) } ?: 0)
-
-    /** Whether all Always items fit the bar (at most [V.ALWAYS], inside the table); else they head the table as a group. */
-    fun alwaysInBar(world: gg.rsmod.game.model.World, always: List<DropSources.Line>): Boolean {
-        if (always.size > V.ALWAYS) return false
-        var x = ALWAYS_X
-        always.forEach { l -> x += alwaysWidth(world, l) + ALWAYS_GAP }
-        return x - ALWAYS_GAP <= ALWAYS_RIGHT
-    }
-
-    /** The bracket line's x (after the skull) and y, and the window's inner right edge. */
-    const val BRACKET_X = V.NAME_X + 16
-    const val BRACKET_Y = 86
-    const val WINDOW_RIGHT = 493
-
-    /** "Your bracket", the bracket ("111-138"), "·  5x on rare drops" (or "no boost here" where the bracket does not count). */
+    /** "Your bracket", the bracket ("111-138"), "5x on rare drops" (or "no boost here" where the bracket does not count). */
     fun bracketLine(player: Player, source: DropSources.Source): Triple<String, String, String> {
         val tier = AnnihilationTier.of(player)
         val boosted = source.kind in setOf(DropSources.Kind.NPC, DropSources.Kind.BREACH, DropSources.Kind.BARROWS)
         val rate = sourceRate(player, source).let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }
-        return Triple("Your bracket", tier.label, if (boosted) "·  ${rate}x on rare drops" else "·  no boost here")
+        return Triple("Your bracket", tier.label, if (boosted) "${rate}x on rare drops" else "No boost here")
     }
 
-    fun subLine(player: Player, source: DropSources.Source): String {
-        val kc = KillCounts.get(player, source.key)
-        val dot = " <col=9a9083>·</col> "
-        return when (source.kind) {
-            DropSources.Kind.CHEST -> {
-                val active = DeadmanChestWorld.activeTimed()
-                val opened = "${dot}Opened <col=ffffff>${N108Ui.number(kc)}</col>"
-                // N278: the place fits the line with "Opened N" (it ran out of the window): in full, its short form, or cut.
-                val room = SUB_WIDTH - N108Ui.p11(player.world, "Now at ") - N108Ui.p11(player.world, opened)
-                val where = if (active != null) "Now at <col=ffffff>${QuestTab.placeLabel(player.world, active.name, room)}</col>" else if (DeadmanChestWorld.ticksUntilTimed >= 0) "Next in <col=ffffff>${DeadmanTabValues.duration((DeadmanChestWorld.ticksUntilTimed * 6L + 9) / 10)}</col>" else "Every 30 min, random spot"
-                "$where$opened"
-            }
-            DropSources.Kind.BARROWS -> "All six brothers${dot}Chests <col=ffffff>${N108Ui.number(kc)}</col>"
-            DropSources.Kind.CLUE -> "Caskets opened <col=ffffff>${N108Ui.number(kc)}</col>"
-            DropSources.Kind.IMPLING_JAR -> "Loot from one jar"
-            // N462: the chances are those of one reference raid (DropSources.toaView); the count is the account's completions.
-            DropSources.Kind.TOA -> "Solo Normal, ${N108Ui.number(DropSources.TOA_REFERENCE_POINTS)} points${dot}Raids <col=ffffff>${N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0)}</col>"
-            // CoX: the chances of one reference raid (DropSources.coxView); the count is the account's completions.
-            DropSources.Kind.COX -> "Solo, ${N108Ui.number(DropSources.COX_REFERENCE_POINTS)} points${dot}Raids <col=ffffff>${N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0)}</col>"
-            else -> {
-                val level = if (source.level > 0) "<col=ffff00>Level ${source.level}</col>$dot" else ""
-                "${level}Kill count <col=ffffff>${N108Ui.number(kc)}</col>"
-            }
-        }
-    }
+    /** A quantity written out: "5000-25000" -> "5,000-25,000". */
+    fun qtyLabel(quantity: String): String =
+        quantity.replace(",", "").split('-').joinToString("-") { p -> p.trim().toIntOrNull()?.let { String.format(java.util.Locale.US, "%,d", it) } ?: p }
 
     // ------------------------------------------------------------------ the lines
 
@@ -553,7 +460,7 @@ object DropViewer {
 
     /**
      * N279 (owner 2026-10-24, design B5): the lines in their groups ([DropGroups]), each under its heading, the rarest first; every
-     * drop table is open, its lines indented right under it (owner: the Rare drop table always open).
+     * drop table is open, its lines indented right under it. What always drops stands on top.
      */
     fun rowsOf(player: Player, source: DropSources.Source, view: DropSources.View): List<Row> {
         val out = ArrayList<Row>()
@@ -561,8 +468,7 @@ object DropViewer {
             out += Row(line, level)
             if (line.tag == DropSources.Tag.TABLE) line.kids.sortedWith(DropGroups.RAREST_FIRST).forEach { add(it, level + 1) }
         }
-        // Always items that do not fit the bar head the table (the Wiki lists them first too).
-        if (view.always.isNotEmpty() && !alwaysInBar(player.world, view.always)) {
+        if (view.always.isNotEmpty()) {
             out += Row(null, 0, DropGroups.Group.ALWAYS.title)
             view.always.forEach { add(it, 0) }
         }
@@ -573,36 +479,20 @@ object DropViewer {
         return out
     }
 
-    /** The Wiki rarity cell behind "Your chance" (none for a chance of 0, e.g. a chest pet the player owns). */
-    fun cellSprite(p: Double): String? {
-        if (p <= 0.0) return null
-        if (p >= 0.9999) return "zj_c_always"
-        val d = 1.0 / p
-        return when {
-            d <= 25 -> "zj_c_common"
-            d < 100 -> "zj_c_uncommon"
-            d < 1000 -> "zj_c_rare"
-            else -> "zj_c_vrare"
-        }
+    /** Green what always drops, yellow 1/100 and rarer, grey no chance (a chest pet the player owns), else white. */
+    fun chanceColour(p: Double): Int = when {
+        p >= 0.9999 -> GREEN
+        p <= 0.0 -> GREY
+        p <= 0.0100001 -> YELLOW
+        else -> WHITE
     }
 
-    /** N308: the Normal column's lighter cell of the same Wiki band. */
-    fun normalCellSprite(p: Double): String? = cellSprite(p)?.replace("zj_c_", "zk_n_")
+    /** Where a row's name starts (one table deeper = 10 px more) and how much room it has before the amount. */
+    const val ROW_NAME_X = 33
+    const val INDENT = 10
 
-    /** The x of a row's name: the item column (one level in = 10 px more). */
-    fun nameX(level: Int): Int = V.COL_NAME + level * 10
-
-    /**
-     * The room for a row's name: to 3 px before the Qty column; a drop table's own row has no quantity (N312), so its name and its
-     * second line may use the Qty column too (to 3 px before Your chance).
-     */
-    fun nameRoom(level: Int, table: Boolean = false): Int = (if (table) V.COL_YOUR - 1 else V.COL_QTY - 1) - 3 - nameX(level)
-
-    /**
-     * N319 ("leesbaar"): a list name on one line when it fits, else on two lines broken between words ("Thermonuclear smoke" over
-     * "devil"); only what does not fit two lines is cut with "...".
-     */
-    fun listName(world: gg.rsmod.game.model.World, name: String, room: Int): String = wrapTwo(world, "p11_full", name, room).first
+    fun nameRoom(level: Int, amountWidth: Int = 0): Int =
+        DropViewerInterfaceTool.AMOUNT_RIGHT - (if (amountWidth > 0) amountWidth + 6 else 0) - ROW_NAME_X - level * INDENT
 
     /**
      * [text] in [font] on one line, else two lines broken between words - at the break that makes the two lines most even
@@ -633,34 +523,27 @@ object DropViewer {
         return "$first<br>$second" to (second != rest)
     }
 
-    /** A row's name as drawn: its text (lines joined with <br>) and font. */
-    class RowName(val text: String, val font: String, val cut: Boolean)
+    /** A row's name as drawn: its text (lines joined with <br>), font and amount. */
+    class RowText(val text: String, val font: String, val cut: Boolean, val amount: String)
 
-    /**
-     * N319 (owner 2026-10-24: "leesbaar"): a row's name in p12 on one line; a name too long for that ("Deadman emblem (tier 1)")
-     * in p11 on two lines, broken between words like the Wiki's table; only a name that does not fit two lines is cut with "...".
-     * A row with a second line of its own ([DropSources.Line.sub]) keeps its name on one line.
-     */
-    fun rowName(world: gg.rsmod.game.model.World, l: DropSources.Line, room: Int, hasSub: Boolean = false): RowName {
-        val plain = plainName(l.name) + (l.note?.let { " ($it)" } ?: "")
-        val coloured = plainName(l.name) + (l.note?.let { " <col=5e4e38>($it)</col>" } ?: "")
-        if (N108Ui.textWidth(world, "p12_full", plain) <= room) return RowName(coloured, "p12_full", false)
-        if (hasSub) return RowName(N108Ui.fit(world, "p12_full", plain, room), "p12_full", true)
-        val (text, cut) = wrapTwo(world, "p11_full", plain, room)
-        return RowName(text, "p11_full", cut)
+    /** The name in p12 on one line with the amount written out; else the amount in thousands; else the name smaller, then on two lines. */
+    fun rowText(world: World, l: DropSources.Line, level: Int): RowText {
+        val name = l.name + (l.note?.let { " ($it)" } ?: "")
+        val amounts = if (l.tag == DropSources.Tag.TABLE) listOf("") else listOf(qtyLabel(l.quantity), qtyText(world, l.quantity)).distinct()
+        fun room(amount: String) = nameRoom(level, if (amount.isEmpty()) 0 else N108Ui.textWidth(world, "p12_full", amount))
+        for (font in listOf("p12_full", "p11_full")) {
+            for (amount in amounts) if (N108Ui.textWidth(world, font, name) <= room(amount)) return RowText(name, font, false, amount)
+        }
+        for (amount in amounts) {
+            val (text, cut) = wrapTwo(world, "p11_full", name, room(amount))
+            if (!cut || amount == amounts.last()) return RowText(text, "p11_full", cut, amount)
+        }
+        error("a row has an amount")
     }
 
-    /** The name without a note's " (noted)" - N315 / OSRS Wiki: "(noted)" goes to the Qty column. */
-    fun plainName(name: String): String = name.removeSuffix(NOTED)
-
-    fun isNoted(name: String): Boolean = name.endsWith(NOTED)
-
-    private const val NOTED = " (noted)"
-
     /**
-     * N309 (owner 2026-10-24, A): the quantity as it fits the 46 px Qty column - whole while it fits (1 px clear of the column line), else every
-     * number of 1,000 and more in thousands ("9000-11000" -> "9K-11K"); when that is still too wide, a range in thousands carries
-     * the K once ("20500-21000" -> "20.5-21K"); a range that fits none of these takes two lines ("20.1K-" over "20.6K").
+     * N309 (owner 2026-10-24, A): the short quantity - whole while it is narrow, else every number of 1,000 and more in thousands
+     * ("9000-11000" -> "9K-11K"); a range that is still wide carries the K once ("20500-21000" -> "20.5-21K").
      */
     fun qtyText(world: gg.rsmod.game.model.World, quantity: String): String {
         val q = quantity.replace(",", "")
@@ -675,161 +558,60 @@ object DropViewer {
             val shared = numbers.joinToString("-") { k(it!!) } + "K"
             if (N108Ui.p11(world, shared) <= QTY_ROOM) return shared
         }
-        return if (ks.size == 2) "${ks[0]}-<br>${ks[1]}" else each
+        return each
     }
 
-    /** The Qty text's room: the 47 px between the column lines, 1 px clear of the right one. */
-    const val QTY_ROOM = V.QTY_W - 1
+    const val QTY_ROOM = 46
 
-    /** The Qty cell as drawn: the quantity, "(noted)" under it (N315); a two-line quantity of a note carries "(n)" on its 2nd line. */
-    fun qtyCell(world: gg.rsmod.game.model.World, l: DropSources.Line): String {
-        val q = qtyText(world, l.quantity)
-        if (!isNoted(l.name)) return q
-        return if ("<br>" in q) "$q <col=5e4e38>(n)</col>" else "$q<br><col=5e4e38>(noted)</col>"
-    }
-
-    /** The height of [rows] in the table (headings [V.HEAD_H], lines [V.ROW_H]). */
-    fun height(rows: List<Row>): Int = rows.sumOf { if (it.line == null) V.HEAD_H else V.ROW_H }
+    /** The mouse-over text of a row: a cut name in full, a drop table's explanation, the normal chance. */
+    fun tipOf(l: DropSources.Line, text: RowText): List<String> =
+        listOfNotNull(
+            if (text.cut) l.name + (l.note?.let { " ($it)" } ?: "") else null,
+            l.sub,
+            "Normal chance: ${N108Ui.chance(l.normal)}",
+        )
 
     private fun drawRows(player: Player, source: DropSources.Source) {
         val world = player.world
-        val i = INTERFACE
-        val view = DropSources.view(player, source, sourceRate(player, source))
-        // Always bar (p12 names on the parchment, the items in their own size, a note on a smaller second line - N307); when they
-        // do not all fit, the bar points to the table's Always group.
-        var x = ALWAYS_X
-        val inBar = alwaysInBar(world, view.always)
-        val barY = V.ALWAYS_Y
-        for (a in 0 until V.ALWAYS) {
-            val base = V.ALWAYS_FIRST + a * 3
-            val line = if (inBar) view.always.getOrNull(a) else null
-            val empty = a == 0 && (view.always.isEmpty() || !inBar)
-            val note = line?.let { alwaysNote(it) }
-            N108Ui.hidden(player, i, base, line == null)
-            N108Ui.hidden(player, i, base + 1, line == null && !empty)
-            N108Ui.hidden(player, i, base + 2, note == null)
-            if (line == null) {
-                if (empty) {
-                    N108Ui.pos(player, i, base + 1, x, barY)
-                    N108Ui.size(player, i, base + 1, ALWAYS_RIGHT - x, V.ALWAYS_H)
-                    N108Ui.text(player, i, base + 1, if (view.always.isEmpty()) "<col=5e4e38>nothing</col>" else "${view.always.size} items<col=5e4e38> - listed below</col>")
-                }
-                continue
-            }
-            N108Ui.item(player, i, base, DropSources.picture(world, line.item), DropSources.pictureAmount(line.quantity))
-            N108Ui.size(player, i, base, PIC_W, PIC_H)
-            N108Ui.pos(player, i, base, x, barY + (V.ALWAYS_H - PIC_H) / 2)
-            // The text boxes take the measured width (the cache boxes are narrower than "Archaic emblem (tier 5)"), so nothing wraps.
-            N108Ui.pos(player, i, base + 1, x + ALWAYS_PIC, if (note != null) barY - TWO_LINE_SHIFT else barY)
-            N108Ui.size(player, i, base + 1, N108Ui.textWidth(world, "p12_full", line.name) + 4, V.ALWAYS_H)
-            N108Ui.text(player, i, base + 1, line.name)
-            if (note != null) {
-                N108Ui.pos(player, i, base + 2, x + ALWAYS_PIC, barY + SUB_Y)
-                N108Ui.size(player, i, base + 2, N108Ui.p11(world, note) + 4, 12)
-                N108Ui.text(player, i, base + 2, note)
-            }
-            x += alwaysWidth(world, line) + ALWAYS_GAP
-        }
-        val rows = rowsOf(player, source, view)
+        val T = DropViewerInterfaceTool
+        val rows = rowsOf(player, source, DropSources.view(player, source, sourceRate(player, source)))
         val picked = player.attr[PICKED_ITEM]
-        val fonts = ArrayList<Pair<Int, String>>()
+        player.runClientScript(T.ROWS_START)
+        val p11 = N108Ui.fontId(world, "p11_full")
+        val p12 = N108Ui.fontId(world, "p12_full")
+        var child = 0
         var y = 0
-        for (r in 0 until V.ROW_SLOTS) {
-            val base = V.row(r)
-            val pic = V.item(r)
-            val row = rows.getOrNull(r)
-            if (row == null) {
-                for (c in 0 until V.ROW_STRIDE) N108Ui.hidden(player, i, base + c, true)
-                N108Ui.hidden(player, i, pic, true)
-                continue
-            }
+        var stripe = 0
+        for (row in rows) {
             val l = row.line
             if (l == null) {
-                // A group heading: bold black text on the light band.
-                N108Ui.sprite(player, i, base + V.R_BG, "zj_ghd")
-                N108Ui.pos(player, i, base + V.R_BG, 0, y)
-                N108Ui.hidden(player, i, base + V.R_BG, false)
-                for (c in listOf(V.R_CELL, V.R_NCELL, V.R_SUB, V.R_QTY, V.R_YOUR, V.R_NORMAL)) N108Ui.hidden(player, i, base + c, true)
-                N108Ui.hidden(player, i, pic, true)
-                N108Ui.pos(player, i, base + V.R_NAME, 5, y + (V.HEAD_H - V.ROW_H) / 2)
-                // The name box takes a row name's width when that row used it: a heading gets the whole row back (never wraps).
-                N108Ui.size(player, i, base + V.R_NAME, V.ROWS_W - 10, V.ROW_H)
-                N108Ui.text(player, i, base + V.R_NAME, "<col=000000>${row.header}</col>")
-                fonts += (base + V.R_NAME) to "b12_full"
-                N108Ui.hidden(player, i, base + V.R_NAME, false)
-                y += V.HEAD_H
+                player.runClientScript(T.HEADING, child, y, row.header.orEmpty())
+                child += T.HEADING_STRIDE
+                y += T.HEADING_H
+                stripe = 0
                 continue
             }
-            val hl = picked != null && l.item == picked && l.tag != DropSources.Tag.TABLE
-            val bg = when {
-                hl -> "dv_row_hl"
-                row.level >= 2 -> "dv_row_kid2"
-                row.level == 1 -> "dv_row_kid"
-                else -> "dv_row_even"
-            }
-            N108Ui.sprite(player, i, base + V.R_BG, bg)
-            N108Ui.pos(player, i, base + V.R_BG, 0, y)
-            N108Ui.hidden(player, i, base + V.R_BG, false)
-            // N310 / N319: the item's own 36 x 32 sprite, unscaled, centred on the row (drawn over every row, V.ITEM_FIRST).
-            N108Ui.item(player, i, pic, DropSources.picture(world, l.item), DropSources.pictureAmount(l.quantity))
-            N108Ui.size(player, i, pic, PIC_W, PIC_H)
-            N108Ui.pos(player, i, pic, 0, y + (V.ROW_H - PIC_H) / 2)
-            N108Ui.hidden(player, i, pic, l.item < 0)
-            // The name (p12) never runs into the Qty column; "(noted)" goes to the Qty column like the OSRS Wiki (N315); N317 no tick.
-            val table = l.tag == DropSources.Tag.TABLE
-            val x0 = nameX(row.level)
-            val room = nameRoom(row.level, table)
-            val sub = l.sub?.let { N108Ui.fit(world, "p11_full", it, room) }
-            val shown = rowName(world, l, room, sub != null)
-            N108Ui.pos(player, i, base + V.R_NAME, x0, (if (sub != null) y - TWO_LINE_SHIFT else y) + TEXT_DY)
-            // The client breaks a line by the box's ORIGINAL font (p12 in the cache), also when it draws another one (p11 via the font
-            // hook): a box as wide as the room broke "Deadman emblem (tier 1)" again. The server breaks the lines (<br>); the box never.
-            N108Ui.size(player, i, base + V.R_NAME, NAME_BOX_W, V.ROW_H)
-            N108Ui.text(player, i, base + V.R_NAME, "<col=4a2508>${shown.text}</col>")
-            fonts += (base + V.R_NAME) to shown.font
-            N108Ui.hidden(player, i, base + V.R_NAME, false)
-            // N312: a drop table's explanation on a smaller second line.
-            N108Ui.hidden(player, i, base + V.R_SUB, sub == null)
-            if (sub != null) {
-                N108Ui.pos(player, i, base + V.R_SUB, x0, y + SUB_Y + TEXT_DY)
-                N108Ui.text(player, i, base + V.R_SUB, sub)
-                fonts += (base + V.R_SUB) to "p11_full"
-            }
-            // N309: the quantity in the 46 px column (thousands as K where the whole number does not fit), "(noted)" under it; a drop
-            // table's own row has none (it is one pick of the table).
-            N108Ui.hidden(player, i, base + V.R_QTY, table)
-            if (!table) {
-                N108Ui.pos(player, i, base + V.R_QTY, V.COL_QTY, y + TEXT_DY)
-                N108Ui.text(player, i, base + V.R_QTY, qtyCell(world, l))
-            }
-            val cell = cellSprite(l.your)
-            N108Ui.hidden(player, i, base + V.R_CELL, cell == null)
-            if (cell != null) {
-                N108Ui.sprite(player, i, base + V.R_CELL, cell)
-                N108Ui.pos(player, i, base + V.R_CELL, V.COL_YOUR, y + 1)
-            }
-            N108Ui.pos(player, i, base + V.R_YOUR, V.COL_YOUR, y + TEXT_DY)
-            N108Ui.text(player, i, base + V.R_YOUR, if (cell == null) "<col=5e4e38>${N108Ui.chance(l.your)}</col>" else N108Ui.chance(l.your))
-            N108Ui.hidden(player, i, base + V.R_YOUR, false)
-            // Normal always filled in, on the same Wiki band in a lighter tint (N308).
-            val ncell = normalCellSprite(l.normal)
-            N108Ui.hidden(player, i, base + V.R_NCELL, ncell == null)
-            if (ncell != null) {
-                N108Ui.sprite(player, i, base + V.R_NCELL, ncell)
-                N108Ui.pos(player, i, base + V.R_NCELL, V.COL_NORMAL, y + 1)
-            }
-            N108Ui.pos(player, i, base + V.R_NORMAL, V.COL_NORMAL, y + TEXT_DY)
-            N108Ui.text(player, i, base + V.R_NORMAL, "<col=3a2c1c>${N108Ui.chance(l.normal)}</col>")
-            N108Ui.hidden(player, i, base + V.R_NORMAL, false)
-            y += V.ROW_H
+            val text = rowText(world, l, row.level)
+            val tip = tipOf(l, text)
+            val found = picked != null && l.item == picked && l.tag != DropSources.Tag.TABLE
+            // Transparency of the white stripe: 242 = 5 %; the item the player searched for stands out.
+            val shade = if (found) 200 else if (stripe % 2 == 1) 242 else 255
+            player.runClientScript(
+                T.ROW, child, y, shade, DropSources.picture(world, l.item), row.level * INDENT,
+                if (text.font == "p11_full") p11 else p12, 11, chanceColour(l.your),
+                tip.maxOf { N108Ui.textWidth(world, "p12_full", it) } + 12, tip.size * 14 + 6, maxOf(DropSources.pictureAmount(l.quantity), 1),
+                text.text, text.amount, N108Ui.chance(l.your), tip.joinToString("<br>"),
+            )
+            child += T.ROW_STRIDE
+            y += T.ROW_H
+            stripe++
         }
-        N108Ui.fonts(player, i, fonts)
-        N108Ui.hidden(player, i, V.EMPTY, rows.isNotEmpty())
-        if (rows.isEmpty()) N108Ui.text(player, i, V.EMPTY, if (view.always.isEmpty()) "${source.name} drops nothing." else "Only the Always items.")
-        scroll(player, V.ROWS, V.ROWS_SCROLLBAR, maxOf(y, V.ROWS_H))
+        player.runClientScript(T.ROWS_END, y)
+        player.attr[NO_DROPS] = rows.isEmpty()
+        if (rows.isEmpty()) N108Ui.text(player, INTERFACE, id("EMPTY"), "${source.name} drops nothing.")
     }
 
-    // ------------------------------------------------------------------ search, favourite, map
+    // ------------------------------------------------------------------ search, map, log
 
     /** `::uisearch <text>` from the window's text field (client RspsUi). */
     fun search(player: Player, text: String) {
@@ -837,27 +619,28 @@ object DropViewer {
         val q = text.take(30)
         if (q == (player.attr[QUERY] ?: "")) return
         player.attr[QUERY] = q
-        player.attr.remove(PICKED_ITEM)
         val start = System.nanoTime()
-        drawList(player)
+        drawCards(player, player.attr[CATEGORY] ?: Category.BOSSES)
         val ms = (System.nanoTime() - start) / 1_000_000
         if (ms > 50) gg.rsmod.game.Server.logger.info("Drop Viewer search '{}' took {} ms.", q, ms)
-        DropSources.byKey(player, player.attr[SELECTED])?.let { drawRows(player, it) }
-    }
-
-    fun toggleFavourite(player: Player) {
-        val key = player.attr[SELECTED] ?: return
-        val favs = favourites(player).toMutableList()
-        if (!favs.remove(key)) favs += key
-        player.attr[FAVOURITES] = favs.joinToString(";")
-        DropSources.byKey(player, key)?.let { drawHead(player, it) }
-        drawList(player)
     }
 
     fun showOnMap(player: Player) {
         val source = DropSources.byKey(player, player.attr[SELECTED]) ?: return
         val place = DropViewerPlaces.of(player.world, source) ?: return
-        WorldMapPoint.open(player, place.tile)
+        WorldMapPoint.open(player, place.tile, zoom = true)
+    }
+
+    fun openLog(player: Player) {
+        val key = player.attr[SELECTED] ?: return
+        val page = CollectionLogPages.pagesFor(player, key).firstOrNull() ?: return
+        CollectionLogUi.open(player, page.key)
+    }
+
+    /** The OSRS Wiki page in the player's own browser (client RspsUi `wiki`). */
+    fun openWiki(player: Player) {
+        val source = DropSources.byKey(player, player.attr[SELECTED]) ?: return
+        if (hasWiki(source)) N108Ui.wiki(player, source.name)
     }
 
     fun itemName(player: Player, id: Int): String = player.world.definitions.getNullable(ItemDef::class.java, id)?.name ?: ""

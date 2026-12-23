@@ -1,7 +1,6 @@
 package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.game.tools.importer.N108InterfaceImportTool.V
 import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestLoot
 import gg.rsmod.plugins.content.skills.summoning.Pets
 
@@ -14,22 +13,18 @@ import gg.rsmod.plugins.content.skills.summoning.Pets
  * not read and the Qty column was never measured): it checks what the PLAYER sees, column by column -
  *  - a name, a model, every line once in exactly one non-empty group in the design's order (Extra rolls under Pets, N304);
  *  - inside a group AND inside every drop table: the rarest first on YOUR chance (N315), charms in their fixed order;
- *  - every drop table open right under its line, the rows fit the table's slots;
- *  - every column measured in its own font: the name (cut names are counted and listed), the second line, the quantity (46 px,
- *    "(noted)" on its own line - N309), Your chance (b12) and Normal (p11) inside their cells;
- *  - the head: name + star left of "Show on map", the line under the name and the bracket line inside the window; the Always bar
- *    (pictures in their own size, a note on its second line - N307) inside the table; the list names;
+ *  - every drop table open right under its line, what always drops on top;
+ *  - v7 (owner 23-12): every column measured in its own font - the name with its amount left of the chance, the chance in its column (cut
+ *    names are counted and listed; the mouse-over shows them whole), the mouse-over text inside the window, the card names;
  *  - the pets (N306 / N313 / N316): a pet line is the roll's own chance (OSRS x the bracket, Normal = OSRS), the chest has no pet
  *    whose boss exists here, a breach monster shows only its own pet.
  */
 object DropViewerAudit {
     const val REPORT = "logs/dropviewer-audit.txt"
 
-    /** "Show on map" starts at x 408; the star (DropViewer.STAR_W wide) + 3 px must end before it. */
-    private const val STAR_LIMIT = 408 - 3 - DropViewer.STAR_W
-
-    /** The room a text has inside its cell: the cell minus 1 px each side. */
-    private const val PAD = 2
+    /** The chance's column, and the widest mouse-over text the window holds. */
+    private const val CHANCE_W = 64
+    private const val TIP_W = 456
 
     fun run(player: Player): Pair<List<String>, List<String>> {
         val world = player.world
@@ -40,7 +35,6 @@ object DropViewerAudit {
         val rate = DropViewer.rate(player)
         val bossPets = Pets.infos.values.filter { it.dropOnly }.mapNotNull { Pets.baseItem(it.pet) }.toSet()
         var lineCount = 0
-        val minionKeys = sources.flatMap { DropViewer.minionsOf(sources, it) }.map { it.key }.toSet()
         for (s in sources) {
             fun bad(what: String) {
                 problems += "${s.name} (${s.key}): $what"
@@ -48,14 +42,10 @@ object DropViewerAudit {
             if (s.name.isBlank()) bad("no name")
             if (s.kind != DropSources.Kind.CHEST && s.modelNpc <= 0 && s.modelItem < 0) bad("no model")
             if (s.kind == DropSources.Kind.CHEST && DropViewer.chestModel(player) < 0) bad("no chest model")
-            val starX = DropViewer.starX(world, DropViewer.headName(world, s.name))
-            if (starX > STAR_LIMIT) bad("name + star reach Show on map (star at $starX)")
-            // The list name (p11, 100 px; a bodyguard under its general 10 px in, N311).
-            val listRoom = if (s.key in minionKeys) 90 else 100
-            if (DropViewer.wrapTwo(world, "p11_full", s.name, listRoom).second) cuts += "list: ${s.name} (${N108Ui.p11(world, s.name)} px)"
+            val card = DropViewer.cardName(world, s.name).first
+            if (card != s.name) cuts += "card: ${s.name}"
             val view = DropSources.view(player, s)
             val rows = DropViewer.rowsOf(player, s, view)
-            if (rows.size > V.ROW_SLOTS) bad("${rows.size} rows, the table has ${V.ROW_SLOTS}")
             // Every top-level line shows once, under a heading, and no heading is empty.
             val shown = rows.filter { r -> r.line != null && r.level == 0 && view.always.none { it === r.line } }.map { it.line!!.key }
             if (shown.sorted() != view.lines.map { it.key }.sorted()) bad("lines missing or doubled: ${view.lines.size} lines, ${shown.size} shown")
@@ -83,21 +73,14 @@ object DropViewerAudit {
             for (r in rows) {
                 val l = r.line ?: continue
                 lineCount++
-                val table = l.tag == DropSources.Tag.TABLE
-                val full = DropViewer.plainName(l.name) + (l.note?.let { " ($it)" } ?: "")
-                if (DropViewer.rowName(world, l, DropViewer.nameRoom(r.level, table), l.sub != null).cut) cuts += "${s.name}: $full"
-                l.sub?.let { if (N108Ui.p11(world, it) > DropViewer.nameRoom(r.level, table)) bad("second line of ${l.name} does not fit: $it") }
-                if (!table) {
-                    val qty = DropViewer.qtyCell(world, l)
-                    qty.split("<br>").forEach { part ->
-                        if (N108Ui.p11(world, part) > DropViewer.QTY_ROOM) bad("Qty '$part' of ${l.name} is wider than the column (${N108Ui.p11(world, part)} px)")
-                    }
-                    if (qty.split("<br>").size > 2) bad("Qty of ${l.name} takes more than two lines")
+                val text = DropViewer.rowText(world, l, r.level)
+                if (text.cut) cuts += "${s.name}: ${l.name}"
+                val amount = if (text.amount.isEmpty()) 0 else N108Ui.textWidth(world, "p12_full", text.amount)
+                text.text.split("<br>").forEach { part ->
+                    if (N108Ui.textWidth(world, text.font, part) > DropViewer.nameRoom(r.level, amount)) bad("'$part' of ${l.name} runs into its amount")
                 }
-                val your = N108Ui.chance(l.your)
-                if (N108Ui.b12(world, your) > V.YOUR_W - PAD) bad("Your chance '$your' of ${l.name} is wider than its cell (${N108Ui.b12(world, your)} px)")
-                val normal = N108Ui.chance(l.normal)
-                if (N108Ui.p11(world, normal) > V.NORMAL_W - PAD) bad("Normal '$normal' of ${l.name} is wider than its cell (${N108Ui.p11(world, normal)} px)")
+                for (p in listOf(l.your, l.normal)) if (N108Ui.textWidth(world, "p12_full", N108Ui.chance(p)) > CHANCE_W) bad("chance ${N108Ui.chance(p)} of ${l.name} is wider than its column")
+                DropViewer.tipOf(l, text).forEach { if (N108Ui.textWidth(world, "p12_full", it) > TIP_W) bad("mouse-over of ${l.name} is wider than the window: $it") }
             }
             // The pets: the roll's own chance; the chest without a boss's pet; a breach monster only its own pet.
             for (r in rows) {
@@ -121,32 +104,20 @@ object DropViewerAudit {
             if (s.kind == DropSources.Kind.BREACH) {
                 view.lines.filter { it.tag == DropSources.Tag.TABLE }.flatMap { it.kids }.filter { Pets.isPetItem(it.item) }.forEach { bad("a chest pet in the breach: ${it.name}") }
             }
-            // Head widths.
-            val sub = N108Ui.p11(world, subPlain(player, s))
-            if (V.NAME_X + sub > DropViewer.WINDOW_RIGHT) bad("the line under the name runs out of the window ($sub px)")
-            val (a, b, c) = DropViewer.bracketLine(player, s)
-            val end = DropViewer.BRACKET_X + N108Ui.p11(world, a) + 4 + N108Ui.b12(world, b) + 4 + N108Ui.p11(world, c)
-            if (end > DropViewer.WINDOW_RIGHT) bad("the bracket line runs out of the window ($end)")
-            // The Always items: all in the bar, or all at the head of the table; an item with a note stays in the bar (N307).
-            if (!DropViewer.alwaysInBar(world, view.always)) {
-                val listed = rows.count { r -> r.line != null && r.level == 0 && view.always.any { it === r.line } }
-                if (listed != view.always.size) bad("${view.always.size} Always items, $listed in the table")
-                if (view.always.any { it.note != null }) bad("an Always item with a note does not fit the bar: ${view.always.map { it.name }}")
-            }
+            // The Always items head the table (v7).
+            val listed = rows.count { r -> r.line != null && r.level == 0 && view.always.any { it === r.line } }
+            if (listed != view.always.size) bad("${view.always.size} Always items, $listed in the table")
             // The dump: what the player sees, line by line.
             dump += ""
             dump += "== ${s.name} [${s.group.title} / ${s.kind}] level ${s.level} key ${s.key} npcs ${s.npcs.take(6).joinToString(",")}${if (s.npcs.size > 6) ",..." else ""}"
-            dump += "   Always: " + (view.always.joinToString(", ") { "${it.name} x${it.quantity}" + (DropViewer.alwaysNote(it)?.let { n -> " $n" } ?: "") }.ifEmpty { "nothing" })
             for (r in rows) {
                 val l = r.line
                 if (l == null) {
                     dump += "   -- ${r.header}"
                     continue
                 }
-                val table = l.tag == DropSources.Tag.TABLE
-                val name = DropViewer.rowName(world, l, DropViewer.nameRoom(r.level, table), l.sub != null).text.replace("<br>", " / ").replace(Regex("<[^>]*>"), "")
-                val qty = if (table) "" else DropViewer.qtyCell(world, l).replace("<br>", " ").replace(Regex("<[^>]*>"), "")
-                dump += "   " + "    ".repeat(r.level + 1) + "$name${l.sub?.let { " / $it" } ?: ""} | $qty | ${N108Ui.chance(l.your)} | ${N108Ui.chance(l.normal)}"
+                val text = DropViewer.rowText(world, l, r.level)
+                dump += "   " + "    ".repeat(r.level + 1) + "${text.text.replace("<br>", " / ")}${l.sub?.let { " / $it" } ?: ""} | ${text.amount} | ${N108Ui.chance(l.your)} | ${N108Ui.chance(l.normal)}"
             }
         }
         val header = listOf(
@@ -154,8 +125,6 @@ object DropViewerAudit {
         )
         return (header + problems.map { "PROBLEM $it" } + cuts.map { "CUT $it" }) to dump
     }
-
-    private fun subPlain(player: Player, s: DropSources.Source): String = Regex("<[^>]*>").replace(DropViewer.subLine(player, s), "")
 
     fun write(player: Player): List<String> {
         val (head, dump) = run(player)

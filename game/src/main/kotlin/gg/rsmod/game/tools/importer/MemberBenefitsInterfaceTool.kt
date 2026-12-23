@@ -27,7 +27,7 @@ import javax.imageio.ImageIO
  * transaction; a re-run with everything in place writes nothing).
  */
 object MemberBenefitsInterfaceTool {
-    const val INTERFACE_ID = 1291
+    const val INTERFACE_ID = 1293
     const val REWARDS = 5
 
     /** New sprites: the OSRS ones this window needs that no earlier import brought, and our two empty pictures. */

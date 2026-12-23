@@ -251,11 +251,13 @@ class DropViewerTests {
         // The kids too: rarest first (on Your chance, N315).
         val kids = rows.drop(at + 1).takeWhile { it.level > 0 }.filter { it.level == 1 }.map { 1.0 / it.line!!.your }
         assertEquals(kids.sortedDescending(), kids, "rarest first")
-        assertTrue(DropViewer.rowsOf(account.player, source(), view).size <= gg.rsmod.game.tools.importer.N108InterfaceImportTool.V.ROW_SLOTS)
+        // v7: what always drops stands on top of the table.
+        assertEquals("Always", rows.first().header)
+        assertEquals(Items.DRAGON_BONES, rows[1].line?.item)
     }
 
     @Test
-    fun `N309 N315 N317 N308 - Qty fits 46 px with thousands as K, (noted) leaves the name, no tick, Normal on a lighter band`() {
+    fun `v7 - a row shows name, amount and your chance side by side, a long one smaller, the normal chance in the mouse-over, no tick`() {
         val account = Account()
         val world = account.world
         val lib = CacheLibrary(CACHE_PATH)
@@ -266,24 +268,29 @@ class DropViewerTests {
         assertEquals("20.5-21K", DropViewer.qtyText(world, "20500-21000"))
         assertEquals("150-250", DropViewer.qtyText(world, "150-250"), "a quantity that fits stays whole")
         assertEquals("1", DropViewer.qtyText(world, "1"))
-        for (q in listOf("9000-11000", "15000-20000", "20500-21000", "19500-20000", "100-507", "150-250")) {
-            assertTrue(N108Ui.p11(world, DropViewer.qtyText(world, q)) <= gg.rsmod.game.tools.importer.N108InterfaceImportTool.V.QTY_W - 1, "$q -> ${DropViewer.qtyText(world, q)} ${N108Ui.p11(world, DropViewer.qtyText(world, q))} px; digits ${(0..9).map { N108Ui.p11(world, "$it") }} dash ${N108Ui.p11(world, "-")} K ${N108Ui.p11(world, "K")} dot ${N108Ui.p11(world, ".")} noted ${N108Ui.p11(world, "(noted)")}")
+        // The approved picture (23-12): amounts written out where they fit, the name never in the amount, notes stay named.
+        fun row(name: String, q: String, sub: String? = null) = DropSources.Line("t", Items.BONES, name, q, 1.0 / 76, 1.0 / 381, sub = sub)
+        val chest = DropViewer.rowText(world, row("Bandos chestplate", "1"), 0)
+        assertEquals(listOf("Bandos chestplate", "p12_full", "1"), listOf(chest.text, chest.font, chest.amount))
+        assertEquals("20,000-20,500", DropViewer.rowText(world, row("Coins", "20000-20500"), 0).amount)
+        for ((name, q) in listOf("Super restore (4) (noted)" to "3", "Thermonuclear smoke devil essence" to "20500-21000", "Grimy dwarf weed (noted)" to "9000-11000")) {
+            for (level in 0..2) {
+                val t = DropViewer.rowText(world, row(name, q), level)
+                val room = DropViewer.nameRoom(level, N108Ui.textWidth(world, "p12_full", t.amount))
+                t.text.split("<br>").forEach { assertTrue(N108Ui.textWidth(world, t.font, it) <= room, "$name $q level $level: '$it' in $room px") }
+            }
         }
-        // "(noted)" moves to the Qty column (OSRS Wiki): the name is the plain item name.
-        assertEquals("Ranging potion (4)", DropViewer.plainName("Ranging potion (4) (noted)"))
-        assertTrue(DropViewer.isNoted("Ranging potion (4) (noted)") && !DropViewer.isNoted("Ranging potion (4)"))
+        assertEquals(listOf("Normal chance: 1/381"), DropViewer.tipOf(row("Bones", "1"), DropViewer.rowText(world, row("Bones", "1"), 0)))
+        assertEquals(listOf(0x0dc10d, 0xffff00, 0xffff00, 0xffffff), listOf(1.0, 1.0 / 381, 1.0 / 100, 1.0 / 16).map { DropViewer.chanceColour(it) })
+        assertEquals(listOf("b12_full", "p11_full"), listOf("Bork", "Thermonuclear smoke devil").map { DropViewer.cardName(world, it).second })
         // N317: the Drop Viewer has no "already got it" tick (only the Collection Log shows what the player has).
         val viewer = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/DropViewer.kt").readText()
         assertFalse("\"ok\"" in viewer || "logItems" in viewer, "no tick in the rows")
-        // N308: the Normal column has the same Wiki band in its lighter tint.
-        assertEquals("zk_n_vrare", DropViewer.normalCellSprite(1.0 / 5000))
-        assertEquals("zk_n_rare", DropViewer.normalCellSprite(1.0 / 200))
-        assertEquals("zk_n_common", DropViewer.normalCellSprite(1.0 / 4))
         lib.close()
     }
 
     @Test
-    fun `N307 N312 N311 - the breach emblem says once per breach on its own line in the bar, Chest reward explains itself, bodyguards under their general`() {
+    fun `N307 N312 N311 - the breach emblem says once per breach, Chest reward explains itself, a general knows its bodyguards, every photo is a boss`() {
         val account = Account()
         val lib = CacheLibrary(CACHE_PATH)
         every { account.world.filestore } returns lib
@@ -292,14 +299,17 @@ class DropViewerTests {
             val breach = DropSources.all(account.player).first { it.kind == DropSources.Kind.BREACH }
             val view = DropSources.view(account.player, breach, 5.0)
             val archaic = view.always.single()
-            assertEquals("(250+ dmg, 1x per breach)", DropViewer.alwaysNote(archaic))
-            assertTrue(DropViewer.alwaysInBar(account.world, view.always), "the emblem stays in the Always bar")
+            assertEquals("250+ dmg, 1x per breach", archaic.note)
             val chest = view.lines.single { it.key == "chest" }
             assertEquals("Chest reward", chest.name)
             assertEquals("1 item from the Deadman's Chest", chest.sub)
-            assertTrue(N108Ui.p11(account.world, chest.sub!!) <= DropViewer.nameRoom(0, table = true), "the second line fits")
+            assertTrue("1 item from the Deadman's Chest" in DropViewer.tipOf(chest, DropViewer.rowText(account.world, chest, 0)))
             // N311: each God Wars general's three bodyguards (the ones the server spawns with him), with their own entries.
             val all = DropSources.all(account.player)
+            val used = all.mapNotNull { DropViewer.photoOf(it) }.toSet()
+            // Maledictus only has an entry once the revenants' own plugin has registered the table (not in this test).
+            val later = setOf("revenant maledictus")
+            assertEquals(emptyList(), gg.rsmod.game.tools.importer.DropViewerInterfaceTool.PHOTOS.filter { it.value !in used && it.key !in later }.keys.toList(), "a photo without an entry")
             for (general in listOf("General Graardor", "Commander Zilyana", "Kree'arra", "K'ril Tsutsaroth")) {
                 val boss = all.firstOrNull { it.name == general && it.group == DropSources.Group.BOSSES } ?: continue
                 val minions = DropViewer.minionsOf(all, boss)
@@ -309,6 +319,43 @@ class DropViewerTests {
             DropSources.reset()
             lib.close()
         }
+    }
+
+    @Test
+    fun `v7 - the cards of a list, a click on any piece of a card is that card, a search finds names and who drops an item`() {
+        val account = Account()
+        val lib = CacheLibrary(CACHE_PATH)
+        every { account.world.filestore } returns lib
+        DropSources.reset()
+        try {
+            val player = account.player
+            val bosses = DropViewer.buildCards(player, DropViewer.Category.BOSSES, "")
+            assertEquals(bosses.map { it.source.name.lowercase() }.sorted(), bosses.map { it.source.name.lowercase() })
+            val graardor = bosses.first { it.source.name == "General Graardor" }
+            assertEquals("0/${graardor.total}", graardor.count)
+            assertTrue(graardor.total > 0 && graardor.level.startsWith("Level: "))
+            assertEquals("Deadman's Chest", DropViewer.buildCards(player, DropViewer.Category.DEADMAN, "").first().source.name)
+            val found = DropViewer.buildCards(player, DropViewer.Category.CLUES, "graardor")
+            assertTrue(found.isNotEmpty() && found.all { "graardor" in it.source.name.lowercase() })
+            val item = DropSources.itemChances(DropSources.view(player, graardor.source, 1.0)).keys.first { DropSources.itemName(account.world, it).length >= 6 }
+            val word = DropSources.itemName(account.world, item)
+            val droppers = DropViewer.buildCards(player, DropViewer.Category.BOSSES, word)
+            assertTrue(droppers.any { it.item == item && it.count.isNotBlank() }, "$word: ${droppers.map { it.source.name }}")
+            assertEquals(3 * 93, DropViewer.contentHeight(7))
+        } finally {
+            DropSources.reset()
+            lib.close()
+        }
+    }
+
+    @Test
+    fun `v7 - the window's components are in order and every script it names exists`() {
+        val tool = gg.rsmod.game.tools.importer.DropViewerInterfaceTool
+        val layout = tool.layout(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(1, 2, 3, 4)) { 1 }
+        val scripts = tool.scripts(layout, gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(1, 2, 3, 4))
+        assertEquals((5471..5481).toSet(), scripts.keys)
+        for (name in listOf("CLOSE", "BURGER", "LOG", "MAP", "WIKI", "TAB0", "TAB1", "BACK", "SEARCH_HIT", "SEARCH_CLEAR", "OVERLAY", "CARDS", "MENU0", "MENU3")) assertTrue(tool.id(name) > 0, name)
+        assertEquals(45, tool.ART.size)
     }
 
     @Test

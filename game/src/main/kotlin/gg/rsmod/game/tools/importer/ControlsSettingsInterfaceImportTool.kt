@@ -499,7 +499,8 @@ object ControlsSettingsInterfaceImportTool {
 
         fun ret() = op(21)
 
-        fun encode(intArgs: Int, intLocals: Int): ByteArray {
+        /** [strArgs] / [strLocals] (Drop Viewer v7): string arguments; without them the bytes are the old ones. */
+        fun encode(intArgs: Int, intLocals: Int, strArgs: Int = 0, strLocals: Int = strArgs): ByteArray {
             val out = ByteArrayOutputStream()
             fun u16(v: Int) {
                 out.write(v ushr 8 and 0xFF)
@@ -520,10 +521,10 @@ object ControlsSettingsInterfaceImportTool {
             }
             i32(code.size)
             u16(intLocals)
-            u16(0)
+            u16(strLocals)
             u16(0)
             u16(intArgs)
-            u16(0)
+            u16(strArgs)
             u16(0)
             out.write(0) // switch table count
             u16(1) // switch section length (the count byte)
