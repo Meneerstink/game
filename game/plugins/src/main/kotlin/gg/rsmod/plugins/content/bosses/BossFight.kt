@@ -67,8 +67,12 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
 
     protected abstract fun onTick()
     abstract fun mayAttack(npc: Npc): Boolean
+    /** Recoil, Vengeance and other reflected damage do nothing to [npc]. */
+    open fun recoilImmune(npc: Npc): Boolean = false
     /** Called as [npc] starts to die, once. */
     open fun onNpcDeath(npc: Npc) {}
+    /** The player is leaving, whichever way: undo what the fight did to them. */
+    protected open fun onClose() {}
     /** The deathbank that keeps the player's items, or null for an ordinary gravestone at the exit. */
     open val retrieval: BossRetrieval.Holder? get() = null
 
@@ -91,6 +95,7 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
     internal fun close() {
         if (closed) return
         closed = true
+        onClose()
         events.clear()
         npcs.toList().forEach(::remove)
         objects.toList().forEach(::remove)
@@ -131,10 +136,10 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
     /** A flight as OSRS sends it: leaves on client cycle [start] and arrives on [end], heights in the packet's own unit. */
     data class Flight(val spot: Int, val start: Int, val end: Int, val from: Int, val to: Int, val angle: Int = 0, val progress: Int = 0)
 
-    fun shoot(npc: Npc, target: Pawn, flight: Flight) = fly(npc, flight) { setTiles(start = npc.getCentreTile(), target = target) }
-    fun shoot(npc: Npc, target: Tile, flight: Flight) = fly(npc, flight) { setTiles(start = npc.getCentreTile(), target = target) }
+    fun shoot(npc: Npc, target: Pawn, flight: Flight, from: Tile = npc.getCentreTile()) = fly(flight) { setTiles(start = from, target = target) }
+    fun shoot(npc: Npc, target: Tile, flight: Flight, from: Tile = npc.getCentreTile()) = fly(flight) { setTiles(start = from, target = target) }
 
-    private fun fly(npc: Npc, flight: Flight, aim: Projectile.Builder.() -> Projectile.Builder) {
+    private fun fly(flight: Flight, aim: Projectile.Builder.() -> Projectile.Builder) {
         val gfx = BossIds.spot(flight.spot) ?: return logMissing("spotanim ${flight.spot}")
         world.spawn(Projectile.Builder().aim().setGfx(gfx = gfx).setHeights(startHeight = flight.from, endHeight = flight.to)
             .setSlope(angle = flight.angle, steepness = flight.progress)
@@ -255,6 +260,8 @@ object BossFights {
         val credited = attacker as? Player ?: attacker.attr[DAMAGE_CREDIT_ATTR]?.get()
         return credited === fight.player && fight.mayAttack(npc)
     }
+
+    fun recoilImmune(npc: Npc): Boolean = of(npc)?.recoilImmune(npc) == true
 
     fun npcDeath(npc: Npc) { of(npc)?.onNpcDeath(npc) }
 }

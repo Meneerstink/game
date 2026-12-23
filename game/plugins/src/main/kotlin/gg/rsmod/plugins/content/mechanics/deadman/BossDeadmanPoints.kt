@@ -38,6 +38,7 @@ object BossDeadmanPoints {
             "dagannoth prime" to 15,
             "dagannoth supreme" to 15,
             "zulrah" to 20,
+            "vorkath" to 10,
             "giant mole" to 12,
             "chaos elemental" to 10,
             "artio" to 10,

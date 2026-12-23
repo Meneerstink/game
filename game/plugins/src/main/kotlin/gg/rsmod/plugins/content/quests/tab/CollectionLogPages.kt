@@ -71,6 +71,7 @@ object CollectionLogPages {
             "tztok-jad" to listOf("Tzrek-jad", "Fire cape"),
             // DONOR-2312-BAZEN-KLEIN: OSRS Wiki Collection log "Zulrah" (10 items).
             "zulrah" to listOf("Pet snakeling", "Tanzanite mutagen", "Magma mutagen", "Jar of swamp", "Magic fang", "Serpentine visage", "Tanzanite fang", "Zul-andra teleport", "Uncut onyx", "Zulrah's scales"),
+            "vorkath" to listOf("Vorki", "Vorkath's head", "Draconic visage", "Skeletal visage", "Jar of decay", "Dragonbone necklace"),
         )
 
     /** The Pest Control page's key: the source key [PestControlRewards] records its rewards with. */
