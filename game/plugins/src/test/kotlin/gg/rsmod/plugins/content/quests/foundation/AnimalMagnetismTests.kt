@@ -30,6 +30,7 @@ class AnimalMagnetismTests {
     private class Account(step: Int, progress: String? = null) {
         private val definitions = mockk<DefinitionSet>().also {
             every { it.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+            every { it.get(VarbitDef::class.java, any()) } answers { VarbitDef(secondArg()).apply { varp = 3999; startBit = 0; endBit = 0 } }
             every { it.get(VarbitDef::class.java, Varbits.ANIMAL_MAGNETISM_PROGRESS) } returns
                 VarbitDef(Varbits.ANIMAL_MAGNETISM_PROGRESS).apply { varp = 10; endBit = 7 }
         }
@@ -47,6 +48,12 @@ class AnimalMagnetismTests {
             every { it.world } returns world
             every { it.tile } returns Tile(2978, 3240)
             every { it.faceDirection } returns Direction.NORTH
+            // Possessions.count walks the account's containers; the quest is open for this account (not the always-complete default).
+            every { it.containers } returns hashMapOf(INVENTORY_KEY to inventory)
+        }
+
+        init {
+            gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.setTestOpen(player, AnimalMagnetism.slot, true)
         }
     }
 

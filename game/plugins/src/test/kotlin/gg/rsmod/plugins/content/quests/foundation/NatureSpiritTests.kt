@@ -29,7 +29,12 @@ class NatureSpiritTests {
     private class Account(step: Int, progress: String? = null) {
         private val definitions = mockk<DefinitionSet>().also {
             every { it.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+            // setStage refreshes the quest list (toggleVarbit): any varbit is one spare bit of a spare varp here.
+            every { it.get(gg.rsmod.game.fs.def.VarbitDef::class.java, any()) } answers {
+                gg.rsmod.game.fs.def.VarbitDef(secondArg()).apply { varp = 3999; startBit = 0; endBit = 0 }
+            }
         }
+        private val world = mockk<gg.rsmod.game.model.World>(relaxed = true).also { every { it.definitions } returns definitions }
         val inventory = ItemContainer(definitions, INVENTORY_KEY)
         val attributes = AttributeMap().apply {
             set(NatureSpirit.stepKey, step)
@@ -40,6 +45,7 @@ class NatureSpiritTests {
             every { it.attr } returns attributes
             every { it.varps } returns varps
             every { it.inventory } returns inventory
+            every { it.world } returns world
         }
     }
 

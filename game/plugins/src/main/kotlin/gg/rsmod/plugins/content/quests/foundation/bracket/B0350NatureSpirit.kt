@@ -103,7 +103,7 @@ object NatureSpirit : ShortQuest(
         ),
         QuestStep(
             npc = -1,
-            journal = listOf("Solve the ritual and hunt three ghasts."),
+            journal = listOf("Solve the ritual and hunt three ghasts (level 30)."),
             done = listOf("I killed three ghasts in Mort Myre."),
             place = "Mort Myre",
             location = LOGS,
