@@ -42,7 +42,7 @@ class CocktailWindowTests {
         // gin and whisky have no own dummy: aluft_bottle_dummy
         val dragon = CocktailMaking.slots(mixes[4], { 0 }) { "" }
         assertEquals(listOf(9557, 9491, 9496), dragon.map { it.item })
-        assertEquals(listOf(63, 126, 189), dragon.map { it.x })
+        assertEquals(listOf(62, 125, 188), dragon.map { it.x }) // 63 i + 63 / 2 * 2 (integer division, as the script)
         assertEquals(listOf(0, 63, 126, 189, 252), CocktailMaking.slots(mixes[6], { 0 }) { "" }.map { it.x })
     }
 }
