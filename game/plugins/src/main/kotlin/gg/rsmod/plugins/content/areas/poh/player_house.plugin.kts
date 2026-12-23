@@ -201,6 +201,8 @@ on_logout {
 }
 
 on_login {
+    // HERC-BUTLER-PERSONEEL: who works for this player (an account from before the Servants' Guild keeps its demon butler).
+    PohServant.migrate(player)
     // CON99-BUTLER-VERLIES: a butler errand the server shutdown cut off (saved without the logout hooks) is settled once.
     PohServant.settleSaved(player)
     player.setVarbit(PlayerHouse.BUILD_MODE_VARBIT, if (PlayerHouse.isBuildMode(player)) 1 else 0)
