@@ -49,7 +49,7 @@ class ClickMapHandler : MessageHandler<MoveGameClickMessage> {
                 wait(3)
                 client.varps.setState(173, client.attr[LAST_KNOWN_RUN_STATE]!!.toInt())
                 client.unlock()
-                val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state)
+                val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state, client.attr[CtrlClickRun.MODE] ?: CtrlClickRun.ALWAYS)
                 val noClip = client.attr[NO_CLIP_ATTR] ?: false
                 client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
                 client.addBlock(UpdateBlockType.MOVEMENT_TYPE)
@@ -69,7 +69,7 @@ class ClickMapHandler : MessageHandler<MoveGameClickMessage> {
         if (message.movementType == 2 && world.privileges.isEligible(client.privilege, Privilege.ADMIN_POWER)) {
             client.moveTo(message.x, message.z, client.tile.height)
         } else {
-            val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state)
+            val stepType = CtrlClickRun.stepType(message.movementType, client.varps[CtrlClickRun.RUN_VARP].state, client.attr[CtrlClickRun.MODE] ?: CtrlClickRun.ALWAYS)
             val noClip = client.attr[NO_CLIP_ATTR] ?: false
             client.walkTo(message.x, message.z, stepType, detectCollision = !noClip, maxTurns = if (noClip) null else BFSPathFindingStrategy.MAX_TURNS)
             client.addBlock(UpdateBlockType.MOVEMENT_TYPE)

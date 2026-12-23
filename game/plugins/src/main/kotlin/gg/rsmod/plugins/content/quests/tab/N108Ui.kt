@@ -166,6 +166,9 @@ object N108Ui {
     fun field(player: Player, interfaceId: Int, text: Int, hit: Int, onGraphic: Int, clear: Int, placeholder: String, value: String, typing: Boolean = false) =
         send(player, "field|${hash(interfaceId, text)}|${hash(interfaceId, hit)}|${hash(interfaceId, onGraphic)}|${hash(interfaceId, clear)}|$placeholder|$value" + if (typing) "|1" else "")
 
+    /** Ends the text field: keys go to the chat again (the client forgets a field without a text component). */
+    fun fieldOff(player: Player) = send(player, "field|-1|-1|-1|-1||")
+
     /** While [component] of [interfaceId] is in an open window the Tab key goes to the server as `::uitab` (client RspsUi `tab`). */
     fun searchKey(player: Player, interfaceId: Int, component: Int) = send(player, "tab|${hash(interfaceId, component)}")
 

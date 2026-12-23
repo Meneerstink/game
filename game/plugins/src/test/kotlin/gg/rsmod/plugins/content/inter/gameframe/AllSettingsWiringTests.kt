@@ -47,8 +47,8 @@ class AllSettingsWiringTests {
     fun `every working toggle has a value and a click`() {
         val on = body("toggleOn")
         val click = body("toggle")
-        // 13 = scroll-wheel zoom opens its own box (wheelBox), no on/off value
-        val missing = rows(AllSettingsData.TOGGLE).filter { it != 13 }.filterNot { arm(it).containsMatchIn(on) && arm(it).containsMatchIn(click) }
+        // 13 = scroll-wheel zoom (wheelBox) and 241 = full screen (windowMode) are the client's own setting, no on/off value here
+        val missing = rows(AllSettingsData.TOGGLE).filter { it != 13 && it != 241 }.filterNot { arm(it).containsMatchIn(on) && arm(it).containsMatchIn(click) }
         assertEquals("working toggles without wiring", emptyList<Int>(), missing)
     }
 
@@ -65,14 +65,14 @@ class AllSettingsWiringTests {
     fun `a number prompt runs while the window is open and Escape keeps the old value`() {
         val ask = body("ask")
         assertTrue("WEAK queue", ask.contains("player.queue(TaskPriority.WEAK)"))
-        val guard = ask.indexOf("if (value < 0) return@queue")
-        assertTrue("guard before store", guard in 0 until ask.indexOf("store(value)"))
+        val guard = ask.indexOf("if (value >= 0) store(value)")
+        assertTrue("only a real answer is stored", guard >= 0 && ask.indexOf("store(value)") > guard && ask.indexOf("store(value)") == ask.lastIndexOf("store(value)"))
         assertTrue("no input outside ask()", !src.replace(ask, "").contains("inputInt("))
     }
 
     @Test
     fun `every working dropdown has its options and a choice`() {
-        val missing = rows(AllSettingsData.DROPDOWN).filterNot { Regex("\\b$it to (Dropdown|attackDropdown)\\(").containsMatchIn(src) }
+        val missing = rows(AllSettingsData.DROPDOWN).filterNot { Regex("\\b$it to (Dropdown|attackDropdown|questDropdown|questStateDropdown)\\(").containsMatchIn(src) }
         assertEquals("working dropdowns without a Dropdown", emptyList<Int>(), missing)
     }
 
@@ -133,7 +133,7 @@ class AllSettingsWiringTests {
 
     @Test
     fun `the plugin rows switch the client plugin keys (bouwer1 18-12)`() {
-        val ids = listOf(115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
+        val ids = listOf(115, 279, 5, 6, 128, 82, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
         ids.forEach { assertTrue("row $it in WORKING", it in AllSettingsData.WORKING) }
         assertEquals(ids.toSet(), AllSettings.HUD_TOGGLES.keys)
         assertTrue(236 in AllSettingsData.WORKING)
@@ -160,8 +160,52 @@ class AllSettingsWiringTests {
     }
 
     @Test
+    fun `ALLSETTINGS-BUGS-2212 07 - the search shows matching rows with their headers, nothing for an empty or unknown word`() {
+        val d = AllSettingsData
+        fun shown(term: String): List<Int> {
+            val hidden = AllSettings.hiddenRows(false, term)
+            return d.SLOTS.filter { it.holder !in hidden && it.row.type != d.HEADER && it.row.type != d.TEXT }.map { it.row.osrs }
+        }
+        assertTrue(shown("quest list").containsAll((214..228).toList() + 239))
+        assertTrue(shown("Anti Drag").containsAll(listOf(115, 236)))
+        assertTrue(12 !in shown("anti drag"))
+        assertEquals(emptyList<Int>(), shown(""))
+        val hidden = AllSettings.hiddenRows(false, "zzzz")
+        assertTrue("headers go with their rows", d.SLOTS.all { it.holder in hidden })
+        assertEquals(emptySet<Int>(), AllSettings.hiddenRows(false, null))
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 08 - a typed colour field changes only its own part`() {
+        assertEquals(0x12FF56, AllSettings.typedColour(0x123456, 2, "255"))
+        assertEquals(0xFF3456, AllSettings.typedColour(0x123456, 1, "255"))
+        assertEquals(0x123400, AllSettings.typedColour(0x123456, 3, "0"))
+        assertEquals(0x0DC10D, AllSettings.typedColour(0, 0, "#0dc10d"))
+        assertEquals(null, AllSettings.typedColour(0, 0, "red"))
+        assertEquals(null, AllSettings.typedColour(0, 0, "-12345"))
+        assertEquals(null, AllSettings.typedColour(0, 1, "256"))
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 06 - quests in progress can stay first and completed quests last`() {
+        val q = gg.rsmod.plugins.content.quests.tab.QuestListSettings
+        val done = gg.rsmod.plugins.content.quests.QuestStatus.State.COMPLETED
+        val busy = gg.rsmod.plugins.content.quests.QuestStatus.State.IN_PROGRESS
+        val open = gg.rsmod.plugins.content.quests.QuestStatus.State.NOT_STARTED
+        val v = q.defaults()
+        val items = listOf(done, open, busy)
+        assertEquals(items, q.pin(v, items) { it })
+        v[q.HIDE_IN_PROGRESS] = q.PINNED
+        v[q.HIDE_COMPLETED] = q.PINNED
+        assertEquals(listOf(busy, open, done), q.pin(v, items) { it })
+        assertTrue(!q.hidden(v, "Biohazard", done, lacking = false))
+        v[q.HIDE_COMPLETED] = q.HIDE
+        assertTrue(q.hidden(v, "Biohazard", done, lacking = false))
+    }
+
+    @Test
     fun `the rows are hidden by a clientscript, before the layout script measures them`() {
-        assertTrue("a queued IF_SETHIDE leaves gaps after Hide locked", src.contains("hideNow(player, it.holder, it.holder in hidden)"))
+        assertTrue("a queued IF_SETHIDE leaves gaps after Hide locked", src.contains("hideNow(player, D.categoryLayer(it), it !in shown)") && src.contains("hideNow(player, it, true)"))
         val library = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
         val script = library.data(12, AllSettings.HIDE_SCRIPT)!!
         // iload 1 (hidden), iload 0 (component), if_sethide 2003, return

@@ -119,13 +119,31 @@ object AllSettingsData {
             Row(5, 4, "Energy threshold to re-enable running", "After your run energy has naturally depleted, you will automatically start running again once you have this much energy. Set to 0 to stop auto-enabling.", emptyList(), 389, "Do not enable||", 0),
             Row(5, 2, "AFK logout timer", "Determines how long you can remain idle before being logged out.", listOf("5 minutes", "10 minutes", "15 minutes", "20 minutes", "25 minutes", "30 minutes"), 438, "5 minutes", 0),
             Row(6, 5, "General", "", emptyList(), -1, "", 0),
-            Row(6, 2, "Game client layout", "Select which client mode you would like to play the game in.<br>Fixed mode is the classic client layout.<br>Resizable will let you make the client as large as your screen.", listOf("Fixed - Classic layout", "Resizable - Classic layout", "Resizable - Modern layout"), 12, "Resizable - Classic layout", 0),
+            Row(6, 2, "Game client layout", "Select which client mode you would like to play the game in.<br>Fixed mode is the classic client layout.<br>Resizable will let you make the client as large as your screen.", listOf("Fixed - Classic layout", "Resizable - Classic layout", "Fullscreen"), 12, "Resizable - Classic layout", 0),
             Row(6, 0, "Show attack style", "When enabled, your active attack style will be displayed on the top-level interface.", emptyList(), 123, "", 0),
             Row(6, 0, "Show data orbs", "When enabled, data orbs are shown around the world map.", emptyList(), 8, "", 0),
             Row(6, 0, "Collection log - New addition popup", "Opens a popup whenever a new item is added to your Collection log.", emptyList(), 171, "", 0),
             Row(6, 0, "Accept trade delay", "When enabled, you will have to wait 3 seconds after a change is made before you can click the accept button when trading another player.", emptyList(), 205, "", 0),
             Row(6, 0, "Precise combat level", "When enabled, the combat interface will show your combat level to two decimal places rather than as a whole number.", emptyList(), 311, "", 0),
             Row(6, 2, "Level-up pop-up notifications", "A pop-up may open in the chatbox to congratulate you as you level-up a skill. It may optionally be followed by a pop-up list of some features unlocked at that level.", listOf("Disabled", "Show level only", "Show level & unlocks"), 315, "Show level & unlocks", 0),
+            // OSRS Quest List (struct 2255 and the settings under it), the settings of QuestListSettings (ALLSETTINGS-BUGS-2212/06)
+            Row(6, 5, "Quest List", "", emptyList(), -1, "", 0),
+            Row(6, 2, "Quest list sorting", "Determines how your quest list is sorted.", listOf("Classic", "Alphabetically", "Status", "Difficulty", "Length", "Storyline"), 214, "Alphabetically", 0),
+            Row(6, 2, "Show quests you lack the requirements for", "Determines how quests that you lack the requirements for are shown in the quest list.", listOf("Show as normal", "Show as unavailable", "Hide"), 215, "Show as unavailable", 0),
+            Row(6, 2, "Show quests you lack the recommended stats for", "Determines how quests that you lack the recommended stats for are shown in the quest list.", listOf("Show as normal", "Show as unavailable", "Hide"), 216, "Show as unavailable", 0),
+            Row(6, 0, "Hide unstarted quests", "Hides unstarted quests in the quest list.", emptyList(), 217, "", 0),
+            Row(6, 2, "Show quests in progress", "Determines how quests in progress are shown in the quest list.", listOf("Always show first", "Use sorting setting", "Hide"), 218, "Use sorting setting", 0),
+            Row(6, 2, "Show completed quests", "Determines how completed quests are shown in the quest list.", listOf("Always show last", "Use sorting setting", "Hide"), 219, "Use sorting setting", 0),
+            Row(6, 0, "Hide miniquests", "Hides miniquests in the quest list.", emptyList(), 220, "", 0),
+            Row(6, 0, "Hide quests", "Hides quests in the quest list.", emptyList(), 221, "", 0),
+            Row(6, 2, "Quest list text size", "Determines the size of the text in your quest list.", listOf("Small", "Large"), 222, "Small", 0),
+            Row(6, 0, "Hide quest list headers", "Hides category headers in the quest list.", emptyList(), 239, "", 0),
+            Row(6, 0, "Disable quest list text shadows", "Removes shadows from the text in your quest list.", emptyList(), 223, "", 0),
+            Row(6, 9, "Unstarted quest text colour", "Determines the text colour for unstarted quests in your quest list.", emptyList(), 224, "", 0xFF0000),
+            Row(6, 9, "In progress quest text colour", "Determines the text colour for quests in progress in your quest list.", emptyList(), 225, "", 0xFFFF00),
+            Row(6, 9, "Completed quest text colour", "Determines the text colour for completed quests in your quest list.", emptyList(), 226, "", 0x0DC10D),
+            Row(6, 9, "Unavailable quest text colour", "Determines the text colour for unavailable quests in your quest list.", emptyList(), 227, "", 0x9F9F9F),
+            Row(6, 6, "Reset quest list text colours", "", emptyList(), 228, "", 2044),
             Row(6, 5, "Tooltips", "", emptyList(), -1, "", 0),
             Row(6, 0, "Show the remaining XP for a level in the stats panel", "When enabled, displays the XP needed to reach the next level when viewing the amount of XP you have in a skill.", emptyList(), 3, "", 0),
             Row(6, 0, "Show prayer tooltips", "When enabled, hovering over a prayer shows the prayers effect.", emptyList(), 4, "", 0),
@@ -188,6 +206,8 @@ object AllSettingsData {
             55, 56, 206, 58, 57, // controls: attack options, skull prevention, restore keybinds, esc
             16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, // controls: the fourteen side-panel keybinds
             15, 14, 13, // display: brightness, zoom, scroll-wheel zoom
+            241, // display: full screen (FULLSCREEN_BOX_SCRIPT, ALLSETTINGS-BUGS-2212/01)
+            214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 239, // Quest List (QuestListSettings, ALLSETTINGS-BUGS-2212/06)
             59, // accept aid
             12, // game client layout
             42, 43, // drop item warning + its minimum value
@@ -211,6 +231,9 @@ object AllSettingsData {
             312, // Player Trade options (AllSettings.TRADE_OPTION_HIDDEN; donor TSPS docs/settings.md: the server sends/removes "Trade with" on the click)
             255, // Show warning on exiting Ferox Enclave (FeroxExitWarning.NO_WARNING = the barrier's "Yes, and don't ask again.", TSPS Barriers.FeroxEnclave.js)
             // bouwer1 18-12: rows the client's RuneLite-style plugins already do (AllSettings.HUD_TOGGLES + the Anti Drag delay)
+            207, // Ctrl+click to invert run mode (CtrlClickRun.MODE)
+            35, // Split friends private chat (varp 287)
+            5, 6, 128, 82, // Hitsplat tinting, Special attack tooltip, Tooltips for buffs, Precise timing (client)
             115, 236, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385,
         )
 
@@ -283,6 +306,10 @@ object AllSettingsData {
     const val DROPDOWN_SCRIPT = 5462
     const val INFO_MODE_SCRIPT = 5463
     const val ROW_INFO_SCRIPT = 5464
+    /** STACK_SCRIPT(first layer, last layer, settings, scrollbar): the shown category layers under each other, scroll size, scrollbar. */
+    const val STACK_SCRIPT = 5465
+    /** FULLSCREEN_BOX_SCRIPT(toggle, box, offSprite, onSprite): the Full screen toggle box (client window mode 3). */
+    const val FULLSCREEN_BOX_SCRIPT = 5466
 
     // ---- fixed component ids ----
     /** v2 stone buttons in the title bar: +0 layer (op), +1..9 out pieces, +10 'in' layer (mouse-over), +11..19 in pieces, +20 text. */
@@ -429,5 +456,45 @@ object AllSettingsData {
 
     val INFO_POPUP = DROPDOWN_PANEL + 4 + DROPDOWN_OPTIONS * 3 + 2
     val INFO_TEXT = INFO_POPUP + 3
-    val COUNT = INFO_TEXT + 1
+
+    /** The text of the search page: how to search, or that nothing was found (settings_populate_settings). */
+    val SEARCH_NOTE = INFO_TEXT + 1
+
+    /**
+     * The colour picker (OSRS interface 288 colour_pallet, scripts 4185-4190 / 4499-4509; ALLSETTINGS-BUGS-2212/08), a modal layer over
+     * the window: +0 layer, +1 fader, +2 the 400x260 steelborder window ([PICKER_FRAME]: its frame pieces), then the parts below.
+     */
+    val PICKER = SEARCH_NOTE + 1
+    val PICKER_WINDOW = PICKER + 2
+    val PICKER_FRAME = PICKER_WINDOW + 1 // 12 pieces: background, title, 9 borders, close
+    val PICKER_TITLE = PICKER_FRAME + 1
+    val PICKER_CLOSE = PICKER_FRAME + 11
+    val PICKER_BODY = PICKER_FRAME + 12 // layer, thinbox 2
+    val PICKER_CURRENT = PICKER_BODY + 3 // label, swatch, outline, hex
+    val PICKER_NEW = PICKER_CURRENT + 4 // label, swatch, outline, hex
+    val PICKER_INPUT = PICKER_NEW + 4 // the "Custom input" label, then per field: label, back, thinbox 2, value, click
+    const val PICKER_FIELDS = 4
+    const val PICKER_FIELD_COUNT = 6
+    const val PICKER_FIELD_VALUE = 4
+    const val PICKER_FIELD_CLICK = 5
+
+    fun pickerField(i: Int) = PICKER_INPUT + 1 + i * PICKER_FIELD_COUNT
+
+    val PICKER_SWATCHES = PICKER_INPUT + 1 + PICKER_FIELDS * PICKER_FIELD_COUNT
+
+    /** OSRS enum 3760, the palette; the last square is the setting's default colour. */
+    val PICKER_COLOURS =
+        intArrayOf(
+            0, 16777215, 5263440, 8421504, 12303291, 5253120, 8404992, 10506240, 8388608, 16711680, 16724530, 12740352, 16750623,
+            16758113, 13158400, 16776960, 16777088, 32768, 65280, 8454016, 32851, 54923, 4063163, 32896, 54998, 4063231,
+            128, 255, 5263615, 4194432, 8388863, 10502399, 8388735, 16711935, 16742399, 16737380, 16744576, 16752800,
+        )
+    val PICKER_SQUARES = PICKER_COLOURS.size + 1
+
+    /** Square [i]: +0 fill (op Select), +1 outline. */
+    fun pickerSquare(i: Int) = PICKER_SWATCHES + i * 2
+
+    val PICKER_CANCEL = PICKER_SWATCHES + PICKER_SQUARES * 2
+    val PICKER_SAVE = PICKER_CANCEL + V2_COUNT
+    val COUNT = PICKER_SAVE + V2_COUNT
 }

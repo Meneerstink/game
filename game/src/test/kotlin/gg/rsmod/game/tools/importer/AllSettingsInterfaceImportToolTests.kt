@@ -65,7 +65,7 @@ class AllSettingsInterfaceImportToolTests {
     @Test
     fun `scripts encode`() {
         val scripts = AllSettingsInterfaceImportTool.scripts(fonts)
-        assertEquals((5456..5464).toList(), scripts.keys.toList())
+        assertEquals((5456..5466).toList() + ControlsSettingsInterfaceImportTool.LAYOUT_SCRIPT, scripts.keys.toList())
         scripts.values.forEach { assertTrue(it.size > 10) }
     }
 
@@ -118,5 +118,32 @@ class AllSettingsInterfaceImportToolTests {
         assertTrue("IF_SETPOSITION of the scrollbar", at != null)
         assertEquals(listOf(0 to 0, 33 to 7, 2003 to 0), code.subList(at!! + place.size, at + place.size + 3))
         assertEquals(18, AllSettingsInterfaceImportTool.SCROLLBAR_RIGHT)
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 - the colour picker is a hidden modal layer with 39 squares and four fields`() {
+        assertTrue(byId.getValue(d.PICKER).hidden)
+        assertTrue(byId.getValue(d.PICKER).noClickThrough)
+        assertEquals(39, d.PICKER_SQUARES)
+        val body = byId.getValue(d.PICKER_BODY)
+        (0 until d.PICKER_SQUARES).forEach { i ->
+            val square = byId.getValue(d.pickerSquare(i))
+            assertEquals(listOf("Select"), square.ops)
+            assertTrue(square.x >= 0 && square.x + 26 <= body.width && square.y + 26 <= body.height)
+        }
+        (0 until d.PICKER_FIELDS).forEach { assertTrue(byId.getValue(d.pickerField(it) + d.PICKER_FIELD_CLICK).ops.isNotEmpty()) }
+        assertEquals("Colour picker", byId.getValue(d.PICKER_TITLE).text)
+        assertEquals(listOf("Close"), byId.getValue(d.PICKER_CLOSE).ops)
+        assertEquals(listOf("Save"), byId.getValue(d.PICKER_SAVE).ops)
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 - full screen stands where OSRS has the modern layout, Quest List has its 16 rows`() {
+        assertEquals(listOf("Fixed - Classic layout", "Resizable - Classic layout", "Fullscreen"), d.row(12).options)
+        val from = d.ROWS.indexOfFirst { it.type == d.HEADER && it.name == "Quest List" }
+        assertEquals(
+            listOf(214, 215, 216, 217, 218, 219, 220, 221, 222, 239, 223, 224, 225, 226, 227, 228),
+            d.ROWS.drop(from + 1).takeWhile { it.type != d.HEADER }.map { it.osrs },
+        )
     }
 }
