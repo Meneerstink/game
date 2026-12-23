@@ -128,7 +128,7 @@ object Regicide : ShortQuest(
                 place = "Tyras's old camp",
                 location = TRACKS_POST,
                 tip = "A level 110 Tyras guard waits behind the trees. Bring food.",
-                fight = QuestFight(Npcs.TYRAS_GUARD, "Tyras guard", 110, GUARD_TILE, "I see you making nice with that elf, traitor!"),
+                fight = QuestFight(Npcs.TYRAS_GUARD, "Tyras guard", 110, GUARD_TILE, "I see you making nice with that elf, traitor!", behindObstacle = true),
             ),
             QuestStep(
                 npc = -1,
