@@ -215,9 +215,9 @@ object OsrsNpcImportTool {
             // Night beast, Greater abyssal demon, Nechryarch, Spiked Turoth.
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Zulrah 2042-2044 + snakelings 2045-2047, the Zul-Andra people 1616 2033-2041; Vorkath
             // 8058/8059/8061 + zombified spawn 8063, Torfinn 10405/10406; Cerberus 5862/5863/5866 + souls 5867-5869; Kraken 494 + whirlpool 496,
-            // tentacles 5534/5535, cave kraken 492/493, Lieve McCracken 7412.
+            // tentacles 5534/5535, cave kraken 492/493, Lieve McCracken 7412, Key Master 12599.
             "bosses-1" to listOf(1616) + (2033..2047) + listOf(8058, 8059, 8061, 8063, 10405, 10406, 5862, 5863, 5866, 5867, 5868, 5869, 494, 496, 5534, 5535,
-                492, 493, 7412),
+                492, 493, 7412, 12599),
             "slayer-superiors" to listOf(7388, 7389, 7390, 7392, 7393, 7394, 7395, 7396, 7397, 7398, 7399, 7401, 7402, 7404, 7405, 7406, 7407,
                 7409, 7410, 7411, 10397),
         )
@@ -261,7 +261,7 @@ object OsrsNpcImportTool {
         mapOf(
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): every sequence on each rig's own frame base (OsrsNpcProbeTool skeleton 23-12).
             "bosses-1" to (5068..5073) + listOf(5804, 5806, 5807, 5808, 1721, 1741, 1742, 2405, 2406, 2407, 2408, 2413, 2414) + (7946..7960) +
-                (7887..7891) + (4484..4495) + (8526..8531) + (3989..3993) + listOf(7135, 3617, 3618, 3619, 3620, 3860),
+                (7887..7891) + (4484..4495) + listOf(4501) + (8526..8531) + (3989..3993) + listOf(7135, 3617, 3618, 3619, 3620, 3860),
             // N415: RuneLite AnimationID ZAMORAK_DEMON_BOSS_*, ENT_BOSS_*, WILD_ZEALOT_*.
             // Combat/special/spawn/death sequences do not all appear in the NPC movement definition.
             "mage-arena" to listOf(7838, 7840, 7841, 7842, 7843, 7844, 7846, 7848, 7849, 7850,

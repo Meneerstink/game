@@ -93,6 +93,8 @@ object DropSources {
             // DONOR-2312-BAZEN-KLEIN
             "zulrah",
             "vorkath",
+            "cerberus",
+            "kraken",
         )
 
     @Volatile private var built: List<Source>? = null

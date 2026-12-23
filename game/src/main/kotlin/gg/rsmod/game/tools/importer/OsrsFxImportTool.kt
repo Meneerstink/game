@@ -295,7 +295,10 @@ object OsrsFxImportTool {
             // GRANITE_HAMMER_SA_SPOTANIM 1450, VMQ4_ARKAN_BLADE_SPECIAL_SPOTANIM 3336 / _F 3337, VFX_SUNSPEAR_SPECIAL 3941.
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): gameval SNAKEBOSS_* 1044-1047 + 1230, VORKATH_* 1460 1466 1470-1473 1477-1484,
             // Cerberus' ranged/magic/lava 1242-1247 and the melee soul's bolt 1248.
-            "bosses-1-fx" to listOf(1044, 1045, 1046, 1047, 1230, 1460, 1466, 1470, 1471, 1472, 1473) + (1477..1484) + (1242..1248),
+            // 1460, 1466 and 1481 are already here as 3071, 3077 and 3392; importing them again would rewrite those shared records.
+            "bosses-1-fx" to listOf(1044, 1045, 1046, 1047, 1230, 1470, 1471, 1472, 1473) + (1477..1480) + (1482..1484) + (1242..1248),
+            // Old effects of those four: a soul's arrow, the fishing explosive, dragonfire (100 131 156 157 162 163 369 395 are already here).
+            "bosses-1-fx-old" to listOf(34, 49, 50, 393),
             "punt01-fx" to listOf(1284, 1369, 1450, 3336, 3337, 3941),
         )
 

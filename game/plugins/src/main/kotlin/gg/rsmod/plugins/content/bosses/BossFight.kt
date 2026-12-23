@@ -53,9 +53,15 @@ data class BossArena(val key: String, val originX: Int, val originZ: Int, val ch
     private fun regionOf(x: Int, z: Int) = ((x shr 6) shl 8) or (z shr 6)
 }
 
-/** One player's scripted boss fight in a private room. It owns its npcs, objects and timers; [close] removes all of it. */
-abstract class BossFight(val player: Player, val arena: BossArena, val map: InstancedMap) {
-    val world: World get() = player.world
+/**
+ * One scripted boss fight: in a player's private room ([map]), or in a [BossRoom] on the real map, where [map] is null and the OSRS
+ * coordinates are the real ones. It owns its npcs, objects and timers; [close] removes all of it.
+ */
+abstract class BossFight(player: Player, val arena: BossArena, val map: InstancedMap?) {
+    /** Whom the boss fights. In a shared room it goes to the next player inside when this one leaves. */
+    var player: Player = player
+        internal set
+    val world: World = player.world
     var tick = 0
         private set
     var closed = false
@@ -67,18 +73,26 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
 
     protected abstract fun onTick()
     abstract fun mayAttack(npc: Npc): Boolean
+    /** Whether [other] and [npc] may fight each other; a private fight has one player. */
+    open fun mayFight(other: Player, npc: Npc): Boolean = other === player
     /** Recoil, Vengeance and other reflected damage do nothing to [npc]. */
     open fun recoilImmune(npc: Npc): Boolean = false
+    /** What is left of [damage] that [attacker] rolls on [npc], before xp and hitsplat. */
+    open fun damageTaken(npc: Npc, attacker: Pawn, type: HitType, damage: Int): Int = damage
     /** Called as [npc] starts to die, once. */
     open fun onNpcDeath(npc: Npc) {}
     /** The player is leaving, whichever way: undo what the fight did to them. */
     protected open fun onClose() {}
+    /** Who hears the fight. */
+    protected open fun listeners(): List<Player> = listOf(player)
     /** The deathbank that keeps the player's items, or null for an ordinary gravestone at the exit. */
     open val retrieval: BossRetrieval.Holder? get() = null
 
-    fun tile(x: Int, z: Int, height: Int = 0) = Tile(map.area.bottomLeftX + x - arena.originX, map.area.bottomLeftZ + z - arena.originZ, height)
-    fun osrsX(tile: Tile) = tile.x - map.area.bottomLeftX + arena.originX
-    fun osrsZ(tile: Tile) = tile.z - map.area.bottomLeftZ + arena.originZ
+    private val shiftX = map?.let { it.area.bottomLeftX - arena.originX } ?: 0
+    private val shiftZ = map?.let { it.area.bottomLeftZ - arena.originZ } ?: 0
+    fun tile(x: Int, z: Int, height: Int = 0) = Tile(x + shiftX, z + shiftZ, height)
+    fun osrsX(tile: Tile) = tile.x - shiftX
+    fun osrsZ(tile: Tile) = tile.z - shiftZ
     fun owns(npc: Npc) = npcs.any { it === npc }
     fun alive(npc: Npc?) = npc != null && npc.isSpawned() && !npc.isDead()
 
@@ -113,6 +127,9 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
         return npc
     }
 
+    /** [npc] is dying and leaves the world by itself, also when the fight closes before that. */
+    protected fun release(npc: Npc) { npcs.removeAll { it === npc } }
+
     fun remove(npc: Npc) {
         npcs.removeAll { it === npc }
         if (npc.isSpawned()) world.remove(npc)
@@ -131,12 +148,12 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
     // ------------------------------------------------------------------ looks and sounds (OSRS ids)
 
     fun animate(pawn: Pawn, osrsSeq: Int) { (BossIds.seq(osrsSeq) ?: return logMissing("seq $osrsSeq")).let { pawn.animate(it) } }
-    fun sound(osrsSynth: Int, cycles: Int = 0) { (BossIds.synth(osrsSynth) ?: return logMissing("synth $osrsSynth")).let { player.playSound(it, delay = cycles) } }
+    fun sound(osrsSynth: Int, cycles: Int = 0) { (BossIds.synth(osrsSynth) ?: return logMissing("synth $osrsSynth")).let { id -> listeners().forEach { it.playSound(id, delay = cycles) } } }
 
     /** A flight as OSRS sends it: leaves on client cycle [start] and arrives on [end], heights in the packet's own unit. */
     data class Flight(val spot: Int, val start: Int, val end: Int, val from: Int, val to: Int, val angle: Int = 0, val progress: Int = 0)
 
-    fun shoot(npc: Npc, target: Pawn, flight: Flight, from: Tile = npc.getCentreTile()) = fly(flight) { setTiles(start = from, target = target) }
+    fun shoot(npc: Pawn, target: Pawn, flight: Flight, from: Tile = npc.getCentreTile()) = fly(flight) { setTiles(start = from, target = target) }
     fun shoot(npc: Npc, target: Tile, flight: Flight, from: Tile = npc.getCentreTile()) = fly(flight) { setTiles(start = from, target = target) }
 
     private fun fly(flight: Flight, aim: Projectile.Builder.() -> Projectile.Builder) {
@@ -149,31 +166,33 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
     // ------------------------------------------------------------------ combat
 
     /**
-     * One rolled attack of [npc] on the player. Accuracy, damage and the protection prayer are all decided now; the hit lands [delay]
-     * ticks later. [onLand] runs for an accurate attack, also when a protection prayer took its damage.
+     * One rolled attack of [npc] on [target]. Accuracy, damage and the protection prayer are all decided now; the hit lands [delay]
+     * ticks later. [onLand] runs for an accurate attack, also when a protection prayer took its damage. A [typeless] attack goes through
+     * protection prayers. Returns whether it was accurate.
      */
-    fun attack(npc: Npc, style: CombatClass, maxHit: Int, delay: Int, onLand: () -> Unit = {}) {
+    fun attack(npc: Npc, style: CombatClass, maxHit: Int, delay: Int, target: Player = player, typeless: Boolean = false, onLand: () -> Unit = {}): Boolean {
         npc.prepareAttack(style, when (style) {
             CombatClass.MELEE -> StyleType.CRUSH
             CombatClass.RANGED -> StyleType.RANGED
             else -> StyleType.MAGIC
         }, WeaponStyle.ACCURATE)
         val accurate = when (style) {
-            CombatClass.MELEE -> MeleeCombatFormula.getUnprotectedAccuracy(npc, player)
-            CombatClass.RANGED -> RangedCombatFormula.getUnprotectedAccuracy(npc, player)
-            else -> MagicCombatFormula.getUnprotectedAccuracy(npc, player)
+            CombatClass.MELEE -> MeleeCombatFormula.getUnprotectedAccuracy(npc, target)
+            CombatClass.RANGED -> RangedCombatFormula.getUnprotectedAccuracy(npc, target)
+            else -> MagicCombatFormula.getUnprotectedAccuracy(npc, target)
         } >= world.randomDouble()
         // A deflect curse is handled inside dealHit, as for every other monster.
-        val blocked = player.isProtectedFrom(style) && !AncientCurses.deflects(player, style)
-        npc.dealHit(target = player, maxHit = maxHit.toDouble(), landHit = accurate && !blocked, delay = delay,
-            onHit = { if (accurate) onLand() },
+        val blocked = !typeless && target.isProtectedFrom(style) && !AncientCurses.deflects(target, style)
+        npc.dealHit(target = target, maxHit = maxHit.toDouble(), landHit = accurate && !blocked, delay = delay,
+            onHit = { if (accurate) onLand() }, applyDeflectProtection = !typeless,
             hitType = when (style) { CombatClass.MELEE -> HitType.MELEE; CombatClass.RANGED -> HitType.RANGE; else -> HitType.MAGIC })
+        return accurate
     }
 
-    fun distance(npc: Npc): Int {
+    fun distance(npc: Npc, to: Tile = player.tile): Int {
         val o = npc.tile
         val s = npc.getSize()
-        return maxOf(o.x - player.tile.x, player.tile.x - (o.x + s - 1), o.z - player.tile.z, player.tile.z - (o.z + s - 1), 0)
+        return maxOf(o.x - to.x, to.x - (o.x + s - 1), o.z - to.z, to.z - (o.z + s - 1), 0)
     }
 
     fun meleeReach(npc: Npc): Boolean = distance(npc) == 0 ||
@@ -198,14 +217,18 @@ abstract class BossFight(val player: Player, val arena: BossArena, val map: Inst
     private fun logMissing(what: String) = println("PROBLEM BOSS ${arena.key}: $what is missing")
 }
 
-/** Every running private boss fight: entry, the one-tick clock, attack rules and every way out. */
+/** Every running boss fight, private or in a [BossRoom]: entry, the one-tick clock, attack rules and every way out. */
 object BossFights {
     private val INSIDE = AttributeKey<Int>(persistenceKey = "boss_fight_exit")
     private val fights = LinkedHashMap<Player, BossFight>()
 
     fun of(player: Player): BossFight? = fights[player]
-    fun of(npc: Npc): BossFight? = fights.values.firstOrNull { it.owns(npc) }
+    fun of(npc: Npc): BossFight? = fights.values.firstOrNull { it.owns(npc) } ?: rooms.firstNotNullOfOrNull { room -> room.fight?.takeIf { it.owns(npc) } }
     fun inArena(player: Player): Boolean = fights[player]?.map?.area?.contains(player.tile) == true
+
+    /** The shared rooms on the real map; a plugin adds its own once its import is complete. */
+    val rooms = mutableListOf<BossRoom>()
+    fun roomOf(tile: Tile): BossRoom? = rooms.firstOrNull { tile in it }
 
     /** Puts [player] on [arrival] (OSRS coordinates) of a fresh copy of [arena]; null when there is no room for it. */
     fun <T : BossFight> start(player: Player, arena: BossArena, arrivalX: Int, arrivalZ: Int, create: (Player, InstancedMap) -> T): T? {
@@ -227,7 +250,7 @@ object BossFights {
         fight.close()
         player.attr.remove(INSIDE)
         if (moveOutside) player.teleportTo(fight.arena.exit)
-        player.world.instanceAllocator.release(player.world, fight.map)
+        fight.map?.let { player.world.instanceAllocator.release(player.world, it) }
         player.persistNow()
     }
 
@@ -235,13 +258,22 @@ object BossFights {
         for (fight in fights.values.toList()) {
             val player = fight.player
             if (player.world !== world) continue
-            if (!player.isOnline || !fight.map.area.contains(player.tile)) { leave(player, moveOutside = false); continue }
+            if (!player.isOnline || fight.map?.area?.contains(player.tile) != true) { leave(player, moveOutside = false); continue }
             try {
                 fight.cycle()
             } catch (e: Exception) {
                 println("PROBLEM BOSS ${fight.arena.key}: fight of ${player.username} closed after an error")
                 gg.rsmod.game.model.Trace.crash("boss fight ${fight.arena.key}", e)
                 leave(player)
+            }
+        }
+        for (room in rooms) {
+            try {
+                room.cycle(world)
+            } catch (e: Exception) {
+                println("PROBLEM BOSS ${room.arena.key}: the room was reset after an error")
+                gg.rsmod.game.model.Trace.crash("boss room ${room.arena.key}", e)
+                room.empty()
             }
         }
     }
@@ -254,14 +286,17 @@ object BossFights {
     }
 
     fun canAttack(attacker: Pawn, target: Pawn): Boolean {
-        (attacker as? Npc)?.let(::of)?.let { return target === it.player && !it.player.isDead() }
+        (attacker as? Npc)?.let { npc -> of(npc)?.let { return target is Player && !target.isDead() && it.mayFight(target, npc) } }
         val npc = target as? Npc ?: return true
-        val fight = of(npc) ?: return true
-        val credited = attacker as? Player ?: attacker.attr[DAMAGE_CREDIT_ATTR]?.get()
-        return credited === fight.player && fight.mayAttack(npc)
+        val fight = of(npc) ?: return rooms.none { it.waits(npc) }
+        val credited = attacker as? Player ?: attacker.attr[DAMAGE_CREDIT_ATTR]?.get() as? Player
+        return credited != null && fight.mayAttack(npc) && fight.mayFight(credited, npc)
     }
 
     fun recoilImmune(npc: Npc): Boolean = of(npc)?.recoilImmune(npc) == true
+
+    /** Hook of dealHit for every attack on a boss npc. */
+    fun damageTaken(npc: Npc, attacker: Pawn, type: HitType, damage: Int): Int = of(npc)?.damageTaken(npc, attacker, type, damage) ?: damage
 
     fun npcDeath(npc: Npc) { of(npc)?.onNpcDeath(npc) }
 }

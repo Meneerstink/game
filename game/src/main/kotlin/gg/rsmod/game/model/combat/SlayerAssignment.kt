@@ -116,6 +116,10 @@ enum class SlayerAssignment(
     SUQAHS("Suqahs"),
     WATERFIENDS("Waterfiends"),
     WILDERNESS_BOSSES_DEMI_BOSSES("Wilderness bosses / demi-bosses"),
+    CERBERUS("Cerberus"),
+    KRAKEN("Kraken"),
+    VORKATH("Vorkath"),
+    ZULRAH("Zulrah"),
 
     // SLAYER-99: identifiers from pinned OSRS task tables (existing saves keep their old identifiers).
 }

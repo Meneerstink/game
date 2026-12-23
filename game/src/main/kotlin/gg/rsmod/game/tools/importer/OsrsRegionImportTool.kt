@@ -523,10 +523,10 @@ object OsrsRegionImportTool {
                 dropHiddenOverlays = true, overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
             // Cerberus' Lair: 23105 = the fire wall, 26567-26569 = its cave entrances in the Taverley dungeon.
             "boss-cerberus" to Batch(listOf(4883, 5139, 5140, 5395), listOf(23105, 26567, 26568, 26569), "Cerberus' Lair", clearTileFlags = 0x8,
-                dropHiddenOverlays = true, overlayOverrides = mapOf(36 to 51)),
+                dropHiddenOverlays = true, overlayOverrides = mapOf(36 to 51, 18 to 18, 127 to 128)),
             // Kraken Cove; 30177 = its entrance near the Piscatoris colony.
             "boss-kraken" to Batch(listOf(9116), listOf(30177), "Kraken Cove", clearTileFlags = 0x8, dropHiddenOverlays = true,
-                overlayOverrides = mapOf(36 to 51)),
+                overlayOverrides = mapOf(36 to 51, 6 to 6)),
         )
 
     /** OSRS land squares (x 18-29, y 53-62) for 'kourend-kebos'; box_compare.py "O" cells, 23-11. */

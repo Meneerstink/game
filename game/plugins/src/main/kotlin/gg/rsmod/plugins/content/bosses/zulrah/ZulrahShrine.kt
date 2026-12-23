@@ -9,6 +9,8 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.bosses.BossFights
 import gg.rsmod.plugins.content.bosses.BossIds
 import gg.rsmod.plugins.content.bosses.BossRetrieval
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 
 /**
  * Zul-Andra: who may be Zulrah's sacrifice, the boat, and what the two priestesses say. Text: the OSRS transcripts (Wiki); the order of
@@ -48,6 +50,11 @@ object ZulrahShrine {
             println("PROBLEM BOSS zulrah: the import is not complete, the boat stays at the pier")
             return
         }
+        // Seven seconds first, like every way out of reach of other players.
+        DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) { row(player) }
+    }
+
+    private fun row(player: Player) {
         player.queue(TaskPriority.STRONG) {
             player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
             wait(3)

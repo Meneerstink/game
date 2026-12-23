@@ -23,7 +23,7 @@ Baron	1
 Butch	1		
 Lil'viathan	1		
 Wisp	1		
-Vorki	1		
+Vorki	1	15511	3000
 Ikkle Hydra	1		
 Little Nightmare	1		
 Nid	1		
@@ -49,9 +49,9 @@ Pet chaos elemental	2	15082,15052:1000	300
 Pet Dagannoth Prime	2	2882,14441	5000
 Pet Dagannoth Rex	2	2883,14438	5000
 Pet Dagannoth Supreme	2	2881,14440	5000
-Pet Kraken	2		
+Pet Kraken	2	15521	3000
 Pet Smoke Devil	2	14460	3000
-Pet Snakeling	2		
+Pet Snakeling	2	15503,15504,15505	4000
 Prince Black Dragon	2	50,14439	3000
 Scorpia's offspring	2	15055	2000
 Skotos	2		
