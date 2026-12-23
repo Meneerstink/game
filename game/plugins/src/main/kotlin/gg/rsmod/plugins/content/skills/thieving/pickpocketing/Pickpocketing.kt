@@ -166,7 +166,7 @@ object Pickpocketing {
         setOf(
             Npcs.AGNAR, Npcs.ARVEL, Npcs.BLACKEYE, Npcs.BORROKAR, Npcs.CUFFS, Npcs.FREIDIR, Npcs.FREYGERD, Npcs.GOREU, Npcs.GUMMY,
             Npcs.INGA, Npcs.JEFF, Npcs.JENNELLA, Npcs.KELYN, Npcs.LANZIG, Npcs.LENSA, Npcs.MAWRTH, Npcs.NARF, Npcs.NO_FINGERS,
-            Npcs.PONTAK, Npcs.RUSTY, Npcs.SASSILIK,
+            Npcs.PONTAK, Npcs.RUSTY, Npcs.SASSILIK, Npcs.THE_GUNS,
         )
 
     /**
