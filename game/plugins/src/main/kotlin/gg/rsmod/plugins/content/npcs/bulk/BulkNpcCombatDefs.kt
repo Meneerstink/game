@@ -38,6 +38,9 @@ import java.io.FileReader
 object BulkNpcCombatDefs {
     const val DEFAULT_PATH = "./data/cfg/npcs/combat-defs.json"
 
+    /** The imported OSRS monsters (tools/npc-combat-defs/osrs-wiki-npcs.py): OSRS Wiki stats, same row format. */
+    const val OSRS_PATH = "./data/cfg/npcs/osrs-combat-defs.json"
+
     /** Aggressive npcs use the same search radius the hand-written definitions default to. */
     private const val DEFAULT_AGGRO_RADIUS = 4
 

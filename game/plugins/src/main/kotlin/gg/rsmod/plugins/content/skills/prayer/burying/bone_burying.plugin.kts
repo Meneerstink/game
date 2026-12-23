@@ -24,6 +24,7 @@ bones.forEach { bone ->
             if (player.inventory[slot] === held && player.inventory.remove(item = bone, beginSlot = slot).hasSucceeded()) {
                 player.filterableMessage("You bury the bones.")
                 player.addXp(Skills.PRAYER, definitions[bone]!!.experience, checkBrawlingGloves = true)
+                gg.rsmod.plugins.content.areas.kourend.catacombs.Catacombs.buried(player, bone)
             }
         }
     }

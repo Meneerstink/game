@@ -26,6 +26,9 @@ import java.io.FileReader
  */
 object BulkNpcDropTables {
     const val DEFAULT_PATH = "./data/cfg/npcs/drop-tables.json"
+
+    /** The imported OSRS monsters (tools/npc-combat-defs/osrs-wiki-npcs.py): OSRS Wiki drops, same row format. */
+    const val OSRS_PATH = "./data/cfg/npcs/osrs-drop-tables.json"
     const val TOTAL = 100_000
 
     /**

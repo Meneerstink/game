@@ -102,7 +102,7 @@ object SlayerSuperiors {
             defence = intArrayOf(75, 80, 200, 190, 200), attackAnim = 15658, blockAnim = 15659, deathAnim = 15660),
         Superior(15401, "Greater abyssal demon", setOf("abyssal demon"), SlayerAssignment.ABYSSAL_DEMON, 85, 4200.0, 300, 260, 240, 1, 1, 400, 31, Style.MELEE, StyleType.STAB,
             defence = intArrayOf(50, 50, 50, 0, 50), attackAnim = 15638, blockAnim = 15640, deathAnim = 15639, species = NpcSpecies.DEMON),
-        Superior(15402, "Nechryarch", setOf("nechryael"), SlayerAssignment.NECHRYAEL, 80, 3280.0, 310, 260, 140, 1, 1, 320, 27, Style.MELEE,
+        Superior(15402, "Nechryarch", setOf("nechryael", "greater nechryael"), SlayerAssignment.NECHRYAEL, 80, 3280.0, 310, 260, 140, 1, 1, 320, 27, Style.MELEE,
             defence = intArrayOf(30, 30, 30, 0, 30), attackAnim = 16148, blockAnim = 16149, deathAnim = 16150, species = NpcSpecies.DEMON),
         Superior(15403, "Spiked Turoth", setOf("turoth"), SlayerAssignment.TUROTH, 55, 1998.0, 204, 280, 154, 1, 1, 195, 29, Style.MELEE, StyleType.STAB,
             defence = intArrayOf(0, 40, 40, 0, 0), attackAnim = 18062, blockAnim = 18063, deathAnim = 18064),

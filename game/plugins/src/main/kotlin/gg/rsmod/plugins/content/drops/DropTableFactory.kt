@@ -81,6 +81,19 @@ object DropTableFactory {
         }
     }
 
+    /**
+     * Rolled item id -> the item this player gets instead: drops OSRS hands out in a fixed order (dark totem pieces). The table keeps
+     * every piece as a line, so the drop viewer shows them all.
+     */
+    private val resolvers = HashMap<Int, (Player) -> Int>()
+
+    fun registerInOrder(
+        vararg items: Int,
+        next: (Player) -> Int,
+    ) {
+        items.forEach { resolvers[it] = next }
+    }
+
     /** Npcs whose script only gives extras: every one of them needs a data-sourced table. */
     fun extraIds(): Set<Int> = extras.keys.toSet()
 
@@ -301,7 +314,7 @@ object DropTableFactory {
             // the rolled clue without rerolling the other loot or changing its rate.
             val clueAdjusted = gg.rsmod.plugins.content.scrolls.ClueAcquisition.transform(player, items)
             items.clear()
-            items.addAll(clueAdjusted)
+            items.addAll(clueAdjusted.map { rolled -> resolvers[rolled.id]?.let { Item(it(player), rolled.amount) } ?: rolled })
             if (type == DropTableType.KILL) items.addAll(gg.rsmod.plugins.content.scrolls.ClueNpcSources.roll(player, tableId))
             return items
         } catch (e: Exception) {
