@@ -91,7 +91,7 @@ class VoidDoorsTests {
     fun `the trapdoor of Peer the Seer's house opens into one you can climb down`() {
         val defs = RealMapWorld.world.definitions
         val pairs =
-            JsonParser.parseString(File("../../data/cfg/doors/void-door-pairs.json").readText().trimStart('\uFEFF')).asJsonObject
+            JsonParser().parse(File("../../data/cfg/doors/void-door-pairs.json").readText().trimStart('\uFEFF')).asJsonObject
                 .getAsJsonArray("pairs").associate { it.asJsonObject.get("closed").asInt to it.asJsonObject.get("opened").asInt }
         val opened = VoidDoors.hatch(4174, defs.get(ObjectDef::class.java, 4174), true, pairs, emptyMap())
         assertEquals(4173, opened)
