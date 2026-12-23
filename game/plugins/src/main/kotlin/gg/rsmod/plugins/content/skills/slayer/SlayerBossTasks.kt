@@ -30,6 +30,7 @@ object SlayerBossTasks {
         task(SlayerAssignment.GENERAL_GRAARDOR, "General Graardor", quest = "Death Plateau", skill = Skills.STRENGTH, level = 70, godWars = true),
         task(SlayerAssignment.KRIL_TSUTSAROTH, "K'ril Tsutsaroth", quest = "Death Plateau", skill = Skills.CONSTITUTION, level = 70, godWars = true),
         task(SlayerAssignment.KREEARRA, "Kree'arra", quest = "Death Plateau", skill = Skills.RANGED, level = 70, godWars = true),
+        task(SlayerAssignment.ALCHEMICAL_HYDRA, "Alchemical Hydra", skill = Skills.SLAYER, level = 95),
     ) + Krystilia.BOSS_TASKS.map { Task(it.assignment, it.names) }
 
     fun current(player: Player): Task? = tasks.firstOrNull { it.assignment == player.getSlayerAssignment() }

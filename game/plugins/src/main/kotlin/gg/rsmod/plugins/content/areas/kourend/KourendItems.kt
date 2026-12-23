@@ -1,0 +1,33 @@
+package gg.rsmod.plugins.content.areas.kourend
+
+/** DONOR-2312-KOUREND-MONSTERS: local ids of the items this area brought in (OsrsItemImportTool batch 'kourend-items'); noted = id + 1. */
+object KourendItems {
+    const val WYRM_BONES = 26183 // OSRS 22780
+    const val DRAKE_BONES = 26185 // 22783
+    const val HYDRA_BONES = 26187 // 22786
+    const val DRAKES_TOOTH = 26189 // 22960
+    const val DRAKES_CLAW = 26191 // 22957
+    const val HYDRAS_EYE = 26193 // 22973
+    const val HYDRAS_FANG = 26194 // 22971
+    const val HYDRAS_HEART = 26195 // 22969
+    const val HYDRA_TAIL = 26196 // 22988
+    const val HYDRAS_CLAW = 26198 // 22966
+    const val ALCHEMICAL_HYDRA_HEADS = 26200 // 23077
+    const val JAR_OF_CHEMICALS = 26201 // 23064
+    const val DRAGONBONE_NECKLACE = 26203 // 22111
+    const val BONECRUSHER_NECKLACE = 26205 // 22986
+    const val DRAGON_HARPOON = 26206 // 21028
+    const val DARK_TOTEM_BASE = 26208 // 19679
+    const val DARK_TOTEM_MIDDLE = 26209 // 19681
+    const val DARK_TOTEM_TOP = 26210 // 19683
+    const val DARK_TOTEM = 26211 // 19685
+    const val DARK_CLAW = 26212 // 21275
+    const val JAR_OF_DARKNESS = 26213 // 19701
+    const val SARACHNIS_CUDGEL = 26215 // 23528
+    const val JAR_OF_EYES = 26217 // 23525
+    const val GIANT_EGG_SAC_FULL = 26219 // 23517
+    const val GIANT_EGG_SAC = 26221 // 23520
+
+    /** Already in the game before this area opened. */
+    const val DRAGON_SHORTSWORD = 26065
+}
