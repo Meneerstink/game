@@ -63,7 +63,7 @@ for ((id, clue) in listOf(
 )) {
     on_obj_option(id, "Search") { player.message(clue) }
     for (item in listOf(Items.MORT_MYRE_FUNGUS, Items.A_USED_SPELL)) {
-        on_item_on_obj(item, id) { NatureSpirit.placeOnStone(player, player.getInteractingGameObj().tile, item) }
+        on_item_on_obj(obj = id, item = item) { NatureSpirit.placeOnStone(player, player.getInteractingGameObj().tile, item) }
     }
 }
 
