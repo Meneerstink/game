@@ -1016,7 +1016,9 @@ class NewPlayerFoundationTests {
                 if (def != null) assertEquals(fight.level, def.get("combat_level").asInt, "${quest.name}: journal level matches the npc")
                 fight.secondForm?.let { assertTrue(defs[it] != null || it in ownDefs, "${quest.name}: second form $it has a combat definition") }
                 val step = quest.steps.first { it.fight == fight }
-                assertEquals(fight.tile, step.location, "${quest.name}: the fight tile is the step's travel tile (walkability-checked)")
+                // Merlin's Crystal first sends the player to Lancelot; Mordred is a later part of the same step.
+                val merlin = quest == gg.rsmod.plugins.content.quests.foundation.bracket.MerlinsCrystal
+                if (!merlin) assertEquals(fight.tile, step.location, "${quest.name}: the fight tile is the step's travel tile (walkability-checked)")
                 assertTrue(step.journal.joinToString(" ").contains("level ${fight.level}"), "${quest.name}: journal shows the level")
             }
         }
