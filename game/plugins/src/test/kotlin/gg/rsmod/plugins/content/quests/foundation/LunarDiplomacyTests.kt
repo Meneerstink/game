@@ -41,7 +41,7 @@ class LunarDiplomacyTests {
         val equipment = ItemContainer(definitions, EQUIPMENT_KEY)
         private val bank = ItemContainer(definitions, BANK_KEY)
         private val world = mockk<World>(relaxed = true).also { every { it.definitions } returns definitions }
-        private val varps = VarpSet((0..4000).toSet())
+        private val varps = VarpSet((0..20_000).toSet())
         private val attributes = AttributeMap()
         val player = mockk<Player>(relaxed = true).also {
             every { it.attr } returns attributes
@@ -81,12 +81,17 @@ class LunarDiplomacyTests {
     fun `whoever is asked at whatever point says an existing transcript`() {
         val tiles = listOf(Tile(2620, 3687, 0), Tile(2222, 3796, 2), Tile(2130, 3899, 2), Tile(2151, 3868, 0))
         val wrong = mutableSetOf<String>()
-        for (stage in stages) for (npc in speakers) for (load in loads) for (tile in tiles) {
-            val account = Account(stage, tile)
+        // One account per load and tile, put back to the stage each time: a mocked player per case is tens of thousands of mocks.
+        for (load in loads) for (tile in tiles) {
+            val account = Account(LunarTalk.STARTED, tile)
             load.forEach { account.inventory.add(it) }
-            // Twice: a first talk sets its own flag and the second one picks another transcript.
-            repeat(2) {
-                LunarTalk.variant(account.player, npc)?.let { if (!variants.has(it)) wrong += "stage $stage npc $npc: $it" }
+            for (stage in stages) for (npc in speakers) {
+                account.player.attr.clear()
+                account.player.setVarbit(LunarDiplomacy.questId, stage)
+                // Twice: a first talk sets its own flag and the second one picks another transcript.
+                repeat(2) {
+                    LunarTalk.variant(account.player, npc)?.let { if (!variants.has(it)) wrong += "stage $stage npc $npc: $it" }
+                }
             }
         }
         assertEquals(emptySet(), wrong)
