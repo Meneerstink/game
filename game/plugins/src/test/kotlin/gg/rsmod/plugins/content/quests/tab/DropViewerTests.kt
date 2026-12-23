@@ -45,15 +45,16 @@ class DropViewerTests {
         DropSources.reset()
         CollectionLogPages.reset()
         try {
-            val page = CollectionLogPages.all(account.player).single { it.key == "fire_ruby" }
-            assertEquals(listOf(ruby), page.items)
-            assertTrue(page.sources.isNotEmpty())
-            assertTrue(page.sources.all { key ->
-                DropSources.byKey(account.player, key)!!.npcs.any { it in mages }
-            })
+            // OSRS lists it on the Slayer page; it keeps a page of its own only while no Slayer page can be built from the loaded tables.
+            val page = CollectionLogPages.all(account.player).single { ruby in it.items }
+            assertTrue(page.key == "slayer" || (page.key == "fire_ruby" && page.items == listOf(ruby)))
+            val droppers = DropSources.all(account.player).filter { ruby in DropSources.itemChances(DropSources.view(account.player, it, 1.0)) }
+            assertTrue(droppers.isNotEmpty())
+            assertTrue(droppers.all { source -> source.npcs.any { it in mages } })
+            assertTrue(droppers.all { it.key in page.sources || it.key in page.logSources })
             assertEquals(emptyList(), CollectionLog.record(account.player, "chest", listOf(ruby to 1)))
             assertFalse(CollectionLog.has(account.player, ruby))
-            assertEquals(listOf(ruby), CollectionLog.record(account.player, page.sources.first(), listOf(ruby to 1)))
+            assertEquals(listOf(ruby), CollectionLog.record(account.player, droppers.first().key, listOf(ruby to 1)))
             assertEquals(1, CollectionLog.entries(account.player).getValue(ruby).count)
         } finally {
             CollectionLogPages.reset()
@@ -586,6 +587,13 @@ class DropViewerTests {
         timers.resume(SKULL_ICON_DURATION_TIMER)
         every { account.player.tile } returns Tile(3212, 3428, 0)
         assertFalse(DeadmanTasks.skulledMinuteCounts(account.player), "inside Varrock")
+    }
+
+    /** The live server only has the folders a release carries (Build-Release.ps1: cfg, xteas, rsa); the window crashed on 23-12 because its photo list was elsewhere. */
+    @Test
+    fun `the boss photo list is in the folder that goes to the live server`() {
+        assertTrue(gg.rsmod.game.tools.importer.DropViewerInterfaceTool.PHOTO_LIST.startsWith("cfg/"))
+        assertTrue(gg.rsmod.game.tools.importer.DropViewerInterfaceTool.PHOTOS.isNotEmpty())
     }
 
     companion object {

@@ -34,8 +34,11 @@ object DropViewerInterfaceTool {
     private const val ART_DIR = "art/drop-viewer"
     private val PLAIN_ART = listOf("card.png", "card_over.png", "card_plain.png", "card_over_plain.png", "bar.png")
 
+    /** Read by the running server too, so it lives in data/cfg: a release carries cfg to the VPS, not data/art (owner 23-12: the window did not open live). */
+    const val PHOTO_LIST = "cfg/drop-viewer/photos.tsv"
+
     private fun photoRows(): List<Pair<String, String>> =
-        File(RspsPaths.data("$ART_DIR/photos.tsv")).readLines().filter { it.isNotBlank() }.map { it.split('\t') }.map { it[0] to it[1].trim() }
+        File(RspsPaths.data(PHOTO_LIST)).readLines().filter { it.isNotBlank() }.map { it.split('\t') }.map { it[0] to it[1].trim() }
 
     /** File name -> sprite id, in a fixed order: the window's own pictures, then the photos in the order of photos.tsv. */
     val ART: Map<String, Int> by lazy { (PLAIN_ART + photoRows().map { it.second }).withIndex().associate { (i, n) -> n to FIRST_ART + i } }
