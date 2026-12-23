@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.foundation.bracket
 
 import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
 import gg.rsmod.plugins.content.skills.mining.PickaxeType
+import gg.rsmod.plugins.content.skills.runecrafting.Altar
 
 // QUESTS-VOLLEDIG: Lunar Diplomacy (LunarTalk.kt, LunarWorld.kt, LunarDream.kt).
 on_login {
@@ -38,6 +39,11 @@ for (brazier in listOf(Objs.CEREMONIAL_BRAZIER, 17025)) {
 on_obj_option(obj = Objs.CEREMONIAL_BRAZIER, option = "Light") { LunarWorld.lightBrazier(player) }
 for (brazier in listOf(Objs.CEREMONIAL_BRAZIER, Objs.CEREMONIAL_BRAZIER_16811, 17025)) {
     on_item_on_obj(obj = brazier, item = Items.SOAKED_KINDLING) { LunarWorld.kindlingOnBrazier(player) }
+}
+
+// The lunar staff: the rune altars in their order.
+for ((altar, staff, result) in LunarWorld.STAFF_STEPS) {
+    on_item_on_obj(obj = Altar.valueOf(altar.uppercase()).altar, item = staff) { LunarWorld.imbue(player, staff, result) }
 }
 
 // The Dream World.

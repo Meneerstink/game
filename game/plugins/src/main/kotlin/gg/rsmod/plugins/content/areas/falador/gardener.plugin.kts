@@ -21,6 +21,7 @@ fun digWithSpade(player: gg.rsmod.game.model.entity.Player) {
 }
 
 on_item_option(Items.SPADE, "Dig") {
+    if (gg.rsmod.plugins.content.quests.foundation.bracket.LunarWorld.dig(player)) return@on_item_option
     if (gg.rsmod.plugins.content.quests.foundation.bracket.PlagueCity.dig(player)) return@on_item_option
     if ((player.tile.x == 2999 || player.tile.x == 3000) && player.tile.z == 3383) {
         if (player.getCurrentStage(PiratesTreasure) != 3) {

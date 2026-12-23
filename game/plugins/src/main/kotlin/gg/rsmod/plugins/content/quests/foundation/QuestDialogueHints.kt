@@ -13,7 +13,6 @@ object QuestDialogueHints {
     /** The puzzle answers, by the title of the option dialogue that asks. */
     private val PUZZLES: Map<ShortQuest, List<Pair<String, String>>> =
         mapOf(
-            LunarDiplomacy to listOf("Brundt's question" to "Honour."),
             KingsRansom to
                 listOf(
                     "Your evidence" to "A man in black armour was seen at the back door.",

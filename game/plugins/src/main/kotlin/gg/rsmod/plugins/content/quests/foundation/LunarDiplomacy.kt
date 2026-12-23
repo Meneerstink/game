@@ -120,7 +120,13 @@ object LunarDiplomacy : ShortQuest(
             else -> Part.values().last { it.from <= stage }.step
         }
 
-    fun begin(player: Player) = moveOn(player, LunarTalk.STARTED)
+    fun begin(player: Player) {
+        if (stage(player) != 0) return
+        setStage(player, LunarTalk.STARTED)
+        LunarWorld.sync(player)
+        player.announceQuestStart(name)
+        QuestHelper.onStarted(player, this)
+    }
 
     fun moveOn(player: Player, stage: Int) {
         if (stage(player) >= stage) return

@@ -147,7 +147,7 @@ object QuestHelperPanel {
     }
 
     /** The open step as the player needs it now (O29: a route step can depend on what he carries), else the step as listed. */
-    private fun step(player: Player, quest: ShortQuest, n: Int, stage: Int): QuestStep = (if (n == stage) quest.helperStep(player, n) else null) ?: quest.steps[n - 1]
+    private fun step(player: Player, quest: ShortQuest, n: Int, stage: Int): QuestStep = (if (n == stage) quest.helperStep(player, quest.stage(player)) else null) ?: quest.steps[n - 1]
 
     /** RuneLite's items of [step] (of the whole quest with null): the line and whether the player has it - a passed step is done with it. */
     fun items(player: Player, quest: ShortQuest, step: Int?, stage: Int): List<Pair<String, Boolean>> {
@@ -161,7 +161,7 @@ object QuestHelperPanel {
         tracked: Boolean,
     ): List<String> {
         val out = mutableListOf<String>()
-        val stage = if (quest.isFinished(player)) quest.steps.size + 1 else quest.stage(player)
+        val stage = if (quest.isFinished(player)) quest.steps.size + 1 else quest.stepNumber(quest.stage(player))
         val travel = travelTarget(player, quest) != null && inHall(player)
         out += "qhb|${quest.slot}|${state(player, quest)}|$stage|${if (tracked) 1 else 0}|${quest.steps.size}|${if (travel) 1 else 0}|${clean(quest.name)}"
         val names = quest.needs.quests.toSet()
