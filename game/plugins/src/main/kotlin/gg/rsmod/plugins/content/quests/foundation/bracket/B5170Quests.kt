@@ -81,6 +81,17 @@ object B5170Quests {
                 Npcs.MAWNIS_BUROWGAR_5503, null, Direction.SOUTH, listOf("Neitiznot stands proud."),
                 extra = { helmReclaim() },
             ),
+            BracketNpc(Npcs.THORKEL_SILKBEARD, null, Direction.SOUTH, listOf("The king is busy. The king is always busy.")),
+            BracketNpc(Npcs.SLUG_HEMLIGSSEN, null, Direction.SOUTH, listOf("Shh. I'm not here.")),
+            BracketNpc(Npcs.THAKKRAD_SIGMUNDSON_5506, null, Direction.SOUTH, listOf("I can cure your yak-hides, for a small fee.")),
+            BracketNpc(Npcs.FRIDLEIF_SHIELDSON_5505, null, Direction.SOUTH, listOf("Welcome to Neitiznot.")),
+            BracketNpc(Npcs.FLOSI_DALKSSON, null, Direction.SOUTH, listOf("Fresh fish! Well, fish.")),
+            BracketNpc(Npcs.KEEPA_KETTILON, null, Direction.SOUTH, listOf("Hungry? Have a look at what I cooked.")),
+            BracketNpc(Npcs.VANLIGGA_GASTFRIHET, Tile(2404, 3813, 0), Direction.SOUTH, listOf("Welcome. Keep your voice down about the yak produce.")),
+            BracketNpc(Npcs.SKULI_MYRKA, null, Direction.SOUTH, listOf("My weapons are the best on this isle.")),
+            BracketNpc(Npcs.RAUM_URDASTEIN, null, Direction.SOUTH, listOf("Armour? You have come to the right place.")),
+            BracketNpc(Npcs.HRING_HRING, null, Direction.SOUTH, listOf("Ore, straight out of our own mine.")),
+            BracketNpc(Npcs.BORK_SIGMUNDSON, Tile(2397, 10294, 1), Direction.SOUTH, listOf("The trolls have been quiet since their king fell.")),
         )
 }
 

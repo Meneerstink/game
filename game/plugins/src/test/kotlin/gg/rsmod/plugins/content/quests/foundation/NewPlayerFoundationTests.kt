@@ -1020,7 +1020,8 @@ class NewPlayerFoundationTests {
                 // Regicide first leads to the tracks; the guard waits further west along them.
                 // Roving Elves first leads to the gravestone; the guardian waits in the tomb below. The Fremennik Trials: Thorvald first, Koschei below his ladder.
                 val laterPart = quest == gg.rsmod.plugins.content.quests.foundation.bracket.MerlinsCrystal || quest == gg.rsmod.plugins.content.quests.foundation.bracket.Regicide ||
-                    quest == gg.rsmod.plugins.content.quests.foundation.bracket.RovingElves || quest == gg.rsmod.plugins.content.quests.foundation.bracket.FremennikTrials
+                    quest == gg.rsmod.plugins.content.quests.foundation.bracket.RovingElves || quest == gg.rsmod.plugins.content.quests.foundation.bracket.FremennikTrials ||
+                    quest == gg.rsmod.plugins.content.quests.foundation.bracket.FremennikIsles // the cave mouth; the king is deep inside
                 if (!laterPart) assertEquals(fight.tile, step.location, "${quest.name}: the fight tile is the step's travel tile (walkability-checked)")
                 assertTrue(step.journal.joinToString(" ").contains("level ${fight.level}"), "${quest.name}: journal shows the level")
             }
