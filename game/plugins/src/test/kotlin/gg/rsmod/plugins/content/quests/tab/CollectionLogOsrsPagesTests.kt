@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.areas.burthorpe.WarriorsGuildDefenders
 import gg.rsmod.plugins.content.areas.wilderness.WildernessBossTestSupport
 import kotlin.test.Test
@@ -21,7 +22,10 @@ class CollectionLogOsrsPagesTests {
 
     @Test
     fun `the pages come from the real drop tables and a monster's drop is logged on them`() {
+        // The fixture only loads the Wilderness bosses; the abyssal demon gets its whip here.
+        DropTableFactory.register(DropTableFactory.build { table("whip") { total(512); obj(Items.ABYSSAL_WHIP, slots = 1); nothing(511) } }, ABYSSAL_DEMON)
         val f = WildernessBossTestSupport.Fixture()
+        DropSources.reset()
         CollectionLogPages.reset()
         try {
             val pages = CollectionLogPages.all(f.player)
@@ -46,6 +50,11 @@ class CollectionLogOsrsPagesTests {
             )
         } finally {
             CollectionLogPages.reset()
+            DropSources.reset()
         }
+    }
+
+    private companion object {
+        const val ABYSSAL_DEMON = 1615
     }
 }
