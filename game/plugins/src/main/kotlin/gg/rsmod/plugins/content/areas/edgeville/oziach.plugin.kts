@@ -16,10 +16,13 @@ fun openOziachShop(player: gg.rsmod.game.model.entity.Player) {
     player.openShop("Oziach's Armour")
 }
 
+/** OSRS Wiki: Oziach attaches either visage to an anti-dragon shield; the draconic one first when both are carried. */
+val visages = linkedMapOf(Items.DRACONIC_VISAGE to Items.DRAGONFIRE_SHIELD, Items.SKELETAL_VISAGE to Items.DRAGONFIRE_WARD_UNCHARGED)
+
 on_npc_option(npc = Npcs.OZIACH, option = "talk-to") {
     player.queue {
         if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.OZIACH)) return@queue
-        if (player.inventory.contains(Items.DRACONIC_VISAGE)) {
+        if (visages.keys.any { player.inventory.contains(it) }) {
             carryingDraconicVisageDialogue(this)
         } else {
             afterDragonSlayerDialogue(this)
@@ -83,7 +86,7 @@ suspend fun carryingDraconicVisageDialogue(it: QueueTask) {
     it.chatPlayer("Good day to you.")
     it.chatNpc(
         "Aye, 'tis a fair day, mighty dragon-slaying friend.",
-        "Ye've got... ye've found a draconic visage! Could I look at it?",
+        "Ye've got... ye've found a ${if (it.player.inventory.contains(Items.DRACONIC_VISAGE)) "draconic" else "skeletal"} visage! Could I look at it?",
     )
     when (
         it.options(
@@ -165,6 +168,7 @@ suspend fun carryingDraconicVisageDialogue(it: QueueTask) {
 }
 
 suspend fun purchaseDragonfireShield(it: QueueTask) {
+    val visage = visages.keys.firstOrNull { id -> it.player.inventory.contains(id) } ?: return
     if (it.player.inventory.capacity < 1) {
         it.chatPlayer("I don't seem to have enough inventory space.")
         return
@@ -180,10 +184,10 @@ suspend fun purchaseDragonfireShield(it: QueueTask) {
             .remove(Item(Items.ANTIDRAGON_SHIELD))
             .hasSucceeded() &&
         it.player.inventory
-            .remove(Item(Items.DRACONIC_VISAGE))
+            .remove(Item(visage))
             .hasSucceeded()
     ) {
-        it.player.inventory.add(Items.DRAGONFIRE_SHIELD)
+        it.player.inventory.add(visages.getValue(visage))
         it.messageBox("Oziach skillfully forges the shield and visage into a new shield.")
     }
 }

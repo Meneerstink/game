@@ -5,16 +5,18 @@ import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.content.bosses.BossIds
 import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster
+import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 
 /** Existing bosses only. Wiki Boss Slayer oldid15412874: one weighted category, uniform boss roll, chosen quantity, 5000 bonus XP. */
 object SlayerBossTasks {
     val PENDING = AttributeKey<Boolean>(persistenceKey = "slayer_boss_pending_amount")
     data class Task(val assignment: SlayerAssignment, val names: Set<String>, val quest: String? = null,
-        val skill: Int? = null, val level: Int = 1, val godWars: Boolean = false) {
+        val skill: Int? = null, val level: Int = 1, val godWars: Boolean = false, val unlocked: (Player) -> Boolean = { true }) {
         val amount: IntRange get() = 3..if (assignment == SlayerAssignment.BARROWS_BROTHERS) 36 else 35
-        fun available(player: Player): Boolean = (quest == null || QuestStatus.isCompleted(player, quest)) &&
+        fun available(player: Player): Boolean = unlocked(player) && (quest == null || QuestStatus.isCompleted(player, quest)) &&
             (skill == null || player.skills.getMaxLevel(skill) >= level) &&
             (!godWars || maxOf(player.skills.getMaxLevel(Skills.STRENGTH), player.skills.getMaxLevel(Skills.AGILITY)) >= 60)
     }
@@ -30,6 +32,12 @@ object SlayerBossTasks {
         task(SlayerAssignment.GENERAL_GRAARDOR, "General Graardor", quest = "Death Plateau", skill = Skills.STRENGTH, level = 70, godWars = true),
         task(SlayerAssignment.KRIL_TSUTSAROTH, "K'ril Tsutsaroth", quest = "Death Plateau", skill = Skills.CONSTITUTION, level = 70, godWars = true),
         task(SlayerAssignment.KREEARRA, "Kree'arra", quest = "Death Plateau", skill = Skills.RANGED, level = 70, godWars = true),
+    ) + listOfNotNull(
+        // Wiki Boss Slayer: Cerberus 91 and the Kraken 87 Slayer; Zulrah needs Regicide, Vorkath Dragon Slayer II. Only once they are in the game.
+        task(SlayerAssignment.CERBERUS, "Cerberus", skill = Skills.SLAYER, level = 91).takeIf { BossIds.npc(5862) != null },
+        task(SlayerAssignment.KRAKEN, "Kraken", skill = Skills.SLAYER, level = 87).takeIf { BossIds.npc(494) != null },
+        task(SlayerAssignment.ZULRAH, "Zulrah", quest = "Regicide").takeIf { BossIds.npc(2042) != null },
+        task(SlayerAssignment.VORKATH, "Vorkath").copy(unlocked = { it.attr[UnlockNpcRewards.DRAGON_SLAYER_II_UNLOCKED] == true }).takeIf { BossIds.npc(8061) != null },
     ) + Krystilia.BOSS_TASKS.map { Task(it.assignment, it.names) }
 
     fun current(player: Player): Task? = tasks.firstOrNull { it.assignment == player.getSlayerAssignment() }

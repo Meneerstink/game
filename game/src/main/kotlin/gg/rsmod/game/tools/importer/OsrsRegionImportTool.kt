@@ -513,6 +513,35 @@ object OsrsRegionImportTool {
                 clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Zul-Andra 8751 + the shrine's square 9007 (their neighbours 8752/9008 are the
+            // same in rev 667). The swamp sea 579/582 (sailing-era hidden overlays) = the swamp water 84 around it. The boat 10068 is a multiloc on
+            // OSRS varbit 4391: the server places its state 3 (46242 Board / Quick-Board) itself; 11700 cloud, 11701 exit scroll.
+            "boss-zulrah" to Batch(listOf(8751, 9007), listOf(46242, 11700, 11701), "Zul-Andra + Zulrah's shrine", clearTileFlags = 0x8,
+                dropHiddenOverlays = true, overlayOverrides = mapOf(84 to 84, 160 to 160, 579 to 84, 582 to 84), excludeOsrsLocs = setOf(10068)),
+            // Ungael: rev 667 holds only an empty sea square there (96 bytes); sea 534-546 = our sea 111, the grey rock 0 = our grey stone 3. 32000 = Vorkath's acid pool.
+            "boss-vorkath" to Batch(listOf(9023), listOf(32000), "Ungael (Vorkath)", replaceSquares = setOf(9023), clearTileFlags = 0x8,
+                dropHiddenOverlays = true, overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
+            // Cerberus' Lair: 23105 = the fire wall, 26567-26569 = its cave entrances in the Taverley dungeon.
+            "boss-cerberus" to Batch(listOf(4883, 5139, 5140, 5395), listOf(23105, 26567, 26568, 26569), "Cerberus' Lair", clearTileFlags = 0x8,
+                dropHiddenOverlays = true, overlayOverrides = mapOf(36 to 51, 18 to 18, 127 to 128)),
+            // Kraken Cove; 30177 = its entrance near the Piscatoris colony.
+            "boss-kraken" to Batch(listOf(9116), listOf(30177), "Kraken Cove", clearTileFlags = 0x8, dropHiddenOverlays = true,
+                overlayOverrides = mapOf(36 to 51, 6 to 6)),
+            // The Abyssal Nexus with its four Sire chambers; rev 667 holds only border rocks in 11851 and 12106. Vents 26953 alive / 26209 dying,
+            // the passage 27054 in the Abyss, the Overseer 27044/27045 and the book 27046/27047 (multilocs on OSRS varbit 3261).
+            "boss-sire" to Batch(listOf(11850, 11851, 12106, 12362, 12363), listOf(26953, 26209, 27054, 27044, 27045, 27046, 27047), "Abyssal Nexus (Abyssal Sire)",
+                replaceSquares = setOf(11851, 12106), clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = mapOf(35 to 51),
+                // The OSRS flesh floors (5c2057, 873968, acid 3ab011) exist nowhere in rev 667. 34, 159, 188 were exact doubles of 4, 148, 111
+                // and are emptied first: OverlaySlotFreeTool 34 4 | 159 148 | 188 111.
+                newOverlaySlots = listOf(34, 159, 188)),
+            // The Slayer Tower's roof. Square 6727 is in use in rev 667, so it goes to the empty m22_100. 31681/31672/31673 = the door below.
+            "boss-guardians" to Batch(listOf(6727), listOf(31681, 31672, 31673, 31674, 31669, 31684, 31685), "Slayer Tower roof (Grotesque Guardians)",
+                squareOffset = -4 to 29, clearTileFlags = 0x8, dropHiddenOverlays = true),
+            // Smoke Devil Dungeon; 30176 = its entrance south of Castle Wars.
+            "boss-thermy" to Batch(listOf(9363, 9619), listOf(534, 535, 536, 30176), "Smoke Devil Dungeon", clearTileFlags = 0x8, dropHiddenOverlays = true),
+            // Crash Site Cavern; rev 667 has its own tunnels in 8280, so both squares go to the empty m18_100 / m19_100. 28686 = its entrance.
+            "boss-gorillas" to Batch(listOf(8280, 8536), listOf(28686, 28687), "Crash Site Cavern (demonic gorillas)",
+                squareOffset = -14 to 12, clearTileFlags = 0x8, dropHiddenOverlays = true),
         )
 
     /** OSRS land squares (x 18-29, y 53-62) for 'kourend-kebos'; box_compare.py "O" cells, 23-11. */

@@ -74,6 +74,9 @@ class ObjectDef(
     /** The map scene (MSI) sprite drawn for this loc on the minimap and world map (opcode 102), -1 for none. */
     var mapScene = -1
 
+    /** Whether the world map turns or mirrors the [mapScene] symbol with the object (op 97 / 105). */
+    var mapSceneTurns = false
+
     /** The looping sound the client plays near this loc (opcode 78), -1 for none, and its range in tiles. */
     var ambientSound = -1
     var ambientSoundRange = 0
@@ -226,7 +229,7 @@ class ObjectDef(
             94 -> {}
             95 -> buf.readShort()
             96 -> {}
-            97 -> {}
+            97 -> mapSceneTurns = true
             98 -> {}
             99 -> {
                 buf.readUnsignedByte()
@@ -240,7 +243,7 @@ class ObjectDef(
             102 -> mapScene = buf.readUnsignedShort()
             103 -> {}
             104 -> buf.readUnsignedByte()
-            105 -> {}
+            105 -> mapSceneTurns = true
             106 -> {
                 val count = buf.readUnsignedByte()
                 for (i in 0 until count) {

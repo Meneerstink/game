@@ -97,4 +97,28 @@ object Seeds {
                 nothing(90)
             }
         }
+
+    /**
+     * OSRS tree-herb seed drop table, OSRS Wiki 'Drop table#Tree-herb seed drop table' (x/250). Mahogany (18), teak (18), dragonfruit
+     * tree (6), celastrus (4) and redwood tree seed (4) do not exist in our game -> their 50 slots drop nothing, every other seed keeps
+     * its exact OSRS rate.
+     */
+    val treeHerbSeedTable =
+        DropTableFactory.build {
+            main {
+                total(250)
+                obj(Items.RANARR_SEED, quantity = 1, slots = 30)
+                obj(Items.SNAPDRAGON_SEED, quantity = 1, slots = 28)
+                obj(Items.TORSTOL_SEED, quantity = 1, slots = 22)
+                obj(Items.WATERMELON_SEED, quantity = 15, slots = 21)
+                obj(Items.WILLOW_SEED, quantity = 1, slots = 20)
+                obj(Items.MAPLE_SEED, quantity = 1, slots = 18)
+                obj(Items.YEW_SEED, quantity = 1, slots = 18)
+                obj(Items.PAPAYA_TREE_SEED, quantity = 1, slots = 14)
+                obj(Items.MAGIC_SEED, quantity = 1, slots = 11)
+                obj(Items.PALM_TREE_SEED, quantity = 1, slots = 10)
+                obj(Items.SPIRIT_SEED, quantity = 1, slots = 8)
+                nothing(50)
+            }
+        }
 }

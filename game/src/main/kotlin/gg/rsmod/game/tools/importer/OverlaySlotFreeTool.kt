@@ -15,6 +15,47 @@ import com.displee.cache.CacheLibrary
  * Usage: `<from> <to> [--apply]`.
  */
 object OverlaySlotFreeTool {
+    /** [area] with overlay value [from] (definition + 1) replaced by [to] in the floor list and in every tile; walks it like [FeroxWorldMapTool.parse]. */
+    fun remapWorldMap(
+        area: ByteArray,
+        from: Int,
+        to: Int,
+    ): ByteArray {
+        val out = area.copyOf()
+        var p = 0
+        fun g1() = out[p++].toInt() and 0xFF
+        fun overlay() {
+            if (g1() == from) out[p - 1] = to.toByte()
+        }
+        repeat(g1()) { p++ }
+        repeat(g1()) { overlay() }
+        while (p < out.size) {
+            val square = g1() == 0
+            p += if (square) 2 else 4
+            repeat(if (square) 64 * 64 else 64) {
+                val data = g1()
+                if (data and 1 == 0) {
+                    val k = (data shr 2) and 0x3F
+                    if (k != 62) {
+                        if (k == 63) if (data and 2 != 0) overlay() else p++
+                        if (data and 2 != 0) p++
+                    }
+                } else {
+                    repeat(((data shr 1) and 3) + 1) {
+                        p++
+                        if (data and 8 != 0) {
+                            overlay()
+                            p++
+                        }
+                        if (data and 0x10 != 0) p += g1() * 3
+                    }
+                }
+            }
+        }
+        check(p == out.size) { "area overran: $p of ${out.size}" }
+        return out
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
@@ -53,6 +94,16 @@ object OverlaySlotFreeTool {
                     "N633 $name: $changed tile(s) overlay $from -> $to (free $from)", CacheItemProbeTool.sha1(data))
             }
             println("SCANNED $scanned tile files, ${mutations.size} to change")
+            // The prebuilt world-map records name overlays too; without this the map would take the colour of the slot's new definition.
+            val worldMap = library.index(FeroxWorldMapTool.WORLD_MAP_INDEX)
+            worldMap.archives().forEach { a ->
+                val area = worldMap.archive(a.id)?.file("area") ?: return@forEach
+                val data = area.data!!
+                val patched = remapWorldMap(data, from + 1, to + 1)
+                if (patched.contentEquals(data)) return@forEach
+                println("WORLD_MAP group ${a.id}: ${data.indices.count { data[it] != patched[it] }} value(s) overlay $from -> $to")
+                mutations += CacheMutation(FeroxWorldMapTool.WORLD_MAP_INDEX, a.id, area.id, patched, "world map group ${a.id}: overlay $from -> $to", CacheItemProbeTool.sha1(data))
+            }
         } finally {
             library.close()
         }

@@ -31,6 +31,8 @@ object AnvilForging {
     private const val JOIN = "You join the shards together."
     private const val SIGIL = "You successfully attach the sigil to the blessed spirit shield."
 
+    private const val VISAGE = "You attach the visage to the shield."
+
     val RECIPES = listOf(
         Recipe(Items.GODSWORD_SHARD_1, Items.GODSWORD_SHARD_2, Items.GODSWORD_SHARDS, 80, 0, 100.0, JOIN),
         Recipe(Items.GODSWORD_SHARD_1, Items.GODSWORD_SHARD_3, Items.GODSWORD_SHARDS_11688, 80, 0, 100.0, JOIN),
@@ -41,6 +43,8 @@ object AnvilForging {
         Recipe(Items.SPECTRAL_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.SPECTRAL_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
         Recipe(Items.ARCANE_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.ARCANE_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
         Recipe(Items.ELYSIAN_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.ELYSIAN_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
+        // OSRS Wiki "Dragonfire ward" (Vorkath): 90 Smithing, 2,000 xp, comes out uncharged.
+        Recipe(Items.SKELETAL_VISAGE, Items.ANTIDRAGON_SHIELD, Items.DRAGONFIRE_WARD_UNCHARGED, 90, 0, 2000.0, VISAGE),
     )
 
     /** Every item that can be used on an anvil for a recipe. */
