@@ -83,7 +83,11 @@ fun enterPortal(player: Player, landing: Tile?) {
 }
 
 FIXED_PORTALS.forEach { (id, room) ->
-    shortcut(id, "Enter") { enterPortal(player, roomLanding(room)) }
+    shortcut(id, "Enter") {
+        enterPortal(player, roomLanding(room))
+        // The last room: the way out of the maze, Swensen's trial of The Fremennik Trials.
+        if (id == 2504) gg.rsmod.plugins.content.quests.foundation.bracket.FremennikTasks.mazeSolved(player)
+    }
 }
 
 shortcut(5138, "Enter") { enterPortal(player, randomPortalLanding(player.getInteractingGameObj().tile)) }

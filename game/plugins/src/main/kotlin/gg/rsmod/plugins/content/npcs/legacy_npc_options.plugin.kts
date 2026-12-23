@@ -18,6 +18,7 @@ on_npc_option(Npcs.FYCIE, "Talk") {
 
 on_npc_option(Npcs.THORA_THE_BARKEEP, "Talk to") {
     player.queue {
+        if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.THORA_THE_BARKEEP)) return@queue
         // https://oldschool.runescape.wiki/w/Transcript:Thora_the_Barkeep
         if (FremennikTrials.isFinished(player)) {
             chatNpc("Anyway, do you want a drink or not?", npc = Npcs.THORA_THE_BARKEEP)

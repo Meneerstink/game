@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.FacialExpression
@@ -8,11 +9,13 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.quests.QuestStage
 import gg.rsmod.plugins.content.quests.foundation.QuestFight
 import gg.rsmod.plugins.content.quests.foundation.QuestReward
 import gg.rsmod.plugins.content.quests.foundation.QuestStep
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.red
+import gg.rsmod.plugins.content.quests.striked
 
 // PROJECT48 Q10: The Fremennik Trials (bracket 51-70). OSRS Wiki: no skill requirements; 3 QP; 2,812.4 XP in ten skills.
 // ONTGR: the four Fremennik helms need this quest to wear (items\osrs\OsrsQuestRequirements.WEAR).
@@ -21,7 +24,9 @@ private val BRUNDT_POST = Tile(2658, 3667, 0)
 private val SIGLI_POST = Tile(2660, 3653, 0)
 private val THORVALD_POST = Tile(2666, 3693, 0)
 private val DRAUGEN_HUNT = Tile(2672, 3640, 0)
-private val KOSCHEI_ARENA = Tile(2665, 3687, 0)
+
+/** The cellar under Thorvald's ladder 34286. */
+internal val KOSCHEI_ARENA = Tile(2668, 10099, 2)
 
 object FremennikTrials : ShortQuest(
     name = "The Fremennik Trials",
@@ -59,7 +64,7 @@ object FremennikTrials : ShortQuest(
         )
         if (options("I'll prove myself.", "Not right now.", title = "Start The Fremennik Trials?") != 1) return false
         chatPlayer("I will win your votes.", facialExpression = FacialExpression.CALM_TALK)
-        chatNpc("Begin with Sigli the Huntsman. He sets a hunt.", facialExpression = FacialExpression.HAPPY)
+        chatNpc("Seven of us must vote for you: Manni, Olaf, Sigmund, Sigli, Swensen, Peer and Thorvald. Take their trials in any order you like.", facialExpression = FacialExpression.HAPPY)
         return true
     }
 
@@ -105,7 +110,7 @@ object FremennikTrials : ShortQuest(
                 journal = listOf("I must defeat ${red("Koschei the Deathless")} (level 0) three times, each time stronger."),
                 done = listOf("I defeated Koschei the Deathless."),
                 place = "the cellar below the longhall",
-                location = KOSCHEI_ARENA,
+                location = THORVALD_POST,
                 tip = "Koschei comes back stronger twice; beat his third form to pass.",
                 fight =
                     QuestFight(
@@ -134,4 +139,38 @@ object FremennikTrials : ShortQuest(
                 },
             ),
         )
+
+    // ---- the seven votes (FremennikCouncil) ---------------------------------------------------------------------------------------
+
+    override fun onReset(player: Player) {
+        FremennikCouncil.reset(player)
+    }
+
+    override fun onStepDone(player: Player, stage: Int) {
+        when (stage) {
+            2 -> {
+                FremennikCouncil.set(player, "DRAUGEN_SLAIN")
+                FremennikTasks.swap(player, listOf(Items.HUNTERS_TALISMAN), listOf(Items.HUNTERS_TALISMAN_3697))
+            }
+            4 -> FremennikCouncil.vote(player, FremennikCouncil.Trial.THORVALD)
+        }
+    }
+
+    override fun extraDialogue(player: Player, stage: Int, npc: Int): (suspend QueueTask.() -> Unit)? = FremennikCouncil.dialogue(player, npc)
+
+    override fun helperStep(player: Player, stage: Int): QuestStep? {
+        val trial = FremennikCouncil.next(player) ?: return steps.last()
+        return QuestStep(trial.npc, listOf("${trial.title}: ${trial.task}."), emptyList(), "Rellekka", trial.post)
+    }
+
+    override fun getObjective(player: Player, stage: Int): QuestStage {
+        if (stage !in 1..5) return super.getObjective(player, stage)
+        val lines = mutableListOf("I must win seven votes of the council of Rellekka.", "")
+        for (trial in FremennikCouncil.Trial.values()) {
+            val line = "${trial.title}: ${trial.task}."
+            lines += if (FremennikCouncil.voted(player, trial)) striked(line) else line
+        }
+        if (FremennikCouncil.next(player) == null) lines += listOf("", "I have all the votes. I should return to ${red("Brundt the Chieftain")}.")
+        return QuestStage(lines)
+    }
 }
