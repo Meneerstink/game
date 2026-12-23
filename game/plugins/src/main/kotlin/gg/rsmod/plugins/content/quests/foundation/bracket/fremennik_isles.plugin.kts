@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.quests.foundation.bracket
 // QUESTS-VOLLEDIG: The Fremennik Isles (FremennikIslesTasks.kt). Walk-across of the bridges outside: batch10_obstacles.
 on_obj_option(obj = Objs.CHEST_21299, option = "Open") { FremennikIslesTasks.openChest(player) }
 for (bridge in FremennikIslesTasks.BRIDGES.keys) on_obj_option(obj = bridge, option = "Repair") { FremennikIslesTasks.repair(player, bridge) }
-for (bag in FremennikIslesTasks.TAX_BAGS) on_item_option(bag, "Check tax") { FremennikIslesTasks.checkBag(player) }
+for (bag in FremennikIslesTasks.TAX_BAGS) on_item_option(bag, if (bag == Items.BULGING_TAXBAG) "Check taxes" else "Check tax") { FremennikIslesTasks.checkBag(player) }
 on_obj_option(obj = Objs.WOODCUTTING_STUMP, option = "Cut-wood") { player.queue { with(FremennikIslesTasks) { useStump() } } }
 on_item_on_obj(obj = Objs.WOODCUTTING_STUMP, item = Items.ARCTIC_PINE_LOGS) { player.queue { with(FremennikIslesTasks) { useStump() } } }
 
