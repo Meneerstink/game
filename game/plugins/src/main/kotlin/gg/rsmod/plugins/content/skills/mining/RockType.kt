@@ -128,7 +128,7 @@ enum class RockType(
         varrockArmourAffected = -1,
         lowChance = 25,
         highChance = 200,
-        objectIds = arrayOf(Objs.PILE_OF_ROCK, Objs.PILE_OF_ROCK_4028),
+        objectIds = arrayOf(Objs.PILE_OF_ROCK, Objs.PILE_OF_ROCK_4028, Objs.PILE_OF_ROCK_4029),
     ),
     IRON(
         level = 15,

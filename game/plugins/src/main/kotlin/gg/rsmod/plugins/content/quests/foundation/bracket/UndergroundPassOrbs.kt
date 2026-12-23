@@ -66,17 +66,17 @@ object UndergroundPassOrbs {
         )
     private const val ORB_GROUND_CYCLES = 1000
 
-    private val FIRST_WELL = Tile(2416, 9673, 0)
-    private val BELOW_FIRST_WELL = Tile(2423, 9660, 0)
+    internal val FIRST_WELL = Tile(2416, 9673, 0)
+    internal val BELOW_FIRST_WELL = Tile(2423, 9660, 0)
     val LAIR_ENTRY = Tile(2173, 4725, 1)
-    private val LAIR_RETURN = Tile(2369, 9718, 0)
-    private val LAIR_NORTH_STAIRS = Tile(2113, 4729, 1)
-    private val LAIR_SOUTH_STAIRS = Tile(2150, 4546, 1)
-    private val DWARF_CAVERN = Tile(2336, 9794, 0)
-    private val KALRAG_CAVERN = Tile(2305, 9915, 0)
-    private val LAST_CAVE_EXIT = Tile(2481, 9718, 0)
+    internal val LAIR_RETURN = Tile(2369, 9718, 0)
+    internal val LAIR_NORTH_STAIRS = Tile(2113, 4729, 1)
+    internal val LAIR_SOUTH_STAIRS = Tile(2150, 4546, 1)
+    internal val DWARF_CAVERN = Tile(2336, 9794, 0)
+    internal val KALRAG_CAVERN = Tile(2305, 9915, 0)
+    internal val LAST_CAVE_EXIT = Tile(2481, 9718, 0)
 
-    private val BOULDER_CRASH = Tile(2397, 9603, 0)
+    internal val BOULDER_CRASH = Tile(2397, 9603, 0)
     private const val SMASHED_ROOM_OFFSET = -26
 
     val BADGES =

@@ -29,11 +29,11 @@ import java.util.concurrent.ThreadLocalRandom
 object RegicideWorld {
     /** Where Darkan lands the player on either side of the Well of Voyage. */
     val WELL_EAST = Tile(2009, 4710, 1)
-    private val WELL_WEST = Tile(2341, 9620, 0)
-    private val CAVE_INSIDE = Tile(2314, 9624, 0)
+    internal val WELL_WEST = Tile(2341, 9620, 0)
+    internal val CAVE_INSIDE = Tile(2314, 9624, 0)
     val ISAFDAR_ENTRY = Tile(2312, 3216, 0)
     val CATAPULT_VIEW = Tile(2183, 3183, 0)
-    private val TENT = Tile(2186, 3145, 0)
+    internal val TENT = Tile(2186, 3145, 0)
 
     val ARRIVAL_AREA = SimplePolygonArea(arrayOf(Tile(2310, 3212), Tile(2314, 3217)))
     val CAMP_AREA = SimplePolygonArea(arrayOf(Tile(2175, 3137), Tile(2200, 3158)))

@@ -37,23 +37,23 @@ import kotlin.math.abs
  */
 object UndergroundPassCaves {
     val SURFACE = Tile(2438, 3315, 0)
-    private val ENTRANCE = Tile(2496, 9714, 0)
-    private val SWAMP_FALL = Tile(2480, 9627, 0)
+    internal val ENTRANCE = Tile(2496, 9714, 0)
+    internal val SWAMP_FALL = Tile(2480, 9627, 0)
 
-    private val BRIDGE = Tile(2443, 9716, 0)
-    private val BRIDGE_WEST = Tile(2442, 9716, 0)
-    private val BRIDGE_EAST = Tile(2447, 9716, 0)
-    private val ROPE_SHOT = Tile(2447, 9720, 0)
+    internal val BRIDGE = Tile(2443, 9716, 0)
+    internal val BRIDGE_WEST = Tile(2442, 9716, 0)
+    internal val BRIDGE_EAST = Tile(2447, 9716, 0)
+    internal val ROPE_SHOT = Tile(2447, 9720, 0)
 
-    private val PEG_WEST = Tile(2461, 9699, 0)
-    private val PEG_EAST = Tile(2467, 9699, 0)
+    internal val PEG_WEST = Tile(2461, 9699, 0)
+    internal val PEG_EAST = Tile(2467, 9699, 0)
     private const val ROPE_1 = 32768
     private const val ROPE_2 = 32769
     private const val ROPE_3 = 32770
 
-    private val GRID_FALL = Tile(2314, 9657, 0)
-    private val GRID_RETURN = Tile(2477, 9678, 0)
-    private val GRID_EXIT = Tile(2464, 9676, 0)
+    internal val GRID_FALL = Tile(2314, 9657, 0)
+    internal val GRID_RETURN = Tile(2477, 9678, 0)
+    internal val GRID_EXIT = Tile(2464, 9676, 0)
     private val PORTCULLISES = listOf(9674, 9676, 9678, 9680).map { Tile(2465, it, 0) }
     private const val GRID_SIZE = 5
     private const val GRID_IDLE_CYCLES = 33

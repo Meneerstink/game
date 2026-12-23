@@ -1,0 +1,57 @@
+package gg.rsmod.plugins.content.quests.foundation
+
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.collision.Landing
+import gg.rsmod.plugins.content.quests.foundation.bracket.GUARD_TILE
+import gg.rsmod.plugins.content.quests.foundation.bracket.HINING_POST
+import gg.rsmod.plugins.content.quests.foundation.bracket.IORWERTH_POST
+import gg.rsmod.plugins.content.quests.foundation.bracket.RegicideWorld
+import gg.rsmod.plugins.content.quests.foundation.bracket.TRACKER_POST
+import gg.rsmod.plugins.content.quests.foundation.bracket.TRACKS_POST
+import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassCaves
+import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassIban
+import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassOrbs
+import gg.rsmod.plugins.testutil.RealMapWorld
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/** Underground Pass and Regicide on the real map: nobody lands inside a wall or in a closed pocket. */
+class BracketRouteMapTests {
+    private val collision get() = RealMapWorld.world.collision
+
+    private fun check(tiles: Map<String, Tile>, room: Int) {
+        val bad = tiles.filter { (_, tile) -> collision.isClipped(tile) || Landing.pocket(collision, tile, room).size < room }
+        bad.forEach { (name, tile) -> println("BAD $name $tile clipped=${collision.isClipped(tile)} pocket=${Landing.pocket(collision, tile, room).size} near=${Landing.resolve(collision, tile)}") }
+        assertTrue(bad.isEmpty(), "blocked or enclosed: $bad")
+    }
+
+    @Test
+    fun `every landing of the Underground Pass is open ground`() =
+        check(
+            with(UndergroundPassCaves) {
+                mapOf("SURFACE" to SURFACE, "ENTRANCE" to ENTRANCE, "SWAMP_FALL" to SWAMP_FALL, "BRIDGE_WEST" to BRIDGE_WEST, "BRIDGE_EAST" to BRIDGE_EAST,
+                    "PEG_WEST" to PEG_WEST, "PEG_EAST" to PEG_EAST, "GRID_FALL" to GRID_FALL, "GRID_RETURN" to GRID_RETURN, "GRID_EXIT" to GRID_EXIT,
+                    "TUNNEL_NORTH" to Tile(2370, 9666), "TUNNEL_UNICORN" to Tile(2401, 9610), "TUNNEL_SOUTH" to Tile(2376, 9610))
+            } + with(UndergroundPassOrbs) {
+                mapOf("FIRST_WELL" to FIRST_WELL, "BELOW_FIRST_WELL" to BELOW_FIRST_WELL, "LAIR_ENTRY" to LAIR_ENTRY, "LAIR_RETURN" to LAIR_RETURN,
+                    "LAIR_NORTH_STAIRS" to LAIR_NORTH_STAIRS, "LAIR_SOUTH_STAIRS" to LAIR_SOUTH_STAIRS, "DWARF_CAVERN" to DWARF_CAVERN,
+                    "KALRAG_CAVERN" to KALRAG_CAVERN, "LAST_CAVE_EXIT" to LAST_CAVE_EXIT)
+            } + mapOf("TEMPLE_ENTRANCE" to UndergroundPassIban.TEMPLE_ENTRANCE, "DEFEAT_EXIT" to UndergroundPassIban.DEFEAT_EXIT),
+            room = 12,
+        )
+
+    @Test
+    fun `every landing and meeting place of Regicide is open ground`() =
+        check(
+            with(RegicideWorld) {
+                mapOf("WELL_EAST" to WELL_EAST, "WELL_WEST" to WELL_WEST, "CAVE_INSIDE" to CAVE_INSIDE, "ISAFDAR_ENTRY" to ISAFDAR_ENTRY, "CATAPULT_VIEW" to CATAPULT_VIEW)
+            } + mapOf("guard" to GUARD_TILE, "tracker" to TRACKER_POST, "Iorwerth" to IORWERTH_POST, "camp" to HINING_POST, "tracks" to TRACKS_POST),
+            room = 12,
+        )
+
+    @Test
+    fun `the Well of Voyage leads on foot to the cave mouth`() {
+        assertTrue(RegicideWorld.CAVE_INSIDE in Landing.pocket(collision, RegicideWorld.WELL_WEST, 6000))
+        assertTrue(RegicideWorld.CATAPULT_VIEW in Landing.pocket(collision, Tile(2183, 3180), 2000))
+    }
+}

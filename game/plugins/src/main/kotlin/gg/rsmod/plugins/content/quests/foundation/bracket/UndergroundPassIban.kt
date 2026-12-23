@@ -29,9 +29,9 @@ object UndergroundPassIban {
     private const val ROCKFALL = 60
     private const val TEMPLE_RADIUS = 9
 
-    private val DOVE_CAGE = Tile(2134, 4702, 1)
-    private val TEMPLE_ENTRANCE = Tile(2142, 4648, 1)
-    private val DEFEAT_EXIT = Tile(2479, 9607, 0)
+    internal val DOVE_CAGE = Tile(2134, 4702, 1)
+    internal val TEMPLE_ENTRANCE = Tile(2142, 4648, 1)
+    internal val DEFEAT_EXIT = Tile(2479, 9607, 0)
     private val EFFECT_TILES =
         listOf(
             Tile(2135, 4644, 1), Tile(2135, 4650, 1), Tile(2137, 4646, 1), Tile(2137, 4649, 1), Tile(2139, 4644, 1),
