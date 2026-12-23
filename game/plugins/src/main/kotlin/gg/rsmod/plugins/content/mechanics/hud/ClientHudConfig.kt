@@ -186,6 +186,7 @@ object ClientHudConfig {
             bool("opponent.showOpponentHealthOverlay", true),
             bool("opponent.showMaxHitHitsplats", true),
             bool("opponent.hitsplatTinting", true), // OSRS setting 5 (varbit 10236): hits you did not deal are drawn darker
+            bool("opponent.specialAttackTooltip", true), // OSRS setting 6 Show special attack tooltip
             // Ground Items (GroundItemsConfig).
             bool("grounditems.showHighlightedOnly", false),
             bool("grounditems.dontHideUntradeables", true),

@@ -129,13 +129,14 @@ object AllSettings {
      * (RspsHudTimers / RspsBuffTimers / RspsAntiDrag / HitmarkType) switch that plugin's ClientHudConfig key, the way 57 (Esc) does.
      * OSRS ids: 115 Anti Drag, 279 Max hit hitsplats, 124 Display buff bar (the Timers plugin as a whole), 125 Home teleport cooldown,
      * 129 Teleport block, 133 Imbued heart, 134 Vengeance cooldown, 135 Vengeance active, 136 Stamina, 141 Freeze, 144 Antifire,
-     * 145 Anti-venom/poison, 5 Hitsplat tinting, 128 Tooltips for buffs, 82 Precise timing, 385 Deadman blighted overload (the Overload timer).
+     * 145 Anti-venom/poison, 5 Hitsplat tinting, 6 Special attack tooltip, 128 Tooltips for buffs, 82 Precise timing, 385 Deadman blighted overload (the Overload timer).
      */
     val HUD_TOGGLES: Map<Int, String> =
         mapOf(
             115 to "antidrag.enabled",
             279 to "opponent.showMaxHitHitsplats",
             5 to "opponent.hitsplatTinting",
+            6 to "opponent.specialAttackTooltip",
             128 to "timers.showTooltips",
             82 to "timers.preciseTiming",
             124 to "timers.enabled",
@@ -436,7 +437,7 @@ object AllSettings {
             296 -> deepLeverEdgeville(player)
             312 -> tradeOptionShown(player)
             255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 128, 82 -> hudToggleOn(player, osrs)
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82 -> hudToggleOn(player, osrs)
             217, 220, 221, 239, 223 -> QuestListSettings.on(player, QUEST_TOGGLES.getValue(osrs))
             else -> false
         }
@@ -709,7 +710,7 @@ object AllSettings {
             380 -> player.attr[SMASH_VIALS] = !smashVials(player)
             296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
             312 -> setTradeOption(player, !tradeOptionShown(player))
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 128, 82 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
             // "Yes, and don't ask again." of the Ferox barrier sets NO_WARNING; the row turns the warning back on (or off).
             255 -> {
                 val key = gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING
