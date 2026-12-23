@@ -32,4 +32,15 @@ class AfkLogoutTests {
         bot.attr[gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR] = true
         assertTrue(AfkLogout.exempt(bot))
     }
+
+    @Test
+    fun `the logout notifier fires on exactly one check, 30 seconds before the logout - SETTINGS-OSRS-ALLSETTINGS 16`() {
+        // 5 minutes = 500 cycles, the notice comes at 450; the plugin checks every 10 cycles, so one check falls in 450..459
+        assertFalse(AfkLogout.notifyNow(449, 5))
+        assertTrue(AfkLogout.notifyNow(450, 5))
+        assertTrue(AfkLogout.notifyNow(459, 5))
+        assertFalse(AfkLogout.notifyNow(460, 5))
+        assertEquals(1, (0 until 500 step AfkLogout.CHECK_EVERY).count { AfkLogout.notifyNow(it + 7, 5) })
+        assertTrue(AfkLogout.notifyNow(2950, 30))
+    }
 }

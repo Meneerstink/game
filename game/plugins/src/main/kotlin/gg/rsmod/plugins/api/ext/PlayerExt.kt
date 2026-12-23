@@ -40,7 +40,7 @@ import gg.rsmod.util.BitManipulation
 import gg.rsmod.util.Misc
 import java.lang.ref.WeakReference
 import java.util.Arrays
-import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.math.max
 
 /**
@@ -639,7 +639,11 @@ fun Player.getInterfaceAt(dest: InterfaceDestination): Int {
 fun Player.isInterfaceVisible(interfaceId: Int): Boolean = interfaces.isVisible(interfaceId)
 
 /** Panes without an interface of their own that minigames mount their overlays in (Pest Control, GWD, Barrows, ...). */
-private val OVERLAY_PANES = listOf(InterfaceDestination.PVP_OVERLAY, InterfaceDestination.MAIN_SCREEN_OVERLAY)
+private val OVERLAY_PANES = listOf(
+    InterfaceDestination.PVP_OVERLAY,
+    InterfaceDestination.MAIN_SCREEN_OVERLAY,
+    InterfaceDestination.COLLECTION_NOTIFICATION,
+)
 
 fun Player.toggleDisplayInterface(newMode: DisplayMode) {
     if (interfaces.displayMode != newMode) {
@@ -1197,8 +1201,9 @@ fun Player.setGnomeAgilityStage(stage: Int) {
     attr[GNOME_AGILITY_STAGE] = stage
 }
 
-fun Player.calculateAndSetCombatLevel(): Boolean {
-    val old = combatLevel
+val PRECISE_COMBAT_LEVEL = AttributeKey<Boolean>(persistenceKey = "precise_combat_level")
+
+private fun Player.exactCombatLevel(): Double {
     val attack = skills.getMaxLevel(Skills.ATTACK)
     val defence = skills.getMaxLevel(Skills.DEFENCE)
     val strength = skills.getMaxLevel(Skills.STRENGTH)
@@ -1207,30 +1212,22 @@ fun Player.calculateAndSetCombatLevel(): Boolean {
     val ranged = skills.getMaxLevel(Skills.RANGED)
     val magic = skills.getMaxLevel(Skills.MAGIC)
     val summoning = skills.getMaxLevel(Skills.SUMMONING)
-    val meleeCombat =
-        floor(
-            0.25 * (defence + hitpoints + floor((prayer * 0.50)) + floor(summoning * 0.50)) +
-                0.325 * (attack + strength),
-        )
-    // floor(0.25 * (attack + strength
-    // 1/4 * [1.3 * Max(Att+Str, 2*Mag, 2*Rng) + Def + Hp + Pray/2 + Summ/2]
-    val rangingCombat =
-        floor(
-            0.25 * (defence + hitpoints + floor((prayer * 0.50)) + floor(summoning * 0.50)) +
-                0.325 * (floor((ranged * 0.50)) + ranged),
-        )
-    val magicCombat =
-        floor(
-            0.25 * (defence + hitpoints + floor((prayer * 0.50)) + floor(summoning * 0.50)) +
-                0.325 * (floor((magic * 0.50)) + magic),
-        )
+    val base = 0.25 * (defence + hitpoints + prayer / 2 + summoning / 2)
+    val style = maxOf(attack + strength, ranged + ranged / 2, magic + magic / 2)
+    return base + 0.325 * style
+}
 
-    combatLevel =
-        when {
-            meleeCombat >= rangingCombat && meleeCombat >= magicCombat -> meleeCombat.toInt()
-            rangingCombat >= meleeCombat && rangingCombat >= magicCombat -> rangingCombat.toInt()
-            else -> magicCombat.toInt()
-        }
+private const val COMBAT_LEVEL_VARC = gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool.COMBAT_LEVEL_VARC
+
+fun Player.refreshCombatLevelDisplay() {
+    val value = if (attr[PRECISE_COMBAT_LEVEL] == true) -(exactCombatLevel() * 100).roundToInt() else 0
+    if (getVarc(COMBAT_LEVEL_VARC) != value) setVarc(COMBAT_LEVEL_VARC, value)
+}
+
+fun Player.calculateAndSetCombatLevel(): Boolean {
+    val old = combatLevel
+    combatLevel = exactCombatLevel().toInt()
+    if (attr[PRECISE_COMBAT_LEVEL] == true) refreshCombatLevelDisplay()
 
     val changed = combatLevel != old
     if (changed) {

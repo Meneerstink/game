@@ -158,7 +158,6 @@ object AllSettingsData {
             Row(6, 0, "Vengeance active", "When enabled, shows if you currently have Vengeance cast on you.", emptyList(), 135, "", 0),
             Row(6, 0, "Stamina duration", "When enabled, shows how long the Stamina effect will last.", emptyList(), 136, "", 0),
             Row(6, 0, "Freeze/Entangled duration", "When enabled, shows how long you are frozen/entangled for.", emptyList(), 141, "", 0),
-            Row(6, 0, "Divine potion durations", "When enabled, shows how long Divine potions will last.", emptyList(), 143, "", 0),
             Row(6, 0, "Antifire potion durations", "When enabled, shows how long Antifire potions will last.", emptyList(), 144, "", 0),
             Row(6, 0, "Anti-venom and poison potion durations", "When enabled, shows how long Anti-venom and poison potions will last.", emptyList(), 145, "", 0),
             Row(6, 0, "Deadman blighted overload", "When enabled, shows how long blighted Overload potions will last.", emptyList(), 385, "", 0),
@@ -186,7 +185,6 @@ object AllSettingsData {
             Row(7, 5, "Items", "", emptyList(), -1, "", 0),
             Row(7, 0, "Drop item warning", "When enabled, if you go to drop an item that has a higher value than the threshold you set, a warning will appear.", emptyList(), 42, "", 0),
             Row(7, 4, "Minimum item value needed for drop item warning", "If you go to drop an item that is worth more than this value, a warning will appear.", emptyList(), 43, "Input value|coin|coins", 0),
-            Row(7, 0, "Casting Alchemy spells on untradeable items always triggers a warning", "When enabled, always shows a warning when you try to cast an Alchemy spell on an untradeable item.", emptyList(), 65, "", 0),
             Row(7, 4, "Minimum item value needed for Alchemy spells warning", "When casting Alchemy spells, if the item is worth more than this value, a warning will be shown.", emptyList(), 66, "0 coins|coin|coins", 0),
             Row(7, 5, "Other notifications", "", emptyList(), -1, "", 0),
             Row(7, 0, "Logout notifier", "When enabled, a notification will be sent 30 seconds before you logout.", emptyList(), 185, "", 0),
@@ -199,6 +197,8 @@ object AllSettingsData {
      * Group A: the rows that work here (OSRS setting ids). Every other row (group B) is drawn locked - grey text, the grey toggle box -
      * as OSRS draws a setting whose requirement is not met, until it is built. The chat colours open Chat Setup (982) for now.
      */
+    // Removed rows (owner 11-12 'instellingen die niet ok zijn in onze server mogen eruit'): 65 Alchemy on untradeables (alchemy here
+    // refuses every untradeable, alchemy.plugin.kts) and 143 Divine potion durations (the owner removed the divine potions, RemovedPotions).
     val WORKING =
         setOf(
             319, 30, 31, 32, 468, // volumes + reset
@@ -221,6 +221,10 @@ object AllSettingsData {
             66, // Minimum item value for the Alchemy spells warning (alchemy.plugin.kts, default 50,000)
             389, // Energy threshold to re-enable running (RunEnergy.REENABLE_AT, default 0 = do not enable)
             205, // Accept trade delay (trading ACCEPT_TRADE_DELAY, 3 s after a change, default off)
+            311, // Precise combat level
+            171, // Collection log pop-up
+            372, // Player Report options (ReportAbuseOsrs.PLAYER_REPORT_OPTIONS: the "Report" op on other players, default on)
+            185, // Logout notifier (AfkLogout.NOTIFIER: a message 30 seconds before the AFK logout, default off)
             315, // Level-up pop-up notifications (AllSettings.LEVEL_UP_POPUP: Disabled / Show level only)
             61, 62, 63, 64, // Show warning when casting Dareeyak / Carrallanger / Annakarl / Ghorrock Teleport (AllSettings.WILD_SPELL_WARN_OFF)
             253, // Show warning on Wilderness teleport levers (DISABLE_LEVER_WARNING, levers.plugin.kts)

@@ -199,6 +199,14 @@ on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("LATEST")) 
 on_button(interfaceId = CollectionLogUi.INTERFACE, component = CL.id("BOOK")) { CollectionLogUi.book(player) }
 
 // ---- live refresh and the tasks' own counters
+PaneMountHooks.register(gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool.COLLECTION_NOTIFICATION) { player ->
+    CollectionLogNotification.render(player)
+}
+
+on_timer(CollectionLogNotification.TIMER) {
+    CollectionLogNotification.advance(player)
+}
+
 on_timer(QuestTab.REFRESH_TIMER) {
     if (QuestTab.refresh(player)) player.timers[QuestTab.REFRESH_TIMER] = 1
 }

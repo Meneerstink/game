@@ -14,6 +14,9 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.drops.DropNotifications
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
 import gg.rsmod.plugins.content.mechanics.exchange.ItemExaminePrice
+import gg.rsmod.plugins.content.inter.report.ReportAbuseOsrs
+import gg.rsmod.plugins.content.quests.tab.CollectionLog
+import gg.rsmod.plugins.content.quests.tab.CollectionLogNotification
 import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
 import gg.rsmod.plugins.content.quests.tab.N108Ui
 import gg.rsmod.plugins.content.quests.tab.QuestListSettings
@@ -430,6 +433,10 @@ object AllSettings {
             57 -> ClientHudConfig.bool(player, "keybinding.escCloses")
             59 -> player.getVarp(ControlsSettings.ACCEPT_AID_VARP) != 0
             42 -> dropWarning(player)
+            171 -> player.attr[CollectionLog.POPUP] == true
+            185 -> player.attr[gg.rsmod.plugins.content.mechanics.afk.AfkLogout.NOTIFIER] == true
+            311 -> player.attr[PRECISE_COMBAT_LEVEL] == true
+            372 -> player.attr[ReportAbuseOsrs.PLAYER_REPORT_OPTIONS] != false
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] != false
             35 -> player.getVarp(SPLIT_PRIVATE_VARP) > 0
             38 -> DropNotifications.lootOn(player)
@@ -694,6 +701,20 @@ object AllSettings {
             }
             59 -> ControlsSettings.toggleAcceptAid(player)
             42 -> player.attr[DROP_WARNING] = !dropWarning(player)
+            185 -> player.attr[gg.rsmod.plugins.content.mechanics.afk.AfkLogout.NOTIFIER] = !toggleOn(player, osrs)
+            171 -> {
+                val enabled = !toggleOn(player, osrs)
+                player.attr[CollectionLog.POPUP] = enabled
+                if (!enabled) CollectionLogNotification.clear(player)
+            }
+            311 -> {
+                player.attr[PRECISE_COMBAT_LEVEL] = !toggleOn(player, osrs)
+                player.refreshCombatLevelDisplay()
+            }
+            372 -> {
+                player.attr[ReportAbuseOsrs.PLAYER_REPORT_OPTIONS] = !toggleOn(player, osrs)
+                ReportAbuseOsrs.applyReportOption(player)
+            }
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] = player.attr[MUSIC_UNLOCK_MESSAGE] == false
             38 -> player.attr[DropNotifications.LOOT_ON] = !DropNotifications.lootOn(player)
             40 -> player.attr[DropNotifications.UNTRADEABLE_ON] = !DropNotifications.untradeableOn(player)

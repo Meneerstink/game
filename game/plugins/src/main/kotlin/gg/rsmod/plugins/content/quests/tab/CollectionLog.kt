@@ -28,6 +28,7 @@ object CollectionLog {
 
     /** All Settings 85 (OSRS "Collection log - New addition notification"). Default on here (the line was always sent before 11-12). */
     val NOTIFY = AttributeKey<Boolean>(persistenceKey = "collection_log_notify")
+    val POPUP = AttributeKey<Boolean>(persistenceKey = "collection_log_popup")
 
     const val RECENT_SIZE = 12
 
@@ -112,9 +113,12 @@ object CollectionLog {
         if (fresh.isNotEmpty()) {
             val recent = fresh.reversed().map { Recent(it, sourceKey ?: "", kc, java.time.LocalDate.now().toEpochDay()) } + recent(player)
             player.attr[RECENT] = recent.take(RECENT_SIZE).joinToString(";") { "${it.item}:${it.source}:${it.kc}:${it.day}" }
-            if (player.attr[NOTIFY] != false) fresh.forEach { id ->
+            val chat = player.attr[NOTIFY] != false
+            val popup = player.attr[POPUP] == true
+            if (chat || popup) fresh.forEach { id ->
                 val name = player.world.definitions.getNullable(ItemDef::class.java, id)?.name ?: "item"
-                player.message("New item added to your collection log: <col=ef1020>$name</col>")
+                if (chat) player.message("New item added to your collection log: <col=ef1020>$name</col>")
+                if (popup) CollectionLogNotification.enqueue(player, name)
             }
         }
         return fresh
