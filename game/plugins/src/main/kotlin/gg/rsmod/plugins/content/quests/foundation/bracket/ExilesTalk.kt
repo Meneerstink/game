@@ -284,7 +284,9 @@ object ExilesTalk : QuestTranscript.Hooks {
 
     suspend fun play(task: QueueTask, npc: Int, variant: String, from: Int = 0) {
         task.player.attr[talkingKey] = npc
+        ExilesWorld.cancelDeparture(task.player)
         transcript.play(task, npc, variant, this, from)
+        ExilesWorld.depart(task.player)
     }
 
     // ------------------------------------------------------------------------------------------- the transcript's questions
@@ -366,8 +368,8 @@ object ExilesTalk : QuestTranscript.Hooks {
                 if (listOf(Flag.ASKED_SHIELD, Flag.ASKED_GLASS, Flag.ASKED_ROCK, Flag.ASKED_SIGIL).all { flag(player, it) }) moveTo(player, COMPONENTS)
             }
             Npcs.FREYGERD -> if (option == "Terrify her with all the details.") flag(player, Flag.FREYGERD_HEARD_ALL, true)
-            Npcs.JARVALD -> if (option == "Please Jarvald, it's really important!") ExilesWorld.ferry(player, ExilesWorld.WATERBIRTH)
-            Npcs.JARVALD_2437, Npcs.JARVALD_2438 -> if (option == "Yes please.") ExilesWorld.ferry(player, ExilesWorld.RELLEKKA_PIER)
+            Npcs.JARVALD -> if (option == "Please Jarvald, it's really important!") ExilesWorld.ferryAfterTalk(player, ExilesWorld.WATERBIRTH)
+            Npcs.JARVALD_2437, Npcs.JARVALD_2438 -> if (option == "Yes please.") ExilesWorld.ferryAfterTalk(player, ExilesWorld.RELLEKKA_PIER)
         }
     }
 
@@ -414,8 +416,8 @@ object ExilesTalk : QuestTranscript.Hooks {
             "mSB9hO" -> { if (!owned(player, VS_SHIELD)) give(player, VS_SHIELD, "shield"); return false }
             "M7J2_U" -> if (stage == MARKET) ExilesWorld.startMarket(player)
             "GciOqM" -> { ExilesWorld.clearMarket(player); return false }
-            "1175cH" -> ExilesWorld.ferry(player, ExilesWorld.MISCELLANIA)
-            "ymoK4k" -> ExilesWorld.ferry(player, ExilesWorld.RELLEKKA_PIER)
+            "1175cH" -> ExilesWorld.ferryAfterTalk(player, ExilesWorld.MISCELLANIA)
+            "ymoK4k" -> ExilesWorld.ferryAfterTalk(player, ExilesWorld.RELLEKKA_PIER)
             "2pgrdA" -> if (stage in CELEBRATION until COMPLETE) FremennikExiles.finishQuest(player)
             // The lyre messages: FremennikTasks.enchant gives its own.
             "wcVeEi", "5LXXhp", "ZB99cI" -> {}

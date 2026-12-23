@@ -42,6 +42,7 @@ object ExilesWorld {
     const val LOCK_ATTEMPTS = 8
     val RUNES = listOf("Air", "Water", "Earth", "Fire", "Astral", "Cosmic")
 
+    private val departKey = AttributeKey<Tile>()
     private val brundtKey = AttributeKey<Npc>()
     private val foesKey = AttributeKey<List<Npc>>()
     private val pointsKey = AttributeKey<Int>(persistenceKey = "exiles_market")
@@ -99,6 +100,21 @@ object ExilesWorld {
         player.closeMainInterface()
     }
 
+    /**
+     * A crossing picked in the middle of a conversation leaves when that conversation is over: its remaining lines are actions, and
+     * any action breaks off the 7-second countdown (bot 23-12: "Your action was cancelled." and the boat never left).
+     */
+    fun ferryAfterTalk(player: Player, to: Tile) { player.attr[departKey] = to }
+
+    /** Around each transcript: [ferryAfterTalk]'s crossing starts here. */
+    fun depart(player: Player) {
+        val to = player.attr[departKey] ?: return
+        player.attr.remove(departKey)
+        ferry(player, to)
+    }
+
+    fun cancelDeparture(player: Player) = player.attr.remove(departKey)
+
     fun ferry(player: Player, landing: Tile) =
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
             player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) { fadeTo(landing) }
@@ -110,7 +126,7 @@ object ExilesWorld {
     fun celebrate(player: Player) {
         FremennikExiles.moveOn(player, ExilesTalk.CELEBRATION)
         player.message("You sail back to Rellekka with Brundt.")
-        ferry(player, LONGHALL)
+        ferryAfterTalk(player, LONGHALL)
     }
 
     // ------------------------------------------------------------------------------------------- Freygerd's yard
