@@ -38,7 +38,7 @@ import kotlin.math.abs
 object UndergroundPassCaves {
     val SURFACE = Tile(2438, 3315, 0)
     private val ENTRANCE = Tile(2496, 9714, 0)
-    private val SWAMP_FALL = Tile(2480, 9627, 0)
+    private val SWAMP_FALL = Tile(2478, 9629, 0)
 
     private val BRIDGE = Tile(2443, 9716, 0)
     private val BRIDGE_WEST = Tile(2442, 9716, 0)

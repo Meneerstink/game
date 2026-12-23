@@ -33,7 +33,7 @@ private val ORB_FURNACE = Tile(2454, 9682, 0)
 private val ORB_WELL = Tile(2416, 9674, 0)
 private val PALADIN_CAMP = Tile(2415, 9688, 0)
 private val DWARF_CAMP = Tile(2322, 9797, 0)
-private val TEMPLE_DOOR = Tile(2144, 4648, 1)
+private val TEMPLE_DOOR = Tile(2145, 4648, 1)
 
 object UndergroundPass : ShortQuest(
     name = "Underground Pass",

@@ -66,7 +66,7 @@ object UndergroundPassOrbs {
         )
     private const val ORB_GROUND_CYCLES = 1000
 
-    private val FIRST_WELL = Tile(2416, 9673, 0)
+    private val FIRST_WELL = Tile(2415, 9672, 0)
     private val BELOW_FIRST_WELL = Tile(2423, 9660, 0)
     val LAIR_ENTRY = Tile(2173, 4725, 1)
     private val LAIR_RETURN = Tile(2369, 9718, 0)
