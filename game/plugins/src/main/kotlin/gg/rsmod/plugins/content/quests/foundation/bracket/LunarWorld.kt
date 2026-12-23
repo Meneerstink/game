@@ -71,7 +71,10 @@ object LunarWorld {
 
     fun sync(player: Player) {
         val rubbed = LunarTalk.symbols(player)
-        SYMBOLS.forEach { (obj, symbol) -> player.setVarbit(symbol.varbit, if (obj in rubbed) 2 else 0) }
+        // Varbits 2432-2435 are the same bits of varp 824 as the first two dice of the Dream World (2399, 2400): hands off while he dreams.
+        if (!between(player, LunarTalk.DREAM, LunarTalk.DEFEATED)) {
+            SYMBOLS.forEach { (obj, symbol) -> player.setVarbit(symbol.varbit, if (obj in rubbed) 2 else 0) }
+        }
         LunarTalk.PIECES.forEach { player.setVarbit(GIVEN.getValue(it.key), if (LunarTalk.given(player, it)) 1 else 0) }
         HEARD.forEach { (name, varbit) -> player.setVarbit(varbit, if (LunarTalk.flag(player, name)) 1 else 0) }
         player.setVarbit(BRAZIER_LIT, if (LunarTalk.flag(player, "brazier")) 1 else 0)

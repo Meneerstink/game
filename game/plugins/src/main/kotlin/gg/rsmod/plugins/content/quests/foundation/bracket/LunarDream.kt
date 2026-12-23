@@ -269,7 +269,7 @@ object LunarDream {
         SPAWNS.forEach { (id, at) -> visit.npcs[id] = spawn(player, visit, id, at) }
         listOf(EMOTE_AT, EMOTE_CAN).forEach { player.setVarbit(it, 0) }
         if (!won(player, Challenge.EMOTE)) player.setVarbit(Challenge.EMOTE.prog, 0)
-        DICE.forEach { if (player.getVarbit(it) == 6) player.setVarbit(it, 0) }
+        cleanDice(player)
         if (!won(player, Challenge.TREE)) resetTrees(player)
         player.world.queue {
             while (visit(player) === visit) {
@@ -527,6 +527,10 @@ object LunarDream {
 
     /** 12..30 without 21 (what all six show at the start) and without the previous one. */
     private fun newTarget(player: Player): Int = (12..30).filter { it != 21 && it != player.getVarbit(DICE_TARGET) }.random().also { player.setVarbit(DICE_TARGET, it) }
+
+    /** A die shows its own number or the opposite side; the rubbed-out symbols of the Lady Zay share bits with the first two (10 = no side). */
+    fun cleanDice(player: Player) =
+        DICE.forEachIndexed { index, varbit -> if (player.getVarbit(varbit) !in setOf(0, DICE_FLIPPED[index])) player.setVarbit(varbit, 0) }
 
     fun roll(player: Player, die: GameObject) {
         val visit = visit(player) ?: return

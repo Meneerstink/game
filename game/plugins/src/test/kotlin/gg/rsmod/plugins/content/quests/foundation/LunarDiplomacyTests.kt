@@ -202,6 +202,21 @@ class LunarDiplomacyTests {
         assertFalse(LunarWorld.tiaraFalls(later.player))
     }
 
+    /** In the cache the symbol varbits 2432-2435 are the bits of dice 2399 and 2400: five rubbed-out symbols read as 10 there. */
+    @Test
+    fun `the ship's symbols do not disturb the dice`() {
+        val account = Account(LunarTalk.DREAM)
+        listOf(2399 to 10, 2400 to 10, 2401 to 1, 2402 to 6, 2403 to 0, 2404 to 3).forEach { (die, value) -> account.player.setVarbit(die, value) }
+        LunarDream.cleanDice(account.player)
+        assertEquals(listOf(0, 0, 1, 0, 0, 0), (2399..2404).map { account.player.getVarbit(it) })
+        for ((stage, kept) in listOf(LunarTalk.SYMBOLS_DONE to false, LunarTalk.DREAM to true, LunarTalk.FIGHT to true, LunarTalk.DEFEATED to false)) {
+            account.player.setVarbit(LunarDiplomacy.questId, stage)
+            LunarWorld.SYMBOLS.values.forEach { account.player.setVarbit(it.varbit, 1) }
+            LunarWorld.sync(account.player)
+            assertEquals(kept, LunarWorld.SYMBOLS.values.all { account.player.getVarbit(it.varbit) == 1 }, "stage $stage")
+        }
+    }
+
     @Test
     fun `the astral altar opens with the quest`() {
         assertFalse(LunarWorld.mayUseAltar(Account(LunarTalk.DEFEATED).player))
