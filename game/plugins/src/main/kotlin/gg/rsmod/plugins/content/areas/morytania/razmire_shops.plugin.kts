@@ -1,0 +1,40 @@
+package gg.rsmod.plugins.content.areas.morytania
+
+import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
+
+/*
+ * NPC-OPTIES-TELLING/05 (23-12): Razmire Keelgan 7899 in Mort'ton - "Trade-General-Store" and "Trade-Builders-Store" did nothing.
+ * Stock = OSRS (OpenRune-242 .data/raw-cache/server/shops/razmiregeneralstore.toml + razmirebuildingstore.toml; the Darkan shop
+ * data/items/shops/razmire_builders.json has the same five builders' rows). Left out: the OSRS packs that are not in this cache
+ * (empty jug pack, empty bucket pack, olive oil pack); the water-filled vial pack is the 667 one. OSRS first wants him cured with
+ * Serum 207 (Shades of Mort'ton); npc 7899 is the cured Razmire and that quest does not exist here, so he trades at once.
+ */
+val RAZMIRE = 7899
+val RAZMIRE_GENERAL = "Razmire General Store."
+val RAZMIRE_BUILDERS = "Razmire Builders Merchants."
+
+create_shop(RAZMIRE_GENERAL, CoinCurrency(), containsSamples = false) {
+    items[0] = ShopItem(Items.EMPTY_POT, 3)
+    items[1] = ShopItem(Items.JUG, 2)
+    items[2] = ShopItem(Items.SHEARS, 2)
+    items[3] = ShopItem(Items.BUCKET, 2)
+    items[4] = ShopItem(Items.TINDERBOX_590, 2)
+    items[5] = ShopItem(Items.CHISEL, 2)
+    items[6] = ShopItem(Items.HAMMER, 5)
+    items[7] = ShopItem(Items.OLIVE_OIL_4, 150)
+    items[8] = ShopItem(Items.VIAL_OF_WATER, 100)
+    items[9] = ShopItem(Items.VIAL_OF_WATER_PACK, 50)
+    items[10] = ShopItem(Items.POT_OF_FLOUR, 100)
+    items[11] = ShopItem(Items.FLAMTAER_HAMMER, 3)
+}
+
+create_shop(RAZMIRE_BUILDERS, CoinCurrency(), purchasePolicy = PurchasePolicy.BUY_STOCK, containsSamples = false) {
+    items[0] = ShopItem(Items.LIMESTONE, 1000)
+    items[1] = ShopItem(Items.LIMESTONE_BRICK, 1000)
+    items[2] = ShopItem(Items.TIMBER_BEAM, 1000)
+    items[3] = ShopItem(Items.SWAMP_PASTE, 1000)
+    items[4] = ShopItem(Items.PLANK, 10)
+}
+
+on_npc_option(npc = RAZMIRE, option = "trade-general-store") { player.openShop(RAZMIRE_GENERAL) }
+on_npc_option(npc = RAZMIRE, option = "trade-builders-store") { player.openShop(RAZMIRE_BUILDERS) }
