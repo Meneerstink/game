@@ -47,7 +47,18 @@ fun transport(player: Player, to: Tile, arrival: String) {
     }
 }
 
-on_npc_option(npc = BILL_TEACH_SHIP, option = "travel") {
+/**
+ * 3157 is a multi-npc without options of its own: varp 655 (Cabin Fever) picks what the player sees - below 140 nobody stands on the
+ * ship, 140 = Bill Teach 3160 (Talk-to, -, Travel), above = 3156 (Talk-to only). The quest does not exist here, so everyone gets
+ * 140, and Travel is bound on the slot of 3160 (a name lookup on 3157 itself finds no options and stops the boot).
+ */
+val CABIN_FEVER_VARP = 655
+val CABIN_FEVER_DONE = 140
+val BILL_TEACH_TRAVEL_SLOT = 3
+
+on_login { player.setVarp(CABIN_FEVER_VARP, CABIN_FEVER_DONE) }
+
+on_npc_option(npc = BILL_TEACH_SHIP, option = BILL_TEACH_TRAVEL_SLOT) {
     if (player.tile.z > 3200) transport(player, TEACH_MOS_LE_HARMLESS, "The ship arrives at Mos Le'Harmless.")
     else transport(player, TEACH_PORT_PHASMATYS, "The ship arrives at Port Phasmatys.")
 }
