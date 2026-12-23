@@ -67,9 +67,9 @@ object LunarDiplomacy : ShortQuest(
         BENTLEY(LunarTalk.SAILED, 2, "Pirates' Cove", SHIP_DECK, "I should ask ${red("Captain Bentley")} on the Lady Zay at", "Pirates' Cove to sail to Lunar Isle."),
         CIRCLES(LunarTalk.CIRCLED, 2, "Pirates' Cove", SHIP_DECK, "The ship only sails in circles. I should ask", "${red("Captain Bentley")} what is wrong."),
         JACK(LunarTalk.NAVIGATOR, 2, "Pirates' Cove", Tile(2224, 3790, 0), "The captain blames his navigator. I should speak to", "${red("Birds-Eye Jack")} below deck."),
-        JINX(LunarTalk.JINX, 2, "Pirates' Cove", SHIP_DECK, "Jack thinks that the ship is jinxed. I should tell", "${red("Captain Bentley")}."),
-        SHULTZ(LunarTalk.SHULTZ_LESSON, 2, "Pirates' Cove", SHIP_DECK, "I should ask ${red("Eagle-eye Shultz")} on the deck about", "the jinx."),
-        FEAST(LunarTalk.FEAST, 2, "Pirates' Cove", SHIP_DECK, "I should ask ${red("Beefy Burns")} in the ship's kitchen about", "the jinx."),
+        JINX(LunarTalk.JINX, 2, "Pirates' Cove", SHIP_DECK, "Jack thinks that the ship is jinxed. I should ask", "${red("Eagle-eye Shultz")} on the deck what a jinx is."),
+        SHULTZ(LunarTalk.SHULTZ_LESSON, 2, "Pirates' Cove", SHIP_DECK, "Someone offended the Moon Clan at a feast. I should ask", "${red("Beefy Burns")} in the ship's kitchen about it."),
+        FEAST(LunarTalk.FEAST, 2, "Pirates' Cove", SHIP_DECK, "The whole crew but Beefy was at the feast. I should ask", "${red("Lecherous Lee")} what happened there."),
         MATE(LunarTalk.SUSPECT_MATE, 2, "Pirates' Cove", SHIP_DECK, "I should ask ${red("First mate Davey-boy")} about the jinx."),
         BOY(LunarTalk.SUSPECT_BOY, 2, "Pirates' Cove", SHIP_DECK, "I should ask the ${red("cabin boy")} about the jinx."),
         SYMBOLS(

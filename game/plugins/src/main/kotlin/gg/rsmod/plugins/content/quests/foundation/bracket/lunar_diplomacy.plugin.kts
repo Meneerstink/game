@@ -28,6 +28,7 @@ for (symbol in LunarWorld.SYMBOLS.keys) on_item_on_obj(obj = symbol, item = Item
 for ((herb, vial, _) in LunarWorld.HERBS) on_item_on_item(herb, vial) { LunarWorld.mix(player, herb, vial) }
 on_item_on_item(Items.GROUND_TOOTH, Items.GUAMMARR_VIAL) { LunarWorld.addTooth(player) }
 on_item_on_item(Items.WAKING_SLEEP_VIAL, Items.KINDLING) { LunarWorld.soak(player) }
+on_item_on_item(Items.BULLSEYE_LANTERN_4548, Items.EMERALD_LENS) { LunarWorld.swapLens(player) }
 on_item_on_item(Items.NEEDLE, Items.SUQAH_LEATHER) { LunarWorld.sew(player) }
 for (sink in listOf(Objs.SINK_16704, Objs.SINK_16705)) on_item_on_obj(obj = sink, item = Items.EMPTY_VIAL) { LunarWorld.fillVial(player) }
 
@@ -81,3 +82,5 @@ for (digit in 0..9) on_obj_option(obj = Objs.ZERO + digit, option = "Press") { L
 for (die in Objs.DICE..Objs.DICE_16848) on_obj_option(obj = die, option = "Roll") { LunarDream.roll(player, player.getInteractingGameObj()) }
 for (puff in listOf(Objs.DREAM_PUFF, Objs.PLATFORM_EDGE)) on_obj_option(obj = puff, option = "Jump-to") { LunarDream.jump(player, player.getInteractingGameObj()) }
 on_obj_option(obj = Objs.DREAM_TREE, option = "Chop") { LunarDream.chop(player, player.getInteractingGameObj()) }
+// The log piles (15585 his, 15586 the player's) grow with the varbits; the option is on the ten forms, not on the pile itself.
+for (pile in 16585..16594) on_obj_option(obj = pile, option = "Deposit") { LunarDream.deposit(player, player.getInteractingGameObj()) }
