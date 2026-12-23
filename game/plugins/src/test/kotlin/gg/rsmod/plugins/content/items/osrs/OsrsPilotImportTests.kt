@@ -61,7 +61,7 @@ class OsrsPilotImportTests {
     fun `wearable pilot items carry the OSRS stats and the client worn-list rank`() {
         // OSRS Wiki 2026-09-13 values; the cache params of build 240 carry the same numbers.
         assertBonuses(Items.OCCULT_NECKLACE, slot = 2, magicAttack = 12, prayer = 2, magicDamage = 5, reqs = mapOf(6 to 70))
-        assertBonuses(Items.OCCULT_NECKLACE_OR, slot = 2, magicAttack = 12, prayer = 2, magicDamage = 5, reqs = emptyMap())
+        assertBonuses(Items.OCCULT_NECKLACE_OR, slot = 2, magicAttack = 12, prayer = 2, magicDamage = 5, reqs = mapOf(6 to 70))
         assertBonuses(
             Items.AVERNIC_DEFENDER, slot = 5, stab = 30, slash = 29, crush = 28, magicAttack = -5, rangedAttack = -4,
             defStab = 30, defSlash = 29, defCrush = 28, defMagic = -5, defRanged = -4, strength = 8, reqs = mapOf(0 to 70, 1 to 70),

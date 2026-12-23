@@ -242,6 +242,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -16943,7 +16944,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2504
-    skill_reqs: [{'skill': 0, 'level': 5}]
+    skill_reqs: [{'skill': 2, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -16983,7 +16984,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2504
-    skill_reqs: [{'skill': 0, 'level': 10}]
+    skill_reqs: [{'skill': 2, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -17023,7 +17024,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2504
-    skill_reqs: [{'skill': 0, 'level': 20}]
+    skill_reqs: [{'skill': 2, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -17063,7 +17064,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2504
-    skill_reqs: [{'skill': 0, 'level': 30}]
+    skill_reqs: [{'skill': 2, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -17103,7 +17104,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2504
-    skill_reqs: [{'skill': 0, 'level': 40}]
+    skill_reqs: [{'skill': 2, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -18333,6 +18334,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2555
+    skill_reqs: [{'skill': 6, 'level': 50}, {'skill': 0, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -39735,6 +39737,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -39928,6 +39931,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -39961,6 +39965,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -44938,6 +44943,7 @@
     ranged_strength: 28
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 18, 'level': 55}, {'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -44971,6 +44977,7 @@
     ranged_strength: 28
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 18, 'level': 55}, {'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -45004,6 +45011,7 @@
     ranged_strength: 28
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 18, 'level': 55}, {'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -45037,6 +45045,7 @@
     ranged_strength: 28
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 18, 'level': 55}, {'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -45082,6 +45091,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -45121,6 +45131,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -50239,6 +50250,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -74214,7 +74226,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 0, 'level': 10}, {'skill': 5, 'level': 10}]
+    skill_reqs: [{'skill': 0, 'level': 10}, {'skill': 2, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -74494,7 +74506,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2504
-    skill_reqs: [{'skill': 0, 'level': 10}, {'skill': 5, 'level': 10}]
+    skill_reqs: [{'skill': 2, 'level': 10}, {'skill': 5, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -77806,6 +77818,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -77839,6 +77852,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -77878,6 +77892,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -78618,6 +78633,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -80087,6 +80103,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -80120,6 +80137,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -80153,6 +80171,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -83788,7 +83807,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 13}]
+    skill_reqs: [{'skill': 1, 'level': 34}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -87472,6 +87491,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -90861,6 +90881,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8465
   name: "null"
   examine: "It's an null"
@@ -90897,6 +90918,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8467
   name: "null"
   examine: "It's an null"
@@ -90933,6 +90955,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8469
   name: "null"
   examine: "It's an null"
@@ -90969,6 +90992,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8471
   name: "null"
   examine: "It's an null"
@@ -91005,6 +91029,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8473
   name: "null"
   examine: "It's an null"
@@ -91041,6 +91066,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8475
   name: "null"
   examine: "It's an null"
@@ -91077,6 +91103,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8477
   name: "null"
   examine: "It's an null"
@@ -91113,6 +91140,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8479
   name: "null"
   examine: "It's an null"
@@ -91149,6 +91177,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8481
   name: "null"
   examine: "It's an null"
@@ -91185,6 +91214,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8483
   name: "null"
   examine: "It's an null"
@@ -91221,6 +91251,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8485
   name: "null"
   examine: "It's an null"
@@ -91257,6 +91288,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8487
   name: "null"
   examine: "It's an null"
@@ -91293,6 +91325,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8489
   name: "null"
   examine: "It's an null"
@@ -91329,6 +91362,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8491
   name: "null"
   examine: "It's an null"
@@ -91365,6 +91399,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8493
   name: "null"
   examine: "It's an null"
@@ -91401,6 +91436,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 8495
   name: "null"
   examine: "It's an null"
@@ -92937,6 +92973,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8683
   name: "null"
   examine: "It's an null"
@@ -92973,6 +93010,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8685
   name: "null"
   examine: "It's an null"
@@ -93009,6 +93047,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8687
   name: "null"
   examine: "It's an null"
@@ -93045,6 +93084,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8689
   name: "null"
   examine: "It's an null"
@@ -93081,6 +93121,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8691
   name: "null"
   examine: "It's an null"
@@ -93117,6 +93158,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8693
   name: "null"
   examine: "It's an null"
@@ -93153,6 +93195,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8695
   name: "null"
   examine: "It's an null"
@@ -93189,6 +93232,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8697
   name: "null"
   examine: "It's an null"
@@ -93225,6 +93269,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8699
   name: "null"
   examine: "It's an null"
@@ -93261,6 +93306,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8701
   name: "null"
   examine: "It's an null"
@@ -93297,6 +93343,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8703
   name: "null"
   examine: "It's an null"
@@ -93333,6 +93380,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8705
   name: "null"
   examine: "It's an null"
@@ -93369,6 +93417,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8707
   name: "null"
   examine: "It's an null"
@@ -93405,6 +93454,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8709
   name: "null"
   examine: "It's an null"
@@ -93441,6 +93491,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8711
   name: "null"
   examine: "It's an null"
@@ -93477,6 +93528,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
 - id: 8713
   name: "null"
   examine: "It's an null"
@@ -93513,6 +93565,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93552,6 +93605,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93591,6 +93645,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93630,6 +93685,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93669,6 +93725,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93708,6 +93765,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93747,6 +93805,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93786,6 +93845,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93825,6 +93885,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93864,6 +93925,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93903,6 +93965,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93942,6 +94005,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -93981,6 +94045,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -94020,6 +94085,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -94059,6 +94125,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -94098,6 +94165,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -94137,6 +94205,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94176,6 +94245,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94215,6 +94285,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94254,6 +94325,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94293,6 +94365,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94332,6 +94405,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94371,6 +94445,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94410,6 +94485,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94449,6 +94525,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94488,6 +94565,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94527,6 +94605,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94566,6 +94645,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94605,6 +94685,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94644,6 +94725,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94683,6 +94765,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -94722,6 +94805,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -98831,6 +98915,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2555
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -99021,6 +99106,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -99055,6 +99141,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 6
     absorb_magic: 3
     absorb_ranged: 0
@@ -99089,6 +99176,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 4
     absorb_magic: 2
     absorb_ranged: 0
@@ -99123,6 +99211,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -99157,6 +99246,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -99191,6 +99281,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -116502,7 +116593,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -116536,7 +116627,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -116570,7 +116661,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -116604,7 +116695,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -116774,7 +116865,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 4
     absorb_ranged: 2
@@ -117183,6 +117274,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -117217,6 +117309,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -117251,6 +117344,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -117285,6 +117379,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -117481,6 +117576,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -117514,6 +117610,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -117547,6 +117644,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -117580,6 +117678,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 6, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -117647,6 +117746,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -117747,6 +117847,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -117880,6 +117981,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -117913,6 +118015,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -118036,6 +118139,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -118069,6 +118173,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 5, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -118102,6 +118207,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}, {'skill': 5, 'level': 20}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -118165,6 +118271,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 21, 'level': 52}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -118198,6 +118305,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 21, 'level': 28}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -118231,6 +118339,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 21, 'level': 38}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -119503,6 +119612,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 21, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -119536,6 +119646,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 21, 'level': 66}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -119569,6 +119680,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -119602,6 +119714,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -119635,6 +119748,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -119668,6 +119782,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -119701,6 +119816,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -119734,6 +119850,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -119767,6 +119884,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -119800,6 +119918,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -119833,6 +119952,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -119866,6 +119986,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -119899,6 +120020,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -119932,6 +120054,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -119965,6 +120088,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -119998,6 +120122,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -120031,6 +120156,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -120064,6 +120190,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 20}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -120097,6 +120224,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 20}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -120316,6 +120444,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}, {'skill': 6, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -120382,6 +120511,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -120415,6 +120545,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -120568,6 +120699,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -120667,6 +120799,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -120700,6 +120833,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -120733,6 +120867,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -120766,6 +120901,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -120799,6 +120935,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -120832,6 +120969,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -120865,6 +121003,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -120898,6 +121037,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -120931,6 +121071,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -120964,6 +121105,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -120997,6 +121139,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -121030,6 +121173,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -121063,6 +121207,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -121096,6 +121241,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -121129,6 +121275,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 2
@@ -122499,6 +122646,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -122577,6 +122725,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -122616,6 +122765,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -122655,6 +122805,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -122694,6 +122845,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -122733,6 +122885,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -122883,6 +123036,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -122922,6 +123076,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -122961,6 +123116,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -124132,6 +124288,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}, {'skill': 2, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -146985,7 +147142,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 0, 'level': 8}]
+    skill_reqs: [{'skill': 0, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -147025,7 +147182,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 0, 'level': 28}]
+    skill_reqs: [{'skill': 0, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -147065,7 +147222,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 0, 'level': 38}]
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -148524,6 +148681,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -148557,6 +148715,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -148590,6 +148749,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -152117,6 +152277,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -152150,6 +152311,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 50}, {'skill': 6, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -152183,6 +152345,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -152249,6 +152412,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -152282,6 +152446,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -152315,6 +152480,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -152348,6 +152514,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -152381,6 +152548,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -152414,6 +152582,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -152447,6 +152616,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 6
     absorb_ranged: 3
@@ -152480,6 +152650,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 4
     absorb_ranged: 2
@@ -152513,6 +152684,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 6, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -152546,6 +152718,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 6, 'level': 40}]
     absorb_melee: 6
     absorb_magic: 3
     absorb_ranged: 0
@@ -152579,6 +152752,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 6, 'level': 40}]
     absorb_melee: 4
     absorb_magic: 2
     absorb_ranged: 0
@@ -152942,6 +153116,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153109,6 +153284,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153142,6 +153318,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 2, 'level': 50}, {'skill': 0, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153196,6 +153373,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -153229,6 +153407,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153262,6 +153441,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153295,6 +153475,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153328,6 +153509,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153361,6 +153543,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153394,6 +153577,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 5
     absorb_ranged: 2
@@ -153427,6 +153611,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 10
     absorb_ranged: 5
@@ -153460,6 +153645,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 70}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 7
     absorb_ranged: 3
@@ -153493,6 +153679,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 65}]
     absorb_melee: 4
     absorb_magic: 0
     absorb_ranged: 9
@@ -153526,6 +153713,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 65}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -153559,6 +153747,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153592,6 +153781,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153625,6 +153815,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153672,6 +153863,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 2517
+    skill_reqs: [{'skill': 0, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153873,6 +154065,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153940,6 +154133,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 2, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -153973,6 +154167,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154006,6 +154201,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154039,6 +154235,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154105,6 +154302,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}, {'skill': 2, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154172,6 +154370,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154205,6 +154404,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 4
     absorb_magic: 0
     absorb_ranged: 9
@@ -154238,6 +154438,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 13483
   name: "Green d'hide body"
   examine: "Made from 100% real dragonhide."
@@ -154268,6 +154469,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 40}]
 - id: 13484
   name: "Blue d'hide body"
   examine: "Made from 100% real dragonhide."
@@ -154298,6 +154500,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 40}]
 - id: 13485
   name: "Red d'hide body"
   examine: "Made from 100% real dragonhide."
@@ -154328,6 +154531,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 40}]
 - id: 13486
   name: "Black d'hide body"
   examine: "Made from 100% real dragonhide."
@@ -154358,6 +154562,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 40}]
 - id: 13487
   name: "Rune platelegs"
   examine: "These look pretty heavy."
@@ -154388,6 +154593,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 13488
   name: "Dragon platelegs"
   examine: "These look pretty heavy."
@@ -154418,6 +154624,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
 - id: 13489
   name: "Rune plateskirt"
   examine: "Designer leg protection."
@@ -154448,6 +154655,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 13490
   name: "Dragon plateskirt"
   examine: "This looks pretty heavy."
@@ -154478,6 +154686,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
 - id: 13491
   name: "Green d'hide chaps"
   examine: "Made from 100% real dragonhide."
@@ -154508,6 +154717,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
 - id: 13492
   name: "Blue d'hide chaps"
   examine: "Made from 100% real dragonhide."
@@ -154538,6 +154748,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
 - id: 13493
   name: "Red d'hide chaps"
   examine: "Made from 100% real dragonhide."
@@ -154568,6 +154779,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}]
 - id: 13494
   name: "Black d'hide chaps"
   examine: "Made from 100% real dragonhide."
@@ -154598,6 +154810,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
 - id: 13495
   name: "Dragon med helm"
   examine: "Makes the wearer pretty intimidating."
@@ -154628,6 +154841,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
 - id: 13496
   name: "Rune full helm"
   examine: "A full face helmet."
@@ -154658,6 +154872,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -154691,6 +154906,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154724,6 +154940,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154790,6 +155007,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154823,6 +155041,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -154856,6 +155075,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 6
     absorb_magic: 3
     absorb_ranged: 0
@@ -154889,6 +155109,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 4
     absorb_magic: 2
     absorb_ranged: 0
@@ -154922,6 +155143,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154955,6 +155177,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -154988,6 +155211,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 5
     absorb_magic: 0
     absorb_ranged: 11
@@ -155021,6 +155245,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -155054,6 +155279,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -155087,6 +155313,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -155120,6 +155347,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 4
     absorb_magic: 2
     absorb_ranged: 0
@@ -155153,6 +155381,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155186,6 +155415,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155219,6 +155449,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -155252,6 +155483,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -155285,6 +155517,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 4
     absorb_magic: 2
     absorb_ranged: 0
@@ -155318,6 +155551,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155351,6 +155585,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155384,6 +155619,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -155417,6 +155653,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -155450,6 +155687,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 4
     absorb_magic: 2
     absorb_ranged: 0
@@ -155483,6 +155721,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155516,6 +155755,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155549,6 +155789,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155582,6 +155823,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155615,6 +155857,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155648,6 +155891,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155681,6 +155925,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155714,6 +155959,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155747,6 +155993,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -155780,6 +156027,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 61}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -156608,6 +156856,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -156674,6 +156923,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160075,7 +160325,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 5, 'level': 55}]
+    skill_reqs: [{'skill': 1, 'level': 45}, {'skill': 5, 'level': 55}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160450,6 +160700,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160483,6 +160734,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160618,6 +160870,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160651,6 +160904,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160888,6 +161142,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160921,6 +161176,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160954,6 +161210,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}, {'skill': 2, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -160987,6 +161244,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -161020,6 +161278,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -161053,6 +161312,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -161086,6 +161346,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -161119,6 +161380,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 2, 'level': 50}, {'skill': 1, 'level': 50}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -161152,6 +161414,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
     absorb_melee: 4
     absorb_magic: 0
     absorb_ranged: 8
@@ -161185,6 +161448,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 5
@@ -161218,6 +161482,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -161251,6 +161516,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
     absorb_melee: 5
     absorb_magic: 0
     absorb_ranged: 10
@@ -161404,6 +161670,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -161617,6 +161884,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -161650,6 +161918,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -161683,6 +161952,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -161716,6 +161986,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -161749,6 +162020,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -161782,6 +162054,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -161815,6 +162088,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -161848,6 +162122,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -161881,6 +162156,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -161914,6 +162190,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -162247,6 +162524,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -162280,6 +162558,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162313,6 +162592,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162346,6 +162626,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -162379,6 +162660,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -162412,6 +162694,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -162445,6 +162728,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162478,6 +162762,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162511,6 +162796,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -162544,6 +162830,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -162577,6 +162864,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -162610,6 +162898,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162643,6 +162932,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162676,6 +162966,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -162709,6 +163000,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -162742,6 +163034,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 6
@@ -162775,6 +163068,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162808,6 +163102,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 2
     absorb_magic: 0
     absorb_ranged: 4
@@ -162841,6 +163136,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -162874,6 +163170,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 3
     absorb_magic: 0
     absorb_ranged: 7
@@ -163340,7 +163637,7 @@
     ranged_strength: 0
     magic_damage: 3.0
     attack_audio: -1
-    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 78}]
+    skill_reqs: [{'skill': 1, 'level': 78}]
     absorb_melee: 12
     absorb_magic: 6
     absorb_ranged: 0
@@ -163415,7 +163712,7 @@
     ranged_strength: 0
     magic_damage: 3.0
     attack_audio: -1
-    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 78}]
+    skill_reqs: [{'skill': 1, 'level': 78}]
     absorb_melee: 8
     absorb_magic: 4
     absorb_ranged: 0
@@ -163490,7 +163787,7 @@
     ranged_strength: 0
     magic_damage: 3.0
     attack_audio: -1
-    skill_reqs: [{'skill': 6, 'level': 78}, {'skill': 1, 'level': 78}]
+    skill_reqs: [{'skill': 1, 'level': 78}]
     absorb_melee: 6
     absorb_magic: 3
     absorb_ranged: 0
@@ -163640,7 +163937,7 @@
     ranged_strength: 2
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 78}, {'skill': 1, 'level': 78}]
+    skill_reqs: [{'skill': 1, 'level': 78}]
     absorb_melee: 0
     absorb_magic: 12
     absorb_ranged: 6
@@ -163715,7 +164012,7 @@
     ranged_strength: 1
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 78}, {'skill': 1, 'level': 78}]
+    skill_reqs: [{'skill': 1, 'level': 78}]
     absorb_melee: 0
     absorb_magic: 8
     absorb_ranged: 4
@@ -163790,7 +164087,7 @@
     ranged_strength: 1
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 78}, {'skill': 1, 'level': 78}]
+    skill_reqs: [{'skill': 1, 'level': 78}]
     absorb_melee: 0
     absorb_magic: 6
     absorb_ranged: 3
@@ -173144,6 +173441,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 60}]
     absorb_melee: 4
     absorb_magic: 0
     absorb_ranged: 9
@@ -180438,6 +180736,7 @@
     remove_arms: false
     attack_speed: 5
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
 - id: 15262
   name: "Spirit shard pack"
   examine: "A pack of 5,000 spirit shards."
@@ -182782,6 +183081,7 @@
     remove_arms: false
     attack_speed: 4
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 75}, {'skill': 6, 'level': 75}]
 - id: 15503
   name: "Royal shirt"
   examine: "The shirt of royalty!"
@@ -233551,6 +233851,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19182
   name: "Rune platelegs (h1)"
   examine: "Platelegs with a heraldic design."
@@ -233998,6 +234299,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19203
   name: "Rune platelegs (h2)"
   examine: "Platelegs with a heraldic design."
@@ -234445,6 +234747,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19224
   name: "Rune platelegs (h3)"
   examine: "Platelegs with a heraldic design."
@@ -234892,6 +235195,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19245
   name: "Rune platelegs (h4)"
   examine: "Platelegs with a heraldic design."
@@ -235339,6 +235643,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19266
   name: "Rune platelegs (h5)"
   examine: "Platelegs with a heraldic design."
@@ -237781,6 +238086,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19401
   name: "Ancient platelegs"
   examine: "Rune platelegs in the colours of a long-forgotten god."
@@ -237852,6 +238158,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19404
   name: "Ancient plateskirt"
   examine: "Rune plateskirt in the colours of a long-forgotten god."
@@ -237923,6 +238230,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19407
   name: "Ancient full helm"
   examine: "Rune full helmet in the colours of a long-forgotten god."
@@ -237994,6 +238302,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19410
   name: "Ancient kiteshield"
   examine: "Rune kiteshield in the colours of a long-forgotten god."
@@ -238065,6 +238374,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19413
   name: "Armadyl platebody"
   examine: "Rune platebody in the colours of Armadyl."
@@ -238136,6 +238446,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19416
   name: "Armadyl platelegs"
   examine: "Rune platelegs in the colours of Armadyl."
@@ -238207,6 +238518,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19419
   name: "Armadyl plateskirt"
   examine: "Rune plateskirt in the colours of Armadyl."
@@ -238278,6 +238590,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19422
   name: "Armadyl full helm"
   examine: "Rune full helmet in the colours of Armadyl."
@@ -238349,6 +238662,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19425
   name: "Armadyl kiteshield"
   examine: "Rune kiteshield in the colours of Armadyl."
@@ -238420,6 +238734,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19428
   name: "Bandos platebody"
   examine: "Rune platebody in the colours of Bandos."
@@ -238491,6 +238806,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19431
   name: "Bandos platelegs"
   examine: "Rune platelegs in the colours of Bandos."
@@ -238562,6 +238878,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19434
   name: "Bandos plateskirt"
   examine: "Rune plateskirt in the colours of Bandos."
@@ -238633,6 +238950,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19437
   name: "Bandos full helm"
   examine: "Rune full helmet in the colours of Bandos."
@@ -238704,6 +239022,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19440
   name: "Bandos kiteshield"
   examine: "Rune kiteshield in the colours of Bandos."
@@ -238775,6 +239094,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
 - id: 19443
   name: "Ancient vambraces"
   examine: "Blessed dragonhide vambraces."
@@ -244793,7 +245113,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20136
   name: "Torva full helm"
   examine: "Swap this note at any bank for the equivalent item."
@@ -244832,7 +245152,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20138
   name: "Torva full helm (broken)"
   examine: "An ancient warrior's full helm."
@@ -244865,7 +245185,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20139
   name: "Torva platebody"
   examine: "An ancient warrior's platebody."
@@ -244898,7 +245218,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20140
   name: "Torva platebody"
   examine: "Swap this note at any bank for the equivalent item."
@@ -244937,7 +245257,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20142
   name: "Torva platebody (broken)"
   examine: "An ancient warrior's platebody."
@@ -244970,7 +245290,7 @@
     remove_head: false
     remove_beard: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20143
   name: "Torva platelegs"
   examine: "An ancient warrior's platelegs."
@@ -245003,7 +245323,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20144
   name: "Torva platelegs"
   examine: "Swap this note at any bank for the equivalent item."
@@ -245042,7 +245362,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20146
   name: "Torva platelegs (broken)"
   examine: "An ancient warrior's platelegs."
@@ -245075,7 +245395,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 80}, {'skill': 3, 'level': 80}, {'skill': 2, 'level': 80}]
+    skill_reqs: [{'skill': 1, 'level': 80}]
 - id: 20147
   name: "Pernix cowl"
   examine: "An ancient ranger's cowl."
@@ -265114,6 +265434,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22220
   name: "null"
   examine: "It's an null."
@@ -265178,6 +265499,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22222
   name: "null"
   examine: "It's an null."
@@ -265242,6 +265564,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22224
   name: "null"
   examine: "It's an null."
@@ -265306,6 +265629,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22226
   name: "null"
   examine: "It's an null."
@@ -265370,6 +265694,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22228
   name: "null"
   examine: "It's an null."
@@ -265434,6 +265759,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22230
   name: "null"
   examine: "It's an null."
@@ -265498,6 +265824,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22232
   name: "null"
   examine: "It's an null."
@@ -265562,6 +265889,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22234
   name: "null"
   examine: "It's an null."
@@ -265626,6 +265954,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22236
   name: "null"
   examine: "It's an null."
@@ -265690,6 +266019,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22238
   name: "null"
   examine: "It's an null."
@@ -265754,6 +266084,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22240
   name: "null"
   examine: "It's an null."
@@ -265818,6 +266149,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22242
   name: "null"
   examine: "It's an null."
@@ -265882,6 +266214,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22244
   name: "null"
   examine: "It's an null."
@@ -265946,6 +266279,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22246
   name: "null"
   examine: "It's an null."
@@ -266010,6 +266344,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22248
   name: "null"
   examine: "It's an null."
@@ -266074,6 +266409,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22250
   name: "null"
   examine: "It's an null."
@@ -266138,6 +266474,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22252
   name: "null"
   examine: "It's an null."
@@ -266202,6 +266539,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22254
   name: "null"
   examine: "It's an null."
@@ -266266,6 +266604,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22256
   name: "null"
   examine: "It's an null."
@@ -266330,6 +266669,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22258
   name: "null"
   examine: "It's an null."
@@ -266394,6 +266734,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22260
   name: "null"
   examine: "It's an null."
@@ -266458,6 +266799,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22262
   name: "null"
   examine: "It's an null."
@@ -266522,6 +266864,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22264
   name: "null"
   examine: "It's an null."
@@ -266586,6 +266929,7 @@
     remove_beard: false
     remove_arms: false
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 65}, {'skill': 1, 'level': 40}]
 - id: 22266
   name: "null"
   examine: "It's an null."
@@ -267158,6 +267502,7 @@
     ranged_strength: 0
     magic_damage: 5
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270441,6 +270786,7 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270474,6 +270820,7 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270507,6 +270854,7 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270540,6 +270888,7 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -272999,6 +273348,7 @@
     ranged_strength: 55
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -273032,6 +273382,7 @@
     ranged_strength: 55
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -273065,6 +273416,7 @@
     ranged_strength: 55
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -273098,6 +273450,7 @@
     ranged_strength: 55
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -273131,6 +273484,7 @@
     ranged_strength: 55
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -273164,6 +273518,7 @@
     ranged_strength: 55
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -274997,7 +275352,7 @@
     ranged_strength: 1
     magic_damage: 0.0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 75}, {'skill': 0, 'level': 75}]
+    skill_reqs: [{'skill': 4, 'level': 75}, {'skill': 1, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -275453,7 +275808,7 @@
     ranged_strength: 0
     magic_damage: 3.0
     attack_audio: -1
-    skill_reqs: [{'skill': 6, 'level': 80}, {'skill': 1, 'level': 80}]
+    skill_reqs: [{'skill': 6, 'level': 80}, {'skill': 1, 'level': 80}, {'skill': 5, 'level': 80}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -275493,7 +275848,7 @@
     ranged_strength: 0
     magic_damage: 5.0
     attack_audio: -1
-    skill_reqs: [{'skill': 6, 'level': 80}, {'skill': 1, 'level': 80}]
+    skill_reqs: [{'skill': 6, 'level': 80}, {'skill': 1, 'level': 80}, {'skill': 5, 'level': 80}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -275527,7 +275882,7 @@
     ranged_strength: 0
     magic_damage: 5.0
     attack_audio: -1
-    skill_reqs: [{'skill': 6, 'level': 80}, {'skill': 1, 'level': 80}]
+    skill_reqs: [{'skill': 6, 'level': 80}, {'skill': 1, 'level': 80}, {'skill': 5, 'level': 80}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -282143,6 +282498,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -282970,6 +283326,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -283127,6 +283484,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284336,6 +284694,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284375,6 +284734,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284570,6 +284930,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284609,6 +284970,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284648,6 +285010,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284687,6 +285050,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -284726,6 +285090,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -289514,6 +289879,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -289660,6 +290026,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -289733,6 +290100,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -292581,6 +292949,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293635,6 +294004,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293674,6 +294044,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293713,6 +294084,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293752,6 +294124,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293791,6 +294164,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293830,6 +294204,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293869,6 +294244,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -293908,6 +294284,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294298,6 +294675,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294337,6 +294715,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294376,6 +294755,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294415,6 +294795,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294454,6 +294835,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294493,6 +294875,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -294550,6 +294933,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295525,6 +295909,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295564,6 +295949,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295603,6 +295989,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295642,6 +296029,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295681,6 +296069,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295720,6 +296109,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295759,6 +296149,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295798,6 +296189,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295837,6 +296229,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295876,6 +296269,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295915,6 +296309,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295954,6 +296349,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 20}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -295993,6 +296389,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -296578,6 +296975,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -296617,6 +297015,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -296656,6 +297055,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -296695,6 +297095,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297202,6 +297603,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297241,6 +297643,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297280,6 +297683,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297631,6 +298035,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297670,6 +298075,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297709,6 +298115,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297828,6 +298235,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297867,6 +298275,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297906,6 +298315,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -297945,6 +298355,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298350,6 +298761,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 31}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298728,6 +299140,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298767,6 +299180,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298806,6 +299220,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298845,6 +299260,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298884,6 +299300,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -298923,6 +299340,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299073,6 +299491,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299112,6 +299531,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299151,6 +299571,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299190,6 +299611,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299229,6 +299651,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299268,6 +299691,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299307,6 +299731,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299346,6 +299771,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299385,6 +299811,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -299424,6 +299851,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 5}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300165,6 +300593,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300333,6 +300762,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300372,6 +300802,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300411,6 +300842,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300450,6 +300882,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300489,6 +300922,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300528,6 +300962,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300606,6 +301041,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300645,6 +301081,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300684,6 +301121,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300723,6 +301161,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -300762,6 +301201,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -301968,6 +302408,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302007,6 +302448,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302046,6 +302488,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302085,6 +302528,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302124,6 +302568,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 10}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302274,6 +302719,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302313,6 +302759,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302352,6 +302799,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302391,6 +302839,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -302430,6 +302879,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 30}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -304206,6 +304656,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 6, 'level': 59}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -304308,6 +304759,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 16, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -304341,6 +304793,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
+    skill_reqs: [{'skill': 16, 'level': 70}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -307595,7 +308048,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 3846
-    skill_reqs: [{'skill': 0, 'level': 60}]
+    skill_reqs: [{'skill': 0, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -311990,7 +312443,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 3
     absorb_magic: 1
     absorb_ranged: 0
@@ -312036,7 +312489,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -312082,7 +312535,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 1
     absorb_magic: 0
     absorb_ranged: 3
@@ -312128,7 +312581,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 1, 'level': 45}]
     absorb_melee: 0
     absorb_magic: 3
     absorb_ranged: 1
@@ -312174,7 +312627,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 1, 'level': 40}]
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 4
     absorb_ranged: 2
@@ -314292,7 +314745,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 50}]
+    skill_reqs: [{'skill': 4, 'level': 50}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -314326,7 +314779,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 60}]
+    skill_reqs: [{'skill': 4, 'level': 60}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -314360,7 +314813,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 70}]
+    skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 40}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -315618,7 +316071,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
-    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 16, 'level': 50}]
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 2, 'level': 35}, {'skill': 16, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -315652,7 +316105,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: -1
-    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 16, 'level': 50}]
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 2, 'level': 35}, {'skill': 16, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -315720,7 +316173,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: 2500
-    skill_reqs: [{'skill': 0, 'level': 78}]
+    skill_reqs: [{'skill': 0, 'level': 75}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -317744,6 +318197,7 @@
     ranged_strength: 0
     magic_damage: 0.0
     attack_audio: 2555
+    skill_reqs: [{'skill': 0, 'level': 50}, {'skill': 6, 'level': 50}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0

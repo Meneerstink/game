@@ -40,7 +40,27 @@ class ItemSkillRequirementsCacheAuditTests {
             Items.INITIATE_SALLET to mapOf(1 to 20, 5 to 10),
             Items.INITIATE_HAUBERK to mapOf(1 to 20, 5 to 10),
             Items.INITIATE_CUISSE to mapOf(1 to 20, 5 to 10),
-        )
+        ) + wikiOverrides2312
+
+    /**
+     * 2026-12-23: the 2011 cache value differs from today's OSRS. Every value below is stated on the OSRS Wiki page of the item and,
+     * except for the warhammers (Strength since the later rework), Rune gloves (OSRS cache) and White weapons, equal in osrsreboxed.
+     */
+    private val wikiOverrides2312: Map<Int, Map<Int, Int>>
+        get() =
+            // "requires 40 Strength to wield and has no Attack requirement"
+            mapOf(1339 to 5, 1341 to 10, 1343 to 20, 1345 to 30, 1347 to 40).mapValues { mapOf(2 to it.value) } +
+                mapOf(6613 to mapOf(2 to 10, 5 to 10), 6599 to mapOf(0 to 10, 2 to 5)) +
+                // "The gloves require level 34 Defence to equip"
+                mapOf(7460 to mapOf(1 to 34)) +
+                // Penance hats "45 Defence", Penance skirt "level 60 Ranged and level 40 Defence"
+                (10547..10550).associateWith { mapOf(1 to 45) } + mapOf(10555 to mapOf(4 to 60, 1 to 40)) +
+                mapOf(13095 to mapOf(0 to 10), 13097 to mapOf(0 to 30), 13099 to mapOf(0 to 40)) +
+                mapOf(13734 to mapOf(1 to 45, 5 to 55)) +
+                // Zuriel's robes and Morrigan's leather: "requiring 78 Defence to wear"
+                listOf(13858, 13861, 13864, 13870, 13873, 13876).associateWith { mapOf(1 to 78) } +
+                // Torva: "requiring 80 Defence to wear", the Hitpoints requirement was removed
+                listOf(20135, 20137, 20138, 20139, 20141, 20142, 20143, 20145, 20146).associateWith { mapOf(1 to 80) }
 
     private val library = CacheLibrary(System.getenv("RSPS_TEST_CACHE") ?: Paths.get("..", "..", "data", "cache").toFile().toString())
 
@@ -91,6 +111,23 @@ class ItemSkillRequirementsCacheAuditTests {
         }
         assertTrue(withRequirements > 2500, "native equipment with requirements: $withRequirements")
         assertTrue(offenders.isEmpty(), "${offenders.size} items differ, first: ${offenders.take(15)}")
+    }
+
+    @Test
+    fun `imported OSRS equipment requires its OSRS levels`() {
+        val blocks = ymlBlocks()
+        mapOf(
+            "Pegasian boots" to (22913 to mapOf(4 to 75, 1 to 75)),
+            "Elidinis' ward (f)" to (22935 to mapOf(6 to 80, 1 to 80, 5 to 80)),
+            "Black d'hide shield" to (26031 to mapOf(4 to 70, 1 to 40)),
+            "Zamorak d'hide body" to (25063 to mapOf(4 to 70, 1 to 40)),
+            "Samurai shirt" to (23592 to mapOf(1 to 35)),
+            "Hood of darkness" to (23510 to mapOf(6 to 40, 1 to 20)),
+            "Occult necklace (or)" to (22330 to mapOf(6 to 70)),
+            "Rune heraldic helm" to (8464 to mapOf(1 to 40)),
+            "Iban's staff" to (1409 to mapOf(0 to 50, 6 to 50)),
+            "Keris" to (10581 to mapOf(0 to 50)),
+        ).forEach { (name, item) -> assertEquals(item.second, ymlRequirements(blocks.getValue(item.first)), name) }
     }
 
     @Test
