@@ -70,7 +70,9 @@ class BracketRouteMapTests {
     fun `the pit under the swamp leads over the rockslides to the way out`() {
         val slides = listOf(Tile(2448, 9650), Tile(2455, 9647), Tile(2456, 9633), Tile(2467, 9646), Tile(2479, 9629))
         val reached = Landing.pocket(collision, UndergroundPassCaves.SWAMP_FALL, 6000).toMutableSet()
-        val exit = Tile(2442, 9651)
+        // The pile of rocks is two by two, with its south-west corner on 2442,9651.
+        val exit = listOf(Tile(2442, 9651), Tile(2443, 9651), Tile(2442, 9652), Tile(2443, 9652))
+        val besideExit = exit.flatMap { rock -> Direction.NESW.map { rock.step(it) } }.filter { it !in exit }
         println("PIT start=${reached.size}")
         var grown = true
         while (grown) {
@@ -84,7 +86,7 @@ class BracketRouteMapTests {
                 grown = true
             }
         }
-        println("PIT end=${reached.size} exit sides=${Direction.NESW.map { exit.step(it) }.filter { it in reached }} nearest=${reached.minByOrNull { it.getDistance(exit) }}")
-        assertTrue(Direction.NESW.any { exit.step(it) in reached }, "nobody gets out of the pit")
+        println("PIT end=${reached.size} exit sides=${besideExit.filter { it in reached }}")
+        assertTrue(besideExit.any { it in reached }, "nobody gets out of the pit")
     }
 }
