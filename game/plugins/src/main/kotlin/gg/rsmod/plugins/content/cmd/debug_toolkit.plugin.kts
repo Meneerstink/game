@@ -717,6 +717,11 @@ gg.rsmod.game.CommandServerCommands.handlers["opnpcitem"] = { w, a ->
 }
 // `opheld <name> <option 1-5> <item id>`: an inventory item option (Dig with a spade, Rub, Eat...) through the real handler path.
 // `itemops <item id>` (PROJECT48): the inventory options of an item as the cache has them (option number = index + 1), for opheld scenarios.
+// `closemodal <name>`: closes the open main window as the client does (Esc); the running conversation goes on (`closeall` stops it).
+gg.rsmod.game.CommandServerCommands.handlers["closemodal"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    if (p == null) "usage: closemodal <name>" else if (p.gameSystem.inject(gg.rsmod.game.message.impl.CloseModalMessage())) "closed" else "no handler"
+}
 // `itemonitem <name> <item id A> <item id B>`: uses item A on item B in the inventory through the real OpHeldU handler (PROJECT48 21-11).
 gg.rsmod.game.CommandServerCommands.handlers["itemonitem"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
