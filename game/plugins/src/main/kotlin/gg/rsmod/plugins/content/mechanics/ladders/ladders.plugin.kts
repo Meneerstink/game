@@ -60,6 +60,7 @@ on_obj_option(obj = Objs.LADDER_1757, option = "climb-up") {
     when (obj.tile.x) {
         2594 -> player.handleLadder(2594, 3086, 0) // Wizards' Tower Basement
         2892 -> player.handleLadder(2892, 3508, 0) // Heroes' Guild Basement
+        2556 -> player.handleLadder(2557, 3444, 0) // Glarial's tomb: the gravestone above is no ladder
         else -> climbElsewhere(player, player.attr[INTERACTING_OPT_ATTR]!!, GenericLadders.Direction.UP)
     }
 }

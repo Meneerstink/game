@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.foundation
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.collision.Landing
+import gg.rsmod.plugins.content.quests.foundation.bracket.GLARIAL_TOMB
 import gg.rsmod.plugins.content.quests.foundation.bracket.GUARD_TILE
 import gg.rsmod.plugins.content.quests.foundation.bracket.HINING_POST
 import gg.rsmod.plugins.content.quests.foundation.bracket.IORWERTH_POST
@@ -11,6 +12,7 @@ import gg.rsmod.plugins.content.quests.foundation.bracket.TRACKS_POST
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassCaves
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassIban
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassOrbs
+import gg.rsmod.plugins.content.quests.foundation.bracket.WaterfallDungeon
 import gg.rsmod.plugins.testutil.RealMapWorld
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -53,5 +55,22 @@ class BracketRouteMapTests {
     fun `the Well of Voyage leads on foot to the cave mouth`() {
         assertTrue(RegicideWorld.CAVE_INSIDE in Landing.pocket(collision, RegicideWorld.WELL_WEST, 6000))
         assertTrue(RegicideWorld.CATAPULT_VIEW in Landing.pocket(collision, Tile(2183, 3180), 2000))
+    }
+
+    @Test
+    fun `the way through the waterfall and Glarial's tomb is open ground`() {
+        with(WaterfallDungeon) {
+            check(mapOf("DOWNSTREAM" to DOWNSTREAM, "DUNGEON_ENTRY" to DUNGEON_ENTRY, "TOMB_ENTRY" to TOMB_ENTRY, "TOMB_SURFACE" to TOMB_SURFACE, "DRY_HALL" to DRY_HALL, "guardian" to GLARIAL_TOMB), room = 12)
+            check(mapOf("RIVER_BANK" to RIVER_BANK, "ISLAND" to ISLAND, "LEDGE" to LEDGE, "CHALICE_CORRIDOR" to CHALICE_CORRIDOR), room = 2)
+            assertTrue(ROPE_SPOT in Landing.pocket(collision, RIVER_BANK, 400), "raft to the rope spot")
+            assertTrue(Tile(2511, 3466) in Landing.pocket(collision, ISLAND, 100), "island to the tree")
+            assertTrue(Tile(2568, 9893) in Landing.pocket(collision, DUNGEON_ENTRY, 4000), "entry to the first door")
+            assertTrue(Tile(2592, 9881) in Landing.pocket(collision, DUNGEON_ENTRY, 4000), "entry to the crates")
+            assertTrue(CHALICE_CORRIDOR in Landing.pocket(collision, Tile(2568, 9894), 400), "first door to the second")
+            assertTrue(CHALICE_ROOM in Landing.pocket(collision, DRY_HALL, 400), "hall to the chalice")
+            assertTrue(GLARIAL_TOMB in Landing.pocket(collision, TOMB_ENTRY, 400), "tomb to the guardian")
+            assertTrue(Tile(2515, 9575) in Landing.pocket(collision, Tile(2533, 9556), 4000), "Tree Gnome Village cave to Golrie")
+            assertTrue(Tile(2547, 9565) in Landing.pocket(collision, Tile(2533, 9556), 4000), "Tree Gnome Village cave to the key")
+        }
     }
 }
