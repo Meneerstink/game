@@ -61,10 +61,22 @@ class PohObjectRouteTests {
         val missing = mutableListOf<String>()
         // A multiloc (the Altar of the Occult) shows its variants' menus, so those are checked instead of the empty base.
         val shown = PlayerHouse.PLACED_OBJECTS.flatMap { id -> DEFINITIONS.get(ObjectDef::class.java, id).transforms?.filter { it >= 0 }?.distinct() ?: listOf(id) }
+        // SPELER-20261220-6 (JewelleryBoxLastTool): the box is a multiloc whose children name the last destination on op3. A click
+        // on a child arrives as the base box's own slot, so a child is routed by the base: op2 Teleport Menu, op3 Last-destination.
+        val boxChildren = DEFINITIONS.get(ObjectDef::class.java, PlayerHouse.JEWELLERY_BOX).transforms?.filter { it >= 0 }?.toSet() ?: emptySet()
+        val boxRoutes = routes.getValue(PlayerHouse.JEWELLERY_BOX)
         shown.forEach { id ->
             val def = DEFINITIONS.get(ObjectDef::class.java, id)
-            def.options.filterNotNull().filter { it.isNotBlank() && it.lowercase() != "examine" }.forEach { option ->
-                if (routes[id]?.containsKey(option.lowercase()) != true) missing += "$id ${def.name}: $option"
+            def.options.forEachIndexed { slot, option ->
+                if (option.isNullOrBlank() || option.lowercase() == "examine") return@forEachIndexed
+                val routed =
+                    if (id in boxChildren) {
+                        val base = DEFINITIONS.get(ObjectDef::class.java, PlayerHouse.JEWELLERY_BOX).options.getOrNull(slot)
+                        base != null && boxRoutes.containsKey(base.lowercase())
+                    } else {
+                        routes[id]?.containsKey(option.lowercase()) == true
+                    }
+                if (!routed) missing += "$id ${def.name}: $option"
             }
         }
         assertEquals(emptyList(), missing, "house locs with an unrouted option")
