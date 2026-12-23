@@ -1,10 +1,12 @@
 package gg.rsmod.plugins.content.inter.gameframe
 
 import gg.rsmod.game.tools.importer.AllSettingsData
+import com.displee.cache.CacheLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.nio.file.Paths
 
 /**
  * SETTINGS-OSRS-ALLSETTINGS/20: a row in [AllSettingsData.WORKING] is drawn unlocked, so a click must do something. Every working
@@ -155,5 +157,15 @@ class AllSettingsWiringTests {
         assertEquals(1, AllSettings.antiDragTicks(15))
         assertEquals(250, AllSettings.antiDragTicks(99_999))
         assertEquals(0, AllSettings.antiDragTicks(-5))
+    }
+
+    @Test
+    fun `the rows are hidden by a clientscript, before the layout script measures them`() {
+        assertTrue("a queued IF_SETHIDE leaves gaps after Hide locked", src.contains("hideNow(player, it.holder, it.holder in hidden)"))
+        val library = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
+        val script = library.data(12, AllSettings.HIDE_SCRIPT)!!
+        // iload 1 (hidden), iload 0 (component), if_sethide 2003, return
+        val code = byteArrayOf(0, 0, 33, 0, 0, 0, 1, 0, 33, 0, 0, 0, 0, 0x07, 0xD3.toByte(), 0, 0, 21, 0)
+        assertEquals(code.toList(), script.take(code.size))
     }
 }
