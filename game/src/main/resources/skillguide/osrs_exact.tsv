@@ -126,7 +126,6 @@
 2	1	Weapons	75	24936	Elder maul<br>Requires: <col=000080>Level 75 Attack</col>	
 2	1	Weapons	75	23135	Dual Macuahuitl<br>Requires: <col=000080>Level 70 Attack</col>	
 2	1	Weapons	75	15403	Balmung<br>Requires: <col=000080>Level 75 Attack, Blood Runs Deep</col>	
-2	2	Armour	20	15492	Full Slayer helmet<br>Requires: <col=000080>Level 20 Ranged, Magic, Level 10 Defence, Smoking Kills</col>	
 2	2	Armour	42	8839	Void Knight equipment<br>Requires: <col=000080>Level 22 Prayer, Level 42 Ranged, Magic, Defence, Attack, Hitpoints</col>	
 2	2	Armour	42	19712	Void knight deflector	
 2	2	Armour	50	10589	Granite armour<br>Requires: <col=000080>Level 50 Defence</col>	
@@ -230,7 +229,6 @@
 3	4	Armour	20	1097	Studded leather chaps	
 3	4	Armour	20	1169	Coif	
 3	4	Armour	20	15490	Focus sight<br>Requires: <col=000080>Level 10 Defence</col>	
-3	4	Armour	20	15492	Full Slayer helmet<br>Requires: <col=000080>Level 10 Defence, Level 20 Magic, Strength, Smoking Kills</col>	
 3	4	Armour	25	10954	Frog-leather<br>Requires: <col=000080>Level 25 Defence</col>	
 3	4	Armour	30	6322	Snakeskin armour<br>Requires: <col=000080>Level 30 Defence</col>	
 3	4	Armour	30	10498	Ava's attractor<br>Requires: <col=000080>Animal Magnetism</col>	
@@ -327,7 +325,6 @@
 4	4	Armour	20	12971	Combat robe top<br>Requires: <col=000080>Level 10 Defence</col>	
 4	4	Armour	20	12978	Combat robe bottom<br>Requires: <col=000080>Level 10 Defence</col>	
 4	4	Armour	20	15488	Hexcrest<br>Requires: <col=000080>Level 10 Defence</col>	
-4	4	Armour	20	15492	Full Slayer helmet<br>Requires: <col=000080>Level 10 Defence, Level 20 Ranged, Strength, Smoking Kills</col>	
 4	4	Armour	40	22862	Elder chaos druid robes	
 4	4	Armour	40	4091	Mystic robes<br>Requires: <col=000080>Level 20 Defence</col>	
 4	4	Armour	40	7399	Enchanted robes<br>Requires: <col=000080>Level 20 Defence</col>	
@@ -456,7 +453,7 @@
 5	1	Armour	10	12978	Combat robe bottom<br>Requires: <col=000080>Level 20 Magic</col>	
 5	1	Armour	10	15490	Focus sight<br>Requires: <col=000080>Level 20 Ranged</col>	
 5	1	Armour	10	15488	Hexcrest<br>Requires: <col=000080>Level 20 Magic</col>	
-5	1	Armour	10	15492	Full Slayer helmet<br>Requires: <col=000080>Level 20 Ranged, Magic, Strength, Smoking Kills</col>	
+5	1	Armour	10	15492	Full Slayer helmet<br>Requires: <col=000080>Smoking Kills</col>	
 5	1	Armour	20	1143	Mithril armour	
 5	1	Armour	20	10822	Yak-hide	
 5	1	Armour	20	4091	Mystic robes<br>Requires: <col=000080>Level 40 Magic</col>	
@@ -2305,7 +2302,7 @@
 20	2	Equipment	1	4162	Rock hammer & Rock Thrownhammer	
 20	2	Equipment	1	15490	Focus sight<br>Requires: <col=000080>Level 20 Ranged, Level 10 Defence</col>	
 20	2	Equipment	1	15488	Hexcrest<br>Requires: <col=000080>Level 20 Magic, Level 10 Defence</col>	
-20	2	Equipment	1	15492	Full Slayer helmet<br>Requires: <col=000080>Level 20 Ranged, Magic, Strength, Level 10 Defence, Smoking Kills</col>	
+20	2	Equipment	1	15492	Full Slayer helmet<br>Requires: <col=000080>Level 10 Defence, Smoking Kills</col>	
 20	2	Equipment	10	4164	Facemask	
 20	2	Equipment	15	4166	Earmuffs	
 20	2	Equipment	25	4156	Mirror shield<br>Requires: <col=000080>Level 20 Defence</col>	
