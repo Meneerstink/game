@@ -59,7 +59,7 @@ on_npc_killed { killer, npc ->
     if (npc.id == Npcs.BLACK_KNIGHT_TITAN) HolyGrail.titanDefeated(killer)
 }
 
-on_npc_combat(Npcs.BLACK_KNIGHT_TITAN) {
+on_npc_combat(*intArrayOf(Npcs.BLACK_KNIGHT_TITAN)) {
     npc.queue {
         val titan = npc
         var target = titan.getCombatTarget()
