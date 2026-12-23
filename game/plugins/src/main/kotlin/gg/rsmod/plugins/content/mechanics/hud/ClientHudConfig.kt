@@ -185,6 +185,7 @@ object ClientHudConfig {
             bool("opponent.showOpponentsInMenu", false),
             bool("opponent.showOpponentHealthOverlay", true),
             bool("opponent.showMaxHitHitsplats", true),
+            bool("opponent.hitsplatTinting", true), // OSRS setting 5 (varbit 10236): hits you did not deal are drawn darker
             // Ground Items (GroundItemsConfig).
             bool("grounditems.showHighlightedOnly", false),
             bool("grounditems.dontHideUntradeables", true),
@@ -251,6 +252,8 @@ object ClientHudConfig {
             bool("timers.showBurnDamageNextHit", true),
             // The separate RuneLite Poison plugin's infobox (next poison / venom hit), from the tmr payload's damage-over-time block.
             bool("timers.showPoison", true),
+            bool("timers.showTooltips", true), // OSRS setting 128 Tooltips for buffs
+            bool("timers.preciseTiming", false), // OSRS setting 82 Enable precise timing
             // Camera (RuneLite CameraConfig, group "zoom"): the zoom items. OSRS zoom units (bigger = closer, 512 = default,
             // limits 128..896; inner limit 1400; outer limit adjust -400..400; wheel step 25, script 39 ScrollWheelZoomHandler).
             bool("zoom.inner", false),

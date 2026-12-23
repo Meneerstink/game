@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.inter.gameframe
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.TaskPriority
+import gg.rsmod.game.message.handler.CtrlClickRun
 import gg.rsmod.game.tools.importer.AllSettingsData
 import gg.rsmod.game.tools.importer.AllSettingsData.Slot
 import gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool
@@ -52,6 +53,9 @@ object AllSettings {
     /** OSRS settings_op_sound: a setting clicks (synth interface_select1), a locked one answers pillory_wrong with its message. */
     const val SOUND_CLICK = 2266
     const val SOUND_LOCKED = 2277
+
+    /** Split private chat: 0 = in the chatbox, else the colour 1..18 it is drawn in (Chat Setup 982, settings_tab.plugin.kts). */
+    private const val SPLIT_PRIVATE_VARP = 287
 
     /** OSRS Quest List toggles / dropdowns / colours -> the [QuestListSettings] value. */
     val QUEST_TOGGLES: Map<Int, Int> =
@@ -125,12 +129,15 @@ object AllSettings {
      * (RspsHudTimers / RspsBuffTimers / RspsAntiDrag / HitmarkType) switch that plugin's ClientHudConfig key, the way 57 (Esc) does.
      * OSRS ids: 115 Anti Drag, 279 Max hit hitsplats, 124 Display buff bar (the Timers plugin as a whole), 125 Home teleport cooldown,
      * 129 Teleport block, 133 Imbued heart, 134 Vengeance cooldown, 135 Vengeance active, 136 Stamina, 141 Freeze, 144 Antifire,
-     * 145 Anti-venom/poison, 385 Deadman blighted overload (the Overload timer).
+     * 145 Anti-venom/poison, 5 Hitsplat tinting, 128 Tooltips for buffs, 82 Precise timing, 385 Deadman blighted overload (the Overload timer).
      */
     val HUD_TOGGLES: Map<Int, String> =
         mapOf(
             115 to "antidrag.enabled",
             279 to "opponent.showMaxHitHitsplats",
+            5 to "opponent.hitsplatTinting",
+            128 to "timers.showTooltips",
+            82 to "timers.preciseTiming",
             124 to "timers.enabled",
             125 to "timers.showHomeMinigameTeleports",
             129 to "timers.showTeleblock",
@@ -412,6 +419,7 @@ object AllSettings {
             59 -> player.getVarp(ControlsSettings.ACCEPT_AID_VARP) != 0
             42 -> dropWarning(player)
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] != false
+            35 -> player.getVarp(SPLIT_PRIVATE_VARP) > 0
             38 -> DropNotifications.lootOn(player)
             40 -> DropNotifications.untradeableOn(player)
             85 -> player.attr[gg.rsmod.plugins.content.quests.tab.CollectionLog.NOTIFY] != false
@@ -428,7 +436,7 @@ object AllSettings {
             296 -> deepLeverEdgeville(player)
             312 -> tradeOptionShown(player)
             255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385 -> hudToggleOn(player, osrs)
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 128, 82 -> hudToggleOn(player, osrs)
             217, 220, 221, 239, 223 -> QuestListSettings.on(player, QUEST_TOGGLES.getValue(osrs))
             else -> false
         }
@@ -460,6 +468,7 @@ object AllSettings {
             56 to attackDropdown(ControlsSettings.NPC_ATTACK, 4),
             // Game client layout: the client switches (LAYOUT_SCRIPT); full screen stands where OSRS has the modern layout (owner 22-12)
             12 to Dropdown(listOf(true, true, true), { -1 }) { p, i -> windowMode(p, i + 1) },
+            207 to Dropdown(List(4) { true }, { p -> p.attr[CtrlClickRun.MODE] ?: CtrlClickRun.ALWAYS }) { p, i -> p.attr[CtrlClickRun.MODE] = i },
             214 to questDropdown(QuestListSettings.SORT, 6),
             215 to questDropdown(QuestListSettings.LACK_REQS, 3),
             216 to questDropdown(QuestListSettings.LACK_STATS, 3),
@@ -700,7 +709,7 @@ object AllSettings {
             380 -> player.attr[SMASH_VIALS] = !smashVials(player)
             296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
             312 -> setTradeOption(player, !tradeOptionShown(player))
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 128, 82 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
             // "Yes, and don't ask again." of the Ferox barrier sets NO_WARNING; the row turns the warning back on (or off).
             255 -> {
                 val key = gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING
@@ -719,6 +728,7 @@ object AllSettings {
                 windowMode(player, 0, toggleFullscreen = true)
                 return
             }
+            35 -> player.setVarp(SPLIT_PRIVATE_VARP, if (toggleOn(player, osrs)) 0 else 1)
             217, 220, 221, 239, 223 -> setQuestList(player, QUEST_TOGGLES.getValue(osrs), if (toggleOn(player, osrs)) 0 else 1)
         }
         render(player)
