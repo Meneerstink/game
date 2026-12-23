@@ -187,6 +187,17 @@ enum class TreeType(
         highChance = 26,
         arrayOf(Objs.HOLLOW_TREE, Objs.HOLLOW_TREE_2289, Objs.HOLLOW_TREE_4060),
     ),
+    // The Fremennik Isles: OSRS Wiki level 54, 40 xp. The chances are those of the mahogany tree (no sourced ones found).
+    ARCTIC_PINE(
+        level = 54,
+        xp = 40.0,
+        log = Items.ARCTIC_PINE_LOGS,
+        depleteChance = 8,
+        respawnTime = 14,
+        lowChance = 8,
+        highChance = 25,
+        arrayOf(Objs.ARCTIC_PINE),
+    ),
     MAHOGANY(
         level = 50,
         xp = 125.0,

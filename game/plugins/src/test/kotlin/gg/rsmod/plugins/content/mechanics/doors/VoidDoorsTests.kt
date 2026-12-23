@@ -4,11 +4,15 @@ import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.StaticObject
+import gg.rsmod.plugins.testutil.RealMapWorld
+import com.google.gson.JsonParser
 import io.mockk.every
 import io.mockk.mockk
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * [VoidDoors] swing math against the parts of Void's door model that can be pinned without a live map:
@@ -73,5 +77,24 @@ class VoidDoorsTests {
     @Test
     fun `an unpaired id is not swung`() {
         assertNull(plan(StaticObject(4242, wall, 0, Tile(3200, 3200)), open = true))
+    }
+
+    @Test
+    fun `a trapdoor swaps for its other half, other floor objects do not`() {
+        assertEquals(openedId, VoidDoors.hatch(closedId, def("Trapdoor"), true, closedToOpened, openedToClosed))
+        assertEquals(closedId, VoidDoors.hatch(openedId, def("Trap door"), false, closedToOpened, openedToClosed))
+        assertNull(VoidDoors.hatch(closedId, def("Chest"), true, closedToOpened, openedToClosed))
+        assertNull(VoidDoors.hatch(4242, def("Trapdoor"), true, closedToOpened, openedToClosed))
+    }
+
+    @Test
+    fun `the trapdoor of Peer the Seer's house opens into one you can climb down`() {
+        val defs = RealMapWorld.world.definitions
+        val pairs =
+            JsonParser().parse(File("../../data/cfg/doors/void-door-pairs.json").readText().trimStart('\uFEFF')).asJsonObject
+                .getAsJsonArray("pairs").associate { it.asJsonObject.get("closed").asInt to it.asJsonObject.get("opened").asInt }
+        val opened = VoidDoors.hatch(4174, defs.get(ObjectDef::class.java, 4174), true, pairs, emptyMap())
+        assertEquals(4173, opened)
+        assertTrue(defs.get(ObjectDef::class.java, 4173).options.any { it?.contains("climb-down", true) == true })
     }
 }

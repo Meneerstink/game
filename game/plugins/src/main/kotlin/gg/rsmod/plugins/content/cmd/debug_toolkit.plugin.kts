@@ -5,6 +5,7 @@ import gg.rsmod.game.model.Trace
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.plugins.api.ext.TestOptions
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.combat.getCombatTarget
@@ -1090,7 +1091,9 @@ gg.rsmod.game.CommandServerCommands.handlers["ma2state"] = { w, a ->
 gg.rsmod.game.CommandServerCommands.handlers["dlg"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
     // PROJECT48 test helper: "dlg <name> auto" = option 1 when an options box is open, else continue (so a scenario need not know the order).
-    val option = if (a.getOrNull(1)?.startsWith("auto") == true) (if (p?.interfaces?.optionsOpen == true) (a[1].substringAfter(":", "1").toIntOrNull() ?: 1) else null) else a.getOrNull(1)?.toIntOrNull()
+    // "dlg <name> pick:some_text/other_text" = the option that contains one of the texts (a shuffled quiz), else continue.
+    val pick = a.getOrNull(1)?.takeIf { it.startsWith("pick:") }?.substringAfter(":")?.replace('_', ' ')?.split('/')
+    val option = if (pick != null) (if (p?.interfaces?.optionsOpen == true) ((TestOptions.texts[p] ?: emptyList()).indexOfFirst { text -> pick.any { text.contains(it, ignoreCase = true) } } + 1).coerceAtLeast(1) else null) else if (a.getOrNull(1)?.startsWith("auto") == true) (if (p?.interfaces?.optionsOpen == true) (a[1].substringAfter(":", "1").toIntOrNull() ?: 1) else null) else a.getOrNull(1)?.toIntOrNull()
     // PROJECT48 22-11: "dlg <name> make [n]" = the n-th item (default 1) of the make-x box 905/916 (produceItemBox reads component 14+).
     if (p != null && a.getOrNull(1) == "make") {
         val n = a.getOrNull(2)?.toIntOrNull() ?: 1

@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.npcs.TranscriptDialogue
 on_npc_option(npc = Npcs.OLAF_THE_BARD, option = "talk-to") {
     val npc = player.getInteractingNpc()
     player.queue {
+        if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.OLAF_THE_BARD)) return@queue
         if (player.inventory.contains(Items.BASILISK_JAW) && player.attr[OsrsInspectTexts.BASILISK_STORY] != true) {
             chatPlayer("Do you know any great stories about Basilisk Jaws?")
             chatNpc("Why do you ask?")

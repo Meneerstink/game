@@ -29,6 +29,15 @@ object VoidDoors {
     /** Every Void door pair (closed -> opened) the generic door plugin loaded at boot, for scripted crossings ([DoorCrossing.swingOpenFor]). */
     val knownClosedToOpened: MutableMap<Int, Int> = java.util.concurrent.ConcurrentHashMap()
 
+    /** The same pairs straight from the file, for what loads before the doors are bound. */
+    fun readPairs(path: java.nio.file.Path): Map<Int, Int> =
+        if (!java.nio.file.Files.exists(path)) {
+            emptyMap()
+        } else {
+            com.google.gson.JsonParser().parse(java.nio.file.Files.readString(path).trimStart('\uFEFF')).asJsonObject
+                .getAsJsonArray("pairs").associate { it.asJsonObject.get("closed").asInt to it.asJsonObject.get("opened").asInt }
+        }
+
     /** Void "single" doors: opened in place (no hinge move). */
     val knownInPlace: MutableSet<Int> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
@@ -51,6 +60,17 @@ object VoidDoors {
         val name = def?.name ?: return false
         return (name.contains("door", true) && !name.contains("trap", true)) || name.contains("gate", true)
     }
+
+    fun isTrapdoor(def: ObjectDef?): Boolean = def?.name?.replace(" ", "")?.contains("trapdoor", true) == true
+
+    /** A trapdoor is no wall object and has no hinge: the other half of its pair replaces it on the same tile. Null for anything else. */
+    fun hatch(
+        id: Int,
+        def: ObjectDef?,
+        open: Boolean,
+        closedToOpened: Map<Int, Int>,
+        openedToClosed: Map<Int, Int>,
+    ): Int? = if (isTrapdoor(def)) (if (open) closedToOpened else openedToClosed)[id] else null
 
     fun isGate(def: ObjectDef?): Boolean = def?.name?.contains("gate", true) == true
 
