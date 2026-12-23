@@ -50,6 +50,8 @@ class BiohazardTests {
         val world = mockk<World>(relaxed = true).also { every { it.definitions } returns definitions }
         val varps = VarpSet((0..4000).toSet())
         private val attributes = AttributeMap().apply {
+            // An account of today: older accounts have every quest on the bracket list completed.
+            set(QuestChoices.COHORT, QuestChoices.ARMAGEDDON)
             set(Biohazard.stepKey, step)
             if (progress != null) set(AttributeKey<String>(persistenceKey = "biohazard_progress"), progress)
         }
