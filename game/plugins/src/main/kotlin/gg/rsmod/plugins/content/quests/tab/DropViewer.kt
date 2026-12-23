@@ -6,6 +6,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.tools.importer.DropViewerInterfaceTool
 import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.runClientScript
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
@@ -628,7 +629,12 @@ object DropViewer {
     fun showOnMap(player: Player) {
         val source = DropSources.byKey(player, player.attr[SELECTED]) ?: return
         val place = DropViewerPlaces.of(player.world, source) ?: return
-        WorldMapPoint.open(player, place.tile, zoom = true)
+        val tile = WorldMapAreas.visible(player.world, DropViewerPlaces.mapTile(place.tile))
+        if (tile == null) {
+            player.message("The world map doesn't show the place of ${source.name}.")
+            return
+        }
+        WorldMapPoint.open(player, tile, zoom = true)
     }
 
     fun openLog(player: Player) {

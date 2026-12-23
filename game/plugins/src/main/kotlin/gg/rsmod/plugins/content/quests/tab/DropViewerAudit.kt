@@ -110,6 +110,7 @@ object DropViewerAudit {
             // The dump: what the player sees, line by line.
             dump += ""
             dump += "== ${s.name} [${s.group.title} / ${s.kind}] level ${s.level} key ${s.key} npcs ${s.npcs.take(6).joinToString(",")}${if (s.npcs.size > 6) ",..." else ""}"
+            DropViewerPlaces.of(world, s)?.let { p -> dump += "   map ${WorldMapAreas.visible(world, DropViewerPlaces.mapTile(p.tile))?.let { "${it.x},${it.z},${it.height}" } ?: "none ${p.tile}"}" }
             for (r in rows) {
                 val l = r.line
                 if (l == null) {
