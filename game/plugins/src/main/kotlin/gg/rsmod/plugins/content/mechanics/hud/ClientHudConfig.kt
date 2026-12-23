@@ -600,6 +600,28 @@ object ClientHudConfig {
             color("wildylines.twentyLineColor", "ff00ff00"),
             bool("wildylines.show30Line", true),
             color("wildylines.thirtyLineColor", "ff00ffff"),
+            // INTERACT-HIGHLIGHT-2312: RuneLite InteractHighlightConfig 1.13.10 (enabledByDefault = false).
+            bool("interacthighlight.enabled", false),
+            bool("interacthighlight.npcShowHover", true),
+            bool("interacthighlight.npcShowInteract", true),
+            color("interacthighlight.npcHoverHighlightColor", "90ffff00"),
+            color("interacthighlight.npcAttackHoverHighlightColor", "90ffff00"),
+            color("interacthighlight.npcInteractHighlightColor", "90ff0000"),
+            color("interacthighlight.npcAttackHighlightColor", "90ff0000"),
+            bool("interacthighlight.playerShowHover", true),
+            bool("interacthighlight.playerShowInteract", true),
+            color("interacthighlight.playerHoverHighlightColor", "9000ffff"),
+            color("interacthighlight.playerInteractHighlightColor", "90ff0000"),
+            bool("interacthighlight.objectShowHover", true),
+            bool("interacthighlight.objectShowInteract", true),
+            color("interacthighlight.objectHoverHighlightColor", "9000ffff"),
+            color("interacthighlight.objectInteractHighlightColor", "90ff0000"),
+            bool("interacthighlight.itemShowHover", true),
+            bool("interacthighlight.itemShowInteract", true),
+            color("interacthighlight.itemHoverHighlightColor", "9000ffff"),
+            color("interacthighlight.itemInteractHighlightColor", "90ff0000"),
+            int("interacthighlight.borderWidth", 4, min = 0, max = 50),
+            int("interacthighlight.outlineFeather", 4, min = 0, max = 4),
             // RUNELITE-PLUGINS-12/12: Barrows Door Highlighter (hub, BarrowsDoorHighlighterConfig).
             bool("barrowsdoors.enabled", true),
             choice("barrowsdoors.highlightDoors", "BOTH", "LOCKED", "UNLOCKED", "BOTH", "NEITHER"),
@@ -688,7 +710,7 @@ object ClientHudConfig {
     /** RUNELITE-GELIJK-1212/13: settings that got RuneLite's own key; a value saved under the old one is read as the new one. */
     private val RENAMED = mapOf("timers.showAntiPoison" to "timers.showAntipoison", "timers.showBurn" to "timers.showBurnDamageNextHit")
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility", "interacthighlight")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

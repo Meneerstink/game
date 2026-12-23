@@ -63,14 +63,14 @@ class AllSettingsWiringTests {
     fun `a number prompt runs while the window is open and Escape keeps the old value`() {
         val ask = body("ask")
         assertTrue("WEAK queue", ask.contains("player.queue(TaskPriority.WEAK)"))
-        val guard = ask.indexOf("if (value < 0) return@queue")
-        assertTrue("guard before store", guard in 0 until ask.indexOf("store(value)"))
+        val guard = ask.indexOf("if (value >= 0) store(value)")
+        assertTrue("only a real answer is stored", guard >= 0 && ask.indexOf("store(value)") > guard && ask.indexOf("store(value)") == ask.lastIndexOf("store(value)"))
         assertTrue("no input outside ask()", !src.replace(ask, "").contains("inputInt("))
     }
 
     @Test
     fun `every working dropdown has its options and a choice`() {
-        val missing = rows(AllSettingsData.DROPDOWN).filterNot { Regex("\\b$it to (Dropdown|attackDropdown)\\(").containsMatchIn(src) }
+        val missing = rows(AllSettingsData.DROPDOWN).filterNot { Regex("\\b$it to (Dropdown|attackDropdown|questDropdown|questStateDropdown)\\(").containsMatchIn(src) }
         assertEquals("working dropdowns without a Dropdown", emptyList<Int>(), missing)
     }
 
@@ -131,7 +131,7 @@ class AllSettingsWiringTests {
 
     @Test
     fun `the plugin rows switch the client plugin keys (bouwer1 18-12)`() {
-        val ids = listOf(115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
+        val ids = listOf(115, 279, 5, 6, 128, 82, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
         ids.forEach { assertTrue("row $it in WORKING", it in AllSettingsData.WORKING) }
         assertEquals(ids.toSet(), AllSettings.HUD_TOGGLES.keys)
         assertTrue(236 in AllSettingsData.WORKING)
