@@ -32,6 +32,20 @@ object AfkLogout {
         player.attr[MINUTES] = minutes
     }
 
+    /** OSRS All Settings 185 "Logout notifier" ("a notification will be sent 30 seconds before you logout"), off by default. */
+    val NOTIFIER = AttributeKey<Boolean>(persistenceKey = "afk_logout_notifier")
+    const val NOTIFY_CYCLES = 50
+    const val NOTIFY_MESSAGE = "You will be logged out in 30 seconds due to inactivity."
+
+    /** afk_logout.plugin.kts runs [tick] once every this many cycles. */
+    const val CHECK_EVERY = 10
+
+    /** The one check on which the notifier fires: 30 seconds before [idleTooLong] (pure, for the tests). */
+    fun notifyNow(idleCycles: Int, minutes: Int): Boolean {
+        val from = minutes * CYCLES_PER_MINUTE - NOTIFY_CYCLES
+        return idleCycles >= from && idleCycles < from + CHECK_EVERY
+    }
+
     /** Idle long enough to be logged out (pure, for the tests). */
     fun idleTooLong(idleCycles: Int, minutes: Int): Boolean = idleCycles >= minutes * CYCLES_PER_MINUTE
 
@@ -52,6 +66,7 @@ object AfkLogout {
         if (AfkArea.contains(player.tile)) return
         val now = world.currentCycle
         val last = player.attr[LAST_ACTIVE_CYCLE_ATTR] ?: return
+        if (player.attr[NOTIFIER] == true && notifyNow(now - last, minutes(player))) player.message(NOTIFY_MESSAGE)
         if (!idleTooLong(now - last, minutes(player))) return
         player.requestLogout()
     }

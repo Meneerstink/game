@@ -212,4 +212,15 @@ class AllSettingsWiringTests {
         val code = byteArrayOf(0, 0, 33, 0, 0, 0, 1, 0, 33, 0, 0, 0, 0, 0x07, 0xD3.toByte(), 0, 0, 21, 0)
         assertEquals(code.toList(), script.take(code.size))
     }
+
+    @Test
+    fun `run-2412 - report, precise combat level, collection log popup and logout notifier work, 65 and 143 are gone`() {
+        listOf(372, 311, 171, 185).forEach { assertTrue("row $it is working", it in AllSettingsData.WORKING) }
+        listOf(65, 143).forEach { id -> assertTrue("row $id is removed", AllSettingsData.ROWS.none { it.osrs == id }) }
+        val afk = gg.rsmod.plugins.content.mechanics.afk.AfkLogout
+        // 5 minutes = 500 cycles: the notifier fires on exactly one of the checks, 30 seconds (50 cycles) before the logout.
+        val fired = (0..500 step afk.CHECK_EVERY).filter { afk.notifyNow(it + 3, 5) }
+        assertEquals(listOf(450), fired)
+        assertTrue(!afk.idleTooLong(453, 5) && afk.idleTooLong(500, 5))
+    }
 }

@@ -434,6 +434,7 @@ object AllSettings {
             59 -> player.getVarp(ControlsSettings.ACCEPT_AID_VARP) != 0
             42 -> dropWarning(player)
             171 -> player.attr[CollectionLog.POPUP] == true
+            185 -> player.attr[gg.rsmod.plugins.content.mechanics.afk.AfkLogout.NOTIFIER] == true
             311 -> player.attr[PRECISE_COMBAT_LEVEL] == true
             372 -> player.attr[ReportAbuseOsrs.PLAYER_REPORT_OPTIONS] != false
             33 -> player.attr[MUSIC_UNLOCK_MESSAGE] != false
@@ -700,6 +701,7 @@ object AllSettings {
             }
             59 -> ControlsSettings.toggleAcceptAid(player)
             42 -> player.attr[DROP_WARNING] = !dropWarning(player)
+            185 -> player.attr[gg.rsmod.plugins.content.mechanics.afk.AfkLogout.NOTIFIER] = !toggleOn(player, osrs)
             171 -> {
                 val enabled = !toggleOn(player, osrs)
                 player.attr[CollectionLog.POPUP] = enabled

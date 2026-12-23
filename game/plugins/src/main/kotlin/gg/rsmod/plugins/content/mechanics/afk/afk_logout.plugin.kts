@@ -7,10 +7,10 @@ package gg.rsmod.plugins.content.mechanics.afk
 val afkLogoutTimer = TimerKey()
 
 on_login {
-    player.timers[afkLogoutTimer] = 10
+    player.timers[afkLogoutTimer] = AfkLogout.CHECK_EVERY
 }
 
 on_timer(afkLogoutTimer) {
     AfkLogout.tick(player, world)
-    player.timers[afkLogoutTimer] = 10
+    player.timers[afkLogoutTimer] = AfkLogout.CHECK_EVERY
 }
