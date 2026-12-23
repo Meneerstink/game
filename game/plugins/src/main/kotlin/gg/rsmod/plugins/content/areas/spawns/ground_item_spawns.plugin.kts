@@ -284,7 +284,7 @@ spawn_item(item = Items.PIGEON_CAGE, amount = 1, x = 2618, z = 3325, respawnCycl
 // Region: 10292
 spawn_item(item = Items.BUCKET, amount = 1, x = 2564, z = 3332, respawnCycles = 90)
 spawn_item(item = Items.CATTLEPROD, amount = 1, x = 2604, z = 3357, respawnCycles = 90)
-spawn_item(item = Items.PICTURE, amount = 1, x = 2576, z = 3334, respawnCycles = 90)
+spawn_item(item = Items.PICTURE_1510, amount = 1, x = 2576, z = 3334, respawnCycles = 90)
 spawn_item(item = Items.SPADE, amount = 1, x = 2566, z = 3330, respawnCycles = 90)
 // ----------------------------------------------------------------------------------------
 
