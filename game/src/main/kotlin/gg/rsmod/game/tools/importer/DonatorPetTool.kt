@@ -219,8 +219,13 @@ object DonatorPetTool {
             u8(v ushr 8)
             u8(v)
         }
-        require(model in 0..0xFFFF) { "item model $model does not fit opcode 1 (u16)" }
-        u8(1); u16(model)
+        // A model id above 0xFFFF does not fit opcode 1's u16: the 78 client's wide opcode 240 (g1 target opcode + g4 id) sets it.
+        if (ModelArchive.isWide(model)) {
+            require(model <= ModelArchive.MAX_MODEL_ID) { "model $model past ${ModelArchive.MAX_MODEL_ID}" }
+            u8(ModelArchive.OBJ_WIDE_MODEL); u8(1); u16(model ushr 16); u16(model)
+        } else {
+            u8(1); u16(model)
+        }
         u8(2)
         out.write(name.toByteArray(Charsets.ISO_8859_1))
         u8(0)
@@ -296,7 +301,7 @@ object DonatorPetTool {
                 val ids = models(npc)
                 val recol = recolours(npc)
                 check(ids.isNotEmpty()) { "npc ${pet.sourceNpc} has no models" }
-                if (ids.size == 1 && recol.isEmpty() && ids[0] <= 0xFFFF) {
+                if (ids.size == 1 && recol.isEmpty()) {
                     // One model and no recolour: the item shows the npc's own model, textures and all.
                     direct[pet.key] = ids[0]
                     val m = Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, ids[0])), geometryOnly = true)
@@ -327,7 +332,7 @@ object DonatorPetTool {
             check(known.isEmpty()) { "only part of the items is in the asset map: $known" }
             val census = ModelNamespaceCensusTool.census(targets[0], targets[1], assetMap)
             check(census.physicalDivergentIds.isEmpty() && census.referencedDivergentIds.isEmpty()) { "target caches diverge" }
-            val candidates = OsrsItemImportTool.meshModelCandidates(census).filter { it <= 0xFFFF }
+            val candidates = OsrsItemImportTool.meshModelCandidates(census)
             val batch =
                 PETS.flatMap { pet ->
                     val mesh = meshes[pet.key]?.let { ImportBatchOrchestrator.ModelSource("donator_pet_mesh:${pet.key}", "model", it) }
