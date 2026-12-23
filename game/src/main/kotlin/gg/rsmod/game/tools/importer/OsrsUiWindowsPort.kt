@@ -302,6 +302,44 @@ object OsrsUiWindowsPort {
     fun smithBars(slot: Int) = smithItem(slot) + 2
     const val SMITH_END = SMITH_SLOT_FIRST + 3 * 30
 
+    // ---- 49 aluft_cooking (gnome cocktails, 490x320, [clientscript,gnome_cuisine_init] 3779; INTERFACES-OSRS-GROOTTE/63) ----
+    const val GNOME_GROUP = 49
+    const val GNOME_FRAME = 1
+    /** cuisine 3 (468x160: the 4x2 grid), cuisine_clickzone 4, ingredients 8 (325x115), confirmation 9 (80x50, op 1 "Create"). */
+    const val GNOME_CUISINE = 3
+    const val GNOME_CLICK = 4
+    const val GNOME_INGREDIENTS = 8
+    const val GNOME_CREATE = 9
+    /** The steelborder of frame 1 is 10..21 (title 11, close last). */
+    const val GNOME_TITLE = 11
+    const val GNOME_CLOSE = 21
+    const val GNOME_FIRST = 22
+    /** Create button: out layer + 9, in layer (hidden) + 9, text = 21 components. */
+    const val GNOME_CREATE_OUT = GNOME_FIRST
+    const val GNOME_CREATE_IN = GNOME_FIRST + 10
+    const val GNOME_CREATE_TEXT = GNOME_FIRST + 20
+    /** enum_2323 (struct_594..600, in the order of param 1056): the seven cocktails with their OSRS names (param 1055). */
+    val GNOME_COCKTAILS = listOf("Fruit blast", "Pineapple punch", "Wizard blizzard", "Short green guy", "Drunk dragon",
+        "Chocolate saturday", "Blurberry special")
+    const val GNOME_CELL_FIRST = GNOME_FIRST + 21
+    /** Per cocktail k ([proc,gnome_show_cuisine] 3785): item and name in cuisine 3, the click zone (op 1 Select) in 4. */
+    fun gnomeItem(k: Int) = GNOME_CELL_FIRST + 3 * k
+    fun gnomeName(k: Int) = gnomeItem(k) + 1
+    fun gnomeClick(k: Int) = gnomeItem(k) + 2
+    /** [proc,gnome_show_ingredients] 3787: the chosen name (left) and "Level n" (right), then five ingredient slots. */
+    const val GNOME_CHOSEN_NAME = GNOME_CELL_FIRST + 3 * 7
+    const val GNOME_CHOSEN_LEVEL = GNOME_CHOSEN_NAME + 1
+    const val GNOME_SLOT_FIRST = GNOME_CHOSEN_LEVEL + 1
+    /** Ingredient slot i ([proc,gnome_create_ingredient] 3788): a layer 63x115 (the server moves it), item, "have/need", name. */
+    fun gnomeSlot(i: Int) = GNOME_SLOT_FIRST + 4 * i
+    fun gnomeSlotItem(i: Int) = gnomeSlot(i) + 1
+    fun gnomeSlotCount(i: Int) = gnomeSlot(i) + 2
+    fun gnomeSlotName(i: Int) = gnomeSlot(i) + 3
+    const val GNOME_END = GNOME_SLOT_FIRST + 4 * 5
+    /** Slot width = width of the black rectangle 49:6 (318) / 5; x of slot i with n ingredients = 63 i + 63 / 2 * (5 - n). */
+    const val GNOME_SLOT_W = 63
+    fun gnomeSlotX(i: Int, n: Int) = GNOME_SLOT_W * i + GNOME_SLOT_W / 2 * (5 - n)
+
     // ---- 240 xpreward (genie lamp, 508x314, [clientscript,xpreward_init] 3804 + [proc,xpreward_update]; INTERFACES-OSRS-GROOTTE/20) ----
     const val LAMP_GROUP = 240
     const val LAMP_TITLE = 26
@@ -1136,6 +1174,66 @@ object OsrsUiWindowsPort {
                     "(hidden), 9, text = 21 each), slots $SMITH_SLOT_FIRST..${next - 1} (per OSRS slot 9+i: item, name, bars) | close $SMITH_CLOSE"
                 reports += "312 last-made highlight rectangle (%smithing_item_lasttype), name text shadow off for a too-low level (server " +
                     "colours it black, the shadow stays), button hover and op key space not rebuilt"
+            }
+            GNOME_GROUP -> {
+                // aluft_cooking: [clientscript,gnome_cuisine_init] 3779 draws the steelborder (the port tool: title "Gnome Cocktails",
+                // [proc,gnome_cuisine_title] type 0) and the Create button ([proc,v2_stone_button_filled] + p12 0xff981f; the pressed
+                // look of gnome_cuisine_confirmation_in is built hidden). [proc,gnome_show_cuisine] 3785: a 4-column grid of cells
+                // 117x80 (468/4 x 160/2) - object 38x38 at (cell + 117/2 - 19, 5), name p12 117x32 at (0, 48) green 0x00ff00 with
+                // everything in the inventory / 0x9f9f9f, and in the click zone a rectangle (cell + 3, 111x74) op 1 "Select <name>".
+                // [proc,gnome_show_ingredients] 3787 + [proc,gnome_create_ingredient] 3788: name at (10,5) left, "Level n" at (10,5)
+                // right, per ingredient an object 36x32 at (slot + 63/2 - 18, 26), "have/need" 63x16 at y 63 and its name 63x32 at
+                // y 79 (0xff981f, top). The 667 client cannot run these: all parts are static and the server sets object, text,
+                // colour and the slot position (the row is centred on the number of ingredients).
+                check(next == GNOME_FIRST) { "49 first appended component $next, expected $GNOME_FIRST" }
+                fun stone(p: Int, back: Int, t: IntArray) {
+                    fun s(sw: Int, sh: Int, wm: Int, hm: Int, xm: Int, ym: Int, sprite: Int) {
+                        sprites += sprite
+                        add(C(next++, 5, 0, 0, sw, sh, p, wm, hm, xm, ym, false, sprite = sprite, tiling = true))
+                    }
+                    s(2, 2, 1, 1, 1, 1, back)
+                    s(9, 9, 0, 0, 0, 0, t[0]); s(9, 9, 0, 0, 2, 0, t[1]); s(9, 9, 0, 0, 0, 2, t[2]); s(9, 9, 0, 0, 2, 2, t[3])
+                    s(9, 18, 0, 1, 0, 1, t[4]); s(18, 9, 1, 0, 1, 0, t[5]); s(9, 18, 0, 1, 2, 1, t[6]); s(18, 9, 1, 0, 1, 2, t[7])
+                }
+                for ((hidden, back, tiles) in listOf(Triple(false, TRADEBACKING_LIGHT, STONE_OUT), Triple(true, TRADEBACKING_DARK, STONE_IN))) {
+                    stone(add(C(next++, 0, 0, 0, 0, 0, GNOME_CREATE, 1, 1, 1, 1, hidden)), back, tiles)
+                }
+                add(C(next++, 4, 0, 0, 0, 0, GNOME_CREATE, 1, 1, 1, 1, false, font = font(495), text = "Create", alignX = 1, alignY = 1,
+                    shadow = true, colour = 0xff981f))
+                check(next == GNOME_CELL_FIRST) { "49 cells start at $next, expected $GNOME_CELL_FIRST" }
+                val cellW = list.first { it.id == GNOME_CLICK }.w / 4
+                val cellH = list.first { it.id == GNOME_CLICK }.h / 2
+                GNOME_COCKTAILS.forEachIndexed { k, name ->
+                    val x = cellW * (k % 4)
+                    val y = cellH * (k / 4)
+                    // the 667 item sprite is 36x32: centred in the 38x38 object box of OSRS
+                    add(C(next++, 5, x + cellW / 2 - 19 + 1, y + 5 + 3, 36, 32, GNOME_CUISINE, 0, 0, 0, 0, false, outline = 1,
+                        graphicShadow = 0x333333))
+                    add(C(next++, 4, x, y + 48, cellW, 32, GNOME_CUISINE, 0, 0, 0, 0, false, font = font(495), text = name, alignX = 1,
+                        alignY = 1, shadow = true, colour = 0x9f9f9f))
+                    add(C(next++, 0, x + 3, y + 3, cellW - 6, cellH - 6, GNOME_CLICK, 0, 0, 0, 0, false, ops = listOf("Select"),
+                        opBase = "<col=ff9040>$name</col>"))
+                }
+                check(next == GNOME_CHOSEN_NAME) { "49 ingredient texts start at $next, expected $GNOME_CHOSEN_NAME" }
+                add(C(next++, 4, 10, 5, 200, 16, GNOME_INGREDIENTS, 0, 0, 0, 0, false, font = font(495), alignX = 0, alignY = 1, shadow = true,
+                    colour = 0xff981f))
+                add(C(next++, 4, 10, 5, 100, 16, GNOME_INGREDIENTS, 0, 0, 2, 0, false, font = font(495), alignX = 2, alignY = 1, shadow = true,
+                    colour = 0x9f9f9f))
+                for (i in 0 until 5) {
+                    val slot = add(C(next++, 0, GNOME_SLOT_W * i, 0, GNOME_SLOT_W, 115, GNOME_INGREDIENTS, 0, 0, 0, 0, true))
+                    add(C(next++, 5, GNOME_SLOT_W / 2 - 36 / 2, 26, 36, 32, slot, 0, 0, 0, 0, false, outline = 1, graphicShadow = 0x333333))
+                    add(C(next++, 4, 0, 31 + 32, GNOME_SLOT_W, 16, slot, 0, 0, 0, 0, false, font = font(495), alignX = 1, alignY = 1,
+                        shadow = true, colour = 0x9f9f9f))
+                    add(C(next++, 4, 0, 47 + 32, GNOME_SLOT_W, 32, slot, 0, 0, 0, 0, false, font = font(495), alignX = 1, alignY = 0,
+                        shadow = true, colour = 0xff981f))
+                }
+                check(next == GNOME_END) { "49 ends at $next, expected $GNOME_END" }
+                extras += "gnome cocktails: create button $GNOME_CREATE (out $GNOME_CREATE_OUT, in $GNOME_CREATE_IN hidden, text " +
+                    "$GNOME_CREATE_TEXT) | cells $GNOME_CELL_FIRST..${GNOME_CHOSEN_NAME - 1} (per cocktail: item, name, click zone) | " +
+                    "chosen name $GNOME_CHOSEN_NAME, level $GNOME_CHOSEN_LEVEL | slots $GNOME_SLOT_FIRST..${next - 1} (per ingredient: " +
+                    "layer, item, have/need, name) | close $GNOME_CLOSE"
+                reports += "49 only the cocktails (aluft_cooking_type 0); the name hover (cc_colour_swapper white) and the Create hover " +
+                    "(the server swaps the pressed look on click) are not rebuilt; objects are 36x32 item sprites, not 38x38 models"
             }
             LAMP_GROUP -> {
                 // xpreward: [proc,xpreward_update] per slot cc_deleteall + options_button_on (chosen) / _off (9-slice buttontile red /
