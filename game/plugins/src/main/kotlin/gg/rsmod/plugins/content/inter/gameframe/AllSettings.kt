@@ -28,6 +28,9 @@ object AllSettings {
     private const val IFACE = AllSettingsData.INTERFACE_ID
     private const val OP1 = 0x2
 
+    /** Clientscript 1189 (component 0, hidden 1): only IF_SETHIDE. */
+    const val HIDE_SCRIPT = 1189
+
     /** OSRS %settings_category: the category shown when the window opens (kept with the account). */
     private val CATEGORY = AttributeKey<Int>(persistenceKey = "allsettings_category")
 
@@ -205,6 +208,14 @@ object AllSettings {
         player.runClientScript(
             D.WHEEL_BOX_SCRIPT, if (toggle) 1 else 0, packed(slot(13).holder + D.TOGGLE_BOX), D.toggleSprite(false, false), D.toggleSprite(true, false),
         )
+    }
+
+    /**
+     * Hides / shows a component before the next clientscript runs. The client queues IF_SETHIDE until the end of its cycle but runs a
+     * clientscript at once, so a script that measures (LAYOUT_SCRIPT) would still see the old state after setComponentHidden.
+     */
+    private fun hideNow(player: Player, component: Int, hidden: Boolean) {
+        player.runClientScript(HIDE_SCRIPT, packed(component), if (hidden) 1 else 0)
     }
 
     /** Stacks the shown rows of [category] (OSRS re-populate) and resets the scrollbar. */
@@ -606,7 +617,7 @@ object AllSettings {
             }
         }
         flush()
-        D.SLOTS.distinctBy { it.holder }.forEach { player.setComponentHidden(IFACE, it.holder, it.holder in hidden) }
+        D.SLOTS.distinctBy { it.holder }.forEach { hideNow(player, it.holder, it.holder in hidden) }
     }
 
     fun clickNotYet(player: Player) {
