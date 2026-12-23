@@ -83,14 +83,29 @@ val guard =
         }
     }
 
-table.register(guard, *allIds)
+// The Tower guard has its own OSRS loot: data/cfg/npcs/drop-tables.json, rolled by bulk_npc_drop_tables; only the charms are added here.
+val guardLootIds = allIds.filter { it != Npcs.TOWER_GUARD }.toIntArray()
+table.register(guard, *guardLootIds)
+
+val towerGuardCharms =
+    DropTableFactory.build {
+        table("Charms") {
+            total(1000)
+            obj(Items.GOLD_CHARM, quantity = 1, slots = 70)
+            obj(Items.GREEN_CHARM, quantity = 1, slots = 9)
+            obj(Items.CRIMSON_CHARM, quantity = 1, slots = 5)
+            obj(Items.BLUE_CHARM, quantity = 1, slots = 2)
+            nothing(slots = 914)
+        }
+    }
+table.registerExtras(towerGuardCharms, Npcs.TOWER_GUARD)
 
 on_npc_pre_death(*allIds) {
     val p = npc.killer() ?: return@on_npc_pre_death
     if (!gg.rsmod.plugins.content.combat.audio.NpcCombatAudio.hasDeathSound(npc.id)) p.playSound(Sfx.HUMAN_DEATH)
 }
 
-on_npc_death(*allIds) {
+on_npc_death(*guardLootIds) {
     table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
 }
 

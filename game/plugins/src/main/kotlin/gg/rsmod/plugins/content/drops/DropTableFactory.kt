@@ -56,6 +56,34 @@ object DropTableFactory {
         ids.forEach { tables[type]!![it] = table }
     }
 
+    /**
+     * Tables that only exist here (charms) on top of a data-sourced table: a script gives the extras, `drop-tables.json` the loot.
+     * The bulk drop plugin adds them to the npc's table, so a script never needs an own copy of the OSRS loot for its charms.
+     */
+    private val extras = HashMap<Int, DropTableBuilder.() -> Unit>()
+
+    fun registerExtras(
+        table: DropTableBuilder.() -> Unit,
+        vararg ids: Int,
+    ) {
+        ids.forEach { extras[it] = table }
+    }
+
+    /** [loot] with the extras of npc [id], or [loot] itself without extras. */
+    fun withExtras(
+        id: Int,
+        loot: DropTableBuilder.() -> Unit,
+    ): DropTableBuilder.() -> Unit {
+        val extra = extras[id] ?: return loot
+        return build {
+            loot(this)
+            extra(this)
+        }
+    }
+
+    /** Npcs whose script only gives extras: every one of them needs a data-sourced table. */
+    fun extraIds(): Set<Int> = extras.keys.toSet()
+
     /** Every registered table id of [type] (the debug toolkit's `sweep drops` rolls each one). */
     fun tableIds(type: DropTableType = DropTableType.KILL): Set<Int> = tables[type]!!.keys.toSet() +
         if (type == DropTableType.KILL) gg.rsmod.plugins.content.scrolls.ClueNpcSources.npcIds else emptySet()

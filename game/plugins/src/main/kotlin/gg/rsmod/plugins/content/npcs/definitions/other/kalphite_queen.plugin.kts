@@ -50,9 +50,7 @@ private val RESPAWN_TIMER =
 val table = DropTableFactory
 val drops =
     table.build {
-        guaranteed {
-            obj(Items.BIG_BONES)
-        }
+        // No guaranteed drop: the OSRS Wiki lists no bones for the Kalphite Queen
 
         // Consumables (OSRS Wiki: 1/9 each). DROPS-OSRS-DIFF-REST2 (18-12): Dark crab, Super combat potion(2) and Superantipoison(2)
         // are in the cache now (23882, 23163, 183) - the table was total(6), which made every other consumable 1/6.

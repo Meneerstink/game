@@ -29,10 +29,11 @@ on_world_init_late {
         if (DropTableFactory.hasTable(npc)) {
             handWritten++
         } else {
-            DropTableFactory.register(table, npc)
+            DropTableFactory.register(DropTableFactory.withExtras(npc, table), npc)
             bulkDropIds += npc
         }
     }
+    (DropTableFactory.extraIds() - bulkDropIds).forEach { logger.warn("Npc {} has extra drops but no row in drop-tables.json: it drops nothing.", it) }
     logger.info(
         "Bulk npc drop tables: registered {} tables ({} ids kept their hand-written table; {} rows for unknown npcs " +
             "skipped, {} unknown item refs and {} un-notable item refs dropped).",
