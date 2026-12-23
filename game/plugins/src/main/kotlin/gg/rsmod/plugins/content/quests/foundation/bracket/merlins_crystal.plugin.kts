@@ -46,6 +46,8 @@ on_logout {
 
 on_obj_option(Objs.CHAOS_ALTAR, "Check") { MerlinsCrystal.checkAltar(player) }
 can_drop_item(Items.BAT_BONES) { MerlinsCrystal.dropBonesNormally(player) }
+// The cache only gives the spirit "Attack" as second option: that click talks to him (same approach as Achietties in quest_foundation).
+world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, Npcs.THRANTAX_THE_MIGHTY)?.let { it.options = arrayOf(null, "Talk-to", null, null, null) }
 on_npc_option(Npcs.THRANTAX_THE_MIGHTY, "Talk-to") {
     player.queue { MerlinsCrystal.run { reciteWords() } }
 }
