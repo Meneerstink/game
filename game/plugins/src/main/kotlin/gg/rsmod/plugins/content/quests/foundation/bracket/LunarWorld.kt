@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
@@ -105,6 +106,7 @@ object LunarWorld {
 
     // ------------------------------------------------------------------------------------------- ships
 
+    /** Opens a main-screen window and waits: only in a WEAK task or a conversation, a STANDARD task is paused by its own fade (N49). */
     private suspend fun QueueTask.fadeTo(tile: Tile, arrived: () -> Unit = {}) {
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
@@ -118,7 +120,7 @@ object LunarWorld {
     /** An ordinary crossing, picked in a conversation: behind the Deadman 7-second transport rule. */
     fun ferry(player: Player, route: Route) =
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-            player.lockingQueue(lockState = LockState.FULL) { fadeTo(route.landing) }
+            player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) { fadeTo(route.landing) }
         }
 
     /** Inside a conversation: nothing else may move the player, and a broken off scene unlocks him. */
