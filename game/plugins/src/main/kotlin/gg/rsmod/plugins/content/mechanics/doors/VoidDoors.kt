@@ -52,6 +52,17 @@ object VoidDoors {
         return (name.contains("door", true) && !name.contains("trap", true)) || name.contains("gate", true)
     }
 
+    fun isTrapdoor(def: ObjectDef?): Boolean = def?.name?.replace(" ", "")?.contains("trapdoor", true) == true
+
+    /** A trapdoor is no wall object and has no hinge: the other half of its pair replaces it on the same tile. Null for anything else. */
+    fun hatch(
+        id: Int,
+        def: ObjectDef?,
+        open: Boolean,
+        closedToOpened: Map<Int, Int>,
+        openedToClosed: Map<Int, Int>,
+    ): Int? = if (isTrapdoor(def)) (if (open) closedToOpened else openedToClosed)[id] else null
+
     fun isGate(def: ObjectDef?): Boolean = def?.name?.contains("gate", true) == true
 
     /**

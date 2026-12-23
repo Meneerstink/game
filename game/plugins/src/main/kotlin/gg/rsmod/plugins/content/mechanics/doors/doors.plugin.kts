@@ -170,9 +170,7 @@ fun bind_void_sourced_doors() {
         if (!is_wall_object(obj)) {
             // A trapdoor lies on the floor and opens on its own tile. The click did nothing: nobody could leave the upper floor of
             // Peer the Seer's house (4174 -> 4173, The Fremennik Trials), and the other trapdoors of this list stayed shut as well.
-            val hatch = world.definitions.getNullable(ObjectDef::class.java, obj.id)?.name?.lowercase() ?: ""
-            val next = (if (open) closedToOpened else openedToClosed)[obj.id]
-            if (next == null || !(hatch.contains("trapdoor") || hatch.contains("trap door"))) return
+            val next = VoidDoors.hatch(obj.id, world.definitions.getNullable(ObjectDef::class.java, obj.id), open, closedToOpened, openedToClosed) ?: return
             world.remove(obj)
             world.spawn(DynamicObject(id = next, type = obj.type, rot = obj.rot, tile = obj.tile))
             player.playSound(if (open) Sfx.DOOR_OPEN else Sfx.DOOR_CLOSE)
