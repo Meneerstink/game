@@ -41,7 +41,13 @@ object LunarDream {
 
     val BEING = Npcs.ETHEREAL_MAN
     val BEINGS = setOf(Npcs.ETHEREAL_MAN, Npcs.ETHEREAL_LADY)
+    /** The Mimic's own npc has no options or name: every player sees one of [MIMIC_FORMS] (varbit [MIMIC_LOOK]), and those are clicked. */
     const val MIMIC = 4508
+    private const val MIMIC_LOOK = 8241
+    val MIMIC_FORMS = listOf(Npcs.ETHEREAL_MIMIC, Npcs.ETHEREAL_MIMIC_135)
+
+    fun mimicHead(player: Player) = MIMIC_FORMS[player.getVarbit(MIMIC_LOOK).coerceIn(0, 1)]
+
     private val MES = setOf(Npcs.ME, Npcs.ME_4510)
     private val SPAWNS =
         mapOf(

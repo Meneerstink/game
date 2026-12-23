@@ -551,7 +551,12 @@ object LunarTalk : QuestTranscript.Hooks {
             if (talkingTo(player) == Npcs.RIMAE_SIRSALIS) it.replace("[number]", tanCost(player).toString()) else it
         }
 
-    override fun speaker(player: Player, speaker: String): Int? = if (speaker == "Parrot") Npcs.PARROT_4535 else null
+    override fun speaker(player: Player, speaker: String): Int? =
+        when (speaker) {
+            "Parrot" -> Npcs.PARROT_4535
+            "Ethereal Mimic" -> LunarDream.mimicHead(player)
+            else -> null
+        }
 
     /** The lines after which the Lady Zay sails round the island. */
     private val CIRCLE_LINES =

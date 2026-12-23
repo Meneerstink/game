@@ -4,6 +4,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
@@ -35,6 +36,7 @@ class LunarDiplomacyTests {
         // Every varbit gets a varp of its own: only the values matter here.
         private val definitions = mockk<DefinitionSet>().also {
             every { it.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+            every { it.get(NpcDef::class.java, any()) } answers { NpcDef(secondArg()) }
             every { it.get(VarbitDef::class.java, any()) } answers { VarbitDef(secondArg()).apply { varp = secondArg(); startBit = 0; endBit = 15 } }
         }
         val inventory = ItemContainer(definitions, INVENTORY_KEY)

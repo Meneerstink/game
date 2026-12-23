@@ -37,7 +37,10 @@ spawn_npc(npc = Npcs.PAULINE_POLARIS, x = 2073, z = 3921, height = 0, walkRadius
 // Everyone in the quest who has no Talk-to of his own elsewhere (Lokar 406, Brundt and the Oneiromancer do; those call FoundationQuests.talk).
 val lunarFolk =
     listOf(Npcs.LOKAR_SEARUNNER_4537, Npcs.BIRDSEYE_JACK, Npcs.BABA_YAGA, Npcs.PAULINE_POLARIS, Npcs.METEORA, Npcs.SELENE, Npcs.RIMAE_SIRSALIS) +
-        LunarTalk.BENTLEYS + LunarTalk.CREW_NAMES.keys + LunarDream.SPEAKERS
+        LunarTalk.BENTLEYS + LunarTalk.CREW_NAMES.keys + LunarDream.SPEAKERS - LunarDream.MIMIC
+for (form in LunarDream.MIMIC_FORMS) {
+    on_npc_option(npc = form, option = "talk-to") { player.queue { FoundationQuests.talk(this, LunarDream.MIMIC) } }
+}
 for (id in lunarFolk) {
     on_npc_option(npc = id, option = "talk-to") {
         player.queue {

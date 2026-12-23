@@ -41,7 +41,11 @@ class QuestTranscript(private val file: String) {
         fun speaker(player: Player, speaker: String): Int? = null
     }
 
-    private val root: JsonObject by lazy { File(PATH, file).reader(Charsets.UTF_8).use { JsonParser().parse(it).asJsonObject } }
+    private val root: JsonObject by lazy {
+        // The tests run from game/plugins.
+        val source = File(PATH, file).takeIf { it.isFile } ?: File("../../$PATH", file)
+        source.reader(Charsets.UTF_8).use { JsonParser().parse(it).asJsonObject }
+    }
 
     val variants: Set<String> get() = root.getAsJsonObject("variants").keySet()
 
