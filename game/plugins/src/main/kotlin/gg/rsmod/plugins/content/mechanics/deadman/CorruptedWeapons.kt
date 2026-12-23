@@ -76,11 +76,18 @@ object CorruptedWeapons {
      * [gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons]: plain, holy, sanguine). Same OSRS rules for all: 3 hits on a large
      * target / the arc, 1 charge per hit swing, 300 blood runes per 100 charges, max 20,000.
      */
-    val SCYTHE_PAIRS: Map<Int, Int> by lazy {
+    val SCYTHE_PAIRS: Map<Int, Int> get() {
+        val charged = ItemId.SCYTHE.local
+        val empty = ItemId.SCYTHE_EMPTY.local
+        val known = scythePairs
+        // Follows Dmm2Ids: a first call before (or with other) installed ids must not freeze the corrupted scythe out of the map.
+        if (known != null && known.first == charged && known.second == empty) return known.third
         val map = LinkedHashMap(gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.SCYTHE_UNCHARGED_FOR)
-        ItemId.SCYTHE.local?.let { charged -> ItemId.SCYTHE_EMPTY.local?.let { map[charged] = it } }
-        map
+        if (charged != null && empty != null) map[charged] = empty
+        scythePairs = Triple(charged, empty, map)
+        return map
     }
+    @Volatile private var scythePairs: Triple<Int?, Int?, Map<Int, Int>>? = null
     fun isChargedScythe(id: Int?): Boolean = id != null && id in SCYTHE_PAIRS.keys
     fun isUnchargedScythe(id: Int?): Boolean = id != null && id in SCYTHE_PAIRS.values
     /** The uncharged item of a charged scythe (null for anything else). */
