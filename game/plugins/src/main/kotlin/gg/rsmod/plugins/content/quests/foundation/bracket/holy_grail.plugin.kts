@@ -8,13 +8,12 @@ import gg.rsmod.plugins.content.combat.*
 import gg.rsmod.plugins.content.combat.strategy.MeleeCombatStrategy
 import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 
-for (id in listOf(Npcs.MERLIN, Npcs.HIGH_PRIEST, Npcs.FISHERMAN, Npcs.THE_FISHER_KING, Npcs.SIR_PERCIVAL)) {
+// Merlin and the High Priest already have their Talk-to in quest_foundation.plugin.kts (NPC_POSTS, BracketQuests.NPCS).
+for (id in listOf(Npcs.FISHERMAN, Npcs.THE_FISHER_KING, Npcs.SIR_PERCIVAL)) {
     on_npc_option(id, "Talk-to") {
         player.queue {
             if (!FoundationQuests.talk(this, id)) {
                 when (id) {
-                    Npcs.MERLIN -> chatNpc("There is much to learn about magic here.")
-                    Npcs.HIGH_PRIEST -> chatNpc("Welcome to the chapel of Entrana.")
                     Npcs.FISHERMAN -> chatNpc("The river has been quiet today.")
                     Npcs.THE_FISHER_KING -> chatNpc("My castle is open to travellers.")
                     else -> chatNpc("Good day to you.")
