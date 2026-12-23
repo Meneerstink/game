@@ -111,7 +111,11 @@ for (challenge in LunarDream.Challenge.values()) on_obj_option(obj = challenge.p
 on_obj_option(obj = Objs.HURDLE_16600, option = "Jump-over") { LunarDream.hurdle(player, player.getInteractingGameObj()) }
 for (digit in 0..9) on_obj_option(obj = Objs.ZERO + digit, option = "Press") { LunarDream.press(player, digit) }
 for (die in Objs.DICE..Objs.DICE_16848) on_obj_option(obj = die, option = "Roll") { LunarDream.roll(player, player.getInteractingGameObj()) }
-for (puff in listOf(Objs.DREAM_PUFF, Objs.PLATFORM_EDGE)) on_obj_option(obj = puff, option = "Jump-to") { LunarDream.jump(player, player.getInteractingGameObj()) }
+// The puffs hang in the air: no route leads to them, so a click within one jump counts as arrived (LunarDream.jump checks the tile).
+for (puff in listOf(Objs.DREAM_PUFF, Objs.PLATFORM_EDGE)) {
+    world.plugins.setObjApproachDistance(puff, 3)
+    on_obj_option(obj = puff, option = "Jump-to") { LunarDream.jump(player, player.getInteractingGameObj()) }
+}
 on_obj_option(obj = Objs.DREAM_TREE, option = "Chop") { LunarDream.chop(player, player.getInteractingGameObj()) }
 // The log piles (15585 his, 15586 the player's) grow with the varbits; the option is on the ten forms, not on the pile itself.
 for (pile in 16585..16594) on_obj_option(obj = pile, option = "Deposit") { LunarDream.deposit(player, player.getInteractingGameObj()) }
