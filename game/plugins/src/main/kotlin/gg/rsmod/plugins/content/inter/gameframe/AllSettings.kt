@@ -33,6 +33,9 @@ object AllSettings {
     private const val IFACE = AllSettingsData.INTERFACE_ID
     private const val OP1 = 0x2
 
+    /** Clientscript 1189 (component 0, hidden 1): only IF_SETHIDE. */
+    const val HIDE_SCRIPT = 1189
+
     /** OSRS %settings_category: the category shown when the window opens (kept with the account). */
     private val CATEGORY = AttributeKey<Int>(persistenceKey = "allsettings_category")
 
@@ -254,7 +257,7 @@ object AllSettings {
             drawTab(player, 0, false)
             drawTab(player, category, true)
         }
-        D.CATEGORIES.indices.forEach { player.setComponentHidden(IFACE, D.categoryLayer(it), it != category) }
+        D.CATEGORIES.indices.forEach { hideNow(player, D.categoryLayer(it), it != category) }
         render(player)
         if (player.attr[LESS_INFO] == true) applyInfoMode(player)
         if (player.attr[HIDE_LOCKED] == true) hideLockedText(player)
@@ -282,6 +285,14 @@ object AllSettings {
     }
 
     /**
+     * Hides / shows a component before the next clientscript runs. The client queues IF_SETHIDE until the end of its cycle but runs a
+     * clientscript at once, so a script that measures (LAYOUT_SCRIPT) would still see the old state after setComponentHidden.
+     */
+    private fun hideNow(player: Player, component: Int, hidden: Boolean) {
+        player.runClientScript(HIDE_SCRIPT, packed(component), if (hidden) 1 else 0)
+    }
+
+    /**
      * Shows the rows of the chosen category - or, on the search page, every row that matches the term under its category's headers -
      * and stacks them again (OSRS re-populate), scrolled to the top.
      */
@@ -290,11 +301,11 @@ object AllSettings {
         val term = player.attr[SEARCH]
         val hidden = hiddenRows(player.attr[HIDE_LOCKED] == true, term)
         val before = player.attr[HIDDEN_ROWS] ?: emptySet()
-        (hidden - before).forEach { player.setComponentHidden(IFACE, it, true) }
-        (before - hidden).forEach { player.setComponentHidden(IFACE, it, false) }
+        (hidden - before).forEach { hideNow(player, it, true) }
+        (before - hidden).forEach { hideNow(player, it, false) }
         player.attr[HIDDEN_ROWS] = hidden
         val shown = if (term == null) listOf(player.attr[CATEGORY] ?: 0) else foundCategories(hidden)
-        D.CATEGORIES.indices.forEach { player.setComponentHidden(IFACE, D.categoryLayer(it), it !in shown) }
+        D.CATEGORIES.indices.forEach { hideNow(player, D.categoryLayer(it), it !in shown) }
         val note = if (term == null) null else if (term.isBlank()) SEARCH_HELP else if (shown.isEmpty()) SEARCH_NOTHING else null
         player.setComponentHidden(IFACE, D.SEARCH_NOTE, note == null)
         if (note != null) player.setComponentText(IFACE, D.SEARCH_NOTE, note)

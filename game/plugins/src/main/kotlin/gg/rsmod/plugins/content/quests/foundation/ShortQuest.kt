@@ -151,6 +151,9 @@ abstract class ShortQuest(
      */
     open fun helperStep(player: Player, stage: Int): QuestStep? = steps.getOrNull(stage - 1)
 
+    /** A conversation that changes quest-specific progress within the current numbered step. */
+    open fun extraDialogue(player: Player, stage: Int, npc: Int): (suspend QueueTask.() -> Unit)? = null
+
     open fun matchesNpc(expected: Int, actual: Int): Boolean = expected == actual
 
     /**

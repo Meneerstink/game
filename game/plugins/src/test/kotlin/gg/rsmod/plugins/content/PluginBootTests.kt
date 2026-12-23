@@ -51,7 +51,8 @@ class PluginBootTests {
             } catch (e: Throwable) {
                 val cause = if (e is InvocationTargetException) e.targetException else e
                 val chain = generateSequence(cause) { it.cause }.mapNotNull { it.message }.joinToString(" <- ")
-                if ("already bound" in chain) {
+                // A binding on an option the cache does not have stops the real boot too (KotlinPlugin.missingOption).
+                if ("already bound" in chain || "not found for" in chain) {
                     duplicates += "$name: $chain"
                 } else {
                     otherFailures++

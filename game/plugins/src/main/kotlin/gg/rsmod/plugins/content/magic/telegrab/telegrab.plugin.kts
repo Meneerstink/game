@@ -15,7 +15,7 @@ on_spell_on_ground_item(fromInterface = 192, fromComponent = 44) {
     val groundItem = player.getInteractingGroundItem()
     val spellData = MagicSpells.getMetadata(SpellbookData.TELEKINETIC_GRAB.uniqueId) ?: return@on_spell_on_ground_item
 
-    if (!player.world.plugins.canPickupGroundItem(player, groundItem.item)) {
+    if (!player.world.plugins.canPickupGroundItem(player, groundItem.item, telekinetic = true)) {
         return@on_spell_on_ground_item
     }
 
@@ -69,7 +69,7 @@ on_spell_on_ground_item(fromInterface = 192, fromComponent = 44) {
             player.playSound(Sfx.TELEGRAB_HIT)
 
             // Recheck after travel: another pickup may now own this clue/tier.
-            if (!world.plugins.canPickupGroundItem(player, groundItem.item)) return@lockingQueue
+            if (!world.plugins.canPickupGroundItem(player, groundItem.item, telekinetic = true)) return@lockingQueue
             val amount = world.plugins.groundItemPickupAmount(player, groundItem.item, groundItem.amount)
             if (amount == 0) return@lockingQueue
             val added = player.inventory.add(groundItem.asItem(amount), assureFullInsertion = true)

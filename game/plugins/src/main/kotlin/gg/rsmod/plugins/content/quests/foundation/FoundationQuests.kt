@@ -1682,6 +1682,12 @@ object FoundationQuests {
                 }
                 continue
             }
+            val extra = quest.extraDialogue(player, stage, npc)
+            if (extra != null) {
+                actions += Action("${quest.name}.", extra)
+                direct = true
+                continue
+            }
             val step = quest.steps.getOrNull(stage - 1) ?: continue
             if (quest.matchesNpc(step.npc, npc)) {
                 actions += Action("${quest.name}.") { runStep(this, quest, stage) }

@@ -29,7 +29,7 @@ import kotlin.math.sqrt
 
 /**
  * N522 bundle 3b: the OSRS revenants of the OSRS Revenant Caves (imported as their own npcs, OsrsNpcImportTool batch rev-caves, so
- * their OSRS drop table does not touch the rev-667 revenants elsewhere in the Wilderness, which keep their 2011 table).
+ * the matching rev-667 revenant species also use this drop table).
  *
  * Stats: OSRS Wiki infobox per revenant (2026-11-02). Spawns: the wiki LocLines (mapID 26, plane 0). Fight - OSRS Wiki "Revenants":
  * all three styles, "favour the style you are weakest against", heal below 50%, the magic attack also hits up to 10 more players
@@ -151,6 +151,7 @@ object RevenantCaveRevenants {
         DropTableFactory.build {
             main {
                 total(22)
+                // The six ancient artefacts are our Deadman emblems (owner decision N522), by rank; the 667 revenants share this table.
                 obj(emblem(1), slots = 1) // ancient emblem 1/22 skulled
                 obj(emblem(2), slots = 4) // ancient totem
                 obj(emblem(3), slots = 2) // ancient statuette
@@ -168,7 +169,6 @@ object RevenantCaveRevenants {
         DropTableFactory.build {
             main {
                 total(40)
-                // The six ancient artefacts are our Deadman emblems (owner decision N522), by rank.
                 obj(emblem(1), slots = 6) // ancient emblem 6/40
                 obj(emblem(2), slots = 4) // ancient totem 4/40
                 obj(emblem(3), slots = 2) // ancient statuette 2/40
@@ -284,6 +284,13 @@ object RevenantCaveRevenants {
 
     /** One even ether amount 2 .. [maxEther] (the wiki note), uniformly - the same roll as the table's step-2 line. */
     fun rollEther(cb: Int): Int = 2 + 2 * (0..(maxEther(cb) - 2) / 2).random()
+
+    fun dropLoot(npc: Npc, killer: Player, combatLevel: Int) {
+        DropTableFactory.getDrop(npc.world, killer, npc.id, npc.tile)
+        if (RevenantGear.absorbsEther(killer)) {
+            RevenantGear.absorbEther(killer, rollEther(combatLevel), npc.tile)
+        }
+    }
 
     // ------------------------------------------------------------------ fight
 

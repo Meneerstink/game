@@ -184,10 +184,10 @@ class OsrsItemsAuditTests {
         val variant = Regex("""^(.*?)\s*\((p\+\+|p\+|p|or|l|kp)\)$""")
         // Merge 2026-09-25: a base name shared by a 667 item and an OSRS import (e.g. "Steel javelin": the 667 thrown
         // javelin needs Ranged, the OSRS ballista javelin needs nothing - OsrsBallistaImportTests) is ambiguous and not
-        // checked, and the Occult necklace (or) keeps no requirement (OSRS cache params, OsrsPilotImportTests).
-        val noRequirement = setOf(Items.OCCULT_NECKLACE_OR)
+        // checked. 2026-12-23: the Occult necklace (or) follows its base too; the OSRS cache leaves the wield params out
+        // for many items that do have a requirement (e.g. Green d'hide body (g)), so a missing param proves nothing.
         val offenders =
-            items.filter { it.equipped && it.id !in noRequirement }.mapNotNull { item ->
+            items.filter { it.equipped }.mapNotNull { item ->
                 val base = variant.matchEntire(item.name)?.groupValues?.get(1) ?: return@mapNotNull null
                 val baseReqs = byName[base].orEmpty().map { it.reqs }.toSet()
                 val required = baseReqs.singleOrNull() ?: return@mapNotNull null
