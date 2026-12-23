@@ -725,11 +725,11 @@ enum class PickpocketTarget(
         damage = 50..50,
         stunnedTicks = 10,
     ),
-    // PROJECT48 O02 (OSRS Wiki "'Black-eye'", "'Gummy'", "'No fingers'", run 4): the Tower of Life builders - level 1, 8 xp, always a
+    // OSRS Wiki (Black-eye, Gummy, No fingers, The Guns): the Tower of Life builders - level 1, 8 xp, always a
     // triangle sandwich; success 180/255 at level 1 to 240/255 at 99 (wiki success chart, Jagex data). No stun/damage on the wiki:
     // the ordinary man's values. The quest-only builder's boots ('No fingers') wait for Tower of Life itself.
     TowerOfLifeBuilder(
-        objectIds = listOf(Npcs.BLACKEYE, Npcs.NO_FINGERS, Npcs.GUMMY),
+        objectIds = listOf(Npcs.BLACKEYE, Npcs.NO_FINGERS, Npcs.GUMMY, Npcs.THE_GUNS),
         level = 1,
         minChance = 180,
         maxChance = 240,

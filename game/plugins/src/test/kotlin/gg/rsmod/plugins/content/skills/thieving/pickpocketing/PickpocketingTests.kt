@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Npcs
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -20,6 +21,14 @@ import kotlin.test.assertEquals
  * suspend `pickpocket` flow (which also needs a `QueueTask`/`DropTableFactory` harness this codebase doesn't have).
  */
 class PickpocketingTests {
+    @Test
+    fun `The Guns uses the ordinary Tower of Life builder pickpocket`() {
+        val target = PickpocketTarget.values().single { Npcs.THE_GUNS in it.objectIds }
+        assertEquals(PickpocketTarget.TowerOfLifeBuilder, target)
+        assertEquals(1, target.level)
+        assertEquals(8.0, target.xp)
+    }
+
     @Test
     fun `rogueOutfitDoubleLootChance is 0 with no rogue equipment worn`() {
         val player = newPlayer()
