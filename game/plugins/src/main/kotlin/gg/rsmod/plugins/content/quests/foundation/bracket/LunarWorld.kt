@@ -15,6 +15,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
+import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 
 /**
  * QUESTS-VOLLEDIG: Lunar Diplomacy outside the conversations (donor TSPS-241 LunarDiplomacy.Quest.js r. 1824-2440, itself from an rsprox
@@ -46,6 +47,11 @@ object LunarWorld {
     /** Varbits 2436-2443: what the Oneiromancer already has, in the order of the cache. */
     private val GIVEN = listOf("helm", "cape", "amulet", "torso", "gloves", "boots", "trousers", "ring").withIndex().associate { (i, key) -> key to 2436 + i }
 
+    /** Varbits 2444-2447: whose hint about the clothes the player has heard; it changes what the Moon Clan people wear. */
+    val HEARD = mapOf("pauline" to 2444, "selene" to 2445, "meteora" to 2446, "rimae" to 2447)
+
+    val SUQAHS = 4527..4533
+
     private val jackKey = AttributeKey<Npc>()
 
     private fun stage(player: Player) = LunarDiplomacy.stage(player)
@@ -67,6 +73,7 @@ object LunarWorld {
         val rubbed = LunarTalk.symbols(player)
         SYMBOLS.forEach { (obj, symbol) -> player.setVarbit(symbol.varbit, if (obj in rubbed) 2 else 0) }
         LunarTalk.PIECES.forEach { player.setVarbit(GIVEN.getValue(it.key), if (LunarTalk.given(player, it)) 1 else 0) }
+        HEARD.forEach { (name, varbit) -> player.setVarbit(varbit, if (LunarTalk.flag(player, name)) 1 else 0) }
         player.setVarbit(BRAZIER_LIT, if (LunarTalk.flag(player, "brazier")) 1 else 0)
         placeJack(player)
     }
@@ -309,6 +316,14 @@ object LunarWorld {
         player.queue { LunarTalk.play(this, Npcs.SELENE, "obtaining-the-lunar-clothing-digging-up-the-lunar-ring") }
         return true
     }
+
+    /** Meteora's tiara: one Suqah in two has it, once she has asked for it (OSRS Wiki "A special tiara"; donor handleQuestItemDrop). */
+    fun tiaraFalls(player: Player): Boolean =
+        between(player, LunarTalk.STAFF_GIVEN, LunarTalk.KINDLING_GIVEN) && LunarTalk.flag(player, "meteora") &&
+            !held(player, Items.A_SPECIAL_TIARA) && !held(player, Items.LUNAR_AMULET) && !LunarTalk.given(player, LunarTalk.PIECES.first { it.key == "amulet" })
+
+    /** The Astral altar serves nobody before the quest is done; the bought Lunar unlock opens it too. */
+    fun mayUseAltar(player: Player): Boolean = stage(player) >= LunarTalk.COMPLETE || player.attr[UnlockNpcRewards.LUNAR_MAGIC_UNLOCKED] == true
 
     // ------------------------------------------------------------------------------------------- the ceremonial brazier
 

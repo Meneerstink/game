@@ -1,8 +1,13 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.game.model.SimplePolygonArea
+import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
+import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
+import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 import gg.rsmod.plugins.content.skills.mining.PickaxeType
 import gg.rsmod.plugins.content.skills.runecrafting.Altar
+import gg.rsmod.plugins.content.skills.smithing.Smelting
 
 // QUESTS-VOLLEDIG: Lunar Diplomacy (LunarTalk.kt, LunarWorld.kt, LunarDream.kt).
 on_login {
@@ -14,7 +19,10 @@ on_logout {
     LunarWorld.removeJack(player)
 }
 on_player_death { LunarDream.leave(player, logout = false) }
-on_npc_killed { killer, npc -> LunarDream.onKilled(killer, npc) }
+on_npc_killed { killer, npc ->
+    LunarDream.onKilled(killer, npc)
+    if (npc.id in LunarWorld.SUQAHS && LunarWorld.tiaraFalls(killer) && world.random(1) == 0) world.spawn(GroundItem(Items.A_SPECIAL_TIARA, 1, npc.tile, killer))
+}
 
 for (symbol in LunarWorld.SYMBOLS.keys) on_item_on_obj(obj = symbol, item = Items.EMERALD_LANTERN_9065) { LunarWorld.inspect(player, player.getInteractingGameObj()) }
 for ((herb, vial, _) in LunarWorld.HERBS) on_item_on_item(herb, vial) { LunarWorld.mix(player, herb, vial) }
@@ -46,7 +54,27 @@ for ((altar, staff, result) in LunarWorld.STAFF_STEPS) {
     on_item_on_obj(obj = Altar.valueOf(altar.uppercase()).altar, item = staff) { LunarWorld.imbue(player, staff, result) }
 }
 
+// Lunar ore in a furnace, the lunar bar on an anvil.
+for (furnace in Smelting.FURNACES) on_item_on_obj(obj = furnace, item = Items.LUNAR_ORE) { LunarWorld.smelt(player) }
+for (anvil in listOf(Objs.ANVIL, Objs.ANVIL_12692, Objs.ANVIL_2783, Objs.ANVIL_24744)) on_item_on_obj(obj = anvil, item = Items.LUNAR_BAR) { LunarWorld.smithHelm(player) }
+
+// The first tiles of the Moon Clan's town: the player has arrived.
+on_enter_simple_polygon_area(SimplePolygonArea(arrayOf(Tile(2109, 3913), Tile(2113, 3917)))) { LunarWorld.enterTown(player) }
+
 // The Dream World.
+ActivityRestrictions.register { player, action ->
+    if (action == RestrictedAction.TELEPORT && LunarDream.inDream(player)) "You can't teleport now, you need to wake up first!" else null
+}
+can_equip_any_item { player, _ ->
+    if (LunarDream.fightsMe(player)) player.message("You can't change your equipment in the dream world.")
+    !LunarDream.fightsMe(player)
+}
+for (slot in EquipmentType.values()) {
+    can_unequip_from_slot(slot.id) {
+        if (LunarDream.inDream(player)) LunarDream.refuseEquipment(player)
+        !LunarDream.inDream(player)
+    }
+}
 on_obj_option(obj = Objs.MY_LIFE, option = "Read") { LunarDream.readMyLife(player) }
 for (challenge in LunarDream.Challenge.values()) on_obj_option(obj = challenge.platform, option = "Step-on") { LunarDream.step(player, player.getInteractingGameObj()) }
 on_obj_option(obj = Objs.HURDLE_16600, option = "Jump-over") { LunarDream.hurdle(player, player.getInteractingGameObj()) }

@@ -163,6 +163,9 @@ object LunarDream {
 
     fun inDream(player: Player): Boolean = visit(player) != null
 
+    /** OSRS Wiki quick guide: "Cannot equip any different equipment when fighting Me". */
+    fun fightsMe(player: Player): Boolean = visit(player)?.me != null
+
     private fun Visit.tile(at: Pair<Int, Int>) = Tile(map.area.bottomLeftX + at.first - baseX, map.area.bottomLeftZ + at.second - BASE_Z, PLANE)
 
     private fun Visit.source(tile: Tile) = (tile.x - map.area.bottomLeftX + baseX) to (tile.z - map.area.bottomLeftZ + BASE_Z)
@@ -229,7 +232,7 @@ object LunarDream {
         dropLogs(player)
         player.world.queue {
             wait(2)
-            world.instanceAllocator.release(world, visit.map)
+            player.world.instanceAllocator.release(player.world, visit.map)
         }
     }
 

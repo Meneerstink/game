@@ -6,24 +6,7 @@ import kotlin.math.min
 /**
  * The set of 'standard' furnaces
  */
-val standardFurnaces =
-    setOf(
-        Objs.FURNACE_4304,
-        Objs.FURNACE_6189,
-        Objs.LAVA_FORGE,
-        Objs.FURNACE_11010,
-        Objs.FURNACE_11666,
-        Objs.FURNACE_12809,
-        Objs.SMALL_FURNACE_14921,
-        Objs.FURNACE_24720,
-        Objs.FURNACE_24887,
-        Objs.FURNACE_26814,
-        Objs.FURNACE_30510,
-        Objs.FURNACE_36956,
-        Objs.FURNACE_37651,
-        Objs.FURNACE_45310,
-        Objs.FURNACE_52574,
-    )
+val standardFurnaces = Smelting.FURNACES
 
 val moltenGlassItems =
     setOf(

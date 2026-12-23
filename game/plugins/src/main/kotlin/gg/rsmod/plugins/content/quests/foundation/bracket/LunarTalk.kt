@@ -7,6 +7,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
 import gg.rsmod.plugins.content.quests.foundation.QuestTranscript
 
 /**
@@ -102,6 +103,7 @@ object LunarTalk : QuestTranscript.Hooks {
 
     suspend fun talk(task: QueueTask, npc: Int) {
         val player = task.player
+        if (npc == LunarDream.MIMIC && LunarDream.mimicShows(player)) return
         (LunarDream.variant(player, npc) ?: variant(player, npc))?.let { play(task, npc, it) }
     }
 
@@ -131,6 +133,7 @@ object LunarTalk : QuestTranscript.Hooks {
 
     fun flag(player: Player, name: String, on: Boolean) {
         if (on) add(player, flagsKey, name) else player.attr[flagsKey] = (list(player, flagsKey) - name).joinToString(",")
+        LunarWorld.HEARD[name]?.let { player.setVarbit(it, if (on) 1 else 0) }
     }
 
     fun reset(player: Player) {

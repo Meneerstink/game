@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.magic
 
 import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.plugins.content.quests.foundation.bracket.LunarWorld
 
 /**
  * Spellbook switching altars.
@@ -17,6 +18,7 @@ on_obj_options(Objs.ALTAR_6552, options = arrayOf("pray-at", "pray")) {
 }
 
 on_obj_options(Objs.ALTAR_17010, options = arrayOf("pray-at", "pray")) {
+    if (!LunarWorld.mayUseAltar(player)) return@on_obj_options player.message("You have to earn the right to use the altar.")
     player.queue { Spellbooks.toggle(player, Spellbook.LUNAR) }
 }
 

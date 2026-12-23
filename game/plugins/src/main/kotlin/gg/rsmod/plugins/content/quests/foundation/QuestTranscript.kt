@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.chatPlayer
 import gg.rsmod.plugins.api.ext.messageBox
 import gg.rsmod.plugins.api.ext.options
+import gg.rsmod.plugins.api.ext.player
 import java.io.File
 
 /**
