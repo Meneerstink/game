@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation
 
+import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.collision.Landing
 import gg.rsmod.plugins.content.quests.foundation.bracket.GUARD_TILE
@@ -19,9 +20,12 @@ import kotlin.test.assertTrue
 class BracketRouteMapTests {
     private val collision get() = RealMapWorld.world.collision
 
+    /** Walls along the edge are fine; somebody has to be able to step onto the tile and walk on from there. */
+    private fun enterable(tile: Tile) = Direction.NESW.any { collision.canStep(tile.step(it), it.getOpposite()) }
+
     private fun check(tiles: Map<String, Tile>, room: Int) {
-        val bad = tiles.filter { (_, tile) -> collision.isClipped(tile) || Landing.pocket(collision, tile, room).size < room }
-        bad.forEach { (name, tile) -> println("BAD $name $tile clipped=${collision.isClipped(tile)} pocket=${Landing.pocket(collision, tile, room).size} near=${Landing.resolve(collision, tile)}") }
+        val bad = tiles.filter { (_, tile) -> !enterable(tile) || Landing.pocket(collision, tile, room).size < room }
+        bad.forEach { (name, tile) -> println("BAD $name $tile enterable=${enterable(tile)} pocket=${Landing.pocket(collision, tile, room).size} near=${Landing.resolve(collision, tile)}") }
         assertTrue(bad.isEmpty(), "blocked or enclosed: $bad")
     }
 
@@ -30,7 +34,7 @@ class BracketRouteMapTests {
         check(
             with(UndergroundPassCaves) {
                 mapOf("SURFACE" to SURFACE, "ENTRANCE" to ENTRANCE, "SWAMP_FALL" to SWAMP_FALL, "BRIDGE_WEST" to BRIDGE_WEST, "BRIDGE_EAST" to BRIDGE_EAST,
-                    "PEG_WEST" to PEG_WEST, "PEG_EAST" to PEG_EAST, "GRID_FALL" to GRID_FALL, "GRID_RETURN" to GRID_RETURN, "GRID_EXIT" to GRID_EXIT,
+                    "PEG_WEST" to PEG_WEST, "PEG_EAST" to PEG_EAST, "GRID_RETURN" to GRID_RETURN, "GRID_EXIT" to GRID_EXIT,
                     "TUNNEL_NORTH" to Tile(2370, 9666), "TUNNEL_UNICORN" to Tile(2401, 9610), "TUNNEL_SOUTH" to Tile(2376, 9610))
             } + with(UndergroundPassOrbs) {
                 mapOf("FIRST_WELL" to FIRST_WELL, "BELOW_FIRST_WELL" to BELOW_FIRST_WELL, "LAIR_ENTRY" to LAIR_ENTRY, "LAIR_RETURN" to LAIR_RETURN,

@@ -411,11 +411,6 @@ object UndergroundPassIban {
         }
     }
 
-    suspend fun QueueTask.talkToIban() {
-        val ready = UndergroundPass.reached(player, Progress.TEMPLE)
-        chatNpc(if (ready) "No! You cannot possess the four parts of my spirit!" else "You are mine, mortal. Turn back, or surrender your mind to Iban!", facialExpression = FacialExpression.WORRIED)
-    }
-
     private fun inDanger(player: Player, iban: Npc): Boolean =
         !player.isDead() && player.tile.height == iban.tile.height && UndergroundPass.progress(player) == Progress.TEMPLE &&
             player.inventory.contains(Items.DOLL_OF_IBAN) && player.tile.isWithinRadius(iban.tile, TEMPLE_RADIUS)
