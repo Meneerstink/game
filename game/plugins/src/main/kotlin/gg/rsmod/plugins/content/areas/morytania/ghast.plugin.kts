@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.plugins.content.combat.attack.NpcAttacks
 import gg.rsmod.plugins.content.items.food.Food
+import gg.rsmod.plugins.content.quests.foundation.bracket.NatureSpirit
 
 /*
  * GHAST-POUCH (SIGILS-QUESTS-REST, owner 24-11 20:1x): the Mort Myre ghasts were only spawned - the invisible ghast 1052 had no combat
@@ -90,7 +91,16 @@ NpcAttacks.onImpact("ghast", "rot") { _, t ->
 
 NpcAttacks.onImpact("ghast", "reveal") { npc, t ->
     val p = t as? Player ?: return@onImpact false
-    if (!hasFilledPouch(p)) return@onImpact false
+    expose(npc, p)
+    false
+}
+
+on_item_on_npc(Items.DRUID_POUCH_2958, GHAST) {
+    if (!expose(player.getInteractingNpc(), player)) player.message("You need a charged druid pouch.")
+}
+
+fun expose(npc: Npc, p: Player): Boolean {
+    if (!npc.isSpawned() || !hasFilledPouch(p)) return false
     val left = charges(p) - 1
     p.attr[POUCH_CHARGES] = left
     p.message("The druid pouch makes the ghast visible.")
@@ -100,7 +110,7 @@ NpcAttacks.onImpact("ghast", "reveal") { npc, t ->
         p.message("You have nothing left in your druid pouch!")
     }
     reveal(npc, p)
-    false
+    return true
 }
 
 /**
@@ -116,6 +126,7 @@ fun reveal(ghast: Npc, p: Player) {
     val visible = Npc(VISIBLE_GHAST, tile, world)
     visible.respawns = false
     visible.walkRadius = radius // wanders on the invisible ghast's own area (it stood still on its tile)
+    NatureSpirit.markRevealed(visible, p)
     world.spawn(visible)
     world.queue {
         // OSRS Wiki Ghast infobox: the level-30 ghast (946) is not aggressive - the player attacks it or walks past.
