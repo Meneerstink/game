@@ -328,11 +328,11 @@ object ExilesTalk : QuestTranscript.Hooks {
             "wOTBii" -> !held(player, Items.GLASSBLOWING_PIPE)
             "3gyYTy" -> held(player, Items.GLASSBLOWING_PIPE)
             "XQDsSf" -> !held(player, Items.RAW_SHARK)
-            "2cvrfE" -> held(player, Items.RAW_SHARK)
+            "2cvrfE" -> held(player, Items.RAW_SHARK) && held(player, Items.LYRE)
             "VZ9HOc" -> !held(player, Items.RAW_MANTA_RAY)
-            "ehMRZB" -> held(player, Items.RAW_MANTA_RAY)
+            "ehMRZB" -> held(player, Items.RAW_MANTA_RAY) && held(player, Items.LYRE)
             "iKrVZ5" -> !held(player, Items.RAW_SEA_TURTLE)
-            "RASV7G" -> held(player, Items.RAW_SEA_TURTLE)
+            "RASV7G" -> held(player, Items.RAW_SEA_TURTLE) && held(player, Items.LYRE)
             "C6zHQ6", "DLVETM" -> false
             else -> null
         }
@@ -349,6 +349,8 @@ object ExilesTalk : QuestTranscript.Hooks {
 
     override fun choice(player: Player, option: String) {
         when (player.attr[talkingKey]) {
+            // Without a lyre the offering lines stay out (conditions above): say why.
+            Npcs.FOSSEGRIMEN -> if (option == "Present offering of a single fish." && !held(player, Items.LYRE)) player.message("The Fossegrimen wants a fish, and a lyre to bless.")
             Npcs.BRUNDT_THE_CHIEFTAIN -> {
                 if (option == "Yes." && stage(player) == 0) return FremennikExiles.begin(player)
                 if (stage(player) !in EXILED until COMPONENTS) return
