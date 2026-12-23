@@ -318674,3 +318674,169 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26203
+  name: "Dragonbone necklace"
+  examine: "A necklace made out of dragon bones."
+  tradeable: true
+  weight: 0.005
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7353
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 10
+    attack_slash: 10
+    attack_crush: 10
+    attack_magic: 10
+    attack_ranged: 10
+    defence_stab: 2
+    defence_slash: 2
+    defence_crush: 2
+    defence_magic: 2
+    defence_ranged: 2
+    summoning: 0
+    melee_strength: 2
+    prayer: 12
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26204
+  name: "Dragonbone necklace"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26222
+  name: "Jar of Swamp"
+  examine: "This is my Swamp!"
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26223
+  name: "Jar of Swamp"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26224
+  name: "Zul-andra teleport"
+  examine: "Teleports you to Zul-Andra."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26225
+  name: "Tanzanite mutagen"
+  examine: "Triggers mutation in a serpentine helm."
+  tradeable: false
+  weight: 0.05
+  equipment: null
+- id: 26226
+  name: "Magma mutagen"
+  examine: "Triggers mutation in a serpentine helm."
+  tradeable: false
+  weight: 0.05
+  equipment: null
+- id: 26227
+  name: "Skeletal visage"
+  examine: "It looks like this could be attached to a shield somehow."
+  tradeable: true
+  weight: 1.814
+  equipment: null
+- id: 26228
+  name: "Skeletal visage"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26229
+  name: "Jar of Decay"
+  examine: "Very healthy."
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 26230
+  name: "Jar of Decay"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26231
+  name: "Wrath talisman"
+  examine: "A mysterious power emanates from the talisman..."
+  tradeable: true
+  weight: 0.015
+  equipment: null
+- id: 26232
+  name: "Wrath talisman"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26233
+  name: "Superior dragon bones"
+  examine: "There's something unnatural about these bones."
+  tradeable: true
+  weight: 1.8
+  equipment: null
+- id: 26234
+  name: "Superior dragon bones"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26235
+  name: "Smouldering stone"
+  examine: "A smouldering stone from the depths of Hell."
+  tradeable: true
+  weight: 0.05
+  equipment: null
+- id: 26236
+  name: "Smouldering stone"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26237
+  name: "Jar of Souls"
+  examine: "This may be of use for a certain person."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26238
+  name: "Jar of Souls"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26239
+  name: "Key master teleport"
+  examine: "Teleports you to the Key Master."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26240
+  name: "Jar of Dirt"
+  examine: "It's just a jar of dirt."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26241
+  name: "Jar of Dirt"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26242
+  name: "Shark lure"
+  examine: "Sharks just can't get enough of these"
+  tradeable: true
+  weight: 0.0
+  equipment: null

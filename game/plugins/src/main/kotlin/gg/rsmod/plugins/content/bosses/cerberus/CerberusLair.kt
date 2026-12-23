@@ -35,6 +35,10 @@ object CerberusLair {
 
     const val NPC_KEY_MASTER = 12599
     val KEY_MASTER_TILE = Tile(1310, 1251)
+
+    /** Key master teleport (OSRS Wiki: right beside the Key Master). */
+    const val ITEM_TELEPORT = 13249
+    val TELEPORT_TILE = Tile(1310, 1250)
     const val LOC_WINCH = 23104
     const val LOC_PORTCULLIS = 21772
     /** The caves in the hall, and the ones in Taverley Dungeon with their tiles in the wall there. */

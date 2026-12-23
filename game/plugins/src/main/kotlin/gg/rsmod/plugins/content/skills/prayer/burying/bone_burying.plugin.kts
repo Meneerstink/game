@@ -10,6 +10,7 @@ bones.forEach { bone ->
         val slot = player.getInteractingItemSlot()
         val held = player.inventory[slot] ?: return@on_item_option
         if (held.id != bone) return@on_item_option
+        if (!BoneData.canUse(player, bone, "bury")) return@on_item_option
         player.lockingQueue(lockState = LockState.DELAY_ACTIONS) {
 
             // send the message, animate and play the sound
@@ -24,6 +25,7 @@ bones.forEach { bone ->
             if (player.inventory[slot] === held && player.inventory.remove(item = bone, beginSlot = slot).hasSucceeded()) {
                 player.filterableMessage("You bury the bones.")
                 player.addXp(Skills.PRAYER, definitions[bone]!!.experience, checkBrawlingGloves = true)
+                DragonboneNecklace.onBury(player, bone)
             }
         }
     }

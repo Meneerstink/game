@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.bosses.cerberus
 
+import gg.rsmod.game.model.collision.Landing
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.bosses.BossFights
 import gg.rsmod.plugins.content.bosses.BossIds
@@ -8,6 +9,9 @@ import gg.rsmod.plugins.content.bosses.tertiary
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.magic.TeleportType
+import gg.rsmod.plugins.content.magic.canTeleport
+import gg.rsmod.plugins.content.magic.teleport
 import gg.rsmod.plugins.content.mechanics.hud.BossHpHud
 
 /**
@@ -74,6 +78,17 @@ if (CerberusFight.ready()) {
 BossIds.npc(CerberusLair.NPC_KEY_MASTER)?.let {
     on_npc_option(npc = it, option = "talk-to") { player.queue { CerberusLair.talk(this) } }
     on_npc_option(npc = it, option = "listen") { player.queue { CerberusLair.listen(this) } }
+}
+BossIds.item(CerberusLair.ITEM_TELEPORT)?.let { scroll ->
+    on_item_option(item = scroll, option = "teleport") {
+        val reader = player
+        val slot = reader.getInteractingItemSlot()
+        if (!CerberusFight.ready()) return@on_item_option
+        reader.canTeleport(TeleportType.SCROLL) {
+            if (reader.inventory.remove(item = scroll, amount = 1, beginSlot = slot).hasSucceeded())
+                reader.teleport(Landing.resolve(reader.world.collision, CerberusLair.TELEPORT_TILE), TeleportType.SCROLL)
+        }
+    }
 }
 CerberusLair.LOCS_HALL.mapNotNull(BossIds::loc).forEach { on_obj_option(obj = it, option = "crawl") { CerberusLair.crawl(player, toHall = false) } }
 CerberusLair.LOCS_TAVERLEY.keys.mapNotNull(BossIds::loc).forEach { on_obj_option(obj = it, option = "crawl") { CerberusLair.crawl(player, toHall = true) } }
