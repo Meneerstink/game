@@ -88,7 +88,7 @@ object CollectionLog {
             if (sourceKey == null || sourceKey == "store") CollectionLogPages.allItems(player)
             else {
                 // An item on the clue/chest page is not automatically a log item when a boss drops it.
-                val pages = CollectionLogPages.pagesFor(player, sourceKey) + listOfNotNull(CollectionLogPages.byKey(player, sourceKey)) +
+                val pages = CollectionLogPages.logPagesFor(player, sourceKey) + listOfNotNull(CollectionLogPages.byKey(player, sourceKey)) +
                     listOfNotNull(LOG_ONLY_PAGE[sourceKey]?.let { CollectionLogPages.byKey(player, it) })
                 val shared = CollectionLogPages.all(player).filter { it.key == "pets" || it.key == "burden_trinkets" }
                 (pages + shared).flatMap { it.items }.toSet()

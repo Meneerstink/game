@@ -173,6 +173,10 @@ on_npc_killed { killer, npc ->
     val defender = WarriorsGuildDefenders.next(killer, npc.id) ?: return@on_npc_killed
     if (world.random(WarriorsGuildDefenders.chance(defender) - 1) != 0) return@on_npc_killed
     WarriorsGuildDefenders.earn(killer, defender)
+    // OSRS Collection log 'Cyclopes'.
+    runCatching {
+        gg.rsmod.plugins.content.quests.tab.CollectionLog.record(killer, gg.rsmod.plugins.content.quests.tab.CollectionLogOsrsPages.CYCLOPES, listOf(defender to 1))
+    }
     val tile = npc.tile
     world.queue {
         wait(4)
