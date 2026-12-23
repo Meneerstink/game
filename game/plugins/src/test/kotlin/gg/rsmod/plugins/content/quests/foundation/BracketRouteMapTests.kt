@@ -47,6 +47,14 @@ class BracketRouteMapTests {
         )
 
     @Test
+    fun `both sides of Iban's temple doors are free`() {
+        for (door in listOf(Tile(2143, 4648, 1), Tile(2143, 4647, 1))) {
+            val (inside, outside) = UndergroundPassIban.templeDoorSides(door)
+            assertTrue(enterable(inside) && enterable(outside), "$door $inside $outside")
+        }
+    }
+
+    @Test
     fun `every landing and meeting place of Regicide is open ground`() =
         check(
             with(RegicideWorld) {

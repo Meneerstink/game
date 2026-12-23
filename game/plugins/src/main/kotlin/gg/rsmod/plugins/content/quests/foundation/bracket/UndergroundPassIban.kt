@@ -16,6 +16,9 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.doors.DoorCrossing
+import gg.rsmod.plugins.content.skills.agility.Render
+import gg.rsmod.plugins.content.skills.agility.walkOverTile
+import gg.rsmod.plugins.content.skills.agility.walkToTile
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPass.Flag
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPass.Progress
@@ -369,6 +372,8 @@ object UndergroundPassIban {
             player.getEquipment(EquipmentType.LEGS)?.id == Items.ZAMORAK_ROBE &&
             player.equipment.occupiedSlotCount == 2
 
+    internal fun templeDoorSides(door: Tile): Pair<Tile, Tile> = door.transform(-1, 0) to door.transform(2, 0)
+
     suspend fun QueueTask.openTempleDoor(door: GameObject) {
         if (player.tile.x >= door.tile.x) {
             if (Regicide.started(player)) {
@@ -385,7 +390,12 @@ object UndergroundPassIban {
             }
             UndergroundPass.mark(player, Flag.SEEN_TEMPLE)
         }
-        DoorCrossing.enter(this, player, door, openedId = door.id)
+        // The temple doors are two-tile blocks (type 10, x 2143-2144), no walls: DoorCrossing looked for a side inside the block and
+        // answered "I can't reach that!", so nobody could enter. Walk straight through from one free side to the other.
+        val (inside, outside) = templeDoorSides(door.tile)
+        val (start, end) = if (player.tile.x > door.tile.x) outside to inside else inside to outside
+        walkToTile(player, start)
+        walkOverTile(player, end, Render.NONE)
     }
 
     suspend fun QueueTask.talkToDisciple() {
