@@ -85,6 +85,8 @@ shortcut(ROCKS, "climb") {
     }
 }
 
+shortcut(71785, "climb") { cross(true, 10250, 10252, 1351..1352, CLIMB, 60, OVER_ROCKS) }
+
 // Into the wyrm and hydra halls that need a task.
 shortcut(LAVA_GAP, "jump") {
     val gap = player.getInteractingGameObj().tile
@@ -106,20 +108,22 @@ shortcut(PIPE, "enter") {
     }
 }
 
-/** The four flights of steps between the three floors (Zenyte InstantMovementObjects). */
+/** The four flights of steps between the three floors; he keeps the lane he stands in (Skretzo shortest-path transports). */
 shortcut(STEPS_UP, "climb") {
-    player.moveTo(if (player.getInteractingGameObj().tile.height == 0) Tile(1334, 10205, 1) else Tile(1318, 10188, 2))
+    val z = player.tile.z
+    player.moveTo(if (player.getInteractingGameObj().tile.height == 0) Tile(1334, z.coerceIn(10205, 10206), 1) else Tile(1318, z.coerceIn(10188, 10189), 2))
 }
 shortcut(STEPS_DOWN, "climb") {
-    player.moveTo(if (player.getInteractingGameObj().tile.height == 1) Tile(1329, 10206, 0) else Tile(1313, 10189, 1))
+    val z = player.tile.z
+    player.moveTo(if (player.getInteractingGameObj().tile.height == 1) Tile(1329, z.coerceIn(10205, 10206), 0) else Tile(1313, z.coerceIn(10188, 10189), 1))
 }
 
 // ---------------------------------------------------------------------------------------------------------------------- outside
 
 val ELEVATOR = intArrayOf(70365, 70472)
 
-ELEVATOR.forEach { id -> shortcut(id, "activate") { player.moveTo(Tile(1311, 10188, 0)) } }
-shortcut(CAVE_EXIT, "exit") { player.moveTo(Tile(1311, 3807, 0)) }
+ELEVATOR.forEach { id -> shortcut(id, "activate") { player.moveTo(Tile(1312, 10188, 0)) } }
+shortcut(CAVE_EXIT, "exit") { player.moveTo(Tile(1311, 3806, 0)) }
 
 /** The two rock climbs on the east flank of the mountain (Agility 29 and 62). */
 fun Plugin.flank(level: Int, bottom: Tile, top: Tile) {

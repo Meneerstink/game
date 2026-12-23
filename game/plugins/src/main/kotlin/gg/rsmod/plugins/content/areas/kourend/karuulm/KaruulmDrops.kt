@@ -225,7 +225,7 @@ object KaruulmDrops {
             charms(90, 40, 310, 11)
         }
 
-    private val treeHerbSeeds: DropTableBuilder.() -> Unit =
+    val treeHerbSeeds: DropTableBuilder.() -> Unit =
         DropTableFactory.build {
             main {
                 total(250) // OSRS 'tree-herb seed drop table'; the 50 for teak, mahogany, dragonfruit, celastrus and redwood seeds do not exist here

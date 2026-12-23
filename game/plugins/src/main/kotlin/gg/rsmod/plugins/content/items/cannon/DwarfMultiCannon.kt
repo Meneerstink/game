@@ -123,6 +123,9 @@ object DwarfMultiCannon {
             ban(DEFAULT_BAN, 6995, 6994, 6738, 6482) // Ancient Cavern
             ban(DEFAULT_BAN, 13105) // Al Kharid palace
             ban("The influence of the dark altar prevents your cannon being set up here.", 6556, 6557, 6812, 6813) // Catacombs of Kourend
+            ban("A mysterious presence prevents your cannon being set up here.", 7322, 7323) // Forthos Dungeon
+            ban("The ground is too marshy here.", 5275) // Lizardman Caves
+            ban(DEFAULT_BAN, 5277) // Lizardman Temple
             ban("It is not permitted to set up a cannon this close to the Dwarf Black Guard.", 11830, 11829, 12085, 12086)
             ban(DEFAULT_BAN, 11929, 12185, 12184) // Dwarven Mine
             ban(DEFAULT_BAN, 12102) // Enchanted Valley

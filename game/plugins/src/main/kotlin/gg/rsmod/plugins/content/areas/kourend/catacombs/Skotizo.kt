@@ -247,7 +247,7 @@ object Skotizo : CombatScript() {
             if (session.altars.count > 0 && session.alive(DARK_ANKOU) == 0) summon(session, DARK_ANKOU, free(session, 1680..1712, 9873..9902, 1))
         }
         // After two thirds of his health is gone (OSRS Wiki).
-        if (boss.getCurrentHp() <= boss.getMaxHp() / 3 && now >= session.nextDemons) {
+        if (boss.getCurrentLifepoints() <= boss.getMaximumLifepoints() / 3 && now >= session.nextDemons) {
             session.nextDemons = now + DEMON_DELAY
             val missing = 3 - session.alive(DEMON)
             if (missing > 0) {
@@ -300,7 +300,7 @@ object Skotizo : CombatScript() {
 
     /** Arclight and Emberlight break an altar with one hit. */
     private fun onAltarHit(session: Session, npc: Npc, hit: Hit) {
-        if (hasArclight(session.player)) hit.hitmarks.firstOrNull()?.damage = npc.getCurrentHp()
+        if (hasArclight(session.player)) hit.hitmarks.firstOrNull()?.damage = npc.getCurrentLifepoints()
     }
 
     fun altarBroken(npc: Npc) {
