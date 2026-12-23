@@ -11,7 +11,8 @@ gg.rsmod.plugins.api.ext.PaneMountHooks.register(Ui.ACCOUNT) { p -> AccountManag
 Ui.SUBTABS.forEachIndexed { page, tab -> on_button(interfaceId = Ui.ACCOUNT, component = tab) { AccountManagement.select(player, page) } }
 
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.OPEN_STORE) { StoreUi.open(player, StoreCatalogue.Shop.DONATOR) }
-on_button(interfaceId = Ui.ACCOUNT, component = Ui.BOND_POUCH) { AccountManagement.comingSoon(player, "Bond Pouch") }
+// MEMBER-BENEFITS-2312: OSRS shows 'View Benefits' here instead of the Bond Pouch for an account without membership.
+on_button(interfaceId = Ui.ACCOUNT, component = Ui.BOND_POUCH) { MemberBenefits.open(player) }
 // INTRO-NIEUW/26 (owner 11-12 klik): 'Character customization' replaces 'View Inbox' and opens the Character Creator.
 on_button(interfaceId = Ui.ACCOUNT, component = Ui.VIEW_INBOX) {
     gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator.openLater(player)
