@@ -22,6 +22,16 @@ import kotlin.test.assertTrue
  */
 class BulkNpcDropTablesTests {
     @Test
+    fun `both mutated bloodveld forms always drop vile ashes`() {
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        for (npc in listOf(7642, 7643)) {
+            val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
+            val guaranteed = built.single { it.name == "guaranteed" }
+            assertTrue(guaranteed.entries.any { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id == 25836 })
+        }
+    }
+
+    @Test
     fun `the whole generated drop table set builds against the real cache`() {
         val result = BulkNpcDropTables.load(definitions, TABLE)
 

@@ -16,7 +16,11 @@ class WildernessCollectionLogTests {
         try {
             for (rev in RevenantCaveRevenants.REVS) {
                 val source = assertNotNull(DropSources.forNpc(f.player, rev.id))
-                val lines = DropSources.view(f.player, source, 1.0).lines.filter { it.item == scroll }
+                val view = DropSources.view(f.player, source, 1.0)
+                val chances = DropSources.itemChances(view)
+                assertTrue(Items.ANCIENT_CRYSTAL in chances, rev.name)
+                assertTrue((1..6).none { RevenantCaveRevenants.emblem(it) in chances }, rev.name)
+                val lines = view.lines.filter { it.item == scroll }
                 assertEquals(2, lines.size, rev.name)
                 val cb = rev.combat
                 val a = RevenantCaveRevenants.a(cb)
