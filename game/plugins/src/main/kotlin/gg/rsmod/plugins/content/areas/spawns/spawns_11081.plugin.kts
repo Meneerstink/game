@@ -5,7 +5,7 @@ spawn_npc(
     x = 2791,
     z = 4722,
     height = 0,
-    walkRadius = 5,
+    walkRadius = 0,
     direction = Direction.NORTH,
     static = false,
 ) // Black Knight Titan added by jazneta

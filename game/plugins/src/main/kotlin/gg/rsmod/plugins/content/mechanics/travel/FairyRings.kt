@@ -290,12 +290,9 @@ object FairyRings {
                 else -> return null
             }
         if (status.isCompleted(player, quest)) return null
-        if (code == "bjr" && gg.rsmod.plugins.content.quests.foundation.bracket.HolyGrail.stage(player) >= HOLY_GRAIL_FISHER_REALM) return null
+        if (code == "bjr" && gg.rsmod.plugins.content.quests.foundation.bracket.HolyGrail.canUseFairyRing(player)) return null
         return quest
     }
-
-    /** Holy Grail stage 3 = the Black Knight Titan step in the Fisher Realm (B0350Quests). */
-    private const val HOLY_GRAIL_FISHER_REALM = 3
 
     /** The dialled code from the three dial varbits. */
     fun code(dials: IntArray): String = dials.mapIndexed { i, v -> DIAL_LETTERS[i][v and 3] }.joinToString("")
