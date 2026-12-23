@@ -67,15 +67,24 @@ class BracketRouteMapTests {
             check(mapOf("DOWNSTREAM" to DOWNSTREAM, "DUNGEON_ENTRY" to DUNGEON_ENTRY, "TOMB_ENTRY" to TOMB_ENTRY, "TOMB_SURFACE" to TOMB_SURFACE, "DRY_HALL" to DRY_HALL, "guardian" to GLARIAL_TOMB), room = 12)
             check(mapOf("RIVER_BANK" to RIVER_BANK, "ISLAND" to ISLAND, "CHALICE_CORRIDOR" to CHALICE_CORRIDOR), room = 2)
             // LEDGE is not checked: a ledge of one tile between the barrel and the waterfall door, both used from that tile.
-            assertTrue(ROPE_SPOT in Landing.pocket(collision, RIVER_BANK, 400), "raft to the rope spot")
-            assertTrue(Tile(2511, 3466) in Landing.pocket(collision, ISLAND, 100), "island to the tree")
-            assertTrue(Tile(2568, 9893) in Landing.pocket(collision, DUNGEON_ENTRY, 4000), "entry to the first door")
-            assertTrue(Tile(2592, 9881) in Landing.pocket(collision, DUNGEON_ENTRY, 4000), "entry to the crates")
-            assertTrue(CHALICE_CORRIDOR in Landing.pocket(collision, Tile(2568, 9894), 400), "first door to the second")
-            assertTrue(CHALICE_ROOM in Landing.pocket(collision, DRY_HALL, 400), "hall to the chalice")
-            assertTrue(GLARIAL_TOMB in Landing.pocket(collision, TOMB_ENTRY, 400), "tomb to the guardian")
-            assertTrue(Tile(2515, 9575) in Landing.pocket(collision, Tile(2533, 9556), 4000), "Tree Gnome Village cave to Golrie")
-            assertTrue(Tile(2547, 9565) in Landing.pocket(collision, Tile(2533, 9556), 4000), "Tree Gnome Village cave to the key")
+            // The double doors of the dungeon open for everybody: the route is checked up to them and on from behind them.
+            val entry = Landing.pocket(collision, DUNGEON_ENTRY, 4000)
+            val cave = Landing.pocket(collision, Tile(2533, 9556), 4000)
+            val closed =
+                mapOf(
+                    "raft to the rope spot" to (ROPE_SPOT in Landing.pocket(collision, RIVER_BANK, 400)),
+                    "island to the tree" to (Tile(2511, 3466) in Landing.pocket(collision, ISLAND, 100)),
+                    "entry to the west double door" to (Tile(2564, 9881) in entry),
+                    "west double door to the first door" to (Tile(2568, 9893) in Landing.pocket(collision, Tile(2564, 9882), 4000)),
+                    "entry to the east double door" to (Tile(2581, 9875) in entry),
+                    "east double door to the crates" to (Tile(2592, 9881) in Landing.pocket(collision, Tile(2582, 9875), 4000)),
+                    "first door to the second" to (CHALICE_CORRIDOR in Landing.pocket(collision, Tile(2568, 9894), 400)),
+                    "hall to the chalice" to (CHALICE_ROOM in Landing.pocket(collision, DRY_HALL, 400)),
+                    "tomb to the guardian" to (GLARIAL_TOMB in Landing.pocket(collision, TOMB_ENTRY, 400)),
+                    "Tree Gnome Village cave to Golrie" to (Tile(2515, 9575) in cave),
+                    "Tree Gnome Village cave to the key" to (Tile(2547, 9565) in cave),
+                ).filterValues { !it }.keys
+            assertTrue(closed.isEmpty(), "no way on foot: $closed")
         }
     }
 }
