@@ -30,16 +30,18 @@ object DonatorPetTool {
         val yan: Int = 1900,
         val xof: Int = 0,
         val yof: Int = 0,
+        /** Item opcode 113 (extra light on the icon, signed byte); 0 = none. The Barrows ghosts are dark without it. */
+        val ambient: Int = 0,
     )
 
     val PETS =
         listOf(
-            Pet("ahrim", "Lil' Ahrim", 2025, 80, 2800),
-            Pet("dharok", "Lil' Dharok", 2026, 80, 2800),
-            Pet("guthan", "Lil' Guthan", 2027, 80, 2800),
-            Pet("karil", "Lil' Karil", 2028, 80, 2800),
-            Pet("torag", "Lil' Torag", 2029, 80, 2800),
-            Pet("verac", "Lil' Verac", 2030, 80, 2800),
+            Pet("ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 30),
+            Pet("dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 50),
+            Pet("guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 70),
+            Pet("karil", "Lil' Karil", 2028, 80, 2800, ambient = 90),
+            Pet("torag", "Lil' Torag", 2029, 80, 2800, ambient = 110),
+            Pet("verac", "Lil' Verac", 2030, 80, 2800, ambient = 127),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
             Pet("sheep", "Pet sheep", 43, 100, 1600),
         )
@@ -236,7 +238,17 @@ object DonatorPetTool {
         u8(12); u16(0); u16(1)
         u8(16)
         u8(0)
-        return out.toByteArray()
+        return withAmbient(out.toByteArray(), pet.ambient)
+    }
+
+    /** [item] with opcode 113 set to [ambient] (0 = no opcode); [item] must not carry the opcode yet. */
+    fun withAmbient(
+        item: ByteArray,
+        ambient: Int,
+    ): ByteArray {
+        if (ambient == 0) return item
+        require(ambient in -128..127 && item.last().toInt() == 0) { "ambient $ambient / item without terminator" }
+        return item.copyOf(item.size - 1) + byteArrayOf(113, ambient.toByte(), 0)
     }
 
     private fun rows(path: String) = File(path).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
@@ -429,13 +441,17 @@ object DonatorPetTool {
                     val id = requireNotNull(mapped[identity]) { "$identity is not imported yet - run build first" }
                     val current = requireNotNull(library.data(INDEX_ITEM, id ushr 8, id and 0xFF)) { "item $id missing" }
                     val next =
-                        ItemDefCodec.cloneWithOverrides(
-                            current,
-                            emptyMap(),
-                            shortOverrides = mapOf(4 to pet.zoom, 5 to pet.xan, 6 to pet.yan, 7 to (pet.xof and 0xFFFF), 8 to (pet.yof and 0xFFFF)),
+                        withAmbient(
+                            ItemDefCodec.cloneWithOverrides(
+                                current,
+                                emptyMap(),
+                                shortOverrides = mapOf(4 to pet.zoom, 5 to pet.xan, 6 to pet.yan, 7 to (pet.xof and 0xFFFF), 8 to (pet.yof and 0xFFFF)),
+                                removedOpcodes = setOf(113),
+                            ),
+                            pet.ambient,
                         )
                     if (next.contentEquals(current)) continue
-                    println("PLAN item $id '${ItemDefCodec.readName(current)}' camera zoom=${pet.zoom} xan=${pet.xan} yan=${pet.yan} xof=${pet.xof} yof=${pet.yof}")
+                    println("PLAN item $id '${ItemDefCodec.readName(current)}' camera zoom=${pet.zoom} xan=${pet.xan} yan=${pet.yan} xof=${pet.xof} yof=${pet.yof} ambient=${pet.ambient}")
                     mutations += CacheMutation(INDEX_ITEM, id ushr 8, id and 0xFF, next, "DONATOR-DINGEN item $id icon camera", CacheItemProbeTool.sha1(current))
                 }
             }
