@@ -140,6 +140,8 @@ object OsrsItemImportTool {
             "slayer-superior-items" to listOf(Spec(21270, noted = true), Spec(21268)),
             // OSRS-ONTBREKEND-2012/13: the icon object of the Slayer Rewards unlock 'Bigger and Badder' (dbtable 117 row 6428, column 2).
             "slayer-reward-icons-3" to listOf(Spec(26248)),
+            // DONOR-2312-BAZEN-KLEIN: slayerguide_cavekraken, the icon of Krack On (667 has no item of that look).
+            "slayer-reward-icons-4" to listOf(Spec(3272)),
             // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
             // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
             // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).
@@ -1235,6 +1237,12 @@ object OsrsItemImportTool {
             // smouldering stone 13233, jar of souls 13245, key master teleport 13249; jar of dirt 12007.
             "bosses-1" to
                 listOf(12936, 12938, 13200, 13201, 22006, 22106, 22111, 22118, 22124, 13233, 13245, 13249, 12007).map { Spec(it, noted = true) } + Spec(30900),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Abyssal Sire: unsired 13273, bludgeon pieces 13274-13276, jar of miasma 13277, the
+            // Overseer's book 13279; Grotesque Guardians: brittle key 21724, granite dust 21726, granite cannonball 21728, black tourmaline core
+            // 21730, granite gloves 21736, granite ring 21739, jar of stone 21745; jar of smoke 25524 (RuneLite gameval ItemID).
+            "bosses-2" to
+                listOf(13273, 13277, 21726, 21728, 21730, 21736, 21739, 21745, 25524).map { Spec(it, noted = true) } +
+                listOf(13274, 13275, 13276, 13279, 21724).map { Spec(it) },
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),

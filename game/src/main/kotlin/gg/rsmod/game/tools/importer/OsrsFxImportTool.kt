@@ -299,6 +299,10 @@ object OsrsFxImportTool {
             "bosses-1-fx" to listOf(1044, 1045, 1046, 1047, 1230, 1470, 1471, 1472, 1473) + (1477..1480) + (1482..1484) + (1242..1248),
             // Old effects of those four: a soul's arrow, the fishing explosive, dragonfire (100 131 156 157 162 163 369 395 are already here).
             "bosses-1-fx-old" to listOf(34, 49, 50, 393),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): the Sire's spawn, pool and font 1274-1276, the pull 342 and a spawn's dart 32;
+            // GARGBOSS_* / GG_* 1434-1438 1444 1445 1449 1889 1890 1938 3040; MM2_GORILLA_* 1302-1305 and their boulder 856.
+            "bosses-2-fx" to listOf(1274, 1275, 1276, 1434, 1435, 1436, 1437, 1438, 1444, 1445, 1449, 1889, 1890, 1938, 3040, 1302, 1303, 1304, 1305),
+            "bosses-2-fx-old" to listOf(32, 342, 856),
             "punt01-fx" to listOf(1284, 1369, 1450, 3336, 3337, 3941),
         )
 
@@ -311,6 +315,8 @@ object OsrsFxImportTool {
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
             // DONOR-2312-BAZEN-KLEIN: scenery animations of the boss-zulrah / boss-cerberus / boss-kraken region batches.
+            // Locs of the Abyssal Nexus (vents, lungs, tentacle shapes) and of the crash site cavern.
+            "bosses-2-seq" to listOf(7101, 7105, 7116, 6732),
             "bosses-1-seq" to listOf(1261, 1363, 8867, 13160, 13536, 13537, 13538, 13561, 2599, 4515, 4517, 7068),
             // OSRS-ONTBREKEND-2012/03 Eye of Ayak: AnimationID HUMAN_EYE_OF_AYAK_SPECIAL 12394, HUMAN_EYE_OF_AYAK_NORMAL 12397.
             "ayak-fx" to listOf(12394, 12397),
@@ -662,6 +668,8 @@ object OsrsFxImportTool {
             // (mark, explode unless 5+ tiles away, heal): 5239 nex2021_sacrifice_attack_impact - ADAPTED by name.
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): the ranged / magic soul's attack (TSPS rsprox npc-combat-sounds).
             "bosses-1-synth" to listOf(10027, 10029),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): the bell on the Slayer Tower's roof.
+            "bosses-2-synth" to listOf(3879),
             "agssfx" to listOf(5239),
             // Owner 2026-09-29 ("the 25 hit still sounds strange"): no source names the sound, so the other Nex 2021 sacrifice sounds
             // are imported for the owner to listen to and choose: 5182 nex2021_sacrifice_cast, 5192 nex2021_sacrifice_player_marked,

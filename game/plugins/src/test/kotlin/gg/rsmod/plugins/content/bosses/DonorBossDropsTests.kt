@@ -79,7 +79,7 @@ class DonorBossDropsTests {
         for ((name, boss) in bosses) {
             val id = BossIds.npc(boss.osrs)!!
             val def = f.repo.allNpcCombatDefs().getValue(id)
-            assertEquals(boss.hitpoints * 10, def.lifepoints, "$name hitpoints")
+            assertEquals(boss.hitpoints, def.lifepoints, "$name hitpoints")
             assertEquals(boss.speed, def.attackSpeed, "$name speed")
             assertEquals(boss.levels, listOf(NpcSkills.ATTACK, NpcSkills.STRENGTH, NpcSkills.DEFENCE, NpcSkills.MAGIC, NpcSkills.RANGED).map { def.stats[it] }, "$name levels")
         }

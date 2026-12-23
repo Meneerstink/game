@@ -218,6 +218,10 @@ object OsrsNpcImportTool {
             // tentacles 5534/5535, cave kraken 492/493, Lieve McCracken 7412, Key Master 12599.
             "bosses-1" to listOf(1616) + (2033..2047) + listOf(8058, 8059, 8061, 8063, 10405, 10406, 5862, 5863, 5866, 5867, 5868, 5869, 494, 496, 5534, 5535,
                 492, 493, 7412, 12599),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Abyssal Sire 5886-5891 5908, its tentacles 5909-5913, lungs 5914/5915, spawns and
+            // scions 5916-5918 6177, the chamber eyes 6479/6480; Dusk and Dawn 7849-7855 7882-7889; smoke devil 498 and Breive 7654; demonic
+            // gorillas 7144-7149 and tortured gorillas 7150/7151.
+            "bosses-2" to (5886..5891) + (5908..5918) + listOf(6177, 6479, 6480) + (7849..7855) + (7882..7889) + listOf(498, 7654) + (7144..7151),
             "slayer-superiors" to listOf(7388, 7389, 7390, 7392, 7393, 7394, 7395, 7396, 7397, 7398, 7399, 7401, 7402, 7404, 7405, 7406, 7407,
                 7409, 7410, 7411, 10397),
         )
@@ -228,6 +232,8 @@ object OsrsNpcImportTool {
      * The OSRS graves 9856/9857 are gravestone models, not a humanoid rig; the POH combat dummies 10507/8598/10508-10512 are posts.
      */
     val STATIC_NPCS =
+        // DONOR-2312-BAZEN-KLEIN: a Sire's lung, the chamber eyes, Dusk and Dawn as statues and as they fall (spawn and death sequences only).
+        setOf(5914, 6479, 6480, 7849, 7850, 7885, 7889) +
         setOf(9856, 9857, 10507, 8598, 10508, 10509, 10510, 10511, 10512, 6601,
             7514) + // N415: OSRS2686 Energy ball has no movement sequences; never give it the humanoid fallback.
             // N462 ToA: no movement sequences in OSRS (GPT-A 50-skeletal-consumenten.tsv directSeqRefs {}): obelisks, palms, Het's Seal,
@@ -262,6 +268,9 @@ object OsrsNpcImportTool {
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): every sequence on each rig's own frame base (OsrsNpcProbeTool skeleton 23-12).
             "bosses-1" to (5068..5073) + listOf(5804, 5806, 5807, 5808, 1721, 1741, 1742, 2405, 2406, 2407, 2408, 2413, 2414) + (7946..7960) +
                 (7887..7891) + (4484..4495) + listOf(4501) + (8526..8531) + (3989..3993) + listOf(7135, 3617, 3618, 3619, 3620, 3860),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): the second four; their rigs' own frame bases again.
+            "bosses-2" to (4527..4534) + (5366..5369) + listOf(5751, 5755) + (7095..7100) + (7106..7114) + listOf(7102, 7103) + (4521..4523) +
+                listOf(7123, 7126, 7127, 7128, 7129) + (7766..7777) + listOf(2851) + (7778..7803) + listOf(7809, 8758) + (7224..7229),
             // N415: RuneLite AnimationID ZAMORAK_DEMON_BOSS_*, ENT_BOSS_*, WILD_ZEALOT_*.
             // Combat/special/spawn/death sequences do not all appear in the NPC movement definition.
             "mage-arena" to listOf(7838, 7840, 7841, 7842, 7843, 7844, 7846, 7848, 7849, 7850,

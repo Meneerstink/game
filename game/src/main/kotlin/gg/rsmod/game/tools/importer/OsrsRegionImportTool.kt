@@ -527,6 +527,21 @@ object OsrsRegionImportTool {
             // Kraken Cove; 30177 = its entrance near the Piscatoris colony.
             "boss-kraken" to Batch(listOf(9116), listOf(30177), "Kraken Cove", clearTileFlags = 0x8, dropHiddenOverlays = true,
                 overlayOverrides = mapOf(36 to 51, 6 to 6)),
+            // The Abyssal Nexus with its four Sire chambers; rev 667 holds only border rocks in 11851 and 12106. Vents 26953 alive / 26209 dying,
+            // the passage 27054 in the Abyss, the Overseer 27044/27045 and the book 27046/27047 (multilocs on OSRS varbit 3261).
+            "boss-sire" to Batch(listOf(11850, 11851, 12106, 12362, 12363), listOf(26953, 26209, 27054, 27044, 27045, 27046, 27047), "Abyssal Nexus (Abyssal Sire)",
+                replaceSquares = setOf(11851, 12106), clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = mapOf(35 to 51),
+                // The OSRS flesh floors (5c2057, 873968, acid 3ab011) exist nowhere in rev 667. 34, 159, 188 were exact doubles of 4, 148, 111
+                // and are emptied first: OverlaySlotFreeTool 34 4 | 159 148 | 188 111.
+                newOverlaySlots = listOf(34, 159, 188)),
+            // The Slayer Tower's roof. Square 6727 is in use in rev 667, so it goes to the empty m22_100. 31681/31672/31673 = the door below.
+            "boss-guardians" to Batch(listOf(6727), listOf(31681, 31672, 31673, 31674, 31669, 31684, 31685), "Slayer Tower roof (Grotesque Guardians)",
+                squareOffset = -4 to 29, clearTileFlags = 0x8, dropHiddenOverlays = true),
+            // Smoke Devil Dungeon; 30176 = its entrance south of Castle Wars.
+            "boss-thermy" to Batch(listOf(9363, 9619), listOf(534, 535, 536, 30176), "Smoke Devil Dungeon", clearTileFlags = 0x8, dropHiddenOverlays = true),
+            // Crash Site Cavern; rev 667 has its own tunnels in 8280, so both squares go to the empty m18_100 / m19_100. 28686 = its entrance.
+            "boss-gorillas" to Batch(listOf(8280, 8536), listOf(28686, 28687), "Crash Site Cavern (demonic gorillas)",
+                squareOffset = -14 to 12, clearTileFlags = 0x8, dropHiddenOverlays = true),
         )
 
     /** OSRS land squares (x 18-29, y 53-62) for 'kourend-kebos'; box_compare.py "O" cells, 23-11. */
