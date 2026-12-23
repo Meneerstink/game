@@ -161,7 +161,7 @@ object PohServant {
         when {
             hired(player) != null ->
                 "You already have another member of the guild working for you. Speak to the Chief if you want to fire them."
-            !canHouseServant(player) -> "Sorry, but I can't work for you unless you have 2 bedrooms in 2 beds in your house."
+            !canHouseServant(player) -> "Sorry, but I can't work for you unless you have 2 bedrooms with 2 beds in your house."
             player.skills.getMaxLevel(Skills.CONSTRUCTION) < servant.level -> "Sorry, but I only work for more experienced house owners."
             else -> null
         }
