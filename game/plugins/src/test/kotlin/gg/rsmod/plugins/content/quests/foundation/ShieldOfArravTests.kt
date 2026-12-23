@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.foundation
 
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
@@ -27,6 +28,14 @@ class ShieldOfArravTests {
     private class Account(step: Int, progress: String? = null) {
         private val definitions = mockk<DefinitionSet>().also {
             every { it.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+            // A new step refreshes the quest list, which flips its grouping varbit and back.
+            every { it.get(VarbitDef::class.java, any()) } answers {
+                VarbitDef(secondArg()).apply {
+                    varp = 3999
+                    startBit = 0
+                    endBit = 1
+                }
+            }
         }
         val inventory = ItemContainer(definitions, INVENTORY_KEY)
         val world = mockk<World>(relaxed = true).also { every { it.definitions } returns definitions }

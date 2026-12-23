@@ -97,7 +97,8 @@ class MerlinsCrystalTests {
         assertTrue(quest.smashCrystal(account.player, quest.crystal))
         assertFalse(quest.smashCrystal(account.player, quest.crystal))
         assertEquals(Npcs.KING_ARTHUR, quest.helperStep(account.player, 4)?.npc)
-        assertFalse(quest.isFinished(account.player))
+        // A starter bracket quest always counts as unlocked, so the step shows that Arthur still has to be told.
+        assertEquals(4, quest.stage(account.player))
     }
 
     @Test
