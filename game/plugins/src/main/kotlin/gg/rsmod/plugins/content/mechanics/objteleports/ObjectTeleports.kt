@@ -117,6 +117,16 @@ object ObjectTeleports {
         return rejected
     }
 
+    /**
+     * Does [placed], the object the map has on the entry's tile, make the entry reachable? Itself, or the shut half of it: a trapdoor
+     * lies shut on the map, so its opened half (which has the Climb-down) is only there once somebody opened it.
+     */
+    fun standsFor(
+        entry: Entry,
+        placed: Int?,
+        closedToOpened: Map<Int, Int>,
+    ): Boolean = placed != null && (placed == entry.id || closedToOpened[placed] == entry.id)
+
     fun normalise(option: String?): String = option?.trim()?.lowercase()?.replace(' ', '-') ?: ""
 
     fun entriesAt(tile: Tile): List<Entry> = byTile[key(tile.x, tile.z, tile.height)].orEmpty()

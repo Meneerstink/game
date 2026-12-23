@@ -29,6 +29,15 @@ object VoidDoors {
     /** Every Void door pair (closed -> opened) the generic door plugin loaded at boot, for scripted crossings ([DoorCrossing.swingOpenFor]). */
     val knownClosedToOpened: MutableMap<Int, Int> = java.util.concurrent.ConcurrentHashMap()
 
+    /** The same pairs straight from the file, for what loads before the doors are bound. */
+    fun readPairs(path: java.nio.file.Path): Map<Int, Int> =
+        if (!java.nio.file.Files.exists(path)) {
+            emptyMap()
+        } else {
+            com.google.gson.JsonParser().parse(java.nio.file.Files.readString(path).trimStart('\uFEFF')).asJsonObject
+                .getAsJsonArray("pairs").associate { it.asJsonObject.get("closed").asInt to it.asJsonObject.get("opened").asInt }
+        }
+
     /** Void "single" doors: opened in place (no hinge move). */
     val knownInPlace: MutableSet<Int> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
