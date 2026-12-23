@@ -12,8 +12,13 @@ on_obj_option(obj = Objs.BARREL_2022, option = "Get in") { WaterfallDungeon.ente
 
 on_obj_option(obj = Objs.DOOR_37247, option = "Enter") { WaterfallDungeon.enter(player) }
 on_obj_option(obj = Objs.DOOR_32711, option = "Open") { WaterfallDungeon.leave(player) }
+// The same crates also stand in the Legends' Guild basement (2707,9749): nothing in there.
 on_obj_option(obj = Objs.CRATES_31139, option = "Search") {
-    WaterfallDungeon.searchCrate(player, Items.A_KEY, "You search the crates and find a large key.")
+    if (player.getInteractingGameObj().tile.x < 2650) {
+        WaterfallDungeon.searchCrate(player, Items.A_KEY, "You search the crates and find a large key.")
+    } else {
+        player.message("You search the crate but find nothing.")
+    }
 }
 on_obj_option(obj = Objs.DOOR_2002, option = "Open") {
     val door = player.getInteractingGameObj()

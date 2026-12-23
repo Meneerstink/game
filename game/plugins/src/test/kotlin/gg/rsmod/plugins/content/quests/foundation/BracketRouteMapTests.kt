@@ -65,7 +65,8 @@ class BracketRouteMapTests {
     fun `the way through the waterfall and Glarial's tomb is open ground`() {
         with(WaterfallDungeon) {
             check(mapOf("DOWNSTREAM" to DOWNSTREAM, "DUNGEON_ENTRY" to DUNGEON_ENTRY, "TOMB_ENTRY" to TOMB_ENTRY, "TOMB_SURFACE" to TOMB_SURFACE, "DRY_HALL" to DRY_HALL, "guardian" to GLARIAL_TOMB), room = 12)
-            check(mapOf("RIVER_BANK" to RIVER_BANK, "ISLAND" to ISLAND, "LEDGE" to LEDGE, "CHALICE_CORRIDOR" to CHALICE_CORRIDOR), room = 2)
+            check(mapOf("RIVER_BANK" to RIVER_BANK, "ISLAND" to ISLAND, "CHALICE_CORRIDOR" to CHALICE_CORRIDOR), room = 2)
+            // LEDGE is not checked: a ledge of one tile between the barrel and the waterfall door, both used from that tile.
             assertTrue(ROPE_SPOT in Landing.pocket(collision, RIVER_BANK, 400), "raft to the rope spot")
             assertTrue(Tile(2511, 3466) in Landing.pocket(collision, ISLAND, 100), "island to the tree")
             assertTrue(Tile(2568, 9893) in Landing.pocket(collision, DUNGEON_ENTRY, 4000), "entry to the first door")

@@ -10,8 +10,6 @@ import gg.rsmod.plugins.api.EquipmentType
  *  - Map part Study (Lozar 1535, Melzar 1536, Thalzar 1537): Transcript:Dragon Slayer I "Studying ... map part".
  *  - Monkey dentures Listen: Transcript:Monkey dentures (two English lines with an M'speak amulet worn; Monkey Madness II is not in
  *    this game) and "Monkey language" (the phrase generator, used for the Listen option without the amulet).
- *  - Doll of Iban Search: Transcript:Underground Pass "Searching the doll". Our Underground Pass gives the doll after Kalrag with
- *    his blood on it (B5170UndergroundPass), so only the blood line follows.
  *  - Zadimus corpse Bury: Transcript:Shilo Village "Burying the Zadimus corpse in the wrong place" (our Shilo Village takes the
  *    corpse to Trufitus, there is no burial place); the corpse stays.
  */
@@ -46,11 +44,6 @@ boundWhereCached(Items.MONKEY_DENTURES, "listen") { p ->
     val understands = p.equipment[EquipmentType.AMULET.id]?.id == Items.MSPEAK_AMULET
     val said = if (understands) listOf("'Floss me! Floss me!'", "'Help - I need toothpaste!'").random() else monkeyLine()
     p.queue { itemMessageBox("The monkey dentures say: <col=000080>$said</col>", Items.MONKEY_DENTURES) }
-}
-
-boundWhereCached(Items.DOLL_OF_IBAN, "search") { p ->
-    p.message("You carefully search the doll...")
-    p.message("Blood has been smeared onto the doll.")
 }
 
 boundWhereCached(Items.ZADIMUS_CORPSE, "bury") { p ->
