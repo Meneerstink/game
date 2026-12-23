@@ -38,6 +38,8 @@ object CollectionLogPages {
         val items: List<Int>,
         /** The count line's label ("King Black Dragon kills"); null = "<name> kills". */
         val countLabel: String? = null,
+        /** Drop Viewer entries that can fill this page without counting on it (CollectionLogOsrsPages). */
+        val logSources: List<String> = emptyList(),
     )
 
     /** OSRS Wiki "Collection log" boss pages (item names as the OSRS log lists them). */
@@ -129,6 +131,10 @@ object CollectionLogPages {
 
     /** The pages a reward from [sourceKey] can fill (the boss page, the Dagannoth Kings page, the breach page ...). */
     fun pagesFor(player: Player, sourceKey: String?): List<Page> = all(player).filter { sourceKey != null && sourceKey in it.sources }
+
+    /** The pages a kill of [sourceKey] can fill: [pagesFor] and the pages it only drops items for. */
+    fun logPagesFor(player: Player, sourceKey: String?): List<Page> =
+        all(player).filter { sourceKey != null && (sourceKey in it.sources || sourceKey in it.logSources) }
 
     private fun build(player: Player): List<Page> {
         val world = player.world
@@ -236,7 +242,13 @@ object CollectionLogPages {
         // ---- Other: every pet.
         val pets = Pets.infos.keys.mapNotNull { Pets.baseItem(it) }.distinct().sortedBy { name(it) }
         if (pets.isNotEmpty()) pages += Page("pets", Category.OTHER, "All Pets", emptyList(), pets)
-        return pages
+        // Never without a log: when these pages cannot be built, the others still are.
+        runCatching { CollectionLogOsrsPages.addTo(pages, player) }.onFailure { gg.rsmod.game.model.Trace.crash("collection log OSRS pages", it) }
+        // OSRS lists the Fire ruby on the Slayer page.
+        val ruby = pages.firstOrNull { it.key == "fire_ruby" }
+        if (ruby != null && pages.any { it.key == "slayer" && it.items.containsAll(ruby.items) }) pages -= ruby
+        val (other, rest) = pages.partition { it.category == Category.OTHER }
+        return rest + other.sortedWith(CollectionLogOsrsPages.ORDER)
     }
 
     private fun unnoted(world: gg.rsmod.game.model.World, id: Int): Int {
