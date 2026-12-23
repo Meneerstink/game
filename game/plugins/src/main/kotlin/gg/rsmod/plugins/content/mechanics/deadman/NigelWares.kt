@@ -38,10 +38,8 @@ object NigelWares {
         HUEYCOATL_HIDE_BODY(25498, 4_500, "Hueycoatl hide body"),
         HUEYCOATL_HIDE_CHAPS(25499, 3_000, "Hueycoatl hide chaps"),
         HUEYCOATL_HIDE_VAMBRACES(25500, 1_500, "Hueycoatl hide vambraces"),
-        // OSRS-ONTBREKEND-2012/07 + 08 ([OsrsBootsCapes]): no drakes, Grotesque Guardians, Fossil Island wyverns, araxytes, Myths'
+        // OSRS-ONTBREKEND-2012/07 + 08 ([OsrsBootsCapes]): no Grotesque Guardians, Fossil Island wyverns, araxytes, Myths'
         // Guild, Soul Wars or music cape route here. Prices (ours, logged on the bug): by the OSRS effort of the source.
-        BOOTS_OF_BRIMSTONE(OsrsBootsCapes.BOOTS_OF_BRIMSTONE, 3_000, "Boots of brimstone"),
-        DEVOUT_BOOTS(OsrsBootsCapes.DEVOUT_BOOTS, 3_000, "Devout boots"),
         GUARDIAN_BOOTS(OsrsBootsCapes.GUARDIAN_BOOTS, 5_000, "Guardian boots"),
         GRANITE_BOOTS(OsrsBootsCapes.GRANITE_BOOTS, 1_000, "Granite boots"),
         ARANEA_BOOTS(OsrsBootsCapes.ARANEA_BOOTS, 3_000, "Aranea boots"),

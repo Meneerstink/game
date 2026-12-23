@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.items.osrs
 
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.mechanics.death.PvpDeathBreakables
 import gg.rsmod.plugins.content.mechanics.deadman.NigelWares
 import kotlin.test.Test
@@ -27,7 +28,7 @@ class SlayerHelmColoursTests {
         assertTrue(SlayerHelmColours.isImbued(25970))
         assertEquals(Items.KBD_HEADS, SlayerHelmColours.returnedHead(25970))
         assertNull(SlayerHelmColours.returnedHead(25975))
-        assertEquals(setOf(Items.KBD_HEADS, Items.KQ_HEAD, Items.ABYSSAL_HEAD, Items.VORKATHS_HEAD), SlayerHelmColours.Colour.values().mapNotNull { it.head }.toSet())
+        assertEquals(setOf(Items.KBD_HEADS, Items.KQ_HEAD, Items.ABYSSAL_HEAD, Items.VORKATHS_HEAD, KourendItems.DARK_CLAW, KourendItems.ALCHEMICAL_HYDRA_HEADS), SlayerHelmColours.Colour.values().mapNotNull { it.head }.toSet())
     }
 
     @Test

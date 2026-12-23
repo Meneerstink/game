@@ -68,6 +68,10 @@ object CollectionLogPages {
             "k'ril tsutsaroth" to listOf("Pet k'ril tsutsaroth", "Staff of the dead", "Zamorakian spear", "Steam battlestaff", "Zamorak hilt", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
             "nex" to listOf("Nexling", "Ancient hilt", "Nihil horn", "Zaryte vambraces", "Zaryte crossbow", "Torva full helm", "Torva platebody", "Torva platelegs", "Pernix cowl", "Pernix body", "Pernix chaps", "Virtus mask", "Virtus robe top", "Virtus robe bottom", "Nihil shard"),
             "dagannoth kings" to listOf("Pet dagannoth prime", "Pet dagannoth supreme", "Pet dagannoth rex", "Berserker ring", "Archers' ring", "Seers' ring", "Warrior ring", "Dragon hatchet", "Seercull", "Mud battlestaff"),
+            // OSRS Wiki 'Collection log' 23-12-2026 (Hydra leather is the item the gloves are made of).
+            "alchemical hydra" to listOf("Ikkle Hydra", "Hydra's claw", "Hydra tail", "Hydra leather", "Hydra's fang", "Hydra's eye", "Hydra's heart", "Dragon knife", "Dragon thrownaxe", "Jar of chemicals", "Alchemical hydra heads"),
+            "sarachnis" to listOf("Sraracha", "Jar of eyes", "Giant egg sac(full)", "Sarachnis cudgel"),
+            "skotizo" to listOf("Skotos", "Jar of darkness", "Dark claw", "Dark totem", "Uncut onyx", "Ancient shard"),
             "tztok-jad" to listOf("Tzrek-jad", "Fire cape"),
         )
 

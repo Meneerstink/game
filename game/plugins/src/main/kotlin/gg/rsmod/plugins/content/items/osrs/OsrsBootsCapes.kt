@@ -7,8 +7,9 @@ package gg.rsmod.plugins.content.items.osrs
  *
  * Sources (OSRS Wiki 20-12) and what this server does:
  * - Boots of stone: Slayer Equipment shop, 200 coins - here the same (every Slayer master's shop).
- * - Boots of brimstone (drake's claw on boots of stone), Devout boots (drake's tooth on holy sandals): drakes (Karuulm) are not on
- *   this server; Guardian boots (black tourmaline core from the Grotesque Guardians on Bandos boots), Granite boots (Fossil Island
+ * - Boots of brimstone (drake's claw on boots of stone), Devout boots (drake's tooth on holy sandals): made from the drops of the
+ *   drakes of Karuulm (kourend_recipes.plugin.kts), no longer sold at Nigel.
+ * - Guardian boots (black tourmaline core from the Grotesque Guardians on Bandos boots), Granite boots (Fossil Island
  *   wyverns), Aranea boots (araxytes), Mythical cape (Myths' Guild), Soul cape (Soul Wars) and Music cape (all music tracks, Olaf the
  *   Bard): their source is not here either, so owner rule 20-12 (c): sold at Nigel for Deadman Points ([gg.rsmod.plugins.content.mechanics.deadman.NigelWares.Gear]).
  * - Saradomin/Zamorak/Guthix max cape (god cape on a max cape), Ardougne max cape (Ardougne cloak 4), Mythical max cape (Mythical
