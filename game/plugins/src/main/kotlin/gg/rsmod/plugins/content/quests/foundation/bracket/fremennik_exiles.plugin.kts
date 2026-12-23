@@ -15,9 +15,9 @@ on_logout { ExilesWorld.leave(player) }
 on_player_death { ExilesWorld.clearMarket(player) }
 on_npc_killed { killer, npc -> ExilesWorld.onKilled(killer, npc) }
 
-// Who has no Talk-to of his own elsewhere.
+// Who has no Talk-to of his own elsewhere (the Rellekka Mord Gunnars: quest_foundation, as a bracket npc).
 for (id in listOf(
-    Npcs.REESO, Npcs.BARDUR, Npcs.JARVALD, Npcs.JARVALD_2437, Npcs.JARVALD_2438, Npcs.MARIA_GUNNARS, Npcs.MARIA_GUNNARS_5508, Npcs.MORD_GUNNARS, Npcs.MORD_GUNNARS_5482,
+    Npcs.REESO, Npcs.BARDUR, Npcs.JARVALD, Npcs.JARVALD_2437, Npcs.JARVALD_2438, Npcs.MARIA_GUNNARS, Npcs.MARIA_GUNNARS_5508, Npcs.MORD_GUNNARS_5482,
     Npcs.THORODIN, Npcs.SAILOR_1385,
 )) {
     if (world.definitions.get(NpcDef::class.java, id).options.none { it?.lowercase() == "talk-to" }) continue

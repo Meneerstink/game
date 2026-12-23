@@ -129,7 +129,8 @@ class FremennikExilesTests {
         assertEquals(4 to 0, ExilesWorld.hints(listOf(1, 2, 3, 4), listOf(1, 2, 3, 4)))
         assertEquals(0 to 4, ExilesWorld.hints(listOf(4, 3, 2, 1), listOf(1, 2, 3, 4)))
         assertEquals(1 to 0, ExilesWorld.hints(listOf(1, 1, 1, 1), listOf(1, 2, 3, 4)))
-        assertEquals(2 to 1, ExilesWorld.hints(listOf(1, 1, 2, 0), listOf(1, 2, 1, 0)))
+        assertEquals(2 to 2, ExilesWorld.hints(listOf(1, 1, 2, 0), listOf(1, 2, 1, 0)))
+        assertEquals(1 to 1, ExilesWorld.hints(listOf(1, 1, 2, 3), listOf(1, 2, 0, 0)))
     }
 
     @Test
