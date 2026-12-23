@@ -58,6 +58,9 @@ object UndergroundPassCaves {
     private const val GRID_SIZE = 5
     private const val GRID_IDLE_CYCLES = 33
 
+    val LEDGE_NORTH = Tile(2373, 9644, 0)
+    val LEDGE_SOUTH = Tile(2374, 9638, 0)
+
     /** The floor markings, each two tiles high (z and z + 1). */
     val WALL_TRAPS = listOf(Tile(2430, 9675), Tile(2432, 9675), Tile(2435, 9675), Tile(2440, 9677), Tile(2443, 9677))
 
@@ -443,13 +446,16 @@ object UndergroundPassCaves {
     }
 
     suspend fun QueueTask.crossLedge() {
-        if (player.tile.x < 2374 || player.tile.z < 9643) {
+        if (player.tile.z < 9640) {
             player.message("You can't cross the ledge from this side.")
             return
         }
+        // The ledge tiles themselves are closed ground: step onto it from the cave floor next to its north end.
         val start = Tile(2374, 9644, player.tile.height)
+        walkToTile(player, LEDGE_NORTH)
+        walkOverTile(player, start, 156)
         if (agilitySuccess(player, 200, 260)) {
-            darkanCrossLedge(player, start, Tile(2374, 9638, player.tile.height), 0.0, left = true)
+            darkanCrossLedge(player, start, LEDGE_SOUTH, 0.0, left = true)
             return
         }
         val slip = Tile(2374, 9641, player.tile.height)
