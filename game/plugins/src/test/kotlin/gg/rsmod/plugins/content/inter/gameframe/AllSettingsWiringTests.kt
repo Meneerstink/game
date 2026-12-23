@@ -58,6 +58,16 @@ class AllSettingsWiringTests {
         assertEquals("working inputs without wiring", emptyList<Int>(), missing)
     }
 
+    /** ALLSETTINGS-BUGS-2212/02 + 04: a STANDARD queue waits until the window is closed, and -1 (Escape) must keep the old value. */
+    @Test
+    fun `a number prompt runs while the window is open and Escape keeps the old value`() {
+        val ask = body("ask")
+        assertTrue("WEAK queue", ask.contains("player.queue(TaskPriority.WEAK)"))
+        val guard = ask.indexOf("if (value < 0) return@queue")
+        assertTrue("guard before store", guard in 0 until ask.indexOf("store(value)"))
+        assertTrue("no input outside ask()", !src.replace(ask, "").contains("inputInt("))
+    }
+
     @Test
     fun `every working dropdown has its options and a choice`() {
         val missing = rows(AllSettingsData.DROPDOWN).filterNot { Regex("\\b$it to (Dropdown|attackDropdown)\\(").containsMatchIn(src) }

@@ -331,7 +331,11 @@ abstract class Pawn(
 
     fun hasMoveDestination(): Boolean = futureRoute != null || movementQueue.hasDestination()
 
-    fun stopMovement() {
+    fun stopMovement(cancelPendingRoute: Boolean = false) {
+        if (cancelPendingRoute) {
+            futureRoute?.strategy?.cancel = true
+            futureRoute = null
+        }
         if (this is Player) {
             write(SetMapFlagMessage(255, 255))
         }

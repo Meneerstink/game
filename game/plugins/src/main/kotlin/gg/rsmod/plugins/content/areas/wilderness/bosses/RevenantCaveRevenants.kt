@@ -151,7 +151,13 @@ object RevenantCaveRevenants {
         DropTableFactory.build {
             main {
                 total(22)
-                nothing(10) // Six OSRS ancient artefacts await cache imports (DROPS-OSRS-DIFF-REST2/51).
+                // The six ancient artefacts are our Deadman emblems (owner decision N522), by rank; the 667 revenants share this table.
+                obj(emblem(1), slots = 1) // ancient emblem 1/22 skulled
+                obj(emblem(2), slots = 4) // ancient totem
+                obj(emblem(3), slots = 2) // ancient statuette
+                obj(emblem(4), slots = 1) // ancient medallion
+                obj(emblem(5), slots = 1) // ancient effigy
+                obj(emblem(6), slots = 1) // ancient relic
                 obj(Items.ANCIENT_CRYSTAL, slots = 3)
                 obj(Items.MAGIC_SEED, 2..6, slots = 4)
                 obj(Items.YEW_SEED, 2..6, slots = 4)
@@ -163,7 +169,12 @@ object RevenantCaveRevenants {
         DropTableFactory.build {
             main {
                 total(40)
-                nothing(15) // Same six missing artefacts at their unskulled weights.
+                obj(emblem(1), slots = 6) // ancient emblem 6/40
+                obj(emblem(2), slots = 4) // ancient totem 4/40
+                obj(emblem(3), slots = 2) // ancient statuette 2/40
+                obj(emblem(4), slots = 1) // ancient medallion 1/40
+                obj(emblem(5), slots = 1) // ancient effigy 1/40
+                obj(emblem(6), slots = 1) // ancient relic 1/40
                 obj(Items.ANCIENT_CRYSTAL, slots = 3)
                 obj(Items.MAGIC_SEED, 2..6, slots = 4)
                 obj(Items.YEW_SEED, 2..6, slots = 4)
