@@ -31,7 +31,7 @@ on_item_on_item(Items.WAKING_SLEEP_VIAL, Items.KINDLING) { LunarWorld.soak(playe
 on_item_on_item(Items.NEEDLE, Items.SUQAH_LEATHER) { LunarWorld.sew(player) }
 for (sink in listOf(Objs.SINK_16704, Objs.SINK_16705)) on_item_on_obj(obj = sink, item = Items.EMPTY_VIAL) { LunarWorld.fillVial(player) }
 
-for (stalagmite in listOf(15250, 15251)) {
+for (stalagmite in listOf(Objs.STALAGMITES_16679, Objs.STALAGMITE_16680)) {
     on_obj_option(obj = stalagmite, option = "Mine") {
         val pick =
             PickaxeType.values()
