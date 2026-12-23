@@ -1,0 +1,154 @@
+package gg.rsmod.plugins.content.bosses
+
+import gg.rsmod.plugins.api.HitType
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.bosses.cerberus.CerberusFight
+import gg.rsmod.plugins.content.bosses.cerberus.CerberusRules
+import gg.rsmod.plugins.content.bosses.kraken.KrakenFight
+import gg.rsmod.plugins.content.bosses.kraken.KrakenRules
+import gg.rsmod.plugins.content.bosses.vorkath.VorkathFight
+import gg.rsmod.plugins.content.bosses.vorkath.VorkathRules
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahFight
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Form
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Position
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Spot
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Step
+import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRules
+import gg.rsmod.plugins.content.combat.formula.DragonfireTable.Potion
+import gg.rsmod.plugins.content.skills.prayer.burying.DragonboneNecklace
+import java.util.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** DONOR-2312-BAZEN-KLEIN: the numbers of Zulrah, Vorkath, Cerberus and the Kraken against the OSRS Wiki, without a world. */
+class DonorBossRulesTests {
+    @Test fun `everything the four bosses need is in the import table`() {
+        assertTrue(ZulrahFight.ready(), "zulrah")
+        assertTrue(VorkathFight.ready(), "vorkath")
+        assertTrue(CerberusFight.ready(), "cerberus")
+        assertTrue(KrakenFight.ready(), "kraken")
+    }
+
+    // ------------------------------------------------------------------ Zulrah
+
+    /** OSRS Wiki "Zulrah/Strategies": forms and places of the four rotations (phase 2 onwards). */
+    @Test fun `zulrah walks the four wiki rotations`() {
+        fun path(index: Int) = ZulrahRotations.ROTATIONS[index].joinToString(" ") { "${it.form.name[0]}${it.position.name[0]}" }
+        assertEquals("RM BM GS RM BW GS BS GW RM", path(0))
+        assertEquals("RM BM GW BS RM GE BS GW RM", path(1))
+        assertEquals("GE RM BW GS BE GM GW BM GE BM", path(2))
+        assertEquals("BE GS BW RM GE GS BW GM BM GE BM", path(3))
+    }
+
+    @Test fun `each rotation has one jad phase and the opening only spits`() {
+        val jads = ZulrahRotations.ROTATIONS.map { r -> r.flatMap { it.steps }.filterIsInstance<Step.Jad>().single() }
+        assertEquals(listOf(10, 10, 10, 8), jads.map { it.count })
+        assertEquals(listOf(ZulrahRotations.Style.RANGED, ZulrahRotations.Style.RANGED, ZulrahRotations.Style.MAGIC, ZulrahRotations.Style.MAGIC), jads.map { it.first })
+        assertTrue(ZulrahRotations.OPENING.steps.all { it is Step.Clouds })
+    }
+
+    @Test fun `a finished rotation closes in the middle and starts over`() {
+        val cursor = ZulrahRotations.Cursor { 0 }
+        assertEquals(ZulrahRotations.OPENING, cursor.next())
+        repeat(9) { assertEquals(ZulrahRotations.ROTATIONS[0][it], cursor.next()) }
+        assertEquals(ZulrahRotations.CLOSING, cursor.next())
+        assertEquals(Form.RED to Position.MIDDLE, cursor.next().let { it.form to it.position })
+    }
+
+    @Test fun `zulrah turns a hit above fifty into 45 to 50`() {
+        assertEquals(50, ZulrahRules.capDamage(50, 0.0))
+        assertEquals(45, ZulrahRules.capDamage(51, 0.0))
+        assertEquals(50, ZulrahRules.capDamage(99, 0.999))
+    }
+
+    @Test fun `the tail misses who steps away or stands behind a pillar`() {
+        val aimed = Spot(2268, 3069)
+        assertTrue(ZulrahRules.tailReaches(aimed, aimed, firstSwing = false, rotation = 0))
+        assertTrue(!ZulrahRules.tailReaches(aimed, Spot(2270, 3069), firstSwing = false, rotation = 0))
+        assertTrue(!ZulrahRules.tailReaches(Spot(2272, 3072), Spot(2272, 3072), firstSwing = false, rotation = 0))
+    }
+
+    // ------------------------------------------------------------------ Vorkath
+
+    @Test fun `vorkath only bites who stands beside her`() {
+        assertEquals(99, VorkathRules.weight(beside = false))
+        assertEquals(118, VorkathRules.weight(beside = true))
+        val far = (0 until 99).map { VorkathRules.attack(it, beside = false) }
+        assertTrue(VorkathRules.Attack.MELEE !in far)
+        assertEquals(VorkathRules.Attack.values().toSet() - VorkathRules.Attack.MELEE, far.toSet())
+    }
+
+    @Test fun `her dragonfire follows the wiki protection table`() {
+        fun cap(shield: Boolean = false, wyvern: Boolean = false, prayer: Boolean = false, resisted: Boolean = false) =
+            VorkathRules.breathCap(VorkathRules.Protection(shield, wyvern, prayer, Potion.NONE), resisted)
+        assertEquals(80, cap())
+        assertEquals(20, cap(shield = true))
+        assertEquals(25, cap(wyvern = true))
+        assertEquals(30, cap(prayer = true))
+        assertEquals(0, VorkathRules.breathDamage(20, Potion.SUPER_ANTIFIRE))
+        assertEquals(20, VorkathRules.breathDamage(30, Potion.ANTIFIRE))
+    }
+
+    @Test fun `the bomb hurts half beside it and nothing two tiles away`() {
+        assertEquals(listOf(120, 60, 0), (0..2).map { VorkathRules.fireballDamage(120, it) })
+    }
+
+    @Test fun `the spawn hits for its remaining hitpoints`() {
+        assertEquals(60, VorkathRules.spawnDamage(38))
+        assertEquals(0, VorkathRules.spawnDamage(0))
+        assertEquals(30, VorkathRules.spawnDamage(19))
+    }
+
+    @Test fun `acid never lies under her and always under the player`() {
+        val random = Random(7)
+        repeat(50) {
+            val me = VorkathRules.Spot(2272, 4054)
+            val pools = VorkathRules.acidSpots(me) { random.nextInt(3) }
+            assertTrue(me in pools)
+            assertTrue(pools.none { it.x in 2271..2273 && it.z in 4064..4066 }, "her middle cell stays free")
+            assertTrue(pools.size in 50..57, "${pools.size} pools")
+        }
+    }
+
+    // ------------------------------------------------------------------ Cerberus
+
+    @Test fun `cerberus opens with the triple attack and saves souls and lava for lower health`() {
+        val full = (1..21).associateWith { CerberusRules.special(it, 600, skip = false) }
+        assertEquals(setOf(1, 11, 21), full.filterValues { it == CerberusRules.Special.TRIPLE }.keys)
+        assertEquals(setOf(CerberusRules.Special.TRIPLE), full.values.filterNotNull().toSet())
+        assertEquals(CerberusRules.Special.SOULS, CerberusRules.special(7, 399, skip = false))
+        assertNull(CerberusRules.special(7, 400, skip = false))
+        assertNull(CerberusRules.special(7, 399, skip = true))
+        assertNull(CerberusRules.special(5, 200, skip = false))
+        assertEquals(CerberusRules.Special.LAVA, CerberusRules.special(5, 199, skip = false))
+    }
+
+    @Test fun `a spectral shield halves the prayer a soul takes`() {
+        assertEquals(30, CerberusRules.soulDrain(spectral = false))
+        assertEquals(15, CerberusRules.soulDrain(spectral = true))
+    }
+
+    // ------------------------------------------------------------------ Kraken
+
+    @Test fun `ranged is a seventh and melee nothing against the kraken`() {
+        assertEquals(listOf(0, 1, 1, 7), listOf(0, 3, 7, 49).map { KrakenRules.damageTaken(HitType.RANGE, it) })
+        assertEquals(0, KrakenRules.damageTaken(HitType.MELEE, 40))
+        assertEquals(40, KrakenRules.damageTaken(HitType.MAGIC, 40))
+        assertEquals(28, KrakenRules.Kind.KRAKEN.maxHit)
+        assertEquals(2, KrakenRules.Kind.TENTACLE.maxHit)
+    }
+
+    // ------------------------------------------------------------------ Vorkath's necklace
+
+    @Test fun `the dragonbone necklace restores the wiki's points per bone`() {
+        assertEquals(1, DragonboneNecklace.points(Items.BONES))
+        assertEquals(2, DragonboneNecklace.points(Items.BIG_BONES))
+        assertEquals(3, DragonboneNecklace.points(Items.BABYDRAGON_BONES))
+        assertEquals(4, DragonboneNecklace.points(Items.DRAGON_BONES))
+        assertEquals(5, DragonboneNecklace.points(Items.SUPERIOR_DRAGON_BONES))
+        assertEquals(0, DragonboneNecklace.points(Items.ANCIENT_BONES))
+    }
+}
