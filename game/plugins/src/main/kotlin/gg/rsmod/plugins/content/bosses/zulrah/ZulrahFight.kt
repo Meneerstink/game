@@ -16,6 +16,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.bosses.BossArena
 import gg.rsmod.plugins.content.bosses.BossFight
 import gg.rsmod.plugins.content.bosses.BossIds
+import gg.rsmod.plugins.content.bosses.BossRecords
 import gg.rsmod.plugins.content.bosses.BossRetrieval
 import gg.rsmod.plugins.content.bosses.changeIncomingDamage
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Form
@@ -26,6 +27,7 @@ import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Style
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.mechanics.poison.Venom
+import gg.rsmod.plugins.content.quests.tab.KillCounts
 
 /**
  * One fight at Zulrah's shrine. Donor: TSPS-241 `Fight.Zulrah.js` / `Hazards.Zulrah.js` (timings, projectiles and tail measured there
@@ -332,7 +334,7 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
             BossIds.npc(NPC_SNAKELING_DEAD)?.let { snakeling.npc.setTransmogId(it) }
             kill(snakeling)
         }
-        player.message("Fight duration: <col=ff0000>${formatTicks(duration)}</col>.")
+        BossRecords.finish(player, ARENA.key, duration)
     }
 
     fun openExit() { exitScroll = place(LOC_EXIT, freeTileBeside()) }
@@ -351,7 +353,8 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
         const val NPC_PRIESTESS = 2033
         const val LOC_CLOUD = 11700
         const val LOC_EXIT = 11701
-        const val LOC_BOAT = 10068
+        /** The boat as it lies there for a player who may use it (10068 follows an OSRS varbit): Board, Quick-Board. */
+        const val LOC_BOAT = 46242
 
         const val ANIM_ATTACK = 5069
         const val ANIM_SPAWN = 5071
@@ -383,16 +386,11 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
         /** Wiki: free below 50 Zulrah kills, 100,000 coins from then on. */
         const val FEE = 100_000
         const val FREE_KILLS = 50
+        fun kills(player: Player): Int = BossIds.npc(2042)?.let { KillCounts.ofNpcs(player, intArrayOf(it)) } ?: 0
         fun fee(kills: Int) = if (kills < FREE_KILLS) 0 else FEE
         val PRIESTESS = BossRetrieval.Holder("zulrah",
             message = "Priestess Zul-Gwenwynig has retrieved some of your items. You can collect them from her at the pier in Zul-Andra.",
             reminder = "Priestess Zul-Gwenwynig is holding some of your items. You can collect them from her at the pier in Zul-Andra.",
-            fee = { player -> fee(BossIds.npc(2042)?.let { gg.rsmod.plugins.content.quests.tab.KillCounts.ofNpcs(player, intArrayOf(it)) } ?: 0) })
-
-        /** m:ss.cc, one tick being 0.6 seconds. */
-        fun formatTicks(ticks: Int): String {
-            val hundredths = ticks * 60
-            return "%d:%02d.%02d".format(hundredths / 6000, hundredths / 100 % 60, hundredths % 100)
-        }
+            fee = { player -> fee(kills(player)) })
     }
 }

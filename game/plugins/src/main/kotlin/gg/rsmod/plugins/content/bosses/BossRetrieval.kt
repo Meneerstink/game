@@ -39,6 +39,9 @@ object BossRetrieval {
         player.attr.remove(PAID)
     }
 
+    /** What collecting costs now: a collection that did not fit was already paid. */
+    fun due(player: Player, holder: Holder): Int = if (player.attr[PAID] == true) 0 else holder.fee(player)
+
     /** Payment and items move together or not at all; a collection that did not fit is paid only once. */
     fun retrieve(player: Player, holder: Holder): Result {
         if (!holds(player, holder)) return Result.EMPTY
@@ -46,7 +49,7 @@ object BossRetrieval {
         val inventory = ItemContainer(player.inventory)
         val bank = ItemContainer(player.bank)
         var coffer = player.attr[DEATH_COFFER_ATTR] ?: 0
-        val fee = if (player.attr[PAID] == true) 0 else holder.fee(player)
+        val fee = due(player, holder)
         if (fee > 0) {
             val held = remaining.filter { it.id == Items.COINS_995 }
             val available = coffer.toLong() + bank.getItemCount(Items.COINS_995) + inventory.getItemCount(Items.COINS_995) + held.sumOf { it.amount.toLong() }
