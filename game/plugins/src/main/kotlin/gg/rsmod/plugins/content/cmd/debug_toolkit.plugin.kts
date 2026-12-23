@@ -282,11 +282,21 @@ gg.rsmod.game.CommandServerCommands.handlers["oploc"] = { w, a ->
         if (p.gameSystem.inject(msg)) "clicked option $slot of $id at $x,$z for ${p.username} (at ${p.tile.x},${p.tile.z},${p.tile.height})" else "no handler"
     }
 }
+/** A slot number, or `i<item id>` for the first slot holding that item (quest bots: the slots shift during a route). */
+fun slotArg(
+    p: gg.rsmod.game.model.entity.Client?,
+    text: String?,
+): Int? {
+    if (text == null || !text.startsWith("i")) return text?.toIntOrNull()
+    val item = text.drop(1).toIntOrNull() ?: return null
+    return p?.inventory?.rawItems?.indexOfFirst { it?.id == item }?.takeIf { it >= 0 }
+}
+
 // `oplocitem <name> <inventory slot> <loc id> <x> <z>`: uses the item in that inventory slot on a loc through the real
 // OpLocT handler path (2026-10-29: the Warriors' Guild animator checked in the agent's own client).
 gg.rsmod.game.CommandServerCommands.handlers["oplocitem"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
-    val slot = a.getOrNull(1)?.toIntOrNull()
+    val slot = slotArg(p, a.getOrNull(1))
     val id = a.getOrNull(2)?.toIntOrNull()
     val x = a.getOrNull(3)?.toIntOrNull()
     val z = a.getOrNull(4)?.toIntOrNull()
@@ -690,7 +700,7 @@ gg.rsmod.game.CommandServerCommands.handlers["opspellplayer"] = { w, a ->
 }
 gg.rsmod.game.CommandServerCommands.handlers["opnpcitem"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
-    val slot = a.getOrNull(1)?.toIntOrNull()
+    val slot = slotArg(p, a.getOrNull(1))
     val id = a.getOrNull(2)?.toIntOrNull()
     val index = a.getOrNull(3)?.toIntOrNull() // optional npc index (nearnpcs 'id#index'): one specific npc, e.g. the cracked boulder in front (N606 13-11)
     var npc: gg.rsmod.game.model.entity.Npc? = null
@@ -707,6 +717,11 @@ gg.rsmod.game.CommandServerCommands.handlers["opnpcitem"] = { w, a ->
 }
 // `opheld <name> <option 1-5> <item id>`: an inventory item option (Dig with a spade, Rub, Eat...) through the real handler path.
 // `itemops <item id>` (PROJECT48): the inventory options of an item as the cache has them (option number = index + 1), for opheld scenarios.
+// `closemodal <name>`: closes the open main window as the client does (Esc); the running conversation goes on (`closeall` stops it).
+gg.rsmod.game.CommandServerCommands.handlers["closemodal"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    if (p == null) "usage: closemodal <name>" else if (p.gameSystem.inject(gg.rsmod.game.message.impl.CloseModalMessage())) "closed" else "no handler"
+}
 // `itemonitem <name> <item id A> <item id B>`: uses item A on item B in the inventory through the real OpHeldU handler (PROJECT48 21-11).
 gg.rsmod.game.CommandServerCommands.handlers["itemonitem"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
