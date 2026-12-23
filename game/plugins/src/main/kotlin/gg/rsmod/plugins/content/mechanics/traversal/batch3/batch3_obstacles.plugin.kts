@@ -146,11 +146,7 @@ shortcut(8742, "Pass") {
 // Bound in areas/poh/player_house.plugin.kts since the house can be moved to this town (owner 2026-10-10 night run).
 
 // ---- West Ardougne sewer pipe 2542 (2514,9737) -----------------------------------------------------------------------------------
-// Void PlagueCity.kt: without the opened grill (Plague City progress - no quest system here) the pipe answers the statement
-// "There is a grill blocking your way.".
-shortcut(2542, "Climb-up") {
-    player.queue { messageBox("There is a grill blocking your way.") }
-}
+// Bound in quests/foundation/bracket/plague_city.plugin.kts (the grill in front of it belongs to Plague City).
 
 // ---- Karamja: Dragon Slayer wall 25161 (2846,9635 / 2846,9636) ----------------------------------------------------------------------
 // 2009scape DragonSlayerPlugin case 25161: a force movement two tiles over the wall (x 2845 <-> 2847) with animation 839. Quest stage

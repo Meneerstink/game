@@ -133,14 +133,17 @@ fun Pawn.prepareForTeleport() {
  * @param startSound false when the caller already played the start sound (a spell's own cast sound).
  * @param exact true when the caller already chose a walkable tile in the area it means (quest travel lands beside the
  *   step's npc, FoundationQuests.landing): no Landing correction, which would move it out of a small room.
+ * @param questTrip a trip a quest itself offers: the fragile vials of Biohazard survive it.
  */
 fun Pawn.teleport(
     endTile: Tile,
     type: TeleportType,
     startSound: Boolean = true,
     exact: Boolean = false,
+    questTrip: Boolean = false,
 ) {
     lock = LockState.FULL_WITH_DAMAGE_IMMUNITY
+    if (!questTrip) (this as? Player)?.let { gg.rsmod.plugins.content.quests.foundation.bracket.Biohazard.onTeleport(it) }
 
     queue(TaskPriority.STRONG) {
         // PROJECT48 S45 Sigil of Last Recall: remember where this teleport started (routes that teleport without the canTeleport gate).

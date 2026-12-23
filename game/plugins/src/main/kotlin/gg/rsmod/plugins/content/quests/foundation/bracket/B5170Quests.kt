@@ -22,10 +22,41 @@ object B5170Quests {
             BracketNpc(Npcs.THORVALD_THE_WARRIOR, null, Direction.SOUTH, listOf("Strength wins the day.")),
             BracketNpc(Npcs.EDMOND, null, Direction.SOUTH, listOf("Ah hello. Thank you again for rescuing my daughter.")),
             BracketNpc(Npcs.ALRENA, null, Direction.SOUTH, listOf("I worry about Elena every day.")),
-            BracketNpc(Npcs.BRAVEK, null, Direction.SOUTH, listOf("Thanks again for the hangover cure.")),
-            BracketNpc(Npcs.ELENA_3215, gg.rsmod.game.model.Tile(2541, 9672, 0), Direction.SOUTH, listOf("It is a dreadful sickness.")),
-            BracketNpc(Npcs.OMART, null, Direction.SOUTH, listOf("Keep your head down in this city.")),
-            BracketNpc(Npcs.GUIDOR, null, Direction.SOUTH, listOf("My poor wife is ill.")),
+            BracketNpc(
+                Npcs.BRAVEK, null, Direction.SOUTH, listOf("My head hurts! I'll speak to you another day..."),
+                extra = { afterPlagueCity("Thanks again for the hangover cure.") },
+            ),
+            // Elena already sits in her cell (spawns_10135, 715 shows 3215 until she is free).
+            BracketNpc(Npcs.ELENA_3215, null, Direction.SOUTH, listOf("Please get me out of here!")),
+            BracketNpc(Npcs.CLERK, null, Direction.SOUTH, listOf("Welcome to the Civic Office of West Ardougne.")),
+            BracketNpc(Npcs.JETHICK, null, Direction.SOUTH, listOf("Hello. We don't get many newcomers around here.")),
+            BracketNpc(
+                Npcs.TED_REHNISON, null, Direction.SOUTH, listOf("Go away. We don't want any."),
+                extra = { afterPlagueCity("Elena is safe? She helped us a lot.") },
+            ),
+            BracketNpc(
+                Npcs.MARTHA_REHNISON, null, Direction.SOUTH, listOf("Go away. We don't want any."),
+                extra = { afterPlagueCity("Elena is safe? She helped us a lot.") },
+            ),
+            BracketNpc(
+                Npcs.MILLI_REHNISON, null, Direction.SOUTH, listOf("Mum says I can't talk to strangers."),
+                extra = { afterPlagueCity("Thank you for saving Elena!") },
+            ),
+            BracketNpc(Npcs.MOURNER_3216, null, Direction.SOUTH, listOf("Stay away. This house is full of the plague.")),
+            BracketNpc(Npcs.MOURNER_717, null, Direction.SOUTH, listOf("Stay away. This house is full of the plague.")),
+            BracketNpc(Npcs.JERICO, null, Direction.SOUTH, listOf("Hello. Mind the pigeons.")),
+            BracketNpc(Npcs.OMART, null, Direction.SOUTH, listOf("Hello.")),
+            BracketNpc(Npcs.KILRON, null, Direction.SOUTH, listOf("Hello. Keep your head down in this city.")),
+            BracketNpc(Npcs.CHEMIST, null, Direction.SOUTH, listOf("Sorry, I'm afraid we are just closing.")),
+            BracketNpc(Npcs.HOPS, null, Direction.SOUTH, listOf("Hello. Hic! I'm waiting for an errand.")),
+            BracketNpc(Npcs.CHANCY, null, Direction.SOUTH, listOf("Hello! Care for a game of chance?")),
+            BracketNpc(Npcs.DA_VINCI, null, Direction.SOUTH, listOf("Hello. I'm looking for inspiration.")),
+            BracketNpc(Npcs.HOPS_341, null, Direction.SOUTH, listOf("Hic! This inn has lovely beer.")),
+            BracketNpc(Npcs.CHANCY_339, null, Direction.SOUTH, listOf("My luck is about to change, I can feel it.")),
+            BracketNpc(Npcs.DA_VINCI_337, null, Direction.SOUTH, listOf("The light in this inn is terrible.")),
+            BracketNpc(Npcs.GUARD_368, null, Direction.SOUTH, listOf("Move along, please.")),
+            BracketNpc(Npcs.GUIDORS_WIFE, null, Direction.SOUTH, listOf("Hello. I'm busy looking after my husband.")),
+            BracketNpc(Npcs.GUIDOR, null, Direction.SOUTH, listOf("Hello. I feel much better now.")),
             BracketNpc(Npcs.KING_LATHAS, null, Direction.SOUTH, listOf("Leave me citizen. I'm far too busy to talk.")),
             BracketNpc(Npcs.KOFTIK, Tile(2438, 3313, 0), Direction.SOUTH, listOf("Hello adventurer, how's things?")),
             BracketNpc(Npcs.ELF_TRACKER, null, Direction.SOUTH, listOf("How goes it?")),
@@ -40,6 +71,12 @@ object B5170Quests {
                 extra = { helmReclaim() },
             ),
         )
+}
+
+private suspend fun QueueTask.afterPlagueCity(line: String): Boolean {
+    if (!PlagueCity.isFinished(player)) return false
+    chatNpc(line, facialExpression = FacialExpression.HAPPY)
+    return true
 }
 
 /**

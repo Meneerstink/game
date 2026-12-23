@@ -327,7 +327,7 @@ abstract class ShortQuest(
         // Owner 2026-09-26/27: a Dangerous destination always asks first (interface 382).
         val landing = near
         if (!gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.confirmQuestTravel(this, landing)) return
-        player.canTeleport(type) { player.teleport(landing, type, exact = landing != location) }
+        player.canTeleport(type) { player.teleport(landing, type, exact = landing != location, questTrip = true) }
     }
 
 

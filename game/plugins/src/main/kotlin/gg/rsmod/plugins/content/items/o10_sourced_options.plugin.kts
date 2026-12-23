@@ -12,8 +12,6 @@ import gg.rsmod.plugins.api.EquipmentType
  *    this game) and "Monkey language" (the phrase generator, used for the Listen option without the amulet).
  *  - Doll of Iban Search: Transcript:Underground Pass "Searching the doll". Our Underground Pass gives the doll after Kalrag with
  *    his blood on it (B5170UndergroundPass), so only the blood line follows.
- *  - Pigeon cage Open: Transcript:Biohazard "Opening pigeon cage" - the line when the bird feed was not thrown (our Biohazard has no
- *    pigeon step).
  *  - Zadimus corpse Bury: Transcript:Shilo Village "Burying the Zadimus corpse in the wrong place" (our Shilo Village takes the
  *    corpse to Trufitus, there is no burial place); the corpse stays.
  */
@@ -54,8 +52,6 @@ boundWhereCached(Items.DOLL_OF_IBAN, "search") { p ->
     p.message("You carefully search the doll...")
     p.message("Blood has been smeared onto the doll.")
 }
-
-boundWhereCached(Items.PIGEON_CAGE, "open") { p -> p.message("The pigeons don't want to leave.") }
 
 boundWhereCached(Items.ZADIMUS_CORPSE, "bury") { p ->
     p.message("You feel an unearthly compunction to bury this corpse!")
