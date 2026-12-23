@@ -4,6 +4,7 @@ import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.content.quests.QuestStatus
 
 /*
@@ -166,7 +167,8 @@ fun mabaStarted(player: Player) = QuestStatus.state(player, MABA_SLOT) != QuestS
 CAMEL_IDS.filter { id -> world.definitions.get(NpcDef::class.java, id).options.any { it == "Talk-to" } }.forEach { id ->
     on_npc_option(npc = id, option = "Talk-to") {
         val camel = player.getInteractingNpc()
-        player.queue {
+        // WEAK: askDung waits on its own fade, a STANDARD task is paused by it for good (N49).
+        player.queue(TaskPriority.WEAK) {
             if (!wearsCamulet(player)) {
                 insult()
                 player.message(

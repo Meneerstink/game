@@ -85,7 +85,9 @@ object LunarTalk : QuestTranscript.Hooks {
 
     suspend fun play(task: QueueTask, npc: Int, variant: String, from: Int = 0) {
         task.player.attr[talkingKey] = npc
+        LunarWorld.cancelDeparture(task.player)
         transcript.play(task, npc, variant, this, from)
+        LunarWorld.depart(task.player)
     }
 
     /** Whether [npc] has something to say now; never [variant], which may already move the quest on. */
@@ -421,9 +423,9 @@ object LunarTalk : QuestTranscript.Hooks {
         val stage = stage(player)
         when (option) {
             "Yes." -> if (npc in LOKARS && stage == 0) LunarDiplomacy.begin(player)
-            "That's fine, I'm just going to Pirates' Cove." -> if (npc in LOKARS && stage >= SAILED && atRellekka(player.tile)) LunarWorld.ferry(player, LunarWorld.Route.COVE)
-            "Can you take me back to Rellekka?" -> if (npc in LOKARS && stage >= SAILED && atCove(player.tile)) LunarWorld.ferry(player, LunarWorld.Route.RELLEKKA)
-            "Go now." -> if (npc in LOKARS && stage >= SAILED && hasSeal(player)) LunarWorld.ferry(player, LunarWorld.Route.COVE)
+            "That's fine, I'm just going to Pirates' Cove." -> if (npc in LOKARS && stage >= SAILED && atRellekka(player.tile)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.COVE)
+            "Can you take me back to Rellekka?" -> if (npc in LOKARS && stage >= SAILED && atCove(player.tile)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.RELLEKKA)
+            "Go now." -> if (npc in LOKARS && stage >= SAILED && hasSeal(player)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.COVE)
             "Perhaps it's the Navigator's fault?" -> if (npc in BENTLEYS && stage == JACK_HINT) moveTo(player, NAVIGATOR)
             "That seems like a fair deal." -> if (npc == Npcs.RIMAE_SIRSALIS && between(player, STAFF_GIVEN, KINDLING_GIVEN)) tan(player)
             "Jane Blud-Hagic-Maid" -> if (npc == Npcs.PAULINE_POLARIS && between(player, STAFF_GIVEN, KINDLING_GIVEN) && !held(player, Items.LUNAR_CAPE)) give(player, Items.LUNAR_CAPE, "cape")
@@ -456,14 +458,14 @@ object LunarTalk : QuestTranscript.Hooks {
                 val ring = PIECES.first { it.key == "ring" }
                 if (between(player, STAFF_GIVEN, KINDLING_GIVEN) && !held(player, ring.item) && !given(player, ring)) give(player, ring.item, "ring")
             }
-            "Zy03Vt", "1iO5AM" -> if (stage >= SAILED && atRellekka(player.tile)) LunarWorld.ferry(player, LunarWorld.Route.COVE)
-            "XRE4z2" -> if (stage >= SAILED && atCove(player.tile)) LunarWorld.ferry(player, LunarWorld.Route.RELLEKKA)
+            "Zy03Vt", "1iO5AM" -> if (stage >= SAILED && atRellekka(player.tile)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.COVE)
+            "XRE4z2" -> if (stage >= SAILED && atCove(player.tile)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.RELLEKKA)
             "1gG1ox", "mmhSS4", "_IDJDQ" -> if (between(player, DREAM, DEFEATED)) play(task, Npcs.ONEIROMANCER, LOST_ITEMS, from = 2)
             "szE3tO" ->
                 if (stage >= LUNAR_ISLE && atCove(player.tile)) {
-                    if (hasSeal(player)) LunarWorld.ferry(player, LunarWorld.Route.LUNAR_ISLE) else player.message("Captain Bentley will not sail without a Seal of passage.")
+                    if (hasSeal(player)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.LUNAR_ISLE) else player.message("Captain Bentley will not sail without a Seal of passage.")
                 }
-            "QIGQSG" -> if (stage >= LUNAR_ISLE && atLunarShip(player.tile)) LunarWorld.ferry(player, LunarWorld.Route.COVE_FROM_ISLE)
+            "QIGQSG" -> if (stage >= LUNAR_ISLE && atLunarShip(player.tile)) LunarWorld.ferryAfterTalk(player, LunarWorld.Route.COVE_FROM_ISLE)
             "jJ33Bh" ->
                 if (stage == STARTED) {
                     giveSeal(player)

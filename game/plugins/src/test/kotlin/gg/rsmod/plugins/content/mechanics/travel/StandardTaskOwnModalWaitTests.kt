@@ -21,6 +21,7 @@ class StandardTaskOwnModalWaitTests {
     private val roots = listOf(File("src/main/kotlin/gg/rsmod/plugins"))
 
     private val taskStart = Regex("""(?<![A-Za-z0-9_])(queue|lockingQueue)\s*(\(([^(){}]*)\))?\s*\{""")
+    private val taskHelper = Regex("""suspend fun QueueTask\.(\w+)\s*\(""")
     private val modalOpen = Regex("""(?<![A-Za-z0-9_])openInterface\s*\(""")
     private val timedWait = Regex("""(?<![A-Za-z0-9_.])wait\s*\(\s*\d""")
     private val modalClose = Regex("""closeMainInterface\s*\(|closeInterface\s*\(\s*(dest\s*=\s*)?InterfaceDestination\.MAIN_SCREEN(_FULL)?\b(?!_)|closeInterfaceModal\s*\(|closeModalInterface\s*\(""")
@@ -33,6 +34,7 @@ class StandardTaskOwnModalWaitTests {
         val offenders = mutableListOf<String>()
         for (file in sources) {
             val text = stripCommentsAndStrings(file.readText())
+            val helpers = modalHelpers(text)
             for (start in taskStart.findAll(text)) {
                 val receiver = text.substring(maxOf(0, start.range.first - 12), start.range.first)
                 // Npc and world queues are never paused by a player's menu.
@@ -42,7 +44,7 @@ class StandardTaskOwnModalWaitTests {
                 val open = start.range.last
                 val close = matchingBrace(text, open) ?: continue
                 val body = text.substring(open + 1, close)
-                val offence = ownModalWait(body) ?: continue
+                val offence = ownModalWait(body) ?: helperCall(body, helpers) ?: continue
                 val line = text.substring(0, open).count { it == '\n' } + 1
                 offenders += "${file.relativeTo(roots[0]).path.replace('\\', '/')}:$line ${start.groupValues[1]}(${args.trim()}) -> $offence"
             }
@@ -62,6 +64,9 @@ class StandardTaskOwnModalWaitTests {
         val weak = "player.lockingQueue(TaskPriority.WEAK) {\n player.openInterface(115, InterfaceDestination.MAIN_SCREEN_FULL)\n wait(3)\n}"
         val overlay = "player.lockingQueue {\n player.openInterface(dest = InterfaceDestination.MAIN_SCREEN_OVERLAY, interfaceId = 115)\n wait(3)\n}"
         val closed = "player.queue {\n player.openInterface(1, InterfaceDestination.MAIN_SCREEN)\n player.closeMainInterface()\n wait(3)\n}"
+        val helper = "suspend fun QueueTask.fadeTo(t: Tile, then: () -> Unit = {}) {\n player.openInterface(115, InterfaceDestination.MAIN_SCREEN_FULL)\n wait(3)\n}\n"
+        assertTrue(scan(helper + "player.lockingQueue(lockState = LockState.FULL) { fadeTo(t) }").isNotEmpty(), "the same shape through a helper must be caught")
+        assertTrue(scan(helper + "player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) { fadeTo(t) }").isEmpty(), "a WEAK task may call the helper")
         assertTrue(scan(broken).isNotEmpty(), "STANDARD lockingQueue + own MAIN_SCREEN_FULL fade + wait must be caught")
         assertTrue(scan(weak).isEmpty(), "a WEAK task is not paused by menus")
         assertTrue(scan(overlay).isEmpty(), "MAIN_SCREEN_OVERLAY is not a menu (runetek5 set_menu_open_check)")
@@ -74,9 +79,22 @@ class StandardTaskOwnModalWaitTests {
             val args = start.groupValues[3]
             if (args.contains("WEAK") || args.contains("STRONG")) return@mapNotNull null
             val close = matchingBrace(text, start.range.last) ?: return@mapNotNull null
-            ownModalWait(text.substring(start.range.last + 1, close))
+            val body = text.substring(start.range.last + 1, close)
+            ownModalWait(body) ?: helperCall(body, modalHelpers(text))
         }.toList()
     }
+
+    /** 23-12: the Lunar Diplomacy and Fremennik Exiles boats hid the same shape in a `QueueTask.fadeTo` of their own file. */
+    private fun modalHelpers(text: String): List<String> =
+        taskHelper.findAll(text).mapNotNull { fn ->
+            val argsEnd = matchingParen(text, fn.range.last) ?: return@mapNotNull null
+            val open = text.indexOf('{', argsEnd).takeIf { it >= 0 } ?: return@mapNotNull null
+            val close = matchingBrace(text, open) ?: return@mapNotNull null
+            fn.groupValues[1].takeIf { ownModalWait(text.substring(open + 1, close)) != null }
+        }.toList()
+
+    private fun helperCall(body: String, helpers: List<String>): String? =
+        helpers.firstOrNull { Regex("""(?<![A-Za-z0-9_])$it\s*\(""").containsMatchIn(body) }?.let { "$it() opens a main-screen modal and waits" }
 
     /** The first openInterface(..MAIN_SCREEN / MAIN_SCREEN_FULL..) followed by wait(n) with no close of that window in between. */
     private fun ownModalWait(body: String): String? {

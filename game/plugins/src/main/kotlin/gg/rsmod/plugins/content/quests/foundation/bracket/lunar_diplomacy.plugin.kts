@@ -87,7 +87,7 @@ for ((altar, staff, result) in LunarWorld.STAFF_STEPS) {
 
 // Lunar ore in a furnace, the lunar bar on an anvil.
 for (furnace in Smelting.FURNACES) on_item_on_obj(obj = furnace, item = Items.LUNAR_ORE) { LunarWorld.smelt(player) }
-for (anvil in listOf(Objs.ANVIL, Objs.ANVIL_12692, Objs.ANVIL_2783, Objs.ANVIL_24744)) on_item_on_obj(obj = anvil, item = Items.LUNAR_BAR) { LunarWorld.smithHelm(player) }
+for (anvil in listOf(Objs.ANVIL, Objs.ANVIL_12692, Objs.ANVIL_2783, Objs.ANVIL_24744)) on_item_on_obj(obj = anvil, item = Items.LUNAR_BAR) { if (!ExilesWorld.smithSigil(player)) LunarWorld.smithHelm(player) }
 
 // The first tiles of the Moon Clan's town: the player has arrived.
 on_enter_simple_polygon_area(SimplePolygonArea(arrayOf(Tile(2109, 3913), Tile(2113, 3917)))) { LunarWorld.enterTown(player) }
