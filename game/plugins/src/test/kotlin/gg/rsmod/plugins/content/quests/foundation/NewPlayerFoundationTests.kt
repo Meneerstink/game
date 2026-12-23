@@ -1018,7 +1018,9 @@ class NewPlayerFoundationTests {
                 val step = quest.steps.first { it.fight == fight }
                 // Merlin's Crystal first sends the player to Lancelot; Mordred is a later part of the same step.
                 // Regicide first leads to the tracks; the guard waits further west along them.
-                val laterPart = quest == gg.rsmod.plugins.content.quests.foundation.bracket.MerlinsCrystal || quest == gg.rsmod.plugins.content.quests.foundation.bracket.Regicide
+                // Roving Elves first leads to the gravestone; the guardian waits in the tomb below.
+                val laterPart = quest == gg.rsmod.plugins.content.quests.foundation.bracket.MerlinsCrystal || quest == gg.rsmod.plugins.content.quests.foundation.bracket.Regicide ||
+                    quest == gg.rsmod.plugins.content.quests.foundation.bracket.RovingElves
                 if (!laterPart) assertEquals(fight.tile, step.location, "${quest.name}: the fight tile is the step's travel tile (walkability-checked)")
                 assertTrue(step.journal.joinToString(" ").contains("level ${fight.level}"), "${quest.name}: journal shows the level")
             }
