@@ -148,6 +148,7 @@ suspend fun QueueTask.options(
     }
     player.setComponentText(interfaceId = interfaceId, component = 1, text = title)
     OptionTitleSwords.apply(player, interfaceId, title) // N499: never a title over its swords
+    if (TestOptions.enabled) TestOptions.texts[player] = optionsFiltered
     player.interfaces.optionsOpen = true
 
     terminateAction = closeDialog
@@ -758,4 +759,10 @@ suspend fun QueueTask.produceItemBox(
     val qty = player.getMakeQuantity()
 
     logic(player, item, qty)
+}
+
+/** Test server only: the texts of the last options box, so a test bot can answer by text (`dlg <name> pick:<text>`). */
+object TestOptions {
+    val enabled = System.getProperty("rsps.testServer") == "true"
+    val texts = java.util.WeakHashMap<Player, List<String>>()
 }
