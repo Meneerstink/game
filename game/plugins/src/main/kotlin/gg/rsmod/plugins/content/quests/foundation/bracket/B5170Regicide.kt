@@ -123,7 +123,7 @@ object Regicide : ShortQuest(
             ),
             QuestStep(
                 npc = -1,
-                journal = listOf("I should follow the ${red("tracks")} west through the dense woodland."),
+                journal = listOf("I should follow the ${red("tracks")} west through the dense woodland.", "A ${red("Tyras guard")} (level 110) may be waiting there."),
                 done = listOf("I defeated the Tyras guard who blocked the path."),
                 place = "Tyras's old camp",
                 location = TRACKS_POST,
