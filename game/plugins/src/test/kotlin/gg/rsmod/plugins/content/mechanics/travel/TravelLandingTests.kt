@@ -325,6 +325,7 @@ class TravelLandingTests {
                 "$ROOT/areas/voidoutpost/void_outpost_boat.plugin.kts",
                 "$ROOT/mechanics/travel/waterbirth_boat.plugin.kts",
                 "$ROOT/areas/karamja/travel_cart.plugin.kts",
+                "$ROOT/areas/mosleharmless/mos_le_harmless_travel.plugin.kts",
             )
 
         /** Canoe destination buttons (CanoeUtils.getDestinationFromButtonId: Lumbridge, Champions' Guild, Barbarian Village, Edgeville, Wilderness). */
