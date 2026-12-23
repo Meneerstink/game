@@ -270786,7 +270786,6 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270820,7 +270819,6 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270854,7 +270852,6 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -270888,7 +270885,6 @@
     ranged_strength: 135
     magic_damage: 0
     attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 65}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0

@@ -96,7 +96,7 @@ class OsrsPilotImportTests {
             OsrsOrnamentKits.forOrnamented(Items.OCCULT_NECKLACE_OR),
         )
         // Night run 2026-09-19: the detach option comes from the table ("Dismantle" by default, "Split" on the 667 native kits).
-        assertTrue("OsrsOrnamentKits.ALL.forEach" in script && "item = ornament.ornamented, option = ornament.detachOption" in script)
+        assertTrue("OsrsOrnamentKits.ALL.forEach" in script && "menu.firstOrNull { it.equals(ornament.detachOption, ignoreCase = true) }" in script && "item = ornament.ornamented, option = detach" in script)
         assertEquals("Dismantle", OsrsOrnamentKits.forOrnamented(Items.OCCULT_NECKLACE_OR)!!.detachOption)
         assertTrue("item = Items.AVERNIC_DEFENDER, option = \"Dismantle\"" in script)
     }
