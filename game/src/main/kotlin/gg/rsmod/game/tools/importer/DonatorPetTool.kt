@@ -12,6 +12,7 @@ import java.io.File
  * Verbs:
  *  - `build [--apply]`  - items (+ merged meshes) through [ImportBatchOrchestrator], then the 16 npcs on free ids at the end of the
  *    cache, then the rows in pets_667.tsv / pet_upgrades.tsv / pet_item_upgrades.tsv. Safe to run again: what exists is kept.
+ *  - `icon [--apply]` - rewrites the merged icon meshes of the items (same model ids) from the npc models as [merge] makes them now.
  *  - `camera [--apply]` - rewrites the icon camera (item ops 4-8) of the 16 items from [PETS] (tuning after a screenshot).
  *
  * NOTE: these rows sit AFTER the range [BurdenTrinketTool] numbers by index (npcs 14672.., items 24237..); that tool's `npcs` /
@@ -169,7 +170,8 @@ object DonatorPetTool {
 
     /**
      * The npc's models as one untextured version-13 mesh (the 667 encoder writes no complex texture mappings, and every source
-     * model has them): vertices in fine units, per-face priorities, colours with the npc's recolours applied, alpha kept.
+     * model has them): vertices in fine units, per-face priorities, colours with the npc's recolours applied. Face alpha is dropped: the
+     * mesh is only the inventory icon, and a see-through ghost (the Barrows brothers) draws there as a dark blot.
      */
     fun merge(
         parts: List<ModelData>,
@@ -178,7 +180,6 @@ object DonatorPetTool {
         val out = ModelData(parts.sumOf { it.vertexCount }, parts.sumOf { it.faceCount }, 0)
         out.version = 13
         val priority = ByteArray(out.faceCount)
-        val alpha = ByteArray(out.faceCount)
         val shading = ByteArray(out.faceCount)
         var v = 0
         var f = 0
@@ -196,14 +197,12 @@ object DonatorPetTool {
                 val colour = mesh.faceColour[i].toInt() and 0xFFFF
                 out.faceColour[f + i] = (recolours[colour] ?: colour).toShort()
                 priority[f + i] = mesh.facePriority?.get(i) ?: mesh.globalPriority
-                alpha[f + i] = mesh.faceAlpha?.get(i) ?: 0
                 shading[f + i] = mesh.shadingType?.get(i) ?: 0
             }
             v += mesh.vertexCount
             f += mesh.faceCount
         }
         out.facePriority = priority
-        if (parts.any { it.faceAlpha != null }) out.faceAlpha = alpha
         if (parts.any { it.shadingType != null }) out.shadingType = shading
         return out
     }
@@ -446,12 +445,44 @@ object DonatorPetTool {
         commit(mutations, apply, "CAMERA")
     }
 
+    /** Rewrites the merged icon meshes in place (the model id comes from the item's wide model opcode). */
+    private fun icon(apply: Boolean) {
+        val mapped = ImportBatchOrchestrator.readExistingMapping(File(OsrsItemImportTool.ASSET_MAP)).itemLocalIdBySourceIdentity
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in PETS) {
+                val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
+                val ids = models(npc)
+                val recol = recolours(npc)
+                if (ids.size == 1 && recol.isEmpty()) continue
+                val item = requireNotNull(mapped[itemIdentity(pet)]) { "${pet.name} is not imported yet - run build first" }
+                val def = requireNotNull(library.data(INDEX_ITEM, item ushr 8, item and 0xFF)) { "item $item missing" }
+                check((def[0].toInt() and 0xFF) == ModelArchive.OBJ_WIDE_MODEL && def[1].toInt() == 1) { "item $item does not start with a wide model" }
+                val model = (1..4).fold(0) { acc, i -> (acc shl 8) or (def[1 + i].toInt() and 0xFF) }
+                val current = requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }
+                val parts = ids.map { Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, it)) { "model $it missing" }, geometryOnly = true) }
+                val merged = merge(parts, recol)
+                val bytes = Rev667ModelEncoder.encode(merged)
+                val differences = ModelConvertTool.compare(merged, Rev667ModelDecoder.decode(bytes))
+                check(differences.isEmpty()) { "${pet.name}: the merged mesh does not decode back: $differences" }
+                if (bytes.contentEquals(current)) continue
+                println("PLAN model $model (${pet.name}, item $item) ${current.size} -> ${bytes.size} bytes")
+                mutations += CacheMutation(ModelArchive.MODELS, model, 0, bytes, "DONATOR-DINGEN icon mesh $model (${pet.name})", CacheItemProbeTool.sha1(current))
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "ICON")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         when (args.getOrNull(0)) {
             "build" -> build("--apply" in args)
             "camera" -> camera("--apply" in args)
-            else -> error("Usage: build [--apply] | camera [--apply]")
+            "icon" -> icon("--apply" in args)
+            else -> error("Usage: build [--apply] | camera [--apply] | icon [--apply]")
         }
     }
 }
