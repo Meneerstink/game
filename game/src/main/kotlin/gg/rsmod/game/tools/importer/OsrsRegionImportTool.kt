@@ -509,6 +509,23 @@ object OsrsRegionImportTool {
             // Watson's house 6455 were imported before and are left out.
             // Lessons of the earlier imports from the start: tile flag 0x8 = 'do not draw' in rev 667 (N522), OSRS hidden overlays out
             // (N568), sea/river/lake water onto our sea overlay 111 (Necropolis + Hosidius river in 'watson-floor', N633).
+            // DONOR-2312-KOUREND-MONSTERS (owner 23-12): the undergrounds of Kourend, same source cache as the surface (1884).
+            "karuulm-dungeon" to Batch(listOf(5021, 5022, 5023, 5278, 5279, 5280, 5535, 5536), listOf(34553, 34554, 34555, 34556, 34568, 34569, 34570), "Karuulm Slayer Dungeon + Alchemical Hydra",
+                clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            "kourend-catacombs" to Batch(listOf(6556, 6557, 6812, 6813, 6810), listOf(28923, 28924), "Catacombs of Kourend + Skotizo arena",
+                clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            "forthos-dungeon" to Batch(listOf(7322, 7323), listOf(34895), "Forthos Dungeon + Sarachnis",
+                clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            "lizardman-caves" to Batch(listOf(5275, 5277), emptyList(), "Lizardman Caves + Lizardman Temple (shamans)",
+                clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
             "kourend-kebos" to Batch(KOUREND_KEBOS_SQUARES, emptyList(), "Great Kourend + Kebos Lowlands (cache aug-2024)",
                 clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),

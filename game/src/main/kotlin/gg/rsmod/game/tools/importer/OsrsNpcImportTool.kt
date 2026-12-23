@@ -174,6 +174,14 @@ object OsrsNpcImportTool {
             // N522 nachtrun deel 2: Calvar'ion's Skeleton Hellhound 12107 (level 115) and Greater Skeleton Hellhound 12108 (level 139)
             // (OSRS Wiki infobox ids; classic DOG_UPDATE_WOLF_READY 6580 / SKELETON_HELLHOUND_WALK 6577).
             "calvarion-hounds" to listOf(12107, 12108),
+            // DONOR-2312-KOUREND-MONSTERS: Karuulm (wyrm dark/light, drake + death form, hydra, sulphur lizard, superiors, the three
+            // hunters, Kaal guards), HYDRABOSS stages 8615..8622; Catacombs KOUREND_* 7241..7283, CATA_BOSS 7286 / altar 7288 / ankou 7296,
+            // reanimated demon 7036; HOSDUN_SPIDER 8703, HOSDUN_DRUID 2145, SARACHNIS 8713..8715; ZEAH_LIZARD* 6766..6768, 6914..6919.
+            "kourend-karuulm" to listOf(8609, 8610, 8611, 8612, 8613, 8614, 10398, 10399, 10400, 10401, 10402, 8602, 8603, 8604, 8605, 8606, 8607, 8608),
+            "kourend-hydraboss" to (8615..8622).toList(),
+            "kourend-catacombs" to (7241..7249).toList() + (7251..7283).toList() + listOf(7286, 7288, 7296, 7036),
+            "kourend-forthos" to listOf(8703, 2145, 8713, 8714, 8715),
+            "kourend-lizardmen" to listOf(6766, 6767, 6768, 7744, 7745, 8565, 6914, 6915, 6916, 6917, 6918, 6919),
             // HUNTER-GATEN 29-11 (nachtrun plan v2 blok 6): the Wilderness black chinchompa (RuneLite gameval HUNTING_CHINCHOMPA_BLACK
             // 2912; spawns OpenRune map/npcs/wilderness.toml, 12 tiles around 3146,3774).
             "hunter-black-chin" to listOf(2912),
@@ -321,6 +329,16 @@ object OsrsNpcImportTool {
             // calvarion-hounds: RuneLite gameval AnimationID DOG_UPDATE_SKELETON_HELLHOUND_ATTACK 6579 / _DEFEND 6578, DOG_UPDATE_WOLF_DEATH
             // 6558 (the old skeleton hellhounds' Kronos death on the same wolf rig).
             "calvarion-hounds" to listOf(6579, 6578, 6558),
+            // DONOR-2312: gameval seq names - HYDRA_LESSER_* 8261..8264, WYRM_* 8268..8272, DRAKE_* 8275..8278, SULPHUR_LIZARD_* 8283/8284,
+            // SUPERIOR_HYDRA_* 7008/7010/8759/8760, SUPERIOR_WYRM_TRANSITION_UP 8761, SUPERIOR_DRAKE_MELEE_SPECIAL 8762.
+            "kourend-karuulm" to (8261..8264).toList() + (8268..8272).toList() + (8275..8278).toList() + listOf(8283, 8284, 7008, 7010, 8759, 8760, 8761, 8762),
+            "kourend-hydraboss" to (8232..8258).toList() + (9111..9114).toList(),
+            // Combat sequences per npc: open-osrs-npc-animations (observed in OSRS).
+            "kourend-catacombs" to listOf(2309, 1537, 1535, 1538, 64, 65, 67, 68, 69, 4676, 4680, 1555, 1557, 1558, 4665, 4667, 4668, 81, 89, 91, 92, 80,
+                6722, 6562, 6566, 6576, 1283, 1286, 1287, 1340, 1341, 1342, 4651, 4652, 4653, 4657, 4658, 4659, 5532, 5533, 5534, 5485, 5489, 5491,
+                185, 186, 188, 1523, 1524, 1525, 1550, 1552, 1553, 1585, 1586, 1587, 1528, 1529, 1530, 1531, 1507, 1508, 1509, 422, 425, 836),
+            "kourend-forthos" to listOf(5327, 5328, 5329, 5571, 5578, 5579, 5580, 4410, 8147, 8318),
+            "kourend-lizardmen" to listOf(7192, 7193, 7194, 7196, 7152, 6946, 7157, 7158, 7159, 7160),
             // wildy-npcs (GPT-A N522-NPCS-ONDERZOEK.txt, all classic, same frame base as each npc's stand): SCORPION_UPDATE_ATTACK_TAIL
             // 6254 / _DEFEND 6255 / _DEATH 6256; ZOMBIE_UPDATE_DEFEND_NORMAL 5567 / _ATTACK_NORMAL 5568 / _DEATH_NORMAL 5569; DRAGON_ATTACK 80,
             // DRAGON_FIREBREATH_ALL_ATTACK 81, DRAGON_BLOCK 89, DRAGON_DEATH 92; NPC_ENT_DEFEND_01 12504 / _02 12505, _ATTACK_01 12506 /
@@ -688,6 +706,7 @@ object OsrsNpcImportTool {
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
         println("PREFLIGHT transaction=${transaction.id} mutations=${unique.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        plan.filter { it.outcome == MutationOutcome.REPLACE }.forEach { println("  REPLACES ${it.mutation.describeLocation()} (${it.mutation.label}) in ${it.target}") }
         errors.forEach { println("  BLOCKING: $it") }
         check(errors.isEmpty()) { "preflight blocked; nothing written" }
         if (!apply) {

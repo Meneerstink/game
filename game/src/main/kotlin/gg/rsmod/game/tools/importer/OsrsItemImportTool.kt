@@ -1393,6 +1393,37 @@ object OsrsItemImportTool {
                 ),
             // N490 (owner 2026-10-31 17:3x plan): OSRS item 28775 "Ruinous powers" - read once to unlock the Ruinous Powers book
             // (after Desert Treasure II); untradeable, a drop only.
+            // DONOR-2312-KOUREND-MONSTERS (owner 23-12): what the Kourend monsters drop in OSRS (Wiki 23-12) and this server lacked.
+            // Sarachnis cudgel = the 667 Dragon mace class (686 8, spiked) with 65 Attack; Dragon harpoon = the Dragon dagger class
+            // (stab sword) with 60 Attack to wield and 61 Fishing to use; the two necklaces need 70 Prayer.
+            "kourend-items" to
+                listOf(
+                    Spec(22780, noted = true), // Wyrm bones
+                    Spec(22783, noted = true), // Drake bones
+                    Spec(22786, noted = true), // Hydra bones
+                    Spec(22960, noted = true), // Drake's tooth
+                    Spec(22957, noted = true), // Drake's claw
+                    Spec(22973), // Hydra's eye
+                    Spec(22971), // Hydra's fang
+                    Spec(22969), // Hydra's heart
+                    Spec(22988, noted = true), // Hydra tail
+                    Spec(22966, noted = true), // Hydra's claw
+                    Spec(23077), // Alchemical hydra heads
+                    Spec(23064, noted = true), // Jar of chemicals
+                    Spec(22111, noted = true, rev667Params = mapOf(749 to 5, 750 to 70)), // Dragonbone necklace
+                    Spec(22986, rev667Params = mapOf(749 to 5, 750 to 70)), // Bonecrusher necklace
+                    Spec(21028, noted = true, rev667Params = mapOf(644 to 1381, 686 to 5, 687 to 1, 749 to 0, 750 to 60, 770 to 10, 771 to 61), weaponType = 5, attackAudio = 2500), // Dragon harpoon
+                    Spec(19679), // Dark totem base
+                    Spec(19681), // Dark totem middle
+                    Spec(19683), // Dark totem top
+                    Spec(19685), // Dark totem
+                    Spec(21275), // Dark claw
+                    Spec(19701, noted = true), // Jar of darkness
+                    Spec(23528, noted = true, rev667Params = mapOf(686 to 8, 749 to 0, 750 to 65), weaponType = 8), // Sarachnis cudgel
+                    Spec(23525, noted = true), // Jar of eyes
+                    Spec(23517, noted = true), // Giant egg sac(full)
+                    Spec(23520), // Giant egg sac
+                ),
             "ruinous-book" to
                 listOf(
                     Spec(28775), // Ruinous powers
