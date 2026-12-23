@@ -220,7 +220,13 @@ object UntradeableDeathProtection {
         val outcomes =
             untradeable.map {
                 val fate = fateOf(definitions, it.item, deepWilderness)
-                UntradeableOutcome(it, fate.fate, fate.killerCoins)
+                // QUEST-LAMP (22-12): a quest item that comes back for free (Combat Tutors) or for less than the killer gets (its quest
+                // npc) pays the killer nothing, or two friends could make coins with it.
+                val again = gg.rsmod.plugins.content.quests.foundation.QuestItemReclaim.price(result.victim, it.item.id)
+                val free = fate.fate == UntradeableFate.LOST_FOR_COINS &&
+                    ((again != null && again < fate.killerCoins) ||
+                        gg.rsmod.plugins.content.quests.foundation.TutorQuestItems.freeAgain(result.victim, it.item.id))
+                UntradeableOutcome(it, fate.fate, if (free) 0L else fate.killerCoins)
             }
         return result.copy(itemRisk = result.itemRisk.copy(lost = rest)) to outcomes
     }

@@ -567,18 +567,22 @@ suspend fun QueueTask.doubleItemMessageBox(
     terminateAction!!(this)
 }
 
-suspend fun QueueTask.destroyItem(item: Int) {
+suspend fun QueueTask.destroyItem(
+    item: Int,
+    title: String = "Are you sure you want to destroy this item?",
+    note: String = "If you destroy this item, you will have to earn it again.",
+) {
     val itemName =
         player.world.definitions
             .get(ItemDef::class.java, item)
             .name
     player.setComponentItem(interfaceId = 94, component = 9, item = item, amountOrZoom = 1)
     player.setComponentText(interfaceId = 94, component = 8, text = itemName)
-    player.setComponentText(interfaceId = 94, component = 2, text = "Are you sure you want to destroy this item?")
+    player.setComponentText(interfaceId = 94, component = 2, text = title)
     player.setComponentText(
         interfaceId = 94,
         component = 7,
-        text = "If you destroy this item, you will have to earn it again.",
+        text = note,
     )
     player.openInterface(interfaceId = 94, parent = 752, child = 12)
 

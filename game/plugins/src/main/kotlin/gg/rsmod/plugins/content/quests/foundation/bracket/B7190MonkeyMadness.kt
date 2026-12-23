@@ -27,10 +27,10 @@ import gg.rsmod.plugins.content.quests.red
 
 private val NARNODE_POST = Tile(2466, 3497, 0)
 private val HANGAR_POST = Tile(2648, 4517, 0)
-private val WAYDAR_POST = Tile(2891, 2724, 0)
+private val WAYDAR_POST = Tile(2897, 2727, 0)
 private val GARKOR_POST = Tile(2805, 2762, 0)
 private val ZOOKNOCK_POST = Tile(2803, 9145, 0)
-private val AWOWOGEI_POST = Tile(2793, 2765, 0)
+private val AWOWOGEI_POST = Tile(2803, 2764, 0)
 private val DEMON_FIGHT = Tile(2808, 2766, 0)
 
 object MonkeyMadness : ShortQuest(

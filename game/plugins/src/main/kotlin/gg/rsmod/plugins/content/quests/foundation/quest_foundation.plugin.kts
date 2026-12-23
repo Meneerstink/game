@@ -37,8 +37,9 @@ QuestBosses.SCRIPTS.forEach { script ->
 
 // Quest Helper (QuestHelper): arrows to the tracked quest's next step, and fight-step bosses appearing on arrival.
 on_login {
+    QuestHelper.Panel.forget(player)
     if (QuestHelper.needsTimer(player)) QuestHelper.start(player)
-    QuestHelperPanel.push(player, force = true)
+    QuestHelperPanel.push(player, force = true, list = true)
 }
 
 // The Quest Helper side panel (QuestHelperPanel, client RspsQuestHelper): its buttons send these.
@@ -195,8 +196,8 @@ val alreadyBound =
     FoundationQuests.NPC_POSTS.map { it.npc }.toSet() +
         setOf(Npcs.BRUNDT_THE_CHIEFTAIN, Npcs.GARKOR, Npcs.ANITA, Npcs.EDMOND, Npcs.KING_ARTHUR, Npcs.SIR_LANCELOT, BeneathCursedSands.startNpc)
 val bracketNpcs = gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.NPCS.filter { it.npc !in alreadyBound }
-// One npc can stand on several posts (Lazim): every post is spawned, the Talk-to is bound once.
-bracketNpcs.forEach { post -> post.tile?.let { spawn_npc(npc = post.npc, x = it.x, z = it.z, height = it.height, walkRadius = 0, direction = post.facing) } }
+// One npc can stand on several posts (Lazim): every post is spawned once (two quests can share it: Awowogei), the Talk-to is bound once.
+bracketNpcs.distinctBy { it.npc to it.tile }.forEach { post -> post.tile?.let { spawn_npc(npc = post.npc, x = it.x, z = it.z, height = it.height, walkRadius = 0, direction = post.facing) } }
 // An npc whose cache definition has no Talk-to cannot be bound (boot error 21-11, Achietties 796): skipped with a warning (dossier BRACKET-QUESTS).
 // Achietties (796, Heroes' Quest start): the server's decoder reads his option list as ["w?"] (the client cache has "Talk-to") - set it.
 world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, Npcs.ACHIETTIES)?.let { def ->
@@ -212,6 +213,20 @@ bracketNpcs.filter { talkable(it.npc) }.groupBy { it.npc }.values.map { group ->
             if (post.extra?.invoke(this) == true) return@queue
             chatNpc(*post.idle.toTypedArray(), facialExpression = FacialExpression.CALM_TALK)
         }
+    }
+}
+
+// QUEST-LAMP 22-12: npcs that only give a lost quest item back (QuestItemReclaim). Kael on his OSRS tile in the old Myreque hideout; the
+// ghost at the Goblin Cave entrance, where this server fights Bouncer; the Dark Mage already stands in West Ardougne (spawns_9779).
+spawn_npc(npc = Npcs.KAEL_FORSHAW_7675, x = 3624, z = 9630, direction = Direction.SOUTH)
+spawn_npc(npc = QuestItemReclaim.GENERALS_SHADOW_GHOST, x = 2621, z = 3391, direction = Direction.WEST)
+mapOf(
+    Npcs.KAEL_FORSHAW_7675 to "The Myreque thanks you for all you have done.",
+    QuestItemReclaim.GENERALS_SHADOW_GHOST to "Woooo... It is quiet here without Bouncer.",
+    Npcs.DARK_MAGE to "Leave me to my studies.",
+).forEach { (id, idle) ->
+    on_npc_option(npc = id, option = "talk-to") {
+        player.queue { if (!QuestItemReclaim.talk(this, id)) chatNpc(idle, facialExpression = FacialExpression.CALM_TALK) }
     }
 }
 

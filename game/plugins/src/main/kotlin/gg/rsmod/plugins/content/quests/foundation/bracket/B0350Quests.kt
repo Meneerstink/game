@@ -46,7 +46,7 @@ object B0350Quests {
             BracketNpc(Npcs.MALIGNIUS_MORTIFER, null, gg.rsmod.game.model.Direction.NORTH, listOf("Enchantments are my trade.")),
             BracketNpc(XNpcs.FAIRY_VERY_WISE, Tile(2451, 4424, 0), gg.rsmod.game.model.Direction.SOUTH, listOf("Hush - the Fairy Queen needs rest.")),
             BracketNpc(XNpcs.FAIRY_QUEEN, Tile(2447, 4429, 0), gg.rsmod.game.model.Direction.SOUTH, listOf("Zanaris is quiet, thanks to you.")),
-            BracketNpc(Npcs.COSMIC_BEING, Tile(2162, 4833, 0), gg.rsmod.game.model.Direction.SOUTH, listOf("I hope the beauty of my world brings you great joy.")),
+            BracketNpc(Npcs.COSMIC_BEING, Tile(2090, 4830, 0), gg.rsmod.game.model.Direction.SOUTH, listOf("I hope the beauty of my world brings you great joy.")),
             BracketNpc(Npcs.GENERAL_WARTFACE_4494, null, gg.rsmod.game.model.Direction.EAST, listOf("Bentnoze is wrong about everything. Everything!"), extra = { goblinGenerals() }),
         )
 }
@@ -343,7 +343,7 @@ private suspend fun QueueTask.goblinGenerals(): Boolean {
 
 // ------------------------------------------------------------------------------------------ Q05 Holy Grail
 
-private val MERLIN_POST = Tile(2757, 3502, 0)
+private val MERLIN_POST = Tile(2766, 3501, 0)
 private val GALAHAD_POST = Tile(2612, 3474, 0)
 private val TITAN_BRIDGE = Tile(2790, 4722, 0)
 

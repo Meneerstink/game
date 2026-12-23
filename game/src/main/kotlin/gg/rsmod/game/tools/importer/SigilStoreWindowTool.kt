@@ -11,9 +11,14 @@ import gg.rsmod.game.tools.importer.OsrsInterfacePortTool.C
  */
 object SigilStoreWindowTool {
     const val SOURCE = 1205
-    const val INTERFACE_ID = 1289
-    const val TILES = 61
-    const val FILTERS = 4
+
+    /**
+     * QUEST-LAMP (22-12): 1289 was the first version (61 cards, 4 filters). The eight storyline lamps move every later component, so the
+     * larger window has its own id: a server that still opens 1289 keeps working whatever cache it runs on.
+     */
+    const val INTERFACE_ID = 1291
+    const val TILES = 69
+    const val FILTERS = 5
 
     const val COMPACT_LAYER = 211
     const val EXPANDED_LAYER = 212

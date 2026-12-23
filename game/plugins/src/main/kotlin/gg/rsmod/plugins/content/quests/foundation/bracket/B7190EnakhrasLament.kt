@@ -27,7 +27,7 @@ private val LAZIM_POST = Tile(3191, 2926, 0)
 private val TEMPLE_LAZIM = Tile(3127, 9325, 0)
 private val BONEGUARD_POST = Tile(3105, 9299, 1)
 private val AKTHANAKOS_POST = Tile(3105, 9297, 1)
-private val ENAKHRA_POST = Tile(3102, 9311, 1)
+private val ENAKHRA_POST = Tile(3104, 9286, 1)
 
 object EnakhrasLament : ShortQuest(
     name = "Enakhra's Lament",

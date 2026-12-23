@@ -53,7 +53,7 @@ object RovingElves : ShortQuest(
 
     override val reward =
         QuestReward(
-            icon = Items.CRYSTAL_BOW_FULL,
+            icon = Items.CRYSTAL_BOW_OSRS,
             xp = listOf(Skills.STRENGTH to 10_000.0),
             lines = listOf("10,000 Strength XP", "A Crystal bow or a Crystal shield (your choice)", "The right to wield them"),
         )
@@ -124,7 +124,7 @@ object RovingElves : ShortQuest(
                 talk = {
                     chatNpc("Glarial can rest. Choose a crystal weapon as our", "thanks - the bow or the shield.", facialExpression = FacialExpression.HAPPY)
                     if (options("Crystal bow", "Crystal shield", title = "Choose your reward") == 1) {
-                        FoundationRewards.grant(player, Items.CRYSTAL_BOW_FULL, 1)
+                        FoundationRewards.grant(player, Items.CRYSTAL_BOW_OSRS, 1)
                     } else {
                         FoundationRewards.grant(player, Items.CRYSTAL_SHIELD_FULL, 1)
                     }

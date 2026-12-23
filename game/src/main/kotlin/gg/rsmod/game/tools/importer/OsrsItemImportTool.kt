@@ -68,6 +68,8 @@ object OsrsItemImportTool {
         val attackAudio: Int = -1,
         /** Rev-667 client string params (opcode 249), e.g. worn-equipment menu options 528.. (server `ItemDef.equipmentMenu`). */
         val rev667StringParams: Map<Int, String> = emptyMap(),
+        /** Ledger identity when OSRS gave [upstreamId] to another item later (an import from an older cache); null = `upstream_item:<id>`. */
+        val identity: String? = null,
     )
 
     /**
@@ -1222,6 +1224,11 @@ object OsrsItemImportTool {
             // "Jar of spirits" 25521 (Corporeal Beast 1/1,000); both tradeable, a note is taken when upstream has one (runelite gameval ItemID).
             // DROPS-ASHES-REST-1712 (22-12): OSRS Fiendish ashes 25766 and Malicious ashes 25772 (tradeable, noteable).
             "demonic-ashes" to listOf(Spec(25766, noted = true), Spec(25772, noted = true)),
+            // QUEST-LAMP (owner 22-12): Deadman: Armageddon's generic "Quest lamp". OSRS renamed 28551 to "Fremennik quest lamp" later, so this
+            // one comes from the Aug 2024 cache (RSPS_OSRS_SOURCE_CACHE=import-source/openrs2-1884/extract/cache) under its own identity.
+            "quest-lamp" to listOf(Spec(28551, identity = "deadman_quest_lamp_2024")),
+            // Deadman: Annihilation's storyline lamps: Fremennik, Elf, Gnome, Mahjarrat 1, Kharidian, Myreque, Dragonkin, Mahjarrat 2 (2686).
+            "storyline-lamps" to listOf(28551, 28552, 28553, 28554, 33004, 33005, 33006, 33007).map { Spec(it) },
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),
@@ -1658,7 +1665,7 @@ object OsrsItemImportTool {
                     val countDef = decodeItem(countId)
                     entries += Entry("upstream_item:$countId", "${def.name} count $countId", countDef, Spec(countId), isCount = true)
                 }
-                val base = Entry("upstream_item:${spec.upstreamId}", def.name, def, spec)
+                val base = Entry(spec.identity ?: "upstream_item:${spec.upstreamId}", def.name, def, spec)
                 entries += base
                 if (spec.noted && def.notedId < 0) {
                     // Untradeable items have no noted variant upstream: nothing to import for the note, reported instead of stopping.

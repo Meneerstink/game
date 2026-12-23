@@ -112,6 +112,34 @@ fun singBow(
     return true
 }
 
+/** OSRS Wiki "Crystal weapon seed": a crystal bow or shield = 40 crystal shards + the seed, 78 Smithing and Crafting. */
+fun singClassic(
+    player: Player,
+    product: Int,
+): Boolean {
+    if (!QuestStubs.songOfTheElvesCompleted(player)) {
+        player.message("You need to have completed Song of the Elves to do that.")
+        return false
+    }
+    if (player.inventory.getItemCount(Items.CRYSTAL_SEED) < 1) {
+        player.message("You need a crystal seed to sing a ${itemName(product).lowercase()}.")
+        return false
+    }
+    if (player.inventory.getItemCount(Items.CRYSTAL_SHARD) < 40) {
+        player.message("You need 40 crystal shards to sing a ${itemName(product).lowercase()}.")
+        return false
+    }
+    if (!player.hasLevel(Skills.SMITHING, 78, boostable = true) || !player.hasLevel(Skills.CRAFTING, 78, boostable = true)) {
+        player.message("You need level 78 Smithing and 78 Crafting to sing this yourself, or ask Ilfeen in Isafdar to sing it for you.")
+        return false
+    }
+    player.inventory.remove(Items.CRYSTAL_SEED, 1)
+    player.inventory.remove(Items.CRYSTAL_SHARD, 40)
+    player.inventory.add(product, 1)
+    player.message("You sing the crystal into a ${itemName(product).lowercase()}.")
+    return true
+}
+
 fun corruptBow(
     player: Player,
     viaReese: Boolean,
@@ -205,6 +233,15 @@ singingBowls.forEach { bowl ->
         player.queue {
             if (confirmBowRevert()) {
                 revertBowToSeed(player)
+            }
+        }
+    }
+
+    on_item_on_obj(item = Items.CRYSTAL_SEED, obj = bowl) {
+        player.queue {
+            when (options("Crystal bow.", "Crystal shield.", title = "What would you like to sing?")) {
+                1 -> singClassic(player, Items.CRYSTAL_BOW_OSRS)
+                2 -> singClassic(player, Items.CRYSTAL_SHIELD_FULL)
             }
         }
     }

@@ -22,10 +22,10 @@ object B91110Quests {
             BracketNpc(Npcs.WANDERER, Tile(3315, 2849, 0), Direction.SOUTH, listOf("The desert wind never rests.")),
             BracketNpc(Npcs.SPHINX, null, Direction.SOUTH, listOf("I have guarded this city for many years.")),
             BracketNpc(Npcs.EMBALMER, null, Direction.SOUTH, listOf("Hello again. Do you need something?")),
-            BracketNpc(Npcs.HIGH_PRIEST_1986, Tile(3296, 2790, 0), Direction.SOUTH, listOf("Icthlarin watches over all souls.")),
+            BracketNpc(Npcs.HIGH_PRIEST_1986, Tile(3281, 2770, 0), Direction.SOUTH, listOf("Icthlarin watches over all souls.")),
             BracketNpc(Npcs.JEX, null, Direction.SOUTH, listOf("Hello there. Welcome to the Temple of the Lesser Gods.")),
-            BracketNpc(Npcs.MAISA, Tile(3299, 2794, 0), Direction.SOUTH, listOf("The scarabs are everywhere.")),
-            BracketNpc(Npcs.VANSTROM_KLAUSE, Tile(3496, 3492, 0), Direction.SOUTH, listOf("Mind your own business, stranger.")),
+            BracketNpc(Npcs.MAISA, Tile(3222, 9248, 0), Direction.SOUTH, listOf("The scarabs are everywhere.")),
+            BracketNpc(Npcs.VANSTROM_KLAUSE, Tile(3503, 3477, 0), Direction.SOUTH, listOf("Mind your own business, stranger.")),
             BracketNpc(Npcs.CYREG_PADDLEHORN, null, Direction.SOUTH, listOf("The swamp is no place for the careless.")),
             BracketNpc(Npcs.CURPILE_FYOD, Tile(3508, 3440, 0), Direction.SOUTH, listOf("Hey. Leave me be. I'm guardin' this place.")),
             BracketNpc(Npcs.VELIAF_HURTZ, Tile(3494, 9628, 0), Direction.SOUTH, listOf("The Myreque will not fall.")),
@@ -38,7 +38,7 @@ object B91110Quests {
             // PROJECT48 X2/X3: A Taste of Hope + A Night at the Theatre (Ver Sinhaza).
             BracketNpc(XNpcs.GARTH, Tile(3667, 3216, 0), Direction.SOUTH, listOf("Serafina was the bravest of us all.")),
             BracketNpc(XNpcs.MYSTERIOUS_STRANGER, Tile(3672, 3225, 0), Direction.SOUTH, listOf("...")),
-            BracketNpc(Npcs.SARIUS_GUILE, Tile(3590, 3337, 0), Direction.SOUTH, listOf("Knowledge is the best weapon.")),
+            BracketNpc(Npcs.SARIUS_GUILE, Tile(3575, 3331, 0), Direction.SOUTH, listOf("Knowledge is the best weapon.")),
             BracketNpc(Npcs.WORMBRAIN, null, Direction.SOUTH, listOf("Whut you want?")),
         )
 }

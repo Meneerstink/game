@@ -18,5 +18,9 @@ class QuestBracketsLampLineTests {
             "You <col=ef1020>complete the Fremennik quest storyline, up to Fremennik Exiles!</col> Check the Quest List to see your new unlocks.",
             QuestBrackets.lampLine(fremennik),
         )
+        assertEquals(
+            "You rub the lamp and <col=ef1020>complete the Fremennik quest storyline, up to Fremennik Exiles!</col> Check the Quest List to see your new unlocks.",
+            QuestBrackets.rubLine(fremennik),
+        )
     }
 }
