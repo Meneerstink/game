@@ -1485,6 +1485,11 @@ object FoundationQuests {
         if (npc == Npcs.ARCHAEOLOGIST && DesertTreasureII.isFinished(player)) {
             actions += Action("I need another ring.") { RingOfShadowsReclaim.offer(this) }
         }
+        // Lunar Diplomacy done: its people keep their conversations (Lokar and Captain Bentley still sail).
+        if (actions.isEmpty() && LunarDiplomacy.stillTalks(player, npc)) {
+            gg.rsmod.plugins.content.quests.foundation.bracket.LunarTalk.talk(task, npc)
+            return true
+        }
         // QUEST-LAMP 22-12: no quest business left - the npc gives a lost quest item back.
         if (actions.isEmpty()) return QuestItemReclaim.talk(task, npc)
         if (actions.size == 1 && direct) {

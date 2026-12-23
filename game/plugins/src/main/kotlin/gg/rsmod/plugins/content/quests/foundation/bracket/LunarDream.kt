@@ -49,6 +49,9 @@ object LunarDream {
             MIMIC to (1770 to 5070), Npcs.ETHEREAL_NUMERATOR to (1786 to 5066), Npcs.ETHEREAL_GUIDE to (1734 to 5111),
         )
 
+    /** Everyone with a conversation in the Dream World. */
+    val SPEAKERS: Set<Int> = SPAWNS.keys + Npcs.ETHEREAL_LADY
+
     private const val V = "visiting-the-dream-world-"
 
     /** [done]: the varbit value once won, [done] + 1 once told to the Ethereal Being. */
@@ -747,7 +750,7 @@ object LunarDream {
 
     // ------------------------------------------------------------------------------------------- conversations (LunarTalk's hooks)
 
-    fun answers(player: Player, npc: Int) = inDream(player) && npc in SPAWNS.keys + Npcs.ETHEREAL_LADY
+    fun answers(player: Player, npc: Int) = inDream(player) && npc in SPEAKERS
 
     fun variant(player: Player, npc: Int): String? {
         val visit = visit(player) ?: return null

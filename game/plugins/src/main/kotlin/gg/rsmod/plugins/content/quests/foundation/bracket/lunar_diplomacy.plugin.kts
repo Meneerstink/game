@@ -1,7 +1,10 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.SimplePolygonArea
 import gg.rsmod.game.model.entity.GroundItem
+import gg.rsmod.plugins.content.npcs.TranscriptDialogue
+import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
 import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
@@ -22,6 +25,31 @@ on_player_death { LunarDream.leave(player, logout = false) }
 on_npc_killed { killer, npc ->
     LunarDream.onKilled(killer, npc)
     if (npc.id in LunarWorld.SUQAHS && LunarWorld.tiaraFalls(killer) && world.random(1) == 0) world.spawn(GroundItem(Items.A_SPECIAL_TIARA, 1, npc.tile, killer))
+}
+
+// Who had no spawn yet (tiles: OSRS npc spawns, donor TSPS-241 npc-spawns.json): the cabin boy on both ships, Captain Bentley on the ship at
+// Lunar Isle and Pauline Polaris in the town. The cabin boy's own cache npc (4538) shows him on every stage of the quest.
+spawn_npc(npc = Npcs.CABIN_BOY, x = 2223, z = 3788, height = 3, walkRadius = 0, direction = Direction.NORTH, static = false)
+spawn_npc(npc = Npcs.CABIN_BOY, x = 2138, z = 3891, height = 3, walkRadius = 0, direction = Direction.NORTH, static = false)
+spawn_npc(npc = Npcs.CAPTAIN_BENTLEY_408, x = 2138, z = 3899, height = 2, walkRadius = 0, direction = Direction.NORTH, static = false)
+spawn_npc(npc = Npcs.PAULINE_POLARIS, x = 2073, z = 3921, height = 0, walkRadius = 0, direction = Direction.NORTH, static = false)
+
+// Everyone in the quest who has no Talk-to of his own elsewhere (Lokar 406, Brundt and the Oneiromancer do; those call FoundationQuests.talk).
+val lunarFolk =
+    listOf(Npcs.LOKAR_SEARUNNER_4537, Npcs.BIRDSEYE_JACK, Npcs.BABA_YAGA, Npcs.PAULINE_POLARIS, Npcs.METEORA, Npcs.SELENE, Npcs.RIMAE_SIRSALIS) +
+        LunarTalk.BENTLEYS + LunarTalk.CREW_NAMES.keys + LunarDream.SPEAKERS
+for (id in lunarFolk) {
+    on_npc_option(npc = id, option = "talk-to") {
+        player.queue {
+            if (FoundationQuests.talk(this, id)) return@queue
+            if (!TranscriptDialogue.play(this, player.getInteractingNpc())) chatNpc("Hello there.", npc = id)
+        }
+    }
+}
+
+// The right-click crossing back; Lokar's is in o02_ferries.
+on_npc_option(npc = Npcs.CAPTAIN_BENTLEY_408, option = "travel") {
+    if (LunarDiplomacy.stage(player) >= LunarTalk.LUNAR_ISLE) LunarWorld.ferry(player, LunarWorld.Route.COVE_FROM_ISLE) else player.message("Nothing interesting happens.")
 }
 
 for (symbol in LunarWorld.SYMBOLS.keys) on_item_on_obj(obj = symbol, item = Items.EMERALD_LANTERN_9065) { LunarWorld.inspect(player, player.getInteractingGameObj()) }

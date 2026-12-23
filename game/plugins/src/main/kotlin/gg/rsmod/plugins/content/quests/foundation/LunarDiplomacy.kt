@@ -182,6 +182,10 @@ object LunarDiplomacy : ShortQuest(
     override fun extraDialogue(player: Player, stage: Int, npc: Int): (suspend QueueTask.() -> Unit)? =
         if (LunarTalk.answers(player, npc) || LunarDream.answers(player, npc)) ({ LunarTalk.talk(this, npc) }) else null
 
+    /** After the quest: everyone but the two npcs who have other business (Brundt, the Oneiromancer's unlocks at the Grand Exchange). */
+    fun stillTalks(player: Player, npc: Int): Boolean =
+        stage(player) >= LunarTalk.COMPLETE && npc != Npcs.BRUNDT_THE_CHIEFTAIN && npc != Npcs.ONEIROMANCER && LunarTalk.answers(player, npc)
+
     private val TIPS: Map<Int, String> get() =
         mapOf(
             3 to "Suqahs (level 111) hit with melee and magic. Bring food.",
