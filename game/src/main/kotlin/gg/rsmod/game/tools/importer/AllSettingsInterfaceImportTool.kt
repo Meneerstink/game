@@ -152,7 +152,7 @@ object AllSettingsInterfaceImportTool {
         fun height(text: String, lineWidth: Int) = lines(text, lineWidth) * 14
     }
 
-    class Fonts(val p12: Int, val b12: Int, val p12m: Metrics, val b12m: Metrics)
+    class Fonts(val p12: Int, val b12: Int, val p12m: Metrics, val b12m: Metrics, val p11: Int = p12)
 
     // ---- builder ----
     class B(val fonts: Fonts) {
@@ -384,7 +384,60 @@ object AllSettingsInterfaceImportTool {
         b.rect(popup + 1, 0, 0, 0, 0, popup, 0x25231d, true, rw = 1, rh = 1)
         b.rect(popup + 2, 0, 0, 0, 0, popup, 0xc49953, false, rw = 1, rh = 1)
         b.text(d.INFO_TEXT, 8, 0, INFO_TEXT_WIDTH, 0, popup, fonts.p12, "", 0xf1dfbc, 0, rh = 1)
+        b.text(d.SEARCH_NOTE, 10, 0, WIDTH - 20, 256, d.SETTINGS, fonts.p12, "", ORANGE, 1, 0, hidden = true)
+        b.picker(window)
         return b.done(d.COUNT)
+    }
+
+    /**
+     * ALLSETTINGS-BUGS-2212/08: the OSRS colour picker (interface 288, scripts 4185-4190 / 4499-4509): a black fader and a 400x260
+     * steelborder window with the current and the new colour, the custom input (hex and red / green / blue), the palette of enum 3760 in
+     * 26x26 squares and Cancel / Save. The server writes the title, the colours and the values (AllSettings.openPicker).
+     */
+    private fun B.picker(window: Int) {
+        val d = AllSettingsData
+        add(Comp(d.PICKER, LAYER, 0, 0, 512, 334, window, hidden = true, noClickThrough = true))
+        rect(d.PICKER + 1, 0, 0, 512, 334, d.PICKER, 0, true, trans = 128)
+        add(Comp(d.PICKER_WINDOW, LAYER, 56, 37, 400, 260, d.PICKER, noClickThrough = true))
+        val frame = DeathsOfficeInterfaceImportTool.Builder(LootKeyInterfaceImportTool.Fonts(0, fonts.p12, fonts.b12, 0))
+        frame.frame(400, 260, "Colour picker")
+        frame.list.filter { it.id >= 2 }.forEach { add(it.copy(id = d.PICKER_FRAME + it.id - 2, parent = d.PICKER_WINDOW)) }
+        val body = d.PICKER_BODY
+        layer(body, 10, 40, 380, 180, d.PICKER_WINDOW)
+        thinbox(body + 1, body)
+        fun colour(first: Int, x: Int, label: String) {
+            text(first, x, 2, 99, 16, body, fonts.p12, label, ORANGE, 1, lineHeight = 0)
+            rect(first + 1, x + 27, 22, 45, 45, body, 0, true)
+            rect(first + 2, x + 27, 22, 45, 45, body, THIN_OUTER, false)
+            text(first + 3, x, 70, 99, 16, body, fonts.p12, "", WHITE, 1, lineHeight = 0)
+        }
+        colour(d.PICKER_CURRENT, 18, "Current colour")
+        colour(d.PICKER_NEW, 137, "New colour")
+        text(d.PICKER_INPUT, 260, 2, 113, 16, body, fonts.p12, "Custom input", ORANGE, 1, lineHeight = 0)
+        fun field(i: Int, x: Int, y: Int, w: Int, label: String) {
+            val f = d.pickerField(i)
+            text(f, x - 4, y - 13, w + 8, 12, body, fonts.p11, label, ORANGE, 1, lineHeight = 0)
+            graphic(f + 1, x, y, w, 18, body, TRADEBACKING_DARK, tiling = true)
+            rect(f + 2, x, y, w, 18, body, THIN_OUTER, false)
+            rect(f + 3, x + 1, y + 1, w - 2, 16, body, THIN_INNER, false)
+            text(f + d.PICKER_FIELD_VALUE, x, y, w, 18, body, fonts.p12, "", WHITE, 1, lineHeight = 0)
+            rect(
+                f + d.PICKER_FIELD_CLICK, x, y, w, 18, body, 0, true, trans = 255, ops = listOf("Enter <col=ff981f>$label"),
+                over = listOf(d.SET_TRANS_SCRIPT, packed(f + d.PICKER_FIELD_CLICK), 220), leave = listOf(d.SET_TRANS_SCRIPT, packed(f + d.PICKER_FIELD_CLICK), 255),
+            )
+        }
+        field(0, 280, 33, 80, "Hexadecimal")
+        field(1, 267, 67, 32, "Red")
+        field(2, 304, 67, 32, "Green")
+        field(3, 341, 67, 32, "Blue")
+        for (i in 0 until d.PICKER_SQUARES) {
+            val x = 15 + i % 13 * 27
+            val y = 97 + i / 13 * 27
+            rect(d.pickerSquare(i), x, y, 26, 26, body, d.PICKER_COLOURS.getOrElse(i) { 0 }, true, ops = listOf("Select"))
+            rect(d.pickerSquare(i) + 1, x, y, 26, 26, body, THIN_OUTER, false)
+        }
+        v2Button(d.PICKER_CANCEL, 110, 224, 80, 26, d.PICKER_WINDOW, "Cancel", "Cancel")
+        v2Button(d.PICKER_SAVE, 210, 224, 80, 26, d.PICKER_WINDOW, "<col=0dc10d>Save", "Save")
     }
 
     /**
@@ -658,7 +711,8 @@ object AllSettingsInterfaceImportTool {
     fun dropdownScript(): ByteArray {
         val c = Cs2()
         c.load(2).op(IF_GETX).store(9)
-        c.load(0).op(IF_GETY).load(2).op(IF_GETY).op(ADD).push(20).op(ADD).store(10)
+        // On the search page the category layers lie under each other (STACK_SCRIPT): the layer's own y counts too.
+        c.load(0).op(IF_GETY).load(2).op(IF_GETY).op(ADD).push(20).op(ADD).load(0).op(IF_GETLAYER).op(IF_GETY).op(ADD).store(10)
         c.load(1).push(-1).jump(BRANCH_EQUALS, "nomid")
         c.load(9).load(1).op(IF_GETX).op(ADD).store(9)
         c.load(10).load(1).op(IF_GETY).op(ADD).store(10)
@@ -721,7 +775,7 @@ object AllSettingsInterfaceImportTool {
         c.load(1).op(IF_GETHIDE).push(0).jump(BRANCH_EQUALS, "return")
         c.push(packed(d.DROPDOWN_PANEL)).op(IF_GETHIDE).push(0).jump(BRANCH_EQUALS, "return")
         // Local 5 is the row's visible y in the content layer.
-        c.load(0).op(IF_GETY).push(settings).op(IF_GETY).op(ADD).push(settings).op(IF_GETSCROLLY).op(SUB).store(5)
+        c.load(0).op(IF_GETY).load(0).op(IF_GETLAYER).op(IF_GETY).op(ADD).push(settings).op(IF_GETY).op(ADD).push(settings).op(IF_GETSCROLLY).op(SUB).store(5)
         c.load(5).load(0).op(IF_GETHEIGHT).op(ADD).push(2).op(ADD).store(6)
         c.load(6).load(2).op(ADD).push(settings).op(IF_GETY).push(settings).op(IF_GETHEIGHT).op(ADD)
             .jump(BRANCH_GREATER_THAN, "above").goto("show")
@@ -737,6 +791,38 @@ object AllSettingsInterfaceImportTool {
         return c.encode(intArgs = 5, intLocals = 7)
     }
 
+    /**
+     * [AllSettingsData.STACK_SCRIPT](first 0, last 1, settings 2, scrollbar 3); locals c 4, y 5: the shown category layers first..last under
+     * each other from y 0 (one of them: the chosen category; more: the search page), then the scroll height, position 0 and scrollbar.
+     */
+    fun stackScript(): ByteArray {
+        val c = Cs2()
+        c.load(0).store(4).push(0).store(5)
+        c.label("loop").load(4).load(1).jump(BRANCH_GREATER_THAN, "end")
+        c.load(4).op(IF_GETHIDE).push(1).jump(BRANCH_EQUALS, "next")
+        c.push(0).load(5).push(0).push(0).load(4).op(IF_SETPOSITION)
+        c.load(5).load(4).op(IF_GETHEIGHT).op(ADD).store(5)
+        c.label("next").load(4).push(1).op(ADD).store(4).goto("loop")
+        c.label("end").push(0).load(5).load(2).op(IF_SETSCROLLSIZE)
+        c.push(0).push(0).load(2).op(IF_SETSCROLLPOS)
+        c.load(3).load(2).gosub(SCROLLBAR_SCRIPT).ret()
+        return c.encode(intArgs = 4, intLocals = 6)
+    }
+
+    /** [AllSettingsData.FULLSCREEN_BOX_SCRIPT](toggle 0, box 1, offSprite 2, onSprite 3): enters / leaves full screen and draws the box. */
+    fun fullscreenBoxScript(): ByteArray {
+        val t = ControlsSettingsInterfaceImportTool
+        val c = Cs2()
+        c.load(0).push(1).jump(BRANCH_NOT, "draw")
+        c.op(t.GETWINDOWMODE).push(t.FULLSCREEN_MODE).jump(BRANCH_EQUALS, "leave")
+        c.push(0).push(0).op(t.FULLSCREEN_ENTER).store(4).goto("draw")
+        c.label("leave").op(t.FULLSCREEN_EXIT)
+        c.label("draw").op(t.GETWINDOWMODE).push(t.FULLSCREEN_MODE).jump(BRANCH_EQUALS, "on")
+        c.load(2).load(1).op(IF_SETGRAPHIC).ret()
+        c.label("on").load(3).load(1).op(IF_SETGRAPHIC).ret()
+        return c.encode(intArgs = 4, intLocals = 5)
+    }
+
     fun scripts(fonts: Fonts): Map<Int, ByteArray> {
         val d = AllSettingsData
         return linkedMapOf(
@@ -749,6 +835,10 @@ object AllSettingsInterfaceImportTool {
             d.DROPDOWN_SCRIPT to dropdownScript(),
             d.INFO_MODE_SCRIPT to infoModeScript(build(fonts), build(fonts, compact = true)),
             d.ROW_INFO_SCRIPT to rowInfoScript(),
+            d.STACK_SCRIPT to stackScript(),
+            d.FULLSCREEN_BOX_SCRIPT to fullscreenBoxScript(),
+            // the side panel's layout script learns full screen (give its journal to --replace-from-journal too)
+            ControlsSettingsInterfaceImportTool.LAYOUT_SCRIPT to ControlsSettingsInterfaceImportTool.layoutScript(),
         )
     }
 
@@ -759,7 +849,7 @@ object AllSettingsInterfaceImportTool {
             require(data[0].toInt() == 0) { "font metrics $id: unknown format ${data[0]}" }
             return Metrics(data.copyOfRange(2, 258))
         }
-        return Fonts(f.p12, f.b12, metrics(f.p12), metrics(f.b12))
+        return Fonts(f.p12, f.b12, metrics(f.p12), metrics(f.b12), f.p11)
     }
 
     @JvmStatic

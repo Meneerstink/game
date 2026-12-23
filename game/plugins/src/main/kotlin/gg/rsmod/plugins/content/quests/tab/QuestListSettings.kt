@@ -2,22 +2,13 @@ package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.plugins.api.InterfaceDestination
-import gg.rsmod.plugins.api.ext.closeInterface
-import gg.rsmod.plugins.api.ext.inputString
-import gg.rsmod.plugins.api.ext.message
-import gg.rsmod.plugins.api.ext.openInterface
-import gg.rsmod.plugins.api.ext.setComponentHidden
-import gg.rsmod.plugins.api.ext.setComponentSprite
-import gg.rsmod.plugins.api.ext.setComponentText
-import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.content.quests.QuestStatus
-import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool as Controls
 import gg.rsmod.game.tools.importer.QuestListSettingsInterfaceImportTool as Ui
 
 /**
  * QUEST-FILTER-KNOP (owner 05-12: 'OSRS Settings-venster importeren' / 'de filterknop precieze keuzemenu van osrs'): the Filter
- * button of the quest list opens the OSRS Settings window on Quest List ([Ui], interface 1259) and the list follows its 15 settings
+ * button of the quest list opens All Settings with the search "quest list" (AllSettings; the old separate window [Ui], interface 1259,
+ * is not opened any more - ALLSETTINGS-BUGS-2212/06) and the list follows its 15 settings
  * (OSRS Wiki Settings#Quest_List; hide rules 1-op-1 from OSRS script 3238 [proc,questlist_hide_quest]).
  *
  * Agent choices (owner to check, register/bugs/QUEST-FILTER-KNOP.txt): 'lack the requirements' = a bracket not reached yet or a
@@ -27,7 +18,6 @@ import gg.rsmod.game.tools.importer.QuestListSettingsInterfaceImportTool as Ui
 object QuestListSettings {
     /** All values in one saved line: index = [Ui.SETTINGS] index (dropdown option, check 0/1, colour rgb). */
     private val STORE = AttributeKey<String>(persistenceKey = "quest_list_settings")
-    private val OPEN_ROW = AttributeKey<Int>()
 
     const val SORT = 0
     const val LACK_REQS = 1
@@ -56,10 +46,16 @@ object QuestListSettings {
     const val SHOW_UNAVAILABLE = 1
     const val SHOW_HIDE = 2
 
+    /** [HIDE_IN_PROGRESS] / [HIDE_COMPLETED]: 0 = use sorting setting, [HIDE] = hide, [PINNED] = always first (in progress) / last (completed). */
+    const val HIDE = 1
+    const val PINNED = 2
+
+    /** The stored value of each option of OSRS "Show quests in progress" / "Show completed quests" (enums 3338 / 3339). */
+    val STATE_OPTIONS = listOf(PINNED, 0, HIDE)
+
     /** OSRS default colours: unstarted, in progress, completed, unavailable. */
     val DEFAULT_COLOURS = intArrayOf(0xFF0000, 0xFFFF00, 0x0DC10D, 0x9F9F9F)
 
-    private const val OP1 = 0x2
 
     fun defaults(): IntArray =
         IntArray(Ui.SETTINGS.size).also {
@@ -98,116 +94,6 @@ object QuestListSettings {
         }
 
     fun hex(rgb: Int) = "%06x".format(rgb and 0xFFFFFF)
-
-    // ------------------------------------------------------------------ the window
-
-    fun isOpen(player: Player) = player.interfaces.isVisible(Ui.INTERFACE_ID)
-
-    fun open(player: Player) {
-        player.openInterface(Ui.INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
-        N108Ui.reset(player, Ui.INTERFACE_ID)
-        val hits =
-            listOf(Ui.CLOSE) + Ui.SETTINGS.indices.map { Ui.row(it) } + (0 until Ui.LIST_OPTIONS).map { Ui.option(it) } +
-                Ui.CATEGORIES.indices.filter { Ui.CATEGORIES[it] in Ui.CLICKABLE_CATEGORIES }.map { Ui.category(it) }
-        hits.forEach { player.setInterfaceEvents(Ui.INTERFACE_ID, it, -1..-1, OP1) }
-        closeList(player)
-        draw(player)
-        N108Ui.scroll(player, Ui.INTERFACE_ID, Ui.CONTENT, Ui.SCROLLBAR, Ui.SCROLL_HEIGHT)
-    }
-
-    fun close(player: Player) {
-        if (isOpen(player)) player.closeInterface(Ui.INTERFACE_ID)
-    }
-
-    fun draw(player: Player) {
-        val v = values(player)
-        Ui.SETTINGS.forEachIndexed { i, s ->
-            val r = Ui.row(i)
-            when (s.kind) {
-                Ui.Kind.CHECK -> player.setComponentSprite(Ui.INTERFACE_ID, r + Ui.R_CHECK, if (v[i] != 0) Controls.CHECK_ON else Controls.CHECK_OFF)
-                Ui.Kind.DROPDOWN -> N108Ui.text(player, Ui.INTERFACE_ID, r + Ui.R_VALUE, s.options.getOrElse(v[i]) { s.options[0] })
-                Ui.Kind.COLOUR -> N108Ui.colour(player, Ui.INTERFACE_ID, r + Ui.R_SWATCH, v[i])
-            }
-        }
-    }
-
-    /** A click on setting row [row]. */
-    fun click(player: Player, row: Int) {
-        if (!isOpen(player)) return
-        val s = Ui.SETTINGS.getOrNull(row) ?: return
-        when (s.kind) {
-            Ui.Kind.CHECK -> {
-                closeList(player)
-                set(player, row, if (on(player, row)) 0 else 1)
-                changed(player)
-            }
-            Ui.Kind.DROPDOWN -> toggleList(player, row)
-            Ui.Kind.COLOUR -> pickColour(player, row)
-        }
-    }
-
-    private fun toggleList(player: Player, row: Int) {
-        val wasOpen = player.attr[OPEN_ROW]
-        closeList(player)
-        if (wasOpen == row) return
-        val options = Ui.SETTINGS[row].options
-        player.attr[OPEN_ROW] = row
-        val h = options.size * Ui.OPTION_H + 4
-        val boxBottom = Ui.rowY(row) + (Ui.ROW_H + Ui.BOX_H) / 2
-        // under the box; above it when the list would leave the scroll area
-        val y = if (boxBottom + h > Ui.SCROLL_HEIGHT) Ui.rowY(row) + (Ui.ROW_H - Ui.BOX_H) / 2 - h else boxBottom
-        N108Ui.pos(player, Ui.INTERFACE_ID, Ui.LIST, Ui.BOX_X, y)
-        N108Ui.size(player, Ui.INTERFACE_ID, Ui.LIST, Ui.BOX_W, h)
-        N108Ui.size(player, Ui.INTERFACE_ID, Ui.LIST + 1, Ui.BOX_W, h)
-        N108Ui.size(player, Ui.INTERFACE_ID, Ui.LIST + 2, Ui.BOX_W, h)
-        val current = get(player, row)
-        for (k in 0 until Ui.LIST_OPTIONS) {
-            val name = options.getOrNull(k)
-            player.setComponentHidden(Ui.INTERFACE_ID, Ui.option(k), name == null)
-            if (name != null) N108Ui.text(player, Ui.INTERFACE_ID, Ui.option(k) + 1, if (k == current) "<col=ffffff>$name</col>" else name)
-        }
-        player.setComponentHidden(Ui.INTERFACE_ID, Ui.LIST, false)
-    }
-
-    fun closeList(player: Player) {
-        player.attr.remove(OPEN_ROW)
-        player.setComponentHidden(Ui.INTERFACE_ID, Ui.LIST, true)
-    }
-
-    /** An option of the open dropdown list. */
-    fun choose(player: Player, option: Int) {
-        if (!isOpen(player)) return
-        val row = player.attr[OPEN_ROW] ?: return
-        if (option !in Ui.SETTINGS[row].options.indices) return
-        closeList(player)
-        set(player, row, option)
-        changed(player)
-    }
-
-    /**
-     * OSRS opens a colour picker; the 667 client has none, so the colour is typed as hex (an empty answer = the OSRS default). A
-     * STANDARD queue waits while a modal window is open, so the window closes for the question and opens again afterwards.
-     */
-    private fun pickColour(player: Player, row: Int) {
-        closeList(player)
-        close(player)
-        player.queue {
-            val typed = inputString("Enter a colour as hex, e.g. ff0000 (empty = default):").trim().removePrefix("#")
-            val rgb = if (typed.isEmpty()) DEFAULT_COLOURS[row - COLOUR_UNSTARTED] else typed.toIntOrNull(16)?.takeIf { typed.length == 6 }
-            if (rgb == null) {
-                player.message("That is not a colour: type six hex digits, like ff0000.")
-            } else {
-                set(player, row, rgb)
-                QuestTab.refresh(player)
-            }
-            open(player)
-        }
-    }
-
-    private fun changed(player: Player) {
-        draw(player)
-        QuestTab.refresh(player)
-    }
 
     // ------------------------------------------------------------------ the list rules
 
@@ -554,6 +440,16 @@ object QuestListSettings {
             else -> items
         }
 
+    /** Quests in progress first / completed quests last where those settings say so; everything else keeps its place. */
+    fun <T> pin(v: IntArray, items: List<T>, state: (T) -> QuestStatus.State): List<T> =
+        items.sortedBy {
+            when (state(it)) {
+                QuestStatus.State.IN_PROGRESS -> if (v[HIDE_IN_PROGRESS] == PINNED) -1 else 0
+                QuestStatus.State.COMPLETED -> if (v[HIDE_COMPLETED] == PINNED) 1 else 0
+                else -> 0
+            }
+        }
+
     /**
      * OSRS [proc,questlist_hide_quest] for one quest: hidden by its kind (miniquest / quest), its state, or (not started) the
      * lack-requirements setting. [lacking] = not started and its requirements are not met.
@@ -565,8 +461,8 @@ object QuestListSettings {
             return true
         }
         return when (state) {
-            QuestStatus.State.IN_PROGRESS -> v[HIDE_IN_PROGRESS] != 0
-            QuestStatus.State.COMPLETED -> v[HIDE_COMPLETED] != 0
+            QuestStatus.State.IN_PROGRESS -> v[HIDE_IN_PROGRESS] == HIDE
+            QuestStatus.State.COMPLETED -> v[HIDE_COMPLETED] == HIDE
             QuestStatus.State.NOT_STARTED -> v[HIDE_UNSTARTED] != 0 || (lacking && v[LACK_REQS] == SHOW_HIDE) || (lackingStats && v[LACK_STATS] == SHOW_HIDE)
         }
     }

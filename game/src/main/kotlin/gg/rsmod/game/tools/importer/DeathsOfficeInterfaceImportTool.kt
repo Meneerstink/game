@@ -288,6 +288,8 @@ object DeathsOfficeInterfaceImportTool {
         val reposX: Int = 0,
         val reposY: Int = 0,
         val hidden: Boolean = false,
+        /** Layer: clicks do not reach the components under it (a modal layer over a window). */
+        val noClickThrough: Boolean = false,
         val graphic: Int = -1,
         val tiling: Boolean = false,
         val transparency: Int = 0,
@@ -386,7 +388,7 @@ object DeathsOfficeInterfaceImportTool {
             TYPE_LAYER -> {
                 o.p2(0) // scroll width
                 o.p2(0) // scroll height: set at runtime by [SCROLL_SCRIPT]
-                o.p1(0) // no-click-through
+                o.p1(if (c.noClickThrough) 1 else 0)
             }
             TYPE_GRAPHIC -> {
                 o.p4(c.graphic)

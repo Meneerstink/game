@@ -69,4 +69,17 @@ class CtrlClickRunTests {
     fun `ctrl without energy walks`() {
         assertEquals(1, firstTick(ctrl = true, runOn = false, energy = 0.0))
     }
+
+    @Test
+    fun `the setting limits what ctrl inverts`() {
+        val normal = gg.rsmod.game.model.MovementQueue.StepType.NORMAL
+        val run = gg.rsmod.game.model.MovementQueue.StepType.FORCED_RUN
+        val walk = gg.rsmod.game.model.MovementQueue.StepType.FORCED_WALK
+        // walking, then running, with Ctrl held
+        fun both(mode: Int) = CtrlClickRun.stepType(1, 0, mode) to CtrlClickRun.stepType(1, 1, mode)
+        assertEquals(normal to normal, both(CtrlClickRun.NEVER))
+        assertEquals(run to normal, both(CtrlClickRun.WALK_TO_RUN))
+        assertEquals(normal to walk, both(CtrlClickRun.RUN_TO_WALK))
+        assertEquals(run to walk, both(CtrlClickRun.ALWAYS))
+    }
 }

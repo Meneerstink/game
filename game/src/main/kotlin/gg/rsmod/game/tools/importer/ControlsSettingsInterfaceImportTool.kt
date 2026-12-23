@@ -548,7 +548,11 @@ object ControlsSettingsInterfaceImportTool {
     private const val IF_SETTRANS = 2103
     private const val IF_SETTEXT = 2112
     private const val IF_SETOP = 2300
-    private const val GETWINDOWMODE = 5306
+    const val GETWINDOWMODE = 5306
+    const val FULLSCREEN_ENTER = 5300
+    const val FULLSCREEN_EXIT = 5301
+    /** Client window mode 3 (1 fixed, 2 resizable). */
+    const val FULLSCREEN_MODE = 3
     private const val SETWINDOWMODE = 5307
 
     /** Per kind: the opcode that pushes the current value and the one that pops a new value (brightness is 1..4 in the client). */
@@ -636,15 +640,22 @@ object ControlsSettingsInterfaceImportTool {
         return c.encode(intArgs = 3, intLocals = 4)
     }
 
-    /** [LAYOUT_SCRIPT](mode 0, text 1): SETWINDOWMODE when mode > 0, then the text from GETWINDOWMODE (1 fixed, else resizable). */
+    /**
+     * [LAYOUT_SCRIPT](mode 0, text 1): SETWINDOWMODE for mode 1 / 2, FULLSCREEN_ENTER for mode 3 (ALLSETTINGS-BUGS-2212/01; the client
+     * takes the desktop size itself), then the text from GETWINDOWMODE (1 fixed, 3 fullscreen, else resizable).
+     */
     fun layoutScript(): ByteArray {
         val c = Cs2()
+        c.load(0).push(FULLSCREEN_MODE).jump(BRANCH_EQUALS, "enter")
         c.load(0).push(0).jump(BRANCH_GREATER_THAN, "set").goto("text")
+        c.label("enter").push(0).push(0).op(FULLSCREEN_ENTER).store(2).goto("text")
         c.label("set").load(0).op(SETWINDOWMODE)
         c.label("text").op(GETWINDOWMODE).push(1).jump(BRANCH_EQUALS, "fixed")
+        c.op(GETWINDOWMODE).push(FULLSCREEN_MODE).jump(BRANCH_EQUALS, "full")
         c.str(LAYOUT_OPTIONS[1]).load(1).op(IF_SETTEXT).ret()
         c.label("fixed").str(LAYOUT_OPTIONS[0]).load(1).op(IF_SETTEXT).ret()
-        return c.encode(intArgs = 2, intLocals = 2)
+        c.label("full").str("Fullscreen").load(1).op(IF_SETTEXT).ret()
+        return c.encode(intArgs = 2, intLocals = 3)
     }
 
     /** [TRANS_SCRIPT](a 0, b 1, trans 2). */

@@ -30,6 +30,16 @@ D.SLOTS.forEach { slot ->
 on_button(interfaceId = D.INTERFACE_ID, component = D.DROPDOWN_CLOSE) { AllSettings.closeDropdown(player) }
 
 on_button(interfaceId = D.INTERFACE_ID, component = D.HIDE_LOCKED) { AllSettings.toggleHideLocked(player) }
-// Less info (descriptions as tooltips) and the search bar come in the next part of SETTINGS-OSRS-ALLSETTINGS.
 on_button(interfaceId = D.INTERFACE_ID, component = D.LESS_INFO) { AllSettings.toggleInfoMode(player) }
-on_button(interfaceId = D.INTERFACE_ID, component = D.SEARCH_BAR) { AllSettings.clickNotYet(player) }
+on_button(interfaceId = D.INTERFACE_ID, component = D.SEARCH_BAR) { AllSettings.startSearch(player) }
+
+// The colour picker (ALLSETTINGS-BUGS-2212/08)
+listOf(D.PICKER_CLOSE to false, D.PICKER_CANCEL to false, D.PICKER_SAVE to true).forEach { (component, save) ->
+    on_button(interfaceId = D.INTERFACE_ID, component = component) { AllSettings.closePicker(player, save) }
+}
+(0 until D.PICKER_FIELDS).forEach { field ->
+    on_button(interfaceId = D.INTERFACE_ID, component = D.pickerField(field) + D.PICKER_FIELD_CLICK) { AllSettings.typeColour(player, field) }
+}
+(0 until D.PICKER_SQUARES).forEach { square ->
+    on_button(interfaceId = D.INTERFACE_ID, component = D.pickerSquare(square)) { AllSettings.pickSquare(player, square) }
+}
