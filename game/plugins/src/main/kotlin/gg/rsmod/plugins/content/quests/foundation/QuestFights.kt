@@ -190,7 +190,7 @@ object QuestFights {
     ): Boolean {
         val key = (fight.npc.toLong() shl 40) or (player.tile.x.toLong() shl 20) or (player.tile.z.toLong() shl 4) or player.tile.height.toLong()
         if (player.attr[NOT_ARRIVED] == key) return false
-        val arrived = at in walkSteps(player, NEAR_STEPS) || (at == fight.tile && at !in Landing.pocket(player.world.collision, player.tile, NEAR_WALK))
+        val arrived = (if (fight.behindObstacle) fight.tile else at) in walkSteps(player, NEAR_STEPS) || (at == fight.tile && at !in Landing.pocket(player.world.collision, player.tile, NEAR_WALK))
         if (arrived) player.attr.remove(NOT_ARRIVED) else player.attr[NOT_ARRIVED] = key
         return arrived
     }
