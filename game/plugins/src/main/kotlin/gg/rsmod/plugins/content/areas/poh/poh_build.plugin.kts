@@ -71,20 +71,23 @@ on_obj_option(obj = PlayerHouse.BELL_PULL, option = "remove") {
     player.message("The bell-pull is part of the house; it can't be removed.")
 }
 
-on_npc_option(npc = PohServant.NPC, option = "talk-to") {
-    val servant = player.getInteractingNpc()
-    player.queue { PohServant.talk(this, servant) }
-}
+// HERC-BUTLER-PERSONEEL: every servant of the guild (Rick, Maid, Cook, Butler, Demon butler) serves in the house.
+PohServant.Servant.values().forEach { type ->
+    on_npc_option(npc = type.npc, option = "talk-to") {
+        val servant = player.getInteractingNpc()
+        player.queue { PohServant.talk(this, servant) }
+    }
 
-on_npc_option(npc = PohServant.NPC, option = "fetch-from-bank") {
-    val servant = player.getInteractingNpc()
-    player.queue { PohServant.fetchMenu(this, servant) }
-}
+    on_npc_option(npc = type.npc, option = "fetch-from-bank") {
+        val servant = player.getInteractingNpc()
+        player.queue { PohServant.fetchMenu(this, servant) }
+    }
 
-on_any_item_on_npc(PohServant.NPC) {
-    val servant = player.getInteractingNpc()
-    val item = player.getInteractingItem()
-    player.queue { PohServant.itemOn(this, servant, item) }
+    on_any_item_on_npc(type.npc) {
+        val servant = player.getInteractingNpc()
+        val item = player.getInteractingItem()
+        player.queue { PohServant.itemOn(this, servant, item) }
+    }
 }
 
 /*

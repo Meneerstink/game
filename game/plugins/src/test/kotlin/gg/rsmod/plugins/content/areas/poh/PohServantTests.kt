@@ -37,11 +37,12 @@ class PohServantTests {
         every { p.inventory } returns inventory
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+        every { definitions.get(gg.rsmod.game.fs.def.VarbitDef::class.java, any()) } returns mockk(relaxed = true)
     }
 
     private fun trip(kind: PohServant.Kind, item: Int, amount: Int) {
         attr[PohServant.TRIP_ATTR] = PohServant.Trip(kind, item, amount)
-        timers[PohServant.TRIP_TIMER] = PohServant.TRIP_TICKS
+        timers[PohServant.TRIP_TIMER] = PohServant.Servant.DEMON_BUTLER.tripTicks
     }
 
     @Test
@@ -193,5 +194,105 @@ class PohServantTests {
         kotlin.test.assertTrue("BankSecurity.blocksDeposit(player, value)" in costume, "costume box: 20k+ after combat")
         val store = java.io.File(dir, "PohMenagerie.kt").readText().substringAfter("fun store(").substringBefore("fun withdraw(")
         kotlin.test.assertTrue("if (!Pets.isPetItem(item.id))" in store, "pet house: pets only")
+    }
+
+    // ---- HERC-BUTLER-PERSONEEL (24-12): the five servants of the Servants' Guild ----
+
+    private fun construction(level: Int) {
+        every { player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.CONSTRUCTION) } returns level
+    }
+
+    /** A house with [bedrooms] bedrooms and a bed in [beds] of them. */
+    private fun house(
+        bedrooms: Int,
+        beds: Int,
+    ) {
+        attr[PohRooms.ROOMS_ATTR] = (0 until bedrooms).map { "BEDROOM,${it + 1},1,0,0" }.toMutableList()
+        attr[PohRooms.FURNITURE_ATTR] = (0 until beds).map { "${it + 1},1,0:15260@3,6=${if (it == 0) "OAK_BED" else "FOUR_POSTER"}" }.toMutableList()
+    }
+
+    /** Kronos-184 `ServantDefinition.java:7-11`: Construction level, items a trip, trip ticks, sawmill. */
+    @Test
+    fun `the five servants carry the Kronos numbers`() {
+        val expected =
+            listOf(
+                listOf(4235, 11303, 1, 20, 6, 100, false),
+                listOf(4237, 11304, 3, 25, 10, 50, false),
+                listOf(4239, 11305, 5, 30, 16, 28, true),
+                listOf(4241, 11306, 6, 40, 20, 20, true),
+                listOf(4243, 11307, 8, 50, 26, 12, true),
+            )
+        assertEquals(expected, PohServant.Servant.values().map { listOf(it.npc, it.guildNpc, it.varbit, it.level, it.capacity, it.tripTicks, it.sawmill) })
+        assertEquals(PohServant.CAPACITY, PohServant.Servant.values().maxOf { it.capacity })
+    }
+
+    @Test
+    fun `only the demon butler speaks in his own colour`() {
+        kotlin.test.assertTrue(PohServant.Servant.DEMON_BUTLER.found.startsWith("<col=433e87>"))
+        assertEquals("Here you go.", PohServant.Servant.RICK.found)
+        assertEquals("Sorry, I can only carry 6 items.", PohServant.Servant.RICK.tooMany)
+    }
+
+    @Test
+    fun `a servant is hired with two bedrooms, two beds and his Construction level`() {
+        house(bedrooms = 2, beds = 2)
+        construction(25)
+        assertNull(PohServant.hireRefusal(player, PohServant.Servant.MAID))
+        assertEquals("Sorry, but I only work for more experienced house owners.", PohServant.hireRefusal(player, PohServant.Servant.COOK))
+        PohServant.hire(player, PohServant.Servant.MAID)
+        assertEquals(PohServant.Servant.MAID, PohServant.hired(player))
+        kotlin.test.assertTrue(PohServant.hireRefusal(player, PohServant.Servant.RICK)!!.startsWith("You already have another member"))
+        PohServant.fire(player)
+        assertNull(PohServant.hired(player))
+        assertNull(PohServant.hireRefusal(player, PohServant.Servant.RICK))
+    }
+
+    @Test
+    fun `no servant without two bedrooms with a bed each`() {
+        construction(99)
+        house(bedrooms = 2, beds = 1)
+        assertFalse(PohServant.canHouseServant(player))
+        kotlin.test.assertTrue("2 bedrooms" in PohServant.hireRefusal(player, PohServant.Servant.DEMON_BUTLER)!!)
+        house(bedrooms = 1, beds = 2)
+        assertFalse(PohServant.canHouseServant(player))
+        house(bedrooms = 2, beds = 2)
+        kotlin.test.assertTrue(PohServant.canHouseServant(player))
+    }
+
+    @Test
+    fun `an account that already used its house keeps the demon butler, a new account has nobody`() {
+        PohServant.migrate(player)
+        assertNull(PohServant.hired(player))
+        assertEquals(0, attr[PohServant.HIRED_ATTR])
+
+        attr.remove(PohServant.HIRED_ATTR)
+        attr[PlayerHouse.STYLE_ATTR] = 2
+        PohServant.migrate(player)
+        assertEquals(PohServant.Servant.DEMON_BUTLER, PohServant.hired(player))
+
+        // A second login changes nothing, also not after he was fired.
+        PohServant.fire(player)
+        PohServant.migrate(player)
+        assertNull(PohServant.hired(player))
+    }
+
+    @Test
+    fun `firing a servant on an errand settles the errand first`() {
+        house(bedrooms = 2, beds = 2)
+        construction(50)
+        PohServant.hire(player, PohServant.Servant.BUTLER)
+        trip(PohServant.Kind.SAWMILL, Items.OAK_PLANK, 9)
+        PohServant.fire(player)
+        assertEquals(9, bank.getItemCount(Items.OAK_PLANK))
+        assertNull(attr[PohServant.TRIP_ATTR])
+    }
+
+    /** Kronos `ServantDefinition`: Rick and the Maid do not go to the sawmill. */
+    @Test
+    fun `only the cook, butler and demon butler take logs to the sawmill`() {
+        val source = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/areas/poh/PohServant.kt").readText()
+        kotlin.test.assertTrue("if (kind == Kind.SAWMILL && !servant.sawmill) return" in source)
+        kotlin.test.assertTrue("if (unnoted in SAWMILL && servant.sawmill)" in source)
+        assertEquals(listOf(false, false, true, true, true), PohServant.Servant.values().map { it.sawmill })
     }
 }

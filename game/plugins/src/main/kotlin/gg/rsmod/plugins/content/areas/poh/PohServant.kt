@@ -52,7 +52,7 @@ object PohServant {
     ) {
         RICK(Npcs.RICK, Npcs.RICK_11303, 1, 20, 6, 100, false),
         MAID(Npcs.MAID, Npcs.MAID_11304, 3, 25, 10, 50, false),
-        COOK(Npcs.COOK_4239, 11305, 5, 30, 16, 28, true),
+        COOK(Npcs.COOK_4239, Npcs.COOK_11305, 5, 30, 16, 28, true),
         BUTLER(Npcs.BUTLER, Npcs.BUTLER_11306, 6, 40, 20, 20, true),
         DEMON_BUTLER(Npcs.DEMON_BUTLER, Npcs.DEMON_BUTLER_11307, 8, 50, 26, 12, true),
         ;
