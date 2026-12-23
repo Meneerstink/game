@@ -36,12 +36,12 @@ object DonatorPetTool {
 
     val PETS =
         listOf(
-            Pet("ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 30),
-            Pet("dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 50),
-            Pet("guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 70),
-            Pet("karil", "Lil' Karil", 2028, 80, 2800, ambient = 90),
-            Pet("torag", "Lil' Torag", 2029, 80, 2800, ambient = 110),
-            Pet("verac", "Lil' Verac", 2030, 80, 2800, ambient = 127),
+            Pet("ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 80),
+            Pet("dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 80),
+            Pet("guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 80),
+            Pet("karil", "Lil' Karil", 2028, 80, 2800, ambient = 80),
+            Pet("torag", "Lil' Torag", 2029, 80, 2800, ambient = 80),
+            Pet("verac", "Lil' Verac", 2030, 80, 2800, ambient = 80),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
             Pet("sheep", "Pet sheep", 43, 100, 1600),
         )
