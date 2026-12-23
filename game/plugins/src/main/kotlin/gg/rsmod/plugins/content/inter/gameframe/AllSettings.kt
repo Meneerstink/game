@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.inter.gameframe
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.tools.importer.AllSettingsData
 import gg.rsmod.game.tools.importer.AllSettingsData.Slot
 import gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool
@@ -373,39 +374,23 @@ object AllSettings {
             D.INPUT -> {
                 closeDropdown(player)
                 if (row.osrs == 43) {
-                    player.queue {
-                        val value = inputInt("Enter the minimum item value for the drop warning:")
-                        player.attr[DROP_WARNING_VALUE] = value.coerceAtLeast(0)
-                        render(player)
-                    }
+                    ask(player, "Enter the minimum item value for the drop warning:") { player.attr[DROP_WARNING_VALUE] = it }
                 }
                 if (row.osrs == 39) {
-                    player.queue {
-                        val value = inputInt("Enter the minimum item value for loot notifications:")
-                        player.attr[DropNotifications.LOOT_VALUE] = value.coerceAtLeast(0)
-                        render(player)
-                    }
+                    ask(player, "Enter the minimum item value for loot notifications:") { player.attr[DropNotifications.LOOT_VALUE] = it }
                 }
                 if (row.osrs == 66) {
-                    player.queue {
-                        val value = inputInt("Enter the minimum item value for the Alchemy spells warning:")
-                        player.attr[ALCH_WARNING_VALUE] = value.coerceAtLeast(0)
-                        render(player)
-                    }
+                    ask(player, "Enter the minimum item value for the Alchemy spells warning:") { player.attr[ALCH_WARNING_VALUE] = it }
                 }
                 if (row.osrs == 236) {
-                    player.queue {
-                        val value = inputInt("Enter the Anti Drag delay in milliseconds (0-5000, rounded to 20 ms):")
-                        ClientHudConfig.set(player, "antidrag.dragDelay", antiDragTicks(value).toString())
+                    ask(player, "Enter the Anti Drag delay in milliseconds (0-5000, rounded to 20 ms):") {
+                        ClientHudConfig.set(player, "antidrag.dragDelay", antiDragTicks(it).toString())
                         ClientHudConfig.push(player)
-                        render(player)
                     }
                 }
                 if (row.osrs == 389) {
-                    player.queue {
-                        val value = inputInt("Enter the run energy at which running re-enables (0-100, 0 = do not enable):")
-                        player.attr[gg.rsmod.plugins.content.mechanics.run.RunEnergy.REENABLE_AT] = value.coerceIn(0, 100)
-                        render(player)
+                    ask(player, "Enter the run energy at which running re-enables (0-100, 0 = do not enable):") {
+                        player.attr[gg.rsmod.plugins.content.mechanics.run.RunEnergy.REENABLE_AT] = it.coerceIn(0, 100)
                     }
                 }
             }
@@ -417,6 +402,20 @@ object AllSettings {
                 closeDropdown(player)
                 button(player, row.osrs)
             }
+        }
+    }
+
+    /**
+     * ALLSETTINGS-BUGS-2212/02 + 04: asks for a number while the window stays open. A STANDARD queue waits until every main-screen
+     * window is closed (PawnQueueTaskSet.isPaused), so the answer was only read after closing All Settings; WEAK is what the bank's
+     * Withdraw-X uses. Escape / clicking away answers -1: then the old value stays (it used to become 0).
+     */
+    private fun ask(player: Player, prompt: String, store: (Int) -> Unit) {
+        player.queue(TaskPriority.WEAK) {
+            val value = inputInt(prompt)
+            if (value < 0) return@queue
+            store(value)
+            render(player)
         }
     }
 
