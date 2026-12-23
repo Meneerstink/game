@@ -82,7 +82,7 @@ class BracketRouteMapTests {
                     "hall to the chalice" to (CHALICE_ROOM in Landing.pocket(collision, DRY_HALL, 400)),
                     "tomb to the guardian" to (GLARIAL_TOMB in Landing.pocket(collision, TOMB_ENTRY, 400)),
                     "Tree Gnome Village cave to Golrie" to (Tile(2515, 9575) in cave),
-                    "Tree Gnome Village cave to the key" to (Tile(2547, 9565) in cave),
+                    "Tree Gnome Village cave to the key" to (Tile(2548, 9566) in cave),
                 ).filterValues { !it }.keys
             assertTrue(closed.isEmpty(), "no way on foot: $closed")
         }
