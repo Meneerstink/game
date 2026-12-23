@@ -234,7 +234,7 @@ object QuestTab {
             // an RFD subquest (or a name without a quest entry) counts as done once its bracket is reached (it was always drawn green then)
             fun qState(q: String) =
                 state(q).takeUnless { q.startsWith("RFD: ") } ?: (if (open) QuestStatus.State.COMPLETED else QuestStatus.State.NOT_STARTED)
-            QuestListSettings.sort(sort, quests, { it }, ::qState).forEach { q ->
+            QuestListSettings.pin(v, QuestListSettings.sort(sort, quests, { it }, ::qState), ::qState).forEach { q ->
                 val st = qState(q)
                 val lack = st == QuestStatus.State.NOT_STARTED && lacking(q, open)
                 val lackStats = st == QuestStatus.State.NOT_STARTED && QuestListSettings.lacksStats(player, q)
@@ -263,7 +263,7 @@ object QuestTab {
         }
         val otherRows = ArrayList<QuestRow>()
         val others = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.filter { it.name !in inBrackets }.sortedBy { it.name.removePrefix("The ") }
-        QuestListSettings.sort(sort, others, { it.name }, { QuestStatus.state(player, it.slot) }).forEach { e ->
+        QuestListSettings.pin(v, QuestListSettings.sort(sort, others, { it.name }, { QuestStatus.state(player, it.slot) }), { QuestStatus.state(player, it.slot) }).forEach { e ->
             val st = QuestStatus.state(player, e.slot)
             val lack = st == QuestStatus.State.NOT_STARTED && lacking(e.name, true)
             val lackStats = st == QuestStatus.State.NOT_STARTED && QuestListSettings.lacksStats(player, e.name)
@@ -341,10 +341,10 @@ object QuestTab {
         }
     }
 
-    /** QUEST-FILTER-KNOP: the Filter button opens the OSRS Settings window on Quest List ([QuestListSettings]). */
+    /** QUEST-FILTER-KNOP: the Filter button opens All Settings searching for the Quest List settings (OSRS script 5968 settings_search_override). */
     fun questFilter(player: Player) {
         if (selected(player) != Tab.QUESTS || !player.interfaces.isVisible(Tab.QUESTS.panel)) return
-        QuestListSettings.open(player)
+        gg.rsmod.plugins.content.inter.gameframe.AllSettings.open(player, search = "quest list")
     }
 
     // ================================================================== 2 Deadman

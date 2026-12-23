@@ -6,6 +6,7 @@ import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.tools.importer.AllSettingsData
 import gg.rsmod.game.tools.importer.AllSettingsData.Slot
 import gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool
+import gg.rsmod.game.tools.importer.AllSettingsKeywords
 import gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
@@ -13,6 +14,9 @@ import gg.rsmod.plugins.content.drops.DropNotifications
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
 import gg.rsmod.plugins.content.mechanics.exchange.ItemExaminePrice
 import gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
+import gg.rsmod.plugins.content.quests.tab.N108Ui
+import gg.rsmod.plugins.content.quests.tab.QuestListSettings
+import gg.rsmod.plugins.content.quests.tab.QuestTab
 
 /**
  * SETTINGS-OSRS-ALLSETTINGS (owner 11-12 "precies OSRS" + "Het OSRS-venster" + "a en b ... bouw je ze exact na"): the OSRS All Settings
@@ -34,6 +38,51 @@ object AllSettings {
     /** OSRS option_settings_declutter ("Hide locked"). */
     private val HIDE_LOCKED = AttributeKey<Boolean>(persistenceKey = "allsettings_hide_locked")
     private val LESS_INFO = AttributeKey<Boolean>(persistenceKey = "allsettings_less_info")
+
+    /** The search term while the search page is shown (OSRS settings_search), else absent. */
+    private val SEARCH = AttributeKey<String>()
+
+    /** The row holders the client hides now (Hide locked + the search), so only the changes are sent. */
+    private val HIDDEN_ROWS = AttributeKey<Set<Int>>()
+
+    /** The OSRS setting id whose colour the colour picker shows, and the colour chosen in it. */
+    private val PICKER_ROW = AttributeKey<Int>()
+    private val PICKER_COLOUR = AttributeKey<Int>()
+
+    /** OSRS settings_op_sound: a setting clicks (synth interface_select1), a locked one answers pillory_wrong with its message. */
+    const val SOUND_CLICK = 2266
+    const val SOUND_LOCKED = 2277
+
+    /** OSRS Quest List toggles / dropdowns / colours -> the [QuestListSettings] value. */
+    val QUEST_TOGGLES: Map<Int, Int> =
+        mapOf(
+            217 to QuestListSettings.HIDE_UNSTARTED,
+            220 to QuestListSettings.HIDE_MINI,
+            221 to QuestListSettings.HIDE_QUESTS,
+            239 to QuestListSettings.HIDE_HEADERS,
+            223 to QuestListSettings.NO_SHADOWS,
+        )
+    val QUEST_COLOURS: Map<Int, Int> =
+        mapOf(
+            224 to QuestListSettings.COLOUR_UNSTARTED,
+            225 to QuestListSettings.COLOUR_IN_PROGRESS,
+            226 to QuestListSettings.COLOUR_COMPLETED,
+            227 to QuestListSettings.COLOUR_UNAVAILABLE,
+        )
+
+    private fun setQuestList(player: Player, setting: Int, value: Int) {
+        QuestListSettings.set(player, setting, value)
+        QuestTab.refresh(player)
+    }
+
+    private fun questDropdown(setting: Int, options: Int) =
+        Dropdown(List(options) { true }, { p -> QuestListSettings.get(p, setting) }) { p, i -> setQuestList(p, setting, i) }
+
+    /** "Show quests in progress / completed quests": always first (last) / use sorting setting / hide, stored as PINNED / 0 / HIDE. */
+    private fun questStateDropdown(setting: Int) =
+        Dropdown(List(3) { true }, { p -> QuestListSettings.STATE_OPTIONS.indexOf(QuestListSettings.get(p, setting)).coerceAtLeast(0) }) { p, i ->
+            setQuestList(p, setting, QuestListSettings.STATE_OPTIONS[i])
+        }
 
     /** The OSRS setting id of the dropdown that is open. */
     private val OPEN_DROPDOWN = AttributeKey<Int>()
@@ -166,6 +215,8 @@ object AllSettings {
     fun clickable(): List<Int> =
         listOf(gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.CLOSE, D.LESS_INFO, D.HIDE_LOCKED, D.SEARCH_BAR, D.DROPDOWN_CLOSE) +
             D.CATEGORIES.indices.map { D.tab(it) + D.TAB_CLICK } +
+            listOf(D.PICKER_CLOSE, D.PICKER_CANCEL, D.PICKER_SAVE) + (0 until D.PICKER_FIELDS).map { D.pickerField(it) + D.PICKER_FIELD_CLICK } +
+            (0 until D.PICKER_SQUARES).map { D.pickerSquare(it) } +
             (0 until D.DROPDOWN_OPTIONS).map { D.dropdownOption(it) + 2 } +
             D.SLOTS.mapNotNull { click(it) }
 
@@ -181,11 +232,15 @@ object AllSettings {
             else -> null
         }
 
-    fun open(player: Player) {
+    fun isOpen(player: Player) = player.interfaces.isVisible(IFACE)
+
+    /** Opens the window on the kept category, or on the search page for [search] (the quest list's gear: "quest list", as OSRS). */
+    fun open(player: Player, search: String? = null) {
         ControlsSettings.closeList(player)
         player.openInterface(IFACE, InterfaceDestination.MAIN_SCREEN)
         clickable().forEach { player.setInterfaceEvents(IFACE, it, -1..-1, OP1) }
-        player.attr.remove(OPEN_DROPDOWN)
+        listOf(OPEN_DROPDOWN, SEARCH, HIDDEN_ROWS, PICKER_ROW, PICKER_COLOUR).forEach { player.attr.remove(it) }
+        N108Ui.reset(player, IFACE)
         val category = player.attr[CATEGORY] ?: 0
         if (category != 0) {
             drawTab(player, 0, false)
@@ -193,12 +248,23 @@ object AllSettings {
         }
         D.CATEGORIES.indices.forEach { player.setComponentHidden(IFACE, D.categoryLayer(it), it != category) }
         render(player)
-        if (player.attr[HIDE_LOCKED] == true) applyHideLocked(player)
         if (player.attr[LESS_INFO] == true) applyInfoMode(player)
-        layout(player, category)
+        if (player.attr[HIDE_LOCKED] == true) hideLockedText(player)
+        if (search != null) startSearch(player, search) else layout(player)
         // client-side values: layout text, scroll-wheel box (sliders draw themselves on load)
-        player.runClientScript(ControlsSettingsInterfaceImportTool.LAYOUT_SCRIPT, 0, packed(slot(12).holder + D.DROPDOWN_VALUE))
+        windowMode(player, 0)
         wheelBox(player, false)
+    }
+
+    /** Game client layout (mode 1 fixed, 2 resizable, 3 full screen; 0 = only draw) and the Full screen box: the client's own setting. */
+    private fun windowMode(player: Player, mode: Int, toggleFullscreen: Boolean = false) {
+        fun text(mode: Int) =
+            player.runClientScript(ControlsSettingsInterfaceImportTool.LAYOUT_SCRIPT, mode, packed(slot(12).holder + D.DROPDOWN_VALUE))
+        if (!toggleFullscreen) text(mode)
+        player.runClientScript(
+            D.FULLSCREEN_BOX_SCRIPT, if (toggleFullscreen) 1 else 0, packed(slot(241).holder + D.TOGGLE_BOX), D.toggleSprite(false, false), D.toggleSprite(true, false),
+        )
+        if (toggleFullscreen) text(0)
     }
 
     private fun wheelBox(player: Player, toggle: Boolean) {
@@ -207,11 +273,107 @@ object AllSettings {
         )
     }
 
-    /** Stacks the shown rows of [category] (OSRS re-populate) and resets the scrollbar. */
-    private fun layout(player: Player, category: Int) {
+    /**
+     * Shows the rows of the chosen category - or, on the search page, every row that matches the term under its category's headers -
+     * and stacks them again (OSRS re-populate), scrolled to the top.
+     */
+    private fun layout(player: Player) {
         if (player.attr[LESS_INFO] == true) player.setComponentHidden(IFACE, D.INFO_POPUP, true)
-        val range = D.categoryRange(category)
-        player.runClientScript(D.LAYOUT_SCRIPT, packed(D.categoryLayer(category)), packed(range.first), packed(range.last), 1, packed(D.SETTINGS), packed(D.SCROLLBAR))
+        val term = player.attr[SEARCH]
+        val hidden = hiddenRows(player.attr[HIDE_LOCKED] == true, term)
+        val before = player.attr[HIDDEN_ROWS] ?: emptySet()
+        (hidden - before).forEach { player.setComponentHidden(IFACE, it, true) }
+        (before - hidden).forEach { player.setComponentHidden(IFACE, it, false) }
+        player.attr[HIDDEN_ROWS] = hidden
+        val shown = if (term == null) listOf(player.attr[CATEGORY] ?: 0) else foundCategories(hidden)
+        D.CATEGORIES.indices.forEach { player.setComponentHidden(IFACE, D.categoryLayer(it), it !in shown) }
+        val note = if (term == null) null else if (term.isBlank()) SEARCH_HELP else if (shown.isEmpty()) SEARCH_NOTHING else null
+        player.setComponentHidden(IFACE, D.SEARCH_NOTE, note == null)
+        if (note != null) player.setComponentText(IFACE, D.SEARCH_NOTE, note)
+        shown.forEach { category ->
+            val range = D.categoryRange(category)
+            player.runClientScript(D.LAYOUT_SCRIPT, packed(D.categoryLayer(category)), packed(range.first), packed(range.last), 1, -1, -1)
+        }
+        player.runClientScript(
+            D.STACK_SCRIPT, packed(D.categoryLayer(0)), packed(D.categoryLayer(D.CATEGORIES.lastIndex)), packed(D.SETTINGS), packed(D.SCROLLBAR),
+        )
+    }
+
+    // ---- search (OSRS settings_search, texts of settings_populate_settings) ----
+    const val SEARCH_HELP =
+        "<br><br>To search for a setting, type what setting you are looking for.<br>The menu will update based on what you have typed into " +
+            "the search bar.<br><br>You can press the DEL key to clear your current search text.<br><br>To cancel the search, select one of the settings tabs."
+    const val SEARCH_NOTHING = "<br><br>Could not find any settings that match what you are looking for.<br><br>Try searching for something else."
+
+    /** True when [term] (lower case) is in the row's OSRS search words, name, description, section header or category. */
+    fun matches(row: AllSettingsData.Row, section: String, term: String): Boolean =
+        listOf(AllSettingsKeywords.WORDS[row.osrs] ?: "", row.name.lowercase(), row.description.lowercase(), section.lowercase(), D.CATEGORIES[row.category].lowercase())
+            .any { term in it }
+
+    /** The row holders to hide for [hideLocked] and the search [term] (null = no search page): a section without rows goes as a whole. */
+    fun hiddenRows(hideLocked: Boolean, term: String?): Set<Int> {
+        if (!hideLocked && term == null) return emptySet()
+        val word = term?.trim()?.lowercase()
+        val hidden = mutableSetOf<Int>()
+        val section = mutableListOf<Slot>()
+        val rows = mutableListOf<Slot>()
+        fun flush() {
+            val title = section.firstOrNull { it.row.type == D.HEADER }?.row?.name ?: ""
+            val byHolder = rows.groupBy { it.holder }
+            val gone =
+                byHolder.filterValues { slots ->
+                    (hideLocked && slots.all { D.locked(it.row) }) || (word != null && (word.isEmpty() || slots.none { matches(it.row, title, word) }))
+                }.keys
+            hidden += gone
+            if (word?.isEmpty() == true || (byHolder.isNotEmpty() && gone.size == byHolder.size)) section.forEach { hidden += it.holder }
+            section.clear()
+            rows.clear()
+        }
+        for (slot in D.SLOTS) {
+            when (slot.row.type) {
+                D.HEADER -> {
+                    flush()
+                    section += slot
+                }
+                D.TEXT -> section += slot
+                else -> rows += slot
+            }
+        }
+        flush()
+        return hidden
+    }
+
+    private fun foundCategories(hidden: Set<Int>): List<Int> =
+        D.CATEGORIES.indices.filter { c -> D.SLOTS.any { it.row.category == c && it.holder !in hidden } }
+
+    /** A click on the search bar: every tab goes dark and all typing goes to the bar (client RspsUi `field`, `::uisearch`). */
+    fun startSearch(player: Player, term: String = "") {
+        if (pickerOpen(player)) return
+        closeDropdown(player)
+        if (player.attr[SEARCH] == null) drawTab(player, player.attr[CATEGORY] ?: 0, false)
+        player.attr[SEARCH] = term
+        typing(player, true)
+        layout(player)
+    }
+
+    /** `::uisearch`: what is in the bar now; false when this window is not searching. */
+    fun search(player: Player, term: String): Boolean {
+        if (!isOpen(player) || player.attr[SEARCH] == null) return false
+        if (player.attr[SEARCH] == term) return true
+        closeDropdown(player)
+        player.attr[SEARCH] = term
+        layout(player)
+        return true
+    }
+
+    private fun typing(player: Player, on: Boolean) {
+        val term = player.attr[SEARCH] ?: ""
+        if (on) {
+            N108Ui.field(player, IFACE, D.SEARCH_TEXT, D.SEARCH_BAR, -1, -1, "", term, typing = true)
+        } else {
+            N108Ui.fieldOff(player)
+            player.setComponentText(IFACE, D.SEARCH_TEXT, term)
+        }
     }
 
     // ---- categories ----
@@ -226,16 +388,20 @@ object AllSettings {
     }
 
     fun selectCategory(player: Player, category: Int) {
-        if (category !in D.CATEGORIES.indices) return
+        if (category !in D.CATEGORIES.indices || pickerOpen(player)) return
         closeDropdown(player)
         val old = player.attr[CATEGORY] ?: 0
-        if (old == category) return
+        val searching = player.attr[SEARCH] != null
+        if (old == category && !searching) return
         player.attr[CATEGORY] = category
-        drawTab(player, old, false)
+        if (searching) {
+            player.attr.remove(SEARCH)
+            typing(player, false)
+        } else {
+            drawTab(player, old, false)
+        }
         drawTab(player, category, true)
-        player.setComponentHidden(IFACE, D.categoryLayer(old), true)
-        player.setComponentHidden(IFACE, D.categoryLayer(category), false)
-        layout(player, category)
+        layout(player)
     }
 
     // ---- values ----
@@ -263,6 +429,7 @@ object AllSettings {
             312 -> tradeOptionShown(player)
             255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
             115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385 -> hudToggleOn(player, osrs)
+            217, 220, 221, 239, 223 -> QuestListSettings.on(player, QUEST_TOGGLES.getValue(osrs))
             else -> false
         }
 
@@ -291,10 +458,14 @@ object AllSettings {
             },
             55 to attackDropdown(ControlsSettings.PLAYER_ATTACK, 5),
             56 to attackDropdown(ControlsSettings.NPC_ATTACK, 4),
-            // Game client layout: the client switches (side panel LAYOUT_SCRIPT); no modern layout here
-            12 to Dropdown(listOf(true, true, false), { -1 }) { p, i ->
-                p.runClientScript(ControlsSettingsInterfaceImportTool.LAYOUT_SCRIPT, i + 1, packed(slot(12).holder + D.DROPDOWN_VALUE))
-            },
+            // Game client layout: the client switches (LAYOUT_SCRIPT); full screen stands where OSRS has the modern layout (owner 22-12)
+            12 to Dropdown(listOf(true, true, true), { -1 }) { p, i -> windowMode(p, i + 1) },
+            214 to questDropdown(QuestListSettings.SORT, 6),
+            215 to questDropdown(QuestListSettings.LACK_REQS, 3),
+            216 to questDropdown(QuestListSettings.LACK_STATS, 3),
+            218 to questStateDropdown(QuestListSettings.HIDE_IN_PROGRESS),
+            219 to questStateDropdown(QuestListSettings.HIDE_COMPLETED),
+            222 to questDropdown(QuestListSettings.TEXT_SIZE, 2),
         )
 
     /** Keybind entries (OSRS 16..29): the fourteen keys of ClientHudConfig.KEYBIND_KEYS for the tab's "keybinding.<tab>". */
@@ -324,7 +495,7 @@ object AllSettings {
             val row = slot.row
             if (D.locked(row)) continue
             when (row.type) {
-                D.TOGGLE -> if (row.osrs != 13) player.setComponentSprite(IFACE, slot.holder + D.TOGGLE_BOX, D.toggleSprite(toggleOn(player, row.osrs), false))
+                D.TOGGLE -> if (row.osrs != 13 && row.osrs != 241) player.setComponentSprite(IFACE, slot.holder + D.TOGGLE_BOX, D.toggleSprite(toggleOn(player, row.osrs), false))
                 D.DROPDOWN -> {
                     val current = DROPDOWNS[row.osrs]?.current?.invoke(player) ?: -1
                     if (current >= 0) player.setComponentText(IFACE, slot.holder + D.DROPDOWN_VALUE, row.options[current])
@@ -340,6 +511,7 @@ object AllSettings {
                             player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, if (at == 0) row.wide.substringBefore('|') else "$at")
                         }
                     }
+                D.COLOUR -> QUEST_COLOURS[row.osrs]?.let { N108Ui.colour(player, IFACE, slot.holder + D.COLOUR_SWATCH, QuestListSettings.get(player, it)) }
                 D.KEYBIND ->
                     player.setComponentText(IFACE, slot.first + D.KB_TEXT, D.KEYBIND_OPTIONS[keybindIndex(player, D.KEYBIND_TAB.getValue(row.osrs))])
             }
@@ -360,11 +532,14 @@ object AllSettings {
     // ---- clicks ----
     fun clickRow(player: Player, slot: Slot) {
         val row = slot.row
+        if (pickerOpen(player)) return
         if (D.locked(row)) {
             closeDropdown(player)
+            player.playSound(SOUND_LOCKED)
             player.message("This setting is not available yet.")
             return
         }
+        player.playSound(SOUND_CLICK)
         when (row.type) {
             D.TOGGLE -> {
                 closeDropdown(player)
@@ -396,7 +571,7 @@ object AllSettings {
             }
             D.COLOUR -> {
                 closeDropdown(player)
-                ControlsSettings.openChatSetup(player)
+                if (row.osrs in QUEST_COLOURS) openPicker(player, row.osrs) else ControlsSettings.openChatSetup(player)
             }
             D.BUTTON -> {
                 closeDropdown(player)
@@ -412,11 +587,81 @@ object AllSettings {
      */
     private fun ask(player: Player, prompt: String, store: (Int) -> Unit) {
         player.queue(TaskPriority.WEAK) {
+            // the search bar takes every key while it types: it waits for the answer
+            val searching = player.attr[SEARCH] != null
+            if (searching) typing(player, false)
             val value = inputInt(prompt)
-            if (value < 0) return@queue
-            store(value)
+            if (value >= 0) store(value)
+            if (!isOpen(player)) return@queue
+            if (searching && player.attr[SEARCH] != null) typing(player, true)
+            if (value >= 0) render(player)
+        }
+    }
+
+    // ---- the colour picker (OSRS interface 288; AllSettingsInterfaceImportTool.picker) ----
+    fun pickerOpen(player: Player) = player.attr[PICKER_ROW] != null
+
+    private fun openPicker(player: Player, osrs: Int) {
+        if (player.attr[SEARCH] != null) typing(player, false)
+        val colour = QuestListSettings.get(player, QUEST_COLOURS.getValue(osrs))
+        player.attr[PICKER_ROW] = osrs
+        player.setComponentText(IFACE, D.PICKER_TITLE, "Colour picker - ${D.row(osrs).name}")
+        N108Ui.colour(player, IFACE, D.PICKER_CURRENT + 1, colour)
+        player.setComponentText(IFACE, D.PICKER_CURRENT + 3, QuestListSettings.hex(colour))
+        N108Ui.colour(player, IFACE, D.pickerSquare(D.PICKER_COLOURS.size), D.row(osrs).extra)
+        pick(player, colour)
+        player.setComponentHidden(IFACE, D.PICKER, false)
+    }
+
+    /** The new colour: its square, hex and red / green / blue. */
+    private fun pick(player: Player, colour: Int) {
+        player.attr[PICKER_COLOUR] = colour
+        N108Ui.colour(player, IFACE, D.PICKER_NEW + 1, colour)
+        val hex = QuestListSettings.hex(colour)
+        player.setComponentText(IFACE, D.PICKER_NEW + 3, hex)
+        listOf(hex, "${colour shr 16 and 0xFF}", "${colour shr 8 and 0xFF}", "${colour and 0xFF}").forEachIndexed { i, text ->
+            player.setComponentText(IFACE, D.pickerField(i) + D.PICKER_FIELD_VALUE, text)
+        }
+    }
+
+    /** A square of the palette; the last one is the default colour. */
+    fun pickSquare(player: Player, square: Int) {
+        val osrs = player.attr[PICKER_ROW] ?: return
+        player.playSound(SOUND_CLICK)
+        pick(player, D.PICKER_COLOURS.getOrElse(square) { D.row(osrs).extra })
+    }
+
+    /** [colour] with the typed field changed (0 hexadecimal, 1..3 red / green / blue 0-255), or null when it is no colour. */
+    fun typedColour(colour: Int, field: Int, typed: String): Int? {
+        val text = typed.trim().removePrefix("#")
+        if (field == 0) return text.takeIf { it.length == 6 }?.toIntOrNull(16)?.takeIf { it >= 0 }
+        val value = text.toIntOrNull()?.takeIf { it in 0..255 } ?: return null
+        val shift = (3 - field) * 8
+        return (colour and (0xFF shl shift).inv()) or (value shl shift)
+    }
+
+    fun typeColour(player: Player, field: Int) {
+        if (!pickerOpen(player)) return
+        player.queue(TaskPriority.WEAK) {
+            val typed = inputString(if (field == 0) "Enter the colour as six hexadecimal digits:" else "Enter the amount of ${listOf("red", "green", "blue")[field - 1]} (0-255):")
+            if (typed.isBlank() || !isOpen(player) || !pickerOpen(player)) return@queue
+            val colour = typedColour(player.attr[PICKER_COLOUR] ?: 0, field, typed)
+            if (colour == null) player.message("The colour input was invalid.") else pick(player, colour)
+        }
+    }
+
+    fun closePicker(player: Player, save: Boolean) {
+        val osrs = player.attr[PICKER_ROW] ?: return
+        val colour = player.attr[PICKER_COLOUR]
+        player.attr.remove(PICKER_ROW)
+        player.attr.remove(PICKER_COLOUR)
+        player.setComponentHidden(IFACE, D.PICKER, true)
+        player.playSound(SOUND_CLICK)
+        if (save && colour != null) {
+            setQuestList(player, QUEST_COLOURS.getValue(osrs), colour)
             render(player)
         }
+        if (player.attr[SEARCH] != null) typing(player, true)
     }
 
     private fun toggle(player: Player, osrs: Int) {
@@ -470,6 +715,11 @@ object AllSettings {
                 wheelBox(player, true)
                 return
             }
+            241 -> {
+                windowMode(player, 0, toggleFullscreen = true)
+                return
+            }
+            217, 220, 221, 239, 223 -> setQuestList(player, QUEST_TOGGLES.getValue(osrs), if (toggleOn(player, osrs)) 0 else 1)
         }
         render(player)
     }
@@ -498,6 +748,11 @@ object AllSettings {
             }
             412 -> KeybindingUi.open(player)
             107 -> ControlsSettings.openChatSetup(player)
+            228 -> {
+                QUEST_COLOURS.forEach { (id, setting) -> QuestListSettings.set(player, setting, D.row(id).extra) }
+                QuestTab.refresh(player)
+                render(player)
+            }
         }
     }
 
@@ -547,6 +802,7 @@ object AllSettings {
             return
         }
         closeDropdown(player)
+        player.playSound(SOUND_CLICK)
         dropdown.choose(player, option)
         if (osrs != 12) {
             ClientHudConfig.push(player)
@@ -560,7 +816,7 @@ object AllSettings {
         closeDropdown(player)
         player.attr[LESS_INFO] = player.attr[LESS_INFO] != true
         applyInfoMode(player)
-        layout(player, player.attr[CATEGORY] ?: 0)
+        layout(player)
     }
 
     private fun applyInfoMode(player: Player) {
@@ -573,44 +829,12 @@ object AllSettings {
     fun toggleHideLocked(player: Player) {
         closeDropdown(player)
         player.attr[HIDE_LOCKED] = player.attr[HIDE_LOCKED] != true
-        applyHideLocked(player)
-        layout(player, player.attr[CATEGORY] ?: 0)
+        hideLockedText(player)
+        layout(player)
     }
 
-    /** Hides (or shows) the locked rows, and a header / intro text whose section has nothing left. */
-    private fun applyHideLocked(player: Player) {
-        val hide = player.attr[HIDE_LOCKED] == true
-        player.setComponentText(
-            IFACE, D.HIDE_LOCKED + D.V2_TEXT, if (hide) "<col=ffffff>Show<col=ff981f> locked" else "<col=ffffff>Hide<col=ff981f> locked",
-        )
-        val hidden = mutableSetOf<Int>()
-        D.SLOTS.groupBy { it.holder }.forEach { (holder, slots) ->
-            if (hide && slots.all { D.locked(it.row) } && slots.first().row.type != D.HEADER && slots.first().row.type != D.TEXT) hidden += holder
-        }
-        // sections: a header (and its intro text) goes when every row under it is hidden
-        var section = mutableListOf<Int>()
-        var rows = mutableListOf<Int>()
-        fun flush() {
-            if (hide && rows.isNotEmpty() && rows.all { it in hidden }) hidden += section
-            section = mutableListOf()
-            rows = mutableListOf()
-        }
-        for (slot in D.SLOTS.distinctBy { it.holder }) {
-            when (slot.row.type) {
-                D.HEADER -> {
-                    flush()
-                    section += slot.holder
-                }
-                D.TEXT -> section += slot.holder
-                else -> rows += slot.holder
-            }
-        }
-        flush()
-        D.SLOTS.distinctBy { it.holder }.forEach { player.setComponentHidden(IFACE, it.holder, it.holder in hidden) }
-    }
-
-    fun clickNotYet(player: Player) {
-        closeDropdown(player)
-        player.message("This is not available yet.")
+    private fun hideLockedText(player: Player) {
+        val action = if (player.attr[HIDE_LOCKED] == true) "Show" else "Hide"
+        player.setComponentText(IFACE, D.HIDE_LOCKED + D.V2_TEXT, "<col=ffffff>$action<col=ff981f> locked")
     }
 }

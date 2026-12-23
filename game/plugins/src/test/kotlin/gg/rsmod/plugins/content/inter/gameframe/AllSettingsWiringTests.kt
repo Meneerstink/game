@@ -45,8 +45,8 @@ class AllSettingsWiringTests {
     fun `every working toggle has a value and a click`() {
         val on = body("toggleOn")
         val click = body("toggle")
-        // 13 = scroll-wheel zoom opens its own box (wheelBox), no on/off value
-        val missing = rows(AllSettingsData.TOGGLE).filter { it != 13 }.filterNot { arm(it).containsMatchIn(on) && arm(it).containsMatchIn(click) }
+        // 13 = scroll-wheel zoom (wheelBox) and 241 = full screen (windowMode) are the client's own setting, no on/off value here
+        val missing = rows(AllSettingsData.TOGGLE).filter { it != 13 && it != 241 }.filterNot { arm(it).containsMatchIn(on) && arm(it).containsMatchIn(click) }
         assertEquals("working toggles without wiring", emptyList<Int>(), missing)
     }
 
@@ -155,5 +155,49 @@ class AllSettingsWiringTests {
         assertEquals(1, AllSettings.antiDragTicks(15))
         assertEquals(250, AllSettings.antiDragTicks(99_999))
         assertEquals(0, AllSettings.antiDragTicks(-5))
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 07 - the search shows matching rows with their headers, nothing for an empty or unknown word`() {
+        val d = AllSettingsData
+        fun shown(term: String): List<Int> {
+            val hidden = AllSettings.hiddenRows(false, term)
+            return d.SLOTS.filter { it.holder !in hidden && it.row.type != d.HEADER && it.row.type != d.TEXT }.map { it.row.osrs }
+        }
+        assertTrue(shown("quest list").containsAll((214..228).toList() + 239))
+        assertTrue(shown("Anti Drag").containsAll(listOf(115, 236)))
+        assertTrue(12 !in shown("anti drag"))
+        assertEquals(emptyList<Int>(), shown(""))
+        val hidden = AllSettings.hiddenRows(false, "zzzz")
+        assertTrue("headers go with their rows", d.SLOTS.all { it.holder in hidden })
+        assertEquals(emptySet<Int>(), AllSettings.hiddenRows(false, null))
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 08 - a typed colour field changes only its own part`() {
+        assertEquals(0x12FF56, AllSettings.typedColour(0x123456, 2, "255"))
+        assertEquals(0xFF3456, AllSettings.typedColour(0x123456, 1, "255"))
+        assertEquals(0x123400, AllSettings.typedColour(0x123456, 3, "0"))
+        assertEquals(0x0DC10D, AllSettings.typedColour(0, 0, "#0dc10d"))
+        assertEquals(null, AllSettings.typedColour(0, 0, "red"))
+        assertEquals(null, AllSettings.typedColour(0, 0, "-12345"))
+        assertEquals(null, AllSettings.typedColour(0, 1, "256"))
+    }
+
+    @Test
+    fun `ALLSETTINGS-BUGS-2212 06 - quests in progress can stay first and completed quests last`() {
+        val q = gg.rsmod.plugins.content.quests.tab.QuestListSettings
+        val done = gg.rsmod.plugins.content.quests.QuestStatus.State.COMPLETED
+        val busy = gg.rsmod.plugins.content.quests.QuestStatus.State.IN_PROGRESS
+        val open = gg.rsmod.plugins.content.quests.QuestStatus.State.NOT_STARTED
+        val v = q.defaults()
+        val items = listOf(done, open, busy)
+        assertEquals(items, q.pin(v, items) { it })
+        v[q.HIDE_IN_PROGRESS] = q.PINNED
+        v[q.HIDE_COMPLETED] = q.PINNED
+        assertEquals(listOf(busy, open, done), q.pin(v, items) { it })
+        assertTrue(!q.hidden(v, "Biohazard", done, lacking = false))
+        v[q.HIDE_COMPLETED] = q.HIDE
+        assertTrue(q.hidden(v, "Biohazard", done, lacking = false))
     }
 }
