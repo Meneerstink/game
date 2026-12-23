@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.objteleports
 import gg.rsmod.game.Server.Companion.logger
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.collision.ObjectType
+import gg.rsmod.plugins.content.mechanics.doors.VoidDoors
 import java.nio.file.Paths
 
 /*
@@ -12,11 +13,12 @@ import java.nio.file.Paths
  */
 on_world_init {
     ObjectTeleports.loadAll(Paths.get("./data/cfg/object-teleports"))
+    val closedToOpened = VoidDoors.readPairs(Paths.get("./data/cfg/doors/void-door-pairs.json"))
     val placementRejected = ObjectTeleports.retainPlaced { entry ->
         val point = entry.tile!!
         val tile = Tile(point.x, point.z, point.height)
         ObjectType.values.any { type ->
-            world.getObject(tile, type)?.id == entry.id
+            ObjectTeleports.standsFor(entry, world.getObject(tile, type)?.id, closedToOpened)
         }
     }
     val rejected =

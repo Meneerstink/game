@@ -1,12 +1,14 @@
 package gg.rsmod.plugins.content.mechanics.objteleports
 
 import gg.rsmod.game.tools.importer.ObjectPlacementProbeTool
+import gg.rsmod.plugins.content.mechanics.doors.VoidDoors
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
 import java.nio.file.Paths
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -50,6 +52,26 @@ class ObjectTeleportsPlacementAuditTests {
         assertTrue(rejected.size == unplaced.size, "placement filter rejected ${rejected.size}, expected ${unplaced.size}")
         assertTrue(ObjectTeleports.size == exact, "${ObjectTeleports.size} placed entries remain, expected $exact")
     }
+
+    @Test
+    fun `a trapdoor that lies shut on the map still leads down once it is open`() {
+        val pairs = VoidDoors.readPairs(Paths.get("..", "..", "data", "cfg", "doors", "void-door-pairs.json"))
+        val entries = loadEntries()
+        // Peer the Seer's house: the west one lies open on the map, the east one (4174) shut. The east one led nowhere.
+        val east = entries.single { it.id == 4173 && it.tile!!.x == 2636 }
+        assertTrue(ObjectTeleports.standsFor(east, 4174, pairs))
+        assertTrue(ObjectTeleports.standsFor(east, 4173, pairs))
+        assertFalse(ObjectTeleports.standsFor(east, 4175, pairs))
+        assertFalse(ObjectTeleports.standsFor(east, null, pairs))
+
+        val opened = entries.filter { it.id in pairs.values }
+        val placements = placementsOf((opened.map { it.id } + pairs.filterValues { id -> opened.any { it.id == id } }.keys).distinct())
+        val shut = opened.filter { e -> placements.any { it.at(e) && it.id != e.id && ObjectTeleports.standsFor(e, it.id, pairs) } }
+        shut.forEach { println("SHUT_ON_THE_MAP ${it.name}(${it.id}) at ${it.tile}") }
+        assertTrue(east in shut)
+    }
+
+    private fun Placement.at(entry: ObjectTeleports.Entry) = entry.tile!!.let { it.x == x && it.z == z && it.height == height }
 
     private fun loadEntries(): List<ObjectTeleports.Entry> {
         // Every table in the folder (the Void conversion + the sourced per-family additions of 2026-10-03).
