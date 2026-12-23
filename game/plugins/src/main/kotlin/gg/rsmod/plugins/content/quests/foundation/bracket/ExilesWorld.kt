@@ -6,6 +6,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
@@ -88,6 +89,7 @@ object ExilesWorld {
 
     // ------------------------------------------------------------------------------------------- travel
 
+    /** Opens a main-screen window and waits: only in a WEAK task or a conversation, a STANDARD task is paused by its own fade (N49). */
     private suspend fun QueueTask.fadeTo(tile: Tile) {
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
@@ -99,7 +101,7 @@ object ExilesWorld {
 
     fun ferry(player: Player, landing: Tile) =
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-            player.lockingQueue(lockState = LockState.FULL) { fadeTo(landing) }
+            player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) { fadeTo(landing) }
         }
 
     /** Brundt's boat: from the longhall to the shore, as long as the island matters. */
@@ -254,7 +256,7 @@ object ExilesWorld {
     fun resumeMarket(player: Player) {
         if (stage(player) !in ExilesTalk.MARKET_FIGHT until ExilesTalk.MARKET_DONE) return
         clearFoes(player)
-        player.lockingQueue(lockState = LockState.FULL) {
+        player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) {
             fadeTo(Tile(MARKET.x, MARKET.z - 3, 0))
             wave(player)
         }
