@@ -53,6 +53,7 @@ Smelting.standardOreIds.forEach { if (!oresList.contains(it)) oresList.add(it) }
  * Handle smelting at any 'standard' furnace
  */
 standardFurnaces.forEach { furnace ->
+    on_item_on_obj(obj = furnace, item = Items.LIMESTONE) { gg.rsmod.plugins.content.quests.foundation.bracket.RegicideBomb.heatLimestone(player) }
     on_obj_option(obj = furnace, option = "smelt") {
 
         /**

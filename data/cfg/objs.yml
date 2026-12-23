@@ -6512,12 +6512,13 @@
   examine: "A still for fractionalizing oils."
 - id: 4027
   examine: "A pile of lime rock."
-  depleted: 4029
+  depleted: 4030
 - id: 4028
   examine: "A pile of lime rock."
-  depleted: 4029
+  depleted: 4030
 - id: 4029
   examine: "A pile of lime rock."
+  depleted: 4030
 - id: 4030
   examine: "A pile of lime rock."
 - id: 4031

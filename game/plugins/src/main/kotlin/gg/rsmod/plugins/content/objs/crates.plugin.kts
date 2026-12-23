@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.objs
 val crateIds = listOf(
     Objs.CRATE_21806,                   // Lumbridge
     Objs.CRATE_2974, Objs.CRATE_3035,   // Draynor
-    Objs.CRATE_31137, Objs.CRATES_31138, Objs.CRATES_31139 // Legends Guild Basement
+    Objs.CRATE_31137, Objs.CRATES_31138 // Legends Guild Basement
 )
 
 crateIds.forEach {

@@ -86,6 +86,10 @@ fun crossLoc(
     lane: (GameObject, Tile) -> Crossing? = { t, f -> forestCrossing(t, f) },
 ) = shortcut(id, option) {
     obstacle { target ->
+        if (gg.rsmod.plugins.content.quests.foundation.bracket.RegicideWorld.blocksForest(player, target.tile)) {
+            player.message("You can see no way to get past this.")
+            return@obstacle
+        }
         val crossing = lane(target, player.tile)
         if (crossing == null) {
             gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.PLUGIN) {
