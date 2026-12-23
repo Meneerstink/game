@@ -87,4 +87,35 @@ class BracketRouteMapTests {
             assertTrue(closed.isEmpty(), "no way on foot: $closed")
         }
     }
+
+    @Test
+    fun `the Tyras guard can be reached from the west side of the dense forest only`() {
+        assertTrue(GUARD_TILE in Landing.pocket(collision, Tile(2231, 3148), 40), "the guard is out of reach after the last trees")
+        assertTrue(GUARD_TILE !in Landing.pocket(collision, Tile(2240, 3148), 600), "the forest does not hold the player back")
+    }
+
+    /** The pit under the first swamp: over its rockslides (climbed to the opposite side) to the pile of rocks that leads out. */
+    @Test
+    fun `the pit under the swamp leads over the rockslides to the way out`() {
+        val slides = listOf(Tile(2448, 9650), Tile(2455, 9647), Tile(2456, 9633), Tile(2467, 9646), Tile(2479, 9629))
+        val reached = Landing.pocket(collision, UndergroundPassCaves.SWAMP_FALL, 6000).toMutableSet()
+        // The pile of rocks is two by two, with its south-west corner on 2442,9651.
+        val exit = listOf(Tile(2442, 9651), Tile(2443, 9651), Tile(2442, 9652), Tile(2443, 9652))
+        val besideExit = exit.flatMap { rock -> Direction.NESW.map { rock.step(it) } }.filter { it !in exit }
+        println("PIT start=${reached.size}")
+        var grown = true
+        while (grown) {
+            grown = false
+            for (slide in slides) for (dir in Direction.NESW) {
+                val far = slide.step(dir)
+                if (slide.step(dir.getOpposite()) !in reached || far in reached) continue
+                val pocket = Landing.pocket(collision, far, 6000)
+                println("PIT over $slide $dir -> $far pocket=${pocket.size}")
+                reached += pocket
+                grown = true
+            }
+        }
+        println("PIT end=${reached.size} exit sides=${besideExit.filter { it in reached }}")
+        assertTrue(besideExit.any { it in reached }, "nobody gets out of the pit")
+    }
 }

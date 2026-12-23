@@ -87,6 +87,11 @@ class QuestFight(
      * "I accept your challenge!", Darkan-727 DadD / Transcript:Troll Stronghold) - never by just arriving at the fight tile.
      */
     val challenge: Boolean = false,
+    /**
+     * A foe behind an obstacle (Regicide's Tyras guard behind the dense forest): it only appears once the player can walk to
+     * [tile] itself, never on the player's side of the obstacle.
+     */
+    val behindObstacle: Boolean = false,
 ) {
     /** The foe after [npc] in the fight, or null when [npc] is the last one. */
     fun next(npc: Int): Pair<Int, String>? {
