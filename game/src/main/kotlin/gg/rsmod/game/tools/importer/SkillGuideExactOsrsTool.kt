@@ -161,7 +161,9 @@ object SkillGuideExactOsrsTool {
         val library = CacheLibrary(targets[0])
         val originals = HashMap<Int, ByteArray>()
         val read = { id: Int -> originals.getOrPut(id) { requireNotNull(library.data(SkillGuideOsrsTool.CLIENTSCRIPT_INDEX, id, 0)) { "missing clientscript $id" } } }
-        if (done(read)) {
+        // --refresh: osrs_exact.tsv changed after the first import; only the scripts that differ are written.
+        val refresh = "--refresh" in args
+        if (done(read) && !refresh) {
             library.close()
             println("ALREADY_DONE Attack starts with $INTRO")
             return
@@ -180,11 +182,17 @@ object SkillGuideExactOsrsTool {
                 "clientscript $id: skill guide exactly as OSRS (SKILLGIDS-ECHT-OSRS-1912)",
                 expectedCurrentSha1 = CacheItemProbeTool.sha1(originals.getValue(id)),
             )
-        } + CacheMutation(
-            INTERFACE_INDEX, GUIDE, MORE_INFO, hideComponent(bar),
-            "interface $GUIDE:$MORE_INFO hidden: no empty 'More Info' bar above the tab list (SKILLGIDS-ECHT-OSRS-1912)",
-            expectedCurrentSha1 = CacheItemProbeTool.sha1(bar),
+        } + if (hideComponent(bar).contentEquals(bar)) emptyList() else listOf(
+            CacheMutation(
+                INTERFACE_INDEX, GUIDE, MORE_INFO, hideComponent(bar),
+                "interface $GUIDE:$MORE_INFO hidden: no empty 'More Info' bar above the tab list (SKILLGIDS-ECHT-OSRS-1912)",
+                expectedCurrentSha1 = CacheItemProbeTool.sha1(bar),
+            ),
         )
+        if (mutations.isEmpty()) {
+            println("ALREADY_DONE every guide script matches osrs_exact.tsv")
+            return
+        }
         val transaction = CacheTransaction(targets = targets, mutations = mutations)
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
