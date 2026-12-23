@@ -247,14 +247,13 @@ object ExilesWorld {
 
     fun marketPoints(player: Player) = player.attr[pointsKey] ?: 0
 
-    fun startMarket(player: Player) {
-        FremennikExiles.moveOn(player, ExilesTalk.MARKET_FIGHT)
-        resumeMarket(player)
-    }
+    /** The end of Brundt's talk (FremennikExiles.extraDialogue) calls resumeMarket: starting the wave here as well gave two. */
+    fun startMarket(player: Player) = FremennikExiles.moveOn(player, ExilesTalk.MARKET_FIGHT)
 
-    /** Brundt sends whoever left the market back into it. */
+    /** Brundt sends whoever left the market back into it; basilisks he ran away from are replaced by a new wave, his points stay. */
     fun resumeMarket(player: Player) {
-        if (stage(player) !in ExilesTalk.MARKET_FIGHT until ExilesTalk.MARKET_DONE || foes(player).isNotEmpty()) return
+        if (stage(player) !in ExilesTalk.MARKET_FIGHT until ExilesTalk.MARKET_DONE) return
+        clearFoes(player)
         player.lockingQueue(lockState = LockState.FULL) {
             fadeTo(Tile(MARKET.x, MARKET.z - 3, 0))
             wave(player)
