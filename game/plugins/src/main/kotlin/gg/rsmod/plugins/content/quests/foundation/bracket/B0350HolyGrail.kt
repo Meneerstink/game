@@ -28,7 +28,8 @@ import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 private val CAMELOT_COURT = Tile(2761, 3512)
 private val GALAHAD_HOUSE = Tile(2612, 3474)
 private val ENTRANA_CHAPEL = Tile(2851, 3349)
-private val TITAN_BRIDGE = Tile(2791, 4722)
+/** The east end of the bridge: the Titan himself stands on the water tile 2791,4722, where nobody else can stand. */
+private val TITAN_BRIDGE = Tile(2792, 4722)
 private val FISHERMAN = Tile(2798, 4705)
 private val FISHER_KING = Tile(2764, 4684, 1)
 private val BRIMHAVEN_TOWER = Tile(2742, 3236)
@@ -82,7 +83,7 @@ object HolyGrail : ShortQuest(
         QuestStep(-1, listOf("Ask Sir Galahad for a relic from the realm."), listOf("Galahad gave me a holy table napkin."), "Galahad's house", GALAHAD_HOUSE),
         QuestStep(
             npc = -1,
-            journal = listOf("Use a magic whistle to reach the Fisher Realm."),
+            journal = listOf("Use a magic whistle to reach the Fisher Realm.", "The Black Knight Titan (level 120) guards the bridge."),
             done = listOf("I brought Sir Percival back to the Fisher Realm."),
             place = "the Fisher Realm",
             location = TITAN_BRIDGE,

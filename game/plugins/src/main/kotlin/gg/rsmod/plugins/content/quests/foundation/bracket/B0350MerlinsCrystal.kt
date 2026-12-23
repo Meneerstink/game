@@ -83,7 +83,7 @@ object MerlinsCrystal : ShortQuest(
         ),
         QuestStep(
             npc = -1,
-            journal = listOf("Ask Lancelot how to enter Keep Le Faye."),
+            journal = listOf("Ask Lancelot how to enter Keep Le Faye.", "Sir Mordred (level 39) guards the top floor."),
             done = listOf("Morgan revealed how to free Merlin."),
             place = "Camelot Castle",
             location = LANCELOT,
