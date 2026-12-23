@@ -371,6 +371,10 @@ object UndergroundPassIban {
 
     suspend fun QueueTask.openTempleDoor(door: GameObject) {
         if (player.tile.x >= door.tile.x) {
+            if (Regicide.started(player)) {
+                player.moveTo(RegicideWorld.WELL_EAST)
+                return
+            }
             if (UndergroundPass.reached(player, Progress.LATHAS)) {
                 player.message("The temple has collapsed. There is nothing left to do here.")
                 return

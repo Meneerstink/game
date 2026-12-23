@@ -156,6 +156,7 @@ object UndergroundPass : ShortQuest(
                     chatPlayer("Not yet. The portal broke when Iban fell.", facialExpression = FacialExpression.THINKING)
                     chatNpc("I will send my finest mages at once. You have done", "more than I could have hoped. Ardougne thanks you.", facialExpression = FacialExpression.HAPPY)
                     listOf(Items.IBANS_STAFF, Items.KLANKS_GAUNTLETS).forEach { giveUnique(player, it) }
+                    player.timers[RegicideWorld.messengerTimer] = 1000 // the King's messenger; checks for itself whether he is still needed
                     true
                 },
             ),

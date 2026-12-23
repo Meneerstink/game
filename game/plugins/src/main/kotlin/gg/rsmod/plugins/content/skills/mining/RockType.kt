@@ -119,6 +119,17 @@ enum class RockType(
         highChance = 365,
         objectIds = arrayOf(Objs.ROCKS_2561, Objs.ROCKS_33221),
     ),
+    // Silvarea quarry (QUESTS-VOLLEDIG 10, Regicide's quicklime): level and chances of the Void donor (ores.tables.toml), 26.5 XP.
+    LIMESTONE(
+        level = 10,
+        experience = 26.5,
+        reward = Items.LIMESTONE,
+        respawnDelay = 9,
+        varrockArmourAffected = -1,
+        lowChance = 25,
+        highChance = 200,
+        objectIds = arrayOf(Objs.PILE_OF_ROCK, Objs.PILE_OF_ROCK_4028),
+    ),
     IRON(
         level = 15,
         experience = 35.0,
