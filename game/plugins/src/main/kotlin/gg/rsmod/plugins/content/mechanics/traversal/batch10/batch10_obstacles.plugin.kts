@@ -185,7 +185,7 @@ ROPE_BRIDGES.forEach { (id, bridge) ->
     shortcut(id, option) {
         val level = bridge.agility
         if (level != null && !player.hasAgility(level)) return@shortcut
-        // The Fremennik Isles: the two bridges to the troll island hang broken for a player in the quest until he repaired them.
+        // The Fremennik Isles: the two bridges to the troll island hang broken for a player in the quest until they are repaired.
         if (gg.rsmod.plugins.content.quests.foundation.bracket.FremennikIslesTasks.broken(player, id)) {
             player.message("The bridge is broken. It must be repaired before anyone can cross it.")
             return@shortcut

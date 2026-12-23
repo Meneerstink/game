@@ -293,7 +293,7 @@ object FremennikIslesTasks {
                 if (choice == act) break
                 chatNpc("Boo! That is not what I asked for.", facialExpression = FacialExpression.ANGRY)
             }
-            chatNpc("Ha! Wonderful. Fridleif, while he catches his breath...", facialExpression = FacialExpression.HAPPY)
+            chatNpc("Ha! Wonderful. Fridleif, while the fool catches a breath...", facialExpression = FacialExpression.HAPPY)
             chatNpc(heard, facialExpression = FacialExpression.CALM_TALK)
         }
         if (FremennikIsles.progress(player) == at) FremennikIsles.moveOn(player, next)

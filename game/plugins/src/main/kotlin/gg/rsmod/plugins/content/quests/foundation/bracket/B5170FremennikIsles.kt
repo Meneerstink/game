@@ -32,7 +32,7 @@ internal val GJUKI_POST = Tile(2407, 3802, 0)
 internal val MAWNIS_POST = Tile(2335, 3799, 0)
 internal val SLUG_POST = Tile(2336, 3811, 0)
 /** On the troll island, in front of the eastern cave mouth 21584. */
-internal val TROLL_CAVE = Tile(2402, 3888, 0)
+val TROLL_CAVE = Tile(2402, 3888, 0)
 /** The Ice Troll King's part of the cave, south of the rope bridge 21316/21317. */
 internal val TROLL_KING_LAIR = Tile(2392, 10244, 1)
 
