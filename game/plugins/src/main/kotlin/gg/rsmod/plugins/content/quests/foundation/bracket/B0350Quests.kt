@@ -32,6 +32,8 @@ object B0350Quests {
             BracketNpc(Npcs.GENERAL_BENTNOZE_4493, null, gg.rsmod.game.model.Direction.SOUTH, listOf("Grr. Humans. What do you want?"), extra = { goblinGenerals() }),
             BracketNpc(Npcs.BARAEK, null, gg.rsmod.game.model.Direction.WEST, listOf("Furs! Fine furs! Best prices in Varrock!")),
             BracketNpc(Npcs.STRAVEN, null, gg.rsmod.game.model.Direction.NORTH, listOf("What do you want? I am busy.")),
+            BracketNpc(Npcs.CHARLIE_THE_TRAMP, null, gg.rsmod.game.model.Direction.WEST, listOf("Got any spare change?")),
+            BracketNpc(Npcs.KATRINE, null, gg.rsmod.game.model.Direction.NORTH, listOf("Who sent you?")),
             BracketNpc(Npcs.SIR_GAWAIN, null, gg.rsmod.game.model.Direction.NORTH, listOf("Good day to you!")),
             BracketNpc(
                 Npcs.THE_LADY_OF_THE_LAKE, null, gg.rsmod.game.model.Direction.NORTH, listOf("The lake keeps what it keeps."),
@@ -55,132 +57,6 @@ object B0350Quests {
 // Q01 Ernest the Chicken: B0350Ernest.kt (the full quest, QUESTS-VOLLEDIG/03)
 
 // Q02 Goblin Diplomacy: B0350GoblinDiplomacy.kt (QUESTS-VOLLEDIG/04)
-
-// ------------------------------------------------------------------------------------------ Q03 Shield of Arrav
-
-private val RELDO_POST = Tile(3208, 3496, 0)
-private val BARAEK_POST = Tile(3217, 3435, 0)
-private val BLUE_MOON_INN = Tile(3223, 3401, 0)
-private val PHOENIX_HQ = Tile(3246, 9781, 0)
-private val VARROCK_PALACE_KING = Tile(3220, 3471, 0)
-
-object ShieldOfArrav : ShortQuest(
-    name = "Shield of Arrav",
-    startPoint = "Speak to Reldo in Varrock Palace's library.",
-    rewards = "1 Quest Point, 600 coins, an antique lamp (500 XP in a skill of your choice).",
-    pointReward = 1,
-    questId = Varps.SHIELD_OF_ARRAV_PROGRESS_1,
-    slot = 15,
-    completedValue = 5, // internal: steps.size + 1 (ownSteps)
-    usesVarbits = false,
-    startNpc = Npcs.RELDO,
-    startNpcName = "Reldo",
-    startPlace = "Varrock Palace's library",
-    startLocation = RELDO_POST,
-) {
-    override val ownSteps: Boolean get() = true
-
-    override val reward =
-        QuestReward(
-            icon = Items.BROKEN_SHIELD,
-            lamps = listOf(QuestLamp(500, FoundationRewards.ALL_SKILLS, 1, "Shield of Arrav")),
-            items = listOf(Items.COINS_995 to 600),
-            lines = listOf("600 coins", "An antique lamp (500 XP in any skill)"),
-        )
-
-    override suspend fun QueueTask.intro(): Boolean {
-        chatNpc(
-            "The Shield of Arrav is the most famous",
-            "treasure of Varrock. It was broken in",
-            "two, and both halves are said to lie with",
-            "the Phoenix Gang and the Black Arm Gang.",
-            facialExpression = FacialExpression.CALM_TALK,
-        )
-        if (options("I'll look for the shield halves.", "Not right now.", title = "Start Shield of Arrav?") != 1) return false
-        chatPlayer("I'll see what I can find out.", facialExpression = FacialExpression.CALM_TALK)
-        chatNpc("Baraek in the square sells furs - and rumours.", "Ask him about the Phoenix Gang.", facialExpression = FacialExpression.HAPPY)
-        return true
-    }
-
-    override val steps =
-        listOf(
-            QuestStep(
-                npc = Npcs.BARAEK,
-                journal = listOf("I should speak to ${red("Baraek")} in Varrock's square: he", "knows where the Phoenix Gang hides."),
-                done = listOf("Baraek told me where the Phoenix Gang hides."),
-                place = "Varrock's square",
-                location = BARAEK_POST,
-                talk = {
-                    chatNpc("The Phoenix Gang? That information will cost you", "20 coins.", facialExpression = FacialExpression.SECRETLY_TALKING)
-                    if (player.inventory.getItemCount(Items.COINS_995) < 20) {
-                        chatPlayer("I don't have 20 coins on me.", facialExpression = FacialExpression.SAD)
-                        false
-                    } else {
-                        player.inventory.remove(Items.COINS_995, 20)
-                        chatNpc(
-                            "Their hideout is in the sewers under south-east",
-                            "Varrock. Straven wants a spy of theirs dealt with:",
-                            "Jonny the Beard, in the Blue Moon Inn.",
-                            facialExpression = FacialExpression.SECRETLY_TALKING,
-                        )
-                        true
-                    }
-                },
-            ),
-            QuestStep(
-                npc = Npcs.BARAEK,
-                journal = listOf("I must defeat ${red("Jonny the Beard")} (level 2) in the Blue Moon", "Inn and take his intel report."),
-                done = listOf("I defeated Jonny the Beard and took his intel report."),
-                place = "the Blue Moon Inn",
-                location = BLUE_MOON_INN,
-                gives = listOf(Items.INTEL_REPORT to 1),
-                tip = "Jonny is a level 2 informer: an easy fight.",
-                fight = QuestFight(Npcs.JONNY_THE_BEARD, "Jonny the Beard", 2, BLUE_MOON_INN, "Not the beard!"),
-                talk = {
-                    chatNpc("Jonny the Beard drinks in the Blue Moon Inn.", "He carries an intel report. Take it from him.", facialExpression = FacialExpression.SECRETLY_TALKING)
-                    true
-                },
-            ),
-            QuestStep(
-                npc = Npcs.STRAVEN,
-                journal = listOf("I should bring the intel report to ${red("Straven")} in the", "Phoenix Gang's hideout under Varrock."),
-                done = listOf("Straven paid me with the two halves of the shield."),
-                place = "the Phoenix Gang hideout",
-                location = PHOENIX_HQ,
-                talk = {
-                    if (!player.inventory.contains(Items.INTEL_REPORT)) {
-                        chatNpc("You have no intel report. Jonny the Beard has it.", facialExpression = FacialExpression.ANGRY)
-                        if (FoundationRewards.waitingInBank(player, listOf(Items.INTEL_REPORT))) chatNpc(FoundationRewards.IN_BANK_LINE, facialExpression = FacialExpression.CALM_TALK)
-                        false
-                    } else {
-                        player.inventory.remove(Items.INTEL_REPORT)
-                        chatNpc("The Black Arm's plans! Good work. Take both halves", "of the shield to King Roald.", facialExpression = FacialExpression.HAPPY)
-                        FoundationRewards.grant(player, Items.BROKEN_SHIELD, 1)
-                        FoundationRewards.grant(player, Items.BROKEN_SHIELD_765, 1)
-                        true
-                    }
-                },
-            ),
-            QuestStep(
-                npc = Npcs.KING_ROALD,
-                journal = listOf("I should take both halves of the shield to ${red("King Roald")}", "in Varrock Palace."),
-                done = listOf("King Roald took the shield halves and paid me 600 coins."),
-                place = "Varrock Palace",
-                location = VARROCK_PALACE_KING,
-                talk = {
-                    if (!player.inventory.contains(Items.BROKEN_SHIELD) || !player.inventory.contains(Items.BROKEN_SHIELD_765)) {
-                        chatNpc("I would like to see both halves of the shield.", facialExpression = FacialExpression.CALM_TALK)
-                        false
-                    } else {
-                        player.inventory.remove(Items.BROKEN_SHIELD)
-                        player.inventory.remove(Items.BROKEN_SHIELD_765)
-                        chatNpc("The Shield of Arrav, whole at last! Varrock thanks", "you - here is your reward.", facialExpression = FacialExpression.HAPPY)
-                        true
-                    }
-                },
-            ),
-        )
-}
 
 // ------------------------------------------------------------------------------------------ Q04 Merlin's Crystal
 
