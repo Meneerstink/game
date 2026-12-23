@@ -29,7 +29,7 @@ import gg.rsmod.plugins.content.quests.red
 // Conversations of the elves and the camp: RegicideTalk.kt; well, tracks, catapult, messenger: RegicideWorld.kt; bomb: RegicideBomb.kt.
 
 private val LATHAS_POST_R = Tile(2575, 3297, 1)
-internal val TRACKER_POST = Tile(2262, 3151, 0)
+internal val ELF_TRACKER_POST = Tile(2262, 3151, 0)
 internal val IORWERTH_POST = Tile(2204, 3252, 0)
 internal val TRACKS_POST = Tile(2242, 3150, 0)
 internal val GUARD_TILE = Tile(2229, 3150, 0)
@@ -112,7 +112,7 @@ object Regicide : ShortQuest(
                 journal = listOf("The tracks lead into dense woodland. I should ask the ${red("elf")}", "${red("tracker")} how to follow them."),
                 done = listOf("The tracker taught me how to follow tracks through dense", "woodland."),
                 place = "Tyras's old camp",
-                location = TRACKER_POST,
+                location = ELF_TRACKER_POST,
                 talk = {
                     chatPlayer("I found tracks to the west, but they disappear between the trees.")
                     chatNpc("These woods are full of hidden paths. Look for flattened grass, broken twigs and disturbed leaves.", facialExpression = FacialExpression.CALM_TALK)
@@ -234,7 +234,7 @@ object Regicide : ShortQuest(
 
     override fun helperStep(player: Player, stage: Int): QuestStep? {
         val iorwerth = { text: String -> clue(Npcs.LORD_IORWERTH, text, "Lord Iorwerth's camp", IORWERTH_POST) }
-        val tracker = { text: String -> clue(Npcs.ELF_TRACKER, text, "Tyras's old camp", TRACKER_POST) }
+        val tracker = { text: String -> clue(Npcs.ELF_TRACKER, text, "Tyras's old camp", ELF_TRACKER_POST) }
         return when (progress(player, stage)) {
             Progress.MEET_IORWERTH -> iorwerth("Speak to Lord Iorwerth in the north-west of Isafdar.")
             Progress.MEET_TRACKER -> tracker("Speak to the elf tracker near Tyras's old camp.")

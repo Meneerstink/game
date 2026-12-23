@@ -6,7 +6,7 @@ import gg.rsmod.plugins.content.quests.foundation.bracket.GUARD_TILE
 import gg.rsmod.plugins.content.quests.foundation.bracket.HINING_POST
 import gg.rsmod.plugins.content.quests.foundation.bracket.IORWERTH_POST
 import gg.rsmod.plugins.content.quests.foundation.bracket.RegicideWorld
-import gg.rsmod.plugins.content.quests.foundation.bracket.TRACKER_POST
+import gg.rsmod.plugins.content.quests.foundation.bracket.ELF_TRACKER_POST
 import gg.rsmod.plugins.content.quests.foundation.bracket.TRACKS_POST
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassCaves
 import gg.rsmod.plugins.content.quests.foundation.bracket.UndergroundPassIban
@@ -45,7 +45,7 @@ class BracketRouteMapTests {
         check(
             with(RegicideWorld) {
                 mapOf("WELL_EAST" to WELL_EAST, "WELL_WEST" to WELL_WEST, "CAVE_INSIDE" to CAVE_INSIDE, "ISAFDAR_ENTRY" to ISAFDAR_ENTRY, "CATAPULT_VIEW" to CATAPULT_VIEW)
-            } + mapOf("guard" to GUARD_TILE, "tracker" to TRACKER_POST, "Iorwerth" to IORWERTH_POST, "camp" to HINING_POST, "tracks" to TRACKS_POST),
+            } + mapOf("guard" to GUARD_TILE, "tracker" to ELF_TRACKER_POST, "Iorwerth" to IORWERTH_POST, "camp" to HINING_POST, "tracks" to TRACKS_POST),
             room = 12,
         )
 
