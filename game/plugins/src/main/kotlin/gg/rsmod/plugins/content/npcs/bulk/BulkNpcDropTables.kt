@@ -6,6 +6,8 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.plugins.content.drops.DropTableBuilder
+import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.TableBuilder
 import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.MegaRare
 import java.io.File
@@ -73,6 +75,13 @@ object BulkNpcDropTables {
 
         class Obj(val id: Int, val range: IntRange, override var slots: Int) : MainLine()
 
+        /** Lines the OSRS Wiki rolls more than once per hit ([Drop.rolls], Kurask herbs 3x, Dark beast rare herbs 2x): one nested table. */
+        class Rolled(val lines: MutableList<Obj>, val rolls: Int) : MainLine() {
+            override var slots: Int
+                get() = lines.sumOf { it.slots }
+                set(_) = error("a rolled block has no slots of its own")
+        }
+
         class MegaRare(override var slots: Int) : MainLine()
 
         /** Chaos talisman underground (z >= [Gems.UNDERGROUND_Z]), nature talisman above: never both (OpenRune GemDropTable + UndergroundDropChecks). */
@@ -88,6 +97,8 @@ object BulkNpcDropTables {
         val max: Int = 1,
         val noted: Boolean = false,
         val slots: Int = 0,
+        /** OSRS Wiki 'Rolls': neighbouring main lines with the same number above 1 are one table that is rolled this often when it is hit. */
+        val rolls: Int = 1,
     )
 
     class Row(
@@ -105,6 +116,14 @@ object BulkNpcDropTables {
         val droppedUnknownItem: Int,
         val droppedUnnotable: Int,
     )
+
+    private fun TableBuilder.addLine(line: MainLine.Obj) {
+        if (line.range.first == line.range.last) {
+            obj(line.id, quantity = line.range.first, slots = line.slots)
+        } else {
+            obj(line.id, quantityRange = line.range, slots = line.slots)
+        }
+    }
 
     fun load(
         definitions: DefinitionSet,
@@ -174,7 +193,13 @@ object BulkNpcDropTables {
                     }
                     return@forEachIndexed
                 }
-                resolve(d)?.let { main += MainLine.Obj(it.first, it.second, d.slots.coerceAtLeast(1) * MAIN_SCALE) }
+                val line = resolve(d)?.let { MainLine.Obj(it.first, it.second, d.slots.coerceAtLeast(1) * MAIN_SCALE) } ?: return@forEachIndexed
+                if (d.rolls <= 1) {
+                    main += line
+                    return@forEachIndexed
+                }
+                val open = main.lastOrNull() as? MainLine.Rolled
+                if (open != null && open.rolls == d.rolls) open.lines += line else main += MainLine.Rolled(mutableListOf(line), d.rolls)
             }
             // The mega-rare share is bigger than the 1-slot lines it replaces; a json row that already fills the table gives way on the mega-rare line.
             var over = main.sumOf { it.slots } - MAIN_TOTAL
@@ -205,15 +230,22 @@ object BulkNpcDropTables {
                         total(MAIN_TOTAL)
                         main.forEach { line ->
                             when (line) {
+                                is MainLine.Rolled ->
+                                    table(
+                                        DropTableFactory.build {
+                                            main {
+                                                total(line.slots)
+                                                line.lines.forEach { addLine(it) }
+                                            }
+                                        },
+                                        slots = line.slots,
+                                        label = null,
+                                        rolls = line.rolls,
+                                    )
                                 is MainLine.MegaRare -> table(MegaRare.megaRareTable, slots = line.slots)
                                 is MainLine.Talisman ->
                                     obj(if (player.tile.z >= Gems.UNDERGROUND_Z) CHAOS_TALISMAN else NATURE_TALISMAN, quantity = 1, slots = line.slots)
-                                is MainLine.Obj ->
-                                    if (line.range.first == line.range.last) {
-                                        obj(line.id, quantity = line.range.first, slots = line.slots)
-                                    } else {
-                                        obj(line.id, quantityRange = line.range, slots = line.slots)
-                                    }
+                                is MainLine.Obj -> addLine(line)
                             }
                         }
                         if (mainSlots < MAIN_TOTAL) {

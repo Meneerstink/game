@@ -2,22 +2,13 @@ package gg.rsmod.plugins.content.npcs.definitions.undeads
 
 import gg.rsmod.game.model.attr.HAS_SPAWNED_TREE_SPIRIT
 import gg.rsmod.game.model.combat.StyleType
-import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.quests.advanceToNextStage
 import gg.rsmod.plugins.content.quests.getCurrentStage
 import gg.rsmod.plugins.content.quests.impl.LostCity
 
 val treeSpirit = Npcs.TREE_SPIRIT
 
-val table = DropTableFactory
-val treeSpiritTable =
-    table.build {
-        guaranteed {
-            obj(Items.BONES)
-        }
-    }
-
-table.register(treeSpiritTable, treeSpirit)
+// Drops: data/cfg/npcs/drop-tables.json (OSRS Wiki), rolled by bulk_npc_drop_tables (on_npc_killed)
 
 on_npc_pre_death(treeSpirit) {
     val p = npc.killer() ?: return@on_npc_pre_death
@@ -31,10 +22,6 @@ on_npc_pre_death(treeSpirit) {
             }
         }
     }
-}
-
-on_npc_death(treeSpirit) {
-    table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
 }
 
 on_npc_spawn(treeSpirit) {

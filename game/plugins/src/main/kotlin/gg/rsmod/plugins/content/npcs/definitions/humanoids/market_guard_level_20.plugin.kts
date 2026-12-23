@@ -1,26 +1,12 @@
 package gg.rsmod.plugins.content.npcs.definitions.humanoids
 
-import gg.rsmod.plugins.content.drops.DropTableFactory
-
 val ids = intArrayOf(Npcs.MARKET_GUARD_2236)
 
-val table = DropTableFactory
-val guard =
-    table.build {
-        guaranteed {
-            obj(Items.BONES)
-        }
-    }
-
-table.register(guard, *ids)
+// Drops: data/cfg/npcs/drop-tables.json (OSRS Wiki), rolled by bulk_npc_drop_tables (on_npc_killed)
 
 on_npc_pre_death(*ids) {
     val p = npc.killer() ?: return@on_npc_pre_death
     p.playSound(Sfx.HUMAN_DEATH)
-}
-
-on_npc_death(*ids) {
-    table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
 }
 
 ids.forEach {

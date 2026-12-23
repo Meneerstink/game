@@ -519,6 +519,28 @@ class BulkNpcDropTablesTests {
         assertEquals(781 * m, mainSlots(1693, 9683), "giant lobster dead sea slug 1/128")
     }
 
+    @Test
+    fun `Kurask rolls its herbs three times and Dark beast its rare herbs twice per hit`() {
+        // OSRS Wiki 'Rolls' (dropsline 2026-12-16): Kurask 3, Dark beast 2 on the second herb block; one hit was one herb.
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+        for ((npc, rolls) in listOf(1608 to 3, 1609 to 3, 2783 to 2)) {
+            val main = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().first { it.name == "main" }
+            val rolled = main.entries.mapNotNull { it.drop as? gg.rsmod.plugins.content.drops.DropEntry.TableDrop }.filter { it.rolls > 1 }
+            assertEquals(1, rolled.size, "npc $npc: one rolled herb block")
+            assertEquals(rolls, rolled.single().rolls, "npc $npc")
+            assertEquals(11, rolled.single().table.entries.size, "npc $npc: all grimy herbs in one table")
+        }
+    }
+
+    @Test
+    fun `script extras are added to the sourced loot instead of replacing it`() {
+        val factory = gg.rsmod.plugins.content.drops.DropTableFactory
+        val loot = BulkNpcDropTables.load(definitions, TABLE).tables.getValue(1265)
+        factory.registerExtras(factory.build { table("Charms") { total(1); obj(12158) } }, 1265)
+        val built = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(factory.withExtras(1265, loot)).build()
+        assertTrue(built.any { it.name == "main" } && built.any { it.name.equals("Charms", true) }, "tables: ${built.map { it.name }}")
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }

@@ -2,63 +2,22 @@ package gg.rsmod.plugins.content.npcs.definitions.critters
 
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Gems
 
 val ids = intArrayOf(Npcs.ROCK_CRAB, Npcs.ROCK_CRAB_1267)
 
-val table = DropTableFactory
-val crab = table.build {
-    main {
-        total(128)
-
-        // 1/128
-        obj(Items.EMPTY_OYSTER, 3, 1)
-        obj(Items.OYSTER_PEARL, 1, 1)
-        obj(Items.CASKET, 1, 1)
-        obj(Items.SPINACH_ROLL, 1, 1)
-
-        // 1/64
-        obj(Items.SEAWEED_NOTED, 5, 2)
-        obj(Items.EDIBLE_SEAWEED, 2, 2)
-        obj(Items.OPAL_BOLT_TIPS, 5, 2)
-        obj(Items.FISHING_BAIT, 10, 2)
-
-        // 1/42.7
-        obj(Items.EMPTY_OYSTER, 1, 3)
-
-        // 1/32
-        obj(Items.SEAWEED_NOTED, 1, 4)
-        obj(Items.SEAWEED_NOTED, 2, 4)
-
-        // 1/21.3
-        obj(Items.COINS_995, 8, 6)
-
-        // 1/16
-        obj(Items.COINS_995, 8, 8)
-
-        // 1/14.2
-        obj(Items.OYSTER, 1, 9)
-
-        // 1/10.7
-        obj(Items.OYSTER, 2, 12)
-
-        // 1/4.41
-        obj(Items.COINS_995, 4, 29)
-
-        table(Gems.gemTable, 1)
-
-        nothing(40)
+// Drops: data/cfg/npcs/drop-tables.json (OSRS Wiki), rolled by bulk_npc_drop_tables (on_npc_killed); the charms are added to it
+val charms =
+    DropTableFactory.build {
+        table("Charms") {
+            total(1000)
+            obj(Items.GOLD_CHARM, quantity = 1, slots = 100)
+            obj(Items.GREEN_CHARM, quantity = 1, slots = 5)
+            obj(Items.CRIMSON_CHARM, quantity = 1, slots = 10)
+            obj(Items.BLUE_CHARM, quantity = 1, slots = 3)
+            nothing(slots = 882)
+        }
     }
-    table("Charms") {
-        total(1000)
-        obj(Items.GOLD_CHARM, quantity = 1, slots = 100)
-        obj(Items.GREEN_CHARM, quantity = 1, slots = 5)
-        obj(Items.CRIMSON_CHARM, quantity = 1, slots = 10)
-        obj(Items.BLUE_CHARM, quantity = 1, slots = 3)
-        nothing(slots = 882)
-    }
-}
-table.register(crab, *ids)
+DropTableFactory.registerExtras(charms, *ids)
 
 on_npc_pre_death(Npcs.ROCK_CRAB_1267) {
     val p = npc.killer() ?: return@on_npc_pre_death
@@ -66,7 +25,6 @@ on_npc_pre_death(Npcs.ROCK_CRAB_1267) {
 }
 
 on_npc_death(*ids) {
-    table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
 
     val spawn = npc.spawnTile
     val id = if (npc.id == Npcs.ROCK_CRAB) Npcs.ROCKS else Npcs.ROCKS_1268
