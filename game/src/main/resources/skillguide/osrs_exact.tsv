@@ -221,7 +221,7 @@
 3	3	Crossbows	70	22411	Armadyl crossbow<br>Ammo: Bolts up to dragon	
 3	3	Crossbows	70	4734	Karil's crossbow<br>Ammo: Bolt racks	
 3	3	Crossbows	80	22413	Zaryte crossbow<br>Ammo: Bolts up to dragon	
-3	3	Crossbows	80	25651	Ascension crossbows<br>Ammo: Ascension bolts	
+3	3	Crossbows	80	25651	Ascension crossbows<br>Ammo: Ascension bolts<br>Dropped by Wilderness bosses
 3	3	Crossbows	80	25662	Diamond ascension bolts	
 3	3	Crossbows	80	25672	Onyx ascension bolts	
 3	4	Armour	1	1129	Plain leather items	
@@ -1508,7 +1508,6 @@
 13	1	Rocks	70	1761	Soft clay	
 13	1	Rocks	75	23023	Ancient essence<br>Requires: <col=000080>Secrets of the North</col>	
 13	1	Rocks	77	21778	Bane ore<br>Requires: <col=000080>Ritual of the Mahjarrat</col>	
-13	1	Rocks	80	25678	Ascension rocks<br>Requires: <col=000080>While Guthix Sleeps</col>	
 13	1	Rocks	85	451	Runite ore	
 13	2	Equipment	1	1265	Bronze pickaxe	
 13	2	Equipment	1	1267	Iron pickaxe	
@@ -2202,7 +2201,9 @@
 19	3	Bolts	73	9342	Onyx-tipped runite bolts	
 19	3	Bolts	76	22768	Amethyst broad bolts	
 19	3	Bolts	84	22430	Dragon bolts	
-19	3	Bolts	86	25657	Ascension bolts	
+19	3	Bolts	86	25657	Ascension bolts<br>Requires: Ascension shard and chisel
+19	3	Bolts	86	25662	Diamond ascension bolts<br>Requires: Ascension bolts and diamond bolt tips
+19	3	Bolts	86	25672	Onyx ascension bolts<br>Requires: Ascension bolts and onyx bolt tips
 19	4	Darts	10	806	Bronze darts	
 19	4	Darts	22	807	Iron darts	
 19	4	Darts	37	808	Steel darts	
