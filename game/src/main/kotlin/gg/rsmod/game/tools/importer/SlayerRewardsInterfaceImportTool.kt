@@ -103,7 +103,9 @@ object SlayerRewardsInterfaceImportTool {
         // INTERFACES-OSRS-GROOTTE/42 (09-12): batch 'slayer-reward-icons-2', tx-20261209-014858.
         4761 to 25772, 3903 to 25773, 24708 to 25774,
         // OSRS-ONTBREKEND-2012/13 (20-12): batch 'slayer-reward-icons-3', tx-20261220-092001 (Bigger and Badder).
-        26248 to 26160)
+        26248 to 26160,
+        // DONOR-2312-BAZEN-KLEIN (23-12): batch 'slayer-reward-icons-4' (Krack On, the cave kraken icon).
+        3272 to 26267)
 
     /**
      * INTERFACES-OSRS-GROOTTE/42 (09-12): the other pre-2011 Slayer icon objects are the same item in both caches (667 name checked with
