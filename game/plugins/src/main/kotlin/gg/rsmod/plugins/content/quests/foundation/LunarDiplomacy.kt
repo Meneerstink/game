@@ -16,6 +16,16 @@ import gg.rsmod.plugins.content.quests.foundation.bracket.LunarWorld
 import gg.rsmod.plugins.content.quests.red
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 
+// Outside the object: Part reads these while LunarDiplomacy itself may still be loading.
+private val LOKAR = Tile(2620, 3687, 0)
+private val LONGHALL = Tile(2658, 3667, 0)
+private val COVE_DOCK = Tile(2213, 3795, 0)
+private val SHIP_DECK = Tile(2222, 3796, 2)
+private val ISLE_DOCK = Tile(2118, 3895, 0)
+private val ONEIROMANCER = Tile(2151, 3868, 0)
+private val BABA = Tile(2090, 3930, 0)
+private val BRAZIER = Tile(2074, 3911, 0)
+
 /**
  * QUESTS-VOLLEDIG: Lunar Diplomacy as on OSRS (donor TSPS-241 LunarDiplomacy.Quest.js, OSRS Wiki transcripts). The stage is varbit 2448 with
  * its live OSRS values (LunarTalk's constants), so the cache npcs that change on it (Lokar, Bentley, the cabin boy) follow the quest.
@@ -49,15 +59,6 @@ object LunarDiplomacy : ShortQuest(
                 p.attr[UnlockNpcRewards.LUNAR_MAGIC_REWARDED] = true
             },
         )
-
-    private val LOKAR = Tile(2620, 3687, 0)
-    private val LONGHALL = Tile(2658, 3667, 0)
-    private val COVE_DOCK = Tile(2213, 3795, 0)
-    private val SHIP_DECK = Tile(2222, 3796, 2)
-    private val ISLE_DOCK = Tile(2118, 3895, 0)
-    private val ONEIROMANCER = Tile(2151, 3868, 0)
-    private val BABA = Tile(2090, 3930, 0)
-    private val BRAZIER = Tile(2074, 3911, 0)
 
     /** What the player is on from live stage [from]; [step] is the numbered step the Quest Helper lists it under. */
     enum class Part(val from: Int, val step: Int, val place: String, val tile: Tile, vararg val journal: String) {

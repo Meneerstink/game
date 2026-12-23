@@ -44,7 +44,6 @@ for (stalagmite in listOf(15250, 15251)) {
 for (brazier in listOf(Objs.CEREMONIAL_BRAZIER, 17025)) {
     on_item_on_obj(obj = brazier, item = Items.TINDERBOX_590) { LunarWorld.lightBrazier(player) }
 }
-on_obj_option(obj = Objs.CEREMONIAL_BRAZIER, option = "Light") { LunarWorld.lightBrazier(player) }
 for (brazier in listOf(Objs.CEREMONIAL_BRAZIER, Objs.CEREMONIAL_BRAZIER_16811, 17025)) {
     on_item_on_obj(obj = brazier, item = Items.SOAKED_KINDLING) { LunarWorld.kindlingOnBrazier(player) }
 }
