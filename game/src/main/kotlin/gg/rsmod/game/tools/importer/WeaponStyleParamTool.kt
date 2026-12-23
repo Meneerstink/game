@@ -66,6 +66,13 @@ object WeaponStyleParamTool {
             // set 131 (RENDERS) in this cache.
             25755 to ("Saradomin banner" to 14),
             25756 to ("Zamorak banner" to 14),
+            // GEAR-TRACE 03 (23-12): imported without any client param - the combat tab showed Punch / Kick / Block and no special bar.
+            25840 to ("Light ballista" to 17),
+            26021 to ("Eye of Ayak" to 1),
+            26022 to ("Eye of Ayak (uncharged)" to 1),
+            26023 to ("Holy sanguinesti staff" to 1),
+            26024 to ("Holy sanguinesti staff (uncharged)" to 1),
+            26025 to ("Dinh's blazing bulwark" to 29),
         )
 
     const val RENDER_PARAM = 644
@@ -73,9 +80,28 @@ object WeaponStyleParamTool {
     /** Local item id -> 667 render set (param 644: stand/walk/run while wielded), only where the import left none. */
     val RENDERS: Map<Int, Int> = mapOf(25755 to 131, 25756 to 131)
 
+    /** Param 687 = 1: the client shows the special attack bar. */
+    const val SPECIAL_PARAM = 687
+
+    /**
+     * The other client params of the GEAR-TRACE 03 weapons, copied from the twin that was imported with them: Heavy ballista 22536,
+     * Sanguinesti staff 22713 / Accursed sceptre 23929 (Eye of Ayak) and Dinh's bulwark 24938. 749/750 and 751/752 = the required skill
+     * and level pairs, with the levels of items.yml.
+     */
+    val LOOKS: Map<Int, Map<Int, Int>> =
+        mapOf(
+            25840 to mapOf(RENDER_PARAM to 1603, SPECIAL_PARAM to 1, 23 to 65, 749 to 4, 750 to 65),
+            26021 to mapOf(RENDER_PARAM to 28, SPECIAL_PARAM to 1, 749 to 6, 750 to 83),
+            26022 to mapOf(RENDER_PARAM to 28, 749 to 6, 750 to 83),
+            26023 to mapOf(RENDER_PARAM to 28, 749 to 6, 750 to 82),
+            26024 to mapOf(RENDER_PARAM to 28, 749 to 6, 750 to 82),
+            26025 to mapOf(SPECIAL_PARAM to 1, 749 to 0, 750 to 75, 751 to 1, 752 to 75),
+        )
+
     /** The int params [main] writes for [id]. */
     fun params(id: Int): Map<Int, Int> =
-        mapOf(STYLE_PARAM to CLASSES.getValue(id).second) + (RENDERS[id]?.let { mapOf(RENDER_PARAM to it) } ?: emptyMap())
+        mapOf(STYLE_PARAM to CLASSES.getValue(id).second) + (RENDERS[id]?.let { mapOf(RENDER_PARAM to it) } ?: emptyMap()) +
+            LOOKS[id].orEmpty()
 
     @JvmStatic
     fun main(args: Array<String>) {
