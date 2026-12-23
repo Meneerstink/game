@@ -32,6 +32,8 @@ import gg.rsmod.plugins.content.drops.DropEntry
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import io.mockk.every
 import io.mockk.mockk
+import java.io.File
+import java.net.URLClassLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -46,11 +48,14 @@ class KourendMonstersTests {
         val repo = PluginRepository(world)
         val player = mockk<Player>(relaxed = true)
 
+        val loader = URLClassLoader(arrayOf(File("scripts/build/classes/kotlin/main").toURI().toURL()), KourendMonstersTests::class.java.classLoader)
+
         /** Every script of the area, as the server loads them. */
         val scripts =
             listOf(
                 "Kourend_spawns_plugin", "karuulm.Karuulm_monsters_plugin", "karuulm.Alchemical_hydra_plugin", "karuulm.Karuulm_dungeon_plugin",
                 "catacombs.Catacombs_plugin", "forthos.Forthos_plugin", "lizardmen.Lizardmen_plugin",
+                "Kourend_recipes_plugin",
             )
 
         init {
@@ -64,7 +69,7 @@ class KourendMonstersTests {
             every { player.timers } returns TimerMap()
             every { player.isOnline } returns true
             scripts.forEach {
-                Class.forName("gg.rsmod.plugins.content.areas.kourend.$it")
+                Class.forName("gg.rsmod.plugins.content.areas.kourend.$it", true, loader)
                     .getConstructor(PluginRepository::class.java, World::class.java, Server::class.java)
                     .newInstance(repo, world, mockk<Server>(relaxed = true))
             }

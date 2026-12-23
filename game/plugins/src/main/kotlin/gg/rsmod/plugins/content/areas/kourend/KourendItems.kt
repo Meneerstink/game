@@ -1,6 +1,10 @@
 package gg.rsmod.plugins.content.areas.kourend
 
 /** DONOR-2312-KOUREND-MONSTERS: local ids of the items this area brought in (OsrsItemImportTool batch 'kourend-items'); noted = id + 1. */
+/** A file of `data/cfg`: next to the server, or - in a test, which runs from another folder - under `rsps.data`. */
+fun kourendData(path: String): java.io.File =
+    java.io.File("./data/cfg/$path").takeIf { it.exists() } ?: java.io.File(gg.rsmod.game.RspsPaths.DATA, "cfg/$path")
+
 object KourendItems {
     const val WYRM_BONES = 26183 // OSRS 22780
     const val DRAKE_BONES = 26185 // 22783

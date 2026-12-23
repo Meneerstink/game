@@ -114,7 +114,7 @@ on_npc_combat(npc = CatacombsMonsters.SANDY_BOULDER) {
 // --------------------------------------------------------------------------------------------------------- totems and shards
 
 val hitpoints: Map<Int, Int> =
-    FileReader(File(BulkNpcCombatDefs.OSRS_PATH)).use { Gson().fromJson(it, Array<BulkNpcCombatDefs.Row>::class.java) }
+    FileReader(gg.rsmod.plugins.content.areas.kourend.kourendData("npcs/osrs-combat-defs.json")).use { Gson().fromJson(it, Array<BulkNpcCombatDefs.Row>::class.java) }
         .associate { it.id to it.lifepoints / 10 }
 CatacombsMonsters.DROPPERS.filter { it != CatacombsMonsters.SANDY_BOULDER }.forEach { npc ->
     DropTableFactory.registerExtras(Catacombs.extras(hitpoints[npc] ?: 200, Catacombs.CHARMS[npc]), npc)
