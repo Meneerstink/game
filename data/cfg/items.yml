@@ -318142,3 +318142,85 @@
   tradeable: false
   weight: 0.1
   equipment: null
+- id: 26174
+  name: "Fang"
+  examine: "A fang, dripping with venom."
+  tradeable: false
+  weight: 0.005
+  equipment: null
+- id: 26175
+  name: "Venom gland"
+  examine: "A gland filled with venom."
+  tradeable: false
+  weight: 0.005
+  equipment: null
+- id: 26176
+  name: "Unsealed letter"
+  examine: "A letter which has had its seal opened."
+  tradeable: false
+  weight: 0.005
+  equipment: null
+- id: 26177
+  name: "V sigil"
+  examine: "A sigil of V, needing to be enchanted by a powerful spirit before able to be adorned on his mighty shield."
+  tradeable: false
+  weight: 0.005
+  equipment: null
+- id: 26178
+  name: "V sigil (e)"
+  examine: "An enchanted sigil of V, ready to be adorned on his mighty shield."
+  tradeable: false
+  weight: 0.005
+  equipment: null
+- id: 26179
+  name: "Molten glass (i)"
+  examine: "Some imbued Molten Glass, ready to be enchanted into Lunar Glass."
+  tradeable: false
+  weight: 0.001
+  equipment: null
+- id: 26180
+  name: "Lunar glass"
+  examine: "Some Lunar Glass ready to adorn V's mighty shield."
+  tradeable: false
+  weight: 0.001
+  equipment: null
+- id: 26181
+  name: "Polishing rock"
+  examine: "A softly heated Polishing Rock, ready to polish V's mighty shield."
+  tradeable: false
+  weight: 1.36
+  equipment: null
+- id: 26182
+  name: "V's shield"
+  examine: "A recreation of V's mighty shield."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 5
+    equip_type: -1
+    appearance_id: 7352
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 27
+    defence_slash: 31
+    defence_crush: 29
+    defence_magic: 5
+    defence_ranged: 29
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 40}, {'skill': 18, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
