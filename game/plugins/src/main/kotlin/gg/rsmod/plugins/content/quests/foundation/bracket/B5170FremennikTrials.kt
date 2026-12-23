@@ -26,7 +26,7 @@ private val THORVALD_POST = Tile(2666, 3693, 0)
 private val DRAUGEN_HUNT = Tile(2672, 3640, 0)
 
 /** The cellar under Thorvald's ladder 34286. */
-internal val KOSCHEI_ARENA = Tile(2668, 10099, 2)
+internal val KOSCHEI_ARENA = Tile(2663, 10092, 2)
 
 object FremennikTrials : ShortQuest(
     name = "The Fremennik Trials",
