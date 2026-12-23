@@ -514,19 +514,19 @@ object OsrsRegionImportTool {
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Zul-Andra 8751 + the shrine's square 9007 (their neighbours 8752/9008 are the
-            // same in rev 667). The swamp sea 580/583 (sailing-era hidden overlays) = the swamp water 85 around it. The boat 10068 is a multiloc on
+            // same in rev 667). The swamp sea 579/582 (sailing-era hidden overlays) = the swamp water 84 around it. The boat 10068 is a multiloc on
             // OSRS varbit 4391: the server places its state 3 (46242 Board / Quick-Board) itself; 11700 cloud, 11701 exit scroll.
             "boss-zulrah" to Batch(listOf(8751, 9007), listOf(46242, 11700, 11701), "Zul-Andra + Zulrah's shrine", clearTileFlags = 0x8,
-                dropHiddenOverlays = true, overlayOverrides = mapOf(85 to 85, 161 to 161, 580 to 85, 583 to 85), excludeOsrsLocs = setOf(10068)),
-            // Ungael: rev 667 holds only an empty sea square there (96 bytes); sea 535-547 = our sea 111. 32000 = Vorkath's acid pool.
+                dropHiddenOverlays = true, overlayOverrides = mapOf(84 to 84, 160 to 160, 579 to 84, 582 to 84), excludeOsrsLocs = setOf(10068)),
+            // Ungael: rev 667 holds only an empty sea square there (96 bytes); sea 534-546 = our sea 111, the grey rock 0 = our grey stone 3. 32000 = Vorkath's acid pool.
             "boss-vorkath" to Batch(listOf(9023), listOf(32000), "Ungael (Vorkath)", replaceSquares = setOf(9023), clearTileFlags = 0x8,
-                dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA + listOf(535, 538, 541, 544, 547).associateWith { 111 }),
+                dropHiddenOverlays = true, overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
             // Cerberus' Lair: 23105 = the fire wall, 26567-26569 = its cave entrances in the Taverley dungeon.
             "boss-cerberus" to Batch(listOf(4883, 5139, 5140, 5395), listOf(23105, 26567, 26568, 26569), "Cerberus' Lair", clearTileFlags = 0x8,
-                dropHiddenOverlays = true, overlayOverrides = mapOf(37 to 37)),
+                dropHiddenOverlays = true, overlayOverrides = mapOf(36 to 51)),
             // Kraken Cove; 30177 = its entrance near the Piscatoris colony.
             "boss-kraken" to Batch(listOf(9116), listOf(30177), "Kraken Cove", clearTileFlags = 0x8, dropHiddenOverlays = true,
-                overlayOverrides = mapOf(37 to 37)),
+                overlayOverrides = mapOf(36 to 51)),
         )
 
     /** OSRS land squares (x 18-29, y 53-62) for 'kourend-kebos'; box_compare.py "O" cells, 23-11. */

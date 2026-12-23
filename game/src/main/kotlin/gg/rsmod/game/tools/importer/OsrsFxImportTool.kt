@@ -307,6 +307,8 @@ object OsrsFxImportTool {
      */
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
+            // DONOR-2312-BAZEN-KLEIN: scenery animations of the boss-zulrah / boss-cerberus / boss-kraken region batches.
+            "bosses-1-seq" to listOf(1261, 1363, 8867, 13160, 13536, 13537, 13538, 13561, 2599, 4515, 4517, 7068),
             // OSRS-ONTBREKEND-2012/03 Eye of Ayak: AnimationID HUMAN_EYE_OF_AYAK_SPECIAL 12394, HUMAN_EYE_OF_AYAK_NORMAL 12397.
             "ayak-fx" to listOf(12394, 12397),
             // OSRS-ONTBREKEND-2012/01 melee (RuneLite gameval AnimationID): ABYSSAL_BLUDGEON_READY 1652 / _WALK 3293 / _RUN 2847 /

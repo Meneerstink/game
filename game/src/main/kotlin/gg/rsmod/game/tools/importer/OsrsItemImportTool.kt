@@ -1230,11 +1230,11 @@ object OsrsItemImportTool {
             // Deadman: Annihilation's storyline lamps: Fremennik, Elf, Gnome, Mahjarrat 1, Kharidian, Myreque, Dragonkin, Mahjarrat 2 (2686).
             "storyline-lamps" to listOf(28551, 28552, 28553, 28554, 33004, 33005, 33006, 33007).map { Spec(it) },
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): the drops of Zulrah, Vorkath, Cerberus and Kraken that are missing here (RuneLite gameval ItemID):
-            // jar of swamp 12936, Zul-andra teleport 12938, tanzanite/magma mutagen 13200/13201, shark lure 30900; dragon bolts (unf) 21930,
+            // jar of swamp 12936, Zul-andra teleport 12938, tanzanite/magma mutagen 13200/13201, shark lure 30900; dragon bolts (unf) already exist (22435);
             // skeletal visage 22006, jar of decay 22106, dragonbone necklace 22111, wrath talisman 22118, superior dragon bones 22124;
             // smouldering stone 13233, jar of souls 13245, key master teleport 13249; jar of dirt 12007.
             "bosses-1" to
-                listOf(12936, 12938, 13200, 13201, 21930, 22006, 22106, 22111, 22118, 22124, 13233, 13245, 13249, 12007).map { Spec(it, noted = true) } + Spec(30900),
+                listOf(12936, 12938, 13200, 13201, 22006, 22106, 22111, 22118, 22124, 13233, 13245, 13249, 12007).map { Spec(it, noted = true) } + Spec(30900),
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),
