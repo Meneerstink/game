@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.areas.catherby
 import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.mechanics.shops.PurchaseRule
 import gg.rsmod.plugins.content.mechanics.shops.RequirementCoinCurrency
+import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 
 /**
  * @author MrSlayerGod <https://github.com/MrSlayerGod>
@@ -23,7 +24,7 @@ on_npc_option(Npcs.CANDLEMAKER, option = "trade") {
 }
 
 on_npc_option(Npcs.CANDLEMAKER, option = "talk-to") {
-    player.queue { chat(this) }
+    player.queue { if (!FoundationQuests.talk(this, Npcs.CANDLEMAKER)) chat(this) }
 }
 
 fun sendShop(player: Player) {

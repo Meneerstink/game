@@ -962,6 +962,12 @@ abstract class KotlinPlugin(
         plugin: Plugin.() -> Boolean,
     ) = r.setGroundItemPickupCondition(item, plugin)
 
+    /** A pickup condition that distinguishes taking an item by hand from Telekinetic Grab. */
+    fun set_ground_item_condition_with_method(
+        item: Int,
+        plugin: Plugin.(telekinetic: Boolean) -> Boolean,
+    ) = r.setGroundItemPickupConditionWithMethod(item, plugin)
+
     fun set_ground_item_pickup_amount(item: Int, limit: (Player, Int) -> Int) = r.setGroundItemPickupAmount(item, limit)
 
     /**

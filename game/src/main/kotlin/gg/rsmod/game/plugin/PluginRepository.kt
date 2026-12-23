@@ -279,7 +279,7 @@ class PluginRepository(
      * A map that contains Boolean functions that will return false when a ground
      * item can not be picked up.
      */
-    private val groundItemPickupConditions = Int2ObjectOpenHashMap<Plugin.() -> Boolean>()
+    private val groundItemPickupConditions = Int2ObjectOpenHashMap<Plugin.(Boolean) -> Boolean>()
     private val groundItemPickupAmounts = Int2ObjectOpenHashMap<(Player, Int) -> Int>()
 
     /**
@@ -1873,6 +1873,11 @@ class PluginRepository(
     fun setGroundItemPickupCondition(
         item: Int,
         plugin: Plugin.() -> Boolean,
+    ) = setGroundItemPickupConditionWithMethod(item) { plugin() }
+
+    fun setGroundItemPickupConditionWithMethod(
+        item: Int,
+        plugin: Plugin.(telekinetic: Boolean) -> Boolean,
     ) {
         if (groundItemPickupConditions.containsKey(item)) {
             if (rejectDuplicateBinding("Ground item pick-up condition already set: $item")) return
@@ -1884,6 +1889,7 @@ class PluginRepository(
     fun canPickupGroundItem(
         p: Player,
         item: Int,
+        telekinetic: Boolean = false,
     ): Boolean {
         val frozenUntil = p.attr[gg.rsmod.game.model.attr.GUARD_FROZEN_UNTIL_CYCLE_ATTR]
         if (frozenUntil != null && p.world.currentCycle < frozenUntil) {
@@ -1891,7 +1897,7 @@ class PluginRepository(
             return false
         }
         val plugin = groundItemPickupConditions[item] ?: return true
-        val allowed = p.executePlugin(plugin)
+        val allowed = p.executePlugin { plugin(telekinetic) }
         if (!allowed) gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "pickup refused ${p.username} item=$item by its pickup condition" }
         return allowed
     }
