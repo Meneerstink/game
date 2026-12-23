@@ -79,6 +79,14 @@ for (f in 0 until 3) {
     on_button(interfaceId = DeadmanTasksUi.INTERFACE, component = N.W.filter(f) + 2) { DeadmanTasksUi.filter(player, f) }
 }
 on_button(interfaceId = DeadmanTasksUi.INTERFACE, component = N.W.TYPE_HIT) { DeadmanTasksUi.nextType(player) }
+// DMM-OSRS-GELIJK/04: 'Points info' opens the OSRS Deadman Points window (1295).
+on_button(interfaceId = DeadmanTasksUi.INTERFACE, component = N.W.INFO_HIT) {
+    if (DeadmanTasksUi.isOpen(player)) DeadmanPointsUi.open(player)
+}
+for (b in 0 until 3) {
+    on_button(interfaceId = DeadmanPointsUi.INTERFACE, component = DeadmanPointsUi.T.button(b)) { DeadmanPointsUi.click(player, b) }
+}
+on_button(interfaceId = DeadmanPointsUi.INTERFACE, component = DeadmanPointsUi.T.BOSS_BUTTON) { DeadmanPointsUi.page(player, DeadmanPointsUi.PAGE_BOSSES) }
 
 // ---- 4 Drops & Collection Log
 on_button(interfaceId = N.DROPS_LOG, component = N.LP.VIEWER_HIT) { DropViewer.open(player) }
@@ -163,6 +171,7 @@ on_command("dvangle", Privilege.ADMIN_POWER) {
 }
 on_command("collectionlog") { CollectionLogUi.open(player) }
 on_command("deadmantasks") { DeadmanTasksUi.open(player) }
+on_command("deadmanpoints") { DeadmanPointsUi.open(player) }
 
 // ---- Collection Log
 val CL = gg.rsmod.game.tools.importer.CollectionLogInterfaceTool

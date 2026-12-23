@@ -31,6 +31,7 @@ object DeadmanTasksUi {
         for (t in 0 until 5) player.setInterfaceEvents(INTERFACE, W.tier(t) + 8, -1..-1, EVENTS_OP1)
         for (f in 0 until 3) player.setInterfaceEvents(INTERFACE, W.filter(f) + 2, -1..-1, EVENTS_OP1)
         player.setInterfaceEvents(INTERFACE, W.TYPE_HIT, -1..-1, EVENTS_OP1)
+        player.setInterfaceEvents(INTERFACE, W.INFO_HIT, -1..-1, EVENTS_OP1)
         player.attr[TIER] = tier
         player.attr[FILTER] = 0
         player.attr[TYPE] = -1
