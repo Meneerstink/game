@@ -313,6 +313,15 @@ fun Pawn.dealHit(
         }
         damage = gg.rsmod.plugins.content.combat.scripts.impl.TormentedDemonCombatScript.modifyIncomingDamage(target, this, style, damage.toInt(), weapon).toDouble()
     }
+    // DONOR-2312-BAZEN-KLEIN: a demonic gorilla takes nothing from the style it prays against and follows the player's style.
+    if (target is Npc && gg.rsmod.plugins.content.bosses.gorillas.DemonicGorillas.isDemonic(target)) {
+        val style = when (hitType) {
+            HitType.RANGE -> CombatClass.RANGED
+            HitType.MAGIC -> CombatClass.MAGIC
+            else -> CombatClass.MELEE
+        }
+        damage = gg.rsmod.plugins.content.bosses.gorillas.DemonicGorillas.damageTaken(target, style, damage.toInt()).toDouble()
+    }
     // N635: Salarin the twisted only takes Strike spells (always the highest unlocked Bolt's max), recoil and venom (OSRS Wiki).
     if (target is Npc && gg.rsmod.plugins.content.combat.scripts.impl.SalarinTheTwisted.isSalarin(target)) {
         damage = gg.rsmod.plugins.content.combat.scripts.impl.SalarinTheTwisted.modifyIncomingDamage(target, this, hitType, damage.toInt(), landHit, sourceSpellId).toDouble()

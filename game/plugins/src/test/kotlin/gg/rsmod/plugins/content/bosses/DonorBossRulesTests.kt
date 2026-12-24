@@ -2,8 +2,10 @@ package gg.rsmod.plugins.content.bosses
 
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.plugins.content.bosses.cerberus.CerberusFight
 import gg.rsmod.plugins.content.bosses.cerberus.CerberusRules
+import gg.rsmod.plugins.content.bosses.gorillas.DemonicGorillas
 import gg.rsmod.plugins.content.bosses.kraken.KrakenFight
 import gg.rsmod.plugins.content.bosses.kraken.KrakenRules
 import gg.rsmod.plugins.content.bosses.smokedevil.SmokeDevilDungeon
@@ -187,5 +189,31 @@ class DonorBossRulesTests {
         assertTrue(!SmokeDevilDungeon.inDungeon(SmokeDevilDungeon.MOUTH))
         assertEquals("You look inside the crevice and see 2 adventurers inside the cave.", SmokeDevilDungeon.peekText(2))
         assertEquals("Kill the Thermonuclear Smoke Devil.", gg.rsmod.plugins.content.diaries.Diaries.task(SmokeDevilDungeon.DIARY_TASK)?.text)
+    }
+
+    // ------------------------------------------------------------------ Demonic gorillas
+
+    @Test fun `a demonic gorilla follows the player's style after four hits worth seventy`() {
+        assertTrue(DemonicGorillas.ready(), "crash site cavern")
+        assertTrue(DemonicGorillas.switchesPrayer(4, 70))
+        assertTrue(!DemonicGorillas.switchesPrayer(3, 90) && !DemonicGorillas.switchesPrayer(4, 69))
+        val ids = DemonicGorillas.demonicIds
+        assertEquals(6, ids.size)
+        val order = listOf(CombatClass.MELEE, CombatClass.RANGED, CombatClass.MAGIC)
+        assertEquals(order + order, ids.map(DemonicGorillas::prayedStyle))
+        assertEquals(ids[2], DemonicGorillas.variantFor(ids[0], CombatClass.MAGIC))
+        assertEquals(ids[3], DemonicGorillas.variantFor(ids[5], CombatClass.MELEE))
+        assertEquals(2, DemonicGorillas.torturedIds.size)
+        assertEquals(null, DemonicGorillas.prayedStyle(DemonicGorillas.torturedIds.first()))
+    }
+
+    @Test fun `a gorilla picks another style, never melee when the player is out of reach, and its boulder cannot kill`() {
+        for (style in listOf(CombatClass.MELEE, CombatClass.RANGED, CombatClass.MAGIC))
+            assertTrue((0..5).all { DemonicGorillas.nextStyle(style, it) != style }, "another style than $style")
+        assertTrue((0..5).all { DemonicGorillas.nextStyle(CombatClass.MELEE, it, melee = false) != CombatClass.MELEE })
+        assertTrue((0..5).all { DemonicGorillas.nextStyle(CombatClass.RANGED, it, melee = false) == CombatClass.MAGIC })
+        assertEquals(33, DemonicGorillas.boulderDamage(99))
+        assertEquals(0, DemonicGorillas.boulderDamage(2))
+        assertTrue(DemonicGorillas.inCavern(DemonicGorillas.CAVERN) && !DemonicGorillas.inCavern(DemonicGorillas.MOUTH))
     }
 }

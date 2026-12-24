@@ -39,13 +39,21 @@ class DonorBossDropsTests {
             "thermonuclear smoke devil" to Boss(499, 240, 2, listOf(230, 220, 360, 1, 310), mapOf(
                 Items.OCCULT_NECKLACE to 1.0 / 350, Items.SMOKE_BATTLESTAFF to 1.0 / 512, Items.DRAGON_CHAINBODY_3140 to 1.0 / 2000, Items.SMOKE_RUNE to 10.0 / 107,
                 Items.RAW_SHARK_NOTED to 5.0 / 856, osrs(30900) to 3.0 / 856, osrs(25524) to 1.0 / 2000), script = "smokedevil.Smoke_devil_plugin"),
+            "demonic gorilla" to Boss(7144, 380, 5, listOf(205, 195, 200, 195, 195), mapOf(
+                Items.ZENYTE_SHARD to 1.0 / 300, Items.BALLISTA_LIMBS to 1.0 / 500, Items.LIGHT_FRAME to 1.0 / 750, Items.HEAVY_FRAME to 1.0 / 1500,
+                Items.MONKEY_TAIL to 1.0 / 1500, Items.RUNE_PLATELEGS to 35.0 / 500, Items.GRIMY_KWUARM_NOTED to 18.0 / 500 * 40 / 128,
+                Items.CLUE_SCROLL_ELITE to 1.0 / 500), script = "gorillas.Demonic_gorillas_plugin"),
+            "tortured gorilla" to Boss(7150, 210, 5, listOf(105, 95, 95, 95, 95), mapOf(
+                Items.ZENYTE_SHARD to 1.0 / 3000, Items.RUNE_MED_HELM to 41.0 / 1000, Items.GRIMY_LANTADYME_NOTED to 61.0 / 1000 * 24 / 128,
+                Items.CURVED_BONE to 1.0 / 5013), script = "gorillas.Demonic_gorillas_plugin"),
         )
     }
 
     private val f = WildernessBossTestSupport.Fixture()
 
     init {
-        for ((name, boss) in bosses) WildernessBossTestSupport.script("gg.rsmod.plugins.content.bosses." + (boss.script ?: "$name.${name.replaceFirstChar(Char::uppercase)}_plugin"), f.repo, f.world)
+        bosses.map { (name, boss) -> "gg.rsmod.plugins.content.bosses." + (boss.script ?: "$name.${name.replaceFirstChar(Char::uppercase)}_plugin") }
+            .distinct().forEach { WildernessBossTestSupport.script(it, f.repo, f.world) }
         DropSources.reset()
         CollectionLogPages.reset()
     }
