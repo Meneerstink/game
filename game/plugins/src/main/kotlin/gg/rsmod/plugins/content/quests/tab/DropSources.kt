@@ -93,7 +93,7 @@ object DropSources {
             // DONOR-2312-BAZEN-KLEIN
             "zulrah",
             "vorkath",
-            "cerberus",
+            "cerberus", "abyssal sire",
             "kraken", "thermonuclear smoke devil", "dusk",
         )
 

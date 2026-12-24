@@ -72,6 +72,7 @@ object CollectionLogPages {
             // DONOR-2312-BAZEN-KLEIN: OSRS Wiki Collection log "Zulrah" (10 items).
             "zulrah" to listOf("Pet snakeling", "Tanzanite mutagen", "Magma mutagen", "Jar of swamp", "Magic fang", "Serpentine visage", "Tanzanite fang", "Zul-andra teleport", "Uncut onyx", "Zulrah's scales"),
             "vorkath" to listOf("Vorki", "Vorkath's head", "Draconic visage", "Skeletal visage", "Jar of decay", "Dragonbone necklace"),
+            "abyssal sire" to listOf("Abyssal orphan", "Unsired", "Abyssal head", "Bludgeon spine", "Bludgeon claw", "Bludgeon axon", "Jar of miasma", "Abyssal dagger", "Abyssal whip"),
             "cerberus" to listOf("Hellpuppy", "Eternal crystal", "Pegasian crystal", "Primordial crystal", "Jar of souls", "Smouldering stone", "Key master teleport"),
             "kraken" to listOf("Pet kraken", "Kraken tentacle", "Trident of the seas (full)", "Jar of dirt"),
             "thermonuclear smoke devil" to listOf("Pet smoke devil", "Occult necklace", "Smoke battlestaff", "Dragon chainbody", "Jar of smoke"),

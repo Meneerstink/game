@@ -75,6 +75,8 @@ abstract class BossFight(player: Player, val arena: BossArena, val map: Instance
     abstract fun mayAttack(npc: Npc): Boolean
     /** Whether [other] and [npc] may fight each other; a private fight has one player. */
     open fun mayFight(other: Player, npc: Npc): Boolean = other === player
+    /** In a shared room: whether the fight goes to the next player inside when [player] leaves. */
+    open val handsOver: Boolean get() = true
     /** Recoil, Vengeance and other reflected damage do nothing to [npc]. */
     open fun recoilImmune(npc: Npc): Boolean = false
     /** What is left of [damage] that [attacker] rolls on [npc], before xp and hitsplat. */

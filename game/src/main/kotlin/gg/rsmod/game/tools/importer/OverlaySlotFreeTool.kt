@@ -51,7 +51,8 @@ object OverlaySlotFreeTool {
                             overlay()
                             p++
                         }
-                        if (data and 0x10 != 0) p += g1() * 3
+                        // not `p += g1() * 3`: that reads p before g1() moves it and loses the count byte
+                        if (data and 0x10 != 0) repeat(g1()) { p += 3 }
                     }
                 }
             }
