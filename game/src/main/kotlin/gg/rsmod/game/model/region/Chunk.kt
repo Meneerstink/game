@@ -107,6 +107,9 @@ class Chunk(
 
     fun isWater(tile: Tile): Boolean = waterTiles.contains(tile)
 
+    /** SPELER-20261224-26: the map itself blocks this tile (sea, lava, cliff: tile setting BLOCKED_TILE) - nobody ever stands here. */
+    fun isTerrainBlocked(tile: Tile): Boolean = blockedTiles.contains(tile)
+
     fun isRoofed(tile: Tile): Boolean = roofedTiles.contains(tile)
 
     fun addEntity(

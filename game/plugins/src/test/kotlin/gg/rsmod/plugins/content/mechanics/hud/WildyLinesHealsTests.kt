@@ -18,6 +18,15 @@ class WildyLinesHealsTests {
     }
 
     @Test
+    fun `a border beside a tile the map blocks itself is left out - the coast is no multi border`() {
+        val size = 6
+        // multi = x 2..3, z 1..3 as above; the sea = the column x 4 and the tile (2, 0)
+        val grid = BooleanArray(size * size) { i -> (i % size) in 2..3 && (i / size) in 1..3 }
+        val open = BooleanArray(size * size) { i -> (i % size) != 4 && i != 2 }
+        assertEquals(listOf("h3.1.1", "h2.4.2", "v2.1.3"), WildyLines.segments(grid, size, open))
+    }
+
+    @Test
     fun `all single or all multi gives no borders but still a clearing message`() {
         assertTrue(WildyLines.segments(BooleanArray(16), 4).isEmpty())
         assertTrue(WildyLines.segments(BooleanArray(16) { true }, 4).isEmpty())
