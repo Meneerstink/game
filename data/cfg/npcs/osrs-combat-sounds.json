@@ -915,7 +915,15 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
+  "death": -1,
+  "source": "tsps naam"
+ },
+ {
+  "id": 15550,
+  "name": "Dawn",
+  "attack": [],
+  "defend": 11266,
   "death": -1,
   "source": "tsps naam"
  },
@@ -930,9 +938,25 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps id 7851"
+ },
+ {
+  "id": 15552,
+  "name": "Dawn",
+  "attack": [],
+  "defend": 11266,
+  "death": -1,
+  "source": "tsps id 7852"
+ },
+ {
+  "id": 15553,
+  "name": "Dawn",
+  "attack": [],
+  "defend": 11266,
+  "death": -1,
+  "source": "tsps id 7853"
  },
  {
   "id": 15554,
@@ -945,7 +969,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps naam"
  },
@@ -960,7 +984,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps naam"
  },
@@ -975,7 +999,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps id 7882"
  },
@@ -990,9 +1014,25 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps id 7883"
+ },
+ {
+  "id": 15558,
+  "name": "Dawn",
+  "attack": [],
+  "defend": 11266,
+  "death": -1,
+  "source": "tsps id 7884"
+ },
+ {
+  "id": 15559,
+  "name": "Dawn",
+  "attack": [],
+  "defend": 11266,
+  "death": -1,
+  "source": "tsps naam"
  },
  {
   "id": 15560,
@@ -1005,7 +1045,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps naam"
  },
@@ -1020,7 +1060,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps naam"
  },
@@ -1035,7 +1075,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps id 7888"
  },
@@ -1050,7 +1090,7 @@
     "on": "target"
    }
   ],
-  "defend": -1,
+  "defend": 11266,
   "death": -1,
   "source": "tsps naam"
  },
