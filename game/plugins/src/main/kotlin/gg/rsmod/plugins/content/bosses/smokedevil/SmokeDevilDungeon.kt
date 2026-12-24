@@ -48,8 +48,13 @@ object SmokeDevilDungeon {
     /** South-west tile of the 3x2 smoky cave on the surface. */
     val MOUTH = Tile(2411, 3061)
     val BREIVE = Tile(2410, 3060)
+
+    /** Rev 667 'Plant' 1394 (2x2) around the mouth: in the cave, under Breive and on the tiles south of the cave. */
+    const val LOC_PLANT = 1394
+    val PLANTS = listOf(Tile(2410, 3060), Tile(2412, 3061), Tile(2412, 3059))
     private val SURFACE = Tile(2412, 3060)
-    private val DUNGEON = Tile(2404, 9415)
+    /** OSRS lands on 2404,9415 next to the crevice; six tiles further in here, where the camera is clear of the back of the cave wall. */
+    private val DUNGEON = Tile(2404, 9421)
     private val LAIR = Tile(2376, 9452)
     private val OUTSIDE_LAIR = Tile(2379, 9452)
     val THERMY = Tile(2360, 9452)

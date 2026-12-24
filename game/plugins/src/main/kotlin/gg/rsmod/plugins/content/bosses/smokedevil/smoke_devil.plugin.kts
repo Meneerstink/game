@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.bosses.smokedevil
 
+import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.timer.TimerKey
@@ -107,6 +108,12 @@ if (SmokeDevilDungeon.ready()) {
     BossIds.npc(SmokeDevilDungeon.NPC_BREIVE)?.let { spawn_npc(npc = it, x = SmokeDevilDungeon.BREIVE.x, z = SmokeDevilDungeon.BREIVE.z) }
     // The smoky cave on the surface (OSRS square 9517: loc 30176 at 2411,3061); our rev 667 coast south of Castle Wars has no cave there.
     BossIds.loc(SmokeDevilDungeon.LOC_SMOKY_CAVE)?.let { spawn_obj(obj = it, x = SmokeDevilDungeon.MOUTH.x, z = SmokeDevilDungeon.MOUTH.z) }
+    // The rev 667 jungle plants (2x2) that grow through the cave, on Breive's tile and across the way in.
+    on_world_init {
+        SmokeDevilDungeon.PLANTS.forEach { tile ->
+            world.getObject(tile, ObjectType.INTERACTABLE)?.takeIf { it.id == SmokeDevilDungeon.LOC_PLANT }?.let { world.remove(it) }
+        }
+    }
 }
 
 BossIds.npc(SmokeDevilDungeon.NPC_BREIVE)?.let { breive ->
