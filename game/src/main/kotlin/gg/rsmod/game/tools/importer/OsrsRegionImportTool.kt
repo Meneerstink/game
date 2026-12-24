@@ -514,8 +514,15 @@ object OsrsRegionImportTool {
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
-            "kourend-catacombs" to Batch(listOf(6556, 6557, 6812, 6813, 6810), listOf(28923, 28924), "Catacombs of Kourend + Skotizo arena",
+            "kourend-catacombs" to Batch(listOf(6556, 6557, 6812, 6813), listOf(28923, 28924), "Catacombs of Kourend",
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            // The Skotizo arena: OSRS moved it from 1664,9856 (square 6810, empty in every OSRS cache now) to 2240,5632 = square 9048
+            // (Zenyte SkotizoInstance OFFSET_X 576 / OFFSET_Y -4224). Without it the room was an empty beige plane (photo round 24-12).
+            // Our own 9048 holds rev-667 content (523 locs), so the arena goes to the free square 7066 = 1728,9856 (moved -8,+66).
+            "skotizo-arena" to Batch(listOf(9048), listOf(28923, 28924), "Skotizo arena (Catacombs of Kourend), moved -8,+66",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, squareOffset = -8 to 66,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
             "forthos-dungeon" to Batch(listOf(7322, 7323), listOf(34895), "Forthos Dungeon + Sarachnis",

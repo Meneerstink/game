@@ -76,6 +76,14 @@ object Skotizo : CombatScript() {
     val OUTSIDE = Tile(1665, 10048, 0)
     private const val BASE_X = 1664
     private const val BASE_Z = 9856
+
+    /**
+     * Where the room lies in OUR map: OSRS moved the arena from 1664,9856 to 2240,5632 (square 9048; Zenyte SkotizoInstance OFFSET_X
+     * 576 / OFFSET_Y -4224), and our own 9048 is taken by rev-667 content, so import batch 'skotizo-arena' put it on square 7066.
+     * The places in this file keep the old coordinates (BASE), like the donor; only the copy reads here.
+     */
+    private const val SOURCE_X = 1728
+    private const val SOURCE_Z = 9856
     private const val CHUNKS = 8
     private val PORTAL_AT = Tile(1696, 9876, 0)
 
@@ -163,7 +171,7 @@ object Skotizo : CombatScript() {
 
     private fun chunks(): InstancedChunkSet {
         val builder = InstancedChunkSet.Builder()
-        for (x in 0 until CHUNKS) for (z in 0 until CHUNKS) builder.set(x, z, 0, 0, Tile(BASE_X + x * 8, BASE_Z + z * 8, 0))
+        for (x in 0 until CHUNKS) for (z in 0 until CHUNKS) builder.set(x, z, 0, 0, Tile(SOURCE_X + x * 8, SOURCE_Z + z * 8, 0))
         return builder.build()
     }
 

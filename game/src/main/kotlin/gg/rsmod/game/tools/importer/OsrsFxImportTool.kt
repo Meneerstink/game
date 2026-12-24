@@ -453,6 +453,8 @@ object OsrsFxImportTool {
             // squares; run with RSPS_OSRS_SOURCE_CACHE = import-source/openrs2-1884/extract/cache (the same cache aug-2024 as the map).
             // DONOR-2312: loc animations of the Kourend undergrounds (dry-run 23-12) + HYDRA_GEYSER_ON 8279, altars 1475/1477 (Skotizo).
             "kourend-dungeons-seq" to listOf(4836, 7735, 7898, 8279, 8280, 8285, 1471, 1475, 1477, 1112, 3939, 5598, 9006),
+            // The Skotizo arena itself (OsrsRegionImportTool 'skotizo-arena', dry-run 24-12: "loc animations not imported yet: [504]").
+            "skotizo-arena-seq" to listOf(504),
             "kourend-kebos-seq" to listOf(472, 473, 477, 479, 494, 623, 1051, 1073, 1362, 1731, 1732, 1869, 1908, 2346, 2708, 3106, 3107,
                 3174, 3343, 3511, 3742, 4125, 4126, 4128, 4516, 5203, 5278, 5855, 5906, 6023, 6069, 6470, 6493, 6495, 7322, 7894, 8231,
                 9087, 9088, 9089),

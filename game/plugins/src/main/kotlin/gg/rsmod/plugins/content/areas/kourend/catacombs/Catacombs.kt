@@ -12,9 +12,9 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 
 /** The Catacombs of Kourend: the dark totem, the shards, prayer from buried bones and Skotizo's loot. OSRS Wiki, 23-12-2026. */
 object Catacombs {
-    /** The four map squares of the dungeon; Skotizo's arena is square 6810. */
+    /** The four map squares of the dungeon; Skotizo's arena is our square 7066 (1728,9856; OSRS square 9048, import batch 'skotizo-arena'). */
     val REGIONS = intArrayOf(6556, 6557, 6812, 6813)
-    const val ARENA = 6810
+    const val ARENA = 7066
 
     fun inside(tile: Tile) = tile.regionId in REGIONS
 
