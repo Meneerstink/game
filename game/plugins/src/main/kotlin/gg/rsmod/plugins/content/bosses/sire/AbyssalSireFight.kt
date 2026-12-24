@@ -14,6 +14,7 @@ import gg.rsmod.plugins.content.bosses.BossIds
 import gg.rsmod.plugins.content.bosses.BossRecords
 import gg.rsmod.plugins.content.bosses.BossRoom
 import gg.rsmod.plugins.content.bosses.changeIncomingDamage
+import gg.rsmod.plugins.content.combat.Combat
 import java.util.ArrayDeque
 
 /**
@@ -41,6 +42,10 @@ class AbyssalSireFight(player: Player, private val room: BossRoom, private val l
     private var blasted = false
     private var waveAt = 0
     private var poolsLeft = 0
+    /** Where it is walking to and what happens when it is there. */
+    private var walkTarget: Tile? = null
+    private var walkSince = 0
+    private var onArrival: (() -> Unit)? = null
     private val pools = mutableListOf<Pool>()
     private val minions = mutableListOf<Minion>()
 
@@ -105,12 +110,13 @@ class AbyssalSireFight(player: Player, private val room: BossRoom, private val l
         tickPools(npc)
         tickMinions(mine)
         tickTentacles(mine)
+        tickWalk(npc)
         when (phase) {
             Phase.AWAKE -> awake(npc)
             Phase.STUNNED -> if (tick >= stunnedUntil) unstun(npc)
-            Phase.WANDERING -> wander(npc, mine)
-            Phase.PANICKING -> panic(npc)
-            Phase.APOCALYPSE -> apocalypse(npc)
+            Phase.WANDERING -> { hold(npc, lair.wanderTile); wander(npc, mine) }
+            Phase.PANICKING -> { hold(npc, lair.panicTile); panic(npc) }
+            Phase.APOCALYPSE -> { hold(npc, lair.panicTile); apocalypse(npc) }
             else -> {}
         }
     }
@@ -174,21 +180,49 @@ class AbyssalSireFight(player: Player, private val room: BossRoom, private val l
         tentacles(active = false)
         later(AbyssalSireRules.MOBILISE_TICKS) {
             form(npc, NPC_WANDERING)
-            walkSouth(npc, lair.wanderTile)
-        }
-        later(AbyssalSireRules.MOBILISE_TICKS + (lair.sire.z - lair.wanderTile.z) + 2) {
-            if (phase == Phase.MOBILISING) {
-                phase = Phase.WANDERING
-                nextAt = tick + 2
+            walkSouth(lair.wanderTile) {
+                later(2) {
+                    if (phase == Phase.MOBILISING) {
+                        phase = Phase.WANDERING
+                        nextAt = tick + 2
+                    }
+                }
             }
         }
     }
 
-    private fun walkSouth(npc: Npc, to: Tile) {
+    private fun walkSouth(to: Tile, then: () -> Unit) {
+        walkTarget = to
+        walkSince = tick
+        onArrival = then
+    }
+
+    /**
+     * The fight walks it itself, a step a tick: the combat cycle stops an npc that is hit, so one walk order would leave it standing
+     * where the first hit landed. Should it not get there in twice the time, it is put there.
+     */
+    private fun tickWalk(npc: Npc) {
+        val to = walkTarget ?: return
+        Combat.reset(npc)
         val from = Tile(npc.tile)
-        if (from.z <= to.z) return
-        npc.resetFacePawn()
-        npc.walkPath(ArrayDeque((1..from.z - to.z).map { from.transform(0, -it) }), MovementQueue.StepType.NORMAL, detectCollision = false)
+        if (from.z > to.z && tick - walkSince <= 2 * (lair.sire.z - to.z) + 6) {
+            npc.resetFacePawn()
+            npc.walkPath(ArrayDeque((1..from.z - to.z).map { from.transform(0, -it) }), MovementQueue.StepType.NORMAL, detectCollision = false)
+            return
+        }
+        if (from.x != to.x || from.z != to.z) npc.moveTo(to)
+        walkTarget = null
+        val then = onArrival
+        onArrival = null
+        then?.invoke()
+    }
+
+    /** In its second and third stage it stands where it stopped: a step the combat cycle made it take towards its attacker is undone. */
+    private fun hold(npc: Npc, at: Tile) {
+        if (npc.tile.x == at.x && npc.tile.z == at.z) return
+        Combat.reset(npc)
+        npc.stopMovement()
+        npc.moveTo(at)
     }
 
     // ------------------------------------------------------------------ stage 2: in the middle
@@ -242,18 +276,18 @@ class AbyssalSireFight(player: Player, private val room: BossRoom, private val l
 
     private fun retreat(npc: Npc) {
         phase = Phase.RETREATING
-        val walk = npc.tile.z - lair.panicTile.z
         later(1) {
             form(npc, NPC_PUPPET)
-            walkSouth(npc, lair.panicTile)
-        }
-        later(walk + 2) { animate(npc, ANIM_PANIC) }
-        later(walk + 2 + AbyssalSireRules.PANIC_TICKS) {
-            if (phase != Phase.RETREATING) return@later
-            phase = Phase.PANICKING
-            form(npc, NPC_PANICKING)
-            repeat(4) { throwSpawn(npc, null) }
-            nextAt = tick + world.random(AbyssalSireRules.PANIC_POOL_TICKS)
+            walkSouth(lair.panicTile) {
+                animate(npc, ANIM_PANIC)
+                later(AbyssalSireRules.PANIC_TICKS) {
+                    if (phase != Phase.RETREATING) return@later
+                    phase = Phase.PANICKING
+                    form(npc, NPC_PANICKING)
+                    repeat(4) { throwSpawn(npc, null) }
+                    nextAt = tick + world.random(AbyssalSireRules.PANIC_POOL_TICKS)
+                }
+            }
         }
     }
 

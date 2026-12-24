@@ -43,7 +43,7 @@ BossIds.npc(AbyssalSireFight.NPC_SLEEPING)?.let { sire ->
             defenceMagic = 20
             defenceRanged = 60
         }
-        anims { death = BossIds.seq(AbyssalSireFight.ANIM_DEATH) ?: -1 }
+        anims { death = BossIds.seq(AbyssalSireFight.ANIM_DEATH) ?: 0 }
         slayer {
             level = AbyssalNexus.SLAYER_LEVEL
             experience = 478.0
@@ -81,7 +81,8 @@ fun part(osrs: Int, hp: Int, attackLevel: Int, defenceLevel: Int, deathAnim: Int
             magic = 1
             ranged = attackLevel
         }
-        deathAnim?.let(BossIds::seq)?.let { seq -> anims { death = seq } }
+        // The DSL wants one for every npc; a tentacle never dies by itself (the fight takes it away), so it borrows the lung's.
+        anims { death = BossIds.seq(deathAnim ?: AbyssalSireFight.ANIM_LUNG_DEATH) ?: 0 }
     }
     on_npc_combat(npc = id) { }
     on_npc_pre_death(id) { BossFights.npcDeath(npc) }
