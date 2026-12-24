@@ -98,10 +98,11 @@ object PohTeleports {
                         ),
                         Branch(
                             "Ring of dueling",
+                            // SPELER-20261224-2 (owner: "ferox enclave teleport mist in yewellery box"): the box listed the
+                            // retired Mobilising Armies and Fist of Guthix; it now offers what the ring itself does (N530).
                             fixed(
                                 Items.RING_OF_DUELLING_8,
-                                "Duel Arena" to Tile(3308, 3234, 0), "Castle Wars" to Tile(2440, 3089, 0),
-                                "Mobilising Armies" to Tile(2412, 2849, 0), "Fist of Guthix" to Tile(1703, 5599, 0),
+                                *gg.rsmod.plugins.content.items.jewellery.RingOfDueling.DESTINATIONS.toList().toTypedArray(),
                             ),
                         ),
                         Branch(

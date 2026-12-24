@@ -308044,7 +308044,7 @@
     ranged_strength: 0
     magic_damage: 0
     attack_audio: 3846
-    skill_reqs: [{'skill': 0, 'level': 75}]
+    skill_reqs: [{'skill': 0, 'level': 60}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0

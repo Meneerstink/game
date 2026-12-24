@@ -23,6 +23,11 @@ val PLAYLIST_VARBITS = 7081..7092
 val PLAYLIST_ENABLED = 7078
 val PLAYLIST_SHUFFLE_ENABLED = 7079
 
+fun playlistSongs(p: gg.rsmod.game.model.entity.Player): List<Int> = Playlist.songs(PLAYLIST_VARBITS.map { p.getVarbit(it) })
+
+fun playlistActive(p: gg.rsmod.game.model.entity.Player): Boolean =
+    Playlist.active(p.getVarbit(PLAYLIST_ENABLED) == 1, PLAYLIST_VARBITS.map { p.getVarbit(it) })
+
 on_world_init {
     world.getService(RegionMusicService::class.java)!!.let { service ->
         service.musicTrackList.forEach { music ->
@@ -35,8 +40,7 @@ on_world_init {
                     if (PlayerHouse.isInHouse(player)) return@on_enter_region
                     if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_region
                     player.unlockSong(music.index)
-                    val playlistEnabled = player.getVarbit(PLAYLIST_ENABLED) == 1
-                    if (playlistEnabled) return@on_enter_region
+                    if (playlistActive(player)) return@on_enter_region
 
                     player.playSong(id, name)
                 }
@@ -46,8 +50,7 @@ on_world_init {
                         if (PlayerHouse.isInHouse(player)) return@on_enter_simple_polygon_area
                         if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_simple_polygon_area
                         player.unlockSong(music.index)
-                        val playlistEnabled = player.getVarbit(PLAYLIST_ENABLED) == 1
-                        if (playlistEnabled) return@on_enter_simple_polygon_area
+                        if (playlistActive(player)) return@on_enter_simple_polygon_area
 
                         player.playSong(id, name)
                     }
@@ -90,6 +93,15 @@ on_button(187, 11) {
 
 on_button(187, 10) {
     player.togglePlaylist()
+    // Switched on with songs in it: the playlist starts at once. Switched off (or on while empty): back to the music of this place.
+    val songs = playlistSongs(player)
+    val index =
+        if (playlistActive(player)) {
+            songs.first()
+        } else {
+            world.getService(RegionMusicService::class.java)?.tracksAt(player).orEmpty().randomOrNull()?.index ?: return@on_button
+        }
+    player.playSong(getTrackIdFromIndex(index), getTrackNameFromIndex(index))
 }
 
 on_button(187, 13) {
@@ -114,20 +126,23 @@ on_component_to_component_item_swap(187, 9, 187, 9) {
 }
 
 on_song_end {
+    // Resting at a musician: his tune loops until the player gets up (MusicianSongs).
+    if (gg.rsmod.plugins.content.npcs.musicians.MusicianSongs.replay(player)) return@on_song_end
     val finishedSongId = player.attr[LAST_SONG_END]!!
     val finishedSongIndex = getTrackIndexFromId(finishedSongId)
-    val playlistEnabled = player.getVarbit(PLAYLIST_ENABLED) == 1
+    // An empty playlist that is switched on decides nothing: region music keeps playing (Playlist).
+    val playlistEnabled = playlistActive(player)
     val shuffleEnabled = player.getVarbit(PLAYLIST_SHUFFLE_ENABLED) == 1
 
     val songIndex: Int
-    val playlistSongs = PLAYLIST_VARBITS.filter { player.getVarbit(it) != 32767 }.map { player.getVarbit(it) }
+    val playlistSongs = playlistSongs(player)
 
     if (playlistEnabled && shuffleEnabled) {
         // If the playlist is enabled and shuffle is enabled, play a random song from the playlist
         songIndex = playlistSongs[world.random(playlistSongs.size - 1)]
     } else if (playlistEnabled) {
         // If the playlist is enabled, but shuffle is not, play the next song in the list
-        songIndex = playlistSongs[(playlistSongs.indexOf(finishedSongIndex) + 1) % 12]
+        songIndex = Playlist.next(playlistSongs, finishedSongIndex)
     } else {
         // CoX floors share source templates and have no region-playlist entries. Keep their floor track playing.
         if (gg.rsmod.plugins.content.activity.cox.CoxMusic.resume(player)) return@on_song_end

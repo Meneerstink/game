@@ -16,10 +16,11 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     val attacker = player
     val victim = target
     player.animate(17953)
-    // The imported seq carries no frame sound (seqinfo 17953: none); the old look's AGS seq 11989 played synth 11694 at frame 6 -
-    // the godsword special sound (gameval GODWARS_GODSWORD_SPECIAL_ATTACK), kept so the special stays audible. ADAPTED.
-    player.playSound(11694)
-    player.soundToBystanders(11694)
+    // The imported seq carries no frame sound (seqinfo 17953: none), so the server plays the godsword special sound (gameval
+    // GODWARS_GODSWORD_SPECIAL_ATTACK = 667 synth 3865, the frame sound of the AGS special 11989). SPELER-20261224-4 (owner "the
+    // dogsword geen spec geluid"): this sent 11694, the Armadyl godsword's ITEM id - no such synth, so the special was silent.
+    player.playSound(Dogsword.SPECIAL_SOUND)
+    player.soundToBystanders(Dogsword.SPECIAL_SOUND)
     // OSRS Wiki video 'Echo slash.webm' (07-12): the wielder's swing leaves one big arc that turns cyan -> blue -> purple = the five
     // god trails LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052 = local 3526-3530), no Armadyl gold. A 667 player has four spot-anim
     // slots per tick, so trail 5 follows one tick later. Timing per trail ONZEKER (no donor; DONATOR-WAPENS-CHECK/10).
