@@ -87,7 +87,7 @@ object CatacombsMonsters {
     fun combatDef(name: String) = "catacombs_$name"
 
     /** The attack rows; the versions they copy are read from [source], so the load order of the scripts does not matter. */
-    fun attackRows(source: File = File(NpcAttacks.DEFAULT_PATH)): List<NpcAttacks.Row> {
+    fun attackRows(source: File = gg.rsmod.plugins.content.areas.kourend.kourendData("npcs/npc-attacks.json")): List<NpcAttacks.Row> {
         val gson = Gson()
         val rows: Map<Int, JsonObject> =
             FileReader(source).use { gson.fromJson(it, JsonArray::class.java) }.map { it.asJsonObject }.associateBy { it["id"].asInt }
