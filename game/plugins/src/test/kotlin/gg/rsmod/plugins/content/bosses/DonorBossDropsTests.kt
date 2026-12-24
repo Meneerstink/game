@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 /** DONOR-2312-BAZEN-KLEIN: the compiled boss scripts, their stats, and every line of their drop tables against the OSRS Wiki. */
 class DonorBossDropsTests {
     /** [chances] = the chance per kill of a few telling lines (local or OSRS ids already resolved). */
-    private class Boss(val osrs: Int, val hitpoints: Int, val speed: Int, val levels: List<Int>, val chances: Map<Int, Double>)
+    private class Boss(val osrs: Int, val hitpoints: Int, val speed: Int, val levels: List<Int>, val chances: Map<Int, Double>, val script: String? = null)
 
     private val bosses by lazy {
         fun osrs(id: Int) = BossIds.item(id) ?: error("item $id is not in the import table")
@@ -36,13 +36,16 @@ class DonorBossDropsTests {
                 Items.PRIMORDIAL_CRYSTAL to 1.0 / 520, osrs(13233) to 1.0 / 520, Items.RUNE_PLATEBODY to 5.0 / 130, osrs(13249) to 2.0 / 130, osrs(13245) to 1.0 / 2000)),
             "kraken" to Boss(494, 255, 4, listOf(1, 1, 1, 1, 1), mapOf(
                 Items.TRIDENT_OF_THE_SEAS_FULL to 1.0 / 512, Items.KRAKEN_TENTACLE to 1.0 / 400, Items.WATER_RUNE to 40.0 / 512, osrs(12007) to 1.0 / 1000)),
+            "thermonuclear smoke devil" to Boss(499, 240, 2, listOf(230, 220, 360, 1, 310), mapOf(
+                Items.OCCULT_NECKLACE to 1.0 / 350, Items.SMOKE_BATTLESTAFF to 1.0 / 512, Items.DRAGON_CHAINBODY_3140 to 1.0 / 2000, Items.SMOKE_RUNE to 10.0 / 107,
+                Items.RAW_SHARK_NOTED to 5.0 / 856, osrs(30900) to 3.0 / 856, osrs(25524) to 1.0 / 2000), script = "smokedevil.Smoke_devil_plugin"),
         )
     }
 
     private val f = WildernessBossTestSupport.Fixture()
 
     init {
-        for (name in bosses.keys) WildernessBossTestSupport.script("gg.rsmod.plugins.content.bosses.$name.${name.replaceFirstChar(Char::uppercase)}_plugin", f.repo, f.world)
+        for ((name, boss) in bosses) WildernessBossTestSupport.script("gg.rsmod.plugins.content.bosses." + (boss.script ?: "$name.${name.replaceFirstChar(Char::uppercase)}_plugin"), f.repo, f.world)
         DropSources.reset()
         CollectionLogPages.reset()
     }

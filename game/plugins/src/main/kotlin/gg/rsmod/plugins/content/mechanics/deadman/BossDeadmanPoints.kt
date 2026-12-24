@@ -41,6 +41,7 @@ object BossDeadmanPoints {
             "vorkath" to 10,
             "cerberus" to 25,
             "kraken" to 15,
+            "thermonuclear smoke devil" to 10,
             "giant mole" to 12,
             "chaos elemental" to 10,
             "artio" to 10,

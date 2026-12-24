@@ -358,7 +358,7 @@ object DiaryTasks {
         t(W, Tier.HARD, 12, "Teleport to Ape Atoll.", Tele(APE_ATOLL), "Magic 64")
         t(W, Tier.HARD, 13, "Pickpocket a Gnome.", Ev("pickpocket:gnome"), "Thieving 75")
         t(W, Tier.ELITE, 1, "Fletch a Magic Longbow in Tirannwn.", Gain(s("Magic longbow (u)", "Magic longbow"), TIRANNWN), "Fletching 85")
-        t(W, Tier.ELITE, 2, "Kill the Corporeal Beast.", Kill(s("Corporeal beast")), osrs = "Kill the Thermonuclear Smoke Devil.")
+        t(W, Tier.ELITE, 2, "Kill the Thermonuclear Smoke Devil.", Kill(s("Thermonuclear smoke devil")))
         t(W, Tier.ELITE, 3, "Have Prissy Scilla protect your Magic tree.", Ev("farming_protect:magic", GNOME), "Farming 75")
         t(W, Tier.ELITE, 4, "Use the Elven overpass advanced cliffside shortcut.", Ev("shortcut:elven overpass advanced"), "Agility 85")
         t(W, Tier.ELITE, 5, "Equip any complete void set.", Enter(null) { voidSet(it) }, "Combat 40, Attack 42, Strength 42, Defence 42, Hitpoints 42, Ranged 42, Magic 42, Prayer 22")

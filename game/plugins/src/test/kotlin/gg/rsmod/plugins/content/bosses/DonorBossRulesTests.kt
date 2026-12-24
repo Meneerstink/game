@@ -6,6 +6,7 @@ import gg.rsmod.plugins.content.bosses.cerberus.CerberusFight
 import gg.rsmod.plugins.content.bosses.cerberus.CerberusRules
 import gg.rsmod.plugins.content.bosses.kraken.KrakenFight
 import gg.rsmod.plugins.content.bosses.kraken.KrakenRules
+import gg.rsmod.plugins.content.bosses.smokedevil.SmokeDevilDungeon
 import gg.rsmod.plugins.content.bosses.vorkath.VorkathFight
 import gg.rsmod.plugins.content.bosses.vorkath.VorkathRules
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahFight
@@ -164,5 +165,27 @@ class DonorBossRulesTests {
         assertEquals(4, DragonboneNecklace.points(Items.DRAGON_BONES))
         assertEquals(5, DragonboneNecklace.points(Items.SUPERIOR_DRAGON_BONES))
         assertEquals(0, DragonboneNecklace.points(Items.ANCIENT_BONES))
+    }
+
+    // ------------------------------------------------------------------ Thermonuclear smoke devil
+
+    @Test fun `the smoke devils are imported and their smoke asks for a facemask`() {
+        assertTrue(SmokeDevilDungeon.ready(), "smoke devil dungeon")
+        val row = SmokeDevilDungeon.attackRow(1, "Thermonuclear smoke devil", SmokeDevilDungeon.DEF_THERMY, SmokeDevilDungeon.MAX_THERMY)
+        assertEquals(listOf("face_mask", "no_face_mask"), row.attacks.map { it.condition })
+        assertEquals(listOf(80, 180), row.attacks.map { it.hits.single().max })
+        assertEquals(8, row.attackRange)
+        assertTrue(row.attacks.all { it.anim > 0 && it.projectiles.size == 1 && it.impactGfx.size == 1 }, "animation, projectile and impact of the smoke")
+        assertTrue(row.attacks[0].drains.isEmpty() && row.attacks[1].drains.size == 7 && row.attacks[1].impactRegardless)
+    }
+
+    @Test fun `the lair is inside the dungeon and holds the boss but not the tiles outside the crevice`() {
+        assertEquals(36, SmokeDevilDungeon.SMOKE_DEVILS.size)
+        assertTrue(SmokeDevilDungeon.SMOKE_DEVILS.all { (x, z) -> SmokeDevilDungeon.inDungeon(gg.rsmod.game.model.Tile(x, z)) })
+        assertTrue(SmokeDevilDungeon.inLair(SmokeDevilDungeon.THERMY) && SmokeDevilDungeon.inDungeon(SmokeDevilDungeon.THERMY))
+        assertTrue(SmokeDevilDungeon.inLair(gg.rsmod.game.model.Tile(2376, 9452)) && !SmokeDevilDungeon.inLair(gg.rsmod.game.model.Tile(2379, 9452)))
+        assertTrue(!SmokeDevilDungeon.inDungeon(SmokeDevilDungeon.MOUTH))
+        assertEquals("You look inside the crevice and see 2 adventurers inside the cave.", SmokeDevilDungeon.peekText(2))
+        assertEquals("Kill the Thermonuclear Smoke Devil.", gg.rsmod.plugins.content.diaries.Diaries.task(SmokeDevilDungeon.DIARY_TASK)?.text)
     }
 }
