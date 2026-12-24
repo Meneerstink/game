@@ -88,16 +88,11 @@ for (b in 0 until 3) {
 }
 on_button(interfaceId = DeadmanPointsUi.INTERFACE, component = DeadmanPointsUi.T.BOSS_BUTTON) { DeadmanPointsUi.page(player, DeadmanPointsUi.PAGE_BOSSES) }
 
-// ---- 4 Drops & Collection Log
-on_button(interfaceId = N.DROPS_LOG, component = N.LP.VIEWER_HIT) { DropViewer.open(player) }
-on_button(interfaceId = N.DROPS_LOG, component = N.LP.LOG_HIT) { CollectionLogUi.open(player) }
-for (s in 0 until 5) {
-    on_button(interfaceId = N.DROPS_LOG, component = N.LP.slot(s) + 1) {
-        val entry = CollectionLog.recent(player).getOrNull(s) ?: return@on_button
-        val page = CollectionLogPages.all(player).firstOrNull { entry.source in it.sources && entry.item in it.items } ?: CollectionLogPages.all(player).firstOrNull { entry.item in it.items }
-        CollectionLogUi.open(player, page?.key)
-    }
-}
+// ---- 4 Character Summary (SUMMARY-TAB-2412: the OSRS tab on the old Drops & Collection Log tab)
+on_button(interfaceId = N.DROPS_LOG, component = N.SUM.id(N.SUM.QUESTS, N.SUM.K_HIT)) { QuestTab.select(player, QuestTab.Tab.QUESTS) }
+on_button(interfaceId = N.DROPS_LOG, component = N.SUM.id(N.SUM.DROPS, N.SUM.K_HIT)) { DropViewer.open(player) }
+on_button(interfaceId = N.DROPS_LOG, component = N.SUM.id(N.SUM.TASKS, N.SUM.K_HIT)) { DeadmanTasksUi.open(player) }
+on_button(interfaceId = N.DROPS_LOG, component = N.SUM.id(N.SUM.LOG, N.SUM.K_HIT)) { CollectionLogUi.open(player) }
 
 // ---- Drop Viewer
 val DV = gg.rsmod.game.tools.importer.DropViewerInterfaceTool

@@ -7,9 +7,9 @@ import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.DP
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.I
-import gg.rsmod.game.tools.importer.N108InterfaceImportTool.LP
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.QP
+import gg.rsmod.game.tools.importer.N108InterfaceImportTool.SUM
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.TP
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.openInterface
@@ -107,11 +107,7 @@ object QuestTab {
                 }
                 Tab.DEADMAN -> listOf(DP.POINTS_HIT, DP.BRACKET_HIT, DP.BACK_HIT, DP.SIGILS_HIT).forEach { player.setInterfaceEvents(tab.panel, it, -1..-1, EVENTS_OP1) }
                 Tab.DIARY -> for (r in 0 until gg.rsmod.plugins.content.diaries.DiaryUi.DY.ROWS) player.setInterfaceEvents(tab.panel, gg.rsmod.plugins.content.diaries.DiaryUi.DY.row(r) + gg.rsmod.plugins.content.diaries.DiaryUi.DY.HIT, -1..-1, EVENTS_OP1)
-                Tab.DROPS -> {
-                    player.setInterfaceEvents(tab.panel, LP.VIEWER_HIT, -1..-1, EVENTS_OP1)
-                    player.setInterfaceEvents(tab.panel, LP.LOG_HIT, -1..-1, EVENTS_OP1)
-                    for (s in 0 until 5) player.setInterfaceEvents(tab.panel, LP.slot(s) + 1, -1..-1, EVENTS_OP1)
-                }
+                Tab.DROPS -> SUMMARY_BUTTONS.forEach { player.setInterfaceEvents(tab.panel, SUM.id(it, SUM.K_HIT), -1..-1, EVENTS_OP1) }
             }
         }
         refresh(player)
@@ -136,7 +132,7 @@ object QuestTab {
             Tab.QUESTS -> drawQuests(player)
             Tab.DEADMAN -> drawDeadman(player)
             Tab.DIARY -> gg.rsmod.plugins.content.diaries.DiaryUi.draw(player)
-            Tab.DROPS -> drawDrops(player)
+            Tab.DROPS -> drawSummary(player)
         }
         return true
     }
@@ -157,7 +153,7 @@ object QuestTab {
     }
 
     fun refreshDropsPanel(player: Player) {
-        if (isMounted(player) && selected(player) == Tab.DROPS && player.interfaces.isVisible(Tab.DROPS.panel)) drawDrops(player)
+        if (isMounted(player) && selected(player) == Tab.DROPS && player.interfaces.isVisible(Tab.DROPS.panel)) drawSummary(player)
     }
 
     // ================================================================== 1 Quests
@@ -284,6 +280,16 @@ object QuestTab {
 
     /** Bottom lines (owner design): what a DMM player wants to see first. */
     fun questSummary(player: Player): List<String> {
+        val (have, total, stories, storyTotal) = questCounts(player)
+        return listOf(
+            "Your bracket: <col=ffffff>${bracketLabel(player)}</col>",
+            "Unlocked: <col=ffffff>$have/$total</col>",
+            "Storylines: <col=ffffff>$stories/$storyTotal</col>",
+        )
+    }
+
+    /** Unlocked quests, all bracket quests, chosen storylines, all storylines (the Quest List's bottom lines, the Summary tab). */
+    fun questCounts(player: Player): List<Int> {
         val legacy = !QuestBrackets.applies(player)
         var have = 0
         var total = 0
@@ -298,11 +304,7 @@ object QuestTab {
                 if (legacy || QuestBrackets.chosenOption(player, b) != null) stories++
             }
         }
-        return listOf(
-            "Your bracket: <col=ffffff>${bracketLabel(player)}</col>",
-            "Unlocked: <col=ffffff>$have/$total</col>",
-            "Storylines: <col=ffffff>$stories/$storyTotal</col>",
-        )
+        return listOf(have, total, stories, storyTotal)
     }
 
     private fun drawQuests(player: Player) {
@@ -509,28 +511,76 @@ object QuestTab {
         if (closest.isEmpty()) N108Ui.text(player, p, TP.EMPTY, "Every Deadman Task is done!")
     }
 
-    // ================================================================== 4 Drops & Collection Log
+    // ================================================================== 4 Character Summary (was Drops & Collection Log)
 
-    private fun drawDrops(player: Player) {
-        val p = Tab.DROPS.panel
-        val total = runCatching { CollectionLogPages.allItems(player).size }.getOrDefault(0)
-        val got = runCatching { CollectionLog.totalObtained(player) }.getOrDefault(0)
-        N108Ui.text(player, p, LP.LOG_SUB, "Obtained <col=ffffff>$got</col> / $total")
-        N108Ui.pos(player, p, LP.LOG_FILL, if (total == 0) -120 else 120 * got / total - 120, 0)
-        val fresh = CollectionLog.recent(player)
-        val tips = ArrayList<Pair<Int, String>>()
-        for (k in 0 until 5) {
-            val base = LP.slot(k)
-            val entry = fresh.getOrNull(k)
-            N108Ui.hidden(player, p, base + 1, entry == null)
-            N108Ui.hidden(player, p, base + 2, entry == null)
-            if (entry == null) continue
-            N108Ui.item(player, p, base + 1, entry.item)
-            N108Ui.text(player, p, base + 2, "KC ${N108Ui.number(entry.kc)}")
-            val source = DropSources.byKey(player, entry.source)?.name
-            tips += N108Ui.hash(p, base + 1) to listOfNotNull(DropSources.itemName(player.world, entry.item), source, "KC ${N108Ui.number(entry.kc)}").joinToString(" - ")
+    /** The Summary boxes that are buttons: Quest List, Drop Viewer, Deadman Tasks, Collection Log. */
+    val SUMMARY_BUTTONS = listOf(SUM.QUESTS, SUM.DROPS, SUM.TASKS, SUM.LOG)
+
+    /** OSRS 'Time Played' of the Character Summary tab: "59 days, 8 hours", under a day "8 hours, 12 mins". */
+    fun timePlayed(ticks: Int): String {
+        val minutes = ticks.toLong() * 600 / 60_000
+        val days = minutes / 1440
+        val hours = minutes % 1440 / 60
+        val mins = minutes % 60
+        fun n(v: Long, unit: String) = "$v $unit${if (v == 1L) "" else "s"}"
+        return if (days > 0) "${n(days, "day")}, ${n(hours, "hour")}" else "${n(hours, "hour")}, ${n(mins, "min")}"
+    }
+
+    /** The values of the Summary boxes in box order (null = no value): what [drawSummary] shows. */
+    fun summaryValues(player: Player): List<String?> {
+        val skills = player.skills
+        val total = (0 until skills.maxSkills).sumOf { skills.getMaxLevel(it) }
+        val quests = questCounts(player)
+        var tasksDone = 0
+        var tasksTotal = 0
+        runCatching {
+            DeadmanTasks.Tier.values().forEach { tier ->
+                tasksTotal += DeadmanTasks.tierTasks(tier).size
+                tasksDone += DeadmanTasks.tierDone(player, tier)
+            }
         }
-        if (tips.isNotEmpty()) N108Ui.tooltips(player, tips)
+        val logTotal = runCatching { CollectionLogPages.allItems(player).size }.getOrDefault(0)
+        val logGot = runCatching { CollectionLog.totalObtained(player) }.getOrDefault(0)
+        val online = if (player.timers.exists(gg.rsmod.game.model.timer.TIME_ONLINE)) player.timers[gg.rsmod.game.model.timer.TIME_ONLINE] else 0
+        return listOf(
+            player.combatLevel.toString(),
+            total.toString(),
+            String.format(java.util.Locale.US, "%,d", skills.calculateTotalXp.toLong()),
+            "${quests[0]}/${quests[1]}",
+            null,
+            "$tasksDone/$tasksTotal",
+            "$logGot/$logTotal",
+            timePlayed(online),
+        )
+    }
+
+    private fun drawSummary(player: Player) {
+        val p = Tab.DROPS.panel
+        val world = player.world
+        val values = summaryValues(player)
+        N108Ui.text(player, p, SUM.NAME, player.username)
+        for (box in 0 until SUM.BOXES) {
+            val value = values[box] ?: continue
+            val title = SUM.id(box, SUM.K_TITLE)
+            val icon = SUM.id(box, SUM.K_ICON)
+            when (box) {
+                SUM.XP -> {
+                    // OSRS create_thin with an icon: icon + 4 px + 'Total XP: value' centred as one group.
+                    val x = SUM.thinIconX(N108Ui.p11(world, "Total XP: $value"))
+                    N108Ui.pos(player, p, icon, x, SUM.thinIconY(box))
+                    N108Ui.pos(player, p, title, x + 22, SUM.Y[box] + 2)
+                    N108Ui.text(player, p, title, "Total XP: <col=0dc10d>$value</col>")
+                }
+                SUM.TIME -> N108Ui.text(player, p, title, "Time Played: <col=0dc10d>$value</col>")
+                else -> {
+                    // OSRS create_thick: the icon and the value centred as one group under the title.
+                    val x = SUM.iconX(box, N108Ui.p11(world, value))
+                    N108Ui.pos(player, p, icon, x, SUM.iconY(box))
+                    N108Ui.pos(player, p, SUM.id(box, SUM.K_VALUE), x + 22, SUM.valueY(box))
+                    N108Ui.text(player, p, SUM.id(box, SUM.K_VALUE), value)
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Deadman Info window (N274, 1175)
