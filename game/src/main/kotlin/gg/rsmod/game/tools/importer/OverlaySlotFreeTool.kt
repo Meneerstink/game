@@ -24,6 +24,10 @@ object OverlaySlotFreeTool {
         val out = area.copyOf()
         var p = 0
         fun g1() = out[p++].toInt() and 0xFF
+        // The floor list names every overlay the area's tiles use: a map without [from] in it has nothing to move (and is not walked).
+        val underlays = area[0].toInt() and 0xFF
+        val listed = area[1 + underlays].toInt() and 0xFF
+        if ((0 until listed).none { (area[2 + underlays + it].toInt() and 0xFF) == from }) return out
         fun overlay() {
             if (g1() == from) out[p - 1] = to.toByte()
         }
@@ -98,8 +102,14 @@ object OverlaySlotFreeTool {
             val worldMap = library.index(FeroxWorldMapTool.WORLD_MAP_INDEX)
             worldMap.archives().forEach { a ->
                 val area = worldMap.archive(a.id)?.file("area") ?: return@forEach
-                val data = area.data!!
-                val patched = remapWorldMap(data, from + 1, to + 1)
+                // Read like WorldMapSquareTool does (library.data): the file object of a group that was rewritten earlier can hold stale bytes.
+                val data = library.data(FeroxWorldMapTool.WORLD_MAP_INDEX, a.id, area.id) ?: return@forEach
+                val patched = try {
+                    remapWorldMap(data, from + 1, to + 1)
+                } catch (e: RuntimeException) {
+                    System.getProperty("overlay.dump")?.let { java.io.File(it, "area-${a.id}.bin").writeBytes(data) }
+                    throw IllegalStateException("world map group ${a.id} lists overlay $from but its area file (${data.size} bytes) does not parse", e)
+                }
                 if (patched.contentEquals(data)) return@forEach
                 println("WORLD_MAP group ${a.id}: ${data.indices.count { data[it] != patched[it] }} value(s) overlay $from -> $to")
                 mutations += CacheMutation(FeroxWorldMapTool.WORLD_MAP_INDEX, a.id, area.id, patched, "world map group ${a.id}: overlay $from -> $to", CacheItemProbeTool.sha1(data))
