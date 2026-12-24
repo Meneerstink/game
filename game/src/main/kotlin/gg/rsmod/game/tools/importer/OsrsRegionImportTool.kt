@@ -125,6 +125,11 @@ object OsrsRegionImportTool {
          * underlays of 'toa-map-floors' (one of them is exactly OSRS 123 b8b098).
          */
         val underlayCandidates: Set<Int>? = null,
+        /**
+         * SPELER-20261224-35: OSRS underlay definition -> rev-667 underlay definition, chosen by hand (wins over the nearest colour).
+         * For floors where the nearest rev-667 colour carries the wrong TEXTURE (Ungael: snow landed on rock 408 and grass 495).
+         */
+        val underlayOverrides: Map<Int, Int> = emptyMap(),
         /** CLUE uses the owner-pinned cache 2686, whose maps need no XTEA keys. */
         val sourceCache: String = FeroxImportTool.MODERN_CACHE,
         val sourceKeys: String = FeroxImportTool.MODERN_KEYS,
@@ -569,6 +574,15 @@ object OsrsRegionImportTool {
             "boss-vorkath-floor" to Batch(listOf(9023), emptyList(), "Ungael on textured snow underlays", clearTileFlags = 0x8,
                 dropHiddenOverlays = true, retileTargets = true, underlayCandidates = setOf(8, 45, 57, 110),
                 overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
+            // Third pass (SPELER-20261224-35, owner 24-12 'bij vorkath de ondergrond waar vorkath op staat flikkert visueel'): the second
+            // pass put the ring around Vorkath on rock (local 8, texture 408) and its fill on a grass texture (local 45, texture 495) next
+            // to snow 57 (texture 494): three textures in hard-edged squares. OSRS has plain snow colours there (15 828b9f, 57 eeeeee,
+            // 58 d1d6e7) that blend. All three go onto the rev-667 SNOW texture 407 (58 dcdcf0 and the bluer 15 c8c8e6), so only the
+            // colour changes and the client blends it; the grey cliff 110 stays.
+            "boss-vorkath-snow" to Batch(listOf(9023), emptyList(), "Ungael on one snow texture", clearTileFlags = 0x8,
+                dropHiddenOverlays = true, retileTargets = true, underlayCandidates = setOf(15, 58, 110),
+                underlayOverrides = mapOf(15 to 15, 58 to 15, 57 to 58),
+                overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
             // Cerberus' Lair: 23105 = the fire wall, 26567-26569 = its cave entrances in the Taverley dungeon.
             "boss-cerberus" to Batch(listOf(4883, 5139, 5140, 5395), listOf(23105, 26567, 26568, 26569), "Cerberus' Lair", clearTileFlags = 0x8,
                 dropHiddenOverlays = true, overlayOverrides = mapOf(36 to 51, 18 to 18, 127 to 128)),
@@ -683,6 +697,10 @@ object OsrsRegionImportTool {
                 /** New plain underlays (local id -> rgb) written by this batch ([Batch.newUnderlaySlots]); OSRS tile value -> local id. */
                 val newUnderlays = LinkedHashMap<Int, Int>()
                 val forcedUnderlay = HashMap<Int, Int>()
+                batch.underlayOverrides.forEach { (osrs, local) ->
+                    check(local in localUnderlays) { "underlay override $osrs -> $local: rev-667 underlay $local missing" }
+                    forcedUnderlay[osrs + 1] = local
+                }
                 fun mapUnderlay(tileValue: Int): Int =
                     underlayMap.getOrPut(tileValue) {
                         forcedUnderlay[tileValue]?.let { return@getOrPut it + 1 }
