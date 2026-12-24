@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
-import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool
 import gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
@@ -105,11 +104,15 @@ object AttunedSigilsUi {
         wrapped: (String) -> Int,
     ): Int = text.split("<br>").sumOf { if (it.isEmpty()) 1 else wrapped(it) }
 
-    /** The frame height the window may grow to: the game frame minus 8 (OSRS applysize), 800 at most. */
-    fun parentHeight(player: Player): Int {
-        if (!player.interfaces.displayMode.isResizable()) return FIXED_PARENT_H
-        return (player as? Client)?.clientHeight?.takeIf { it > FIXED_PARENT_H } ?: FIXED_PARENT_H
-    }
+    /**
+     * The height of the box the window opens in (OSRS applysize: the parent's height, the window may be that minus 8).
+     * SIGILS-VENSTER-AFGESNEDEN-2412 (owner 24-12, photo: the title cut off at the top and the slot texts behind the chatbox in the
+     * resizable client): our main screen box is 512 x 334 in BOTH game frames (548:9 and 746:12 centred), it does not grow with
+     * the client window like OSRS toplevel_osrs_stretch, so the client's height is not the parent's height. A window taller than
+     * the box was clipped at both ends; now it stays 326 high and the two lists scroll (OSRS in the fixed frame).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun parentHeight(player: Player): Int = FIXED_PARENT_H
 
     /** The OSRS sizes: deadman_sigils_draw + buildoffer + buildslot + applysize. */
     fun layout(
