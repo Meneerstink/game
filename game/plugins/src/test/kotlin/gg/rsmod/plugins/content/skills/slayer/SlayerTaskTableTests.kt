@@ -30,6 +30,15 @@ class SlayerTaskTableTests {
         assertTrue(slayerData.getAssignmentsForMaster(SlayerMaster.CHAELDAR).size > 20)
     }
 
+    @Test fun `Sumona hands out the Nieve table with cave kraken, metal dragons and the boss category`() {
+        val sumona = slayerData.getAssignmentsForMaster(SlayerMaster.SUMONA)
+        assertEquals(100..120, sumona.single { it.assignment == SlayerAssignment.CAVE_KRAKEN }.amount)
+        assertEquals(30..40, sumona.single { it.assignment == SlayerAssignment.METAL_DRAGONS }.amount)
+        assertTrue(sumona.any { it.assignment == SlayerAssignment.SMOKE_DEVILS })
+        assertTrue(sumona.any { it.assignment == SlayerAssignment.BOSS })
+        assertTrue(SlayerMaster.SUMONA in SlayerTaskTable.BOSS_MASTERS)
+    }
+
     @Test fun `a bulk definition and exact alternatives count without assigning an unrelated dragon`() {
         fun npc(name: String) = mockk<Npc>().also {
             every { it.id } returns 1

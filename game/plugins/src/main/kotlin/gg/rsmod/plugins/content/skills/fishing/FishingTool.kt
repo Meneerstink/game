@@ -37,7 +37,8 @@ enum class FishingTool(
         animation = Anims.FISH_BIG_FISHING_NET,
         baitId = null,
         option = "net",
-        fish = listOf(Fish.MACKEREL, Fish.COD, Fish.BASS, Fish.CASKET, Fish.OYSTER, Fish.SEAWEED, Fish.LEATHER_GLOVES, Fish.LEATHER_BOOTS),
+        // Mod Ash (Wiki Big fishing net): 9 separate rolls in this order, mackerel twice; every hit is caught.
+        fish = listOf(Fish.LEATHER_BOOTS, Fish.SEAWEED, Fish.LEATHER_GLOVES, Fish.MACKEREL, Fish.MACKEREL, Fish.OYSTER, Fish.CASKET, Fish.COD, Fish.BASS),
         identifier = "Big fishing net",
     ),
     FISHING_ROD_SEA(
@@ -45,7 +46,7 @@ enum class FishingTool(
         animation = Anims.FISH_FISHING_ROD,
         baitId = listOf(Items.FISHING_BAIT),
         option = "bait",
-        fish = listOf(Fish.SARDINE, Fish.HERRING),
+        fish = listOf(Fish.HERRING, Fish.SARDINE),
         identifier = "Fishing rod",
     ),
     FISHING_ROD_RIVER(
@@ -69,10 +70,36 @@ enum class FishingTool(
         animation = Anims.FISH_FISHING_ROD,
         baitId = listOf(Items.FISHING_BAIT),
         option = "bait",
-        fish = listOf(Fish.SLIMY_EEL, Fish.FROG_SPAWN),
+        fish = listOf(Fish.CAVE_EEL, Fish.SLIMY_EEL), // Wiki Fishing spot (frog spawn, eels): Bait = slimy eel 28, cave eel 38
         identifier = "Fishing rod",
     ),
 
+    /** Wiki Frog spawn: the net in the Lumbridge Swamp Caves / Dorgesh-Kaan South Dungeon, 33 Fishing, swamp weed as by-catch. */
+    SWAMP_NET(
+        id = Items.SMALL_FISHING_NET,
+        animation = Anims.FISH_SMALL_FISHING_NET,
+        baitId = null,
+        option = "net",
+        fish = listOf(Fish.FROG_SPAWN, Fish.SWAMP_WEED),
+        identifier = "Small fishing net",
+    ),
+    /** Wiki Barbarian Training: after Otto's lesson the harpoon spots can be fished without a harpoon. */
+    BAREHAND(
+        id = null,
+        animation = Anims.FISH_HARPOON,
+        baitId = null,
+        option = "harpoon",
+        fish = listOf(Fish.BAREHAND_SWORDFISH, Fish.BAREHAND_TUNA),
+        identifier = "Harpoon",
+    ),
+    BAREHAND_SHARK(
+        id = null,
+        animation = Anims.FISH_HARPOON,
+        baitId = null,
+        option = "harpoon",
+        fish = listOf(Fish.BAREHAND_SHARK),
+        identifier = "Harpoon",
+    ),
     MORTMYRE_ROD(
         id = Items.FISHING_ROD,
         animation = Anims.FISH_FISHING_ROD,
@@ -96,7 +123,7 @@ enum class FishingTool(
         animation = Anims.FISH_SMALL_FISHING_NET,
         baitId = null,
         option = "net",
-        fish = listOf(Fish.KARAMBWANJI),
+        fish = listOf(Fish.KARAMBWANJI, Fish.SHRIMP),
         identifier = "Small fishing net",
     ),
 
@@ -117,20 +144,29 @@ enum class FishingTool(
         fish = listOf(Fish.LOBSTER),
         identifier = "Lobster pot",
     ),
+    /** Wiki Raw dark crab: 85 Fishing, lobster pot + dark fishing bait, only in the Wilderness. */
+    DARK_CRAB_POT(
+        id = Items.LOBSTER_POT,
+        animation = Anims.FISH_LOBSTER_POT,
+        baitId = listOf(Items.DARK_FISHING_BAIT),
+        option = "cage",
+        fish = listOf(Fish.DARK_CRAB),
+        identifier = "Lobster pot",
+    ),
     HARPOON_NON_SHARK(
         id = Items.HARPOON,
         animation = Anims.FISH_HARPOON,
         baitId = null,
         option = "harpoon",
-        fish = listOf(Fish.TUNA, Fish.SWORDFISH),
+        fish = listOf(Fish.SWORDFISH, Fish.TUNA),
         identifier = "Harpoon",
     ),
     BARBARIAN_ROD(
         id = Items.BARBARIAN_ROD,
         animation = Anims.FISH_FISHING_ROD,
-        baitId = listOf(Items.FEATHER, Items.FISHING_BAIT, Items.FISH_OFFCUTS, Items.ROE, Items.CAVIAR),
+        baitId = listOf(Items.FISH_OFFCUTS, Items.FISHING_BAIT, Items.FEATHER, Items.ROE, Items.CAVIAR),
         option = "Use-rod",
-        fish = listOf(Fish.LEAPING_TROUT, Fish.LEAPING_SALMON, Fish.LEAPING_STURGEON),
+        fish = listOf(Fish.LEAPING_STURGEON, Fish.LEAPING_SALMON, Fish.LEAPING_TROUT),
         identifier = "Barbarian rod",
     ),
 
@@ -139,7 +175,7 @@ enum class FishingTool(
         animation = Anims.FISH_HARPOON,
         baitId = null,
         option = "harpoon",
-        fish = listOf(Fish.TUNA, Fish.SWORDFISH),
+        fish = listOf(Fish.SWORDFISH, Fish.TUNA),
         identifier = "Barb Tail Harpoon",
     ),
 
@@ -155,7 +191,7 @@ enum class FishingTool(
     KARAMBWAN_VESSEL(
         id = Items.KARAMBWAN_VESSEL,
         animation = Anims.FISH_KARAMBWAN_VESSEL,
-        baitId = null,
+        baitId = listOf(Items.RAW_KARAMBWANJI), // Wiki Raw karambwan: every catch uses one raw karambwanji
         option = "fish",
         fish = listOf(Fish.RAW_KARAMBWAN),
         identifier = "Fish",

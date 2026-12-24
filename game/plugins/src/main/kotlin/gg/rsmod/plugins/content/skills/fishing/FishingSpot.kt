@@ -11,6 +11,31 @@ enum class FishingSpot(
         objectIds = listOf(Npcs.FISHING_SPOT_CRAYFISH_CAGE, Npcs.FISHING_SPOT_7863),
         tools = listOf(FishingTool.CRAYFISH_CAGE),
     ),
+    /** Holy Lake north of Tai Bwo Wannai (Wiki Raw karambwanji): Net only, karambwanji with shrimps as by-catch. */
+    KARAMBWANJI(
+        objectIds = listOf(Npcs.FISHING_SPOT_1174),
+        tools = listOf(FishingTool.KBWANJI_NET),
+    ),
+    /** Wiki Fishing spot (Tutorial Island): shrimps with the net (it was bound to the level 62 monkfish net). */
+    TUTORIAL_ISLAND(
+        objectIds = listOf(Npcs.FISHING_SPOT_952),
+        tools = listOf(FishingTool.SMALL_FISHING_NET),
+    ),
+    /** Lumbridge Swamp Caves + Dorgesh-Kaan South Dungeon: Net = frog spawn, Bait = slimy / cave eel. */
+    SWAMP_CAVES(
+        objectIds = listOf(Npcs.FISHING_SPOT_5749, Npcs.FISHING_SPOT_2068),
+        tools = listOf(FishingTool.SWAMP_NET, FishingTool.LUMBDSWAMP_ROD),
+    ),
+    /** The three 667 spots on the east coast of the Wilderness stand on the OSRS dark crab tiles: Cage = dark crab. */
+    DARK_CRAB(
+        objectIds = listOf(Npcs.FISHING_SPOT_3804),
+        tools = listOf(FishingTool.DARK_CRAB_POT),
+    ),
+    /** Lava eel (oily rod + bait, 53): Lava Maze and Taverley Dungeon. */
+    LAVA_EEL(
+        objectIds = listOf(Npcs.FISHING_SPOT_800),
+        tools = listOf(FishingTool.OILY_FISHING_ROD),
+    ),
     NET_AND_BAIT(
         objectIds = listOf(
             Npcs.FISHING_SPOT_NET_BAIT,
@@ -26,18 +51,12 @@ enum class FishingSpot(
             Npcs.FISHING_SPOT_FROGSPAWN,
             Npcs.FISHING_SPOT_327,
             Npcs.FISHING_SPOT_330,
-            Npcs.FISHING_SPOT_800,
             Npcs.FISHING_SPOT_1331,
             Npcs.FISHING_SPOT_2067,
-            Npcs.FISHING_SPOT_2068,
             Npcs.FISHING_SPOT_2724,
             Npcs.FISHING_SPOT_4908,
             Npcs.FISHING_SPOT_5748,
-            Npcs.FISHING_SPOT_5749,
             Npcs.FISHING_SPOT_7045,
-            Npcs.FISHING_SPOT_1174,
-            Npcs.FISHING_SPOT_1236,
-            Npcs.FISHING_SPOT_1237,
             Npcs.FISHING_SPOT_7636,
         ),
         tools = listOf(FishingTool.SMALL_FISHING_NET, FishingTool.FISHING_ROD_SEA),
@@ -87,7 +106,6 @@ enum class FishingSpot(
             Npcs.FISHING_SPOT_333,
             Npcs.FISHING_SPOT_1332,
             Npcs.FISHING_SPOT_1399,
-            Npcs.FISHING_SPOT_3804,
             Npcs.FISHING_SPOT_5470,
             Npcs.FISHING_SPOT_6996,
             Npcs.FISHING_SPOT_7046,
@@ -100,7 +118,7 @@ enum class FishingSpot(
         tools = listOf(FishingTool.FISHING_ROD_CAVEFISH),
     ),
     SMALL_FISHING_NET_MONKFISH(
-        objectIds = listOf(Npcs.FISHING_SPOT_952, Npcs.FISHING_SPOT_3848),
+        objectIds = listOf(Npcs.FISHING_SPOT_3848),
         tools = listOf(FishingTool.MONKFISH_NET),
     ),
     HAPOON_FISHING(
@@ -112,14 +130,13 @@ enum class FishingSpot(
             Npcs.FISHING_SPOT_1176,
             Npcs.FISHING_SPOT_1177,
             Npcs.FISHING_SPOT_1178,
-            Npcs.FISHING_SPOT_2859,
             Npcs.FISHING_SPOT_13274,
             Npcs.FISHING_SPOT_13275,
         ),
         tools = listOf(FishingTool.KARAMBWAN_VESSEL),
     ),
     MORTMYRE_ROD(
-        objectIds = listOf(Npcs.FISHING_SPOT_1238),
+        objectIds = listOf(Npcs.FISHING_SPOT_1238, Npcs.FISHING_SPOT_1236, Npcs.FISHING_SPOT_1237), // all 17 Mort Myre spots: Bait = slimy eel
         tools = listOf(FishingTool.MORTMYRE_ROD),
     ),
     BARBARIAN_ROD(

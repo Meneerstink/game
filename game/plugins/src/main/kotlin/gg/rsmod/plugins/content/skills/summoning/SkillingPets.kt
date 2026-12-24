@@ -99,6 +99,8 @@ object SkillingPets {
             Fish.OYSTER to 1_147_827, Fish.SEAWEED to 1_147_827, Fish.LEATHER_GLOVES to 1_147_827, Fish.LEATHER_BOOTS to 1_147_827,
             // ADAPTED: crayfish (cage, small fish) as shrimps; slimy / lava eels as cave eels.
             Fish.CRAYFISH to 870_330, Fish.SLIMY_EEL to 257_770, Fish.LAVA_EEL to 257_770,
+            // Wiki Heron: dark crab 149,434; bare-handed = the same fish.
+            Fish.DARK_CRAB to 149_434, Fish.BAREHAND_TUNA to 257_770, Fish.BAREHAND_SWORDFISH to 257_770, Fish.BAREHAND_SHARK to 82_243,
         )
 
     // ---- Rocky (Thieving): "Rocky#Drop rates".

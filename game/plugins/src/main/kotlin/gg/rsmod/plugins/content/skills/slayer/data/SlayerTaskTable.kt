@@ -36,6 +36,9 @@ object SlayerTaskTable {
         } }
     }
 
+    /** Wiki "Like a Boss": Konar, Duradel, Nieve (our Sumona) and Krystilia assign bosses. */
+    val BOSS_MASTERS = listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL, SlayerMaster.SUMONA)
+
     fun forName(name: String): List<Assignment> = tables[name.uppercase()].orEmpty()
 
     private val bossCategory by lazy { Assignment(SlayerAssignment.BOSS, 3..35, weight = 12.0,
@@ -46,9 +49,11 @@ object SlayerTaskTable {
     fun forMaster(master: SlayerMaster): List<Assignment>? {
         val base = when (master) {
             SlayerMaster.KURADAL, SlayerMaster.LAPALOK -> tables["DURADEL"]
+            // Sumona (combat 85, between Chaeldar and Duradel) is our Nieve: she had no table and so never gave a task.
+            SlayerMaster.SUMONA -> tables["NIEVE"]
             else -> tables[master.name]
         } ?: return null
-        return if (master in listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL)) base + bossCategory else base
+        return if (master in BOSS_MASTERS) base + bossCategory else base
     }
 
     fun eligible(player: Player, master: SlayerMaster): List<Assignment> =

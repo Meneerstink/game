@@ -8,6 +8,7 @@ package gg.rsmod.plugins.content.skills.fishing
  * the whole server down at boot with "Npc is already bound to a plugin".
  */
 val boundSpotOptions = mutableSetOf<Pair<Int, String>>()
+val boundSpotTools = mutableSetOf<Pair<Int, Int>>()
 
 FishingSpot.values().forEach { spot ->
     spot.objectIds.forEach { spotId ->
@@ -25,6 +26,14 @@ FishingSpot.values().forEach { spot ->
             if (!boundSpotOptions.add(spotId to tool.option.lowercase())) {
                 return@forEach
             }
+            // Point 52: using the tool itself on the spot fishes too (OpenRune scripts/Fishing.kt).
+            val toolId = tool.id
+            if (toolId != null && boundSpotTools.add(spotId to toolId)) {
+                on_item_on_npc(item = toolId, npc = spotId) {
+                    val fishingSpot = player.getInteractingNpc()
+                    player.queue { Fishing.fish(this, fishingSpot, tool) }
+                }
+            }
             on_npc_option(spotId, tool.option) {
                 val fishingSpot = player.getInteractingNpc()
                 player.queue {
@@ -41,4 +50,26 @@ FishingSpot.values().forEach { spot ->
             }
         }
     }
+}
+
+/*
+ * Point 50: the spots move (FishingSpotRotation). A player fishing at a spot that left simply stops: Fishing.canFish
+ * checks every round that the spot is still next to them.
+ */
+val SPOT_MOVE_TIMER = gg.rsmod.game.model.timer.TimerKey()
+val allSpotIds = FishingSpot.values().flatMap { it.objectIds }.toSet()
+
+on_global_npc_spawn {
+    if (npc.id in allSpotIds && FishingSpotRotation.areaOf(npc.tile) != null) {
+        npc.timers[SPOT_MOVE_TIMER] = FishingSpotRotation.delay()
+    }
+}
+
+on_timer(SPOT_MOVE_TIMER) {
+    val spot = npc
+    val next = FishingSpotRotation.next(spot.tile) { tile -> world.npcs.any { it.tile == tile && it.id in allSpotIds } }
+    if (next != null) {
+        spot.teleportNpc(next)
+    }
+    spot.timers[SPOT_MOVE_TIMER] = FishingSpotRotation.delay()
 }

@@ -271,4 +271,23 @@ class KourendMonstersTests {
         assertEquals(setOf(15484, 15485), LizardmanShamans.CAVES.toSet())
         assertEquals(SlayerAssignment.LIZARDMEN, repo.allNpcCombatDefs().getValue(15484).slayerAssignment)
     }
+
+    /** Lijst 24-12 punt 1: the animals, monsters and bankers above ground stand on their OSRS tile as the npc the cache already has. */
+    @Test
+    fun `the surface npcs are real npcs of the same name and no two share a tile`() {
+        val file = File(System.getProperty("rsps.data") ?: "../../data", "cfg/npcs/kourend-surface-spawns.json")
+        val rows: List<com.google.gson.JsonObject> =
+            file.reader().use { reader -> com.google.gson.Gson().fromJson(reader, com.google.gson.JsonArray::class.java).map { row -> row.asJsonObject } }
+        assertTrue(rows.size > 700, "rows ${rows.size}")
+        val defs = WildernessBossTestSupport.definitions
+        for (row in rows) {
+            val id = row["id"].asInt
+            val def = assertNotNull(defs.getNullable(NpcDef::class.java, id), "npc $id is not in the cache")
+            assertTrue(def.name.equals(row["name"].asString, ignoreCase = true), "npc $id is '${def.name}', not '${row["name"].asString}'")
+            assertTrue(row["x"].asInt in 1088..1855 && row["z"].asInt in 3392..4031, "npc $id at ${row["x"]},${row["z"]} is outside Kourend")
+        }
+        assertEquals(rows.size, rows.map { row -> Triple(row["x"].asInt, row["z"].asInt, row["height"].asInt) }.toSet().size, "two npcs on one tile")
+        assertTrue(rows.filter { row -> row["name"].asString == "Banker" }.all { row -> row["walk"].asInt == 0 }, "a banker walks away from the booth")
+        assertNotNull(Class.forName("gg.rsmod.plugins.content.areas.kourend.Kourend_surface_spawns_plugin", true, loader))
+    }
 }

@@ -1417,6 +1417,22 @@ object OsrsItemImportTool {
             // (stab sword) with 60 Attack to wield and 61 Fishing to use; the two necklaces need 70 Prayer.
             // The key of the Grubby Chest in the Forthos Dungeon and the two egg sacs that recolour Sraracha.
             "kourend-grubby" to listOf(Spec(23499, noted = true), Spec(25844), Spec(25846)),
+            // FISHING-CONTROLE-2412 points 26 + 29 (owner 24-12 'alle fishing moet t volledig doen'): raw / cooked / burnt anglerfish and
+            // sandworms (Port Piscarilius, 82 Fishing) and the sacred eel (Zul-Andra, 87 Fishing). Plain inventory items, no worn model.
+            "fishing-2412" to listOf(Spec(13439, noted = true), Spec(13441, noted = true), Spec(13443, noted = true), Spec(13431), Spec(13339),
+                // points 28, 14/15, 53, 55, 56: infernal eel (Mor Ul Rek, 80 Fishing); crystal harpoon + inactive (70 Attack, 71 Fishing)
+                // and infernal harpoon + uncharged (60 Attack, 75 Fishing), both the Dragon harpoon class (see kourend-grubby); the
+                // angler outfit (Fishing Trawler); fish barrel + open form and spirit flakes (Tempoross).
+                Spec(21293),
+                Spec(23762, rev667Params = mapOf(644 to 1381, 686 to 5, 687 to 1, 749 to 0, 750 to 70, 770 to 10, 771 to 71), weaponType = 5, attackAudio = 2500),
+                Spec(23764, rev667Params = mapOf(644 to 1381, 686 to 5, 687 to 1, 749 to 0, 750 to 70, 770 to 10, 771 to 71), weaponType = 5, attackAudio = 2500),
+                Spec(21031, rev667Params = mapOf(644 to 1381, 686 to 5, 687 to 1, 749 to 0, 750 to 60, 770 to 10, 771 to 75), weaponType = 5, attackAudio = 2500),
+                Spec(21033, rev667Params = mapOf(644 to 1381, 686 to 5, 687 to 1, 749 to 0, 750 to 60, 770 to 10, 771 to 75), weaponType = 5, attackAudio = 2500),
+                Spec(13258), Spec(13259), Spec(13260), Spec(13261),
+                Spec(25582), Spec(25584), Spec(25588),
+                // LIJST 24-12 punt 7: slayerguide icon of the Slayer unlock 'Reptile Got Ripped' (dbrow 6423; 667 has no item of that look).
+                Spec(3260),
+            ),
             "kourend-items" to
                 listOf(
                     Spec(22780, noted = true), // Wyrm bones
