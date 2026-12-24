@@ -42,6 +42,8 @@ class DonorBossDropsTests {
             "dusk" to Boss(7851, 450, 6, listOf(200, 140, 100, 140, 140), mapOf(
                 Items.GRANITE_MAUL to 1.0 / 125, osrs(21736) to 1.0 / 250, osrs(21730) to 1.0 / 500, Items.RUNE_PICKAXE to 24.0 / 284,
                 osrs(21745) to 1.0 / 5000), script = "guardians.Guardians_plugin"),
+            "abyssal sire" to Boss(5886, 425, 6, listOf(180, 136, 250, 200, 1), mapOf(
+                osrs(13273) to 1.0 / 100, Items.CLUE_SCROLL_ELITE to 1.0 / 180, Items.CHILLI_POTATO to 7.0 / 139), script = "sire.Abyssal_sire_plugin"),
             "demonic gorilla" to Boss(7144, 380, 5, listOf(205, 195, 200, 195, 195), mapOf(
                 Items.ZENYTE_SHARD to 1.0 / 300, Items.BALLISTA_LIMBS to 1.0 / 500, Items.LIGHT_FRAME to 1.0 / 750, Items.HEAVY_FRAME to 1.0 / 1500,
                 Items.MONKEY_TAIL to 1.0 / 1500, Items.RUNE_PLATELEGS to 35.0 / 500, Items.GRIMY_KWUARM_NOTED to 18.0 / 500 * 40 / 128,

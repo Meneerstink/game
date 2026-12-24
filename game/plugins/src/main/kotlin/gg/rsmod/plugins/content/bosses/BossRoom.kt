@@ -42,7 +42,7 @@ class BossRoom(
                 rest(world)
                 return
             }
-            if (inside.none { it === running.player }) running.player = inside.first()
+            if (running.handsOver && inside.none { it === running.player }) running.player = inside.first()
             running.cycle()
             return
         }
