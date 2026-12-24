@@ -45,7 +45,7 @@ import kotlin.math.pow
 object DropSources {
     enum class Group(val title: String) { FAVOURITES("Favourites"), DEADMAN("Deadman"), BOSSES("Bosses"), MONSTERS("Monsters"), CLUES("Clues") }
 
-    enum class Kind { NPC, BREACH, CHEST, GUARDIAN, BARROWS, JAD, TOA, COX, CLUE, MIMIC, IMPLING_JAR, GRUBBY }
+    enum class Kind { NPC, BREACH, CHEST, GUARDIAN, BARROWS, JAD, TOA, COX, CLUE, MIMIC, IMPLING_JAR, GRUBBY, KEY_CHEST }
 
     class Source(
         val key: String,
@@ -97,6 +97,7 @@ object DropSources {
             "vorkath",
             "cerberus", "abyssal sire",
             "kraken", "thermonuclear smoke devil", "dusk",
+            "obor", "bryophyta",
         )
 
     @Volatile private var built: List<Source>? = null
@@ -176,6 +177,11 @@ object DropSources {
             out += Source("npc:$maledictus", npcName(world, maledictus), maledictus, intArrayOf(maledictus), npcLevel(world, maledictus), Group.BOSSES, Kind.NPC, Npcs.REVENANT_DRAGON_OSRS)
         }
         out += Source(GrubbyChest.KEY, "Grubby Chest", -1, intArrayOf(), 0, Group.MONSTERS, Kind.GRUBBY, modelItem = KourendItems.GRUBBY_KEY)
+        // The chests of Obor and Bryophyta: with the monsters, so the giants keep the only boss page.
+        for (lair in gg.rsmod.plugins.content.bosses.giants.GiantLairs.ALL) {
+            val key = lair.keyItem ?: continue
+            out += Source(lair.chestKey, lair.chestName, -1, intArrayOf(), 0, Group.MONSTERS, Kind.KEY_CHEST, modelItem = key)
+        }
         out += Source("chest", "Deadman's Chest", -1, intArrayOf(), 0, Group.DEADMAN, Kind.CHEST)
         if (guardian > 0) out += Source("guardian", npcName(world, guardian).ifBlank { "Zemouregal" }, guardian, intArrayOf(guardian), npcLevel(world, guardian), Group.DEADMAN, Kind.GUARDIAN)
         BreachMonsters.ROSTER.filter { !it.summon }.forEach { m ->
@@ -275,6 +281,7 @@ object DropSources {
                 checkNotNull(gg.rsmod.plugins.content.skills.hunter.ImplingData.byJar(source.modelItem)))
             Kind.COX -> coxView(world)
             Kind.GRUBBY -> grubbyView(world)
+            Kind.KEY_CHEST -> keyChestView(player, source)
         }
     }
 
@@ -562,6 +569,18 @@ object DropSources {
     // ---- Barrows chest: all six brothers, the highest reward potential (1012), seven rolls
 
     /** One key: two food rolls, a potion roll and a main roll, with the two egg sacs beside them ([GrubbyChest.roll]). */
+    /** A chest that rolls a registered table of its key (Obor, Bryophyta). */
+    private fun keyChestView(player: Player, source: Source): View {
+        val world = player.world
+        val lines = ArrayList<Line>()
+        val tables = DropTableFactory.tables(player, source.modelItem, gg.rsmod.plugins.content.drops.DropTableType.CHEST) ?: emptyList()
+        for (table in tables) {
+            val chances = DropTableFactory.lineChances(table, 1.0)
+            walk(world, table, chances, chances, 1.0, 1.0, "t:${table.name}", lines)
+        }
+        return View(emptyList(), sorted(world, merge(lines)))
+    }
+
     private fun grubbyView(world: World): View {
         val lines = ArrayList<Line>()
         fun table(prefix: String, table: List<GrubbyChest.Line>, rolls: Int) {

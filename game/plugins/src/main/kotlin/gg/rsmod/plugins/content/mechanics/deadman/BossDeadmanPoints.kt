@@ -45,6 +45,8 @@ object BossDeadmanPoints {
             "kraken" to 15,
             "thermonuclear smoke devil" to 10,
             "dusk" to 10, // the Grotesque Guardians: the kill is Dusk's
+            "obor" to 15,
+            "bryophyta" to 15,
             "giant mole" to 12,
             "chaos elemental" to 10,
             "sarachnis" to 10,

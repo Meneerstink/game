@@ -86,7 +86,7 @@ object CollectionLogOsrsPages {
     private fun droppers(player: Player): Map<Int, Set<String>> {
         val out = HashMap<Int, MutableSet<String>>()
         for (source in DropSources.all(player)) {
-            if (source.kind != DropSources.Kind.NPC && source.kind != DropSources.Kind.GRUBBY) continue
+            if (source.kind != DropSources.Kind.NPC && source.kind != DropSources.Kind.GRUBBY && source.kind != DropSources.Kind.KEY_CHEST) continue
             for ((id, chance) in DropSources.itemChances(DropSources.view(player, source, 1.0))) {
                 if (chance.second <= 0.0) continue
                 val def = player.world.definitions.getNullable(ItemDef::class.java, id) ?: continue

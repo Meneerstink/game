@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.bosses
 
+import gg.rsmod.plugins.content.bosses.giants.GiantLairs
 import gg.rsmod.game.Server
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.World
@@ -10,6 +11,7 @@ import gg.rsmod.plugins.content.areas.wilderness.WildernessBossTestSupport
 import gg.rsmod.plugins.content.drops.DropEntry
 import gg.rsmod.plugins.content.drops.DropTable
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.DropTableType
 import gg.rsmod.plugins.content.quests.tab.CollectionLogPages
 import gg.rsmod.plugins.content.quests.tab.DropSources
 import io.mockk.mockk
@@ -51,6 +53,10 @@ class DonorBossDropsTests {
             "tortured gorilla" to Boss(7150, 210, 5, listOf(105, 95, 95, 95, 95), mapOf(
                 Items.ZENYTE_SHARD to 1.0 / 3000, Items.RUNE_MED_HELM to 41.0 / 1000, Items.GRIMY_LANTADYME_NOTED to 61.0 / 1000 * 24 / 128,
                 Items.CURVED_BONE to 1.0 / 5013), script = "gorillas.Demonic_gorillas_plugin"),
+            "obor" to Boss(7416, 120, 6, listOf(90, 100, 60, 1, 120), mapOf(
+                Items.IRON_FULL_HELM to 5.0 / 135, Items.LIMPWURT_ROOT to 11.0 / 135, osrs(20754) to 1.0 / 16), script = "giants.Giants_plugin"),
+            "bryophyta" to Boss(8195, 115, 6, listOf(130, 100, 100, 90, 1), mapOf(
+                Items.BLACK_SQ_SHIELD to 5.0 / 128, Items.STEEL_BAR to 6.0 / 128, osrs(22374) to 1.0 / 16), script = "giants.Giants_plugin"),
         )
     }
 
@@ -98,6 +104,24 @@ class DonorBossDropsTests {
             assertEquals(boss.hitpoints, def.lifepoints, "$name hitpoints")
             assertEquals(boss.speed, def.attackSpeed, "$name speed")
             assertEquals(boss.levels, listOf(NpcSkills.ATTACK, NpcSkills.STRENGTH, NpcSkills.DEFENCE, NpcSkills.MAGIC, NpcSkills.RANGED).map { def.stats[it] }, "$name levels")
+        }
+    }
+
+    @Test fun `the giants' chests fit 118 slots, hold the unique and stand in the drop viewer and on the boss's log page`() {
+        for ((key, unique) in listOf(20754 to 20756, 22374 to 22372)) {
+            val tables = assertNotNull(DropTableFactory.tables(f.player, BossIds.item(key)!!, DropTableType.CHEST), "chest of key $key")
+            val main = tables.first { it.name == "main" }
+            assertEquals(118, main.totalSlots)
+            assertEquals(118, main.entries.last().index, "chest of key $key fills its slots")
+            val got = chances(tables)
+            assertEquals(1.0 / 118, got[BossIds.item(unique)!!] ?: 0.0, 1e-9, "unique of key $key")
+            assertEquals(1.0 / 16, got[BossIds.item(key)!!] ?: 0.0, 1e-9, "key in its own chest")
+        }
+        for (lair in GiantLairs.ALL) {
+            val chest = assertNotNull(DropSources.byKey(f.player, lair.chestKey), lair.chestKey)
+            assertTrue(DropSources.view(f.player, chest, 1.0).lines.isNotEmpty(), "${lair.chestKey} has no lines")
+            val boss = assertNotNull(DropSources.forNpc(f.player, BossIds.npc(lair.npc)!!), lair.boss)
+            assertTrue(CollectionLogPages.logPagesFor(f.player, lair.chestKey).any { it.key == boss.key }, "${lair.chestKey} fills ${lair.boss}'s page")
         }
     }
 

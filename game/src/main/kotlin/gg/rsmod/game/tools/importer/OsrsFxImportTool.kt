@@ -309,6 +309,8 @@ object OsrsFxImportTool {
             // GARGBOSS_* / GG_* 1434-1438 1444 1445 1449 1889 1890 1938 3040; MM2_GORILLA_* 1302-1305 and their boulder 856.
             "bosses-2-fx" to listOf(1274, 1275, 1276, 1434, 1435, 1436, 1437, 1438, 1444, 1445, 1449, 1889, 1890, 1938, 3040, 1302, 1303, 1304, 1305),
             "bosses-2-fx-old" to listOf(32, 342, 856),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor's ROCKFALL 60, Bryophyta's EARTHBLAST_TRAVEL 139 / _IMPACT 140.
+            "bosses-3-fx-old" to listOf(60, 139, 140),
             "punt01-fx" to listOf(1284, 1369, 1450, 3336, 3337, 3941),
         )
 
@@ -323,6 +325,8 @@ object OsrsFxImportTool {
             // DONOR-2312-BAZEN-KLEIN: scenery animations of the boss-zulrah / boss-cerberus / boss-kraken region batches.
             // Locs of the Abyssal Nexus (vents, lungs, tentacle shapes) and of the crash site cavern.
             "bosses-2-seq" to listOf(7101, 7105, 7116, 6732),
+            // Obor on the player: HUMAN_KNOCKDOWN 7210 (pummel) and HUMAN_ROCKFALL_MERGE 7212 (stamp).
+            "bosses-3-seq" to listOf(7210, 7212),
             "bosses-1-seq" to listOf(1261, 1363, 8867, 13160, 13536, 13537, 13538, 13561, 2599, 4515, 4517, 7068),
             // OSRS-ONTBREKEND-2012/03 Eye of Ayak: AnimationID HUMAN_EYE_OF_AYAK_SPECIAL 12394, HUMAN_EYE_OF_AYAK_NORMAL 12397.
             "ayak-fx" to listOf(12394, 12397),

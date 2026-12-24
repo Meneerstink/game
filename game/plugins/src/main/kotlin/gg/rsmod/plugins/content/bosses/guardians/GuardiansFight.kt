@@ -237,13 +237,13 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
             dawnAttacks % 5 == 0 -> stoneBall(npc)
             meleeReach(npc) && away > 0 -> {
                 animate(npc, 7769)
-                attack(npc, CombatClass.MELEE, 150, delay = 1)
+                attack(npc, CombatClass.MELEE, 15, delay = 1)
             }
             else -> {
                 val delay = 1 + (3 + away) / 6
                 animate(npc, 7770)
                 shoot(npc, player, Flight(1444, start = 30, end = delay * 30, from = 70, to = 31))
-                repeat(2) { attack(npc, CombatClass.RANGED, 90, delay) }
+                repeat(2) { attack(npc, CombatClass.RANGED, 9, delay) }
             }
         }
     }
@@ -254,7 +254,7 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
         shoot(npc, at, Flight(1445, start = 30, end = 90, from = 70, to = 0))
         later(3) {
             if (stage != Stage.FIGHT || player.isDead() || !player.tile.isWithinRadius(at, 1)) return@later
-            player.hit(damage = world.random(0..150), source = npc)
+            player.hit(damage = world.random(0..15), source = npc)
             player.freeze(10, npc) { player.message("You have been trapped in stone!") }
         }
     }
@@ -306,7 +306,7 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
         spots.forEach { at -> BossIds.spot(3040)?.let { world.spawn(TileGraphic(at, it, 0)) } }
         later(2) {
             if (stage != Stage.FIGHT || player.isDead()) return@later
-            if (spots.any { player.tile.isWithinRadius(it, 1) }) player.hit(damage = world.random(50..100), source = dawn)
+            if (spots.any { player.tile.isWithinRadius(it, 1) }) player.hit(damage = world.random(5..10), source = dawn)
         }
     }
 
@@ -343,18 +343,18 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
         if (duskAttacks % 6 == 0) {
             animate(npc, 7792)
             later(2) {
-                if (stage == Stage.FIGHT && alive(npc) && !player.isDead() && distance(npc) <= 1) player.hit(damage = world.random(0..300), source = npc)
+                if (stage == Stage.FIGHT && alive(npc) && !player.isDead() && distance(npc) <= 1) player.hit(damage = world.random(0..30), source = npc)
             }
         } else {
             animate(npc, 7786)
-            attack(npc, CombatClass.MELEE, 150, delay = 1)
+            attack(npc, CombatClass.MELEE, 15, delay = 1)
         }
     }
 
     private fun trample(npc: Npc) {
         if (distance(npc) != 0 || tick < nextTrample) return
         nextTrample = tick + 4
-        player.hit(damage = world.random(300..400), source = npc)
+        player.hit(damage = world.random(30..40), source = npc)
         player.message("You get trampled under Dusk's massive body.")
     }
 
@@ -368,7 +368,7 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
             shoot(npc, at, Flight(1435, start = world.random(90..106), end = 185 + kind * 30, from = 200, to = 2), from = Tile(at.x - 1, at.z - 1, at.height))
             later(lands) {
                 if (stage != Stage.FIGHT || player.isDead() || !player.tile.isWithinRadius(at, 1)) return@later
-                player.hit(damage = world.random(0..220), source = npc)
+                player.hit(damage = world.random(0..22), source = npc)
                 if (player.tile.sameAs(at)) {
                     player.stun(10) {
                         BossIds.spot(245)?.let { player.graphic(it, 124) }
@@ -419,11 +419,11 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
         val prays = player.isProtectedFrom(style)
         if (style == CombatClass.MELEE && meleeReach(npc) && away > 0) {
             animate(npc, 7800)
-            attack(npc, CombatClass.MELEE, if (prays) 260 / 5 else 260, delay = 1, typeless = true)
+            attack(npc, CombatClass.MELEE, if (prays) 26 / 5 else 26, delay = 1, typeless = true)
             return
         }
         val praysRanged = player.isProtectedFrom(CombatClass.RANGED)
-        val max = if (praysRanged) 156 / 2 else 156
+        val max = if (praysRanged) 8 else 16
         val delay = 1 + (3 + away) / 6
         animate(npc, 7801)
         shoot(npc, player, Flight(1436, start = 30, end = delay * 30, from = 70, to = 31))
@@ -459,9 +459,9 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
             firstPrison = false
             if (stage != Stage.FIGHT || player.isDead() || !alive(npc)) return@later
             if (!player.tile.isWithinRadius(centre, 2) || player.tile.sameAs(gap)) return@later
-            val damage = world.random(0..650)
+            val damage = world.random(0..65)
             player.hit(damage = damage, source = npc)
-            npc.setCurrentLifepoints(minOf(npc.getMaximumLifepoints(), npc.getCurrentLifepoints() + damage / 10))
+            npc.setCurrentLifepoints(minOf(npc.getMaximumLifepoints(), npc.getCurrentLifepoints() + damage))
         }
     }
 

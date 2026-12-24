@@ -1243,6 +1243,9 @@ object OsrsItemImportTool {
             "bosses-2" to
                 listOf(13273, 13277, 21726, 21728, 21730, 21736, 21739, 21745, 25524).map { Spec(it, noted = true) } +
                 listOf(13274, 13275, 13276, 13279, 21724).map { Spec(it) },
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor: giant key 20754, hill giant club 20756; Bryophyta: mossy key 22374, her essence
+            // 22372, Bryophyta's staff (uncharged) 22368 and charged 22370 (RuneLite gameval ItemID).
+            "bosses-3" to listOf(20756, 22372, 22368).map { Spec(it, noted = true) } + listOf(20754, 22374, 22370).map { Spec(it) },
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),
             // N522 bundle 1: OSRS Wiki "Fedora" id 11990 (Crazy archaeologist drop 1/128, head slot, tradeable, noteable).
             "wildy-bosses-1" to listOf(Spec(11990, noted = true)),

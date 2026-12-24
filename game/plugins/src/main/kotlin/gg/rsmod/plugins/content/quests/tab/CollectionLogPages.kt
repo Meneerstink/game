@@ -82,6 +82,8 @@ object CollectionLogPages {
             "thermonuclear smoke devil" to listOf("Pet smoke devil", "Occult necklace", "Smoke battlestaff", "Dragon chainbody", "Jar of smoke"),
             // The Grotesque Guardians: the kill is Dusk's.
             "dusk" to listOf("Noon", "Black tourmaline core", "Granite gloves", "Granite ring", "Granite hammer", "Jar of stone", "Granite dust"),
+            "obor" to listOf("Hill giant club"),
+            "bryophyta" to listOf("Bryophyta's essence"),
         )
 
     /** The Pest Control page's key: the source key [PestControlRewards] records its rewards with. */
@@ -186,7 +188,9 @@ object CollectionLogPages {
                 continue
             }
             val items = bossItems(player, boss, OSRS[boss.name.lowercase()], ::name)
-            if (items.isNotEmpty()) pages += Page(boss.key, Category.BOSSES, boss.name, listOf(boss.key), items)
+            // Obor's club and Bryophyta's essence come from the chest their death unlocks.
+            val chest = listOfNotNull(gg.rsmod.plugins.content.bosses.giants.GiantLairs.byBoss(boss.name)?.chestKey)
+            if (items.isNotEmpty()) pages += Page(boss.key, Category.BOSSES, boss.name, listOf(boss.key), items, logSources = chest)
         }
         if (dks.isNotEmpty()) {
             val seen = LinkedHashSet<Int>()
@@ -271,7 +275,8 @@ object CollectionLogPages {
 
     private fun bossItems(player: Player, boss: DropSources.Source, osrs: List<String>?, name: (Int) -> String): List<Int> {
         val view = DropSources.view(player, boss, 1.0)
-        val chances = DropSources.itemChances(view)
+        val chest = gg.rsmod.plugins.content.bosses.giants.GiantLairs.byBoss(boss.name)?.let { DropSources.byKey(player, it.chestKey) }
+        val chances = DropSources.itemChances(view) + (chest?.let { DropSources.itemChances(DropSources.view(player, it, 1.0)) } ?: emptyMap())
         if (osrs != null) {
             val ruinous = listOfNotNull(Items.RUINOUS_POWERS.takeIf { it in chances })
             return (osrs.mapNotNull { want -> chances.keys.firstOrNull { name(it) == want.lowercase() } } + ruinous).distinct()
