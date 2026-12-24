@@ -567,6 +567,9 @@ object OsrsFxImportTool {
         mapOf(
             "n72c-geomancy" to listOf(2891), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // DONOR-2312-KOUREND-MONSTERS: gameval WYRM_* / DRAKE_* / HYDRA_BOSS_* synths.
+            // FIX-LIJST-2412: the hit / death sounds of Dusk and Dawn (Grotesque Guardians) that no earlier batch brought along (TSPS-241
+            // npc-combat-sounds.json rows 7851-7853, 7882-7884, 7888 use OSRS synths 10015 and 10026).
+            "guardians-sfx" to listOf(10015, 10026),
             "kourend-karuulm" to listOf(4070, 4073, 4081, 4084, 4085, 4096, 4101, 4104, 4105, 4114, 4127, 4130, 4136, 7933),
             "kourend-hydraboss" to listOf(4067, 4068, 4075, 4076, 4078, 4080, 4083, 4087, 4089, 4094, 4095, 4099, 4102, 4103, 4106, 4107, 4118, 4120,
                 4122, 4128, 4129, 4131, 4132, 4133, 4135),
