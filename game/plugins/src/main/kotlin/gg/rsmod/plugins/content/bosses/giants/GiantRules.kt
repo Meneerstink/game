@@ -51,6 +51,8 @@ object GiantRules {
     const val POISON = 8
     const val GROWTHLINGS = 3
     const val GROWTHLING_PAUSE_TICKS = 20
+    const val GROWTHLING_ATTACK_TICKS = 4
+    const val GROWTHLING_MAX = 5
 
     /** Below three quarters of her health one attack in five calls the growthlings, when none is left of the last call. [roll] is 0..4. */
     fun callsGrowthlings(hitpoints: Int, maximum: Int, alive: Int, sinceLast: Int, roll: Int): Boolean =

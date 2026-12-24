@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.npcs.definitions.other
 
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.plugins.content.bosses.osrs
+import gg.rsmod.plugins.content.bosses.tertiary
 import gg.rsmod.plugins.content.drops.DropTableFactory
 
 val ids = intArrayOf(Npcs.MOSS_GIANT, Npcs.MOSS_GIANT_1587, Npcs.MOSS_GIANT_1588, Npcs.MOSS_GIANT_4688)
@@ -17,6 +19,8 @@ val charms =
             obj(Items.BLUE_CHARM, quantity = 1, slots = 7)
             nothing(slots = 573)
         }
+        // DONOR-2312-BAZEN-KLEIN: the key to Bryophyta's lair (OSRS 1/150).
+        tertiary("mossy_key", 150) { osrs(22374, slots = 1) }
     }
 
 DropTableFactory.registerExtras(charms, *ids)

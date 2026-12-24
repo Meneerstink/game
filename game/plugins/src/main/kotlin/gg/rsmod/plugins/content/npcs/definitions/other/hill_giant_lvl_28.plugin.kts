@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.npcs.definitions.other
 
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.plugins.content.bosses.osrs
+import gg.rsmod.plugins.content.bosses.tertiary
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Herbs
@@ -62,6 +64,8 @@ val hillgiant =
             obj(Items.BLUE_CHARM, quantity = 1, slots = 2)
             nothing(slots = 828)
         }
+        // DONOR-2312-BAZEN-KLEIN: the key to Obor's lair (OSRS 1/128).
+        tertiary("giant_key", 128) { osrs(20754, slots = 1) }
     }
 
 table.register(hillgiant, *ids)

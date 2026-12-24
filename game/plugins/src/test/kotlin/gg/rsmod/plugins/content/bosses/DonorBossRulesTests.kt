@@ -19,6 +19,10 @@ import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Form
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Position
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Spot
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRotations.Step
+import gg.rsmod.plugins.content.bosses.giants.BryophytaFight
+import gg.rsmod.plugins.content.bosses.giants.GiantRules
+import gg.rsmod.plugins.content.bosses.giants.GiantRules.OborAttack
+import gg.rsmod.plugins.content.bosses.giants.OborFight
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRules
 import gg.rsmod.plugins.content.combat.formula.DragonfireTable.Potion
 import gg.rsmod.plugins.content.skills.prayer.burying.DragonboneNecklace
@@ -230,5 +234,37 @@ class DonorBossRulesTests {
         assertEquals(9, AbyssalSireRules.floored(50, 10, false))
         assertEquals(50, AbyssalSireRules.floored(50, 10, true))
         assertEquals(24, AbyssalSireRules.tentacleMax(true))
+    }
+
+    @Test fun `obor and bryophyta are imported and choose as the wiki says`() {
+        assertTrue(OborFight.ready(), "obor's lair")
+        assertTrue(BryophytaFight.ready(), "bryophyta's lair")
+        // Obor: out of reach he stamps; the prayers decide beside him.
+        for (roll in 0..5) {
+            assertEquals(OborAttack.RANGED, GiantRules.oborAttack(false, false, false, roll))
+            assertEquals(OborAttack.MELEE, GiantRules.oborAttack(true, false, false, roll))
+        }
+        assertEquals(3, (0..5).count { GiantRules.oborAttack(true, true, false, it) == OborAttack.RANGED })
+        assertEquals(2, (0..5).count { GiantRules.oborAttack(true, false, true, it) == OborAttack.RANGED })
+        assertTrue(GiantRules.oborApproaches(true, 2))
+        assertEquals(1, (0..2).count { GiantRules.oborApproaches(false, it) })
+        assertEquals(26, GiantRules.stampMax(false))
+        assertEquals(13, GiantRules.stampMax(true))
+        assertEquals(3, (0..11).count { GiantRules.club(it) != GiantRules.Club.PLAIN })
+        assertEquals(1, (0..11).count { GiantRules.club(it) == GiantRules.Club.KNOCKDOWN })
+        // Bryophyta: growthlings below three quarters, one attack in five, and none while the last ones live or just died.
+        assertTrue(GiantRules.callsGrowthlings(86, 115, 0, 20, 0))
+        assertTrue(!GiantRules.callsGrowthlings(87, 115, 0, 20, 0))
+        assertTrue(!GiantRules.callsGrowthlings(50, 115, 1, 20, 0))
+        assertTrue(!GiantRules.callsGrowthlings(50, 115, 0, 19, 0))
+        assertEquals(1, (0..4).count { GiantRules.callsGrowthlings(50, 115, 0, 20, it) })
+        assertEquals(0, GiantRules.bryophytaDamage(12, 1))
+        assertEquals(12, GiantRules.bryophytaDamage(12, 0))
+        // A growthling keeps its last hitpoint without an axe or secateurs.
+        assertEquals(9, GiantRules.growthlingDamage(10, 10, false))
+        assertEquals(10, GiantRules.growthlingDamage(10, 10, true))
+        assertEquals(4, GiantRules.growthlingDamage(4, 10, false))
+        assertTrue(GiantRules.weakEnough(2))
+        assertTrue(!GiantRules.weakEnough(3))
     }
 }
