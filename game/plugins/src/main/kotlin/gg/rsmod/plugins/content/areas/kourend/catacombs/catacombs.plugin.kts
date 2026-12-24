@@ -395,6 +395,8 @@ set_combat_def(Skotizo.ALTAR) {
         strength = 1
         defence = 1
     }
+    // It has no death animation of its own; the builder wants one.
+    anims { death = 0 }
 }
 demon(Skotizo.DARK_ANKOU, 60, 100, 70, 100, 4, 18188, 16113, 15707, StyleType.CRUSH, demon = false)
 demon(Skotizo.DEMON, 85, 80, 70, 71, 4, 16154, 16155, 16156, StyleType.SLASH, demon = true)
