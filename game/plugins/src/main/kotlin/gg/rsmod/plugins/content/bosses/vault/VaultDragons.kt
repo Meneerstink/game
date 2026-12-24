@@ -70,7 +70,8 @@ object VaultDragons {
         fun ticks(distance: Int) = max(1, lifespan(distance) / 30)
     }
 
-    private val DRAGONFIRE = Shot(54, 30, 30, 38, 10, 28)
+    // OSRS shoots spotanim 54; in this client that is a flat red diamond, so the breath is the 393 every other dragon here uses.
+    private val DRAGONFIRE = Shot(393, 30, 30, 38, 10, 28)
     private val RUNE_MAGIC = Shot(162, 35, 30, 41, 5, 28)
     private val ADAMANT_MAGIC = Shot(165, 35, 30, 41, 5, 28)
     private val BOLT = Shot(27, 38, 36, 41, 5, 21)
