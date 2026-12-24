@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.bosses.sire
 
+import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.TileGraphic
@@ -203,6 +204,8 @@ class AbyssalSireFight(player: Player, private val room: BossRoom, private val l
      */
     private fun tickWalk(npc: Npc) {
         val to = walkTarget ?: return
+        // While it walks it does not hit back: a hit would start its combat cycle again, and that stops its walk every tick.
+        npc.lock = LockState.FULL
         Combat.reset(npc)
         val from = Tile(npc.tile)
         if (from.z > to.z && tick - walkSince <= 2 * (lair.sire.z - to.z) + 6) {
@@ -211,6 +214,7 @@ class AbyssalSireFight(player: Player, private val room: BossRoom, private val l
             return
         }
         if (from.x != to.x || from.z != to.z) npc.moveTo(to)
+        npc.lock = LockState.NONE
         walkTarget = null
         val then = onArrival
         onArrival = null
