@@ -354,6 +354,51 @@ loc	30182	72396	null
 loc	30183	72397	null
 loc	30184	72398	null
 loc	30871	72225	Table
+loc	31635	72512	null
+loc	31637	72513	null
+loc	31638	72514	null
+loc	31639	72515	null
+loc	31640	72516	null
+loc	31641	72517	null
+loc	31642	72518	null
+loc	31643	72519	null
+loc	31644	72520	null
+loc	31645	72521	null
+loc	31646	72522	null
+loc	31647	72523	null
+loc	31648	72524	null
+loc	31649	72525	null
+loc	31651	72526	null
+loc	31652	72527	null
+loc	31653	72528	null
+loc	31654	72529	null
+loc	31655	72530	null
+loc	31656	72531	null
+loc	31657	72532	null
+loc	31658	72533	null
+loc	31659	72534	null
+loc	31660	72535	null
+loc	31661	72536	null
+loc	31662	72537	null
+loc	31663	72538	null
+loc	31664	72539	null
+loc	31665	72540	null
+loc	31666	72541	null
+loc	31667	72542	null
+loc	31668	72543	null
+loc	31669	72544	null
+loc	31670	72545	Stone Plinth
+loc	31671	72546	Stone Plinth
+loc	31672	72551	Roof Entrance
+loc	31673	72552	Roof Entrance
+loc	31674	72547	Roof Exit
+loc	31676	72555	Dusk
+loc	31677	72556	Dawn
+loc	31681	72550	null
+loc	31682	72548	null
+loc	31683	72549	null
+loc	31684	72553	The Cloister Bell
+loc	31685	72554	The Cloister Bell
 loc	31989	72226	Fremennik Boat
 loc	31990	72227	Ice chunks
 loc	31999	72228	Cave
@@ -502,6 +547,7 @@ region	4883	4883
 region	5139	5139	
 region	5140	5140	
 region	5395	5395	
+region	6727	5732	
 region	8280	4708	
 region	8536	4964	
 region	8751	8751	
