@@ -545,7 +545,7 @@ object OsrsRegionImportTool {
                 // and are emptied first: OverlaySlotFreeTool 34 4 | 159 148 | 188 111.
                 newOverlaySlots = listOf(34, 159, 188)),
             // The Slayer Tower's roof. Square 6727 is in use in rev 667, so it goes to the empty m22_100. 31681/31672/31673 = the door below.
-            "boss-guardians" to Batch(listOf(6727), listOf(31681, 31672, 31673, 31674, 31669, 31684, 31685), "Slayer Tower roof (Grotesque Guardians)",
+            "boss-guardians" to Batch(listOf(6727), listOf(31681, 31672, 31673, 31674, 31669, 31684, 31685, 31676, 31677), "Slayer Tower roof (Grotesque Guardians)",
                 squareOffset = -4 to 29, clearTileFlags = 0x8, dropHiddenOverlays = true),
             // Smoke Devil Dungeon; 30176 = its entrance south of Castle Wars.
             "boss-thermy" to Batch(listOf(9363, 9619), listOf(534, 535, 536, 30176), "Smoke Devil Dungeon", clearTileFlags = 0x8, dropHiddenOverlays = true,

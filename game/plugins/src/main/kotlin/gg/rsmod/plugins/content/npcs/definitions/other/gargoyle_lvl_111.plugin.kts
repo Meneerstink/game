@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.npc
+import gg.rsmod.plugins.content.bosses.guardians.GuardiansFight
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Gems
@@ -83,7 +84,10 @@ on_npc_pre_death(Npcs.GARGOYLE_9087) {
 }
 
 on_npc_death(*ids) {
-    table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
+    val killer = npc.killer() ?: return@on_npc_death
+    table.getDrop(world, killer, npc.id, npc.tile)
+    // OSRS: on a gargoyle task, 1/150 for the Brittle key until the roof of the tower is open.
+    GuardiansFight.keyDrop(killer, npc.id, npc.tile)
 }
 
 ids.forEach {

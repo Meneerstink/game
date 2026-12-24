@@ -42,6 +42,7 @@ object BossTimers {
         "deranged archaeologist" to "Unidentified large fossil",
         "cerberus" to "Hellpuppy",
         "thermonuclear smoke devil" to "Pet smoke devil",
+        "dusk" to "Noon",
         "kraken" to "Pet kraken",
         "kalphite queen" to "Kalphite princess",
         "dusk" to "Noon",

@@ -318840,6 +318840,122 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 26250
+  name: "Granite dust"
+  examine: "Dust from the granite of a grotesque guardian."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26251
+  name: "Granite cannonball"
+  examine: "A cannonball coated in granite dust."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26252
+  name: "Black tourmaline core"
+  examine: "The core of a grotesque guardian."
+  tradeable: true
+  weight: 0.9
+  equipment: null
+- id: 26253
+  name: "Black tourmaline core"
+  examine: "The core of a grotesque guardian."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26254
+  name: "Granite gloves"
+  examine: "Gloves made of solid granite."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7358
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 9
+    attack_slash: 9
+    attack_crush: 9
+    attack_magic: 5
+    attack_ranged: 9
+    defence_stab: 9
+    defence_slash: 9
+    defence_crush: 9
+    defence_magic: 5
+    defence_ranged: 9
+    summoning: 0
+    melee_strength: 7
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26255
+  name: "Granite gloves"
+  examine: "Gloves made of solid granite."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26256
+  name: "Granite ring"
+  examine: "A ring made of solid granite."
+  tradeable: true
+  weight: 0.9
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 8
+    defence_magic: -8
+    defence_ranged: 12
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26257
+  name: "Granite ring"
+  examine: "A ring made of solid granite."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26258
+  name: "Jar of Stone"
+  examine: "A jar of stone."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26259
+  name: "Jar of Stone"
+  examine: "A jar of stone."
+  tradeable: true
+  weight: 0.02
+  equipment: null
 - id: 26260
   name: "Jar of Smoke"
   examine: "A jar of smoke."
@@ -318851,6 +318967,12 @@
   examine: "A jar of smoke."
   tradeable: true
   weight: 0.02
+  equipment: null
+- id: 26266
+  name: "Brittle key"
+  examine: "It looks like it will only work once."
+  tradeable: false
+  weight: 0.01
   equipment: null
 - id: 26268
   name: "Lil' Ahrim"

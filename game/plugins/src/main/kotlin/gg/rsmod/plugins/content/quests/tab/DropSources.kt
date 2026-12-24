@@ -94,7 +94,7 @@ object DropSources {
             "zulrah",
             "vorkath",
             "cerberus",
-            "kraken", "thermonuclear smoke devil",
+            "kraken", "thermonuclear smoke devil", "dusk",
         )
 
     @Volatile private var built: List<Source>? = null

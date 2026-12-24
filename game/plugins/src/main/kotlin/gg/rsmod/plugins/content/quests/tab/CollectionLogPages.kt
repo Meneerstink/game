@@ -75,6 +75,8 @@ object CollectionLogPages {
             "cerberus" to listOf("Hellpuppy", "Eternal crystal", "Pegasian crystal", "Primordial crystal", "Jar of souls", "Smouldering stone", "Key master teleport"),
             "kraken" to listOf("Pet kraken", "Kraken tentacle", "Trident of the seas (full)", "Jar of dirt"),
             "thermonuclear smoke devil" to listOf("Pet smoke devil", "Occult necklace", "Smoke battlestaff", "Dragon chainbody", "Jar of smoke"),
+            // The Grotesque Guardians: the kill is Dusk's.
+            "dusk" to listOf("Noon", "Black tourmaline core", "Granite gloves", "Granite ring", "Granite hammer", "Jar of stone", "Granite dust"),
         )
 
     /** The Pest Control page's key: the source key [PestControlRewards] records its rewards with. */
