@@ -5,7 +5,7 @@ package gg.rsmod.plugins.content.objs
  */
 
 // Define an array of objects representing cows
-val cows = arrayOf(Objs.DAIRY_COW, Objs.DAIRY_COW_12111)
+val cows = arrayOf(Objs.DAIRY_COW, Objs.DAIRY_COW_12111, 67942) // Great Kourend (OSRS map import)
 
 // Iterate over each cow object in the 'cows' array
 cows.forEach {

@@ -281,6 +281,46 @@ class DeathExecutorTests {
     }
 
     @Test
+    fun `SPELER-20261224-34 - the worn items a death lets you keep are in the inventory afterwards`() {
+        // Owner 24-12: 'doodgaan bij zulrah liet items aan terwijl ze na de inventry moesten' - as in OSRS.
+        val victim = newPlayer()
+        val world = mockk<World>(relaxed = true)
+        victim.inventory[3] = Item(LOST_ITEM, 1)
+        victim.equipment[0] = Item(KEPT_ITEM, 1)
+        victim.equipment[3] = Item(FILLER_ITEM, 1)
+        // The mock world has no plugins: nothing refuses the un-equip (the real answer of an empty PluginRepository).
+        val plugins = mockk<gg.rsmod.game.plugin.PluginRepository>(relaxed = true)
+        every { plugins.canUnequipSlot(any(), any()) } returns true
+        val victimWorld = victim.world
+        every { victimWorld.plugins } returns plugins
+
+        mockkStatic(PLAYER_EXT)
+        try {
+            every { victim.refreshBonuses() } just Runs
+            assertTrue(DeathExecutor.execute(world, pvmResult(victim, DeathSlotItem(DeathContainerSource.INVENTORY, 3, Item(LOST_ITEM, 1)))))
+        } finally {
+            unmockkStatic(PLAYER_EXT)
+        }
+
+        assertNull(victim.equipment[0], "the kept helmet is no longer worn")
+        assertNull(victim.equipment[3], "the kept weapon is no longer worn")
+        assertEquals(setOf(KEPT_ITEM, FILLER_ITEM), victim.inventory.rawItems.filterNotNull().map { it.id }.toSet(), "both are in the inventory")
+        assertEquals(2, victim.inventory.rawItems.count { it != null }, "nothing is created or lost by the move")
+    }
+
+    @Test
+    fun `SPELER-20261224-34 - a death that takes nothing leaves the worn items worn`() {
+        val victim = newPlayer()
+        val world = mockk<World>(relaxed = true)
+        victim.equipment[0] = Item(KEPT_ITEM, 1)
+
+        assertTrue(DeathExecutor.execute(world, pvmResult(victim)))
+
+        assertEquals(KEPT_ITEM, victim.equipment[0]?.id)
+        assertTrue(victim.inventory.rawItems.all { it == null })
+    }
+
+    @Test
     fun `PvM death overflow from equipment is removed and dropped too`() {
         val victim = newPlayer()
         val world = mockk<World>(relaxed = true)

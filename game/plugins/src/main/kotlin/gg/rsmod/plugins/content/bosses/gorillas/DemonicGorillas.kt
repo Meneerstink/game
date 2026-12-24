@@ -23,7 +23,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 /**
  * The demonic and tortured gorillas of the Crash Site Cavern (DONOR-2312-BAZEN-KLEIN). Rules: OSRS Wiki "Demonic gorilla" - three attack
  * styles, a new one after three attacks without damage (tortured: four), a boulder now and then, and a protection prayer that follows
- * the player's style after four damaging hits worth 70. Spawns: OpenRune-242; map and ids: OSRS cache (data/cfg/bosses/ids.tsv).
+ * the player's style after 50 damage in styles it does not pray against. Spawns: OpenRune-242; map and ids: OSRS cache (data/cfg/bosses/ids.tsv).
  */
 object DemonicGorillas {
     /** OSRS ids; within a look the three definitions show protect from melee, missiles, magic. */
@@ -61,8 +61,11 @@ object DemonicGorillas {
     const val MELEE_PATIENCE = 10
     const val BOULDER_ROLL = 5
     const val BOULDER_TICKS = 5
-    const val PRAYER_HITS = 4
-    const val PRAYER_DAMAGE = 70
+    // SPELER-20261224-38 (owner 24-12: the gorillas 'do not seem to pray'): the OSRS rule is 50 damage, no hit count (OSRS Wiki
+    // 'Demonic gorilla'; donors Jire_tarnish DemonicGorillas.java 'damageDealt >= 50', Matrix-4 DemonicGorilla.java 500 tenths). The
+    // first donor's 4 hits + 70 made the switch come so late that most kills never saw one.
+    const val PRAYER_HITS = 1
+    const val PRAYER_DAMAGE = 50
     const val ROAR = "Rhaaaaaaa!"
 
     /** The opening north of the Tree Gnome Stronghold (OSRS 2435,3519, a 3x2 loc) and the tile under the rope below. */

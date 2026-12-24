@@ -74,13 +74,25 @@ listOf(ZulrahFight.NPC_SNAKELING_MELEE, ZulrahFight.NPC_SNAKELING_MAGIC).forEach
             venomImmune = true
         }
         aggro { neverAggro() }
+        // OSRS Wiki "Snakeling" (melee 140/138 with +120 attack, magic 185 with +80 magic; every defence bonus -40).
+        val mage = osrs == ZulrahFight.NPC_SNAKELING_MAGIC
         stats {
             hitpoints = 10
-            attack = 120
-            strength = 1
+            attack = if (mage) 1 else 140
+            strength = if (mage) 1 else 138
             defence = 1
-            magic = 150
+            magic = if (mage) 185 else 1
             ranged = 1
+        }
+        bonuses {
+            attackBonus = if (mage) 0 else 120
+            attackMagic = if (mage) 80 else 0
+            magicDamageBonus = if (mage) -20 else 0
+            defenceStab = -40
+            defenceSlash = -40
+            defenceCrush = -40
+            defenceMagic = -40
+            defenceRanged = -40
         }
         anims { death = BossIds.seq(2408) ?: -1 }
     }

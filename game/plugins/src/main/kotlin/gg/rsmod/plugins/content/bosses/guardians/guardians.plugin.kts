@@ -160,7 +160,7 @@ val guardiansDrops =
         tertiary("granite_hammer", 375) { obj(GuardiansFight.ITEM_GRANITE_HAMMER, slots = 1) }
         tertiary("tourmaline_core", 500) { osrs(21730, slots = 1) }
         tertiary("elite_clue", 230) { obj(Items.CLUE_SCROLL_ELITE, slots = 1) }
-        tertiary("noon", 3000) { obj(GuardiansFight.ITEM_NOON, slots = 1) }
+        // FIX-LIJST-2412: Noon is rolled by the pet table (data/cfg/pets/pet_tiers.tsv, 1/3,000 on Dusk), like every other boss pet.
         tertiary("jar", 5000) { osrs(21745, slots = 1) }
     }
 

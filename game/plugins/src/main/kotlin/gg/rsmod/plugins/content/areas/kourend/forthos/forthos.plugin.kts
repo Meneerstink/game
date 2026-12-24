@@ -76,6 +76,8 @@ set_combat_def(Sarachnis.SARACHNIS) {
         attackStab = 30
         attackSlash = 30
         attackCrush = 30
+        attackRanged = 15
+        rangedStrengthBonus = 15
         defenceStab = 60
         defenceSlash = 40
         defenceCrush = 10

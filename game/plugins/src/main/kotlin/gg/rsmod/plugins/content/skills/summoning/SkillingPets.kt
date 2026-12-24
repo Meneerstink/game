@@ -123,7 +123,7 @@ object SkillingPets {
             StallTarget.CrossbowStall to 36_490, StallTarget.SilverStall to 36_490, StallTarget.SpiceStall to 36_490,
             StallTarget.MagicStall to 36_490, StallTarget.ScimitarStall to 36_490, StallTarget.GemStall to 36_490,
             // ADAPTED: Ape Atoll's general stall as its food / crafting stalls.
-            StallTarget.MonkeyGeneralStall to 47_718,
+            StallTarget.MonkeyGeneralStall to 47_718, StallTarget.FruitStall to 124_066,
         )
 
     // ---- Giant squirrel (Agility): "Giant squirrel#Drop rates", rolled "after completing an Agility course".

@@ -42,6 +42,7 @@ val cookingObjects =
         Objs.FIRE_13881,
         Objs.FIRE_14169,
         Objs.RANGE_14919,
+        69201, // Great Kourend (OSRS map import)
         Objs.FIRE_15156,
         Objs.FIRE_20000,
         Objs.FIRE_20001,

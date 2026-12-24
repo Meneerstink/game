@@ -2,7 +2,7 @@ package gg.rsmod.plugins.content.objs.pick
 
 val RESPAWN_DELAY = 20
 
-val wheatObjects = arrayOf(Objs.WHEAT, Objs.WHEAT_15506, Objs.WHEAT_15507, Objs.WHEAT_15508, Objs.WHEAT_22300)
+val wheatObjects = arrayOf(Objs.WHEAT, Objs.WHEAT_15506, Objs.WHEAT_15507, Objs.WHEAT_15508, Objs.WHEAT_22300, 68549, 68551) // Great Kourend (OSRS map import)
 
 wheatObjects.forEach { wheat ->
     on_obj_option(obj = wheat, option = "pick") {

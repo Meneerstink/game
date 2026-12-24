@@ -91,13 +91,19 @@ BossIds.npc(VorkathFight.NPC_SPAWN)?.let { spawn ->
         aggro { neverAggro() }
         stats {
             hitpoints = 380
-            attack = 1
-            strength = 1
-            defence = 3
+            attack = 82
+            strength = 82
+            defence = 6
             magic = 1
             ranged = 1
         }
-        bonuses { defenceMagic = -100 }
+        bonuses {
+            defenceStab = 3
+            defenceSlash = 3
+            defenceCrush = 3
+            defenceRanged = 3
+            defenceMagic = -100
+        }
         anims { death = BossIds.seq(7891) ?: -1 }
     }
     NpcCombatAudio.register(NpcCombatAudio.Row(id = spawn, name = "Zombified Spawn", attack = emptyList(), defend = 231, death = -1))
