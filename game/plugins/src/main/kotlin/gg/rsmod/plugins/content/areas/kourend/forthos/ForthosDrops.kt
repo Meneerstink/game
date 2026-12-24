@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.areas.kourend.forthos
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Seeds
 
 /**
@@ -35,6 +36,7 @@ object ForthosDrops {
                 obj(Items.PAPAYA_TREE_SEED, quantity = 2, slots = 8)
                 obj(Items.YEW_SEED, slots = 8)
                 table(Seeds.rareSeedTable, slots = 16, rolls = 3)
+                table(Gems.gemTable, slots = 8) // Wiki: gem drop table 1/100
                 obj(Items.GRIMY_KWUARM_NOTED, quantityRange = 10..15, slots = 15)
                 obj(Items.GRIMY_DWARF_WEED_NOTED, quantityRange = 10..15, slots = 12)
                 obj(Items.GRIMY_CADANTINE_NOTED, quantityRange = 10..15, slots = 12)

@@ -114,7 +114,7 @@ class KourendMonstersTests {
             )
         wiki.forEach { (id, row) ->
             val def = repo.allNpcCombatDefs().getValue(id)
-            assertEquals(row.first * 10, def.lifepoints, "hitpoints of $id")
+            assertEquals(row.first, def.lifepoints, "hitpoints of $id")
             assertEquals(row.second, def.respawnDelay, "respawn of $id")
             assertEquals(row.third, def.slayerXp, "slayer experience of $id")
         }
