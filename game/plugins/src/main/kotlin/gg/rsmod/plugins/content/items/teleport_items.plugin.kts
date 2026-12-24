@@ -95,7 +95,12 @@ bindChain(
     intArrayOf(Items.DIGSITE_PENDANT_5, Items.DIGSITE_PENDANT_4, Items.DIGSITE_PENDANT_3, Items.DIGSITE_PENDANT_2, Items.DIGSITE_PENDANT_1),
     "Rub",
     EquipmentType.AMULET,
-    listOf(Dest("Digsite.", Tile(3340, 3445))),
+    // The Lithkren Vault (rune and adamant dragons); its barriers ask for the Dragon Slayer II unlock, the landing does not.
+    if (gg.rsmod.plugins.content.bosses.vault.VaultDragons.ready()) {
+        listOf(Dest("Digsite.", Tile(3340, 3445)), Dest("Lithkren.", gg.rsmod.plugins.content.bosses.vault.LithkrenVault.arrival()))
+    } else {
+        listOf(Dest("Digsite.", Tile(3340, 3445)))
+    },
 )
 
 // Void seal (8) -> (1), then it dissolves (RS Wiki "Void knight seal", {{Teleport map|2658,2660}}).

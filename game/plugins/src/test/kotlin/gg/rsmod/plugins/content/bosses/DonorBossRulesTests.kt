@@ -23,6 +23,11 @@ import gg.rsmod.plugins.content.bosses.giants.BryophytaFight
 import gg.rsmod.plugins.content.bosses.giants.GiantRules
 import gg.rsmod.plugins.content.bosses.giants.GiantRules.OborAttack
 import gg.rsmod.plugins.content.bosses.giants.OborFight
+import gg.rsmod.plugins.content.bosses.vault.LithkrenVault
+import gg.rsmod.plugins.content.bosses.vault.VaultDragonRules
+import gg.rsmod.plugins.content.bosses.vault.VaultDragonRules.Attack
+import gg.rsmod.plugins.content.bosses.vault.VaultDragons
+import gg.rsmod.game.model.Tile
 import gg.rsmod.plugins.content.bosses.zulrah.ZulrahRules
 import gg.rsmod.plugins.content.combat.formula.DragonfireTable.Potion
 import gg.rsmod.plugins.content.skills.prayer.burying.DragonboneNecklace
@@ -266,5 +271,39 @@ class DonorBossRulesTests {
         assertEquals(4, GiantRules.growthlingDamage(4, 10, false))
         assertTrue(GiantRules.weakEnough(2))
         assertTrue(!GiantRules.weakEnough(3))
+    }
+
+    @Test fun `the vault's dragons are imported and choose as the wiki says`() {
+        assertTrue(VaultDragons.ready(), "the lithkren vault")
+        // Rune: half dragonfire, a quarter magic, one lightning, one life leech.
+        val rune = (0..7).map { VaultDragonRules.rune(it, lightningActive = false, fullHealth = false) }
+        assertEquals(4, rune.count { it == Attack.DRAGONFIRE })
+        assertEquals(2, rune.count { it == Attack.MAGIC })
+        assertEquals(1, rune.count { it == Attack.LIGHTNING })
+        assertEquals(1, rune.count { it == Attack.LEECH })
+        // Lightning that still sparks and a leech at full health become dragonfire.
+        assertEquals(6, (0..7).count { VaultDragonRules.rune(it, lightningActive = true, fullHealth = true) == Attack.DRAGONFIRE })
+        // Adamant: half dragonfire, then magic, the poison pool and blood forfeit.
+        val adamant = (0..5).map(VaultDragonRules::adamant)
+        assertEquals(3, adamant.count { it == Attack.DRAGONFIRE })
+        assertEquals(listOf(Attack.MAGIC, Attack.POISON, Attack.FORFEIT), adamant.drop(3))
+        assertEquals(1, (0..2).count(VaultDragonRules::closeIsDistance))
+        assertEquals(4..7, VaultDragonRules.lightningDamage(false))
+        assertEquals(1..2, VaultDragonRules.lightningDamage(true))
+        assertEquals(14..25, VaultDragonRules.poisonDamage(false))
+        assertEquals(4..8, VaultDragonRules.poisonDamage(true))
+        for (pick in 0..3) {
+            assertEquals(2, VaultDragonRules.lightningTiles(pick).distinct().size)
+            assertTrue(VaultDragonRules.lightningTiles(pick).all { (x, z) -> Math.abs(x) + Math.abs(z) == 1 })
+            assertEquals(1, VaultDragonRules.splashTiles(pick, 1).size)
+            assertTrue(VaultDragonRules.splashTiles(pick, 2).all { (x, z) -> Math.abs(x) + Math.abs(z) == 2 })
+        }
+        assertEquals(19, VaultDragonRules.forfeitDamage(99))
+        assertEquals(99, VaultDragonRules.forfeitDamage(600))
+        assertEquals(29, VaultDragonRules.forfeitCost(295))
+        // A barrier is passed straight: one tile behind it, on the side away from the player.
+        assertEquals(Tile(11, 5), LithkrenVault.behind(Tile(9, 5), Tile(10, 5)))
+        assertEquals(Tile(9, 5), LithkrenVault.behind(Tile(11, 5), Tile(10, 5)))
+        assertEquals(Tile(4, 9), LithkrenVault.behind(Tile(4, 11), Tile(4, 10)))
     }
 }

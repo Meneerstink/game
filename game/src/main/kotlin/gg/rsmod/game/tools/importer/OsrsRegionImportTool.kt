@@ -534,6 +534,11 @@ object OsrsRegionImportTool {
             // gate 32534 stands in the sewers themselves (OSRS 3174,9901) and is placed there by the server.
             "boss-bryophyta" to Batch(listOf(12955), listOf(32534, 32535, 32536), "Bryophyta's lair (Varrock Sewers), moved -23,+1",
                 clearTileFlags = 0x8, dropHiddenOverlays = true, squareOffset = -23 to 1),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): the Lithkren Vault (adamant dragons west, rune dragons east). The ferocious gloves
+            // machine 34628 (OSRS varbit 6104 -> 33608) and the three 54112 (varbit 10837 -> 54052 / 32146) are multilocs: left out of
+            // the map, their visible state is placed by the server.
+            "lithkren-vault" to Batch(listOf(6223), listOf(33608, 54052, 32146), "Lithkren Vault (adamant + rune dragons)",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, excludeOsrsLocs = setOf(34628, 54112)),
             "forthos-dungeon" to Batch(listOf(7322, 7323), listOf(34895), "Forthos Dungeon + Sarachnis",
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),

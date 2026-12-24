@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.kourend
 
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.plugins.content.bosses.BossIds
 import gg.rsmod.plugins.content.items.combine.AttachConfirm
 import gg.rsmod.plugins.content.items.combine.ItemAttachSounds
 import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
@@ -79,6 +80,23 @@ fun hammer(player: Player, from: Int, to: Int, line: String) {
 }
 on_item_on_item(Items.HAMMER, Items.HYDRA_LEATHER) { hammer(player, Items.HYDRA_LEATHER, Items.FEROCIOUS_GLOVES, "You beat the leather into a pair of ferocious gloves.") }
 on_item_on_item(Items.HAMMER, Items.FEROCIOUS_GLOVES) { hammer(player, Items.FEROCIOUS_GLOVES, Items.HYDRA_LEATHER, "You beat the gloves back into a piece of leather.") }
+
+// The OSRS way: on the machinery of the Lithkren Vault, with a hammer (OSRS Wiki "Ferocious gloves"). The hammer alone stays as it was.
+fun machinery(player: Player, from: Int, to: Int, line: String) {
+    if (!player.inventory.contains(Items.HAMMER)) {
+        player.message("You need a hammer to work the leather on the machinery.")
+        return
+    }
+    hammer(player, from, to, line)
+}
+BossIds.loc(33608)?.let { loc ->
+    on_item_on_obj(obj = loc, item = Items.HYDRA_LEATHER) {
+        machinery(player, Items.HYDRA_LEATHER, Items.FEROCIOUS_GLOVES, "By feeding the tough leather through the machinery, you manage to form a pair of gloves.")
+    }
+    on_item_on_obj(obj = loc, item = Items.FEROCIOUS_GLOVES) {
+        machinery(player, Items.FEROCIOUS_GLOVES, Items.HYDRA_LEATHER, "By feeding the gloves through the machinery, you manage to revert them into leather.")
+    }
+}
 
 // ------------------------------------------------------------------------------------------------------------- Sarachnis' egg sac
 

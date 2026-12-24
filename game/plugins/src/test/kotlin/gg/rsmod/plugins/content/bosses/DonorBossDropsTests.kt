@@ -57,6 +57,12 @@ class DonorBossDropsTests {
                 Items.IRON_FULL_HELM to 5.0 / 135, Items.LIMPWURT_ROOT to 11.0 / 135, osrs(20754) to 1.0 / 16), script = "giants.Giants_plugin"),
             "bryophyta" to Boss(8195, 115, 6, listOf(130, 100, 100, 90, 1), mapOf(
                 Items.BLACK_SQ_SHIELD to 5.0 / 128, Items.STEEL_BAR to 6.0 / 128, osrs(22374) to 1.0 / 16), script = "giants.Giants_plugin"),
+            "rune dragon" to Boss(8031, 330, 4, listOf(284, 284, 276, 196, 246), mapOf(
+                Items.RUNE_PLATEBODY to 9.0 / 127, Items.DRAGON_LIMBS to 1.0 / 800, osrs(22103) to 1.0 / 5000, Items.DRACONIC_VISAGE to 1.0 / 8000,
+                Items.CLUE_SCROLL_ELITE to 1.0 / 300), script = "vault.Vault_plugin"),
+            "adamant dragon" to Boss(8030, 295, 4, listOf(280, 280, 272, 186, 186), mapOf(
+                Items.ADAMANT_PLATEBODY to 9.0 / 110, Items.DRAGON_LIMBS to 1.0 / 1000, osrs(22100) to 1.0 / 5000, Items.DRACONIC_VISAGE to 1.0 / 9000,
+                Items.CLUE_SCROLL_ELITE to 1.0 / 320), script = "vault.Vault_plugin"),
         )
     }
 

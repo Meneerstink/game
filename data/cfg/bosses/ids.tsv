@@ -36,6 +36,10 @@ item	21745	26258	Jar of Stone
 item	21746	26259	Jar of Stone (noted)
 item	22006	26227	Skeletal visage
 item	22007	26228	Skeletal visage (noted)
+item	22100	26293	Dragon metal slice
+item	22101	26294	Dragon metal slice (noted)
+item	22103	26295	Dragon metal lump
+item	22104	26296	Dragon metal lump (noted)
 item	22106	26229	Jar of Decay
 item	22107	26230	Jar of Decay (noted)
 item	22111	26203	Dragonbone necklace
@@ -548,6 +552,7 @@ loc	27056	72743	null
 loc	27057	72744	null
 loc	27058	72745	null
 loc	27059	72360	null
+loc	27122	72859	
 loc	27787	72463	null
 loc	27899	72464	null
 loc	27901	72465	null
@@ -700,15 +705,78 @@ loc	32037	72259	null
 loc	32039	72260	null
 loc	32044	72261	null
 loc	32046	72262	null
+loc	32054	72860	Stone chest
+loc	32057	72861	Stone chest
+loc	32059	72862	null
+loc	32060	72863	null
+loc	32062	72864	null
+loc	32092	72865	null
+loc	32093	72866	null
+loc	32094	72867	null
+loc	32095	72868	null
+loc	32096	72869	null
+loc	32097	72870	null
+loc	32098	72871	null
+loc	32099	72872	null
+loc	32100	72873	null
+loc	32101	72874	null
+loc	32102	72875	null
+loc	32103	72876	null
+loc	32105	72877	null
+loc	32106	72878	null
+loc	32111	72879	null
+loc	32118	72880	Torch
+loc	32132	72881	Broken Doors
+loc	32134	72882	null
+loc	32135	72883	null
+loc	32136	72884	null
+loc	32137	72885	null
+loc	32139	72886	Machinery
+loc	32140	72887	null
+loc	32141	72888	Generator
+loc	32142	72889	null
+loc	32143	72890	Mural
+loc	32144	72891	Mural
+loc	32146	72922	null
+loc	32147	72892	Ancient Machinery
+loc	32148	72893	Strange Machine
+loc	32149	72894	null
+loc	32150	72895	null
+loc	32151	72896	Generator
+loc	32152	72897	null
+loc	32153	72898	Barrier
+loc	32156	72899	Machinery
+loc	32157	72900	Machinery
+loc	32158	72901	Ancient Machinery
+loc	32159	72902	Incubator
+loc	32160	72903	Incubator
+loc	32161	72904	Machinery
+loc	32162	72905	Stone crate
+loc	32171	72906	null
+loc	32177	72907	null
+loc	32178	72908	null
+loc	32179	72909	null
+loc	32180	72910	null
+loc	32187	72911	Stone crate
+loc	32188	72912	Stone crate
+loc	32189	72913	Stone crate
+loc	32190	72914	Stone chest
+loc	32191	72915	Giant vial
+loc	32199	72916	Strange Egg
+loc	32201	72917	Strange Egg
+loc	32202	72918	Strange Egg
 loc	32534	72857	Gate
 loc	32535	72853	Rock Pile
 loc	32536	72854	Logs
+loc	33608	72920	Machinery
 loc	34492	72855	null
+loc	34649	72919	Machinery
 loc	38848	72263	null
 loc	43859	72747	null
 loc	44837	72829	null
 loc	44838	72830	null
 loc	46242	72209	Sacrificial boat
+loc	54052	72921	null
 loc	56171	72748	null
 loc	56378	72856	Chest
 loc	56380	72831	Chest
@@ -810,6 +878,9 @@ npc	7886	15560	Dusk
 npc	7887	15561	Dusk
 npc	7888	15562	Dusk
 npc	7889	15563	Dusk
+npc	8030	15594	Adamant dragon
+npc	8031	15595	Rune dragon
+npc	8032	15596	null
 npc	8058	15509	Vorkath
 npc	8059	15510	Vorkath
 npc	8061	15511	Vorkath
@@ -823,6 +894,7 @@ region	4883	4883
 region	5139	5139	
 region	5140	5140	
 region	5395	5395	
+region	6223	6223	
 region	6727	5732	
 region	8280	4708	
 region	8536	4964	
@@ -840,6 +912,16 @@ region	12362	12362
 region	12363	12363	
 region	12441	7067	
 region	12955	7068	
+seq	79	16141	npc 8030
+seq	80	16160	
+seq	81	15610	
+seq	82	18385	
+seq	83	18386	
+seq	84	18387	
+seq	89	16161	
+seq	90	15537	npc 8030
+seq	91	15611	
+seq	92	15612	
 seq	357	18205	npc 2034
 seq	358	18206	npc 2034
 seq	374	18270	spotanim 50
@@ -893,6 +975,7 @@ seq	3847	15666	bestaand gedeeld effect
 seq	3848	15667	bestaand gedeeld effect
 seq	3849	15668	bestaand gedeeld effect
 seq	3860	18264	
+seq	3912	17715	spotanim 1488
 seq	3989	15921	npc 494
 seq	3990	18256	
 seq	3991	18257	
@@ -971,6 +1054,7 @@ seq	6648	18265	spotanim 1046
 seq	6732	18274	
 seq	6737	18216	npc 496
 seq	7068	18203	
+seq	7075	16165	npc 8032
 seq	7086	18204	npc 1616
 seq	7095	18317	
 seq	7096	18318	
@@ -1062,6 +1146,7 @@ seq	7888	18211	npc 8063
 seq	7889	18242	
 seq	7890	18243	
 seq	7891	18244	
+seq	7899	18388	
 seq	7946	18209	npc 8058
 seq	7947	18210	npc 8061
 seq	7948	15949	npc 8061
@@ -1158,6 +1243,9 @@ spotanim	1481	3392	bestaand gedeeld effect
 spotanim	1482	3627	
 spotanim	1483	3628	
 spotanim	1484	3629	
+spotanim	1486	3663	
+spotanim	1487	3664	
+spotanim	1488	3665	
 spotanim	1889	3651	
 spotanim	1890	3652	
 spotanim	1938	3653	
