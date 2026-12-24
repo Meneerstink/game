@@ -46,21 +46,34 @@ class WildernessLairsTests {
     }
 
     @Test
-    fun `medium diary opens multi lairs and hard diary opens singles plus lairs`() {
+    fun `owner 24-12 - every boss lair entrance opens without a diary or a boss task`() {
+        val p = player(0, 0)
+        listOf(
+            WildernessLairs.CALLISTO_DEN_ENTRANCE,
+            WildernessLairs.VETION_REST_ENTRANCE,
+            WildernessLairs.SILK_CHASM_ENTRANCE,
+            WildernessLairs.HUNTERS_END_ENTRANCE,
+            WildernessLairs.SKELETAL_TOMB_ENTRANCE,
+            WildernessLairs.WEB_CHASM_ENTRANCE,
+        ).forEach { assertTrue(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+    }
+
+    @Test
+    fun `OSRS rule - medium diary opens multi lairs and hard diary opens singles plus lairs`() {
         val p = player(0, 0)
         val multi = listOf(WildernessLairs.CALLISTO_DEN_ENTRANCE, WildernessLairs.VETION_REST_ENTRANCE, WildernessLairs.SILK_CHASM_ENTRANCE)
         val singles = listOf(WildernessLairs.HUNTERS_END_ENTRANCE, WildernessLairs.SKELETAL_TOMB_ENTRANCE, WildernessLairs.WEB_CHASM_ENTRANCE)
 
         Diaries.setClaimed(p, Diaries.Diary.WILDERNESS, 2)
-        multi.forEach { assertTrue(WildernessLairs.entryAllowed(p, it), "entrance $it") }
-        singles.forEach { assertFalse(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+        multi.forEach { assertTrue(WildernessLairs.osrsRequirementMet(p, it), "entrance $it") }
+        singles.forEach { assertFalse(WildernessLairs.osrsRequirementMet(p, it), "entrance $it") }
 
         Diaries.setClaimed(p, Diaries.Diary.WILDERNESS, 3)
-        (multi + singles).forEach { assertTrue(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+        (multi + singles).forEach { assertTrue(WildernessLairs.osrsRequirementMet(p, it), "entrance $it") }
     }
 
     @Test
-    fun `matching active Krystilia boss task opens both lairs without a diary`() {
+    fun `OSRS rule - matching active Krystilia boss task opens both lairs without a diary`() {
         val p = player(0, 0)
         val entrances = mapOf(
             SlayerAssignment.CALLISTO to listOf(WildernessLairs.CALLISTO_DEN_ENTRANCE, WildernessLairs.HUNTERS_END_ENTRANCE),
@@ -72,12 +85,12 @@ class WildernessLairsTests {
         for ((task, allowed) in entrances) {
             p.attr[SLAYER_ASSIGNMENT] = task.identifier
             for (entrance in entrances.values.flatten()) {
-                assertEquals(entrance in allowed, WildernessLairs.entryAllowed(p, entrance), "task $task, entrance $entrance")
+                assertEquals(entrance in allowed, WildernessLairs.osrsRequirementMet(p, entrance), "task $task, entrance $entrance")
             }
         }
 
         p.attr[SLAYER_AMOUNT] = 0
-        entrances.values.flatten().forEach { assertFalse(WildernessLairs.entryAllowed(p, it), "entrance $it") }
+        entrances.values.flatten().forEach { assertFalse(WildernessLairs.osrsRequirementMet(p, it), "entrance $it") }
     }
 
     @Test

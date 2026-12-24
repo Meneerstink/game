@@ -242,7 +242,16 @@ object WildernessLairs {
         WEB_CHASM_ENTRANCE to BossAccess(Diaries.Tier.HARD, SlayerAssignment.VENENATIS),
     )
 
-    fun entryAllowed(player: Player, entrance: Int): Boolean {
+    /**
+     * Owner 24-12-2026 ("Toch weghalen", after his three ::bug reports that he could not get in): this server asks no diary
+     * and no boss task at the six lair entrances, only the fee. OSRS does ask it; that rule stays below as [osrsRequirementMet].
+     */
+    const val DIARY_GATE = false
+
+    fun entryAllowed(player: Player, entrance: Int): Boolean = !DIARY_GATE || osrsRequirementMet(player, entrance)
+
+    /** The OSRS rule: the lair's Wilderness Diary tier, or an active boss task for that lair's boss. */
+    fun osrsRequirementMet(player: Player, entrance: Int): Boolean {
         val access = bossAccess.getValue(entrance)
         return Diaries.hasClaimed(player, Diaries.Diary.WILDERNESS, access.diaryTier) ||
             (Krystilia.active(player) && player.attr[SLAYER_ASSIGNMENT] == access.task.identifier)
