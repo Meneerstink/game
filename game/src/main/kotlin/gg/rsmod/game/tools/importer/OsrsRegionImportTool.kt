@@ -548,7 +548,8 @@ object OsrsRegionImportTool {
             "boss-guardians" to Batch(listOf(6727), listOf(31681, 31672, 31673, 31674, 31669, 31684, 31685), "Slayer Tower roof (Grotesque Guardians)",
                 squareOffset = -4 to 29, clearTileFlags = 0x8, dropHiddenOverlays = true),
             // Smoke Devil Dungeon; 30176 = its entrance south of Castle Wars.
-            "boss-thermy" to Batch(listOf(9363, 9619), listOf(534, 535, 536, 30176), "Smoke Devil Dungeon", clearTileFlags = 0x8, dropHiddenOverlays = true),
+            "boss-thermy" to Batch(listOf(9363, 9619), listOf(534, 535, 536, 30176), "Smoke Devil Dungeon", clearTileFlags = 0x8, dropHiddenOverlays = true,
+                overlayOverrides = mapOf(18 to 18)),
             // Crash Site Cavern; rev 667 has its own tunnels in 8280, so both squares go to the empty m18_100 / m19_100. 28686 = its entrance.
             "boss-gorillas" to Batch(listOf(8280, 8536), listOf(28686, 28687), "Crash Site Cavern (demonic gorillas)",
                 squareOffset = -14 to 12, clearTileFlags = 0x8, dropHiddenOverlays = true),

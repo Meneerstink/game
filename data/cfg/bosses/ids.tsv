@@ -12,6 +12,24 @@ item	13234	26236	Smouldering stone (noted)
 item	13245	26237	Jar of Souls
 item	13246	26238	Jar of Souls (noted)
 item	13249	26239	Key master teleport
+item	13273	26247	Unsired
+item	13274	26262	Bludgeon spine
+item	13275	26263	Bludgeon claw
+item	13276	26264	Bludgeon axon
+item	13277	26248	Jar of Miasma
+item	13278	26249	Jar of Miasma (noted)
+item	13279	26265	Overseer's book
+item	21724	26266	Brittle key
+item	21726	26250	Granite dust
+item	21728	26251	Granite cannonball
+item	21730	26252	Black tourmaline core
+item	21731	26253	Black tourmaline core (noted)
+item	21736	26254	Granite gloves
+item	21737	26255	Granite gloves (noted)
+item	21739	26256	Granite ring
+item	21740	26257	Granite ring (noted)
+item	21745	26258	Jar of Stone
+item	21746	26259	Jar of Stone (noted)
 item	22006	26227	Skeletal visage
 item	22007	26228	Skeletal visage (noted)
 item	22106	26229	Jar of Decay
@@ -22,15 +40,22 @@ item	22118	26231	Wrath talisman
 item	22119	26232	Wrath talisman (noted)
 item	22124	26233	Superior dragon bones
 item	22125	26234	Superior dragon bones (noted)
+item	25524	26260	Jar of Smoke
+item	25525	26261	Jar of Smoke (noted)
 item	30900	26242	Shark lure
 loc	85	72265	null
 loc	316	72365	null
 loc	324	72366	null
+loc	534	72418	Crevice
+loc	535	72419	Crevice
+loc	536	72420	Crevice
 loc	537	72367	Crevice
 loc	538	72368	Crevice
 loc	559	72212	null
 loc	561	72213	null
 loc	655	72369	null
+loc	657	72422	null
+loc	731	72423	null
 loc	732	72266	null
 loc	816	72370	null
 loc	1457	72371	null
@@ -43,6 +68,7 @@ loc	2383	72374	Soil
 loc	2639	72375	null
 loc	2745	72376	null
 loc	2759	72113	null
+loc	3609	72427	null
 loc	3958	72114	null
 loc	3959	72115	null
 loc	3960	72116	null
@@ -59,6 +85,10 @@ loc	5456	72377	null
 loc	5495	72126	Bed
 loc	5587	72378	null
 loc	5588	72379	null
+loc	6000	72428	null
+loc	6002	72429	null
+loc	6003	72430	null
+loc	6298	72431	Skeleton
 loc	6926	72268	null
 loc	7389	72214	null
 loc	7823	72269	null
@@ -71,6 +101,7 @@ loc	7829	72275	null
 loc	7830	72276	null
 loc	7834	72277	null
 loc	8724	72127	null
+loc	8909	72432	null
 loc	10064	72128	null
 loc	10065	72129	null
 loc	10066	72130	null
@@ -127,13 +158,31 @@ loc	12937	72171	null
 loc	12938	72172	null
 loc	12939	72173	null
 loc	12940	72174	null
+loc	14018	72434	Bones
+loc	14019	72435	Bones
+loc	14020	72436	Bones
+loc	14021	72437	Bones
+loc	14022	72438	Bones
+loc	14387	72439	null
+loc	14388	72440	null
+loc	14389	72441	null
+loc	14393	72442	null
+loc	14456	72443	null
+loc	14457	72444	null
+loc	14458	72445	null
+loc	14459	72446	null
+loc	14460	72447	null
+loc	14464	72448	null
+loc	14465	72449	null
 loc	14482	72175	null
 loc	14483	72176	null
 loc	14484	72177	null
 loc	14501	72178	null
+loc	14528	72450	Bones
 loc	14645	72282	Skeleton
 loc	14674	72283	Skeleton
 loc	14675	72284	Skeleton
+loc	14708	72451	Bones
 loc	15089	72383	null
 loc	15150	72384	null
 loc	15151	72385	null
@@ -141,12 +190,15 @@ loc	15152	72386	null
 loc	15168	72387	null
 loc	15170	72388	null
 loc	15173	72389	null
+loc	16392	72456	null
+loc	16393	72457	null
 loc	16403	72179	null
 loc	16406	72215	null
 loc	16412	72180	null
 loc	16424	72181	null
 loc	16446	72216	null
 loc	16553	72182	null
+loc	16554	72458	null
 loc	17030	72217	null
 loc	17118	72285	Pool of Slime
 loc	20196	72286	null
@@ -212,6 +264,7 @@ loc	22350	72183	null
 loc	22351	72184	null
 loc	22494	72342	null
 loc	22495	72343	null
+loc	22655	72452	null
 loc	23100	72344	null
 loc	23101	72345	Soul boat
 loc	23102	72346	null
@@ -223,6 +276,9 @@ loc	23108	72350	null
 loc	23109	72351	null
 loc	23112	72352	null
 loc	23610	72353	null
+loc	25326	72459	null
+loc	25327	72460	null
+loc	25328	72461	null
 loc	25337	72221	null
 loc	26294	72354	null
 loc	26552	72390	null
@@ -236,11 +292,60 @@ loc	26570	72358	null
 loc	26571	72359	null
 loc	26715	72391	null
 loc	26716	72392	null
+loc	26947	72462	null
 loc	27059	72360	null
+loc	27787	72463	null
+loc	27899	72464	null
+loc	27901	72465	null
+loc	27903	72466	null
+loc	27905	72467	null
+loc	27907	72468	null
+loc	27909	72469	null
+loc	27911	72470	null
+loc	27913	72471	null
+loc	28686	72509	Cavern entrance
+loc	28687	72472	Rope
+loc	28688	72473	null
+loc	28689	72474	null
+loc	28690	72475	null
+loc	28691	72476	null
+loc	28692	72477	null
+loc	28693	72478	null
+loc	28694	72479	null
+loc	28695	72480	null
+loc	28696	72481	null
+loc	28697	72482	null
+loc	28698	72483	null
+loc	28699	72484	null
+loc	28700	72485	null
+loc	28701	72486	null
+loc	28702	72487	null
+loc	28703	72488	null
+loc	28704	72489	null
+loc	28705	72490	null
+loc	28706	72491	null
+loc	28707	72492	null
+loc	28708	72493	null
+loc	28709	72494	null
+loc	28710	72495	null
+loc	28711	72496	null
+loc	28712	72497	null
+loc	28713	72498	null
+loc	28714	72499	null
+loc	28715	72500	null
+loc	28716	72501	null
+loc	28717	72502	Ruptured cavern
+loc	28718	72503	Ruptured cavern
+loc	28719	72504	Ruptured cavern
+loc	28720	72505	Ruptured cavern
+loc	28815	72506	null
+loc	28820	72507	Ruptured cavern
+loc	28821	72508	Ruptured cavern
 loc	29041	72185	null
 loc	29868	72222	null
 loc	29869	72223	null
 loc	29870	72224	null
+loc	30176	72453	Smoky cave
 loc	30177	72399	Cave Entrance
 loc	30178	72393	Cave Exit
 loc	30179	72394	Hole
@@ -315,6 +420,8 @@ npc	492	15525	Cave kraken
 npc	493	15526	Whirlpool
 npc	494	15521	Kraken
 npc	496	15522	Whirlpool
+npc	498	15564	Smoke devil
+npc	499	15590	Thermonuclear smoke devil
 npc	1616	15493	High Priestess Zul-Harcinqa
 npc	2033	15494	Priestess Zul-Gwenwynig
 npc	2034	15495	Zul-Urgish
@@ -339,7 +446,51 @@ npc	5866	15517	Cerberus
 npc	5867	15518	Summoned Soul
 npc	5868	15519	Summoned Soul
 npc	5869	15520	Summoned Soul
+npc	5886	15529	Abyssal Sire
+npc	5887	15530	Abyssal Sire
+npc	5888	15531	Abyssal Sire
+npc	5889	15532	Abyssal Sire
+npc	5890	15533	Abyssal Sire
+npc	5891	15534	Abyssal Sire
+npc	5908	15535	Abyssal Sire
+npc	5909	15536	Tentacle
+npc	5910	15537	Tentacle
+npc	5911	15538	Tentacle
+npc	5912	15539	Tentacle
+npc	5913	15540	Tentacle
+npc	5914	15541	Respiratory system
+npc	5915	15542	<col=00ffff>Vent</col>
+npc	5916	15543	Spawn
+npc	5917	15544	Spawn
+npc	5918	15545	Scion
+npc	6177	15546	Scion
+npc	6479	15547	<col=00ffff>Eye</col>
+npc	6480	15548	<col=00ffff>Eye</col>
+npc	7144	15566	Demonic gorilla
+npc	7145	15567	Demonic gorilla
+npc	7146	15568	Demonic gorilla
+npc	7147	15569	Demonic gorilla
+npc	7148	15570	Demonic gorilla
+npc	7149	15571	Demonic gorilla
+npc	7150	15572	Tortured gorilla
+npc	7151	15573	Tortured gorilla
 npc	7412	15527	Lieve McCracken
+npc	7654	15565	Breive
+npc	7849	15549	Dusk
+npc	7850	15550	Dawn
+npc	7851	15551	Dusk
+npc	7852	15552	Dawn
+npc	7853	15553	Dawn
+npc	7854	15554	Dusk
+npc	7855	15555	Dusk
+npc	7882	15556	Dusk
+npc	7883	15557	Dusk
+npc	7884	15558	Dawn
+npc	7885	15559	Dawn
+npc	7886	15560	Dusk
+npc	7887	15561	Dusk
+npc	7888	15562	Dusk
+npc	7889	15563	Dusk
 npc	8058	15509	Vorkath
 npc	8059	15510	Vorkath
 npc	8061	15511	Vorkath
@@ -351,16 +502,21 @@ region	4883	4883
 region	5139	5139	
 region	5140	5140	
 region	5395	5395	
+region	8280	4708	
+region	8536	4964	
 region	8751	8751	
 region	9007	9007	
 region	9008	9008	
 region	9023	9023	
 region	9116	9116	
+region	9363	9363	
+region	9619	9619	
 seq	357	18205	npc 2034
 seq	358	18206	npc 2034
 seq	374	18270	spotanim 50
 seq	375	15489	spotanim 49
 seq	385	385	bestaand gedeeld effect
+seq	465	17704	spotanim 1276
 seq	693	15715	spotanim 1472
 seq	703	15743	spotanim 1230
 seq	808	808	npc 2033
@@ -371,9 +527,14 @@ seq	822	822	npc 2033
 seq	827	827	bestaand gedeeld effect
 seq	1261	18192	
 seq	1363	18193	
+seq	1570	17711	spotanim 1437
+seq	1571	17319	spotanim 1438
 seq	1721	15924	npc 2045
 seq	1741	18228	
 seq	1742	18229	
+seq	1813	18284	spotanim 342
+seq	1828	15574	npc 498
+seq	1829	15573	npc 498
 seq	1990	16216	spotanim 1470
 seq	2331	15775	npc 2036
 seq	2405	15925	npc 2045
@@ -385,11 +546,15 @@ seq	2414	15928	npc 2045
 seq	2599	18200	
 seq	2769	16110	npc 7412
 seq	2770	16109	npc 7412
+seq	2851	18346	
 seq	3151	16106	spotanim 1045
 seq	3617	18217	npc 5535
 seq	3618	18261	
 seq	3619	18262	
 seq	3620	18263	
+seq	3847	15666	bestaand gedeeld effect
+seq	3848	15667	bestaand gedeeld effect
+seq	3849	15668	bestaand gedeeld effect
 seq	3860	18264	
 seq	3989	15921	npc 494
 seq	3990	18256	
@@ -417,7 +582,23 @@ seq	4502	18269	spotanim 1246
 seq	4515	18201	
 seq	4517	18202	
 seq	4519	18218	npc 12599
+seq	4521	18327	
+seq	4522	18328	
+seq	4523	18329	
+seq	4524	18296	npc 5916
+seq	4525	18297	npc 5916
+seq	4526	18275	spotanim 1274
+seq	4527	18285	npc 5886
+seq	4528	18307	
+seq	4529	18286	npc 5887
+seq	4530	18308	
+seq	4531	18309	
+seq	4532	18310	
+seq	4533	18287	npc 5889
+seq	4534	18288	npc 5889
 seq	4537	18207	npc 2035
+seq	5034	17707	spotanim 1303
+seq	5035	17706	spotanim 856
 seq	5068	18219	
 seq	5069	18220	
 seq	5070	18208	npc 2042
@@ -425,15 +606,102 @@ seq	5071	18221
 seq	5072	18222	
 seq	5073	18223	
 seq	5358	17702	spotanim 1044
+seq	5366	18311	
+seq	5367	18312	
+seq	5368	18313	
+seq	5369	18314	
+seq	5635	18282	spotanim 1304
+seq	5636	18283	spotanim 1305
+seq	5751	18315	
+seq	5755	18316	
 seq	5804	18224	
 seq	5806	18225	
 seq	5807	18226	
 seq	5808	18227	
 seq	6648	18265	spotanim 1046
+seq	6732	18274	
 seq	6737	18216	npc 496
 seq	7068	18203	
 seq	7086	18204	npc 1616
+seq	7095	18317	
+seq	7096	18318	
+seq	7097	18289	npc 5891
+seq	7098	18319	
+seq	7099	18290	npc 5908
+seq	7100	18320	
+seq	7101	18271	
+seq	7102	18326	
+seq	7103	18295	npc 5915
+seq	7105	18272	
+seq	7106	18294	npc 5912
+seq	7107	18292	npc 5910
+seq	7108	18321	
+seq	7109	18322	
+seq	7110	18291	npc 5909
+seq	7111	18323	
+seq	7112	18324	
+seq	7113	18293	npc 5911
+seq	7114	18325	
+seq	7115	17966	spotanim 1275
+seq	7116	18273	
+seq	7123	18330	
+seq	7124	15848	npc 5918
+seq	7125	15847	npc 5918
+seq	7126	18331	
+seq	7127	18332	
+seq	7128	18333	
+seq	7129	18334	
 seq	7135	18260	
+seq	7224	18368	
+seq	7225	18369	
+seq	7226	18370	
+seq	7227	18371	
+seq	7228	18372	
+seq	7229	18373	
+seq	7230	18305	npc 7144
+seq	7233	18306	npc 7144
+seq	7472	17574	spotanim 1436
+seq	7765	18276	spotanim 1434
+seq	7766	18335	
+seq	7767	18336	
+seq	7768	15897	npc 7852
+seq	7769	18337	
+seq	7770	18338	
+seq	7771	18339	
+seq	7772	18340	
+seq	7773	18341	
+seq	7774	18342	
+seq	7775	18343	
+seq	7776	18344	
+seq	7777	18345	
+seq	7778	18347	
+seq	7779	18301	npc 7882
+seq	7780	18302	npc 7882
+seq	7781	18298	npc 7851
+seq	7782	18299	npc 7851
+seq	7783	18348	
+seq	7784	18349	
+seq	7785	18350	
+seq	7786	18351	
+seq	7787	18352	
+seq	7788	18353	
+seq	7789	18354	
+seq	7790	18355	
+seq	7791	18300	npc 7855
+seq	7792	18356	
+seq	7793	18357	
+seq	7794	18358	
+seq	7795	18359	
+seq	7796	18360	
+seq	7797	18303	npc 7887
+seq	7798	18304	npc 7887
+seq	7799	18361	
+seq	7800	18362	
+seq	7801	18363	
+seq	7802	18364	
+seq	7803	18365	
+seq	7809	18366	
+seq	7819	18277	spotanim 1449
 seq	7884	17296	spotanim 1479
 seq	7885	18266	spotanim 1478
 seq	7887	18212	npc 8063
@@ -462,13 +730,19 @@ seq	8528	18252
 seq	8529	18253	
 seq	8530	18254	
 seq	8531	18255	
+seq	8758	18367	
 seq	8867	18194	
+seq	9026	18278	spotanim 1889
+seq	9027	18279	spotanim 1890
+seq	9109	18280	spotanim 1938
+seq	11843	18281	spotanim 3040
 seq	12042	15776	npc 2036
 seq	13160	18195	
 seq	13536	18196	
 seq	13537	18197	
 seq	13538	18198	
 seq	13561	18199	
+spotanim	32	3659	
 spotanim	34	3636	
 spotanim	49	3637	
 spotanim	50	3638	
@@ -478,9 +752,15 @@ spotanim	156	3126	bestaand gedeeld effect
 spotanim	157	3127	bestaand gedeeld effect
 spotanim	162	3120	bestaand gedeeld effect
 spotanim	163	3121	bestaand gedeeld effect
+spotanim	245	3217	bestaand gedeeld effect
+spotanim	305	3195	bestaand gedeeld effect
+spotanim	342	3660	
 spotanim	369	3208	bestaand gedeeld effect
 spotanim	393	3639	
 spotanim	395	3216	bestaand gedeeld effect
+spotanim	643	3051	bestaand gedeeld effect
+spotanim	644	3052	bestaand gedeeld effect
+spotanim	856	3661	
 spotanim	1044	3614	
 spotanim	1045	3615	
 spotanim	1046	3616	
@@ -493,6 +773,21 @@ spotanim	1245	3632
 spotanim	1246	3633	
 spotanim	1247	3634	
 spotanim	1248	3635	
+spotanim	1274	3640	
+spotanim	1275	3641	
+spotanim	1276	3642	
+spotanim	1302	3655	
+spotanim	1303	3656	
+spotanim	1304	3657	
+spotanim	1305	3658	
+spotanim	1434	3643	
+spotanim	1435	3644	
+spotanim	1436	3645	
+spotanim	1437	3646	
+spotanim	1438	3647	
+spotanim	1444	3648	
+spotanim	1445	3649	
+spotanim	1449	3650	
 spotanim	1460	3071	bestaand gedeeld effect
 spotanim	1466	3077	bestaand gedeeld effect
 spotanim	1470	3619	
@@ -507,5 +802,10 @@ spotanim	1481	3392	bestaand gedeeld effect
 spotanim	1482	3627	
 spotanim	1483	3628	
 spotanim	1484	3629	
+spotanim	1889	3651	
+spotanim	1890	3652	
+spotanim	1938	3653	
+spotanim	3040	3654	
+synth	3879	11185	
 synth	10027	11183	
 synth	10029	11184	

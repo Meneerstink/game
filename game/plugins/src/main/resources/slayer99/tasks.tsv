@@ -181,6 +181,7 @@ NIEVE	TROLLS	120	185	6		1	60			complete	and		Nieve_Slayer_assignments
 NIEVE	TUROTH	120	185	3		55	60			complete	and		Nieve_Slayer_assignments
 NIEVE	TZHAAR	110	180	10		1	0			complete	and	Hot Stuff	Nieve_Slayer_assignments
 NIEVE	VAMPYRES	110	170	6	200-250	1	0			complete	and	Actual Vampyre Slayer	Nieve_Slayer_assignments
+NIEVE	SMOKE_DEVILS	120	185	7		93	85			complete	and		Nieve_Slayer_assignments
 DURADEL	ABERRANT_SPECTRE	130	200	7	200-250	60	65		Priest in Peril	complete	and		Duradel_Slayer_assignments
 DURADEL	ABYSSAL_DEMON	130	200	12	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Duradel_Slayer_assignments
 DURADEL	ANKOU	50	80	5	91-150	1	40			complete	and		Duradel_Slayer_assignments
@@ -211,3 +212,4 @@ DURADEL	SUQAHS	60	90	8	186-250	1	85		Lunar Diplomacy	started	and		Duradel_Slayer
 DURADEL	TROLLS	130	200	6		1	60			complete	and		Duradel_Slayer_assignments
 DURADEL	TZHAAR	130	199	10		1	0			complete	and	Hot Stuff	Duradel_Slayer_assignments
 DURADEL	VAMPYRES	100	210	8	200-250	1	0			complete	and	Actual Vampyre Slayer	Duradel_Slayer_assignments
+DURADEL	SMOKE_DEVILS	130	200	9		93	85			complete	and		Duradel_Slayer_assignments

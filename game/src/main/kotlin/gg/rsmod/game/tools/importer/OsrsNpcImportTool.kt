@@ -222,6 +222,10 @@ object OsrsNpcImportTool {
             // scions 5916-5918 6177, the chamber eyes 6479/6480; Dusk and Dawn 7849-7855 7882-7889; smoke devil 498 and Breive 7654; demonic
             // gorillas 7144-7149 and tortured gorillas 7150/7151.
             "bosses-2" to (5886..5891) + (5908..5918) + listOf(6177, 6479, 6480) + (7849..7855) + (7882..7889) + listOf(498, 7654) + (7144..7151),
+            // The Thermonuclear smoke devil as its own npc: local 14460 is the Breach version with Breach stats.
+            "bosses-2b" to listOf(499),
+            // The demonic gorillas again, now with their prayer head icon (opcode 102).
+            "bosses-2c" to (7144..7149).toList(),
             "slayer-superiors" to listOf(7388, 7389, 7390, 7392, 7393, 7394, 7395, 7396, 7397, 7398, 7399, 7401, 7402, 7404, 7405, 7406, 7407,
                 7409, 7410, 7411, 10397),
         )
@@ -530,6 +534,11 @@ object OsrsNpcImportTool {
         if (n.contrast != 0) {
             out.u8(101)
             out.u8(OsrsItemImportTool.rev667Contrast(n.contrast))
+        }
+        // The protection prayer over a demonic gorilla's head: the 667 opcode 102 is one head icon number.
+        if (n.headIcon >= 0) {
+            out.u8(102)
+            out.u16(n.headIcon)
         }
         if (n.rotationSpeed != 32) {
             out.u8(103)
