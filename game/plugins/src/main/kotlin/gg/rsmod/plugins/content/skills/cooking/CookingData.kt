@@ -190,6 +190,30 @@ enum class CookingData(
         gauntletLowChance = 15,
         gauntletHighChance = 270,
     ),
+    // LIJST 24-12 point 4 (OSRS Wiki Anglerfish: 84 Cooking, 230 xp, fire 1/200, range 1/220, gauntlets 12/260) and the dark crab
+    // that could be fished but not cooked (OSRS Wiki Dark crab: 90 Cooking, 215 xp, fire or range 10/222).
+    ANGLERFISH(
+        raw = gg.rsmod.plugins.content.skills.fishing.FishingItems.RAW_ANGLERFISH,
+        cooked = Items.ANGLERFISH,
+        burnt = gg.rsmod.plugins.content.skills.fishing.FishingItems.BURNT_ANGLERFISH,
+        levelRequirement = 84,
+        experience = 230.0,
+        lowChance = 1,
+        highChance = 200,
+        rangeLowChance = 1,
+        rangeHighChance = 220,
+        gauntletLowChance = 12,
+        gauntletHighChance = 260,
+    ),
+    DARK_CRAB(
+        raw = Items.RAW_DARK_CRAB,
+        cooked = Items.DARK_CRAB,
+        burnt = Items.BURNT_DARK_CRAB,
+        levelRequirement = 90,
+        experience = 215.0,
+        lowChance = 10,
+        highChance = 222,
+    ),
 
     // KARAMBWAN-KOKEN (skills census 28-11: raw karambwan was fishable at 65 but could not be cooked). OSRS Wiki Cooked karambwan:
     // 30 Cooking, 190 xp, fire or range 70/255. The Tai Bwo Wannai Trio / Tinsay unlock is not in this game, so it is not asked;

@@ -3,8 +3,8 @@ package gg.rsmod.plugins.content.areas.kourend
 import gg.rsmod.plugins.api.cfg.Npcs
 
 // FISHING-CONTROLE-2412 points 35-39: the ordinary fishing spots of Great Kourend and the Kebos Lowlands on their OSRS start tiles
-// (OpenRune raw-cache map/npcs/kourend.toml; OSRS npc options -> our spot of the same options). Not here: aerial fishing (Lake Molch)
-// and the three anglerfish spots of Port Piscarilius (no anglerfish in the game yet).
+// (OpenRune raw-cache map/npcs/kourend.toml; OSRS npc options -> our spot of the same options). Not here: aerial fishing (Lake Molch).
+// The three anglerfish spots of Port Piscarilius: skills/fishing/fishing_osrs_extras.plugin.kts (LIJST 24-12 point 4).
 
 // Small Net / Bait
 listOf(

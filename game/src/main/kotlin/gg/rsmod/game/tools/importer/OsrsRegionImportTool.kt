@@ -548,6 +548,14 @@ object OsrsRegionImportTool {
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            // LIJST 24-12 point 8 (owner 24-12 "doe"): The Warrens under Port Piscarilius (OSRS Wiki "The Warrens": map 1774,10144; the
+            // manhole 31706 at 1813,3745 is already our loc 70192; Zenyte InstantMovementObjects PORT_PISCARILIUS_MANHOLE lands on
+            // 1812,10145 next to the "Ladder" 31708 at 1813,10145). Both squares are empty in our map; the server side (manhole, ladder,
+            // people 16001-16016) follows once the import has given the ladder its local id.
+            "warrens" to Batch(listOf(7070, 7326), emptyList(), "The Warrens (Port Piscarilius sewer)",
+                clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
             "lizardman-caves" to Batch(listOf(5275, 5277), emptyList(), "Lizardman Caves + Lizardman Temple (shamans)",
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),

@@ -33,7 +33,7 @@ object NigelWares {
      * from Hueycoatl hides (coif 2, body 3, chaps 2, vambraces 1) and the Hueycoatl is not on this server. Price: 1,500 points
      * per hide the OSRS recipe uses. Tradeable as in OSRS.
      */
-    enum class Gear(val item: Int, val price: Int, val named: String, val extra: Int? = null) {
+    enum class Gear(val item: Int, val price: Int, val named: String, val extra: Int? = null, val amount: Int = 1) {
         HUEYCOATL_HIDE_COIF(25497, 3_000, "Hueycoatl hide coif"),
         HUEYCOATL_HIDE_BODY(25498, 4_500, "Hueycoatl hide body"),
         HUEYCOATL_HIDE_CHAPS(25499, 3_000, "Hueycoatl hide chaps"),
@@ -103,6 +103,15 @@ object NigelWares {
         MYSTIC_ROBE_BOTTOM_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_ROBE_BOTTOM_DUSK, 400, "Mystic robe bottom (dusk)"),
         MYSTIC_GLOVES_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_GLOVES_DUSK, 200, "Mystic gloves (dusk)"),
         MYSTIC_BOOTS_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_BOOTS_DUSK, 200, "Mystic boots (dusk)"),
+        // LIJST 24-12 point 4 ([gg.rsmod.plugins.content.skills.fishing.FishingItems]): no Fishing Trawler rewards, Tempoross or
+        // crystal tool seed (Gauntlet) here. Prices (ours): by the OSRS effort of the source; the flakes come per 500.
+        ANGLER_HAT(gg.rsmod.plugins.content.skills.fishing.FishingItems.ANGLER_HAT, 400, "Angler hat"),
+        ANGLER_TOP(gg.rsmod.plugins.content.skills.fishing.FishingItems.ANGLER_TOP, 600, "Angler top"),
+        ANGLER_WADERS(gg.rsmod.plugins.content.skills.fishing.FishingItems.ANGLER_WADERS, 500, "Angler waders"),
+        ANGLER_BOOTS(gg.rsmod.plugins.content.skills.fishing.FishingItems.ANGLER_BOOTS, 300, "Angler boots"),
+        FISH_BARREL(gg.rsmod.plugins.content.skills.fishing.FishingItems.FISH_BARREL, 1_500, "Fish barrel"),
+        SPIRIT_FLAKES(gg.rsmod.plugins.content.skills.fishing.FishingItems.SPIRIT_FLAKES, 250, "Spirit flakes (500)", amount = 500),
+        CRYSTAL_HARPOON(gg.rsmod.plugins.content.skills.fishing.FishingItems.CRYSTAL_HARPOON, 4_000, "Crystal harpoon"),
     }
 
     /**
@@ -128,7 +137,7 @@ object NigelWares {
     ): Result {
         if (NigelRewardStore.balance(player) < gear.price) return Result.NOT_ENOUGH
         val inventory = ItemContainer(player.inventory)
-        if (!DeadmanInventory.add(inventory, Item(gear.item))) return Result.NO_SPACE
+        if (!DeadmanInventory.add(inventory, Item(gear.item, gear.amount))) return Result.NO_SPACE
         gear.extra?.let { if (!DeadmanInventory.add(inventory, Item(it))) return Result.NO_SPACE }
         if (!PointBalance.take(player.attr, POINTS, gear.price)) return Result.NOT_ENOUGH
         DeadmanInventory.publish(inventory, player.inventory)
