@@ -18,31 +18,33 @@ import java.io.File
 val bulkDropIds = HashSet<Int>()
 
 on_world_init_late {
-    val file = File(BulkNpcDropTables.DEFAULT_PATH)
-    if (!file.exists()) {
-        logger.warn("Bulk npc drop tables file not found: {}", file.absolutePath)
-        return@on_world_init_late
-    }
-    val result = BulkNpcDropTables.load(world.definitions, file)
-    var handWritten = 0
-    result.tables.forEach { (npc, table) ->
-        if (DropTableFactory.hasTable(npc)) {
-            handWritten++
-        } else {
-            DropTableFactory.register(DropTableFactory.withExtras(npc, table), npc)
-            bulkDropIds += npc
+    listOf(BulkNpcDropTables.DEFAULT_PATH, BulkNpcDropTables.OSRS_PATH).map { File(it) }.forEach { file ->
+        if (!file.exists()) {
+            logger.warn("Bulk npc drop tables file not found: {}", file.absolutePath)
+            return@forEach
         }
+        val result = BulkNpcDropTables.load(world.definitions, file)
+        var handWritten = 0
+        result.tables.forEach { (npc, table) ->
+            if (DropTableFactory.hasTable(npc)) {
+                handWritten++
+            } else {
+                DropTableFactory.register(DropTableFactory.withExtras(npc, table), npc)
+                bulkDropIds += npc
+            }
+        }
+        logger.info(
+            "Bulk npc drop tables: registered {} tables of {} ({} ids kept their hand-written table; {} rows for unknown npcs " +
+                "skipped, {} unknown item refs and {} un-notable item refs dropped).",
+            result.tables.size - handWritten,
+            file.name,
+            handWritten,
+            result.skippedUnknownNpc,
+            result.droppedUnknownItem,
+            result.droppedUnnotable,
+        )
     }
     (DropTableFactory.extraIds() - bulkDropIds).forEach { logger.warn("Npc {} has extra drops but no row in drop-tables.json: it drops nothing.", it) }
-    logger.info(
-        "Bulk npc drop tables: registered {} tables ({} ids kept their hand-written table; {} rows for unknown npcs " +
-            "skipped, {} unknown item refs and {} un-notable item refs dropped).",
-        bulkDropIds.size,
-        handWritten,
-        result.skippedUnknownNpc,
-        result.droppedUnknownItem,
-        result.droppedUnnotable,
-    )
 }
 
 on_npc_killed { killer, npc ->

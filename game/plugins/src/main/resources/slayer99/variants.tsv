@@ -1,21 +1,21 @@
 assignment	names
-ABERRANT_SPECTRE	aberrant spectre
+ABERRANT_SPECTRE	aberrant spectre|deviant spectre|repugnant spectre
 ABYSSAL_DEMON	abyssal demon|abyssal sire|greater abyssal demon
-ANKOU	ankou
+ANKOU	ankou|dark ankou
 AQUANITES	aquanite
 ARAXYTES	araxyte
 AVIANSIE	aviansie|flight kilisa|flockleader geerin|kree'arra|wingman skree
 BANDIT	bandit|black heather|donny the lad|speedy keith
-BANSHEE	banshee
+BANSHEE	banshee|screaming twisted banshee|twisted banshee
 BASILISKS	basilisk|monstrous basilisk
 BAT	albino bat|bat|death wing|giant bat
 BEAR	artio|bear cub|black bear|callisto|grizzly bear|grizzly bear cub
 BIRD	bird|chicken|chompy bird|duck|duckling|mounted terrorbird gnome|rooster|seagull|terrorbird|undead chicken|vulture
-BLACK_DEMON	balfrug kreeyath|black demon|porazdir
-BLACK_DRAGON	baby black dragon|black dragon|king black dragon
+BLACK_DEMON	balfrug kreeyath|black demon|porazdir|skotizo
+BLACK_DRAGON	baby black dragon|black dragon|brutal black dragon|king black dragon
 BLACK_KNIGHT	black knight
 BLOODVELD	bloodveld|mutated bloodveld
-BLUE_DRAGONS	baby blue dragon|blue dragon
+BLUE_DRAGONS	baby blue dragon|blue dragon|brutal blue dragon
 BRINE_RATS	brine rat
 CATABLEPON	catablepon
 CAVE_BUG	cave bug
@@ -26,7 +26,7 @@ CAVE_SLIME	cave slime
 CHAOS_DRUID	chaos druid|elder chaos druid
 COCKATRICE	cockatrice
 COW	cow|cow calf|undead cow
-CRABS	crab|rock crab
+CRABS	crab|king sand crab|rock crab
 CRAWLING_HAND	crawling hand
 CROCODILES	crocodile
 DAGANNOTH	dagannoth|dagannoth fledgeling|dagannoth prime|dagannoth rex|dagannoth spawn|dagannoth supreme
@@ -48,7 +48,7 @@ GARGOYLE	gargoyle|dusk
 GHOST	death wing|ghost|tortured soul
 GHOUL	ghoul
 GOBLIN	cave goblin guard|goblin|sergeant grimspike|sergeant steelwill|sergeant strongstack
-GREATER_DEMON	greater demon|k'ril tsutsaroth|tstanon karlak
+GREATER_DEMON	greater demon|k'ril tsutsaroth|skotizo|tstanon karlak
 GREEN_DRAGON	brutal green dragon|elvarg|green dragon
 HARPIE_BUG_SWARMS	harpie bug swarm
 HELLHOUNDS	cerberus|hellhound
@@ -58,14 +58,14 @@ ICEFIEND	icefiend
 ICE_GIANT	ice giant
 ICE_WARRIOR	ice warrior|icelord
 INFERNAL_MAGE	infernal mage
-JELLY	jelly|vitreous warped jelly
+JELLY	jelly|vitreous warped jelly|warped jelly
 JUNGLE_HORRORS	jungle horror
 KALPHITE	kalphite guardian|kalphite queen|kalphite soldier|kalphite worker
 KILLERWATTS	killerwatt
 KURASK	kurask
 LAVA_DRAGON	lava dragon
 LESSER_DEMON	lesser demon|zakl'n gritch
-LIZARDMEN	lizardman shaman
+LIZARDMEN	lizardman|lizardman brute|lizardman shaman
 MAGIC_AXE	magic axe
 MAMMOTH	mammoth
 METAL_DRAGONS	bronze dragon|iron dragon|mithril dragon|steel dragon
@@ -75,13 +75,13 @@ MOLANISKS	molanisk
 MONKEY	monkey|monkey archer|monkey guard|monkey zombie
 MOSS_GIANT	moss giant
 MUTATED_ZYGOMITES	mutated zygomite
-NECHRYAEL	nechryael
+NECHRYAEL	greater nechryael|nechryael
 OGRES	enclave guard|ogre|ogre chieftain|ogress warrior
 OTHERWORLDLY_BEINGS	otherworldly being
 PIRATE	pirate|zombie pirate
 PYREFIEND	flaming pyrelord|pyrefiend|pyrelord
 RATS	brine rat|crypt rat|dungeon rat|giant crypt rat|giant rat|rat
-RED_DRAGONS	baby red dragon|red dragon
+RED_DRAGONS	baby red dragon|brutal red dragon|red dragon
 ROCK_SLUG	rockslug
 ROGUE	rogue
 SCABARITES	locust rider|scarab|scarab mage|scarab swarm|scarabs
@@ -92,7 +92,7 @@ SHADOW_WARRIORS	shadow warrior
 SKELETAL_WYVERNS	skeletal wyvern
 SKELETON	calvar'ion|skeleton|skeleton fremennik|skeleton mage|skogre|vet'ion
 SMOKE_DEVILS	smoke devil|smokedevil|thermonuclear smoke devil
-SPIDER	araxyte|blessed spider|callisto|crypt spider|deadly red spider|giant crypt spider|giant spider|ice spider|jungle spider|poison spider|shadow spider|spider|spindel|venenatis
+SPIDER	araxyte|blessed spider|callisto|crypt spider|deadly red spider|giant crypt spider|giant spider|ice spider|jungle spider|poison spider|sarachnis|shadow spider|spider|spindel|temple spider|venenatis
 SPIRITUAL_CREATURE	spiritual mage|spiritual ranger|spiritual warrior
 SUQAHS	suqah
 TERROR_DOGS	terror dog
@@ -106,3 +106,6 @@ WEREWOLVES	werewolf
 WILDERNESS_BOSSES_DEMI_BOSSES	artio|callisto
 WOLF	big wolf|desert wolf|dire wolf|ice wolf|jungle wolf|white wolf|wolf
 ZOMBIE	armoured zombie|monkey zombie|undead chicken|undead cow|undead one|zogre|zombie|zombie pirate|zombie rat
+WYRMS	wyrm
+HYDRAS	hydra
+HYDRAS	alchemical hydra

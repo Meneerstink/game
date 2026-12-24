@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.quests.tab
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.plugins.content.areas.kourend.forthos.GrubbyChest
 import gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessLairs
 import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.isMulti
@@ -42,6 +43,7 @@ object DropViewerPlaces {
                 DropSources.Kind.CHEST -> DeadmanChestWorld.activeTimed()?.tile
                 DropSources.Kind.GUARDIAN -> DeadmanChestWorld.activeTimed()?.tile
                 DropSources.Kind.BARROWS -> Tile(3565, 3289)
+                DropSources.Kind.GRUBBY -> GrubbyChest.TILE
                 // N462: the Jaltevas Pyramid entrance in the Necropolis (toa_necropolis.plugin.kts ENTRANCE).
                 DropSources.Kind.TOA -> Tile(3357, 2711)
                 // CoX: the entrance steps on Mount Quidamortem (cox_raid.plugin.kts, RAIDS_ENTRANCE_STEPS 29777 at 1232,3573).

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.slayer
 
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.plugins.content.areas.kourend.karuulm.KaruulmIds
 
 // OSRS-ONTBREKEND-2012/13 (nachtlijst 20-12): the superior Slayer monsters - combat definitions, drops and death (SlayerSuperiors).
 // Owned foes (SlayerSuperiors.spawn): respawnDelay 0, they never come back by themselves.
@@ -10,12 +11,17 @@ SlayerSuperiors.registerDrops()
 SlayerSuperiors.ROSTER.forEach { s ->
     set_combat_def(s.id) {
         configs {
-            attackSpeed = 4
+            attackSpeed = if (s.id == KaruulmIds.COLOSSAL_HYDRA) 6 else 4
             respawnDelay = 0
             attackStyle = when (s.style) {
                 SlayerSuperiors.Style.MAGIC -> StyleType.MAGIC
                 SlayerSuperiors.Style.RANGED -> StyleType.RANGED
                 else -> s.melee
+            }
+            if (s.style == SlayerSuperiors.Style.OWN) {
+                waitFullDeathAnimation = true
+                poisonImmune = s.id != KaruulmIds.COLOSSAL_HYDRA
+                venomImmune = s.id != KaruulmIds.COLOSSAL_HYDRA
             }
         }
         stats {
@@ -34,6 +40,8 @@ SlayerSuperiors.ROSTER.forEach { s ->
             defenceRanged = s.defence[4]
             // Marble gargoyle: ranged strength +20 (osrsbox).
             if (s.id == 15399) rangedStrengthBonus = 20
+            if (s.id == KaruulmIds.SHADOW_WYRM) { strengthBonus = 30; magicDamageBonus = 30 }
+            if (s.id == KaruulmIds.GUARDIAN_DRAKE) { strengthBonus = 12; attackRanged = 40 }
         }
         anims {
             attack = s.attackAnim
@@ -51,7 +59,7 @@ SlayerSuperiors.ROSTER.forEach { s ->
     }
 }
 
-on_npc_combat(*SlayerSuperiors.IDS) {
+on_npc_combat(*SlayerSuperiorCombat.ids) {
     npc.queue { SlayerSuperiorCombat.handleSpecialCombat(this) }
 }
 

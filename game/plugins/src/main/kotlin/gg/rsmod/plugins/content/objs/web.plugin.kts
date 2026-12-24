@@ -66,18 +66,21 @@ on_item_on_obj(obj = Objs.SPIDERWEB, item = Items.KNIFE) {
     }
 }
 
-on_obj_option(obj = Objs.WEB, option = "slash") {
-    val obj = player.getInteractingGameObj()
-    if (obj.isSpawned(world)) {
-        player.faceTile(obj.tile)
-        slashWeb(player, obj)
+/** The common web and the two of the Forthos Dungeon (DONOR-2312-KOUREND-MONSTERS). */
+intArrayOf(Objs.WEB, 71898, 72006).forEach { web ->
+    on_obj_option(obj = web, option = "slash") {
+        val obj = player.getInteractingGameObj()
+        if (obj.isSpawned(world)) {
+            player.faceTile(obj.tile)
+            slashWeb(player, obj)
+        }
     }
-}
 
-on_item_on_obj(obj = Objs.WEB, item = Items.KNIFE) {
-    val obj = player.getInteractingGameObj()
-    if (obj.isSpawned(world)) {
-        player.faceTile(obj.tile)
-        slashWeb(player, obj)
+    on_item_on_obj(obj = web, item = Items.KNIFE) {
+        val obj = player.getInteractingGameObj()
+        if (obj.isSpawned(world)) {
+            player.faceTile(obj.tile)
+            slashWeb(player, obj)
+        }
     }
 }

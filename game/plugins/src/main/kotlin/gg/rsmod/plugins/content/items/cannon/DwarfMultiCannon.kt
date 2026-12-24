@@ -111,6 +111,9 @@ object DwarfMultiCannon {
         return inside
     }
 
+    /** The wyrm hall of the Karuulm Slayer Dungeon (x, z pairs). */
+    private val KARUULM_WYRMS = intArrayOf(1246, 10162, 1255, 10143, 1281, 10156, 1281, 10175, 1296, 10189, 1296, 10211, 1277, 10206, 1257, 10205)
+
     /** Darkan BannedArea (OSRS no-cannon regions) with their OSRS messages. */
     private const val DEFAULT_BAN = "It is not permitted to set up a cannon here."
     val BANNED_REGIONS: Map<Int, String> =
@@ -119,6 +122,10 @@ object DwarfMultiCannon {
             ban(DEFAULT_BAN, 12108, 12109) // Abyss
             ban(DEFAULT_BAN, 6995, 6994, 6738, 6482) // Ancient Cavern
             ban(DEFAULT_BAN, 13105) // Al Kharid palace
+            ban("The influence of the dark altar prevents your cannon being set up here.", 6556, 6557, 6812, 6813) // Catacombs of Kourend
+            ban("A mysterious presence prevents your cannon being set up here.", 7322, 7323) // Forthos Dungeon
+            ban("The ground is too marshy here.", 5275) // Lizardman Caves
+            ban(DEFAULT_BAN, 5277) // Lizardman Temple
             ban("It is not permitted to set up a cannon this close to the Dwarf Black Guard.", 11830, 11829, 12085, 12086)
             ban(DEFAULT_BAN, 11929, 12185, 12184) // Dwarven Mine
             ban(DEFAULT_BAN, 12102) // Enchanted Valley
@@ -155,6 +162,7 @@ object DwarfMultiCannon {
         if ((player.attr[LOST] ?: 0) > 0) return "A cannon of yours has decayed. Speak to Nulodion to retrieve it."
         if (PARTS.any { !player.inventory.contains(it) }) return "You need a cannon base, stand, barrels and a furnace to setup a dwarf multicannon."
         BANNED_REGIONS[player.tile.regionId]?.let { return it }
+        if (polygonContains(KARUULM_WYRMS, player.tile.x, player.tile.z)) return "The electricity here is too powerful for you to set up a cannon here."
         if (world.instanceAllocator.getMap(player.tile) != null) return "You can't place a cannon here."
         val sw = player.tile.transform(-1, -1)
         if (!areaFree(world, sw)) return "There isn't enough space to set up here."

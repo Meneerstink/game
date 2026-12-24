@@ -227,6 +227,12 @@ object OsrsFxImportTool {
             "artio" to listOf(2343, 2349, 2350, 2351, 133, 1255), // 1255: Near Reality KNOCKBACK_PLAYER_GRAPHICS; // ENRAGE 2352/2353: skeletal sequence 3473408, refused (glow not shown)
             // N522 bundle 5 (cache 1151): the old Callisto's shockwave 395, heal 157, roar on the player 245; the old Vet'ion's magic 280 /
             // impact 281 (Kronos-184 bosses/Callisto.java, Vetion.java).
+            // DONOR-2312-KOUREND-MONSTERS: gameval WYRM_RANGE_* 1634/1635, DRAKE_* 1636..1638, HYDRABOSS_* 1644/1645/1655..1668.
+            "kourend-karuulm" to (1634..1638).toList() + listOf(1644, 1645) + (1655..1663).toList(),
+            "kourend-hydraboss" to (1664..1668).toList(),
+            "kourend-skotizo" to listOf(1242), // HH_HELLFIRE_BURST
+            "kourend-sarachnis" to listOf(1686, 1687),
+            "kourend-lizardmen" to listOf(1291, 1293, 1294, 1295),
             "wildy-old" to listOf(395, 245, 280, 281), // heal 157 = 3127 (wildy-bosses-1)
             // N462 ToA spotanims (moved 07-11 from SEQ_BATCHES, where the 06-11 import ran them as SEQUENCES: no ToA gfx existed) (GPT-A N462-notities\toa\50-spot-defs.tsv x 50-skeletal-sequences.tsv): 100 with classic sequences, then
             // the 43 with a skeletal sequence (baked by the skeletal spot route in main; SKELETAL_SPOT lines -> SkeletalSidecarExportTool).
@@ -445,6 +451,10 @@ object OsrsFxImportTool {
             "necropolis-west-seq" to listOf(3743, 9845, 13159),
             // PROJECT48 D2 Kourend + Kebos (OsrsRegionImportTool 'kourend-kebos', dry-run 23-11 04:37): the loc animations of the 93
             // squares; run with RSPS_OSRS_SOURCE_CACHE = import-source/openrs2-1884/extract/cache (the same cache aug-2024 as the map).
+            // DONOR-2312: loc animations of the Kourend undergrounds (dry-run 23-12) + HYDRA_GEYSER_ON 8279, altars 1475/1477 (Skotizo).
+            "kourend-dungeons-seq" to listOf(4836, 7735, 7898, 8279, 8280, 8285, 1471, 1475, 1477, 1112, 3939, 5598, 9006),
+            // The Skotizo arena itself (OsrsRegionImportTool 'skotizo-arena', dry-run 24-12: "loc animations not imported yet: [504]").
+            "skotizo-arena-seq" to listOf(504),
             "kourend-kebos-seq" to listOf(472, 473, 477, 479, 494, 623, 1051, 1073, 1362, 1731, 1732, 1869, 1908, 2346, 2708, 3106, 3107,
                 3174, 3343, 3511, 3742, 4125, 4126, 4128, 4516, 5203, 5278, 5855, 5906, 6023, 6069, 6470, 6493, 6495, 7322, 7894, 8231,
                 9087, 9088, 9089),
@@ -547,6 +557,10 @@ object OsrsFxImportTool {
     val SYNTH_BATCHES: Map<String, List<Int>> =
         mapOf(
             "n72c-geomancy" to listOf(2891), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
+            // DONOR-2312-KOUREND-MONSTERS: gameval WYRM_* / DRAKE_* / HYDRA_BOSS_* synths.
+            "kourend-karuulm" to listOf(4070, 4073, 4081, 4084, 4085, 4096, 4101, 4104, 4105, 4114, 4127, 4130, 4136, 7933),
+            "kourend-hydraboss" to listOf(4067, 4068, 4075, 4076, 4078, 4080, 4083, 4087, 4089, 4094, 4095, 4099, 4102, 4103, 4106, 4107, 4118, 4120,
+                4122, 4128, 4129, 4131, 4132, 4133, 4135),
 
             // OSRS Wiki List of sound IDs/12001-13000 rev15411172 (Jagex spells it zaryas).
             "p48-archive-sfx" to listOf(12648, 12660, 12661, 12662),
@@ -696,6 +710,8 @@ object OsrsFxImportTool {
                     40177 to 8680, 46216 to 9559, 42720 to 9135, 39815 to 8746, 28163 to 7075, 14813 to 12114, 16990 to 12099,
                     17000 to 12110, 46950 to 6307,
                 ),
+            // DONOR-2312-KOUREND: the spray of the Alchemical Hydra vents (locs 34568 red, 34569 green, 34570 blue; hydra_geyser_on 8279 is skeletal).
+            "kourend-hydra-vents" to listOf(36102 to 8279, 36104 to 8279, 36103 to 8279),
         )
 
     class Cursor(val data: ByteArray, var pos: Int = 0) {
@@ -1209,6 +1225,9 @@ object OsrsFxImportTool {
         return out
     }
 
+    /** DONOR-2312-KOUREND: these spotanims share OSRS seq 6271 with an earlier import; its record stays as it is. */
+    private val REUSE_SEQ_BATCHES = setOf("kourend-hydraboss", "kourend-hydra-vents")
+
     /** "kind:upstream" keys the npc import tool owns (converted for an npc skeleton, never for the player rig). */
     fun npcOwnedFx(assetMap: File): Set<String> {
         val root = ObjectMapper(YAMLFactory()).readTree(assetMap) ?: return emptySet()
@@ -1430,7 +1449,7 @@ object OsrsFxImportTool {
                         continue
                     }
                     // A pair reuses a sequence that is already in the cache as it is (its frame sounds belong to whoever imported it).
-                    if (spot.seq >= 0) localSeq = (if (pair != null) existing["seq:${spot.seq}"] else null) ?: stageSeq(spot.seq, staged, silent = pair != null)
+                    if (spot.seq >= 0) localSeq = (if (pair != null || batchName in REUSE_SEQ_BATCHES) existing["seq:${spot.seq}"] else null) ?: stageSeq(spot.seq, staged, silent = pair != null)
                     if (spot.model >= 0) {
                         val modelBytes = OsrsModelConversion.convert(reader, spot.model, dropped)
                         localModel = local("spotanim_model", spot.model) { modelHoles.removeAt(0) }
@@ -1467,6 +1486,7 @@ object OsrsFxImportTool {
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
         println("PREFLIGHT transaction=${transaction.id} mutations=${unique.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        plan.filter { it.outcome == MutationOutcome.REPLACE }.forEach { println("  REPLACES ${it.mutation.describeLocation()} (${it.mutation.label}) in ${it.target}") }
         errors.forEach { println("  BLOCKING: $it") }
         check(errors.isEmpty()) { "preflight blocked; nothing written" }
         if (!apply) {

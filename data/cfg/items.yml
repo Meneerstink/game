@@ -318674,6 +318674,126 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26183
+  name: "Wyrm bones"
+  examine: "I wonder how Wyrms have bones..."
+  tradeable: true
+  weight: 1.8
+  equipment: null
+- id: 26184
+  name: "Wyrm bones"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26185
+  name: "Drake bones"
+  examine: "The bones of a ferocious Drake."
+  tradeable: true
+  weight: 1.8
+  equipment: null
+- id: 26186
+  name: "Drake bones"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26187
+  name: "Hydra bones"
+  examine: "The bones of a hydra."
+  tradeable: true
+  weight: 1.8
+  equipment: null
+- id: 26188
+  name: "Hydra bones"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26189
+  name: "Drake's tooth"
+  examine: "The tooth of a ferocious drake. They could be combined with holy sandals."
+  tradeable: true
+  weight: 0.01
+  equipment: null
+- id: 26190
+  name: "Drake's tooth"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26191
+  name: "Drake's claw"
+  examine: "The claw of a ferocious drake. They could be combined with the boots of stone."
+  tradeable: true
+  weight: 0.001
+  equipment: null
+- id: 26192
+  name: "Drake's claw"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26193
+  name: "Hydra's eye"
+  examine: "It's the... eye of the Hydra! It looks like it can be combined with a heart and a fang."
+  tradeable: false
+  weight: 0.001
+  equipment: null
+- id: 26194
+  name: "Hydra's fang"
+  examine: "The fang of a hydra, looks like it can be combined with a heart and an eye."
+  tradeable: false
+  weight: 0.001
+  equipment: null
+- id: 26195
+  name: "Hydra's heart"
+  examine: "The heart of a hydra, looks like it can be combined with an eye and a fang."
+  tradeable: false
+  weight: 0.001
+  equipment: null
+- id: 26196
+  name: "Hydra tail"
+  examine: "Tail of a hydra, can be attached to a bonecrusher."
+  tradeable: true
+  weight: 0.226
+  equipment: null
+- id: 26197
+  name: "Hydra tail"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26198
+  name: "Hydra's claw"
+  examine: "The claw of a ferocious hydra."
+  tradeable: true
+  weight: 0.001
+  equipment: null
+- id: 26199
+  name: "Hydra's claw"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26200
+  name: "Alchemical hydra heads"
+  examine: "Yuck! I could get it stuffed!"
+  tradeable: false
+  weight: 10.0
+  equipment: null
+- id: 26201
+  name: "Jar of Chemicals"
+  examine: "Looks unstable."
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 26202
+  name: "Jar of Chemicals"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
 - id: 26203
   name: "Dragonbone necklace"
   examine: "A necklace made out of dragon bones."
@@ -318713,6 +318833,192 @@
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
+  equipment: null
+- id: 26205
+  name: "Bonecrusher necklace"
+  examine: "A necklace made out of dragon bones, hydra tail and a bonecrusher."
+  tradeable: false
+  weight: 0.025
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7354
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 10
+    attack_slash: 10
+    attack_crush: 10
+    attack_magic: 10
+    attack_ranged: 10
+    defence_stab: 2
+    defence_slash: 2
+    defence_crush: 2
+    defence_magic: 2
+    defence_ranged: 2
+    summoning: 0
+    melee_strength: 2
+    prayer: 12
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 5, 'level': 70}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26206
+  name: "Dragon harpoon"
+  examine: "A very powerful harpoon."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7355
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 5
+    attack_stab: 38
+    attack_slash: 32
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 1
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 42
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26207
+  name: "Dragon harpoon"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26208
+  name: "Dark totem base"
+  examine: "Looks like part of something."
+  tradeable: false
+  weight: 0.003
+  equipment: null
+- id: 26209
+  name: "Dark totem middle"
+  examine: "Looks like part of something."
+  tradeable: false
+  weight: 0.003
+  equipment: null
+- id: 26210
+  name: "Dark totem top"
+  examine: "Looks like part of something."
+  tradeable: false
+  weight: 0.003
+  equipment: null
+- id: 26211
+  name: "Dark totem"
+  examine: "A dark power emanates from this totem."
+  tradeable: false
+  weight: 0.009
+  equipment: null
+- id: 26212
+  name: "Dark claw"
+  examine: "More menacing when attached to the owner. Emanates a dark energy."
+  tradeable: false
+  weight: 0.02
+  equipment: null
+- id: 26213
+  name: "Jar of Darkness"
+  examine: "It smells like it's been where the sun doesn't shine."
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 26214
+  name: "Jar of Darkness"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26215
+  name: "Sarachnis cudgel"
+  examine: "Not to be confused with a Sarachnis cuddle."
+  tradeable: true
+  weight: 0.453
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7356
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 8
+    attack_speed: 4
+    attack_stab: 30
+    attack_slash: 0
+    attack_crush: 70
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 70
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 0, 'level': 65}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26216
+  name: "Sarachnis cudgel"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26217
+  name: "Jar of Eyes"
+  examine: "Stop staring!"
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26218
+  name: "Jar of Eyes"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26219
+  name: "Giant egg sac(full)"
+  examine: "A giant sac of red spider eggs, hopefully none of them hatch."
+  tradeable: true
+  weight: 5.0
+  equipment: null
+- id: 26220
+  name: "Giant egg sac(full)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26221
+  name: "Giant egg sac"
+  examine: "A less giant sac of red spider eggs, hopefully none of them hatch!"
+  tradeable: false
+  weight: 3.0
   equipment: null
 - id: 26222
   name: "Jar of Swamp"

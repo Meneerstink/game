@@ -72,7 +72,7 @@ object SkillingPets {
             RockType.CLAY to 741_600, RockType.COPPER to 741_600, RockType.TIN to 741_600, RockType.BLURITE to 741_600,
             RockType.IRON to 741_600, RockType.SILVER to 741_600, RockType.COAL to 290_640, RockType.GOLD to 296_640,
             RockType.MITHRIL to 148_320, RockType.ADAMANTITE to 59_328, RockType.RUNITE to 42_377, RockType.SANDSTONE to 741_600,
-            RockType.GRANITE to 741_600,
+            RockType.GRANITE to 741_600, RockType.LIMESTONE to 741_600,
             // ADAPTED: the RS2 concentrated deposits yield coal / gold, so they take the coal / gold rocks' chance.
             RockType.CONCENTRATED_COAL to 290_640, RockType.CONCENTRATED_GOLD to 296_640,
         )
@@ -82,6 +82,7 @@ object SkillingPets {
         mapOf(
             TreeType.TREE to 317_647, TreeType.ACHEY to 317_647, TreeType.OAK to 361_146, TreeType.WILLOW to 289_286,
             TreeType.TEAK to 264_336, TreeType.MAPLE to 221_918, TreeType.HOLLOW to 214_367, TreeType.MAHOGANY to 220_623,
+            TreeType.ARCTIC_PINE to 145_758,
             TreeType.YEW to 145_013, TreeType.MAGIC to 72_321,
         )
 

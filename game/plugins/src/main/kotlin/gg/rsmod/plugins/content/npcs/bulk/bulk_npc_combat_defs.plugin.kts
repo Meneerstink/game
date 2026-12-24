@@ -10,8 +10,11 @@ import java.io.File
  * Registration happens at script load so the repository can merge the table before any static
  * spawn copies its combat def; hand-written `set_combat_def` blocks always take precedence.
  */
-val file = File(BulkNpcCombatDefs.DEFAULT_PATH)
-if (file.exists()) {
+listOf(BulkNpcCombatDefs.DEFAULT_PATH, BulkNpcCombatDefs.OSRS_PATH).map { File(it) }.forEach { file ->
+    if (!file.exists()) {
+        logger.warn("Bulk npc combat defs file not found: {}", file.absolutePath)
+        return@forEach
+    }
     val result = BulkNpcCombatDefs.load(world.definitions, file)
     result.defs.forEach { (npc, def) -> set_combat_def_fallback(npc, def) }
     logger.info(
@@ -22,8 +25,6 @@ if (file.exists()) {
         result.skippedUnknownNpc,
         result.droppedAnimations,
     )
-} else {
-    logger.warn("Bulk npc combat defs file not found: {}", file.absolutePath)
 }
 
 /**

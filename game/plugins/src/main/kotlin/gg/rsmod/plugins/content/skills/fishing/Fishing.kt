@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.fishing
 
 import gg.rsmod.plugins.content.scrolls.TreasureTrailSherlock as ClueTasks
 
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.skills.summoning.SummoningBoosts
 
 import gg.rsmod.game.model.attr.learnedBarbarianRod
@@ -17,6 +18,8 @@ import gg.rsmod.util.Misc.formatWithIndefiniteArticle
 
 object Fishing {
     private const val waitTime = 2
+    private const val DRAGON_HARPOON_BOOST = 1.2
+    private const val DRAGON_HARPOON_ANIM = Anims.FISH_HARPOON
 
     /** Void-634 BarbarianTraining.NOT_STARTED_MESSAGE. */
     const val BARBARIAN_NOT_STARTED = "You must begin the relevant section of Otto Godblessed's barbarian training."
@@ -49,14 +52,15 @@ object Fishing {
         player.message(introMessage(tool))
         player.playSound(Sfx.FISHING_CAST, delay = 25)
         while (canFish(player, tool, fishingSpot)) {
-            player.animate(tool.animation)
+            val dragon = dragonHarpoon(player, tool)
+            player.animate(if (dragon) DRAGON_HARPOON_ANIM else tool.animation)
             task.wait(waitTime)
             // Invisible familiar boost: raises the success roll only, never a requirement.
             val fishingLevel = SummoningBoosts.effectiveLevel(player, Skills.FISHING)
             val strengthLevel = player.skills.getCurrentLevel(Skills.STRENGTH)
             val agilityLevel = player.skills.getCurrentLevel(Skills.AGILITY)
             for (fish in tool.relevantFish(fishingLevel, strengthLevel, agilityLevel)) {
-                if (fish.roll(fishingLevel)) {
+                if (fish.roll(fishingLevel, if (dragon) DRAGON_HARPOON_BOOST else 1.0)) {
                     handleFishCaught(player, tool, fish)
                     break
                 }
@@ -95,7 +99,7 @@ object Fishing {
             }
         }
 
-        if (!hasItem(player, tool.id)) {
+        if (!hasItem(player, tool.id) && !dragonHarpoon(player, tool)) {
             player.queue {
                 messageBox("You need a ${tool.identifier.lowercase()} to catch these fish.")
             }
@@ -119,6 +123,11 @@ object Fishing {
 
         return true
     }
+
+    /** Dragon harpoon (OSRS Wiki): from 61 Fishing, held or carried, 20% more catches than a harpoon. */
+    fun dragonHarpoon(player: Player, tool: FishingTool): Boolean =
+        tool.option == "harpoon" && player.skills.getCurrentLevel(Skills.FISHING) >= 61 &&
+            (player.inventory.contains(KourendItems.DRAGON_HARPOON) || player.equipment.contains(KourendItems.DRAGON_HARPOON))
 
     private fun hasItem(
         player: Player,

@@ -116,6 +116,8 @@ enum class SlayerAssignment(
     SUQAHS("Suqahs"),
     WATERFIENDS("Waterfiends"),
     WILDERNESS_BOSSES_DEMI_BOSSES("Wilderness bosses / demi-bosses"),
+    HYDRAS("Hydras"),
+    ALCHEMICAL_HYDRA("Alchemical Hydra"),
     CERBERUS("Cerberus"),
     KRAKEN("Kraken"),
     VORKATH("Vorkath"),

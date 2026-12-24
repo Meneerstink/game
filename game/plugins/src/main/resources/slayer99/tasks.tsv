@@ -212,4 +212,13 @@ DURADEL	SUQAHS	60	90	8	186-250	1	85		Lunar Diplomacy	started	and		Duradel_Slayer
 DURADEL	TROLLS	130	200	6		1	60			complete	and		Duradel_Slayer_assignments
 DURADEL	TZHAAR	130	199	10		1	0			complete	and	Hot Stuff	Duradel_Slayer_assignments
 DURADEL	VAMPYRES	100	210	8	200-250	1	0			complete	and	Actual Vampyre Slayer	Duradel_Slayer_assignments
+CHAELDAR	WYRMS	60	100	6	200-250	62	1			complete	and		Chaeldar_Slayer_assignments
+CHAELDAR	LIZARDMEN	50	90	8		1	1			complete	and	Reptile Got Ripped	Chaeldar_Slayer_assignments
+NIEVE	DRAKES	30	95	7		84	1			complete	and		Nieve_Slayer_assignments
+NIEVE	WYRMS	80	145	7	200-250	62	1			complete	and		Nieve_Slayer_assignments
+NIEVE	LIZARDMEN	90	120	8		1	1			complete	and	Reptile Got Ripped	Nieve_Slayer_assignments
+DURADEL	DRAKES	50	110	8		84	1			complete	and		Duradel_Slayer_assignments
+DURADEL	WYRMS	100	160	8	200-250	62	1			complete	and		Duradel_Slayer_assignments
+DURADEL	LIZARDMEN	130	210	10		1	1			complete	and	Reptile Got Ripped	Duradel_Slayer_assignments
+DURADEL	HYDRAS	125	190	10		95	1			complete	and		Konar_quo_Maten_Slayer_assignments
 DURADEL	SMOKE_DEVILS	130	200	9		93	85			complete	and		Duradel_Slayer_assignments

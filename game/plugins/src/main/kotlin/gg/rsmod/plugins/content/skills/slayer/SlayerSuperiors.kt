@@ -39,7 +39,8 @@ import java.lang.ref.WeakReference
  * ranged/magic delay as in XFoes), the special protection of the base monster (earmuffs, nose peg, mirror shield, ...).
  */
 object SlayerSuperiors {
-    enum class Style { MELEE, MAGIC, RANGED, MELEE_RANGED, MELEE_MAGIC }
+    /** OWN = its fight is a script of its own (KaruulmCombat). */
+    enum class Style { MELEE, MAGIC, RANGED, MELEE_RANGED, MELEE_MAGIC, OWN }
 
     data class Superior(
         val id: Int,
@@ -101,10 +102,17 @@ object SlayerSuperiors {
             defence = intArrayOf(75, 80, 200, 190, 200), attackAnim = 15658, blockAnim = 15659, deathAnim = 15660),
         Superior(15401, "Greater abyssal demon", setOf("abyssal demon"), SlayerAssignment.ABYSSAL_DEMON, 85, 4200.0, 300, 260, 240, 1, 1, 400, 31, Style.MELEE, StyleType.STAB,
             defence = intArrayOf(50, 50, 50, 0, 50), attackAnim = 15638, blockAnim = 15640, deathAnim = 15639, species = NpcSpecies.DEMON),
-        Superior(15402, "Nechryarch", setOf("nechryael"), SlayerAssignment.NECHRYAEL, 80, 3280.0, 310, 260, 140, 1, 1, 320, 27, Style.MELEE,
+        Superior(15402, "Nechryarch", setOf("nechryael", "greater nechryael"), SlayerAssignment.NECHRYAEL, 80, 3280.0, 310, 260, 140, 1, 1, 320, 27, Style.MELEE,
             defence = intArrayOf(30, 30, 30, 0, 30), attackAnim = 16148, blockAnim = 16149, deathAnim = 16150, species = NpcSpecies.DEMON),
         Superior(15403, "Spiked Turoth", setOf("turoth"), SlayerAssignment.TUROTH, 55, 1998.0, 204, 280, 154, 1, 1, 195, 29, Style.MELEE, StyleType.STAB,
             defence = intArrayOf(0, 40, 40, 0, 0), attackAnim = 18062, blockAnim = 18063, deathAnim = 18064),
+        // DONOR-2312-KOUREND-MONSTERS: OSRS Wiki 23-12-2026; fight = KaruulmCombat.
+        Superior(15411, "Shadow Wyrm", setOf("wyrm"), SlayerAssignment.WYRMS, 62, 3520.0, 300, 180, 125, 160, 125, 290, 28, Style.OWN, StyleType.SLASH,
+            defence = intArrayOf(20, 100, 100, 50, 20), attackAnim = 18093, blockAnim = -1, deathAnim = 18095, species = NpcSpecies.DRAGON),
+        Superior(15412, "Guardian Drake", setOf("drake"), SlayerAssignment.DRAKES, 84, 7087.0, 270, 280, 200, 300, 240, 590, 35, Style.OWN, StyleType.RANGED,
+            defence = intArrayOf(20, 100, 100, 20, 150), attackAnim = 18096, blockAnim = -1, deathAnim = 18098, species = NpcSpecies.DRAGON),
+        Superior(15414, "Colossal Hydra", setOf("hydra"), SlayerAssignment.HYDRAS, 95, 8625.0, 1, 1, 100, 250, 250, 750, 34, Style.OWN, StyleType.RANGED,
+            defence = intArrayOf(100, 200, 200, 200, 20), attackAnim = 18100, blockAnim = -1, deathAnim = 18103, species = NpcSpecies.DRAGON),
     )
 
     val BY_ID: Map<Int, Superior> = ROSTER.associateBy { it.id }
@@ -231,7 +239,7 @@ object SlayerSuperiors {
 
 /** The superiors' fight: the OSRS max hit with their attack style, 4-tick attack speed. */
 object SlayerSuperiorCombat : CombatScript() {
-    override val ids = SlayerSuperiors.IDS
+    override val ids = SlayerSuperiors.ROSTER.filter { it.style != SlayerSuperiors.Style.OWN }.map { it.id }.toIntArray()
 
     private const val FAR = 7
 
@@ -249,6 +257,7 @@ object SlayerSuperiorCombat : CombatScript() {
                     SlayerSuperiors.Style.MAGIC -> magic(npc, target, superior.attackAnim, superior.maxHit)
                     SlayerSuperiors.Style.RANGED -> ranged(npc, target, superior.attackAnim, superior.maxHit)
                     SlayerSuperiors.Style.MELEE_RANGED -> if (coin) melee(npc, target, superior) else ranged(npc, target, superior.altAnim, superior.maxHit)
+                    SlayerSuperiors.Style.OWN -> return
                     SlayerSuperiors.Style.MELEE_MAGIC -> if (coin) melee(npc, target, superior) else magic(npc, target, superior.attackAnim, superior.maxHit)
                 }
             }

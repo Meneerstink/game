@@ -8,11 +8,11 @@ import kotlin.test.assertTrue
 /** OSRS-ONTBREKEND-2012/13: the superior Slayer monsters (OSRS Wiki 'Superior slayer monster'). */
 class SlayerSuperiorsTests {
     @Test
-    fun `the roster is the 21 imported superiors 15383 to 15403, each once`() {
-        assertEquals((15383..15403).toList(), SlayerSuperiors.ROSTER.map { it.id })
-        assertEquals(21, SlayerSuperiors.BY_ID.size)
+    fun `the roster is the 24 imported superiors, each once`() {
+        assertEquals((15383..15403).toList() + listOf(15411, 15412, 15414), SlayerSuperiors.ROSTER.map { it.id })
+        assertEquals(24, SlayerSuperiors.BY_ID.size)
         assertEquals(SlayerSuperiors.ROSTER.map { it.id }, SlayerSuperiors.IDS.toList())
-        assertEquals(SlayerSuperiors.IDS.toList(), SlayerSuperiorCombat.ids.toList())
+        assertEquals((15383..15403).toList(), SlayerSuperiorCombat.ids.toList(), "wyrm, drake and hydra superiors fight in KaruulmCombat")
     }
 
     @Test

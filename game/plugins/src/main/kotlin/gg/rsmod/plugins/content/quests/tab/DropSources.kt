@@ -6,6 +6,8 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
+import gg.rsmod.plugins.content.areas.kourend.forthos.GrubbyChest
 import gg.rsmod.plugins.content.drops.DropEntry
 import gg.rsmod.plugins.content.drops.DropTable
 import gg.rsmod.plugins.content.drops.DropTableFactory
@@ -43,7 +45,7 @@ import kotlin.math.pow
 object DropSources {
     enum class Group(val title: String) { FAVOURITES("Favourites"), DEADMAN("Deadman"), BOSSES("Bosses"), MONSTERS("Monsters"), CLUES("Clues") }
 
-    enum class Kind { NPC, BREACH, CHEST, GUARDIAN, BARROWS, JAD, TOA, COX, CLUE, MIMIC, IMPLING_JAR }
+    enum class Kind { NPC, BREACH, CHEST, GUARDIAN, BARROWS, JAD, TOA, COX, CLUE, MIMIC, IMPLING_JAR, GRUBBY }
 
     class Source(
         val key: String,
@@ -89,7 +91,7 @@ object DropSources {
             "dagannoth supreme", "tormented demon", "glacor", "wildywyrm", "bork", "nex", "general graardor", "kree'arra",
             "commander zilyana", "k'ril tsutsaroth", "giant mole", "chaos fanatic", "crazy archaeologist", "scorpia", "venenatis", "spindel",
             "vet'ion", "callisto", "artio", "calvar'ion", "kalphite king", "queen black dragon", "tztok-jad", "jad", "revenant maledictus",
-            "porazdir", "derwen", "justiciar zachariah",
+            "porazdir", "derwen", "justiciar zachariah", "alchemical hydra", "sarachnis", "skotizo",
             // DONOR-2312-BAZEN-KLEIN
             "zulrah",
             "vorkath",
@@ -173,6 +175,7 @@ object DropSources {
         if (DropTableFactory.hasTable(Npcs.REVENANT_DRAGON_OSRS) && npcName(world, maledictus).isNotBlank()) {
             out += Source("npc:$maledictus", npcName(world, maledictus), maledictus, intArrayOf(maledictus), npcLevel(world, maledictus), Group.BOSSES, Kind.NPC, Npcs.REVENANT_DRAGON_OSRS)
         }
+        out += Source(GrubbyChest.KEY, "Grubby Chest", -1, intArrayOf(), 0, Group.MONSTERS, Kind.GRUBBY, modelItem = KourendItems.GRUBBY_KEY)
         out += Source("chest", "Deadman's Chest", -1, intArrayOf(), 0, Group.DEADMAN, Kind.CHEST)
         if (guardian > 0) out += Source("guardian", npcName(world, guardian).ifBlank { "Zemouregal" }, guardian, intArrayOf(guardian), npcLevel(world, guardian), Group.DEADMAN, Kind.GUARDIAN)
         BreachMonsters.ROSTER.filter { !it.summon }.forEach { m ->
@@ -271,6 +274,7 @@ object DropSources {
             Kind.IMPLING_JAR -> gg.rsmod.plugins.content.scrolls.ClueImplingView.view(player,
                 checkNotNull(gg.rsmod.plugins.content.skills.hunter.ImplingData.byJar(source.modelItem)))
             Kind.COX -> coxView(world)
+            Kind.GRUBBY -> grubbyView(world)
         }
     }
 
@@ -556,6 +560,25 @@ object DropSources {
     }
 
     // ---- Barrows chest: all six brothers, the highest reward potential (1012), seven rolls
+
+    /** One key: two food rolls, a potion roll and a main roll, with the two egg sacs beside them ([GrubbyChest.roll]). */
+    private fun grubbyView(world: World): View {
+        val lines = ArrayList<Line>()
+        fun table(prefix: String, table: List<GrubbyChest.Line>, rolls: Int) {
+            val total = table.sumOf { it.weight }.toDouble()
+            table.forEachIndexed { i, line ->
+                val chance = 1 - (1 - line.weight / total).pow(rolls)
+                line.items.forEach { lines += Line("$prefix$i:${it.id}", it.id, itemName(world, it.id), "${it.amount}", chance, chance) }
+            }
+        }
+        table("main", GrubbyChest.MAIN, 1)
+        table("potion", GrubbyChest.POTIONS, 1)
+        table("food", GrubbyChest.FOOD, 2)
+        listOf(KourendItems.ORANGE_EGG_SAC, KourendItems.BLUE_EGG_SAC).forEach { sac ->
+            lines += Line("sac:$sac", sac, itemName(world, sac), "1", 1.0 / GrubbyChest.EGG_SAC, 1.0 / GrubbyChest.EGG_SAC)
+        }
+        return View(emptyList(), sorted(world, lines))
+    }
 
     private fun barrowsView(world: World, rate: Double): View {
         val kills = 6

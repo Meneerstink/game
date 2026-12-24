@@ -55,6 +55,8 @@ object FairyRings {
             // Sands; like every other code here it has no unlock check (ONZEKER, dossier N462).
             "akp" to Destination("Kharidian Desert: Necropolis", Tile(3284, 2705, 0), exact = true), // island tile S of the ring 3284,2706
             "akq" to Destination("Kandarin: Piscatoris Hunter area", Tile(2319, 3619, 0)),
+            // DONOR-2312-KOUREND-MONSTERS: the OSRS rings of Great Kourend and the Kebos Lowlands (kourend_open.plugin.kts).
+            "akr" to Destination("Great Kourend: Hosidius Vinery", Tile(1826, 3539, 0), exact = true),
             "aks" to Destination("Feldip Hills: Feldip Hunter area", Tile(2571, 2956, 0)),
             "alp" to Destination("Kandarin: Feldip Hills", Tile(2468, 4189, 0)),
             "alq" to Destination("Morytania: Haunted Woods east of Canifis", Tile(3597, 3495, 0)),
@@ -78,6 +80,8 @@ object FairyRings {
             "bls" to Destination("Kebos Lowlands: South of Mount Quidamortem", Tile(1295, 3492, 0), exact = true), // S of the ring 1295,3493
             "cip" to Destination("Islands: Miscellania", Tile(2513, 3884, 0)),
             "ciq" to Destination("Kandarin: North-west of Yanille", Tile(2528, 3127, 0)),
+            "cir" to Destination("Kebos Lowlands: South of Mount Karuulm", Tile(1302, 3761, 0), exact = true),
+            "cis" to Destination("Great Kourend: North of the Arceuus Library", Tile(1639, 3867, 0), exact = true),
             "cjr" to Destination("Kandarin: Sinclair Mansion (east)", Tile(2705, 3576, 0)),
             "ckp" to Destination("Other Realms: Cosmic entity's plane", Tile(2075, 4848, 0)),
             "ckr" to Destination("Karamja: South of Tai Bwo Wannai Village", Tile(2801, 3003, 0)),

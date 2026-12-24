@@ -78,5 +78,6 @@ enum class Fish(
     LEATHER_BOOTS(id = Items.LEATHER_BOOTS, level = 16, minChance = 10, maxChance = 10, xp = 1.0),
     ;
 
-    fun roll(level: Int) = level.interpolate(minChance, maxChance, 1, 99, 255)
+    /** [boost]: the better catch rate of a tool, 1.2 for the dragon harpoon. */
+    fun roll(level: Int, boost: Double = 1.0) = level.interpolate((minChance * boost).toInt(), (maxChance * boost).toInt(), 1, 99, 255)
 }

@@ -32,6 +32,7 @@ object SlayerBossTasks {
         task(SlayerAssignment.GENERAL_GRAARDOR, "General Graardor", quest = "Death Plateau", skill = Skills.STRENGTH, level = 70, godWars = true),
         task(SlayerAssignment.KRIL_TSUTSAROTH, "K'ril Tsutsaroth", quest = "Death Plateau", skill = Skills.CONSTITUTION, level = 70, godWars = true),
         task(SlayerAssignment.KREEARRA, "Kree'arra", quest = "Death Plateau", skill = Skills.RANGED, level = 70, godWars = true),
+        task(SlayerAssignment.ALCHEMICAL_HYDRA, "Alchemical Hydra", skill = Skills.SLAYER, level = 95),
     ) + listOfNotNull(
         // Wiki Boss Slayer: Cerberus 91 and the Kraken 87 Slayer; Zulrah needs Regicide, Vorkath Dragon Slayer II. Only once they are in the game.
         task(SlayerAssignment.CERBERUS, "Cerberus", skill = Skills.SLAYER, level = 91).takeIf { BossIds.npc(5862) != null },

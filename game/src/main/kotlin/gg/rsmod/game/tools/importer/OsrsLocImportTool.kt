@@ -107,6 +107,11 @@ object OsrsLocImportTool {
             // DMM2 Annihilation exit portal (wiki 'Annihilation exit portal blueprints': built in the garden centrepiece space with
             // 10 iron bars + the blueprints; RuneLite gameval POH_EXIT_PORTAL_WILDERNESS = 60789; Claude 18-11).
             "dmm2-exit-portal" to listOf(60789),
+            // DONOR-2312-KOUREND-MONSTERS (owner 23-12): the shapes of the multilocs the Kourend dungeon imports left invisible (names of
+            // cache 2686): barriers of the Lizardman Temple green / orange / red, the Strange passage of Forthos to the Catacombs, its
+            // altar, grubby chest closed / open, lever, stone relief + passage, door of the temple, the Karuulm machines and Skotizo's exit.
+            "kourend-barriers" to listOf(34432, 34433, 34434),
+            "kourend-objects" to listOf(34432, 34433, 34434, 34860, 34837, 34838, 34839, 34845, 34852, 34853, 41869, 33495, 33501, 28925),
             // N462 ToA: every TOA_ / WARDENS / AKKHA / KEPHRI loc of RuneLite gameval ObjectID that the 'toa-map' region import did not
             // bring (not placed on the map - the raid places/swaps them: open/closed path doors, Wardens door open 46168, vault chests and
             // sarcophagi, Het mirrors/barriers/statues, Scabaras tiles/buttons, Kephri dung, Zebak water, Wardens platforms/warning tiles,
@@ -161,6 +166,12 @@ object OsrsLocImportTool {
     private val MULTILOC_VARPS: Map<Int, Int> = mapOf(49999 to 2386)
 
     /**
+     * Variants that take the footprint and the idle animation of the multiloc they belong to: OSRS draws a variant with the frame of its
+     * multiloc, and here the variant itself is what stands on the map. The barriers of the Lizardman Temple (2x1, sequence 7503).
+     */
+    private val FRAME_FROM: Map<Int, Int> = mapOf(34432 to 34642, 34433 to 34642, 34434 to 34642)
+
+    /**
      * Construction build-mode options a batch drops: the house is furnished, never built, so "Remove"/"Upgrade" would be
      * dead menu entries (the same clean-up [PohObjectOptionTool] does for the rev-667 POH locs).
      */
@@ -187,7 +198,9 @@ object OsrsLocImportTool {
         val mutations = ArrayList<CacheMutation>()
         val dropped = ArrayList<String>()
         val records = ArrayList<String>()
-        val importedSeqs = OsrsFxImportTool.existingFx(assetMap)
+        // The barriers move with a sequence that came in with the CoX map, so only the raid's id table knows it.
+        val importedSeqs =
+            OsrsFxImportTool.existingFx(assetMap) + (if (args[0] == "kourend-barriers") raidIds("cox-").filterKeys { it == "seq:7503" } else emptyMap())
         requireMarkerSequence(args[0], importedSeqs)
 
         ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE)).use { modern ->
@@ -205,6 +218,12 @@ object OsrsLocImportTool {
 
                 batch.forEach { osrsId ->
                     val src = ModernObjectDef.decode(osrsId, modernLocs[osrsId] ?: error("OSRS loc $osrsId missing"))
+                    FRAME_FROM[osrsId]?.let { parent ->
+                        val frame = ModernObjectDef.decode(parent, modernLocs.getValue(parent))
+                        src.sizeX = frame.sizeX
+                        src.sizeY = frame.sizeY
+                        src.animationId = frame.animationId
+                    }
                     val anim = src.animationId
                     val keepAnim = anim >= 0 && importedSeqs.containsKey("seq:$anim")
                     if (anim >= 0 && !keepAnim) dropped += "loc $osrsId: animation $anim (not an imported classic sequence)"

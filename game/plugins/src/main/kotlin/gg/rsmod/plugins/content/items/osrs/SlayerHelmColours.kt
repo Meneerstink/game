@@ -4,18 +4,18 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
 /**
  * OSRS-ONTBREKEND-2012/09 (owner 20-12 'van punt 9 willen we alle slayer helmets in kleur'): the 14 recoloured OSRS Slayer helmets
  * and their (i) forms (import batch slayer-colours, tx-20261220-055726, OSRS stats, 10 Defence like the plain helmet).
  *
  * OSRS: a boss head used on a Slayer helmet or Slayer helmet (i) recolours it once its Slayer reward is unlocked (1,000 Slayer
- * points each: King black bonnet, Kalphite khat, Unholy helmet, Undead head); Disassemble gives the parts and the head back. Of the
- * heads this server has the KBD heads, the KQ head, the Abyssal head and Vorkath's head. ADAPTED: the Slayer Rewards window is the
+ * points each: King black bonnet, Kalphite khat, Unholy helmet, Dark Mantle, Undead head, Use more head); Disassemble gives the parts and the head back. Of the
+ * heads this server has the KBD heads, the KQ head, the Abyssal head, Vorkath's head, the Dark claw (Skotizo) and the Alchemical hydra heads. ADAPTED: the Slayer Rewards window is the
  * fixed OSRS catalogue, so the unlock is bought on the first recolour itself (same price, asked first).
  *
- * Owner rule 20-12 (c) 'Deadman Points bij Nigel': the colours whose OSRS source is not on this server (Dark claw / Skotizo,
- * Alchemical hydra, Twisted horns / CoX, Araxyte head, the Combat Achievement tiers for TzTok/Vampyric/TzKal, Hueycoatl and the
+ * Owner rule 20-12 (c) 'Deadman Points bij Nigel': the colours whose OSRS source is not on this server (Twisted horns / CoX, Araxyte head, the Combat Achievement tiers for TzTok/Vampyric/TzKal, Hueycoatl and the
  * League helmets) are a recolour at Nigel for Deadman Points: hand in a Slayer helmet or Slayer helmet (i), get the colour back
  * with the imbue kept. Disassembling one of those gives the parts only (no head exists).
  */
@@ -38,9 +38,9 @@ object SlayerHelmColours {
         BLACK(25969, 25970, "Black slayer helmet", Items.KBD_HEADS, "King black bonnet"),
         GREEN(25971, 25972, "Green slayer helmet", Items.KQ_HEAD, "Kalphite khat"),
         RED(25973, 25974, "Red slayer helmet", Items.ABYSSAL_HEAD, "Unholy helmet"),
-        PURPLE(25975, 25976, "Purple slayer helmet", nigelPrice = 5_000),
+        PURPLE(25975, 25976, "Purple slayer helmet", KourendItems.DARK_CLAW, "Dark Mantle"),
         TURQUOISE(25977, 25978, "Turquoise slayer helmet", Items.VORKATHS_HEAD, "Undead head"),
-        HYDRA(25979, 25980, "Hydra slayer helmet", nigelPrice = 5_000),
+        HYDRA(25979, 25980, "Hydra slayer helmet", KourendItems.ALCHEMICAL_HYDRA_HEADS, "Use more head"),
         TWISTED(25981, 25982, "Twisted slayer helmet", nigelPrice = 5_000),
         TZTOK(25983, 25984, "Tztok slayer helmet", nigelPrice = 7_500),
         VAMPYRIC(25985, 25986, "Vampyric slayer helmet", nigelPrice = 10_000),

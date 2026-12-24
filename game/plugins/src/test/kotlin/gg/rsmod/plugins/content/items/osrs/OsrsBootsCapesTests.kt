@@ -61,7 +61,7 @@ class OsrsBootsCapesTests {
     fun `sources - Nigel sells what has no source here, max cape variants combine`() {
         val nigel = NigelWares.Gear.values().map { it.item }.toSet()
         listOf(
-            OsrsBootsCapes.BOOTS_OF_BRIMSTONE, OsrsBootsCapes.DEVOUT_BOOTS, OsrsBootsCapes.GUARDIAN_BOOTS, OsrsBootsCapes.GRANITE_BOOTS,
+            OsrsBootsCapes.GUARDIAN_BOOTS, OsrsBootsCapes.GRANITE_BOOTS,
             OsrsBootsCapes.ARANEA_BOOTS, OsrsBootsCapes.MYTHICAL_CAPE, OsrsBootsCapes.SOUL_CAPE, OsrsBootsCapes.MUSIC_CAPE,
         ).forEach { assertTrue(it in nigel, "Nigel sells ${name(it)}") }
         assertEquals(OsrsBootsCapes.MUSIC_HOOD, NigelWares.Gear.MUSIC_CAPE.extra)

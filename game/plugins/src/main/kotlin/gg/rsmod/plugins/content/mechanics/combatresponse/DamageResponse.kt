@@ -48,6 +48,7 @@ object DamageResponse {
         // Wiki: both modern spiders and their spiderlings are immune to recoil-like effects.
         if (attacker is gg.rsmod.game.model.entity.Npc &&
             gg.rsmod.plugins.content.areas.wilderness.bosses.VenenatisCombat.recoilImmune(attacker.id)) return
+        if (attacker is gg.rsmod.game.model.entity.Npc && attacker.id == gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo.SKOTIZO) return
         // Vorkath (OSRS Wiki: "immune to recoil damage") and other private bosses that say so.
         if (attacker is gg.rsmod.game.model.entity.Npc && gg.rsmod.plugins.content.bosses.BossFights.recoilImmune(attacker)) return
         if (target.attr[REFLECTING_DAMAGE_ATTR] == true) return
