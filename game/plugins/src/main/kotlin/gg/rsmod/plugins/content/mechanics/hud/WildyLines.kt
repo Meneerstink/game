@@ -15,7 +15,8 @@ import gg.rsmod.plugins.api.ext.isMulti
  * the Wilderness or not (donor: varbit INSIDE_WILDERNESS, for 'Only show in Wilderness'); `h..`/`v..` the multi borders; `sh..`/`sv..`
  * the borders of the spear area (donor SPEAR_MULTI_AREA: every multi rectangle grown by (5 - i, i) for i 0..5 = the tiles within 5
  * steps, |dx| + |dz| <= 5, of multi). The window is chunk-aligned, [RADIUS_CHUNKS] chunks each side of the player's chunk (more than
- * the client's 32-tile draw distance); borders on the window's own edge are not borders.
+ * the client's 32-tile draw distance); borders on the window's own edge are not borders. Underground and in instances no multi or
+ * spear borders are sent ([surface]), like the donor.
  */
 object WildyLines {
 
@@ -36,10 +37,36 @@ object WildyLines {
         player.attr[LAST] = key
         val baseX = ((tile.x shr 3) - RADIUS_CHUNKS) * 8
         val baseZ = ((tile.z shr 3) - RADIUS_CHUNKS) * 8
-        val grid = BooleanArray(SIZE * SIZE) { i -> Tile(baseX + i % SIZE, baseZ + i / SIZE, tile.height).isMulti(player.world) }
-        val tokens = listOf(if (wild) "w1" else "w0") + segments(grid, SIZE) + segments(spear(grid, SIZE), SIZE).map { "s$it" }
+        val tokens = ArrayList<String>()
+        tokens.add(if (wild) "w1" else "w0")
+        if (surface(player, tile)) {
+            val grid = BooleanArray(SIZE * SIZE) { i -> Tile(baseX + i % SIZE, baseZ + i / SIZE, tile.height).isMulti(player.world) }
+            val open = BooleanArray(SIZE * SIZE) { i -> !terrainBlocked(player, Tile(baseX + i % SIZE, baseZ + i / SIZE, tile.height)) }
+            tokens += segments(grid, SIZE, open)
+            tokens += segments(spear(grid, SIZE), SIZE, open).map { "s$it" }
+        }
         payloads(baseX, baseZ, tile.height, tokens).forEach { ClientHud.send(player, it) }
     }
+
+    /**
+     * SPELER-20261224-14/-26 (owner: 'worden ook ondergronds en in dungeons getoond heel raar'): the donor draws the multi and spear
+     * borders on the surface only (WildernessLinesPlugin.filterUndergroundAreas: MULTI_AREA intersected with the overworld
+     * Wilderness rectangle); underground it keeps just the level 20 and 30 lines. Here a dungeon is multi per whole map square
+     * (multi.yml), so its "border" ran along the edge of the square, straight through the black void around Callisto's Den and the
+     * Escape Caves. The surface = what the Deadman multi map covers ([MultiCombatZones.covers]) and not an instance.
+     */
+    fun surface(
+        player: Player,
+        tile: Tile,
+    ): Boolean =
+        gg.rsmod.plugins.content.mechanics.multi.MultiCombatZones.covers(tile.x, tile.z) &&
+            player.world.instanceAllocator.getMap(tile) == null
+
+    /** The map blocks the tile itself (sea, lava, cliffs): nobody stands there, so a border beside it is no border to cross. */
+    private fun terrainBlocked(
+        player: Player,
+        tile: Tile,
+    ): Boolean = player.world.chunks.get(tile, createIfNeeded = false)?.isTerrainBlocked(tile) == true
 
     /** The spear area: every tile within [SPEAR_RANGE] steps (|dx| + |dz|) of a multi tile (two-pass city-block distance). */
     fun spear(grid: BooleanArray, size: Int): BooleanArray {
@@ -58,16 +85,28 @@ object WildyLines {
         return BooleanArray(size * size) { d[it] <= SPEAR_RANGE }
     }
 
-    /** Border segments of a size x size multi grid (index x + z * size): "h<dx>.<dz>.<len>" / "v<dx>.<dz>.<len>". */
-    fun segments(grid: BooleanArray, size: Int): List<String> {
+    /**
+     * Border segments of a size x size multi grid (index x + z * size): "h<dx>.<dz>.<len>" / "v<dx>.<dz>.<len>". With [open]
+     * (SPELER-20261224-26, the stepped line along the Wilderness north coast): only between two tiles the map does not block
+     * itself - the Deadman multi map follows the OSRS coastline tile by tile, and a border between land and sea is none.
+     */
+    fun segments(
+        grid: BooleanArray,
+        size: Int,
+        open: BooleanArray? = null,
+    ): List<String> {
+        fun border(
+            a: Int,
+            b: Int,
+        ) = grid[a] != grid[b] && (open == null || (open[a] && open[b]))
         val out = ArrayList<String>()
         // horizontal borders: between (x, z - 1) and (x, z), merged along x
         for (z in 1 until size) {
             var x = 0
             while (x < size) {
-                if (grid[x + z * size] != grid[x + (z - 1) * size]) {
+                if (border(x + z * size, x + (z - 1) * size)) {
                     val start = x
-                    while (x < size && grid[x + z * size] != grid[x + (z - 1) * size]) x++
+                    while (x < size && border(x + z * size, x + (z - 1) * size)) x++
                     out.add("h$start.$z.${x - start}")
                 } else {
                     x++
@@ -78,9 +117,9 @@ object WildyLines {
         for (x in 1 until size) {
             var z = 0
             while (z < size) {
-                if (grid[x + z * size] != grid[x - 1 + z * size]) {
+                if (border(x + z * size, x - 1 + z * size)) {
                     val start = z
-                    while (z < size && grid[x + z * size] != grid[x - 1 + z * size]) z++
+                    while (z < size && border(x + z * size, x - 1 + z * size)) z++
                     out.add("v$x.$start.${z - start}")
                 } else {
                     z++
