@@ -525,6 +525,15 @@ object OsrsRegionImportTool {
                 clearTileFlags = 0x8, dropHiddenOverlays = true, squareOffset = -8 to 66,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor's Lair lies in OSRS square 12441, the same square as the Edgeville Dungeon, which
+            // is rev-667 content here. So the whole square goes to the free square 7067 = 1728,9920 (moved -21,+2) and the lair is copied
+            // from there into a room of the player's own; the entrance gate 29486/29487 is placed in our own dungeon by the server.
+            "boss-obor" to Batch(listOf(12441), listOf(29486, 29487, 29488, 29489, 29491), "Obor's Lair (Edgeville Dungeon), moved -21,+2",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, squareOffset = -21 to 2),
+            // Bryophyta's lair (OSRS square 12955, north of the Varrock Sewers) on the free square 7068 = 1728,9984 (moved -23,+1); her
+            // gate 32534 stands in the sewers themselves (OSRS 3174,9901) and is placed there by the server.
+            "boss-bryophyta" to Batch(listOf(12955), listOf(32534, 32535, 32536), "Bryophyta's lair (Varrock Sewers), moved -23,+1",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, squareOffset = -23 to 1),
             "forthos-dungeon" to Batch(listOf(7322, 7323), listOf(34895), "Forthos Dungeon + Sarachnis",
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
