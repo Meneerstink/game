@@ -40,6 +40,7 @@ object BossDeadmanPoints {
             "zulrah" to 20,
             "vorkath" to 10,
             "cerberus" to 25,
+            "abyssal sire" to 20,
             "kraken" to 15,
             "thermonuclear smoke devil" to 10,
             "dusk" to 10, // the Grotesque Guardians: the kill is Dusk's

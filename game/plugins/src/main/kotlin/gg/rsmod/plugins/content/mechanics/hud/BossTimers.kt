@@ -41,6 +41,7 @@ object BossTimers {
         "giant mole" to "Baby mole",
         "deranged archaeologist" to "Unidentified large fossil",
         "cerberus" to "Hellpuppy",
+        "abyssal sire" to "Abyssal orphan",
         "thermonuclear smoke devil" to "Pet smoke devil",
         "dusk" to "Noon",
         "kraken" to "Pet kraken",

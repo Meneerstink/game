@@ -163,6 +163,8 @@ loc	14019	72435	Bones
 loc	14020	72436	Bones
 loc	14021	72437	Bones
 loc	14022	72438	Bones
+loc	14071	72560	null
+loc	14072	72561	null
 loc	14387	72439	null
 loc	14388	72440	null
 loc	14389	72441	null
@@ -197,11 +199,15 @@ loc	16406	72215	null
 loc	16412	72180	null
 loc	16424	72181	null
 loc	16446	72216	null
+loc	16452	72562	null
 loc	16553	72182	null
 loc	16554	72458	null
 loc	17030	72217	null
 loc	17118	72285	Pool of Slime
+loc	18409	72564	null
 loc	20196	72286	null
+loc	20248	72565	null
+loc	20249	72566	null
 loc	20737	72287	null
 loc	21103	72218	null
 loc	21104	72219	null
@@ -258,6 +264,8 @@ loc	21776	72336	null
 loc	21777	72337	null
 loc	21779	72338	null
 loc	21780	72339	null
+loc	21807	72568	null
+loc	21808	72569	null
 loc	21946	72340	null
 loc	21947	72341	null
 loc	22350	72183	null
@@ -276,10 +284,36 @@ loc	23108	72350	null
 loc	23109	72351	null
 loc	23112	72352	null
 loc	23610	72353	null
+loc	23700	72570	Stinking tendrils
+loc	23701	72571	Dripping tendrils
+loc	23702	72572	Tendrils
 loc	25326	72459	null
 loc	25327	72460	null
 loc	25328	72461	null
 loc	25337	72221	null
+loc	26150	72573	null
+loc	26153	72574	null
+loc	26154	72575	null
+loc	26156	72576	null
+loc	26157	72577	null
+loc	26158	72578	null
+loc	26161	72579	null
+loc	26162	72580	null
+loc	26163	72581	null
+loc	26164	72582	null
+loc	26165	72583	null
+loc	26166	72584	null
+loc	26167	72585	Tendrils
+loc	26168	72586	Tendrils
+loc	26169	72587	Tendrils
+loc	26170	72588	null
+loc	26171	72589	null
+loc	26172	72590	null
+loc	26173	72591	null
+loc	26174	72592	null
+loc	26176	72593	null
+loc	26177	72594	null
+loc	26209	72750	null
 loc	26294	72354	null
 loc	26552	72390	null
 loc	26564	72355	Cave
@@ -292,7 +326,163 @@ loc	26570	72358	null
 loc	26571	72359	null
 loc	26715	72391	null
 loc	26716	72392	null
+loc	26889	72595	null
+loc	26890	72596	null
+loc	26891	72597	null
+loc	26892	72598	null
+loc	26893	72599	null
+loc	26895	72600	null
+loc	26896	72601	null
+loc	26897	72602	null
+loc	26898	72603	null
+loc	26899	72604	null
+loc	26900	72605	null
+loc	26901	72606	null
+loc	26902	72607	null
+loc	26903	72608	null
+loc	26904	72609	null
+loc	26905	72610	null
+loc	26906	72611	null
+loc	26907	72612	null
+loc	26908	72613	null
+loc	26909	72614	null
+loc	26910	72615	null
+loc	26911	72616	null
+loc	26912	72617	null
+loc	26913	72618	null
+loc	26914	72619	null
+loc	26915	72620	null
+loc	26917	72621	null
+loc	26918	72622	null
+loc	26919	72623	null
+loc	26920	72624	null
+loc	26921	72625	null
+loc	26922	72626	null
+loc	26923	72627	null
+loc	26924	72628	null
+loc	26925	72629	null
+loc	26926	72630	null
+loc	26927	72631	null
+loc	26928	72632	null
+loc	26929	72633	null
+loc	26930	72634	null
+loc	26931	72635	null
+loc	26932	72636	null
+loc	26933	72637	null
+loc	26934	72638	null
+loc	26935	72639	null
+loc	26936	72640	null
+loc	26937	72641	null
+loc	26938	72642	null
+loc	26939	72643	null
+loc	26940	72644	null
+loc	26941	72645	null
+loc	26942	72646	null
+loc	26943	72647	null
+loc	26944	72648	null
+loc	26945	72649	null
+loc	26946	72650	null
 loc	26947	72462	null
+loc	26948	72652	null
+loc	26949	72653	null
+loc	26950	72654	null
+loc	26951	72655	null
+loc	26952	72656	null
+loc	26953	72749	Vent
+loc	26954	72657	Vent
+loc	26955	72658	null
+loc	26956	72659	null
+loc	26957	72660	null
+loc	26958	72661	null
+loc	26959	72662	null
+loc	26960	72663	null
+loc	26961	72664	null
+loc	26962	72665	null
+loc	26963	72666	null
+loc	26964	72667	null
+loc	26965	72668	null
+loc	26966	72669	null
+loc	26967	72670	null
+loc	26968	72671	null
+loc	26969	72672	null
+loc	26970	72673	null
+loc	26971	72674	null
+loc	26972	72675	null
+loc	26973	72676	null
+loc	26974	72677	null
+loc	26975	72678	null
+loc	26976	72679	null
+loc	26977	72680	null
+loc	26978	72681	null
+loc	26979	72682	null
+loc	26980	72683	null
+loc	26981	72684	null
+loc	26982	72685	null
+loc	26983	72686	null
+loc	26984	72687	null
+loc	26985	72688	null
+loc	26986	72689	null
+loc	26987	72690	null
+loc	26988	72691	null
+loc	26989	72692	null
+loc	26990	72693	null
+loc	26991	72694	null
+loc	26992	72695	null
+loc	26993	72696	null
+loc	26994	72697	null
+loc	26995	72698	null
+loc	26996	72699	null
+loc	26997	72700	null
+loc	26998	72701	null
+loc	26999	72702	null
+loc	27000	72703	null
+loc	27001	72704	null
+loc	27002	72705	null
+loc	27003	72706	null
+loc	27004	72707	null
+loc	27005	72708	null
+loc	27006	72709	null
+loc	27007	72710	null
+loc	27008	72711	null
+loc	27009	72712	null
+loc	27010	72713	null
+loc	27011	72714	null
+loc	27012	72715	null
+loc	27013	72716	null
+loc	27014	72717	Tendrils
+loc	27015	72718	Tendrils
+loc	27016	72719	Tendrils
+loc	27017	72720	null
+loc	27018	72721	null
+loc	27019	72722	null
+loc	27020	72723	null
+loc	27021	72724	null
+loc	27022	72725	null
+loc	27023	72726	null
+loc	27024	72727	null
+loc	27027	72728	Appendage
+loc	27029	72729	The Font of Consumption
+loc	27030	72730	null
+loc	27031	72731	null
+loc	27032	72732	null
+loc	27033	72733	null
+loc	27034	72734	null
+loc	27035	72735	null
+loc	27037	72736	null
+loc	27038	72737	null
+loc	27039	72738	null
+loc	27040	72739	null
+loc	27041	72740	null
+loc	27044	72752	<col=ffff00>The Overseer</col>
+loc	27045	72753	Slimy residue
+loc	27046	72754	Boils
+loc	27047	72755	<col=ff9040>Overseer's book</col>
+loc	27048	72741	null
+loc	27051	72742	null
+loc	27054	72751	Passage
+loc	27056	72743	null
+loc	27057	72744	null
+loc	27058	72745	null
 loc	27059	72360	null
 loc	27787	72463	null
 loc	27899	72464	null
@@ -342,6 +532,7 @@ loc	28815	72506	null
 loc	28820	72507	Ruptured cavern
 loc	28821	72508	Ruptured cavern
 loc	29041	72185	null
+loc	29495	72746	null
 loc	29868	72222	null
 loc	29869	72223	null
 loc	29870	72224	null
@@ -438,7 +629,9 @@ loc	32039	72260	null
 loc	32044	72261	null
 loc	32046	72262	null
 loc	38848	72263	null
+loc	43859	72747	null
 loc	46242	72209	Sacrificial boat
+loc	56171	72748	null
 loc	59183	72187	null
 loc	59201	72188	null
 loc	59204	72189	null
@@ -557,6 +750,11 @@ region	9023	9023
 region	9116	9116	
 region	9363	9363	
 region	9619	9619	
+region	11850	11850	
+region	11851	11851	
+region	12106	12106	
+region	12362	12362	
+region	12363	12363	
 seq	357	18205	npc 2034
 seq	358	18206	npc 2034
 seq	374	18270	spotanim 50

@@ -8,6 +8,8 @@ import gg.rsmod.plugins.content.bosses.cerberus.CerberusRules
 import gg.rsmod.plugins.content.bosses.gorillas.DemonicGorillas
 import gg.rsmod.plugins.content.bosses.kraken.KrakenFight
 import gg.rsmod.plugins.content.bosses.kraken.KrakenRules
+import gg.rsmod.plugins.content.bosses.sire.AbyssalSireFight
+import gg.rsmod.plugins.content.bosses.sire.AbyssalSireRules
 import gg.rsmod.plugins.content.bosses.smokedevil.SmokeDevilDungeon
 import gg.rsmod.plugins.content.bosses.vorkath.VorkathFight
 import gg.rsmod.plugins.content.bosses.vorkath.VorkathRules
@@ -215,5 +217,18 @@ class DonorBossRulesTests {
         assertEquals(33, DemonicGorillas.boulderDamage(99))
         assertEquals(0, DemonicGorillas.boulderDamage(2))
         assertTrue(DemonicGorillas.inCavern(DemonicGorillas.CAVERN) && !DemonicGorillas.inCavern(DemonicGorillas.MOUTH))
+    }
+
+    @Test fun `the abyssal sire is imported, spits a pool one time in seven and cannot die before its last stage`() {
+        assertTrue(AbyssalSireFight.ready(), "abyssal nexus")
+        assertEquals(AbyssalSireRules.Melee.POOL, AbyssalSireRules.melee(13))
+        assertEquals(AbyssalSireRules.Melee.DOUBLE_WHIPS, AbyssalSireRules.melee(14))
+        assertEquals(AbyssalSireRules.Melee.HOOK, AbyssalSireRules.melee(99))
+        assertEquals(8..26, AbyssalSireRules.poolDamage(2, 0))
+        assertNull(AbyssalSireRules.poolDamage(5, 0))
+        assertNull(AbyssalSireRules.poolDamage(2, 2))
+        assertEquals(9, AbyssalSireRules.floored(50, 10, false))
+        assertEquals(50, AbyssalSireRules.floored(50, 10, true))
+        assertEquals(24, AbyssalSireRules.tentacleMax(true))
     }
 }
