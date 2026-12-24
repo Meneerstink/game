@@ -182,6 +182,39 @@ object OsrsNpcImportTool {
             "kourend-catacombs" to (7241..7249).toList() + (7251..7283).toList() + listOf(7286, 7288, 7296, 7036),
             "kourend-forthos" to listOf(8703, 2145, 8713, 8714, 8715),
             "kourend-lizardmen" to listOf(6766, 6767, 6768, 7744, 7745, 8565, 6914, 6915, 6916, 6917, 6918, 6919),
+            // LIJST 24-12 punt 1 (owner 24-12 'ik wil dat je alles van kourend en de geimporteerde osrs gebieden doet'): every named npc
+            // above ground in Great Kourend, the Kebos Lowlands and the imported north of Varlamore that the 667 cache does not have with
+            // the same look (soldiers, guards, citizens, shopkeepers, sandy rocks + Sand Crab 5935/7206, boars, lynxes, swamp frogs);
+            // OpenRune map/npcs spawns, all classic frames (OsrsNpcProbeTool osrs, 24-12). Not in here: the lizardmen (kourend-lizardmen),
+            // fishing spots, rock crabs and animals (rev-667 npcs, kourend-surface-spawns.json), the Strangled (Desert Treasure II) and
+            // the nameless multinpc wrappers.
+            "kourend-surface" to
+                listOf(
+                    305, 396, 397, 398, 399, 400, 518, 1401, 1402, 1403, 1404, 1405, 1406, 1407, 1408, 2057, 2058, 3097, 3101,
+                    3103, 3114, 3207, 3208, 3211, 3901, 4116, 5453, 5455, 5456, 5730, 5731, 5894, 5935, 5936, 6769, 6775, 6776,
+                    6814, 6823, 6826, 6828, 6830, 6832, 6834, 6836, 6838, 6840, 6842, 6844, 6846, 6848, 6850, 6852, 6854, 6856,
+                    6858, 6865, 6866, 6867, 6868, 6869, 6870, 6871, 6872, 6873, 6874, 6875, 6876, 6877, 6881, 6882, 6883, 6884,
+                    6885, 6886, 6887, 6888, 6889, 6890, 6891, 6892, 6893, 6894, 6895, 6920, 6921, 6922, 6926, 6927, 6928, 6929,
+                    6930, 6931, 6932, 6933, 6934, 6935, 6936, 6937, 6938, 6943, 6944, 6945, 6947, 6948, 6949, 6950, 6951, 6952,
+                    6953, 6954, 6955, 6956, 6957, 6962, 6963, 6964, 6965, 6966, 6967, 6968, 6973, 6974, 6975, 6976, 6977, 6978,
+                    6979, 6980, 6981, 6982, 6983, 6984, 6985, 6986, 6987, 6988, 6989, 6990, 6991, 6992, 6993, 6994, 6995, 6996,
+                    6997, 6998, 6999, 7000, 7001, 7002, 7003, 7004, 7005, 7006, 7007, 7008, 7009, 7010, 7011, 7012, 7013, 7014,
+                    7040, 7041, 7042, 7043, 7044, 7045, 7046, 7047, 7048, 7049, 7050, 7051, 7052, 7053, 7054, 7055, 7056, 7061,
+                    7062, 7063, 7064, 7065, 7066, 7067, 7068, 7069, 7071, 7072, 7073, 7075, 7076, 7088, 7089, 7090, 7091, 7092,
+                    7093, 7094, 7201, 7202, 7203, 7204, 7206, 7207, 7227, 7228, 7229, 7230, 7231, 7235, 7236, 7237, 7238, 7240,
+                    7305, 7321, 7371, 7374, 7376, 7377, 7378, 7379, 7381, 7415, 7471, 7472, 7474, 7475, 7476, 7478, 7480, 7482,
+                    7483, 7484, 7521, 7522, 7523, 7524, 7595, 7601, 7614, 7619, 7900, 7901, 7902, 7905, 7907, 7923, 8180, 8181,
+                    8189, 8496, 8500, 8507, 8508, 8509, 8510, 8511, 8515, 8521, 8530, 8531, 8533, 8534, 8535, 8536, 8537, 8538,
+                    8542, 8543, 8548, 8549, 8550, 8551, 8552, 8553, 8554, 8555, 8556, 8557, 8558, 8559, 8560, 8561, 8566, 8567,
+                    8568, 8569, 8570, 8571, 8572, 8573, 8574, 8575, 8576, 8577, 8578, 8581, 8582, 8588, 8595, 8599, 8600, 8601,
+                    8623, 8629, 8697, 9195, 10422, 10423, 10424, 10500, 10505, 10725, 10728, 10896, 10984, 10985, 10986, 10987,
+                    10988, 11037, 11040, 11041, 11042, 11043, 11044, 11045, 11046, 11047, 11048, 11049, 11050, 11051, 11052,
+                    11053, 11054, 11055, 11056, 11057, 11058, 11059, 11060, 11061, 11062, 11063, 11064, 11065, 11066, 11067,
+                    11068, 11069, 11070, 11071, 11072, 11073, 11074, 11075, 11076, 11077, 11078, 11079, 11080, 11081, 11082,
+                    11083, 11084, 11085, 11086, 11087, 11088, 11089, 11092, 11093, 11094, 11095, 11096, 11097, 11098, 11100,
+                    11101, 11102, 11103, 11104, 11105, 11106, 11107, 11109, 11110, 11111, 11940, 11941, 12255, 12702, 12703,
+                    12704, 12705, 12706, 12707, 13003, 13793, 15368, 15369,
+                ),
             // HUNTER-GATEN 29-11 (nachtrun plan v2 blok 6): the Wilderness black chinchompa (RuneLite gameval HUNTING_CHINCHOMPA_BLACK
             // 2912; spawns OpenRune map/npcs/wilderness.toml, 12 tiles around 3146,3774).
             "hunter-black-chin" to listOf(2912),
@@ -370,6 +403,10 @@ object OsrsNpcImportTool {
                 185, 186, 188, 1523, 1524, 1525, 1550, 1552, 1553, 1585, 1586, 1587, 1528, 1529, 1530, 1531, 1507, 1508, 1509, 422, 425, 836),
             "kourend-forthos" to listOf(5327, 5328, 5329, 5571, 5578, 5579, 5580, 4410, 8147, 8318),
             "kourend-lizardmen" to listOf(7192, 7193, 7194, 7196, 7152, 6946, 7157, 7158, 7159, 7160),
+            // kourend-surface (RuneLite gameval AnimationID): HORROR_CRAB_READY..REVEAL 1310-1316 (the Sand Crab is the rock crab rig),
+            // GIANT_FROG_ATTACK/BLOCK/DEATH 1793-1795 (Swamp frog), NPC_LYNX_COMBAT_MELEE/DEATH/SPAWN 9092-9094,
+            // NPC_BOAR_COMBAT_MELEE/DEATH/SPAWN 9097-9099. The human ones fight with the 667 human sequences (shared 808 rig).
+            "kourend-surface" to (1310..1316) + listOf(1793, 1794, 1795, 9092, 9093, 9094, 9097, 9098, 9099),
             // wildy-npcs (GPT-A N522-NPCS-ONDERZOEK.txt, all classic, same frame base as each npc's stand): SCORPION_UPDATE_ATTACK_TAIL
             // 6254 / _DEFEND 6255 / _DEATH 6256; ZOMBIE_UPDATE_DEFEND_NORMAL 5567 / _ATTACK_NORMAL 5568 / _DEATH_NORMAL 5569; DRAGON_ATTACK 80,
             // DRAGON_FIREBREATH_ALL_ATTACK 81, DRAGON_BLOCK 89, DRAGON_DEATH 92; NPC_ENT_DEFEND_01 12504 / _02 12505, _ATTACK_01 12506 /
