@@ -311,6 +311,9 @@ object OsrsFxImportTool {
             "bosses-2-fx-old" to listOf(32, 342, 856),
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor's ROCKFALL 60, Bryophyta's EARTHBLAST_TRAVEL 139 / _IMPACT 140.
             "bosses-3-fx-old" to listOf(60, 139, 140),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): ADAMANT_DRAGON_POISONBALL 1486 / _POISONBANG 1487, RUNE_DRAGON_ELECTOVORTEX 1488.
+            // Already here under the same id (OsrsFxProbeTool 24-12): 27 54 85 753 754; 165/166 are the rev-667 earth wave.
+            "bosses-4-fx" to listOf(1486, 1487, 1488),
             "punt01-fx" to listOf(1284, 1369, 1450, 3336, 3337, 3941),
         )
 

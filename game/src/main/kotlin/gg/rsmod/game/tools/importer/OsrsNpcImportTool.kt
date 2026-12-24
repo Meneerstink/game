@@ -234,6 +234,8 @@ object OsrsNpcImportTool {
             "bosses-2b" to listOf(499),
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor 7416 (HILLGIANT_BOSS), Growthling 8194 and Bryophyta 8195 (GB_*).
             "bosses-3" to listOf(7416, 8194, 8195),
+            // DONOR-2312-BAZEN-KLEIN (owner 23-12): Adamant dragon 8030, Rune dragon 8031 and its lightning RUNE_DRAGON_ELECTOVORTEX 8032.
+            "bosses-4" to listOf(8030, 8031, 8032),
             // The demonic gorillas again, now with their prayer head icon (opcode 102).
             "bosses-2c" to (7144..7149).toList(),
             "slayer-superiors" to listOf(7388, 7389, 7390, 7392, 7393, 7394, 7395, 7396, 7397, 7398, 7399, 7401, 7402, 7404, 7405, 7406, 7407,
@@ -285,6 +287,9 @@ object OsrsNpcImportTool {
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): the giants' rig (frame base 1081): GIANT_UPDATE_BASIC_* 4649-4653, _MOSS_* 4654-4659,
             // _FIRE_ATTACK 4666 (Obor's pummel), GIANT_BASIC_SPELL 7173, _STAMP 7183; the growthling = TANGLEFOOT_* 3259-3263.
             "bosses-3" to (4649..4659) + listOf(4666, 7173, 7183) + (3259..3263),
+            // The OSRS dragon rig (frame base 1080): DRAGON_ATTACK 80, _FIREBREATH_ALL/LEFT/RIGHT/MIDDLE_ATTACK 81-84, _BLOCK 89,
+            // _HEAD_ATTACK 91, _DEATH 92 (walk 79 and ready 90 come with the npcs).
+            "bosses-4" to listOf(80, 81, 82, 83, 84, 89, 91, 92),
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): the second four; their rigs' own frame bases again.
             "bosses-2" to (4527..4534) + (5366..5369) + listOf(5751, 5755) + (7095..7100) + (7106..7114) + listOf(7102, 7103) + (4521..4523) +
                 listOf(7123, 7126, 7127, 7128, 7129) + (7766..7777) + listOf(2851) + (7778..7803) + listOf(7809, 8758) + (7224..7229),
