@@ -50,6 +50,8 @@ object OsrsNpcProbeTool {
         var interactable = true
         var rotationFlag = true
         var follower = false
+        /** Prayer head icon (sprite index of OSRS headicons_prayer 440 = the 667 head icon number), -1 = none. */
+        var headIcon = -1
         var height = -1
         var footprint = -1
         var multiNpc = false
@@ -112,13 +114,14 @@ object OsrsNpcProbeTool {
                     var i = 0
                     while (bits != 0) {
                         if (bitfield and (1 shl i) != 0) {
-                            bigSmart2(c)
-                            shortSmartMinusOne(c)
+                            val archive = bigSmart2(c)
+                            val sprite = shortSmartMinusOne(c)
+                            if (archive == HEADICONS_PRAYER && sprite >= 0 && n.headIcon < 0) n.headIcon = sprite
                         }
                         bits = bits shr 1
                         i++
                     }
-                    n.dropped += "head icons (OSRS sprite archives)"
+                    if (n.headIcon < 0) n.dropped += "head icons (OSRS sprite archives)"
                 }
                 103 -> n.rotationSpeed = c.u16()
                 106, 118 -> {
@@ -180,6 +183,9 @@ object OsrsNpcProbeTool {
             }
         }
     }
+
+    /** OSRS sprite group headicons_prayer: its indices 0-2 (melee, missiles, magic) are the 667 head icon numbers. */
+    private const val HEADICONS_PRAYER = 440
 
     private fun bigSmart2(c: OsrsFxImportTool.Cursor): Int =
         if (c.data[c.pos].toInt() < 0) c.i32() and 0x7FFFFFFF else c.u16().let { if (it == 32767) -1 else it }
