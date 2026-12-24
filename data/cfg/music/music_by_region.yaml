@@ -3464,6 +3464,7 @@ coil:
   index: 1078
   areas:
     - region: 9007
+    - region: 9008  # the north half of Zulrah's shrine (the arena runs over both squares)
 roots_and_flutes:  # Bryophyta's lair (OSRS square 12955 moved to 7068)
   index: 157
   areas:

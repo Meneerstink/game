@@ -32,8 +32,8 @@ enum class Fish(
     LEAPING_TROUT(
         id = Items.LEAPING_TROUT,
         level = 48,
-        minChance = 20,
-        maxChance = 40,
+        minChance = 32,
+        maxChance = 192,
         xp = 50.0,
         strengthLevel = 15,
         strengthXp = 5.0,
@@ -43,8 +43,8 @@ enum class Fish(
     LEAPING_SALMON(
         id = Items.LEAPING_SALMON,
         level = 58,
-        minChance = 30,
-        maxChance = 75,
+        minChance = 16,
+        maxChance = 96,
         xp = 70.0,
         strengthLevel = 30,
         strengthXp = 6.0,
@@ -54,8 +54,8 @@ enum class Fish(
     LEAPING_STURGEON(
         id = Items.LEAPING_STURGEON,
         level = 70,
-        minChance = 25,
-        maxChance = 70,
+        minChance = 8,
+        maxChance = 64,
         xp = 80.0,
         strengthLevel = 45,
         strengthXp = 7.0,
@@ -71,6 +71,12 @@ enum class Fish(
     LAVA_EEL(id = Items.RAW_LAVA_EEL, level = 53, minChance = 16, maxChance = 96, xp = 60.0),
     FROG_SPAWN(id = Items.FROG_SPAWN, level = 33, minChance = 16, maxChance = 96, xp = 75.0),
     CAVEFISH(id = Items.RAW_CAVEFISH, level = 85, minChance = 5, maxChance = 17, xp = 300.0), // 6.7% success rate = ~134/hour.
+    DARK_CRAB(id = Items.RAW_DARK_CRAB, level = 85, minChance = 3, maxChance = 40, xp = 130.0), // OpenRune FishingTable 85, 130 xp, 3/40
+    SWAMP_WEED(id = Items.SWAMP_WEED, level = 33, minChance = 10, maxChance = 10, xp = 1.0), // Wiki Frog spawn chart: by-catch of the swamp cave net
+    // Wiki Barbarian Training (bare-handed): 55/35, 70/50, 96/76 Fishing/Strength; the catch also gives 8/10/11 Strength xp.
+    BAREHAND_TUNA(id = Items.RAW_TUNA, level = 55, minChance = 8, maxChance = 64, xp = 80.0, strengthLevel = 35, strengthXp = 8.0),
+    BAREHAND_SWORDFISH(id = Items.RAW_SWORDFISH, level = 70, minChance = 4, maxChance = 48, xp = 100.0, strengthLevel = 50, strengthXp = 10.0),
+    BAREHAND_SHARK(id = Items.RAW_SHARK, level = 96, minChance = 3, maxChance = 40, xp = 110.0, strengthLevel = 76, strengthXp = 11.0),
     CASKET(id = Items.CASKET, level = 16, minChance = 1, maxChance = 2, xp = 0.0),
     OYSTER(id = Items.OYSTER, level = 16, minChance = 3, maxChance = 7, xp = 10.0),
     SEAWEED(id = Items.SEAWEED, level = 16, minChance = 10, maxChance = 10, xp = 1.0),
@@ -78,6 +84,16 @@ enum class Fish(
     LEATHER_BOOTS(id = Items.LEATHER_BOOTS, level = 16, minChance = 10, maxChance = 10, xp = 1.0),
     ;
 
-    /** [boost]: the better catch rate of a tool, 1.2 for the dragon harpoon. */
-    fun roll(level: Int, boost: Double = 1.0) = level.interpolate((minChance * boost).toInt(), (maxChance * boost).toInt(), 1, 99, 255)
+    /**
+     * OSRS skilling success (Wiki Module:Skilling success chart): 1 + floor(low * (99 - L) / 98 + high * (L - 1) / 98 + 0.5) out of 256.
+     * [boost]: the better catch rate of a tool, 1.2 for the dragon harpoon.
+     */
+    fun chance(level: Int, boost: Double = 1.0): Int {
+        val low = (minChance * boost).toInt()
+        val high = (maxChance * boost).toInt()
+        val l = level.coerceAtLeast(1)
+        return 1 + kotlin.math.floor(low * (99 - l) / 98.0 + high * (l - 1) / 98.0 + 0.5).toInt()
+    }
+
+    fun roll(level: Int, boost: Double = 1.0) = java.util.concurrent.ThreadLocalRandom.current().nextInt(256) < chance(level, boost)
 }

@@ -70,6 +70,18 @@ SpecialAttacks.registerInstant(100, Items.DRAGON_HATCHET, Items.THIRDAGE_AXE) { 
 }
 
 /*
+ * Dragon harpoon - Fishstabber (OSRS Wiki "Dragon harpoon": 100 % energy, Fishing +3, the player shouts "Here fishy fishies!").
+ * FISHING-CONTROLE-2412 point 13.
+ */
+SpecialAttacks.registerInstant(100, gg.rsmod.plugins.content.areas.kourend.KourendItems.DRAGON_HARPOON) { p ->
+    p.forceChat("Here fishy fishies!")
+    p.playSound(Sfx.FISHING_CAST)
+    p.skills.alterCurrentLevel(Skills.FISHING, 3, capValue = 3)
+    p.message("Your Fishing level is boosted by 3.")
+    true
+}
+
+/*
  * Dragon pickaxe - Rock Crusher: 100%; Mining +3 for a short time. OSRS-IMPORT: the 3rd Age pickaxe shares the dragon pickaxe special
  * (OSRS Wiki "Rock Knocker": Mining +3, 100 % energy); ADAPTED: the 667 visuals and message.
  */

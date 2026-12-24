@@ -47,7 +47,7 @@ object SlayerBossTasks {
     fun reserve(player: Player, master: SlayerMaster, task: Task, cost: Int): Boolean {
         if (cost < 0 || player.attr.has(SLAYER_ASSIGNMENT) || !SlayerTasks.canUse(player, master) || task !in eligible(player)) return false
         if (player.attr.has(SlayerPartners.PARTNER)) return false
-        if (master !in listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL)) return false
+        if (master !in gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.BOSS_MASTERS) return false
         if (!player.subtractSlayerPoints(cost)) return false
         player.attr[SLAYER_ASSIGNMENT] = task.assignment.identifier
         player.attr[SLAYER_PREVIOUS_TASK] = task.assignment.identifier
