@@ -41,10 +41,22 @@ object PohNexusLeftClick {
         }
     }
 
-    /** The nexus's "Configuration". */
+    /**
+     * The nexus's "Configuration". SPELER-20261224-18 (owner 24-12: 'configuration werkt niet'): the live log shows it opened the
+     * choosing screen and he closed it again - it looks like the Teleport Menu but for its title, so the chat now says what a
+     * click does here and what is set.
+     */
     fun configure(player: Player) {
         PohTeleportUi.openNexus(player, choosing = true)
+        player.message(configureHint(current(player)?.name))
     }
+
+    fun configureHint(current: String?): String =
+        if (current == null) {
+            "Configuration: click a teleport to make it your Portal Nexus left-click teleport. None is set."
+        } else {
+            "Configuration: click a teleport to make it your Portal Nexus left-click teleport. Set to: $current (click it again to clear it)."
+        }
 
     fun isChoosing(player: Player): Boolean = player.attr[CHOOSING] == true
 

@@ -50,8 +50,11 @@ on_obj_option(obj = PlayerHouse.THEME_SPACE, option = "build") {
     player.queue { PohBuild.buildTheme(this) }
 }
 
-on_obj_option(obj = PlayerHouse.OTHERWORLDLY_THEME, option = "remove") {
-    player.queue { PohBuild.removeTheme(this) }
+// SPELER-20261224-31: every OSRS garden theme (Zen, Otherworldly, Volcanic) can be removed again.
+PlayerHouse.GardenTheme.values().forEach { theme ->
+    on_obj_option(obj = theme.theme, option = "remove") {
+        player.queue { PohBuild.removeTheme(this) }
+    }
 }
 
 // Every style's door hotspots (667 locs named "Door hotspot"): in building mode a doorway's Build rotates the room behind it.

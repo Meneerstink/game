@@ -432,7 +432,10 @@ class QuestTabTests {
         assertEquals(listOf(jt.INTERFACE, jt.TITLE, jt.TEXTLAYER, jt.LINE_FIRST, jt.LINES, jt.LINE_H, jt.SCROLLBAR, jt.CLOSE),
             listOf(j.INTERFACE, j.TITLE, j.TEXTLAYER, j.LINE_FIRST, j.LINES, j.LINE_H, j.SCROLLBAR, j.CLOSE))
         assertEquals(listOf(2, 3, 4, 200, 204, 205), listOf(jt.TITLE, jt.TEXTLAYER, jt.LINE_FIRST, jt.LINES, jt.SCROLLBAR, jt.CLOSE))
-        assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.TASKS, InterfaceDestination.ACHIEVEMENTS_TAB.interfaceId)
+        // Owner 24-12: the 667 Tasks tab is gone - its pane holds nothing; the cache hides its button and draws Combat Styles on
+        // its spot (TaskTabRemovedTool), Combat Styles keeps its own pane.
+        assertEquals(-1, InterfaceDestination.ACHIEVEMENTS_TAB.interfaceId)
+        assertEquals(listOf(884, 204, 90), InterfaceDestination.ATTACK_TAB.let { listOf(it.interfaceId, it.fixedChildId, it.resizeChildId) })
         assertEquals(gg.rsmod.game.tools.importer.N108InterfaceImportTool.CONTAINER, InterfaceDestination.QUEST_TAB.interfaceId)
         assertEquals(with(gg.rsmod.game.tools.importer.N108InterfaceImportTool) { listOf(DEADMAN, DROPS_LOG, QUESTS, DIARIES) }, QuestTab.Tab.values().map { it.panel })
         // DMM-TAB-BENDE-1812 (owner 18-12 ~21:45 'de 4 vakjes zijn kleiner gemaakt'): four OSRS tabs over the full pane, bottoms on the box

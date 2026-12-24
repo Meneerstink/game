@@ -14,6 +14,10 @@ import gg.rsmod.plugins.api.cfg.Objs
  * bug or glitch into a wall or building"). The sign is the cache's own skull-and-crossbones
  * signpost [Objs.DANGER_SIGN] (examine "Danger!").
  *
+ * SPELER-20261224-10 (owner 24-12: '3220, 3790, 0 de signpost naast de positie wil ik hebben bij elke uitgang naar dangerous
+ * zone vervang deze met de huidige signpot'): the sign is now [SIGNPOST], the map's own signpost beside Vet'ion's Rest
+ * (loc 63585 at 3220,3791, model 10296) instead of [Objs.DANGER_SIGN]; the placement rules are unchanged.
+ *
  * Placement is derived from the very same zone polygons the HUD, PvP gate and guards use
  * ([GuardedZones]), once at boot, over each zone's bounding box only:
  * 1. a *crossing* is a walkable ground-floor tile inside the zone with a walkable tile directly
@@ -31,7 +35,9 @@ import gg.rsmod.plugins.api.cfg.Objs
  * transition itself, so the sign and the message can never disagree about where the edge is.
  */
 object DangerSigns {
-    const val OBJECT_ID = Objs.DANGER_SIGN
+    /** Loc 63585 'Signpost': the wooden signpost of the map at 3220,3791 (SPELER-20261224-10). */
+    const val SIGNPOST = 63585
+    const val OBJECT_ID = SIGNPOST
     const val OBJECT_TYPE = 10
 
     /** Openings up to this many crossing tiles are treated as a gate/road and get one sign. */

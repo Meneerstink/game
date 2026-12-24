@@ -192,6 +192,14 @@ object WorldEdits {
         return reload(world)
     }
 
+    /**
+     * SPELER-20261224-10: the danger signs at the guarded-zone edges became the map's signpost
+     * ([gg.rsmod.plugins.content.mechanics.pvp.DangerSigns.OBJECT_ID]); the owner's saved moves of the old sign
+     * (remove + spawn of loc 1032) follow it, so a moved sign stays where he put it and no old sign comes back beside a new one.
+     */
+    fun locId(id: Int): Int =
+        if (id == gg.rsmod.plugins.api.cfg.Objs.DANGER_SIGN) gg.rsmod.plugins.content.mechanics.pvp.DangerSigns.OBJECT_ID else id
+
     /** Undoes the previous apply and applies the file again; returns the number of edits applied. */
     fun reload(world: World): Int {
         undo(world)
@@ -203,7 +211,7 @@ object WorldEdits {
         for (edit in edits) {
             when (edit.op) {
                 "remove" -> {
-                    val targets = objectsAt(world, edit.tile).filter { it.id == edit.id }
+                    val targets = objectsAt(world, edit.tile).filter { it.id == locId(edit.id) }
                     targets.forEach {
                         world.remove(it)
                         if (it in spawned) spawned.remove(it) else takenOut += it
@@ -215,7 +223,7 @@ object WorldEdits {
                     objectsAt(world, edit.tile).firstOrNull { world.locLayer(it.type) == world.locLayer(edit.type) }?.let {
                         if (it in spawned) spawned.remove(it) else takenOut += it
                     }
-                    val obj = DynamicObject(edit.id, edit.type, edit.rot and 3, edit.tile)
+                    val obj = DynamicObject(locId(edit.id), edit.type, edit.rot and 3, edit.tile)
                     obj.fit = edit.effectiveFit
                     world.spawn(obj)
                     spawned += obj

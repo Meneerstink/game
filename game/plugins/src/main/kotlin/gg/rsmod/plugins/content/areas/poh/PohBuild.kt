@@ -58,17 +58,16 @@ object PohBuild {
     /**
      * OSRS Wiki "Otherworldly theme": level 75, 316 experience, 8 supercompost, a blue dye, 4 mushrooms and magic secateurs (all
      * consumed - the wiki's total cost includes the secateurs), built with a watering can holding at least one dose. The OSRS
-     * menu also offers the Zen (65) and Volcanic (85) themes; owner: only the Otherworldly theme is buildable.
+     * menu also offers the Zen (65) and Volcanic (85) themes.
+     *
+     * SPELER-20261224-31 (owner 24-12: 'laat alle themes gratis zijn en importeer alle themes garden osrs'): the fixed garden's
+     * theme space offers all three at their OSRS level, free - no materials, no watering can and so no experience either (a free
+     * piece with its OSRS experience could be built and removed for endless experience).
      */
-    val OTHERWORLDLY =
-        Piece(
-            PlayerHouse.OTHERWORLDLY_THEME,
-            "Otherworldly theme",
-            75,
-            316.0,
-            listOf(Items.SUPERCOMPOST to 8, Items.BLUE_DYE to 1, Items.BITTERCAP_MUSHROOM to 4, Items.MAGIC_SECATEURS to 1),
-            plant = true,
-        )
+    val THEMES: List<Piece> =
+        PlayerHouse.GardenTheme.values().map { Piece(it.theme, it.display, it.level, 0.0, emptyList(), needsTools = false) }
+
+    val OTHERWORLDLY: Piece get() = THEMES.single { it.obj == PlayerHouse.OTHERWORLDLY_THEME }
 
     /** Darkan `House.build`: furniture 3683, plants 2293; `removeBuild` 3685. */
     const val BUILD_ANIM = 3683
@@ -101,11 +100,13 @@ object PohBuild {
     suspend fun buildTheme(task: QueueTask) {
         val player = task.player
         if (!requireBuildMode(player)) return
-        val piece = PohBuildUi.choosePiece(task, listOf(OTHERWORLDLY)) ?: return
+        val piece = PohBuildUi.choosePiece(task, THEMES) ?: return
         if (!canBuild(task, piece)) return
         val garden = PlayerHouse.gardenFrame(player) ?: return
+        val theme = PlayerHouse.GardenTheme.values().single { it.theme == piece.obj }
         build(player, piece) {
             player.attr[PlayerHouse.GARDEN_THEME_ATTR] = true
+            player.attr[PlayerHouse.GARDEN_THEME_KIND_ATTR] = theme.name
             PlayerHouse.spawnTheme(player, garden)
         }
     }
