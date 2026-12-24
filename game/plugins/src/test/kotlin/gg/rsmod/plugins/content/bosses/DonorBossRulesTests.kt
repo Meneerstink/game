@@ -204,10 +204,11 @@ class DonorBossRulesTests {
 
     // ------------------------------------------------------------------ Demonic gorillas
 
-    @Test fun `a demonic gorilla follows the player's style after four hits worth seventy`() {
+    @Test fun `a demonic gorilla follows the player's style after fifty damage`() {
         assertTrue(DemonicGorillas.ready(), "crash site cavern")
-        assertTrue(DemonicGorillas.switchesPrayer(4, 70))
-        assertTrue(!DemonicGorillas.switchesPrayer(3, 90) && !DemonicGorillas.switchesPrayer(4, 69))
+        // SPELER-20261224-38: the OSRS rule - 50 damage, however many hits it took.
+        assertTrue(DemonicGorillas.switchesPrayer(1, 50) && DemonicGorillas.switchesPrayer(4, 70))
+        assertTrue(!DemonicGorillas.switchesPrayer(3, 49) && !DemonicGorillas.switchesPrayer(9, 49))
         val ids = DemonicGorillas.demonicIds
         assertEquals(6, ids.size)
         val order = listOf(CombatClass.MELEE, CombatClass.RANGED, CombatClass.MAGIC)

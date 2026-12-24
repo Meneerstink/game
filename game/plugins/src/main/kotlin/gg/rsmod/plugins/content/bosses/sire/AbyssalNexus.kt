@@ -72,6 +72,26 @@ object AbyssalNexus {
         }
     }
 
+    /**
+     * The four Eyes in the middle of the Nexus, each beside the way into one chamber: OSRS npc id, tile, index in [LAIRS]
+     * (ids and tiles: TSPS-241 npc-spawns.json, recorded in OSRS). "Peek" tells how many adventurers are in that chamber.
+     */
+    val EYES = listOf(
+        Triple(6479, Tile(3024, 4770), 0), Triple(6480, Tile(3027, 4786), 1),
+        Triple(6480, Tile(3051, 4790), 2), Triple(6479, Tile(3051, 4771), 3))
+
+    fun peekText(inside: Int) = when (inside) {
+        0 -> "You peek through the eye and see no adventurers inside the chamber."
+        1 -> "You peek through the eye and see 1 adventurer inside the chamber."
+        else -> "You peek through the eye and see $inside adventurers inside the chamber."
+    }
+
+    /** Peek through the Eye standing at [eye]: the chamber it belongs to is the one of the nearest entry in [EYES]. */
+    fun peek(player: Player, eye: Tile) {
+        val lair = LAIRS[EYES.minByOrNull { (_, tile, _) -> Math.abs(tile.x - eye.x) + Math.abs(tile.z - eye.z) }!!.third]
+        player.message(peekText(rooms[lair]?.players(player.world)?.size ?: 0))
+    }
+
     /** The task the Sire can be fought on. A Wilderness task is only for the Wilderness. */
     fun onTask(player: Player): Boolean = (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
         player.getSlayerAssignment() == SlayerAssignment.ABYSSAL_DEMON

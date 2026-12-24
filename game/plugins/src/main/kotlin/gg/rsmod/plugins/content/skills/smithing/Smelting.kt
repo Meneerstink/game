@@ -15,6 +15,7 @@ object Smelting {
     /** The standard furnaces (furnaces.plugin.kts), also for a quest's own ore. */
     val FURNACES: Set<Int> =
         setOf(
+            69969, 70349, // Great Kourend (OSRS map import)
             Objs.FURNACE_4304,
             Objs.FURNACE_6189,
             Objs.LAVA_FORGE,

@@ -41,6 +41,7 @@ enum class StallTarget(
         fullAndEmptyObjectIds =
             mapOf(
                 Objs.BAKERS_STALL to Objs.MARKET_STALL_34381,
+                68210 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
                 Objs.BAKERY_STALL to Objs.MARKET_STALL_6984,
             ),
         level = 5,
@@ -111,8 +112,31 @@ enum class StallTarget(
         respawnTicks = 12,
         message = "You steal goods from the general stall.",
     ),
+    FruitStall(
+        fullAndEmptyObjectIds = mapOf(69989 to Objs.MARKET_STALL), // Hosidius fruit stall (OSRS map import)
+        level = 25,
+        xp = 28.5,
+        drops =
+            DropTableFactory.build {
+                main {
+                    total(100)
+                    obj(Items.COOKING_APPLE, slots = 42) // OSRS Wiki 40/100 + the 2/100 Golovanova fruit top (not in this cache)
+                    obj(Items.BANANA, slots = 20)
+                    obj(Items.STRAWBERRY, slots = 7)
+                    obj(Items.JANGERBERRIES, slots = 7)
+                    obj(Items.LEMON, slots = 5)
+                    obj(Items.REDBERRIES, slots = 5)
+                    obj(Items.PINEAPPLE, slots = 5)
+                    obj(Items.LIME, slots = 5)
+                    obj(Items.STRANGE_FRUIT, slots = 3)
+                    obj(Items.PAPAYA_FRUIT)
+                }
+            },
+        respawnTicks = 4,
+        message = "You steal fruit from the fruit stall.",
+    ),
     TeaStall(
-        fullAndEmptyObjectIds = mapOf(Objs.TEA_STALL to Objs.MARKET_STALL),
+        fullAndEmptyObjectIds = mapOf(Objs.TEA_STALL to Objs.MARKET_STALL, 67165 to Objs.MARKET_STALL), // Great Kourend (OSRS map import)
         level = 5,
         xp = 16.0,
         drops =
@@ -125,7 +149,7 @@ enum class StallTarget(
         message = "You steal tea from the tea stall.",
     ),
     SilkStall(
-        fullAndEmptyObjectIds = mapOf(Objs.SILK_STALL_34383 to Objs.MARKET_STALL_34381),
+        fullAndEmptyObjectIds = mapOf(Objs.SILK_STALL_34383 to Objs.MARKET_STALL_34381, 68209 to Objs.MARKET_STALL_34381), // Great Kourend (OSRS map import)
         level = 20,
         xp = 24.0,
         drops =
@@ -268,6 +292,7 @@ enum class StallTarget(
             mapOf(
                 Objs.SILVER_STALL to Objs.MARKET_STALL_6984,
                 Objs.SILVER_STALL_34382 to Objs.MARKET_STALL_34381,
+                68212 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
             ),
         level = 50,
         xp = 54.0,
@@ -329,6 +354,7 @@ enum class StallTarget(
             mapOf(
                 Objs.GEM_STALL to Objs.MARKET_STALL_6984,
                 Objs.GEM_STALL_34385 to Objs.MARKET_STALL_34381,
+                68211 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
             ),
         level = 75,
         xp = 160.0,

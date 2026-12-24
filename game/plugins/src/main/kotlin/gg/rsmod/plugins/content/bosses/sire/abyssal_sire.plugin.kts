@@ -102,6 +102,10 @@ if (AbyssalSireFight.ready()) {
         spawn_obj(obj = it, x = AbyssalNexus.PASSAGE_NEXUS.x, z = AbyssalNexus.PASSAGE_NEXUS.z, type = 0, rot = 1)
     }
     BossIds.loc(AbyssalNexus.LOC_OVERSEER)?.let { spawn_obj(obj = it, x = AbyssalNexus.OVERSEER_TILE.x, z = AbyssalNexus.OVERSEER_TILE.z) }
+    AbyssalNexus.EYES.forEach { (osrs, tile, _) -> BossIds.npc(osrs)?.let { spawn_npc(npc = it, x = tile.x, z = tile.z) } }
+}
+AbyssalNexus.EYES.map { it.first }.distinct().mapNotNull { BossIds.npc(it) }.forEach { eye ->
+    on_npc_option(npc = eye, option = "peek") { AbyssalNexus.peek(player, player.getInteractingNpc().tile) }
 }
 BossIds.loc(AbyssalNexus.LOC_PASSAGE)?.let {
     on_obj_option(obj = it, option = "enter") { AbyssalNexus.pass(player, toNexus = player.getInteractingGameObj().tile.z >= 4800) }

@@ -17,6 +17,10 @@ if (file.exists()) {
     logger.warn("Npc combat audio: {} is missing - npcs will have no combat sounds.", file.path)
 }
 
+// FIX-LIJST-2412: the imported OSRS bosses and Kourend monsters (captured OSRS sounds).
+val importedSounds = File(NpcCombatAudio.IMPORTED_PATH)
+if (importedSounds.exists()) logger.info("Npc combat audio: {} imported OSRS npc rows.", NpcCombatAudio.loadImported(importedSounds))
+
 val deathScripts = File("./data/cfg/npcs/death-sound-scripts.json")
 if (deathScripts.exists()) NpcCombatAudio.loadDeathByScript(deathScripts)
 

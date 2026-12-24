@@ -82,6 +82,22 @@ object NpcCombatAudio {
         registered[row.id] = row
     }
 
+    /**
+     * FIX-LIJST-2412 (owner 24-12 "fix alles van de lijst"): the bosses and Kourend monsters imported on 23/24-12 had no attack, hit
+     * or death sound. `data/cfg/npcs/osrs-combat-sounds.json` holds their rows, generated from the donor TSPS-241's captured OSRS
+     * sounds (`npc-combat-sounds.json`, rsprox captures per OSRS npc id) by `work/run-2412/fix/audio_rows.py`. A row a fight
+     * registers in code ([register]) wins.
+     */
+    const val IMPORTED_PATH = "./data/cfg/npcs/osrs-combat-sounds.json"
+    private val imported = java.util.concurrent.ConcurrentHashMap<Int, Row>()
+
+    fun loadImported(file: File = File(IMPORTED_PATH)): Int {
+        val loaded: Array<Row> = FileReader(file).use { Gson().fromJson(it, Array<Row>::class.java) }
+        imported.clear()
+        loaded.forEach { imported[it.id] = it }
+        return imported.size
+    }
+
     fun alias(
         npcId: Int,
         soundsOfNpcId: Int,
@@ -121,7 +137,7 @@ object NpcCombatAudio {
 
     fun rowFor(npcId: Int): Row? = familiars[npcId] ?: creatureRows[npcId] ?: baseRow(npcId)
 
-    private fun baseRow(npcId: Int): Row? = rows[npcId] ?: registered[npcId] ?: aliases[npcId]?.let { rows[it] } ?: families[npcId]
+    private fun baseRow(npcId: Int): Row? = rows[npcId] ?: registered[npcId] ?: imported[npcId] ?: aliases[npcId]?.let { rows[it] } ?: families[npcId]
 
     /**
      * Overnight 2026-10-02 block 6 (owner: "every familiar, every moment ... never leave a moment silent"): conform summoning

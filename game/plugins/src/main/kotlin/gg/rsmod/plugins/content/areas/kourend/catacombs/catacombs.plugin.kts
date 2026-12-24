@@ -381,6 +381,10 @@ set_combat_def(Skotizo.SKOTIZO) {
     }
 }
 ElementalWeakness.idOverrides[Skotizo.SKOTIZO] = ElementalWeakness.Weakness(ElementalWeakness.Element.WATER, 40)
+// FIX-LIJST-2412: the name table leaves these two out (their wiki variants disagree); the Catacombs ones (OSRS 7273, 7265) are
+// water 50% and earth 35% (OSRS Wiki / dps-calc monsters.json).
+ElementalWeakness.idOverrides[15466] = ElementalWeakness.Weakness(ElementalWeakness.Element.WATER, 50)
+ElementalWeakness.idOverrides[15458] = ElementalWeakness.Weakness(ElementalWeakness.Element.EARTH, 35)
 
 set_combat_def(Skotizo.ALTAR) {
     configs {

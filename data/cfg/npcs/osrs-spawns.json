@@ -430,5 +430,16 @@
 {"area":"lizardmen","id":15492,"x":1519,"z":3696,"height":0},
 {"area":"lizardmen","id":15492,"x":1520,"z":3690,"height":0},
 {"area":"lizardmen","id":15492,"x":1523,"z":3701,"height":0},
-{"area":"lizardmen","id":15492,"x":1524,"z":3695,"height":0}
+{"area":"lizardmen","id":15492,"x":1524,"z":3695,"height":0},
+{"area":"forthos","id":53,"x":1812,"z":9933,"height":0},
+{"area":"forthos","id":53,"x":1815,"z":9937,"height":0},
+{"area":"forthos","id":53,"x":1816,"z":9927,"height":0},
+{"area":"forthos","id":53,"x":1821,"z":9929,"height":0},
+{"area":"forthos","id":53,"x":1822,"z":9937,"height":0},
+{"area":"forthos","id":53,"x":1823,"z":9933,"height":0},
+{"area":"forthos","id":1589,"x":1811,"z":9937,"height":0},
+{"area":"forthos","id":1589,"x":1818,"z":9931,"height":0},
+{"area":"forthos","id":1589,"x":1827,"z":9930,"height":0},
+{"area":"forthos","id":1589,"x":1827,"z":9937,"height":0},
+{"area":"forthos","id":1589,"x":1828,"z":9928,"height":0}
 ]

@@ -13,7 +13,17 @@ on_timer(bossFightTimer) {
     world.timers[bossFightTimer] = 1
 }
 
-on_player_death { BossFights.leave(player, moveOutside = false) }
+on_player_death {
+    val died = BossFights.of(player) != null
+    BossFights.leave(player, moveOutside = false)
+    // SPELER-20261224-34/-36 (owner: "doodgaan bij vorkath spawnde me weer ernaast"): the death action sends a player who dies in an
+    // instance to that instance's exit tile, which for a boss room is its door (Zulrah's pier, Ungael beside Vorkath). OSRS: a death
+    // at a boss respawns at the respawn point like any other death; the items wait at the retrieval npc.
+    if (died) {
+        val chosen = player.attr[gg.rsmod.game.model.attr.RESPAWN_TILE_ATTR]?.let { gg.rsmod.game.model.Tile.from30BitHash(it) }
+        player.teleportTo(chosen ?: world.gameContext.home.transform(0, -1))
+    }
+}
 
 on_logout { BossFights.leave(player, moveOutside = false) }
 

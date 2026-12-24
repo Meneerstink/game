@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.objs
 
 val bookcaseIds = listOf(
+    67878, 68012, 71970, 71971, 71972, 71973, // Great Kourend (OSRS map import; 7197x = Musty bookshelf)
     Objs.BOOKCASE_45246, Objs.BOOKCASE_45247,                   // Lumbridge
     Objs.BOOKCASE_2653, Objs.BOOKCASE_2666, Objs.BOOKCASE_2662, // Draynor
     Objs.BOOKCASE_2667, Objs.BOOKCASE_2668, Objs.BOOKCASE_2683, // Draynor

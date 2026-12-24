@@ -76,7 +76,7 @@ LizardmanShamans.ids.forEach { id ->
             defenceSlash = 40
             defenceCrush = 30
             defenceMagic = 50
-            defenceRanged = -10
+            defenceRanged = 0 // OSRS: standard and heavy 0 (only light ammunition -10)
         }
         anims {
             attack = LizardmanShamans.MELEE

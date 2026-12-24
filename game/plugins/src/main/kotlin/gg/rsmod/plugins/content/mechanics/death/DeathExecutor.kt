@@ -162,7 +162,27 @@ object DeathExecutor {
         // N246 (owner 2026-10-23): the kept items close up at the top of the inventory in their old order - the lost stacks left
         // gaps and a broken worn item landed in the first free slot, so the kept items stood scattered after the respawn.
         victim.inventory.shift()
+        // SPELER-20261224-34 (owner 24-12: 'doodgaan bij zulrah liet items aan terwijl ze na de inventry moesten'): as in OSRS the
+        // worn items a death lets you keep are in the inventory after the respawn. Only a death that took something does this; what
+        // does not fit (or may not be taken off) stays worn - nothing is ever dropped or lost by this step.
+        if (toRemove.isNotEmpty()) keptWornToInventory(victim)
         return true
+    }
+
+    /** Moves every worn item into the inventory (a move: same id, amount and attributes), slot by slot while there is room. */
+    private fun keptWornToInventory(victim: Player) {
+        var moved = false
+        for (slot in 0 until victim.equipment.capacity) {
+            val item = victim.equipment[slot] ?: continue
+            if (!victim.world.plugins.canUnequipSlot(victim, slot)) continue
+            val addition = victim.inventory.add(item.id, item.amount, assureFullInsertion = true, applyCreationRedirect = false)
+            if (addition.hasFailed()) continue
+            addition.items.firstOrNull()?.item?.copyAttr(item)
+            victim.equipment[slot] = null
+            gg.rsmod.game.action.EquipAction.onItemUnequip(victim, item.id, slot)
+            moved = true
+        }
+        if (moved) victim.refreshBonuses()
     }
 
     /** Emblems taken by a death that is not a PvP kill crumble (N359); a Deadman emblem's end is logged like a destroy. */
