@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.bosses.guardians
 
+import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.item.Item
@@ -77,9 +78,18 @@ duskId?.let { dusk ->
 
 // ------------------------------------------------------------------ the roof
 
-// OSRS has the entrance (multiloc 31681) on the top floor of the Slayer Tower; the rev 667 tower has nothing there.
-BossIds.loc(GuardiansFight.LOC_ENTRANCE)?.let {
-    spawn_obj(obj = it, x = GuardiansFight.ENTRANCE.x, z = GuardiansFight.ENTRANCE.z, height = GuardiansFight.ENTRANCE.height, rot = 2)
+// OSRS has the entrance (multiloc 31681, a 4x4 staircase) on the top floor of the Slayer Tower; the rev 667 tower has a table and a
+// chair in that corner, which make way for it.
+BossIds.loc(GuardiansFight.LOC_ENTRANCE)?.let { stairs ->
+    on_world_init {
+        GuardiansFight.ENTRANCE_FOOTPRINT.forEach { tile ->
+            listOf(ObjectType.INTERACTABLE, ObjectType.DIAGONAL_INTERACTABLE).forEach { type ->
+                world.getObject(tile, type)?.takeIf { it.id != stairs }?.let { world.remove(it) }
+            }
+        }
+    }
+    spawn_obj(obj = stairs, x = GuardiansFight.ENTRANCE.x, z = GuardiansFight.ENTRANCE.z, height = GuardiansFight.ENTRANCE.height,
+        rot = GuardiansFight.ENTRANCE_ROT)
 }
 
 BossIds.loc(GuardiansFight.LOC_ENTRANCE)?.let { door ->

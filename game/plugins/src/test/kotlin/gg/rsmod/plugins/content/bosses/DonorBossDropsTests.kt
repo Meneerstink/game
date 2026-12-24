@@ -39,6 +39,9 @@ class DonorBossDropsTests {
             "thermonuclear smoke devil" to Boss(499, 240, 2, listOf(230, 220, 360, 1, 310), mapOf(
                 Items.OCCULT_NECKLACE to 1.0 / 350, Items.SMOKE_BATTLESTAFF to 1.0 / 512, Items.DRAGON_CHAINBODY_3140 to 1.0 / 2000, Items.SMOKE_RUNE to 10.0 / 107,
                 Items.RAW_SHARK_NOTED to 5.0 / 856, osrs(30900) to 3.0 / 856, osrs(25524) to 1.0 / 2000), script = "smokedevil.Smoke_devil_plugin"),
+            "dusk" to Boss(7851, 450, 6, listOf(200, 140, 100, 140, 140), mapOf(
+                Items.GRANITE_MAUL to 1.0 / 125, osrs(21736) to 1.0 / 250, osrs(21730) to 1.0 / 500, Items.RUNE_PICKAXE to 24.0 / 284,
+                osrs(21745) to 1.0 / 5000), script = "guardians.Guardians_plugin"),
             "demonic gorilla" to Boss(7144, 380, 5, listOf(205, 195, 200, 195, 195), mapOf(
                 Items.ZENYTE_SHARD to 1.0 / 300, Items.BALLISTA_LIMBS to 1.0 / 500, Items.LIGHT_FRAME to 1.0 / 750, Items.HEAVY_FRAME to 1.0 / 1500,
                 Items.MONKEY_TAIL to 1.0 / 1500, Items.RUNE_PLATELEGS to 35.0 / 500, Items.GRIMY_KWUARM_NOTED to 18.0 / 500 * 40 / 128,

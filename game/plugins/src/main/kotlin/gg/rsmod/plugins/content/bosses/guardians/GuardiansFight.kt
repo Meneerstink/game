@@ -539,7 +539,11 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
         private val ROOF_Z = 4567..4582
 
         /** Where the roof entrance stands on the top floor of the Slayer Tower, and where the way down ends. */
-        val ENTRANCE = Tile(3422, 3544, 2)
+        val ENTRANCE = Tile(3426, 3542, 2)
+
+        /** OSRS square 13623: multiloc 31681 (4x4, rot 1) at 3426,3542; the rev 667 room has a table and a chair in that corner. */
+        const val ENTRANCE_ROT = 1
+        val ENTRANCE_FOOTPRINT = (0..3).flatMap { x -> (0..3).map { z -> Tile(3426 + x, 3542 + z, 2) } }
         val TOWER = Tile(3426, 3541, 2)
         val ARENA = BossArena("guardians", originX = 1664, originZ = 4544, chunksX = 8, chunksZ = 8, exit = TOWER, planes = 2)
         val UNLOCKED = AttributeKey<Boolean>(persistenceKey = "guardians_roof_unlocked")
