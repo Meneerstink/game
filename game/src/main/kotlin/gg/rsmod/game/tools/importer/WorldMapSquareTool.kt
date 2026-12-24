@@ -19,7 +19,7 @@ import gg.rsmod.game.tools.importer.WildernessDungeonsMapTool.Details
  * **Labels, links, projections** are the OSRS ones, read from index 19 of the OSRS cache (group `compositemap`: elements with their tiles;
  * `details`: the display position). Element ids are the first free ones at apply time; a label already on its tile is left alone.
  *
- * Usage: `<batch>|check <batch> [--apply]`; servers stopped, like every cache tool. `check` compares the records with the landscape.
+ * Usage: `<batch or group>... [--apply]`; servers stopped, like every cache tool. Several names run one after the other.
  */
 object WorldMapSquareTool {
     /** Label text (`<br>` allowed), OSRS size (0 small .. 2 large), OSRS tile. */
@@ -43,6 +43,10 @@ object WorldMapSquareTool {
         val newMap: NewMap? = null,
         /** Main map: the squares already have a projection, only the records are written. */
         val projected: Boolean = false,
+        /** Pieces taken off the map (land that moves to another place); the squares they covered become open sea again. */
+        val drop: List<Chunk> = emptyList(),
+        /** Display squares without land inside the map's new outline: open sea in the colour of the batch's own coast. */
+        val sea: List<Pair<Int, Int>> = emptyList(),
     )
 
     /** Whole squares at their own place on the map. */
@@ -68,10 +72,25 @@ object WorldMapSquareTool {
             // The 667 Yanille map keeps its own rooms at 24-143, 40-127; the smoke devils' two squares go to its right.
             "thermy" to Batch("yanille_dungeon", listOf(moved(36, 147, 192, 64), moved(37, 147, 256, 64)),
                 listOf(Label("Smoke devils", 0, 2408, 9438), Label("Thermonuclear<br>Smoke Devil", 0, 2362, 9456)), listOf(Link(2404, 9414, 2412, 3061))),
-            "sire" to Batch("the_abyss", listOf(Chunk(0, 2944, 4736, 3135, 4927, 2944, 4736, 3135, 4927)),
-                listOf(Label("Sire", 0, 2970, 4794), Label("Sire", 0, 2980, 4857), Label("Sire", 0, 3105, 4858), Label("Sire", 0, 3110, 4793)),
-                newMap = NewMap("The Abyss", 3040, 4832)),
+            // OSRS draws 46..48 x 74..76; the top row holds no land in either game.
+            "sire" to Batch("the_abyss", WorldMapOsrsBatches.ABYSS_PIECES, WorldMapOsrsBatches.ABYSS_LABELS, newMap = NewMap("The Abyss", 3040, 4832)),
+            // Great Kourend and Kebos where OSRS has them, west of the 667 map (it began at 2048). The four Kebos squares and Watson's
+            // house leave the south-west corner (KebosWorldMapTool put them there while Kourend did not exist here).
+            "kourend" to Batch("main", WorldMapOsrsBatches.KOUREND_PIECES, WorldMapOsrsBatches.KOUREND_LABELS,
+                links = listOf(Link(1696, 3865, 1719, 10101), Link(1563, 3791, 1617, 10101), Link(1470, 3653, 1650, 9987)),
+                drop = listOf(KebosWorldMapTool.chunk(), KebosWorldMapTool.watsonChunk()),
+                sea = (17..38).flatMap { x -> (39..64).map { z -> x to z } }),
+            "kebos-underground" to Batch("kebos_underground", WorldMapOsrsBatches.KEBOS_UNDERGROUND_PIECES, WorldMapOsrsBatches.KEBOS_UNDERGROUND_LABELS,
+                listOf(Link(1312, 10188, 1311, 3806), Link(1305, 9974, 1309, 3574)), newMap = NewMap("Kebos Underground", 1266, 10206)),
+            "kourend-underground" to Batch("kourend_underground", WorldMapOsrsBatches.KOUREND_UNDERGROUND_PIECES, WorldMapOsrsBatches.KOUREND_UNDERGROUND_LABELS,
+                listOf(Link(1719, 10102, 1696, 3865), Link(1617, 10102, 1563, 3791), Link(1650, 9986, 1470, 3653), Link(1830, 9973, 1702, 3575),
+                    Link(1800, 9968, 1670, 3569)),
+                newMap = NewMap("Kourend Underground", 1664, 10048)),
+            "osrs-names" to Batch("main", emptyList(), WorldMapOsrsBatches.MAIN_LABELS, projected = true),
         )
+
+    /** Everything KOUREND-WERELDKAART-ONTBREEKT-2412 adds, in the order it has to be written. */
+    val GROUPS = mapOf("osrs-2412" to listOf("kourend", "kebos-underground", "kourend-underground", "sire", "ungael", "osrs-names"))
 
     private const val MAX_ID = 0xFFFF
     private const val INDEX = FeroxWorldMapTool.WORLD_MAP_INDEX
@@ -211,14 +230,16 @@ object WorldMapSquareTool {
             val file = present?.key ?: (details.keys.maxOrNull()!! + 1)
             val template = details.values.first { it.file == "slayer_cave" }
             val old = present?.value ?: batch.newMap!!.let { Details(batch.map, it.title, (it.originX shl 14) or it.originZ, template.colour, template.enabled, template.zoom, template.unknown, emptyList()) }
-            val fresh = batch.chunks.filter { c -> old.chunks.none { it.toString() == c.toString() } }
-            fresh.forEach { c -> old.chunks.firstOrNull { overlap(it, c) }?.let { error("$c overlaps $it on ${batch.map}") } }
+            val kept = old.chunks.filter { c -> batch.drop.none { it.toString() == c.toString() } }
+            val fresh = batch.chunks.filter { c -> kept.none { it.toString() == c.toString() } }
+            fresh.forEach { c -> (kept + fresh.filter { it !== c }).firstOrNull { overlap(it, c) }?.let { error("$c overlaps $it on ${batch.map}") } }
             fresh.flatMap { it.sourceSquares() }.forEach { s ->
                 details.values.filter { it !== old }.forEach { d -> d.chunks.firstOrNull { s in it.sourceSquares() && it.level == 0 }?.let { println("NOTE square $s is also on map ${d.file}: $it") } }
             }
-            if (fresh.isNotEmpty()) {
-                val bytes = Details(old.file, old.name, old.origin, old.colour, old.enabled, old.zoom, old.unknown, old.chunks + fresh).encode()
-                check(old.chunks.size + fresh.size < 256) { "too many projections" }
+            if (fresh.isNotEmpty() || kept.size != old.chunks.size) {
+                val bytes = Details(old.file, old.name, old.origin, old.colour, old.enabled, old.zoom, old.unknown, kept + fresh).encode()
+                check(kept.size + fresh.size < 256) { "too many projections" }
+                old.chunks.filter { it !in kept }.forEach { println("PROJECTION ${batch.map} dropped: $it") }
                 fresh.forEach { println("PROJECTION ${batch.map}: $it") }
                 out += CacheMutation(INDEX, detailsGroup.id, file, bytes, "world map $name details", present?.let { CacheItemProbeTool.sha1(library.data(INDEX, detailsGroup.id, it.key)!!) })
             }
@@ -236,23 +257,45 @@ object WorldMapSquareTool {
         val records = ByteArrayOutputStream()
         records.write(current, 0, area.records.minOfOrNull { it.start } ?: current.size)
         fun encode(s: Square) = FeroxWorldMapTool.encodeSquare(s.x, s.z, s.tiles, s.locs, area, def)
+        // Open sea: a square that lost its land gets the 667 sea next to it, a new square beside the batch's land that land's own sea.
+        val dropped = displaySquares(batch.drop).filter { it !in built }.toSet()
+        val oldSea by lazy {
+            area.records.filter { it.square && (it.x to it.z) !in dropped }.sortedBy { r -> dropped.minOf { kotlin.math.abs(it.first - r.x) + kotlin.math.abs(it.second - r.z) } }
+                .firstNotNullOfOrNull { r -> KebosWorldMapTool.uniformBody(current.copyOfRange(r.start, r.end)) } ?: error("no open sea on ${batch.map}")
+        }
+        val newSea by lazy {
+            val coast = built.values.filter { s -> listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).any { (dx, dz) -> (s.x + dx to s.z + dz) !in built } }
+            val tile = coast.flatMap { s -> s.tiles.tiles[0].flatMap { it.toList() } }.filter { it.overlayShape == 0 }
+                .groupingBy { it.underlayId to it.overlayId }.eachCount().maxByOrNull { it.value }?.key ?: error("no coast to take the sea from")
+            println("SEA ${batch.map}: underlay ${tile.first} overlay ${tile.second}")
+            Rev667TileMap().also { map -> map.tiles[0].forEach { row -> row.forEach { it.underlayId = tile.first; it.overlayId = tile.second } } }
+        }
+        fun seaRecord(x: Int, z: Int) = FeroxWorldMapTool.encodeSquare(x, z, newSea, emptyList(), area, def)
         area.records.sortedBy { it.start }.forEach { r ->
             val square = built[r.x to r.z]
-            if (square == null) {
-                records.write(current, r.start, r.end - r.start)
-            } else {
+            if (square != null) {
                 check(r.square) { "display square ${r.x}_${r.z} is stored as chunks" }
                 records.write(encode(square))
+            } else if (r.x to r.z in dropped) {
+                check(r.square) { "display square ${r.x}_${r.z} is stored as chunks" }
+                records.write(0); records.write(r.x); records.write(r.z); records.write(oldSea)
+            } else {
+                records.write(current, r.start, r.end - r.start)
             }
         }
         built.filter { (at, _) -> area.records.none { it.x == at.first && it.z == at.second } }.values.forEach { records.write(encode(it)) }
+        val sea = batch.sea.filter { at -> at !in built && area.records.none { it.x == at.first && it.z == at.second } }
+        sea.forEach { (x, z) -> records.write(seaRecord(x, z)) }
+        if (sea.isNotEmpty() || dropped.isNotEmpty()) println("SEA ${batch.map}: ${sea.size} new squares, ${dropped.size} squares back to sea")
         val updated = records.toByteArray()
         FeroxWorldMapTool.parse(updated)
         built.values.forEach { s ->
             val floor = (0..63).sumOf { x -> (0..63).count { z -> s.tiles.tiles[0][x][z].let { t -> t.underlayId != 0 || t.overlayId != 0 } } }
             println("SQUARE ${batch.map} ${s.x}_${s.z}: floor=$floor objects=${s.locs.size} loose icons=${s.loose}")
-            check(floor > 0) { "square ${s.x}_${s.z} is empty" }
+            if (floor == 0) println("NOTE square ${s.x}_${s.z} holds no floor")
         }
+        // OSRS lays bare rock too (a Karuulm floor that only exists one level up); a batch without any floor read the wrong land.
+        check(built.isEmpty() || built.values.any { s -> s.tiles.tiles[0].any { row -> row.any { it.underlayId != 0 || it.overlayId != 0 } } }) { "no floor in any square of $name" }
         if (!updated.contentEquals(current)) {
             out += CacheMutation(INDEX, areaId, areaFile, updated, "world map $name area", areaGroup?.let { CacheItemProbeTool.sha1(current) },
                 groupName = if (areaGroup == null) batch.map else null, fileName = if (areaGroup == null) "area" else null)
@@ -306,8 +349,20 @@ object WorldMapSquareTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val name = args.firstOrNull { !it.startsWith("--") } ?: error("Usage: <batch> [--apply]; batches: ${BATCHES.keys}")
-        val batch = BATCHES[name] ?: error("Unknown batch $name; batches: ${BATCHES.keys}")
+        val names = args.filter { !it.startsWith("--") }.flatMap { GROUPS[it] ?: listOf(it) }
+        require(names.isNotEmpty()) { "Usage: <batch or group>... [--apply]; batches: ${BATCHES.keys}, groups: ${GROUPS.keys}" }
+        // One transaction per batch: a later batch counts on the ids the earlier one took.
+        names.forEach { name ->
+            println("BATCH $name")
+            run(name, BATCHES[name] ?: error("Unknown batch $name; batches: ${BATCHES.keys}"), "--apply" in args)
+        }
+    }
+
+    private fun run(
+        name: String,
+        batch: Batch,
+        apply: Boolean,
+    ) {
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         val mutations = try { mutations(library, name, batch) } finally { library.close() }
         if (mutations.isEmpty()) return println("NOTHING_TO_DO")
@@ -317,7 +372,7 @@ object WorldMapSquareTool {
         println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
         errors.forEach { println("  BLOCKING: $it") }
         check(errors.isEmpty()) { "preflight blocked; nothing written" }
-        if ("--apply" !in args) return println("DRY_RUN transaction=${transaction.id} (nothing written)")
+        if (!apply) return println("DRY_RUN transaction=${transaction.id} (nothing written)")
         val applied = transaction.apply(plan)
         val problems = transaction.verify()
         if (problems.isNotEmpty()) {
