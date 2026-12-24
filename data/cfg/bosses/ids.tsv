@@ -1,5 +1,6 @@
 # DONOR-2312-BAZEN-KLEIN OSRS -> lokale ids, geschreven door work/claude-scripts/boss_ids.py uit de import-logs; niet met de hand wijzigen
 # kind	osrs	local	note
+item	3272	26267	Cave kraken
 item	12007	26240	Jar of Dirt
 item	12008	26241	Jar of Dirt (noted)
 item	12936	26222	Jar of Swamp
@@ -19,6 +20,9 @@ item	13276	26264	Bludgeon axon
 item	13277	26248	Jar of Miasma
 item	13278	26249	Jar of Miasma (noted)
 item	13279	26265	Overseer's book
+item	20754	26290	Giant key
+item	20756	26284	Hill giant club
+item	20757	26285	Hill giant club (noted)
 item	21724	26266	Brittle key
 item	21726	26250	Granite dust
 item	21728	26251	Granite cannonball
@@ -40,12 +44,26 @@ item	22118	26231	Wrath talisman
 item	22119	26232	Wrath talisman (noted)
 item	22124	26233	Superior dragon bones
 item	22125	26234	Superior dragon bones (noted)
+item	22368	26288	Bryophyta's staff (uncharged)
+item	22369	26289	Bryophyta's staff (uncharged) (noted)
+item	22370	26292	Bryophyta's staff
+item	22372	26286	Bryophyta's essence
+item	22373	26287	Bryophyta's essence (noted)
+item	22374	26291	Mossy key
 item	25524	26260	Jar of Smoke
 item	25525	26261	Jar of Smoke (noted)
 item	30900	26242	Shark lure
 loc	85	72265	null
+loc	198	72784	null
 loc	316	72365	null
+loc	319	72785	null
+loc	320	72786	null
+loc	321	72787	null
 loc	324	72366	null
+loc	325	72789	null
+loc	326	72790	null
+loc	356	72791	Crate
+loc	357	72792	Crate
 loc	534	72418	Crevice
 loc	535	72419	Crevice
 loc	536	72420	Crevice
@@ -55,9 +73,27 @@ loc	559	72212	null
 loc	561	72213	null
 loc	655	72369	null
 loc	657	72422	null
+loc	660	72793	Corpse
+loc	661	72794	Corpse
+loc	662	72795	Corpse
+loc	663	72796	Corpse
+loc	697	72797	Animal skull
+loc	700	72798	Curved bone
+loc	702	72799	Large bone
+loc	724	72800	Standing torch
 loc	731	72423	null
 loc	732	72266	null
 loc	816	72370	null
+loc	1248	72832	null
+loc	1417	72801	null
+loc	1423	72802	null
+loc	1424	72803	null
+loc	1434	72804	null
+loc	1435	72805	null
+loc	1452	72806	null
+loc	1453	72807	null
+loc	1454	72808	null
+loc	1455	72809	null
 loc	1457	72371	null
 loc	1502	72267	null
 loc	2016	72111	null
@@ -68,7 +104,10 @@ loc	2383	72374	Soil
 loc	2639	72375	null
 loc	2745	72376	null
 loc	2759	72113	null
+loc	2791	72810	Counter
 loc	3609	72427	null
+loc	3896	72833	null
+loc	3897	72834	null
 loc	3958	72114	null
 loc	3959	72115	null
 loc	3960	72116	null
@@ -105,11 +144,15 @@ loc	8909	72432	null
 loc	10064	72128	null
 loc	10065	72129	null
 loc	10066	72130	null
+loc	10067	72835	null
 loc	10658	72131	Torch
 loc	10659	72132	null
 loc	10660	72133	Fire
 loc	10661	72134	Chest
 loc	10662	72135	Crate
+loc	11184	72811	Column
+loc	11185	72812	Column
+loc	11186	72813	Column
 loc	11192	72380	Rockslide
 loc	11193	72381	Rockslide
 loc	11698	72136	null
@@ -118,6 +161,9 @@ loc	11700	72210	null
 loc	11701	72211	<col=ff9040>Zul-Andra teleport</col>
 loc	11853	72278	null
 loc	12299	72382	null
+loc	12575	72816	Stalagmite
+loc	12576	72817	Stalagmite
+loc	12577	72818	Stalactite
 loc	12797	72138	null
 loc	12821	72139	null
 loc	12822	72140	null
@@ -192,6 +238,12 @@ loc	15152	72386	null
 loc	15168	72387	null
 loc	15170	72388	null
 loc	15173	72389	null
+loc	16267	72836	Plant
+loc	16268	72837	Plant
+loc	16285	72838	null
+loc	16286	72839	null
+loc	16288	72840	null
+loc	16290	72841	null
 loc	16392	72456	null
 loc	16393	72457	null
 loc	16403	72179	null
@@ -199,16 +251,26 @@ loc	16406	72215	null
 loc	16412	72180	null
 loc	16424	72181	null
 loc	16446	72216	null
+loc	16449	72819	null
 loc	16452	72562	null
 loc	16553	72182	null
 loc	16554	72458	null
 loc	17030	72217	null
 loc	17118	72285	Pool of Slime
+loc	17385	72820	Ladder
+loc	17736	72842	null
 loc	18409	72564	null
+loc	19112	72843	null
+loc	19114	72844	null
+loc	19115	72845	null
+loc	19824	72846	null
+loc	19825	72847	null
+loc	19826	72848	null
 loc	20196	72286	null
 loc	20248	72565	null
 loc	20249	72566	null
 loc	20737	72287	null
+loc	20751	72849	null
 loc	21103	72218	null
 loc	21104	72219	null
 loc	21105	72220	null
@@ -287,6 +349,7 @@ loc	23610	72353	null
 loc	23700	72570	Stinking tendrils
 loc	23701	72571	Dripping tendrils
 loc	23702	72572	Tendrils
+loc	25098	72851	null
 loc	25326	72459	null
 loc	25327	72460	null
 loc	25328	72461	null
@@ -313,6 +376,7 @@ loc	26173	72591	null
 loc	26174	72592	null
 loc	26176	72593	null
 loc	26177	72594	null
+loc	26185	72852	Fire
 loc	26209	72750	null
 loc	26294	72354	null
 loc	26552	72390	null
@@ -532,6 +596,14 @@ loc	28815	72506	null
 loc	28820	72507	Ruptured cavern
 loc	28821	72508	Ruptured cavern
 loc	29041	72185	null
+loc	29486	72821	Gate
+loc	29487	72822	Gate
+loc	29488	72823	Gate
+loc	29489	72824	Gate
+loc	29490	72825	null
+loc	29491	72826	Rocks
+loc	29493	72827	Corpse
+loc	29494	72828	Skeleton
 loc	29495	72746	null
 loc	29868	72222	null
 loc	29869	72223	null
@@ -628,10 +700,18 @@ loc	32037	72259	null
 loc	32039	72260	null
 loc	32044	72261	null
 loc	32046	72262	null
+loc	32534	72857	Gate
+loc	32535	72853	Rock Pile
+loc	32536	72854	Logs
+loc	34492	72855	null
 loc	38848	72263	null
 loc	43859	72747	null
+loc	44837	72829	null
+loc	44838	72830	null
 loc	46242	72209	Sacrificial boat
 loc	56171	72748	null
+loc	56378	72856	Chest
+loc	56380	72831	Chest
 loc	59183	72187	null
 loc	59201	72188	null
 loc	59204	72189	null
@@ -713,6 +793,7 @@ npc	7149	15571	Demonic gorilla
 npc	7150	15572	Tortured gorilla
 npc	7151	15573	Tortured gorilla
 npc	7412	15527	Lieve McCracken
+npc	7416	15591	Obor
 npc	7654	15565	Breive
 npc	7849	15549	Dusk
 npc	7850	15550	Dawn
@@ -733,6 +814,8 @@ npc	8058	15509	Vorkath
 npc	8059	15510	Vorkath
 npc	8061	15511	Vorkath
 npc	8063	15512	Zombified Spawn
+npc	8194	15592	Growthling
+npc	8195	15593	Bryophyta
 npc	10405	15513	Torfinn
 npc	10406	15514	Torfinn
 npc	12599	15528	Key Master
@@ -755,12 +838,17 @@ region	11851	11851
 region	12106	12106	
 region	12362	12362	
 region	12363	12363	
+region	12441	7067	
+region	12955	7068	
 seq	357	18205	npc 2034
 seq	358	18206	npc 2034
 seq	374	18270	spotanim 50
 seq	375	15489	spotanim 49
 seq	385	385	bestaand gedeeld effect
+seq	457	17453	spotanim 60
 seq	465	17704	spotanim 1276
+seq	663	15527	spotanim 139
+seq	664	15723	spotanim 140
 seq	693	15715	spotanim 1472
 seq	703	15743	spotanim 1230
 seq	808	808	npc 2033
@@ -792,6 +880,11 @@ seq	2769	16110	npc 7412
 seq	2770	16109	npc 7412
 seq	2851	18346	
 seq	3151	16106	spotanim 1045
+seq	3259	18375	npc 8194
+seq	3260	18380	
+seq	3261	18376	npc 8194
+seq	3262	18381	
+seq	3263	18382	
 seq	3617	18217	npc 5535
 seq	3618	18261	
 seq	3619	18262	
@@ -841,6 +934,18 @@ seq	4532	18310
 seq	4533	18287	npc 5889
 seq	4534	18288	npc 5889
 seq	4537	18207	npc 2035
+seq	4649	16134	npc 7416
+seq	4650	16133	npc 7416
+seq	4651	16149	
+seq	4652	16148	
+seq	4653	16150	
+seq	4654	17850	npc 8195
+seq	4655	18377	
+seq	4656	17849	npc 8195
+seq	4657	17851	
+seq	4658	17852	
+seq	4659	17853	
+seq	4666	18378	
 seq	5034	17707	spotanim 1303
 seq	5035	17706	spotanim 856
 seq	5068	18219	
@@ -896,6 +1001,10 @@ seq	7127	18332
 seq	7128	18333	
 seq	7129	18334	
 seq	7135	18260	
+seq	7173	18054	
+seq	7183	18379	
+seq	7210	18383	
+seq	7212	18384	
 seq	7224	18368	
 seq	7225	18369	
 seq	7226	18370	
@@ -990,8 +1099,11 @@ spotanim	32	3659
 spotanim	34	3636	
 spotanim	49	3637	
 spotanim	50	3638	
+spotanim	60	3662	
 spotanim	100	3090	bestaand gedeeld effect
 spotanim	131	3115	bestaand gedeeld effect
+spotanim	139	3111	
+spotanim	140	3112	
 spotanim	156	3126	bestaand gedeeld effect
 spotanim	157	3127	bestaand gedeeld effect
 spotanim	162	3120	bestaand gedeeld effect
