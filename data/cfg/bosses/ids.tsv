@@ -190,12 +190,15 @@ loc	15152	72386	null
 loc	15168	72387	null
 loc	15170	72388	null
 loc	15173	72389	null
+loc	16392	72456	null
+loc	16393	72457	null
 loc	16403	72179	null
 loc	16406	72215	null
 loc	16412	72180	null
 loc	16424	72181	null
 loc	16446	72216	null
 loc	16553	72182	null
+loc	16554	72458	null
 loc	17030	72217	null
 loc	17118	72285	Pool of Slime
 loc	20196	72286	null
@@ -273,6 +276,9 @@ loc	23108	72350	null
 loc	23109	72351	null
 loc	23112	72352	null
 loc	23610	72353	null
+loc	25326	72459	null
+loc	25327	72460	null
+loc	25328	72461	null
 loc	25337	72221	null
 loc	26294	72354	null
 loc	26552	72390	null
@@ -286,7 +292,55 @@ loc	26570	72358	null
 loc	26571	72359	null
 loc	26715	72391	null
 loc	26716	72392	null
+loc	26947	72462	null
 loc	27059	72360	null
+loc	27787	72463	null
+loc	27899	72464	null
+loc	27901	72465	null
+loc	27903	72466	null
+loc	27905	72467	null
+loc	27907	72468	null
+loc	27909	72469	null
+loc	27911	72470	null
+loc	27913	72471	null
+loc	28686	72509	Cavern entrance
+loc	28687	72472	Rope
+loc	28688	72473	null
+loc	28689	72474	null
+loc	28690	72475	null
+loc	28691	72476	null
+loc	28692	72477	null
+loc	28693	72478	null
+loc	28694	72479	null
+loc	28695	72480	null
+loc	28696	72481	null
+loc	28697	72482	null
+loc	28698	72483	null
+loc	28699	72484	null
+loc	28700	72485	null
+loc	28701	72486	null
+loc	28702	72487	null
+loc	28703	72488	null
+loc	28704	72489	null
+loc	28705	72490	null
+loc	28706	72491	null
+loc	28707	72492	null
+loc	28708	72493	null
+loc	28709	72494	null
+loc	28710	72495	null
+loc	28711	72496	null
+loc	28712	72497	null
+loc	28713	72498	null
+loc	28714	72499	null
+loc	28715	72500	null
+loc	28716	72501	null
+loc	28717	72502	Ruptured cavern
+loc	28718	72503	Ruptured cavern
+loc	28719	72504	Ruptured cavern
+loc	28720	72505	Ruptured cavern
+loc	28815	72506	null
+loc	28820	72507	Ruptured cavern
+loc	28821	72508	Ruptured cavern
 loc	29041	72185	null
 loc	29868	72222	null
 loc	29869	72223	null
@@ -448,6 +502,8 @@ region	4883	4883
 region	5139	5139	
 region	5140	5140	
 region	5395	5395	
+region	8280	4708	
+region	8536	4964	
 region	8751	8751	
 region	9007	9007	
 region	9008	9008	
