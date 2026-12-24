@@ -20,6 +20,8 @@ object SigilDrops {
         item: Item,
     ): Boolean {
         if (!Sigils.effective(player, Sigil.DEVOTION)) return false
+        val level = BoneData.boneDefinitions[item.id]?.level ?: 1
+        if (player.skills.getMaxLevel(Skills.PRAYER) < level) return false // left on the ground: too low to use these bones
         val xp =
             BoneData.boneDefinitions[item.id]?.experience
                 ?: AshData.ashDefinitions[item.id]?.experience

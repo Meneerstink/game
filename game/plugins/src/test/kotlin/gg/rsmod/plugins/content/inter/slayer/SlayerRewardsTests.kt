@@ -20,7 +20,7 @@ class SlayerRewardsTests {
     @Test
     fun `every box is in the OSRS order of dbtable slayer_unlock list_position`() {
         assertEquals(listOf(0, 1, 2, 3, 7, 5, 6, 34, 17, 18, 19, 35, 47, 50, 51, 52), T.UNLOCKS.map { it.id })
-        assertEquals(listOf(4, 8, 9, 10, 11, 12, 22, 15, 14, 20, 21, 24, 25, 26, 27, 28, 13, 46, 49, 53), T.EXTENDS.map { it.reward.id })
+        assertEquals(listOf(4, 8, 9, 10, 11, 12, 22, 15, 14, 20, 21, 24, 25, 26, 27, 28, 13, 29, 46, 49, 53), T.EXTENDS.map { it.reward.id })
     }
 
     @Test

@@ -892,7 +892,14 @@ object N108InterfaceImportTool {
         const val ROW_FIRST = ROWS + 3 // per row: bg, round, icon, name, tag, desc, count, bar bg, fill clip, fill, dp, ok
         const val ROW_STRIDE = 12
         const val ROW_SLOTS = 80
-        const val COUNT = ROW_FIRST + ROW_SLOTS * ROW_STRIDE
+
+        /** DMM-OSRS-GELIJK/04: the 'Points info' button (box, text, hit) that opens the OSRS Deadman Points window; last, so the older ids stay. */
+        const val INFO_BG = ROW_FIRST + ROW_SLOTS * ROW_STRIDE
+        const val INFO_TEXT = INFO_BG + 1
+        const val INFO_HIT = INFO_BG + 2
+        const val COUNT = INFO_BG + 3
+        const val INFO_X = 401
+        const val INFO_W = 90
         val FILTER_X = intArrayOf(163, 214, 261)
         val FILTER_NAMES = listOf("todo", "done", "all")
         const val ROWS_X = 164
@@ -967,6 +974,10 @@ object N108InterfaceImportTool {
             b.t(base + 10, 240, y + 7, 68, 15, W.ROWS, fonts.p11, 0x56E156, alignX = 2, hidden = true)
             b.g(base + 11, 296, y + 9, W.ROWS, "ok", hidden = true)
         }
+        // Right of the Type box (301..397) on the filter row, in the same box look.
+        b.g(W.INFO_BG, W.INFO_X, 30, 1, "tw_fb_type", w = W.INFO_W, h = 20)
+        b.t(W.INFO_TEXT, W.INFO_X, 30, W.INFO_W, 20, 1, fonts.p11, 0xA29680, "Points info", alignX = 1)
+        b.hit(W.INFO_HIT, W.INFO_X, 30, W.INFO_W, 20, 1, "Points info")
         return b.done(W.COUNT)
     }
 

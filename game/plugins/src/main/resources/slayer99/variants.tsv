@@ -21,6 +21,7 @@ CATABLEPON	catablepon
 CAVE_BUG	cave bug
 CAVE_CRAWLER	cave crawler
 CAVE_HORRORS	cave abomination|cave horror
+CAVE_KRAKEN	cave kraken|kraken
 CAVE_SLIME	cave slime
 CHAOS_DRUID	chaos druid|elder chaos druid
 COCKATRICE	cockatrice
@@ -43,7 +44,7 @@ FEVER_SPIDERS	fever spider
 FIRE_GIANT	fire giant
 FLESH_CRAWLER	flesh crawler
 FROST_DRAGONS	frost dragon
-GARGOYLE	gargoyle
+GARGOYLE	gargoyle|dusk
 GHOST	death wing|ghost|tortured soul
 GHOUL	ghoul
 GOBLIN	cave goblin guard|goblin|sergeant grimspike|sergeant steelwill|sergeant strongstack

@@ -92,6 +92,11 @@ object DropSources {
             "commander zilyana", "k'ril tsutsaroth", "giant mole", "chaos fanatic", "crazy archaeologist", "scorpia", "venenatis", "spindel",
             "vet'ion", "callisto", "artio", "calvar'ion", "kalphite king", "queen black dragon", "tztok-jad", "jad", "revenant maledictus",
             "porazdir", "derwen", "justiciar zachariah", "alchemical hydra", "sarachnis", "skotizo",
+            // DONOR-2312-BAZEN-KLEIN
+            "zulrah",
+            "vorkath",
+            "cerberus",
+            "kraken", "thermonuclear smoke devil", "dusk",
         )
 
     @Volatile private var built: List<Source>? = null

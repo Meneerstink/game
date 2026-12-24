@@ -30,6 +30,8 @@ object QuestItemReclaim {
             Offer(Npcs.MALIGNIUS_MORTIFER, Items.MAGIC_SECATEURS, "Fairy Tale I - Growing Pains", 40_000),
             Offer(Npcs.FILLIMAN_TARLOCK, Items.SILVER_SICKLE_B, "Nature Spirit"),
             Offer(Npcs.FILLIMAN_TARLOCK, Items.DRUID_POUCH, "Nature Spirit", variants = setOf(Items.DRUID_POUCH_2958)),
+            Offer(Npcs.NATURE_SPIRIT, Items.SILVER_SICKLE_B, "Nature Spirit"),
+            Offer(Npcs.NATURE_SPIRIT, Items.DRUID_POUCH, "Nature Spirit", variants = setOf(Items.DRUID_POUCH_2958)),
             Offer(Npcs.BRUNDT_THE_CHIEFTAIN, Items.SEAL_OF_PASSAGE, "Lunar Diplomacy"),
             Offer(Npcs.DARK_MAGE, Items.IBANS_STAFF, "Underground Pass", 200_000, setOf(Items.IBANS_STAFF_1410)),
             Offer(Npcs.KING_BOLREN, Items.GNOME_AMULET, "Tree Gnome Village"),

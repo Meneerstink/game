@@ -343,6 +343,49 @@ class OsrsUiWindowsPortTests {
         }
     }
 
+    /** INTERFACES-OSRS-GROOTTE/63: aluft_cooking 49 keeps the OSRS 490x320, the 4x2 cocktail grid, five ingredient slots and Create. */
+    @Test fun `gnome cocktails keep the OSRS 490x320 and the numbering of CocktailMaking`() {
+        val w = OsrsUiWindowsPort
+        val p = port(49)
+        val c = p.components.associateBy { it.id }
+        assertEquals(p.components.size, c.size, "unique ids")
+        assertEquals(490 to 320, c.getValue(0).w to c.getValue(0).h)
+        assertEquals(w.GNOME_END, p.components.size)
+        assertEquals("Gnome Cocktails", c.getValue(w.GNOME_TITLE).text)
+        assertEquals(listOf("Close"), c.getValue(w.GNOME_CLOSE).ops)
+        assertEquals(listOf("Create"), c.getValue(w.GNOME_CREATE).ops)
+        assertEquals(80 to 50, c.getValue(w.GNOME_CREATE).let { it.w to it.h })
+        assertFalse(c.getValue(w.GNOME_CREATE_OUT).hidden)
+        assertTrue(c.getValue(w.GNOME_CREATE_IN).hidden)
+        assertEquals(listOf(4, w.GNOME_CREATE) to "Create", c.getValue(w.GNOME_CREATE_TEXT).let { listOf(it.type, it.parent) to it.text })
+        assertEquals(7, w.GNOME_COCKTAILS.size)
+        w.GNOME_COCKTAILS.forEachIndexed { k, name ->
+            val x = 117 * (k % 4)
+            val y = 80 * (k / 4)
+            val item = c.getValue(w.gnomeItem(k))
+            assertEquals(listOf(5, w.GNOME_CUISINE, x + 40, y + 8, 36, 32), listOf(item.type, item.parent, item.x, item.y, item.w, item.h), name)
+            val text = c.getValue(w.gnomeName(k))
+            assertEquals(listOf(4, w.GNOME_CUISINE, x, y + 48, 117, 32), listOf(text.type, text.parent, text.x, text.y, text.w, text.h), name)
+            assertEquals(name, text.text)
+            val click = c.getValue(w.gnomeClick(k))
+            assertEquals(listOf(0, w.GNOME_CLICK, x + 3, y + 3, 111, 74), listOf(click.type, click.parent, click.x, click.y, click.w, click.h), name)
+            assertEquals(listOf("Select") to "<col=ff9040>$name</col>", click.ops to click.opBase)
+        }
+        assertEquals(listOf(w.GNOME_INGREDIENTS, 10, 5, 0), c.getValue(w.GNOME_CHOSEN_NAME).let { listOf(it.parent, it.x, it.y, it.xMode) })
+        assertEquals(listOf(w.GNOME_INGREDIENTS, 10, 5, 2), c.getValue(w.GNOME_CHOSEN_LEVEL).let { listOf(it.parent, it.x, it.y, it.xMode) })
+        for (i in 0 until 5) {
+            val slot = c.getValue(w.gnomeSlot(i))
+            assertEquals(listOf(0, w.GNOME_INGREDIENTS, 63, 115), listOf(slot.type, slot.parent, slot.w, slot.h), "slot $i")
+            assertTrue(slot.hidden, "slot $i is shown by the server")
+            assertEquals(listOf(5, slot.id, 13, 26, 36, 32), c.getValue(w.gnomeSlotItem(i)).let { listOf(it.type, it.parent, it.x, it.y, it.w, it.h) })
+            assertEquals(listOf(4, slot.id, 0, 63, 63, 16), c.getValue(w.gnomeSlotCount(i)).let { listOf(it.type, it.parent, it.x, it.y, it.w, it.h) })
+            assertEquals(listOf(4, slot.id, 0, 79, 63, 32), c.getValue(w.gnomeSlotName(i)).let { listOf(it.type, it.parent, it.x, it.y, it.w, it.h) })
+        }
+        // [proc,gnome_create_ingredient]: slot x = 63 i + 63 / 2 * (5 - n)
+        assertEquals(listOf(0, 63, 252), listOf(w.gnomeSlotX(0, 5), w.gnomeSlotX(1, 5), w.gnomeSlotX(4, 5)))
+        assertEquals(listOf(93, 156), listOf(w.gnomeSlotX(0, 2), w.gnomeSlotX(1, 2)))
+    }
+
     /** INTERFACES-OSRS-GROOTTE/20: xpreward 240 keeps the OSRS 508x314, 24 stat buttons (grey + hidden red 9-slice, icon) and confirm. */
     @Test fun `genie lamp keeps the OSRS 508x314 and the numbering of LampUi`() {
         val p = port(240)

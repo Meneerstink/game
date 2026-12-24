@@ -100,7 +100,7 @@ object Killstreaks {
         }
         killer.filterableMessage("Killstreak: $newStreak.")
 
-        val streakBonus = (newStreak / 5).coerceAtMost(10)
+        val streakBonus = (newStreak / STREAK_KILLS_PER_BONUS).coerceAtMost(STREAK_BONUS_MAX)
         // N106: the balance stops at 2,147,483,647 (PointBalance.add), never wraps.
         // Deadman Points (store currency, earned only through Deadman/PvP kills). PROVISIONAL amount.
         val deadmanPoints = DEADMAN_POINTS_PER_KILL + streakBonus
@@ -114,6 +114,10 @@ object Killstreaks {
     }
 
     const val DEADMAN_POINTS_PER_KILL = 10
+
+    /** One extra Deadman Point per this many kills on the streak, up to [STREAK_BONUS_MAX] (shown in DeadmanPointsUi). */
+    const val STREAK_KILLS_PER_BONUS = 5
+    const val STREAK_BONUS_MAX = 10
 
     /** True when both players are connected from the same IP address or machine (one person farming kills on a second account). */
     fun sameConnectionAddress(

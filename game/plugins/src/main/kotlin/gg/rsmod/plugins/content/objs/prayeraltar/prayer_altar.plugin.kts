@@ -97,6 +97,7 @@ ALTARS_PRAY.forEach { altar ->
 BoneData.values.forEach { data ->
     on_item_on_obj(obj = Objs.ALTAR_13199, item = data.bone) {
         val xp = GildedAltarOffering.xpFor(data.bone) ?: return@on_item_on_obj
+        if (!BoneData.canUse(player, data.bone, "offer")) return@on_item_on_obj
         if (player.inventory.remove(data.bone).hasSucceeded()) {
             player.filterableMessage("You offer the bones to the gods...")
             player.filterableMessage("They give you prayer experience in return.")
@@ -109,6 +110,7 @@ BoneData.values.forEach { data ->
 BoneData.values.forEach { data ->
     on_item_on_obj(obj = Objs.CHAOS_ALTAR_411, item = data.bone) {
         val xp = ChaosAltarOffering.xpFor(data.bone) ?: return@on_item_on_obj
+        if (!BoneData.canUse(player, data.bone, "offer")) return@on_item_on_obj
         if (!player.inventory.contains(data.bone)) return@on_item_on_obj
         player.filterableMessage("You offer the bones to the gods...")
         if (world.randomDouble() < ChaosAltarOffering.SAVE_CHANCE) {

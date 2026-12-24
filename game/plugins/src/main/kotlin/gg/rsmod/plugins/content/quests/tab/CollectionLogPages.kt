@@ -73,6 +73,14 @@ object CollectionLogPages {
             "sarachnis" to listOf("Sraracha", "Jar of eyes", "Giant egg sac(full)", "Sarachnis cudgel"),
             "skotizo" to listOf("Skotos", "Jar of darkness", "Dark claw", "Dark totem", "Uncut onyx", "Ancient shard"),
             "tztok-jad" to listOf("Tzrek-jad", "Fire cape"),
+            // DONOR-2312-BAZEN-KLEIN: OSRS Wiki Collection log "Zulrah" (10 items).
+            "zulrah" to listOf("Pet snakeling", "Tanzanite mutagen", "Magma mutagen", "Jar of swamp", "Magic fang", "Serpentine visage", "Tanzanite fang", "Zul-andra teleport", "Uncut onyx", "Zulrah's scales"),
+            "vorkath" to listOf("Vorki", "Vorkath's head", "Draconic visage", "Skeletal visage", "Jar of decay", "Dragonbone necklace"),
+            "cerberus" to listOf("Hellpuppy", "Eternal crystal", "Pegasian crystal", "Primordial crystal", "Jar of souls", "Smouldering stone", "Key master teleport"),
+            "kraken" to listOf("Pet kraken", "Kraken tentacle", "Trident of the seas (full)", "Jar of dirt"),
+            "thermonuclear smoke devil" to listOf("Pet smoke devil", "Occult necklace", "Smoke battlestaff", "Dragon chainbody", "Jar of smoke"),
+            // The Grotesque Guardians: the kill is Dusk's.
+            "dusk" to listOf("Noon", "Black tourmaline core", "Granite gloves", "Granite ring", "Granite hammer", "Jar of stone", "Granite dust"),
         )
 
     /** The Pest Control page's key: the source key [PestControlRewards] records its rewards with. */

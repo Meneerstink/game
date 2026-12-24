@@ -126,6 +126,7 @@ CHAELDAR	BLOODVELD	70	130	8	200-250	50	50		Priest in Peril	complete	and		Chaelda
 CHAELDAR	BLUE_DRAGONS	70	130	8		1	65		Dragon Slayer	started	and		Chaeldar
 CHAELDAR	BRINE_RATS	70	130	7		47	45		Olaf's Quest	complete	and		Chaeldar
 CHAELDAR	CAVE_HORRORS	70	130	10	200-250	58	85		Cabin Fever	complete	and		Chaeldar
+CHAELDAR	CAVE_KRAKEN	30	50	12	150-200	87	80	MAGIC=50		complete	and		Chaeldar
 CHAELDAR	CRABS	70	130	8		1	0			complete	and		Chaeldar
 CHAELDAR	DAGANNOTH	70	130	11		1	75		Horror from the Deep	complete	and		Chaeldar
 CHAELDAR	DUST_DEVIL	70	130	9	200-250	65	70		Desert Treasure	started	and		Chaeldar
@@ -159,6 +160,7 @@ NIEVE	BLOODVELD	120	185	9	200-250	50	50		Priest in Peril	complete	and		Nieve_Sla
 NIEVE	BLUE_DRAGONS	120	185	4		1	65		Dragon Slayer	started	and		Nieve_Slayer_assignments
 NIEVE	BRINE_RATS	120	185	3		47	45		Olaf's Quest	complete	and		Nieve_Slayer_assignments
 NIEVE	CAVE_HORRORS	120	180	5	200-250	58	85		Cabin Fever	complete	and		Nieve_Slayer_assignments
+NIEVE	CAVE_KRAKEN	100	120	6	150-200	87	80	MAGIC=50		complete	and		Nieve_Slayer_assignments
 NIEVE	DAGANNOTH	120	185	8		1	75		Horror from the Deep	complete	and		Nieve_Slayer_assignments
 NIEVE	DARK_BEASTS	10	20	5	110-135	90	90		Mourning's Ends Part II	started	and		Nieve_Slayer_assignments
 NIEVE	DUST_DEVIL	120	185	6	200-250	65	70		Desert Treasure	started	and		Nieve_Slayer_assignments
@@ -179,6 +181,7 @@ NIEVE	TROLLS	120	185	6		1	60			complete	and		Nieve_Slayer_assignments
 NIEVE	TUROTH	120	185	3		55	60			complete	and		Nieve_Slayer_assignments
 NIEVE	TZHAAR	110	180	10		1	0			complete	and	Hot Stuff	Nieve_Slayer_assignments
 NIEVE	VAMPYRES	110	170	6	200-250	1	0			complete	and	Actual Vampyre Slayer	Nieve_Slayer_assignments
+NIEVE	SMOKE_DEVILS	120	185	7		93	85			complete	and		Nieve_Slayer_assignments
 DURADEL	ABERRANT_SPECTRE	130	200	7	200-250	60	65		Priest in Peril	complete	and		Duradel_Slayer_assignments
 DURADEL	ABYSSAL_DEMON	130	200	12	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Duradel_Slayer_assignments
 DURADEL	ANKOU	50	80	5	91-150	1	40			complete	and		Duradel_Slayer_assignments
@@ -189,6 +192,7 @@ DURADEL	BLACK_DRAGON	10	20	9	40-60	1	80		Dragon Slayer	started	and		Duradel_Slay
 DURADEL	BLOODVELD	130	200	8	200-250	50	50		Priest in Peril	complete	and		Duradel_Slayer_assignments
 DURADEL	BLUE_DRAGONS	110	170	4		1	65		Dragon Slayer	started	and		Duradel_Slayer_assignments
 DURADEL	CAVE_HORRORS	130	200	4	200-250	58	85		Cabin Fever	complete	and		Duradel_Slayer_assignments
+DURADEL	CAVE_KRAKEN	100	120	9	150-200	87	80	MAGIC=50		complete	and		Duradel_Slayer_assignments
 DURADEL	DAGANNOTH	130	200	9		1	75		Horror from the Deep	complete	and		Duradel_Slayer_assignments
 DURADEL	DARK_BEASTS	10	20	11	110-135	90	90		Mourning's Ends Part II	started	and		Duradel_Slayer_assignments
 DURADEL	DUST_DEVIL	130	200	5	200-250	65	70		Desert Treasure	started	and		Duradel_Slayer_assignments
@@ -217,3 +221,4 @@ DURADEL	DRAKES	50	110	8		84	1			complete	and		Duradel_Slayer_assignments
 DURADEL	WYRMS	100	160	8	200-250	62	1			complete	and		Duradel_Slayer_assignments
 DURADEL	LIZARDMEN	130	210	10		1	1			complete	and	Reptile Got Ripped	Duradel_Slayer_assignments
 DURADEL	HYDRAS	125	190	10		95	1			complete	and		Konar_quo_Maten_Slayer_assignments
+DURADEL	SMOKE_DEVILS	130	200	9		93	85			complete	and		Duradel_Slayer_assignments

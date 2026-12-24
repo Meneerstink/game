@@ -146,11 +146,15 @@ object DeathExecutor {
                 val recoverable = (toRemove - lostKeys.toSet() - lostEmblems).filterNot { DeathRules.destroyInWilderness(victim, it.item.id) }
                 // Owner 2026-09-26: beast-of-burden cargo (and anything else the caller detaches) joins the same gravestone.
                 val extra = extraPvmItems().filterNot { DeathRules.destroyInWilderness(victim, it.id) }
+                val bossRetrieval = gg.rsmod.plugins.content.bosses.BossFights.of(victim)?.takeIf { gg.rsmod.plugins.content.bosses.BossFights.inArena(victim) }?.retrieval
                 if (recoverable.isNotEmpty() || extra.isNotEmpty()) {
                     if (gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(victim)) {
                         gg.rsmod.plugins.content.areas.watson.MimicRecovery.store(victim, recoverable.map { Item(it.item) } + extra)
                         // SPELER-20261205-5 (owner 05-12 'geen death chest'): say where the items went (OSRS casket warning text).
                         victim.message(gg.rsmod.plugins.content.areas.watson.MimicRecovery.WHERE_MESSAGE)
+                    } else if (bossRetrieval != null) {
+                        gg.rsmod.plugins.content.bosses.BossRetrieval.store(victim, bossRetrieval, recoverable.map { Item(it.item) } + extra)
+                        victim.message(bossRetrieval.message)
                     } else createGravestone(victim, recoverable, logger, extra, graveTile)
                 }
             }

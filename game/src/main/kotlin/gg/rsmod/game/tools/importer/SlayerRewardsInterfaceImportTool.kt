@@ -103,7 +103,9 @@ object SlayerRewardsInterfaceImportTool {
         // INTERFACES-OSRS-GROOTTE/42 (09-12): batch 'slayer-reward-icons-2', tx-20261209-014858.
         4761 to 25772, 3903 to 25773, 24708 to 25774,
         // OSRS-ONTBREKEND-2012/13 (20-12): batch 'slayer-reward-icons-3', tx-20261220-092001 (Bigger and Badder).
-        26248 to 26160)
+        26248 to 26160,
+        // DONOR-2312-BAZEN-KLEIN (23-12): batch 'slayer-reward-icons-4' (Krack On, the cave kraken icon).
+        3272 to 26267)
 
     /**
      * INTERFACES-OSRS-GROOTTE/42 (09-12): the other pre-2011 Slayer icon objects are the same item in both caches (667 name checked with
@@ -164,6 +166,8 @@ object SlayerRewardsInterfaceImportTool {
             Extend(Reward(27, "Get Smashed", "Whenever you get a Gargoyle task, it will be a bigger task.", 100, icon(4147), true), "GARGOYLE"),
             Extend(Reward(28, "Nechs Please", "Whenever you get a Nechryael task, it will be a bigger task.", 100, icon(4148), true), "NECHRYAEL"),
             Extend(Reward(13, "Augment My Abbies", "Whenever you get an Abyssal Demon task, it will be a bigger task.", 100, icon(4149), true), "ABYSSAL_DEMON"),
+            // DONOR-2312-BAZEN-KLEIN (23-12): column 6 [1, 17], with the cave krakens of Kraken Cove.
+            Extend(Reward(29, "Krack On", "Whenever you get a Cave Kraken task, it will be a bigger task.", 100, icon(3272), true), "CAVE_KRAKEN"),
             Extend(Reward(46, "Basilonger", "Whenever you get a Basilisk task, it will be a bigger task.", 100, icon(4139), true), "BASILISKS"),
             Extend(Reward(49, "More at Stake", "Whenever you get a Vampyre task, it will be a bigger task.", 100, icon(24708), true), "VAMPYRES"),
             Extend(Reward(53, "Revenenenenenants", "Whenever you get a Revenants task, it will be a bigger task.", 100, icon(11634), false), "REVENANT"),

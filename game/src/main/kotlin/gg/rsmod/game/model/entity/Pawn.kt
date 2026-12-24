@@ -455,6 +455,9 @@ abstract class Pawn(
         }
     }
 
+    /** Hits already on their way land together no sooner than [ticks] from now (Zulrah under water). */
+    fun holdHits(ticks: Int) = pendingHits.forEach { it.damageDelay = maxOf(it.damageDelay, ticks) }
+
     fun clearHits() {
         pendingHits.forEach { GearTrace.event(it.gearAction, "HIT_CLEARED", this) { "clearHits" } }
         pendingHits.clear()

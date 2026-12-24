@@ -1,11 +1,16 @@
 package gg.rsmod.plugins.content.skills.prayer.burying
 
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
+import gg.rsmod.plugins.api.ext.message
 
 enum class BoneData(
     val bone: Int,
     val experience: Double,
+    /** Base Prayer level needed to use the bone (OSRS: only superior dragon bones, 70, no boosts). */
+    val level: Int = 1,
 ) {
     BONES(bone = Items.BONES, experience = 4.5),
     BONES_2530(bone = Items.BONES_2530, experience = 4.5),
@@ -45,11 +50,25 @@ enum class BoneData(
     OURG_BONES(bone = Items.OURG_BONES, experience = 140.0),
     OURG_BONES_14793(bone = Items.OURG_BONES_14793, experience = 140.0),
     FROST_DRAGON_BONES(bone = Items.FROST_DRAGON_BONES, experience = 180.0),
+    // OSRS Wiki Superior dragon bones (Vorkath): 150 Prayer XP, 70 Prayer to use them.
+    SUPERIOR_DRAGON_BONES(bone = Items.SUPERIOR_DRAGON_BONES, experience = 150.0, level = 70),
     ANCIENT_BONES(bone = Items.ANCIENT_BONES, experience = 200.00),
     ;
 
     companion object {
         val values = enumValues<BoneData>()
         val boneDefinitions = values.associateBy { it.bone }
+
+        /** False (with the message) when [player]'s base Prayer level is too low to use [bone]. */
+        fun canUse(
+            player: Player,
+            bone: Int,
+            verb: String,
+        ): Boolean {
+            val level = boneDefinitions[bone]?.level ?: 1
+            if (player.skills.getMaxLevel(Skills.PRAYER) >= level) return true
+            player.message("You need a Prayer level of $level to $verb these bones.")
+            return false
+        }
     }
 }

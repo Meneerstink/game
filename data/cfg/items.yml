@@ -318822,7 +318822,7 @@
     melee_strength: 2
     prayer: 12
     ranged_strength: 0
-    magic_damage: 0.0
+    magic_damage: 0
     attack_audio: -1
     skill_reqs: [{'skill': 5, 'level': 70}]
     absorb_melee: 0
@@ -319019,4 +319019,312 @@
   examine: "A less giant sac of red spider eggs, hopefully none of them hatch!"
   tradeable: false
   weight: 3.0
+  equipment: null
+- id: 26222
+  name: "Jar of Swamp"
+  examine: "This is my Swamp!"
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26223
+  name: "Jar of Swamp"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26224
+  name: "Zul-andra teleport"
+  examine: "Teleports you to Zul-Andra."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26225
+  name: "Tanzanite mutagen"
+  examine: "Triggers mutation in a serpentine helm."
+  tradeable: false
+  weight: 0.05
+  equipment: null
+- id: 26226
+  name: "Magma mutagen"
+  examine: "Triggers mutation in a serpentine helm."
+  tradeable: false
+  weight: 0.05
+  equipment: null
+- id: 26227
+  name: "Skeletal visage"
+  examine: "It looks like this could be attached to a shield somehow."
+  tradeable: true
+  weight: 1.814
+  equipment: null
+- id: 26228
+  name: "Skeletal visage"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26229
+  name: "Jar of Decay"
+  examine: "Very healthy."
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 26230
+  name: "Jar of Decay"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26231
+  name: "Wrath talisman"
+  examine: "A mysterious power emanates from the talisman..."
+  tradeable: true
+  weight: 0.015
+  equipment: null
+- id: 26232
+  name: "Wrath talisman"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26233
+  name: "Superior dragon bones"
+  examine: "There's something unnatural about these bones."
+  tradeable: true
+  weight: 1.8
+  equipment: null
+- id: 26234
+  name: "Superior dragon bones"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26235
+  name: "Smouldering stone"
+  examine: "A smouldering stone from the depths of Hell."
+  tradeable: true
+  weight: 0.05
+  equipment: null
+- id: 26236
+  name: "Smouldering stone"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26237
+  name: "Jar of Souls"
+  examine: "This may be of use for a certain person."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26238
+  name: "Jar of Souls"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26239
+  name: "Key master teleport"
+  examine: "Teleports you to the Key Master."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26240
+  name: "Jar of Dirt"
+  examine: "It's just a jar of dirt."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26241
+  name: "Jar of Dirt"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26242
+  name: "Shark lure"
+  examine: "Sharks just can't get enough of these"
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26250
+  name: "Granite dust"
+  examine: "Dust from the granite of a grotesque guardian."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26251
+  name: "Granite cannonball"
+  examine: "A cannonball coated in granite dust."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26252
+  name: "Black tourmaline core"
+  examine: "The core of a grotesque guardian."
+  tradeable: true
+  weight: 0.9
+  equipment: null
+- id: 26253
+  name: "Black tourmaline core"
+  examine: "The core of a grotesque guardian."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26254
+  name: "Granite gloves"
+  examine: "Gloves made of solid granite."
+  tradeable: true
+  weight: 2.267
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7358
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 9
+    attack_slash: 9
+    attack_crush: 9
+    attack_magic: 5
+    attack_ranged: 9
+    defence_stab: 9
+    defence_slash: 9
+    defence_crush: 9
+    defence_magic: 5
+    defence_ranged: 9
+    summoning: 0
+    melee_strength: 7
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26255
+  name: "Granite gloves"
+  examine: "Gloves made of solid granite."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26256
+  name: "Granite ring"
+  examine: "A ring made of solid granite."
+  tradeable: true
+  weight: 0.9
+  equipment:
+    equip_slot: 12
+    equip_type: -1
+    appearance_id: 0
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 8
+    defence_magic: -8
+    defence_ranged: 12
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    skill_reqs: [{'skill': 1, 'level': 50}, {'skill': 2, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26257
+  name: "Granite ring"
+  examine: "A ring made of solid granite."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26258
+  name: "Jar of Stone"
+  examine: "A jar of stone."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26259
+  name: "Jar of Stone"
+  examine: "A jar of stone."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26260
+  name: "Jar of Smoke"
+  examine: "A jar of smoke."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26261
+  name: "Jar of Smoke"
+  examine: "A jar of smoke."
+  tradeable: true
+  weight: 0.02
+  equipment: null
+- id: 26266
+  name: "Brittle key"
+  examine: "It looks like it will only work once."
+  tradeable: false
+  weight: 0.01
+  equipment: null
+- id: 26268
+  name: "Lil' Ahrim"
+  examine: "A tiny Ahrim the Blighted. He still mutters spells."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26270
+  name: "Lil' Dharok"
+  examine: "A tiny Dharok the Wretched. Mind the greataxe."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26272
+  name: "Lil' Guthan"
+  examine: "A tiny Guthan the Infested, spear and all."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26274
+  name: "Lil' Karil"
+  examine: "A tiny Karil the Tainted. He never misses a step."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26276
+  name: "Lil' Torag"
+  examine: "A tiny Torag the Corrupted with his two hammers."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26278
+  name: "Lil' Verac"
+  examine: "A tiny Verac the Defiled, swinging his flail."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26280
+  name: "Pet goblin"
+  examine: "A small goblin who has decided you are the boss."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26282
+  name: "Pet sheep"
+  examine: "A fluffy sheep that follows you around."
+  tradeable: false
+  weight: 1.0
   equipment: null

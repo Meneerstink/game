@@ -22,6 +22,14 @@ on_button(interfaceId = REPORT_BUTTON_PARENT, component = REPORT_BUTTON_COMPONEN
     }
 }
 
+on_login { ReportAbuseOsrs.applyReportOption(player) }
+
+on_player_option(ReportAbuseOsrs.PLAYER_REPORT_OPTION) {
+    val target = player.getInteractingPlayer()
+    player.resetFacePawn()
+    ReportAbuseOsrs.open(player, target.username)
+}
+
 ReportAbuseOsrs.WINDOW?.let { window ->
     (listOf(
         ReportAbuseOsrs.NEXT, ReportAbuseOsrs.ILLEGAL1, ReportAbuseOsrs.BACK, ReportAbuseOsrs.ILLEGAL2, ReportAbuseOsrs.CLOSE,

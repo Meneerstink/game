@@ -79,6 +79,12 @@ enum class InterfaceDestination(
         clickThrough = false,
     ),
 
+    COLLECTION_NOTIFICATION(
+        interfaceId = -1,
+        fixedChildId = gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool.COLLECTION_FIXED_CHILD,
+        resizeChildId = gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool.COLLECTION_RESIZE_CHILD,
+    ),
+
     MAIN_SCREEN_OVERLAY(
         interfaceId = -1,
         fixedChildId = 8,

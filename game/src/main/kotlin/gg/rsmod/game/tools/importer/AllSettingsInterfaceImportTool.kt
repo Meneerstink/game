@@ -852,6 +852,95 @@ object AllSettingsInterfaceImportTool {
         return Fonts(f.p12, f.b12, metrics(f.p12), metrics(f.b12), f.p11)
     }
 
+    const val COLLECTION_NOTIFICATION = 1296
+    const val COLLECTION_FIXED_CHILD = 241
+    const val COLLECTION_RESIZE_CHILD = 246
+    const val COLLECTION_TITLE = 4
+    const val COLLECTION_BODY = 8
+
+    // OSRS cache 2686, notification_display (660). The parent panes supply the centre alignment.
+    private fun collectionNotification(fonts: Fonts): List<Comp> = listOf(
+        Comp(0, 0, 0, 0, 178, 100, -1),
+        Comp(1, 0, 0, 0, 178, 100, 0),
+        Comp(2, 0, 0, 0, 178, 100, 1),
+        Comp(3, 0, 0, 0, 178, 100, 1),
+        Comp(COLLECTION_TITLE, 4, 5, 0, 152, 20, 6, font = fonts.b12, colour = 0xff981f),
+        Comp(5, 5, 0, 0, 178, 100, 2, graphic = TRADEBACKING_DARK),
+        Comp(6, 0, 8, 8, 162, 20, 2),
+        Comp(7, 0, 8, 28, 162, 64, 2),
+        Comp(COLLECTION_BODY, 4, 5, 0, 152, 64, 7, font = fonts.p12, colour = 0xff981f, lineHeight = 12),
+    )
+
+    private fun collectionNotificationMutations(fonts: Fonts, previous: Map<String, String>): List<CacheMutation> {
+        val fixed = Comp(COLLECTION_FIXED_CHILD, 0, 0, 10, 178, 100, 2, reposX = 1)
+        val resized = Comp(COLLECTION_RESIZE_CHILD, 0, 0, 10, 178, 100, -1, reposX = 1)
+        val components = collectionNotification(fonts).map { COLLECTION_NOTIFICATION to it } + listOf(548 to fixed, 746 to resized)
+        return components.map { (id, component) ->
+            CacheMutation(
+                INDEX_INTERFACES, id, component.id, DeathsOfficeInterfaceImportTool.encode(component),
+                "interface $id:${component.id} (Collection Log notification)",
+                expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${id}_file${component.id}"],
+            )
+        }
+    }
+
+    const val COMBAT_LEVEL_VARC = 1000
+    private const val COMBAT_LEVEL_SCRIPT = 1131
+
+    private fun preciseCombatLevelScript(current: ByteArray): ByteArray {
+        val script = ClientScriptEditor.decode(current)
+        // The combat tab already reruns this script when varc 1000 changes.
+        // Negative values carry hundredths. Nonnegative values retain the original +level behaviour.
+        val stock = script.code.first()
+        if (stock.opcode == 42 && script.code.getOrNull(2)?.opcode == BRANCH_GREATER_OR_EQUALS &&
+            script.code.getOrNull(10)?.string == "."
+        ) return current
+        require(script.code.size == 23 && script.intArgs == 1 && stock.opcode == 42 && stock.int == COMBAT_LEVEL_VARC) {
+            "Unexpected combat-level CS2 $COMBAT_LEVEL_SCRIPT"
+        }
+        val int = ClientScriptEditor.PUSH_CONSTANT_INT
+        val string = ClientScriptEditor.STRING_CONSTANT
+        val loadVarc = 42
+        val subtract = 4001
+        val modulo = 4011
+        val noPadding = ClientScriptEditor.Ins(string, string = "")
+        val getFraction = ClientScriptEditor.Ins(int, 0)
+        script.insert(0, listOf(
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(int, 0),
+            ClientScriptEditor.Ins(BRANCH_GREATER_OR_EQUALS, target = stock),
+            ClientScriptEditor.Ins(string, string = "Combat Lvl: "),
+            ClientScriptEditor.Ins(int, 0),
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(subtract),
+            ClientScriptEditor.Ins(int, 100),
+            ClientScriptEditor.Ins(DIVIDE),
+            ClientScriptEditor.Ins(TOSTRING),
+            ClientScriptEditor.Ins(string, string = "."),
+            ClientScriptEditor.Ins(int, 0),
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(subtract),
+            ClientScriptEditor.Ins(int, 100),
+            ClientScriptEditor.Ins(modulo),
+            ClientScriptEditor.Ins(int, 10),
+            ClientScriptEditor.Ins(BRANCH_GREATER_OR_EQUALS, target = noPadding),
+            ClientScriptEditor.Ins(string, string = "0"),
+            ClientScriptEditor.Ins(ClientScriptEditor.BRANCH, target = getFraction),
+            noPadding,
+            getFraction,
+            ClientScriptEditor.Ins(loadVarc, COMBAT_LEVEL_VARC),
+            ClientScriptEditor.Ins(subtract),
+            ClientScriptEditor.Ins(int, 100),
+            ClientScriptEditor.Ins(modulo),
+            ClientScriptEditor.Ins(TOSTRING),
+            ClientScriptEditor.Ins(JOIN_STRING, 5),
+            ClientScriptEditor.Ins(33, 0),
+            ClientScriptEditor.Ins(IF_SETTEXT),
+            ClientScriptEditor.Ins(ClientScriptEditor.RETURN),
+        ))
+        return script.encode()
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
@@ -868,6 +957,7 @@ object AllSettingsInterfaceImportTool {
             if (layoutOnly) {
                 require(check.index(INDEX_INTERFACES).archive(INTERFACE_ID) != null) { "layout-only requires an existing All Settings interface" }
             } else {
+                mutations += collectionNotificationMutations(fonts, previous)
                 val source = ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE))
                 try {
                     AllSettingsData.OSRS_SPRITES.forEachIndexed { i, osrs ->
@@ -886,6 +976,12 @@ object AllSettingsInterfaceImportTool {
                 require(check.index(INDEX_CLIENTSCRIPTS).archive(id) == null || key in previous) { "clientscript $id already exists" }
                 mutations += CacheMutation(INDEX_CLIENTSCRIPTS, id, 0, bytes, "clientscript $id (all settings)", expectedCurrentSha1 = previous[key])
             }
+            val combatScript = requireNotNull(check.data(INDEX_CLIENTSCRIPTS, COMBAT_LEVEL_SCRIPT, 0))
+            mutations += CacheMutation(
+                INDEX_CLIENTSCRIPTS, COMBAT_LEVEL_SCRIPT, 0, preciseCombatLevelScript(combatScript),
+                "clientscript $COMBAT_LEVEL_SCRIPT (precise combat level)",
+                expectedCurrentSha1 = CacheItemProbeTool.sha1(combatScript),
+            )
             val existing = check.index(INDEX_INTERFACES).archive(INTERFACE_ID)
             require(existing == null || previous.keys.any { it.startsWith("idx${INDEX_INTERFACES}_grp${INTERFACE_ID}_") }) { "interface $INTERFACE_ID already exists" }
             val built = build(fonts)

@@ -143,6 +143,10 @@ object DwarfMultiCannon {
             ban(DEFAULT_BAN, 12181) // Wyvern cave
             ban(DEFAULT_BAN, 13972) // Kalphite Queen
             ban(DEFAULT_BAN, 9033) // King Black Dragon
+            ban("You cannot place the cannon here, it would melt.", 4883, 5139, 5140, 5395) // Cerberus' Lair
+            ban("Lieve McCracken won't be happy if you set up a cannon here.", 9116) // Kraken Cove
+            ban(DEFAULT_BAN, 9363, 9619) // Smoke Devil Dungeon
+            ban(DEFAULT_BAN, 4708, 4964) // Crash Site Cavern (OSRS squares 8280 and 8536)
         }
 
     private val cannons = HashMap<String, Cannon>()

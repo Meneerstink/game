@@ -30,7 +30,7 @@ for ((closed, opened, phoenix) in listOf(
 
 on_obj_option(Objs.DOOR_2397, "Open") {
     val door = player.getInteractingGameObj()
-    if (door.tile.sameAs(Tile(3247, 9779)) && player.tile.z >= door.tile.z && !ShieldOfArrav.phoenixAccess(player)) {
+    if (door.tile.sameAs(Tile(3247, 9779)) && player.tile.z > door.tile.z && !ShieldOfArrav.phoenixAccess(player)) {
         player.message("Straven only lets Phoenix Gang members past this door.")
         return@on_obj_option
     }
