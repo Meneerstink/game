@@ -20,7 +20,8 @@ import java.io.ByteArrayOutputStream
  * ([Rev667LocType]) must show only the intended option/name change with identical models, size and animation.
  * These locs are only used by Construction rooms, which this server does not otherwise place.
  *
- * Usage: `./gradlew :game:runPohObjectOptionTool --args="plan|apply"` (A7 CacheTransaction on both caches).
+ * Usage: `./gradlew :game:runPohObjectOptionTool --args="plan|apply"` (A7 CacheTransaction on both caches); the live train runs it
+ * bare and then with `--apply`.
  */
 object PohObjectOptionTool {
     const val LOC_INDEX = 16
@@ -40,7 +41,9 @@ object PohObjectOptionTool {
             // Chapel statue and icon, portal chamber marble Varrock/Falador/Camelot portals.
             Edit(13282, listOf(34 to "Remove"), emptyList(), null, listOf(null, null, null, null, null)),
             Edit(13175, listOf(34 to "Remove"), emptyList(), null, listOf(null, null, null, null, null)),
-            Edit(13629, listOf(34 to "Remove"), emptyList(), null, listOf("Enter", null, null, null, null)),
+            // 13629: VarrockPortalToggleTool added op 2 "Toggle" after this cleanup, so that is its finished menu now. With the
+            // old expectation this tool (and its test) threw "option run op34 'Remove' not found" on today's cache.
+            Edit(13629, listOf(34 to "Remove"), emptyList(), null, listOf("Enter", "Toggle", null, null, null)),
             Edit(13631, listOf(34 to "Remove"), emptyList(), null, listOf("Enter", null, null, null, null)),
             Edit(13632, listOf(34 to "Remove"), emptyList(), null, listOf("Enter", null, null, null, null)),
             // 13596 is the opulent rug's CENTRE piece, which the Grand Exchange gambling pit lays between its edge
@@ -86,6 +89,10 @@ object PohObjectOptionTool {
             // (OSRS dump.loc poh_nexus_portal_3: op1 Teleport, op2 Teleport Menu, op3 Configuration), which sets the left-click
             // teleport (OSRS varbit poh_nexus_left_click; PohNexusLeftClick, bound only while the cache has this option).
             Edit(62925, emptyList(), listOf(32 to "Configuration"), null, listOf("Teleport", "Teleport Menu", "Configuration", null, null)),
+            // SPELER-20261224-9 (owner "collapse entrance doet niks"): the Corporeal Beast cave entrance (37749, shown by the varbit
+            // wrapper 38815 at 3209,3780) keeps rev-667's Summer's End option "Collapse"; its collapsed form 37750 has no option to
+            // clear it again and OSRS's cave has only the way in.
+            Edit(37749, listOf(31 to "Collapse"), emptyList(), null, listOf("Go-through", null, null, null, null)),
         )
 
     fun isApplied(edit: Edit, def: Rev667LocType): Boolean =
@@ -120,8 +127,9 @@ object PohObjectOptionTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val mode = args.getOrNull(0) ?: "plan"
-        require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
+        // zetlive runs a cache tool bare (the dry run) and then with --apply.
+        val mode = if ("--apply" in args) "apply" else args.firstOrNull { !it.startsWith("--") } ?: "plan"
+        require(mode == "plan" || mode == "apply") { "Usage: plan|apply (or nothing | --apply)" }
         val library = CacheLibrary(FeroxImportTool.GAME_CACHE)
         val mutations =
             try {
@@ -149,6 +157,10 @@ object PohObjectOptionTool {
             } finally {
                 library.close()
             }
+        if (mutations.isEmpty()) {
+            println("NOTHING_TO_DO")
+            return
+        }
         val tx = CacheTransaction(listOf(FeroxImportTool.GAME_CACHE, FeroxImportTool.FILE_SERVER_CACHE), mutations)
         val preflight = tx.preflight()
         preflight.forEach { println("PREFLIGHT $it") }

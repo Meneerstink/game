@@ -39,7 +39,7 @@ val musicians =
 
 musicians.forEach {
     on_npc_option(npc = it, option = "listen-to") {
-        Resting.rest(player, musician = true)
+        Resting.rest(player, musician = true, song = MusicianSongs.SONGS[it])
     }
     on_npc_option(npc = it, option = "talk-to") {
         player.queue { mainChat(this) }

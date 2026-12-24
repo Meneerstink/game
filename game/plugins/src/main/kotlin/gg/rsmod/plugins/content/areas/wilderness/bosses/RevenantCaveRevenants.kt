@@ -121,6 +121,33 @@ object RevenantCaveRevenants {
         )
 
     val BY_ID: Map<Int, Rev> = REVS.associateBy { it.id }
+
+    /**
+     * SPELER-20261224-3 / -5 (owner: "rev imps geen geluiden", "alle revenants hebben geen attack geluiden", "echte osrs geluiden"):
+     * attack / defend / death sound per revenant. An OSRS revenant fights with the sounds of the monster whose body it has - donor
+     * Zenyte (near-reality cache/data/npcs/combat/<osrs id>.npc.json): 7931 goblin block 472, 7932 pyrefiend block 698 / death 697,
+     * 7934 cyclops 448 / 451 / 450, 7935 hellhound 912 / 909 / 911. These synth ids are the same sounds in the 667 and the OSRS
+     * cache (index 4, same lengths, measured 24-12). The donor's goblin and hobgoblin rows are shifted (attack 696 = the pyrefiend's,
+     * "death" 469 = the goblin's attack), so those two take the goblin's own 469 / 472 / 471. The donor has no sounds for the imp,
+     * demon, ork, dark beast, knight and dragon: by the same rule they take their monster's row of data/cfg/npcs/combat-sounds.json
+     * (imp 708, lesser demon 82, ork 6271, dark beast 2783, black knight 178, green dragon 4677) - ADAPTED, no source names them.
+     */
+    class Sounds(val attack: Int, val defend: Int, val death: Int)
+
+    val SOUNDS: Map<Int, Sounds> =
+        mapOf(
+            Npcs.REVENANT_IMP_OSRS to Sounds(534, 536, 535),
+            Npcs.REVENANT_GOBLIN_OSRS to Sounds(469, 472, 471),
+            Npcs.REVENANT_PYREFIEND_OSRS to Sounds(696, 698, 697),
+            Npcs.REVENANT_HOBGOBLIN_OSRS to Sounds(469, 472, 471),
+            Npcs.REVENANT_CYCLOPS_OSRS to Sounds(448, 451, 450),
+            Npcs.REVENANT_HELLHOUND_OSRS to Sounds(912, 909, 911),
+            Npcs.REVENANT_DEMON_OSRS to Sounds(397, 399, 403),
+            Npcs.REVENANT_ORK_OSRS to Sounds(449, 451, 450),
+            Npcs.REVENANT_DARK_BEAST_OSRS to Sounds(389, 391, 390),
+            Npcs.REVENANT_KNIGHT_OSRS to Sounds(2503, 15, 512),
+            Npcs.REVENANT_DRAGON_OSRS to Sounds(408, 410, -1),
+        )
     val ids: IntArray = REVS.map { it.id }.toIntArray()
 
     // ------------------------------------------------------------------ drops

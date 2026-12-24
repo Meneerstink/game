@@ -283,6 +283,14 @@ object StoreCatalogue {
     val DONATOR_PVM_GEAR = setOf("Jewellery", "Boots", "Armour", "Weapons")
 
     /**
+     * DOGSWORD-DONATOR-2412 / SPELER-20261224-17 (owner 24-12: "betreft de dogsword ... dit wordt een donator item mag nergens
+     * verkocht worden"): a Donator "Weapons" entry no monster drops is not PvM gear. The house sold The dogsword for its cache value
+     * (1,000,000 coins) next to its 500 Donator Points in the Store.
+     */
+    val DONATOR_ONLY: Set<Int> =
+        setOf(gg.rsmod.plugins.content.items.osrs.Dogsword.ITEM, gg.rsmod.plugins.content.items.osrs.Dogsword.NOTE)
+
+    /**
      * N115 (VRAGEN 53 = A, owner): what the 78 Store sells - and what its kits make - is never sold or bought back by the Grand
      * Exchange house (players still trade it with each other), like the Deadman's chest list; only the Donator gear that also
      * comes from PvM ([DONATOR_PVM_GEAR]) stays in the house. Before, 5,000 Loyalty Points bought an Ankou top the house paid
@@ -293,7 +301,8 @@ object StoreCatalogue {
             .flatMap { listOf(it.purchaseItem) + it.resultItems }
             .filter { it > 0 }
             .toSet() -
-            ENTRIES.filter { it.shop == Shop.DONATOR && it.category in DONATOR_PVM_GEAR }.map { it.purchaseItem }.toSet()
+            ENTRIES.filter { it.shop == Shop.DONATOR && it.category in DONATOR_PVM_GEAR }.map { it.purchaseItem }.toSet() +
+            DONATOR_ONLY
     }
 
     /**

@@ -18,14 +18,8 @@ fun slashWeb(
     val wildernessSword = player.getEquipment(EquipmentType.WEAPON)?.id in 25480..25483
     if (wildernessSword ||
         player.inventory.contains(Items.KNIFE) ||
-        player.hasAnyWeaponType(
-            WeaponType.AXE,
-            WeaponType.LONG_SWORD,
-            WeaponType.DAGGER,
-            WeaponType.CLAWS,
-            WeaponType.HALBERD,
-            WeaponType.SCYTHE,
-        )
+        // OSRS Wiki "Web": any weapon with a slash attack style (WebSlash), whichever style is selected.
+        player.hasAnyWeaponType(*WebSlash.SLASHING.toTypedArray())
     ) {
         if (wildernessSword || (0..3).random() < successThreshold * 4) {
             val newObj = DynamicObject(Objs.SLASHED_WEB, obj.type, obj.rot, obj.tile)

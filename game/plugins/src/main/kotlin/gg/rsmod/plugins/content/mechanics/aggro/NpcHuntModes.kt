@@ -45,6 +45,15 @@ object NpcHuntModes {
         listOf(Npcs.HILL_GIANT, Npcs.HILL_GIANT_4689, Npcs.HILL_GIANT_4690, Npcs.HILL_GIANT_4691, Npcs.HILL_GIANT_4692, Npcs.HILL_GIANT_4693)
             .associateWith { "aggressive" }
 
+    /**
+     * Hunt ranges with an OSRS source, over the generated Void table (which gives every npc without its own `hunt_range` Void's
+     * default of 5). SPELER-20261224-23 (owner "kbd niet aggressive van ver"): OSRS Wiki "King Black Dragon" - "Players should be
+     * prepared to fight as soon as they enter the lair, as the King Black Dragon is aggressive and may attack immediately from a
+     * distance." The arrival tile of the lever (2271,4680) is 21 tiles from his spawn (2270,4701) and he roams 5; with range 5 he
+     * stood still until the player walked up to him. 25 = the radius his combat definition already asked for.
+     */
+    val SOURCED_RANGES: Map<Int, Int> = mapOf(Npcs.KING_BLACK_DRAGON to 25)
+
     class Table(val modes: Map<String, Mode> = emptyMap(), val npcs: List<NpcEntry> = emptyList()) {
         private val byId by lazy { npcs.associateBy { it.id } }
 
@@ -52,7 +61,7 @@ object NpcHuntModes {
 
         fun mode(npcId: Int): Mode? = modeName(npcId)?.let { modes[it] }
 
-        fun range(npcId: Int): Int? = byId[npcId]?.range
+        fun range(npcId: Int): Int? = SOURCED_RANGES[npcId] ?: byId[npcId]?.range
     }
 
     private class Document(val modes: Map<String, Mode> = emptyMap(), val npcs: List<NpcEntry> = emptyList())

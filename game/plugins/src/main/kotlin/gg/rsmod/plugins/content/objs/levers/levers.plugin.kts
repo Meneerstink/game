@@ -57,6 +57,9 @@ fun pullLever(
                     // Start the lever pull animation
                     1 -> {
                         p.animate(Anims.LEVER_PULL, idleOnly = true)
+                        // SPELER-20261224-22 (owner "pull lever geen sound"): the lever pull and the teleport were silent. Donor Void
+                        // (data/entity/obj/obj.sounds.toml [lever] id 2400; WildernessLevers.kt pullLever: sound("teleport")).
+                        p.playSound(Sfx.LEVER)
                         if (shouldMoveLever) {
                             moveLever(36, obj)
                         }
@@ -69,6 +72,7 @@ fun pullLever(
                     3 -> {
                         p.animate(Anims.MODERN_TELEPORT_START)
                         p.graphic(Gfx.MODERN_TELEPORT_START)
+                        p.playSound(Sfx.TELEPORT_ALL)
                     }
 
                     // Wait for 1 tick

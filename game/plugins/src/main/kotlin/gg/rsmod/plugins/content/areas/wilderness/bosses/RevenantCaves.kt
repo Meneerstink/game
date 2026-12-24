@@ -127,6 +127,14 @@ object RevenantCaves {
         return 1.0 - success
     }
 
+    /**
+     * "Failing the jump will deal 4-11 damage" (OSRS Wiki "Pillar (Revenant Caves)"). Hitpoints are on the OSRS scale here: the
+     * old "x 10 lifepoints" hit 40-110 on a 99 hitpoints player (owner 2026-12-24: "ik kreeg 50 hit op mij").
+     */
+    val FAIL_DAMAGE = 4..11
+
+    fun failDamage(roll: Int): Int = (FAIL_DAMAGE.first + roll).coerceIn(FAIL_DAMAGE.first, FAIL_DAMAGE.last)
+
     fun failXp(pillar: Pillar): Double =
         when (pillar.agility) {
             65 -> 3.5
@@ -152,8 +160,8 @@ object RevenantCaves {
             exactMove(player, Tile(landing.x, landing.z, player.tile.height), delay = 35, direction = dir, startDelay = 5)
             wait(1)
             if (failed) {
-                // 4-11 OSRS hitpoints = 40-110 lifepoints here; the player still lands across (wiki).
-                player.hit(java.util.concurrent.ThreadLocalRandom.current().nextInt(4, 12) * 10)
+                // The player still lands across (wiki).
+                player.hit(failDamage(java.util.concurrent.ThreadLocalRandom.current().nextInt(FAIL_DAMAGE.count())))
                 player.addXp(gg.rsmod.plugins.api.Skills.AGILITY, failXp(pillar))
             } else {
                 player.addXp(gg.rsmod.plugins.api.Skills.AGILITY, xp(pillar))

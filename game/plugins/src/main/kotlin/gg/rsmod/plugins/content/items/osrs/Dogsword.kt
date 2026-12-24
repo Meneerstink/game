@@ -22,6 +22,9 @@ object Dogsword {
     const val ITEM = 25723
     const val NOTE = 25724
     const val SPECIAL_ENERGY = 60
+
+    /** The godsword special sound (667 synth 3865 = the imported OSRS godwars_godsword_special_attack, byte for byte). */
+    const val SPECIAL_SOUND = 3865
     const val SPECIAL_ACCURACY = 2.0
     const val FREEZE_TICKS = 32
     const val MARK_TICKS = 8

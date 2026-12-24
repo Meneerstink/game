@@ -18,6 +18,17 @@ val REVENANT_SLAYER_XP = mapOf(
     Npcs.REVENANT_KNIGHT_OSRS to 168.0, Npcs.REVENANT_DRAGON_OSRS to 186.0,
 )
 
+RevenantCaveRevenants.SOUNDS.forEach { (npc, s) ->
+    gg.rsmod.plugins.content.combat.audio.NpcCombatAudio.register(
+        gg.rsmod.plugins.content.combat.audio.NpcCombatAudio.Row(
+            id = npc,
+            attack = listOf(gg.rsmod.plugins.content.combat.audio.NpcCombatAudio.Sound(id = s.attack)),
+            defend = s.defend,
+            death = s.death,
+        ),
+    )
+}
+
 RevenantCaveRevenants.REVS.forEach { rev ->
     set_combat_def(npc = rev.id) {
         configs {
