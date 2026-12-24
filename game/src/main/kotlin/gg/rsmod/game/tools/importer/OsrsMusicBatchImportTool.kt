@@ -72,6 +72,9 @@ object OsrsMusicBatchImportTool {
             Track(578, "Welcome to my Nightmare"),
             Track(598, "Alchemical Attack!"),
             Track(432, "Coil"),
+            // LIJST 24-12 punt 8: Lithkren (square 6223) and the Abyssal Nexus (the Sire's squares) - same donor music-data.json.
+            Track(527, "The Forsaken"),
+            Track(441, "Invader"),
         )
 
     fun songGroup(i: Int) = FIRST_SONG_GROUP + i

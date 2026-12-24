@@ -214,7 +214,10 @@ object OsrsNpcImportTool {
                     11083, 11084, 11085, 11086, 11087, 11088, 11089, 11092, 11093, 11094, 11095, 11096, 11097, 11098, 11100,
                     11101, 11102, 11103, 11104, 11105, 11106, 11107, 11109, 11110, 11111, 11940, 11941, 12255, 12702, 12703,
                     12704, 12705, 12706, 12707, 13003, 13793, 15368, 15369,
-                ),
+                ) +
+                // LIJST 24-12 punt 3: The Warrens under Port Piscarilius (thug, Conrad King, Queen of Thieves, Lady Shauna, Sophia Hughes,
+                // bartender, fish monger, shop keeper, thieves, pirates, citizens) and Forthos Dungeon (Shaeded Beast 8710, Eodan 8711).
+                (7906..7922).toList() + listOf(8710, 8711),
             // HUNTER-GATEN 29-11 (nachtrun plan v2 blok 6): the Wilderness black chinchompa (RuneLite gameval HUNTING_CHINCHOMPA_BLACK
             // 2912; spawns OpenRune map/npcs/wilderness.toml, 12 tiles around 3146,3774).
             "hunter-black-chin" to listOf(2912),
@@ -406,6 +409,8 @@ object OsrsNpcImportTool {
             // kourend-surface (RuneLite gameval AnimationID): HORROR_CRAB_READY..REVEAL 1310-1316 (the Sand Crab is the rock crab rig),
             // GIANT_FROG_ATTACK/BLOCK/DEATH 1793-1795 (Swamp frog), NPC_LYNX_COMBAT_MELEE/DEATH/SPAWN 9092-9094,
             // NPC_BOAR_COMBAT_MELEE/DEATH/SPAWN 9097-9099. The human ones fight with the 667 human sequences (shared 808 rig).
+            // The people need no sequences of their own: an imported human keeps the rev-667 movement ids (SHARED_MOVEMENT_SEQS), so it
+            // also plays the rev-667 fight sequences, which have the OSRS ids (422 punch, 424/425 block, 386-390 sword, 836 death ...).
             "kourend-surface" to (1310..1316) + listOf(1793, 1794, 1795, 9092, 9093, 9094, 9097, 9098, 9099),
             // wildy-npcs (GPT-A N522-NPCS-ONDERZOEK.txt, all classic, same frame base as each npc's stand): SCORPION_UPDATE_ATTACK_TAIL
             // 6254 / _DEFEND 6255 / _DEATH 6256; ZOMBIE_UPDATE_DEFEND_NORMAL 5567 / _ATTACK_NORMAL 5568 / _DEATH_NORMAL 5569; DRAGON_ATTACK 80,

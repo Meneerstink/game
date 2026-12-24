@@ -1523,6 +1523,7 @@ into_the_abyss:
   areas:
     - x: [ 3008, 3072, 3072, 3136, 3136, 3096, 3096, 3136, 3136, 2944, 2944, 2984, 2984, 2944, 2944, 2976, 2976, 3008 ]
       y: [ 4928, 4928, 4816, 4816, 4800, 4800, 4752, 4752, 4736, 4736, 4752, 4752, 4800, 4800, 4808, 4808, 4816, 4816 ]
+    - region: 12106  # the entrance of the Abyssal Nexus
 the_quizmaster:
   index: 318
   areas:
@@ -3465,6 +3466,17 @@ coil:
   areas:
     - region: 9007
     - region: 9008  # the north half of Zulrah's shrine (the arena runs over both squares)
+the_forsaken:  # Lithkren and its vault (OSRS square 6223)
+  index: 1079
+  areas:
+    - region: 6223
+invader:  # the Abyssal Nexus (the Abyssal Sire)
+  index: 1080
+  areas:
+    - region: 11850
+    - region: 11851
+    - region: 12362
+    - region: 12363
 roots_and_flutes:  # Bryophyta's lair (OSRS square 12955 moved to 7068)
   index: 157
   areas:
