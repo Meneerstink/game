@@ -91,9 +91,16 @@ DemonicGorillas.torturedIds.forEach { id ->
     }
 }
 
-(DemonicGorillas.demonicIds + DemonicGorillas.torturedIds).forEach { id ->
-    on_npc_spawn(npc = id) { DemonicGorillas.onSpawn(npc) }
-    on_npc_combat(id) { npc.queue { DemonicGorillas.combat(this) } }
+val gorillaIds = (DemonicGorillas.demonicIds + DemonicGorillas.torturedIds).toIntArray()
+
+gorillaIds.forEach { id -> on_npc_spawn(npc = id) { DemonicGorillas.onSpawn(npc) } }
+
+if (gorillaIds.isNotEmpty()) {
+    on_npc_combat(*gorillaIds) {
+        npc.queue {
+            DemonicGorillas.combat(this)
+        }
+    }
 }
 
 // ------------------------------------------------------------------ the cavern
