@@ -71,6 +71,20 @@ class DonorBossRulesTests {
         assertTrue(!ZulrahRules.tailReaches(Spot(2272, 3072), Spot(2272, 3072), firstSwing = false, rotation = 0))
     }
 
+    @Test fun `the tail never throws a player into the water`() {
+        // 24-12 rb check: water flags only its own tiles, and the old check asked only the tile being left.
+        val collision = gg.rsmod.game.model.collision.CollisionManager(
+            gg.rsmod.game.model.region.ChunkSet(io.mockk.mockk<gg.rsmod.game.model.World>(relaxed = true)))
+        val from = gg.rsmod.game.model.Tile(2271, 3070)
+        assertEquals(from.transform(2, 0), ZulrahFight.tailLanding(collision, from, 2), "open ground: the full throw")
+        collision.applyUpdate(gg.rsmod.game.model.collision.CollisionUpdate.Builder().apply {
+            setType(gg.rsmod.game.model.collision.CollisionUpdate.Type.ADD)
+            putTile(from.transform(2, 0), false, *gg.rsmod.game.model.Direction.values().filter { it != gg.rsmod.game.model.Direction.NONE }.toTypedArray())
+        }.build())
+        assertEquals(from.transform(1, 0), ZulrahFight.tailLanding(collision, from, 2), "stops before the water")
+        assertEquals(from.transform(1, 0), ZulrahFight.tailLanding(collision, from.transform(1, 0), 1), "beside the water: stays")
+    }
+
     // ------------------------------------------------------------------ Vorkath
 
     @Test fun `vorkath only bites who stands beside her`() {

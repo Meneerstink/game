@@ -518,6 +518,11 @@ object OsrsRegionImportTool {
             // OSRS varbit 4391: the server places its state 3 (46242 Board / Quick-Board) itself; 11700 cloud, 11701 exit scroll.
             "boss-zulrah" to Batch(listOf(8751, 9007), listOf(46242, 11700, 11701), "Zul-Andra + Zulrah's shrine", clearTileFlags = 0x8,
                 dropHiddenOverlays = true, overlayOverrides = mapOf(84 to 84, 160 to 160, 579 to 84, 582 to 84), excludeOsrsLocs = setOf(10068)),
+            // The shrine island runs 7 tiles into square 9008 (x 2262-2274, z 3072-3078); rev 667 holds only swamp water there, so
+            // the north half of the island was missing (24-12 rb check). Only that patch of 9008 is replaced.
+            "boss-zulrah-north" to Batch(listOf(9008), emptyList(), "Zulrah's shrine, north half", replaceSquares = setOf(9008),
+                patch = intArrayOf(2255, 3072, 2281, 3085), clearTileFlags = 0x8, dropHiddenOverlays = true,
+                overlayOverrides = mapOf(84 to 84, 160 to 160, 579 to 84, 582 to 84)),
             // Ungael: rev 667 holds only an empty sea square there (96 bytes); sea 534-546 = our sea 111, the grey rock 0 = our grey stone 3. 32000 = Vorkath's acid pool.
             "boss-vorkath" to Batch(listOf(9023), listOf(32000), "Ungael (Vorkath)", replaceSquares = setOf(9023), clearTileFlags = 0x8,
                 dropHiddenOverlays = true, overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),

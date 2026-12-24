@@ -238,12 +238,9 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
         sound(SOUND_TAIL)
         if (player.isDead() || !ZulrahRules.tailReaches(aimed, here(), first, cursor.rotation)) return
         if (!world.collision.raycast(tile(aimed.x, aimed.z), npc.getCentreTile(), projectile = true)) return
-        // Thrown east, away from Zulrah, up to the first obstacle.
-        var landing = Tile(player.tile)
-        repeat(tailSwing.knockback) {
-            if (!world.collision.canTraverse(landing, Direction.EAST, projectile = false, water = false)) return@repeat
-            landing = landing.step(Direction.EAST)
-        }
+        // Thrown east, away from Zulrah, up to the first obstacle. canStep asks the tile being ENTERED too: the water around the
+        // shrine flags only its own tiles, so canTraverse alone threw the player into the sea (stuck there, 24-12 rb check).
+        val landing = tailLanding(world.collision, Tile(player.tile), tailSwing.knockback)
         player.stun(ZulrahRules.TAIL_STUN_TICKS)
         val from = Tile(player.tile)
         player.animate(ANIM_KNOCKBACK)
@@ -340,6 +337,16 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
     fun openExit() { exitScroll = place(LOC_EXIT, freeTileBeside()) }
 
     companion object {
+        /** Where a tail hit drops a player who stood on [from]: up to [knockback] tiles east, never onto or through a closed tile. */
+        fun tailLanding(collision: gg.rsmod.game.model.collision.CollisionManager, from: Tile, knockback: Int): Tile {
+            var landing = from
+            for (i in 0 until knockback) {
+                if (!collision.canStep(landing, Direction.EAST)) break
+                landing = landing.step(Direction.EAST)
+            }
+            return landing
+        }
+
         const val START_X = 2268
         const val START_Z = 3068
         /** OSRS: the pier of Zul-Andra, beside the sacrificial boat. */
