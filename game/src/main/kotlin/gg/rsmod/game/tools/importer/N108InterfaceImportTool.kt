@@ -463,12 +463,13 @@ object N108InterfaceImportTool {
         /**
          * DIARIES-OSRS D2 (owner 27-11, ontwerp v4): left to right Deadman, Drops & Collection Log, Quests, Achievement Diaries (the
          * green gem); Deadman Tasks moved to the gameframe Tasks tab (1056). N288 design A3: the Deadman tab carries the DMM skull.
+         * SUMMARY-TAB-2412 (owner 24-12): the Drops & Collection Log tab is the OSRS Character Summary tab now.
          */
-        val TOOLTIPS = listOf("Deadman", "Drops & Collection Log", "Quests", "Achievement Diaries")
+        val TOOLTIPS = listOf("Deadman", "Character Summary", "Quests", "Achievement Diaries")
         /** The 18 x 18 icons: the skull of the Deadman tab icon (OSRS 4815) and a book, both [DeadmanJournalTabsCacheTool]; OSRS 835 / 836. */
         val ICONS = listOf(
             DeadmanJournalTabsCacheTool.SKULL_ICON,
-            DeadmanJournalTabsCacheTool.BOOK_ICON,
+            CharacterSummaryTabCacheTool.TAB_ICON,
             SpellbookTabIconCacheTool.QUESTS_JOURNAL_SPRITE,
             SpellbookTabIconCacheTool.DIARY_SPRITE,
         )
@@ -525,8 +526,9 @@ object N108InterfaceImportTool {
      * the server sizes (1 + done * 34 / total, max 35) and colours (0x37b514 tier done, else 0xD42E00 -> 0xD0B000 by width).
      */
     object DY {
-        const val TITLE = 1
-        const val HR = 2
+        /** SUMMARY-TAB-2412: 1 = the shared page background (was the title), 2 = the shared title strip (was the line qt_hr). */
+        const val BG = 1
+        const val TITLE = 2
         const val LIST = 3
         const val SCROLLBAR = 4
         const val ROW_FIRST = 5 // per row: border, hover, name, count, bar, 4 x outline, 4 x fill, hit
@@ -557,8 +559,8 @@ object N108InterfaceImportTool {
     fun diaries(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
         b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
-        b.t(DY.TITLE, 0, 2, 184, 18, 0, fonts.b12, ORANGE, "Achievement Diaries", alignX = 1)
-        b.g(DY.HR, 5, 21, 0, "qt_hr")
+        b.pageBg(DY.BG)
+        b.pageTitle(DY.TITLE, "Achievement Diaries")
         b.layer(DY.LIST, DY.LIST_X, DY.LIST_Y, DY.LIST_W, DY.LIST_H, 0)
         b.scrollbarFor(DY.SCROLLBAR, DY.LIST_X + DY.LIST_W + 2, DY.LIST_Y, DY.LIST_H, 0, DIARIES, DY.LIST)
         val hoverScript = QuestGuideInterfaceImportTool.HOVER_SCRIPT
@@ -590,6 +592,21 @@ object N108InterfaceImportTool {
         "Ardougne", "Desert", "Falador", "Fremennik", "Kandarin", "Karamja", "Kourend & Kebos", "Lumbridge & Draynor", "Morytania",
         "Varrock", "Western Provinces", "Wilderness",
     )
+
+    /**
+     * SUMMARY-TAB-2412 (owner 24-12 'bij de 3 osrs tabs volgen ze allemaal het zelfde design de achtergrond t zelfde ... de bovenkant
+     * waar stukje ruimte is t zelfde', 'Ja, alle 4 gelijk'): every page of the quest tab (Summary, Quests, Diaries, Deadman) has the
+     * same background over the whole box ([PAGE_BG], the colour of the pane and of zz_ql_bg) and the same OSRS title strip - OSRS
+     * account_summary_sidepanel 712:1: 20 high, x 3, the page width - 6, b12 0xff981f centred both ways - with the content from y 20.
+     */
+    const val PAGE_BG = 0x3E3529
+    const val PAGE_W = 184
+    const val PAGE_H = 238
+    const val TITLE_H = 20
+
+    private fun Builder.pageBg(id: Int) = rect(id, 0, 0, PAGE_W, PAGE_H, 0, PAGE_BG, filled = true)
+
+    private fun Builder.pageTitle(id: Int, title: String = "") = t(id, 3, 0, PAGE_W - 6, TITLE_H, 0, fonts.b12, ORANGE, title, alignX = 1, alignY = 1)
 
     // ---- shared panel header: title (orange bold) left, info right, the line under it
 
@@ -629,10 +646,11 @@ object N108InterfaceImportTool {
          */
         const val COG_HOVER = FILTER + 1
         const val COUNT = COG_HOVER + 1
+        /** SUMMARY-TAB-2412: the list frame of zz_ql_bg and everything under it sit 4 px lower (title strip 16 -> 20 px). */
         const val COG_X = 136
-        const val COG_Y = 188
+        const val COG_Y = 192
         const val LIST_X = 6
-        const val LIST_Y = 22
+        const val LIST_Y = 26
         const val LIST_W = 155
         const val LIST_H = 152
         const val ROW_H = 16
@@ -644,7 +662,7 @@ object N108InterfaceImportTool {
         val b = Builder(fonts)
         b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
         b.g(QP.BG, 0, 0, 0, "zz_ql_bg")
-        b.t(QP.TITLE, 1, -1, 180, 16, 0, fonts.b12, ORANGE, "Quest List", alignX = 1, alignY = 0)
+        b.pageTitle(QP.TITLE, "Quest List")
         b.layer(QP.LIST, QP.LIST_X, QP.LIST_Y, QP.LIST_W, QP.LIST_H, 0)
         b.scrollbarFor(QP.SCROLLBAR, 162, QP.LIST_Y, QP.LIST_H, 0, QUESTS, QP.LIST)
         for (i in 0 until QP.ROWS) {
@@ -652,18 +670,18 @@ object N108InterfaceImportTool {
             b.t(base, 4, 4 + i * QP.ROW_H, 150, 16, QP.LIST, fonts.p12, WHITE, alignY = 0, hidden = true)
             b.hit(base + 1, 0, 2 + i * QP.ROW_H, QP.LIST_W, QP.ROW_H, QP.LIST, "View", hidden = true)
         }
-        for (k in 0 until 3) b.t(QP.BOTTOM_FIRST + k, 4, 184 + k * 14, 132, 16, 0, fonts.p12, ORANGE, alignY = 0)
+        for (k in 0 until 3) b.t(QP.BOTTOM_FIRST + k, 4, 188 + k * 14, 132, 16, 0, fonts.p12, ORANGE, alignY = 0)
         b.add(filterButton())
         b.add(cogHover())
         return b.done(QP.COUNT)
     }
 
-    /** The filter hit layer (136, 187, 48 x 34) with the OSRS mouse-over (script 5380 shows / hides [QP.COG_HOVER]). */
+    /** The filter hit layer (136, 191, 48 x 34) with the OSRS mouse-over (script 5380 shows / hides [QP.COG_HOVER]). */
     fun filterButton(): Comp {
         val hover = (QUESTS shl 16) or QP.COG_HOVER
         val script = QuestGuideInterfaceImportTool.HOVER_SCRIPT
         return Comp(
-            QP.FILTER, TYPE_LAYER, 136, 187, 48, 34, 0, ops = listOf("Filter"),
+            QP.FILTER, TYPE_LAYER, 136, QP.COG_Y - 1, 48, 34, 0, ops = listOf("Filter"),
             onMouseOver = listOf(script, hover, 0, hover, WHITE),
             onMouseLeave = listOf(script, hover, 1, hover, WHITE),
         )
@@ -728,7 +746,7 @@ object N108InterfaceImportTool {
         b.g(DP.BG, 0, 0, 0, "zz_dm_main")
         // Mock positions (photo 232 x 337) minus the panel's place in it (23, 62); text tops as the mock draws them. Since the
         // Sigils Info button (21-11): the Deadman Points box is 12 rows lower and starts 10 rows higher, the rest moved up 22.
-        b.t(DP.TITLE, 1, -1, 180, 16, 0, fonts.b12, ORANGE, "78 Deadman", alignX = 1, alignY = 0)
+        b.pageTitle(DP.TITLE, "78 Deadman")
         b.t(DP.DP_LABEL, 17, 24, 149, 16, 0, fonts.p12, ORANGE, "Deadman Points", alignX = 1, alignY = 0)
         b.t(DP.DP_VALUE, 17, 45, 149, 16, 0, fonts.b12, WHITE, alignX = 1, alignY = 0)
         b.t(DP.POINTS_TEXT, 28, 77, 125, 14, 0, fonts.p11, DP.BTN, "Points Info", alignX = 1, alignY = 0)
@@ -815,55 +833,123 @@ object N108InterfaceImportTool {
         return b.done(TP.COUNT)
     }
 
-    // ================================================================== 4 Drops & Collection Log
+    // ================================================================== 4 Character Summary (was Drops & Collection Log)
 
-    object LP {
-        const val CARD1 = P_FIRST
-        const val VIEWER_TITLE = CARD1 + 1
-        const val VIEWER_SUB = CARD1 + 2
-        const val VIEWER_HIT = CARD1 + 3
-        const val CARD2 = CARD1 + 4
-        const val LOG_TITLE = CARD1 + 5
-        const val LOG_SUB = CARD1 + 6
-        const val LOG_CLIP = CARD1 + 7
-        const val LOG_FILL = CARD1 + 8
-        const val LOG_HIT = CARD1 + 9
+    /**
+     * SUMMARY-TAB-2412 (owner 24-12 'onze drops en collection logg tab wordt vervangen met die van osrs', 'dat hele tab overnemen op de
+     * plek van achievments completed komt de dropviewer'; design screens/SUMMARY-TAB-ontwerp-2412-v4.png 'akkkoord'): the OSRS
+     * Character Summary tab (interface 712 account_summary_sidepanel, drawn by [proc,summary_sidepanel_draw] with create_box /
+     * create_thick / create_thick_novalue / create_thin - Joshua-F/osrs-dumps), measured against the owner's OSRS client to 1 px:
+     *  - the player's name in the title strip, the content 20 lower;
+     *  - a row of two half boxes (91 wide, the second at x 93) or one full box (184), every row 4 px under the last: Combat Level |
+     *    Total Level (40), Total XP (26), Quests Completed | Drop Viewer (52), Deadman Tasks Completed | Collections Logged (52),
+     *    Time Played (24). A box is one sprite (the OSRS pieces tabs_etched_corner 3382-3385 + settings_tabs 2835-2839 as the
+     *    client scales them; it draws 2 px past its height like OSRS);
+     *  - half box: the title p11 0xff9933 centred in (x + 5, y + 6, 82 wide), lines 10 apart; under it (off = 12 per title line) the
+     *    18 x 18 icon and the value p11 0x0dc10d as one centred group: icon x = x + 45 - (value width + 22) / 2 at y + off + 8, the
+     *    value 22 to its right at y + off + 11 (the server places both, it knows the width). Without a value (Drop Viewer) the title
+     *    is 4 lower and the icon centred at (x + 36, y + off + 15);
+     *  - full box: 'label: value' centred both ways; with an icon the group is centred: icon x = 92 - (text width + 22) / 2.
+     * Quests / Drop Viewer / Deadman Tasks / Collections are buttons: the title turns white under the mouse (OSRS).
+     */
+    object SUM {
+        const val BG = 1
+        const val NAME = 2
+        const val BOX_FIRST = 3 // per box: box sprite, title (or the full box's line), icon, value, hit
+        const val BOX_STRIDE = 5
+        const val K_BOX = 0
+        const val K_TITLE = 1
+        const val K_ICON = 2
+        const val K_VALUE = 3
+        const val K_HIT = 4
+        const val COMBAT = 0
+        const val TOTAL = 1
+        const val XP = 2
+        const val QUESTS = 3
+        const val DROPS = 4
+        const val TASKS = 5
+        const val LOG = 6
+        const val TIME = 7
+        const val BOXES = 8
+        const val COUNT = BOX_FIRST + BOXES * BOX_STRIDE
 
-        // N267 (owner 2026-10-24): "Recently viewed" is gone; "New in your log" moved up into its place.
-        const val NEW_TITLE = CARD1 + 10
-        const val SLOT_FIRST = NEW_TITLE + 1 // 5 slots: bg, item, kc
-        const val SLOT_STRIDE = 3
-        const val COUNT = SLOT_FIRST + 5 * SLOT_STRIDE
-        val SLOT_X = intArrayOf(5, 40, 75, 111, 146)
-        val SLOT_W = intArrayOf(33, 33, 34, 33, 33)
-        const val NEW_Y = 111
+        const val TITLE_COLOUR = 0xFF9933
+        const val VALUE_COLOUR = 0x0DC10D
+        const val HALF_W = 91
+        const val ICON = 18
 
-        fun slot(i: Int) = SLOT_FIRST + i * SLOT_STRIDE
+        /** Per box: x, y (page pixels), height, title lines (0 = a full-width box). */
+        val X = intArrayOf(0, 93, 0, 0, 93, 0, 93, 0)
+        val Y = intArrayOf(0, 0, 44, 74, 74, 130, 130, 186).map { it + TITLE_H }.toIntArray()
+        val H = intArrayOf(40, 40, 26, 52, 52, 52, 52, 24)
+        val LINES = intArrayOf(1, 1, 0, 2, 1, 2, 2, 0)
+        val TITLES = listOf("Combat Level:", "Total Level:", "", "Quests<br>Completed:", "Drop Viewer", "Deadman Tasks<br>Completed:", "Collections<br>Logged:", "")
+        val ICONS = listOf("sum_ic_combat", "sum_ic_total", "sum_ic_xp", "", "sum_ic_drops", "sum_ic_tasks", "sum_ic_log", "")
+        val OPS = listOf("", "", "", "Quest List", "Drop Viewer", "Deadman Tasks", "Collection Log", "")
+
+        fun id(box: Int, k: Int) = BOX_FIRST + box * BOX_STRIDE + k
+
+        /** A half box's icon x and y for a value [valueWidth] px wide (OSRS create_thick). */
+        fun iconX(box: Int, valueWidth: Int) = X[box] + 45 - (valueWidth + 22) / 2
+        fun iconY(box: Int) = Y[box] + LINES[box] * 12 + 8
+        fun valueY(box: Int) = Y[box] + LINES[box] * 12 + 11
+
+        /** The Total XP box: icon x for a line [textWidth] px wide (OSRS create_thin with an icon); the line starts 22 right of it. */
+        fun thinIconX(textWidth: Int) = PAGE_W / 2 - (textWidth + 22) / 2
+        fun thinIconY(box: Int) = Y[box] + (H[box] - ICON) / 2 + 1
     }
 
-    fun dropsLog(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
+    fun summary(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
-        b.panel("Drops & Collection Log")
-        b.g(LP.CARD1, 5, 25, 0, "dl_card1")
-        b.t(LP.VIEWER_TITLE, 47, 26, 130, 16, 0, fonts.b12, ORANGE, "Drop Viewer")
-        b.t(LP.VIEWER_SUB, 47, 41, 130, 15, 0, fonts.p11, 0xD9CCB3, "Drops & your chance")
-        b.hit(LP.VIEWER_HIT, 5, 25, 174, 38, 0, "Open")
-        b.g(LP.CARD2, 5, 66, 0, "dl_card2")
-        b.t(LP.LOG_TITLE, 47, 66, 130, 16, 0, fonts.b12, ORANGE, "Collection Log")
-        b.t(LP.LOG_SUB, 47, 81, 130, 15, 0, fonts.p11, 0xD9CCB3)
-        b.layer(LP.LOG_CLIP, 47, 101, 120, 4, 0)
-        b.g(LP.LOG_FILL, -120, 0, LP.LOG_CLIP, "grn_fill")
-        b.hit(LP.LOG_HIT, 5, 66, 174, 44, 0, "Open")
-        b.t(LP.NEW_TITLE, 6, LP.NEW_Y, 170, 17, 0, fonts.b12, ORANGE, "New in your log")
-        for (i in 0 until 5) {
-            val base = LP.slot(i)
-            val w = LP.SLOT_W[i]
-            val y = LP.NEW_Y + 17
-            b.g(base, LP.SLOT_X[i], y, 0, "dl_slot$w")
-            b.obj(base + 1, LP.SLOT_X[i] + (w - 30) / 2, y + 1, 30, 21, 0, ops = listOf("Inspect"))
-            b.t(base + 2, LP.SLOT_X[i], y + 20, w, 12, 0, fonts.p11, 0x7CE36B, alignX = 1, hidden = true)
+        b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
+        b.pageBg(SUM.BG)
+        b.pageTitle(SUM.NAME)
+        val hoverScript = QuestGuideInterfaceImportTool.HOVER_SCRIPT
+        for (box in 0 until SUM.BOXES) {
+            val x = SUM.X[box]
+            val y = SUM.Y[box]
+            val h = SUM.H[box]
+            val lines = SUM.LINES[box]
+            val full = lines == 0
+            val sprite = CharacterSummaryTabCacheTool.box(full, h)
+            b.add(Comp(SUM.id(box, SUM.K_BOX), TYPE_GRAPHIC, x, y, if (full) PAGE_W else SUM.HALF_W, h + 2, 0, graphic = sprite))
+            val title = SUM.id(box, SUM.K_TITLE)
+            val icon = SUM.ICONS[box].takeIf { it.isNotEmpty() }?.let { CharacterSummaryTabCacheTool.sprite(it) } ?: if (box == SUM.QUESTS) SpellbookTabIconCacheTool.QUESTS_JOURNAL_SPRITE else -1
+            when {
+                full && icon < 0 -> b.t(title, 0, y + 1, PAGE_W, h, 0, fonts.p11, SUM.TITLE_COLOUR, alignX = 1, alignY = 1)
+                // The server moves the icon and the line (it knows the text's width); a left-aligned line right of the icon.
+                full -> b.t(title, SUM.thinIconX(120) + 22, y + 2, PAGE_W, h, 0, fonts.p11, SUM.TITLE_COLOUR, alignX = 0, alignY = 1)
+                else -> {
+                    val novalue = box == SUM.DROPS
+                    b.t(title, x + 5, y + if (novalue) 10 else 6, 82, lines * 12, 0, fonts.p11, SUM.TITLE_COLOUR, SUM.TITLES[box], alignX = 1, alignY = 0, lineHeight = 10)
+                }
+            }
+            val iconId = SUM.id(box, SUM.K_ICON)
+            when {
+                icon < 0 -> b.layer(iconId, 0, 0, 0, 0, 0, hidden = true)
+                full -> b.add(Comp(iconId, TYPE_GRAPHIC, SUM.thinIconX(120), SUM.thinIconY(box), SUM.ICON, SUM.ICON, 0, graphic = icon))
+                box == SUM.DROPS -> b.add(Comp(iconId, TYPE_GRAPHIC, x + 45 - 9, y + lines * 12 + 15, SUM.ICON, SUM.ICON, 0, graphic = icon))
+                else -> b.add(Comp(iconId, TYPE_GRAPHIC, SUM.iconX(box, 30), SUM.iconY(box), SUM.ICON, SUM.ICON, 0, graphic = icon))
+            }
+            val value = SUM.id(box, SUM.K_VALUE)
+            if (full || box == SUM.DROPS) b.layer(value, 0, 0, 0, 0, 0, hidden = true)
+            else b.t(value, SUM.iconX(box, 30) + 22, SUM.valueY(box), 70, 12, 0, fonts.p11, SUM.VALUE_COLOUR, alignX = 0, alignY = 0)
+            val hit = SUM.id(box, SUM.K_HIT)
+            val op = SUM.OPS[box]
+            if (op.isEmpty()) {
+                b.layer(hit, 0, 0, 0, 0, 0, hidden = true)
+            } else {
+                val name = (DROPS_LOG shl 16) or title
+                b.add(
+                    Comp(
+                        hit, TYPE_LAYER, x, y, SUM.HALF_W, h + 2, 0, ops = listOf(op),
+                        onMouseOver = listOf(hoverScript, name, 0, name, WHITE),
+                        onMouseLeave = listOf(hoverScript, name, 0, name, SUM.TITLE_COLOUR),
+                    ),
+                )
+            }
         }
-        return b.done(LP.COUNT)
+        return b.done(SUM.COUNT)
     }
 
     // ================================================================== Deadman Tasks window (deadman-tasks.html)
@@ -1244,7 +1330,7 @@ object N108InterfaceImportTool {
                 TASKS to tasks(fonts),
                 INFO to info(fonts),
                 VIEWER to viewer(fonts),
-                DROPS_LOG to dropsLog(fonts),
+                DROPS_LOG to summary(fonts),
                 LOG to log(fonts),
                 TASK_WINDOW to taskWindow(fonts),
                 BRACKETS to brackets(fonts),

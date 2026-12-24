@@ -377,11 +377,46 @@ class QuestTabTests {
     }
 
     @Test
-    fun `tabs left to right as the approved design v4 - Deadman, Drops & Collection Log, Quests, Achievement Diaries`() {
+    fun `the Character Summary page follows the OSRS layout - boxes, centred groups, time played`() {
+        val n = gg.rsmod.game.tools.importer.N108InterfaceImportTool
+        val sum = gg.rsmod.game.tools.importer.N108InterfaceImportTool.SUM
+        // OSRS summary_sidepanel_draw: rows 4 px apart under the 20 px title strip, two 91 px boxes (the second at 93) or one of 184.
+        assertEquals(listOf(20, 20, 64, 94, 94, 150, 150, 206), sum.Y.toList())
+        assertEquals(listOf(0, 93, 0, 0, 93, 0, 93, 0), sum.X.toList())
+        assertEquals(listOf(40, 40, 26, 52, 52, 52, 52, 24), sum.H.toList())
+        assertTrue(sum.Y.last() + sum.H.last() + 2 <= n.PAGE_H)
+        // create_thick: icon + 4 px + value centred on x + 45; a 29 px value in the first box -> icon at 20, value at 42.
+        assertEquals(20, sum.iconX(sum.COMBAT, 29))
+        assertEquals(20 + 12 + 8, sum.iconY(sum.COMBAT))
+        assertEquals(20 + 12 + 11, sum.valueY(sum.COMBAT))
+        assertEquals(94 + 24 + 8, sum.iconY(sum.QUESTS))
+        // create_thin with an icon: the group centred on 92.
+        assertEquals(92 - (100 + 22) / 2, sum.thinIconX(100))
+        assertEquals(64 + 4 + 1, sum.thinIconY(sum.XP))
+        // The four buttons, with the Drop Viewer on the place of OSRS 'Achievements Completed'.
+        assertEquals(listOf("", "", "", "Quest List", "Drop Viewer", "Deadman Tasks", "Collection Log", ""), sum.OPS)
+        assertEquals(listOf(sum.QUESTS, sum.DROPS, sum.TASKS, sum.LOG), QuestTab.SUMMARY_BUTTONS)
+        assertEquals(3 + 8 * 5, sum.COUNT)
+        // Time Played as OSRS words it.
+        assertEquals("59 days, 8 hours", QuestTab.timePlayed((59 * 24 + 8) * 6000))
+        assertEquals("1 day, 1 hour", QuestTab.timePlayed(25 * 6000 + 50))
+        assertEquals("8 hours, 12 mins", QuestTab.timePlayed(8 * 6000 + 12 * 100))
+        assertEquals("0 hours, 0 mins", QuestTab.timePlayed(0))
+        // Every page of the tab: the same 20 px title strip and background, the Quest List frame 4 px lower than before.
+        assertEquals(20, n.TITLE_H)
+        assertEquals(listOf(184, 238), listOf(n.PAGE_W, n.PAGE_H))
+        assertEquals(26, gg.rsmod.game.tools.importer.N108InterfaceImportTool.QP.LIST_Y)
+        assertEquals(192, gg.rsmod.game.tools.importer.N108InterfaceImportTool.QP.COG_Y)
+        listOf("zz_ql_bg", "zz_dm_main", "zz_dm_points").forEach { assertEquals(listOf(184, 238), n.size(it).toList(), it) }
+    }
+
+    @Test
+    fun `tabs left to right as the approved design v4 - Deadman, Character Summary, Quests, Achievement Diaries`() {
         assertEquals(listOf("DEADMAN", "DROPS", "QUESTS", "DIARY"), QuestTab.Tab.values().map { it.name })
-        assertEquals(listOf("Deadman", "Drops & Collection Log", "Quests", "Achievement Diaries"), gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q.TOOLTIPS)
-        // DMM-TAB-BENDE-1812: skull (OSRS 4815) and book 18x18, Quests OSRS 835, Diaries OSRS 836.
-        assertEquals(listOf(18206, 18207, 18201, 18202), gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q.ICONS)
+        // SUMMARY-TAB-2412 (owner 24-12): the Drops & Collection Log tab is the OSRS Character Summary tab (OSRS icon 2276 -> 18410).
+        assertEquals(listOf("Deadman", "Character Summary", "Quests", "Achievement Diaries"), gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q.TOOLTIPS)
+        // DMM-TAB-BENDE-1812: skull (OSRS 4815) 18x18, Quests OSRS 835, Diaries OSRS 836.
+        assertEquals(listOf(18206, 18410, 18201, 18202), gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q.ICONS)
         // The plugin keeps its own copy of the diary panel numbers (fastpatch-safe); they must equal the import tool's.
         val dy = gg.rsmod.game.tools.importer.N108InterfaceImportTool.DY
         val ui = gg.rsmod.plugins.content.diaries.DiaryUi.DY
