@@ -313,6 +313,30 @@ object PlayerHouse {
 
     fun hasGardenTheme(player: Player): Boolean = player.attr[GARDEN_THEME_ATTR] != false
 
+    /**
+     * SPELER-20261224-31 (owner 24-12: 'build theme space heeft maar 1 theme laat alle themes gratis zijn en importeer alle themes
+     * garden osrs'): the three OSRS Superior garden themes (Wiki: Zen 65, Otherworldly 75, Volcanic 85). The Zen and Volcanic locs
+     * are the ones the built Superior garden already uses ([PohFurnitureData] SG_ZEN_ / SG_VOLCANIC_ rows, CONSTRUCTION-99 C6);
+     * [edges] is the piece for each of the seven edging spaces 62932-62938, in that order (the data's EDGE1-EDGE7).
+     */
+    enum class GardenTheme(val theme: Int, val display: String, val level: Int, val edges: List<Int>) {
+        ZEN(71339, "Zen theme", 65, listOf(71338, 71337, 71336, 71334, 71334, 71334, 71335)),
+        OTHERWORLDLY(OTHERWORLDLY_THEME, "Otherworldly theme", 75, listOf(62943, 62942, 62941, 62939, 62939, 62939, 62940)),
+        VOLCANIC(71347, "Volcanic theme", 85, listOf(71346, 71345, 71344, 71340, 71341, 71342, 71343)),
+        ;
+
+        /** The piece of this theme on the edging space [space] (62932-62938). */
+        fun edge(space: Int): Int = edges[space - EDGE_SPACE_FIRST]
+    }
+
+    const val EDGE_SPACE_FIRST = 62932
+
+    /** Which theme is built ([GardenTheme] name, persisted); an account that never chose has the Otherworldly theme (A23). */
+    val GARDEN_THEME_KIND_ATTR = AttributeKey<String>(persistenceKey = "poh_garden_theme_kind")
+
+    fun gardenThemeOf(player: Player): GardenTheme =
+        GardenTheme.values().firstOrNull { it.name == player.attr[GARDEN_THEME_KIND_ATTR] } ?: GardenTheme.OTHERWORLDLY
+
     /** One theme-edging space of the OSRS Superior Garden (OSRS 2499 region 7534 chunk 5,0, plane 0), in garden-local coordinates. */
     data class ThemeEdge(val space: Int, val x: Int, val z: Int, val rot: Int)
 
@@ -579,7 +603,7 @@ object PlayerHouse {
         get() = SPOT_REPLACEMENTS.values.toSet() + setOf(ARMOUR_STAND, JEWELLERY_BOX, GLORY, OBELISK, PORTAL, SPIRITUAL_FAIRY_TREE, POOL, OCCULT_ALTAR) +
             Style.values().flatMap { listOf(it.wall, it.stainedGlass) } +
             setOf(TABLE_SPACE, BELL_PULL, THEME_SPACE, OTHERWORLDLY_THEME) + PohBuild.DINING_TABLES.map { it.obj } +
-            THEME_EDGES.map { it.space } + OTHERWORLDLY_EDGES.values
+            THEME_EDGES.map { it.space } + OTHERWORLDLY_EDGES.values + GardenTheme.values().flatMap { listOf(it.theme) + it.edges }
 
     val DUMMY_HEAL_TIMER = TimerKey()
     const val DUMMY_HEAL_TICKS = 5
@@ -831,7 +855,7 @@ object PlayerHouse {
             }.filter { obj ->
                 val name = nameOf(obj.id)
                 // A built room's furniture spots are [PohRooms.furnish]'s; only its doorways are joined here.
-                if ((obj.tile.chunkCoords to obj.tile.height) in builtCells) name == "door hotspot" else name.endsWith(" space") || name == "door hotspot"
+                if ((obj.tile.chunkCoords to obj.tile.height) in builtCells) name == "door hotspot" else isSpaceName(name) || name == "door hotspot" || obj.id == PohRooms.WINDOW_SPACE
             }
         val doorTiles = spots.filter { nameOf(it.id) == "door hotspot" }.map { it.tile }.toSet()
         spots.forEach { obj ->
@@ -859,6 +883,13 @@ object PlayerHouse {
                     if (!connects && !(buildable && buildMode) && !isGarden && obj.tile.chunkCoords !in dungeon) {
                         world.spawn(DynamicObject(style.wall, 0, obj.rot, obj.tile))
                     }
+                }
+                // SPELER-20261224-29 (owner 24-12: 'witte deuren ... met building mode off'): every style's rooms hold the placeholder
+                // "Window" 13830 beside their doorways (116 per style) - a pale frame with a hole. The fixed rooms left it standing; it
+                // becomes the style's plain window, as in the built rooms ([PohRooms.furnish], 2009scape HousingStyle window).
+                obj.id == PohRooms.WINDOW_SPACE -> {
+                    world.remove(obj)
+                    world.spawn(DynamicObject(PohRooms.windowOf(style), obj.type, obj.rot, obj.tile))
                 }
                 obj.id == TABLE_SPACE -> {
                     val table = diningTableOf(player)
@@ -891,6 +922,16 @@ object PlayerHouse {
             }
         }
     }
+
+    /**
+     * A build-mode spot by its (lower-case) name: "... space", and the garden's numbered ones - "Big Plant space 1/2", "Small Plant
+     * space 1/2". SPELER-20261224-29/-30 (owner 24-12: 'witte bladeren met building mode off', 'build small plant space 1 nothing
+     * interesting happens'): the numbered names did not end in " space", so the fixed garden kept those four ghosts in every mode
+     * with a Build that leads nowhere - the fixed garden builds only its theme (owner 2026-09-29: the plant spots stay empty).
+     */
+    internal fun isSpaceName(name: String): Boolean = SPACE_NAME.matches(name)
+
+    private val SPACE_NAME = Regex(".* space( \\d+)?")
 
     /** Everything in the chapel that has no build hotspot of its own. */
     private fun furnishChapel(room: RoomFrame) {
@@ -952,20 +993,21 @@ object PlayerHouse {
     }
 
     /**
-     * The theme space as the player's choices make it: the Otherworldly theme and its edging when built, otherwise (building
-     * mode) the theme space and its edging spaces. Spawning over the same tiles replaces what stood there (one loc per layer).
+     * The theme space as the player's choices make it: the chosen theme ([gardenThemeOf]) and its edging when built, otherwise
+     * (building mode) the theme space and its edging spaces. Spawning over the same tiles replaces what stood there (one loc per layer).
      */
     fun spawnTheme(
         player: Player,
         room: RoomFrame,
     ) {
         val built = hasGardenTheme(player)
-        room.spawn(if (built) OTHERWORLDLY_THEME else THEME_SPACE, 10, 0, 6, 6)
+        val theme = gardenThemeOf(player)
+        room.spawn(if (built) theme.theme else THEME_SPACE, 10, 0, 6, 6)
         THEME_EDGES.forEach { edge ->
             // A marker tile keeps its minimap icon (one ground decoration per tile); the edging under the obelisk and the
             // exit portal is hidden by them anyway.
             if (edge.x to edge.z in MARKER_TILES) return@forEach
-            room.spawn(if (built) OTHERWORLDLY_EDGES.getValue(edge.space) else edge.space, 22, edge.rot, edge.x, edge.z)
+            room.spawn(if (built) theme.edge(edge.space) else edge.space, 22, edge.rot, edge.x, edge.z)
         }
     }
 

@@ -48,8 +48,7 @@ class PohObjectRouteTests {
             PlayerHouse.TABLE_SPACE to mapOf("build" to "poh_build.plugin.kts"),
             PlayerHouse.BELL_PULL to mapOf("ring" to "poh_build.plugin.kts", "remove" to "poh_build.plugin.kts"),
             PlayerHouse.THEME_SPACE to mapOf("build" to "poh_build.plugin.kts"),
-            PlayerHouse.OTHERWORLDLY_THEME to mapOf("remove" to "poh_build.plugin.kts"),
-        ) + PlayerHouse.OCCULT_ALTAR_VARIANTS.associateWith { OCCULT } +
+        ) + PlayerHouse.GardenTheme.values().associate { it.theme to mapOf("remove" to "poh_build.plugin.kts") } + PlayerHouse.OCCULT_ALTAR_VARIANTS.associateWith { OCCULT } +
             PohBuild.DINING_TABLES.associate { it.obj to mapOf("remove" to "poh_build.plugin.kts") }
 
     /** The Altar of the Occult variants: Venerate and the two other spellbooks. */

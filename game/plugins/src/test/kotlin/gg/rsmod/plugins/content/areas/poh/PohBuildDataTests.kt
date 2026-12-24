@@ -28,10 +28,34 @@ class PohBuildDataTests {
     }
 
     @Test
-    fun `the otherworldly theme is OSRS level 75 and 316 xp`() {
+    fun `the three OSRS garden themes are free at their OSRS level`() {
+        // SPELER-20261224-31 (owner 24-12): Zen 65, Otherworldly 75, Volcanic 85 (OSRS Wiki), no materials, no tools, no experience.
+        assertEquals(listOf("Zen theme" to 65, "Otherworldly theme" to 75, "Volcanic theme" to 85), PohBuild.THEMES.map { it.name to it.level })
         assertEquals(75, PohBuild.OTHERWORLDLY.level)
-        assertEquals(316.0, PohBuild.OTHERWORLDLY.xp)
-        assertTrue(PohBuild.OTHERWORLDLY.plant)
+        assertTrue(PohBuild.THEMES.all { it.materials.isEmpty() && it.xp == 0.0 && !it.plant && !it.needsTools })
+        // Each theme has a piece for every edging space, and the Otherworldly ones are the geometry-matched A23 pieces.
+        PlayerHouse.GardenTheme.values().forEach { theme ->
+            assertEquals(7, theme.edges.size)
+            assertTrue(PlayerHouse.THEME_EDGES.all { theme.edge(it.space) > 0 })
+            assertTrue(theme.theme in PlayerHouse.PLACED_OBJECTS && PlayerHouse.PLACED_OBJECTS.containsAll(theme.edges))
+        }
+        PlayerHouse.OTHERWORLDLY_EDGES.forEach { (space, piece) -> assertEquals(piece, PlayerHouse.GardenTheme.OTHERWORLDLY.edge(space)) }
+        // The data rows the built Superior garden uses are the same locs (PohFurnitureData SG_<THEME>_EDGE1..7).
+        PlayerHouse.GardenTheme.values().forEach { theme ->
+            assertEquals(theme.theme, PohFurniture.DECOS.getValue("SG_${theme.name}_THEME").objs.first())
+            (1..7).forEach { i -> assertEquals(theme.edges[i - 1], PohFurniture.DECOS.getValue("SG_${theme.name}_EDGE$i").objs.first()) }
+        }
+    }
+
+    @Test
+    fun `numbered plant spaces are build spots too`() {
+        // SPELER-20261224-29/-30: "Small Plant space 1" did not end in " space" and stayed in the fixed garden in every mode.
+        listOf("small plant space 1", "big plant space 2", "tree space", "centrepiece space").forEach { assertTrue(PlayerHouse.isSpaceName(it), it) }
+        listOf("door hotspot", "spacesuit", "space rock 1b").forEach { assertTrue(!PlayerHouse.isSpaceName(it), it) }
+        // The fixed rooms' placeholder "Window" 13830 (the 'witte deuren') becomes the style's window like in the built rooms.
+        val source = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/areas/poh/PlayerHouse.kt").readText()
+        val furnish = source.substringAfter("private fun furnishRooms(").substringBefore("private fun furnishChapel(")
+        assertTrue("obj.id == PohRooms.WINDOW_SPACE ->" in furnish && "PohRooms.windowOf(style)" in furnish)
     }
 
     @Test
