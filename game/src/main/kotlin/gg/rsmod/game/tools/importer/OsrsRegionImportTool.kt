@@ -526,6 +526,11 @@ object OsrsRegionImportTool {
             // Ungael: rev 667 holds only an empty sea square there (96 bytes); sea 534-546 = our sea 111, the grey rock 0 = our grey stone 3. 32000 = Vorkath's acid pool.
             "boss-vorkath" to Batch(listOf(9023), listOf(32000), "Ungael (Vorkath)", replaceSquares = setOf(9023), clearTileFlags = 0x8,
                 dropHiddenOverlays = true, overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
+            // Second pass (24-12 rb check: black patches in the arena's snow): OSRS underlays 15/57 had landed on bare local underlays
+            // next to the textured 45; all Ungael underlays go onto textured snow/rock underlays (the Necropolis lesson).
+            "boss-vorkath-floor" to Batch(listOf(9023), emptyList(), "Ungael on textured snow underlays", clearTileFlags = 0x8,
+                dropHiddenOverlays = true, retileTargets = true, underlayCandidates = setOf(8, 45, 57, 110),
+                overlayOverrides = listOf(534, 537, 540, 543, 546).associateWith { 111 } + mapOf(0 to 3)),
             // Cerberus' Lair: 23105 = the fire wall, 26567-26569 = its cave entrances in the Taverley dungeon.
             "boss-cerberus" to Batch(listOf(4883, 5139, 5140, 5395), listOf(23105, 26567, 26568, 26569), "Cerberus' Lair", clearTileFlags = 0x8,
                 dropHiddenOverlays = true, overlayOverrides = mapOf(36 to 51, 18 to 18, 127 to 128)),

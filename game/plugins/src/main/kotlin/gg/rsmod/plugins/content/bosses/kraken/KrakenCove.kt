@@ -34,6 +34,8 @@ object KrakenCove {
     private const val SOUND_CRAWL = 2495
 
     private val SURFACE = Tile(2278, 3610)
+    /** South-west tile of the 3x2 cave entrance on the surface. */
+    val MOUTH = Tile(2277, 3611)
     private val CAVE = Tile(2276, 9988)
     private val POOL = Tile(2280, 10022)
     private val OUTSIDE_POOL = Tile(2280, 10016)

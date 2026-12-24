@@ -25,6 +25,7 @@ object CerberusLair {
     class Cave(val name: String, val winch: Tile, val outside: Tile, val entry: Tile, val home: Tile) {
         val flames = (-1..1).map { entry.transform(it, 16) }
         fun contains(tile: Tile) = tile.height == 0 && tile.x in entry.x - 16..entry.x + 16 && tile.z in entry.z - 1..entry.z + 44
+        fun pastFlames(tile: Tile) = contains(tile) && tile.z > entry.z + 16
     }
 
     val WEST = Cave("western", winch = Tile(1291, 1254), outside = Tile(1292, 1253), entry = Tile(1240, 1226), home = Tile(1238, 1250))
@@ -57,7 +58,9 @@ object CerberusLair {
     fun open() {
         for (cave in CAVES) {
             val arena = BossArena("cerberus", cave.entry.x / 8 * 8, cave.entry.z / 8 * 8, 1, 1, exit = cave.outside)
-            val room = BossRoom(arena, cave::contains, listOf(CerberusFight.NPC_SITTING to cave.home), settle = CerberusFight.ANIM_SIT) { player, room ->
+            val room = BossRoom(arena, cave::contains, listOf(CerberusFight.NPC_SITTING to cave.home), settle = CerberusFight.ANIM_SIT,
+                // OSRS: she sits until someone walks past the line of the fire wall; the passage before it is safe.
+                starts = cave::pastFlames) { player, room ->
                 CerberusFight(player, room, cave)
             }
             rooms[cave] = room

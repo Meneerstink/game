@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.bosses.cerberus
 
 import gg.rsmod.game.model.collision.Landing
+import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.bosses.BossFights
 import gg.rsmod.plugins.content.bosses.BossIds
@@ -73,6 +74,10 @@ if (CerberusFight.ready()) {
     CerberusLair.open()
     BossIds.npc(CerberusLair.NPC_KEY_MASTER)?.let { spawn_npc(npc = it, x = CerberusLair.KEY_MASTER_TILE.x, z = CerberusLair.KEY_MASTER_TILE.z) }
     CerberusLair.LOCS_TAVERLEY.forEach { (osrs, at) -> BossIds.loc(osrs)?.let { spawn_obj(obj = it, x = at.x, z = at.z) } }
+    // OSRS has no wall on the three cave tiles; the rev 667 wall pieces there blocked the way in ("I can't reach that!").
+    on_world_init {
+        CerberusLair.LOCS_TAVERLEY.values.forEach { at -> world.getObject(at, ObjectType.LENGTHWISE_WALL)?.let { world.remove(it) } }
+    }
 }
 
 BossIds.npc(CerberusLair.NPC_KEY_MASTER)?.let {

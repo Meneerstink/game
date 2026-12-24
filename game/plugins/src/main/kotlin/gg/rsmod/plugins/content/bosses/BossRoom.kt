@@ -16,6 +16,8 @@ class BossRoom(
     private val resting: List<Pair<Int, Tile>>,
     /** The sequence the resting form plays when the last player has left. */
     private val settle: Int? = null,
+    /** Where a player must stand to start the fight (default: anywhere inside). */
+    private val starts: (Tile) -> Boolean = { true },
     private val create: (Player, BossRoom) -> BossFight,
 ) {
     var fight: BossFight? = null
@@ -48,7 +50,7 @@ class BossRoom(
             if (tick >= restAt) rest(world)
             return
         }
-        val first = inside.firstOrNull() ?: return
+        val first = inside.firstOrNull { starts(it.tile) } ?: return
         clearWaiting(world)
         fight = create(first, this)
     }

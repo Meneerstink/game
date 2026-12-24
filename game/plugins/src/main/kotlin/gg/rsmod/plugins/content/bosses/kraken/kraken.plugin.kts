@@ -148,6 +148,8 @@ if (KrakenFight.ready()) {
     set_multi_combat_region(KrakenCove.REGION)
     KrakenCove.WATERFIENDS.forEach { (x, z) -> spawn_npc(npc = Npcs.WATERFIEND, x = x, z = z, walkRadius = 4) }
     BossIds.npc(LieveMcCracken.NPC)?.let { spawn_npc(npc = it, x = LieveMcCracken.TILE.x, z = LieveMcCracken.TILE.z) }
+    // The mouth of the cove on the surface (OSRS square 9016: loc 30177 at 2277,3611); our rev 667 coast has bare ground there.
+    BossIds.loc(KrakenCove.LOC_CAVE_IN)?.let { spawn_obj(obj = it, x = KrakenCove.MOUTH.x, z = KrakenCove.MOUTH.z) }
 }
 
 BossIds.npc(LieveMcCracken.NPC)?.let { lieve ->
