@@ -69,6 +69,11 @@ object CollectionLogPages {
             "nex" to listOf("Nexling", "Ancient hilt", "Nihil horn", "Zaryte vambraces", "Zaryte crossbow", "Torva full helm", "Torva platebody", "Torva platelegs", "Pernix cowl", "Pernix body", "Pernix chaps", "Virtus mask", "Virtus robe top", "Virtus robe bottom", "Nihil shard"),
             "dagannoth kings" to listOf("Pet dagannoth prime", "Pet dagannoth supreme", "Pet dagannoth rex", "Berserker ring", "Archers' ring", "Seers' ring", "Warrior ring", "Dragon hatchet", "Seercull", "Mud battlestaff"),
             "tztok-jad" to listOf("Tzrek-jad", "Fire cape"),
+            // DONOR-2312-BAZEN-KLEIN: OSRS Wiki Collection log "Zulrah" (10 items).
+            "zulrah" to listOf("Pet snakeling", "Tanzanite mutagen", "Magma mutagen", "Jar of swamp", "Magic fang", "Serpentine visage", "Tanzanite fang", "Zul-andra teleport", "Uncut onyx", "Zulrah's scales"),
+            "vorkath" to listOf("Vorki", "Vorkath's head", "Draconic visage", "Skeletal visage", "Jar of decay", "Dragonbone necklace"),
+            "cerberus" to listOf("Hellpuppy", "Eternal crystal", "Pegasian crystal", "Primordial crystal", "Jar of souls", "Smouldering stone", "Key master teleport"),
+            "kraken" to listOf("Pet kraken", "Kraken tentacle", "Trident of the seas (full)", "Jar of dirt"),
         )
 
     /** The Pest Control page's key: the source key [PestControlRewards] records its rewards with. */

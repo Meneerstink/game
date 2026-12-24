@@ -315,6 +315,7 @@ object PohFurnitureUse {
         bone: Int,
     ) {
         val data = BoneData.boneDefinitions[bone] ?: return
+        if (!BoneData.canUse(player, bone, "offer")) return
         val base = altarBase(altar.id)
         val bonus = ALTAR_BONUS[ALTAR_BASES.indexOf(base)] + 0.5 * (altar.id - base)
         if (!player.inventory.remove(bone).hasSucceeded()) return

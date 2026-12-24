@@ -51,6 +51,7 @@ fun resolveDeath(victim: Player) {
     val world = victim.world
     // OSRS Item Retrieval Service: another unsafe death permanently loses the old deathbank.
     gg.rsmod.plugins.content.areas.watson.MimicRecovery.clear(victim)
+    gg.rsmod.plugins.content.bosses.BossRetrieval.clear(victim)
     gg.rsmod.plugins.content.areas.watson.MimicEncounter.settleDeath(victim)
     // DamageMap normally contains the player (including familiar damage credited to its owner).
     // If an NPC/environmental hit lands after a live PvP hit, use the shared aggressor window so
