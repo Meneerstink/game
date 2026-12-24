@@ -22,6 +22,7 @@ arabian:
   areas:
     - region: 13106
     - region: 13617
+    - region: 13361
 arabian_2:
   index: 5
   areas:
@@ -34,6 +35,7 @@ arabique:
   index: 7
   areas:
     - region: 11161
+    - region: 11417
 army_of_darkness:
   index: 8
   areas:
@@ -85,6 +87,7 @@ background:
     - region: 11060
     - x: [ 1952, 1952, 1984, 1984 ]
       y: [ 4992, 5024, 5024, 4992 ]
+    - region: 11316
 ballad_of_enchantment:
   index: 19
   areas:
@@ -110,6 +113,7 @@ camelot:
   index: 24
   areas:
     - region: 11062
+    - region: 11063
 cave_background:
   index: 25
   areas:
@@ -124,6 +128,7 @@ chain_of_command:
   index: 27
   areas:
     - region: 10648
+    - region: 10650
 crystal_cave:
   index: 28
   areas:
@@ -155,6 +160,7 @@ doorways:
   index: 34
   areas:
     - region: 13110
+    - region: 9262
 dream:
   index: 35
   areas:
@@ -219,8 +225,11 @@ flute_salad:
 forever:
   index: 48
   areas:
+    - region: 7067
     - region: 12342
     - region: 12442
+    - region: 12443
+    - region: 12444
 gaol:
   index: 49
   areas:
@@ -249,6 +258,7 @@ gnome_village_2:
   index: 54
   areas:
     - region: 9269
+    - region: 9525
 goblin_village:
   index: 55
   areas:
@@ -282,6 +292,8 @@ iban:
   areas:
     - region: 8519
       plane: 1
+    - region: 8520
+    - region: 8521
 in_the_manor:
   index: 62
   areas:
@@ -294,6 +306,7 @@ intrepregion:
   index: 64
   areas:
     - region: 9369
+    - region: 9370
 jolly-r:
   index: 65
   areas:
@@ -441,6 +454,7 @@ reggae:
   index: 96
   areas:
     - region: 11565
+    - region: 11822
 reggae_2:
   index: 97
   areas:
@@ -449,6 +463,7 @@ riverside:
   index: 98
   areas:
     - region: 8495
+    - region: 8496
 royale:
   index: 99
   areas:
@@ -470,6 +485,7 @@ scape_cave:
     - region: 12436
     - region: 12698
     - region: 6298
+    - region: 12954
 scape_sad:
   index: 104
   areas:
@@ -494,6 +510,7 @@ serenade:
   index: 108
   areas:
     - region: 9521
+    - region: 9777
 serene:
   index: 109
   areas:
@@ -555,6 +572,7 @@ the_enclave:
   areas:
     - region: 12344
     - region: 12600
+    - region: 12700
 the_desert:
   index: 120
   areas:
@@ -564,6 +582,7 @@ the_shadow:
   index: 121
   areas:
     - region: 11314
+    - region: 11315
 the_tower:
   index: 122
   areas:
@@ -584,10 +603,12 @@ trawler_minor:
   index: 125
   areas:
     - region: 7755
+    - region: 8011
 tree_spirits:
   index: 126
   areas:
     - region: 9268
+    - region: 9524
 tribal_background:
   index: 127
   areas:
@@ -624,6 +645,7 @@ underground_pass:
   index: 134
   areas:
     - region: 9621
+    - region: 9622
 upcoming:
   index: 135
   areas:
@@ -664,6 +686,54 @@ wilderness:
   areas:
     - region: 11832
     - region: 12346
+    - region: 11836
+    - region: 11838
+    - region: 11839
+    - region: 11840
+    - region: 11841
+    - region: 12094
+    - region: 12095
+    - region: 12096
+    - region: 12097
+    - region: 12347
+    - region: 12348
+    - region: 12350
+    - region: 12351
+    - region: 12352
+    - region: 12353
+    - region: 12606
+    - region: 12607
+    - region: 12608
+    - region: 12609
+    - region: 12859
+    - region: 12860
+    - region: 12862
+    - region: 12863
+    - region: 12864
+    - region: 12865
+    - region: 13112
+    - region: 13118
+    - region: 13119
+    - region: 13120
+    - region: 13121
+    - region: 13369
+    - region: 13370
+    - region: 13371
+    - region: 13374
+    - region: 13375
+    - region: 13376
+    - region: 13624
+    - region: 13627
+    - region: 13628
+    - region: 13629
+    - region: 13630
+    - region: 13631
+    - region: 13632
+    - region: 13880
+    - region: 13883
+    - region: 14136
+    - region: 14137
+    - region: 14138
 wilderness_2:
   index: 143
   areas:
@@ -930,10 +1000,12 @@ meridian:
   index: 205
   areas:
     - region: 8497
+    - region: 8753
 woodland:
   index: 206
   areas:
     - region: 8498
+    - region: 8754
 overpass:
   index: 207
   areas:
@@ -946,15 +1018,20 @@ sojourn:
   index: 209
   areas:
     - region: 11321
+    - region: 11577
 crystal_castle:
   index: 210
   areas:
     - region: 8499
+    - region: 8755
+    - region: 9011
+    - region: 9012
 marzipan:
   index: 211
   areas:
     - region: 11166
     - region: 11421
+    - region: 11167
 insect_queen:
   index: 212
   areas:
@@ -978,6 +1055,8 @@ bone_dry:
   index: 216
   areas:
     - region: 12946
+    - region: 12690
+    - region: 13202
 competition:
   index: 217
   areas:
@@ -988,6 +1067,7 @@ spooky_2:
     - region: 13718
     - region: 8593
     - region: 7827
+    - region: 13974
 everywhere:
   index: 219
   areas:
@@ -1006,6 +1086,7 @@ well_of_voyage:
     - region: 8009
       plane: 1
     - region: 9365
+    - region: 9366
 haunted_mine:
   index: 222
   areas:
@@ -1057,6 +1138,7 @@ saga:
   index: 232
   areas:
     - region: 10296
+    - region: 10552
 borderland:
   index: 233
   areas:
@@ -1065,10 +1147,13 @@ stranded:
   index: 234
   areas:
     - region: 11322
+    - region: 11578
+    - region: 11583
 legend:
   index: 235
   areas:
     - region: 10808
+    - region: 11064
 frostbite:
   index: 236
   areas:
@@ -1086,6 +1171,7 @@ monkey_madness:
   areas:
     - region: 11051
     - region: 8276
+    - region: 11050
 anywhere:
   index: 240
   areas:
@@ -1107,6 +1193,7 @@ suspicious:
   index: 244
   areas:
     - region: 10311
+    - region: 10567
 showdown:
   index: 245
   areas:
@@ -1115,6 +1202,7 @@ find_my_way:
   index: 246
   areas:
     - region: 10894
+    - region: 11150
 castle_wars:
   index: 247
   areas:
@@ -1211,6 +1299,7 @@ masquerade:
   index: 268
   areas:
     - region: 10907
+    - region: 10908
 the_slayer:
   index: 269
   areas:
@@ -1274,6 +1363,8 @@ sarcophagus:
     - region: 11085
       plane: 1
     - region: 12945
+    - region: 11341
+    - region: 11597
 down_below:
   index: 284
   areas:
@@ -1286,6 +1377,9 @@ karamja_jam:
   index: 286
   areas:
     - region: 10899
+    - region: 10643
+    - region: 10645
+    - region: 10900
 pathways:
   index: 287
   areas:
@@ -1302,10 +1396,12 @@ in_between:
   index: 290
   areas:
     - region: 10061
+    - region: 10317
 claustrophobia:
   index: 291
   areas:
     - region: 9293
+    - region: 9549
 far_away:
   index: 292
   areas:
@@ -1314,6 +1410,7 @@ fight_or_flight:
   index: 293
   areas:
     - region: 7752
+    - region: 8008
 temple_of_light:
   index: 294
   areas:
@@ -1375,15 +1472,18 @@ path_of_peril:
   index: 307
   areas:
     - region: 10575
+    - region: 10831
 wayward:
   index: 308
   areas:
     - region: 9874
       plane: 2
+    - region: 9875
 tale_of_keldagrim:
   index: 309
   areas:
     - region: 11678
+    - region: 11679
 land_of_the_dwarves:
   index: 310
   areas:
@@ -1398,6 +1498,7 @@ romper_chomper:
   index: 312
   areas:
     - region: 9263
+    - region: 9519
 the_rogues_den:
   index: 313
   areas:
@@ -1475,6 +1576,7 @@ the_desolate_isle:
   index: 330
   areas:
     - region: 10042
+    - region: 9023
 spirits_of_the_elregion:
   index: 331
   areas:
@@ -1496,6 +1598,7 @@ in_the_pits:
   areas:
     - x: [ 2432, 2432, 2434, 2436, 2437, 2439, 2447, 2448, 2449, 2450, 2452, 2453, 2455, 2457, 2458, 2459, 2460, 2461, 2465, 2465, 2472, 2473, 2474, 2475, 2476, 2478, 2487, 2489, 2493, 2494, 2494, 2495, 2495, 2494, 2494, 2492, 2492, 2493, 2493, 2494, 2494, 2493, 2493, 2492, 2492 ]
       y: [ 5184, 5123, 5123, 5121, 5121, 5123, 5123, 5122, 5122, 5121, 5121, 5122, 5122, 5120, 5120, 5121, 5121, 5122, 5122, 5132, 5139, 5139, 5138, 5138, 5139, 5139, 5148, 5148, 5152, 5153, 5156, 5157, 5158, 5159, 5162, 5164, 5171, 5172, 5173, 5174, 5175, 5176, 5179, 5180, 5184 ]
+    - region: 11669
 frogland:
   index: 336
   areas:
@@ -1600,6 +1703,8 @@ subterranea:
   areas:
     - region: 10142
     - region: 6552
+    - region: 9113
+    - region: 9114
 dagannoth_dawn:
   index: 365
   areas:
@@ -1631,6 +1736,8 @@ in_the_brine:
   index: 370
   areas:
     - region: 14638
+    - region: 14639
+    - region: 14895
 diangos_little_helpers:
   index: 371
   areas:
@@ -1691,10 +1798,14 @@ home_sweet_home:
     - region: 7257
     # N15: the house template region our house instances are copied from (PlayerHouse.build: 1856,5056).
     - region: 7503
+    - region: 7513
 joy_of_the_hunt:
   index: 386
   areas:
     - region: 9015
+    - region: 9016
+    - region: 9271
+    - region: 9272
 dogs_of_war:
   index: 387
   areas:
@@ -1727,6 +1838,7 @@ the_mad_mole:
   index: 393
   areas:
     - region: 6992
+    - region: 6993
 davy_jones_locker:
   index: 394
   areas:
@@ -1758,6 +1870,7 @@ pest_control:
   areas:
     - region: 10536
     - region: 6486
+    - region: 6743
 tomb_raider:
   index: 402
   areas:
@@ -1819,6 +1932,7 @@ back_to_life:
   index: 414
   areas:
     - region: 13099
+    - region: 11088
 labyrinth:
   index: 415
   areas:
@@ -1848,10 +1962,12 @@ the_lunar_isle:
   index: 420
   areas:
     - region: 8252
+    - region: 8253
 isle_of_everywhere:
   index: 421
   areas:
     - region: 8508
+    - region: 8509
 way_of_the_enchanter:
   index: 422
   areas:
@@ -1943,6 +2059,7 @@ island_of_the_trolls:
   index: 441
   areas:
     - region: 9276
+    - region: 9532
 pirates_of_penance:
   index: 442
   areas:
@@ -1996,6 +2113,7 @@ dorgeshuun_city:
   index: 453
   areas:
     - region: 10834
+    - region: 10835
 dorgeshuun_deep:
   index: 454
   areas:
@@ -2038,6 +2156,7 @@ have_an_ice_day:
   index: 466
   areas:
     - region: 10558
+    - region: 10559
 zombiism:
   index: 467
   areas:
@@ -2062,6 +2181,7 @@ undead_dungeon:
   index: 471
   areas:
     - region: 12615
+    - region: 12616
 slice_of_station:
   index: 472
   areas:
@@ -2071,6 +2191,7 @@ barb_wire:
   areas:
     - region: 6220
     - region: 6994
+    - region: 6995
 impetuous:
   index: 474
   areas:
@@ -2173,6 +2294,7 @@ armageddon:
     - x: [ 2848, 2856, 2856, 2904, 2904, 2912, 2911, 2904, 2904, 2856, 2856, 2848 ]
       y: [ 5336, 5336, 5344, 5344, 5336, 5336, 5288, 5288, 5280, 5280, 5288, 5288 ]
       plane: 2
+    - region: 12190
 storeroom_shuffle:
   index: 495
   areas:
@@ -2189,6 +2311,7 @@ waste_defaced:
       plane: 1
     - region: 8002
       plane: 1
+    - region: 5955
 knightmare:
   index: 498
   areas:
@@ -2209,6 +2332,7 @@ altar_ego:
   index: 501
   areas:
     - region: 13131
+    - region: 12119
 animal_apogee:
   index: 504
   areas:
@@ -2228,6 +2352,7 @@ dusk_in_yubiusk:
   areas:
     - region: 8770
       plane: 1
+    - region: 14148
 grimly_fiendish:
   index: 509
   areas:
@@ -2290,6 +2415,8 @@ bloodbath:
   areas:
     - region: 9804
       plane: 1
+    - region: 14899
+    - region: 14900
 the_route_of_all_evil:
   index: 585
   areas:
@@ -2313,6 +2440,7 @@ the_terrible_tunnels:
   areas:
     - x: [ 3614, 3614, 3631, 3631, 3603 ]
       y: [ 9727, 9679, 9679, 9673, 9673 ]
+    - region: 14232
 the_terrible_caverns:
   index: 590
   areas:
@@ -2382,6 +2510,9 @@ the_ruins_of_camdozaal:
   index: 609
   areas:
     - region: 12186
+    - region: 11610
+    - region: 11866
+    - region: 12122
 slain_to_waste:
   index: 612
   areas:
@@ -2416,10 +2547,14 @@ dangerous_logic:
   index: 622
   areas:
     - region: 8004
+    - region: 16461
 black_of_knight:
   index: 623
   areas:
     - region: 12187
+    - region: 16457
+    - region: 16458
+    - region: 16459
 magic_and_mystery:
   index: 625
   areas:
@@ -2428,6 +2563,11 @@ the_sound_of_guthix:
   index: 626
   areas:
     - region: 10075
+    - region: 16196
+    - region: 16197
+    - region: 16199
+    - region: 16452
+    - region: 16453
 command_centre:
   index: 629
   areas:
@@ -3035,9 +3175,13 @@ ascent:
 beyond_the_meadow:  # N632 OSRS Wiki 'heard around the Mess and Watson''s house' (cacheid 707)
   index: 1028
   areas:
+    - region: 6456
+    - region: 6711
+    - region: 6712
     - region: 6455
 # N638 OSRS Wiki A Dangerous Game (#646, cacheid 684): 'unlocks in the Wilderness Slayer Cave' and plays in Callisto's Den, Hunter's End,
 # Skeletal Tomb, Vet'ion's Rest, Silk Chasm, Web Chasm and the Escape Caves (our imported squares, OsrsRegionImportTool N522 batches).
+    - region: 4918
 a_dangerous_game:
   index: 1029
   areas:
@@ -3069,3 +3213,258 @@ box_of_delights:
   index: 1032
   areas:
     - region: 4160
+    - region: 10819
+# ZULRAH-GEEN-MUZIEK-2412 (owner 24-12 "alle osrs geimporteerde gebieden moeten gecontroleerd worden op muziek"): the OSRS track of
+# every imported square that had none (OsrsMusicBatchImportTool; squares from donor xrsps-typescript music-data.json = OSRS Wiki music map).
+stuck_in_the_mire:
+  index: 1033
+  areas:
+    - region: 4664
+    - region: 4920
+    - region: 5176
+newbie_farming:
+  index: 1034
+  areas:
+    - region: 4665
+    - region: 4921
+getting_down_to_business:
+  index: 1035
+  areas:
+    - region: 4666
+    - region: 5178
+monkey_business:
+  index: 1036
+  areas:
+    - region: 4708
+    - region: 4964
+maws_jaws_claws:
+  index: 1037
+  areas:
+    - region: 4883
+    - region: 5140
+    - region: 5395
+a_farmer_s_grind:
+  index: 1038
+  areas:
+    - region: 4922
+burning_desire:
+  index: 1039
+  areas:
+    - region: 4923
+    - region: 5179
+creeping_vines:
+  index: 1040
+  areas:
+    - region: 5021
+ful_to_the_brim:
+  index: 1041
+  areas:
+    - region: 5022
+    - region: 5023
+    - region: 5278
+    - region: 5279
+    - region: 5280
+that_sullen_hall:
+  index: 1042
+  areas:
+    - region: 5139
+rugged_terrain:
+  index: 1043
+  areas:
+    - region: 5174
+    - region: 5435
+    - region: 6201
+march_of_the_shayzien:
+  index: 1044
+  areas:
+    - region: 5175
+    - region: 5275
+    - region: 5430
+    - region: 5431
+servants_of_strife:
+  index: 1045
+  areas:
+    - region: 5177
+    - region: 5277
+on_the_frontline:
+  index: 1046
+  areas:
+    - region: 5433
+    - region: 5434
+the_forsaken_tower:
+  index: 1047
+  areas:
+    - region: 5535
+the_forests_of_shayzien:
+  index: 1048
+  areas:
+    - region: 5686
+    - region: 5687
+    - region: 5688
+    - region: 5689
+    - region: 5944
+    - region: 6200
+dwarven_domain:
+  index: 1049
+  areas:
+    - region: 5690
+    - region: 5691
+    - region: 5946
+    - region: 5947
+    - region: 6202
+out_at_the_mines:
+  index: 1050
+  areas:
+    - region: 5692
+    - region: 5948
+tempest:
+  index: 1051
+  areas:
+    - region: 5732
+a_walk_in_the_woods:
+  index: 1052
+  areas:
+    - region: 5941
+    - region: 5942
+    - region: 6197
+    - region: 6198
+    - region: 6453
+    - region: 6454
+the_militia:
+  index: 1053
+  areas:
+    - region: 5943
+    - region: 6199
+military_life:
+  index: 1054
+  areas:
+    - region: 5945
+the_doors_of_dinh:
+  index: 1055
+  areas:
+    - region: 5949
+    - region: 6204
+    - region: 6205
+    - region: 6461
+    - region: 6717
+arcane:
+  index: 1056
+  areas:
+    - region: 6203
+    - region: 6458
+    - region: 6459
+    - region: 6714
+    - region: 6715
+kourend_the_magnificent:
+  index: 1057
+  areas:
+    - region: 6457
+    - region: 6713
+    - region: 6969
+not_a_moment_of_relief:
+  index: 1058
+  areas:
+    - region: 6460
+    - region: 6716
+    - region: 6971
+    - region: 6972
+ice_and_fire:
+  index: 1059
+  areas:
+    - region: 6462
+beneath_the_kingdom:
+  index: 1060
+  areas:
+    - region: 6556
+    - region: 6557
+    - region: 6812
+    - region: 6813
+country_jig:
+  index: 1061
+  areas:
+    - region: 6710
+    - region: 6965
+    - region: 6966
+    - region: 7221
+    - region: 7222
+    - region: 7223
+    - region: 7224
+    - region: 7478
+    - region: 7479
+the_forlorn_homestead:
+  index: 1062
+  areas:
+    - region: 6967
+    - region: 6968
+down_by_the_docks:
+  index: 1063
+  areas:
+    - region: 6970
+    - region: 7225
+    - region: 7226
+    - region: 7227
+darkly_altared:
+  index: 1064
+  areas:
+    - region: 7066
+soul_fall:
+  index: 1065
+  areas:
+    - region: 7228
+sarachnis:
+  index: 1066
+  areas:
+    - region: 7322
+a_forgotten_religion:
+  index: 1067
+  areas:
+    - region: 7323
+thrall_of_the_serpent:
+  index: 1068
+  areas:
+    - region: 8751
+troubled_waters:
+  index: 1069
+  areas:
+    - region: 9116
+devils_may_care:
+  index: 1070
+  areas:
+    - region: 9363
+    - region: 9619
+it_s_not_over_til:
+  index: 1071
+  areas:
+    - region: 12611
+last_king_of_the_yarasa:
+  index: 1072
+  areas:
+    - region: 12612
+the_maiden_s_sorrow:
+  index: 1073
+  areas:
+    - region: 12613
+dance_of_the_nylocas:
+  index: 1074
+  areas:
+    - region: 13122
+the_dark_beast_sotetseg:
+  index: 1075
+  areas:
+    - region: 13123
+welcome_to_my_nightmare:
+  index: 1076
+  areas:
+    - region: 13125
+alchemical_attack:
+  index: 1077
+  areas:
+    - region: 5536
+coil:
+  index: 1078
+  areas:
+    - region: 9007
+roots_and_flutes:  # Bryophyta's lair (OSRS square 12955 moved to 7068)
+  index: 157
+  areas:
+    - region: 7068
