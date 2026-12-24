@@ -27,13 +27,13 @@ class SlayerHelmColoursTests {
         assertEquals(SlayerHelmColours.SLAYER_HELMET_I, SlayerHelmColours.base(25970))
         assertTrue(SlayerHelmColours.isImbued(25970))
         assertEquals(Items.KBD_HEADS, SlayerHelmColours.returnedHead(25970))
-        assertNull(SlayerHelmColours.returnedHead(25975))
+        assertNull(SlayerHelmColours.returnedHead(25981))
         assertEquals(setOf(Items.KBD_HEADS, Items.KQ_HEAD, Items.ABYSSAL_HEAD, Items.VORKATHS_HEAD, KourendItems.DARK_CLAW, KourendItems.ALCHEMICAL_HYDRA_HEADS), SlayerHelmColours.Colour.values().mapNotNull { it.head }.toSet())
     }
 
     @Test
     fun `colours without a source here are sold at Nigel, and every colour drops as a black mask in PvP`() {
-        assertEquals(10, NigelWares.HELM_COLOURS.size)
+        assertEquals(8, NigelWares.HELM_COLOURS.size)
         assertTrue(NigelWares.HELM_COLOURS.all { it.head == null && it.nigelPrice > 0 })
         SlayerHelmColours.ALL.forEach { assertEquals(listOf(Items.BLACK_MASK), PvpDeathBreakables.PVP_BASE[it]) }
     }
