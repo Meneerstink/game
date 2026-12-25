@@ -254,6 +254,7 @@ object Fishing {
             // Wiki Infernal harpoon: the fish is cooked away, the Fishing xp is still given.
             firstBait?.let { player.inventory.remove(it) }
             player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
+            gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.caught(player, fish.id)
             return
         }
         player.filterableMessage(caughtMessage(fish))
@@ -288,6 +289,7 @@ object Fishing {
         gg.rsmod.plugins.content.scrolls.ClueSkilling.fishing(player, fish)
 
         player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
+        gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.caught(player, fish.id)
         fish.strengthXp?.let { player.addXp(Skills.STRENGTH, it) }
         fish.agilityXp?.let { player.addXp(Skills.AGILITY, it) }
     }

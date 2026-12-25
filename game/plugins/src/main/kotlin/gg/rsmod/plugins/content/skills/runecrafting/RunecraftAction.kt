@@ -140,6 +140,7 @@ object RunecraftAction {
             if (made.hasSucceeded() && rune == Rune.BLOOD) BloodEssence.grantBonus(player, transaction.completed)
             if (made.hasSucceeded() && rune == Rune.NATURE) ClueTasks.succeeded(player, ClueTasks.Action.NATURE_RUNE)
             player.addXp(Skills.RUNECRAFTING, rune.xp * essAmount)
+            gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.runecrafted(player, rune.id, rune.xp, essAmount)
             // OSRS Wiki Rift guardian: the pet rolls per essence, in the altar's colour; a following rift guardian takes that colour.
             gg.rsmod.plugins.content.skills.summoning.SkillingPets.runecraft(player, rune, essAmount)
             gg.rsmod.plugins.content.skills.summoning.PetMorphs.onRunecraft(player, rune)

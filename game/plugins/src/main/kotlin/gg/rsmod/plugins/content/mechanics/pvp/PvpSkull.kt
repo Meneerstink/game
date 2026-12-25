@@ -143,6 +143,7 @@ object PvpSkull {
         victim: Player,
     ): Boolean {
         if (gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.areMatched(attacker, victim)) return true
+        if (gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(attacker, victim)) return true
         val duel = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.fighting(attacker) ?: return false
         return duel.other(attacker) === victim && victim.attr[gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR] === duel
     }

@@ -141790,7 +141790,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2674
     remove_head: false
     remove_beard: false
@@ -141821,7 +141821,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2675
     remove_head: false
     remove_beard: false
@@ -141852,7 +141852,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2676
     remove_head: false
     remove_beard: false
@@ -141883,7 +141883,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2677
     remove_head: false
     remove_beard: false
@@ -141914,7 +141914,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2678
     remove_head: false
     remove_beard: false
@@ -142005,6 +142005,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 50}]
     attack_audio: -1
 - id: 12857
   name: "Avantoe gloves"
@@ -142036,6 +142037,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 60}]
     attack_audio: -1
 - id: 12858
   name: "Kwuarm gloves"
@@ -142067,6 +142069,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 70}]
     attack_audio: -1
 - id: 12859
   name: "Cadantine gloves"
@@ -142098,6 +142101,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 80}]
     attack_audio: -1
 - id: 12860
   name: "Swordfish gloves"
@@ -142129,6 +142133,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 10, 'level': 65}]
     attack_audio: -1
 - id: 12861
   name: "Shark gloves"
@@ -142160,6 +142165,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 10, 'level': 90}]
     attack_audio: -1
 - id: 12862
   name: "Dragon slayer gloves"
@@ -142191,6 +142197,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 18, 'level': 70}]
     attack_audio: -1
 - id: 12863
   name: "Air runecrafting gloves"
@@ -142222,6 +142229,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 20, 'level': 10}]
     attack_audio: -1
 - id: 12864
   name: "Water runecrafting gloves"
@@ -142253,6 +142261,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 20, 'level': 20}]
     attack_audio: -1
 - id: 12865
   name: "Earth runecrafting gloves"
@@ -142284,6 +142293,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 20, 'level': 30}]
     attack_audio: -1
 - id: 12866
   name: "Battle hood 100"

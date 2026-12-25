@@ -39,6 +39,10 @@ object DuelArenaRules {
 
     /** Ammunition of [player] that misses the retrieval roll: kept for after the duel while fighting one, else on the floor at [tile]. */
     fun dropAmmo(player: Player, item: Int, amount: Int, tile: gg.rsmod.game.model.Tile) {
+        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.matchOf(player)?.let {
+            it.keepAmmo(player, item, amount)
+            return
+        }
         val match = fighting(player)
         if (match != null) match.keepAmmo(player, item, amount) else player.world.spawn(gg.rsmod.game.model.entity.GroundItem(item, amount, tile, player))
     }

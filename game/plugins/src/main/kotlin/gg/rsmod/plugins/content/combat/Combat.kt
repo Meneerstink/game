@@ -681,7 +681,7 @@ object Combat {
                 // inherits it), checked here first only so this specific, more helpful message
                 // fires instead of the generic "can't attack players here" one when the range is
                 // the actual reason. Superseded the old per-tile Wilderness-level-scaled formula.
-                if (!PracticePvp.areMatched(pawn, target)) {
+                if (!PracticePvp.areMatched(pawn, target) && !gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(pawn, target)) {
                     // Deadman (owner 2026-09-17): inside a guarded city the guards' message wins over
                     // every other reason - the zone is what forbids the attack there.
                     val home = pawn.world.gameContext.home
@@ -736,6 +736,10 @@ object Combat {
         target: Pawn,
     ): Boolean {
         if (pawn !is Player || target !is Player) return true
+        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.attackRefusal(pawn, target, CombatConfigs.getCombatClass(pawn))?.let {
+            pawn.message(it)
+            return false
+        }
         val duel = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules
         if (duel.fighting(pawn) == null && duel.fighting(target) == null) return true
         val weapon = pawn.getEquipment(gg.rsmod.plugins.api.EquipmentType.WEAPON)?.id ?: -1

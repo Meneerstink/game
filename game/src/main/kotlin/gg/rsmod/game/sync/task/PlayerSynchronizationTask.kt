@@ -273,11 +273,11 @@ object PlayerSynchronizationTask : SynchronizationTask<Player> {
         player: Player,
         other: Player,
     ): Boolean =
-        !other.invisible && other.tile.isWithinRadius(player.tile, Player.NORMAL_VIEW_DISTANCE) && other != player
+        !other.invisible && !other.hiddenFromOthers && other.tile.isWithinRadius(player.tile, Player.NORMAL_VIEW_DISTANCE) && other != player
 
     private fun shouldRemove(
         player: Player,
         other: Player,
     ): Boolean =
-        !other.isOnline || other.invisible || !other.tile.isWithinRadius(player.tile, Player.NORMAL_VIEW_DISTANCE)
+        !other.isOnline || other.invisible || other.hiddenFromOthers || !other.tile.isWithinRadius(player.tile, Player.NORMAL_VIEW_DISTANCE)
 }
