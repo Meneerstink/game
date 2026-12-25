@@ -441,8 +441,7 @@ object DiaryTasks {
             Gain(s("Redberries", "Cadava berries", "Dwellberries", "Jangerberries", "Whiteberries", "Poison ivy berries"), CHAMPIONS_BUSH, skill = sk.FARMING),
             "Farming 10", osrs = "Pick a White tree fruit.")
         t(V, Tier.MEDIUM, 12, "Teleport to the Grand Exchange.", Tele(GE_TELE), osrs = "Use the balloon to travel from Varrock.")
-        t(V, Tier.MEDIUM, 13, "Squeeze through the underwall tunnel to the Grand Exchange.", Ev("shortcut:underwall_tunnel"), "Agility 21",
-            osrs = "Complete a lap of the Varrock Agility course.")
+        t(V, Tier.MEDIUM, 13, "Complete a lap of the Varrock Agility course.", Ev("lap:varrock"), "Agility 30")
         t(V, Tier.HARD, 1, "Cook a Shark in the Cooks' Guild.", Gain(s("Shark"), COOKS_GUILD), "Cooking 80",
             osrs = "Trade furs with the Fancy Dress Seller for a spottier cape and equip it.")
         t(V, Tier.HARD, 2, "Smith an Adamant scimitar in Varrock.", Gain(s("Adamant scimitar"), VARROCK, skill = sk.SMITHING), "Smithing 75",
@@ -784,8 +783,7 @@ object DiaryTasks {
         t(DE, Tier.HARD, 2, "Mine some Granite.", Gain(s("Granite (500g)", "Granite (2kg)", "Granite (5kg)"), DESERT, skill = sk.MINING), "Mining 45")
         t(DE, Tier.HARD, 3, "Refill your waterskins in the Desert using Lunar magic.", Ev("spell:humidify", DESERT), "Magic 68")
         t(DE, Tier.HARD, 4, "Kill the Kalphite Queen.", Kill(s("Kalphite Queen")))
-        t(DE, Tier.HARD, 5, "Collect 3 Pyramid tops from the Agility Pyramid.", Gain(s("Pyramid top"), count = 3), "Agility 70",
-            osrs = "Complete a lap of the Pollnivneach agility course.")
+        t(DE, Tier.HARD, 5, "Complete a lap of the Pollnivneach agility course.", Ev("lap:pollnivneach"), "Agility 70")
         t(DE, Tier.HARD, 6, "Slay a Dust Devil in the desert cave with a Slayer helmet equipped.",
             Kill(s("Dust devil"), SMOKE_DUNGEON) { equipped(it, "slayer helmet") }, "Slayer 65, Defence 10")
         t(DE, Tier.HARD, 7, "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid.", Ev("altar:ancient"))
@@ -845,8 +843,7 @@ object DiaryTasks {
             Trigger.All(listOf(Kill(s("Dagannoth Rex")), Kill(s("Dagannoth Prime")), Kill(s("Dagannoth Supreme")))))
         t(FR, Tier.ELITE, 2, "Craft 56 astral runes simultaneously from Essence.", Gain(s("Astral rune"), count = 56, skill = sk.RUNECRAFTING, once = true), "Runecrafting 82")
         t(FR, Tier.ELITE, 3, "Create a dragonstone amulet in the Neitiznot furnace.", Gain(emptySet(), NEITIZNOT, ids = setOf(1683), skill = sk.CRAFTING), "Crafting 80")
-        t(FR, Tier.ELITE, 4, "Catch a Shark in Rellekka.", Gain(s("Raw shark"), RELLEKKA, skill = sk.FISHING), "Fishing 76",
-            osrs = "Complete a lap of the Rellekka agility course.")
+        t(FR, Tier.ELITE, 4, "Complete a lap of the Rellekka agility course.", Ev("lap:rellekka"), "Agility 80")
         t(FR, Tier.ELITE, 5, "Kill the generals of Armadyl, Bandos, Saradomin and Zamorak in the God Wars Dungeon.",
             Trigger.All(listOf(Kill(s("Kree'arra")), Kill(s("General Graardor")), Kill(s("Commander Zilyana")), Kill(s("K'ril Tsutsaroth")))))
         t(FR, Tier.ELITE, 6, "Slay a Spiritual mage within the Godwars Dungeon.", Kill(s("Spiritual mage"), GWD), "Slayer 83")
