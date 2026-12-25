@@ -44,7 +44,7 @@ object NigelDialogue {
         "I also sell them: every sigil costs 5,000 Deadman Points, and I have one of each for you.",
         "New players may also claim a free sigil: click the Sigils button on the Worn Items side-panel.",
         "You can attune up to three sigils at once, but only at a bank and never while you have a PK skull.",
-        "An attuned sigil is kept when you die and cannot be traded. An unattuned sigil can be sold on the Grand Exchange.",
+        "Sigils cannot be traded with other players, and they are not sold on the Grand Exchange.",
     )
 
     /** DeadmanBreach.kt (fixed times + one random, ~15 minutes of spawning, broadcast + Perdu, no fighting with PvP protection). */

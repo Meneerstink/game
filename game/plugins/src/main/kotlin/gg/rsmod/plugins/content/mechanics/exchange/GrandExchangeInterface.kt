@@ -171,6 +171,7 @@ object GrandExchangeInterface {
 
     const val MSG_CHOOSE_FIRST = "You must choose an item first."
     const val MSG_NOT_TRADEABLE = "You can't trade that item on the Grand Exchange."
+    const val MSG_SIGIL = "Sigils can't be traded on the Grand Exchange. Nigel sells them."
 
     /** Bug search 2026-10-02: no exemplar without charges, wear or stored contents (see [ownedCount]). Our wording. */
     const val MSG_HOLDS_STATE = "Uncharge, repair or empty that item before you sell it on the Grand Exchange."
@@ -596,11 +597,9 @@ object GrandExchangeInterface {
         def: ItemDef,
     ): String? =
         when {
-            // PROJECT48 SIGILS: an attuned sigil is untradeable whatever its cache definition says (its effect would stay behind).
-            !exchangeable(def) || gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isAttunedItem(def.id) -> MSG_NOT_TRADEABLE
-            // PROJECT48 SIGILS: the three starting sigils are not traded on the Grand Exchange below the 71-90 bracket (wiki).
-            gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.startSigilLockedOnExchange(player, def.id) ->
-                gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.START_SIGIL_EXCHANGE_MESSAGE
+            // SIGILS-GE-HUIS/10 (owner 25-12): no sigil is on the Grand Exchange, not between players either; Nigel sells them all.
+            gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(def.id) -> MSG_SIGIL
+            !exchangeable(def) -> MSG_NOT_TRADEABLE
             else -> null
         }
 

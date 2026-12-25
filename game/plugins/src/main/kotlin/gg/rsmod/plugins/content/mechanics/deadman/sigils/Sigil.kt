@@ -10,7 +10,7 @@ enum class Sigil(
     val label: String,
     val tier: Int,
     val kind: Kind,
-    /** The attuned item (untradeable, always kept on death) and the unattuned item (tradeable on the Grand Exchange only). */
+    /** The attuned item (untradeable, always kept on death) and the unattuned item (sold by Nigel, never traded between players). */
     val attunedId: Int,
     val unattunedId: Int,
     /** Cooldown in seconds of an activatable sigil, or -1 when the sigil is passive. */
