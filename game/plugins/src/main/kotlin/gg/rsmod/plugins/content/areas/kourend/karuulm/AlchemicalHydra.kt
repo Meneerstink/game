@@ -257,6 +257,9 @@ object AlchemicalHydra : CombatScript() {
         }
     }
 
+    /** He died in here: the room is his no longer. True = he respawns like after any other death, not at the door (boss_fights.plugin.kts). */
+    fun died(player: Player): Boolean = sessions.remove(player)?.also { it.finished = true } != null
+
     /** Back over the rocks: the room and what still lies in it are gone. */
     fun leave(player: Player) {
         val session = sessions[player] ?: return

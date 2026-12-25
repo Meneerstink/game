@@ -1,5 +1,9 @@
 package gg.rsmod.plugins.content.bosses
 
+import gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo
+import gg.rsmod.plugins.content.areas.kourend.forthos.Sarachnis
+import gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra
+
 /** The shared clock, attack rule and ways out of every private boss room (DONOR-2312-BAZEN-KLEIN, see [BossFights]). */
 val bossFightTimer = TimerKey()
 
@@ -14,7 +18,10 @@ on_timer(bossFightTimer) {
 }
 
 on_player_death {
-    val died = BossFights.of(player) != null
+    // The Hydra, Skotizo and Sarachnis have a room of their own: his door is a hot floor or a dungeon full of monsters, and a second death
+    // there loses what the first one left at the retrieval npc.
+    val ownRoom = listOf(AlchemicalHydra.died(player), Skotizo.died(player), Sarachnis.died(player)).any { it }
+    val died = BossFights.of(player) != null || ownRoom
     BossFights.leave(player, moveOutside = false)
     // SPELER-20261224-34/-36 (owner: "doodgaan bij vorkath spawnde me weer ernaast"): the death action sends a player who dies in an
     // instance to that instance's exit tile, which for a boss room is its door (Zulrah's pier, Ungael beside Vorkath). OSRS: a death

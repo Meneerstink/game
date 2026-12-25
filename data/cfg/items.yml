@@ -41753,7 +41753,7 @@
   equipment: null
 - id: 3901
   name: "Ghrim's book"
-  examine: "&#39;&#39;Managing Thine Kingdom for Noobes&#39;&#39; by A. Ghrim."
+  examine: "Managing Thine Kingdom for Noobes by A. Ghrim."
   tradeable: false
   weight: 1.0
   equipment: null
@@ -290700,13 +290700,13 @@
   equipment: null
 - id: 24001
   name: "Pet Smoke Devil"
-  examine: "&#42;cough&#42;"
+  examine: "*cough*"
   tradeable: false
   weight: 0.015
   equipment: null
 - id: 24002
   name: "Pet Smoke Devil"
-  examine: "&#42;cough&#42;"
+  examine: "*cough*"
   tradeable: false
   weight: 0.015
   equipment: null
