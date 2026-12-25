@@ -574,7 +574,8 @@ object TheGrandTree : ShortQuest(
             glough.facePawn(player)
             wait(1)
             with(GrandTreeTalk) { gloughTrap() }
-            player.queue(TaskPriority.STRONG) {
+            // Not STRONG: that task would inherit this one's lock and a locked player gets no foe (seen in the client 25-12).
+            player.queue {
                 wait(1)
                 if (player.tile.isWithinRadius(BELOW_TRAPDOOR, 3)) QuestFights.start(player, TheGrandTree, DEMON)
             }
