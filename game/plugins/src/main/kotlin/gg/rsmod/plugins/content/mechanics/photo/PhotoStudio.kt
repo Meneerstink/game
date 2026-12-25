@@ -474,10 +474,18 @@ object PhotoStudio {
                 (0 until count).map { if (it % 2 == 0) front[it / 2] else back[it / 2] }
             }
             "circle" -> {
-                val radius = maxOf(SPACING, Math.ceil(count * SPACING * 1.15 / (2 * Math.PI)).toInt())
-                (0 until count).map { i ->
-                    val angle = 2 * Math.PI * i / count
-                    Math.round(radius * Math.sin(angle)).toInt() to Math.round(radius * Math.cos(angle)).toInt()
+                // The smallest circle on whole tiles that still leaves the empty tiles between every two bots.
+                generateSequence(SPACING) { it + 1 }.map { radius ->
+                    (0 until count).map { i ->
+                        val angle = 2 * Math.PI * i / count
+                        Math.round(radius * Math.sin(angle)).toInt() to Math.round(radius * Math.cos(angle)).toInt()
+                    }
+                }.first { spots ->
+                    spots.indices.all { i ->
+                        (0 until i).all { j ->
+                            maxOf(Math.abs(spots[i].first - spots[j].first), Math.abs(spots[i].second - spots[j].second)) >= SPACING
+                        }
+                    }
                 }
             }
             "wedge" -> (0 until count).map { i ->

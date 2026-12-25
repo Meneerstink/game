@@ -39,6 +39,7 @@ import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
 import gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics
 import gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
+import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem
 import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
 import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
@@ -58,6 +59,7 @@ object AdminItems {
     /** Order = the number the client gets; never reorder without the client (RspsAdminItems.CATEGORIES). */
     enum class Category {
         MELEE, RANGED, MAGIC, AMMO, HEAD, BODY, LEGS, SHIELD, GLOVES, BOOTS, CAPE, NECK, RING, COSMETIC, RUNES, FOOD, POTIONS, SUMMONING, OTHER,
+        TELEPORTS, KITS, PETS, CLUES, TOOLS, MATERIALS,
     }
 
     /** One item of the list. [low] = low level gear (hidden in the window until asked for), [osrs] = imported from OSRS. */
@@ -74,6 +76,38 @@ object AdminItems {
     private val LOW_NAME = Regex(
         "^(bronze|iron|steel|black|white|mithril|adamant|rune|leather|hardleather|studded|wooden|oak|willow|maple|training|initiate|" +
             "proselyte|green d'hide|blue d'hide|snakeskin|wizard|xerician|amulet of accuracy)\\b.*",
+        RegexOption.IGNORE_CASE,
+    )
+    /** Owner 25-12 'veel low level rommel': worn down, broken and weakly poisoned copies, heraldic paint and arrow parts of low metals. */
+    private val LEFTOVER = Regex(
+        ".*( (0|25|50|75)|\\((broken|damaged|mangled|deg|p|p\\+|h[1-5]|t|g)\\))$|.*\\((broken|damaged|mangled)\\).*",
+        RegexOption.IGNORE_CASE,
+    )
+    private val LOW_METAL = Regex("^(bronze|iron|steel|black|mithril|adamant|rune)\\b.*", RegexOption.IGNORE_CASE)
+    /** Imported javelins carry the level of the ballista: these metals are low whatever level they ask for. */
+    private val ALWAYS_LOW = Regex("^(bronze|iron|steel|mithril|adamant)\\b.*", RegexOption.IGNORE_CASE)
+    private val AMMO_PART = Regex(".*(tips?|heads?|bolts? ?\\(unf\\)|unfinished bolts?)$", RegexOption.IGNORE_CASE)
+    // Owner 25-12 'alle ornament kits ... alle food potions teleports en meer': what carries no slot is sorted by its name.
+    private val TELEPORT = Regex(
+        ".*(teleport|teletab|tele tab).*|.*(house|bones to \\w+) tablet|(games necklace|ring of duell?ing|amulet of glory|skills necklace|combat bracelet|" +
+            "burning amulet|digsite pendant|necklace of passage|ring of wealth|slayer ring|ring of returning|explorer's ring|ring of slaying) ?\\(.*|" +
+            "ectophial|royal seed pod|xeric's talisman.*|drakan's medallion|pharaoh's sceptre.*|enchanted lyre.*|kharedst's memoirs|book of the dead|" +
+            "ring of the elements|chronicle|teleport crystal.*|.*teleport crystal.*|skull sceptre.*|camulet|.*home portal.*",
+        RegexOption.IGNORE_CASE,
+    )
+    private val KIT = Regex(".*(ornament kit|recolou?r kit|colou?r kit|upgrade kit|ornament|armou?r set| kit)( \\(.*\\))?$|.*\\b(dye|paint)$", RegexOption.IGNORE_CASE)
+    private val CLUE = Regex(".*(clue scroll|scroll box|reward casket|puzzle box|challenge scroll|clue bottle|clue geode|clue nest).*|casket.*", RegexOption.IGNORE_CASE)
+    private val TOOL = Regex(
+        "(.* )?(hammer|saw|chisel|knife|tinderbox|harpoon|fishing net|fishing rod|lobster pot|spade|needle|mould|rake|secateurs|watering can.*|gardening trowel|" +
+            "shears|bucket|pestle and mortar|seed dibber|plant cure|rope|lockpick|butterfly net|box trap|bird snare|noose wand|teasing stick|impling jar|jar|" +
+            "bag|pouch|sack|box|basket|barrel|toolkit|glassblowing pipe|bellows.*|rock hammer|cannon (base|stand|barrels|furnace))",
+        RegexOption.IGNORE_CASE,
+    )
+    private val MATERIAL = Regex(
+        "(raw|burnt|uncut|grimy|clean|unfinished|crushed|ground) .*|.*\\b(ore|bar|logs?|plank|pyre logs|seeds?|sapling|bones?|ashes|d'?hide|dragonhide|hide|leather|" +
+            "essence|sapphire|emerald|ruby|diamond|dragonstone|onyx|zenyte|opal|jade|topaz|feather|feathers|bowstring|bow string|thread|nails|wool|flax|cloth|clay|" +
+            "coal|scales?|shards?|dust|powder|roots?|leaf|leaves|berries|mushroom|limpwurt root|horn|horns|fangs?|claws?|eye|eyes|heart|egg|eggs|orb|crystal|" +
+            "stem|vine|ink|glass|sand|soda ash|seaweed|compost|supercompost|ultracompost|tar|charm|charms|spirit shards|tips|heads|shaft|shafts|unstrung)|.*\\((u|unf)\\)",
         RegexOption.IGNORE_CASE,
     )
     private val COMBAT_SKILLS = listOf(Skills.ATTACK, Skills.DEFENCE, Skills.STRENGTH, Skills.RANGED, Skills.PRAYER, Skills.MAGIC)
@@ -107,7 +141,7 @@ object AdminItems {
         if (!spawnable(def)) return null
         val category = categoryOf(def)
         val osrs = def.id >= FIRST_OSRS_ID
-        return Entry(def.id, category, !osrs && isLow(def, category), osrs)
+        return Entry(def.id, category, isLow(def, category, osrs), osrs)
     }
 
     fun spawnable(def: ItemDef): Boolean {
@@ -121,6 +155,21 @@ object AdminItems {
             in foods -> return Category.FOOD
             in drinks -> return Category.POTIONS
             in summoning -> return Category.SUMMONING
+        }
+        val name = def.name.trim()
+        if (Pets.isPetItem(def.id)) return Category.PETS
+        if (TELEPORT.matches(name)) return Category.TELEPORTS
+        if (def.equipSlot < 0) {
+            val options = def.inventoryMenu.filterNotNull().map { it.lowercase() }
+            when {
+                "eat" in options -> return Category.FOOD
+                "drink" in options -> return Category.POTIONS
+                name.endsWith(" rune", ignoreCase = true) && def.stacks -> return Category.RUNES
+                KIT.matches(name) -> return Category.KITS
+                CLUE.matches(name) -> return Category.CLUES
+                TOOL.matches(name) -> return Category.TOOLS
+                MATERIAL.matches(name) -> return Category.MATERIALS
+            }
         }
         val plain = def.bonuses.all { it == 0 }
         return when (def.equipSlot) {
@@ -161,10 +210,18 @@ object AdminItems {
     /** The highest combat level [def] asks for (0 = none). */
     private fun requirement(def: ItemDef): Int = def.skillReqs?.let { reqs -> COMBAT_SKILLS.maxOf { reqs.getOrDefault(it.toByte(), 0.toByte()).toInt() } } ?: 0
 
-    private fun isLow(def: ItemDef, category: Category): Boolean {
+    private fun isLow(def: ItemDef, category: Category, osrs: Boolean): Boolean {
+        val name = def.name.trim()
+        if (category == Category.COSMETIC) return LOW_METAL.matches(name) || LEFTOVER.matches(name)
+        if (category == Category.MATERIALS) return LOW_METAL.matches(name) && AMMO_PART.matches(name)
+        if (category == Category.OTHER) return ALWAYS_LOW.matches(name) || LEFTOVER.matches(name) || (LOW_METAL.matches(name) && AMMO_PART.matches(name))
+        if (category > Category.RING) return false // food, potions, teleports, kits, pets ... are never low level
+        if (LEFTOVER.matches(name) || ALWAYS_LOW.matches(name)) return true
         if (category > Category.BOOTS) return false
         val needs = requirement(def)
-        return if (needs > 0) needs < HIGH_LEVEL else LOW_NAME.matches(def.name) || (category != Category.AMMO && def.bonuses.maxOrNull()!! < 10)
+        if (needs > 0) return needs < HIGH_LEVEL
+        // An OSRS item without a level is only low by its name: its bonuses may be small on purpose.
+        return LOW_NAME.matches(name) || (!osrs && category != Category.AMMO && def.bonuses.maxOrNull()!! < 10)
     }
 
     /**

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.mechanics.photo
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.entity.Client
@@ -172,6 +173,7 @@ class PhotoStudioTests {
         assertNull(PhotoStudio.spellFor(actor, target))
         PhotoStudio.configureActor(actor, director)
         assertNull(PhotoStudio.spellFor(actor, target))
+        every { actor.world.definitions.get(VarbitDef::class.java, any()) } returns VarbitDef(0)
         PhotoStudio.setSpell(actor, "ICE_BARRAGE")
         assertEquals(gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.ICE_BARRAGE, PhotoStudio.spellFor(actor, target))
         PhotoStudio.setSpell(actor, "off")
