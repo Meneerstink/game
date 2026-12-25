@@ -15,18 +15,20 @@ object DiaryDailyDialogue {
     suspend fun offer(task: QueueTask, npc: Npc): Boolean {
         return when (npc.id) {
             FELDIP_RANTZ -> {
+                if (Diaries.claimed(task.player, Diaries.Diary.WESTERN) < 1) return false
                 if (task.options("Collect daily ogre arrows", "Keep talking") != 1) return false
                 val line = when (DiaryDailyRewards.claimArrows(task.player)) {
                     Result.LOCKED -> "Finish the easy Western Provinces Diary before asking for arrows."
-                    Result.USED -> "You've had your arrows for today. See me tomorrow."
-                    Result.NO_SPACE -> "Make room in your pack for the arrows."
-                    Result.SUCCESS -> "Here are today's ogre arrows."
+                    Result.USED -> "You's already claimed da stabbies today 'uman. Come toe'morrow for mor'"
+                    Result.NO_SPACE -> "No space 'uman. Make some for da stabbies."
+                    Result.SUCCESS -> "Hav' da stabbies. More toe'morrow if you come see Rantz."
                     Result.NO_BONES -> error("Arrow claims don't take bones")
                 }
                 task.chatNpc(line, npc = Npcs.RANTZ)
                 true
             }
             Npcs.ROBIN -> {
+                if (Diaries.claimed(task.player, Diaries.Diary.MORYTANIA) < 2) return false
                 if (task.options("Exchange bones for bonemeal and slime", "Keep talking") != 1) return false
                 val line = when (DiaryDailyRewards.exchangeBones(task.player)) {
                     Result.LOCKED -> "Complete the medium Morytania Diary to use my bone exchange."

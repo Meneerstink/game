@@ -124,6 +124,9 @@ object CollectionLogOsrsPages {
         }
         // The defenders are no table drop (WarriorsGuildDefenders): warriors_guild.plugin.kts records them under this key.
         existing += CollectionLogPages.Page(CYCLOPES, CollectionLogPages.Category.OTHER, "Cyclopes", emptyList(), WarriorsGuildDefenders.ORDER)
+        // OSRS "Chompy Bird Hunting": Rantz's 18 hats (ChompyHunting.claim records them under this key) and the pet.
+        existing += CollectionLogPages.Page(gg.rsmod.plugins.content.activity.chompy.ChompyHunting.LOG_KEY, CollectionLogPages.Category.OTHER, "Chompy Bird Hunting", emptyList(),
+            listOfNotNull(pets.firstOrNull { name(it).equals(gg.rsmod.plugins.content.activity.chompy.ChompyHunting.PET, true) }) + gg.rsmod.plugins.content.activity.chompy.ChompyHunting.HATS.map { it.item })
     }
 
     /** The 'Other' tab in OSRS' order: by name, Miscellaneous last. */
