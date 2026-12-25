@@ -35,7 +35,7 @@ object PhotoScenes {
         PhotoScene("pvp", "PvP war at the Lava Maze", around(3028, 3842), 0, 16, Action.TEAMS, tier = "max", budget = "high"),
         PhotoScene("bank", "Busy Grand Exchange", around(3164, 3487), 0, 20, Action.STROLL),
         PhotoScene("clan", "Clan photo in Falador park", around(2965, 3380), 0, 15, Action.EMOTE, tier = "max", budget = "high", formation = "wedge", emote = "CHEER"),
-        PhotoScene("christmas", "Christmas party on the iceberg", around(2499, 3894), 0, 8, Action.EMOTE,
+        PhotoScene("christmas", "Christmas party on the iceberg", around(2499, 3894), 0, 5, Action.EMOTE,
             outfit = intArrayOf(Items.SANTA_HAT), emote = "DANCE"),
         PhotoScene("boss", "Corporeal Beast fight", around(2978, 4383, 1), 2, 10, Action.BOSS, tier = "max", budget = "high"),
     )
