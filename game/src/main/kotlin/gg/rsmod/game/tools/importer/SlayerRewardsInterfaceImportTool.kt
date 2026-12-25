@@ -105,7 +105,9 @@ object SlayerRewardsInterfaceImportTool {
         // OSRS-ONTBREKEND-2012/13 (20-12): batch 'slayer-reward-icons-3', tx-20261220-092001 (Bigger and Badder).
         26248 to 26160,
         // DONOR-2312-BAZEN-KLEIN (23-12): batch 'slayer-reward-icons-4' (Krack On, the cave kraken icon).
-        3272 to 26267)
+        3272 to 26267,
+        // LIJST 24-12 point 7: batch 'fishing-2412' (tx of 25-12 00:11) carried the Reptile Got Ripped icon, OSRS object 3260.
+        3260 to 26360)
 
     /**
      * INTERFACES-OSRS-GROOTTE/42 (09-12): the other pre-2011 Slayer icon objects are the same item in both caches (667 name checked with
@@ -135,6 +137,8 @@ object SlayerRewardsInterfaceImportTool {
             Reward(34, "Seeing Red", "Konar, Duradel and Nieve will be able to assign Red Dragons as your task.", 50, icon(4761), true),
             Reward(17, "Watch the Birdie", "Konar, Duradel, Nieve, Chaeldar and Krystilia will be able to assign Aviansies as your task.", 80, icon(3851), true),
             Reward(18, "Hot Stuff", "Duradel, Nieve and Chaeldar will be able to assign TzHaar as your task. You may also be offered a chance to slay TzTok-Jad or TzKal-Zuk.", 100, icon(3903), true),
+            // LIJST 24-12 point 7: OSRS dbrow 6423 (bit 30, 75 points, can be disabled), column 6 [0, 10]: after Hot Stuff.
+            Reward(30, "Reptile Got Ripped", "Konar, Duradel, Nieve and Chaeldar will be able to assign you Lizardmen.", 75, icon(3260), true),
             Reward(19, "Like a Boss", "Konar, Duradel, Nieve and Krystilia will be able to assign boss monsters as your task. They will choose which boss you must kill.", 200, icon(3064), true),
             // OSRS-ONTBREKEND-2012/13 (20-12): column 6 [0, 12], straight after Like a Boss.
             Reward(35, "Bigger and Badder", "Increase the risk against certain Slayer monsters with the chance of a superior version spawning whilst on a Slayer task.", 50, icon(26248), false),

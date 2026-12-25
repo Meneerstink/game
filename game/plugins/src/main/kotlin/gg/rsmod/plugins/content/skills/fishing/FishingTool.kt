@@ -215,6 +215,26 @@ enum class FishingTool(
         identifier = "Harpoon",
     ),
 
+    /** LIJST 24-12 point 4 (Wiki Raw anglerfish): Port Piscarilius, fishing rod + sandworms. Chosen by the spot's tile ([Fishing.spotTool]). */
+    ANGLER_ROD(
+        id = Items.FISHING_ROD,
+        animation = Anims.FISH_FISHING_ROD,
+        baitId = listOf(FishingItems.SANDWORMS),
+        option = "bait",
+        fish = listOf(Fish.ANGLERFISH),
+        identifier = "Fishing rod",
+    ),
+
+    /** LIJST 24-12 point 4 (Wiki Sacred eel): Zul-Andra, fishing rod + fishing bait. Chosen by the spot's tile ([Fishing.spotTool]). */
+    SACRED_EEL_ROD(
+        id = Items.FISHING_ROD,
+        animation = Anims.FISH_FISHING_ROD,
+        baitId = listOf(Items.FISHING_BAIT),
+        option = "bait",
+        fish = listOf(Fish.SACRED_EEL),
+        identifier = "Fishing rod",
+    ),
+
     ;
 
     val level = fish.minOfOrNull { it.level } ?: 1

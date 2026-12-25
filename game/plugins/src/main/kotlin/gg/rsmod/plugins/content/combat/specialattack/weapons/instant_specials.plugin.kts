@@ -73,7 +73,8 @@ SpecialAttacks.registerInstant(100, Items.DRAGON_HATCHET, Items.THIRDAGE_AXE) { 
  * Dragon harpoon - Fishstabber (OSRS Wiki "Dragon harpoon": 100 % energy, Fishing +3, the player shouts "Here fishy fishies!").
  * FISHING-CONTROLE-2412 point 13.
  */
-SpecialAttacks.registerInstant(100, gg.rsmod.plugins.content.areas.kourend.KourendItems.DRAGON_HARPOON) { p ->
+// LIJST 24-12 point 4: the crystal and infernal harpoons have the same special (OSRS Wiki).
+SpecialAttacks.registerInstant(100, *gg.rsmod.plugins.content.skills.fishing.Harpoons.ALL) { p ->
     p.forceChat("Here fishy fishies!")
     p.playSound(Sfx.FISHING_CAST)
     p.skills.alterCurrentLevel(Skills.FISHING, 3, capValue = 3)

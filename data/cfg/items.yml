@@ -319328,3 +319328,331 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26334
+  name: "Raw anglerfish"
+  examine: "I should try cooking this."
+  tradeable: true
+  weight: 0.4
+  equipment: null
+- id: 26335
+  name: "Raw anglerfish"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26336
+  name: "Burnt anglerfish"
+  examine: "Oops!"
+  tradeable: true
+  weight: 0.4
+  equipment: null
+- id: 26337
+  name: "Burnt anglerfish"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26338
+  name: "Sandworms"
+  examine: "Can be used as bait for catching anglerfish."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26339
+  name: "Sacred eel"
+  examine: "An eel that used to live in a toxic swamp containing Zulrah's discarded scales."
+  tradeable: false
+  weight: 0.6
+  equipment: null
+- id: 26340
+  name: "Infernal eel"
+  examine: "An infernal eel that has now hardened. Perhaps it could be cracked open."
+  tradeable: false
+  weight: 0.6
+  equipment: null
+- id: 26341
+  name: "Crystal harpoon"
+  examine: "A very powerful harpoon."
+  tradeable: false
+  weight: 0.907
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7362
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 5
+    attack_stab: 38
+    attack_slash: 32
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 1
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 42
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26342
+  name: "Crystal harpoon (inactive)"
+  examine: "A very powerful harpoon."
+  tradeable: false
+  weight: 0.907
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7363
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 5
+    attack_stab: 38
+    attack_slash: 32
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 1
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 42
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 16, 'level': 50}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26343
+  name: "Infernal harpoon"
+  examine: "A very powerful, fiery harpoon."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7364
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 5
+    attack_stab: 38
+    attack_slash: 32
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 1
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 42
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26344
+  name: "Infernal harpoon (uncharged)"
+  examine: "A formerly powerful, fiery harpoon."
+  tradeable: false
+  weight: 2.267
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7365
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 5
+    attack_speed: 5
+    attack_stab: 38
+    attack_slash: 32
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 1
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 42
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2500
+    skill_reqs: [{'skill': 0, 'level': 60}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26345
+  name: "Angler hat"
+  examine: "This will help with fishing."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7366
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26346
+  name: "Angler top"
+  examine: "This will help with fishing."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7367
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26347
+  name: "Angler waders"
+  examine: "This will help with fishing."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7368
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26348
+  name: "Angler boots"
+  examine: "Where's Welly?"
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7369
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26349
+  name: "Fish barrel"
+  examine: "Like stashing fish in a barrel."
+  tradeable: false
+  weight: 1.39
+  equipment: null
+- id: 26350
+  name: "Open fish barrel"
+  examine: "Like stashing fish in a barrel."
+  tradeable: false
+  weight: 1.39
+  equipment: null
+- id: 26359
+  name: "Spirit flakes"
+  examine: "Fish flakes infused with spirit energy that help attract extra fish while you're fishing."
+  tradeable: false
+  weight: 0.0
+  equipment: null
