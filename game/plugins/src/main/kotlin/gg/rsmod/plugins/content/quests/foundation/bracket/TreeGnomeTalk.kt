@@ -113,7 +113,6 @@ object TreeGnomeTalk {
             "The spirit tree has looked over us for centuries. Now we must pay our respects.",
             "#The gnomes begin to chant. Meanwhile, King Bolren holds the orbs of protection out in front of him.",
         )
-        if (!player.inventory.remove(Items.ORBS_OF_PROTECTION).hasSucceeded()) return false
         TreeGnomeVillage.ceremony(this)
         play(
             BOLREN,
@@ -125,7 +124,8 @@ object TreeGnomeTalk {
             ">Thank you King Bolren.",
             "The tree has many other powers, some of which I cannot reveal. As a friend of the gnome people, I can now allow you to use the tree's magic to teleport to other trees grown from related seeds.",
         )
-        return true
+        // Only now: walking off during the ceremony costs nothing and the Quest Helper does not ask for them again.
+        return player.inventory.remove(Items.ORBS_OF_PROTECTION).hasSucceeded()
     }
 
     // ------------------------------------------------------------------------------------------------ Commander Montai
