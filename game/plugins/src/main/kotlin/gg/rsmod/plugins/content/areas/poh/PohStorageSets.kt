@@ -20,6 +20,13 @@ object PohStorageSets {
             StorageSet("Fire cape", PohStorage.Family.CAPE_RACK, intArrayOf(6570)),
             StorageSet("Wilderness cape", PohStorage.Family.CAPE_RACK, intArrayOf(4315, 4317, 4319, 4321, 4323, 4325, 4327, 4329, 4331, 4333, 4335, 4337, 4339, 4341, 4343, 4345, 4347, 4349, 4351, 4353, 4355, 4357, 4359, 4361, 4363, 4365, 4367, 4369, 4371, 4373, 4375, 4377, 4379, 4381, 4383, 4385, 4387, 4389, 4391, 4393, 4395, 4397, 4399, 4401, 4403, 4405, 4407, 4409, 4411, 4413)),
             StorageSet("God cape", PohStorage.Family.CAPE_RACK, intArrayOf(2413, 2412, 2414)),
+            // Not in 2009scape: OSRS Wiki {{Costume storage|cape rack}} on each of these six cape pages (REWARD-STORE-2512).
+            StorageSet("Imbued Saradomin cape", PohStorage.Family.CAPE_RACK, intArrayOf(22389)),
+            StorageSet("Imbued Guthix cape", PohStorage.Family.CAPE_RACK, intArrayOf(22390)),
+            StorageSet("Imbued Zamorak cape", PohStorage.Family.CAPE_RACK, intArrayOf(22391)),
+            StorageSet("Imbued Saradomin cape (Deadman)", PohStorage.Family.CAPE_RACK, intArrayOf(24986)),
+            StorageSet("Imbued Guthix cape (Deadman)", PohStorage.Family.CAPE_RACK, intArrayOf(24985)),
+            StorageSet("Imbued Zamorak cape (Deadman)", PohStorage.Family.CAPE_RACK, intArrayOf(24984)),
             StorageSet("Attack cape", PohStorage.Family.CAPE_RACK, intArrayOf(9747, 9749, 9748)),
             StorageSet("Defence cape", PohStorage.Family.CAPE_RACK, intArrayOf(9753, 9754, 9755)),
             StorageSet("Strength cape", PohStorage.Family.CAPE_RACK, intArrayOf(9750, 9751, 9752)),

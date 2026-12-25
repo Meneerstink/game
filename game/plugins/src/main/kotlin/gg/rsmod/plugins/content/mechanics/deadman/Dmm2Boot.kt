@@ -147,8 +147,8 @@ object Dmm2Boot {
      *  - Annihilation: six stages HUMAN_DEADMAN_ANNIHILATION_REWARD_TELEPORT_01.._06 13702..13707 paired with spotanims
      *    DEADMAN_2026_HOME_TELE_SPOTANIM_01.._06 3566..3571 (their seqs 13709..13714); every stage is 90 client cycles = 3 ticks
      *    (the _FULL versions 13701 / 3565 are 541 / 540 cycles = the same 18 ticks in one piece).
-     *  - Armageddon: one stage HUMAN_DEADMAN_ARMAGEDDON_REWARD_TELEPORT_01 11444 (690 cycles = 23 ticks) with spotanim 2909, whose seq is
-     *    VFX_DM_ARMAGEDDON_TELEPORT_01 11445 (also 690 cycles). Spotanim 2909 comes in with OsrsFxImportTool batch dmm2-home-tele-av.
+     *  - Armageddon: five stages DMM2024_HOME_TELEPORT_HUMAN_1..5 11446..11450 with spotanims 2910..2914 (their seqs 11451..11455), 90 +
+     *    150 + 150 + 120 + 180 = 690 cycles = 23 ticks. The one-piece version 11444 / 2909 is the same cast but has no sounds.
      * A style whose ids are not all imported stays unavailable (the default cast plays), as before.
      */
     private fun installHomeTeleports() {
@@ -156,10 +156,10 @@ object Dmm2Boot {
             DeadmanHomeTeleport.Stage(Dmm2Ids.seq(13702 + i) ?: return@map null, Dmm2Ids.spot(3566 + i) ?: return@map null, 3)
         }
         if (annihilation.all { it != null }) DeadmanHomeTeleport.install(NigelRewardStore.Teleport.ANNIHILATION, annihilation.filterNotNull())
-        val armageddonSeq = Dmm2Ids.seq(11444)
-        val armageddonSpot = Dmm2Ids.spot(2909)
-        if (armageddonSeq != null && armageddonSpot != null)
-            DeadmanHomeTeleport.install(NigelRewardStore.Teleport.ARMAGEDDON, listOf(DeadmanHomeTeleport.Stage(armageddonSeq, armageddonSpot, 23)))
+        val armageddon = listOf(3, 5, 5, 4, 6).mapIndexed { i, ticks ->
+            DeadmanHomeTeleport.Stage(Dmm2Ids.seq(11446 + i) ?: return, Dmm2Ids.spot(2910 + i) ?: return, ticks)
+        }
+        DeadmanHomeTeleport.install(NigelRewardStore.Teleport.ARMAGEDDON, armageddon)
     }
 
     /**

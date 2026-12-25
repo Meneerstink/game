@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.deadman
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.game.model.entity.Player
@@ -200,8 +201,17 @@ listOfNotNull(Dmm2Ids.npc(8391), Dmm2Ids.npc(8390)).distinct().forEach { id ->
         store.contract.skins.flatMap { it.acceptedBases + it.cosmetic }.distinct().forEach { item ->
             on_item_on_npc(item = item, npc = id) {
                 val npc = player.getInteractingNpc(); val slot = player.getInteractingItemSlot()
+                // Transcript:Nigel: no question first, straight to the box with the item he was given.
+                val given = Item(item).getName(world.definitions)
                 player.queue {
-                    if (options("Yes.", "No.", title = "Add or remove the Deadman cosmetic?") == 1 && Dmm2Interactions.near(player, npc)) store.convert(player, slot, item)
+                    when (if (Dmm2Interactions.near(player, npc)) store.convert(player, slot, item) else return@queue) {
+                        NigelRewardStore.Result.OK ->
+                            itemMessageBox(Dmm2ScrollText.trimmed(given, store.contract.skins.any { it.cosmetic == item }), item = item)
+                        NigelRewardStore.Result.LOCKED -> store.contract.skins.firstOrNull { item in it.acceptedBases || item == it.cosmetic }
+                            ?.let { Dmm2ScrollText.locked(it.unlock) }?.let { player.message(it) }
+                        NigelRewardStore.Result.UNSUPPORTED -> player.message(Dmm2ScrollText.ANCIENT_ROUTE)
+                        else -> player.message("Nothing interesting happens.")
+                    }
                 }
             }
         }
@@ -211,6 +221,10 @@ listOfNotNull(Dmm2Ids.npc(8391), Dmm2Ids.npc(8390)).distinct().forEach { id ->
             on_item_on_npc(item = item, npc = id) {
                 val npc = player.getInteractingNpc(); val slot = player.getInteractingItemSlot()
                 player.queue {
+                    if (NigelRewardStore.unlocked(player, reward)) {
+                        itemMessageBox(Dmm2ScrollText.nigelAlready(reward)!!, item = item)
+                        return@queue
+                    }
                     if (options(unlockOption, "Cancel.", title = "This will consume the scroll.") == 1 && Dmm2Interactions.near(player, npc) &&
                         store.unlock(player, reward, slot, item) == NigelRewardStore.Result.OK) {
                         DeadmanHomeTeleport.refreshOp(player)
@@ -234,9 +248,20 @@ NigelRewardStore.active?.let { store ->
     (godCapes + ancient).distinct().filter { it != fabric }.forEach { cape ->
         on_item_on_item(item1 = fabric, item2 = cape) {
             if (cape in ancient) {
-                player.message("Nigel cannot theme this cape. Use Ancient fabric on a Deadman imbued god cape to make the Deadman ancient cape.")
+                player.message(Dmm2ScrollText.ANCIENT_ROUTE)
             } else {
                 player.message("Take the fabric to Nigel in Lumbridge, then use this cape on him to give it the Deadman: Armageddon theme.")
+            }
+        }
+    }
+}
+
+// SPELER-20261225-5: Read says 'You can hand this in to an Estate Agent', but using the blueprints on the agent did nothing.
+NigelRewardStore.active?.contract?.rewards?.get(NigelRewardStore.Reward.BLUEPRINTS)?.let { blueprints ->
+    listOf(Npcs.ESTATE_AGENT, Npcs.ESTATE_AGENT_6715).forEach { agent ->
+        on_item_on_npc(item = blueprints, npc = agent) {
+            player.queue {
+                gg.rsmod.plugins.content.areas.poh.EstateAgent.applyStyle(this, gg.rsmod.plugins.content.areas.poh.PlayerHouse.Style.WILDERNESS)
             }
         }
     }
@@ -259,7 +284,7 @@ NigelRewardStore.active?.let { store -> store.contract.rewards.forEach { (reward
             val text = Dmm2ScrollText.teleport(reward) ?: return@on_item_option
             player.queue {
                 if (NigelRewardStore.unlocked(player, reward)) {
-                    text.already?.let { itemMessageBox(it, item = item) }
+                    itemMessageBox(text.already, item = item)
                     return@queue
                 }
                 itemMessageBox(text.ask, item = item)
