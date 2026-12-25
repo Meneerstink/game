@@ -26,9 +26,9 @@ object B7190Quests {
         listOf(
             BracketNpc(Npcs.KING_BOLREN, null, Direction.SOUTH, listOf("The gnomes thank you for your help, friend.")),
             BracketNpc(Npcs.COMMANDER_MONTAI, null, Direction.SOUTH, listOf("The battle against the Khazard troops is far from over.")),
-            BracketNpc(Npcs.HAZELMERE, null, Direction.SOUTH, listOf("The island is quiet, and I like it that way.")),
-            BracketNpc(Npcs.CHARLIE, Tile(2464, 3494, 3), Direction.SOUTH, listOf("Let me out of here, will you?")),
-            BracketNpc(Npcs.FOREMAN, null, Direction.SOUTH, listOf("The shipyard is busy today.")),
+            BracketNpc(Npcs.HAZELMERE, null, Direction.SOUTH, listOf("Blah, blah...blah, blah.")),
+            BracketNpc(Npcs.CHARLIE, TheGrandTree.CHARLIES_CELL, Direction.EAST, listOf("Let me out of here, will you?")),
+            BracketNpc(Npcs.FOREMAN, null, Direction.SOUTH, listOf("The foreman is too busy to talk."), extra = { true.also { messageBox("The foreman is too busy to talk.") } }),
             BracketNpc(Npcs.DENULTH, null, Direction.SOUTH, listOf("Welcome back friend!")),
             BracketNpc(Npcs.GODRIC, null, Direction.SOUTH, listOf("I never want to see a troll again.")),
             BracketNpc(Npcs.DUNSTAN, null, Direction.SOUTH, listOf("Anvil work is honest work."), extra = { lawTalismanReclaim() }),

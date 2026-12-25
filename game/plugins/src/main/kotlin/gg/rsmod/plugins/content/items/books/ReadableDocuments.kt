@@ -755,6 +755,124 @@ object ReadableDocuments {
             Mi lovos te lemanto Daconia arpos
             et Daconia arpos eto meriz ta priwl!
         """.trimIndent()),
+        // Source: https://oldschool.runescape.wiki/w/Transcript:Translation_book (QUESTS-VOLLEDIG 13)
+        Document(Items.TRANSLATION_BOOK, "Translation book", "https://oldschool.runescape.wiki/w/Transcript:Translation_book", """
+            Gnome-English Translation
+            written by Anita
+
+            This text contains the ancient Gnome words I have managed to translate thus far.
+
+            -A-
+            arpos: rocks
+            ando: gate
+            andra: city
+            ataris: cow
+
+            -C-
+            cef: threat
+            cheray: lazy
+            Cinqo: King
+            cretor: bucket
+
+            -E-
+            eis: me
+            es: a
+            et: and
+            eto: will
+
+            -G-
+            gandius: jungle
+            Gal: All
+            gentis: leaf
+            gutus: banana
+            gomondo: branch
+
+            -H-
+            har: old
+            harij: harpoon
+            hewo: grass
+
+            -I-
+            ip: you
+            imindus: quest
+            irno: translate
+
+            -K-
+            kar: no
+            kai: boat
+            ko: sail
+
+            -L-
+            lauf: eye
+            laquinay: common sense
+            lemanto: man
+            lemantolly: stupid man
+            lovos: gave
+
+            -M-
+            meso: came
+            meriz: kill
+            mina: time(s)
+            mos: coin
+            mi: I
+            mond: seal
+
+            -P-
+            por: long
+            prit: with
+            priw: tree
+            pro: to
+
+            -Q-
+            Qui: guard
+            Quir: guardian
+
+            -R-
+            rentos: agility
+
+            -S-
+            sarko: Begone
+            sind: big
+
+            -T-
+            ta: the
+            tuzo: open
+
+            -U-
+            Undri: lands
+            Umesco: Soul
+        """.trimIndent()),
+        // Source: https://oldschool.runescape.wiki/w/Transcript:Glough%27s_journal (QUESTS-VOLLEDIG 13)
+        Document(Items.GLOUGHS_JOURNAL, "Glough's journal", "https://oldschool.runescape.wiki/w/Transcript:Glough%27s_journal", """
+            The migration failed!
+
+            After spending half a century hiding underground you would think that the great migration would have improved life on Gielinor for tree gnomes. However, rather than the great liberation promised to us by King Healthorg at the end of the last age, we have been forced to live in hiding, up trees or in the gnome maze, laughed at and mocked by man. Living in constant fear of human aggression, we are in a no better situation now than when we lived in the caves! Change must come soon!
+
+            They must be stopped!
+
+            Today I heard of three more gnomes slain by Khazard's human troops for fun, I can't control my anger! Humanity seems to have acquired a level of arrogance comparable to that of Zamorak, killing and pillaging at will! We are small and at heart not warriors but something must be done! We will pick up arms and go forth into the human world! We will defend ourselves and we will pursue justice for all gnomes who fell at the hands of humans!
+
+            Gaining support.
+
+            Some of the local gnomes seem strangely deluded about humans, many actually believe that humans are not all naturally evil but instead vary from person to person. This sort of talk could be the end for the tree gnomes and I must continue to convince my fellow gnome folk the cold truth about these human creatures! How they will not stop until all gnome life is destroyed! Unless we can destroy them first!
+        """.trimIndent()),
+        // Source: https://oldschool.runescape.wiki/w/Transcript:Invasion_plans (QUESTS-VOLLEDIG 13)
+        Document(Items.INVASION_PLANS, "Invasion plans", "https://oldschool.runescape.wiki/w/Transcript:Invasion_plans", """
+            Invasion
+
+            Troops board three fleets of battleships at Karamja.
+
+            Fleet 1
+            Attacks Misthalin from the south.
+
+            Fleet 2
+            Groups at Crandor and attacks Asgarnia from the west.
+
+            Fleet 3
+            Sails north to attack Kandarin from south, reinforced by gnome foot soldiers leaving gnome stronghold.
+
+            Take no prisoners!
+        """.trimIndent()),
         // Source: https://oldschool.runescape.wiki/w/Transcript:Lumber_order (PROJECT48 O10)
         Document(Items.LUMBER_ORDER, "Lumber order", "https://oldschool.runescape.wiki/w/Transcript:Lumber_order", """
             Karamja shipyard
