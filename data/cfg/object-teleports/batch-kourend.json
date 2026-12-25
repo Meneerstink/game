@@ -1,0 +1,437 @@
+{
+ "provenance": "KOUREND-RESTEN-2512 (owner 25-12): gangplanks, caves and lifts of Great Kourend and its dungeons.",
+ "teleports": [
+  {
+   "id": 71296,
+   "name": "kourend_50063",
+   "option": "Cross",
+   "tile": {
+    "x": 1809,
+    "z": 3679,
+    "height": 0
+   },
+   "to": {
+    "x": 1811,
+    "z": 3679,
+    "height": 1
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 71297,
+   "name": "kourend_50064",
+   "option": "Cross",
+   "tile": {
+    "x": 1810,
+    "z": 3679,
+    "height": 1
+   },
+   "to": {
+    "x": 1808,
+    "z": 3679,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 71298,
+   "name": "kourend_50065",
+   "option": "Cross",
+   "tile": {
+    "x": 1495,
+    "z": 3403,
+    "height": 0
+   },
+   "to": {
+    "x": 1493,
+    "z": 3403,
+    "height": 1
+   },
+   "source": "same landing as its twin at Port Piscarilius (50063/50064)"
+  },
+  {
+   "id": 71299,
+   "name": "kourend_50066",
+   "option": "Cross",
+   "tile": {
+    "x": 1494,
+    "z": 3403,
+    "height": 1
+   },
+   "to": {
+    "x": 1496,
+    "z": 3403,
+    "height": 0
+   },
+   "source": "same landing as its twin at Port Piscarilius (50063/50064)"
+  },
+  {
+   "id": 69432,
+   "name": "kourend_27777",
+   "option": "Cross",
+   "tile": {
+    "x": 1824,
+    "z": 3692,
+    "height": 0
+   },
+   "to": {
+    "x": 1824,
+    "z": 3694,
+    "height": 1
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 69433,
+   "name": "kourend_27778",
+   "option": "Cross",
+   "tile": {
+    "x": 1824,
+    "z": 3693,
+    "height": 1
+   },
+   "to": {
+    "x": 1824,
+    "z": 3691,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70116,
+   "name": "kourend_29723",
+   "option": "Cross",
+   "tile": {
+    "x": 1504,
+    "z": 3398,
+    "height": 0
+   },
+   "to": {
+    "x": 1504,
+    "z": 3396,
+    "height": 1
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70117,
+   "name": "kourend_29724",
+   "option": "Cross",
+   "tile": {
+    "x": 1504,
+    "z": 3397,
+    "height": 1
+   },
+   "to": {
+    "x": 1504,
+    "z": 3399,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70904,
+   "name": "kourend_42248",
+   "option": "Enter",
+   "tile": {
+    "x": 1421,
+    "z": 3587,
+    "height": 0
+   },
+   "to": {
+    "x": 1432,
+    "z": 9913,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74248,
+   "name": "kourend_42247",
+   "option": "Exit",
+   "tile": {
+    "x": 1431,
+    "z": 9914,
+    "height": 0
+   },
+   "to": {
+    "x": 1420,
+    "z": 3588,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70153,
+   "name": "kourend_30236",
+   "option": "Enter",
+   "tile": {
+    "x": 1436,
+    "z": 3671,
+    "height": 0
+   },
+   "to": {
+    "x": 1435,
+    "z": 10077,
+    "height": 3
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74186,
+   "name": "kourend_30234",
+   "option": "Climb-up",
+   "tile": {
+    "x": 1435,
+    "z": 10078,
+    "height": 3
+   },
+   "to": {
+    "x": 1435,
+    "z": 3671,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70214,
+   "name": "kourend_32403",
+   "option": "Enter",
+   "tile": {
+    "x": 1483,
+    "z": 3548,
+    "height": 0
+   },
+   "to": {
+    "x": 1483,
+    "z": 9951,
+    "height": 3
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74231,
+   "name": "kourend_32401",
+   "option": "Climb-up",
+   "tile": {
+    "x": 1483,
+    "z": 9950,
+    "height": 3
+   },
+   "to": {
+    "x": 1483,
+    "z": 3549,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70191,
+   "name": "kourend_31690",
+   "option": "Enter",
+   "tile": {
+    "x": 1644,
+    "z": 3449,
+    "height": 0
+   },
+   "to": {
+    "x": 1646,
+    "z": 9848,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74200,
+   "name": "kourend_31691",
+   "option": "Climb",
+   "tile": {
+    "x": 1646,
+    "z": 9849,
+    "height": 0
+   },
+   "to": {
+    "x": 1643,
+    "z": 3450,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 70004,
+   "name": "kourend_28855",
+   "option": "Enter",
+   "tile": {
+    "x": 1601,
+    "z": 3506,
+    "height": 0
+   },
+   "to": {
+    "x": 1596,
+    "z": 9900,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74159,
+   "name": "kourend_28856",
+   "option": "Climb",
+   "tile": {
+    "x": 1597,
+    "z": 9900,
+    "height": 0
+   },
+   "to": {
+    "x": 1606,
+    "z": 3508,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74196,
+   "name": "kourend_30258",
+   "option": "Enter",
+   "tile": {
+    "x": 1458,
+    "z": 10075,
+    "height": 2
+   },
+   "to": {
+    "x": 1457,
+    "z": 10075,
+    "height": 1
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74197,
+   "name": "kourend_30259",
+   "option": "Enter",
+   "tile": {
+    "x": 1458,
+    "z": 10075,
+    "height": 1
+   },
+   "to": {
+    "x": 1457,
+    "z": 10075,
+    "height": 2
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74196,
+   "name": "kourend_30258",
+   "option": "Enter",
+   "tile": {
+    "x": 1458,
+    "z": 10095,
+    "height": 2
+   },
+   "to": {
+    "x": 1457,
+    "z": 10096,
+    "height": 1
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74197,
+   "name": "kourend_30259",
+   "option": "Enter",
+   "tile": {
+    "x": 1458,
+    "z": 10095,
+    "height": 1
+   },
+   "to": {
+    "x": 1457,
+    "z": 10096,
+    "height": 2
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74196,
+   "name": "kourend_30258",
+   "option": "Enter",
+   "tile": {
+    "x": 1437,
+    "z": 10094,
+    "height": 3
+   },
+   "to": {
+    "x": 1438,
+    "z": 10093,
+    "height": 2
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74197,
+   "name": "kourend_30259",
+   "option": "Enter",
+   "tile": {
+    "x": 1437,
+    "z": 10094,
+    "height": 2
+   },
+   "to": {
+    "x": 1438,
+    "z": 10093,
+    "height": 3
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74196,
+   "name": "kourend_30258",
+   "option": "Enter",
+   "tile": {
+    "x": 1452,
+    "z": 10068,
+    "height": 3
+   },
+   "to": {
+    "x": 1451,
+    "z": 10068,
+    "height": 2
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 74197,
+   "name": "kourend_30259",
+   "option": "Enter",
+   "tile": {
+    "x": 1452,
+    "z": 10068,
+    "height": 2
+   },
+   "to": {
+    "x": 1451,
+    "z": 10068,
+    "height": 3
+   },
+   "source": "Skretzo shortest-path transports.tsv"
+  },
+  {
+   "id": 71272,
+   "name": "kourend_48720",
+   "option": "Travel",
+   "tile": {
+    "x": 1193,
+    "z": 3453,
+    "height": 0
+   },
+   "to": {
+    "x": 1229,
+    "z": 3469,
+    "height": 0
+   },
+   "source": "Skretzo shortest-path boats.tsv"
+  }
+ ]
+}

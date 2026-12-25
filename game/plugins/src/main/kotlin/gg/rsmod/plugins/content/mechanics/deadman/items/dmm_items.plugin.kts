@@ -187,12 +187,9 @@ for (sword in intArrayOf(DmmItems.WILDERNESS_SWORD_3, DmmItems.WILDERNESS_SWORD_
     on_equipment_option(sword, "teleport") { DmmItems.wildernessSwordTeleport(player, sword) }
 }
 
-/* p48-gptb-rest. Reminisce and Old Memorial recharge await the owner's Kourend decision. */
 on_item_option(BookOfTheDead.ITEM, "check") { BookOfTheDead.check(player) }
 on_item_option(BookOfTheDead.ITEM, "read") { RoseMemoirs.book.open(player) }
-// N537 stap 3a (census 25-11): Reminisce was a dead option. Its teleports all go to Kourend, which is not in this world (owner:
-// Kourend parked); ADAPTED: a line instead of a silent option, no charge used.
-on_item_option(BookOfTheDead.ITEM, "reminisce") { player.message("The memories in this book lead to Kourend, which cannot be reached from this world.") }
+// "Reminisce" and the Old Memorial: areas/kourend/kourend_travel.plugin.kts.
 on_item_option(BookOfTheDead.ITEM, "destroy") {
     val slot = player.getInteractingItemSlot()
     val expected = player.inventory[slot] ?: return@on_item_option

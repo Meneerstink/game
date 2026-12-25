@@ -7,11 +7,11 @@ arrowDefinitions.values.forEach { arrow ->
     on_item_on_item(item1 = arrow.tips, item2 = Items.HEADLESS_ARROW) {
         val arrowTipCount = player.inventory.getItemCount(arrow.tips)
         val headlessArrowCount = player.inventory.getItemCount(Items.HEADLESS_ARROW)
-        val setCount = minOf(arrowTipCount / arrow.amount, headlessArrowCount / arrow.amount)
+        val sets = ArrowData.sets(minOf(arrowTipCount, headlessArrowCount), arrow.amount)
         player.queue {
             produceItemBox(
                 arrow.product,
-                maxItems = (1 + setCount).coerceAtMost(10),
+                maxItems = sets,
                 option = SkillDialogueOption.MAKE_SETS,
                 title = "Choose how many sets of 15 arrows you<br>wish to make, then click on the item to begin.",
                 extraNames = arrayOf("(Set of 15)"),

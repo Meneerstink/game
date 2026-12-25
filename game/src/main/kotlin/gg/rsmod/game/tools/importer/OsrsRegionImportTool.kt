@@ -558,6 +558,12 @@ object OsrsRegionImportTool {
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
                 sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            // KOUREND-RESTEN-2512 (owner 25-12 'dungeons ... alles wat in kourend staat'): the undergrounds whose entrances did nothing - Chasm of
+            // Fire 5789, Giants' Den 5786, Shayzien Crypts 6043, Crabclaw Caves 6553 + 6809, Woodcutting Guild ent dungeon 6298.
+            "kourend-dungeons" to Batch(listOf(5789, 5786, 6043, 6553, 6809, 6298), emptyList(), "Chasm of Fire, Giants' Den, Shayzien Crypts, Crabclaw Caves, Ent dungeon",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
             "lizardman-caves" to Batch(listOf(5275, 5277), emptyList(), "Lizardman Caves + Lizardman Temple (shamans)",
                 clearTileFlags = 0x8, dropHiddenOverlays = true,
                 sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
@@ -1128,7 +1134,7 @@ object OsrsRegionImportTool {
         println("XTEAS key of $square set to 0,0,0,0 (its loc file is unencrypted now)")
     }
 
-    private fun zeroXteaKey(square: Int) {
+    internal fun zeroXteaKey(square: Int) {
         val file = File(FeroxImportTool.XTEAS_FILE)
         val root = JsonParser().parse(file.readText()).asJsonArray
         if (root.none { it.asJsonObject.get("mapsquare").asInt == square }) {

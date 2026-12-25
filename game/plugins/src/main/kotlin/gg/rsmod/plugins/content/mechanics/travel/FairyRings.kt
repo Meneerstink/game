@@ -93,7 +93,9 @@ object FairyRings {
             "dir" to Destination("Other Realms: Gorak's Plane", Tile(3038, 5348, 0)),
             "dis" to Destination("Misthalin: Wizards' Tower", Tile(3108, 3149, 0)),
             "djp" to Destination("Kandarin: Tower of Life", Tile(2658, 3230, 0)),
-            "djr" to Destination("Kandarin: Sinclair Mansion (west)", Tile(2676, 3587, 0)),
+            // OSRS Wiki "Great Kourend": "The fairy ring DJR teleports players near the Chasm of Fire" (rev 667: Sinclair Mansion west; CJR
+            // still goes to the mansion's east side).
+            "djr" to Destination("Great Kourend: Chasm of Fire", Tile(1455, 3657, 0), exact = true),
             "dkp" to Destination("Karamja: South of Musa Point", Tile(2900, 3111, 0)),
             "dkr" to Destination("Misthalin: Edgeville", Tile(3129, 3496, 0)),
             "dks" to Destination("Kandarin: Polar Hunter area", Tile(2744, 3719, 0)),

@@ -7,14 +7,18 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.ATTACK_DELAY
+import gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.model.timer.SPECIAL_ATTACK_TIMER
+import gg.rsmod.game.model.timer.STAFF_OF_LIGHT_TIMER
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.freeze
+import gg.rsmod.plugins.api.ext.STUN_IMMUNITY_TIMER
 import gg.rsmod.plugins.api.ext.setSpellbook
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.getVarp
@@ -124,6 +128,7 @@ object CombatSuite : Conformance.Suite {
         scenario("stun") { shoveStun(run, a, b, arena) }
         scenario("damage responses") { damageResponses(run, a, b, arena) }
         scenario("venom") { venom(run, a, b, arena) }
+        scenario("staff-of-balance") { staffOfBalance(run, a, b, dummy, arena) }
         scenario("scorching burn") { scorchingBurn(run, a, dummy, arena) }
         // Explicit opt-in: the source caches for the inventory are only available in the tooling workspace.
         if (only == "gear inventory") scenario("gear inventory") { GearInventory.export(run) }
@@ -1029,11 +1034,20 @@ object CombatSuite : Conformance.Suite {
         reset(b, arena.transform(1, 0))
         b.timers.remove(gg.rsmod.game.model.timer.STUN_TIMER)
         a.equipment[3] = Item(Items.ZAMORAKIAN_SPEAR)
+        // The bots fight through the regular Deadman risk check and must carry the minimum risk.
+        a.inventory.add(Items.COINS_995, 250_000)
         a.attr[gg.rsmod.game.model.attr.LAST_KNOWN_WEAPON_TYPE] = a.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, Items.ZAMORAKIAN_SPEAR).weaponType
         a.addBlock(UpdateBlockType.APPEARANCE)
         wait(1)
         val start = b.tile
         AttackTab.setEnergy(a, 100)
+        val giant = run.npc(Npcs.HILL_GIANT, arena.transform(3, 0), "Shove giant")
+        val source = "OSRS Wiki Dragon spear; Void SpearShove.kt"
+        run.expectTrue(e, "large NPC fixture occupies several tiles", giant.getSize() > 1, "size=${giant.getSize()}", source)
+        val refusedGiant = SpecialAttacks.perform(a, giant, run.world)
+        run.check(e, "Shove refuses a large NPC", refusedGiant, source to SpecialAttacks.Outcome.FAILED)
+        run.check(e, "Shove against a large NPC keeps energy", AttackTab.getEnergy(a), source to 100)
+        run.remove(giant)
         a.setVarp(AttackTab.SPECIAL_ATTACK_VARP, 1)
         val c = run.world.currentCycle
         a.attack(b)
@@ -1049,10 +1063,15 @@ object CombatSuite : Conformance.Suite {
         a.resetInteractions()
         Combat.reset(a)
         if (stunAt < 0) {
-            run.add(Result(e, "setup: Zamorakian spear Shove stuns the player", Verdict.FAIL, "stunned", "not stunned (${lastMessages(run, "C1", c)})"))
+            val riskRefusal = gg.rsmod.plugins.content.mechanics.pvp.AttackRisk.refusal(a, b)
+            run.add(Result(e, "setup: Zamorakian spear Shove stuns the player", Verdict.FAIL, "stunned",
+                "not stunned (${riskRefusal ?: lastMessages(run, "C1", c)})"))
             return
         }
         run.check(e, "Shove special energy", 100 - AttackTab.getEnergy(a), "osrs wiki Dragon spear" to 25)
+        val refusedStunned = SpecialAttacks.perform(a, b, run.world)
+        run.check(e, "Shove refuses an already-stunned player", refusedStunned, source to SpecialAttacks.Outcome.FAILED)
+        run.check(e, "Shove against an already-stunned player keeps energy", AttackTab.getEnergy(a), source to 75)
         val before = Math.max(Math.abs(start.x - a.tile.x), Math.abs(start.z - a.tile.z))
         val after = Math.max(Math.abs(b.tile.x - a.tile.x), Math.abs(b.tile.z - a.tile.z))
         run.expectTrue(e, "the target is pushed back", after > before, "from $start to ${b.tile} (attacker ${a.tile})", "osrs wiki: pushes the target back")
@@ -1062,11 +1081,17 @@ object CombatSuite : Conformance.Suite {
         val pushed = b.tile
         var endAt = -1
         var moved = -1
+        var bindImmunity = 0
+        var bindRefused = false
         t = 0
         while (t++ < 15) {
             Bots.walk(b, pushed.transform(0, 5))
             wait(1)
-            if (endAt < 0 && !b.timers.has(gg.rsmod.game.model.timer.STUN_TIMER)) endAt = run.world.currentCycle
+            if (endAt < 0 && !b.timers.has(gg.rsmod.game.model.timer.STUN_TIMER)) {
+                endAt = run.world.currentCycle
+                if (b.timers.has(FREEZE_IMMUNITY_TIMER)) bindImmunity = b.timers[FREEZE_IMMUNITY_TIMER]
+                bindRefused = !b.freeze(8, a) {}
+            }
             if (!b.tile.sameAs(pushed)) {
                 moved = run.world.currentCycle - stunAt
                 break
@@ -1077,6 +1102,8 @@ object CombatSuite : Conformance.Suite {
         val landed = hitEvents(run, "C2", dealt).firstOrNull()?.first
         run.expectTrue(e, "a hit dealt during the stun lands when the stun ends", landed != null && endAt > 0 && landed >= endAt - 1 && landed <= endAt + 1,
             "dealt t$dealt (delay 1) landed t$landed stun ended t$endAt", "osrs wiki: incoming damage stalled until the stun expires")
+        run.check(e, "bind immunity at the end of Shove (ticks)", bindImmunity, source to 5)
+        run.check(e, "a bind is refused after Shove", bindRefused, source to true)
         // One tick of immunity after the stun wears off.
         b.timers.remove(gg.rsmod.game.model.timer.STUN_TIMER)
         wait(3)
@@ -1089,7 +1116,16 @@ object CombatSuite : Conformance.Suite {
         val acceptedNext = b.stun(5) {}
         b.timers.remove(gg.rsmod.game.model.timer.STUN_TIMER)
         run.expectTrue(e, "stun immunity: refused on the tick the stun ends, allowed one tick later", refusedAtEnd && acceptedNext, "refused=$refusedAtEnd next=$acceptedNext", "osrs wiki: one tick of immunity")
+
+        b.timers.remove(STUN_IMMUNITY_TIMER)
         b.moveTo(arena.transform(1, 0))
+        AttackTab.setEnergy(a, 100)
+        val followUp = SpecialAttacks.perform(a, b, run.world)
+        run.check(e, "another Shove succeeds after immunity", followUp, source to SpecialAttacks.Outcome.PERFORMED)
+        if (followUp == SpecialAttacks.Outcome.PERFORMED) {
+            Combat.postAttack(a, b)
+            run.check(e, "attack delay after a successful Shove (ticks)", a.timers[ATTACK_DELAY], source to 5)
+        }
     }
 
     /**
@@ -1249,6 +1285,56 @@ object CombatSuite : Conformance.Suite {
         b.timers.remove(gg.rsmod.game.model.timer.POISON_IMMUNITY)
         b.skills.setBaseLevel(Skills.DEFENCE, 99)
         b.skills.setBaseLevel(Skills.MAGIC, 99)
+    }
+
+    private suspend fun QueueTask.staffOfBalance(
+        run: Conformance.Run,
+        wielder: Client,
+        opponent: Client,
+        dummy: Npc,
+        arena: Tile,
+    ) {
+        val entry = "combat Staff of balance"
+        val source = "OSRS Wiki Staff of Balance, Power of Death"
+        reset(wielder, arena)
+        reset(opponent, arena.transform(1, 0))
+        wielder.equipment[3] = Item(Items.STAFF_OF_BALANCE)
+        wielder.timers[SPECIAL_ATTACK_TIMER] = 1000
+        AttackTab.setEnergy(wielder, 99)
+        AttackTab.clickSpecialBar(wielder)
+        run.check(entry, "below full energy: energy kept", AttackTab.getEnergy(wielder), source to 99)
+        run.check(entry, "below full energy: no protection", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to false)
+
+        fun activate() {
+            AttackTab.setEnergy(wielder, 100)
+            AttackTab.clickSpecialBar(wielder, fromOrb = true)
+        }
+
+        suspend fun damage(sourcePawn: Pawn, type: HitType): Int {
+            keep(wielder)
+            val before = wielder.getCurrentLifepoints()
+            sourcePawn.dealHit(wielder, minHit = 20.0, maxHit = 20.0, landHit = true, delay = 0, hitType = type)
+            wait(2)
+            return before - wielder.getCurrentLifepoints()
+        }
+
+        activate()
+        run.check(entry, "orb activation spends full energy without a target", AttackTab.getEnergy(wielder), source to 0)
+        run.check(entry, "initial duration (ticks)", wielder.timers[STAFF_OF_LIGHT_TIMER], source to 100)
+        run.check(entry, "PvP melee", damage(opponent, HitType.MELEE), source to 10)
+        run.check(entry, "PvM melee", damage(dummy, HitType.MELEE), source to 10)
+        run.check(entry, "PvP magic", damage(opponent, HitType.MAGIC), source to 20)
+        wielder.equipment[3] = null
+        run.check(entry, "switch alone keeps the effect", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to true)
+        run.check(entry, "damage after switch is unreduced", damage(opponent, HitType.MELEE), source to 20)
+        run.check(entry, "damage after switch ends protection", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to false)
+
+        wielder.equipment[3] = Item(Items.STAFF_OF_BALANCE)
+        activate()
+        wait(100)
+        run.check(entry, "protection expires after one minute", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to false)
+        run.check(entry, "PvM melee after expiry", damage(dummy, HitType.MELEE), source to 20)
+        wielder.timers[SPECIAL_ATTACK_TIMER] = 50
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------------------------

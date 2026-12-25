@@ -26,7 +26,16 @@ enum class ArrowData(
     DRAGON(tips = Items.DRAGON_ARROWTIPS, product = Items.DRAGON_ARROW, levelRequirement = 90, experience = 225.0),
     ;
 
+    /** [experience] is for a full set of [amount]; a smaller last set earns its share. */
+    fun experienceFor(made: Int): Double = experience * made / amount
+
     companion object {
+        /** Sets offered for [supplies] shafts/heads: a last set may be smaller than [setSize]; 10 at a time at most. */
+        fun sets(
+            supplies: Int,
+            setSize: Int,
+        ): Int = ((supplies + setSize - 1) / setSize).coerceIn(1, 10)
+
         val arrowDefinitions = values().associateBy { it.product }
     }
 }

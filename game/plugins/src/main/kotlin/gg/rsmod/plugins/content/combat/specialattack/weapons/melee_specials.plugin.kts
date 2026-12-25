@@ -2,12 +2,16 @@ package gg.rsmod.plugins.content.combat.specialattack.weapons
 
 
 import gg.rsmod.plugins.content.combat.dealHit
+import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.adjacentTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.currentLevel
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drain
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drainUndrainedDefence
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeHit
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.shoveDestination
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.sweepTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
@@ -30,7 +34,7 @@ SpecialAttacks.register(25, Items.DRAGON_MACE) {
     player.animate(1060)
     player.graphic(251, 96)
     player.playSound(Sfx.SHATTER)
-    meleeHit(player, victim, accuracy = 1.25, damage = 1.5)
+    meleeHit(player, victim, accuracy = 1.25, damage = 1.5, defenceStyle = StyleType.CRUSH)
 }
 
 /* Dragon scimitar - Sever: 55%, +25% accuracy; a landed hit turns off the victim's protection prayers for 5 seconds. */
@@ -39,7 +43,7 @@ SpecialAttacks.register(55, Items.DRAGON_SCIMITAR, Items.DRAGON_SCIMITAR_OR) {
     // Rev-667 Sever look: animation 12031 + graphic 2118 (Novite PlayerCombat case 4587); 1872/347 were pre-667 ids.
     player.animate(12031)
     player.graphic(2118) // the sequence carries its own vorbis frame sounds (cache), so no server cue
-    meleeHit(player, victim, accuracy = 1.25) {
+    meleeHit(player, victim, accuracy = 1.25, defenceStyle = StyleType.SLASH) {
         if (victim is Player) {
             Prayers.deactivate(victim, Prayer.PROTECT_FROM_MAGIC)
             Prayers.deactivate(victim, Prayer.PROTECT_FROM_MISSILES)
@@ -60,11 +64,22 @@ SpecialAttacks.register(30, Items.DRAGON_HALBERD, gg.rsmod.plugins.content.items
     player.animate(1203)
     player.graphic(282, 96)
     player.playSound(Sfx.HALBERD_SWIPE)
-    meleeHit(player, victim, damage = 1.1, delay = 1)
+    meleeHit(player, victim, damage = 1.1, delay = 1, defenceStyle = StyleType.SLASH)
     if (victim.getSize() >= 2) {
-        meleeHit(player, victim, accuracy = 0.75, damage = 1.1, delay = 2)
+        meleeHit(player, victim, accuracy = 0.75, damage = 1.1, delay = 2, defenceStyle = StyleType.SLASH)
+    } else {
+        sweepTargets(player, victim).forEach { meleeHit(player, it, damage = 1.1, defenceStyle = StyleType.SLASH) }
     }
-    adjacentTargets(player, victim).forEach { other -> meleeHit(player, other, accuracy = 0.75, damage = 1.1, delay = 1) }
+}
+
+val shoveStunTicks = 5
+val shoveBindImmunityStart = TimerKey(resetOnDeath = true)
+
+on_timer(shoveBindImmunityStart) {
+    // OSRS Wiki, Dragon spear: binds cannot land for five ticks after Shove's stun wears off.
+    val immunity = gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
+    val existing = if (player.timers.has(immunity)) player.timers[immunity] else 0
+    player.timers[immunity] = maxOf(existing, gg.rsmod.plugins.api.ext.FREEZE_IMMUNITY_TICKS)
 }
 
 /* Dragon spear / Zamorakian spear - Shove: 25%, no damage; pushes the victim back one tile and stuns it for 3 seconds. */
@@ -74,29 +89,36 @@ SpecialAttacks.register(
     Items.ZAMORAKIAN_SPEAR, gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.ZAMORAKIAN_HASTA,
 ) {
     val victim = target
+    if (victim.getSize() > 1) {
+        player.message("That creature is too large to knock back!")
+        specialFailed()
+        return@register
+    }
+    if (!victim.canBeStunned()) {
+        player.message(if (victim is Player) "That player is already stunned!" else "That creature is already stunned!")
+        specialFailed()
+        return@register
+    }
     player.animate(1064)
+    // Like Void's SpearShove, the cooldown follows the duration of this special, not the weapon speed.
+    player.attr[gg.rsmod.plugins.content.combat.Combat.ATTACK_DELAY_OVERRIDE] = shoveStunTicks
+    if (victim is Player) victim.timers[shoveBindImmunityStart] = shoveStunTicks
     // Graphic 253's sequence 2039 carries the Shove sound (cache: synth 5274, radius 20); the server cue doubled it.
     player.graphic(253, 96)
-    if (victim.getSize() > 1 || !victim.canBeStunned()) {
-        player.message("That creature is too large to knock back.")
-        return@register
-    }
-    val dx = victim.tile.x - player.tile.x
-    val dz = victim.tile.z - player.tile.z
-    val dest = victim.tile.transform(Integer.signum(dx), Integer.signum(dz))
+    val dest = shoveDestination(player.tile, victim.tile, world.collision)
     // OSRS Wiki "Dragon spear": "the brief stun causes all incoming damage to be stalled until it expires, after which all damage
     // taken is applied at once" (PvP run 2026-10-03, conform combat "stun").
-    if (world.collision.isBlocked(victim.tile, gg.rsmod.game.model.Direction.between(victim.tile, dest), false)) {
-        victim.stun(5)
-        victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = 5
+    if (dest == null) {
+        victim.stun(shoveStunTicks)
+        victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = shoveStunTicks
         return@register
     }
-    victim.stun(5) {
+    victim.stun(shoveStunTicks) {
         victim.animate(424)
         victim.graphic(80, 96)
         if (victim is Player) victim.message("You have been stunned!")
     }
-    victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = 5
+    victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = shoveStunTicks
     victim.moveTo(dest.x, dest.z, dest.height)
 }
 
@@ -271,14 +293,16 @@ SpecialAttacks.register(50, Items.BARRELCHEST_ANCHOR) {
     }
 }
 
-/* Bone dagger - Backstab: 75%; guaranteed to hit when the victim isn't fighting you, lowers Defence by the damage dealt. */
+/* Bone dagger - Backstab: 75%; guaranteed if you did not deal the target's last damage. */
 SpecialAttacks.register(75, Items.BONE_DAGGER, Items.BONE_DAGGER_P, Items.BONE_DAGGER_P_8876, Items.BONE_DAGGER_P_8878) {
     val victim = target
     player.animate(4198)
     player.graphic(704)
     player.playSound(Sfx.DTTD_BONE_DAGGER_STAB)
-    val unaware = victim.attr[gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR]?.get() !== player
-    meleeHit(player, victim, forceLand = unaware) { dealt -> drain(victim, Skills.DEFENCE, dealt) }
+    val unaware = victim.damageMap.lastDamager() !== player
+    meleeHit(player, victim, forceLand = unaware, defenceStyle = StyleType.STAB) { dealt ->
+        drainUndrainedDefence(victim, dealt)
+    }
 }
 
 /* Rune claws - Impale: 25%, +10% accuracy and damage. */

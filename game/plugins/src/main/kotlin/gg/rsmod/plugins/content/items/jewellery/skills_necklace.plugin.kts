@@ -13,6 +13,9 @@ private val LOCATIONS =
         "Mining Guild" to Tile(3049, 9763, 0),
         "Crafting Guild" to Tile(2933, 3294, 0),
         "Cooking Guild" to Tile(3143, 3441, 0),
+        // Great Kourend is open since 24-12 (OSRS Wiki "Skills necklace").
+        "Woodcutting Guild" to gg.rsmod.plugins.content.areas.kourend.KourendTeleports.WOODCUTTING_GUILD,
+        "Farming Guild" to gg.rsmod.plugins.content.areas.kourend.KourendTeleports.FARMING_GUILD,
     )
 
 val SKILLS_NECKLACE =
@@ -40,28 +43,22 @@ on_item_option(item = Items.SKILLS_NECKLACE, option = "Rub") {
 SKILLS_NECKLACE.forEach { item ->
     on_item_option(item = item, option = "Rub") {
         player.queue {
-            when (options("Fishing Guild.", "Mining Guild.", "Crafting Guild.", "Cooking Guild.", "Nowhere.")) {
-                1 -> player.teleport(LOCATIONS["Fishing Guild"]!!, isEquipped = false)
-                2 -> player.teleport(LOCATIONS["Mining Guild"]!!, isEquipped = false)
-                3 -> player.teleport(LOCATIONS["Crafting Guild"]!!, isEquipped = false)
-                4 -> player.teleport(LOCATIONS["Cooking Guild"]!!, isEquipped = false)
-            }
+            val places = LOCATIONS.keys.toList()
+            val pick = options(*places.map { "$it." }.toTypedArray(), "Nowhere.")
+            places.getOrNull(pick - 1)?.let { player.teleport(LOCATIONS.getValue(it), isEquipped = false) }
         }
     }
 }
 
 SKILLS_NECKLACE.forEach { item ->
-    LOCATIONS.forEach { (location, endTile) ->
+    // The worn menu of (4) to (1) is the rev-667 one with four guilds, the (6) and (5) of the Fountain of Rune have the OSRS six.
+    val worn = world.definitions.get(ItemDef::class.java, item).equipmentMenu
+    LOCATIONS.filterKeys { name -> worn.any { it.equals(name, ignoreCase = true) } }.forEach { (location, endTile) ->
         on_equipment_option(item, option = location) {
             player.queue(TaskPriority.STRONG) {
                 player.teleport(endTile, isEquipped = true)
             }
         }
-    }
-    // N537 stap 3a (census 25-11): the OSRS necklace (6)/(5) lists "Woodcutting Guild" worn and it did nothing. That guild is in
-    // Kourend, which is not in this world (owner: Kourend parked) - a line instead of a silent option, no charge used. ADAPTED wording.
-    if (world.definitions.get(ItemDef::class.java, item).equipmentMenu.any { it.equals("Woodcutting Guild", ignoreCase = true) }) {
-        on_equipment_option(item, option = "Woodcutting Guild") { player.message("The Woodcutting Guild cannot be reached from this world.") }
     }
 }
 

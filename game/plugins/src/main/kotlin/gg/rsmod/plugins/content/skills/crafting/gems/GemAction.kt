@@ -38,12 +38,7 @@ object GemAction {
              * have a certain chance to "fail" and produce
              * a crushed gem and 75% less experience
              */
-            val failure =
-                gem.lowChance != -1 &&
-                    interpolate(gem.lowChance, gem.highChance, player.skills.getCurrentLevel(Skills.CRAFTING)) >
-                    RANDOM.nextInt(255)
-
-            if (!failure) {
+            if (!crushes(gem, player.skills.getCurrentLevel(Skills.CRAFTING), RANDOM.nextInt(256))) {
                 inventory.add(gem.cut)
                 player.addXp(Skills.CRAFTING, gem.experience)
             } else {
@@ -52,6 +47,13 @@ object GemAction {
             }
         }
     }
+
+    /** Opal, jade and red topaz: [GemData.lowChance]..[GemData.highChance] out of 256 is the chance to cut the gem whole; the rest crush. */
+    fun crushes(
+        gem: GemData,
+        level: Int,
+        roll: Int,
+    ): Boolean = gem.lowChance != -1 && interpolate(gem.lowChance, gem.highChance, level) <= roll
 
     private suspend fun canCut(
         task: QueueTask,
