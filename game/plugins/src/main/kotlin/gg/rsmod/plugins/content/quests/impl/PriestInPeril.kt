@@ -213,9 +213,22 @@ object PriestInPeril : Quest(
             else -> TODO("Not yet implemented")
         }
 
+    /** Takes up to [needed] rune essence, then pure essence, from the inventory; returns how many. */
+    fun takeEssence(
+        player: Player,
+        needed: Int,
+    ): Int {
+        var left = needed
+        for (essence in intArrayOf(Items.RUNE_ESSENCE, Items.PURE_ESSENCE)) {
+            val take = minOf(left, player.inventory.getItemCount(essence))
+            if (take > 0) left -= player.inventory.remove(essence, take).completed
+        }
+        return needed - left
+    }
+
     override fun finishQuest(player: Player) {
         player.advanceToQuestCompletion(this, 53)
-        player.inventory.add(Items.WOLFBANE)
+        gg.rsmod.plugins.content.quests.foundation.FoundationRewards.grant(player, Items.WOLFBANE, 1) // a full inventory: the bank
         player.addXp(Skills.PRAYER, 1406.0, modifiers = false) // N184: quest XP is exact
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list
         player.buildQuestFinish(
