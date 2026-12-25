@@ -59,7 +59,7 @@ object CookingAction {
                 inventory.add(data.burnt)
             }
             if (data.leftover != null) {
-                inventory.add(data.leftover)
+                player.giveBack(data.leftover)
             }
             task.wait(2)
         }

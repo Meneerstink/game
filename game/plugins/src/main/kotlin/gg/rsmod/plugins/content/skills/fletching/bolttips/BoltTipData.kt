@@ -20,7 +20,7 @@ enum class BoltTipData(
     RUBY(gem = Items.RUBY, tip = Items.RUBY_BOLT_TIPS, levelRequirement = 63, experience = 6.3, animation = 887),
     DIAMOND(gem = Items.DIAMOND, tip = Items.DIAMOND_BOLT_TIPS, levelRequirement = 65, experience = 7.0, animation = 890),
     DRAGONSTONE(gem = Items.DRAGONSTONE, tip = Items.DRAGON_BOLT_TIPS, levelRequirement = 71, experience = 8.2, animation = 885),
-    ONYX(gem = Items.ONYX, tip = Items.ONYX_BOLT_TIPS, levelRequirement = 73, experience = 9.4, animation = 2717),
+    ONYX(gem = Items.ONYX, tip = Items.ONYX_BOLT_TIPS, levelRequirement = 73, experience = 9.4, animation = 2717, amount = 24),
     ;
 
     companion object {

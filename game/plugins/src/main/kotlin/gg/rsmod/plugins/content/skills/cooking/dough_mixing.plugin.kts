@@ -70,8 +70,8 @@ fun mixDough(
         inventory.remove(waterContainer)
         inventory.remove(Items.POT_OF_FLOUR)
         inventory.add(dough)
-        inventory.add(emptyContainer)
-        inventory.add(Items.EMPTY_POT)
+        player.giveBack(emptyContainer)
+        player.giveBack(Items.EMPTY_POT)
         if (type.xp > 0.0) {
             player.addXp(Skills.COOKING, type.xp)
         }
