@@ -1219,9 +1219,10 @@ private fun Player.exactCombatLevel(): Double {
 
 private const val COMBAT_LEVEL_VARC = gg.rsmod.game.tools.importer.AllSettingsInterfaceImportTool.COMBAT_LEVEL_VARC
 
+/** Always sent: the server counts from 0 and a fresh client from -1 (SPELER-20261225-17). */
 fun Player.refreshCombatLevelDisplay() {
     val value = if (attr[PRECISE_COMBAT_LEVEL] == true) -(exactCombatLevel() * 100).roundToInt() else 0
-    if (getVarc(COMBAT_LEVEL_VARC) != value) setVarc(COMBAT_LEVEL_VARC, value)
+    setVarc(COMBAT_LEVEL_VARC, value)
 }
 
 fun Player.calculateAndSetCombatLevel(): Boolean {

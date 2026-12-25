@@ -143,7 +143,20 @@ class PerduLostPropertyTests {
         player.inventory[0] = Item(Items.AVAS_ACCUMULATOR)
         PerduLostProperty.observe(player)
         assertEquals(7_000L, PerduLostProperty.available(player).single { it.itemId == Items.AVAS_ACCUMULATOR }.price)
-        assertEquals(Items.VORKATHS_HEAD, PerduLostProperty.ENTRIES.single { it.itemId == Items.AVAS_ASSEMBLER }.consumes)
+    }
+
+    @Test
+    fun `a player who had the assembler buys it back for coins alone - no Vorkath's head`() {
+        val player = newPlayer()
+        assertTrue(PerduReclaim.offers(player).none { it.itemId == Items.AVAS_ASSEMBLER }, "never had it: not offered")
+        player.inventory.add(Items.AVAS_ASSEMBLER, 1)
+        PerduLostProperty.observe(player)
+        player.inventory.remove(Items.AVAS_ASSEMBLER, 1)
+        player.inventory.add(Items.COINS_995, 7_000)
+        val offer = PerduReclaim.offers(player).single { it.itemId == Items.AVAS_ASSEMBLER }
+        assertEquals(null, PerduReclaim.claim(player, offer))
+        assertEquals(1, player.inventory.getItemCount(Items.AVAS_ASSEMBLER))
+        assertEquals(0, player.inventory.getItemCount(Items.COINS_995))
     }
 
     @Test

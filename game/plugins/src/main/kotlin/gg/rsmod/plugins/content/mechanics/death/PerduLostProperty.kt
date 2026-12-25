@@ -23,8 +23,6 @@ object PerduLostProperty {
         val multiple: Boolean = false,
         /** Every id that counts as owning this item (broken/locked forms, duplicates, charge states). */
         val variants: Set<Int> = setOf(itemId),
-        /** An item Perdu takes as well (Ava's assembler: "Vorkath's head is required to purchase an assembler"). */
-        val consumes: Int? = null,
     )
 
     /**
@@ -86,7 +84,8 @@ object PerduLostProperty {
             Entry(Items.IVANDIS_FLAIL_30, 30_000, multiple = true, variants = (Items.IVANDIS_FLAIL_30..Items.IVANDIS_FLAIL_1).toSet()),
             Entry(Items.AVAS_ATTRACTOR, 7_000, multiple = true),
             Entry(Items.AVAS_ACCUMULATOR, 7_000, multiple = true),
-            Entry(Items.AVAS_ASSEMBLER, 7_000, multiple = true, consumes = Items.VORKATHS_HEAD),
+            // OSRS also asks for a Vorkath's head; owner 25-12: not from a player who had the assembler before - and only they see it here.
+            Entry(Items.AVAS_ASSEMBLER, 7_000, multiple = true),
             Entry(Items.IMBUED_GUTHIX_CAPE, 250_000, variants = setOf(Items.IMBUED_GUTHIX_CAPE, Items.IMBUED_GUTHIX_CAPE_BROKEN, Items.IMBUED_GUTHIX_CAPE_L, Items.IMBUED_GUTHIX_CAPE_L_BROKEN, Items.IMBUED_GUTHIX_CAPE_L_MANGLED, Items.DMM2_IMBUED_GUTHIX_CAPE_DEADMAN_OSRS_29615)),
             Entry(Items.IMBUED_ZAMORAK_CAPE, 250_000, variants = setOf(Items.IMBUED_ZAMORAK_CAPE, Items.IMBUED_ZAMORAK_CAPE_BROKEN, Items.IMBUED_ZAMORAK_CAPE_L, Items.IMBUED_ZAMORAK_CAPE_L_BROKEN, Items.IMBUED_ZAMORAK_CAPE_L_MANGLED, Items.DMM2_IMBUED_ZAMORAK_CAPE_DEADMAN_OSRS_29613)),
             Entry(Items.IMBUED_SARADOMIN_CAPE, 250_000, variants = setOf(Items.IMBUED_SARADOMIN_CAPE, Items.IMBUED_SARADOMIN_CAPE_BROKEN, Items.IMBUED_SARADOMIN_CAPE_L, Items.IMBUED_SARADOMIN_CAPE_L_BROKEN, Items.IMBUED_SARADOMIN_CAPE_L_MANGLED, Items.DMM2_IMBUED_SARADOMIN_CAPE_DEADMAN_OSRS_29617)),

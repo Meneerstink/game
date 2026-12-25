@@ -13,6 +13,8 @@ on_login {
     }
 
     SpecialEnergyRegen.onLogin(player.timers, SpecialEnergyRegen.wearingLightbearer(player))
+    // SPELER-20261225-17: a client starts with varc 1000 at -1, which the combat tab shows as "Combat Lvl: 0.01".
+    player.refreshCombatLevelDisplay()
 }
 
 /**
