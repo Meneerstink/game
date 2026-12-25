@@ -73,6 +73,7 @@ WIKI_REQUIREMENTS = (
     ((22713,), "Sanguinesti staff", {"magic": 82}),
     ((22737, 22739, 22741), "Crystal armour", {"defence": 70, "agility": 50}),
     ((22933, 22935, 22936), "Elidinis' ward", {"magic": 80, "defence": 80, "prayer": 80}),
+    ((26032, 26033, 26034), "Justiciar armour", {"defence": 75}),
 )
 WIKI_REQUIREMENTS_BY_ID = {
     item_id: (page, {SKILLS[skill]: level for skill, level in levels.items()})
@@ -214,6 +215,10 @@ def effect_review(item_id, osrs_id, label):
         return ("Crystal helm, legs and body add per-piece ranged accuracy and damage with crystal bows. "
                 "Local CrystalEquipment.kt:95-122 and CrystalEquipmentTests.kt:15-28 match the DPS donor "
                 "PlayerVsNPCCalc.ts:581-584, 740-743. PvP/PvM integration remains open.")
+    if item_id in (26032, 26033, 26034):
+        return ("Justiciar's full set reduces styled NPC damage only. Final damage rounds down (DPS donor "
+                "NPCVsPlayerCalc.ts:95-101 and Jagex The Theatre of Blood), with a minimum reduction of 1 "
+                "(OSRS Wiki Justiciar armour). OsrsRaidUpgradesTests covers the rounding. Full-set integration remains open.")
     return ""
 
 

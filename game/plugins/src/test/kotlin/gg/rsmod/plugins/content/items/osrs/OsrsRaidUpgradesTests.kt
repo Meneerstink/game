@@ -81,7 +81,9 @@ class OsrsRaidUpgradesTests {
     @Test
     fun `the Justiciar set effect takes defence bonus over 3000 off NPC hits`() {
         assertEquals(27, OsrsRaidUpgrades.justiciarReduce(30, 300))
-        assertEquals(30, OsrsRaidUpgrades.justiciarReduce(30, -5))
+        assertEquals(25, OsrsRaidUpgrades.justiciarReduce(30, 450))
+        assertEquals(29, OsrsRaidUpgrades.justiciarReduce(30, -5))
+        assertEquals(0, OsrsRaidUpgrades.justiciarReduce(1, 0))
         assertEquals(0, OsrsRaidUpgrades.justiciarReduce(0, 300))
     }
 
