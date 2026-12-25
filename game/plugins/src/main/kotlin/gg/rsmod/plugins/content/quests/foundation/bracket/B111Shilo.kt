@@ -76,7 +76,7 @@ object ShiloVillage : ShortQuest(
         )
         if (options("I'll help.", "Not right now.", title = "Start Shilo Village?") != 1) return false
         chatPlayer("I'll take the belt to Trufitus.", facialExpression = FacialExpression.CALM_TALK)
-        FoundationRewards.grant(player, Items.WAMPUM_BELT, 1)
+        startGives.forEach { (item, amount) -> FoundationRewards.grant(player, item, amount) }
         return true
     }
 
@@ -90,7 +90,7 @@ object ShiloVillage : ShortQuest(
                 location = TRUFITUS_POST,
                 talk = {
                     if (!player.inventory.contains(Items.WAMPUM_BELT)) {
-                        chatNpc("Bring me the wampum belt from Mosol Rei.", facialExpression = FacialExpression.CALM_TALK)
+                        chatNpc("Bring me the wampum belt. Mosol Rei", "will give you another if you lost it.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
                         FoundationRewards.handOver(this, Items.WAMPUM_BELT to 1) {
@@ -170,6 +170,9 @@ object ShiloVillage : ShortQuest(
         if (stage == 3 && !player.inventory.contains(Items.ZADIMUS_CORPSE)) steps[1] else super.helperStep(player, stage)
 
     override val findsAgain: Boolean get() = true
+
+    /** Audit 25-12: a lost wampum belt left the quest stuck on Trufitus. */
+    override val startGives: List<Pair<Int, Int>> get() = listOf(Items.WAMPUM_BELT to 1)
 }
 
 private val YANNI_POST = Tile(2835, 2985, 0)

@@ -164,6 +164,9 @@ abstract class ShortQuest(
     /** Audit 25-12: what the previous search step gave can be found again at its tile when the player lost it ([FoundationQuests.findAgain]). */
     open val findsAgain: Boolean get() = false
 
+    /** Quest items the start npc hands over with the quest: he gives a lost one again while the first step runs. */
+    open val startGives: List<Pair<Int, Int>> get() = emptyList()
+
     /** A conversation that changes quest-specific progress within the current numbered step. */
     open fun extraDialogue(player: Player, stage: Int, npc: Int): (suspend QueueTask.() -> Unit)? = null
 

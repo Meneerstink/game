@@ -1665,19 +1665,26 @@ object FoundationQuests {
             Npcs.DR_NABANIK to "Dr Nabanik", Npcs.ARIANWYN to "Arianwyn", Npcs.BRUNDT_THE_CHIEFTAIN to "Brundt the Chieftain",
         )
 
+    /**
+     * What [npc] gives again: the items of his earlier steps, and of the quest start while the first step runs.
+     * Owner 2026-09-26: no free copies. Only untradeable quest items come back (nothing that can be sold or traded on),
+     * and only when the account holds none anywhere - inventory, bank or worn (the Seal of passage is an amulet).
+     */
+    internal fun lostItems(player: Player, quest: ShortQuest, stage: Int, npc: Int): List<Pair<Int, Int>> {
+        val fromStart = if (stage == 1 && quest.matchesNpc(quest.startNpc, npc)) quest.startGives else emptyList()
+        return (fromStart + quest.steps.take(stage - 1).filter { it.npc == npc }.flatMap { it.gives }).filter { (item, _) ->
+            val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)
+            def != null && !def.tradeable &&
+                !player.inventory.contains(item) && !player.bank.contains(item) && !player.equipment.contains(item)
+        }
+    }
+
     private suspend fun runReminder(task: QueueTask, quest: ShortQuest, stage: Int) {
         val player = task.player
         val step = quest.steps[stage - 1]
         // An npc of an earlier step hands its quest items out again when the player lost them (before they are used).
         val npc = task.player.getInteractingNpc().id
-        // Owner 2026-09-26: no free copies. Only untradeable quest items come back (nothing that can be sold or traded on),
-        // and only when the account holds none anywhere - inventory, bank or worn (the Seal of passage is an amulet).
-        val lost =
-            quest.steps.take(stage - 1).filter { it.npc == npc }.flatMap { it.gives }.filter { (item, _) ->
-                val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)
-                def != null && !def.tradeable &&
-                    !player.inventory.contains(item) && !player.bank.contains(item) && !player.equipment.contains(item)
-            }
+        val lost = lostItems(player, quest, stage, npc)
         if (lost.isNotEmpty()) {
             task.chatNpc("You've lost what I gave you? Here, take", "it again - and be careful this time.")
             lost.forEach { (item, amount) -> FoundationRewards.grant(player, item, amount) }

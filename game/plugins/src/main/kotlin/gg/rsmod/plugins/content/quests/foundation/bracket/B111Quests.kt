@@ -108,7 +108,7 @@ object BlackKnightsFortress : ShortQuest(
     override suspend fun QueueTask.intro(): Boolean {
         chatNpc(
             "The Black Knights are plotting something",
-            "in their fortress south of Falador. Find",
+            "in their fortress north of Falador. Find",
             "out what - and ruin it, if you can.",
             facialExpression = FacialExpression.CALM_TALK,
         )
