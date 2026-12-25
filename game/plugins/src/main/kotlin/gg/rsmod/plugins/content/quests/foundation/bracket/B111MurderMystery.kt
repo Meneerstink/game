@@ -260,7 +260,7 @@ object MurderMystery : ShortQuest(
         player.world.chunks.get(tile.chunkCoords)?.getEntities<GroundItem>(EntityType.GROUND_ITEM)?.firstOrNull { it.item == item && it.tile.sameAs(tile) && it.isOwnedBy(player) }
 
     private fun place(player: Player, item: Int, tile: Tile) {
-        if (lying(player, item, tile) == null) player.world.spawn(GroundItem(item, 1, tile, player).also { it.publicCycles = Int.MAX_VALUE })
+        if (lying(player, item, tile) == null) player.world.spawn(GroundItem(item, 1, tile, player).also { it.publicCycles = Int.MAX_VALUE; it.despawnCycles = 6_000 }) // an hour
     }
 
     fun pickedUp(player: Player, item: Int): String? =

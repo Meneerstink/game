@@ -348,6 +348,8 @@ object Combat {
     }
 
     private fun autoRetaliationAllowed(player: Player, target: Pawn): Boolean {
+        // The hunted of Fist of Guthix holds the stone and only runs: no "You can't fight while holding the stone." on every blow.
+        if (gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.attackRefusal(player, target, CombatConfigs.getCombatClass(player)) != null) return false
         val refusal = AttackRisk.refusal(player, target) ?: return true
         player.message(refusal)
         return false
@@ -621,6 +623,11 @@ object Combat {
             // Deadman guards (OSRS Wiki): "can only be attacked inside the guarded area while
             // skulled"; any other attempt - and every attempt on the unattackable Wizguard - gets
             // "You probably don't want to do that." on every route (click, spell, special, queue).
+            // QUESTS-VOLLEDIG/16: the Fire Warrior of Lesarkus (ice arrows only) and Lucien (the Armadyl pendant).
+            gg.rsmod.plugins.content.quests.foundation.bracket.TempleOfIkov.refusal(pawn, target)?.let {
+                (pawn as? Player)?.message(it)
+                return false
+            }
             if (pawn is Player && CityGuards.isGuard(target) && !CityGuards.mayBeAttackedBy(target, pawn)) {
                 pawn.message(CityGuards.ATTACK_REFUSED_MESSAGE)
                 return false
@@ -675,13 +682,19 @@ object Combat {
 
             if (pvp) {
                 pawn as Player
+                gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.attackRefusal(pawn, target)?.let {
+                    pawn.message(it)
+                    return false
+                }
 
                 // Deadman PvP guards plan: the flat combat-level range (AreaState.MAX_COMBAT_LEVEL_DIFFERENCE, owner +/-14) now
                 // lives in the shared AreaState.canPlayersFight gate (every attack entrypoint
                 // inherits it), checked here first only so this specific, more helpful message
                 // fires instead of the generic "can't attack players here" one when the range is
                 // the actual reason. Superseded the old per-tile Wilderness-level-scaled formula.
-                if (!PracticePvp.areMatched(pawn, target)) {
+                if (!PracticePvp.areMatched(pawn, target) && !gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(pawn, target) &&
+                    !gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.areOpponents(pawn, target)
+                ) {
                     // Deadman (owner 2026-09-17): inside a guarded city the guards' message wins over
                     // every other reason - the zone is what forbids the attack there.
                     val home = pawn.world.gameContext.home
@@ -736,6 +749,10 @@ object Combat {
         target: Pawn,
     ): Boolean {
         if (pawn !is Player || target !is Player) return true
+        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.attackRefusal(pawn, target, CombatConfigs.getCombatClass(pawn))?.let {
+            pawn.message(it)
+            return false
+        }
         val duel = gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules
         if (duel.fighting(pawn) == null && duel.fighting(target) == null) return true
         val weapon = pawn.getEquipment(gg.rsmod.plugins.api.EquipmentType.WEAPON)?.id ?: -1

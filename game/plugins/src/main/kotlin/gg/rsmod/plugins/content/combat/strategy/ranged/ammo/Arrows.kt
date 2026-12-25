@@ -23,6 +23,9 @@ object Arrows {
         arrayOf(Items.DRAGON_ARROW, Items.DRAGON_ARROW_P, Items.DRAGON_ARROW_P_11228, Items.DRAGON_ARROW_P_11229)
     val BROAD_ARROWS = arrayOf(Items.BROAD_ARROW)
 
+    /** Temple of Ikov: "Can only be fired from yew, magic, dark or twisted bows" (OSRS Wiki "Ice arrows"): every bow that fires rune arrows. */
+    val ICE_ARROWS = arrayOf(Items.ICE_ARROWS)
+
     /**
      * OSRS-IMPORT ammo2. OSRS Wiki "Amethyst arrow": fired from "any bow made with magic logs or stronger". Fire arrows (lit or
      * not) follow the 667 fire arrows, which are not in any bow's ammo list here.

@@ -90,6 +90,12 @@ enum class RangedProjectile(
         type = ProjectileType.ARROW,
         items = STEEL_ARROWS
     ),
+    ICE_ARROW(
+        gfx = Gfx.GFX_16,
+        drawback = Graphic(Gfx.GFX_25, 96),
+        type = ProjectileType.ARROW,
+        items = gg.rsmod.plugins.content.combat.strategy.ranged.ammo.Arrows.ICE_ARROWS,
+    ),
     MITHRIL_ARROW(
         gfx = Gfx.MITHRIL_ARROW_IN_FLIGHT,
         drawback = Graphic(Gfx.MITHRIL_ARROW_DRAWBACK, 96),

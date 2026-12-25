@@ -923,6 +923,8 @@ spawn_item(item = Items.ARCENIA_ROOT, amount = 1, x = 3347, z = 9754, respawnCyc
 spawn_item(item = Items.ARCENIA_ROOT, amount = 1, x = 3350, z = 9759, respawnCycles = 90)
 spawn_item(item = Items.ARCENIA_ROOT, amount = 1, x = 3364, z = 9764, respawnCycles = 90)
 spawn_item(item = Items.ARCENIA_ROOT, amount = 1, x = 3368, z = 9770, respawnCycles = 90)
+spawn_item(item = Items.ARCENIA_ROOT, amount = 1, x = 3366, z = 9831, respawnCycles = 50) // The Dig Site: the shaft before the explosion
+spawn_item(item = Items.ARCENIA_ROOT, amount = 1, x = 3370, z = 9828, respawnCycles = 50)
 spawn_item(item = Items.BONES, amount = 1, x = 3364, z = 9749, respawnCycles = 90)
 spawn_item(item = Items.BONES, amount = 1, x = 3366, z = 9748, respawnCycles = 90)
 spawn_item(item = Items.BONES, amount = 1, x = 3367, z = 9750, respawnCycles = 90)

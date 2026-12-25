@@ -8,7 +8,7 @@ package gg.rsmod.plugins.content.npcs.bankers
  * "Squire"). Every id's Bank option is already bound in bankers.plugin.kts / bankers_missing.plugin.kts.
  * Where Void gives no facing the banker faces the booth side (ADAPTED, noted per line).
  * Left out on purpose: the Grand Exchange (home, owner-designed), Draynor (already staffed), the Draynor bank-robbery guard and the
- * Fist of Guthix banker (parked minigame).
+ * Fist of Guthix banker (stands in activity/fist_of_guthix).
  */
 
 class BankStaff(val id: Int, val x: Int, val z: Int, val height: Int = 0, val facing: Direction)

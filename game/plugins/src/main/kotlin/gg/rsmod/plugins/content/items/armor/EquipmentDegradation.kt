@@ -72,6 +72,8 @@ object DegradeTable {
                 add(DegradeRow(armour.pristineId, armour.usedId, 1) { name -> "Your $name degraded." })
                 add(DegradeRow(armour.usedId, armour.brokenId, NEX_USED_CHARGES) { name -> "Your $name degraded." })
             }
+            // Fist of Guthix robes, coifs and shields: five stages in six hours of combat.
+            addAll(gg.rsmod.plugins.content.activity.fist_of_guthix.FogRewards.DEGRADE_ROWS)
         }
 
     private val byId: Map<Int, DegradeRow> = rows.associateBy { it.id }

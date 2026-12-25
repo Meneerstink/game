@@ -104,7 +104,7 @@ object MagicCombatFormula : CombatFormula {
         // PROJECT48: the attuned sigils of a player (Deft Strikes, Precision, Meticulousness, Barrows, Adroit, Rampage, Finality,
         // Binding) scale the hit chance HERE, so every attack that asks this formula gets them - the strategies and the special
         // attacks roll with getAccuracy themselves and never went through the old wrapper in PawnExt.dealHit.
-        return gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.accuracy(pawn, target, accuracy, MagicCombatFormula)
+        return gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.accuracy(pawn, target, accuracy + gg.rsmod.plugins.content.activity.fist_of_guthix.FogRobes.bindBonus(pawn), MagicCombatFormula)
     }
 
     override fun getMaxHit(

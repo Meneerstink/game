@@ -1,17 +1,12 @@
 package gg.rsmod.plugins.content.objs
 
+// The signs of the Digsite (2366-2371) have their own text: quests/foundation/bracket/dig_site.plugin.kts.
 private val PLAQUES =
     setOf(
-        Objs.SIGNPOST,
         Objs.SIGNPOST_10090,
         Objs.SIGNPOST_13873,
         Objs.SIGNPOST_15522,
         Objs.SIGNPOST_10090,
-        Objs.SIGNPOST_2367,
-        Objs.SIGNPOST_2368,
-        Objs.SIGNPOST_2369,
-        Objs.SIGNPOST_2370,
-        Objs.SIGNPOST_2371,
         Objs.SIGNPOST_25397,
         Objs.SIGNPOST_31297,
         Objs.SIGNPOST_31298,

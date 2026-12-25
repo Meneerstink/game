@@ -38,6 +38,8 @@ class QuestStep(
      * [QuestSearch.radius] of [QuestSearch.tile] (give [location] the same tile so the trip offer and the Quest Helper point there).
      */
     val search: QuestSearch? = null,
+    /** Where a quest trip sets the player down when that is not [location] itself (a fight behind something still to be opened). */
+    val travel: Tile? = null,
     val talk: suspend QueueTask.() -> Boolean = { true },
 )
 
@@ -181,6 +183,9 @@ abstract class ShortQuest(
 
     /** The start conversation; true when the player takes the quest on. */
     abstract suspend fun QueueTask.intro(): Boolean
+
+    /** What still happens once [stage] counts, 0 = the start (an npc walking the player out): leaving halfway no longer undoes it. */
+    open suspend fun QueueTask.afterStep(stage: Int) {}
 
     val completedValue: Int get() = stages
 

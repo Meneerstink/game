@@ -66,6 +66,13 @@ object MagicSpells {
         items: List<Item>,
     ): Map<Int, Int>? {
         val required = items.filter { it.id in RunePouch.RUNES }.groupBy { it.id }.mapValues { (_, stacks) -> stacks.sumOf { it.amount } }
+        // Fist of Guthix: only the elemental and catalytic runes of the match can be carried in there; each stands for any rune of its kind.
+        if (gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.isPlaying(p)) {
+            return gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.runeCost(
+                required, free = { rune -> usingStaff(p, rune) },
+                elemental = p.inventory.getItemCount(gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.ELEMENTAL_RUNE), catalytic = p.inventory.getItemCount(gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.CATALYTIC_RUNE),
+            )
+        }
         return RunePayment.plan(
             required,
             available = { rune -> p.inventory.getItemCount(rune) + RunePouch.carried(p, rune) + gg.rsmod.plugins.content.items.osrs.BryophytasStaff.available(p, rune) },
@@ -102,6 +109,7 @@ object MagicSpells {
     ): String? {
         // DUELARENA-CONTROLE/01 (Near-Reality MagicSpell.canUse): an activity without magic forbids every spell, not only the attack spells.
         gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refusal(p, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.SPELL)?.let { return it }
+        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.spellRefusal(p, getMetadata(spellId))?.let { return it }
         // Audit S-02: a spell of another spellbook (sent by a modified client through spell-on-player/npc/item) is refused.
         val book = getMetadata(spellId)?.let { spellbookOf(it.interfaceId) }
         if (book != null && !p.hasSpellbook(book)) {
@@ -161,6 +169,8 @@ object MagicSpells {
             val savedByStaff =
                 !fountain && getMetadata(spellId)?.spellType == SpellType.COMBAT_SPELL_TYPE &&
                     (gg.rsmod.plugins.content.items.osrs.StaffOfTheDead.savesRunes(p) || gg.rsmod.plugins.content.items.osrs.KodaiWand.savesRunes(p))
+            // Fist of Guthix battle and combat robes: now and then the robes supply the catalytic runes of a combat spell.
+            val robes = if (fountain || getMetadata(spellId)?.spellType != SpellType.COMBAT_SPELL_TYPE) emptySet() else gg.rsmod.plugins.content.activity.fist_of_guthix.FogRobes.suppliedRunes(p)
             // PROJECT48 S15 Meticulous Mage: "a 50% chance of saving runes or staff charges when using Magic". Only the RUNES (and the
             // Blighted sack that stands in for them) are saved: the other things a spell uses up (an orb, bones, the item to enchant ...)
             // are still taken below, or the spell would make its product from nothing.
@@ -169,6 +179,7 @@ object MagicSpells {
             if (!savedByStaff && (savedBySigil || fountain || !gg.rsmod.plugins.content.items.osrs.BlightedSacks.consume(p, spellId))) {
                 // Runes: staves/tomes, then combination runes, then the rest, from the inventory and then the rune pouch (RunePayment).
                 (if (savedBySigil || fountain) null else runePlan(p, items))?.forEach { (rune, cost) ->
+                    if (rune in robes) return@forEach
                     val amount = cost - gg.rsmod.plugins.content.items.osrs.BryophytasStaff.take(p, rune, cost) // the runes inside a worn Bryophyta's staff first
                     val fromInventory = minOf(amount, p.inventory.getItemCount(rune))
                     if (fromInventory > 0) p.inventory.remove(rune, fromInventory)

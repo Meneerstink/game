@@ -8,6 +8,7 @@ import gg.rsmod.game.model.entity.zoneTile
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.HitType
+import gg.rsmod.plugins.content.quests.foundation.bracket.TheDigSite
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Gfx
@@ -154,7 +155,9 @@ object Pickpocketing {
             player.animate(multiplierAnimations[displayMultiplier]!!)
             player.graphic(multiplierGfx[displayMultiplier]!!)
         }
-        repeat(totalMultiplier) { DropTableFactory.createDropInventory(player, target.id, DropTableType.PICKPOCKET) }
+        if (targetInfo != PickpocketTarget.DigsiteWorkman || !TheDigSite.stealSkull(player)) {
+            repeat(totalMultiplier) { DropTableFactory.createDropInventory(player, target.id, DropTableType.PICKPOCKET) }
+        }
         player.addXp(Skills.THIEVING, targetInfo.xp, checkBrawlingGloves = true)
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.pickpocket(player, targetInfo)
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "pickpocket:${target.def.name.lowercase()}")

@@ -56,7 +56,7 @@ object BeginnerProtection {
         attacker: Player,
         target: Player,
         wouldFight: (Player, Player) -> Boolean = AreaState::canFightIgnoringOwnProtection,
-    ): Boolean = isProtected(attacker) && wouldFight(attacker, target)
+    ): Boolean = isProtected(attacker) && !gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(attacker, target) && wouldFight(attacker, target)
 
     /** R14.25: permanently ends protection once the player has explicitly confirmed an attack. */
     fun forfeit(player: Player) {

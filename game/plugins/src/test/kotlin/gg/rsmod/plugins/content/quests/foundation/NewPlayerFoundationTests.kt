@@ -765,6 +765,7 @@ class NewPlayerFoundationTests {
         val tiles =
             FoundationQuests.NPC_POSTS.map { "npc ${it.npc}" to it.tile } +
                 FoundationQuests.SHORT.flatMap { q -> q.steps.mapNotNull { s -> s.location?.let { "${q.name} travel to ${s.place}" to it } } } +
+                FoundationQuests.SHORT.flatMap { q -> q.steps.mapNotNull { s -> s.travel?.let { "${q.name} trip to ${s.place}" to it } } } +
                 BracketQuests.NPCS.mapNotNull { n -> n.tile?.let { "bracket npc ${n.npc}" to it } } +
                 FoundationQuests.SHORT.filter { it.ownSteps }.flatMap { q -> q.steps.flatMap { s -> listOfNotNull(s.fight?.tile?.let { "${q.name} fight" to it }, s.search?.tile?.let { "${q.name} search" to it }) } } +
                 listOf("basement arrival" to AfkArea.BASEMENT_ARRIVAL)
@@ -793,7 +794,8 @@ class NewPlayerFoundationTests {
         // 2026-11-19 (N640 red tests): the Head Menaphite Guard's tile sits under an unnamed, model-less imported necropolis loc (OSRS 44338 ->
         // 65562) that the cache def calls solid; the test server accepts a player there (tp 3355,2714 / 3356,2714 = standable), so it does not
         // block in the world (the fight itself was proven in the testclient/A9 of 07-11 after the plane-0 fix).
-        val serverStandable = setOf(gg.rsmod.game.model.Tile(3355, 2714, 0))
+        // The Grand Tree: Charlie sits in his cell on the 2009scape/OSRS tile; the floor there is closed and he is spoken to through the bars.
+        val serverStandable = setOf(gg.rsmod.game.model.Tile(3355, 2714, 0), gg.rsmod.plugins.content.quests.foundation.bracket.TheGrandTree.CHARLIES_CELL)
         val problems = mutableListOf<String>()
         tiles.forEach { (label, tile) ->
             if (tile in serverStandable) return@forEach

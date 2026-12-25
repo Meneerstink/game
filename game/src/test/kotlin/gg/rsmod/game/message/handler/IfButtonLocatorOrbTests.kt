@@ -34,6 +34,7 @@ class IfButtonLocatorOrbTests {
             every { world.plugins } returns plugins
             val def = ItemDef(24618).apply { this.name = name; inventoryMenu[0] = option }
             every { definitions.get(ItemDef::class.java, def.id) } returns def
+            every { definitions.getNullable(ItemDef::class.java, def.id) } returns def
             every { world.definitions } returns definitions
             every { client.world } returns world
             every { client.attr } returns AttributeMap()

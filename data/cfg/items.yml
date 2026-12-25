@@ -141790,7 +141790,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2674
     remove_head: false
     remove_beard: false
@@ -141821,7 +141821,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2675
     remove_head: false
     remove_beard: false
@@ -141852,7 +141852,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2676
     remove_head: false
     remove_beard: false
@@ -141883,7 +141883,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2677
     remove_head: false
     remove_beard: false
@@ -141914,7 +141914,7 @@
   weight: 30.0
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 2678
     remove_head: false
     remove_beard: false
@@ -142005,6 +142005,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 50}]
     attack_audio: -1
 - id: 12857
   name: "Avantoe gloves"
@@ -142036,6 +142037,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 60}]
     attack_audio: -1
 - id: 12858
   name: "Kwuarm gloves"
@@ -142067,6 +142069,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 70}]
     attack_audio: -1
 - id: 12859
   name: "Cadantine gloves"
@@ -142098,6 +142101,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 15, 'level': 80}]
     attack_audio: -1
 - id: 12860
   name: "Swordfish gloves"
@@ -142129,6 +142133,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 10, 'level': 65}]
     attack_audio: -1
 - id: 12861
   name: "Shark gloves"
@@ -142160,6 +142165,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 10, 'level': 90}]
     attack_audio: -1
 - id: 12862
   name: "Dragon slayer gloves"
@@ -142191,6 +142197,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 18, 'level': 70}]
     attack_audio: -1
 - id: 12863
   name: "Air runecrafting gloves"
@@ -142222,6 +142229,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 20, 'level': 10}]
     attack_audio: -1
 - id: 12864
   name: "Water runecrafting gloves"
@@ -142253,6 +142261,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 20, 'level': 20}]
     attack_audio: -1
 - id: 12865
   name: "Earth runecrafting gloves"
@@ -142284,6 +142293,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
+    skill_reqs: [{'skill': 20, 'level': 30}]
     attack_audio: -1
 - id: 12866
   name: "Battle hood 100"
@@ -320064,6 +320074,42 @@
   tradeable: false
   weight: 0.18
   equipment: null
+- id: 26399
+  name: "Raw harpoonfish"
+  examine: "An all natural harpoon substitute."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26400
+  name: "Harpoonfish"
+  examine: "Looks like it would pack a punch."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26401
+  name: "Crystallised harpoonfish"
+  examine: "Its scales have been turned to crystal."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26402
+  name: "Casket"
+  examine: "I hope there's treasure in it."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26403
+  name: "Tackle box"
+  examine: "Holds assorted Fishing tackle."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26404
+  name: "Big harpoonfish"
+  examine: "It's a big one! I should get this stuffed!"
+  tradeable: false
+  weight: 0.0
+  equipment: null
 - id: 26243
   name: "Grubby key"
   examine: "It looks like the key to a chest (Used to open the grubby chest in Forthos Dungeon)."
@@ -320292,3 +320338,139 @@
   tradeable: true
   weight: 0.0
   equipment: null
+
+- id: 26405
+  name: "Spirit angler headband"
+  examine: "This will help with fishing."
+  tradeable: false
+  weight: 0.5
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7378
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+
+- id: 26406
+  name: "Spirit angler top"
+  examine: "This will help with fishing."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7379
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+
+- id: 26407
+  name: "Spirit angler waders"
+  examine: "This will help with fishing."
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7380
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+
+- id: 26408
+  name: "Spirit angler boots"
+  examine: "Where's Welly?"
+  tradeable: false
+  weight: 1.0
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7381
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    skill_reqs: [{'skill': 10, 'level': 34}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0

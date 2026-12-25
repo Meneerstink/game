@@ -52,10 +52,11 @@ object RangedAmmo {
 
     fun isSalamander(weaponId: Int?): Boolean = weaponId in SALAMANDER_WEAPONS
 
-    /** A bow that fires a base arrow tier also fires that tier's seeking arrow (ammo2, [Arrows.SEEKING_ARROWS]). */
+    /** A bow that fires a base arrow tier also fires that tier's seeking arrow (ammo2, [Arrows.SEEKING_ARROWS]), and one for rune arrows also ice arrows. */
     fun withSeekingArrows(ammo: Array<Int>): Array<Int> =
         ammo + gg.rsmod.plugins.content.combat.strategy.ranged.ammo.Arrows.SEEKING_ARROWS
-            .filterValues { base -> base.any { it in ammo } }.keys
+            .filterValues { base -> base.any { it in ammo } }.keys +
+            gg.rsmod.plugins.content.combat.strategy.ranged.ammo.Arrows.ICE_ARROWS.filter { gg.rsmod.plugins.api.cfg.Items.RUNE_ARROW in ammo }
 
     fun fired(player: Player): Fired? {
         if (gg.rsmod.plugins.content.starter.DeadmanStarterPack.isBow(player.getEquipment(EquipmentType.WEAPON)?.id)) return null

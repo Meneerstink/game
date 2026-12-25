@@ -615,6 +615,30 @@ object OsrsRegionImportTool {
             // Crash Site Cavern; rev 667 has its own tunnels in 8280, so both squares go to the empty m18_100 / m19_100. 28686 = its entrance.
             "boss-gorillas" to Batch(listOf(8280, 8536), listOf(28686, 28687), "Crash Site Cavern (demonic gorillas)",
                 squareOffset = -14 to 12, clearTileFlags = 0x8, dropHiddenOverlays = true),
+            // Tempoross (DONOR-2312-667-EN-SYSTEMEN): the Ruins of Unkah are empty squares in rev 667, south of its desert coast, and stay on
+            // their place; Tempoross Cove (template m47_46) goes to the empty m58_97. Masts and totem poles 41352-41355 are multilocs on an OSRS
+            // varbit: the server places their states. Also the loc states the fight swaps in (crates, broken masts, cannons, debris, reward pool).
+            "tempoross-unkah" to Batch(listOf(12331, 12332, 12587, 12588), (41296..41304).toList(), "Ruins of Unkah (Tempoross lobby)",
+                clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA, excludeOsrsLocs = setOf(41356),
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            "tempoross-cove" to Batch(listOf(12078), (40968..40979) + (40996..40999) + (41010..41012) + listOf(41006, 41233, 37582) + (41242..41245) + (41292..41295),
+                "Tempoross Cove", squareOffset = 11 to 51, clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA,
+                excludeOsrsLocs = (41352..41355).toSet(),
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            // The Deadman finale (OSRS Wiki "Deadman: Annihilation"): phase 1 on Daimon's Crater, phase 2 in the Fortis Colosseum. The crater's own
+            // squares (m52-54, 62-64) partly hold rev-667 sea and lie north of the Wilderness, so it goes to the empty m52-54, 96-98.
+            "finale-crater" to Batch(((52..54).flatMap { x -> (62..64).map { y -> (x shl 8) or y } }), emptyList(), "Daimon's Crater (Deadman finale, phase 1)",
+                squareOffset = 0 to 34, clearTileFlags = 0x8, dropHiddenOverlays = true, overlayOverrides = NECROPOLIS_SEA,
+                // No Bounty Hunter here: its portals stay out; bank chest, coffer, pool and sigils ("Arena") are scenery without options.
+                excludeOsrsLocs = setOf(47347, 47426, 47427, 47428, 47429), stripOps = setOf(39651, 47340, 47342, 47343, 47344, 47345, 47461),
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
+            "finale-colosseum" to Batch(listOf(7216), (50753..50758).toList(), "Fortis Colosseum (Deadman finale, phase 2)",
+                squareOffset = 28 to 49, clearTileFlags = 0x8, dropHiddenOverlays = true,
+                sourceCache = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/extract/cache"),
+                sourceKeys = gg.rsmod.game.RspsPaths.root("import-source/openrs2-1884/keys.json")),
         )
 
     /** OSRS land squares (x 18-29, y 53-62) for 'kourend-kebos'; box_compare.py "O" cells, 23-11. */
