@@ -1134,7 +1134,7 @@ object OsrsRegionImportTool {
         println("XTEAS key of $square set to 0,0,0,0 (its loc file is unencrypted now)")
     }
 
-    private fun zeroXteaKey(square: Int) {
+    internal fun zeroXteaKey(square: Int) {
         val file = File(FeroxImportTool.XTEAS_FILE)
         val root = JsonParser().parse(file.readText()).asJsonArray
         if (root.none { it.asJsonObject.get("mapsquare").asInt == square }) {

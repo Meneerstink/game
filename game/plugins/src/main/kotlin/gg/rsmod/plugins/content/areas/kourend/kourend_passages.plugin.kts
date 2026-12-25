@@ -46,6 +46,8 @@ crossing(70120, "cross", 45, Tile(1724, 3551), Tile(1720, 3551), listOf(Tile(172
 
 // Arceuus: the rocks to the dense runestone (level 73, 52, 69) and the boulder on the way to the Dark Altar (level 49).
 listOf(69617, 69618).forEach { crossing(it, "climb", 73, Tile(1742, 3854), Tile(1752, 3854), emptyList(), CLIMB_ALONG, 270) }
+// Five tiles wide: a click on the rock of the far side climbs too, instead of a walk around the mountain.
+listOf(69620, 69621).forEach { world.plugins.setObjApproachDistance(it, 6) }
 listOf(69620, 69621).forEach { crossing(it, "climb", 52, Tile(1769, 3849), Tile(1774, 3849), emptyList(), CLIMB_ALONG, 150) }
 crossing(70530, "climb", 69, Tile(1761, 3874), Tile(1761, 3872), emptyList(), CLIMB_OVER, 60)
 crossing(69623, "jump", 49, Tile(1776, 3884), Tile(1776, 3880), listOf(Tile(1776, 3882)), STEP_ON_STONE, 35)
