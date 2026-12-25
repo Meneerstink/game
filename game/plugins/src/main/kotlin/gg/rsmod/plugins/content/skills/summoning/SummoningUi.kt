@@ -559,7 +559,7 @@ object SummoningUi {
         val capabilities = FamiliarCapabilityTable.forNpc(npcId!!)
         val carries = capabilities?.supports(FamiliarAction.TAKE_BOB) == true || upgraded
         PANEL_TAKE_BOB.forEach { player.setComponentHidden(PANEL, it, !carries) }
-        player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, capabilities?.supports(FamiliarAction.ATTACK) != true)
+        player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, capabilities?.supports(FamiliarAction.ATTACK) != true && !BarrowsPets.canFight(npcId))
         val special = capabilities?.supports(FamiliarAction.SPECIAL_MOVE) == true
         player.setComponentHidden(PANEL, PANEL_SPECIAL, !special)
         if (FollowerDetailsStats.enabled(player)) {
@@ -616,7 +616,7 @@ object SummoningUi {
             if (!active || (pet && !upgraded)) add(69)
             if (capabilities?.supports(FamiliarAction.TAKE_BOB) != true && !upgraded) add(67)
             if (!special) add(PANEL_SPECIAL)
-            if (capabilities?.supports(FamiliarAction.ATTACK) != true) add(65)
+            if (capabilities?.supports(FamiliarAction.ATTACK) != true && (npcId == null || !BarrowsPets.canFight(npcId))) add(65)
         }
         player.attr[DARK_BUTTONS] = dark
         DARK_LAYER.forEach { (button, layer) -> player.setComponentHidden(PANEL, layer, button !in dark) }

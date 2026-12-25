@@ -269,10 +269,11 @@ class FistOfGuthixTests {
         assertFalse(AreaState.canPlayersFight(a, outsider))
         assertEquals("That player is playing Fist of Guthix.", FistOfGuthix.attackRefusal(outsider, a, CombatClass.RANGED))
         assertEquals("You can only fight your own opponent.", FistOfGuthix.attackRefusal(a, outsider, CombatClass.RANGED))
-        listOf(RestrictedAction.EAT, RestrictedAction.DRINK, RestrictedAction.TELEPORT, RestrictedAction.SUMMON, RestrictedAction.AID).forEach {
+        listOf(RestrictedAction.EAT, RestrictedAction.DRINK, RestrictedAction.TELEPORT, RestrictedAction.AID).forEach {
             assertNotNull(FistOfGuthix.activityRefusal(a, it), "$it")
             assertNull(FistOfGuthix.activityRefusal(outsider, it), "$it")
         }
         assertNull(FistOfGuthix.activityRefusal(a, RestrictedAction.PRAYER))
+        assertNull(FistOfGuthix.activityRefusal(a, RestrictedAction.SUMMON), "followers may come everywhere (owner 2026-12-25)")
     }
 }

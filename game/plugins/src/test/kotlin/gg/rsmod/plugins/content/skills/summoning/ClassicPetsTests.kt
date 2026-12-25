@@ -146,7 +146,8 @@ class ClassicPetsTests {
     fun `every other 667 pet has 2-3 conversations of its own (owner 2026-10-29), sound only where it has a voice`() {
         val classic = Pets.variants.filter { it.classic }
         assertTrue(classic.size >= 150, "${classic.size} 667 pets")
-        for (v in classic) {
+        // The six Barrows brothers have their own scripts ([BarrowsPetTalk], pinned by BarrowsPetsTests).
+        for (v in classic.filter { BarrowsPets.Brother.named(it.name) == null }) {
             val chats = ClassicPetTalk.chatsFor(v.npc)
             assertTrue(chats != null && chats.size in 2..3, "${v.name}: ${chats?.size} conversations")
             for (chat in chats!!) {

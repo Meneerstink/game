@@ -141,7 +141,10 @@ object FamiliarCombat {
 
     fun ledgerToHitpoints(ledgerMaxHit: Double): Double = ledgerMaxHit / LEDGER_UNITS_PER_HITPOINT
 
-    /** The single familiar damage boundary: takes a ledger (x10) max hit and deals 1:1 damage. */
+    /**
+     * The single familiar damage boundary: takes a ledger (x10) max hit and deals 1:1 damage. [minHitpoints] (already real hitpoints) is
+     * only raised by a fighter that rolled its own damage first ([BarrowsPets]).
+     */
     fun dealLedgerHit(
         familiar: Npc,
         target: Pawn,
@@ -149,6 +152,7 @@ object FamiliarCombat {
         landHit: Boolean,
         delay: Int,
         hitType: HitType,
+        minHitpoints: Double = 0.1,
         onHit: (PawnHit) -> Unit = {},
     ): PawnHit {
         val maxHit = ledgerToHitpoints(ledgerMaxHit)
@@ -166,11 +170,11 @@ object FamiliarCombat {
             } else {
                 onHit
             }
-        return familiar.dealHit(target, 0.1, if (lands) maxHit else 1.0, lands, delay, withDefendSound, hitType)
+        return familiar.dealHit(target, minHitpoints, if (lands) maxHit else 1.0, lands, delay, withDefendSound, hitType)
     }
 
     fun commandAttack(player: Player, target: Pawn, silent: Boolean = false): Boolean {
-        val familiar = Familiar.current(player) ?: return false
+        val familiar = Familiar.current(player) ?: return BarrowsPets.command(player, target, silent)
         val definition = SummoningCombatDefinitions.getByNpc(familiar.id)
         val capabilities = FamiliarCapabilityTable.forNpc(familiar.id)
         if (definition == null || !definition.isExecutable || capabilities?.canReceiveAttackCommand != true) {
@@ -423,22 +427,31 @@ object FamiliarCombat {
             if (Familiar.current(owner) !== familiar || !owner.isOnline) return@addAction
             val damage = pawnHit.hit.hitmarks.sumOf { it.damage }.coerceAtMost(target.getMaximumLifepoints())
             if (damage <= 0) return@addAction
-            // Audit C-02: damage is 1:1 (OSRS scale), so the per-damage rates are the OSRS ones, not the 667 x10 ones.
-            when (focus) {
-                FamiliarSkillFocus.ATTACK -> owner.addXp(Skills.ATTACK, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-                FamiliarSkillFocus.STRENGTH -> owner.addXp(Skills.STRENGTH, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-                FamiliarSkillFocus.DEFENCE -> owner.addXp(Skills.DEFENCE, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-                FamiliarSkillFocus.CONTROLLED -> {
-                    owner.addXp(Skills.ATTACK, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
-                    owner.addXp(Skills.STRENGTH, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
-                    owner.addXp(Skills.DEFENCE, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
-                }
-                FamiliarSkillFocus.RANGED -> owner.addXp(Skills.RANGED, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-                FamiliarSkillFocus.MAGIC -> owner.addXp(Skills.MAGIC, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-                FamiliarSkillFocus.NONE -> return@addAction
-            }
-            owner.addXp(Skills.CONSTITUTION, damage * CombatXpRates.HITPOINTS_PER_DAMAGE)
+            creditExperience(owner, focus, damage)
         }
+    }
+
+    /** The experience of [damage] a follower dealt for [owner], in the skill of its [focus], plus Hitpoints. */
+    fun creditExperience(
+        owner: Player,
+        focus: FamiliarSkillFocus,
+        damage: Int,
+    ) {
+        // Audit C-02: damage is 1:1 (OSRS scale), so the per-damage rates are the OSRS ones, not the 667 x10 ones.
+        when (focus) {
+            FamiliarSkillFocus.ATTACK -> owner.addXp(Skills.ATTACK, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.STRENGTH -> owner.addXp(Skills.STRENGTH, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.DEFENCE -> owner.addXp(Skills.DEFENCE, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.CONTROLLED -> {
+                owner.addXp(Skills.ATTACK, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
+                owner.addXp(Skills.STRENGTH, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
+                owner.addXp(Skills.DEFENCE, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
+            }
+            FamiliarSkillFocus.RANGED -> owner.addXp(Skills.RANGED, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.MAGIC -> owner.addXp(Skills.MAGIC, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.NONE -> return
+        }
+        owner.addXp(Skills.CONSTITUTION, damage * CombatXpRates.HITPOINTS_PER_DAMAGE)
     }
 
     private data class AttackSetup(

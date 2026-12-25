@@ -32,16 +32,41 @@ object DonatorPetTool {
         val yof: Int = 0,
         /** Item opcode 113 (extra light on the icon, signed byte); 0 = none. The Barrows ghosts are dark without it. */
         val ambient: Int = 0,
+        /**
+         * BARROWS-PETS-2512: the chat head of a pet whose source npc has none (without one the pet had no Talk-to, so nobody could reach
+         * its conversations): the brother's own helmet as a player wears it in a dialogue - item opcode 90 (male head) and the item's
+         * recolours, read from the 667 cache 2026-12-25 (items 4708, 4716, 4724, 4732, 4745, 4753). -1 = none.
+         */
+        val headModel: Int = -1,
+        val headRecolours: Map<Int, Int> = emptyMap(),
     )
 
     val PETS =
         listOf(
-            Pet("ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 80),
-            Pet("dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 80),
-            Pet("guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 80),
-            Pet("karil", "Lil' Karil", 2028, 80, 2800, ambient = 80),
-            Pet("torag", "Lil' Torag", 2029, 80, 2800, ambient = 80),
-            Pet("verac", "Lil' Verac", 2030, 80, 2800, ambient = 80),
+            Pet(
+                "ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 80, headModel = 38094,
+                headRecolours = mapOf(0x2225 to 0x2910),
+            ),
+            Pet(
+                "dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 80, headModel = 39969,
+                headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x290C),
+            ),
+            Pet(
+                "guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 80, headModel = 39782,
+                headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
+            ),
+            Pet(
+                "karil", "Lil' Karil", 2028, 80, 2800, ambient = 80, headModel = 39872,
+                headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x2910, 0x2912 to 0x290C, 0x298E to 0x2A08, 0x2A0A to 0x2B84),
+            ),
+            Pet(
+                "torag", "Lil' Torag", 2029, 80, 2800, ambient = 80, headModel = 39896,
+                headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
+            ),
+            Pet(
+                "verac", "Lil' Verac", 2030, 80, 2800, ambient = 80, headModel = 39735,
+                headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82),
+            ),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
             Pet("sheep", "Pet sheep", 43, 100, 1600),
         )
@@ -144,8 +169,12 @@ object DonatorPetTool {
     fun petNpcBytes(
         source: ByteArray,
         pet: Pet,
+        /** The colours of the body models: opcode 40 recolours body and head alike, so a colour the body uses keeps its own look. */
+        bodyColours: Set<Int> = emptySet(),
     ): ByteArray {
-        val renamed = NpcRenameTool.rename(NpcOptionsTool.withOptions(source, baseOptions(source)), pet.name, newLevel = 0).renamed
+        val ownHead = pet.headModel >= 0 && !hasChathead(source)
+        val options = if (ownHead) arrayOf("Talk-to", null, "Pick-up", null, null) else baseOptions(source)
+        val renamed = NpcRenameTool.rename(NpcOptionsTool.withOptions(source, options), pet.name, newLevel = 0).renamed
         val out = ByteArrayOutputStream(renamed.size + 8)
         for (s in segments(renamed)) {
             if (s.opcode == 97 || s.opcode == 98 || s.opcode == 141) continue
@@ -156,6 +185,25 @@ object DonatorPetTool {
             out.write(op)
             out.write((pet.scale ushr 8) and 0xFF)
             out.write(pet.scale and 0xFF)
+        }
+        if (ownHead) {
+            require(pet.headModel <= 0xFFFF && recolours(source).isEmpty()) { "${pet.name}: head model ${pet.headModel} / a source with recolours" }
+            fun u16(v: Int) {
+                out.write((v ushr 8) and 0xFF)
+                out.write(v and 0xFF)
+            }
+            val colours = pet.headRecolours.filterKeys { it !in bodyColours }
+            if (colours.isNotEmpty()) {
+                out.write(40)
+                out.write(colours.size)
+                colours.forEach { (from, to) ->
+                    u16(from)
+                    u16(to)
+                }
+            }
+            out.write(60)
+            out.write(1)
+            u16(pet.headModel)
         }
         out.write(141)
         out.write(0)
@@ -304,6 +352,7 @@ object DonatorPetTool {
         val sources = HashMap<String, ByteArray>()
         val meshes = HashMap<String, ByteArray>()
         val direct = HashMap<String, Int>()
+        val bodyColours = HashMap<String, Set<Int>>()
         var library = CacheLibrary(targets[0])
         try {
             for (pet in PETS) {
@@ -312,6 +361,16 @@ object DonatorPetTool {
                 val ids = models(npc)
                 val recol = recolours(npc)
                 check(ids.isNotEmpty()) { "npc ${pet.sourceNpc} has no models" }
+                if (pet.headModel >= 0) {
+                    fun colours(model: Int) =
+                        Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, model)) { "model $model missing" })
+                            .let { m -> (0 until m.faceCount).map { m.faceColour[it].toInt() and 0xFFFF }.toSet() }
+                    val body = ids.flatMap { colours(it) }.toSet()
+                    bodyColours[pet.key] = body
+                    val head = colours(pet.headModel)
+                    println("HEAD ${pet.name}: model ${pet.headModel}, recoloured ${pet.headRecolours.keys.count { it in head && it !in body }}, " +
+                        "left as they are because the body has them ${pet.headRecolours.keys.filter { it in head && it in body }.map { "0x%04X".format(it) }}")
+                }
                 if (ids.size == 1 && recol.isEmpty()) {
                     // One model and no recolour: the item shows the npc's own model, textures and all.
                     direct[pet.key] = ids[0]
@@ -385,7 +444,7 @@ object DonatorPetTool {
             var free = highest + 1
             println("NPCS: highest npc in the cache = $highest")
             for (pet in PETS) {
-                val petBytes = petNpcBytes(sources.getValue(pet.key), pet)
+                val petBytes = petNpcBytes(sources.getValue(pet.key), pet, bodyColours[pet.key].orEmpty())
                 val upBytes = upgradedNpcBytes(petBytes, pet)
                 val knownNpc = classicRows.firstOrNull { it[0] == pet.name }?.get(2)?.trim()?.toInt()
                 val knownUp = knownNpc?.let { base -> upgradeRows.firstOrNull { it[0].trim().toInt() == base }?.get(1)?.trim()?.toInt() }

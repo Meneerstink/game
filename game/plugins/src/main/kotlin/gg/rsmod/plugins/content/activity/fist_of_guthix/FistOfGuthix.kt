@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.magic.SpellMetadata
 import gg.rsmod.plugins.content.magic.SpellType
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
+import gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
 
 /**
  * Fist of Guthix: two players, two rounds, one hunts and one is hunted. Rules: RuneScape Wiki "Fist of Guthix"; code after the donor
@@ -80,7 +81,7 @@ object FistOfGuthix {
             RestrictedAction.EAT -> "You can't eat that in the arena; use your bandages."
             RestrictedAction.DRINK -> "You can't drink potions in the arena."
             RestrictedAction.TELEPORT -> "You can't teleport out of the arena; use a forfeit tunnel to leave."
-            RestrictedAction.SUMMON -> "You can't summon familiars in the arena."
+            // SUMMON is allowed: FOLLOWERS-OVERAL-2512 (owner 2026-12-25: 'alle pets en familiars moeten overal in kunnen').
             RestrictedAction.AID -> "You can't help a player who is playing Fist of Guthix."
             else -> null
         }
@@ -118,8 +119,12 @@ object FistOfGuthix {
         return def.noted || def.equipSlot < 0 || item.id in STONES
     }
 
+    /** What a follower carries follows the same rule as the backpack: followers may come along (owner 2026-12-25), smuggling may not. */
     fun forbiddenItem(player: Player): Item? =
-        (player.inventory.rawItems.asSequence() + player.equipment.rawItems.asSequence()).filterNotNull().firstOrNull { it.id !in MATCH_ITEMS && isForbidden(player, it) }
+        (
+            player.inventory.rawItems.asSequence() + player.equipment.rawItems.asSequence() +
+                BeastOfBurden.activeContainer(player)?.rawItems?.asSequence().orEmpty()
+        ).filterNotNull().firstOrNull { it.id !in MATCH_ITEMS && isForbidden(player, it) }
 
     fun giveSupplies(player: Player) = SUPPLIES.forEach { player.inventory.add(it.id, it.amount) }
 

@@ -187,11 +187,6 @@ object ClassicPetChats {
                 listOf(n("One day I will be as big as TzTok-Jad."), p("Please don't step on me then.")),
             ),
             // DONATOR-DINGEN (2026-12-24): the eight donator pets.
-            "Barrows brother" to listOf(
-                listOf(n("You disturbed our rest."), p("You were in a chest. Sort of."), n("Details. I shall haunt you anyway.")),
-                listOf(p("Do you miss the crypt?"), n("It was damp, dark and full of thieves."), n("So... a little.")),
-                listOf(n("My brothers always said I was the small one."), p("You're all small now."), n("Do not tell them.")),
-            ),
             "Pet goblin" to listOf(
                 listOf(n("Green armour best armour!"), p("Not this again."), n("Red armour for losers. Me not loser.")),
                 listOf(p("What do goblins eat?"), n("Whatever falls on floor."), p("And if nothing falls?"), n("Then me push it.")),
@@ -216,7 +211,6 @@ object ClassicPetChats {
             "Guthix chick", "Guthix bird", "Guthix raptor" -> "Guthix bird"
             "Milk tooth creature", "Tooth creature (healthy)" -> "Tooth creature"
             "Sneakerpeeper spawn", "Sneakerpeeper" -> "Sneakerpeeper"
-            "Lil' Ahrim", "Lil' Dharok", "Lil' Guthan", "Lil' Karil", "Lil' Torag", "Lil' Verac" -> "Barrows brother"
             else -> name.takeIf { it in CHATS }
         }
 }
