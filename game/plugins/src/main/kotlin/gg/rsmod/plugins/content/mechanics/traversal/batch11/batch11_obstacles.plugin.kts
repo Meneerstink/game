@@ -24,10 +24,11 @@ import gg.rsmod.plugins.content.skills.agility.walkToTile
 // 2009scape ClockTowerListeners: on(WALL_1586, "push") -> DoorActionHandler.handleAutowalkDoor (the one step through the wall, as a
 // door); OSRS Wiki 'Clock Tower': "you get to a wall that you can push. Push the wall to get inside and pick up the blue cog."
 // Map (MapProbe 2026-10-03): the wall is the west face of 2576,9631 (type 0, rot 0) between the cog pocket 2571-2575,9630-9633 and the
-// dungeon corridor. The id's other placement (2643,9892) is in batch-earlier NOT_APPLICABLE ground and keeps the table / generic answer.
+// dungeon corridor. The id's other placement (2643,9892) is the secret wall between the tunnels and the temple in the Temple of Ikov
+// (QUESTS-VOLLEDIG 16; donor Darkan IkovDungeon.handleSecretWall: one step through it): the same step.
 shortcut(1586, "Push") {
     val wall = player.getInteractingGameObj()
-    if (wall.tile.x != 2576 || wall.tile.z != 9631 || wall.tile.height != 0) {
+    if (wall.tile != Tile(2576, 9631, 0) && wall.tile != Tile(2643, 9892, 0)) {
         ObjectTeleports.fallback(player)
         return@shortcut
     }

@@ -134,7 +134,7 @@ object TempleOfIkov : ShortQuest(
             ),
             step(
                 -1,
-                listOf("The door past the lever is open now. I need a way through the", "${red("back door")} of the next chamber."),
+                listOf("The door past the lever is open now. The ${red("Fire Warrior")} (level 84)", "guards the ${red("back door")} of the next chamber."),
                 "I killed the Fire Warrior of Lesarkus with arrows of ice.",
                 "the chamber of the Fire Warrior",
                 WARRIOR_FIGHT,

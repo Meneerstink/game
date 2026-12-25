@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.quests.foundation.bracket
 
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.SimplePolygonArea
-import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.queue.TaskPriority
@@ -26,7 +25,7 @@ fun show(obj: GameObject, id: Int, ticks: Int, after: Int = obj.id) {
     world.spawn(shown)
     world.queue {
         wait(ticks)
-        if (world.getObject(obj.tile, ObjectType.values().first { it.value == obj.type })?.id == id) world.spawn(DynamicObject(obj, after))
+        if (world.isSpawned(shown)) world.spawn(DynamicObject(obj, after))
     }
 }
 
@@ -118,11 +117,7 @@ listOf(TempleOfIkov.BRIDGE_EAST.x, TempleOfIkov.BRIDGE_WEST.x + 1).forEach { x -
 on_item_on_obj(obj = Objs.LEVER_BRACKET, item = Items.LEVER) {
     val bracket = player.getInteractingGameObj()
     if (!player.inventory.remove(Items.LEVER).hasSucceeded()) return@on_item_on_obj
-    world.spawn(DynamicObject(bracket, Objs.LEVER_87))
-    world.queue {
-        wait(20)
-        if (world.getObject(bracket.tile, ObjectType.values().first { it.value == bracket.type })?.id == Objs.LEVER_87) world.spawn(DynamicObject(bracket, Objs.LEVER_BRACKET))
-    }
+    show(bracket, Objs.LEVER_87, 20)
     player.queue { messageBox("You fit the lever into the bracket.") }
 }
 on_obj_option(Objs.LEVER_87, "Pull") {
