@@ -306,15 +306,22 @@ object TreeGnomeVillage : ShortQuest(
 
     // ------------------------------------------------------------------------------------------------ Elkoy and the ceremony
 
-    /** Elkoy shows the way through the maze; only from a conversation (a main-screen window pauses other tasks). */
+    /**
+     * Elkoy shows the way through the maze. A conversation (STANDARD) stands still behind a main-screen window unless it holds an
+     * answer (PawnQueueTaskSet.isPaused): without one the screen stayed black for ever (seen in the client 25-12).
+     */
     suspend fun escort(task: QueueTask, to: Tile) {
         val player = task.player
+        task.requestReturnValue = Unit
+        player.lock()
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         task.wait(3)
         player.moveTo(to)
         player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
         task.wait(3)
         player.closeMainInterface()
+        player.unlock()
+        task.requestReturnValue = null
     }
 
     /** The gnomes round the spirit tree chant and the orbs settle in its branches (donor 2009scape KingBolrenDialogue). */
