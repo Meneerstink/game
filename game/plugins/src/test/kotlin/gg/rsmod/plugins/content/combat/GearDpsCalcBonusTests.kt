@@ -73,6 +73,26 @@ class GearDpsCalcBonusTests {
     }
 
     @Test
+    fun `trimmed dragonhide has the same defence bonuses as the untrimmed pieces`() {
+        val trimmedByBase = mapOf(
+            1135 to listOf(7370, 7372), // Green bodies
+            2499 to listOf(7374, 7376), // Blue bodies
+            1099 to listOf(7378, 7380), // Green chaps
+            2493 to listOf(7382, 7384), // Blue chaps
+        )
+        val bonuses = listOf("defence_stab", "defence_slash", "defence_crush", "defence_magic", "defence_ranged")
+        for ((baseId, trimmedIds) in trimmedByBase) {
+            val base = byId.getValue(baseId).path("equipment")
+            for (trimmedId in trimmedIds) {
+                val trimmed = byId.getValue(trimmedId).path("equipment")
+                for (bonus in bonuses) {
+                    assertEquals(base.path(bonus).intValue(), trimmed.path(bonus).intValue(), "item $trimmedId $bonus")
+                }
+            }
+        }
+    }
+
+    @Test
     fun `poisoned spears and hastae keep their four tick attack speed`() {
         // Same OSRS IDs, with one shared speed per family in each Wiki equipment box.
         val poisonedVariants = listOf(
