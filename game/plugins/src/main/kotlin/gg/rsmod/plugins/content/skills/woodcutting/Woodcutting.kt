@@ -29,6 +29,7 @@ val BIRD_NEST_DROP_SYNTH = 1997
 val TREE_FALLING_SYNTH = 2734
 val RESPAWN_TIMER_MAX_RANGE = 98
 val INFERNO_ADZE_PROJECTILE_ID = 1776
+private const val EVIL_TREE_BANK_GFX = 312
 
 object Woodcutting {
     fun tryBirdNest(player: Player, chance: Double, source: String): Boolean {
@@ -156,6 +157,10 @@ object Woodcutting {
                             )
                         player.world.spawn(projectile)
                         player.addXp(Skills.FIREMAKING, tree.xp)
+                    } else if (player.inventory.isFull && banksLogs(player, tree)) {
+                        player.bank.add(tree.log, 1)
+                        player.graphic(EVIL_TREE_BANK_GFX)
+                        player.filterableMessage("The logs are magically escorted to your bank.")
                     } else {
                         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.give(player, tree.log)
                         // DIARIES-OSRS: Kandarin headgear worn = double logs from regular trees (no additional experience).
@@ -170,7 +175,9 @@ object Woodcutting {
         }
         // OSRS Wiki "Woodcutting cape": "When worn, additional 10% chance of a bird nest falling while chopping trees" (max cape too).
         val nestChance =
-            (1.0 / 256) * if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.WOODCUTTING)) 1.1 else 1.0
+            (1.0 / 256) * (if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.WOODCUTTING)) 1.1 else 1.0) *
+                // Evil tree magic (donor Void-634): nests fall twice as often.
+                if (gg.rsmod.plugins.content.activity.evil_tree.EvilTreeRewards.hasMagic(player)) 2.0 else 1.0
         if (tree != TreeType.REDWOOD && !tryBirdNest(player, nestChance, if (tree == TreeType.IVY) "ivy" else "tree")) return false
         // HERC-WOODCUTTING-FORESTRY-TIMER: oak/willow/teak/maple/mahogany/yew/magic/hollow world trees fall on the OSRS
         // Forestry timer (rsmod Woodcutting.kt isTreeDespawnRequired); the rest keep their deplete chance.
@@ -252,6 +259,11 @@ object Woodcutting {
         return false
     }
 
+    /** Evil tree magic: with a full inventory the logs go to the bank, while there is room for them. */
+    private fun banksLogs(player: Player, tree: TreeType): Boolean =
+        tree.log != -1 && gg.rsmod.plugins.content.activity.evil_tree.EvilTreeRewards.hasMagic(player) &&
+            (player.bank.contains(tree.log) || player.bank.freeSlotCount > 0)
+
     private fun canChop(
         player: Player,
         obj: GameObject,
@@ -279,7 +291,7 @@ object Woodcutting {
             player.message("You need a Woodcutting level of ${tree.level} to chop down this tree.")
             return false
         }
-        if (player.inventory.isFull) {
+        if (player.inventory.isFull && !banksLogs(player, tree)) {
             player.message("Your inventory is too full to hold any more logs.")
             return false
         }

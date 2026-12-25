@@ -259,6 +259,8 @@ object DropTableFactory {
                 if (bldr != null) bldr(it)
                 // ZORYA-ASCENSION (owner 23-11): the Archive items drop from the wilderness bosses, as an extra table.
                 if (bldr != null && type == DropTableType.KILL) gg.rsmod.plugins.content.mechanics.deadman.items.ArchiveDrops.addTo(it, tableId)
+                // Champion's scrolls: 1/5,000 from every monster of a champion's race.
+                if (bldr != null && type == DropTableType.KILL) gg.rsmod.plugins.content.activity.champions.ChampionScrolls.addTo(it, player, tableId)
             }.build()
             if (type == DropTableType.KILL) gg.rsmod.plugins.content.scrolls.ClueNpcSources.tables(player, tableId, built) else built
         } catch (e: Exception) {
@@ -286,6 +288,8 @@ object DropTableFactory {
                 if (bldr != null) bldr(it)
                 // ZORYA-ASCENSION (owner 23-11): the Archive items drop from the wilderness bosses, as an extra table.
                 if (bldr != null && type == DropTableType.KILL) gg.rsmod.plugins.content.mechanics.deadman.items.ArchiveDrops.addTo(it, tableId)
+                // Champion's scrolls: 1/5,000 from every monster of a champion's race.
+                if (bldr != null && type == DropTableType.KILL) gg.rsmod.plugins.content.activity.champions.ChampionScrolls.addTo(it, player, tableId)
             }.build()
             val tables = if (type == DropTableType.KILL) gg.rsmod.plugins.content.scrolls.ClueNpcSources.tables(player, tableId, built) else built
 
@@ -316,6 +320,8 @@ object DropTableFactory {
             items.clear()
             items.addAll(clueAdjusted.map { rolled -> resolvers[rolled.id]?.let { Item(it(player), rolled.amount) } ?: rolled })
             if (type == DropTableType.KILL) items.addAll(gg.rsmod.plugins.content.scrolls.ClueNpcSources.roll(player, tableId))
+            val allowed = gg.rsmod.plugins.content.activity.champions.ChampionScrolls.filter(player, items)
+            if (allowed.size != items.size) return allowed.toMutableList()
             return items
         } catch (e: Exception) {
             gg.rsmod.game.model.Trace.crash("drop table", e)

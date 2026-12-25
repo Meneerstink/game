@@ -147,6 +147,11 @@ object OsrsItemImportTool {
             // AUDIT-KLEIN-2312 (owner 23-12): Coal bag 12019 / open 24480, Gem bag 12020 / open 24481 and Bonecrusher 13116 (OSRS Wiki ids). The 667
             // items 18337-18339 stay removed with Dungeoneering (owner 11-10).
             "mining-bags" to listOf(Spec(12019), Spec(24480), Spec(12020), Spec(24481), Spec(13116)),
+            // Rooftop agility (DONOR-2312-667-EN-SYSTEMEN): Mark of grace 11849, the graceful outfit 11850-11860 and the Amylase pack 12641 of
+            // Grace in the Rogues' Den (OSRS Wiki "Grace's Graceful Clothing"; untradeable, no noted forms).
+            "graceful" to listOf(11849, 11850, 11852, 11854, 11856, 11858, 11860, 12641).map { Spec(it) },
+            // Champions' Challenge (DONOR-2312-667-EN-SYSTEMEN): Champion's cape 21439 and Champion's lamp 22320 (OSRS Wiki; untradeable).
+            "champions" to listOf(21439, 22320).map { Spec(it) },
             // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
             // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
             // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).
@@ -1250,7 +1255,16 @@ object OsrsItemImportTool {
                 listOf(13274, 13275, 13276, 13279, 21724).map { Spec(it) },
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor: giant key 20754, hill giant club 20756; Bryophyta: mossy key 22374, her essence
             // 22372, Bryophyta's staff (uncharged) 22368 and charged 22370 (RuneLite gameval ItemID).
-            "bosses-3" to listOf(20756, 22372, 22368).map { Spec(it, noted = true) } + listOf(20754, 22374, 22370).map { Spec(it) },
+            // Restlijst 25-12: the club = two-handed Blunt (40 Attack), carried on the shoulder like a 2h sword (644 = 124); the staff = Staff (30 Attack + 30 Magic): without these
+            // params the client showed no requirements, no combat styles and the bare-hand stance.
+            "bosses-3" to
+                listOf(
+                    Spec(20756, noted = true, rev667Params = mapOf(644 to 124, 686 to 10, 687 to 1, 749 to 0, 750 to 40), weaponType = 10, attackAudio = 2504),
+                    Spec(22372, noted = true),
+                    Spec(22368, noted = true, rev667Params = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to 30, 751 to 0, 752 to 30), weaponType = 1, attackAudio = 2555),
+                    Spec(20754), Spec(22374),
+                    Spec(22370, rev667Params = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to 30, 751 to 0, 752 to 30), weaponType = 1, attackAudio = 2555),
+                ),
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Dragon metal slice 22100 (adamant dragon) and lump 22103 (rune dragon).
             "bosses-4" to listOf(Spec(22100, noted = true), Spec(22103, noted = true)),
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),

@@ -17,7 +17,7 @@ import gg.rsmod.game.model.Tile
  * Wiki areas that do not exist in this world (Prifddinas) are omitted; Kourend Castle was added 17-12 after the
  * Great Kourend import.
  * Wiki: "No dungeons or Rooftop Agility Courses are considered safezones, even if
- * accessible from safe city limits" - dungeons live at z >= 6400 in this map data, outside every
+ * accessible from safe city limits" - the course roofs are left out in [zoneAt]; dungeons live at z >= 6400 in this map data, outside every
  * polygon; upper floors (height 1-3) of buildings inside a city are treated as part of the city.
  */
 object GuardedZones {
@@ -269,7 +269,8 @@ object GuardedZones {
         )
 
     fun zoneAt(tile: Tile): Zone? =
-        ZONES.firstOrNull { it.contains(tile) }
+        // "Rooftop Agility Courses are not safezones, even if accessible from safe city limits" (Wiki, above).
+        if (gg.rsmod.plugins.content.skills.agility.RooftopCourses.onRoof(tile)) null else ZONES.firstOrNull { it.contains(tile) }
 
 
     /**

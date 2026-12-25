@@ -273,12 +273,6 @@ object ReadableDocuments {
 
             Death Guard HQ
         """.trimIndent()),
-        // Source: https://oldschool.runescape.wiki/w/Giant_champion_scroll; retrieved via https://osrsindex.com/wiki/giant-champion-scroll?site=osrs_wiki
-        Document(Items.CHAMPIONS_SCROLL_6800, "Champion's scroll", "https://oldschool.runescape.wiki/w/Giant_champion_scroll", """
-            Get yourself to the Champions' Guild, if you dare to face me puny human.
-
-            Champion of Giants
-        """.trimIndent()),
         // Source: https://oldschool.runescape.wiki/w/Pie_recipe_book
         Document(Items.PIE_RECIPE_BOOK, "Pie recipe book", "https://oldschool.runescape.wiki/w/Pie_recipe_book", """
             Redberry pie

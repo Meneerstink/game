@@ -174,10 +174,9 @@ object SkillingPets {
 
     fun stall(player: Player, target: StallTarget) = roll(player, "Rocky", Skills.THIEVING, STALLS[target])
 
-    fun agilityLap(player: Player, base: Int) {
-        // PROJECT48 S60 Sigil of Agile Fortune (proposal: we have no Marks of Grace): a completed lap has a 1 in 3 chance of 10,000 coins.
+    fun agilityLap(player: Player, base: Int, event: String = "lap:$base") {
         roll(player, "Giant Squirrel", Skills.AGILITY, base)
-        gg.rsmod.plugins.content.diaries.Diaries.event(player, "lap:$base") // DIARIES-OSRS: every course lap
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, event) // DIARIES-OSRS: every course lap
         gg.rsmod.plugins.content.mechanics.hud.AgilityHud.lap(player) // RUNELITE-PLUGINS-12/31: lap counter
     }
 

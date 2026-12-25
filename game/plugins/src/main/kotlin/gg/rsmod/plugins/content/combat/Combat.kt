@@ -156,13 +156,22 @@ object Combat {
         pawn: Pawn,
         target: Pawn,
         combatClass: CombatClass,
-    ): Boolean = bulwarkAllows(pawn, combatClass == CombatClass.MAGIC) && canEngage(pawn, target) && duelAllows(pawn, target) && getStrategy(combatClass).canAttack(pawn, target)
+    ): Boolean = bulwarkAllows(pawn, combatClass == CombatClass.MAGIC) && canEngage(pawn, target) && duelAllows(pawn, target) &&
+        gg.rsmod.plugins.content.activity.champions.ChampionsChallenge.allowsAttack(pawn, target, combatClass) && getStrategy(combatClass).canAttack(pawn, target)
 
     fun canAttack(
         pawn: Pawn,
         target: Pawn,
         strategy: CombatStrategy,
-    ): Boolean = bulwarkAllows(pawn, strategy is MagicCombatStrategy) && canEngage(pawn, target) && duelAllows(pawn, target) && strategy.canAttack(pawn, target)
+    ): Boolean = bulwarkAllows(pawn, strategy is MagicCombatStrategy) && canEngage(pawn, target) && duelAllows(pawn, target) &&
+        gg.rsmod.plugins.content.activity.champions.ChampionsChallenge.allowsAttack(pawn, target, classOf(strategy)) && strategy.canAttack(pawn, target)
+
+    private fun classOf(strategy: CombatStrategy): CombatClass =
+        when (strategy) {
+            is MagicCombatStrategy -> CombatClass.MAGIC
+            is RangedCombatStrategy -> CombatClass.RANGED
+            else -> CombatClass.MELEE
+        }
 
     /** Dinh's bulwark (DinhsBulwark): no attack in Block, no combat spells ('Your bulwark gets in the way.'). Others: always true. */
     private fun bulwarkAllows(pawn: Pawn, magic: Boolean): Boolean {
