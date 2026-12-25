@@ -9,13 +9,14 @@ import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.barbarianoutpost.OttoHastae
 import gg.rsmod.plugins.content.diaries.Diaries.Diary
 import gg.rsmod.plugins.content.skills.fishing.Fish
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.*
 
-/** DIARIES-OSRS 68, 69, 79, 81, 82, 83. */
+/** DIARIES-OSRS 68, 69, 79, 81, 82, 83, 86. */
 class DiaryPerksTests {
     private fun player(diary: Diary, tier: Int): Player {
         val defs = mockk<DefinitionSet>()
@@ -88,5 +89,24 @@ class DiaryPerksTests {
         p.inventory.add(Items.EXPLORERS_RING_1)
         assertTrue(DiaryItems.explorerAlchCovers(p, high = false))
         assertFalse(DiaryItems.explorerAlchCovers(p, high = true))
+    }
+
+    @Test fun `Otto asks 300000 per spear and half with the elite Kandarin diary, all or nothing`() {
+        for ((tier, price) in listOf(0 to 300_000, 3 to 300_000, 4 to 150_000)) {
+            val p = player(Diary.KANDARIN, tier)
+            p.inventory.add(Items.ZAMORAKIAN_SPEAR, 2)
+            p.inventory.add(Items.COINS_995, 2 * price - 1)
+            assertEquals(0, OttoHastae.toHasta(p))
+            assertEquals(2, p.inventory.getItemCount(Items.ZAMORAKIAN_SPEAR))
+            assertEquals(2 * price - 1, p.inventory.getItemCount(Items.COINS_995))
+            p.inventory.add(Items.COINS_995, 2)
+            assertEquals(2, OttoHastae.toHasta(p))
+            assertEquals(2, p.inventory.getItemCount(OttoHastae.HASTA))
+            assertEquals(1, p.inventory.getItemCount(Items.COINS_995))
+            assertEquals(0, OttoHastae.toHasta(p), "no spear left")
+            assertEquals(2, OttoHastae.toSpear(p))
+            assertEquals(2, p.inventory.getItemCount(Items.ZAMORAKIAN_SPEAR))
+            assertEquals(1, p.inventory.getItemCount(Items.COINS_995), "back is free")
+        }
     }
 }

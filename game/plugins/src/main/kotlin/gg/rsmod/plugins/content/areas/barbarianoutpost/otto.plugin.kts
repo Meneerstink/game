@@ -362,6 +362,12 @@ suspend fun iSeekMoreAnswers(it: QueueTask) {
             optionsFunc.add(::firemakingWisdom)
         }
 
+        // DIARIES-OSRS 86: OSRS asks for his fishing (and smithing, which is not taught here) lessons first.
+        if (it.player.attr.has(learnedBarbarianRod)) {
+            optionsText.add("Can you help me with hastae?")
+            optionsFunc.add(::hastae)
+        }
+
         optionsText.add("Who are you?")
         optionsFunc.add(::whoAreYou)
 
@@ -380,4 +386,52 @@ suspend fun whoAreYou(it: QueueTask) {
         "and I am here to share it with those who prove themselves",
         "worthy.",
     )
+}
+
+/** OSRS Wiki "Transcript:Otto Godblessed" (25-12-2026); the repair of a broken dragon hasta is not here (no such item in this cache). */
+suspend fun hastae(it: QueueTask) {
+    val player = it.player
+    it.chatPlayer("Can you help me with hastae?")
+    it.chatNpc("Perhaps. What do you need?")
+    val spears = "Can you convert Zamorakian spears into hastae?"
+    val hastae = "Can you convert Zamorakian hastae into spears?"
+    when (it.options(spears, hastae, "Actually, forget it.")) {
+        1 -> {
+            it.chatPlayer(spears)
+            val price = OttoHastae.price(player)
+            val carried = player.inventory.getItemCount(OttoHastae.SPEAR)
+            it.chatNpc(
+                "Yes, I can convert a Zamorakian spear into a hasta. The spirits require me to request ${"%,d".format(java.util.Locale.US, price)} coins from you for this service.",
+            )
+            if (carried == 0) return
+            val total = "%,d".format(java.util.Locale.US, carried * price)
+            if (player.inventory.getItemCount(Items.COINS_995) < carried * price) {
+                it.chatPlayer("I can't afford that. Maybe another time.")
+                return
+            }
+            if (it.options("Pay $total coins to convert ${if (carried == 1) "your spear" else "$carried spears"}.", "Actually, forget I asked.") == 1) {
+                val made = OttoHastae.toHasta(player)
+                if (made > 0) it.itemMessageBox(if (made == 1) "Otto converts your spear into a hasta." else "Otto converts your spears into hastae.", OttoHastae.HASTA)
+            } else {
+                it.chatPlayer("Actually, forget I asked.")
+                it.chatNpc("As you wish.")
+            }
+        }
+        2 -> {
+            it.chatPlayer(hastae)
+            it.chatNpc("Yes, I can convert a Zamorakian hasta into a spear. I do not charge for this service.")
+            if (!player.inventory.contains(OttoHastae.HASTA)) return
+            if (it.options("Please convert it back into a spear.", "Actually, forget I asked.") == 1) {
+                val made = OttoHastae.toSpear(player)
+                if (made > 0) it.itemMessageBox(if (made == 1) "Otto converts your hasta into a spear." else "Otto converts your hastae into spears.", OttoHastae.SPEAR)
+            } else {
+                it.chatPlayer("Actually, forget I asked.")
+                it.chatNpc("As you wish.")
+            }
+        }
+        3 -> {
+            it.chatPlayer("Actually, forget it.")
+            it.chatNpc("As you wish.")
+        }
+    }
 }
