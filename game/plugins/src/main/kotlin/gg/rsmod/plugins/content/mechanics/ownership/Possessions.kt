@@ -3,6 +3,9 @@ package gg.rsmod.plugins.content.mechanics.ownership
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.ContainerKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.content.areas.watson.MimicRecovery
+import gg.rsmod.plugins.content.bosses.BossRetrieval
 
 /**
  * K01 deel 3 (2026-10-25): the one "does the player still have it somewhere?" check, for Perdu's Lost Property and lost pets
@@ -13,7 +16,9 @@ import gg.rsmod.game.model.entity.Player
  *
  * Every container the player has ([Player.containers]: inventory, equipment, bank, gravestone, Death's Office,
  * every Beast of Burden pack, the random event gift), the follower, and the Grand Exchange (an item a sell offer still holds or
- * one waiting to be collected). A trade in progress keeps the items in the real inventory until it completes, so it is covered.
+ * one waiting to be collected). So do the items an item retrieval service keeps after a death in a boss room (Zulrah, Vorkath, the
+ * Hydra: [BossRetrieval]; the Mimic: [MimicRecovery]) - they are kept on the player, not in a container, and Perdu sold a second
+ * copy of them. A trade in progress keeps the items in the real inventory until it completes, so it is covered.
  */
 object Possessions {
     /** Where an item in [key] is, as Perdu says it ("Your ... isn't lost - it's in ..."). */
@@ -54,23 +59,36 @@ object Possessions {
         if (onGrandExchange(player, ids)) return "the Grand Exchange"
         // Nachtrun 27-11 (C4): the costume room of the player's house (PohStorage keeps it on the player, not in a container).
         if (gg.rsmod.plugins.content.areas.poh.PohStorage.holdsAny(player, ids)) return "your house's costume room"
+        if (retrievable(BossRetrieval.items(player), player, ids)) return BossRetrieval.holder(player)?.place ?: "an item retrieval service"
+        if (retrievable(MimicRecovery.items(player), player, ids)) return "the Strange Casket in Watson's house"
         return null
     }
+
+    private fun retrievable(
+        items: List<Item>,
+        player: Player,
+        ids: Set<Int>,
+    ): Boolean = items.any { it.toUnnoted(player.world.definitions).id in ids }
 
     fun owns(
         player: Player,
         ids: Set<Int>,
     ): Boolean = whereOwned(player, ids) != null
 
-    /** How many of [id] (noted forms count) [player] has in all their containers together (N423: one trinket per bound pet). */
+    /**
+     * How many of [id] (noted forms count) [player] has in all their containers and with an item retrieval service together (N423:
+     * one trinket per bound pet).
+     */
     fun count(
         player: Player,
         id: Int,
     ): Int {
         val definitions = player.world.definitions
-        return player.containers.values.sumOf { container ->
-            container.rawItems.sumOf { if (it != null && it.toUnnoted(definitions).id == id) it.amount else 0 }
-        }
+        val carried =
+            player.containers.values.sumOf { container ->
+                container.rawItems.sumOf { if (it != null && it.toUnnoted(definitions).id == id) it.amount else 0 }
+            }
+        return carried + (BossRetrieval.items(player) + MimicRecovery.items(player)).sumOf { if (it.toUnnoted(definitions).id == id) it.amount else 0 }
     }
 
     /** A sell offer still holding one of [ids], or one of [ids] bought or returned and not collected yet. */

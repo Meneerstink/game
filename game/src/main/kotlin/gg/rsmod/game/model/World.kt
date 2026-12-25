@@ -694,6 +694,22 @@ class World(
         groundItems.filter { area.contains(it.tile) }.forEach { remove(it) }
     }
 
+    /**
+     * Moves every ground item in [area] to the tile [to] gives for its own tile (a player house that is rebuilt on another spot). The
+     * item itself moves, so its owner, amount, attributes and the time it has been lying there stay as they were.
+     */
+    fun moveGroundItems(
+        area: Area,
+        to: (Tile) -> Tile,
+    ) {
+        groundItems.filter { area.contains(it.tile) }.forEach { item ->
+            val from = item.tile
+            chunks.getOrCreate(from).removeEntity(this, item, from)
+            item.tile = to(from)
+            chunks.getOrCreate(item.tile).addEntity(this, item, item.tile)
+        }
+    }
+
     fun isSpawned(obj: GameObject): Boolean =
         chunks
             .getOrCreate(

@@ -18,8 +18,8 @@ import java.io.File
  *  - 419:37-41 the five 150x30 buttons, centred x -120/+120, y 120/70/20 from the bottom: Lumbridge, Varrock, East Ardougne
  *    (left, top to bottom), Kourend Castle, Gnome Stronghold (right). The button frame is the v2 stone button.
  *
- * Kourend Castle is greyed until the Kourend import (punt 01) but keeps its op, so a click reaches the server and the player
- * reads why it cannot be picked (STARTPLEK-KOUREND-CHAT-1812). Button [i] = DmmStartLocation.PLACES[i].
+ * Button [i] = DmmStartLocation.PLACES[i]. Kourend Castle was grey until Great Kourend was on our map; the cache of 18-12 still has
+ * that grey label and DmmStartLocation.open writes it white, a next --apply makes it white in the cache too.
  *
  * Hover (STARTPLEK-HOVER-1812): OSRS draws each button with clientscript player_design_button_draw (3746) and on the mouse
  * player_design_button_hover (3756) redraws it with v2_stone_button_in_filled (tradebacking_dark 897 + v2_stone_button_in 921-928),
@@ -51,9 +51,6 @@ object DmmStartLocationInterfaceImportTool {
 
     val LABELS = listOf("Lumbridge", "Varrock", "East Ardougne", "Kourend Castle", "Gnome Stronghold")
 
-    /** Kourend Castle: greyed label until the Kourend import (the button still has its op). */
-    val DISABLED = setOf(3)
-
     /** First free 667 clientscript (probe 18-12-2026: 5400..5464 taken): HOVER_SCRIPT(hide, show). */
     const val HOVER_SCRIPT = 5468
     private const val IF_SETHIDE = 2003
@@ -65,7 +62,6 @@ object DmmStartLocationInterfaceImportTool {
     const val TEXT_STRING = "Now begin your journey by choosing your starting location.<br>Where would you like to teleport to?"
 
     private const val ORANGE = 0xFF981F
-    private const val GREY = 0x9F9F9F
     private const val WHITE = 0xFFFFFF
 
     /** The clickable layer of button [index] (0 = Lumbridge .. 4 = Gnome Stronghold). */
@@ -130,14 +126,13 @@ object DmmStartLocationInterfaceImportTool {
         LABELS.forEachIndexed { i, label ->
             val id = button(i)
             val (x, y) = buttonPosition(i)
-            val enabled = i !in DISABLED
             b.layer(id, x, y, BUTTON_W, BUTTON_H, DeathsOfficeInterfaceImportTool.WINDOW, ops = listOf(label))
             b.layer(normal(id), 0, 0, BUTTON_W, BUTTON_H, id)
             b.stoneButton(normal(id) + 1, BUTTON_W, BUTTON_H, normal(id), 913) // OSRS v2_stone_button_filled
             b.layer(hover(id), 0, 0, BUTTON_W, BUTTON_H, id, hidden = true)
             b.stoneButton(hover(id) + 1, BUTTON_W, BUTTON_H, hover(id), 921, backing = 897) // OSRS v2_stone_button_in_filled
             // STARTPLEK-TEKST-WIT-1812: OSRS player_design_button_draw cc_setcolour(^white) + cc_settextshadow(true) (Joshua-F/osrs-dumps script 3746).
-            b.text(labelOf(id), 0, 0, BUTTON_W, BUTTON_H, id, fonts.p12, label, colour = if (enabled) WHITE else GREY)
+            b.text(labelOf(id), 0, 0, BUTTON_W, BUTTON_H, id, fonts.p12, label, colour = WHITE)
         }
         return b.done(COMPONENT_COUNT)
     }

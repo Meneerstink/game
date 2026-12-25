@@ -281,6 +281,22 @@ class DeathExecutorTests {
     }
 
     @Test
+    fun `what fits neither the full gravestone nor the full office lies outside the private room the player died in`() {
+        // The room is cleared after the death, with everything on its floor: the rest has to lie where a gravestone would stand.
+        val victim = newPlayer()
+        every { victim.tile } returns Tile(6420, 40, 0)
+        for (slot in 0 until victim.gravestone.capacity) victim.gravestone[slot] = Item(FILLER_ITEM, 1)
+        victim.attr[GRAVESTONE_TILE_ATTR] = Tile(3200, 3200, 0).as30BitInteger
+        fillDeathRecovery(victim, slots = 0 until victim.deathRecovery.capacity, itemId = FILLER_ITEM)
+        victim.inventory[0] = Item(LOST_ITEM, 1)
+        val outside = Tile(1351, 10251, 0)
+
+        val result = pvmResult(victim, DeathSlotItem(DeathContainerSource.INVENTORY, 0, Item(LOST_ITEM, 1)))
+        assertTrue(DeathExecutor.execute(mockk(relaxed = true), result, graveTile = outside))
+        assertEquals(outside, spawnedItems.single { it.item == LOST_ITEM }.tile)
+    }
+
+    @Test
     fun `SPELER-20261224-34 - the worn items a death lets you keep are in the inventory afterwards`() {
         // Owner 24-12: 'doodgaan bij zulrah liet items aan terwijl ze na de inventry moesten' - as in OSRS.
         val victim = newPlayer()

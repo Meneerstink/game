@@ -14,14 +14,12 @@ import kotlin.test.assertTrue
 
 class JsonPlayerSerializerSafetyTests {
     @Test
-    fun `an unfinished intro saved inside its instance loads at the home spawn`() {
+    fun `a tile saved inside an instance loads at the home spawn`() {
         val home = Tile(3162, 3489)
         val instance = Tile(6453, 104)
         val world = Tile(3100, 3497)
-        assertEquals(home, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to false)) { home })
-        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, mapOf("tutor_intro_seen" to false)) { error("Home is not needed") })
-        assertEquals(instance, JsonPlayerSerializer.restoreLoginTile(instance, mapOf("tutor_intro_seen" to true)) { error("Home is not needed") })
-        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world, emptyMap()) { error("Home is not needed") })
+        assertEquals(home, JsonPlayerSerializer.restoreLoginTile(instance) { home })
+        assertEquals(world, JsonPlayerSerializer.restoreLoginTile(world) { error("Home is not needed") })
     }
 
     /** Audit S-13: only names the login decoder accepts can reach the file system. */

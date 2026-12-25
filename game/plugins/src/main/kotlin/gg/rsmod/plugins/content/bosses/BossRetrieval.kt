@@ -14,8 +14,11 @@ import gg.rsmod.plugins.api.ext.addPreservingAttr
  * npc for a fee, persist, and are lost for good on another unsafe death. Same transaction as MimicRecovery, with a holder per boss.
  */
 object BossRetrieval {
-    /** Who keeps the items: [message] after the death, [reminder] at login, [fee] when they are collected. */
-    data class Holder(val key: String, val message: String, val reminder: String, val fee: (Player) -> Int)
+    /**
+     * Who keeps the items: [message] after the death, [reminder] at login, [fee] when they are collected; [place] as Perdu says where
+     * an item is ("Your ... isn't lost - it's in [place]").
+     */
+    data class Holder(val key: String, val place: String, val message: String, val reminder: String, val fee: (Player) -> Int)
 
     enum class Result { EMPTY, NO_COINS, NO_SPACE, RETRIEVED }
 
