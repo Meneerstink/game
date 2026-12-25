@@ -49,6 +49,12 @@ class PriceCheckerTests {
     }
 
     @Test
+    fun `SPELER-20261224-42 - the item child of every slot leads back to its slot`() {
+        for (slot in 0 until PriceChecker.CAPACITY) assertEquals(slot, PriceChecker.slotOf(slot * 2))
+        assertEquals(56, PriceChecker.GRID_CHILDREN)
+    }
+
+    @Test
     fun `an empty slot is worth nothing`() {
         assertEquals(0, PriceChecker.value(definitions, null))
     }

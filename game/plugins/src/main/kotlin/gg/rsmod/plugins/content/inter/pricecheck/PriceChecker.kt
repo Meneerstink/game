@@ -85,7 +85,16 @@ object PriceChecker {
     /** Ops 1-5 on the inventory overlay: the five "Check" amounts. Same mask the trade screen uses. */
     private const val INVENTORY_OPS = 1086
 
-    /** Ops 1-6 on the grid: "Remove-1" through "Remove-X", then "Examine". */
+    /**
+     * SPELER-20261224-42: script 2184 makes TWO children per slot (cc_create slot * 2 = the item, slot * 2 + 1 = its price text), so the
+     * grid's events cover 0 until 56 and a click's child is not the slot. Without this only the first item could be taken back.
+     */
+    const val GRID_CHILDREN = CAPACITY * 2
+
+    /** The container slot of a clicked grid child ([GRID_CHILDREN]). */
+    fun slotOf(child: Int): Int = child / 2
+
+    /** Ops 1-5 on the grid ("Remove-1" through "Remove-X") and op 10 "Examine", as script 2184 sets them. */
     private const val GRID_OPS = 1278
 
     val CONTAINER_ATTR = AttributeKey<ItemContainer>()
@@ -115,7 +124,7 @@ object PriceChecker {
         player.openInterface(OVERLAY_INTERFACE_ID, InterfaceDestination.TAB_AREA)
 
         player.setInterfaceEvents(OVERLAY_INTERFACE_ID, OVERLAY_COMPONENT, 0 until CAPACITY, INVENTORY_OPS)
-        player.setInterfaceEvents(INTERFACE_ID, GRID_COMPONENT, 0 until CAPACITY, GRID_OPS)
+        player.setInterfaceEvents(INTERFACE_ID, GRID_COMPONENT, 0 until GRID_CHILDREN, GRID_OPS)
         player.runClientScript(
             INTERFACE_INV_INIT_BIG,
             OVERLAY_INTERFACE_ID.getInterfaceHash(),
@@ -222,7 +231,7 @@ object PriceChecker {
         // The grid keeps the cache's own clientscript-2184 layout and op labels ("Remove-1" ...
         // "Remove-X"). Rebuilding the grid with the inventory init script broke the layout (owner
         // live retest 2026-09-17). The loot-key chest no longer shares this grid (LootKeyChest).
-        player.setInterfaceEvents(INTERFACE_ID, GRID_COMPONENT, 0 until CAPACITY, GRID_OPS)
+        player.setInterfaceEvents(INTERFACE_ID, GRID_COMPONENT, 0 until GRID_CHILDREN, GRID_OPS)
     }
 
     /** Sends [container] as the grid's items plus the per-slot and total value varcs. */
