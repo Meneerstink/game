@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.activity.tempoross
 
+import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.content.bosses.BossIds
 import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
@@ -123,6 +124,24 @@ if (Tempoross.ready()) {
         npcOption(npc, "forfeit") { leaveCove(player) }
         npcOption(won, "leave") { leaveCove(player) }
     }
+}
+
+on_command("tempoross", Privilege.ADMIN_POWER) {
+    val args = player.getCommandArgs()
+    val number = args.getOrNull(1)?.toIntOrNull()
+    val fight = fight(player)
+    when (args.getOrNull(0)) {
+        "permits" -> player.attr[Tempoross.PERMITS] = (number ?: 1).coerceIn(0, Tempoross.MAX_PERMITS)
+        "energy" -> fight?.damageEnergy(number ?: fight.energy)
+        "essence" -> fight?.damageEssence(number ?: fight.essence)
+        "points" -> fight?.addPoints(player, number ?: 2000)
+        "wave" -> fight?.wave()
+        "lightning" -> fight?.lightning()
+        "torrent" -> fight?.torrent()
+        "storm" -> fight?.raiseStorm(number ?: 300)
+        else -> player.message("::tempoross permits|energy|essence|points|wave|lightning|torrent|storm [number]")
+    }
+    fight?.let { player.message("Tempoross: ${it.phase}, tick ${it.ticks}, energy ${it.energy}/${it.maxEnergy}, essence ${it.essence}/${it.maxEssence}, storm ${it.storm}, fires ${it.fires.size}") }
 }
 
 fun douse(player: Player) {

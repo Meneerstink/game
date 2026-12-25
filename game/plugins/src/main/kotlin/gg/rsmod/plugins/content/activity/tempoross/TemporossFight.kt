@@ -179,6 +179,8 @@ class TemporossFight(val cove: TemporossCove) {
         if (essence == 0) win()
     }
 
+    fun raiseStorm(amount: Int) { if (phase == Phase.SURFACED) storm = (storm + amount).coerceAtMost(STORM_MAX - 1) }
+
     // ---- points ----
 
     fun addPoints(player: Player, amount: Int) {
@@ -362,7 +364,7 @@ class TemporossFight(val cove: TemporossCove) {
         return at
     }
 
-    private fun lightning() {
+    fun lightning() {
         cove.message("<col=$RED>A strong wind blows as clouds roll in...</col>")
         later(13, untilOver = true) { cove.animate(boss, BOSS_LIGHTNING) }
         for (at in strikes(Random.nextInt(4, 9))) {
@@ -439,7 +441,7 @@ class TemporossFight(val cove: TemporossCove) {
     fun burningIn(area: String): Boolean = fires.any { areaOf(it.x, it.z) == area }
 
     /** Lightning from the water to a cannon: it can't be loaded for a while and stuns whoever is loading it. */
-    private fun torrent() {
+    fun torrent() {
         val open = stations.crates.filter { !it.disabled(ticks) }
         val crate = open.filter { c -> cove.sailors.values.any { it.loading === c && ticks - it.loadedAt <= 2 } }.ifEmpty { open }.randomOrNull() ?: return
         cove.animate(boss, BOSS_TORRENT)
