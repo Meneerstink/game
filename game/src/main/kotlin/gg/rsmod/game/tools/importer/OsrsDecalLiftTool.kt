@@ -109,6 +109,129 @@ object OsrsDecalLiftTool {
         error("the sheet does not come free of the cloth within $SHEET_MAX_MOVE units")
     }
 
+    /** How far the fitted skull lies in front of the cloth, straight up from the cloth face (fine units). */
+    private const val FIT_CLEARANCE = 5.0
+
+    /** The cloth must face at least this much the way of the sheet to carry a piece of it. */
+    private const val FIT_FACING = 0.2
+
+    /**
+     * CAPE-EMBLEEM-STEEKT-UIT-2512 (owner 2026-12-25): [liftSheet] moved the skull 12 units off the cape as one flat sheet, so from the
+     * side it stood past the edge of the cloth. Here the sheet is cut along the cloth's own faces, looking along the sheet's mean
+     * direction, and every piece is laid [FIT_CLEARANCE] in front of its cloth face: the picture is the same from behind, follows the
+     * curve of the cape and never reaches past it. A piece's vertices move with the nearest cloth vertex (its label).
+     */
+    fun fitSheet(m: ModelData, clearance: Double = FIT_CLEARANCE): ModelData? {
+        val pr = m.facePriority ?: return null
+        val top = pr.maxOrNull() ?: return null
+        val sheet = (0 until m.faceCount).filter { pr[it] == top }
+        val cloth = (0 until m.faceCount).filter { pr[it] < top }
+        if (sheet.isEmpty() || cloth.isEmpty()) return null
+        val normal = normals(m)
+        val dir = DoubleArray(3)
+        sheet.forEach { f -> normal[f]?.let { n -> area(m, f).let { w -> for (k in 0..2) dir[k] += n[k] * w } } }
+        val len = sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2])
+        check(len > 0) { "the sheet has no direction" }
+        for (k in 0..2) dir[k] /= len
+        // Two axes across the direction: every point is (u, v) in the picture + a height along the direction.
+        val u = doubleArrayOf(-dir[2], 0.0, dir[0]).also { a -> val l = sqrt(a[0] * a[0] + a[2] * a[2]); a[0] /= l; a[2] /= l }
+        val w = doubleArrayOf(dir[1] * u[2] - dir[2] * u[1], dir[2] * u[0] - dir[0] * u[2], dir[0] * u[1] - dir[1] * u[0])
+        fun at(v: Int, a: DoubleArray) = m.vertexX[v] * a[0] + m.vertexY[v] * a[1] + m.vertexZ[v] * a[2]
+        fun corners(f: Int) = intArrayOf(m.faceA[f], m.faceB[f], m.faceC[f])
+        fun flat(f: Int) = corners(f).map { doubleArrayOf(at(it, u), at(it, w)) }
+        fun cross(a: DoubleArray, b: DoubleArray, p: DoubleArray) = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        fun size(p: List<DoubleArray>) = abs(p.indices.sumOf { i -> val q = p[(i + 1) % p.size]; p[i][0] * q[1] - q[0] * p[i][1] }) / 2
+
+        class Piece(val source: Int, val on: Int, val points: List<IntArray>)
+        val pieces = ArrayList<Piece>()
+        var covered = 0.0
+        var total = 0.0
+        for (f in sheet) {
+            normal[f] ?: continue
+            val picture = flat(f)
+            total += size(picture)
+            for (g in cloth) {
+                val ng = normal[g] ?: continue
+                val facing = ng[0] * dir[0] + ng[1] * dir[1] + ng[2] * dir[2]
+                if (facing < FIT_FACING) continue
+                val t = flat(g)
+                val turn = if (cross(t[0], t[1], t[2]) >= 0) 1 else -1
+                var poly = picture
+                for (i in 0..2) {
+                    val a = t[i]; val b = t[(i + 1) % 3]
+                    val next = ArrayList<DoubleArray>()
+                    for (k in poly.indices) {
+                        val p = poly[k]; val q = poly[(k + 1) % poly.size]
+                        val dp = turn * cross(a, b, p); val dq = turn * cross(a, b, q)
+                        if (dp >= 0) next += p
+                        if (dp * dq < 0) next += (dp / (dp - dq)).let { s -> doubleArrayOf(p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s) }
+                    }
+                    poly = next
+                    if (poly.size < 3) break
+                }
+                if (poly.size < 3 || size(poly) < 1.0) continue
+                // Height of a face's plane along the direction at a point of the picture.
+                fun height(face: Int, p: DoubleArray): Double {
+                    val n = normal[face]!!; val v = m.faceA[face]
+                    val d = n[0] * dir[0] + n[1] * dir[1] + n[2] * dir[2]
+                    return ((m.vertexX[v] - p[0] * u[0] - p[1] * w[0]) * n[0] + (m.vertexY[v] - p[0] * u[1] - p[1] * w[1]) * n[1] +
+                        (m.vertexZ[v] - p[0] * u[2] - p[1] * w[2]) * n[2]) / d
+                }
+                val mid = doubleArrayOf(poly.sumOf { it[0] } / poly.size, poly.sumOf { it[1] } / poly.size)
+                if (abs(height(f, mid) - height(g, mid)) > SHEET_REACH) continue // the far side of a fold
+                covered += size(poly)
+                val points = poly.map { p -> (height(g, p) + clearance / facing).let { h -> IntArray(3) { k -> (p[0] * u[k] + p[1] * w[k] + h * dir[k]).roundToInt() } } }
+                pieces += Piece(f, g, points)
+            }
+        }
+        check(covered >= total * 0.98) { "only ${(100 * covered / total).toInt()}% of the picture lies on cloth" }
+        return withPieces(m, cloth, pieces.map { Triple(it.source, it.on, it.points) })
+    }
+
+    /** [m] with its [cloth] as it is and, instead of the sheet, [pieces] = (sheet face it comes from, cloth face it lies on, its outline). */
+    private fun withPieces(m: ModelData, cloth: List<Int>, pieces: List<Triple<Int, Int, List<IntArray>>>): ModelData {
+        val used = cloth.flatMap { listOf(m.faceA[it], m.faceB[it], m.faceC[it]) }.toMutableSet()
+        // Texture spaces point at vertices too.
+        listOf(m.texSpaceDefA, m.texSpaceDefB, m.texSpaceDefC).forEach { d -> d?.forEach { v -> (v.toInt() and 0xFFFF).let { if (it < m.vertexCount) used += it } } }
+        val kept = used.sorted()
+        val moved = kept.withIndex().associate { (new, old) -> old to new }
+        val points = ArrayList<IntArray>() // x, y, z, the cloth vertex it moves with
+        val index = HashMap<List<Int>, Int>()
+        fun point(p: IntArray, on: Int): Int {
+            fun away(v: Int): Long {
+                val x = (m.vertexX[v] - p[0]).toLong(); val y = (m.vertexY[v] - p[1]).toLong(); val z = (m.vertexZ[v] - p[2]).toLong()
+                return x * x + y * y + z * z
+            }
+            val with = listOf(m.faceA[on], m.faceB[on], m.faceC[on]).minByOrNull { away(it) }!!
+            return index.getOrPut(listOf(p[0], p[1], p[2], m.vertexLabel?.get(with) ?: -1)) { points += intArrayOf(p[0], p[1], p[2], with); kept.size + points.size - 1 }
+        }
+        val faces = ArrayList<IntArray>() // a, b, c, the face its looks come from
+        cloth.forEach { f -> faces += intArrayOf(moved.getValue(m.faceA[f]), moved.getValue(m.faceB[f]), moved.getValue(m.faceC[f]), f) }
+        for ((source, on, outline) in pieces) {
+            val ids = outline.map { point(it, on) }
+            for (k in 1 until ids.size - 1) if (setOf(ids[0], ids[k], ids[k + 1]).size == 3) faces += intArrayOf(ids[0], ids[k], ids[k + 1], source)
+        }
+        val origin = kept + points.map { it[3] }
+        val out = ModelData(origin.size, faces.size, m.texSpaceCount)
+        kept.forEachIndexed { i, v -> out.vertexX[i] = m.vertexX[v]; out.vertexY[i] = m.vertexY[v]; out.vertexZ[i] = m.vertexZ[v] }
+        points.forEachIndexed { i, p -> out.vertexX[kept.size + i] = p[0]; out.vertexY[kept.size + i] = p[1]; out.vertexZ[kept.size + i] = p[2] }
+        faces.forEachIndexed { i, f -> out.faceA[i] = f[0]; out.faceB[i] = f[1]; out.faceC[i] = f[2]; out.faceColour[i] = m.faceColour[f[3]] }
+        fun bytes(b: ByteArray?) = b?.let { ByteArray(faces.size) { i -> it[faces[i][3]] } }
+        out.shadingType = bytes(m.shadingType)
+        out.facePriority = bytes(m.facePriority)
+        out.globalPriority = m.globalPriority
+        out.version = m.version
+        out.faceAlpha = bytes(m.faceAlpha)
+        out.faceLabel = m.faceLabel?.let { l -> IntArray(faces.size) { l[faces[it][3]] } }
+        out.vertexLabel = m.vertexLabel?.let { l -> IntArray(origin.size) { l[origin[it]] } }
+        out.faceTexture = m.faceTexture?.let { t -> ShortArray(faces.size) { t[faces[it][3]] } }
+        out.faceTexSpace = bytes(m.faceTexSpace)
+        out.texMappingType = m.texMappingType?.copyOf()
+        fun space(d: ShortArray?) = d?.let { a -> ShortArray(a.size) { (moved[a[it].toInt() and 0xFFFF] ?: 0).toShort() } }
+        out.texSpaceDefA = space(m.texSpaceDefA); out.texSpaceDefB = space(m.texSpaceDefB); out.texSpaceDefC = space(m.texSpaceDefC)
+        return out
+    }
+
     private fun area(m: ModelData, f: Int): Double {
         val a = m.faceA[f]; val b = m.faceB[f]; val c = m.faceC[f]
         val ux = (m.vertexX[b] - m.vertexX[a]).toDouble(); val uy = (m.vertexY[b] - m.vertexY[a]).toDouble(); val uz = (m.vertexZ[b] - m.vertexZ[a]).toDouble()
@@ -428,9 +551,10 @@ object OsrsDecalLiftTool {
         val apply = mode.startsWith("apply")
         val locs = mode.endsWith("-loc")
         val sheet = mode.endsWith("-sheet")
-        val worn = mode.endsWith("-worn") || sheet
+        val fit = mode.endsWith("-fit")
+        val worn = mode.endsWith("-worn") || sheet || fit
         val rule = if (locs) LOC_RULE else if (worn) wornRule() else ITEM_RULE
-        require(!worn || args.size > 1) { "plan-worn|apply-worn|plan-sheet|apply-sheet needs model ids" }
+        require(!worn || args.size > 1) { "plan-worn|apply-worn|plan-sheet|apply-sheet|plan-fit|apply-fit needs model ids" }
         val only =
             if (locs) {
                 val listed = File(args[1]).readText().split(Regex("[^0-9]+")).mapNotNull { it.toIntOrNull() }
@@ -447,6 +571,15 @@ object OsrsDecalLiftTool {
                 val model = runCatching { Rev667ModelDecoder.decode(current) }.getOrNull() ?: return@forEach
                 // Never write a mesh this codec cannot reproduce byte for byte.
                 if (!Rev667ModelEncoder.encode(model).contentEquals(current)) return@forEach
+                if (fit) {
+                    val fitted = fitSheet(model) ?: return@forEach
+                    println("DECAL model $id: sheet fitted to the cloth, ${model.faceCount} -> ${fitted.faceCount} faces, ${model.vertexCount} -> ${fitted.vertexCount} vertices")
+                    mutations += CacheMutation(
+                        MODEL_INDEX, id, 0, Rev667ModelEncoder.encode(fitted), "model $id: the skull follows the cape",
+                        expectedCurrentSha1 = CacheItemProbeTool.sha1(current),
+                    )
+                    return@forEach
+                }
                 val (lifted, lift) = (if (sheet) liftSheet(model) else liftAll(model, rule)) ?: return@forEach
                 println("DECAL model $id: ${lift.faces} faces lifted, ${lift.vertices} vertices (${lifted.vertexCount - model.vertexCount} copied), up to ${lift.maxMove} units")
                 mutations += CacheMutation(
