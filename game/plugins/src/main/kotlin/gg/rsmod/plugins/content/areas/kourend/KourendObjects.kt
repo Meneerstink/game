@@ -123,14 +123,13 @@ object StoneChest {
             }
         }
 
-    /** Xerician fabric (66/300) is not in this world, so an empty slot - the same as on the lizardman shaman ([LizardmenDrops]). */
     val table =
         DropTableFactory.build {
             main {
                 total(300)
                 obj(Items.COINS_995, quantityRange = 20..260, slots = 100)
                 obj(LizardmenDrops.LIZARDMAN_FANG, slots = 85)
-                nothing(66)
+                obj(KourendItems.XERICIAN_FABRIC, slots = 66)
                 table(Seeds.uncommonSeedTable, slots = 15)
                 obj(Items.UNCUT_SAPPHIRE, slots = 12)
                 table(boltTips, slots = 10)

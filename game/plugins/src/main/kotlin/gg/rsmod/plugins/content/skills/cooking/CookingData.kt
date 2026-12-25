@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.cooking
 
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
 enum class CookingData(
     val raw: Int,
@@ -576,6 +577,17 @@ enum class CookingData(
         experience = 30.0,
         lowChance = 128,
         highChance = 512,
+    ),
+    /** OSRS Wiki "Raw boar meat": the boars of Kourend; cooks and burns like beef. */
+    BOAR_MEAT(
+        raw = KourendItems.RAW_BOAR_MEAT,
+        cooked = Items.COOKED_MEAT,
+        burnt = Items.BURNT_MEAT,
+        levelRequirement = 1,
+        experience = 30.0,
+        lowChance = 128,
+        highChance = 512,
+        secondaryCooked = Items.SINEW,
     ),
     BEEF(
         raw = Items.RAW_BEEF,

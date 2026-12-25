@@ -1428,6 +1428,9 @@ object OsrsItemImportTool {
             // OSRS-GEBIED-WERKING-2412 (owner 24-12: a Slayer master at 1309,3784 = Konar quo Maten): her Brimstone key 23083 (stackable, not
             // noteable) and the broken dragon hasta 22963 of the Brimstone chest.
             "konar" to listOf(Spec(23083), Spec(22963, noted = true)),
+            // LIJST-2412-RESTEN: what the Kourend monsters and shops give and this world did not have - Xerician fabric 13383, raw boar meat 25833,
+            // cursed amulet of magic 29486 (necromancers) and the Lizardkicker ale 25826 (The Cloak and Stagger).
+            "kourend-resten" to listOf(Spec(13383, noted = true), Spec(25833, noted = true), Spec(29486, noted = true), Spec(25826, noted = true)),
             // FISHING-CONTROLE-2412 points 26 + 29 (owner 24-12 'alle fishing moet t volledig doen'): raw / cooked / burnt anglerfish and
             // sandworms (Port Piscarilius, 82 Fishing) and the sacred eel (Zul-Andra, 87 Fishing). Plain inventory items, no worn model.
             "fishing-2412" to listOf(Spec(13439, noted = true), Spec(13441, noted = true), Spec(13443, noted = true), Spec(13431), Spec(13339),

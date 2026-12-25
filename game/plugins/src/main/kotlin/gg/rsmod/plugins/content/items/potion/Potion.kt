@@ -343,6 +343,12 @@ enum class Potion(
         replacement = Items.JUG,
         potionType = PotionType.HALF_FULL_WINE_JUG,
     ),
+    /** OSRS Wiki "Lizardkicker": the ale of The Cloak and Stagger in Shayzien. */
+    LIZARDKICKER(
+        item = gg.rsmod.plugins.content.areas.kourend.KourendItems.LIZARDKICKER,
+        replacement = Items.BEER_GLASS,
+        potionType = PotionType.LIZARDKICKER,
+    ),
     WIZARDS_MIND_BOMB(
         item = Items.WIZARDS_MIND_BOMB,
         replacement = Items.BEER_GLASS,

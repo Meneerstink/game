@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.crafting.leather
 
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
 enum class LeatherData(
     val raw: Int,
@@ -73,6 +74,16 @@ enum class LeatherData(
                     levelRequired = 46,
                     experience = 32.0,
                 ),
+            ),
+    ),
+    /** OSRS Wiki "Xerician hat / robe / top" (25-12-2026): needle, thread and 3, 4 or 5 Xerician fabric from the lizardmen. */
+    XERICIAN_FABRIC(
+        raw = KourendItems.XERICIAN_FABRIC,
+        products =
+            arrayOf(
+                LeatherItem(resultItem = KourendItems.XERICIAN_HAT, amountRequired = 3, levelRequired = 14, experience = 66.0),
+                LeatherItem(resultItem = KourendItems.XERICIAN_ROBE, amountRequired = 4, levelRequired = 17, experience = 88.0),
+                LeatherItem(resultItem = KourendItems.XERICIAN_TOP, amountRequired = 5, levelRequired = 22, experience = 110.0),
             ),
     ),
     GREEN_DRAGONHIDE(

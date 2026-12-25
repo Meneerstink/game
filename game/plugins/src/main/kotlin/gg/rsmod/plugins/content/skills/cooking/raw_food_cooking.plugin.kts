@@ -128,7 +128,7 @@ rawIds.forEach {
             return@on_item_on_obj
         }
         player.queue {
-            if (!usingFire && (item == Items.RAW_BEEF || item == Items.RAW_BEAR_MEAT)) {
+            if (!usingFire && (item == Items.RAW_BEEF || item == Items.RAW_BEAR_MEAT || item == gg.rsmod.plugins.content.areas.kourend.KourendItems.RAW_BOAR_MEAT)) {
                 val itemsToCook = arrayOf(item, Items.SINEW)
 
                 produceItemBox(
@@ -167,7 +167,7 @@ fun cookItem(
 ) {
     val (cookingDef, cookSecondary) =
         when (chosenItem) {
-            Items.SINEW -> cookingDefinitions.values.firstOrNull { it.secondaryCooked == Items.SINEW } to true
+            Items.SINEW -> cookingDefinitions.values.firstOrNull { it.secondaryCooked == Items.SINEW && player.inventory.contains(it.raw) } to true
             Items.COOKED_KARAMBWAN -> CookingData.KARAMBWAN to false
             Items.POISON_KARAMBWAN -> CookingData.POISON_KARAMBWAN to false
             else -> cookingDefinitions[chosenItem] to false

@@ -3,11 +3,15 @@ package gg.rsmod.plugins.content.areas.kourend
 import com.google.gson.JsonParser
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.interpolate
 import gg.rsmod.plugins.content.areas.kourend.lizardmen.LizardmenDrops
 import gg.rsmod.plugins.content.drops.DropEntry
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
+import gg.rsmod.plugins.content.items.potion.PotionType
+import gg.rsmod.plugins.content.skills.cooking.CookingData
+import gg.rsmod.plugins.content.skills.crafting.leather.LeatherData
 import gg.rsmod.plugins.content.skills.thieving.pickpocketing.PickpocketTarget
 import io.mockk.mockk
 import java.io.File
@@ -77,7 +81,17 @@ class KourendObjectsTests {
         val chances = DropTableFactory.lineChances(table, 1.0)
         val talisman = table.entries.indexOfFirst { (it.drop as? DropEntry.ItemDrop)?.item?.id == LizardmenDrops.XERICS_TALISMAN_INERT }
         assertEquals(1.0 / 300, chances[talisman], 1e-9)
-        // Xerician fabric (66/300) is not in this world: those slots give nothing.
-        assertEquals(234.0 / 300, chances.sum(), 1e-9)
+        assertEquals(1.0, chances.sum(), 1e-9, "every slot gives something")
+    }
+
+    @Test
+    fun `Xerician clothes, boar meat and Lizardkicker follow the Wiki`() {
+        val clothes = LeatherData.XERICIAN_FABRIC.products.associate { it.resultItem to Triple(it.amountRequired, it.levelRequired, it.experience) }
+        assertEquals(Triple(3, 14, 66.0), clothes[KourendItems.XERICIAN_HAT])
+        assertEquals(Triple(4, 17, 88.0), clothes[KourendItems.XERICIAN_ROBE])
+        assertEquals(Triple(5, 22, 110.0), clothes[KourendItems.XERICIAN_TOP])
+        assertEquals(Items.COOKED_MEAT, CookingData.BOAR_MEAT.cooked)
+        assertEquals(4, PotionType.LIZARDKICKER.boostQuantity(99.0, "lizardkickerBoost"))
+        assertEquals(-5, PotionType.LIZARDKICKER.boostQuantity(99.0, "lizardkickerDrain"))
     }
 }
