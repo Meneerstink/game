@@ -68,10 +68,10 @@ on_command("ge_sell") {
         geMsg(player, "Item $itemId does not exist.")
         return@on_command
     }
-    // Removed / no-longer-obtainable items (Pernix/Virtus, owner 2026-10-06) are refused here as on the GE screen.
+    // The same item rules as on the GE screen (untradeable, noted, removed, sigils).
     val geDef = player.world.definitions.get(ItemDef::class.java, itemId)
-    if (!geDef.tradeable || gg.rsmod.plugins.content.mechanics.removed.RemovedItems.isExchangeBlocked(geDef)) {
-        geMsg(player, "$name can't be sold on the Grand Exchange.")
+    GrandExchangeInterface.itemRefusal(player, geDef)?.let {
+        geMsg(player, it)
         return@on_command
     }
     if (service.freeSlot(geUsername(player)) == null) {
@@ -123,10 +123,10 @@ on_command("ge_buy") {
         geMsg(player, "Item $itemId does not exist.")
         return@on_command
     }
-    // Removed / no-longer-obtainable items (Pernix/Virtus, owner 2026-10-06) are refused here as on the GE screen.
+    // The same item rules as on the GE screen (untradeable, noted, removed, sigils).
     val geDef = player.world.definitions.get(ItemDef::class.java, itemId)
-    if (!geDef.tradeable || gg.rsmod.plugins.content.mechanics.removed.RemovedItems.isExchangeBlocked(geDef)) {
-        geMsg(player, "$name can't be bought on the Grand Exchange.")
+    GrandExchangeInterface.itemRefusal(player, geDef)?.let {
+        geMsg(player, it)
         return@on_command
     }
     val totalCost = price.toLong() * quantity

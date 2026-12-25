@@ -71,6 +71,26 @@ class GrandExchangeOsrsParityTests {
         }
 
     @Test
+    fun `resting sell offers and unlimited buys are matched again when the price list is new`() =
+        withLimits(emptyMap()) {
+            val file = File(Files.createTempDirectory("ge").toFile(), "offers.json")
+
+            // Offers that rested at an older price; the house deals feathers at 2 gp now.
+            fun row(id: Int, user: String, type: String, price: Int) =
+                """{"id":$id,"username":"$user","type":"$type","itemId":${Items.FEATHER},"pricePerItem":$price,"totalQuantity":10,""" +
+                    """"quantityFilled":0,"status":"ACTIVE","collectableCoins":0,"collectableItems":0,"createdAtMs":$id,"slot":0,"coinsTraded":0,"taxPaid":0}"""
+            file.writeText("[${row(1, "seller", "SELL", 2)},${row(2, "dear", "SELL", 9)},${row(3, "low", "BUY", 1)}]")
+            val service = GrandExchangeService(file).also { it.load() }
+
+            assertEquals(10, service.resumeHeldOffers().sumOf { it.quantity })
+            assertEquals(OfferStatus.COMPLETED, service.offer(1)!!.status)
+            assertEquals(20L, service.offer(1)!!.collectableCoins)
+            assertEquals(OfferStatus.ACTIVE, service.offer(2)!!.status, "above the house's bid it keeps waiting")
+            assertEquals(OfferStatus.ACTIVE, service.offer(3)!!.status)
+            assertTrue(service.resumeHeldOffers().isEmpty(), "never paid twice")
+        }
+
+    @Test
     fun `an expired ledger row is not written back`() =
         withLimits(mapOf(Items.FEATHER to 5)) {
             var now = 0L

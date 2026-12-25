@@ -155,6 +155,69 @@ class TradeSessionIntegrityTests {
         assertEquals(TRADE_REQUEST_CAPACITY, b.getTradeRequests().size, "only the newest requests are kept")
     }
 
+    private fun openTrade(a: Player, b: Player): Pair<TradeSession, TradeSession> {
+        val sessions = TradeSession(a, b) to TradeSession(b, a)
+        a.attr[TRADE_SESSION_ATTR] = sessions.first
+        b.attr[TRADE_SESSION_ATTR] = sessions.second
+        return sessions
+    }
+
+    @Test
+    fun `a window closed after accepting ends the trade and frees both players`() {
+        for (secondScreen in listOf(false, true)) {
+            val (a, b) = pair()
+            val (sa, _) = openTrade(a, b)
+            if (secondScreen) acceptBoth(a, b)
+            sa.progress()
+            // The first screen making way for the second one is not a close.
+            if (secondScreen) sa.windowClosed(TradeSession.TRADE_INTERFACE)
+            assertNotNull(a.getTradeSession())
+
+            sa.windowClosed(if (secondScreen) TradeSession.ACCEPT_INTERFACE else TradeSession.TRADE_INTERFACE)
+
+            assertNull(a.getTradeSession(), "second screen: $secondScreen")
+            assertNull(b.getTradeSession())
+            io.mockk.verify { a.unlock() }
+            io.mockk.verify { b.unlock() }
+        }
+    }
+
+    @Test
+    fun `a stack that joins a carried one fits a full inventory, a new item does not`() {
+        val (a, b) = pair()
+        a.inventory[0] = Item(COINS, 50)
+        for (slot in 1 until 28) a.inventory[slot] = Item(WHIP, 1)
+        b.inventory[0] = Item(COINS, 1000)
+        b.inventory[1] = Item(DAGGER, 1)
+        val (_, sb) = openTrade(a, b)
+        sb.offer(0, 1000)
+        acceptBoth(a, b)
+        acceptBoth(a, b)
+        assertEquals(1050, a.inventory.getItemCount(COINS))
+        assertEquals(0, b.inventory.getItemCount(COINS))
+
+        val (_, again) = openTrade(a, b)
+        again.offer(1, 1)
+        acceptBoth(a, b)
+        assertNull(a.getTradeSession(), "no slot for the dagger")
+        assertEquals(1, b.inventory.getItemCount(DAGGER))
+    }
+
+    @Test
+    fun `an ended session ignores a late amount prompt and the overlay reads the trade's own inventory`() {
+        val (a, b) = pair()
+        a.inventory[0] = Item(COINS, 1000)
+        val (sa, _) = openTrade(a, b)
+        sa.decline()
+        sa.offer(0, 1000)
+        assertEquals(0, sa.container.getItemCount(COINS))
+        val plugin = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/trading/trading.plugin.kts").readText()
+        assertTrue("val inventory = trade.inventory" in plugin)
+        listOf("TRADE_INTERFACE", "ACCEPT_INTERFACE").forEach {
+            assertTrue("on_interface_close($it) { player.getTradeSession()?.windowClosed($it) }" in plugin, it)
+        }
+    }
+
     @Test
     fun `negative offer amounts are ignored`() {
         val (a, b) = pair()

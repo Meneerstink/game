@@ -270,17 +270,23 @@ class Bank {
             var transferFailed = false
             var bankFull = false
             while (deposited < amount && !transferFailed && !bankFull) {
-                val slot = determineDepositSlot(player, item)
+                // One source slot at a time, the clicked one first: every item keeps its own charges (see [transfer]).
+                val source =
+                    ((fromSlot until from.capacity) + (0 until fromSlot)).firstOrNull { index ->
+                        from[index]?.let { it.id == item.id && it.amount > 0 } == true
+                    } ?: break
+                val held = from[source]!!
+                val slot = determineDepositSlot(player, held)
                 if (slot == -1) {
                     bankFull = true
                 } else {
                     val isEmptySlot = to[slot] == null
-                    val copy = Item(item, amount - deposited)
+                    val copy = Item(held, amount - deposited)
                     val transfer =
                         from.transfer(
                             to,
                             item = copy,
-                            fromSlot = fromSlot,
+                            fromSlot = source,
                             toSlot = slot,
                             note = false,
                             unnote = true,
@@ -313,16 +319,18 @@ class Bank {
         /**
          * Figures out the slot an item should be deposited to. The bank stacks the unnoted id, so a noted item looks
          * for its unnoted stack - it used to look for the noted id, miss the existing stack and treat the deposit as a
-         * new slot, which with a tab selected moved an empty slot into that tab.
+         * new slot, which with a tab selected moved an empty slot into that tab. An item with its own charges never joins a
+         * stack: it takes a free slot.
          */
         internal fun determineDepositSlot(
             player: Player,
             item: Item,
         ): Int {
+            if (item.hasAnyAttr()) return player.bank.nextFreeSlot
             val bankId = item.toUnnoted(player.world.definitions).id
             return player.bank
                 .indexOfFirst {
-                    it != null && it.id == bankId && it.amount < Int.MAX_VALUE
+                    it != null && it.id == bankId && !it.hasAnyAttr() && it.amount < Int.MAX_VALUE
                 }.takeUnless { it == -1 } ?: player.bank.nextFreeSlot
         }
 
@@ -385,7 +393,8 @@ class Bank {
             }
             val tab = BankTabs.getCurrentTab(player, fromSlot)
 
-            val amount = from.getItemCount(id).coerceAtMost(amt)
+            // Only the clicked slot: items with their own charges lie in a slot each, and one click used to mix them up.
+            val amount = slotItem.amount.coerceAtMost(amt)
             // The POH demon butler always brings the item itself (forceUnnoted), whatever the bank's note setting.
             val note = !forceUnnoted && player.getVarp(WITHDRAW_AS_VARB) == 1
             // Stackable items need no note; only an unstackable item without a noted form is refused (and withdrawn as itself).
@@ -636,6 +645,12 @@ class Bank {
             from: Int,
             to: Int,
         ) {
+            // Never empty [from] before the target is known to exist: a full bank passed slot -2 here and the item was gone.
+            if (to !in 0 until capacity) {
+                logger.error("Bank insert from slot $from to slot $to refused: outside the bank of $capacity slots.")
+                dirty = true
+                return
+            }
             val fromItem = this[from]!! // Shouldn't be null
 
             this[from] = null
