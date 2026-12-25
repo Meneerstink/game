@@ -126,7 +126,7 @@ object PohTeleportInterfaceImportTool {
 
     val BOXES =
         listOf(
-            JewelleryBox("Ring of Dueling", "Ring of dueling", 2552, listOf("Duel Arena", "Castle Wars", "Mobilising Armies", "Fist of Guthix")),
+            JewelleryBox("Ring of Dueling", "Ring of dueling", 2552, listOf("Duel Arena", "Castle Wars", "Ferox Enclave")),
             JewelleryBox("Games Necklace", "Games necklace", 3853, listOf("Burthorpe", "Barbarian Outpost", "Gamers' Grotto", "Corporeal Beast")),
             JewelleryBox("Combat bracelet", "Combat bracelet", 11118, listOf("Warriors' Guild", "Champions' Guild", "Monastery", "Ranging Guild")),
             JewelleryBox("Skills necklace", "Skills necklace", 11105, listOf("Fishing Guild", "Mining Guild", "Crafting Guild", "Cooking Guild")),

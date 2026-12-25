@@ -18,7 +18,7 @@ import java.io.ByteArrayOutputStream
  * The server finds varp + children from the cache itself (JewelleryBoxRecent.sync), so nothing is typed by hand.
  *
  * Usage (zetlive klaar-regel 'cache: JewelleryBoxLastTool'): no argument = plan, `--apply` = CacheTransaction on both caches.
- * Running it again after the apply is a no-op (the box already has opcode 242).
+ * Running it again after the apply only renames the children when [DESTINATIONS] changed; otherwise it is a no-op.
  */
 object JewelleryBoxLastTool {
     const val LOC_INDEX = 16
@@ -66,6 +66,54 @@ object JewelleryBoxLastTool {
         out.toByteArray()
     }
 
+    /** op3 per child (first child = none) for [count] children: today's destinations in order; a child too many shows no op3. */
+    fun childNames(count: Int): List<String?> {
+        val names = listOf<String?>(null) + DESTINATIONS
+        require(names.size <= count) { "${names.size - 1} destinations do not fit the box's $count children" }
+        return names + List(count - names.size) { null }
+    }
+
+    /**
+     * The destinations changed after the box became a multiloc (25-12: the ring of dueling goes to the Ferox Enclave instead of
+     * Mobilising Armies / Fist of Guthix): only the children's op3 change, the varp and the box itself stay. The server finds a
+     * child by its op3 name, so a player's stored destination keeps its meaning.
+     */
+    private fun renamed(libraries: List<CacheLibrary>, box: ByteArray): List<CacheMutation> {
+        val def = gg.rsmod.game.fs.def.ObjectDef(BOX).also { it.decode(Unpooled.wrappedBuffer(box)) }
+        val children = checkNotNull(def.transforms) { "loc $BOX has no children" }.toList().dropLast(1)
+        return children.zip(childNames(children.size)).mapNotNull { (id, name) ->
+            val now = libraries[0].data(LOC_INDEX, id ushr 8, id and 255) ?: error("loc $id absent")
+            check(Rev667LocType.decode(id, now).name == "Ornate Jewellery Box") { "loc $id is no jewellery box child; refusing" }
+            libraries.drop(1).forEach { check(it.data(LOC_INDEX, id ushr 8, id and 255)?.contentEquals(now) == true) { "loc $id differs between the two caches; refusing" } }
+            val old = Rev667LocType.decode(id, now).options.toList()[2]
+            if (old == name) return@mapNotNull null
+            val stripped = withoutOp3(id, now)
+            val bytes = if (name == null) stripped else append(stripped, op3(name))
+            check(Rev667LocType.decode(id, bytes).options.toList() == listOf(null, "Teleport Menu", name, null, null)) { "child $id '$name' re-decode mismatch" }
+            println("RENAME child $id: '$old' -> '$name'")
+            CacheMutation(LOC_INDEX, id ushr 8, id and 255, bytes, "jewellery box child $id = ${name ?: "(no destination)"}", CacheItemProbeTool.sha1(now))
+        }
+    }
+
+    private fun commit(mutations: List<CacheMutation>, apply: Boolean) {
+        val tx = CacheTransaction(OsrsItemImportTool.TARGETS, mutations)
+        val preflight = tx.preflight()
+        preflight.forEach { println("PREFLIGHT $it") }
+        val blocking = tx.blockingErrors(preflight)
+        blocking.forEach { println("BLOCKING: $it") }
+        if (!apply) {
+            println("PLAN_ONLY transaction=${tx.id} (nothing written)")
+            return
+        }
+        check(blocking.isEmpty()) { "Preflight has blocking errors; refusing to apply." }
+        val result = tx.apply(preflight)
+        println("APPLIED transaction=${tx.id} applied=${result.applied} skipped=${result.skipped}")
+        val verify = tx.verify()
+        verify.forEach { println("VERIFY_ERROR: $it") }
+        if (verify.isNotEmpty()) { tx.rollback(); error("verify failed and rolled back; journal ${tx.journalDir}") }
+        println("VERIFY_OK both targets hold intended bytes (journal ${tx.journalDir})")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = args.any { it == "--apply" || it == "apply" }
@@ -76,7 +124,12 @@ object JewelleryBoxLastTool {
             val before = Rev667LocType.decode(BOX, current)
             println("CURRENT loc $BOX '${before.name}' options=${before.options.toList()} bytes=${current.size}")
             if (242 in before.opcodes || 77 in before.opcodes || 92 in before.opcodes) {
-                println("ALREADY loc $BOX is a multiloc - nothing to do")
+                mutations += renamed(libraries, current)
+                if (mutations.isEmpty()) {
+                    println("ALREADY loc $BOX is a multiloc over today's destinations - nothing to do")
+                    return
+                }
+                commit(mutations, apply)
                 return
             }
             check(before.name == "Ornate Jewellery Box" && before.options.toList() == listOf(null, "Teleport Menu", LAST_OPTION, null, null)) {
@@ -124,22 +177,7 @@ object JewelleryBoxLastTool {
             mutations += CacheMutation(LOC_INDEX, BOX ushr 8, BOX and 255, box, "jewellery box $BOX multiloc over varp $varp (SPELER-20261220-6)",
                 CacheItemProbeTool.sha1(current))
             println("INTENDED varp=$varp children=${children.first()}..${children.last()} (${children.size}) destinations=${names.size}")
-            val tx = CacheTransaction(OsrsItemImportTool.TARGETS, mutations)
-            val preflight = tx.preflight()
-            preflight.forEach { println("PREFLIGHT $it") }
-            val blocking = tx.blockingErrors(preflight)
-            blocking.forEach { println("BLOCKING: $it") }
-            if (!apply) {
-                println("PLAN_ONLY transaction=${tx.id} (nothing written)")
-                return
-            }
-            check(blocking.isEmpty()) { "Preflight has blocking errors; refusing to apply." }
-            val result = tx.apply(preflight)
-            println("APPLIED transaction=${tx.id} applied=${result.applied} skipped=${result.skipped}")
-            val verify = tx.verify()
-            verify.forEach { println("VERIFY_ERROR: $it") }
-            if (verify.isNotEmpty()) { tx.rollback(); error("verify failed and rolled back; journal ${tx.journalDir}") }
-            println("VERIFY_OK both targets hold intended bytes (journal ${tx.journalDir})")
+            commit(mutations, apply)
         } finally {
             libraries.forEach { it.close() }
         }
