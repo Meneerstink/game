@@ -154,9 +154,9 @@ object SpecialAttackSupport {
         if (gg.rsmod.plugins.content.items.osrs.DizanasQuiver.applies(player)) {
             gg.rsmod.plugins.content.items.osrs.DizanasQuiver.afterShot(player)
         }
-        shot?.bolt?.let { bolt ->
+        if (shot?.bolt != null) {
             pawnHit.hit.addAction {
-                gg.rsmod.plugins.content.combat.strategy.ranged.ammo.EnchantedBolts.afterHit(bolt, player, target, dealt)
+                gg.rsmod.plugins.content.combat.strategy.ranged.ammo.EnchantedBolts.afterHit(shot, player, target, dealt)
             }
         }
         if (landHit && dealt > 0) {

@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.combat.strategy.ranged.ammo
 
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.POISON_TICKS_LEFT_ATTR
 import gg.rsmod.game.model.combat.NpcCombatDef
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
@@ -19,6 +20,7 @@ import gg.rsmod.plugins.content.combat.DEFAULT_MIN_HIT
 import gg.rsmod.plugins.content.combat.rollDamage
 import gg.rsmod.plugins.content.combat.strategy.ranged.ammo.EnchantedBolts.Effect
 import gg.rsmod.plugins.content.combat.strategy.ranged.ammo.EnchantedBolts.Special
+import gg.rsmod.plugins.content.mechanics.poison.Poison
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.random.Random
@@ -112,20 +114,58 @@ class EnchantedBoltsTests {
     fun `shot changes follow the item pages, including the Zaryte crossbow values`() {
         val attacker = player(ranged = 99, hp = 99)
         val target = npc(hp = 700)
-        fun change(id: Int, special: Special = Special.NONE, t: gg.rsmod.game.model.entity.Pawn = target) =
-            EnchantedBolts.shotChange(EnchantedBolts.ROSTER.getValue(id), attacker, t, special)
+        fun change(id: Int, zaryte: Boolean = false, t: gg.rsmod.game.model.entity.Pawn = target) =
+            EnchantedBolts.shotChange(EnchantedBolts.ROSTER.getValue(id), attacker, t, zaryte)
         assertEquals(9, change(Items.OPAL_DRAGON_BOLTS_E).bonusDamage) // ⌊99 × 10 %⌋
         assertEquals(19, change(Items.DRAGONSTONE_DRAGON_BOLTS_E).bonusDamage) // ⌊99 × 20 %⌋
-        assertEquals(21, change(Items.DRAGONSTONE_DRAGON_BOLTS_E, Special.ZARYTE_EVOKE).bonusDamage) // ⌊99 × 22 %⌋
+        assertEquals(11, change(Items.OPAL_DRAGON_BOLTS_E, zaryte = true).bonusDamage)
+        assertEquals(21, change(Items.DRAGONSTONE_DRAGON_BOLTS_E, zaryte = true).bonusDamage) // ⌊99 × 22 %⌋
         assertEquals(4, change(Items.PEARL_DRAGON_BOLTS_E).bonusDamage) // 99 / 20
         assertEquals(6, change(Items.PEARL_DRAGON_BOLTS_E, t = npc(species = setOf(NpcSpecies.FIERY))).bonusDamage) // 99 / 15
-        assertEquals(1.15, change(Items.DIAMOND_DRAGON_BOLTS_E).maxHitMultiplier)
-        assertEquals(1.26, change(Items.DIAMOND_DRAGON_BOLTS_E, Special.ZARYTE_EVOKE).maxHitMultiplier)
-        assertEquals(1.20, change(Items.ONYX_DRAGON_BOLTS_E).maxHitMultiplier)
-        assertEquals(1.32, change(Items.ONYX_DRAGON_BOLTS_E, Special.ZARYTE_EVOKE).maxHitMultiplier)
+        assertEquals(5, change(Items.PEARL_DRAGON_BOLTS_E, zaryte = true).bonusDamage)
+        assertEquals(7, change(Items.PEARL_DRAGON_BOLTS_E, zaryte = true, t = npc(species = setOf(NpcSpecies.FIERY))).bonusDamage)
+        assertEquals(115, change(Items.DIAMOND_DRAGON_BOLTS_E).maxHitPercent)
+        assertEquals(126, change(Items.DIAMOND_DRAGON_BOLTS_E, zaryte = true).maxHitPercent)
+        assertEquals(120, change(Items.ONYX_DRAGON_BOLTS_E).maxHitPercent)
+        assertEquals(132, change(Items.ONYX_DRAGON_BOLTS_E, zaryte = true).maxHitPercent)
         assertEquals(100, change(Items.RUBY_DRAGON_BOLTS_E).overrideDamage, "20 % of 700 capped at 100")
-        assertEquals(110, change(Items.RUBY_DRAGON_BOLTS_E, Special.ZARYTE_EVOKE).overrideDamage, "22 % of 700 capped at 110")
+        assertEquals(110, change(Items.RUBY_DRAGON_BOLTS_E, zaryte = true).overrideDamage, "22 % of 700 capped at 110")
         assertEquals(40, change(Items.RUBY_DRAGON_BOLTS_E, t = npc(hp = 200)).overrideDamage, "⌊20 % of 200⌋")
+    }
+
+    @Test
+    fun `the firing weapon boosts a normal bolt proc against monsters and players`() {
+        val zaryte = player(ranged = 99, hp = 90, weapon = Items.ZARYTE_CROSSBOW)
+        val armadyl = player(ranged = 99, hp = 90, weapon = Items.ARMADYL_CROSSBOW)
+        val monster = npc(hp = 700)
+        val opponent = player(hp = 80)
+        fun ruby(attacker: Player, target: gg.rsmod.game.model.entity.Pawn, special: Special = Special.NONE, roll: Double = 0.0) =
+            EnchantedBolts.resolve(attacker, target, Items.RUBY_DRAGON_BOLTS_E, true, 30.0, special, roll)
+
+        assertEquals(110.0, ruby(zaryte, monster).maxHit)
+        assertEquals(100.0, ruby(armadyl, monster).maxHit)
+        assertEquals(17.0, ruby(zaryte, opponent).maxHit)
+        assertEquals(16.0, ruby(armadyl, opponent).maxHit)
+        assertNull(ruby(zaryte, opponent, roll = 0.99).bolt)
+        assertEquals(17.0, ruby(zaryte, opponent, Special.ZARYTE_EVOKE, roll = 0.99).maxHit)
+    }
+
+    @Test
+    fun `emerald poison keeps its Zaryte strength after an equipment switch`() {
+        val attacker = player(ranged = 99, hp = 90, weapon = Items.ZARYTE_CROSSBOW)
+        val target = npc()
+        val targetAttrs = AttributeMap()
+        val targetTimers = TimerMap()
+        every { target.attr } returns targetAttrs
+        every { target.timers } returns targetTimers
+        val shot = EnchantedBolts.resolve(
+            attacker, target, Items.EMERALD_DRAGON_BOLTS_E, true, 30.0, Special.NONE, 0.0,
+        )
+        attacker.equipment[EquipmentType.WEAPON.id] = Item(Items.ARMADYL_CROSSBOW)
+
+        EnchantedBolts.afterHit(shot, attacker, target, 10)
+
+        assertEquals(6, Poison.getDamageForTicks(checkNotNull(targetAttrs[POISON_TICKS_LEFT_ATTR])))
     }
 
     @Test
@@ -142,6 +182,8 @@ class EnchantedBoltsTests {
         val diamond = EnchantedBolts.resolve(attacker, target, Items.DIAMOND_DRAGON_BOLTS_E, landHit = false, maxHit = 30.0, special = Special.NONE, roll = 0.0)
         assertTrue(diamond.landHit)
         assertEquals(34.0, diamond.maxHit)
+        val exactDiamond = EnchantedBolts.resolve(attacker, target, Items.DIAMOND_DRAGON_BOLTS_E, true, 100.0, Special.NONE, 0.0)
+        assertEquals(115.0, exactDiamond.maxHit)
         // Ruby overrides the damage with an exact 40.
         val ruby = EnchantedBolts.resolve(attacker, target, Items.RUBY_DRAGON_BOLTS_E, landHit = false, maxHit = 30.0, special = Special.NONE, roll = 0.0)
         assertEquals(setOf(40), (0 until 200).map { rollDamage(ruby.minHit, ruby.maxHit, Random(it)) }.toSet())
@@ -190,12 +232,12 @@ class EnchantedBoltsTests {
         val attacker = player(ranged = 99, hp = 99)
         val pearl = EnchantedBolts.ROSTER.getValue(Items.PEARL_DRAGON_BOLTS_E)
         val plainPlayer = player()
-        assertEquals(4, EnchantedBolts.shotChange(pearl, attacker, plainPlayer, Special.NONE).bonusDamage, "99 / 20, not fiery")
+        assertEquals(4, EnchantedBolts.shotChange(pearl, attacker, plainPlayer, zaryte = false).bonusDamage, "99 / 20, not fiery")
         val fireCapePlayer = player(cape = Items.FIRE_CAPE)
-        assertEquals(6, EnchantedBolts.shotChange(pearl, attacker, fireCapePlayer, Special.NONE).bonusDamage, "99 / 15, fiery via Fire cape")
+        assertEquals(6, EnchantedBolts.shotChange(pearl, attacker, fireCapePlayer, zaryte = false).bonusDamage, "99 / 15, fiery via Fire cape")
         // The Infernal cape explicitly does NOT grant the fiery attribute (the wiki's own point of distinction).
         val infernalCapePlayer = player(cape = Items.INFERNAL_CAPE)
-        assertEquals(4, EnchantedBolts.shotChange(pearl, attacker, infernalCapePlayer, Special.NONE).bonusDamage, "99 / 20, Infernal cape is not fiery")
+        assertEquals(4, EnchantedBolts.shotChange(pearl, attacker, infernalCapePlayer, zaryte = false).bonusDamage, "99 / 20, Infernal cape is not fiery")
     }
 
     /**
