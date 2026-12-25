@@ -410,7 +410,7 @@ object NpcCombatAudio {
         when {
             area > 0 -> npc.world.spawn(AreaSound(tile = npc.tile, id = id, radius = area, volume = 1))
             listener == null -> Unit
-            FamiliarAudio.isFamiliarNpc(npc.id) -> FamiliarAudio.play(listener, id)
+            FamiliarAudio.isFamiliarNpc(npc.id) || gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(npc.id) -> FamiliarAudio.play(listener, id)
             else -> listener.playSound(id)
         }
     }
@@ -463,6 +463,7 @@ object NpcCombatAudio {
     /** The player whose live familiar [npc] is, if any. */
     private fun familiarOwner(npc: Npc): Player? =
         npc.owner?.takeIf { FamiliarAudio.isFamiliarNpc(npc.id) && gg.rsmod.plugins.content.skills.summoning.Familiar.current(it) === npc }
+            ?: npc.owner?.takeIf { gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(npc.id) && gg.rsmod.plugins.content.skills.summoning.Pets.current(it) === npc }
 
     private fun play(
         at: Pawn,

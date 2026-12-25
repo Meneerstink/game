@@ -22,7 +22,15 @@ object MemberBenefits {
 
     data class Reward(val title: String, val text: String = TODO, val icon: Int = Ui.ICON_EMPTY, val picture: Int = Ui.PICTURE_EMPTY)
 
-    val REWARDS: List<Reward> = (1..Ui.REWARDS).map { Reward("Reward $it") }
+    /** BARROWS-PETS-2512 (owner 2026-12-25: "78 members donator"): the first reward he named. */
+    private val BARROWS_PETS =
+        Reward(
+            "Barrows pets",
+            "Lil' Ahrim, Dharok, Guthan, Karil, Torag and Verac follow you and fight monsters at your side. Each has his own set effect. " +
+                "Get them from Perdu at the Grand Exchange.",
+        )
+
+    val REWARDS: List<Reward> = listOf(BARROWS_PETS) + (2..Ui.REWARDS).map { Reward("Reward $it") }
 
     private const val EVENTS_OP1 = 0x2
 

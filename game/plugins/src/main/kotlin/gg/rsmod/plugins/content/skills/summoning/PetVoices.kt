@@ -258,8 +258,9 @@ object PetVoices {
             species == "Hatchling dragon" || species == "Baby dragon" -> Sfx.DRAGONSLAYER_DRAGONWALK
             // The rats' scuttle (3101) renders at peak 13 of 128 - inaudible at the step volume; a spider's scuttle (1279, peak 109).
             species == "Baby giant crab" || species == "Giant crab" -> Sfx.TBCU_SPIDER
-            !variant.classic -> OSRS_STEP_VARIANTS[variant.name] ?: OSRS_STEPS[variant.pet]
-            else -> null
+            // BARROWS-PETS-2512 (owner 2026-12-25: "loop geluiden"): the brothers' own armour (BarrowsPets.Brother.stepSound).
+            variant.classic -> BarrowsPets.stepSound(variant)
+            else -> OSRS_STEP_VARIANTS[variant.name] ?: OSRS_STEPS[variant.pet]
         }
     }
 
