@@ -21,8 +21,8 @@ cows.forEach {
             // Animate the player milking the cow
             player.animate(Anims.MILK_DAIRY_COW)
             wait(world.getAnimationDelay(Anims.MILK_DAIRY_COW))
-            // Remove an empty bucket from the player's inventory and add a bucket of milk
-            player.inventory.remove(Items.BUCKET)
+            // The bucket can be gone by now (dropped or banked): no bucket, no milk
+            if (!player.inventory.remove(Items.BUCKET).hasSucceeded()) return@queue
             player.inventory.add(Items.BUCKET_OF_MILK)
             // Send a message to the player indicating that they have milked the cow
             player.filterableMessage("You milk the cow.")

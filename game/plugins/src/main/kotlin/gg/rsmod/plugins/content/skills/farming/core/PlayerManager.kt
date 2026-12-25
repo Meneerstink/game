@@ -77,8 +77,8 @@ object PlayerManager {
                 includeCurrentFarmTick,
             )) {
                 grow(player, seedTypesForTick)
-                if (farmingManager.everythingFullyGrown()) {
-                    // If everything is fully grown, there's no need to replay any more player farming ticks
+                if (farmingManager.everythingAtRest()) {
+                    // If nothing changes any more, there's no need to replay any more player farming ticks
                     break
                 }
             }

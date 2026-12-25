@@ -39,7 +39,9 @@ class CureHandler(
     }
 
     private fun canCure(cureType: CureType): Boolean {
-        if (!player.inventory.contains(cureType.itemId)) {
+        // OSRS Wiki "Magic secateurs": "Just like normal secateurs, magic secateurs can be used to cure the disease of trees".
+        val magicSecateurs = cureType == CureType.Secateurs && player.inventory.contains(Items.MAGIC_SECATEURS)
+        if (!magicSecateurs && !player.inventory.contains(cureType.itemId)) {
             player.message("You need a ${cureType.toUse} to do that.")
             return false
         }

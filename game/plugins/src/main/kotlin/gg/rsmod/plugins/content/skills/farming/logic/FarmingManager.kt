@@ -53,7 +53,7 @@ class FarmingManager(
             Items.RAKE -> rake(patch)
             Items.SEED_DIBBER -> player.message("I should plant a seed, not the seed dibber.")
             Items.PLANT_CURE -> cure(patch, CureType.Potion)
-            Items.SECATEURS -> cure(patch, CureType.Secateurs)
+            Items.SECATEURS, Items.MAGIC_SECATEURS -> cure(patch, CureType.Secateurs)
             Items.SPADE -> clear(patch)
             Items.PLANT_POT -> fillPot()
             in CompostState.itemIds -> CompostState.fromId(item)?.let { addCompost(patch, it) }
@@ -148,9 +148,8 @@ class FarmingManager(
         compostBins[compostBin]!!.empty()
     }
 
-    fun everythingFullyGrown(): Boolean {
-        return patches.values.all { it.fullyGrown }
-    }
+    /** Fruit still growing back and a rotting compost bin need the later farming ticks too. */
+    fun everythingAtRest(): Boolean = patches.values.all { it.atRest } && compostBins.values.none { it.isFermenting }
 
     private fun fillPot() {
         if (!player.inventory.contains(Items.GARDENING_TROWEL)) {
@@ -160,8 +159,7 @@ class FarmingManager(
                 while (player.inventory.contains(Items.PLANT_POT)) {
                     player.animate(Anims.FILL_PLANT_POT)
                     wait(2)
-                    player.inventory.remove(Items.PLANT_POT)
-                    player.inventory.add(Items.PLANT_POT_5354)
+                    if (player.inventory.remove(Items.PLANT_POT).hasSucceeded()) player.inventory.add(Items.PLANT_POT_5354)
                 }
                 player.animate(Anims.RESET)
             }
