@@ -29,7 +29,7 @@ class Dmm2BootTests {
         val parsed = Dmm2Ids.parse(File(directory, "ids.tsv").readLines())
         // DMM2BOOT-OUDROOD 24-11: 250 published mappings (263 lines, 13 comments) - 159 + the later published rounds 8eeaf49c2 (Archive
         // items + Imbued ancient cape, tx 185343-185624) and 66f93fe59 (Soulflame horn); 120 of them items.
-        assertEquals(250, parsed.size)
+        assertEquals(260, parsed.size) // + the 10 seq/spotanim rows of the Armageddon home teleport (REWARD-STORE-2512)
         assertEquals(120, parsed.keys.count { it.startsWith("item:") })
         Dmm2Ids.install(emptyList()) // A prior lookup must not hide the subsequently published file.
         val store = boot()

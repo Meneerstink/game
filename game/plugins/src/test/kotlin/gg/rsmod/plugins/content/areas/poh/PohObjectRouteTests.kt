@@ -62,16 +62,20 @@ class PohObjectRouteTests {
         val shown = PlayerHouse.PLACED_OBJECTS.flatMap { id -> DEFINITIONS.get(ObjectDef::class.java, id).transforms?.filter { it >= 0 }?.distinct() ?: listOf(id) }
         // SPELER-20261220-6 (JewelleryBoxLastTool): the box is a multiloc whose children name the last destination on op3. A click
         // on a child arrives as the base box's own slot, so a child is routed by the base: op2 Teleport Menu, op3 Last-destination.
-        val boxChildren = DEFINITIONS.get(ObjectDef::class.java, PlayerHouse.JEWELLERY_BOX).transforms?.filter { it >= 0 }?.toSet() ?: emptySet()
-        val boxRoutes = routes.getValue(PlayerHouse.JEWELLERY_BOX)
+        // SPELER-20261225-2 (PohNexusLeftClickTool): the portal nexus the same way, its children name the left-click teleport on op1.
+        val baseOf =
+            listOf(PlayerHouse.JEWELLERY_BOX, PlayerHouse.NEXUS).flatMap { base ->
+                DEFINITIONS.get(ObjectDef::class.java, base).transforms.orEmpty().filter { it >= 0 }.map { it to base }
+            }.toMap()
         shown.forEach { id ->
             val def = DEFINITIONS.get(ObjectDef::class.java, id)
             def.options.forEachIndexed { slot, option ->
                 if (option.isNullOrBlank() || option.lowercase() == "examine") return@forEachIndexed
                 val routed =
-                    if (id in boxChildren) {
-                        val base = DEFINITIONS.get(ObjectDef::class.java, PlayerHouse.JEWELLERY_BOX).options.getOrNull(slot)
-                        base != null && boxRoutes.containsKey(base.lowercase())
+                    if (id in baseOf) {
+                        val base = baseOf.getValue(id)
+                        val baseOption = DEFINITIONS.get(ObjectDef::class.java, base).options.getOrNull(slot)
+                        baseOption != null && routes.getValue(base).containsKey(baseOption.lowercase())
                     } else {
                         routes[id]?.containsKey(option.lowercase()) == true
                     }

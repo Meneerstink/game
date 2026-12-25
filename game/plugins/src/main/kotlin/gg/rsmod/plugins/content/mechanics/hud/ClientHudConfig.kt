@@ -601,6 +601,14 @@ object ClientHudConfig {
             color("wildylines.twentyLineColor", "ff00ff00"),
             bool("wildylines.show30Line", true),
             color("wildylines.thirtyLineColor", "ff00ffff"),
+            // SPELER-20261224-19: RuneLite WorldMapConfig, the teleport items (WorldMapPlugin enabled by default).
+            bool("worldmap.enabled", true),
+            bool("worldmap.standardSpellbookIcon", true),
+            bool("worldmap.ancientSpellbookIcon", true),
+            bool("worldmap.lunarSpellbookIcon", true),
+            bool("worldmap.jewelleryIcon", true),
+            bool("worldmap.scrollIcon", true),
+            bool("worldmap.miscellaneousTeleportIcon", true),
             // INTERACT-HIGHLIGHT-2312: RuneLite InteractHighlightConfig 1.13.10 (enabledByDefault = false).
             bool("interacthighlight.enabled", false),
             bool("interacthighlight.npcShowHover", true),
@@ -711,7 +719,7 @@ object ClientHudConfig {
     /** RUNELITE-GELIJK-1212/13: settings that got RuneLite's own key; a value saved under the old one is read as the new one. */
     private val RENAMED = mapOf("timers.showAntiPoison" to "timers.showAntipoison", "timers.showBurn" to "timers.showBurnDamageNextHit", "timers.showPoison" to "poison.showInfoboxes")
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "poison", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility", "interacthighlight")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "poison", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility", "worldmap", "interacthighlight")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

@@ -89,6 +89,8 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
     }
 
     /** [main] = the window of this store or its copy for the sigils ([SigilStoreUi]). */
+    private const val SELECTED_FRAME = gg.rsmod.game.tools.importer.NigelLookTool.SELECTED_FRAME
+
     internal fun layout(player: Player, main: Int, component: Int, x: Int, y: Int, w: Int, h: Int,
                        wm: Int = 0, hm: Int = 0, xm: Int = 0, ym: Int = 0) {
         val script = Dmm2Ids.script(W.LAYOUT_SOURCE) ?: return
@@ -150,6 +152,8 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         layout(player,main,W.REWARD_INFO_COST,10,107,20,36,1,0)
         layout(player,main,W.REWARD_INFO_TEXT,10,52,20,300,1,0)
         layout(player,main,W.REWARD_INFO_ITEM,if (expanded) 200 else 72,48,36,32)
+        // OSRS 819:14 (cache 2686): 206 px from the left, width minus 258 = up to the help icon. The old 218 ran on under Help and the view icon.
+        if (expanded) layout(player,main,14,206,0,258,20,1,0)
         player.setComponentHidden(main,14,!expanded)
         player.setComponentHidden(main,12,!expanded) // source7142: Help exists only in the small-card layout
         val control = Dmm2Ids.script(W.CONTROL_SOURCE)
@@ -207,6 +211,10 @@ object Dmm2RewardUi : Dmm2Interactions.RewardUi {
         val id = selected?.let { store.contract.rewards[it] }
         player.setComponentText(view.main, W.REWARD_INFO_TITLE, if (id == null) "Welcome to the Deadman<br>Reward Store." else Item(id).getName(player.world.definitions))
         player.setComponentHidden(view.main, W.REWARD_INFO_ITEM, id == null)
+        // OSRS 7144: the selected card is outlined in orange, in the normal view only (the small-card view covers the cards with the pane).
+        val framed = selected != null && !view.expanded
+        if (framed) W.cardLayout(false, PRODUCTS.indexOf(selected))[0].let { player.setComponentPosition(view.main, SELECTED_FRAME, it.x, it.y) }
+        player.setComponentHidden(view.main, SELECTED_FRAME, !framed)
         if (id != null) player.setComponentItem(view.main, W.REWARD_INFO_ITEM, id, 1)
         player.setComponentText(view.main, W.REWARD_INFO_STOCK, if (id == null) "" else "Unlimited stock")
         player.setComponentText(view.main, W.REWARD_INFO_COST, if (selected == null) "" else "Cost<br>${number(selected.price)} Deadman Points")

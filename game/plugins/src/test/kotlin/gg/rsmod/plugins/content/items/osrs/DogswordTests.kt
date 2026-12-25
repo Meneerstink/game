@@ -57,6 +57,18 @@ class DogswordTests {
     }
 
     @Test
+    fun `against a player the parts count for half, against a monster they stay OSRS`() {
+        assertEquals(1.5, Dogsword.accuracy(targetIsPlayer = true))
+        assertEquals(2.0, Dogsword.accuracy(targetIsPlayer = false))
+        assertEquals(16, Dogsword.freezeTicks(targetIsPlayer = true))
+        assertEquals(32, Dogsword.freezeTicks(targetIsPlayer = false))
+        assertEquals(27 to 25, Dogsword.armadylBonus(targetIsPlayer = true))
+        assertEquals(5 to 4, Dogsword.armadylBonus(targetIsPlayer = false))
+        assertEquals(30, Dogsword.effectDamage(targetIsPlayer = true, dealt = 60))
+        assertEquals(60, Dogsword.effectDamage(targetIsPlayer = false, dealt = 60))
+    }
+
+    @Test
     fun `the special shows the five OSRS god trails, not the Armadyl godsword gold`() {
         // DONATOR-WAPENS-CHECK/10: OSRS Wiki video 'Echo slash' = cyan -> blue -> purple arc (LEAGUE_5_THE_GODSWORD_TRAIL_1..5).
         assertContentEquals(intArrayOf(3526, 3527, 3528, 3529, 3530), Dogsword.TRAILS)

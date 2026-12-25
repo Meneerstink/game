@@ -44,6 +44,27 @@ object Dogsword {
     const val SACRIFICE_HEAL_NPC = 25
     const val SACRIFICE_HEAL_PLAYER = 10
 
+    /**
+     * SPELER-20261224-52 (owner: the dogsword and the thunder khopesh "moeten generfd worden, te overpowered nu"). OSRS never
+     * weakened them (Wiki pages + Annihilation updates read 25-12), so this is OURS, not OSRS: against a PLAYER every part of
+     * the special that OSRS had not already reduced counts for half. Against monsters it stays the OSRS Deadman version.
+     */
+    const val PVP_ACCURACY = 1.5
+    const val PVP_FREEZE_TICKS = FREEZE_TICKS / 2
+
+    fun accuracy(targetIsPlayer: Boolean): Double = if (targetIsPlayer) PVP_ACCURACY else SPECIAL_ACCURACY
+
+    fun freezeTicks(targetIsPlayer: Boolean): Int = if (targetIsPlayer) PVP_FREEZE_TICKS else FREEZE_TICKS
+
+    /** Armadyl part on top of the 10 % of every godsword: 5/4 = +37.5 % (OSRS), 27/25 = +18.8 % against a player. */
+    fun armadylBonus(targetIsPlayer: Boolean): Pair<Int, Int> = if (targetIsPlayer) 27 to 25 else 5 to 4
+
+    /** Damage the Saradomin and Bandos parts count with: the damage dealt, half of it against a player. */
+    fun effectDamage(
+        targetIsPlayer: Boolean,
+        dealt: Int,
+    ): Int = if (targetIsPlayer) dealt / 2 else dealt
+
     fun sacrificeDamage(targetIsPlayer: Boolean): Int = if (targetIsPlayer) SACRIFICE_DAMAGE_PLAYER else SACRIFICE_DAMAGE_NPC
 
     /** Heal of the Ancient part: the damage the mark dealt, at most 15 % of the target's max hitpoints and the cap. */

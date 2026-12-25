@@ -261,3 +261,14 @@ spotanim	3283	3522
 synth	10220	11097
 synth	10233	11098
 synth	10236	11099
+# REWARD-STORE-2512: Armageddon home teleport in five stages with sounds (batch dmm-armageddon-tele)
+seq	11446	18443
+seq	11447	18444
+seq	11448	18445
+seq	11449	18446
+seq	11450	18447
+spotanim	2910	3666
+spotanim	2911	3667
+spotanim	2912	3668
+spotanim	2913	3669
+spotanim	2914	3670

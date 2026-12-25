@@ -11,7 +11,7 @@ import java.io.File
  * floor follows the earlier repairs ('cox-map-floors' 36 -> 51, 'cox-entrance-water' 6 -> 6, 'watson-floor' 51 -> 212).
  *
  * Usage: `java -cp <game classes + lib> gg.rsmod.game.tools.importer.OsrsFloorSwapTool plan|apply`. Run it before
- * [OsrsUnderwaterMapTool]: the swamp water comes back here.
+ * [OsrsUnderwaterMapTool]: the swamp water comes back here. It also puts back the hidden floors, see [hidden].
  */
 object OsrsFloorSwapTool {
     private val GAME_CACHE = RspsPaths.data("cache")
@@ -43,21 +43,64 @@ object OsrsFloorSwapTool {
         return requireNotNull(SWAPS[osrsStored - 1]) { "OSRS overlay ${osrsStored - 1} lies on texture $ourTexture and has no replacement" } + 1
     }
 
+    /**
+     * ZULRAH-GEBIED-CONTROLE-2412/02: the 'boss-zulrah' import laid swamp water where OSRS has plain sea (its hidden sailing overlays
+     * 579 / 582, overlay 5 before that), a dark rectangle in the sea on the world map. OSRS sea on our swamp water 84 = the sea 111 around it.
+     */
+    val ZULRAH_SQUARES = listOf(8751, 9007)
+    private const val OSRS_SEA = 5
+    private const val SWAMP_WATER = 84
+    private const val SEA = 111
+
+    fun sea(osrsStored: Int, ourStored: Int): Int? = if (osrsStored == OSRS_SEA + 1 && ourStored == SWAMP_WATER + 1) SEA + 1 else null
+
+    /**
+     * The imports left out the OSRS "hidden" floors (ff00ff, no texture), so our bare ground lay through the lava, water and rock
+     * models that OSRS puts there: the pools of Mount Karuulm were gone and the ground of Lovakengj flickered while the camera turned
+     * (OSRS-GEBIED-FLIKKER-2412, 1485,3833). Rev 667 has the same floors, each with the colour OSRS gives the minimap.
+     *
+     * [ours] = our hidden overlays, stored id -> minimap colour (-1 = none). A colour we lack takes the nearest one.
+     */
+    fun hidden(osrsMinimap: Int, ours: Map<Int, Int>): Int {
+        if (osrsMinimap == -1) return ours.entries.first { it.value == -1 }.key
+        fun distance(rgb: Int) = listOf(16, 8, 0).sumOf { s -> (((rgb shr s) and 0xFF) - ((osrsMinimap shr s) and 0xFF)).let { it * it } }
+        return ours.entries.filter { it.value != -1 }.minWithOrNull(compareBy({ distance(it.value) }, { it.key }))!!.key
+    }
+
+    private const val HIDDEN = 0xFF00FF
+
+    /**
+     * Chasms (the railway bridges at 1272,3449 and 1431,3668): hidden floors with nothing under them. OSRS shows its black background there,
+     * rev 667 the light sky, so they become the plain black floor.
+     */
+    val CHASMS = setOf(58, 91)
+    private const val BLACK = 51
+
+    /** The plain hidden floor: the solid rock round the caves, again nothing under it. Our ground covers that sky, so it stays. */
+    private const val ROCK = 41
+
+    fun chasm(osrsStored: Int): Int? = if (osrsStored - 1 in CHASMS) BLACK + 1 else null
+
     val BATCHES = listOf("kourend-kebos", "karuulm-dungeon", "kourend-catacombs", "warrens", "lizardman-caves")
 
     fun plan(): List<CacheMutation> {
         val library = CacheLibrary(GAME_CACHE)
         try {
-            val textures =
+            val overlays =
                 library.index(Rev667RegionProbeTool.CONFIG_INDEX).archive(OVERLAY_GROUP)!!.fileIds().associate { id ->
-                    id + 1 to Rev667FloorCodec.decodeOverlay(library.data(Rev667RegionProbeTool.CONFIG_INDEX, OVERLAY_GROUP, id)!!).texture
+                    id + 1 to Rev667FloorCodec.decodeOverlay(library.data(Rev667RegionProbeTool.CONFIG_INDEX, OVERLAY_GROUP, id)!!)
                 }
+            val textures = overlays.mapValues { it.value.texture }
+            val ourHidden = overlays.filterValues { it.rgb == HIDDEN && it.texture == -1 && !it.occludes }.mapValues { it.value.blendRgb }
             SWAPS.values.forEach { check(it + 1 in textures && textures[it + 1] !in WRONG_TEXTURES) { "overlay $it is no replacement" } }
             val keys = ModernRegionProbeTool.loadKeys(File(SOURCE_KEYS))
             val counts = sortedMapOf<String, Int>()
             val mutations = ArrayList<CacheMutation>()
             ModernCacheReader(File(SOURCE_CACHE)).use { reader ->
-                for (square in BATCHES.flatMap { OsrsRegionImportTool.BATCHES.getValue(it).squares }.distinct()) {
+                val osrsHidden =
+                    reader.files(Rev667RegionProbeTool.CONFIG_INDEX, OVERLAY_GROUP).mapValues { ModernFloorDefs.decodeOverlay(it.value) }
+                        .filter { (id, def) -> id != ROCK && def.rgb == HIDDEN && def.texture == -1 }.entries.associate { (id, def) -> id + 1 to hidden(def.secondaryRgb, ourHidden) }
+                for (square in BATCHES.flatMap { OsrsRegionImportTool.BATCHES.getValue(it).squares }.distinct() + ZULRAH_SQUARES) {
                     val name = "m${square shr 8}_${square and 0xFF}"
                     val group = requireNotNull(library.index(Rev667RegionProbeTool.MAP_INDEX).archive(name)) { "$name missing" }
                     val current = library.data(Rev667RegionProbeTool.MAP_INDEX, group.id, 0)!!
@@ -67,16 +110,26 @@ object OsrsFloorSwapTool {
                     for (level in 0 until 4) for (x in 0 until 64) for (z in 0 until 64) {
                         val tile = map.tiles[level][x][z]
                         val stored = tile.overlayId and 0xFF
-                        val target = swap(source[level][x][z].overlayId, textures[stored]) ?: continue
-                        counts.merge("osrs ${source[level][x][z].overlayId - 1}: ${stored - 1} -> ${target - 1}", 1, Int::plus)
+                        val osrs = source[level][x][z]
+                        val target =
+                            when {
+                                square in ZULRAH_SQUARES -> sea(osrs.overlayId, stored)
+                                stored == 0 -> (chasm(osrs.overlayId) ?: osrsHidden[osrs.overlayId]).takeIf { tile.underlayId != 0 }
+                                else -> swap(osrs.overlayId, textures[stored])
+                            } ?: continue
+                        counts.merge("osrs ${osrs.overlayId - 1}: ${stored - 1} -> ${target - 1}", 1, Int::plus)
                         tile.overlayId = target
+                        if (stored == 0) {
+                            tile.overlayShape = osrs.overlayPath
+                            tile.overlayRotation = osrs.overlayRotation
+                        }
                         changed++
                     }
                     if (changed == 0) continue
                     println("FLOOR $name tiles=$changed")
                     mutations +=
                         CacheMutation(
-                            Rev667RegionProbeTool.MAP_INDEX, group.id, 0, Rev667TileCodec.encode(map), "$name: floors off the textures 17/493",
+                            Rev667RegionProbeTool.MAP_INDEX, group.id, 0, Rev667TileCodec.encode(map), "$name: the floors of OSRS",
                             expectedCurrentSha1 = CacheItemProbeTool.sha1(current),
                         )
                 }

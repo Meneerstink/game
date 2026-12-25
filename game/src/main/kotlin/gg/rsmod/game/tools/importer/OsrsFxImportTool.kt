@@ -68,6 +68,9 @@ object OsrsFxImportTool {
             // DMM2 fase 7 (Claude 17-11): Armageddon home-teleport effect, OSRS spotanim 2909 (model 54209, seq VFX_DM_ARMAGEDDON_TELEPORT_01 11445,
             // found by scanning the 2686 spotanims for seq 11445); the player half HUMAN_DEADMAN_ARMAGEDDON_REWARD_TELEPORT_01 11444 is in dmm2-seqs.
             "dmm2-home-tele-av" to listOf(2909),
+            // REWARD-STORE-2512 (owner 25-12 'juiste geluidje'): 2909 / 11444 is the one-piece cast WITHOUT sounds. The same cast in five stages
+            // has them: DMM2024_HOME_TELEPORT_HUMAN_1..5 11446-11450 with spotanims 2910-2914 (seqs VFX_DMM2024_HOME_TELEPORT_01..05 11451-11455).
+            "dmm-armageddon-tele" to (2910..2914).toList(),
             // N415: gameval GUTHIX_CLAW_GREEN, MA2_GUTHIX_PROJ(_SMALL), MA2_ZAMORAK_PROJ,
             // WILD_ZEALOT_SWORD_PROJ and WILD_ZEALOT_LIGHTNING. Includes specials omitted by Breach.
             "mage-arena" to listOf(1511, 1512, 1513, 1514, 1515, 1518),
@@ -325,6 +328,7 @@ object OsrsFxImportTool {
      */
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
+            "dmm-armageddon-tele" to (11446..11450).toList(), // see the spotanims of the same batch
             // DONOR-2312-BAZEN-KLEIN: scenery animations of the boss-zulrah / boss-cerberus / boss-kraken region batches.
             // Locs of the Abyssal Nexus (vents, lungs, tentacle shapes) and of the crash site cavern.
             "bosses-2-seq" to listOf(7101, 7105, 7116, 6732),
