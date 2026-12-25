@@ -240,7 +240,6 @@ class TemporossFight(val cove: TemporossCove) {
         } else player.message("Points: <col=ef1020>${"%,d".format(sailor.points)}</col>. Personal best: ${"%,d".format(bestPoints)}.")
         player.message("Reward permits: <col=ef1020>$earned</col>. Total permits: <col=ef1020>${Tempoross.permits(player)}</col>.")
         player.message("Your Tempoross kill count is: <col=ff0000>${Tempoross.kills(player)}</col>.")
-        gg.rsmod.plugins.content.quests.tab.KillCounts.add(player, TemporossRewards.SOURCE)
     }
 
     private fun lose() {

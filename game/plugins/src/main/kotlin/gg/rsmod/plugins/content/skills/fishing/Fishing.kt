@@ -38,12 +38,15 @@ object Fishing {
     }
 
     /**
-     * Angler's outfit (OSRS Wiki): hat 0.4%, top 0.8%, waders 0.6%, boots 0.2% more Fishing xp, 2.5% for the full set.
+     * Angler's outfit (OSRS Wiki): hat 0.4%, top 0.8%, waders 0.6%, boots 0.2% more Fishing xp, 2.5% for the full set. A piece of the
+     * spirit angler's outfit is as good, also in a mixed set.
      * [worn]: the worn item ids.
      */
     fun anglerBonus(worn: Set<Int>): Double {
+        val spirit = gg.rsmod.plugins.content.activity.tempoross.Tempoross.SPIRIT_ANGLER
         val parts = listOf(FishingItems.ANGLER_HAT to 0.004, FishingItems.ANGLER_TOP to 0.008, FishingItems.ANGLER_WADERS to 0.006, FishingItems.ANGLER_BOOTS to 0.002)
-        return if (parts.all { it.first in worn }) 0.025 else parts.filter { it.first in worn }.sumOf { it.second }
+            .mapIndexed { i, (item, bonus) -> (item in worn || spirit[i] in worn) to bonus }
+        return if (parts.all { it.first }) 0.025 else parts.filter { it.first }.sumOf { it.second }
     }
 
     const val SACRED_EEL_COOKING = 72

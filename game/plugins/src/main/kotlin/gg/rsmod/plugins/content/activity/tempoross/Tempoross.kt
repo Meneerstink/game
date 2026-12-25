@@ -140,6 +140,9 @@ object Tempoross {
         }
     }
 
+    /** Anything he does at a station lets go of the rope first. */
+    fun untether(player: Player) { coveOf(player)?.let { cove -> cove.sailors[player]?.let { cove.fight.stations.untether(it) } } }
+
     fun login(player: Player) {
         if (player.attr[INSIDE] != true && player.tile !in TemporossLobby.BOAT) return
         player.attr.remove(INSIDE)

@@ -28,6 +28,7 @@ object KillCounts {
             GrubbyChest.KEY -> player.attr[GrubbyChest.OPENED] ?: 0
             CollectionLogPages.TOA -> player.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0
             CollectionLogPages.COX -> player.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0
+            gg.rsmod.plugins.content.activity.tempoross.TemporossRewards.SOURCE -> gg.rsmod.plugins.content.activity.tempoross.Tempoross.kills(player)
             CollectionLogPages.MAHOGANY_HOMES -> player.attr[gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes.CONTRACTS_DONE] ?: 0
             else -> gg.rsmod.plugins.content.bosses.giants.GiantLairs.byChest(key)?.let { player.attr[it.opened] ?: 0 }
                 ?: UnlockChests.byKey(key)?.let { player.attr[it.opened] ?: 0 }

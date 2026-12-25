@@ -177,6 +177,10 @@ object CollectionLogPages {
             }
             // N462: the ToA page is built below from the OSRS log list (enum 4805), not from the chest's view.
             if (boss.kind == DropSources.Kind.TOA || boss.kind == DropSources.Kind.COX) continue
+            if (boss.kind == DropSources.Kind.TEMPOROSS) {
+                pages += Page(boss.key, Category.BOSSES, boss.name, listOf(boss.key), gg.rsmod.plugins.content.activity.tempoross.TemporossRewards.LOG_ITEMS)
+                continue
+            }
             // MA-NIET-GETEST 13 (besluit eigenaar 14-11 21:3x): the Mage Arena II guardians are in the Drop Viewer only - OSRS has no log page.
             if (lower in DropViewerOnly) continue
             if (boss.kind == DropSources.Kind.BARROWS) {

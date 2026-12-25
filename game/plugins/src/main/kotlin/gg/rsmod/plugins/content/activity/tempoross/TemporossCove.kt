@@ -5,6 +5,7 @@ import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.TileGraphic
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.attr.MOVEMENT_RESTRICTION_ATTR
 import gg.rsmod.game.model.entity.AreaSound
 import gg.rsmod.game.model.entity.DynamicObject
@@ -28,6 +29,7 @@ import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
 class Sailor(val player: Player) {
     var points = 0
     var tether: TemporossTether? = null
+    var tetheredAt = 0
 
     /** The crate he put a fish in, and when. */
     var loading: TemporossCrate? = null
@@ -111,7 +113,8 @@ class TemporossCove private constructor(val world: World, private val map: Insta
 
     /** The scenery the map has on this tile (the decks of the ships are bridges: their scenery sits a plane higher). */
     fun mapLoc(at: Pair<Int, Int>): GameObject? = listOf(0, 1).firstNotNullOfOrNull { plane ->
-        world.getObject(Tile(tile(at).x, tile(at).z, plane), gg.rsmod.plugins.api.ObjectType.INTERACTABLE)
+        val tile = Tile(tile(at).x, tile(at).z, plane)
+        world.getObject(tile, ObjectType.INTERACTABLE) ?: world.getObject(tile, ObjectType.DIAGONAL_INTERACTABLE)
     }
 
     fun place(osrsLoc: Int, at: Tile, rotation: Int = 0, type: Int = 10): DynamicObject? {

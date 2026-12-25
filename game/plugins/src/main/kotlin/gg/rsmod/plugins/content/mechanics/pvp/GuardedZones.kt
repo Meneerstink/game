@@ -289,6 +289,8 @@ object GuardedZones {
             gg.rsmod.plugins.content.newplayer.AfkArea.contains(tile) ||
             // Pest Control (2026-10-02): the lander decks and every game instance - players fight the pests, never each other.
             gg.rsmod.plugins.content.activity.pest_control.PestControlHandler.isSafeTile(tile) ||
+            // Tempoross: the cove and the waiting ship - the players work together there.
+            gg.rsmod.plugins.content.activity.tempoross.Tempoross.isSafeTile(tile) ||
             // Tombs of Amascut (N462 08-11): the raid instance - party members fight the tomb, never each other.
             gg.rsmod.plugins.content.activity.toa.ToaLobby.isRaidTile(tile) ||
             // Chambers of Xeric (dossier COX.txt): the raid instance, like ToA - the party fights the chambers, never each other.
