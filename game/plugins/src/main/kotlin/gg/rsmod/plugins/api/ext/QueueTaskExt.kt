@@ -430,7 +430,8 @@ suspend fun QueueTask.chatNpc(
         if (npc != -1) {
             npc
         } else {
-            player.attr[INTERACTING_NPC_ATTR]?.get()?.getTransform(player)
+            // -1 = this npc is not there for this player (its varbit hides it): the client can not click it, a command can.
+            player.attr[INTERACTING_NPC_ATTR]?.get()?.let { target -> target.getTransform(player).takeIf { it >= 0 } ?: target.id }
                 ?: throw RuntimeException("Npc id must be manually set as the player is not interacting with an npc.")
         }
     // A name given by a world edit (devnpcname) - to the npc being talked to, or to every npc of this type - wins.
