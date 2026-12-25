@@ -31,10 +31,10 @@ import gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection
 import gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 
-/** The two teams of the first phase. OSRS: team cape 16 for blue, 26 for yellow. */
+/** The two teams of the first phase. OSRS: team capes 16 and 26. */
 enum class FinaleTeam(val label: String, val cape: Int, val spawn: SafeZone) {
-    BLUE("blue", Items.TEAM16_CAPE, FinaleArea.SOUTH_WEST),
-    YELLOW("yellow", Items.TEAM26_CAPE, FinaleArea.SOUTH_EAST),
+    BLUE("blue", Items.TEAM26_CAPE, FinaleArea.SOUTH_WEST),
+    YELLOW("yellow", Items.TEAM16_CAPE, FinaleArea.SOUTH_EAST),
 }
 
 class Finalist(val player: Player, val team: FinaleTeam) {
@@ -274,6 +274,7 @@ object DeadmanFinale {
         }
         stage = Stage.WON
         clock = 0
+        refreshOverlays("None")
         FinaleFog.clear(world)
         takeCape(winner)
         winner.write(HintArrowMessage(slot = HINT_SLOT, type = HintArrowMessage.TYPE_CLEAR))
@@ -406,6 +407,10 @@ object DeadmanFinale {
     private fun refreshOverlays(fog: String) {
         val overlay = CoxInterfaces.of(CoxInterfaces.POINTS) ?: return
         for (finalist in finalists.values) {
+            if (!finalist.player.interfaces.isVisible(overlay)) {
+                openOverlay(finalist.player)
+                finalist.shownText = ""
+            }
             val text = "${finalists.size}<br>${finalist.kills}<br>$fog"
             if (text == finalist.shownText) continue
             finalist.shownText = text

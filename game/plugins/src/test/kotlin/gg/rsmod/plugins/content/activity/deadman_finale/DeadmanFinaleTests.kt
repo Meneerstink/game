@@ -50,6 +50,9 @@ class DeadmanFinaleTests {
             val cells = FinaleFog.cells(zone)
             assertTrue(cells.isNotEmpty() && cells.size < 450, "$ticks: ${cells.size}")
             assertTrue(cells.all { cell -> (0..2).all { dx -> (0..2).all { dz -> zone.depth(cell.x + dx, cell.z + dz) > 0 } } })
+            val edge = FinaleFog.edge(zone)
+            assertTrue(edge.isNotEmpty() && edge.size < 320, "$ticks: ${edge.size}")
+            assertTrue(edge.all { zone.depth(it) == 1 && it !in cells })
         }
     }
 
