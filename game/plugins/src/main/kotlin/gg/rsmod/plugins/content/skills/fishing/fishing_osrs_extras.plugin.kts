@@ -33,7 +33,7 @@ for (id in intArrayOf(FishingItems.FISH_BARREL, FishingItems.OPEN_FISH_BARREL)) 
     on_item_option(id, "destroy") {
         val slot = player.getInteractingItemSlot()
         player.queue(TaskPriority.WEAK) {
-            // OSRS destroy text: "The barrel and its contents will be lost. You may win another barrel from Tempoross." (no Tempoross here).
+            // OSRS destroy text: "The barrel and its contents will be lost. You may win another barrel from Tempoross."
             if (confirmItemAction(id, "Are you sure you want to destroy this item?", "The barrel and its contents will be lost.")) {
                 if (player.inventory.remove(id, beginSlot = slot).hasSucceeded()) FishBarrel.destroyed(player)
             }
@@ -42,6 +42,23 @@ for (id in intArrayOf(FishingItems.FISH_BARREL, FishingItems.OPEN_FISH_BARREL)) 
 }
 on_item_option(FishingItems.FISH_BARREL, "open") { FishBarrel.toggle(player, player.getInteractingItemSlot()) }
 on_item_option(FishingItems.OPEN_FISH_BARREL, "close") { FishBarrel.toggle(player, player.getInteractingItemSlot()) }
+
+// Tackle box.
+val TACKLE_BOX = gg.rsmod.plugins.content.activity.tempoross.Tempoross.TACKLE_BOX
+on_item_option(TACKLE_BOX, "view") { player.queue(TaskPriority.WEAK) { with(TackleBox) { view() } } }
+on_item_option(TACKLE_BOX, "fill") { TackleBox.fill(player) }
+on_item_option(TACKLE_BOX, "empty") { TackleBox.empty(player) }
+on_item_option(TACKLE_BOX, "destroy") {
+    val slot = player.getInteractingItemSlot()
+    player.queue(TaskPriority.WEAK) {
+        if (confirmItemAction(TACKLE_BOX, "Are you sure you want to destroy this item?", "The tackle box and its contents will be lost.")) {
+            if (player.inventory.remove(TACKLE_BOX, beginSlot = slot).hasSucceeded()) TackleBox.destroyed(player)
+        }
+    }
+}
+for (item in TackleBox.TACKLE) {
+    on_item_on_item(item1 = item, item2 = TACKLE_BOX) { if (TackleBox.store(player, item) == 0) player.message("The tackle box cannot hold that.") }
+}
 
 // Harpoon charges: Check (carried or wielded), crystal shards, the Smouldering stone.
 for (id in intArrayOf(FishingItems.CRYSTAL_HARPOON, FishingItems.INFERNAL_HARPOON)) {

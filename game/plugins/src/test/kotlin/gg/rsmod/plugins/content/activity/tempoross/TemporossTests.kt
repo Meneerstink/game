@@ -11,6 +11,7 @@ import gg.rsmod.plugins.content.bosses.BossIds
 import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
 import gg.rsmod.plugins.content.skills.fishing.Fishing
 import gg.rsmod.plugins.content.skills.fishing.FishingItems
+import gg.rsmod.plugins.content.skills.fishing.TackleBox
 import gg.rsmod.plugins.testutil.BacklogBundleWorld
 import org.junit.Assume.assumeTrue
 import kotlin.math.abs
@@ -79,6 +80,22 @@ class TemporossTests {
         assertEquals(Items.RAW_MANTA_RAY, TemporossRewards.fishFor(81).last().item)
         assertEquals(230, TemporossRewards.CASKET_LOOT.sumOf { it.weight })
         assertEquals(160, TemporossRewards.MAIN.sumOf { it.weight } + 90)
+    }
+
+    @Test
+    fun `the tackle box keeps tackle and gives it back`() {
+        val player = BacklogBundleWorld.player()
+        player.inventory.add(Items.FEATHER, 500)
+        player.inventory.add(Items.HARPOON, 2)
+        player.inventory.add(Items.RAW_SHARK)
+        TackleBox.fill(player)
+        assertEquals(mapOf(Items.FEATHER to 500, Items.HARPOON to 2), TackleBox.contents(player).toMap())
+        assertEquals(listOf(Items.RAW_SHARK), player.inventory.filterNotNull().map { it.id })
+        assertEquals(20, TackleBox.take(player, Items.FEATHER, 20))
+        TackleBox.empty(player)
+        assertTrue(TackleBox.contents(player).isEmpty())
+        assertEquals(500, player.inventory.getItemCount(Items.FEATHER))
+        TackleBox.TACKLE.forEach { assertTrue(world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it).name.isNotBlank()) }
     }
 
     // ---- the talk ----
