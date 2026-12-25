@@ -16,6 +16,7 @@ import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getVarbit
@@ -311,6 +312,77 @@ class BankBehaviourTests {
         BankTabs.dropToTab(player, 2, 1) // the '+' tab
         assertEquals(listOf(1, 1, 0, 0, 0, 0, 0, 0), player.tabSizes())
         assertEquals(listOf(Items.ABYSSAL_WHIP, Items.COINS_995), player.bankIds())
+    }
+
+    private fun charged(charges: Int) = Item(Items.ABYSSAL_WHIP, 1).putAttr(ItemAttribute.CHARGES, charges)
+
+    private fun ItemContainer.charges() = filterNotNull().flatMap { item -> List(item.amount) { item.getAttr(ItemAttribute.CHARGES) } }
+
+    @Test
+    fun `Deposit-All and Withdraw keep the charges of every item its own`() {
+        val player = newPlayer()
+        player.inventory[0] = charged(16_383)
+        player.inventory[1] = charged(1)
+        player.inventory[2] = Item(Items.ABYSSAL_WHIP, 1)
+
+        assertTrue(Bank.deposit(player, player.inventory, 0, 3))
+        assertTrue(player.inventory.isEmpty)
+        assertEquals(listOf(16_383, 1, null), player.bank.charges())
+
+        assertEquals(1, Bank.withdraw(player, Items.ABYSSAL_WHIP, 5, 1), "only the clicked slot")
+        assertEquals(listOf<Int?>(1), player.inventory.charges())
+        assertEquals(1, Bank.withdraw(player, Items.ABYSSAL_WHIP, 5, 0))
+        assertEquals(listOf<Int?>(1, 16_383), player.inventory.charges())
+        assertEquals(listOf<Int?>(null), player.bank.charges())
+    }
+
+    @Test
+    fun `a charged item never joins an uncharged stack and a full bank refuses it`() {
+        val player = newPlayer()
+        player.bank[0] = Item(Items.ABYSSAL_WHIP, 3)
+        player.inventory[0] = charged(99)
+        assertTrue(Bank.deposit(player, player.inventory, 0, 1))
+        assertEquals(listOf(null, null, null, 99), player.bank.charges())
+
+        player.inventory[0] = Item(Items.ABYSSAL_WHIP, 1)
+        assertTrue(Bank.deposit(player, player.inventory, 0, 1))
+        assertEquals(4, player.bank[0]!!.amount, "an uncharged one still stacks")
+
+        for (slot in 0 until player.bank.capacity) if (player.bank[slot] == null) player.bank[slot] = Item(Items.COINS_995, 1)
+        player.inventory[0] = charged(7)
+        assertFalse(Bank.deposit(player, player.inventory, 0, 1))
+        assertEquals(listOf<Int?>(7), player.inventory.charges())
+        assertTrue(Bank.BANK_FULL_MESSAGE in messages())
+    }
+
+    @Test
+    fun `dragging out of a tab in a completely full bank loses nothing`() {
+        fun full(tab1: Int, tab2: Int) =
+            newPlayer().also { player ->
+                for (slot in 0 until player.bank.capacity) player.bank[slot] = Item(1000 + slot, 1)
+                BankTabs.setTabSize(player, 1, tab1)
+                BankTabs.setTabSize(player, 2, tab2)
+            }
+        val capacity = newPlayer().bank.capacity
+        val all = (1000 until 1000 + capacity).toSet()
+
+        val toMain = full(10, 0)
+        BankTabs.dropToTab(toMain, 0, 5)
+        assertEquals(all, toMain.bankIds().toSet())
+        assertEquals(1005, toMain.bank[capacity - 1]!!.id)
+        assertEquals(9, BankTabs.getTabSize(toMain, 1))
+
+        val newTab = full(capacity, 0) // the main tab is empty
+        BankTabs.dropToTab(newTab, 2, 5)
+        assertEquals(all, newTab.bankIds().toSet())
+        assertEquals(1005, newTab.bank[capacity - 1]!!.id)
+        assertEquals(listOf(capacity - 1, 1), newTab.tabSizes().take(2))
+
+        val onlyItem = full(1, 3) // the only item of tab 1 to a new tab: tab 2 moves up, no empty tab in between
+        BankTabs.dropToTab(onlyItem, 3, 0)
+        assertEquals(all, onlyItem.bankIds().toSet())
+        assertEquals(listOf(3, 1, 0), onlyItem.tabSizes().take(3))
+        assertEquals(1000, onlyItem.bank[3]!!.id)
     }
 
     @Test

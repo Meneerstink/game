@@ -1,17 +1,24 @@
 package gg.rsmod.plugins.api.ext
 
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.ItemTransaction
 import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.item.ItemAttribute
+import gg.rsmod.game.model.item.SlotItem
 
 /**
- * Transfer [item] from [this] container to [to] container.
+ * Moves up to [item].amount of [item].id out of one slot of [this] container ([fromSlot], or the first slot holding the id) into [to].
+ *
+ * Bank/trade audit 2026-12-25: this used to move the amount over every slot of the id with the attributes of the clicked item, so two
+ * blowpipes with 16,383 and 1 scales became two full ones (Deposit-All), or a full and an empty one (Withdraw-X). The moved items
+ * now always keep the attributes of the slot they came from; a caller that wants more than one slot calls this once per slot.
  *
  * @return
- * The removal [ItemTransaction].
+ * The removal [ItemTransaction], or null when nothing moved.
  */
 fun ItemContainer.transfer(
     to: ItemContainer,
@@ -23,22 +30,11 @@ fun ItemContainer.transfer(
 ): ItemTransaction? {
     check(item.amount > 0)
 
-    /*
-     * Get the maximum amount of the item that can be transferred.
-     */
-    val amount = Math.min(item.amount, getItemCount(item.id))
+    val slot = if (this[fromSlot]?.id == item.id) fromSlot else getItemIndex(item.id, skipAttrItems = false)
+    val held = this[slot] ?: return null
+    if (held.amount <= 0) return null
 
-    /*
-     * Copy the item with the corrected amount.
-     */
-    val copy = Item(item, amount)
-
-    /*
-     * If we're transferring the whole item, make sure to copy its attributes.
-     */
-    if (amount >= item.amount) {
-        copy.copyAttr(item)
-    }
+    val copy = Item(held, minOf(item.amount, held.amount))
 
     /*
      * Turn the initial item into its noted or unnoted form, depending on [note]
@@ -54,25 +50,17 @@ fun ItemContainer.transfer(
         }
 
     // Audit E-06: a transfer moves an existing item, so the charged-item creation redirect must not change its id.
-    val add = to.add(finalItem.id, finalItem.amount, assureFullInsertion = false, beginSlot = toSlot, applyCreationRedirect = false)
-    if (add.completed == 0) {
+    val added = to.addPreservingAttr(finalItem, assureFullInsertion = false, beginSlot = toSlot).completed
+    if (added == 0) {
         return null
     }
-
-    val remove = remove(item.id, add.completed, assureFullRemoval = true, beginSlot = fromSlot)
-    if (remove.completed == 0) {
-        add.revert(to)
-        return null
-    }
-
-    /*
-     * The first item added to [to] should copy any attributes that were on
-     * the initial copy of [item].
-     */
-    add.first().item.copyAttr(copy)
-
-    return remove
+    return remove(item.id, added, assureFullRemoval = true, beginSlot = slot)
 }
+
+/** Whether [itemId] stacks in this container (same rule as [ItemContainer.add]). */
+private fun ItemContainer.stacks(itemId: Int): Boolean =
+    key.stackType == ContainerStackType.STACK ||
+        (key.stackType != ContainerStackType.NO_STACK && definitions.get(ItemDef::class.java, itemId).stackable)
 
 /**
  * Adds [item] and carries its attributes (charges, degrade state) onto every slot the add created.
@@ -84,6 +72,15 @@ fun ItemContainer.addPreservingAttr(
     assureFullInsertion: Boolean = true,
     beginSlot: Int = -1,
 ): ItemTransaction {
+    // Bank audit 2026-12-25: an item with its own attributes never joins a stack of the same id (the whole stack got its charges).
+    if (item.hasAnyAttr() && item.amount > 0 && stacks(item.id)) {
+        val from = maxOf(0, beginSlot)
+        val slot = (from until capacity).firstOrNull { this[it] == null } ?: nextFreeSlot
+        if (slot == -1) return ItemTransaction(item.amount, 0, emptyList())
+        val own = Item(item)
+        this[slot] = own
+        return ItemTransaction(item.amount, item.amount, listOf(SlotItem(slot, own)))
+    }
     // Audit E-06: the item already exists (trade, death recovery), so it keeps its id; its attributes follow below.
     val transaction =
         add(item.id, item.amount, assureFullInsertion = assureFullInsertion, beginSlot = beginSlot, applyCreationRedirect = false)
