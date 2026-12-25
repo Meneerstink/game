@@ -68,8 +68,8 @@ name=Clan war at the Lava Maze
 text=Two clans clash between the lava: melee in front, archers and mages behind
 at=3028 3842 0
 me=0 -8
-cam=-6.1 9.8 1.7  -3.6 0.7 1.1
-cam=-11.2 3.7 4.2  -2.0 1.2 0.8
+cam=0 -11 6.5  0 1 0.6
+cam=11 -4 3  -1 1 0.9
 light=sky=1; strength=35; filter=4; corners=1
 bot=-7 0 | kit=max:high:melee; wear=@torva; skull=red; pray=deflectmelee; do=fight #2
 bot=-4 0 | kit=max:mid:melee; wear=@dharok; skull=red; pray=melee; do=fight #1
@@ -96,8 +96,8 @@ name=1v1 at Edgeville
 text=Two pures fight over the ditch while others watch and bet
 at=3087 3531 0
 me=0 -8
-cam=2.9 -8.3 1.7  0.4 0.9 1.1
-cam=-6.3 -5.1 4.2  0.4 1.7 0.8
+cam=0.5 -7.5 1.9  0 0.8 0.95
+cam=6 -4 3.4  0 1 0.9
 light=sky=0; strength=0; filter=1; corners=1
 bot=-1 0 | kit=pure:high:melee; wear=White partyhat, Armadyl godsword; bare=shield; skull=red; pray=smite; hp=60; spec=yes; do=fight #2; name=Pure Nate
 bot=2 0 | kit=pure:high:melee; wear=Dragon claws, Robin hood hat; skull=blue; pray=melee; hp=45; do=fight #1; look=female; name=Miss Clawz
@@ -118,10 +118,10 @@ loop=24
 group=PvP
 name=The kill
 text=The skulled player falls, his whole bank on the ground and five keys for the winner
-at=3232 3785 0
+at=3246 3795 0
 me=0 -8
-cam=4.8 2.3 1.7  -0.5 0.9 1.1
-cam=3.8 -7.1 4.2  -0.9 1.1 0.8
+cam=3.6 -5.6 1.7  0 0.6 0.75
+cam=-5 -4 4.5  0 0.5 0.5
 light=sky=1; strength=80; filter=4; corners=1; blur=1
 bot=0 2 | kit=max:high:melee; wear=@torva, Voidwaker; skull=red; keys=5; pray=soulsplit; face=0 -1; do=emote YES; name=Grim Talon
 bot=0 -1 | kit=70:mid:melee; skull=red; do=anim 836 9; face=0 2; name=Dusk Pallor
@@ -141,10 +141,10 @@ loop=20
 group=PvP
 name=The pker outside the bank
 text=Edgeville bank is full of nervous people, and one skull waits outside
-at=3100 3499 0
+at=3098 3489 0
 me=4 -9
-cam=4.2 -1.8 1.7  -2.3 2.0 1.1
-cam=5.7 7.1 4.2  -2.6 2.3 0.8
+cam=4.5 -6.5 1.8  -1.5 2.5 1.1
+cam=-6 -6 5  0 2 0.8
 light=sky=2; strength=60; filter=3; corners=1
 bot=0 -1 | kit=max:high:melee; wear=@bandos, Abyssal bludgeon, Dragon full helm; skull=red; keys=2; face=-3 5; name=Riven Ash
 bot=-4 4 | kit=20:cheap; face=0 -1; do=emote THINK
@@ -161,10 +161,10 @@ loop=21
 group=PvP
 name=City guards catch a skulled player
 text=He ran into Varrock with a skull; the guards do not discuss it
-at=3222 3424 0
+at=3212 3428 0
 me=0 -8
-cam=-8.9 9.5 2.6  -2.2 2.7 1.1
-cam=-10.7 0.5 4.2  -1.5 2.9 0.8
+cam=5 -6.5 2.6  0 0.8 1.0
+cam=-6 -5 3  0 0.5 1.0
 light=sky=0; strength=0; filter=4; corners=1
 bot=0 0 | kit=70:mid:melee; wear=@dharok; skull=red; keys=1; hp=30; do=fight m; name=Wrong Turn
 bot=-6 5 | kit=20:cheap; face=0 0; do=emote LAUGH
@@ -209,10 +209,10 @@ loop=20
 group=Deadman
 name=Deadman finale in the mist
 text=The last players in the closing red mist: one place left at the top
-at=3240 3200 0
+at=3222 3218 0
 me=0 -8
-cam=2.4 -5.8 1.7  0.4 1.5 1.1
-cam=7.9 1.8 6.0  0.4 1.8 0.8
+cam=0 -8 1.6  0 1.5 1.2
+cam=7 -5 5.5  0 1 0.8
 light=sky=3; strength=85; filter=4; corners=1
 prop=63541 -9 8 10 0
 prop=63541 -5 10 10 0
@@ -238,8 +238,8 @@ text=Six hunters around a dragon in the Wilderness; you pick the dragon
 choose=54 Black dragon,55 Blue dragon,53 Red dragon,941 Green dragon,51 Frost dragon,1590 Bronze dragon,1591 Iron dragon,1592 Steel dragon,5363 Mithril dragon,50 King Black Dragon
 at=2978 3615 0
 me=0 -8
-cam=-5.5 -6.9 1.7  -1.8 -0.4 1.1
-cam=-10.6 0.1 4.2  -1.1 0.1 0.8
+cam=6 -9 2.2  0 1.5 1.8
+cam=-9 -6 5  0 1.5 1.3
 light=sky=1; strength=70; filter=1; corners=1
 npc=* -2 1 | face=0 -4; attack=1
 bot=0 -2 | kit=max:mid:melee; wear=Dragon hunter lance, Dragonfire shield, @bandos; pray=mage; do=fight m
@@ -260,10 +260,10 @@ group=Bosses
 name=Dragon attacks Falador
 text=White Knights and guards hold the gate against a dragon while players rush in
 choose=54 Black dragon,53 Red dragon,55 Blue dragon,941 Green dragon,5363 Mithril dragon,1592 Steel dragon,51 Frost dragon
-at=2970 3404 0
+at=2966 3400 0
 me=0 9
-cam=-11.7 -2.8 2.6  -2.2 -2.8 1.1
-cam=-4.1 7.0 4.2  -1.6 -2.2 0.8
+cam=7 9.5 2.4  -0.5 0.5 1.9
+cam=-9 7 5  0 0 1.3
 light=sky=1; strength=60; filter=4; corners=1
 npc=* -2 2 | face=0 -6; attack=1
 npc=19 -4 -1 | face=m; anim=451 5
@@ -305,10 +305,10 @@ loop=19
 group=Bosses
 name=A rare drop
 text=An Elysian sigil on the ground: your team goes wild, with the messages in your chat box
-at=2979 4384 2
+at=2969 4384 2
 me=0 -5
-cam=7.9 0.2 1.7  0.7 2.2 1.1
-cam=-9.1 2.3 6.0  0.5 2.3 0.8
+cam=3.5 -5 1.8  0 0.6 0.9
+cam=-4.5 -4 3.6  0 0.5 0.7
 light=sky=2; strength=30; filter=1; corners=1; blur=1
 bot=-1 2 | kit=max:high:melee; wear=@torva, Zamorakian spear; face=0 0; do=emote JUMP_FOR_JOY; name=Hollow Pike
 bot=3 2 | kit=max:mid:range; wear=@armadyl; face=0 0; do=emote CHEER; look=female; name=Quill Mercy
@@ -333,8 +333,8 @@ name=Corporeal Beast
 text=Eight spears and spells against the biggest beast of the game
 at=2985 4383 2
 me=-6 -6
-cam=-2.6 -10.3 1.7  -0.7 -3.1 1.1
-cam=-10.0 -2.4 4.2  -0.5 -2.4 0.8
+cam=-8 -7.5 2  2 2 2.2
+cam=8 -9 6  1 1 1.5
 light=sky=2; strength=40; filter=4; corners=1
 bot=-3 -3 | kit=max:high:melee; wear=@torva, Zamorakian spear; pray=mage; do=fight m
 bot=1 -5 | kit=max:high:melee; wear=@bandos, Zamorakian spear; pray=mage; do=fight m; look=female
@@ -427,10 +427,10 @@ loop=19
 group=Minigames
 name=Castle Wars
 text=The flag carrier runs, Saradomin and Zamorak crash into each other
-at=2420 3108 0
+at=2400 3104 0
 me=0 -8
-cam=-5.5 -5.8 1.7  -1.8 0.7 1.1
-cam=-10.3 3.7 4.2  -1.1 1.2 0.8
+cam=0 -10 3.4  0 1.5 1.0
+cam=10 -2 4  0 1 0.9
 light=sky=0; strength=0; filter=1; corners=1
 bot=-4 0 | kit=max:mid:melee; wear=@rune, Saradomin cloak, Saradomin full helm, Saradomin platebody, Saradomin platelegs, Saradomin kiteshield; pray=melee; do=fight #2
 bot=-1 0 | kit=max:mid:melee; wear=Zamorak full helm, Zamorak platebody, Zamorak platelegs, Zamorak kiteshield, Zamorak cloak, Dragon scimitar; pray=melee; do=fight #1
@@ -451,8 +451,8 @@ name=Pest Control
 text=Void Knights in a circle around their leader, pests from every side
 at=2656 2592 0
 me=0 -8
-cam=0.1 11.0 2.6  0.1 1.5 1.1
-cam=0.1 -8.5 6.0  0.1 1.0 0.8
+cam=7 -9 3.4  0 0.8 1.0
+cam=-9 -6 6  0 0.5 0.8
 light=sky=3; strength=45; filter=3; corners=1
 npc=3782 0 0 | face=cam
 npc=3772 -5 3 | attack=1
@@ -496,8 +496,8 @@ name=The six Barrows brothers
 text=At midnight the brothers stand on their own graves, and one player with a spade
 at=3565 3289 0
 me=0 -8
-cam=-10.9 -0.4 2.6  -1.4 -0.4 1.1
-cam=-1.0 -8.6 4.2  -1.0 0.9 0.8
+cam=0 -9.5 1.8  0 3 1.7
+cam=9 -5 5  0 2 1
 light=sky=2; strength=40; filter=4; corners=1
 npc=2025 -7 4 | face=cam
 npc=2026 -4 5 | face=cam
@@ -584,8 +584,8 @@ name=The farm south of Falador
 text=Raking, planting and watering: somebody has to grow those ranarrs
 at=3056 3307 0
 me=0 -8
-cam=-9.1 1.1 2.6  -1.5 1.1 1.1
-cam=-1.2 10.3 4.2  -1.2 0.8 0.8
+cam=5.5 -7 2.6  0 1 0.8
+cam=-7 -6 5  0 1 0.6
 light=sky=1; strength=45; filter=1; corners=1
 bot=-4 1 | kit=none; wear=Farming hood, Farming cape, Gardening boots; do=act rake
 bot=0 2 | kit=70:cheap:range; bare=weapon,shield,head; do=act plant; look=female
@@ -604,8 +604,8 @@ name=Thieves on Ardougne market
 text=Busy hands between the stalls while a guard looks the other way
 at=2662 3306 0
 me=0 -8
-cam=1.7 -8.0 2.6  -0.8 1.2 1.1
-cam=7.2 -3.8 4.2  -1.1 1.0 0.8
+cam=5 -7 2.2  0 0.8 1.0
+cam=-7 -6 5  0 1 0.8
 light=sky=1; strength=40; filter=2; corners=1
 bot=-3 1 | kit=max:cheap; wear=Rogue mask, Rogue top, Rogue trousers, Rogue gloves, Rogue boots; bare=weapon,shield; face=-3 3; do=act pickpocket
 bot=2 2 | kit=20:cheap; bare=weapon,shield; face=2 4; do=act pickpocket; look=female
@@ -626,8 +626,8 @@ name=Over the roofs of Seers' Village
 text=Runners in graceful high above the village
 at=2711 3492 2
 me=1 3
-cam=-2.6 5.5 1.7  -1.2 0.2 1.1
-cam=-6.4 0.4 4.2  -0.9 0.4 0.8
+cam=5 -6.5 2.6  -0.5 0 0.9
+cam=-7 -5 5  0 0 0.6
 light=sky=1; strength=60; filter=2; corners=1
 bot=-3 0 | kit=none; wear=@graceful; do=walk 3; look=female
 bot=0 0 | kit=none; wear=@graceful; face=cam; do=emote CHEER
@@ -661,10 +661,10 @@ loop=22
 group=Skills
 name=Potions at the druid circle
 text=Vials and herbs between the stones of Taverley
-at=2929 3481 0
+at=2925 3483 0
 me=0 -8
-cam=-2.1 -7.2 1.7  -0.2 0.0 1.1
-cam=-9.5 2.5 4.2  -0.3 0.0 0.8
+cam=5 -6.5 2  0 0.8 1.0
+cam=-7 -5 5  0 0 0.8
 light=sky=3; strength=40; filter=1; corners=1
 bot=-3 0 | kit=none; wear=Druidic mage top 100, Druidic mage bottom 100, Druidic mage hood 100; do=act potion
 bot=3 0 | kit=max:cheap:mage; wear=Herblore cape (t); bare=weapon,shield; do=act potion; look=female
@@ -680,10 +680,10 @@ loop=20
 group=Skills
 name=Bones on the Chaos Altar
 text=The best prayer spot of the Wilderness, and the reason nobody turns his back
-at=2955 3826 0
+at=2949 3820 0
 me=8 -7
-cam=1.5 8.7 1.7  -0.4 1.4 1.1
-cam=9.6 1.4 4.2  0.1 1.4 0.8
+cam=5 -6 2.2  -1 0.6 0.9
+cam=8 3 4.5  -1 0 0.8
 light=sky=1; strength=80; filter=4; corners=1
 bot=-1 0 | kit=none; wear=Monk's robe top (g), Monk's robe (g); skull=off; face=-3 0; do=act pray; name=Bone Man
 bot=-1 3 | kit=20:cheap; bare=weapon,shield; face=-4 2; do=act pray; look=female
@@ -702,8 +702,8 @@ name=The Grand Exchange
 text=Buyers, sellers, show-offs and one lost beginner: the heart of the server
 at=3164 3478 0
 me=0 -8
-cam=1.5 -8.3 1.7  -1.0 0.8 1.1
-cam=-10.0 1.1 4.2  -0.5 1.1 0.8
+cam=6 -9 3.2  0 2 1.0
+cam=-10 -7 6  0 2 0.7
 light=sky=0; strength=0; filter=1; corners=1
 bot=-3 0 | kit=max:high:melee; wear=@torva; pet=6646; do=emote SALUTE
 bot=0 1 | kit=max:high:mage; wear=@ancestral; look=female
@@ -730,10 +730,10 @@ loop=25
 group=People
 name=Clan photo
 text=The whole clan in front of the White Knights' castle, all in their best gear
-at=2971 3343 0
+at=2965 3347 0
 me=0 9
-cam=-7.8 5.5 1.7  -1.0 -1.2 1.1
-cam=-0.7 3.7 4.2  -0.7 -1.8 0.8
+cam=0 10 3  0 -1 1.3
+cam=8 8 5  0 -1 1
 light=sky=1; strength=50; filter=1; corners=1
 bot=0 0 | kit=max:high:melee; wear=@torva; do=emote CHEER; name=Captain Oss
 bot=-3 -1 | kit=max:high:mage; wear=@ancestral, Tumeken's shadow; look=female
@@ -756,10 +756,10 @@ loop=20
 group=People
 name=From beginner to maxed
 text=One road, five steps: a wooden shield, rune, barrows, godwars and Torva
-at=3198 3242 0
+at=3222 3226 0
 me=0 -8
-cam=-11.4 4.8 1.7  -3.2 0.0 1.1
-cam=-2.0 -9.5 4.2  -2.0 0.0 0.8
+cam=7 -6.5 2.2  0 0.8 1.0
+cam=-8 -6 3.4  0 0.5 0.9
 light=sky=1; strength=55; filter=1; corners=1
 bot=-6 0 | kit=none; wear=@newbie; name=Day One
 bot=-3 0 | kit=70:cheap:melee; wear=@rune; name=Week One
@@ -777,10 +777,10 @@ loop=24
 group=People
 name=Stories around the fire
 text=Night in the woods: four friends, one fire and a story that gets bigger
-at=2720 3461 0
+at=2708 3475 0
 me=0 -8
-cam=1.5 -6.2 1.7  -0.4 1.0 1.1
-cam=8.8 3.5 4.2  -0.4 1.0 0.8
+cam=4 -5.5 1.5  0 0.5 0.8
+cam=-6 -4 3.5  0 0 0.6
 light=sky=2; strength=75; filter=2; corners=1
 prop=2732 0 0 10 0
 bot=-2 0 | kit=70:cheap:range; bare=weapon,shield,head; face=0 0
@@ -799,10 +799,10 @@ loop=26
 group=People
 name=Christmas on Neitiznot
 text=Santa hats, snow and a very bad dance
-at=2317 3811 0
+at=2337 3803 0
 me=0 -8
-cam=-8.4 0.9 1.7  -0.9 0.9 1.1
-cam=-2.8 -8.0 4.2  -0.3 1.2 0.8
+cam=4.5 -6.5 1.9  0 0.8 1.0
+cam=-7 -5 4.5  0 0.5 0.8
 light=sky=2; strength=45; snow=1; filter=2; corners=1
 bot=-3 0 | kit=none; wear=Santa hat, @graceful; do=emote DANCE
 bot=0 1 | kit=max:mid:melee; wear=Santa hat; bare=weapon,shield; do=emote JIG
@@ -820,10 +820,10 @@ loop=20
 group=Places
 name=Darkmeyer at night
 text=Two travellers among the towers of the vampyres
-at=3604 3370 0
+at=3628 3364 0
 me=0 -8
-cam=-2.3 5.3 1.7  0.5 0.5 1.1
-cam=0.5 -9.0 4.2  0.5 0.5 0.8
+cam=4 -7.5 1.7  0 3 2.4
+cam=-8 -8 6  0 2 1.6
 light=sky=2; strength=80; filter=3; corners=1
 bot=-1 0 | kit=max:mid:mage; wear=@ahrim; face=0 8; look=female; name=Lune Barrow
 bot=2 1 | kit=max:mid:range; wear=@karil; face=0 8; name=Mire Rowan
@@ -836,10 +836,10 @@ loop=20
 group=Places
 name=Lunar Isle
 text=Robes and stardust on the magic island
-at=2091 3921 0
+at=2111 3915 0
 me=0 -8
-cam=-4.3 7.8 1.7  -0.5 1.3 1.1
-cam=4.7 9.5 4.2  -0.1 1.2 0.8
+cam=4.5 -7 1.9  0 2 1.6
+cam=-8 -6 5  0 1 1
 light=sky=2; strength=70; filter=3; corners=1
 bot=-3 1 | kit=max:cheap:mage; wear=Lunar helm, Lunar torso, Lunar legs, Lunar gloves, Lunar boots, Lunar cape, Lunar staff; do=act enchant; look=female
 bot=1 2 | kit=max:high:mage; wear=@ancestral; do=emote BOW
@@ -855,8 +855,8 @@ name=Port Sarim at sunset
 text=Three adventurers wait for the boat, the sea turns gold behind them
 at=3028 3218 0
 me=-9 2
-cam=-5.5 1.0 1.7  0.0 1.0 1.1
-cam=-2.5 -8.5 4.2  0.0 0.7 0.8
+cam=-7 3 1.9  1 0 1.2
+cam=-6 -7 4.5  1 0 0.9
 light=sky=1; strength=90; filter=2; corners=1; blur=1
 bot=0 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip; face=6 0; name=Ferro Glade
 bot=0 3 | kit=70:mid:range; face=6 0; look=female; name=Tansy Rook
