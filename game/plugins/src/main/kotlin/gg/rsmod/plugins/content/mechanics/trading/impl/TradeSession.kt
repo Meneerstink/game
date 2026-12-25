@@ -224,6 +224,19 @@ class TradeSession(
     }
 
     /**
+     * The player's window [interfaceId] closed (Esc, another button, an attack): that ends the trade, also after this player already
+     * accepted. It used to stay open then, with the player locked and without a window until the partner acted. The first
+     * screen making way for the second one is no close: the stage has moved on by then.
+     */
+    fun windowClosed(interfaceId: Int) {
+        val current = (interfaceId == TRADE_INTERFACE && stage == TradeStage.TRADE_SCREEN) || (interfaceId == ACCEPT_INTERFACE && stage == TradeStage.ACCEPT_SCREEN)
+        if (current) decline()
+    }
+
+    /** False for a session that ended while an amount prompt was still open. */
+    private fun isCurrent() = player.getTradeSession() === this
+
+    /**
      * Offers an item to this [Player]'s trade [ItemContainer]
      *
      * @param slot      The slot in the temporary inventory
@@ -233,7 +246,7 @@ class TradeSession(
         slot: Int,
         amount: Int,
     ) {
-        if (stage != TradeStage.TRADE_SCREEN) return
+        if (stage != TradeStage.TRADE_SCREEN || !isCurrent()) return
         // A cancelled/invalid "Offer-X" input yields -1; a negative count would corrupt the stacks.
         if (amount <= 0 || slot !in 0 until inventory.capacity) return
 
@@ -268,7 +281,7 @@ class TradeSession(
         slot: Int,
         amount: Int,
     ) {
-        if (stage != TradeStage.TRADE_SCREEN) return
+        if (stage != TradeStage.TRADE_SCREEN || !isCurrent()) return
         if (amount <= 0 || slot !in 0 until container.capacity) return
 
         val item = container[slot] ?: return
@@ -360,9 +373,8 @@ class TradeSession(
      */
     private fun openAcceptScreen() {
         // If we don't have enough inventory space for the partner's container
-        if (inventory.occupiedSlotCount + partner.getTradeSession()!!.container.occupiedSlotCount >
-            inventory.capacity
-        ) {
+        // (a stack that joins one the player already carries needs no slot of its own).
+        if (!fits(this, partner.getTradeSession()!!)) {
             player.message("You don't have enough inventory space for this trade.")
             partner.message("Other player doesn't have enough inventory space for this trade.")
             decline(forced = true)
@@ -477,7 +489,7 @@ class TradeSession(
     ): Boolean {
         val simulated = ItemContainer(receiver.inventory)
         return giver.container.filterNotNull().all { item ->
-            simulated.add(item.id, item.amount, assureFullInsertion = true).hasSucceeded()
+            simulated.addPreservingAttr(item).hasSucceeded()
         }
     }
 

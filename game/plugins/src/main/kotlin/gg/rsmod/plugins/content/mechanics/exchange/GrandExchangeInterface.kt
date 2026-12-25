@@ -590,6 +590,20 @@ object GrandExchangeInterface {
         select(player, itemId, amount)
     }
 
+    /** Why [player] may not offer [def], or null; one rule for the screen and the `ge_sell` / `ge_buy` commands. */
+    fun itemRefusal(
+        player: Player,
+        def: ItemDef,
+    ): String? =
+        when {
+            // PROJECT48 SIGILS: an attuned sigil is untradeable whatever its cache definition says (its effect would stay behind).
+            !exchangeable(def) || gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isAttunedItem(def.id) -> MSG_NOT_TRADEABLE
+            // PROJECT48 SIGILS: the three starting sigils are not traded on the Grand Exchange below the 71-90 bracket (wiki).
+            gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.startSigilLockedOnExchange(player, def.id) ->
+                gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.START_SIGIL_EXCHANGE_MESSAGE
+            else -> null
+        }
+
     /** Picks [itemId] for the current buy/sell selection (item search result or sell-inventory click); false when refused. */
     fun select(
         player: Player,
@@ -600,16 +614,9 @@ object GrandExchangeInterface {
         val selection = player.attr[SELECTION_ATTR] ?: return false
         val def = player.world.definitions.getNullable(ItemDef::class.java, itemId) ?: return false
         val real = player.world.definitions.getNullable(ItemDef::class.java, unnoted(def)) ?: return false
-        // PROJECT48 SIGILS: an attuned sigil is untradeable whatever its cache definition says (its effect would stay behind).
-        if (!exchangeable(real) || gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isAttunedItem(real.id)) {
+        itemRefusal(player, real)?.let {
             player.playSound(GrandExchangeSounds.TRADE_ERROR)
-            player.message(MSG_NOT_TRADEABLE)
-            return false
-        }
-        // PROJECT48 SIGILS: the three starting sigils are not traded on the Grand Exchange below the 71-90 bracket (wiki).
-        if (gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.startSigilLockedOnExchange(player, real.id)) {
-            player.playSound(GrandExchangeSounds.TRADE_ERROR)
-            player.message(gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.START_SIGIL_EXCHANGE_MESSAGE)
+            player.message(it)
             return false
         }
         if (selection.type == OfferType.SELL && ownedCount(player, real.id) <= 0) {

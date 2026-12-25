@@ -135,8 +135,8 @@ on_button(OVERLAY_INTERFACE, 0) {
 
     player.getTradeSession()?.let { trade ->
 
-        // The player's inventory
-        val inventory = player.inventory
+        // The inventory as the trade screen shows it: an item taken back can lie in another slot than in the real inventory.
+        val inventory = trade.inventory
 
         // The item slot, and the option that was pressed
         val slot = player.getInteractingSlot()
@@ -234,19 +234,9 @@ on_button(TRADE_INTERFACE, 18) { player.getTradeSession()?.decline() }
 on_button(ACCEPT_INTERFACE, 22) { player.getTradeSession()?.decline() }
 
 // Interface close events
-on_interface_close(TRADE_INTERFACE) {
+on_interface_close(TRADE_INTERFACE) { player.getTradeSession()?.windowClosed(TRADE_INTERFACE) }
 
-    if (player.hasTradeSession() && !player.hasAcceptedTrade()) {
-        player.getTradeSession()?.decline()
-    }
-}
-
-on_interface_close(ACCEPT_INTERFACE) {
-
-    if (player.hasTradeSession() && !player.hasAcceptedTrade()) {
-        player.getTradeSession()?.decline()
-    }
-}
+on_interface_close(ACCEPT_INTERFACE) { player.getTradeSession()?.windowClosed(ACCEPT_INTERFACE) }
 
 // Decline the trade when a player logs out
 on_logout { player.getTradeSession()?.decline() }

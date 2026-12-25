@@ -115,7 +115,7 @@ class BankTabs {
 
             if (dstTab != curTab) {
                 if (dstTab == 0) { // add to main tab
-                    val to = (bank.nextFreeSlot - 1).takeUnless { it == -1 } ?: bank.capacity
+                    val to = bank.nextFreeSlot.let { if (it == -1) bank.capacity else it } - 1 // the last item; a full bank has no free slot
                     bank.insert(srcSlot, to)
                     updateTabSize(player, curTab, -1)
                     if (getTabSize(player, curTab) == 0) {
@@ -124,12 +124,11 @@ class BankTabs {
                     }
                 } else if (getTabSize(player, dstTab) == 0) { // create a new tab
                     val to = tabIndices(player, 0).first
-                    tabSafeInsert(player, srcSlot, to)
-                    if (curTab != 0) {
-                        swap(player, to, to - 1) // inserting put it in the second slot of the main tab
-                    }
+                    // The new tab is the slot just before the main tab: the main tab itself stays where it is.
+                    bank.insert(srcSlot, if (curTab == 0) to else to - 1)
+                    updateTabSize(player, curTab, -1)
                     updateTabSize(player, dstTab, 1)
-                    if (getTabSize(player, curTab) == 0) {
+                    if (curTab != 0 && getTabSize(player, curTab) == 0) {
                         shiftTabs(player)
                     }
                 } else { // add to existing tab

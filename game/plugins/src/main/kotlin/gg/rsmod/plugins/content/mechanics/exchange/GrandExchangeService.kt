@@ -62,6 +62,9 @@ class GrandExchangeService(
     private val history = mutableMapOf<String, MutableList<GeHistoryEntry>>()
     private val buyLedger = GeBuyLedger(clock)
 
+    /** The price list of the last whole-book pass of [resumeHeldOffers]. */
+    private var pricesSeen: OsrsPriceBook? = null
+
     /**
      * Item definitions, captured at boot so [housePrice] can seed a guide price for an item that has never been
      * traded. The service has no other route to the cache.
@@ -427,17 +430,25 @@ class GrandExchangeService(
      * to run only when an offer was submitted, so a held offer never traded again unless a new sell offer arrived -
      * not even from the house, which sells every item. Every active buy offer of a limited item whose buyer has
      * allowance again is matched once more, oldest first, against the book and the house ([GrandExchangeBook.match]).
+     * Bank/GE audit 2026-12-25: an offer the house refused at the old price is matched again too once a new daily price list is in
+     * ([pricesSeen]; also once after a start and for one player's own pass) - sell offers and buys without a limit rested for good.
      * [username] limits the pass to one player; null runs it for the whole book (the world timer). Returns the fills,
      * for the caller to announce ([GrandExchangeInterface.announceFills]).
      */
     fun resumeHeldOffers(username: String? = null): List<GeFill> {
         lock.lock()
         try {
+            val book = OsrsGuidePrices.book
+            val everyOffer = username != null || pricesSeen !== book
+            if (username == null) pricesSeen = book
             val held =
                 offers
-                    .filter { it.status == OfferStatus.ACTIVE && it.type == OfferType.BUY && it.remaining > 0 }
+                    .filter { it.status == OfferStatus.ACTIVE && it.remaining > 0 }
                     .filter { username == null || it.username == username }
-                    .filter { GeBuyLimits.limitOf(it.itemId) != null && buyLedger.remaining(it.username, it.itemId) > 0 }
+                    .filter {
+                        val limited = it.type == OfferType.BUY && GeBuyLimits.limitOf(it.itemId) != null
+                        if (limited) buyLedger.remaining(it.username, it.itemId) > 0 else everyOffer
+                    }
                     .sortedBy { it.createdAtMs }
             if (held.isEmpty()) return emptyList()
             val fills = mutableListOf<GeFill>()
