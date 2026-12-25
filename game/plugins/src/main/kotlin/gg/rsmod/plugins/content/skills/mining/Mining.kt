@@ -21,7 +21,7 @@ import kotlin.math.min
 object Mining {
     /** Rocks the Mining cape's extra ore applies to: every ore rock up to adamantite. */
     private val MINING_CAPE_ROCKS =
-        setOf(RockType.CLAY, RockType.COPPER, RockType.TIN, RockType.BLURITE, RockType.IRON, RockType.SILVER, RockType.COAL, RockType.GOLD, RockType.MITHRIL, RockType.ADAMANTITE)
+        setOf(RockType.CLAY, RockType.COPPER, RockType.TIN, RockType.BLURITE, RockType.IRON, RockType.SILVER, RockType.COAL, RockType.GOLD, RockType.MITHRIL, RockType.LOVAKITE, RockType.ADAMANTITE)
 
     private const val MINING_ANIMATION_TIME = 16
 
