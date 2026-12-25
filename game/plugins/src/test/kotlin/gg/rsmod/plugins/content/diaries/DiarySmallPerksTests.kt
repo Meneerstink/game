@@ -107,4 +107,24 @@ class DiarySmallPerksTests {
         assertTrue(inside.any { it.isWithinRadius(Tile(3104, 9309), 1) }, "ladder")
         assertTrue(Landing.pocket(RealMapWorld.world.collision, Tile(3191, 2924), limit = 3000).size > 1000, "entrance")
     }
+
+    @Test
+    fun `Pyramid Plunder, the Barrows chest and the antivenom are the OSRS tasks again`() {
+        fun id(diary: Diary, tier: Diaries.Tier, n: Int) = Diaries.tasks(diary, tier)[n - 1].id
+        for (skill in listOf(Skills.THIEVING, Skills.DEFENCE)) levels.setBaseLevel(skill, 99)
+        val sarcophagus = id(Diary.DESERT, Diaries.Tier.EASY, 9)
+        val goldChest = id(Diary.DESERT, Diaries.Tier.ELITE, 5)
+        val barrows = id(Diary.MORYTANIA, Diaries.Tier.ELITE, 6)
+        Diaries.event(player, "plunder:sarcophagus:2")
+        Diaries.event(player, "plunder:chest:7")
+        assertFalse(done(sarcophagus) || done(goldChest) || done(barrows))
+        Diaries.event(player, "plunder:sarcophagus:1")
+        Diaries.event(player, "plunder:chest:8")
+        Diaries.event(player, "chest:barrows in a set")
+        assertTrue(done(sarcophagus) && done(goldChest) && done(barrows))
+        val potion = Diaries.tasks(Diary.KARAMJA, Diaries.Tier.ELITE)[3].trigger as Diaries.Trigger.Gain
+        assertTrue(potion.area!!.has(Tile(2733, 3225)))
+        assertTrue("anti-venom(4)" in potion.names.map { it.lowercase() })
+        assertEquals(8, gg.rsmod.plugins.content.activity.pyramid_plunder.PlunderRules.rooms.size)
+    }
 }

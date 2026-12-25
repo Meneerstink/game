@@ -267,7 +267,7 @@ object DiaryTasks {
     }
 
     /** A complete Barrows set: helm, body, legs and weapon of one brother (OSRS Wiki: the weapon counts as part of the set). */
-    private fun barrowsSet(p: gg.rsmod.game.model.entity.Player): Boolean {
+    fun barrowsSet(p: gg.rsmod.game.model.entity.Player): Boolean {
         val n = p.equipment.rawItems.filterNotNull().map { p.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it.id).name.lowercase() }
         return listOf("ahrim", "dharok", "guthan", "karil", "torag", "verac").any { b -> n.count { it.startsWith(b) } >= 4 }
     }
@@ -691,8 +691,8 @@ object DiaryTasks {
         t(KJ, Tier.ELITE, 1, "Craft 56 Nature runes simultaneously from Essence.", Gain(s("Nature rune"), count = 56, skill = sk.RUNECRAFTING, once = true), "Runecrafting 91")
         t(KJ, Tier.ELITE, 2, "Equip a Fire Cape in the TzHaar city.", EquipCape("fire cape", TZHAAR), osrs = "Equip a Fire Cape or Infernal Cape in Mor Ul Rek.")
         t(KJ, Tier.ELITE, 3, "Check the health of a palm tree in Brimhaven.", Ev("farm_health:karamjafruittree:palm"), "Farming 68")
-        t(KJ, Tier.ELITE, 4, "Mix a Super antifire potion on Karamja.", Gain(s("Super antifire (3)", "Super antifire(3)"), KARAMJA, skill = sk.HERBLORE), "Herblore 92",
-            osrs = "Create an antivenom potion whilst standing in the horse shoe mine.")
+        t(KJ, Tier.ELITE, 4, "Create an antivenom potion whilst standing in the horse shoe mine.",
+            Gain(s("Anti-venom(4)", "Anti-venom(3)", "Anti-venom(2)", "Anti-venom(1)"), KARAMJA_NW_GOLD, skill = sk.HERBLORE), "Herblore 87")
         t(KJ, Tier.ELITE, 5, "Check the health of your Calquat tree patch.", Ev("farm_health:calquat"), "Farming 72")
 
         // ------------------------------------------------------------------------------------------------------- MORYTANIA (D5, 27-11)
@@ -748,8 +748,7 @@ object DiaryTasks {
         t(MO, Tier.ELITE, 3, "Fertilize the Morytania herb patch using Lunar Magic.", Ev("spell:fertile soil", MORYTANIA_FARM), "Magic 83")
         t(MO, Tier.ELITE, 4, "Craft a Black dragonhide body in Canifis bank.", Gain(s("Black d'hide body"), CANIFIS_BANK, skill = sk.CRAFTING), "Crafting 84")
         t(MO, Tier.ELITE, 5, "Kill an Abyssal demon in the Slayer Tower.", Kill(s("Abyssal demon"), SLAYER_TOWER), "Slayer 85")
-        t(MO, Tier.ELITE, 6, "Kill a Nechryael in the Slayer Tower while wearing any complete barrows set.",
-            Kill(s("Nechryael"), SLAYER_TOWER) { barrowsSet(it) }, "Defence 70, Slayer 80", osrs = "Loot the Barrows chest while wearing any complete barrows set.")
+        t(MO, Tier.ELITE, 6, "Loot the Barrows chest while wearing any complete barrows set.", Ev("chest:barrows in a set"), "Defence 70")
 
         // --------------------------------------------------------------------------------------------------------- DESERT (D5, 27-11)
         val DE = Diary.DESERT
@@ -763,7 +762,7 @@ object DiaryTasks {
         t(DE, Tier.EASY, 7, "Kill a Kalphite Worker in the Kalphite Hive.", Kill(s("Kalphite worker"), KALPHITE_HIVE),
             osrs = "Collect 5 Potato Cactus from the Kalphite Hive.")
         t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Ev("templeton:sell"))
-        t(DE, Tier.EASY, 9, "Trade with the Bedabin Nomad.", Ev("shop:bebadin village bartering", BEDABIN), osrs = "Open the Sarcophagus in the first room of Pyramid Plunder.")
+        t(DE, Tier.EASY, 9, "Open the Sarcophagus in the first room of Pyramid Plunder.", Ev("plunder:sarcophagus:1"), "Thieving 21")
         t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Ev("shop:shantay pass shop"), osrs = "Cut a desert cactus open to fill a waterskin.")
         t(DE, Tier.EASY, 11, "Travel from the Shantay Pass to Pollnivneach by Magic Carpet.", Tele(POLLNIVNEACH, from = SHANTAY_PASS))
         t(DE, Tier.MEDIUM, 1, "Climb to the summit of the Agility Pyramid.", Gain(s("Pyramid top")), "Agility 30")
@@ -794,8 +793,7 @@ object DiaryTasks {
         t(DE, Tier.ELITE, 2, "Cast Ice Barrage against a foe in the Desert.", Ev("spell:ice barrage", DESERT), "Magic 94")
         t(DE, Tier.ELITE, 3, "Fletch some Dragon darts at the Bedabin Camp.", Gain(s("Dragon dart"), BEDABIN, skill = sk.FLETCHING), "Fletching 95")
         t(DE, Tier.ELITE, 4, "Speak to the KQ head in your POH.", Ev("poh_talk:kq head"), "Construction 78")
-        t(DE, Tier.ELITE, 5, "Kill the Kalphite Queen 5 times.", Steps(List(5) { Kill(s("Kalphite Queen")) }),
-            osrs = "Steal from the Grand Gold Chest in the final room of Pyramid Plunder.")
+        t(DE, Tier.ELITE, 5, "Steal from the Grand Gold Chest in the final room of Pyramid Plunder.", Ev("plunder:chest:8"), "Thieving 91")
         t(DE, Tier.ELITE, 6, "Restore at least 85 Prayer points when praying at the Altar in Sophanem.", PrayUp(SOPHANEM), "Prayer 85")
 
         // ------------------------------------------------------------------------------------------------------- FREMENNIK (D5, 27-11)

@@ -461,10 +461,6 @@ class DiariesTests {
         assertServiceCredit("MOR_EA5", "Sbott", Tile(3490, 3503, 0), "sbott:tan")
 
     @Test
-    fun `Desert Bedabin Nomad counts once when the shop opens`() =
-        assertShopCredit("DES_EA9", "Bedabin Nomad", Tile(3160, 3039, 0), "Bebadin Village Bartering")
-
-    @Test
     fun `Fremennik Yrsa counts once when her shop opens`() =
         assertShopCredit("FRE_EA2", "Yrsa", Tile(2625, 3675, 0), "Yrsa's Accoutrements")
 
