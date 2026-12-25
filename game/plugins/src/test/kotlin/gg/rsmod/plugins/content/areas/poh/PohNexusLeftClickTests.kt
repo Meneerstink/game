@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.poh
 
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.tools.importer.PohNexusLeftClickTool
 import gg.rsmod.plugins.testutil.BacklogBundleWorld
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,10 +34,8 @@ class PohNexusLeftClickTests {
         assertTrue(PohNexusLeftClick.isChoosing(p))
         PohNexusLeftClick.choose(p, leaf)
         assertEquals(leaf, PohNexusLeftClick.current(p))
-        assertFalse(PohNexusLeftClick.isChoosing(p))
-        assertFalse(p.interfaces.isVisible(PohTeleportUi.NEXUS), "choosing closes the screen")
-
-        PohNexusLeftClick.configure(p)
+        assertTrue(PohNexusLeftClick.isChoosing(p))
+        assertTrue(p.interfaces.isVisible(PohTeleportUi.NEXUS), "the screen stays open and shows the choice, as OSRS")
         PohNexusLeftClick.choose(p, leaf)
         assertNull(PohNexusLeftClick.current(p), "the row already set clears it (OSRS tick toggle)")
 
@@ -54,6 +53,7 @@ class PohNexusLeftClickTests {
         val leaf = PohTeleportUi.NEXUS_ROWS.first()
         PohNexusLeftClick.configure(p)
         PohNexusLeftClick.choose(p, leaf)
+        PohTeleportUi.close(p)
         PohNexusLeftClick.teleport(p)
         assertFalse(p.interfaces.isVisible(PohTeleportUi.NEXUS), "a set left-click never opens the menu")
     }
@@ -75,5 +75,24 @@ class PohNexusLeftClickTests {
         assertNull(PohNexusLeftClick.current(restored))
         PohNexusLeftClick.teleport(restored)
         assertTrue(restored.interfaces.isVisible(PohTeleportUi.NEXUS), "an unknown saved name never becomes a random teleport")
+    }
+
+    @Test
+    fun `Configuration names the choice and the nexus gets one child per row name`() {
+        assertEquals("Portal Nexus - left-click: none set", PohNexusLeftClick.chooseTitle(null))
+        assertEquals("Portal Nexus - left-click: Lumbridge", PohNexusLeftClick.chooseTitle("Lumbridge"))
+        assertEquals(PohTeleportUi.NEXUS_ROWS.map { it.name }.distinct(), PohNexusLeftClickTool.NAMES)
+    }
+
+    @Test
+    fun `rows that share a name are different choices`() {
+        val p = BacklogBundleWorld.player()
+        val rows = PohTeleportUi.NEXUS_ROWS.filter { it.name == "Trollheim" }
+        assertTrue(rows.size > 1)
+        PohNexusLeftClick.configure(p)
+        rows.forEach {
+            PohNexusLeftClick.choose(p, it)
+            assertEquals(it, PohNexusLeftClick.current(p))
+        }
     }
 }
