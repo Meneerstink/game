@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.skills.fishing
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.inputInt
@@ -15,8 +16,8 @@ import gg.rsmod.plugins.content.areas.kourend.KourendItems
 /**
  * The Tackle box from Tempoross' reward pool (OSRS Wiki "Tackle box", read 25-12): up to 35 kinds of fishing gear, bait and potions, any
  * number of each. Options View, Fill, Empty, Destroy. The contents are kept on the PLAYER, like the [FishBarrel]'s.
- * SOURCE_GAP (ADAPTED): View is a menu to take things out; OSRS has a window of its own (683), which this client does not have. Bait has
- * to come out before it can be used.
+ * Tools have to come out before they can be used, bait does not ([bait], [useBait]). SOURCE_GAP (ADAPTED): View is a menu to take things
+ * out; OSRS has a window of its own (683), which this client does not have.
  */
 object TackleBox {
     const val KINDS = 35
@@ -93,6 +94,30 @@ object TackleBox {
             if (wanted <= 0) return
             if (take(player, item, wanted) == 0) return player.message("You don't have enough inventory space.")
         }
+    }
+
+    private fun carried(player: Player): Boolean = player.inventory.contains(Tempoross.TACKLE_BOX)
+
+    /** Whether the box he carries holds [item]. */
+    fun holds(player: Player, item: Int): Boolean = carried(player) && (contents(player)[item] ?: 0) > 0
+
+    /** The first of [baits] he has with him: in the inventory, else in the box (Wiki: "bait can be used while it is stored inside the box"). */
+    fun bait(player: Player, baits: List<Int>): Int? = baits.firstOrNull { player.inventory.contains(it) } ?: baits.firstOrNull { holds(player, it) }
+
+    /** Uses up one of [baits], see [bait]. */
+    fun useBait(player: Player, baits: List<Int>) {
+        val item = bait(player, baits) ?: return
+        if (player.inventory.remove(item).hasSucceeded()) return
+        val map = contents(player)
+        map[item] = (map[item] ?: return) - 1
+        write(player, map)
+    }
+
+    /** The box was not protected in a PvP death: everything tradeable in it is the killer's (Wiki), the rest waits for his next box. */
+    fun lostToKiller(player: Player): List<Item> {
+        val (loot, kept) = contents(player).entries.partition { player.world.definitions.get(ItemDef::class.java, it.key).tradeable }
+        write(player, kept.associate { it.key to it.value })
+        return loot.map { Item(it.key, it.value) }
     }
 
     fun destroyed(player: Player) = player.attr.remove(CONTENTS)

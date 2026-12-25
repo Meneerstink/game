@@ -243,7 +243,7 @@ object Fishing {
     private fun hasItems(
         player: Player,
         itemId: List<Int>?,
-    ) = itemId == null || itemId.any { player.inventory.contains(it) }
+    ) = itemId == null || TackleBox.bait(player, itemId) != null
 
     private fun handleFishCaught(
         player: Player,
@@ -252,10 +252,9 @@ object Fishing {
         harpoon: Harpoons.Kind?,
     ) {
         if (harpoon == Harpoons.Kind.CRYSTAL) Harpoons.useCharge(player, harpoon)
-        val firstBait = tool.baitId?.firstOrNull { baitId -> player.inventory.contains(baitId) }
         if (Harpoons.infernalCooks(player, harpoon, fish.id)) {
             // Wiki Infernal harpoon: the fish is cooked away, the Fishing xp is still given.
-            firstBait?.let { player.inventory.remove(it) }
+            tool.baitId?.let { TackleBox.useBait(player, it) }
             player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
             gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.caught(player, fish.id)
             return
@@ -263,9 +262,7 @@ object Fishing {
         player.filterableMessage(caughtMessage(fish))
         player.playSound(id = Sfx.FISH_SWIM)
 
-        val firstBaitIdInInventory = tool.baitId?.firstOrNull { baitId -> player.inventory.contains(baitId) }
-
-        firstBaitIdInInventory?.let { player.inventory.remove(it) }
+        tool.baitId?.let { TackleBox.useBait(player, it) }
         // Fish barrel: an open barrel takes the catch, also when the inventory is full.
         val caught =
             if (player.inventory.isFull && FishBarrel.takesCatch(player) && FishBarrel.store(player, fish.id, 1) == 1) {
