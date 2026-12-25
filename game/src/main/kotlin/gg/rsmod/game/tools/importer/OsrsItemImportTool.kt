@@ -1250,7 +1250,16 @@ object OsrsItemImportTool {
                 listOf(13274, 13275, 13276, 13279, 21724).map { Spec(it) },
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Obor: giant key 20754, hill giant club 20756; Bryophyta: mossy key 22374, her essence
             // 22372, Bryophyta's staff (uncharged) 22368 and charged 22370 (RuneLite gameval ItemID).
-            "bosses-3" to listOf(20756, 22372, 22368).map { Spec(it, noted = true) } + listOf(20754, 22374, 22370).map { Spec(it) },
+            // Restlijst 25-12: the club = two-handed Blunt (40 Attack), carried on the shoulder like a 2h sword (644 = 124); the staff = Staff (30 Attack + 30 Magic): without these
+            // params the client showed no requirements, no combat styles and the bare-hand stance.
+            "bosses-3" to
+                listOf(
+                    Spec(20756, noted = true, rev667Params = mapOf(644 to 124, 686 to 10, 687 to 1, 749 to 0, 750 to 40), weaponType = 10, attackAudio = 2504),
+                    Spec(22372, noted = true),
+                    Spec(22368, noted = true, rev667Params = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to 30, 751 to 0, 752 to 30), weaponType = 1, attackAudio = 2555),
+                    Spec(20754), Spec(22374),
+                    Spec(22370, rev667Params = mapOf(644 to 28, 686 to 1, 749 to 6, 750 to 30, 751 to 0, 752 to 30), weaponType = 1, attackAudio = 2555),
+                ),
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): Dragon metal slice 22100 (adamant dragon) and lump 22103 (rune dragon).
             "bosses-4" to listOf(Spec(22100, noted = true), Spec(22103, noted = true)),
             "boss-jars" to listOf(Spec(12885, noted = true), Spec(25521, noted = true)),

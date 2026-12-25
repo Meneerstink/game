@@ -68,7 +68,7 @@ object MagicSpells {
         val required = items.filter { it.id in RunePouch.RUNES }.groupBy { it.id }.mapValues { (_, stacks) -> stacks.sumOf { it.amount } }
         return RunePayment.plan(
             required,
-            available = { rune -> p.inventory.getItemCount(rune) + RunePouch.carried(p, rune) },
+            available = { rune -> p.inventory.getItemCount(rune) + RunePouch.carried(p, rune) + gg.rsmod.plugins.content.items.osrs.BryophytasStaff.available(p, rune) },
             free = { rune -> usingStaff(p, rune) },
         )
     }
@@ -123,7 +123,7 @@ object MagicSpells {
                 val missing =
                     items.firstOrNull { item ->
                         item.id in RunePouch.RUNES && !usingStaff(p, item.id) &&
-                            p.inventory.getItemCount(item.id) + RunePouch.carried(p, item.id) +
+                            p.inventory.getItemCount(item.id) + RunePouch.carried(p, item.id) + gg.rsmod.plugins.content.items.osrs.BryophytasStaff.available(p, item.id) +
                             RunePayment.COMBINATIONS.filter { it.second == item.id || it.third == item.id }
                                 .sumOf { p.inventory.getItemCount(it.first) + RunePouch.carried(p, it.first) } < item.amount
                     } ?: items.first { it.id in RunePouch.RUNES }
@@ -168,7 +168,8 @@ object MagicSpells {
             // A usable Blighted sack is used up instead of the runes ("It is consumed upon cast").
             if (!savedByStaff && (savedBySigil || fountain || !gg.rsmod.plugins.content.items.osrs.BlightedSacks.consume(p, spellId))) {
                 // Runes: staves/tomes, then combination runes, then the rest, from the inventory and then the rune pouch (RunePayment).
-                (if (savedBySigil || fountain) null else runePlan(p, items))?.forEach { (rune, amount) ->
+                (if (savedBySigil || fountain) null else runePlan(p, items))?.forEach { (rune, cost) ->
+                    val amount = cost - gg.rsmod.plugins.content.items.osrs.BryophytasStaff.take(p, rune, cost) // the runes inside a worn Bryophyta's staff first
                     val fromInventory = minOf(amount, p.inventory.getItemCount(rune))
                     if (fromInventory > 0) p.inventory.remove(rune, fromInventory)
                     if (amount > fromInventory) RunePouch.take(p, rune, amount - fromInventory)

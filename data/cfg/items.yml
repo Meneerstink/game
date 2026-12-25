@@ -303237,7 +303237,7 @@
     defence_stab: 11
     defence_slash: 10
     defence_crush: 10
-    defence_magic: 2
+    defence_magic: -2
     defence_ranged: 10
     summoning: 0
     melee_strength: 0
@@ -306482,7 +306482,7 @@
     defence_ranged: 0
     summoning: 0
     melee_strength: 0
-    prayer: 0
+    prayer: 2
     ranged_strength: 0
     magic_damage: 15.0
     attack_audio: -1
@@ -319172,9 +319172,9 @@
   equipment: null
 - id: 26254
   name: "Granite gloves"
-  examine: "Gloves made of solid granite."
+  examine: "Never take these for granite."
   tradeable: true
-  weight: 2.267
+  weight: 1.0
   equipment:
     equip_slot: 9
     equip_type: -1
@@ -319184,16 +319184,16 @@
     remove_arms: false
     weapon_type: -1
     attack_speed: 4
-    attack_stab: 9
-    attack_slash: 9
+    attack_stab: 5
+    attack_slash: 5
     attack_crush: 9
-    attack_magic: 5
-    attack_ranged: 9
-    defence_stab: 9
-    defence_slash: 9
-    defence_crush: 9
-    defence_magic: 5
-    defence_ranged: 9
+    attack_magic: -3
+    attack_ranged: -1
+    defence_stab: 8
+    defence_slash: 8
+    defence_crush: 8
+    defence_magic: -3
+    defence_ranged: 5
     summoning: 0
     melee_strength: 7
     prayer: 0
@@ -319212,9 +319212,9 @@
   equipment: null
 - id: 26256
   name: "Granite ring"
-  examine: "A ring made of solid granite."
+  examine: "A solid ring."
   tradeable: true
-  weight: 0.9
+  weight: 3.0
   equipment:
     equip_slot: 12
     equip_type: -1
@@ -319229,10 +319229,10 @@
     attack_crush: 0
     attack_magic: 0
     attack_ranged: 0
-    defence_stab: 0
-    defence_slash: 0
-    defence_crush: 8
-    defence_magic: -8
+    defence_stab: 2
+    defence_slash: 2
+    defence_crush: 2
+    defence_magic: -2
     defence_ranged: 12
     summoning: 0
     melee_strength: 0
@@ -319808,4 +319808,232 @@
   examine: "Crushes bones."
   tradeable: false
   weight: 0.025
+  equipment: null
+- id: 26243
+  name: "Grubby key"
+  examine: "It looks like the key to a chest (Used to open the grubby chest in Forthos Dungeon)."
+  tradeable: true
+  weight: 0.001
+  equipment: null
+- id: 26244
+  name: "Grubby key"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26245
+  name: "Orange egg sac"
+  examine: "A giant sac of... orange spider eggs? Use on Sraracha."
+  tradeable: false
+  weight: 5.0
+  equipment: null
+- id: 26246
+  name: "Blue egg sac"
+  examine: "A giant sac of... blue spider eggs? Use on Sraracha."
+  tradeable: false
+  weight: 5.0
+  equipment: null
+- id: 26247
+  name: "Unsired"
+  examine: "Doesn't seem to have survived the death of its Sire."
+  tradeable: false
+  weight: 1.4
+  equipment: null
+- id: 26248
+  name: "Jar of Miasma"
+  examine: "It smells abysmal."
+  tradeable: true
+  weight: 0.04
+  equipment: null
+- id: 26249
+  name: "Jar of Miasma"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26262
+  name: "Bludgeon spine"
+  examine: "The spine from a deceased Abyssal Sire."
+  tradeable: false
+  weight: 2.5
+  equipment: null
+- id: 26263
+  name: "Bludgeon claw"
+  examine: "A claw from a deceased Abyssal Sire."
+  tradeable: false
+  weight: 2.5
+  equipment: null
+- id: 26264
+  name: "Bludgeon axon"
+  examine: "An axon from a deceased Abyssal Sire."
+  tradeable: false
+  weight: 2.5
+  equipment: null
+- id: 26265
+  name: "Overseer's book"
+  examine: "A book left for you by the Overseer."
+  tradeable: false
+  weight: 0.51
+  equipment: null
+- id: 26284
+  name: "Hill giant club"
+  examine: "A brutal weapon popular among giants."
+  tradeable: true
+  weight: 3.628
+  equipment:
+    equip_slot: 3
+    equip_type: 5
+    appearance_id: 7359
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 10
+    attack_speed: 7
+    attack_stab: -4
+    attack_slash: 50
+    attack_crush: 65
+    attack_magic: -4
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: -1
+    summoning: 0
+    melee_strength: 70
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2504
+    skill_reqs: [{'skill': 0, 'level': 40}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26285
+  name: "Hill giant club"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26286
+  name: "Bryophyta's essence"
+  examine: "Ready to infuse a Battlestaff with the power of Nature."
+  tradeable: true
+  weight: 0.001
+  equipment: null
+- id: 26287
+  name: "Bryophyta's essence"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26288
+  name: "Bryophyta's staff (uncharged)"
+  examine: "It's a slightly magical stick. All natural, of course."
+  tradeable: true
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7360
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 5
+    attack_stab: 10
+    attack_slash: -1
+    attack_crush: 40
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 50
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2555
+    skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26289
+  name: "Bryophyta's staff (uncharged)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26290
+  name: "Giant key"
+  examine: "A key to the chest of Obor, the Hill Titan."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26291
+  name: "Mossy key"
+  examine: "A key to the chest of Bryophyta, the Moss Giantess."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26292
+  name: "Bryophyta's staff"
+  examine: "It's a slightly more magical stick. All natural, of course."
+  tradeable: false
+  weight: 1.5
+  equipment:
+    equip_slot: 3
+    equip_type: -1
+    appearance_id: 7361
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: 1
+    attack_speed: 5
+    attack_stab: 10
+    attack_slash: -1
+    attack_crush: 40
+    attack_magic: 15
+    attack_ranged: 0
+    defence_stab: 2
+    defence_slash: 3
+    defence_crush: 1
+    defence_magic: 15
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 50
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: 2555
+    skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26293
+  name: "Dragon metal slice"
+  examine: "A badly damaged slice of dragon metal."
+  tradeable: true
+  weight: 2.721
+  equipment: null
+- id: 26294
+  name: "Dragon metal slice"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26295
+  name: "Dragon metal lump"
+  examine: "A badly damaged lump of dragon metal."
+  tradeable: true
+  weight: 2.721
+  equipment: null
+- id: 26296
+  name: "Dragon metal lump"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
   equipment: null
