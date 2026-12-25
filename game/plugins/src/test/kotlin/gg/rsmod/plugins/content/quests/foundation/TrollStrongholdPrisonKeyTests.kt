@@ -87,6 +87,18 @@ class TrollStrongholdPrisonKeyTests {
         verify(exactly = 0) { world.spawn(any<GroundItem>()) }
     }
 
+    @Test
+    fun `both prisoners free is the end of the prison step, also for an account that was stuck on it`() {
+        TrollStronghold.setStage(player, 3)
+        attributes[TrollStronghold.EADGAR_FREED] = true
+        assertEquals(false, TrollStronghold.finishPrison(player))
+        assertEquals(3, TrollStronghold.stage(player))
+        attributes[TrollStronghold.GODRIC_FREED] = true
+        assertEquals(true, TrollStronghold.finishPrison(player))
+        assertEquals(4, TrollStronghold.stage(player))
+        assertEquals(false, TrollStronghold.finishPrison(player))
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
 
