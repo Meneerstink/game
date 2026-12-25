@@ -44467,7 +44467,7 @@
   equipment: null
 - id: 4142
   name: "Jelly"
-  examine: "&bull; Needs cream.....&bull; Wibbly.&bull; Wobbly...&bull; There's always room for jelly.&bull; Doesn't look so tough...&bull; Looks scared to see me."
+  examine: "Needs cream....."
   tradeable: false
   weight: 0.0
   equipment: null
