@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.mechanics.photo
 
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Appearance
-import gg.rsmod.game.model.Area
 import gg.rsmod.game.model.Gender
 import gg.rsmod.game.model.LegendaryLooks
 import gg.rsmod.game.model.SkinColours
@@ -129,12 +128,6 @@ object PhotoStudio {
     private val PEACEFUL_FAMILIAR = AttributeKey<Boolean>()
     /** FOTO-SCENES-2512: what the bot keeps doing (a skill or a repeated emote) until it gets another order. */
     private val WORK = AttributeKey<Work>()
-    /** FOTO-SCENES2-2512: the part this bot plays in a ready-made scene. */
-    private val PART = AttributeKey<PhotoScenes.Cast>()
-    /** A staged fight goes on: it never dies, and below a quarter it gets this many Hitpoints back (not God mode: the hits still show). */
-    private val STAGED = AttributeKey<Int>()
-    /** Strolls this far around its spot, also when the "Walk around" switch is off. */
-    private val WALKS = AttributeKey<Int>()
     private const val FIRE_TICKS = 60
     /** Side in a team fight: 0 or 1. */
     private val TEAM = AttributeKey<Int>()
@@ -150,9 +143,6 @@ object PhotoStudio {
 
     /** An animation repeated every [ticks]; [spot] = what it works at (a fishing spot that moved is looked up again). */
     internal class Work(val skill: PhotoSkills.Skill?, val animation: Int, val graphic: Int, val ticks: Int, var next: Int, val spot: PhotoSkills.Spot? = null)
-
-    /** Something that is being said, from game cycle [from]; [loop] seconds later it starts again (0 = once). */
-    internal class Speech(val lines: List<PhotoScenes.Line>, var from: Int, val loop: Int, var next: Int = 0, var round: Int = 0)
 
     internal class Scene(val director: Player) {
         val actors = mutableListOf<Client>()
@@ -176,14 +166,6 @@ object PhotoStudio {
         /** FOTO-SCENES-2512 "Freeze": everything stands still in the client; the bots' orders wait here until it is off again. */
         var frozen = false
         val waiting = mutableMapOf<Client, Pawn>()
-        /** FOTO-SCENES2-2512: the ready-made scene these bots belong to (null = his own), and whether the wardrobe keeps their gear for it. */
-        var ready: PhotoScenes.PhotoScene? = null
-        var keepGear = true
-        /** Fit = what the scene asks for, all = everybody has one, off = none. */
-        var overheads = "fit"
-        val props = mutableListOf<DynamicObject>()
-        val speeches = mutableListOf<Speech>()
-        val newLines = mutableListOf<String>()
 
         val remaining: Int get() = MAX_ACTORS - actors.size
 
@@ -316,7 +298,6 @@ object PhotoStudio {
     }
 
     internal fun setGod(actor: Player, on: Boolean) {
-        actor.attr.remove(STAGED)
         actor.hitModifier = if (on) { hit -> hit.hitmarks.forEach { it.damage = 0 } } else null
         actor.attr[FOLLOWER]?.hitModifier = actor.hitModifier
     }
@@ -414,8 +395,6 @@ object PhotoStudio {
             actor.timers[upkeepTimer] = 1
             return
         }
-        director.attr[SCENE]?.let { if (it.actors.firstOrNull() === actor) speak(it) }
-        actor.attr[STAGED]?.let { if (actor.isAlive() && actor.getCurrentLifepoints() * 4 < actor.getMaximumLifepoints()) actor.setCurrentLifepoints(it) }
         if (shouldEat(actor)) Foods.eat(actor, Food.SHARK)
         // FOTOTOOL-BOTPRAYER-1812: a chosen overhead stays on for the photo (points never run out).
         if (actor.attr[OVERHEAD] != null) {
@@ -437,8 +416,7 @@ object PhotoStudio {
     private fun crowd(actor: Client) {
         val director = ownerOf(actor) ?: return
         val scene = director.attr[SCENE] ?: return
-        val walks = actor.attr[WALKS]
-        if (!scene.autoFight && !scene.roam && !scene.teamFight && walks == null) return
+        if (!scene.autoFight && !scene.roam && !scene.teamFight) return
         if ((actor.world.currentCycle + actor.index) % 5 != 0 || !PhotoCrowd.idle(actor) || !near(director, actor)) return
         if (scene.teamFight && actor.attr[TEAM] != null) {
             if (actor.attr[HOLD] != true) nextOpponent(scene, actor)?.let { order(actor, it) }
@@ -459,9 +437,9 @@ object PhotoStudio {
                 actor.attr.remove(ORDER)
             }
         }
-        if ((scene.roam || walks != null) && actor.world.random(if (walks != null) 1 else 3) == 0) {
+        if (scene.roam && actor.world.random(3) == 0) {
             val anchor = actor.attr[ANCHOR] ?: actor.tile.also { actor.attr[ANCHOR] = it }
-            PhotoCrowd.strollTile(actor, anchor, walks ?: STROLL_RADIUS, { tile ->
+            PhotoCrowd.strollTile(actor, anchor, STROLL_RADIUS, { tile ->
                 canStand(director, tile) && sameMap(director, tile) && scene.actors.none { it !== actor && it.tile.isWithinRadius(tile, SPACING - 1) }
             })?.let { actor.walkTo(it) }
         }
@@ -556,259 +534,81 @@ object PhotoStudio {
         actor.attr[WORK] = Work(null, emote.anim, emote.gfx, length.coerceIn(3, 40), actor.world.currentCycle + 1)
     }
 
-    // ---- ready-made scenes (FOTO-SCENES-2512, FOTO-SCENES2-2512) ------------------------------------------------------------------
+    // ---- ready-made scenes (FOTO-SCENES-2512, owner 25-12 'optie 2') -----------------------------------------------------------
 
-    /** Everything of the scene leaves: bots, monsters, props, the conversation. */
-    private fun strike(scene: Scene) {
-        scene.ready = null
-        scene.speeches.clear()
-        clearMonsters(scene)
-        scene.props.forEach { it.world(scene).remove(it) }
-        scene.props.clear()
-        scene.actors.toList().forEach { remove(scene, it) }
-    }
-
-    private fun DynamicObject.world(scene: Scene) = scene.director.world
-
-    /** "scene <key> go|here [npc]": the old cast leaves; with [go] the director travels there first. [choice] = the monster he picked. */
-    private fun readyScene(player: Player, scene: Scene, wanted: PhotoScenes.PhotoScene, go: Boolean, choice: Int?) {
+    /** "scene <key> [go]": the old cast leaves; with [go] the director travels there first. */
+    private fun readyScene(player: Player, scene: Scene, wanted: PhotoScenes.PhotoScene, go: Boolean) {
         scene.autoFight = false
         scene.roam = false
         scene.teamFight = false
         scene.placing = null
         scene.targeting = null
         scene.placeQueue.clear()
-        strike(scene)
-        val (dx, dz) = wanted.me
+        clearMonsters(scene)
+        scene.actors.toList().forEach { remove(scene, it) }
         if (!go) {
-            cast(player, scene, wanted, player.tile.transform(-dx, -dz, 0), choice)
+            cast(player, scene, wanted)
             return
         }
         player.closeModalInterface()
-        val place = wanted.at?.transform(dx, dz, 0)
-        if (place != null) player.teleportTo(if (openTile(player, place)) place else Landing.pick(player.world.collision, Area(place.x - 2, place.z - 2, place.x + 2, place.z + 2), place.height))
-        else if (!PhotoBosses.teleport(player, wanted.boss ?: return)) { player.message("That boss room could not be opened."); return }
+        player.teleportTo(Landing.pick(player.world.collision, wanted.area, wanted.level))
+        player.message("Photo Studio: ${wanted.label}.")
         player.world.queue {
-            wait(if (place != null) 2 else 4)
+            wait(2)
             // He may have logged out, or pressed another scene, in the meantime.
-            if (player.attr[SCENE] === scene && scene.actors.isEmpty() && scene.ready == null) {
-                cast(player, scene, wanted, wanted.at ?: player.tile.transform(-dx, -dz, 0), choice)
-            }
+            if (player.attr[SCENE] === scene && scene.actors.isEmpty()) cast(player, scene, wanted)
         }
     }
 
-    private fun cast(player: Player, scene: Scene, wanted: PhotoScenes.PhotoScene, middle: Tile, choice: Int?) {
-        scene.ready = wanted
-        val actors = spawn(player, scene, wanted.cast.size, dress = false)
-        actors.zip(wanted.cast).forEachIndexed { i, (actor, part) ->
-            actor.attr[PART] = part
-            costume(player, actor, part)
-            stand(player, scene, actor, middle.transform(part.dx, part.dz, 0))
-            if (i == 0) player.faceTile(middle)
+    private fun cast(player: Player, scene: Scene, wanted: PhotoScenes.PhotoScene) {
+        val actors = spawn(player, scene, wanted.bots, wanted.tier, wanted.budget, spread = true)
+        if (actors.isEmpty()) return
+        val fight = wanted.action == PhotoScenes.Action.TEAMS || wanted.action == PhotoScenes.Action.BOSS
+        actors.forEach { actor ->
+            if (!fight) setOverhead(actor, -1, -1)
+            dress(actor, wanted)
         }
-        if (scene.keepGear) PhotoWardrobe.restore(player, wanted.key, actors, slots)
-        wanted.props.forEach { p -> DynamicObject(p.loc, p.type, p.rot, middle.transform(p.dx, p.dz, 0)).let { player.world.spawn(it); scene.props += it } }
-        wanted.extras.forEach { extra(player, scene, it, middle, choice ?: wanted.choices.firstOrNull()?.first) }
-        actors.forEach { overheadFor(scene, it) }
-        PhotoDirector.sendLook(player, wanted, middle)
-        PhotoDirector.sendTalk(player, wanted)
-        wanted.drops.forEach { ClientHud.send(player, "photodrop|${middle.x + it.dx}|${middle.z + it.dz}|${it.amount}|${it.item}") }
-        player.world.queue {
-            wait(2)
-            if (scene.ready !== wanted) return@queue
-            actors.filter { it in scene.actors }.forEach { act(player, scene, it, middle, wanted) }
-            startTalk(player, scene, wanted)
-            pushRoster(scene)
+        when (wanted.action) {
+            PhotoScenes.Action.SKILL -> {
+                val placed = work(player, scene, actors, wanted.skill!!)
+                if (placed == 0) player.message("There is no ${wanted.skill.looksFor} close to you with room next to it.")
+                // Who found no place would only stand in the way.
+                actors.drop(placed).forEach { remove(scene, it) }
+            }
+            PhotoScenes.Action.TEAMS -> {
+                actors.forEachIndexed { i, actor ->
+                    setSkull(actor, "red")
+                    // Every fourth bot (on both sides) freezes the others, for the ice on the photo.
+                    if (i / 2 % 4 == 0) setSpell(actor, "ICE_BARRAGE")
+                }
+                teamFight(player, scene)
+            }
+            PhotoScenes.Action.EMOTE -> {
+                formation(player, scene, wanted.formation)
+                emoteOf(wanted.emote)?.let { emote -> actors.forEach { repeatEmote(it, emote) } }
+            }
+            PhotoScenes.Action.STROLL -> scene.roam = true
+            PhotoScenes.Action.BOSS -> {
+                val boss = player.world.npcs.entries.filterNotNull()
+                    .filter { it.isSpawned() && it.isAlive() && it.owner == null && it.def.isAttackable() && near(player, it) }.maxByOrNull { it.combatDef.lifepoints }
+                if (boss == null) player.message("There is no boss close to you now: it may still have to come back.")
+                else actors.forEach { order(it, boss) }
+            }
         }
         pushRoster(scene)
-        player.message("Photo Studio: ${wanted.label}, ${actors.size} photo bot(s).")
     }
 
-    /** Levels, clothes, look, skull and follower of [part]: `kit=max:high:melee`, then `wear=` over it. */
-    private fun costume(player: Player, actor: Client, part: PhotoScenes.Cast) {
-        val kit = part["kit"]?.split(':')
-        val tier = PhotoCrowd.pickTier(kit?.getOrNull(0))
-        val budget = PhotoCrowd.pickBudget(kit?.getOrNull(1))
-        randomLook(actor)
-        if (part["look"] != null) setGender(actor, part["look"] == "female")
-        part["skin"]?.toIntOrNull()?.let { setSkin(actor, it) }
-        part["name"]?.let { rename(player, actor, it, quiet = true) }
-        setTierLevels(actor, tier, budget.key)
-        val style = kit?.getOrNull(2)
-        val kits = PhotoCrowd.KITS.getValue(tier).getValue(budget)
-        PhotoCrowd.wear(actor, kits.filter { style == null || it.style == style }.ifEmpty { kits }.random())
-        if (part["kit"] == "none") slots.forEach { actor.equipment[it.id] = null }
-        part["bare"]?.split(',')?.forEach { name -> slots.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }?.let { actor.equipment[it.id] = null } }
-        if (part["do"]?.startsWith("skill") == true) bareHands(actor)
-        val defs = actor.world.definitions
-        part["wear"]?.let { PhotoDirector.gear(defs, PhotoScenes.book(), it) }?.forEach { id ->
-            val def = defs.getNullable(ItemDef::class.java, id) ?: return@forEach
-            if (def.equipSlot < 0) return@forEach
-            actor.equipment[def.equipSlot] = Item(id, if (def.equipSlot == EquipmentType.AMMO.id) 1000 else 1)
-            if (def.equipSlot == EquipmentType.WEAPON.id && def.equipType == 5) actor.equipment[EquipmentType.SHIELD.id] = null
+    /** The clothes of the scene over the bot's own kit; a skiller holds nothing (its tool is part of the animation). */
+    private fun dress(actor: Client, wanted: PhotoScenes.PhotoScene) {
+        if (wanted.action == PhotoScenes.Action.SKILL) {
+            actor.equipment[EquipmentType.WEAPON.id] = null
+            actor.equipment[EquipmentType.SHIELD.id] = null
+        }
+        wanted.outfit.forEach { id ->
+            val slot = actor.world.definitions.getNullable(ItemDef::class.java, id)?.equipSlot ?: -1
+            if (slot >= 0) actor.equipment[slot] = Item(id)
         }
         refreshGear(actor)
-        setSkull(actor, part["skull"] ?: "off")
-        setKeys(actor, part["keys"]?.toIntOrNull() ?: 0)
-        part["pet"]?.toIntOrNull()?.let { setFollower(actor, it) }
-        part["spell"]?.let { setSpell(actor, it) }
-        if (part["spec"] == "yes") actor.attr[SPEC_ALWAYS] = true
-    }
-
-    /** A skiller holds nothing: its tool is part of the animation. */
-    private fun bareHands(actor: Client) {
-        actor.equipment[EquipmentType.WEAPON.id] = null
-        actor.equipment[EquipmentType.SHIELD.id] = null
-    }
-
-    private fun openTile(player: Player, tile: Tile): Boolean = canStand(player, tile) && sameMap(player, tile)
-
-    /** On exactly that tile, or the nearest one with room (two empty tiles between the bots when that fits). */
-    private fun stand(player: Player, scene: Scene, actor: Client, want: Tile) {
-        val others = scene.actors.filter { it !== actor && it.attr[PART] != null && it.attr[ANCHOR] != player.tile }.mapNotNull { it.attr[ANCHOR] }
-        val tile = if (openTile(player, want) && want !in others) want else {
-            val near = (-5..5).flatMap { x -> (-5..5).map { z -> want.transform(x, z, 0) } }.filter { openTile(player, it) && it != player.tile }
-                .sortedBy { (it.x - want.x) * (it.x - want.x) + (it.z - want.z) * (it.z - want.z) }
-            (SPACING downTo 1).firstNotNullOfOrNull { gap -> near.firstOrNull { free(it, others, gap) } } ?: player.tile
-        }
-        if (tile != want) println("[photo] ${scene.ready?.key}: no room on ${want.x},${want.z}, stands on ${tile.x},${tile.z}")
-        actor.teleportTo(tile)
-        actor.attr[ANCHOR] = tile
-    }
-
-    /** Where [text] points: "#2" = bot 2, "cam" = the first camera, "m" = the monster, "3 -1" = tiles from the middle. */
-    private fun pointOf(scene: Scene, middle: Tile, wanted: PhotoScenes.PhotoScene, text: String): Tile? = when {
-        text.startsWith("#") -> botArg(scene, text)?.tile
-        text == "cam" -> wanted.shots.firstOrNull()?.let { middle.transform(Math.round(it.x).toInt(), Math.round(it.z).toInt(), 0) }
-        text.startsWith("m") -> monsterArg(scene, text)?.let { it.tile.transform(it.getSize() / 2, it.getSize() / 2, 0) }
-        else -> text.trim().split(' ').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 }?.let { middle.transform(it[0], it[1], 0) }
-    }
-
-    /** "m" or "m2": the scene's own monster; without one the strongest that lives here. */
-    private fun monsterArg(scene: Scene, text: String): Npc? =
-        scene.monsters.getOrNull((text.drop(1).toIntOrNull() ?: 1) - 1) ?: scene.director.world.npcs.entries.filterNotNull()
-            .filter { it.isSpawned() && it.isAlive() && it.owner == null && it.def.isAttackable() && near(scene.director, it) }.maxByOrNull { it.combatDef.lifepoints }
-
-    /** The bot starts its part: `do=` fight / skill / emote / act / anim / walk. */
-    private fun act(player: Player, scene: Scene, actor: Client, middle: Tile, wanted: PhotoScenes.PhotoScene) {
-        val part = actor.attr[PART] ?: return
-        actor.attr.remove(PAUSED)
-        pointOf(scene, middle, wanted, part["face"] ?: "cam")?.let { if (it != actor.tile) actor.faceTile(it) }
-        part["hp"]?.toIntOrNull()?.let { actor.setCurrentLifepoints(maxOf(1, actor.getMaximumLifepoints() * it.coerceIn(1, 100) / 100)) }
-        val order = part["do"]?.split(' ') ?: return
-        val now = player.world.currentCycle
-        when (order[0]) {
-            "fight" -> {
-                staged(actor)
-                val target: Pawn? = order.getOrNull(1)?.let { if (it.startsWith("#")) botArg(scene, it) else monsterArg(scene, it) }
-                if (target != null) order(actor, target)
-            }
-            "skill" -> PhotoSkills.skill(order.getOrNull(1))?.let { skill ->
-                if (!skill.needsSpot) { work(player, scene, listOf(actor), skill); return }
-                val want = actor.attr[ANCHOR] ?: actor.tile
-                val open = (-6..6).flatMap { x -> (-6..6).map { z -> want.transform(x, z, 0) } }.filter { openTile(player, it) }.toSet()
-                val others = scene.actors.filter { it !== actor }
-                val busy = others.mapNotNull { it.attr[WORK]?.spot?.tile }.groupingBy { it }.eachCount()
-                val place = PhotoSkills.place(PhotoSkills.spots(player.world, want, 7, skill), open, others.map { it.tile } + player.tile, busy, want, SPACING)
-                if (place != null) startWork(actor, skill, place) else println("[photo] ${wanted.key}: no ${skill.looksFor} near ${want.x},${want.z}")
-            }
-            "emote" -> emoteOf(order.getOrNull(1))?.let { repeatEmote(actor, it) }
-            "act" -> PhotoDirector.ACTS[order.getOrNull(1)]?.let { (anim, ticks) -> actor.attr[WORK] = Work(null, anim, -1, ticks, now + player.world.random(3)) }
-            "anim" -> actor.attr[WORK] = Work(null, order[1].toInt(), order.getOrNull(3)?.toIntOrNull() ?: -1, order.getOrNull(2)?.toIntOrNull() ?: 6, now + 1)
-            "walk" -> actor.attr[WALKS] = order.getOrNull(1)?.toIntOrNull() ?: STROLL_RADIUS
-        }
-    }
-
-    /** In a staged fight every hit shows, but nobody falls and nobody stops to eat. */
-    private fun staged(actor: Client) {
-        actor.attr[STAGED] = maxOf(actor.getCurrentLifepoints(), actor.getMaximumLifepoints() / 2)
-        actor.attr[EAT_BELOW] = 0
-        actor.hitModifier = { hit ->
-            var left = actor.getCurrentLifepoints() - 1
-            hit.hitmarks.forEach { mark -> mark.damage = minOf(mark.damage, maxOf(0, left)); left -= mark.damage }
-        }
-    }
-
-    /** A monster or person of the scene: `attack=2` fights bot 2, `anim=<id> <ticks>` keeps doing that, `face=` as with a bot. */
-    private fun extra(player: Player, scene: Scene, wanted: PhotoScenes.Extra, middle: Tile, choice: Int?) {
-        val id = if (wanted.npc >= 0) wanted.npc else choice ?: return
-        if (player.world.definitions.getNullable(NpcDef::class.java, id) == null || scene.monsters.size >= MAX_MONSTERS) return
-        val npc = Npc(id, middle.transform(wanted.dx, wanted.dz, 0), player.world)
-        npc.respawnOverride = false
-        npc.walkRadius = 0
-        npc.attr[PHOTO_MONSTER] = player
-        player.world.spawn(npc)
-        scene.monsters += npc
-        val ready = scene.ready
-        player.world.queue {
-            wait(2)
-            if (ready == null || scene.ready !== ready) return@queue
-            pointOf(scene, middle, ready, wanted.settings["face"] ?: "cam")?.let { if (!npc.tile.sameAs(it.x, it.z)) npc.faceTile(it) }
-            wanted.settings["attack"]?.let { botArg(scene, "#$it") }?.let { npc.attack(it) }
-            val anim = wanted.settings["anim"]?.split(' ')?.mapNotNull { it.toIntOrNull() } ?: return@queue
-            while (anim.isNotEmpty() && scene.ready === ready && npc in scene.monsters) {
-                if (!scene.frozen) npc.animate(anim[0])
-                wait(maxOf(1, anim.getOrElse(1) { 5 }))
-            }
-        }
-    }
-
-    private val PRAYERS = listOf(listOf("melee", "range", "mage", "smite", "retribution"), listOf("deflectmelee", "deflectrange", "deflectmage", "soulsplit", "wrath"),
-        listOf("dampenmelee", "dampenrange", "dampenmage", "purge", "ruinwrath"))
-
-    /** The overhead of this bot under the owner's choice (fits the scene / everybody / nobody). */
-    private fun overheadFor(scene: Scene, actor: Client) {
-        val wish = actor.attr[PART]?.get("pray")
-        val pick = when (scene.overheads) {
-            "off" -> null
-            "all" -> wish ?: PRAYERS[scene.actors.indexOf(actor).mod(2)][scene.actors.indexOf(actor).mod(4)]
-            else -> wish
-        }
-        val book = PRAYERS.indexOfFirst { pick in it }
-        if (book < 0) setOverhead(actor, -1, -1) else setOverhead(actor, book, PRAYERS[book].indexOf(pick))
-    }
-
-    // ---- conversations -------------------------------------------------------------------------------------------------------
-
-    private fun startTalk(player: Player, scene: Scene, wanted: PhotoScenes.PhotoScene) {
-        scene.speeches.clear()
-        val lines = PhotoDirector.talk(player, wanted)
-        if (lines.isEmpty()) return
-        val loop = maxOf(wanted.loop, lines.last().second.toInt() + 6)
-        scene.speeches += Speech(lines, player.world.currentCycle, loop)
-    }
-
-    /** Every tick: who has something to say says it above his head; lines of bot 0 are messages in the director's own chat box, once. */
-    private fun speak(scene: Scene) {
-        val now = scene.director.world.currentCycle
-        scene.speeches.toList().forEach { speech ->
-            val second = (now - speech.from) * 0.6
-            while (speech.next < speech.lines.size && speech.lines[speech.next].second <= second) {
-                val line = speech.lines[speech.next++]
-                if (line.bot > 0) scene.actors.getOrNull(line.bot - 1)?.takeIf { it.isAlive() }?.forceChat(line.text)
-                else if (speech.round == 0) scene.director.message(line.text)
-            }
-            if (speech.next < speech.lines.size) return@forEach
-            if (speech.loop <= 0) scene.speeches.remove(speech)
-            else if (second >= speech.loop) { speech.from = now; speech.next = 0; speech.round++ }
-        }
-    }
-
-    /** From the panel: "talk clear", "talk add 2 Hello there", "talk done" (kept for this scene), "talk own" (the lines that come with it). */
-    private fun talk(player: Player, scene: Scene, args: List<String>) {
-        val wanted = scene.ready
-        when (args.getOrNull(0)) {
-            "clear" -> scene.newLines.clear()
-            "add" -> if (scene.newLines.size < 60) scene.newLines += args.drop(1).joinToString(" ")
-            "done", "own" -> {
-                if (wanted == null) { player.message("Set up a ready-made scene first."); return }
-                PhotoDirector.keepLines(player, wanted.key, if (args[0] == "own") emptyList() else scene.newLines.toList())
-                scene.newLines.clear()
-                startTalk(player, scene, wanted)
-                PhotoDirector.sendTalk(player, wanted)
-                player.message("The photo bots start this conversation now.")
-            }
-        }
     }
 
     /** "freeze on|off": the client holds the picture still; here the bots hold their orders, so nobody dies or walks off meanwhile. */
@@ -1033,7 +833,8 @@ object PhotoStudio {
     fun logout(player: Player) {
         val scene = player.attr[SCENE] ?: return
         player.attr.remove(SCENE)
-        strike(scene)
+        clearMonsters(scene)
+        scene.actors.toList().forEach { remove(scene, it) }
     }
 
     fun open(player: Player) {
@@ -1124,21 +925,7 @@ object PhotoStudio {
             "teams" -> { teamFight(player, scene); pushRoster(scene) }
             // FOTO-SCENES-2512 (owner 25-12 'optie 1 optie 2 en optie 3'): skilling bots, ready-made scenes, everything frozen.
             "skillall" -> { skillOrder(player, scene, scene.actors.toList(), args.getOrNull(1)); pushRoster(scene) }
-            // FOTO-SCENES2-2512: "scene <key> go|here [npc]", the conversation, overheads and a forced drop with its chat messages.
-            "scene" -> PhotoScenes.scene(args.getOrNull(1))?.let { readyScene(player, scene, it, args.getOrNull(2) == "go", args.getOrNull(3)?.toIntOrNull()) }
-            "talk" -> talk(player, scene, args.drop(1))
-            "overheads" -> {
-                scene.overheads = args.getOrNull(1)?.takeIf { it in listOf("fit", "all", "off") } ?: "fit"
-                scene.actors.forEach { overheadFor(scene, it) }
-                pushRoster(scene)
-            }
-            "dropsay" -> {
-                val item = args.drop(3).joinToString(" ").trim().take(50)
-                if (item.isEmpty()) return
-                val lines = PhotoDirector.dropMessages(player, scene.actors, item, args.getOrNull(1)?.toIntOrNull() ?: 1, args.getOrNull(2) == "1")
-                scene.speeches += Speech(lines, player.world.currentCycle, 0)
-                if (scene.actors.isEmpty()) speak(scene)
-            }
+            "scene" -> PhotoScenes.scene(args.getOrNull(1))?.let { readyScene(player, scene, it, args.getOrNull(2) == "go") }
             "freeze" -> freeze(scene, args.getOrNull(1) == "on")
             "monster" -> when (args.getOrNull(1)) {
                 "clear" -> { clearMonsters(scene); player.message("The photo monsters are gone."); pushRoster(scene) }
@@ -1181,27 +968,8 @@ object PhotoStudio {
                 player.message("All photo bots stopped (auto attack and walking off).")
                 pushRoster(scene)
             }
-            "wardrobe" -> { PhotoWardrobe.send(player, slots); pushRoster(scene) }
-            "wear" -> {
-                val slot = slots.getOrNull(args.getOrNull(2)?.toIntOrNull() ?: -1) ?: return
-                val id = args.getOrNull(3)?.toIntOrNull() ?: return
-                dressed(player, scene, botList(scene, args.getOrNull(1))) { if (id < 0) { it.equipment[slot.id] = null; refreshGear(it) } else equip(player, it, slot, id) }
-            }
-            "wearall" -> {
-                val ids = args.getOrNull(1)?.split(',')?.map { it.toIntOrNull() ?: -1 } ?: return
-                dressed(player, scene, botList(scene, args.getOrNull(2))) { PhotoWardrobe.wearAll(it, slots, ids) }
-            }
-            "wearmine" -> {
-                val mine = slots.map { player.equipment[it.id]?.id ?: -1 }
-                dressed(player, scene, botList(scene, args.getOrNull(1))) { PhotoWardrobe.wearAll(it, slots, mine) }
-            }
-            "mixup" -> dressed(player, scene, botList(scene, args.getOrNull(1))) { mixUp(scene, it) }
-            "keepgear" -> {
-                scene.keepGear = args.getOrNull(1) != "off"
-                scene.ready?.let { if (scene.keepGear) PhotoWardrobe.keep(player, it.key, scene.actors, slots) else PhotoWardrobe.forget(player, it.key) }
-            }
-            "clear" -> { scene.teamFight = false; strike(scene) }
-            "roster" -> { PhotoDirector.sendScenes(player); pushSpells(player); pushRoster(scene); pushSlots(player) }
+            "clear" -> { scene.teamFight = false; scene.actors.toList().forEach { remove(scene, it) } }
+            "roster" -> { pushSpells(player); pushRoster(scene); pushSlots(player) }
             "deaths" -> {
                 scene.despawnOnDeath = args.getOrNull(1) != "off"
                 player.message(if (scene.despawnOnDeath) "A photo bot that dies now leaves the scene." else "A photo bot that dies now stands up again.")
@@ -1359,26 +1127,6 @@ object PhotoStudio {
         return scene.actors.firstOrNull { it.index == index }
     }
 
-    /** "3,5,8" from the wardrobe: the bots of this scene with those world indexes. */
-    private fun botList(scene: Scene, arg: String?): List<Client> = arg.orEmpty().split(',').mapNotNull { botArg(scene, it.trim()) }.distinct()
-
-    /** Every change from the wardrobe ends here: the roster shows it, and a ready-made scene remembers it. */
-    private fun dressed(player: Player, scene: Scene, actors: List<Client>, change: (Client) -> Unit) {
-        if (actors.isEmpty()) return
-        actors.forEach(change)
-        val ready = scene.ready
-        if (ready != null && scene.keepGear) PhotoWardrobe.keep(player, ready.key, scene.actors, slots)
-        pushRoster(scene)
-    }
-
-    /** Other gear of the same kind: the scene's own clothes when it has them, else another kit of the bot's tier. */
-    private fun mixUp(scene: Scene, actor: Client) {
-        val tier = actor.attr[TIER]?.split(':')
-        PhotoCrowd.wear(actor, PhotoCrowd.kitFor(PhotoCrowd.pickTier(tier?.getOrNull(0)), PhotoCrowd.pickBudget(tier?.getOrNull(1))))
-        if (actor.attr[PART]?.get("do")?.startsWith("skill") == true) bareHands(actor)
-        refreshGear(actor)
-    }
-
     /** Preset titles in panel order (`hud photo bot <i> preset <n>`). */
     fun presetTitles(): List<String> = GearPresets.ALL.filter { it.worn.isNotEmpty() }.map { it.title.substringBefore(" (") }
 
@@ -1507,7 +1255,6 @@ object PhotoStudio {
         val fits = if (dress) minOf(pick, positions.size) else pick
         if (fits < pick) player.message("Only $fits more photo bot(s) fit here with 2 empty tiles between them: go to a more open place for the rest.")
         val used = player.world.players.entries.filterNotNull().map { it.username.lowercase() }.toMutableSet()
-        val names = names.shuffled()
         repeat(fits) { offset ->
             val index = scene.actors.size
             if (scene.remaining <= 0) return made
@@ -1720,7 +1467,7 @@ object PhotoStudio {
         refreshGear(actor)
     }
 
-    internal fun refreshGear(actor: Client) {
+    private fun refreshGear(actor: Client) {
         actor.refreshBonuses()
         actor.addBlock(UpdateBlockType.APPEARANCE)
         Autocast.onWeaponChanged(actor)
@@ -1828,13 +1575,12 @@ object PhotoStudio {
             val follower = a.attr[FOLLOWER]?.takeIf { a.world.npcs.contains(it) }?.let { clean(it.def.name, 26) } ?: ""
             ClientHud.send(scene.director,
                 "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:" +
-                    "${a.attr[EAT_BELOW] ?: 0}:$weapon:${if (a.hitModifier != null && a.attr[STAGED] == null) 1 else 0}:${a.attr[SKULL] ?: "off"}:" +
+                    "${a.attr[EAT_BELOW] ?: 0}:$weapon:${if (a.hitModifier != null) 1 else 0}:${a.attr[SKULL] ?: "off"}:" +
                     "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower:${tierLabel(a)}:${a.combatLevel}:${a.attr[OVERHEAD] ?: -1}:" +
                     "${a.appearance.colors.getOrElse(SKIN) { 0 }}:${legendaryOf(a)}:${if (a.appearance.gender == Gender.FEMALE) 1 else 0}:" +
                     clean(RiskSkull.iconFor(a).name.lowercase(), 30) +
                     // FOTOTOOL4-2512: spell, always special, familiar (0 = none that fights, 1 = fights, 2 = only walks along).
                     ":${a.attr[SPELL]?.name ?: ""}:${if (a.attr[SPEC_ALWAYS] == true) 1 else 0}:${familiarState(a)}:${a.attr[WORK]?.skill?.key ?: ""}")
-            ClientHud.send(scene.director, "photowear|${a.index}:${PhotoWardrobe.gearLine(a, slots)}")
             slots.forEachIndexed { i, slot ->
                 a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
             }
@@ -2123,7 +1869,7 @@ object PhotoStudio {
         val levels = COMBAT_SKILLS.joinToString(".") { a.skills.getMaxLevel(it).toString() }
         return listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
             a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
-            if (a.hitModifier != null && a.attr[STAGED] == null) 1 else 0, a.attr[TIER] ?: "-", look, a.username.replace(Regex("[|]"), ""), levels,
+            if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-", look, a.username.replace(Regex("[|]"), ""), levels,
             a.attr[SPELL]?.name ?: "-", if (a.attr[SPEC_ALWAYS] == true) 1 else 0, if (a.attr[PEACEFUL_FAMILIAR] == true) 0 else 1).joinToString("|")
     }
 
