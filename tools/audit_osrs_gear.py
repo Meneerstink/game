@@ -18,7 +18,13 @@ SLOTS = {
     )
     if name is not None
 }
-SKILLS = dict(zip(("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic"), range(7)))
+# Skills.kt uses the same index for Constitution and OSRS Hitpoints, and for Runecrafting and Runecraft.
+SKILLS = {name: index for index, name in enumerate((
+    "attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic", "cooking",
+    "woodcutting", "fletching", "fishing", "firemaking", "crafting", "smithing", "mining",
+    "herblore", "agility", "thieving", "slayer", "farming", "runecraft", "hunter", "construction",
+))}
+SKILLS["runecrafting"] = SKILLS["runecraft"]
 STYLES = ("stab", "slash", "crush", "magic", "ranged")
 BONUSES = {"melee_strength": "str", "ranged_strength": "ranged_str", "magic_damage": "magic_str", "prayer": "prayer"}
 HISTORICAL_EFFECTS = (
@@ -40,7 +46,13 @@ HISTORICAL_EFFECTS = (
     ("Serpentine helm", "Serpentine helm", "Tanzanite helm", "Magma helm"),
 )
 SKIPPED = ("ivandis flail", "rod of ivandis", "purging staff", "ava's alerter")
-OWNER_CHOICES = ("thunder khopesh", "dogsword")
+OWNER_CHOICES = ("thunder khopesh", "dogsword", "the dogsword")
+OPEN_STATIC_REVIEWS = {
+    1033: "Owner choice pending: same ID as Zamorak monk bottom; local bonuses are twice the Wiki values.",
+    1035: "Owner choice pending: same ID as Zamorak monk top; local bonuses are twice the Wiki values.",
+    4159: "Owner choice pending: second local Leaf-bladed spear. The directly matched 4158 is two-handed.",
+    23792: "Conflicting Wiki evidence: the ornament page lists 7 stab, but says the kit is cosmetic; the base page lists 10.",
+}
 SET_PREFIXES = (
     "Ahrim", "Dharok", "Guthan", "Karil", "Torag", "Verac", "Blood moon", "Blue moon",
     "Justiciar", "Inquisitor", "Crystal", "Masori", "Torva", "Virtus", "Ancestral",
@@ -54,14 +66,19 @@ def normalize(name):
 
 def family(name):
     normalized = normalize(name)
+    base = re.sub(r"(?:\s+(?:\([^()]+\)|[0-9]+))+$", "", normalized)
     for label, *prefixes in HISTORICAL_EFFECTS:
         if any(normalized == normalize(prefix) or normalized.startswith(normalize(prefix) + " (")
                or (label == "Eclipse" and normalized.startswith("eclipse moon ")) for prefix in prefixes):
             return label, "see earlier family evidence"
-    if normalized.split(" (", 1)[0] in SKIPPED:
-        return name, "owner exclusion"
-    if normalized.split(" (", 1)[0] in OWNER_CHOICES:
+    if base in SKIPPED:
+        return base, "owner exclusion"
+    if base in OWNER_CHOICES:
         return name, "owner PvP balance"
+    if normalized == "staff of balance":
+        return "Staff of balance", "runtime scenario"
+    if base in ("dragon spear", "zamorakian spear", "zamorakian hasta"):
+        return name[:len(base)], "partial Shove review"
     for label in SET_PREFIXES:
         if normalized.startswith((normalize(label) + "'s ", normalize(label) + " ")):
             return label, "open"
@@ -97,6 +114,19 @@ def requirements(local, reference):
     return "match" if actual == wanted else f"{actual}->{wanted}"
 
 
+def static_review(item_id, name, stats, effects):
+    if stats in ("match", "source missing"):
+        return stats
+    if effects == "owner exclusion":
+        return "Owner exclusion."
+    normalized = normalize(name)
+    if "equip_slot 3->13" in stats and ("javelin" in normalized or "jav'n" in normalized):
+        return "GEAR-DIFF-REST-1812: legacy thrown javelin; keep the original behaviour."
+    if normalized.startswith(("dragonhide body", "dragonhide chaps")):
+        return "Source identity pending: local names omit the colour; verify the exact trim and tier."
+    return OPEN_STATIC_REVIEWS.get(item_id, "Open: confirm source values and local equipment behaviour.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("C:/RSPS"))
@@ -129,8 +159,7 @@ def main():
     if args.prior_inventory:
         with args.prior_inventory.open(encoding="utf-8-sig", newline="") as file:
             for row in csv.DictReader(file, delimiter="\t"):
-                if row["identity"] == "SOURCED" and row["osrs_id"]:
-                    prior[int(row["local_id"])][(normalize(row["name"]), row["slot_id"])] = int(row["osrs_id"])
+                prior[int(row["local_id"])][(normalize(row["name"]), row["slot_id"])] = row
     items = yaml.load(args.items.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     counts = Counter()
     families = defaultdict(Counter)
@@ -138,7 +167,8 @@ def main():
     with (args.output / "items.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
         writer.writerow(("local_id", "name", "family", "slot", "osrs_id", "identity", "candidates", "dps_id",
-                         "stats_slot_speed_handedness", "requirements_osrsreboxed", "effect_evidence",
+                         "stats_slot_speed_handedness", "static_review", "requirements_osrsreboxed", "effect_evidence",
+                         "prior_wearability", "prior_variant", "prior_test_coverage",
                          "prior_bonus_speed_review"))
         for item in items:
             equipment = item.get("equipment")
@@ -146,13 +176,12 @@ def main():
                 continue
             item_id, name = item["id"], item["name"] or ""
             candidates = by_name[normalize(name)]
+            historical = prior.get(item_id, {}).get((normalize(name), str(equipment["equip_slot"])), {})
             osrs_id, identity = mapped.get(item_id, (None, "unresolved"))
             if osrs_id is None and item_id in candidates:
                 osrs_id, identity = item_id, "same id and name"
-            if osrs_id is None:
-                prior_id = prior[item_id].get((normalize(name), str(equipment["equip_slot"])))
-                if prior_id is not None:
-                    osrs_id, identity = prior_id, "previous sourced inventory"
+            if osrs_id is None and historical.get("identity") == "SOURCED" and historical["osrs_id"]:
+                osrs_id, identity = int(historical["osrs_id"]), "previous sourced inventory"
             if osrs_id is None and candidates:
                 identity = "name candidates"
             reference = by_id.get(osrs_id) or by_id.get(canonical.get(osrs_id))
@@ -162,6 +191,8 @@ def main():
             if reference:
                 stats = "; ".join(compare(equipment, reference)) or "match"
                 reqs = requirements(equipment, reboxed.get(str(osrs_id)))
+            if effects == "open" and historical.get("test_coverage") == "WITH_EVIDENCE":
+                effects = "see earlier per-item evidence"
             counts[identity] += 1
             families[label]["items"] += 1
             families[label]["stats match" if stats == "match" else "stats open"] += 1
@@ -169,12 +200,15 @@ def main():
             families[label][effects] += 1
             writer.writerow((item_id, name, label, equipment["equip_slot"], osrs_id, identity,
                              ",".join(map(str, candidates)), reference["id"] if reference else "",
-                             stats, reqs, effects,
+                             stats, static_review(item_id, name, stats, effects), reqs, effects,
+                             historical.get("wearability", ""), historical.get("variant", ""),
+                             historical.get("test_coverage", ""),
                              "2026-12-25" if 26026 <= item_id <= 26410 else ""))
     with (args.output / "families.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
         columns = ("items", "stats match", "stats open", "reqs match", "reqs open",
-                   "see earlier family evidence", "owner exclusion", "owner PvP balance", "open")
+                   "see earlier family evidence", "see earlier per-item evidence", "owner exclusion",
+                   "owner PvP balance", "runtime scenario", "partial Shove review", "open")
         writer.writerow(("family", *columns))
         for label, results in sorted(families.items(), key=lambda row: normalize(row[0])):
             writer.writerow((label, *(results[column] for column in columns)))
