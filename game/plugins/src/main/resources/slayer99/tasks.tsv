@@ -256,3 +256,13 @@ KONAR	TUROTH	120	170	3		55	60			complete	and		Konar_quo_Maten_Slayer_assignments
 KONAR	VAMPYRES	100	160	4	200-250	1	0			complete	and	Actual Vampyre Slayer	Konar_quo_Maten_Slayer_assignments
 KONAR	WATERFIENDS	120	170	2		1	75			complete	and		Konar_quo_Maten_Slayer_assignments
 KONAR	WYRMS	125	190	10	200-250	62	1			complete	and		Konar_quo_Maten_Slayer_assignments
+MAZCHNA	WALL_BEASTS	10	20	7		35	30	DEFENCE=5		complete	and		Mazchna_Slayer_assignments
+VANNAKA	TERROR_DOGS	20	45	6		40	60		Haunted Mine	complete	and		Vannaka
+CHAELDAR	MUTATED_ZYGOMITES	8	15	7		57	60		Lost City	complete	and		Chaeldar
+CHAELDAR	WARPED_CREATURES	70	130	6		56	1		The Path of Glouphrie	complete	and	Warped Reality	Chaeldar
+NIEVE	MUTATED_ZYGOMITES	10	25	2		57	60		Lost City	complete	and		Nieve_Slayer_assignments
+NIEVE	WARPED_CREATURES	120	185	6		56	1		The Path of Glouphrie	complete	and	Warped Reality	Nieve_Slayer_assignments
+DURADEL	WARPED_CREATURES	130	200	8		56	1		The Path of Glouphrie	complete	and	Warped Reality	Duradel_Slayer_assignments
+KONAR	MUTATED_ZYGOMITES	10	25	2		57	60		Lost City	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	WARPED_CREATURES	110	170	4		56	1		The Path of Glouphrie	complete	and	Warped Reality	Konar_quo_Maten_Slayer_assignments
+DURADEL	MUTATED_ZYGOMITES	20	30	2		57	60		Lost City	complete	and		Duradel_Slayer_assignments

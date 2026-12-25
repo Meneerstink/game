@@ -53,11 +53,12 @@ shortcut(2700, "Walk-through") {
 // 2009scape content/region/morytania/quest/... LairOfTarnListeners.kt "Enter":
 //  - 20871 "Door to Tarn's lair. Needs 40 slayer": hasLevelStat(SLAYER, 40) else "You need at least 40 Slayer to attempt this."; a
 //    player who has killed Tarn goes to the terror dog room (3149,4644), else to the boss room (3186,4612) and the Tarn cutscene.
-//    Nothing on this server records a Tarn kill (no Tarn Razorlor plugin, no kill attribute), so the not-killed branch applies.
+//    AUDIT-SLAYER-AFMAKEN (25-12): Tarn himself does not exist here and quests count as done (Haunted Mine / the Lair miniquest), so
+//    everyone with 40 Slayer gets the terror dog room; the empty boss room was all there was before.
 //  - 20467 "the passageway in the Tarn fight room": only after killing Tarn (teleport y + 6), else "You need to have killed Tarn
-//    Razorlor to enter this passageway." - always the refusal here, for the same reason.
+//    Razorlor to enter this passageway." - always the refusal here (only from the empty boss room).
 // The rooms are static on this map (batch-2.json binds their exits 20465 / 20466 back to 3185,4601). Landings walkable (MapProbe).
-val TARN_BOSS_ROOM = Tile(3186, 4612, 0)
+val TERROR_DOG_ROOM = Tile(3149, 4644, 0)
 
 shortcut(20871, "Enter") {
     if (player.skills.getMaxLevel(Skills.SLAYER) < 40) {
@@ -66,7 +67,7 @@ shortcut(20871, "Enter") {
     }
     obstacle {
         wait(1)
-        player.moveTo(TARN_BOSS_ROOM)
+        player.moveTo(TERROR_DOG_ROOM)
     }
 }
 

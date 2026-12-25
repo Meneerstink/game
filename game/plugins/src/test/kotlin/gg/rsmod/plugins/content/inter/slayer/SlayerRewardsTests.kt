@@ -19,7 +19,7 @@ class SlayerRewardsTests {
 
     @Test
     fun `every box is in the OSRS order of dbtable slayer_unlock list_position`() {
-        assertEquals(listOf(0, 1, 2, 3, 7, 5, 6, 34, 17, 18, 30, 19, 35, 47, 50, 51, 52), T.UNLOCKS.map { it.id })
+        assertEquals(listOf(0, 1, 2, 3, 7, 5, 6, 34, 17, 18, 30, 19, 35, 47, 50, 51, 52, 54), T.UNLOCKS.map { it.id })
         assertEquals(listOf(4, 8, 9, 10, 11, 12, 22, 15, 14, 20, 21, 24, 25, 26, 27, 28, 13, 29, 46, 49, 53), T.EXTENDS.map { it.reward.id })
     }
 
@@ -28,7 +28,7 @@ class SlayerRewardsTests {
         // Fake metrics: every description is 2 lines except the second (1 line) -> pair heights 22+42 = 64.
         val (boxes, height) = T.place(T.UNLOCKS, T.BOX_FIRST) { text, _ -> if (text.startsWith("Automatically salt")) 1 else 2 }
         assertEquals(listOf(0, 227, 0, 227, 0), boxes.take(5).map { it.x })
-        assertEquals(17, boxes.size)
+        assertEquals(18, boxes.size)
         assertEquals(224, boxes[0].w)
         assertEquals(22 + 42, boxes[0].h)
         assertEquals(boxes[0].h, boxes[1].h)

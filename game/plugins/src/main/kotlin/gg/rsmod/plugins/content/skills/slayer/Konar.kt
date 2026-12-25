@@ -20,7 +20,7 @@ import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
  *
  * A location is only given when the monster really stands there in this world ([locations] reads the npcs), so a dungeon the map does
  * not have (Chasm of Fire, Iorwerth Dungeon, Stronghold Slayer Cave ...) is never assigned; a monster without any location is no task.
- * Not here: Fossil Island wyverns, mutated zygomites, lesser naguas and warped creatures (no such monsters to kill).
+ * Not here: Fossil Island wyverns and lesser naguas (no such monsters to kill).
  */
 object Konar {
     /** The [Area] name of the current task; only there while the task is hers and has a location. */
@@ -56,6 +56,8 @@ object Konar {
         WATERFALL("the Waterfall Dungeon", Box(2560..2623, 9856..9919), open = quest("Waterfall Quest")),
         WITCHAVEN("the Witchaven Dungeon", Box(2688..2751, 9664..9727)),
         KALPHITE_LAIR("the Kalphite Lair", Box(3456..3519, 9472..9535)),
+        ZANARIS("Zanaris", Box(2368..2495, 4352..4479), open = quest("Lost City")),
+        POISON_WASTE("the Poison Waste Dungeon", Box(1920..2047, 4160..4287), open = quest("The Path of Glouphrie")),
         LIZARDMAN_CANYON("the Lizardman Canyon", Box(1408..1535, 3648..3775)),
         LIZARDMAN_SETTLEMENT("the Lizardman Settlement", Box(1280..1407, 3456..3647), Box(1280..1343, 9920..9983)),
         MOLCH("Molch", Box(1280..1343, 3648..3711), Box(1280..1343, 10048..10111)),
@@ -102,6 +104,7 @@ object Konar {
         KURASK to listOf(Area.FREMENNIK_SLAYER),
         LIZARDMEN to listOf(Area.LIZARDMAN_CANYON, Area.LIZARDMAN_SETTLEMENT, Area.MOLCH),
         METAL_DRAGONS to listOf(Area.BRIMHAVEN, Area.CATACOMBS, Area.LITHKREN),
+        SlayerAssignment.MUTATED_ZYGOMITES to listOf(Area.ZANARIS),
         NECHRYAEL to listOf(Area.CATACOMBS, Area.SLAYER_TOWER),
         RED_DRAGONS to listOf(Area.BRIMHAVEN, Area.CATACOMBS, Area.FORTHOS),
         SKELETAL_WYVERNS to listOf(Area.ASGARNIAN_ICE),
@@ -109,12 +112,13 @@ object Konar {
         TROLLS to listOf(Area.TROLL_STRONGHOLD, Area.KELDAGRIM, Area.DEATH_PLATEAU, Area.QUIDAMORTEM, Area.FREMENNIK_ISLES),
         TUROTH to listOf(Area.FREMENNIK_SLAYER),
         VAMPYRES to listOf(Area.DARKMEYER),
+        SlayerAssignment.WARPED_CREATURES to listOf(Area.POISON_WASTE),
         WATERFIENDS to listOf(Area.ANCIENT_CAVERN, Area.KRAKEN_COVE),
         WYRMS to listOf(Area.KARUULM),
     )
 
-    /** Monsters whose npcs only appear once somebody is there (the cave krakens hide in whirlpools): their location always counts. */
-    private val HIDDEN = setOf(CAVE_KRAKEN)
+    /** Monsters whose npcs only appear once somebody is there (cave krakens hide in whirlpools, zygomites are fungi): their location always counts. */
+    private val HIDDEN = setOf(CAVE_KRAKEN, SlayerAssignment.MUTATED_ZYGOMITES)
 
     /** Tests put the locations in here; otherwise filled from the world's npcs at the first request (spawns do not change after boot). */
     internal val present = HashMap<SlayerAssignment, List<Area>>()

@@ -142,6 +142,8 @@ object OsrsItemImportTool {
             "slayer-reward-icons-3" to listOf(Spec(26248)),
             // DONOR-2312-BAZEN-KLEIN: slayerguide_cavekraken, the icon of Krack On (667 has no item of that look).
             "slayer-reward-icons-4" to listOf(Spec(3272)),
+            // AUDIT-SLAYER-AFMAKEN (25-12): Warped terrorbird icon of the unlock 'Warped Reality' (dbtable 117 row 6447).
+            "slayer-reward-icons-5" to listOf(Spec(28582)),
             // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
             // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
             // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).
