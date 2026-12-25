@@ -363,7 +363,7 @@ object DonatorPetTool {
                 check(ids.isNotEmpty()) { "npc ${pet.sourceNpc} has no models" }
                 if (pet.headModel >= 0) {
                     fun colours(model: Int) =
-                        Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, model)) { "model $model missing" })
+                        Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }, geometryOnly = true)
                             .let { m -> (0 until m.faceCount).map { m.faceColour[it].toInt() and 0xFFFF }.toSet() }
                     val body = ids.flatMap { colours(it) }.toSet()
                     bodyColours[pet.key] = body
