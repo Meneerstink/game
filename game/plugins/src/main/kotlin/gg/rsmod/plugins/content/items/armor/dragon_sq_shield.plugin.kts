@@ -46,6 +46,8 @@ anvils.forEach {
                 "eventually it is ready. You have restored the dragon square shield to",
                 "its former glory.")
 
+            // Audit 25-12: seven ticks and two boxes long the halves could be put away and the shield still came.
+            if (!hasBothHalves(player)) return@queue
             player.inventory.remove(Items.SHIELD_LEFT_HALF)
             player.inventory.remove(Items.SHIELD_RIGHT_HALF)
             player.inventory.add(Items.DRAGON_SQ_SHIELD)
