@@ -47,6 +47,13 @@ object DuelRestore {
         if (!player.isDead()) restore(player)
     }
 
+    /** Fist of Guthix: "all stats are restored" when the roles swap. The special energy from before the match stays remembered. */
+    fun betweenRounds(player: Player) {
+        stopFighting(player)
+        AttackTab.setEnergy(player, 100)
+        if (!player.isDead()) restore(player)
+    }
+
     /**
      * Played on 22-12: after a forfeit the loser went on hitting the winner in the lobby, which is no arena - real damage and a skull.
      * The fight and every hit still in the air end with the duel.

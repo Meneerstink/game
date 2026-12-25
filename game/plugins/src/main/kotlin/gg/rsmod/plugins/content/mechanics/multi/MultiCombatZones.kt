@@ -40,7 +40,7 @@ object MultiCombatZones {
     fun covers(
         x: Int,
         z: Int,
-    ): Boolean = z < SURFACE_END_Z || (x in 3100..3400 && z in 5950..6250)
+    ): Boolean = z < SURFACE_END_Z || (x in 3100..3400 && z in 5950..6250 && !gg.rsmod.plugins.content.activity.deadman_finale.FinaleArea.overlapsMultiMap(x, z))
 
     const val SURFACE_END_Z = 4160
 

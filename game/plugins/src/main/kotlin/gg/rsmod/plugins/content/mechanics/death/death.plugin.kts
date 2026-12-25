@@ -79,7 +79,8 @@ fun resolveDeath(victim: Player) {
             (victim.attr[KILLER_ATTR]?.get() as? gg.rsmod.game.model.entity.Npc)
                 ?.let { gg.rsmod.plugins.content.mechanics.pvp.CityGuards.isGuard(it) } == true
     val contextOverride = if (gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(victim)) DeathContext.PVM_SAFE
-        else if (killedBySkulledGuard) DeathContext.WILDERNESS_PVP else if (abuseKill) DeathContext.PVM_SAFE else null
+        // A death in the finale is a PvP death, also in the fog: everything falls where he died.
+        else if (killedBySkulledGuard || gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.isPlaying(victim)) DeathContext.WILDERNESS_PVP else if (abuseKill) DeathContext.PVM_SAFE else null
 
     val pvpDeath = (contextOverride ?: DeathResolver.resolveContext(victim, killer)) == DeathContext.WILDERNESS_PVP
     // Everything the victim carried before the death takes it counts as earned for Perdu's Lost Property.

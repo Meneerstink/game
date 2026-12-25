@@ -19,6 +19,8 @@ object GraveLocations {
     fun graveTile(player: Player): Tile {
         val tile = player.tile
         player.world.instanceAllocator.getMap(tile)?.let { return it.exitTile }
+        // The Deadman finale: nobody gets back in there.
+        if (gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.isPlaying(player)) return player.world.gameContext.home.transform(0, -1)
         GWD_BOSS_ROOMS.firstOrNull { it.inChamber(tile) }?.let { return it.chamberExit }
         return tile
     }

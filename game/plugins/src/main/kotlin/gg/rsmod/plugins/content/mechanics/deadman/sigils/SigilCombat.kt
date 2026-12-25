@@ -54,7 +54,7 @@ object SigilCombat {
         accuracy: Double,
         formula: CombatFormula,
     ): Double {
-        val result = withSigils(attacker, target, accuracy, formula)
+        val result = withSigils(attacker, target, accuracy, formula) * gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.dragonAccuracy(attacker, target)
         // Debug toolkit (owner 21-11): the hit chance of every player attack roll, so a sigil is measured by reading this line
         // instead of counting hits for minutes. Only written while the combat trace is on.
         if (attacker is Player) {

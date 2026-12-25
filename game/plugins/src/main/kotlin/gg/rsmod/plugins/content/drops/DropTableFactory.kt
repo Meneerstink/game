@@ -321,6 +321,8 @@ object DropTableFactory {
             items.addAll(clueAdjusted.map { rolled -> resolvers[rolled.id]?.let { Item(it(player), rolled.amount) } ?: rolled })
             if (type == DropTableType.KILL) items.addAll(gg.rsmod.plugins.content.scrolls.ClueNpcSources.roll(player, tableId))
             val allowed = gg.rsmod.plugins.content.activity.champions.ChampionScrolls.filter(player, items)
+            // Fist of Guthix herb gloves: half of the other herbs become the herb of the gloves.
+            if (type == DropTableType.KILL) return gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.herbs(player, allowed).toMutableList()
             if (allowed.size != items.size) return allowed.toMutableList()
             return items
         } catch (e: Exception) {

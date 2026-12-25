@@ -1253,3 +1253,195 @@ spotanim	3040	3654
 synth	3879	11185	
 synth	10027	11183	
 synth	10029	11184	
+# Tempoross (temp-imports 25-12)
+npc	8643	16020	Fire
+npc	10563	16021	Crab
+npc	10565	16022	Fishing spot
+npc	10568	16023	Fishing spot
+npc	10569	16024	Fishing spot
+npc	10570	16025	Inactive spirit pool
+npc	10571	16026	Spirit pool
+npc	10572	16027	Tempoross
+npc	10573	16028	null
+npc	10574	16029	Tempoross
+npc	10575	16030	Tempoross
+npc	10576	16031	Ammunition crate
+npc	10577	16032	Ammunition crate
+npc	10578	16033	Ammunition crate
+npc	10579	16034	Ammunition crate
+npc	10580	16035	Lightning cloud
+npc	10581	16036	null
+npc	10583	16037	Captain Pudi
+npc	10584	16038	Captain Dudi
+npc	10585	16039	Captain Pudi
+npc	10586	16040	Captain Pudi
+npc	10587	16041	Captain Dudi
+npc	10588	16042	Captain Dudi
+npc	10593	16043	First Mate Deri
+npc	10595	16044	First Mate Deri
+npc	10596	16045	First Mate Peri
+npc	10597	16046	First Mate Peri
+npc	10599	16047	Cannoneer
+npc	10600	16048	Cannoneer
+npc	10601	16049	Cannoneer
+npc	10602	16050	Cannoneer
+npc	10604	16051	Sailor
+npc	10605	16052	Spirit Angler
+npc	10606	16053	Spirit Angler
+npc	10607	16054	Spirit Angler
+npc	10608	16055	Spirit Angler
+npc	10609	16056	Spirit Angler
+npc	10610	16057	Ferryman Sathwood
+npc	10611	16058	Ferryman Nathwood
+npc	10612	16059	Retired sailor
+npc	10613	16060	Gita Prymes
+npc	10614	16061	Taiman
+npc	10615	16062	Koanee
+npc	10616	16063	Timallus
+npc	10617	16064	Lauretta
+npc	10618	16065	Ishmael
+loc	40964	73916	Hammers (cove)
+loc	40965	73917	Ropes (cove)
+loc	40966	73918	Buckets (cove)
+loc	40967	73919	Harpoons (cove)
+loc	40968	73920	null (cove)
+loc	40969	73921	null (cove)
+loc	40970	73922	null (cove)
+loc	40971	73923	null (cove)
+loc	40980	73924	null (cove)
+loc	40981	73925	null (cove)
+loc	40982	73926	null (cove)
+loc	40983	73927	null (cove)
+loc	40984	73928	null (cove)
+loc	40985	73929	null (cove)
+loc	40986	73930	null (cove)
+loc	40987	73931	null (cove)
+loc	40988	73932	null (cove)
+loc	40989	73933	null (cove)
+loc	40990	73934	null (cove)
+loc	40991	73935	null (cove)
+loc	40992	73936	null (cove)
+loc	40994	73937	Barrel (cove)
+loc	40995	73938	Barrel (cove)
+loc	41000	73939	Water pump (cove)
+loc	41001	73940	null (cove)
+loc	41002	73941	null (cove)
+loc	41003	73942	null (cove)
+loc	41004	73943	Water pump (cove)
+loc	41009	73944	null (cove)
+loc	41234	73945	mast (cove)
+loc	41236	73946	Shrine (cove)
+loc	41237	73947	null (cove)
+loc	41238	73948	Harpoonfish cannon (cove)
+loc	41239	73949	Harpoonfish cannon (cove)
+loc	41240	73950	Harpoonfish cannon (cove)
+loc	41241	73951	Harpoonfish cannon (cove)
+loc	40972	74000	null (cove)
+loc	40973	74001	null (cove)
+loc	40974	74002	null (cove)
+loc	40975	74003	null (cove)
+loc	40976	74004	null (cove)
+loc	40977	74005	null (cove)
+loc	40978	74006	null (cove)
+loc	40979	74007	null (cove)
+loc	40996	74008	Damaged mast (cove)
+loc	40997	74009	Damaged mast (cove)
+loc	40998	74010	Mast (cove)
+loc	40999	74011	Mast (cove)
+loc	41010	74012	Damaged totem pole (cove)
+loc	41011	74013	Damaged totem pole (cove)
+loc	41012	74014	Totem pole (cove)
+loc	41006	74015	null (cove)
+loc	41233	74016	Totem pole (cove)
+loc	37582	74017	null (cove)
+loc	41242	74018	Electrified harpoonfish cannon (cove)
+loc	41243	74019	Electrified harpoonfish cannon (cove)
+loc	41244	74020	Electrified harpoonfish cannon (cove)
+loc	41245	74021	Electrified harpoonfish cannon (cove)
+loc	41292	74022	Debris (cove)
+loc	41293	74023	Debris (cove)
+loc	41294	74024	Debris (cove)
+loc	41295	74025	Debris (cove)
+loc	41305	73775	Rope ladder (unkah)
+loc	41308	73776	Banner (unkah)
+loc	41309	73777	Book table (unkah)
+loc	41311	73778	Ferry (unkah)
+loc	41313	73779	null (unkah)
+loc	41314	73780	Spirit Angler stats (unkah)
+loc	41315	73781	Bank chest (unkah)
+loc	41316	73782	Fire (unkah)
+loc	41317	73783	Rock (unkah)
+loc	41319	73784	Altar (unkah)
+loc	41296	73820	Empty pool (unkah)
+loc	41297	73821	Reward pool (unkah)
+loc	41298	73822	Reward pool (unkah)
+loc	41299	73823	Reward pool (unkah)
+loc	41300	73824	Reward pool (unkah)
+loc	41301	73825	Reward pool (unkah)
+loc	41302	73826	Reward pool (unkah)
+loc	41303	73827	Reward pool (unkah)
+loc	41304	73828	Reward pool (unkah)
+seq	7211	18456	tempoross
+seq	8868	18457	tempoross
+seq	8869	18458	tempoross
+seq	8870	18459	tempoross
+seq	8871	18460	tempoross
+seq	8872	18461	tempoross
+seq	8875	18462	tempoross
+seq	8876	18463	tempoross
+seq	8877	18464	tempoross
+seq	8878	18465	tempoross
+seq	8879	18466	tempoross
+seq	8880	18467	tempoross
+seq	8881	18468	tempoross
+seq	8882	18469	tempoross
+seq	8883	18470	tempoross
+seq	8884	18471	tempoross
+seq	8895	15937	tempoross
+seq	8896	18472	tempoross
+seq	8897	18473	tempoross
+seq	8899	18474	tempoross
+seq	8900	18475	tempoross
+seq	8901	18476	tempoross
+seq	8902	18477	tempoross
+seq	8903	18478	tempoross
+seq	8904	18479	tempoross
+seq	8905	18480	tempoross
+seq	8906	18481	tempoross
+seq	8908	18482	tempoross
+spotanim	525	3671	tempoross
+spotanim	528	3672	tempoross
+spotanim	1837	3673	tempoross
+spotanim	1838	3674	tempoross
+spotanim	1839	3675	tempoross
+spotanim	1840	3676	tempoross
+spotanim	1841	3677	tempoross
+spotanim	1842	3678	tempoross
+spotanim	1843	3679	tempoross
+spotanim	1844	3680	tempoross
+spotanim	1845	3681	tempoross
+spotanim	1846	3682	tempoross
+synth	4038	11072	tempoross
+synth	4433	11292	tempoross
+synth	4944	11293	tempoross
+synth	4945	11294	tempoross
+synth	4949	11295	tempoross
+synth	4950	11296	tempoross
+synth	4954	11297	tempoross
+synth	4959	11298	tempoross
+region	12078	14945	tempoross
+region	12331	12331	tempoross
+region	12332	12332	tempoross
+region	12587	12587	tempoross
+region	12588	12588	tempoross
+item	25564	26399	Raw harpoonfish
+item	25565	26400	Harpoonfish
+item	25566	26401	Crystallised harpoonfish
+item	25590	26402	Casket
+item	25580	26403	Tackle box
+item	25559	26404	Big harpoonfish
+item	25592	26405	Spirit angler headband
+item	25594	26406	Spirit angler top
+item	25596	26407	Spirit angler waders
+item	25598	26408	Spirit angler boots
+item	25588	26359	Spirit flakes

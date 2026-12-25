@@ -76,6 +76,9 @@ abstract class Player(
      */
     var initiated = false
 
+    /** Other players do not see this player, he himself does (Fist of Guthix: inside a teleport house). */
+    var hiddenFromOthers = false
+
     /**
      * The index that was assigned to a [Player] when they are first registered to the
      * [World]. This is needed to remove local players from the synchronization task

@@ -6,6 +6,8 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.activity.tempoross.TemporossFight
+import gg.rsmod.plugins.content.activity.tempoross.TemporossRewards
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.areas.kourend.forthos.GrubbyChest
 import gg.rsmod.plugins.content.drops.DropEntry
@@ -45,7 +47,7 @@ import kotlin.math.pow
 object DropSources {
     enum class Group(val title: String) { FAVOURITES("Favourites"), DEADMAN("Deadman"), BOSSES("Bosses"), MONSTERS("Monsters"), CLUES("Clues") }
 
-    enum class Kind { NPC, BREACH, CHEST, GUARDIAN, BARROWS, JAD, TOA, COX, CLUE, MIMIC, IMPLING_JAR, GRUBBY, KEY_CHEST }
+    enum class Kind { NPC, BREACH, CHEST, GUARDIAN, BARROWS, JAD, TOA, COX, CLUE, MIMIC, IMPLING_JAR, GRUBBY, KEY_CHEST, TEMPOROSS }
 
     class Source(
         val key: String,
@@ -171,6 +173,10 @@ object DropSources {
         if (gg.rsmod.plugins.content.activity.cox.CoxRelease.OPEN) gg.rsmod.plugins.content.activity.cox.CoxIds.npc(7554)?.let { olm ->
             out += Source(CollectionLogPages.COX, "Chambers of Xeric", olm, intArrayOf(), 0, Group.BOSSES, Kind.COX)
         }
+        // The reward pool in Unkah; the count is the times Tempoross was subdued.
+        gg.rsmod.plugins.content.bosses.BossIds.npc(TemporossFight.BOSS)?.let { boss ->
+            out += Source(TemporossRewards.SOURCE, "Tempoross", boss, intArrayOf(), 0, Group.BOSSES, Kind.TEMPOROSS)
+        }
         // Maledictus awards two dragon rolls but is a separate kill, model and source.
         val maledictus = gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus.NPC
         if (DropTableFactory.hasTable(Npcs.REVENANT_DRAGON_OSRS) && npcName(world, maledictus).isNotBlank()) {
@@ -287,6 +293,7 @@ object DropSources {
             Kind.COX -> coxView(world)
             Kind.GRUBBY -> grubbyView(world)
             Kind.KEY_CHEST -> keyChestView(player, source)
+            Kind.TEMPOROSS -> temporossView(player)
         }
     }
 
@@ -588,6 +595,20 @@ object DropSources {
         val chances = DropTableFactory.lineChances(table, 1.0)
         walk(world, table, chances, chances, 1.0, 1.0, "t:${table.name}", lines)
         return lines
+    }
+
+    /** One search of the reward pool, with the fish for the player's own Fishing level. */
+    private fun temporossView(player: Player): View {
+        val world = player.world
+        val lines = ArrayList<Line>()
+        Pets.baseItem(TemporossRewards.PET)?.let { pet ->
+            val chance = 1.0 / TemporossRewards.PET_CHANCE
+            lines += Line("pet", pet, itemName(world, pet), "1", chance, chance, Tag.PET)
+        }
+        TemporossRewards.lines(player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.FISHING)).forEachIndexed { i, (item, amount, chance) ->
+            lines += Line("pool$i", item, itemName(world, item), amount, chance, chance)
+        }
+        return View(emptyList(), sorted(world, lines))
     }
 
     private fun grubbyView(world: World): View {

@@ -397,6 +397,7 @@ object DropViewer {
             DropSources.Kind.BARROWS -> line("Chests", kc)
             DropSources.Kind.GRUBBY, DropSources.Kind.KEY_CHEST -> line("Opened", kc)
             DropSources.Kind.CLUE -> line("Caskets opened", kc)
+            DropSources.Kind.TEMPOROSS -> line("Subdued", kc)
             DropSources.Kind.IMPLING_JAR -> null
             DropSources.Kind.TOA -> line("Raids", N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0))
             DropSources.Kind.COX -> line("Raids", N108Ui.number(player.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0))

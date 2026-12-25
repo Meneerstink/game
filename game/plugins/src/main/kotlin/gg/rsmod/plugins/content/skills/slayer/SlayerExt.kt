@@ -59,7 +59,10 @@ fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = 
     // OSRS-ONTBREKEND-2012/13: Bigger and Badder - a 1/200 chance the superior of the killed monster appears.
     if (ownKill) SlayerSuperiors.roll(this, npc)
     if (attr.has(SLAYER_AMOUNT)) {
-        if (awardXp) addXp(Skills.SLAYER, (if (jadTask) SlayerJad.experience(npc) else SlayerXp.forKill(npc)) * gg.rsmod.plugins.content.diaries.DiaryItems.slayerTowerFactor(this))
+        if (awardXp) {
+            val xp = (if (jadTask) SlayerJad.experience(npc) else SlayerXp.forKill(npc)) * gg.rsmod.plugins.content.diaries.DiaryItems.slayerTowerFactor(this)
+            addXp(Skills.SLAYER, xp + (if (ownKill) gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.slayerXp(this, npc, xp) else 0.0))
+        }
         val amount = attr.getOrDefault(SLAYER_AMOUNT, 0)
         // PROJECT48 S63 Sigil of Slaughter: "a 50% chance for a Slayer Task kill to not count towards the task while still gaining
         // you Slayer XP" (OSRS Wiki; there are no bracelets of slaughter/expeditious service here to stack with).

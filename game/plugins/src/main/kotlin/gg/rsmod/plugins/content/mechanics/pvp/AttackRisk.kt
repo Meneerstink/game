@@ -29,7 +29,7 @@ object AttackRisk {
         if (target !is Player) return null
         val attacker = source as? Player ?: source.attr[DAMAGE_CREDIT_ATTR]?.get() as? Player ?: return null
         if (attacker === target || PhotoStudio.paired(attacker, target) || PracticePvp.areMatched(attacker, target) ||
-            SafeDeath.isSafe(attacker) || !AreaState.canFightIgnoringOwnProtection(attacker, target)
+            SafeDeath.isSafe(attacker) || gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.areOpponents(attacker, target) || !AreaState.canFightIgnoringOwnProtection(attacker, target)
         ) return null
 
         val nearChest = DeadmanChestWorld.isAtActiveChest(attacker.world, attacker.zoneTile(), source.zoneTile(), target.zoneTile())
