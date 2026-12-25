@@ -131,6 +131,16 @@ class OsrsDecalLiftCacheTests {
         assertEquals((0..5).map { m.vertexZ[it] }, (0..5).map { out.vertexZ[it] }, "the cloth never moves")
         assertTrue((6..8).all { out.vertexZ[it] >= 13 }, "clear of the ridge: ${(6..8).map { out.vertexZ[it] }}")
         assertNull(OsrsDecalLiftTool.liftSheet(out), "a second run finds nothing")
+
+        // CAPE-EMBLEEM-STEEKT-UIT-2512: laid on the cloth the picture follows the ridge instead of floating over it as one flat sheet.
+        val fitted = assertNotNull(OsrsDecalLiftTool.fitSheet(withEmblem))
+        val top = fitted.facePriority!!.maxOrNull()!!
+        val skull = (0 until fitted.faceCount).filter { fitted.facePriority!![it] == top }
+        assertTrue(skull.size > 1, "cut along the faces of the cloth")
+        assertEquals(4, fitted.faceCount - skull.size, "the cloth keeps its own faces")
+        assertNull(OsrsDecalLiftTool.liftSheet(fitted, 3.0), "nowhere inside the cloth")
+        val highest = skull.flatMap { listOf(fitted.faceA[it], fitted.faceB[it], fitted.faceC[it]) }.maxOf { fitted.vertexZ[it] }
+        assertTrue(highest <= (0..5).maxOf { m.vertexZ[it] } + 8, "never further out than the ridge itself + the small gap: $highest")
     }
 
     /** SPELER-20261225-9/-10: the worn Deadman imbued capes (Guthix, Zamorak, Saradomin, ancient share them): male, female. */
@@ -139,8 +149,8 @@ class OsrsDecalLiftCacheTests {
         for (cache in OsrsItemImportTool.TARGETS.filter { File(it).isDirectory }) {
             val library = CacheLibrary(cache)
             try {
-                val cut = listOf(66789, 66790).filter { OsrsDecalLiftTool.liftSheet(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it"))) != null }
-                assertTrue(cut.isEmpty(), "$cache: the cape comes through the skull of $cut - run OsrsDecalLiftTool apply-sheet")
+                val cut = listOf(66789, 66790).filter { OsrsDecalLiftTool.liftSheet(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it")), 3.0) != null }
+                assertTrue(cut.isEmpty(), "$cache: the cape comes through the skull of $cut - run OsrsDecalLiftTool apply-fit")
             } finally {
                 library.close()
             }
