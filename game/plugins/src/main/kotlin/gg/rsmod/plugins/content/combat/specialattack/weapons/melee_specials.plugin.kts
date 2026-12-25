@@ -74,13 +74,19 @@ SpecialAttacks.register(
     Items.ZAMORAKIAN_SPEAR, gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.ZAMORAKIAN_HASTA,
 ) {
     val victim = target
+    if (victim.getSize() > 1) {
+        player.message("That creature is too large to knock back!")
+        specialFailed()
+        return@register
+    }
+    if (!victim.canBeStunned()) {
+        player.message(if (victim is Player) "That player is already stunned!" else "That creature is already stunned!")
+        specialFailed()
+        return@register
+    }
     player.animate(1064)
     // Graphic 253's sequence 2039 carries the Shove sound (cache: synth 5274, radius 20); the server cue doubled it.
     player.graphic(253, 96)
-    if (victim.getSize() > 1 || !victim.canBeStunned()) {
-        player.message("That creature is too large to knock back.")
-        return@register
-    }
     val dx = victim.tile.x - player.tile.x
     val dz = victim.tile.z - player.tile.z
     val dest = victim.tile.transform(Integer.signum(dx), Integer.signum(dz))

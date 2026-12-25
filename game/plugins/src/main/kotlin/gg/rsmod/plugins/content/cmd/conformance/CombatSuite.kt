@@ -14,6 +14,7 @@ import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.freeze
 import gg.rsmod.plugins.api.ext.setSpellbook
@@ -1036,6 +1037,13 @@ object CombatSuite : Conformance.Suite {
         wait(1)
         val start = b.tile
         AttackTab.setEnergy(a, 100)
+        val giant = run.npc(Npcs.HILL_GIANT, arena.transform(3, 0), "Shove giant")
+        val source = "OSRS Wiki Dragon spear; Void SpearShove.kt"
+        run.expectTrue(e, "large NPC fixture occupies several tiles", giant.getSize() > 1, "size=${giant.getSize()}", source)
+        val refusedGiant = SpecialAttacks.perform(a, giant, run.world)
+        run.check(e, "Shove refuses a large NPC", refusedGiant, source to SpecialAttacks.Outcome.FAILED)
+        run.check(e, "Shove against a large NPC keeps energy", AttackTab.getEnergy(a), source to 100)
+        run.remove(giant)
         a.setVarp(AttackTab.SPECIAL_ATTACK_VARP, 1)
         val c = run.world.currentCycle
         a.attack(b)
@@ -1055,6 +1063,9 @@ object CombatSuite : Conformance.Suite {
             return
         }
         run.check(e, "Shove special energy", 100 - AttackTab.getEnergy(a), "osrs wiki Dragon spear" to 25)
+        val refusedStunned = SpecialAttacks.perform(a, b, run.world)
+        run.check(e, "Shove refuses an already-stunned player", refusedStunned, source to SpecialAttacks.Outcome.FAILED)
+        run.check(e, "Shove against an already-stunned player keeps energy", AttackTab.getEnergy(a), source to 75)
         val before = Math.max(Math.abs(start.x - a.tile.x), Math.abs(start.z - a.tile.z))
         val after = Math.max(Math.abs(b.tile.x - a.tile.x), Math.abs(b.tile.z - a.tile.z))
         run.expectTrue(e, "the target is pushed back", after > before, "from $start to ${b.tile} (attacker ${a.tile})", "osrs wiki: pushes the target back")
