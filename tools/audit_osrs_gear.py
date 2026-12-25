@@ -54,20 +54,33 @@ HISTORICAL_VARIANTS = {
     **dict.fromkeys((1215, 1231, 5680, 5698),
                     "GEAR-TRACE-COMPLEET block 5, Puncture: systems-20261216-081428."),
 }
-SKIPPED = ("ivandis flail", "rod of ivandis", "purging staff", "ava's alerter")
+SKIPPED = (
+    "ivandis flail", "rod of ivandis", "purging staff", "ava's alerter",
+    "saradomin bow", "guthix bow", "zamorak bow", "dragon staff", "penguin staff", "bat staff", "wolf staff", "cat staff",
+)
 OWNER_CHOICES = ("thunder khopesh", "dogsword", "the dogsword")
 OPEN_STATIC_REVIEWS = {
     1033: "Owner choice pending: same ID as Zamorak monk bottom; local bonuses are twice the Wiki values.",
     1035: "Owner choice pending: same ID as Zamorak monk top; local bonuses are twice the Wiki values.",
     4159: "Owner choice pending: second local Leaf-bladed spear. The directly matched 4158 is two-handed.",
+    23004: "The Wiki bonus table is explicitly for the active crystal bow; this comparison uses the uncharged variant.",
     23792: "Conflicting Wiki evidence: the ornament page lists 7 stab, but says the kit is cosmetic; the base page lists 10.",
+    24976: "Older Wiki snapshot says 6 ticks; the DPS data and local Deadman variant use 7 ticks.",
 }
 WIKI_REQUIREMENTS = (
+    ((4153, 22720), "Granite maul", {"attack": 50, "strength": 50}),
+    ((5553, 5554, 5555, 5556, 5557), "Rogue equipment (50 Agility and Thieving to obtain)", {}),
+    ((5574, 5575, 5576), "Initiate armour", {"defence": 20, "prayer": 10}),
+    ((6235, 6257, 6279), "Broodoo shield", {"defence": 25, "magic": 25}),
     ((9084,), "Lunar staff", {"magic": 65, "defence": 40}),
     ((20135, 20137, 20139, 20141, 20143, 20145), "Torva armour", {"defence": 80}),
     ((22326,), "Twisted bow", {"ranged": 85}),
+    ((22330,), "Occult necklace", {"magic": 70}),
+    ((22356,), "Amulet of rancour", {"hitpoints": 90}),
+    ((22364,), "Zaryte vambraces", {"ranged": 80, "defence": 45}),
     ((22372, 22374, 22376), "Masori armour", {"ranged": 80, "defence": 30}),
     ((22378, 22380, 22382), "Masori armour", {"ranged": 80, "defence": 80}),
+    ((22413,), "Zaryte crossbow", {"ranged": 80}),
     ((22638,), "Dragon warhammer", {"strength": 60}),
     ((22672,), "Voidwaker", {"attack": 75}),
     ((22713,), "Sanguinesti staff", {"magic": 82}),
@@ -200,6 +213,8 @@ def static_review(item_id, name, stats, effects):
         return "GEAR-DIFF-REST-1812: legacy thrown javelin; keep the original behaviour."
     if normalized.startswith(("dragonhide body", "dragonhide chaps")):
         return "Source identity pending: local names omit the colour; verify the exact trim and tier."
+    if normalized in ("pet rock", "easter ring", "banner", "crate with zanik", "phasmatys flag", "noose wand", "magic butterfly net"):
+        return "Outside combat gear: cosmetic, quest, activity or Hunter equipment."
     if item_id in (22873, 22874, 22875) and stats == "magic_damage 1.0->0":
         return "Matches live Dagon'hai robes. The Wiki ornament pages describe an archived poll variant."
     return OPEN_STATIC_REVIEWS.get(item_id, "Open: confirm source values and local equipment behaviour.")
@@ -219,6 +234,10 @@ def effect_review(item_id, osrs_id, label):
         return ("Justiciar's full set reduces styled NPC damage only. Final damage rounds down (DPS donor "
                 "NPCVsPlayerCalc.ts:95-101 and Jagex The Theatre of Blood), with a minimum reduction of 1 "
                 "(OSRS Wiki Justiciar armour). OsrsRaidUpgradesTests covers the rounding. Full-set integration remains open.")
+    if item_id == 22413:
+        return ("Evoke costs 75%, doubles accuracy and guarantees a bolt proc on an eligible successful hit. "
+                "The passive now boosts damage and emerald poison on ordinary procs and on Evoke. "
+                "See OsrsCrossbowSpecialsTests and EnchantedBoltsTests; Sapphire prayer drain has conflicting Wiki evidence.")
     return ""
 
 
