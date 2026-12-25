@@ -296,6 +296,13 @@ object SpecialAttackSupport {
         }
     }
 
+    /** Snipe and Backstab only drain Defence at or above the target's base level. */
+    fun drainUndrainedDefence(target: Pawn, damage: Int) {
+        if (currentLevel(target, Skills.DEFENCE) >= baseLevel(target, Skills.DEFENCE)) {
+            drain(target, Skills.DEFENCE, damage)
+        }
+    }
+
     /** Base (unboosted, undrained) level of [skill] (player skill index) for any pawn. */
     fun baseLevel(
         target: Pawn,

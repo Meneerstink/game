@@ -8,6 +8,7 @@ import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.adjacentTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.currentLevel
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drain
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drainUndrainedDefence
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeHit
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.shoveDestination
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.sweepTargets
@@ -292,14 +293,16 @@ SpecialAttacks.register(50, Items.BARRELCHEST_ANCHOR) {
     }
 }
 
-/* Bone dagger - Backstab: 75%; guaranteed to hit when the victim isn't fighting you, lowers Defence by the damage dealt. */
+/* Bone dagger - Backstab: 75%; guaranteed if you did not deal the target's last damage. */
 SpecialAttacks.register(75, Items.BONE_DAGGER, Items.BONE_DAGGER_P, Items.BONE_DAGGER_P_8876, Items.BONE_DAGGER_P_8878) {
     val victim = target
     player.animate(4198)
     player.graphic(704)
     player.playSound(Sfx.DTTD_BONE_DAGGER_STAB)
-    val unaware = victim.attr[gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR]?.get() !== player
-    meleeHit(player, victim, forceLand = unaware) { dealt -> drain(victim, Skills.DEFENCE, dealt) }
+    val unaware = victim.damageMap.lastDamager() !== player
+    meleeHit(player, victim, forceLand = unaware, defenceStyle = StyleType.STAB) { dealt ->
+        drainUndrainedDefence(victim, dealt)
+    }
 }
 
 /* Rune claws - Impale: 25%, +10% accuracy and damage. */
