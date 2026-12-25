@@ -320474,3 +320474,105 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+
+- id: 26409
+  name: "Book of arcane knowledge"
+  examine: "Secrets you may benefit from learning."
+  tradeable: false
+  weight: 0.2
+
+- id: 26410
+  name: "Rada's Census"
+  examine: "Census of King Rada III, by Matthias Vorseth."
+  tradeable: false
+  weight: 0.51
+
+- id: 26411
+  name: "Ricktor's Diary (7)"
+  examine: "Diary of Steklan Ricktor, volume 7."
+  tradeable: false
+  weight: 0.028
+
+- id: 26412
+  name: "Eathram & Rada extract"
+  examine: "An extract from Eathram & Rada, by Anonymous."
+  tradeable: false
+  weight: 0.51
+
+- id: 26413
+  name: "Killing of a King"
+  examine: "Killing of a King, by Griselle."
+  tradeable: false
+  weight: 0.028
+
+- id: 26414
+  name: "Hosidius Letter"
+  examine: "A letter from Lord Hosidius to the Council of Elders."
+  tradeable: false
+  weight: 0.028
+
+- id: 26415
+  name: "Wintertodt Parable"
+  examine: "The Parable of the Wintertodt, by Anonymous."
+  tradeable: false
+  weight: 0.51
+
+- id: 26416
+  name: "Twill Accord"
+  examine: "The Royal Accord of Twill."
+  tradeable: false
+  weight: 0.005
+
+- id: 26417
+  name: "Byrne's Coronation Speech"
+  examine: "Speech of King Byrne I, on the occasion of his coronation."
+  tradeable: false
+  weight: 0.028
+
+- id: 26418
+  name: "Ideology of Darkness"
+  examine: "The Ideology of Darkness, by Philophaire."
+  tradeable: false
+  weight: 0.51
+
+- id: 26419
+  name: "Rada's Journey"
+  examine: "The Journey of Rada, by Griselle."
+  tradeable: false
+  weight: 0.028
+
+- id: 26420
+  name: "Transvergence Theory"
+  examine: "The Theory of Transvergence, by Amon Ducot."
+  tradeable: false
+  weight: 0.51
+
+- id: 26421
+  name: "Tristessa's Tragedy"
+  examine: "The Tragedy of Tristessa."
+  tradeable: false
+  weight: 0.028
+
+- id: 26422
+  name: "Treachery of Royalty"
+  examine: "The Treachery of Royalty, by Professor Answith."
+  tradeable: false
+  weight: 0.51
+
+- id: 26423
+  name: "Transportation Incantations"
+  examine: "Transportation Incantations, by Amon Ducot."
+  tradeable: false
+  weight: 0.51
+
+- id: 26424
+  name: "Soul Journey"
+  examine: "The Journey of Souls, by Aretha."
+  tradeable: false
+  weight: 0.51
+
+- id: 26425
+  name: "Volcanic sulphur"
+  examine: "Minerals from an unstable area, very rich in sulphur."
+  tradeable: false
+  weight: 0.056

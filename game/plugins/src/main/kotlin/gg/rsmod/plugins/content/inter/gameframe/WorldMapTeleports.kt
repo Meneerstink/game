@@ -114,7 +114,8 @@ object WorldMapTeleports {
                 val icon = if (leaf.name == "Home") "respawn_teleport" else "scroll_teleport"
                 leaf.tile(player)?.let { Entry(if (leaf.name == "Home") Kind.MISC else Kind.SCROLL, icon, it, "${leaf.name} Teleport") }
             }
-        return (spells(::magicLevel) + jewellery + scrolls + READ_SCROLLS + ITEMS + DIARY).distinctBy { it.tooltip }
+        val talisman = gg.rsmod.plugins.content.areas.kourend.KourendTeleports.XERIC.map { Entry(Kind.JEWELLERY, "xerics_talisman_teleport", it.tile, "Xeric's talisman - ${it.name}") }
+        return (spells(::magicLevel) + jewellery + scrolls + talisman + READ_SCROLLS + ITEMS + DIARY).distinctBy { it.tooltip }
     }
 
     fun payloads(entries: List<Entry>): List<String> {

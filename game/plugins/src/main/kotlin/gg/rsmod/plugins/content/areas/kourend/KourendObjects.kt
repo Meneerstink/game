@@ -1,10 +1,17 @@
 package gg.rsmod.plugins.content.areas.kourend
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.plugins.api.InterfaceDestination
+import gg.rsmod.game.model.queue.TaskPriority
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.kourend.lizardmen.LizardmenDrops
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Seeds
+import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 
 /**
  * The Lovakengj Minecart Network (OSRS Wiki "Lovakengj Minecart Network" + "Minecart (Lovakengj Minecart Network)", 25-12-2026):
@@ -56,9 +63,43 @@ object KourendFerries {
         listOf(
             Ferry(15832, "travel", "Crabclaw Isle", Tile(1778, 3418, 0), ISLAND_FARE),
             Ferry(15833, "travel", "the mainland", Tile(1782, 3457, 0)),
-            Ferry(15824, "port sarim", "Port Sarim", Tile(3054, 3245, 0)),
+            Ferry(15824, "port sarim", "Port Sarim", Tile(3053, 3246, 0)),
             Ferry(15824, "port piscarilius", "Port Piscarilius", Tile(1824, 3690, 0)),
+            // Veos on the docks of Port Sarim and Port Piscarilius (OSRS Wiki "Veos"): free, to each other and to Land's End.
+            Ferry(KourendNpcs.VEOS_PORT_SARIM, "port piscarilius", "Port Piscarilius", Tile(1824, 3690, 0)),
+            Ferry(KourendNpcs.VEOS_PORT_SARIM, "land's end", "Land's End", Tile(1504, 3401, 0)),
+            Ferry(KourendNpcs.VEOS_PISCARILIUS, "port sarim", "Port Sarim", Tile(3053, 3246, 0)),
+            Ferry(KourendNpcs.VEOS_PISCARILIUS, "land's end", "Land's End", Tile(1504, 3401, 0)),
         )
+
+    private const val FADE_IN = 115
+    private const val FADE_OUT = 170
+
+    /** Pays [ferry] and sails; refused in a fight like every other transport. */
+    fun sail(player: Player, ferry: Ferry) {
+        if (player.inventory.getItemCount(Items.COINS_995) < ferry.fare) {
+            player.message("You need ${ferry.fare} coins to travel to ${ferry.to}.")
+            return
+        }
+        DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
+            if (ferry.fare == 0 || player.inventory.remove(Items.COINS_995, ferry.fare, assureFullRemoval = true).hasSucceeded()) {
+                travel(player, CityGuards.nearestWalkable(player.world, ferry.at, radius = 4) ?: ferry.at, "You sail to ${ferry.to}.")
+            }
+        }
+    }
+
+    /** The fade of the travel cart and the charter ships: a WEAK task, so nothing waits on its own fade (travel_cart.plugin.kts, N49). */
+    fun travel(player: Player, to: Tile, arrival: String) {
+        player.lockingQueue(TaskPriority.WEAK) {
+            player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
+            wait(3)
+            player.moveTo(to)
+            player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
+            wait(2)
+            player.closeMainInterface()
+            player.filterableMessage(arrival)
+        }
+    }
 }
 
 /** The gardeners of Kourend; all of them keep the same "Farming Supplies" (data/cfg/shops/wiki-shops.json). */

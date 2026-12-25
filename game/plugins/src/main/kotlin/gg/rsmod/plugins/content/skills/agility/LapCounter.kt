@@ -25,6 +25,8 @@ object LapCounter {
             "lap:seers" to "Seers' Village Rooftop",
             "lap:pollnivneach" to "Pollnivneach Rooftop",
             "lap:rellekka" to "Rellekka Rooftop",
+            "lap:shayzien" to "Shayzien Basic Course",
+            "lap:shayzien_advanced" to "Shayzien Advanced Course",
         )
 
     fun parse(saved: String?): Map<String, Int> =
