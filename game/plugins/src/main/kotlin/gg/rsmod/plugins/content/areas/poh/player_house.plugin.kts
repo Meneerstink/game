@@ -98,14 +98,30 @@ PlayerHouse.Location.values().forEach { location ->
             return@on_obj_option
         }
         player.queue {
-            when (val choice = options("Go to your house.", "Go to your house (building mode).", "Go to a friend's house.", "Never mind.")) {
-                1, 2 ->
-                    DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.PORTAL) {
-                        if (PohBuild.setBuildMode(player, choice == 2)) enterHouse(player)
-                    }
-                3 -> messageBox("Only a house's owner can enter it in this world.")
-            }
+            throughPortal(this, options("Go to your house.", "Go to your house (building mode).", "Go to a friend's house.", "Never mind."))
         }
+    }
+    // The OSRS portal of Hosidius offers the three ways as options of its own.
+    listOf("home" to 1, "build mode" to 2, "friend's house" to 3).filter { (option, _) -> if_obj_has_option(location.portal, option) }.forEach { (option, choice) ->
+        on_obj_option(obj = location.portal, option = option) {
+            val home = PlayerHouse.locationOf(player)
+            if (home != location) {
+                player.message("<col=FF0000>Your house is in ${home.displayName}.")
+                return@on_obj_option
+            }
+            player.queue { throughPortal(this, choice) }
+        }
+    }
+}
+
+suspend fun throughPortal(task: QueueTask, choice: Int) {
+    val player = task.player
+    when (choice) {
+        1, 2 ->
+            DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.PORTAL) {
+                if (PohBuild.setBuildMode(player, choice == 2)) enterHouse(player)
+            }
+        3 -> task.messageBox("Only a house's owner can enter it in this world.")
     }
 }
 

@@ -122,6 +122,9 @@ object OsrsLocImportTool {
             ),
             // OSRS-GEBIED-WERKING-2412: the empty halves of the redwoods of the Woodcutting Guild (29668 -> 29669, 29670 -> 29671).
             "kourend-redwood" to listOf(29669, 29671),
+            // ... and the open halves of two field gates (farming_openfencegate_l / _r, wcguild_gatel_open / wcguild_gater_open); the third
+            // gate opens into the rev-667 15515 / 15517. The local ids go into data/cfg/gates/gates.json.
+            "kourend-gates" to listOf(1563, 1564, 28853, 28854),
             "kourend-objects" to listOf(34432, 34433, 34434, 34860, 34837, 34838, 34839, 34845, 34852, 34853, 41869, 33495, 33501, 28925),
             // N462 ToA: every TOA_ / WARDENS / AKKHA / KEPHRI loc of RuneLite gameval ObjectID that the 'toa-map' region import did not
             // bring (not placed on the map - the raid places/swaps them: open/closed path doors, Wardens door open 46168, vault chests and
