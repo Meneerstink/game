@@ -1193,10 +1193,10 @@ spawn_npc(
     x = 2524,
     z = 3257,
     height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Tracker gnome 2
+    walkRadius = 0,
+    direction = Direction.SOUTH,
+    static = true,
+) // Tracker gnome 2: stays at the bars of his cell, or he cannot be spoken to (QUESTS-VOLLEDIG 14)
 spawn_npc(
     npc = Npcs.TRACKER_GNOME_3,
     x = 2496,
