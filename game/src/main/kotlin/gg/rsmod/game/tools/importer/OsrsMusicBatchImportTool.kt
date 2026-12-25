@@ -75,6 +75,13 @@ object OsrsMusicBatchImportTool {
             // LIJST 24-12 punt 8: Lithkren (square 6223) and the Abyssal Nexus (the Sire's squares) - same donor music-data.json.
             Track(527, "The Forsaken"),
             Track(441, "Invader"),
+            // KOUREND-RESTEN-2512: the Karuulm Slayer Dungeon shuffles three tracks (OSRS Wiki), and the tracks of the dungeons of batch
+            // 'kourend-dungeons': Chasm of Fire, Crabclaw Caves, Shayzien Crypts.
+            Track(595, "Way of the Wyrm"),
+            Track(608, "Kanon of Kahlith"),
+            Track(499, "Darkness in the Depths"),
+            Track(517, "Subterranea"),
+            Track(551, "The Walking Dead"),
         )
 
     fun songGroup(i: Int) = FIRST_SONG_GROUP + i

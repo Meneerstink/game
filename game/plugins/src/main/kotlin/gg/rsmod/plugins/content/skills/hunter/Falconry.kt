@@ -54,8 +54,21 @@ object Falconry {
     fun hasGlove(p: Player) =
         p.equipment.contains(GLOVE_FALCON) || p.equipment.contains(GLOVE_EMPTY) || p.inventory.contains(GLOVE_FALCON) || p.inventory.contains(GLOVE_EMPTY)
 
+    private fun falconOut(p: Player) = falcons.values.any { it.first.equals(p.username, ignoreCase = true) }
+
+    /** OSRS Wiki "Falconry": a falcon that left its prey is with Matthias, who gives it back "without cost". */
+    private fun returnLostFalcon(p: Player): Boolean {
+        if (falconOut(p)) return false
+        if (p.equipment[EquipmentType.WEAPON.id]?.id == GLOVE_EMPTY) {
+            p.equipment[EquipmentType.WEAPON.id] = Item(GLOVE_FALCON)
+            return true
+        }
+        return p.inventory.remove(GLOVE_EMPTY, 1, assureFullRemoval = true).hasSucceeded() && p.inventory.add(GLOVE_FALCON, 1).hasSucceeded()
+    }
+
     /** Matthias 'Falconry' / dialogue: lend the falcon (500 coins). Returns the message the player gets. */
     fun lend(p: Player): String {
+        if (returnLostFalcon(p)) return "Matthias hands you back your falcon."
         if (hasGlove(p)) return "You already have a falcon."
         if (p.skills.getCurrentLevel(Skills.HUNTER) < LEVEL) return "You need a Hunter level of at least $LEVEL to use a falcon."
         if (p.equipment[EquipmentType.WEAPON.id] != null || p.equipment[EquipmentType.SHIELD.id] != null || p.equipment[EquipmentType.GLOVES.id] != null) {

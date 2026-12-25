@@ -125,10 +125,13 @@ class SmeltingAction(
             if (removedFromInventory && ironBarSuccess) {
                 inventory.add(bar.product)
                 // OSRS Wiki "Smithing cape": "When worn, acts as a pair of goldsmith gauntlets" - "Goldsmith gauntlets": gold bars give
-                // 56.2 experience instead of 22.5 (the gauntlets are not in this cache; the cape and the plain max cape carry the effect).
+                // 56.2 experience instead of 22.5; the cape and the plain max cape carry the same effect.
                 val goldsmith =
                     bar == SmeltingData.GOLD &&
-                        gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.SMITHING)
+                        (
+                            player.hasEquipped(EquipmentType.GLOVES, Items.GOLDSMITH_GAUNTLETS) ||
+                                gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.SMITHING)
+                        )
                 player.addXp(Skills.SMITHING, if (goldsmith) 56.2 else bar.experience, checkBrawlingGloves = true)
             }
 

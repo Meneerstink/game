@@ -186,7 +186,6 @@ suspend fun fillPouch(
     val maxCapacity = remainingCapacity - currentAmount
     val runeEssenceToAdd = min(maxCapacity, player.inventory.getItemCount(Items.RUNE_ESSENCE))
     val pureEssenceToAdd = min(maxCapacity - runeEssenceToAdd, player.inventory.getItemCount(Items.PURE_ESSENCE))
-    val totalEssenceToAdd = runeEssenceToAdd + pureEssenceToAdd
 
     if (player.skills.getCurrentLevel(Skills.RUNECRAFTING) < pouch.requiredLevel) {
         it.messageBox("You need a Runecrafting level of ${pouch.requiredLevel} to use this pouch.")
@@ -206,15 +205,12 @@ suspend fun fillPouch(
     degradePouch(player, pouch)
     it.wait(1)
 
-    if (runeEssenceToAdd > 0) {
-        player.inventory.remove(Items.RUNE_ESSENCE, runeEssenceToAdd)
-    }
+    // Only what really left the pack goes into the pouch: essence can be gone a tick after it was counted.
+    val runeAdded = player.inventory.remove(Items.RUNE_ESSENCE, runeEssenceToAdd).completed
+    val totalEssenceToAdd = runeAdded + player.inventory.remove(Items.PURE_ESSENCE, pureEssenceToAdd).completed
 
-    if (pureEssenceToAdd > 0) {
-        player.inventory.remove(Items.PURE_ESSENCE, pureEssenceToAdd)
-    }
-
-    player.setVarp(pouchVarpId(pouch), currentAmount + totalEssenceToAdd)
+    player.attr[pouchRuneKey(pouch)] = player.runeEssenceIn(pouch) + runeAdded
+    player.setPouchAmount(pouch, player.getPouchAmount(pouch) + totalEssenceToAdd)
     if (totalEssenceToAdd != 0) {
         gg.rsmod.plugins.content.mechanics.ItemMoveSounds.putIn(player) // N366: storing in an item sounds
         player.message("You fill your ${pouch.name.lowercase().replace("_", " ")} with $totalEssenceToAdd essence.")
@@ -240,7 +236,10 @@ suspend fun emptyPouch(
         return
     }
 
-    player.inventory.add(Items.PURE_ESSENCE, essenceToAdd)
+    val runeBack = minOf(essenceToAdd, player.runeEssenceIn(pouch))
+    player.attr[pouchRuneKey(pouch)] = player.runeEssenceIn(pouch) - runeBack
+    player.inventory.add(Items.RUNE_ESSENCE, runeBack)
+    player.inventory.add(Items.PURE_ESSENCE, essenceToAdd - runeBack)
     gg.rsmod.plugins.content.mechanics.ItemMoveSounds.takeOut(player)
     player.setPouchAmount(pouch, currentAmount - essenceToAdd)
     player.message(
@@ -305,6 +304,11 @@ fun degradePouch(
     }
     player.setPouchDegradation(pouch, degradationCount)
 }
+
+/** How much of the pouch's content is rune essence; the varp only holds the total, the rest is pure essence. */
+fun pouchRuneKey(pouch: Pouch) = AttributeKey<Int>(persistenceKey = "pouch_rune_essence_${pouch.name.lowercase()}")
+
+fun Player.runeEssenceIn(pouch: Pouch): Int = (attr[pouchRuneKey(pouch)] ?: 0).coerceIn(0, getPouchAmount(pouch))
 
 fun Player.getPouchAmount(pouch: Pouch): Int {
     return this.getVarp(pouchVarpId(pouch))

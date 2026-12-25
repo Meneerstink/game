@@ -17,6 +17,7 @@ val RINGS =
         "cir" to Tile(1302, 3762, 0), // Kebos Lowlands: south of Mount Karuulm
         "cis" to Tile(1639, 3868, 0), // Great Kourend: north of the Arceuus Library
         "akr" to Tile(1826, 3540, 0), // Great Kourend: Hosidius Vinery
+        "djr" to Tile(1455, 3658, 0), // Great Kourend: Chasm of Fire
     )
 
 /**

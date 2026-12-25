@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.areas.kourend
 
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.Tile
-import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
 import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
@@ -14,23 +13,9 @@ import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
  * nothing. The rules are OSRS (Wiki, 25-12-2026) and stand with the data in KourendObjects.kt. A loc is only bound when this cache
  * has it and nothing else answers the option.
  */
-val FADE_IN = 115
-val FADE_OUT = 170
-
 fun free(obj: Int): Boolean = world.definitions.getNullable(ObjectDef::class.java, obj) != null && 1 !in world.plugins.boundObjectOptions(obj)
 
-/** The fade of the travel cart and the charter ships: a WEAK task, so nothing waits on its own fade (travel_cart.plugin.kts, N49). */
-fun travel(player: Player, to: Tile, arrival: String) {
-    player.lockingQueue(TaskPriority.WEAK) {
-        player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
-        wait(3)
-        player.moveTo(to)
-        player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
-        wait(2)
-        player.closeMainInterface()
-        player.filterableMessage(arrival)
-    }
-}
+fun travel(player: Player, to: Tile, arrival: String) = KourendFerries.travel(player, to, arrival)
 
 // ------------------------------------------------------------------------------------------------ Lovakengj Minecart Network
 
@@ -69,15 +54,7 @@ MinecartNetwork.CONDUCTORS.filter { if_npc_has_option(it, "travel") }.forEach { 
 
 KourendFerries.FERRIES.filter { if_npc_has_option(it.npc, it.option) }.forEach { ferry ->
     on_npc_option(npc = ferry.npc, option = ferry.option) {
-        if (player.inventory.getItemCount(Items.COINS_995) < ferry.fare) {
-            player.message("You need ${ferry.fare} coins to travel to ${ferry.to}.")
-            return@on_npc_option
-        }
-        DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-            if (ferry.fare == 0 || player.inventory.remove(Items.COINS_995, ferry.fare, assureFullRemoval = true).hasSucceeded()) {
-                travel(player, CityGuards.nearestWalkable(world, ferry.at, radius = 4) ?: ferry.at, "You sail to ${ferry.to}.")
-            }
-        }
+        KourendFerries.sail(player, ferry)
     }
 }
 

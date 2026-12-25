@@ -10,6 +10,7 @@ import gg.rsmod.plugins.content.combat.soundToBystanders
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.adjacentTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.currentLevel
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drain
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drainUndrainedDefence
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.rangedShot
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
@@ -134,13 +135,15 @@ SpecialAttacks.register(100, Items.SEERCULL) {
     }
 }
 
-/* Dorgeshuun crossbow - Snipe: 75%, guaranteed hit when the victim isn't fighting you; lowers Defence by the damage dealt. */
+/* Dorgeshuun crossbow - Snipe: 75%; guaranteed if you did not deal the target's last damage. */
 SpecialAttacks.register(75, Items.DORGESHUUN_CBOW) {
     val victim = target
     player.animate(4230)
     player.playSound(Sfx.DTTD_BONE_CROSSBOW_SA)
-    val unaware = victim.attr[gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR]?.get() !== player
-    rangedShot(player, victim, forceLand = unaware, projectileGfx = 698) { dealt -> drain(victim, Skills.DEFENCE, dealt) }
+    val unaware = victim.damageMap.lastDamager() !== player
+    rangedShot(player, victim, forceLand = unaware, projectileGfx = 698) { dealt ->
+        drainUndrainedDefence(victim, dealt)
+    }
 }
 
 /* Zanik's crossbow - Defiance: 50%; the bolt deals 30-150 extra damage on top of a normal hit and is stronger against prayer users. */

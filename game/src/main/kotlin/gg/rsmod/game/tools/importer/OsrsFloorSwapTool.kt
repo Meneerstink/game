@@ -81,7 +81,7 @@ object OsrsFloorSwapTool {
 
     fun chasm(osrsStored: Int): Int? = if (osrsStored - 1 in CHASMS) BLACK + 1 else null
 
-    val BATCHES = listOf("kourend-kebos", "karuulm-dungeon", "kourend-catacombs", "warrens", "lizardman-caves")
+    val BATCHES = listOf("kourend-kebos", "karuulm-dungeon", "kourend-catacombs", "warrens", "lizardman-caves", "kourend-dungeons")
 
     fun plan(): List<CacheMutation> {
         val library = CacheLibrary(GAME_CACHE)

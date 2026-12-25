@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
  * holds its tile, and two pieces of one map may not be drawn over each other.
  */
 class WorldMapOsrsBatchTests {
-    private val batches = listOf("kourend", "kebos-underground", "kourend-underground", "sire", "osrs-names").associateWith { WorldMapSquareTool.BATCHES.getValue(it) }
+    private val batches = listOf("kourend", "kebos-underground", "kourend-underground", "kourend-dungeons", "sire", "osrs-names").associateWith { WorldMapSquareTool.BATCHES.getValue(it) }
 
     private fun overlap(
         a: Chunk,

@@ -86,6 +86,9 @@ object WorldMapSquareTool {
                 listOf(Link(1719, 10102, 1696, 3865), Link(1617, 10102, 1563, 3791), Link(1650, 9986, 1470, 3653), Link(1830, 9973, 1702, 3575),
                     Link(1800, 9968, 1670, 3569)),
                 newMap = NewMap("Kourend Underground", 1664, 10048)),
+            // KOUREND-RESTEN-2512: after region batch 'kourend-dungeons'.
+            "kourend-dungeons" to Batch("kourend_underground", WorldMapOsrsBatches.KOUREND_DUNGEON_PIECES, WorldMapOsrsBatches.KOUREND_DUNGEON_LABELS,
+                listOf(Link(1432, 9914, 1421, 3587), Link(1646, 9849, 1644, 3449), Link(1597, 9900, 1601, 3506))),
             "osrs-names" to Batch("main", emptyList(), WorldMapOsrsBatches.MAIN_LABELS, projected = true),
             // WERELDKAART-ONDERZOEK-2312 (owner 23-12 choice 2: rebuild the outdated squares): the Necropolis, Larran's ship and three coast
             // squares whose floor changed after their picture was made. Grand Exchange, Falador and east Varrock stay: there the picture

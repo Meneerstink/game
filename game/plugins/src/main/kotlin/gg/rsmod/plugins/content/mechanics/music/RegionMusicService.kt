@@ -94,6 +94,13 @@ class RegionMusicService : Service {
         } }
     }
 
+    /**
+     * The tracks OSRS shuffles between in [region], empty where one track belongs to the square. OSRS Wiki "Way of the Wyrm": "Inside the
+     * dungeon, the music player will also shuffle between playing Ful to the Brim and Kanon of Kahlith."
+     */
+    fun shuffleOf(region: Int): List<MusicTrack> =
+        if (region !in SHUFFLED) emptyList() else musicTrackList.filter { track -> track.areas.any { it.region == region } }
+
     override fun init(
         server: Server,
         world: World,
@@ -179,5 +186,8 @@ class RegionMusicService : Service {
     ) {
     }
 
-    companion object : KLogging()
+    companion object : KLogging() {
+        /** The Karuulm Slayer Dungeon. */
+        val SHUFFLED = setOf(5022, 5023, 5278, 5279, 5280)
+    }
 }

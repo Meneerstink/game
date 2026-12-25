@@ -447,6 +447,18 @@ enum class RockType(
                 Objs.ORE_VEIN_20421,
             ),
     ),
+
+    // The sulphur mine of Lovakengj (areas/kourend/sulphur_mine.plugin.kts binds it, a mask is needed): OSRS Wiki "Volcanic sulphur (rock)".
+    VOLCANIC_SULPHUR(
+        level = 42,
+        experience = 35.0,
+        reward = gg.rsmod.plugins.content.areas.kourend.KourendItems.VOLCANIC_SULPHUR,
+        respawnDelay = 0,
+        varrockArmourAffected = -1,
+        lowChance = 100,
+        highChance = 220,
+        objectIds = arrayOf(),
+    ),
     // OSRS Wiki "Lovakite rocks" (65, 60 xp, 35 seconds) + OpenRune Mining.kt mining_lovakiterock (chance 2 / 50, 59 ticks). The rocks
     // themselves come from the Kourend map import (areas/kourend/ImportedMapObjects.kt).
     LOVAKITE(

@@ -526,7 +526,9 @@ object RangedCombatStrategy : CombatStrategy {
                     bonusDamage = second.bonusDamage,
                 )
             val secondDamage = secondHit.hit.hitmarks.sumOf { it.damage }
-            second.bolt?.let { bolt -> secondHit.hit.addAction { EnchantedBolts.afterHit(bolt, pawn, target, secondDamage) } }
+            if (second.bolt != null) {
+                secondHit.hit.addAction { EnchantedBolts.afterHit(second, pawn, target, secondDamage) }
+            }
             if (secondDamage > 0) addCombatXp(pawn, target, secondDamage)
         }
         // Serpentine helm: a chance to envenom on every successful hit, whatever the style (SerpentineHelm).
@@ -634,9 +636,8 @@ object RangedCombatStrategy : CombatStrategy {
         if (pawn is Player && !firedBlowpipe) {
             gg.rsmod.plugins.content.items.osrs.CrystalEquipment.afterBowShot(pawn)
         }
-        val activated = shot?.bolt
-        if (activated != null) {
-            pawnHit.hit.addAction { EnchantedBolts.afterHit(activated, pawn as Player, target, damage) }
+        if (shot?.bolt != null) {
+            pawnHit.hit.addAction { EnchantedBolts.afterHit(shot, pawn as Player, target, damage) }
         }
 
         if (damage > 0 && pawn.entityType.isPlayer) {
