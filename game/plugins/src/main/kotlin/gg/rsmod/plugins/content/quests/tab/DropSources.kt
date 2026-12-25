@@ -182,6 +182,7 @@ object DropSources {
             val key = lair.keyItem ?: continue
             out += Source(lair.chestKey, lair.chestName, -1, intArrayOf(), 0, Group.MONSTERS, Kind.KEY_CHEST, modelItem = key)
         }
+        for (chest in UnlockChests.ALL) out += Source(chest.key, chest.name, -1, intArrayOf(), 0, Group.MONSTERS, Kind.KEY_CHEST, modelItem = chest.item)
         out += Source("chest", "Deadman's Chest", -1, intArrayOf(), 0, Group.DEADMAN, Kind.CHEST)
         if (guardian > 0) out += Source("guardian", npcName(world, guardian).ifBlank { "Zemouregal" }, guardian, intArrayOf(guardian), npcLevel(world, guardian), Group.DEADMAN, Kind.GUARDIAN)
         BreachMonsters.ROSTER.filter { !it.summon }.forEach { m ->
@@ -572,13 +573,17 @@ object DropSources {
     /** A chest that rolls a registered table of its key (Obor, Bryophyta). */
     private fun keyChestView(player: Player, source: Source): View {
         val world = player.world
-        val lines = ArrayList<Line>()
+        UnlockChests.byKey(source.key)?.let { return View(emptyList(), sorted(world, merge(it.lines(player)))) }
         val tables = DropTableFactory.tables(player, source.modelItem, gg.rsmod.plugins.content.drops.DropTableType.CHEST) ?: emptyList()
-        for (table in tables) {
-            val chances = DropTableFactory.lineChances(table, 1.0)
-            walk(world, table, chances, chances, 1.0, 1.0, "t:${table.name}", lines)
-        }
-        return View(emptyList(), sorted(world, merge(lines)))
+        return View(emptyList(), sorted(world, merge(tables.flatMap { linesOf(world, it) })))
+    }
+
+    /** The lines of one opening of a chest's [table]. */
+    fun linesOf(world: World, table: DropTable): List<Line> {
+        val lines = ArrayList<Line>()
+        val chances = DropTableFactory.lineChances(table, 1.0)
+        walk(world, table, chances, chances, 1.0, 1.0, "t:${table.name}", lines)
+        return lines
     }
 
     private fun grubbyView(world: World): View {

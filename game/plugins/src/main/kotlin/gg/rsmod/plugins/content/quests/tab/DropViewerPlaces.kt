@@ -44,7 +44,7 @@ object DropViewerPlaces {
                 DropSources.Kind.GUARDIAN -> DeadmanChestWorld.activeTimed()?.tile
                 DropSources.Kind.BARROWS -> Tile(3565, 3289)
                 DropSources.Kind.GRUBBY -> GrubbyChest.TILE
-                DropSources.Kind.KEY_CHEST -> gg.rsmod.plugins.content.bosses.giants.GiantLairs.byChest(source.key)?.gate
+                DropSources.Kind.KEY_CHEST -> gg.rsmod.plugins.content.bosses.giants.GiantLairs.byChest(source.key)?.gate ?: UnlockChests.byKey(source.key)?.tile
                 // N462: the Jaltevas Pyramid entrance in the Necropolis (toa_necropolis.plugin.kts ENTRANCE).
                 DropSources.Kind.TOA -> Tile(3357, 2711)
                 // CoX: the entrance steps on Mount Quidamortem (cox_raid.plugin.kts, RAIDS_ENTRANCE_STEPS 29777 at 1232,3573).

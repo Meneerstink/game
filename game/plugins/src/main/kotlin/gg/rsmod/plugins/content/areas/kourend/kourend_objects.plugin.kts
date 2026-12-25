@@ -125,7 +125,8 @@ if (free(StoneChest.CHEST)) {
                     level,
                 )
             if (chance > world.random(255)) {
-                DropTableFactory.createDropInventory(player, StoneChest.CHEST, DropTableType.CHEST)
+                val loot = DropTableFactory.createDropInventory(player, StoneChest.CHEST, DropTableType.CHEST).orEmpty()
+                gg.rsmod.plugins.content.quests.tab.UnlockChests.opened(player, gg.rsmod.plugins.content.quests.tab.UnlockChests.STONE, loot)
                 player.addXp(Skills.THIEVING, StoneChest.XP, checkBrawlingGloves = true)
                 player.filterableMessage("You pick the lock and steal from the chest.")
             } else {
