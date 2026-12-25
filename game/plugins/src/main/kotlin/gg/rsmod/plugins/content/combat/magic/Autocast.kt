@@ -317,7 +317,8 @@ object Autocast {
             player.attr.remove(Combat.CASTING_SPELL)
             player.attr.remove(MANUAL_TARGET)
         }
-        val spell = resolve(player)
+        // FOTOTOOL4-2512: a photo bot casts the spell chosen in the Photo Studio, with any weapon.
+        val spell = gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.spellFor(player, target) ?: resolve(player)
         if (spell != null) {
             player.attr[Combat.CASTING_SPELL] = spell
             player.attr[AUTO_CAST] = true
@@ -325,6 +326,9 @@ object Autocast {
             dropAutoSpell(player)
         }
     }
+
+    /** A photo bot goes back to its weapon. */
+    fun dropSpell(player: Player) = dropAutoSpell(player)
 
     /** A manual cast (spell used on a target): single cast, the saved autocast choice is untouched. */
     fun markManualCast(player: Player, spell: CombatSpell, target: gg.rsmod.game.model.entity.Pawn) {

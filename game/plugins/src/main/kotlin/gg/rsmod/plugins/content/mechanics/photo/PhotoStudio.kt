@@ -8,6 +8,7 @@ import gg.rsmod.game.model.SkinColours
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR
 import gg.rsmod.game.model.attr.PHOTO_ACTOR_ATTR
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Npc
@@ -32,11 +33,17 @@ import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.refreshBonuses
 import gg.rsmod.plugins.api.ext.searchItemInput
 import gg.rsmod.plugins.api.ext.sendOption
+import gg.rsmod.plugins.api.ext.setSpellbook
+import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.content.cmd.conformance.Bots
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.magic.Autocast
+import gg.rsmod.plugins.content.combat.removeCombatTarget
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
+import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.inter.emotes.Emote
 import gg.rsmod.plugins.content.items.food.Food
@@ -54,15 +61,23 @@ import gg.rsmod.game.model.attr.PHOTO_DEATH_HOOK
 import gg.rsmod.plugins.api.SkullIcon
 import gg.rsmod.plugins.content.combat.poison
 import gg.rsmod.plugins.content.combat.venom
+import gg.rsmod.plugins.content.magic.MagicSpells
 import gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreator
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.plugins.content.mechanics.pvp.RiskSkull
 import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
+import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_ATTR
+import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_LIFETIME_TIMER
 import gg.rsmod.plugins.content.skills.summoning.Familiar
+import gg.rsmod.plugins.content.skills.summoning.FamiliarAssistMode
+import gg.rsmod.plugins.content.skills.summoning.FamiliarCapabilityTable
 import gg.rsmod.plugins.content.skills.summoning.Pets
+import gg.rsmod.plugins.content.skills.summoning.SummoningCombatDefinitions
+import gg.rsmod.plugins.content.skills.summoning.SummoningCombatLevels
 import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
+import java.lang.ref.WeakReference
 
 /** Temporary, owner-directed cast for photography on the test world. */
 object PhotoStudio {
@@ -102,8 +117,22 @@ object PhotoStudio {
     private val HOLD = AttributeKey<Boolean>()
     /** The bot's own plain kits while it wears a Legendary Look, so "Look: own" gives them back. */
     private val PLAIN_LOOKS = AttributeKey<IntArray>()
+    /** FOTOTOOL4-2512 (owner 'per bot kunnen instellen welke spell z casten'): the spell this bot casts at everything it fights. */
+    private val SPELL = AttributeKey<CombatSpell>()
+    /** "Always special": the bot uses its weapon's special attack every time, the energy never runs out. */
+    private val SPEC_ALWAYS = AttributeKey<Boolean>()
+    /** The bot's Summoning familiar only walks along (the "Familiar fights" switch is off). */
+    private val PEACEFUL_FAMILIAR = AttributeKey<Boolean>()
+    /** Side in a team fight: 0 or 1. */
+    private val TEAM = AttributeKey<Int>()
+    /** A monster put down with the studio: only photo bots fight it, and it never dies (so never drops). */
+    private val PHOTO_MONSTER = AttributeKey<Player>()
+    /** Owner 25-12 (his choice '2 lege tiles ertussen'): every two bots stand at least this many tiles apart. */
+    const val SPACING = 3
+    private const val MAX_MONSTERS = 10
     private const val AUTO_RADIUS = 8
     private const val STROLL_RADIUS = 4
+    private const val SPREAD_RADIUS = 11
     private val slots = EquipmentType.values
 
     internal class Scene(val director: Player) {
@@ -122,6 +151,9 @@ object PhotoStudio {
         var autoFight = false
         /** FOTOSTUDIO-DMM-DRUKTE: idle bots stroll around their spot. */
         var roam = false
+        /** FOTOTOOL4-2512: two teams fight each other until Stop. */
+        var teamFight = false
+        val monsters = mutableListOf<Npc>()
 
         val remaining: Int get() = MAX_ACTORS - actors.size
 
@@ -138,9 +170,18 @@ object PhotoStudio {
         return owner === ownerOf(second) && (first.attr[ORDER] === second || second.attr[ORDER] === first)
     }
 
+    /** The photo bot whose familiar [pawn] is, or null. */
+    private fun familiarOwner(pawn: Pawn): Player? = (pawn as? Npc)?.owner?.takeIf { ownerOf(it) != null }
+
     fun canAttack(attacker: Pawn, target: Pawn): Boolean {
         val from = ownerOf(attacker)
         val to = ownerOf(target)
+        // FOTOTOOL4-2512: a photo monster and a bot's familiar stay inside the scene - no real player (or his familiar) fights them.
+        val master = familiarOwner(attacker)
+        if (master != null) return familiarMayAttack(attacker as Npc, master, target)
+        val real = attacker as? Player ?: (attacker as? Npc)?.owner
+        if (from == null && real != null && target is Npc && (target.attr[PHOTO_MONSTER] != null || familiarOwner(target) != null)) return false
+        if (attacker is Npc && attacker.attr[PHOTO_MONSTER] != null && target is Player && to == null) return false
         if (from == null && to == null) return true
         if (attacker === target || !near(attacker, target)) return false
         if (to != null && (!(target as Player).isOnline || target.attr[PAUSED] == true)) return false
@@ -152,6 +193,57 @@ object PhotoStudio {
             is Player -> from === to && paired(actor, target)
             else -> false
         }
+    }
+
+    /** FOTOTOOL4-2512 (owner 'als een bot een summoning monster heeft wil ik dat die kan aanvallen'): it joins its own bot's fight only. */
+    private fun familiarMayAttack(familiar: Npc, master: Player, target: Pawn): Boolean {
+        if (!master.isOnline || master.attr[PAUSED] == true || target === master || !near(familiar, target)) return false
+        return when (target) {
+            is Player -> ownerOf(target) === ownerOf(master) && target.isOnline && target.attr[PAUSED] != true && paired(master, target)
+            is Npc -> target.owner == null || target.owner === ownerOf(master)
+            else -> false
+        }
+    }
+
+    /** True for a bot's own familiar: it may fight in single-way combat too (the scene is staged). */
+    fun isPhotoFamiliar(familiar: Npc): Boolean = familiarOwner(familiar) != null
+
+    /** The spell [actor] casts at [target] now, or null for its weapon (no spell chosen, or its special attack is ready to go). */
+    fun spellFor(actor: Player, target: Pawn): CombatSpell? {
+        if (ownerOf(actor) == null) return null
+        val spell = actor.attr[SPELL] ?: return null
+        if (AttackTab.isSpecialEnabled(actor) && hasSpecial(actor)) return null
+        if (spell == CombatSpell.CRUMBLE_UNDEAD && !MagicCombatStrategy.isUndead(target)) return null
+        if (spell == CombatSpell.TELEPORT_BLOCK && target !is Player) return null
+        return spell
+    }
+
+    private fun hasSpecial(actor: Player): Boolean =
+        actor.equipment[EquipmentType.WEAPON.id]?.let { SpecialAttacks.hasSpecialAttack(it.id) } == true
+
+    /** Every combat spell a player can cast (the npc-only casts are left out). */
+    val SPELLS: List<CombatSpell> = CombatSpell.values.filter { it.componentId != -1 }
+
+    internal fun setSpell(actor: Player, name: String?) {
+        val spell = SPELLS.firstOrNull { it.name.equals(name, ignoreCase = true) }
+        if (spell == null) {
+            actor.attr.remove(SPELL)
+            Autocast.dropSpell(actor)
+            return
+        }
+        actor.attr[SPELL] = spell
+        actor.setSpellbook(Autocast.bookOf(spell))
+        actor.setVarbit(MagicSpells.INF_RUNES_VARBIT, 1)
+    }
+
+    /** One special attack: ready for the next hit, or right away for a special without a target (Dragon battleaxe). */
+    private fun special(actor: Client): Boolean {
+        val weapon = actor.equipment[EquipmentType.WEAPON.id] ?: return false
+        if (!SpecialAttacks.hasSpecialAttack(weapon.id)) return false
+        AttackTab.setEnergy(actor, 100)
+        if (SpecialAttacks.hasInstantSpecial(weapon.id)) return SpecialAttacks.executeInstant(actor)
+        actor.setVarp(AttackTab.SPECIAL_ATTACK_VARP, 1)
+        return true
     }
 
     /** Use the engine's auto-retaliate timing, but make an incoming NPC hit an allowed scene order. */
@@ -195,6 +287,7 @@ object PhotoStudio {
 
     internal fun setGod(actor: Player, on: Boolean) {
         actor.hitModifier = if (on) { hit -> hit.hitmarks.forEach { it.damage = 0 } } else null
+        actor.attr[FOLLOWER]?.hitModifier = actor.hitModifier
     }
 
     internal fun setSkull(actor: Player, colour: String) {
@@ -214,7 +307,17 @@ object PhotoStudio {
         RiskSkull.refresh(actor)
     }
 
-    /** A pet or familiar npc that follows [actor] (-1 = none). Only looks: it never fights, talks or carries anything. */
+    /** A Summoning familiar that attacks (a beast of burden, a pet or a healer never does). */
+    internal fun fights(npcId: Int): Boolean {
+        val definition = SummoningCombatDefinitions.getByNpc(npcId) ?: return false
+        return definition.isExecutable && definition.assistMode != FamiliarAssistMode.NONE &&
+            FamiliarCapabilityTable.forNpc(npcId)?.let { it.attacks && it.canReceiveAttackCommand } == true
+    }
+
+    /**
+     * A pet or familiar npc that follows [actor] (-1 = none). FOTOTOOL4-2512: a familiar that can fight joins the fights of its bot
+     * through the normal familiar combat ([FamiliarCombat.assist]); a pet or a beast of burden only walks along.
+     */
     internal fun setFollower(actor: Player, npcId: Int) {
         clearFollower(actor)
         if (npcId < 0 || actor.world.definitions.getNullable(NpcDef::class.java, npcId) == null) return
@@ -222,14 +325,42 @@ object PhotoStudio {
         npc.publicOwner = true
         npc.ignoresEntityCollision = true
         npc.respawnOverride = false
+        // Its hits count as the bot's: they show damage, but never finish a monster (Pawn PHOTO_ACTOR_ATTR).
+        npc.attr[PHOTO_ACTOR_ATTR] = true
+        npc.attr[DAMAGE_CREDIT_ATTR] = WeakReference(actor)
+        SummoningCombatLevels.forNpc(npcId)?.let { npc.setCombatLevel(it) }
         actor.world.spawn(npc)
         npc.facePawn(actor)
+        npc.hitModifier = actor.hitModifier
         actor.attr[FOLLOWER] = npc
+        wakeFamiliar(actor, npc)
     }
+
+    /** Hands [npc] to the Summoning engine (assist, follow) while it may fight, or takes it back to plain walking along. */
+    private fun wakeFamiliar(actor: Player, npc: Npc) {
+        if (fights(npc.id) && actor.attr[PEACEFUL_FAMILIAR] != true) {
+            actor.attr[FAMILIAR_ATTR] = WeakReference(npc)
+            actor.timers[FAMILIAR_LIFETIME_TIMER] = FAMILIAR_LIFETIME
+        } else if (actor.attr[FAMILIAR_ATTR]?.get() === npc) {
+            npc.removeCombatTarget()
+            actor.attr.remove(FAMILIAR_ATTR)
+            actor.timers.remove(FAMILIAR_LIFETIME_TIMER)
+        }
+    }
+
+    internal fun setFamiliarFights(actor: Player, on: Boolean) {
+        if (on) actor.attr.remove(PEACEFUL_FAMILIAR) else actor.attr[PEACEFUL_FAMILIAR] = true
+        actor.attr[FOLLOWER]?.takeIf { actor.world.npcs.contains(it) }?.let { wakeFamiliar(actor, it) }
+    }
+
+    /** Longer than any photo session; the engine's familiar tick would send an unlimited one home. */
+    private const val FAMILIAR_LIFETIME = 1_000_000
 
     private fun clearFollower(actor: Player) {
         val npc = actor.attr[FOLLOWER] ?: return
         actor.attr.remove(FOLLOWER)
+        actor.attr.remove(FAMILIAR_ATTR)
+        actor.timers.remove(FAMILIAR_LIFETIME_TIMER)
         if (actor.world.npcs.contains(npc)) actor.world.remove(npc)
     }
 
@@ -253,7 +384,13 @@ object PhotoStudio {
             val max = actor.skills.getMaxLevel(Skills.PRAYER)
             if (actor.getCurrentPrayerPoints() < max) actor.setCurrentPrayerPoints(max)
         }
-        actor.attr[FOLLOWER]?.let { npc -> if (actor.world.npcs.contains(npc) && actor.isAlive()) Familiar.follow(actor, npc) }
+        // A fighting familiar is followed up by the engine itself (Familiar.tick).
+        actor.attr[FOLLOWER]?.let { npc ->
+            if (actor.world.npcs.contains(npc) && actor.isAlive() && actor.attr[FAMILIAR_ATTR]?.get() !== npc) Familiar.follow(actor, npc)
+        }
+        // The energy is full again for every attack; an instant special (no target) only goes off with the button.
+        if (actor.attr[SPEC_ALWAYS] == true && actor.getCombatTarget() != null && hasSpecial(actor) &&
+            !SpecialAttacks.hasInstantSpecial(actor.equipment[EquipmentType.WEAPON.id]!!.id)) (actor as? Client)?.let { special(it) }
         (actor as? Client)?.let { crowd(it) }
         actor.timers[upkeepTimer] = 1
     }
@@ -262,8 +399,12 @@ object PhotoStudio {
     private fun crowd(actor: Client) {
         val director = ownerOf(actor) ?: return
         val scene = director.attr[SCENE] ?: return
-        if (!scene.autoFight && !scene.roam) return
+        if (!scene.autoFight && !scene.roam && !scene.teamFight) return
         if ((actor.world.currentCycle + actor.index) % 5 != 0 || !PhotoCrowd.idle(actor) || !near(director, actor)) return
+        if (scene.teamFight && actor.attr[TEAM] != null) {
+            if (actor.attr[HOLD] != true) nextOpponent(scene, actor)?.let { order(actor, it) }
+            return
+        }
         if (scene.autoFight && actor.attr[HOLD] != true) {
             val target = PhotoCrowd.randomTarget(actor, AUTO_RADIUS, { npc ->
                 (npc.owner == null || npc.owner === director) && near(director, npc) &&
@@ -281,8 +422,188 @@ object PhotoStudio {
         }
         if (scene.roam && actor.world.random(3) == 0) {
             val anchor = actor.attr[ANCHOR] ?: actor.tile.also { actor.attr[ANCHOR] = it }
-            PhotoCrowd.strollTile(actor, anchor, STROLL_RADIUS, { canStand(director, it) && sameMap(director, it) })?.let { actor.walkTo(it) }
+            PhotoCrowd.strollTile(actor, anchor, STROLL_RADIUS, { tile ->
+                canStand(director, tile) && sameMap(director, tile) && scene.actors.none { it !== actor && it.tile.isWithinRadius(tile, SPACING - 1) }
+            })?.let { actor.walkTo(it) }
         }
+    }
+
+    /** Sends [actor] at [target]; false when it may not or cannot fight it now. */
+    private fun order(actor: Client, target: Pawn): Boolean {
+        actor.attr.remove(PAUSED)
+        if (target is Player) target.attr.remove(PAUSED)
+        actor.attr[ORDER] = target
+        if (Combat.canEngage(actor, target)) {
+            actor.attack(target)
+            if (actor.getCombatTarget() === target) return true
+        }
+        actor.attr.remove(ORDER)
+        return false
+    }
+
+    /** The other team's living bot with the fewest opponents, the nearest first. */
+    private fun nextOpponent(scene: Scene, actor: Client): Client? =
+        scene.actors.filter { it.attr[TEAM] != null && it.attr[TEAM] != actor.attr[TEAM] && it.isOnline && it.isAlive() && near(actor, it) }
+            .minWithOrNull(compareBy({ foe -> scene.actors.count { it.attr[ORDER] === foe } }, { it.tile.getDistance(actor.tile) }))
+
+    /** FOTOTOOL4-2512: two teams in two rows facing each other; their familiars join, everyone keeps fighting until Stop. */
+    private fun teamFight(player: Player, scene: Scene) {
+        if (scene.actors.size < 2) {
+            player.message("A team fight needs at least 2 photo bots.")
+            return
+        }
+        scene.autoFight = false
+        scene.roam = false
+        scene.actors.forEachIndexed { i, a -> a.attr[TEAM] = i % 2; a.attr.remove(HOLD) }
+        formation(player, scene, "rows")
+        scene.teamFight = true
+        scene.actors.forEach { actor -> nextOpponent(scene, actor)?.let { order(actor, it) } }
+        player.message("Team fight: ${(scene.actors.size + 1) / 2} against ${scene.actors.size / 2}. Press Stop all to end it.")
+    }
+
+    // ---- places (owner 25-12 'als je bots spawnd wil ik ze minimaal 2 tiles afstand van elkaar') -----------------------------
+
+    /** Offsets (across, ahead) from the middle of a formation for [count] bots, at least [SPACING] tiles apart. */
+    internal fun formationOffsets(shape: String, count: Int): List<Pair<Int, Int>> {
+        fun row(n: Int, ahead: Int) = (0 until n).map { (it * SPACING - (n - 1) * SPACING / 2) to ahead }
+        return when (shape) {
+            // Two rows five tiles apart: bot 1, 3, 5 ... in front, 2, 4, 6 ... across from them.
+            "rows" -> {
+                val front = row((count + 1) / 2, 3)
+                val back = row(count / 2, 8)
+                (0 until count).map { if (it % 2 == 0) front[it / 2] else back[it / 2] }
+            }
+            "circle" -> {
+                // The smallest circle on whole tiles that still leaves the empty tiles between every two bots.
+                generateSequence(SPACING) { it + 1 }.map { radius ->
+                    (0 until count).map { i ->
+                        val angle = 2 * Math.PI * i / count
+                        Math.round(radius * Math.sin(angle)).toInt() to Math.round(radius * Math.cos(angle)).toInt()
+                    }
+                }.first { spots ->
+                    spots.indices.all { i ->
+                        (0 until i).all { j ->
+                            maxOf(Math.abs(spots[i].first - spots[j].first), Math.abs(spots[i].second - spots[j].second)) >= SPACING
+                        }
+                    }
+                }
+            }
+            "wedge" -> (0 until count).map { i ->
+                val depth = (i + 1) / 2
+                (if (i % 2 == 0) depth else -depth) * SPACING to SPACING + depth * SPACING
+            }
+            "square" -> {
+                val side = Math.ceil(Math.sqrt(count.toDouble())).toInt()
+                (0 until count).map { i -> (i % side * SPACING - (side - 1) * SPACING / 2) to SPACING + i / side * SPACING }
+            }
+            // line: at most 9 next to each other, then a second line behind it.
+            else -> (0 until count).chunked(9).flatMapIndexed { line, part -> row(part.size, SPACING + line * SPACING) }
+        }
+    }
+
+    /** Puts every bot in [shape] in front of the director (circle: around him), all looking at him; rows look at each other. */
+    private fun formation(player: Player, scene: Scene, shape: String) {
+        val ahead = when (player.faceDirection) {
+            Direction.NORTH, Direction.NORTH_EAST, Direction.NORTH_WEST -> 0 to 1
+            Direction.EAST -> 1 to 0
+            Direction.WEST -> -1 to 0
+            else -> 0 to -1
+        }
+        val wanted = formationOffsets(shape, scene.actors.size).map { (across, far) ->
+            player.tile.transform(ahead.first * far + ahead.second * across, ahead.second * far - ahead.first * across, 0)
+        }
+        settle(player, scene, scene.actors, wanted)
+        if (shape == "rows") {
+            scene.actors.chunked(2).forEach { pair -> if (pair.size == 2) { pair[0].faceTile(pair[1].tile); pair[1].faceTile(pair[0].tile) } }
+        }
+    }
+
+    /** Stands [actors] on their [wanted] tiles, or on the nearest free tile that keeps [SPACING]; closer together only when a room is full. */
+    private fun settle(player: Player, scene: Scene, actors: List<Client>, wanted: List<Tile>? = null) {
+        val open = availableTiles(player)
+        val taken = mutableListOf(player.tile)
+        scene.actors.filter { it !in actors }.mapTo(taken) { it.tile }
+        var tight = 0
+        actors.forEachIndexed { i, actor ->
+            stopFight(actor)
+            val want = wanted?.getOrNull(i) ?: player.tile
+            val byDistance = open.sortedBy { it.getDistance(want) }
+            val tile = (SPACING downTo 1).firstNotNullOfOrNull { gap ->
+                byDistance.firstOrNull { free(it, taken, gap) }?.also { if (gap < SPACING) tight++ }
+            } ?: player.tile
+            taken += tile
+            actor.teleportTo(tile)
+            actor.attr[ANCHOR] = tile
+            actor.attr.remove(PAUSED)
+            actor.faceTile(player.tile)
+        }
+        if (tight > 0) player.message("There is too little room here: $tight photo bot(s) stand closer together than 2 empty tiles.")
+    }
+
+    private fun free(tile: Tile, taken: List<Tile>, gap: Int): Boolean = taken.none { it.isWithinRadius(tile, gap - 1) }
+
+    /** Up to [count] of [open], in its order, at least [SPACING] from everything in [taken] and from each other. */
+    internal fun spaced(open: List<Tile>, taken: List<Tile>, count: Int): List<Tile> {
+        val all = taken.toMutableList()
+        val out = mutableListOf<Tile>()
+        for (tile in open) {
+            if (out.size >= count) break
+            if (free(tile, all, SPACING)) { out += tile; all += tile }
+        }
+        return out
+    }
+
+    // ---- monsters for the photo -----------------------------------------------------------------------------------------------
+
+    /** "monster <name or id>": puts it down in front of the director; "monster clear" takes them all away. */
+    private suspend fun QueueTask.monster(player: Player, scene: Scene, query: String) {
+        val defs = player.world.definitions
+        val name = query.ifBlank { inputString("Which monster or boss? (part of the name)") }.trim()
+        if (name.length < 2) return
+        val monsters = player.world.plugins.allNpcCombatDefs()
+        val known = { id: Int -> defs.getNullable(NpcDef::class.java, id)?.takeIf { it.isAttackable() && monsters.containsKey(id) } }
+        val found = name.toIntOrNull()?.let { id -> listOfNotNull(known(id)) }
+            ?: monsters.keys.toList().mapNotNull(known).filter { it.name.contains(name, ignoreCase = true) }
+                .sortedWith(compareBy({ !it.name.equals(name, ignoreCase = true) }, { it.name }, { it.id })).distinctBy { it.name.lowercase() to it.combatLevel }.take(30)
+        if (found.isEmpty()) {
+            player.message("No monster is called '$name'.")
+            return
+        }
+        val pick = if (found.size == 1) 1 else options(*found.map { "${it.name}${if (it.combatLevel > 0) " (level ${it.combatLevel})" else ""} [${it.id}]" }.toTypedArray(), title = "Which one?")
+        val def = found.getOrNull(pick - 1) ?: return
+        if (scene.monsters.size >= MAX_MONSTERS) {
+            player.message("There are already $MAX_MONSTERS photo monsters: remove them first.")
+            return
+        }
+        val size = def.size
+        val taken = scene.actors.map { it.tile } + player.tile
+        val open = availableTiles(player)
+        val room = open.toSet()
+        val tile = open.firstOrNull { t ->
+            (0 until size).all { dx -> (0 until size).all { dz -> t.transform(dx, dz, 0).let { it in room && it !in taken } } } &&
+                scene.monsters.none { it.tile.isWithinRadius(t, maxOf(size, it.getSize())) }
+        }
+        if (tile == null) {
+            player.message("There is no room for ${def.name} here (it is $size by $size tiles).")
+            return
+        }
+        val npc = Npc(def.id, tile, player.world)
+        npc.respawnOverride = false
+        npc.walkRadius = 0
+        npc.attr[PHOTO_MONSTER] = player
+        player.world.spawn(npc)
+        npc.faceTile(player.tile)
+        scene.monsters += npc
+        player.message("${def.name} is ready. 'All attack monster' sends every photo bot at it; it never dies.")
+        pushRoster(scene)
+    }
+
+    private fun clearMonsters(scene: Scene) {
+        scene.monsters.toList().forEach { npc ->
+            scene.actors.filter { it.attr[ORDER] === npc || it.getCombatTarget() === npc }.forEach { stop(it) }
+            if (npc.world.npcs.contains(npc)) npc.world.remove(npc)
+        }
+        scene.monsters.clear()
     }
 
     private fun sameMap(player: Player, tile: Tile): Boolean =
@@ -290,6 +611,9 @@ object PhotoStudio {
 
     fun isDirectedAttack(attacker: Pawn, target: Pawn): Boolean =
         ownerOf(attacker) != null && canAttack(attacker, target)
+
+    /** Who may use the owner's tools (Photo Studio, Item Tool): an admin on the test server, on the live world only the owner. */
+    fun mayDirect(player: Player): Boolean = available(player)
 
     private fun available(player: Player): Boolean =
         player is Client && ownerOf(player) == null &&
@@ -303,6 +627,7 @@ object PhotoStudio {
     fun logout(player: Player) {
         val scene = player.attr[SCENE] ?: return
         player.attr.remove(SCENE)
+        clearMonsters(scene)
         scene.actors.toList().forEach { remove(scene, it) }
     }
 
@@ -385,15 +710,56 @@ object PhotoStudio {
                 if (!PhotoBosses.teleport(player, key)) { player.message("That boss room could not be opened."); return }
                 if (args.getOrNull(2) == "bring" && scene.actors.isNotEmpty()) player.world.queue { wait(2); bring(player, scene) }
             }
+            // FOTOTOOL4-2512 (owner 25-12): formations, a team fight, monsters, spells and specials.
+            "form" -> {
+                scene.teamFight = false
+                formation(player, scene, args.getOrNull(1) ?: "line")
+                pushRoster(scene)
+            }
+            "teams" -> { teamFight(player, scene); pushRoster(scene) }
+            "monster" -> when (args.getOrNull(1)) {
+                "clear" -> { clearMonsters(scene); player.message("The photo monsters are gone."); pushRoster(scene) }
+                "attack" -> {
+                    val monster = scene.monsters.lastOrNull { it.isSpawned() && it.isAlive() }
+                    if (monster == null) { player.message("Put down a monster first."); return }
+                    scene.teamFight = false
+                    val sent = scene.actors.count { stopFight(it); it.attr.remove(HOLD); near(it, monster) && order(it, monster) }
+                    player.message("$sent photo bot(s) attack ${monster.def.name}.")
+                    pushRoster(scene)
+                }
+                else -> { player.closeModalInterface(); player.queue { monster(player, scene, args.drop(1).joinToString(" ")) } }
+            }
+            "spellall" -> {
+                scene.actors.forEach { setSpell(it, args.getOrNull(1)) }
+                player.message(if (args.getOrNull(1) == "off") "Every photo bot fights with its weapon again." else "Every photo bot casts that spell now.")
+                pushRoster(scene)
+            }
+            "specall" -> {
+                val ready = scene.actors.count { special(it) }
+                player.message("$ready photo bot(s) use their special attack now.")
+            }
+            "specials" -> {
+                val on = args.getOrNull(1) == "on"
+                scene.actors.forEach { if (on) it.attr[SPEC_ALWAYS] = true else it.attr.remove(SPEC_ALWAYS) }
+                player.message(if (on) "Every photo bot uses only special attacks." else "The photo bots attack normally again.")
+                pushRoster(scene)
+            }
+            "familiars" -> {
+                val on = args.getOrNull(1) != "off"
+                scene.actors.forEach { setFamiliarFights(it, on) }
+                player.message(if (on) "Every familiar that can fight joins its bot." else "The familiars only walk along.")
+                pushRoster(scene)
+            }
             "stopall" -> {
                 scene.autoFight = false
                 scene.roam = false
+                scene.teamFight = false
                 scene.actors.forEach { stopFight(it) }
                 player.message("All photo bots stopped (auto attack and walking off).")
                 pushRoster(scene)
             }
-            "clear" -> scene.actors.toList().forEach { remove(scene, it) }
-            "roster" -> { pushRoster(scene); pushSlots(player) }
+            "clear" -> { scene.teamFight = false; scene.actors.toList().forEach { remove(scene, it) } }
+            "roster" -> { pushSpells(player); pushRoster(scene); pushSlots(player) }
             "deaths" -> {
                 scene.despawnOnDeath = args.getOrNull(1) != "off"
                 player.message(if (scene.despawnOnDeath) "A photo bot that dies now leaves the scene." else "A photo bot that dies now stands up again.")
@@ -478,6 +844,14 @@ object PhotoStudio {
                     }
                     "attackbot" -> botArg(scene, rest.getOrNull(1))?.takeIf { it !== actor }?.let { startAttack(player, scene, actor, it) }
                     "nofollower" -> clearFollower(actor)
+                    // FOTOTOOL4-2512 (owner 'per bot instellen welke spell z casten'): "spell <NAME|off>", "special" once, "specials on|off".
+                    "spell" -> setSpell(actor, rest.getOrNull(1))
+                    "special" -> if (!special(actor)) player.message("${actor.username}'s weapon has no special attack.")
+                    "specials" -> if (rest.getOrNull(1) == "on") {
+                        actor.attr[SPEC_ALWAYS] = true
+                        if (!hasSpecial(actor)) player.message("${actor.username}'s weapon has no special attack; it starts when you give it one that has.")
+                    } else actor.attr.remove(SPEC_ALWAYS)
+                    "familiar" -> setFamiliarFights(actor, rest.getOrNull(1) != "off")
                     "poison" -> actor.poison(6)
                     "venom" -> actor.venom()
                     "cure" -> { Poison.cure(actor); Venom.cure(actor, 0, announce = false) }
@@ -527,8 +901,7 @@ object PhotoStudio {
         val line = savedLine(player, actor)
         val copy = spawn(player, scene, 1, dress = false).firstOrNull() ?: return
         runCatching { applySaved(player, copy, line, keepPlace = false) }
-        val spot = Direction.values().asSequence().filter { it != Direction.NONE }.map { actor.tile.step(it) }
-            .firstOrNull { tile -> canStand(player, tile) && scene.actors.none { it.tile == tile } }
+        val spot = spaced(availableTiles(player).sortedBy { it.getDistance(actor.tile) }, scene.actors.filter { it !== copy }.map { it.tile } + player.tile, 1).firstOrNull()
         if (spot != null) { copy.teleportTo(spot); copy.attr[ANCHOR] = spot }
         copy.faceTile(player.tile)
         pushRoster(scene)
@@ -661,10 +1034,17 @@ object PhotoStudio {
             return emptyList()
         }
         val made = mutableListOf<Client>()
-        val positions = availableTiles(player, if (spread) 6 else 3).filter { tile -> scene.actors.none { it.tile == tile } }
-            .let { if (spread) it.shuffled() else it }
+        // Owner 25-12: always 2 empty tiles between two bots (and between a bot and you); what does not fit is not spawned.
+        val open = availableTiles(player)
+        val taken = scene.actors.map { it.tile } + player.tile
+        val near = spaced(open, taken, pick)
+        val positions = (if (spread) spaced(open.filter { it.isWithinRadius(player.tile, SPREAD_RADIUS) }.shuffled(), taken, pick) else near)
+            .let { if (it.size < near.size) near else it }
+        // A saved scene puts its bots on their own places right after this, so those may start anywhere.
+        val fits = if (dress) minOf(pick, positions.size) else pick
+        if (fits < pick) player.message("Only $fits more photo bot(s) fit here with 2 empty tiles between them: go to a more open place for the rest.")
         val used = player.world.players.entries.filterNotNull().map { it.username.lowercase() }.toMutableSet()
-        repeat(pick) { offset ->
+        repeat(fits) { offset ->
             val index = scene.actors.size
             if (scene.remaining <= 0) return made
             val base = fixedName?.takeIf { it.lowercase() !in used } ?: names.firstOrNull { it.lowercase() !in used } ?: "Scene Cast"
@@ -688,29 +1068,31 @@ object PhotoStudio {
         return made
     }
 
-    private fun availableTiles(player: Player, radius: Int = 3): List<Tile> {
+    /** Every tile the director could walk to within [radius] steps' reach, the nearest first (so never behind a wall or in a locked room). */
+    private fun availableTiles(player: Player, radius: Int = RANGE - 2): List<Tile> {
         val origin = player.tile
         val map = player.world.instanceAllocator.getMap(origin)
-        return (-radius..radius).flatMap { x -> (-radius..radius).map { z -> origin.transform(x, z, 0) } }
-            .filter { it != origin && player.world.instanceAllocator.getMap(it) === map && canStand(player, it) }
-            .sortedWith(compareBy({ it.getDistance(origin) }, { it.x }, { it.z }))
+        val seen = hashSetOf(origin)
+        val queue = ArrayDeque(listOf(origin))
+        while (queue.isNotEmpty()) {
+            val from = queue.removeFirst()
+            for (direction in Direction.NESW) {
+                val to = from.step(direction)
+                if (to in seen || !to.isWithinRadius(origin, radius) || player.world.instanceAllocator.getMap(to) !== map) continue
+                if (player.world.chunks.get(to, createIfNeeded = false) == null || !player.world.collision.canStep(from, direction)) continue
+                seen += to
+                queue += to
+            }
+        }
+        seen -= origin
+        return seen.sortedWith(compareBy({ it.getDistance(origin) }, { it.x }, { it.z }))
     }
 
     private fun canStand(player: Player, tile: Tile): Boolean =
         player.world.chunks.get(tile, createIfNeeded = false) != null &&
             Direction.NESW.any { player.world.collision.canStep(tile, it) }
 
-    private fun bring(player: Player, scene: Scene) {
-        val origin = player.tile
-        val nearby = availableTiles(player)
-        scene.actors.forEachIndexed { index, actor ->
-            stopFight(actor)
-            actor.teleportTo(nearby.getOrElse(index) { origin })
-            actor.attr[ANCHOR] = actor.tile
-            actor.attr.remove(PAUSED)
-            actor.faceTile(origin)
-        }
-    }
+    private fun bring(player: Player, scene: Scene) = settle(player, scene, scene.actors)
 
     /** True when the dialog was intentionally closed so the director can click a tile. */
     private suspend fun QueueTask.actorMenu(player: Player, scene: Scene, actor: Client): Boolean {
@@ -971,17 +1353,20 @@ object PhotoStudio {
         // Scene row: despawnOnDeath (1/0). Bot row: index:name:hp:maxhp:eatBelow:weapon:god:skull:keys:follower.
         // Gear row (one per worn slot): index:slot:item name.
         // FOTOSTUDIO-DMM-DRUKTE: scene row = despawnOnDeath:autoFight:roam (an older client reads only the first field).
-        ClientHud.send(scene.director, "photoroster|${if (scene.despawnOnDeath) 1 else 0}:${if (scene.autoFight) 1 else 0}:${if (scene.roam) 1 else 0}")
+        ClientHud.send(scene.director, "photoroster|${if (scene.despawnOnDeath) 1 else 0}:${if (scene.autoFight) 1 else 0}:${if (scene.roam) 1 else 0}:" +
+            "${if (scene.teamFight) 1 else 0}:${scene.monsters.count { it.world.npcs.contains(it) }}")
         fun clean(text: String, max: Int) = text.replace(Regex("[:;|]"), " ").take(max)
         scene.actors.forEach { a ->
-            val weapon = clean(a.equipment[EquipmentType.WEAPON.id]?.getName(defs) ?: "Unarmed", 40)
-            val follower = a.attr[FOLLOWER]?.takeIf { a.world.npcs.contains(it) }?.let { clean(it.def.name, 30) } ?: ""
+            val weapon = clean(a.equipment[EquipmentType.WEAPON.id]?.getName(defs) ?: "Unarmed", 34)
+            val follower = a.attr[FOLLOWER]?.takeIf { a.world.npcs.contains(it) }?.let { clean(it.def.name, 26) } ?: ""
             ClientHud.send(scene.director,
                 "photobot|${a.index}:${a.username}:${a.getCurrentLifepoints()}:${a.skills.getMaxLevel(Skills.CONSTITUTION)}:" +
                     "${a.attr[EAT_BELOW] ?: 0}:$weapon:${if (a.hitModifier != null) 1 else 0}:${a.attr[SKULL] ?: "off"}:" +
                     "${a.attr[RiskSkull.ADMIN_KEYS] ?: 0}:$follower:${tierLabel(a)}:${a.combatLevel}:${a.attr[OVERHEAD] ?: -1}:" +
                     "${a.appearance.colors.getOrElse(SKIN) { 0 }}:${legendaryOf(a)}:${if (a.appearance.gender == Gender.FEMALE) 1 else 0}:" +
-                    clean(RiskSkull.iconFor(a).name.lowercase(), 40))
+                    clean(RiskSkull.iconFor(a).name.lowercase(), 30) +
+                    // FOTOTOOL4-2512: spell, always special, familiar (0 = none that fights, 1 = fights, 2 = only walks along).
+                    ":${a.attr[SPELL]?.name ?: ""}:${if (a.attr[SPEC_ALWAYS] == true) 1 else 0}:${familiarState(a)}")
             slots.forEachIndexed { i, slot ->
                 a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
             }
@@ -992,6 +1377,14 @@ object PhotoStudio {
         LegendaryLooks.LOOKS.forEach { ClientHud.send(scene.director, "photolook|${it.index}:${clean(it.name, 40)}") }
         // FOTOTOOL-BOTSPRONG-1812: the client shows the new list only when it is complete (a half list made the selection jump).
         ClientHud.send(scene.director, "photoend|${scene.actors.size}")
+    }
+
+    private fun familiarState(a: Client): Int =
+        a.attr[FOLLOWER]?.takeIf { a.world.npcs.contains(it) && fights(it.id) }?.let { if (a.attr[PEACEFUL_FAMILIAR] == true) 2 else 1 } ?: 0
+
+    /** The spells for the panel's list: `photospells|NAME,NAME,...` in as few messages as fit. */
+    private fun pushSpells(player: Player) {
+        SPELLS.map { it.name }.chunked(10).forEachIndexed { i, part -> ClientHud.send(player, "photospells|$i|${part.joinToString(",")}") }
     }
 
     /** Pet or Summoning familiar behind a bot: type part of the name, pick one. */
@@ -1012,6 +1405,7 @@ object PhotoStudio {
         } else {
             SummoningPouchData.values.map { (defs.getNullable(NpcDef::class.java, it.npc)?.name ?: it.name) to it.npc }
                 .filter { it.first.contains(name, ignoreCase = true) }.distinctBy { it.second }
+                .map { (label, npc) -> (if (fights(npc)) "$label (fights)" else "$label (does not fight)") to npc }
         }.sortedBy { it.first }.take(20)
         if (found.isEmpty()) {
             player.message("Nothing matches '$name'.")
@@ -1142,7 +1536,7 @@ object PhotoStudio {
         setKeys(actor, 0)
         when (rnd.nextInt(100)) {
             in 0 until 30 -> Pets.allVariants().map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
-            in 30 until 50 -> SummoningPouchData.values.map { it.npc }.distinct().randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
+            in 30 until 50 -> SummoningPouchData.values.map { it.npc }.distinct().filter { fights(it) }.randomOrNull(rnd)?.let { setFollower(actor, it) } ?: clearFollower(actor)
             else -> clearFollower(actor)
         }
         if (rnd.nextInt(100) < 30) {
@@ -1251,7 +1645,8 @@ object PhotoStudio {
 
     /**
      * dx|dz|gear|overhead|skull|keys|eatBelow|follower|god|tier|look|name|levels (look = gender_looks_colours, levels = the 7 combat
-     * skills; fields 10-12 since 18-12, an older line simply has no look, name or own levels).
+     * skills; fields 10-12 since 18-12, an older line simply has no look, name or own levels)|spell|always special|familiar fights
+     * (13-15 since 25-12).
      */
     private fun savedLine(player: Player, a: Client): String {
         val gear = slots.joinToString(",") { s -> a.equipment[s.id]?.let { "${it.id}x${it.amount}" } ?: "-" }
@@ -1260,7 +1655,8 @@ object PhotoStudio {
         val levels = COMBAT_SKILLS.joinToString(".") { a.skills.getMaxLevel(it).toString() }
         return listOf(a.tile.x - player.tile.x, a.tile.z - player.tile.z, gear, a.attr[OVERHEAD] ?: -1, a.attr[SKULL] ?: "off",
             a.attr[RiskSkull.ADMIN_KEYS] ?: 0, a.attr[EAT_BELOW] ?: 0, a.attr[FOLLOWER]?.id ?: -1,
-            if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-", look, a.username.replace(Regex("[|]"), ""), levels).joinToString("|")
+            if (a.hitModifier != null) 1 else 0, a.attr[TIER] ?: "-", look, a.username.replace(Regex("[|]"), ""), levels,
+            a.attr[SPELL]?.name ?: "-", if (a.attr[SPEC_ALWAYS] == true) 1 else 0, if (a.attr[PEACEFUL_FAMILIAR] == true) 0 else 1).joinToString("|")
     }
 
     /** FOTOTOOL2-1812 (owner 'bots kun je niet hernoemen en saven'): 1-12 letters, digits, spaces, '-' or '_', not used by anyone online. */
@@ -1312,7 +1708,10 @@ object PhotoStudio {
         setSkull(actor, f[4])
         setKeys(actor, f[5].toInt())
         setEatBelow(actor, f[6].toInt())
+        setFamiliarFights(actor, f.getOrNull(15) != "0")
         setFollower(actor, f[7].toInt())
+        setSpell(actor, f.getOrNull(13))
+        if (f.getOrNull(14) == "1") actor.attr[SPEC_ALWAYS] = true else actor.attr.remove(SPEC_ALWAYS)
         setGod(actor, f.getOrNull(8) == "1")
         f.getOrNull(9)?.split(':')?.let { t -> PhotoCrowd.tier(t.getOrNull(0))?.let { tier -> setTierLevels(actor, tier, t.getOrNull(1)) } }
         f.getOrNull(12)?.split('.')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == COMBAT_SKILLS.size }?.let { levels ->
