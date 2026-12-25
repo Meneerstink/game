@@ -184,12 +184,15 @@ class TemporossTests {
         assertNull(player.attr[Tempoross.INSIDE])
     }
 
+    /** One tick of what he is doing; the queues are internal to the game module. */
+    private fun Client.work() = (gg.rsmod.game.model.entity.Pawn::class.java.methods.first { it.name.startsWith("getQueues") }.invoke(this) as gg.rsmod.game.model.queue.QueueTaskSet).cycle()
+
     /** The fight and the player's own work, tick by tick. */
     private fun run(fight: TemporossFight, player: Client, ticks: Int, until: () -> Boolean = { false }) {
         repeat(ticks) {
             if (until()) return
             fight.tick()
-            player.queues.cycle()
+            player.work()
         }
     }
 
@@ -203,13 +206,13 @@ class TemporossTests {
         player.inventory.add(Items.HARPOON)
         fun npc(osrs: Int) = cove.npcs().first { it.id == BossIds.npc(osrs) }
         // Only his own work runs here: a wave would take fish.
-        repeat(5) { stations.fish(player, npc(TemporossStations.SPOT_NORTH)); repeat(12) { player.queues.cycle() } }
+        repeat(5) { stations.fish(player, npc(TemporossStations.SPOT_NORTH)); repeat(12) { player.work() } }
         val raw = player.inventory.getItemCount(Tempoross.RAW)
         assertTrue(raw in 8..20, "$raw fish")
         assertEquals(raw * 5, cove.sailors.getValue(player).points)
         val shrine = gg.rsmod.game.model.entity.DynamicObject(BossIds.loc(TemporossStations.SHRINE)!!, 10, 0, player.tile)
         stations.cook(player, shrine)
-        repeat(raw * 3 + 2) { player.queues.cycle() }
+        repeat(raw * 3 + 2) { player.work() }
         assertEquals(raw, player.inventory.getItemCount(Tempoross.COOKED))
         assertEquals(raw * 15, cove.sailors.getValue(player).points)
         val energy = fight.energy
