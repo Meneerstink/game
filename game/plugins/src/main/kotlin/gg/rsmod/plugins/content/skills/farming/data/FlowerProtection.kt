@@ -30,5 +30,7 @@ object FlowerProtection {
             Patch.ArdougneAllotmentSouth to Patch.ArdougneFlower,
             Patch.MorytaniaAllotmentNorth to Patch.MorytaniaFlower,
             Patch.MorytaniaAllotmentSouth to Patch.MorytaniaFlower,
+            Patch.HosidiusAllotmentNorth to Patch.HosidiusFlower,
+            Patch.HosidiusAllotmentSouth to Patch.HosidiusFlower,
         )
 }

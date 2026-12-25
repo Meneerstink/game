@@ -5,7 +5,8 @@ import gg.rsmod.plugins.content.skills.farming.data.npcs.Farmer
 import gg.rsmod.plugins.content.skills.farming.npcs.FarmerDialogue
 import gg.rsmod.plugins.content.skills.farming.npcs.quickProtect
 
-Farmer.values().forEach { farmer ->
+// An imported gardener is skipped on a cache without him.
+Farmer.values().filter { farmer -> farmer.id < 15000 || if_npc_has_option(farmer.id, "talk-to") }.forEach { farmer ->
     on_npc_option(npc = farmer.id, option = "talk-to") {
         player.queue {
             FarmerDialogue(farmer).mainChat(this)

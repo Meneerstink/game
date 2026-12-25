@@ -75,12 +75,23 @@ enum class Patch(
      * Special
      */
     Calquat(Objs.CALQUAT_TREE_7807, "calquat tree patch", SeedType.Calquat),
+
+    /**
+     * Hosidius (Great Kourend, OSRS 27111 / 27113-27115): HosidiusFarmingPatchTool gives these imported locs the growth stages
+     */
+    HosidiusHerb(69093, "herb patch", SeedType.Herb),
+    HosidiusFlower(69089, "flower patch", SeedType.Flower),
+    HosidiusAllotmentNorth(69091, "allotment", SeedType.Allotment),
+    HosidiusAllotmentSouth(69092, "allotment", SeedType.Allotment),
     ;
 
     var varbit: Int = -1
         private set
 
     val persistenceId = id.toString()
+
+    /** An imported patch on a cache without its growth stages has no varbit and cannot be farmed. */
+    val usable: Boolean get() = varbit != -1 || id < 60942
 
     companion object {
         /**
