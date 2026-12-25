@@ -1275,6 +1275,11 @@ object OsrsItemImportTool {
             // of the same look: Seeing Red 4761 (barrows_interface_ahrim, nameless in 667), Hot Stuff 3903 (cert_reinit; 667 3903 =
             // Picture), Actual Vampyre Slayer / More at Stake 24708 (slayerguide_vampyre, past the 667 range).
             "slayer-reward-icons-2" to listOf(4761, 3903, 24708).map { Spec(it) },
+            // SPELER-20261224-32 (owner 24-12 'in alle interfaces van construction wordt er geen voorbeeld getoond'): the OSRS icon objects
+            // of the Furniture Creation Menu for the Achievement Gallery and Superior Garden pieces (20617-20652: altars, adventure
+            // logs, jewellery boxes, displays, quest list, spirit tree / fairy ring, topiary, pools, themes, fences, benches) and the
+            // Obelisk 21788 - display only; PohBuildUi.iconOf finds them by the piece's name.
+            "poh-menu-icons" to ((20617..20652) + 21788).map { Spec(it) },
             // N570: Krystilia's other 'unusual loot' - Slayer's enchantment 21257 (stackable, tradeable) and Slayer's staff (e) 21255
             // (untradeable; OSRS Wiki: 75 Magic + 55 Slayer, the Slayer's staff 4170 client params with 752 = 75, weapon type and attack
             // sound of 4170 in items.yml).
