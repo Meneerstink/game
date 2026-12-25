@@ -15,11 +15,15 @@ import kotlin.test.assertEquals
 class GearDpsCalcBonusTests {
     private val expected: Map<Int, Map<String, Int>> =
         mapOf(
+            1359 to mapOf("attack_speed" to 5), // Rune axe
+            2460 to mapOf("attack_speed" to 4), // Assorted flowers
+            2472 to mapOf("attack_speed" to 4), // Mixed flowers
             3194 to mapOf("defence_slash" to 1, "defence_crush" to 2), // Steel halberd (3194)
             1259 to mapOf("defence_crush" to 0), // Adamant spear (p)
             5016 to mapOf("equip_type" to -1), // Bone spear
             5712 to mapOf("defence_crush" to 0), // Adamant spear (p+)
             5726 to mapOf("defence_crush" to 0), // Adamant spear (p++)
+            6739 to mapOf("attack_speed" to 5), // Dragon axe
             6760 to mapOf("attack_speed" to 6), // Guthix mjolnir (6760)
             6762 to mapOf("attack_speed" to 6), // Saradomin mjolnir (6762)
             6764 to mapOf("attack_speed" to 6), // Zamorak mjolnir (6764)
