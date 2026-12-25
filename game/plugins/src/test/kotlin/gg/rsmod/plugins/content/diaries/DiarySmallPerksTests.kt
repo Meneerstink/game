@@ -127,4 +127,29 @@ class DiarySmallPerksTests {
         assertTrue("anti-venom(4)" in potion.names.map { it.lowercase() })
         assertEquals(8, gg.rsmod.plugins.content.activity.pyramid_plunder.PlunderRules.rooms.size)
     }
+
+    @Test
+    fun `hunting, crevice, gem rock, sewer and stairs tasks are the OSRS tasks again`() {
+        fun task(diary: Diary, tier: Diaries.Tier, n: Int) = Diaries.tasks(diary, tier)[n - 1]
+        for (skill in listOf(Skills.HUNTER, Skills.AGILITY)) levels.setBaseLevel(skill, 99)
+        mapOf(
+            task(Diary.WESTERN, Diaries.Tier.MEDIUM, 3) to "hunt:${gg.rsmod.plugins.content.skills.hunter.Pitfall.Beast.LARUPIA.label}",
+            task(Diary.WESTERN, Diaries.Tier.HARD, 4) to "hunt:falconry:${gg.rsmod.plugins.content.skills.hunter.Falconry.Catch.DASHING.name.lowercase()}",
+            task(Diary.ARDOUGNE, Diaries.Tier.HARD, 6) to "hunt:red salamander",
+            task(Diary.FALADOR, Diaries.Tier.MEDIUM, 11) to "shortcut:dwarven mine crevice",
+            task(Diary.KARAMJA, Diaries.Tier.MEDIUM, 14) to "hunt:${gg.rsmod.plugins.content.skills.hunter.Pitfall.Beast.GRAAHK.label}",
+        ).forEach { (task, event) ->
+            assertFalse(done(task.id), task.id)
+            Diaries.event(player, event)
+            assertTrue(done(task.id), task.id)
+        }
+        val topaz = task(Diary.KARAMJA, Diaries.Tier.MEDIUM, 19).trigger as Diaries.Trigger.Gain
+        assertTrue(topaz.area!!.has(Tile(2821, 2998)) && topaz.area!!.has(Tile(2840, 9397)))
+        val magic = task(Diary.LUMBRIDGE, Diaries.Tier.ELITE, 3).trigger as Diaries.Trigger.Gain
+        assertTrue(magic.area!!.has(Tile(3368, 3312)))
+        val platebody = task(Diary.LUMBRIDGE, Diaries.Tier.ELITE, 4).trigger as Diaries.Trigger.Gain
+        assertTrue(platebody.area!!.has(Tile(3112, 9688)))
+        val stairs = task(Diary.KARAMJA, Diaries.Tier.MEDIUM, 17).trigger as Diaries.Trigger.Enter
+        assertTrue(stairs.area!!.has(Tile(2643, 9594, 2)) && !stairs.area!!.has(Tile(2648, 9591, 0)))
+    }
 }

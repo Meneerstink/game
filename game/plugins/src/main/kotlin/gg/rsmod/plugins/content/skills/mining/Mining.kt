@@ -105,6 +105,13 @@ object Mining {
         level: Int,
         bonus: Double,
     ) {
+        if (rock == RockType.GEM) {
+            val glory = if (chargedGlory(player)) 3 else 1
+            if (interpolate(rock.lowChance * glory, rock.highChance * glory, level) * bonus <= RANDOM.nextInt(255)) return
+            val gem = RockType.Gem.of(player.world.random(RockType.Gem.TOTAL - 1))
+            onSuccess(player, gem.named, rock, obj, RockType.Product(gem.item, rock.experience, rock.lowChance, rock.highChance))
+            return
+        }
         if (rock.products.isEmpty()) {
             if (interpolate(rock.lowChance, rock.highChance, level) * bonus > RANDOM.nextInt(255)) onSuccess(player, oreName, rock, obj)
             return
@@ -113,6 +120,27 @@ object Mining {
         val name = player.world.definitions.get(ItemDef::class.java, product.item).name.lowercase()
         onSuccess(player, name, rock, obj, product)
     }
+
+    /** Any amulet of glory with a charge on it. */
+    fun chargedGlory(player: Player): Boolean =
+        player.hasEquipped(
+            EquipmentType.AMULET,
+            Items.AMULET_OF_GLORY_6,
+            Items.AMULET_OF_GLORY_5,
+            Items.AMULET_OF_GLORY_1,
+            Items.AMULET_OF_GLORY_2,
+            Items.AMULET_OF_GLORY_3,
+            Items.AMULET_OF_GLORY_4,
+            Items.AMULET_OF_GLORY_T,
+            Items.AMULET_OF_GLORY_T1,
+            Items.AMULET_OF_GLORY_T2,
+            Items.AMULET_OF_GLORY_T3,
+            Items.AMULET_OF_GLORY_T4,
+            gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.GLORY_T6,
+            gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.GLORY_T5,
+            Items.AMULET_OF_GLORY_T_10719,
+            Items.AMULET_OF_GLORY_8283,
+        )
 
     private fun onSuccess(
         player: Player,
@@ -123,25 +151,7 @@ object Mining {
     ) {
         val world = player.world
         val chanceOfGem =
-            if (player.hasEquipped(
-                    EquipmentType.AMULET,
-                    Items.AMULET_OF_GLORY_6,
-                    Items.AMULET_OF_GLORY_5,
-                    Items.AMULET_OF_GLORY_1,
-                    Items.AMULET_OF_GLORY_2,
-                    Items.AMULET_OF_GLORY_3,
-                    Items.AMULET_OF_GLORY_4,
-                    Items.AMULET_OF_GLORY_T,
-                    Items.AMULET_OF_GLORY_T1,
-                    Items.AMULET_OF_GLORY_T2,
-                    Items.AMULET_OF_GLORY_T3,
-                    Items.AMULET_OF_GLORY_T4,
-                    gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.GLORY_T6,
-                    gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.GLORY_T5,
-                    Items.AMULET_OF_GLORY_T_10719,
-                    Items.AMULET_OF_GLORY_8283,
-                )
-            ) {
+            if (chargedGlory(player)) {
                 player.world.random(86)
             } else {
                 player.world.random(256)
@@ -150,6 +160,7 @@ object Mining {
             rock != RockType.ESSENCE &&
             rock != RockType.CONCENTRATED_COAL &&
             rock != RockType.CONCENTRATED_GOLD &&
+            rock != RockType.GEM &&
             rock.products.isEmpty()
         ) {
             gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, Items.UNCUT_DIAMOND + (player.world.random(0..3) * 2), 1)
@@ -161,7 +172,8 @@ object Mining {
                 Items.VARROCK_ARMOUR_3,
                 Items.VARROCK_ARMOUR_4,
             ) &&
-            rock != RockType.ESSENCE
+            rock != RockType.ESSENCE &&
+            rock != RockType.GEM
         ) {
             if ((rock.varrockArmourAffected - (player.getEquipment(EquipmentType.CHEST)?.id ?: -1)) >= 0) {
                 gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, rock.reward, 1)
@@ -205,7 +217,7 @@ object Mining {
         player.addXp(Skills.MINING, (product?.experience ?: rock.experience) + capeBonusXp, checkBrawlingGloves = true)
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.mining(player, rock)
         gg.rsmod.plugins.content.scrolls.ClueSkilling.mining(player, rock)
-        player.filterableMessage("You manage to mine some $oreName.")
+        player.filterableMessage(if (rock == RockType.GEM) "You just mined $oreName!" else "You manage to mine some $oreName.")
     }
 
     private suspend fun canMine(
@@ -235,7 +247,7 @@ object Mining {
         }
         if (p.inventory.isFull && !MiningBags.takesMined(p, rock.reward)) {
             it.messageBox(
-                "Your inventory is too full to hold any more ${if (rock == RockType.ESSENCE) "essence" else "ores"}.",
+                "Your inventory is too full to hold any more ${when (rock) { RockType.ESSENCE -> "essence"; RockType.GEM -> "gems"; else -> "ores" }}.",
             )
             return false
         }

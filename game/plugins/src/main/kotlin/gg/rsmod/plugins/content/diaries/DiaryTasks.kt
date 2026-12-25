@@ -167,6 +167,8 @@ object DiaryTasks {
     val KHAZARD_DOCK = Area("Port Khazard docks", Box(2665, 3135, 2685, 3155))
     val GLIDER_KARAMJA = Area("Gandius glider", Box(2965, 2968, 2975, 2978))
     val BRIM_DUNGEON = Area("Brimhaven Dungeon", Box(2625, 9410, 2750, 9600))
+    val BRIM_UPSTAIRS = Area("Brimhaven Dungeon stairs", Box(2630, 9580, 2655, 9600, 2)) // stairs 5094 (2648,9592) lead to plane 2
+    val SHILO_GEM_MINE = Area("Shilo Village mine", Box(2812, 2990, 2835, 3010), Box(2810, 9365, 2870, 9410))
     val BRIM_STONES = Area("Brimhaven Dungeon stepping stones", Box(2644, 9554, 2652, 9565))
     val SHIPYARD = Area("Karamja shipyard", Box(2945, 3010, 3010, 3070))
     val TZHAAR = Area("TzHaar city", Box(2368, 5120, 2560, 5200))
@@ -177,6 +179,7 @@ object DiaryTasks {
     val DRAYNOR = Area("Draynor Village", Box(3070, 3225, 3130, 3290))
     val LUMBRIDGE_SWAMP_CAVES = Area("Lumbridge Swamp Caves", Box(3140, 9530, 3260, 9600))
     val RUNE_ESS_MINE = Area("Rune essence mine", Box(2880, 4800, 2950, 4870))
+    val MAGE_TRAINING_ARENA = Area("Mage Training Arena", Box(3345, 3295, 3380, 3325)) // magic trees 3356,3311 and 3368,3311
     val DRAYNOR_SEWERS = Area("Draynor Sewers", Box(3080, 9630, 3130, 9690))
     val AL_KHARID = Area("Al Kharid", Box(3260, 3120, 3330, 3230))
     val AL_KHARID_MINE = Area("Al Kharid mine", Box(3290, 3270, 3310, 3320))
@@ -333,7 +336,7 @@ object DiaryTasks {
         t(W, Tier.EASY, 11, "Kill a Terrorbird in the Terrorbird enclosure.", Kill(s("Terrorbird"), GNOME))
         t(W, Tier.MEDIUM, 1, "Take the agility shortcut from the Grand Tree to Otto's Grotto.", Xp(Skills.AGILITY, OTTO), "Agility 37")
         t(W, Tier.MEDIUM, 2, "Travel to the Gnome Stronghold by Spirit Tree.", Tele(GNOME))
-        t(W, Tier.MEDIUM, 3, "Catch a Grey chinchompa.", Ev("hunt:grey chinchompa"), "Hunter 53", osrs = "Trap a Spined Larupia.")
+        t(W, Tier.MEDIUM, 3, "Trap a Spined Larupia.", Ev("hunt:spined larupia"), "Hunter 31")
         t(W, Tier.MEDIUM, 4, "Fish some Bass on Ape Atoll.", Gain(s("Raw bass"), APE_ATOLL), "Fishing 46")
         t(W, Tier.MEDIUM, 5, "Chop and burn some teak logs on Ape Atoll.", Steps(listOf(Gain(s("Teak logs"), APE_ATOLL), Burn(s("Teak logs"), APE_ATOLL))), "Woodcutting 35, Firemaking 35")
         t(W, Tier.MEDIUM, 6, "Complete an intermediate game of Pest Control.", Ev("pest_control:intermediate"), "Combat 70")
@@ -347,7 +350,7 @@ object DiaryTasks {
         t(W, Tier.HARD, 1, "Kill an Elf with a Crystal bow.", Kill(s("Elf warrior", "Elf archer", "Guard", "Iorwerth warrior", "Iorwerth archer", "Elf"), TIRANNWN) { equipped(it, "crystal bow") }, "Ranged 70")
         t(W, Tier.HARD, 2, "Catch and cook a Monkfish in Piscatoris.", Steps(listOf(Gain(s("Raw monkfish"), PISCATORIS), Gain(s("Monkfish"), PISCATORIS))), "Fishing 62, Cooking 62")
         t(W, Tier.HARD, 3, "Complete a Veteran game of Pest Control.", Ev("pest_control:veteran"), "Combat 100")
-        t(W, Tier.HARD, 4, "Catch a Red chinchompa.", Ev("hunt:red chinchompa"), "Hunter 63", osrs = "Catch a Dashing Kebbit.")
+        t(W, Tier.HARD, 4, "Catch a Dashing Kebbit.", Ev("hunt:falconry:dashing"), "Hunter 69")
         t(W, Tier.HARD, 5, "Complete a lap of the Ape Atoll agility course.", Ev("lap:ape atoll"), "Agility 48")
         t(W, Tier.HARD, 6, "Chop and burn some Mahogany logs on Ape Atoll.", Steps(listOf(Gain(s("Mahogany logs"), APE_ATOLL), Burn(s("Mahogany logs"), APE_ATOLL))), "Woodcutting 50, Firemaking 50")
         t(W, Tier.HARD, 7, "Mine some Adamantite ore in Tirannwn.", Gain(s("Adamantite ore"), TIRANNWN), "Mining 70")
@@ -500,7 +503,7 @@ object DiaryTasks {
             Gain(s("Uncut sapphire", "Uncut emerald", "Uncut ruby", "Uncut diamond", "Sapphire", "Emerald", "Ruby", "Diamond"), ARD_MARKET, skill = sk.THIEVING),
             "Thieving 75", osrs = "Have a zookeeper put you in Ardougne Zoo's monkey cage.")
         t(A, Tier.HARD, 5, "Teleport to the Watchtower.", Tele(WATCHTOWER_TELE), "Magic 58")
-        t(A, Tier.HARD, 6, "Enter the Legends' Guild.", Enter(LEGENDS_GUILD), osrs = "Catch a Red Salamander.")
+        t(A, Tier.HARD, 6, "Catch a Red Salamander.", Ev("hunt:red salamander"), "Hunter 59")
         t(A, Tier.HARD, 7, "Check the health of a Palm tree near tree gnome village.", Trigger.Xp(Skills.FARMING, GNOME_VILLAGE_PATCH), "Farming 68")
         t(A, Tier.HARD, 8, "Pick some Poison Ivy berries from the patch south of Ardougne.", Gain(s("Poison ivy berries"), ARD_BUSH, skill = sk.FARMING), "Farming 70")
         t(A, Tier.HARD, 9, "Smith a Mithril platebody near Ardougne.", Gain(s("Mithril platebody"), NEAR_ARDOUGNE, skill = sk.SMITHING), "Smithing 68")
@@ -556,8 +559,7 @@ object DiaryTasks {
         t(F, Tier.MEDIUM, 8, "Pickpocket a Falador guard.", Ev("pickpocket:guard", FALADOR), "Thieving 40")
         t(F, Tier.MEDIUM, 9, "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate.", PrayUp(TAVERLEY_GUTHIX_ALTAR, initiate), "Prayer 10, Defence 20")
         t(F, Tier.MEDIUM, 10, "Mine some Gold ore at the Crafting Guild.", Gain(s("Gold ore"), CRAFTING_GUILD, skill = sk.MINING), "Crafting 40, Mining 40")
-        t(F, Tier.MEDIUM, 11, "Mine some Mithril ore in the Mining Guild.", Gain(s("Mithril ore"), MINING_GUILD, skill = sk.MINING), "Mining 60",
-            osrs = "Squeeze through the crevice in the Dwarven mines.")
+        t(F, Tier.MEDIUM, 11, "Squeeze through the crevice in the Dwarven mines.", Ev("shortcut:dwarven mine crevice"), "Agility 42")
         t(F, Tier.MEDIUM, 12, "Chop and burn some Willow logs in Taverley.",
             Steps(listOf(Gain(s("Willow logs"), TAVERLEY, skill = sk.WOODCUTTING), Burn(s("Willow logs"), TAVERLEY))), "Woodcutting 30, Firemaking 30")
         t(F, Tier.MEDIUM, 13, "Craft a fruit basket on the Falador Farm loom.", Gain(s("Basket"), FALADOR_FARM, skill = sk.CRAFTING), "Crafting 36")
@@ -632,10 +634,8 @@ object DiaryTasks {
         t(L, Tier.ELITE, 1, "Pickpocket a Hero.", Ev("pickpocket:hero"), "Thieving 80", osrs = "Steal from a Dorgesh-Kaan rich chest.")
         t(L, Tier.ELITE, 2, "Burn some Magic logs in Lumbridge.", Burn(s("Magic logs"), LUMBRIDGE), "Firemaking 75",
             osrs = "Grapple across a pylon on the Dorgesh-Kaan Agility Course.")
-        t(L, Tier.ELITE, 3, "Chop some magic logs.", Gain(s("Magic logs"), skill = sk.WOODCUTTING), "Woodcutting 75",
-            osrs = "Chop some magic logs at the Mage Training Arena.")
-        t(L, Tier.ELITE, 4, "Smith an Adamant platebody.", Gain(s("Adamant platebody"), skill = sk.SMITHING), "Smithing 88",
-            osrs = "Smith an Adamant platebody down Draynor sewer.")
+        t(L, Tier.ELITE, 3, "Chop some magic logs at the Mage Training Arena.", Gain(s("Magic logs"), MAGE_TRAINING_ARENA, skill = sk.WOODCUTTING), "Woodcutting 75")
+        t(L, Tier.ELITE, 4, "Smith an Adamant platebody down Draynor sewer.", Gain(s("Adamant platebody"), DRAYNOR_SEWERS, skill = sk.SMITHING), "Smithing 88")
         t(L, Tier.ELITE, 5, "Craft 140 or more Water runes simultaneously from Essence.", Gain(s("Water rune"), count = 140, skill = sk.RUNECRAFTING, once = true), "Runecrafting 76")
         t(L, Tier.ELITE, 6, "Perform the Quest cape emote in the Wise Old Man's house.", Ev("emote:skillcape", WISE_OLD_MAN_HOUSE))
 
@@ -667,14 +667,12 @@ object DiaryTasks {
         t(KJ, Tier.MEDIUM, 11, "Buy a machete on Karamja.", Gain(s("Machete"), KARAMJA), osrs = "Exchange gems for a machete.")
         t(KJ, Tier.MEDIUM, 12, "Use the gnome glider to travel to Karamja.", Tele(GLIDER_KARAMJA))
         t(KJ, Tier.MEDIUM, 13, "Grow a healthy fruit tree in the patch near Brimhaven.", Ev("farm_health:karamjafruittree"), "Farming 27")
-        t(KJ, Tier.MEDIUM, 14, "Kill a Jungle spider on Karamja.", Kill(s("Jungle spider"), KARAMJA), osrs = "Trap a horned graahk.")
+        t(KJ, Tier.MEDIUM, 14, "Trap a horned graahk.", Ev("hunt:horned graahk"), "Hunter 41")
         t(KJ, Tier.MEDIUM, 15, "Chop the vines to gain deeper access to Brimhaven Dungeon.", Ev("shortcut:brimhaven vines"), "Woodcutting 10")
         t(KJ, Tier.MEDIUM, 16, "Cross the lava using the stepping stones within Brimhaven Dungeon.", Trigger.Xp(Skills.AGILITY, BRIM_STONES), "Agility 12")
-        t(KJ, Tier.MEDIUM, 17, "Kill a Fire giant in Brimhaven Dungeon.", Kill(s("Fire giant"), BRIM_DUNGEON),
-            osrs = "Climb the stairs within Brimhaven Dungeon.")
+        t(KJ, Tier.MEDIUM, 17, "Climb the stairs within Brimhaven Dungeon.", Enter(BRIM_UPSTAIRS))
         t(KJ, Tier.MEDIUM, 18, "Charter a ship from the shipyard in the far east of Karamja.", Ev("charter:sail", SHIPYARD))
-        t(KJ, Tier.MEDIUM, 19, "Cut a Red topaz on Karamja.", Gain(s("Red topaz"), KARAMJA, skill = sk.CRAFTING), "Crafting 16",
-            osrs = "Mine a red topaz from a gem rock.")
+        t(KJ, Tier.MEDIUM, 19, "Mine a red topaz from a gem rock.", Gain(s("Uncut red topaz"), SHILO_GEM_MINE, skill = sk.MINING), "Mining 40")
         t(KJ, Tier.HARD, 1, "Speak to TzHaar-Mej-Jal at the Fight Cave.", Talk(s("TzHaar-Mej-Jal"), TZHAAR),
             osrs = "Become the Champion of the Fight Pits. (Deadman: speak to TzHaar-Mej-Kah at the Fight Pits - no Fight Pits map here.)")
         t(KJ, Tier.HARD, 2, "Kill a Ket-Zek in the Fight Caves.", Kill(s("Ket-Zek")))

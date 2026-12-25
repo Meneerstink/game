@@ -63,6 +63,7 @@ on_world_init {
             darkanForceMove(player, Tile(target.tile.x + 2 * sign, z, 0), startCycles = 0, speedCycles = 120, anim = ANIM_CRACK_IN)
             darkanForceMove(player, Tile(target.tile.x + 5 * sign, z, 0), startCycles = 0, speedCycles = 120, anim = ANIM_CRACK_WALK)
             darkanForceMove(player, Tile(target.tile.x + 6 * sign, z, 0), startCycles = 0, speedCycles = 75, anim = ANIM_CRACK_OUT)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:dwarven mine crevice") // DIARIES-OSRS Falador medium 11
         }
     }
 }
