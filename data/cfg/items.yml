@@ -319809,6 +319809,222 @@
   tradeable: false
   weight: 0.025
   equipment: null
+- id: 26389
+  name: "Mark of Grace"
+  examine: "You can exchange these for rewards at the Rogues' Den."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26390
+  name: "Graceful hood"
+  examine: "A sign of your grace."
+  tradeable: false
+  weight: 0.6
+  equipped_weight: -3.0
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 7371
+    remove_head: true
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26391
+  name: "Graceful cape"
+  examine: "A sign of your grace."
+  tradeable: false
+  weight: 0.8
+  equipped_weight: -4.0
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7372
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26392
+  name: "Graceful top"
+  examine: "A sign of your grace."
+  tradeable: false
+  weight: 0.9
+  equipped_weight: -5.0
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 7373
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26393
+  name: "Graceful legs"
+  examine: "You have graceful legs. How nice."
+  tradeable: false
+  weight: 0.9
+  equipped_weight: -6.0
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 7374
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26394
+  name: "Graceful gloves"
+  examine: "A sign of your grace."
+  tradeable: false
+  weight: 0.1
+  equipped_weight: -3.0
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7375
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26395
+  name: "Graceful boots"
+  examine: "For your graceful feet."
+  tradeable: false
+  weight: 0.4
+  equipped_weight: -4.0
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 7376
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26396
+  name: "Amylase pack"
+  examine: "A pack containing 100 crystals of amylase."
+  tradeable: false
+  weight: 0.5
+  equipment: null
 - id: 26243
   name: "Grubby key"
   examine: "It looks like the key to a chest (Used to open the grubby chest in Forthos Dungeon)."
