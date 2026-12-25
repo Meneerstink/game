@@ -62,7 +62,7 @@ fun performSuperheat(player: Player): Boolean {
             Items.TIN_ORE -> SuperheatRequirements(Items.BRONZE_BAR, 0, Items.COPPER_ORE, 1)
             Items.IRON_ORE -> {
                 // HERC-SUPERHEAT-STAAL-1812 (Kronos SuperheatItem.java:46): steel only from Smithing 30 with coal, then 2 coal.
-                if (Superheat.ironMakesSteel(player.skills.getCurrentLevel(Skills.SMITHING), player.inventory.getItemCount(Items.COAL))) {
+                if (Superheat.ironMakesSteel(player.skills.getCurrentLevel(Skills.SMITHING), gg.rsmod.plugins.content.skills.mining.MiningBags.coalAvailable(player))) {
                     SuperheatRequirements(Items.STEEL_BAR, 2, null, Superheat.STEEL_LEVEL)
                 } else {
                     SuperheatRequirements(Items.IRON_BAR, 0, null, 15)
@@ -105,7 +105,7 @@ fun performSuperheat(player: Player): Boolean {
         return false
     }
 
-    if (requirements.requiredCoal > 0 && player.inventory.getItemCount(Items.COAL) < requirements.requiredCoal) {
+    if (requirements.requiredCoal > 0 && gg.rsmod.plugins.content.skills.mining.MiningBags.coalAvailable(player) < requirements.requiredCoal) {
         player.message("You don't have enough coal to superheat that ore.")
         return false
     }
@@ -123,7 +123,7 @@ fun performSuperheat(player: Player): Boolean {
     player.graphic(Gfx.SUPERHEAT_ORE, 100)
     if (player.inventory.remove(Item(item.id, 1)).hasSucceeded()) {
         if (requirements.requiredCoal > 0) {
-            player.inventory.remove(Item(Items.COAL, requirements.requiredCoal))
+            gg.rsmod.plugins.content.skills.mining.MiningBags.takeCoal(player, requirements.requiredCoal)
         }
         if (requirements.requiredOtherOre != null) {
             player.inventory.remove(Item(requirements.requiredOtherOre, 1))
