@@ -22,6 +22,22 @@ import kotlin.test.assertTrue
  */
 class BulkNpcDropTablesTests {
     @Test
+    fun `AUDIT-DROPS-93 - spawned monsters of the audit have loot from OSRS or a 667 donor`() {
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+
+        fun loot(npc: Int) =
+            DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().flatMap { it.entries.asList() }
+                .mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
+        // 7919-7922 warped/corpse, 6295 terrorbird (rune kiteshield), 13456-13459 Ancient Prison, 6773 ranger, 14138 vyrelord
+        listOf(7922, 6295, 6296, 13456, 13457, 13458, 13459, 6773, 6774, 6780, 14138, 13820, 13821, 13822, 8771, 8777, 6214, 9611).forEach {
+            assertTrue(loot(it).isNotEmpty(), "npc $it")
+        }
+        assertTrue(1201 in loot(6295), "OSRS warped terrorbird: rune kiteshield")
+        // Darkan's ids are 727: past the 667 items they would hit our own imports.
+        assertTrue(loot(1330).none { it > 22300 }, "Fenris wolf")
+    }
+
+    @Test
     fun `both mutated bloodveld forms always drop vile ashes`() {
         val tables = BulkNpcDropTables.load(definitions, TABLE).tables
         for (npc in listOf(7642, 7643)) {
