@@ -9,6 +9,7 @@ import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItems
 import java.io.File
 import java.io.IOException
@@ -49,7 +50,7 @@ object PhotoWardrobe {
     }
 
     /** The window was opened: the whole list, a few lines per game cycle. */
-    fun send(player: Player, slots: List<EquipmentType>) {
+    fun send(player: Player, slots: Array<EquipmentType>) {
         if (player.attr[SENDING] == true) return
         player.attr[SENDING] = true
         val lines = slots.flatMapIndexed { i, slot -> lines(i, fitting(player.world.definitions, slot)) }
@@ -68,10 +69,10 @@ object PhotoWardrobe {
         }
     }
 
-    internal fun gearLine(actor: Client, slots: List<EquipmentType>): String = slots.joinToString(",") { (actor.equipment[it.id]?.id ?: -1).toString() }
+    internal fun gearLine(actor: Client, slots: Array<EquipmentType>): String = slots.joinToString(",") { (actor.equipment[it.id]?.id ?: -1).toString() }
 
     /** Puts the outfit [ids] (one per slot, -1 = nothing) on [actor]; what does not belong in its slot is left out. */
-    internal fun wearAll(actor: Client, slots: List<EquipmentType>, ids: List<Int>) {
+    internal fun wearAll(actor: Client, slots: Array<EquipmentType>, ids: List<Int>) {
         slots.forEachIndexed { i, slot ->
             val id = ids.getOrElse(i) { -1 }
             val def = if (id >= 0) actor.world.definitions.getNullable(ItemDef::class.java, id) else null
@@ -86,7 +87,7 @@ object PhotoWardrobe {
         File("data/photostudio", "${player.username.lowercase().replace(Regex("[^a-z0-9_]"), "_")}-scene-${scene.replace(Regex("[^a-z0-9]"), "")}.txt")
 
     /** Remembers what the bots of the ready-made scene [key] wear now. */
-    fun keep(player: Player, key: String, actors: List<Client>, slots: List<EquipmentType>) {
+    fun keep(player: Player, key: String, actors: List<Client>, slots: Array<EquipmentType>) {
         val file = file(player, key)
         try {
             file.parentFile.mkdirs()
@@ -101,7 +102,7 @@ object PhotoWardrobe {
     }
 
     /** The gear he kept for [key] back on the bots; false = nothing kept. */
-    fun restore(player: Player, key: String, actors: List<Client>, slots: List<EquipmentType>): Boolean {
+    fun restore(player: Player, key: String, actors: List<Client>, slots: Array<EquipmentType>): Boolean {
         val file = file(player, key).takeIf { it.exists() } ?: return false
         val lines = try {
             file.readLines().filter { it.isNotBlank() }

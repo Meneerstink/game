@@ -1,0 +1,869 @@
+# Photo Studio: the ready-made scenes (FOTO-SCENES2-2512). Read again as soon as this file changes: press the scene again to see it.
+#
+# [key]                        a scene
+# group= name= text=           where it stands in the list, its name, what you get
+# at= x z height               the middle of the picture; everything below is in tiles from there (east, north)
+# boss= key                    instead of at: a boss room or raid of its own (PhotoBosses); then the middle is where you arrive
+# me= dx dz                    where you stand yourself, outside the picture (never further than 13 tiles from the bots)
+# cam= x z height  tox toz toheight  [tilt]    the camera; the second one is view 2 (a film flies from 1 to 2)
+# light= sky=0-3 (sunset night mist); strength=0-100; snow=1; filter=0-6 (vivid warm cold dramatic black/white old); corners=1; blur=0-3
+# bot= dx dz | kit=tier:budget:style; wear=item, @outfit; bare=slot,slot; look=male/female; name=; skull=; keys=; pray=; pet=npc id; spell=;
+#              spec=yes; hp=percent; face=cam / #2 / m / dx dz; do=fight #2 / fight m / skill fish / emote DANCE / act alch / anim id ticks / walk 3
+# npc= id dx dz | face=; attack=2 (bot 2); anim=id ticks        id * = the monster picked from choose=
+# prop= loc id dx dz type rotation
+# say= second bot text         bot 0 = a line in your own chat box; loop= seconds before the talk starts again
+# drop= dx dz amount | item name     on the ground, only on your screen
+
+outfit torva = Torva full helm, Torva platebody, Torva platelegs, Osmumten's fang, Avernic defender, Amulet of rancour, Infernal cape, Ferocious gloves, Primordial boots, Ultor ring
+outfit bandos = Helm of neitiznot, Bandos chestplate, Bandos tassets, Amulet of torture, Fire cape, Ferocious gloves, Primordial boots
+outfit masori = Masori mask (f), Masori body (f), Masori chaps (f), Twisted bow, Dragon arrow, Necklace of anguish, Ava's assembler, Zaryte vambraces, Pegasian boots
+outfit armadyl = Armadyl helmet, Armadyl chestplate, Armadyl chainskirt, Armadyl crossbow, Dragonfire shield, Necklace of anguish, Ava's assembler, Pegasian boots
+outfit ancestral = Ancestral hat, Ancestral robe top, Ancestral robe bottom, Occult necklace, Imbued zamorak cape, Tormented bracelet, Eternal boots
+outfit ahrim = Ahrim's hood, Ahrim's robe top, Ahrim's robe skirt, Ahrim's staff, Occult necklace, Zamorak cape, Infinity boots
+outfit dharok = Dharok's helm, Dharok's platebody, Dharok's platelegs, Dharok's greataxe, Amulet of fury, Fire cape, Dragon boots
+outfit guthan = Guthan's helm, Guthan's platebody, Guthan's chainskirt, Guthan's warspear, Amulet of glory, Dragon boots
+outfit karil = Karil's coif, Karil's top, Karil's skirt, Karil's crossbow, Amulet of glory, Ava's accumulator
+outfit torag = Torag's helm, Torag's platebody, Torag's platelegs, Torag's hammers, Amulet of glory
+outfit verac = Verac's helm, Verac's brassard, Verac's plateskirt, Verac's flail, Amulet of glory
+outfit justiciar = Justiciar faceguard, Justiciar chestguard, Justiciar legguards, Scythe of vitur, Amulet of fury, Infernal cape
+outfit voidmelee = Void melee helm, Void knight top, Void knight robe, Void knight gloves
+outfit voidrange = Void ranger helm, Void knight top, Void knight robe, Void knight gloves
+outfit voidmage = Void mage helm, Void knight top, Void knight robe, Void knight gloves
+outfit rune = Rune full helm, Rune platebody, Rune platelegs, Rune kiteshield, Rune scimitar, Amulet of strength
+outfit dragon = Dragon full helm, Dragon platebody, Dragon platelegs, Dragon boots, Dragon scimitar, Dragon defender
+outfit mystic = Mystic hat, Mystic robe top, Mystic robe bottom, Mystic boots, Mystic gloves
+outfit angler = Spirit angler headband, Spirit angler top, Spirit angler waders, Spirit angler boots
+outfit lumber = Lumberjack hat, Lumberjack top, Lumberjack legs, Lumberjack boots
+outfit miner = 20789, 20791, 20790, 20787, 20788
+outfit graceful = Graceful hood, Graceful top, Graceful legs, Graceful gloves, Graceful boots, Graceful cape
+outfit newbie = Bronze sword, Wooden shield
+outfit santa = Santa hat
+
+# ---- PvP and Deadman -----------------------------------------------------------------------------------------------------------
+
+[threeone]
+group=PvP
+name=3 against 1 in the Wilderness
+text=A lone pker in Torva is jumped by a team; one freezes him, he fights back
+at=3103 3548 0
+me=0 -8
+cam=5.5 -7.5 2.4  0 0.5 1.0
+cam=-7 -5 5  0 1 0.9
+light=sky=1; strength=55; filter=4; corners=1
+bot=0 0 | kit=max:high:melee; wear=@torva; skull=red; keys=3; pray=soulsplit; hp=35; do=fight #2; name=Lone Vex
+bot=-3 1 | kit=max:mid:melee; wear=@bandos, Abyssal whip, Dragon defender; skull=white; pray=melee; do=fight #1; name=Kessa
+bot=3 3 | kit=max:high:mage; wear=@ancestral, Staff of the dead; skull=bronze; pray=melee; spell=ICE_BARRAGE; do=fight #1; look=female; name=Frostlily
+bot=-1 5 | kit=max:mid:range; wear=@karil; skull=green; pray=melee; do=fight #1; name=Old Rusk
+say=0 3 he's frozen GO GO
+say=1.8 2 got him, no food left
+say=4 1 3 of you, really?
+say=6.6 4 keys on him, dont let him tele
+say=9.4 1 come on then
+say=12 2 spec spec spec
+loop=20
+
+[war]
+group=PvP
+name=Clan war at the Lava Maze
+text=Two clans clash between the lava: melee in front, archers and mages behind
+at=3028 3842 0
+me=0 -8
+cam=0 -11 6.5  0 1 0.6
+cam=11 -4 3  -1 1 0.9
+light=sky=1; strength=70; filter=4; corners=1
+bot=-7 0 | kit=max:high:melee; wear=@torva; skull=red; pray=deflectmelee; do=fight #2
+bot=-4 0 | kit=max:mid:melee; wear=@dharok; skull=red; pray=melee; do=fight #1
+bot=-1 1 | kit=max:high:melee; wear=@bandos, Dragon claws; skull=red; pray=soulsplit; do=fight #4
+bot=2 1 | kit=max:high:melee; wear=@justiciar; skull=red; pray=deflectmelee; do=fight #3
+bot=5 0 | kit=70:mid:melee; wear=@verac; skull=blue; pray=melee; do=fight #6
+bot=8 0 | kit=void:high:melee; skull=blue; pray=smite; do=fight #5
+bot=-6 5 | kit=max:high:range; wear=@masori; skull=red; pray=range; do=fight #8
+bot=-1 5 | kit=max:high:mage; wear=@ancestral, Kodai wand; skull=red; pray=mage; spell=ICE_BARRAGE; do=fight #7; look=female
+bot=4 5 | kit=70:high:range; wear=@armadyl; skull=blue; pray=range; do=fight #10
+bot=8 5 | kit=void:mid:mage; skull=blue; pray=mage; spell=BLOOD_BARRAGE; do=fight #9; look=female
+say=0 3 push push push
+say=1.6 1 tank is me, hit dharok
+say=4 8 freeze on ranger
+say=6 2 im 20 hp heal???
+say=8.4 5 regroup at the maze
+say=10.2 7 they brought TORVA lol
+say=13 4 hold the line
+loop=22
+
+[duel]
+group=PvP
+name=1v1 at Edgeville
+text=Two pures fight over the ditch while others watch and bet
+at=3087 3531 0
+me=0 -8
+cam=0.5 -7.5 1.9  0 0.8 0.95
+cam=6 -4 3.4  0 1 0.9
+light=sky=0; strength=0; filter=1; corners=1
+bot=-1 0 | kit=pure:high:melee; wear=White partyhat, Armadyl godsword; bare=shield; skull=red; pray=smite; hp=60; spec=yes; do=fight #2; name=Pure Nate
+bot=2 0 | kit=pure:high:melee; wear=Dragon claws, Robin hood hat; skull=blue; pray=melee; hp=45; do=fight #1; look=female; name=Miss Clawz
+bot=-5 4 | kit=70:mid; wear=Dragon chainbody; face=0 0; do=emote CHEER; name=Bram
+bot=-2 5 | kit=def20:cheap; face=0 0; do=emote CLAP
+bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; look=female
+bot=6 4 | kit=70:cheap:melee; wear=@rune; face=0 0; do=emote LAUGH
+say=0 3 5m on nate
+say=2.4 5 taking that bet
+say=5 1 gl hf
+say=6.4 2 you too
+say=9.6 6 OHHH that ags
+say=11.8 4 she's still alive?!
+say=15 3 told you
+loop=24
+
+[kill]
+group=PvP
+name=The kill
+text=The skulled player falls, his whole bank on the ground and five keys for the winner
+at=3246 3795 0
+me=0 -8
+cam=3.6 -5.6 1.7  0 0.6 0.75
+cam=-5 -4 4.5  0 0.5 0.5
+light=sky=1; strength=80; filter=4; corners=1; blur=1
+bot=0 2 | kit=max:high:melee; wear=@torva, Voidwaker; skull=red; keys=5; pray=soulsplit; face=0 -1; do=emote YES; name=Grim Talon
+bot=0 -1 | kit=70:mid:melee; skull=red; do=anim 836 9; face=0 2; name=Dusk Pallor
+bot=-5 4 | kit=void:high:range; skull=green; pray=range; face=0 0; look=female
+drop=-1 0 1 | Bandos chestplate
+drop=1 0 1 | Dragon claws
+drop=0 -2 1 | Abyssal whip
+drop=1 -1 48210000 | Coins
+drop=-1 -1 1 | Amulet of fury
+say=1 1 sit.
+say=3.2 3 that was 200m...
+say=6 1 5 keys, straight to the bank
+say=9 2 nooooo my claws
+loop=20
+
+[banker]
+group=PvP
+name=The pker outside the bank
+text=Edgeville bank is full of nervous people, and one skull waits outside
+at=3098 3489 0
+me=4 -9
+cam=4.5 -6.5 1.8  -1.5 2.5 1.1
+cam=-6 -6 5  0 2 0.8
+light=sky=2; strength=60; filter=3; corners=1
+bot=0 -1 | kit=max:high:melee; wear=@bandos, Abyssal bludgeon, Dragon full helm; skull=red; keys=2; face=-3 5; name=Riven Ash
+bot=-4 4 | kit=def20:cheap; face=0 -1; do=emote THINK
+bot=-1 5 | kit=70:cheap:range; face=0 -1
+bot=-7 4 | kit=pure:mid; face=0 -1; do=emote CRY; look=female
+say=0 2 is he still there
+say=2.6 3 yep. red skull
+say=5.4 4 ive got 3 keys on me man
+say=8.8 1 take your time :)
+say=12 2 nope nope nope
+loop=21
+
+[guards]
+group=PvP
+name=City guards catch a skulled player
+text=He ran into Varrock with a skull; the guards do not discuss it
+at=3212 3428 0
+me=0 -8
+cam=5 -6.5 2.6  0 0.8 1.0
+cam=-6 -5 3  0 0.5 1.0
+light=sky=0; strength=0; filter=4; corners=1
+bot=0 0 | kit=70:mid:melee; wear=@dharok; skull=red; keys=1; hp=30; do=fight m; name=Wrong Turn
+bot=-6 5 | kit=def20:cheap; face=0 0; do=emote LAUGH
+bot=-3 6 | kit=max:cheap:mage; face=0 0; look=female
+bot=6 5 | kit=70:cheap:range; face=0 0; do=emote CLAP
+npc=14407 -3 1 | attack=1
+npc=14407 3 1 | attack=1
+npc=14409 1 5 | attack=1
+say=0 1 wait wait im leaving
+say=2.4 2 LOL he forgot his skull
+say=5 1 not the guards again
+say=8 4 rip
+say=10.6 3 every single day
+loop=19
+
+[breach]
+group=Deadman
+name=Breach
+text=A breach opens in the Wilderness: everybody fights the monsters and watches each other
+at=3083 3546 0
+me=0 -8
+cam=0 -9.5 3  0 2 1.6
+cam=9 -3 4.5  0 2 1
+light=sky=2; strength=75; filter=4; corners=1
+prop=62747 0 4 10 0
+npc=1615 -4 2 | attack=1
+npc=1615 4 2 | attack=2
+npc=54 5 7 | attack=5
+bot=-5 -1 | kit=max:high:melee; wear=@justiciar; skull=blue; pray=melee; do=fight m
+bot=4 -1 | kit=max:mid:melee; wear=@guthan; skull=white; pray=melee; do=fight m2
+bot=-1 -3 | kit=max:high:range; wear=@masori; skull=red; pray=deflectmelee; do=fight m3; look=female
+bot=-8 3 | kit=void:mid:mage; wear=Trident of the swamp; skull=green; pray=mage; do=fight m
+bot=8 2 | kit=70:high:melee; wear=Dragon hunter lance, Dragonfire shield; skull=blue; pray=mage; do=fight m3
+say=0 3 breach is up!! north of edge
+say=2.4 1 pk truce? just the monsters
+say=5 5 sure. for now
+say=8 4 dont trust him
+say=11 2 another wave
+loop=20
+
+[finale]
+group=Deadman
+name=Deadman finale in the mist
+text=The last players in the closing red mist: one place left at the top
+at=3222 3218 0
+me=0 -8
+cam=0 -8 1.6  0 1.5 1.2
+cam=7 -5 5.5  0 1 0.8
+light=sky=3; strength=85; filter=4; corners=1
+prop=63541 -9 8 10 0
+prop=63541 -5 10 10 0
+prop=63541 0 10 10 0
+prop=63541 5 10 10 0
+prop=63541 9 8 10 0
+bot=-1 1 | kit=max:high:melee; wear=@torva, Voidwaker; skull=red; pray=soulsplit; hp=40; do=fight #2
+bot=2 1 | kit=max:high:melee; wear=@justiciar; skull=red; pray=deflectmelee; hp=55; do=fight #1
+bot=-6 4 | kit=max:high:mage; wear=@ancestral, Kodai wand; skull=blue; pray=mage; spell=ICE_BARRAGE; do=fight #4; look=female
+bot=6 4 | kit=max:high:range; wear=@masori; skull=blue; pray=range; do=fight #3
+say=0 1 top 4
+say=2.4 3 fog is closing, move in
+say=5 2 only one of us walks out
+say=8 4 gl everyone
+loop=18
+
+# ---- Monsters and bosses -------------------------------------------------------------------------------------------------------
+
+[dragon]
+group=Bosses
+name=Dragon hunt
+text=Six hunters around a dragon in the Wilderness; you pick the dragon
+choose=54 Black dragon,55 Blue dragon,53 Red dragon,941 Green dragon,51 Frost dragon,1590 Bronze dragon,1591 Iron dragon,1592 Steel dragon,5363 Mithril dragon,50 King Black Dragon
+at=2978 3615 0
+me=0 -8
+cam=6 -9 2.2  0 1.5 1.8
+cam=-9 -6 5  0 1.5 1.3
+light=sky=1; strength=70; filter=1; corners=1
+npc=* -2 1 | face=0 -4; attack=1
+bot=0 -2 | kit=max:mid:melee; wear=Dragon hunter lance, Dragonfire shield, @bandos; pray=mage; do=fight m
+bot=-5 0 | kit=70:mid:melee; wear=@verac, Anti-dragon shield; bare=shield; pray=mage; do=fight m
+bot=5 1 | kit=max:high:range; wear=Dragon hunter crossbow, Anti-dragon shield; pray=mage; do=fight m; look=female
+bot=-6 5 | kit=70:cheap:range; pray=range; do=fight m
+bot=5 6 | kit=max:mid:mage; wear=@mystic, Staff of fire; pray=mage; spell=ICE_BLITZ; do=fight m; look=female
+bot=3 -4 | kit=def20:cheap:melee; wear=Anti-dragon shield, Rune scimitar; hp=40; do=fight m
+say=0 1 shields up!!
+say=2 6 it burns IT BURNS
+say=4.6 3 stay behind me rookie
+say=7.6 4 one more and i can finish my cape
+say=11 2 visage or we go again
+loop=20
+
+[siege]
+group=Bosses
+name=Dragon attacks Falador
+text=White Knights and guards hold the gate against a dragon while players rush in
+choose=54 Black dragon,53 Red dragon,55 Blue dragon,941 Green dragon,5363 Mithril dragon,1592 Steel dragon,51 Frost dragon
+at=2966 3400 0
+me=0 9
+cam=7 9.5 2.4  -0.5 0.5 1.9
+cam=-9 7 5  0 0 1.3
+light=sky=1; strength=60; filter=4; corners=1
+npc=* -2 2 | face=0 -6; attack=1
+npc=19 -4 -1 | face=m; anim=451 5
+npc=19 -1 -2 | face=m; anim=390 4
+npc=19 3 -1 | face=m; anim=451 5
+npc=9 5 1 | face=m; anim=390 4
+npc=9 -6 1 | face=m; anim=412 5
+bot=1 -4 | kit=max:mid:melee; wear=Dragon hunter lance, Dragonfire shield; pray=mage; do=fight m
+bot=-7 -3 | kit=max:mid:range; wear=@armadyl; pray=mage; do=fight m; look=female
+bot=7 -3 | kit=void:mid:mage; pray=mage; do=fight m
+say=0 1 knights, hold the gate!
+say=2.8 2 aim for the wings
+say=5.4 3 falador owes us for this
+say=9 1 almost down
+loop=18
+
+[graardor]
+group=Bosses
+name=General Graardor
+text=A team tanks the general in the Bandos room
+at=2870 5358 2
+me=-6 -5
+cam=-6 -6 2.6  2 1.5 1.5
+cam=7 -7 5  1 1 1.2
+light=sky=0; strength=0; filter=4; corners=1
+bot=-1 -2 | kit=max:high:melee; wear=@torva; pray=melee; do=fight m
+bot=-4 1 | kit=max:high:melee; wear=@justiciar; pray=melee; do=fight m
+bot=3 -4 | kit=max:high:range; wear=@masori; pray=range; do=fight m; look=female
+bot=-3 5 | kit=max:mid:melee; wear=@guthan; pray=melee; do=fight m
+bot=5 4 | kit=70:high:mage; wear=@ahrim, Trident of the swamp; pray=mage; do=fight m; look=female
+say=0 1 im tanking
+say=2 3 minions on me
+say=4.4 4 hilt this kc i feel it
+say=7 5 you said that 80 kills ago
+say=10 2 80? try 400
+loop=19
+
+[raredrop]
+group=Bosses
+name=A rare drop
+text=The boss is dead and the chest plate falls: your team goes wild, with the messages in your chat box
+at=2870 5358 2
+me=-6 -5
+cam=3.5 -6 1.9  0 0.5 0.9
+cam=-5 -5 4  0 0.5 0.7
+light=sky=0; strength=0; filter=1; corners=1; blur=1
+bot=-1 2 | kit=max:high:melee; wear=@torva; face=0 0; do=emote JUMP_FOR_JOY; name=Hollow Pike
+bot=3 2 | kit=max:mid:range; wear=@armadyl; face=0 0; do=emote CHEER; look=female; name=Quill Mercy
+bot=-4 1 | kit=70:mid:melee; wear=@verac; face=0 0; do=emote CLAP; name=Odd Fennick
+bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; do=emote DANCE; look=female; name=Vera Flint
+drop=0 0 1 | Bandos chestplate
+drop=1 -1 18500 | Coins
+drop=-1 -1 1 | Big bones
+say=0 0 <col=ef1020>Hollow Pike received a drop: Bandos chestplate</col>
+say=0.6 0 Hollow Pike received: 1 Bandos chestplate.
+say=0.6 0 Your chance of receiving loot has improved.
+say=0.8 2 OMG
+say=1.6 3 CHESTPLATE!!
+say=2.6 1 NO WAY
+say=4.4 4 gz gz gz
+say=7 1 first one ever, im shaking
+say=10 3 split? :D
+loop=20
+
+[corp]
+group=Bosses
+name=Corporeal Beast
+text=Eight spears and spells against the biggest beast of the game
+at=2985 4383 2
+me=-6 -6
+cam=-8 -7.5 2  2 2 2.2
+cam=8 -9 6  1 1 1.5
+light=sky=2; strength=40; filter=4; corners=1
+bot=-3 -3 | kit=max:high:melee; wear=@torva, Zamorakian spear; pray=mage; do=fight m
+bot=1 -5 | kit=max:high:melee; wear=@bandos, Zamorakian spear; pray=mage; do=fight m; look=female
+bot=-6 1 | kit=max:mid:melee; wear=@verac, Zamorakian spear; pray=mage; do=fight m
+bot=6 -4 | kit=max:high:mage; wear=@ancestral, Sanguinesti staff; pray=mage; do=fight m; look=female
+bot=-6 5 | kit=void:high:melee; wear=Zamorakian spear; pray=mage; do=fight m
+bot=8 0 | kit=70:mid:melee; wear=@guthan; pray=mage; do=fight m
+say=0 1 core is coming, spread!
+say=2.6 4 im out of brews
+say=5 2 60% keep going
+say=8 3 elysian today boys
+say=11 6 you owe me a spear
+loop=20
+
+[kbd]
+group=Bosses
+name=King Black Dragon
+text=Three heads, three kinds of fire and four friends who should have brought more food
+at=2270 4695 0
+me=0 -8
+cam=6 -9 2  0 2 2.1
+cam=-9 -7 5  0 2 1.4
+light=sky=1; strength=45; filter=4; corners=1
+bot=-1 -3 | kit=max:mid:melee; wear=Dragon hunter lance, Dragonfire shield; pray=mage; do=fight m
+bot=-6 -1 | kit=max:mid:range; wear=@karil; pray=mage; do=fight m
+bot=6 -1 | kit=max:high:range; wear=@armadyl; pray=mage; do=fight m; look=female
+bot=3 -5 | kit=70:cheap:melee; wear=@rune, Anti-dragon shield; hp=30; do=fight m
+say=0 4 which head do i hit
+say=2.6 1 yes
+say=5 3 lol
+say=7.6 2 im poisoned and frozen, great trip
+loop=17
+
+[olm]
+group=Bosses
+name=The Great Olm
+text=The end of the Chambers of Xeric (your own test raid)
+boss=olm
+me=0 0
+light=sky=0; strength=0; filter=4; corners=1
+bot=-3 2 | kit=max:high:melee; wear=@torva; pray=mage; do=fight m
+bot=3 2 | kit=max:high:range; wear=@masori; pray=mage; do=fight m; look=female
+bot=0 4 | kit=max:high:mage; wear=@ancestral, Sanguinesti staff; pray=mage; do=fight m
+bot=-5 5 | kit=void:high:range; pray=range; do=fight m
+say=0 1 left hand first
+say=2.4 2 crystals, move
+say=5 3 tbow. calling it
+say=7.6 4 you call it every raid
+loop=16
+
+[wardens]
+group=Bosses
+name=The Wardens
+text=The last fight of the Tombs of Amascut (your own test raid)
+boss=wardens
+me=0 0
+light=sky=1; strength=30; filter=2; corners=1
+bot=-3 3 | kit=max:high:melee; wear=@torva; pray=melee; do=fight m
+bot=3 3 | kit=max:high:range; wear=@masori; pray=range; do=fight m; look=female
+bot=0 5 | kit=max:high:mage; wear=@ancestral, Tumeken's shadow; pray=mage; do=fight m
+say=0 1 obelisk!
+say=2.6 2 dont step on the skulls
+say=5.4 3 shadow please shadow please
+loop=15
+
+# ---- Minigames -----------------------------------------------------------------------------------------------------------------
+
+[duelarena]
+group=Minigames
+name=Duel Arena
+text=Two fighters in the sand, everything staked; the crowd shouts from the side
+at=3346 3251 0
+me=0 -9
+cam=3 -6.5 1.8  0 0.8 1.0
+cam=-7 -4 5  0 0.5 0.7
+light=sky=1; strength=50; filter=2; corners=1
+bot=-1 0 | kit=max:mid:melee; wear=@dharok; hp=25; do=fight #2; name=Sand Baron
+bot=2 0 | kit=max:mid:melee; wear=Abyssal whip, Dragon defender, @bandos; hp=60; do=fight #1; look=female; name=Whip Queen
+bot=-5 4 | kit=70:cheap; face=0 0; do=emote CHEER
+bot=-1 5 | kit=def20:mid; face=0 0; do=emote CLAP; look=female
+bot=4 5 | kit=max:cheap:mage; face=0 0; do=emote CHEER
+say=0 3 dharok 100% dharok
+say=2.2 5 all my gp on the whip
+say=4.4 1 one hit. thats all i need
+say=7 2 then hit me
+say=9.6 4 im not watching
+loop=19
+
+[castlewars]
+group=Minigames
+name=Castle Wars
+text=The flag carrier runs, Saradomin and Zamorak crash into each other
+at=2400 3104 0
+me=0 -8
+cam=0 -10 3.4  0 1.5 1.0
+cam=10 -2 4  0 1 0.9
+light=sky=0; strength=0; filter=1; corners=1
+bot=-4 0 | kit=max:mid:melee; wear=@rune, Saradomin cloak, Saradomin full helm, Saradomin platebody, Saradomin platelegs, Saradomin kiteshield; pray=melee; do=fight #2
+bot=-1 0 | kit=max:mid:melee; wear=Zamorak full helm, Zamorak platebody, Zamorak platelegs, Zamorak kiteshield, Zamorak cloak, Dragon scimitar; pray=melee; do=fight #1
+bot=3 1 | kit=70:mid:melee; wear=Saradomin full helm, Saradomin platebody, Saradomin platelegs, Saradomin cloak, Dragon halberd; pray=smite; do=fight #4; look=female
+bot=6 1 | kit=70:mid:melee; wear=Zamorak full helm, Zamorak platebody, Zamorak platelegs, Zamorak cloak, Dragon mace; hp=40; do=fight #3
+bot=-5 5 | kit=70:mid:range; wear=Saradomin coif, Saradomin d'hide body, Saradomin chaps, Saradomin cloak; do=fight #6; look=female
+bot=1 6 | kit=max:mid:mage; wear=Zamorak mitre, Zamorak robe top, Zamorak robe legs, Zamorak cloak, Zamorak staff; spell=ICE_BURST; do=fight #5
+say=0 1 flag is in the middle!!
+say=2.2 4 zammy push
+say=4.4 5 barricade left side
+say=6.6 6 who left our castle open
+say=9 3 2-2, last one wins
+loop=18
+
+[pestcontrol]
+group=Minigames
+name=Pest Control
+text=Void Knights in a circle around their leader, pests from every side
+at=2656 2592 0
+me=0 -8
+cam=7 -9 3.4  0 0.8 1.0
+cam=-9 -6 6  0 0.5 0.8
+light=sky=3; strength=45; filter=3; corners=1
+npc=3782 0 0 | face=cam
+npc=3772 -5 3 | attack=1
+npc=3742 5 3 | attack=2
+npc=3732 -4 -5 | attack=3
+npc=3762 6 -3 | attack=4
+bot=-3 2 | kit=void:mid:melee; do=fight m2
+bot=3 2 | kit=void:high:melee; do=fight m3; look=female
+bot=-3 -3 | kit=void:mid:range; do=fight m4
+bot=3 -2 | kit=void:mid:mage; do=fight m5; look=female
+bot=0 5 | kit=max:mid:melee; wear=@verac; do=walk 2
+say=0 1 purple portal open
+say=2 3 knight is at 60, back back
+say=4.4 5 brawler at the gate
+say=6.8 2 1 more game and i have the helm
+say=10 4 he said that an hour ago
+loop=18
+
+[guthix]
+group=Minigames
+name=Fist of Guthix
+text=The hunted player holds the stone in the storm, the hunters close in
+at=1663 5695 0
+me=0 -8
+cam=5.5 -8 2.2  0 1 1.2
+cam=-8 -6 5  0 0.5 1
+light=sky=3; strength=60; filter=4; corners=1
+bot=0 0 | kit=max:mid:mage; wear=@mystic; hp=35; pray=mage; do=fight #2; name=Stonebearer
+bot=-4 2 | kit=max:mid:mage; wear=@ahrim; pray=mage; spell=FIRE_WAVE; do=fight #1; look=female
+bot=4 3 | kit=70:high:range; wear=@karil; pray=range; do=fight #1
+bot=0 6 | kit=70:mid:melee; wear=@torag; do=fight #1
+say=0 1 just... two more minutes
+say=2.6 2 he's by the pillar
+say=5 3 dont let him reach the middle
+say=7.6 1 too late
+loop=16
+
+[barrows]
+group=Minigames
+name=The six Barrows brothers
+text=At midnight the brothers stand on their own graves, and one player with a spade
+at=3565 3289 0
+me=0 -8
+cam=0 -9.5 1.8  0 3 1.7
+cam=9 -5 5  0 2 1
+light=sky=2; strength=85; filter=4; corners=1
+npc=2025 -7 4 | face=cam
+npc=2026 -4 5 | face=cam
+npc=2027 -1 6 | face=cam
+npc=2028 2 6 | face=cam
+npc=2029 5 5 | face=cam
+npc=2030 8 4 | face=cam
+bot=0 -1 | kit=70:cheap:melee; wear=Large spade; bare=shield; face=0 6; name=Tarn Wilde
+bot=-4 -3 | kit=def20:mid; face=0 6; do=emote SCARED; look=female; name=Nettle Crow
+say=0 1 so... which one did you wake up
+say=3 2 all of them
+say=5 1 all of them??
+say=8 2 run
+loop=18
+
+# ---- Skills --------------------------------------------------------------------------------------------------------------------
+
+[fishing]
+group=Skills
+name=Fishing at sunrise
+text=A quiet morning at Catherby: the regulars talk while the sharks bite
+at=2850 3431 0
+me=0 9
+cam=5 5.5 2  -1 -1 0.8
+cam=-8 6 4.5  0 -1 0.6
+light=sky=1; strength=60; filter=2; corners=1; blur=1
+bot=-6 0 | kit=max:cheap; wear=@angler; do=skill fish
+bot=-3 0 | kit=70:cheap:range; do=skill fish; look=female
+bot=0 0 | kit=def20:cheap:melee; do=skill fish
+bot=4 0 | kit=max:mid; wear=Fishing cape (t), Blue boater; do=skill fish
+bot=8 1 | kit=70:cheap:mage; do=skill fish; look=female
+say=1 2 lobbies or sharks today?
+say=4 1 whatever bites
+say=8 4 99 this week. been saying that since june
+say=12 3 is this spot taken
+say=15 2 nah sit down
+say=19 5 best part of the day this
+loop=30
+
+[wood]
+group=Skills
+name=Woodcutters at Seers' Village
+text=Axes in rhythm between the big trees, a bird nest and an argument about it
+at=2726 3500 0
+me=0 -8
+cam=5 -7 2  0 1 1.1
+cam=-7 -6 4.5  0 1 0.9
+light=sky=0; strength=0; filter=2; corners=1; blur=1
+bot=-4 1 | kit=max:cheap; wear=@lumber; do=skill chop
+bot=0 2 | kit=70:mid:melee; do=skill chop; look=female
+bot=4 1 | kit=def20:cheap; do=skill chop
+bot=2 -2 | kit=max:mid; wear=Woodcutting cape; do=skill chop
+bot=-2 -3 | kit=pure:cheap; do=skill fletch; look=female
+say=1 4 NEST
+say=2.4 3 mine!
+say=4 4 it literally fell on my head
+say=8 1 guys. there are more trees
+say=12 5 im making bows out of whatever you drop btw
+loop=26
+
+[mining]
+group=Skills
+name=Miners in the deep
+text=Lamps, dust and ore in the Mining Guild
+at=3046 9738 0
+me=0 -8
+cam=4.5 -5.5 2.2  -0.5 1 0.9
+cam=-6 -5 4.5  0 1 0.8
+light=sky=0; strength=0; filter=4; corners=1
+bot=-4 1 | kit=max:cheap; wear=@miner; do=skill mine
+bot=0 2 | kit=70:cheap:melee; do=skill mine
+bot=4 1 | kit=def20:cheap; do=skill mine; look=female
+bot=2 -2 | kit=max:mid; wear=Mining cape (t); do=skill mine
+bot=-3 -3 | kit=pure:cheap; do=skill mine
+say=1 1 this rock hates me
+say=4 3 thats MY rock
+say=7 4 share the vein, coal grows back
+say=11 5 how much for all your coal
+loop=24
+
+[farm]
+group=Skills
+name=The farm south of Falador
+text=Raking, planting and watering: somebody has to grow those ranarrs
+at=3056 3307 0
+me=0 -8
+cam=5.5 -7 2.6  0 1 0.8
+cam=-7 -6 5  0 1 0.6
+light=sky=1; strength=45; filter=1; corners=1
+bot=-4 1 | kit=none; wear=Farming hood, Farming cape, Gardening boots; do=act rake
+bot=0 2 | kit=70:cheap:range; bare=weapon,shield,head; do=act plant; look=female
+bot=4 1 | kit=max:cheap; bare=weapon,shield; wear=Farming cape (t); do=act water
+bot=-2 -3 | kit=def20:cheap; bare=weapon,shield; do=act rake; look=female
+say=1 1 who planted potatoes in my herb patch
+say=4 4 ...
+say=6 4 no idea
+say=9 3 cabbages are safe right
+say=12 1 nothing is safe here
+loop=24
+
+[thieves]
+group=Skills
+name=Thieves on Ardougne market
+text=Busy hands between the stalls while a guard looks the other way
+at=2662 3306 0
+me=0 -8
+cam=5 -7 2.2  0 0.8 1.0
+cam=-7 -6 5  0 1 0.8
+light=sky=1; strength=40; filter=2; corners=1
+bot=-3 1 | kit=max:cheap; wear=Rogue mask, Rogue top, Rogue trousers, Rogue gloves, Rogue boots; bare=weapon,shield; face=-3 3; do=act pickpocket
+bot=2 2 | kit=def20:cheap; bare=weapon,shield; face=2 4; do=act pickpocket; look=female
+bot=5 0 | kit=70:mid:melee; face=0 0; do=walk 2
+bot=-6 -1 | kit=max:cheap:mage; do=walk 2; look=female
+bot=0 -3 | kit=pure:mid:range; face=2 2; do=emote THINK
+npc=9 -7 4 | face=-12 4
+say=1 1 shhh
+say=3 5 i saw that
+say=5 1 you saw nothing
+say=8 2 guard at the bakery, wait
+say=11 1 now
+loop=22
+
+[agility]
+group=Skills
+name=Over the roofs of Seers' Village
+text=Runners in graceful high above the village
+at=2711 3492 2
+me=1 3
+cam=5 -6.5 2.6  -0.5 0 0.9
+cam=-7 -5 5  0 0 0.6
+light=sky=1; strength=60; filter=2; corners=1
+bot=-3 0 | kit=none; wear=@graceful; do=walk 3; look=female
+bot=0 0 | kit=none; wear=@graceful; face=cam; do=emote CHEER
+bot=2 2 | kit=max:cheap; bare=weapon,shield; wear=Agility cape (t); do=emote YAWN
+say=1 2 dont look down
+say=3 1 i looked down
+say=6 3 mark of grace on the next roof, first one there
+say=8.4 1 GO
+loop=20
+
+[runes]
+group=Skills
+name=Inside the Cosmic Altar
+text=Robed runecrafters around the altar between the stars
+at=2142 4833 0
+me=0 -8
+cam=0 -7.5 2.2  0 2 1.2
+cam=7 -4 4  0 1 1
+light=sky=2; strength=60; filter=3; corners=1
+bot=-3 -1 | kit=max:cheap:mage; wear=@mystic; bare=weapon,shield; face=0 0; do=act runes; look=female
+bot=3 -1 | kit=max:mid:mage; wear=@ahrim; bare=weapon,shield; face=0 0; do=act runes
+bot=-3 3 | kit=70:cheap:mage; bare=weapon,shield; face=0 0; do=act runes
+bot=3 3 | kit=def20:cheap; bare=weapon,shield; face=0 0; do=act runes; look=female
+say=1 2 feel that? thats the cosmic wind
+say=4.4 4 thats my stomach
+say=7 1 focus. 40 more trips
+say=11 3 40??
+loop=22
+
+[druids]
+group=Skills
+name=Potions at the druid circle
+text=Vials and herbs between the stones of Taverley
+at=2925 3483 0
+me=0 -8
+cam=5 -6.5 2  0 0.8 1.0
+cam=-7 -5 5  0 0 0.8
+light=sky=3; strength=40; filter=1; corners=1
+bot=-3 0 | kit=none; wear=Druidic mage top 100, Druidic mage bottom 100, Druidic mage hood 100; do=act potion
+bot=3 0 | kit=max:cheap:mage; wear=Herblore cape (t); bare=weapon,shield; do=act potion; look=female
+bot=0 3 | kit=70:cheap; bare=weapon,shield; do=act infuse; pet=6829
+bot=-2 -3 | kit=def20:cheap:range; bare=weapon,shield; do=act potion; look=female
+say=1 4 is it supposed to be green
+say=3.6 1 no
+say=5 4 its glowing now
+say=7.4 2 put. it. down.
+loop=20
+
+[bones]
+group=Skills
+name=Bones on the Chaos Altar
+text=The best prayer spot of the Wilderness, and the reason nobody turns his back
+at=2949 3820 0
+me=8 -7
+cam=5 -6 2.2  -1 0.6 0.9
+cam=8 3 4.5  -1 0 0.8
+light=sky=1; strength=80; filter=4; corners=1
+bot=-1 0 | kit=none; wear=Monk's robe top (g), Monk's robe (g); skull=off; face=-3 0; do=act pray; name=Bone Man
+bot=-1 3 | kit=def20:cheap; bare=weapon,shield; face=-4 2; do=act pray; look=female
+bot=5 1 | kit=max:high:range; wear=@masori; skull=red; keys=1; pray=range; face=-1 0; name=Kestrel Oak
+say=1 1 48 bones left
+say=3.6 2 dont say it out loud
+say=6 3 hi :)
+say=8 1 of course
+loop=19
+
+# ---- Places and people ---------------------------------------------------------------------------------------------------------
+
+[exchange]
+group=People
+name=The Grand Exchange
+text=Buyers, sellers, show-offs and one lost beginner: the heart of the server
+at=3164 3478 0
+me=0 -8
+cam=6 -9 3.2  0 2 1.0
+cam=-10 -7 6  0 2 0.7
+light=sky=0; strength=0; filter=1; corners=1
+bot=-3 0 | kit=max:high:melee; wear=@torva; pet=6646; do=emote SALUTE
+bot=0 1 | kit=max:high:mage; wear=@ancestral; look=female
+bot=3 -1 | kit=none; wear=@newbie; face=#1; name=First Day
+bot=6 1 | kit=70:mid:range; wear=@karil; do=walk 3
+bot=-6 2 | kit=void:mid:melee; do=walk 3
+bot=-2 4 | kit=pure:high; wear=Red partyhat; do=emote DANCE; look=female
+bot=2 5 | kit=70:cheap:melee; wear=@rune; do=walk 3
+bot=6 5 | kit=max:cheap:mage; wear=@mystic; do=act alch; look=female
+bot=-7 6 | kit=def20:cheap; do=walk 3
+bot=-4 -3 | kit=max:mid:melee; wear=@dharok; do=walk 2
+bot=8 -2 | kit=70:mid:mage; do=walk 3; look=female
+say=0 6 selling d claws!!
+say=2.2 7 buying rune ore 1k+
+say=4.4 3 how do i get that armour
+say=6.6 1 years, my friend
+say=9 5 ge or wild?
+say=11 4 wild. bring nothing you love
+say=14 2 nice hat
+say=16 6 ty its worth more than you
+loop=25
+
+[clan]
+group=People
+name=Clan photo
+text=The whole clan in front of the White Knights' castle, all in their best gear
+at=2965 3347 0
+me=0 9
+cam=0 10 3  0 -1 1.3
+cam=8 8 5  0 -1 1
+light=sky=1; strength=50; filter=1; corners=1
+bot=0 0 | kit=max:high:melee; wear=@torva; do=emote CHEER; name=Captain Oss
+bot=-3 -1 | kit=max:high:mage; wear=@ancestral, Tumeken's shadow; look=female
+bot=3 -1 | kit=max:high:range; wear=@masori
+bot=-6 -2 | kit=max:high:melee; wear=@justiciar; do=emote SALUTE
+bot=6 -2 | kit=max:mid:melee; wear=@dharok; do=emote CHEER
+bot=-3 -4 | kit=70:high:range; wear=@armadyl; do=emote WAVE; look=female
+bot=0 -4 | kit=void:high:melee; do=emote SALUTE
+bot=3 -4 | kit=max:mid:mage; wear=@ahrim; do=emote WAVE; look=female
+bot=-6 -5 | kit=max:mid:melee; wear=@verac
+bot=6 -5 | kit=70:mid:melee; wear=@guthan; do=emote CLAP
+say=0 1 ok everyone look at the camera
+say=3 6 is it recording
+say=5 1 its a PHOTO
+say=7.4 5 cheese
+say=10 8 my eyes were closed again
+loop=20
+
+[journey]
+group=People
+name=From beginner to maxed
+text=One road, five steps: a wooden shield, rune, barrows, godwars and Torva
+at=3222 3226 0
+me=0 -8
+cam=7 -6.5 2.2  0 0.8 1.0
+cam=-8 -6 3.4  0 0.5 0.9
+light=sky=1; strength=55; filter=1; corners=1
+bot=-6 0 | kit=none; wear=@newbie; name=Day One
+bot=-3 0 | kit=70:cheap:melee; wear=@rune; name=Week One
+bot=0 0 | kit=70:mid:melee; wear=@verac; name=Month One
+bot=3 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip, Dragon defender; name=Summer
+bot=6 0 | kit=max:high:melee; wear=@torva; skull=blue; name=Today
+say=1 1 where do i start
+say=3.6 2 cows. always cows
+say=6 3 then the brothers
+say=8.6 4 then a team that shouts at you
+say=11.6 5 and then the wild
+loop=24
+
+[campfire]
+group=People
+name=Stories around the fire
+text=Night in the woods: four friends, one fire and a story that gets bigger
+at=2708 3475 0
+me=0 -8
+cam=4 -5.5 1.5  0 0.5 0.8
+cam=-6 -4 3.5  0 0 0.6
+light=sky=2; strength=75; filter=2; corners=1
+prop=2732 0 0 10 0
+bot=-2 0 | kit=70:cheap:range; bare=weapon,shield,head; face=0 0
+bot=1 2 | kit=max:cheap:mage; wear=@mystic; bare=weapon,shield; face=0 0; look=female
+bot=2 -1 | kit=def20:cheap; bare=weapon,shield; face=0 0; do=emote LAUGH
+bot=-2 3 | kit=max:mid:melee; wear=@dharok; bare=weapon,shield; face=0 0; do=emote THINK
+say=1 4 so there i am. 1 hp. no food
+say=4.4 3 you had food last time you told this
+say=7.4 4 ONE hp
+say=10 2 and then?
+say=12 4 then i hit a 91
+say=15 1 last week it was 72
+loop=26
+
+[christmas]
+group=People
+name=Christmas on Neitiznot
+text=Santa hats, snow and a very bad dance
+at=2337 3803 0
+me=0 -8
+cam=4.5 -6.5 1.9  0 0.8 1.0
+cam=-7 -5 4.5  0 0.5 0.8
+light=sky=2; strength=45; snow=1; filter=2; corners=1
+bot=-3 0 | kit=none; wear=Santa hat, @graceful; do=emote DANCE
+bot=0 1 | kit=max:mid:melee; wear=Santa hat; bare=weapon,shield; do=emote JIG
+bot=3 0 | kit=70:cheap:mage; wear=Santa hat; bare=weapon,shield; do=emote DANCE; look=female
+bot=-1 4 | kit=max:cheap; wear=Santa hat; bare=weapon,shield; do=emote SPIN
+bot=4 4 | kit=def20:cheap; wear=Santa hat; bare=weapon,shield; do=emote CHEER; look=female
+say=0 1 merry christmas everyone!
+say=3 3 who gave him the eggnog
+say=5.6 2 nobody. he found it
+say=8.4 5 truce till midnight ok?
+say=11 4 ...ok
+loop=20
+
+[darkmeyer]
+group=Places
+name=Darkmeyer at night
+text=Two travellers among the towers of the vampyres
+at=3628 3364 0
+me=0 -8
+cam=4 -7.5 1.7  0 3 2.4
+cam=-8 -8 6  0 2 1.6
+light=sky=2; strength=80; filter=3; corners=1
+bot=-1 0 | kit=max:mid:mage; wear=@ahrim; face=0 8; look=female; name=Lune Barrow
+bot=2 1 | kit=max:mid:range; wear=@karil; face=0 8; name=Mire Rowan
+say=1 1 dont touch anything
+say=4 2 define anything
+say=8 1 they can smell you, you know
+loop=20
+
+[lunar]
+group=Places
+name=Lunar Isle
+text=Robes and stardust on the magic island
+at=2111 3915 0
+me=0 -8
+cam=4.5 -7 1.9  0 2 1.6
+cam=-8 -6 5  0 1 1
+light=sky=2; strength=70; filter=3; corners=1
+bot=-3 1 | kit=max:cheap:mage; wear=Lunar helm, Lunar torso, Lunar legs, Lunar gloves, Lunar boots, Lunar cape, Lunar staff; do=act enchant; look=female
+bot=1 2 | kit=max:high:mage; wear=@ancestral; do=emote BOW
+bot=4 0 | kit=70:cheap:mage; do=act enchant; look=female
+say=1 1 the moon is close tonight
+say=4.4 2 its always close, we live on it
+say=8 3 thats not how that works
+loop=20
+
+[harbour]
+group=Places
+name=Port Sarim at sunset
+text=Three adventurers wait for the boat, the sea turns gold behind them
+at=3028 3218 0
+me=-9 2
+cam=-7 3 1.9  1 0 1.2
+cam=-6 -7 4.5  1 0 0.9
+light=sky=1; strength=90; filter=2; corners=1; blur=1
+bot=0 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip; face=6 0; name=Ferro Glade
+bot=0 3 | kit=70:mid:range; face=6 0; look=female; name=Tansy Rook
+bot=0 -3 | kit=max:cheap:mage; wear=@mystic; face=6 0; name=Wick Thane
+say=1 1 where to now
+say=4 2 somewhere without pkers
+say=7 3 there is no such place
+say=10 1 good
+loop=22
