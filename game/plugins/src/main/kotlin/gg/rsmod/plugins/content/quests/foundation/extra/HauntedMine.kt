@@ -75,10 +75,11 @@ object HauntedMine : ShortQuest(
         return true
     }
 
-    suspend fun returnKey(task: QueueTask) {
+    /** False when there is no borrowed key to talk about. */
+    suspend fun returnKey(task: QueueTask): Boolean {
         val p = task.player
-        if (!isFinished(p) || !p.inventory.contains(Items.ZEALOTS_KEY)) return
-        if (task.options("Return the borrowed key.", "Keep it for now.") != 1) return
-        if (ExtraQuests.take(p, Items.ZEALOTS_KEY)) p.attr[RETURNED_KEY] = true
+        if (!isFinished(p) || !p.inventory.contains(Items.ZEALOTS_KEY)) return false
+        if (task.options("Return the borrowed key.", "Keep it for now.") == 1 && ExtraQuests.take(p, Items.ZEALOTS_KEY)) p.attr[RETURNED_KEY] = true
+        return true
     }
 }
