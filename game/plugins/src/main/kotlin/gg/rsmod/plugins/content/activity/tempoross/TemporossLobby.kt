@@ -4,6 +4,7 @@ import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.closeMainInterface
@@ -127,7 +128,7 @@ object TemporossLobby {
             player.playSound(2163)
             TemporossHud.closeLobby(player)
             player.interruptQueues()
-            player.lockingQueue {
+            player.lockingQueue(TaskPriority.STRONG) {
                 fade(SAIL_TICKS + 1)
             }
         }
@@ -141,7 +142,7 @@ object TemporossLobby {
     fun toAlKharid(player: Player) = ferry(player, AL_KHARID_LANDING, "You ride the little boat north to Al Kharid.")
 
     private fun ferry(player: Player, to: Tile, message: String) = DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-        player.lockingQueue {
+        player.lockingQueue(TaskPriority.STRONG) {
             fade(3) {
                 player.moveTo(to)
                 player.message(message)
@@ -151,7 +152,7 @@ object TemporossLobby {
         }
     }
 
-    /** The screen goes black for [dark] ticks, and comes back. */
+    /** The screen goes black for [dark] ticks, and comes back. Only in a STRONG task: a standard one waits for its own black window. */
     private suspend fun QueueTask.fade(dark: Int, arrived: () -> Unit = {}) {
         player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(dark)

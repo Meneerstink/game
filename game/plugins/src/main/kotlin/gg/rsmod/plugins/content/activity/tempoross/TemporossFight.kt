@@ -530,9 +530,10 @@ class TemporossFight(val cove: TemporossCove) {
 
         val LOSABLE = mapOf(Items.HAMMER to "Hammer", Items.ROPE to "Rope", Items.BUCKET to "Bucket", Items.BUCKET_OF_WATER to "Bucket of water")
 
-        const val RED = "ff9e7a"
-        const val CYAN = "98ffff"
-        const val PINK = "ff9fff"
+        /** The dark shades OSRS uses on a chatbox that is not see-through; ours never is. */
+        const val RED = "ef1020"
+        const val CYAN = "005f7f"
+        const val PINK = "a53fff"
 
         const val MAX_PLAYERS = 40
         const val HUD_DELAY = 3

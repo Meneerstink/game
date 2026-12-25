@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentPosition
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
+import java.util.WeakHashMap
 
 /**
  * OSRS `tempoross_hud` (437) and `tempoross_lobby_hud` (687), drawn by the server the way client script 4074 does: three bars of 172
@@ -82,9 +83,17 @@ object TemporossHud {
 
     // ---- the lobby ----
 
+    private val lobbyShown = WeakHashMap<Player, Pair<Int, String>>()
+
     fun lobby(player: Player, ready: Int, departure: String) {
         val id = OsrsUiInterfaces.of(LOBBY) ?: return
-        if (!player.isInterfaceVisible(id)) player.openInterface(id, InterfaceDestination.PVP_OVERLAY)
+        // This layer lies over the windows, OSRS has it behind them: out of the way while a shop or a bank is open.
+        if (player.interfaces.getModal() != -1) return closeLobby(player)
+        if (!player.isInterfaceVisible(id)) {
+            player.openInterface(id, InterfaceDestination.PVP_OVERLAY)
+            lobbyShown.remove(player)
+        }
+        if (lobbyShown.put(player, ready to departure) == ready to departure) return
         player.setComponentText(id, 3, "Players Ready<br><col=ffffff>${if (ready == 0) "None" else ready}</col>")
         player.setComponentText(id, 4, "Next Departure<br><col=ffffff>$departure</col>")
     }

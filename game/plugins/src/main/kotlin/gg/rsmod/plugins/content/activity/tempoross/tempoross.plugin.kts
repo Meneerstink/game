@@ -19,7 +19,8 @@ fun talk(player: Player, key: String) = UnkahTalk.start(player, key, player.getI
 
 fun npcOption(osrsNpc: Int, option: String, logic: Plugin.() -> Unit) = BossIds.npc(osrsNpc)?.let { on_npc_option(it, option, logic = logic) }
 
-fun locOption(osrsLoc: Int, option: String, logic: Plugin.() -> Unit) = BossIds.loc(osrsLoc)?.let { on_obj_option(it, option, logic = logic) }
+fun locOption(osrsLoc: Int, option: String, from: Int = -1, logic: Plugin.() -> Unit) =
+    BossIds.loc(osrsLoc)?.let { on_obj_option(it, option, lineOfSightDistance = from, logic = logic) }
 
 if (Tempoross.ready()) {
     on_world_init {
@@ -69,9 +70,10 @@ if (Tempoross.ready()) {
     locOption(TemporossLobby.FERRY, "board") {
         if (player.tile in TemporossLobby.ZONE) TemporossLobby.toAlKharid(player) else TemporossLobby.toUnkah(player)
     }
-    locOption(TemporossLobby.LADDER, "climb") { TemporossLobby.climb(player, announce = true) }
-    locOption(TemporossLobby.LADDER, "quick-climb") { TemporossLobby.climb(player, announce = false) }
-    locOption(TemporossLobby.LADDER, "solo-start") { TemporossLobby.soloStart(player) }
+    // It hangs from the ship, one tile of water away from the dock.
+    locOption(TemporossLobby.LADDER, "climb", from = 2) { TemporossLobby.climb(player, announce = true) }
+    locOption(TemporossLobby.LADDER, "quick-climb", from = 2) { TemporossLobby.climb(player, announce = false) }
+    locOption(TemporossLobby.LADDER, "solo-start", from = 2) { TemporossLobby.soloStart(player) }
     locOption(41314, "view") { Tempoross.stats(player) }
 
     locOption(TemporossRewards.POOL, "net") { TemporossRewards.search(player, player.getInteractingGameObj(), 1) }
@@ -100,7 +102,8 @@ if (Tempoross.ready()) {
     for (spot in listOf(TemporossStations.SPOT_NORTH, TemporossStations.SPOT_SOUTH, TemporossStations.SPOT_JUMPING)) {
         npcOption(spot, "harpoon") { fight(player)?.stations?.fish(player, player.getInteractingNpc()) }
     }
-    npcOption(TemporossStations.POOL, "harpoon") { fight(player)?.stations?.fishPool(player, player.getInteractingNpc()) }
+    // A click on an npc that took another form arrives under the id it was spawned with, here the closed pool: that one has no option of its own.
+    BossIds.npc(TemporossStations.POOL_INACTIVE)?.let { pool -> on_npc_option(pool, 1) { fight(player)?.stations?.fishPool(player, player.getInteractingNpc()) } }
 
     for (crate in TemporossStations.CRATES) {
         npcOption(crate.npc, "fill") { fight(player)?.stations?.load(player, player.getInteractingNpc()) }
