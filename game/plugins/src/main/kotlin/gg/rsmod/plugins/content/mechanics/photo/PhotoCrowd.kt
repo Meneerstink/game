@@ -172,7 +172,7 @@ object PhotoCrowd {
         "Ashen Vale", "Mire Rowan", "Rook Ember", "Vera Flint", "Kestrel Oak", "Grim Talon", "Lune Barrow", "Quill Mercy", "Hollow Pike", "Riven Ash",
         "Wick Thane", "Tansy Rook", "Spec Bot", "Rng Carried", "Dry Again", "One More Kc", "No Teles", "Ge Goblin", "Lvl 3 Lenny", "Sir Whiffs",
         "Tank Tess", "Brew Sipper", "Sharkbait", "Lobster Bob", "Freeze Kid", "Tb Denied", "Off Prayer", "Max Eventual", "Afk Annie", "Tick Eater",
-        "Bank Stander", "Ditch Hopper", "Loot Gremlin", "Old School Ed", "Yew Wife", "Coal Train", "Big Hitz", "Zero Dmg", "Low Hp Larry", "Runs Off",
+        "Bank Stander", "Ditch Hopper", "Loot Gremlin", "Old Skool Ed", "Yew Wife", "Coal Train", "Big Hitz", "Zero Dmg", "Low Hp Larry", "Runs Off",
         "Mum Says Hi", "Nightshift", "Dino Nuggs", "Cabbage Lord", "Wet Socks",
     )
 
