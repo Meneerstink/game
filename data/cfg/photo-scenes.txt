@@ -304,24 +304,23 @@ loop=19
 [raredrop]
 group=Bosses
 name=A rare drop
-text=The boss is dead and the chest plate falls: your team goes wild, with the messages in your chat box
-at=2870 5358 2
-me=-6 -5
-cam=3.5 -6 1.9  0 0.5 0.9
-cam=-5 -5 4  0 0.5 0.7
-light=sky=0; strength=0; filter=1; corners=1; blur=1
-bot=-1 2 | kit=max:high:melee; wear=@torva; face=0 0; do=emote JUMP_FOR_JOY; name=Hollow Pike
+text=An Elysian sigil on the ground: your team goes wild, with the messages in your chat box
+at=2969 4384 2
+me=0 -5
+cam=3.5 -5 1.8  0 0.6 0.9
+cam=-4.5 -4 3.6  0 0.5 0.7
+light=sky=2; strength=30; filter=1; corners=1; blur=1
+bot=-1 2 | kit=max:high:melee; wear=@torva, Zamorakian spear; face=0 0; do=emote JUMP_FOR_JOY; name=Hollow Pike
 bot=3 2 | kit=max:mid:range; wear=@armadyl; face=0 0; do=emote CHEER; look=female; name=Quill Mercy
 bot=-4 1 | kit=70:mid:melee; wear=@verac; face=0 0; do=emote CLAP; name=Odd Fennick
 bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; do=emote DANCE; look=female; name=Vera Flint
-drop=0 0 1 | Bandos chestplate
+drop=0 0 1 | Elysian sigil
 drop=1 -1 18500 | Coins
-drop=-1 -1 1 | Big bones
-say=0 0 <col=ef1020>Hollow Pike received a drop: Bandos chestplate</col>
-say=0.6 0 Hollow Pike received: 1 Bandos chestplate.
+say=0 0 <col=ef1020>Hollow Pike received a drop: Elysian sigil</col>
+say=0.6 0 Hollow Pike received: 1 Elysian sigil.
 say=0.6 0 Your chance of receiving loot has improved.
 say=0.8 2 OMG
-say=1.6 3 CHESTPLATE!!
+say=1.6 3 ELY!! ELYYYY
 say=2.6 1 NO WAY
 say=4.4 4 gz gz gz
 say=7 1 first one ever, im shaking
