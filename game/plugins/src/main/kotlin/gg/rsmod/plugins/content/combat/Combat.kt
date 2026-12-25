@@ -621,6 +621,11 @@ object Combat {
             // Deadman guards (OSRS Wiki): "can only be attacked inside the guarded area while
             // skulled"; any other attempt - and every attempt on the unattackable Wizguard - gets
             // "You probably don't want to do that." on every route (click, spell, special, queue).
+            // QUESTS-VOLLEDIG/16: the Fire Warrior of Lesarkus (ice arrows only) and Lucien (the Armadyl pendant).
+            gg.rsmod.plugins.content.quests.foundation.bracket.TempleOfIkov.refusal(pawn, target)?.let {
+                (pawn as? Player)?.message(it)
+                return false
+            }
             if (pawn is Player && CityGuards.isGuard(target) && !CityGuards.mayBeAttackedBy(target, pawn)) {
                 pawn.message(CityGuards.ATTACK_REFUSED_MESSAGE)
                 return false

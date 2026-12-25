@@ -82,8 +82,10 @@ object B7190Quests {
             BracketNpc(Npcs.BONEGUARD_3140, Tile(3105, 9299, 1), Direction.SOUTH, listOf("...")),
             BracketNpc(Npcs.AKTHANAKOS, Tile(3105, 9297, 1), Direction.SOUTH, listOf("My brother and I are free.")),
             BracketNpc(Npcs.ENAKHRA, Tile(3104, 9286, 1), Direction.SOUTH, listOf("Leave me.")),
-            BracketNpc(Npcs.LUCIEN, Tile(2573, 3321, 0), Direction.SOUTH, listOf("Keep your voice down.")),
-            BracketNpc(Npcs.WINELDA, null, Direction.SOUTH, listOf("Hee hee hee.")),
+            BracketNpc(Npcs.LUCIEN_273, Tile(2573, 3321, 0), Direction.SOUTH, listOf("Keep your voice down."), extra = { with(IkovTalk) { innAfter() } }),
+            BracketNpc(Npcs.LUCIEN, TempleOfIkov.LUCIENS_HOUSE, Direction.SOUTH, listOf("Not here."), extra = { with(IkovTalk) { homeAfter() } }),
+            BracketNpc(Npcs.WINELDA, null, Direction.SOUTH, listOf("Hee hee hee."), extra = { with(IkovTalk) { wineldaAfter() } }),
             BracketNpc(Npcs.GUARDIAN_OF_ARMADYL, null, Direction.SOUTH, listOf("Armadyl watches over this temple.")),
+            BracketNpc(Npcs.GUARDIAN_OF_ARMADYL_275, null, Direction.SOUTH, listOf("Armadyl watches over this temple.")),
         )
 }
