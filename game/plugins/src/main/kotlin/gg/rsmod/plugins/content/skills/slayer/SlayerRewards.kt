@@ -27,6 +27,8 @@ object SlayerRewards {
         // LIJST 24-12 point 7: the Lizardmen task asked for this unlock but it was not for sale (OSRS: 75 points, can be disabled).
         Unlock("Reptile Got Ripped", 75, SlayerTaskTable.unlockKey("Reptile Got Ripped"), true),
         Unlock("Actual Vampyre Slayer", 80, SlayerTaskTable.unlockKey("Actual Vampyre Slayer"), true),
+        // AUDIT-SLAYER-AFMAKEN (25-12): the warped creatures of the Poison Waste Dungeon (OSRS dbrow 6447, 60 points).
+        Unlock("Warped Reality", 60, SlayerTaskTable.unlockKey("Warped Reality"), true),
         Unlock("I Wildy More Slayer", 0, Krystilia.MORE_SLAYER, true),
         Unlock("Task Storage", 500, SlayerTaskTable.unlockKey("Task Storage")),
     )

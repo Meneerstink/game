@@ -75,6 +75,8 @@ object BulkNpcCombatDefs {
         @SerializedName("respawn_delay") val respawnDelay: Int = DEFAULT_RESPAWN_DELAY,
         @SerializedName("attack_gfx") val attackGfx: Int = -1,
         @SerializedName("attack_projectile") val attackProjectile: Int = -1,
+        /** OSRS combat level where the client's own npc type still says the 667 number (tools/npc-combat-defs/levels-osrs-2512.py). */
+        @SerializedName("show_level") val showLevel: Int = 0,
     )
 
     class Bonuses(
@@ -99,6 +101,7 @@ object BulkNpcCombatDefs {
         val skippedUnknownNpc: Int,
         val droppedAnimations: Int,
         val bySource: Map<String, Int>,
+        val shownLevels: Map<Int, Int> = emptyMap(),
     )
 
     fun load(
@@ -199,6 +202,7 @@ object BulkNpcCombatDefs {
             defs[row.id] = builder.build()
             bySource[row.source] = (bySource[row.source] ?: 0) + 1
         }
-        return Result(defs, skipped, droppedAnims, bySource)
+        val shown = rows.filter { it.showLevel > 0 && it.id in defs }.associate { it.id to it.showLevel }
+        return Result(defs, skipped, droppedAnims, bySource, shown)
     }
 }
