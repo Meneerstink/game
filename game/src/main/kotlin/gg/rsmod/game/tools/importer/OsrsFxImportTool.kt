@@ -576,6 +576,9 @@ object OsrsFxImportTool {
     /** OSRS synth sounds by Jagex config name (OSRS Wiki "List of sound IDs", read 2026-09-17). */
     val SYNTH_BATCHES: Map<String, List<Int>> =
         mapOf(
+            // Tempoross (rsprox captures via donor TSPS-241): wave 4038, lightning strike 4433, spirit pool 4944, cannon 4945 / 4949,
+            // pump 4950, mast breaking 4954, loading a cannon 4959.
+            "tempoross-synth" to listOf(4038, 4433, 4944, 4945, 4949, 4950, 4954, 4959),
             "n72c-geomancy" to listOf(2891), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // DONOR-2312-KOUREND-MONSTERS: gameval WYRM_* / DRAKE_* / HYDRA_BOSS_* synths.
             // FIX-LIJST-2412: the hit / death sounds of Dusk and Dawn (Grotesque Guardians) that no earlier batch brought along (TSPS-241

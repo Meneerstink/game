@@ -37,9 +37,10 @@ object OsrsUiWindowsPort {
     /**
      * Models our cache does not have (or holds a different mesh under the id): converted from OSRS into free model ids by the port
      * tool (table rows "model"). 14205 = the Castle Wars barricade of 58:14/59:14 (ours is a 6-vertex quad); 24206/24207 = the
-     * skulls of the wilderness warning 475:6-9 (INTERFACES-OSRS-GROOTTE/37); 3485 / 2348 = the grave monument 272:4/6/8 (35).
+     * skulls of the wilderness warning 475:6-9 (INTERFACES-OSRS-GROOTTE/37); 3485 / 2348 = the grave monument 272:4/6/8 (35);
+     * 1868 / 3039 = the ships and islands and the whirlpool on the little map of 437 (Tempoross).
      */
-    val MODELS_IMPORT = listOf(14205, 24206, 24207, 3485, 2348, 15271)
+    val MODELS_IMPORT = listOf(14205, 24206, 24207, 3485, 2348, 15271, 1868, 3039)
 
     /**
      * INTERFACES-OSRS-GROOTTE/36 (10-12) chatchannel_setup 94: OSRS builds the friend list with its own clientscripts; the 667 client
@@ -1462,6 +1463,29 @@ object OsrsUiWindowsPort {
         i32(ops.size)
         u16(2); u16(1); u16(0) // int / string / long locals
         u16(2); u16(1); u16(0) // int / string / long args
+        out.write(0) // switch tables
+        u16(1)
+        return out.toByteArray()
+    }
+
+    /** Table key of [transScript]: [clientscript,4070] fades the wave of tempoross_hud (437:5); the server sends the steps. */
+    const val TRANS_SOURCE = 437001
+
+    /** [TRANS_SOURCE] (int component, int trans): IF_SETTRANS (2103). Same encoding as [setOpsScript]. */
+    fun transScript(): ByteArray {
+        val out = ByteArrayOutputStream()
+        fun u16(v: Int) { out.write(v ushr 8 and 0xFF); out.write(v and 0xFF) }
+        fun i32(v: Int) { u16(v ushr 16); u16(v and 0xFFFF) }
+        val ret = 21; val pushIntLocal = 33; val ifSetTrans = 2103
+        out.write(0) // no name
+        val ops = listOf(pushIntLocal to 1, pushIntLocal to 0, ifSetTrans to 0, ret to 0)
+        for ((opcode, operand) in ops) {
+            u16(opcode)
+            if (opcode >= 150 || opcode == ret) out.write(operand and 0xFF) else i32(operand)
+        }
+        i32(ops.size)
+        u16(2); u16(0); u16(0) // int / string / long locals
+        u16(2); u16(0); u16(0) // int / string / long args
         out.write(0) // switch tables
         u16(1)
         return out.toByteArray()

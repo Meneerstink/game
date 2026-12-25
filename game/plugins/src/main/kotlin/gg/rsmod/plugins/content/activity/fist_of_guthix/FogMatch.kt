@@ -313,6 +313,7 @@ class FogMatch(first: Player, second: Player, private val random: Random = Rando
         }
         player.animate(TAKE_ANIM)
         player.inventory.add(stoneFor(side(player).score))
+        player.setComponentHidden(GAME_OVERLAY, PICK_UP_LAYER, true)
         player.message("You take a stone from the dispenser. Wield it to begin gathering charge.")
     }
 
@@ -335,6 +336,8 @@ class FogMatch(first: Player, second: Player, private val random: Random = Rando
         val (from, to) = if (leaving) inner to barrier.tile else barrier.tile to inner
         player.lockingQueue(lockState = LockState.DELAY_ACTIONS) {
             player.walkTo(this, from)
+            var waited = 0
+            while (!player.tile.sameAs(from) && waited++ < WALK_TICKS) wait(1)
             if (!player.tile.sameAs(from)) return@lockingQueue
             players.forEach { it.write(LocAnimMessage(barrier, BARRIER_ANIM)) }
             player.walkTo(this, to, detectCollision = false)
@@ -444,6 +447,7 @@ class FogMatch(first: Player, second: Player, private val random: Random = Rando
         player.setVarcString(OPPONENT_VARC, other(player).username)
         player.setComponentHidden(GAME_OVERLAY, HUNTING_LAYER, !hunting)
         player.setComponentHidden(GAME_OVERLAY, HUNTED_LAYER, hunting)
+        player.setComponentHidden(GAME_OVERLAY, PICK_UP_LAYER, hunting)
         refreshCharges()
     }
 
@@ -494,6 +498,9 @@ class FogMatch(first: Player, second: Player, private val random: Random = Rando
         private const val CHARGE_TEXT = 17
         private const val HUNTING_LAYER = 19
         private const val HUNTED_LAYER = 20
+        /** "Please pick up a stone!"; clientscript 955 brings it back when the hunted holds no stone. */
+        private const val PICK_UP_LAYER = 24
+        private const val WALK_TICKS = 6
         private const val ROLE_VARBIT = 4540
         private const val TIME_VARBIT = 4564
         private const val OPPONENT_VARC = 217

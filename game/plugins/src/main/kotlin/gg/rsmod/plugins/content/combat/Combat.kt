@@ -348,6 +348,8 @@ object Combat {
     }
 
     private fun autoRetaliationAllowed(player: Player, target: Pawn): Boolean {
+        // The hunted of Fist of Guthix holds the stone and only runs: no "You can't fight while holding the stone." on every blow.
+        if (gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.attackRefusal(player, target, CombatConfigs.getCombatClass(player)) != null) return false
         val refusal = AttackRisk.refusal(player, target) ?: return true
         player.message(refusal)
         return false

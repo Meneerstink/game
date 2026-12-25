@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.isInterfaceVisible
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
@@ -109,7 +110,7 @@ object FogQueue {
             player.openInterface(LOBBY_OVERLAY, InterfaceDestination.PVP_OVERLAY)
             showForbidden(player, null)
             refresh(player)
-        } else if (!FistOfGuthix.isPlaying(player)) {
+        } else if (player.isInterfaceVisible(LOBBY_OVERLAY)) { // another activity may have put its own overlay there already
             player.closeInterface(InterfaceDestination.PVP_OVERLAY)
         }
     }

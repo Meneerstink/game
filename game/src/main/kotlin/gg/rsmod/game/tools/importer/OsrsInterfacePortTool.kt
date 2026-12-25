@@ -66,7 +66,9 @@ object OsrsInterfacePortTool {
     val TOA = listOf(481, 482, 771, 772, 773, 774, 775, 776, 777, 778)
     /** INTERFACES-OSRS-GROOTTE: 125/126 tool leprechaun (main + side), 211 POH pet house, 875 report player; 720 wilderness_cave_mid_warning (DMM-OSRS-GELIJK 02). */
     // 465/467 = GE offers + side inventory (GE-OSRS-VOLLEDIG, GPT-B 10-12; source docs/GE-OSRS-VOLLEDIG/interfaces.json).
-    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94, 465, 467, 49)
+    val OSRSUI = listOf(125, 126, 211, 875, 402, 451, 475, 243, 675, 192, 58, 59, 586, 464, 14, 272, 430, 446, 312, 240, 720, 728, 894, 94, 465, 467, 49,
+        // Tempoross (DONOR-2312-667-EN-SYSTEMEN): 437 tempoross_hud, 687 tempoross_lobby_hud.
+        437, 687)
 
     /** INTERFACES-OSRS-GROOTTE/12-13/37: OSRS model -> local model for this osrsui run (set in [main], see OsrsUiWindowsPort.MODELS_SAME). */
     internal var uiModels: Map<Int, Int> = emptyMap()
@@ -907,7 +909,7 @@ object OsrsInterfacePortTool {
             Dmm2WindowPort.CONTROL_SOURCE to Dmm2WindowPort.controlScript())
             else if (raid == "osrsui") linkedMapOf(OsrsUiWindowsPort.SETOPS_SOURCE to OsrsUiWindowsPort.setOpsScript(),
                 OsrsUiWindowsPort.BAR_SOURCE to OsrsUiWindowsPort.barScript(), OsrsUiWindowsPort.ITEMSET_SOURCE to OsrsUiWindowsPort.itemSetScript(),
-                OsrsUiWindowsPort.NONUM_SOURCE to OsrsUiWindowsPort.noNumScript()) else emptyMap()
+                OsrsUiWindowsPort.NONUM_SOURCE to OsrsUiWindowsPort.noNumScript(), OsrsUiWindowsPort.TRANS_SOURCE to OsrsUiWindowsPort.transScript()) else emptyMap()
         var newScripts = 0
         val bridgeIds = bridgeBytes.keys.associateWith { source ->
             previous.firstOrNull { it[0] == "script" && it[1] == source.toString() }?.get(2)?.toInt() ?: (firstScript + newScripts++)
