@@ -14,15 +14,17 @@ fun rooftop(
     option: String,
     course: Course,
     index: Int,
-    /** For the two obstacles whose click box floats one tile off the roof. */
-    lineOfSightDistance: Int = -1,
     cross: suspend QueueTask.(Player) -> Boolean,
-) = shortcut(id, option, lineOfSightDistance) {
+) = shortcut(id, option) {
     if (!RooftopCourses.mayStart(player, course)) return@shortcut
     obstacle {
         if (cross(player)) RooftopCourses.finished(player, course, index)
     }
 }
+
+// These four lie one or two blocked tiles off the roof (measured with the route finder on our map), so no roof tile borders on them: the
+// player walks to the closest roof tile and starts from there.
+listOf(Loc.VARROCK_WALL, Loc.POLL_MARKET_STALL, Loc.POLL_BANNER, Loc.POLL_DRYING_LINE).forEach { world.plugins.setObjApproachDistance(it, 4) }
 
 // ================================================= Varrock (level 30) =================================================
 
@@ -221,7 +223,7 @@ rooftop(Loc.POLL_MARKET_STALL, "Jump-on", Course.POLLNIVNEACH, 2) { player ->
     true
 }
 
-rooftop(Loc.POLL_BANNER, "Grab", Course.POLLNIVNEACH, 3, lineOfSightDistance = 3) { player ->
+rooftop(Loc.POLL_BANNER, "Grab", Course.POLLNIVNEACH, 3) { player ->
     walkToTile(player, Tile(3355, 2976, 1))
     player.faceTile(Tile(3360, 2977))
     darkanForceMove(player, Tile(3360, 2977, 1), startCycles = 30, speedCycles = 90, anim = 751, direction = Direction.EAST)
@@ -273,7 +275,7 @@ rooftop(Loc.POLL_TREE_TOP, "Jump-on", Course.POLLNIVNEACH, 8) { player ->
     true
 }
 
-rooftop(Loc.POLL_DRYING_LINE, "Jump-to", Course.POLLNIVNEACH, 9, lineOfSightDistance = 3) { player ->
+rooftop(Loc.POLL_DRYING_LINE, "Jump-to", Course.POLLNIVNEACH, 9) { player ->
     walkToTile(player, Tile(3362, 3002, 2))
     roofLeap(player, Tile(3363, 2998))
     true
@@ -316,6 +318,7 @@ rooftop(Loc.RELLEKKA_TIGHTROPE, "Cross", Course.RELLEKKA, 3) { player ->
         roofFall(player, Course.RELLEKKA, Tile(2624, 3656), RooftopCourses.tightropeDamage(player.getCurrentLifepoints()))
         return@rooftop false
     }
+    walkOverTile(player, Tile(2627, 3654, 3), Render.ROPE_BALANCE) // Kronos: the last step, onto the roof itself
     player.resetRenderAnimation()
     true
 }
