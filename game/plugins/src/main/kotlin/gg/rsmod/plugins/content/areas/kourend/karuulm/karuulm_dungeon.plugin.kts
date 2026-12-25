@@ -33,7 +33,10 @@ on_login { startHeat(player) }
 on_timer(HEAT) {
     val tile = KaruulmArea.tileOf(player)
     if (!KaruulmArea.inDungeon(tile)) return@on_timer
-    if (!player.isDead() && KaruulmArea.isHot(tile) && !KaruulmArea.heatProof(player)) player.hit(KaruulmArea.HEAT_DAMAGE, HitType.REGULAR_HIT)
+    if (!player.isDead() && KaruulmArea.isHot(tile) && !KaruulmArea.heatProof(player)) {
+        player.hit(KaruulmArea.HEAT_DAMAGE, HitType.REGULAR_HIT)
+        if (KaruulmArea.heatLineDue(player, world.currentCycle)) player.message(KaruulmArea.HEAT_LINE)
+    }
     player.timers[HEAT] = 1
 }
 
