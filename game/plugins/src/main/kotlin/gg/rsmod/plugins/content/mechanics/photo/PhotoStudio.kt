@@ -166,6 +166,9 @@ object PhotoStudio {
         /** FOTO-SCENES-2512 "Freeze": everything stands still in the client; the bots' orders wait here until it is off again. */
         var frozen = false
         val waiting = mutableMapOf<Client, Pawn>()
+        /** FOTO-SCENES2-2512: the ready-made scene these bots belong to (null = his own), and whether the wardrobe keeps their gear for it. */
+        var ready: PhotoScenes.PhotoScene? = null
+        var keepGear = true
 
         val remaining: Int get() = MAX_ACTORS - actors.size
 
@@ -968,7 +971,26 @@ object PhotoStudio {
                 player.message("All photo bots stopped (auto attack and walking off).")
                 pushRoster(scene)
             }
-            "clear" -> { scene.teamFight = false; scene.actors.toList().forEach { remove(scene, it) } }
+            "wardrobe" -> { PhotoWardrobe.send(player, slots); pushRoster(scene) }
+            "wear" -> {
+                val slot = slots.getOrNull(args.getOrNull(2)?.toIntOrNull() ?: -1) ?: return
+                val id = args.getOrNull(3)?.toIntOrNull() ?: return
+                dressed(player, scene, botList(scene, args.getOrNull(1))) { if (id < 0) { it.equipment[slot.id] = null; refreshGear(it) } else equip(player, it, slot, id) }
+            }
+            "wearall" -> {
+                val ids = args.getOrNull(1)?.split(',')?.map { it.toIntOrNull() ?: -1 } ?: return
+                dressed(player, scene, botList(scene, args.getOrNull(2))) { PhotoWardrobe.wearAll(it, slots, ids) }
+            }
+            "wearmine" -> {
+                val mine = slots.map { player.equipment[it.id]?.id ?: -1 }
+                dressed(player, scene, botList(scene, args.getOrNull(1))) { PhotoWardrobe.wearAll(it, slots, mine) }
+            }
+            "mixup" -> dressed(player, scene, botList(scene, args.getOrNull(1))) { mixUp(scene, it) }
+            "keepgear" -> {
+                scene.keepGear = args.getOrNull(1) != "off"
+                scene.ready?.let { if (scene.keepGear) PhotoWardrobe.keep(player, it.key, scene.actors, slots) else PhotoWardrobe.forget(player, it.key) }
+            }
+            "clear" -> { scene.teamFight = false; scene.ready = null; scene.actors.toList().forEach { remove(scene, it) } }
             "roster" -> { pushSpells(player); pushRoster(scene); pushSlots(player) }
             "deaths" -> {
                 scene.despawnOnDeath = args.getOrNull(1) != "off"
@@ -1125,6 +1147,25 @@ object PhotoStudio {
         if (arg.startsWith("#")) return arg.drop(1).toIntOrNull()?.let { scene.actors.getOrNull(it - 1) }
         val index = arg.toIntOrNull() ?: return null
         return scene.actors.firstOrNull { it.index == index }
+    }
+
+    /** "3,5,8" from the wardrobe: the bots of this scene with those world indexes. */
+    private fun botList(scene: Scene, arg: String?): List<Client> = arg.orEmpty().split(',').mapNotNull { botArg(scene, it.trim()) }.distinct()
+
+    /** Every change from the wardrobe ends here: the roster shows it, and a ready-made scene remembers it. */
+    private fun dressed(player: Player, scene: Scene, actors: List<Client>, change: (Client) -> Unit) {
+        if (actors.isEmpty()) return
+        actors.forEach(change)
+        val ready = scene.ready
+        if (ready != null && scene.keepGear) PhotoWardrobe.keep(player, ready.key, scene.actors, slots)
+        pushRoster(scene)
+    }
+
+    /** Other gear of the same kind: the scene's own clothes when it has them, else another kit of the bot's tier. */
+    private fun mixUp(scene: Scene, actor: Client) {
+        val tier = actor.attr[TIER]?.split(':')
+        PhotoCrowd.wear(actor, PhotoCrowd.kitFor(PhotoCrowd.pickTier(tier?.getOrNull(0)), PhotoCrowd.pickBudget(tier?.getOrNull(1))))
+        scene.ready?.let { dress(actor, it) } ?: refreshGear(actor)
     }
 
     /** Preset titles in panel order (`hud photo bot <i> preset <n>`). */
@@ -1467,7 +1508,7 @@ object PhotoStudio {
         refreshGear(actor)
     }
 
-    private fun refreshGear(actor: Client) {
+    internal fun refreshGear(actor: Client) {
         actor.refreshBonuses()
         actor.addBlock(UpdateBlockType.APPEARANCE)
         Autocast.onWeaponChanged(actor)
@@ -1581,6 +1622,7 @@ object PhotoStudio {
                     clean(RiskSkull.iconFor(a).name.lowercase(), 30) +
                     // FOTOTOOL4-2512: spell, always special, familiar (0 = none that fights, 1 = fights, 2 = only walks along).
                     ":${a.attr[SPELL]?.name ?: ""}:${if (a.attr[SPEC_ALWAYS] == true) 1 else 0}:${familiarState(a)}:${a.attr[WORK]?.skill?.key ?: ""}")
+            ClientHud.send(scene.director, "photowear|${a.index}:${PhotoWardrobe.gearLine(a, slots)}")
             slots.forEachIndexed { i, slot ->
                 a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
             }
