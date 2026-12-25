@@ -270,19 +270,28 @@ object EvilTree {
     private fun displace(world: World) {
         val sw = tile ?: return
         near(world, 1).forEach { p ->
-            if (p.tile.x in sw.x..sw.x + 2 && p.tile.z in sw.z..sw.z + 2) {
-                val out = ring(sw).filter { !world.collision.isClipped(it) }.minByOrNull { it.getDistance(p.tile) } ?: return@forEach
-                slide(p, out, p.tile)
-            }
+            if (inTrunk(p.tile, sw)) slide(p, outside(p.tile, sw) { world.collision.isClipped(it) } ?: return@forEach, p.tile)
         }
     }
 
     private fun ring(sw: Tile): List<Tile> =
         (-1..3).flatMap { x -> (-1..3).map { z -> x to z } }.filter { (x, z) -> x !in 0..2 || z !in 0..2 }.map { (x, z) -> sw.transform(x, z) }
 
+    fun inTrunk(at: Tile, sw: Tile): Boolean = at.x in sw.x..sw.x + 2 && at.z in sw.z..sw.z + 2
+
+    /** The closest free tile round the trunk that no root takes. */
+    fun outside(from: Tile, sw: Tile, blocked: (Tile) -> Boolean): Tile? =
+        ring(sw).filter { at -> EvilRoot.values().none { at.sameAs(sw.transform(it.dx, it.dz)) } && !blocked(at) }.minByOrNull { it.getDistance(from) }
+
     /** One tile away from the trunk, and dazed for a moment. */
     private fun knockAway(player: Player) {
         val c = centre ?: return
+        val sw = tile ?: return
+        // Still in the trunk (he tended the sapling): this push replaces the one of [displace], so it has to bring him out as well.
+        if (inTrunk(player.tile, sw)) {
+            slide(player, outside(player.tile, sw) { player.world.collision.isClipped(it) } ?: return, c, dazed = true)
+            return
+        }
         val dx = Integer.signum(player.tile.x - c.x)
         val dz = Integer.signum(player.tile.z - c.z)
         val way =

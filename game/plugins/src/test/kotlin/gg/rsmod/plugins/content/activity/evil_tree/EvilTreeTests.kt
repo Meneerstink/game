@@ -116,4 +116,17 @@ class EvilTreeTests {
         assertEquals(listOf(Items.COINS_995 to 8694, Items.TEAK_LOGS + 1 to 375), EvilTreeRewards.reward(EvilTreeType.ELDER, 100, 2))
         assertEquals(listOf(Items.COINS_995 to 1), EvilTreeRewards.reward(EvilTreeType.NORMAL, 1))
     }
+
+    @Test
+    fun `whoever tended the sapling is pushed out of the trunk, never onto a root`() {
+        val sw = Tile(3220, 3511)
+        for (x in 0..2) for (z in 0..2) {
+            val from = sw.transform(x, z)
+            assertTrue(EvilTree.inTrunk(from, sw))
+            val out = EvilTree.outside(from, sw) { false }!!
+            assertFalse(EvilTree.inTrunk(out, sw))
+            assertTrue(EvilRoot.values().none { out.sameAs(sw.transform(it.dx, it.dz)) })
+        }
+        assertEquals(null, EvilTree.outside(sw, sw) { true })
+    }
 }

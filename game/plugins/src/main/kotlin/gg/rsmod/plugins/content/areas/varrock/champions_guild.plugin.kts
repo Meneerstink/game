@@ -1,13 +1,5 @@
 package gg.rsmod.plugins.content.areas.varrock
 
-on_obj_option(Objs.TRAPDOOR_10558, "Open") {
-    // TODO Add opening when Champion's Challenge is released
-    player.queue {
-        wait(1)
-        messageBox("The Champion's Challenge is not currently available.")
-    }
-}
-
 on_obj_option(Objs.CLOSED_CHEST_24203, "Open") {
     player.lockingQueue(lockState = LockState.FULL) {
         val closedChest = player.getInteractingGameObj()

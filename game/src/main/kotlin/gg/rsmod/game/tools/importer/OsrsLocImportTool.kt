@@ -131,6 +131,8 @@ object OsrsLocImportTool {
             // blocking walls (14842); OsrsRooftopMapTool places them on our own city squares.
             "rooftops" to listOf(85, 269, 11395, 11396, 11397, 11402, 14412, 14413, 14414) + (14832..14836) + listOf(14841, 14842) + (14926..14947) + 14987 +
                 (14989..14994) + listOf(39522, 39626, 39627, 39628, 39632),
+            // Champions' Challenge: the Chest of Champions, closed and open (OSRS Wiki); champions_challenge.plugin.kts places it.
+            "champions" to listOf(22456, 31944),
             "kourend-objects" to listOf(34432, 34433, 34434, 34860, 34837, 34838, 34839, 34845, 34852, 34853, 41869, 33495, 33501, 28925),
             // N462 ToA: every TOA_ / WARDENS / AKKHA / KEPHRI loc of RuneLite gameval ObjectID that the 'toa-map' region import did not
             // bring (not placed on the map - the raid places/swaps them: open/closed path doors, Wardens door open 46168, vault chests and

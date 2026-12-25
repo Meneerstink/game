@@ -22,9 +22,9 @@ fun rooftop(
     }
 }
 
-// These four lie one or two blocked tiles off the roof (measured with the route finder on our map), so no roof tile borders on them: the
+// These six lie one or two blocked tiles off the roof or behind its edge (measured in the client), so no roof tile borders on them: the
 // player walks to the closest roof tile and starts from there.
-listOf(Loc.VARROCK_WALL, Loc.POLL_MARKET_STALL, Loc.POLL_BANNER, Loc.POLL_DRYING_LINE).forEach { world.plugins.setObjApproachDistance(it, 4) }
+listOf(Loc.VARROCK_WALL, Loc.POLL_MARKET_STALL, Loc.POLL_BANNER, Loc.POLL_GAP, Loc.POLL_TREE, Loc.POLL_DRYING_LINE).forEach { world.plugins.setObjApproachDistance(it, 4) }
 
 // ================================================= Varrock (level 30) =================================================
 

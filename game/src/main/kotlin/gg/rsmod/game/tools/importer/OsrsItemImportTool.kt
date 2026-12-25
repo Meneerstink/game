@@ -150,6 +150,8 @@ object OsrsItemImportTool {
             // Rooftop agility (DONOR-2312-667-EN-SYSTEMEN): Mark of grace 11849, the graceful outfit 11850-11860 and the Amylase pack 12641 of
             // Grace in the Rogues' Den (OSRS Wiki "Grace's Graceful Clothing"; untradeable, no noted forms).
             "graceful" to listOf(11849, 11850, 11852, 11854, 11856, 11858, 11860, 12641).map { Spec(it) },
+            // Champions' Challenge (DONOR-2312-667-EN-SYSTEMEN): Champion's cape 21439 and Champion's lamp 22320 (OSRS Wiki; untradeable).
+            "champions" to listOf(21439, 22320).map { Spec(it) },
             // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
             // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
             // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).

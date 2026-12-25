@@ -76798,67 +76798,67 @@
   equipment: null
 - id: 6798
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Earth Warrior Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6799
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Ghoul Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6800
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Giant Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6801
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Goblin Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6802
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Hobgoblin Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6803
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Imp Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6804
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Jogre Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6805
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Lesser Demon Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6806
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Skeleton Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6807
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Zombie Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 6808
   name: "Champion's scroll"
-  examine: "A scroll once used by a champion."
+  examine: "It's a challenge from the Human Champion!"
   tradeable: false
   weight: 0.0
   equipment: null
@@ -320024,6 +320024,45 @@
   examine: "A pack containing 100 crystals of amylase."
   tradeable: false
   weight: 0.5
+  equipment: null
+- id: 26397
+  name: "Champion's cape"
+  examine: "Formerly owned by Leon d'Cour, the Champion of Champions."
+  tradeable: false
+  weight: 0.453
+  equipment:
+    equip_slot: 1
+    equip_type: -1
+    appearance_id: 7377
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26398
+  name: "Champion's lamp"
+  examine: "Sometimes that quiet feeling of accomplishment just isn't enough of a reward."
+  tradeable: false
+  weight: 0.18
   equipment: null
 - id: 26243
   name: "Grubby key"
