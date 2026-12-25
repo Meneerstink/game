@@ -476,6 +476,7 @@ class VorkathFight(player: Player, map: InstancedMap) : BossFight(player, ARENA,
 
         const val FEE = 100_000
         val TORFINN = BossRetrieval.Holder("vorkath",
+            place = "Rellekka, with Torfinn",
             message = "Torfinn has retrieved some of your items. You can collect them from him in Rellekka.",
             reminder = "<col=ff3045>You have items stored in an item retrieval service. Please visit Torfinn in Rellekka. If you die again before retrieving them, they will be lost.</col>",
             fee = { FEE })

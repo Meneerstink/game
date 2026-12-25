@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.newplayer
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.mechanics.pvp.GuardedZones
-import gg.rsmod.plugins.content.mechanics.travel.ScrollMenu
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -13,30 +12,45 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** DMM-STARTPLEK-KEUZE: the OSRS Deadman: Annihilation start-location menu after the intro (Kourend greyed until the import). */
+/** DMM-STARTPLEK-KEUZE: the OSRS Deadman: Annihilation start-location menu after the intro (Kourend Castle to pick since 25-12). */
 class DmmStartLocationTests {
     @Test
-    fun `the menu offers the five OSRS places in the OSRS parchment menu with Kourend greyed`() {
+    fun `the menu offers the five OSRS places in the OSRS parchment menu, all five to pick`() {
         assertEquals("Where would you like to teleport to?", DmmStartLocation.TITLE)
         assertEquals(
-            listOf("1: Lumbridge", "2: Varrock", "3: East Ardougne", ScrollMenu.GREY + "4: Kourend Castle", "5: Gnome Stronghold"),
+            listOf("1: Lumbridge", "2: Varrock", "3: East Ardougne", "4: Kourend Castle", "5: Gnome Stronghold"),
             DmmStartLocation.lines(),
         )
     }
 
     @Test
+    fun `the Kourend Castle start is the free safe tile nearest to the OSRS arrival and leads out of the castle to it`() {
+        val world = gg.rsmod.plugins.testutil.BacklogBundleWorld.world
+        val osrs = Tile(1641, 3673, 0) // the middle of the Kourend Castle Teleport square, by the statue of King Rada I
+        val start = DmmStartLocation.KOUREND_CASTLE
+        val reachable = gg.rsmod.game.model.collision.Landing.pocket(world.collision, osrs, limit = 8192)
+        val nearest =
+            reachable.filter { GuardedZones.zoneAt(it) != null && !world.collision.isClipped(it) }
+                .minOf { (it.x - osrs.x) * (it.x - osrs.x) + (it.z - osrs.z) * (it.z - osrs.z) }
+        assertEquals("Kourend Castle", GuardedZones.zoneAt(start)?.name)
+        assertTrue(!world.collision.isClipped(start), "$start is free")
+        assertTrue(start in reachable, "$start is connected to the courtyard")
+        assertEquals(nearest, (start.x - osrs.x) * (start.x - osrs.x) + (start.z - osrs.z) * (start.z - osrs.z), "no nearer safe tile")
+    }
+
+    @Test
     fun `every pickable start tile is inside a guarded safe zone`() {
-        DmmStartLocation.PLACES.filter { it.tile != null }.forEach {
-            assertNotNull(GuardedZones.zoneAt(it.tile!!), "${it.label} ${it.tile} is not in a guarded zone")
+        DmmStartLocation.PLACES.forEach {
+            assertNotNull(GuardedZones.zoneAt(it.tile), "${it.label} ${it.tile} is not in a guarded zone")
         }
     }
 
     @Test
-    fun `picking a place moves the player there and the greyed Kourend row does nothing`() {
+    fun `picking a place moves the player there`() {
         val player = mockk<Player>(relaxed = true)
         every { player.tile } returns NewPlayerConfig.current.firstLoginTile
         DmmStartLocation.pick(player, 3)
-        verify(exactly = 0) { player.moveTo(any<Tile>()) }
+        verify(exactly = 1) { player.moveTo(DmmStartLocation.KOUREND_CASTLE) }
         DmmStartLocation.pick(player, 1)
         verify(exactly = 1) { player.moveTo(Tile(3213, 3424, 0)) }
     }
@@ -50,7 +64,7 @@ class DmmStartLocationTests {
     }
 
     @Test
-    fun `the OSRS 419 start page has the five buttons at the OSRS spots in PLACES order with Kourend greyed`() {
+    fun `the OSRS 419 start page has the five buttons at the OSRS spots in PLACES order`() {
         val tool = gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool
         val comps = tool.components(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(494, 495, 496, 497))
         assertEquals(tool.COMPONENT_COUNT, comps.size)
@@ -68,11 +82,10 @@ class DmmStartLocationTests {
             assertEquals(150 to 30, b.width to b.height)
             assertEquals(i, tool.buttonIndex(b.id))
             assertEquals(tool.LABELS[i], comps.single { it.id == tool.labelOf(tool.button(i)) }.text)
-            // STARTPLEK-TEKST-WIT-1812: OSRS player_design_button_draw draws the label white with a shadow; Kourend stays grey.
+            // STARTPLEK-TEKST-WIT-1812: OSRS player_design_button_draw draws the label white with a shadow.
             val label = comps.single { it.id == tool.labelOf(tool.button(i)) }
-            assertEquals(if (tool.LABELS[i].startsWith("Kourend")) 0x9F9F9F else 0xFFFFFF, label.colour, "colour of ${tool.LABELS[i]}")
+            assertEquals(0xFFFFFF, label.colour, "colour of ${tool.LABELS[i]}")
             assertTrue(label.textShadow, "shadow on ${tool.LABELS[i]}")
-            // STARTPLEK-KOUREND-CHAT-1812: Kourend too has its op, so the click reaches the server.
             assertEquals(listOf(tool.LABELS[i]), b.ops, "ops of ${tool.LABELS[i]}")
         }
         assertEquals(-1, tool.buttonIndex(tool.button(0) + 1))
@@ -125,12 +138,11 @@ class DmmStartLocationTests {
     }
 
     @Test
-    fun `STARTPLEK-KOUREND-CHAT - a click on the greyed Kourend button tells the player in the chatbox and keeps him in place`() {
+    fun `a click on the Kourend Castle button of the window moves the player to Kourend Castle`() {
         val player = mockk<Player>(relaxed = true)
         every { player.tile } returns NewPlayerConfig.current.firstLoginTile
         DmmStartLocation.click(player, gg.rsmod.game.tools.importer.DmmStartLocationInterfaceImportTool.button(3))
-        verify { player.write(match<gg.rsmod.game.message.impl.MessageGameMessage> { it.message == "Kourend Castle is not available yet." }) }
-        verify(exactly = 0) { player.moveTo(any<Tile>()) }
+        verify { player.moveTo(DmmStartLocation.KOUREND_CASTLE) }
     }
 
     @Test
@@ -138,7 +150,7 @@ class DmmStartLocationTests {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/newplayer/DmmStartLocation.kt").readText()
         val open = src.substringAfter("fun open(").substringBefore("fun click(")
         assertTrue(open.contains("PLACES.indices.forEach"), "events for every button")
-        assertTrue(!open.contains("tile != null"), "no button left without events")
+        assertTrue(open.contains("<col=ffffff>"), "the cache still has the grey Kourend label: written white")
     }
 
     private fun reverseSprite(id: Int): Int {

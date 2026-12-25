@@ -144,7 +144,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
             client.uid = PlayerUID(data.username)
             client.username = data.displayName
             client.passwordHash = data.passwordHash
-            client.tile = restoreLoginTile(Tile(data.x, data.z, data.height), data.attributes) { startTile }
+            client.tile = restoreLoginTile(Tile(data.x, data.z, data.height)) { startTile }
             client.privilege = world.privileges.get(data.privilege) ?: Privilege.DEFAULT
             client.runEnergy = data.runEnergy
             client.interfaces.displayMode =
@@ -267,15 +267,18 @@ class JsonPlayerSerializer : PlayerSerializerService() {
 
     private fun writeSave(client: Client): Boolean {
         client.attr[SKULL_ICON_ATTR] = client.skullIcon
+        // A private room is gone after a restart. A logout first moves the player to the room's exit (InstancedMapAllocator.logout);
+        // a save while he is inside writes that same exit, so a crash brings him back where a logout would have.
+        val tile = client.world.instanceAllocator.getMap(client.tile)?.exitTile ?: client.tile
         val data =
             JsonPlayerSaveData(
                 username = client.loginUsername,
                 passwordHash = client.passwordHash,
                 privilege = client.privilege.id,
                 displayName = client.username, // this order didnt change tho hmm
-                x = client.tile.x,
-                z = client.tile.z,
-                height = client.tile.height,
+                x = tile.x,
+                z = tile.z,
+                height = tile.height,
                 previousXteas = client.currentXteaKeys,
                 displayMode = client.interfaces.displayMode.id,
                 runEnergy = client.runEnergy,
@@ -376,9 +379,9 @@ class JsonPlayerSerializer : PlayerSerializerService() {
     private val saveLocks = ConcurrentHashMap<String, Any>()
 
     companion object : KLogging() {
-        /** A save captured in the retired intro's private scene must load on the main map. */
-        internal fun restoreLoginTile(savedTile: Tile, attributes: Map<String, Any>, homeSpawn: () -> Tile): Tile =
-            if (attributes["tutor_intro_seen"] == false && InstancedMapAllocator.isInstanceTile(savedTile)) homeSpawn() else savedTile
+        /** A save that still holds a tile in the private rooms' area (written before saves kept the room's exit) loads at home. */
+        internal fun restoreLoginTile(savedTile: Tile, homeSpawn: () -> Tile): Tile =
+            if (InstancedMapAllocator.isInstanceTile(savedTile)) homeSpawn() else savedTile
 
         /** Audit S-13: the login decoder's own username rule, so no other name can reach the file system. */
         fun isValidSaveName(username: String): Boolean = LoginDecoder.isValidUsername(username.trim())

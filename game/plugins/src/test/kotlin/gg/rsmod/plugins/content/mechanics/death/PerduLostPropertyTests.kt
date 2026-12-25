@@ -107,6 +107,37 @@ class PerduLostPropertyTests {
     }
 
     @Test
+    fun `an item a boss room's keeper or the Strange Casket holds is not lost - Perdu says who has it`() {
+        val retrieval = gg.rsmod.plugins.content.bosses.BossRetrieval
+        val mimic = gg.rsmod.plugins.content.areas.watson.MimicRecovery
+        val player = newPlayer()
+        player.inventory.add(Items.COLOSSAL_BLADE, 1)
+        PerduLostProperty.observe(player)
+        player.inventory.remove(Items.COLOSSAL_BLADE, 1)
+        fun offered() = PerduLostProperty.available(player).any { it.itemId == Items.COLOSSAL_BLADE }
+        assertTrue(offered(), "really lost: offered")
+
+        val orrvor = gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra.ORRVOR
+        val zulrah = gg.rsmod.plugins.content.bosses.zulrah.ZulrahFight.PRIESTESS
+        val vorkath = gg.rsmod.plugins.content.bosses.vorkath.VorkathFight.TORFINN
+        listOf(orrvor to "Orrvor quo Maten", zulrah to "Priestess Zul-Gwenwynig", vorkath to "Torfinn").forEach { (holder, name) ->
+            retrieval.register(holder)
+            retrieval.store(player, holder, listOf(Item(Items.COLOSSAL_BLADE)))
+            assertTrue(!offered(), "$name has it")
+            assertTrue(name in PerduLostProperty.stillOwned(player).single().second, PerduLostProperty.stillOwned(player).toString())
+            assertEquals(1, gg.rsmod.plugins.content.mechanics.ownership.Possessions.count(player, Items.COLOSSAL_BLADE))
+            retrieval.clear(player)
+            assertTrue(offered(), "gone from $name: lost again")
+        }
+
+        mimic.store(player, listOf(Item(Items.COLOSSAL_BLADE)))
+        assertTrue(!offered(), "the casket has it")
+        assertTrue("Strange Casket" in PerduLostProperty.stillOwned(player).single().second)
+        mimic.clear(player)
+        assertTrue(offered())
+    }
+
+    @Test
     fun `the wiki's exceptions can be bought while the player owns one`() {
         val player = newPlayer()
         player.inventory[0] = Item(Items.AVAS_ACCUMULATOR)

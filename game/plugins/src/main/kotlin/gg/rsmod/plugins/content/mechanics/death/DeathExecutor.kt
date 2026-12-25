@@ -58,7 +58,7 @@ object DeathExecutor {
         // N424 (owner 2026-10-29): the looting bag is out of the game - no bag contents take part in a death any more.
 
         // Audit X-03: every lost stack is always removed, PvM included. What fits neither the gravestone
-        // nor Death's Office is dropped as the victim's own ground item at the death tile (see
+        // nor Death's Office is dropped as the victim's own ground item at [graveTile] (see
         // createGravestone) - it never stays with the player, which made a full container a free
         // insurance against every later PvM death.
         // RCV-012 decision 3b: loot keys never go to the gravestone - "If a player dies a PvM death with loot keys in the inventory,
@@ -276,8 +276,10 @@ object DeathExecutor {
         // OSRS message order on a repeat death: this line, "Oh dear, you are dead!", then "... added to your previous gravestone."
         if (deposit.movedFromOldGrave) victim.message("Some items have been moved to Death's Office from your gravestone.")
         if (deposit.overflow.isNotEmpty()) {
-            deposit.overflow.forEach { victim.world.spawn(GroundItem(it, victim.tile, victim)) }
-            victim.message("Your gravestone and Death's Office are full: some of your items were left where you died.")
+            // At the grave tile, not the death tile: a private room is cleared after the death, with everything on its floor.
+            deposit.overflow.forEach { victim.world.spawn(GroundItem(it, graveTile, victim)) }
+            val where = if (graveTile.sameAs(victim.tile)) "where you died" else "on the ground outside"
+            victim.message("Your gravestone and Death's Office are full: some of your items were left $where.")
         }
         victim.attr[LAST_DEPOSIT] = deposit
         logger?.logDeathRecoveryCreated(
