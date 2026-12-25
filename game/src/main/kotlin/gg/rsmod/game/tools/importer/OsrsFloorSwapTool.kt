@@ -43,6 +43,17 @@ object OsrsFloorSwapTool {
         return requireNotNull(SWAPS[osrsStored - 1]) { "OSRS overlay ${osrsStored - 1} lies on texture $ourTexture and has no replacement" } + 1
     }
 
+    /**
+     * ZULRAH-GEBIED-CONTROLE-2412/02: the 'boss-zulrah' import laid swamp water where OSRS has plain sea (its hidden sailing overlays
+     * 579 / 582, overlay 5 before that), a dark rectangle in the sea on the world map. OSRS sea on our swamp water 84 = the sea 111 around it.
+     */
+    val ZULRAH_SQUARES = listOf(8751, 9007)
+    private const val OSRS_SEA = 5
+    private const val SWAMP_WATER = 84
+    private const val SEA = 111
+
+    fun sea(osrsStored: Int, ourStored: Int): Int? = if (osrsStored == OSRS_SEA + 1 && ourStored == SWAMP_WATER + 1) SEA + 1 else null
+
     val BATCHES = listOf("kourend-kebos", "karuulm-dungeon", "kourend-catacombs", "warrens", "lizardman-caves")
 
     fun plan(): List<CacheMutation> {
@@ -57,7 +68,7 @@ object OsrsFloorSwapTool {
             val counts = sortedMapOf<String, Int>()
             val mutations = ArrayList<CacheMutation>()
             ModernCacheReader(File(SOURCE_CACHE)).use { reader ->
-                for (square in BATCHES.flatMap { OsrsRegionImportTool.BATCHES.getValue(it).squares }.distinct()) {
+                for (square in BATCHES.flatMap { OsrsRegionImportTool.BATCHES.getValue(it).squares }.distinct() + ZULRAH_SQUARES) {
                     val name = "m${square shr 8}_${square and 0xFF}"
                     val group = requireNotNull(library.index(Rev667RegionProbeTool.MAP_INDEX).archive(name)) { "$name missing" }
                     val current = library.data(Rev667RegionProbeTool.MAP_INDEX, group.id, 0)!!
@@ -67,8 +78,9 @@ object OsrsFloorSwapTool {
                     for (level in 0 until 4) for (x in 0 until 64) for (z in 0 until 64) {
                         val tile = map.tiles[level][x][z]
                         val stored = tile.overlayId and 0xFF
-                        val target = swap(source[level][x][z].overlayId, textures[stored]) ?: continue
-                        counts.merge("osrs ${source[level][x][z].overlayId - 1}: ${stored - 1} -> ${target - 1}", 1, Int::plus)
+                        val osrs = source[level][x][z].overlayId
+                        val target = (if (square in ZULRAH_SQUARES) sea(osrs, stored) else swap(osrs, textures[stored])) ?: continue
+                        counts.merge("osrs ${osrs - 1}: ${stored - 1} -> ${target - 1}", 1, Int::plus)
                         tile.overlayId = target
                         changed++
                     }
