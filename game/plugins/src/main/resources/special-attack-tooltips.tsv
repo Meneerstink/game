@@ -79,4 +79,4 @@
 26075	Brand: Unleash 4 melee hits in quick succession with 25% increased max hit and accuracy.
 26079	Seeking Lunge: Always deals 70% of your maximum damage on a successful hit. If a monster has less health than this attack would deal, the attack always rolls exactly 70% of its maximum accuracy roll.
 26021	Soul Rend: Deliver a strike with doubled accuracy and 30% higher max hit, draining Magic Defence equal to the damage dealt.
-26206	Fishstabber: Increase your Fishing level by 3.
+26206,26341,26342,26343,26344	Fishstabber: Increase your Fishing level by 3.

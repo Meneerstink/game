@@ -336,6 +336,7 @@ class SigilEffectTests {
     @Test
     fun `S21 devotion - dropped bones are used up by the sigil, other items and players without it are not`() {
         val p = with(Sigil.DEVOTION)
+        every { p.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.PRAYER) } returns 1 // plain bones: level 1
         assertTrue(SigilDrops.devotion(p, Item(gg.rsmod.plugins.api.cfg.Items.BONES)))
         assertFalse(SigilDrops.devotion(p, Item(gg.rsmod.plugins.api.cfg.Items.COINS_995, 10)))
         assertFalse(SigilDrops.devotion(newPlayer(), Item(gg.rsmod.plugins.api.cfg.Items.BONES)))
