@@ -72,7 +72,7 @@ object SkillingPets {
             RockType.CLAY to 741_600, RockType.COPPER to 741_600, RockType.TIN to 741_600, RockType.BLURITE to 741_600,
             RockType.IRON to 741_600, RockType.SILVER to 741_600, RockType.COAL to 290_640, RockType.GOLD to 296_640,
             RockType.MITHRIL to 148_320, RockType.ADAMANTITE to 59_328, RockType.RUNITE to 42_377, RockType.SANDSTONE to 741_600,
-            RockType.GRANITE to 741_600, RockType.LIMESTONE to 741_600,
+            RockType.GRANITE to 741_600, RockType.LIMESTONE to 741_600, RockType.GEM to 211_886,
             // ADAPTED: the RS2 concentrated deposits yield coal / gold, so they take the coal / gold rocks' chance.
             RockType.CONCENTRATED_COAL to 290_640, RockType.CONCENTRATED_GOLD to 296_640,
             RockType.LOVAKITE to 245_562,
@@ -170,7 +170,8 @@ object SkillingPets {
 
     fun woodcutting(player: Player, tree: TreeType) = roll(player, "Beaver", Skills.WOODCUTTING, WOODCUTTING[tree])
 
-    fun fishing(player: Player, fish: Fish) = roll(player, "Heron", Skills.FISHING, FISHING[fish])
+    /** [rarity]: shark lures make the Heron 4, 5 or 6 times as rare (OSRS Wiki Shark lure). */
+    fun fishing(player: Player, fish: Fish, rarity: Int = 1) = roll(player, "Heron", Skills.FISHING, FISHING[fish]?.times(rarity))
 
     fun pickpocket(player: Player, target: PickpocketTarget) = roll(player, "Rocky", Skills.THIEVING, PICKPOCKET[target])
 

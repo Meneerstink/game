@@ -94,4 +94,21 @@ class OsrsFishingExtrasTests {
         assertEquals("383:20,26334:8", FishBarrel.format(map))
         assertEquals(28, FishBarrel.CAPACITY)
     }
+
+    @Test
+    fun `shark lures follow the OSRS charts - chance, ticks, xp and the amount used`() {
+        // Wiki Raw shark: low/high 9/120, 13/180, 18/240 with a harpoon; at 99 the chance is 1 + high.
+        assertEquals(listOf(121, 181, 241), SharkLure.values().map { Fish.SHARK.chance(99, 1.0, it.chance) })
+        assertEquals(listOf(10, 14, 19), SharkLure.values().map { Fish.SHARK.chance(1, 1.0, it.chance) })
+        // Dragon harpoon 9/144, 13/216, 18/288; crystal 12/162, 18/243, 24/324.
+        assertEquals(listOf(145, 217, 289), SharkLure.values().map { Fish.SHARK.chance(99, 1.2, it.chance) })
+        assertEquals(listOf(163, 244, 325), SharkLure.values().map { Fish.SHARK.chance(99, 1.35, it.chance) })
+        assertEquals(41, Fish.SHARK.chance(99))
+        assertEquals(listOf(5.5, 5.0, 4.5), SharkLure.values().map { (it.ticks(true) + it.ticks(false)) / 2.0 })
+        assertEquals(listOf(27.5, 22.0, 17.6), SharkLure.values().map { it.xp })
+        assertNull(SharkLure.of(5, 0))
+        assertEquals(SharkLure.ONE, SharkLure.of(1, 80))
+        assertEquals(SharkLure.THREE, SharkLure.of(5, 4))
+        assertEquals(SharkLure.FIVE, SharkLure.of(5, 5))
+    }
 }

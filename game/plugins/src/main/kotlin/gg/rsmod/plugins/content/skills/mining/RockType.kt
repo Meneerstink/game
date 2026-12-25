@@ -53,6 +53,17 @@ enum class RockType(
                 Objs.ROCKS_10577,
                 Objs.ROCKS_10578,
                 Objs.ROCKS_10579,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_2108,
+                Objs.ROCKS_2109,
+                Objs.ROCKS_9711,
+                Objs.ROCKS_9713,
+                Objs.ROCKS_10949,
+                Objs.ROCKS_14904,
+                Objs.ROCKS_14905,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20449,
+                Objs.ORE_VEIN_20450,
             ),
     ),
     COPPER(
@@ -80,6 +91,27 @@ enum class RockType(
                 Objs.ROCKS_5779,
                 Objs.ROCKS_5780,
                 Objs.ROCKS_5781,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_2090,
+                Objs.ROCKS_2091,
+                Objs.ROCKS_14906,
+                Objs.ROCKS_14907,
+                Objs.ROCKS_18991,
+                Objs.ROCKS_18992,
+                Objs.ROCKS_18993,
+                Objs.ROCKS_21284,
+                Objs.ROCKS_21285,
+                Objs.ROCKS_21286,
+                Objs.ROCKS_29230,
+                Objs.ROCKS_29231,
+                Objs.ROCKS_37645,
+                Objs.ROCKS_37646,
+                Objs.ROCKS_37647,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20408,
+                Objs.ORE_VEIN_20446,
+                Objs.ORE_VEIN_20447,
+                Objs.ORE_VEIN_20448,
             ),
     ),
     TIN(
@@ -99,15 +131,37 @@ enum class RockType(
                 Objs.ROCKS_11959,
                 Objs.ROCKS_11957,
                 Objs.ROCKS_11958,
-                Objs.ROCKS_9713,
-                Objs.ROCKS_9711,
                 Objs.ROCKS_9716,
                 Objs.ROCKS_9714,
                 Objs.ROCKS_5776,
                 Objs.ROCKS_5777,
                 Objs.ROCKS_5778,
-                Objs.ROCKS_11187,
-                Objs.ROCKS_11186,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_2094,
+                Objs.ROCKS_2095,
+                Objs.ROCKS_11934,
+                Objs.ROCKS_11935,
+                Objs.ROCKS_14902,
+                Objs.ROCKS_14903,
+                Objs.ROCKS_18994,
+                Objs.ROCKS_18995,
+                Objs.ROCKS_18996,
+                Objs.ROCKS_19024,
+                Objs.ROCKS_19025,
+                Objs.ROCKS_19026,
+                Objs.ROCKS_21293,
+                Objs.ROCKS_21294,
+                Objs.ROCKS_21295,
+                Objs.ROCKS_29227,
+                Objs.ROCKS_29229,
+                Objs.ROCKS_37642,
+                Objs.ROCKS_37643,
+                Objs.ROCKS_37644,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN,
+                Objs.ORE_VEIN_20443,
+                Objs.ORE_VEIN_20444,
+                Objs.ORE_VEIN_20445,
             ),
     ),
     BLURITE(
@@ -158,6 +212,29 @@ enum class RockType(
                 Objs.ROCKS_5775,
                 Objs.ROCKS_2092,
                 Objs.ROCKS_2093,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_6943,
+                Objs.ROCKS_6944,
+                Objs.ROCKS_14856,
+                Objs.ROCKS_14857,
+                Objs.ROCKS_14858,
+                Objs.ROCKS_14913,
+                Objs.ROCKS_14914,
+                Objs.ROCKS_19000,
+                Objs.ROCKS_19001,
+                Objs.ROCKS_19002,
+                Objs.ROCKS_21281,
+                Objs.ROCKS_21282,
+                Objs.ROCKS_21283,
+                Objs.ROCKS_29221,
+                Objs.ROCKS_29222,
+                Objs.ROCKS_29223,
+                Objs.ROCKS_32451,
+                Objs.ROCKS_32452,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20422,
+                Objs.ORE_VEIN_20423,
+                Objs.ORE_VEIN_20425,
             ),
     ),
     SILVER(
@@ -184,6 +261,20 @@ enum class RockType(
                 Objs.ROCKS_15580,
                 Objs.ROCKS_15579,
                 Objs.ROCKS_15581,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_2100,
+                Objs.ROCKS_2101,
+                Objs.ROCKS_6945,
+                Objs.ROCKS_6946,
+                Objs.ROCKS_11186,
+                Objs.ROCKS_11187,
+                Objs.ROCKS_11188,
+                Objs.ROCKS_16998,
+                Objs.ROCKS_16999,
+                Objs.ROCKS_17000,
+                Objs.ROCKS_29224,
+                Objs.ROCKS_29225,
+                Objs.ROCKS_29226,
             ),
     ),
     COAL(
@@ -214,6 +305,30 @@ enum class RockType(
                 Objs.ROCKS_5770,
                 Objs.ROCKS_5771,
                 Objs.ROCKS_5772,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_10948,
+                Objs.ROCKS_15246,
+                Objs.ROCKS_15247,
+                Objs.ROCKS_15248,
+                Objs.ROCKS_18997,
+                Objs.ROCKS_18998,
+                Objs.ROCKS_18999,
+                Objs.ROCKS_21287,
+                Objs.ROCKS_21288,
+                Objs.ROCKS_21289,
+                Objs.ROCKS_29215,
+                Objs.ROCKS_29216,
+                Objs.ROCKS_29217,
+                Objs.ROCKS_31167,
+                Objs.ROCKS_31168,
+                Objs.ROCKS_31169,
+                Objs.ROCKS_32449,
+                Objs.ROCKS_32450,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20410,
+                Objs.ORE_VEIN_20411,
+                Objs.ORE_VEIN_20412,
+                Objs.ORE_VEIN_20413,
             ),
     ),
     GOLD(
@@ -246,6 +361,43 @@ enum class RockType(
                 Objs.ROCKS_11183,
                 Objs.ROCKS_11185,
                 Objs.ROCKS_11184,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_2609,
+                Objs.ROCKS_2610,
+                Objs.ROCKS_2611,
+                Objs.ROCKS_10574,
+                Objs.ROCKS_10575,
+                Objs.ROCKS_10576,
+                Objs.ROCKS_17001,
+                Objs.ROCKS_17002,
+                Objs.ROCKS_17003,
+                Objs.ROCKS_45067,
+                Objs.ROCKS_45068,
+            ),
+    ),
+    /**
+     * AUDIT 25-12, OSRS Wiki "Gem rocks" (Shilo Village, Lunar Isle mine): 65 xp per gem, 99 ticks. Which gem it is comes from [GEMS];
+     * a charged amulet of glory triples the success chance (Mod Ash). [reward] is only what the inventory check looks at.
+     */
+    GEM(
+        level = 40,
+        experience = 65.0,
+        reward = Items.UNCUT_OPAL,
+        respawnDelay = 99,
+        varrockArmourAffected = -1,
+        lowChance = 28,
+        highChance = 70,
+        objectIds =
+            arrayOf(
+                Objs.ROCKS_11179,
+                Objs.ROCKS_11180,
+                Objs.ROCKS_11181,
+                Objs.ROCKS_11194,
+                Objs.ROCKS_11195,
+                Objs.ROCKS_11364,
+                Objs.ROCKS_17004,
+                Objs.ROCKS_17005,
+                Objs.ROCKS_17006,
             ),
     ),
     MITHRIL(
@@ -276,6 +428,23 @@ enum class RockType(
                 Objs.ROCKS_5784,
                 Objs.ROCKS_5785,
                 Objs.ROCKS_5786,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_19012,
+                Objs.ROCKS_19013,
+                Objs.ROCKS_19014,
+                Objs.ROCKS_21278,
+                Objs.ROCKS_21279,
+                Objs.ROCKS_21280,
+                Objs.ROCKS_25368,
+                Objs.ROCKS_25369,
+                Objs.ROCKS_25370,
+                Objs.ROCKS_29236,
+                Objs.ROCKS_31170,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20418,
+                Objs.ORE_VEIN_20419,
+                Objs.ORE_VEIN_20420,
+                Objs.ORE_VEIN_20421,
             ),
     ),
     // OSRS Wiki "Lovakite rocks" (65, 60 xp, 35 seconds) + OpenRune Mining.kt mining_lovakiterock (chance 2 / 50, 59 ticks). The rocks
@@ -314,6 +483,22 @@ enum class RockType(
                 Objs.ROCKS_3273,
                 Objs.ROCKS_5782,
                 Objs.ROCKS_5783,
+                // AUDIT 25-12: every rock of the map checked against the tiles on the OSRS Wiki (id lists of the Void donor)
+                Objs.ROCKS_19018,
+                Objs.ROCKS_19019,
+                Objs.ROCKS_19020,
+                Objs.ROCKS_21275,
+                Objs.ROCKS_21276,
+                Objs.ROCKS_21277,
+                Objs.ROCKS_29233,
+                Objs.ROCKS_29235,
+                Objs.ROCKS_31173,
+                Objs.ROCKS_31174,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20414,
+                Objs.ORE_VEIN_20415,
+                Objs.ORE_VEIN_20416,
+                Objs.ORE_VEIN_20417,
             ),
     ),
     CONCENTRATED_COAL(
@@ -344,7 +529,7 @@ enum class RockType(
         varrockArmourAffected = Items.VARROCK_ARMOUR_4,
         lowChance = 1,
         highChance = 18,
-        objectIds = arrayOf(Objs.ROCKS_14859, Objs.ROCKS_14860, Objs.ROCKS_33078, Objs.ROCKS_33079),
+        objectIds = arrayOf(Objs.ROCKS_14859, Objs.ROCKS_14860, Objs.ROCKS_33078, Objs.ROCKS_33079, Objs.ROCKS_37208, Objs.ROCKS_45069, Objs.ROCKS_45070),
     ),
     SANDSTONE(
         level = 35,
@@ -382,6 +567,28 @@ enum class RockType(
     ;
 
     data class Product(val item: Int, val experience: Double, val lowChance: Int, val highChance: Int)
+
+    /** One gem of a gem rock: its weight out of 128 (OSRS Wiki "Gem rocks") and how the chat names it. */
+    enum class Gem(val item: Int, val weight: Int, val named: String) {
+        OPAL(Items.UNCUT_OPAL, 60, "an Opal"),
+        JADE(Items.UNCUT_JADE, 30, "a piece of Jade"),
+        RED_TOPAZ(Items.UNCUT_RED_TOPAZ, 15, "a Red Topaz"),
+        SAPPHIRE(Items.UNCUT_SAPPHIRE, 9, "a Sapphire"),
+        EMERALD(Items.UNCUT_EMERALD, 5, "an Emerald"),
+        RUBY(Items.UNCUT_RUBY, 5, "a Ruby"),
+        DIAMOND(Items.UNCUT_DIAMOND, 4, "a Diamond"),
+        ;
+
+        companion object {
+            const val TOTAL = 128
+
+            /** [roll] is 0 until [TOTAL]. */
+            fun of(roll: Int): Gem {
+                var left = roll
+                return values().first { gem -> left < gem.weight || run { left -= gem.weight; false } }
+            }
+        }
+    }
 
     companion object {
         val values = enumValues<RockType>()

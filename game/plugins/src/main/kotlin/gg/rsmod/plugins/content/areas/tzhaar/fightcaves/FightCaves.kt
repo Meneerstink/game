@@ -22,6 +22,18 @@ import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.content.combat.getCombatTarget
+import gg.rsmod.plugins.content.diaries.Diaries
+import gg.rsmod.plugins.content.diaries.DiaryResurrection
+
+/**
+ * DIARIES-OSRS 54, elite Karamja Diary: "Resurrect with full health and restored stats once per day when you reach 0 hitpoints in the
+ * TzHaar Fight Cave, allowing you to continue on with the fight" (OSRS Wiki Karamja Diary).
+ */
+object FightCaveResurrection : DiaryResurrection(
+    Diaries.Diary.KARAMJA,
+    "fight_cave_resurrected_day",
+    "Your Karamja Diary saves you from death. The fight goes on!",
+)
 
 /**
  * TzHaar Fight Cave (2011): a private instanced copy of region 9551 in which 63 waves of
@@ -149,6 +161,7 @@ object FightCaves {
         val session = Session(player, map)
         session.wave = wave
         sessions[player] = session
+        player.preventDeath = { inCave(player) && FightCaveResurrection.use(player) }
         player.attr[WAVE_ATTR] = wave
         if (wave == 1 || player.attr[ROTATION_ATTR] == null) {
             player.attr[ROTATION_ATTR] = 1 + world.random(FightCaveWaves.ROTATIONS - 1)
@@ -361,6 +374,7 @@ object FightCaves {
         session.finished = true
         sessions.remove(session.player)
         val player = session.player
+        player.preventDeath = null
         val world = player.world
         val completed = completedWaves(session, defeatedJad)
         if (!defeatedJad) gg.rsmod.plugins.content.skills.slayer.SlayerJad.failed(player)
@@ -413,6 +427,7 @@ object FightCaves {
     fun clearSession(player: Player) {
         val session = sessions.remove(player) ?: return
         session.finished = true
+        player.preventDeath = null
         val world = player.world
         session.npcs.forEach { if (it.isSpawned()) world.remove(it) }
         session.npcs.clear()

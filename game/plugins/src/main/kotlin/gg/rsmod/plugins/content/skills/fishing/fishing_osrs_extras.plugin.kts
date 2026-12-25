@@ -43,6 +43,14 @@ for (id in intArrayOf(FishingItems.FISH_BARREL, FishingItems.OPEN_FISH_BARREL)) 
 on_item_option(FishingItems.FISH_BARREL, "open") { FishBarrel.toggle(player, player.getInteractingItemSlot()) }
 on_item_option(FishingItems.OPEN_FISH_BARREL, "close") { FishBarrel.toggle(player, player.getInteractingItemSlot()) }
 
+// Shark lure (Transcript:Shark lure).
+on_item_option(SharkLure.ITEM, "configure") {
+    player.queue(TaskPriority.WEAK) {
+        SharkLure.values().getOrNull(options(*SharkLure.values().map { "${it.amount}" }.toTypedArray(), title = "How many lures would you like to use at a time?") - 1)
+            ?.let { player.attr[SharkLure.CONFIGURED] = it.amount }
+    }
+}
+
 // Tackle box.
 val TACKLE_BOX = gg.rsmod.plugins.content.activity.tempoross.Tempoross.TACKLE_BOX
 on_item_option(TACKLE_BOX, "view") { player.queue(TaskPriority.WEAK) { with(TackleBox) { view() } } }

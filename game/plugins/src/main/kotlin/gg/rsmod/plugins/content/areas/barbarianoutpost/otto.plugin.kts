@@ -327,7 +327,10 @@ suspend fun iHaveNoMoreQuestionsAtThisTime(it: QueueTask) {
 }
 
 suspend fun iSeekMoreAnswers(it: QueueTask) {
-    if (it.player.attr.has(learnedBarbarianHarpooning) &&
+    // DIARIES-OSRS 86: OSRS asks for his fishing (and smithing, which is not taught here) lessons first, and for a spear or hasta in the pack.
+    val hastae = it.player.attr.has(learnedBarbarianRod) && (it.player.inventory.contains(OttoHastae.SPEAR) || it.player.inventory.contains(OttoHastae.HASTA))
+    if (!hastae &&
+        it.player.attr.has(learnedBarbarianHarpooning) &&
         it.player.attr.has(learnedBarbarianFiremaking) &&
         (
             it.player.attr.has(
@@ -362,8 +365,7 @@ suspend fun iSeekMoreAnswers(it: QueueTask) {
             optionsFunc.add(::firemakingWisdom)
         }
 
-        // DIARIES-OSRS 86: OSRS asks for his fishing (and smithing, which is not taught here) lessons first.
-        if (it.player.attr.has(learnedBarbarianRod)) {
+        if (hastae) {
             optionsText.add("Can you help me with hastae?")
             optionsFunc.add(::hastae)
         }

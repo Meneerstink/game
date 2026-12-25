@@ -21,7 +21,8 @@ import gg.rsmod.plugins.api.cfg.FacialExpression
  * has registered - so binding Talk-to here is what takes the agent off it.
  */
 
-private val ESTATE_AGENTS = listOf(Npcs.ESTATE_AGENT, Npcs.ESTATE_AGENT_6715, 15614) // 15614 = Hosidius (OSRS map import)
+// 15614 = the imported Hosidius agent (1781,3628): Relocate and Redecorate answered nothing (audit 25-12).
+private val ESTATE_AGENTS = listOf(Npcs.ESTATE_AGENT, Npcs.ESTATE_AGENT_6715, 15614).filter { world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, it) != null }
 
 ESTATE_AGENTS.forEach { npcId ->
     if (if_npc_has_option(npc = npcId, option = "talk-to")) {

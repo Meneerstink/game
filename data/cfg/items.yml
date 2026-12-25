@@ -44467,7 +44467,7 @@
   equipment: null
 - id: 4142
   name: "Jelly"
-  examine: "&bull; Needs cream.....&bull; Wibbly.&bull; Wobbly...&bull; There's always room for jelly.&bull; Doesn't look so tough...&bull; Looks scared to see me."
+  examine: "Needs cream....."
   tradeable: false
   weight: 0.0
   equipment: null
@@ -319158,21 +319158,21 @@
   equipment: null
 - id: 26250
   name: "Granite dust"
-  examine: "Dust from the granite of a grotesque guardian."
+  examine: "Granite, in fine form."
   tradeable: false
   weight: 0.0
   equipment: null
 - id: 26251
   name: "Granite cannonball"
-  examine: "A cannonball coated in granite dust."
-  tradeable: true
+  examine: "Ammo suited for a boat's cannon or for a dwarf multicannon."
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 26252
   name: "Black tourmaline core"
-  examine: "The core of a grotesque guardian."
+  examine: "The blackened heart of the Grotesque Guardians."
   tradeable: true
-  weight: 0.9
+  weight: 1.0
   equipment: null
 - id: 26253
   name: "Black tourmaline core"
@@ -319262,9 +319262,9 @@
   equipment: null
 - id: 26258
   name: "Jar of Stone"
-  examine: "A jar of stone."
+  examine: "Stones aren't very useful in this capacity."
   tradeable: true
-  weight: 0.02
+  weight: 1.0
   equipment: null
 - id: 26259
   name: "Jar of Stone"
@@ -319274,9 +319274,9 @@
   equipment: null
 - id: 26260
   name: "Jar of Smoke"
-  examine: "A jar of smoke."
+  examine: "Don't breathe in."
   tradeable: true
-  weight: 0.02
+  weight: 0.04
   equipment: null
 - id: 26261
   name: "Jar of Smoke"
@@ -319286,7 +319286,7 @@
   equipment: null
 - id: 26266
   name: "Brittle key"
-  examine: "It looks like it will only work once."
+  examine: "This key will take you to the top! (Unlocks the gate to the roof of the Slayer Tower)."
   tradeable: false
   weight: 0.01
   equipment: null
@@ -320078,19 +320078,19 @@
   name: "Raw harpoonfish"
   examine: "An all natural harpoon substitute."
   tradeable: false
-  weight: 0.0
+  weight: 0.5
   equipment: null
 - id: 26400
   name: "Harpoonfish"
   examine: "Looks like it would pack a punch."
   tradeable: false
-  weight: 0.0
+  weight: 0.45
   equipment: null
 - id: 26401
   name: "Crystallised harpoonfish"
   examine: "Its scales have been turned to crystal."
   tradeable: false
-  weight: 0.0
+  weight: 0.6
   equipment: null
 - id: 26402
   name: "Casket"
@@ -320102,13 +320102,13 @@
   name: "Tackle box"
   examine: "Holds assorted Fishing tackle."
   tradeable: false
-  weight: 0.0
+  weight: 0.95
   equipment: null
 - id: 26404
   name: "Big harpoonfish"
   examine: "It's a big one! I should get this stuffed!"
   tradeable: false
-  weight: 0.0
+  weight: 0.7
   equipment: null
 - id: 26243
   name: "Grubby key"

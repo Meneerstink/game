@@ -99,6 +99,7 @@ object Fishing {
         while (canFish(player, tool, fishingSpot)) {
             val harpoon = betterHarpoon(player, tool)
             player.animate(if (harpoon != null) DRAGON_HARPOON_ANIM else tool.animation)
+            val lure = if (tool.fish.any(SharkLure::isShark)) SharkLure.of(player) else null
             task.wait(waitTime)
             // Invisible familiar boost: raises the success roll only, never a requirement.
             // OSRS: the invisible boosts (familiar, +7 inside the Fishing Guild) never unlock a fish, they only raise the roll.
@@ -115,14 +116,15 @@ object Fishing {
             } else {
                 for (fish in tool.relevantFish(realLevel, strengthLevel, agilityLevel)) {
                     val extra = fish == Fish.DARK_CRAB && gg.rsmod.plugins.content.diaries.DiaryItems.darkCrabBonus(player) && fish.rollDarkCrabBonus(fishingLevel)
-                    if (extra || fish.roll(fishingLevel, harpoon?.boost ?: 1.0)) {
-                        handleFishCaught(player, tool, fish, harpoon)
+                    if (extra || fish.roll(fishingLevel, harpoon?.boost ?: 1.0, lure?.chance ?: 1.0)) {
+                        handleFishCaught(player, tool, fish, harpoon, lure)
                         break
                     }
                 }
             }
-            // Wiki Fishing: one catch roll every 5 ticks (was 4).
-            task.wait(waitTime + 1)
+            // Wiki Fishing: one catch roll every 5 ticks (was 4); sharks every 6, sooner with lures (Wiki Shark lure).
+            val ticks = if (tool.fish.any(SharkLure::isShark)) lure?.ticks(player.world.random(1) == 0) ?: SharkLure.TICKS else waitTime * 2 + 1
+            task.wait(ticks - waitTime)
         }
         player.animate(Anims.RESET)
     }
@@ -250,12 +252,15 @@ object Fishing {
         tool: FishingTool,
         fish: Fish,
         harpoon: Harpoons.Kind?,
+        lure: SharkLure? = null,
     ) {
+        val xp = lure?.xp ?: fish.xp
+        lure?.let { repeat(it.amount) { TackleBox.useBait(player, listOf(SharkLure.ITEM)) } }
         if (harpoon == Harpoons.Kind.CRYSTAL) Harpoons.useCharge(player, harpoon)
         if (Harpoons.infernalCooks(player, harpoon, fish.id)) {
             // Wiki Infernal harpoon: the fish is cooked away, the Fishing xp is still given.
             tool.baitId?.let { TackleBox.useBait(player, it) }
-            player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
+            player.addXp(Skills.FISHING, xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
             gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.caught(player, fish.id)
             return
         }
@@ -285,10 +290,10 @@ object Fishing {
             player.inventory.add(fish.id, karambwanjiAmount(player.skills.getCurrentLevel(Skills.FISHING)) - 1)
         }
         if (caught.hasSucceeded() && fish.id == gg.rsmod.plugins.api.cfg.Items.RAW_SHARK) ClueTasks.succeeded(player, ClueTasks.Action.SHARK)
-        gg.rsmod.plugins.content.skills.summoning.SkillingPets.fishing(player, fish)
+        gg.rsmod.plugins.content.skills.summoning.SkillingPets.fishing(player, fish, lure?.petRarity ?: 1)
         gg.rsmod.plugins.content.scrolls.ClueSkilling.fishing(player, fish)
 
-        player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
+        player.addXp(Skills.FISHING, xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
         gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.caught(player, fish.id)
         fish.strengthXp?.let { player.addXp(Skills.STRENGTH, it) }
         fish.agilityXp?.let { player.addXp(Skills.AGILITY, it) }

@@ -141,7 +141,18 @@ if (world.definitions.getNullable(ObjectDef::class.java, ImportedMapObjects.LOVA
     }
 }
 
+/** AUDIT 25-12: 29 rev-667 anvils (West Ardougne, Rellekka, Keldagrim, Dwarven Mine ...) are the same anvil under another id. */
+fun bindAnvil(id: Int, def: ObjectDef) {
+    if (!def.name.equals("anvil", ignoreCase = true)) return
+    val slot = def.options.indexOfFirst { it.equals("smith", ignoreCase = true) } + 1
+    if (slot == 0 || slot in world.plugins.boundObjectOptions(id)) return
+    val twinSlot = world.definitions.get(ObjectDef::class.java, Objs.ANVIL_2783).options.indexOfFirst { it.equals("smith", ignoreCase = true) } + 1
+    on_obj_option(obj = id, option = slot) { world.plugins.executeObject(player, Objs.ANVIL_2783, twinSlot) }
+    world.plugins.shareItemOnObject(id, Objs.ANVIL_2783)
+}
+
 on_world_init_late {
+    (0 until ImportedMapObjects.FIRST).forEach { id -> world.definitions.getNullable(ObjectDef::class.java, id)?.let { bindAnvil(id, it) } }
     (ImportedMapObjects.FIRST until world.definitions.getCount(ObjectDef::class.java)).forEach { id ->
         world.definitions.getNullable(ObjectDef::class.java, id)?.let { bindImported(id, it) }
     }
