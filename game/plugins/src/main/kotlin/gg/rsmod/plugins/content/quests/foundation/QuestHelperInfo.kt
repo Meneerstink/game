@@ -32,6 +32,7 @@ object QuestHelperInfo {
             "A Taste of Hope" to QuestInfo(QuestInfo.Type.MEMBERS, QuestInfo.Difficulty.EXPERIENCED, 174, 162, 147),
             "Animal Magnetism" to QuestInfo(QuestInfo.Type.MEMBERS, QuestInfo.Difficulty.INTERMEDIATE, 90, 92, 126),
             "Beneath Cursed Sands" to QuestInfo(QuestInfo.Type.MEMBERS, QuestInfo.Difficulty.MASTER, 214, 213, 162),
+            "Big Chompy Bird Hunting" to QuestInfo(QuestInfo.Type.MEMBERS, QuestInfo.Difficulty.INTERMEDIATE, 92, 111, 52),
             "Biohazard" to QuestInfo(QuestInfo.Type.MEMBERS, QuestInfo.Difficulty.NOVICE, 29, 19, 38),
             "Black Knights' Fortress" to QuestInfo(QuestInfo.Type.FREE, QuestInfo.Difficulty.INTERMEDIATE, 19, 34, 12),
             "Contact!" to QuestInfo(QuestInfo.Type.MEMBERS, QuestInfo.Difficulty.EXPERIENCED, 121, 131, 127),
@@ -119,6 +120,14 @@ object QuestHelperInfo {
             "Dragon Slayer" to listOf(QuestItemNeed(6, 2000, Items.COINS_995)),
             "A Taste of Hope" to listOf(QuestItemNeed(5, 1, Items.EMERALD)),
             "Fishing Contest" to listOf(QuestItemNeed(1, 1, Items.SPADE), QuestItemNeed(2, 1, Items.FISHING_ROD), QuestItemNeed(2, 1, Items.GARLIC), QuestItemNeed(2, 5, Items.COINS_995)),
+            "Murder Mystery" to listOf(QuestItemNeed(1, 1, Items.EMPTY_POT, Items.POT_OF_FLOUR)),
+            "Big Chompy Bird Hunting" to listOf(
+                QuestItemNeed(1, 1, Items.KNIFE),
+                QuestItemNeed(1, 1, Items.CHISEL),
+                QuestItemNeed(1, 1, Items.ACHEY_TREE_LOGS),
+                QuestItemNeed(1, 24, Items.FEATHER),
+                QuestItemNeed(1, 1, Items.WOLF_BONES),
+            ),
             "Haunted Mine" to listOf(QuestItemNeed(5, 1, Items.CHISEL)),
             "Tower of Life" to listOf(QuestItemNeed(2, 1, Items.HAMMER), QuestItemNeed(2, 1, Items.SAW)),
             // The old quests (HelperRoutes) collect inside a stage, so their items count for the whole quest.

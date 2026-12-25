@@ -211,7 +211,10 @@ class P48FrameworkTests {
             q.needs.quests.forEach { name -> assertTrue(QuestList.ENTRIES.any { it.name == name }, "${q.name} needs unknown quest $name") }
             if (q != GoblinDiplomacy) {
                 assertTrue(q.ownSteps, q.name)
-                assertEquals(q.steps.size + 1, q.completedValue, "${q.name}: internal completed value = steps + 1")
+                // A quest that stores its live OSRS values (The Fremennik Exiles, stepNumber) ends on the OSRS value.
+                if (q.stepNumber(q.completedValue - 1) == q.completedValue - 1) {
+                    assertEquals(q.steps.size + 1, q.completedValue, "${q.name}: internal completed value = steps + 1")
+                }
             }
         }
         assertEquals(BracketQuests.ALL.map { it.slot }.distinct().size, BracketQuests.ALL.size)

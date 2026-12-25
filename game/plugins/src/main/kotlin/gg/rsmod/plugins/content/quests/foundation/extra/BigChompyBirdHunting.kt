@@ -100,23 +100,11 @@ object BigChompyBirdHunting : ShortQuest(
         QuestStep(Npcs.RANTZ, listOf("Get ogre bellows from the locked chest in Rantz's cave, fill them at", "the swamp bubbles, blow up a swamp toad and show it to Rantz."),
             listOf("I showed Rantz a 'fatsy toady'."), place = startPlace, location = POST,
             tip = "Chest: in the cave just north of Rantz. Swamp with toads: west of Rantz.", talk = { showToad() }),
-        QuestStep(Npcs.RANTZ, listOf("Place the bloated toad in the clearing south of Rantz."), listOf("I placed the bait for the chompy."),
-            place = "the clearing south of Rantz", location = CLEARING, tip = "Use Drop on the bloated toad in the clearing.",
-            talk = {
-                chatPlayer("Where should I put the 'fatsy toadies'?")
-                rantz("Over 'dere creature, put da toadies over der!", "~ The ogre points to a clearing to the south. ~")
-                false
-            }),
-        QuestStep(Npcs.RANTZ, listOf("Wait for a chompy bird to land. Place more toads", "in the clearing when they are gone."), listOf("Rantz shot at a chompy bird and missed."),
-            place = "the clearing south of Rantz", location = CLEARING,
-            talk = {
-                chatPlayer("There you go, I've placed the bait.")
-                rantz("Goodz, me now waits for da chompy! It shouldn't be long now. Sneaky... sneaky...")
-                chatPlayer("Yes, I know... stick da chompy!")
-                rantz("Hey, you's creature, is da fatsy toady still dere? Go get more fatsy toadies if dey all gone!")
-                chatPlayer("What? I have to get more bait if there's none there? Does this Chompy Bird even exist I wonder?")
-                false
-            }),
+        // The next two happen in the clearing itself (npc -1: the Quest Helper points there and not at Rantz; his own words: [waiting]).
+        QuestStep(-1, listOf("Place the bloated toad in the clearing south of Rantz."), listOf("I placed the bait for the chompy."),
+            place = "the clearing south of Rantz", location = CLEARING, tip = "Use Drop on the bloated toad in the clearing."),
+        QuestStep(-1, listOf("Wait for a chompy bird to land. Place more toads", "in the clearing when they are gone."), listOf("Rantz shot at a chompy bird and missed."),
+            place = "the clearing south of Rantz", location = CLEARING),
         QuestStep(Npcs.RANTZ, listOf("Rantz keeps missing the chompy bird. I should talk to him."), listOf("Rantz lent me his ogre bow."),
             place = startPlace, location = POST, talk = { askBow() }),
         QuestStep(Npcs.RANTZ, listOf("Bait a chompy bird with bloated toads, shoot it with the ogre bow,", "pluck it and bring the raw chompy to Rantz."),
@@ -330,9 +318,24 @@ object BigChompyBirdHunting : ShortQuest(
         val talk: suspend QueueTask.() -> Unit = when (npc) {
             Npcs.FYCIE -> { { fycieTalk(stage) } }
             Npcs.BUGS -> { { bugsTalk(stage) } }
+            Npcs.RANTZ -> if (stage == PLACE_TOAD || stage == RANTZ_SHOOTS) ({ waiting(stage) }) else return null
             else -> return null
         }
         return talk
+    }
+
+    /** Rantz while the toad has to be placed and while he waits for the bird. */
+    private suspend fun QueueTask.waiting(stage: Int) {
+        if (stage == PLACE_TOAD) {
+            chatPlayer("Where should I put the 'fatsy toadies'?")
+            rantz("Over 'dere creature, put da toadies over der!", "~ The ogre points to a clearing to the south. ~")
+            return
+        }
+        chatPlayer("There you go, I've placed the bait.")
+        rantz("Goodz, me now waits for da chompy! It shouldn't be long now. Sneaky... sneaky...")
+        chatPlayer("Yes, I know... stick da chompy!")
+        rantz("Hey, you's creature, is da fatsy toady still dere? Go get more fatsy toadies if dey all gone!")
+        chatPlayer("What? I have to get more bait if there's none there? Does this Chompy Bird even exist I wonder?")
     }
 
     private suspend fun QueueTask.fycieTalk(stage: Int) {
