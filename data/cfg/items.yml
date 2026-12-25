@@ -96025,7 +96025,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 17
-    attack_speed: 6
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -100160,7 +100160,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 17
-    attack_speed: 4
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -113251,7 +113251,7 @@
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
-    attack_magic: -11
+    attack_magic: -10
     attack_ranged: 11
     defence_stab: 6
     defence_slash: 5
@@ -113893,7 +113893,7 @@
     defence_ranged: 0
     summoning: 6
     melee_strength: 0
-    prayer: 0
+    prayer: 1
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -113933,7 +113933,7 @@
     defence_ranged: 55
     summoning: 55
     melee_strength: 0
-    prayer: 0
+    prayer: 1
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -114053,7 +114053,7 @@
     defence_ranged: 0
     summoning: 6
     melee_strength: 0
-    prayer: 0
+    prayer: 1
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -114093,7 +114093,7 @@
     defence_ranged: 55
     summoning: 55
     melee_strength: 0
-    prayer: 0
+    prayer: 1
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -114213,7 +114213,7 @@
     defence_ranged: 0
     summoning: 6
     melee_strength: 0
-    prayer: 0
+    prayer: 1
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -114253,7 +114253,7 @@
     defence_ranged: 55
     summoning: 55
     melee_strength: 0
-    prayer: 0
+    prayer: 1
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -289875,7 +289875,7 @@
     attack_magic: 0
     attack_ranged: 0
     defence_stab: 0
-    defence_slash: 0
+    defence_slash: 1
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -289949,7 +289949,7 @@
     attack_magic: 0
     attack_ranged: 0
     defence_stab: 0
-    defence_slash: 1
+    defence_slash: 0
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0

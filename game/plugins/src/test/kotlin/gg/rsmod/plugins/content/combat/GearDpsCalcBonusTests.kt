@@ -22,9 +22,20 @@ class GearDpsCalcBonusTests {
             7439 to mapOf("melee_strength" to 26), // Spatula (7439)
             7539 to mapOf("defence_stab" to 5, "defence_slash" to 4), // Crab helmet (7539)
             8856 to mapOf("defence_ranged" to 7), // Defensive shield (8856)
+            8880 to mapOf("attack_speed" to 5), // Dorgeshuun crossbow
+            9181 to mapOf("attack_speed" to 6), // Mithril crossbow
             9341 to mapOf("ranged_strength" to 122), // Dragon bolts (21905)
+            10336 to mapOf("attack_magic" to -10), // 3rd Age vambraces
+            10368 to mapOf("prayer" to 1), // Zamorak bracers
+            10370 to mapOf("prayer" to 1), // Zamorak d'hide body
+            10376 to mapOf("prayer" to 1), // Guthix bracers
+            10378 to mapOf("prayer" to 1), // Guthix d'hide body
+            10384 to mapOf("prayer" to 1), // Saradomin bracers
+            10386 to mapOf("prayer" to 1), // Saradomin d'hide body
             10858 to mapOf("attack_speed" to 6), // Shadow sword (10858)
+            23916 to mapOf("defence_slash" to 1), // Viggora's chainmace (u) (22542)
             23918 to mapOf("defence_slash" to 1), // Viggora's chainmace (22542)
+            23919 to mapOf("defence_slash" to 0), // Ursine chainmace (u) (27657)
             23921 to mapOf("defence_slash" to 0), // Ursine chainmace (27657)
             // GEAR-DIFF-REST-1812: salamanders have no ranged strength in OSRS (Flare); Scorch/Blaze get their own max hit.
             10146 to mapOf("ranged_strength" to 0, "melee_strength" to 31), // Orange salamander (10146)
