@@ -1,7 +1,9 @@
 package gg.rsmod.plugins.content.combat.specialattack
 
+import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.GearTrace
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
@@ -178,26 +180,41 @@ object SpecialAttackSupport {
     ): List<Pawn> {
         val world = player.world
         if ((requireCasterMulti && !player.tile.isMulti(world)) || !target.tile.isMulti(world)) return emptyList()
-        val result = mutableListOf<Pawn>()
-        for (x in -radius..radius) {
-            for (z in -radius..radius) {
-                val tile = target.tile.transform(x, z)
-                val chunk = world.chunks.get(tile, createIfNeeded = false) ?: continue
-                val candidates: List<Pawn> =
-                    if (target is Player) {
-                        chunk.getEntities<Player>(tile, EntityType.PLAYER, EntityType.CLIENT)
-                    } else {
-                        chunk.getEntities<Npc>(tile, EntityType.NPC)
-                    }
-                candidates.forEach { other ->
-                    if (other !== target && other !== player && other !in result && canSplash(player, other)) {
-                        result.add(other)
-                    }
-                }
-            }
+        val tiles = (-radius..radius).asSequence().flatMap { x ->
+            (-radius..radius).asSequence().map { z -> target.tile.transform(x, z) }
         }
-        return result
+        return splashTargets(player, target, tiles).toList()
     }
+
+    /** Sweep reserves one of the ten NPC or three player hits for the primary target. */
+    fun sweepTargets(player: Player, target: Pawn): List<Pawn> {
+        if (target.getSize() > 1 || !target.tile.isMulti(player.world)) return emptyList()
+        val tiles = sweepTiles(player.tile, target.tile)
+        return splashTargets(player, target, tiles.asSequence()).take(if (target is Player) 2 else 9).toList()
+    }
+
+    internal fun sweepTiles(attacker: Tile, target: Tile): List<Tile> {
+        // Void DragonHalberd.kt: straight swings reach across the target; diagonal swings use both cardinals.
+        val direction = Direction.between(attacker, target)
+        val x = direction.getDeltaX()
+        val z = direction.getDeltaZ()
+        return if (direction.isDiagonal()) {
+            listOf(target, target.transform(x, 0), target.transform(0, z))
+        } else {
+            listOf(target, target.transform(z, -x), target.transform(-z, x))
+        }
+    }
+
+    private fun splashTargets(player: Player, target: Pawn, tiles: Sequence<Tile>): Sequence<Pawn> =
+        tiles.flatMap { tile ->
+            val chunk = player.world.chunks.get(tile, createIfNeeded = false) ?: return@flatMap emptySequence()
+            val candidates: List<Pawn> = if (target is Player) {
+                chunk.getEntities<Player>(tile, EntityType.PLAYER, EntityType.CLIENT)
+            } else {
+                chunk.getEntities<Npc>(tile, EntityType.NPC)
+            }
+            candidates.asSequence()
+        }.filter { it !== player && it !== target }.distinct().filter { canSplash(player, it) }
 
     /**
      * The one silent attackability check for every secondary victim of an area attack (Burst/Barrage, chinchompas, area specials).

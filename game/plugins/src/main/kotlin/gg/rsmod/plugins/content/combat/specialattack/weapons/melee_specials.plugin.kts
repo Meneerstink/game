@@ -2,12 +2,14 @@ package gg.rsmod.plugins.content.combat.specialattack.weapons
 
 
 import gg.rsmod.plugins.content.combat.dealHit
+import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.adjacentTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.currentLevel
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drain
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeHit
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.sweepTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
@@ -30,7 +32,7 @@ SpecialAttacks.register(25, Items.DRAGON_MACE) {
     player.animate(1060)
     player.graphic(251, 96)
     player.playSound(Sfx.SHATTER)
-    meleeHit(player, victim, accuracy = 1.25, damage = 1.5)
+    meleeHit(player, victim, accuracy = 1.25, damage = 1.5, defenceStyle = StyleType.CRUSH)
 }
 
 /* Dragon scimitar - Sever: 55%, +25% accuracy; a landed hit turns off the victim's protection prayers for 5 seconds. */
@@ -39,7 +41,7 @@ SpecialAttacks.register(55, Items.DRAGON_SCIMITAR, Items.DRAGON_SCIMITAR_OR) {
     // Rev-667 Sever look: animation 12031 + graphic 2118 (Novite PlayerCombat case 4587); 1872/347 were pre-667 ids.
     player.animate(12031)
     player.graphic(2118) // the sequence carries its own vorbis frame sounds (cache), so no server cue
-    meleeHit(player, victim, accuracy = 1.25) {
+    meleeHit(player, victim, accuracy = 1.25, defenceStyle = StyleType.SLASH) {
         if (victim is Player) {
             Prayers.deactivate(victim, Prayer.PROTECT_FROM_MAGIC)
             Prayers.deactivate(victim, Prayer.PROTECT_FROM_MISSILES)
@@ -60,11 +62,12 @@ SpecialAttacks.register(30, Items.DRAGON_HALBERD, gg.rsmod.plugins.content.items
     player.animate(1203)
     player.graphic(282, 96)
     player.playSound(Sfx.HALBERD_SWIPE)
-    meleeHit(player, victim, damage = 1.1, delay = 1)
+    meleeHit(player, victim, damage = 1.1, delay = 1, defenceStyle = StyleType.SLASH)
     if (victim.getSize() >= 2) {
-        meleeHit(player, victim, accuracy = 0.75, damage = 1.1, delay = 2)
+        meleeHit(player, victim, accuracy = 0.75, damage = 1.1, delay = 2, defenceStyle = StyleType.SLASH)
+    } else {
+        sweepTargets(player, victim).forEach { meleeHit(player, it, damage = 1.1, defenceStyle = StyleType.SLASH) }
     }
-    adjacentTargets(player, victim).forEach { other -> meleeHit(player, other, accuracy = 0.75, damage = 1.1, delay = 1) }
 }
 
 val shoveStunTicks = 5
