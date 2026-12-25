@@ -90,7 +90,11 @@ class IfButton1Handler : MessageHandler<IfButtonMessage> {
             client.closeInterfaceModal()
         }
 
-        if (interfaceId == 679) {
+        // A few 667 items carry "Drop" on another slot than the fifth (Bloated toad: slot 1, with Release on 4 and 5). Client round
+        // 2026-12-25: that click answered "Nothing interesting happens" and the bait could not be laid.
+        if (interfaceId == 679 && isDropSlot(world.definitions.getNullable(ItemDef::class.java, message.item)?.inventoryMenu, message.opcode)) {
+            handleDropItem(client, world, interfaceId, component, message.item, message.slot)
+        } else if (interfaceId == 679) {
             when (message.opcode) {
                 FIRST_OPTION -> {
                     handleItemAction(client, world, message.item, message.slot, 1)
@@ -245,6 +249,12 @@ class IfButton1Handler : MessageHandler<IfButtonMessage> {
                 }
             }
         }
+    }
+
+    /** Whether this inventory button is one of the first four options and the item calls it "Drop". */
+    internal fun isDropSlot(menu: Array<String?>?, opcode: Int): Boolean {
+        val index = listOf(FIRST_OPTION, SECOND_OPTION, THIRD_OPTION, FOURTH_OPTION).indexOf(opcode)
+        return index >= 0 && menu?.getOrNull(index).equals("drop", ignoreCase = true)
     }
 
     private fun handleDropItem(
