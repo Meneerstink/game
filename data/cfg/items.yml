@@ -175572,7 +175572,7 @@
 - id: 14666
   name: "Evil tree kindling"
   examine: "Kindling from an evil tree's root."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 14667

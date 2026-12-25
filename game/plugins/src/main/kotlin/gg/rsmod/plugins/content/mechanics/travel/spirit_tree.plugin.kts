@@ -47,10 +47,43 @@ SPIRIT_TREE_OBJECTS.forEach { obj ->
  * Talk-to uses the spirit tree's own greeting (RuneScape Wiki "Spirit tree": "If you are a friend of the gnome people, you are a
  * friend of mine. Do you want to travel?"); Guide lists the same destinations; Inspect is ADAPTED flavour text.
  */
-on_obj_option(obj = Objs.SPIRIT_TREE_8355, option = "Talk-to") {
-    player.queue {
-        messageBox("If you are a friend of the gnome people, you are a friend of mine. Do you want to travel?")
-        travel(this, player)
+SPIRIT_TREE_OBJECTS.forEach { obj ->
+    on_obj_option(obj = obj, option = "Talk-to") { player.queue { talk(this, player) } }
+}
+
+/** The greeting, travel, and where the evil tree stands (donor Void-634 SpiritTree.kt). */
+suspend fun talk(
+    task: gg.rsmod.game.model.queue.QueueTask,
+    player: Player,
+) {
+    val tree = gg.rsmod.plugins.content.activity.evil_tree.EvilTree
+    val ask = when {
+        tree.sapling -> "interested in the strange sapling?"
+        tree.alive -> "to help dispatch the evil tree?"
+        else -> "to ask about the evil tree?"
+    }
+    task.messageBox("If you are a friend of the gnome people, you are a friend of mine. Do you wish to travel, or are you $ask")
+    when (task.options("Travel.", if (tree.sapling) "Strange sapling." else "Evil tree.", "Nothing.", title = "What would you like to ask about?")) {
+        1 -> travel(task, player)
+        2 -> {
+            val hint = tree.place?.hint
+            if (hint == null || tree.dead) {
+                val minutes = (if (world.timers.has(gg.rsmod.plugins.content.activity.evil_tree.EvilTreeSpawnTimer)) world.timers[gg.rsmod.plugins.content.activity.evil_tree.EvilTreeSpawnTimer] else 0) / 100
+                val time = if (minutes <= 0) "a very short time" else if (minutes == 1) "1 minute" else "$minutes minutes"
+                task.messageBox("The taint of the evil tree is not currently on the land. There will be an evil tree in approximately $time.")
+                return
+            }
+            if (tree.sapling) {
+                task.messageBox("I can help you to find the strange sapling, but my knowledge outside of the anima mundi is limited.")
+                task.messageBox("It can be found $hint.")
+                return
+            }
+            task.messageBox("The evil tree has taken root $hint. Would you like me to teleport you directly there?")
+            when (task.options("Yes please.", "What is this 'evil tree'?", "I've changed my mind, I want to stay here.")) {
+                1 -> SpiritTrees.toEvilTree(player)
+                2 -> task.messageBox("It is an abomination of nature that must be destroyed as quickly as possible. We do not know where it will appear, but, when it does, you should go to it immediately and help out!")
+            }
+        }
     }
 }
 

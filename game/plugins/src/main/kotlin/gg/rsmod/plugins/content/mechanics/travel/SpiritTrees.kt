@@ -120,6 +120,16 @@ object SpiritTrees {
         }
     }
 
+    /** Straight to the standing evil tree; the same quest and teleport rules as every other trip. */
+    fun toEvilTree(player: Player) {
+        val tile = gg.rsmod.plugins.content.activity.evil_tree.EvilTree.tile ?: return
+        if (!gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Tree Gnome Village")) {
+            player.message("You must complete Tree Gnome Village before you can use the spirit trees.")
+            return
+        }
+        player.canTeleport(TeleportType.SPIRIT_TREE) { player.teleport(tile.transform(-1, -2), TeleportType.SPIRIT_TREE) }
+    }
+
     /** Kept for the callers that run inside a queue (tree options, Talk-to, the trinket). */
     @Suppress("UNUSED_PARAMETER")
     suspend fun travel(
