@@ -46,6 +46,14 @@ HISTORICAL_EFFECTS = (
     ("Toxic blowpipe", "Toxic blowpipe"),
     ("Serpentine helm", "Serpentine helm", "Tanzanite helm", "Magma helm"),
 )
+HISTORICAL_VARIANTS = {
+    861: "GEAR-TRACE-COMPLEET block 4, Snapshot: systems-20261216-030002.",
+    22753: "GEAR-TRACE-COMPLEET block 4, Snapshot: systems-20261216-030002.",
+    11694: "GEAR-TRACE-COMPLEET block 5, The Judgement: systems-20261216-081600.",
+    23666: "GEAR-TRACE-COMPLEET block 5, The Judgement: systems-20261216-081600.",
+    **dict.fromkeys((1215, 1231, 5680, 5698),
+                    "GEAR-TRACE-COMPLEET block 5, Puncture: systems-20261216-081428."),
+}
 SKIPPED = ("ivandis flail", "rod of ivandis", "purging staff", "ava's alerter")
 OWNER_CHOICES = ("thunder khopesh", "dogsword", "the dogsword")
 OPEN_STATIC_REVIEWS = {
@@ -196,7 +204,12 @@ def static_review(item_id, name, stats, effects):
     return OPEN_STATIC_REVIEWS.get(item_id, "Open: confirm source values and local equipment behaviour.")
 
 
-def effect_review(osrs_id, label):
+def effect_review(item_id, osrs_id, label):
+    if item_id in HISTORICAL_VARIANTS:
+        return HISTORICAL_VARIANTS[item_id]
+    if label in ("Void knight", "Elite void"):
+        return ("GEAR-TRACE-COMPLEET block 5 tested five ranged Void combinations in "
+                "systems-20261216-081508. See OsrsCombatExactnessTests for the formula tests.")
     if label == "Crystal" and osrs_id in (23971, 23975, 23979):
         return ("Crystal helm, legs and body add per-piece ranged accuracy and damage with crystal bows. "
                 "Local CrystalEquipment.kt:95-122 and CrystalEquipmentTests.kt:15-28 match the DPS donor "
@@ -293,7 +306,9 @@ def main():
             review_stats = wiki_stats if stats == "source missing" else stats
             if stats == "match" and wiki_stats != "source missing":
                 review_stats = wiki_stats
-            if effects == "open" and historical.get("test_coverage") not in (None, "", "NOT_TESTED"):
+            if item_id in HISTORICAL_VARIANTS or (
+                effects == "open" and historical.get("test_coverage") not in (None, "", "NOT_TESTED")
+            ):
                 effects = "see earlier per-item evidence"
             previous = baseline.get(item_id)
             changes = differences(previous, equipment) if previous is not None else []
@@ -311,7 +326,7 @@ def main():
                              special.get("special_name", ""), special.get("energy_percent", ""),
                              static_review(item_id, name, review_stats, effects),
                              "; ".join(changes),
-                             reqs, req_review, effects, effect_review(osrs_id, label),
+                             reqs, req_review, effects, effect_review(item_id, osrs_id, label),
                              historical.get("wearability", ""), historical.get("variant", ""),
                              historical.get("source_version", ""), historical.get("effect_reference", ""),
                              historical.get("test_coverage", ""),
