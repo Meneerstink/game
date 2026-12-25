@@ -41,10 +41,24 @@ load_metadata {
 
 load_service(DoorService())
 
+/**
+ * Whether the configured door [obj] can take a handler for [option]: it is in this cache, has the option, and no plugin or earlier
+ * pair answers it yet. A pair whose loc is not in the cache (an OSRS import that has not been applied: the Kourend open doors of
+ * OsrsLocImportTool batch 'kourend-doors') is skipped instead of stopping the boot, and two closed doors may share one opened door
+ * (Hosidius 62643 and 67888 both open into 67889: the first pair closes it).
+ */
+fun door_slot_free(obj: Int, option: String): Boolean {
+    val def = world.definitions.getNullable(ObjectDef::class.java, obj) ?: return false
+    val slot = def.options.indexOfFirst { it?.lowercase() == option }
+    return slot != -1 && (slot + 1) !in world.plugins.boundObjectOptions(obj)
+}
+
+fun door_locs_exist(vararg ids: Int): Boolean = ids.all { world.definitions.getNullable(ObjectDef::class.java, it) != null }
+
 on_world_init {
     world.getService(DoorService::class.java)!!.let { service ->
-        service.doors.forEach { door ->
-            if (if_obj_has_option(obj = door.opened, option = "close")) {
+        service.doors.filter { door_locs_exist(it.opened, it.closed) }.forEach { door ->
+            if (door_slot_free(door.opened, "close")) {
                 on_obj_option(obj = door.opened, option = "close") {
                     val obj = player.getInteractingGameObj()
                     if (!is_stuck(world, obj)) {
@@ -64,7 +78,7 @@ on_world_init {
                 }
             }
 
-            if (if_obj_has_option(obj = door.closed, option = "open")) {
+            if (door_slot_free(door.closed, "open")) {
                 on_obj_option(obj = door.closed, option = "open") {
                     val obj = player.getInteractingGameObj()
                     val newDoor =
@@ -80,26 +94,26 @@ on_world_init {
             }
         }
 
-        service.doubleDoors.forEach { doors ->
-            if (if_obj_has_option(obj = doors.closed.left, option = "open")) {
+        service.doubleDoors.filter { door_locs_exist(it.opened.left, it.opened.right, it.closed.left, it.closed.right) }.forEach { doors ->
+            if (door_slot_free(doors.closed.left, "open")) {
                 on_obj_option(obj = doors.closed.left, option = "open") {
                     handle_double_doors(player, player.getInteractingGameObj(), doors, open = true)
                 }
             }
 
-            if (if_obj_has_option(obj = doors.closed.right, option = "open")) {
+            if (door_slot_free(doors.closed.right, "open")) {
                 on_obj_option(obj = doors.closed.right, option = "open") {
                     handle_double_doors(player, player.getInteractingGameObj(), doors, open = true)
                 }
             }
 
-            if (if_obj_has_option(obj = doors.opened.left, option = "close")) {
+            if (door_slot_free(doors.opened.left, "close")) {
                 on_obj_option(obj = doors.opened.left, option = "close") {
                     handle_double_doors(player, player.getInteractingGameObj(), doors, open = false)
                 }
             }
 
-            if (if_obj_has_option(obj = doors.opened.right, option = "close")) {
+            if (door_slot_free(doors.opened.right, "close")) {
                 on_obj_option(obj = doors.opened.right, option = "close") {
                     handle_double_doors(player, player.getInteractingGameObj(), doors, open = false)
                 }
