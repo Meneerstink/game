@@ -92,7 +92,7 @@ class PetsTests {
         val defs = SummoningTestCache.definitions
         val wrong = Pets.infos.values.filter { it.dropOnly }.flatMap { info ->
             info.dropNpcs.filter { defs.getNullable(NpcDef::class.java, it) == null }.map { "${info.pet}: npc $it" } +
-                listOfNotNull(if (info.dropRate < 2) "${info.pet}: rate 1/${info.dropRate}" else null)
+                listOfNotNull(if (!info.ownRoll && info.dropRate < 2) "${info.pet}: rate 1/${info.dropRate}" else null)
         }
         assertEquals(emptyList(), wrong)
         // A kill of the boss rolls the base (first) variant.

@@ -64,6 +64,7 @@ enum class LogData(
         raw = Items.MAGIC_LOGS,
         products = arrayOf(WhittleItem.MAGIC_ARROW_SHAFT_90, WhittleItem.MAGIC_SHORTBOW_U, WhittleItem.MAGIC_LONGBOW_U, WhittleItem.MAGIC_STOCK),
     ),
+    REDWOOD(raw = gg.rsmod.plugins.content.areas.kourend.KourendItems.REDWOOD_LOGS, products = arrayOf(WhittleItem.REDWOOD_ARROW_SHAFT_105)),
     ;
 
     companion object {

@@ -60,6 +60,7 @@ class FletchingDonorValuesTests {
                 Items.MAPLE_LOGS to Triple(60, 45, 20.0),
                 Items.YEW_LOGS to Triple(75, 60, 25.0),
                 Items.MAGIC_LOGS to Triple(90, 75, 30.0),
+                gg.rsmod.plugins.content.areas.kourend.KourendItems.REDWOOD_LOGS to Triple(105, 90, 35.0),
             )
         expected.forEach { (log, v) ->
             val s = shaft(log)

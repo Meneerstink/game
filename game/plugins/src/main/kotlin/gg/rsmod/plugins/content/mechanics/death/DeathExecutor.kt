@@ -147,6 +147,7 @@ object DeathExecutor {
                 // Owner 2026-09-26: beast-of-burden cargo (and anything else the caller detaches) joins the same gravestone.
                 val extra = extraPvmItems().filterNot { DeathRules.destroyInWilderness(victim, it.id) }
                 val bossRetrieval = gg.rsmod.plugins.content.bosses.BossFights.of(victim)?.takeIf { gg.rsmod.plugins.content.bosses.BossFights.inArena(victim) }?.retrieval
+                    ?: gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra.retrieval(victim)
                 if (recoverable.isNotEmpty() || extra.isNotEmpty()) {
                     if (gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(victim)) {
                         gg.rsmod.plugins.content.areas.watson.MimicRecovery.store(victim, recoverable.map { Item(it.item) } + extra)

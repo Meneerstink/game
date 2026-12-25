@@ -279,6 +279,9 @@ object Sarachnis : CombatScript() {
         return true
     }
 
+    /** He died in here: the room is his no longer. True = he respawns like after any other death, not at the door (boss_fights.plugin.kts). */
+    fun died(player: Player): Boolean = sessions.remove(player) != null
+
     fun leave(player: Player) {
         val session = sessions.remove(player) ?: return
         player.moveTo(OUTSIDE)

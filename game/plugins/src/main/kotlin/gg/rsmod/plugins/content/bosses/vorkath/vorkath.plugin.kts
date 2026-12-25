@@ -204,8 +204,9 @@ val vorkathDrops =
             obj(Items.DRAGONSTONE_NOTED, quantityRange = 2..3, slots = 3)
             osrs(22118, slots = 3)
             table(Rare.rareTable, slots = 5)
-            // The Wiki lines add up to 148 of the 150.
-            nothing(2)
+            // Beside the seed table (Wiki: snapdragon 1/112.3 and torstol 1/118.7 with both together).
+            obj(Items.SNAPDRAGON_SEED, slots = 1)
+            obj(Items.TORSTOL_SEED, slots = 1)
         }
         tertiary("head", 50) { obj(Items.VORKATHS_HEAD, slots = 1) }
         tertiary("elite_clue", 65) { obj(Items.CLUE_SCROLL_ELITE, slots = 1) }

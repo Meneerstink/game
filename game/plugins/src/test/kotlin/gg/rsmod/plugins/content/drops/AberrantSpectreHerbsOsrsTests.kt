@@ -27,7 +27,7 @@ class AberrantSpectreHerbsOsrsTests {
         factory.prng = SecureRandom()
         val npcId = 910777
         factory.register(factory.build { main { total(1); table(Herbs.minorMultipleHerbTable, slots = 1) } }, npcId)
-        val player: Player = mockk(relaxed = true)
+        val player: Player = mockk<Player>(relaxed = true).asDropPlayer()
         val seen = mutableSetOf<Int>()
         repeat(3000) {
             val drop = factory.getDrop(player, npcId)!!

@@ -26,6 +26,7 @@ import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.api.ext.stun
+import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import java.util.WeakHashMap
 
@@ -228,6 +229,7 @@ object PyramidPlunder {
         val run = activeRun(player) ?: return
         if (!run.claim(16537, player.world.currentCycle)) return
         player.setVarbit(CHEST_VARBIT, 1)
+        Diaries.event(player, "plunder:chest:${run.room + 1}")
         if (rollSceptre(player, run)) return
         award(player, PlunderRules.containerArtefact(run.room, chest = true, { bound -> player.world.pick(bound) }))
         if (PlunderRules.roll(thieving(player), 130, 220, { bound -> player.world.pick(bound) })) {
@@ -254,7 +256,10 @@ object PyramidPlunder {
             return
         }
         schedule(player, run, animation = 4345, ticks = 5) {
-            if (rollSceptre(player, run)) return@schedule
+            if (rollSceptre(player, run)) {
+                Diaries.event(player, "plunder:sarcophagus:${run.room + 1}")
+                return@schedule
+            }
             val currentStrength = player.skills.getCurrentLevel(Skills.STRENGTH)
             if (!PlunderRules.roll(currentStrength, low, low + 190, { bound -> player.world.pick(bound) })) {
                 player.message("You fail to open the sarcophagus.")
@@ -262,6 +267,7 @@ object PyramidPlunder {
                 return@schedule
             }
             player.setVarbit(SARCOPHAGUS_VARBIT, 1)
+            Diaries.event(player, "plunder:sarcophagus:${run.room + 1}")
             player.addXp(Skills.STRENGTH, PlunderRules.rooms[run.room].containerXp / 2.0)
             if (player.world.pick(9) <= run.room) spawnHazard(player, Npcs.MUMMY_2015)
         }

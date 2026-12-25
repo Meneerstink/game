@@ -73,6 +73,7 @@ enum class WhittleItem(
     MAPLE_ARROW_SHAFT_60(product = Items.ARROW_SHAFT, amount = 60, levelRequirement = 45, experience = 20.0, itemName = "Arrow shafts<br>(Set of 60)"),
     YEW_ARROW_SHAFT_75(product = Items.ARROW_SHAFT, amount = 75, levelRequirement = 60, experience = 25.0, itemName = "Arrow shafts<br>(Set of 75)"),
     MAGIC_ARROW_SHAFT_90(product = Items.ARROW_SHAFT, amount = 90, levelRequirement = 75, experience = 30.0, itemName = "Arrow shafts<br>(Set of 90)"),
+    REDWOOD_ARROW_SHAFT_105(product = Items.ARROW_SHAFT, amount = 105, levelRequirement = 90, experience = 35.0, itemName = "Arrow shafts<br>(Set of 105)"),
 
     MAPLE_SHORTBOW_U(
         product = Items.MAPLE_SHORTBOW_U,

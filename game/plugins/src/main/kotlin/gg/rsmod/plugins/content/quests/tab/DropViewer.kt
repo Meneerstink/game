@@ -424,7 +424,8 @@ object DropViewer {
             DropSources.Kind.BARROWS -> out += line("Chances", "with all six brothers killed")
             else -> {}
         }
-        if (place != null) {
+        if (place != null && place.entrance) out += line("Map", "shows the entrance")
+        else if (place != null) {
             out += line("Wilderness", if (place.wilderness > 0) "level ${place.wilderness}" else "no")
             out += line("Combat", if (place.multi) "multi-way" else "single-way")
             out += line("Area", if (place.safe) "<col=0dc10d>safe</col>" else "<col=ff5a3c>dangerous</col>")

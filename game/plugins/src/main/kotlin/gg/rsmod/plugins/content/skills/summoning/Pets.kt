@@ -120,8 +120,10 @@ object Pets {
         val dropRate: Int,
         /** N522: a drop npc with its own OSRS rate (`npc:rate` in pet_tiers.tsv; Pet chaos elemental 1/300 elemental, 1/1,000 fanatic). */
         val npcRates: Map<Int, Int> = emptyMap(),
+        /** "own" in pet_tiers.tsv: its boss is here and gives the pet itself (the Font of Consumption, Tempoross' reward pool). */
+        val ownRoll: Boolean = false,
     ) {
-        val dropOnly: Boolean get() = dropNpcs.isNotEmpty()
+        val dropOnly: Boolean get() = dropNpcs.isNotEmpty() || ownRoll
 
         /** The OSRS 1/N rate of [npcId]: its own rate, else the pet's [dropRate]. */
         fun rateFor(npcId: Int): Int = npcRates[npcId] ?: dropRate
@@ -255,7 +257,8 @@ object Pets {
             val c = line.split('\t')
             require(c.size >= 2) { "bad pet tier line '$line'" }
             // A drop npc is `id` (the pet's rate) or `id:rate` (its own OSRS rate).
-            val entries = c.getOrNull(2)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+            val ownRoll = c.getOrNull(2)?.trim() == "own"
+            val entries = c.getOrNull(2)?.takeUnless { ownRoll }?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
             val npcRates = HashMap<Int, Int>()
             val npcs =
                 entries.map { e ->
@@ -267,7 +270,7 @@ object Pets {
             val rate = c.getOrNull(3)?.trim()?.toIntOrNull() ?: 0
             require(c[1].trim().toInt() in 1..3) { "pet '${c[0]}' tier must be 1..3" }
             require(npcs.isEmpty() == (rate == 0)) { "pet '${c[0]}' needs both drop npcs and a drop rate, or neither" }
-            PetInfo(c[0], c[1].trim().toInt(), npcs, rate, npcRates)
+            PetInfo(c[0], c[1].trim().toInt(), npcs, rate, npcRates, ownRoll)
         }
 
     fun install(

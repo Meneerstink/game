@@ -18,7 +18,7 @@ object AbyssalSireRules {
     val PANIC_POOL_TICKS = 6..11
     val WAVE_TICKS = 4..7
     const val BLAST_RADIUS = 4
-    const val BLAST_MAX = 72
+    const val BLAST_MAX = 96
     const val MINION_CAP = 15
     const val MINION_LAND_TICKS = 6
     const val MINION_GROWN_TICKS = 20

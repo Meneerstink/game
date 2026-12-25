@@ -805,6 +805,7 @@ object Barrows {
         if (items.isEmpty()) player.message("You find nothing of value in the chest.")
         showReward(player, items)
         player.attr[LOOTED] = true
+        if (gg.rsmod.plugins.content.diaries.DiaryTasks.barrowsSet(player)) Diaries.event(player, "chest:barrows in a set")
         // Owner 2026-10-03 20:3x (F9): no Barrows kill count after looting.
         val count = (player.attr[CHEST_COUNT] ?: 0) + 1
         player.attr[CHEST_COUNT] = count

@@ -11,6 +11,7 @@ import gg.rsmod.plugins.content.bosses.tertiary
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.inter.bank.openDepositBox
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
@@ -185,10 +186,10 @@ val zulrahDrops =
             obj(Items.LAW_RUNE, quantity = 200, slots = 12)
             obj(Items.CHAOS_RUNE, quantity = 400, slots = 12)
             // herbs and seeds
-            obj(Items.GRIMY_SNAPDRAGON_NOTED, quantity = 10, slots = 2)
-            obj(Items.GRIMY_DWARF_WEED_NOTED, quantity = 30, slots = 2)
-            obj(Items.GRIMY_TOADFLAX_NOTED, quantity = 25, slots = 2)
-            obj(Items.GRIMY_TORSTOL_NOTED, quantity = 10, slots = 2)
+            obj(Items.CLEAN_SNAPDRAGON_NOTED, quantity = 10, slots = 2)
+            obj(Items.CLEAN_DWARF_WEED_NOTED, quantity = 30, slots = 2)
+            obj(Items.CLEAN_TOADFLAX_NOTED, quantity = 25, slots = 2)
+            obj(Items.CLEAN_TORSTOL_NOTED, quantity = 10, slots = 2)
             obj(Items.PALM_TREE_SEED, slots = 6)
             obj(Items.PAPAYA_TREE_SEED, quantity = 3, slots = 6)
             obj(Items.CALQUAT_TREE_SEED, quantity = 2, slots = 6)
@@ -239,3 +240,8 @@ val zulrahDrops =
     }
 
 BossIds.npc(2042)?.let { DropTableFactory.register(zulrahDrops, it) }
+
+// The bank deposit chest of Zul-Andra (OSRS Wiki "Chest (Zul-Andra)"), south-east of the high priestess.
+BossIds.loc(10661)?.takeIf { if_obj_has_option(it, "deposit") }?.let { chest ->
+    on_obj_option(obj = chest, option = "deposit") { player.openDepositBox() }
+}

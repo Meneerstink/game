@@ -828,6 +828,7 @@ undercurrent:
 nomad:
   index: 171
   areas:
+    - region: 12588  # the Ruins of Unkah (OSRS Wiki "Nomad")
     - region: 11056
 zealot:
   index: 172

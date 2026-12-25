@@ -56,7 +56,7 @@ object WorldMapTeleports {
             Entry(Kind.JEWELLERY, "burning_amulet_teleport", Tile(3038, 3651), "Burning amulet - Bandit Camp"),
             Entry(Kind.JEWELLERY, "burning_amulet_teleport", Tile(3028, 3842), "Burning amulet - Lava Maze"),
             Entry(Kind.JEWELLERY, "digsite_pendant_teleport", Tile(3340, 3445), "Digsite pendant - Digsite"),
-            Entry(Kind.JEWELLERY, "camulet_teleport", Tile(3193, 2925), "Camulet - Enakhra's Temple"),
+            Entry(Kind.JEWELLERY, "camulet_teleport", Tile(3191, 2924), "Camulet - Enakhra's Temple entrance"),
             Entry(Kind.MISC, "teleport_crystal", Tile(2332, 3170), "Teleport crystal - Lletya"),
             Entry(Kind.MISC, "ectophial_teleport", Tile(3660, 3523), "Ectophial - Ectofuntus"),
             Entry(Kind.MISC, "pharaohs_sceptre_teleport", Tile(1934, 4428, 3), "Pharaoh's sceptre - Jalsavrah"),

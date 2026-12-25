@@ -5,6 +5,7 @@ import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.areas.kourend.karuulm.KaruulmDrops
 import gg.rsmod.plugins.content.drops.DropTableBuilder
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.global.Rare
 
 /**
  * Drops of the lizardman shaman: OSRS Wiki 23-12-2026. Not in this world, so an empty slot: Xerician fabric (40/500); the brimstone key
@@ -53,7 +54,8 @@ object LizardmenDrops {
                 obj(Items.CHILLI_POTATO, quantity = 2, slots = 60)
                 obj(XERICS_TALISMAN_INERT, slots = 4)
                 obj(KourendItems.XERICIAN_FABRIC, quantity = 2, slots = 80)
-                nothing(50)
+                table(Rare.rareTable, slots = 40) // Wiki: rune 2h sword 1/1,066.7
+                nothing(10)
             }
             table("Hard clue") {
                 total(200)

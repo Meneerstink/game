@@ -48,7 +48,7 @@ set_combat_def(KaruulmIds.WYRM) {
     slayer {
         assignment = SlayerAssignment.WYRMS
         level = 62
-        experience = 133.3
+        experience = 123.0
     }
 }
 
@@ -87,7 +87,7 @@ set_combat_def(KaruulmIds.DRAKE) {
     slayer {
         assignment = SlayerAssignment.DRAKES
         level = 84
-        experience = 256.2
+        experience = 230.6
     }
 }
 
@@ -216,7 +216,7 @@ DropTableFactory.register(
             obj(Items.FIRE_RUNE, quantityRange = 40..60, slots = 8)
             obj(Items.NATURE_RUNE, quantityRange = 5..10, slots = 8)
             table(Herbs.minorHerbTable, slots = 20)
-            table(Seeds.uncommonSeedTable, slots = 18)
+            table(Seeds.generalSeedTableSulphurLizard, slots = 18)
             obj(Items.IRON_ORE_NOTED, quantityRange = 5..10, slots = 43)
             obj(Items.COAL_NOTED, quantityRange = 5..10, slots = 26)
             obj(Items.IRON_BAR_NOTED, quantityRange = 6..10, slots = 8)

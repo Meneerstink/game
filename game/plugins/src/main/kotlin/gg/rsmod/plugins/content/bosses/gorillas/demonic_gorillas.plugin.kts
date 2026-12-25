@@ -215,7 +215,8 @@ val torturedDrops =
             obj(Items.SHARK, slots = 92)
             obj(Items.PRAYER_POTION_1, slots = 61)
             obj(Items.COINS_995, quantityRange = 1_000..2_000, slots = 96)
-            nothing(8)
+            table(Rare.rareTable, slots = 7) // Wiki: rune 2h sword 1/6,095
+            nothing(1)
         }
         table("uniques") {
             total(15000)

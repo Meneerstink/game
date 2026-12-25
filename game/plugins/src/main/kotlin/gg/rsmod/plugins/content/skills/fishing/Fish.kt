@@ -89,10 +89,10 @@ enum class Fish(
 
     /**
      * OSRS skilling success (Wiki Module:Skilling success chart): 1 + floor(low * (99 - L) / 98 + high * (L - 1) / 98 + 0.5) out of 256.
-     * [boost]: the better catch rate of a tool, 1.2 for the dragon harpoon.
+     * [boost]: the better catch rate of a tool, 1.2 for the dragon harpoon; [lure]: that of shark lures ([SharkLure.chance]).
      */
-    fun chance(level: Int, boost: Double = 1.0): Int {
-        return success((minChance * boost).toInt(), (maxChance * boost).toInt(), level)
+    fun chance(level: Int, boost: Double = 1.0, lure: Double = 1.0): Int {
+        return success(((minChance * boost).toInt() * lure).toInt(), ((maxChance * boost).toInt() * lure).toInt(), level)
     }
 
     /** The extra roll the elite Wilderness diary gives on dark crabs: 13-55 (Wiki "Raw dark crab", Mod Ash 1-4-2023). */
@@ -104,5 +104,5 @@ enum class Fish(
         return 1 + kotlin.math.floor(low * (99 - l) / 98.0 + high * (l - 1) / 98.0 + 0.5).toInt()
     }
 
-    fun roll(level: Int, boost: Double = 1.0) = java.util.concurrent.ThreadLocalRandom.current().nextInt(256) < chance(level, boost)
+    fun roll(level: Int, boost: Double = 1.0, lure: Double = 1.0) = java.util.concurrent.ThreadLocalRandom.current().nextInt(256) < chance(level, boost, lure)
 }
