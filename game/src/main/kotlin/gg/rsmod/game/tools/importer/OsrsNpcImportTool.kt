@@ -65,6 +65,8 @@ object OsrsNpcImportTool {
             // This batch only plans imports unless Claude explicitly runs --apply through CacheTransaction.
             // Grace in the Rogues' Den, who sells the graceful outfit for marks of grace (rooftop agility).
             "grace" to listOf(5919),
+            // KOUREND-RESTEN-2512: Veos on the docks of Port Sarim (8630) and Port Piscarilius (10727), the gas of the sulphur mine (7070).
+            "kourend-veos" to listOf(8630, 10727, 7070),
             // Tempoross (gameval NpcID TEMPOROSS_*): the fire, fishing spots and spirit pools, the boss's four forms, ammunition crates, storm
             // clouds, the crew and the people of the Ruins of Unkah.
             "tempoross" to listOf(8643, 10563, 10565) + (10568..10581) + (10583..10588) + listOf(10593, 10595, 10596, 10597) + (10599..10602) + (10604..10618),
