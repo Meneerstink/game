@@ -108,7 +108,10 @@ object FoundationRewards {
             addLamp(player, it)
             grant(player, it.item, 1)
         }
-        reward.items.forEach { (item, amount) -> grant(player, item, amount) }
+        // Audit 25-12: a reward a step already handed out (magic secateurs, the Gadderhammer) came a second time with the reward.
+        val handedOut = if (played) quest.steps.flatMap { it.gives }.map { it.first }.toSet() else emptySet()
+        reward.items.filterNot { (item, _) -> item in handedOut && gg.rsmod.plugins.content.mechanics.ownership.Possessions.owns(player, setOf(item)) }
+            .forEach { (item, amount) -> grant(player, item, amount) }
         if (reward.lamps.isNotEmpty()) {
             player.message("<col=ef1020>Your quest experience lamps are in your inventory - rub them to choose a skill.</col>")
         }
