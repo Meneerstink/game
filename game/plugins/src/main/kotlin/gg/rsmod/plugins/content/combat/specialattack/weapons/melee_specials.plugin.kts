@@ -9,6 +9,7 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.adjace
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.currentLevel
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.drain
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeHit
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.shoveDestination
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.sweepTargets
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
@@ -103,12 +104,10 @@ SpecialAttacks.register(
     if (victim is Player) victim.timers[shoveBindImmunityStart] = shoveStunTicks
     // Graphic 253's sequence 2039 carries the Shove sound (cache: synth 5274, radius 20); the server cue doubled it.
     player.graphic(253, 96)
-    val dx = victim.tile.x - player.tile.x
-    val dz = victim.tile.z - player.tile.z
-    val dest = victim.tile.transform(Integer.signum(dx), Integer.signum(dz))
+    val dest = shoveDestination(player.tile, victim.tile, world.collision)
     // OSRS Wiki "Dragon spear": "the brief stun causes all incoming damage to be stalled until it expires, after which all damage
     // taken is applied at once" (PvP run 2026-10-03, conform combat "stun").
-    if (world.collision.isBlocked(victim.tile, gg.rsmod.game.model.Direction.between(victim.tile, dest), false)) {
+    if (dest == null) {
         victim.stun(shoveStunTicks)
         victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = shoveStunTicks
         return@register

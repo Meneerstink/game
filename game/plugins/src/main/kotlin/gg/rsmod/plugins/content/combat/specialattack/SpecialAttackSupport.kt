@@ -4,6 +4,7 @@ import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.GearTrace
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.collision.CollisionManager
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
@@ -203,6 +204,23 @@ object SpecialAttackSupport {
         } else {
             listOf(target, target.transform(z, -x), target.transform(-z, x))
         }
+    }
+
+    fun shoveDestination(attacker: Tile, victim: Tile, collision: CollisionManager): Tile? {
+        val forward = Direction.between(attacker, victim)
+        if (collision.canStep(victim, forward)) return victim.step(forward)
+
+        // The OSRS Dragon spear can push around an obstacle only when moving east or west.
+        val preferredSide = when (forward) {
+            Direction.EAST -> Direction.NORTH
+            Direction.WEST -> Direction.SOUTH
+            else -> return null
+        }
+        for (side in listOf(preferredSide, preferredSide.getOpposite())) {
+            val corner = victim.step(side)
+            if (collision.canStep(victim, side) && collision.canStep(corner, forward)) return corner.step(forward)
+        }
+        return null
     }
 
     private fun splashTargets(player: Player, target: Pawn, tiles: Sequence<Tile>): Sequence<Pawn> =

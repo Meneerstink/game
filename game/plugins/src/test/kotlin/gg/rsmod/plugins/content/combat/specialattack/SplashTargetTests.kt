@@ -1,15 +1,20 @@
 package gg.rsmod.plugins.content.combat.specialattack
 
+import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.collision.CollisionManager
+import gg.rsmod.game.model.collision.CollisionUpdate
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.region.ChunkSet
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -63,6 +68,35 @@ class SplashTargetTests {
         val scimitar = script.substringAfter("SpecialAttacks.register(55, Items.DRAGON_SCIMITAR").substringBefore("SpecialAttacks.register(")
         assertTrue("accuracy = 1.25, damage = 1.5, defenceStyle = StyleType.CRUSH" in mace)
         assertTrue("accuracy = 1.25, defenceStyle = StyleType.SLASH" in scimitar)
+    }
+
+    @Test
+    fun `Shove steps around an east or west obstacle and uses the preferred free side`() {
+        val collision = CollisionManager(ChunkSet(mockk<World>(relaxed = true)))
+        val west = tile.transform(-1, 0)
+        val east = tile.transform(1, 0)
+        assertEquals(east, SpecialAttackSupport.shoveDestination(west, tile, collision))
+        assertEquals(west, SpecialAttackSupport.shoveDestination(east, tile, collision))
+
+        fun block(at: Tile) {
+            val update = CollisionUpdate.Builder().apply {
+                setType(CollisionUpdate.Type.ADD)
+                putTile(at, false, *Direction.values().filter { it != Direction.NONE }.toTypedArray())
+            }.build()
+            collision.applyUpdate(update)
+        }
+
+        block(east)
+        block(west)
+        assertEquals(tile.transform(1, 1), SpecialAttackSupport.shoveDestination(west, tile, collision))
+        assertEquals(tile.transform(-1, -1), SpecialAttackSupport.shoveDestination(east, tile, collision))
+
+        block(tile.transform(1, 1))
+        assertEquals(tile.transform(1, -1), SpecialAttackSupport.shoveDestination(west, tile, collision))
+        block(tile.transform(1, -1))
+        assertNull(SpecialAttackSupport.shoveDestination(west, tile, collision))
+        block(tile.transform(0, 1))
+        assertNull(SpecialAttackSupport.shoveDestination(tile.transform(0, -1), tile, collision))
     }
 
     @Test
