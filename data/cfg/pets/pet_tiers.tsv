@@ -8,6 +8,8 @@
 # drop_npcs / drop_rate: this server's npc ids that roll the pet on a kill (the OSRS boss and its Deadman breach variant) and the OSRS
 # Wiki rate 1/N (Pet page, 2026-09-30). Empty = sold in the tier's shop instead. A drop npc written id:rate has its own 1/N (N522:
 # the Chaos Fanatic 15052 drops Pet chaos elemental at 1/1,000, the Chaos Elemental at 1/300).
+# "own" = the boss is on this server but gives the pet in its own way (Abyssal orphan: the Font of Consumption, Tiny tempor: the reward
+# pool), so never in a shop or the Deadman's Chest (N316).
 # pet	tier	drop_npcs	drop_rate
 Olmlet	1		
 Lil' Zik	1		
@@ -33,7 +35,7 @@ Pet General Graardor	1	6260,14442	5000
 Pet K'ril Tsutsaroth	1	6203,14444	5000
 Pet Kree'arra	1	6222	5000
 Pet Zilyana	1	6247,14443	5000
-Abyssal orphan	2		
+Abyssal orphan	2	own	
 Aggy	2		
 Bran	2		
 Beef	2		
@@ -61,7 +63,7 @@ Vet'ion Jr.	2	15077,15084:2800	1500
 Baby Mole	3	3340	3000
 Scurry	3		
 Smolcano	3		
-Tiny tempor	3		
+Tiny tempor	3	own	
 Phoenix	3		
 Baby chinchompa	3		
 Beaver	3		

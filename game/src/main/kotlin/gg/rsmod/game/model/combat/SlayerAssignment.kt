@@ -122,6 +122,10 @@ enum class SlayerAssignment(
     KRAKEN("Kraken"),
     VORKATH("Vorkath"),
     ZULRAH("Zulrah"),
+    ABYSSAL_SIRE("Abyssal Sire"),
+    GROTESQUE_GUARDIANS("Grotesque Guardians"),
+    SARACHNIS("Sarachnis"),
+    THERMONUCLEAR_SMOKE_DEVIL("Thermonuclear smoke devil"),
 
     // SLAYER-99: identifiers from pinned OSRS task tables (existing saves keep their old identifiers).
 }

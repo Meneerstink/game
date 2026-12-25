@@ -41,7 +41,9 @@ object HiscoresData {
 
     /** Saved int attributes the hiscores read (persistence keys of Barrows.CHEST_COUNT, CoxRewards/ToaChest.COMPLETIONS, ClueCompletions). */
     val CLUE_KEYS: List<String> = gg.rsmod.plugins.content.scrolls.ClueScrollTier.values().map { "clue_completions_${it.name.lowercase()}" }
-    val COUNTERS: List<String> = listOf("barrows_chest_count", "cox_completions", "toa_completions") + CLUE_KEYS
+    /** Chests of Obor and Bryophyta ("obor_chest_opened", ...). */
+    private val CHEST_KEYS by lazy { gg.rsmod.plugins.content.bosses.giants.GiantLairs.ALL.map { "${it.key}_chest_opened" to it.opened } }
+    val COUNTERS: List<String> = listOf("barrows_chest_count", "cox_completions", "toa_completions", "tempoross_kills") + CHEST_KEYS.map { it.first } + CLUE_KEYS
     /** Unique Collection Log items (CollectionLog.ATTR "collection_log", entries with a count). */
     const val LOGGED = "collection_log"
 
@@ -108,6 +110,8 @@ object HiscoresData {
         counters["barrows_chest_count"] = p.attr[gg.rsmod.plugins.content.npcs.definitions.barrows.Barrows.CHEST_COUNT] ?: 0
         counters["cox_completions"] = p.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0
         counters["toa_completions"] = p.attr[gg.rsmod.plugins.content.activity.toa.ToaChest.COMPLETIONS] ?: 0
+        counters["tempoross_kills"] = gg.rsmod.plugins.content.activity.tempoross.Tempoross.kills(p)
+        CHEST_KEYS.forEach { (key, attr) -> counters[key] = p.attr[attr] ?: 0 }
         gg.rsmod.plugins.content.scrolls.ClueScrollTier.values().forEach {
             counters["clue_completions_${it.name.lowercase()}"] = gg.rsmod.plugins.content.scrolls.ClueCompletions.get(p, it)
         }

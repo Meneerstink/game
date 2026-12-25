@@ -6,6 +6,9 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.content.bosses.BossIds
+import gg.rsmod.plugins.content.bosses.guardians.GuardiansFight
+import gg.rsmod.plugins.content.bosses.sire.AbyssalSireFight
+import gg.rsmod.plugins.content.bosses.smokedevil.SmokeDevilDungeon
 import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
@@ -39,13 +42,23 @@ object SlayerBossTasks {
         task(SlayerAssignment.KRAKEN, "Kraken", skill = Skills.SLAYER, level = 87).takeIf { BossIds.npc(494) != null },
         task(SlayerAssignment.ZULRAH, "Zulrah", quest = "Regicide").takeIf { BossIds.npc(2042) != null },
         task(SlayerAssignment.VORKATH, "Vorkath").copy(unlocked = { it.attr[UnlockNpcRewards.DRAGON_SLAYER_II_UNLOCKED] == true }).takeIf { BossIds.npc(8061) != null },
+        // The kill of the Grotesque Guardians is Dusk's.
+        task(SlayerAssignment.ABYSSAL_SIRE, "Abyssal Sire", skill = Skills.SLAYER, level = 85).takeIf { BossIds.npc(AbyssalSireFight.NPC_SLEEPING) != null },
+        task(SlayerAssignment.GROTESQUE_GUARDIANS, "Dusk", quest = "Priest in Peril", skill = Skills.SLAYER, level = 75)
+            .copy(unlocked = { it.attr[GuardiansFight.UNLOCKED] == true }).takeIf { BossIds.npc(GuardiansFight.NPC_DUSK) != null },
+        task(SlayerAssignment.SARACHNIS, "Sarachnis"),
+        task(SlayerAssignment.THERMONUCLEAR_SMOKE_DEVIL, "Thermonuclear smoke devil", skill = Skills.SLAYER, level = 93)
+            .takeIf { BossIds.npc(SmokeDevilDungeon.NPC_THERMY) != null },
     ) + Krystilia.BOSS_TASKS.map { Task(it.assignment, it.names) }
 
     fun current(player: Player): Task? = tasks.firstOrNull { it.assignment == player.getSlayerAssignment() }
-    fun eligible(player: Player): List<Task> = if (player.attr[Krystilia.BOSSES] == true) tasks.filter { it.available(player) } else emptyList()
+    /** With a [master]: OSRS Wiki, Konar "is the only one who can assign the Alchemical Hydra boss task". */
+    fun eligible(player: Player, master: SlayerMaster? = null): List<Task> =
+        if (player.attr[Krystilia.BOSSES] != true) emptyList()
+        else tasks.filter { it.available(player) && (master == null || master == SlayerMaster.KONAR || it.assignment != SlayerAssignment.ALCHEMICAL_HYDRA) }
     fun matches(assignment: SlayerAssignment, npc: Npc): Boolean = tasks.firstOrNull { it.assignment == assignment }?.names?.contains(npc.def.name.lowercase()) == true
     fun reserve(player: Player, master: SlayerMaster, task: Task, cost: Int): Boolean {
-        if (cost < 0 || player.attr.has(SLAYER_ASSIGNMENT) || !SlayerTasks.canUse(player, master) || task !in eligible(player)) return false
+        if (cost < 0 || player.attr.has(SLAYER_ASSIGNMENT) || !SlayerTasks.canUse(player, master) || task !in eligible(player, master)) return false
         if (player.attr.has(SlayerPartners.PARTNER)) return false
         if (master !in gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.BOSS_MASTERS) return false
         if (!player.subtractSlayerPoints(cost)) return false

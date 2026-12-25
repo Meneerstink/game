@@ -11,6 +11,7 @@ import gg.rsmod.plugins.content.bosses.tertiary
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.inter.bank.openDepositBox
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
@@ -239,3 +240,8 @@ val zulrahDrops =
     }
 
 BossIds.npc(2042)?.let { DropTableFactory.register(zulrahDrops, it) }
+
+// The bank deposit chest of Zul-Andra (OSRS Wiki "Chest (Zul-Andra)"), south-east of the high priestess.
+BossIds.loc(10661)?.takeIf { if_obj_has_option(it, "deposit") }?.let { chest ->
+    on_obj_option(obj = chest, option = "deposit") { player.openDepositBox() }
+}

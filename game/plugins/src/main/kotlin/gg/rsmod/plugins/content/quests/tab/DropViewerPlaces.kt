@@ -15,7 +15,20 @@ import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestWorld
  * monsters are where the open breach is; the chest where the timed chest stands.
  */
 object DropViewerPlaces {
-    class Place(val tile: Tile, val wilderness: Int, val multi: Boolean, val safe: Boolean)
+    class Place(val tile: Tile, val wilderness: Int, val multi: Boolean, val safe: Boolean, val entrance: Boolean = false)
+
+    /** Bosses fought on a copy of their lair (no spawn in the world): the entrance, by the entry's name. */
+    private val ENTRANCES: Map<String, Tile> by lazy {
+        mapOf(
+            "zulrah" to gg.rsmod.plugins.content.bosses.zulrah.ZulrahFight.PIER,
+            "vorkath" to gg.rsmod.plugins.content.bosses.vorkath.VorkathFight.OUTSIDE,
+            "cerberus" to gg.rsmod.plugins.content.bosses.cerberus.CerberusLair.TELEPORT_TILE,
+            "kraken" to gg.rsmod.plugins.content.bosses.kraken.KrakenCove.MOUTH,
+            "dusk" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
+            "alchemical hydra" to gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra.OUTSIDE,
+            "skotizo" to gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo.OUTSIDE,
+        ) + gg.rsmod.plugins.content.bosses.giants.GiantLairs.ALL.associate { it.key to it.gate }
+    }
 
     private val spawns = java.util.concurrent.ConcurrentHashMap<Int, Tile>()
 
@@ -51,6 +64,7 @@ object DropViewerPlaces {
                 DropSources.Kind.COX -> Tile(1232, 3573)
                 DropSources.Kind.TEMPOROSS -> gg.rsmod.plugins.content.activity.tempoross.TemporossLobby.DOCK
                 else -> spawnOf(world, source.modelNpc)
+                    ?: return ENTRANCES[source.name.lowercase()]?.takeIf { source.group == DropSources.Group.BOSSES }?.let { Place(it, 0, multi = false, safe = false, entrance = true) }
             } ?: return null
         return place(world, tile)
     }

@@ -19,6 +19,7 @@ import gg.rsmod.game.model.instance.InstancedChunkSet
 import gg.rsmod.game.model.instance.InstancedMap
 import gg.rsmod.game.model.instance.InstancedMapAttribute
 import gg.rsmod.game.model.instance.InstancedMapConfiguration
+import gg.rsmod.plugins.content.bosses.BossRetrieval
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ext.*
@@ -155,6 +156,17 @@ object AlchemicalHydra : CombatScript() {
     }
 
     // -------------------------------------------------------------------------------------------------------------------- room
+
+    const val RETRIEVAL_FEE = 100_000
+
+    /** OSRS Wiki "Orrvor quo Maten": he keeps what an unsafe death in the lair costs you, for 100,000 coins. */
+    val ORRVOR = BossRetrieval.Holder("alchemical_hydra",
+        message = "Orrvor quo Maten has retrieved some of your items. You can collect them from him in the Karuulm Slayer Dungeon.",
+        reminder = "<col=ff3045>You have items stored in an item retrieval service. Please visit Orrvor quo Maten in the Karuulm Slayer Dungeon. If you die again before retrieving them, they will be lost.</col>",
+        fee = { RETRIEVAL_FEE })
+
+    /** Who keeps the items of a death right now: Orrvor inside the lair, nobody outside it. */
+    fun retrieval(player: Player): BossRetrieval.Holder? = ORRVOR.takeIf { session(player)?.inside() == true }
 
     class Session(val player: Player, val map: InstancedMap) {
         lateinit var hydra: Npc
