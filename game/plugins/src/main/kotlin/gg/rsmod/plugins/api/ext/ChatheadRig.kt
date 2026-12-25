@@ -58,7 +58,10 @@ object CreatureChathead {
         )
 
     /** A 667 pet follower ([gg.rsmod.plugins.content.skills.summoning.Pets] classic table). */
-    fun isCreaturePet(npcId: Int): Boolean = gg.rsmod.plugins.content.skills.summoning.Pets.variantOfNpc(npcId)?.classic == true
+    fun isCreaturePet(npcId: Int): Boolean =
+        gg.rsmod.plugins.content.skills.summoning.Pets.variantOfNpc(npcId)?.classic == true &&
+            // BARROWS-PETS-2512: the brothers' heads are their own helmets, made for the human poses.
+            gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother.of(npcId) == null
 
     fun animation(expression: FacialExpression): Int = if (expression in SAD) SAD_TALK else TALK
 }

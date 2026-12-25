@@ -157,6 +157,14 @@ Pets.variants.filter { it.classic }.forEach { variant ->
     listOfNotNull(variant.npc, Pets.upgradedNpc(variant.npc)).forEach { npcId ->
         val npcOptions = world.definitions.get(NpcDef::class.java, npcId).options
         val chats = ClassicPetTalk.chatsFor(npcId)
+        // BARROWS-PETS-2512: the brothers have characters and conversations of their own (Talk-to is in the cache since the same card).
+        val brother = BarrowsPets.Brother.of(npcId)
+        if (brother != null && npcOptions.any { it.equals("talk-to", ignoreCase = true) }) {
+            on_npc_option(npc = npcId, option = "talk-to") {
+                val npc = player.getInteractingNpc()
+                player.queue { with(BarrowsPetTalk) { talk(npc, brother) } }
+            }
+        }
         if (chats != null && npcOptions.any { it.equals("talk-to", ignoreCase = true) }) {
             on_npc_option(npc = npcId, option = "talk-to") {
                 val npc = player.getInteractingNpc()

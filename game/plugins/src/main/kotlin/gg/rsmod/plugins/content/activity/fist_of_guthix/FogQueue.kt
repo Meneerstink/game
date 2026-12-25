@@ -12,7 +12,6 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
 import gg.rsmod.plugins.api.ext.setComponentHidden
 import gg.rsmod.plugins.api.ext.setComponentText
-import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_ATTR
 
 /**
  * The waiting room of Fist of Guthix. RuneScape Wiki: "as long as there are a minimum of 4 players in the waiting room" (was 8 and 16 in
@@ -43,7 +42,6 @@ object FogQueue {
         return when {
             waiting.size + matches.size * 2 >= CAPACITY -> "The arena is full at the moment. Try again shortly."
             player.timers.has(ACTIVE_COMBAT_TIMER) -> "You can't go in there while you're under attack."
-            player.attr[FAMILIAR_ATTR]?.get()?.isSpawned() == true -> "You can't take a familiar into the arena."
             forbidden != null -> "You can't take ${nameOf(player, forbidden.id)} into the arena."
             player.inventory.freeSlotCount < FistOfGuthix.SUPPLY_SLOTS -> "You need ${FistOfGuthix.SUPPLY_SLOTS} free inventory spaces for your match supplies."
             else -> null

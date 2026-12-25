@@ -419,8 +419,11 @@ object Pets {
         val npc = spawn(player, variant, tile)
         // N503 D17: an upgraded pet comes out with what it kept in its own pack.
         BeastOfBurden.unstowPetCargo(player)
-        sound(player, DROP_SOUND, npc.tile)
+        val brother = BarrowsPets.Brother.of(npc.id)
+        // BARROWS-PETS-2512: a brother climbs out of his coffin, and goes back into it ([pickUp]).
+        sound(player, if (brother != null) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_OPEN else DROP_SOUND, npc.tile)
         PetVoices.appear(player, npc)
+        brother?.let { BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS) }
         return true
     }
 
@@ -451,9 +454,10 @@ object Pets {
         keepCargo(player)
         player.animate(DROP_ANIMATION)
         val at = npc.tile
+        val coffin = BarrowsPets.Brother.of(npc.id) != null
         clear(player)
         player.inventory.add(item, 1, assureFullInsertion = true)
-        sound(player, PICK_UP_SOUND, at)
+        sound(player, if (coffin) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_CLOSE else PICK_UP_SOUND, at)
     }
 
     /**
@@ -818,6 +822,7 @@ object Pets {
         Familiar.updateHud(player)
         PetVoices.idle(player, npc)
         PetVoices.step(player, npc)
+        BarrowsPets.tick(player, npc)
     }
 
     /** Logout: the npc goes, the pet item stays recorded for [restoreOnLogin]. */

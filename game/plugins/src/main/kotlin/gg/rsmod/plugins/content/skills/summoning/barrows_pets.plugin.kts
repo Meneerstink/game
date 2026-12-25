@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.getInteractingNpc
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 
 /* BARROWS-PETS-2512: the six Lil' Barrows brothers fight (see BarrowsPets). Pets.load is idempotent: this file may load first. */
@@ -40,6 +42,13 @@ barrowsPetNpcs.forEach { (brother, npcId) ->
     }
     on_npc_combat(npc = npcId) { npc.queue { BarrowsPets.handleCombat(this) } }
     on_npc_pre_death(npcId) { BarrowsPets.onDeath(npc) }
+    // A spade or his own weapon used on him (the carrying copy stores whatever is used on it).
+    for ((item, weapon) in listOf(Items.SPADE to false, brother.weapon to true)) {
+        on_item_on_npc(item = item, npc = npcId) {
+            val pet = player.getInteractingNpc()
+            player.queue { with(BarrowsPetTalk) { shown(pet, brother, weapon) } }
+        }
+    }
 }
 
 on_world_init {

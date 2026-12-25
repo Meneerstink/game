@@ -12,12 +12,12 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.npc
 import gg.rsmod.plugins.api.ext.prepareAttack
-import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
@@ -30,6 +30,7 @@ import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.isAttackDelayReady
+import gg.rsmod.plugins.content.combat.isBeingAttacked
 import gg.rsmod.plugins.content.combat.moveToAttackRange
 import gg.rsmod.plugins.content.combat.postAttackLogic
 import gg.rsmod.plugins.content.combat.removeCombatTarget
@@ -47,7 +48,7 @@ import java.lang.ref.WeakReference
  *  - a pet that also fights: dropped and picked up as before, Attack on the orb and tab, its own hitpoints and combat level; no
  *    pouch, no Summoning level, no timer. Defeated it goes back into the backpack, or to Perdu when that is full.
  *  - at most [MAX_HIT] per hit (a Steel titan hits 24).
- *  - monsters only: never a player or a player's follower, and no player can attack the pet either.
+ *  - monsters only, everywhere a player can go (FOLLOWERS-OVERAL-2512): never a player or a player's follower, and no player can attack the pet either.
  *  - every brother has a small form of his own set effect ([Brother.effect]).
  *  - a pet that carries (a bound burden trinket, the "Upgraded" npc) does not fight: his rule for every beast of burden (A10).
  *  - they come with 78 Member: Perdu hands them out ([claimable]).
@@ -82,6 +83,11 @@ object BarrowsPets {
         val attackSound: Int,
         /** His armour's own sound (Dharok and Ahrim have none in the cache: plate steps and a soft step). */
         val stepSound: Int,
+        /**
+         * His own voice: Talk-to, coming out and now and then. Before 2026-12-25 all six had GHOST_ATTACK (436), which renders at peak 10
+         * of 128 - nobody could hear it. These render at peak 67-128 (measured with the client's SynthSound).
+         */
+        val voice: Int,
         val effect: Effect,
         val drains: Int = -1,
         val graphic: Int = -1,
@@ -91,29 +97,41 @@ object BarrowsPets {
     ) {
         AHRIM(
             "Lil' Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 8, 1167, 2079, 162, Sfx.FOOT_TRAMP_1,
-            Effect.DRAIN, drains = Skills.STRENGTH, graphic = 155, graphicHeight = 92, projectile = 156, projectileType = ProjectileType.MAGIC,
+            Sfx.BIGGHOST_APPEAR, Effect.DRAIN, drains = Skills.STRENGTH, graphic = 155, graphicHeight = 92, projectile = 156, projectileType = ProjectileType.MAGIC,
         ),
         DHAROK(
             "Lil' Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 7, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
-            Sfx.DAGGANOTH_PLATE_BODY, Effect.WRETCHED_STRENGTH,
+            Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH,
         ),
         GUTHAN(
             "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 5, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
-            Sfx.GUTHAN_BREASTPLATE, Effect.INFESTATION,
+            Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION,
         ),
         KARIL(
             "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 4, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
-            Effect.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
+            Sfx.SKELETONS_HISS, Effect.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
         ),
         TORAG(
             "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 5, 1, 2068, 2063, Sfx.TORAG_ATTACK,
-            Sfx.TORAG_BREASTPLATE, Effect.DRAIN, drains = Skills.DEFENCE,
+            Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, drains = Skills.DEFENCE,
         ),
         VERAC(
             "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 5, 1, 2062, 2063, Sfx.VERAC_ATTACK,
-            Sfx.VERAC_BRASSARD, Effect.DEFILER,
+            Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER,
         ),
         ;
+
+        /** His own weapon, shown to him in a conversation. */
+        val weapon: Int
+            get() =
+                when (this) {
+                    AHRIM -> Items.AHRIMS_STAFF
+                    DHAROK -> Items.DHAROKS_GREATAXE
+                    GUTHAN -> Items.GUTHANS_WARSPEAR
+                    KARIL -> Items.KARILS_CROSSBOW
+                    TORAG -> Items.TORAGS_HAMMERS
+                    VERAC -> Items.VERACS_FLAIL
+                }
 
         val combatClass: CombatClass
             get() =
@@ -156,6 +174,9 @@ object BarrowsPets {
             private val BY_NAME = values().associateBy { it.petName }
 
             fun named(name: String?): Brother? = BY_NAME[name]
+
+            /** The brother npc [npcId] is, his carrying (Upgraded) copy too. */
+            fun of(npcId: Int): Brother? = named(Pets.variantOfNpc(npcId)?.takeIf { it.classic }?.name)
         }
     }
 
@@ -179,10 +200,12 @@ object BarrowsPets {
 
     // ---- fighting ---------------------------------------------------------------------------------------------------
 
-    /** Why the pet may not fight at all where its owner is: wherever a familiar may not be summoned, and in the Fight Caves. */
+    /** The one rule left that keeps a follower out of a fight: a duel both players agreed to without summoning. */
     private fun placeRefusal(player: Player): String? =
         ActivityRestrictions.refusal(player, RestrictedAction.SUMMON)?.let { "Your pet can't fight here." }
-            ?: "Your pet can't fight here.".takeIf { FightCaves.session(player) != null }
+
+    /** Neither fighting nor under attack. */
+    fun idle(pet: Npc): Boolean = !pet.isDead() && pet.getCombatTarget() == null && !pet.isBeingAttacked()
 
     /** A monster of nobody - or, in multi-way combat, the owner's own private one; never a player or a player's follower. */
     fun isMonster(
@@ -217,7 +240,7 @@ object BarrowsPets {
     ): Boolean {
         val pet = Pets.current(player) ?: return false
         if (!canFight(pet.id)) {
-            if (!silent) player.message(if (Pets.isUpgradedNpc(pet.id) && Brother.named(Pets.variantOfNpc(pet.id)?.name) != null) CARRIES else "Your pet can't fight.")
+            if (!silent) player.message(if (Pets.isUpgradedNpc(pet.id) && Brother.of(pet.id) != null) CARRIES else "Your pet can't fight.")
             return false
         }
         if (!target.isAlive() || target === pet) {
@@ -229,8 +252,11 @@ object BarrowsPets {
             if (!silent) player.message("You can't order your pet to attack that target.")
             return false
         }
+        val fresh = pet.getCombatTarget() == null
         pet.attack(target)
-        return pet.getCombatTarget() === target
+        val fights = pet.getCombatTarget() === target
+        if (fights && fresh) Brother.of(pet.id)?.let { BarrowsPetTalk.shout(pet, it, BarrowsPetTalk.Moment.FIGHTS) }
+        return fights
     }
 
     const val CARRIES = "Your pet can't fight while it carries your items."
@@ -320,6 +346,7 @@ object BarrowsPets {
             pet.world.spawn(pet.createProjectile(target, brother.projectile, brother.projectileType))
             delay = MagicCombatStrategy.getHitDelay(pet.getCentreTile(), target.getCentreTile())
         }
+        if (BarrowsPetTalk.hurt(pet.getCurrentLifepoints(), pet.getMaximumLifepoints())) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.WEAK)
         // Verac "Defiler": 25% of his attacks ignore the target's defence.
         val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
         val lands = defiled || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
@@ -336,7 +363,8 @@ object BarrowsPets {
                     if (target is Npc) FamiliarAudio.playTargetDefend(owner, target)
                     if (dealt > 0) {
                         FamiliarCombat.creditExperience(owner, brother.focus, dealt)
-                        applyEffect(pet, target, brother, dealt)
+                        applyEffect(owner, pet, target, brother, dealt)
+                        if (target.isDead() || target.getCurrentLifepoints() <= 0) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.WINS)
                     }
                 }
             },
@@ -344,8 +372,13 @@ object BarrowsPets {
         )
     }
 
-    /** The set effects that follow a successful hit: Guthan heals himself for the damage, the drains lower one undrained level. */
+    /**
+     * The set effects that follow a successful hit: Guthan heals himself for the damage, the drains lower one undrained level. They show
+     * the real set effect graphics (Near-Reality CombatUtilities.java:49-52: 398 on Guthan, 399 / 400 / 401 on the target; the 667 cache
+     * has all four). Dharok's and Verac's effects have no graphic of their own.
+     */
     fun applyEffect(
+        owner: Player,
         pet: Npc,
         target: Pawn,
         brother: Brother,
@@ -354,10 +387,36 @@ object BarrowsPets {
         if (brother.effect != Effect.INFESTATION && brother.effect != Effect.DRAIN) return
         if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
         if (brother.effect == Effect.INFESTATION) {
+            if (pet.getCurrentLifepoints() >= pet.getMaximumLifepoints()) return
             pet.setCurrentLifepoints(minOf(pet.getMaximumLifepoints(), pet.getCurrentLifepoints() + dealt))
-        } else if (SpecialAttackSupport.currentLevel(target, brother.drains) >= SpecialAttackSupport.baseLevel(target, brother.drains)) {
+            pet.graphic(GUTHAN_GRAPHIC)
+        } else {
+            if (SpecialAttackSupport.currentLevel(target, brother.drains) < SpecialAttackSupport.baseLevel(target, brother.drains)) return
             SpecialAttackSupport.drain(target, brother.drains, EFFECT_DRAIN)
+            when (brother) {
+                Brother.TORAG -> target.graphic(TORAG_GRAPHIC)
+                Brother.KARIL -> target.graphic(KARIL_GRAPHIC, HEAD_HEIGHT)
+                else -> {
+                    target.graphic(AHRIM_GRAPHIC, HEAD_HEIGHT)
+                    FamiliarAudio.play(owner, Sfx.AHRIMS_AURA, at = target.tile)
+                }
+            }
         }
+        BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
+    }
+
+    const val GUTHAN_GRAPHIC = 398
+    const val TORAG_GRAPHIC = 399
+    const val AHRIM_GRAPHIC = 400
+    const val KARIL_GRAPHIC = 401
+    private const val HEAD_HEIGHT = 96
+
+    /** Once per cycle with [pet] out: brothers of different players greet each other. */
+    fun tick(
+        player: Player,
+        pet: Npc,
+    ) {
+        Brother.of(pet.id)?.let { BarrowsPetTalk.meet(player, pet, it) }
     }
 
     // ---- defeated ---------------------------------------------------------------------------------------------------

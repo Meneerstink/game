@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.fs.def.AnimDef
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.NpcSkills
@@ -103,11 +104,46 @@ class BarrowsPetsTests {
         stats.setMaxLevel(NpcSkills.STRENGTH, 50)
         stats.setCurrentLevel(NpcSkills.STRENGTH, 50)
 
-        BarrowsPets.applyEffect(pet, target, BarrowsPets.Brother.GUTHAN, 12)
+        every { pet.attr } returns AttributeMap()
+        val owner = mockk<Player>(relaxed = true)
+        every { owner.world } returns world
+
+        BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.GUTHAN, 12)
         verify { pet.setCurrentLifepoints(60) }
-        repeat(3) { BarrowsPets.applyEffect(pet, target, BarrowsPets.Brother.AHRIM, 5) }
+        verify { pet.graphic(BarrowsPets.GUTHAN_GRAPHIC) }
+        repeat(3) { BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.AHRIM, 5) }
         assertEquals(45, stats.getCurrentLevel(NpcSkills.STRENGTH))
-        BarrowsPets.applyEffect(pet, target, BarrowsPets.Brother.VERAC, 5)
+        verify(exactly = 1) { target.graphic(BarrowsPets.AHRIM_GRAPHIC, any()) }
+        BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.VERAC, 5)
         assertEquals(45, stats.getCurrentLevel(NpcSkills.STRENGTH))
+    }
+
+    @Test
+    fun `six brothers, six characters - nobody shares a line or a voice`() {
+        assertEquals(BarrowsPets.Brother.values().toSet(), BarrowsPetTalk.SCRIPTS.keys)
+        assertEquals(6, BarrowsPets.Brother.values().map { PetVoices.speciesVoice(it.variant!!) }.filterNotNull().toSet().size, "a voice each")
+        val spoken = BarrowsPetTalk.SCRIPTS.values.flatMap { s -> (s.chats.flatten() + s.hurt + s.barrows + s.wearing + s.stranger + s.weapon).filter { it.pet }.map { it.text } }
+        assertEquals(spoken.size, spoken.toSet().size, "a pet line is used twice")
+        for ((brother, script) in BarrowsPetTalk.SCRIPTS) {
+            assertTrue(script.chats.size >= 6 && script.chats.all { chat -> chat.any { it.pet } }, "$brother")
+            for (moment in BarrowsPetTalk.Moment.values()) {
+                val lines = BarrowsPetTalk.linesOf(brother, moment)
+                assertTrue(lines.isNotEmpty() && lines.all { it.length in 2..40 }, "$brother $moment: $lines")
+            }
+        }
+    }
+
+    @Test
+    fun `he does not shout all day`() {
+        val world = mockk<World>(relaxed = true)
+        var cycle = 1000
+        every { world.currentCycle } answers { cycle }
+        every { world.random(any<IntRange>()) } returns 0
+        val pet = npc(world)
+        every { pet.attr } returns AttributeMap()
+        assertTrue(BarrowsPetTalk.shout(pet, BarrowsPets.Brother.TORAG, BarrowsPetTalk.Moment.FIGHTS))
+        assertFalse(BarrowsPetTalk.shout(pet, BarrowsPets.Brother.TORAG, BarrowsPetTalk.Moment.WINS))
+        cycle += BarrowsPetTalk.SHOUT_COOLDOWN
+        assertTrue(BarrowsPetTalk.shout(pet, BarrowsPets.Brother.TORAG, BarrowsPetTalk.Moment.WINS))
     }
 }

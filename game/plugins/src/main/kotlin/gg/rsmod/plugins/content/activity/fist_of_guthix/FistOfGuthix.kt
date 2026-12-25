@@ -80,7 +80,7 @@ object FistOfGuthix {
             RestrictedAction.EAT -> "You can't eat that in the arena; use your bandages."
             RestrictedAction.DRINK -> "You can't drink potions in the arena."
             RestrictedAction.TELEPORT -> "You can't teleport out of the arena; use a forfeit tunnel to leave."
-            RestrictedAction.SUMMON -> "You can't summon familiars in the arena."
+            // SUMMON is allowed: FOLLOWERS-OVERAL-2512 (owner 2026-12-25: 'alle pets en familiars moeten overal in kunnen').
             RestrictedAction.AID -> "You can't help a player who is playing Fist of Guthix."
             else -> null
         }

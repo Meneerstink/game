@@ -182,7 +182,10 @@ object ChampionsChallenge {
         return false
     }
 
-    /** Eating, prayers, special attacks, teleports, summoning: the line Larxus gives when it is not allowed here, else null. */
+    /**
+     * Prayers, special attacks, teleports: the line Larxus gives when it is not allowed here, else null. Followers are welcome:
+     * FOLLOWERS-OVERAL-2512 (owner 2026-12-25: 'alle pets en familiars moeten overal in kunnen').
+     */
     fun refusal(player: Player, action: RestrictedAction): String? {
         if (!inCellar(player.tile)) return null
         if (action == RestrictedAction.TELEPORT) return "Larxus: There's a ladder for a reason."
@@ -191,11 +194,10 @@ object ChampionsChallenge {
             when (action) {
                 RestrictedAction.PRAYER -> champion.rule == ChampionRule.NO_PRAYER
                 RestrictedAction.SPECIAL_ATTACK -> champion.rule == ChampionRule.NO_SPECIALS
-                RestrictedAction.SUMMON -> true
                 else -> false
             }
         if (!refused) return null
-        return if (action == RestrictedAction.SUMMON) "You can't use a follower in this duel." else "Larxus: I believe I mentioned ${champion.refusal}"
+        return "Larxus: I believe I mentioned ${champion.refusal}"
     }
 
     /** The gallery and the arena (map square 12696, only the champions' cellar is drawn there). */
