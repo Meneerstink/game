@@ -98,6 +98,22 @@ class TemporossTests {
         if (world.filestore.data(5, "m58_97") != null) TackleBox.TACKLE.forEach { assertTrue(world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it).name.isNotBlank()) }
     }
 
+    @Test
+    fun `bait works from the tackle box and an unprotected box gives its contents to the killer`() {
+        val player = BacklogBundleWorld.player()
+        player.inventory.add(Items.FEATHER, 2)
+        player.inventory.add(Items.HARPOON)
+        TackleBox.fill(player)
+        assertEquals(null, TackleBox.bait(player, listOf(Items.FEATHER)))
+        player.inventory.add(Tempoross.TACKLE_BOX)
+        assertEquals(Items.FEATHER, TackleBox.bait(player, listOf(Items.FISHING_BAIT, Items.FEATHER)))
+        TackleBox.useBait(player, listOf(Items.FEATHER))
+        assertEquals(1, TackleBox.contents(player)[Items.FEATHER])
+        val loot = TackleBox.lostToKiller(player).associate { it.id to it.amount }
+        assertEquals(mapOf(Items.FEATHER to 1, Items.HARPOON to 1), loot)
+        assertTrue(TackleBox.contents(player).isEmpty())
+    }
+
     // ---- the talk ----
 
     @Test
