@@ -339,12 +339,21 @@ object TrollStronghold : ShortQuest(
         }
     }
 
+    /** Both prisoners free: step 3 is done. True when it was completed now. */
+    internal fun finishPrison(p: Player): Boolean {
+        if (p.attr[EADGAR_FREED] != true || p.attr[GODRIC_FREED] != true || !inPrisonStep(p)) return false
+        FoundationQuests.completeStep(p, this, PRISON_STAGE)
+        return true
+    }
+
     /** Cell door 3765 (Eadgar, cell key 1) or 3767 (Godric, cell key 2); both freed = step 3 done. */
     suspend fun cellDoor(task: QueueTask, door: GameObject) {
         val p = task.player
         val eadgar = door.id == Objs.CELL_DOOR_3765
         val key = if (eadgar) Items.CELL_KEY_1 else Items.CELL_KEY_2
         val freed = if (eadgar) EADGAR_FREED else GODRIC_FREED
+        // Audit 25-12: walking away from the last prisoner's thanks left both cells open and the step undone; such an account goes on here.
+        if (finishPrison(p)) return
         if (!p.inventory.contains(key) || !inPrisonStep(p) || p.attr[freed] == true) {
             p.message("The cell door is locked.")
             return
@@ -352,13 +361,11 @@ object TrollStronghold : ShortQuest(
         p.message("You unlock the cell door.")
         DoorCrossing.swingOpenFor(p, door, if (eadgar) 3766 else 3768, ticks = 2)
         p.attr[freed] = true
+        finishPrison(p)
         if (eadgar) {
             task.chatNpc("Thanks! I'm off back home!", npc = Npcs.EADGAR, facialExpression = FacialExpression.HAPPY)
         } else {
             task.chatNpc("Thank you, my friend.", npc = Npcs.GODRIC, facialExpression = FacialExpression.HAPPY)
-        }
-        if (p.attr[EADGAR_FREED] == true && p.attr[GODRIC_FREED] == true && inPrisonStep(p)) {
-            FoundationQuests.completeStep(p, this, PRISON_STAGE)
         }
     }
 }

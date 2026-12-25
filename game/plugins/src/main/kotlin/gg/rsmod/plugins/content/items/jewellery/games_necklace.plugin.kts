@@ -29,10 +29,10 @@ GAMES_NECKLACE.forEach { item ->
     on_item_option(item = item, option = "rub") {
         player.queue {
             when (options("Burthorpe.", "Barbarian Outpost.", "Gamers' Grotto.", "Corporeal Beast.", "Nowhere.")) {
-                1 -> player.teleport(LOCATIONS["Burthorpe"]!!, isEquipped = false)
-                2 -> player.teleport(LOCATIONS["Barbarian Outpost"]!!, isEquipped = false)
-                3 -> player.teleport(LOCATIONS["Gamers' Grotto"]!!, isEquipped = false)
-                4 -> player.teleport(LOCATIONS["Corporeal Beast"]!!, isEquipped = false)
+                1 -> player.teleport(LOCATIONS["Burthorpe"]!!, isEquipped = false, used = item)
+                2 -> player.teleport(LOCATIONS["Barbarian Outpost"]!!, isEquipped = false, used = item)
+                3 -> player.teleport(LOCATIONS["Gamers' Grotto"]!!, isEquipped = false, used = item)
+                4 -> player.teleport(LOCATIONS["Corporeal Beast"]!!, isEquipped = false, used = item)
             }
         }
     }
@@ -48,7 +48,7 @@ GAMES_NECKLACE.forEach { item ->
     (LOCATIONS + WORN_ONLY).forEach { (location, endTile) ->
         on_equipment_option(item, option = location) {
             player.queue(TaskPriority.STRONG) {
-                player.teleport(endTile, isEquipped = true)
+                player.teleport(endTile, isEquipped = true, used = item)
             }
         }
     }
@@ -59,10 +59,12 @@ GAMES_NECKLACE.forEach { item ->
  *
  * @param endTile The destination tile for the player after teleportation.
  * @param isEquipped Indicates if the item is equipped on the player (true) or in the inventory (false).
+ * @param used The item the option was clicked on.
  */
 fun Player.teleport(
     endTile: Tile,
     isEquipped: Boolean,
+    used: Int,
 ) {
     // Check if the player can teleport using items
     // Deadman PvP guards plan (2026-09-16): two-arg canTeleport - a skulled player's 7-second
@@ -71,24 +73,16 @@ fun Player.teleport(
         // Start/land sounds come from TeleportType.JEWELRY in the shared teleport (one rule, no second copy here).
 
         // Get the replacement ring with updated charges
-        val replacement = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilJeweller.keep(this, getInteractingItemId(), replacement(getInteractingItemId()))
+        val replacement = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilJeweller.keep(this, used, replacement(used))
 
-        if (isEquipped) {
-            // Update the equipped item, or remove it if there are no charges left
-            equipment[EquipmentType.AMULET.id] = if (replacement > -1) Item(replacement) else null
-        } else {
-            // Remove the item from the inventory and add the replacement if there are charges left
-            inventory.remove(getInteractingItem())
-            if (replacement > -1) {
-                inventory.add(replacement)
-            }
-        }
+        // Audit 25-12: the menu gives time to put the item away; without it there is no charge and no teleport.
+        if (!JewelleryCharge.spend(this, used, replacement, if (isEquipped) EquipmentType.AMULET else null)) return@canTeleport
 
         // Teleport the player to the destination tile
         this@teleport.teleport(endTile, TeleportType.JEWELRY)
 
         // Send a message to the player about the remaining ring charges
-        message(message(getInteractingItemId()))
+        message(message(used))
     }
 }
 

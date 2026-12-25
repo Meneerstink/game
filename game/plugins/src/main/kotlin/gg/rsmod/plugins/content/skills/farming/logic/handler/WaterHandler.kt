@@ -67,7 +67,12 @@ class WaterHandler(
             return false
         }
 
-        if (state.isDead) {
+        if (state.isWatered) {
+            player.message("This patch doesn't need watering.")
+            return false
+        }
+
+        if (state.isDead || state.isDiseased) {
             player.message("Water isn't going to cure that!")
             return false
         }

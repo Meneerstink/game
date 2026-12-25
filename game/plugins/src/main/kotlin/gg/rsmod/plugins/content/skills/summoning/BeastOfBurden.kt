@@ -8,6 +8,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.addPreservingAttr
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.moveEach
 
 /** Inline red, the only red this revision's chatbox has - see [BeastOfBurden.release]. */
 private const val RECOVERY_RED = "<col=ff0000>"
@@ -320,11 +321,12 @@ object BeastOfBurden {
     /**
      * Deposits [item] from [player]'s inventory into the active BoB container, best-effort
      * (whatever fits). Returns the amount actually moved; 0 (with a message) if no BoB
-     * familiar is out or nothing fit.
+     * familiar is out or nothing fit. [from] is the backpack slot it starts with: the clicked one.
      */
     fun deposit(
         player: Player,
         item: Item,
+        from: Int = player.inventory.rawItems.indexOfFirst { it === item },
     ): Int {
         if (item.amount <= 0) return 0
         val storage = storage(player) ?: run {
@@ -348,6 +350,11 @@ object BeastOfBurden {
             player.message("Your $who can't carry that item.")
             return 0
         }
+        // FOLLOWERS-OVERAL-2512: the stone and the free supplies of Fist of Guthix never leave the arena in a pack.
+        if (item.id in gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.MATCH_ITEMS) {
+            player.message("Your $who can't carry that item.")
+            return 0
+        }
         // Audit X-01: loot keys are PvP risk by design; they may never be parked in a familiar.
         if (gg.rsmod.plugins.content.mechanics.pvp.LootKeys.isKey(item.id)) {
             player.message("Your $who can't carry that item.")
@@ -364,21 +371,15 @@ object BeastOfBurden {
         val requested = minOf(item.amount, player.inventory.getItemCount(item.id))
         if (requested <= 0) return 0
         val held = container(player, key)
-        // Audit E-06: keep charges/stored contents (item attributes) on the way in.
-        val transaction = held.addPreservingAttr(Item(item, requested), assureFullInsertion = false)
-        if (transaction.completed <= 0) {
-            player.message(NO_SPACE_MESSAGE)
-            return 0
-        }
+        // Audit E-06 / 25-12: every stack goes in as it is, starting with the one that was clicked. Taking "one of this id" out of the
+        // inventory left the charged one behind when an empty one lay before it, and the window's copies had no charges at all.
+        val moved = player.inventory.moveEach(held, item.id, requested, startSlot = from).moved
         // Novite 667 BeastOfBurden.store: a stack that only partly fits stores what fits and says so.
-        if (transaction.completed < requested) player.message(NO_SPACE_MESSAGE)
-        val removed = player.inventory.remove(item.id, transaction.completed, assureFullRemoval = true).completed
-        if (removed < transaction.completed) {
-            held.remove(item.id, transaction.completed - removed, assureFullRemoval = true)
-        }
+        if (moved < requested) player.message(NO_SPACE_MESSAGE)
+        if (moved <= 0) return 0
         synchronise(player)
-        if (removed > 0) gg.rsmod.plugins.content.mechanics.ItemMoveSounds.putIn(player)
-        return removed
+        if (moved > 0) gg.rsmod.plugins.content.mechanics.ItemMoveSounds.putIn(player)
+        return moved
     }
 
     /**

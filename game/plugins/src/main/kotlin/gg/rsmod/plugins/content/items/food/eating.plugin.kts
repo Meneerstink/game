@@ -12,6 +12,8 @@ Food.values.forEach { food ->
             return@on_item_option
         }
 
+        if (gg.rsmod.plugins.content.activity.toa.ToaConsumables.refusesFood(player)) return@on_item_option
+
         val inventorySlot = player.getInteractingItemSlot()
         if (player.inventory[inventorySlot]?.id != food.item) return@on_item_option
         if (player.inventory.remove(item = food.item, beginSlot = inventorySlot).hasSucceeded()) {

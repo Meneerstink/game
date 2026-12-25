@@ -50,7 +50,7 @@ BURNING_AMULET.forEach { amulet ->
                 val choice = options("Chaos Temple.", "Bandit Camp.", "Lava Maze.", "Nowhere.")
                 val entry = BURNING_LOCATIONS.entries.toList().getOrNull(choice - 1) ?: return@queue
                 if (confirmWilderness(entry.key, entry.value.second)) {
-                    self.teleportWithAmulet(entry.value.first, isEquipped = false)
+                    self.teleportWithAmulet(entry.value.first, isEquipped = false, used = amulet)
                 }
             }
         }
@@ -61,7 +61,7 @@ BURNING_AMULET.forEach { amulet ->
             val self = player
             self.queue(TaskPriority.STRONG) {
                 if (confirmWilderness(name, destination.second)) {
-                    self.teleportWithAmulet(destination.first, isEquipped = true)
+                    self.teleportWithAmulet(destination.first, isEquipped = true, used = amulet)
                 }
             }
         }
@@ -83,19 +83,13 @@ suspend fun QueueTask.confirmWilderness(
 fun Player.teleportWithAmulet(
     endTile: Tile,
     isEquipped: Boolean,
+    used: Int,
 ) {
-    val used = getInteractingItemId()
     canTeleport(TeleportType.JEWELRY) {
         // Start/land sounds come from TeleportType.JEWELRY in the shared teleport (one rule, no second copy here).
         val replacement = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilJeweller.keep(this, used, amuletReplacement(used))
-        if (isEquipped) {
-            equipment[EquipmentType.AMULET.id] = if (replacement > -1) Item(replacement) else null
-        } else {
-            inventory.remove(getInteractingItem())
-            if (replacement > -1) {
-                inventory.add(replacement)
-            }
-        }
+        // Audit 25-12: the menu gives time to put the item away; without it there is no charge and no teleport.
+        if (!JewelleryCharge.spend(this, used, replacement, if (isEquipped) EquipmentType.AMULET else null)) return@canTeleport
         teleport(endTile, TeleportType.JEWELRY)
         message(amuletChargeMessage(used))
     }

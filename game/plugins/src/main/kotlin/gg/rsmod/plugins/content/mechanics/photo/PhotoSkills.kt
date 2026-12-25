@@ -33,6 +33,13 @@ object PhotoSkills {
         FLETCHING("fletch", "fletching", 4, false, ""),
         CRAFTING("craft", "crafting leather", 4, false, ""),
         DIGGING("dig", "digging", 4, false, ""),
+        HERBLORE("herb", "mixing potions", 3, false, ""),
+        MAGIC("alch", "casting High Alchemy", 5, false, ""),
+        PRAYER("pray", "praying", 5, false, ""),
+        THIEVING("thieve", "pickpocketing", 4, false, ""),
+        FARMING("farm", "raking and planting", 5, false, ""),
+        RUNECRAFTING("runes", "crafting runes", 7, false, ""),
+        SUMMONING("infuse", "infusing pouches", 8, false, ""),
     }
 
     fun skill(key: String?): Skill? = Skill.values().firstOrNull { it.key.equals(key, ignoreCase = true) }
@@ -61,6 +68,13 @@ object PhotoSkills {
         Skill.FLETCHING -> BOWS
         Skill.CRAFTING -> listOf(Anims.CRAFT_LEATHER)
         Skill.DIGGING -> listOf(Anims.DIG_SPADE)
+        Skill.HERBLORE -> listOf(Anims.MIX_POTION)
+        Skill.MAGIC -> listOf(Anims.SPELL_ALCH)
+        Skill.PRAYER -> listOf(Anims.ALTAR_PRAY)
+        Skill.THIEVING -> listOf(Anims.PICKPOCKET)
+        Skill.FARMING -> listOf(Anims.RAKE_PATCH, Anims.PLANT_SEED_DIBBER)
+        Skill.RUNECRAFTING -> listOf(Anims.CRAFT_RUNES)
+        Skill.SUMMONING -> listOf(Anims.SUMMONING_INFUSE)
         else -> emptyList()
     }
 

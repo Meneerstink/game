@@ -171,9 +171,9 @@ object Regicide : ShortQuest(
                     } else {
                         chatPlayer("Yes, a letter from Lord Iorwerth.")
                         messageBox("You hand the king the message. He looks at the seal and opens it.")
-                        player.inventory.remove(letter)
-                        chatNpc("Yes... good... this will do nicely. You are proving to be very useful. Here is your reward; I'll send word when I need you again.", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, letter to 1) {
+                            chatNpc("Yes... good... this will do nicely. You are proving to be very useful. Here is your reward; I'll send word when I need you again.", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

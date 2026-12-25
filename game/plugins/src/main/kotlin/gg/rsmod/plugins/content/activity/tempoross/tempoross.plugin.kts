@@ -2,8 +2,6 @@ package gg.rsmod.plugins.content.activity.tempoross
 
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.content.bosses.BossIds
-import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
-import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 import gg.rsmod.plugins.content.mechanics.shops.ItemCurrency
 import gg.rsmod.plugins.content.skills.fishing.FishingItems
@@ -25,10 +23,7 @@ fun locOption(osrsLoc: Int, option: String, from: Int = -1, logic: Plugin.() -> 
 if (Tempoross.ready()) {
     on_world_init {
         world.timers[TEMPOROSS_TICK] = 1
-        // The storm hurts nobody, but nobody helps from outside either.
-        ActivityRestrictions.register { player, action ->
-            if (action == RestrictedAction.SUMMON && Tempoross.coveOf(player) != null) "You can't summon familiars here." else null
-        }
+        // FOLLOWERS-OVERAL-2512 (owner 2026-12-25: 'alle pets en familiars moeten overal in kunnen'): no summoning ban in the cove.
     }
 
     on_timer(TEMPOROSS_TICK) {

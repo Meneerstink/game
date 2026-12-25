@@ -90,11 +90,8 @@ object PetVoices {
             "Baby basilisk" to Sfx.BASILISK_ATTACK, "Baby kurask" to Sfx.KURASK_ATTACK, "Rune guardian" to RIFT_GUARDIAN_VOICE,
             "Tooth creature (healthy)" to Sfx.IMP_ATTACK, "Milk tooth creature" to Sfx.IMP_ATTACK,
             "Sneakerpeeper spawn" to Sfx.SMALL_SPIDER_ATTACK, "Sneakerpeeper" to Sfx.SMALL_SPIDER_ATTACK, "Tzrek-jad" to TZTOK_JAD_VOICE,
-            // DONATOR-DINGEN (2026-12-24): the Barrows brothers moan like the ghosts they are.
-            "Lil' Ahrim" to Sfx.GHOST_ATTACK, "Lil' Dharok" to Sfx.GHOST_ATTACK, "Lil' Guthan" to Sfx.GHOST_ATTACK,
-            "Lil' Karil" to Sfx.GHOST_ATTACK, "Lil' Torag" to Sfx.GHOST_ATTACK, "Lil' Verac" to Sfx.GHOST_ATTACK,
             "Pet goblin" to Sfx.GOBLIN_ATTACK, "Pet sheep" to Sfx.SHEEPCALL1,
-        )
+        ) + BarrowsPets.Brother.values().associate { it.petName to it.voice } // BARROWS-PETS-2512: each brother his own
 
     /** The voice of a pet species that the table rows do not give: a dog's bark, a 667 pet's species sound. */
     fun speciesVoice(variant: Pets.Variant): Int? {
@@ -258,8 +255,9 @@ object PetVoices {
             species == "Hatchling dragon" || species == "Baby dragon" -> Sfx.DRAGONSLAYER_DRAGONWALK
             // The rats' scuttle (3101) renders at peak 13 of 128 - inaudible at the step volume; a spider's scuttle (1279, peak 109).
             species == "Baby giant crab" || species == "Giant crab" -> Sfx.TBCU_SPIDER
-            !variant.classic -> OSRS_STEP_VARIANTS[variant.name] ?: OSRS_STEPS[variant.pet]
-            else -> null
+            // BARROWS-PETS-2512 (owner 2026-12-25: "loop geluiden"): the brothers' own armour (BarrowsPets.Brother.stepSound).
+            variant.classic -> BarrowsPets.stepSound(variant)
+            else -> OSRS_STEP_VARIANTS[variant.name] ?: OSRS_STEPS[variant.pet]
         }
     }
 

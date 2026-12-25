@@ -199,10 +199,9 @@ object DeviousMinds : ShortQuest(
                         chatNpc("I need a mithril 2h sword and a bow string.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        p.inventory.remove(Items.MITHRIL_2H_SWORD)
-                        p.inventory.remove(Items.BOW_STRING)
-                        chatNpc("Hm. A bow-sword. Odd, but", "done! Take it to the monk.", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, Items.MITHRIL_2H_SWORD to 1, Items.BOW_STRING to 1) {
+                            chatNpc("Hm. A bow-sword. Odd, but", "done! Take it to the monk.", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

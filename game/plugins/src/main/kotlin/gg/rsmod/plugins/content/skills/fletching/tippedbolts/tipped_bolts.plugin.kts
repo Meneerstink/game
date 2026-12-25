@@ -8,8 +8,10 @@ tippedBoltData.filter { it.plainBolt >= 0 && it.product >= 0 }.forEach { data ->
         player.queue {
             produceItemBox(
                 data.product,
-                option = SkillDialogueOption.MAKE,
-                title = "Choose how many you wish to make, then<br>click on the chosen item to begin.",
+                maxItems = TippedBoltAction.sets(player, data),
+                option = SkillDialogueOption.MAKE_SETS,
+                title = "Choose how many sets of 10 bolts you<br>wish to make, then click on the item to begin.",
+                extraNames = arrayOf("(Set of 10)"),
                 logic = ::attachTip,
             )
         }

@@ -250,6 +250,29 @@ class BeastOfBurdenTests {
     }
 
     @Test
+    fun `the clicked item goes into the pack with its own charges, not another of the same kind`() {
+        val charges = gg.rsmod.game.model.item.ItemAttribute.CHARGES
+        val player = newPlayer(familiarNpcId = Npcs.PACK_YAK)
+        player.inventory[0] = Item(Items.RUNE_SCIMITAR)
+        player.inventory[1] = Item(Items.RUNE_SCIMITAR).also { it.attr[charges] = 500 }
+        val pack = { player.containers.getValue(BeastOfBurden.PACK_YAK_KEY) }
+
+        // The Familiar Inventory window: a bare id and the clicked slot.
+        assertEquals(1, BeastOfBurden.deposit(player, Item(Items.RUNE_SCIMITAR, 1), from = 1))
+        assertNull(player.inventory[1])
+        assertNull(player.inventory[0]!!.attr[charges], "the empty one stays")
+        assertEquals(500, pack()[0]!!.attr[charges])
+
+        // An item used on the familiar: the item itself.
+        assertEquals(1, BeastOfBurden.withdraw(player, 0, 1))
+        val charged = player.inventory.rawItems.first { it?.attr?.get(charges) == 500 }!!
+        assertEquals(1, BeastOfBurden.deposit(player, charged))
+        assertEquals(1, player.inventory.getItemCount(Items.RUNE_SCIMITAR))
+        assertTrue(player.inventory.rawItems.filterNotNull().none { it.attr[charges] == 500 }, "no second charged copy")
+        assertEquals(500, pack()[0]!!.attr[charges])
+    }
+
+    @Test
     fun `invalid deposit amounts leave both containers unchanged`() {
         val player = newPlayer(familiarNpcId = Npcs.PACK_YAK)
         assertEquals(5, BeastOfBurden.grant(player, Item(TEST_STACKABLE, 5)))

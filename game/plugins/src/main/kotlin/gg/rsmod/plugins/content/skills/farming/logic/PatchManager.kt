@@ -31,7 +31,7 @@ class PatchManager(
     private val healthCheckHandler = HealthCheckHandler(state, patch, player)
     private val chopHandler = ChopHandler(state, player)
 
-    val fullyGrown get() = state.isFullyGrown
+    val atRest get() = state.isAtRest
 
     fun grow(seedTypesForTick: FarmTicker.SeedTypesForTick) {
         rakeHandler.growWeeds()

@@ -44,6 +44,7 @@ object Potions {
             (potion.heals && gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
                 player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.EAT,
             )) ||
+            (potion.heals && gg.rsmod.plugins.content.activity.toa.ToaConsumables.refusesHealingDrink(player)) ||
             !potion.potionType.canDrink(player)
         ) {
             return

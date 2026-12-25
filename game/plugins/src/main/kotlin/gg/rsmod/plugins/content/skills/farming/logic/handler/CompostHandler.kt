@@ -1,12 +1,12 @@
 package gg.rsmod.plugins.content.skills.farming.logic.handler
 
-import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.content.skills.farming.LunarFarming
 import gg.rsmod.plugins.content.skills.farming.constants.CompostState
 import gg.rsmod.plugins.content.skills.farming.data.Patch
 import gg.rsmod.plugins.content.skills.farming.logic.PatchState
@@ -21,35 +21,30 @@ class CompostHandler(
 ) {
     private val farmingTimerDelayer = FarmingTimerDelayer(player)
 
+    /** OSRS Wiki "Disease (Farming)": compost works before and after planting, until the crop is grown (the same rules as Fertile Soil). */
     fun addCompost(compost: CompostState) {
-        when {
-            compost == CompostState.None -> Unit
-            !player.inventory.contains(compost.itemId) -> Unit
-            state.isWeedy -> player.message("This patch needs weeding first.")
-            !state.isEmpty -> player.message("This patch needs to be empty and weeded to do that.")
-            state.compostState != CompostState.None ->
-                player.message(
-                    "The ${patch.patchName} has already been treated with ${player.world.definitions.get(
-                        ItemDef::class.java,
-                        state.compostState.itemId,
-                    ).name.lowercase()}.",
-                )
-            else -> {
-                player.lockingQueue {
-                    player.animate(Anims.POUR_COMPOST)
-                    player.playSound(sound)
-                    farmingTimerDelayer.delayIfNeeded(compostWaitTime)
-                    wait(compostWaitTime)
-                    val slot = player.inventory.getItemIndex(compost.itemId, false)
-                    if (player.inventory.remove(compost.itemId, beginSlot = slot).hasSucceeded()) {
-                        player.inventory.add(compost.replacement, beginSlot = slot)
-                        state.compost(compost)
-                        player.addXp(Skills.FARMING, compost.xp * gg.rsmod.plugins.content.diaries.DiaryItems.faladorFarmFactor(player, state.patch))
-                        player.filterableMessage("You treat the ${patch.patchName} with compost.")
-                    }
-                }
+        if (compost == CompostState.None || !player.inventory.contains(compost.itemId)) return
+        if (refused()) return
+        player.lockingQueue {
+            player.animate(Anims.POUR_COMPOST)
+            player.playSound(sound)
+            farmingTimerDelayer.delayIfNeeded(compostWaitTime)
+            wait(compostWaitTime)
+            if (refused()) return@lockingQueue
+            val slot = player.inventory.getItemIndex(compost.itemId, false)
+            if (player.inventory.remove(compost.itemId, beginSlot = slot).hasSucceeded()) {
+                player.inventory.add(compost.replacement, beginSlot = slot)
+                LunarFarming.fertilise(state, compost)
+                player.addXp(Skills.FARMING, compost.xp * gg.rsmod.plugins.content.diaries.DiaryItems.faladorFarmFactor(player, state.patch))
+                player.filterableMessage("You treat the ${patch.patchName} with compost.")
             }
         }
+    }
+
+    private fun refused(): Boolean {
+        val reason = LunarFarming.fertileRefusal(LunarFarming.View.of(state)) ?: return false
+        player.message(reason)
+        return true
     }
 
     companion object {

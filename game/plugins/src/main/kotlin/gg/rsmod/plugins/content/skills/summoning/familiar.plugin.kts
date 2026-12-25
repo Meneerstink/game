@@ -549,6 +549,7 @@ on_button(662, 65) { // "Order your familiar to attack a target"
     if (SummoningUi.refuseDark(player, 65)) return@on_button
     val npc = Familiar.current(player)
     if (npc == null) {
+        if (FamiliarAction.ATTACK in Pets.orbActions(player) && Pets.current(player) != null) player.message("Select a target for your pet.")
         return@on_button
     }
     // R07.3b update: 72/73 fighting familiars now have real, sourced combat data wired via
@@ -597,6 +598,8 @@ on_button(747, arrayOf(13, 22)) { // "Renew Familiar"
 on_button(747, arrayOf(14, 23)) { // "Attack" - see R07.3b note on 662's Attack button above.
     if (FamiliarCapabilityTable.activeSupports(player, FamiliarAction.ATTACK)) {
         player.message("Select a target for your familiar.")
+    } else if (Familiar.current(player) == null && Pets.current(player) != null && FamiliarAction.ATTACK in Pets.orbActions(player)) {
+        player.message("Select a target for your pet.")
     }
 }
 
@@ -808,11 +811,11 @@ on_button(665, FamiliarInventory.SIDE_COMPONENT) p@{
     if (FamiliarInventory.isEnterAmount(opcode)) {
         player.queue(TaskPriority.WEAK) {
             val amount = inputInt("How many would you like to store?")
-            if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, player.inventory.getItemCount(item.id))))
+            if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, player.inventory.getItemCount(item.id))), from = slot)
         }
         return@p
     }
     val available = player.inventory.getItemCount(item.id)
     val amount = FamiliarInventory.amountFor(opcode, available)
-    if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, available)))
+    if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, available)), from = slot)
 }

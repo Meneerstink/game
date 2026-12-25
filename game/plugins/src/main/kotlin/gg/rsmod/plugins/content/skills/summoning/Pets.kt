@@ -7,6 +7,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.content.combat.removeCombatTarget
 import java.io.File
 import java.lang.ref.WeakReference
 
@@ -99,8 +100,16 @@ object Pets {
      */
     val UPGRADED_ORB_ACTIONS = ORB_ACTIONS + setOf(FamiliarAction.TAKE_BOB, FamiliarAction.FOLLOWER_DETAILS)
 
+    /** BARROWS-PETS-2512: a pet that fights takes the Attack order and has hitpoints to look at. */
+    val FIGHTER_ORB_ACTIONS = ORB_ACTIONS + setOf(FamiliarAction.ATTACK, FamiliarAction.FOLLOWER_DETAILS)
+
     /** The orb / left-click actions [player]'s pet answers right now. */
-    fun orbActions(player: Player): Set<FamiliarAction> = if (BeastOfBurden.isUpgradedPetOut(player)) UPGRADED_ORB_ACTIONS else ORB_ACTIONS
+    fun orbActions(player: Player): Set<FamiliarAction> =
+        when {
+            BeastOfBurden.isUpgradedPetOut(player) -> UPGRADED_ORB_ACTIONS
+            current(player)?.let { BarrowsPets.canFight(it.id) } == true -> FIGHTER_ORB_ACTIONS
+            else -> ORB_ACTIONS
+        }
 
     data class Variant(
         val pet: String,
@@ -357,7 +366,9 @@ object Pets {
         // Followers walk in their owner's footsteps; other creatures must not stop them dead (same as a familiar).
         npc.ignoresEntityCollision = true
         npc.respawnOverride = false
+        BarrowsPets.onSpawn(player, npc)
         player.world.spawn(npc)
+        BarrowsPets.onOut(player, npc)
         npc.facePawn(player)
         player.attr[PET_ATTR] = WeakReference(npc)
         player.attr[PET_ITEM_ATTR] = variant.item
@@ -369,7 +380,10 @@ object Pets {
     private fun clear(player: Player) {
         // N423: an upgraded pet's Store window goes with the pet (as a familiar's does on dismiss).
         FamiliarInventory.close(player)
-        current(player)?.let { player.world.remove(it) }
+        current(player)?.let {
+            BarrowsPets.onStow(player, it)
+            player.world.remove(it)
+        }
         player.attr.remove(PET_ATTR)
         player.attr.remove(PET_ITEM_ATTR)
         Familiar.updateHud(player)
@@ -385,6 +399,13 @@ object Pets {
         if (hasFollower(player)) {
             player.message("You already have a follower.")
             return true
+        }
+        if (BarrowsPets.Brother.named(variant.name) != null) {
+            val rest = BarrowsPets.restSeconds(player)
+            if (rest > 0) {
+                player.message("Your ${variant.name} is still recovering from the last fight ($rest seconds).")
+                return true
+            }
         }
         // SPELER-20261210-22/05: no room beside the owner for a big pet = refuse before the item leaves the backpack (Darkan
         // PetManager:104-107 "There's no space to summon your pet.").
@@ -402,8 +423,11 @@ object Pets {
         val npc = spawn(player, variant, tile)
         // N503 D17: an upgraded pet comes out with what it kept in its own pack.
         BeastOfBurden.unstowPetCargo(player)
-        sound(player, DROP_SOUND, npc.tile)
+        val brother = BarrowsPets.Brother.of(npc.id)
+        // BARROWS-PETS-2512: a brother climbs out of his coffin, and goes back into it ([pickUp]).
+        sound(player, if (brother != null) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_OPEN else DROP_SOUND, npc.tile)
         PetVoices.appear(player, npc)
+        brother?.let { BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS) }
         return true
     }
 
@@ -434,9 +458,25 @@ object Pets {
         keepCargo(player)
         player.animate(DROP_ANIMATION)
         val at = npc.tile
+        val coffin = BarrowsPets.Brother.of(npc.id) != null
         clear(player)
         player.inventory.add(item, 1, assureFullInsertion = true)
-        sound(player, PICK_UP_SOUND, at)
+        sound(player, if (coffin) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_CLOSE else PICK_UP_SOUND, at)
+    }
+
+    /**
+     * BARROWS-PETS-2512: the pet that is out was defeated. Its item goes back into the backpack (true), or it waits at Perdu like any
+     * lost pet (false). The npc is not removed here: its own death does that, after the death animation.
+     */
+    fun defeated(player: Player): Boolean {
+        val item = itemOf(player) ?: return false
+        FamiliarInventory.close(player)
+        player.attr.remove(PET_ATTR)
+        player.attr.remove(PET_ITEM_ATTR)
+        variantOfItem(item)?.let { recordOwned(player, listOf(it.pet)) }
+        val back = player.inventory.hasSpace && player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()
+        Familiar.updateHud(player)
+        return back
     }
 
     /**
@@ -500,9 +540,14 @@ object Pets {
             player.message(NO_SPACE_MESSAGE)
             return true
         }
+        if (BarrowsPets.canFight(npc.id)) {
+            npc.removeCombatTarget()
+            npc.resetFacePawn()
+        }
         npc.teleportNpc(tile)
         Familiar.playFollowerCall(player, npc)
         npc.facePawn(player)
+        BarrowsPets.assist(player, retarget = true)
         PetVoices.appear(player, npc)
         // Wiki Call follower rev15338208: Bloodhound can dig the owner's current clue tile without a spade.
         gg.rsmod.plugins.content.scrolls.CluePetDig.dig(player,npc)
@@ -773,6 +818,7 @@ object Pets {
         // A pet brought along after its owner TELEPORTED is heard arriving (N298) - not on the catch-up a walking pet gets every
         // dozen tiles behind a running owner, which would make it sound every few seconds.
         val teleported = npc.tile.height != player.tile.height || !npc.tile.isWithinRadius(player.tile, TELEPORT_DISTANCE)
+        BarrowsPets.assist(player)
         Familiar.follow(player, npc, recovered = { p, n ->
             n.facePawn(p)
             if (teleported) PetVoices.appear(p, n)
@@ -780,6 +826,7 @@ object Pets {
         Familiar.updateHud(player)
         PetVoices.idle(player, npc)
         PetVoices.step(player, npc)
+        BarrowsPets.tick(player, npc)
     }
 
     /** Logout: the npc goes, the pet item stays recorded for [restoreOnLogin]. */

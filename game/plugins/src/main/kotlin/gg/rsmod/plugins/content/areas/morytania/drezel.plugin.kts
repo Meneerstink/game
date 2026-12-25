@@ -267,82 +267,44 @@ suspend fun bringEssenceToDrezelDialogue(
     player: Player,
 ) {
     it.player.queue {
-        val essenceNeeded = player.attr[RUNE_ESSENCE_REMAINING]
-        if (essenceNeeded != null && essenceNeeded >= 0) {
-            if (essenceNeeded == 0) {
-                chatNpc(
-                    "Excellent! That should do it! I will bless these stones",
-                    "and place them within the well, and Misthalin should be",
-                    "protected once more!",
-                )
-                chatNpc(
-                    "Please take this dagger; it has been handed down within",
-                    "my family for generations and is filled with the power of",
-                    "Saradomin. You will find that",
-                )
-                chatNpc(
-                    "it has the power to prevent werewolves from adopting",
-                    "their wolf form in combat as long as you have it",
-                    "equipped.",
-                )
-                PriestInPeril.finishQuest(player = player)
-            }
-            if (player.inventory.contains(Items.RUNE_ESSENCE)) {
-                val runeEssenceCount = player.inventory.getItemCount(Items.RUNE_ESSENCE)
-                if (runeEssenceCount >= essenceNeeded!!) {
-                    player.inventory.remove(Items.RUNE_ESSENCE, amount = essenceNeeded)
-                    player.attr[RUNE_ESSENCE_REMAINING] = 0
-                    chatPlayer("I brought you the rune essence you needed.")
-                    chatNpc("Quickly, give them to me!", npc = 1049)
-                } else {
-                    player.inventory.remove(Items.RUNE_ESSENCE, amount = runeEssenceCount)
-                    player.attr[RUNE_ESSENCE_REMAINING] = essenceNeeded - runeEssenceCount
-                    chatPlayer("I brought you some rune essence.")
-                    chatNpc("Quickly, give them to me!", npc = 1049)
-                    chatPlayer("I still need to find ${player.attr[RUNE_ESSENCE_REMAINING]} more.")
-                }
-            }
-            if (player.inventory.contains(Items.PURE_ESSENCE)) {
-                val pureEssenceCount = player.inventory.getItemCount(Items.PURE_ESSENCE)
-                if (pureEssenceCount >= essenceNeeded!!) {
-                    player.inventory.remove(Items.PURE_ESSENCE, amount = essenceNeeded)
-                    player.attr[RUNE_ESSENCE_REMAINING] = 0
-                    chatPlayer("I brought you the pure essence you needed.")
-                    chatNpc("Quickly, give them to me!", npc = 1049)
-                    chatNpc(
-                        "Excellent! That should do it! I will bless these stones",
-                        "and place them within the well, and Misthalin should be",
-                        "protected once more!",
-                    )
-                    chatNpc(
-                        "Please take this dagger; it has been handed down within",
-                        "my family for generations and is filled with the power of",
-                        "Saradomin. You will find that",
-                    )
-                    chatNpc(
-                        "it has the power to prevent werewolves from adopting",
-                        "their wolf form in combat as long as you have it",
-                        "equipped.",
-                    )
-                    PriestInPeril.finishQuest(player = player)
-                } else {
-                    player.inventory.remove(Items.PURE_ESSENCE, amount = pureEssenceCount)
-                    player.attr[RUNE_ESSENCE_REMAINING] = essenceNeeded - pureEssenceCount
-                    chatPlayer("I brought you some pure essence.")
-                    chatNpc("Quickly, give them to me!", npc = 1049)
-                    chatPlayer("I still need to find ${player.attr[RUNE_ESSENCE_REMAINING]} more.")
-                }
-            } else if (!player.inventory.contains(Items.PURE_ESSENCE) &&
-                !player.inventory.contains(Items.RUNE_ESSENCE)
-            ) {
-                chatPlayer("What am I supposed to do again?")
-                chatNpc(
-                    "Bring me ${player.attr[RUNE_ESSENCE_REMAINING]} rune essence so that I can undo",
-                    "the damage done by those Zamorakians.",
-                    npc = 1049,
-                )
-            }
+        val needed = player.attr[RUNE_ESSENCE_REMAINING] ?: return@queue
+        // Audit 25-12: rune and pure essence counted from the same old number (essence brought together was lost), and pure essence
+        // still carried at the last talk finished the quest twice.
+        val taken = PriestInPeril.takeEssence(player, needed)
+        val left = needed - taken
+        if (taken > 0) {
+            player.attr[RUNE_ESSENCE_REMAINING] = left
+            chatPlayer(if (left == 0) "I brought you the essence you needed." else "I brought you some essence.")
+            chatNpc("Quickly, give them to me!", npc = 1049)
+            if (left > 0) chatPlayer("I still need to find $left more.")
+        } else if (left > 0) {
+            chatPlayer("What am I supposed to do again?")
+            chatNpc(
+                "Bring me $left rune essence so that I can undo",
+                "the damage done by those Zamorakians.",
+                npc = 1049,
+            )
         }
+        if (left > 0) return@queue
+        chatNpc(
+            "Excellent! That should do it! I will bless these stones",
+            "and place them within the well, and Misthalin should be",
+            "protected once more!",
+            npc = 1049,
+        )
+        chatNpc(
+            "Please take this dagger; it has been handed down within",
+            "my family for generations and is filled with the power of",
+            "Saradomin. You will find that",
+            npc = 1049,
+        )
+        chatNpc(
+            "it has the power to prevent werewolves from adopting",
+            "their wolf form in combat as long as you have it",
+            "equipped.",
+            npc = 1049,
+        )
+        PriestInPeril.finishQuest(player = player)
     }
 }
 

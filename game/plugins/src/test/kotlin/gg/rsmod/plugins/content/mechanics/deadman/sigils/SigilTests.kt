@@ -359,7 +359,8 @@ class SigilTests {
         val dir = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/combat")
         listOf("Melee", "Ranged", "Magic").forEach { style ->
             val source = java.io.File(dir, "formula/${style}CombatFormula.kt").readText()
-            assertTrue(source.contains("SigilCombat.accuracy(pawn, target, accuracy, ${style}CombatFormula)"), "$style formula")
+            // Magic adds the Fist of Guthix robes' bind bonus inside the call (95e1dcb18); the sigil still scales the total.
+            assertTrue(Regex("SigilCombat\\.accuracy\\(pawn, target, accuracy( \\+ [\\w.]+\\(pawn\\))?, ${style}CombatFormula\\)").containsMatchIn(source), "$style formula")
         }
         assertFalse(java.io.File(dir, "PawnExt.kt").readText().contains("SigilCombat.accuracy("), "never twice")
     }

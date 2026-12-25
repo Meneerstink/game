@@ -101,6 +101,8 @@ object Fishing {
             player.animate(if (harpoon != null) DRAGON_HARPOON_ANIM else tool.animation)
             val lure = if (tool.fish.any(SharkLure::isShark)) SharkLure.of(player) else null
             task.wait(waitTime)
+            // Audit 25-12: the spot can have moved and the bait or tool can be gone since the cast; no catch then.
+            if (!canFish(player, tool, fishingSpot)) break
             // Invisible familiar boost: raises the success roll only, never a requirement.
             // OSRS: the invisible boosts (familiar, +7 inside the Fishing Guild) never unlock a fish, they only raise the roll.
             val realLevel = player.skills.getCurrentLevel(Skills.FISHING)

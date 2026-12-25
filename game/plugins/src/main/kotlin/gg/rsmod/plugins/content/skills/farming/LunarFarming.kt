@@ -88,11 +88,11 @@ object LunarFarming {
         }
 
     /** The patch gets supercompost; a crop already in it gains the harvest lives supercompost gives at planting. */
-    fun fertilise(state: PatchState) {
+    fun fertilise(state: PatchState, compost: CompostState = CompostState.SuperCompost) {
         val seed = state.seed
-        state.compost(CompostState.SuperCompost)
+        state.compost(compost)
         if (seed != null && !seed.seedType.harvest.fixedLives && !seed.seedType.harvest.livesReplenish) {
-            state.setLives(state.livesLeft + CompostState.SuperCompost.lives)
+            state.setLives(state.livesLeft + compost.lives)
         }
     }
 

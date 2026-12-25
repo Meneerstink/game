@@ -6,6 +6,8 @@ import gg.rsmod.game.model.Tile
  * FISHING-CONTROLE-2412 point 50: fishing spots move. Wiki Fishing spots: most spots move to another tile of their area on a hidden
  * timer of 250-530 ticks. The tile sets are the ones of donor 2009scape (FishSpots.kt); every tile is water in our map (terrain
  * flags checked 24-12). A spot whose start tile is in no set stays where it is.
+ * Audit 25-12: four tiles of the donor belonged to another place (a Shilo Village spot could move to Castle Wars, a Lumbridge river
+ * spot to the swamp) and are out; a tile is in one area only (FishingSpotRotationTests).
  */
 object FishingSpotRotation {
     const val MIN_TICKS = 250
@@ -36,7 +38,7 @@ object FishingSpotRotation {
             Tile(3238, 3251, 0), Tile(3238, 3252, 0), Tile(3238, 3253, 0), Tile(3239, 3241, 0), Tile(3239, 3242, 0), Tile(3239, 3243, 0),
         ),
         "LUMBRIDGE_SWAMP" to listOf(
-            Tile(3239, 3241, 0), Tile(3240, 3146, 0), Tile(3240, 3147, 0), Tile(3241, 3148, 0), Tile(3242, 3143, 0), Tile(3242, 3148, 0), Tile(3244, 3150, 0),
+            Tile(3240, 3146, 0), Tile(3240, 3147, 0), Tile(3241, 3148, 0), Tile(3242, 3143, 0), Tile(3242, 3148, 0), Tile(3244, 3150, 0),
             Tile(3245, 3152, 0), Tile(3246, 3155, 0), Tile(3246, 3156, 0),
         ),
         "LUMBRIDGE_MARSH" to listOf(
@@ -61,7 +63,7 @@ object FishingSpotRotation {
             Tile(2471, 3158, 0), Tile(2472, 3156, 0),
         ),
         "SHILO" to listOf(
-            Tile(2460, 3144, 0), Tile(2461, 3150, 0), Tile(2461, 3151, 0), Tile(2852, 2973, 0), Tile(2853, 2977, 0), Tile(2854, 2977, 0), Tile(2855, 2974, 0),
+            Tile(2852, 2973, 0), Tile(2853, 2977, 0), Tile(2854, 2977, 0), Tile(2855, 2974, 0),
             Tile(2855, 2977, 0), Tile(2856, 2977, 0), Tile(2858, 2976, 0), Tile(2859, 2976, 0), Tile(2860, 2972, 0), Tile(2860, 2976, 0), Tile(2863, 2975, 0),
             Tile(2864, 2975, 0), Tile(2865, 2972, 0),
         ),

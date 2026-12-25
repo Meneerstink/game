@@ -103,10 +103,13 @@ object FairyTaleI : ShortQuest(
                         chatNpc("Magic secateurs? I can make them - from plain", "secateurs. Bring me a pair.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.SECATEURS)
-                        chatNpc("A pinch of fairy dust... done. Do mind the thorns.", facialExpression = FacialExpression.HAPPY)
-                        FoundationRewards.grant(player, Items.MAGIC_SECATEURS, 1)
-                        true
+                        val given = FoundationRewards.handOver(this, Items.SECATEURS to 1) {
+                            chatNpc("A pinch of fairy dust... done. Do mind the thorns.", facialExpression = FacialExpression.HAPPY)
+                        }
+                        if (given) {
+                            FoundationRewards.grant(player, Items.MAGIC_SECATEURS, 1)
+                        }
+                        given
                     }
                 },
             ),

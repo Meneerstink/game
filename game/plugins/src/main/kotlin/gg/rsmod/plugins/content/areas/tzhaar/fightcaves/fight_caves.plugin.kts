@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.areas.tzhaar.fightcaves
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.plugins.content.mechanics.death.SafeDeath
-import gg.rsmod.plugins.content.skills.summoning.Familiar
 
 /**
  * TzHaar Fight Cave bindings: entrance/exit objects, per-tick session processing, wave npc deaths,
@@ -30,10 +29,7 @@ on_timer(FIGHT_CAVE_TIMER) {
 on_obj_option(obj = Objs.CAVE_ENTRANCE_9356, option = "enter") {
     player.queue {
         // FC-COOLDOWN-1712: no re-entry wait any more (OSRS Wiki, 12 August 2026).
-        if (Familiar.current(player) != null) {
-            chatNpc("No Kimit-Zil in the cave! This is a fight for YOU,", "not your friends!", npc = Npcs.TZHAARMEJJAL, facialExpression = FacialExpression.ANGRY)
-            return@queue
-        }
+        // FOLLOWERS-OVERAL-2512 (owner 2026-12-25: 'alle pets en familiars moeten overal in kunnen'): no "No Kimit-Zil in the cave!" any more.
         chatNpc("You're on your own now, JalYt.", "Prepare to fight for your life!", npc = Npcs.TZHAARMEJJAL, facialExpression = FacialExpression.ANGRY)
         FightCaves.enter(player, wave = 1, resume = false)
     }

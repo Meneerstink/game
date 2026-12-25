@@ -34,8 +34,8 @@ RING_OF_WEALTH.forEach { item ->
     on_item_option(item = item, option = "Rub") {
         player.queue {
             when (options("Miscellania.", "Grand Exchange.", "Nowhere.")) {
-                1 -> player.teleport(LOCATIONS["Miscellania"]!!, isEquipped = false)
-                2 -> player.teleport(LOCATIONS["Grand Exchange"]!!, isEquipped = false)
+                1 -> player.teleport(LOCATIONS["Miscellania"]!!, isEquipped = false, used = item)
+                2 -> player.teleport(LOCATIONS["Grand Exchange"]!!, isEquipped = false, used = item)
             }
         }
     }
@@ -45,7 +45,7 @@ RING_OF_WEALTH.forEach { item ->
     LOCATIONS.forEach { (location, endTile) ->
         on_equipment_option(item, option = location) {
             player.queue(TaskPriority.STRONG) {
-                player.teleport(endTile, isEquipped = true)
+                player.teleport(endTile, isEquipped = true, used = item)
             }
         }
     }
@@ -59,7 +59,7 @@ RING_OF_WEALTH.forEach { item ->
                 return@on_equipment_option
             }
             player.queue(TaskPriority.STRONG) {
-                player.teleport(endTile, isEquipped = true)
+                player.teleport(endTile, isEquipped = true, used = item)
             }
         }
     }
@@ -79,10 +79,12 @@ RING_OF_WEALTH.forEach { item ->
  *
  * @param endTile The destination tile for the player after teleportation.
  * @param isEquipped Indicates if the item is equipped on the player (true) or in the inventory (false).
+ * @param used The item the option was clicked on.
  */
 fun Player.teleport(
     endTile: Tile,
     isEquipped: Boolean,
+    used: Int,
 ) {
     // Check if the player can teleport using items
     // Deadman PvP guards plan (2026-09-16): two-arg canTeleport - a skulled player's 7-second
@@ -91,24 +93,16 @@ fun Player.teleport(
         // Start/land sounds come from TeleportType.JEWELRY in the shared teleport (one rule, no second copy here).
 
         // Get the replacement ring with updated charges
-        val replacement = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilJeweller.keep(this, getInteractingItemId(), replacement(getInteractingItemId()))
+        val replacement = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilJeweller.keep(this, used, replacement(used))
 
-        if (isEquipped) {
-            // Update the equipped item, or remove it if there are no charges left
-            equipment[EquipmentType.RING.id] = if (replacement > -1) Item(replacement) else null
-        } else {
-            // Remove the item from the inventory and add the replacement if there are charges left
-            inventory.remove(getInteractingItem())
-            if (replacement > -1) {
-                inventory.add(replacement)
-            }
-        }
+        // Audit 25-12: the menu gives time to put the item away; without it there is no charge and no teleport.
+        if (!JewelleryCharge.spend(this, used, replacement, if (isEquipped) EquipmentType.RING else null)) return@canTeleport
 
         // Teleport the player to the destination tile
         this@teleport.teleport(endTile, TeleportType.JEWELRY)
 
         // Send a message to the player about the remaining ring charges
-        message(message(getInteractingItemId()))
+        message(message(used))
     }
 }
 

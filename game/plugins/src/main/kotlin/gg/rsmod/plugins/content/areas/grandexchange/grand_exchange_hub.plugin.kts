@@ -38,6 +38,9 @@ val PERDU_REPAIR = "Can you repair my items?"
 val PERDU_LOST = "Have you got any of my lost things?"
 val PERDU_NOTHING = "Nothing, thanks."
 
+/** BARROWS-PETS-2512 (owner 2026-12-25: "78 members donator"): a 78 Member gets the six Barrows pets here, one of each. */
+val PERDU_MEMBER_PETS = "I'm a 78 Member. Do you have a pet for me?"
+
 on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
     player.queue {
         // OSRS Wiki "Breach (scenery)": "The player can find the location of the active breach by talking to Perdu".
@@ -46,13 +49,14 @@ on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
         val hasBroken = player.inventory.rawItems.filterNotNull().any(gg.rsmod.plugins.content.mechanics.death.UntradeableDeathProtection::isDamaged)
         gg.rsmod.plugins.content.mechanics.death.PerduLostProperty.observe(player)
         val hasLost = gg.rsmod.plugins.content.mechanics.death.PerduReclaim.has(player)
-        if (!hasBroken && !hasLost) {
+        val memberPets = gg.rsmod.plugins.content.skills.summoning.BarrowsPets.claimable(player)
+        if (!hasBroken && !hasLost && memberPets.isEmpty()) {
             chatNpc("I can repair and protect eligible equipment, and I return things you've lost - for a price.", wrap = true)
             return@queue
         }
         // N508 (owner 2026-11-01, bug 20261101-000701): a real dialogue - the player chooses what to ask. Before, his character said
         // "Can you repair this for me?" on his own as soon as a broken item was in the backpack.
-        val choices = listOfNotNull(PERDU_REPAIR.takeIf { hasBroken }, PERDU_LOST.takeIf { hasLost }, PERDU_NOTHING)
+        val choices = listOfNotNull(PERDU_REPAIR.takeIf { hasBroken }, PERDU_LOST.takeIf { hasLost }, PERDU_MEMBER_PETS.takeIf { memberPets.isNotEmpty() }, PERDU_NOTHING)
         when (optionText(choices) ?: return@queue) {
             PERDU_REPAIR -> {
                 chatPlayer(PERDU_REPAIR)
@@ -65,6 +69,16 @@ on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
                 if (gg.rsmod.plugins.content.mechanics.death.PerduReclaim.paidOffers(player).isNotEmpty()) {
                     chatNpc("I've got some of your things. Have a look.", wrap = true)
                     gg.rsmod.plugins.content.mechanics.death.PerduShop.open(player)
+                }
+            }
+            PERDU_MEMBER_PETS -> {
+                chatPlayer(PERDU_MEMBER_PETS)
+                chatNpc("The Barrows brothers, smaller than you remember them. They follow you, and they fight monsters at your side.", wrap = true)
+                // More than five lines page by themselves ("More...").
+                val choice = optionText(memberPets.map { it.petName } + PERDU_NOTHING, title = "Which brother would you like?") ?: return@queue
+                val brother = memberPets.firstOrNull { it.petName == choice } ?: return@queue
+                if (gg.rsmod.plugins.content.skills.summoning.BarrowsPets.claim(player, brother) != null) {
+                    chatNpc("${brother.petName} is all yours. Come back for his brothers.", wrap = true)
                 }
             }
             else -> chatPlayer(PERDU_NOTHING)

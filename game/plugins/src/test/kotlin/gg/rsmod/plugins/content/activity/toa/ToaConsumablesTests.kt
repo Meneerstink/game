@@ -17,6 +17,24 @@ import io.mockk.*
 import kotlin.test.*
 
 class ToaConsumablesTests {
+    /** Audit 25-12: both invocations raised the raid level, but food and healing potions kept working (OSRS Wiki, Invocations). */
+    @Test fun `On a Diet refuses food and Dehydration refuses healing drinks`() {
+        mockkObject(ToaLobby.Companion)
+        try {
+            val f = Consumption(0, 3)
+            assertFalse(ToaConsumables.refusesFood(f.player))
+            assertFalse(ToaConsumables.refusesHealingDrink(f.player))
+            every { f.raid.settings } returns ToaRaidSettings(invocations = setOf("On a Diet"))
+            assertTrue(ToaConsumables.refusesFood(f.player))
+            assertFalse(ToaConsumables.refusesHealingDrink(f.player), "a Saradomin brew stays allowed on a diet")
+            assertFalse(ToaConsumables.use(f.player, ToaConsumables.Kind.HONEY_LOCUST, f.locust, 0))
+            assertEquals(3, f.inventory.getItemCount(f.locust))
+            every { f.raid.settings } returns ToaRaidSettings(invocations = setOf("Dehydration"))
+            assertFalse(ToaConsumables.refusesFood(f.player))
+            assertTrue(ToaConsumables.refusesHealingDrink(f.player))
+        } finally { unmockkObject(ToaLobby.Companion) }
+    }
+
     @Test fun `Expert locust pressure uses the pre-eat stack and only grants one food effect`() {
         mockkObject(ToaLobby.Companion, ToaConsumables)
         every { ToaConsumables.apply(any(), any()) } just Runs

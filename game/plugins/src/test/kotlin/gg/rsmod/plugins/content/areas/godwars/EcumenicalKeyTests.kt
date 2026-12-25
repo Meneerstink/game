@@ -51,7 +51,7 @@ class EcumenicalKeyTests {
         assertTrue("EcumenicalKey.canEnter(player, god, ESSENCE)" in chamber && "EcumenicalKey.pay(player, god, ESSENCE)" in chamber)
         val nex = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/godwars/nex.plugin.kts").readText()
         assertTrue("EcumenicalKey.SHARD, quantityRange = 6..39, slots = 300)" in nex)
-        assertTrue("nothing(185)" in nex)
+        assertTrue("nothing(155)" in nex)
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/areas/godwars/ecumenical_key.plugin.kts").readText()
         assertTrue("set_ground_item_condition(EcumenicalKey.KEY)" in plugin)
         assertTrue("on_item_option(item = EcumenicalKey.SHARD, option = \"Combine\")" in plugin)

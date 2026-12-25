@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
@@ -151,9 +152,9 @@ object MakingFriendsWithMyArm : ShortQuest(
                         chatNpc("A reduced cadava potion? Bring me some", "cadava berries and I will make one.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.CADAVA_BERRIES, 1)
-                        chatNpc("Here. Just a sip - any more", "and he really will be dead.", facialExpression = FacialExpression.CALM_TALK)
-                        true
+                        FoundationRewards.handOver(this, Items.CADAVA_BERRIES to 1) {
+                            chatNpc("Here. Just a sip - any more", "and he really will be dead.", facialExpression = FacialExpression.CALM_TALK)
+                        }
                     }
                 },
             ),
@@ -280,9 +281,9 @@ object TheGeneralsShadow : ShortQuest(
                         chatNpc("A note for a ghost? It will cost you 40 coins.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.COINS_995, 40)
-                        chatNpc("Thank you. Give the general this note.", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, Items.COINS_995 to 40) {
+                            chatNpc("Thank you. Give the general this note.", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

@@ -60,7 +60,10 @@ class DonatorPetsTests {
             assertEquals("Upgraded $name", defs.get(ItemDef::class.java, upItem).name)
 
             assertNotNull(PetVoices.idleVoiceOf(v.npc), "$name has no voice")
-            assertTrue(ClassicPetTalk.chatsFor(v.npc)?.size in 2..3, "$name has no conversations")
+            // BARROWS-PETS-2512: the brothers have their own conversations (BarrowsPetTalk).
+            val brother = BarrowsPets.Brother.of(v.npc)
+            if (brother == null) assertTrue(ClassicPetTalk.chatsFor(v.npc)?.size in 2..3, "$name has no conversations")
+            else assertTrue(BarrowsPetTalk.SCRIPTS.getValue(brother).chats.size >= 6, "$name has no conversations")
         }
     }
 }

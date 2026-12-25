@@ -653,6 +653,12 @@ object Combat {
                 return false
             }
             val publicFamiliar = target.owner != null && target.publicOwner && !ownerOnly
+            // BARROWS-PETS-2512 (owner: "alleen monsters"): a fighting pet never fights players, so neither they nor their followers
+            // can attack it.
+            if (publicFamiliar && actingFor(pawn) != null && gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(target.id)) {
+                if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
+                return false
+            }
             if (publicFamiliar && pawn is Player) {
                 if (target.owner === pawn || !pawn.tile.isMulti(pawn.world) || !target.tile.isMulti(pawn.world)) {
                     if (pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
