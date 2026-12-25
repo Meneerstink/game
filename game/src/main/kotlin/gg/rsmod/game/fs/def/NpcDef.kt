@@ -129,7 +129,7 @@ class NpcDef(
             93 -> visibleMapDot = false
             95 -> combatLevel = buf.readUnsignedShort()
             97 -> width = buf.readUnsignedShort()
-            98 -> headIcon = buf.readUnsignedShort()
+            98 -> buf.readUnsignedShort() // vertical scale (was stored as the head icon)
             99 -> render = true
             100 -> buf.readByte()
             101 -> buf.readByte()
