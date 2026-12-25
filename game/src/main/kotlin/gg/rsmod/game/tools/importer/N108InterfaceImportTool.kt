@@ -63,8 +63,10 @@ object N108InterfaceImportTool {
     /**
      * DIARIES-OSRS D2: art outside the full 8600..8764 range (N645: 8765.. is Ruinous Powers) - fixed ids from the free-id probe of
      * 27-11 (9216..9227 free in both caches), the png in data/art/n108-extra. The green gem of the Achievement Diaries tab.
+     * zz_ad_bg (SPELER-20261224-39): the Quest List frame, 54 px longer, behind the Achievement Diaries list; 18411 = the first id
+     * after CharacterSummaryTabCacheTool's own sprites (free in the cache on 25-12).
      */
-    val EXTRA_SPRITES = mapOf("qt_ic_diary" to 9220)
+    val EXTRA_SPRITES = mapOf("qt_ic_diary" to 9220, "zz_ad_bg" to 18411)
     val EXTRA_DIR = RspsPaths.data("art/n108-extra")
 
     fun spriteId(name: String): Int {
@@ -535,10 +537,11 @@ object N108InterfaceImportTool {
         const val ROW_STRIDE = 14
         const val ROWS = 12
         const val COUNT = ROW_FIRST + ROWS * ROW_STRIDE
-        const val LIST_X = 4
-        const val LIST_Y = 24
-        const val LIST_W = 160
-        const val LIST_H = 207
+        // SPELER-20261224-39 (owner: the diaries miss "dezelfde vierkante omlijning" of the quest list): inside the Quest List frame.
+        const val LIST_X = 6
+        const val LIST_Y = 26
+        const val LIST_W = 155
+        const val LIST_H = 206
         const val TOP = 8
         const val ROW_H = 28
         const val SEG_W = 35
@@ -559,10 +562,10 @@ object N108InterfaceImportTool {
     fun diaries(fonts: LootKeyInterfaceImportTool.Fonts): List<Comp> {
         val b = Builder(fonts)
         b.add(Comp(0, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
-        b.pageBg(DY.BG)
+        b.g(DY.BG, 0, 0, 0, "zz_ad_bg")
         b.pageTitle(DY.TITLE, "Achievement Diaries")
         b.layer(DY.LIST, DY.LIST_X, DY.LIST_Y, DY.LIST_W, DY.LIST_H, 0)
-        b.scrollbarFor(DY.SCROLLBAR, DY.LIST_X + DY.LIST_W + 2, DY.LIST_Y, DY.LIST_H, 0, DIARIES, DY.LIST)
+        b.scrollbarFor(DY.SCROLLBAR, DY.LIST_X + DY.LIST_W + 1, DY.LIST_Y, DY.LIST_H, 0, DIARIES, DY.LIST)
         val hoverScript = QuestGuideInterfaceImportTool.HOVER_SCRIPT
         for (i in 0 until DY.ROWS) {
             val base = DY.row(i)
