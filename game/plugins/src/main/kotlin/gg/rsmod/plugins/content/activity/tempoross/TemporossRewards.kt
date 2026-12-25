@@ -66,7 +66,7 @@ object TemporossRewards {
     private val FISH_AMOUNTS = listOf(30 to 40, 20 to 30, 10 to 20, 7 to 12, 5 to 10)
     private val FISH_WEIGHTS = listOf(900, 810, 720, 630, 540)
 
-    fun fishFor(level: Int): List<Loot> = FISH_TIERS.first { level >= it.first }.second.mapIndexed { i, fish -> Loot(fish, FISH_AMOUNTS[i].first, FISH_AMOUNTS[i].second, FISH_WEIGHTS[i]) }
+    fun fishFor(level: Int): List<Loot> = (FISH_TIERS.firstOrNull { level >= it.first } ?: FISH_TIERS.last()).second.mapIndexed { i, fish -> Loot(fish, FISH_AMOUNTS[i].first, FISH_AMOUNTS[i].second, FISH_WEIGHTS[i]) }
 
     /** Rolled before the main table, each on its own; a second barrel or tackle box is 25 soaked pages. */
     class Unique(val item: Int, val chance: Int, val once: Boolean = false)

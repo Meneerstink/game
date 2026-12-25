@@ -144,7 +144,7 @@ class TemporossCove private constructor(val world: World, private val map: Insta
         if (npc.isSpawned()) world.remove(npc)
     }
 
-    fun owns(npc: Npc): Boolean = npcs.any { it === npc }
+    fun npcs(): List<Npc> = npcs.toList()
 
     // ---- people ----
 

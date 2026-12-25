@@ -441,6 +441,7 @@ class TemporossStations(private val fight: TemporossFight) {
 
         /** One job at a time: any other click or step breaks it off. */
         internal fun act(player: Player, work: suspend QueueTask.() -> Unit) {
+            player.interruptQueues()
             player.queue {
                 work()
                 player.resetAnimation()

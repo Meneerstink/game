@@ -184,6 +184,47 @@ class TemporossTests {
         assertNull(player.attr[Tempoross.INSIDE])
     }
 
+    /** The fight and the player's own work, tick by tick. */
+    private fun run(fight: TemporossFight, player: Client, ticks: Int, until: () -> Boolean = { false }) {
+        repeat(ticks) {
+            if (until()) return
+            fight.tick()
+            player.queues.cycle()
+        }
+    }
+
+    @Test
+    fun `catch, cook, load, and the pool from the player's side`() {
+        val (cove, players) = cove()
+        val player = players.single()
+        val fight = cove.fight
+        val stations = fight.stations
+        fight.surface()
+        player.inventory.add(Items.HARPOON)
+        fun npc(osrs: Int) = cove.npcs().first { it.id == BossIds.npc(osrs) }
+        // Only his own work runs here: a wave would take fish.
+        repeat(5) { stations.fish(player, npc(TemporossStations.SPOT_NORTH)); repeat(12) { player.queues.cycle() } }
+        val raw = player.inventory.getItemCount(Tempoross.RAW)
+        assertTrue(raw in 8..20, "$raw fish")
+        assertEquals(raw * 5, cove.sailors.getValue(player).points)
+        val shrine = gg.rsmod.game.model.entity.DynamicObject(BossIds.loc(TemporossStations.SHRINE)!!, 10, 0, player.tile)
+        stations.cook(player, shrine)
+        repeat(raw * 3 + 2) { player.queues.cycle() }
+        assertEquals(raw, player.inventory.getItemCount(Tempoross.COOKED))
+        assertEquals(raw * 15, cove.sailors.getValue(player).points)
+        val energy = fight.energy
+        stations.load(player, npc(10577))
+        run(fight, player, 70) { !player.inventory.contains(Tempoross.COOKED) }
+        run(fight, player, 5)
+        assertTrue(fight.energy <= energy - raw * 100, "$energy -> ${fight.energy} for $raw fish")
+        fight.damageEnergy(fight.energy)
+        run(fight, player, 12)
+        stations.fishPool(player, npc(TemporossStations.POOL_INACTIVE))
+        run(fight, player, 9)
+        assertTrue(fight.maxEssence - fight.essence in 160..240, "${fight.maxEssence - fight.essence}")
+        cove.close()
+    }
+
     @Test
     fun `under water the energy comes back, and the fourth time the storm wins`() {
         val (cove, _) = cove()
