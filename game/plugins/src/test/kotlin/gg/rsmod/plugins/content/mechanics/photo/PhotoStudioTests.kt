@@ -51,7 +51,7 @@ class PhotoStudioTests {
     @Test
     fun `FOTOSTUDIO-DMM-DRUKTE every tier has cheap mid and high gear and 22 names`() {
         assertEquals(22, PhotoStudio.MAX_ACTORS)
-        assertEquals(PhotoStudio.MAX_ACTORS, PhotoCrowd.NAMES.distinct().size)
+        assertTrue(PhotoCrowd.NAMES.distinct().size >= PhotoStudio.MAX_ACTORS && PhotoCrowd.NAMES.all { PhotoStudio.cleanName(it) == it })
         PhotoCrowd.Tier.values().forEach { tier ->
             PhotoCrowd.Budget.values().forEach { budget -> assertTrue(PhotoCrowd.KITS.getValue(tier).getValue(budget).isNotEmpty(), "$tier $budget") }
         }
@@ -226,16 +226,62 @@ class PhotoStudioTests {
         assertEquals(8, PhotoSkills.Spot(origin, 2, 2, listOf(867)).sides().distinct().size)
     }
 
+    /** FOTO-SCENES2-2512: the scene file is checked as it goes live: every action, prayer, spell, animation and person in it exists. */
     @Test
-    fun `FOTO-SCENES-2512 every ready-made scene can start`() {
-        assertEquals(PhotoScenes.ALL.size, PhotoScenes.ALL.map { it.key }.distinct().size)
-        PhotoScenes.ALL.forEach { scene ->
-            assertTrue(scene.bots in 1..PhotoStudio.MAX_ACTORS, scene.key)
-            assertTrue(scene.tier == "mix" || PhotoCrowd.tier(scene.tier) != null, scene.key)
-            if (scene.action == PhotoScenes.Action.SKILL) assertTrue(scene.skill != null, scene.key)
-            if (scene.action == PhotoScenes.Action.EMOTE) assertTrue(PhotoStudio.emoteOf(scene.emote) != null, scene.key)
-            assertSame(scene, PhotoScenes.scene(scene.key))
+    fun `every ready-made scene can start`() {
+        val book = PhotoScenes.book(java.io.File("../../data/cfg/photo-scenes.txt"))
+        assertTrue(book.scenes.size >= 30, "${book.scenes.size} scenes")
+        assertEquals(book.scenes.size, book.scenes.map { it.key }.distinct().size)
+        book.scenes.forEach { scene ->
+            val key = scene.key
+            assertTrue(key.matches(Regex("[a-z0-9]+")), key)
+            assertTrue(scene.at != null || PhotoBosses.ALL.any { it.key == scene.boss }, "$key: a place")
+            assertTrue(scene.cast.size in 1..PhotoStudio.MAX_ACTORS && scene.label.isNotBlank() && scene.text.isNotBlank(), key)
+            assertTrue(scene.talk.isNotEmpty(), "$key: somebody talks")
+            scene.talk.forEach { line ->
+                assertTrue(line.bot in 0..scene.cast.size, "$key: line of bot ${line.bot}")
+                if (line.bot > 0) assertEquals(line.text, PhotoDirector.clean(line.text), key)
+            }
+            scene.cast.forEachIndexed { i, part ->
+                val who = "$key bot ${i + 1}"
+                assertTrue(maxOf(Math.abs(part.dx - scene.me.first), Math.abs(part.dz - scene.me.second)) <= 14, "$who is too far from the director")
+                part["kit"]?.split(':')?.let { kit ->
+                    assertTrue(kit[0] == "none" || PhotoCrowd.tier(kit[0]) != null, "$who tier ${kit[0]}")
+                    kit.getOrNull(1)?.let { assertTrue(PhotoCrowd.budget(it) != null, "$who budget $it") }
+                }
+                part["spell"]?.let { name -> assertTrue(PhotoStudio.SPELLS.any { it.name == name }, "$who spell $name") }
+                part["name"]?.let { assertEquals(it, PhotoStudio.cleanName(it), who) }
+                part["wear"]?.split(',')?.map { it.trim() }?.filter { it.startsWith("@") }?.forEach { assertTrue(it.drop(1) in book.outfits, "$who outfit $it") }
+                val order = part["do"]?.split(' ') ?: return@forEachIndexed
+                when (order[0]) {
+                    "fight" -> if (order[1].startsWith("#")) assertTrue(order[1].drop(1).toInt() in 1..scene.cast.size && order[1] != "#${i + 1}", who)
+                    "skill" -> assertTrue(PhotoSkills.skill(order[1]) != null, "$who skill ${order[1]}")
+                    "emote" -> assertTrue(PhotoStudio.emoteOf(order[1]) != null, "$who emote ${order[1]}")
+                    "act" -> assertTrue(order[1] in PhotoDirector.ACTS, "$who act ${order[1]}")
+                    "anim" -> assertTrue(order[1].toInt() > 0, who)
+                    "walk" -> assertTrue(order.getOrNull(1)?.toIntOrNull() != 0, who)
+                    else -> kotlin.test.fail("$who: unknown do ${order[0]}")
+                }
+            }
         }
-        assertNull(PhotoScenes.scene("nope"))
+        assertNull(book.scenes.firstOrNull { it.key == "nope" })
+    }
+
+    @Test
+    fun `his own lines are read one by one and get time to be read`() {
+        val lines = PhotoDirector.lines(listOf("2 Anyone selling a whip?", "1: no", "nonsense", "3", "99 too many", "3 <col=ff0000>red|"))
+        assertEquals(listOf(2, 1, 3), lines.map { it.bot })
+        assertEquals(listOf("Anyone selling a whip?", "no", "col=ff0000red"), lines.map { it.text })
+        assertTrue(lines.zipWithNext().all { (a, b) -> b.second - a.second >= 2.4 })
+    }
+
+    @Test
+    fun `a forced drop tells everybody but gives nothing`() {
+        val winner = client().also { every { it.username } returns "Hollow Pike" }
+        val lines = PhotoDirector.dropMessages(client(), listOf(winner), "Elysian spirit shield", 1, lootShare = true, random = kotlin.random.Random(1))
+        assertTrue(lines.all { it.bot == 0 }, "nobody else is there to cheer")
+        assertTrue(lines[0].text.contains("Hollow Pike received a drop: Elysian spirit shield"))
+        assertTrue(lines.any { it.text.contains("received: 1 Elysian spirit shield") })
+        verify(exactly = 0) { winner.inventory }
     }
 }
