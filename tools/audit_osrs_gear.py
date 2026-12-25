@@ -54,6 +54,14 @@ HISTORICAL_VARIANTS = {
     **dict.fromkeys((1215, 1231, 5680, 5698),
                     "GEAR-TRACE-COMPLEET block 5, Puncture: systems-20261216-081428."),
 }
+BARROWS_FAMILIES = {
+    "Ahrim": "Blighted Aura in AhrimBlightedAuraTests; Amulet of the damned enables Ancient autocast and boosts spell damage.",
+    "Dharok": "Dharok's damage scaling was measured at 9/99 HP in barrows_dharok.py; the amulet adds an occasional recoil.",
+    "Guthan": "GuthanLifestealTests and barrows_guthan.py cover healing; the amulet raises the healing cap.",
+    "Karil": "KarilAgilityDrainTests covers the agility drain; the amulet can add a half-damage hit.",
+    "Torag": "ToragEnergyDrainTests covers the run-energy drain; the amulet raises defence as HP falls.",
+    "Verac": "MeleeCombatStrategy uses the one-in-four Defiler proc and the PvM damage bonus; the amulet adds prayer.",
+}
 SKIPPED = (
     "ivandis flail", "rod of ivandis", "purging staff", "ava's alerter",
     "saradomin bow", "guthix bow", "zamorak bow", "dragon staff", "penguin staff", "bat staff", "wolf staff", "cat staff",
@@ -119,13 +127,19 @@ def family(name):
         return "Staff of balance", "runtime scenario"
     if normalized in ("dorgeshuun crossbow", "bone dagger", "bone dagger (p)", "bone dagger (p+)", "bone dagger (p++)"):
         return "Bone weapons", "changed special"
+    if normalized.startswith("amulet of the damned"):
+        return "Amulet of the damned", "see earlier family evidence"
+    if normalized.startswith(("blood moon ", "dual macuahuitl")):
+        return "Blood moon", "see earlier per-item evidence"
+    if normalized.startswith("blue moon "):
+        return "Blue moon", "see earlier per-item evidence"
     if base in ("dragon halberd", "crystal halberd", "dragon scimitar", "dragon mace", "zaryte crossbow"):
         return name[:len(base)], "changed special"
     if base in ("dragon spear", "zamorakian spear", "zamorakian hasta"):
         return name[:len(base)], "partial Shove review"
     for label in SET_PREFIXES:
         if normalized.startswith((normalize(label) + "'s ", normalize(label) + " ")):
-            return label, "open"
+            return label, "see earlier family evidence" if label in BARROWS_FAMILIES else "open"
     return re.sub(r"(?:\s+(?:\([^()]+\)|[0-9]+))+$", "", name), "open"
 
 
@@ -230,6 +244,18 @@ def effect_review(item_id, osrs_id, label):
     if label in ("Void knight", "Elite void"):
         return ("GEAR-TRACE-COMPLEET block 5 tested five ranged Void combinations in "
                 "systems-20261216-081508. See OsrsCombatExactnessTests for the formula tests.")
+    if label in BARROWS_FAMILIES:
+        return f"BOSSES-BARROWS-GWD/10 (player gear and brothers). {BARROWS_FAMILIES[label]}"
+    if label == "Amulet of the damned":
+        return ("BOSSES-BARROWS-GWD/10 references AmuletOfTheDamned.kt:39-80 for the six player-set "
+                "effects. Individual PvP/PvM integration remains open.")
+    if label == "Blood moon":
+        return ("MoonSets.kt:24-28,63-66,109-121 and OsrsMoonsImportTests cover equipment, "
+                "Bloodrager and the Blood Infusion wiring; PvP/PvM integration remains open.")
+    if label == "Blue moon":
+        return ("MoonSets.kt:29-31,67-70 and OsrsMoonsImportTests cover equipment and "
+                "Frostweaver/Break Shackles wiring; BLUE-MOON-SPEC-GELUID covers audio. "
+                "PvP/PvM integration remains open.")
     if label == "Crystal" and osrs_id in (23971, 23975, 23979):
         return ("Crystal helm, legs and body add per-piece ranged accuracy and damage with crystal bows. "
                 "Local CrystalEquipment.kt:95-122 and CrystalEquipmentTests.kt:15-28 match the DPS donor "
