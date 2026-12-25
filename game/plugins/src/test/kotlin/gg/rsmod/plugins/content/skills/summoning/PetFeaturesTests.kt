@@ -102,6 +102,6 @@ class PetFeaturesTests {
     fun `every gathering resource here has its pet chance - except what OSRS gives no roll`() {
         assertEquals(RockType.values().toSet() - RockType.ESSENCE, SkillingPets.MINING.keys)
         assertEquals(TreeType.values().toSet() - TreeType.IVY, SkillingPets.WOODCUTTING.keys)
-        assertEquals(Fish.values().toSet() - Fish.FROG_SPAWN, SkillingPets.FISHING.keys)
+        assertEquals(Fish.values().toSet() - Fish.FROG_SPAWN - Fish.SWAMP_WEED, SkillingPets.FISHING.keys)
     }
 }
