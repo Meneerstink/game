@@ -2,6 +2,7 @@ package gg.rsmod.game.model.combat
 
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.entity.Pawn
+import java.lang.ref.WeakReference
 import java.util.*
 
 /**
@@ -20,6 +21,9 @@ class DamageMap(
     private val currentCycle: () -> Int = { 0 },
 ) {
     private val map = WeakHashMap<Pawn, DamageStack>(0)
+    private var lastDamager: WeakReference<Pawn>? = null
+
+    fun lastDamager(): Pawn? = lastDamager?.get()
 
     operator fun get(pawn: Pawn): DamageStack? = map[pawn]
 
@@ -29,6 +33,7 @@ class DamageMap(
     ) {
         val total = (map[pawn]?.totalDamage ?: 0) + damage
         map[pawn] = DamageStack(total, currentCycle(), System.currentTimeMillis())
+        if (damage > 0) lastDamager = WeakReference(pawn)
     }
 
     /**
@@ -99,6 +104,7 @@ class DamageMap(
 
     fun reset() {
         map.clear()
+        lastDamager = null
     }
 
     /**
