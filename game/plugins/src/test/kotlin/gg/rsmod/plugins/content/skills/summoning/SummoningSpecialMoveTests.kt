@@ -59,6 +59,7 @@ class SummoningSpecialMoveTests {
             fun target(npcId: Int): Npc = mockk<Npc>(relaxed = true).also {
                 every { it.id } returns npcId
                 every { it.lock } returns gg.rsmod.game.model.LockState.NONE  // COMBATENGAGE-FLAKY: canEngage asks target.lock.canBeAttacked() since 22-11 (bbe327fa3); a relaxed mock lock is not NONE
+                every { it.attr } returns AttributeMap() // a relaxed mock answers every attribute: PhotoStudio took it for a photo monster
                 every { it.owner } returns null
                 every { it.world } returns world
                 every { it.tile } returns player.tile.transform(1, 0)
@@ -85,6 +86,7 @@ class SummoningSpecialMoveTests {
         val player = newPlayer(SummoningPouchData.STEEL_TITAN.npc)
         val familiar = Familiar.current(player)!!
         val target = mockk<Npc>(relaxed = true)
+        every { target.attr } returns AttributeMap() // as in the Howl test above
         every { target.isAlive() } returns true
         every { target.tile } returns player.tile
         // Stub on the world mock itself: a chained `every { player.world.x() }` makes MockK re-bind
@@ -295,6 +297,7 @@ class SummoningSpecialMoveTests {
         every { npc.world } returns world
         val npcAttributes = AttributeMap()
         every { npc.attr } returns npcAttributes
+        every { npc.owner } returns player // PhotoStudio.isPhotoFamiliar asks whose familiar it is
         every { npc.index } returns 0
         player.attr[FAMILIAR_ATTR] = WeakReference(npc)
         return player

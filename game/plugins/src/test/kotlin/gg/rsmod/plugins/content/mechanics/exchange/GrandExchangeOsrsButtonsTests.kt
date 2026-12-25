@@ -31,6 +31,7 @@ import gg.rsmod.game.service.BackgroundIo
 import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.verify
 import org.junit.AfterClass
 import org.junit.BeforeClass
@@ -86,8 +87,13 @@ class GrandExchangeOsrsButtonsTests {
 
     private fun messages() = sent.filterIsInstance<MessageGameMessage>().map { it.message }
 
-    private fun newService(file: File = File(Files.createTempDirectory("ge").toFile(), "offers.json")): GrandExchangeService {
-        val service = GrandExchangeService(file)
+    /** [playersOnly]: the house deals in nothing, so two player offers meet (owner 25-12: the best price wins, and the house has the better one for bones). */
+    private fun newService(
+        file: File = File(Files.createTempDirectory("ge").toFile(), "offers.json"),
+        playersOnly: Boolean = false,
+    ): GrandExchangeService {
+        val service = if (playersOnly) spyk(GrandExchangeService(file)) else GrandExchangeService(file)
+        if (playersOnly) every { service.houseQuote(any()) } returns null
         val world = mockk<World>(relaxed = true)
         every { world.definitions } returns DEFINITIONS
         // init() reads the buy-limit table; the tests run from game/plugins, so the path is given (as the other GE
@@ -273,7 +279,7 @@ class GrandExchangeOsrsButtonsTests {
 
     @Test
     fun `collect to inventory gives notes for a stack and coins, collect to bank gives the items`() {
-        val service = newService()
+        val service = newService(playersOnly = true)
         val seller = newPlayer(service, "seller")
         val buyer = newPlayer(service, "buyer")
         // A player trade: 10 Dragon bones bought at 12,000 offered for 12,500 each - the buyer gets items + change.
@@ -373,7 +379,7 @@ class GrandExchangeOsrsButtonsTests {
 
     @Test
     fun `history keeps the newest 20 trades with the fee a sale paid`() {
-        val service = newService()
+        val service = newService(playersOnly = true)
         repeat(25) { i ->
             service.submit("seller", OfferType.SELL, DRAGON_BONES, 12_000 + i, 1, 0)
             service.submit("buyer", OfferType.BUY, DRAGON_BONES, 12_000 + i, 1, 0)
@@ -411,7 +417,7 @@ class GrandExchangeOsrsButtonsTests {
 
     @Test
     fun `history opens with OSRS title, row ops for filled rows and no ops for empty rows`() {
-        val service = newService()
+        val service = newService(playersOnly = true)
         service.submit("seller", OfferType.SELL, DRAGON_BONES, 12_000, 1, 0)
         service.submit("buyer", OfferType.BUY, DRAGON_BONES, 12_000, 1, 0)
         val offer = service.offerInSlot("buyer", 0)!!
@@ -432,7 +438,7 @@ class GrandExchangeOsrsButtonsTests {
 
     @Test
     fun `the 20-row history shows every kept trade, gives every filled row its ops and scrolls`() {
-        val service = newService()
+        val service = newService(playersOnly = true)
         val trades = 13
         repeat(trades) { i ->
             service.submit("seller", OfferType.SELL, DRAGON_BONES, 12_000 + i, 1, 0)
