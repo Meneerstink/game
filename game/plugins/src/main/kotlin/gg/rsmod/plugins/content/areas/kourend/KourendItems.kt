@@ -6,6 +6,21 @@ fun kourendData(path: String): java.io.File =
     java.io.File("./data/cfg/$path").takeIf { it.exists() } ?: java.io.File(gg.rsmod.game.RspsPaths.DATA, "cfg/$path")
 
 object KourendItems {
+    /** OSRS-GEBIED-WERKING-2412, item batch 'kourend-skilling': what the lovakite rocks and furnace, redwoods and junipers give. */
+    const val LOVAKITE_ORE = 26361
+    const val LOVAKITE_BAR = 26362
+    const val REDWOOD_LOGS = 26363
+    const val JUNIPER_LOGS = 26365
+
+    /** LIJST-2412-RESTEN, item batch 'kourend-resten'. */
+    const val XERICIAN_FABRIC = 26375 // OSRS 13383
+    const val RAW_BOAR_MEAT = 26377 // 25833
+    const val CURSED_AMULET_OF_MAGIC = 26379 // 29486
+    const val LIZARDKICKER = 26381 // 25826
+    const val XERICIAN_HAT = 26035 // 13385
+    const val XERICIAN_TOP = 26036 // 13387
+    const val XERICIAN_ROBE = 26037 // 13389
+
     const val WYRM_BONES = 26183 // OSRS 22780
     const val DRAKE_BONES = 26185 // 22783
     const val HYDRA_BONES = 26187 // 22786

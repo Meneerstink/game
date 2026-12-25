@@ -42,6 +42,8 @@ enum class SlayerMaster(
     SUMONA(Npcs.SUMONA, "Sumona", 120..180, 85, 35, 12, 60, 180),
     DURADEL(Npcs.DURADEL_8466, "Duradel", 130..200, 100, 50, 15, 75, 225),
     KURADAL(Npcs.KURADAL_9085, "Kuradal", 150..250, 110, 75, 18, 90, 270),
+    /** OSRS Konar quo Maten 8623 on Mount Karuulm: every task has a location ([gg.rsmod.plugins.content.skills.slayer.Konar]). */
+    KONAR(15902, "Konar quo Maten", 120..170, 75, 1, 18, 90, 270),
     SPRIA(Npcs.SPRIA, "Spria", 15..30, 3, 1, 0, 0, 0),
     LAPALOK(Npcs.LAPALOK, "Lapalok", 130..200, 100, 50, 15, 75, 225),
     ;

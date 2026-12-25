@@ -5,6 +5,8 @@ import gg.rsmod.game.RspsPaths
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -67,6 +69,89 @@ object OsrsDecalLiftTool {
     const val WORN_CLEARANCE = 8.0
 
     fun wornRule(clearance: Double = WORN_CLEARANCE) = Rule(MAX_DEPTH * 4, clearance, visibleOnly = false)
+
+    /**
+     * SPELER-20261225-9/-10 (owner 2026-12-25: 'imbued guthix cape deadman heeft emblem afgesneden op de achterkant'). The Deadman
+     * capes' skull is one sheet of large faces over a curved cape: the centre of a face lies well in front ([hiddenMoves] looks only
+     * there) while the cloth comes through its corners, up to 8 fine units deep. [liftSheet] looks at the whole face: every point of
+     * the top layer ends at least [clearance] in front of the cloth under it. The cloth never moves; a sheet that shares a vertex
+     * with the cloth is refused. Usage: `plan-sheet|apply-sheet <ids>`.
+     */
+    fun liftSheet(
+        m: ModelData,
+        clearance: Double = WORN_CLEARANCE,
+    ): Pair<ModelData, Lift>? {
+        val pr = m.facePriority ?: return null
+        val top = pr.maxOrNull() ?: return null
+        val sheet = (0 until m.faceCount).filter { pr[it] == top }
+        val cloth = (0 until m.faceCount).filter { pr[it] < top }
+        fun corners(f: Int) = intArrayOf(m.faceA[f], m.faceB[f], m.faceC[f])
+        val clothVertices = cloth.flatMap { corners(it).toList() }.toSet()
+        if (cloth.isEmpty() || sheet.any { f -> corners(f).any { it in clothVertices } }) return null
+        val normal = normals(m)
+        fun clear(model: ModelData) = sheet.all { clearanceOf(model, it, cloth, normal) >= clearance }
+        if (clear(m)) return null
+        // The whole sheet moves one distance along its mean direction (by area): the picture keeps its exact shape. Pushing each
+        // vertex on its own folded the skull (up to 398 units, plan of 25-12).
+        val mean = DoubleArray(3)
+        sheet.forEach { f -> normal[f]?.let { n -> area(m, f).let { w -> for (k in 0..2) mean[k] += n[k] * w } } }
+        val len = sqrt(mean[0] * mean[0] + mean[1] * mean[1] + mean[2] * mean[2])
+        check(len > 0) { "the sheet has no direction" }
+        val vertices = sheet.flatMap { corners(it).toList() }.toSet()
+        for (d in 1..SHEET_MAX_MOVE) {
+            val out = copy(m, 0)
+            fun step(k: Int) = (mean[k] / len * d).roundToInt()
+            for (v in vertices) {
+                out.vertexX[v] += step(0); out.vertexY[v] += step(1); out.vertexZ[v] += step(2)
+            }
+            if (clear(out)) return out to done(m, out, sheet.size, vertices.size)
+        }
+        error("the sheet does not come free of the cloth within $SHEET_MAX_MOVE units")
+    }
+
+    private fun area(m: ModelData, f: Int): Double {
+        val a = m.faceA[f]; val b = m.faceB[f]; val c = m.faceC[f]
+        val ux = (m.vertexX[b] - m.vertexX[a]).toDouble(); val uy = (m.vertexY[b] - m.vertexY[a]).toDouble(); val uz = (m.vertexZ[b] - m.vertexZ[a]).toDouble()
+        val vx = (m.vertexX[c] - m.vertexX[a]).toDouble(); val vy = (m.vertexY[c] - m.vertexY[a]).toDouble(); val vz = (m.vertexZ[c] - m.vertexZ[a]).toDouble()
+        val x = uy * vz - uz * vy; val y = uz * vx - ux * vz; val z = ux * vy - uy * vx
+        return sqrt(x * x + y * y + z * z)
+    }
+
+    private const val SHEET_MAX_MOVE = 40
+    private const val SHEET_SAMPLES = 12
+
+    /** Cloth facing at least this much the way of the sheet lies under it; the hem and the inside of the cape do not. */
+    private const val SHEET_FACING = 0.7
+
+    /** Cloth further away than this along the normal is another part of the cape (the far side of a fold). */
+    private const val SHEET_REACH = 60.0
+
+    private fun done(m: ModelData, out: ModelData, faces: Int, vertices: Int) =
+        Lift(faces, vertices, (0 until m.vertexCount).maxOf { maxOf(abs(out.vertexX[it] - m.vertexX[it]), abs(out.vertexY[it] - m.vertexY[it]), abs(out.vertexZ[it] - m.vertexZ[it])) })
+
+    /** The smallest distance any point of face [f] lies in front of the [cloth] (negative = inside it); [SHEET_REACH] = no cloth there. */
+    private fun clearanceOf(m: ModelData, f: Int, cloth: List<Int>, normal: Array<DoubleArray?>): Double {
+        val n = normal[f] ?: return SHEET_REACH
+        val x = m.vertexX; val y = m.vertexY; val z = m.vertexZ
+        val a = m.faceA[f]; val b = m.faceB[f]; val c = m.faceC[f]
+        var best = SHEET_REACH
+        for (g in cloth) {
+            val ng = normal[g] ?: continue
+            val facing = n[0] * ng[0] + n[1] * ng[1] + n[2] * ng[2]
+            if (facing < SHEET_FACING) continue
+            for (i in 0..SHEET_SAMPLES) for (j in 0..SHEET_SAMPLES - i) {
+                val u = i.toDouble() / SHEET_SAMPLES; val v = j.toDouble() / SHEET_SAMPLES; val w = 1 - u - v
+                val px = u * x[a] + v * x[b] + w * x[c]
+                val py = u * y[a] + v * y[b] + w * y[c]
+                val pz = u * z[a] + v * z[b] + w * z[c]
+                val ga = m.faceA[g]
+                val d = ((px - x[ga]) * ng[0] + (py - y[ga]) * ng[1] + (pz - z[ga]) * ng[2]) / facing
+                if (abs(d) >= SHEET_REACH || d >= best) continue
+                if (insideTriangle(px - d * n[0], py - d * n[1], pz - d * n[2], x, y, z, ga, m.faceB[g], m.faceC[g], ng)) best = d
+            }
+        }
+        return best
+    }
 
     private fun invisible(
         m: ModelData,
@@ -320,11 +405,14 @@ object OsrsDecalLiftTool {
         n: DoubleArray,
     ): Boolean {
         // Project onto the plane's dominant axes and test the barycentric signs.
+        // One axis is dropped, also when two are equally large (|nx| == |nz| used to give y twice: every point counted as inside).
         val ax = abs(n[0]); val ay = abs(n[1]); val az = abs(n[2])
-        fun u(i: Int) = if (ax >= ay && ax >= az) y[i].toDouble() else x[i].toDouble()
-        fun w(i: Int) = if (az >= ax && az >= ay) y[i].toDouble() else z[i].toDouble()
-        val pu = if (ax >= ay && ax >= az) py else px
-        val pw = if (az >= ax && az >= ay) py else pz
+        val dropX = ax >= ay && ax >= az
+        val dropZ = !dropX && az >= ay
+        fun u(i: Int) = if (dropX) y[i].toDouble() else x[i].toDouble()
+        fun w(i: Int) = if (dropZ) y[i].toDouble() else z[i].toDouble()
+        val pu = if (dropX) py else px
+        val pw = if (dropZ) py else pz
         fun cross(u1: Double, w1: Double, u2: Double, w2: Double, u3: Double, w3: Double) = (u2 - u1) * (w3 - w1) - (w2 - w1) * (u3 - u1)
         val d1 = cross(pu, pw, u(a), w(a), u(b), w(b))
         val d2 = cross(pu, pw, u(b), w(b), u(c), w(c))
@@ -339,9 +427,10 @@ object OsrsDecalLiftTool {
         val mode = args.firstOrNull().orEmpty()
         val apply = mode.startsWith("apply")
         val locs = mode.endsWith("-loc")
-        val worn = mode.endsWith("-worn")
+        val sheet = mode.endsWith("-sheet")
+        val worn = mode.endsWith("-worn") || sheet
         val rule = if (locs) LOC_RULE else if (worn) wornRule() else ITEM_RULE
-        require(!worn || args.size > 1) { "plan-worn|apply-worn needs model ids" }
+        require(!worn || args.size > 1) { "plan-worn|apply-worn|plan-sheet|apply-sheet needs model ids" }
         val only =
             if (locs) {
                 val listed = File(args[1]).readText().split(Regex("[^0-9]+")).mapNotNull { it.toIntOrNull() }
@@ -358,7 +447,7 @@ object OsrsDecalLiftTool {
                 val model = runCatching { Rev667ModelDecoder.decode(current) }.getOrNull() ?: return@forEach
                 // Never write a mesh this codec cannot reproduce byte for byte.
                 if (!Rev667ModelEncoder.encode(model).contentEquals(current)) return@forEach
-                val (lifted, lift) = liftAll(model, rule) ?: return@forEach
+                val (lifted, lift) = (if (sheet) liftSheet(model) else liftAll(model, rule)) ?: return@forEach
                 println("DECAL model $id: ${lift.faces} faces lifted, ${lift.vertices} vertices (${lifted.vertexCount - model.vertexCount} copied), up to ${lift.maxMove} units")
                 mutations += CacheMutation(
                     MODEL_INDEX, id, 0, Rev667ModelEncoder.encode(lifted), "model $id: OSRS detail faces in front",

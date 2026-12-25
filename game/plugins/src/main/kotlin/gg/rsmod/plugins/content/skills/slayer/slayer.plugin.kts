@@ -21,6 +21,8 @@ set_slayer_logic {
                 }
             } else if (gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.matches(player, npc)) {
                 player.handleDecrease(npc)
+            } else if (!Konar.counts(player, npc) && gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable.matches(player.getSlayerAssignment()!!, npc)) {
+                player.message("You need to fight in ${Konar.area(player)!!.place} for this to count towards your Slayer task.") // CUSTOM wording
             }
         }
     }

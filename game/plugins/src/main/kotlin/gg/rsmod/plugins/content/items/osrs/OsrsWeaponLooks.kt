@@ -343,6 +343,24 @@ object OsrsWeaponLooks {
             Look(intArrayOf(381, 380, 382, 381), block = OsrsSeq.OSRS_DEFEND_SPEAR),
             *w.DRAGON_HASTAS, w.SUNLIGHT_SPEAR, w.SUNSPEAR,
         )
+        // Harpoons (OSRS Wiki combat style "Stab Sword": Stab / Lunge stab, Slash, Block stab), the stab sword set.
+        // Local ids: dragon, crystal (+ inactive), infernal (+ uncharged) harpoon.
+        register(
+            Look(intArrayOf(HUMAN_SWORD_STAB, HUMAN_SWORD_STAB, HUMAN_SWORD_SLASH, HUMAN_SWORD_STAB), block = HUMAN_SWORD_DEF),
+            gg.rsmod.plugins.content.areas.kourend.KourendItems.DRAGON_HARPOON,
+            gg.rsmod.plugins.content.skills.fishing.FishingItems.CRYSTAL_HARPOON,
+            gg.rsmod.plugins.content.skills.fishing.FishingItems.CRYSTAL_HARPOON_INACTIVE,
+            gg.rsmod.plugins.content.skills.fishing.FishingItems.INFERNAL_HARPOON,
+            gg.rsmod.plugins.content.skills.fishing.FishingItems.INFERNAL_HARPOON_UNCHARGED,
+        )
+        // Sarachnis cudgel (Wiki combat style "Spiked": Pound / Pummel crush, Spike stab, Block crush): classic mace sequences 401 / 400.
+        register(
+            Look(
+                intArrayOf(OsrsSeq.HUMAN_BLUNT_POUND, OsrsSeq.HUMAN_BLUNT_POUND, OsrsSeq.HUMAN_BLUNT_SPIKE, OsrsSeq.HUMAN_BLUNT_POUND),
+                block = OsrsSeq.OSRS_DEFEND_BLUNT,
+            ),
+            gg.rsmod.plugins.content.areas.kourend.KourendItems.SARACHNIS_CUDGEL,
+        )
         // "Dragon mace" set (granite hammer): crush HUMAN_BLUNT_POUND 401, defend 403 (Blunt: Pound / Pummel / Block, all crush).
         // Glacial temotli (weapon type blunt, no own sequence in any source): the same blunt set.
         register(Look(all(OsrsSeq.HUMAN_BLUNT_POUND), block = OsrsSeq.OSRS_DEFEND_BLUNT), w.GRANITE_HAMMER, w.GLACIAL_TEMOTLI)

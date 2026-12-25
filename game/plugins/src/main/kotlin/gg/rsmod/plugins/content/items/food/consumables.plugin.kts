@@ -63,8 +63,11 @@ fun consume(player: Player, food: Consumable, name: String) {
     player.playSound(if (food.drink) Sfx.DRINK else Sfx.EAT)
     player.filterableMessage(food.message.ifEmpty { ConsumableTable.defaultMessage(food.drink, name) })
     val wasInjured = player.getCurrentLifepoints() < player.skills.getMaxLevel(Skills.CONSTITUTION)
-    val heal = (if (food.healMax > food.healMin) world.random(food.healMin..food.healMax) else food.healMin) / Food.LEDGER_UNITS_PER_HITPOINT
+    // OSRS Wiki, the strange-smelling ugthanki kebab: "usually heal nothing when eaten, but sometimes heals for 9" (no rate given: 1 in 8 here).
+    val smelling = if (food.id == Items.UGTHANKI_KEBAB && world.random(7) == 0) 9 else 0
+    val heal = (if (food.healMax > food.healMin) world.random(food.healMin..food.healMax) else food.healMin) / Food.LEDGER_UNITS_PER_HITPOINT + smelling
     if (heal > 0) player.heal(gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilConsumables.wellFed(player, heal))
+    if (food.id == Items.PURPLE_SWEETS_10476) gg.rsmod.plugins.content.mechanics.run.RunEnergy.renew(player, 10.0) // OSRS Wiki: 1-3 Hitpoints and 10% run energy
     // PROJECT48 S13 Food Master: a saved food stays in its slot.
     if (!food.drink && food.leftover == -1 && gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilConsumables.keepsFood(player)) player.inventory.add(food.id, 1, beginSlot = slot)
     if (!GeDrinks.apply(player, food.id, wasInjured)) effect(player, name)

@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
  * (RspsHudConfig: bool/choice/colour/integer/... (plugin, "key", ...)) must be a server setting or a mirrored key.
  */
 class ClientServerSettingKeysTests {
-    private val client = File("C:/RSPS/2011scape-client/2011scape-client/runescape/src/main/java/RspsHudConfig.java")
+    private val client = File(System.getProperty("rsps.clientSrc", "C:/RSPS/2011scape-client/2011scape-client"), "runescape/src/main/java/RspsHudConfig.java")
 
     @Test
     fun `every setting on a client plugin page is known to the server`() {

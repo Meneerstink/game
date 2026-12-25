@@ -278,6 +278,16 @@ enum class PotionType(
             applyBoost(p, alteredSkills, alterStrategy)
         }
     },
+    /** OSRS Wiki "Lizardkicker": Ranged +4, Strength and Magic down by 2 + 4%. */
+    LIZARDKICKER(
+        alteredSkills = intArrayOf(Skills.RANGED, Skills.STRENGTH, Skills.MAGIC),
+        alterStrategy = arrayOf("lizardkickerBoost", "lizardkickerDrain", "lizardkickerDrain"),
+        message = "You drink the Lizardkicker.",
+    ) {
+        override fun apply(p: Player) {
+            applyBoost(p, alteredSkills, alterStrategy)
+        }
+    },
     WIZARDS_MIND_BOMB(
         alteredSkills = intArrayOf(Skills.CONSTITUTION, Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.MAGIC),
         alterStrategy = arrayOf("r", "mindBombDrain", "mindBombDrain", "mindBombDrain", "r"),
@@ -600,6 +610,8 @@ enum class PotionType(
             "brewDrain" -> boost = -(floor(currentLevel * 10 / 100).toInt() + 2)
             "dwarvenBoost" -> boost = 1
             "dwarvenDrain" -> boost = -2
+            "lizardkickerBoost" -> boost = 4
+            "lizardkickerDrain" -> boost = -(floor(currentLevel * 4 / 100).toInt() + 2)
             "beerHealth" -> boost = 1
             "beerStrength" -> boost = (floor(currentLevel * 0.04)).toInt()
             "beerDrain" -> boost = -(floor(currentLevel * 0.07)).toInt()
@@ -621,7 +633,8 @@ enum class PotionType(
             "brewHealth" -> cap = boostQuantity(currentLevel.toDouble(), boostStrategy)
             "brewDef" -> cap = boostQuantity(currentLevel.toDouble(), boostStrategy)
             // Audit C-01: the drain is always negative now, so a negative cap is always valid.
-            "brewDrain" -> cap = -124
+            "brewDrain", "lizardkickerDrain" -> cap = -124
+            "lizardkickerBoost" -> cap = 4
             // RCV-010 A3: skill potions boost ABOVE the base level (Void `levels.boost(skill, 3)`); cap 0
             // meant "restore to base only", so fishing/agility/hunter/crafting/fletching did nothing at full level.
             "r_skill" -> cap = 3

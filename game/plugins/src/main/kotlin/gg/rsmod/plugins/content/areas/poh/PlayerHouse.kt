@@ -263,6 +263,9 @@ object PlayerHouse {
         RELLEKKA("Rellekka", 15480, Tile(2670, 3631, 0), 30, 10_000),
         BRIMHAVEN("Brimhaven", 15481, Tile(2757, 3178, 0), 40, 15_000),
         YANILLE("Yanille", 15482, Tile(2544, 3096, 0), 50, 25_000, offered = false),
+
+        // Last: the choice is saved by ordinal. The OSRS portal of the Kourend map import (OSRS Wiki "House portal": level 25, 8,750 coins).
+        HOSIDIUS("Hosidius", 69988, Tile(1743, 3517, 0), 25, 8_750),
         ;
 
         companion object {

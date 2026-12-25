@@ -213,7 +213,7 @@ object PohBuildUi {
     private fun iconOf(
         player: Player,
         piece: PohBuild.Piece,
-    ): Int = PohFurniture.PIECE_IDS[piece.obj]?.flatpack?.takeIf { it >= 0 } ?: itemNamed(player, piece.name)
+    ): Int = piece.icon.takeIf { it >= 0 } ?: PohFurniture.PIECE_IDS[piece.obj]?.flatpack?.takeIf { it >= 0 } ?: itemNamed(player, piece.name)
 
     /** The Furniture Creation Menu with [pieces] (at most [Furniture.ENTRIES]): the picked piece, or null when closed. */
     suspend fun choosePiece(

@@ -114,6 +114,40 @@ class OsrsDecalLiftCacheTests {
     }
 
     @Test
+    fun `a sheet over a bump in the cloth comes free over its whole face and the cloth stays`() {
+        // The cloth is a ridge (6 high) under one large emblem face whose centre is in front but whose edge runs through the ridge.
+        val m = ModelData(9, 4, 0)
+        intArrayOf(0, 0, 10, 10, 40, 40, 2, 38, 2).copyInto(m.vertexX)
+        intArrayOf(0, 40, 0, 40, 0, 40, 4, 4, 36).copyInto(m.vertexY)
+        intArrayOf(0, 0, 6, 6, 0, 0, 2, 2, 2).copyInto(m.vertexZ)
+        intArrayOf(0, 1, 2, 3).copyInto(m.faceA); intArrayOf(2, 2, 4, 4).copyInto(m.faceB); intArrayOf(1, 3, 3, 5).copyInto(m.faceC)
+        val withEmblem = ModelData(9, 5, 0)
+        m.vertexX.copyInto(withEmblem.vertexX); m.vertexY.copyInto(withEmblem.vertexY); m.vertexZ.copyInto(withEmblem.vertexZ)
+        m.faceA.copyInto(withEmblem.faceA); m.faceB.copyInto(withEmblem.faceB); m.faceC.copyInto(withEmblem.faceC)
+        withEmblem.faceA[4] = 6; withEmblem.faceB[4] = 7; withEmblem.faceC[4] = 8
+        withEmblem.facePriority = byteArrayOf(5, 5, 5, 5, 6)
+        val (out, lift) = assertNotNull(OsrsDecalLiftTool.liftSheet(withEmblem))
+        assertEquals(1, lift.faces)
+        assertEquals((0..5).map { m.vertexZ[it] }, (0..5).map { out.vertexZ[it] }, "the cloth never moves")
+        assertTrue((6..8).all { out.vertexZ[it] >= 13 }, "clear of the ridge: ${(6..8).map { out.vertexZ[it] }}")
+        assertNull(OsrsDecalLiftTool.liftSheet(out), "a second run finds nothing")
+    }
+
+    /** SPELER-20261225-9/-10: the worn Deadman imbued capes (Guthix, Zamorak, Saradomin, ancient share them): male, female. */
+    @Test
+    fun `the skull of the worn Deadman imbued capes is nowhere inside the cape in both caches`() {
+        for (cache in OsrsItemImportTool.TARGETS.filter { File(it).isDirectory }) {
+            val library = CacheLibrary(cache)
+            try {
+                val cut = listOf(66789, 66790).filter { OsrsDecalLiftTool.liftSheet(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it"))) != null }
+                assertTrue(cut.isEmpty(), "$cache: the cape comes through the skull of $cut - run OsrsDecalLiftTool apply-sheet")
+            } finally {
+                library.close()
+            }
+        }
+    }
+
+    @Test
     fun `the worn imbued god capes keep their emblem well in front of the cloth in both caches`() {
         for (cache in OsrsItemImportTool.TARGETS.filter { File(it).isDirectory }) {
             val library = CacheLibrary(cache)

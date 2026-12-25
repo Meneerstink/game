@@ -42,6 +42,7 @@ enum class StallTarget(
             mapOf(
                 Objs.BAKERS_STALL to Objs.MARKET_STALL_34381,
                 68210 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
+                67785 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
                 Objs.BAKERY_STALL to Objs.MARKET_STALL_6984,
             ),
         level = 5,

@@ -78,6 +78,14 @@ enum class SmeltingData(
         levelRequired = 70,
         experience = 37.5,
     ),
+    // OSRS Wiki "Lovakite bar" 25-12-2026: only the lovakite furnace and Superheat Item make it ([Smelting.bars] leaves it out).
+    LOVAKITE(
+        product = gg.rsmod.plugins.content.areas.kourend.KourendItems.LOVAKITE_BAR,
+        primaryOre = gg.rsmod.plugins.content.areas.kourend.KourendItems.LOVAKITE_ORE,
+        secondaryCount = 2,
+        levelRequired = 45,
+        experience = 20.0,
+    ),
     RUNE(
         product = Items.RUNE_BAR,
         primaryOre = Items.RUNITE_ORE,

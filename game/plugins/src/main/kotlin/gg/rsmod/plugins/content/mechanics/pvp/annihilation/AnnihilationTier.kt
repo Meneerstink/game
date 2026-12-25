@@ -42,7 +42,7 @@ enum class AnnihilationTier(
     TIER_111_PLUS(111..gg.rsmod.plugins.content.mechanics.pvp.AreaState.MAX_COMBAT_LEVEL, 15.0, 10.0, 4.0),
     ;
 
-    /** "3-50" ... "111-138" (Character Summary / drop viewer text; the same labels as the bracket HUD). */
+    /** "3-50" ... "111-126" (Character Summary / drop viewer text; the same labels as the bracket HUD). */
     val label: String get() = if (levels.last == Int.MAX_VALUE) "${levels.first}+" else "${levels.first}-${levels.last}"
 
     companion object {

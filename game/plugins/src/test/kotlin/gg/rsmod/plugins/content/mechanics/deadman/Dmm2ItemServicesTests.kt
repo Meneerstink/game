@@ -130,12 +130,12 @@ class Dmm2ItemServicesTests {
         assertEquals(DeadmanTrinkets.Result.OK, DeadmanTrinkets.vengeance(f.player))
         assertEquals(DeadmanTrinkets.Result.COOLDOWN, DeadmanTrinkets.vengeance(f.player)); assertEquals(1L, f.count(id(ItemId.VENGEANCE)))
     }
-    @Test fun `khopesh uses snapshot tile and four pvp bolt times`() {
+    @Test fun `khopesh uses snapshot tile and two pvp bolts - half of OSRS`() {
         val tile = gg.rsmod.game.model.Tile(3200, 3200)
         assertTrue(ThunderKhopesh.withinBolt(tile, tile.transform(1, 1)))
         assertFalse(ThunderKhopesh.withinBolt(tile, tile.transform(2, 0)))
         assertFalse(ThunderKhopesh.withinBolt(tile, gg.rsmod.game.model.Tile(3200, 3200, 1)))
-        assertEquals(listOf(7, 9, 11, 13), ThunderKhopesh.PVP_BOLT_TICKS)
+        assertEquals(listOf(7, 9), ThunderKhopesh.PVP_BOLT_TICKS)
     }
     @Test fun `undead has a persistent shared summon cooldown and never displaces the familiar`() {
         val actor = io.mockk.mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)

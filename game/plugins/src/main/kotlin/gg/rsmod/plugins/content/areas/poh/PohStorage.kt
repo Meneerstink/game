@@ -48,6 +48,8 @@ object PohStorage {
                 10643, 10644, 10645, 10646, 10647, 10648, 10649, 10650, 10651, 10652, 10653, 10654,
                 10655, 10656, 10657, 10658, 10659, 10660, 10661, 10662, 10663, 10664, 12169, 12170,
                 12171, 12524,
+                // OSRS Wiki {{Costume storage|cape rack}}: the three imbued god capes and their Deadman looks (REWARD-STORE-2512).
+                22389, 22390, 22391, 24984, 24985, 24986,
             ),
         ),
         ARMOUR_CASE(

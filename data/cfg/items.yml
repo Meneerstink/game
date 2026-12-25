@@ -17133,8 +17133,8 @@
     attack_crush: 3
     attack_magic: 0
     attack_ranged: 0
-    defence_stab: 1
-    defence_slash: 0
+    defence_stab: 0
+    defence_slash: 1
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -17211,8 +17211,8 @@
     attack_crush: 6
     attack_magic: 0
     attack_ranged: 0
-    defence_stab: 1
-    defence_slash: 0
+    defence_stab: 0
+    defence_slash: 1
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -180928,8 +180928,8 @@
     attack_crush: 3
     attack_magic: 0
     attack_ranged: 0
-    defence_stab: 1
-    defence_slash: 0
+    defence_stab: 0
+    defence_slash: 1
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -303393,7 +303393,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 1
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -319655,4 +319655,157 @@
   examine: "Fish flakes infused with spirit energy that help attract extra fish while you're fishing."
   tradeable: false
   weight: 0.0
+  equipment: null
+- id: 26361
+  name: "Lovakite ore"
+  examine: "This needs refining."
+  tradeable: false
+  weight: 1.814
+  equipment: null
+- id: 26362
+  name: "Lovakite bar"
+  examine: "This metal is a popular material for military equipment in Great Kourend."
+  tradeable: false
+  weight: 1.36
+  equipment: null
+- id: 26363
+  name: "Redwood logs"
+  examine: "Logs cut from a redwood tree."
+  tradeable: true
+  weight: 2.0
+  equipment: null
+- id: 26364
+  name: "Redwood logs"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26365
+  name: "Juniper logs"
+  examine: "The strange wood of a mature juniper tree."
+  tradeable: false
+  weight: 1.3
+  equipment: null
+- id: 26372
+  name: "Brimstone key"
+  examine: "Unlocks Konar's chest found atop Mount Karuulm."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26373
+  name: "Broken dragon hasta"
+  examine: "The item to make into a hasta."
+  tradeable: true
+  weight: 0.01
+  equipment: null
+- id: 26374
+  name: "Broken dragon hasta"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26375
+  name: "Xerician fabric"
+  examine: "An old scrap of cloth, containing remnants of Xeric's forgotten magicks."
+  tradeable: true
+  weight: 0.06
+  equipment: null
+- id: 26376
+  name: "Xerician fabric"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26377
+  name: "Raw boar meat"
+  examine: "I need to cook this first."
+  tradeable: true
+  weight: 0.425
+  equipment: null
+- id: 26378
+  name: "Raw boar meat"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26379
+  name: "Cursed amulet of magic"
+  examine: "An cursed amulet of magic."
+  tradeable: true
+  weight: 0.01
+  equipment:
+    equip_slot: 2
+    equip_type: -1
+    appearance_id: 7370
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: -3
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: -80.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26380
+  name: "Cursed amulet of magic"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26381
+  name: "Lizardkicker"
+  examine: "A viscous bright-green ale. Smells like a herpetarium."
+  tradeable: true
+  weight: 0.55
+  equipment: null
+- id: 26382
+  name: "Lizardkicker"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26384
+  name: "Coal bag"
+  examine: "You can carry coal in here."
+  tradeable: false
+  weight: 10.0
+  equipment: null
+- id: 26385
+  name: "Open coal bag"
+  examine: "You can carry coal in here."
+  tradeable: false
+  weight: 10.0
+  equipment: null
+- id: 26386
+  name: "Gem bag"
+  examine: "You can carry uncut gems in here."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26387
+  name: "Open gem bag"
+  examine: "You can carry uncut gems in here."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26388
+  name: "Bonecrusher"
+  examine: "Crushes bones."
+  tradeable: false
+  weight: 0.025
   equipment: null

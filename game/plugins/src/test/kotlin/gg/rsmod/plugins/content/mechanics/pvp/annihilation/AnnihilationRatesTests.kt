@@ -87,11 +87,11 @@ class AnnihilationRatesTests {
     // ------------------------------------------------------------------------------------------------------------- N92 XP
 
     @Test
-    fun `N92 owner case - combat 138 with every skill 99 gains combat XP at 15x and skilling XP at 10x`() {
+    fun `N92 owner case - combat 126 with every skill 99 gains combat XP at 15x and skilling XP at 10x`() {
         val owner = player("n92owner", OWNER_TILE)
         for (skill in 0 until SKILL_COUNT) owner.skills.setBaseXp(skill, OWNER_XP)
         owner.calculateAndSetCombatLevel()
-        assertEquals(138, owner.combatLevel)
+        assertEquals(126, owner.combatLevel)
 
         val attack = gain(owner, Skills.ATTACK, 4.0) // one 1-damage melee hit: 4 raw Attack XP
         val hitpoints = gain(owner, Skills.CONSTITUTION, 1.33)
@@ -102,14 +102,14 @@ class AnnihilationRatesTests {
         val prayer = gain(owner, Skills.PRAYER, 10.0)
         val summoning = gain(owner, Skills.SUMMONING, 10.0) // one pouch-sized gain
         assertEquals("Prayer counts as combat: 10 raw x 15", 150.0, prayer, 1e-6)
-        assertEquals("Summoning is NOT combat for XP (owner 2026-10-18, VRAGEN 33 = B): 10 raw x 10 at combat 138, not x15", 100.0, summoning, 1e-6)
+        assertEquals("Summoning is NOT combat for XP (owner 2026-10-18, VRAGEN 33 = B): 10 raw x 10 at combat 126, not x15", 100.0, summoning, 1e-6)
         assertEquals("xpMultiplier(Summoning) tells the real gain", 10.0, owner.xpMultiplier(Skills.SUMMONING), 1e-9)
     }
 
     @Test
     fun `N92 class - every skill gains exactly its bracket rate in every bracket and xpMultiplier tells the real gain`() {
         val failures = mutableListOf<String>()
-        for (target in listOf(3, 50, 51, 70, 71, 90, 91, 110, 111, 126, 138)) {
+        for (target in listOf(3, 50, 51, 70, 71, 90, 91, 110, 111, 126)) {
             val p = player("n92c$target", OWNER_TILE)
             setCombat(p, target)
             val tier = WIKI.single { target in it.levels }
@@ -302,7 +302,7 @@ class AnnihilationRatesTests {
     @Test
     fun `N92 rate command - the real rate command prints the rate the player really gains, every skill by name and by number in every bracket`() {
         val failures = mutableListOf<String>()
-        for (target in listOf(3, 50, 51, 70, 71, 90, 91, 110, 111, 126, 138)) {
+        for (target in listOf(3, 50, 51, 70, 71, 90, 91, 110, 111, 126)) {
             val p = player("n92r$target", OWNER_TILE)
             setCombat(p, target)
             val tier = WIKI.single { target in it.levels }
@@ -334,11 +334,11 @@ class AnnihilationRatesTests {
         val owner = player("n92rowner", OWNER_TILE)
         for (skill in 0 until SKILL_COUNT) owner.skills.setBaseXp(skill, OWNER_XP)
         owner.calculateAndSetCombatLevel()
-        assertEquals(138, owner.combatLevel)
+        assertEquals(126, owner.combatLevel)
         // Keurmeester round 3, VPS teamtest1 (combat 138, console, key `): 'rate attack' showed 5.04x, 'rate summoning' 5.04x.
         assertEquals("rate attack at 138", "Your experience rate for attack is 15x", rate(owner, "attack").single())
         assertEquals("rate summoning at 138 (VRAGEN 33 = B: skilling rate)", "Your experience rate for summoning is 10x", rate(owner, "summoning").single())
-        assertEquals("rate prayer at 138 (Prayer = combat)", "Your experience rate for prayer is 15x", rate(owner, "prayer").single())
+        assertEquals("rate prayer at 126 (Prayer = combat)", "Your experience rate for prayer is 15x", rate(owner, "prayer").single())
         assertEquals("rate woodcutting at 138", "Your experience rate for woodcutting is 10x", rate(owner, "woodcutting").single())
         assertEquals("rate 0 at 138", "Your experience rate for attack is 15x", rate(owner, "0").single())
 
@@ -441,7 +441,7 @@ class AnnihilationRatesTests {
                     4.0 to Expect(4 / 128.0, 1 - 4 / 128.0 - 16 / 128.0, 16 / 128.0, 4 / 1000.0),
                     5.0 to Expect(5 / 128.0, 1 - 5 / 128.0 - 20 / 128.0, 20 / 128.0, 5 / 1000.0),
                 )
-            for ((combat, k) in listOf(138 to 4.0, 3 to 2.0, 85 to 3.0, 70 to 3.0)) {
+            for ((combat, k) in listOf(126 to 4.0, 3 to 2.0, 85 to 3.0, 70 to 3.0)) {
                 val e = expected.getValue(k)
                 val killer = player("n100k$combat", DROP_TILE)
                 setCombat(killer, combat)
@@ -484,7 +484,7 @@ class AnnihilationRatesTests {
         try {
             DropTableFactory.prng = SecureRandom.getInstance("SHA1PRNG").apply { setSeed(9201L) }
             val killer = player("n100o", DROP_TILE)
-            setCombat(killer, 138)
+            setCombat(killer, 126)
             for ((type, id) in listOf(DropTableType.BOX to TEST_OTHER_ID, DropTableType.CHEST to TEST_OTHER_ID, DropTableType.PICKPOCKET to TEST_OTHER_ID, DropTableType.STALL to TEST_OTHER_ID, DropTableType.KILL to TEST_NEST_ID)) {
                 var helms = 0
                 repeat(KILLS) {
@@ -492,7 +492,7 @@ class AnnihilationRatesTests {
                     helms += items.count { it.id == MED_HELM }
                     assertTrue("one pick from the main table, as before: $items", items.count { it.id in MAIN_ITEMS } <= 1)
                 }
-                assertEquals("$type roll at combat 138 stays 1/128", KILLS / 128.0, helms.toDouble(), tolerance(1.0 / 128))
+                assertEquals("$type roll at combat 126 stays 1/128", KILLS / 128.0, helms.toDouble(), tolerance(1.0 / 128))
             }
         } finally {
             DropTableFactory.prng = random
@@ -505,7 +505,7 @@ class AnnihilationRatesTests {
         assertTrue("the real bulk tables (${bulk.size})", bulk.size > 1_000)
         bulk.forEach { (npc, table) -> DropTableFactory.register(table, VIEWER_OFFSET + npc) }
         val failures = mutableListOf<String>()
-        for ((combat, k) in listOf(3 to 2.0, 70 to 3.0, 90 to 3.0, 138 to 4.0)) {
+        for ((combat, k) in listOf(3 to 2.0, 70 to 3.0, 90 to 3.0, 126 to 4.0)) {
             val viewer = player("n100v$combat", DROP_TILE)
             setCombat(viewer, combat)
             for (npc in bulk.keys) {
@@ -569,7 +569,7 @@ class AnnihilationRatesTests {
         val followerId = (6203..6283).first { GodWars.frozenKeyPiece(it) != null && Npc(it, DROP_TILE, world).def.combatLevel in 1..GodWars.KEY_PIECE_MAX_COMBAT }
         val zamorakFollower = Npc(followerId, DROP_TILE, world)
         assertTrue("a Godwars follower the key piece applies to (combat ${zamorakFollower.def.combatLevel})", zamorakFollower.def.combatLevel <= GodWars.KEY_PIECE_MAX_COMBAT)
-        for ((combat, rate) in listOf(3 to 2.0, 70 to 3.0, 90 to 3.0, 138 to 4.0)) {
+        for ((combat, rate) in listOf(3 to 2.0, 70 to 3.0, 90 to 3.0, 126 to 4.0)) {
             val killer = player("n100g$combat", DROP_TILE)
             setCombat(killer, combat)
             assertEquals("the killer's rate", rate, DropTableFactory.killRate(killer), 0.0)
@@ -738,13 +738,13 @@ class AnnihilationRatesTests {
         if (target == 3) {
             for (skill in 0 until SKILL_COUNT) p.skills.setBaseLevel(skill, if (skill == Skills.CONSTITUTION) 10 else 1)
             p.calculateAndSetCombatLevel()
-        } else if (target == 138) {
+        } else if (target == 126) {
             for (skill in 0 until SKILL_COUNT) p.skills.setBaseLevel(skill, 99)
             p.calculateAndSetCombatLevel()
         } else {
-            // Strength/Defence/Hitpoints/Prayer/Summoning one level, Attack another: every combat level 3..138 is reachable.
+            // Strength/Defence/Hitpoints/Prayer one level, Attack another: every combat level 3..126 is reachable.
             fun set(o: Int, a: Int) {
-                for (skill in listOf(Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.PRAYER, Skills.SUMMONING)) p.skills.setBaseLevel(skill, o)
+                for (skill in listOf(Skills.STRENGTH, Skills.DEFENCE, Skills.CONSTITUTION, Skills.PRAYER)) p.skills.setBaseLevel(skill, o)
                 for (skill in listOf(Skills.RANGED, Skills.MAGIC)) p.skills.setBaseLevel(skill, 1)
                 p.skills.setBaseLevel(Skills.ATTACK, a)
                 p.calculateAndSetCombatLevel()
@@ -806,7 +806,7 @@ class AnnihilationRatesTests {
                 Tier(51..70, 10.0, 10.0, 3.0),
                 Tier(71..90, 15.0, 10.0, 3.0),
                 Tier(91..110, 15.0, 10.0, 3.0),
-                Tier(111..138, 15.0, 10.0, 4.0),
+                Tier(111..126, 15.0, 10.0, 4.0),
             )
 
         /** Prayer counts as combat (wiki); Summoning does NOT - it gains the skilling rate (VRAGEN 33 = B); Slayer is skilling. */

@@ -414,10 +414,10 @@ object SummoningSuite : Conformance.Suite {
     // ---- combat level with summoning -----------------------------------------------------------------------------------------
 
     /**
-     * Combat level including Summoning over fixed and random level profiles. Each profile is reached through the real level-up
+     * Combat level (Summoning must not change it, owner 24-12) over fixed and random level profiles. Each profile is reached through the real level-up
      * path: every skill is set to its level, then the last Summoning (or Attack) level is gained with 1 xp so the level-up
      * plugin recalculates. Measured: the player's combat level. References: Void CombatLevel.calculateCombatLevel (integer
-     * arithmetic) and the RS2 formula floor((def + hp + floor(pray/2) + floor(summ/2))/4 + 0.325 * max(att+str, floor(1.5 rng),
+     * arithmetic) and the RS2 formula floor((def + hp + floor(pray/2))/4 + 0.325 * max(att+str, floor(1.5 rng),
      * floor(1.5 mag))).
      */
     private suspend fun QueueTask.combatLevels(
@@ -463,9 +463,8 @@ object SummoningSuite : Conformance.Suite {
             val pray = lv[Skills.PRAYER]!!
             val rng = lv[Skills.RANGED]!!
             val mag = lv[Skills.MAGIC]!!
-            val summ = lv[Skills.SUMMONING]!!
-            val voidLevel = ((max(att + str, max(rng * 3 / 2, mag * 3 / 2)) * 13 / 10) + def + hp + pray / 2 + summ / 2) / 4
-            val rs2 = Math.floor((def + hp + pray / 2 + summ / 2) / 4.0 + 0.325 * max((att + str).toDouble(), max(Math.floor(1.5 * rng), Math.floor(1.5 * mag)))).toInt()
+            val voidLevel = ((max(att + str, max(rng * 3 / 2, mag * 3 / 2)) * 13 / 10) + def + hp + pray / 2) / 4
+            val rs2 = Math.floor((def + hp + pray / 2) / 4.0 + 0.325 * max((att + str).toDouble(), max(Math.floor(1.5 * rng), Math.floor(1.5 * mag)))).toInt()
             run.check(e, "levels ${p.joinToString("/")} (att/str/def/hp/pray/rng/mag/summ)", bot.combatLevel, "void" to voidLevel, "rs2 formula" to rs2)
         }
         run.recording.untrack(bot)

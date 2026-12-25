@@ -27,7 +27,7 @@ class Dmm2SourcePolicyTests {
         } finally { DeadmanTrinkets.lootValue = null; unmockkObject(GePrice) }
     }
 
-    @Test fun `khopesh default uses ordinary melee launch offset with source pinned four bolt schedule`() {
+    @Test fun `khopesh default uses ordinary melee launch offset and half the OSRS bolts against a player`() {
         val look = object : ThunderKhopesh.Appearance {
             override val passiveDelay = 1
             override val pvmHitDelays = listOf(1, 2)
@@ -35,7 +35,9 @@ class Dmm2SourcePolicyTests {
             override fun bolt(player: Player, tile: Tile, special: Boolean) {}
         }
         assertEquals(1, look.pvpInitialDelay)
-        assertEquals(listOf(7, 9, 11, 13), ThunderKhopesh.PVP_BOLT_TICKS)
+        assertEquals(listOf(7, 9), ThunderKhopesh.PVP_BOLT_TICKS)
+        assertEquals(0.1, ThunderKhopesh.passiveChance(targetIsPlayer = true))
+        assertEquals(0.2, ThunderKhopesh.passiveChance(targetIsPlayer = false))
         assertEquals(60, ThunderKhopesh.SPECIAL_ENERGY)
         assertTrue(ThunderKhopesh.withinBolt(Tile(3200, 3200), Tile(3201, 3201)))
         assertFalse(ThunderKhopesh.withinBolt(Tile(3200, 3200), Tile(3202, 3200)))

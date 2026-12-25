@@ -48,5 +48,35 @@
 	  "hinge": 2306,
 	  "extension": 2320
 	}
+  },
+  {
+    "opened": {
+      "hinge": 73001,
+      "extension": 73002
+    },
+    "closed": {
+      "hinge": 67342,
+      "extension": 67343
+    }
+  },
+  {
+    "opened": {
+      "hinge": 73003,
+      "extension": 73004
+    },
+    "closed": {
+      "hinge": 70002,
+      "extension": 70003
+    }
+  },
+  {
+    "opened": {
+      "hinge": 15515,
+      "extension": 15517
+    },
+    "closed": {
+      "hinge": 68552,
+      "extension": 68553
+    }
   }
 ]

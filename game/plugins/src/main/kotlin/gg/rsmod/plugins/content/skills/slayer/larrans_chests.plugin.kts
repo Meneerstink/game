@@ -31,7 +31,9 @@ fun unlock(player: Player, big: Boolean) {
         return
     }
     if (player.inventory.remove(LarransChests.KEY, 1).hasFailed()) return
-    LarransChests.roll(player, big).forEach { item ->
+    val loot = LarransChests.roll(player, big)
+    gg.rsmod.plugins.content.quests.tab.UnlockChests.opened(player, if (big) gg.rsmod.plugins.content.quests.tab.UnlockChests.BIG else gg.rsmod.plugins.content.quests.tab.UnlockChests.SMALL, loot)
+    loot.forEach { item ->
         val added = player.inventory.add(item.id, item.amount)
         if (added.hasFailed() || added.completed < item.amount) {
             player.world.spawn(gg.rsmod.game.model.entity.GroundItem(item.id, item.amount - added.completed, player.tile, player))

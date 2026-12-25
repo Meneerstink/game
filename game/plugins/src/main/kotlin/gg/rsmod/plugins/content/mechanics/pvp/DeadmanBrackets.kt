@@ -13,7 +13,7 @@ import gg.rsmod.plugins.api.ext.message
  * OSRS Wiki Deadman: Armageddon "Bracket worlds": "As players gain additional combat levels ... they will progress through five
  * distinct combat brackets, with each combat bracket having access to a separate world. Upon entering a new combat bracket,
  * including the starting one, players will be given one hour of PvP protection ... it is not possible to move back down a combat
- * bracket." Brackets 3-50, 51-70, 71-90, 91-110, 111-126; our combat level goes to 138, so the last one is 111-138 (owner 20-11).
+ * bracket." Brackets 3-50, 51-70, 71-90, 91-110, 111-126 (Summoning no longer counts for our combat level either, owner 24-12).
  *
  * We have one world, so a separate world per bracket becomes: a player can only attack (and be attacked by) players of his own
  * bracket ([sameBracket], owner 20-11 - replaces the +/-14 combat levels). Every new bracket reached after this release gives the

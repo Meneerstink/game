@@ -8,6 +8,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Requirement
 import gg.rsmod.plugins.content.quests.QuestList
 import gg.rsmod.plugins.content.quests.QuestStatus
+import gg.rsmod.plugins.content.skills.slayer.Konar
 import gg.rsmod.plugins.content.skills.slayer.Krystilia
 import gg.rsmod.plugins.content.skills.slayer.SlayerBlocks
 import gg.rsmod.plugins.content.skills.slayer.SlayerBossTasks
@@ -37,7 +38,7 @@ object SlayerTaskTable {
     }
 
     /** Wiki "Like a Boss": Konar, Duradel, Nieve (our Sumona) and Krystilia assign bosses. */
-    val BOSS_MASTERS = listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL, SlayerMaster.SUMONA)
+    val BOSS_MASTERS = listOf(SlayerMaster.DURADEL, SlayerMaster.LAPALOK, SlayerMaster.KURADAL, SlayerMaster.SUMONA, SlayerMaster.KONAR)
 
     fun forName(name: String): List<Assignment> = tables[name.uppercase()].orEmpty()
 
@@ -53,13 +54,18 @@ object SlayerTaskTable {
             SlayerMaster.SUMONA -> tables["NIEVE"]
             else -> tables[master.name]
         } ?: return null
-        return if (master in BOSS_MASTERS) base + bossCategory else base
+        return when (master) {
+            SlayerMaster.KONAR -> base + bossCategory.copy(weight = 8.0) // OSRS Wiki, her assignment table
+            in BOSS_MASTERS -> base + bossCategory
+            else -> base
+        }
     }
 
     fun eligible(player: Player, master: SlayerMaster): List<Assignment> =
         SlayerPartners.filter(player, slayerData.getAssignmentsForMaster(master).filter { a ->
             a.assignment.identifier !in SlayerBlocks.tasks(player, master.id) &&
-                a.requirement.all { it.hasRequirement(player) } && (a.questRequirement?.hasRequirement(player) != false)
+                a.requirement.all { it.hasRequirement(player) } && (a.questRequirement?.hasRequirement(player) != false) &&
+                (master != SlayerMaster.KONAR || Konar.offers(player, a.assignment))
         })
 
     fun physicalRequirements(player: Player, assignment: Assignment): Boolean = assignment.requirement.all { requirement ->
@@ -80,7 +86,7 @@ object SlayerTaskTable {
         if ((player.attr[SLAYER_AMOUNT] ?: 0) <= 0) return false
         if (gg.rsmod.plugins.content.skills.slayer.SlayerJad.active(player)) return gg.rsmod.plugins.content.skills.slayer.SlayerJad.matches(player, npc)
         if (player.attr[Krystilia.TASK] == true) return Krystilia.matches(player, npc)
-        return player.getSlayerAssignment()?.let { matches(it, npc) } == true
+        return player.getSlayerAssignment()?.let { matches(it, npc) } == true && Konar.counts(player, npc)
     }
 
     private class TableRequirement(

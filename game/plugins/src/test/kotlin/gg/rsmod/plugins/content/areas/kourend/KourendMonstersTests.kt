@@ -196,6 +196,17 @@ class KourendMonstersTests {
         assertFalse(KaruulmArea.inDungeon(Tile(1311, 3806, 0)))
     }
 
+    /** HYDRA-ONZICHTBARE-AANVALLER-2412: teleported in without the boots, the damage looked like an invisible attacker. */
+    @Test
+    fun `the burning floor says so at once and then every fifteen seconds`() {
+        val burned = mockk<Player>(relaxed = true)
+        every { burned.attr } returns AttributeMap()
+        assertTrue(KaruulmArea.heatLineDue(burned, 100))
+        assertFalse(KaruulmArea.heatLineDue(burned, 101))
+        assertFalse(KaruulmArea.heatLineDue(burned, 100 + KaruulmArea.HEAT_LINE_CYCLES - 1))
+        assertTrue(KaruulmArea.heatLineDue(burned, 100 + KaruulmArea.HEAT_LINE_CYCLES))
+    }
+
     @Test
     fun `only the slayer halls ask for a task`() {
         assertNull(KaruulmArea.requiredTask(KaruulmIds.WYRM, Tile(3200, 3200, 0)))

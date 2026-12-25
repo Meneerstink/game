@@ -3294,7 +3294,8 @@
  {
   "title": "The Cloak and Stagger",
   "npcs": [
-   15923
+   15923,
+   15924
   ],
   "currency": 995,
   "source": "oldschool.runescape.wiki The Cloak and Stagger",
@@ -3303,6 +3304,11 @@
     1917,
     10,
     2
+   ],
+   [
+    26381,
+    10,
+    6
    ],
    [
     1993,
@@ -3318,6 +3324,75 @@
     2003,
     5,
     20
+   ]
+  ],
+  "bron": "people"
+ },
+ {
+  "title": "Farming Supplies",
+  "npcs": [
+   15634,
+   15682,
+   15860,
+   15861,
+   15862,
+   15863,
+   15864,
+   15903
+  ],
+  "currency": 995,
+  "source": "oldschool.runescape.wiki Farming Supplies",
+  "stock": [
+   [
+    6036,
+    10000,
+    40
+   ],
+   [
+    6032,
+    10000,
+    20
+   ],
+   [
+    5341,
+    10000,
+    6
+   ],
+   [
+    5354,
+    10000,
+    1
+   ],
+   [
+    5331,
+    10000,
+    8
+   ],
+   [
+    5325,
+    10000,
+    12
+   ],
+   [
+    5343,
+    10000,
+    6
+   ]
+  ],
+  "bron": "people"
+ },
+ {
+  "title": "Construction supplies",
+  "npcs": [
+   15615
+  ],
+  "currency": 995,
+  "source": "oldschool.runescape.wiki Construction supplies (stock: bulk_shops)",
+  "stock": [
+   [
+    8794,
+    1000,
+    15
    ]
   ],
   "bron": "people"

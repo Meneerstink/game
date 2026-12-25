@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** RESET-TOTAL-XP-1812: "Reset XP Total" (orb op 2 = opcode 64) puts the XP counter back to 0; "Toggle XP Total" leaves it. */
+/** RESET-TOTAL-XP-1812: "Reset XP Total" (orb op 8 = opcode 10) puts the XP counter back to 0; "Toggle XP Total" leaves it. */
 class XpCounterOrbTests {
     private fun player(counter: Int): Player {
         val player = mockk<Player>(relaxed = true)
@@ -22,7 +22,7 @@ class XpCounterOrbTests {
     @Test
     fun `Reset XP Total empties the counter`() {
         val p = player(3_146_700)
-        assertTrue(XpCounterOrb.click(p, 64))
+        assertTrue(XpCounterOrb.click(p, 10))
         assertEquals(0, p.varps[XpCounterOrb.COUNTER_VARP].state)
     }
 

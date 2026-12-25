@@ -12,7 +12,7 @@ val RESIZABLE_GAME_FRAME = 746
 val FIXED_GAME_FRAME = 548
 val CHAT_OPTIONS_INTERFACE = 751
 
-// RESET-TOTAL-XP-1812: "Reset XP Total" is op 2 of the XP counter orb (XpCounterOrb).
+// RESET-TOTAL-XP-1812: "Reset XP Total" is op 8 of the XP counter orb (XpCounterOrb).
 on_button(interfaceId = XpCounterOrb.FIXED_FRAME, component = XpCounterOrb.FIXED_COMPONENT) {
     XpCounterOrb.click(player, player.getInteractingOpcode())
 }

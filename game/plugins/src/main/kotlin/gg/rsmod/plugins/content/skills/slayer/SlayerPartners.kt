@@ -71,6 +71,7 @@ object SlayerPartners {
         other.attr[SLAYER_PREVIOUS_TASK] = name
         other.attr[STARTED_SLAYER] = true
         if (player.attr[Krystilia.TASK] == true) other.attr[Krystilia.TASK] = true else other.attr.remove(Krystilia.TASK)
+        player.attr[Konar.AREA]?.let { other.attr[Konar.AREA] = it } ?: other.attr.remove(Konar.AREA)
         val token = UUID.randomUUID().toString()
         listOf(player, other).forEach { p -> p.attr[TASK] = token; p.attr[INITIAL] = amount; p.attr[OWN] = 0 }
         other.message("You and ${player.username} have been assigned $amount ${name.lowercase()}.")

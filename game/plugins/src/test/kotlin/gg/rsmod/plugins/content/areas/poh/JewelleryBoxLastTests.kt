@@ -27,4 +27,11 @@ class JewelleryBoxLastTests {
         assertEquals(listOf(242, 255, 255, 15, 160, 255, 255, 255, 255, 1), bytes.take(10).map { it.toInt() and 255 })
         assertEquals(10 + 8, bytes.size)
     }
+
+    @Test fun `a changed destination list renames the children the box already has`() {
+        val all = JewelleryBoxLastTool.DESTINATIONS
+        val names = JewelleryBoxLastTool.childNames(all.size + 2)
+        assertEquals(listOf(null) + all + listOf(null), names)
+        assertEquals(listOf("Duel Arena", "Castle Wars", "Ferox Enclave"), names.subList(1, 4))
+    }
 }

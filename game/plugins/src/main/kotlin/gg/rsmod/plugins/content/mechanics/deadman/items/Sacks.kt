@@ -229,11 +229,16 @@ object Sacks {
             player.filterableMessage("Your seed box collects the ${name(player, id).lowercase()}.")
             return amount
         }
-        return 0
+        return gg.rsmod.plugins.content.skills.mining.MiningBags.storeGem(player, id, amount) // an open gem bag
     }
 
     /** A pick-up: the item has just been added to the inventory; moves what an open sack / box takes back out of it. */
     fun afterPickup(player: Player, id: Int, amount: Int) {
+        if (id in gg.rsmod.plugins.content.skills.mining.MiningBags.GEMS) {
+            val stored = gg.rsmod.plugins.content.skills.mining.MiningBags.storeGem(player, id, minOf(amount, player.inventory.getItemCount(id)))
+            if (stored > 0) player.inventory.remove(id, stored)
+            return
+        }
         if (amount <= 0 || (id !in HERBS && id !in SEEDS)) return
         val room = if (id in HERBS) herbRoom(player, id) else amount
         val n = minOf(amount, room, player.inventory.getItemCount(id))
@@ -244,7 +249,7 @@ object Sacks {
 
     /** Harvested / gathered items: through the sack first, the rest to the inventory. */
     fun add(player: Player, id: Int, amount: Int): ItemTransaction {
-        val stored = autoStore(player, id, amount)
+        val stored = autoStore(player, id, amount).takeIf { it > 0 } ?: gg.rsmod.plugins.content.skills.mining.MiningBags.storeMined(player, id, amount)
         if (stored >= amount) return ItemTransaction(amount, amount, emptyList())
         return player.inventory.add(id, amount - stored)
     }

@@ -1,8 +1,12 @@
 package gg.rsmod.plugins.content.areas.poh
 
+import gg.rsmod.game.fs.def.ObjectDef
+import gg.rsmod.game.fs.def.VarpDef
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.setVarp
 
 /**
  * RUNELITE-GELIJK-1212/19-20 (owner 17-12 "Ja, zoals OSRS"): the Portal Nexus's left-click teleport.
@@ -24,12 +28,26 @@ object PohNexusLeftClick {
     val CHOOSING = AttributeKey<Boolean>()
 
     const val OPTION = "Configuration"
-    const val CHOOSE_TITLE = "Portal Nexus - choose the left-click teleport"
+
+    /** Configuration's title names what is set, as OSRS's "Left-click" box (telenexus_left_click: "None set" / "Set to: <name>"). */
+    fun chooseTitle(current: String?): String = "Portal Nexus - left-click: ${current ?: "none set"}"
+
+    /**
+     * What is stored for [leaf]: its name, or "name #n" for the n-th row of the same name (Trollheim and the Fishing Guild are on
+     * more than one row, with their own landing places).
+     */
+    fun keyOf(
+        leaf: PohTeleports.Leaf,
+        rows: List<PohTeleports.Leaf> = PohTeleportUi.NEXUS_ROWS,
+    ): String {
+        val nth = rows.filter { it.name == leaf.name }.indexOf(leaf)
+        return if (nth <= 0) leaf.name else "${leaf.name} #${nth + 1}"
+    }
 
     fun current(
         player: Player,
         available: List<PohTeleports.Leaf> = PohTeleportUi.NEXUS_ROWS,
-    ): PohTeleports.Leaf? = player.attr[LEFT]?.let { name -> available.firstOrNull { it.name == name } }
+    ): PohTeleports.Leaf? = player.attr[LEFT]?.let { key -> available.firstOrNull { keyOf(it, available) == key } }
 
     /** The nexus's "Teleport": the left-click teleport, or the Teleport Menu when none is set (or it no longer exists). */
     fun teleport(player: Player) {
@@ -60,23 +78,38 @@ object PohNexusLeftClick {
 
     fun isChoosing(player: Player): Boolean = player.attr[CHOOSING] == true
 
-    /** A row clicked while choosing: set it as the left-click teleport, or clear it when it already was. */
+    /**
+     * A row clicked while choosing: set it as the left-click teleport, or clear it when it already was (OSRS's tick). The screen
+     * stays open and shows the choice, as OSRS's Configuration does (SPELER-20261225-2: it closed at once, so nothing showed it).
+     */
     fun choose(
         player: Player,
         leaf: PohTeleports.Leaf,
     ) {
-        player.attr.remove(CHOOSING)
-        player.closeInterfaceIfOpen()
-        if (player.attr[LEFT] == leaf.name) {
+        val key = keyOf(leaf)
+        if (player.attr[LEFT] == key) {
             player.attr.remove(LEFT)
             player.message("Your Portal Nexus left-click teleport has been cleared; left-click now opens the Teleport Menu.")
         } else {
-            player.attr[LEFT] = leaf.name
+            player.attr[LEFT] = key
             player.message("Your Portal Nexus left-click teleport is now set to: ${leaf.name}.")
         }
+        sync(player)
+        if (player.interfaces.isVisible(PohTeleportUi.NEXUS)) PohTeleportUi.showChoice(player)
     }
 
-    private fun Player.closeInterfaceIfOpen() {
-        if (interfaces.isVisible(PohTeleportUi.NEXUS)) PohTeleportUi.close(this)
+    /**
+     * SPELER-20261225-2: the nexus's own left-click option names the teleport ("Lumbridge Portal Nexus"). The cache nexus is a multiloc
+     * over a private varp (PohNexusLeftClickTool); the value is the child whose op1 is that name, 0 = none set ("Teleport"). Varp and
+     * children come from the cache; before the tool has run the nexus is no multiloc and nothing is sent.
+     */
+    fun sync(player: Player) {
+        val defs = player.world.definitions
+        val nexus = defs.getNullable(ObjectDef::class.java, PlayerHouse.NEXUS) ?: return
+        val varp = nexus.varp
+        val children = nexus.transforms ?: return
+        if (varp < 0 || varp !in defs.getAllKeys(VarpDef::class.java)) return
+        val value = JewelleryBoxRecent.valueFor(current(player)?.name, children.toList()) { id -> defs.getNullable(ObjectDef::class.java, id)?.options?.getOrNull(0) }
+        if (player.getVarp(varp) != value) player.setVarp(varp, value)
     }
 }

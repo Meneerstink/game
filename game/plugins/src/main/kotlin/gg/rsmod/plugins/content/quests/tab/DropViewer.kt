@@ -437,7 +437,7 @@ object DropViewer {
         return out
     }
 
-    /** "Your bracket", the bracket ("111-138"), "5x on rare drops" (or "no boost here" where the bracket does not count). */
+    /** "Your bracket", the bracket ("111-126"), "5x on rare drops" (or "no boost here" where the bracket does not count). */
     fun bracketLine(player: Player, source: DropSources.Source): Triple<String, String, String> {
         val tier = AnnihilationTier.of(player)
         val boosted = source.kind in setOf(DropSources.Kind.NPC, DropSources.Kind.BREACH, DropSources.Kind.BARROWS)

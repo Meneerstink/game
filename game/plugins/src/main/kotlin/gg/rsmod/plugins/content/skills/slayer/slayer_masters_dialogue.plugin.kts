@@ -42,7 +42,10 @@ fun hasOption(npcId: Int, option: String): Boolean =
             player.queue {
                 // PROJECT48 (Animal Magnetism): Turael takes part in a bracket mini-quest; the quest talk comes first when a step is open.
                 if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, npcId)) return@queue
-                chatNpc("'Ello, and what are you after then?")
+                // OSRS Wiki Transcript:Konar quo Maten: her own greeting, the longer one before your first task.
+                if (slayerMaster != SlayerMaster.KONAR) chatNpc("'Ello, and what are you after then?")
+                else if (player.attr.has(STARTED_SLAYER)) chatNpc("Bringer of death, have you come to serve the balance?", wrap = true)
+                else chatNpc("I see we have a new arrival. A bringer of death. Tell me, have you come to serve the balance?", wrap = true)
                 val firstOption =
                     when (player.attr.has(STARTED_SLAYER)) {
                         true -> "I need another assignment"
@@ -158,6 +161,11 @@ suspend fun giveTask(
             if (wild) player.attr[Krystilia.STREAK] = 0 else player.attr[CONSECUTIVE_SLAYER_TASKS] = 0
             player.removeSlayerAssignment()
         } else {
+        val konarArea = Konar.area(player)
+        if (konarArea != null && slayerMaster == SlayerMaster.KONAR) {
+            it.chatNpc("You're still bringing balance to ${player.getSlayerAssignment()!!.identifier.lowercase()} in ${konarArea.place}; you have ${player.attr[SLAYER_AMOUNT]} to go. Come back when you're finished.", wrap = true)
+            return
+        }
         it.chatNpc(
             "You're still hunting ${player.getSlayerAssignment()!!.identifier.lowercase()}, you have ${player.attr[SLAYER_AMOUNT]} to go. Come back when you've finished your task.",
             wrap = true,
@@ -169,6 +177,11 @@ suspend fun giveTask(
     // K03 N410: the Slayer cape "Allows bypassing combat level requirements for new tasks" (OSRS Wiki "Cape of Accomplishment").
     val slayerCape = gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.SLAYER)
     if (!SlayerTasks.canUse(player, slayerMaster)) {
+        if (slayerMaster == SlayerMaster.KONAR) {
+            it.chatNpc("A guardian of life, and a bringer of death. There must always be a balance.", wrap = true)
+            it.chatNpc("There is a Slayer Master in Burthorpe, he goes by the name of Turael.", wrap = true)
+            return
+        }
         it.chatNpc(
             "You are not yet experienced enough to receive my tasks. Come back when you're stronger.",
             facialExpression = FacialExpression.CHEERFUL,
@@ -241,7 +254,8 @@ suspend fun giveTask(
         if (!player.attr.has(STARTED_SLAYER)) {
             player.inventory.add(Item(Items.ENCHANTED_GEM))
             it.chatNpc(
-                "We'll start you off hunting ${selectedAssignment.assignment.identifier.lowercase()}, you'll need to kill ${player.attr[SLAYER_AMOUNT]} of them.",
+                Konar.area(player)?.let { area -> "You are to bring balance to ${player.attr[SLAYER_AMOUNT]} ${selectedAssignment.assignment.identifier.lowercase()} in ${area.place}." }
+                    ?: "We'll start you off hunting ${selectedAssignment.assignment.identifier.lowercase()}, you'll need to kill ${player.attr[SLAYER_AMOUNT]} of them.",
                 wrap = true
             )
             it.chatNpc(
@@ -252,7 +266,8 @@ suspend fun giveTask(
             tipsDialogue(it)
         } else {
             it.chatNpc(
-                "Excellent, you're doing great. Your new task is to kill ${player.attr[SLAYER_AMOUNT]} ${selectedAssignment.assignment.identifier}.",
+                Konar.area(player)?.let { area -> "You are to bring balance to ${player.attr[SLAYER_AMOUNT]} ${selectedAssignment.assignment.identifier.lowercase()} in ${area.place}." }
+                    ?: "Excellent, you're doing great. Your new task is to kill ${player.attr[SLAYER_AMOUNT]} ${selectedAssignment.assignment.identifier}.",
                 npc = player.attr[SLAYER_MASTER]!!,
                 wrap = true,
             )

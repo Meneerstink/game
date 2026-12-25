@@ -107,7 +107,9 @@ object SlayerRewardsInterfaceImportTool {
         // DONOR-2312-BAZEN-KLEIN (23-12): batch 'slayer-reward-icons-4' (Krack On, the cave kraken icon).
         3272 to 26267,
         // LIJST 24-12 point 7: batch 'fishing-2412' (tx of 25-12 00:11) carried the Reptile Got Ripped icon, OSRS object 3260.
-        3260 to 26360)
+        3260 to 26360,
+        // AUDIT-SLAYER-AFMAKEN (25-12): batch 'slayer-reward-icons-5', the warped creature icon of Warped Reality.
+        28582 to 26383)
 
     /**
      * INTERFACES-OSRS-GROOTTE/42 (09-12): the other pre-2011 Slayer icon objects are the same item in both caches (667 name checked with
@@ -146,6 +148,8 @@ object SlayerRewardsInterfaceImportTool {
             Reward(50, "Actual Vampyre Slayer", "Mortimer, Konar, Duradel, Nieve and Chaeldar will be able to assign Vampyres as your task.", 80, icon(24708), true),
             Reward(51, "Task Storage", "Gain the ability to store your task, allowing you to take it at a later point in time.", 500, icon(1841), false),
             Reward(52, "I Wildy More Slayer", "Krystilia will be able to assign Jellies, Dust Devils, Nechryaels and Abyssal Demons as your task.", 0, icon(23493), true),
+            // AUDIT-SLAYER-AFMAKEN (25-12): OSRS dbrow 6447, column 6 [0, 20].
+            Reward(54, "Warped Reality", "Konar, Duradel, Nieve and Chaeldar will be able to assign Warped Creatures as your task.", 60, icon(28582), true),
         )
 
     /** Extend tab, OSRS order (column 6 [1, n]); [assignment] = the Krystilia task it extends (SlayerAssignment name). */

@@ -42,6 +42,9 @@ object CharacterSummaryTabCacheTool {
     /** The n108 backgrounds this tool re-draws at their own ids. */
     val BACKGROUNDS = listOf("zz_ql_bg", "zz_dm_main", "zz_dm_points")
 
+    /** SPELER-20261224-39: the Quest List frame behind the Achievement Diaries list (an n108 extra sprite, new in the cache). */
+    const val DIARY_FRAME = "zz_ad_bg"
+
     val ART_DIR get() = RspsPaths.data("art/summary-tab")
 
     fun sprite(name: String): Int = SPRITES.entries.firstOrNull { it.value == name }?.key ?: error("sprite '$name' is not in the summary-tab art")
@@ -97,6 +100,17 @@ object CharacterSummaryTabCacheTool {
                 val bytes = StoreArtTool.encode(img)
                 val now = requireNotNull(library.data(SPRITE_INDEX, id, 0)) { "n108 sprite $name ($id) missing" }
                 if (!now.contentEquals(bytes)) mutations += CacheMutation(SPRITE_INDEX, id, 0, bytes, "n108 sprite $name -> $id (page background)", expectedCurrentSha1 = sha(now))
+            }
+            DIARY_FRAME.let { name ->
+                val id = n108.spriteId(name)
+                val img = ImageIO.read(File("${n108.EXTRA_DIR}/$name.png")) ?: error("missing ${n108.EXTRA_DIR}/$name.png")
+                check(img.width == n108.PAGE_W && img.height == n108.PAGE_H) { "$name is ${img.width}x${img.height}, expected ${n108.PAGE_W}x${n108.PAGE_H}" }
+                val bytes = StoreArtTool.encode(img)
+                val now = library.data(SPRITE_INDEX, id, 0)
+                if (now == null || !now.contentEquals(bytes)) {
+                    check(now == null) { "sprite $id is already something else - pick a new id for $name" }
+                    mutations += CacheMutation(SPRITE_INDEX, id, 0, bytes, "n108 extra sprite $name -> $id (Achievement Diaries frame)", expectedCurrentSha1 = null)
+                }
             }
             val fonts = LootKeyInterfaceImportTool.fonts(library)
             // interface -> its components and whether components past the new layout are removed (only the replaced Summary panel).

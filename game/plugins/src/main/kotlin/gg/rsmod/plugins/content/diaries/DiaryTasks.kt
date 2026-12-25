@@ -719,8 +719,7 @@ object DiaryTasks {
             osrs = "Complete a lap of the Canifis agility course.")
         t(MO, Tier.MEDIUM, 3, "Obtain some Bark from a Hollow tree.", Gain(s("Bark"), MORYTANIA, skill = sk.WOODCUTTING), "Woodcutting 45")
         t(MO, Tier.MEDIUM, 4, "Travel to Dragontooth Isle.", Enter(DRAGONTOOTH))
-        t(MO, Tier.MEDIUM, 5, "Kill a Bloodveld in the Slayer Tower.", Kill(s("Bloodveld", "Mutated bloodveld"), SLAYER_TOWER), "Slayer 50",
-            osrs = "Kill a Terror Dog.")
+        t(MO, Tier.MEDIUM, 5, "Kill a Terror Dog.", Kill(s("Terror dog")), "Slayer 40")
         t(MO, Tier.MEDIUM, 6, "Kill an Infernal Mage in the Slayer Tower.", Kill(s("Infernal mage"), SLAYER_TOWER), "Slayer 45",
             osrs = "Complete a game of trouble brewing.")
         t(MO, Tier.MEDIUM, 7, "Visit the Hollows in Mort Myre Swamp.", Enter(HOLLOWS), osrs = "Board the Swampy boat at the Hollows.")

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.thieving
 
 import gg.rsmod.game.Server.Companion.logger
+import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
 import gg.rsmod.plugins.content.skills.thieving.pickpocketing.PickpocketTarget
@@ -24,6 +25,19 @@ PickpocketTarget.values().forEach { target ->
                 Pickpocketing.pickpocket(this, npc, target)
             }
         }
+    }
+}
+
+// OSRS-GEBIED-WERKING-2412: the townspeople of an imported OSRS map (Great Kourend: about 220 of them) answer like their 667 twins.
+(PickpocketTarget.FIRST_IMPORTED until world.definitions.getCount(NpcDef::class.java)).forEach { id ->
+    val def = world.definitions.getNullable(NpcDef::class.java, id) ?: return@forEach
+    val slot = def.options.indexOfFirst { it.equals("pickpocket", ignoreCase = true) } + 1
+    val target = PickpocketTarget.imported(def.name) ?: return@forEach
+    if (slot == 0 || slot in world.plugins.boundNpcOptions(id)) return@forEach
+    DropTableFactory.register(target.drops, id, type = DropTableType.PICKPOCKET)
+    on_npc_option(id, "pickpocket") {
+        val npc = player.getInteractingNpc()
+        player.queue { Pickpocketing.pickpocket(this, npc, target) }
     }
 }
 

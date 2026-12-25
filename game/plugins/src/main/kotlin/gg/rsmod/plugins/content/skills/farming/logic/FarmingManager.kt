@@ -23,9 +23,9 @@ import gg.rsmod.plugins.content.skills.farming.logic.handler.WaterHandler
 class FarmingManager(
     private val player: Player,
 ) {
-    private val patches: Map<Patch, PatchManager> = Patch.values().associateWith { PatchManager(it, player) }
+    private val patches: Map<Patch, PatchManager> = Patch.values().filter { it.usable }.associateWith { PatchManager(it, player) }
     private val compostBins: Map<CompostBin, CompostBinHandler> =
-        CompostBin.values().associateWith {
+        CompostBin.values().filter { it.usable }.associateWith {
             CompostBinHandler(it, player)
         }
 

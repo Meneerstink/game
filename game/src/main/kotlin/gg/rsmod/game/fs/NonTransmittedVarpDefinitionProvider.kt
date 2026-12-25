@@ -3,6 +3,9 @@ package gg.rsmod.game.fs
 import gg.rsmod.game.fs.def.VarpDef
 
 object NonTransmittedVarpDefinitionProvider {
+    /** The farming patches of Hosidius (farming/data/Patch.kt). */
+    val IMPORTED_PATCHES = listOf(69089, 69091, 69092, 69093)
+
     val varps =
         listOf(
             VarpDef(18150), // farming patch 8150
@@ -40,5 +43,5 @@ object NonTransmittedVarpDefinitionProvider {
             VarpDef(18391), // farming patch 8391
             VarpDef(119147), // farming patch 19147
             VarpDef(17807), // farming patch 7807
-        )
+        ) + IMPORTED_PATCHES.map { VarpDef(100_000 + it) }
 }

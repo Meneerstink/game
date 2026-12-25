@@ -16,7 +16,16 @@ import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 /** DMM source33041, NEVER Leagues30388. Pinned wiki rev15262511. Delayed bolts hit a snapshot tile, grant no XP. */
 object ThunderKhopesh {
     const val SPECIAL_ENERGY = 60
-    val PVP_BOLT_TICKS = listOf(7, 9, 11, 13)
+    /**
+     * SPELER-20261224-52 (owner: "moeten generfd worden, te overpowered nu"). OSRS never weakened it (Wiki + Annihilation updates
+     * read 25-12: four bolts on ticks 7, 9, 11, 13, +30% damage, 20% passive), so this is OURS: against a PLAYER the special has two
+     * bolts and +15% damage, the passive 10%. Against monsters everything stays the OSRS version.
+     */
+    val PVP_BOLT_TICKS = listOf(7, 9)
+    const val PVP_SPECIAL_DAMAGE = 1.15
+    const val PASSIVE_CHANCE = 0.2
+    const val PVP_PASSIVE_CHANCE = 0.1
+    fun passiveChance(targetIsPlayer: Boolean): Double = if (targetIsPlayer) PVP_PASSIVE_CHANCE else PASSIVE_CHANCE
     // Phase3 advice: use the existing melee launch delay, including dealHit's player-PID adjustment.
     // The wiki establishes one initial PvP hit; it does not establish its animation/impact offset.
     const val STANDARD_MELEE_DELAY = 1
@@ -34,7 +43,7 @@ object ThunderKhopesh {
         tile.x + 1 >= target.x && tile.x - 1 <= target.x + size - 1 && tile.z + 1 >= target.z && tile.z - 1 <= target.z + size - 1
     fun passive(player: Player, target: Pawn, landed: Boolean) {
         val look = appearance ?: return
-        if (!Dmm2Ids.ItemId.KHOPESH.matches(player.equipment[3]?.id) || !landed || player.world.randomDouble() >= 0.2) return
+        if (!Dmm2Ids.ItemId.KHOPESH.matches(player.equipment[3]?.id) || !landed || player.world.randomDouble() >= passiveChance(target is Player)) return
         // The bolt is magic damage; Protect from Melee only reduces the triggering swing.
         val max = MeleeCombatFormula.getMaxHitIgnoringMeleeProtection(player, target).toInt()
         bolt(player, target, Tile(target.getCentreTile()), look.passiveDelay, 0, max / 2, special = false)
@@ -56,7 +65,7 @@ object ThunderKhopesh {
             repeat(if (pvp) 1 else 2) { index ->
                 val success = MeleeCombatFormula.getAccuracy(player, target) >= world.randomDouble()
                 landed = landed || success
-                val hit = player.dealHit(target = target, maxHit = if (pvp) kotlin.math.floor(max * 1.3) else max.toDouble(), landHit = success, delay = initialDelays[index], hitType = HitType.MELEE)
+                val hit = player.dealHit(target = target, maxHit = if (pvp) kotlin.math.floor(max * PVP_SPECIAL_DAMAGE) else max.toDouble(), landHit = success, delay = initialDelays[index], hitType = HitType.MELEE)
                 dealt += hit.hit.hitmarks.sumOf { it.damage }
             }
             if (landed) {

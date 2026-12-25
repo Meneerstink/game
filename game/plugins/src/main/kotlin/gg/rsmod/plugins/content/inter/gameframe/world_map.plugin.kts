@@ -19,6 +19,11 @@ on_button(interfaceId = WORLD_MAP_INTERFACE, component = 44) {
     player.animate(Anims.RESET)
 }
 
+// SPELER-20261224-19: every teleport destination as an icon on the world map (RuneLite World Map plugin).
+on_login {
+    WorldMapTeleports.send(player)
+}
+
 fun handleWorldMapButton(player: Player) {
     if (player.getInteractingOpcode() == 61) {
         // WERELDKAART-YOU-ARE-HERE-OUD: the client runs 755's onLoad (CS2 2045 draws 'You are here' from varc 674) inside the

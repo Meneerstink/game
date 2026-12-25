@@ -75649,6 +75649,8 @@
   examine: "A pile of stones."
 - id: 62989
   examine: "I'll have to find another exit."
+- id: 62995
+  examine: "There is nothing here to open it. Maybe it only opens from the inside?"
 - id: 63214
   examine: "I don't even want to think about what did that..."
 - id: 63251

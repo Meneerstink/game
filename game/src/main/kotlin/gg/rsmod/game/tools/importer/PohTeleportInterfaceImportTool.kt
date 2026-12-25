@@ -28,8 +28,9 @@ import java.io.ByteArrayOutputStream
  * IF_SETTEXT / IF_SETGRAPHIC / IF_SETOBJECT / IF_SETHIDE. The highlight is [COLOUR_SCRIPT], a new four-instruction clientscript
  * (IF_SETCOLOUR on a component) bound as the row's onMouseOver / onMouseLeave hook.
  *
- * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.PohTeleportInterfaceImportTool [--apply] [--replace-from-journal=<tx>]`
- * with the servers stopped. The tool owns interfaces [NEXUS] / [JEWELLERY_BOX] and clientscript [COLOUR_SCRIPT].
+ * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.PohTeleportInterfaceImportTool [--apply] [--replace | --replace-from-journal=<tx>]`
+ * with the servers stopped. `--replace` = over what the cache holds now (the first import's journal is gone): both caches must agree
+ * and every component that changes is printed, so the plan shows whether anything else was edited since. The tool owns interfaces [NEXUS] / [JEWELLERY_BOX] and clientscript [COLOUR_SCRIPT].
  */
 object PohTeleportInterfaceImportTool {
     const val NEXUS = 1178
@@ -126,7 +127,7 @@ object PohTeleportInterfaceImportTool {
 
     val BOXES =
         listOf(
-            JewelleryBox("Ring of Dueling", "Ring of dueling", 2552, listOf("Duel Arena", "Castle Wars", "Mobilising Armies", "Fist of Guthix")),
+            JewelleryBox("Ring of Dueling", "Ring of dueling", 2552, listOf("Duel Arena", "Castle Wars", "Ferox Enclave")),
             JewelleryBox("Games Necklace", "Games necklace", 3853, listOf("Burthorpe", "Barbarian Outpost", "Gamers' Grotto", "Corporeal Beast")),
             JewelleryBox("Combat bracelet", "Combat bracelet", 11118, listOf("Warriors' Guild", "Champions' Guild", "Monastery", "Ranging Guild")),
             JewelleryBox("Skills necklace", "Skills necklace", 11105, listOf("Fishing Guild", "Mining Guild", "Crafting Guild", "Cooking Guild")),
@@ -274,15 +275,35 @@ object PohTeleportInterfaceImportTool {
         return out.toByteArray()
     }
 
+    /** The sha1 of every file this tool owns as [library] holds it now, by journal location name. */
+    private fun installed(library: CacheLibrary): Map<String, String> {
+        val result = HashMap<String, String>()
+        library.data(INDEX_CLIENTSCRIPTS, COLOUR_SCRIPT, 0)?.let { result["idx${INDEX_CLIENTSCRIPTS}_grp${COLOUR_SCRIPT}_file0"] = CacheItemProbeTool.sha1(it) }
+        listOf(NEXUS, JEWELLERY_BOX).forEach { id ->
+            library.index(INDEX_INTERFACES).archive(id)?.fileIds()?.forEach { file ->
+                library.data(INDEX_INTERFACES, id, file)?.let { result["idx${INDEX_INTERFACES}_grp${id}_file$file"] = CacheItemProbeTool.sha1(it) }
+            }
+        }
+        return result
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
         val previous = args.firstOrNull { it.startsWith("--replace-from-journal=") }?.substringAfter('=')?.let(LootKeyInterfaceImportTool::journalIntendedSha1s) ?: emptyMap()
+        val replace = "--replace" in args
+        val current = HashMap<String, String>()
         val fonts: LootKeyInterfaceImportTool.Fonts
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
             fonts = LootKeyInterfaceImportTool.fonts(library)
-            if (previous.isEmpty()) {
+            if (replace) {
+                current += installed(library)
+                OsrsItemImportTool.TARGETS.drop(1).forEach { target ->
+                    val other = CacheLibrary(target)
+                    try { check(installed(other) == current) { "$target differs from ${OsrsItemImportTool.TARGETS[0]}; refusing" } } finally { other.close() }
+                }
+            } else if (previous.isEmpty()) {
                 require(library.index(INDEX_CLIENTSCRIPTS).archive(COLOUR_SCRIPT) == null) { "clientscript $COLOUR_SCRIPT already exists" }
                 listOf(NEXUS, JEWELLERY_BOX).forEach { require(library.index(INDEX_INTERFACES).archive(it) == null) { "interface $it already exists" } }
             }
@@ -293,14 +314,14 @@ object PohTeleportInterfaceImportTool {
         mutations +=
             CacheMutation(
                 INDEX_CLIENTSCRIPTS, COLOUR_SCRIPT, 0, colourScript(), "clientscript $COLOUR_SCRIPT (text highlight)",
-                expectedCurrentSha1 = previous["idx${INDEX_CLIENTSCRIPTS}_grp${COLOUR_SCRIPT}_file0"],
+                expectedCurrentSha1 = (previous + current)["idx${INDEX_CLIENTSCRIPTS}_grp${COLOUR_SCRIPT}_file0"],
             )
         listOf(NEXUS to nexus(fonts), JEWELLERY_BOX to jewelleryBox(fonts)).forEach { (interfaceId, comps) ->
             comps.forEach { c ->
                 mutations +=
                     CacheMutation(
                         INDEX_INTERFACES, interfaceId, c.id, DeathsOfficeInterfaceImportTool.encode(c), "interface $interfaceId:${c.id} type=${c.type}",
-                        expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${interfaceId}_file${c.id}"],
+                        expectedCurrentSha1 = (previous + current)["idx${INDEX_INTERFACES}_grp${interfaceId}_file${c.id}"],
                     )
             }
         }
@@ -308,6 +329,7 @@ object PohTeleportInterfaceImportTool {
         val plan = transaction.preflight()
         val errors = transaction.blockingErrors(plan)
         println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        plan.filter { it.outcome.name != "NO_OP" }.forEach { println("  CHANGE $it") }
         errors.forEach { println("  BLOCKED: $it") }
         check(errors.isEmpty()) { "preflight blocked; nothing written" }
         if (!apply) {

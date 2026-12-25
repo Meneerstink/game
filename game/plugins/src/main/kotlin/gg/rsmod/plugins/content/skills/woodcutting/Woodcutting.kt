@@ -171,7 +171,7 @@ object Woodcutting {
         // OSRS Wiki "Woodcutting cape": "When worn, additional 10% chance of a bird nest falling while chopping trees" (max cape too).
         val nestChance =
             (1.0 / 256) * if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.WOODCUTTING)) 1.1 else 1.0
-        if (!tryBirdNest(player, nestChance, if (tree == TreeType.IVY) "ivy" else "tree")) return false
+        if (tree != TreeType.REDWOOD && !tryBirdNest(player, nestChance, if (tree == TreeType.IVY) "ivy" else "tree")) return false
         // HERC-WOODCUTTING-FORESTRY-TIMER: oak/willow/teak/maple/mahogany/yew/magic/hollow world trees fall on the OSRS
         // Forestry timer (rsmod Woodcutting.kt isTreeDespawnRequired); the rest keep their deplete chance.
         val felled =
@@ -210,7 +210,8 @@ object Woodcutting {
                         for (offset in offsets) {
                             val tile = obj.tile.transform(offset.first, offset.second, 1)
                             val candidate = world.getObject(tile, ObjectType.INTERACTABLE)
-                            if (candidate != null) {
+                            // Above a redwood stands the next floor of the same tree, not its crown.
+                            if (candidate != null && tree != TreeType.REDWOOD) {
                                 canopy = candidate
                                 break
                             }

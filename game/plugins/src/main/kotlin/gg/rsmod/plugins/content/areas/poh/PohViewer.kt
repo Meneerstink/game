@@ -20,11 +20,16 @@ import gg.rsmod.plugins.api.ext.*
  * empty cell next to a doorway offers "Add room": the Room Creation Menu, then the room is built facing that doorway.
  *
  * Layout: [HouseViewerInterfaceImportTool] (interface [VIEWER]); logic after OSRS (`poh_viewer` clientscripts, OSRS Wiki "House
- * Viewer") and Near-Reality `HouseViewer`, with this server's own checks - the same as building on a doorway ([PohConstruct]):
- * room limit, house size, a room below upstairs rooms, one games room / menagerie / gallery, coins and level. The fixed house
- * (garden, PvP/PvM room, portal chamber, chapel, dining room) can only be turned, within the rotations that keep its doorway on the
- * garden. Not allowed (house stays consistent): moving or deleting the room the player stands in, moving or turning a room with a
- * staircase / trapdoor / ladder built in it, moving a room that holds up a room above it.
+ * Viewer") and the donors Kronos / Near-Reality `HouseViewer`: room limit, house size, a room below upstairs rooms, one games room /
+ * menagerie / gallery, coins and level. The fixed house (garden, PvP/PvM room, portal chamber, chapel, dining room) can only be
+ * turned, within the rotations that keep its doorway on the garden. Not allowed (house stays consistent): deleting the room the
+ * player stands in, moving or turning a room with a staircase / trapdoor / ladder built in it, moving a room that holds up a room
+ * above it.
+ *
+ * Owner 24-12 ('moven lijkt niet te werken'): a built room moves to ANY free cell of the map and turns ANY way, and a room is
+ * added on any free cell - as both donors (`House.canMoveRoom` / `canAddRoom` have no doorway rule). Until then a move, a turn or
+ * a new room was refused unless a doorway lined up with a neighbour's, with only a chat line behind the window. A refusal now
+ * also shows in the window ([refuse]); the red marks in the side panel still show which doorways connect.
  *
  * Opened from House Options ("View House", 398:35) in the player's own house, in building mode.
  */
@@ -50,6 +55,9 @@ object PohViewer {
         var moving = false
         var dest: Pair<Int, Int>? = null
         var rot = 0
+
+        /** A refusal to show in the side panel instead of the hint, until the next click ([refuse]). */
+        var note: String? = null
 
         /** Last sprite/angle/op sent per raster cell (only changes are sent). */
         val sentGfx = arrayOfNulls<String>(T.CELLS * T.CELLS)
@@ -305,7 +313,8 @@ object PohViewer {
         for (row in 0 until T.CELLS) {
             for (col in 0 until T.CELLS) {
                 val c = T.cell(col, row)
-                val shown = col < n && row < n
+                // A cell outside the house grid (the house lies against its edge) is not drawn: nothing can stand there.
+                val shown = col < n && row < n && inGrid(col - ox, row - oz)
                 player.setComponentHidden(VIEWER, c, !shown)
                 if (shown) {
                     player.runClientScript(
@@ -429,6 +438,8 @@ object PohViewer {
                 arrow(player, T.ANTICLOCKWISE_BUTTON, "Counter-clockwise", false)
             }
         }
+        s.note?.let { player.setComponentText(VIEWER, T.HINT, "<col=ff3030>$it</col>") }
+        s.note = null
         val rooms = PohRooms.rooms(player)
         val idle = s.mode == Mode.NONE
         button(player, T.DUNGEON, "Dungeon", idle && s.plane != PohRooms.DUNGEON && rooms.any { it.plane == PohRooms.DUNGEON }, pressed = s.plane == PohRooms.DUNGEON)
@@ -455,8 +466,30 @@ object PohViewer {
         val sel = s.sel ?: return emptyList()
         val fixed = fixedAt(sel.first, sel.second, s.plane)
         if (fixed != null) return PlayerHouse.allowedRotations(player.world, PlayerHouse.styleOf(player), fixed).map { (it + fixed.baseRot) and 3 }
+        // A built room turns any way (OSRS and the donors): a doorway onto a wall is simply closed off.
+        return listOf(0, 1, 2, 3)
+    }
+
+    /** The turns of the selected room that put one of its doorways on a neighbour's doorway at [at] (the default after a move). */
+    private fun liningUp(
+        player: Player,
+        s: State,
+        at: Pair<Int, Int>,
+    ): List<Int> {
+        val sel = s.sel ?: return emptyList()
         val facing = facingDoors(player, at.first, at.second, s.plane, except = sel)
         return (0..3).filter { r -> doorSides(player, sel.first, sel.second, s.plane, r).any { it in facing } }
+    }
+
+    /** A refused click: the reason as a game message and, in red, in the window itself (the chat is easily missed behind it). */
+    private fun refuse(
+        player: Player,
+        s: State,
+        reason: String,
+    ) {
+        player.message(reason)
+        s.note = reason
+        refresh(player)
     }
 
     // ---- clicks ----
@@ -487,22 +520,19 @@ object PohViewer {
                 if (view != null || fixedAt(x, z, s.plane) != null) return
                 if (!fitsAfterMove(player, sel, x to z)) {
                     val dim = PohRooms.maxDimension(player.skills.getMaxLevel(Skills.CONSTRUCTION))
-                    player.message("Your house can't be any bigger: with your Construction level it may only be $dim rooms across.")
+                    refuse(player, s, "Your house can't be any bigger: with your Construction level it may only be $dim rooms across.")
                     return
                 }
                 if (s.plane == PohRooms.UPSTAIRS && !PohRooms.supportsAbove(player, x, z)) {
-                    player.message("There is no room below to hold up a room there.")
+                    refuse(player, s, "There is no room below to hold up a room there.")
                     return
                 }
-                val allowed = allowedRotations(player, s, x to z)
-                if (allowed.isEmpty()) {
-                    player.message("The ${room.type.displayName.lowercase()} has no doorway that can line up with a neighbouring room there.")
-                    return
-                }
+                // Any free cell will do (Kronos `HouseViewer.moveRoom`); the room arrives turned so a doorway connects when one can.
+                val lining = liningUp(player, s, x to z)
                 s.dest = x to z
                 s.moving = true
                 s.mode = Mode.ORIENT
-                s.rot = if (room.rot in allowed || allowed.isEmpty()) room.rot else allowed.first()
+                s.rot = if (room.rot in lining || lining.isEmpty()) room.rot else lining.first()
                 refresh(player)
             }
             Mode.ORIENT -> Unit
@@ -516,9 +546,8 @@ object PohViewer {
         val room = PohRooms.roomAt(player, sel.first, sel.second, s.plane) ?: return
         val name = room.type.displayName.lowercase()
         when {
-            standingIn(player, room.x, room.z, room.plane) -> player.message("You can't move the room you are standing in.")
-            PohRooms.holdsUp(player, room) -> player.message("You can't move the $name: it holds up the room above it.")
-            PohRooms.hasJoin(player, room) -> player.message("You'll have to remove the stairs from the $name before you can move it.")
+            PohRooms.holdsUp(player, room) -> refuse(player, s, "You can't move the $name: it holds up the room above it.")
+            PohRooms.hasJoin(player, room) -> refuse(player, s, "You'll have to remove the stairs from the $name before you can move it.")
             else -> {
                 s.mode = Mode.MOVE
                 s.moving = true
@@ -533,13 +562,13 @@ object PohViewer {
         val sel = s.sel ?: return
         val view = viewAt(player, sel.first, sel.second, s.plane) ?: return
         val name = view.name.lowercase()
-        val inIt = if (view.fixed != null) PlayerHouse.roomAt(player.tile) == view.fixed else standingIn(player, sel.first, sel.second, s.plane)
-        if (inIt) {
-            player.message("You can't turn the room you are standing in.")
+        // A built room may turn with the player in it (the rebuild puts them on the nearest free tile); the fixed house's may not.
+        if (view.fixed != null && PlayerHouse.roomAt(player.tile) == view.fixed) {
+            refuse(player, s, "You can't turn the room you are standing in.")
             return
         }
         if (view.built != null && PohRooms.hasJoin(player, view.built)) {
-            player.message("You'll have to remove the stairs from the $name before you can turn it.")
+            refuse(player, s, "You'll have to remove the stairs from the $name before you can turn it.")
             return
         }
         s.mode = Mode.ORIENT
@@ -559,14 +588,14 @@ object PohViewer {
         val allowed = allowedRotations(player, s, at)
         val name = viewAt(player, s.sel!!.first, s.sel!!.second, s.plane)?.name?.lowercase() ?: return
         if (allowed.isEmpty()) {
-            player.message("The $name has no doorway that can line up with a neighbouring room there.")
+            refuse(player, s, "The $name can't be turned here.")
             return
         }
         val stepBy = if (clockwise) 1 else 3
         var next = (s.rot + stepBy) and 3
         while (next != s.rot && next !in allowed) next = (next + stepBy) and 3
         if (next == s.rot && s.rot in allowed) {
-            player.message("The $name can only face this way: its doorway must line up.")
+            refuse(player, s, "The $name can only face this way: its doorway must stay on the garden.")
             return
         }
         s.rot = next
@@ -589,7 +618,7 @@ object PohViewer {
         val view = viewAt(player, sel.first, sel.second, s.plane) ?: return
         val at = (if (s.moving) s.dest else sel) ?: return
         if (s.rot !in allowedRotations(player, s, at)) {
-            player.message("The ${view.name.lowercase()} needs a doorway that lines up with a neighbouring room.")
+            refuse(player, s, "The ${view.name.lowercase()} can't face that way.")
             return
         }
         val fixed = view.fixed
@@ -600,6 +629,10 @@ object PohViewer {
             if (s.moving) {
                 // Re-check what may have changed since Move: the cell is still free and in the house limits.
                 if (viewAt(player, at.first, at.second, s.plane) != null || !fitsAfterMove(player, sel, at)) return
+                // Standing in the room that moves: the player goes with it (the rebuild keeps their place in the house).
+                if (standingIn(player, sel.first, sel.second, s.plane)) {
+                    player.moveTo(player.tile.transform((at.first - sel.first) * 8, (at.second - sel.second) * 8))
+                }
                 PohRooms.moveRoom(player, built, at.first, at.second, s.rot)
             } else {
                 PohRooms.addRoom(player, built.copy(rot = s.rot))
@@ -626,12 +659,12 @@ object PohViewer {
         val room = PohRooms.roomAt(player, sel.first, sel.second, s.plane) ?: return
         val name = room.type.displayName.lowercase()
         when {
-            standingIn(player, room.x, room.z, room.plane) -> player.message("You can't delete the room you are standing in.")
-            PohRooms.holdsUp(player, room) -> player.message("You can't remove the $name: it holds up the room above it.")
+            standingIn(player, room.x, room.z, room.plane) -> refuse(player, s, "You can't delete the room you are standing in.")
+            PohRooms.holdsUp(player, room) -> refuse(player, s, "You can't remove the $name: it holds up the room above it.")
             room.type == PohRooms.RoomType.COSTUME_ROOM && PohCostume.anyStored(player) ->
-                player.message("You'll have to empty the furniture before you can remove the $name.")
+                refuse(player, s, "You'll have to empty the furniture before you can remove the $name.")
             room.type == PohRooms.RoomType.MENAGERIE && PohMenagerie.stored(player) > 0 ->
-                player.message("You'll have to take your pets out of the pet house before you can remove the $name.")
+                refuse(player, s, "You'll have to take your pets out of the pet house before you can remove the $name.")
             else -> {
                 val plane = s.plane
                 // A dialogue can't run while a main-screen window is open (PawnQueueTaskSet.isPaused): close, ask, show again.
@@ -660,7 +693,7 @@ object PohViewer {
         refresh(player)
     }
 
-    /** "Add room" on an empty cell: the doorway checks of [PohConstruct.doorBuild], the Room Creation Menu, then built facing a doorway. */
+    /** "Add room" on an empty cell: the limits, the Room Creation Menu, then built with a doorway on a neighbour's when one can. */
     private fun addRoom(
         player: Player,
         s: State,
@@ -672,20 +705,16 @@ object PohViewer {
         val level = player.skills.getCurrentLevel(Skills.CONSTRUCTION)
         val facing = facingDoors(player, x, z, plane)
         when {
-            facing.isEmpty() -> {
-                player.message("You can only build a room next to a doorway of another room.")
-                return
-            }
             PohRooms.roomCount(player) >= PohRooms.maxRooms(level) -> {
-                player.message("You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
+                refuse(player, s, "You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
                 return
             }
             !PohRooms.fitsDimension(player, x, z) -> {
-                player.message("Your house can't be any bigger: with your Construction level it may only be ${PohRooms.maxDimension(level)} rooms across.")
+                refuse(player, s, "Your house can't be any bigger: with your Construction level it may only be ${PohRooms.maxDimension(level)} rooms across.")
                 return
             }
             plane == PohRooms.UPSTAIRS && !PohRooms.supportsAbove(player, x, z) -> {
-                player.message("There is no room below to hold up a room here.")
+                refuse(player, s, "There is no room below to hold up a room here.")
                 return
             }
         }
@@ -706,12 +735,8 @@ object PohViewer {
                 open(player, plane, null)
                 return@queue
             }
-            val rot = (0..3).firstOrNull { r -> PohConstruct.doorSides(player, type, r).any { it in facing } }
-            if (rot == null) {
-                player.message("That room has no doorway that could line up there.")
-                open(player, plane, null)
-                return@queue
-            }
+            // Any free cell (Kronos `HouseViewer.addRoom`); turned so a doorway connects when one can, Rotate does the rest.
+            val rot = (0..3).firstOrNull { r -> PohConstruct.doorSides(player, type, r).any { it in facing } } ?: 0
             // Re-check after the menu (the coins may have gone, the cell may be taken).
             if (PohRooms.roomAt(player, x, z, plane) != null || player.inventory.getItemCount(Items.COINS_995) < type.cost) {
                 open(player, plane, null)

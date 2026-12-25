@@ -121,12 +121,20 @@ object LarransChests {
         LOBSTER(Items.RAW_LOBSTER_NOTED, 163..342, 150..525),
     }
 
-    /** The fish roll for Fishing level [level]; [rnd] gives uniform 0..1 numbers, [sub] 0..7 for the manta / turtle / shark sub-table. */
-    fun fish(level: Int, rnd: () -> Double, sub: () -> Int): Fish? {
-        val order = listOf(
+    /** The Dagon'hai pieces of the big chest, each 1 in [DAGONHAI_CHANCE]. */
+    val DAGONHAI = listOf(Items.DAGONHAI_HAT, Items.DAGONHAI_ROBE_TOP, Items.DAGONHAI_ROBE_BOTTOM)
+    const val DAGONHAI_CHANCE = 256
+
+    /** The fish in the order they are rolled, with their chance at Fishing [level]; none of them = a lobster. */
+    fun fishOrder(level: Int): List<Pair<Fish, Double>> =
+        listOf(
             Fish.MANTA to interp(-10, 20, level), Fish.TURTLE to interp(-10, 50, level), Fish.SHARK to interp(-60, 40, level),
             Fish.MONKFISH to interp(0, 170, level), Fish.SWORDFISH to interp(25, 200, level), Fish.TUNA to interp(160, 0, level),
         )
+
+    /** The fish roll for Fishing level [level]; [rnd] gives uniform 0..1 numbers, [sub] 0..7 for the manta / turtle / shark sub-table. */
+    fun fish(level: Int, rnd: () -> Double, sub: () -> Int): Fish? {
+        val order = fishOrder(level)
         for ((fish, chance) in order) {
             if (rnd() < chance) {
                 if (fish == Fish.MANTA || fish == Fish.TURTLE || fish == Fish.SHARK) {
@@ -149,7 +157,7 @@ object LarransChests {
         val world = player.world
         val out = ArrayList<Item>()
         if (big) {
-            listOf(Items.DAGONHAI_HAT, Items.DAGONHAI_ROBE_TOP, Items.DAGONHAI_ROBE_BOTTOM).forEach { if (world.random(255) == 0) out += Item(it) }
+            DAGONHAI.forEach { if (world.random(DAGONHAI_CHANCE - 1) == 0) out += Item(it) }
         }
         val table = if (big) BIG_TABLE else SMALL_TABLE
         var pick = world.random(table.sumOf { it.weight } - 1)

@@ -14,6 +14,7 @@ import gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports
  *   counterpart ladder). No evidence -> not handled, so the unhandled-actions log keeps reporting it.
  * - Climb (middle floors): Void's 667 choice "What would you like to do?" - "Go up the stairs." / "Go down the stairs." / "Never mind."
  *   (content/entity/obj/Stairs.kt), then the object's own Climb-up / Climb-down route (its handler when one is bound).
+ *   A loc with only "Climb" that leads one way (nearly every flight of the Kourend map) skips the choice.
  */
 world.plugins.bindObjectFallback { player, obj, opt ->
     // LADDER-NPE: a multiloc can transform to -1 (nothing) for this player - then there is no definition and no fallback.
@@ -31,6 +32,11 @@ world.plugins.bindObjectFallback { player, obj, opt ->
             val canUp = up >= 0 || (ladder && GenericLadders.destination(player.world, obj, player.tile, GenericLadders.Direction.UP) != null)
             val canDown = down >= 0 || (ladder && GenericLadders.destination(player.world, obj, player.tile, GenericLadders.Direction.DOWN) != null)
             if (!canUp && !canDown) return@bindObjectFallback false
+            // OSRS-GEBIED-WERKING-2412: a flight with only "Climb" that leads one way climbs at once, like OSRS; the menu is for middle floors.
+            if (GenericLadders.climbsOnly(def) && canUp != canDown) {
+                val only = if (canUp) GenericLadders.Direction.UP else GenericLadders.Direction.DOWN
+                return@bindObjectFallback climb(player, obj, 0, only, ladder)
+            }
             player.queue {
                 when (options("Go up the stairs.", "Go down the stairs.", "Never mind.", title = "What would you like to do?")) {
                     1 -> climbVia(player, obj, up, GenericLadders.Direction.UP, ladder)

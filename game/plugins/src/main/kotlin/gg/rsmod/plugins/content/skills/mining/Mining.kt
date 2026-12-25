@@ -152,7 +152,7 @@ object Mining {
             rock != RockType.CONCENTRATED_GOLD &&
             rock.products.isEmpty()
         ) {
-            player.inventory.add(Items.UNCUT_DIAMOND + (player.world.random(0..3) * 2))
+            gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, Items.UNCUT_DIAMOND + (player.world.random(0..3) * 2), 1)
         }
         if (player.hasEquipped(
                 EquipmentType.CHEST,
@@ -164,7 +164,7 @@ object Mining {
             rock != RockType.ESSENCE
         ) {
             if ((rock.varrockArmourAffected - (player.getEquipment(EquipmentType.CHEST)?.id ?: -1)) >= 0) {
-                player.inventory.add(rock.reward)
+                gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, rock.reward, 1)
             }
         }
         val reward =
@@ -200,7 +200,7 @@ object Mining {
         var capeBonusXp = 0.0
         if (mined.hasSucceeded() && rock in MINING_CAPE_ROCKS &&
             gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.MINING) &&
-            player.world.randomDouble() < 0.05 && player.inventory.add(rock.reward).hasSucceeded()
+            player.world.randomDouble() < 0.05 && gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, rock.reward, 1).hasSucceeded()
         ) capeBonusXp = rock.experience
         player.addXp(Skills.MINING, (product?.experience ?: rock.experience) + capeBonusXp, checkBrawlingGloves = true)
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.mining(player, rock)
@@ -233,7 +233,7 @@ object Mining {
             it.messageBox("You need a Mining level of ${rock.level} to mine this rock.")
             return false
         }
-        if (p.inventory.isFull) {
+        if (p.inventory.isFull && !MiningBags.takesMined(p, rock.reward)) {
             it.messageBox(
                 "Your inventory is too full to hold any more ${if (rock == RockType.ESSENCE) "essence" else "ores"}.",
             )

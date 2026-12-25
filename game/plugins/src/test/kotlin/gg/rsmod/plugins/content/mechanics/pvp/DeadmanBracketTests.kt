@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
  * included), the HUD shows exactly that bracket, and the danger signs are grouped per opening.
  */
 class DeadmanBracketTests {
-    /** DMM-ARMAGEDDON D8 (owner 20-11-2026): the five Armageddon brackets replace the +/-14 range; the last one runs to 138. */
+    /** DMM-ARMAGEDDON D8 (owner 20-11-2026): the five Armageddon brackets replace the +/-14 range; the last one runs to 126. */
     @Test
     fun `the bracket is the Armageddon bracket of the combat level`() {
         assertEquals(71..90, AreaState.bracketOf(88))
@@ -20,8 +20,8 @@ class DeadmanBracketTests {
         assertEquals(3..50, AreaState.bracketOf(50))
         assertEquals(51..70, AreaState.bracketOf(51))
         assertEquals(91..110, AreaState.bracketOf(110))
-        assertEquals(111..138, AreaState.bracketOf(111))
-        assertEquals(111..138, AreaState.bracketOf(138))
+        assertEquals(111..126, AreaState.bracketOf(111))
+        assertEquals(111..126, AreaState.bracketOf(126))
         assertEquals("71-90", DeadmanHud.bracketText(88))
         assertEquals("3-50", DeadmanHud.bracketText(3))
     }

@@ -65,6 +65,7 @@ object GenericLadders {
         direction: Direction,
     ): Tile? {
         val opposite = if (direction == Direction.UP) Direction.DOWN else Direction.UP
+        climbOnlyDestination(world, ladder, from, direction)?.let { return it }
 
         // 1. One floor up or down, on the same anchor or up to FLOOR_SEARCH_RADIUS tiles off (buildings, towers); nearest first.
         val floor = ladder.tile.height + if (direction == Direction.UP) 1 else -1
@@ -94,6 +95,55 @@ object GenericLadders {
                 val mirroredFrom = Tile(from.x, from.z + (mirroredZ - ladder.tile.z), 0)
                 return standTile(world, mirroredFrom, counterpart.tile, counterpart)
             }
+        }
+        return null
+    }
+
+    /** How far the two ends of a "Climb"-only flight stand apart (Tower of Magic: 69497 at 1614,3794,0 and 69499 at 1611,3794,1). */
+    private const val CLIMB_ONLY_RADIUS = 3
+
+    /** A loc whose only way is "Climb": OSRS gives a flight that can go one way just that option (the whole Kourend map import). */
+    fun climbsOnly(def: ObjectDef): Boolean =
+        isLadder(def) && def.options.any { it.equals("climb", ignoreCase = true) } && def.options.none { optionDirection(it) != null }
+
+    /**
+     * OSRS-GEBIED-WERKING-2412: the other end of a flight of which at least one end only says "Climb". Without a direction in the
+     * option the floor decides it: the nearest such loc one floor up or down, and only when the clicked loc is the nearest end back.
+     * (On a middle floor the top of one flight stands beside the foot of the next; without that check both lead both ways.) Checked
+     * against every "Climb" loc on the imported map: 82 lead up, 82 lead down, none lead both ways.
+     */
+    private fun climbOnlyDestination(
+        world: World,
+        ladder: GameObject,
+        from: Tile,
+        direction: Direction,
+    ): Tile? {
+        val floor = ladder.tile.height + if (direction == Direction.UP) 1 else -1
+        if (floor !in 0..3) return null
+        val opposite = if (direction == Direction.UP) Direction.DOWN else Direction.UP
+        val pure = climbsOnly(ladder.getDef(world.definitions))
+        val end = nearestFlight(world, Tile(ladder.tile.x, ladder.tile.z, floor)) { climbsOnly(it) || (pure && leads(it, opposite)) } ?: return null
+        val back = nearestFlight(world, Tile(end.tile.x, end.tile.z, ladder.tile.height)) { climbsOnly(it) || leads(it, direction) }
+        if (back != null && squared(back.tile, end.tile) < squared(ladder.tile, end.tile)) return null
+        val dx = end.tile.x - ladder.tile.x
+        val dz = end.tile.z - ladder.tile.z
+        return standTile(world, Tile(from.x + dx, from.z + dz, floor), end.tile, end)
+    }
+
+    private fun leads(def: ObjectDef, direction: Direction): Boolean = isLadder(def) && def.options.any { optionDirection(it) == direction }
+
+    private fun squared(a: Tile, b: Tile): Int = (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)
+
+    private fun nearestFlight(world: World, tile: Tile, accept: (ObjectDef) -> Boolean): GameObject? {
+        val around =
+            (-CLIMB_ONLY_RADIUS..CLIMB_ONLY_RADIUS).flatMap { dx ->
+                (-CLIMB_ONLY_RADIUS..CLIMB_ONLY_RADIUS).map { dz -> Tile(tile.x + dx, tile.z + dz, tile.height) }
+            }.sortedBy { squared(it, tile) }
+        for (t in around) {
+            val chunk = world.chunks.get(t, createIfNeeded = true) ?: continue
+            chunk.getEntities<GameObject>(t, EntityType.STATIC_OBJECT, EntityType.DYNAMIC_OBJECT)
+                .firstOrNull { accept(it.getDef(world.definitions)) }
+                ?.let { return it }
         }
         return null
     }

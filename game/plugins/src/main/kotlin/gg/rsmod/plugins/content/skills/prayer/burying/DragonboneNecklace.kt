@@ -36,7 +36,8 @@ object DragonboneNecklace {
         player: Player,
         bone: Int,
     ) {
-        if (player.getEquipment(EquipmentType.AMULET)?.id != Items.DRAGONBONE_NECKLACE) return
+        val worn = player.getEquipment(EquipmentType.AMULET)?.id
+        if (worn != Items.DRAGONBONE_NECKLACE && worn != Bonecrusher.NECKLACE) return
         val points = points(bone)
         if (points > 0) player.skills.alterCurrentLevel(Skills.PRAYER, points)
     }

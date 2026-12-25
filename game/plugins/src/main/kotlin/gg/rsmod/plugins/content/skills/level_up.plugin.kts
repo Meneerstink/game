@@ -111,9 +111,9 @@ set_level_up_logic {
                 if (lastCombat >= combatArray[i] || currentCombatLevel < combatArray[i]) {
                     continue
                 }
-                if (currentCombatLevel == 138) {
+                if (currentCombatLevel == Skills.MAX_COMBAT_LVL) {
                     player.message(
-                        "<col=800000>Congratulations! Your Combat level is now 138! You've achieved the highest Combat level possible!",
+                        "<col=800000>Congratulations! Your Combat level is now ${Skills.MAX_COMBAT_LVL}! You've achieved the highest Combat level possible!",
                         type = ChatMessageType.GAME_MESSAGE,
                     )
                 } else {

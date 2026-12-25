@@ -19,7 +19,16 @@ val RINGS =
         "akr" to Tile(1826, 3540, 0), // Great Kourend: Hosidius Vinery
     )
 
+/**
+ * The flour bin of the Hosidius windmill came in without its shapes; the rev-667 one of the mill of Lumbridge has the same size and
+ * fills with the same hopper (objs/mill).
+ */
+val FLOUR_BIN = 36880
+val HOSIDIUS_BIN = Tile(1732, 3541, 0)
+
 on_world_init {
+    world.getObject(HOSIDIUS_BIN, ObjectType.INTERACTABLE)?.let { world.remove(it) }
+    world.spawn(DynamicObject(FLOUR_BIN, 10, 0, HOSIDIUS_BIN))
     RINGS.forEach { (code, tile) ->
         val old = listOf(ObjectType.INTERACTABLE, ObjectType.FLOOR_DECORATION).mapNotNull { world.getObject(tile, it) }
         old.forEach { world.remove(it) }

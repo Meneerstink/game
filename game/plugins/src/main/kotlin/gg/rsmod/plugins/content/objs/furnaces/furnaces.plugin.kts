@@ -37,6 +37,10 @@ Smelting.standardOreIds.forEach { if (!oresList.contains(it)) oresList.add(it) }
  */
 standardFurnaces.forEach { furnace ->
     on_item_on_obj(obj = furnace, item = Items.LIMESTONE) { gg.rsmod.plugins.content.quests.foundation.bracket.RegicideBomb.heatLimestone(player) }
+    // OSRS Wiki "Lovakite ore": only the lovakite furnace is hot enough for it.
+    on_item_on_obj(obj = furnace, item = gg.rsmod.plugins.content.areas.kourend.KourendItems.LOVAKITE_ORE) {
+        player.message("This furnace is the wrong temperature to smelt lovakite.")
+    }
     on_obj_option(obj = furnace, option = "smelt") {
 
         /**

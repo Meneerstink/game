@@ -26,6 +26,8 @@ dependencies {
 test {
     // Ordinary targeted Gradle runs need the same branch data as the clue integration runner.
     systemProperty 'rsps.data', rootProject.file('data').absolutePath
+    // -PclientSrc=<client checkout> lets the client/server key tests read the client branch that ships with this server branch.
+    systemProperty 'rsps.clientSrc', (project.findProperty('clientSrc') ?: 'C:/RSPS/2011scape-client/2011scape-client')
     inputs.dir(rootProject.file('data/cfg/clue')).withPropertyName('clueCatalogues')
     inputs.files(rootProject.file('docs/CLUE/cache/puzzle-routes.json'),
         rootProject.file('docs/CLUE/cache/puzzle-source-items.json'),

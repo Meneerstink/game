@@ -1,61 +1,148 @@
 package gg.rsmod.plugins.content.areas.kourend
 
+import gg.rsmod.game.fs.def.ObjectDef
+import gg.rsmod.plugins.content.skills.cooking.CookingAction
+import gg.rsmod.plugins.content.skills.cooking.CookingData
 import gg.rsmod.plugins.content.skills.mining.Mining
-import gg.rsmod.plugins.content.skills.mining.RockType
+import gg.rsmod.plugins.content.skills.smithing.Smelting
 import gg.rsmod.plugins.content.skills.woodcutting.TreeType
 import gg.rsmod.plugins.content.skills.woodcutting.Woodcutting
 
 /*
- * Great Kourend (OSRS map import): its trees and ore rocks have new local ids that [TreeType.objectIds] / [RockType.objectIds]
- * (rev-667 ids) do not know, so "Chop down" and "Mine" answered nothing (owner 24-12 'fix alles van de lijst').
- * Same route as skills/mining/osrs_imported_rocks.plugin.kts: give each loc its depleted form (Woodcutting.kt / Mining.kt read
- * ObjectDef.depleted) and run the normal skill with the matching type, so levels, xp, logs/ore and respawn are the existing ones.
- * Stumps are the rev-667 stumps the same tree kinds already use in objs.yml; the empty rocks are the imported OSRS ROCKS1/ROCKS2
- * (data/cfg/toa/ids.tsv loc 11390/11391), which osrs_imported_rocks.plugin.kts already answers with "no ore available".
+ * Every loc an OSRS map import brought in that is an ordinary skilling object ([ImportedMapObjects], recognised by its cache name):
+ * trees, ore rocks, crops, sinks, ranges, anvils, looms and plain furniture. The normal skill runs with the matching type, so levels,
+ * xp, products and respawn are the existing ones. Trees and rocks get their empty form through ObjectDef.depleted, which
+ * Woodcutting.kt / Mining.kt read (the same route as skills/mining/osrs_imported_rocks.plugin.kts); the empty rocks are the imported
+ * OSRS ROCKS1 / ROCKS2, which that script already answers with "no ore available".
+ *
+ * Late: it only fills what no other script claimed.
  */
-val TREE_STUMP = 1343
-val DEAD_TREE_STUMP = 1347
-val OAK_STUMP = 1356
-val WILLOW_STUMP = 5554
-val MAPLE_STUMP = 7400
-val YEW_STUMP = 7402
+val RAW_FOOD: Set<Int> = CookingData.values.map { it.raw }.toSet()
 
-/** Local tree id -> (tree kind, stump). */
-val kourendTrees: Map<Int, Pair<TreeType, Int>> =
-    listOf(67289, 67290, 67291).associateWith { TreeType.TREE to TREE_STUMP } +
-        listOf(66338, 66339, 67292, 67293, 67294, 67296, 67297, 67332, 67333).associateWith { TreeType.TREE to DEAD_TREE_STUMP } +
-        listOf(68113, 70952).associateWith { TreeType.OAK to OAK_STUMP } +
-        listOf(68112, 68116, 68117, 68119).associateWith { TreeType.WILLOW to WILLOW_STUMP } +
-        listOf(68118).associateWith { TreeType.MAPLE to MAPLE_STUMP } +
-        listOf(68114).associateWith { TreeType.YEW to YEW_STUMP }
+fun depletesInto(def: ObjectDef, empty: Int) {
+    if (world.definitions.getNullable(ObjectDef::class.java, empty) != null) def.depleted = empty
+}
 
-val OSRS_ROCKS1 = 66311
-val OSRS_ROCKS2 = 66312
-
-/** Local rock id -> (rock kind, empty rock). */
-val kourendRocks: Map<Int, Pair<RockType, Int>> =
-    mapOf(
-        68144 to (RockType.IRON to OSRS_ROCKS2),
-        68145 to (RockType.COAL to OSRS_ROCKS1),
-        68146 to (RockType.COAL to OSRS_ROCKS2),
-    )
-
-kourendTrees.forEach { (tree, kind) ->
-    val def = world.definitions.getNullable(ObjectDef::class.java, tree) ?: return@forEach
-    if (tree in TreeType.objects || 1 in world.plugins.boundObjectOptions(tree)) return@forEach
-    if (world.definitions.getNullable(ObjectDef::class.java, kind.second) != null) def.depleted = kind.second
-    on_obj_option(obj = tree, option = 1) {
-        val obj = player.getInteractingGameObj()
-        player.queue { Woodcutting.chopDownTree(this, obj, kind.first) }
+/** "Cook" on a range: with one kind of raw food the same box as using it on the range, with more the choice between them. */
+fun cook(player: Player, range: Int) {
+    val raw = player.inventory.filterNotNull().map { it.id }.filter { it in RAW_FOOD }.distinct()
+    when (raw.size) {
+        0 -> player.message("You have nothing to cook.")
+        1 -> world.plugins.executeItemOnObject(player, range, raw[0])
+        else ->
+            player.queue {
+                produceItemBox(
+                    *raw.take(10).toIntArray(),
+                    option = SkillDialogueOption.COOK,
+                    title = "Choose what to cook,<br>then click on the item to begin.",
+                    logic = { chosen, amount ->
+                        CookingData.cookingDefinitions[chosen]?.let { food -> player.queue { CookingAction.cook(this, food, amount, false) } }
+                    },
+                )
+            }
     }
 }
 
-kourendRocks.forEach { (rock, kind) ->
-    val def = world.definitions.getNullable(ObjectDef::class.java, rock) ?: return@forEach
-    if (rock in RockType.objects || 1 in world.plugins.boundObjectOptions(rock)) return@forEach
-    if (world.definitions.getNullable(ObjectDef::class.java, kind.second) != null) def.depleted = kind.second
-    on_obj_option(obj = rock, option = 1) {
+fun search(player: Player, message: String) {
+    player.lockingQueue(lockState = LockState.FULL) {
+        player.animate(Anims.REACH_FORWARD)
+        wait(2)
+        player.filterableMessage(message)
+    }
+}
+
+fun bindImported(id: Int, def: ObjectDef) {
+    val name = def.name.lowercase()
+    ImportedMapObjects.ITEM_TWINS[name]?.let { world.plugins.shareItemOnObject(id, it) }
+    val bound = world.plugins.boundObjectOptions(id)
+    def.options.forEachIndexed { index, text ->
+        val slot = index + 1
+        val option = text?.lowercase() ?: return@forEachIndexed
+        if (slot in bound) return@forEachIndexed
+        when (option) {
+            "chop down" -> {
+                val (type, stump) = ImportedMapObjects.TREES[name] ?: return@forEachIndexed
+                depletesInto(def, stump)
+                on_obj_option(obj = id, option = slot) {
+                    val obj = player.getInteractingGameObj()
+                    player.queue { Woodcutting.chopDownTree(this, obj, type) }
+                }
+            }
+            "mine" -> {
+                val type = ImportedMapObjects.ROCKS[name] ?: return@forEachIndexed
+                depletesInto(def, ImportedMapObjects.emptyRock(id))
+                on_obj_option(obj = id, option = slot) {
+                    val obj = player.getInteractingGameObj()
+                    player.queue { Mining.mineRock(this, obj, type) }
+                }
+            }
+            "cook" -> if (name in ImportedMapObjects.ITEM_TWINS) on_obj_option(obj = id, option = slot) { cook(player, id) }
+            "search" -> {
+                val message = ImportedMapObjects.searchMessage(name) ?: return@forEachIndexed
+                on_obj_option(obj = id, option = slot) { search(player, message) }
+            }
+            "open" ->
+                when (name) {
+                    // The import has no open form of these; OSRS finds nothing in them either.
+                    "drawers", "closed chest" -> on_obj_option(obj = id, option = slot) { search(player, ImportedMapObjects.searchMessage(name)!!) }
+                    "locked door" -> on_obj_option(obj = id, option = slot) { player.message("The door is locked.") }
+                }
+            else -> {
+                val twin = ImportedMapObjects.TWINS.firstOrNull { it.option == option && name in it.names } ?: return@forEachIndexed
+                val twinSlot =
+                    world.definitions.getNullable(ObjectDef::class.java, twin.twin)?.options?.indexOfFirst { it.equals(option, ignoreCase = true) } ?: -1
+                if (twinSlot < 0) return@forEachIndexed
+                val distance = world.plugins.getObjInteractionDistance(twin.twin)?: -1
+                on_obj_option(obj = id, option = slot, lineOfSightDistance = distance) { world.plugins.executeObject(player, twin.twin, twinSlot + 1) }
+                world.plugins.shareItemOnObject(id, twin.twin)
+            }
+        }
+    }
+}
+
+ImportedMapObjects.REDWOODS.forEach { (redwood, cut) ->
+    val def = world.definitions.getNullable(ObjectDef::class.java, redwood) ?: return@forEach
+    depletesInto(def, cut)
+    on_obj_option(obj = redwood, option = "Cut") {
         val obj = player.getInteractingGameObj()
-        player.queue { Mining.mineRock(this, obj, kind.first) }
+        player.queue { Woodcutting.chopDownTree(this, obj, TreeType.REDWOOD) }
+    }
+}
+
+ImportedMapObjects.CARVED_REDWOODS.forEach { (carved, up) ->
+    if (world.definitions.getNullable(ObjectDef::class.java, carved) == null) return@forEach
+    on_obj_option(obj = carved, option = "Enter") {
+        player.lockingQueue(lockState = LockState.FULL) {
+            wait(1)
+            player.moveTo(player.tile.transform(0, 0, if (up) 1 else -1))
+        }
+    }
+}
+
+fun smeltLovakite(player: Player) {
+    if (!player.inventory.contains(KourendItems.LOVAKITE_ORE)) {
+        player.message("You need lovakite ore and two pieces of coal to make a lovakite bar here.")
+        return
+    }
+    player.queue {
+        produceItemBox(
+            KourendItems.LOVAKITE_BAR,
+            option = SkillDialogueOption.MAKE,
+            title = "How many bars would you like to smelt?<br>Choose a number, then click the bar to begin.",
+            logic = Smelting::smeltItem,
+        )
+    }
+}
+
+if (world.definitions.getNullable(ObjectDef::class.java, ImportedMapObjects.LOVAKITE_FURNACE) != null) {
+    on_obj_option(obj = ImportedMapObjects.LOVAKITE_FURNACE, option = "Smelt") { smeltLovakite(player) }
+    listOf(KourendItems.LOVAKITE_ORE, Items.COAL).forEach { item ->
+        on_item_on_obj(obj = ImportedMapObjects.LOVAKITE_FURNACE, item = item) { smeltLovakite(player) }
+    }
+}
+
+on_world_init_late {
+    (ImportedMapObjects.FIRST until world.definitions.getCount(ObjectDef::class.java)).forEach { id ->
+        world.definitions.getNullable(ObjectDef::class.java, id)?.let { bindImported(id, it) }
     }
 }

@@ -29,10 +29,16 @@ object AgilityHud {
         return "shortcut" in name || "cliffside" in name
     }
 
+    /**
+     * SPELER-20261224-51 (owner: 'groene vierkant in beeld' at home): the Wilderness ditch is crossed by the shortcut code but is not an
+     * obstacle in RuneLite's Obstacles / AgilityShortcut lists; its clickboxes showed green through the walls of the Grand Exchange.
+     */
+    val NOT_OBSTACLES = (1440..1444).toSet()
+
     /** `agilo|<course obstacle ids>|<shortcut ids>` (comma lists): the client draws both, shortcuts only with "Highlight agility shortcuts". */
     fun obstacleIds(world: World): String =
         obstacles ?: run {
-            val shortcuts = world.plugins.objectsBoundBy { it.startsWith(PACKAGE) && isShortcutScript(it) }
+            val shortcuts = world.plugins.objectsBoundBy { it.startsWith(PACKAGE) && isShortcutScript(it) }.filter { it !in NOT_OBSTACLES }
             val courses = world.plugins.objectsBoundBy { it.startsWith(PACKAGE) && !isShortcutScript(it) }.filter { it !in shortcuts }
             "agilo|${courses.joinToString(",")}|${shortcuts.joinToString(",")}"
         }.also { obstacles = it }
