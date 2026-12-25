@@ -204,6 +204,8 @@ object FamiliarCombat {
         target: Pawn,
         silent: Boolean,
     ): Boolean {
+        // FOTOTOOL4-2512: the familiar of a photo bot, also in single-way combat (who it may fight: PhotoStudio.canAttack).
+        if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.isPhotoFamiliar(familiar)) return true
         val playerMulti = player.tile.isMulti(player.world)
         val targetMulti = target.tile.isMulti(player.world)
         if (playerMulti && targetMulti) return true

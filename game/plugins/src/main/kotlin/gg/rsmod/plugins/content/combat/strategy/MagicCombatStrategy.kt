@@ -61,6 +61,9 @@ object MagicCombatStrategy : CombatStrategy {
                 return RangedCombatStrategy.canAttack(pawn, target)
             }
             val spell = pawn.attr[Combat.CASTING_SPELL]!!
+            // FOTOTOOL4-2512: a photo bot casts what its director chose - no level, runes, staff or spellbook needed, also again and
+            // again on the same target (PhotoStudio.spellFor already left out a spell that cannot work on this target).
+            if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.ownerOf(pawn) != null) return true
             if (!gg.rsmod.plugins.content.areas.wilderness.GodSpellTraining.canCast(pawn, target, spell)) {
                 return failCast(pawn)
             }

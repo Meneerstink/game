@@ -161,6 +161,7 @@ object AlchemicalHydra : CombatScript() {
 
     /** OSRS Wiki "Orrvor quo Maten": he keeps what an unsafe death in the lair costs you, for 100,000 coins. */
     val ORRVOR = BossRetrieval.Holder("alchemical_hydra",
+        place = "the Karuulm Slayer Dungeon, with Orrvor quo Maten",
         message = "Orrvor quo Maten has retrieved some of your items. You can collect them from him in the Karuulm Slayer Dungeon.",
         reminder = "<col=ff3045>You have items stored in an item retrieval service. Please visit Orrvor quo Maten in the Karuulm Slayer Dungeon. If you die again before retrieving them, they will be lost.</col>",
         fee = { RETRIEVAL_FEE })

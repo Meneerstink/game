@@ -19,9 +19,9 @@ import gg.rsmod.game.model.region.ChunkCoords
  */
 class InstancedMapAllocator {
     /**
-     * A list of active [InstancedMap]s.
+     * A list of active [InstancedMap]s. Copy-on-write: a save outside the game thread (the shutdown hook) looks a room up in it.
      */
-    private val maps = mutableListOf<InstancedMap>()
+    private val maps = java.util.concurrent.CopyOnWriteArrayList<InstancedMap>()
 
     /**
      * The current cycles that keep track of how long before our allocated

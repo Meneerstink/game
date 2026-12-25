@@ -7,6 +7,7 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
+import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.setInterfaceEvents
 import gg.rsmod.plugins.content.mechanics.travel.ScrollMenu
 
@@ -15,7 +16,7 @@ import gg.rsmod.plugins.content.mechanics.travel.ScrollMenu
  * player picks where to start, as in OSRS Deadman: Annihilation ("After the tutorial, players will be able to choose from the following
  * starting locations: Varrock, Lumbridge, East Ardougne, Gnome Stronghold and Kourend Castle." -
  * https://oldschool.runescape.wiki/w/Deadman:_Annihilation, Bracket worlds / Starting out). The window is the OSRS parchment menu
- * (OSRS interface 187, [ScrollMenu]). Kourend Castle is greyed and cannot be picked: Kourend is not on our map yet (punt 01).
+ * (OSRS interface 187, [ScrollMenu]). Kourend Castle can be picked since Great Kourend is on our map (24-12, build 25-12).
  * Closing the menu keeps the player at Lumbridge, where Death's Delegate already put him.
  * Punt 02 (18-12): the exact OSRS window 419 (start page) as 667 interface [INTERFACE_ID] ([DmmStartLocationInterfaceImportTool]);
  * the parchment menu stays only as the fallback for a cache without that interface.
@@ -23,7 +24,14 @@ import gg.rsmod.plugins.content.mechanics.travel.ScrollMenu
 object DmmStartLocation {
     const val TITLE = "Where would you like to teleport to?"
 
-    data class Place(val label: String, val tile: Tile?)
+    data class Place(val label: String, val tile: Tile)
+
+    /**
+     * OSRS "Kourend Castle Teleport" lands by the statue of King Rada I (wiki Destination 1639-1644,3671-3676; donor Zenyte
+     * SpellbookTeleport KOUREND_CASTLE_TELEPORT 1644,3673). That courtyard lies outside the Deadman safe zone of the castle
+     * (GuardedZones, wiki outline), and a start place is always inside one: this is the free tile of the safe zone nearest to it.
+     */
+    val KOUREND_CASTLE = Tile(1622, 3673, 0)
 
     /** Lumbridge = the intro's own end tile (next to Nigel); the others are the standard teleport/spirit-tree arrival tiles. */
     val PLACES: List<Place>
@@ -32,11 +40,11 @@ object DmmStartLocation {
                 Place("Lumbridge", NewPlayerConfig.current.firstLoginTile),
                 Place("Varrock", Tile(3213, 3424, 0)),
                 Place("East Ardougne", Tile(2662, 3305, 0)),
-                Place("Kourend Castle", null),
+                Place("Kourend Castle", KOUREND_CASTLE),
                 Place("Gnome Stronghold", Tile(2462, 3444, 0)),
             )
 
-    fun lines(): List<String> = ScrollMenu.keyed(PLACES.map { it.label }).mapIndexed { i, line -> if (PLACES[i].tile == null) ScrollMenu.GREY + line else line }
+    fun lines(): List<String> = ScrollMenu.keyed(PLACES.map { it.label })
 
     const val INTERFACE_ID = DmmStartLocationInterfaceImportTool.INTERFACE_ID
     private const val EVENTS_OP1 = 0x2
@@ -52,11 +60,16 @@ object DmmStartLocation {
             return
         }
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
-        // Every button, also the greyed Kourend one: its click must reach pick() for the 'not available yet' line
-        // (STARTPLEK-KOUREND-CHAT-1812).
         PLACES.indices.forEach {
             player.setInterfaceEvents(INTERFACE_ID, DmmStartLocationInterfaceImportTool.button(it), -1..-1, EVENTS_OP1)
         }
+        // The window in the cache was imported with a grey Kourend label (it could not be picked then): white like the others.
+        val kourend = PLACES.indexOfFirst { it.tile == KOUREND_CASTLE }
+        player.setComponentText(
+            INTERFACE_ID,
+            DmmStartLocationInterfaceImportTool.labelOf(DmmStartLocationInterfaceImportTool.button(kourend)),
+            "<col=ffffff>" + PLACES[kourend].label,
+        )
     }
 
     /** A click on component [component] of the OSRS 419 window. */
@@ -74,10 +87,6 @@ object DmmStartLocation {
     ) {
         val place = PLACES.getOrNull(row) ?: return
         val tile = place.tile
-        if (tile == null) {
-            player.message("Kourend Castle is not available yet.")
-            return
-        }
         ScrollMenu.close(player)
         player.closeInterface(INTERFACE_ID)
         if (player.tile != tile) player.moveTo(tile)

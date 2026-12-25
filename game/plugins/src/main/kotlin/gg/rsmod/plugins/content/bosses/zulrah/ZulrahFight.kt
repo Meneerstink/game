@@ -408,6 +408,7 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
         fun kills(player: Player): Int = BossIds.npc(2042)?.let { KillCounts.ofNpcs(player, intArrayOf(it)) } ?: 0
         fun fee(kills: Int) = if (kills < FREE_KILLS) 0 else FEE
         val PRIESTESS = BossRetrieval.Holder("zulrah",
+            place = "Zul-Andra, with Priestess Zul-Gwenwynig",
             message = "Priestess Zul-Gwenwynig has retrieved some of your items. You can collect them from her at the pier in Zul-Andra.",
             reminder = "Priestess Zul-Gwenwynig is holding some of your items. You can collect them from her at the pier in Zul-Andra.",
             fee = { player -> fee(kills(player)) })

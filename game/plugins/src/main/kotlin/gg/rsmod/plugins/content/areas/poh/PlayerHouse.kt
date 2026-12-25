@@ -818,8 +818,30 @@ object PlayerHouse {
         val arrival = build(player, keepOffset = offset, keepHeight = player.tile.height) ?: return false
         player.moveTo(arrival)
         worldMapHere(player)
-        if (old != null) world.instanceAllocator.release(world, old)
+        if (old != null) {
+            houseArea(arrival)?.let { carryFloor(world, old.area, it, arrival) }
+            world.instanceAllocator.release(world, old)
+        }
         return true
+    }
+
+    /**
+     * SPELER-20261225-15: the items on the floor go along to the rebuilt house, each to its own spot - releasing the old house
+     * clears its floor. An item whose spot is blocked now (a room taken away, something built there) goes to the nearest free
+     * tile, else to the player.
+     */
+    private fun carryFloor(
+        world: World,
+        from: Area,
+        to: Area,
+        arrival: Tile,
+    ) = world.moveGroundItems(from) { tile ->
+        val spot = Tile(to.bottomLeftX + tile.x - from.bottomLeftX, to.bottomLeftZ + tile.z - from.bottomLeftZ, tile.height)
+        if (world.collision.isClipped(spot) && !world.collision.isClipped(tile)) {
+            gg.rsmod.plugins.content.mechanics.pvp.CityGuards.nearestWalkable(world, spot, radius = 3) ?: arrival
+        } else {
+            spot
+        }
     }
 
     /**
