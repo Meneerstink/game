@@ -590,6 +590,7 @@ object FremennikIslesTasks {
         player.playSound(2101)
         player.addXp(Skills.CRAFTING, 34.0)
         player.message("You make a Neitiznot shield.")
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "craft:neitiznot shield") // DIARIES-OSRS Fremennik hard 5
         return true
     }
 

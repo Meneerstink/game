@@ -31,7 +31,7 @@ class AllotmentSeedTableOsrsTests {
         return mockk<Player>().also {
             every { it.equipment } returns equipment
             every { it.tile } returns Tile(3200, 3200)
-        }
+        }.asDropPlayer()
     }
 
     @Test

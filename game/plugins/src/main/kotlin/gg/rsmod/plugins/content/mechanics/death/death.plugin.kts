@@ -141,6 +141,9 @@ fun resolveDeath(victim: Player) {
                 val (keptShares, graveShares) = toGrave.partition { DeathRules.alwaysKept(it.id) }
                 DeathExecutor.graveForPvpVictim(victim, graveShares + keptShares.filterNot { DeathExecutor.keepWithVictim(victim, it) }, graveTile, logger)
                 converted += UntradeableDeathProtection.execute(victim, untradeables)
+                if (resolved.itemRisk.lost.any { it.item.id == gg.rsmod.plugins.content.activity.tempoross.Tempoross.TACKLE_BOX }) {
+                    converted += gg.rsmod.plugins.content.skills.fishing.TackleBox.lostToKiller(victim)
+                }
                 val droppedProtectedAmmo = QuiverDeathRules.stripProtected(victim, result)
                 converted += PvpDeathBreakables.stripProtectedEther(victim, result)
                 converted += droppedLostAmmo + droppedProtectedAmmo

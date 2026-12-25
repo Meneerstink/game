@@ -213,7 +213,7 @@ val oborDrops =
             obj(Items.CHAOS_RUNE, quantity = 2, slots = 1)
             obj(Items.DEATH_RUNE, quantity = 2, slots = 1)
             table(Herbs.minorHerbTable, slots = 7)
-            table(Seeds.allotmentSeedTable, slots = 18)
+            table(Seeds.generalSeedTableObor, slots = 18)
             obj(Items.COINS_995, quantity = 38, slots = 14)
             obj(Items.COINS_995, quantity = 52, slots = 10)
             obj(Items.COINS_995, quantity = 15, slots = 8)

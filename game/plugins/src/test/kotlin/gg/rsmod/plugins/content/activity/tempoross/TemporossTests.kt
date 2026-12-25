@@ -98,6 +98,22 @@ class TemporossTests {
         if (world.filestore.data(5, "m58_97") != null) TackleBox.TACKLE.forEach { assertTrue(world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, it).name.isNotBlank()) }
     }
 
+    @Test
+    fun `bait works from the tackle box and an unprotected box gives its contents to the killer`() {
+        val player = BacklogBundleWorld.player()
+        player.inventory.add(Items.FEATHER, 2)
+        player.inventory.add(Items.HARPOON)
+        TackleBox.fill(player)
+        assertEquals(null, TackleBox.bait(player, listOf(Items.FEATHER)))
+        player.inventory.add(Tempoross.TACKLE_BOX)
+        assertEquals(Items.FEATHER, TackleBox.bait(player, listOf(Items.FISHING_BAIT, Items.FEATHER)))
+        TackleBox.useBait(player, listOf(Items.FEATHER))
+        assertEquals(1, TackleBox.contents(player)[Items.FEATHER])
+        val loot = TackleBox.lostToKiller(player).associate { it.id to it.amount }
+        assertEquals(mapOf(Items.FEATHER to 1, Items.HARPOON to 1), loot)
+        assertTrue(TackleBox.contents(player).isEmpty())
+    }
+
     // ---- the talk ----
 
     @Test
@@ -270,6 +286,30 @@ class TemporossTests {
         fight.ticks(3)
         assertNull(tied.attr[MOVEMENT_RESTRICTION_ATTR])
         cove.close()
+    }
+
+    @Test
+    fun `whoever logs out or drops out mid-fight is back on the dock without cove fish`() {
+        needsMap()
+        val players = List(2) { BacklogBundleWorld.player() }
+        assertTrue(Tempoross.sail(world, players))
+        val (leaves, crashed) = players
+        val cove = assertNotNull(Tempoross.coveOf(leaves))
+        players.forEach { it.inventory.add(Tempoross.RAW, 3) }
+        Tempoross.logout(leaves)
+        assertEquals(TemporossLobby.DOCK, leaves.tile)
+        assertEquals(0, leaves.inventory.getItemCount(Tempoross.RAW))
+        assertNull(leaves.attr[Tempoross.INSIDE])
+        assertFalse(cove.closed, "the other one fights on")
+        // After a crash the save still says he is inside.
+        assertEquals(true, crashed.attr[Tempoross.INSIDE])
+        Tempoross.login(crashed)
+        assertEquals(TemporossLobby.DOCK, crashed.tile)
+        assertEquals(0, crashed.inventory.getItemCount(Tempoross.RAW))
+        assertNull(crashed.attr[Tempoross.INSIDE])
+        cove.close()
+        Tempoross.tick(world)
+        assertNull(Tempoross.coveAt(cove.tile(3035 to 2852)))
     }
 
     @Test

@@ -4,7 +4,7 @@ import gg.rsmod.plugins.content.mechanics.shops.ItemCurrency
 
 /**
  * Grace in the Rogues' Den (OSRS Wiki "Grace", 3050,4961) and her shop: the graceful outfit and the amylase pack for marks of grace. Text: OSRS Wiki
- * Transcript:Grace. Not here: the lap counter options (this server has RuneLite's lap counter) and the second stock for coins.
+ * Transcript:Grace. Laps: [LapCounter]. Not here: the second stock for coins.
  */
 val GRACE_SHOP = "Grace's Graceful Clothing"
 
@@ -29,10 +29,21 @@ on_npc_option(npc = Graceful.GRACE, option = "trade") {
     player.openShop(GRACE_SHOP)
 }
 
+/** OSRS opens its own window here; ours tells the same counts in message boxes. */
+suspend fun QueueTask.showLaps() {
+    LapCounter.COURSES.entries.chunked(4).forEach { rows ->
+        messageBox(rows.joinToString("<br>") { (event, course) -> "$course: ${"%,d".format(java.util.Locale.US, LapCounter.laps(player, event))}" })
+    }
+}
+
+on_npc_option(npc = Graceful.GRACE, option = "view laps") { player.queue { showLaps() } }
+
+on_npc_option(npc = Graceful.GRACE, option = "toggle counter") { player.queue { chatNpc(LapCounter.toggle(player)) } }
+
 on_npc_option(npc = Graceful.GRACE, option = "talk-to") {
     player.queue {
         chatNpc("What can I do for you?")
-        when (options("I don't know. What can you do for me?", "Can I see what you're selling?", "I'm alright, thanks.", title = "What would you like to say?")) {
+        when (options("I don't know. What can you do for me?", "Can I see what you're selling?", "Can I see how many laps I've completed?", "Can I toggle my lap counter?", "I'm alright, thanks.", title = "What would you like to say?")) {
             1 -> {
                 chatPlayer("I don't know. What can you do for me?")
                 chatNpc("A good question indeed! I'm selling special clothing for Agility enthusiasts.")
@@ -50,7 +61,15 @@ on_npc_option(npc = Graceful.GRACE, option = "talk-to") {
                 chatPlayer("Can I see what you're selling?")
                 player.openShop(GRACE_SHOP)
             }
-            3 -> chatPlayer("I'm alright, thanks.")
+            3 -> {
+                chatPlayer("Can I see how many laps I've completed?")
+                showLaps()
+            }
+            4 -> {
+                chatPlayer("Can I toggle my lap counter?")
+                chatNpc(LapCounter.toggle(player))
+            }
+            5 -> chatPlayer("I'm alright, thanks.")
         }
     }
 }

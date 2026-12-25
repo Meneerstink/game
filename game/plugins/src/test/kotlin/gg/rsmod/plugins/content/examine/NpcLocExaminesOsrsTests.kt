@@ -33,4 +33,16 @@ class NpcLocExaminesOsrsTests {
         assertEquals("It keeps greedy goblins away from the food.", locs[2200]) // Kitchen gate
         assertEquals("A home for rats.", locs[10346]) // Rat hole
     }
+
+    // Audit 25-12: a 0x7f from a wiki strip marker in npcs.yml stopped the server at boot; wiki markup is no examine text either.
+    @Test
+    fun `no config file has a control character or wiki markup in its texts`() {
+        val markup = Regex("UNIQ--|<(span|sup|br|ref)\\b|&bull;|\\\\n\\*")
+        val wrong = listOf("npcs.yml", "items.yml", "objs.yml").flatMap { file ->
+            File("../../data/cfg/$file").readLines().mapIndexedNotNull { i, line ->
+                if (line.any { it.code < 32 && it != '\t' || it.code in 127..159 } || line.startsWith("  examine:") && markup.containsMatchIn(line)) "$file:${i + 1}" else null
+            }
+        }
+        assertEquals(emptyList(), wrong)
+    }
 }

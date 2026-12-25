@@ -3,6 +3,8 @@ package gg.rsmod.plugins.content.areas.kourend.karuulm
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.api.NpcSpecies
+import gg.rsmod.plugins.api.cfg.FacialExpression
+import gg.rsmod.plugins.content.bosses.BossRetrieval
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.skills.agility.shortcut
@@ -89,7 +91,60 @@ on_npc_death(KaruulmHydraIds.HYDRA) {
 }
 
 shortcut(ROCKS, "climb") {
-    if (AlchemicalHydra.session(player)?.inside() == true) AlchemicalHydra.leave(player) else AlchemicalHydra.enter(player)
+    if (AlchemicalHydra.session(player)?.inside() == true) AlchemicalHydra.leave(player)
+    else if (BossRetrieval.holds(player, AlchemicalHydra.ORRVOR)) {
+        player.queue {
+            orrvor("I have some items of yours here human. I'd recommend you collect them before returning to the lair.")
+            if (options("Enter the lair and risk losing those items.", "No - stay out.", title = "Do you wish to proceed?") == 1) AlchemicalHydra.enter(player)
+        }
+    } else AlchemicalHydra.enter(player)
+}
+
+// Orrvor quo Maten (OSRS Wiki transcript): guards the lair and keeps the items of a death in it.
+BossRetrieval.register(AlchemicalHydra.ORRVOR)
+
+suspend fun QueueTask.orrvor(text: String) = chatNpc(text, npc = KaruulmIds.ORRVOR, facialExpression = FacialExpression.CALM_TALK)
+
+suspend fun QueueTask.collect(asked: Boolean) {
+    val holder = AlchemicalHydra.ORRVOR
+    if (!BossRetrieval.holds(player, holder)) {
+        orrvor((if (asked) "I do not." else "I don't have anything for you human.") + " If I did have any of your items, but you died before collecting them, they'll now be lost.")
+        return
+    }
+    if (asked) orrvor("I do. I suppose you want them back.")
+    val fee = BossRetrieval.due(player, holder)
+    if (fee > 0 && options("Yes.", "No.", title = "Pay ${"%,d".format(java.util.Locale.ENGLISH, fee)} coins to get your items back?") != 1) return
+    when (BossRetrieval.retrieve(player, holder)) {
+        BossRetrieval.Result.EMPTY -> Unit
+        BossRetrieval.Result.NO_COINS -> player.message("You don't have enough coins with you or in your bank to pay the fee.")
+        BossRetrieval.Result.NO_SPACE -> player.message("You don't have enough inventory space to collect your items.")
+        BossRetrieval.Result.RETRIEVED ->
+            player.message(if (BossRetrieval.holds(player, holder)) "You don't have enough inventory space to collect the rest of your items." else "You collect your items from Orrvor quo Maten.")
+    }
+}
+
+if (if_npc_has_option(KaruulmIds.ORRVOR, "collect")) {
+    on_npc_option(npc = KaruulmIds.ORRVOR, option = "collect") { player.queue { collect(asked = false) } }
+    on_npc_option(npc = KaruulmIds.ORRVOR, option = "talk-to") {
+        player.queue {
+            orrvor("Human.")
+            when (options("What are you doing here?", "Do you have any of my items?", "I have to go.")) {
+                1 -> {
+                    chatPlayer("What are you doing here?")
+                    orrvor("This passage leads to the lair of what your kind call the Alchemical Hydra. It is an ancient beast, the only one of its kind.")
+                    orrvor("I am here to protect it. For protecting it will protect the balance. I make sure that only those who have permission can fight it.")
+                    chatPlayer("How do I get permission?")
+                    orrvor("Only Konar quo Maten can grant permission to fight the Alchemical Hydra. She will rarely grant this permission when the beast needs calming.")
+                    when (options("Do you have any of my items?", "Thanks for the information.")) {
+                        1 -> { chatPlayer("Do you have any of my items?"); collect(asked = true) }
+                        2 -> chatPlayer("Thanks for the information.")
+                    }
+                }
+                2 -> { chatPlayer("Do you have any of my items?"); collect(asked = true) }
+                3 -> chatPlayer("I have to go.")
+            }
+        }
+    }
 }
 DOORS.forEach { door ->
     shortcut(door, "open") { AlchemicalHydra.door(player) }

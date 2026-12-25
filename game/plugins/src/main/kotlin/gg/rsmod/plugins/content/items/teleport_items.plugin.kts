@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.items
 
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.content.activity.pyramid_plunder.PlunderSceptre
+import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
@@ -124,7 +125,9 @@ listOf(Items.TELEPORT_CRYSTAL_4, Items.TELEPORT_CRYSTAL_3, Items.TELEPORT_CRYSTA
 
 // Camulet: 4 charges kept on the player (Void Camulet.kt), recharged with ugthanki dung.
 val CAMULET_CHARGES = AttributeKey<Int>("camulet_charges")
-val CAMULET_DEST = Tile(3193, 2925)
+// OSRS Wiki 'Camulet': inside the temple near Lazim; with the hard Desert Diary also the entrance near the quarry (DIARIES-OSRS 87).
+val CAMULET_INSIDE = Tile(3105, 9315)
+val CAMULET_ENTRANCE = Tile(3191, 2924)
 
 fun Player.camuletCharges(): Int = attr[CAMULET_CHARGES] ?: 4
 
@@ -133,9 +136,19 @@ fun Plugin.rubCamulet(worn: EquipmentType?) {
         player.message("Your Camulet has run out of teleport charges. You can renew them by applying camel dung.")
         return
     }
-    player.itemTeleport(Items.CAMULET, worn, null, CAMULET_DEST) {
+    fun go(dest: Tile) = player.itemTeleport(Items.CAMULET, worn, null, dest) {
         player.attr[CAMULET_CHARGES] = player.camuletCharges() - 1
         player.message("You rub the amulet...")
+    }
+    if (!Diaries.hasClaimed(player, Diaries.Diary.DESERT, Diaries.Tier.HARD)) {
+        go(CAMULET_INSIDE)
+        return
+    }
+    player.queue {
+        when (options("Inside Enakhra's Temple.", "Enakhra's Temple entrance.", "Nowhere.", title = "Where would you like to teleport to?")) {
+            1 -> go(CAMULET_INSIDE)
+            2 -> go(CAMULET_ENTRANCE)
+        }
     }
 }
 

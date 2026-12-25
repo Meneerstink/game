@@ -82,7 +82,7 @@ object SmokeDevilDungeon {
 
     /** Breive only lets his devils be fought on a task for them; a Wilderness task is only for the Wilderness. */
     fun onTask(player: Player): Boolean = (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
-        player.getSlayerAssignment() == SlayerAssignment.SMOKE_DEVILS
+        player.getSlayerAssignment().let { it == SlayerAssignment.SMOKE_DEVILS || it == SlayerAssignment.THERMONUCLEAR_SMOKE_DEVIL }
 
     /** OSRS: the boss may be killed off-task until the Western Provinces diary has its kill. */
     fun mayAttack(player: Player, thermy: Boolean) = onTask(player) || (thermy && !Diaries.isDone(player, DIARY_TASK))

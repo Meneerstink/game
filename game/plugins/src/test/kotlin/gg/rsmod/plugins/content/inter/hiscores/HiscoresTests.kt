@@ -114,7 +114,7 @@ class HiscoresTests {
     @Test
     fun `boss kills, raid completions, barrows chests, clues and the collection log come from the save`() {
         val json = "{\"displayName\":\"Pker\",\"privilege\":0,\"skills\":[{\"skill\":0,\"xp\":100.0}],\"attributes\":{" +
-            "\"npc_kill_counts\":{\"2042\":7,\"2044\":3,\"50\":2},\"barrows_chest_count\":12,\"cox_completions\":4," +
+            "\"npc_kill_counts\":{\"2042\":7,\"2044\":3,\"50\":2},\"barrows_chest_count\":12,\"cox_completions\":4,\"tempoross_kills\":3,\"obor_chest_opened\":8," +
             "\"clue_completions_easy\":5,\"clue_completions_master\":1,\"collection_log\":\"4151:1:7;11840:2:9;995:0:0\"}}"
         val p = HiscoresData.parse(json.toByteArray())!!
         assertEquals(7, p.npcKills[2042])
@@ -132,6 +132,8 @@ class HiscoresTests {
         assertEquals(4, p.bosses[HiscoresUi.BOSS_NAMES.indexOf("Chambers of Xeric")])
         assertEquals(6, p.activities[HiscoresScores.CLUES])
         assertEquals(2, p.activities[HiscoresScores.COLLECTIONS_LOGGED])
+        assertEquals(3, p.bosses[HiscoresUi.BOSS_NAMES.indexOf("Tempoross")])
+        assertEquals(8, p.bosses[HiscoresUi.BOSS_NAMES.indexOf("Obor chests opened")])
         val snap = HiscoresData.build(listOf(p), emptyList())
         assertEquals("Boss: Zulrah<br>Rank: 1<br>Score: 10", HiscoresUi.bossTooltip(snap, p, zulrah))
         assertEquals("Boss: Vorkath<br>Rank: Unranked", HiscoresUi.bossTooltip(snap, p, HiscoresUi.BOSS_NAMES.indexOf("Vorkath")))

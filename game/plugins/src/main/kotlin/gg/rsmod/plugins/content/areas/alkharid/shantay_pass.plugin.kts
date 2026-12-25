@@ -50,17 +50,17 @@ on_obj_option(obj = Objs.SHANTAY_PASS_12774, option = "go-through") {
     }
 }
 
-on_obj_option(obj = Objs.SHANTAY_PASS_12774, option = "look-at") {
-    player.queue {
-        messageBox("You look at the huge stone gate.<br>Near the gate is a large billboard poster, it reads:")
-        messageBox(
-            "<col=ff0000>The Desert is a VERY Dangerous place. Do not enter if you are afraid of dying. Beware of high temperatures, " +
-                "sand storms, robbers, and slavers. No responsibility is take by Stantay if anything bad should happen to you in any " +
-                "circumstances whatsoever.",
-        )
-        messageBox("Despite this warning lots of people seem to pass through the gate.")
-    }
+suspend fun gg.rsmod.game.model.queue.QueueTask.readPoster() {
+    messageBox("You look at the huge stone gate.<br>Near the gate is a large billboard poster, it reads:")
+    messageBox(
+        "<col=ff0000>The Desert is a VERY Dangerous place. Do not enter if you are afraid of dying. Beware of high temperatures, " +
+            "sand storms, robbers, and slavers. No responsibility is take by Stantay if anything bad should happen to you in any " +
+            "circumstances whatsoever.",
+    )
+    messageBox("Despite this warning lots of people seem to pass through the gate.")
 }
+
+on_obj_option(obj = Objs.SHANTAY_PASS_12774, option = "look-at") { player.queue { readPoster() } }
 
 on_obj_option(obj = Objs.SHANTAY_CHEST, option = "open") {
     player.openBank()
@@ -81,4 +81,40 @@ on_npc_option(npc = Npcs.SHANTAY, option = "buy-pass") {
             itemMessageBox("You purchase a Shantay Pass.", item = Items.SHANTAY_PASS)
         }
     }
+}
+
+/*
+ * The two Shantay passes of the Ruins of Unkah (OSRS map import): out into the desert costs a Shantay pass, back in is free, as at the
+ * great gate. The southern gate leads north-south, the eastern one (an odd turn) west-east; the town lies north and west of them.
+ */
+val UNKAH_GATE = 73791
+
+if (if_obj_has_option(UNKAH_GATE, "go-through")) {
+    on_obj_option(obj = UNKAH_GATE, option = "go-through") {
+        val gate = player.getInteractingGameObj()
+        val def = gate.getDef(world.definitions)
+        val eastern = gate.rot % 2 == 1
+        val across = def.length // an odd turn swaps the two sides
+        val town = if (eastern) player.tile.x < gate.tile.x + across / 2 else player.tile.z > gate.tile.z + across / 2
+        val free = gg.rsmod.plugins.content.diaries.Diaries.hasClaimed(player, gg.rsmod.plugins.content.diaries.Diaries.Diary.DESERT, gg.rsmod.plugins.content.diaries.Diaries.Tier.ELITE)
+        if (town && !free && !player.inventory.contains(Items.SHANTAY_PASS)) {
+            player.queue {
+                chatNpc("You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.",
+                    npc = Npcs.SHANTAY_GUARD, facialExpression = FacialExpression.CALM_TALK)
+            }
+            return@on_obj_option
+        }
+        val aside = def.width / 2
+        val to = if (eastern) Tile(if (town) gate.tile.x + across else gate.tile.x - 1, gate.tile.z + aside, gate.tile.height)
+            else Tile(gate.tile.x + aside, if (town) gate.tile.z - 1 else gate.tile.z + across, gate.tile.height)
+        val land = gg.rsmod.plugins.content.mechanics.pvp.CityGuards.nearestWalkable(world, to, radius = 1) ?: to
+        player.lockingQueue(lockState = LockState.FULL) {
+            if (town && !free) {
+                if (!player.inventory.remove(Items.SHANTAY_PASS).hasSucceeded()) return@lockingQueue
+                player.message("The guard takes your Shantay Pass as you go through the gate.")
+            }
+            walkOverTile(player, land, Render.NONE)
+        }
+    }
+    on_obj_option(obj = UNKAH_GATE, option = "look-at") { player.queue { readPoster() } }
 }

@@ -6,6 +6,7 @@ package gg.rsmod.plugins.content.skills.fishing
  */
 object FishingItems {
     const val RAW_ANGLERFISH = 26334 // 13439
+    const val RAW_ANGLERFISH_NOTED = 26335
     const val BURNT_ANGLERFISH = 26336 // 13443
     const val SANDWORMS = 26338 // 13431
     const val SACRED_EEL = 26339 // 13339

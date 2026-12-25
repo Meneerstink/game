@@ -118,7 +118,13 @@ object UntradeableDeathProtection {
     val FIXED_KILLER_COINS: Map<Int, Long> =
         mapOf(Items.COLOSSAL_BLADE to 225_000L, Items.RING_OF_SHADOWS to 75_000L, Items.GLOVES_7462 to 78_000L)
 
-    fun lockable(itemId: Int): Boolean =
+    /** An ornamented piece, also (l)(or), counts as its base piece, as in [fateOf]. */
+    fun lockable(itemId: Int): Boolean {
+        val base = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(itemId)!!
+        return lockableBase(base)
+    }
+
+    private fun lockableBase(itemId: Int): Boolean =
         RunePouch.isPouch(itemId) || itemId in gg.rsmod.plugins.content.mechanics.trouver.TrouverLockables.IDS ||
             PvpDeathBreakables.breakableFor(itemId) != null || PvpDeathBreakables.forBroken(itemId) != null || itemId in OSRS_LOCKABLE
 
