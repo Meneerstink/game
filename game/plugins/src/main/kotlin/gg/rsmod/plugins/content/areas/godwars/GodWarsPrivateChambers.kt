@@ -68,6 +68,9 @@ object GodWarsPrivateChambers {
         return player.world.instanceAllocator.getMap(player.tile) === map
     }
 
+    /** He died in here (asked right after the respawn teleport): he respawns like after any other death, not in the dungeon (boss_fights.plugin.kts). */
+    fun died(player: Player): Boolean = player.attr[currentRoom] != null
+
     fun finishExit(player: Player) {
         player.attr.remove(currentRoom)
         player.timers.remove(EXIT_CHECK)

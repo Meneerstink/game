@@ -38,6 +38,6 @@ class OwnRoomDeathTests {
     @Test
     fun `the respawn rule of the boss rooms asks all three`() {
         val rule = Paths.get("src/main/kotlin/gg/rsmod/plugins/content/bosses/boss_fights.plugin.kts").toFile().readText()
-        listOf("AlchemicalHydra.died(player)", "Skotizo.died(player)", "Sarachnis.died(player)").forEach { assertTrue(it in rule, it) }
+        listOf("AlchemicalHydra.died(player)", "Skotizo.died(player)", "Sarachnis.died(player)", "GodWarsPrivateChambers.died(player)").forEach { assertTrue(it in rule, it) }
     }
 }

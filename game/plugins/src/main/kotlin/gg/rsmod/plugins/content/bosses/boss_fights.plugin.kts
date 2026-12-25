@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.bosses
 
+import gg.rsmod.plugins.content.areas.godwars.GodWarsPrivateChambers
 import gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo
 import gg.rsmod.plugins.content.areas.kourend.forthos.Sarachnis
 import gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra
@@ -18,9 +19,9 @@ on_timer(bossFightTimer) {
 }
 
 on_player_death {
-    // The Hydra, Skotizo and Sarachnis have a room of their own: his door is a hot floor or a dungeon full of monsters, and a second death
+    // The Hydra, Skotizo, Sarachnis and a rented God Wars room are outside [BossFights]: their door is a hot floor or a dungeon full of monsters, and a second death
     // there loses what the first one left at the retrieval npc.
-    val ownRoom = listOf(AlchemicalHydra.died(player), Skotizo.died(player), Sarachnis.died(player)).any { it }
+    val ownRoom = listOf(AlchemicalHydra.died(player), Skotizo.died(player), Sarachnis.died(player), GodWarsPrivateChambers.died(player)).any { it }
     val died = BossFights.of(player) != null || ownRoom
     BossFights.leave(player, moveOutside = false)
     // SPELER-20261224-34/-36 (owner: "doodgaan bij vorkath spawnde me weer ernaast"): the death action sends a player who dies in an
