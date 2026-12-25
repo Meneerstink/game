@@ -81,7 +81,22 @@ class PohNexusLeftClickTests {
     fun `Configuration names the choice and the nexus gets one child per row name`() {
         assertEquals("Portal Nexus - left-click: none set", PohNexusLeftClick.chooseTitle(null))
         assertEquals("Portal Nexus - left-click: Lumbridge", PohNexusLeftClick.chooseTitle("Lumbridge"))
-        assertEquals(PohTeleportUi.NEXUS_ROWS.map { it.name }.distinct(), PohNexusLeftClickTool.NAMES)
+        assertEquals(PohTeleportUi.NEXUS_ROWS.map { it.name }.toSet(), PohNexusLeftClickTool.NAMES.toSet())
+        assertEquals(PohNexusLeftClickTool.NAMES.distinct(), PohNexusLeftClickTool.NAMES)
+        assertTrue(PohTeleportUi.NEXUS_ROWS.size <= gg.rsmod.game.tools.importer.PohTeleportInterfaceImportTool.Nexus.ROWS, "every teleport has a row on the screen")
+    }
+
+    @Test
+    fun `a new destination is added behind the children the cache already has`() {
+        val tool = PohNexusLeftClickTool
+        assertEquals(listOf("Hosidius"), tool.missing(listOf("Teleport", "Varrock"), listOf("Varrock", "Hosidius")))
+        assertEquals(emptyList(), tool.missing(listOf("Teleport") + tool.NAMES))
+        val base = byteArrayOf(1, 2, 3, 0)
+        val multiloc = gg.rsmod.game.tools.importer.JewelleryBoxLastTool
+        val box = multiloc.append(base, multiloc.multiloc(4000, listOf(10, 11)))
+        val expected = multiloc.append(base, multiloc.multiloc(4000, listOf(10, 11, 90, 91)))
+        assertTrue(expected.contentEquals(tool.extend(box, 4000, listOf(10, 11), listOf(90, 91))))
+        kotlin.test.assertFails { tool.extend(base, 4000, listOf(10, 11), listOf(90)) }
     }
 
     @Test
