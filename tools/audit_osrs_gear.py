@@ -1,4 +1,4 @@
-"""Compare items.yml with the Wiki DPS calculator and osrsreboxed requirements."""
+"""Compare items.yml with the Wiki equipment snapshot, DPS calculator and osrsreboxed."""
 
 import argparse
 import csv
@@ -98,9 +98,46 @@ def compare(local, reference):
         if reference["speed"] > 0:
             expected["attack_speed"] = reference["speed"]
         expected["two_handed"] = reference["isTwoHanded"]
+    return differences(local, expected)
+
+
+def compare_wiki(local, reference):
+    source = reference["bonuses"]
+    expected = {}
+    for kind in ("attack", "defence"):
+        for style in STYLES:
+            wiki_style = "range" if style == "ranged" else style
+            expected[f"{kind}_{style}"] = source.get(f"{wiki_style}_{kind}_bonus")
+    for local_field, wiki_field in (
+        ("melee_strength", "strength_bonus"), ("ranged_strength", "ranged_strength_bonus"),
+        ("magic_damage", "magic_damage_bonus"), ("prayer", "prayer_bonus"),
+    ):
+        expected[local_field] = source.get(wiki_field)
+    slot = source.get("equipment_slot")
+    expected["equip_slot"] = SLOTS.get("weapon" if slot == "2h" else slot)
+    if slot in ("weapon", "2h"):
+        speed = source.get("weapon_attack_speed")
+        if speed is not None and speed > 0:
+            expected["attack_speed"] = speed
+        expected["two_handed"] = slot == "2h"
+    return differences(local, expected)
+
+
+def differences(local, expected):
     actual = {**local, "two_handed": local.get("equip_type") == SLOTS["shield"]}
     return [f"{key} {actual.get(key, 0)}->{value}"
-            for key, value in expected.items() if actual.get(key, 0) != value]
+            for key, value in expected.items() if value is not None and actual.get(key, 0) != value]
+
+
+def wiki_reference(rows, name):
+    if len(rows) == 1:
+        return rows[0]
+    matches = [row for row in rows if normalize(row["name"]) == normalize(name)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def equipped_requirements(local):
+    return {entry["skill"]: entry["level"] for entry in local.get("skill_reqs") or () if entry["level"] > 1}
 
 
 def requirements(local, reference):
@@ -110,8 +147,20 @@ def requirements(local, reference):
     if any(skill not in SKILLS for skill in expected):
         return f"unmapped requirements {expected}"
     wanted = {SKILLS[skill]: level for skill, level in expected.items() if level > 1}
-    actual = {entry["skill"]: entry["level"] for entry in local.get("skill_reqs") or () if entry["level"] > 1}
+    actual = equipped_requirements(local)
     return "match" if actual == wanted else f"{actual}->{wanted}"
+
+
+def requirement_review(item_id, local, difference):
+    if item_id == 9084:
+        expected = {SKILLS["magic"]: 65, SKILLS["defence"]: 40}
+        actual = equipped_requirements(local)
+        if actual == expected:
+            return "match (OSRS Wiki Lunar staff)"
+        return f"OSRS Wiki Lunar staff: {actual}->{expected}"
+    if difference in ("match", "source missing"):
+        return difference
+    return "Open: verify with the current Wiki before editing."
 
 
 def static_review(item_id, name, stats, effects):
@@ -137,6 +186,7 @@ def main():
     donors = args.root / "import-source/donors/github-1712"
     dps_dir = donors / "weirdgloop_osrs-dps-calc/cdn/json"
     dps = json.loads((dps_dir / "equipment.json").read_text(encoding="utf-8"))
+    wiki_rows = json.loads((args.root / "reference/weapons/osrs_weapons.json").read_text(encoding="utf-8"))["weapons"]
     aliases = json.loads((dps_dir / "equipment_aliases.json").read_text(encoding="utf-8"))
     canonical = {int(alias): base for alias, base in aliases.items()}
     reboxed = json.loads((donors / "0xNeffarion_osrsreboxed-db/docs/items-complete.json").read_text(encoding="utf-8"))
@@ -144,6 +194,10 @@ def main():
     by_name = defaultdict(list)
     for entry in dps:
         by_name[normalize(entry["name"])].append(entry["id"])
+    wiki_by_id = defaultdict(list)
+    for entry in wiki_rows:
+        for item_id in entry["osrs_ids"]:
+            wiki_by_id[item_id].append(entry)
     with args.items.with_name("ge").joinpath("osrs-item-id-map-audit.tsv").open(encoding="utf-8") as file:
         mapped = {int(row["local_id"]): (int(row["osrs_id"]), row["rule"])
                   for row in csv.DictReader(file, delimiter="\t")}
@@ -167,8 +221,11 @@ def main():
     with (args.output / "items.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
         writer.writerow(("local_id", "name", "family", "slot", "osrs_id", "identity", "candidates", "dps_id",
-                         "stats_slot_speed_handedness", "static_review", "requirements_osrsreboxed", "effect_evidence",
-                         "prior_wearability", "prior_variant", "prior_test_coverage",
+                         "stats_slot_speed_handedness", "wiki_page", "wiki_stats_slot_speed_handedness",
+                         "wiki_special_name", "wiki_special_energy", "static_review", "requirements_osrsreboxed",
+                         "requirement_review", "effect_evidence",
+                         "prior_wearability", "prior_variant", "prior_source_version",
+                         "prior_effect_reference", "prior_test_coverage",
                          "prior_bonus_speed_review"))
         for item in items:
             equipment = item.get("equipment")
@@ -182,31 +239,48 @@ def main():
                 osrs_id, identity = item_id, "same id and name"
             if osrs_id is None and historical.get("identity") == "SOURCED" and historical["osrs_id"]:
                 osrs_id, identity = int(historical["osrs_id"]), "previous sourced inventory"
+            if osrs_id is None:
+                exact_wiki = [row for row in wiki_by_id[item_id] if normalize(row["name"]) == normalize(name)]
+                if len(exact_wiki) == 1:
+                    osrs_id, identity = item_id, "same id and Wiki name"
             if osrs_id is None and candidates:
                 identity = "name candidates"
             reference = by_id.get(osrs_id) or by_id.get(canonical.get(osrs_id))
+            wiki = wiki_reference(wiki_by_id.get(osrs_id, ()), name)
+            special = (wiki.get("special") or {}) if wiki else {}
             label, effects = family(name)
             stats = "source missing"
-            reqs = stats
+            wiki_stats = "source missing"
+            reqs = requirements(equipment, reboxed.get(str(osrs_id)))
             if reference:
                 stats = "; ".join(compare(equipment, reference)) or "match"
-                reqs = requirements(equipment, reboxed.get(str(osrs_id)))
-            if effects == "open" and historical.get("test_coverage") == "WITH_EVIDENCE":
+            if wiki:
+                wiki_stats = "; ".join(compare_wiki(equipment, wiki)) or "match"
+            review_stats = wiki_stats if stats == "source missing" else stats
+            if stats == "match" and wiki_stats != "source missing":
+                review_stats = wiki_stats
+            if effects == "open" and historical.get("test_coverage") not in (None, "", "NOT_TESTED"):
                 effects = "see earlier per-item evidence"
             counts[identity] += 1
             families[label]["items"] += 1
             families[label]["stats match" if stats == "match" else "stats open"] += 1
-            families[label]["reqs match" if reqs == "match" else "reqs open"] += 1
+            families[label]["Wiki stats match" if wiki_stats == "match" else "Wiki stats open"] += 1
+            req_review = requirement_review(item_id, equipment, reqs)
+            families[label]["reqs match" if req_review.startswith("match") else "reqs open"] += 1
             families[label][effects] += 1
             writer.writerow((item_id, name, label, equipment["equip_slot"], osrs_id, identity,
                              ",".join(map(str, candidates)), reference["id"] if reference else "",
-                             stats, static_review(item_id, name, stats, effects), reqs, effects,
+                             stats, wiki["page"] if wiki else "", wiki_stats,
+                             special.get("special_name", ""), special.get("energy_percent", ""),
+                             static_review(item_id, name, review_stats, effects),
+                             reqs, req_review, effects,
                              historical.get("wearability", ""), historical.get("variant", ""),
+                             historical.get("source_version", ""), historical.get("effect_reference", ""),
                              historical.get("test_coverage", ""),
                              "2026-12-25" if 26026 <= item_id <= 26410 else ""))
     with (args.output / "families.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
-        columns = ("items", "stats match", "stats open", "reqs match", "reqs open",
+        columns = ("items", "stats match", "stats open", "Wiki stats match", "Wiki stats open", "reqs match", "reqs open",
                    "see earlier family evidence", "see earlier per-item evidence", "owner exclusion",
                    "owner PvP balance", "runtime scenario", "partial Shove review", "open")
         writer.writerow(("family", *columns))
