@@ -808,11 +808,11 @@ on_button(665, FamiliarInventory.SIDE_COMPONENT) p@{
     if (FamiliarInventory.isEnterAmount(opcode)) {
         player.queue(TaskPriority.WEAK) {
             val amount = inputInt("How many would you like to store?")
-            if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, player.inventory.getItemCount(item.id))))
+            if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, player.inventory.getItemCount(item.id))), from = slot)
         }
         return@p
     }
     val available = player.inventory.getItemCount(item.id)
     val amount = FamiliarInventory.amountFor(opcode, available)
-    if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, available)))
+    if (amount > 0) BeastOfBurden.deposit(player, Item(item.id, minOf(amount, available)), from = slot)
 }
