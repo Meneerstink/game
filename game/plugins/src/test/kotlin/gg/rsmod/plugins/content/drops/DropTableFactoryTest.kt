@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class DropTableFactoryTest {
     private val factory = DropTableFactory
     private val randomMock: SecureRandom = mockk()
-    private val player: Player = mockk()
+    private val player: Player = mockk<Player>().asDropPlayer()
 
     private val npcId = 10
 

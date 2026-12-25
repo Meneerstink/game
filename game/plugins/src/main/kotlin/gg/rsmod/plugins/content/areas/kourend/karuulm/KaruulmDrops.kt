@@ -13,10 +13,12 @@ import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Herbs
 import gg.rsmod.plugins.content.drops.global.Rare
 import gg.rsmod.plugins.content.drops.global.Seeds
+import gg.rsmod.plugins.content.skills.fishing.FishingItems
+import gg.rsmod.plugins.content.skills.slayer.BrimstoneChest
 
 /**
  * Drops of the wyrm, drake and hydra: OSRS Wiki 23-12-2026. The uniques are five times as common on the matching Slayer task. Not in
- * this world, so an empty slot: brimstone key (no Konar), raw anglerfish and shark lure. Charms are our Summoning (rates of the
+ * these tables: the brimstone key, that is Konar's. Charms are our Summoning (rates of the
  * greater demon for the wyrm, of the nechryael for the drake and the hydra).
  */
 object KaruulmDrops {
@@ -135,7 +137,8 @@ object KaruulmDrops {
                 table(drakeHerbs, slots = 12)
                 table(Seeds.rareSeedTable, slots = 2)
                 obj(Items.RAW_SHARK_NOTED, quantityRange = 4..6, slots = 3)
-                nothing(5) // shark lure 3, raw anglerfish 2: not in this world
+                obj(FishingItems.RAW_ANGLERFISH_NOTED, quantityRange = 4..6, slots = 2)
+                listOf(8, 10, 12).forEach { obj(BrimstoneChest.SHARK_LURE, quantity = it, slots = 1) } // Wiki: 8, 10 or 12
                 obj(Items.COINS_995, quantityRange = 1000..2000, slots = 8)
                 obj(Items.COINS_995, quantityRange = 5000..7000, slots = 2)
                 obj(Items.DIAMOND_NOTED, quantityRange = 3..6, slots = 8)

@@ -79,7 +79,7 @@ class DeadmanChestTests {
         assertEquals(expected.size - bossPets.size, pets.size, "exactly one base item per species, including multi-variant pets")
         // The owner's own examples (bug-20261024-152554 / 152934) and N291's God Wars pets.
         for (pet in listOf("Nexling", "Pet chaos elemental", "Pet Dagannoth Prime", "Pet Dagannoth Rex", "Pet Dagannoth Supreme",
-            "Pet General Graardor", "Pet K'ril Tsutsaroth", "Pet Kree'arra", "Pet Zilyana", "Hellpuppy", "TzRek-Jad")) {
+            "Pet General Graardor", "Pet K'ril Tsutsaroth", "Pet Kree'arra", "Pet Zilyana", "Hellpuppy", "TzRek-Jad", "Abyssal orphan", "Tiny tempor")) {
             assertTrue(pet in bossPets, "$pet has its boss here")
             assertTrue(pets.none { it.first == pet }, "$pet is not in the chest")
         }

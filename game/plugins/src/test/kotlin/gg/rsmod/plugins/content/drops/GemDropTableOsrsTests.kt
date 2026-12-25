@@ -33,7 +33,7 @@ class GemDropTableOsrsTests {
         return mockk<Player>().also {
             every { it.equipment } returns equipment
             every { it.tile } returns tile
-        }
+        }.asDropPlayer()
     }
 
     private fun register(npcId: Int) =

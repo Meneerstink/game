@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 class DropTableTotalSlotsTests {
     private val factory = DropTableFactory
     private val randomMock: SecureRandom = mockk()
-    private val player: Player = mockk()
+    private val player: Player = mockk<Player>().asDropPlayer()
 
     init {
         factory.prng = randomMock

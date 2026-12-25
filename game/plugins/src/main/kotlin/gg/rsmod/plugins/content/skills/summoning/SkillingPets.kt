@@ -179,6 +179,7 @@ object SkillingPets {
         roll(player, "Giant Squirrel", Skills.AGILITY, base)
         gg.rsmod.plugins.content.diaries.Diaries.event(player, event) // DIARIES-OSRS: every course lap
         gg.rsmod.plugins.content.mechanics.hud.AgilityHud.lap(player) // RUNELITE-PLUGINS-12/31: lap counter
+        gg.rsmod.plugins.content.skills.agility.LapCounter.lap(player, event)
     }
 
     fun runecraft(player: Player, rune: Rune?, essence: Int) =

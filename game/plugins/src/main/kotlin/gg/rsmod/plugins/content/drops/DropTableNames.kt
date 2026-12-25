@@ -23,6 +23,8 @@ object DropTableNames {
             Seeds.allotmentSeedTable to "Seed drop table",
             Seeds.variableAllotmentSeedTable to "Seed drop table",
             Seeds.uncommonSeedTable to "Seed drop table",
+            Seeds.generalSeedTableObor to "Seed drop table",
+            Seeds.generalSeedTableSulphurLizard to "Seed drop table",
             Seeds.rareSeedTable to "Rare seed drop table",
             Seeds.treeHerbSeedTable to "Tree-herb seed drop table",
         )

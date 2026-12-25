@@ -226,7 +226,7 @@ suspend fun giveTask(
 
         val amount = SlayerTaskTable.amount(player, selectedAssignment, slayerMaster)
         if (selectedAssignment.assignment == gg.rsmod.game.model.combat.SlayerAssignment.BOSS) {
-            val bosses = SlayerBossTasks.eligible(player)
+            val bosses = SlayerBossTasks.eligible(player, slayerMaster)
             if (bosses.isEmpty()) return
             val boss = bosses[world.random(bosses.size - 1)]
             if (!SlayerBossTasks.reserve(player, slayerMaster, boss, if (chosen != null) SLAUGHTER_COST else 0)) return

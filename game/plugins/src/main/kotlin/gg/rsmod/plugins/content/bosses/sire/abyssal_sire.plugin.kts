@@ -62,7 +62,7 @@ BossIds.npc(AbyssalSireFight.NPC_SLEEPING)?.let { sire ->
 }
 
 /** Lungs, spawns and tentacles: the fight drives them, they only need numbers to be hit and to hit with. */
-fun part(osrs: Int, hp: Int, attackLevel: Int, defenceLevel: Int, deathAnim: Int?) {
+fun part(osrs: Int, hp: Int, attackLevel: Int, defenceLevel: Int, deathAnim: Int?, strengthLevel: Int = attackLevel, rangedLevel: Int = attackLevel) {
     val id = BossIds.npc(osrs) ?: return
     set_combat_def(npc = id) {
         configs {
@@ -76,10 +76,10 @@ fun part(osrs: Int, hp: Int, attackLevel: Int, defenceLevel: Int, deathAnim: Int
         stats {
             hitpoints = hp * 10
             attack = attackLevel
-            strength = attackLevel
+            strength = strengthLevel
             defence = defenceLevel
             magic = 1
-            ranged = attackLevel
+            ranged = rangedLevel
         }
         // The DSL wants one for every npc; a tentacle never dies by itself (the fight takes it away), so it borrows the lung's.
         anims { death = BossIds.seq(deathAnim ?: AbyssalSireFight.ANIM_LUNG_DEATH) ?: 0 }
@@ -87,8 +87,8 @@ fun part(osrs: Int, hp: Int, attackLevel: Int, defenceLevel: Int, deathAnim: Int
     on_npc_combat(npc = id) { }
     on_npc_pre_death(id) { BossFights.npcDeath(npc) }
 }
-part(AbyssalSireFight.NPC_LUNG, hp = 50, attackLevel = 1, defenceLevel = 50, deathAnim = AbyssalSireFight.ANIM_LUNG_DEATH)
-part(AbyssalSireFight.NPC_SPAWN, hp = 15, attackLevel = 120, defenceLevel = 40, deathAnim = AbyssalSireFight.ANIM_SPAWN_DEATH)
+part(AbyssalSireFight.NPC_LUNG, hp = 50, attackLevel = 1, defenceLevel = 80, deathAnim = AbyssalSireFight.ANIM_LUNG_DEATH)
+part(AbyssalSireFight.NPC_SPAWN, hp = 15, attackLevel = 120, defenceLevel = 10, deathAnim = AbyssalSireFight.ANIM_SPAWN_DEATH, strengthLevel = 30, rangedLevel = 50)
 listOf(AbyssalSireFight.NPC_TENTACLE_NORTH, AbyssalSireFight.NPC_TENTACLE_SOUTH, AbyssalSireFight.NPC_TENTACLE_UP).forEach {
     part(it, hp = 100, attackLevel = 150, defenceLevel = 100, deathAnim = null)
 }
@@ -118,6 +118,19 @@ BossIds.loc(AbyssalNexus.LOC_FONT)?.let { font ->
 // ------------------------------------------------------------------ drops (OSRS Wiki, 139 slots; x16 here so the herbs split 5:4:4:3)
 
 val S = 16
+
+/** OSRS talisman drop table, out of 70 (Wiki "Abyssal Sire": air ... water 1/324.3, cosmic 1/810.8, chaos and nature 1/1,081.1). */
+val talismans =
+    DropTableFactory.build {
+        main {
+            total(70)
+            listOf(Items.AIR_TALISMAN, Items.BODY_TALISMAN, Items.EARTH_TALISMAN, Items.FIRE_TALISMAN, Items.MIND_TALISMAN, Items.WATER_TALISMAN)
+                .forEach { obj(it, slots = 10) }
+            obj(Items.COSMIC_TALISMAN, slots = 4)
+            obj(Items.CHAOS_TALISMAN, slots = 3)
+            obj(Items.NATURE_TALISMAN, slots = 3)
+        }
+    }
 val sireDrops =
     DropTableFactory.build {
         guaranteed { obj(Items.ABYSSAL_ASHES) }
@@ -163,9 +176,7 @@ val sireDrops =
             obj(Items.SARADOMIN_BREW_3, quantity = 6, slots = 2 * S)
             obj(Items.JUG_OF_WATER_NOTED, quantityRange = 250..350, slots = 2 * S)
             // OSRS: the talisman table (3 slots)
-            obj(Items.CHAOS_TALISMAN, slots = S)
-            obj(Items.NATURE_TALISMAN, slots = S)
-            obj(Items.COSMIC_TALISMAN, slots = S)
+            table(talismans, slots = 3 * S)
             table(Rare.rareTable, slots = 3 * S)
         }
         tertiary("unsired", 100) { osrs(AbyssalNexus.ITEM_UNSIRED, slots = 1) }

@@ -18128,3 +18128,979 @@
   examine: "You probably shouldn't sell him life insurance."
 - id: 15590
   examine: "Woah."
+- id: 15405
+  examine: "Don't let it wyrm its way in."
+- id: 15411
+  examine: "Is it wyrm in here or is it just me?"
+- id: 15412
+  examine: "It's really winging the whole dragon thing, isn't it?"
+- id: 15414
+  examine: "Don't forget to hydra-te."
+- id: 15422
+  examine: "A ferocious Alchemical Hydra!"
+- id: 15430
+  examine: "Preys on unsuspecting adventurers."
+- id: 15431
+  examine: "A fallen worshiper of a forgotten religion."
+- id: 15432
+  examine: "I'm going to need a really big newspaper..."
+- id: 15433
+  examine: "Dedicated to protecting its mother."
+- id: 15434
+  examine: "Dedicated to protecting its mother."
+- id: 15451
+  examine: "The shadowy remains of a long-departed soul."
+- id: 15459
+  examine: "No one likes crabs..."
+- id: 15460
+  examine: "A sandy boulder."
+- id: 15465
+  examine: "A tortured screaming soul."
+- id: 15466
+  examine: "It appears intelligent and savage."
+- id: 15467
+  examine: "It appears intelligent and savage."
+- id: 15468
+  examine: "It appears intelligent and savage."
+- id: 15470
+  examine: "Needs cream....."
+- id: 15471
+  examine: "An evil death demon."
+- id: 15472
+  examine: "A very smelly ghost."
+- id: 15477
+  examine: "A darkly altared demon."
+- id: 15478
+  examine: "A power emanates from this structure."
+- id: 15479
+  examine: "A boney ghost."
+- id: 15480
+  examine: "This creature has been dragged back from the grave."
+- id: 15487
+  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+- id: 15488
+  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+- id: 15489
+  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+- id: 15490
+  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+- id: 15491
+  examine: "A larger and far more brutal lizardman that wields a vicious dark blade."
+- id: 15492
+  examine: "A larger and far more brutal lizardman that wields a vicious dark blade."
+- id: 15503
+  examine: "The green hooded serpent of the poison waste."
+- id: 15509
+  examine: "This won't be fun."
+- id: 15511
+  examine: "This won't be fun."
+- id: 15512
+  examine: "Nasty looking thing."
+- id: 15522
+  examine: "Something big lurking beneath the water."
+- id: 15523
+  examine: "Something's lurking beneath the water."
+- id: 15524
+  examine: "We'll fight, until world's end."
+- id: 15525
+  examine: "Kraken' good time!"
+- id: 15526
+  examine: "Something's lurking beneath the water."
+- id: 15529
+  examine: "<span style=\"user-select:none;\">'''&bull;'''</span> A higher order of abyssal demon.<br/><span style=\"user-select:none;\">'''&bull;'''</span> It's disoriented... for now."
+- id: 15541
+  examine: "'\"`UNIQ--nowiki-00000070-QINU`\"'\n*Provides vital gases to support a Sire in stasis.\n*Noxious gases are being exchanged.\n*It appears to be dying.\n*The vent is silent."
+- id: 15551
+  examine: "The Guardian of Dusk, he's alive!"
+- id: 15552
+  examine: "<span style=\"user-select:none;\">'''&bull;'''</span>The Guardian of Dawn, she's alive!<br/><span style=\"user-select:none;\">'''&bull;'''</span>The crack of Dawn. (''upon death'')"
+- id: 15566
+  examine: "One of Glough's demonic creations."
+- id: 15567
+  examine: "One of Glough's demonic creations."
+- id: 15568
+  examine: "One of Glough's demonic creations."
+- id: 15569
+  examine: "One of Glough's demonic creations."
+- id: 15570
+  examine: "One of Glough's demonic creations."
+- id: 15571
+  examine: "One of Glough's demonic creations."
+- id: 15572
+  examine: "One of Glough's tortured creations."
+- id: 15573
+  examine: "One of Glough's tortured creations."
+- id: 15591
+  examine: "He looks very dangerous."
+- id: 15592
+  examine: "Off-shoots of evil."
+- id: 15593
+  examine: "This is what organic growth looks like!"
+- id: 15594
+  examine: "Its scales seem to be made of adamantite."
+- id: 15595
+  examine: "Its scales seem to be made of runite."
+- id: 15597
+  examine: "The local shopkeeper."
+- id: 15598
+  examine: "You want a piece of his mind? That's fine."
+- id: 15599
+  examine: "He tries to keep order around here."
+- id: 15600
+  examine: "He tries to keep order around here."
+- id: 15601
+  examine: "He tries to keep order around here."
+- id: 15602
+  examine: "He tries to keep order around here."
+- id: 15603
+  examine: "He holds up passers by."
+- id: 15604
+  examine: "A dwarven worker."
+- id: 15605
+  examine: "A dwarven worker."
+- id: 15606
+  examine: "A dwarven worker."
+- id: 15607
+  examine: "A dwarven worker."
+- id: 15608
+  examine: "A dwarven worker."
+- id: 15609
+  examine: "A dwarven worker."
+- id: 15610
+  examine: "A dwarven worker."
+- id: 15611
+  examine: "A dwarven worker."
+- id: 15612
+  examine: "A practicer of dark arts."
+- id: 15613
+  examine: "A practicer of dark arts."
+- id: 15614
+  examine: "A fancy businessman with a mighty fine hat."
+- id: 15615
+  examine: "He changes the shape of wood."
+- id: 15616
+  examine: "She has green fingers. (Not literally.)"
+- id: 15617
+  examine: "He grows the crops in this area."
+- id: 15618
+  examine: "Seems very well off."
+- id: 15619
+  examine: "So where are the butcher and the candlestick maker?"
+- id: 15620
+  examine: "Seems very well off."
+- id: 15621
+  examine: "Foxy."
+- id: 15622
+  examine: "Billy is a baa-a-a-d goat."
+- id: 15623
+  examine: "His music flows like the wind."
+- id: 15624
+  examine: "An experienced musician."
+- id: 15625
+  examine: "She looks a little concerned."
+- id: 15626
+  examine: "A master at farming."
+- id: 15627
+  examine: "A master at farming."
+- id: 15628
+  examine: "He looks a little shifty."
+- id: 15629
+  examine: "No one likes crabs..."
+- id: 15630
+  examine: "A sandy outcrop."
+- id: 15631
+  examine: "An elegant tailor."
+- id: 15632
+  examine: "An expert on wine and viticulture."
+- id: 15633
+  examine: "One of Gielinor's many citizens."
+- id: 15634
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15635
+  examine: "Get useful information from this guy."
+- id: 15636
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15637
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15638
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15639
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15640
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15641
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15642
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15643
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15644
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15645
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15646
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15647
+  examine: "Looks like he's taken damage in the service of his kingdom."
+- id: 15648
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15649
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15650
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15651
+  examine: "Looks like she's taken damage in the service of her kingdom."
+- id: 15652
+  examine: "A Shayzien soldier, keeping watch."
+- id: 15653
+  examine: "Leader of the Shayzien Intelligence Corps."
+- id: 15654
+  examine: "Leader of the Shayzien Logistics Corps."
+- id: 15655
+  examine: "Leader of the Shayzien Engineering Corps."
+- id: 15656
+  examine: "Defending Kourend."
+- id: 15657
+  examine: "Defending Kourend."
+- id: 15658
+  examine: "Defending Kourend."
+- id: 15659
+  examine: "Defending Kourend."
+- id: 15660
+  examine: "He looks out of place."
+- id: 15661
+  examine: "Nurses wounds."
+- id: 15662
+  examine: "Nurses injuries."
+- id: 15663
+  examine: "Makes everything better."
+- id: 15664
+  examine: "She isn't messing around."
+- id: 15665
+  examine: "He's on a break."
+- id: 15666
+  examine: "A skilled ranger of the Shayzien Army."
+- id: 15667
+  examine: "You'd best do what she says."
+- id: 15668
+  examine: "They're having an intense workout."
+- id: 15669
+  examine: "They're having an intense workout."
+- id: 15670
+  examine: "They're having an intense workout."
+- id: 15671
+  examine: "They're having an intense workout."
+- id: 15672
+  examine: "They're having an intense workout."
+- id: 15673
+  examine: "They're having an intense workout."
+- id: 15674
+  examine: "They're having an intense workout."
+- id: 15675
+  examine: "They're having an intense workout."
+- id: 15676
+  examine: "They're having an intense workout."
+- id: 15677
+  examine: "They're having an intense workout."
+- id: 15678
+  examine: "They're having an intense workout."
+- id: 15679
+  examine: "They're having an intense workout."
+- id: 15680
+  examine: "A senior member of the Shayzien Intelligence Corps."
+- id: 15681
+  examine: "An elderly farmer."
+- id: 15682
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15683
+  examine: "He digs the saltpetre."
+- id: 15684
+  examine: "The boss."
+- id: 15685
+  examine: "Carries the food to the soldiers."
+- id: 15686
+  examine: "Carries the food to the soldiers."
+- id: 15687
+  examine: "They say an army marches on its stomach."
+- id: 15688
+  examine: "The troops need feeding."
+- id: 15689
+  examine: "A regular army needs plenty of fibre."
+- id: 15690
+  examine: "They're a rowdy bunch, but they're probably good at what they do."
+- id: 15691
+  examine: "Physical training can give one quite an appetite."
+- id: 15692
+  examine: "They say an army marches on its stomach."
+- id: 15693
+  examine: "A regular army needs plenty of fibre."
+- id: 15694
+  examine: "The troops need feeding."
+- id: 15695
+  examine: "Director of the city kitchen."
+- id: 15696
+  examine: "Does the work."
+- id: 15697
+  examine: "A shopkeeper."
+- id: 15698
+  examine: "She sells farming supplies."
+- id: 15699
+  examine: "She sells groceries."
+- id: 15700
+  examine: "It's moving, it's talking, but the brain has clearly taken a vacation."
+- id: 15701
+  examine: "It's moving, it's talking, but the brain has clearly taken a vacation."
+- id: 15702
+  examine: "The Descent of Man."
+- id: 15703
+  examine: "The Descent of Man."
+- id: 15704
+  examine: "Civilised schmivilised."
+- id: 15705
+  examine: "Civilised schmivilised."
+- id: 15706
+  examine: "She runs the bar."
+- id: 15707
+  examine: "Likes to keep the place looking good."
+- id: 15708
+  examine: "A holy man."
+- id: 15709
+  examine: "A holy man."
+- id: 15710
+  examine: "Clearly a farmer."
+- id: 15711
+  examine: "He looks rather fond of his garden."
+- id: 15712
+  examine: "A big fan of fresh fish."
+- id: 15713
+  examine: "He trades fishing supplies."
+- id: 15714
+  examine: "He's an angler hunting for grubs."
+- id: 15715
+  examine: "He's in charge of the docks."
+- id: 15716
+  examine: "Works on the docks for a living."
+- id: 15717
+  examine: "Works on the docks for a living."
+- id: 15718
+  examine: "On the lookout for smugglers and thieves."
+- id: 15719
+  examine: "On the lookout for smugglers and thieves."
+- id: 15720
+  examine: "On the lookout for smugglers and thieves."
+- id: 15721
+  examine: "On the lookout for smugglers and thieves."
+- id: 15722
+  examine: "On the lookout for smugglers and thieves."
+- id: 15723
+  examine: "On the lookout for smugglers and thieves."
+- id: 15724
+  examine: "On the lookout for smugglers and thieves."
+- id: 15725
+  examine: "On the lookout for smugglers and thieves."
+- id: 15726
+  examine: "He's fishing for something."
+- id: 15727
+  examine: "It looks like his life is a struggle."
+- id: 15728
+  examine: "It looks like his life is a struggle."
+- id: 15729
+  examine: "It looks like her life is a struggle."
+- id: 15730
+  examine: "It looks like her life is a struggle."
+- id: 15731
+  examine: "A merchant."
+- id: 15732
+  examine: "One of Gielinor's many citizens."
+- id: 15733
+  examine: "One of Gielinor's many citizens."
+- id: 15734
+  examine: "One of Gielinor's many citizens."
+- id: 15735
+  examine: "One of Gielinor's many citizens."
+- id: 15736
+  examine: "One of Gielinor's many citizens."
+- id: 15737
+  examine: "One of Gielinor's many citizens."
+- id: 15738
+  examine: "Yar! Shiver me timbers!"
+- id: 15739
+  examine: "Avast ye scurvy land lubbers!"
+- id: 15740
+  examine: "A fine example of piracy's equal opportunities program."
+- id: 15741
+  examine: "He jumps out and attacks people."
+- id: 15742
+  examine: "A practicer<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> of dark arts."
+- id: 15743
+  examine: "A shifty-looking character."
+- id: 15744
+  examine: "An official with a seemingly important job."
+- id: 15745
+  examine: "A ship captain."
+- id: 15746
+  examine: "Works on the port."
+- id: 15747
+  examine: "One of Gielinor's many citizens."
+- id: 15748
+  examine: "One of Gielinor's many citizens."
+- id: 15749
+  examine: "One of Gielinor's many citizens."
+- id: 15750
+  examine: "One of Gielinor's many citizens."
+- id: 15751
+  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> man."
+- id: 15752
+  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> man."
+- id: 15753
+  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> man."
+- id: 15754
+  examine: "A travelling woman."
+- id: 15755
+  examine: "A travelling woman."
+- id: 15756
+  examine: "A travelling woman."
+- id: 15757
+  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> father and son."
+- id: 15758
+  examine: "He looks like he's a long way from home."
+- id: 15759
+  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> adventurer."
+- id: 15760
+  examine: "Oversees the acquisition of essence."
+- id: 15761
+  examine: "His gaze is fixed on the River of Blood."
+- id: 15762
+  examine: "A soulful spirit."
+- id: 15763
+  examine: "Looks like a dancing nun."
+- id: 15764
+  examine: "Chief Librarian."
+- id: 15765
+  examine: "Assistant Librarian."
+- id: 15766
+  examine: "A seeker of ancient knowledge."
+- id: 15767
+  examine: "A library customer."
+- id: 15768
+  examine: "He's come a very long way from home."
+- id: 15769
+  examine: "Smells like a sea-farer."
+- id: 15770
+  examine: "Guardian of the Dark Altar."
+- id: 15771
+  examine: "Keeping watch over the northern reaches of Kourend."
+- id: 15772
+  examine: "A mage of the Arceuus Tower."
+- id: 15773
+  examine: "Serves spirits."
+- id: 15774
+  examine: "A priest of Arceuus."
+- id: 15775
+  examine: "The repetitive journey helps concentrate the mind."
+- id: 15776
+  examine: "A merchant."
+- id: 15777
+  examine: "Is that a pet?!"
+- id: 15778
+  examine: "A spiritual resident of Arceuus."
+- id: 15779
+  examine: "The Jagex bat."
+- id: 15780
+  examine: "A practicer<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> of dark arts."
+- id: 15781
+  examine: "A practicer<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> of dark arts."
+- id: 15782
+  examine: "A researcher from the Wizards' Tower."
+- id: 15783
+  examine: "A researcher from the Wizards' Tower."
+- id: 15784
+  examine: "A spiritual resident of Arceuus."
+- id: 15785
+  examine: "He lives on the beach and tends the charcoal burners."
+- id: 15786
+  examine: "He guards the volcanic sulphur mines."
+- id: 15787
+  examine: "She operates the ore-cleaning machinery of the blast mines."
+- id: 15788
+  examine: "She operates the ore-cleaning machinery of the blast mines."
+- id: 15789
+  examine: "He checks that all's in order in the lovakite mine."
+- id: 15790
+  examine: "He checks that all's in order in the lovakite mine."
+- id: 15791
+  examine: "A merchant."
+- id: 15792
+  examine: "A retired charcoal burner."
+- id: 15793
+  examine: "A half-pint barman."
+- id: 15794
+  examine: "He shouldn't be allowed into a mine in this state."
+- id: 15795
+  examine: "Liver disease waiting to happen."
+- id: 15796
+  examine: "He's not actually drunk. He's just trying to fit in."
+- id: 15797
+  examine: "Wisdom may be found in the most unlikely places, but this isn't one of them."
+- id: 15798
+  examine: "Distributing weapons to those who need them."
+- id: 15799
+  examine: "A merchant."
+- id: 15800
+  examine: "Trades in runes."
+- id: 15801
+  examine: "Trades in staves."
+- id: 15802
+  examine: "No one likes crabs..."
+- id: 15803
+  examine: "A sandy outcrop."
+- id: 15804
+  examine: "She runs the railroad."
+- id: 15805
+  examine: "She works on the railroad."
+- id: 15806
+  examine: "She works on the railroad."
+- id: 15807
+  examine: "He works on the railroad."
+- id: 15808
+  examine: "He works on the railroad."
+- id: 15809
+  examine: "He likes to cut down trees."
+- id: 15810
+  examine: "The head of the woodcutting guild."
+- id: 15811
+  examine: "He likes to cut down trees."
+- id: 15812
+  examine: "They love the forests."
+- id: 15813
+  examine: "She likes other people to cut down trees."
+- id: 15814
+  examine: "Tracking down clues all over Watson's house."
+- id: 15815
+  examine: "They look absolutely crazy."
+- id: 15816
+  examine: "Servant of the sacred flame."
+- id: 15817
+  examine: "Kissed by fire."
+- id: 15818
+  examine: "She likes trees and stuff."
+- id: 15819
+  examine: "He knows nothing."
+- id: 15820
+  examine: "A keen navigator and conspiracy theorist."
+- id: 15821
+  examine: "He really isn't dressed for this weather."
+- id: 15822
+  examine: "A chilly toad."
+- id: 15823
+  examine: "The apple fell far from the tree."
+- id: 15824
+  examine: "A ship captain."
+- id: 15825
+  examine: "Prepared to shoot any lizardman silly enough to show their face."
+- id: 15826
+  examine: "He's ready for anything."
+- id: 15827
+  examine: "A sad-looking child."
+- id: 15828
+  examine: "He makes it look so easy..."
+- id: 15829
+  examine: "He must like his wine."
+- id: 15830
+  examine: "He's gone insane."
+- id: 15831
+  examine: "Defending Kourend from the lizardman threat."
+- id: 15832
+  examine: "An entrepreneur to admire."
+- id: 15833
+  examine: "An entrepreneur to admire."
+- id: 15838
+  examine: "Library Staff<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup>"
+- id: 15839
+  examine: "She works on the railroad."
+- id: 15840
+  examine: "The Hosidius family butler."
+- id: 15841
+  examine: "She likes to cook."
+- id: 15842
+  examine: "An assistant librarian."
+- id: 15843
+  examine: "It looks like his life is a struggle."
+- id: 15844
+  examine: "A shifty looking man."
+- id: 15845
+  examine: "It looks like her life is a struggle."
+- id: 15846
+  examine: "She enjoys talking about the past."
+- id: 15847
+  examine: "He's a big fan of history."
+- id: 15848
+  examine: "A digger of graves."
+- id: 15849
+  examine: "A dwarven worker."
+- id: 15850
+  examine: "His garb is oddly colourful."
+- id: 15851
+  examine: "A mage of the Arceuus Tower."
+- id: 15852
+  examine: "A mage of the Arceuus Tower."
+- id: 15853
+  examine: "A mage of the Arceuus Tower."
+- id: 15854
+  examine: "A mage of the Arceuus Tower."
+- id: 15855
+  examine: "A mage of the Arceuus Tower."
+- id: 15856
+  examine: "The housekeeper of Kourend Castle."
+- id: 15857
+  examine: "He's wearing a single glove; how strange."
+- id: 15858
+  examine: "She's a seed merchant."
+- id: 15859
+  examine: "She sells farming supplies."
+- id: 15860
+  examine: "Perhaps this gardener and her companion might look after your crops for you."
+- id: 15861
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15862
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15863
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15864
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15865
+  examine: "A battle hardened warrior."
+- id: 15866
+  examine: "A member of the Kourend Royal Guard."
+- id: 15867
+  examine: "A member of the Kourend Royal Guard."
+- id: 15868
+  examine: "A guardian of the Kahlith."
+- id: 15869
+  examine: "A guardian of the Kahlith."
+- id: 15870
+  examine: "A guardian of the Kahlith."
+- id: 15871
+  examine: "A guardian of the Kahlith."
+- id: 15872
+  examine: "A guardian of the Kahlith. Looks like they're protecting the bank."
+- id: 15873
+  examine: "A hunter of the Kahlith."
+- id: 15874
+  examine: "A hunter of the Kahlith."
+- id: 15875
+  examine: "An old and wise mystic of the Kahlith."
+- id: 15876
+  examine: "A mystic of the Kahlith."
+- id: 15877
+  examine: "A mystic of the Kahlith."
+- id: 15878
+  examine: "A mystic of the Kahlith."
+- id: 15879
+  examine: "An artisan of the Kahlith."
+- id: 15880
+  examine: "An artisan of the Kahlith."
+- id: 15881
+  examine: "An artisan of the Kahlith."
+- id: 15882
+  examine: "A skilled ranger of the Shayzien Army."
+- id: 15883
+  examine: "Taking the fight into enemy territory."
+- id: 15884
+  examine: "Taking the fight into enemy territory."
+- id: 15885
+  examine: "A shayzien<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> soldier who has mastered the spear."
+- id: 15886
+  examine: "A shayzien<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> soldier who has mastered the sword."
+- id: 15887
+  examine: "Deals with emergencies."
+- id: 15888
+  examine: "Looks like he's taken damage while on the battlefront."
+- id: 15889
+  examine: "Looks like she's taken damage while on the battlefront."
+- id: 15890
+  examine: "Looks like he's taken damage while on the battlefront."
+- id: 15891
+  examine: "A Shayzien soldier tasked with loading the catapults."
+- id: 15892
+  examine: "He keeps the siege engines running."
+- id: 15893
+  examine: "Leader of the Shayzien Infantry. He hates everything with scales."
+- id: 15894
+  examine: "Balances on wet logs during thick fog."
+- id: 15895
+  examine: "They seem to be occupied in prayer."
+- id: 15896
+  examine: "They chant in a mysterious tongue."
+- id: 15897
+  examine: "An expert in exotic plants."
+- id: 15898
+  examine: "A gnomish gardener."
+- id: 15899
+  examine: "Here to keep people safe."
+- id: 15900
+  examine: "The other soldiers won't be messing around with him about."
+- id: 15901
+  examine: "Prepared to shoot any lizardman silly enough to show their face."
+- id: 15902
+  examine: "She looks dangerous, and slightly crazy!"
+- id: 15903
+  examine: "Perhaps this gardener might look after your crops for you."
+- id: 15904
+  examine: "An artisan of the Kahlith and a seller of weaponry."
+- id: 15905
+  examine: "Just loves to watch the ships sail by. Go on - give the dog a bone!"
+- id: 15906
+  examine: "One of Gielinor's many citizens."
+- id: 15907
+  examine: "She looks rather busy."
+- id: 15908
+  examine: "She looks rather busy."
+- id: 15909
+  examine: "A local farmer."
+- id: 15910
+  examine: "The other soldiers won't be messing around with him about."
+- id: 15911
+  examine: "The other soldiers won't be messing around with him about."
+- id: 15912
+  examine: "One of Gielinor's many citizens."
+- id: 15913
+  examine: "She seems to have a lot to say."
+- id: 15914
+  examine: "A mighty warrior."
+- id: 15915
+  examine: "A mighty warrior."
+- id: 15916
+  examine: "A mighty archer."
+- id: 15917
+  examine: "A mighty warrior."
+- id: 15918
+  examine: "A mighty warrior."
+- id: 15919
+  examine: "The personal assistant of Lady Vulcana Lovakengj."
+- id: 15920
+  examine: "He's got armour to sell."
+- id: 15921
+  examine: "A seller of various ranging goods."
+- id: 15922
+  examine: "Osten's assistant. She sells the latest Shayzien fashion."
+- id: 15923
+  examine: "Looks like he's changed a barrel or two in his time."
+- id: 15924
+  examine: "She helps run the bar."
+- id: 15925
+  examine: "The Descent of Man."
+- id: 15926
+  examine: "A soldier of Shayzien."
+- id: 15927
+  examine: "A soldier of Shayzien."
+- id: 15928
+  examine: "I think he's had one too many."
+- id: 15929
+  examine: "A Shayzien soldier."
+- id: 15930
+  examine: "He looks very pious."
+- id: 15931
+  examine: "She looks a bit worried."
+- id: 15932
+  examine: "An experienced gardener."
+- id: 15933
+  examine: "One of Gielinor's many citizens."
+- id: 15934
+  examine: "One of Gielinor's many citizens."
+- id: 15935
+  examine: "A dwarven traveller."
+- id: 15936
+  examine: "A retired old man who is immersed in his memories."
+- id: 15937
+  examine: "One of Gielinor's many citizens."
+- id: 15938
+  examine: "One of Gielinor's many citizens."
+- id: 15939
+  examine: "Leader of the Shayzien Constabulary."
+- id: 15940
+  examine: "A Shayzien recruitment officer."
+- id: 15941
+  examine: "A jolly Shayzien soldier."
+- id: 15942
+  examine: "She loves the forest."
+- id: 15943
+  examine: "A bandit hiding within the Shayzia Ruin."
+- id: 15944
+  examine: "A bandit hiding within the Shayzia Ruin."
+- id: 15945
+  examine: "A bandit hiding within the Shayzia Ruin."
+- id: 15946
+  examine: "That's one nasty looking piggy."
+- id: 15947
+  examine: "That's one nasty looking piggy."
+- id: 15948
+  examine: "Who's a good kitty?"
+- id: 15949
+  examine: "Who's a good kitty?"
+- id: 15950
+  examine: "Who's a good kitty?"
+- id: 15951
+  examine: "Master of the lynx."
+- id: 15952
+  examine: "Ready to defend Kourend."
+- id: 15953
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15954
+  examine: "Ready to defend Kourend."
+- id: 15955
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15956
+  examine: "Ready to defend Kourend."
+- id: 15957
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15958
+  examine: "Ready to defend Kourend."
+- id: 15959
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15960
+  examine: "Ready to defend Kourend."
+- id: 15961
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15962
+  examine: "Ready to defend Kourend."
+- id: 15963
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15964
+  examine: "Ready to defend Kourend."
+- id: 15965
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15966
+  examine: "Ready to defend Kourend."
+- id: 15967
+  examine: "The other soldiers won't be messing around with [him/her] about."
+- id: 15968
+  examine: "A practicer of dark arts."
+- id: 15969
+  examine: "Soon he'll be able to hit a kalphite larva at 100 paces."
+- id: 15970
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15971
+  examine: "The other guards won't be messing around with him about."
+- id: 15972
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15973
+  examine: "The other guards won't be messing around with him about."
+- id: 15974
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15975
+  examine: "The other guards won't be messing around with him about."
+- id: 15976
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15977
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15978
+  examine: "The other guards won't be messing around with him about."
+- id: 15979
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15980
+  examine: "The other guards won't be messing around with him about."
+- id: 15981
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15982
+  examine: "The other guards won't be messing around with him about."
+- id: 15983
+  examine: "I wonder if he gets stuck behind fences."
+- id: 15984
+  examine: "The other guards won't be messing around with him about."
+- id: 15985
+  examine: "A warrior touched by darkness."
+- id: 15986
+  examine: "A warrior touched by darkness."
+- id: 15987
+  examine: "A warrior touched by darkness."
+- id: 15988
+  examine: "A master at farming."
+- id: 15989
+  examine: "A master at farming."
+- id: 15990
+  examine: "A jolly-looking dwarf."
+- id: 15991
+  examine: "He works on the railroad."
+- id: 15992
+  examine: "She works on the railroad."
+- id: 15993
+  examine: "He works on the railroad."
+- id: 15994
+  examine: "He works on the railroad."
+- id: 15995
+  examine: "She works on the railroad."
+- id: 15996
+  examine: "She works on the railroad."
+- id: 15997
+  examine: "A large and powerful bird of prey."
+- id: 15998
+  examine: "Servant of the sacred flame. Capable of herblore."
+- id: 15999
+  examine: "Knows a thing or two about boats."
+- id: 16000
+  examine: "Knows a thing or two about boats."
+- id: 16001
+  examine: "Probably best if I stay on his good side."
+- id: 16005
+  examine: "I could get a beer from him."
+- id: 16006
+  examine: "Wonder where he gets the fish from."
+- id: 16007
+  examine: "He wants my money."
+- id: 16008
+  examine: "Watch your pockets."
+- id: 16009
+  examine: "Watch your pockets."
+- id: 16010
+  examine: "Watch your pockets."
+- id: 16011
+  examine: "A shifty-looking character."
+- id: 16012
+  examine: "A shifty-looking character."
+- id: 16013
+  examine: "It looks like his life is a struggle."
+- id: 16014
+  examine: "It looks like his life is a struggle."
+- id: 16015
+  examine: "It looks like her life is a struggle."
+- id: 16016
+  examine: "It looks like her life is a struggle."
+- id: 16018
+  examine: "Manufacturer of fine leathers, in a dungeon..?"
+- id: 16019
+  examine: "An amazingly agile lady."
+- id: 16037
+  examine: "Captain of one of the Spirit Anglers' ships."
+- id: 16038
+  examine: "Captain of one of the Spirit Anglers' ships."
+- id: 16051
+  examine: "Keeps things shipshape!"
+- id: 16052
+  examine: "Vacantly staring out to sea."
+- id: 16053
+  examine: "Helping in the fight against Tempoross."
+- id: 16054
+  examine: "Helping in the fight against Tempoross."
+- id: 16055
+  examine: "Helping in the fight against Tempoross."
+- id: 16056
+  examine: "Helping in the fight against Tempoross."
+- id: 16057
+  examine: "Ferries fisherfolk south to the Spirit Anglers."
+- id: 16058
+  examine: "Ferries fisherfolk north to Al Kharid."
+- id: 16059
+  examine: "He used to work on the Spirit Anglers' ships."
+- id: 16060
+  examine: "An individualistic angler with unusually snappy attire."
+- id: 16061
+  examine: "Skipper of the Desert Trout."
+- id: 16062
+  examine: "Crewmember of the Desert Trout. Doesn't look too happy."
+- id: 16063
+  examine: "Crewmember of the Desert Trout. Smells like damp pastry."
+- id: 16064
+  examine: "Crewmember of the Desert Trout. Busy writing in a thick book."
+- id: 16065
+  examine: "A seasoned fisherman, turned fishmonger."

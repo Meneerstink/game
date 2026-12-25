@@ -118,6 +118,8 @@ fun spawnDef(id: Int, speed: Int, atk: Int, str: Int, def: Int, mage: Int, atkBo
             attackStab = atkBonus
             attackSlash = atkBonus
             attackCrush = atkBonus
+            defenceStab = 50
+            defenceSlash = 50
             defenceCrush = crush
             defenceMagic = magicDef
             defenceRanged = rangedDef
@@ -134,7 +136,7 @@ fun spawnDef(id: Int, speed: Int, atk: Int, str: Int, def: Int, mage: Int, atkBo
         }
     }
 spawnDef(Sarachnis.MELEE_SPAWN, 3, 150, 120, 50, 1, 50, 20, -10, 150, 30.7, StyleType.CRUSH)
-spawnDef(Sarachnis.MAGIC_SPAWN, 4, 1, 1, 1, 100, 0, 50, 150, 0, 30.0, StyleType.MAGIC)
+spawnDef(Sarachnis.MAGIC_SPAWN, 4, 10, 10, 50, 100, 0, 50, 150, 0, 30.0, StyleType.MAGIC)
 
 NpcAttacks.register(
     NpcAttacks.Row(

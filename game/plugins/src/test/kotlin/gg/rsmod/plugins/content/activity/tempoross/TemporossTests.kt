@@ -289,6 +289,30 @@ class TemporossTests {
     }
 
     @Test
+    fun `whoever logs out or drops out mid-fight is back on the dock without cove fish`() {
+        needsMap()
+        val players = List(2) { BacklogBundleWorld.player() }
+        assertTrue(Tempoross.sail(world, players))
+        val (leaves, crashed) = players
+        val cove = assertNotNull(Tempoross.coveOf(leaves))
+        players.forEach { it.inventory.add(Tempoross.RAW, 3) }
+        Tempoross.logout(leaves)
+        assertEquals(TemporossLobby.DOCK, leaves.tile)
+        assertEquals(0, leaves.inventory.getItemCount(Tempoross.RAW))
+        assertNull(leaves.attr[Tempoross.INSIDE])
+        assertFalse(cove.closed, "the other one fights on")
+        // After a crash the save still says he is inside.
+        assertEquals(true, crashed.attr[Tempoross.INSIDE])
+        Tempoross.login(crashed)
+        assertEquals(TemporossLobby.DOCK, crashed.tile)
+        assertEquals(0, crashed.inventory.getItemCount(Tempoross.RAW))
+        assertNull(crashed.attr[Tempoross.INSIDE])
+        cove.close()
+        Tempoross.tick(world)
+        assertNull(Tempoross.coveAt(cove.tile(3035 to 2852)))
+    }
+
+    @Test
     fun `the cove is a safe zone only while there is one`() {
         val (cove, players) = cove()
         val tile = cove.tile(3035 to 2852)

@@ -48,4 +48,16 @@ class SlayerBossTasksTests {
             }
         } finally { unmockkObject(QuestStatus) }
     }
+
+    @Test fun `only Konar gives the Alchemical Hydra and the later bosses have their OSRS Slayer levels`() {
+        assertEquals(1, SlayerBossTasks.tasks.single { it.assignment == SlayerAssignment.SARACHNIS }.level)
+        N11Fixture().use { f ->
+            f.attrs[Krystilia.BOSSES] = true
+            every { f.player.skills.getMaxLevel(any()) } returns 99
+            fun offered(master: SlayerMaster) = SlayerBossTasks.eligible(f.player, master).map { it.assignment }
+            assertTrue(SlayerAssignment.ALCHEMICAL_HYDRA in offered(SlayerMaster.KONAR))
+            assertFalse(SlayerAssignment.ALCHEMICAL_HYDRA in offered(SlayerMaster.DURADEL))
+            assertTrue(SlayerAssignment.SARACHNIS in offered(SlayerMaster.DURADEL))
+        }
+    }
 }

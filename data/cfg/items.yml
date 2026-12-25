@@ -320368,7 +320368,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0.0
-    skill_reqs: [{'skill': 10, 'level': 34}]
+    skill_reqs: [{'skill': 10, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -320402,7 +320402,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0.0
-    skill_reqs: [{'skill': 10, 'level': 34}]
+    skill_reqs: [{'skill': 10, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -320436,7 +320436,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0.0
-    skill_reqs: [{'skill': 10, 'level': 34}]
+    skill_reqs: [{'skill': 10, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
@@ -320470,7 +320470,7 @@
     prayer: 0
     ranged_strength: 0
     magic_damage: 0.0
-    skill_reqs: [{'skill': 10, 'level': 34}]
+    skill_reqs: [{'skill': 10, 'level': 35}]
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
