@@ -1103,6 +1103,28 @@ object ReadableDocuments {
             Servants
             Once you have two bedrooms, you can hire a servant by going to the Servants' Guild in Ardougne. You will have to pay when you hire them, and the servant will then periodically demand wages. Servants can take items to and from the bank for you, and can also greets guests and serve food and drinks.
         """.trimIndent()),
+        // Source: https://gitlab.com/2009scape/2009scape (misthalin/digsite/dialogue/ChemicalsBook.kt; the OSRS wiki refused automated reading on 25-12-2026).
+        Document(Items.BOOK_ON_CHEMICALS, "Volatile chemicals Experimental Test Notes", "https://gitlab.com/2009scape/2009scape", """
+            Volatile Chemicals: Experimental Test Notes.
+
+            In order to ease the mining process, my colleagues and I decided we needed something stronger than picks to delve under the surface of the site.
+
+            As I already had an intermediate knowledge of Herblore, I experimented with certain chemicals and invented a compound of tremendous power that, if subjected to a spark, would literally explode.
+
+            We used vials of this compound with great effect, as it enabled us to reach further than ever before.
+
+            Here is what I have left of the compound's recipe:
+
+            1 measure of ammonium nitrate powder;
+
+            1 measure of nitroglycerine;
+
+            1 measure of ground charcoal;
+
+            1 measure of ?
+
+            Unfortunately the last ingredient was not noted down, but we understand that a certain root grows around these parts that was used to very good effect...
+        """.trimIndent()),
     ).associateBy { it.item }
 
     fun read(player: Player, slot: Int, id: Int): Boolean {

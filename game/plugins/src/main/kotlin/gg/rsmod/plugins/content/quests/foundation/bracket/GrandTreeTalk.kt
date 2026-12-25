@@ -26,7 +26,7 @@ object GrandTreeTalk {
     }
 
     /** A menu whose picked option the player says ([said] when that differs from the button); the picked number, or -1. */
-    private suspend fun QueueTask.pick(vararg options: String, said: Map<String, String> = emptyMap(), silent: String? = null, title: String = "Select an Option"): Int {
+    suspend fun QueueTask.pick(vararg options: String, said: Map<String, String> = emptyMap(), silent: String? = null, title: String = "Select an Option"): Int {
         val pick = options(*options, title = title)
         val text = options.getOrNull(pick - 1) ?: return -1
         if (text != silent) chatPlayer(said[text] ?: text, facialExpression = FacialExpression.CALM_TALK)

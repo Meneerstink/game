@@ -15,7 +15,7 @@ import gg.rsmod.plugins.content.quests.foundation.bracket.TheDigSite
 object Panning {
     val PERMISSION = AttributeKey<Boolean>(persistenceKey = "digsite_panning_permission")
     val DELAY = TimerKey(tickOffline = false, resetOnDeath = true)
-    val TEA = setOf(Items.CUP_OF_TEA_1978, Items.NETTLE_TEA, Items.NETTLE_TEA_4240,
+    val TEA = setOf(Items.CUP_OF_TEA, Items.CUP_OF_TEA_1978, Items.NETTLE_TEA, Items.NETTLE_TEA_4240,
         Items.CUP_OF_TEA_4242, Items.CUP_OF_TEA_4243, Items.CUP_OF_TEA_4245, Items.CUP_OF_TEA_4246)
 
     fun bribe(player: Player, slot: Int, held: Item): Boolean {
@@ -52,7 +52,7 @@ object Panning {
         if (held.id != Items.PANNING_TRAY_679 || player.inventory[slot] !== held || player.timers.has(DELAY)) return false
         // Refuse before rolling: a full inventory must not reroll mud until a preferred stackable result fits.
         if (player.inventory.freeSlotCount == 0) return false
-        val id = reward(player.world.random(39), !TheDigSite.isFinished(player))
+        val id = reward(player.world.random(39), TheDigSite.wantsLost(player, TheDigSite.Student.ORANGE))
         val found = id?.let { Item(it, if (it == Items.COINS_995) player.world.random(1..10) else 1) }
         if (found != null && !ItemContainer(player.inventory).add(found).hasSucceeded()) return false
         player.inventory[slot] = Item(Items.PANNING_TRAY)

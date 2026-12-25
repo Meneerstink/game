@@ -15,11 +15,13 @@ PickpocketTarget.values().forEach { target ->
         // Some ids in a target's list have no "Pickpocket" option in this cache (e.g. H.A.M. guards
         // 1710-1712, Menaphite thug 1904, monkey knife fighters 13195/13213 only carry Talk-to/Attack).
         // Binding those would abort the whole plugin scan at boot, so bind only where the option exists.
-        if (!if_npc_has_option(targetId, "pickpocket")) {
+        // The Digsite workmen carry the same thing under another name.
+        val option = listOf("pickpocket", "steal-from").firstOrNull { if_npc_has_option(targetId, it) }
+        if (option == null) {
             logger.warn("Pickpocket target {} npc {} has no Pickpocket option in the cache - skipped.", target.name, targetId)
             return@forEach
         }
-        on_npc_option(targetId, "pickpocket") {
+        on_npc_option(targetId, option) {
             val npc = player.getInteractingNpc()
             player.queue {
                 Pickpocketing.pickpocket(this, npc, target)

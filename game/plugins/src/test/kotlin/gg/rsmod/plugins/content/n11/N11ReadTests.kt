@@ -18,7 +18,7 @@ class N11ReadTests {
     @Test fun `all documents have complete attributed text and real Read bindings`() {
         N11Fixture().use { f ->
             f.load("items.books.Documents_plugin")
-            assertEquals(30, ReadableDocuments.entries.size) // Construction guide (Estate agent, 25-12) + History of Iban (Underground Pass) + 19 + 9 PROJECT48 O10 Read transcripts (25-11 TESTS-ROOD-2511)
+            assertEquals(33, ReadableDocuments.entries.size) // Book on chemicals (The Dig Site) + the Grand Tree books, 25-12; Construction guide (Estate agent, 25-12) + History of Iban (Underground Pass) + 19 + 9 PROJECT48 O10 Read transcripts (25-11 TESTS-ROOD-2511)
             val source = File("src/main/kotlin/gg/rsmod/plugins/content/items/books/ReadableDocuments.kt").readText()
             ReadableDocuments.entries.forEach { (id, document) ->
                 assertTrue(document.text.isNotBlank())

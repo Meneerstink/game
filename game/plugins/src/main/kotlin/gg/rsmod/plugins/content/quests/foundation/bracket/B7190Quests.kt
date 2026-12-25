@@ -18,6 +18,22 @@ import gg.rsmod.plugins.content.quests.foundation.Recommendation
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.red
 
+private suspend fun QueueTask.digSiteExaminer(): Boolean {
+    if (!TheDigSite.isFinished(player)) return false
+    with(DigSiteTalk) { examinerAfter() }
+    return true
+}
+
+private suspend fun QueueTask.digSiteStudent(student: TheDigSite.Student): Boolean {
+    with(DigSiteTalk) { if (TheDigSite.isFinished(player)) student(student, TheDigSite.TABLET) else studentIdle(student) }
+    return true
+}
+
+private suspend fun QueueTask.digSiteWorkman(): Boolean {
+    with(DigSiteTalk) { if (TheDigSite.isFinished(player)) workmanAfter() else workman() }
+    return true
+}
+
 /** PROJECT48: the mini-quests of combat bracket 71-90 (Q17-Q26), in the order of VOORTGANG.tsv. */
 object B7190Quests {
     val ALL: List<ShortQuest> = listOf(TreeGnomeVillage, TheGrandTree, MonkeyMadness, TrollStronghold, TheEyesOfGlouphrie, TheDigSite, HazeelCult, FightArena, EnakhrasLament, TempleOfIkov)
@@ -35,9 +51,20 @@ object B7190Quests {
             BracketNpc(Npcs.ZOOKNOCK, null, Direction.SOUTH, listOf("Monkeys are fascinating creatures.")),
             BracketNpc(Npcs.AWOWOGEI, Tile(2803, 2764, 0), Direction.SOUTH, listOf("Ook ook.")),
             BracketNpc(Npcs.BRIMSTAIL, null, Direction.SOUTH, listOf("Hello adventurer, what can I do for you?"), extra = { crystalSawReclaim() }),
-            BracketNpc(Npcs.EXAMINER, Tile(3364, 3342, 0), Direction.SOUTH, listOf("Examinations are held by appointment.")),
-            BracketNpc(Npcs.ARCHAEOLOGICAL_EXPERT, Tile(3355, 3333, 0), Direction.SOUTH, listOf("The Digsite holds many secrets.")),
-            BracketNpc(Npcs.DOUG_DEEPING, Tile(3351, 9756, 0), Direction.SOUTH, listOf("Well, hello again. Congratulations on your finds.")),
+            // The Dig Site: posts of 2009scape npc_spawns; the students and workmen walk around (dig_site.plugin.kts). Doug's shaft lies twice in the cache.
+            BracketNpc(Npcs.EXAMINER, Tile(3364, 3342, 0), Direction.SOUTH, listOf("Hello there."), extra = { digSiteExaminer() }),
+            BracketNpc(Npcs.EXAMINER_4566, Tile(3360, 3343, 0), Direction.SOUTH, listOf("Hello there."), extra = { digSiteExaminer() }),
+            BracketNpc(Npcs.EXAMINER_4567, Tile(3364, 3339, 0), Direction.SOUTH, listOf("Hello there."), extra = { digSiteExaminer() }),
+            BracketNpc(Npcs.RESEARCHER, Tile(3365, 3333, 0), Direction.SOUTH, listOf("Hello there."), extra = { true.also { with(DigSiteTalk) { researcher() } } }),
+            BracketNpc(Npcs.ARCHAEOLOGICAL_EXPERT, Tile(3355, 3333, 0), Direction.SOUTH, listOf("Good day to you."), extra = { true.also { with(DigSiteTalk) { expert() } } }),
+            BracketNpc(Npcs.DOUG_DEEPING, Tile(3351, 9756, 0), Direction.SOUTH, listOf("Well, well... I have a visitor."), extra = { true.also { with(DigSiteTalk) { doug(0) } } }),
+            BracketNpc(Npcs.DOUG_DEEPING, Tile(3351, 9820, 0), Direction.SOUTH, listOf("Well, well... I have a visitor.")),
+            BracketNpc(Npcs.STUDENT, null, Direction.SOUTH, listOf("Hello there."), extra = { digSiteStudent(TheDigSite.Student.GREEN) }),
+            BracketNpc(Npcs.STUDENT_616, null, Direction.SOUTH, listOf("Hello there."), extra = { digSiteStudent(TheDigSite.Student.ORANGE) }),
+            BracketNpc(Npcs.STUDENT_617, null, Direction.SOUTH, listOf("Hello there."), extra = { digSiteStudent(TheDigSite.Student.PURPLE) }),
+            BracketNpc(Npcs.DIGSITE_WORKMAN, null, Direction.SOUTH, listOf("Why hello there!"), extra = { digSiteWorkman() }),
+            BracketNpc(Npcs.DIGSITE_WORKMAN_4564, null, Direction.SOUTH, listOf("Why hello there!"), extra = { digSiteWorkman() }),
+            BracketNpc(Npcs.DIGSITE_WORKMAN_4565, null, Direction.SOUTH, listOf("Why hello there!"), extra = { digSiteWorkman() }),
             BracketNpc(Npcs.CURATOR_HAIG_HALEN, null, Direction.SOUTH, listOf("Welcome to the museum of Varrock.")),
             BracketNpc(Npcs.CERIL_CARNILLEAN, null, Direction.SOUTH, listOf("The family armour was our pride.")),
             BracketNpc(Npcs.CLIVET, Tile(2567, 9683, 0), Direction.SOUTH, listOf("You have no business here. Leave now.")),
