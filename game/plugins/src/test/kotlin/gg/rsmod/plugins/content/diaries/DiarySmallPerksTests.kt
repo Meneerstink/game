@@ -1,0 +1,110 @@
+package gg.rsmod.plugins.content.diaries
+
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.collision.Landing
+import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.game.model.container.key.INVENTORY_KEY
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.skill.SkillSet
+import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.TestClock
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.ardougne.SilkMerchant
+import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaveResurrection
+import gg.rsmod.plugins.content.diaries.Diaries.Diary
+import gg.rsmod.plugins.testutil.RealMapWorld
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** DIARIES-OSRS 54 (Fight Cave resurrection), 55 (silk for 60 coins) and 87 (Camulet destinations). */
+class DiarySmallPerksTests {
+    private val definitions = mockk<DefinitionSet>(relaxed = true).also {
+        every { it.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()).apply { if (id == Items.COINS_995 || id == SilkMerchant.NOTED_SILK) stacks = true } }
+    }
+    private val world = mockk<World>(relaxed = true).also { every { it.definitions } returns definitions }
+    private val bag = ItemContainer(definitions, INVENTORY_KEY)
+    private val attributes = AttributeMap()
+    private val levels = SkillSet(25)
+    private var hp = 0
+    private val player = mockk<Player>(relaxed = true).also {
+        every { it.world } returns world
+        every { it.inventory } returns bag
+        every { it.attr } returns attributes
+        every { it.skills } returns levels
+        every { it.tile } returns Tile(2655, 3302)
+        every { it.getMaximumLifepoints() } returns 99
+        every { it.setCurrentLifepoints(any()) } answers { hp = firstArg() }
+    }
+
+    @AfterTest fun reset() = TestClock.reset()
+
+    private fun done(id: String) = Diaries.done(player).contains(id)
+
+    @Test
+    fun `the fight cave saves an elite Karamja player once a day with full stats`() {
+        for (tiers in 0..3) {
+            Diaries.setClaimed(player, Diary.KARAMJA, tiers)
+            assertFalse(FightCaveResurrection.use(player), "tiers $tiers")
+        }
+        Diaries.setClaimed(player, Diary.KARAMJA, 4)
+        levels.setBaseLevel(Skills.PRAYER, 70)
+        levels.setCurrentLevel(Skills.PRAYER, 1)
+        assertTrue(FightCaveResurrection.use(player))
+        assertEquals(99, hp)
+        assertEquals(70, levels.getCurrentLevel(Skills.PRAYER))
+        verify { player.clearHits() }
+        assertFalse(FightCaveResurrection.use(player), "second death on the same day")
+        TestClock.advance(86_400_000)
+        assertTrue(FightCaveResurrection.use(player), "the next day")
+    }
+
+    @Test
+    fun `the cave asks for the resurrection only while the attempt runs`() {
+        val source = File("src/main/kotlin/gg/rsmod/plugins/content/areas/tzhaar/fightcaves/FightCaves.kt").readText()
+        assertTrue(source.contains("player.preventDeath = { inCave(player) && FightCaveResurrection.use(player) }"))
+        assertTrue(source.substringAfter("fun leave(").substringBefore("\n    }\n").contains("player.preventDeath = null"))
+        assertTrue(source.substringAfter("fun clearSession(").substringBefore("\n    }\n").contains("player.preventDeath = null"))
+    }
+
+    @Test
+    fun `only silk sold for 60 finishes the Ardougne task`() {
+        val task = Diaries.tasks(Diary.ARDOUGNE, Diaries.Tier.EASY)[2].id
+        assertEquals(0, SilkMerchant.sell(player, 60))
+        for (price in listOf(20, 40, 50)) {
+            bag.add(Items.SILK, 2)
+            assertEquals(2, SilkMerchant.sell(player, price))
+            assertFalse(done(task), "sold for $price")
+        }
+        bag.add(Items.SILK, 3)
+        assertEquals(3, SilkMerchant.sell(player, 60))
+        assertTrue(done(task))
+        assertEquals(0, bag.getItemCount(Items.SILK))
+        assertEquals(2 * (20 + 40 + 50) + 3 * 60, bag.getItemCount(Items.COINS_995))
+    }
+
+    @Test
+    fun `a full bag of silk is paid out`() {
+        bag.add(Items.SILK, 28)
+        assertEquals(28, SilkMerchant.sell(player, 60))
+        assertEquals(28 * 60, bag.getItemCount(Items.COINS_995))
+    }
+
+    @Test
+    fun `both Camulet landings are open floor, and the ladder out of the temple can be reached`() {
+        val inside = Landing.pocket(RealMapWorld.world.collision, Tile(3105, 9315), limit = 5000)
+        assertTrue(inside.size > 40, "inside: ${inside.size}")
+        assertTrue(inside.any { it.isWithinRadius(Tile(3104, 9309), 1) }, "ladder")
+        assertTrue(Landing.pocket(RealMapWorld.world.collision, Tile(3191, 2924), limit = 3000).size > 1000, "entrance")
+    }
+}

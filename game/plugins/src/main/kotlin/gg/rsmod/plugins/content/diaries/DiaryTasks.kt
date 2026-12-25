@@ -131,7 +131,7 @@ object DiaryTasks {
     val UZER_TEAK = Area("Uzer teak trees", Box(3480, 3040, 3530, 3110))
     val NARDAH = Area("Nardah", Box(3395, 2880, 3450, 2930))
     val NARDAH_BALCONY = Area("Nardah Mayor's balcony", Box(3430, 2895, 3450, 2925, 1))
-    val ENAKHRA = Area("Enakhra's Temple", Box(3170, 2910, 3200, 2940))
+    val ENAKHRA = Area("Enakhra's Temple", Box(3170, 2910, 3200, 2940), Box(3072, 9280, 3135, 9343))
     val SOPHANEM = Area("Sophanem", Box(3270, 2750, 3330, 2810), Box(3270, 9150, 3330, 9210))
     val SMOKE_DUNGEON = Area("Smoke Dungeon", Box(3190, 9330, 3330, 9410))
 
@@ -466,8 +466,7 @@ object DiaryTasks {
         val A = Diary.ARDOUGNE
         t(A, Tier.EASY, 1, "Have Wizard Cromperty teleport you to the Rune Essence mine.", Tele(ESSENCE_MINE, from = ARD_EAST))
         t(A, Tier.EASY, 2, "Steal a cake from the Ardougne market stalls.", Gain(s("Cake"), ARD_MARKET, skill = sk.THIEVING), "Thieving 5")
-        t(A, Tier.EASY, 3, "Talk to the Silk trader in Ardougne market.", Talk(s("Silk trader", "Silk merchant"), ARD_MARKET),
-            osrs = "Sell silk to the Silk trader in Ardougne for 60 coins each.")
+        t(A, Tier.EASY, 3, "Sell silk to the Silk trader in Ardougne for 60 coins each.", Ev("silk:60"))
         t(A, Tier.EASY, 4, "Use the altar in East Ardougne's church.", PrayUp(ARD_CHURCH))
         t(A, Tier.EASY, 5, "Sail from Ardougne to Brimhaven with Captain Barnaby.", Tele(BRIMHAVEN_DOCK, from = ARD_EAST),
             osrs = "Go out fishing on the Fishing Trawler.")
