@@ -38,6 +38,8 @@ class QuestStep(
      * [QuestSearch.radius] of [QuestSearch.tile] (give [location] the same tile so the trip offer and the Quest Helper point there).
      */
     val search: QuestSearch? = null,
+    /** Where a quest trip sets the player down when that is not [location] itself (a fight behind something still to be opened). */
+    val travel: Tile? = null,
     val talk: suspend QueueTask.() -> Boolean = { true },
 )
 

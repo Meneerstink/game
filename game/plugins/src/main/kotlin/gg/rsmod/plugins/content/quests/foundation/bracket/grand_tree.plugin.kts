@@ -33,9 +33,9 @@ listOf(Npcs.SHIPYARD_WORKER, Npcs.SHIPYARD_WORKER_39, Npcs.SHIPYARD_WORKER_675).
     }
 }
 
-// The king at the ladder in the tunnels, the foreman in his office (2009scape npc_spawns 670 and 674); Charlie is spoken to through the bars.
-spawn_npc(npc = Npcs.KING_NARNODE_SHAREEN, x = TheGrandTree.TUNNEL_KING.x, z = TheGrandTree.TUNNEL_KING.z, direction = Direction.WEST)
-spawn_npc(npc = Npcs.FOREMAN, x = TheGrandTree.OFFICE_FOREMAN.x, z = TheGrandTree.OFFICE_FOREMAN.z, direction = Direction.EAST)
+// The king at the ladder in the tunnels ([TheGrandTree.TUNNEL_KING]), the foreman in his office ([TheGrandTree.OFFICE_FOREMAN]; 2009scape npc_spawns 670, 674); Charlie is spoken to through the bars.
+spawn_npc(npc = Npcs.KING_NARNODE_SHAREEN, x = 2466, z = 9896, direction = Direction.WEST)
+spawn_npc(npc = Npcs.FOREMAN, x = 2954, z = 3025, direction = Direction.EAST)
 world.plugins.setNpcInteractionDistance(Npcs.CHARLIE, 2)
 on_npc_killed { killer, npc -> TheGrandTree.foremanKilled(killer, npc) }
 on_global_item_pickup { TheGrandTree.pickedUp(player, player.getInteractingGroundItem().item) }

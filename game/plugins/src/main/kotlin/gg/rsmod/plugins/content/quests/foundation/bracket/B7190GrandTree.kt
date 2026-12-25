@@ -139,8 +139,8 @@ object TheGrandTree : ShortQuest(
 
     override suspend fun QueueTask.intro(): Boolean = with(GrandTreeTalk) { kingIntro() }
 
-    private fun step(npc: Int, journal: List<String>, done: String, place: String, tile: Tile, tip: String? = null, fight: QuestFight? = null, talk: suspend QueueTask.() -> Boolean = { false }) =
-        QuestStep(npc = npc, journal = journal, done = listOf(done), place = place, location = tile, tip = tip, fight = fight, talk = talk)
+    private fun step(npc: Int, journal: List<String>, done: String, place: String, tile: Tile, tip: String? = null, fight: QuestFight? = null, travel: Tile? = null, talk: suspend QueueTask.() -> Boolean = { false }) =
+        QuestStep(npc = npc, journal = journal, done = listOf(done), place = place, location = tile, tip = tip, fight = fight, travel = travel, talk = talk)
 
     override val steps =
         listOf(
@@ -252,7 +252,8 @@ object TheGrandTree : ShortQuest(
                 listOf("I should find out what the ${red("twigs")} are for. There are pillars on the", "lookout in the tree by Glough's house. A level 172 ${red("Black demon")} may wait", "below."),
                 "I defeated Glough's Black demon.",
                 "Glough's tree house",
-                TREE_FOOT,
+                DEMON_FIGHT,
+                travel = TREE_FOOT,
                 tip = "The Black demon (level 172) uses melee only: protect from melee, or safespot it north-east of the ladder.",
                 fight = QuestFight(Npcs.BLACK_DEMON_677, "Black demon", 172, DEMON_FIGHT, "", challenge = true),
             ),
