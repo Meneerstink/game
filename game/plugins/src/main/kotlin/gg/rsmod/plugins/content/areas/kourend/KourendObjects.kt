@@ -1,0 +1,117 @@
+package gg.rsmod.plugins.content.areas.kourend
+
+import gg.rsmod.game.model.Tile
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.lizardmen.LizardmenDrops
+import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.global.Seeds
+
+/**
+ * The Lovakengj Minecart Network (OSRS Wiki "Lovakengj Minecart Network" + "Minecart (Lovakengj Minecart Network)", 25-12-2026):
+ * twelve minecarts, "Travel" to any other station for 20 coins. The free rides need The Forsaken Tower, a quest this world does
+ * not have, so the fare always applies.
+ */
+object MinecartNetwork {
+    /** OSRS loc 28835 came in with three imports (CoX surroundings, Hosidius, the Kourend map), so it has three local ids. */
+    val CARTS = intArrayOf(62730, 66492, 69990)
+    const val FARE = 20
+
+    /** [cart] is the tile of the minecart itself. */
+    class Station(val label: String, val cart: Tile)
+
+    val STATIONS =
+        listOf(
+            Station("Arceuus", Tile(1670, 3832, 0)),
+            Station("Farming Guild", Tile(1218, 3738, 0)),
+            Station("Hosidius South", Tile(1808, 3480, 0)),
+            Station("Hosidius West", Tile(1655, 3542, 0)),
+            Station("Kingstown", Tile(1698, 3660, 0)),
+            Station("Kourend Woodland", Tile(1571, 3466, 0)),
+            Station("Lovakengj", Tile(1518, 3732, 0)),
+            Station("Mount Quidamortem", Tile(1254, 3548, 0)),
+            Station("Northern Tundras", Tile(1648, 3930, 0)),
+            Station("Port Piscarilius", Tile(1760, 3710, 0)),
+            Station("Shayzien East", Tile(1590, 3621, 0)),
+            Station("Shayzien West", Tile(1414, 3577, 0)),
+        )
+
+    /** The station whose minecart stands on or next to [tile]. */
+    fun at(tile: Tile): Station? = STATIONS.firstOrNull { it.cart.height == tile.height && it.cart.getDistance(tile) <= 3 }
+}
+
+/**
+ * Boaty, the rowing boat on Lake Molch (OSRS Wiki "Boaty", 25-12-2026): "Board" offers the other three docks; the ride is free.
+ * The boat is 3x3 and lies in the water, so a rider lands on the dock next to it.
+ */
+object Boaty {
+    const val BOAT = 70283 // OSRS 33614
+
+    /** [boat] is the south-west tile of the boat. */
+    class Dock(val label: String, val boat: Tile)
+
+    val DOCKS =
+        listOf(
+            Dock("Molch Island", Tile(1368, 3640, 0)),
+            Dock("Molch", Tile(1343, 3645, 0)),
+            Dock("Battlefront", Tile(1383, 3662, 0)),
+            Dock("Shayzien", Tile(1405, 3611, 0)),
+        )
+
+    fun at(tile: Tile): Dock? = DOCKS.firstOrNull { it.boat.getDistance(tile) <= 4 }
+}
+
+/**
+ * The three stone chests of the Lizardman Temple (OSRS Wiki "Stone chest", 25-12-2026): "Picklock" at 64 Thieving for 280 xp, the
+ * loot is back at once. Chance of success: 31.25% at level 64 up to 60.55% at 99 (skilling chances -56/154, with a lockpick
+ * -31/179); a failure sends the thief out of the temple one time in eight.
+ */
+object StoneChest {
+    const val CHEST = 72102 // OSRS 34429
+    const val LEVEL = 64
+    const val XP = 280.0
+    const val LOW = -56
+    const val HIGH = 154
+    const val LOW_LOCKPICK = -31
+    const val HIGH_LOCKPICK = 179
+
+    /** One failure in this many throws the thief out. */
+    const val EJECT = 8
+
+    /** Where the temple's own way out (the strange hole) puts a player: Molch, above ground. */
+    val OUTSIDE = Tile(1292, 3676, 0)
+
+    /** Dragonstone bolt tips are "Dragon bolt tips" 9193 in this cache. */
+    val boltTips =
+        DropTableFactory.build {
+            main {
+                total(37)
+                obj(Items.OPAL_BOLT_TIPS, quantityRange = 4..12, slots = 6)
+                obj(Items.JADE_BOLT_TIPS, quantityRange = 4..12, slots = 2)
+                obj(Items.PEARL_BOLT_TIPS, quantityRange = 4..12, slots = 6)
+                obj(Items.TOPAZ_BOLT_TIPS, quantityRange = 4..12, slots = 2)
+                obj(9189, quantityRange = 4..12, slots = 2) // sapphire
+                obj(9190, quantityRange = 4..12, slots = 3) // emerald
+                obj(9191, quantityRange = 4..12, slots = 4) // ruby
+                obj(9192, quantityRange = 4..12, slots = 6) // diamond
+                obj(Items.DRAGON_BOLT_TIPS, quantityRange = 4..12, slots = 4)
+                obj(Items.ONYX_BOLT_TIPS, quantityRange = 4..12, slots = 2)
+            }
+        }
+
+    /** Xerician fabric (66/300) is not in this world, so an empty slot - the same as on the lizardman shaman ([LizardmenDrops]). */
+    val table =
+        DropTableFactory.build {
+            main {
+                total(300)
+                obj(Items.COINS_995, quantityRange = 20..260, slots = 100)
+                obj(LizardmenDrops.LIZARDMAN_FANG, slots = 85)
+                nothing(66)
+                table(Seeds.uncommonSeedTable, slots = 15)
+                obj(Items.UNCUT_SAPPHIRE, slots = 12)
+                table(boltTips, slots = 10)
+                obj(Items.UNCUT_RUBY, slots = 8)
+                obj(Items.CLUE_SCROLL_MEDIUM, slots = 3)
+                obj(LizardmenDrops.XERICS_TALISMAN_INERT, slots = 1)
+            }
+        }
+}

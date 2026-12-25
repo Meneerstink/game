@@ -290,4 +290,13 @@ class KourendMonstersTests {
         assertTrue(rows.filter { row -> row["name"].asString == "Banker" }.all { row -> row["walk"].asInt == 0 }, "a banker walks away from the booth")
         assertNotNull(Class.forName("gg.rsmod.plugins.content.areas.kourend.Kourend_surface_spawns_plugin", true, loader))
     }
+
+    @Test
+    fun `the Warrens script loads and its people are the imported npcs`() {
+        assertNotNull(Class.forName("gg.rsmod.plugins.content.areas.kourend.Warrens_plugin", true, loader))
+        val defs = WildernessBossTestSupport.definitions
+        val people = listOf(16001 to "Devan Rutter", 16005 to "Bartender", 16006 to "Fish monger", 16007 to "Shop keeper", 16010 to "Thief", 16011 to "Pirate", 16013 to "Man", 16015 to "Woman")
+        for ((id, name) in people) assertEquals(name, defs.getNullable(NpcDef::class.java, id)?.name, "npc $id")
+        assertEquals("Manhole", defs.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, 70192)?.name)
+    }
 }

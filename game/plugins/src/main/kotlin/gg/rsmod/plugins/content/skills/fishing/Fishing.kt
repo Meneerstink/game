@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.skills.fishing
 
 import gg.rsmod.plugins.content.scrolls.TreasureTrailSherlock as ClueTasks
 
-import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.skills.summoning.SummoningBoosts
 
 import gg.rsmod.game.model.attr.learnedBarbarianRod
@@ -18,8 +17,50 @@ import gg.rsmod.util.Misc.formatWithIndefiniteArticle
 
 object Fishing {
     private const val waitTime = 2
-    private const val DRAGON_HARPOON_BOOST = 1.2
     private const val DRAGON_HARPOON_ANIM = Anims.FISH_HARPOON
+
+    /** LIJST 24-12 point 4: the OSRS tiles of the anglerfish spots (Port Piscarilius) and the sacred eel spots (Zul-Andra). */
+    val ANGLERFISH_SPOTS = listOf(Triple(1826, 3770, 0), Triple(1827, 3770, 0), Triple(1833, 3769, 0))
+    val SACRED_EEL_SPOTS = listOf(Triple(2199, 3066, 0), Triple(2182, 3067, 0))
+
+    /**
+     * Our cache has no own npc for these two OSRS spots, so they are the Bait-only spot (npc 233) on the OSRS tiles and the tile says
+     * what the bait option catches there: sandworms -> anglerfish, fishing bait -> sacred eel.
+     */
+    fun spotTool(x: Int, z: Int, height: Int, requested: FishingTool): FishingTool {
+        if (requested != FishingTool.FISHING_ROD_SEA) return requested
+        val at = Triple(x, z, height)
+        return when (at) {
+            in ANGLERFISH_SPOTS -> FishingTool.ANGLER_ROD
+            in SACRED_EEL_SPOTS -> FishingTool.SACRED_EEL_ROD
+            else -> requested
+        }
+    }
+
+    /**
+     * Angler's outfit (OSRS Wiki): hat 0.4%, top 0.8%, waders 0.6%, boots 0.2% more Fishing xp, 2.5% for the full set.
+     * [worn]: the worn item ids.
+     */
+    fun anglerBonus(worn: Set<Int>): Double {
+        val parts = listOf(FishingItems.ANGLER_HAT to 0.004, FishingItems.ANGLER_TOP to 0.008, FishingItems.ANGLER_WADERS to 0.006, FishingItems.ANGLER_BOOTS to 0.002)
+        return if (parts.all { it.first in worn }) 0.025 else parts.filter { it.first in worn }.sumOf { it.second }
+    }
+
+    const val SACRED_EEL_COOKING = 72
+
+    /**
+     * Sacred eel dissected with a knife (OSRS Wiki): at 72-79 Cooking 3-5 Zulrah's scales, one more per 8 levels up to 7-9 from 104.
+     * [roll] is 0, 1 or 2.
+     */
+    fun sacredEelScales(cooking: Int, roll: Int): Int = (3 + (cooking - SACRED_EEL_COOKING).coerceAtLeast(0) / 8).coerceAtMost(7) + roll.coerceIn(0, 2)
+
+    /** 100 Cooking xp plus 3 for every scale. */
+    fun sacredEelXp(scales: Int): Double = 100.0 + 3 * scales
+
+    private fun anglerBonus(player: Player): Double = anglerBonus(player.equipment.filterNotNull().map { it.id }.toSet())
+
+    /** Spirit flakes (OSRS Wiki): no extra catch for the non-fish of the big net and the swamp, or for stackable karambwanji. */
+    private val NO_FLAKES = setOf(Fish.CASKET, Fish.OYSTER, Fish.SEAWEED, Fish.LEATHER_GLOVES, Fish.LEATHER_BOOTS, Fish.SWAMP_WEED, Fish.KARAMBWANJI, Fish.FROG_SPAWN)
 
     /** Void-634 BarbarianTraining.NOT_STARTED_MESSAGE. */
     const val BARBARIAN_NOT_STARTED = "You must begin the relevant section of Otto Godblessed's barbarian training."
@@ -38,7 +79,7 @@ object Fishing {
         requested: FishingTool,
     ) {
         val player = task.player
-        val tool = actualTool(player, requested)
+        val tool = actualTool(player, spotTool(fishingSpot.tile.x, fishingSpot.tile.z, fishingSpot.tile.height, requested))
 
         // Fishing Contest (QUESTS-VOLLEDIG 24): the Hemenster contest spots belong to the quest during its contest step.
         if (tool.option.equals("Bait", ignoreCase = true) &&
@@ -53,8 +94,8 @@ object Fishing {
         player.message(introMessage(tool))
         player.playSound(Sfx.FISHING_CAST, delay = 25)
         while (canFish(player, tool, fishingSpot)) {
-            val dragon = dragonHarpoon(player, tool)
-            player.animate(if (dragon) DRAGON_HARPOON_ANIM else tool.animation)
+            val harpoon = betterHarpoon(player, tool)
+            player.animate(if (harpoon != null) DRAGON_HARPOON_ANIM else tool.animation)
             task.wait(waitTime)
             // Invisible familiar boost: raises the success roll only, never a requirement.
             // OSRS: the invisible boosts (familiar, +7 inside the Fishing Guild) never unlock a fish, they only raise the roll.
@@ -65,13 +106,13 @@ object Fishing {
             if (tool == FishingTool.BIG_FISHING_NET) {
                 // Wiki Big fishing net: every one of the 9 rolls that hits is caught, as far as the inventory has room.
                 for (fish in bigNetCatch(player, realLevel, fishingLevel)) {
-                    if (player.inventory.isFull) break
-                    handleFishCaught(player, tool, fish)
+                    if (player.inventory.isFull && !FishBarrel.takesCatch(player)) break
+                    handleFishCaught(player, tool, fish, null)
                 }
             } else {
                 for (fish in tool.relevantFish(realLevel, strengthLevel, agilityLevel)) {
-                    if (fish.roll(fishingLevel, if (dragon) DRAGON_HARPOON_BOOST else 1.0)) {
-                        handleFishCaught(player, tool, fish)
+                    if (fish.roll(fishingLevel, harpoon?.boost ?: 1.0)) {
+                        handleFishCaught(player, tool, fish, harpoon)
                         break
                     }
                 }
@@ -131,7 +172,7 @@ object Fishing {
             return false
         }
 
-        if (player.inventory.isFull) {
+        if (player.inventory.isFull && !FishBarrel.takesCatch(player)) {
             player.message("You don't have enough space in your inventory.")
             return false
         }
@@ -139,10 +180,11 @@ object Fishing {
         return true
     }
 
-    /** Dragon harpoon (OSRS Wiki): from 61 Fishing, held or carried, 20% more catches than a harpoon. */
-    fun dragonHarpoon(player: Player, tool: FishingTool): Boolean =
-        tool.option == "harpoon" && player.skills.getCurrentLevel(Skills.FISHING) >= 61 &&
-            (player.inventory.contains(KourendItems.DRAGON_HARPOON) || player.equipment.contains(KourendItems.DRAGON_HARPOON))
+    /** The better harpoon a harpoon option is fished with ([Harpoons]: dragon from 61, crystal from 71, infernal from 75), or null. */
+    fun betterHarpoon(player: Player, tool: FishingTool): Harpoons.Kind? = if (tool.option == "harpoon") Harpoons.best(player) else null
+
+    /** Dragon harpoon or better (OSRS Wiki): held or carried, it replaces the harpoon. */
+    fun dragonHarpoon(player: Player, tool: FishingTool): Boolean = betterHarpoon(player, tool) != null
 
     /** Wiki Barb-tail harpoon: works as a harpoon, wielded or carried. */
     fun barbTailHarpoon(player: Player, tool: FishingTool): Boolean =
@@ -203,14 +245,40 @@ object Fishing {
         player: Player,
         tool: FishingTool,
         fish: Fish,
+        harpoon: Harpoons.Kind?,
     ) {
+        if (harpoon == Harpoons.Kind.CRYSTAL) Harpoons.useCharge(player, harpoon)
+        val firstBait = tool.baitId?.firstOrNull { baitId -> player.inventory.contains(baitId) }
+        if (Harpoons.infernalCooks(player, harpoon, fish.id)) {
+            // Wiki Infernal harpoon: the fish is cooked away, the Fishing xp is still given.
+            firstBait?.let { player.inventory.remove(it) }
+            player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
+            return
+        }
         player.filterableMessage(caughtMessage(fish))
         player.playSound(id = Sfx.FISH_SWIM)
 
         val firstBaitIdInInventory = tool.baitId?.firstOrNull { baitId -> player.inventory.contains(baitId) }
 
         firstBaitIdInInventory?.let { player.inventory.remove(it) }
-        val caught = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.give(player, fish.id)
+        // Fish barrel: an open barrel takes the catch, also when the inventory is full.
+        val caught =
+            if (player.inventory.isFull && FishBarrel.takesCatch(player) && FishBarrel.store(player, fish.id, 1) == 1) {
+                gg.rsmod.game.model.container.ItemTransaction(1, 1, emptyList())
+            } else {
+                gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.give(player, fish.id).also {
+                    if (it.hasSucceeded()) FishBarrel.absorb(player, fish.id, it.completed)
+                }
+            }
+        // Spirit flakes (OSRS Wiki): one flake per fish caught, 50% chance of a second fish, no xp for it.
+        if (caught.hasSucceeded() && fish !in NO_FLAKES && player.inventory.remove(FishingItems.SPIRIT_FLAKES, 1).hasSucceeded() &&
+            java.util.concurrent.ThreadLocalRandom.current().nextBoolean() && !Harpoons.infernalCooks(player, harpoon, fish.id)) {
+            if (player.inventory.isFull && FishBarrel.takesCatch(player)) {
+                FishBarrel.store(player, fish.id, 1)
+            } else if (player.inventory.add(fish.id, 1).hasSucceeded()) {
+                FishBarrel.absorb(player, fish.id, 1)
+            }
+        }
         if (fish == Fish.KARAMBWANJI && caught.hasSucceeded()) {
             player.inventory.add(fish.id, karambwanjiAmount(player.skills.getCurrentLevel(Skills.FISHING)) - 1)
         }
@@ -218,7 +286,7 @@ object Fishing {
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.fishing(player, fish)
         gg.rsmod.plugins.content.scrolls.ClueSkilling.fishing(player, fish)
 
-        player.addXp(Skills.FISHING, fish.xp, checkBrawlingGloves = true)
+        player.addXp(Skills.FISHING, fish.xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
         fish.strengthXp?.let { player.addXp(Skills.STRENGTH, it) }
         fish.agilityXp?.let { player.addXp(Skills.AGILITY, it) }
     }
@@ -236,6 +304,7 @@ object Fishing {
             Fish.CASKET, Fish.OYSTER, Fish.LEATHER_GLOVES, Fish.LEATHER_BOOTS ->
                 "You catch ${formatWithIndefiniteArticle(fish.name.lowercase().replace('_', ' '))}."
             Fish.SWAMP_WEED -> "You catch some swamp weed."
+            Fish.ANGLERFISH -> "You catch an anglerfish."
             else -> "You catch a ${fish.name.removePrefix("BAREHAND_").removePrefix("RAW_").lowercase().replace('_', ' ')}."
         }
 }

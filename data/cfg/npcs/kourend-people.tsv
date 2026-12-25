@@ -1,0 +1,426 @@
+# OSRS npc -> lokaal id van import-batch kourend-surface; geschreven door work/run-2412/kourend/people.py, niet met de hand wijzigen
+# osrs	local	name	level	ops
+305	15597	Jennifer	0	Talk-to,Trade
+396	15598	Jon	0	Talk-to
+397	15599	Guard	22	Attack,Pickpocket
+398	15600	Guard	22	Attack,Pickpocket
+399	15601	Guard	19	Attack,Pickpocket
+400	15602	Guard	19	Attack,Pickpocket
+518	15603	Highwayman	5	Attack
+1401	15604	Dwarf	11	Attack
+1402	15605	Dwarf	11	Attack
+1403	15606	Dwarf	11	Attack
+1404	15607	Dwarf	11	Attack
+1405	15608	Dwarf	10	Attack
+1406	15609	Dwarf	11	Attack
+1407	15610	Dwarf	11	Attack
+1408	15611	Dwarf	7	Attack
+2057	15612	Dark wizard	22	Attack
+2058	15613	Dark wizard	11	Attack
+3097	15614	Estate agent	0	Talk-to,Relocate,Redecorate
+3101	15615	Sawmill operator	0	Talk-to,Buy-plank,Trade
+3103	15616	Garden supplier	0	Talk-to,Trade
+3114	15617	Farmer	7	Pickpocket,Attack
+3207	15618	Gem merchant	0	Talk-to,Trade
+3208	15619	Baker	0	Talk-to,Trade
+3211	15620	Silk merchant	0	Talk-to
+3901	15621	Fox	19	Attack
+4116	15622	Billy	0	
+5453	15623	Reshi	0	Talk-to
+5455	15624	Thomdril	0	Talk-to
+5456	15625	Kendall	0	Talk-to
+5730	15626	Master Farmer	0	Pickpocket
+5731	15627	Master Farmer	0	Pickpocket
+5894	15628	Bast	0	Talk-to
+5935	15629	Sand Crab	15	Attack
+5936	15630	Sandy rocks	0	
+6769	15631	Osten	0	Talk-to
+6775	15632	Gallow	0	Talk-to
+6776	15633	Man	0	Talk-to
+6814	15634	Lammy Langle	0	Talk-to,Pay,Trade
+6823	15635	Town Crier	0	Talk-to
+6826	15636	Wounded soldier	0	
+6828	15637	Wounded soldier	0	
+6830	15638	Wounded soldier	0	
+6832	15639	Wounded soldier	0	
+6834	15640	Wounded soldier	0	
+6836	15641	Wounded soldier	0	
+6838	15642	Wounded soldier	0	
+6840	15643	Wounded soldier	0	
+6842	15644	Wounded soldier	0	
+6844	15645	Wounded soldier	0	
+6846	15646	Wounded soldier	0	
+6848	15647	Wounded soldier	0	
+6850	15648	Wounded soldier	0	
+6852	15649	Wounded soldier	0	
+6854	15650	Wounded soldier	0	
+6856	15651	Wounded soldier	0	
+6858	15652	Look-out	0	Talk-to
+6865	15653	General Salara	0	Talk-to
+6866	15654	General Babacus	0	Talk-to
+6867	15655	General Kilian	0	Talk-to
+6868	15656	Soldier	45	Talk-to
+6869	15657	Soldier	54	Talk-to
+6870	15658	Soldier	56	Talk-to
+6871	15659	Soldier	62	Talk-to
+6872	15660	New Recruit Tony	0	Talk-to
+6873	15661	Nurse Wooned	0	Talk-to
+6874	15662	Nurse Inn'Juree	0	Talk-to
+6875	15663	Nurse Boubou	0	Talk-to
+6876	15664	Captain Rachelle	0	Talk-to
+6877	15665	Soldier	0	Talk-to,Kill-count,Canyon-count (east),Canyon-count (west)
+6881	15666	Ranger	0	
+6882	15667	Drill Sergeant	0	
+6883	15668	Soldier	0	
+6884	15669	Soldier	0	
+6885	15670	Soldier	0	
+6886	15671	Soldier	0	
+6887	15672	Soldier	0	
+6888	15673	Soldier	0	
+6889	15674	Soldier	0	
+6890	15675	Soldier	0	
+6891	15676	Soldier	0	
+6892	15677	Soldier	0	
+6893	15678	Soldier	0	
+6894	15679	Soldier	0	
+6895	15680	Captain Ginea	0	Talk-to
+6920	15681	Farmer Gricoller	0	Talk-to,Rewards
+6921	15682	Marisi	0	Talk-to,Pay (north-east),Pay (south-west),Trade
+6922	15683	Konoo	0	Talk-to
+6926	15684	Ewesey	0	Talk-to
+6927	15685	Servery assistant	0	
+6928	15686	Servery assistant	0	
+6929	15687	Soldier	0	
+6930	15688	Soldier	0	
+6931	15689	Soldier	0	
+6932	15690	Soldier	0	
+6933	15691	Soldier	0	
+6934	15692	Soldier	0	
+6935	15693	Soldier	0	
+6936	15694	Soldier	0	
+6937	15695	Ramocean	0	Talk-to
+6938	15696	Talia	0	
+6943	15697	Horace	0	Talk-to,Trade
+6944	15698	Vannah	0	Talk-to,Trade
+6945	15699	Logava	0	Talk-to,Trade
+6947	15700	Farmer	0	Talk-to
+6948	15701	Farmer	0	Talk-to
+6949	15702	Farmer	0	Talk-to
+6950	15703	Farmer	0	Talk-to
+6951	15704	Farmer	0	Talk-to
+6952	15705	Farmer	0	Talk-to
+6953	15706	Golova	0	Talk-to,Trade
+6954	15707	Richard	0	Talk-to,Trade
+6955	15708	Father Jean	0	Talk-to
+6956	15709	Monk	5	Talk-to,Attack
+6957	15710	Dale	0	Talk-to
+6962	15711	Farmer Hayfield	0	Talk-to
+6963	15712	Frankie	0	Talk-to,Trade
+6964	15713	Tynan	0	Talk-to,Trade
+6965	15714	Nicholas	0	Talk-to
+6966	15715	Dockmaster	0	Talk-to
+6967	15716	Dock worker	0	Talk-to
+6968	15717	Dock worker	0	Talk-to
+6973	15718	Patrolman	0	
+6974	15719	Patrolman	0	
+6975	15720	Patrolman	0	
+6976	15721	Patrolwoman	0	
+6977	15722	Patrolman	0	
+6978	15723	Patrolwoman	0	
+6979	15724	Patrolman	0	
+6980	15725	Patrolman	0	
+6981	15726	Fisherman	0	Talk-to
+6982	15727	Poor looking man	0	Talk-to
+6983	15728	Poor looking man	0	Talk-to
+6984	15729	Poor looking woman	0	Talk-to
+6985	15730	Poor looking woman	0	Talk-to
+6986	15731	Leenz	0	Talk-to,Trade
+6987	15732	Man	2	Attack,Pickpocket,Talk-to
+6988	15733	Man	2	Attack,Pickpocket,Talk-to
+6989	15734	Man	2	Attack,Pickpocket,Talk-to
+6990	15735	Woman	2	Attack,Pickpocket,Talk-to
+6991	15736	Woman	2	Attack,Pickpocket,Talk-to
+6992	15737	Woman	2	Attack,Attack,Pickpocket,Talk-to
+6993	15738	Pirate	23	Talk-to,Attack
+6994	15739	Pirate	23	Talk-to,Attack
+6995	15740	Pirate	23	Talk-to,Attack
+6996	15741	Mugger	6	Attack
+6997	15742	Dark wizard	0	Talk-to
+6998	15743	Pirate	0	Talk-to
+6999	15744	Port Official	0	Talk-to
+7000	15745	Captain Janaway	0	Talk-to
+7001	15746	Port worker	0	Talk-to
+7002	15747	Mark	0	Talk-to
+7003	15748	Cheryl	0	Talk-to
+7004	15749	Charles	0	Talk-to
+7005	15750	Sarah	0	Talk-to
+7006	15751	Darren	0	Talk-to
+7007	15752	Melvin	0	Talk-to
+7008	15753	Simon	0	Talk-to
+7009	15754	Andrea	0	Talk-to
+7010	15755	Elizabeth	0	Talk-to
+7011	15756	Lorraine	0	Talk-to
+7012	15757	Ross and Ben	0	Talk-to
+7013	15758	Dobwinkle	0	Talk-to
+7014	15759	Alexander	0	Talk-to
+7040	15760	Clerris	0	Talk-to
+7041	15761	Okina	0	Talk-to
+7042	15762	Aretha	0	Talk-to
+7043	15763	Sister Soul Jar	0	
+7044	15764	Logosia	0	Talk-to
+7045	15765	Biblia	0	Talk-to
+7046	15766	Horphis	0	Talk-to
+7047	15767	Villia	0	Talk-to,Help
+7048	15768	Professor Gracklebone	0	Talk-to,Help
+7049	15769	Sam	0	Talk-to,Help
+7050	15770	Tyss	0	Talk-to,Spellbook
+7051	15771	Trossa	0	Talk-to
+7052	15772	Tower Mage	0	Talk-to
+7053	15773	Rassain	0	Talk-to
+7054	15774	Mofina	0	Talk-to
+7055	15775	Novice	0	
+7056	15776	Regath	0	Talk-to,Trade
+7061	15777	Batt Mellamy	0	
+7062	15778	Freald	0	Talk-to
+7063	15779	Cob	0	
+7064	15780	Dark wizard	0	Talk-to
+7065	15781	Dark wizard	0	
+7066	15782	Wizard	0	
+7067	15783	Wizard	0	Talk-to
+7068	15784	Ouditor	0	Talk-to
+7069	15785	Smoggy	0	Talk-to
+7071	15786	Toothy	0	Talk-to,Trade
+7072	15787	Operator	0	Talk-to,Collect
+7073	15788	Operator	0	Talk-to
+7075	15789	Mine supervisor	0	
+7076	15790	Mine supervisor	0	
+7088	15791	Munty	0	Talk-to,Trade
+7089	15792	Moggy	0	Talk-to
+7090	15793	Fuggy	0	Talk-to,Trade
+7091	15794	Miner	0	Talk-to
+7092	15795	Miner	0	Talk-to
+7093	15796	Miner	0	Talk-to
+7094	15797	Miner	0	Talk-to
+7201	15798	Briget	0	Talk-to,Trade
+7202	15799	Kenelme	0	Talk-to,Trade
+7203	15800	Thyria	0	Talk-to,Trade
+7204	15801	Filamina	0	Talk-to,Trade
+7206	15802	Sand Crab	15	Attack
+7207	15803	Sandy rocks	0	
+7227	15804	Miriam	0	Talk-to,Travel
+7228	15805	Traxi	0	Talk-to,Travel
+7229	15806	Raeli	0	Talk-to,Travel
+7230	15807	Mogrim	0	Talk-to,Travel
+7231	15808	Loinur	0	Talk-to,Travel
+7235	15809	Berry	0	Talk-to
+7236	15810	Guildmaster Lars	0	Talk-to
+7237	15811	Murfet	0	Talk-to
+7238	15812	Forester	15	Talk-to,Attack
+7240	15813	Perry	0	Talk-to,Trade
+7305	15814	Gruff McScruff	0	
+7321	15815	Nesty	0	Talk-to
+7371	15816	Pyromancer	0	Help
+7374	15817	Ignisia	0	Talk-to,Exchange
+7376	15818	Esther	0	Talk-to
+7377	15819	Captain Kalt	0	Talk-to,Check Scores
+7378	15820	Ish the Navigator	0	Talk-to
+7379	15821	Winter Soldier	0	Talk-to
+7381	15822	Wintertoad	0	
+7415	15823	Bologa	0	Talk-to
+7471	15824	Captain Magoro	0	Talk-to,Port Sarim,Port Piscarilius
+7472	15825	Ranger	0	
+7474	15826	Reginald	0	Talk-to
+7475	15827	Roy jr.	0	Talk-to
+7476	15828	Robert Boss	0	Talk-to
+7478	15829	Hugor	0	Talk-to
+7480	15830	Rakkar	0	Talk-to
+7482	15831	Captain Sdiar	0	Talk-to
+7483	15832	Sandicrahb	0	Talk-to,Travel
+7484	15833	Sandicrahb	0	Talk-to,Travel
+7521	15834	Soldier	0	
+7522	15835	Soldier	0	
+7523	15836	Soldier	0	
+7524	15837	Soldier	0	
+7595	15305	Captain Rimor	0	Talk-to,Claim-cape,Set-difficulty
+7601	15308	Swamp Priest	0	Talk-to
+7614	15838	Archeio	0	Talk-to,Teleport
+7619	15839	Stuliette	0	Talk-to,Travel
+7900	15840	Butler Jarvis	0	Talk-to
+7901	15841	Chef Olivia	0	Talk-to
+7902	15842	Galana	0	Talk-to
+7905	15843	Robert O'Reilly	0	Talk-to
+7906	16001	Devan Rutter	0	Talk-to
+7907	15844	Conrad King	0	Murder
+7908	16002	The Queen of Thieves	0	Talk-to
+7909	16003	Lady Shauna Piscarilius	0	Talk-to
+7910	16004	Sophia Hughes	0	Talk-to
+7911	16005	Bartender	0	Talk-to
+7912	16006	Fish monger	0	Talk-to,Trade
+7913	16007	Shop keeper	0	Talk-to,Trade
+7914	16008	Thief	0	Talk-to
+7915	16009	Thief	0	Talk-to
+7916	16010	Thief	21	Talk-to,Attack
+7917	16011	Pirate	0	Talk-to
+7918	16012	Pirate	0	Talk-to
+7919	16013	Man	0	Talk-to
+7920	16014	Man	0	Talk-to
+7921	16015	Woman	0	Talk-to
+7922	16016	Woman	0	Talk-to
+7923	15845	Poor looking woman	0	Talk-to
+8180	15846	Amelia	0	Talk-to
+8181	15847	Jonathan	0	Talk-to
+8189	15848	Grave digger	0	Talk-to
+8496	15849	Dwarf	11	Attack
+8500	15850	Old dwarf	0	Talk-to
+8507	15851	Tower Mage	0	Talk-to
+8508	15852	Tower Mage	0	Talk-to
+8509	15853	Tower Mage	0	Talk-to
+8510	15854	Tower Mage	0	Talk-to
+8511	15855	Tower Mage	0	Talk-to
+8515	15856	Alyssa	0	Talk-to
+8521	15857	Alry the Angler	0	Talk-to,Get bird,Trade
+8530	15858	Amelia	0	Talk-to,Trade
+8531	15859	Allanna	0	Talk-to,Trade
+8533	15860	Nikkie	0	Talk-to,Pay (Fruit tree),Trade
+8534	15861	Rosie	0	Talk-to,Pay (tree patch),Trade
+8535	15862	Alan	0	Talk-to,Pay,Trade
+8536	15863	Alexandra	0	Talk-to,Pay (Redwood tree),Trade
+8537	15864	Latlink Fastbell	0	Talk-to,Pay (Spirit tree),Trade
+8538	15865	Elise	0	Talk-to
+8542	15866	Royal Guard	0	
+8543	15867	Royal Guard	0	
+8548	15868	Darcor quo Narga	0	Talk-to
+8549	15869	Uurrak quo Narga	0	Talk-to
+8550	15870	Marmor quo Narga	0	
+8551	15871	Lornor quo Narga	0	
+8552	15872	Gorhak quo Narga	0	Talk-to
+8553	15873	Fornek quo Maten	0	Talk-to
+8554	15874	Vornas quo Maten	0	
+8555	15875	Xorrah quo Sihar	0	Talk-to
+8556	15876	Corkat quo Sihar	0	Talk-to
+8557	15877	Lokraa quo Sihar	0	Talk-to
+8558	15878	Wengra quo Sihar	0	
+8559	15879	Haldor quo Keran	0	Talk-to
+8560	15880	Vortas quo Keran	0	Talk-to
+8561	15881	Mallak quo Keran	0	
+8566	15882	Ranger	0	
+8567	15883	Soldier	0	
+8568	15884	Soldier	0	
+8569	15885	Doyen	0	
+8570	15886	Doyen	0	
+8571	15887	Nurse Emma Gentsy	0	
+8572	15888	Wounded soldier	0	
+8573	15889	Wounded soldier	0	
+8574	15890	Wounded soldier	0	
+8575	15891	Soldier	0	
+8576	15892	Lovakengj Engineer	0	
+8577	15893	General Vir	0	Talk-to
+8578	15894	Swamp frog	24	Attack
+8581	15895	Ket'sal K'uk	0	
+8582	15896	Ek'ans Chan	0	
+8588	15897	Arno	0	Talk-to,Collect
+8595	15898	Felfiz Yaryus	0	Talk-to
+8599	15899	Soldier	0	
+8600	15900	Sergeant	0	Talk-to
+8601	15901	Ranger	0	
+8623	15902	Konar quo Maten	0	Talk-to,Assignment,Trade,Rewards
+8629	15903	Taylor	0	Talk-to,Pay (Celastrus tree),Trade
+8697	15904	Leke quo Keran	0	Talk-to,Trade
+8710	16017	Shaeded Beast	0	Talk-to
+8711	16018	Eodan	0	Talk-to,Tan-hides
+9195	15905	Floki	0	Pet
+10422	15906	Mariah	0	Talk-to
+10423	15907	Leela	0	Talk-to
+10424	15908	Barbara	0	Talk-to
+10500	15909	Gordon	0	Talk-to
+10505	15910	Sergeant	0	Talk-to
+10725	15911	Sergeant	0	Talk-to
+10728	15912	Woman	2	Attack,Pickpocket,Talk-to
+10896	15913	Protest Leader	0	
+10984	15914	Barbarian	10	Attack,Talk-to
+10985	15915	Barbarian	10	Attack,Talk-to
+10986	15916	Barbarian	15	Attack,Talk-to
+10987	15917	Barbarian	10	Attack,Talk-to
+10988	15918	Barbarian	9	Attack,Talk-to
+11037	15919	Jorra	0	Talk-to
+11040	15920	Blair	0	Talk-to,Trade
+11041	15921	Daryl	0	Talk-to,Trade
+11042	15922	Robyn	0	Talk-to,Trade
+11043	15923	Oswald	0	Talk-to,Trade
+11044	15924	Sheryl	0	Talk-to,Trade
+11045	15925	Farmer	0	Talk-to
+11046	15926	Soldier	0	Talk-to
+11047	15927	Soldier	0	Talk-to
+11048	15928	Drunken soldier	0	Talk-to
+11049	15929	Soldier	0	Talk-to,Statistics
+11050	15930	Father Eysseric	0	Talk-to
+11051	15931	Mia	0	Talk-to
+11052	15932	Elijah	0	Talk-to
+11053	15933	Woman	2	Talk-to,Attack,Pickpocket
+11054	15934	Woman	2	Talk-to,Attack,Pickpocket
+11055	15935	Kaston	0	Talk-to
+11056	15936	Old man	0	Talk-to
+11057	15937	Man	2	Talk-to,Attack,Pickpocket
+11058	15938	Man	2	Talk-to,Attack,Pickpocket
+11059	15939	Commissioner Anwar	0	Talk-to
+11060	15940	Captain Bruce	0	Talk-to
+11061	15941	Sergeant Ricardo	0	Talk-to
+11062	15942	Jessie	0	Talk-to
+11063	15943	Bandit	22	Attack
+11064	15944	Bandit	22	Attack
+11065	15945	Bandit	22	Attack
+11066	15946	Boar	5	Attack
+11067	15947	Boar	7	Attack
+11068	15948	Lynx	21	Attack
+11069	15949	Lynx	24	Attack
+11070	15950	Lynx	24	
+11071	15951	Lynx Tamer	21	Attack
+11072	15952	Soldier	21	Attack
+11073	15953	Sergeant	84	Attack
+11074	15954	Soldier	21	Attack
+11075	15955	Sergeant	84	Attack
+11076	15956	Soldier	21	Attack
+11077	15957	Sergeant	84	Attack
+11078	15958	Soldier	21	Attack
+11079	15959	Sergeant	84	Attack
+11080	15960	Soldier	21	Attack
+11081	15961	Sergeant	84	Attack
+11082	15962	Soldier	21	Attack
+11083	15963	Sergeant	84	Attack
+11084	15964	Soldier	21	Attack
+11085	15965	Sergeant	84	Attack
+11086	15966	Soldier	21	Attack
+11087	15967	Sergeant	84	Attack
+11088	15968	Necromancer	68	Attack
+11089	15969	Ranger	0	
+11092	15970	Guard	21	Attack,Pickpocket
+11093	15971	Head Guard	84	Attack,Pickpocket
+11094	15972	Guard	21	Attack,Pickpocket
+11095	15973	Head Guard	84	Attack,Pickpocket
+11096	15974	Guard	21	Attack,Pickpocket
+11097	15975	Head Guard	84	Attack,Pickpocket
+11098	15976	Guard	21	Attack,Pickpocket
+11100	15977	Guard	21	Attack,Pickpocket
+11101	15978	Head Guard	84	Attack,Pickpocket
+11102	15979	Guard	21	Attack,Pickpocket
+11103	15980	Head Guard	84	Attack,Pickpocket
+11104	15981	Guard	21	Attack,Pickpocket
+11105	15982	Head Guard	84	Attack,Pickpocket
+11106	15983	Guard	21	Attack,Pickpocket
+11107	15984	Head Guard	84	Attack,Pickpocket
+11109	15985	Dark warrior	62	Attack
+11110	15986	Dark warrior	51	Attack
+11111	15987	Dark warrior	37	Attack
+11940	15988	Master Farmer	0	Pickpocket
+11941	15989	Master Farmer	0	Pickpocket
+12255	15990	Barus	0	Talk-to
+12702	15991	Ferain	0	Talk-to,Travel
+12703	15992	Elnes	0	Talk-to,Travel
+12704	15993	Hordal	0	Talk-to,Travel
+12705	15994	Buneir	0	Talk-to,Travel
+12706	15995	Lassin	0	Talk-to,Travel
+12707	15996	Hatna	0	Talk-to,Travel
+13003	15997	Harpy eagle	0	
+13793	15998	Brew'ma	0	Talk
+15368	15999	Shipwright Sasha	0	Talk-to,Buy-boat,Customise-boat,Recover-boat
+15369	16000	Shipwright Spencer	0	Talk-to,Buy-boat,Customise-boat,Recover-boat

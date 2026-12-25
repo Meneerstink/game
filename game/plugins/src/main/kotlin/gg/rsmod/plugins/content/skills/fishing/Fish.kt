@@ -71,6 +71,9 @@ enum class Fish(
     LAVA_EEL(id = Items.RAW_LAVA_EEL, level = 53, minChance = 16, maxChance = 96, xp = 60.0),
     FROG_SPAWN(id = Items.FROG_SPAWN, level = 33, minChance = 16, maxChance = 96, xp = 75.0),
     CAVEFISH(id = Items.RAW_CAVEFISH, level = 85, minChance = 5, maxChance = 17, xp = 300.0), // 6.7% success rate = ~134/hour.
+    // LIJST 24-12 point 4 (OSRS Wiki Raw anglerfish / Sacred eel success charts): 82, 120 xp, 3/36; 87, 105 xp, 0/60.
+    ANGLERFISH(id = FishingItems.RAW_ANGLERFISH, level = 82, minChance = 3, maxChance = 36, xp = 120.0),
+    SACRED_EEL(id = FishingItems.SACRED_EEL, level = 87, minChance = 0, maxChance = 60, xp = 105.0),
     DARK_CRAB(id = Items.RAW_DARK_CRAB, level = 85, minChance = 3, maxChance = 40, xp = 130.0), // OpenRune FishingTable 85, 130 xp, 3/40
     SWAMP_WEED(id = Items.SWAMP_WEED, level = 33, minChance = 10, maxChance = 10, xp = 1.0), // Wiki Frog spawn chart: by-catch of the swamp cave net
     // Wiki Barbarian Training (bare-handed): 55/35, 70/50, 96/76 Fishing/Strength; the catch also gives 8/10/11 Strength xp.
