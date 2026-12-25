@@ -339,6 +339,16 @@ object N108Ui {
         player.setComponentPosition(i, c, x, y)
     }
 
+    /** A sprite of the game itself (not one of ours), [side] px square. */
+    fun graphic(player: Player, i: Int, c: Int, sprite: Int, side: Int) {
+        val k = key(i, c, 3)
+        val v = "#$sprite"
+        if (cache(player)[k] == v) return
+        cache(player)[k] = v
+        player.setComponentSprite(i, c, sprite)
+        size(player, i, c, side, side)
+    }
+
     fun sprite(player: Player, i: Int, c: Int, name: String) {
         val k = key(i, c, 3)
         if (cache(player)[k] == name) return

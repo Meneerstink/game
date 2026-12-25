@@ -184,8 +184,6 @@ object PerduReclaim {
         if (offer.property != null && offer.property !in PerduLostProperty.available(player)) return "You don't need that back - you still have it."
         // OSRS Wiki "Perdu" (25 Feb 2026): "Perdu will no longer sell you an item that you don't have space to carry."
         if (player.inventory.freeSlotCount < 1) return "You'll need a free inventory space for that."
-        val consumes = offer.property?.consumes
-        if (consumes != null && player.inventory.getItemCount(consumes) < 1) return "I'll need ${name(player, consumes).replaceFirstChar { it.lowercase() }} for that one."
         val due = offer.price.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
         val carried = player.inventory.getItemCount(Items.COINS_995)
         val banked = player.bank.getItemCount(Items.COINS_995)
@@ -201,14 +199,9 @@ object PerduReclaim {
             if (fromInventory > 0) player.inventory.add(Items.COINS_995, fromInventory)
             if (fromBank > 0) player.bank.add(Items.COINS_995, fromBank)
         }
-        if (consumes != null && !player.inventory.remove(consumes, 1, assureFullRemoval = true).hasSucceeded()) {
-            refund()
-            return "I'll need ${name(player, consumes).replaceFirstChar { it.lowercase() }} for that one."
-        }
         if (!player.inventory.add(offer.itemId, offer.amount, assureFullInsertion = true).hasSucceeded()) {
             // Refund: nothing may be lost between the payment and the hand-over.
             refund()
-            if (consumes != null) player.inventory.add(consumes, 1)
             return "You'll need a free inventory space for that."
         }
         if (offer.record != null) {

@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.quests.foundation.extra
 import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.plugins.content.quests.foundation.QuestFights
+import gg.rsmod.plugins.content.npcs.TranscriptDialogue
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.plugins.api.NpcSpecies
@@ -19,7 +20,14 @@ listOf(Npcs.AUSTRI, Npcs.VESTRI, Npcs.BONZO).forEach { id ->
                 if (id == Npcs.AUSTRI || id == Npcs.VESTRI) ExtraQuests.reclaim(player, Items.FISHING_PASS)
                 if (id == Npcs.BONZO && FishingContest.stage(player) == 3) ExtraQuests.reclaim(player, Items.FISHING_TROPHY)
             }
-            FoundationQuests.talk(this, if (id == Npcs.VESTRI) Npcs.AUSTRI else id)
+            val talker = if (id == Npcs.VESTRI) Npcs.AUSTRI else id
+            if (FoundationQuests.talk(this, talker)) return@queue
+            // NPC-PRATEN-FOUT-8: with nothing about a quest to say they were silent; their wiki pages speak to the Fishing Champion.
+            when {
+                FishingContest.isFinished(player) -> TranscriptDialogue.play(this, player.getInteractingNpc(), talker)
+                id == Npcs.BONZO -> chatNpc("Roll up, roll up! Enter the great Hemenster Fishing Contest! Only 5gp entrance fee!")
+                else -> chatNpc("Hmmph. What do you want?")
+            }
         }
     }
 }
@@ -38,7 +46,7 @@ on_npc_option(Npcs.SEER, "Talk-to") {
         if (ScorpionCatcher.stage(player) in 3..4) {
             chatNpc("One scorpion was picked up by a merchant in", "Barbarian Village. Another is in an upstairs", "room with brown robes at the monastery.")
         } else {
-            FoundationQuests.talk(this, Npcs.SEER)
+            if (!FoundationQuests.talk(this, Npcs.SEER)) TranscriptDialogue.play(this, player.getInteractingNpc())
         }
     }
 }
@@ -96,7 +104,17 @@ on_item_on_obj(obj = Objs.WALL_PIPE, item = Items.GARLIC) {
 }
 
 on_npc_option(Npcs.ZEALOT, "Talk-to") {
-    player.queue { if (!FoundationQuests.talk(this, Npcs.ZEALOT)) HauntedMine.returnKey(this) }
+    player.queue {
+        if (FoundationQuests.talk(this, Npcs.ZEALOT) || HauntedMine.returnKey(this)) return@queue
+        // Transcript:Haunted Mine, after and before Treus Dayth.
+        chatNpc(
+            if (HauntedMine.isFinished(player)) {
+                "I was afraid this would happen. The fear you must have experienced within those mines has left you delusional. There's no way you could have survived had you actually fought Dayth."
+            } else {
+                "Hello again. I'm afraid I'm rather preoccupied. What was it you wanted?"
+            },
+        )
+    }
 }
 on_npc_option(Npcs.ZEALOT, "Pickpocket") {
     player.queue {

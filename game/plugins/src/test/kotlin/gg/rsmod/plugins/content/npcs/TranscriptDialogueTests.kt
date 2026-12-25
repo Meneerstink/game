@@ -38,6 +38,18 @@ class TranscriptDialogueTests {
     }
 
     @Test
+    fun `no conversation is only the numbers of its variants`() {
+        // NPC-PRATEN-FOUT-8 (25-12): 86 npcs (Canifis, Jatizso, Mos Le'Harmless, the goblin temple) answered "Dialogue 1", "Dialogue 2" ...
+        val number = Regex("(Dialogue|Conversation) \\d+")
+        val broken = root.entrySet().filter { (_, row) ->
+            row.asJsonObject["nodes"].asJsonArray.any { n -> n.asJsonObject["x"]?.asString?.let { number.matches(it) } == true }
+        }
+        assertTrue("only numbers: ${broken.map { it.key }}", broken.isEmpty())
+        val boris = root["6026"].asJsonObject["nodes"].asJsonArray.single().asJsonObject
+        assertTrue("ten lines, one at random", boris["t"].asString == "rnd" && boris["o"].asJsonArray.size() == 10)
+    }
+
+    @Test
     fun `every node is well formed, every expression exists and every exchange takes something`() {
         val problems = ArrayList<String>()
         val expressions = FacialExpression.values().map { it.name }.toSet()

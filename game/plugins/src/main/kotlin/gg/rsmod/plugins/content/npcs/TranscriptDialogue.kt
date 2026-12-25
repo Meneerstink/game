@@ -88,9 +88,11 @@ object TranscriptDialogue {
     suspend fun play(
         task: QueueTask,
         npc: Npc,
+        /** Whose conversation it is: an npc without a page of its own may talk as another (Vestri as Austri). */
+        rowId: Int = npc.id,
     ): Boolean {
         // N423: an Upgraded pet talks as its pet.
-        val row = rows[gg.rsmod.plugins.content.skills.summoning.Pets.baseNpc(npc.id)] ?: return false
+        val row = rows[gg.rsmod.plugins.content.skills.summoning.Pets.baseNpc(rowId)] ?: return false
         val ctx = Ctx(npc, row.getAsJsonArray("nodes"))
         var flow = run(task, ctx, ctx.top)
         while (flow == Flow.RESTART && ctx.jumps++ < MAX_JUMPS) flow = run(task, ctx, ctx.top)

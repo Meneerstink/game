@@ -13,7 +13,7 @@ import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
  *  - a sigil is attuned and unattuned only at a bank, never while skulled; attuning swaps the unattuned item for the attuned item in
  *    the same inventory slot, unattuning swaps it back;
  *  - an attuned sigil is untradeable; a CARRIED sigil (attuned or not) is lost on every unsafe death ([dropCarriedAttunements],
- *    DOOD-HOUDEN-WENS/12); an unattuned sigil is tradeable on the Grand Exchange.
+ *    DOOD-HOUDEN-WENS/12); an unattuned sigil is not traded either (owner 25-12: off the Grand Exchange).
  * Every effect asks [has] (or [effective], which also applies the "does not stack" rules): one cheap check per hook.
  */
 object Sigils {
@@ -106,7 +106,7 @@ object Sigils {
 
     fun isAttunedItem(itemId: Int): Boolean = Sigil.ofAttuned(itemId) != null
 
-    /** Any sigil item, attuned or not: wiki "they cannot be traded directly from player to player" (the Grand Exchange is the only market). */
+    /** Any sigil item, attuned or not: wiki "they cannot be traded directly from player to player"; owner 25-12: not on the Grand Exchange either. */
     fun isSigilItem(itemId: Int): Boolean = Sigil.ofAttuned(itemId) != null || Sigil.ofUnattuned(itemId) != null
 
     fun isUnattunedItem(itemId: Int): Boolean = Sigil.ofUnattuned(itemId) != null
