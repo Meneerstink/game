@@ -25,6 +25,20 @@ object Mining {
 
     private const val MINING_ANIMATION_TIME = 16
 
+    /** OSRS Wiki "Varrock armour": "10% chance of mining two ores". */
+    const val VARROCK_ARMOUR_CHANCE = 0.1
+
+    private val VARROCK_ARMOUR = listOf(Items.VARROCK_ARMOUR_1, Items.VARROCK_ARMOUR_2, Items.VARROCK_ARMOUR_3, Items.VARROCK_ARMOUR_4)
+
+    /** The worn Varrock armour covers this rock: [RockType.varrockArmourAffected] is the lowest tier that does, every higher tier does too. */
+    fun varrockArmourWorks(
+        rock: RockType,
+        chest: Int?,
+    ): Boolean {
+        val needed = VARROCK_ARMOUR.indexOf(rock.varrockArmourAffected)
+        return needed >= 0 && VARROCK_ARMOUR.indexOf(chest ?: -1) >= needed
+    }
+
     suspend fun mineRock(
         it: QueueTask,
         obj: GameObject,
@@ -165,20 +179,6 @@ object Mining {
         ) {
             gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, Items.UNCUT_DIAMOND + (player.world.random(0..3) * 2), 1)
         }
-        if (player.hasEquipped(
-                EquipmentType.CHEST,
-                Items.VARROCK_ARMOUR_1,
-                Items.VARROCK_ARMOUR_2,
-                Items.VARROCK_ARMOUR_3,
-                Items.VARROCK_ARMOUR_4,
-            ) &&
-            rock != RockType.ESSENCE &&
-            rock != RockType.GEM
-        ) {
-            if ((rock.varrockArmourAffected - (player.getEquipment(EquipmentType.CHEST)?.id ?: -1)) >= 0) {
-                gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, rock.reward, 1)
-            }
-        }
         val reward =
             if (rock == RockType.ESSENCE &&
                 player.skills
@@ -207,6 +207,11 @@ object Mining {
             player.playSound(Sfx.MINE_ORE)
         }
         val mined = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.give(player, reward)
+        if (mined.hasSucceeded() && varrockArmourWorks(rock, player.getEquipment(EquipmentType.CHEST)?.id) &&
+            player.world.randomDouble() < VARROCK_ARMOUR_CHANCE
+        ) {
+            gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, rock.reward, 1)
+        }
         if (mined.hasSucceeded() && rock == RockType.MITHRIL) ClueTasks.succeeded(player, ClueTasks.Action.MITHRIL_ORE)
         // OSRS Wiki Mining cape: 5% extra ore up to adamantite, with XP for both ores. Deliver the primary ore first.
         var capeBonusXp = 0.0

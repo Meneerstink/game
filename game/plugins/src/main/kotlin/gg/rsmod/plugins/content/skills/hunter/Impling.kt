@@ -200,11 +200,16 @@ object Impling {
                 player.filterableMessage("...you stumble and miss the ${npc.name.lowercase()}.")
                 return@queue
             }
+            // Someone else caught it during the swing, or the jar left the pack: nothing is caught twice, no jar appears from nowhere.
+            if (!player.world.npcs.contains(npc)) {
+                player.filterableMessage("...but the impling is already gone.")
+                return@queue
+            }
+            val jarred = player.inventory.remove(Items.IMPLING_JAR, 1, assureFullRemoval = true).hasSucceeded()
             player.world.remove(npc)
             player.addXp(Skills.HUNTER, tier.captureXp(npc.tile), checkBrawlingGloves = true)
             gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.rollGathering(player) // ONTBREKEND 25
-            if (hasJar) {
-                player.inventory.remove(Items.IMPLING_JAR, 1)
+            if (jarred) {
                 player.inventory.add(tier.jarItem, 1)
                 player.filterableMessage("You manage to catch the impling and squeeze it into a jar.")
             } else {

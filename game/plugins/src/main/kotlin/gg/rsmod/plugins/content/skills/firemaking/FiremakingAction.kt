@@ -44,9 +44,8 @@ object FiremakingAction {
                 } else {
                     player.getInteractingItemSlot()
                 }
-            if (player.inventory.remove(data.raw, beginSlot = slot, assureFullRemoval = true).hasSucceeded()) {
-                player.world.spawn(logItem)
-            }
+            if (!player.inventory.remove(data.raw, beginSlot = slot, assureFullRemoval = true).hasSucceeded()) return
+            player.world.spawn(logItem)
         }
 
         if (!quickLight) {

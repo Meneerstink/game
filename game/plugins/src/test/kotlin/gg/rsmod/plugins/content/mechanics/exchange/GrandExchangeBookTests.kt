@@ -112,4 +112,30 @@ class GrandExchangeBookTests {
         assertEquals(0, buy.collectableItems)
         assertEquals(OfferStatus.ACTIVE, buy.status)
     }
+
+    @Test
+    fun `the best price wins between players and the house`() {
+        val house = GeHouseQuote(ask = 100, bid = 90)
+        fun offer(id: Long, type: OfferType, price: Int, amount: Int = 1) =
+            GrandExchangeOffer(id = id, username = "p$id", type = type, itemId = 4151, pricePerItem = price, totalQuantity = amount)
+
+        val dear = offer(1, OfferType.SELL, 120)
+        val cheap = offer(2, OfferType.SELL, 80)
+        val buy = offer(3, OfferType.BUY, 150, amount = 3)
+        val bought = GrandExchangeBook.match(mutableListOf(dear, cheap, buy), buy, houseQuote = { house })
+        assertEquals(listOf(80 to false, 100 to true), bought.map { it.unitPrice to it.fromSystem }, "cheap player first, then the house")
+        assertEquals(OfferStatus.ACTIVE, dear.status, "the dearer player offer stays")
+        assertEquals(3 * 150L, buy.coinsTraded + buy.collectableCoins, "every escrowed coin is spent or refunded")
+
+        val low = offer(4, OfferType.BUY, 70)
+        val high = offer(5, OfferType.BUY, 95)
+        val sell = offer(6, OfferType.SELL, 60, amount = 2)
+        val sold = GrandExchangeBook.match(mutableListOf(low, high, sell), sell, houseQuote = { house })
+        assertEquals(listOf(95 to false, 90 to true), sold.map { it.unitPrice to it.fromSystem })
+        assertEquals(OfferStatus.ACTIVE, low.status)
+
+        val same = offer(7, OfferType.SELL, 100)
+        val even = offer(8, OfferType.BUY, 100)
+        assertEquals(false, GrandExchangeBook.match(mutableListOf(same, even), even, houseQuote = { house }).single().fromSystem, "a player goes first at the same price")
+    }
 }

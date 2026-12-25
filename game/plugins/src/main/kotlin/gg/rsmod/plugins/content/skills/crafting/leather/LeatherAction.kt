@@ -42,7 +42,7 @@ object LeatherAction {
             return
         }
 
-        repeat(maxCount + 1) {
+        repeat(maxCount) {
             if (!canCraft(task, item)) {
                 player.animate(Anims.RESET)
                 return
