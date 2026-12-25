@@ -83,6 +83,7 @@ on_world_init {
                         gg.rsmod.plugins.content.npcs.bankers.BankerDialogue.chat(this)
                         return@queue
                     }
+                    if (gg.rsmod.plugins.content.diaries.DiaryDailyDialogue.offer(this, player.getInteractingNpc())) return@queue
                     if (TranscriptDialogue.play(this, player.getInteractingNpc())) return@queue
                     if (!bound) {
                         // Debug toolkit: ROOT_CAUSES #27 - this npc has no real conversation, only a one-line greeting.

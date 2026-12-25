@@ -70,6 +70,10 @@ suspend fun talk(task: gg.rsmod.game.model.queue.QueueTask, m: Master) {
     if (m.diary == Diary.KANDARIN && Diaries.hasClaimed(player, Diary.KANDARIN, Tier.HARD)) opts += "Change my Camelot Teleport destination."
     if (m.diary == Diary.VARROCK && Diaries.hasClaimed(player, Diary.VARROCK, Tier.MEDIUM)) opts += "Change my Varrock Teleport destination."
     if (m.diary == Diary.ARDOUGNE && Diaries.hasClaimed(player, Diary.ARDOUGNE, Tier.HARD)) opts += "Change my Watchtower Teleport destination."
+    // OSRS Wiki "Transcript:Lesser Fanatic" / "Transcript:Thorodin" (25-12-2026).
+    if (m.diary == Diary.WILDERNESS && Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.HARD)) opts += SELL_KEYS
+    if (m.diary == Diary.WILDERNESS && Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.ELITE)) opts += if (player.attr[DiaryItems.UNNOTED_DRAGON_BONES] == true) DRAGON_NOTES else DRAGON_BONES
+    if (m.diary == Diary.FREMENNIK && Diaries.hasClaimed(player, Diary.FREMENNIK, Tier.ELITE)) opts += DAGANNOTH_BONES
     opts += "What is the Achievement Diary?"
     opts += "Nothing, thanks."
     when (task.optionText(opts) ?: return) {
@@ -86,6 +90,45 @@ suspend fun talk(task: gg.rsmod.game.model.queue.QueueTask, m: Master) {
         "I've lost my reward item." -> {
             task.chatPlayer("I've lost my reward item.")
             task.chatNpc(DiaryRewards.reclaim(player, m.diary))
+        }
+        SELL_KEYS -> sellKeys(task)
+        DRAGON_BONES -> {
+            task.chatPlayer(DRAGON_BONES)
+            task.chatNpc("Ah, you would like to be able to bury them on the spot? Would you like to receive bones in their proper form, rather than as banknotes?")
+            if (task.options("I'd prefer proper bones rather than banknotes.", "I'm happy getting the bones as banknotes.") == 1) {
+                player.attr[DiaryItems.UNNOTED_DRAGON_BONES] = true
+                task.chatPlayer("I'd prefer proper bones rather than banknotes.")
+            } else {
+                task.chatPlayer("I'm happy getting the bones as banknotes.")
+            }
+        }
+        DRAGON_NOTES -> {
+            task.chatPlayer(DRAGON_NOTES)
+            task.chatNpc("Ah, you would like to be able to carry lots of them? Banknotes are very convenient for that. Do you want to receive noted dragon bones?")
+            if (task.options("I'd like to receive noted dragon bones!", "I'm happy getting proper bones rather than banknotes.") == 1) {
+                player.attr.remove(DiaryItems.UNNOTED_DRAGON_BONES)
+                task.chatPlayer("I'd like to receive noted dragon bones! Not big and bulky proper bones!")
+            } else {
+                task.chatPlayer("I'm happy getting proper bones rather than banknotes.")
+            }
+        }
+        DAGANNOTH_BONES -> {
+            task.chatPlayer(DAGANNOTH_BONES)
+            if (player.attr[DiaryItems.UNNOTED_DAGANNOTH_BONES] != true) {
+                task.chatNpc("Ah, yes. Because you've completed the elite tasks for the Fremennik Province, their bones will be noted for you.")
+                task.chatNpc("If you'd prefer, I can change it so they will drop their bones as they normally would?")
+                if (task.options("Yes, give me unnoted bones.", "No, keep the bones noted.") == 1) {
+                    player.attr[DiaryItems.UNNOTED_DAGANNOTH_BONES] = true
+                    task.chatNpc("Very well. In future, when you kill a Dagannoth King, they will drop their bones normally.")
+                }
+            } else {
+                task.chatNpc("Ah, yes. You wanted the bones from the Dagannoth Kings to remain unnoted when you killed them.")
+                task.chatNpc("If you'd prefer, I can change them back to being noted instead?")
+                if (task.options("Yes, give me noted bones.", "No, keep the bones unnoted.") == 1) {
+                    player.attr.remove(DiaryItems.UNNOTED_DAGANNOTH_BONES)
+                    task.chatNpc("Very well. In future, when you kill a Dagannoth King, their bones will be noted.")
+                }
+            }
         }
         "Change my Camelot Teleport destination." -> {
             // Kandarin hard (OSRS Wiki): Camelot Teleport can teleport to Seers' Village bank instead.
@@ -117,5 +160,31 @@ suspend fun talk(task: gg.rsmod.game.model.queue.QueueTask, m: Master) {
             task.chatNpc("Each set of tasks - easy, medium, hard and elite - earns a reward from me once they're all done. You must claim them in order.")
         }
         else -> {}
+    }
+}
+
+val SELL_KEYS = "I'd like to sell ecumenical keys."
+val DRAGON_BONES = "About the noted dragon bones I receive..."
+val DRAGON_NOTES = "About the noted dragon bones I could receive..."
+val DAGANNOTH_BONES = "About the Dagannoth Kings..."
+
+suspend fun sellKeys(task: gg.rsmod.game.model.queue.QueueTask) {
+    val player = task.player
+    val key = gg.rsmod.plugins.api.cfg.Items.ECUMENICAL_KEY
+    task.chatPlayer(SELL_KEYS)
+    val held = player.inventory.getItemCount(key)
+    if (held == 0) {
+        task.chatNpc("You should bring them to me, if so. I'm not buying something I can't see you carrying.")
+        return
+    }
+    val amount =
+        if (held == 1) {
+            if (task.options("Yes.", "No.", title = "Sell your ecumenical key for 61,500 coins?") == 1) 1 else return
+        } else {
+            task.inputInt("Sell ecumenical keys for 61,500 coins? (1-$held)")
+        }
+    val sold = DiaryItems.sellEcumenicalKeys(player, amount)
+    if (sold > 0) {
+        task.doubleItemMessageBox(if (sold == 1) "You sell the key to the Fanatic." else "You sell $sold keys to the Fanatic.", item1 = key, item2 = gg.rsmod.plugins.api.cfg.Items.COINS_995, amount2 = 1000)
     }
 }

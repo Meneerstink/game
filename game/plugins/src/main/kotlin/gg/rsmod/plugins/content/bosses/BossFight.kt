@@ -100,7 +100,11 @@ abstract class BossFight(player: Player, val arena: BossArena, val map: Instance
 
     fun later(ticks: Int, action: () -> Unit) { events += Event(tick + ticks, action) }
 
+    /** While true nothing in the fight moves on: no attacks, no timers. */
+    protected open fun paused(): Boolean = false
+
     internal fun cycle() {
+        if (paused()) return
         tick++
         val due = events.filter { it.tick <= tick }
         events.removeAll(due)

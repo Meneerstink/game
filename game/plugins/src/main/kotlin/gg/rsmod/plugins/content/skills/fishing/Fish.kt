@@ -92,8 +92,14 @@ enum class Fish(
      * [boost]: the better catch rate of a tool, 1.2 for the dragon harpoon.
      */
     fun chance(level: Int, boost: Double = 1.0): Int {
-        val low = (minChance * boost).toInt()
-        val high = (maxChance * boost).toInt()
+        return success((minChance * boost).toInt(), (maxChance * boost).toInt(), level)
+    }
+
+    /** The extra roll the elite Wilderness diary gives on dark crabs: 13-55 (Wiki "Raw dark crab", Mod Ash 1-4-2023). */
+    fun rollDarkCrabBonus(level: Int): Boolean =
+        java.util.concurrent.ThreadLocalRandom.current().nextInt(256) < success(13, 55, level)
+
+    private fun success(low: Int, high: Int, level: Int): Int {
         val l = level.coerceAtLeast(1)
         return 1 + kotlin.math.floor(low * (99 - l) / 98.0 + high * (l - 1) / 98.0 + 0.5).toInt()
     }

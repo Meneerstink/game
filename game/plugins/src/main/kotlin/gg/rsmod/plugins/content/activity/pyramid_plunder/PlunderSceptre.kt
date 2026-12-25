@@ -3,23 +3,27 @@ package gg.rsmod.plugins.content.activity.pyramid_plunder
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.diaries.Diaries
 
 /**
  * HERC-PYRAMID-PLUNDER: recharging / emptying the Pharaoh's sceptre at the Guardian mummy.
  * Port of Zenyte (Near-Reality) pyramidplunder/npc/GuardianMummyDialogue.java charge()/uncharge()/getNeededMaterialAmount() and
  * item/UnchargedSceptreOnMummy.java + item/ChargedSceptreOnMummy.java. OSRS Wiki Pharaoh's sceptre (Recharging): only an empty
  * sceptre; 6 gold, 12 stone or 24 pottery/ivory artefacts (noted ones count too).
- * Max charges: Zenyte gives 4/5/6/8 with the Desert amulet 1-4 (OSRS ids _4.._8); this cache only has the 3-charge sceptre, so 3.
+ * DIARIES-OSRS 46-48 (Wiki, 25-12): a full sceptre holds 3 charges, 10 / 25 / 50 / 100 with the easy / medium / hard / elite Desert diary,
+ * and can be recharged at any time (the charges left are not paid back). This cache only has the 3-charge sceptre: above 3 the number is
+ * kept on the item (ItemAttribute.CHARGES).
  * Zenyte's uncharge() returns early when the player DOES carry a charged sceptre (inverted check); here it empties it, as the
  * dialogue ("It is done.") intends.
  */
 object PlunderSceptre {
-    enum class Kind(val needed: Int, val artefacts: List<Int>, val message: String) {
-        GOLD(6, listOf(Items.GOLD_SEAL, Items.GOLDEN_SCARAB, Items.GOLDEN_STATUETTE), "You recharge your sceptre with gold artefacts."),
-        STONE(12, listOf(Items.STONE_SEAL, Items.STONE_SCARAB, Items.STONE_STATUETTE), "You recharge your sceptre with stone artefacts."),
+    enum class Kind(val needed: Int, val artefacts: List<Int>, val label: String) {
+        GOLD(6, listOf(Items.GOLD_SEAL, Items.GOLDEN_SCARAB, Items.GOLDEN_STATUETTE), "gold"),
+        STONE(12, listOf(Items.STONE_SEAL, Items.STONE_SCARAB, Items.STONE_STATUETTE), "stone"),
         POTTERY_IVORY(24, listOf(Items.POTTERY_SCARAB, Items.POTTERY_STATUETTE, Items.IVORY_COMB),
-            "You recharge your sceptre with pottery and ivory artefacts."),
+            "pottery or ivory"),
     }
 
     const val EMPTY = Items.PHARAOHS_SCEPTRE
@@ -37,6 +41,34 @@ object PlunderSceptre {
         else -> null
     }
 
+    /** What a full sceptre holds for this player. */
+    fun maxCharges(player: Player): Int = intArrayOf(3, 10, 25, 50, 100)[Diaries.claimed(player, Diaries.Diary.DESERT).coerceIn(0, 4)]
+
+    fun charges(item: Item): Int =
+        when (item.id) {
+            Items.PHARAOHS_SCEPTRE_3 -> maxOf(3, item.getAttr(ItemAttribute.CHARGES) ?: 3)
+            Items.PHARAOHS_SCEPTRE_2 -> 2
+            Items.PHARAOHS_SCEPTRE_1 -> 1
+            else -> 0
+        }
+
+    /** A sceptre with [charges]. */
+    fun of(charges: Int): Item =
+        when {
+            charges <= 0 -> Item(EMPTY)
+            charges > 3 -> Item(FULL).also { it.putAttr(ItemAttribute.CHARGES, charges) }
+            else -> Item(CHARGED[3 - charges])
+        }
+
+    /** The carried sceptre with the fewest charges (inventory first), or null. */
+    private fun lowest(player: Player): Pair<ItemContainer, Int>? =
+        listOf(player.inventory, player.equipment)
+            .flatMap { c -> (0 until c.capacity).filter { c[it]?.id.let { id -> id == EMPTY || id in CHARGED } }.map { c to it } }
+            .minByOrNull { (c, slot) -> charges(c[slot]!!) }
+
+    /** Charges of the sceptre [charge] would take, null without one. */
+    fun carriedCharges(player: Player): Int? = lowest(player)?.let { (c, slot) -> charges(c[slot]!!) }
+
     fun hasEmpty(player: Player) = holder(player, EMPTY) != null
     fun hasCharged(player: Player) = CHARGED.any { holder(player, it) != null }
 
@@ -46,11 +78,11 @@ object PlunderSceptre {
         object Charged : Result()
     }
 
-    /** Takes exactly [Kind.needed] artefacts (all-or-nothing) and turns the empty sceptre into the full one. */
+    /** Takes exactly [Kind.needed] artefacts (all-or-nothing) and fills the sceptre with the fewest charges; a full one is refused. */
     fun charge(player: Player, kind: Kind): Result {
-        val container = holder(player, EMPTY) ?: return Result.NoSceptre
-        val slot = container.getItemIndex(EMPTY, skipAttrItems = false)
-        if (slot < 0) return Result.NoSceptre
+        val (container, slot) = lowest(player) ?: return Result.NoSceptre
+        val max = maxCharges(player)
+        if (charges(container[slot]!!) >= max) return Result.NoSceptre
         if (carried(player.inventory, kind) < kind.needed) return Result.TooFew(kind.needed)
         var left = kind.needed
         for (id in ids(kind)) {
@@ -60,7 +92,7 @@ object PlunderSceptre {
             left -= player.inventory.remove(id, take, assureFullRemoval = true).completed
         }
         check(left == 0) { "artefacts vanished while charging the sceptre" }
-        container[slot] = Item(FULL)
+        container[slot] = of(max)
         return Result.Charged
     }
 

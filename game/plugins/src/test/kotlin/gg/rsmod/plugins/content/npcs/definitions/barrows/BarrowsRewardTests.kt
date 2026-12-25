@@ -5,6 +5,7 @@ import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.diaries.Diaries
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -146,6 +147,26 @@ class BarrowsRewardTests {
                 ),
             )
         assertEquals(listOf(Items.DEATH_RUNE to 153, Items.MIND_RUNE to 553, Items.COINS_995 to 5), combined.map { it.id to it.amount })
+    }
+
+    @Test
+    fun `the hard Morytania Diary gives half as many runes on top, rounded down, and nothing else more`() {
+        fun chest(tier: Int, roll: Int): Pair<Int, Int> {
+            val world = mockk<World>()
+            every { world.random(any<Int>()) } returns 0
+            every { world.random(999) } returns roll
+            val player = newPlayer(world = world)
+            Diaries.setClaimed(player, Diaries.Diary.MORYTANIA, tier)
+            player.attr[Barrows.KILL_LEVELS] = 1000
+            return Barrows.reward(player).single().let { it.id to it.amount }
+        }
+        assertEquals(Items.MIND_RUNE to 253, chest(2, 380))
+        assertEquals(Items.MIND_RUNE to 379, chest(3, 380))
+        assertEquals(Items.BLOOD_RUNE to 55, chest(4, 755))
+        assertEquals(Items.COINS_995 to 2, chest(4, 0))
+        assertEquals(Items.BOLT_RACK to 35, chest(4, 880))
+        assertEquals("379-504", Barrows.diaryQuantity(Items.MIND_RUNE))
+        assertEquals(null, Barrows.diaryQuantity(Items.BOLT_RACK))
     }
 
     private fun newPlayer(world: World): Player {

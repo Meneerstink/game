@@ -21,6 +21,7 @@ import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.content.mechanics.doors.VoidDoors
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.combat.getCombatTarget
+import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.drops.DropBoost
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import java.lang.ref.WeakReference
@@ -707,12 +708,13 @@ object Barrows {
         // brothers' pieces not chosen yet, and a table item rolled twice is one reward (amounts added), never two lines.
         val available = killed.flatMap { REWARD_ARMOUR.getValue(it).toList() }.toMutableList()
         fun armourPiece(): Item? = available.takeIf { it.isNotEmpty() }?.random()?.let { id -> available.remove(id); Item(id) }
+        val moreRunes = hasDiaryRunes(player)
         repeat(rollCount(kills)) {
             if (boosted != null) {
                 when (val line = DropBoost.pick(boosted, world.randomDouble())) {
                     -1 -> Unit
                     0 -> armourPiece()?.let { items.add(it) }
-                    else -> items.add(TABLE[line - 1].make(world))
+                    else -> items.add(withDiaryRunes(TABLE[line - 1].make(world), moreRunes))
                 }
                 return@repeat
             }
@@ -723,10 +725,22 @@ object Barrows {
                     return@repeat
                 }
             }
-            rollTable(player, potential)?.let { items.add(it) }
+            rollTable(player, potential)?.let { items.add(withDiaryRunes(it, moreRunes)) }
         }
         return combineSameItems(items)
     }
+
+    private val DIARY_RUNES = setOf(Items.MIND_RUNE, Items.CHAOS_RUNE, Items.DEATH_RUNE, Items.BLOOD_RUNE)
+
+    /** DIARIES-OSRS 43, hard Morytania Diary: "50% more runes from the Barrows chest". */
+    fun hasDiaryRunes(player: Player): Boolean = Diaries.claimed(player, Diaries.Diary.MORYTANIA) >= 3
+
+    /** Per roll, rounded down (TSPS-241 Barrows.plugin.js rollRewards). */
+    fun withDiaryRunes(item: Item, more: Boolean): Item = if (more && item.id in DIARY_RUNES) Item(item.id, item.amount * 3 / 2) else item
+
+    /** The Drop Viewer's amount of a rune for who claimed the hard diary, or null for every other reward. */
+    fun diaryQuantity(item: Int): String? =
+        TABLE.firstOrNull { it.item == item && item in DIARY_RUNES }?.let { "${it.min * 3 / 2}-${it.max * 3 / 2}" }
 
     /** One reward per item id, in the order first rolled, with the amounts of every roll of it added together (N469). */
     fun combineSameItems(items: List<Item>): List<Item> =
@@ -794,6 +808,8 @@ object Barrows {
         // Owner 2026-10-03 20:3x (F9): no Barrows kill count after looting.
         val count = (player.attr[CHEST_COUNT] ?: 0) + 1
         player.attr[CHEST_COUNT] = count
+        // OSRS sends this line at every chest once the hard diary is claimed (TSPS-241, a recorded chest).
+        if (hasDiaryRunes(player)) player.filterableMessage("You receive more runes for completing the hard tier of the Morytania achievement diary.")
         player.message(chestCountMessage(count))
         // DMM-ARMAGEDDON D4: Deadman Points per Barrows chest (first 10x, half after 100).
         gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints.let { it.award(player, "Barrows", it.BARROWS, count) }

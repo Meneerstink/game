@@ -92,10 +92,39 @@ object DiaryItems {
         }
     }
 
+    /** DIARIES-OSRS 68 / 82: the taskmasters' switch back to bones that are not noted (Lesser Fanatic, Thorodin). */
+    val UNNOTED_DRAGON_BONES = AttributeKey<Boolean>(persistenceKey = "diary_unnoted_dragon_bones")
+    val UNNOTED_DAGANNOTH_BONES = AttributeKey<Boolean>(persistenceKey = "diary_unnoted_dagannoth_bones")
+
+    /** Wilderness hard: "Wine of Zamorak taken from the Chaos Temple (church) ... will now be noted" - its spawn there. */
+    val WINE_SPAWN = Tile(2931, 3515, 0)
+
+    fun notedWine(player: Player, item: Int, tile: Tile): Boolean =
+        item == gg.rsmod.plugins.api.cfg.Items.WINE_OF_ZAMORAK && tile == WINE_SPAWN && Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.HARD)
+
+    /** Wilderness elite (Wiki "Raw dark crab": 16% -> 34% at 99 Fishing): "With diary bonus, you roll 13-55 / 255. If that fails, you still do the standard roll". */
+    fun darkCrabBonus(player: Player): Boolean = Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.ELITE)
+
+    /** Wilderness hard: the Lesser Fanatic buys ecumenical keys. */
+    const val ECUMENICAL_KEY_PRICE = 61_500
+
+    /** Sells up to [amount] keys; the number sold (0 without room for the coins). */
+    fun sellEcumenicalKeys(player: Player, amount: Int): Int {
+        val key = gg.rsmod.plugins.api.cfg.Items.ECUMENICAL_KEY
+        val sold = minOf(amount, player.inventory.getItemCount(key))
+        if (sold <= 0 || !Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.HARD)) return 0
+        val coins = gg.rsmod.plugins.api.cfg.Items.COINS_995
+        if (player.inventory.getItemCount(coins).toLong() + sold * ECUMENICAL_KEY_PRICE > Int.MAX_VALUE) return 0
+        val removed = player.inventory.remove(key, sold).completed
+        player.inventory.add(coins, removed * ECUMENICAL_KEY_PRICE)
+        gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "diary-ecumenical ${player.username} sold=$removed" }
+        return removed
+    }
+
     /** Wilderness elite: dragon bones of a kill in the Wilderness drop noted. */
     fun wildyDragonBones(player: Player, tile: Tile, items: List<gg.rsmod.game.model.item.Item>): List<gg.rsmod.game.model.item.Item> {
         if (items.none { it.id == gg.rsmod.plugins.api.cfg.Items.DRAGON_BONES }) return items
-        if (!Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.ELITE)) return items
+        if (!Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.ELITE) || player.attr[UNNOTED_DRAGON_BONES] == true) return items
         if (tile.getWildernessLevel() <= 0) return items
         return items.map { if (it.id == gg.rsmod.plugins.api.cfg.Items.DRAGON_BONES) gg.rsmod.game.model.item.Item(gg.rsmod.plugins.api.cfg.Items.DRAGON_BONES_NOTED, it.amount) else it }
     }
@@ -107,7 +136,7 @@ object DiaryItems {
      *  - Fremennik hard: "Adamantite bars from aviansie killed in the God Wars Dungeon are now noted".
      *  - Fremennik elite: "Dagannoth bones from the Dagannoth Kings are now noted".
      *  - Falador hard: Giant Mole skins and claws noted.
-     * NOT built: the OSRS switch to turn the bars/bones noting off (Pirate Jackie / Thorodin dialogue option).
+     * NOT built: the OSRS switch to turn the bars noting off (Pirate Jackie dialogue option).
      */
     fun notedDiaryDrops(player: Player, npcId: Int, tile: Tile, items: List<gg.rsmod.game.model.item.Item>): List<gg.rsmod.game.model.item.Item> {
         val world = player.world
@@ -118,7 +147,7 @@ object DiaryItems {
                     world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, id).name.endsWith(" bar")
             }
             npcId in intArrayOf(gg.rsmod.plugins.api.cfg.Npcs.DAGANNOTH_SUPREME, gg.rsmod.plugins.api.cfg.Npcs.DAGANNOTH_PRIME, gg.rsmod.plugins.api.cfg.Npcs.DAGANNOTH_REX) &&
-                Diaries.hasClaimed(player, Diary.FREMENNIK, Tier.ELITE) -> { id -> id == gg.rsmod.plugins.api.cfg.Items.DAGANNOTH_BONES }
+                Diaries.hasClaimed(player, Diary.FREMENNIK, Tier.ELITE) && player.attr[UNNOTED_DAGANNOTH_BONES] != true -> { id -> id == gg.rsmod.plugins.api.cfg.Items.DAGANNOTH_BONES }
             // Falador hard: "The Giant Mole's mole skin and claw drops will be noted".
             npcId == gg.rsmod.plugins.api.cfg.Npcs.GIANT_MOLE && Diaries.hasClaimed(player, Diary.FALADOR, Tier.HARD) -> { id ->
                 id == gg.rsmod.plugins.api.cfg.Items.MOLE_SKIN || id == gg.rsmod.plugins.api.cfg.Items.MOLE_CLAW
@@ -278,10 +307,10 @@ object DiaryItems {
     fun explorerAlchLeft(player: Player): Int =
         EXPLORER_ALCH_PER_DAY - (if (player.attr[EXPLORER_ALCH_DAY] == today()) player.attr[EXPLORER_ALCH_USED] ?: 0 else 0)
 
-    /** True when the held ring may pay this cast (tier 2+ low, tier 4 high, charges left). Does not use a charge. */
+    /** True when the held ring may pay this cast (every ring low, tier 4 high, charges left; OSRS Wiki "Explorer's ring 1"). Does not use a charge. */
     fun explorerAlchCovers(player: Player, high: Boolean): Boolean {
         val tier = heldExplorerTier(player)
-        return (if (high) tier >= 4 else tier >= 2) && explorerAlchLeft(player) > 0
+        return (if (high) tier >= 4 else tier >= 1) && explorerAlchLeft(player) > 0
     }
 
     fun useExplorerAlch(player: Player) {

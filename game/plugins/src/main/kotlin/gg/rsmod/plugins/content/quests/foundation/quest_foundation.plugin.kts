@@ -208,6 +208,7 @@ bracketNpcs.map { it.npc }.distinct().filterNot(talkable).forEach { println("[P4
 bracketNpcs.filter { talkable(it.npc) }.groupBy { it.npc }.values.map { group -> group.firstOrNull { it.extra != null } ?: group.first() }.forEach { post ->
     on_npc_option(npc = post.npc, option = "talk-to") {
         player.queue {
+            if (post.npc == Npcs.RANTZ && gg.rsmod.plugins.content.diaries.DiaryDailyDialogue.offer(this, player.getInteractingNpc())) return@queue
             if (FoundationQuests.talk(this, post.npc)) return@queue
             // No quest business: an unlock hand-out of this npc (ONTGR) first, else its idle lines.
             if (post.extra?.invoke(this) == true) return@queue

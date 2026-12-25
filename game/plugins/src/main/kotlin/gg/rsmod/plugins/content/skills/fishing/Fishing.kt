@@ -111,7 +111,8 @@ object Fishing {
                 }
             } else {
                 for (fish in tool.relevantFish(realLevel, strengthLevel, agilityLevel)) {
-                    if (fish.roll(fishingLevel, harpoon?.boost ?: 1.0)) {
+                    val extra = fish == Fish.DARK_CRAB && gg.rsmod.plugins.content.diaries.DiaryItems.darkCrabBonus(player) && fish.rollDarkCrabBonus(fishingLevel)
+                    if (extra || fish.roll(fishingLevel, harpoon?.boost ?: 1.0)) {
                         handleFishCaught(player, tool, fish, harpoon)
                         break
                     }

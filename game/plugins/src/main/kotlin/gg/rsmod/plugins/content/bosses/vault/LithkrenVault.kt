@@ -26,7 +26,8 @@ object LithkrenVault {
 
     private const val OSRS_X = 1536
     private const val OSRS_Z = 5056
-    private val DIGSITE = Tile(3340, 3445)
+    /** Just outside the area the diary counts as a Digsite pendant teleport (Varrock medium). */
+    private val DIGSITE = Tile(3334, 3445)
 
     /** The square the vault was imported on; OSRS' own when it was free. */
     private val base: Tile by lazy {

@@ -87,7 +87,8 @@ object RunEnergy {
                     3 -> recoverRateResting(agilityLevel)
                     4 -> recoverRateMusician(agilityLevel)
                     // OSRS Wiki Agility cape: +3% natural restoration while worn, shared by the plain max cape.
-                    else -> recoverRateWalking(agilityLevel) *
+                    // The graceful outfit: up to 30% (Graceful).
+                    else -> recoverRateWalking(agilityLevel) * gg.rsmod.plugins.content.skills.agility.Graceful.restoreFactor(p) *
                         if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(p, gg.rsmod.plugins.content.skills.Skillcapes.AGILITY)) 1.03 else 1.0
                 }
             p.runEnergy = 100.0.coerceAtMost((p.runEnergy + recovery))

@@ -89,7 +89,12 @@ object ObjectPathAction {
             }
 
             val route = walkTo(obj, lineOfSightRange)
-            if (route.success) {
+            // An object no tile borders on (a rooftop gap one blocked tile further): the walk ends on the closest tile, and that is
+            // close enough when it lies within the approach range of the object.
+            val closeEnough =
+                !route.success && approach != null && player.tile.height == obj.tile.height &&
+                    player.tile.getDistance(obj.tile) <= approach && !player.timers.has(FROZEN_TIMER) && !player.timers.has(STUN_TIMER)
+            if (route.success || closeEnough) {
                 logRoute(player, obj, "route succeeded")
                 if (lineOfSightRange == null || lineOfSightRange > 0) {
                     faceObj(player, obj)

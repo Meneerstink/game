@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.items
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
+import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.TileGraphic
 import gg.rsmod.game.model.timer.FOOD_DELAY
 import gg.rsmod.plugins.api.HitType
@@ -12,6 +13,7 @@ import gg.rsmod.plugins.api.cfg.Gfx
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.content.diaries.Diaries
 
 /*
  * PROJECT48 O10 (run 4): dead inventory options of obtainable items (census 22-11, work\claude-scripts\run4\o10_class.tsv),
@@ -74,7 +76,10 @@ PICKS.forEach { (bloomed, pick) ->
             return@on_obj_option
         }
         player.animate(Anims.REACH_DOWN) // HUMAN_PICKUPFLOOR 827; the wiki names no pick anim
-        player.inventory.add(pick.second)
+        // DIARIES-OSRS 42, hard Morytania Diary: "Double Mort myre fungi when casting Bloom"; what does not fit falls down (Zenyte FungiOnLog).
+        val amount = if (pick.second == Items.MORT_MYRE_FUNGUS && Diaries.claimed(player, Diaries.Diary.MORYTANIA) >= 3) 2 else 1
+        val left = amount - player.inventory.add(pick.second, amount, assureFullInsertion = false).completed
+        if (left > 0) world.spawn(GroundItem(pick.second, left, player.tile, player))
         world.spawn(DynamicObject(pick.third, obj.type, obj.rot, obj.tile))
     }
 }

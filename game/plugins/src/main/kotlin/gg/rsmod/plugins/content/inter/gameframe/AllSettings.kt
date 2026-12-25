@@ -156,6 +156,12 @@ object AllSettings {
             144 to "timers.showAntiFire",
             145 to "timers.showAntipoison",
             385 to "timers.showOverload",
+            // ALLSETTINGS-BUGS-2212/05: carried out by the client (RspsOsrsSettings, RspsRegenMeter)
+            50 to "controls.petOptionsLower",
+            8 to "controls.dataOrbs",
+            4 to "controls.prayerTooltips",
+            3 to "controls.remainingXp",
+            116 to "regenmeter.enabled",
         )
 
     /** OSRS Anti Drag works without a key held: switching it on also clears the plugin's "On shift only" (RuneLite default on). */
@@ -455,7 +461,7 @@ object AllSettings {
             296 -> deepLeverEdgeville(player)
             312 -> tradeOptionShown(player)
             255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82 -> hudToggleOn(player, osrs)
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82, 50, 8, 4, 3, 116 -> hudToggleOn(player, osrs)
             217, 220, 221, 239, 223 -> QuestListSettings.on(player, QUEST_TOGGLES.getValue(osrs))
             else -> false
         }
@@ -533,6 +539,7 @@ object AllSettings {
                         43 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(dropWarningValue(player)))
                         39 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(DropNotifications.lootValue(player)))
                         66 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, coins(alchWarningValue(player)))
+                        280 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, ClientHudConfig.get(player, "opponent.maxHitThreshold"))
                         236 -> player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, "%,d ms".format(antiDragDelayMs(player)))
                         389 -> {
                             val at = gg.rsmod.plugins.content.mechanics.run.RunEnergy.reenableAt(player)
@@ -588,6 +595,12 @@ object AllSettings {
                 if (row.osrs == 236) {
                     ask(player, "Enter the Anti Drag delay in milliseconds (0-5000, rounded to 20 ms):") {
                         ClientHudConfig.set(player, "antidrag.dragDelay", antiDragTicks(it).toString())
+                        ClientHudConfig.push(player)
+                    }
+                }
+                if (row.osrs == 280) {
+                    ask(player, "Enter the lowest max hit that gets a max hit hitsplat (2-500):") {
+                        ClientHudConfig.set(player, "opponent.maxHitThreshold", it.coerceIn(2, 500).toString())
                         ClientHudConfig.push(player)
                     }
                 }
@@ -742,7 +755,7 @@ object AllSettings {
             380 -> player.attr[SMASH_VIALS] = !smashVials(player)
             296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
             312 -> setTradeOption(player, !tradeOptionShown(player))
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82, 50, 8, 4, 3, 116 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
             // "Yes, and don't ask again." of the Ferox barrier sets NO_WARNING; the row turns the warning back on (or off).
             255 -> {
                 val key = gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING

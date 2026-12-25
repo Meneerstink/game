@@ -63,6 +63,8 @@ object OsrsNpcImportTool {
             // N415: regular MA1/MA2 actors, deliberately separate from the Deadman breach definitions below.
             // RuneLite gameval KOLHUMAN/KOLOGRE/KOLSPIDER/KOLETHEREAL/KOLDEMON; MA2_BOSS_* and MA2_GUTHIX_HEALER.
             // This batch only plans imports unless Claude explicitly runs --apply through CacheTransaction.
+            // Grace in the Rogues' Den, who sells the graceful outfit for marks of grace (rooftop agility).
+            "grace" to listOf(5919),
             "mage-arena" to listOf(1605, 1606, 1607, 1608, 1609, 5977, 7513, 7514, 7515, 7858, 7859, 7860),
             // OSRS Wiki "Ferox Enclave" personalities, ids from each npc's infobox.
             "ferox" to

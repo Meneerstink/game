@@ -124,6 +124,15 @@ object CollectionLogOsrsPages {
         }
         // The defenders are no table drop (WarriorsGuildDefenders): warriors_guild.plugin.kts records them under this key.
         existing += CollectionLogPages.Page(CYCLOPES, CollectionLogPages.Category.OTHER, "Cyclopes", emptyList(), WarriorsGuildDefenders.ORDER)
+        // Every scroll is called "Champion's scroll" here, so this page goes by id (OSRS' order: by race, the cape last).
+        val scrolls = gg.rsmod.plugins.content.activity.champions.Champion.CHALLENGERS.sortedBy { it.scroll }.map { it.scroll }
+        existing += CollectionLogPages.Page(
+            gg.rsmod.plugins.content.activity.champions.ChampionsRewards.PAGE, CollectionLogPages.Category.OTHER, "Champion's Challenge", emptyList(),
+            scrolls + gg.rsmod.plugins.content.activity.champions.ChampionsRewards.CAPE, logSources = scrolls.flatMap { droppers[it].orEmpty() }.distinct(),
+        )
+        // OSRS "Chompy Bird Hunting": Rantz's 18 hats (ChompyHunting.claim records them under this key) and the pet.
+        existing += CollectionLogPages.Page(gg.rsmod.plugins.content.activity.chompy.ChompyHunting.LOG_KEY, CollectionLogPages.Category.OTHER, "Chompy Bird Hunting", emptyList(),
+            listOfNotNull(pets.firstOrNull { name(it).equals(gg.rsmod.plugins.content.activity.chompy.ChompyHunting.PET, true) }) + gg.rsmod.plugins.content.activity.chompy.ChompyHunting.HATS.map { it.item })
     }
 
     /** The 'Other' tab in OSRS' order: by name, Miscellaneous last. */

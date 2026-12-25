@@ -460,7 +460,9 @@ object B111Rfd {
         listOf(
             BracketNpc(Npcs.ROHAK, null, Direction.SOUTH, listOf("Hello there youngster.")),
             BracketNpc(Npcs.GOBLIN_COOK, Tile(2980, 9871, 0), Direction.SOUTH, listOf("I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?")),
-            BracketNpc(Npcs.RANTZ, Tile(2630, 2981, 0), Direction.SOUTH, listOf("Bwa! Rantz hungry.")),
+            // No post: the 667 map has him already (morph npc 8659, spawns_10542); a second one stood next to him.
+            BracketNpc(Npcs.RANTZ, null, Direction.SOUTH, listOf("Bwa! Rantz hungry."),
+                extra = { gg.rsmod.plugins.content.activity.chompy.RantzTalk.talk(this) }),
             BracketNpc(Npcs.AWOWOGEI, Tile(2803, 2764, 0), Direction.SOUTH, listOf("Ook!")),
             BracketNpc(Npcs.GYPSY, Tile(3211, 3225, 0), Direction.SOUTH, listOf("I see great things in your future.")),
         )
