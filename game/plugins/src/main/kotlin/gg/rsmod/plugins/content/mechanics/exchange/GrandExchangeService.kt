@@ -115,7 +115,7 @@ class GrandExchangeService(
 
     /** [houseQuote] without the conversion bounds of [GeHouseLoops]. */
     private fun baseHouseQuote(itemId: Int): GeHouseQuote? {
-        // Owner 2026-12-07: the house quotes priced items. Store-only items and sigils remain player-traded.
+        // Owner 2026-12-07: the house quotes priced items. Store-only items remain player-traded; sigils are not on the exchange at all.
         if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED || itemId in GeRepackRoutes.NOT_DEALT ||
             GrandExchangeInterface.isOrnamentKitOrKitted(itemId)
         ) return null
@@ -264,7 +264,7 @@ class GrandExchangeService(
             // so filled units, proceeds and the escrow token survive until the owner collects.
             val obsoleteOffers = offers.filter {
                 it.status == OfferStatus.ACTIVE &&
-                    (it.slot >= SLOTS || GrandExchangeInterface.isOrnamentKitOrKitted(it.itemId))
+                    (it.slot >= SLOTS || GrandExchangeInterface.isOrnamentKitOrKitted(it.itemId) || Sigils.isSigilItem(it.itemId))
             }
             if (obsoleteOffers.isNotEmpty()) {
                 obsoleteOffers.forEach { it.cancelAndReleaseEscrow() }
@@ -370,7 +370,7 @@ class GrandExchangeService(
         slot: Int = -1,
         escrowToken: String? = null,
     ): Pair<GrandExchangeOffer, List<GeFill>>? {
-        if (GrandExchangeInterface.isOrnamentKitOrKitted(itemId)) return null
+        if (GrandExchangeInterface.isOrnamentKitOrKitted(itemId) || Sigils.isSigilItem(itemId)) return null
         lock.lock()
         try {
             val target = if (slot == -1) freeSlot(username) ?: return null else slot

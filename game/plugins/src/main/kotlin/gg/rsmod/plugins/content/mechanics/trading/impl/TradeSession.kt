@@ -254,7 +254,7 @@ class TradeSession(
         val unnoted = Item(item).toUnnoted(player.world.definitions)
         val count = Math.min(amount, inventory.getItemCount(item.id))
 
-        // PROJECT48 SIGILS: sigils cannot be traded from player to player (only through the Grand Exchange).
+        // PROJECT48 SIGILS: sigils cannot be traded from player to player, nor on the Grand Exchange (owner 25-12).
         if (gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(unnoted.id) || !player.world.definitions
                 .get(ItemDef::class.java, unnoted.id)
                 .tradeable

@@ -554,6 +554,10 @@ object QuestTab {
         )
     }
 
+    /** The 667 gameframe's Stats tab icon (548:140): sprite and size. */
+    const val STATS_TAB_ICON = 1818
+    const val STATS_TAB_ICON_SIZE = 22
+
     private fun drawSummary(player: Player) {
         val p = Tab.DROPS.panel
         val world = player.world
@@ -575,8 +579,11 @@ object QuestTab {
                 else -> {
                     // OSRS create_thick: the icon and the value centred as one group under the title.
                     val x = SUM.iconX(box, N108Ui.p11(world, value))
-                    N108Ui.pos(player, p, icon, x, SUM.iconY(box))
-                    N108Ui.pos(player, p, SUM.id(box, SUM.K_VALUE), x + 22, SUM.valueY(box))
+                    // SPELER-20261225-13 (owner 25-12 "moet de 667 icoon zijn ipv osrs"): Total Level shows the Stats tab's own icon, 22 px.
+                    val big = box == SUM.TOTAL
+                    if (big) N108Ui.graphic(player, p, icon, STATS_TAB_ICON, STATS_TAB_ICON_SIZE)
+                    N108Ui.pos(player, p, icon, if (big) x - 2 else x, if (big) SUM.iconY(box) - 2 else SUM.iconY(box))
+                    N108Ui.pos(player, p, SUM.id(box, SUM.K_VALUE), if (big) x + 24 else x + 22, SUM.valueY(box))
                     N108Ui.text(player, p, SUM.id(box, SUM.K_VALUE), value)
                 }
             }

@@ -294,20 +294,6 @@ class SigilTests {
     }
 
     @Test
-    fun `the starting sigils are locked on the grand exchange below the 71-90 bracket - other sigils never`() {
-        val low = newPlayer()
-        every { low.combatLevel } returns 60
-        val high = newPlayer()
-        every { high.combatLevel } returns 71
-        Sigils.START_CHOICES.forEach {
-            assertTrue(SigilDrops.startSigilLockedOnExchange(low, it.unattunedId))
-            assertFalse(SigilDrops.startSigilLockedOnExchange(high, it.unattunedId))
-        }
-        assertFalse(SigilDrops.startSigilLockedOnExchange(low, Sigil.CONSISTENCY.unattunedId))
-        assertFalse(SigilDrops.startSigilLockedOnExchange(low, 995))
-    }
-
-    @Test
     fun `formidable fighter - a successful melee hit arms plus 10 for the next melee hit, other styles are untouched`() {
         // The mocked world rolls 0.0, so the 30% chance always arms the next hit.
         val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)

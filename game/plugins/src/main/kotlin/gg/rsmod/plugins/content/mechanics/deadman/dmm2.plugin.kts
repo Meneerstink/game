@@ -160,7 +160,11 @@ listOfNotNull(Dmm2Ids.npc(8391), Dmm2Ids.npc(8390)).distinct().forEach { id ->
         val npc = player.getInteractingNpc()
         player.queue { NigelDialogue.talk(this, npc) }
     }
-    on_npc_option(id, "Trade", lineOfSightDistance = 2) { Dmm2Interactions.openRewards(player, player.getInteractingNpc()) }
+    // SIGILS-GE-HUIS/09 (owner 25-12): Trade = the sigil store; the Reward Store has its own option (NpcOptionsTool 15316 15317 --op5=Rewards).
+    on_npc_option(id, "Trade", lineOfSightDistance = 2) { SigilStoreUi.open(player, player.getInteractingNpc()) }
+    if (world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, id).options.any { it.equals("Rewards", true) }) {
+        on_npc_option(id, "Rewards", lineOfSightDistance = 2) { Dmm2Interactions.openRewards(player, player.getInteractingNpc()) }
+    }
     // Transcript:Nigel 'Using blood money on Nigel' (all 3 / 2 / 1 / no items available), verbatim.
     Dmm2Ids.ItemId.BLOOD_MONEY.local?.let { money ->
         on_item_on_npc(item = money, npc = id) {

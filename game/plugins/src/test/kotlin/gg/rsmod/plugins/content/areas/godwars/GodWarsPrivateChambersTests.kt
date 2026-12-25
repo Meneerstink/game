@@ -25,9 +25,11 @@ class GodWarsPrivateChambersTests {
             player.inventory.add(Items.COINS_995, 150_001)
             GodWars.setKillCount(player, god, 42)
 
+            assertFalse(GodWarsPrivateChambers.died(player), god.name)
             GodWarsPrivateChambers.enter(player, chamber)
             val map = assertNotNull(world.instanceAllocator.getMap(player.tile), god.name)
             try {
+                assertTrue(GodWarsPrivateChambers.died(player), "a death in here respawns at the respawn point: ${god.name}")
                 assertEquals(god.chamberEntry, map.sourceTile(player.tile))
                 assertEquals(2, GodWars.getKillCount(player, god))
                 assertEquals(1, player.inventory.getItemCount(Items.COINS_995))

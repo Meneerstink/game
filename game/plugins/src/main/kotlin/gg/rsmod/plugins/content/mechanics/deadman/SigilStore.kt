@@ -20,16 +20,23 @@ object SigilStore {
 
     enum class Result { OK, NOT_FOR_SALE, OUT_OF_STOCK, NOT_ENOUGH_POINTS, NO_SPACE, NOT_REACHED }
 
-    /** The product order of dbrow 9575; our sigils that OSRS does not sell there follow after it. */
+    /**
+     * The first cards in the order of the owner's OSRS photo (25-12, StoreAll.png; its Automation does not exist here), then the
+     * product order of dbrow 9575; our sigils that OSRS does not sell there follow after it.
+     */
     private val OSRS_ORDER = listOf(
-        Sigil.DEFT_STRIKES, Sigil.REMOTE_STORAGE, Sigil.RESISTANCE, Sigil.SPECIALISED_STRIKES, Sigil.THE_ALCHEMANIAC,
-        Sigil.ENHANCED_HARVEST, Sigil.CONSISTENCY, Sigil.THE_INFERNAL_CHEF, Sigil.ONSLAUGHT, Sigil.DECEPTION, Sigil.FAITH, Sigil.HOARDING,
-        Sigil.THE_LIGHTBEARER, Sigil.LITHENESS, Sigil.THE_METICULOUS_MAGE, Sigil.THE_RIGOROUS_RANGER, Sigil.NATURE, Sigil.AGILE_FORTUNE,
-        Sigil.BARROWS, Sigil.FINALITY, Sigil.THE_FORMIDABLE_FIGHTER, Sigil.FORTIFICATION, Sigil.THE_HUNTER, Sigil.THE_MENACING_MAGE,
-        Sigil.THE_PORCUPINE, Sigil.RESTORATION, Sigil.THE_RUTHLESS_RANGER, Sigil.SLAUGHTER, Sigil.THE_TREASURE_HUNTER,
-        Sigil.THE_FOOD_MASTER, Sigil.THE_POTION_MASTER, Sigil.THE_WELL_FED, Sigil.REVOKED_LIMITATION, Sigil.WOODCRAFT, Sigil.DEVOTION,
-        Sigil.METICULOUSNESS, Sigil.PIOUS_PROTECTION, Sigil.TITANIUM, Sigil.THE_ADROIT, Sigil.ARCANE_SWIFTNESS,
-        Sigil.THE_AUGMENTED_THRALL, Sigil.THE_GUNSLINGER, Sigil.THE_SWASHBUCKLER, Sigil.AGGRESSION, Sigil.RAMPAGE,
+        Sigil.RESISTANCE, Sigil.DEFT_STRIKES, Sigil.CONSISTENCY, Sigil.ONSLAUGHT,
+        Sigil.THE_FOOD_MASTER, Sigil.THE_WELL_FED, Sigil.THE_POTION_MASTER, Sigil.THE_INFERNAL_CHEF,
+        Sigil.NATURE, Sigil.FAITH, Sigil.ENHANCED_HARVEST, Sigil.THE_RIGOROUS_RANGER,
+        Sigil.THE_METICULOUS_MAGE, Sigil.THE_LIGHTBEARER, Sigil.SPECIALISED_STRIKES, Sigil.AGILE_FORTUNE,
+        Sigil.HOARDING, Sigil.DECEPTION, Sigil.THE_HUNTER,
+        Sigil.REMOTE_STORAGE, Sigil.THE_ALCHEMANIAC, Sigil.LITHENESS, Sigil.BARROWS,
+        Sigil.FINALITY, Sigil.THE_FORMIDABLE_FIGHTER, Sigil.FORTIFICATION, Sigil.THE_MENACING_MAGE,
+        Sigil.THE_PORCUPINE, Sigil.RESTORATION, Sigil.THE_RUTHLESS_RANGER, Sigil.SLAUGHTER,
+        Sigil.THE_TREASURE_HUNTER, Sigil.REVOKED_LIMITATION, Sigil.WOODCRAFT, Sigil.DEVOTION,
+        Sigil.METICULOUSNESS, Sigil.PIOUS_PROTECTION, Sigil.TITANIUM, Sigil.THE_ADROIT,
+        Sigil.ARCANE_SWIFTNESS, Sigil.THE_AUGMENTED_THRALL, Sigil.THE_GUNSLINGER, Sigil.THE_SWASHBUCKLER,
+        Sigil.AGGRESSION, Sigil.RAMPAGE,
     )
 
     /** Only sigils that still work ([Sigil.enabled]); the retired ones are never sold. */

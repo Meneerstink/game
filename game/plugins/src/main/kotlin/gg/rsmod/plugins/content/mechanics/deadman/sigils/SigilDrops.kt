@@ -115,21 +115,6 @@ object SigilDrops {
         player.attr[STARTER_SIGIL_AT] = now
     }
 
-    /**
-     * "The three starting sigils cannot be traded on the Grand Exchange until players can access the 71-90 bracket world" (OSRS Wiki
-     * Deadman: Armageddon, Sigils): a player below the 71-90 bracket can neither sell nor buy the three starting sigils there.
-     */
-    fun startSigilLockedOnExchange(
-        player: Player,
-        itemId: Int,
-    ): Boolean {
-        val sigil = Sigil.ofUnattuned(itemId) ?: return false
-        if (sigil !in Sigils.START_CHOICES) return false
-        return gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of(player).ordinal < gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B71_90.ordinal
-    }
-
-    const val START_SIGIL_EXCHANGE_MESSAGE = "The starting sigils cannot be traded on the Grand Exchange until you reach the 71-90 combat bracket."
-
     /** Owner 23-11 S18: clue drop probability x1.5, capped at certainty by the caller. */
     fun clueFactor(player: Player): Double = if (Sigils.effective(player, Sigil.THE_TREASURE_HUNTER)) 1.5 else 1.0
 }
