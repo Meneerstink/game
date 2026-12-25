@@ -167,11 +167,13 @@ object PhotoCrowd {
         ),
     )
 
-    /** 22 names that read like a real DMM crowd (never an existing account: PhotoStudio adds a number when a name is taken). */
+    /** Names the way players pick them (never an existing account: PhotoStudio adds a number when a name is taken). */
     val NAMES = listOf(
-        "Ashen Vale", "Mire Rowan", "Rook Ember", "Vera Flint", "Iris Gale", "Kestrel Oak", "Sable Wren", "Grim Talon", "Lune Barrow",
-        "Odd Fennick", "Brisk Harrow", "Quill Mercy", "Tarn Wilde", "Dusk Pallor", "Hollow Pike", "Cinder Moss", "Riven Ash",
-        "Wick Thane", "Nettle Crow", "Ember Lisk", "Ferro Glade", "Tansy Rook",
+        "Ashen Vale", "Mire Rowan", "Rook Ember", "Vera Flint", "Kestrel Oak", "Grim Talon", "Lune Barrow", "Quill Mercy", "Hollow Pike", "Riven Ash",
+        "Wick Thane", "Tansy Rook", "Spec Bot", "Rng Carried", "Dry Again", "One More Kc", "No Teles", "Ge Goblin", "Lvl 3 Lenny", "Sir Whiffs",
+        "Tank Tess", "Brew Sipper", "Sharkbait", "Lobster Bob", "Freeze Kid", "Tb Denied", "Off Prayer", "Max Eventual", "Afk Annie", "Tick Eater",
+        "Bank Stander", "Ditch Hopper", "Loot Gremlin", "Old School Ed", "Yew Wife", "Coal Train", "Big Hitz", "Zero Dmg", "Low Hp Larry", "Runs Off",
+        "Mum Says Hi", "Nightshift", "Dino Nuggs", "Cabbage Lord", "Wet Socks",
     )
 
     fun tier(key: String?): Tier? = Tier.values().firstOrNull { it.key == key }

@@ -1507,6 +1507,7 @@ object PhotoStudio {
         val fits = if (dress) minOf(pick, positions.size) else pick
         if (fits < pick) player.message("Only $fits more photo bot(s) fit here with 2 empty tiles between them: go to a more open place for the rest.")
         val used = player.world.players.entries.filterNotNull().map { it.username.lowercase() }.toMutableSet()
+        val names = names.shuffled()
         repeat(fits) { offset ->
             val index = scene.actors.size
             if (scene.remaining <= 0) return made

@@ -51,7 +51,7 @@ class PhotoStudioTests {
     @Test
     fun `FOTOSTUDIO-DMM-DRUKTE every tier has cheap mid and high gear and 22 names`() {
         assertEquals(22, PhotoStudio.MAX_ACTORS)
-        assertEquals(PhotoStudio.MAX_ACTORS, PhotoCrowd.NAMES.distinct().size)
+        assertTrue(PhotoCrowd.NAMES.distinct().size >= PhotoStudio.MAX_ACTORS && PhotoCrowd.NAMES.all { PhotoStudio.cleanName(it) == it })
         PhotoCrowd.Tier.values().forEach { tier ->
             PhotoCrowd.Budget.values().forEach { budget -> assertTrue(PhotoCrowd.KITS.getValue(tier).getValue(budget).isNotEmpty(), "$tier $budget") }
         }
