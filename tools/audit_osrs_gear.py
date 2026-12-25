@@ -36,10 +36,11 @@ HISTORICAL_EFFECTS = (
     ("Ancient godsword", "Ancient godsword"),
     ("Vesta", "Vesta's longsword"),
     ("Zamorak godsword", "Zamorak godsword"),
-    ("Blowpipe", "Toxic blowpipe", "Drygore blowpipe"),
+    ("Toxic blowpipe", "Toxic blowpipe"),
     ("Serpentine helm", "Serpentine helm", "Tanzanite helm", "Magma helm"),
 )
 SKIPPED = ("ivandis flail", "rod of ivandis", "purging staff", "ava's alerter")
+OWNER_CHOICES = ("thunder khopesh", "dogsword")
 SET_PREFIXES = (
     "Ahrim", "Dharok", "Guthan", "Karil", "Torag", "Verac", "Blood moon", "Blue moon",
     "Justiciar", "Inquisitor", "Crystal", "Masori", "Torva", "Virtus", "Ancestral",
@@ -57,8 +58,10 @@ def family(name):
         if any(normalized == normalize(prefix) or normalized.startswith(normalize(prefix) + " (")
                or (label == "Eclipse" and normalized.startswith("eclipse moon ")) for prefix in prefixes):
             return label, "see earlier family evidence"
-    if normalized in SKIPPED:
+    if normalized.split(" (", 1)[0] in SKIPPED:
         return name, "owner exclusion"
+    if normalized.split(" (", 1)[0] in OWNER_CHOICES:
+        return name, "owner PvP balance"
     for label in SET_PREFIXES:
         if normalized.startswith((normalize(label) + "'s ", normalize(label) + " ")):
             return label, "open"
@@ -98,10 +101,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("C:/RSPS"))
     parser.add_argument("--items", type=Path, default=Path("data/cfg/items.yml"))
+    parser.add_argument("--prior-inventory", type=Path, help="Older conformance gear-inventory.tsv with sourced identities")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     donors = args.root / "import-source/donors/github-1712"
-    dps = json.loads((donors / "weirdgloop_osrs-dps-calc/cdn/json/equipment.json").read_text(encoding="utf-8"))
+    dps_dir = donors / "weirdgloop_osrs-dps-calc/cdn/json"
+    dps = json.loads((dps_dir / "equipment.json").read_text(encoding="utf-8"))
+    aliases = json.loads((dps_dir / "equipment_aliases.json").read_text(encoding="utf-8"))
+    canonical = {int(alias): base for alias, base in aliases.items()}
     reboxed = json.loads((donors / "0xNeffarion_osrsreboxed-db/docs/items-complete.json").read_text(encoding="utf-8"))
     by_id = {entry["id"]: entry for entry in dps}
     by_name = defaultdict(list)
@@ -118,13 +125,19 @@ def main():
     # GEAR-TRACE-COMPLEET/10 uses OSRS dragon bolts, including their 122 strength.
     # The same-id model maps to dragonstone bolts, the original revision's item.
     mapped[9341] = (21905, "GEAR-TRACE-COMPLEET/10")
+    prior = defaultdict(dict)
+    if args.prior_inventory:
+        with args.prior_inventory.open(encoding="utf-8-sig", newline="") as file:
+            for row in csv.DictReader(file, delimiter="\t"):
+                if row["identity"] == "SOURCED" and row["osrs_id"]:
+                    prior[int(row["local_id"])][(normalize(row["name"]), row["slot_id"])] = int(row["osrs_id"])
     items = yaml.load(args.items.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     counts = Counter()
     families = defaultdict(Counter)
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / "items.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
-        writer.writerow(("local_id", "name", "family", "slot", "osrs_id", "identity", "candidates",
+        writer.writerow(("local_id", "name", "family", "slot", "osrs_id", "identity", "candidates", "dps_id",
                          "stats_slot_speed_handedness", "requirements_osrsreboxed", "effect_evidence",
                          "prior_bonus_speed_review"))
         for item in items:
@@ -136,9 +149,13 @@ def main():
             osrs_id, identity = mapped.get(item_id, (None, "unresolved"))
             if osrs_id is None and item_id in candidates:
                 osrs_id, identity = item_id, "same id and name"
+            if osrs_id is None:
+                prior_id = prior[item_id].get((normalize(name), str(equipment["equip_slot"])))
+                if prior_id is not None:
+                    osrs_id, identity = prior_id, "previous sourced inventory"
             if osrs_id is None and candidates:
                 identity = "name candidates"
-            reference = by_id.get(osrs_id)
+            reference = by_id.get(osrs_id) or by_id.get(canonical.get(osrs_id))
             label, effects = family(name)
             stats = "source missing"
             reqs = stats
@@ -151,12 +168,13 @@ def main():
             families[label]["reqs match" if reqs == "match" else "reqs open"] += 1
             families[label][effects] += 1
             writer.writerow((item_id, name, label, equipment["equip_slot"], osrs_id, identity,
-                             ",".join(map(str, candidates)), stats, reqs, effects,
+                             ",".join(map(str, candidates)), reference["id"] if reference else "",
+                             stats, reqs, effects,
                              "2026-12-25" if 26026 <= item_id <= 26410 else ""))
     with (args.output / "families.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
         columns = ("items", "stats match", "stats open", "reqs match", "reqs open",
-                   "see earlier family evidence", "owner exclusion", "open")
+                   "see earlier family evidence", "owner exclusion", "owner PvP balance", "open")
         writer.writerow(("family", *columns))
         for label, results in sorted(families.items(), key=lambda row: normalize(row[0])):
             writer.writerow((label, *(results[column] for column in columns)))
