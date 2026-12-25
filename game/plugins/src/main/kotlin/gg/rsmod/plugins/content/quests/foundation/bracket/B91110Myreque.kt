@@ -410,10 +410,13 @@ object DarknessOfHallowvale : ShortQuest(
                         chatNpc("Bring me Sarius's book first.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.HAEMALCHEMY)
-                        chatNpc("Excellent. Take this sealed", "message to King Roald in Varrock.", facialExpression = FacialExpression.HAPPY)
-                        FoundationRewards.grant(player, Items.SEALED_MESSAGE, 1)
-                        true
+                        val given = FoundationRewards.handOver(this, Items.HAEMALCHEMY to 1) {
+                            chatNpc("Excellent. Take this sealed", "message to King Roald in Varrock.", facialExpression = FacialExpression.HAPPY)
+                        }
+                        if (given) {
+                            FoundationRewards.grant(player, Items.SEALED_MESSAGE, 1)
+                        }
+                        given
                     }
                 },
             ),
@@ -428,9 +431,9 @@ object DarknessOfHallowvale : ShortQuest(
                         chatNpc("You have no message for me.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.SEALED_MESSAGE)
-                        chatNpc("A message from the Myreque!", "Varrock will not forget this.", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, Items.SEALED_MESSAGE to 1) {
+                            chatNpc("A message from the Myreque!", "Varrock will not forget this.", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

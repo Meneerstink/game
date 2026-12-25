@@ -147,10 +147,9 @@ object FairyTaleII : ShortQuest(
                         chatNpc("I need both a Gorak claw and a star flower.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.GORAK_CLAWS)
-                        player.inventory.remove(Items.STAR_FLOWER)
-                        chatNpc("Splendid! The cure is brewed.", "Take it to the queen.", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, Items.GORAK_CLAWS to 1, Items.STAR_FLOWER to 1) {
+                            chatNpc("Splendid! The cure is brewed.", "Take it to the queen.", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

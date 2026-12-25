@@ -250,18 +250,18 @@ object DesertTreasure : ShortQuest(
                         if (FoundationRewards.waitingInBank(player, DIAMONDS)) chatNpc(FoundationRewards.IN_BANK_LINE.replace("It's", "They are").replace("it out", "them out").replace("got it", "got them"), facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        DIAMONDS.forEach { player.inventory.remove(it) }
-                        chatNpc(
-                            "Blood, ice, smoke and shadow... the seals break.",
-                            "Zaros remembers those who serve him, mortal.",
-                            facialExpression = FacialExpression.CALM_TALK,
-                        )
-                        chatNpc(
-                            "Take the magicks of the ancients as your reward.",
-                            "Tell the digger his tomb is empty now.",
-                            facialExpression = FacialExpression.SECRETLY_TALKING,
-                        )
-                        true
+                        FoundationRewards.handOver(this, *DIAMONDS.map { it to 1 }.toTypedArray()) {
+                            chatNpc(
+                                "Blood, ice, smoke and shadow... the seals break.",
+                                "Zaros remembers those who serve him, mortal.",
+                                facialExpression = FacialExpression.CALM_TALK,
+                            )
+                            chatNpc(
+                                "Take the magicks of the ancients as your reward.",
+                                "Tell the digger his tomb is empty now.",
+                                facialExpression = FacialExpression.SECRETLY_TALKING,
+                            )
+                        }
                     }
                 },
             ),
@@ -1640,6 +1640,20 @@ object FoundationQuests {
         search.gives.forEach { (item, amount) -> FoundationRewards.grant(player, item, amount) }
         completeStep(player, quest, stage)
         player.queue { offerNextStep(this, quest, afterKill = false) }
+        return true
+    }
+
+    /**
+     * Audit 25-12: a quest item of the previous search step that is nowhere in the player's possession is found again at the place of
+     * that step. Zadimus's corpse (Shilo Village) had no way back, so losing it ended the quest for good.
+     */
+    fun findAgain(player: Player, quest: ShortQuest, stage: Int): Boolean {
+        val search = quest.steps.getOrNull(stage - 2)?.search ?: return false
+        if (player.tile.height != search.tile.height || !player.tile.isWithinRadius(search.tile, search.radius)) return false
+        val lost = search.gives.filter { (item, _) -> !gg.rsmod.plugins.content.mechanics.ownership.Possessions.owns(player, setOf(item)) }
+        if (lost.isEmpty() || player.inventory.freeSlotCount < lost.size) return false
+        player.message(search.text)
+        lost.forEach { (item, amount) -> FoundationRewards.grant(player, item, amount) }
         return true
     }
 

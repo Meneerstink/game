@@ -93,9 +93,9 @@ object ShiloVillage : ShortQuest(
                         chatNpc("Bring me the wampum belt from Mosol Rei.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.WAMPUM_BELT)
-                        chatNpc("The belt! The spirit is Rashiliyia. Search", "the temple of Shilo for Zadimus's corpse.", facialExpression = FacialExpression.WORRIED)
-                        true
+                        FoundationRewards.handOver(this, Items.WAMPUM_BELT to 1) {
+                            chatNpc("The belt! The spirit is Rashiliyia. Search", "the temple of Shilo for Zadimus's corpse.", facialExpression = FacialExpression.WORRIED)
+                        }
                     }
                 },
             ),
@@ -119,10 +119,13 @@ object ShiloVillage : ShortQuest(
                         chatNpc("Bring me Zadimus's corpse.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.ZADIMUS_CORPSE)
-                        chatNpc("Good. Take this bone key: it opens the tomb of", "Rashiliyia. Beware the undead one, Nazastarool!", facialExpression = FacialExpression.WORRIED)
-                        FoundationRewards.grant(player, Items.BONE_KEY, 1)
-                        true
+                        val given = FoundationRewards.handOver(this, Items.ZADIMUS_CORPSE to 1) {
+                            chatNpc("Good. Take this bone key: it opens the tomb of", "Rashiliyia. Beware the undead one, Nazastarool!", facialExpression = FacialExpression.WORRIED)
+                        }
+                        if (given) {
+                            FoundationRewards.grant(player, Items.BONE_KEY, 1)
+                        }
+                        given
                     }
                 },
             ),
@@ -161,6 +164,12 @@ object ShiloVillage : ShortQuest(
                     ),
             ),
         )
+
+    /** Audit 25-12: without the corpse Trufitus cannot go on; the helper points back to the temple, where it is found again ([findsAgain]). */
+    override fun helperStep(player: Player, stage: Int): QuestStep? =
+        if (stage == 3 && !player.inventory.contains(Items.ZADIMUS_CORPSE)) steps[1] else super.helperStep(player, stage)
+
+    override val findsAgain: Boolean get() = true
 }
 
 private val YANNI_POST = Tile(2835, 2985, 0)

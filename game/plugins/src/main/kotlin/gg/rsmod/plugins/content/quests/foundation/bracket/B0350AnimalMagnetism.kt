@@ -132,12 +132,13 @@ object AnimalMagnetism : ShortQuest(
             }),
         QuestStep(Npcs.AVA, listOf("Give Ava the finished container."), listOf("Ava made a device to recover my ammunition."), "Draynor Manor", AVA_POST,
             talk = {
-                if (!player.inventory.remove(Items.A_CONTAINER).hasSucceeded()) {
+                if (!player.inventory.contains(Items.A_CONTAINER)) {
                     chatNpc("I'll need the finished container to put your device together.")
                     false
                 } else {
-                    chatNpc("It all fits! Take this with you and it'll pick up some of the ammunition you fire.")
-                    true
+                    FoundationRewards.handOver(this, Items.A_CONTAINER to 1) {
+                        chatNpc("It all fits! Take this with you and it'll pick up some of the ammunition you fire.")
+                    }
                 }
             }),
     )

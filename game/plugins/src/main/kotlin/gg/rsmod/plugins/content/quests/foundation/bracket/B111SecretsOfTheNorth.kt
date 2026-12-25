@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.CombatScript
@@ -128,14 +129,14 @@ object SecretsOfTheNorth : ShortQuest(
                         chatPlayer("I don't have $BRIBE coins on me.", facialExpression = FacialExpression.SAD)
                         false
                     } else {
-                        player.inventory.remove(Items.COINS_995, BRIBE)
-                        chatNpc(
-                            "She left in a hurry, just now. Follow",
-                            "her tracks round the arena: she keeps",
-                            "a rowboat south of the Tower of Life.",
-                            facialExpression = FacialExpression.HAPPY,
-                        )
-                        true
+                        FoundationRewards.handOver(this, Items.COINS_995 to BRIBE) {
+                            chatNpc(
+                                "She left in a hurry, just now. Follow",
+                                "her tracks round the arena: she keeps",
+                                "a rowboat south of the Tower of Life.",
+                                facialExpression = FacialExpression.HAPPY,
+                            )
+                        }
                     }
                 },
             ),

@@ -52,6 +52,25 @@ class QuestReward(
  * second call (a second click, a reconnect mid-dialogue, a replayed packet) can never pay twice.
  */
 object FoundationRewards {
+    /**
+     * Audit 25-12: a quest step that takes [items] says its lines first and takes the items after them. They were taken before the
+     * conversation, so walking away (or being hit) half-way cost the player the items without the step being done. Returns whether all
+     * [items] were taken; nothing is taken when one of them is gone by then.
+     */
+    suspend fun handOver(
+        task: gg.rsmod.game.model.queue.QueueTask,
+        vararg items: Pair<Int, Int>,
+        say: suspend gg.rsmod.game.model.queue.QueueTask.() -> Unit,
+    ): Boolean {
+        val inventory = (task.ctx as Player).inventory
+        fun carried() = items.all { (item, amount) -> inventory.getItemCount(item) >= amount }
+        if (!carried()) return false
+        say(task)
+        if (!carried()) return false
+        items.forEach { (item, amount) -> inventory.remove(item, amount) }
+        return true
+    }
+
     val PENDING_LAMPS = AttributeKey<String>(persistenceKey = "foundation_pending_lamps")
 
     private val rewardedKeys = mutableMapOf<Int, AttributeKey<Boolean>>()
