@@ -405,11 +405,14 @@ object OsrsDecalLiftTool {
         n: DoubleArray,
     ): Boolean {
         // Project onto the plane's dominant axes and test the barycentric signs.
+        // One axis is dropped, also when two are equally large (|nx| == |nz| used to give y twice: every point counted as inside).
         val ax = abs(n[0]); val ay = abs(n[1]); val az = abs(n[2])
-        fun u(i: Int) = if (ax >= ay && ax >= az) y[i].toDouble() else x[i].toDouble()
-        fun w(i: Int) = if (az >= ax && az >= ay) y[i].toDouble() else z[i].toDouble()
-        val pu = if (ax >= ay && ax >= az) py else px
-        val pw = if (az >= ax && az >= ay) py else pz
+        val dropX = ax >= ay && ax >= az
+        val dropZ = !dropX && az >= ay
+        fun u(i: Int) = if (dropX) y[i].toDouble() else x[i].toDouble()
+        fun w(i: Int) = if (dropZ) y[i].toDouble() else z[i].toDouble()
+        val pu = if (dropX) py else px
+        val pw = if (dropZ) py else pz
         fun cross(u1: Double, w1: Double, u2: Double, w2: Double, u3: Double, w3: Double) = (u2 - u1) * (w3 - w1) - (w2 - w1) * (u3 - u1)
         val d1 = cross(pu, pw, u(a), w(a), u(b), w(b))
         val d2 = cross(pu, pw, u(b), w(b), u(c), w(c))
