@@ -23,7 +23,6 @@ import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.combat.canEngageCombat
 import gg.rsmod.plugins.content.combat.createProjectile
-import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.CombatFormula
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
@@ -382,12 +381,13 @@ object BarrowsPets {
         val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
         val lands = defiled || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
         val damage = if (lands) roll(pet, brother) else 0
-        pet.dealHit(
+        FamiliarCombat.dealLedgerHit(
+            familiar = pet,
             target = target,
-            minHit = if (damage > 0) damage - 0.1 else 0.1,
-            maxHit = if (damage > 0) damage.toDouble() else 1.0,
+            ledgerMaxHit = damage * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT,
             landHit = damage > 0,
             delay = delay,
+            minHitpoints = if (damage > 0) damage - 0.1 else 0.1,
             onHit = { hit ->
                 if (live(owner, pet) && owner.isOnline) {
                     val dealt = hit.hit.hitmarks.sumOf { it.damage }.coerceAtMost(target.getMaximumLifepoints())

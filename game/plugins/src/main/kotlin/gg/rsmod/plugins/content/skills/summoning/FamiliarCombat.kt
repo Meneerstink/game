@@ -141,7 +141,10 @@ object FamiliarCombat {
 
     fun ledgerToHitpoints(ledgerMaxHit: Double): Double = ledgerMaxHit / LEDGER_UNITS_PER_HITPOINT
 
-    /** The single familiar damage boundary: takes a ledger (x10) max hit and deals 1:1 damage. */
+    /**
+     * The single familiar damage boundary: takes a ledger (x10) max hit and deals 1:1 damage. [minHitpoints] (already real hitpoints) is
+     * only raised by a fighter that rolled its own damage first ([BarrowsPets]).
+     */
     fun dealLedgerHit(
         familiar: Npc,
         target: Pawn,
@@ -149,6 +152,7 @@ object FamiliarCombat {
         landHit: Boolean,
         delay: Int,
         hitType: HitType,
+        minHitpoints: Double = 0.1,
         onHit: (PawnHit) -> Unit = {},
     ): PawnHit {
         val maxHit = ledgerToHitpoints(ledgerMaxHit)
@@ -166,7 +170,7 @@ object FamiliarCombat {
             } else {
                 onHit
             }
-        return familiar.dealHit(target, 0.1, if (lands) maxHit else 1.0, lands, delay, withDefendSound, hitType)
+        return familiar.dealHit(target, minHitpoints, if (lands) maxHit else 1.0, lands, delay, withDefendSound, hitType)
     }
 
     fun commandAttack(player: Player, target: Pawn, silent: Boolean = false): Boolean {
