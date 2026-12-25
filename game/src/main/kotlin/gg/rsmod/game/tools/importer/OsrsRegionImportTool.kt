@@ -309,13 +309,15 @@ object OsrsRegionImportTool {
             // N522 bundle 4b: Spindel's Web Chasm (Near Reality WebChasm 1610-1651 x 11524-11571 plane 2 -> square 6580) and its surface
             // entrance 47078 WILD_VENENATIS_SINGLES_ENTRANCE01 (Near Reality 3183,3744).
             // N523 step 1 (owner: 'eerst alleen de GEBIEDEN importeren (kaart + ingang, rondlopen)'): Theatre of Blood - Ver Sinhaza 14642 (empty in
-            // the 667 map) and the six room squares (12611/13123 have an empty 667 entry, the rest are absent). The Meiyerditch strip of 14386 later.
-            "tob-area" to Batch(listOf(14642, 12613, 13125, 13122, 13123, 12612, 12611), emptyList(), "Theatre of Blood area (Ver Sinhaza + rooms)",
-                replaceSquares = setOf(13123, 12611)),
+            // the 667 map) and five room squares (12611 has an empty 667 entry, the rest are absent). The Meiyerditch strip of 14386 later. NOT 13123: that is the
+            // south part of the Pollnivneach Slayer Dungeon in our 667 map, put back with Rev667SquareRestoreTool (POLLNIVNEACH-TOB-VAK-2312);
+            // the room of 13123 (Sotetseg) needs another free square when the raid itself is built.
+            "tob-area" to Batch(listOf(14642, 12613, 13125, 13122, 12612, 12611), emptyList(), "Theatre of Blood area (Ver Sinhaza + rooms)",
+                replaceSquares = setOf(12611)),
             // N523: the room floors (Bloat, Xarpus, Verzik) carry OSRS tile flag 0x8, which the rev-667 client reads as "do not draw" (as in
             // the Escape Caves, bundle 4a) - rewrite only the tile files without it.
-            "tob-area-tiles" to Batch(listOf(14642, 12613, 13125, 13122, 13123, 12612, 12611), emptyList(), "Theatre of Blood tiles without flag 0x8",
-                replaceSquares = setOf(14642, 12613, 13125, 13122, 13123, 12612, 12611), clearTileFlags = 0x8, tilesOnly = true),
+            "tob-area-tiles" to Batch(listOf(14642, 12613, 13125, 13122, 12612, 12611), emptyList(), "Theatre of Blood tiles without flag 0x8",
+                replaceSquares = setOf(14642, 12613, 13125, 13122, 12612, 12611), clearTileFlags = 0x8, tilesOnly = true),
             "web-chasm" to Batch(listOf(6580), listOf(47078), "Web Chasm (Spindel)"),
             // CoX (owner 2026-11-15 14:3x 'chambers of xeric volledig zoals toa'; dossier COX.txt): entrance Mount Quidamortem 4919 (ingang
             // 1245,3557) + the fairy ring BLS route 5174 (ring 1295,3493) + 4918/5175 between them - all four absent from our 667 map, in place.
