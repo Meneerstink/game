@@ -185,4 +185,57 @@ class PhotoStudioTests {
         assertFalse(PhotoStudio.fights(gg.rsmod.plugins.content.skills.summoning.SummoningPouchData.PACK_YAK.npc))
         assertFalse(PhotoStudio.fights(1))
     }
+
+    @Test
+    fun `FOTO-SCENES-2512 a skilling bot only works at the real thing`() {
+        val willow = gg.rsmod.plugins.content.skills.woodcutting.TreeType.WILLOW.objectIds.first()
+        val rock = gg.rsmod.plugins.content.skills.mining.RockType.objects.first()
+        fun at(skill: PhotoSkills.Skill, id: Int, name: String, vararg options: String?) = PhotoSkills.animationsFor(skill, id, name, options.toList())
+        assertTrue(at(PhotoSkills.Skill.WOODCUTTING, willow, "Willow", "Chop down", null).isNotEmpty())
+        assertTrue(at(PhotoSkills.Skill.WOODCUTTING, 1, "Tree stump", "Chop down").isEmpty())
+        assertTrue(at(PhotoSkills.Skill.MINING, rock, "Rocks", "Mine", "Prospect").isNotEmpty())
+        assertTrue(at(PhotoSkills.Skill.MINING, 1, "Rocks", "Mine").isEmpty(), "no empty rocks")
+        assertEquals(listOf(gg.rsmod.plugins.api.cfg.Anims.COOK_FIRE), at(PhotoSkills.Skill.COOKING, 2732, "Fire"))
+        assertEquals(listOf(gg.rsmod.plugins.api.cfg.Anims.COOK_RANGE), at(PhotoSkills.Skill.COOKING, 114, "Range", "Cook-at"))
+        assertEquals(listOf(gg.rsmod.plugins.api.cfg.Anims.SMITH_ANVIL), at(PhotoSkills.Skill.SMITHING, 2783, "Anvil", "Smith"))
+        assertTrue(at(PhotoSkills.Skill.SMELTING, 2783, "Anvil", "Smith").isEmpty())
+        PhotoSkills.Skill.values().filter { !it.needsSpot }.forEach { assertTrue(PhotoSkills.loose(it).isNotEmpty(), it.key) }
+        PhotoSkills.Skill.values().forEach { assertSame(it, PhotoSkills.skill(it.key)) }
+        assertNull(PhotoSkills.skill("off"))
+    }
+
+    @Test
+    fun `FOTO-SCENES-2512 workers spread over the spots with empty tiles between them and never stand in the water`() {
+        val origin = gg.rsmod.game.model.Tile(3200, 3200, 0)
+        // Land south of z 3205, three fishing spots in the water along the edge.
+        val open = (-13..13).flatMap { x -> (-13..4).map { z -> origin.transform(x, z, 0) } }.toSet()
+        val spots = listOf(-6, 0, 6).map { PhotoSkills.Spot(origin.transform(it, 5, 0), 1, 1, listOf(621)) }
+        val taken = mutableListOf(origin)
+        val busy = mutableMapOf<gg.rsmod.game.model.Tile, Int>()
+        repeat(3) {
+            val place = PhotoSkills.place(spots, open, taken, busy, origin, PhotoStudio.SPACING)!!
+            assertTrue(place.stand in open)
+            assertEquals(1, place.stand.getDistance(place.spot.tile))
+            assertTrue(taken.none { other -> other.isWithinRadius(place.stand, PhotoStudio.SPACING - 1) })
+            taken += place.stand
+            busy.merge(place.spot.tile, 1, Int::plus)
+        }
+        assertEquals(3, busy.size, "one worker per spot first")
+        assertNull(PhotoSkills.place(spots, open, taken, busy, origin, PhotoStudio.SPACING), "every side is taken")
+        // A tree of two by two tiles has eight sides.
+        assertEquals(8, PhotoSkills.Spot(origin, 2, 2, listOf(867)).sides().distinct().size)
+    }
+
+    @Test
+    fun `FOTO-SCENES-2512 every ready-made scene can start`() {
+        assertEquals(PhotoScenes.ALL.size, PhotoScenes.ALL.map { it.key }.distinct().size)
+        PhotoScenes.ALL.forEach { scene ->
+            assertTrue(scene.bots in 1..PhotoStudio.MAX_ACTORS, scene.key)
+            assertTrue(scene.tier == "mix" || PhotoCrowd.tier(scene.tier) != null, scene.key)
+            if (scene.action == PhotoScenes.Action.SKILL) assertTrue(scene.skill != null, scene.key)
+            if (scene.action == PhotoScenes.Action.EMOTE) assertTrue(PhotoStudio.emoteOf(scene.emote) != null, scene.key)
+            assertSame(scene, PhotoScenes.scene(scene.key))
+        }
+        assertNull(PhotoScenes.scene("nope"))
+    }
 }
