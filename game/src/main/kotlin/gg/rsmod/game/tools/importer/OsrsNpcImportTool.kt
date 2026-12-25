@@ -65,6 +65,9 @@ object OsrsNpcImportTool {
             // This batch only plans imports unless Claude explicitly runs --apply through CacheTransaction.
             // Grace in the Rogues' Den, who sells the graceful outfit for marks of grace (rooftop agility).
             "grace" to listOf(5919),
+            // Tempoross (gameval NpcID TEMPOROSS_*): the fire, fishing spots and spirit pools, the boss's four forms, ammunition crates, storm
+            // clouds, the crew and the people of the Ruins of Unkah.
+            "tempoross" to listOf(8643, 10563, 10565) + (10568..10581) + (10583..10588) + listOf(10593, 10595, 10596, 10597) + (10599..10602) + (10604..10618),
             "mage-arena" to listOf(1605, 1606, 1607, 1608, 1609, 5977, 7513, 7514, 7515, 7858, 7859, 7860),
             // OSRS Wiki "Ferox Enclave" personalities, ids from each npc's infobox.
             "ferox" to

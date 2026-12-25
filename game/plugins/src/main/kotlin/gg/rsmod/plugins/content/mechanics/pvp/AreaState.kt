@@ -304,6 +304,14 @@ object AreaState {
      * the PvP gate and the danger warning share. */
     fun isDangerous(tile: Tile): Boolean = !GuardedZones.contains(tile)
 
+    /**
+     * Games that decide themselves who may fight whom, before every Deadman rule: Fist of Guthix pairs its own two players, the Deadman
+     * finale has two teams or everybody against everybody; nobody else touches their players. Null = none of these games.
+     */
+    private fun activityRule(attacker: gg.rsmod.game.model.entity.Player, target: gg.rsmod.game.model.entity.Player): Boolean? =
+        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.fightRule(attacker, target)
+            ?: gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.fightRule(attacker, target)
+
     /** Owner-specified message when a player tries to attack inside a guarded (safe) zone. */
     const val SAFE_ZONE_ATTACK_MESSAGE = "The guards might get annoyed at you if you did that here."
 
@@ -314,7 +322,7 @@ object AreaState {
         // R14.23: covers targeting in BOTH directions - a protected player can neither attack
         // nor be attacked. The only way out is BeginnerProtection.forfeit (R14.25's explicit
         // consent flow in combat.plugin.kts), which runs before this is next evaluated.
-        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.fightRule(attacker, target) ?: (!BeginnerProtection.isProtected(attacker) && canFightIgnoringOwnProtection(attacker, target))
+        activityRule(attacker, target) ?: (!BeginnerProtection.isProtected(attacker) && canFightIgnoringOwnProtection(attacker, target))
 
     /**
      * [canPlayersFight] as if [attacker] had no beginner protection (the target's still counts). N23 (VRAGEN 19 = A, owner
@@ -324,8 +332,7 @@ object AreaState {
         attacker: gg.rsmod.game.model.entity.Player,
         target: gg.rsmod.game.model.entity.Player,
     ): Boolean {
-        // Fist of Guthix pairs its own two players; nobody touches a player who is waiting or playing there.
-        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.fightRule(attacker, target)?.let { return it }
+        activityRule(attacker, target)?.let { return it }
         if (BeginnerProtection.isProtected(target)) {
             return false
         }
@@ -357,7 +364,7 @@ object AreaState {
         dead: gg.rsmod.game.model.entity.Player,
         target: gg.rsmod.game.model.entity.Player,
     ): Boolean {
-        gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.fightRule(dead, target)?.let { return it }
+        activityRule(dead, target)?.let { return it }
         if (BeginnerProtection.isProtected(dead) || BeginnerProtection.isProtected(target)) return false
         val home = dead.world.gameContext.home
         return (isPvpAllowed(dead.zoneTile(), home) && isPvpAllowed(target.zoneTile(), home) && isWithinCombatLevelRange(dead, target)) ||

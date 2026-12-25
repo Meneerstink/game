@@ -152,6 +152,9 @@ object OsrsItemImportTool {
             "graceful" to listOf(11849, 11850, 11852, 11854, 11856, 11858, 11860, 12641).map { Spec(it) },
             // Champions' Challenge (DONOR-2312-667-EN-SYSTEMEN): Champion's cape 21439 and Champion's lamp 22320 (OSRS Wiki; untradeable).
             "champions" to listOf(21439, 22320).map { Spec(it) },
+            // Tempoross (OSRS Wiki "Reward pool"): harpoonfish 25564-25566 (never leave the cove), the reward casket, Tome of water (empty and
+            // full), Soaked page, Tackle box, Fish barrel (closed and open), Spirit flakes, Big harpoonfish and the Dragon harpoon.
+            "tempoross" to listOf(25564, 25565, 25566, 25590, 25576, 25574, 25578, 25580, 25582, 25584, 25588, 25559, 21028).map { Spec(it) },
             // OSRS-ONTBREKEND-2012/03+04+05 (owner 20-12): Eye of Ayak 31113 + uncharged 31115, Holy sanguinesti staff 25731 + uncharged
             // 25733 (punt 3); Dinh's blazing bulwark 28682, Ghommal's avernic defender 5 27550 / 6 27552, Green/Blue/Red/Black d'hide shield
             // 22275-22284 (punt 4); Justiciar faceguard/chestguard/legguards 22326-22328, Xerician hat/top/robe 13385-13389 (punt 5).

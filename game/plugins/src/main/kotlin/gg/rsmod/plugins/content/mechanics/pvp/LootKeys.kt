@@ -202,7 +202,9 @@ object LootKeys {
      * loot key for every kill - there is no enchantment to buy any more. Skully can still switch the
      * keys off ([ENABLED] false) or send food to the floor; [UNLOCKED] is kept only for old saves.
      */
-    fun receivesKeys(player: Player): Boolean = player.attr[ENABLED] != false
+    fun receivesKeys(player: Player): Boolean = player.attr[ENABLED] != false &&
+        // Deadman finale: "Loot keys will be disabled during the finale" (OSRS news, Deadman: Apocalypse).
+        !gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.isPlaying(player)
 
     // ---- value ----
 

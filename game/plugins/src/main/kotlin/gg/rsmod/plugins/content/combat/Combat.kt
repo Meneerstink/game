@@ -675,13 +675,19 @@ object Combat {
 
             if (pvp) {
                 pawn as Player
+                gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.attackRefusal(pawn, target)?.let {
+                    pawn.message(it)
+                    return false
+                }
 
                 // Deadman PvP guards plan: the flat combat-level range (AreaState.MAX_COMBAT_LEVEL_DIFFERENCE, owner +/-14) now
                 // lives in the shared AreaState.canPlayersFight gate (every attack entrypoint
                 // inherits it), checked here first only so this specific, more helpful message
                 // fires instead of the generic "can't attack players here" one when the range is
                 // the actual reason. Superseded the old per-tile Wilderness-level-scaled formula.
-                if (!PracticePvp.areMatched(pawn, target) && !gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(pawn, target)) {
+                if (!PracticePvp.areMatched(pawn, target) && !gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(pawn, target) &&
+                    !gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.areOpponents(pawn, target)
+                ) {
                     // Deadman (owner 2026-09-17): inside a guarded city the guards' message wins over
                     // every other reason - the zone is what forbids the attack there.
                     val home = pawn.world.gameContext.home

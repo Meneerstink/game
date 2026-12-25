@@ -317,6 +317,8 @@ object OsrsFxImportTool {
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): ADAMANT_DRAGON_POISONBALL 1486 / _POISONBANG 1487, RUNE_DRAGON_ELECTOVORTEX 1488.
             // Already here under the same id (OsrsFxProbeTool 24-12): 27 54 85 753 754; 165/166 are the rev-667 earth wave.
             "bosses-4-fx" to listOf(1486, 1487, 1488),
+            // Tempoross (gameval SpotanimID TEMPOROSS_*): harpoonfish shots 525 / 528 / 1837 and their impact, fire, torrent, splash, tethers.
+            "tempoross-fx" to listOf(525, 528) + (1837..1846),
             "punt01-fx" to listOf(1284, 1369, 1450, 3336, 3337, 3941),
         )
 
@@ -336,6 +338,11 @@ object OsrsFxImportTool {
             "bosses-3-seq" to listOf(7210, 7212),
             // Rune and adamant dragons: the one loc animation of the Lithkren Vault (square 6223) that was not imported yet.
             "bosses-4-seq" to listOf(7899),
+            // Deadman finale: the flag on Daimon's Crater (loc 25205); the gladiators around the final square (locs 50753-50758).
+            "finale-seq" to listOf(6656, 10872),
+            // Tempoross (names: RuneLite gameval AnimationID): scenery of the cove, tether 8868-8870, cannons firing 8871/8872 and disabled
+            // 8883/8884, the storm clouds 8875-8881, the boss FSB_* 8895-8908, HUMAN_KNOCKDOWN_LOOP 7211.
+            "tempoross-seq" to listOf(7928, 7211) + (8868..8872) + (8875..8884) + listOf(8895, 8896, 8897) + (8899..8906) + 8908,
             "bosses-1-seq" to listOf(1261, 1363, 8867, 13160, 13536, 13537, 13538, 13561, 2599, 4515, 4517, 7068),
             // OSRS-ONTBREKEND-2012/03 Eye of Ayak: AnimationID HUMAN_EYE_OF_AYAK_SPECIAL 12394, HUMAN_EYE_OF_AYAK_NORMAL 12397.
             "ayak-fx" to listOf(12394, 12397),
