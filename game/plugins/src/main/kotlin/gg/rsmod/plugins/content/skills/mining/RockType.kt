@@ -61,6 +61,9 @@ enum class RockType(
                 Objs.ROCKS_10949,
                 Objs.ROCKS_14904,
                 Objs.ROCKS_14905,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20449,
+                Objs.ORE_VEIN_20450,
             ),
     ),
     COPPER(
@@ -104,6 +107,11 @@ enum class RockType(
                 Objs.ROCKS_37645,
                 Objs.ROCKS_37646,
                 Objs.ROCKS_37647,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20408,
+                Objs.ORE_VEIN_20446,
+                Objs.ORE_VEIN_20447,
+                Objs.ORE_VEIN_20448,
             ),
     ),
     TIN(
@@ -149,6 +157,11 @@ enum class RockType(
                 Objs.ROCKS_37642,
                 Objs.ROCKS_37643,
                 Objs.ROCKS_37644,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN,
+                Objs.ORE_VEIN_20443,
+                Objs.ORE_VEIN_20444,
+                Objs.ORE_VEIN_20445,
             ),
     ),
     BLURITE(
@@ -218,6 +231,10 @@ enum class RockType(
                 Objs.ROCKS_29223,
                 Objs.ROCKS_32451,
                 Objs.ROCKS_32452,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20422,
+                Objs.ORE_VEIN_20423,
+                Objs.ORE_VEIN_20425,
             ),
     ),
     SILVER(
@@ -307,6 +324,11 @@ enum class RockType(
                 Objs.ROCKS_31169,
                 Objs.ROCKS_32449,
                 Objs.ROCKS_32450,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20410,
+                Objs.ORE_VEIN_20411,
+                Objs.ORE_VEIN_20412,
+                Objs.ORE_VEIN_20413,
             ),
     ),
     GOLD(
@@ -418,6 +440,11 @@ enum class RockType(
                 Objs.ROCKS_25370,
                 Objs.ROCKS_29236,
                 Objs.ROCKS_31170,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20418,
+                Objs.ORE_VEIN_20419,
+                Objs.ORE_VEIN_20420,
+                Objs.ORE_VEIN_20421,
             ),
     ),
     // OSRS Wiki "Lovakite rocks" (65, 60 xp, 35 seconds) + OpenRune Mining.kt mining_lovakiterock (chance 2 / 50, 59 ticks). The rocks
@@ -467,6 +494,11 @@ enum class RockType(
                 Objs.ROCKS_29235,
                 Objs.ROCKS_31173,
                 Objs.ROCKS_31174,
+                // Abandoned Mine veins (Haunted Mine), ores by the Wiki tiles
+                Objs.ORE_VEIN_20414,
+                Objs.ORE_VEIN_20415,
+                Objs.ORE_VEIN_20416,
+                Objs.ORE_VEIN_20417,
             ),
     ),
     CONCENTRATED_COAL(

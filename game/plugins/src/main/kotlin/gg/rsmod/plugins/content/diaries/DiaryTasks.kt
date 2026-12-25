@@ -115,7 +115,7 @@ object DiaryTasks {
     val DRAGONTOOTH = Area("Dragontooth Isle", Box(3780, 3530, 3840, 3580))
     val MOS_LE_HARMLESS = Area("Mos Le'Harmless", Box(3640, 2930, 3860, 3060))
     val SALVE_BRIDGE = Area("Salve bridge", Box(3500, 3420, 3540, 3445))
-    val ABANDONED_MINE = Area("Abandoned Mine", Box(2770, 4480, 2830, 4600), Box(3400, 9600, 3460, 9660))
+    val ABANDONED_MINE = Area("Abandoned Mine", Box(2690, 4415, 2830, 4610), Box(3400, 9600, 3460, 9660))
     val BURGH_DE_ROTT = Area("Burgh de Rott", Box(3470, 3180, 3560, 3250))
     val MORTTON = Area("Mort'ton", Box(3470, 3260, 3520, 3310))
 
@@ -710,7 +710,7 @@ object DiaryTasks {
         t(MO, Tier.EASY, 9, "Bury some bones at the Ectofuntus.", Trigger.Xp(Skills.PRAYER, ECTOFUNTUS), osrs = "Offer some bonemeal at the Ectofuntus.")
         t(MO, Tier.EASY, 10, "Kill a werewolf in its human form using the Wolfbane Dagger.", Kill(canifisCitizens, cond = { equipped(it, "wolfbane") }))
         t(MO, Tier.EASY, 11, "Restore your prayer points at the nature altar.", PrayUp(NATURE_GROTTO))
-        t(MO, Tier.MEDIUM, 1, "Kill a Ghast in Mort Myre Swamp.", Kill(s("Ghast"), MORT_MYRE), osrs = "Catch a swamp lizard.")
+        t(MO, Tier.MEDIUM, 1, "Catch a swamp lizard.", Ev("hunt:swamp lizard"), "Hunter 29")
         t(MO, Tier.MEDIUM, 2, "Complete a lap of the Werewolf Agility Course.", Ev("lap:werewolf"), "Agility 60",
             osrs = "Complete a lap of the Canifis agility course.")
         t(MO, Tier.MEDIUM, 3, "Obtain some Bark from a Hollow tree.", Gain(s("Bark"), MORYTANIA, skill = sk.WOODCUTTING), "Woodcutting 45")
@@ -750,7 +750,7 @@ object DiaryTasks {
 
         // --------------------------------------------------------------------------------------------------------- DESERT (D5, 27-11)
         val DE = Diary.DESERT
-        t(DE, Tier.EASY, 1, "Kill a Bandit in the Bandit Camp.", Kill(s("Bandit"), BANDIT_CAMP), osrs = "Catch a Golden Warbler.")
+        t(DE, Tier.EASY, 1, "Catch a Golden Warbler.", Ev("hunt:golden warbler"), "Hunter 5")
         t(DE, Tier.EASY, 2, "Mine 5 clay in the north-eastern desert.", Gain(s("Clay"), NE_DESERT, count = 5, skill = sk.MINING))
         t(DE, Tier.EASY, 3, "Enter the Kalphite Hive.", Enter(KALPHITE_HIVE))
         t(DE, Tier.EASY, 4, "Enter the Desert with a set of Desert robes equipped.",
@@ -761,11 +761,11 @@ object DiaryTasks {
             osrs = "Collect 5 Potato Cactus from the Kalphite Hive.")
         t(DE, Tier.EASY, 8, "Sell some artefacts to Simon Templeton.", Ev("templeton:sell"))
         t(DE, Tier.EASY, 9, "Open the Sarcophagus in the first room of Pyramid Plunder.", Ev("plunder:sarcophagus:1"), "Thieving 21")
-        t(DE, Tier.EASY, 10, "Browse Shantay's shop at the Shantay Pass.", Ev("shop:shantay pass shop"), osrs = "Cut a desert cactus open to fill a waterskin.")
+        t(DE, Tier.EASY, 10, "Cut a desert cactus open to fill a waterskin.", Ev("cactus:water"))
         t(DE, Tier.EASY, 11, "Travel from the Shantay Pass to Pollnivneach by Magic Carpet.", Tele(POLLNIVNEACH, from = SHANTAY_PASS))
         t(DE, Tier.MEDIUM, 1, "Climb to the summit of the Agility Pyramid.", Gain(s("Pyramid top")), "Agility 30")
         t(DE, Tier.MEDIUM, 2, "Slay a desert lizard.", Kill(s("Desert lizard", "Lizard")), "Slayer 22")
-        t(DE, Tier.MEDIUM, 3, "Kill a Crocodile in the desert.", Kill(s("Crocodile"), DESERT), osrs = "Catch an Orange Salamander.")
+        t(DE, Tier.MEDIUM, 3, "Catch an Orange Salamander.", Ev("hunt:orange salamander"), "Hunter 47")
         t(DE, Tier.MEDIUM, 4, "Pickpocket a Bandit in the desert.", Ev("pickpocket:bandit", DESERT), "Thieving 53", osrs = "Steal a feather from the Desert Phoenix.")
         t(DE, Tier.MEDIUM, 5, "Travel to Uzer via Magic Carpet.", Tele(UZER))
         t(DE, Tier.MEDIUM, 6, "Visit the Bedabin Camp.", Enter(BEDABIN), osrs = "Travel to the Desert via Eagle.")
@@ -796,7 +796,7 @@ object DiaryTasks {
 
         // ------------------------------------------------------------------------------------------------------- FREMENNIK (D5, 27-11)
         val FR = Diary.FREMENNIK
-        t(FR, Tier.EASY, 1, "Catch a fish in Rellekka.", Trigger.Xp(Skills.FISHING, RELLEKKA), osrs = "Catch a Cerulean twitch.")
+        t(FR, Tier.EASY, 1, "Catch a Cerulean twitch.", Ev("hunt:cerulean twitch"), "Hunter 11")
         t(FR, Tier.EASY, 2, "Change your boots at Yrsa's Shoe Store.", Ev("shop:yrsa's accoutrements", RELLEKKA))
         t(FR, Tier.EASY, 3, "Kill 5 Rock crabs.", Steps(List(5) { Kill(s("Rock crab"), FREM_PROVINCE) }))
         t(FR, Tier.EASY, 4, "Craft a tiara from scratch in Rellekka.", Steps(listOf(Gain(s("Silver ore"), RELLEKKA, skill = sk.MINING),
@@ -814,20 +814,18 @@ object DiaryTasks {
         t(FR, Tier.MEDIUM, 3, "Mine some coal in Rellekka.", Gain(s("Coal"), RELLEKKA, skill = sk.MINING), "Mining 30")
         t(FR, Tier.MEDIUM, 4, "Steal from the Rellekka Fish stalls.", Trigger.Xp(Skills.THIEVING, RELLEKKA), "Thieving 42")
         t(FR, Tier.MEDIUM, 5, "Travel to Miscellania by Fairy ring.", Tele(MISCELLANIA_RING))
-        t(FR, Tier.MEDIUM, 6, "Kill a Rock lobster on Waterbirth Island.", Kill(s("Rock lobster"), WATERBIRTH_DUNGEON), osrs = "Catch a Snowy knight.")
+        t(FR, Tier.MEDIUM, 6, "Catch a Snowy knight.", Ev("hunt:snowy knight"), "Hunter 35")
         t(FR, Tier.MEDIUM, 7, "Kill a Wallasalki on Waterbirth Island.", Kill(s("Wallasalki"), WATERBIRTH_DUNGEON),
             osrs = "Pick up your Pet Rock from your POH Menagerie.")
         t(FR, Tier.MEDIUM, 8, "Visit the Lighthouse.", Enter(LIGHTHOUSE), osrs = "Visit the Lighthouse from Waterbirth island.")
         t(FR, Tier.MEDIUM, 9, "Kill a Mountain troll in Trollheim.", Kill(s("Mountain troll"), TROLLHEIM), osrs = "Mine some gold at the Arzinian mine.")
         t(FR, Tier.HARD, 1, "Teleport to Trollheim.", Tele(TROLLHEIM_TELE), "Magic 61")
-        t(FR, Tier.HARD, 2, "Kill an Ice troll on the Fremennik Isles.", Kill(s("Ice troll runt", "Ice troll male", "Ice troll female", "Ice troll grunt"), FREM_ISLES),
-            osrs = "Catch a Sabre-toothed Kyatt.")
+        t(FR, Tier.HARD, 2, "Catch a Sabre-toothed Kyatt.", Ev("hunt:sabre-toothed kyatt"), "Hunter 55")
         t(FR, Tier.HARD, 3, "Mix a super defence potion in the Fremennik Province.",
             Gain(s("Super defence(3)", "Super defence (3)"), FREM_PROVINCE, skill = sk.HERBLORE), "Herblore 66")
         t(FR, Tier.HARD, 4, "Steal from the Keldagrim Gem Stall.", Gain(s("Uncut sapphire", "Uncut emerald", "Uncut ruby", "Uncut diamond"), KELDAGRIM, skill = sk.THIEVING),
             "Thieving 75")
-        t(FR, Tier.HARD, 5, "Kill a Kurask in the Fremennik Slayer Dungeon.", Kill(s("Kurask"), FREM_SLAYER), "Slayer 70",
-            osrs = "Craft a Neitiznot shield on Neitiznot.")
+        t(FR, Tier.HARD, 5, "Craft a Neitiznot shield on Neitiznot.", Ev("craft:neitiznot shield"), "Woodcutting 56")
         t(FR, Tier.HARD, 6, "Mine 5 Adamantite ores on Jatizso.", Gain(s("Adamantite ore"), JATIZSO, count = 5, skill = sk.MINING), "Mining 70")
         t(FR, Tier.HARD, 7, "Kill a Spiritual ranger in the God Wars Dungeon.", Kill(s("Spiritual ranger"), GWD), "Slayer 63",
             osrs = "Obtain 100% support from your kingdom subjects.")

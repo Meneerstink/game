@@ -131,11 +131,19 @@ class DiarySmallPerksTests {
     @Test
     fun `hunting, crevice, gem rock, sewer and stairs tasks are the OSRS tasks again`() {
         fun task(diary: Diary, tier: Diaries.Tier, n: Int) = Diaries.tasks(diary, tier)[n - 1]
-        for (skill in listOf(Skills.HUNTER, Skills.AGILITY)) levels.setBaseLevel(skill, 99)
+        for (skill in listOf(Skills.HUNTER, Skills.AGILITY, Skills.WOODCUTTING)) levels.setBaseLevel(skill, 99)
         mapOf(
             task(Diary.WESTERN, Diaries.Tier.MEDIUM, 3) to "hunt:${gg.rsmod.plugins.content.skills.hunter.Pitfall.Beast.LARUPIA.label}",
             task(Diary.WESTERN, Diaries.Tier.HARD, 4) to "hunt:falconry:${gg.rsmod.plugins.content.skills.hunter.Falconry.Catch.DASHING.name.lowercase()}",
             task(Diary.ARDOUGNE, Diaries.Tier.HARD, 6) to "hunt:red salamander",
+            task(Diary.DESERT, Diaries.Tier.EASY, 1) to "hunt:golden warbler",
+            task(Diary.DESERT, Diaries.Tier.EASY, 10) to "cactus:water",
+            task(Diary.DESERT, Diaries.Tier.MEDIUM, 3) to "hunt:orange salamander",
+            task(Diary.FREMENNIK, Diaries.Tier.EASY, 1) to "hunt:cerulean twitch",
+            task(Diary.FREMENNIK, Diaries.Tier.MEDIUM, 6) to "hunt:snowy knight",
+            task(Diary.FREMENNIK, Diaries.Tier.HARD, 2) to "hunt:${gg.rsmod.plugins.content.skills.hunter.Pitfall.Beast.KYATT.label}",
+            task(Diary.FREMENNIK, Diaries.Tier.HARD, 5) to "craft:neitiznot shield",
+            task(Diary.MORYTANIA, Diaries.Tier.MEDIUM, 1) to "hunt:swamp lizard",
             task(Diary.FALADOR, Diaries.Tier.MEDIUM, 11) to "shortcut:dwarven mine crevice",
             task(Diary.KARAMJA, Diaries.Tier.MEDIUM, 14) to "hunt:${gg.rsmod.plugins.content.skills.hunter.Pitfall.Beast.GRAAHK.label}",
         ).forEach { (task, event) ->
