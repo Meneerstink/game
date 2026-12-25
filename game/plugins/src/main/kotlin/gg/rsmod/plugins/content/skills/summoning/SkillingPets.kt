@@ -75,6 +75,7 @@ object SkillingPets {
             RockType.GRANITE to 741_600, RockType.LIMESTONE to 741_600, RockType.GEM to 211_886,
             // ADAPTED: the RS2 concentrated deposits yield coal / gold, so they take the coal / gold rocks' chance.
             RockType.CONCENTRATED_COAL to 290_640, RockType.CONCENTRATED_GOLD to 296_640,
+            RockType.LOVAKITE to 245_562,
         )
 
     // ---- Beaver (Woodcutting): "Beaver#Drop rates", rolled "when successfully chopping a tree and receiving a log". Ivy gives no log.
@@ -83,7 +84,7 @@ object SkillingPets {
             TreeType.TREE to 317_647, TreeType.ACHEY to 317_647, TreeType.OAK to 361_146, TreeType.WILLOW to 289_286,
             TreeType.TEAK to 264_336, TreeType.MAPLE to 221_918, TreeType.HOLLOW to 214_367, TreeType.MAHOGANY to 220_623,
             TreeType.ARCTIC_PINE to 145_758,
-            TreeType.YEW to 145_013, TreeType.MAGIC to 72_321,
+            TreeType.YEW to 145_013, TreeType.MAGIC to 72_321, TreeType.JUNIPER to 360_000, TreeType.REDWOOD to 72_321,
         )
 
     // ---- Heron (Fishing): "Heron#Drop rate".
@@ -101,6 +102,7 @@ object SkillingPets {
             Fish.CRAYFISH to 870_330, Fish.SLIMY_EEL to 257_770, Fish.LAVA_EEL to 257_770,
             // Wiki Heron: dark crab 149,434; bare-handed = the same fish.
             Fish.DARK_CRAB to 149_434, Fish.BAREHAND_TUNA to 257_770, Fish.BAREHAND_SWORDFISH to 257_770, Fish.BAREHAND_SHARK to 82_243,
+            Fish.ANGLERFISH to 78_649, Fish.SACRED_EEL to 99_000,
         )
 
     // ---- Rocky (Thieving): "Rocky#Drop rates".
