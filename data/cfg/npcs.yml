@@ -18177,13 +18177,13 @@
 - id: 15480
   examine: "This creature has been dragged back from the grave."
 - id: 15487
-  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+  examine: "From a race created during the darker days of Kourend."
 - id: 15488
-  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+  examine: "From a race created during the darker days of Kourend."
 - id: 15489
-  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+  examine: "From a race created during the darker days of Kourend."
 - id: 15490
-  examine: "'''Normal:''' From a race created during the darker days of Kourend.<br/>'''Battlefront:''' Scaly."
+  examine: "From a race created during the darker days of Kourend."
 - id: 15491
   examine: "A larger and far more brutal lizardman that wields a vicious dark blade."
 - id: 15492
@@ -18207,13 +18207,13 @@
 - id: 15526
   examine: "Something's lurking beneath the water."
 - id: 15529
-  examine: "<span style=\"user-select:none;\">'''&bull;'''</span> A higher order of abyssal demon.<br/><span style=\"user-select:none;\">'''&bull;'''</span> It's disoriented... for now."
+  examine: "A higher order of abyssal demon."
 - id: 15541
-  examine: "'\"`UNIQ--nowiki-00000070-QINU`\"'\n*Provides vital gases to support a Sire in stasis.\n*Noxious gases are being exchanged.\n*It appears to be dying.\n*The vent is silent."
+  examine: "Provides vital gases to support a Sire in stasis."
 - id: 15551
   examine: "The Guardian of Dusk, he's alive!"
 - id: 15552
-  examine: "<span style=\"user-select:none;\">'''&bull;'''</span>The Guardian of Dawn, she's alive!<br/><span style=\"user-select:none;\">'''&bull;'''</span>The crack of Dawn. (''upon death'')"
+  examine: "The Guardian of Dawn, she's alive!"
 - id: 15566
   examine: "One of Glough's demonic creations."
 - id: 15567
@@ -18531,7 +18531,7 @@
 - id: 15741
   examine: "He jumps out and attacks people."
 - id: 15742
-  examine: "A practicer<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> of dark arts."
+  examine: "A practicer of dark arts."
 - id: 15743
   examine: "A shifty-looking character."
 - id: 15744
@@ -18549,11 +18549,11 @@
 - id: 15750
   examine: "One of Gielinor's many citizens."
 - id: 15751
-  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> man."
+  examine: "A traveling man."
 - id: 15752
-  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> man."
+  examine: "A traveling man."
 - id: 15753
-  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> man."
+  examine: "A traveling man."
 - id: 15754
   examine: "A travelling woman."
 - id: 15755
@@ -18561,11 +18561,11 @@
 - id: 15756
   examine: "A travelling woman."
 - id: 15757
-  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> father and son."
+  examine: "A traveling father and son."
 - id: 15758
   examine: "He looks like he's a long way from home."
 - id: 15759
-  examine: "A traveling<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"Jagex and the wiki use British English, where &quot;travelling&quot; is the appropriate spelling.\">sic</span>&#93;</sup> adventurer."
+  examine: "A traveling adventurer."
 - id: 15760
   examine: "Oversees the acquisition of essence."
 - id: 15761
@@ -18607,9 +18607,9 @@
 - id: 15779
   examine: "The Jagex bat."
 - id: 15780
-  examine: "A practicer<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> of dark arts."
+  examine: "A practicer of dark arts."
 - id: 15781
-  examine: "A practicer<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> of dark arts."
+  examine: "A practicer of dark arts."
 - id: 15782
   examine: "A researcher from the Wizards' Tower."
 - id: 15783
@@ -18715,7 +18715,7 @@
 - id: 15833
   examine: "An entrepreneur to admire."
 - id: 15838
-  examine: "Library Staff<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup>"
+  examine: "Library Staff"
 - id: 15839
   examine: "She works on the railroad."
 - id: 15840
@@ -18809,9 +18809,9 @@
 - id: 15884
   examine: "Taking the fight into enemy territory."
 - id: 15885
-  examine: "A shayzien<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> soldier who has mastered the spear."
+  examine: "A shayzien soldier who has mastered the spear."
 - id: 15886
-  examine: "A shayzien<sup class=\"noprint\">&#91;<span class=\"fact-text\" title=\"The preceding quoted material has been reproduced verbatim from the quoted original and is not a transcription error.\">sic</span>&#93;</sup> soldier who has mastered the sword."
+  examine: "A shayzien soldier who has mastered the sword."
 - id: 15887
   examine: "Deals with emergencies."
 - id: 15888
