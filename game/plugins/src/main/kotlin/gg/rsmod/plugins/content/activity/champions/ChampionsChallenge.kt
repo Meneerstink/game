@@ -136,6 +136,8 @@ object ChampionsChallenge {
     private const val FIRST_BANNER_VARBIT = 6750
     private const val VICTORY_JINGLE = 85
     private const val REWARD_INTERFACE = 63
+    private const val HITPOINTS_XP_VARP = 620
+    private const val SLAYER_XP_VARP = 621
     private const val HINT_SLOT = 3
     private const val REFUSAL_DELAY = 8
 
@@ -311,8 +313,9 @@ object ChampionsChallenge {
         val name = if (champion == Champion.LEON) "Leon d'Cour" else "the ${champion.title}"
         player.setComponentText(REWARD_INTERFACE, 3, "Well done, you defeated $name!")
         player.setComponentItem(interfaceId = REWARD_INTERFACE, component = 4, item = champion.scroll, amountOrZoom = 260)
-        player.setComponentText(REWARD_INTERFACE, 7, "${champion.xp} Slayer Xp")
-        player.setComponentText(REWARD_INTERFACE, 8, "${champion.xp} Hitpoint Xp")
+        // Script 1617 of the window writes both xp lines from these two varps.
+        player.setVarp(HITPOINTS_XP_VARP, champion.xp)
+        player.setVarp(SLAYER_XP_VARP, champion.xp)
         player.openInterface(interfaceId = REWARD_INTERFACE, dest = gg.rsmod.plugins.api.InterfaceDestination.MAIN_SCREEN)
     }
 

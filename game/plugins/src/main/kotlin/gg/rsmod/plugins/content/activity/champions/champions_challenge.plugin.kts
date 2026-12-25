@@ -20,7 +20,7 @@ ChampionCombatScript.ids.forEach { id -> on_npc_combat(npc = id) { npc.queue { C
 Champion.values().forEach { champion -> on_npc_death(champion.npc) { ChampionsChallenge.victory(npc) } }
 
 on_world_init {
-    world.spawn(DynamicObject(ChampionsRewards.CHEST, ObjectType.INTERACTABLE.value, 0, ChampionsRewards.CHEST_TILE))
+    world.spawn(DynamicObject(ChampionsRewards.CHEST, ObjectType.INTERACTABLE.value, ChampionsRewards.CHEST_ROTATION, ChampionsRewards.CHEST_TILE))
 }
 
 // ---- the way down and back ----
@@ -86,6 +86,17 @@ on_obj_option(10553, "Open") {
 }
 
 // ---- Larxus ----
+
+// Void-634 spawn (3187,9766); 2009scape and the OSRS Wiki have 3187,9758 in the OSRS map, 8 tiles further south.
+spawn_npc(npc = ChampionsChallenge.LARXUS, x = 3187, z = 9766, walkRadius = 0, direction = Direction.EAST)
+
+// The Champions of Champions, seated around the arena (Void-634): they only watch.
+spawn_npc(npc = Npcs.MYSTERY_FIGURE, x = 3168, z = 9773, walkRadius = 0, direction = Direction.SOUTH)
+spawn_npc(npc = Npcs.MYSTERY_FIGURE_3052, x = 3175, z = 9760, walkRadius = 0, direction = Direction.NORTH)
+spawn_npc(npc = Npcs.MYSTERY_FIGURE_3053, x = 3175, z = 9771, walkRadius = 0, direction = Direction.SOUTH)
+spawn_npc(npc = Npcs.MYSTERY_FIGURE_3054, x = 3160, z = 9760, walkRadius = 0, direction = Direction.NORTH)
+spawn_npc(npc = Npcs.MYSTERY_FIGURE_3055, x = 3160, z = 9771, walkRadius = 0, direction = Direction.SOUTH)
+spawn_npc(npc = Npcs.MYSTERY_FIGURE_3056, x = 3168, z = 9758, walkRadius = 0, direction = Direction.NORTH)
 
 suspend fun QueueTask.accept(champion: Champion) {
     val intro =

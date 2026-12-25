@@ -17,8 +17,9 @@ object ChampionsRewards {
     const val LAMP = 26398
     const val CHEST = 73121
     const val CHEST_OPEN = 73122
-    /** In front of the north wall; on 3168,9784 it stands behind the wall and nobody can reach it. */
-    val CHEST_TILE = Tile(3168, 9783)
+    /** OSRS map (cache 2686): loc 31945 on 3168,9776 with rotation 2, 8 tiles further south than here. The loc may only be opened from its front. */
+    val CHEST_TILE = Tile(3168, 9784)
+    const val CHEST_ROTATION = 2
 
     const val PAGE = "champions_challenge"
 

@@ -75,11 +75,15 @@ listOf(EvilTree.LEPRECHAUN, EvilTree.LEPRECHAUN_PANIC).forEach { npc ->
     }
 }
 
-// ::eviltree [type] [place] starts the event at once; ::eviltree grow turns the standing sapling evil.
+// ::eviltree [type] [place] starts the event at once; ::eviltree grow turns the standing sapling evil, ::eviltree fell brings the grown tree down.
 on_command("eviltree", Privilege.ADMIN_POWER) {
     val args = player.getCommandArgs()
     if (args.firstOrNull() == "grow") {
         EvilTree.mature(world)
+        return@on_command
+    }
+    if (args.firstOrNull() == "fell") {
+        EvilTree.damage(world, EvilTree.health)
         return@on_command
     }
     val type = args.getOrNull(0)?.let { a -> EvilTreeType.values().firstOrNull { it.name.equals(a, true) } } ?: EvilTreeType.NORMAL
