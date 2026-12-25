@@ -368,6 +368,7 @@ object Pets {
         npc.respawnOverride = false
         BarrowsPets.onSpawn(player, npc)
         player.world.spawn(npc)
+        BarrowsPets.onOut(player, npc)
         npc.facePawn(player)
         player.attr[PET_ATTR] = WeakReference(npc)
         player.attr[PET_ITEM_ATTR] = variant.item
@@ -379,7 +380,10 @@ object Pets {
     private fun clear(player: Player) {
         // N423: an upgraded pet's Store window goes with the pet (as a familiar's does on dismiss).
         FamiliarInventory.close(player)
-        current(player)?.let { player.world.remove(it) }
+        current(player)?.let {
+            BarrowsPets.onStow(player, it)
+            player.world.remove(it)
+        }
         player.attr.remove(PET_ATTR)
         player.attr.remove(PET_ITEM_ATTR)
         Familiar.updateHud(player)

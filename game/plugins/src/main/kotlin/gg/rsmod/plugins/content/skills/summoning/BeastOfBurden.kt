@@ -348,6 +348,11 @@ object BeastOfBurden {
             player.message("Your $who can't carry that item.")
             return 0
         }
+        // FOLLOWERS-OVERAL-2512: the stone and the free supplies of Fist of Guthix never leave the arena in a pack.
+        if (item.id in gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.MATCH_ITEMS) {
+            player.message("Your $who can't carry that item.")
+            return 0
+        }
         // Audit X-01: loot keys are PvP risk by design; they may never be parked in a familiar.
         if (gg.rsmod.plugins.content.mechanics.pvp.LootKeys.isKey(item.id)) {
             player.message("Your $who can't carry that item.")

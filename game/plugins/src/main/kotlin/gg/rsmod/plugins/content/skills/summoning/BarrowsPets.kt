@@ -198,6 +198,37 @@ object BarrowsPets {
         if (canFight(npc.id)) npc.attr[DAMAGE_CREDIT_ATTR] = WeakReference(player)
     }
 
+    /** Hitpoints and cycle a brother had when he was put away, by pet name. */
+    private val WOUNDS = AttributeKey<Map<String, Pair<Int, Int>>>()
+
+    /** What [hitpoints] have become after [cycles] in the backpack: full after [REST_CYCLES], the same rest a defeated pet needs. */
+    fun rested(
+        hitpoints: Int,
+        cycles: Int,
+        max: Int = HITPOINTS,
+    ): Int = (hitpoints + max * cycles.coerceIn(0, REST_CYCLES) / REST_CYCLES).coerceIn(1, max)
+
+    /** Put away: picking a wounded pet up and dropping it again is no free healing. */
+    fun onStow(
+        player: Player,
+        npc: Npc,
+    ) {
+        val brother = fighter(npc.id) ?: return
+        if (npc.isDead()) return
+        player.attr[WOUNDS] = player.attr[WOUNDS].orEmpty() + (brother.petName to (npc.getCurrentLifepoints() to player.world.currentCycle))
+    }
+
+    /** Out again, after the npc has its hitpoints: the wounds it still has. */
+    fun onOut(
+        player: Player,
+        npc: Npc,
+    ) {
+        val brother = fighter(npc.id) ?: return
+        val (hitpoints, cycle) = player.attr[WOUNDS]?.get(brother.petName) ?: return
+        player.attr[WOUNDS] = player.attr[WOUNDS].orEmpty() - brother.petName
+        npc.setCurrentLifepoints(rested(hitpoints, player.world.currentCycle - cycle, npc.getMaximumLifepoints()))
+    }
+
     // ---- fighting ---------------------------------------------------------------------------------------------------
 
     /** The one rule left that keeps a follower out of a fight: a duel both players agreed to without summoning. */

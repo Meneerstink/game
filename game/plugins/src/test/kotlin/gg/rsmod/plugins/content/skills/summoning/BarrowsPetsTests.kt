@@ -134,6 +134,30 @@ class BarrowsPetsTests {
     }
 
     @Test
+    fun `picking a wounded pet up and dropping it does not heal it, a minute's rest does`() {
+        assertEquals(10, BarrowsPets.rested(10, 0))
+        assertEquals(40, BarrowsPets.rested(10, BarrowsPets.REST_CYCLES / 2))
+        assertEquals(60, BarrowsPets.rested(10, BarrowsPets.REST_CYCLES))
+        assertEquals(60, BarrowsPets.rested(60, 5000))
+
+        val world = mockk<World>(relaxed = true)
+        var cycle = 1000
+        every { world.currentCycle } answers { cycle }
+        val owner = mockk<Player>(relaxed = true)
+        every { owner.world } returns world
+        every { owner.attr } returns AttributeMap()
+        val pet = npc(world)
+        every { pet.id } returns BarrowsPets.Brother.TORAG.variant!!.npc
+        every { pet.isDead() } returns false
+        every { pet.getCurrentLifepoints() } returns 10
+        every { pet.getMaximumLifepoints() } returns 60
+        BarrowsPets.onStow(owner, pet)
+        cycle += 5
+        BarrowsPets.onOut(owner, pet)
+        verify(exactly = 1) { pet.setCurrentLifepoints(13) }
+    }
+
+    @Test
     fun `he does not shout all day`() {
         val world = mockk<World>(relaxed = true)
         var cycle = 1000

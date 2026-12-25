@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.magic.SpellMetadata
 import gg.rsmod.plugins.content.magic.SpellType
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
+import gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
 
 /**
  * Fist of Guthix: two players, two rounds, one hunts and one is hunted. Rules: RuneScape Wiki "Fist of Guthix"; code after the donor
@@ -118,8 +119,12 @@ object FistOfGuthix {
         return def.noted || def.equipSlot < 0 || item.id in STONES
     }
 
+    /** What a follower carries follows the same rule as the backpack: followers may come along (owner 2026-12-25), smuggling may not. */
     fun forbiddenItem(player: Player): Item? =
-        (player.inventory.rawItems.asSequence() + player.equipment.rawItems.asSequence()).filterNotNull().firstOrNull { it.id !in MATCH_ITEMS && isForbidden(player, it) }
+        (
+            player.inventory.rawItems.asSequence() + player.equipment.rawItems.asSequence() +
+                BeastOfBurden.activeContainer(player)?.rawItems?.asSequence().orEmpty()
+        ).filterNotNull().firstOrNull { it.id !in MATCH_ITEMS && isForbidden(player, it) }
 
     fun giveSupplies(player: Player) = SUPPLIES.forEach { player.inventory.add(it.id, it.amount) }
 
