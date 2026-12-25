@@ -17,7 +17,8 @@ object ChampionsRewards {
     const val LAMP = 26398
     const val CHEST = 73121
     const val CHEST_OPEN = 73122
-    val CHEST_TILE = Tile(3168, 9784)
+    /** In front of the north wall; on 3168,9784 it stands behind the wall and nobody can reach it. */
+    val CHEST_TILE = Tile(3168, 9783)
 
     const val PAGE = "champions_challenge"
 
