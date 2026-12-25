@@ -21,7 +21,7 @@ import gg.rsmod.plugins.content.quests.QuestStatus
  * recorded from OSRS videos), all ids checked in the 667 cache.
  *
  * Not built (no content here): Menaphos (city not in this map, wiki: the third south-hub route), the Rogue Trader price (the
- * miniquest does not exist on this server) and the free rides of the Desert Diary (no diaries). The Uzer merchant (2295) only
+ * miniquest does not exist on this server). The Uzer merchant (2295) only
  * shows himself after The Golem (cache multi-npc on varbit 346 = 10), as in OSRS.
  */
 val FARE = 200
@@ -180,6 +180,12 @@ suspend fun QueueTask.explainRoutes(station: Any, npcId: Int) {
 suspend fun QueueTask.pay(from: Any, to: Any, npcId: Int, skip: Boolean = false) {
     from as Station
     to as Station
+    // DIARIES-OSRS 49 (Wiki Desert Diary, hard): "Free carpet rides throughout the Kharidian Desert".
+    if (gg.rsmod.plugins.content.diaries.Diaries.hasClaimed(player, gg.rsmod.plugins.content.diaries.Diaries.Diary.DESERT, gg.rsmod.plugins.content.diaries.Diaries.Tier.HARD)) {
+        val rider = player
+        DeadmanTimerGate.requestRoute(rider, SevenSecondAction.Kind.TRANSPORT) { rider.queue { ride(from, to) } }
+        return
+    }
     if (!skip) chatNpc("There is a fare for this service you know : it's $FARE gold per journey.", npc = npcId)
     var price = FARE
     if (player.equipment.contains(Items.RING_OF_CHAROS_A)) {

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.items
 
 import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.content.activity.pyramid_plunder.PlunderSceptre
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
@@ -174,9 +175,19 @@ val SCEPTRE_DESTS =
  */
 val JALTEVAS = Dest("Jaltevas", Tile(3317, 2716, 0))
 val JALTEVAS_UNLOCKED = gg.rsmod.game.model.attr.AttributeKey<Boolean>("sceptre_jaltevas")
-listOf(Items.PHARAOHS_SCEPTRE_3, Items.PHARAOHS_SCEPTRE_2, Items.PHARAOHS_SCEPTRE_1).let { chain ->
-    chain.forEachIndexed { i, item ->
-        val next = chain.getOrNull(i + 1) ?: Items.PHARAOHS_SCEPTRE
+
+/** One charge less on the sceptre that was used; above 3 the number is on the item itself (PlunderSceptre, DIARIES-OSRS 46-48). */
+fun Player.sceptreTeleport(item: Int, worn: EquipmentType?, dest: Tile) {
+    itemTeleport(item, worn, null, dest) {
+        val container = if (worn == null) inventory else equipment
+        val slot = worn?.id ?: container.getItemIndex(item, skipAttrItems = false)
+        val left = PlunderSceptre.charges(container[slot]!!) - 1
+        container[slot] = PlunderSceptre.of(left)
+        if (left >= 3) message("Your sceptre has $left charges left.")
+    }
+}
+PlunderSceptre.CHARGED.let { chain ->
+    chain.forEach { item ->
         on_item_option(item = item, option = "Teleport") {
             val dests = SCEPTRE_DESTS + listOfNotNull(JALTEVAS.takeIf { player.attr[JALTEVAS_UNLOCKED] == true })
             player.queue {
@@ -185,15 +196,15 @@ listOf(Items.PHARAOHS_SCEPTRE_3, Items.PHARAOHS_SCEPTRE_2, Items.PHARAOHS_SCEPTR
                     val tile = if (dest == SCEPTRE_DESTS.first()) {
                         gg.rsmod.plugins.content.activity.pyramid_plunder.PyramidPlunder.sceptreLanding(player.world)
                     } else dest.tile
-                    player.itemTeleport(item, null, next, tile)
+                    player.sceptreTeleport(item, null, tile)
                 }
             }
         }
         on_equipment_option(item = item, option = SCEPTRE_DESTS.first().name) {
             val tile = gg.rsmod.plugins.content.activity.pyramid_plunder.PyramidPlunder.sceptreLanding(player.world)
-            player.itemTeleport(item, EquipmentType.WEAPON, next, tile)
+            player.sceptreTeleport(item, EquipmentType.WEAPON, tile)
         }
-        SCEPTRE_DESTS.drop(1).forEach { d -> bindTeleport(item, d.name, EquipmentType.WEAPON, next, listOf(d)) }
+        SCEPTRE_DESTS.drop(1).forEach { d -> on_equipment_option(item = item, option = d.name) { player.sceptreTeleport(item, EquipmentType.WEAPON, d.tile) } }
     }
 }
 gg.rsmod.plugins.content.activity.toa.ToaIds.loc(44296)?.let { obelisk ->

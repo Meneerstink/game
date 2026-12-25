@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.plugins.content.items.EnchantedLyre
+
 // QUESTS-VOLLEDIG: The Fremennik Trials (FremennikCouncil.kt, FremennikTasks.kt). Ladders 4158, 4160, 4163, 4164, 4173 and 4188 already
 // work through object-teleports; Swensen's last portal calls FremennikTasks.mazeSolved itself.
 
@@ -26,7 +28,10 @@ for (item in FremennikTasks.stewItems) on_item_on_obj(obj = 4149, item = item) {
 for (fish in listOf(Items.RAW_SHARK, Items.RAW_MANTA_RAY, Items.RAW_SEA_TURTLE)) {
     on_item_on_obj(obj = Objs.STRANGE_ALTAR, item = fish) { FremennikTasks.enchant(player, fish) }
 }
-for (lyre in listOf(Items.LYRE, Items.ENCHANTED_LYRE)) on_item_option(lyre, "Play") { FremennikTasks.play(player) }
+on_item_option(Items.LYRE, "Play") { FremennikTasks.play(player) }
+on_item_option(Items.ENCHANTED_LYRE, "Play") {
+    if (EnchantedLyre.teleports(player, Items.ENCHANTED_LYRE)) player.queue { EnchantedLyre.play(this, Items.ENCHANTED_LYRE) } else FremennikTasks.play(player)
+}
 on_obj_option(obj = Objs.DOOR_4148, option = "Open") {
     val door = player.getInteractingGameObj()
     player.queue { with(FremennikTasks) { stageDoor(door) } }

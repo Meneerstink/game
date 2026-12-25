@@ -133,7 +133,7 @@ class AllSettingsWiringTests {
 
     @Test
     fun `the plugin rows switch the client plugin keys (bouwer1 18-12)`() {
-        val ids = listOf(115, 279, 5, 6, 128, 82, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
+        val ids = listOf(115, 279, 5, 6, 128, 82, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 50, 8, 4, 3, 116)
         ids.forEach { assertTrue("row $it in WORKING", it in AllSettingsData.WORKING) }
         assertEquals(ids.toSet(), AllSettings.HUD_TOGGLES.keys)
         assertTrue(236 in AllSettingsData.WORKING)
