@@ -36,6 +36,9 @@ fun crossing(id: Int, option: String, level: Int, a: Tile, b: Tile, via: List<Ti
     }
 }
 
+// The gangplank of the west quay of Port Piscarilius: from the dock tile next to it the server said "I can't reach that!" (bot, 25-12).
+world.plugins.setObjApproachDistance(71296, 2)
+
 // The river west of Shayzien (level 40) and the pond of the Hosidius farms (level 45).
 crossing(62736, "cross", 40, Tile(1614, 3570), Tile(1610, 3570), listOf(Tile(1612, 3570)), STEP_ON_STONE, 35)
 crossing(62737, "cross", 40, Tile(1607, 3571), Tile(1603, 3571), listOf(Tile(1605, 3571)), STEP_ON_STONE, 35)
