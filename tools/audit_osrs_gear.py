@@ -65,7 +65,7 @@ OPEN_STATIC_REVIEWS = {
     4159: "Owner choice pending: second local Leaf-bladed spear. The directly matched 4158 is two-handed.",
     23004: "The Wiki bonus table is explicitly for the active crystal bow; this comparison uses the uncharged variant.",
     23792: "Conflicting Wiki evidence: the ornament page lists 7 stab, but says the kit is cosmetic; the base page lists 10.",
-    24976: "Older Wiki snapshot says 6 ticks; the DPS data and local Deadman variant use 7 ticks.",
+    24976: "The Wiki item stats say 6 ticks and its combat styles say 7. DPS data and the local Deadman variant use 7.",
 }
 WIKI_REQUIREMENTS = (
     ((4153, 22720), "Granite maul", {"attack": 50, "strength": 50}),
@@ -117,6 +117,10 @@ def family(name):
         return name, "owner PvP balance"
     if normalized == "staff of balance":
         return "Staff of balance", "runtime scenario"
+    if normalized in ("dorgeshuun crossbow", "bone dagger", "bone dagger (p)", "bone dagger (p+)", "bone dagger (p++)"):
+        return "Bone weapons", "changed special"
+    if base in ("dragon halberd", "crystal halberd", "dragon scimitar", "dragon mace", "zaryte crossbow"):
+        return name[:len(base)], "changed special"
     if base in ("dragon spear", "zamorakian spear", "zamorakian hasta"):
         return name[:len(base)], "partial Shove review"
     for label in SET_PREFIXES:
@@ -238,6 +242,28 @@ def effect_review(item_id, osrs_id, label):
         return ("Evoke costs 75%, doubles accuracy and guarantees a bolt proc on an eligible successful hit. "
                 "The passive now boosts damage and emerald poison on ordinary procs and on Evoke. "
                 "See OsrsCrossbowSpecialsTests and EnchantedBoltsTests; Sapphire prayer drain has conflicting Wiki evidence.")
+    if label == "Bone weapons":
+        return ("Snipe and Backstab guarantee accuracy if the last damaging hit came from someone else "
+                "or the target has taken no damage. Defence can only drain from base or higher; Backstab "
+                "rolls against stab. Wiki Dorgeshuun crossbow and Bone dagger; Near Reality "
+                "SpecialAttack.java:812-821,906-919; OsrsCrossbowSpecialsTests.")
+    if label in ("Dragon halberd", "Crystal halberd"):
+        return ("Sweep damages the primary and targets on the two flanking tiles against slash defence, "
+                "or lands two hits on a large primary. Void DragonHalberd.kt:19-31, Near Reality "
+                "SpecialAttack.java:531-545, DPS PlayerVsNPCCalc.ts:159-179 and both item Wiki pages. "
+                "SplashTargetTests covers geometry and large targets.")
+    if label in ("Dragon scimitar", "Dragon mace"):
+        return ("Special accuracy uses slash defence for Sever and crush defence for Shatter. "
+                "DPS PlayerVsNPCCalc.ts:159-179, the item Wiki page and SplashTargetTests.")
+    if label in ("Dragon spear", "Zamorakian spear", "Zamorakian hasta"):
+        return ("Shove costs 25% on success, has five-tick attack delay, refunds when it cannot stun, "
+                "and checks straight then diagonal collision. Player bind immunity starts when the stun ends. "
+                "Void SpearShove.kt:18-35, Near Reality DragonSpearCombat.java:41-54, "
+                "Wiki Dragon spear and the stun conformance scenario.")
+    if label == "Staff of balance":
+        return ("Power of Death costs 100%, halves melee for up to 100 ticks, and ends after an "
+                "unprotected damaging hit. Staff-of-balance conformance covers 14 checks including PvP and PvM. "
+                "Wiki Staff of balance, Near Reality SpecialAttack.java:969-987; local visuals and sound remain open.")
     return ""
 
 
@@ -360,7 +386,7 @@ def main():
         columns = ("items", "changed items", "stats match", "stats open", "Wiki stats match", "Wiki stats open",
                    "reqs match", "reqs open",
                    "see earlier family evidence", "see earlier per-item evidence", "owner exclusion",
-                   "owner PvP balance", "runtime scenario", "partial Shove review", "open")
+                   "owner PvP balance", "runtime scenario", "changed special", "partial Shove review", "open")
         writer.writerow(("family", *columns))
         for label, results in sorted(families.items(), key=lambda row: normalize(row[0])):
             writer.writerow((label, *(results[column] for column in columns)))
