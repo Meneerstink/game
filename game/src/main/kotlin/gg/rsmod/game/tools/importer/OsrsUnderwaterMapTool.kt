@@ -18,8 +18,8 @@ object OsrsUnderwaterMapTool {
     private val GAME_CACHE = RspsPaths.data("cache")
     private val FILE_SERVER_CACHE = RspsPaths.root("file-server/cache")
 
-    /** The water textures the original underwater squares lie under. */
-    val WATER_TEXTURES = setOf(651, 668, 669, 670)
+    /** The water textures the original underwater squares lie under (137 = the green swamp water, overlay 6). */
+    val WATER_TEXTURES = setOf(137, 651, 668, 669, 670)
 
     /** Stored ids (definition + 1): riverbed underlay 54, the most used one, and the hidden overlay 41. */
     const val BED_UNDERLAY = 55
