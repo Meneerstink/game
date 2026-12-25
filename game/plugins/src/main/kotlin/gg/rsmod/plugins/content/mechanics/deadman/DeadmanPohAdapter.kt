@@ -110,7 +110,7 @@ object DeadmanPohAdapter {
         if (!PohBuild.requireBuildMode(player)) return
         val portal = exitPortal() ?: return player.message("Nothing interesting happens.")
         val blueprint = blueprints() ?: return player.message("Nothing interesting happens.")
-        val piece = PohBuild.Piece(portal, "Annihilation exit portal", 1, 0.0, listOf(Items.IRON_BAR to PORTAL_BARS, blueprint to 1))
+        val piece = PohBuild.Piece(portal, "Annihilation exit portal", 1, 0.0, listOf(Items.IRON_BAR to PORTAL_BARS, blueprint to 1), icon = blueprint)
         // BOUWKAMER-GUI 05 (30-11): the OSRS Furniture Creation Menu like every other hotspot, not a chat choice.
         val chosen = PohBuildUi.choosePiece(task, listOf(piece)) ?: return
         if (!PohBuild.canBuild(task, chosen)) return
